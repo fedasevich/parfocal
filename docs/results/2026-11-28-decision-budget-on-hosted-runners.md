@@ -14,7 +14,7 @@ Since 2026-11-25 `apps/web/e2e/decision-next-object.spec.ts` (a decision in the 
 ## Method
 
 - A temporary workflow on throwaway branches checked out one commit per job and ran `PARFOCAL_MAIN_PATH_ROUNDS=6 pnpm exec playwright test e2e/decision-next-object.spec.ts --grep @budget --workers=1` two or three times in `apps/web`. Each run is 24 decisions after a warm-up page. A failed run is retried once, so some jobs have more runs.
-- The budget step of 25 earlier main runs was read from their logs. Those runs use 2 rounds, so 8 decisions.
+- The budget step of 20 earlier main runs was read from their logs, 6 before the scan power limit and 14 after it, with 23 measurements in those 14 because a failed test is retried. Those runs use 2 rounds, so 8 decisions.
 - A second temporary spec wrapped the WebGL draw calls and logged every frame between the key press and the second animation frame, on 728a11f8 with and without the scan power limit of PROTO-073 (guided steps stop at the scan power).
 
 ## Results
@@ -24,7 +24,7 @@ Median and fastest of the decisions of each run, in ms.
 | Code | CPU | Runs | Median | Fastest |
 |---|---|---:|---|---|
 | main on 2026-11-21 to 2026-11-23, before the scan power limit | not logged | 6 | 89 to 103 | 51 to 101 |
-| main from 2026-11-24, with the limit | not logged | 19 | 135 to 213 | 51 to 202 |
+| main from 2026-11-24, with the limit | not logged | 23 in 14 runs | 134 to 212 | 51 to 202 |
 | 728a11f8 | Xeon 6975P-C | 3 | 141 to 143 | 81 to 134 |
 | 728a11f8 without the scan power limit | Xeon 6975P-C | 2 | 103 to 104 | 51 to 96 |
 | 9c539852, with the scan power limit | Xeon Platinum 8370C | 4 | 213 to 218 | 130 to 208 |
