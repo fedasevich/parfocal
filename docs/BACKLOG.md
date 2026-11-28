@@ -7508,7 +7508,7 @@ The approved prototype moves from the two HTML artifacts into `apps/web` and `pa
   Done when a browser spec opens the slide switcher at 640 and 768 px and every top bar control stays clickable, and the deployed viewer does the same.
   Depends on PROTO-190. Size: S.
 
-- [ ] PROTO-200 · Auto region finishes under reduced motion and a second drag does not fail at once
+- [x] PROTO-200 · Auto region finishes under reduced motion and a second drag does not fail at once
   The second walkthrough of the 2026-11-25 fixes found on CMU-1.tiff with Good that a 280 px Auto region drag under reduced motion stayed working and ended Not done with no proposals by 300 s, while the same drag without reduced motion gave 30 proposals. A second 200 px drag in both runs ended at once with a failed outline, and under reduced motion the bar said Too large. Find why the reduced motion path never takes the results and why the second request fails, and fix both.
   Done when a browser spec on the fake API with a slow model draws two regions one after the other with and without reduced motion and gets proposals for each, and the deployed Auto region does the same.
   Depends on PROTO-185. Size: S.
@@ -7567,7 +7567,7 @@ The approved prototype moves from the two HTML artifacts into `apps/web` and `pa
   From Fable's 2026-11-28 model line-up for the owner's request that every best model be available in Run a model and chosen by output. camelyon-tumor runs today only as a viewer tumor map (apps/api/src/parfocal_api/tumor_maps.py, workers/ml/src/parfocal_ml/tumor_map_worker.py), and PROTO-150 (Run a model offers only served models) hid it from Run a model. Route its Run a model runs to the existing tumor map job, so the run lists steps and GPU seconds like a nucleus run, and label it lymph node only with its measured FROC 0.722 and Dice 0.899 on three CAMELYON16 slides (docs/results/2026-11-16-tumor-map-evaluation-on-three-test-slides.md).
   Done when an API test starts a tumor map from the run endpoint, and a deployed run on test_065 finishes with its time and cost recorded in a result file, which closes the TODO of docs/results/2026-11-24-deployed-tumor-map-on-test-065.md.
   Depends on PROTO-212. Size: M.
-- [ ] PROTO-214 · A cell run can cover only tumor areas or a drawn area
+- [x] PROTO-214 · A cell run can cover only tumor areas or a drawn area
   From Fable's 2026-11-28 model line-up for the owner's request that every best model be available in Run a model and chosen by output. A whole slide nucleus run costs about 2 dollars on an L4 by projection, so the budget allows about ten a month. Let Run a model limit cells to the tumor areas of a tumor run or to an area the person drew, and plan only the tiles inside it.
   Done when a worker test plans tiles only inside the given areas, and a deployed run on test_065 records its tiles and cost.
   Depends on PROTO-213. Size: M.
