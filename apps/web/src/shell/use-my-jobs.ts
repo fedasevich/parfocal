@@ -11,8 +11,6 @@ export function myJobsPollMs(jobs: readonly MyJob[] | undefined): number | false
 export function useMyJobs() {
   const found = useListMyJobs({
     query: {
-      staleTime: 0,
-      refetchOnMount: "always",
       refetchOnWindowFocus: true,
       refetchIntervalInBackground: false,
       refetchInterval: (query) => myJobsPollMs(okData(query.state.data)),
