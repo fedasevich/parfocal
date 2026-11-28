@@ -116,6 +116,11 @@ def test_a_tumor_map_stores_its_tumor_areas_as_regions_of_a_tumor_class(
         f"FROM result_objects WHERE result_set_id = '{started['result_set_id']}'",
     )
     assert rows == [("region", 0, 235, True, 34 * 32 * 64.0 * 64.0, 384.0, 256.0, 2560.0, 2304.0)]
+    listed = ok(reader.get(f"/api/result-sets/{started['result_set_id']}/regions"))
+    [region] = listed["regions"]
+    assert (region["kind"], region["class_index"]) == ("region", 0)
+    assert region["score"] == pytest.approx(235 / 255)
+    assert region["outline"] == [384.0, 256.0, 2560.0, 256.0, 2560.0, 2304.0, 384.0, 2304.0]
 
 
 def test_a_tumor_map_with_no_area_over_the_cut_stores_an_empty_tumor_class(
