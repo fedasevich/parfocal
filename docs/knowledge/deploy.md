@@ -93,8 +93,8 @@ OPS-005 (continuous deployment) is done when this succeeds on production. TODO: 
 Nothing was deployed by OPS-002. The lead runs the first deploy with the owner, step by step.
 
 1. A Neon API key, as `NEON_API_KEY` in the GitHub environment `production` and in the owner's shell, and the variable `NEON_PROJECT_ID` (decision 88, credentials that the production deploy needs).
-2. An R2 S3 access key for the bucket `parfocal-dev` for the API (decision 93, what the first production deploy still needs).
-3. `https://app.parfocal.eu` added to the CORS origins of `parfocal-dev` in the dev OpenTofu root. Today only `http://localhost:5173` is allowed, so browser uploads from the deployed app would fail. It is an in-place change, confirm with `tofu plan` that nothing is replaced.
+2. An R2 S3 access key for the bucket `parfocal-dev-eu` for the API (decision 93, what the first production deploy still needs).
+3. `https://app.parfocal.eu` among the CORS origins of `parfocal-dev-eu` in the dev OpenTofu root. Today only `http://localhost:5173` is allowed, so browser uploads from the deployed app would fail. It is an in-place change, confirm with `tofu plan` that nothing is replaced.
 4. A choice of email, error and analytics backends, because `APP_ENV=prod` refuses to start without real keys or an explicit override.
 5. One bootstrap run, then the `Deploy` workflow.
 
@@ -105,21 +105,21 @@ AITUM-011 (the tumor map pool is ready to deploy) left the pool ready and undepl
 1. `modal deploy -m parfocal_ml.modal_pool` rebuilds the shared pool image on `nvidia/cuda:13.3.1-cudnn-runtime-ubuntu24.04` pinned by digest, with `onnxruntime-gpu` 1.31.1 and OpenSlide from `workers/deploy/locks/ml.txt`. Modal's hosts run CUDA Driver API 13.3, so the tag must not pass 13.3. Every pool cold-starts on the bigger image afterwards.
 2. The `detector_good` function starts reading the secrets `parfocal-api-keys` and `parfocal-api-config`, and the `embedder` function, for view maps, reads `parfocal-api-config` alone. Bootstrap already writes both ([ADR 0358](../adr/0358-the-tumor-map-pool-runs-cuda-13-and-reuses-the-api-secrets.md), the tumor map pool runs CUDA 13 and reuses the API secrets).
 3. The `web` function spawns `detector_good` with `{"kind": "tumor-map"}` each time someone starts a tumor map. Nothing runs before that, and the container exits 30 s after the queue empties.
-4. The first call fetches `models/camelyon-tumor/v1.0/model.onnx` from `parfocal-dev`, published on 2026-11-16 and checked against the local export ([result](../results/2026-11-16-camelyon-tumor-artifact-published.md)).
+4. The first call fetches `models/camelyon-tumor/v1.0/model.onnx` from `parfocal-dev-eu`, copied there by OPS-037 after its publication on 2026-11-16 and checked against the local export ([result](../results/2026-11-16-camelyon-tumor-artifact-published.md)).
 
 After the deploy, start one map on a small SVS from the app and read `modal app logs parfocal-gpu-pool`. A `NoCudaError` means the image has no working CUDA provider, so the job fails instead of scoring on the CPU while the T4 is billed. TODO: the T4 cold start with this image, its seconds per tile and its GPU memory are not measured yet. Log the first run's cost.
 
 ## The shared bucket
 
-The deployed app reads and writes the existing bucket `parfocal-dev`, the only slide store until OPS-014 (prepare production for the first real user) moves production to `parfocal-prod`. `slide_bucket` in `environments.py` is the single setting to change. Local runs use MinIO and the bucket `parfocal-local` by default, so they stay off the deployed objects. Since OPS-037 nothing reads `parfocal-dev`. Two things reach `parfocal-dev-eu` from a Mac: checks that use the `R2_*` settings with the EU endpoint, and the remote binding of the top-level Wrangler config under `make dev`. Give such checks their own key prefix and delete what they wrote.
+The deployed app reads and writes the bucket `parfocal-dev-eu` in the EU jurisdiction, the only slide store until OPS-014 (prepare production for the first real user) moves production to `parfocal-prod`. `slide_bucket` in `environments.py` is the single setting to change. Local runs use MinIO and the bucket `parfocal-local` by default, so they stay off the deployed objects. The old US bucket `parfocal-dev` no longer exists (the 2026-11-28 [billing audit](../results/2026-11-28-billing-audit.md) lists only `parfocal-dev-eu`, `parfocal-prod` and `parfocal-tfstate`). Two things reach `parfocal-dev-eu` from a Mac: checks that use the `R2_*` settings with the EU endpoint, and the remote binding of the top-level Wrangler config under `make dev`. Give such checks their own key prefix and delete what they wrote.
 
 ## Postgres version
 
-Neon runs PostgreSQL 18.7. `CREATE EXTENSION postgis` worked on a throwaway branch on 2026-11-13 and reported PostGIS 3.6.4, so the project stays. Local development and CI run `imresamu/postgis:18-3.6.1-alpine3.22` since 2026-11-13, as the amendment to [ADR 0018](../adr/0018-postgres-sqlalchemy-rls.md) (Postgres with PostGIS and row-level security) records. The compose volume moved to `postgres18-data`, because a Postgres 17 data directory does not open under 18.
+Neon runs PostgreSQL 18.7 in one project in Frankfurt with a single branch `main`, on the free plan (the billing audit found no other project or test branch). `CREATE EXTENSION postgis` worked on a throwaway branch on 2026-11-13 and reported PostGIS 3.6.4, so the project stays. Local development and CI run `imresamu/postgis:18-3.6.1-alpine3.22` since 2026-11-13, as the amendment to [ADR 0018](../adr/0018-postgres-sqlalchemy-rls.md) (Postgres with PostGIS and row-level security) records. The compose volume moved to `postgres18-data`, because a Postgres 17 data directory does not open under 18.
 
 ## Not checked yet
 
-- Neon connection strings carry `sslmode=require` and `channel_binding=require`, which SQLAlchemy on asyncpg does not take. `neon.engine_uri` turns them into `ssl=require` for `DATABASE_URL` and the migration URL. TODO: not run against Neon yet.
+- Neon connection strings carry `sslmode=require` and `channel_binding=require`, which SQLAlchemy on asyncpg does not take. `neon.engine_uri` turns them into `ssl=require` for `DATABASE_URL` and the migration URL. Every deploy since the first has run its migrations through it.
 - TODO: repeat the bounded cell import benchmark ([result](../results/2026-11-01-bounded-cell-import.md)) on Modal once ingest runs there.
 - The API spawns the `ingest` function after it queues a job, and an hourly schedule drains what is left ([platform.md](platform.md#a-queued-job-starts-the-ingest-worker-about-035-a-month-in-modal)). To drain the queue by hand, call `modal.Function.from_name("parfocal-api", "ingest", environment_name="main").remote()` from `uv run --package parfocal-deploy python`.
 - `wrangler secret bulk` creates a draft Worker with a stub script when the Worker does not exist yet, without asking when not interactive (wrangler 4.161 source, `createDraftWorker`), so bootstrap can run before the first deploy.
