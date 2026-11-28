@@ -2,6 +2,21 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.71.0 (2026-11-28)
+
+### Features
+
+- PROTO-203: Hide the cell type bar fully, bring it back from the side panel per slide review
+
+### Docs
+
+- EXP-020: Log the v0.70.0 deploy
+- PROTO-203: Log and move to review after merge
+
+### Other
+
+- PROTO-203: Claim PROTO-203 for the parallel run
+
 ## v0.70.0 (2026-11-28)
 
 ### Features
