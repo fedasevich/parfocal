@@ -7364,7 +7364,7 @@ The approved prototype moves from the two HTML artifacts into `apps/web` and `pa
   Done when a browser spec measures the content start on the report page and two other pages below a target recorded in the log, and Storybook shows the header in its new height.
   Depends on nothing. Size: M.
 
-- [ ] PROTO-171 · The downloaded report PDF matches the on-screen report
+- [x] PROTO-171 · The downloaded report PDF matches the on-screen report
   The owner found on 2026-11-25 that Download PDF on the signed Showcase case report gives a different document from the one on screen. The screen shows a surgical pathology report with the laboratory heading, accession and reported date, specimen, final diagnosis and the synoptic block with its ICCR, CAP and TNM standards. The PDF shows a plain "Clinical report" list of specimen, category, suggested pN, nodes examined, extranodal extension "na", final diagnosis and deposits "Not stated", with raw values and no heading or signature. Render the PDF from the same report model and layout as the preview, so it carries the same sections, labels and values, as REPORT-009 (idea: PDF rendering) describes, without taking on all of that idea.
   Done when a test renders the PDF of a signed report and finds the preview's headings, labels and values in its text and no raw codes such as "na", and the deployed Showcase case downloads a PDF that matches its preview.
   Depends on nothing. Size: M.
