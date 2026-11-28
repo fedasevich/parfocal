@@ -29,8 +29,13 @@ def run_with(detector: str) -> dict[str, Any]:
 
 def test_every_parfocal_model_is_shown_until_someone_hides_it(api: ApiAs, database: str) -> None:
     lab = admin_lab(api, database)
-    assert shown(api, lab) == {"camelyon-tumor": True, "pathosam-hovernext": True, "hovernet": True}
-    assert listed(api, lab) == ["camelyon-tumor", "pathosam-hovernext", "hovernet"]
+    assert shown(api, lab) == {
+        "camelyon-tumor": True,
+        "pathosam-hovernext": True,
+        "instanseg": True,
+        "hovernet": True,
+    }
+    assert listed(api, lab) == ["camelyon-tumor", "pathosam-hovernext", "instanseg", "hovernet"]
 
 
 def test_a_hidden_model_leaves_every_model_list_for_every_member(api: ApiAs, database: str) -> None:
@@ -43,7 +48,7 @@ def test_a_hidden_model_leaves_every_model_list_for_every_member(api: ApiAs, dat
         "hidden_by": str(lab.people["owner"].user_id),
     }
     for who in ("owner", "viewer", "reader"):
-        assert listed(api, lab, who) == ["pathosam-hovernext", "hovernet"]
+        assert listed(api, lab, who) == ["pathosam-hovernext", "instanseg", "hovernet"]
     assert shown(api, lab)["camelyon-tumor"] is False
     assert ok(api(lab.people["owner"]).put(f"{HIDDEN}/camelyon-tumor"))["shown"] is False
 

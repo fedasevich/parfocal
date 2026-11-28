@@ -20,6 +20,8 @@ from parfocal_common.ingest import folder_of
 from parfocal_common.jobs import StepFailedError, StepFunction, StepRun, Workflow
 from parfocal_common.model_artifacts import ModelArtifacts
 from parfocal_common.model_runs import (
+    INSTANSEG_DETECTOR,
+    INSTANSEG_VERSION,
     MODEL_STAGE,
     NUCLEI_DETECTORS,
     STAGES,
@@ -38,8 +40,10 @@ from parfocal_common.object_store import ObjectStore
 from parfocal_common.outline_types import SINGLE_VIEW, TYPER_CLASSES, TYPER_TEMPERATURES
 from parfocal_common.result_store import ObjectResultStore, ResultStore
 from parfocal_common.settings import StorageSettings, load_settings
+from parfocal_ml.instanseg_detector import WEIGHTS_FILES as INSTANSEG_FILES
+from parfocal_ml.instanseg_detector import CellSegmenter, InstanSegDetector, OnnxInstanSeg
 from parfocal_ml.lab_model_worker import STORAGE_TIMEOUT_SECONDS, ScaledReader, passed
-from parfocal_ml.nuclei import MapModel, OnnxPathoSam, PathoSamDetector, Quality
+from parfocal_ml.nuclei import MapModel, Mask, OnnxPathoSam, PathoSamDetector, Quality
 from parfocal_ml.outline_typer import typed_outlines
 from parfocal_ml.outline_typer_worker import fetched_typer
 from parfocal_ml.run_areas import area_cells, tumor_map_of
@@ -69,6 +73,7 @@ PROBABILITY_SCALE = 255
 WEIGHTS_FAMILY = "pathosam-vit-b-ais"
 WEIGHTS_VERSION = "v1.2"
 WEIGHTS_FILES = (GRAPHS.encoder, GRAPHS.ais_decoder_full)
+INSTANSEG_FAMILY = "instanseg-brightfield-nuclei"
 
 type SlideOpener = Callable[[uuid.UUID, uuid.UUID, str | None], Awaitable[SlideImage]]
 ORIGINAL_KEY = text("SELECT original_key FROM slides WHERE id = :slide_id")
@@ -153,12 +158,27 @@ async def run_of(step: StepRun, slide_id: uuid.UUID) -> tuple[RunSettings, str |
     return settings_of(row), None if original is None else folder_of(str(original))
 
 
+def cell_detector(
+    settings: RunSettings,
+    reader: ScaledReader,
+    tissue: Mask,
+    model: MapModel,
+    instanseg: CellSegmenter | None,
+) -> Detector:
+    if settings.detector == INSTANSEG_DETECTOR:
+        if instanseg is None:
+            raise StepFailedError(NOT_SERVED)
+        return InstanSegDetector(reader, instanseg)
+    return PathoSamDetector(reader, model, quality_of(settings), tissue=tissue)
+
+
 def nuclei_running(
     slide_of: SlideOpener,
     model: MapModel,
     store: ResultStore,
     gpu: str | None = None,
     typer: TyperModel | None = None,
+    instanseg: CellSegmenter | None = None,
 ) -> StepFunction:
     async def run(step: StepRun) -> Mapping[str, Any]:
         slide_id = uuid.UUID(str(step.input["slide_id"]))
@@ -185,11 +205,9 @@ def nuclei_running(
         if area is not None and not plan.tiles:
             raise StepFailedError(NO_AREA)
         typing = typer if settings.typer is not None else None
-        detector = TypingDetector(
-            PathoSamDetector(ScaledReader(image.reader, image.mpp), model, quality, tissue=tissue),
-            image,
-            typing,
-        )
+        reader = ScaledReader(image.reader, image.mpp)
+        found = cell_detector(settings, reader, tissue, model, instanseg)
+        detector = TypingDetector(found, image, typing)
         prefix = run_prefix(step.tenant_id, slide_id, step.job_id)
         started = time.perf_counter()
         progress = StepProgress(step, typing=typing is not None)
@@ -211,9 +229,10 @@ def nuclei_run_workflow(
     store: ResultStore,
     gpu: str | None = None,
     typer: TyperModel | None = None,
+    instanseg: CellSegmenter | None = None,
 ) -> Workflow:
     stages: dict[str, StepFunction] = dict.fromkeys(STAGES, passed)
-    stages[MODEL_STAGE] = nuclei_running(slide_of, model, store, gpu, typer)
+    stages[MODEL_STAGE] = nuclei_running(slide_of, model, store, gpu, typer, instanseg)
     stages.update(result_set_stages(store))
     return workflow(stages)
 
@@ -256,6 +275,19 @@ async def loaded_typer(storage: ObjectStore, folder: Path) -> TyperModel | None:
         return None
 
 
+async def loaded_instanseg(storage: ObjectStore, folder: Path) -> OnnxInstanSeg | None:
+    target = folder / INSTANSEG_FAMILY
+    target.mkdir(parents=True, exist_ok=True)
+    try:
+        artifacts = ModelArtifacts(storage)
+        for name in INSTANSEG_FILES:
+            await artifacts.fetch(INSTANSEG_FAMILY, INSTANSEG_VERSION, name, target / name)
+        return await asyncio.to_thread(OnnxInstanSeg, target)
+    except Exception as error:
+        logger.warning("InstanSeg runs fail as not served, because it did not load: %s", error)
+        return None
+
+
 async def drained_from_environment(call: Mapping[str, object], gpu: str | None) -> int:
     location = load_settings(StorageSettings).storage()
     engine = create_engine(os.environ["DATABASE_URL"])
@@ -267,10 +299,13 @@ async def drained_from_environment(call: Mapping[str, object], gpu: str | None) 
                 model = await asyncio.to_thread(OnnxPathoSam, weights)
                 refuse_cpu_on_a_gpu(tuple(model.encoder.get_providers()), gpu)
                 typer = await loaded_typer(storage, Path(folder))
+                instanseg = await loaded_instanseg(storage, Path(folder))
+                if instanseg is not None:
+                    refuse_cpu_on_a_gpu(instanseg.providers(), gpu)
                 slides = StoredSlides(storage, Path(folder))
                 try:
                     results = ObjectResultStore(storage)
-                    plan = nuclei_run_workflow(slides.open, model, results, gpu, typer)
+                    plan = nuclei_run_workflow(slides.open, model, results, gpu, typer, instanseg)
                     return await drain_nuclei_runs(engine, plan, worker_name(), drain_of(call))
                 finally:
                     slides.close()

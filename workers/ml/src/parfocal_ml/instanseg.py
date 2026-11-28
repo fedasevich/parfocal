@@ -47,16 +47,20 @@ def normalise(rgb: NDArray[np.uint8]) -> NDArray[np.float32]:
     return ((channels - low) / (high - low + 1e-6)).astype(np.float32)[None]
 
 
-def model_input(rgb: NDArray[np.uint8], microns_per_pixel: float) -> NDArray[np.float32]:
+def model_rgb(rgb: NDArray[np.uint8], microns_per_pixel: float) -> NDArray[np.uint8]:
     factor = microns_per_pixel / MODEL_MICRONS_PER_PIXEL
     if factor == 1:
-        return normalise(rgb)
+        return rgb
     height, width = rgb.shape[:2]
     size = (round(width * factor), round(height * factor))
     resized = Image.fromarray(np.ascontiguousarray(rgb[..., :3])).resize(
         size, Image.Resampling.BILINEAR
     )
-    return normalise(np.asarray(resized))
+    return np.asarray(resized)
+
+
+def model_input(rgb: NDArray[np.uint8], microns_per_pixel: float) -> NDArray[np.float32]:
+    return normalise(model_rgb(rgb, microns_per_pixel))
 
 
 def full_size(labels: NDArray[np.int32], shape: tuple[int, int]) -> NDArray[np.int32]:

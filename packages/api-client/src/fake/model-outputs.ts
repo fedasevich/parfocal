@@ -15,6 +15,14 @@ const outlines: OutputEvidence = {
   result: "docs/results/2026-11-16-nucleus-job-throughput-on-l4.md",
 };
 
+const instansegOutlines: OutputEvidence = {
+  output: "cell-outlines",
+  measured:
+    "PQ 0.440 against hand outlines, recall 0.446 and precision 0.817, 0.439 for the same weights in PyTorch. Time on an L4 not yet measured",
+  data: "CryoNuSeg, 30 frozen-section images held out from its training",
+  result: "docs/results/2026-11-28-instanseg-server-detector.md",
+};
+
 const types: OutputEvidence = {
   output: "cell-types",
   measured: "83.0% of nuclei typed right, calibration error 0.022",
@@ -32,6 +40,7 @@ const notMeasured = (output: OutputEvidence["output"]): OutputEvidence => ({
 const outputs: Record<string, OutputEvidence[]> = {
   "camelyon-tumor": [tumor],
   "pathosam-hovernext": [outlines, types],
+  instanseg: [instansegOutlines],
   hovernet: [notMeasured("cell-outlines"), notMeasured("cell-types")],
 };
 

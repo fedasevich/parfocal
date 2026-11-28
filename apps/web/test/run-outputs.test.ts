@@ -107,6 +107,27 @@ test("a lab model's cells go untyped even with types ticked", () => {
   assert.equal(runs[0]?.what, "Cell outlines");
 });
 
+test("InstanSeg is a second served model for cell outlines and runs untyped", () => {
+  const instanseg = model({
+    id: "ins",
+    name: "instanseg",
+    version: "v0.1.1",
+    title: "InstanSeg",
+    outputs: [{ output: "cell-outlines", measured: "PQ 0.440", data: "CryoNuSeg", result: null }],
+  });
+  assert.deepEqual(
+    cellModels([cam, sam, instanseg, unserved]).map((item) => item.id),
+    ["sam", "ins"],
+  );
+  assert.deepEqual(startingPicks(instanseg), { tumor: false, outlines: true, types: false });
+  const runs = plannedRuns(["s1"], { tumor: false, outlines: true, types: true }, cam, instanseg);
+  assert.deepEqual(runs[0]?.draft.parameters, {
+    detector: { name: "instanseg", version: "v0.1.1" },
+    typer: null,
+  });
+  assert.equal(runs[0]?.what, "Cell outlines");
+});
+
 test("each output says what was measured on which data, or that nothing was", () => {
   assert.equal(evidenceText(sam, "cell-types"), "Measured: 83.0% typed right. On PanNuke.");
   assert.equal(evidenceText(cam, "tumor-regions"), "Not measured");

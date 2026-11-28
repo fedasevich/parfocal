@@ -11,7 +11,7 @@ import { taskSlides } from "./scenario-task.ts";
 const uuid = (group: number, index: number) =>
   `00000000-0000-4000-8${String(group).padStart(3, "0")}-${String(index).padStart(12, "0")}`;
 
-export type ModelKey = "cam" | "sam" | "hov" | "lab";
+export type ModelKey = "cam" | "sam" | "ins" | "hov" | "lab";
 
 export type ScenarioModel = {
   key: ModelKey;
@@ -55,6 +55,21 @@ export const models: ScenarioModel[] = [
     version: "v1.2",
     title: "PathoSAM + HoVer-NeXt",
     description: "Every nucleus outlined and typed",
+    makes: ["cells"],
+    minutesPerSlide: 17,
+    host: "parfocal",
+    server: parfocalGpu,
+    runsAhead: 1,
+    queueMinutes: 8,
+    latencyMs: null,
+  },
+  {
+    key: "ins",
+    id: uuid(80, 5),
+    name: "instanseg",
+    version: "v0.1.1",
+    title: "InstanSeg",
+    description: "Every nucleus outlined, faster and untyped",
     makes: ["cells"],
     minutesPerSlide: 17,
     host: "parfocal",
