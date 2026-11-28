@@ -7518,7 +7518,7 @@ The approved prototype moves from the two HTML artifacts into `apps/web` and `pa
   Done when a browser spec opens the sample review from the Review tasks link, finds the first cell current and steps with J, and the deployed sample review does the same.
   Depends on ONB-012. Size: S.
 
-- [ ] PROTO-202 · The jobs tray refreshes a job it already shows
+- [x] PROTO-202 · The jobs tray refreshes a job it already shows
   The second walkthrough read the jobs tray every 10 s during the sample run and saw Running, Waiting for a GPU unchanged for 18 minutes, while /api/me/jobs said the job finished 116 s after it started. Check with the tray open whether it stops polling a job it already shows, and make it follow the job to done or failed.
   Done when a browser spec on the fake API opens the tray on a queued job, moves the job to running and then done, and finds each state in the tray within its poll time, and the deployed tray does the same on a sample run.
   Depends on JOBS-003. Size: S.
@@ -7576,7 +7576,7 @@ The approved prototype moves from the two HTML artifacts into `apps/web` and `pa
   The owner said yes on 2026-11-28 in decision 185 (one measured run in December) and asked that good results go into the seed so the run is not wasted: if the cells look right, store them as a fixture result set that the showcase seed imports for test_001 instead of rerunning the model.
   Done when a result file holds the measured time and cost for test_001, and, when the cells look right, the showcase seed imports them and a seed test finds them on test_001.
   Depends on PROTO-211. Size: S.
-- [ ] PROTO-216 · InstanSeg as a fast server cell detector
+- [x] PROTO-216 · InstanSeg as a fast server cell detector
   From Fable's 2026-11-28 model line-up for the owner's request that every best model be available in Run a model and chosen by output. InstanSeg scored PQ 0.439 on CryoNuSeg on the Mac (docs/results/2026-11-16-newer-nucleus-models-on-the-mac.md) and is much faster than PathoSAM, so it is the change model choice for Cell outlines when speed matters. Its rdf.yaml says Apache-2.0, but ADR 0202 (the v1 model line-up) marks its weights TODO, so re-read the licence first.
   Done when a worker test matches the Mac scores, one 11 tile L4 run records its seconds, and Run a model offers it under Cell outlines.
   Depends on PROTO-212. Size: M.
@@ -7601,7 +7601,7 @@ The approved prototype moves from the two HTML artifacts into `apps/web` and `pa
   The walk of v0.66.0 (docs/results/2026-11-28-walk-v0.66.0.md, finding 2) found that on CMU-1.tiff, which states no microns per pixel, the typer's foreground share of two accepted outlines was 0.033 and 0.044 against 0.545 and 0.845 on test_065, and both cells were typed stroma. PROTO-182 made the typer assume 0.25 micrometres per pixel as Smart select does in prompt-pass.ts, while the same scan as CMU-1.svs states about 0.499. Before assuming, read a scale the file implies, such as an objective power or magnification tag, a resolution tag, or a twin slide with the same pixels, and say which source was used. Measure the foreground share on CMU-1.tiff before and after.
   Done when a test finds a scale for a fixture that states only an objective or a resolution tag, the typer and Smart select use it and say where it came from, and the deployed CMU-1.tiff typer call shows a foreground share in the range test_065 shows, recorded in a result file.
   Depends on PROTO-182. Size: S.
-- [ ] PROTO-222 · A Shift click near the first Smart select click adds a point instead of reading Outside
+- [x] PROTO-222 · A Shift click near the first Smart select click adds a point instead of reading Outside
   The walk of v0.70.0 (docs/results/2026-11-28-walk-v0.70.0.md, finding 3) found that at 76x on Philips-3.tiff, Shift clicks 3 px from the first Smart select click, and one at 20% of the outline's width from its centre, were refused with the status Outside (data-phase outside), so the live shape never held three points. Find which rule calls these clicks outside (the tissue mask, the prompt box, or the refine area from PROTO-206) and let a Shift click inside or near the live outline add a positive point.
   Done when a browser spec on the fake API adds three Shift click points close to the first click and finds three points on one object, and the deployed Philips-3.tiff does the same.
   Depends on PROTO-206. Size: S.
@@ -7609,7 +7609,7 @@ The approved prototype moves from the two HTML artifacts into `apps/web` and `pa
   PROTO-205 (guided review keeps the reviewer's zoom on the next object) falls back to today's framing when an object would show under 12 px or over half the view, on the first object and after Whole slide. The Zoom around the object setting in packages/ui/src/components/display-panel.tsx is still read only by the old screens/review/guided-review.tsx, so it changes nothing in the guided review the app uses (stage-review-objects.tsx). Wire it as that fallback framing, or remove it from the display panel if no framing choice is left for it.
   Done when a browser spec on the fake API turns Zoom around the object off and on and finds the fallback framing follow it, and the deployed guided review does the same.
   Depends on PROTO-205. Size: S.
-- [ ] PROTO-224 · A Tumor regions run stores tumor region outlines, not only the heatmap
+- [x] PROTO-224 · A Tumor regions run stores tumor region outlines, not only the heatmap
   The walk of v0.72.0 (docs/results/2026-11-28-walk-v0.72.0.md) found that a Tumor regions run from Run a model on test_065 finished 331 of 331 tiles and its result set held 0 regions and no classes, only the heatmap, because the tumor map job writes no regions. Run a model names the output Tumor regions and heatmap. Turn the heatmap into tumor region outlines with the threshold and smoothing the tumor map evaluation used (docs/results/2026-11-16-tumor-map-evaluation-on-three-test-slides.md, FROC 0.722 and Dice 0.899), stored as regions of a Tumor class in the run's result set, so PROTO-214 (a cell run covers only tumor areas) has areas to use.
   Done when a worker test turns a fixture heatmap into the expected regions, and the deployed test_065 run stores tumor regions that overlap the slide's known tumor, recorded in a result file.
   Depends on PROTO-213. Size: M.
