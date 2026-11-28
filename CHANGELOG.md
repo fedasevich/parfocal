@@ -2,6 +2,34 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.72.0 (2026-11-28)
+
+### Features
+
+- PROTO-213: Start tumor regions runs from Run a model through the tumor map job
+- PROTO-205: Keep the reviewer's zoom on the next object in guided review
+- PROTO-205: Cover the oversized object reframe in the keep zoom spec
+
+### Fixes
+
+- PROTO-220: Link the assigned adjudicator from the queue row to her adjudication task
+- PROTO-221: Read a missing scale from the objective or resolution tag and say its source
+- PROTO-221: Keep the original scale source on converted slides and older level tables
+
+### Docs
+
+- EXP-020: Log the v0.71.1 deploy
+- TEST-061: Resume the CI repair after the run is deployed
+- TEST-056: Recheck PROTO-208 and EXP-020 on v0.71.1
+- TEST-056: Tick PROTO-208 and EXP-020 after the v0.71.1 recheck
+- FOUND-002: Consolidate the docs after the 2026-11-28 run
+- PROTO-171: Tick the clinical report PDF and log the owner's limit order
+- PROTO-205: Log the owner's usage override
+- PROTO-220: Log and move to review after merge
+- PROTO-213: Log and move to review after merge
+- PROTO-205: Log, move to review and add PROTO-223
+- PROTO-221: Log, move to review and ask decision 186
+
 ## v0.71.1 (2026-11-28)
 
 ### Fixes
