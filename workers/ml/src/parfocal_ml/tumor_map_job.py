@@ -5,16 +5,19 @@ from dataclasses import dataclass
 from typing import Any, Protocol
 
 import numpy as np
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_common.gpu_usage import report_gpu_seconds
 from parfocal_common.jobs import JobStoppedError, StepFailedError, StepRun, Workflow
-from parfocal_common.model_runs import SEAL_RESULT
+from parfocal_common.model_runs import PIN_CLASS, SEAL_RESULT
 from parfocal_common.result_imports import result_set_prefix
 from parfocal_common.result_store import ResultStore
 from parfocal_common.tumor_maps import (
     MAX_TILES,
     SCORED,
     STORED,
+    TUMOR_CLASS,
     claimed_input,
     tile_key,
     tiles_prefix,
@@ -38,9 +41,21 @@ from parfocal_ml.tumor_map import (
     tissue_cells,
     unpacked,
 )
+from parfocal_ml.tumor_regions import TUMOR_CLASS_INDEX, TumorRegion, tumor_regions
 
 POOL_FAMILY = Family.DETECTOR_GOOD
 TOO_LARGE = "tumor-map-too-large"
+ADD_TUMOR_REGION = text(
+    "INSERT INTO result_objects "
+    "(tenant_id, result_set_id, kind, number, geometry, class_index, score) "
+    "SELECT :tenant_id, :result_set_id, 'region', :number, shape, :class_index, :score "
+    "FROM (SELECT ST_GeomFromEWKT(:shape) AS shape) AS drawn WHERE ST_IsValid(shape) "
+    "ON CONFLICT DO NOTHING"
+)
+TUMOR_REGIONS = text(
+    "SELECT count(*) FROM result_objects WHERE result_set_id = :result_set_id "
+    "AND kind = 'region' AND class_index = :class_index"
+)
 
 
 @dataclass(frozen=True)
@@ -128,6 +143,39 @@ async def assembled(slide: SlideImage, store: ResultStore, prefix: str) -> Tumor
     return TumorMap(decoded(values), tissue, CELL, len(tiles), len(tiles), 0.0)
 
 
+async def store_tumor_regions(
+    connection: AsyncConnection,
+    tenant_id: uuid.UUID,
+    result_set_id: uuid.UUID,
+    regions: list[TumorRegion],
+) -> int:
+    for number, region in enumerate(regions, start=1):
+        await connection.execute(
+            ADD_TUMOR_REGION,
+            {
+                "tenant_id": tenant_id,
+                "result_set_id": result_set_id,
+                "number": number,
+                "shape": region.ewkt(),
+                "class_index": TUMOR_CLASS_INDEX,
+                "score": region.score,
+            },
+        )
+    counted = {"result_set_id": result_set_id, "class_index": TUMOR_CLASS_INDEX}
+    stored = int(await connection.scalar(TUMOR_REGIONS, counted) or 0)
+    await connection.execute(
+        PIN_CLASS,
+        {
+            "result_set_id": result_set_id,
+            "position": TUMOR_CLASS_INDEX,
+            "name": TUMOR_CLASS,
+            "key": TUMOR_CLASS.casefold(),
+            "objects": stored,
+        },
+    )
+    return stored
+
+
 def tumor_map_workflow(
     open_slide: SlideOpener,
     scorer: Scorer,
@@ -152,8 +200,12 @@ def tumor_map_workflow(
         tumor_map = await assembled(slide, store, tiles)
         prefix = result_set_prefix(step.tenant_id, job.slide_id, job.result_set_id)
         keys = await store_tumor_map(store, tumor_map, prefix, slide.mpp, slide.level_count)
+        regions = tumor_regions(tumor_map.probability, tumor_map.cell, slide.width, slide.height)
         async with step.transaction() as connection:
+            placed = await store_tumor_regions(
+                connection, step.tenant_id, job.result_set_id, regions
+            )
             await connection.execute(SEAL_RESULT, {"job_id": step.job_id})
-        return {"objects": len(keys), "tiles": tumor_map.tiles}
+        return {"objects": len(keys), "tiles": tumor_map.tiles, "regions": placed}
 
     return workflow({SCORED: scored, STORED: stored})

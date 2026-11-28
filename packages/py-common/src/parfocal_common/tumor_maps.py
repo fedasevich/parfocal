@@ -21,6 +21,7 @@ LEASE_SECONDS = 60.0
 MODEL = "camelyon-tumor"
 MODEL_VERSION = "v1.0"
 MAX_TILES = 4000
+TUMOR_CLASS = "Tumor"
 
 
 def tiles_prefix(tenant_id: uuid.UUID, slide_id: uuid.UUID, job_id: uuid.UUID) -> str:

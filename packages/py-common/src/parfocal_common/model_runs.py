@@ -265,6 +265,20 @@ SEAL_RESULT = text(
 )
 
 
+PIN_CLASS = text(
+    "INSERT INTO result_set_classes "
+    "(tenant_id, project_id, result_set_id, position, source_name, class_id, object_count) "
+    "SELECT result_sets.tenant_id, result_sets.project_id, result_sets.id, :position, :name, "
+    "coalesce("
+    "(SELECT class_id FROM class_mappings WHERE class_mappings.project_id = result_sets.project_id "
+    "AND class_mappings.source_name = :key), "
+    "(SELECT id FROM project_classes WHERE project_classes.project_id = result_sets.project_id "
+    "AND lower(project_classes.name) = :key ORDER BY project_classes.key LIMIT 1)), :objects "
+    "FROM result_sets WHERE result_sets.id = :result_set_id "
+    "ON CONFLICT (result_set_id, position) DO UPDATE SET object_count = EXCLUDED.object_count"
+)
+
+
 class RunsInTheModelWorkerError(RuntimeError):
     pass
 
