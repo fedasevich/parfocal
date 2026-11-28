@@ -59,15 +59,24 @@ function RootContent() {
   useReadingReport();
   useAnalyticsConsentSync();
   useRememberReturnPage();
+  const guardedWindow = insideTaskWindow();
+  const page = inShell ? (
+    <GlobalShell>
+      <Outlet />
+    </GlobalShell>
+  ) : (
+    <Outlet />
+  );
   return (
     <KeyBindingsProvider>
       <RouteProgress />
-      {inShell ? (
-        <GlobalShell>
-          <Outlet />
-        </GlobalShell>
+      {guardedWindow ? (
+        <Suspense fallback={null}>
+          <StudyGuardHost />
+          {page}
+        </Suspense>
       ) : (
-        <Outlet />
+        page
       )}
       <CommandPalette />
       <ShortcutsKey />
@@ -75,7 +84,7 @@ function RootContent() {
       <SettingsOverlayHost />
       <LabKey />
       <FeedbackHost />
-      {insideTaskWindow() || studyRun?.phase === "task" ? (
+      {!guardedWindow && studyRun?.phase === "task" ? (
         <Suspense fallback={null}>
           <StudyGuardHost />
         </Suspense>

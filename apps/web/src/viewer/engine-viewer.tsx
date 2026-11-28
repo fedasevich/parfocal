@@ -270,7 +270,7 @@ function GuardedViewer({
   const taskSlideIds = taskDetail?.slides.map((item) => item.slide_id) ?? [];
   const nextSlideId = taskSlideIds[taskSlideIds.indexOf(slideId) + 1];
   const researcher = person(taskDetail?.created_by_user_id)?.name;
-  const tabCounts = useStageTabCounts({
+  const { commentsKnown, ...tabCounts } = useStageTabCounts({
     projectId,
     taskId: task,
     reviewTaskId: reviewTask,
@@ -294,7 +294,8 @@ function GuardedViewer({
     !projectQuery.isPending &&
     loaded.state === "ready" &&
     (task === undefined || taskDetail !== undefined) &&
-    (reviewTask === null || !opinionQuery.isPending);
+    (reviewTask === null || !opinionQuery.isPending) &&
+    commentsKnown;
   useEffect(() => {
     if (panelSettled && tab !== undefined && shownTab !== tab && onRouteTab !== undefined) {
       onRouteTab(shownTab);
