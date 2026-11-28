@@ -1,6 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useListStudyLinks, useListStudySessions } from "@parfocal/api-client";
 import { okData } from "../screens/placeholder.tsx";
+import { expiryWhen, timeOf } from "./remote-progress-time.ts";
 import { type RemoteProgress, remoteProgress } from "./study-links.ts";
 import { fromServer } from "./study-results.ts";
 
@@ -12,13 +13,22 @@ const polling = {
     query.state.status === "error" ? false : pollMs,
 };
 
-const timeOf = (iso: string) =>
-  new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+function ExpiryText({ iso }: { iso: string }) {
+  const when = expiryWhen(iso);
+  switch (when.day) {
+    case "today":
+      return <Trans>Link not opened yet, it expires at {when.time}</Trans>;
+    case "tomorrow":
+      return <Trans>Link not opened yet, it expires tomorrow at {when.time}</Trans>;
+    case "later":
+      return <Trans>Link not opened yet, it expires on {when.dateTime}</Trans>;
+  }
+}
 
 function ProgressText({ row }: { row: RemoteProgress }) {
   switch (row.kind) {
     case "waiting":
-      return <Trans>Link not opened yet, it expires at {timeOf(row.expiresAt)}</Trans>;
+      return <ExpiryText iso={row.expiresAt} />;
     case "expired":
       return <Trans>Link expired or replaced before it was opened</Trans>;
     case "joined":

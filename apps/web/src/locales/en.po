@@ -1324,12 +1324,6 @@ msgstr "{0} on {1}"
 msgid "{0} on {1} measured {2} with the ruler"
 msgstr "{0} on {1} measured {2} with the ruler"
 
-#. placeholder {0}: model.title
-#. placeholder {1}: model.server
-#: src/viewer/start-run-panel.tsx
-msgid "{0} on the {1}, about {minutes} min for this slide"
-msgstr "{0} on the {1}, about {minutes} min for this slide"
-
 #. placeholder {0}: row.name
 #: ../../packages/ui/src/components/viewer-tools.tsx
 msgid "{0} on the {side}"
@@ -1895,6 +1889,21 @@ msgstr "{0}, who requested it"
 #: ../../packages/ui/src/components/inspector.tsx
 msgid "{0}: {1} sure, {2} unsure"
 msgstr "{0}: {1} sure, {2} unsure"
+
+#. placeholder {0}: model.title
+#. placeholder {1}: estimate.total
+#. placeholder {2}: estimate.cost
+#. placeholder {3}: estimate.perSlide
+#: src/viewer/start-run-panel.tsx
+msgid "{0}: about {1} min and {2} for this slide. {3}"
+msgstr "{0}: about {1} min and {2} for this slide. {3}"
+
+#. placeholder {0}: model.title
+#. placeholder {1}: estimate.total
+#. placeholder {2}: estimate.perSlide
+#: src/viewer/start-run-panel.tsx
+msgid "{0}: about {1} min for this slide. {2}"
+msgstr "{0}: about {1} min for this slide. {2}"
 
 #. placeholder {0}: person.name
 #: ../../packages/ui/src/components/account-menu.tsx
@@ -2578,6 +2587,23 @@ msgstr "{waiting}. They stay in this tab and save when the connection returns."
 msgid "{what} is not available yet. This part of Parfocal is still being built."
 msgstr "{what} is not available yet. This part of Parfocal is still being built."
 
+#. placeholder {0}: estimate.total
+#. placeholder {1}: estimate.cost
+#. placeholder {2}: estimate.doneAround
+#: src/screens/jobs/run-model-window.tsx
+msgid "{what}: about {0} min and {1}, done around {2}"
+msgstr "{what}: about {0} min and {1}, done around {2}"
+
+#. placeholder {0}: estimate.total
+#. placeholder {1}: estimate.doneAround
+#: src/screens/jobs/run-model-window.tsx
+msgid "{what}: about {0} min, done around {1}"
+msgstr "{what}: about {0} min, done around {1}"
+
+#: src/screens/jobs/run-model-window.tsx
+msgid "{what}: time and cost are not known yet"
+msgstr "{what}: time and cost are not known yet"
+
 #: src/screens/review/guided-review.tsx
 #: src/screens/viewer/viewer-notices.tsx
 msgid "{withdrawnBy} withdrew {withdrawnTask} on 16 Oct. Your 7 decided slides are kept and show in the report."
@@ -3158,10 +3184,6 @@ msgstr "A reviewer submits a slide of my task"
 msgid "A ring shows each control on the real app. Press it or Next to go on."
 msgstr "A ring shows each control on the real app. Press it or Next to go on."
 
-#: src/screens/jobs/run-model-window.tsx
-msgid "A run always uses the latest version, and the result set records which one."
-msgstr "A run always uses the latest version, and the result set records which one."
-
 #: src/viewer/start-run-panel.tsx
 msgid "A run finished on this slide. Load last run shows it."
 msgstr "A run finished on this slide. Load last run shows it."
@@ -3293,12 +3315,6 @@ msgstr "about"
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "About {0} left. Objects appear as each tile finishes."
 msgstr "About {0} left. Objects appear as each tile finishes."
-
-#. placeholder {0}: estimate.total
-#. placeholder {1}: estimate.doneAround
-#: src/screens/jobs/run-model-window.tsx
-msgid "About {0} min, done around {1}"
-msgstr "About {0} min, done around {1}"
 
 #. placeholder {0}: count.cells
 #. placeholder {1}: count.line ?? 200
@@ -5039,11 +5055,10 @@ msgstr "Calibration details"
 msgid "Calibration details block"
 msgstr "Calibration details block"
 
-#. placeholder {0}: model.title
-#. placeholder {1}: formatDayMonth(now())
+#. placeholder {0}: formatDayMonth(now())
 #: src/screens/jobs/run-model-window.tsx
-msgid "Called {0} · {1}. Result sets you already have stay as they are."
-msgstr "Called {0} · {1}. Result sets you already have stay as they are."
+msgid "Called {names} · {0}. Result sets you already have stay as they are."
+msgstr "Called {names} · {0}. Result sets you already have stay as they are."
 
 #: src/screens/developer/developer-screen.tsx
 msgid "CAMELYON16 annotations"
@@ -5252,6 +5267,18 @@ msgstr "Cell distance"
 #: src/screens/viewer/objects-panel.tsx
 msgid "Cell in your sample"
 msgstr "Cell in your sample"
+
+#: src/screens/jobs/run-outputs-zone.tsx
+msgid "Cell outlines"
+msgstr "Cell outlines"
+
+#: src/annotations/smart-typing.tsx
+msgid "Cell typer"
+msgstr "Cell typer"
+
+#: src/screens/jobs/run-outputs-zone.tsx
+msgid "Cell types"
+msgstr "Cell types"
 
 #: src/screens/developer/developer-screen.tsx
 msgid "Cell typing"
@@ -6021,6 +6048,10 @@ msgstr "Cohen's kappa {0} on regions. Shown only after both submitted."
 msgid "Collapse {name}"
 msgstr "Collapse {name}"
 
+#: src/devices/device-legend.tsx
+msgid "Collapse the input help"
+msgstr "Collapse the input help"
+
 #: ../../packages/ui/src/components/display-panel.tsx
 #: src/screens/new-task/how-step.tsx
 #: src/screens/project/add-class-modal.tsx
@@ -6306,7 +6337,7 @@ msgstr "Connect and test"
 #: src/screens/admin/admin-screen.tsx
 #: src/screens/admin/connect-model.tsx
 #: src/screens/admin/sections.tsx
-#: src/screens/jobs/run-model-window.tsx
+#: src/screens/jobs/run-outputs-zone.tsx
 msgid "Connect your own model"
 msgstr "Connect your own model"
 
@@ -8027,6 +8058,10 @@ msgstr "Expand"
 msgid "Expand {name}"
 msgstr "Expand {name}"
 
+#: src/devices/device-legend.tsx
+msgid "Expand the input help"
+msgstr "Expand the input help"
+
 #: src/shell/maintenance-banner.tsx
 msgid "Expected back at {until}."
 msgstr "Expected back at {until}."
@@ -9094,6 +9129,10 @@ msgstr "Hide the example call"
 #: src/viewer/performance-hud.tsx
 msgid "Hide the HUD"
 msgstr "Hide the HUD"
+
+#: src/devices/device-legend.tsx
+msgid "Hide the input help"
+msgstr "Hide the input help"
 
 #: src/screens/settings/settings-screen.tsx
 msgid "Hide the panel"
@@ -10379,10 +10418,20 @@ msgstr "Link a remote source"
 msgid "Link expired or replaced before it was opened"
 msgstr "Link expired or replaced before it was opened"
 
-#. placeholder {0}: timeOf(row.expiresAt)
+#. placeholder {0}: when.time
 #: src/study/remote-progress.tsx
 msgid "Link not opened yet, it expires at {0}"
 msgstr "Link not opened yet, it expires at {0}"
+
+#. placeholder {0}: when.dateTime
+#: src/study/remote-progress.tsx
+msgid "Link not opened yet, it expires on {0}"
+msgstr "Link not opened yet, it expires on {0}"
+
+#. placeholder {0}: when.time
+#: src/study/remote-progress.tsx
+msgid "Link not opened yet, it expires tomorrow at {0}"
+msgstr "Link not opened yet, it expires tomorrow at {0}"
 
 #: src/viewer/compare-panes.tsx
 msgid "Linked"
@@ -10475,7 +10524,7 @@ msgstr "Loading Team"
 msgid "Loading the check order"
 msgstr "Loading the check order"
 
-#: ../../packages/ui/src/components/thread-popover.tsx
+#: ../../packages/ui/src/components/comment-thread-skeleton.tsx
 msgid "Loading the messages"
 msgstr "Loading the messages"
 
@@ -11124,7 +11173,6 @@ msgstr "Mode"
 #: src/screens/admin/sections.tsx
 #: src/screens/developer/developer-screen.tsx
 #: src/screens/evaluation/report-pages.tsx
-#: src/screens/jobs/run-model-window.tsx
 #: src/screens/upload/viewer-flow.tsx
 msgid "Model"
 msgstr "Model"
@@ -11844,6 +11892,10 @@ msgstr "No kit target yet"
 #: src/screens/evaluation/share-links.tsx
 msgid "No links yet."
 msgstr "No links yet."
+
+#: src/screens/jobs/run-outputs-zone.tsx
+msgid "No model makes this yet"
+msgstr "No model makes this yet"
 
 #: src/screens/evaluation/report-pages.tsx
 msgid "No object has a decision yet."
@@ -14523,6 +14575,10 @@ msgstr "Push or pull"
 msgid "Put in {0}"
 msgstr "Put in {0}"
 
+#: src/annotations/smart-layer.tsx
+msgid "Put the click back"
+msgstr "Put the click back"
+
 #: src/screens/upload/viewer-flow.tsx
 msgid "Pyramid level"
 msgstr "Pyramid level"
@@ -16726,6 +16782,10 @@ msgstr "Shared report"
 msgid "Sharing my view"
 msgstr "Sharing my view"
 
+#: src/annotations/smart-layer.tsx
+msgid "Shift adds, right click cuts"
+msgstr "Shift adds, right click cuts"
+
 #: src/results/add-result-set.tsx
 msgid "Shift x"
 msgstr "Shift x"
@@ -16826,6 +16886,10 @@ msgstr "Show from"
 msgid "Show heatmap {0}"
 msgstr "Show heatmap {0}"
 
+#: src/devices/device-legend.tsx
+msgid "Show input help"
+msgstr "Show input help"
+
 #: src/screens/clinical-report/report-screen.tsx
 msgid "Show me"
 msgstr "Show me"
@@ -16922,7 +16986,7 @@ msgstr "Show the steps"
 msgid "Show the title"
 msgstr "Show the title"
 
-#: src/screens/review/type-bar.tsx
+#: src/viewer/type-bar-hidden.tsx
 msgid "Show the type bar"
 msgstr "Show the type bar"
 
@@ -19010,6 +19074,10 @@ msgstr "The model contract"
 msgid "The model could not be added. Try again."
 msgstr "The model could not be added. Try again."
 
+#: src/screens/jobs/run-outputs-zone.tsx
+msgid "The model for cells gives no types"
+msgstr "The model for cells gives no types"
+
 #: src/app-tour/tour-chapters.ts
 msgid "The moderator console prepares a round. Edit the tasks, the goal of each and start the next round."
 msgstr "The moderator console prepares a round. Edit the tasks, the goal of each and start the next round."
@@ -20321,6 +20389,10 @@ msgstr "Told just now"
 msgid "Too large to preview, it is checked after Save."
 msgstr "Too large to preview, it is checked after Save."
 
+#: src/annotations/smart-layer.tsx
+msgid "Took back the last click"
+msgstr "Took back the last click"
+
 #: src/help/tool-hints-section.tsx
 msgid "Tool hints"
 msgstr "Tool hints"
@@ -20495,6 +20567,14 @@ msgstr "Tumor region · {regionSize}"
 msgid "Tumor region · {size}"
 msgstr "Tumor region · {size}"
 
+#: src/screens/jobs/run-outputs-zone.tsx
+msgid "Tumor regions and cells are two jobs and two result sets. A run always uses the latest version, and the result set records which one."
+msgstr "Tumor regions and cells are two jobs and two result sets. A run always uses the latest version, and the result set records which one."
+
+#: src/screens/jobs/run-outputs-zone.tsx
+msgid "Tumor regions and heatmap"
+msgstr "Tumor regions and heatmap"
+
 #: src/screens/admin/workspace-settings.tsx
 msgid "Tumor share cutoff"
 msgstr "Tumor share cutoff"
@@ -20523,6 +20603,10 @@ msgstr "Turn off if keys fire by accident, for example with speech input. Keys w
 #: src/screens/onboarding/setup-screen.tsx
 msgid "Two fingers"
 msgstr "Two fingers"
+
+#: src/screens/jobs/run-model-window.tsx
+msgid "Two jobs and two new result sets on each slide"
+msgstr "Two jobs and two new result sets on each slide"
 
 #: src/screens/settings/settings-screen.tsx
 msgid "Two other devices are signed in: {names}."
@@ -20603,13 +20687,14 @@ msgstr "Type each cell as soon as it is accepted"
 msgid "Type for {object}"
 msgstr "Type for {object}"
 
-#: src/screens/review/type-bar.tsx
-msgid "Type keys for {object}"
-msgstr "Type keys for {object}"
-
 #: src/study/prepare-participant.tsx
 msgid "Type or accept the code the participant page shows. Preparing seeds a fresh project for that code, with you as its seat, and replaces an earlier one. If you are new to the study workspace, you join it as an admin, so you can remove the project from there."
 msgstr "Type or accept the code the participant page shows. Preparing seeds a fresh project for that code, with you as its seat, and replaces an earlier one. If you are new to the study workspace, you join it as an admin, so you can remove the project from there."
+
+#. placeholder {0}: cell.title
+#: src/screens/jobs/run-outputs-zone.tsx
+msgid "Typed by {0}, with the outlines"
+msgstr "Typed by {0}, with the outlines"
 
 #: src/screens/developer/developer-screen.tsx
 msgid "Typer"
@@ -21492,6 +21577,10 @@ msgstr "What to check"
 msgid "What to check. Choose the classes and the confidence range, and whether reviewers also fill in an opinion form."
 msgstr "What to check. Choose the classes and the confidence range, and whether reviewers also fill in an opinion form."
 
+#: src/screens/jobs/run-model-window.tsx
+msgid "What to make"
+msgstr "What to make"
+
 #: src/study/study-copy.ts
 msgid "What would you recommend?"
 msgstr "What would you recommend?"
@@ -21721,6 +21810,11 @@ msgstr "Width"
 msgid "Will show"
 msgstr "Will show"
 
+#. placeholder {0}: chosen.title
+#: src/screens/jobs/run-outputs-zone.tsx
+msgid "With {0}"
+msgstr "With {0}"
+
 #. placeholder {0}: plural(changed.length, "change")
 #: src/screens/clinical-report/cosign-screen.tsx
 msgid "With {0} and your note"
@@ -21754,6 +21848,10 @@ msgstr "Within the AI's likely range, {low} to {high}."
 #: src/app-tour/tour-chapters.ts
 msgid "Without admin rights the page refuses, and the sidebar has no Admin entry at all."
 msgstr "Without admin rights the page refuses, and the sidebar has no Admin entry at all."
+
+#: src/screens/jobs/run-outputs-zone.tsx
+msgid "Without cell types the run saves an estimated 4 to 9 percent of its time."
+msgstr "Without cell types the run saves an estimated 4 to 9 percent of its time."
 
 #: ../../packages/ui/src/components/display-panel.tsx
 #: src/screens/new-task/how-step.tsx
