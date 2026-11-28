@@ -6805,6 +6805,11 @@ msgstr "Debug handle"
 msgid "Decide"
 msgstr "Decide"
 
+#. placeholder {0}: row.object
+#: src/screens/disagreements/queue-screen.tsx
+msgid "Decide {0} as the adjudicator"
+msgstr "Decide {0} as the adjudicator"
+
 #: src/routes/issue-states.tsx
 msgid "Decide objects"
 msgstr "Decide objects"
