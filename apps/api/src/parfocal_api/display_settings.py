@@ -89,6 +89,7 @@ class DisplaySettings(BaseModel):
     order: ObjectOrder = ObjectOrder.AI
     zoom: ZoomAround = ZoomAround.FIT
     move_on: StrictBool = True
+    keep_zoom: StrictBool = True
     buttons: ButtonPlace = ButtonPlace.CARD
 
     @field_validator("score_cutoff")

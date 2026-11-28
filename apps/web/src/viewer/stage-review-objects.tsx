@@ -419,10 +419,34 @@ export function StageReviewObjects({
     );
     if (area !== null) void engine.flyToArea(area, guidedZoomLimit);
   };
+  const keptGoal = useRef<CalmCamera | null>(null);
+  const fitted = useRef(false);
+  const keepZoomOn = (id: string) => {
+    const wasFitted = fitted.current;
+    fitted.current = false;
+    if (!settings.keepZoom || wasFitted) return false;
+    const area = outlineArea(objects.find((item) => item.object === id)?.outline);
+    const view = stageCalmView();
+    const flying = engine.getMotion() === "flying";
+    const from = flying ? keptGoal.current : engine.getCamera();
+    if (area === null || view === null || from === null) return false;
+    const centre = { x: area.x + area.width / 2, y: area.y + area.height / 2 };
+    const move = calmStep(from, view, {
+      ...centre,
+      size: Math.max(area.width, area.height),
+    });
+    if (move.kind === "fly") return false;
+    const goal = landingCamera(view, centre, from.zoom);
+    keptGoal.current = goal;
+    void engine.flyTo(goal);
+    return true;
+  };
   const pick = (id: string | null) => {
     if (id === null) return;
     setDone(false);
     setCurrent(id);
+    if (keepZoomOn(id)) return;
+    keptGoal.current = null;
     flyTo(id);
   };
   const focusedObject = useRef<string | null>(null);
@@ -960,6 +984,10 @@ export function StageReviewObjects({
           object={currentItem.object}
           area={currentArea}
           finished={done}
+          onFitted={(on) => {
+            fitted.current = on;
+            keptGoal.current = null;
+          }}
         />
       ) : null}
       {focus === null ? (

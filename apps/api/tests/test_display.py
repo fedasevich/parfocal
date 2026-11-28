@@ -96,6 +96,7 @@ def test_each_template_presets_its_own_display_defaults(api: ApiAs, database: st
         "order": "ai",
         "zoom": "fit",
         "move_on": True,
+        "keep_zoom": True,
         "buttons": "card",
     }
     changed = researcher.post(

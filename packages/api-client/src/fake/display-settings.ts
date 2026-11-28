@@ -13,6 +13,7 @@ const defaults = {
   order: "ai",
   zoom: "fit",
   move_on: true,
+  keep_zoom: true,
   buttons: "card",
 } as const satisfies TaskDisplaySettings["defaults"];
 

@@ -276,6 +276,7 @@ export const DisplayPresetMenuOpen: Story = {
           order: "ai",
           zoom: "fit",
           auto: true,
+          keepZoom: true,
           buttons: "right",
         }}
         preset={{
