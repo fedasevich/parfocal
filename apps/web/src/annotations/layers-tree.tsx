@@ -287,7 +287,7 @@ const Row = memo(function Row({
             title={group ? t`Select the group and show it` : t`Select and show it`}
             onClick={(event) => actions.click(row, event)}
             onDoubleClick={() => actions.startRename(row)}
-            className="flex min-w-0 cursor-pointer items-center gap-1.5 border-0 bg-transparent p-0 text-left text-inherit"
+            className="flex min-h-6 min-w-0 cursor-pointer items-center gap-1.5 border-0 bg-transparent p-0 text-left text-inherit"
           >
             {row.kind === "shape" ? <ObjectIdTag>{row.label}</ObjectIdTag> : null}
             {row.kind === "shape" && row.name === null ? null : (
