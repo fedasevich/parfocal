@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-11-28
 
+- TEST-056 recheck on v0.71.1 (docs/results/2026-11-28-walk-v0.70.0.md): PROTO-208 passes, no layers row measure overflows at 560, 320 or the 280 px minimum panel width and T5+ shows 18 535 µm² · 545 µm in full; EXP-020 passes, the waiting row reads it expires tomorrow at 06:23 PM and Remove takes the project away. Both ticked. Four extra study projects made by wrong clicks were removed, their unopened links may show in the console until they expire.
 - TEST-061 resumed: every task of the run is deployed and checked on v0.71.1, so the CI repair goes on as the owner asked.
 - Production touch: release v0.71.1 (PROTO-208 measure width, EXP-020 expiry day and the study guard race) deployed by run 46168863539, whose deploy and browser smoke reviews the lead approved under ADR 0151. Cost TODO, a deploy runs no GPU.
 - PROTO-208: the layers row measure spans the right column when the row has no comments, so a six digit area and its perimeter show whole, checked in display-tab-one-scroll.spec.ts at the default panel width. EXP-020: the console's waiting row says the link expires tomorrow at 17:29, or a short date and time, when the expiry is not today (remote-progress-time.ts). The study-guard spec failed on main because the guard host is a lazy chunk that could mount after the first slide row click in a task window; main.tsx now awaits it before the first render there, and the 15 study specs pass.
