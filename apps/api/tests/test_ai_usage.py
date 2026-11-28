@@ -12,7 +12,7 @@ from parfocal_common.model_runs import STAGES, workflow
 
 pytestmark = pytest.mark.db
 
-OTHER = {"name": "hovernet", "version": "v0.9"}
+OTHER = {"name": "pathosam-hovernext", "version": "v1.2"}
 
 
 @pytest.fixture

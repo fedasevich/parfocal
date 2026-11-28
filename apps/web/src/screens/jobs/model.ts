@@ -178,7 +178,11 @@ const stageLabels: Record<string, string> = {
   "objects-placed": "Objects placed",
   "ids-given": "IDs given",
   "result-set-added": "Result set added",
+  "map-scored": "Tiles scored",
+  "map-stored": "Map stored",
 };
+
+const scoringStages = new Set(["model-running", "map-scored"]);
 
 export const stageLabel = (stage: RunStage) => stageLabels[stageKey(stage)] ?? stage.name;
 
@@ -221,6 +225,10 @@ function stageDetail(
   switch (stageKey(stage)) {
     case "tissue-found":
       return stage.units_total ? counted(stage.units_total, "level") : undefined;
+    case "map-scored":
+      return done
+        ? counted(stage.units_done, "tile")
+        : `tile ${thousands(stage.units_done)} of ${thousands(stage.units_total ?? 0)}`;
     case "model-running":
       return withTyping(
         done
@@ -233,6 +241,7 @@ function stageDetail(
     case "ids-given":
       return done && cells !== null && cells > 0 ? `C1 to C${cells}` : undefined;
     case "result-set-added":
+    case "map-stored":
       return done && stage.finished_at
         ? `${context.resultSet} · ${formatDayMonth(new Date(stage.finished_at))}`
         : undefined;
@@ -244,7 +253,7 @@ function stageDetail(
 export function stepsOf(run: ModelRun, context: StepContext): JobStep[] {
   const cells = cellsOf(run);
   const queued = !run.stages.some(
-    (stage) => stageKey(stage) === "model-running" && stage.status !== "pending",
+    (stage) => scoringStages.has(stageKey(stage)) && stage.status !== "pending",
   );
   return run.stages.map((stage, index) => {
     const held = run.status === "paused" && stage.status === "running";
@@ -260,7 +269,7 @@ export function stepsOf(run: ModelRun, context: StepContext): JobStep[] {
   });
 }
 
-export const canOpenSlide = (run: ModelRun) => stepsDone(run) >= 4;
+export const canOpenSlide = (run: ModelRun) => stepsDone(run) >= Math.min(4, run.stages.length);
 
 export const pausedRuns = (runs: ModelRun[]) => runs.filter((run) => run.status === "paused");
 

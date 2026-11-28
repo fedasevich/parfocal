@@ -24,7 +24,7 @@ PATHOSAM_TYPES = CALIBRATIONS[("pathosam-hovernext", "v1.2", SINGLE_VIEW)]
 
 TUMOR_EVIDENCE = OutputEvidence(
     output=ModelOutput.TUMOR_REGIONS,
-    measured="FROC 0.722 and Dice 0.899 at 0.5",
+    measured="FROC 0.722 and Dice 0.899 at 0.5, lymph node only",
     data="Three annotated CAMELYON16 test slides and one normal slide",
     result="docs/results/2026-11-16-tumor-map-evaluation-on-three-test-slides.md",
 )

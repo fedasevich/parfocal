@@ -70,6 +70,7 @@ from parfocal_api.tables import (
     stage_throughput,
 )
 from parfocal_api.worker_serving import Serving, WorkerProbe, probe_of, serving_of
+from parfocal_common.ingest import folder_of
 from parfocal_common.jobs import ALLOWED_FROM, JobControl, JobStatus, StepStatus, move
 from parfocal_common.model_runs import KIND as MODEL_RUN
 from parfocal_common.model_runs import (
@@ -79,11 +80,16 @@ from parfocal_common.model_runs import (
     RunScopeKind,
     RunSettings,
     enqueue_model_run,
+    record_model_run,
     wake_lab_model_pool,
     wake_nuclei_pool,
 )
 from parfocal_common.object_ids import Letter, ObjectIdError, parse
 from parfocal_common.outline_types import TYPER_CLASSES
+from parfocal_common.tumor_maps import KIND as TUMOR_MAP
+from parfocal_common.tumor_maps import MODEL as TUMOR_MODEL
+from parfocal_common.tumor_maps import MODEL_VERSION as TUMOR_VERSION
+from parfocal_common.tumor_maps import TumorMapInput, enqueue_tumor_map, wake_tumor_map_pool
 from parfocal_common.warm_gate import Pools
 
 MAX_SLIDES = 200
@@ -91,6 +97,7 @@ MAX_OBJECTS = 10_000
 MAX_PIXELS = 10_000_000
 MAX_LISTED = 200
 SELECTABLE = frozenset({Letter.REGION, Letter.CELL, Letter.ROI, Letter.ZONE})
+SERVED_DETECTORS = NUCLEI_DETECTORS | {TUMOR_MODEL}
 
 type PixelOffset = Annotated[StrictInt, Field(ge=0, le=MAX_PIXELS)]
 type PixelLength = Annotated[StrictInt, Field(ge=1, le=MAX_PIXELS)]
@@ -299,6 +306,16 @@ class SlideNotInTaskError(BadRequestError):
 class SelectionInvalidError(BadRequestError):
     code = "selection-invalid"
     title = "The selected shape is not valid"
+
+
+class TumorMapScopeError(BadRequestError):
+    code = "tumor-map-whole-slide"
+    title = "A tumor map covers whole slides, not a view or a selection"
+
+
+class TumorMapTyperError(BadRequestError):
+    code = "tumor-map-no-typer"
+    title = "A tumor map types no cells, so it takes no typer"
 
 
 class TaskArchivedError(ConflictError):
@@ -650,7 +667,40 @@ def result_set_draft(parameters: RunParameters) -> ResultSetDraft:
     )
 
 
+def tumor_map_draft() -> ResultSetDraft:
+    title = BY_NAME[TUMOR_MODEL].title
+    return ResultSetDraft(name=f"{title} {TUMOR_VERSION} map", model_version=TUMOR_VERSION)
+
+
+async def slide_folder_in(
+    connection: AsyncConnection, project_id: uuid.UUID, slide_id: uuid.UUID
+) -> str | None:
+    found = (
+        await connection.execute(
+            select(slides.c.original_key).where(
+                slides.c.id == slide_id,
+                slides.c.project_id == project_id,
+                slides.c.deleted_at.is_(None),
+            )
+        )
+    ).one_or_none()
+    if found is None:
+        raise SlideNotInProjectError
+    return None if found.original_key is None else folder_of(found.original_key)
+
+
+def check_tumor_run(draft: ModelRunDraft, parameters: RunParameters) -> None:
+    if parameters.detector.version != TUMOR_VERSION:
+        raise ModelNotFoundError(f"{TUMOR_MODEL} runs only {TUMOR_VERSION}")
+    if draft.scope.kind != "slide":
+        raise TumorMapScopeError
+    if parameters.typer is not None:
+        raise TumorMapTyperError
+
+
 def wake_pool_for(detector: str) -> Callable[[Pools], bool]:
+    if detector == TUMOR_MODEL:
+        return wake_tumor_map_pool
     return wake_nuclei_pool if latest_version(detector) is not None else wake_lab_model_pool
 
 
@@ -685,32 +735,54 @@ async def start_model_runs(
     for chosen in (parameters.detector, parameters.typer):
         if chosen is not None and serving_of(probe, chosen.name) is Serving.OFFLINE:
             raise ModelOfflineError(f"{chosen.name} has no worker answering right now")
+    tumor = parameters.detector.name == TUMOR_MODEL
+    if tumor:
+        check_tumor_run(draft, parameters)
     settings = settings_from(draft, parameters)
     batch_id = uuid.uuid4()
     actor = actor_of(principal)
     lab_model = latest_version(parameters.detector.name) is None
     job_ids: list[uuid.UUID] = []
     for slide_id in draft.slide_ids:
-        job_id = await enqueue_model_run(
-            connection,
-            project.tenant_id,
-            project_id,
-            slide_id,
-            settings,
-            batch_id=batch_id,
-            task_id=draft.task_id,
-            started_by=started_by(principal),
-            lab_model=lab_model,
-        )
+        set_id = uuid.uuid4() if tumor else None
+        if set_id is not None:
+            folder = await slide_folder_in(connection, project_id, slide_id)
+            job_id = await enqueue_tumor_map(
+                connection, project.tenant_id, project_id, TumorMapInput(slide_id, set_id, folder)
+            )
+            await record_model_run(
+                connection,
+                job_id,
+                project.tenant_id,
+                project_id,
+                slide_id,
+                settings,
+                batch_id=batch_id,
+                task_id=draft.task_id,
+                started_by=started_by(principal),
+            )
+        else:
+            job_id = await enqueue_model_run(
+                connection,
+                project.tenant_id,
+                project_id,
+                slide_id,
+                settings,
+                batch_id=batch_id,
+                task_id=draft.task_id,
+                started_by=started_by(principal),
+                lab_model=lab_model,
+            )
         result_set_id = await insert_result_set(
             connection,
             project.tenant_id,
             SimpleNamespace(id=slide_id, project_id=project_id),
-            result_set_draft(parameters),
+            tumor_map_draft() if tumor else result_set_draft(parameters),
             ResultSource.RUN,
             actor,
             started_by(principal),
             job_id,
+            set_id,
         )
         job_ids.append(job_id)
         await record(
@@ -841,7 +913,7 @@ async def reopen_failed_set(connection: AsyncConnection, principal: Principal, r
         tenant_id=row.tenant_id,
         details={"slide_id": str(row.slide_id), "run_id": str(row.job_id), "reopened": True},
     )
-    await insert_result_set(
+    reopened = await insert_result_set(
         connection,
         row.tenant_id,
         SimpleNamespace(id=row.slide_id, project_id=row.project_id),
@@ -851,6 +923,14 @@ async def reopen_failed_set(connection: AsyncConnection, principal: Principal, r
         started_by(principal),
         row.job_id,
     )
+    if row.detector == TUMOR_MODEL:
+        await connection.execute(
+            update(jobs)
+            .where(jobs.c.id == row.job_id)
+            .values(
+                input=jobs.c.input.op("||")(func.jsonb_build_object("result_set_id", str(reopened)))
+            )
+        )
 
 
 async def control_run(
@@ -982,17 +1062,22 @@ def first_start() -> Any:
     )
 
 
+def samples_of(model: CatalogueModel) -> ColumnElement[bool]:
+    if model.name == TUMOR_MODEL:
+        return stage_throughput.c.kind == TUMOR_MAP
+    return (
+        (stage_throughput.c.kind == MODEL_RUN)
+        & (stage_throughput.c.model == model.name)
+        & (stage_throughput.c.model_version == model.version)
+    )
+
+
 async def measured_seconds(connection: AsyncConnection, model: CatalogueModel) -> list[float]:
     seconds = func.sum(stage_throughput.c.seconds)
     rows = await connection.scalars(
         select(seconds)
         .select_from(stage_throughput.join(jobs, jobs.c.id == stage_throughput.c.job_id))
-        .where(
-            jobs.c.status == JobStatus.DONE,
-            stage_throughput.c.kind == MODEL_RUN,
-            stage_throughput.c.model == model.name,
-            stage_throughput.c.model_version == model.version,
-        )
+        .where(jobs.c.status == JobStatus.DONE, samples_of(model))
         .group_by(stage_throughput.c.job_id)
         .order_by(func.max(stage_throughput.c.finished_at).desc())
         .limit(LAST_SAMPLES)
@@ -1078,7 +1163,7 @@ async def list_project_models(
             seconds_per_mm2=model.projected_seconds_per_mm2,
             latency_ms=None,
             serving=serving_of(probe, model.name)
-            if model.name in NUCLEI_DETECTORS
+            if model.name in SERVED_DETECTORS
             else Serving.NOT_SERVED,
             outputs=outputs_of(model.name),
         )

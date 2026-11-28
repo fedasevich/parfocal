@@ -98,7 +98,9 @@ test("Cell outlines alone starts a run with typer null and says what it saves", 
   await expect(dialog.getByTestId("evidence-cell-types")).toContainText(
     "On PanNuke test split, 12,928 nuclei",
   );
-  await expect(dialog.getByTestId("evidence-tumor-regions")).toContainText("FROC 0.722");
+  await expect(dialog.getByTestId("evidence-tumor-regions")).toContainText(
+    "FROC 0.722 and Dice 0.899 at 0.5, lymph node only",
+  );
   await dialog.getByRole("checkbox", { name: "Cell types" }).click();
   await expect(dialog.getByRole("checkbox", { name: "Cell outlines" })).toBeChecked();
   await expect(dialog.getByTestId("typing-saves")).toContainText("an estimated 4 to 9 percent");

@@ -344,6 +344,35 @@ test("a finished run names its steps in words with its tiles, cells and IDs", ()
   assert.equal(slidePercent(done), 100);
 });
 
+test("a tumor regions run names its two map steps and opens the slide once the map is stored", () => {
+  const scoring = run("running", [
+    rawStage("map-scored", "running", 120, 331),
+    rawStage("map-stored", "pending", 0, null),
+  ]);
+  const context = {
+    model: model({ queue_minutes: 8 }),
+    resultSet: "CAMELYON tumor model v1.0 map",
+  };
+  const steps = stepsOf(scoring, context);
+  assert.deepEqual(
+    steps.map((step) => [step.label, step.detail]),
+    [
+      ["Tiles scored", "tile 120 of 331"],
+      ["Map stored", undefined],
+    ],
+  );
+  assert.equal(canOpenSlide(scoring), false);
+  const done = run("done", [
+    rawStage("map-scored", "done", 331, 331),
+    rawStage("map-stored", "done", 1, 1),
+  ]);
+  assert.deepEqual(
+    stepsOf(done, context).map((step) => step.detail),
+    ["331 tiles", "CAMELYON tumor model v1.0 map · 14 Oct"],
+  );
+  assert.equal(canOpenSlide(done), true);
+});
+
 test("a run that is waiting says how long the runs ahead take, and a running one says its tile", () => {
   const waiting = run("running", [
     rawStage("tiles-read", "running", 1, 3),

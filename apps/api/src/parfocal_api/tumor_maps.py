@@ -13,22 +13,21 @@ from parfocal_api.blinding import ai_hidden_on
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.gpu_warm import gpu_pools_of
 from parfocal_api.hidden_models import refuse_hidden
-from parfocal_api.model_catalogue import BY_NAME
 from parfocal_api.model_runs import (
     ModelOfflineError,
-    SlideNotInProjectError,
     require_controlling,
+    slide_folder_in,
     started_by,
+    tumor_map_draft,
 )
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import Principal
 from parfocal_api.problems import NotFoundError
 from parfocal_api.project_access import require_slide_reading
 from parfocal_api.projects import visible
-from parfocal_api.result_sets import ResultSetDraft, insert_result_set
-from parfocal_api.tables import PrivacyMode, ResultSource, jobs, projects, slides
+from parfocal_api.result_sets import insert_result_set
+from parfocal_api.tables import PrivacyMode, ResultSource, jobs, projects
 from parfocal_api.worker_serving import Serving, WorkerProbe, probe_of, serving_of
-from parfocal_common.ingest import folder_of
 from parfocal_common.jobs import JobStatus
 from parfocal_common.tumor_maps import (
     MODEL,
@@ -53,28 +52,6 @@ class TumorMapJob(BaseModel):
 class TumorMapNotFoundError(NotFoundError):
     code = "tumor-map-not-found"
     title = "Tumor map not found"
-
-
-def result_set_draft() -> ResultSetDraft:
-    title = BY_NAME[MODEL].title
-    return ResultSetDraft(name=f"{title} {MODEL_VERSION} map", model_version=MODEL_VERSION)
-
-
-async def slide_folder_in(
-    connection: AsyncConnection, project_id: uuid.UUID, slide_id: uuid.UUID
-) -> str | None:
-    found = (
-        await connection.execute(
-            select(slides.c.original_key).where(
-                slides.c.id == slide_id,
-                slides.c.project_id == project_id,
-                slides.c.deleted_at.is_(None),
-            )
-        )
-    ).one_or_none()
-    if found is None:
-        raise SlideNotInProjectError
-    return None if found.original_key is None else folder_of(found.original_key)
 
 
 @router.post(
@@ -105,7 +82,7 @@ async def start_tumor_map(
         connection,
         project.tenant_id,
         SimpleNamespace(id=slide_id, project_id=project_id),
-        result_set_draft(),
+        tumor_map_draft(),
         ResultSource.RUN,
         actor,
         started_by(principal),

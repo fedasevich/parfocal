@@ -302,6 +302,32 @@ async def enqueue_model_run(
     if lab_model:
         job_input[LAB_MODEL_INPUT] = True
     job_id = await enqueue(connection, PLAN, tenant_id, project_id, job_input)
+    await record_model_run(
+        connection,
+        job_id,
+        tenant_id,
+        project_id,
+        slide_id,
+        settings,
+        batch_id=batch_id,
+        task_id=task_id,
+        started_by=started_by,
+    )
+    return job_id
+
+
+async def record_model_run(
+    connection: AsyncConnection,
+    job_id: uuid.UUID,
+    tenant_id: uuid.UUID,
+    project_id: uuid.UUID,
+    slide_id: uuid.UUID,
+    settings: RunSettings,
+    *,
+    batch_id: uuid.UUID,
+    task_id: uuid.UUID | None = None,
+    started_by: uuid.UUID | None = None,
+) -> None:
     values = asdict(settings)
     values["scope"] = dict(settings.scope) if settings.scope is not None else None
     await connection.execute(
@@ -316,7 +342,6 @@ async def enqueue_model_run(
             **values,
         )
     )
-    return job_id
 
 
 def settings_of(row: Any) -> RunSettings:

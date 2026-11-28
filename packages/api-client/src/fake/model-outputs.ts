@@ -2,7 +2,7 @@ import type { OutputEvidence } from "../generated/api.ts";
 
 const tumor: OutputEvidence = {
   output: "tumor-regions",
-  measured: "FROC 0.722 and Dice 0.899 at 0.5",
+  measured: "FROC 0.722 and Dice 0.899 at 0.5, lymph node only",
   data: "Three annotated CAMELYON16 test slides and one normal slide",
   result: "docs/results/2026-11-16-tumor-map-evaluation-on-three-test-slides.md",
 };

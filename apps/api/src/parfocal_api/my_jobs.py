@@ -6,7 +6,7 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
-from sqlalchemy import DateTime, case, func, literal, null, select, union_all
+from sqlalchemy import DateTime, case, func, literal, null, select, true, union_all
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.context import CurrentPrincipal, TenantConnection
@@ -29,6 +29,8 @@ from parfocal_common.jobs import JobStatus, job_steps, job_units, jobs
 from parfocal_common.model_runs import KIND as MODEL_RUN
 from parfocal_common.model_runs import MODEL_STAGE, NUCLEI_DETECTORS, model_runs
 from parfocal_common.result_imports import UploadKind
+from parfocal_common.tumor_maps import KIND as TUMOR_MAP
+from parfocal_common.tumor_maps import SCORED as TUMOR_SCORED
 
 RECENT = 20
 
@@ -129,7 +131,11 @@ def started_by(me: uuid.UUID) -> Any:
 
 
 def counted_step() -> Any:
-    return (jobs.c.kind != MODEL_RUN) | (job_steps.c.name == MODEL_STAGE)
+    return case(
+        (jobs.c.kind == MODEL_RUN, job_steps.c.name == MODEL_STAGE),
+        (jobs.c.kind == TUMOR_MAP, job_steps.c.name == TUMOR_SCORED),
+        else_=true(),
+    )
 
 
 def units_of() -> Any:
