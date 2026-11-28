@@ -90,12 +90,8 @@ from parfocal_common.outline_types import TYPER_CLASSES
 from parfocal_common.tumor_maps import KIND as TUMOR_MAP
 from parfocal_common.tumor_maps import MODEL as TUMOR_MODEL
 from parfocal_common.tumor_maps import MODEL_VERSION as TUMOR_VERSION
-from parfocal_common.tumor_maps import (
-    TUMOR_CLASS,
-    TumorMapInput,
-    enqueue_tumor_map,
-    wake_tumor_map_pool,
-)
+from parfocal_common.tumor_maps import TUMOR_CLASS as TUMOR_REGION
+from parfocal_common.tumor_maps import TumorMapInput, enqueue_tumor_map, wake_tumor_map_pool
 from parfocal_common.warm_gate import Pools
 
 MAX_SLIDES = 200
@@ -690,9 +686,8 @@ def result_set_draft(parameters: RunParameters) -> ResultSetDraft:
 
 def tumor_map_draft() -> ResultSetDraft:
     title = BY_NAME[TUMOR_MODEL].title
-    return ResultSetDraft(
-        name=f"{title} {TUMOR_VERSION} map", model_version=TUMOR_VERSION, classes=[TUMOR_CLASS]
-    )
+    name = f"{title} {TUMOR_VERSION} map"
+    return ResultSetDraft(name=name, model_version=TUMOR_VERSION, classes=[TUMOR_REGION])
 
 
 async def slide_folder_in(
