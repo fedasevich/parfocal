@@ -1,4 +1,4 @@
-status: on-hold
+status: in-progress
 by: claude parallel run
 since: 2026-11-28
-note: paused by the owner on 2026-11-28 until every task of the run is deployed and working, branch kept
+note: resumed on 2026-11-28 after every task of the run was deployed in v0.71.1
