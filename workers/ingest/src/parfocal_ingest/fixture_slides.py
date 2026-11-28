@@ -27,7 +27,7 @@ from parfocal_common.repository import repository_root
 from parfocal_common.settings import load_settings
 from parfocal_ingest.identify import Identified
 from parfocal_ingest.parse_jobs import READER_ERRORS, identify_file, unpacked_in
-from parfocal_ingest.pyramid import Pyramid, read_pyramid
+from parfocal_ingest.pyramid import Pyramid, read_pyramid, restated
 from parfocal_ingest.pyramid_tiff import CONVERTED_VARIANT, convert_original
 from parfocal_ingest.sample_files import (
     DerivedFile,
@@ -101,6 +101,8 @@ def converted(local: Path, work: Path) -> Prepared:
     found = read_pyramid(target, identified)
     if not isinstance(found, Pyramid):
         raise NotASampleSlideError(f"{target.name} has no readable pyramid")
+    if source.scale.mpp_source is not None:
+        found = restated(found, source.scale.mpp_source)
     files = derived_files(target, target, identified, found)
     shown = Identified(source_identified.format, CONVERTED_VARIANT)
     return Prepared(

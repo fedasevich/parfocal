@@ -1,12 +1,17 @@
 import io
+import json
 import zipfile
 from dataclasses import dataclass
 from pathlib import Path
 
+import numpy as np
 import pytest
+import tifffile
 from slide_support import opened
 
-from parfocal_ingest.identify import Format, Identified, Refusal
+from parfocal_common.ingest import MppSource
+from parfocal_ingest.identify import Format, Identified, Refusal, identify
+from parfocal_ingest.parse_jobs import level_table
 from parfocal_ingest.pyramid import (
     Notice,
     Pyramid,
@@ -326,7 +331,7 @@ TABLES = {
         ],
         (0.5, 0.5),
         20,
-        ESTIMATED,
+        (Notice.OBJECTIVE_ESTIMATED, Notice.MPP_FROM_RESOLUTION),
     ),
     "synthetic-zlib.ome.tiff": Expected(
         Reader.TIFFFILE,
@@ -468,6 +473,72 @@ def test_missing_scale_falls_back_with_a_notice(
 ) -> None:
     scale = scale_of(mpp[0], mpp[1], power)
     assert (scale.mpp_x, scale.mpp_y, scale.objective_power, scale.notices) == expected
+
+
+@pytest.mark.parametrize(
+    ("mpp", "power", "resolution", "source"),
+    [
+        ((0.25, 0.25), 40.0, (2.0, 2.0), MppSource.STATED),
+        ((None, None), 20.0, (2.0, 2.0), MppSource.OBJECTIVE),
+        ((None, None), None, (0.5, 0.5), MppSource.RESOLUTION_TAG),
+        ((None, None), None, (1000.0, 1000.0), None),
+        ((None, None), None, (None, None), None),
+    ],
+)
+def test_the_scale_says_where_it_came_from(
+    mpp: tuple[float | None, float | None],
+    power: float | None,
+    resolution: tuple[float | None, float | None],
+    source: MppSource | None,
+) -> None:
+    assert scale_of(mpp[0], mpp[1], power, resolution=resolution).mpp_source is source
+
+
+APERIO = "Aperio Image Library v12.0.15\r\n512x512 [0,0 512x512] (256x256) JPEG/RGB Q=70"
+
+
+def written(
+    path: Path, description: str | None, resolution: tuple[float, float, int] | None
+) -> Pyramid | Refusal:
+    pixels = np.full((512, 512, 3), 200, np.uint8)
+    with tifffile.TiffWriter(path) as tiff:
+        tiff.write(
+            pixels,
+            tile=(256, 256),
+            photometric="rgb",
+            description=description,
+            resolution=None if resolution is None else resolution[:2],
+            resolutionunit=None if resolution is None else resolution[2],
+            metadata=None,
+        )
+    with path.open("rb") as handle:
+        identified = identify(handle, path.name)
+    return read_pyramid(path, identified)
+
+
+@pytest.mark.parametrize(
+    ("name", "description", "resolution", "expected"),
+    [
+        ("objective.svs", f"{APERIO}|AppMag = 20", None, (0.5, MppSource.OBJECTIVE)),
+        ("centimetre.tiff", None, (40_000, 40_000, 3), (0.25, MppSource.RESOLUTION_TAG)),
+        ("inch.tiff", None, (101_600, 101_600, 2), (0.25, MppSource.RESOLUTION_TAG)),
+        ("tagged.svs", APERIO, (20_000, 20_000, 3), (0.5, MppSource.RESOLUTION_TAG)),
+        ("placeholder.tiff", None, (10, 10, 3), (None, None)),
+    ],
+)
+def test_a_slide_without_a_stated_scale_gets_one_from_its_tags(
+    name: str,
+    description: str | None,
+    resolution: tuple[float, float, int] | None,
+    expected: tuple[float | None, MppSource | None],
+    tmp_path: Path,
+) -> None:
+    found = written(tmp_path / name, description, resolution)
+    assert isinstance(found, Pyramid), found
+    mpp = None if found.scale.mpp_x is None else round(found.scale.mpp_x, 6)
+    assert (mpp, found.scale.mpp_source) == expected
+    table = json.loads(level_table(found))
+    assert table["scale"]["mpp_source"] == (None if expected[1] is None else expected[1].value)
 
 
 SCN = (

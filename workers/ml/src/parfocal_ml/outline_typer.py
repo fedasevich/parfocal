@@ -5,6 +5,7 @@ from dataclasses import dataclass
 import numpy as np
 from skimage.draw import polygon
 
+from parfocal_common.ingest import ASSUMED_MPP, MppSource, mpp_source_of
 from parfocal_common.outline_types import Points, outline_types_call_of
 from parfocal_ml.tumor_map_job import SlideImage, SlideOpener
 from parfocal_ml.type_evaluation import VIEWER_CLASSES
@@ -13,7 +14,6 @@ from parfocal_ml.typer import TYPER_MPP, Model, Outline, TypedNucleus, type_nucl
 WINDOW = 1024
 MARGIN = 16
 LEAST_TYPER_PIXELS = 256
-ASSUMED_MPP = 0.25
 
 
 @dataclass(frozen=True)
@@ -95,8 +95,14 @@ def answered(nucleus: TypedNucleus) -> dict[str, object]:
     }
 
 
+def scale_source_of(slide: SlideImage) -> MppSource:
+    return mpp_source_of(slide.mpp_source, slide.mpp)
+
+
 def scale_of(slide: SlideImage) -> float:
-    return slide.mpp if slide.mpp is not None and slide.mpp > 0 else ASSUMED_MPP
+    if scale_source_of(slide) is MppSource.ASSUMED or slide.mpp is None:
+        return ASSUMED_MPP
+    return slide.mpp
 
 
 def typed_in_window(
@@ -134,5 +140,7 @@ async def answer_outline_types(
     nuclei = typed_outlines(slide, request.outlines, model, request.temperature)
     return {
         "outlines": [answered(nucleus) for nucleus in nuclei],
-        "scale_assumed": scale_of(slide) != slide.mpp,
+        "scale_assumed": scale_source_of(slide) is MppSource.ASSUMED,
+        "scale_source": scale_source_of(slide).value,
+        "scale_mpp": scale_of(slide),
     }

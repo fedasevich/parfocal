@@ -385,6 +385,7 @@ function OpenedSlide({
   });
   const annotations = saved.document;
   const mpp = session?.engine.getSlide()?.micronsPerPixel ?? null;
+  const scaleSource = session?.engine.getSlide()?.scaleSource ?? "stated";
   const measurements = useStageMeasurementsValue(saved, mpp, t`Delete shape`);
   const selectedBox = useMemo(
     () =>
@@ -760,6 +761,7 @@ function OpenedSlide({
                               count: proposalCount,
                               activeName: cellTyping.acceptName,
                               micronsPerPixel: mpp,
+                              scaleSource,
                               onAccept: acceptProposals,
                               onDiscard: discardProposals,
                             }

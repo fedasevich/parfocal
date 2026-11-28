@@ -284,6 +284,7 @@ def served_arguments(upload: Upload, results: Mapping[str, Mapping[str, Any]]) -
         "format": Format.GENERIC_TIFF.value,
         "variant": None,
         "source": {"key": upload.object_key, **results["identify"]},
+        "mpp_source": results["validate"].get("mpp_source"),
     }
 
 

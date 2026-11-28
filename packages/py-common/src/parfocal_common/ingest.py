@@ -89,8 +89,30 @@ REASONS = {
 }
 
 
+ASSUMED_MPP = 0.25
+
+
+class MppSource(StrEnum):
+    STATED = "stated"
+    OBJECTIVE = "objective"
+    RESOLUTION_TAG = "resolution-tag"
+    ASSUMED = "assumed"
+
+
+def mpp_source_of(value: object, mpp: float | None, notices: object = ()) -> MppSource:
+    if mpp is None or mpp <= 0:
+        return MppSource.ASSUMED
+    try:
+        found = MppSource(str(value))
+    except ValueError:
+        estimated = isinstance(notices, list | tuple) and "mpp-estimated" in notices
+        return MppSource.OBJECTIVE if estimated else MppSource.STATED
+    return MppSource.STATED if found is MppSource.ASSUMED else found
+
+
 class Notice(StrEnum):
     MPP_ESTIMATED = "mpp-estimated"
+    MPP_FROM_RESOLUTION = "mpp-from-resolution"
     MPP_MISSING = "mpp-missing"
     OBJECTIVE_ESTIMATED = "objective-estimated"
     OBJECTIVE_MISSING = "objective-missing"
@@ -103,6 +125,10 @@ NOTICES = {
     Notice.MPP_ESTIMATED: (
         "The file does not say how large a pixel is. Parfocal estimated it from the objective "
         "power, so measurements are approximate."
+    ),
+    Notice.MPP_FROM_RESOLUTION: (
+        "The file does not state how large a pixel is. Parfocal read it from the TIFF resolution "
+        "tag, so measurements are approximate."
     ),
     Notice.MPP_MISSING: (
         "The file does not say how large a pixel is, so measurements in microns are not available."

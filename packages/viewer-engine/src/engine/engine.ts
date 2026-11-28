@@ -98,6 +98,7 @@ function describe(slide: EngineSlide): SlideInfo {
     width: slide.width,
     height: slide.height,
     micronsPerPixel: slide.micronsPerPixel,
+    ...(slide.scaleSource === undefined ? {} : { scaleSource: slide.scaleSource }),
   };
 }
 

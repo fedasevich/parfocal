@@ -350,6 +350,7 @@ import {
   ModelStatus,
   ModelTask,
   ModelTier,
+  MppSource,
   MuteSubject,
   MyJobKind,
   MyStatus,
@@ -21157,6 +21158,8 @@ export const getTypeOutlinesResponseMock = (
       version: faker.string.alpha({ length: { min: 10, max: 20 } }),
       calibrated: faker.datatype.boolean(),
       scale_assumed: faker.datatype.boolean(),
+      scale_source: faker.helpers.arrayElement(Object.values(MppSource)),
+      scale_mpp: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
       outlines: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
         () => ({
           probabilities: {

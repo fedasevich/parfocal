@@ -12691,9 +12691,20 @@ msgstr ""
 msgid "Nuclei"
 msgstr ""
 
-#. placeholder {0}: scaleText(proposals.micronsPerPixel)
 #: src/annotations/context-bar.tsx
-msgid "nuclei · {0} µm"
+msgid "nuclei · {microns} µm"
+msgstr ""
+
+#: src/annotations/context-bar.tsx
+msgid "nuclei · {microns} µm assumed"
+msgstr ""
+
+#: src/annotations/context-bar.tsx
+msgid "nuclei · {microns} µm from objective"
+msgstr ""
+
+#: src/annotations/context-bar.tsx
+msgid "nuclei · {microns} µm from resolution tag"
 msgstr ""
 
 #: src/screens/viewer-tools/annotate-view.tsx
@@ -19574,6 +19585,14 @@ msgstr ""
 
 #: src/annotations/use-proposals.ts
 msgid "The slide states no microns per pixel, so the typer assumed 0.25 µm per pixel."
+msgstr ""
+
+#: src/annotations/use-proposals.ts
+msgid "The slide states no microns per pixel, so the typer used {microns} µm per pixel read from its objective power."
+msgstr ""
+
+#: src/annotations/use-proposals.ts
+msgid "The slide states no microns per pixel, so the typer used {microns} µm per pixel read from its TIFF resolution tag."
 msgstr ""
 
 #: src/viewer/live-top-bar.tsx

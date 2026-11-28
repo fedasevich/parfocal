@@ -5268,6 +5268,15 @@ export const ModelTask = {
  */
 export type ModelText = string;
 
+export type MppSource = (typeof MppSource)[keyof typeof MppSource];
+
+export const MppSource = {
+  stated: "stated",
+  objective: "objective",
+  "resolution-tag": "resolution-tag",
+  assumed: "assumed",
+} as const;
+
 export type MuteSubject = (typeof MuteSubject)[keyof typeof MuteSubject];
 
 export const MuteSubject = {
@@ -5697,6 +5706,8 @@ export interface OutlineTypes {
   version: string;
   calibrated: boolean;
   scale_assumed?: boolean;
+  scale_source?: MppSource;
+  scale_mpp?: number | null;
   outlines: TypedOutline[];
 }
 

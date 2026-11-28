@@ -1,5 +1,5 @@
 import type { GeoTIFFImage } from "geotiff";
-import type { MicronsPerPixel } from "../types.ts";
+import type { MicronsPerPixel, ScaleReading, ScaleSource } from "../types.ts";
 import { loadTag } from "./directory.ts";
 
 export const USABLE_MICRONS_PER_PIXEL = 100;
@@ -70,16 +70,48 @@ function rational(value: unknown): number {
   return Number.NaN;
 }
 
-export async function readMicronsPerPixel(image: GeoTIFFImage): Promise<MicronsPerPixel | null> {
-  const description = await loadTag(image, "ImageDescription");
-  if (typeof description === "string") {
-    const described = micronsFromDescription(description);
-    if (described !== null) return described;
-  }
-  const unit = Number((await loadTag(image, "ResolutionUnit")) ?? 2);
-  const perUnit = micronsPerResolutionUnit[unit];
+export function scaleSourceOf(
+  source: ScaleSource | undefined,
+  micronsPerPixel: MicronsPerPixel | null | undefined,
+): ScaleSource {
+  if (micronsPerPixel === null || micronsPerPixel === undefined) return "assumed";
+  return source === undefined || source === "assumed" ? "stated" : source;
+}
+
+const micronsAtOnePower = 10;
+
+export function micronsFromObjective(description: string): MicronsPerPixel | null {
+  const power = Number(/\bAppMag\s*=\s*([0-9.]+)/i.exec(description)?.[1]);
+  return power > 0 ? usable(micronsAtOnePower / power, micronsAtOnePower / power) : null;
+}
+
+export function micronsFromResolution(
+  x: unknown,
+  y: unknown,
+  unit: unknown,
+): MicronsPerPixel | null {
+  const perUnit = micronsPerResolutionUnit[Number(unit ?? 2)];
   if (perUnit === undefined) return null;
-  const x = rational(await loadTag(image, "XResolution"));
-  const y = rational(await loadTag(image, "YResolution"));
-  return usable(perUnit / x, perUnit / y);
+  return usable(perUnit / rational(x), perUnit / rational(y));
+}
+
+export async function readScale(image: GeoTIFFImage): Promise<ScaleReading> {
+  const description = await loadTag(image, "ImageDescription");
+  const text = typeof description === "string" ? description : "";
+  const described = micronsFromDescription(text);
+  if (described !== null) return { micronsPerPixel: described, source: "stated" };
+  const objective = micronsFromObjective(text);
+  if (objective !== null) return { micronsPerPixel: objective, source: "objective" };
+  const tagged = micronsFromResolution(
+    await loadTag(image, "XResolution"),
+    await loadTag(image, "YResolution"),
+    await loadTag(image, "ResolutionUnit"),
+  );
+  return tagged === null
+    ? { micronsPerPixel: null, source: "assumed" }
+    : { micronsPerPixel: tagged, source: "resolution-tag" };
+}
+
+export async function readMicronsPerPixel(image: GeoTIFFImage): Promise<MicronsPerPixel | null> {
+  return (await readScale(image)).micronsPerPixel;
 }

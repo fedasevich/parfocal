@@ -311,5 +311,22 @@ describe("typer failures", () => {
       Promise.resolve({ ...toOutlineTypes(slideId, outlines), scale_assumed: true });
     const outcome = await typeAccepted("slide-1", accepted.document, accepted.shapes, unscaled);
     assert.equal(outcome.kind === "typed" && outcome.scaleAssumed, true);
+    assert.equal(outcome.kind === "typed" && outcome.scaleSource, "assumed");
+  });
+
+  it("passes on where the typer found the scale when the slide states none", async () => {
+    const accepted = acceptedSmartRun();
+    const objective: OutlineTyper = (slideId, outlines) =>
+      Promise.resolve({
+        ...toOutlineTypes(slideId, outlines),
+        scale_assumed: false,
+        scale_source: "objective",
+        scale_mpp: 0.5,
+      });
+    const outcome = await typeAccepted("slide-1", accepted.document, accepted.shapes, objective);
+    assert.deepEqual(
+      outcome.kind === "typed" && [outcome.scaleAssumed, outcome.scaleSource, outcome.scaleMpp],
+      [false, "objective", 0.5],
+    );
   });
 });

@@ -15,6 +15,7 @@ import {
   type PixelSource,
   type PixelWindow,
   type RasterRequest,
+  type ScaleReading,
   type SlideIndexLevel,
   SourceClosedError,
   type TileRequest,
@@ -50,7 +51,7 @@ import {
   readWindowNatively,
 } from "./native-jpeg.ts";
 import { parseOmeChannels } from "./ome-channels.ts";
-import { readMicronsPerPixel } from "./scale.ts";
+import { readScale, scaleSourceOf } from "./scale.ts";
 
 const photometricCodes = {
   whiteIsZero: 0,
@@ -370,10 +371,14 @@ export async function openTiffSource(request: OpenRequest): Promise<PixelSource>
           channels: multichannel.channels,
           background: 0,
         };
-  const micronsPerPixel =
+  const scale: ScaleReading =
     request.index?.micronsPerPixel !== undefined
-      ? request.index.micronsPerPixel
-      : await readMicronsPerPixel(base.image);
+      ? {
+          micronsPerPixel: request.index.micronsPerPixel,
+          source: scaleSourceOf(request.index.scaleSource, request.index.micronsPerPixel),
+        }
+      : await readScale(base.image);
+  const { micronsPerPixel } = scale;
   const stitching =
     request.index?.tileKind === "bif-frames" ? (request.index.stitching ?? null) : null;
   const frames =
@@ -567,6 +572,7 @@ export async function openTiffSource(request: OpenRequest): Promise<PixelSource>
     levels,
     tileSize: { width: base.tileWidth, height: base.tileHeight },
     micronsPerPixel,
+    scaleSource: scale.source,
     photometric: layout.photometric,
     dtype: layout.dtype,
     channels: layout.channels,

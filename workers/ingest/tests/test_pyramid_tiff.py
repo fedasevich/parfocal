@@ -7,13 +7,19 @@ import pytest
 import tifffile
 from fixture_support import fixture_path
 
-from parfocal_common.ingest import fixture_folder, fixture_original_key, served_fixture
+from parfocal_common.ingest import (
+    MppSource,
+    Notice,
+    fixture_folder,
+    fixture_original_key,
+    served_fixture,
+)
 from parfocal_ingest.cell_crops import cut_from
 from parfocal_ingest.conversion import FIRED, Trigger, format_trigger
 from parfocal_ingest.fixture_slides import write_folder
 from parfocal_ingest.identify import Format
-from parfocal_ingest.parse_jobs import identify_file
-from parfocal_ingest.pyramid import Pyramid, read_pyramid
+from parfocal_ingest.parse_jobs import identify_file, level_table
+from parfocal_ingest.pyramid import Pyramid, read_pyramid, restated
 from parfocal_ingest.pyramid_tiff import CONVERTED_VARIANT, convert_original
 from parfocal_ingest.source_levels import UnconvertibleError
 from parfocal_ingest.thumbnail import background_of, flattened
@@ -30,6 +36,22 @@ def mirax(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, Path, Pyramid
     _, source, done = convert_original(fixture_path(MIRAX), target, work / "work")
     assert done.trigger is Trigger.MIRAX_OR_DICOM
     return target, work / "work" / "source" / "unpacked", source
+
+
+def test_the_converted_slide_keeps_the_scale_source_of_its_original(
+    mirax: tuple[Path, Path, Pyramid],
+) -> None:
+    target, _, source = mirax
+    served = read_pyramid(target, identify_file(target, target.name))
+    assert isinstance(served, Pyramid)
+    assert served.scale.mpp_source is MppSource.RESOLUTION_TAG
+    assert source.scale.mpp_source is MppSource.STATED
+    kept = restated(served, MppSource.STATED)
+    assert kept.scale.mpp_source is MppSource.STATED
+    assert Notice.MPP_FROM_RESOLUTION not in kept.notices
+    assert kept.scale.mpp_x == served.scale.mpp_x
+    table = json.loads(level_table(kept))
+    assert table["scale"]["mpp_source"] == "stated"
 
 
 def test_only_mirax_and_dicom_are_converted_and_the_trigger_has_fired() -> None:

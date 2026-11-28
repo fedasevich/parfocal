@@ -47,6 +47,12 @@ class UnscaledTyper(FakeTyper):
         return {**super().call(function_name, call), "scale_assumed": True}
 
 
+class ObjectiveTyper(FakeTyper):
+    def call(self, function_name: str, call: dict[str, object]) -> dict[str, object]:
+        reply = super().call(function_name, call)
+        return {**reply, "scale_assumed": False, "scale_source": "objective", "scale_mpp": 0.5}
+
+
 class ShortTyper(FakeTyper):
     def call(self, function_name: str, call: dict[str, object]) -> dict[str, object]:
         return {"outlines": []}
@@ -119,14 +125,38 @@ def test_a_slide_without_microns_per_pixel_is_typed_at_an_assumed_scale(
         del api.app.state.warm_gate
     assert response.status_code == 200, response.text
     body = response.json()
-    assert body["scale_assumed"] is True
+    assert (body["scale_assumed"], body["scale_source"]) == (True, "assumed")
     assert [outline["type"] for outline in body["outlines"]] == ["tumor", "immune"]
     rows = owner(
         database,
-        "SELECT details::jsonb->>'scale_assumed' FROM audit_events "
+        "SELECT details::jsonb->>'scale_assumed', details::jsonb->>'scale_source' "
+        f"FROM audit_events WHERE action = 'outlines.typed' AND target_id = '{slide}'",
+    )
+    assert rows == [("true", "assumed")]
+
+
+def test_a_scale_read_from_the_objective_says_where_it_came_from(
+    api: ApiAs, database: str, lab: Lab
+) -> None:
+    slide = lab.slides[0]
+    api.app.state.warm_gate = WarmGate(ObjectiveTyper())
+    try:
+        response = ask(api, lab, [SQUARE])
+    finally:
+        del api.app.state.warm_gate
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert (body["scale_assumed"], body["scale_source"], body["scale_mpp"]) == (
+        False,
+        "objective",
+        0.5,
+    )
+    rows = owner(
+        database,
+        "SELECT details::jsonb->>'scale_source' FROM audit_events "
         f"WHERE action = 'outlines.typed' AND target_id = '{slide}'",
     )
-    assert rows == [("true",)]
+    assert rows == [("objective",)]
 
 
 def test_a_scaled_answer_says_the_scale_was_not_assumed(
@@ -134,7 +164,7 @@ def test_a_scaled_answer_says_the_scale_was_not_assumed(
 ) -> None:
     response = ask(api, lab, [SQUARE])
     assert response.status_code == 200, response.text
-    assert response.json()["scale_assumed"] is False
+    assert (response.json()["scale_assumed"], response.json()["scale_source"]) == (False, "stated")
 
 
 def test_the_typer_is_sent_the_folder_beside_the_slide_original(

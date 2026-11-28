@@ -8,6 +8,7 @@ import type {
 } from "../camera/camera.ts";
 import type { CameraMotion, FlightEnd, ZoomOptions } from "../camera/controller.ts";
 import type { CameraProfile } from "../camera/profile.ts";
+import type { ScaleSource } from "../pixel-source/types.ts";
 import type { InteractionSignal } from "./interaction-signal.ts";
 import type { SchedulingOptions } from "./scheduling.ts";
 
@@ -26,6 +27,7 @@ export interface SlideRef {
 export interface EngineSlide extends SlideExtent {
   readonly id: string;
   readonly micronsPerPixel: number | null;
+  readonly scaleSource?: ScaleSource;
   readonly tissue?: SlideArea | null;
   close(): void;
 }
@@ -95,6 +97,7 @@ export interface SlideInfo {
   readonly width: number;
   readonly height: number;
   readonly micronsPerPixel: number | null;
+  readonly scaleSource?: ScaleSource;
 }
 
 export interface EngineEvents {

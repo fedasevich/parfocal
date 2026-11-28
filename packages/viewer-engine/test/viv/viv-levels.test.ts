@@ -325,6 +325,22 @@ describe("slides and magnification", () => {
     await assert.rejects(source.getTile({ level: 0, x: 0, y: 0 }), { name: "SourceClosedError" });
   });
 
+  it("says where the pixel size came from and calls a missing one assumed", async () => {
+    const tagged = await open("synthetic-jpeg.tiff", "generic-tiff");
+    const described = await open("synthetic-zlib.ome.tiff", "ome-tiff");
+    try {
+      assert.equal(pixelSlide("tagged", tagged).scaleSource, "resolution-tag");
+      assert.equal(pixelSlide("described", described).scaleSource, "stated");
+      const unscaled = { ...described, micronsPerPixel: null };
+      assert.equal(pixelSlide("unscaled", unscaled).scaleSource, "assumed");
+      const objective = { ...described, scaleSource: "objective" as const };
+      assert.equal(pixelSlide("objective", objective).scaleSource, "objective");
+    } finally {
+      tagged.close();
+      described.close();
+    }
+  });
+
   it("puts 10x at 1 µm per screen pixel", () => {
     assert.equal(zoomForMagnification(0.5, 20), 0);
     assert.equal(zoomForMagnification(0.5, 10), -1);

@@ -1,12 +1,15 @@
 import asyncio
+import json
 import uuid
 from collections.abc import Mapping
 from contextlib import AsyncExitStack
+from dataclasses import replace
 
 import numpy as np
 import pytest
 from test_tumor_map import ArraySlide
 
+from parfocal_common.ingest import ASSUMED_MPP
 from parfocal_common.outline_types import (
     MAX_OUTLINE_SPAN,
     OutlineTypesCall,
@@ -18,13 +21,13 @@ from parfocal_common.view_maps import seconds_in
 from parfocal_ml.gpu_pool import POOLS, Family
 from parfocal_ml.modal_pool import default_runners, pool_entry
 from parfocal_ml.outline_typer import (
-    ASSUMED_MPP,
     LEAST_TYPER_PIXELS,
     WINDOW,
     answer_outline_types,
 )
 from parfocal_ml.outline_typer_worker import OutlineTyperService
 from parfocal_ml.priority_gate import Kind, WrongLaneError
+from parfocal_ml.stored_slides import level_table
 from parfocal_ml.tumor_map_job import SlideImage
 from parfocal_ml.typer import CLASS_CHANNELS, Model
 
@@ -167,7 +170,53 @@ def test_a_slide_without_a_scale_is_typed_at_the_assumed_scale(mpp: float | None
 
 def test_a_slide_with_a_scale_says_the_scale_was_not_assumed() -> None:
     slide, _ = small_slide()
-    assert typed(slide, call_for(square(110, 110)))["scale_assumed"] is False
+    reply = typed(slide, call_for(square(110, 110)))
+    assert (reply["scale_assumed"], reply["scale_source"], reply["scale_mpp"]) == (
+        False,
+        "stated",
+        0.25,
+    )
+
+
+def test_an_older_level_table_with_an_estimated_scale_reads_as_objective() -> None:
+    data = {
+        "levels": [{"width": WIDTH, "height": HEIGHT}],
+        "scale": {"mpp_x": 0.5, "mpp_y": 0.5, "notices": ["mpp-estimated"]},
+    }
+    assert level_table(json.dumps(data).encode()).mpp_source == "objective"
+
+
+@pytest.mark.parametrize(
+    ("mpp", "source", "expected"),
+    [
+        (0.5, "objective", ("objective", 0.5, False)),
+        (0.5, "resolution-tag", ("resolution-tag", 0.5, False)),
+        (None, None, ("assumed", ASSUMED_MPP, True)),
+        (0.5, None, ("stated", 0.5, False)),
+    ],
+)
+def test_the_typer_uses_the_scale_the_level_table_found_and_says_where_from(
+    mpp: float | None, source: str | None, expected: tuple[str, float, bool]
+) -> None:
+    table = level_table(
+        json.dumps(
+            {
+                "levels": [{"width": WIDTH, "height": HEIGHT}],
+                "scale": {"mpp_x": mpp, "mpp_y": mpp, "mpp_source": source},
+            }
+        ).encode()
+    )
+    slide, _ = small_slide(mpp=table.mpp)
+    slide = replace(slide, mpp_source=table.mpp_source)
+    seen: list[tuple[int, ...]] = []
+
+    def model(rgb: np.ndarray) -> np.ndarray:
+        seen.append(rgb.shape)
+        return dark_is_neoplastic(rgb)
+
+    reply = typed(slide, call_for(square(110, 110)), model)
+    assert (reply["scale_source"], reply["scale_mpp"], reply["scale_assumed"]) == expected
+    assert seen == [(LEAST_TYPER_PIXELS, LEAST_TYPER_PIXELS, 3)]
 
 
 def test_the_slide_is_opened_from_the_folder_the_call_names() -> None:

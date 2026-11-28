@@ -7,6 +7,7 @@ import {
   splitForTyping,
   type TypingFailure,
   type TypingOutcome,
+  type TypingScaleSource,
   typeAccepted,
   typerAttemptMs,
 } from "../aiseg/accept-typing.ts";
@@ -73,10 +74,20 @@ export function useProposals(
         const next = outcome.apply(before);
         if (next !== before) apply(next, "Type accepted outlines");
       }
-      if (outcome.scaleAssumed) {
-        showUndoToast({
-          message: t`The slide states no microns per pixel, so the typer assumed 0.25 µm per pixel.`,
-        });
+      const scaleNote = scaleNoteOf(outcome.scaleSource, outcome.scaleMpp);
+      if (scaleNote !== null) showUndoToast({ message: scaleNote });
+    };
+    const scaleNoteOf = (source: TypingScaleSource, mpp: number | null): string | null => {
+      const microns = mpp === null ? "" : String(Number(mpp.toFixed(3)));
+      switch (source) {
+        case "stated":
+          return null;
+        case "objective":
+          return t`The slide states no microns per pixel, so the typer used ${microns} µm per pixel read from its objective power.`;
+        case "resolution-tag":
+          return t`The slide states no microns per pixel, so the typer used ${microns} µm per pixel read from its TIFF resolution tag.`;
+        case "assumed":
+          return t`The slide states no microns per pixel, so the typer assumed 0.25 µm per pixel.`;
       }
     };
     const failureText = (failure: TypingFailure): string => {

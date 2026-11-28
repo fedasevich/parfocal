@@ -67,6 +67,7 @@ export function withOverviewLevels(
     levels: [...main.levels, ...derived],
     tileSize: main.tileSize,
     micronsPerPixel: main.micronsPerPixel,
+    ...(main.scaleSource === undefined ? {} : { scaleSource: main.scaleSource }),
     photometric: main.photometric,
     dtype: main.dtype,
     channels: main.channels,

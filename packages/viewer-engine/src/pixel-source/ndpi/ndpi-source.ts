@@ -1,6 +1,7 @@
 import { getDecoder } from "geotiff";
 import { checkTile, checkWindow, levelAt, tileWindow } from "../geometry.ts";
 import { browserTileDecoder } from "../tiff/native-jpeg.ts";
+import { scaleSourceOf } from "../tiff/scale.ts";
 import { tileOffsets } from "../tile-index.ts";
 import {
   type ChannelInfo,
@@ -614,6 +615,7 @@ export async function openNdpiSource(request: OpenRequest): Promise<PixelSource>
     levels,
     tileSize: { width: ndpiTileSize, height: ndpiTileSize },
     micronsPerPixel,
+    scaleSource: scaleSourceOf(request.index?.scaleSource, micronsPerPixel),
     photometric: "rgb",
     dtype: "uint8",
     channels: rgbChannels,

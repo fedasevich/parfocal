@@ -190,6 +190,7 @@ def convert_upload(arguments: Mapping[str, Any], storage: ScopedStorage) -> dict
         "mpp_x": source.scale.mpp_x,
         "mpp_y": source.scale.mpp_y,
         "objective_power": source.scale.objective_power,
+        "mpp_source": None if source.scale.mpp_source is None else source.scale.mpp_source.value,
         "notices": [notice.value for notice in source.notices],
     }
 

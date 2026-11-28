@@ -4,6 +4,7 @@ import { Button } from "@parfocal/ui/components/button";
 import { Keycap } from "@parfocal/ui/components/keycap";
 import { useTopStacked } from "@parfocal/ui/components/top-stack";
 import { ContextBar, ContextDivider, ContextPill } from "@parfocal/ui/components/viewer-tools";
+import type { ScaleSource } from "@parfocal/viewer-engine";
 import { maxClassKeys } from "./classes.ts";
 import { acceptLabel, type ContextBarModel } from "./context-bar.ts";
 import { ContextExtrasSlot } from "./context-extras.tsx";
@@ -65,12 +66,47 @@ export function ClassStrip({
   );
 }
 
+const assumedMicronsPerPixel = 0.25;
+
 const scaleText = (micronsPerPixel: number) => String(Number(micronsPerPixel.toFixed(2)));
+
+function ProposalScale({
+  micronsPerPixel,
+  source,
+}: {
+  micronsPerPixel: number | null;
+  source: ScaleSource;
+}) {
+  const shown = micronsPerPixel === null ? "assumed" : source;
+  const microns = scaleText(micronsPerPixel ?? assumedMicronsPerPixel);
+  const text = (() => {
+    switch (shown) {
+      case "objective":
+        return <Trans>nuclei · {microns} µm from objective</Trans>;
+      case "resolution-tag":
+        return <Trans>nuclei · {microns} µm from resolution tag</Trans>;
+      case "assumed":
+        return <Trans>nuclei · {microns} µm assumed</Trans>;
+      case "stated":
+        return <Trans>nuclei · {microns} µm</Trans>;
+    }
+  })();
+  return (
+    <span
+      data-testid="proposal-scale"
+      data-scale-source={shown}
+      className="shrink-0 font-mono text-fg-dim"
+    >
+      {text}
+    </span>
+  );
+}
 
 type ProposalActions = {
   count: number;
   activeName: string | null;
   micronsPerPixel: number | null;
+  scaleSource?: ScaleSource;
   onAccept: () => void;
   onDiscard: () => void;
 };
@@ -120,11 +156,10 @@ export function ContextBarView({
       >
         {strip}
         <ContextExtrasSlot />
-        {proposals.micronsPerPixel === null ? null : (
-          <span data-testid="proposal-scale" className="shrink-0 font-mono text-fg-dim">
-            <Trans>nuclei · {scaleText(proposals.micronsPerPixel)} µm</Trans>
-          </span>
-        )}
+        <ProposalScale
+          micronsPerPixel={proposals.micronsPerPixel}
+          source={proposals.scaleSource ?? "stated"}
+        />
         <span className="inline-flex shrink-0 items-center gap-1.5 font-mono">
           <i
             aria-hidden="true"

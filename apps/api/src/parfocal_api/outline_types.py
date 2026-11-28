@@ -24,7 +24,7 @@ from parfocal_api.model_registry import temperatures_of
 from parfocal_api.permissions import Permission, require
 from parfocal_api.problems import NotFoundError, ProblemError
 from parfocal_api.slide_coverage import readable_slide
-from parfocal_common.ingest import folder_of
+from parfocal_common.ingest import MppSource, folder_of
 from parfocal_common.outline_types import (
     MAX_OUTLINE_SPAN,
     MAX_OUTLINES,
@@ -94,7 +94,23 @@ class OutlineTypes(BaseModel):
     version: str
     calibrated: bool
     scale_assumed: bool = False
+    scale_source: MppSource = MppSource.STATED
+    scale_mpp: float | None = None
     outlines: list[TypedOutline]
+
+
+def scale_source_in(reply: Mapping[str, object]) -> MppSource:
+    try:
+        return MppSource(str(reply.get("scale_source")))
+    except ValueError:
+        return MppSource.ASSUMED if reply.get("scale_assumed") is True else MppSource.STATED
+
+
+def scale_mpp_in(reply: Mapping[str, object]) -> float | None:
+    value = reply.get("scale_mpp")
+    if isinstance(value, bool) or not isinstance(value, int | float) or value <= 0:
+        return None
+    return float(value)
 
 
 async def typed_outlines(
@@ -149,7 +165,9 @@ async def type_outlines(
     typed, answer = outcome
     reported = seconds_in(answer.reply)
     gpu_seconds = answer.waited_seconds if reported is None else round(reported, 3)
-    scale_assumed = answer.reply.get("scale_assumed") is True
+    scale_source = scale_source_in(answer.reply)
+    scale_assumed = scale_source is MppSource.ASSUMED
+    scale_mpp = scale_mpp_in(answer.reply)
     await record(
         connection,
         actor_of(principal),
@@ -165,6 +183,7 @@ async def type_outlines(
             "gpu_seconds": gpu_seconds,
             "waited_seconds": answer.waited_seconds,
             "scale_assumed": scale_assumed,
+            "scale_source": scale_source.value,
         },
     )
     return OutlineTypes(
@@ -173,5 +192,7 @@ async def type_outlines(
         version=TYPER_VERSION,
         calibrated=temperature is not None,
         scale_assumed=scale_assumed,
+        scale_source=scale_source,
+        scale_mpp=scale_mpp,
         outlines=[TypedOutline.model_validate(outline) for outline in typed],
     )

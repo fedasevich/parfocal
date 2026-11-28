@@ -8,7 +8,7 @@ from typing import Any
 
 import numpy as np
 
-from parfocal_common.ingest import slide_prefix
+from parfocal_common.ingest import mpp_source_of, slide_prefix
 from parfocal_common.jobs import StepFailedError
 from parfocal_common.object_store import ObjectStore, StorageError
 from parfocal_ml.tumor_map import Rgb
@@ -32,14 +32,21 @@ class LevelTable:
     height: int
     mpp: float | None
     level_count: int
+    mpp_source: str | None = None
 
 
 def level_table(data: bytes) -> LevelTable:
     table = json.loads(data)
     levels = table["levels"]
     base = levels[0]
-    mpp = table.get("scale", {}).get("mpp_x")
-    return LevelTable(int(base["width"]), int(base["height"]), mpp, len(levels))
+    scale = table.get("scale", {})
+    return LevelTable(
+        int(base["width"]),
+        int(base["height"]),
+        scale.get("mpp_x"),
+        len(levels),
+        mpp_source_of(scale.get("mpp_source"), scale.get("mpp_x"), scale.get("notices")).value,
+    )
 
 
 def flattened(rgba: Any) -> Rgb:
@@ -101,6 +108,7 @@ def opened(path: Path, table: LevelTable) -> SlideImage:
         height=table.height,
         mpp=table.mpp,
         level_count=table.level_count,
+        mpp_source=table.mpp_source,
     )
 
 

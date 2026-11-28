@@ -57,6 +57,7 @@ test("auto region proposals show the tier pill, the scale and accept with Enter 
   await expect(bar).toHaveAttribute("data-mode", "proposals");
   await expect(bar.getByTestId("model-tier")).toBeVisible();
   await expect(bar.getByTestId("proposal-scale")).toContainText(/nuclei · [\d.]+ µm/);
+  await expect(bar.getByTestId("proposal-scale")).toHaveAttribute("data-scale-source", "stated");
   await expect(bar.getByTestId("proposal-discard")).toContainText("Discard");
   await expect(bar.getByTestId("proposal-accept")).toContainText("Accept as");
   const found = Number(await bar.getAttribute("data-proposals"));

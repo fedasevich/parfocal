@@ -6,6 +6,7 @@ import {
   createDefaultPixelSourceRegistry,
   type PixelSourceRegistry,
 } from "../pixel-source/registry.ts";
+import { scaleSourceOf } from "../pixel-source/tiff/scale.ts";
 import type { OpenRequest, PixelSource } from "../pixel-source/types.ts";
 import { fetchTissueBox } from "./tissue-box.ts";
 
@@ -36,6 +37,7 @@ export function pixelSlide(
     width: base.width,
     height: base.height,
     micronsPerPixel: source.micronsPerPixel?.x ?? null,
+    scaleSource: scaleSourceOf(source.scaleSource, source.micronsPerPixel),
     tissue,
     source,
     opened,
