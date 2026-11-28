@@ -691,3 +691,27 @@ test("the selection panel keeps a long slide name inside the Decide panel", asyn
   if (outer === null || box === null) throw new Error("nothing to measure");
   expect(box.x + box.width).toBeLessThanOrEqual(outer.x + outer.width + 0.5);
 });
+
+test("the adjudicator opens her task from the queue row in one click and decides", async ({
+  page,
+}) => {
+  await page.goto(`${base}/disagreements?stage=sent&as=AK`);
+  await page.getByRole("button", { name: /^T4 / }).click();
+  const decide = page.getByRole("complementary", { name: "Decide" });
+  const link = decide.getByRole("link", { name: /as the adjudicator/ });
+  await expect(link).toBeVisible();
+  await link.click();
+  await expect(page).toHaveURL(new RegExp(`${base}/adjudicate`));
+  await expect(page.getByText("0 of 3 decided").first()).toBeVisible();
+  await slideDrawn(page);
+  await page.getByRole("button", { name: /Disagree/ }).click();
+  await expect(page.getByText("1 of 3 decided").first()).toBeVisible();
+});
+
+test("a researcher who is not the adjudicator gets no link on the sent row", async ({ page }) => {
+  await page.goto(`${base}/disagreements?stage=sent`);
+  await page.getByRole("button", { name: /^T4 / }).click();
+  const decide = page.getByRole("complementary", { name: "Decide" });
+  await expect(decide.getByText(/decides/)).toBeVisible();
+  await expect(decide.getByRole("link", { name: /as the adjudicator/ })).toHaveCount(0);
+});

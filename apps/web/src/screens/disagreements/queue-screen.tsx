@@ -7,6 +7,7 @@ import {
   type SettledOutline,
   useClearQueuedOutline,
   useGetDisagreementQueue,
+  useGetMe,
   useGetProject,
   useGetReviewTask,
   useGetSignOffSummary,
@@ -16,6 +17,7 @@ import {
   useSettleQueuedOutline,
   useUpdateQueuedObject,
 } from "@parfocal/api-client";
+import type { LinkRenderer } from "@parfocal/ui/components/app-shell";
 import { Button } from "@parfocal/ui/components/button";
 import { KeyValueList } from "@parfocal/ui/components/connect-model";
 import type { ProjectClass } from "@parfocal/ui/components/decision-buttons";
@@ -101,6 +103,7 @@ export function QueueScreen({ taskId }: { taskId: string }) {
   const person = usePeople();
   const nameOf = (userId: string | null | undefined) => person(userId)?.name;
   const renderLink = useRouterLink();
+  const me = okData(useGetMe().data);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const toast = useScreenToast();
@@ -615,6 +618,12 @@ export function QueueScreen({ taskId }: { taskId: string }) {
                   note={notes[row.key] ?? row.decision?.note ?? ""}
                   nameOf={nameOf}
                   person={person}
+                  adjudicateHref={
+                    row.state === "with-adjudicator" && row.adjudicator?.user_id === me?.user_id
+                      ? destinations.adjudicate(taskId)
+                      : null
+                  }
+                  renderLink={renderLink}
                   onNote={(text) => setNotes((now) => ({ ...now, [row.key]: text }))}
                   onDecide={(raw) => decide(row, raw)}
                   onKeepType={(className) => {
@@ -720,6 +729,8 @@ type DecidePanelProps = {
   reviewerIds: string[];
   nameOf: (userId: string | null | undefined) => string | undefined;
   person: ReturnType<typeof usePeople>;
+  adjudicateHref: string | null;
+  renderLink: LinkRenderer;
   onNote: (text: string) => void;
   onDecide: (raw: string) => void;
   onKeepType: (className: string) => void;
@@ -750,6 +761,8 @@ function DecidePanel({
   reviewerIds,
   nameOf,
   person,
+  adjudicateHref,
+  renderLink,
   onNote,
   onDecide,
   onKeepType,
@@ -802,6 +815,18 @@ function DecidePanel({
             the reviewers' answers.
           </Trans>
         </p>
+        {adjudicateHref
+          ? renderLink({
+              href: adjudicateHref,
+              className: linkClass,
+              children: (
+                <>
+                  <Icon name="check" />
+                  <Trans>Decide {row.object} as the adjudicator</Trans>
+                </>
+              ),
+            })
+          : null}
       </div>
     );
   }
