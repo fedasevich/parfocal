@@ -189,7 +189,8 @@ class Exposure(Enum):
 def text_of(response: httpx2.Response) -> str:
     if response.headers.get("content-type") == "application/pdf":
         pages = PdfReader(io.BytesIO(response.content)).pages
-        return " ".join(page.extract_text() for page in pages)
+        named = response.headers.get("content-disposition", "")
+        return " ".join([named, *(page.extract_text() for page in pages)])
     if response.headers.get("content-type") == "application/zip":
         with zipfile.ZipFile(io.BytesIO(response.content)) as archive:
             return " ".join(archive.read(name).decode() for name in archive.namelist())
@@ -1247,7 +1248,7 @@ async def seed_study_template_versions(connection: AsyncConnection, seeded: Seed
             **content(draft),
         )
     )
-    seeded.markers.add(name)
+    seeded.markers.update({name, f"{name.replace(' ', '_')}_sample.pdf"})
 
 
 def upload_key(seeded: Seeded) -> str:
@@ -1623,7 +1624,7 @@ async def seed_template_offers(connection: AsyncConnection, seeded: Seeded) -> N
             **content(draft),
         )
     )
-    seeded.markers.add(name)
+    seeded.markers.update({name, f"{name.replace(' ', '_')}_sample.pdf"})
 
 
 async def seed_workspace_access_requests(connection: AsyncConnection, seeded: Seeded) -> None:
@@ -2410,6 +2411,13 @@ GET_ROUTES = {
     ),
     "listProjectModels": Route(
         Exposure.PUBLIC, lambda a: f"/api/projects/{a.ids['project']}/models"
+    ),
+    "estimateModelRun": Route(
+        Exposure.TENANT,
+        lambda a: (
+            f"/api/projects/{a.ids['project']}/models/pathosam-hovernext/estimates"
+            f"?slide_id={a.ids['slide']}"
+        ),
     ),
     "listProjectLabModels": Route(
         Exposure.TENANT, lambda a: f"/api/projects/{a.ids['project']}/lab-models"
