@@ -105,6 +105,7 @@ import {
   useSampleCollapsed,
 } from "./stage-slide-marks.tsx";
 import { StageTypePicker } from "./stage-type-picker.tsx";
+import { ShowTypeBarButton, useTypeBarHidden } from "./type-bar-hidden.tsx";
 import type { ViewerEngine } from "./viewer-engine.ts";
 
 const overlayId = "review-objects";
@@ -698,6 +699,10 @@ export function StageReviewObjects({
     outlineArea(currentItem.outline) !== null
       ? currentItem
       : null;
+  const [typeBarHidden, setTypeBarHidden] = useTypeBarHidden(
+    slideId,
+    typedCell !== null && !readOnly && !busy,
+  );
   const decideType = (cell: ReviewObject, id: string) => {
     if (answersOff !== undefined) return;
     const option = typeOptions.find((item) => item.id === id);
@@ -996,7 +1001,7 @@ export function StageReviewObjects({
           onClose={() => setGridOpen(false)}
         />
       ) : null}
-      {typedCell === null || readOnly || busy ? null : (
+      {typedCell === null || readOnly || busy || typeBarHidden ? null : (
         <StageCellTypeBar
           engine={engine}
           cell={typedCell}
@@ -1007,6 +1012,7 @@ export function StageReviewObjects({
             session.decisions.get(typedCell.object),
           )}
           onChoose={(option: TypeOption) => decideType(typedCell, option.id)}
+          onHide={() => setTypeBarHidden(true)}
         />
       )}
       <DockCard section="objects" order={1}>
@@ -1112,6 +1118,9 @@ export function StageReviewObjects({
           ) : null}
           {orderWait ? (
             <ReviewOrderTabNotice order={orderWait} onRetry={session.retryOrder} />
+          ) : null}
+          {typedCell !== null && !readOnly && !busy && typeBarHidden ? (
+            <ShowTypeBarButton onShow={() => setTypeBarHidden(false)} />
           ) : null}
           <StageAiReading
             slideId={slideId}

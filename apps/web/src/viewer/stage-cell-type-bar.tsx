@@ -18,11 +18,13 @@ export function StageCellTypeBar({
   cell,
   chosen,
   onChoose,
+  onHide,
 }: {
   engine: ViewerEngine;
   cell: ReviewObject;
   chosen: TypeId | undefined;
   onChoose: (option: TypeOption) => void;
+  onHide: () => void;
 }) {
   const frame = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
@@ -64,7 +66,7 @@ export function StageCellTypeBar({
           chosen={chosen}
           onChoose={onChoose}
           blocked={blocked}
-          hideable
+          onHide={onHide}
         />
       ) : null}
     </div>

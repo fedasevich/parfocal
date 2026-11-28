@@ -67,7 +67,7 @@ test("pressing the Immune key with the type bar hidden completes the change-type
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
   });
   await page.keyboard.press("Shift+B");
-  await expect(page.getByTestId("cell-type-hint")).toBeVisible();
+  await expect(page.getByTestId("cell-type-bar")).toHaveCount(0);
   await page.keyboard.press("3");
   await complete(page);
 });
