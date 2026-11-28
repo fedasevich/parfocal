@@ -44,6 +44,7 @@ from parfocal_api.model_catalogue import (
     queue_minutes,
     throughput,
 )
+from parfocal_api.model_outputs import OutputEvidence, outputs_of
 from parfocal_api.model_tiers import TierPick, mapped
 from parfocal_api.permissions import Grant, Permission, require
 from parfocal_api.principals import MemberPrincipal, Principal
@@ -264,8 +265,10 @@ class ProjectModel(BaseModel):
     runs_ahead: int
     queue_minutes: int
     start_minutes: int
+    seconds_per_mm2: float | None = None
     latency_ms: int | None
     serving: Serving = Serving.READY
+    outputs: list[OutputEvidence]
 
 
 class ModelNotFoundError(BadRequestError):
@@ -1072,10 +1075,12 @@ async def list_project_models(
             runs_ahead=len(ahead),
             queue_minutes=queue_minutes(ahead, minutes, minutes[model.name], now, shared),
             start_minutes=start if model.name in NUCLEI_DETECTORS else 0,
+            seconds_per_mm2=model.projected_seconds_per_mm2,
             latency_ms=None,
             serving=serving_of(probe, model.name)
             if model.name in NUCLEI_DETECTORS
             else Serving.NOT_SERVED,
+            outputs=outputs_of(model.name),
         )
         for model in CATALOGUE
         if model.name not in hidden

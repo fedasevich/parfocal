@@ -222,6 +222,7 @@ import type {
   SlideCoverage,
   SlideDetail,
   SlideEmbeddings,
+  SlideEstimate,
   SlideFigure,
   SlideMoved,
   SlidePage,
@@ -323,6 +324,7 @@ import {
   DrawAs,
   DrawingTool,
   EmailDigest,
+  EstimateGap,
   EventKind,
   EventStatus,
   Extranodal,
@@ -344,6 +346,7 @@ import {
   Metric,
   ModelHost,
   ModelMakes,
+  ModelOutput,
   ModelStatus,
   ModelTask,
   ModelTier,
@@ -5347,8 +5350,39 @@ export const getListProjectModelsResponseMock = (): ProjectModel[] =>
     runs_ahead: faker.number.int(),
     queue_minutes: faker.number.int(),
     start_minutes: faker.number.int(),
+    seconds_per_mm2: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
     latency_ms: faker.helpers.arrayElement([faker.number.int(), null]),
     serving: faker.helpers.arrayElement(Object.values(Serving)),
+    outputs: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+      () => ({
+        output: faker.helpers.arrayElement(Object.values(ModelOutput)),
+        measured: faker.helpers.arrayElement([
+          faker.string.alpha({ length: { min: 10, max: 20 } }),
+          null,
+        ]),
+        data: faker.helpers.arrayElement([
+          faker.string.alpha({ length: { min: 10, max: 20 } }),
+          null,
+        ]),
+        result: faker.helpers.arrayElement([
+          faker.string.alpha({ length: { min: 10, max: 20 } }),
+          null,
+        ]),
+      }),
+    ),
+  }));
+
+export const getEstimateModelRunResponseMock = (): SlideEstimate[] =>
+  Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+    slide_id: faker.string.uuid(),
+    tissue_mm2: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+    minutes: faker.helpers.arrayElement([faker.number.int(), null]),
+    dollars: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+    projected: faker.datatype.boolean(),
+    unknown_because: faker.helpers.arrayElement([
+      faker.helpers.arrayElement(Object.values(EstimateGap)),
+      null,
+    ]),
   }));
 
 export const getStartTumorMapResponseMock = (
@@ -21096,6 +21130,7 @@ export const getTypeOutlinesResponseMock = (
       typer: faker.string.alpha({ length: { min: 10, max: 20 } }),
       version: faker.string.alpha({ length: { min: 10, max: 20 } }),
       calibrated: faker.datatype.boolean(),
+      scale_assumed: faker.datatype.boolean(),
       outlines: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
         () => ({
           probabilities: {
@@ -23264,6 +23299,30 @@ export const getListProjectModelsMockHandler = (
             ? await overrideResponse(info)
             : overrideResponse
           : getListProjectModelsResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getEstimateModelRunMockHandler = (
+  overrideResponse?:
+    | SlideEstimate[]
+    | ((
+        info: Parameters<Parameters<typeof http.get>[1]>[0],
+      ) => Promise<SlideEstimate[]> | SlideEstimate[]),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    "*/api/projects/:projectId/models/:modelName/estimates",
+    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getEstimateModelRunResponseMock(),
         { status: 200 },
       );
     },
@@ -31948,6 +32007,7 @@ export const getParfocalAPIMock = () => [
   getRetryModelRunMockHandler(),
   getMoveModelRunMockHandler(),
   getListProjectModelsMockHandler(),
+  getEstimateModelRunMockHandler(),
   getStartTumorMapMockHandler(),
   getListModelTiersMockHandler(),
   getSetModelTierMockHandler(),

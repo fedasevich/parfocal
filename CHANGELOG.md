@@ -2,6 +2,234 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.71.1 (2026-11-28)
+
+### Fixes
+
+- PROTO-208: Let the layers row measure use the full width so six digit areas show whole
+- EXP-020: Show the day when a remote link expires after today
+- EXP-020: Load the study guard before the first render in a task window
+
+### Docs
+
+- PROTO-203: Log the v0.71.0 deploy
+- TEST-056: Walk seven deployed clauses on v0.70.0 and v0.71.0
+- TEST-056: State the limits of the v0.70.0 walk findings
+- TEST-056: Tick the v0.70.0 passes and add PROTO-222
+- EXP-020: Log the expiry day, the guard race and the measure width
+
+## v0.71.0 (2026-11-28)
+
+### Features
+
+- PROTO-203: Hide the cell type bar fully, bring it back from the side panel per slide review
+
+### Docs
+
+- EXP-020: Log the v0.70.0 deploy
+- PROTO-203: Log and move to review after merge
+
+### Other
+
+- PROTO-203: Claim PROTO-203 for the parallel run
+
+## v0.70.0 (2026-11-28)
+
+### Features
+
+- PROTO-209: Load a comment thread behind message skeletons, not the app loader
+- PROTO-208: One-scroll Display tab, foldable input help, Figma-style layers tree collapse
+- PROTO-204: Draw dotted cells as outlines once they are 12 px on screen
+
+### Fixes
+
+- EXP-020: Complete the change-type study task from the saved Immune decision, not the type bar
+- PROTO-211: Say why a run cannot be projected and explain the GPU start minute
+- PROTO-210: Clear the accepted Smart select proposal when its accept is undone
+
+### Docs
+
+- PROTO-210: Log the v0.69.0 deploy
+- PROTO-209: Log and move to review after merge
+- TEST-056: Walk of v0.69.0, four deployed clauses pass with two 11 tile runs measured
+- TEST-056: Mark the no-scale reason and the outline left after Cmd+Z as failing halves
+- TEST-056: Tick the v0.69.0 passes and reopen two halves
+- PROTO-208: Log and move to review after merge
+- EXP-020: Log and move to review after merge
+- PROTO-211: Log the reason lines and the undo proposal fix
+- PROTO-204: Log and move to review after merge
+
+## v0.69.0 (2026-11-28)
+
+### Features
+
+- PROTO-210: Cmd+Z takes back live Smart select clicks, Redo puts them back
+
+### Fixes
+
+- PROTO-210: One Cmd+Z removes a Smart select accepted shape, typing folds into the accept
+
+### Docs
+
+- PROTO-210: Log and move to review after merge
+- PROTO-211: Log the v0.68.2 deploy
+- PROTO-219: Record the deployed check of every report PDF on v0.68.1
+- PROTO-219: State the observed release, the edited draft and the co-sign gate
+- PROTO-219: Record the co-sign screen's PDF in the deployed check
+- PROTO-219: Tick every report PDF after the deployed check
+- PROTO-211: Log the reseed with tissue masks
+
+## v0.68.2 (2026-11-28)
+
+### Fixes
+
+- PROTO-211: Store a tissue mask for every seeded slide so the run estimate shows
+- PROTO-211: Answer no-scale for a slide with no stated scale, as the cell run refuses it
+
+### Docs
+
+- PROTO-219: Log the v0.68.1 deploy
+- PROTO-211: Log the seeded tissue masks
+
+## v0.68.1 (2026-11-28)
+
+### Fixes
+
+- PROTO-219: Draw the template sample PDFs from the template editor's sheet
+- PROTO-219: List every report PDF path and record the annotate report as API only
+- PROTO-219: Drop the fallback font's tracking and pin the clinical PDF to its screen text
+- PROTO-219: Measure the evaluation PDF preview and the sign-off PDF export
+
+### Docs
+
+- TEST-056: Walk four deployed clauses on v0.66.0
+- TEST-056: Add the two-outline Expand row and the billing readings to the walk
+- TEST-056: Tick the passed checks and add the walk's findings
+- PROTO-212: Log the v0.68.0 deploy
+- PROTO-219: Log part two and move to review
+
+### Other
+
+- TEST-056: Merge the v0.66.0 walk
+
+## v0.68.0 (2026-11-28)
+
+### Features
+
+- PROTO-212: Run a model chooses tumor regions, cell outlines or cell types
+
+### Docs
+
+- PROTO-212: Log and move to review after merge
+- PROTO-219: Log the v0.67.0 deploy
+
+## v0.67.0 (2026-11-28)
+
+### Features
+
+- PROTO-207: Hide the class chips in the Smart select bar while Typing is on
+
+### Fixes
+
+- PROTO-207: Select the just-accepted cells with Typing on and shorten the typer chip
+- PROTO-219: Draw the evaluation report PDF from the screen's report model
+
+### Docs
+
+- PROTO-206: Log the v0.66.0 deploy
+- PROTO-207: Log and move to review after merge
+- PROTO-219: Number ADR 0448 and amend ADR 0443
+- PROTO-219: Log the evaluation report PDF merge
+
+## v0.66.0 (2026-11-28)
+
+### Features
+
+- PROTO-206: Refine the shape under a Smart select click instead of finding it again
+
+### Docs
+
+- PROTO-206: Log and move to review after merge
+- PROTO-211: Log the v0.65.3 deploy
+
+## v0.65.3 (2026-11-28)
+
+### Fixes
+
+- PROTO-211: PathoSAM + HoVer-NeXt makes cells only, with projected time and cost
+- PROTO-211: Start-run panel shows the same projected time and cost as Run a model
+
+### Docs
+
+- PROTO-219: Add the evaluation report PDF task
+- PROTO-219: Widen the task to every report PDF
+- PROTO-182: Log the v0.65.2 deploy
+- PROTO-211: Log and move to review after merge
+
+### Other
+
+- PROTO-219: Claim PROTO-219 for the parallel run
+
+## v0.65.2 (2026-11-28)
+
+### Fixes
+
+- PROTO-178: Cover the narrow magnification bar at 484 and 360 px in a spec and a story
+- PROTO-182: Type unscaled slides at an assumed 0.25 mpp and end the Typing chip on failure
+
+### Docs
+
+- PROTO-150: Log the owner's request for every best model in Run a model
+- PROTO-204: Log the lead's order for the new tasks
+- PROTO-178: Log and move to review after merge
+- PROTO-211: Add the Run a model line-up tasks and their owner questions
+- PROTO-211: Log the lead's order for the Run a model tasks
+- PROTO-215: Record the owner's answers on model licences, run scope and the measured run
+- TEST-061: Pause the CI repair until the run is deployed
+- TEST-061: Log where the paused CI repair stopped
+- PROTO-208: Add the Figma collapse of a group that holds the selection
+- PROTO-171: Log the v0.65.1 deploy
+- PROTO-182: Log and move to review after merge
+
+## v0.65.1 (2026-11-28)
+
+### Fixes
+
+- ci: Press Comment on the slide in the comments tab spec
+- OPS-009: Stop using R2 Infrequent Access
+- OPS-009: Give ADR 0341 a plain status and an Amended by line
+- EXP-023: Expect the showcase seed to hold only the assignable roles
+- PROTO-171: Print the report PDF in the reader's zone with the screen's line box
+- PROTO-171: Pad the amendment box by its border and plain the ADR status
+- PROTO-171: Preload IBM Plex Sans 700 so bold headings keep Plex on a first visit
+
+### Docs
+
+- PROTO-184: Log the v0.65.0 deploy
+- FOUND-002: Log the stop of the 2026-11-25 run
+- PROTO-203: Add hiding the cell review type bar fully
+- PROTO-171: Log the owner's report PDF font and spacing finding
+- OPS-009: Explain the 9 dollar R2 Infrequent Access charge
+- OPS-009: Hand the empty drill bucket delete to the owner
+- OPS-042: Record the owner's answer on the per pool GPU cap
+- TEST-061: Add the browser shards repair task
+- OPS-009: Record the billing audit of every paid service
+- OPS-009: Tick storage lifecycle and cost controls
+- PROTO-182: Log the owner's cell review dots and zoom request
+- PROTO-204: Add outlines for dotted cells when zoomed in and the kept review zoom
+- PROTO-182: Log the owner's Smart select requests
+- PROTO-206: Add refining the found Smart select shape and hiding the picker while typing
+- PROTO-206: Log the owner's side panel scroll and cell list request
+- PROTO-208: Add the one scroll annotate Display tab with a hidable input help
+- PROTO-209: Add the comment thread message skeleton
+- PROTO-210: Add Cmd+Z for the last Smart select click
+- PROTO-171: Log and move to review after merge
+
+### Other
+
+- TEST-061: Claim TEST-061 PROTO-171 for the parallel run
+- PROTO-171: Merge the report PDF match
+
 ## v0.65.0 (2026-11-26)
 
 ### Features

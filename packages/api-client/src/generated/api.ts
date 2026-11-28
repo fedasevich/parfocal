@@ -2989,6 +2989,14 @@ export interface ErasedPerson {
   memberships_kept: number;
 }
 
+export type EstimateGap = (typeof EstimateGap)[keyof typeof EstimateGap];
+
+export const EstimateGap = {
+  "no-rate": "no-rate",
+  "no-scale": "no-scale",
+  "no-tissue-mask": "no-tissue-mask",
+} as const;
+
 export type EvaluationDice = { [key: string]: RateOut };
 
 export interface KappaOut {
@@ -5044,6 +5052,14 @@ export const ModelMakes = {
   heatmap: "heatmap",
 } as const;
 
+export type ModelOutput = (typeof ModelOutput)[keyof typeof ModelOutput];
+
+export const ModelOutput = {
+  "tumor-regions": "tumor-regions",
+  "cell-outlines": "cell-outlines",
+  "cell-types": "cell-types",
+} as const;
+
 export interface ModelRef {
   name: ModelName;
   version: ModelVersion;
@@ -5679,6 +5695,7 @@ export interface OutlineTypes {
   typer: string;
   version: string;
   calibrated: boolean;
+  scale_assumed?: boolean;
   outlines: TypedOutline[];
 }
 
@@ -5688,6 +5705,13 @@ export interface OutlinesToType {
    * @maxItems 500
    */
   outlines: OutlineToType[];
+}
+
+export interface OutputEvidence {
+  output: ModelOutput;
+  measured: string | null;
+  data: string | null;
+  result: string | null;
 }
 
 export interface PaintedMap {
@@ -6246,8 +6270,10 @@ export interface ProjectModel {
   runs_ahead: number;
   queue_minutes: number;
   start_minutes: number;
+  seconds_per_mm2?: number | null;
   latency_ms: number | null;
   serving?: Serving;
+  outputs: OutputEvidence[];
 }
 
 export interface SlideFile {
@@ -7619,6 +7645,15 @@ export interface SlideEmbeddings {
   tile_count: number;
 }
 
+export interface SlideEstimate {
+  slide_id: string;
+  tissue_mm2: number | null;
+  minutes: number | null;
+  dollars: number | null;
+  projected: boolean;
+  unknown_because?: EstimateGap | null;
+}
+
 export interface SlideMove {
   case_id: string | null;
   /**
@@ -8851,6 +8886,10 @@ export type ListProjectsParams = {
   archived?: boolean;
 };
 
+export type DownloadCaseReportPdfParams = {
+  zone?: string | null;
+};
+
 export type ResolveClassNamesParams = {
   /**
    * @minItems 1
@@ -8869,6 +8908,13 @@ export type ListModelRunsParams = {
    * @maximum 200
    */
   limit?: number;
+};
+
+export type EstimateModelRunParams = {
+  /**
+   * @maxItems 200
+   */
+  slide_id: string[];
 };
 
 export type ListModelRunAreasParams = {
@@ -9176,6 +9222,7 @@ export type ListAdjudicationObjectsParams = {
 
 export type ExportTaskEvaluationParams = {
   locale?: Locale;
+  zone?: string | null;
 };
 
 export type PreviewTaskEvaluationParams = {
@@ -9189,6 +9236,7 @@ export type PreviewTaskEvaluationParams = {
    * @maximum 20
    */
   limit?: number;
+  zone?: string | null;
 };
 
 export type PreviewStudyTemplateParams = {
@@ -19487,8 +19535,25 @@ export type downloadCaseReportPdfResponse =
   | downloadCaseReportPdfResponseSuccess
   | downloadCaseReportPdfResponseError;
 
-export const getDownloadCaseReportPdfUrl = (projectId: string, caseId: string, number: number) => {
-  return `/api/projects/${projectId}/cases/${caseId}/clinical-report/versions/${number}/pdf`;
+export const getDownloadCaseReportPdfUrl = (
+  projectId: string,
+  caseId: string,
+  number: number,
+  params?: DownloadCaseReportPdfParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/projects/${projectId}/cases/${caseId}/clinical-report/versions/${number}/pdf?${stringifiedParams}`
+    : `/api/projects/${projectId}/cases/${caseId}/clinical-report/versions/${number}/pdf`;
 };
 
 /**
@@ -19498,10 +19563,11 @@ export const downloadCaseReportPdf = async (
   projectId: string,
   caseId: string,
   number: number,
+  params?: DownloadCaseReportPdfParams,
   options?: Parameters<typeof apiFetch>[1],
 ): Promise<downloadCaseReportPdfResponse> => {
   return apiFetch<downloadCaseReportPdfResponse>(
-    getDownloadCaseReportPdfUrl(projectId, caseId, number),
+    getDownloadCaseReportPdfUrl(projectId, caseId, number, params),
     {
       ...options,
       method: "GET",
@@ -19513,9 +19579,11 @@ export const getDownloadCaseReportPdfQueryKey = (
   projectId: string,
   caseId: string,
   number: number,
+  params?: DownloadCaseReportPdfParams,
 ) => {
   return [
     `/api/projects/${projectId}/cases/${caseId}/clinical-report/versions/${number}/pdf`,
+    ...(params ? [params] : []),
   ] as const;
 };
 
@@ -19526,6 +19594,7 @@ export const getDownloadCaseReportPdfQueryOptions = <
   projectId: string,
   caseId: string,
   number: number,
+  params?: DownloadCaseReportPdfParams,
   options?: {
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof downloadCaseReportPdf>>, TError, TData>
@@ -19536,10 +19605,10 @@ export const getDownloadCaseReportPdfQueryOptions = <
   const { query: queryOptions, request: requestOptions } = options ?? {};
 
   const queryKey =
-    queryOptions?.queryKey ?? getDownloadCaseReportPdfQueryKey(projectId, caseId, number);
+    queryOptions?.queryKey ?? getDownloadCaseReportPdfQueryKey(projectId, caseId, number, params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof downloadCaseReportPdf>>> = ({ signal }) =>
-    downloadCaseReportPdf(projectId, caseId, number, { signal, ...requestOptions });
+    downloadCaseReportPdf(projectId, caseId, number, params, { signal, ...requestOptions });
 
   return {
     queryKey,
@@ -19569,6 +19638,7 @@ export function useDownloadCaseReportPdf<
   projectId: string,
   caseId: string,
   number: number,
+  params: undefined | DownloadCaseReportPdfParams,
   options: {
     query: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof downloadCaseReportPdf>>, TError, TData>
@@ -19592,6 +19662,7 @@ export function useDownloadCaseReportPdf<
   projectId: string,
   caseId: string,
   number: number,
+  params?: DownloadCaseReportPdfParams,
   options?: {
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof downloadCaseReportPdf>>, TError, TData>
@@ -19615,6 +19686,7 @@ export function useDownloadCaseReportPdf<
   projectId: string,
   caseId: string,
   number: number,
+  params?: DownloadCaseReportPdfParams,
   options?: {
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof downloadCaseReportPdf>>, TError, TData>
@@ -19634,6 +19706,7 @@ export function useDownloadCaseReportPdf<
   projectId: string,
   caseId: string,
   number: number,
+  params?: DownloadCaseReportPdfParams,
   options?: {
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof downloadCaseReportPdf>>, TError, TData>
@@ -19642,7 +19715,13 @@ export function useDownloadCaseReportPdf<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getDownloadCaseReportPdfQueryOptions(projectId, caseId, number, options);
+  const queryOptions = getDownloadCaseReportPdfQueryOptions(
+    projectId,
+    caseId,
+    number,
+    params,
+    options,
+  );
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>;
@@ -25456,6 +25535,240 @@ export function useListProjectModels<
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
   const queryOptions = getListProjectModelsQueryOptions(projectId, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type estimateModelRunResponse200 = {
+  data: SlideEstimate[];
+  status: 200;
+};
+
+export type estimateModelRunResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type estimateModelRunResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type estimateModelRunResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type estimateModelRunResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type estimateModelRunResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type estimateModelRunResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type estimateModelRunResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type estimateModelRunResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type estimateModelRunResponseSuccess = estimateModelRunResponse200 & {
+  headers: Headers;
+};
+export type estimateModelRunResponseError = (
+  | estimateModelRunResponse400
+  | estimateModelRunResponse401
+  | estimateModelRunResponse403
+  | estimateModelRunResponse404
+  | estimateModelRunResponse409
+  | estimateModelRunResponse422
+  | estimateModelRunResponse429
+  | estimateModelRunResponse500
+) & {
+  headers: Headers;
+};
+
+export type estimateModelRunResponse =
+  | estimateModelRunResponseSuccess
+  | estimateModelRunResponseError;
+
+export const getEstimateModelRunUrl = (
+  projectId: string,
+  modelName: string,
+  params: EstimateModelRunParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    const explodeParameters = ["slide_id"];
+
+    if (Array.isArray(value) && explodeParameters.includes(key)) {
+      value.forEach((v) => {
+        normalizedParams.append(key, v === null ? "null" : String(v));
+      });
+      return;
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/projects/${projectId}/models/${modelName}/estimates?${stringifiedParams}`
+    : `/api/projects/${projectId}/models/${modelName}/estimates`;
+};
+
+/**
+ * @summary Estimate Model Run
+ */
+export const estimateModelRun = async (
+  projectId: string,
+  modelName: string,
+  params: EstimateModelRunParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<estimateModelRunResponse> => {
+  return apiFetch<estimateModelRunResponse>(getEstimateModelRunUrl(projectId, modelName, params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getEstimateModelRunQueryKey = (
+  projectId: string,
+  modelName: string,
+  params?: EstimateModelRunParams,
+) => {
+  return [
+    `/api/projects/${projectId}/models/${modelName}/estimates`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getEstimateModelRunQueryOptions = <
+  TData = Awaited<ReturnType<typeof estimateModelRun>>,
+  TError = Problem,
+>(
+  projectId: string,
+  modelName: string,
+  params: EstimateModelRunParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof estimateModelRun>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getEstimateModelRunQueryKey(projectId, modelName, params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof estimateModelRun>>> = ({ signal }) =>
+    estimateModelRun(projectId, modelName, params, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled:
+      projectId !== null &&
+      projectId !== undefined &&
+      modelName !== null &&
+      modelName !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof estimateModelRun>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type EstimateModelRunQueryResult = NonNullable<Awaited<ReturnType<typeof estimateModelRun>>>;
+export type EstimateModelRunQueryError = Problem;
+
+export function useEstimateModelRun<
+  TData = Awaited<ReturnType<typeof estimateModelRun>>,
+  TError = Problem,
+>(
+  projectId: string,
+  modelName: string,
+  params: EstimateModelRunParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof estimateModelRun>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof estimateModelRun>>,
+          TError,
+          Awaited<ReturnType<typeof estimateModelRun>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useEstimateModelRun<
+  TData = Awaited<ReturnType<typeof estimateModelRun>>,
+  TError = Problem,
+>(
+  projectId: string,
+  modelName: string,
+  params: EstimateModelRunParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof estimateModelRun>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof estimateModelRun>>,
+          TError,
+          Awaited<ReturnType<typeof estimateModelRun>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useEstimateModelRun<
+  TData = Awaited<ReturnType<typeof estimateModelRun>>,
+  TError = Problem,
+>(
+  projectId: string,
+  modelName: string,
+  params: EstimateModelRunParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof estimateModelRun>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Estimate Model Run
+ */
+
+export function useEstimateModelRun<
+  TData = Awaited<ReturnType<typeof estimateModelRun>>,
+  TError = Problem,
+>(
+  projectId: string,
+  modelName: string,
+  params: EstimateModelRunParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof estimateModelRun>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getEstimateModelRunQueryOptions(projectId, modelName, params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>;

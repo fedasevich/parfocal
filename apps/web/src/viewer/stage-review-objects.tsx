@@ -29,6 +29,7 @@ import { pendingOrder } from "../screens/review/review-order-state.ts";
 import { ReviewOrderTabNotice } from "../screens/review/review-order-state.tsx";
 import { answerFromDecision } from "../screens/review/review-state.ts";
 import {
+  retypedTo,
   storedType,
   type TypeOption,
   typeAnswers,
@@ -97,8 +98,14 @@ import {
   StageShapeEditBar,
   StageShapeFateBar,
 } from "./stage-shape-edit.tsx";
-import { StageSlideMarks, sampleOf, useSampleCollapsed } from "./stage-slide-marks.tsx";
+import {
+  StageSlideMarks,
+  sampleOf,
+  useCellsBigEnough,
+  useSampleCollapsed,
+} from "./stage-slide-marks.tsx";
 import { StageTypePicker } from "./stage-type-picker.tsx";
+import { ShowTypeBarButton, useTypeBarHidden } from "./type-bar-hidden.tsx";
 import type { ViewerEngine } from "./viewer-engine.ts";
 
 const overlayId = "review-objects";
@@ -244,7 +251,12 @@ function ObjectOutlines({
     () => placed.filter((item) => fixed.has(item.id) || fates.has(item.id)),
     [placed, fixed, fates],
   );
-  const choices = useMemo(() => drawChoicesOf(settings), [settings]);
+  const sample = useMemo(() => sampleOf(objects), [objects]);
+  const outlinesFit = useCellsBigEnough(engine, sample);
+  const choices = useMemo(() => {
+    const chosen = drawChoicesOf(settings);
+    return chosen.draw === "dots" && outlinesFit ? { ...chosen, draw: "outline" as const } : chosen;
+  }, [settings, outlinesFit]);
   const dimmedChoices = useMemo(
     () => ({ ...choices, opacity: Math.round((choices.opacity ?? 100) * dimmedShare) }),
     [choices],
@@ -277,6 +289,7 @@ function ObjectOutlines({
       data-dimmed={dimmed.map((item) => item.id).join(" ")}
       data-reviewed={reviewed.map((item) => item.id).join(" ")}
       data-draw={choices.draw}
+      data-setting-draw={settings.draw}
       data-width={choices.width}
       data-opacity={choices.opacity}
       data-shown={JSON.stringify([...keptShown, ...reviewedShown])}
@@ -686,6 +699,10 @@ export function StageReviewObjects({
     outlineArea(currentItem.outline) !== null
       ? currentItem
       : null;
+  const [typeBarHidden, setTypeBarHidden] = useTypeBarHidden(
+    slideId,
+    typedCell !== null && !readOnly && !busy,
+  );
   const decideType = (cell: ReviewObject, id: string) => {
     if (answersOff !== undefined) return;
     const option = typeOptions.find((item) => item.id === id);
@@ -984,7 +1001,7 @@ export function StageReviewObjects({
           onClose={() => setGridOpen(false)}
         />
       ) : null}
-      {typedCell === null || readOnly || busy ? null : (
+      {typedCell === null || readOnly || busy || typeBarHidden ? null : (
         <StageCellTypeBar
           engine={engine}
           cell={typedCell}
@@ -995,6 +1012,7 @@ export function StageReviewObjects({
             session.decisions.get(typedCell.object),
           )}
           onChoose={(option: TypeOption) => decideType(typedCell, option.id)}
+          onHide={() => setTypeBarHidden(true)}
         />
       )}
       <DockCard section="objects" order={1}>
@@ -1004,6 +1022,7 @@ export function StageReviewObjects({
           data-ready={ready}
           data-guided={guided}
           data-current={current ?? ""}
+          data-retyped-immune={retypedTo("Immune", objects, session.classes, session.decisions)}
           className={guided ? "flex flex-col gap-4" : "flex flex-col gap-2"}
         >
           {guided && done ? (
@@ -1099,6 +1118,9 @@ export function StageReviewObjects({
           ) : null}
           {orderWait ? (
             <ReviewOrderTabNotice order={orderWait} onRetry={session.retryOrder} />
+          ) : null}
+          {typedCell !== null && !readOnly && !busy && typeBarHidden ? (
+            <ShowTypeBarButton onShow={() => setTypeBarHidden(false)} />
           ) : null}
           <StageAiReading
             slideId={slideId}

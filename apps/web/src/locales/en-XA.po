@@ -1322,12 +1322,6 @@ msgstr ""
 msgid "{0} on {1} measured {2} with the ruler"
 msgstr ""
 
-#. placeholder {0}: model.title
-#. placeholder {1}: model.server
-#: src/viewer/start-run-panel.tsx
-msgid "{0} on the {1}, about {minutes} min for this slide"
-msgstr ""
-
 #. placeholder {0}: row.name
 #: ../../packages/ui/src/components/viewer-tools.tsx
 msgid "{0} on the {side}"
@@ -1894,6 +1888,21 @@ msgstr ""
 msgid "{0}: {1} sure, {2} unsure"
 msgstr ""
 
+#. placeholder {0}: model.title
+#. placeholder {1}: estimate.total
+#. placeholder {2}: estimate.cost
+#. placeholder {3}: estimate.perSlide
+#: src/viewer/start-run-panel.tsx
+msgid "{0}: about {1} min and {2} for this slide. {3}"
+msgstr ""
+
+#. placeholder {0}: model.title
+#. placeholder {1}: estimate.total
+#. placeholder {2}: estimate.perSlide
+#: src/viewer/start-run-panel.tsx
+msgid "{0}: about {1} min for this slide. {2}"
+msgstr ""
+
 #. placeholder {0}: person.name
 #: ../../packages/ui/src/components/account-menu.tsx
 msgid "{0}: theme, settings, log out"
@@ -2006,6 +2015,10 @@ msgstr ""
 
 #: src/screens/settings/settings-screen.tsx
 msgid "{count, plural, one {Signed out of the # other device} other {Signed out of the # other devices}}"
+msgstr ""
+
+#: src/annotations/use-proposals.ts
+msgid "{count} cells are left untyped. Select one and press 1 to 4 to type it."
 msgstr ""
 
 #: src/screens/viewer/use-viewer-state.tsx
@@ -2570,6 +2583,23 @@ msgstr ""
 
 #: src/shell/not-available.tsx
 msgid "{what} is not available yet. This part of Parfocal is still being built."
+msgstr ""
+
+#. placeholder {0}: estimate.total
+#. placeholder {1}: estimate.cost
+#. placeholder {2}: estimate.doneAround
+#: src/screens/jobs/run-model-window.tsx
+msgid "{what}: about {0} min and {1}, done around {2}"
+msgstr ""
+
+#. placeholder {0}: estimate.total
+#. placeholder {1}: estimate.doneAround
+#: src/screens/jobs/run-model-window.tsx
+msgid "{what}: about {0} min, done around {1}"
+msgstr ""
+
+#: src/screens/jobs/run-model-window.tsx
+msgid "{what}: time and cost are not known yet"
 msgstr ""
 
 #: src/screens/review/guided-review.tsx
@@ -3152,10 +3182,6 @@ msgstr ""
 msgid "A ring shows each control on the real app. Press it or Next to go on."
 msgstr ""
 
-#: src/screens/jobs/run-model-window.tsx
-msgid "A run always uses the latest version, and the result set records which one."
-msgstr ""
-
 #: src/viewer/start-run-panel.tsx
 msgid "A run finished on this slide. Load last run shows it."
 msgstr ""
@@ -3286,12 +3312,6 @@ msgstr ""
 #. placeholder {0}: estimate ?? "a few minutes"
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "About {0} left. Objects appear as each tile finishes."
-msgstr ""
-
-#. placeholder {0}: estimate.total
-#. placeholder {1}: estimate.doneAround
-#: src/screens/jobs/run-model-window.tsx
-msgid "About {0} min, done around {1}"
 msgstr ""
 
 #. placeholder {0}: count.cells
@@ -5033,10 +5053,9 @@ msgstr ""
 msgid "Calibration details block"
 msgstr ""
 
-#. placeholder {0}: model.title
-#. placeholder {1}: formatDayMonth(now())
+#. placeholder {0}: formatDayMonth(now())
 #: src/screens/jobs/run-model-window.tsx
-msgid "Called {0} · {1}. Result sets you already have stay as they are."
+msgid "Called {names} · {0}. Result sets you already have stay as they are."
 msgstr ""
 
 #: src/screens/developer/developer-screen.tsx
@@ -5245,6 +5264,18 @@ msgstr ""
 #: src/screens/review/cells-on-slide.tsx
 #: src/screens/viewer/objects-panel.tsx
 msgid "Cell in your sample"
+msgstr ""
+
+#: src/screens/jobs/run-outputs-zone.tsx
+msgid "Cell outlines"
+msgstr ""
+
+#: src/annotations/smart-typing.tsx
+msgid "Cell typer"
+msgstr ""
+
+#: src/screens/jobs/run-outputs-zone.tsx
+msgid "Cell types"
 msgstr ""
 
 #: src/screens/developer/developer-screen.tsx
@@ -6015,6 +6046,10 @@ msgstr ""
 msgid "Collapse {name}"
 msgstr ""
 
+#: src/devices/device-legend.tsx
+msgid "Collapse the input help"
+msgstr ""
+
 #: ../../packages/ui/src/components/display-panel.tsx
 #: src/screens/new-task/how-step.tsx
 #: src/screens/project/add-class-modal.tsx
@@ -6300,7 +6335,7 @@ msgstr ""
 #: src/screens/admin/admin-screen.tsx
 #: src/screens/admin/connect-model.tsx
 #: src/screens/admin/sections.tsx
-#: src/screens/jobs/run-model-window.tsx
+#: src/screens/jobs/run-outputs-zone.tsx
 msgid "Connect your own model"
 msgstr ""
 
@@ -8018,6 +8053,10 @@ msgstr ""
 msgid "Expand {name}"
 msgstr ""
 
+#: src/devices/device-legend.tsx
+msgid "Expand the input help"
+msgstr ""
+
 #: src/shell/maintenance-banner.tsx
 msgid "Expected back at {until}."
 msgstr ""
@@ -9084,6 +9123,10 @@ msgstr ""
 
 #: src/viewer/performance-hud.tsx
 msgid "Hide the HUD"
+msgstr ""
+
+#: src/devices/device-legend.tsx
+msgid "Hide the input help"
 msgstr ""
 
 #: src/screens/settings/settings-screen.tsx
@@ -10370,9 +10413,19 @@ msgstr ""
 msgid "Link expired or replaced before it was opened"
 msgstr ""
 
-#. placeholder {0}: timeOf(row.expiresAt)
+#. placeholder {0}: when.time
 #: src/study/remote-progress.tsx
 msgid "Link not opened yet, it expires at {0}"
+msgstr ""
+
+#. placeholder {0}: when.dateTime
+#: src/study/remote-progress.tsx
+msgid "Link not opened yet, it expires on {0}"
+msgstr ""
+
+#. placeholder {0}: when.time
+#: src/study/remote-progress.tsx
+msgid "Link not opened yet, it expires tomorrow at {0}"
 msgstr ""
 
 #: src/viewer/compare-panes.tsx
@@ -10466,7 +10519,7 @@ msgstr ""
 msgid "Loading the check order"
 msgstr ""
 
-#: ../../packages/ui/src/components/thread-popover.tsx
+#: ../../packages/ui/src/components/comment-thread-skeleton.tsx
 msgid "Loading the messages"
 msgstr ""
 
@@ -11115,7 +11168,6 @@ msgstr ""
 #: src/screens/admin/sections.tsx
 #: src/screens/developer/developer-screen.tsx
 #: src/screens/evaluation/report-pages.tsx
-#: src/screens/jobs/run-model-window.tsx
 #: src/screens/upload/viewer-flow.tsx
 msgid "Model"
 msgstr ""
@@ -11834,6 +11886,10 @@ msgstr ""
 
 #: src/screens/evaluation/share-links.tsx
 msgid "No links yet."
+msgstr ""
+
+#: src/screens/jobs/run-outputs-zone.tsx
+msgid "No model makes this yet"
 msgstr ""
 
 #: src/screens/evaluation/report-pages.tsx
@@ -14510,6 +14566,10 @@ msgstr ""
 msgid "Put in {0}"
 msgstr ""
 
+#: src/annotations/smart-layer.tsx
+msgid "Put the click back"
+msgstr ""
+
 #: src/screens/upload/viewer-flow.tsx
 msgid "Pyramid level"
 msgstr ""
@@ -16713,6 +16773,10 @@ msgstr ""
 msgid "Sharing my view"
 msgstr ""
 
+#: src/annotations/smart-layer.tsx
+msgid "Shift adds, right click cuts"
+msgstr ""
+
 #: src/results/add-result-set.tsx
 msgid "Shift x"
 msgstr ""
@@ -16813,6 +16877,10 @@ msgstr ""
 msgid "Show heatmap {0}"
 msgstr ""
 
+#: src/devices/device-legend.tsx
+msgid "Show input help"
+msgstr ""
+
 #: src/screens/clinical-report/report-screen.tsx
 msgid "Show me"
 msgstr ""
@@ -16909,7 +16977,7 @@ msgstr ""
 msgid "Show the title"
 msgstr ""
 
-#: src/screens/review/type-bar.tsx
+#: src/viewer/type-bar-hidden.tsx
 msgid "Show the type bar"
 msgstr ""
 
@@ -18997,6 +19065,10 @@ msgstr ""
 msgid "The model could not be added. Try again."
 msgstr ""
 
+#: src/screens/jobs/run-outputs-zone.tsx
+msgid "The model for cells gives no types"
+msgstr ""
+
 #: src/app-tour/tour-chapters.ts
 msgid "The moderator console prepares a round. Edit the tasks, the goal of each and start the next round."
 msgstr ""
@@ -19007,6 +19079,10 @@ msgstr ""
 
 #: src/screens/project/slide-move-action.ts
 msgid "The move was not undone"
+msgstr ""
+
+#: src/annotations/use-proposals.ts
+msgid "The network dropped while typing."
 msgstr ""
 
 #: src/screens/new-task/new-task-screen.tsx
@@ -19491,6 +19567,10 @@ msgstr ""
 msgid "The slide is still being inspected at its source."
 msgstr ""
 
+#: src/annotations/use-proposals.ts
+msgid "The slide states no microns per pixel, so the typer assumed 0.25 µm per pixel."
+msgstr ""
+
 #: src/viewer/live-top-bar.tsx
 msgid "The slide was not submitted. Nothing was lost."
 msgstr ""
@@ -19628,14 +19708,28 @@ msgstr ""
 msgid "The type was not saved. Try again."
 msgstr ""
 
-#. placeholder {0}: outcome.count
 #: src/annotations/use-proposals.ts
-msgid "The typer did not answer, so {0} cells are left untyped. Select one and press 1 to 4 to type it."
+msgid "The typer did not answer."
 msgstr ""
 
 #. placeholder {0}: learnerView.corrections
 #: src/screens/viewer/use-viewer-state.tsx
 msgid "The typer learned from your {0} corrections and changed {changedNow} similar cells. They are in a new zone."
+msgstr ""
+
+#. placeholder {0}: failure.status
+#: src/annotations/use-proposals.ts
+msgid "The typer refused the cells ({0})."
+msgstr ""
+
+#. placeholder {0}: failure.title
+#: src/annotations/use-proposals.ts
+msgid "The typer refused the cells: {0}."
+msgstr ""
+
+#. placeholder {0}: typerAttemptMs / 1000
+#: src/annotations/use-proposals.ts
+msgid "The typer took longer than {0} s to answer."
 msgstr ""
 
 #: src/screens/review/guided-review.tsx
@@ -20286,6 +20380,10 @@ msgstr ""
 msgid "Too large to preview, it is checked after Save."
 msgstr ""
 
+#: src/annotations/smart-layer.tsx
+msgid "Took back the last click"
+msgstr ""
+
 #: src/help/tool-hints-section.tsx
 msgid "Tool hints"
 msgstr ""
@@ -20460,6 +20558,14 @@ msgstr ""
 msgid "Tumor region · {size}"
 msgstr ""
 
+#: src/screens/jobs/run-outputs-zone.tsx
+msgid "Tumor regions and cells are two jobs and two result sets. A run always uses the latest version, and the result set records which one."
+msgstr ""
+
+#: src/screens/jobs/run-outputs-zone.tsx
+msgid "Tumor regions and heatmap"
+msgstr ""
+
 #: src/screens/admin/workspace-settings.tsx
 msgid "Tumor share cutoff"
 msgstr ""
@@ -20487,6 +20593,10 @@ msgstr ""
 
 #: src/screens/onboarding/setup-screen.tsx
 msgid "Two fingers"
+msgstr ""
+
+#: src/screens/jobs/run-model-window.tsx
+msgid "Two jobs and two new result sets on each slide"
 msgstr ""
 
 #: src/screens/settings/settings-screen.tsx
@@ -20568,12 +20678,13 @@ msgstr ""
 msgid "Type for {object}"
 msgstr ""
 
-#: src/screens/review/type-bar.tsx
-msgid "Type keys for {object}"
-msgstr ""
-
 #: src/study/prepare-participant.tsx
 msgid "Type or accept the code the participant page shows. Preparing seeds a fresh project for that code, with you as its seat, and replaces an earlier one. If you are new to the study workspace, you join it as an admin, so you can remove the project from there."
+msgstr ""
+
+#. placeholder {0}: cell.title
+#: src/screens/jobs/run-outputs-zone.tsx
+msgid "Typed by {0}, with the outlines"
 msgstr ""
 
 #: src/screens/developer/developer-screen.tsx
@@ -20596,17 +20707,16 @@ msgstr ""
 msgid "Typing {0} cells"
 msgstr ""
 
-#. placeholder {0}: typing.count
-#: src/annotations/smart-typing.tsx
-msgid "Typing failed, {0} untyped"
-msgstr ""
-
 #: src/annotations/smart-typing.tsx
 msgid "Typing off"
 msgstr ""
 
 #: src/annotations/smart-typing.tsx
 msgid "Typing on"
+msgstr ""
+
+#: src/annotations/use-proposals.ts
+msgid "Typing was cancelled."
 msgstr ""
 
 #: ../../packages/ui/src/components/person.tsx
@@ -21458,6 +21568,10 @@ msgstr ""
 msgid "What to check. Choose the classes and the confidence range, and whether reviewers also fill in an opinion form."
 msgstr ""
 
+#: src/screens/jobs/run-model-window.tsx
+msgid "What to make"
+msgstr ""
+
 #: src/study/study-copy.ts
 msgid "What would you recommend?"
 msgstr ""
@@ -21687,6 +21801,11 @@ msgstr ""
 msgid "Will show"
 msgstr ""
 
+#. placeholder {0}: chosen.title
+#: src/screens/jobs/run-outputs-zone.tsx
+msgid "With {0}"
+msgstr ""
+
 #. placeholder {0}: plural(changed.length, "change")
 #: src/screens/clinical-report/cosign-screen.tsx
 msgid "With {0} and your note"
@@ -21719,6 +21838,10 @@ msgstr ""
 
 #: src/app-tour/tour-chapters.ts
 msgid "Without admin rights the page refuses, and the sidebar has no Admin entry at all."
+msgstr ""
+
+#: src/screens/jobs/run-outputs-zone.tsx
+msgid "Without cell types the run saves an estimated 4 to 9 percent of its time."
 msgstr ""
 
 #: ../../packages/ui/src/components/display-panel.tsx

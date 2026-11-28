@@ -8,7 +8,8 @@ const margin = 24;
 test.use({ viewport: { width: 1440, height: 900 } });
 
 const bar = (page: Page) => page.getByTestId("cell-type-bar");
-const hint = (page: Page) => page.getByTestId("cell-type-hint");
+const showButton = (page: Page) =>
+  page.getByTestId("show-type-bar").getByRole("button", { name: "Show the type bar" });
 
 async function openCell(page: Page) {
   await page.goto(`/projects/${p07}/slides/${cellsSlide}?task=${rt14}&object=C2`);
@@ -52,39 +53,63 @@ function clearOfCell({ cell, shown, frame }: { cell: Box; shown: Box; frame: Box
   expect(shown.bottom).toBeLessThanOrEqual(frame.bottom);
 }
 
-test("the type bar hides with its key, the type keys still decide, and a reload keeps it hidden", async ({
+test("hiding the type bar removes it fully, keys still decide, and the side panel brings it back", async ({
   page,
 }) => {
   await openCell(page);
+  const stage = page.getByTestId("slide-stage");
   await expect(bar(page)).toBeVisible();
-  await expect(hint(page)).toHaveCount(0);
-  await page.keyboard.press("Shift+B");
-  await expect(bar(page)).toHaveCount(0);
-  await expect(hint(page)).toBeVisible();
-  await expect(hint(page)).toContainText("Agree");
-  await expect(hint(page)).toContainText("Disagree");
-  const put = page.waitForRequest(
-    (request) => request.method() === "PUT" && request.url().includes("/decisions/C2"),
-  );
-  await page.keyboard.press("k");
-  await put;
-  await expect(
-    page.getByTestId("stage-review-objects").getByTestId("object-row-cells"),
-  ).toContainText("1 of 3 decided");
-  await expect(bar(page)).toHaveCount(0);
+  await expect(showButton(page)).toHaveCount(0);
+  await page.getByRole("button", { name: "Show the cells" }).click();
+  await expect(page.getByTestId("stage-cells-grid")).toBeVisible();
+  await bar(page).getByRole("button", { name: "Hide the type bar" }).click();
+  await expect(stage.getByTestId("cell-type-bar")).toHaveCount(0);
+  await expect(stage.getByTestId("cell-type-hint")).toHaveCount(0);
+  await expect(stage.getByRole("button", { name: /type bar/i })).toHaveCount(0);
+  await expect(stage.getByRole("toolbar", { name: /^Type for/ })).toHaveCount(0);
+  await expect(showButton(page)).toBeVisible();
+  for (const [key, decided] of [
+    ["k", "1 of 3 decided"],
+    ["2", "2 of 3 decided"],
+    ["3", "3 of 3 decided"],
+  ] as const) {
+    const put = page.waitForRequest(
+      (request) => request.method() === "PUT" && request.url().includes("/decisions/"),
+    );
+    await page.keyboard.press(key);
+    await put;
+    await expect(showButton(page)).toBeVisible();
+    await expect(
+      page.getByTestId("stage-review-objects").getByTestId("object-row-cells"),
+    ).toContainText(decided);
+    await expect(bar(page)).toHaveCount(0);
+  }
+  await showButton(page).click();
+  await expect(showButton(page)).toHaveCount(0);
   await page.reload();
   await expect(page.getByTestId("slide-stage")).toHaveAttribute("data-state", "ready", {
     timeout: 20_000,
   });
-  await expect(hint(page)).toBeVisible();
+  await expect(bar(page)).toBeVisible();
+});
+
+test("Shift+B toggles the type bar both ways and a new slide review starts shown", async ({
+  page,
+}) => {
+  await openCell(page);
+  await expect(bar(page)).toBeVisible();
+  await page.keyboard.press("Shift+B");
   await expect(bar(page)).toHaveCount(0);
-  await page.getByRole("button", { name: "Show the type bar" }).click();
+  await expect(showButton(page)).toBeVisible();
+  await page.keyboard.press("Shift+B");
   await expect(bar(page)).toBeVisible();
-  await page.reload();
+  await page.keyboard.press("Shift+B");
+  await expect(bar(page)).toHaveCount(0);
+  await page.goto(`/projects/${p07}/slides/${cellsSlide}?task=${rt14}&object=C3`);
+  await expect(page.getByTestId("slide-stage")).toHaveAttribute("data-state", "ready", {
+    timeout: 20_000,
+  });
   await expect(bar(page)).toBeVisible();
-  await expect(hint(page)).toHaveCount(0);
-  await bar(page).getByRole("button", { name: "Hide the type bar" }).click();
-  await expect(hint(page)).toBeVisible();
 });
 
 const inset = 120;
@@ -147,6 +172,5 @@ for (const edge of edges)
     expect(Math.abs(left.y)).toBeLessThan(60);
     clearOfCell(near);
     await page.keyboard.press("Shift+B");
-    await expect(hint(page)).toBeVisible();
-    clearOfCell(await boxes(page, "cell-type-hint"));
+    await expect(bar(page)).toHaveCount(0);
   });

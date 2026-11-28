@@ -17,6 +17,8 @@ import type {
 } from "../generated/api.ts";
 import { hiddenModelHandlers, isModelHidden } from "./hidden-models.ts";
 import { fakeJobsState, updateJobsState } from "./jobs-scene.ts";
+import { modelEstimateHandlers } from "./model-estimate-handlers.ts";
+import { fakeOutputsOf } from "./model-outputs.ts";
 import { people, projectByCode, projects } from "./scenario.ts";
 import {
   batchesFor,
@@ -163,8 +165,10 @@ export const toProjectModels = (): ProjectModel[] =>
       runs_ahead: model.runsAhead,
       queue_minutes: model.queueMinutes,
       start_minutes: 0,
+      seconds_per_mm2: model.name === "pathosam-hovernext" ? 150.1 : null,
       latency_ms: isWorkerOffline(model.name) ? null : model.latencyMs,
       serving: servingOf(model.name),
+      outputs: fakeOutputsOf(model.name),
     }),
   );
 
@@ -190,7 +194,16 @@ export function startRuns(draft: ModelRunDraft): ModelRun[] {
     started: { slides, model },
     cancelled: state.cancelled.filter((id) => id !== startedRunId),
   }));
-  return toModelRuns(projectByCode("P07").id, startedRunId);
+  const typer = draft.parameters.typer;
+  return toModelRuns(projectByCode("P07").id, startedRunId).map((run) => ({
+    ...run,
+    parameters: {
+      ...run.parameters,
+      typer: typer
+        ? { name: typer.name, version: typer.version ?? run.parameters.detector.version }
+        : null,
+    },
+  }));
 }
 
 type RunParams = { projectId: string; runId: string };
@@ -221,6 +234,7 @@ export function jobHandlers(): RequestHandler[] {
     getGetModelRunDefaultsMockHandler(() => toModelRunDefaults()),
     moveRunHandler(),
     ...hiddenModelHandlers(),
+    ...modelEstimateHandlers(),
     getListMyJobsMockHandler(() => toMyJobs()),
     getListModelRunsMockHandler(({ params, request }) =>
       toModelRuns(String(params.projectId), new URL(request.url).searchParams.get("batch_id")),

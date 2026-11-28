@@ -148,6 +148,50 @@ test("smart select starts on Good, asks the server for nothing, and Enter accept
   expect(embeds).toEqual([]);
 });
 
+interface FakePrompts {
+  __parfocalFakePrompts: {
+    prompt: { points: { positive: boolean }[]; previousLogits: Float32Array | null };
+  }[];
+}
+
+test("a click inside the found shape refines it, a right click cuts it, a kept cell reopens", async ({
+  page,
+}) => {
+  const { centre } = await openSmart(page);
+  const requests = () =>
+    page.evaluate(() =>
+      (globalThis as unknown as FakePrompts).__parfocalFakePrompts.map((item) => ({
+        positives: item.prompt.points.filter((point) => point.positive).length,
+        negatives: item.prompt.points.filter((point) => !point.positive).length,
+        mask: item.prompt.previousLogits !== null,
+      })),
+    );
+  await expect(page.getByTestId("smart-hint")).toBeVisible();
+  await page.mouse.click(centre.x, centre.y);
+  await settled(page);
+  await page.mouse.click(centre.x + 6, centre.y);
+  await expect(layer(page)).toHaveAttribute("data-points", "2");
+  await settled(page);
+  await expect(layer(page)).toHaveAttribute("data-kept", "0");
+  await expect(proposals(page)).toHaveAttribute("data-proposals", "1");
+  expect((await requests()).at(-1)).toEqual({ positives: 2, negatives: 0, mask: true });
+
+  await page.mouse.click(centre.x + 8, centre.y, { button: "right" });
+  await expect(layer(page)).toHaveAttribute("data-negatives", "1");
+  await settled(page);
+  await expect(layer(page)).toHaveAttribute("data-kept", "0");
+  expect((await requests()).at(-1)).toEqual({ positives: 2, negatives: 1, mask: true });
+
+  await page.mouse.click(centre.x - 160, centre.y);
+  await expect(layer(page)).toHaveAttribute("data-kept", "1");
+  await settled(page);
+  await page.mouse.click(centre.x, centre.y);
+  await expect(layer(page)).toHaveAttribute("data-points", "4");
+  await settled(page);
+  await expect(layer(page)).toHaveAttribute("data-kept", "1");
+  await expect(proposals(page)).toHaveAttribute("data-proposals", "2");
+});
+
 test("Escape discards the proposal and keeps the tool", async ({ page }) => {
   const { stage, centre } = await openSmart(page);
   await page.mouse.click(centre.x, centre.y);
@@ -187,4 +231,70 @@ test("picking a model, clicking a nucleus and accepting saves the outline", asyn
   await page.reload();
   await expect(stage).toHaveAttribute("data-annotations", "loaded", { timeout: 15_000 });
   await expect(page.getByTestId("polygon-shape")).toHaveCount(1);
+});
+
+test("Cmd+Z takes back live clicks one by one before it undoes the saved shape", async ({
+  page,
+}) => {
+  const { stage, centre } = await openSmart(page);
+  await page.mouse.click(centre.x, centre.y);
+  await settled(page);
+  await page.keyboard.press("Enter");
+  await expect(page.getByTestId("polygon-shape")).toHaveCount(1);
+  await expect(stage).toHaveAttribute("data-save-state", "saved");
+
+  await page.mouse.click(centre.x + 100, centre.y + 40);
+  await settled(page);
+  await page.keyboard.down("Shift");
+  await page.mouse.click(centre.x + 110, centre.y + 40);
+  await settled(page);
+  await page.mouse.click(centre.x + 120, centre.y + 40);
+  await page.keyboard.up("Shift");
+  await expect(layer(page)).toHaveAttribute("data-points", "3");
+  await settled(page);
+
+  await page.keyboard.press("Meta+z");
+  await expect(layer(page)).toHaveAttribute("data-points", "2");
+  await expect(page.getByTestId("smart-undone")).toHaveText("Took back the last click");
+  await settled(page);
+  await page.keyboard.press("Meta+z");
+  await expect(layer(page)).toHaveAttribute("data-points", "1");
+  await settled(page);
+  await expect(proposals(page)).toHaveAttribute("data-proposals", "1");
+  await expect(page.getByTestId("polygon-shape")).toHaveCount(1);
+
+  await page.keyboard.press("Meta+Shift+z");
+  await expect(layer(page)).toHaveAttribute("data-points", "2");
+  await settled(page);
+  await page.keyboard.press("Meta+z");
+  await expect(layer(page)).toHaveAttribute("data-points", "1");
+  await settled(page);
+
+  await page.keyboard.press("Meta+z");
+  await expect(layer(page)).toHaveAttribute("data-points", "0");
+  await expect(proposals(page)).toHaveCount(0);
+  await expect(page.getByTestId("polygon-shape")).toHaveCount(1);
+
+  await page.keyboard.press("Meta+z");
+  await expect(page.getByTestId("polygon-shape")).toHaveCount(0);
+});
+
+test("one Cmd+Z after an Enter accept leaves no proposal drawn and Enter saves nothing", async ({
+  page,
+}) => {
+  const { stage, centre } = await openSmart(page);
+  await page.mouse.click(centre.x, centre.y);
+  await settled(page);
+  await page.keyboard.press("Enter");
+  await expect(page.getByTestId("polygon-shape")).toHaveCount(1);
+  await expect(stage).toHaveAttribute("data-save-state", "saved");
+
+  await page.keyboard.press("Meta+z");
+  await expect(page.getByTestId("polygon-shape")).toHaveCount(0);
+  await expect(proposals(page)).toHaveCount(0);
+  await expect(page.getByTestId("proposal-accept")).toHaveCount(0);
+
+  await page.keyboard.press("Enter");
+  await expect(page.getByTestId("polygon-shape")).toHaveCount(0);
+  await expect(stage).toHaveAttribute("data-save-state", "saved");
 });
