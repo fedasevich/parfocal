@@ -3314,6 +3314,17 @@ msgstr ""
 msgid "About {0} left. Objects appear as each tile finishes."
 msgstr ""
 
+#. placeholder {0}: estimate.total
+#. placeholder {1}: estimate.cost
+#: src/screens/jobs/run-model-window.tsx
+msgid "About {0} min and {1}."
+msgstr ""
+
+#. placeholder {0}: estimate.total
+#: src/screens/jobs/run-model-window.tsx
+msgid "About {0} min."
+msgstr ""
+
 #. placeholder {0}: count.cells
 #. placeholder {1}: count.line ?? 200
 #: ../../packages/ui/src/components/inspector.tsx
@@ -4000,6 +4011,11 @@ msgstr ""
 #: src/screens/upload/files-step.tsx
 #: src/screens/upload/live-wizard.tsx
 msgid "All slides kept loose"
+msgstr ""
+
+#. placeholder {0}: cost(whole)
+#: src/screens/jobs/run-model-window.tsx
+msgid "All the tissue of each slide. {0}"
 msgstr ""
 
 #: ../../packages/ui/src/components/annotate-task.tsx
@@ -9955,6 +9971,10 @@ msgstr ""
 msgid "Keep mine"
 msgstr ""
 
+#: ../../packages/ui/src/components/display-panel.tsx
+msgid "Keep my zoom on the next object"
+msgstr ""
+
 #: src/screens/disagreements/queue-screen.tsx
 msgid "Keep the decisions"
 msgstr ""
@@ -13093,6 +13113,11 @@ msgstr ""
 #: ../../packages/ui/src/components/annotate-task.tsx
 #: src/screens/annotate-task/new-annotate-task.tsx
 msgid "Only when every cell in scope is checked"
+msgstr ""
+
+#. placeholder {0}: cost(areas)
+#: src/screens/jobs/run-model-window.tsx
+msgid "Only where the latest tumor map of each slide flags tumor. {0}"
 msgstr ""
 
 #: src/screens/settings/shortcuts-section.tsx
@@ -19118,6 +19143,10 @@ msgstr ""
 msgid "The next object comes by itself. The dots take you back to any of them."
 msgstr ""
 
+#: ../../packages/ui/src/components/display-panel.tsx
+msgid "The next object opens at the zoom you are using"
+msgstr ""
+
 #: src/viewer/stage-coach.tsx
 msgid "The next open object comes by itself. Previous and Next take you back to any of them."
 msgstr ""
@@ -20281,6 +20310,10 @@ msgstr ""
 msgid "Time"
 msgstr ""
 
+#: src/screens/jobs/run-model-window.tsx
+msgid "Time and cost are not known yet."
+msgstr ""
+
 #: ../../packages/ui/src/components/review-popovers.tsx
 msgid "Time left"
 msgstr ""
@@ -20533,6 +20566,10 @@ msgstr ""
 #: ../../packages/ui/src/components/report-editor-pages.tsx
 #: src/screens/new-task/modals.tsx
 msgid "Tumor"
+msgstr ""
+
+#: src/screens/jobs/run-model-window.tsx
+msgid "Tumor areas"
 msgstr ""
 
 #: src/screens/admin/workspace-settings.tsx
@@ -21690,6 +21727,10 @@ msgstr ""
 msgid "Where the files go"
 msgstr ""
 
+#: src/screens/jobs/run-model-window.tsx
+msgid "Where to find cells"
+msgstr ""
+
 #: src/screens/admin/sections.tsx
 msgid "Which projects to list"
 msgstr ""
@@ -21759,6 +21800,7 @@ msgstr ""
 #: ../../packages/ui/src/components/review-popovers.tsx
 #: ../../packages/ui/src/components/smart-minimap.tsx
 #: src/popout/popout-screen.tsx
+#: src/screens/jobs/run-model-window.tsx
 #: src/screens/onboarding/setup-screen.tsx
 #: src/screens/review/cells-on-slide.tsx
 #: src/screens/review/guided-parts.tsx

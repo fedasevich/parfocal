@@ -2990,12 +2990,23 @@ export interface ErasedPerson {
   memberships_kept: number;
 }
 
+export type EstimateArea = (typeof EstimateArea)[keyof typeof EstimateArea];
+
+export const EstimateArea = {
+  slide: "slide",
+  "tumor-areas": "tumor-areas",
+  box: "box",
+} as const;
+
 export type EstimateGap = (typeof EstimateGap)[keyof typeof EstimateGap];
 
 export const EstimateGap = {
   "no-rate": "no-rate",
   "no-scale": "no-scale",
   "no-tissue-mask": "no-tissue-mask",
+  "no-tumor-map": "no-tumor-map",
+  "no-tumor-area": "no-tumor-area",
+  "no-area-tissue": "no-area-tissue",
 } as const;
 
 export type EvaluationDice = { [key: string]: RateOut };
@@ -5121,10 +5132,15 @@ export type SelectionGeometry = PolygonGeometry | MultiPolygonGeometry;
  */
 export type ObjectReference = string;
 
+export interface TumorAreas {
+  result_set_id?: string | null;
+}
+
 export interface SelectionScope {
   kind: SelectionScopeKind;
   geometry?: SelectionGeometry | null;
   objects?: ObjectReference[] | null;
+  tumor_areas?: TumorAreas | null;
 }
 
 export type RunScope = SlideScope | ViewScope | SelectionScope;
@@ -8927,6 +8943,11 @@ export type EstimateModelRunParams = {
    * @maxItems 200
    */
   slide_id: string[];
+  area?: EstimateArea;
+  x?: number | null;
+  y?: number | null;
+  width?: number | null;
+  height?: number | null;
 };
 
 export type ListModelRunAreasParams = {
@@ -25635,6 +25656,10 @@ export const getEstimateModelRunUrl = (
         normalizedParams.append(key, v === null ? "null" : String(v));
       });
       return;
+    }
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
     }
   });
 

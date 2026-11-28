@@ -4328,6 +4328,10 @@ export const getStartModelRunsResponseSelectionScopeMock = (
       ),
       null,
     ]),
+    tumor_areas: faker.helpers.arrayElement([
+      { result_set_id: faker.helpers.arrayElement([faker.string.uuid(), null]) },
+      null,
+    ]),
   },
   ...overrideResponse,
 });
@@ -4481,6 +4485,10 @@ export const getListModelRunsResponseSelectionScopeMock = (
       Array.from({ length: faker.number.int({ min: 1, max: 10000 }) }, (_, i) => i + 1).map(() =>
         faker.string.alpha({ length: { min: 1, max: 40 } }),
       ),
+      null,
+    ]),
+    tumor_areas: faker.helpers.arrayElement([
+      { result_set_id: faker.helpers.arrayElement([faker.string.uuid(), null]) },
       null,
     ]),
   },
@@ -4638,6 +4646,10 @@ export const getGetModelRunResponseSelectionScopeMock = (
       ),
       null,
     ]),
+    tumor_areas: faker.helpers.arrayElement([
+      { result_set_id: faker.helpers.arrayElement([faker.string.uuid(), null]) },
+      null,
+    ]),
   },
   ...overrideResponse,
 });
@@ -4790,6 +4802,10 @@ export const getCancelModelRunResponseSelectionScopeMock = (
       Array.from({ length: faker.number.int({ min: 1, max: 10000 }) }, (_, i) => i + 1).map(() =>
         faker.string.alpha({ length: { min: 1, max: 40 } }),
       ),
+      null,
+    ]),
+    tumor_areas: faker.helpers.arrayElement([
+      { result_set_id: faker.helpers.arrayElement([faker.string.uuid(), null]) },
       null,
     ]),
   },
@@ -4946,6 +4962,10 @@ export const getResumeModelRunResponseSelectionScopeMock = (
       ),
       null,
     ]),
+    tumor_areas: faker.helpers.arrayElement([
+      { result_set_id: faker.helpers.arrayElement([faker.string.uuid(), null]) },
+      null,
+    ]),
   },
   ...overrideResponse,
 });
@@ -5100,6 +5120,10 @@ export const getRetryModelRunResponseSelectionScopeMock = (
       ),
       null,
     ]),
+    tumor_areas: faker.helpers.arrayElement([
+      { result_set_id: faker.helpers.arrayElement([faker.string.uuid(), null]) },
+      null,
+    ]),
   },
   ...overrideResponse,
 });
@@ -5252,6 +5276,10 @@ export const getMoveModelRunResponseSelectionScopeMock = (
       Array.from({ length: faker.number.int({ min: 1, max: 10000 }) }, (_, i) => i + 1).map(() =>
         faker.string.alpha({ length: { min: 1, max: 40 } }),
       ),
+      null,
+    ]),
+    tumor_areas: faker.helpers.arrayElement([
+      { result_set_id: faker.helpers.arrayElement([faker.string.uuid(), null]) },
       null,
     ]),
   },

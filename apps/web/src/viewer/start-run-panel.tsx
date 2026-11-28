@@ -35,6 +35,15 @@ type StartRunPanelProps = {
 
 type Notice = "none" | "failed" | "no-run" | "no-view";
 
+function boxParams(selection: ViewRect | null) {
+  if (selection === null) return null;
+  const x = Math.max(0, Math.floor(selection.x));
+  const y = Math.max(0, Math.floor(selection.y));
+  const width = Math.max(1, Math.ceil(selection.x + selection.width) - x);
+  const height = Math.max(1, Math.ceil(selection.y + selection.height) - y);
+  return { area: "box" as const, x, y, width, height };
+}
+
 function Notices({ notice }: { notice: Notice }) {
   if (notice === "failed") return <Trans>The run could not start</Trans>;
   if (notice === "no-run") return <Trans>No earlier run on this slide</Trans>;
@@ -63,23 +72,25 @@ export function StartRunPanel(props: StartRunPanelProps) {
   const slide = okData(useListProjectSlides(props.projectId).data)?.find(
     (item) => item.id === props.slideId,
   );
-  const projected = model?.seconds_per_mm2 != null;
-  const estimates = okData(
-    useEstimateModelRun(
-      props.projectId,
-      model?.name ?? "",
-      { slide_id: [props.slideId] },
-      { query: { enabled: projected } },
-    ).data,
-  );
-  const estimate = model ? runEstimate(model, [slide ?? {}], now(), estimates) : null;
-
   const used: RunOptions = props.canTune
     ? {
         ...options,
         scope: options.scope === "selection" && props.selection === null ? "slide" : options.scope,
       }
     : defaultRunOptions;
+  const box = used.scope === "selection" ? boxParams(props.selection) : null;
+  const projected = model?.seconds_per_mm2 != null;
+  const estimates = okData(
+    useEstimateModelRun(
+      props.projectId,
+      model?.name ?? "",
+      { slide_id: [props.slideId], ...(box ?? {}) },
+      { query: { enabled: projected } },
+    ).data,
+  );
+  const estimate = model
+    ? runEstimate(model, [slide ?? {}], now(), estimates, box ? "box" : "slide")
+    : null;
 
   const start = async () => {
     const draft: ModelRunDraft | null = buildRunDraft({

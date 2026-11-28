@@ -81,3 +81,25 @@ test("a slide whose estimate names a missing tissue mask leaves time and cost un
   assert.equal(shown.total, null);
   assert.equal(shown.cost, null);
 });
+
+test("an area run says it projects only the tissue inside the area", () => {
+  const areas = runEstimate(priced, [{}, {}], today, estimates, "tumor-areas");
+  assert.equal(areas.total, 180);
+  assert.match(areas.perSlide, /tissue inside the tumor areas/);
+  const drawn = runEstimate(priced, [{}], today, estimates.slice(1), "box");
+  assert.match(drawn.perSlide, /tissue inside the drawn area/);
+});
+
+test("a slide without a tumor map says to make tumor regions first", () => {
+  const missing: SlideEstimate = {
+    slide_id: "c",
+    tissue_mm2: null,
+    minutes: null,
+    dollars: null,
+    projected: true,
+    unknown_because: "no-tumor-map",
+  };
+  const shown = runEstimate(priced, [{}], today, [missing], "tumor-areas");
+  assert.equal(shown.total, null);
+  assert.match(shown.perSlide, /Make tumor regions first/);
+});

@@ -3316,6 +3316,17 @@ msgstr "about"
 msgid "About {0} left. Objects appear as each tile finishes."
 msgstr "About {0} left. Objects appear as each tile finishes."
 
+#. placeholder {0}: estimate.total
+#. placeholder {1}: estimate.cost
+#: src/screens/jobs/run-model-window.tsx
+msgid "About {0} min and {1}."
+msgstr "About {0} min and {1}."
+
+#. placeholder {0}: estimate.total
+#: src/screens/jobs/run-model-window.tsx
+msgid "About {0} min."
+msgstr "About {0} min."
+
 #. placeholder {0}: count.cells
 #. placeholder {1}: count.line ?? 200
 #: ../../packages/ui/src/components/inspector.tsx
@@ -4003,6 +4014,11 @@ msgstr "All slides finds any slide again, with its state, not only the next one.
 #: src/screens/upload/live-wizard.tsx
 msgid "All slides kept loose"
 msgstr "All slides kept loose"
+
+#. placeholder {0}: cost(whole)
+#: src/screens/jobs/run-model-window.tsx
+msgid "All the tissue of each slide. {0}"
+msgstr "All the tissue of each slide. {0}"
 
 #: ../../packages/ui/src/components/annotate-task.tsx
 #: src/screens/annotate-task/new-annotate-task.tsx
@@ -9960,6 +9976,10 @@ msgstr "Keep me signed in on this computer"
 msgid "Keep mine"
 msgstr "Keep mine"
 
+#: ../../packages/ui/src/components/display-panel.tsx
+msgid "Keep my zoom on the next object"
+msgstr "Keep my zoom on the next object"
+
 #: src/screens/disagreements/queue-screen.tsx
 msgid "Keep the decisions"
 msgstr "Keep the decisions"
@@ -13099,6 +13119,11 @@ msgstr "Only this task"
 #: src/screens/annotate-task/new-annotate-task.tsx
 msgid "Only when every cell in scope is checked"
 msgstr "Only when every cell in scope is checked"
+
+#. placeholder {0}: cost(areas)
+#: src/screens/jobs/run-model-window.tsx
+msgid "Only where the latest tumor map of each slide flags tumor. {0}"
+msgstr "Only where the latest tumor map of each slide flags tumor. {0}"
 
 #: src/screens/settings/shortcuts-section.tsx
 msgid "only while held"
@@ -19127,6 +19152,10 @@ msgstr "The next object comes after an answer"
 msgid "The next object comes by itself. The dots take you back to any of them."
 msgstr "The next object comes by itself. The dots take you back to any of them."
 
+#: ../../packages/ui/src/components/display-panel.tsx
+msgid "The next object opens at the zoom you are using"
+msgstr "The next object opens at the zoom you are using"
+
 #: src/viewer/stage-coach.tsx
 msgid "The next open object comes by itself. Previous and Next take you back to any of them."
 msgstr "The next open object comes by itself. Previous and Next take you back to any of them."
@@ -20290,6 +20319,10 @@ msgstr "Tilt the cap"
 msgid "Time"
 msgstr "Time"
 
+#: src/screens/jobs/run-model-window.tsx
+msgid "Time and cost are not known yet."
+msgstr "Time and cost are not known yet."
+
 #: ../../packages/ui/src/components/review-popovers.tsx
 msgid "Time left"
 msgstr "Time left"
@@ -20543,6 +20576,10 @@ msgstr "tumor"
 #: src/screens/new-task/modals.tsx
 msgid "Tumor"
 msgstr "Tumor"
+
+#: src/screens/jobs/run-model-window.tsx
+msgid "Tumor areas"
+msgstr "Tumor areas"
 
 #: src/screens/admin/workspace-settings.tsx
 msgid "Tumor cells as a share of the cells typed."
@@ -21699,6 +21736,10 @@ msgstr "Where the files come from"
 msgid "Where the files go"
 msgstr "Where the files go"
 
+#: src/screens/jobs/run-model-window.tsx
+msgid "Where to find cells"
+msgstr "Where to find cells"
+
 #: src/screens/admin/sections.tsx
 msgid "Which projects to list"
 msgstr "Which projects to list"
@@ -21768,6 +21809,7 @@ msgstr "Who reviews"
 #: ../../packages/ui/src/components/review-popovers.tsx
 #: ../../packages/ui/src/components/smart-minimap.tsx
 #: src/popout/popout-screen.tsx
+#: src/screens/jobs/run-model-window.tsx
 #: src/screens/onboarding/setup-screen.tsx
 #: src/screens/review/cells-on-slide.tsx
 #: src/screens/review/guided-parts.tsx

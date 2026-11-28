@@ -11803,6 +11803,83 @@
               "maxItems": 200,
               "title": "Slide Id"
             }
+          },
+          {
+            "name": "area",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/EstimateArea",
+              "default": "slide"
+            }
+          },
+          {
+            "name": "x",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X"
+            }
+          },
+          {
+            "name": "y",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Y"
+            }
+          },
+          {
+            "name": "width",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Width"
+            }
+          },
+          {
+            "name": "height",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Height"
+            }
           }
         ],
         "responses": {
@@ -69343,12 +69420,24 @@
         ],
         "title": "ErasedPerson"
       },
+      "EstimateArea": {
+        "type": "string",
+        "enum": [
+          "slide",
+          "tumor-areas",
+          "box"
+        ],
+        "title": "EstimateArea"
+      },
       "EstimateGap": {
         "type": "string",
         "enum": [
           "no-rate",
           "no-scale",
-          "no-tissue-mask"
+          "no-tissue-mask",
+          "no-tumor-map",
+          "no-tumor-area",
+          "no-area-tissue"
         ],
         "title": "EstimateGap"
       },
@@ -85557,6 +85646,16 @@
               }
             ],
             "title": "Objects"
+          },
+          "tumor_areas": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TumorAreas"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -92612,6 +92711,25 @@
           "typers"
         ],
         "title": "TrackRecord"
+      },
+      "TumorAreas": {
+        "properties": {
+          "result_set_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result Set Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "TumorAreas"
       },
       "TumorMapJob": {
         "properties": {

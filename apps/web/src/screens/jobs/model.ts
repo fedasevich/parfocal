@@ -1,4 +1,11 @@
-import type { ModelRun, MyJob, ProjectModel, RunStage, SlideEstimate } from "@parfocal/api-client";
+import type {
+  EstimateArea,
+  ModelRun,
+  MyJob,
+  ProjectModel,
+  RunStage,
+  SlideEstimate,
+} from "@parfocal/api-client";
 import { daysBetween, formatClock, formatDayMonth } from "../format.ts";
 import { projectedEstimate } from "./projected-estimate.ts";
 
@@ -364,9 +371,10 @@ export function runEstimate(
   sizes: SlideSize[],
   now: Date,
   estimates?: SlideEstimate[],
+  area: EstimateArea = "slide",
 ): RunEstimate {
   if (model.seconds_per_mm2 != null) {
-    return projectedEstimate(model, sizes.length, estimates, now, queueAhead(model));
+    return projectedEstimate(model, sizes.length, estimates, now, queueAhead(model), area);
   }
   const each = sizes.map((size) => slideMinutes(model, size));
   const total = each.reduce((sum, minutes) => sum + minutes, 0);

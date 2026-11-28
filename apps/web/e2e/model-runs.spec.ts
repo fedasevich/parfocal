@@ -35,7 +35,7 @@ test("every Run a model scene opens from the prototype index on fake data", asyn
   await expect(runModel(page)).toContainText(
     /Cell outlines and types: about \d+ min and \$\d+\.\d\d/,
   );
-  await expect(runModel(page)).toContainText("Projected from the slide");
+  await expect(runModel(page)).toContainText("Projected from the tissue inside the tumor areas");
   await expect(page.getByRole("button", { name: /Run on 2 slides/ })).toBeEnabled();
   await expect(badge(page)).toContainText("Fake data");
 
@@ -77,7 +77,11 @@ test("Run starts the job, the tray shows it and its row opens the job window", a
   expect(errors).toEqual([]);
 });
 
-type Sent = { slide_ids: string[]; parameters: Record<string, unknown> };
+type Sent = {
+  slide_ids: string[];
+  scope: Record<string, unknown>;
+  parameters: Record<string, unknown>;
+};
 
 function watchStarts(page: Page) {
   const sent: Sent[] = [];
@@ -138,8 +142,12 @@ test("ticking Cell types ticks Cell outlines and starts a typed run beside the t
   await expect(dialog.getByRole("checkbox", { name: "Cell outlines" })).toBeChecked();
   await dialog.getByRole("checkbox", { name: "Tumor regions and heatmap" }).click();
   await expect(dialog).toContainText("Two jobs and two new result sets on each slide");
+  await expect(dialog).toContainText("Make tumor regions first and cells after");
+  await expect(dialog.getByRole("button", { name: /Run on 2 slides/ })).toBeDisabled();
+  await dialog.getByTestId("area-slide").click();
   await dialog.getByRole("button", { name: /Run on 2 slides/ }).click();
   await expect(dialog).toBeHidden();
+  expect(sent.map((body) => body.scope)).toEqual([{ kind: "slide" }, { kind: "slide" }]);
   expect(sent.map((body) => body.parameters)).toEqual([
     { detector: { name: "camelyon-tumor", version: "v1.0" } },
     {
@@ -147,6 +155,52 @@ test("ticking Cell types ticks Cell outlines and starts a typed run beside the t
       typer: { name: "pathosam-hovernext", version: "v1.2" },
     },
   ]);
+});
+
+test("cells default to the tumor areas, cost less there and keep the whole slide as a choice", async ({
+  page,
+}) => {
+  const sent = watchStarts(page);
+  await page.goto(`/projects/${p07}/run-model?scene=pick`);
+  const dialog = runModel(page);
+  await expect(dialog.getByRole("radio", { name: "Tumor areas" })).toBeChecked();
+  await expect(dialog.getByTestId("area-tumor")).toContainText(/About \d+ min and \$\d+\.\d\d/);
+  await expect(dialog.getByTestId("area-slide")).toContainText(/About \d+ min and \$\d+\.\d\d/);
+  await expect(dialog).toContainText("tissue inside the tumor areas");
+  await dialog.getByRole("button", { name: /Run on 2 slides/ }).click();
+  await expect(dialog).toBeHidden();
+  expect(sent.map((body) => body.scope)).toEqual([{ kind: "selection", tumor_areas: {} }]);
+});
+
+test("a slide with a tumor map but no tumor areas blocks the run and offers a drawn area or the whole slide", async ({
+  page,
+}) => {
+  const sent = watchStarts(page);
+  await page.goto(`/projects/${p07}/run-model?scene=pick`);
+  const dialog = runModel(page);
+  await dialog.getByRole("combobox").click();
+  await page.getByRole("option", { name: /^A1 · H&E/ }).click();
+  await expect(dialog).toContainText("its tumor map flags none");
+  await expect(dialog).toContainText("Draw an area on the slide");
+  await expect(dialog.getByRole("button", { name: /Run on 3 slides/ })).toBeDisabled();
+  await expect(dialog.getByTestId("area-slide")).toContainText(/About \d+ min and \$\d+\.\d\d/);
+  await dialog.getByTestId("area-slide").click();
+  await dialog.getByRole("button", { name: /Run on 3 slides/ }).click();
+  await expect(dialog).toBeHidden();
+  expect(sent.map((body) => body.scope)).toEqual([{ kind: "slide" }]);
+});
+
+test("a lab model's cells run the whole slide and the window offers no tumor areas", async ({
+  page,
+}) => {
+  const sent = watchStarts(page);
+  await page.goto(`/projects/${p07}/run-model?scene=lab`);
+  const dialog = runModel(page);
+  await expect(dialog).toContainText("Lab HoVer-Net fork");
+  await expect(dialog.getByRole("radio", { name: "Tumor areas" })).toHaveCount(0);
+  await dialog.getByRole("button", { name: /Run on 2 slides/ }).click();
+  await expect(dialog).toBeHidden();
+  expect(sent.map((body) => body.scope)).toEqual([{ kind: "slide" }]);
 });
 
 test("removing every slide and the run shows its blocker", async ({ page }) => {

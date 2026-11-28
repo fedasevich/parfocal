@@ -1,0 +1,96 @@
+import gzip
+import json
+import uuid
+from collections.abc import Sequence
+from dataclasses import replace
+from typing import Any
+
+from sqlalchemy import Select, select
+from sqlalchemy.ext.asyncio import AsyncConnection
+
+from parfocal_api.context import Store
+from parfocal_api.problems import BadRequestError, ConflictError
+from parfocal_api.tables import ResultStatus, jobs, result_sets
+from parfocal_common.model_runs import NUCLEI_DETECTORS, RunSettings
+from parfocal_common.object_store import StorageError
+from parfocal_common.result_imports import HEATMAP_FACTS, result_set_prefix
+from parfocal_common.tumor_maps import KIND as TUMOR_MAP
+
+FLAGGED_FROM = 128
+
+
+class TumorAreasNotForModelError(BadRequestError):
+    code = "tumor-areas-cells-only"
+    title = "Only a Parfocal cell model runs on the tumor areas of a tumor map"
+
+
+class TumorMapMissingError(ConflictError):
+    code = "tumor-map-missing"
+    title = "A slide has no finished tumor map yet. Run tumor regions first or run the whole slide"
+
+
+def ready_maps_of(slide_id: uuid.UUID) -> Select[tuple[uuid.UUID]]:
+    return (
+        select(result_sets.c.id)
+        .join(jobs, jobs.c.id == result_sets.c.job_id)
+        .where(
+            jobs.c.kind == TUMOR_MAP,
+            result_sets.c.slide_id == slide_id,
+            result_sets.c.status == ResultStatus.READY,
+            result_sets.c.deleted_at.is_(None),
+        )
+    )
+
+
+async def latest_tumor_map(connection: AsyncConnection, slide_id: uuid.UUID) -> uuid.UUID | None:
+    found = await connection.scalar(
+        ready_maps_of(slide_id).order_by(result_sets.c.created_at.desc(), result_sets.c.id).limit(1)
+    )
+    return None if found is None else uuid.UUID(str(found))
+
+
+async def is_tumor_map_of(
+    connection: AsyncConnection, set_id: uuid.UUID, slide_id: uuid.UUID
+) -> bool:
+    found = await connection.scalar(ready_maps_of(slide_id).where(result_sets.c.id == set_id))
+    return found is not None
+
+
+async def flagged_cells(
+    store: Store, tenant_id: uuid.UUID, slide_id: uuid.UUID, set_id: uuid.UUID
+) -> list[bytes] | None:
+    prefix = result_set_prefix(tenant_id, slide_id, set_id)
+    try:
+        facts: dict[str, Any] = json.loads(await store.get_object(f"{prefix}{HEATMAP_FACTS}"))
+        data = await store.get_object(str(facts["object_key"]))
+    except StorageError as error:
+        if error.status != 404:
+            raise
+        return None
+    raw = gzip.decompress(data) if data[:2] == b"\x1f\x8b" else data
+    width = int(facts["width"])
+    return [
+        bytes(value >= FLAGGED_FROM for value in raw[row * width : (row + 1) * width])
+        for row in range(int(facts["height"]))
+    ]
+
+
+async def tumor_maps_for(
+    connection: AsyncConnection,
+    pinned: uuid.UUID | None,
+    slide_ids: Sequence[uuid.UUID],
+    detector: str,
+) -> dict[uuid.UUID, uuid.UUID]:
+    if detector not in NUCLEI_DETECTORS:
+        raise TumorAreasNotForModelError
+    chosen: dict[uuid.UUID, uuid.UUID] = {}
+    for slide_id in slide_ids:
+        found = pinned or await latest_tumor_map(connection, slide_id)
+        if found is None or not await is_tumor_map_of(connection, found, slide_id):
+            raise TumorMapMissingError
+        chosen[slide_id] = found
+    return chosen
+
+
+def on_tumor_map(settings: RunSettings, set_id: uuid.UUID) -> RunSettings:
+    return replace(settings, scope={"tumor_areas": {"result_set_id": str(set_id)}})

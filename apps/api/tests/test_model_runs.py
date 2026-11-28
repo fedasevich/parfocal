@@ -283,7 +283,11 @@ def test_a_view_and_a_selection_are_stored_as_given(api: ApiAs, lab: Lab) -> Non
     view = {"kind": "view", "x": 100, "y": 200, "width": 512, "height": 256}
     assert one_run(api, lab, scope=view)["scope"] == view
     shape = {"kind": "selection", "geometry": SQUARE}
-    assert one_run(api, lab, scope=shape)["scope"] == {**shape, "objects": None}
+    assert one_run(api, lab, scope=shape)["scope"] == {
+        **shape,
+        "objects": None,
+        "tumor_areas": None,
+    }
     picked = one_run(
         api, lab, scope={"kind": "selection", "objects": ["T2", "t2·c145", "C7", "T2"]}
     )
@@ -291,6 +295,7 @@ def test_a_view_and_a_selection_are_stored_as_given(api: ApiAs, lab: Lab) -> Non
         "kind": "selection",
         "geometry": None,
         "objects": ["T2", "T2.C145", "C7"],
+        "tumor_areas": None,
     }
 
 
