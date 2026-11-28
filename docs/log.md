@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-11-28
 
+- Production touch: release v0.71.0 (PROTO-203 the type bar hides fully) deployed by run 46164491945, whose deploy and browser smoke reviews the lead approved under ADR 0151. Cost TODO, a deploy runs no GPU.
 - PROTO-203: hiding the cell review type bar removes it fully, with no handle, hint strip or eye left on the slide, and a Show the type bar button in the right side panel brings it back. The hidden state is kept per slide review (type-bar-hidden.tsx) in place of PROTO-192's per person memory, Shift+B toggles both ways, and K, 1 to 4 and X keep deciding while it is hidden. type-bar-hide.spec.ts is new, study-change-type checks the bar is gone, 41 browser tests pass. An in-app switch between slides is not tested, a fresh load stands for a new slide review.
 - PROTO-203 (hiding the cell review type bar hides it fully): the owner said on 2026-11-28, through a side session with a screenshot of the type bar with its hide eye inside the bar, "I have told before to make this thing fully hidable why it isnt done". It was held behind EXP-020, which touches the same type bar and is now deployed in v0.70.0. The lead starts it now and deploys it as soon as it merges.
 - Production touch: release v0.70.0 (PROTO-204, PROTO-208, PROTO-209, PROTO-210 and PROTO-211 fixes, EXP-020 change-type task) deployed by run 46162118159, whose deploy and browser smoke reviews the lead approved under ADR 0151. Cost TODO, a deploy runs no GPU.
