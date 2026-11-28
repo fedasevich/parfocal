@@ -40,7 +40,7 @@ from parfocal_ml.typer import CLASS_CHANNELS
 
 pytestmark = [pytest.mark.db, pytest.mark.usefixtures("storage")]
 
-NUCLEI = {"detector": {"name": "pathosam-hovernext"}}
+NUCLEI = {"detector": {"name": "pathosam-hovernext"}, "typer": {"name": "pathosam-hovernext"}}
 RADIUS = 9.0
 MPP = 0.25
 TISSUE = (200, 120, 170)

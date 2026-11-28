@@ -18,7 +18,7 @@ from parfocal_ml.tumor_map_worker import Drain
 pytestmark = pytest.mark.db
 
 WIDTH, HEIGHT, DOWNSAMPLE = 2048, 1536, 32
-NUCLEI = {"detector": {"name": "pathosam-hovernext"}}
+NUCLEI = {"detector": {"name": "pathosam-hovernext"}, "typer": {"name": "pathosam-hovernext"}}
 MODEL = "model-running"
 
 
