@@ -242,17 +242,19 @@ async function slideWithTiles(page: Page): Promise<FoundSlide> {
     const slides = await ok<{ id: string }[]>(page, "GET", `/api/projects/${project.id}/slides`);
     for (const slide of slides) {
       if (!(await hasTiles(page, slide.id))) continue;
-      const sets = await ok<{ id: string; status: string }[]>(
+      const sets = await ok<{ id: string; status: string; region_count: number }[]>(
         page,
         "GET",
         `/api/slides/${slide.id}/result-sets`,
       );
-      const ready = sets.find((set) => set.status === "ready");
+      const ready = sets.find((set) => set.status === "ready" && set.region_count > 0);
       if (ready === undefined || !(await opensInViewer(page, project.id, slide.id))) continue;
       return { project: project.id, slide: slide.id, resultSet: ready.id };
     }
   }
-  throw new Error("No slide in a project the user owns has a file the viewer can open");
+  throw new Error(
+    "No slide in a project the user owns has a file the viewer can open and AI regions",
+  );
 }
 
 export interface SlidePair {
