@@ -136,3 +136,29 @@ def test_an_unknown_model_is_refused(lab: Lab) -> None:
         lab.path("nope"), params={"slide_id": [str(lab.measured)]}
     )
     assert response.status_code == 400, response.text
+
+
+@pytest.mark.db
+def test_a_drawn_box_projects_only_the_tissue_it_covers(lab: Lab) -> None:
+    box = {"area": "box", "x": 0, "y": 0, "width": 640, "height": 640}
+    response = lab.api(lab.people["owner"]).get(
+        lab.path(), params={"slide_id": [str(lab.measured)], **box}
+    )
+    assert response.status_code == 200, response.text
+    found = response.json()[0]
+    assert found["tissue_mm2"] == pytest.approx(100 * 64 * MPP * 64 * MPP / 1_000_000, abs=0.01)
+    assert found["projected"] is True
+    outside = {**box, "x": 1920, "y": 1920}
+    response = lab.api(lab.people["owner"]).get(
+        lab.path(), params={"slide_id": [str(lab.measured)], **outside}
+    )
+    assert response.json()[0]["unknown_because"] == "no-area-tissue"
+
+
+@pytest.mark.db
+def test_tumor_areas_on_a_slide_without_a_tumor_map_say_the_map_is_missing(lab: Lab) -> None:
+    response = lab.api(lab.people["owner"]).get(
+        lab.path(), params={"slide_id": [str(lab.measured)], "area": "tumor-areas"}
+    )
+    assert response.status_code == 200, response.text
+    assert response.json()[0]["unknown_because"] == "no-tumor-map"

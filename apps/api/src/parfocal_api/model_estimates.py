@@ -1,7 +1,9 @@
 import math
 import uuid
+from collections.abc import Callable
+from dataclasses import dataclass
 from enum import StrEnum
-from typing import Annotated, Any
+from typing import Annotated, Any, cast
 
 from fastapi import APIRouter, Query
 from pydantic import BaseModel
@@ -17,6 +19,7 @@ from parfocal_api.model_catalogue import (
 from parfocal_api.model_runs import ModelNotFoundError, SlideNotInProjectError, measured_seconds
 from parfocal_api.permissions import Permission, require
 from parfocal_api.projects import visible
+from parfocal_api.run_area import flagged_cells, latest_tumor_map
 from parfocal_api.slide_coverage import BASE_CELL, readable_slide
 from parfocal_api.slide_tissue import MaskImage, TissueMaskUnreadableError, read_mask
 from parfocal_common.ingest import slide_prefix
@@ -30,6 +33,35 @@ class EstimateGap(StrEnum):
     NO_RATE = "no-rate"
     NO_SCALE = "no-scale"
     NO_TISSUE_MASK = "no-tissue-mask"
+    NO_TUMOR_MAP = "no-tumor-map"
+    NO_TUMOR_AREA = "no-tumor-area"
+    NO_AREA_TISSUE = "no-area-tissue"
+
+
+class EstimateArea(StrEnum):
+    SLIDE = "slide"
+    TUMOR_AREAS = "tumor-areas"
+    BOX = "box"
+
+
+@dataclass(frozen=True)
+class Box:
+    x: int
+    y: int
+    width: int
+    height: int
+
+    def touches(self, column: int, row: int) -> bool:
+        left, top = column * BASE_CELL, row * BASE_CELL
+        return (
+            left < self.x + self.width
+            and left + BASE_CELL > self.x
+            and top < self.y + self.height
+            and top + BASE_CELL > self.y
+        )
+
+
+type Inside = Callable[[int, int], bool]
 
 
 class SlideEstimate(BaseModel):
@@ -58,8 +90,13 @@ async def stored_mask(store: Store, row: Any, slide_id: uuid.UUID) -> MaskImage 
         return None
 
 
-def tissue_mm2(mask: MaskImage, mpp_x: float, mpp_y: float) -> float:
-    cells = sum(1 for row in mask.cells for value in row if value != 0)
+def tissue_mm2(mask: MaskImage, mpp_x: float, mpp_y: float, inside: Inside | None = None) -> float:
+    cells = sum(
+        1
+        for top, row in enumerate(mask.cells)
+        for left, value in enumerate(row)
+        if value != 0 and (inside is None or inside(left, top))
+    )
     microns = cells * BASE_CELL * mpp_x * BASE_CELL * mpp_y
     return microns / SQUARE_MICRONS_PER_SQUARE_MM
 
@@ -75,12 +112,20 @@ def unknown(slide_id: uuid.UUID, because: EstimateGap) -> SlideEstimate:
     )
 
 
+def flagged_inside(flagged: list[bytes]) -> Inside:
+    def inside(column: int, row: int) -> bool:
+        return row < len(flagged) and column < len(flagged[row]) and flagged[row][column] != 0
+
+    return inside
+
+
 def estimate_of(
     slide_id: uuid.UUID,
     model: CatalogueModel,
     mask: MaskImage | None,
     row: Any,
     measured_minutes: int | None,
+    inside: Inside | None = None,
 ) -> SlideEstimate:
     rate = model.projected_seconds_per_mm2
     if rate is None:
@@ -89,7 +134,11 @@ def estimate_of(
         return unknown(slide_id, EstimateGap.NO_SCALE)
     if mask is None:
         return unknown(slide_id, EstimateGap.NO_TISSUE_MASK)
-    area = tissue_mm2(mask, row.mpp_x, row.mpp_y)
+    area = tissue_mm2(mask, row.mpp_x, row.mpp_y, inside)
+    if inside is not None:
+        if area <= 0:
+            return unknown(slide_id, EstimateGap.NO_AREA_TISSUE)
+        measured_minutes = None
     seconds = rate * area if measured_minutes is None else measured_minutes * 60
     return SlideEstimate(
         slide_id=slide_id,
@@ -98,6 +147,29 @@ def estimate_of(
         dollars=round(seconds * L4_DOLLARS_PER_SECOND, 4),
         projected=measured_minutes is None,
     )
+
+
+async def area_of(
+    connection: AsyncConnection,
+    store: Store,
+    row: Any,
+    slide_id: uuid.UUID,
+    area: EstimateArea,
+    box: Box | None,
+) -> Inside | EstimateGap | None:
+    if area is EstimateArea.BOX:
+        return box.touches if box is not None else EstimateGap.NO_AREA_TISSUE
+    if area is EstimateArea.SLIDE:
+        return None
+    set_id = await latest_tumor_map(connection, slide_id)
+    flagged = (
+        None if set_id is None else await flagged_cells(store, row.tenant_id, slide_id, set_id)
+    )
+    if flagged is None:
+        return EstimateGap.NO_TUMOR_MAP
+    if not any(any(line) for line in flagged):
+        return EstimateGap.NO_TUMOR_AREA
+    return flagged_inside(flagged)
 
 
 async def measured_minutes(connection: AsyncConnection, model: CatalogueModel) -> int | None:
@@ -117,12 +189,19 @@ async def estimate_model_run(
     principal: CurrentPrincipal,
     connection: TenantConnection,
     store: Store,
+    area: EstimateArea = EstimateArea.SLIDE,
+    x: Annotated[int | None, Query(ge=0)] = None,
+    y: Annotated[int | None, Query(ge=0)] = None,
+    width: Annotated[int | None, Query(ge=1)] = None,
+    height: Annotated[int | None, Query(ge=1)] = None,
 ) -> list[SlideEstimate]:
     await visible(connection, principal, project_id)
     model = BY_NAME.get(model_name)
     if model is None:
         raise ModelNotFoundError(f"{model_name!r} is not a Parfocal model")
     measured = await measured_minutes(connection, model)
+    sides = (x, y, width, height)
+    box = None if any(side is None for side in sides) else Box(*cast("tuple[int, ...]", sides))
     found: list[SlideEstimate] = []
     for slide_id in slide_ids:
         row = await readable_slide(connection, principal, slide_id)
@@ -133,5 +212,9 @@ async def estimate_model_run(
             if row.mpp_x and row.mpp_y and model.projected_seconds_per_mm2 is not None
             else None
         )
-        found.append(estimate_of(slide_id, model, mask, row, measured))
+        inside = await area_of(connection, store, row, slide_id, area, box)
+        if isinstance(inside, EstimateGap):
+            found.append(unknown(slide_id, inside))
+            continue
+        found.append(estimate_of(slide_id, model, mask, row, measured, inside))
     return found

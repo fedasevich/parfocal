@@ -52,6 +52,7 @@ from parfocal_api.problems import BadRequestError, ConflictError, ForbiddenError
 from parfocal_api.project_access import project_grant, readable_slide, require_slide_reading
 from parfocal_api.projects import ProjectArchivedError, visible
 from parfocal_api.result_sets import ResultSetDraft, insert_result_set
+from parfocal_api.run_area import on_tumor_map, tumor_maps_for
 from parfocal_api.tables import (
     PrivacyMode,
     ResultSource,
@@ -185,17 +186,25 @@ def selected_objects(texts: Sequence[str]) -> list[str]:
     return list(chosen)
 
 
+class TumorAreas(Closed):
+    result_set_id: uuid.UUID | None = None
+
+
 class SelectionScope(Closed):
     kind: Literal["selection"]
     geometry: SelectionGeometry | None = None
     objects: (
         Annotated[list[ObjectReference], Field(min_length=1, max_length=MAX_OBJECTS)] | None
     ) = None
+    tumor_areas: TumorAreas | None = None
 
     @model_validator(mode="after")
     def one_selection(self) -> Self:
-        if (self.geometry is None) == (self.objects is None):
-            raise ValueError("A selection is either a geometry or a list of objects")
+        given = [self.geometry, self.objects, self.tumor_areas]
+        if sum(item is not None for item in given) != 1:
+            raise ValueError(
+                "A selection is a geometry, a list of objects or the tumor areas of a tumor map"
+            )
         if self.geometry is not None:
             checked(self.geometry)
         if self.objects is not None:
@@ -214,11 +223,18 @@ class ModelRunDraft(Closed):
     scope: RunScope
     parameters: RunChoices
 
+    def each_tumor_map(self) -> bool:
+        return (
+            isinstance(self.scope, SelectionScope)
+            and self.scope.tumor_areas is not None
+            and self.scope.tumor_areas.result_set_id is None
+        )
+
     @model_validator(mode="after")
     def slides_fit_the_scope(self) -> Self:
         if len(set(self.slide_ids)) != len(self.slide_ids):
             raise ValueError("A slide is listed more than once")
-        if self.scope.kind != "slide" and len(self.slide_ids) != 1:
+        if self.scope.kind != "slide" and len(self.slide_ids) != 1 and not self.each_tumor_map():
             raise ValueError("A view or a selection belongs to exactly one slide")
         return self
 
@@ -739,6 +755,14 @@ async def start_model_runs(
     if tumor:
         check_tumor_run(draft, parameters)
     settings = settings_from(draft, parameters)
+    areas = draft.scope.tumor_areas if isinstance(draft.scope, SelectionScope) else None
+    tumor_maps = (
+        None
+        if areas is None
+        else await tumor_maps_for(
+            connection, areas.result_set_id, draft.slide_ids, parameters.detector.name
+        )
+    )
     batch_id = uuid.uuid4()
     actor = actor_of(principal)
     lab_model = latest_version(parameters.detector.name) is None
@@ -767,7 +791,7 @@ async def start_model_runs(
                 project.tenant_id,
                 project_id,
                 slide_id,
-                settings,
+                settings if tumor_maps is None else on_tumor_map(settings, tumor_maps[slide_id]),
                 batch_id=batch_id,
                 task_id=draft.task_id,
                 started_by=started_by(principal),
@@ -1065,10 +1089,12 @@ def first_start() -> Any:
 def samples_of(model: CatalogueModel) -> ColumnElement[bool]:
     if model.name == TUMOR_MODEL:
         return stage_throughput.c.kind == TUMOR_MAP
+    whole_slides = select(model_runs.c.job_id).where(model_runs.c.scope_kind == RunScopeKind.SLIDE)
     return (
         (stage_throughput.c.kind == MODEL_RUN)
         & (stage_throughput.c.model == model.name)
         & (stage_throughput.c.model_version == model.version)
+        & stage_throughput.c.job_id.in_(whole_slides)
     )
 
 

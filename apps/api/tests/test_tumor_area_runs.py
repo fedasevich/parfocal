@@ -1,0 +1,118 @@
+import gzip
+import json
+import uuid
+from typing import Any
+
+import numpy as np
+import pytest
+from db_support import ApiAs
+from test_model_estimates import mask_png, put_object
+from test_model_runs import Lab, make_lab, ok, problem, read, start
+from test_tumor_maps import work
+from test_tumor_runs import tumor_runs
+from workspace_support import owner
+
+from parfocal_common.ingest import slide_prefix
+from parfocal_common.result_imports import HEATMAP_FACTS, HEATMAP_GRID, result_set_prefix
+
+pytestmark = [pytest.mark.db, pytest.mark.usefixtures("storage")]
+
+TUMOR_AREAS: dict[str, Any] = {"kind": "selection", "tumor_areas": {}}
+CELLS: dict[str, Any] = {"detector": {"name": "pathosam-hovernext"}}
+
+
+@pytest.fixture
+def lab(api: ApiAs, database: str) -> Lab:
+    return make_lab(api, database)
+
+
+def mapped(api: ApiAs, database: str, lab: Lab, slide: uuid.UUID) -> str:
+    run = ok(tumor_runs(api, lab, [slide]))[0]
+    assert work(database, lab.tenant)
+    return str(run["result_set_id"])
+
+
+def cell_runs(api: ApiAs, lab: Lab, slides: list[uuid.UUID], **changes: Any) -> Any:
+    return start(api, lab, slides, **{"scope": TUMOR_AREAS, "parameters": CELLS, **changes})
+
+
+def test_a_cell_run_on_tumor_areas_needs_a_finished_tumor_map_on_every_slide(
+    api: ApiAs, database: str, lab: Lab
+) -> None:
+    assert problem(cell_runs(api, lab, lab.slides[:2])) == (409, "tumor-map-missing")
+    ok(tumor_runs(api, lab, lab.slides[:1]))
+    assert problem(cell_runs(api, lab, lab.slides[:1])) == (409, "tumor-map-missing")
+
+
+def test_a_cell_run_on_tumor_areas_pins_the_latest_tumor_map_of_each_slide(
+    api: ApiAs, database: str, lab: Lab
+) -> None:
+    first, second = (mapped(api, database, lab, slide) for slide in lab.slides[:2])
+    runs = ok(cell_runs(api, lab, lab.slides[:2]))
+    assert [run["scope"] for run in runs] == [
+        {
+            "kind": "selection",
+            "tumor_areas": {"result_set_id": first},
+            "geometry": None,
+            "objects": None,
+        },
+        {
+            "kind": "selection",
+            "tumor_areas": {"result_set_id": second},
+            "geometry": None,
+            "objects": None,
+        },
+    ]
+    stored = owner(
+        database,
+        f"SELECT scope_kind, scope::text FROM model_runs WHERE job_id = '{runs[0]['id']}'",
+    )
+    assert stored == [("selection", f'{{"tumor_areas": {{"result_set_id": "{first}"}}}}')]
+    assert ok(read(api, lab, runs[0]))["scope"]["tumor_areas"] == {"result_set_id": first}
+
+
+def test_tumor_areas_take_a_parfocal_cell_model_and_one_kind_of_selection(
+    api: ApiAs, database: str, lab: Lab
+) -> None:
+    mapped(api, database, lab, lab.slides[0])
+    tumor = {"detector": {"name": "camelyon-tumor"}}
+    assert problem(cell_runs(api, lab, lab.slides[:1], parameters=tumor)) == (
+        400,
+        "tumor-map-whole-slide",
+    )
+    box = {"type": "Polygon", "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 0]]]}
+    both = {**TUMOR_AREAS, "geometry": box}
+    assert cell_runs(api, lab, lab.slides[:1], scope=both).status_code == 422
+    pinned = {"kind": "selection", "tumor_areas": {"result_set_id": str(uuid.uuid4())}}
+    assert cell_runs(api, lab, lab.slides[:2], scope=pinned).status_code == 422
+    assert problem(cell_runs(api, lab, lab.slides[:1], scope=pinned)) == (409, "tumor-map-missing")
+    assert problem(
+        cell_runs(api, lab, lab.slides[:1], parameters={"detector": {"name": "hovernet"}})
+    ) == (
+        400,
+        "tumor-areas-cells-only",
+    )
+
+
+def test_the_estimate_of_tumor_areas_projects_only_the_flagged_tissue(
+    api: ApiAs, database: str, lab: Lab
+) -> None:
+    slide = lab.slides[0]
+    prefix = result_set_prefix(lab.tenant, slide, uuid.UUID(mapped(api, database, lab, slide)))
+    owner(database, f"UPDATE slides SET mpp_x = 0.25, mpp_y = 0.25 WHERE id = '{slide}'")
+    put_object(f"{slide_prefix(lab.tenant, slide)}tissue.png", mask_png())
+    flagged = np.zeros((40, 40), np.uint8)
+    flagged[:10, :10] = 200
+    facts = {"width": 40, "height": 40, "object_key": f"{prefix}{HEATMAP_GRID}"}
+    put_object(f"{prefix}{HEATMAP_FACTS}", json.dumps(facts).encode())
+    put_object(f"{prefix}{HEATMAP_GRID}", gzip.compress(flagged.tobytes()))
+    path = f"/api/projects/{lab.project}/models/pathosam-hovernext/estimates"
+    whole, areas = (
+        ok(api(lab.people["owner"]).get(path, params={"slide_id": [str(slide)], "area": area}))[0]
+        for area in ("slide", "tumor-areas")
+    )
+    assert whole["tissue_mm2"] > 0
+    assert areas["unknown_because"] is None, areas
+    assert areas["tissue_mm2"] == pytest.approx(whole["tissue_mm2"] / 4, abs=0.01)
+    assert areas["minutes"] <= whole["minutes"]
+    assert areas["projected"] is True

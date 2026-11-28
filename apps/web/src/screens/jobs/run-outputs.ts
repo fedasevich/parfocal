@@ -1,8 +1,10 @@
 import type {
+  EstimateGap,
   ModelOutput,
   ModelReference,
   ModelRunDraft,
   ProjectModel,
+  RunScope,
 } from "@parfocal/api-client";
 import type { Blocker } from "@parfocal/ui/components/before-you-list";
 import { runBlockers, servedModels } from "./run-model-parts.ts";
@@ -10,6 +12,13 @@ import { runBlockers, servedModels } from "./run-model-parts.ts";
 export type OutputPicks = { tumor: boolean; outlines: boolean; types: boolean };
 
 export type OutputChoice = keyof OutputPicks;
+
+export type CellArea = "tumor-areas" | "slide";
+
+export const areaZone = "Where to find cells";
+
+const cellScope = (area: CellArea): RunScope =>
+  area === "tumor-areas" ? { kind: "selection", tumor_areas: {} } : { kind: "slide" };
 
 export function outputsOf(model: ProjectModel): ModelOutput[] {
   if (model.outputs?.length) return model.outputs.map((item) => item.output);
@@ -75,10 +84,14 @@ export function plannedRuns(
   picks: OutputPicks,
   tumor: ProjectModel | undefined,
   cells: ProjectModel | undefined,
+  area: CellArea = "slide",
 ): PlannedRun[] {
-  const draft = (parameters: ModelRunDraft["parameters"]): ModelRunDraft => ({
+  const draft = (
+    parameters: ModelRunDraft["parameters"],
+    scope: RunScope = { kind: "slide" },
+  ): ModelRunDraft => ({
     slide_ids: slideIds,
-    scope: { kind: "slide" },
+    scope,
     parameters,
   });
   const typed = picks.types && typesCells(cells);
@@ -91,10 +104,13 @@ export function plannedRuns(
           {
             model: cells,
             what: typed ? "Cell outlines and types" : "Cell outlines",
-            draft: draft({
-              detector: reference(cells),
-              typer: typed ? reference(cells) : null,
-            }),
+            draft: draft(
+              {
+                detector: reference(cells),
+                typer: typed ? reference(cells) : null,
+              },
+              cellScope(area),
+            ),
           },
         ]
       : []),
@@ -128,4 +144,20 @@ export function outputBlockers(
       id: `${item.id}-${index}`,
       goTo: item.goTo === "Model" ? "What to make" : item.goTo,
     }));
+}
+
+export function areaBlockers(
+  area: CellArea,
+  picks: OutputPicks,
+  gaps: readonly (EstimateGap | null | undefined)[],
+): Blocker[] {
+  if (area !== "tumor-areas" || !picks.outlines) return [];
+  const text = picks.tumor
+    ? "Tumor areas come from a finished tumor map. Make tumor regions first and cells after, or find cells on the whole slide."
+    : gaps.includes("no-tumor-map")
+      ? "A picked slide has no finished tumor map. Make tumor regions first or find cells on the whole slide."
+      : gaps.includes("no-tumor-area")
+        ? "The tumor map flags no tumor area on a picked slide. Find cells on the whole slide or leave that slide out."
+        : null;
+  return text ? [{ id: "area", text, goTo: areaZone }] : [];
 }

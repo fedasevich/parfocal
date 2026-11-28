@@ -42,6 +42,7 @@ from parfocal_ml.lab_model_worker import STORAGE_TIMEOUT_SECONDS, ScaledReader, 
 from parfocal_ml.nuclei import MapModel, OnnxPathoSam, PathoSamDetector, Quality
 from parfocal_ml.outline_typer import typed_outlines
 from parfocal_ml.outline_typer_worker import fetched_typer
+from parfocal_ml.run_areas import area_cells, tumor_map_of
 from parfocal_ml.run_result_set import result_set_stages
 from parfocal_ml.sam_contract import GRAPHS
 from parfocal_ml.stored_slides import StoredSlides
@@ -50,6 +51,7 @@ from parfocal_ml.tumor_map_worker import Drain, drain_of, refuse_cpu_on_a_gpu, w
 from parfocal_ml.typer import Model as TyperModel
 from parfocal_ml.typer import TypedNucleus
 from parfocal_ml.whole_slide import (
+    TISSUE_CELL,
     Detector,
     StepProgress,
     Window,
@@ -129,6 +131,8 @@ def bounds_of(settings: RunSettings, slide: Window) -> Window:
     scope = settings.scope or {}
     if settings.scope_kind is RunScopeKind.VIEW:
         return Window(int(scope["x"]), int(scope["y"]), int(scope["width"]), int(scope["height"]))
+    if settings.scope_kind is RunScopeKind.SELECTION and tumor_map_of(scope) is not None:
+        return slide
     if settings.scope_kind is RunScopeKind.SELECTION:
         geometry = scope.get("geometry")
         points = points_of(geometry.get("coordinates")) if isinstance(geometry, Mapping) else []
@@ -168,7 +172,18 @@ def nuclei_running(
         whole = Window(0, 0, image.width, image.height)
         tissue = image.tissue()
         core, halo = tile_sizes(image.mpp, quality.mpp)
-        plan = plan_tiles(whole, bounds_of(settings, whole), core, halo, tissue)
+        bounds = bounds_of(settings, whole)
+        area = await area_cells(
+            settings.scope if settings.scope_kind is RunScopeKind.SELECTION else None,
+            store,
+            step.tenant_id,
+            slide_id,
+            tissue.shape,
+            TISSUE_CELL,
+        )
+        plan = plan_tiles(whole, bounds, core, halo, tissue if area is None else tissue & area)
+        if area is not None and not plan.tiles:
+            raise StepFailedError(NO_AREA)
         typing = typer if settings.typer is not None else None
         detector = TypingDetector(
             PathoSamDetector(ScaledReader(image.reader, image.mpp), model, quality, tissue=tissue),

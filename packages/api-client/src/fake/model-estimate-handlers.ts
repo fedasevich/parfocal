@@ -13,7 +13,9 @@ const tissueOf = (slideId: string): number => {
 
 const noScaleLabel = "A2 · H&E";
 
-const estimateOf = (slideId: string, model: string): SlideEstimate => {
+const tumorShare = 5;
+
+const estimateOf = (slideId: string, model: string, area: string | null): SlideEstimate => {
   if (model === estimatedModel && toSlideRef(slideId)?.label === noScaleLabel) {
     return {
       slide_id: slideId,
@@ -27,11 +29,12 @@ const estimateOf = (slideId: string, model: string): SlideEstimate => {
   if (model !== estimatedModel) {
     return { slide_id: slideId, tissue_mm2: null, minutes: null, dollars: null, projected: true };
   }
-  const area = tissueOf(slideId);
-  const seconds = area * secondsPerMm2;
+  const whole = tissueOf(slideId);
+  const tissue = area === "tumor-areas" ? Math.max(1, Math.round(whole / tumorShare)) : whole;
+  const seconds = tissue * secondsPerMm2;
   return {
     slide_id: slideId,
-    tissue_mm2: area,
+    tissue_mm2: tissue,
     minutes: Math.ceil(seconds / 60),
     dollars: Math.round(seconds * dollarsPerSecond * 10000) / 10000,
     projected: true,
@@ -40,7 +43,10 @@ const estimateOf = (slideId: string, model: string): SlideEstimate => {
 
 export const modelEstimateHandlers = (): RequestHandler[] => [
   http.get("*/api/projects/:projectId/models/:modelName/estimates", ({ params, request }) => {
-    const slideIds = new URL(request.url).searchParams.getAll("slide_id");
-    return HttpResponse.json(slideIds.map((id) => estimateOf(id, String(params.modelName))));
+    const search = new URL(request.url).searchParams;
+    const area = search.get("area");
+    return HttpResponse.json(
+      search.getAll("slide_id").map((id) => estimateOf(id, String(params.modelName), area)),
+    );
   }),
 ];

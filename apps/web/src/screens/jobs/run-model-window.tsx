@@ -1,5 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
+  type EstimateArea,
   getListModelRunsQueryKey,
   getListMyJobsQueryKey,
   type ProjectModel,
@@ -14,6 +15,7 @@ import {
 } from "@parfocal/api-client";
 import { Icon } from "@parfocal/ui/components/icon";
 import { OutcomeRow } from "@parfocal/ui/components/model-picker";
+import { RadioGroup, RadioRow } from "@parfocal/ui/components/radio-group";
 import { SmallModal, SmallModalZone } from "@parfocal/ui/components/small-modal";
 import { TokenField } from "@parfocal/ui/components/token-field";
 import { useQueryClient } from "@tanstack/react-query";
@@ -24,6 +26,8 @@ import { okData } from "../placeholder.tsx";
 import { runEstimate } from "./model.ts";
 import { slideItems, startingModel, startingSlides } from "./run-model-parts.ts";
 import {
+  areaBlockers,
+  type CellArea,
   cellModels,
   outputBlockers,
   type PlannedRun,
@@ -99,24 +103,64 @@ function useRunEstimate(
   slides: ProjectSlide[],
   picked: string[],
   wanted: boolean,
+  area: EstimateArea = "slide",
 ) {
   const projected = model?.seconds_per_mm2 != null ? model : undefined;
   const estimates = okData(
     useEstimateModelRun(
       projectId,
       projected?.name ?? "",
-      { slide_id: picked },
+      { slide_id: picked, area },
       { query: { enabled: wanted && projected !== undefined && picked.length > 0 } },
     ).data,
   );
-  return model
+  const estimate = model
     ? runEstimate(
         model,
         picked.map((id) => slides.find((slide) => slide.id === id) ?? {}),
         now(),
         estimates,
+        area,
       )
     : null;
+  return { estimate, gaps: (estimates ?? []).map((item) => item.unknown_because) };
+}
+
+type AreaZoneProps = {
+  area: CellArea;
+  onArea: (area: CellArea) => void;
+  areas: ReturnType<typeof runEstimate> | null;
+  whole: ReturnType<typeof runEstimate> | null;
+};
+
+function AreaChoice({ area, onArea, areas, whole }: AreaZoneProps) {
+  const { t } = useLingui();
+  const cost = (estimate: ReturnType<typeof runEstimate> | null) =>
+    estimate?.total == null
+      ? t`Time and cost are not known yet.`
+      : estimate.cost === null
+        ? t`About ${estimate.total} min.`
+        : t`About ${estimate.total} min and ${estimate.cost}.`;
+  return (
+    <RadioGroup
+      aria-label={t`Where to find cells`}
+      value={area}
+      onValueChange={(next) => onArea(next === "slide" ? "slide" : "tumor-areas")}
+    >
+      <RadioRow
+        value="tumor-areas"
+        data-testid="area-tumor"
+        title={t`Tumor areas`}
+        text={t`Only where the latest tumor map of each slide flags tumor. ${cost(areas)}`}
+      />
+      <RadioRow
+        value="slide"
+        data-testid="area-slide"
+        title={t`Whole slide`}
+        text={t`All the tissue of each slide. ${cost(whole)}`}
+      />
+    </RadioGroup>
+  );
 }
 
 type PlannedRowProps = {
@@ -157,6 +201,7 @@ function RunModelForm({
   const [picks, setPicks] = useState(() => startingPicks(initial));
   const [tumorId, setTumorId] = useState(() => startingFor(tumorModels(models), initial));
   const [cellId, setCellId] = useState(() => startingFor(cellModels(models), initial));
+  const [area, setArea] = useState<CellArea>("tumor-areas");
   const queryClient = useQueryClient();
   const start = useStartModelRuns();
   const tumor = tumorModels(models).find((item) => item.id === tumorId);
@@ -164,10 +209,15 @@ function RunModelForm({
   const primary = picks.outlines ? cells : picks.tumor ? tumor : undefined;
   const items = slideItems(slides, setNames, primary);
   const again = picked.some((id) => items.find((item) => item.id === id)?.end);
-  const blockers = outputBlockers(picked.length, picks, tumor, cells);
-  const planned = plannedRuns(picked, picks, tumor, cells);
-  const tumorEstimate = useRunEstimate(projectId, tumor, slides, picked, picks.tumor);
-  const cellEstimate = useRunEstimate(projectId, cells, slides, picked, picks.outlines);
+  const tumorEstimate = useRunEstimate(projectId, tumor, slides, picked, picks.tumor).estimate;
+  const cellRun = useRunEstimate(projectId, cells, slides, picked, picks.outlines, area);
+  const wholeEstimate = useRunEstimate(projectId, cells, slides, picked, picks.outlines).estimate;
+  const cellEstimate = cellRun.estimate;
+  const blockers = [
+    ...outputBlockers(picked.length, picks, tumor, cells),
+    ...areaBlockers(area, picks, cellRun.gaps),
+  ];
+  const planned = plannedRuns(picked, picks, tumor, cells, area);
   const estimateOf = (run: PlannedRun) => (run.model === tumor ? tumorEstimate : cellEstimate);
   const run = async () => {
     if (blockers.length > 0 || planned.length === 0) return;
@@ -233,6 +283,16 @@ function RunModelForm({
           menuOpen={menuOpen}
         />
       </SmallModalZone>
+      {picks.outlines && cells ? (
+        <SmallModalZone title={t`Where to find cells`}>
+          <AreaChoice
+            area={area}
+            onArea={setArea}
+            areas={area === "tumor-areas" ? cellEstimate : null}
+            whole={wholeEstimate}
+          />
+        </SmallModalZone>
+      ) : null}
       <SmallModalZone title={t`What happens`}>
         <div className="grid gap-3">
           {planned.length ? (

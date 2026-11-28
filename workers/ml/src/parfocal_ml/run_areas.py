@@ -1,0 +1,90 @@
+import json
+import uuid
+from collections.abc import Mapping, Sequence
+from typing import Any
+
+import numpy as np
+from numpy.typing import NDArray
+from PIL import Image, ImageDraw
+
+from parfocal_common.jobs import StepFailedError
+from parfocal_common.result_imports import HEATMAP_FACTS, result_set_prefix
+from parfocal_common.result_store import ResultStore
+from parfocal_ml.tumor_areas import OUTLINE_AT
+from parfocal_ml.tumor_map import decoded, unpacked
+
+NO_TUMOR_MAP = "model-run-no-tumor-map"
+NO_TUMOR_AREA = "model-run-no-tumor-area"
+
+type Mask = NDArray[np.bool_]
+type Ring = Sequence[Sequence[float]]
+
+
+def tumor_map_of(scope: Mapping[str, Any] | None) -> uuid.UUID | None:
+    areas = (scope or {}).get("tumor_areas")
+    if not isinstance(areas, Mapping) or areas.get("result_set_id") is None:
+        return None
+    return uuid.UUID(str(areas["result_set_id"]))
+
+
+def polygons_of(geometry: Mapping[str, Any]) -> list[list[Ring]]:
+    coordinates = geometry.get("coordinates") or []
+    if geometry.get("type") == "Polygon":
+        return [coordinates]
+    if geometry.get("type") == "MultiPolygon":
+        return list(coordinates)
+    return []
+
+
+def drawn_cells(geometry: Mapping[str, Any], shape: tuple[int, int], cell: int) -> Mask:
+    rows, columns = shape
+    canvas = Image.new("1", (columns, rows), 0)
+    pen = ImageDraw.Draw(canvas)
+    for polygon in polygons_of(geometry):
+        for index, ring in enumerate(polygon):
+            points = [(float(x) / cell, float(y) / cell) for x, y, *_ in ring]
+            if len(points) < 3:
+                continue
+            fill = 0 if index else 1
+            pen.polygon(points, fill=fill, outline=1)
+    return np.asarray(canvas, dtype=bool)
+
+
+async def tumor_cells(
+    store: ResultStore,
+    tenant_id: uuid.UUID,
+    slide_id: uuid.UUID,
+    set_id: uuid.UUID,
+    shape: tuple[int, int],
+) -> Mask:
+    prefix = result_set_prefix(tenant_id, slide_id, set_id)
+    try:
+        facts = json.loads(await store.get(f"{prefix}{HEATMAP_FACTS}"))
+        data = await store.get_packed(str(facts["object_key"]))
+    except LookupError as error:
+        raise StepFailedError(NO_TUMOR_MAP) from error
+    values = unpacked(data, int(facts["width"]), int(facts["height"]))
+    flagged = decoded(values) >= OUTLINE_AT
+    out = np.zeros(shape, dtype=bool)
+    rows, columns = min(shape[0], flagged.shape[0]), min(shape[1], flagged.shape[1])
+    out[:rows, :columns] = flagged[:rows, :columns]
+    if not out.any():
+        raise StepFailedError(NO_TUMOR_AREA)
+    return out
+
+
+async def area_cells(
+    scope: Mapping[str, Any] | None,
+    store: ResultStore,
+    tenant_id: uuid.UUID,
+    slide_id: uuid.UUID,
+    shape: tuple[int, int],
+    cell: int,
+) -> Mask | None:
+    set_id = tumor_map_of(scope)
+    if set_id is not None:
+        return await tumor_cells(store, tenant_id, slide_id, set_id, shape)
+    geometry = (scope or {}).get("geometry")
+    if isinstance(geometry, Mapping):
+        return drawn_cells(geometry, shape, cell)
+    return None

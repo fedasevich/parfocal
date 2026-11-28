@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { ProjectModel } from "@parfocal/api-client";
 import {
+  areaBlockers,
   cellModels,
   evidenceText,
   outputBlockers,
@@ -124,4 +125,33 @@ test("nothing ticked or an unserved pick blocks the run", () => {
     ),
     ["Pick at least one slide.", "CAMELYON tumor model has no worker yet. Pick another model."],
   );
+});
+
+test("cells on tumor areas ask for each slide's tumor map and the tumor run stays whole slide", () => {
+  const picks = { tumor: true, outlines: true, types: false };
+  const runs = plannedRuns(["s1", "s2"], picks, cam, sam, "tumor-areas");
+  assert.deepEqual(
+    runs.map((item) => item.draft.scope),
+    [{ kind: "slide" }, { kind: "selection", tumor_areas: {} }],
+  );
+  const whole = plannedRuns(["s1"], { ...picks, tumor: false }, cam, sam);
+  assert.deepEqual(whole[0]?.draft.scope, { kind: "slide" });
+});
+
+const firstText = (blockers: ReturnType<typeof areaBlockers>) => {
+  const text = blockers[0]?.text;
+  return typeof text === "string" ? text : "";
+};
+
+test("tumor areas block until every picked slide has a finished map that flags tumor", () => {
+  const cells = { tumor: false, outlines: true, types: true };
+  assert.deepEqual(areaBlockers("tumor-areas", cells, [null, null]), []);
+  assert.deepEqual(areaBlockers("slide", cells, ["no-tumor-map"]), []);
+  const missing = areaBlockers("tumor-areas", cells, [null, "no-tumor-map"]);
+  assert.match(firstText(missing), /no finished tumor map/);
+  const empty = areaBlockers("tumor-areas", cells, ["no-tumor-area"]);
+  assert.match(firstText(empty), /flags no tumor area/);
+  const together = areaBlockers("tumor-areas", { ...cells, tumor: true }, [null]);
+  assert.match(firstText(together), /Make tumor regions first and cells after/);
+  assert.equal(together[0]?.goTo, "Where to find cells");
 });
