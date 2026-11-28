@@ -221,7 +221,13 @@ export const runBatches: RunBatchSeed[] = [
 
 export type ProjectSlideRef = { id: string; label: string; file: string };
 
-export function startedBatch(slides: ProjectSlideRef[], model: ModelKey): RunBatchSeed {
+export type StartedPhase = "queued" | "running" | "done";
+
+export function startedBatch(
+  slides: ProjectSlideRef[],
+  model: ModelKey,
+  phase: StartedPhase = "running",
+): RunBatchSeed {
   const chosen = modelByKey(model);
   return {
     id: startedRunId,
@@ -236,15 +242,17 @@ export function startedBatch(slides: ProjectSlideRef[], model: ModelKey): RunBat
       slideId: slide.id,
       label: slide.label,
       file: slide.file,
-      at: index === 0 ? 1 : 0,
-      state: index === 0 ? "running" : "waiting",
+      at: phase === "done" ? runSteps.length : phase === "running" && index === 0 ? 1 : 0,
+      state: phase === "done" ? "done" : phase === "running" && index === 0 ? "running" : "waiting",
       units:
-        index === 0
-          ? [
-              [chosen.runsAhead, null],
-              [1, 9],
-            ]
-          : [],
+        phase === "done"
+          ? runSteps.map(() => [1, 1] as RunUnits)
+          : phase === "running" && index === 0
+            ? [
+                [chosen.runsAhead, null],
+                [1, 9],
+              ]
+            : [],
     })),
   };
 }
@@ -271,9 +279,15 @@ export type JobsState = {
   started: { slides: ProjectSlideRef[]; model: ModelKey } | null;
   resumed: "no" | "resumed" | "moved";
   cancelled: string[];
+  phase: StartedPhase;
 };
 
-export const initialJobsState: JobsState = { started: null, resumed: "no", cancelled: [] };
+export const initialJobsState: JobsState = {
+  started: null,
+  resumed: "no",
+  cancelled: [],
+  phase: "running",
+};
 
 const uploadIntoP07 = uuid(8, 4);
 
@@ -293,7 +307,9 @@ export function batchesFor(state: JobsState): RunBatchSeed[] {
   const seeded = runBatches.map((batch) =>
     batch.id === pausedRun.id && state.resumed !== "no" ? resumedBatch(batch, state) : batch,
   );
-  const started = state.started ? [startedBatch(state.started.slides, state.started.model)] : [];
+  const started = state.started
+    ? [startedBatch(state.started.slides, state.started.model, state.phase)]
+    : [];
   return [...started, ...seeded].filter((batch) => !state.cancelled.includes(batch.id));
 }
 
@@ -336,15 +352,15 @@ export function jobsFor(state: JobsState): JobRow[] {
       kind: "model-run",
       title: batchTitle(started),
       project: started.project,
-      status: "running",
-      unitsDone: 0,
+      status: state.phase,
+      unitsDone: state.phase === "done" ? started.slides.length : 0,
       unitsTotal: started.slides.length,
       createdAt: started.createdAt,
-      finishedAt: null,
+      finishedAt: state.phase === "done" ? scenarioNow : null,
       by: started.by,
       detail: `${andJoin(started.slides.map((slide) => slide.label))} in ${started.project}`,
-      percent: 3,
-      minutesLeft: model.minutesPerSlide * started.slides.length,
+      percent: state.phase === "done" ? 100 : state.phase === "queued" ? 0 : 3,
+      minutesLeft: state.phase === "done" ? null : model.minutesPerSlide * started.slides.length,
       slides: started.slides.map(({ slideId, label, file }) => ({ id: slideId, label, file })),
       pause: null,
     });

@@ -33,6 +33,7 @@ import {
   type RunBatchSeed,
   type RunSlideSeed,
   runSteps,
+  type StartedPhase,
   startedRunId,
   toSlideRef,
 } from "./scenario-jobs.ts";
@@ -192,6 +193,7 @@ export function startRuns(draft: ModelRunDraft): ModelRun[] {
   updateJobsState((state) => ({
     ...state,
     started: { slides, model },
+    phase: "running",
     cancelled: state.cancelled.filter((id) => id !== startedRunId),
   }));
   const typer = draft.parameters.typer;
@@ -236,6 +238,11 @@ export function jobHandlers(): RequestHandler[] {
     ...hiddenModelHandlers(),
     ...modelEstimateHandlers(),
     getListMyJobsMockHandler(() => toMyJobs()),
+    http.post("*/api/fake/started-run-phase", async ({ request }) => {
+      const body = (await request.json()) as { phase: StartedPhase };
+      updateJobsState((state) => ({ ...state, phase: body.phase }));
+      return HttpResponse.json({ phase: body.phase });
+    }),
     getListModelRunsMockHandler(({ params, request }) =>
       toModelRuns(String(params.projectId), new URL(request.url).searchParams.get("batch_id")),
     ),

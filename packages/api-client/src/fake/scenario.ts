@@ -113,7 +113,7 @@ export type ScenarioJob = {
   kind: "upload" | "model-run" | "import";
   title: string;
   project: ProjectCode;
-  status: "running" | "paused" | "done";
+  status: "queued" | "running" | "paused" | "done";
   unitsDone: number;
   unitsTotal: number;
   createdAt: string;

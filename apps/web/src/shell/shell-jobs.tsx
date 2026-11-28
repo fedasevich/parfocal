@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { type MyJob, useListMyJobs } from "@parfocal/api-client";
+import type { MyJob } from "@parfocal/api-client";
 import { JobRow, JobRowLink, JobsButton, JobsTray } from "@parfocal/ui/components/jobs";
 import { Popover, PopoverContent, PopoverTrigger } from "@parfocal/ui/components/popover";
 import { useNavigate } from "@tanstack/react-router";
@@ -16,11 +16,11 @@ import {
   trayTone,
   trayValueText,
 } from "../screens/jobs/model.ts";
-import { okData } from "../screens/placeholder.tsx";
 import { formatBytes, type UploadEntry } from "../upload/entries.ts";
 import { useUploads } from "../upload/use-uploads.ts";
 import { resumedMessage, useJobsTray, useResumeJob } from "./jobs-tray.tsx";
 import { slideLink } from "./slide-link.ts";
+import { useMyJobs } from "./use-my-jobs.ts";
 
 function useGoToTarget() {
   const navigate = useNavigate();
@@ -78,7 +78,7 @@ export function ShellJobs() {
   const { t } = useLingui();
 
   const tray = useJobsTray();
-  const jobs = okData(useListMyJobs().data) ?? [];
+  const jobs = useMyJobs() ?? [];
   const resume = useResumeJob();
   const goTo = useGoToTarget();
   const navigate = useNavigate();

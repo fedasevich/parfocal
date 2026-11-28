@@ -1,7 +1,7 @@
 import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import { useGetMe, useListMyJobs, useListProjects } from "@parfocal/api-client";
+import { useGetMe, useListProjects } from "@parfocal/api-client";
 import { AppShell, Sidebar, type SidebarSection, TopBar } from "@parfocal/ui/components/app-shell";
 import type { ReactNode } from "react";
 import { AccountMenu } from "../../shell/account-menu.tsx";
@@ -10,6 +10,7 @@ import { destinations } from "../../shell/destinations.ts";
 import { personOf } from "../../shell/global-shell.tsx";
 import { useOverlay } from "../../shell/overlays.ts";
 import { useGoTo, useRouterLink } from "../../shell/router-link.tsx";
+import { useMyJobs } from "../../shell/use-my-jobs.ts";
 import { ShellWorkspaceSwitcher, workspaceBrand } from "../../shell/workspace-switcher.tsx";
 import type { AdminSection } from "../onboarding/scenes.ts";
 import { okData } from "../placeholder.tsx";
@@ -92,7 +93,7 @@ export function AdminShell({
 
   const me = okData(useGetMe().data);
   const projects = okData(useListProjects().data) ?? [];
-  const jobs = okData(useListMyJobs().data) ?? [];
+  const jobs = useMyJobs() ?? [];
   const overlay = useOverlay();
   const goTo = useGoTo();
   const renderLink = useRouterLink();

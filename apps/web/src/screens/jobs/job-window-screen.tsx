@@ -8,7 +8,6 @@ import {
   resumeModelRun,
   useGetModelRun,
   useListModelRuns,
-  useListMyJobs,
   useListProjectModels,
   useMoveModelRun,
 } from "@parfocal/api-client";
@@ -22,6 +21,7 @@ import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { now } from "../../clock.ts";
 import { resumedMessage, useJobsTray, useResumeJob } from "../../shell/jobs-tray.tsx";
+import { busyPollMs, useMyJobs } from "../../shell/use-my-jobs.ts";
 import { usePeople } from "../people.ts";
 import { okData } from "../placeholder.tsx";
 import { slideThumbUrl } from "../slide-thumb-url.ts";
@@ -29,6 +29,7 @@ import {
   cancellableRuns,
   canOpenSlide,
   gpuText,
+  isFinished,
   isSettled,
   knownMinutes,
   pausedRuns,
@@ -50,12 +51,20 @@ type JobWindowScreenProps = {
 const parfocalGpu = "Parfocal GPU";
 
 export function JobWindowScreen({ projectId, jobId, onClose }: JobWindowScreenProps) {
-  const job = okData(useListMyJobs().data)?.find((item) => item.id === jobId);
+  const job = useMyJobs()?.find((item) => item.id === jobId);
   const byId = useGetModelRun(projectId, jobId);
   const batchId = okData(byId.data)?.batch_id ?? jobId;
   const runs = okData(
-    useListModelRuns(projectId, { batch_id: batchId }, { query: { enabled: !byId.isPending } })
-      .data,
+    useListModelRuns(
+      projectId,
+      { batch_id: batchId },
+      {
+        query: {
+          enabled: !byId.isPending,
+          refetchInterval: job !== undefined && !isFinished(job) ? busyPollMs : false,
+        },
+      },
+    ).data,
   );
   if (!job || !runs) return null;
   return <JobWindowBody job={job} runs={runs} projectId={projectId} onClose={onClose} />;
