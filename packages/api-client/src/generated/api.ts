@@ -2741,6 +2741,7 @@ export interface DisplaySettings {
   order?: ObjectOrder;
   zoom?: ZoomAround;
   move_on?: boolean;
+  keep_zoom?: boolean;
   buttons?: ButtonPlace;
 }
 

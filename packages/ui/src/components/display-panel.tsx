@@ -39,6 +39,7 @@ type DisplaySettings = {
   order: string;
   zoom: string;
   auto: boolean;
+  keepZoom: boolean;
   buttons: string;
 };
 
@@ -98,6 +99,7 @@ const defaultDisplaySettings: DisplaySettings = {
   order: "ai",
   zoom: "fit",
   auto: true,
+  keepZoom: true,
   buttons: "right",
 };
 
@@ -500,6 +502,12 @@ function DisplayPanel({
           value={settings.zoom}
           lock={locks.zoom}
           onChange={onChange}
+        />
+        <SwitchRow
+          label={t`Keep my zoom on the next object`}
+          sub={t`The next object opens at the zoom you are using`}
+          checked={settings.keepZoom}
+          onChange={onChange && ((on) => onChange("keepZoom", on))}
         />
         <SwitchRow
           label={t`Move on by itself`}

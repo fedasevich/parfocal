@@ -44,6 +44,7 @@ export function fromApi(settings: ApiSettings | undefined): PanelValues {
   if (settings.order !== undefined) values.order = orderToPanel[settings.order] ?? settings.order;
   if (settings.zoom !== undefined) values.zoom = settings.zoom;
   if (settings.move_on !== undefined) values.auto = settings.move_on;
+  if (settings.keep_zoom !== undefined) values.keepZoom = settings.keep_zoom;
   if (settings.buttons !== undefined) {
     values.buttons = buttonsToPanel[settings.buttons] ?? settings.buttons;
   }
@@ -86,6 +87,7 @@ export function toApi(values: PanelValues): ApiSettings {
   if (values.order !== undefined) settings["order"] = orderToApi[values.order] ?? values.order;
   if (values.zoom !== undefined) settings["zoom"] = values.zoom;
   if (values.auto !== undefined) settings["move_on"] = values.auto;
+  if (values.keepZoom !== undefined) settings["keep_zoom"] = values.keepZoom;
   if (values.buttons !== undefined) {
     settings["buttons"] = buttonsToApi[values.buttons] ?? values.buttons;
   }

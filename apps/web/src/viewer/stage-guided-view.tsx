@@ -42,18 +42,21 @@ export function StageGuidedView({
   object,
   area,
   finished,
+  onFitted,
 }: {
   engine: ViewerEngine;
   module: ViewerModule;
   object: string;
   area: StageArea | null;
   finished: boolean;
+  onFitted?: (on: boolean) => void;
 }) {
   const { t } = useLingui();
   const { moved, readout } = useViewState(engine, module, area);
   const [whole, setWhole] = useState(false);
   const centre = () => {
     setWhole(false);
+    onFitted?.(false);
     if (area !== null) void engine.flyToArea(area, guidedZoomLimit);
   };
   const toggleWhole = () => {
@@ -62,6 +65,7 @@ export function StageGuidedView({
       return;
     }
     setWhole(true);
+    onFitted?.(true);
     void engine.flyToFit();
   };
   return (

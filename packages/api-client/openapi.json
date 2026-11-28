@@ -69001,6 +69001,11 @@
             "title": "Move On",
             "default": true
           },
+          "keep_zoom": {
+            "type": "boolean",
+            "title": "Keep Zoom",
+            "default": true
+          },
           "buttons": {
             "$ref": "#/components/schemas/ButtonPlace",
             "default": "card"
@@ -78907,6 +78912,7 @@
               "order": "ai",
               "zoom": "fit",
               "move_on": true,
+              "keep_zoom": true,
               "buttons": "card"
             }
           }
@@ -90513,6 +90519,7 @@
               "order": "ai",
               "zoom": "fit",
               "move_on": true,
+              "keep_zoom": true,
               "buttons": "card"
             }
           },
