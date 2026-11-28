@@ -79,6 +79,18 @@ test("the Whole slide view is left by framing the next cell", async ({ page }) =
   expect(next.zoom).toBeCloseTo(framed.zoom, 1);
 });
 
+test("an object too large for the kept zoom is framed as before", async ({ page }) => {
+  test.setTimeout(90_000);
+  const panel = await openCell(page);
+  const framed = await settled(page);
+  await wheel(page, -60, 40);
+  const mine = await settled(page);
+  expect(mine.zoom).toBeGreaterThan(framed.zoom + 0.1);
+  await answer(page, panel);
+  const next = await settled(page);
+  expect(next.zoom).toBeLessThan(mine.zoom - 0.1);
+});
+
 test("turning Keep my zoom off restores the framing of every cell", async ({ page }) => {
   test.setTimeout(90_000);
   const panel = await openCell(page);
