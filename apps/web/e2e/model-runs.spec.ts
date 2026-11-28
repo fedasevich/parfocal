@@ -43,7 +43,8 @@ test("every Run a model scene opens from the prototype index on fake data", asyn
   const models = page.getByRole("listbox", { name: "Models" });
   await expect(models).toContainText("Parfocal models");
   await expect(models).toContainText("Your lab's models");
-  await expect(models.getByRole("option")).toHaveCount(3);
+  await expect(models.getByRole("option")).toHaveCount(4);
+  await expect(models).toContainText("InstanSeg");
 
   await openFromIndex(page, "Run a model · lab");
   await expect(runModel(page)).toContainText("Lab HoVer-Net fork");
@@ -112,6 +113,28 @@ test("Cell outlines alone starts a run with typer null and says what it saves", 
     detector: { name: "pathosam-hovernext", version: "v1.2" },
     typer: null,
   });
+});
+
+test("Cell outlines offers InstanSeg, which starts an untyped run", async ({ page }) => {
+  const sent = watchStarts(page);
+  await page.goto(`/projects/${p07}/run-model?scene=menu`);
+  const dialog = runModel(page);
+  await page
+    .getByRole("listbox", { name: "Models" })
+    .getByRole("option", { name: /InstanSeg/ })
+    .click();
+  await expect(dialog.getByTestId("evidence-cell-outlines")).toContainText(
+    "On CryoNuSeg, 30 frozen-section images held out from its training",
+  );
+  const types = dialog.getByRole("checkbox", { name: "Cell types" });
+  await expect(types).toBeDisabled();
+  await expect(types).not.toBeChecked();
+  await expect(dialog).toContainText("The model for cells gives no types");
+  await dialog.getByRole("button", { name: /Run on 2 slides/ }).click();
+  await expect(dialog).toBeHidden();
+  expect(sent.map((body) => body.parameters)).toEqual([
+    { detector: { name: "instanseg", version: "v0.1.1" }, typer: null },
+  ]);
 });
 
 test("a slide the estimate cannot project says why in the window", async ({ page }) => {

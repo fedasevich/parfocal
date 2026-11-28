@@ -26,6 +26,7 @@ from parfocal_api.model_catalogue import (
 )
 from parfocal_api.problems import BadRequestError, ConflictError, NotFoundError
 from parfocal_api.tables import TenantKind, registered_models
+from parfocal_common.model_runs import INSTANSEG_DETECTOR, INSTANSEG_VERSION
 from parfocal_common.promotion_gate import gate_model, passed
 
 LICENCE_ENFORCED = False
@@ -33,6 +34,8 @@ PATHOSAM_MPP = 0.25
 ADR_0042 = "docs/adr/0042-model-licensing-policy.md"
 ADR_0202 = "docs/adr/0202-v1-model-line-up-per-tier.md"
 TYPER_CALIBRATION = "docs/results/2026-11-04-typer-calibration-registry.md"
+INSTANSEG_REPORT = "docs/results/2026-11-28-instanseg-server-detector.md"
+INSTANSEG_MPP = 0.5
 
 type LicenceText = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=400)
@@ -157,6 +160,19 @@ IMAGENET = DatasetLicence(
 )
 CONSEP = DatasetLicence("CoNSeP", "TODO", LicenceClass.UNCONFIRMED)
 
+INSTANSEG_README = "the InstanSeg brightfield_nuclei README"
+INSTANSEG_DATA = (
+    DatasetLicence("TNBC 2018", f"CC BY 4.0 per {INSTANSEG_README}", LicenceClass.PERMITTED),
+    DatasetLicence("LyNSeC", f"CC BY 4.0 per {INSTANSEG_README}", LicenceClass.PERMITTED),
+    DatasetLicence("NuInsSeg", f"CC BY 4.0 per {INSTANSEG_README}", LicenceClass.PERMITTED),
+    DatasetLicence("IHC TMA", f"CC BY 4.0 per {INSTANSEG_README}", LicenceClass.PERMITTED),
+    DatasetLicence(
+        "CoNSeP",
+        f"Apache 2.0 per {INSTANSEG_README}, not checked at its source",
+        LicenceClass.UNCONFIRMED,
+    ),
+)
+
 EVERY_KIND = tuple(TenantKind)
 
 PATHOSAM_LICENCE = Licence(
@@ -218,6 +234,30 @@ MODELS: tuple[RegisteredModel, ...] = (
         status=ModelStatus.CANDIDATE,
         evaluation_report=TYPER_CALIBRATION,
         calibration_temperatures=temperatures_of("pathosam-hovernext", "v1.2"),
+    ),
+    RegisteredModel(
+        name=INSTANSEG_DETECTOR,
+        family="instanseg-brightfield-nuclei",
+        version=INSTANSEG_VERSION,
+        title="InstanSeg",
+        tasks=(ModelTask.DETECTOR,),
+        makes=(ModelMakes.CELLS,),
+        host=ModelHost.PARFOCAL,
+        licence=Licence(
+            weights=(
+                "InstanSeg brightfield_nuclei v0.1.1 Apache-2.0 per its rdf.yaml and README. "
+                "The README leaves the training data licences to the user"
+            ),
+            weights_class=LicenceClass.PERMITTED,
+            code="Apache-2.0 and no code copied",
+            data=INSTANSEG_DATA,
+            source=ADR_0202,
+            read_on=date(2026, 11, 28),
+        ),
+        allowed_tenant_kinds=EVERY_KIND,
+        input_mpp=INSTANSEG_MPP,
+        status=ModelStatus.CANDIDATE,
+        evaluation_report=INSTANSEG_REPORT,
     ),
     RegisteredModel(
         name="hovernet",

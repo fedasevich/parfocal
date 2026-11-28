@@ -15,15 +15,25 @@ from tumor_map_support import MemoryStore
 
 from parfocal_common.cell_chunks import UNCLASSIFIED
 from parfocal_common.chunk_store import Cell, cells_in, chunk_of
-from parfocal_common.jobs import StepRun
+from parfocal_common.jobs import StepFailedError, StepRun
 from parfocal_common.model_artifacts import ArtifactFile, ArtifactKind, ModelArtifacts, Upload
-from parfocal_common.model_runs import RunScopeKind, RunSettings, run_prefix, tile_key
+from parfocal_common.model_runs import (
+    INSTANSEG_DETECTOR,
+    INSTANSEG_VERSION,
+    RunScopeKind,
+    RunSettings,
+    run_prefix,
+    tile_key,
+)
 from parfocal_common.object_store import Downloaded, ObjectStore, StorageError
 from parfocal_common.outline_types import TYPER_CLASSES, TYPER_VERSION, TYPER_WEIGHTS
 from parfocal_ml import nuclei_run_worker
+from parfocal_ml.instanseg_detector import InstanSegLabels, components_of
 from parfocal_ml.nuclei_run_worker import (
+    NOT_SERVED,
     TYPER_MISSING,
     TYPER_NOT_ASKED,
+    loaded_instanseg,
     loaded_typer,
     nuclei_running,
 )
@@ -120,12 +130,14 @@ def no_database(monkeypatch: pytest.MonkeyPatch) -> list[RunSettings]:
     return chosen
 
 
-def ran(slide: SlideImage, typer: Any) -> tuple[FakeStep, Mapping[str, Any], MemoryStore]:
+def ran(
+    slide: SlideImage, typer: Any, instanseg: Any = None
+) -> tuple[FakeStep, Mapping[str, Any], MemoryStore]:
     async def open_slide(tenant: uuid.UUID, slide_id: uuid.UUID, folder: str | None):
         return slide
 
     store, step = MemoryStore(), FakeStep()
-    running = nuclei_running(open_slide, StainMaps(RADIUS), store, None, typer)
+    running = nuclei_running(open_slide, StainMaps(RADIUS), store, None, typer, instanseg)
     found = asyncio.run(running(cast("StepRun", step)))
     assert found is not None
     return step, found, store
@@ -261,3 +273,51 @@ def test_the_real_typer_types_every_cell_of_a_fixture_slide_run(
     assert all(cell.probs is not None and max(cell.probs) > 0 for cell in cells)
     assert all(cell.probs[cell.class_index] == max(cell.probs) for cell in cells if cell.probs)
     assert len({cell.class_index for cell in cells}) > 1
+
+
+def instanseg_settings() -> RunSettings:
+    return RunSettings(
+        scope_kind=RunScopeKind.SLIDE,
+        scope=None,
+        detector=INSTANSEG_DETECTOR,
+        detector_version=INSTANSEG_VERSION,
+        typer=None,
+        typer_version=None,
+    )
+
+
+class DarkSegmenter:
+    def __init__(self) -> None:
+        self.sides: list[tuple[int, int]] = []
+
+    def segment(self, rgb: np.ndarray) -> InstanSegLabels:
+        self.sides.append(rgb.shape[:2])
+        labels = components_of(rgb.mean(axis=2) < 128)
+        return InstanSegLabels(labels, (labels > 0).astype(np.float32) * 0.9, 0)
+
+
+def test_an_instanseg_run_reads_at_half_a_micron_and_stores_untyped_cells(
+    no_database: list[RunSettings],
+) -> None:
+    no_database[0] = instanseg_settings()
+    segmenter = DarkSegmenter()
+    step, found, store = ran(disk_slide(), dark_is_neoplastic, segmenter)
+    cells = stored_cells(store, step)
+    assert found["untyped"] == TYPER_NOT_ASKED
+    assert len(cells) > 100
+    assert all(cell.class_index == UNCLASSIFIED and cell.probs is None for cell in cells)
+    assert segmenter.sides
+    assert all(max(side) <= 1536 // 2 + 60 for side in segmenter.sides)
+
+
+def test_an_instanseg_run_fails_as_not_served_without_its_weights(
+    no_database: list[RunSettings],
+) -> None:
+    no_database[0] = instanseg_settings()
+    with pytest.raises(StepFailedError, match=NOT_SERVED):
+        ran(disk_slide(), dark_is_neoplastic)
+
+
+def test_instanseg_weights_that_are_not_published_load_as_none(tmp_path: Path) -> None:
+    storage = cast("ObjectStore", FakeStorage())
+    assert asyncio.run(loaded_instanseg(storage, tmp_path)) is None

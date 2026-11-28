@@ -30,8 +30,9 @@ test("a hidden Parfocal model leaves Run a model", async ({ page }) => {
   await expect(dialog.getByRole("checkbox", { name: "Tumor regions and heatmap" })).toBeDisabled();
   await dialog.getByRole("button", { name: /PathoSAM \+ HoVer-NeXt/ }).click();
   const models = page.getByRole("listbox", { name: "Models" });
-  await expect(models.getByRole("option")).toHaveCount(3);
+  await expect(models.getByRole("option")).toHaveCount(4);
   await expect(models).toContainText("HoVer-Net");
+  await expect(models).toContainText("InstanSeg");
 });
 
 test("Undo shows the model in every model list again", async ({ page }) => {

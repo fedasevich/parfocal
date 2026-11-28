@@ -7,6 +7,7 @@ from typing import Annotated
 
 from pydantic import StringConstraints
 
+from parfocal_common.model_runs import INSTANSEG_DETECTOR, INSTANSEG_VERSION
 from parfocal_common.outline_types import SINGLE_VIEW, TYPER_TEMPERATURES
 
 
@@ -71,6 +72,7 @@ L4_RUN_SECONDS = 94.9
 L4_RUN_DOLLARS = 0.0178
 L4_DOLLARS_PER_SECOND = L4_RUN_DOLLARS / L4_RUN_SECONDS
 NUCLEI_SECONDS_PER_MM2 = 9198 / 61.27
+PATHOSAM_NOMINAL_MINUTES = 17
 
 
 CATALOGUE: tuple[CatalogueModel, ...] = (
@@ -88,8 +90,16 @@ CATALOGUE: tuple[CatalogueModel, ...] = (
         "PathoSAM + HoVer-NeXt",
         "Every nucleus outlined and typed",
         (ModelMakes.CELLS,),
-        17,
+        PATHOSAM_NOMINAL_MINUTES,
         NUCLEI_SECONDS_PER_MM2,
+    ),
+    CatalogueModel(
+        INSTANSEG_DETECTOR,
+        INSTANSEG_VERSION,
+        "InstanSeg",
+        "Every nucleus outlined, faster and untyped",
+        (ModelMakes.CELLS,),
+        PATHOSAM_NOMINAL_MINUTES,
     ),
     CatalogueModel(
         "hovernet",

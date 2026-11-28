@@ -754,6 +754,7 @@ def test_the_estimate_is_nominal_until_runs_are_measured(
     assert {name: model["measured"] for name, model in empty.items()} == {
         "camelyon-tumor": False,
         "pathosam-hovernext": False,
+        "instanseg": False,
         "hovernet": False,
     }
     assert empty["hovernet"]["minutes_per_slide"] == 9
@@ -835,6 +836,7 @@ def test_only_a_model_with_a_worker_reads_as_served(api: ApiAs, lab: Lab) -> Non
     assert {model["name"]: model["serving"] for model in listed} == {
         "camelyon-tumor": "ready",
         "pathosam-hovernext": "ready",
+        "instanseg": "ready",
         "hovernet": "not-served",
     }
 
@@ -956,8 +958,15 @@ def test_each_model_says_what_it_makes_and_what_was_measured_on_which_data(
     assert outputs == {
         "camelyon-tumor": [("tumor-regions", True)],
         "pathosam-hovernext": [("cell-outlines", True), ("cell-types", True)],
+        "instanseg": [("cell-outlines", True)],
         "hovernet": [("cell-outlines", False), ("cell-types", False)],
     }
+    run = one_run(api, lab, parameters={"detector": {"name": "instanseg"}, "typer": None})
+    assert run["parameters"]["detector"] == {"name": "instanseg", "version": "v0.1.1"}
+    assert run["parameters"]["typer"] is None
+    instanseg = listed["instanseg"]["outputs"][0]
+    assert instanseg["data"] == "CryoNuSeg, 30 frozen-section images held out from its training"
+    assert instanseg["result"] == "docs/results/2026-11-28-instanseg-server-detector.md"
     types = listed["pathosam-hovernext"]["outputs"][1]
     assert types["measured"].startswith("83.0% of nuclei typed right")
     assert types["data"] == "PanNuke test split, 12,928 nuclei from 18 tissue sites, lung left out"

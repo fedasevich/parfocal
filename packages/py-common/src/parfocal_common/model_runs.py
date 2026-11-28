@@ -56,7 +56,9 @@ MODEL_STAGE = RUN_MODEL_STAGE
 LAB_MODEL_INPUT = "lab_model"
 LAB_POOL_FUNCTION = "lab_model"
 LAB_POOL_KIND = "lab-model"
-NUCLEI_DETECTORS = frozenset({"pathosam-hovernext"})
+INSTANSEG_DETECTOR = "instanseg"
+INSTANSEG_VERSION = "v0.1.1"
+NUCLEI_DETECTORS = frozenset({"pathosam-hovernext", INSTANSEG_DETECTOR})
 NUCLEI_POOL_FUNCTION = "detector_best"
 NUCLEI_POOL_KIND = "detect"
 
@@ -221,14 +223,16 @@ RUN_NOTICE = text(
         'status', 'done',
         'title', 'Model run finished',
         'detail', (CASE r.detector WHEN 'pathosam-hovernext' THEN 'PathoSAM + HoVer-NeXt'
-          ELSE r.detector END) || ' ' || r.detector_version || ' finished on its slide.',
+          WHEN 'instanseg' THEN 'InstanSeg' ELSE r.detector END)
+          || ' ' || r.detector_version || ' finished on its slide.',
         'action', 'Open the run'
       ) ELSE jsonb_build_object(
         'status', 'failed',
         'reason', coalesce(j.error_code, 'unknown'),
         'title', 'Model run failed',
         'detail', (CASE r.detector WHEN 'pathosam-hovernext' THEN 'PathoSAM + HoVer-NeXt'
-          ELSE r.detector END) || ' ' || r.detector_version || ' stopped with the code '
+          WHEN 'instanseg' THEN 'InstanSeg' ELSE r.detector END)
+          || ' ' || r.detector_version || ' stopped with the code '
           || coalesce(j.error_code, 'unknown') || '.',
         'action', 'See why'
       ) END,

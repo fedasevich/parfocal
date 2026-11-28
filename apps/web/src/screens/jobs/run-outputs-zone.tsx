@@ -73,7 +73,7 @@ function OutputRow({
       <Checkbox
         id={id}
         className="mt-0.5"
-        checked={picks[choice]}
+        checked={picks[choice] && !disabled}
         disabled={disabled}
         onCheckedChange={(on) => onPicks(toggled(picks, choice, on))}
       />

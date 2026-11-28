@@ -42,7 +42,7 @@ SAM_WEIGHTS = {
     "pathosam-vit-b": ("vit_b", SAM, AIS),
     "pathosam-vit-l": ("vit_l", SAM_VIT_L, AIS_VIT_L),
 }
-MODELS = (*SAM_WEIGHTS, "instanseg", *STORED)
+MODELS = (*SAM_WEIGHTS, "instanseg", "instanseg-server", *STORED)
 FIXTURE_MICRONS_PER_PIXEL = 0.25
 
 
@@ -175,6 +175,31 @@ def instanseg_detector(microns_per_pixel: float = FIXTURE_MICRONS_PER_PIXEL) -> 
     return detect
 
 
+def slide_rings(found: list[Any], scale_x: float, scale_y: float) -> list[Ring]:
+    rings: list[Ring] = []
+    for outline in found:
+        xs = (outline.ring[:, 0] + 0.5) / scale_x - 0.5
+        ys = (outline.ring[:, 1] + 0.5) / scale_y - 0.5
+        rings.append(np.column_stack([xs, ys]).ravel().tolist())
+    return rings
+
+
+def instanseg_server_detector(
+    microns_per_pixel: float = FIXTURE_MICRONS_PER_PIXEL, folder: Path | None = None
+) -> Detector:
+    from parfocal_ml.instanseg import model_dir, model_rgb
+    from parfocal_ml.instanseg_detector import OnnxInstanSeg, outlines_of
+
+    model = OnnxInstanSeg(folder or model_dir())
+
+    def detect(rgb: NDArray[np.uint8]) -> list[Ring]:
+        small = model_rgb(rgb, microns_per_pixel)
+        found = outlines_of(model.segment(np.ascontiguousarray(small[..., :3])))
+        return slide_rings(found, small.shape[1] / rgb.shape[1], small.shape[0] / rgb.shape[0])
+
+    return detect
+
+
 def stored_detector(dataset: str, method: str, images: Sequence[Sample]) -> Detector:
     rings = stored_rings(dataset, method)
     order = iter([sample.name for sample in images])
@@ -190,6 +215,8 @@ def detector_for(model: str, dataset: str, images: Sequence[Sample]) -> Detector
         return pathosam_detector(TorchPathoSam(*SAM_WEIGHTS[model]))
     if model == "instanseg":
         return instanseg_detector()
+    if model == "instanseg-server":
+        return instanseg_server_detector()
     return stored_detector(dataset, model, images)
 
 
