@@ -41,13 +41,18 @@ def start(api: ApiAs, lab: Lab, who: str = "owner", slide: uuid.UUID | None = No
     return api(lab.people[who]).post(maps_of(lab, slide))
 
 
-def work(database: str, tenant: uuid.UUID) -> bool:
+class DarkScorer(CentreScorer):
+    def score(self, rgb: Any) -> Any:
+        return 1 - super().score(rgb)
+
+
+def work(database: str, tenant: uuid.UUID, scorer: Scorer | None = None) -> bool:
     async def go() -> bool:
         engine = create_engine(with_database(APP_URL, database))
         try:
             async with httpx2.AsyncClient(timeout=30) as http:
                 store = ObjectResultStore(ObjectStore(TEST_STORAGE, http))
-                plan = tumor_map_workflow(opener(fixture_slide()), CentreScorer(), store)
+                plan = tumor_map_workflow(opener(fixture_slide()), scorer or CentreScorer(), store)
                 claimed = await claim(engine, "gpu-1", {KIND: plan}, tenant)
                 if claimed is None:
                     return False
@@ -92,6 +97,40 @@ def test_a_started_tumor_map_is_served_through_the_heatmap_route(
     grid = reader.get(f"/api/result-sets/{set_id}/heatmap/grid")
     assert grid.status_code == 200
     assert grid.content == mapped_in_one_pass().tobytes()
+
+
+def test_a_tumor_map_stores_its_tumor_areas_as_regions_of_a_tumor_class(
+    api: ApiAs, database: str, lab: Lab
+):
+    started = ok(start(api, lab))
+    assert work(database, lab.tenant, DarkScorer())
+    reader = api(lab.people["owner"])
+    detail = ok(reader.get(f"/api/result-sets/{started['result_set_id']}"))
+    assert (detail["status"], detail["region_count"]) == ("ready", 1)
+    classes = [(c["position"], c["source_name"], c["object_count"]) for c in detail["classes"]]
+    assert classes == [(0, "Tumor", 1)]
+    rows = owner(
+        database,
+        "SELECT kind, class_index, score, ST_IsValid(geometry), ST_Area(geometry), "
+        "ST_XMin(geometry), ST_YMin(geometry), ST_XMax(geometry), ST_YMax(geometry) "
+        f"FROM result_objects WHERE result_set_id = '{started['result_set_id']}'",
+    )
+    assert rows == [("region", 0, 235, True, 34 * 32 * 64.0 * 64.0, 384.0, 256.0, 2560.0, 2304.0)]
+    listed = ok(reader.get(f"/api/result-sets/{started['result_set_id']}/regions"))
+    [region] = listed["regions"]
+    assert (region["kind"], region["class_index"]) == ("region", 0)
+    assert region["score"] == pytest.approx(235 / 255)
+    assert region["outline"] == [384.0, 256.0, 2560.0, 256.0, 2560.0, 2304.0, 384.0, 2304.0]
+
+
+def test_a_tumor_map_with_no_area_over_the_cut_stores_an_empty_tumor_class(
+    api: ApiAs, database: str, lab: Lab
+):
+    started = ok(start(api, lab))
+    assert work(database, lab.tenant)
+    detail = ok(api(lab.people["owner"]).get(f"/api/result-sets/{started['result_set_id']}"))
+    assert detail["region_count"] == 0
+    assert [(c["source_name"], c["object_count"]) for c in detail["classes"]] == [("Tumor", 0)]
 
 
 def test_only_members_who_run_models_start_a_tumor_map(api: ApiAs, database: str, lab: Lab):

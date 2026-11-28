@@ -13,7 +13,7 @@ from parfocal_common.envelope import EnvelopeError, MasterKeyring
 from parfocal_common.jobs import StepFailedError, StepFunction, StepRun
 from parfocal_common.lab_model_call import Endpoint, SignIn
 from parfocal_common.link_fetch import LinkPolicy
-from parfocal_common.model_runs import Area, mark_area, tile_key
+from parfocal_common.model_runs import PIN_CLASS, Area, mark_area, tile_key
 from parfocal_common.result_store import ResultStore
 from parfocal_common.sealed_fields import open_sealed
 from parfocal_common.structured_logging import bind, log_context, register_sensitive
@@ -59,18 +59,6 @@ REGIONS_BY_CLASS = text(
     "SELECT class_index, count(*) AS regions FROM result_objects "
     "WHERE result_set_id = :result_set_id AND kind = 'region' AND class_index IS NOT NULL "
     "GROUP BY class_index"
-)
-PIN_CLASS = text(
-    "INSERT INTO result_set_classes "
-    "(tenant_id, project_id, result_set_id, position, source_name, class_id, object_count) "
-    "SELECT result_sets.tenant_id, result_sets.project_id, result_sets.id, :position, :name, "
-    "coalesce("
-    "(SELECT class_id FROM class_mappings WHERE class_mappings.project_id = result_sets.project_id "
-    "AND class_mappings.source_name = :key), "
-    "(SELECT id FROM project_classes WHERE project_classes.project_id = result_sets.project_id "
-    "AND lower(project_classes.name) = :key ORDER BY project_classes.key LIMIT 1)), :objects "
-    "FROM result_sets WHERE result_sets.id = :result_set_id "
-    "ON CONFLICT (result_set_id, position) DO UPDATE SET object_count = EXCLUDED.object_count"
 )
 
 
