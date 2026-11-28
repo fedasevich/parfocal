@@ -2,6 +2,22 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.71.1 (2026-11-28)
+
+### Fixes
+
+- PROTO-208: Let the layers row measure use the full width so six digit areas show whole
+- EXP-020: Show the day when a remote link expires after today
+- EXP-020: Load the study guard before the first render in a task window
+
+### Docs
+
+- PROTO-203: Log the v0.71.0 deploy
+- TEST-056: Walk seven deployed clauses on v0.70.0 and v0.71.0
+- TEST-056: State the limits of the v0.70.0 walk findings
+- TEST-056: Tick the v0.70.0 passes and add PROTO-222
+- EXP-020: Log the expiry day, the guard race and the measure width
+
 ## v0.71.0 (2026-11-28)
 
 ### Features
