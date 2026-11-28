@@ -183,7 +183,7 @@ export function AutoLayer({
     const shown = kind === "click" ? "point" : "box";
     setWorking({ kind: shown, area, tiles: [], state: "working" });
     let failed = false;
-    try {
+    const attemptPass = async (): Promise<"done" | "too-large"> => {
       const slide = latest.current.engine.getSlide();
       const context: SmartServicesContext = {
         slide: { width: slide?.width ?? 0, height: slide?.height ?? 0 },
@@ -195,9 +195,8 @@ export function AutoLayer({
       const plan = await loaded.plan("nuclei");
       const tiles = kind === "click" ? [clickTile(from)] : planRegionTiles(area, plan);
       if (tiles.length > maxAutoTiles) {
-        failed = true;
         setStatus(noteOf("Too large", "That area is too large, drag a smaller one"));
-        return;
+        return "too-large";
       }
       setWorking({
         kind: shown,
@@ -222,12 +221,39 @@ export function AutoLayer({
         },
       });
       setStatus(found.current.length === 0 ? noteOf("None found", "No nuclei found here") : idle);
-    } catch (error) {
-      if (error instanceof RegionPassAbortedError) setStatus(idle);
-      else {
-        failed = true;
-        const text = plainFailure(error, "Auto region could not run");
-        setStatus(noteOf(stateWordOf(text), text));
+      return "done";
+    };
+    const retire = () => {
+      const stale = services.current;
+      services.current = null;
+      void stale?.then(
+        (value) => value.close(),
+        () => undefined,
+      );
+    };
+    try {
+      for (let attempt = 0; ; attempt += 1) {
+        const reused = services.current !== null;
+        try {
+          if ((await attemptPass()) === "too-large") failed = true;
+          break;
+        } catch (error) {
+          const stopped = abort.signal.aborted || error instanceof RegionPassAbortedError;
+          if (stopped) {
+            setStatus(idle);
+            break;
+          }
+          retire();
+          if (reused && attempt === 0) {
+            found.current = [];
+            continue;
+          }
+          failed = true;
+          console.warn("Auto region failed", error);
+          const text = plainFailure(error, "Auto region could not run");
+          setStatus(noteOf(stateWordOf(text), text));
+          break;
+        }
       }
     } finally {
       setWorking((now) => (failed && now !== null ? { ...now, state: "failed" } : null));
