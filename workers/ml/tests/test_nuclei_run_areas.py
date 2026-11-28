@@ -98,6 +98,30 @@ def test_a_drawn_area_run_plans_only_the_tiles_its_outline_touches_not_its_bound
     assert set(step.units) == {0, 1, box_columns, 2 * box_columns, 3 * box_columns}
 
 
+def test_a_tile_half_inside_the_tumor_areas_keeps_only_the_cells_inside(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    whole = np.zeros((GRID, GRID), bool)
+    whole[0:6, 0:6] = True
+    half = np.zeros((GRID, GRID), bool)
+    half[0:6, 0:3] = True
+    full = ran(settings(tumor_scope()), store_with_map(whole), monkeypatch)
+    step = ran(settings(tumor_scope()), store_with_map(half), monkeypatch)
+    assert set(step.units) == set(full.units) == {0}
+    assert full.units[0]["objects"] == 9
+    assert step.units[0]["objects"] == 6
+
+
+def test_a_drawn_area_keeps_only_the_cells_inside_its_outline(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    outline = [[0, 0], [200, 0], [200, 380], [0, 380], [0, 0]]
+    scope = {"geometry": {"type": "Polygon", "coordinates": [outline]}}
+    step = ran(settings(scope), MemoryStore(), monkeypatch)
+    assert set(step.units) == {0}
+    assert step.units[0]["objects"] == 6
+
+
 def failure_of(chosen: RunSettings, store: MemoryStore, monkeypatch: pytest.MonkeyPatch) -> str:
     with pytest.raises(StepFailedError) as failure:
         ran(chosen, store, monkeypatch)

@@ -7,7 +7,8 @@ type KnownEstimate = SlideEstimate & { minutes: number; dollars: number };
 const isKnown = (item: SlideEstimate): item is KnownEstimate =>
   item.minutes !== null && item.dollars !== null;
 
-const dollars = (amount: number) => `$${amount.toFixed(2)}`;
+export const dollars = (amount: number) =>
+  amount < 0.01 ? "under $0.01" : `$${amount.toFixed(2)}`;
 
 const gaps = [
   "no-scale",
@@ -32,8 +33,8 @@ const gapLines: Record<(typeof gaps)[number], string> = {
 const basisLines: Record<EstimateArea, string> = {
   slide: "Projected from the slide's tissue area at the rate of the one L4 run measured so far.",
   "tumor-areas":
-    "Projected from the tissue inside the tumor areas at the rate of the one L4 run measured so far. The run reads whole tiles around each area, so it can take longer, most of all for many small areas.",
-  box: "Projected from the tissue inside the drawn area at the rate of the one L4 run measured so far. The run reads whole tiles around the area, so it can take longer.",
+    "Projected from the tiles that hold tissue inside the tumor areas, at the time per tile of the one L4 whole slide run measured so far. The run reads each of those tiles whole and keeps only the cells inside the areas.",
+  box: "Projected from the tiles that hold tissue inside the drawn area, at the time per tile of the one L4 whole slide run measured so far. The run reads each of those tiles whole and keeps only the cells inside the area.",
 };
 
 const gapLine = (estimates: SlideEstimate[] | undefined, title: string) => {

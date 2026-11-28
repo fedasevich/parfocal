@@ -35,7 +35,9 @@ test("every Run a model scene opens from the prototype index on fake data", asyn
   await expect(runModel(page)).toContainText(
     /Cell outlines and types: about \d+ min and \$\d+\.\d\d/,
   );
-  await expect(runModel(page)).toContainText("Projected from the tissue inside the tumor areas");
+  await expect(runModel(page)).toContainText(
+    "Projected from the tiles that hold tissue inside the tumor areas",
+  );
   await expect(page.getByRole("button", { name: /Run on 2 slides/ })).toBeEnabled();
   await expect(badge(page)).toContainText("Fake data");
 
