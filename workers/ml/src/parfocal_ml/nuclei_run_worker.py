@@ -46,7 +46,7 @@ from parfocal_ml.lab_model_worker import STORAGE_TIMEOUT_SECONDS, ScaledReader, 
 from parfocal_ml.nuclei import MapModel, Mask, OnnxPathoSam, PathoSamDetector, Quality
 from parfocal_ml.outline_typer import typed_outlines
 from parfocal_ml.outline_typer_worker import fetched_typer
-from parfocal_ml.run_areas import area_cells, tumor_map_of
+from parfocal_ml.run_areas import AreaDetector, area_cells, inside_of, tumor_map_of
 from parfocal_ml.run_result_set import result_set_stages
 from parfocal_ml.sam_contract import GRAPHS
 from parfocal_ml.stored_slides import StoredSlides
@@ -193,8 +193,9 @@ def nuclei_running(
         tissue = image.tissue()
         core, halo = tile_sizes(image.mpp, quality.mpp)
         bounds = bounds_of(settings, whole)
+        scope = settings.scope if settings.scope_kind is RunScopeKind.SELECTION else None
         area = await area_cells(
-            settings.scope if settings.scope_kind is RunScopeKind.SELECTION else None,
+            scope,
             store,
             step.tenant_id,
             slide_id,
@@ -207,7 +208,9 @@ def nuclei_running(
         typing = typer if settings.typer is not None else None
         reader = ScaledReader(image.reader, image.mpp)
         found = cell_detector(settings, reader, tissue, model, instanseg)
-        detector = TypingDetector(found, image, typing)
+        inside = inside_of(scope, area, TISSUE_CELL)
+        kept = None if inside is None else AreaDetector(found, inside)
+        detector = TypingDetector(found if kept is None else kept, image, typing)
         prefix = run_prefix(step.tenant_id, slide_id, step.job_id)
         started = time.perf_counter()
         progress = StepProgress(step, typing=typing is not None)
@@ -216,6 +219,8 @@ def nuclei_running(
         if ran:
             await report_gpu_seconds(step, seconds, gpu)
         found = {"tiles": len(plan.tiles), "ran": ran, "seconds": round(seconds, 1)}
+        if kept is not None:
+            found = {**found, "kept_cells": kept.kept, "dropped_cells": kept.dropped}
         if settings.typer is None:
             return {**found, "untyped": TYPER_NOT_ASKED}
         return found if typing is not None else {**found, "untyped": TYPER_MISSING}

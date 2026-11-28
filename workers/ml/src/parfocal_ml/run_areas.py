@@ -1,23 +1,27 @@
 import json
 import uuid
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass, field
 from typing import Any
 
 import numpy as np
 from numpy.typing import NDArray
 from PIL import Image, ImageDraw
 
+from parfocal_common.chunk_store import Cell, placed
 from parfocal_common.jobs import StepFailedError
 from parfocal_common.result_imports import HEATMAP_FACTS, result_set_prefix
 from parfocal_common.result_store import ResultStore
 from parfocal_ml.tumor_areas import OUTLINE_AT
 from parfocal_ml.tumor_map import decoded, unpacked
+from parfocal_ml.whole_slide import Detector, Window
 
 NO_TUMOR_MAP = "model-run-no-tumor-map"
 NO_TUMOR_AREA = "model-run-no-tumor-area"
 
 type Mask = NDArray[np.bool_]
 type Ring = Sequence[Sequence[float]]
+type Inside = Callable[[float, float], bool]
 
 
 def tumor_map_of(scope: Mapping[str, Any] | None) -> uuid.UUID | None:
@@ -88,3 +92,59 @@ async def area_cells(
     if isinstance(geometry, Mapping):
         return drawn_cells(geometry, shape, cell)
     return None
+
+
+def crossings(ring: Ring, x: float, y: float) -> int:
+    count = 0
+    points = [(float(point[0]), float(point[1])) for point in ring]
+    for (x1, y1), (x2, y2) in zip(points, points[1:] + points[:1], strict=True):
+        if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1):
+            count += 1
+    return count
+
+
+def inside_drawn(geometry: Mapping[str, Any]) -> Inside:
+    polygons = [[ring for ring in polygon if len(ring) >= 3] for polygon in polygons_of(geometry)]
+
+    def inside(x: float, y: float) -> bool:
+        return any(sum(crossings(ring, x, y) for ring in rings) % 2 == 1 for rings in polygons)
+
+    return inside
+
+
+def inside_mask(area: Mask, cell: int) -> Inside:
+    rows, columns = area.shape
+
+    def inside(x: float, y: float) -> bool:
+        row, column = int(y // cell), int(x // cell)
+        return 0 <= row < rows and 0 <= column < columns and bool(area[row, column])
+
+    return inside
+
+
+def inside_of(scope: Mapping[str, Any] | None, area: Mask | None, cell: int) -> Inside | None:
+    if area is None:
+        return None
+    geometry = (scope or {}).get("geometry")
+    if tumor_map_of(scope) is None and isinstance(geometry, Mapping):
+        return inside_drawn(geometry)
+    return inside_mask(area, cell)
+
+
+@dataclass
+class AreaDetector:
+    detector: Detector
+    inside: Inside
+    kept: int = 0
+    dropped: int = 0
+    classes: int = field(init=False)
+
+    def __post_init__(self) -> None:
+        self.classes = self.detector.classes
+
+    async def detect(self, window: Window) -> Sequence[Cell]:
+        cells = await self.detector.detect(window)
+        kept = [cell for cell in cells if self.inside(*placed(cell).centre)]
+        self.kept += len(kept)
+        self.dropped += len(cells) - len(kept)
+        return kept
