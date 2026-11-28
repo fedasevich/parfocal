@@ -172,6 +172,7 @@ const Row = memo(function Row({
   const group = row.kind === "group";
   const saved = group && row.groupId !== null;
   const off = row.hidden;
+  const wideName = !group && comments === 0;
   const [draft, setDraft] = useState(name);
   const [menuOpen, setMenuOpen] = useState(false);
   const chooseAll = useCallback((node: HTMLInputElement | null) => {
@@ -278,7 +279,7 @@ const Row = memo(function Row({
           className="min-w-0 rounded-sm border border-line bg-chrome px-1 text-body-sm text-fg"
         />
       ) : (
-        <div className="grid min-w-0">
+        <div className={cn("grid min-w-0", wideName && "col-span-2")}>
           <button
             type="button"
             data-testid="layers-row-name"
@@ -297,30 +298,35 @@ const Row = memo(function Row({
             <span
               data-testid="layers-row-measure"
               title={measure ?? undefined}
-              className="truncate font-mono text-caption text-fg-faint"
+              className={cn(
+                "font-mono text-caption text-fg-faint",
+                wideName ? "whitespace-nowrap" : "truncate",
+              )}
             >
               {measure ?? ""}
             </span>
           )}
         </div>
       )}
-      <span className="flex min-w-0 items-center justify-end gap-1">
-        {comments > 0 ? (
-          <button
-            type="button"
-            data-testid="layers-row-comments"
-            aria-label={plural(comments, { one: "# comment on it", other: "# comments on it" })}
-            title={t`Open the comments on it`}
-            onPointerDown={(event) => event.stopPropagation()}
-            onClick={() => requestRowThread(row.key)}
-            className="inline-flex h-6 min-w-6 shrink-0 cursor-pointer items-center justify-center gap-0.5 rounded-full border-0 bg-accent-soft px-1.5 font-mono text-caption text-accent"
-          >
-            <Icon name="comment" size="xs" />
-            {comments}
-          </button>
-        ) : null}
-        {group ? <span className="font-mono text-caption text-fg-faint">{row.count}</span> : null}
-      </span>
+      {wideName ? null : (
+        <span className="flex min-w-0 items-center justify-end gap-1">
+          {comments > 0 ? (
+            <button
+              type="button"
+              data-testid="layers-row-comments"
+              aria-label={plural(comments, { one: "# comment on it", other: "# comments on it" })}
+              title={t`Open the comments on it`}
+              onPointerDown={(event) => event.stopPropagation()}
+              onClick={() => requestRowThread(row.key)}
+              className="inline-flex h-6 min-w-6 shrink-0 cursor-pointer items-center justify-center gap-0.5 rounded-full border-0 bg-accent-soft px-1.5 font-mono text-caption text-accent"
+            >
+              <Icon name="comment" size="xs" />
+              {comments}
+            </button>
+          ) : null}
+          {group ? <span className="font-mono text-caption text-fg-faint">{row.count}</span> : null}
+        </span>
+      )}
       <button
         type="button"
         aria-pressed={!off}

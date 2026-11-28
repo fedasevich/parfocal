@@ -12,9 +12,9 @@ const classIds = {
 test.use({ viewport: { width: 1440, height: 900 } });
 test.describe.configure({ timeout: 90_000 });
 
-async function seedCells(page: Page) {
+async function seedCells(page: Page, withRegion: boolean) {
   await page.addInitScript(
-    ({ key, slide, ids }) => {
+    ({ key, slide, ids, withRegion }) => {
       if (sessionStorage.getItem(key) !== null) return;
       const stamp = new Date(0).toISOString();
       const cells = Array.from({ length: 30 }, (_, index) => ({
@@ -33,14 +33,37 @@ async function seedCells(page: Page) {
         updated_at: stamp,
         deleted_at: null,
       }));
-      sessionStorage.setItem(key, JSON.stringify({ [slide]: cells }));
+      const side = 1400;
+      const region = {
+        ...cells[0],
+        id: "00000000-0000-4000-9000-000000000099",
+        kind: "region",
+        number: 99,
+        code: "T99+",
+        geometry: {
+          type: "Polygon",
+          coordinates: [
+            [
+              [1000, 1000],
+              [1000 + side, 1000],
+              [1000 + side, 1000 + side],
+              [1000, 1000 + side],
+              [1000, 1000],
+            ],
+          ],
+        },
+      };
+      sessionStorage.setItem(
+        key,
+        JSON.stringify({ [slide]: withRegion ? [...cells, region] : cells }),
+      );
     },
-    { key: annotationsKey, slide: tumor044, ids: classIds },
+    { key: annotationsKey, slide: tumor044, ids: classIds, withRegion },
   );
 }
 
-async function openDisplay(page: Page) {
-  await seedCells(page);
+async function openDisplay(page: Page, withRegion = false) {
+  await seedCells(page, withRegion);
   await page.goto(`/projects/${p07}?tab=slides`);
   await page
     .getByTestId("slide-row")
@@ -120,14 +143,17 @@ test("one scroll, collapse keeps the selection, the slide reveals, Alt folds a l
 });
 
 test("the cell list is tall and its rows show the size without truncation", async ({ page }) => {
-  await openDisplay(page);
+  await openDisplay(page, true);
   await caret(page, "Immune", "Expand").click();
   const inspector = await page.getByTestId("stage-inspector").boundingBox();
   const rows = tree(page).locator('li[data-kind="shape"]');
-  await expect(tree(page)).toHaveAttribute("data-rows", "17");
+  await expect(tree(page)).toHaveAttribute("data-rows", "18");
   const list = await tree(page).boundingBox();
   expect(list?.height ?? 0).toBeGreaterThan((inspector?.height ?? 0) / 2);
-  const measure = rows.first().getByTestId("layers-row-measure");
+  const measure = rows.getByTestId("layers-row-measure").filter({ hasText: "·" });
+  await expect(measure).toHaveCount(1);
+  const text = (await measure.textContent()) ?? "";
+  expect(text.replace(/\D/g, "").length).toBeGreaterThan(6);
   const truncated = await measure.evaluate((node) => node.scrollWidth > node.clientWidth);
   expect(truncated).toBe(false);
 });
