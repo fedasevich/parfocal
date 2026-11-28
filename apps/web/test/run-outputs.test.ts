@@ -8,6 +8,7 @@ import {
   outputBlockers,
   plannedRuns,
   startingPicks,
+  takesTumorAreas,
   toggled,
   tumorModels,
 } from "../src/screens/jobs/run-outputs.ts";
@@ -138,6 +139,16 @@ test("cells on tumor areas ask for each slide's tumor map and the tumor run stay
   assert.deepEqual(whole[0]?.draft.scope, { kind: "slide" });
 });
 
+test("a lab model or another cell model always runs the whole slide", () => {
+  const picks = { tumor: false, outlines: true, types: false };
+  for (const other of [lab, model({ id: "hov", name: "hovernet" })]) {
+    assert.equal(takesTumorAreas(other), false);
+    const runs = plannedRuns(["s1"], picks, cam, other, "tumor-areas");
+    assert.deepEqual(runs[0]?.draft.scope, { kind: "slide" });
+  }
+  assert.equal(takesTumorAreas(sam), true);
+});
+
 const firstText = (blockers: ReturnType<typeof areaBlockers>) => {
   const text = blockers[0]?.text;
   return typeof text === "string" ? text : "";
@@ -148,9 +159,12 @@ test("tumor areas block until every picked slide has a finished map that flags t
   assert.deepEqual(areaBlockers("tumor-areas", cells, [null, null]), []);
   assert.deepEqual(areaBlockers("slide", cells, ["no-tumor-map"]), []);
   const missing = areaBlockers("tumor-areas", cells, [null, "no-tumor-map"]);
-  assert.match(firstText(missing), /no finished tumor map/);
+  assert.match(
+    firstText(missing),
+    /no finished tumor map\. Make tumor regions first, draw an area/,
+  );
   const empty = areaBlockers("tumor-areas", cells, ["no-tumor-area"]);
-  assert.match(firstText(empty), /flags no tumor area/);
+  assert.match(firstText(empty), /flags none\. Draw an area on the slide/);
   const together = areaBlockers("tumor-areas", { ...cells, tumor: true }, [null]);
   assert.match(firstText(together), /Make tumor regions first and cells after/);
   assert.equal(together[0]?.goTo, "Where to find cells");

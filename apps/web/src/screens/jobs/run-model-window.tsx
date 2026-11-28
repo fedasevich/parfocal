@@ -34,6 +34,7 @@ import {
   plannedRuns,
   startingFor,
   startingPicks,
+  takesTumorAreas,
   tumorModels,
 } from "./run-outputs.ts";
 import { RunOutputsZone } from "./run-outputs-zone.tsx";
@@ -201,7 +202,7 @@ function RunModelForm({
   const [picks, setPicks] = useState(() => startingPicks(initial));
   const [tumorId, setTumorId] = useState(() => startingFor(tumorModels(models), initial));
   const [cellId, setCellId] = useState(() => startingFor(cellModels(models), initial));
-  const [area, setArea] = useState<CellArea>("tumor-areas");
+  const [chosenArea, setArea] = useState<CellArea>("tumor-areas");
   const queryClient = useQueryClient();
   const start = useStartModelRuns();
   const tumor = tumorModels(models).find((item) => item.id === tumorId);
@@ -210,12 +211,21 @@ function RunModelForm({
   const items = slideItems(slides, setNames, primary);
   const again = picked.some((id) => items.find((item) => item.id === id)?.end);
   const tumorEstimate = useRunEstimate(projectId, tumor, slides, picked, picks.tumor).estimate;
-  const cellRun = useRunEstimate(projectId, cells, slides, picked, picks.outlines, area);
+  const areaOffered = takesTumorAreas(cells);
+  const area = areaOffered ? chosenArea : "slide";
+  const tumorAreas = useRunEstimate(
+    projectId,
+    cells,
+    slides,
+    picked,
+    picks.outlines && areaOffered,
+    "tumor-areas",
+  );
   const wholeEstimate = useRunEstimate(projectId, cells, slides, picked, picks.outlines).estimate;
-  const cellEstimate = cellRun.estimate;
+  const cellEstimate = area === "tumor-areas" ? tumorAreas.estimate : wholeEstimate;
   const blockers = [
     ...outputBlockers(picked.length, picks, tumor, cells),
-    ...areaBlockers(area, picks, cellRun.gaps),
+    ...areaBlockers(area, picks, tumorAreas.gaps),
   ];
   const planned = plannedRuns(picked, picks, tumor, cells, area);
   const estimateOf = (run: PlannedRun) => (run.model === tumor ? tumorEstimate : cellEstimate);
@@ -283,12 +293,12 @@ function RunModelForm({
           menuOpen={menuOpen}
         />
       </SmallModalZone>
-      {picks.outlines && cells ? (
+      {picks.outlines && areaOffered ? (
         <SmallModalZone title={t`Where to find cells`}>
           <AreaChoice
             area={area}
             onArea={setArea}
-            areas={area === "tumor-areas" ? cellEstimate : null}
+            areas={tumorAreas.estimate}
             whole={wholeEstimate}
           />
         </SmallModalZone>

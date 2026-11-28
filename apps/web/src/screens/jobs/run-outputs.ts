@@ -17,6 +17,11 @@ export type CellArea = "tumor-areas" | "slide";
 
 export const areaZone = "Where to find cells";
 
+const tumorAreaModels = new Set(["pathosam-hovernext"]);
+
+export const takesTumorAreas = (model: ProjectModel | undefined) =>
+  model !== undefined && model.host !== "lab" && tumorAreaModels.has(model.name);
+
 const cellScope = (area: CellArea): RunScope =>
   area === "tumor-areas" ? { kind: "selection", tumor_areas: {} } : { kind: "slide" };
 
@@ -109,7 +114,7 @@ export function plannedRuns(
                 detector: reference(cells),
                 typer: typed ? reference(cells) : null,
               },
-              cellScope(area),
+              cellScope(takesTumorAreas(cells) ? area : "slide"),
             ),
           },
         ]
@@ -155,9 +160,9 @@ export function areaBlockers(
   const text = picks.tumor
     ? "Tumor areas come from a finished tumor map. Make tumor regions first and cells after, or find cells on the whole slide."
     : gaps.includes("no-tumor-map")
-      ? "A picked slide has no finished tumor map. Make tumor regions first or find cells on the whole slide."
+      ? "A picked slide has no tumor areas yet, because it has no finished tumor map. Make tumor regions first, draw an area on the slide and find cells there, or find cells on the whole slide."
       : gaps.includes("no-tumor-area")
-        ? "The tumor map flags no tumor area on a picked slide. Find cells on the whole slide or leave that slide out."
+        ? "A picked slide has no tumor areas, because its tumor map flags none. Draw an area on the slide and find cells there, find cells on the whole slide, or leave that slide out."
         : null;
   return text ? [{ id: "area", text, goTo: areaZone }] : [];
 }

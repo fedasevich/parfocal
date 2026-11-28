@@ -9,6 +9,7 @@ from fastapi import APIRouter, Query
 from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncConnection
 
+from parfocal_api.blinding import ai_hidden_on
 from parfocal_api.context import CurrentPrincipal, Store, TenantConnection
 from parfocal_api.model_catalogue import (
     BY_NAME,
@@ -18,6 +19,7 @@ from parfocal_api.model_catalogue import (
 )
 from parfocal_api.model_runs import ModelNotFoundError, SlideNotInProjectError, measured_seconds
 from parfocal_api.permissions import Permission, require
+from parfocal_api.principals import Principal
 from parfocal_api.projects import visible
 from parfocal_api.run_area import flagged_cells, latest_tumor_map
 from parfocal_api.slide_coverage import BASE_CELL, readable_slide
@@ -151,6 +153,7 @@ def estimate_of(
 
 async def area_of(
     connection: AsyncConnection,
+    principal: Principal,
     store: Store,
     row: Any,
     slide_id: uuid.UUID,
@@ -161,6 +164,8 @@ async def area_of(
         return box.touches if box is not None else EstimateGap.NO_AREA_TISSUE
     if area is EstimateArea.SLIDE:
         return None
+    if await ai_hidden_on(connection, principal, row.project_id, slide_id):
+        return EstimateGap.NO_TUMOR_MAP
     set_id = await latest_tumor_map(connection, slide_id)
     flagged = (
         None if set_id is None else await flagged_cells(store, row.tenant_id, slide_id, set_id)
@@ -212,7 +217,7 @@ async def estimate_model_run(
             if row.mpp_x and row.mpp_y and model.projected_seconds_per_mm2 is not None
             else None
         )
-        inside = await area_of(connection, store, row, slide_id, area, box)
+        inside = await area_of(connection, principal, store, row, slide_id, area, box)
         if isinstance(inside, EstimateGap):
             found.append(unknown(slide_id, inside))
             continue

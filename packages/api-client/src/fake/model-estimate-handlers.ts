@@ -15,6 +15,8 @@ const noScaleLabel = "A2 · H&E";
 
 const tumorShare = 5;
 
+const noTumorAreaLabel = "A1 · H&E";
+
 const estimateOf = (slideId: string, model: string, area: string | null): SlideEstimate => {
   if (model === estimatedModel && toSlideRef(slideId)?.label === noScaleLabel) {
     return {
@@ -24,6 +26,20 @@ const estimateOf = (slideId: string, model: string, area: string | null): SlideE
       dollars: null,
       projected: true,
       unknown_because: "no-scale",
+    };
+  }
+  if (
+    model === estimatedModel &&
+    area === "tumor-areas" &&
+    toSlideRef(slideId)?.label === noTumorAreaLabel
+  ) {
+    return {
+      slide_id: slideId,
+      tissue_mm2: null,
+      minutes: null,
+      dollars: null,
+      projected: true,
+      unknown_because: "no-tumor-area",
     };
   }
   if (model !== estimatedModel) {

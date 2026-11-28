@@ -21,9 +21,9 @@ const gaps = [
 const gapLines: Record<(typeof gaps)[number], string> = {
   "no-scale": "This slide states no scale, so the cell run cannot start on it.",
   "no-tumor-map":
-    "A picked slide has no finished tumor map yet, so its tumor areas are not known. Make tumor regions first or run the whole slide.",
+    "A picked slide has no finished tumor map yet, so it has no tumor areas. Make tumor regions first, draw an area on the slide, or run the whole slide.",
   "no-tumor-area":
-    "The tumor map flags no tumor area on a picked slide, so there is nothing to run there. Run the whole slide instead.",
+    "The tumor map flags no tumor area on a picked slide, so there is nothing to run there. Draw an area on the slide or run the whole slide.",
   "no-area-tissue": "The chosen area holds no tissue, so the run has nothing to do.",
   "no-tissue-mask": "The tissue of this slide is not measured yet, so time and cost show later.",
   "no-rate": "This model has no measured rate yet, so time and cost are not known.",
@@ -32,8 +32,8 @@ const gapLines: Record<(typeof gaps)[number], string> = {
 const basisLines: Record<EstimateArea, string> = {
   slide: "Projected from the slide's tissue area at the rate of the one L4 run measured so far.",
   "tumor-areas":
-    "Projected from the tissue inside the tumor areas at the rate of the one L4 run measured so far. Tiles at the edge of an area add some time.",
-  box: "Projected from the tissue inside the drawn area at the rate of the one L4 run measured so far. Tiles at its edge add some time.",
+    "Projected from the tissue inside the tumor areas at the rate of the one L4 run measured so far. The run reads whole tiles around each area, so it can take longer, most of all for many small areas.",
+  box: "Projected from the tissue inside the drawn area at the rate of the one L4 run measured so far. The run reads whole tiles around the area, so it can take longer.",
 };
 
 const gapLine = (estimates: SlideEstimate[] | undefined, title: string) => {

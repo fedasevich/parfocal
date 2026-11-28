@@ -6,6 +6,7 @@ from typing import Any
 import numpy as np
 import pytest
 from db_support import ApiAs
+from test_blinding import step_to, study
 from test_model_estimates import mask_png, put_object
 from test_model_runs import Lab, make_lab, ok, problem, read, start
 from test_tumor_maps import work
@@ -116,3 +117,34 @@ def test_the_estimate_of_tumor_areas_projects_only_the_flagged_tissue(
     assert areas["tissue_mm2"] == pytest.approx(whole["tissue_mm2"] / 4, abs=0.01)
     assert areas["minutes"] <= whole["minutes"]
     assert areas["projected"] is True
+
+
+def test_a_reader_kept_blind_to_the_ai_gets_no_tumor_areas_in_the_estimate(
+    api: ApiAs, database: str
+) -> None:
+    s = study(api, database, blinded=True, hidden=True)
+    step_to(api, s, "before-first-read")
+    tenant = owner(database, f"SELECT tenant_id FROM slides WHERE id = '{s.slide}'")[0][0]
+    job = owner(
+        database,
+        "INSERT INTO jobs (tenant_id, project_id, kind, status) "
+        f"VALUES ('{tenant}', '{s.project}', 'tumor-map', 'done') RETURNING id",
+    )[0][0]
+    tumor_map = owner(
+        database,
+        "INSERT INTO result_sets (tenant_id, project_id, slide_id, name, source, job_id) "
+        f"VALUES ('{tenant}', '{s.project}', '{s.slide}', 'Map', 'run', '{job}') RETURNING id",
+    )[0][0]
+    owner(database, f"UPDATE result_sets SET status = 'ready' WHERE id = '{tumor_map}'")
+    prefix = result_set_prefix(uuid.UUID(str(tenant)), s.slide, uuid.UUID(str(tumor_map)))
+    facts = {"width": 4, "height": 4, "object_key": f"{prefix}{HEATMAP_GRID}"}
+    put_object(f"{prefix}{HEATMAP_FACTS}", json.dumps(facts).encode())
+    put_object(f"{prefix}{HEATMAP_GRID}", gzip.compress(np.full(16, 200, np.uint8).tobytes()))
+    path = f"/api/projects/{s.project}/models/pathosam-hovernext/estimates"
+    params = {"slide_id": [str(s.slide)], "area": "tumor-areas"}
+    seen = {
+        who: ok(api(s.people[who]).get(path, params=params))[0]["unknown_because"]
+        for who in ("owner", "first")
+    }
+    assert seen["first"] == "no-tumor-map"
+    assert seen["owner"] != "no-tumor-map"

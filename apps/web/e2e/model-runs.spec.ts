@@ -172,6 +172,37 @@ test("cells default to the tumor areas, cost less there and keep the whole slide
   expect(sent.map((body) => body.scope)).toEqual([{ kind: "selection", tumor_areas: {} }]);
 });
 
+test("a slide with a tumor map but no tumor areas blocks the run and offers a drawn area or the whole slide", async ({
+  page,
+}) => {
+  const sent = watchStarts(page);
+  await page.goto(`/projects/${p07}/run-model?scene=pick`);
+  const dialog = runModel(page);
+  await dialog.getByRole("combobox").click();
+  await page.getByRole("option", { name: /^A1 · H&E/ }).click();
+  await expect(dialog).toContainText("its tumor map flags none");
+  await expect(dialog).toContainText("Draw an area on the slide");
+  await expect(dialog.getByRole("button", { name: /Run on 3 slides/ })).toBeDisabled();
+  await expect(dialog.getByTestId("area-slide")).toContainText(/About \d+ min and \$\d+\.\d\d/);
+  await dialog.getByTestId("area-slide").click();
+  await dialog.getByRole("button", { name: /Run on 3 slides/ }).click();
+  await expect(dialog).toBeHidden();
+  expect(sent.map((body) => body.scope)).toEqual([{ kind: "slide" }]);
+});
+
+test("a lab model's cells run the whole slide and the window offers no tumor areas", async ({
+  page,
+}) => {
+  const sent = watchStarts(page);
+  await page.goto(`/projects/${p07}/run-model?scene=lab`);
+  const dialog = runModel(page);
+  await expect(dialog).toContainText("Lab HoVer-Net fork");
+  await expect(dialog.getByRole("radio", { name: "Tumor areas" })).toHaveCount(0);
+  await dialog.getByRole("button", { name: /Run on 2 slides/ }).click();
+  await expect(dialog).toBeHidden();
+  expect(sent.map((body) => body.scope)).toEqual([{ kind: "slide" }]);
+});
+
 test("removing every slide and the run shows its blocker", async ({ page }) => {
   await page.goto(`/projects/${p07}/run-model`);
   await page.getByRole("button", { name: "Remove tumor_052" }).click();
