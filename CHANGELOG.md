@@ -2,6 +2,37 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.74.0 (2026-11-28)
+
+### Features
+
+- PROTO-224: Store tumor map areas as regions of a Tumor class
+
+### Fixes
+
+- TEST-061: wip, skip the slide background at the slide edge and steady four specs
+- TEST-061: Wait for the comment count before correcting the tab, update the context bar spec
+- TEST-061: Give the layers row name a 24 px target
+- TEST-061: Hold a task window's page for the study guard in the root route, not the entry
+- PROTO-224: Keep model_runs.py within the file length limit
+
+### Docs
+
+- PROTO-129: Ask decision 187 after the Viv try
+- TEST-061: Record the comment tab race and the stale context bar spec
+- TEST-061: Correct the run counts in the result and the flaky tests knowledge
+- PROTO-216: Log the InstanSeg weights publish
+- PROTO-216: Log the v0.73.0 deploy
+
+### Tests
+
+- PROTO-224: Read stored tumor regions through the regions route
+
+### Other
+
+- TEST-061: Merge the browser CI repair
+- PROTO-224: Merge the tumor region outlines
+
 ## v0.73.0 (2026-11-28)
 
 ### Features
