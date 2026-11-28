@@ -3,7 +3,7 @@ from contextlib import contextmanager
 
 import pytest
 from db_support import ApiAs
-from test_model_runs import Lab, make_lab, ok, problem, start
+from test_model_runs import DETECTOR, Lab, make_lab, ok, problem, start
 
 from parfocal_api.worker_serving import EveryWorkerAnswering, Serving, serving_of
 
@@ -55,7 +55,7 @@ def test_tiers_and_project_models_show_the_offline_worker(api: ApiAs, lab: Lab) 
 
 @pytest.mark.db
 def test_a_run_on_a_model_with_no_worker_is_refused(api: ApiAs, lab: Lab) -> None:
-    with worker_outage(api, "camelyon-tumor"):
+    with worker_outage(api, DETECTOR["name"]):
         refused = start(api, lab)
     assert problem(refused) == (409, "model-offline")
     assert start(api, lab).status_code == 201

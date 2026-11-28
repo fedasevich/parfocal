@@ -106,6 +106,12 @@ for (const theme of ["dark", "light"]) {
   test(`the open modal passes axe in ${theme}`, async ({ page }) => {
     await page.goto(story(`${stories}reassign-560`, theme));
     await expect(page.locator(modal)).toBeVisible();
+    await page.evaluate(() =>
+      Promise.race([
+        Promise.allSettled(document.getAnimations().map((animation) => animation.finished)),
+        new Promise((resolve) => setTimeout(resolve, 2000)),
+      ]),
+    );
     const results = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"])
       .exclude("[data-base-ui-focus-guard]")

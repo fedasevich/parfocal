@@ -236,23 +236,27 @@ async function opensInViewer(page: Page, project: string, slide: string): Promis
   return (await stage.getAttribute("data-state")) === "ready";
 }
 
-async function slideWithTiles(page: Page): Promise<FoundSlide> {
+async function slideWithTiles(page: Page, withRegions: boolean): Promise<FoundSlide> {
   const projects = (await openProjects(page)).filter((row) => row.my_role === "owner");
   for (const project of projects) {
     const slides = await ok<{ id: string }[]>(page, "GET", `/api/projects/${project.id}/slides`);
     for (const slide of slides) {
       if (!(await hasTiles(page, slide.id))) continue;
-      const sets = await ok<{ id: string; status: string }[]>(
+      const sets = await ok<{ id: string; status: string; region_count: number }[]>(
         page,
         "GET",
         `/api/slides/${slide.id}/result-sets`,
       );
-      const ready = sets.find((set) => set.status === "ready");
+      const ready = sets.find(
+        (set) => set.status === "ready" && (!withRegions || set.region_count > 0),
+      );
       if (ready === undefined || !(await opensInViewer(page, project.id, slide.id))) continue;
       return { project: project.id, slide: slide.id, resultSet: ready.id };
     }
   }
-  throw new Error("No slide in a project the user owns has a file the viewer can open");
+  throw new Error(
+    `No slide in a project the user owns has a file the viewer can open${withRegions ? " and AI regions" : ""}`,
+  );
 }
 
 export interface SlidePair {
@@ -360,7 +364,7 @@ export async function viewableTask(
   fresh = false,
 ): Promise<TaskOnSlide> {
   if (!onRealApi) return seededTask(page, kind);
-  const found = await slideWithTiles(page);
+  const found = await slideWithTiles(page, kind === "review");
   const { project, slide } = found;
   const own = `${OWN_TASK} ${kind} ${slide.slice(0, 8)}`;
   const name = fresh ? `${own} ${Date.now()}` : own;
@@ -372,7 +376,7 @@ export async function viewableTask(
 
 export async function taskWithEveryReviewIn(page: Page): Promise<string> {
   if (!onRealApi) return seededTaskReadyToSign(page);
-  const found = await slideWithTiles(page);
+  const found = await slideWithTiles(page, true);
   const { slide } = found;
   const task = await createTask(page, found, "review", `${OWN_TASK} sign-off ${Date.now()}`);
   const base = `/api/review-tasks/${task}/slides/${slide}`;

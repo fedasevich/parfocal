@@ -183,7 +183,8 @@ def test_the_estimate_adds_the_measured_gpu_start(api: ApiAs, database: str) -> 
 
     assert starts["pathosam-hovernext"] == 3
     assert {name: minutes for name, minutes in starts.items() if minutes} == {
-        "pathosam-hovernext": 3
+        "pathosam-hovernext": 3,
+        "instanseg": 3,
     }
 
 
