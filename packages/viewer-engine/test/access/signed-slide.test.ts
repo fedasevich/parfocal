@@ -73,6 +73,11 @@ describe("parseLevelTable", () => {
     assert.equal(scale(undefined), "stated");
     assert.equal(scale("guessed"), "stated");
     assert.equal(scale(null, null), "assumed");
+    const older = parseLevelTable({
+      ...TABLE,
+      scale: { mpp_x: 0.5, mpp_y: 0.5, notices: ["mpp-estimated"] },
+    });
+    assert.equal(older.scaleSource, "objective");
     const index = slideIndexFromLevelTable(
       parseLevelTable({ ...TABLE, scale: { mpp_x: 0.5, mpp_y: 0.5, mpp_source: "objective" } }),
       "aperio-svs",

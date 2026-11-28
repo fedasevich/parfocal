@@ -184,6 +184,23 @@ def scale_of(
     return Scale(x, y, power, tuple(notices), source)
 
 
+def restated(found: Pyramid, source: MppSource) -> Pyramid:
+    scale = found.scale
+    if scale.mpp_x is None or scale.mpp_source is source:
+        return found
+    dropped = {MPP_NOTICES.get(scale.mpp_source) if scale.mpp_source else None}
+    added = (MPP_NOTICES[source],) if source in MPP_NOTICES else ()
+
+    def kept(notices: tuple[Notice, ...]) -> tuple[Notice, ...]:
+        return tuple(notice for notice in notices if notice not in dropped) + added
+
+    return replace(
+        found,
+        scale=replace(scale, mpp_source=source, notices=kept(scale.notices)),
+        notices=kept(found.notices),
+    )
+
+
 def number(value: object) -> float | None:
     try:
         found = float(str(value))

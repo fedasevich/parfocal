@@ -8,7 +8,7 @@ from typing import Any
 
 import numpy as np
 
-from parfocal_common.ingest import slide_prefix
+from parfocal_common.ingest import mpp_source_of, slide_prefix
 from parfocal_common.jobs import StepFailedError
 from parfocal_common.object_store import ObjectStore, StorageError
 from parfocal_ml.tumor_map import Rgb
@@ -45,7 +45,7 @@ def level_table(data: bytes) -> LevelTable:
         int(base["height"]),
         scale.get("mpp_x"),
         len(levels),
-        scale.get("mpp_source"),
+        mpp_source_of(scale.get("mpp_source"), scale.get("mpp_x"), scale.get("notices")).value,
     )
 
 

@@ -99,13 +99,14 @@ class MppSource(StrEnum):
     ASSUMED = "assumed"
 
 
-def mpp_source_of(value: object, mpp: float | None) -> MppSource:
+def mpp_source_of(value: object, mpp: float | None, notices: object = ()) -> MppSource:
     if mpp is None or mpp <= 0:
         return MppSource.ASSUMED
     try:
         found = MppSource(str(value))
     except ValueError:
-        return MppSource.STATED
+        estimated = isinstance(notices, list | tuple) and "mpp-estimated" in notices
+        return MppSource.OBJECTIVE if estimated else MppSource.STATED
     return MppSource.STATED if found is MppSource.ASSUMED else found
 
 

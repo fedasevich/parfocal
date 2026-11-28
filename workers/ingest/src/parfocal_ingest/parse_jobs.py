@@ -11,6 +11,7 @@ import tifffile
 from PIL import UnidentifiedImageError
 from wsidicom.errors import WsiDicomError
 
+from parfocal_common.ingest import MppSource
 from parfocal_common.jobs import StepFailedError
 from parfocal_ingest.associated import associated_images
 from parfocal_ingest.identify import Format, Identified, Refusal, identify
@@ -19,7 +20,7 @@ from parfocal_ingest.integrity import check_integrity
 from parfocal_ingest.isolated_child import ScopedStorage
 from parfocal_ingest.level_directories import directories_in, located
 from parfocal_ingest.overview_levels import OVERVIEW_LEVELS_NAME, overview_levels
-from parfocal_ingest.pyramid import Pyramid, read_pyramid, unpack
+from parfocal_ingest.pyramid import Pyramid, read_pyramid, restated, unpack
 from parfocal_ingest.thumbnail import previews
 from parfocal_ingest.tile_index import index_document, tile_index
 from parfocal_ingest.tissue import tissue_mask
@@ -114,10 +115,15 @@ def validate_upload(arguments: Mapping[str, Any], storage: ScopedStorage) -> dic
             "mpp_x": found.scale.mpp_x,
             "mpp_y": found.scale.mpp_y,
             "objective_power": found.scale.objective_power,
+            "mpp_source": source_value(found.scale.mpp_source),
             "notices": [notice.value for notice in found.notices],
         }
 
     return reading(body)
+
+
+def source_value(source: MppSource | None) -> str | None:
+    return None if source is None else source.value
 
 
 def level_table(
@@ -142,6 +148,9 @@ def opened_in(arguments: Mapping[str, Any], storage: ScopedStorage) -> Opened:
     found = read_pyramid(path, identified)
     if isinstance(found, Refusal):
         raise StepFailedError(found)
+    stated = arguments.get("mpp_source")
+    if stated is not None:
+        found = restated(found, MppSource(stated))
     return Opened(local, path, identified, found)
 
 

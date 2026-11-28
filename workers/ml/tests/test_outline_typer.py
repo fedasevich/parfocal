@@ -178,12 +178,21 @@ def test_a_slide_with_a_scale_says_the_scale_was_not_assumed() -> None:
     )
 
 
+def test_an_older_level_table_with_an_estimated_scale_reads_as_objective() -> None:
+    data = {
+        "levels": [{"width": WIDTH, "height": HEIGHT}],
+        "scale": {"mpp_x": 0.5, "mpp_y": 0.5, "notices": ["mpp-estimated"]},
+    }
+    assert level_table(json.dumps(data).encode()).mpp_source == "objective"
+
+
 @pytest.mark.parametrize(
     ("mpp", "source", "expected"),
     [
         (0.5, "objective", ("objective", 0.5, False)),
         (0.5, "resolution-tag", ("resolution-tag", 0.5, False)),
         (None, None, ("assumed", ASSUMED_MPP, True)),
+        (0.5, None, ("stated", 0.5, False)),
     ],
 )
 def test_the_typer_uses_the_scale_the_level_table_found_and_says_where_from(

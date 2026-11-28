@@ -104,6 +104,10 @@ function scaleSourceIn(value: unknown): ScaleSource | undefined {
   return scaleSources.find((source) => source === value);
 }
 
+function estimatedSource(notices: unknown): ScaleSource | undefined {
+  return Array.isArray(notices) && notices.includes("mpp-estimated") ? "objective" : undefined;
+}
+
 function record(value: unknown, what: string): Record<string, unknown> {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
     throw new LevelTableError(`The level table has no ${what}`);
@@ -199,7 +203,10 @@ export function parseLevelTable(document: unknown): LevelTable {
   return {
     levels,
     micronsPerPixel,
-    scaleSource: scaleSourceOf(scaleSourceIn(scale["mpp_source"]), micronsPerPixel),
+    scaleSource: scaleSourceOf(
+      scaleSourceIn(scale["mpp_source"]) ?? estimatedSource(scale["notices"]),
+      micronsPerPixel,
+    ),
     header: headerOf(table),
   };
 }
