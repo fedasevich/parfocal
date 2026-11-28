@@ -2,6 +2,38 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.73.0 (2026-11-28)
+
+### Features
+
+- PROTO-214: Run cells only on the tumor areas or a drawn area and project that area
+- PROTO-214: Offer tumor areas only where they exist and only to the Parfocal cell model
+- PROTO-216: Serve InstanSeg as a fast cell detector under Cell outlines
+
+### Fixes
+
+- PROTO-222: Re-read the patch for a Shift click that lies past the first click's patch
+- PROTO-200: Retry Auto region once on fresh services and log why a pass failed
+- PROTO-202: Poll My jobs so the open tray follows a run to done
+- PROTO-202: Poll My jobs only while a job is unfinished
+
+### Docs
+
+- PROTO-222: Log and move to review after merge
+- PROTO-221: Log the v0.72.0 deploy
+- PROTO-200: Log the Auto region hardening
+- TEST-056: Walk v0.72.0, four deployed clauses pass and the tumor map TODO is filled
+- TEST-056: State the walk's cost as shared bill growth and sharpen three findings
+- TEST-056: Tick the v0.72.0 passes
+- PROTO-224: Add the tumor regions outlines task
+- PROTO-202: Log and move to review after merge
+- PROTO-214: Log and move to review after merge
+- PROTO-216: Log and move to review after merge
+
+### Other
+
+- PROTO-216: Merge the InstanSeg detector
+
 ## v0.72.0 (2026-11-28)
 
 ### Features
