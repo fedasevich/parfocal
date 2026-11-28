@@ -21,6 +21,7 @@ import { reloadOnStaleChunks } from "./shell/stale-chunks.ts";
 import { installTheme } from "./shell/theme.ts";
 import { UndoToasts } from "./shell/undo-toasts.tsx";
 import { viewTransitions } from "./shell/view-transitions.ts";
+import { insideTaskWindow } from "./study/study-window.ts";
 import { connectAppAnalytics } from "./telemetry/app-events.ts";
 import { connectFrameReporter } from "./telemetry/frame-monitor.ts";
 import { watchSensitiveData } from "./telemetry/sensitive-data.ts";
@@ -52,6 +53,8 @@ const devTools = import.meta.env.PARFOCAL_PUBLIC_DEV_TOOLS === "on";
 const prototypeFrame = devTools
   ? (await import("./flow-map/prototype-bar.tsx")).PrototypeFrame
   : undefined;
+
+if (insideTaskWindow()) await import("./study/study-guard-host.tsx");
 
 const router = createAppRouter(prototypeFrame);
 viewTransitions.listen();
