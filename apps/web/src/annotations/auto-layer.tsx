@@ -22,10 +22,10 @@ import { fingerPans } from "../devices/pen-touch.ts";
 import { useEscRegistry } from "../keys/esc-owner.tsx";
 import type { ViewerEngine } from "../viewer/viewer-engine.ts";
 import { screenToSlide, slideToScreen } from "../viewer/viewer-engine.ts";
+import { withAutoRun } from "./auto-run.ts";
 import { ContextExtra, contextChip } from "./context-extras.tsx";
-import { type AnnotationDocument, addRun, removeRun } from "./document.ts";
+import type { AnnotationDocument } from "./document.ts";
 import { ModelTierChoice } from "./model-tier-choice.tsx";
-import { runFromProposals } from "./runs.ts";
 import { stateWordOf } from "./smart-status.ts";
 import {
   buttonReleased,
@@ -40,8 +40,6 @@ import { useStageRect } from "./stage-size.ts";
 import { useToastOnce } from "./use-toast-once.ts";
 import { pointFrame, WorkingFrame, type WorkingState } from "./working-frame.tsx";
 
-export const autoModel = "pathosam-ais";
-export const autoSource = "auto-region";
 export const maxAutoTiles = 64;
 const dragThreshold = 4;
 
@@ -85,13 +83,6 @@ const idle: Status = { progress: null, word: null, text: null };
 
 const noteOf = (word: string, text: string): Status => ({ progress: null, word, text });
 
-function runOf(id: number, classKey: string | null, nuclei: readonly RegionNucleus[]) {
-  return runFromProposals(
-    { id, model: autoModel, label: "Auto region", source: autoSource, classKey },
-    nuclei.map((nucleus) => ({ points: nucleus.ring, confidence: nucleus.score })),
-  );
-}
-
 export function AutoLayer({
   engine,
   stage,
@@ -123,10 +114,7 @@ export function AutoLayer({
     const id = runId.current;
     if (id === null) return;
     const current = latest.current;
-    const next =
-      found.current.length === 0
-        ? removeRun(current.doc, id)
-        : addRun(current.doc, runOf(id, classKey, found.current));
+    const next = withAutoRun(current.doc, id, classKey, found.current);
     if (next === current.doc) return;
     current.doc = next;
     startTransition(() => current.onDocumentChange(next));
