@@ -9,7 +9,7 @@ export function useStageTabCounts(link: {
   taskId: string | undefined;
   reviewTaskId: string | null;
   slideId: string;
-}): StageTabCounts {
+}): StageTabCounts & { readonly commentsKnown: boolean } {
   const objects = useListReviewObjects(link.reviewTaskId ?? "", link.slideId, {
     query: { enabled: link.reviewTaskId !== null },
   });
@@ -27,5 +27,8 @@ export function useStageTabCounts(link: {
   return {
     objects: objectCount,
     comments: threads.filter((thread) => thread.resolved_at === null).length,
+    commentsKnown:
+      (link.taskId === undefined || !onTask.isPending) &&
+      (link.projectId === undefined || !onSlide.isPending),
   };
 }
