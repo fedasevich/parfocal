@@ -38,5 +38,5 @@ The pool log shows the three claims. The first container was preempted by Modal 
 ## Follow-ups
 
 - Fixed on the branch: `ObjectStore.send` now retries 429, 500, 502, 503 and 504 up to four attempts, waiting 0.5, 1 and 2 s, and still fails after the last attempt or at once on any other error (`packages/py-common/tests/test_object_store_retries.py`).
-- `TODO` after the fix is released and deployed, run one tumor map on `test_065` again and record its time and cost here.
+- Rerun on 2026-11-28 on v0.72.0, started from Run a model by the walk in [2026-11-28-walk-v0.72.0.md](2026-11-28-walk-v0.72.0.md): the `tumor-map` job on `test_065` finished `done` in one claim, 331 of 331 tiles, 546.0 s from created to finished (scoring 448.9 s, storing 84.4 s) and 443.2 GPU seconds. The app shows no cost for it. The day's Modal bill for `parfocal-gpu-pool` grew by $0.1350 between a read 67 s before the run and one 38 s after it, and by $0.2277 eleven minutes after it, shared with other agents. So the map finishes, which the check of 2026-11-24 could not show.
 - `TODO` settle the result set of a job that fails on the claim limit, in a task of its own.
