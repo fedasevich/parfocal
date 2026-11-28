@@ -29,6 +29,8 @@ from parfocal_common.object_store import StorageError
 
 MAX_SLIDES = 200
 SQUARE_MICRONS_PER_SQUARE_MM = 1_000_000
+CELL_MODEL_MPP = 0.25
+CORE_MODEL_PX = 1536
 
 
 class EstimateGap(StrEnum):
@@ -103,6 +105,33 @@ def tissue_mm2(mask: MaskImage, mpp_x: float, mpp_y: float, inside: Inside | Non
     return microns / SQUARE_MICRONS_PER_SQUARE_MM
 
 
+def core_px(mpp: float) -> int:
+    return max(1, round(CORE_MODEL_PX * CELL_MODEL_MPP / mpp))
+
+
+def spans(start: int, core: int, extent: int | None) -> range:
+    first, last = max(0, start) // core, (start + BASE_CELL - 1) // core
+    if extent is not None:
+        last = min(last, (extent - 1) // core)
+    return range(first, last + 1)
+
+
+def planned_tiles(
+    mask: MaskImage, core: int, inside: Inside | None = None, box: Box | None = None
+) -> int:
+    left0, top0 = (box.x, box.y) if box is not None else (0, 0)
+    width, height = (box.width, box.height) if box is not None else (None, None)
+    tiles: set[tuple[int, int]] = set()
+    for top, row in enumerate(mask.cells):
+        for left, value in enumerate(row):
+            if value == 0 or (inside is not None and not inside(left, top)):
+                continue
+            columns = spans(left * BASE_CELL - left0, core, width)
+            rows = spans(top * BASE_CELL - top0, core, height)
+            tiles.update((column, line) for line in rows for column in columns)
+    return len(tiles)
+
+
 def unknown(slide_id: uuid.UUID, because: EstimateGap) -> SlideEstimate:
     return SlideEstimate(
         slide_id=slide_id,
@@ -128,6 +157,7 @@ def estimate_of(
     row: Any,
     measured_minutes: int | None,
     inside: Inside | None = None,
+    box: Box | None = None,
 ) -> SlideEstimate:
     rate = model.projected_seconds_per_mm2
     if rate is None:
@@ -136,18 +166,21 @@ def estimate_of(
         return unknown(slide_id, EstimateGap.NO_SCALE)
     if mask is None:
         return unknown(slide_id, EstimateGap.NO_TISSUE_MASK)
-    area = tissue_mm2(mask, row.mpp_x, row.mpp_y, inside)
+    whole = tissue_mm2(mask, row.mpp_x, row.mpp_y)
+    seconds = rate * whole if measured_minutes is None else measured_minutes * 60
+    area = whole
     if inside is not None:
+        area = tissue_mm2(mask, row.mpp_x, row.mpp_y, inside)
         if area <= 0:
             return unknown(slide_id, EstimateGap.NO_AREA_TISSUE)
-        measured_minutes = None
-    seconds = rate * area if measured_minutes is None else measured_minutes * 60
+        core = core_px(row.mpp_x)
+        seconds *= planned_tiles(mask, core, inside, box) / planned_tiles(mask, core)
     return SlideEstimate(
         slide_id=slide_id,
         tissue_mm2=round(area, 2),
         minutes=max(1, math.ceil(seconds / 60)),
         dollars=round(seconds * L4_DOLLARS_PER_SECOND, 4),
-        projected=measured_minutes is None,
+        projected=measured_minutes is None or inside is not None,
     )
 
 
@@ -221,5 +254,6 @@ async def estimate_model_run(
         if isinstance(inside, EstimateGap):
             found.append(unknown(slide_id, inside))
             continue
-        found.append(estimate_of(slide_id, model, mask, row, measured, inside))
+        drawn = box if area is EstimateArea.BOX else None
+        found.append(estimate_of(slide_id, model, mask, row, measured, inside, drawn))
     return found

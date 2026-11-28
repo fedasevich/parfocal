@@ -1,7 +1,9 @@
 import asyncio
+import math
 import uuid
 from collections.abc import Iterator
 from dataclasses import dataclass
+from types import SimpleNamespace
 from typing import Any
 
 import httpx2
@@ -11,7 +13,9 @@ from db_support import ApiAs, api_as
 from storage_support import TEST_STORAGE
 from workspace_support import join_project, make_project, make_slide, make_workspace, owner
 
-from parfocal_api.model_catalogue import BY_NAME, ModelMakes
+from parfocal_api.model_catalogue import BY_NAME, L4_DOLLARS_PER_SECOND, ModelMakes
+from parfocal_api.model_estimates import Box, core_px, estimate_of, planned_tiles
+from parfocal_api.slide_tissue import MaskImage
 from parfocal_api.tables import Role
 from parfocal_common.ingest import slide_prefix
 from parfocal_common.object_store import ObjectStore, StorageLocation
@@ -162,3 +166,34 @@ def test_tumor_areas_on_a_slide_without_a_tumor_map_say_the_map_is_missing(lab: 
     )
     assert response.status_code == 200, response.text
     assert response.json()[0]["unknown_because"] == "no-tumor-map"
+
+
+def full_mask(side: int) -> MaskImage:
+    return MaskImage(side, side, [bytes([1] * side) for _ in range(side)])
+
+
+def test_an_area_estimate_takes_the_whole_slide_time_per_planned_tile() -> None:
+    model = BY_NAME[MODEL]
+    rate = model.projected_seconds_per_mm2
+    assert rate is not None
+    mask = full_mask(100)
+    row = SimpleNamespace(mpp_x=MPP, mpp_y=MPP)
+    slide = uuid.uuid4()
+    whole = estimate_of(slide, model, mask, row, None)
+    core = core_px(MPP)
+    assert core == 1536
+    assert planned_tiles(mask, core) == 25
+    corner = estimate_of(slide, model, mask, row, None, lambda column, row: column < 4 and row < 4)
+    assert planned_tiles(mask, core, lambda column, row: column < 4 and row < 4) == 1
+    seconds = rate * (whole.tissue_mm2 or 0) / 25
+    assert corner.minutes == max(1, math.ceil(seconds / 60))
+    assert corner.dollars == pytest.approx(seconds * L4_DOLLARS_PER_SECOND, abs=1e-4)
+    assert (corner.dollars or 0) * 25 == pytest.approx(whole.dollars or 0, rel=0.01)
+    assert corner.projected is True
+
+
+def test_a_drawn_box_plans_its_tiles_from_its_own_corner() -> None:
+    mask = full_mask(100)
+    box = Box(1500, 0, 100, 100)
+    assert planned_tiles(mask, 1536, box.touches, box) == 1
+    assert planned_tiles(mask, 1536, box.touches) == 2
