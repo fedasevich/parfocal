@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { ProjectModel, SlideEstimate } from "@parfocal/api-client";
 import { runEstimate } from "../src/screens/jobs/model.ts";
+import { dollars } from "../src/screens/jobs/projected-estimate.ts";
 
 const today = new Date(2026, 9, 15, 14, 30);
 
@@ -102,4 +103,15 @@ test("a slide without a tumor map says to make tumor regions first", () => {
   const shown = runEstimate(priced, [{}], today, [missing], "tumor-areas");
   assert.equal(shown.total, null);
   assert.match(shown.perSlide, /Make tumor regions first/);
+});
+
+test("a cost under one cent says so instead of reading as free", () => {
+  assert.equal(dollars(0.0041), "under $0.01");
+  assert.equal(dollars(0), "under $0.01");
+  assert.equal(dollars(0.01), "$0.01");
+  assert.equal(dollars(0.5448), "$0.54");
+  const tiny = runEstimate(priced, [{}], today, [
+    { slide_id: "t", tissue_mm2: 0.15, minutes: 1, dollars: 0.0041, projected: true },
+  ]);
+  assert.equal(tiny.cost, "under $0.01");
 });
