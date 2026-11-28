@@ -280,6 +280,7 @@ export type JobsState = {
   resumed: "no" | "resumed" | "moved";
   cancelled: string[];
   phase: StartedPhase;
+  settled: boolean;
 };
 
 export const initialJobsState: JobsState = {
@@ -287,6 +288,7 @@ export const initialJobsState: JobsState = {
   resumed: "no",
   cancelled: [],
   phase: "running",
+  settled: false,
 };
 
 const uploadIntoP07 = uuid(8, 4);

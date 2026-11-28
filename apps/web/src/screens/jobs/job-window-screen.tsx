@@ -51,7 +51,7 @@ type JobWindowScreenProps = {
 const parfocalGpu = "Parfocal GPU";
 
 export function JobWindowScreen({ projectId, jobId, onClose }: JobWindowScreenProps) {
-  const job = useMyJobs()?.find((item) => item.id === jobId);
+  const job = useMyJobs().jobs?.find((item) => item.id === jobId);
   const byId = useGetModelRun(projectId, jobId);
   const batchId = okData(byId.data)?.batch_id ?? jobId;
   const runs = okData(

@@ -66,7 +66,16 @@ export const toMyJob = (job: JobRow): MyJob => {
   };
 };
 
-export const toMyJobs = (): MyJob[] => jobsFor(fakeJobsState()).map(toMyJob);
+const settledJob = (job: MyJob): MyJob =>
+  job.status === "done" || job.status === "cancelled" || job.status === "failed"
+    ? job
+    : { ...job, status: "done", percent: 100, minutes_left: null, finished_at: job.created_at };
+
+export const toMyJobs = (): MyJob[] => {
+  const state = fakeJobsState();
+  const jobs = jobsFor(state).map(toMyJob);
+  return state.settled ? jobs.map(settledJob) : jobs;
+};
 
 const stageStatus = (slide: RunSlideSeed, index: number): RunStage["status"] => {
   if (index < slide.at || slide.state === "done") return "done";
@@ -238,6 +247,10 @@ export function jobHandlers(): RequestHandler[] {
     ...hiddenModelHandlers(),
     ...modelEstimateHandlers(),
     getListMyJobsMockHandler(() => toMyJobs()),
+    http.post("*/api/fake/jobs-settled", () => {
+      updateJobsState((state) => ({ ...state, settled: true }));
+      return HttpResponse.json({ settled: true });
+    }),
     http.post("*/api/fake/started-run-phase", async ({ request }) => {
       const body = (await request.json()) as { phase: StartedPhase };
       updateJobsState((state) => ({ ...state, phase: body.phase }));

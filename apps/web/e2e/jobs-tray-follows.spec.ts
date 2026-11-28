@@ -31,3 +31,22 @@ test("the open tray follows a started run from queued to running to done", async
   await expect(tray(page)).not.toContainText("Starting ·", pollTime);
   await expect(tray(page).getByText("Done", { exact: true })).toHaveCount(4, pollTime);
 });
+
+test("with only finished jobs no My jobs request is sent over 40 seconds", async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Jobs, 2 running" })).toBeVisible();
+  await page.evaluate(() =>
+    fetch("http://127.0.0.1:9161/e2e/api/fake/jobs-settled", { method: "POST" }),
+  );
+  await expect(page.getByRole("button", { name: "Jobs, 0 running" })).toBeVisible({
+    timeout: 9_000,
+  });
+  await page.waitForTimeout(1_000);
+  let requests = 0;
+  page.on("request", (request) => {
+    if (new URL(request.url()).pathname === "/api/me/jobs") requests += 1;
+  });
+  await page.waitForTimeout(40_000);
+  expect(requests).toBe(0);
+});

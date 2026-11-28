@@ -3,6 +3,7 @@ import type { MyJob } from "@parfocal/api-client";
 import { JobRow, JobRowLink, JobsButton, JobsTray } from "@parfocal/ui/components/jobs";
 import { Popover, PopoverContent, PopoverTrigger } from "@parfocal/ui/components/popover";
 import { useNavigate } from "@tanstack/react-router";
+import { useEffect } from "react";
 import { now } from "../clock.ts";
 import {
   finishedJobs,
@@ -78,7 +79,11 @@ export function ShellJobs() {
   const { t } = useLingui();
 
   const tray = useJobsTray();
-  const jobs = useMyJobs() ?? [];
+  const { jobs: listed, refresh } = useMyJobs();
+  const jobs = listed ?? [];
+  useEffect(() => {
+    if (tray.open) void refresh();
+  }, [tray.open, refresh]);
   const resume = useResumeJob();
   const goTo = useGoToTarget();
   const navigate = useNavigate();

@@ -3,15 +3,20 @@ import { isFinished } from "../screens/jobs/model.ts";
 import { okData } from "../screens/placeholder.tsx";
 
 export const busyPollMs = 5_000;
-export const idlePollMs = 30_000;
 
-export function myJobsPollMs(jobs: readonly MyJob[] | undefined): number {
-  return jobs?.some((job) => !isFinished(job)) ? busyPollMs : idlePollMs;
+export function myJobsPollMs(jobs: readonly MyJob[] | undefined): number | false {
+  return jobs?.some((job) => !isFinished(job)) ? busyPollMs : false;
 }
 
 export function useMyJobs() {
   const found = useListMyJobs({
-    query: { refetchInterval: (query) => myJobsPollMs(okData(query.state.data)) },
+    query: {
+      staleTime: 0,
+      refetchOnMount: "always",
+      refetchOnWindowFocus: true,
+      refetchIntervalInBackground: false,
+      refetchInterval: (query) => myJobsPollMs(okData(query.state.data)),
+    },
   });
-  return okData(found.data);
+  return { jobs: okData(found.data), refresh: found.refetch };
 }

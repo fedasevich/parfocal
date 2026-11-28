@@ -93,7 +93,7 @@ export function AdminShell({
 
   const me = okData(useGetMe().data);
   const projects = okData(useListProjects().data) ?? [];
-  const jobs = useMyJobs() ?? [];
+  const jobs = useMyJobs().jobs ?? [];
   const overlay = useOverlay();
   const goTo = useGoTo();
   const renderLink = useRouterLink();
