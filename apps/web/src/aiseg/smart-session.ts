@@ -4,6 +4,7 @@ import {
   patchContains,
   type SamClient,
   type SamFrame,
+  type SamPlanePoint,
   samFrame,
   samPixels,
   slideToModel,
@@ -125,6 +126,14 @@ function newDraft(): Draft {
     ring: null,
     confidence: 0,
   };
+}
+
+function centreOf(prompts: SmartPrompts, fallback: SamPlanePoint): SamPlanePoint {
+  if (prompts.box !== null || prompts.points.length < 2) return fallback;
+  const count = prompts.points.length;
+  const x = prompts.points.reduce((sum, point) => sum + point.x, 0) / count;
+  const y = prompts.points.reduce((sum, point) => sum + point.y, 0) / count;
+  return { x, y };
 }
 
 export function createSmartSession(options: SmartSessionOptions): SmartSession {
@@ -252,6 +261,7 @@ export function createSmartSession(options: SmartSessionOptions): SmartSession {
       return;
     }
     settle("thinking");
+    let strayed = false;
     try {
       if (target.patch === null && target.prompts.box === null && target.logits === null) {
         const entry = warmAt(anchor);
@@ -278,7 +288,8 @@ export function createSmartSession(options: SmartSessionOptions): SmartSession {
         target.frame = pending.frame;
       }
       if (target.patch === null) {
-        const read = await options.reader.read({ preset, x: anchor.x, y: anchor.y });
+        const centre = centreOf(target.prompts, anchor);
+        const read = await options.reader.read({ preset, x: centre.x, y: centre.y });
         const { patch } = read;
         if (patch.absent || patch.rgb === null) {
           settle("failed", "This area has no pixels yet");
@@ -290,6 +301,15 @@ export function createSmartSession(options: SmartSessionOptions): SmartSession {
         }
         target.patch = patch;
         target.frame = samFrame(patch);
+        const inside = target.prompts.points.filter((point) => patchContains(patch, point));
+        if (inside.length < target.prompts.points.length) {
+          if (inside.length === 0) {
+            settle("outside", "Outside the area being refined");
+            return;
+          }
+          target.prompts = { ...target.prompts, points: inside };
+          strayed = true;
+        }
         if (mine !== version) return;
       }
       const { patch, frame } = target;
@@ -307,10 +327,9 @@ export function createSmartSession(options: SmartSessionOptions): SmartSession {
       target.logits = best.lowRes;
       target.ring = maskToSlideRing(best, frame, target.prompts);
       target.confidence = Math.max(0, Math.min(1, best.score));
-      settle(
-        target.ring === null ? "failed" : "ready",
-        target.ring === null ? "No outline found" : null,
-      );
+      if (target.ring === null) settle("failed", "No outline found");
+      else if (strayed) settle("outside", "Outside the area being refined");
+      else settle("ready");
     } catch (error) {
       if (mine !== version) return;
       settle("failed", plainFailure(error, "Smart select could not outline that"));
@@ -427,8 +446,13 @@ export function createSmartSession(options: SmartSessionOptions): SmartSession {
     } else {
       const point = { x: press.at.x, y: press.at.y, positive: press.positive };
       if (target.patch !== null && !patchContains(target.patch, point)) {
-        settle("outside", "Outside the area being refined");
-        return false;
+        if (target.prompts.box !== null) {
+          settle("outside", "Outside the area being refined");
+          return false;
+        }
+        target.patch = null;
+        target.frame = null;
+        target.logits = null;
       }
       target.prompts = withPoint(target.prompts, point);
     }
