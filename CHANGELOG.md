@@ -2,6 +2,28 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.74.1 (2026-11-28)
+
+### Fixes
+
+- PROTO-200: Skip a tile with no nuclei without removing a run
+- PROTO-214: Keep only cells inside the run area
+- PROTO-214: Project an area run from the whole slide time per planned tile
+- PROTO-214: Show a cost under one cent as under $0.01
+
+### Docs
+
+- PROTO-224: Log the v0.74.0 deploy
+- TEST-056: Walk v0.73.0
+- TEST-056: Tick four tasks after the v0.73.0 walk
+- PROTO-200: Log the all nuclei decoder publish
+- PROTO-214: Log the walk gap fixes
+
+### Other
+
+- PROTO-200: Merge the empty tile fix
+- PROTO-214: Merge the area run fixes
+
 ## v0.74.0 (2026-11-28)
 
 ### Features
