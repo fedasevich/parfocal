@@ -65,6 +65,21 @@ describe("parseLevelTable", () => {
     assert.equal(parseLevelTable({ levels: TABLE.levels }).micronsPerPixel, null);
   });
 
+  test("says where the pixel size came from and calls a missing one assumed", () => {
+    const scale = (mpp_source: unknown, mpp: number | null = 0.5) =>
+      parseLevelTable({ ...TABLE, scale: { mpp_x: mpp, mpp_y: mpp, mpp_source } }).scaleSource;
+    assert.equal(scale("objective"), "objective");
+    assert.equal(scale("resolution-tag"), "resolution-tag");
+    assert.equal(scale(undefined), "stated");
+    assert.equal(scale("guessed"), "stated");
+    assert.equal(scale(null, null), "assumed");
+    const index = slideIndexFromLevelTable(
+      parseLevelTable({ ...TABLE, scale: { mpp_x: 0.5, mpp_y: 0.5, mpp_source: "objective" } }),
+      "aperio-svs",
+    );
+    assert.equal(index.scaleSource, "objective");
+  });
+
   test("refuses a table without levels or with a bad size", () => {
     assert.throws(() => parseLevelTable({ levels: [] }), LevelTableError);
     assert.throws(() => parseLevelTable("nothing"), LevelTableError);

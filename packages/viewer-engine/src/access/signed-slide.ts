@@ -1,8 +1,10 @@
+import { scaleSourceOf } from "../pixel-source/tiff/scale.ts";
 import { TILE_INDEX_FILE } from "../pixel-source/tile-index.ts";
 import type {
   MicronsPerPixel,
   OpenRequest,
   RestrictedRange,
+  ScaleSource,
   SlideFormatId,
   SlideIndex,
   SlideIndexLevel,
@@ -92,7 +94,14 @@ export interface TiffHeaderFacts {
 export interface LevelTable {
   readonly levels: readonly LevelTableLevel[];
   readonly micronsPerPixel: MicronsPerPixel | null;
+  readonly scaleSource: ScaleSource;
   readonly header: TiffHeaderFacts | null;
+}
+
+const scaleSources: readonly ScaleSource[] = ["stated", "objective", "resolution-tag", "assumed"];
+
+function scaleSourceIn(value: unknown): ScaleSource | undefined {
+  return scaleSources.find((source) => source === value);
 }
 
 function record(value: unknown, what: string): Record<string, unknown> {
@@ -186,9 +195,11 @@ export function parseLevelTable(document: unknown): LevelTable {
   const scale = table["scale"] === undefined ? {} : record(table["scale"], "scale");
   const x = optionalMicrons(scale["mpp_x"]);
   const y = optionalMicrons(scale["mpp_y"]);
+  const micronsPerPixel = x === null || y === null ? null : { x, y };
   return {
     levels,
-    micronsPerPixel: x === null || y === null ? null : { x, y },
+    micronsPerPixel,
+    scaleSource: scaleSourceOf(scaleSourceIn(scale["mpp_source"]), micronsPerPixel),
     header: headerOf(table),
   };
 }
@@ -204,7 +215,9 @@ export function slideIndexFromLevelTable(table: LevelTable, formatId: SlideForma
   return {
     formatId,
     levels,
-    ...(table.micronsPerPixel === null ? {} : { micronsPerPixel: table.micronsPerPixel }),
+    ...(table.micronsPerPixel === null
+      ? {}
+      : { micronsPerPixel: table.micronsPerPixel, scaleSource: table.scaleSource }),
     ...(table.header ?? {}),
   };
 }

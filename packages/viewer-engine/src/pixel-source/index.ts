@@ -17,6 +17,7 @@ export {
   browserTileDecoder,
   nativeAgreementThreshold,
 } from "./tiff/native-jpeg.ts";
+export { readScale, scaleSourceOf } from "./tiff/scale.ts";
 export { openTiffSource } from "./tiff/tiff-source.ts";
 export {
   isAbsentTile,
@@ -48,6 +49,8 @@ export {
   type PixelWindow,
   type Raster,
   type RasterRequest,
+  type ScaleReading,
+  type ScaleSource,
   type SlideFormatId,
   type SlideIndex,
   type SlideIndexLevel,

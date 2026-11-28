@@ -56,6 +56,13 @@ export interface MicronsPerPixel {
   readonly y: number;
 }
 
+export type ScaleSource = "stated" | "objective" | "resolution-tag" | "assumed";
+
+export interface ScaleReading {
+  readonly micronsPerPixel: MicronsPerPixel | null;
+  readonly source: ScaleSource;
+}
+
 export type PixelWindow = readonly [x0: number, y0: number, x1: number, y1: number];
 
 export interface Raster {
@@ -119,6 +126,7 @@ export interface PixelSource {
   readonly levels: readonly PixelLevel[];
   readonly tileSize: { readonly width: number; readonly height: number };
   readonly micronsPerPixel: MicronsPerPixel | null;
+  readonly scaleSource?: ScaleSource;
   readonly photometric: Photometric;
   readonly dtype: PixelDtype;
   readonly channels: readonly ChannelInfo[];
@@ -185,6 +193,7 @@ export interface SlideIndex {
   readonly formatId: SlideFormatId;
   readonly levels?: readonly SlideIndexLevel[];
   readonly micronsPerPixel?: MicronsPerPixel | null;
+  readonly scaleSource?: ScaleSource;
   readonly zarrVersion?: 2 | 3;
   readonly version?: number;
   readonly tileKind?: SlideTileKind;

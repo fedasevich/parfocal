@@ -52,6 +52,7 @@ class SlideImage:
     height: int
     mpp: float | None
     level_count: int | None = None
+    mpp_source: str | None = None
 
     def tissue(self) -> Mask:
         return tissue_cells(self.thumbnail, self.downsample, self.width, self.height)

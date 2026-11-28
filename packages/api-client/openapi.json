@@ -75419,6 +75419,16 @@
         "minLength": 1,
         "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]*$"
       },
+      "MppSource": {
+        "type": "string",
+        "enum": [
+          "stated",
+          "objective",
+          "resolution-tag",
+          "assumed"
+        ],
+        "title": "MppSource"
+      },
       "MultiPolygonGeometry": {
         "properties": {
           "type": {
@@ -77350,6 +77360,21 @@
             "type": "boolean",
             "title": "Scale Assumed",
             "default": false
+          },
+          "scale_source": {
+            "$ref": "#/components/schemas/MppSource",
+            "default": "stated"
+          },
+          "scale_mpp": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scale Mpp"
           },
           "outlines": {
             "items": {

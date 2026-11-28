@@ -24,7 +24,9 @@ import {
 import { argosFocusedPlane } from "../../src/pixel-source/tiff/argos.ts";
 import {
   micronsFromDescription,
+  micronsFromObjective,
   micronsFromPhilipsDescription,
+  micronsFromResolution,
 } from "../../src/pixel-source/tiff/scale.ts";
 import { pixelSourceConformance } from "./conformance.ts";
 import { serve } from "./serve.ts";
@@ -111,6 +113,23 @@ async function absentTiles(source: PixelSource, level: number): Promise<number> 
   }
   return absent;
 }
+
+describe("a scale the file implies when it states none", () => {
+  const aperio = "Aperio Image Library v12.0.15\r\n512x512 [0,0 512x512] (256x256) JPEG/RGB Q=70";
+
+  it("reads ten microns over the objective power", () => {
+    assert.equal(micronsFromDescription(`${aperio}|AppMag = 20`), null);
+    assert.deepEqual(micronsFromObjective(`${aperio}|AppMag = 20`), { x: 0.5, y: 0.5 });
+    assert.equal(micronsFromObjective(aperio), null);
+  });
+
+  it("reads the resolution tag in centimetres and inches and refuses a placeholder", () => {
+    assert.deepEqual(micronsFromResolution([40_000, 1], [40_000, 1], 3), { x: 0.25, y: 0.25 });
+    assert.deepEqual(micronsFromResolution([101_600, 1], [101_600, 1], 2), { x: 0.25, y: 0.25 });
+    assert.equal(micronsFromResolution([10, 1], [10, 1], 3), null);
+    assert.equal(micronsFromResolution([40_000, 1], [40_000, 1], 1), null);
+  });
+});
 
 describe("Philips TIFF scale from the vendor XML", () => {
   const slide = { type: "WSI", spacing: "&quot;0.000226891&quot; &quot;0.000226907&quot;" };

@@ -1,4 +1,10 @@
-import { ApiError, type OutlineTypes, type TypedOutline, typeOutlines } from "@parfocal/api-client";
+import {
+  ApiError,
+  type MppSource,
+  type OutlineTypes,
+  type TypedOutline,
+  typeOutlines,
+} from "@parfocal/api-client";
 import { mayNotBeNucleus } from "@parfocal/ui/lib/not-a-nucleus";
 import { type AnnotationDocument, typeShape } from "../annotations/document.ts";
 import { boundsOf, type OutlineTyping, type Shape } from "../annotations/shapes.ts";
@@ -77,12 +83,21 @@ export type TypingFailure =
   | { readonly reason: "cancelled" }
   | { readonly reason: "refused"; readonly status: number; readonly title: string | null };
 
+export type TypingScaleSource = MppSource;
+
+export function typingScaleSourceOf(answer: OutlineTypes): TypingScaleSource {
+  if (answer.scale_source !== undefined) return answer.scale_source;
+  return answer.scale_assumed === true ? "assumed" : "stated";
+}
+
 export type TypingOutcome =
   | { readonly kind: "nothing" }
   | {
       readonly kind: "typed";
       readonly count: number;
       readonly scaleAssumed: boolean;
+      readonly scaleSource: TypingScaleSource;
+      readonly scaleMpp: number | null;
       readonly apply: (latest: AnnotationDocument) => AnnotationDocument;
     }
   | { readonly kind: "failed"; readonly count: number; readonly failure: TypingFailure };
@@ -185,6 +200,8 @@ export async function typeAccepted(
       kind: "typed",
       count,
       scaleAssumed: answer.scale_assumed === true,
+      scaleSource: typingScaleSourceOf(answer),
+      scaleMpp: answer.scale_mpp ?? null,
       apply: (latest) => withTypings(latest, targets, answer, classOfType),
     };
   } catch (error) {

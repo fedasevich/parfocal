@@ -11,11 +11,13 @@ import tifffile
 from wsidicom import WsiDicom
 from wsidicom.errors import WsiDicomError
 
-from parfocal_common.ingest import Notice
+from parfocal_common.ingest import MppSource, Notice
 from parfocal_ingest.bif_frames import Unplaced, frame_placement
 from parfocal_ingest.identify import Format, Identified, Refusal
 
 USABLE_MPP = 100.0
+GENERIC_TIFF = "generic-tiff"
+MICRONS_PER_RESOLUTION_UNIT = {2: 25_400.0, 3: 10_000.0}
 STANDARD_POWERS = (1.25, 2.5, 5.0, 10.0, 20.0, 40.0)
 ASSOCIATED = frozenset({"Thumbnail", "Label", "Macro", "Map", "Overview", "Probability"})
 APERIO_YCBCR_JPEG2000 = 33003
@@ -84,6 +86,7 @@ class Scale:
     mpp_y: float | None
     objective_power: float | None
     notices: tuple[Notice, ...]
+    mpp_source: MppSource | None = None
 
 
 @dataclass(frozen=True)
@@ -138,22 +141,47 @@ def nearest_power(mpp: float) -> float:
     return min(STANDARD_POWERS, key=lambda power: abs(math.log(power * mpp / 10)))
 
 
-def scale_of(mpp_x: float | None, mpp_y: float | None, power: float | None) -> Scale:
+def usable_pair(
+    mpp_x: float | None, mpp_y: float | None
+) -> tuple[float, float] | tuple[None, None]:
     x, y = usable(mpp_x), usable(mpp_y)
     x, y = x or y, y or x
+    return (x, y) if x is not None and y is not None else (None, None)
+
+
+MPP_NOTICES = {
+    MppSource.OBJECTIVE: Notice.MPP_ESTIMATED,
+    MppSource.RESOLUTION_TAG: Notice.MPP_FROM_RESOLUTION,
+}
+
+
+def scale_of(
+    mpp_x: float | None,
+    mpp_y: float | None,
+    power: float | None,
+    stated: MppSource = MppSource.STATED,
+    resolution: tuple[float | None, float | None] = (None, None),
+) -> Scale:
+    x, y = usable_pair(mpp_x, mpp_y)
+    source: MppSource | None = stated if x is not None else None
     power = power if power is not None and power > 0 else None
+    if x is None and power is not None:
+        x = y = 10 / power
+        source = MppSource.OBJECTIVE
+    if x is None:
+        x, y = usable_pair(*resolution)
+        source = MppSource.RESOLUTION_TAG if x is not None else None
     notices: list[Notice] = []
     if power is None and x is not None and y is not None:
         power = nearest_power(math.sqrt(x * y))
         notices.append(Notice.OBJECTIVE_ESTIMATED)
     elif power is None:
         notices.append(Notice.OBJECTIVE_MISSING)
-    if x is None and power is not None:
-        x = y = 10 / power
-        notices.append(Notice.MPP_ESTIMATED)
-    elif x is None:
+    if source is None:
         notices.append(Notice.MPP_MISSING)
-    return Scale(x, y, power, tuple(notices))
+    elif source in MPP_NOTICES:
+        notices.append(MPP_NOTICES[source])
+    return Scale(x, y, power, tuple(notices), source)
 
 
 def number(value: object) -> float | None:
@@ -263,12 +291,35 @@ def open_slide(path: Path) -> openslide.OpenSlide | None:
         return None
 
 
-def openslide_scale(slide: openslide.OpenSlide) -> Scale:
+def openslide_scale(
+    slide: openslide.OpenSlide, resolution: tuple[float | None, float | None] = (None, None)
+) -> Scale:
     properties = slide.properties
+    generic = properties.get(openslide.PROPERTY_NAME_VENDOR) == GENERIC_TIFF
     return scale_of(
         number(properties.get(openslide.PROPERTY_NAME_MPP_X)),
         number(properties.get(openslide.PROPERTY_NAME_MPP_Y)),
         number(properties.get(openslide.PROPERTY_NAME_OBJECTIVE_POWER)),
+        MppSource.RESOLUTION_TAG if generic else MppSource.STATED,
+        resolution,
+    )
+
+
+def resolution_mpp(value: object, unit: int) -> float | None:
+    microns = MICRONS_PER_RESOLUTION_UNIT.get(unit)
+    if microns is None or not isinstance(value, tuple) or len(value) != 2:
+        return None
+    numerator, denominator = (number(part) for part in value)
+    if not numerator or not denominator:
+        return None
+    return microns * denominator / numerator
+
+
+def resolution_scale(page: tifffile.TiffPage) -> tuple[float | None, float | None]:
+    unit = int(page.tags.valueof("ResolutionUnit", 2))
+    return (
+        resolution_mpp(page.tags.valueof("XResolution"), unit),
+        resolution_mpp(page.tags.valueof("YResolution"), unit),
     )
 
 
@@ -313,6 +364,12 @@ def tiff_pyramid(path: Path, found: Format) -> Pyramid | Refusal:
             stored = [stored_level(level) for level in series.levels]
             planes = plane_count(series)
             ome = ome_scale(tiff, tiff.series.index(series)) if found is Format.OME_TIFF else None
+            keyframe = series.levels[0].keyframe
+            resolution = (
+                resolution_scale(keyframe)
+                if isinstance(keyframe, tifffile.TiffPage)
+                else (None, None)
+            )
     except tifffile.TiffFileError, ValueError, OSError, IndexError:
         return Refusal.DAMAGED_TIFF
     levels, skipped = ladder(stored)
@@ -322,7 +379,7 @@ def tiff_pyramid(path: Path, found: Format) -> Pyramid | Refusal:
     if slide is None:
         return Refusal.UNREADABLE
     with slide:
-        scale = openslide_scale(slide)
+        scale = openslide_scale(slide, resolution)
         if found is Format.VENTANA_BIF:
             refusal = frames_refusal(path, levels[0].index, slide.dimensions)
             if refusal is not None:

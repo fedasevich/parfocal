@@ -12691,10 +12691,21 @@ msgstr "Now"
 msgid "Nuclei"
 msgstr "Nuclei"
 
-#. placeholder {0}: scaleText(proposals.micronsPerPixel)
 #: src/annotations/context-bar.tsx
-msgid "nuclei · {0} µm"
-msgstr "nuclei · {0} µm"
+msgid "nuclei · {microns} µm"
+msgstr "nuclei · {microns} µm"
+
+#: src/annotations/context-bar.tsx
+msgid "nuclei · {microns} µm assumed"
+msgstr "nuclei · {microns} µm assumed"
+
+#: src/annotations/context-bar.tsx
+msgid "nuclei · {microns} µm from objective"
+msgstr "nuclei · {microns} µm from objective"
+
+#: src/annotations/context-bar.tsx
+msgid "nuclei · {microns} µm from resolution tag"
+msgstr "nuclei · {microns} µm from resolution tag"
 
 #: src/screens/viewer-tools/annotate-view.tsx
 msgid "nuclei · 0.25 µm"
@@ -19579,6 +19590,14 @@ msgstr "The slide is still being inspected at its source."
 #: src/annotations/use-proposals.ts
 msgid "The slide states no microns per pixel, so the typer assumed 0.25 µm per pixel."
 msgstr "The slide states no microns per pixel, so the typer assumed 0.25 µm per pixel."
+
+#: src/annotations/use-proposals.ts
+msgid "The slide states no microns per pixel, so the typer used {microns} µm per pixel read from its objective power."
+msgstr "The slide states no microns per pixel, so the typer used {microns} µm per pixel read from its objective power."
+
+#: src/annotations/use-proposals.ts
+msgid "The slide states no microns per pixel, so the typer used {microns} µm per pixel read from its TIFF resolution tag."
+msgstr "The slide states no microns per pixel, so the typer used {microns} µm per pixel read from its TIFF resolution tag."
 
 #: src/viewer/live-top-bar.tsx
 msgid "The slide was not submitted. Nothing was lost."
