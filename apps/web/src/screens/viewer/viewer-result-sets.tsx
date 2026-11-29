@@ -1,8 +1,10 @@
 import { useLingui } from "@lingui/react/macro";
-import type { ResultSet } from "@parfocal/api-client";
+import { type ResultSet, ResultSetDownloadFormat } from "@parfocal/api-client";
 import { ResultSetRows } from "@parfocal/ui/components/visualize";
 import { useNavigate, useRouter } from "@tanstack/react-router";
+import { downloadResultSet } from "../../results/result-set-download.tsx";
 import { destinations } from "../../shell/destinations.ts";
+import { showUndoToast } from "../../shell/undo-toasts.tsx";
 import { formatDayMonth } from "../format.ts";
 import { setColours } from "./layer-views.tsx";
 import { resultSetName } from "./result-set-name.ts";
@@ -33,6 +35,13 @@ export function ViewerResultSets({
   const { t } = useLingui();
   const navigate = useNavigate();
   const router = useRouter();
+  const saveSet = async (setId: string, format: ResultSetDownloadFormat) => {
+    const outcome = await downloadResultSet(setId, format);
+    showUndoToast({
+      message:
+        outcome.state === "saved" ? t`Saved ${outcome.name}` : t`The download could not be made`,
+    });
+  };
   return (
     <ResultSetRows
       onToggle={onToggle}
@@ -58,6 +67,16 @@ export function ViewerResultSets({
                 icon: "slides" as const,
                 label: t`Compare with another set`,
                 onSelect: (): void => goView("models"),
+              },
+              {
+                icon: "download" as const,
+                label: t`Download as GeoJSON`,
+                onSelect: (): void => void saveSet(set.id, ResultSetDownloadFormat.geojson),
+              },
+              {
+                icon: "download" as const,
+                label: t`Download as CSV`,
+                onSelect: (): void => void saveSet(set.id, ResultSetDownloadFormat.csv),
               },
               {
                 icon: "smart" as const,

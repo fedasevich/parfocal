@@ -14,6 +14,7 @@ import {
 import { Icon } from "@parfocal/ui/components/icon";
 import { saveResponse } from "../annotations/slide-export.ts";
 import { showUndoToast } from "../shell/undo-toasts.tsx";
+import { useSetHeatmap } from "./heatmap-layer.tsx";
 
 type DownloadFormat = (typeof ResultSetDownloadFormat)[keyof typeof ResultSetDownloadFormat];
 
@@ -36,8 +37,9 @@ export async function downloadResultSet(
   return { state: "saved", name: await saveResponse(response, `result-set.${format}`) };
 }
 
-function useChoices(set: Pick<ResultSet, "cell_count" | "region_count" | "zone_count">) {
+function useChoices(set: ResultSet): DownloadChoice[] {
   const { t } = useLingui();
+  const heatmap = useSetHeatmap(set) !== undefined;
   const objects = (set.cell_count ?? 0) + set.region_count + set.zone_count;
   const shapes: DownloadChoice[] = [
     {
@@ -51,21 +53,19 @@ function useChoices(set: Pick<ResultSet, "cell_count" | "region_count" | "zone_c
       line: t`One row per object with its centre in slide pixels, class and confidence`,
     },
   ];
-  return [
-    ...(objects > 0 ? shapes : []),
-    {
-      format: ResultSetDownloadFormat.png,
-      label: t`Heatmap PNG`,
-      line: t`The heatmap as a grey image, with its scale in slide pixels written inside`,
-    },
-  ];
+  const image: DownloadChoice = {
+    format: ResultSetDownloadFormat.png,
+    label: t`Heatmap PNG`,
+    line: t`The heatmap as a grey image, with its scale in slide pixels written inside`,
+  };
+  return [...(objects > 0 ? shapes : []), ...(heatmap ? [image] : [])];
 }
 
 export function ResultSetDownloadMenu({
   set,
   compact = false,
 }: {
-  set: Pick<ResultSet, "id" | "name" | "status" | "cell_count" | "region_count" | "zone_count">;
+  set: ResultSet;
   compact?: boolean;
 }) {
   const { t } = useLingui();
@@ -83,7 +83,7 @@ export function ResultSetDownloadMenu({
           : t`The download could not be made`,
     });
   };
-  if (set.status !== "ready") return null;
+  if (set.status !== "ready" || choices.length === 0) return null;
   return (
     <DropdownMenu>
       <DropdownMenuTrigger

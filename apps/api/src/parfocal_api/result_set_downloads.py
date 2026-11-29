@@ -149,8 +149,8 @@ async def region_rows(connection: AsyncConnection, set_id: uuid.UUID) -> list[Re
             result_objects.c.class_index,
             result_objects.c.score,
             func.ST_AsGeoJSON(result_objects.c.geometry).label("shape"),
-            func.ST_X(func.ST_PointOnSurface(result_objects.c.geometry)).label("x"),
-            func.ST_Y(func.ST_PointOnSurface(result_objects.c.geometry)).label("y"),
+            func.ST_X(func.ST_Centroid(result_objects.c.geometry)).label("x"),
+            func.ST_Y(func.ST_Centroid(result_objects.c.geometry)).label("y"),
         )
         .where(result_objects.c.result_set_id == set_id)
         .order_by(result_objects.c.kind, result_objects.c.number)

@@ -7,6 +7,10 @@ const greyPixel = Uint8Array.from(
   (char) => char.charCodeAt(0),
 );
 
+const hasHeatmap = (setId: string) =>
+  (globalThis as { __parfocalFake?: { heatmaps?: Record<string, unknown> } }).__parfocalFake
+    ?.heatmaps?.[setId] !== undefined;
+
 const about = (setId: string) => ({
   model: "Fake model",
   model_version: "1.0",
@@ -58,6 +62,12 @@ export const resultSetDownloadHandlers = (): RequestHandler[] => [
       const format = new URL(request.url).searchParams.get("format") ?? "geojson";
       const setId = params.resultSetId;
       if (format === "png") {
+        if (!hasHeatmap(setId)) {
+          return HttpResponse.json(
+            { type: "no-heatmap", code: "no-heatmap", title: "No heatmap", status: 404 },
+            { status: 404 },
+          );
+        }
         return new HttpResponse(greyPixel, {
           headers: { "Content-Type": "image/png", ...disposition(setId, "png") },
         });

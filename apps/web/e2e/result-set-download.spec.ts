@@ -32,7 +32,7 @@ test("Download on a result set row saves the GeoJSON and the CSV", async ({ page
   expect(table.text.split("\n")[1]).toBe("id,kind,x,y,class,confidence");
 });
 
-test("Download in the viewer saves the heatmap of a result set", async ({ page }) => {
+test("Download in the viewer saves the CSV of a result set", async ({ page }) => {
   test.setTimeout(60_000);
   await page.goto(`/projects/${p07}/slides/${a1}`);
   await expect(page.getByTestId("slide-stage")).toHaveAttribute("data-state", "ready", {
@@ -44,7 +44,8 @@ test("Download in the viewer saves the heatmap of a result set", async ({ page }
     .getByRole("button", { name: /^Download / })
     .first()
     .click();
-  const image = await saved(page, "result-set-download-png");
-  expect(image.name).toMatch(/\.png$/);
-  await expect(page.getByText(`Saved ${image.name}`)).toBeVisible();
+  await expect(page.getByTestId("result-set-download-png")).toHaveCount(0);
+  const table = await saved(page, "result-set-download-csv");
+  expect(table.name).toMatch(/\.csv$/);
+  await expect(page.getByText(`Saved ${table.name}`)).toBeVisible();
 });

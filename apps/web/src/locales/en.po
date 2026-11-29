@@ -7289,6 +7289,14 @@ msgstr "Download {0}"
 msgid "Download all {count} files"
 msgstr "Download all {count} files"
 
+#: src/screens/viewer/viewer-result-sets.tsx
+msgid "Download as CSV"
+msgstr "Download as CSV"
+
+#: src/screens/viewer/viewer-result-sets.tsx
+msgid "Download as GeoJSON"
+msgstr "Download as GeoJSON"
+
 #: src/screens/evaluation/evaluation-screen.tsx
 msgid "Download CSV only"
 msgstr "Download CSV only"
@@ -16279,6 +16287,7 @@ msgstr "Save template"
 #. placeholder {0}: result.name
 #: src/results/result-set-download.tsx
 #: src/screens/dataset/dataset-screen.tsx
+#: src/screens/viewer/viewer-result-sets.tsx
 #: src/viewer/patch-export-dialog.tsx
 #: src/viewer/slide-export-menu.tsx
 msgid "Saved {0}"
@@ -19068,6 +19077,7 @@ msgid "The doubtful cells are seen first, while experts are fresh."
 msgstr "The doubtful cells are seen first, while experts are fresh."
 
 #: src/results/result-set-download.tsx
+#: src/screens/viewer/viewer-result-sets.tsx
 msgid "The download could not be made"
 msgstr "The download could not be made"
 
