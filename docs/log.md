@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-11-29
 
+- PROTO-227 added from the owner's 2026-11-29 look at the app: Add a region the AI missed in guided review turns on and can never be turned off, make it a toggle
 - ONB-014 added from the owner's 2026-11-29 look at the app: setup shows a loader while it creates the 12 sample slides
 - PROTO-226 added from the owner's 2026-11-29 look at the app: Run a model's What to make drops measured numbers, data and prices for one short line on which model is good or weak at what, and the cell model list overflows its right edge
 - TEST-061 ticked: main CI runs 46212158951 on 826b79dd (green after one e2e rerun for the passkey flake) and 46216828244 on 2c0cc959 (green first try) passed in a row. Run stopped here at 95% of the weekly limit by the owner's line to stop by 99%. Left for the owner or a later run: decision 186 (CMU-1.tiff scale) and decision 187 (PROTO-129 overview marker), PROTO-225 (finished run numbers and Auto region quality), PROTO-215 in December, PROTO-217, PROTO-218 and PROTO-223, and the throwaway branches ci-repair-2 and ci-repair-3-bench-10 on GitHub, which wait for the owner's yes to delete.
