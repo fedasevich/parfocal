@@ -2452,6 +2452,9 @@ GET_ROUTES = {
     "getHeatmapGrid": Route(
         Exposure.TENANT, lambda a: f"/api/result-sets/{a.ids['summary_set']}/heatmap/grid"
     ),
+    "downloadResultSet": Route(
+        Exposure.TENANT, lambda a: f"/api/result-sets/{a.ids['summary_set']}/download"
+    ),
     "getLayerGroups": Route(
         Exposure.TENANT, lambda a: f"/api/slides/{a.ids['slide']}/layer-groups"
     ),

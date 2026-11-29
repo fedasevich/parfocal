@@ -843,6 +843,11 @@ msgstr "{0} has {1} left"
 msgid "{0} has admin rights now and can open Admin."
 msgstr "{0} has admin rights now and can open Admin."
 
+#. placeholder {0}: set.name
+#: src/results/result-set-download.tsx
+msgid "{0} has no heatmap"
+msgstr "{0} has no heatmap"
+
 #. placeholder {0}: job.pause.server
 #. placeholder {1}: minutesSince(job.pause.since, today)
 #: src/screens/jobs/job-window-screen.tsx
@@ -5284,6 +5289,10 @@ msgstr "Cell 6 of 12 · AI says \"tumor or immune\""
 msgid "Cell agreement between reviewers"
 msgstr "Cell agreement between reviewers"
 
+#: src/results/result-set-download.tsx
+msgid "Cell and region outlines with class, colour and confidence, which QuPath opens"
+msgstr "Cell and region outlines with class, colour and confidence, which QuPath opens"
+
 #: src/screens/admin/workspace-settings.tsx
 msgid "Cell cases"
 msgstr "Cell cases"
@@ -6690,6 +6699,7 @@ msgstr "Crop"
 msgid "Crop of {objectId}"
 msgstr "Crop of {objectId}"
 
+#: src/results/result-set-download.tsx
 #: src/screens/upload/formats-drawer.tsx
 #: src/screens/viewer/object-table.tsx
 msgid "CSV"
@@ -7265,6 +7275,7 @@ msgstr "down."
 
 #: ../../packages/ui/src/components/icon.tsx
 #: ../../packages/ui/src/components/report-templates.tsx
+#: src/results/result-set-download.tsx
 #: src/screens/dataset/dataset-screen.tsx
 #: src/screens/sign-off/sign-off-screen.tsx
 msgid "Download"
@@ -7272,6 +7283,8 @@ msgstr "Download"
 
 #. placeholder {0}: item.file
 #. placeholder {0}: plural(picked.length, "file")
+#. placeholder {0}: set.name
+#: src/results/result-set-download.tsx
 #: src/screens/evaluation/task-outputs.tsx
 #: src/screens/sign-off/sign-off-screen.tsx
 msgid "Download {0}"
@@ -7280,6 +7293,14 @@ msgstr "Download {0}"
 #: src/screens/evaluation/task-outputs.tsx
 msgid "Download all {count} files"
 msgstr "Download all {count} files"
+
+#: src/screens/viewer/viewer-result-sets.tsx
+msgid "Download as CSV"
+msgstr "Download as CSV"
+
+#: src/screens/viewer/viewer-result-sets.tsx
+msgid "Download as GeoJSON"
+msgstr "Download as GeoJSON"
 
 #: src/screens/evaluation/evaluation-screen.tsx
 msgid "Download CSV only"
@@ -8831,6 +8852,7 @@ msgid "Gave up"
 msgstr "Gave up"
 
 #: src/annotations/slide-export.ts
+#: src/results/result-set-download.tsx
 msgid "GeoJSON"
 msgstr "GeoJSON"
 
@@ -9104,6 +9126,10 @@ msgstr "Heatmap not kept"
 #: src/screens/settings/settings-screen.tsx
 msgid "Heatmap opacity"
 msgstr "Heatmap opacity"
+
+#: src/results/result-set-download.tsx
+msgid "Heatmap PNG"
+msgstr "Heatmap PNG"
 
 #: src/screens/upload/result-problems.tsx
 msgid "Heatmap scale guess"
@@ -13079,6 +13105,10 @@ msgstr "One question for every object. The AI's claim stays hidden."
 msgid "One row per cell with x, y and a class."
 msgstr "One row per cell with x, y and a class."
 
+#: src/results/result-set-download.tsx
+msgid "One row per object with its centre in slide pixels, class and confidence"
+msgstr "One row per object with its centre in slide pixels, class and confidence"
+
 #: src/screens/onboarding/invite-screen.tsx
 msgid "One step, then your first slide opens."
 msgstr "One step, then your first slide opens."
@@ -16257,9 +16287,12 @@ msgstr "Save tasks"
 msgid "Save template"
 msgstr "Save template"
 
+#. placeholder {0}: outcome.name
 #. placeholder {0}: phase.name
 #. placeholder {0}: result.name
+#: src/results/result-set-download.tsx
 #: src/screens/dataset/dataset-screen.tsx
+#: src/screens/viewer/viewer-result-sets.tsx
 #: src/viewer/patch-export-dialog.tsx
 #: src/viewer/slide-export-menu.tsx
 msgid "Saved {0}"
@@ -19068,6 +19101,11 @@ msgstr "The Display tab changes how the slide looks, such as the AI layer, the c
 msgid "The doubtful cells are seen first, while experts are fresh."
 msgstr "The doubtful cells are seen first, while experts are fresh."
 
+#: src/results/result-set-download.tsx
+#: src/screens/viewer/viewer-result-sets.tsx
+msgid "The download could not be made"
+msgstr "The download could not be made"
+
 #: src/screens/clinical-report/report-screen.tsx
 msgid "The draft could not be saved. Try again."
 msgstr "The draft could not be saved. Try again."
@@ -19141,6 +19179,10 @@ msgstr "The full viewer"
 #: src/study/participant-screen.tsx
 msgid "The goal stays at the bottom of the screen while you work."
 msgstr "The goal stays at the bottom of the screen while you work."
+
+#: src/results/result-set-download.tsx
+msgid "The heatmap as a grey image, with its scale in slide pixels written inside"
+msgstr "The heatmap as a grey image, with its scale in slide pixels written inside"
 
 #: ../../packages/ui/src/components/display-panel.tsx
 msgid "The ID tags on the slide"

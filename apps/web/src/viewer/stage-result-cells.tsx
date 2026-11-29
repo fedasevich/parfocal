@@ -22,6 +22,7 @@ import {
 } from "react";
 import { clickSlopScreenPixels } from "../annotations/click-press.ts";
 import { slideAt } from "../annotations/stage-pointer.ts";
+import { ResultSetDownloadMenu } from "../results/result-set-download.tsx";
 import { okData } from "../screens/placeholder.tsx";
 import { shownSetsOf, taskDisplayView } from "../screens/review/display-model.ts";
 import { useDisplayChoice } from "../screens/review/use-display-choice.ts";
@@ -499,11 +500,13 @@ function SetToggles({
   sets,
   shown,
   locked,
+  downloadable = false,
   onToggle,
 }: {
   sets: readonly ResultSet[];
   shown: (id: string) => boolean;
   locked?: string | undefined;
+  downloadable?: boolean;
   onToggle: (id: string) => void;
 }) {
   const { t } = useLingui();
@@ -517,7 +520,7 @@ function SetToggles({
       >
         {sets.map((set) => {
           const on = shown(set.id);
-          return (
+          const toggle = (
             <label
               key={set.id}
               data-testid="result-set-toggle"
@@ -534,6 +537,13 @@ function SetToggles({
                 onCheckedChange={() => onToggle(set.id)}
               />
             </label>
+          );
+          if (!downloadable) return toggle;
+          return (
+            <div key={set.id} className="flex min-w-0 items-center gap-1">
+              {toggle}
+              <ResultSetDownloadMenu set={set} compact />
+            </div>
           );
         })}
         {locked === undefined ? null : (
@@ -601,7 +611,7 @@ function SlideResultSets({
           commentSlide={slideId}
         />
       ))}
-      <SetToggles sets={drawable} shown={isShown} onToggle={toggle} />
+      <SetToggles sets={drawable} shown={isShown} downloadable={!inTask} onToggle={toggle} />
     </>
   );
 }

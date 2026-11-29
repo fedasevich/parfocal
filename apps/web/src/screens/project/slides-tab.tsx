@@ -37,6 +37,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { Fragment, type ReactNode, useState } from "react";
 import { useFormat } from "../../format.ts";
 import { SlideViewers, useProjectViewers } from "../../presence/viewing-now.tsx";
+import { ResultSetDownloadMenu } from "../../results/result-set-download.tsx";
 import { type SlideLinkTarget, slideLink } from "../../shell/slide-link.ts";
 import { otherSetOf } from "../../viewer/result-set-state.ts";
 import { dotJoin } from "../format.ts";
@@ -738,6 +739,7 @@ function ResultSetDetail({ project, slide }: { project: Project; slide: ProjectS
                   <Icon name="slides" />
                   <Trans>Compare</Trans>
                 </Button>
+                <ResultSetDownloadMenu set={set} />
                 <Button
                   size="sm"
                   variant="ghost"
