@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-11-30
 
+- Production: release v0.75.0 deployed by run 46314688971, deploy job passed, browser smoke approved under ADR 0151 (standing approval for production within 30 dollars a month). Ran backfill_cell_crops on Modal main after the deploy, it returned None with no error. Cost TODO, a few CPU minutes.
 - PROTO-236 merged: a slide outside a task opens in Look (pickedModeOf returns Look unless the link says annotate), Find nuclei is mounted in no-task Look on the Objects tab, about 40 specs switch to Annotate through e2e/annotate-switch.ts, and slide-opens-in-look.spec.ts was added. The full web e2e run had three failures (review-shape-edit, result-object-comments and worklist-live) that fail on origin/main 3f4ef0d7 too.
 
 ## 2026-11-29
