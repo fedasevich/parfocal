@@ -20105,6 +20105,10 @@ msgstr "This slide has no pixel size, so areas show in pixels and get no size ca
 msgid "This slide has no pixel size, so lengths and areas show in pixels and areas get no size category."
 msgstr "This slide has no pixel size, so lengths and areas show in pixels and areas get no size category."
 
+#: src/viewer/stage-guided-view.tsx
+msgid "This slide has no pixel size, so this is screen pixels per slide pixel"
+msgstr "This slide has no pixel size, so this is screen pixels per slide pixel"
+
 #: src/viewer/compare-panes.tsx
 msgid "This slide has no tumor map"
 msgstr "This slide has no tumor map"
