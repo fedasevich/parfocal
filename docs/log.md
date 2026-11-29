@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-11-29
 
+- PROTO-129 closed as not reproducible by the owner's decision 187 option B. The owner's 2026-11-20 message had no screenshot and read 'on the same link map is also somehow get's locked to left top corner of square it should probably go to the down right?', which may have meant the map's place, settled by PROTO-131
 - PROTO-232 added from the owner's 2026-11-29 look at the app: a finished review task does not make clear where its report and data files are
 - PROTO-231 added from the owner's 2026-11-29 look at the app: the slide opinion form feels heavy and unclear, show required fields and every option clearly
 - PROTO-229 and PROTO-230 added from the owner's 2026-11-29 look at the app: the guided zoom readout is empty on CMU-1.tiff because the slide has no pixel size, and Submit needs a spinner and must not load the slide again after it is submitted

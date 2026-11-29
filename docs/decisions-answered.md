@@ -2,6 +2,12 @@
 
 Every decision the owner has answered, newest first. Open ones are in [decisions.md](decisions.md).
 
+## Answers of 2026-11-29
+
+You wrote this in decisions.md on 2026-11-28.
+
+- Decision 187 (what to do with the overview map marker that sat in the wrong corner), option B. PROTO-129 (the overview map marker follows the camera on every slide) is closed as not reproducible and reopens if you see it again. Your original message of 2026-11-20 had no screenshot and may have meant where the map sits, which PROTO-131 (every floating part of the viewer stage has a home zone) settled by docking it bottom right.
+
 ## Answers of 2026-11-28
 
 You wrote these in decisions.md on 2026-11-26 and 2026-11-28.

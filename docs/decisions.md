@@ -18,16 +18,6 @@ To answer a question, write your letter after "Your choice:", or leave it empty 
 
 ## Open questions
 
-### 187. What to do with the overview map marker that sat in the wrong corner
-
-PROTO-129 (the overview map marker follows the camera on every slide) still does not reproduce. On 2026-11-28 an agent tried the Viv route at 1512 by 982 and 1440 by 900, with the map in its corner and moved, a deep link with object=T1+ and wheel zoom, and the marker sat exactly on the camera centre every time. Earlier tries on the engine route at four window sizes found the same.
-
-- **A. Send the facts and an agent tries once more**: the exact address from the browser bar, your window size, and a screenshot showing the map. Write them after "Your choice:".
-- B. Close PROTO-129 as not reproducible, and reopen it if you see it again.
-- Other.
-
-Your choice:
-
 ### 186. Whether a slide that states no usable scale borrows one from a twin slide with the same pixels
 
 PROTO-221 (a slide with no stated scale gets one before the typer and Smart select assume 0.25) now reads the scale from the objective power or the TIFF resolution tag and names the source on screen. CMU-1.tiff carries neither: its resolution tag says 10 pixels per centimetre, a placeholder meaning 1000 µm per pixel, so it stays "assumed" at 0.25, while the same scan as CMU-1.svs states about 0.499. On the deployed walk the typer's foreground share on CMU-1.tiff was 0.03 to 0.04 against 0.55 to 0.85 on a scaled slide, so its types there are doubtful.
