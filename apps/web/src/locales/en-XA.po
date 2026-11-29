@@ -3464,6 +3464,10 @@ msgstr ""
 msgid "Add a note"
 msgstr ""
 
+#: ../../packages/ui/src/components/slide-done-card.tsx
+msgid "Add a note if you like"
+msgstr ""
+
 #: src/screens/review/object-card.tsx
 msgid "Add a note, type @ to mention someone"
 msgstr ""
@@ -4216,6 +4220,7 @@ msgstr ""
 msgid "Answer in the preview"
 msgstr ""
 
+#: ../../packages/ui/src/components/slide-done-card.tsx
 #: src/screens/viewer/use-viewer-scene.tsx
 msgid "Answer it"
 msgstr ""
@@ -14627,11 +14632,6 @@ msgstr ""
 msgid "Question"
 msgstr ""
 
-#. placeholder {0}: position + 1
-#: src/screens/viewer/use-viewer-scene.tsx
-msgid "Question {0} is not answered"
-msgstr ""
-
 #. placeholder {0}: step + 1
 #. placeholder {1}: susItems.length
 #: src/shell/survey-prompt.tsx
@@ -15165,6 +15165,11 @@ msgstr ""
 #: src/screens/new-task/check-step.tsx
 #: src/screens/review/first-read.tsx
 msgid "Required"
+msgstr ""
+
+#. placeholder {0}: question.question
+#: src/screens/viewer/use-viewer-scene.tsx
+msgid "Required, not answered: {0}"
 msgstr ""
 
 #: src/screens/evaluation/evaluation-screen.tsx
@@ -18108,6 +18113,10 @@ msgstr ""
 msgid "Still reading, {0} so far"
 msgstr ""
 
+#: ../../packages/ui/src/components/slide-done-card.tsx
+msgid "Still to answer"
+msgstr ""
+
 #: src/app-tour/tour-host.tsx
 msgid "Stop"
 msgstr ""
@@ -18547,6 +18556,10 @@ msgstr ""
 
 #: src/screens/viewer/objects-panel.tsx
 msgid "Tell me when it is ready"
+msgstr ""
+
+#: ../../packages/ui/src/components/slide-done-card.tsx
+msgid "Tell the researcher how good the AI result is on this slide. Answers save as you go. Submit sends them with your decisions."
 msgstr ""
 
 #: src/screens/admin/templates.tsx

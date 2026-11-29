@@ -3466,6 +3466,10 @@ msgstr "Add a layer"
 msgid "Add a note"
 msgstr "Add a note"
 
+#: ../../packages/ui/src/components/slide-done-card.tsx
+msgid "Add a note if you like"
+msgstr "Add a note if you like"
+
 #: src/screens/review/object-card.tsx
 msgid "Add a note, type @ to mention someone"
 msgstr "Add a note, type @ to mention someone"
@@ -4218,6 +4222,7 @@ msgstr "Answer buttons"
 msgid "Answer in the preview"
 msgstr "Answer in the preview"
 
+#: ../../packages/ui/src/components/slide-done-card.tsx
 #: src/screens/viewer/use-viewer-scene.tsx
 msgid "Answer it"
 msgstr "Answer it"
@@ -14636,11 +14641,6 @@ msgstr "Quality"
 msgid "Question"
 msgstr "Question"
 
-#. placeholder {0}: position + 1
-#: src/screens/viewer/use-viewer-scene.tsx
-msgid "Question {0} is not answered"
-msgstr "Question {0} is not answered"
-
 #. placeholder {0}: step + 1
 #. placeholder {1}: susItems.length
 #: src/shell/survey-prompt.tsx
@@ -15175,6 +15175,11 @@ msgstr "Requested by {0}"
 #: src/screens/review/first-read.tsx
 msgid "Required"
 msgstr "Required"
+
+#. placeholder {0}: question.question
+#: src/screens/viewer/use-viewer-scene.tsx
+msgid "Required, not answered: {0}"
+msgstr "Required, not answered: {0}"
 
 #: src/screens/evaluation/evaluation-screen.tsx
 #: src/screens/shared-report/shared-report-screen.tsx
@@ -18117,6 +18122,10 @@ msgstr "Still reading this slide, {0} regions so far"
 msgid "Still reading, {0} so far"
 msgstr "Still reading, {0} so far"
 
+#: ../../packages/ui/src/components/slide-done-card.tsx
+msgid "Still to answer"
+msgstr "Still to answer"
+
 #: src/app-tour/tour-host.tsx
 msgid "Stop"
 msgstr "Stop"
@@ -18557,6 +18566,10 @@ msgstr "Team shows who has open work. Nudge a reviewer who is late, with one pre
 #: src/screens/viewer/objects-panel.tsx
 msgid "Tell me when it is ready"
 msgstr "Tell me when it is ready"
+
+#: ../../packages/ui/src/components/slide-done-card.tsx
+msgid "Tell the researcher how good the AI result is on this slide. Answers save as you go. Submit sends them with your decisions."
+msgstr "Tell the researcher how good the AI result is on this slide. Answers save as you go. Submit sends them with your decisions."
 
 #: src/screens/admin/templates.tsx
 #: src/screens/evaluation/evaluation-screen.tsx

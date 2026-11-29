@@ -11,6 +11,7 @@ import { useState } from "react";
 import { polygonToGeoJson } from "../../annotations/geojson.ts";
 import { closeDraft, type Point, type PolygonDraft } from "../../annotations/polygon-draft.ts";
 import { showUndoToast } from "../../shell/undo-toasts.tsx";
+import { scaleField } from "./guided-blockers.ts";
 import { imageOfKind, stillToSlide } from "./outline-coords.ts";
 import { RedrawLayer } from "./redraw-layer.tsx";
 import type { ReviewSession } from "./review-data.ts";
@@ -48,6 +49,7 @@ export function FirstReadStep({ session }: { session: ReviewSession }) {
       required: question.required ?? false,
       kind: question.kind,
       ...(question.kind === "choice" ? { options: question.options } : {}),
+      ...scaleField(question),
       ...(answers[question.key] ? { answer: answers[question.key] } : {}),
     }));
   const missing = questions.filter((question) => question.required && !question.answer);

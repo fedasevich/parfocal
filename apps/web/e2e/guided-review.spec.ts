@@ -25,7 +25,10 @@ const guided: { scene: string; shows: string | RegExp; slide?: string }[] = [
   { scene: "preset", shows: "Dots, no IDs" },
   { scene: "done", shows: "Slide 8 is done" },
   { scene: "skipped", shows: "6 cells in the sample are still open" },
-  { scene: "required", shows: "Question 1 is not answered." },
+  {
+    scene: "required",
+    shows: "Required, not answered: Is the AI result acceptable for this slide?",
+  },
   { scene: "submitfail", shows: "The review could not be submitted." },
   { scene: "connlost", shows: "Not saved yet. It saves when the connection is back." },
   { scene: "slidefail", shows: "A1 could not be read at 20x and 40x." },

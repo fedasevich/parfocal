@@ -3741,6 +3741,7 @@ export interface ScaleQuestion {
   max?: number;
   min_label?: EndLabel | null;
   max_label?: EndLabel | null;
+  step_labels?: EndLabel[] | null;
 }
 
 export type YesNoQuestionKind = (typeof YesNoQuestionKind)[keyof typeof YesNoQuestionKind];

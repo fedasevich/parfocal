@@ -30,11 +30,14 @@ class ScaleQuestion(QuestionBase):
     max: Annotated[int, Field(ge=1, le=10)] = 5
     min_label: EndLabel | None = None
     max_label: EndLabel | None = None
+    step_labels: list[EndLabel] | None = None
 
     @model_validator(mode="after")
     def ordered(self) -> ScaleQuestion:
         if self.max <= self.min:
             raise ValueError("The top of a scale must be above its bottom")
+        if self.step_labels is not None and len(self.step_labels) != self.max - self.min + 1:
+            raise ValueError("A scale needs one label for each of its steps")
         return self
 
 
@@ -87,6 +90,7 @@ DEFAULT_QUESTIONS: list[Question] = [
         asked="aided",
         min_label="unusable",
         max_label="sign as is",
+        step_labels=["unusable", "poor", "needs edits", "good", "sign as is"],
     ),
     ChoiceQuestion(
         kind="choice",
@@ -130,6 +134,7 @@ READER_STUDY_QUESTIONS: list[Question] = [
         quick=True,
         min_label="guessing",
         max_label="certain",
+        step_labels=["guessing", "unsure", "fairly sure", "sure", "certain"],
     ),
     YesNoQuestion(
         kind="yesno",
@@ -151,6 +156,7 @@ OUTLINE_QUALITY_QUESTIONS: list[Question] = [
         asked="aided",
         min_label="redraw all",
         max_label="use as is",
+        step_labels=["redraw all", "redraw most", "fix some", "small fixes", "use as is"],
     ),
     ChoiceQuestion(
         kind="choice",
