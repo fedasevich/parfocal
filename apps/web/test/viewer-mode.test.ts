@@ -48,11 +48,11 @@ const accessOf = (role: WorkspaceRole, projectRole: ProjectRole, taskKind?: Task
     signedOff: false,
   });
 
-test("with no task an owner or a reviewer opens Annotate and a project viewer opens Look only", () => {
+test("with no task and no chosen mode an editor opens Look with Annotate one switch away and a project viewer opens Look only", () => {
   const cases: readonly [WorkspaceRole, ProjectRole, ViewerMode, number][] = [
-    ["researcher", "owner", "annotate", 2],
-    ["researcher", "reviewer", "annotate", 2],
-    ["reviewer", "reviewer", "annotate", 2],
+    ["researcher", "owner", "look", 2],
+    ["researcher", "reviewer", "look", 2],
+    ["reviewer", "reviewer", "look", 2],
     ["researcher", "viewer", "look", 0],
     ["reviewer", "viewer", "look", 0],
   ];
@@ -60,8 +60,15 @@ test("with no task an owner or a reviewer opens Annotate and a project viewer op
     const rule = viewerModeOf({ ...noTask, access: accessOf(role, projectRole) });
     assert.equal(rule.mode, mode, `${role} as ${projectRole}`);
     assert.equal(rule.choices.length, choices, `${role} as ${projectRole}`);
-    assert.ok(!(mode === "look" && rule.choices.includes("annotate")));
+    assert.equal(rule.choices.includes("annotate"), choices > 0, `${role} as ${projectRole}`);
   }
+});
+
+test("with no task an explicit Annotate in the address still opens Annotate", () => {
+  const rule = viewerModeOf({ ...noTask, chosen: "annotate" });
+  assert.equal(rule.mode, "annotate");
+  assert.equal(rule.workspace, "annotate");
+  assert.deepEqual(rule.choices, ["look", "annotate"]);
 });
 
 test("a project viewer stays in Look even when the address asks for Annotate", () => {
@@ -121,7 +128,7 @@ test("the mode follows the task kind and never the entry point", () => {
   assert.equal(viewerModeOf({ ...review, chosen: "guided" }).mode, "guided");
   assert.equal(viewerModeOf({ ...review, chosen: "cells" }).mode, "cells");
   assert.equal(viewerModeOf({ ...review, chosen: "annotate" }).workspace, "annotate");
-  assert.equal(viewerModeOf({ ...noTask, chosen: "review" }).mode, "annotate");
+  assert.equal(viewerModeOf({ ...noTask, chosen: "review" }).mode, "look");
 });
 
 test("an old workspace value maps to the mode of the same name", () => {

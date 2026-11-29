@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "./a11y.ts";
+import { switchToAnnotate } from "./annotate-switch.ts";
 
 test.setTimeout(90_000);
 
@@ -22,6 +23,7 @@ async function openSlide(page: Page) {
     .click();
   const stage = page.getByTestId("slide-stage");
   await expect(stage).toHaveAttribute("data-state", "ready", { timeout: 15_000 });
+  await switchToAnnotate(page);
   await expect(stage).toHaveAttribute("data-annotations", "loaded");
   return stage;
 }

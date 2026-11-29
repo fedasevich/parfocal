@@ -27,6 +27,10 @@ async function openSlide(page: import("@playwright/test").Page) {
     .click();
   const stage = page.getByTestId("slide-stage");
   await expect(stage).toHaveAttribute("data-state", "ready", { timeout: 15_000 });
+  await expect(stage).toHaveAttribute("data-workspace", "look");
+  await page.getByTestId("mode-switch").getByRole("radio", { name: "Annotate" }).click();
+  await expect(stage).toHaveAttribute("data-workspace", "annotate");
+  await expect(stage).toHaveAttribute("data-state", "ready", { timeout: 15_000 });
   return stage;
 }
 

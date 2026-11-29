@@ -34,6 +34,15 @@ const rows = [
   {
     name: "no task, project owner",
     url: `/projects/${p07}/slides/${a1}`,
+    workspace: "look",
+    tabs: ["Objects", "Display", "Comments"],
+    first: "objects",
+    switch: ["Look", "Annotate"],
+    checked: "Look",
+  },
+  {
+    name: "no task, Annotate chosen",
+    url: `/projects/${p07}/slides/${a1}?mode=annotate`,
     workspace: "annotate",
     tabs: ["Objects", "Display", "Comments"],
     first: "display",
@@ -205,23 +214,21 @@ test("a project viewer opens a slide look only and is never offered Annotate", a
   expect(panel.tabs).toContain(panel.first === "display" ? "Display" : "Objects");
 });
 
-async function landsInAnnotate(page: Page, slideId: string) {
+async function landsInLook(page: Page, slideId: string) {
   await expect(page).toHaveURL(new RegExp(`/projects/${p07}/slides/${slideId}(\\?|$)`));
   expect(page.url()).not.toContain("workspace=");
   expect(page.url()).not.toContain("/live");
   const stage = await ready(page);
-  await expect(stage).toHaveAttribute("data-workspace", "annotate");
+  await expect(stage).toHaveAttribute("data-workspace", "look");
   expect((await panelOf(page)).first).toBe("display");
 }
 
 const a3 = "00000000-0000-4000-8005-000000000003";
 
-test("one slide lands in the same mode from the project row, search and My work", async ({
-  page,
-}) => {
+test("one slide lands in Look from the project row, search and My work", async ({ page }) => {
   await page.goto(`/projects/${p07}`);
   await page.locator(`[data-testid=slide-link][href$="${a3}"]`).click();
-  await landsInAnnotate(page, a3);
+  await landsInLook(page, a3);
   await expect(page.getByTestId("viewer-back")).toHaveText("Project");
   await expect(page.getByTestId("viewer-back")).toHaveAttribute(
     "href",
@@ -234,14 +241,14 @@ test("one slide lands in the same mode from the project row, search and My work"
     .getByRole("button", { name: /^S26-04812 A3/ })
     .first()
     .click();
-  await landsInAnnotate(page, a3);
+  await landsInLook(page, a3);
   await expect(page.getByTestId("viewer-back")).toHaveText("Search");
 
   await page.goto("/my-work?tab=all");
   const mine = page.locator(`[data-testid=slide-link][href$="${a3}"]`);
   await expect(mine).toHaveAttribute("href", `/projects/${p07}/slides/${a3}`);
   await mine.dblclick();
-  await landsInAnnotate(page, a3);
+  await landsInLook(page, a3);
   await expect(page.getByTestId("viewer-back")).toHaveText("My work");
   await page.getByTestId("viewer-back").click();
   await expect(page).toHaveURL(/\/my-work\?tab=all(&|$)/);

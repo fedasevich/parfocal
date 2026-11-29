@@ -1,4 +1,5 @@
 import { expect, test } from "./a11y.ts";
+import { switchToAnnotate } from "./annotate-switch.ts";
 
 const p07 = "00000000-0000-4000-8003-000000000007";
 
@@ -11,6 +12,7 @@ async function openSlide(page: import("@playwright/test").Page) {
     .click();
   const stage = page.getByTestId("slide-stage");
   await expect(stage).toHaveAttribute("data-state", "ready", { timeout: 15_000 });
+  await switchToAnnotate(page);
   await expect(stage).toHaveAttribute("data-annotations", "loaded");
   return stage;
 }

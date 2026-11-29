@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "./a11y.ts";
+import { switchToAnnotate } from "./annotate-switch.ts";
 
 const p07 = "00000000-0000-4000-8003-000000000007";
 
@@ -11,6 +12,7 @@ async function openSmart(page: Page) {
     .click();
   const stage = page.getByTestId("slide-stage");
   await expect(stage).toHaveAttribute("data-state", "ready", { timeout: 15_000 });
+  await switchToAnnotate(page);
   await expect(stage).toHaveAttribute("data-annotations", "loaded");
   const box = (await stage.boundingBox()) ?? { x: 0, y: 0, width: 800, height: 600 };
   const centre = { x: box.x + box.width / 2, y: box.y + box.height / 2 };

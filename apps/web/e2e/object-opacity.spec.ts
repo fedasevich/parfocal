@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "./a11y.ts";
+import { switchToAnnotate } from "./annotate-switch.ts";
 
 test.use({ viewport: { width: 1440, height: 900 } });
 
@@ -136,6 +137,7 @@ test("10% chosen in a review task also fades the plain viewer and Annotate outli
   await page.getByTestId("slide-row").filter({ hasText: "tumor_044" }).click();
   const stage = page.getByTestId("slide-stage");
   await expect(stage).toHaveAttribute("data-state", "ready", { timeout: 25_000 });
+  await switchToAnnotate(page);
   await expect(stage).toHaveAttribute("data-annotations", "loaded");
   const box = (await stage.boundingBox()) ?? { x: 0, y: 0 };
   await page.keyboard.press("r");

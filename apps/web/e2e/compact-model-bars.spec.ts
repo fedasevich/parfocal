@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "./a11y.ts";
+import { switchToAnnotate } from "./annotate-switch.ts";
 import {
   barHeight,
   barRows,
@@ -19,6 +20,7 @@ async function openTool(page: Page, key: "s" | "u", best?: string) {
     .click();
   const stage = page.getByTestId("slide-stage");
   await expect(stage).toHaveAttribute("data-state", "ready", { timeout: 30_000 });
+  await switchToAnnotate(page);
   await expect(stage).toHaveAttribute("data-annotations", "loaded");
   await page.keyboard.press(key);
   await expect(stage).toHaveAttribute("data-tool", key === "s" ? "smart" : "auto");

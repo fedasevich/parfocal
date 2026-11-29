@@ -54,7 +54,7 @@ function pickedModeOf(facts: ModeFacts): ModeRule {
   const edit = facts.access.kind === "edit";
   if (!facts.hasTask) {
     if (!edit) return rule("look", []);
-    return rule(facts.chosen === "look" ? "look" : "annotate", noTaskChoices);
+    return rule(facts.chosen === "annotate" ? "annotate" : "look", noTaskChoices);
   }
   if (facts.taskKind === "annotate") return rule("annotate", []);
   const allowed =

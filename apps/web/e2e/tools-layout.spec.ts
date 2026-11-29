@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "./a11y.ts";
+import { switchToAnnotate } from "./annotate-switch.ts";
 
 test.describe.configure({ timeout: 150_000 });
 
@@ -98,6 +99,7 @@ test("the real slide stage docks its tools and moves the magnification bar to th
     .click();
   const stage = page.getByTestId("slide-stage");
   await expect(stage).toHaveAttribute("data-state", "ready", { timeout: 30_000 });
+  await switchToAnnotate(page);
   await expect(stage).toHaveAttribute("data-tools", "dock");
   const tools = await boxOf(page, '[data-slot="stage-tools"]');
   const magnification = await boxOf(page, '[data-slot="stage-magnification"]');

@@ -953,7 +953,7 @@ function OpenedSlide({
                           slideId={slideId}
                         />
                       )}
-                      {workspace === "annotate" ? (
+                      {workspace === "annotate" || taskId === undefined ? (
                         <RunStreamLayer
                           key={slideId}
                           engine={session.engine}

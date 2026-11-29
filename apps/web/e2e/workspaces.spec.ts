@@ -45,10 +45,21 @@ async function dragAcross(page: Page) {
   await page.mouse.move(box.x + 420, box.y + 360, { steps: 6 });
 }
 
-test("a slide with no task opens in Annotate with the full rail and a marquee on drag", async ({
+test("a slide with no task opens in Look with the short rail and a pan on drag", async ({
   page,
 }) => {
   await openSlide(page);
+  await expect(stage(page)).toHaveAttribute("data-workspace", "look");
+  await expect(stage(page)).toHaveAttribute("data-drag", "pan");
+  await expect(stage(page)).toHaveAttribute("data-tool", "select");
+  await expect(page.locator("button[data-tool]")).toHaveCount(5);
+  await expect(page.locator('button[data-tool="poly"]')).toHaveCount(0);
+});
+
+test("a slide with no task opens in Annotate with the full rail and a marquee when the address says annotate", async ({
+  page,
+}) => {
+  await openSlide(page, "?mode=annotate");
   await expect(stage(page)).toHaveAttribute("data-workspace", "annotate");
   await expect(stage(page)).toHaveAttribute("data-drag", "marquee");
   await expect(stage(page)).toHaveAttribute("data-tool", "select");
@@ -74,7 +85,7 @@ test("a review task opens in Review with the short rail and a pan on drag", asyn
 test("switching modes changes the rail and the drag but leaves the camera and the canvas alone", async ({
   page,
 }) => {
-  await openSlide(page);
+  await openSlide(page, "?mode=annotate");
   await page.getByTestId("magnification-bar").hover();
   await page.getByRole("button", { name: "40×" }).click();
   await page.mouse.move(2, 2);
@@ -101,7 +112,7 @@ test("switching modes changes the rail and the drag but leaves the camera and th
 test("a drag pans in Look and draws a marquee without moving the camera in Annotate", async ({
   page,
 }) => {
-  await openSlide(page);
+  await openSlide(page, "?mode=annotate");
   await page.getByTestId("magnification-bar").hover();
   await page.getByRole("button", { name: "40×" }).click();
   await page.mouse.move(2, 2);

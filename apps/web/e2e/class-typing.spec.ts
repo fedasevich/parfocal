@@ -47,7 +47,7 @@ test("a project without classes says so and links to where classes are added", a
 test("a digit re-classes the selected outline, saves it and keeps it after a reload", async ({
   page,
 }) => {
-  await page.goto(`/projects/${p07}/slides/${tumor044}?as=DH`);
+  await page.goto(`/projects/${p07}/slides/${tumor044}?mode=annotate&as=DH`);
   const stage = await ready(page);
   const box = (await stage.boundingBox()) ?? { x: 0, y: 0 };
   await drawSquare(page, box);

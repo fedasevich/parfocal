@@ -128,6 +128,9 @@ async function openSlide(page: Page) {
   await row.getByRole("button", { name: "Open" }).click();
   const stage = page.getByTestId("slide-stage");
   await expect(stage).toHaveAttribute("data-state", "ready", { timeout: 15_000 });
+  await page.getByTestId("mode-switch").getByRole("radio", { name: "Annotate" }).click();
+  await expect(stage).toHaveAttribute("data-workspace", "annotate");
+  await expect(stage).toHaveAttribute("data-state", "ready", { timeout: 15_000 });
   await expect(page.getByTestId("result-set-layers")).toBeVisible();
   return { stage, slideId: /slides\/([^/?]+)/.exec(page.url())?.[1] ?? "" };
 }

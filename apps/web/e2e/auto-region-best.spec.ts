@@ -1,4 +1,5 @@
 import { expect, test } from "./a11y.ts";
+import { switchToAnnotate } from "./annotate-switch.ts";
 import { pickOutlineModel } from "./outline-model.ts";
 
 const p07 = "00000000-0000-4000-8003-000000000007";
@@ -12,6 +13,7 @@ test("the auto region tool runs once in best quality on one fixture tile", async
     .click();
   const stage = page.getByTestId("slide-stage");
   await expect(stage).toHaveAttribute("data-state", "ready", { timeout: 15_000 });
+  await switchToAnnotate(page);
   await expect(stage).toHaveAttribute("data-annotations", "loaded");
   await page.keyboard.press("u");
   await expect(stage).toHaveAttribute("data-tool", "auto");

@@ -1,5 +1,6 @@
 import type {} from "../src/debug-handle.ts";
 import { expect, type Page, test } from "./a11y.ts";
+import { switchToAnnotate } from "./annotate-switch.ts";
 
 const p07 = "00000000-0000-4000-8003-000000000007";
 const tumor044 = "00000000-0000-4000-8005-000000000005";
@@ -72,6 +73,7 @@ async function openDisplay(page: Page, withRegion = false) {
     .click();
   const stage = page.getByTestId("slide-stage");
   await expect(stage).toHaveAttribute("data-state", "ready", { timeout: 25_000 });
+  await switchToAnnotate(page);
   await expect(stage).toHaveAttribute("data-annotations", "loaded", { timeout: 15_000 });
   await page.getByTestId("stage-inspector").getByRole("tab", { name: "Display" }).click();
   await expect(page.getByTestId("layers-tree")).toBeVisible();

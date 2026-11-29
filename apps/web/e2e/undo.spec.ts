@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "./a11y.ts";
+import { switchToAnnotate } from "./annotate-switch.ts";
 
 const p07 = "00000000-0000-4000-8003-000000000007";
 const slideReady = 25_000;
@@ -19,6 +20,7 @@ async function openSlide(page: Page) {
     .filter({ hasText: "tumor_044" })
     .getByRole("button", { name: "Open" })
     .click();
+  await switchToAnnotate(page);
   return drawn(page);
 }
 
