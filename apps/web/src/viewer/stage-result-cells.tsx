@@ -35,6 +35,7 @@ import { DockCard, dockedCard, useDocked } from "./inspector-slots.tsx";
 import type { ViewerModule } from "./magnification-control.tsx";
 import { type CellRetype, RetypeAiCell } from "./picked-cell-retype.tsx";
 import { cellAt, type PickedCell, pickSlopScreenPixels } from "./result-cell-pick.ts";
+import { chosenAmong, shownByDefault } from "./result-set-state.ts";
 import {
   chunkCells,
   mergeRegions,
@@ -489,6 +490,7 @@ type SetsProps = {
   inTask?: boolean;
   retype?: CellRetype | null;
   focusObject?: string | undefined;
+  chosenSetId?: string | undefined;
 };
 
 type CellFocus = { readonly number: number; readonly claim: () => boolean };
@@ -558,6 +560,7 @@ function SlideResultSets({
   inTask = false,
   retype = null,
   focusObject,
+  chosenSetId,
 }: SetsProps) {
   const claimed = useRef<string | null>(null);
   const number = cellNumberOf(focusObject);
@@ -575,15 +578,14 @@ function SlideResultSets({
           },
     [number, focusObject],
   );
-  const [hidden, setHidden] = useState<ReadonlySet<string>>(new Set());
+  const [toggled, setToggled] = useState<ReadonlyMap<string, boolean>>(new Map());
   const drawable = drawableSets(okData(useListSlideResultSets(slideId).data) ?? [], inTask);
+  const chosen = chosenAmong(drawable, chosenSetId);
+  const isShown = (id: string) => toggled.get(id) ?? shownByDefault(chosen, id);
   const toggle = (id: string) =>
-    setHidden((before) => {
-      const next = new Set(before);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
+    setToggled((before) =>
+      new Map(before).set(id, !(before.get(id) ?? shownByDefault(chosen, id))),
+    );
   return (
     <>
       {drawable.map((set) => (
@@ -593,13 +595,13 @@ function SlideResultSets({
           module={module}
           set={set}
           inTask={inTask}
-          shown={!hidden.has(set.id)}
+          shown={isShown(set.id)}
           retype={retype}
           focus={focus}
           commentSlide={slideId}
         />
       ))}
-      <SetToggles sets={drawable} shown={(id) => !hidden.has(id)} onToggle={toggle} />
+      <SetToggles sets={drawable} shown={isShown} onToggle={toggle} />
     </>
   );
 }

@@ -37,7 +37,8 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { Fragment, type ReactNode, useState } from "react";
 import { useFormat } from "../../format.ts";
 import { SlideViewers, useProjectViewers } from "../../presence/viewing-now.tsx";
-import { slideLink } from "../../shell/slide-link.ts";
+import { type SlideLinkTarget, slideLink } from "../../shell/slide-link.ts";
+import { otherSetOf } from "../../viewer/result-set-state.ts";
 import { dotJoin } from "../format.ts";
 import { failureText as runFailureText } from "../jobs/model.ts";
 import { okData } from "../placeholder.tsx";
@@ -692,7 +693,16 @@ function ResultSetDetail({ project, slide }: { project: Project; slide: ProjectS
   const format = useFormat();
   const navigate = useNavigate();
   const [deleting, setDeleting] = useState<ResultSet | undefined>();
-  const view = () => void navigate(slideLink({ projectId: project.id, slideId: slide.id }));
+  const open = (target: Partial<SlideLinkTarget>) =>
+    void navigate(slideLink({ projectId: project.id, slideId: slide.id, ...target }));
+  const show = (set: ResultSet) => open({ setId: set.id });
+  const compare = (set: ResultSet) =>
+    open({
+      setId: set.id,
+      layout: "compare",
+      withSlideId: slide.id,
+      withSetId: otherSetOf(sets, set.id),
+    });
   return (
     <TableRow>
       <TableCell colSpan={4} className="bg-surf-hl pr-4 pb-3.5 pl-18 whitespace-normal">
@@ -720,11 +730,11 @@ function ResultSetDetail({ project, slide }: { project: Project; slide: ProjectS
                 sub={`added ${format.dateShort(new Date(set.created_at))}`}
               />
               <span className="flex gap-0.5">
-                <Button size="sm" variant="ghost" onClick={view}>
+                <Button size="sm" variant="ghost" onClick={() => show(set)}>
                   <Icon name="eye" />
                   <Trans>Show</Trans>
                 </Button>
-                <Button size="sm" variant="ghost" onClick={view}>
+                <Button size="sm" variant="ghost" onClick={() => compare(set)}>
                   <Icon name="slides" />
                   <Trans>Compare</Trans>
                 </Button>

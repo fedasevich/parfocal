@@ -44,7 +44,7 @@ import {
   layoutOptions,
   panesOf,
 } from "../screens/viewer-tools/compare-layout.ts";
-import { useSlideOutline } from "../screens/viewer-tools/compare-outline.ts";
+import { useSetRegions, useSlideOutline } from "../screens/viewer-tools/compare-outline.ts";
 import {
   carryPoint,
   pointOfScreen,
@@ -81,6 +81,7 @@ export type StageCompare = {
   readonly home: ReactNode;
   readonly panes: ReactNode;
   readonly drawn: boolean;
+  readonly leftSet: string | undefined;
 };
 
 export type CompareInput = {
@@ -89,6 +90,8 @@ export type CompareInput = {
   readonly taskId: string | undefined;
   readonly reviewTaskId: string | null;
   readonly withSlideId: string | undefined;
+  readonly setId?: string | undefined;
+  readonly withSetId?: string | undefined;
   readonly home: ViewerEngine | null;
   readonly onShow: (change: { slideId: string; withSlideId: string | undefined }) => void;
   readonly onClose: () => void;
@@ -200,6 +203,8 @@ export function useCompare(input: CompareInput | null): StageCompare | null {
 
   const reviewTaskId = input?.reviewTaskId ?? undefined;
   const rightOutline = useSlideOutline(reviewTaskId, ids.right, on && outlineOn);
+  const rightSetId = ids.right === slideId ? input?.withSetId : undefined;
+  const rightSetObjects = useSetRegions(rightSetId);
 
   const blinded = useBlindedOn(input?.taskId, slideId);
   const { cursors: liveCursors, send: sendCursor } = useRoomCursors(
@@ -495,6 +500,7 @@ export function useCompare(input: CompareInput | null): StageCompare | null {
         const slide = slideOn(side);
         if (slide === undefined) return <div key={side} data-pane={side} className="bg-canvas" />;
         const outline = side === "right" && outlineOn ? rightOutline : null;
+        const setObjects = side === "right" ? rightSetObjects : null;
         return (
           <CompareStillPane
             key={side}
@@ -502,7 +508,8 @@ export function useCompare(input: CompareInput | null): StageCompare | null {
             slide={slide}
             camera={cameraOfView(link.views[side])}
             rotation={rotationOfView(link.views[side])}
-            objects={outline?.available === true ? outline.objects : null}
+            setId={side === "right" ? rightSetId : undefined}
+            objects={setObjects ?? (outline?.available === true ? outline.objects : null)}
             picking={picking === side}
             pickerSlides={pickerSlides(side)}
             onPicking={(open) => openPicker(open ? side : null)}
@@ -577,5 +584,6 @@ export function useCompare(input: CompareInput | null): StageCompare | null {
     home: homePane,
     panes,
     drawn,
+    leftSet: input.setId,
   };
 }
