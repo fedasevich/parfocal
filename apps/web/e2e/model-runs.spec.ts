@@ -96,18 +96,54 @@ function watchStarts(page: Page) {
   return sent;
 }
 
+test("What to make gives one short line per model and the cell model list fits its box", async ({
+  page,
+}) => {
+  await page.goto(`/projects/${p07}/run-model?scene=menu`);
+  const dialog = runModel(page);
+  await expect(dialog).not.toContainText("Measured");
+  await expect(dialog).not.toContainText("Time and cost follow the tissue");
+  await expect(dialog.getByTestId("suits-tumor-regions")).toHaveText(
+    "Finds tumor in lymph node slides, not tried on other tissue",
+  );
+  await expect(dialog.getByTestId("suits-cell-outlines")).toHaveText(
+    "Best quality, outlines and types every nucleus",
+  );
+  await expect(dialog.locator('[data-testid^="suits-"]')).toHaveCount(2);
+  const list = page.getByRole("listbox", { name: "Models" });
+  const options = list.getByRole("option");
+  await expect(options).toHaveCount(4);
+  await expect(list).not.toContainText("min a slide");
+  await expect(list).not.toContainText("Time and cost");
+  const crowded = await list.evaluate((element) => {
+    const inside = (outer: DOMRect, inner: DOMRect) =>
+      inner.left >= outer.left - 0.5 && inner.right <= outer.right + 0.5;
+    const problems: string[] = [];
+    for (const row of element.querySelectorAll('[role="option"]')) {
+      const rowBox = row.getBoundingClientRect();
+      const cells = [...row.children].map((cell) => ({
+        text: cell.textContent ?? "",
+        box: cell.getBoundingClientRect(),
+        spills: cell.scrollWidth > cell.clientWidth + 1,
+      }));
+      for (const [index, cell] of cells.entries()) {
+        if (!inside(rowBox, cell.box) || cell.spills) problems.push(`spills: ${cell.text}`);
+        const next = cells[index + 1];
+        if (next && cell.box.right > next.box.left + 0.5) problems.push(`overlaps: ${cell.text}`);
+      }
+      if (!inside(element.getBoundingClientRect(), rowBox)) problems.push("row outside the list");
+    }
+    return problems;
+  });
+  expect(crowded).toEqual([]);
+});
+
 test("Cell outlines alone starts a run with typer null and says what it saves", async ({
   page,
 }) => {
   const sent = watchStarts(page);
   await page.goto(`/projects/${p07}/run-model?scene=pick`);
   const dialog = runModel(page);
-  await expect(dialog.getByTestId("evidence-cell-types")).toContainText(
-    "On PanNuke test split, 12,928 nuclei",
-  );
-  await expect(dialog.getByTestId("evidence-tumor-regions")).toContainText(
-    "FROC 0.722 and Dice 0.899 at 0.5, lymph node only",
-  );
   await dialog.getByRole("checkbox", { name: "Cell types" }).click();
   await expect(dialog.getByRole("checkbox", { name: "Cell outlines" })).toBeChecked();
   await expect(dialog.getByTestId("typing-saves")).toContainText("an estimated 4 to 9 percent");
@@ -129,8 +165,8 @@ test("Cell outlines offers InstanSeg, which starts an untyped run", async ({ pag
     .getByRole("listbox", { name: "Models" })
     .getByRole("option", { name: /InstanSeg/ })
     .click();
-  await expect(dialog.getByTestId("evidence-cell-outlines")).toContainText(
-    "On CryoNuSeg, 30 frozen-section images held out from its training",
+  await expect(dialog.getByTestId("suits-cell-outlines")).toHaveText(
+    "Fast, outlines only, no types",
   );
   const types = dialog.getByRole("checkbox", { name: "Cell types" });
   await expect(types).toBeDisabled();

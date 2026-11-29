@@ -8,9 +8,9 @@ import { useId, useState } from "react";
 import { modelGroups } from "./run-model-parts.ts";
 import {
   cellModels,
-  evidenceText,
   type OutputChoice,
   type OutputPicks,
+  suitsText,
   toggled,
   tumorModels,
   typesCells,
@@ -82,9 +82,11 @@ function OutputRow({
       </label>
       <div className="col-start-2 grid gap-1.5">
         {children}
-        <small className="text-caption text-fg-dim" data-testid={`evidence-${output}`}>
-          {evidenceText(model, output)}
-        </small>
+        {output === "cell-types" ? null : (
+          <small className="text-caption text-fg-dim" data-testid={`suits-${output}`}>
+            {suitsText(model, output)}
+          </small>
+        )}
       </div>
     </div>
   );
