@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-11-29
 
+- PROTO-227 merged: Add a region the AI missed is a toggle in guided review (pressed look, aria-pressed), and pressing it again, Escape or saving the region returns to the select tool. The cells strip no longer closes on an Escape that turns drawing off. add-missed.spec.ts covers the region and cell cases on the fake API
 - PROTO-232 merged: a Signed off review task's row has Report (PDF) and Data files (four files, each described, or all at once), and Evaluation splits Report from Data files under the same names. No new API route. task-outputs.spec.ts and evaluation-report.spec.ts pass on the fake API
 - PROTO-235 merged and ticked: slide annotation create, change, delete, restore and bulk save outside a task are audited as annotation.created, annotation.changed, annotation.deleted and annotation.restored, with no migration since audit_events.action has no check constraint. test_annotation_audit.py passes
 - PROTO-226 merged: Run a model's What to make shows one short suits line per model instead of Measured text, and the cell model list drops the time and cost column so every row fits. The API's measured data is unchanged
