@@ -2,6 +2,8 @@ import { useLingui } from "@lingui/react/macro";
 import type { ReviewObject } from "@parfocal/api-client";
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { actionOf } from "../keys/actions.ts";
+import { escLayer } from "../keys/esc-ladder.ts";
+import { useEscRegistry } from "../keys/esc-owner.tsx";
 import { useBindings } from "../keys/personal-keys.ts";
 import { type Fired, isTyping } from "../keys/registry.ts";
 import { useHotkeys } from "../keys/use-hotkeys.ts";
@@ -44,6 +46,7 @@ export function StageCellsGrid({
   onClose: () => void;
 }) {
   const { t } = useLingui();
+  const escRegistry = useEscRegistry();
   const [folded, setFolded] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const cells = useMemo(() => cellsInTissueOrder<ReviewObject>(session.objects), [session.objects]);
@@ -104,6 +107,7 @@ export function StageCellsGrid({
     if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
     if (isTyping(event.target) || inLayer()) return;
     if (event.key === "Escape") {
+      if (escRegistry !== null && escLayer(escRegistry.state()) !== null) return;
       if (confirming) setConfirming(false);
       else onClose();
     } else if (event.key === "Enter" && confirming) {

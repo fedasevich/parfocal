@@ -149,7 +149,7 @@ export {
   toSlideCoverage,
   toSlideTissue,
 } from "./coverage-handlers.ts";
-export { resetCreatedRecords } from "./create-handlers.ts";
+export { resetCreatedRecords, setFakeSampleDelay } from "./create-handlers.ts";
 export { type DraftOperation, draftHandlers, draftOperations } from "./draft-handlers.ts";
 export { forgetFakeSignIn, markFakeSignIn } from "./fresh-sign-in.ts";
 export { toProjectModels } from "./job-handlers.ts";

@@ -45,6 +45,8 @@ export type StageSession = {
   readonly module: ViewerModule;
   readonly overview: (signal?: AbortSignal, wantedWidth?: number) => Promise<SlideOverview | null>;
   readonly armTool: (tool: string) => void;
+  readonly releaseTool: () => void;
+  readonly tool: string;
   readonly route: VivRoute | null;
   readonly stage: HTMLElement | null;
 };

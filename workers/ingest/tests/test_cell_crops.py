@@ -5,12 +5,14 @@ import uuid
 from pathlib import Path
 from typing import cast
 
+import numpy as np
 import openslide
 import pytest
 import tifffile
 from fixture_support import fixture_path
 from PIL import Image
 
+from parfocal_api.showcase_results import SAMPLE_CELL_SLIDE
 from parfocal_common.cell_crops import CROP_SIDE, crop_folder, crop_key
 from parfocal_common.ingest import original_key
 from parfocal_common.object_store import ObjectStore, StorageError
@@ -19,12 +21,16 @@ from parfocal_ingest.cell_crops import (
     MISSING,
     NONE,
     PRESENT,
+    UNCALIBRATED_CROP_PIXELS,
     UNREADABLE,
     Spot,
     chosen,
     crop_slide,
     cut_from,
 )
+from parfocal_ingest.identify import identify
+from parfocal_ingest.patch_service import PatchService, UncalibratedError
+from parfocal_ingest.pyramid import Pyramid, read_pyramid
 
 SVS = "CMU-1-Small-Region.svs"
 TENANT = uuid.UUID(int=3)
@@ -143,3 +149,58 @@ async def test_other_storage_errors_still_reach_the_job(tmp_path: Path) -> None:
         await crop_slide(
             cast("ObjectStore", Down()), TENANT, SLIDE_ID, KEY, [spot(1, 0, 9)], tmp_path
         )
+
+
+def uncalibrated_slide(path: Path) -> Path:
+    pixels = np.full((768, 1024, 3), 255, np.uint8)
+    pixels[376:424, 276:324] = 0
+    pixels[380:420, 680:720] = 0
+    tifffile.imwrite(path, pixels, tile=(256, 256), photometric="rgb", compression="zlib")
+    return path
+
+
+def test_a_slide_without_a_pixel_size_is_cut_as_a_fixed_box_of_level_0_pixels(
+    tmp_path: Path,
+) -> None:
+    slide = uncalibrated_slide(tmp_path / "plain.tiff")
+    with pytest.raises(UncalibratedError):
+        PatchService().patch(slide, 300.0, 400.0)
+    out = tmp_path / "out"
+    out.mkdir()
+    assert UNCALIBRATED_CROP_PIXELS == 48
+    made = cut_from(slide, [[1, 300.0, 400.0], [2, 700.0, 400.0]], out)
+    assert made == 2
+    filled = np.asarray(Image.open(out / "1.jpg").convert("L"))
+    assert filled.shape == (CROP_SIDE, CROP_SIDE)
+    assert filled.max() < 64
+    framed = np.asarray(Image.open(out / "2.jpg").convert("L"))
+    assert framed[CROP_SIDE // 2, CROP_SIDE // 2] < 64
+    assert min(framed[0, 0], framed[0, -1], framed[-1, 0], framed[-1, -1]) > 192
+
+
+async def test_an_uncalibrated_slide_gets_its_crops_stored(tmp_path: Path) -> None:
+    slide = uncalibrated_slide(tmp_path / "plain.tiff")
+    work = tmp_path / "work"
+    work.mkdir()
+
+    class Plain(Store):
+        async def download(self, key: str, target: Path) -> None:
+            await asyncio.to_thread(shutil.copyfile, slide, target)
+
+    store = Plain()
+    picked = [Spot(1, 300.0, 400.0, 0, 9), Spot(2, 700.0, 400.0, 1, 9)]
+    state = await crop_slide(cast("ObjectStore", store), TENANT, SLIDE_ID, KEY, picked, work)
+    assert state == CUT
+    assert sorted(store.objects) == sorted(crop_key(TENANT, SLIDE_ID, n) for n in (1, 2))
+
+
+@pytest.mark.parametrize(
+    ("label", "calibrated"), [(SAMPLE_CELL_SLIDE, True), ("CMU-1.tiff", False)]
+)
+def test_the_sample_cell_slide_has_a_pixel_size(label: str, calibrated: bool) -> None:
+    path = fixture_path(label)
+    with path.open("rb") as handle:
+        found = identify(handle, path.name)
+    pyramid = read_pyramid(path, found)
+    assert isinstance(pyramid, Pyramid)
+    assert (pyramid.scale.mpp_x is not None) is calibrated
