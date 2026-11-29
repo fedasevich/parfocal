@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-11-29
 
+- PROTO-228 merged: the sample's 40 cells moved to CMU-1-JP2K-33005.svs (40 of 40 centres on nuclei, docs/results/2026-11-29-sample-cells-on-a-calibrated-slide.md), the crop cutter cuts a 48 pixel level 0 box on slides with no pixel size, and a crop that answers 404 shows a remembered placeholder instead of a broken image
 - PROTO-227 merged: Add a region the AI missed is a toggle in guided review (pressed look, aria-pressed), and pressing it again, Escape or saving the region returns to the select tool. The cells strip no longer closes on an Escape that turns drawing off. add-missed.spec.ts covers the region and cell cases on the fake API
 - PROTO-232 merged: a Signed off review task's row has Report (PDF) and Data files (four files, each described, or all at once), and Evaluation splits Report from Data files under the same names. No new API route. task-outputs.spec.ts and evaluation-report.spec.ts pass on the fake API
 - PROTO-235 merged and ticked: slide annotation create, change, delete, restore and bulk save outside a task are audited as annotation.created, annotation.changed, annotation.deleted and annotation.restored, with no migration since audit_events.action has no check constraint. test_annotation_audit.py passes
