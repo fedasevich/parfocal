@@ -69,12 +69,25 @@ export function toggled(picks: OutputPicks, choice: OutputChoice, on: boolean): 
   return { ...picks, tumor: on };
 }
 
-export function evidenceText(model: ProjectModel | undefined, output: ModelOutput): string {
-  const found = model?.outputs?.find((item) => item.output === output);
-  if (!found?.measured) return "Not measured";
-  return found.data
-    ? `Measured: ${found.measured}. On ${found.data}.`
-    : `Measured: ${found.measured}.`;
+const suitsLines: Record<string, Partial<Record<ModelOutput, string>>> = {
+  "camelyon-tumor": {
+    "tumor-regions": "Finds tumor in lymph node slides, not tried on other tissue",
+  },
+  "pathosam-hovernext": {
+    "cell-outlines": "Best quality, outlines and types every nucleus",
+  },
+  instanseg: {
+    "cell-outlines": "Fast, outlines only, no types",
+  },
+  hovernet: {
+    "cell-outlines": "Outlines and types cells, not tried on our slides yet",
+  },
+};
+
+export function suitsText(model: ProjectModel | undefined, output: ModelOutput): string {
+  if (model === undefined) return "";
+  if (model.host === "lab") return model.description;
+  return suitsLines[model.name]?.[output] ?? model.description;
 }
 
 const reference = (model: ProjectModel): ModelReference => ({

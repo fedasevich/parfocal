@@ -4,10 +4,10 @@ import type { ProjectModel } from "@parfocal/api-client";
 import {
   areaBlockers,
   cellModels,
-  evidenceText,
   outputBlockers,
   plannedRuns,
   startingPicks,
+  suitsText,
   takesTumorAreas,
   toggled,
   tumorModels,
@@ -128,10 +128,16 @@ test("InstanSeg is a second served model for cell outlines and runs untyped", ()
   assert.equal(runs[0]?.what, "Cell outlines");
 });
 
-test("each output says what was measured on which data, or that nothing was", () => {
-  assert.equal(evidenceText(sam, "cell-types"), "Measured: 83.0% typed right. On PanNuke.");
-  assert.equal(evidenceText(cam, "tumor-regions"), "Not measured");
-  assert.equal(evidenceText(lab, "cell-outlines"), "Not measured");
+test("each output gives one short line on what its model suits, never a measured number", () => {
+  const instanseg = model({ id: "ins", name: "instanseg", description: "Outlined, untyped" });
+  assert.equal(suitsText(sam, "cell-outlines"), "Best quality, outlines and types every nucleus");
+  assert.equal(suitsText(instanseg, "cell-outlines"), "Fast, outlines only, no types");
+  assert.equal(
+    suitsText(cam, "tumor-regions"),
+    "Finds tumor in lymph node slides, not tried on other tissue",
+  );
+  assert.equal(suitsText(lab, "cell-outlines"), lab.description);
+  assert.equal(suitsText(undefined, "cell-outlines"), "");
 });
 
 test("nothing ticked or an unserved pick blocks the run", () => {

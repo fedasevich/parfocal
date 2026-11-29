@@ -312,6 +312,7 @@ type ObjectCardProps = {
   onCancelRedraw: () => void;
   drawingMissed?: boolean;
   onAddMissed?: (() => void) | undefined;
+  addingMissed?: boolean;
 };
 
 export function ObjectCard({
@@ -345,6 +346,7 @@ export function ObjectCard({
   onCancelRedraw,
   drawingMissed = false,
   onAddMissed,
+  addingMissed = false,
 }: ObjectCardProps) {
   const { t } = useLingui();
   const head = (
@@ -518,7 +520,13 @@ export function ObjectCard({
       {coach}
       {history}
       {readOnly || onAddMissed === undefined ? null : (
-        <Button className="w-fit" disabled={disabled} onClick={onAddMissed}>
+        <Button
+          className="w-fit"
+          variant={addingMissed ? "selected" : "secondary"}
+          aria-pressed={addingMissed}
+          disabled={disabled}
+          onClick={onAddMissed}
+        >
           <Icon name="poly" />
           <AddMissedLabel object={object} />
         </Button>
