@@ -7665,6 +7665,16 @@ The approved prototype moves from the two HTML artifacts into `apps/web` and `pa
   Done when an API test downloads each format for a seeded cell set and a region set and reads them back with the expected counts, a browser spec on the fake API downloads from the result set row and from the viewer, and the deployed 2,428 cell set on CMU-1-Small-Region.svs downloads and opens in QuPath or a GeoJSON reader, recorded in a result file.
   Depends on nothing. Size: M.
 
+- [ ] PROTO-234 · Show opens the chosen result set and Compare opens the compare layout
+  Found by Fable's 2026-11-29 consult on the viewer outside tasks: on a result set row of the project's Slides tab, Show and Compare call the same view function as Open (apps/web/src/screens/project/slides-tab.tsx, view at line 695), which passes no result set and no compare layout, so all three buttons do the same thing. Make Show open the slide with that result set selected and Compare open the compare layout with it in one pane, through apps/web/src/shell/slide-link.ts and apps/web/src/viewer/result-set-state.ts.
+  Done when a browser spec on the fake API clicks Show and finds that result set selected, clicks Compare and finds two panes with it in one, and the deployed Slides tab does the same.
+  Depends on nothing. Size: S.
+
+- [ ] PROTO-235 · Drawings saved on a slide outside a task are audited
+  Found by Fable's 2026-11-29 consult on the viewer outside tasks: a slide opened outside a task saves drawings and rulers as slide annotations with no task (annotationTransport in apps/web/src/annotations/use-saved-annotations.ts), and apps/api/src/parfocal_api/annotations.py writes version rows but no audit entry for them, while task work and model runs are audited. Audit create, change and delete of these annotations with the same audit names style as the rest.
+  Done when a database test creates, changes and deletes a slide annotation outside a task and finds one audit row for each.
+  Depends on nothing. Size: S.
+
 - [x] EXP-018 · The moderator prepares a participant project from the console for the code the page shows
   The deployed walk of v0.46.0 found that the participant page makes a random code, while EXP-016 seeds a project for a code given on the command line, so no project matches and Start task stays disabled with no reason while the page calls /api/projects//review-tasks. The local seed command also needs a Neon key, and the one in ~/.config/parfocal is scoped to a deleted project. Let the moderator type or accept the code in the console and press Prepare the participant, which seeds the project on the server, in the Modal seed function as OPS-039 does, and needs admin rights, so nobody needs local database keys. The participant page finds its project by code, and Start task says why it is off when there is none.
   Done when an API test seeds and removes a participant project through the new route, a Playwright spec on the fake API prepares a participant and starts task 1, and a deployed dry run as one code goes from Prepare to the thank-you page, recorded in a result file.
