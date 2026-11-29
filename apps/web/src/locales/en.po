@@ -3479,6 +3479,10 @@ msgstr "Add a layer"
 msgid "Add a note"
 msgstr "Add a note"
 
+#: ../../packages/ui/src/components/slide-done-card.tsx
+msgid "Add a note if you like"
+msgstr "Add a note if you like"
+
 #: src/screens/review/object-card.tsx
 msgid "Add a note, type @ to mention someone"
 msgstr "Add a note, type @ to mention someone"
@@ -4231,6 +4235,7 @@ msgstr "Answer buttons"
 msgid "Answer in the preview"
 msgstr "Answer in the preview"
 
+#: ../../packages/ui/src/components/slide-done-card.tsx
 #: src/screens/viewer/use-viewer-scene.tsx
 msgid "Answer it"
 msgstr "Answer it"
@@ -4620,7 +4625,7 @@ msgstr "Back to my work"
 #: src/screens/clinical-report/cosign-screen.tsx
 #: src/screens/disagreements/adjudicator-view.tsx
 #: src/screens/review/guided-review.tsx
-#: src/screens/review/slide-submitted.tsx
+#: src/screens/review/next-slide-card.tsx
 #: src/screens/viewer/viewer-notices.tsx
 #: src/viewer/narrow-screen-gate.tsx
 #: src/viewer/stage-issue-cards.tsx
@@ -13326,7 +13331,7 @@ msgid "Open Settings"
 msgstr "Open Settings"
 
 #. placeholder {0}: position + 1
-#: src/screens/review/slide-submitted.tsx
+#: src/screens/review/next-slide-card.tsx
 msgid "Open slide {0}"
 msgstr "Open slide {0}"
 
@@ -13496,7 +13501,7 @@ msgstr "Opens a project without a project role. Clinical projects open only with
 msgid "Opens after step {0}"
 msgstr "Opens after step {0}"
 
-#: src/screens/review/slide-submitted.tsx
+#: src/screens/review/next-slide-card.tsx
 msgid "Opens by itself in {left} s. Your review can be changed until sign-off."
 msgstr "Opens by itself in {left} s. Your review can be changed until sign-off."
 
@@ -14722,11 +14727,6 @@ msgstr "Quality"
 msgid "Question"
 msgstr "Question"
 
-#. placeholder {0}: position + 1
-#: src/screens/viewer/use-viewer-scene.tsx
-msgid "Question {0} is not answered"
-msgstr "Question {0} is not answered"
-
 #. placeholder {0}: step + 1
 #. placeholder {1}: susItems.length
 #: src/shell/survey-prompt.tsx
@@ -15263,6 +15263,11 @@ msgstr "Requested by {0}"
 #: src/screens/review/first-read.tsx
 msgid "Required"
 msgstr "Required"
+
+#. placeholder {0}: question.question
+#: src/screens/viewer/use-viewer-scene.tsx
+msgid "Required, not answered: {0}"
+msgstr "Required, not answered: {0}"
 
 #: src/screens/evaluation/evaluation-screen.tsx
 #: src/screens/shared-report/shared-report-screen.tsx
@@ -16880,6 +16885,10 @@ msgstr "Setup steps"
 msgid "SHA-256 {0}, {1}"
 msgstr "SHA-256 {0}, {1}"
 
+#: src/annotations/layers-panel.tsx
+msgid "Shapes drawn here are shared with everyone on the project. They are not training data. Start a task to make training data."
+msgstr "Shapes drawn here are shared with everyone on the project. They are not training data. Start a task to make training data."
+
 #: ../../packages/ui/src/components/icon.tsx
 #: ../../packages/ui/src/components/report-editor-pages.tsx
 msgid "Share"
@@ -17590,7 +17599,7 @@ msgstr "Slide {position} of {0}"
 msgid "Slide {position} of {total}. Submit opens the next one"
 msgstr "Slide {position} of {total}. Submit opens the next one"
 
-#: src/screens/review/slide-submitted.tsx
+#: src/screens/review/next-slide-card.tsx
 msgid "Slide {position} submitted"
 msgstr "Slide {position} submitted"
 
@@ -17638,6 +17647,14 @@ msgstr "Slide for the {0} side"
 #: src/screens/upload/live-wizard.tsx
 msgid "Slide ID inside only"
 msgstr "Slide ID inside only"
+
+#: src/annotations/layers-panel.tsx
+msgid "Slide notes, shared with the project, not training data"
+msgstr "Slide notes, shared with the project, not training data"
+
+#: src/viewer/slide-export-menu.tsx
+msgid "Slide notes, shared with the project. These files are not a signed off dataset."
+msgstr "Slide notes, shared with the project. These files are not a signed off dataset."
 
 #: src/screens/home/home-screen.tsx
 msgid "slides"
@@ -18145,7 +18162,7 @@ msgstr "stays after an answer"
 msgid "Stays for"
 msgstr "Stays for"
 
-#: src/screens/review/slide-submitted.tsx
+#: src/screens/review/next-slide-card.tsx
 msgid "Stays open until you pick. Your review can be changed until sign-off."
 msgstr "Stays open until you pick. Your review can be changed until sign-off."
 
@@ -18215,6 +18232,10 @@ msgstr "Still reading this slide, {0} regions so far"
 #: ../../packages/ui/src/components/analysis-cards.tsx
 msgid "Still reading, {0} so far"
 msgstr "Still reading, {0} so far"
+
+#: ../../packages/ui/src/components/slide-done-card.tsx
+msgid "Still to answer"
+msgstr "Still to answer"
 
 #: src/app-tour/tour-host.tsx
 msgid "Stop"
@@ -18656,6 +18677,10 @@ msgstr "Team shows who has open work. Nudge a reviewer who is late, with one pre
 #: src/screens/viewer/objects-panel.tsx
 msgid "Tell me when it is ready"
 msgstr "Tell me when it is ready"
+
+#: ../../packages/ui/src/components/slide-done-card.tsx
+msgid "Tell the researcher how good the AI result is on this slide. Answers save as you go. Submit sends them with your decisions."
+msgstr "Tell the researcher how good the AI result is on this slide. Answers save as you go. Submit sends them with your decisions."
 
 #: src/screens/admin/templates.tsx
 #: src/screens/evaluation/evaluation-screen.tsx
@@ -22167,7 +22192,7 @@ msgstr "You already have a preset called {0}."
 
 #. placeholder {0}: agreement.agree
 #. placeholder {1}: agreement.total
-#: src/screens/review/slide-submitted.tsx
+#: src/screens/review/next-slide-card.tsx
 msgid "You and {other} agree on {0} of {1} objects. You can look at the differences later, or go on."
 msgstr "You and {other} agree on {0} of {1} objects. You can look at the differences later, or go on."
 

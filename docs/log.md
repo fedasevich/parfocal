@@ -4,6 +4,9 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-11-29
 
+- PROTO-230 merged: Submit shows a spinner and stays disabled while it sends, and the Slide submitted dialog opens over the open viewer with no route change, so the slide is not fetched or drawn again, in plain and guided review. The /submitted route stays for direct links. submit-keeps-viewer.spec.ts passes 4 of 4
+- PROTO-239 merged: in Annotate without a task the layers panel says Slide notes, shared with the project, not training data, and the slide export menu, now shown on a taskless slide in Annotate, says its files are not a signed off dataset. An annotate task is unchanged
+- PROTO-231 merged: the opinion form says what it is for, marks Required or Optional on every question, labels every scale step (new optional step_labels on scale questions, stored forms show only the end labels until reseeded), lists missing required questions in the form and in Submit's reason, and a second press clears a choice. Main error type was never preselected, the owner's check was a stored answer
 - PROTO-234 merged: Show on a result set row opens the slide with only that set shown (search key set), and Compare opens the compare layout with that set left and the slide's other ready set's regions right (withSet). A cells only set in the right pane shows its name but no outlines
 - PROTO-229 merged: the guided zoom readout and the minimap caption show screen pixels per slide pixel as a percentage with a no pixel size tooltip on slides with no pixel size. The magnification bar stays hidden on such slides, which also hides its brightness control there
 - ONB-014 merged: setup shows a loader and a disabled button while the sample slides are created, with create and wait paths saying what they wait on. Spec in admin-and-onboarding.spec.ts with the fake API sampleDelay param

@@ -9,15 +9,19 @@ test("Submit has no reason to wait when nothing is open", () => {
 
 test("one open object or question is named", () => {
   assert.equal(submitReason(["T3"], []), "T3 is still open.");
-  assert.equal(submitReason([], [2]), "Question 2 is not answered.");
+  assert.equal(
+    submitReason([], ["Is the AI result acceptable for this slide?"]),
+    "Required, not answered: Is the AI result acceptable for this slide?",
+  );
+  assert.equal(submitReason([], ["Quality"]), "Required, not answered: Quality.");
 });
 
 test("several open objects and questions are counted like the mock", () => {
   const objects = ["T1", "T2", "T3", "T4", "T5", "C1", "C2"];
-  assert.equal(submitReason(objects, [1, 3]), "7 objects and 2 questions are still open.");
+  assert.equal(submitReason(objects, ["A", "B"]), "7 objects and 2 questions are still open.");
   assert.equal(submitReason(objects, []), "7 objects are still open.");
-  assert.equal(submitReason(["T1"], [1]), "1 object and 1 question are still open.");
-  assert.equal(submitReason([], [1, 2]), "2 questions are still open.");
+  assert.equal(submitReason(["T1"], ["A"]), "1 object and 1 question are still open.");
+  assert.equal(submitReason([], ["A", "B"]), "2 questions are still open.");
 });
 
 const session = (over: Partial<ReviewSession>): ReviewSession =>

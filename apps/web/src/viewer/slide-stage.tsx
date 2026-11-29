@@ -1001,6 +1001,7 @@ function OpenedSlide({
                             areas={areas}
                             saved={saved}
                             selected={selectedIds}
+                            slideNotes={taskId === undefined && annotateTask === null}
                             onPick={focus.pickFromLayers}
                             resultSets={
                               projectId === undefined ? undefined : (

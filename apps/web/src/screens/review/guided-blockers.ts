@@ -27,6 +27,31 @@ export function openBlockers(
   ];
 }
 
+type ApiQuestion = {
+  kind: OpinionQuestion["kind"];
+  min?: number;
+  max?: number;
+  min_label?: string | null | undefined;
+  max_label?: string | null | undefined;
+  step_labels?: string[] | null | undefined;
+};
+
+export function scaleField(question: ApiQuestion): Pick<OpinionQuestion, "scale"> {
+  if (question.kind !== "scale") return {};
+  const min = question.min ?? 1;
+  const max = question.max ?? 5;
+  const steps = max - min + 1;
+  const labels = Array.from({ length: steps }, (_, step) => {
+    const named = question.step_labels?.[step];
+    if (named) return named;
+    if (step === 0) return question.min_label ?? "";
+    return step === steps - 1 ? (question.max_label ?? "") : "";
+  });
+  return { scale: { min, max, labels } };
+}
+
+export const unansweredText = (label: string) => `Required, not answered: ${label}`;
+
 export function opinionQuestions(
   session: ReviewSession,
   opinion: Record<string, string>,
@@ -43,11 +68,7 @@ export function opinionQuestions(
         required: question.required ?? false,
         kind: question.kind,
         ...(question.kind === "choice" ? { options: question.options } : {}),
-        ...(question.kind === "scale" && question.min_label && question.max_label
-          ? {
-              help: `${question.min ?? 1} ${question.min_label} · ${question.max ?? 5} ${question.max_label}`,
-            }
-          : {}),
+        ...scaleField(question),
         ...(answerText ? { answer: answerText } : {}),
         ...(missing ? { missing: true } : {}),
       };
@@ -68,11 +89,10 @@ export function questionBlockers(
   opinion: Record<string, string>,
 ): Blocker[] {
   return questions
-    .map((question, position) => ({ question, position }))
-    .filter(({ question }) => question.required && !opinion[question.id])
-    .map(({ question, position }) => ({
+    .filter((question) => question.required && !opinion[question.id])
+    .map((question) => ({
       id: question.id,
-      text: `Question ${position + 1} is not answered`,
+      text: unansweredText(question.question),
       goTo: "Answer it",
       target: `[data-question="${question.id}"]`,
     }));

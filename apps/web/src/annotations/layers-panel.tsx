@@ -41,6 +41,7 @@ type LayersPanelProps = {
   saved: Pick<SavedAnnotations, "target" | "setTarget" | "skipped" | "layersKey">;
   selected?: readonly ShapeId[];
   resultSets?: ReactNode;
+  slideNotes?: boolean;
   onPick?: (ids: readonly ShapeId[], bounds: Extent | null) => void;
 };
 
@@ -61,6 +62,7 @@ export function LayersPanel({
   saved: { target, setTarget: onTarget, skipped, layersKey },
   selected = [],
   resultSets,
+  slideNotes = false,
   onPick = ignorePick,
 }: LayersPanelProps) {
   const { t } = useLingui();
@@ -186,6 +188,15 @@ export function LayersPanel({
           {skipped.reason === "locked"
             ? t`${skipped.name} is locked, so the new shape went to its class group.`
             : t`${skipped.name} is hidden, so the new shape went to its class group.`}
+        </p>
+      ) : null}
+      {slideNotes ? (
+        <p
+          data-testid="layers-slide-notes"
+          title={t`Shapes drawn here are shared with everyone on the project. They are not training data. Start a task to make training data.`}
+          className="m-0 text-body-sm text-fg-dim"
+        >
+          <Trans>Slide notes, shared with the project, not training data</Trans>
         </p>
       ) : null}
       <LayersTree

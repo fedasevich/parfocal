@@ -4,6 +4,7 @@ import { defaultIdleLockMinutes } from "../session/lock-rules.ts";
 import { readingHold } from "../shell/reading-hold.ts";
 import { loggingAnalytics } from "./event-log.ts";
 import { type EventProperties, type EventSink, eventSink } from "./events.ts";
+import { surveyPauseHeld } from "./survey-pause.ts";
 import type { SurveyPrompter } from "./surveys.ts";
 import { createTaskTimer, type TaskTimer } from "./task-timer.ts";
 import { timingUploadSink } from "./timing-upload.ts";
@@ -23,7 +24,7 @@ export function loadSurveyPrompter(): Promise<SurveyPrompter> {
     createSurveyPrompter({
       sink,
       now: () => Date.now(),
-      atPause: () => isPausePath(window.location.pathname),
+      atPause: () => isPausePath(window.location.pathname) || surveyPauseHeld(),
       held: () => readingHold.isHeld(Date.now(), defaultIdleLockMinutes),
     }),
   );

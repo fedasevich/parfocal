@@ -157,6 +157,8 @@ export { drawnPage };
 
 const customFormPage = (request: Request) => pageHas(request, "form=custom");
 
+const blankFormPage = (request: Request) => pageHas(request, "answers=none");
+
 export const drawnTools = ["hand", "smart-select"] as const;
 
 export const toReviewObjects = (taskId: string, slideId: string, drawn = false): ReviewObjects => ({
@@ -578,7 +580,13 @@ const formOf = (taskId: string, custom: boolean) =>
 const problem = (status: number, code: string, title: string) =>
   HttpResponse.json({ type: "about:blank", title, status, code }, { status });
 
-export const toOpinion = (taskId = "", slideId = "", drawn = false, custom = false): Opinion => ({
+export const toOpinion = (
+  taskId = "",
+  slideId = "",
+  drawn = false,
+  custom = false,
+  blank = false,
+): Opinion => ({
   reviewer_id: people[fakeView().viewer].id,
   form_version: 1,
   questions: formOf(taskId, custom).map((question) => ({
@@ -587,7 +595,7 @@ export const toOpinion = (taskId = "", slideId = "", drawn = false, custom = fal
   })),
   answers: Object.fromEntries(
     Object.entries({
-      ...(fakeView().viewer === "LM" && taskId !== rt17.id ? lenkaOpinion : {}),
+      ...(fakeView().viewer === "LM" && taskId !== rt17.id && !blank ? lenkaOpinion : {}),
       ...savedOpinions.get(`${taskId}/${slideId}`),
     }).filter(([, value]) => value !== null),
   ),
@@ -780,6 +788,7 @@ export function reviewHandlers(): RequestHandler[] {
         String(params["slideId"]),
         drawnPage(request),
         customFormPage(request),
+        blankFormPage(request),
       ),
     ),
     getSaveOpinionMockHandler(async ({ request, params }) => {

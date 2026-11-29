@@ -305,6 +305,7 @@ export const opinionQuestions = [
     max: 5,
     min_label: "unusable",
     max_label: "sign as is",
+    step_labels: ["unusable", "poor", "needs edits", "good", "sign as is"],
   },
   {
     key: "main_error",

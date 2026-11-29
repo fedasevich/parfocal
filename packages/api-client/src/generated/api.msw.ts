@@ -3585,6 +3585,12 @@ export const getGetOpinionFormResponseScaleQuestionMock = (
       faker.string.alpha({ length: { min: 1, max: 40 } }),
       null,
     ]),
+    step_labels: faker.helpers.arrayElement([
+      Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+        faker.string.alpha({ length: { min: 1, max: 40 } }),
+      ),
+      null,
+    ]),
   },
   ...overrideResponse,
 });
@@ -3671,6 +3677,12 @@ export const getPublishOpinionFormResponseScaleQuestionMock = (
     ]),
     max_label: faker.helpers.arrayElement([
       faker.string.alpha({ length: { min: 1, max: 40 } }),
+      null,
+    ]),
+    step_labels: faker.helpers.arrayElement([
+      Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+        faker.string.alpha({ length: { min: 1, max: 40 } }),
+      ),
       null,
     ]),
   },
@@ -3766,6 +3778,12 @@ export const getGetOpinionFormVersionResponseScaleQuestionMock = (
     ]),
     max_label: faker.helpers.arrayElement([
       faker.string.alpha({ length: { min: 1, max: 40 } }),
+      null,
+    ]),
+    step_labels: faker.helpers.arrayElement([
+      Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+        faker.string.alpha({ length: { min: 1, max: 40 } }),
+      ),
       null,
     ]),
   },
@@ -6257,6 +6275,12 @@ export const getGetOpinionFormTemplateResponseScaleQuestionMock = (
     ]),
     max_label: faker.helpers.arrayElement([
       faker.string.alpha({ length: { min: 1, max: 40 } }),
+      null,
+    ]),
+    step_labels: faker.helpers.arrayElement([
+      Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+        faker.string.alpha({ length: { min: 1, max: 40 } }),
+      ),
       null,
     ]),
   },
@@ -13371,6 +13395,12 @@ export const getSaveOpinionResponseScaleQuestionMock = (
       faker.string.alpha({ length: { min: 1, max: 40 } }),
       null,
     ]),
+    step_labels: faker.helpers.arrayElement([
+      Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+        faker.string.alpha({ length: { min: 1, max: 40 } }),
+      ),
+      null,
+    ]),
   },
   ...overrideResponse,
 });
@@ -13463,6 +13493,12 @@ export const getGetOpinionResponseScaleQuestionMock = (
     ]),
     max_label: faker.helpers.arrayElement([
       faker.string.alpha({ length: { min: 1, max: 40 } }),
+      null,
+    ]),
+    step_labels: faker.helpers.arrayElement([
+      Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+        faker.string.alpha({ length: { min: 1, max: 40 } }),
+      ),
       null,
     ]),
   },
@@ -16373,6 +16409,12 @@ export const getListStudyTemplatesResponseScaleQuestionMock = (
       faker.string.alpha({ length: { min: 1, max: 40 } }),
       null,
     ]),
+    step_labels: faker.helpers.arrayElement([
+      Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+        faker.string.alpha({ length: { min: 1, max: 40 } }),
+      ),
+      null,
+    ]),
   },
   ...overrideResponse,
 });
@@ -16746,6 +16788,12 @@ export const getCreateStudyTemplateResponseScaleQuestionMock = (
     ]),
     max_label: faker.helpers.arrayElement([
       faker.string.alpha({ length: { min: 1, max: 40 } }),
+      null,
+    ]),
+    step_labels: faker.helpers.arrayElement([
+      Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+        faker.string.alpha({ length: { min: 1, max: 40 } }),
+      ),
       null,
     ]),
   },
@@ -17124,6 +17172,12 @@ export const getGetStudyTemplateResponseScaleQuestionMock = (
       faker.string.alpha({ length: { min: 1, max: 40 } }),
       null,
     ]),
+    step_labels: faker.helpers.arrayElement([
+      Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+        faker.string.alpha({ length: { min: 1, max: 40 } }),
+      ),
+      null,
+    ]),
   },
   ...overrideResponse,
 });
@@ -17498,6 +17552,12 @@ export const getEditStudyTemplateResponseScaleQuestionMock = (
     ]),
     max_label: faker.helpers.arrayElement([
       faker.string.alpha({ length: { min: 1, max: 40 } }),
+      null,
+    ]),
+    step_labels: faker.helpers.arrayElement([
+      Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+        faker.string.alpha({ length: { min: 1, max: 40 } }),
+      ),
       null,
     ]),
   },
@@ -17884,6 +17944,12 @@ export const getGetStudyTemplateVersionResponseScaleQuestionMock = (
       faker.string.alpha({ length: { min: 1, max: 40 } }),
       null,
     ]),
+    step_labels: faker.helpers.arrayElement([
+      Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+        faker.string.alpha({ length: { min: 1, max: 40 } }),
+      ),
+      null,
+    ]),
   },
   ...overrideResponse,
 });
@@ -18260,6 +18326,12 @@ export const getRetireStudyTemplateResponseScaleQuestionMock = (
       faker.string.alpha({ length: { min: 1, max: 40 } }),
       null,
     ]),
+    step_labels: faker.helpers.arrayElement([
+      Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+        faker.string.alpha({ length: { min: 1, max: 40 } }),
+      ),
+      null,
+    ]),
   },
   ...overrideResponse,
 });
@@ -18634,6 +18706,12 @@ export const getRestoreStudyTemplateResponseScaleQuestionMock = (
     ]),
     max_label: faker.helpers.arrayElement([
       faker.string.alpha({ length: { min: 1, max: 40 } }),
+      null,
+    ]),
+    step_labels: faker.helpers.arrayElement([
+      Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+        faker.string.alpha({ length: { min: 1, max: 40 } }),
+      ),
       null,
     ]),
   },
@@ -19110,6 +19188,12 @@ export const getListTemplateOffersResponseScaleQuestionMock = (
       faker.string.alpha({ length: { min: 1, max: 40 } }),
       null,
     ]),
+    step_labels: faker.helpers.arrayElement([
+      Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+        faker.string.alpha({ length: { min: 1, max: 40 } }),
+      ),
+      null,
+    ]),
   },
   ...overrideResponse,
 });
@@ -19479,6 +19563,12 @@ export const getOfferStudyTemplateResponseScaleQuestionMock = (
     ]),
     max_label: faker.helpers.arrayElement([
       faker.string.alpha({ length: { min: 1, max: 40 } }),
+      null,
+    ]),
+    step_labels: faker.helpers.arrayElement([
+      Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+        faker.string.alpha({ length: { min: 1, max: 40 } }),
+      ),
       null,
     ]),
   },
@@ -19852,6 +19942,12 @@ export const getAcceptTemplateOfferResponseScaleQuestionMock = (
     ]),
     max_label: faker.helpers.arrayElement([
       faker.string.alpha({ length: { min: 1, max: 40 } }),
+      null,
+    ]),
+    step_labels: faker.helpers.arrayElement([
+      Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+        faker.string.alpha({ length: { min: 1, max: 40 } }),
+      ),
       null,
     ]),
   },

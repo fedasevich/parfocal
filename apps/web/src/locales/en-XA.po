@@ -3477,6 +3477,10 @@ msgstr ""
 msgid "Add a note"
 msgstr ""
 
+#: ../../packages/ui/src/components/slide-done-card.tsx
+msgid "Add a note if you like"
+msgstr ""
+
 #: src/screens/review/object-card.tsx
 msgid "Add a note, type @ to mention someone"
 msgstr ""
@@ -4229,6 +4233,7 @@ msgstr ""
 msgid "Answer in the preview"
 msgstr ""
 
+#: ../../packages/ui/src/components/slide-done-card.tsx
 #: src/screens/viewer/use-viewer-scene.tsx
 msgid "Answer it"
 msgstr ""
@@ -4618,7 +4623,7 @@ msgstr ""
 #: src/screens/clinical-report/cosign-screen.tsx
 #: src/screens/disagreements/adjudicator-view.tsx
 #: src/screens/review/guided-review.tsx
-#: src/screens/review/slide-submitted.tsx
+#: src/screens/review/next-slide-card.tsx
 #: src/screens/viewer/viewer-notices.tsx
 #: src/viewer/narrow-screen-gate.tsx
 #: src/viewer/stage-issue-cards.tsx
@@ -13321,7 +13326,7 @@ msgid "Open Settings"
 msgstr ""
 
 #. placeholder {0}: position + 1
-#: src/screens/review/slide-submitted.tsx
+#: src/screens/review/next-slide-card.tsx
 msgid "Open slide {0}"
 msgstr ""
 
@@ -13491,7 +13496,7 @@ msgstr ""
 msgid "Opens after step {0}"
 msgstr ""
 
-#: src/screens/review/slide-submitted.tsx
+#: src/screens/review/next-slide-card.tsx
 msgid "Opens by itself in {left} s. Your review can be changed until sign-off."
 msgstr ""
 
@@ -14713,11 +14718,6 @@ msgstr ""
 msgid "Question"
 msgstr ""
 
-#. placeholder {0}: position + 1
-#: src/screens/viewer/use-viewer-scene.tsx
-msgid "Question {0} is not answered"
-msgstr ""
-
 #. placeholder {0}: step + 1
 #. placeholder {1}: susItems.length
 #: src/shell/survey-prompt.tsx
@@ -15253,6 +15253,11 @@ msgstr ""
 #: src/screens/new-task/check-step.tsx
 #: src/screens/review/first-read.tsx
 msgid "Required"
+msgstr ""
+
+#. placeholder {0}: question.question
+#: src/screens/viewer/use-viewer-scene.tsx
+msgid "Required, not answered: {0}"
 msgstr ""
 
 #: src/screens/evaluation/evaluation-screen.tsx
@@ -16871,6 +16876,10 @@ msgstr ""
 msgid "SHA-256 {0}, {1}"
 msgstr ""
 
+#: src/annotations/layers-panel.tsx
+msgid "Shapes drawn here are shared with everyone on the project. They are not training data. Start a task to make training data."
+msgstr ""
+
 #: ../../packages/ui/src/components/icon.tsx
 #: ../../packages/ui/src/components/report-editor-pages.tsx
 msgid "Share"
@@ -17581,7 +17590,7 @@ msgstr ""
 msgid "Slide {position} of {total}. Submit opens the next one"
 msgstr ""
 
-#: src/screens/review/slide-submitted.tsx
+#: src/screens/review/next-slide-card.tsx
 msgid "Slide {position} submitted"
 msgstr ""
 
@@ -17628,6 +17637,14 @@ msgstr ""
 #: src/screens/upload/files-step.tsx
 #: src/screens/upload/live-wizard.tsx
 msgid "Slide ID inside only"
+msgstr ""
+
+#: src/annotations/layers-panel.tsx
+msgid "Slide notes, shared with the project, not training data"
+msgstr ""
+
+#: src/viewer/slide-export-menu.tsx
+msgid "Slide notes, shared with the project. These files are not a signed off dataset."
 msgstr ""
 
 #: src/screens/home/home-screen.tsx
@@ -18136,7 +18153,7 @@ msgstr ""
 msgid "Stays for"
 msgstr ""
 
-#: src/screens/review/slide-submitted.tsx
+#: src/screens/review/next-slide-card.tsx
 msgid "Stays open until you pick. Your review can be changed until sign-off."
 msgstr ""
 
@@ -18205,6 +18222,10 @@ msgstr ""
 #. placeholder {0}: areaWord(state.areas.length)
 #: ../../packages/ui/src/components/analysis-cards.tsx
 msgid "Still reading, {0} so far"
+msgstr ""
+
+#: ../../packages/ui/src/components/slide-done-card.tsx
+msgid "Still to answer"
 msgstr ""
 
 #: src/app-tour/tour-host.tsx
@@ -18646,6 +18667,10 @@ msgstr ""
 
 #: src/screens/viewer/objects-panel.tsx
 msgid "Tell me when it is ready"
+msgstr ""
+
+#: ../../packages/ui/src/components/slide-done-card.tsx
+msgid "Tell the researcher how good the AI result is on this slide. Answers save as you go. Submit sends them with your decisions."
 msgstr ""
 
 #: src/screens/admin/templates.tsx
@@ -22158,7 +22183,7 @@ msgstr ""
 
 #. placeholder {0}: agreement.agree
 #. placeholder {1}: agreement.total
-#: src/screens/review/slide-submitted.tsx
+#: src/screens/review/next-slide-card.tsx
 msgid "You and {other} agree on {0} of {1} objects. You can look at the differences later, or go on."
 msgstr ""
 

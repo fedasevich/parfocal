@@ -10,6 +10,7 @@ import {
 } from "@parfocal/api-client";
 import { shownObjectId } from "@parfocal/ui/lib/object-id";
 import { useQuery } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { annotateTaskOf, layerKnownOf, withLookOnly } from "../annotations/annotate-task.ts";
 import { slideStatusQuery } from "../annotations/annotate-task-api.ts";
@@ -19,6 +20,7 @@ import { usePeople } from "../screens/people.ts";
 import { okData } from "../screens/placeholder.tsx";
 import { useRefusals } from "../screens/refusals.ts";
 import { useInspectorLayout } from "../screens/review/inspector-layout.ts";
+import { NextSlideCard } from "../screens/review/next-slide-card.tsx";
 import type { ViewerTab } from "../screens/viewer/viewer-scenes.ts";
 import { usePeekKey } from "../screens/viewer-tools/slide-peek.tsx";
 import { usePageTitleDetail } from "../shell/page-title.ts";
@@ -307,6 +309,7 @@ function GuardedViewer({
   }, [panelSettled, tab, shownTab, onRouteTab]);
   const openState = useMemo(() => ({ rail: panel.rail, onFailed: setOpenFailed }), [panel.rail]);
   const submitSlide = useSlideSubmit(reviewTask, slideId);
+  const navigate = useNavigate();
   const opinionShown = taskDetail?.kind === "review" && panel.tabs.includes("opinion");
   const [noteObject, setNoteObject] = useState<string | null>(object ?? null);
   const [noteRequest, setNoteRequest] = useState<NoteRequest | null>(null);
@@ -672,6 +675,15 @@ function GuardedViewer({
           className="absolute inset-0 z-30 empty:hidden"
         />
       </div>
+      {reviewTask !== null && submitSlide.submitted ? (
+        <NextSlideCard
+          taskId={reviewTask}
+          slideId={slideId}
+          onOpenSlide={onOpenSlide}
+          onLeave={() => void navigate({ to: "/my-work" })}
+          onDiffer={submitSlide.dismiss}
+        />
+      ) : null}
     </main>
   );
 }
