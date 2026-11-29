@@ -47,6 +47,8 @@ NONE = "none"
 UNREADABLE = "unreadable"
 MISSING = "missing"
 NOT_FOUND = 404
+UNCALIBRATED_CROP_PIXELS = 48
+ASSUMED_MPP = CROP_MICRONS / UNCALIBRATED_CROP_PIXELS
 
 
 @dataclass(frozen=True)
@@ -102,7 +104,7 @@ def jpeg(pixels: Any) -> bytes:
 
 
 def cut_from(path: Path, cells: Sequence[Sequence[float]], out: Path) -> int:
-    service = PatchService()
+    service = PatchService(assumed_mpp=ASSUMED_MPP)
     made = 0
     try:
         for number, x, y in cells:

@@ -11902,6 +11902,11 @@ msgstr "No final layer is built yet."
 msgid "No GPU answered Best in 90 seconds, Good outlined this view. Click again to ask Best again"
 msgstr "No GPU answered Best in 90 seconds, Good outlined this view. Click again to ask Best again"
 
+#. placeholder {0}: cell.object
+#: src/viewer/stage-objects-panel.tsx
+msgid "No image of cell {0}"
+msgstr "No image of cell {0}"
+
 #: src/screens/admin/api-section.tsx
 msgid "No incoming webhooks"
 msgstr "No incoming webhooks"

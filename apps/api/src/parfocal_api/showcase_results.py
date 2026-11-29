@@ -151,9 +151,9 @@ def model_cells(label: str, root: Path = MODEL_RESULTS) -> ModelCells | None:
     return ModelCells(classes, cells)
 
 
-SAMPLE_TOUR = ("test_065", "JP2K-33003-1.svs", "OS-1.bif", "CMU-1.tiff")
-SAMPLE_CELL_SLIDE = "CMU-1.tiff"
-SAMPLE_CELL_CENTRE = (29610.0, 3590.0)
+SAMPLE_TOUR = ("test_065", "JP2K-33003-1.svs", "OS-1.bif", "CMU-1-JP2K-33005.svs")
+SAMPLE_CELL_SLIDE = "CMU-1-JP2K-33005.svs"
+SAMPLE_CELL_CENTRE = (28900.0, 5700.0)
 SAMPLE_CELL_COUNT = 40
 SAMPLE_RUN_SLIDE = "CMU-1-Small-Region.svs"
 
