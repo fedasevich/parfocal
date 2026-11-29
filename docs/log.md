@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-11-29
 
+- PROTO-233 merged: GET /api/result-sets/{id}/download with format geojson (cells as detections, regions as annotations, class colour and a Confidence measurement), csv (centres in slide pixels with class and confidence) and png (8-bit grey heatmap with its scale written inside), streamed chunk by chunk, audited as result-set.downloaded, with Download on the Slides tab row and in three viewer lists
 - PROTO-230 merged: Submit shows a spinner and stays disabled while it sends, and the Slide submitted dialog opens over the open viewer with no route change, so the slide is not fetched or drawn again, in plain and guided review. The /submitted route stays for direct links. submit-keeps-viewer.spec.ts passes 4 of 4
 - PROTO-239 merged: in Annotate without a task the layers panel says Slide notes, shared with the project, not training data, and the slide export menu, now shown on a taskless slide in Annotate, says its files are not a signed off dataset. An annotate task is unchanged
 - PROTO-231 merged: the opinion form says what it is for, marks Required or Optional on every question, labels every scale step (new optional step_labels on scale questions, stored forms show only the end labels until reseeded), lists missing required questions in the form and in Submit's reason, and a second press clears a choice. Main error type was never preselected, the owner's check was a stored answer
