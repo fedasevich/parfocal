@@ -4,8 +4,9 @@ Every decision the owner has answered, newest first. Open ones are in [decisions
 
 ## Answers of 2026-11-29
 
-You wrote this in decisions.md on 2026-11-28.
+You answered these on 2026-11-28 and 2026-11-29.
 
+- Decision 188 (what a slide opened outside a task is for), option C. A slide outside a task opens in Look, real work stays in tasks, and the taskless drawing layer stays as Slide notes, not training data. Recorded as ADR 0449 (a slide outside a task opens in Look, and governed work stays in tasks) and built by PROTO-236 (opens in Look), PROTO-237 (Start a task with this slide), PROTO-238 (an AI object outside a task says editing happens in a task) and PROTO-239 (Slide notes label).
 - Decision 187 (what to do with the overview map marker that sat in the wrong corner), option B. PROTO-129 (the overview map marker follows the camera on every slide) is closed as not reproducible and reopens if you see it again. Your original message of 2026-11-20 had no screenshot and may have meant where the map sits, which PROTO-131 (every floating part of the viewer stage has a home zone) settled by docking it bottom right.
 
 ## Answers of 2026-11-28

@@ -7675,6 +7675,26 @@ The approved prototype moves from the two HTML artifacts into `apps/web` and `pa
   Done when a database test creates, changes and deletes a slide annotation outside a task and finds one audit row for each.
   Depends on nothing. Size: S.
 
+- [ ] PROTO-236 · A slide opened outside a task opens in Look
+  ADR 0449 (a slide outside a task opens in Look, and governed work stays in tasks), from decision 188 option C. pickedModeOf in apps/web/src/viewer/viewer-mode.ts opens Annotate when there is no task and no chosen mode. Open Look instead, with measure, comment and Run a model in its rail, and keep Annotate one deliberate switch away. Change the specs and stills that expect Annotate on a bare slide link.
+  Done when the viewer-mode unit test expects Look for no task and no chosen mode, a browser spec on the fake API opens a slide from the Slides tab and finds Look with its rail, and the deployed app does the same.
+  Depends on nothing. Size: S.
+
+- [ ] PROTO-237 · Look offers Start a task with this slide
+  ADR 0449 (a slide outside a task opens in Look, and governed work stays in tasks). Add Start a task with this slide to the viewer top bar in Look outside a task (apps/web/src/viewer/live-top-bar.tsx, engine-viewer.tsx), opening the new task form (apps/web/src/screens/project/new-forms-model.ts) with this slide and the result set on screen filled in, for review or annotate.
+  Done when a browser spec on the fake API clicks it and finds the new task form with the slide and result set filled in, and the deployed app does the same.
+  Depends on PROTO-236. Size: S.
+
+- [ ] PROTO-238 · An AI object picked outside a task says editing happens in a task
+  ADR 0449 (a slide outside a task opens in Look, and governed work stays in tasks). Picking an AI cell or region outside a task shows its facts and one plain sentence that editing and decisions happen in a task, with the Start a task with this slide button from PROTO-237, and no disabled edit control (apps/web/src/viewer/stage-objects-panel.tsx, stage-inspector.tsx).
+  Done when a browser spec on the fake API picks an AI cell with no task and finds the sentence and the button and no disabled edit control, and the deployed app does the same.
+  Depends on PROTO-237. Size: S.
+
+- [ ] PROTO-239 · The taskless drawing layer is named Slide notes, not training data
+  ADR 0449 (a slide outside a task opens in Look, and governed work stays in tasks). In Annotate outside a task, label the layer Slide notes, shared with the project, not training data in the layers panel (apps/web/src/annotations/layers-panel.tsx) and the tips (apps/web/src/viewer/stage-tips.tsx), and make the slide export menu (apps/web/src/viewer/slide-export-menu.tsx) say the file is not a signed off dataset.
+  Done when a browser spec on the fake API opens Annotate without a task and reads the label, and the export menu shows the sentence, and the deployed app does the same.
+  Depends on PROTO-236. Size: S.
+
 - [x] EXP-018 · The moderator prepares a participant project from the console for the code the page shows
   The deployed walk of v0.46.0 found that the participant page makes a random code, while EXP-016 seeds a project for a code given on the command line, so no project matches and Start task stays disabled with no reason while the page calls /api/projects//review-tasks. The local seed command also needs a Neon key, and the one in ~/.config/parfocal is scoped to a deleted project. Let the moderator type or accept the code in the console and press Prepare the participant, which seeds the project on the server, in the Modal seed function as OPS-039 does, and needs admin rights, so nobody needs local database keys. The participant page finds its project by code, and Start task says why it is off when there is none.
   Done when an API test seeds and removes a participant project through the new route, a Playwright spec on the fake API prepares a participant and starts task 1, and a deployed dry run as one code goes from Prepare to the thank-you page, recorded in a result file.

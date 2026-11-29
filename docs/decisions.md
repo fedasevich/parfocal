@@ -18,17 +18,6 @@ To answer a question, write your letter after "Your choice:", or leave it empty 
 
 ## Open questions
 
-### 188. What a slide opened outside a task is for
-
-You asked on 2026-11-29 what the point is of opening a slide and its results outside a task when nothing there can be edited. Fable checked the code: outside a task a researcher lands in Annotate with the full drawing rail, and drawings are saved as shared slide annotations that feed no review, evaluation or training export, while the AI cells and regions cannot be touched (retyping, outline fixes, decisions and the opinion form need a task, as ADR 0079, the reviewed layer, and ADR 0237, annotate tasks on one shared layer, require). Comments and Run a model already work there. Fable's full answer is in docs/log.md under 2026-11-29.
-
-- A. Light viewer only: outside a task you look, measure, comment, compare result sets, run a model and start a task, and all drawing tools are hidden. Small, but it removes the slide drawings that search and exports already read.
-- B. Full free editing outside tasks, AI objects included. Large, adds a third unsigned store with no blinding, sign-off or audit, and a second path into training data.
-- **C. One viewer that opens in Look**, recommended because real work stays in tasks while nothing is deleted. Open, Show and Compare land in Look with the chosen result set or compare layout, Look offers measure, comment, run a model and Start a task with this slide, clicking an AI object says editing happens in a task with the same button, and Annotate stays a deliberate switch labelled Slide notes, shared with the project, not training data. Small to medium. This is what Proscia and Paige do (free notes anywhere, governed work only in a workflow).
-- Other.
-
-Your choice:
-
 ### 186. Whether a slide that states no usable scale borrows one from a twin slide with the same pixels
 
 PROTO-221 (a slide with no stated scale gets one before the typer and Smart select assume 0.25) now reads the scale from the objective power or the TIFF resolution tag and names the source on screen. CMU-1.tiff carries neither: its resolution tag says 10 pixels per centimetre, a placeholder meaning 1000 µm per pixel, so it stays "assumed" at 0.25, while the same scan as CMU-1.svs states about 0.499. On the deployed walk the typer's foreground share on CMU-1.tiff was 0.03 to 0.04 against 0.55 to 0.85 on a scaled slide, so its types there are doubtful.
