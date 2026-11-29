@@ -360,6 +360,27 @@ export const ModelPickerClosed: Story = { render: () => <Picker startOpen={false
 
 export const ModelPickerOpen: Story = { render: () => <Picker startOpen /> };
 
+const groupsWithoutTimes: ModelGroup[] = groups.map((group) => ({
+  ...group,
+  options: group.options.map(({ perSlide: _perSlide, ...option }) => option),
+}));
+
+function PickerWithoutTimes() {
+  const [value, setValue] = useState<string | null>("sam");
+  const [open, setOpen] = useState(true);
+  return (
+    <ModelPicker
+      groups={groupsWithoutTimes}
+      value={value}
+      onValueChange={setValue}
+      open={open}
+      onOpenChange={setOpen}
+    />
+  );
+}
+
+export const ModelPickerOpenWithoutTimes: Story = { render: () => <PickerWithoutTimes /> };
+
 function CompactPicker({ startOpen }: { startOpen: boolean }) {
   const [value, setValue] = useState<string | null>("sam");
   const [open, setOpen] = useState(startOpen);

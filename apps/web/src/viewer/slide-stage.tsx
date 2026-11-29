@@ -1098,6 +1098,8 @@ function OpenedSlide({
                     ? inspector.extras({
                         ...session,
                         armTool: (next) => setTool(stageToolOf(next)),
+                        releaseTool: () => setTool(restingTool),
+                        tool,
                         stage: hostNode,
                       })
                     : null}

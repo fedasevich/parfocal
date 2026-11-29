@@ -321,7 +321,9 @@ def tiled_stored(path: Path) -> bool:
     return True
 
 
-def open_source(path: Path, cache: int = TILE_CACHE) -> PatchSource:
+def open_source(
+    path: Path, cache: int = TILE_CACHE, assumed_mpp: float | None = None
+) -> PatchSource:
     if path.is_dir():
         return ZarrSource(path, cache)
     with path.open("rb") as handle:
@@ -331,7 +333,7 @@ def open_source(path: Path, cache: int = TILE_CACHE) -> PatchSource:
     pyramid = read_pyramid(path, found)
     if not isinstance(pyramid, Pyramid):
         raise ValueError(f"{path.name} has no pyramid")
-    mpp = pyramid.scale.mpp_x
+    mpp = pyramid.scale.mpp_x if pyramid.scale.mpp_x is not None else assumed_mpp
     if mpp is None:
         raise UncalibratedError(f"{path.name} has no microns per pixel")
     if pyramid.reader is Reader.TIFFFILE or (
@@ -371,15 +373,18 @@ def resized(pixels: Rgb, chosen: Plan) -> Rgb:
 
 
 class PatchService:
-    def __init__(self, cache: int = TILE_CACHE, slides: int = OPEN_SLIDES) -> None:
+    def __init__(
+        self, cache: int = TILE_CACHE, slides: int = OPEN_SLIDES, assumed_mpp: float | None = None
+    ) -> None:
         self.cache = cache
+        self.assumed_mpp = assumed_mpp
         self.sources: LruCache[Path, PatchSource] = LruCache(slides)
 
     def source(self, path: Path) -> PatchSource:
         return self.sources.get(path.resolve(), self.opened)
 
     def opened(self, path: Path) -> PatchSource:
-        return open_source(path, self.cache)
+        return open_source(path, self.cache, self.assumed_mpp)
 
     def patch(
         self,

@@ -465,7 +465,11 @@ function GuardedViewer({
               cellsGrid={cells}
               jumpRequest={jumpRequest}
               focus={focus ? { onShowUi: showUi } : null}
-              onAddMissed={(kind) => session.armTool(kind === "cell" ? "marker" : "poly")}
+              drawing={{
+                tool: session.tool,
+                arm: session.armTool,
+                release: session.releaseTool,
+              }}
               onCurrent={(id) => {
                 setCurrentObject(id);
                 if (guided && id !== null) {

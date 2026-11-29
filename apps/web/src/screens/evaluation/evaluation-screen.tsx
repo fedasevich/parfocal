@@ -37,10 +37,11 @@ import { okData } from "../placeholder.tsx";
 import { useScreenToast } from "../project/screen-toast.tsx";
 import { toReviewStyle } from "../review/decision-mapping.ts";
 import { ArrangeEditor } from "./arrange-editor.tsx";
-import { downloadExport, hasExport } from "./download-export.ts";
+import { downloadExport } from "./download-export.ts";
 import { LazyTaskPdf } from "./pdf-overlay-lazy.tsx";
 import { type PageBlock, planOf, ReportPage } from "./report-pages.tsx";
 import { ShareLinks } from "./share-links.tsx";
+import { DataFileList, saveExports } from "./task-outputs.tsx";
 
 export type EvaluationScene = "report" | "arrange" | "retiredtpl" | "exportfail";
 
@@ -126,7 +127,7 @@ function EvaluationBody({
   );
   const [templateName, setTemplateName] = useState(report.template.name);
   const [version, setVersion] = useState(report.template.version);
-  const [fileKind, setFileKind] = useState(report.formats[0]?.key ?? "pdf");
+  const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(scene === "exportfail");
   const arranging = scene === "arrange";
   const retired = report.template.retired_on !== null && version === report.template.version;
@@ -181,17 +182,19 @@ function EvaluationBody({
       setBlocks(blocks),
     );
   };
-  const download = async (format = fileKind) => {
-    if (failed || (scene === "exportfail" && format === "pdf")) {
+  const downloadReport = async () => {
+    if (failed || scene === "exportfail") {
       setFailed(true);
       return;
     }
-    const saved = await downloadExport(taskId, format);
-    if (saved === null) {
-      setFailed(true);
-      return;
-    }
-    toast.show(t`${saved} saved to Downloads`);
+    setSaving(true);
+    if (!(await saveExports(taskId, ["pdf"], toast.show))) setFailed(true);
+    setSaving(false);
+  };
+  const downloadData = async (formats: string[]) => {
+    setSaving(true);
+    await saveExports(taskId, formats, toast.show);
+    setSaving(false);
   };
   const downloadCsv = async () => {
     const saved = await Promise.all([
@@ -395,42 +398,22 @@ function EvaluationBody({
                   {blocks.length} blocks on {pageCount} pages.
                 </Trans>
               </span>
-              <Button variant="primary" onClick={() => onPreview(true)}>
-                <Icon name="eye" />
-                <Trans>Preview the PDF</Trans>
-              </Button>
               <Button onClick={() => onScene("arrange")}>
                 <Icon name="sliders" />
                 <Trans>Arrange blocks and format</Trans>
               </Button>
             </FoldingZone>
-            <FoldingZone
-              title={t`Download`}
-              summary={report.formats.find((item) => item.key === fileKind)?.label}
-              defaultOpen
-            >
-              <span className="text-body-sm font-semibold">
-                <Trans>Format</Trans>
+            <FoldingZone title={t`Report`} summary={t`The PDF`} defaultOpen>
+              <span className="text-body-sm text-fg-dim">
+                <Trans>The evaluation report as one PDF file.</Trans>
               </span>
-              <Select value={fileKind} onValueChange={(value) => setFileKind(String(value))}>
-                <SelectTrigger aria-label={t`Format`} className="w-full">
-                  <SelectValue>
-                    {report.formats.find((item) => item.key === fileKind)?.label}
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                  {report.formats
-                    .filter((item) => hasExport(item.key))
-                    .map((item) => (
-                      <SelectItem key={item.key} value={item.key}>
-                        {item.label}
-                      </SelectItem>
-                    ))}
-                </SelectContent>
-              </Select>
-              <Button onClick={() => void download()}>
+              <Button variant="primary" onClick={() => onPreview(true)}>
+                <Icon name="eye" />
+                <Trans>Preview the PDF</Trans>
+              </Button>
+              <Button disabled={saving} onClick={() => void downloadReport()}>
                 <Icon name="download" />
-                <Trans>Download</Trans>
+                <Trans>Download the PDF</Trans>
               </Button>
               {failed ? (
                 <InlineError
@@ -441,9 +424,8 @@ function EvaluationBody({
                         className="cursor-pointer border-0 bg-transparent p-0 text-body-sm text-accent hover:underline"
                         onClick={() => {
                           setFailed(false);
-                          void downloadExport(taskId, "pdf").then((saved) => {
-                            if (saved === null) setFailed(true);
-                            else toast.show(t`${saved} saved to Downloads`);
+                          void saveExports(taskId, ["pdf"], toast.show).then((saved) => {
+                            if (!saved) setFailed(true);
                           });
                         }}
                       >
@@ -464,6 +446,9 @@ function EvaluationBody({
                   </Trans>
                 </InlineError>
               ) : null}
+            </FoldingZone>
+            <FoldingZone title={t`Data files`} summary={t`CSV, GeoJSON and JSON`} defaultOpen>
+              <DataFileList busy={saving} onDownload={(formats) => void downloadData(formats)} />
             </FoldingZone>
             <FoldingZone
               title={t`Compare and share`}

@@ -1,4 +1,4 @@
-import { HttpResponse, http, type RequestHandler } from "msw";
+import { delay, HttpResponse, http, type RequestHandler } from "msw";
 import type { CaseDraft, ProjectDraft, Workspace } from "../generated/api.ts";
 import { setFakeRequester, toCaseDetail } from "./case-handlers.ts";
 import { liveSecurityContact } from "./console-handlers.ts";
@@ -16,6 +16,12 @@ import {
 import { toProject } from "./scenario-handlers.ts";
 import { fakeStudySeat } from "./study-seat.ts";
 import { fakeView } from "./view.ts";
+
+let sampleDelayMs = 0;
+
+export function setFakeSampleDelay(ms: number): void {
+  sampleDelayMs = Math.max(0, Math.floor(ms));
+}
 
 const seededProjects = projects.length;
 const seededCases = cases.length;
@@ -62,8 +68,9 @@ export const createdRecordHandlers = (): RequestHandler[] => [
     return HttpResponse.json(workspace, { status: 201 });
   }),
   http.get("*/api/sample-project", () => HttpResponse.json(sampleOutline)),
-  http.post("*/api/projects/sample", () =>
-    HttpResponse.json(
+  http.post("*/api/projects/sample", async () => {
+    if (sampleDelayMs > 0) await delay(sampleDelayMs);
+    return HttpResponse.json(
       {
         ...toProject(projects[0] as ScenarioProject),
         id: sampleProject.id,
@@ -72,8 +79,8 @@ export const createdRecordHandlers = (): RequestHandler[] => [
         sample: true,
       },
       { status: 201 },
-    ),
-  ),
+    );
+  }),
   http.post("*/api/projects", async ({ request }) => {
     const draft = (await request.json()) as ProjectDraft;
     if (fakeStudySeat() !== undefined) {
