@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-11-29
 
+- PROTO-231 added from the owner's 2026-11-29 look at the app: the slide opinion form feels heavy and unclear, show required fields and every option clearly
 - PROTO-229 and PROTO-230 added from the owner's 2026-11-29 look at the app: the guided zoom readout is empty on CMU-1.tiff because the slide has no pixel size, and Submit needs a spinner and must not load the slide again after it is submitted
 - PROTO-228 cause found on the deployed database: the sample's 40 cells sit on CMU-1.tiff, which has no pixel size, so its cell-crops job 2b357ccf finished with state unreadable (UncalibratedError for the 24 micrometre crop) and stored no crops
 - PROTO-228 added from the owner's 2026-11-29 look at the app: the sample cell review on CMU-1.tiff shows broken cell images, with about 40 404s from the cell-crops route
