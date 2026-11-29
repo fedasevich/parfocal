@@ -2,7 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import type { ReviewObject } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
 import { useState } from "react";
-import { cellCropUrl } from "../screens/cell-crop-url.ts";
+import { cellCropUrl, cropMissing, markCropMissing } from "../screens/cell-crop-url.ts";
 import { usePeople } from "../screens/people.ts";
 import type { ReviewConfidence } from "../screens/review/ai-wording.ts";
 import { useSetName } from "../screens/review/cells-on-slide.tsx";
@@ -46,12 +46,28 @@ export function sessionAnswer(session: ReviewSession) {
 
 function CellCrop({ slideId, cell }: { slideId: string; cell: ReviewObject }) {
   const { t } = useLingui();
+  const url = cellCropUrl(slideId, cell.number);
+  const [missed, setMissed] = useState<string | null>(null);
+  if (missed === url || cropMissing(url)) {
+    return (
+      <span
+        data-testid="object-foot-crop-missing"
+        role="img"
+        aria-label={t`No image of cell ${cell.object}`}
+        className="block size-20 rounded-ctl border border-dashed border-line bg-chrome-2"
+      />
+    );
+  }
   return (
     <img
       data-testid="object-foot-crop"
-      src={cellCropUrl(slideId, cell.number)}
+      src={url}
       alt={t`Cell ${cell.object}`}
       className="size-20 rounded-ctl border border-line object-cover"
+      onError={() => {
+        markCropMissing(url);
+        setMissed(url);
+      }}
     />
   );
 }

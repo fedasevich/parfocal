@@ -9,8 +9,6 @@ const kindOfFormat: Record<string, ExportKind> = {
   json: ExportKind.annotationsjson,
 };
 
-export const hasExport = (format: string) => format in kindOfFormat;
-
 export const exportUrl = (taskId: string, kind: ExportKind, zone: string = readerZone()) =>
   getExportTaskEvaluationUrl(taskId, kind, kind === ExportKind.reportpdf ? { zone } : undefined);
 

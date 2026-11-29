@@ -3741,6 +3741,7 @@ export interface ScaleQuestion {
   max?: number;
   min_label?: EndLabel | null;
   max_label?: EndLabel | null;
+  step_labels?: EndLabel[] | null;
 }
 
 export type YesNoQuestionKind = (typeof YesNoQuestionKind)[keyof typeof YesNoQuestionKind];
@@ -6795,6 +6796,15 @@ export interface ResultSetDetail {
   classes: ResultSetClass[];
 }
 
+export type ResultSetDownloadFormat =
+  (typeof ResultSetDownloadFormat)[keyof typeof ResultSetDownloadFormat];
+
+export const ResultSetDownloadFormat = {
+  geojson: "geojson",
+  csv: "csv",
+  png: "png",
+} as const;
+
 /**
  * @minLength 1
  * @maxLength 120
@@ -8991,6 +9001,10 @@ export type ListResultSetRegionsParams = {
    * @maximum 2000
    */
   limit?: number;
+};
+
+export type DownloadResultSetParams = {
+  format?: ResultSetDownloadFormat;
 };
 
 export type GetResultsSchema200 = { [key: string]: unknown };
@@ -36790,6 +36804,232 @@ export function useGetHeatmapGrid<
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
   const queryOptions = getGetHeatmapGridQueryOptions(resultSetId, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type downloadResultSetResponse200ApplicationGeoJson = {
+  data: Blob;
+  status: 200;
+};
+
+export type downloadResultSetResponse200TextCsvCharsetUtf8 = {
+  data: Blob;
+  status: 200;
+};
+
+export type downloadResultSetResponse200ImagePng = {
+  data: Blob;
+  status: 200;
+};
+
+export type downloadResultSetResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type downloadResultSetResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type downloadResultSetResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type downloadResultSetResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type downloadResultSetResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type downloadResultSetResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type downloadResultSetResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type downloadResultSetResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type downloadResultSetResponseSuccess = (
+  | downloadResultSetResponse200ApplicationGeoJson
+  | downloadResultSetResponse200TextCsvCharsetUtf8
+  | downloadResultSetResponse200ImagePng
+) & {
+  headers: Headers;
+};
+export type downloadResultSetResponseError = (
+  | downloadResultSetResponse400
+  | downloadResultSetResponse401
+  | downloadResultSetResponse403
+  | downloadResultSetResponse404
+  | downloadResultSetResponse409
+  | downloadResultSetResponse422
+  | downloadResultSetResponse429
+  | downloadResultSetResponse500
+) & {
+  headers: Headers;
+};
+
+export type downloadResultSetResponse =
+  | downloadResultSetResponseSuccess
+  | downloadResultSetResponseError;
+
+export const getDownloadResultSetUrl = (resultSetId: string, params?: DownloadResultSetParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/result-sets/${resultSetId}/download?${stringifiedParams}`
+    : `/api/result-sets/${resultSetId}/download`;
+};
+
+/**
+ * @summary Download Result Set
+ */
+export const downloadResultSet = async (
+  resultSetId: string,
+  params?: DownloadResultSetParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<downloadResultSetResponse> => {
+  return apiFetch<downloadResultSetResponse>(getDownloadResultSetUrl(resultSetId, params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getDownloadResultSetQueryKey = (
+  resultSetId: string,
+  params?: DownloadResultSetParams,
+) => {
+  return [`/api/result-sets/${resultSetId}/download`, ...(params ? [params] : [])] as const;
+};
+
+export const getDownloadResultSetQueryOptions = <
+  TData = Awaited<ReturnType<typeof downloadResultSet>>,
+  TError = Problem,
+>(
+  resultSetId: string,
+  params?: DownloadResultSetParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadResultSet>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getDownloadResultSetQueryKey(resultSetId, params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof downloadResultSet>>> = ({ signal }) =>
+    downloadResultSet(resultSetId, params, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: resultSetId !== null && resultSetId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof downloadResultSet>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type DownloadResultSetQueryResult = NonNullable<
+  Awaited<ReturnType<typeof downloadResultSet>>
+>;
+export type DownloadResultSetQueryError = Problem;
+
+export function useDownloadResultSet<
+  TData = Awaited<ReturnType<typeof downloadResultSet>>,
+  TError = Problem,
+>(
+  resultSetId: string,
+  params: undefined | DownloadResultSetParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadResultSet>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof downloadResultSet>>,
+          TError,
+          Awaited<ReturnType<typeof downloadResultSet>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useDownloadResultSet<
+  TData = Awaited<ReturnType<typeof downloadResultSet>>,
+  TError = Problem,
+>(
+  resultSetId: string,
+  params?: DownloadResultSetParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadResultSet>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof downloadResultSet>>,
+          TError,
+          Awaited<ReturnType<typeof downloadResultSet>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useDownloadResultSet<
+  TData = Awaited<ReturnType<typeof downloadResultSet>>,
+  TError = Problem,
+>(
+  resultSetId: string,
+  params?: DownloadResultSetParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadResultSet>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Download Result Set
+ */
+
+export function useDownloadResultSet<
+  TData = Awaited<ReturnType<typeof downloadResultSet>>,
+  TError = Problem,
+>(
+  resultSetId: string,
+  params?: DownloadResultSetParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadResultSet>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getDownloadResultSetQueryOptions(resultSetId, params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>;

@@ -69,14 +69,22 @@ function SlideView() {
       tool={search.tool}
       layout={search.layout}
       withSlideId={search.with}
+      setId={search.set}
+      withSetId={search.withSet}
       onLayout={(change) => {
         const search = { layout: change.layout, with: change.withSlideId, peek: undefined };
-        if (change.slideId === undefined || change.slideId === slideId) onSearch(search);
+        if (change.slideId === undefined || change.slideId === slideId)
+          onSearch(change.withSlideId === slideId ? search : { ...search, withSet: undefined });
         else
           void navigate({
             to: slidePath,
             params: { projectId, slideId: change.slideId },
-            search: (previous) => ({ ...previous, ...search }),
+            search: (previous) => ({
+              ...previous,
+              ...search,
+              set: undefined,
+              withSet: undefined,
+            }),
           });
       }}
       onOpenSlide={(next) =>

@@ -55,7 +55,7 @@ test("slides read as tokens with their case and the sets they hold", () => {
   assert.equal(items[1]?.end, "has this set");
 });
 
-test("models group into Parfocal's and the lab's with what they make and time per slide", () => {
+test("models group into Parfocal's and the lab's with what they make and no time or cost", () => {
   const groups = modelGroups([
     model({}),
     model({ id: "m2", host: "lab", title: "Lab fork", makes: ["heatmap"], minutes_per_slide: 3 }),
@@ -68,8 +68,8 @@ test("models group into Parfocal's and the lab's with what they make and time pe
     ],
   );
   assert.deepEqual(groups[0]?.options[0]?.makes, ["Regions", "Cells"]);
-  assert.equal(groups[0]?.options[0]?.perSlide, "17 min a slide");
-  assert.equal(groups[1]?.options[0]?.perSlide, "3 min a slide");
+  assert.equal(groups[0]?.options[0]?.perSlide, undefined);
+  assert.equal(groups[1]?.options[0]?.perSlide, undefined);
 });
 
 test("the run is blocked without slides, without a model and on an offline model", () => {

@@ -2,6 +2,88 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.75.0 (2026-11-29)
+
+### Features
+
+- PROTO-227: Turn Add a region the AI missed off by the button, Escape and after saving
+- PROTO-232: Show Report and Data files on a signed off task row and in Evaluation
+- PROTO-235: Audit slide annotations saved, changed, deleted and restored outside a task
+- PROTO-226: Say in one line what each model suits and fit the model list
+- PROTO-230: Submit spins and the submitted dialog opens over the open viewer
+- PROTO-239: Name the taskless drawing layer Slide notes, not training data
+- PROTO-231: Make the slide opinion form light and clear about what is required
+- PROTO-234: Show opens the chosen result set and Compare opens the compare layout
+- PROTO-229: Show a screen to slide percentage on a slide with no pixel size
+- ONB-014: Show a loader while setup creates the sample slides
+- PROTO-228: Move sample cells to a calibrated slide and show a placeholder for missing crops
+
+### Fixes
+
+- TEST-061: Keep My jobs fresh for 30 seconds so leaving the viewer asks nothing again
+
+### Docs
+
+- PROTO-214: Log the v0.74.1 deploy
+- TEST-056: Walk v0.74.1
+- TEST-056: Tick PROTO-214 and PROTO-200 after the v0.74.1 walk
+- PROTO-225: Add the finished run numbers and Auto region quality task
+- TEST-061: Log the causes of the main CI failures on 561a3108
+- TEST-061: Correct the cause of the real review spec failures to order dependent
+- TEST-061: Log the first green main CI run
+- TEST-061: Tick after two green main CI runs
+- PROTO-226: Add the owner's run form and sample loader findings as tasks
+- ONB-014: Add the sample slides loader task
+- PROTO-227: Add the add missed region toggle task
+- PROTO-228: Add the broken sample cell images task
+- PROTO-228: Record the cause of the broken sample cell images
+- PROTO-230: Add the zoom readout and submit spinner tasks
+- PROTO-231: Add the clearer opinion form task
+- PROTO-232: Add the finished task report and data files task
+- PROTO-129: Close as not reproducible by decision 187
+- PROTO-233: Add the result set download task
+- PROTO-234: Add decision 188 on the viewer outside tasks and two bugs Fable found
+- PROTO-236: Record decision 188 as ADR 0449 and add the Look tasks
+- PROTO-228: Log the plan of the 2026-11-29 findings run
+- PROTO-226: Log the five agent run
+- PROTO-226: Log and tick after merge
+- PROTO-235: Log and tick after merge
+- PROTO-232: Log and tick after merge
+- PROTO-227: Log and tick after merge
+- PROTO-228: Log and tick after merge
+- ONB-014: Log and tick after merge
+- PROTO-229: Log and tick after merge
+- PROTO-234: Log and tick after merge
+- PROTO-231: Log and tick after merge
+- PROTO-239: Log and tick after merge
+- PROTO-230: Log and tick after merge
+
+### Tests
+
+- TEST-061: Cover the seeded slide tissue masks in ingest
+- TEST-061: Regenerate the dots golden now that the current cell draws only its ring
+- TEST-061: Add the run estimate and the template sample file name to the isolation suite
+- TEST-061: Name the typer in nuclei run tests now that cells are typed only when asked
+- TEST-061: Expect the InstanSeg start and refuse the offline test detector
+- TEST-061: Pick a slide with AI regions for the real review task specs
+- TEST-061: Let the modal open transition finish before the axe check
+- TEST-061: Ask for AI regions only for review tasks and cap the modal transition wait
+- TEST-061: Approve the UI visual baselines for four intended changes
+
+### Other
+
+- TEST-061: Merge the coverage and dots golden fixes
+- TEST-061: Merge the stale test and quiet calls fixes
+- PROTO-227: Claim PROTO-227 PROTO-228 for the parallel run
+- PROTO-226: Claim PROTO-226 PROTO-232 PROTO-235 for the parallel run
+- PROTO-229: Claim PROTO-229 for the parallel run
+- PROTO-231: Claim PROTO-231 PROTO-234 for the parallel run
+- ONB-014: Claim ONB-014 for the parallel run
+- PROTO-236: Claim PROTO-236 for the parallel run
+- PROTO-239: Claim PROTO-239 for the parallel run
+- PROTO-230: Claim PROTO-230 for the parallel run
+- PROTO-233: Claim PROTO-233 for the parallel run
+
 ## v0.74.1 (2026-11-28)
 
 ### Fixes

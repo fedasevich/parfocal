@@ -106,6 +106,7 @@ import {
 } from "./stage-slide-marks.tsx";
 import { StageTypePicker } from "./stage-type-picker.tsx";
 import { ShowTypeBarButton, useTypeBarHidden } from "./type-bar-hidden.tsx";
+import { type MissedDrawing, useMissedMode } from "./use-missed-mode.ts";
 import type { ViewerEngine } from "./viewer-engine.ts";
 
 const overlayId = "review-objects";
@@ -314,7 +315,7 @@ export function StageReviewObjects({
   onComments,
   onNote,
   onCurrent,
-  onAddMissed,
+  drawing,
   answersOff,
   readOnly = false,
   opinionLocked,
@@ -333,13 +334,14 @@ export function StageReviewObjects({
   onComments: (object: string) => void;
   onNote?: (object: string) => void;
   onCurrent?: (object: string | null) => void;
-  onAddMissed?: (kind: ReviewObject["kind"]) => void;
+  drawing?: MissedDrawing;
   answersOff?: string | undefined;
   readOnly?: boolean;
   opinionLocked?: string | undefined;
 }) {
   const { t } = useLingui();
   const session = useReviewSession(taskId, slideId);
+  const missed = useMissedMode(drawing, session.added.length);
   const labCutoff = useLabDecisionCutoff();
   const defaults = useDisplayDefaults();
   const settings = useMemo(
@@ -1094,10 +1096,11 @@ export function StageReviewObjects({
                 if (current !== null) onNote?.(current);
               }}
               onAddMissed={
-                onAddMissed === undefined || session.task?.display.add_missed === false
+                drawing === undefined || session.task?.display.add_missed === false
                   ? undefined
-                  : () => onAddMissed(currentItem.kind)
+                  : () => missed.toggle(currentItem.kind)
               }
+              addingMissed={missed.on}
               answersOff={answersOff}
               readOnly={readOnly}
               fix={fixFor(currentItem)}

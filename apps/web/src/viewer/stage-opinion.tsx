@@ -3,7 +3,7 @@ import { useSubmitSlideReview } from "@parfocal/api-client";
 import { InlineState } from "@parfocal/ui/components/banner";
 import type { Blocker } from "@parfocal/ui/components/before-you-list";
 import { SlideDoneCard, type SlideDoneCounts } from "@parfocal/ui/components/slide-done-card";
-import { useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
 import type { Count } from "../screens/review/decision-style.ts";
 import { opinionQuestions, questionBlockers } from "../screens/review/guided-blockers.ts";
 import { type ReviewSession, useReviewSession } from "../screens/review/review-data.ts";
@@ -34,26 +34,30 @@ type OpinionProps = {
   pending?: PendingDecisions;
 };
 
-export type SlideSubmit = { submit: () => void; sending: boolean; failed: boolean };
+export type SlideSubmit = {
+  submit: () => void;
+  sending: boolean;
+  failed: boolean;
+  submitted: boolean;
+  dismiss: () => void;
+};
 
 export function useSlideSubmit(taskId: string | null, slideId: string): SlideSubmit {
-  const navigate = useNavigate();
   const submitReview = useSubmitSlideReview();
+  const [submittedSlide, setSubmittedSlide] = useState<string | null>(null);
+  if (submittedSlide !== null && submittedSlide !== slideId) setSubmittedSlide(null);
+  const submitted = submittedSlide === slideId;
   const submit = () => {
-    if (taskId === null || submitReview.isPending) return;
-    submitReview.mutate(
-      { taskId, slideId },
-      {
-        onSuccess: () =>
-          void navigate({
-            to: "/tasks/$taskId/submitted",
-            params: { taskId },
-            search: { slide: slideId },
-          }),
-      },
-    );
+    if (taskId === null || submitReview.isPending || submitted) return;
+    submitReview.mutate({ taskId, slideId }, { onSuccess: () => setSubmittedSlide(slideId) });
   };
-  return { submit, sending: submitReview.isPending, failed: submitReview.isError };
+  return {
+    submit,
+    sending: submitReview.isPending,
+    failed: submitReview.isError,
+    submitted,
+    dismiss: () => setSubmittedSlide(null),
+  };
 }
 
 export function ReviewOpinion({ taskId, slideId, readOnly, onObjects, pending }: OpinionProps) {

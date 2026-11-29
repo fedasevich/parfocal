@@ -710,6 +710,7 @@ function OpenedSlide({
                 <div
                   data-testid="slide-stage"
                   data-pane={compare === null ? undefined : "left"}
+                  data-set={compare?.leftSet}
                   data-vt-target=""
                   data-state={phase.state}
                   data-fitted-ms={phase.state === "ready" ? Math.round(phase.fittedMs) : undefined}
@@ -1000,6 +1001,7 @@ function OpenedSlide({
                             areas={areas}
                             saved={saved}
                             selected={selectedIds}
+                            slideNotes={taskId === undefined && annotateTask === null}
                             onPick={focus.pickFromLayers}
                             resultSets={
                               projectId === undefined ? undefined : (
@@ -1097,6 +1099,8 @@ function OpenedSlide({
                     ? inspector.extras({
                         ...session,
                         armTool: (next) => setTool(stageToolOf(next)),
+                        releaseTool: () => setTool(restingTool),
+                        tool,
                         stage: hostNode,
                       })
                     : null}

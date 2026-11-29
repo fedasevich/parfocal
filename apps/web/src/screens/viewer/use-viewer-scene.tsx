@@ -9,6 +9,7 @@ import { useStillObjects } from "../../viewer/use-still-objects.ts";
 import { useRememberResume } from "../home/remember-resume.ts";
 import { type CameraSearch, cameraFromSearch, cameraToSearch } from "../review/camera-search.ts";
 import { showsClaim } from "../review/decision-style.ts";
+import { scaleField } from "../review/guided-blockers.ts";
 import { imageOf, magnificationOf, type StillView } from "../review/slide-still.tsx";
 import { recallSlideCamera, rememberSlideCamera } from "../review/slide-switch.ts";
 import { areaOrder, areaRoleText, areaRows } from "./area-nav.ts";
@@ -298,21 +299,16 @@ export function useViewerScene(props: BodyProps, model: ReturnType<typeof useVie
     required: question.required ?? false,
     kind: question.kind,
     ...(question.kind === "choice" ? { options: question.options } : {}),
-    ...(question.kind === "scale" && question.min_label && question.max_label
-      ? {
-          help: `${question.min ?? 1} ${question.min_label} · ${question.max ?? 5} ${question.max_label}`,
-        }
-      : {}),
+    ...scaleField(question),
     ...(opinion[question.key] ? { answer: opinion[question.key] } : {}),
   }));
   const doneBlockers: Blocker[] = blockers.length
     ? blockers
     : questions
-        .map((question, position) => ({ question, position }))
-        .filter(({ question }) => question.required && !opinion[question.id])
-        .map(({ question, position }) => ({
+        .filter((question) => question.required && !opinion[question.id])
+        .map((question) => ({
           id: question.id,
-          text: t`Question ${position + 1} is not answered`,
+          text: t`Required, not answered: ${question.question}`,
           goTo: t`Answer it`,
         }));
   const submit = () => {

@@ -841,6 +841,11 @@ msgstr ""
 msgid "{0} has admin rights now and can open Admin."
 msgstr ""
 
+#. placeholder {0}: set.name
+#: src/results/result-set-download.tsx
+msgid "{0} has no heatmap"
+msgstr ""
+
 #. placeholder {0}: job.pause.server
 #. placeholder {1}: minutesSince(job.pause.since, today)
 #: src/screens/jobs/job-window-screen.tsx
@@ -2044,6 +2049,10 @@ msgstr ""
 msgid "{count} changes"
 msgstr ""
 
+#: src/screens/evaluation/task-outputs.tsx
+msgid "{count} files saved to Downloads"
+msgstr ""
+
 #. placeholder {0}: count === 1 ? "" : "s"
 #. placeholder {1}: decided.length
 #: src/screens/disagreements/adjudicator-view.tsx
@@ -2112,6 +2121,10 @@ msgstr ""
 
 #: src/viewer/run-stream-layer.tsx
 msgid "{done} of {total} tiles, {drawn} objects"
+msgstr ""
+
+#: src/screens/evaluation/task-outputs.tsx
+msgid "{done} of {wanted} files saved. Try the others again."
 msgstr ""
 
 #: ../../packages/ui/src/components/team.tsx
@@ -2232,6 +2245,10 @@ msgstr ""
 msgid "{objects, plural, one {# object} other {# objects}}"
 msgstr ""
 
+#: src/screens/evaluation/task-outputs.tsx
+msgid "{only} saved to Downloads"
+msgstr ""
+
 #: src/screens/sign-off/sign-off-screen.tsx
 msgid "{open, plural, one {# disagreement not resolved} other {# disagreements not resolved}}"
 msgstr ""
@@ -2346,10 +2363,6 @@ msgstr ""
 
 #: ../../packages/ui/src/components/jobs.tsx
 msgid "{running} running, {percent}%"
-msgstr ""
-
-#: src/screens/evaluation/evaluation-screen.tsx
-msgid "{saved} saved to Downloads"
 msgstr ""
 
 #: src/gpu/gpu-wait-notice.tsx
@@ -3464,6 +3477,10 @@ msgstr ""
 msgid "Add a note"
 msgstr ""
 
+#: ../../packages/ui/src/components/slide-done-card.tsx
+msgid "Add a note if you like"
+msgstr ""
+
 #: src/screens/review/object-card.tsx
 msgid "Add a note, type @ to mention someone"
 msgstr ""
@@ -4216,6 +4233,7 @@ msgstr ""
 msgid "Answer in the preview"
 msgstr ""
 
+#: ../../packages/ui/src/components/slide-done-card.tsx
 #: src/screens/viewer/use-viewer-scene.tsx
 msgid "Answer it"
 msgstr ""
@@ -4605,7 +4623,7 @@ msgstr ""
 #: src/screens/clinical-report/cosign-screen.tsx
 #: src/screens/disagreements/adjudicator-view.tsx
 #: src/screens/review/guided-review.tsx
-#: src/screens/review/slide-submitted.tsx
+#: src/screens/review/next-slide-card.tsx
 #: src/screens/viewer/viewer-notices.tsx
 #: src/viewer/narrow-screen-gate.tsx
 #: src/viewer/stage-issue-cards.tsx
@@ -5267,6 +5285,10 @@ msgstr ""
 
 #: src/screens/evaluation/report-pages.tsx
 msgid "Cell agreement between reviewers"
+msgstr ""
+
+#: src/results/result-set-download.tsx
+msgid "Cell and region outlines with class, colour and confidence, which QuPath opens"
 msgstr ""
 
 #: src/screens/admin/workspace-settings.tsx
@@ -6675,6 +6697,7 @@ msgstr ""
 msgid "Crop of {objectId}"
 msgstr ""
 
+#: src/results/result-set-download.tsx
 #: src/screens/upload/formats-drawer.tsx
 #: src/screens/viewer/object-table.tsx
 msgid "CSV"
@@ -6686,6 +6709,10 @@ msgstr ""
 
 #: src/screens/upload/result-format-rows.ts
 msgid "CSV or TSV"
+msgstr ""
+
+#: src/screens/evaluation/evaluation-screen.tsx
+msgid "CSV, GeoJSON and JSON"
 msgstr ""
 
 #: src/screens/developer/developer-screen.tsx
@@ -6763,6 +6790,11 @@ msgstr ""
 
 #: ../../packages/ui/src/components/icon.tsx
 msgid "Data"
+msgstr ""
+
+#: src/screens/evaluation/evaluation-screen.tsx
+#: src/screens/evaluation/task-outputs.tsx
+msgid "Data files"
 msgstr ""
 
 #: src/screens/upload/live-wizard.tsx
@@ -6884,6 +6916,7 @@ msgstr ""
 msgid "Decisions open here once the review is in."
 msgstr ""
 
+#: src/screens/evaluation/task-outputs.tsx
 #: src/screens/sign-off/sign-off-screen.tsx
 msgid "Decisions per object"
 msgstr ""
@@ -7237,15 +7270,31 @@ msgstr ""
 
 #: ../../packages/ui/src/components/icon.tsx
 #: ../../packages/ui/src/components/report-templates.tsx
+#: src/results/result-set-download.tsx
 #: src/screens/dataset/dataset-screen.tsx
-#: src/screens/evaluation/evaluation-screen.tsx
 #: src/screens/sign-off/sign-off-screen.tsx
 msgid "Download"
 msgstr ""
 
+#. placeholder {0}: item.file
 #. placeholder {0}: plural(picked.length, "file")
+#. placeholder {0}: set.name
+#: src/results/result-set-download.tsx
+#: src/screens/evaluation/task-outputs.tsx
 #: src/screens/sign-off/sign-off-screen.tsx
 msgid "Download {0}"
+msgstr ""
+
+#: src/screens/evaluation/task-outputs.tsx
+msgid "Download all {count} files"
+msgstr ""
+
+#: src/screens/viewer/viewer-result-sets.tsx
+msgid "Download as CSV"
+msgstr ""
+
+#: src/screens/viewer/viewer-result-sets.tsx
+msgid "Download as GeoJSON"
 msgstr ""
 
 #: src/screens/evaluation/evaluation-screen.tsx
@@ -7263,6 +7312,14 @@ msgstr ""
 
 #: src/study/study-screen.tsx
 msgid "Download results"
+msgstr ""
+
+#: src/screens/evaluation/task-outputs.tsx
+msgid "Download the evaluation report as a PDF"
+msgstr ""
+
+#: src/screens/evaluation/evaluation-screen.tsx
+msgid "Download the PDF"
 msgstr ""
 
 #: src/app-tour/tour-chapters.ts
@@ -8635,10 +8692,6 @@ msgstr ""
 msgid "Forgot your password?"
 msgstr ""
 
-#: src/screens/evaluation/evaluation-screen.tsx
-msgid "Format"
-msgstr ""
-
 #: src/screens/developer/developer-screen.tsx
 msgid "Formats"
 msgstr ""
@@ -8794,6 +8847,7 @@ msgid "Gave up"
 msgstr ""
 
 #: src/annotations/slide-export.ts
+#: src/results/result-set-download.tsx
 msgid "GeoJSON"
 msgstr ""
 
@@ -8813,6 +8867,10 @@ msgstr ""
 #: src/screens/home/home-screen.tsx
 #: src/screens/onboarding/setup-screen.tsx
 msgid "Getting started"
+msgstr ""
+
+#: src/screens/onboarding/setup-screen.tsx
+msgid "Getting your project form ready"
 msgstr ""
 
 #: src/screens/clinical-report/report-screen.tsx
@@ -9062,6 +9120,10 @@ msgstr ""
 
 #: src/screens/settings/settings-screen.tsx
 msgid "Heatmap opacity"
+msgstr ""
+
+#: src/results/result-set-download.tsx
+msgid "Heatmap PNG"
 msgstr ""
 
 #: src/screens/upload/result-problems.tsx
@@ -11897,6 +11959,11 @@ msgstr ""
 msgid "No GPU answered Best in 90 seconds, Good outlined this view. Click again to ask Best again"
 msgstr ""
 
+#. placeholder {0}: cell.object
+#: src/viewer/stage-objects-panel.tsx
+msgid "No image of cell {0}"
+msgstr ""
+
 #: src/screens/admin/api-section.tsx
 msgid "No incoming webhooks"
 msgstr ""
@@ -12839,6 +12906,10 @@ msgstr ""
 msgid "Objects under it draw dashed and faint"
 msgstr ""
 
+#: src/screens/evaluation/task-outputs.tsx
+msgid "Objects with full IDs"
+msgstr ""
+
 #: src/screens/dataset/dataset-screen.tsx
 msgid "Objects with no class go in only while every class is chosen."
 msgstr ""
@@ -13009,6 +13080,14 @@ msgstr ""
 msgid "One letter is too short to search, and the page says so."
 msgstr ""
 
+#: src/screens/evaluation/task-outputs.tsx
+msgid "One line per object, with its AI class, the agree, disagree and unsure counts and the consensus."
+msgstr ""
+
+#: src/screens/evaluation/task-outputs.tsx
+msgid "One line per reviewer answer, with the decision, the reasons and the consensus."
+msgstr ""
+
 #: src/screens/new-task/how-step.tsx
 msgid "One object at a time with big buttons. They can still zoom and pan."
 msgstr ""
@@ -13019,6 +13098,10 @@ msgstr ""
 
 #: src/screens/upload/result-format-rows.ts
 msgid "One row per cell with x, y and a class."
+msgstr ""
+
+#: src/results/result-set-download.tsx
+msgid "One row per object with its centre in slide pixels, class and confidence"
 msgstr ""
 
 #: src/screens/onboarding/invite-screen.tsx
@@ -13243,7 +13326,7 @@ msgid "Open Settings"
 msgstr ""
 
 #. placeholder {0}: position + 1
-#: src/screens/review/slide-submitted.tsx
+#: src/screens/review/next-slide-card.tsx
 msgid "Open slide {0}"
 msgstr ""
 
@@ -13391,6 +13474,10 @@ msgstr ""
 msgid "Opening the task"
 msgstr ""
 
+#: src/screens/onboarding/setup-screen.tsx
+msgid "Opening your home"
+msgstr ""
+
 #: src/study/study-join.tsx
 msgid "Opening your study session."
 msgstr ""
@@ -13409,7 +13496,7 @@ msgstr ""
 msgid "Opens after step {0}"
 msgstr ""
 
-#: src/screens/review/slide-submitted.tsx
+#: src/screens/review/next-slide-card.tsx
 msgid "Opens by itself in {left} s. Your review can be changed until sign-off."
 msgstr ""
 
@@ -14352,6 +14439,10 @@ msgstr ""
 msgid "Preparing {typed}. This takes up to a minute."
 msgstr ""
 
+#: src/screens/onboarding/setup-screen.tsx
+msgid "Preparing the sample slides"
+msgstr ""
+
 #: src/screens/review/review-order-state.tsx
 msgid "Preparing this slide"
 msgstr ""
@@ -14625,11 +14716,6 @@ msgstr ""
 
 #: src/screens/project/task-settings-drawer.tsx
 msgid "Question"
-msgstr ""
-
-#. placeholder {0}: position + 1
-#: src/screens/viewer/use-viewer-scene.tsx
-msgid "Question {0} is not answered"
 msgstr ""
 
 #. placeholder {0}: step + 1
@@ -15096,6 +15182,8 @@ msgid "Replying to {replyingTo}"
 msgstr ""
 
 #: ../../packages/ui/src/components/clinical-report.tsx
+#: src/screens/evaluation/evaluation-screen.tsx
+#: src/screens/evaluation/task-outputs.tsx
 #: src/screens/project/project-page.tsx
 msgid "Report"
 msgstr ""
@@ -15165,6 +15253,11 @@ msgstr ""
 #: src/screens/new-task/check-step.tsx
 #: src/screens/review/first-read.tsx
 msgid "Required"
+msgstr ""
+
+#. placeholder {0}: question.question
+#: src/screens/viewer/use-viewer-scene.tsx
+msgid "Required, not answered: {0}"
 msgstr ""
 
 #: src/screens/evaluation/evaluation-screen.tsx
@@ -15547,6 +15640,14 @@ msgstr ""
 
 #: src/screens/sign-off/sign-off-screen.tsx
 msgid "Reviewed annotations"
+msgstr ""
+
+#: src/screens/evaluation/task-outputs.tsx
+msgid "Reviewed annotations, GeoJSON"
+msgstr ""
+
+#: src/screens/evaluation/task-outputs.tsx
+msgid "Reviewed annotations, Parfocal JSON"
 msgstr ""
 
 #: ../../packages/ui/src/components/report-editor-pages.tsx
@@ -16177,9 +16278,12 @@ msgstr ""
 msgid "Save template"
 msgstr ""
 
+#. placeholder {0}: outcome.name
 #. placeholder {0}: phase.name
 #. placeholder {0}: result.name
+#: src/results/result-set-download.tsx
 #: src/screens/dataset/dataset-screen.tsx
+#: src/screens/viewer/viewer-result-sets.tsx
 #: src/viewer/patch-export-dialog.tsx
 #: src/viewer/slide-export-menu.tsx
 msgid "Saved {0}"
@@ -16770,6 +16874,10 @@ msgstr ""
 #. placeholder {1}: sizeText(version.bytes)
 #: src/screens/dataset/dataset-screen.tsx
 msgid "SHA-256 {0}, {1}"
+msgstr ""
+
+#: src/annotations/layers-panel.tsx
+msgid "Shapes drawn here are shared with everyone on the project. They are not training data. Start a task to make training data."
 msgstr ""
 
 #: ../../packages/ui/src/components/icon.tsx
@@ -17482,7 +17590,7 @@ msgstr ""
 msgid "Slide {position} of {total}. Submit opens the next one"
 msgstr ""
 
-#: src/screens/review/slide-submitted.tsx
+#: src/screens/review/next-slide-card.tsx
 msgid "Slide {position} submitted"
 msgstr ""
 
@@ -17529,6 +17637,14 @@ msgstr ""
 #: src/screens/upload/files-step.tsx
 #: src/screens/upload/live-wizard.tsx
 msgid "Slide ID inside only"
+msgstr ""
+
+#: src/annotations/layers-panel.tsx
+msgid "Slide notes, shared with the project, not training data"
+msgstr ""
+
+#: src/viewer/slide-export-menu.tsx
+msgid "Slide notes, shared with the project. These files are not a signed off dataset."
 msgstr ""
 
 #: src/screens/home/home-screen.tsx
@@ -18037,7 +18153,7 @@ msgstr ""
 msgid "Stays for"
 msgstr ""
 
-#: src/screens/review/slide-submitted.tsx
+#: src/screens/review/next-slide-card.tsx
 msgid "Stays open until you pick. Your review can be changed until sign-off."
 msgstr ""
 
@@ -18106,6 +18222,10 @@ msgstr ""
 #. placeholder {0}: areaWord(state.areas.length)
 #: ../../packages/ui/src/components/analysis-cards.tsx
 msgid "Still reading, {0} so far"
+msgstr ""
+
+#: ../../packages/ui/src/components/slide-done-card.tsx
+msgid "Still to answer"
 msgstr ""
 
 #: src/app-tour/tour-host.tsx
@@ -18549,6 +18669,10 @@ msgstr ""
 msgid "Tell me when it is ready"
 msgstr ""
 
+#: ../../packages/ui/src/components/slide-done-card.tsx
+msgid "Tell the researcher how good the AI result is on this slide. Answers save as you go. Submit sends them with your decisions."
+msgstr ""
+
 #: src/screens/admin/templates.tsx
 #: src/screens/evaluation/evaluation-screen.tsx
 #: src/screens/evaluation/report-pages.tsx
@@ -18932,6 +19056,10 @@ msgstr ""
 msgid "The decision cutoff is {value}%."
 msgstr ""
 
+#: src/screens/evaluation/task-outputs.tsx
+msgid "The decisions and annotations of this task as files"
+msgstr ""
+
 #: src/screens/settings/shortcuts-section.tsx
 msgid "the default keys"
 msgstr ""
@@ -18964,6 +19092,11 @@ msgstr ""
 msgid "The doubtful cells are seen first, while experts are fresh."
 msgstr ""
 
+#: src/results/result-set-download.tsx
+#: src/screens/viewer/viewer-result-sets.tsx
+msgid "The download could not be made"
+msgstr ""
+
 #: src/screens/clinical-report/report-screen.tsx
 msgid "The draft could not be saved. Try again."
 msgstr ""
@@ -18987,6 +19120,10 @@ msgstr ""
 
 #: src/routes/issue-pages.$kind.tsx
 msgid "The due date is in the past."
+msgstr ""
+
+#: src/screens/evaluation/evaluation-screen.tsx
+msgid "The evaluation report as one PDF file."
 msgstr ""
 
 #: src/app-tour/tour-chapters.ts
@@ -19032,6 +19169,10 @@ msgstr ""
 
 #: src/study/participant-screen.tsx
 msgid "The goal stays at the bottom of the screen while you work."
+msgstr ""
+
+#: src/results/result-set-download.tsx
+msgid "The heatmap as a grey image, with its scale in slide pixels written inside"
 msgstr ""
 
 #: ../../packages/ui/src/components/display-panel.tsx
@@ -19285,6 +19426,10 @@ msgstr ""
 msgid "The patient banner is shown."
 msgstr ""
 
+#: src/screens/evaluation/evaluation-screen.tsx
+msgid "The PDF"
+msgstr ""
+
 #: ../../packages/ui/src/components/report-templates.tsx
 msgid "The PDF could not be made"
 msgstr ""
@@ -19445,6 +19590,14 @@ msgstr ""
 
 #: src/screens/viewer/viewer-result-sets.tsx
 msgid "The reviewed layer, as you edit it"
+msgstr ""
+
+#: src/screens/evaluation/task-outputs.tsx
+msgid "The reviewed objects and their outlines as GeoJSON, for other slide tools."
+msgstr ""
+
+#: src/screens/evaluation/task-outputs.tsx
+msgid "The reviewed objects and their outlines in the Parfocal JSON format."
 msgstr ""
 
 #: src/screens/my-work/assigned-tab.tsx
@@ -20094,6 +20247,10 @@ msgstr ""
 
 #: src/viewer/slide-notice-list.tsx
 msgid "This slide has no pixel size, so lengths and areas show in pixels and areas get no size category."
+msgstr ""
+
+#: src/viewer/stage-guided-view.tsx
+msgid "This slide has no pixel size, so this is screen pixels per slide pixel"
 msgstr ""
 
 #: src/viewer/compare-panes.tsx
@@ -22026,7 +22183,7 @@ msgstr ""
 
 #. placeholder {0}: agreement.agree
 #. placeholder {1}: agreement.total
-#: src/screens/review/slide-submitted.tsx
+#: src/screens/review/next-slide-card.tsx
 msgid "You and {other} agree on {0} of {1} objects. You can look at the differences later, or go on."
 msgstr ""
 

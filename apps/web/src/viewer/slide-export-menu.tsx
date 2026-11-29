@@ -29,7 +29,7 @@ export function SlideExportMenu({
   slideOnly = false,
 }: {
   slideId: string;
-  taskId: string;
+  taskId: string | undefined;
   slideOnly?: boolean;
 }) {
   const { t } = useLingui();
@@ -41,7 +41,7 @@ export function SlideExportMenu({
       message: name === null ? t`The export could not be made` : t`Saved ${name}`,
     });
   };
-  const saveTask = async (kind: TaskExportKind) => {
+  const saveTask = async (taskId: string, kind: TaskExportKind) => {
     if (kind === "patches") {
       setPatchesOpen(true);
       return;
@@ -61,6 +61,16 @@ export function SlideExportMenu({
           <Trans>Export</Trans>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-80">
+          {taskId === undefined ? (
+            <p
+              data-testid="export-not-dataset"
+              className="m-0 px-2.5 py-1.5 text-caption text-fg-dim"
+            >
+              <Trans>
+                Slide notes, shared with the project. These files are not a signed off dataset.
+              </Trans>
+            </p>
+          ) : null}
           {choices.map((choice) => (
             <DropdownMenuItem
               key={choice.format}
@@ -75,10 +85,12 @@ export function SlideExportMenu({
               </span>
             </DropdownMenuItem>
           ))}
-          {slideOnly ? null : <TaskExportItems taskId={taskId} onSave={saveTask} />}
+          {slideOnly || taskId === undefined ? null : (
+            <TaskExportItems taskId={taskId} onSave={(kind) => saveTask(taskId, kind)} />
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
-      {patchesOpen ? (
+      {patchesOpen && taskId !== undefined ? (
         <Suspense fallback={null}>
           <PatchExportDialog taskId={taskId} onClose={() => setPatchesOpen(false)} />
         </Suspense>

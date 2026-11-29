@@ -62,17 +62,19 @@ test("a change after sign-off flags the report and is listed at the end", async 
   await expect(logged).toContainText("second look with the CK slide");
 });
 
-test("the side panel offers the template, the PDF preview, arrange and the downloads", async ({
+test("the side panel offers the template, the report and the data files apart", async ({
   page,
 }) => {
   await page.goto(url("report"));
+  const side = page.getByRole("complementary");
   await expect(page.getByRole("combobox", { name: "Template" })).toBeVisible();
-  await expect(page.getByRole("combobox", { name: "Format" })).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "Format" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Preview the PDF" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Arrange blocks and format" })).toBeVisible();
-  await expect(
-    page.getByRole("complementary").getByRole("button", { name: "Download", exact: true }).last(),
-  ).toBeVisible();
+  await expect(side.getByRole("button", { name: "Report", exact: true })).toBeVisible();
+  await expect(side.getByRole("button", { name: "Data files", exact: true })).toBeVisible();
+  await expect(side.getByRole("button", { name: "Download the PDF" })).toBeVisible();
+  await expect(side.getByTestId("data-files").getByRole("listitem")).toHaveCount(4);
 });
 
 test("comparing with a second task puts its numbers next to this one", async ({ page }) => {

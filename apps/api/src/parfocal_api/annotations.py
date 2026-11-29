@@ -11,6 +11,7 @@ from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.ext.asyncio import AsyncConnection
 from sqlalchemy.types import Integer, String, Uuid
 
+from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record_many
 from parfocal_api.blinding import sees_reviewer
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.numbering import reserve
@@ -259,7 +260,11 @@ async def slide_row(connection: AsyncConnection, principal: Principal, slide_id:
     row = (
         await connection.execute(
             select(
-                slides.c.id, slides.c.project_id, projects.c.privacy_mode, projects.c.archived_at
+                slides.c.id,
+                slides.c.tenant_id,
+                slides.c.project_id,
+                projects.c.privacy_mode,
+                projects.c.archived_at,
             )
             .join(projects, projects.c.id == slides.c.project_id)
             .where(slides.c.id == slide_id, slides.c.deleted_at.is_(None))
@@ -360,6 +365,49 @@ async def record_versions(
     await connection.execute(
         RECORD_VERSIONS, {"ids": list(ids), "change": change, "user_id": author_of(principal)}
     )
+
+
+async def audited(
+    connection: AsyncConnection,
+    principal: Principal,
+    slide: Any,
+    action: AuditAction,
+    ids: Sequence[uuid.UUID],
+    **details: object,
+) -> None:
+    await record_many(
+        connection,
+        actor_of(principal),
+        action,
+        AuditTarget.ANNOTATION,
+        ids,
+        tenant_id=slide.tenant_id,
+        details={"slide_id": str(slide.id)}
+        | {
+            key: str(value) if isinstance(value, uuid.UUID) else value
+            for key, value in details.items()
+            if value is not None
+        },
+    )
+
+
+async def changed_and_audited(
+    connection: AsyncConnection,
+    principal: Principal,
+    slide: Any,
+    changed: Annotation,
+    action: AuditAction,
+) -> Annotation:
+    await audited(
+        connection,
+        principal,
+        slide,
+        action,
+        [changed.id],
+        version=changed.version,
+        task_id=changed.task_id,
+    )
+    return changed
 
 
 async def add(
@@ -508,6 +556,7 @@ async def create_annotation(
 ) -> Annotation:
     slide = await drawable_slide(connection, principal, slide_id)
     (created,) = await add(connection, principal, slide, [draft])
+    await audited(connection, principal, slide, AuditAction.ANNOTATION_CREATED, [created.id])
     return await one_annotation(connection, slide_id, created.id)
 
 
@@ -524,7 +573,11 @@ async def create_annotations(
     connection: TenantConnection,
 ) -> list[AnnotationRef]:
     slide = await drawable_slide(connection, principal, slide_id)
-    return await add(connection, principal, slide, drafts.annotations)
+    made = await add(connection, principal, slide, drafts.annotations)
+    await audited(
+        connection, principal, slide, AuditAction.ANNOTATION_CREATED, [item.id for item in made]
+    )
+    return made
 
 
 @router.get(
@@ -600,7 +653,7 @@ async def change_annotation(
         values["class_id"] = edit.class_id
     if "text" in edit.model_fields_set:
         values["text"] = words_for(current.kind, edit.text)
-    return await bump(
+    changed = await bump(
         connection,
         principal,
         slide_id,
@@ -609,6 +662,9 @@ async def change_annotation(
         False,
         values,
         AnnotationChange.EDITED,
+    )
+    return await changed_and_audited(
+        connection, principal, slide, changed, AuditAction.ANNOTATION_CHANGED
     )
 
 
@@ -635,7 +691,7 @@ async def delete_annotation(
 ) -> Response:
     slide = await drawable_slide(connection, principal, slide_id)
     await changeable(connection, principal, slide, annotation_id)
-    await bump(
+    deleted = await bump(
         connection,
         principal,
         slide_id,
@@ -645,6 +701,7 @@ async def delete_annotation(
         {"deleted_at": func.now()},
         AnnotationChange.DELETED,
     )
+    await changed_and_audited(connection, principal, slide, deleted, AuditAction.ANNOTATION_DELETED)
     return Response(status_code=204)
 
 
@@ -662,7 +719,7 @@ async def restore_annotation(
 ) -> Annotation:
     slide = await drawable_slide(connection, principal, slide_id)
     await changeable(connection, principal, slide, annotation_id)
-    return await bump(
+    restored = await bump(
         connection,
         principal,
         slide_id,
@@ -671,6 +728,9 @@ async def restore_annotation(
         True,
         {"deleted_at": None},
         AnnotationChange.RESTORED,
+    )
+    return await changed_and_audited(
+        connection, principal, slide, restored, AuditAction.ANNOTATION_RESTORED
     )
 
 

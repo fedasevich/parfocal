@@ -232,7 +232,11 @@ export const SubmitAndSlideDone: Story = {
                 kind: "scale",
                 required: true,
                 answer: "4",
-                help: "1 not at all, 5 very",
+                scale: {
+                  min: 1,
+                  max: 5,
+                  labels: ["not at all", "a little", "somewhat", "quite", "very"],
+                },
               },
               { id: "q2", question: "Anything else?", kind: "text" },
             ]}
@@ -259,7 +263,11 @@ export const SubmitAndSlideDone: Story = {
                 text: "3 cells in the sample are still open",
                 goTo: "Go to the cells",
               },
-              { id: "q1", text: "Question 1 is not answered", goTo: "Go to the question" },
+              {
+                id: "q1",
+                text: "Required, not answered: How useful was the AI on this slide?",
+                goTo: "Answer it",
+              },
             ]}
           />
         </Frame>

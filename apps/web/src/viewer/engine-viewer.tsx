@@ -10,6 +10,7 @@ import {
 } from "@parfocal/api-client";
 import { shownObjectId } from "@parfocal/ui/lib/object-id";
 import { useQuery } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { annotateTaskOf, layerKnownOf, withLookOnly } from "../annotations/annotate-task.ts";
 import { slideStatusQuery } from "../annotations/annotate-task-api.ts";
@@ -19,6 +20,7 @@ import { usePeople } from "../screens/people.ts";
 import { okData } from "../screens/placeholder.tsx";
 import { useRefusals } from "../screens/refusals.ts";
 import { useInspectorLayout } from "../screens/review/inspector-layout.ts";
+import { NextSlideCard } from "../screens/review/next-slide-card.tsx";
 import type { ViewerTab } from "../screens/viewer/viewer-scenes.ts";
 import { usePeekKey } from "../screens/viewer-tools/slide-peek.tsx";
 import { usePageTitleDetail } from "../shell/page-title.ts";
@@ -119,6 +121,8 @@ export type EngineViewerProps = {
   tool?: string | undefined;
   layout?: ViewerLayout | undefined;
   withSlideId?: string | undefined;
+  setId?: string | undefined;
+  withSetId?: string | undefined;
   onLayout?: ((change: LayoutChange) => void) | undefined;
   onOpenSlide: (slideId: string) => void;
   onMode: (mode: ModeChoice) => void;
@@ -145,6 +149,8 @@ function GuardedViewer({
   tool,
   layout,
   withSlideId,
+  setId,
+  withSetId,
   onLayout,
   onOpenSlide,
   onMode,
@@ -303,6 +309,7 @@ function GuardedViewer({
   }, [panelSettled, tab, shownTab, onRouteTab]);
   const openState = useMemo(() => ({ rail: panel.rail, onFailed: setOpenFailed }), [panel.rail]);
   const submitSlide = useSlideSubmit(reviewTask, slideId);
+  const navigate = useNavigate();
   const opinionShown = taskDetail?.kind === "review" && panel.tabs.includes("opinion");
   const [noteObject, setNoteObject] = useState<string | null>(object ?? null);
   const [noteRequest, setNoteRequest] = useState<NoteRequest | null>(null);
@@ -388,6 +395,7 @@ function GuardedViewer({
         retype={retype}
         reviewTaskId={reviewTask ?? undefined}
         focusObject={task === undefined ? object : undefined}
+        chosenSetId={task === undefined ? setId : undefined}
       />
       {reviewTask === null ? null : (
         <ReviewCommentObjects
@@ -460,7 +468,11 @@ function GuardedViewer({
               cellsGrid={cells}
               jumpRequest={jumpRequest}
               focus={focus ? { onShowUi: showUi } : null}
-              onAddMissed={(kind) => session.armTool(kind === "cell" ? "marker" : "poly")}
+              drawing={{
+                tool: session.tool,
+                arm: session.armTool,
+                release: session.releaseTool,
+              }}
               onCurrent={(id) => {
                 setCurrentObject(id);
                 if (guided && id !== null) {
@@ -554,6 +566,8 @@ function GuardedViewer({
           taskId: task,
           reviewTaskId: reviewTask,
           withSlideId,
+          setId: task === undefined ? setId : undefined,
+          withSetId: task === undefined ? withSetId : undefined,
           home: homeEngine?.slideId === slideId ? homeEngine.engine : null,
           onShow: (change) =>
             onLayout({
@@ -661,6 +675,15 @@ function GuardedViewer({
           className="absolute inset-0 z-30 empty:hidden"
         />
       </div>
+      {reviewTask !== null && submitSlide.submitted ? (
+        <NextSlideCard
+          taskId={reviewTask}
+          slideId={slideId}
+          onOpenSlide={onOpenSlide}
+          onLeave={() => void navigate({ to: "/my-work" })}
+          onDiffer={submitSlide.dismiss}
+        />
+      ) : null}
     </main>
   );
 }

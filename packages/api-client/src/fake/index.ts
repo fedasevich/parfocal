@@ -23,6 +23,7 @@ import { peopleHandlers } from "./people-handlers.ts";
 import { projectHandlers } from "./project-handlers.ts";
 import { reportLinkHandlers } from "./report-link-handlers.ts";
 import { reportPreviewHandlers } from "./report-preview-handlers.ts";
+import { resultSetDownloadHandlers } from "./result-set-downloads.ts";
 import { resumeHandlers } from "./resume-handlers.ts";
 import { reviewHandlers } from "./review-handlers.ts";
 import { runStreamHandlers } from "./run-stream-handlers.ts";
@@ -82,6 +83,7 @@ export function fakeApiHandlers(scope: FakeApiScope): RequestHandler[] {
     ...createdRecordHandlers(),
     ...uploadHandlers(),
     ...deletedResultSetHandlers(),
+    ...resultSetDownloadHandlers(),
     ...settingsHandlers(),
     ...correctionsHandlers(),
     ...timingHandlers(),
@@ -149,7 +151,7 @@ export {
   toSlideCoverage,
   toSlideTissue,
 } from "./coverage-handlers.ts";
-export { resetCreatedRecords } from "./create-handlers.ts";
+export { resetCreatedRecords, setFakeSampleDelay } from "./create-handlers.ts";
 export { type DraftOperation, draftHandlers, draftOperations } from "./draft-handlers.ts";
 export { forgetFakeSignIn, markFakeSignIn } from "./fresh-sign-in.ts";
 export { toProjectModels } from "./job-handlers.ts";

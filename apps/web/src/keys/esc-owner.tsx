@@ -17,7 +17,7 @@ export function useEscOwner(registry: EscRegistry) {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       const layer = escLayer(registry.state());
       if (layer === null) return;
-      registry.peel(layer);
+      if (registry.peel(layer)) event.preventDefault();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);

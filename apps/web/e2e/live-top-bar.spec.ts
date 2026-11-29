@@ -100,7 +100,7 @@ test("the top bar of RT-14 shows the task, the slide chip, the decision ring and
   await expect(popover).toContainText("Still open0");
   await page.keyboard.press("Escape");
   await submit.click();
-  await expect(page).toHaveURL(new RegExp(`/tasks/${rt14}/submitted`));
+  await expect(page.getByRole("dialog", { name: /submitted/ })).toBeVisible();
 });
 
 test("guided review checks Guided, and the account menu leads back to Parfocal home", async ({
