@@ -16830,6 +16830,10 @@ msgstr "Setup steps"
 msgid "SHA-256 {0}, {1}"
 msgstr "SHA-256 {0}, {1}"
 
+#: src/annotations/layers-panel.tsx
+msgid "Shapes drawn here are shared with everyone on the project. They are not training data. Start a task to make training data."
+msgstr "Shapes drawn here are shared with everyone on the project. They are not training data. Start a task to make training data."
+
 #: ../../packages/ui/src/components/icon.tsx
 #: ../../packages/ui/src/components/report-editor-pages.tsx
 msgid "Share"
@@ -17588,6 +17592,14 @@ msgstr "Slide for the {0} side"
 #: src/screens/upload/live-wizard.tsx
 msgid "Slide ID inside only"
 msgstr "Slide ID inside only"
+
+#: src/annotations/layers-panel.tsx
+msgid "Slide notes, shared with the project, not training data"
+msgstr "Slide notes, shared with the project, not training data"
+
+#: src/viewer/slide-export-menu.tsx
+msgid "Slide notes, shared with the project. These files are not a signed off dataset."
+msgstr "Slide notes, shared with the project. These files are not a signed off dataset."
 
 #: src/screens/home/home-screen.tsx
 msgid "slides"
