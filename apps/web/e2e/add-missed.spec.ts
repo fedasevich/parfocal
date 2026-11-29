@@ -167,3 +167,81 @@ test("on a cell the guided still saves the missed object as a cell", async ({ pa
   await draw.getByRole("button", { name: "Finish outline" }).click();
   expect((await saved).postDataJSON()).toMatchObject({ kind: "cell" });
 });
+
+const stageTool = (page: Page) => page.getByTestId("slide-stage");
+const cellsSlide = "00000000-0000-4000-8005-000000000008";
+
+async function expectReviewTool(page: Page) {
+  await expect(stageTool(page)).toHaveAttribute("data-tool", "select");
+  await expect(addRegion(page)).toHaveAttribute("aria-pressed", "false");
+}
+
+async function expectDrawingOn(page: Page) {
+  await expect(stageTool(page)).toHaveAttribute("data-tool", "polygon");
+  await expect(addRegion(page)).toHaveAttribute("aria-pressed", "true");
+}
+
+test("add a region the AI missed turns off by the button, by Escape and after the region is saved", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await openGuided(page);
+  await expectReviewTool(page);
+
+  await addRegion(page).click();
+  await expectDrawingOn(page);
+  await addRegion(page).click();
+  await expectReviewTool(page);
+
+  await addRegion(page).click();
+  await expectDrawingOn(page);
+  await page.keyboard.press("Escape");
+  await expectReviewTool(page);
+
+  await addRegion(page).click();
+  await expectDrawingOn(page);
+  const box = (await stageTool(page).boundingBox()) ?? { x: 0, y: 0, width: 0, height: 0 };
+  await page.mouse.click(box.x + box.width / 2 - 60, box.y + box.height / 2 - 50);
+  await page.mouse.click(box.x + box.width / 2 + 60, box.y + box.height / 2 - 40);
+  await page.keyboard.press("Escape");
+  await expectDrawingOn(page);
+  await page.keyboard.press("Escape");
+  await expectReviewTool(page);
+
+  await addRegion(page).click();
+  await expectDrawingOn(page);
+  const before = (await addedCodes(page)).length;
+  await drawSquare(page);
+  await expect(stageTool(page)).toHaveAttribute("data-save-state", "saved");
+  await expectReviewTool(page);
+  expect(await addedCodes(page)).toHaveLength(before + 1);
+});
+
+test("add a cell the AI missed turns off by Escape without closing the cells strip", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await page.goto(`/projects/${p07}/slides/${cellsSlide}?task=${rt14}&mode=guided`);
+  await expect(panel(page)).toHaveAttribute("data-ready", "true", { timeout: 25_000 });
+  const start = page.getByRole("button", { name: "Got it, start" });
+  if (await start.isVisible()) await start.click();
+  await panel(page)
+    .getByRole("button", { name: /^Cells \d+ of \d+/ })
+    .click();
+  const addCell = panel(page).getByRole("button", { name: "Add a cell the AI missed" });
+  const grid = page.getByTestId("stage-cells-grid");
+  await expect(grid).toBeVisible();
+  await addCell.click();
+  await expect(stageTool(page)).toHaveAttribute("data-tool", "marker");
+  await expect(addCell).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("Escape");
+  await expect(stageTool(page)).toHaveAttribute("data-tool", "select");
+  await expect(addCell).toHaveAttribute("aria-pressed", "false");
+  await expect(grid).toBeVisible();
+  await addCell.click();
+  await addCell.click();
+  await expect(stageTool(page)).toHaveAttribute("data-tool", "select");
+  await expect(grid).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(grid).toBeHidden();
+});
