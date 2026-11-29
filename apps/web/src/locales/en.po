@@ -8820,6 +8820,10 @@ msgstr "Get ready: {0}"
 msgid "Getting started"
 msgstr "Getting started"
 
+#: src/screens/onboarding/setup-screen.tsx
+msgid "Getting your project form ready"
+msgstr "Getting your project form ready"
+
 #: src/screens/clinical-report/report-screen.tsx
 #: src/screens/sign-off/sign-off-screen.tsx
 #: src/viewer/annotate-task-panel.tsx
@@ -13396,6 +13400,10 @@ msgstr "Opening the slide"
 msgid "Opening the task"
 msgstr "Opening the task"
 
+#: src/screens/onboarding/setup-screen.tsx
+msgid "Opening your home"
+msgstr "Opening your home"
+
 #: src/study/study-join.tsx
 msgid "Opening your study session."
 msgstr "Opening your study session."
@@ -14360,6 +14368,10 @@ msgstr "Preparing {typed} and making a join link. This takes up to a minute."
 #: src/study/prepare-participant.tsx
 msgid "Preparing {typed}. This takes up to a minute."
 msgstr "Preparing {typed}. This takes up to a minute."
+
+#: src/screens/onboarding/setup-screen.tsx
+msgid "Preparing the sample slides"
+msgstr "Preparing the sample slides"
 
 #: src/screens/review/review-order-state.tsx
 msgid "Preparing this slide"

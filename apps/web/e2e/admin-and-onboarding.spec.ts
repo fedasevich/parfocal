@@ -269,6 +269,23 @@ test("setup ends on the home when you choose to wait for an invite", async ({ pa
   await expect(page.getByRole("heading", { name: "Good afternoon, Lenka" })).toBeVisible();
 });
 
+test("setup shows a loader and a disabled button while the sample slides are created", async ({
+  page,
+}) => {
+  await page.goto("/setup?step=done&sampleDelay=2500");
+  await expect(page.getByRole("heading", { name: "You're set, Lenka" })).toBeVisible();
+  const open = page.getByRole("button", { name: "Open the sample project", exact: true });
+  await expect(open).toBeEnabled();
+  await open.dblclick();
+  const loader = page.getByRole("status").filter({ hasText: "Preparing the sample slides" });
+  await expect(loader).toBeVisible();
+  await expect(page.getByTestId("setup-finishing")).toContainText("Preparing the sample slides");
+  await expect(open).toBeDisabled();
+  await expect(open).toHaveAttribute("aria-busy", "true");
+  await expect(page).toHaveURL(/\/projects\/00000000-0000-4000-8003-000000000001(\?|$)/);
+  await expect(loader).toHaveCount(0);
+});
+
 test("admin is Daniel's, with its own sections and the app's top bar", async ({ page }) => {
   await page.goto("/admin");
   await expect(badge(page)).toContainText("viewing as Daniel Hruška");
