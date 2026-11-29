@@ -171,7 +171,7 @@ const steps: ((page: Page, places: WalkPlaces) => Promise<void>)[] = [
     const submit = page.getByTestId("top-submit");
     await expect(submit).toBeEnabled({ timeout: 15_000 });
     await submit.click();
-    await expect(page).toHaveURL(/\/submitted/);
+    await expect(page.getByRole("dialog", { name: /submitted/ })).toBeVisible();
     await finish(page, "done");
   },
   async (page) => {

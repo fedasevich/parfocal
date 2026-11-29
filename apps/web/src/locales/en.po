@@ -4615,7 +4615,7 @@ msgstr "Back to my work"
 #: src/screens/clinical-report/cosign-screen.tsx
 #: src/screens/disagreements/adjudicator-view.tsx
 #: src/screens/review/guided-review.tsx
-#: src/screens/review/slide-submitted.tsx
+#: src/screens/review/next-slide-card.tsx
 #: src/screens/viewer/viewer-notices.tsx
 #: src/viewer/narrow-screen-gate.tsx
 #: src/viewer/stage-issue-cards.tsx
@@ -13287,7 +13287,7 @@ msgid "Open Settings"
 msgstr "Open Settings"
 
 #. placeholder {0}: position + 1
-#: src/screens/review/slide-submitted.tsx
+#: src/screens/review/next-slide-card.tsx
 msgid "Open slide {0}"
 msgstr "Open slide {0}"
 
@@ -13453,7 +13453,7 @@ msgstr "Opens a project without a project role. Clinical projects open only with
 msgid "Opens after step {0}"
 msgstr "Opens after step {0}"
 
-#: src/screens/review/slide-submitted.tsx
+#: src/screens/review/next-slide-card.tsx
 msgid "Opens by itself in {left} s. Your review can be changed until sign-off."
 msgstr "Opens by itself in {left} s. Your review can be changed until sign-off."
 
@@ -17540,7 +17540,7 @@ msgstr "Slide {position} of {0}"
 msgid "Slide {position} of {total}. Submit opens the next one"
 msgstr "Slide {position} of {total}. Submit opens the next one"
 
-#: src/screens/review/slide-submitted.tsx
+#: src/screens/review/next-slide-card.tsx
 msgid "Slide {position} submitted"
 msgstr "Slide {position} submitted"
 
@@ -18095,7 +18095,7 @@ msgstr "stays after an answer"
 msgid "Stays for"
 msgstr "Stays for"
 
-#: src/screens/review/slide-submitted.tsx
+#: src/screens/review/next-slide-card.tsx
 msgid "Stays open until you pick. Your review can be changed until sign-off."
 msgstr "Stays open until you pick. Your review can be changed until sign-off."
 
@@ -22104,7 +22104,7 @@ msgstr "You already have a preset called {0}."
 
 #. placeholder {0}: agreement.agree
 #. placeholder {1}: agreement.total
-#: src/screens/review/slide-submitted.tsx
+#: src/screens/review/next-slide-card.tsx
 msgid "You and {other} agree on {0} of {1} objects. You can look at the differences later, or go on."
 msgstr "You and {other} agree on {0} of {1} objects. You can look at the differences later, or go on."
 

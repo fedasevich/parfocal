@@ -62,7 +62,7 @@ test("a reviewed slide on a case with a report still submits from the top bar", 
   }
   await expect(submit).toBeEnabled({ timeout: 15_000 });
   await submit.click();
-  await expect(page).toHaveURL(new RegExp(`/tasks/${rt14}/submitted|[?&]submitted=`));
+  await expect(page.getByRole("dialog", { name: /submitted/ })).toBeVisible();
 });
 
 test("cells mode opens read only for a person not assigned to the cell task", async ({ page }) => {

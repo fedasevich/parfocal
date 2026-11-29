@@ -7,6 +7,7 @@ import {
 } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
 import { Icon } from "@parfocal/ui/components/icon";
+import { Loader } from "@parfocal/ui/components/loader";
 import { Popover, PopoverContent, PopoverTrigger } from "@parfocal/ui/components/popover";
 import { SegmentedControl } from "@parfocal/ui/components/segmented-control";
 import { useNavigate } from "@tanstack/react-router";
@@ -133,7 +134,7 @@ type LiveTopBarProps = {
   onMode: (next: ModeChoice) => void;
   onOpenSlide: (slideId: string) => void;
   onSubmit: (() => void) | undefined;
-  submitState?: { sending: boolean; failed: boolean } | undefined;
+  submitState?: { sending: boolean; failed: boolean; submitted: boolean } | undefined;
   onResultSets?: (() => void) | undefined;
   onCompare?: (() => void) | undefined;
   percent: number | null;
@@ -355,7 +356,10 @@ function TopBar({
           data-testid="top-submit"
           {...(guided ? { size: "lg" as const } : {})}
           disabled={
-            review === undefined || review.submitReason !== undefined || submitState?.sending
+            review === undefined ||
+            review.submitReason !== undefined ||
+            submitState?.sending ||
+            submitState?.submitted
           }
           title={
             review === undefined
@@ -365,8 +369,11 @@ function TopBar({
           onClick={onSubmit}
         >
           {submitState?.sending ? (
-            <Trans>Submitting</Trans>
-          ) : submitState?.failed ? (
+            <>
+              <Loader size="inline" label="" />
+              <Trans>Submitting</Trans>
+            </>
+          ) : submitState?.failed && !submitState.submitted ? (
             <Trans>Try again</Trans>
           ) : (
             <Trans>Submit</Trans>

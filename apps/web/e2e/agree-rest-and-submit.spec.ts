@@ -69,5 +69,5 @@ test("agree with the rest is one call, and a refused submit stays on the slide w
 
   await page.evaluate(() => sessionStorage.removeItem("refuse"));
   await submit.click();
-  await expect(page).toHaveURL(new RegExp(`/tasks/${rt14}/submitted`));
+  await expect(page.getByRole("dialog", { name: /submitted/ })).toBeVisible();
 });
