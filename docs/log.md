@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-11-29
 
+- PROTO-228 added from the owner's 2026-11-29 look at the app: the sample cell review on CMU-1.tiff shows broken cell images, with about 40 404s from the cell-crops route
 - PROTO-227 added from the owner's 2026-11-29 look at the app: Add a region the AI missed in guided review turns on and can never be turned off, make it a toggle
 - ONB-014 added from the owner's 2026-11-29 look at the app: setup shows a loader while it creates the 12 sample slides
 - PROTO-226 added from the owner's 2026-11-29 look at the app: Run a model's What to make drops measured numbers, data and prices for one short line on which model is good or weak at what, and the cell model list overflows its right edge
