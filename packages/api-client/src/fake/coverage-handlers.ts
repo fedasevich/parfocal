@@ -159,6 +159,14 @@ function thumbless(slideId: string): boolean {
   return (JSON.parse(stored) as string[]).includes(slideId);
 }
 
+export const croplessSlidesKey = "parfocal.fake.cropless-slides";
+
+function cropless(slideId: string): boolean {
+  const stored = session()?.getItem(croplessSlidesKey);
+  if (stored === null || stored === undefined) return false;
+  return (JSON.parse(stored) as string[]).includes(slideId);
+}
+
 function thumbnailSvg(slideId: string): string {
   const hue = Array.from(slideId.split(""), (char) => char.charCodeAt(0)).reduce(
     (sum, code) => (sum * 31 + code) % 360,
@@ -204,8 +212,10 @@ export const tissueHandlers = (): RequestHandler[] => [
   http.get<{ slideId: string; number: string }>(
     "*/api/slides/:slideId/cell-crops/:number",
     ({ params }) =>
-      HttpResponse.text(cellCropSvg(Number(params.number)), {
-        headers: { "Content-Type": "image/svg+xml" },
-      }),
+      cropless(params.slideId)
+        ? new HttpResponse(null, { status: 404 })
+        : HttpResponse.text(cellCropSvg(Number(params.number)), {
+            headers: { "Content-Type": "image/svg+xml" },
+          }),
   ),
 ];

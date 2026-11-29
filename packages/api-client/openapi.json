@@ -85212,6 +85212,20 @@
                 "type": "null"
               }
             ]
+          },
+          "step_labels": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/EndLabel"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Step Labels"
           }
         },
         "type": "object",

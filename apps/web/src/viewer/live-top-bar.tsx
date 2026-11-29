@@ -211,6 +211,8 @@ function TopBar({
     neighbours,
   );
   const reviewTask = task?.kind === "review";
+  const showsExport =
+    task === undefined ? choice === "annotate" : !reviewTask || choice === "annotate";
   const title = load?.task?.name ?? load?.project.name ?? "";
   const slideLabel = review?.slideName || (load?.slide?.label ?? t`Slide`);
   const reportCaseId = load?.clinical ? load.case?.id : undefined;
@@ -309,8 +311,8 @@ function TopBar({
       {storage}
       <span className="flex-1" />
       <span ref={statusRef} data-slot="live-save-status" className="min-w-0" />
-      {task !== undefined && (!reviewTask || choice === "annotate") ? (
-        <SlideExportMenu slideId={slideId} taskId={task.id} slideOnly={reviewTask} />
+      {showsExport ? (
+        <SlideExportMenu slideId={slideId} taskId={task?.id} slideOnly={reviewTask} />
       ) : null}
       {choices.length < 2 ? null : (
         <SegmentedControl

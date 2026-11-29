@@ -103,6 +103,7 @@ def test_publishing_makes_a_new_version_and_keeps_the_old_one(api: ApiAs, databa
     [
         [],
         [{"kind": "scale", "key": "s", "label": "S", "min": 5, "max": 5}],
+        [{"kind": "scale", "key": "s", "label": "S", "step_labels": ["low", "mid", "high"]}],
         [{"kind": "choice", "key": "c", "label": "C", "options": ["Only"]}],
         [{"kind": "choice", "key": "c", "label": "C", "options": ["Same", "same"]}],
         [{"kind": "text", "key": "t", "label": "T", "max_length": 2001}],
@@ -119,6 +120,17 @@ def test_invalid_forms_are_refused(
     people = team(database)
     project = project_for(api, database, people)
     assert publish(api, people["owner"], project, questions).status_code == 422
+
+
+def test_a_scale_keeps_a_label_for_every_step(api: ApiAs, database: str) -> None:
+    people = team(database)
+    project = project_for(api, database, people)
+    labels = ["no", "barely", "partly", "mostly", "fully"]
+    scale = {"kind": "scale", "key": "s", "label": "S", "step_labels": labels}
+    published = publish(api, people["owner"], project, [scale])
+    assert published.status_code == 200, published.text
+    form = api(people["reviewer"]).get(f"{PROJECTS}/{project}/opinion-form").json()
+    assert form["questions"][0]["step_labels"] == labels
 
 
 def test_members_read_the_form_and_only_owners_publish(api: ApiAs, database: str) -> None:

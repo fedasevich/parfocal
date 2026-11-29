@@ -3472,6 +3472,10 @@ msgstr ""
 msgid "Add a note"
 msgstr ""
 
+#: ../../packages/ui/src/components/slide-done-card.tsx
+msgid "Add a note if you like"
+msgstr ""
+
 #: src/screens/review/object-card.tsx
 msgid "Add a note, type @ to mention someone"
 msgstr ""
@@ -4224,6 +4228,7 @@ msgstr ""
 msgid "Answer in the preview"
 msgstr ""
 
+#: ../../packages/ui/src/components/slide-done-card.tsx
 #: src/screens/viewer/use-viewer-scene.tsx
 msgid "Answer it"
 msgstr ""
@@ -8842,6 +8847,10 @@ msgstr ""
 msgid "Getting started"
 msgstr ""
 
+#: src/screens/onboarding/setup-screen.tsx
+msgid "Getting your project form ready"
+msgstr ""
+
 #: src/screens/clinical-report/report-screen.tsx
 #: src/screens/sign-off/sign-off-screen.tsx
 #: src/viewer/annotate-task-panel.tsx
@@ -11924,6 +11933,11 @@ msgstr ""
 msgid "No GPU answered Best in 90 seconds, Good outlined this view. Click again to ask Best again"
 msgstr ""
 
+#. placeholder {0}: cell.object
+#: src/viewer/stage-objects-panel.tsx
+msgid "No image of cell {0}"
+msgstr ""
+
 #: src/screens/admin/api-section.tsx
 msgid "No incoming webhooks"
 msgstr ""
@@ -13430,6 +13444,10 @@ msgstr ""
 msgid "Opening the task"
 msgstr ""
 
+#: src/screens/onboarding/setup-screen.tsx
+msgid "Opening your home"
+msgstr ""
+
 #: src/study/study-join.tsx
 msgid "Opening your study session."
 msgstr ""
@@ -14391,6 +14409,10 @@ msgstr ""
 msgid "Preparing {typed}. This takes up to a minute."
 msgstr ""
 
+#: src/screens/onboarding/setup-screen.tsx
+msgid "Preparing the sample slides"
+msgstr ""
+
 #: src/screens/review/review-order-state.tsx
 msgid "Preparing this slide"
 msgstr ""
@@ -14664,11 +14686,6 @@ msgstr ""
 
 #: src/screens/project/task-settings-drawer.tsx
 msgid "Question"
-msgstr ""
-
-#. placeholder {0}: position + 1
-#: src/screens/viewer/use-viewer-scene.tsx
-msgid "Question {0} is not answered"
 msgstr ""
 
 #. placeholder {0}: step + 1
@@ -15206,6 +15223,11 @@ msgstr ""
 #: src/screens/new-task/check-step.tsx
 #: src/screens/review/first-read.tsx
 msgid "Required"
+msgstr ""
+
+#. placeholder {0}: question.question
+#: src/screens/viewer/use-viewer-scene.tsx
+msgid "Required, not answered: {0}"
 msgstr ""
 
 #: src/screens/evaluation/evaluation-screen.tsx
@@ -16821,6 +16843,10 @@ msgstr ""
 msgid "SHA-256 {0}, {1}"
 msgstr ""
 
+#: src/annotations/layers-panel.tsx
+msgid "Shapes drawn here are shared with everyone on the project. They are not training data. Start a task to make training data."
+msgstr ""
+
 #: ../../packages/ui/src/components/icon.tsx
 #: ../../packages/ui/src/components/report-editor-pages.tsx
 msgid "Share"
@@ -17580,6 +17606,14 @@ msgstr ""
 msgid "Slide ID inside only"
 msgstr ""
 
+#: src/annotations/layers-panel.tsx
+msgid "Slide notes, shared with the project, not training data"
+msgstr ""
+
+#: src/viewer/slide-export-menu.tsx
+msgid "Slide notes, shared with the project. These files are not a signed off dataset."
+msgstr ""
+
 #: src/screens/home/home-screen.tsx
 msgid "slides"
 msgstr ""
@@ -18157,6 +18191,10 @@ msgstr ""
 msgid "Still reading, {0} so far"
 msgstr ""
 
+#: ../../packages/ui/src/components/slide-done-card.tsx
+msgid "Still to answer"
+msgstr ""
+
 #: src/app-tour/tour-host.tsx
 msgid "Stop"
 msgstr ""
@@ -18596,6 +18634,10 @@ msgstr ""
 
 #: src/screens/viewer/objects-panel.tsx
 msgid "Tell me when it is ready"
+msgstr ""
+
+#: ../../packages/ui/src/components/slide-done-card.tsx
+msgid "Tell the researcher how good the AI result is on this slide. Answers save as you go. Submit sends them with your decisions."
 msgstr ""
 
 #: src/screens/admin/templates.tsx
@@ -20163,6 +20205,10 @@ msgstr ""
 
 #: src/viewer/slide-notice-list.tsx
 msgid "This slide has no pixel size, so lengths and areas show in pixels and areas get no size category."
+msgstr ""
+
+#: src/viewer/stage-guided-view.tsx
+msgid "This slide has no pixel size, so this is screen pixels per slide pixel"
 msgstr ""
 
 #: src/viewer/compare-panes.tsx

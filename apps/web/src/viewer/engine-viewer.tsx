@@ -121,6 +121,8 @@ export type EngineViewerProps = {
   tool?: string | undefined;
   layout?: ViewerLayout | undefined;
   withSlideId?: string | undefined;
+  setId?: string | undefined;
+  withSetId?: string | undefined;
   onLayout?: ((change: LayoutChange) => void) | undefined;
   onOpenSlide: (slideId: string) => void;
   onMode: (mode: ModeChoice) => void;
@@ -147,6 +149,8 @@ function GuardedViewer({
   tool,
   layout,
   withSlideId,
+  setId,
+  withSetId,
   onLayout,
   onOpenSlide,
   onMode,
@@ -391,6 +395,7 @@ function GuardedViewer({
         retype={retype}
         reviewTaskId={reviewTask ?? undefined}
         focusObject={task === undefined ? object : undefined}
+        chosenSetId={task === undefined ? setId : undefined}
       />
       {reviewTask === null ? null : (
         <ReviewCommentObjects
@@ -561,6 +566,8 @@ function GuardedViewer({
           taskId: task,
           reviewTaskId: reviewTask,
           withSlideId,
+          setId: task === undefined ? setId : undefined,
+          withSetId: task === undefined ? withSetId : undefined,
           home: homeEngine?.slideId === slideId ? homeEngine.engine : null,
           onShow: (change) =>
             onLayout({
