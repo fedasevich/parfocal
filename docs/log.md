@@ -4,6 +4,8 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-11-29
 
+- PROTO-235 merged and ticked: slide annotation create, change, delete, restore and bulk save outside a task are audited as annotation.created, annotation.changed, annotation.deleted and annotation.restored, with no migration since audit_events.action has no check constraint. test_annotation_audit.py passes
+- PROTO-226 merged: Run a model's What to make shows one short suits line per model instead of Measured text, and the cell model list drops the time and cost column so every row fits. The API's measured data is unchanged
 - Owner asked on 2026-11-29 to parallelize to finish all of today's new tasks. The lead runs five agents at once, with lanes kept apart by file
 - Owner asked on 2026-11-29 to solve all of today's findings now. Lead run with two agents. Viewer lane in order: PROTO-227, PROTO-230, PROTO-236, PROTO-237, PROTO-238, PROTO-239. Other lane: PROTO-228, PROTO-226, PROTO-229, PROTO-231, PROTO-232, PROTO-234 then PROTO-233, PROTO-235, ONB-014. ONB-014 is built though ONB-012 is still in review, because ONB-012's code is on main. Each merge goes to review until the deployed walk, which gets a fresh sample by recreating the sample project in the agent's own workspace, because agent_session.py refuses new workspaces
 - Owner chose decision 188 option C on 2026-11-29: a slide outside a task opens in Look and governed work stays in tasks. ADR 0449 written, PROTO-236 to PROTO-239 added: opens in Look, Start a task with this slide, an AI object outside a task says editing happens in a task, and the taskless layer named Slide notes

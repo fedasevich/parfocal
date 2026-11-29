@@ -9,11 +9,13 @@ type ModelOption = {
   title: string;
   description: string;
   makes: string[];
-  perSlide: string;
+  perSlide?: string;
   offline?: boolean;
 };
 
 type ModelGroup = { title: string; options: ModelOption[] };
+
+const rowHasTime = (option: ModelOption) => option.perSlide !== undefined;
 
 function ModelChips({ makes, className }: { makes: string[]; className?: string }) {
   return (
@@ -161,16 +163,21 @@ function ModelPicker({
                           }
                         }}
                         className={cn(
-                          "grid cursor-pointer grid-cols-[minmax(0,1fr)_auto_104px_16px] items-center gap-3 rounded-lg px-2.5 py-2 hover:bg-[color-mix(in_srgb,var(--fg)_6%,transparent)] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-accent",
+                          "grid cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2 hover:bg-[color-mix(in_srgb,var(--fg)_6%,transparent)] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-accent",
+                          rowHasTime(option)
+                            ? "grid-cols-[minmax(0,1fr)_auto_104px_16px]"
+                            : "grid-cols-[minmax(0,1fr)_auto_16px]",
                           on && "bg-surf-hl",
                           option.offline && "cursor-not-allowed opacity-60",
                         )}
                       >
                         <ModelTitle option={option} />
                         <ModelChips makes={option.makes} />
-                        <span className="text-right text-caption whitespace-nowrap text-fg-dim">
-                          {option.offline ? t`offline` : option.perSlide}
-                        </span>
+                        {rowHasTime(option) ? (
+                          <span className="text-right text-caption whitespace-nowrap text-fg-dim">
+                            {option.offline ? t`offline` : option.perSlide}
+                          </span>
+                        ) : null}
                         {on ? <Icon name="check" className="text-accent" /> : <span />}
                       </div>
                     );
