@@ -38,6 +38,7 @@ import { useResolvedSettings } from "../shell/resolved-settings.ts";
 import type { ViewerModule } from "./magnification-control.tsx";
 import { viewportRect } from "./stage-geometry.ts";
 import type { StageSession } from "./stage-inspector.tsx";
+import { viewReadout } from "./view-readout.ts";
 import type { SlideOverview, ViewerEngine } from "./viewer-engine.ts";
 
 function overviewUrl(overview: SlideOverview): string | null {
@@ -354,8 +355,8 @@ const PlacedMinimap = memo(function PlacedMinimap({
   }, []);
   const slide = engine.getSlide();
   const viewport = viewportRect(camera, size);
-  const magnification =
-    units?.effectiveMagnification(camera.zoom, slide?.micronsPerPixel ?? null) ?? 2 ** camera.zoom;
+  const known = units?.effectiveMagnification(camera.zoom, slide?.micronsPerPixel ?? null) ?? null;
+  const magnification = known ?? 2 ** camera.zoom;
   const moveView = useCallback(
     ([x, y]: [number, number]) => engine.setCamera({ ...engine.getCamera(), x, y }),
     [engine],
@@ -370,7 +371,7 @@ const PlacedMinimap = memo(function PlacedMinimap({
   }, [send, tissueShare, magnification]);
   const preferred: MinimapSize =
     guided || minimap.size === "pip" ? "compact" : (minimap.size ?? "full");
-  const power = `${Math.round(magnification)}×`;
+  const power = known === null ? viewReadout(null, camera.zoom).text : `${Math.round(known)}×`;
   const foot =
     guided && progress !== null
       ? progress.slideName

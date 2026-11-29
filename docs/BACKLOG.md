@@ -7670,7 +7670,7 @@ The approved prototype moves from the two HTML artifacts into `apps/web` and `pa
   Done when a browser spec on the fake API clicks Show and finds that result set selected, clicks Compare and finds two panes with it in one, and the deployed Slides tab does the same.
   Depends on nothing. Size: S.
 
-- [ ] PROTO-235 · Drawings saved on a slide outside a task are audited
+- [x] PROTO-235 · Drawings saved on a slide outside a task are audited
   Found by Fable's 2026-11-29 consult on the viewer outside tasks: a slide opened outside a task saves drawings and rulers as slide annotations with no task (annotationTransport in apps/web/src/annotations/use-saved-annotations.ts), and apps/api/src/parfocal_api/annotations.py writes version rows but no audit entry for them, while task work and model runs are audited. Audit create, change and delete of these annotations with the same audit names style as the rest.
   Done when a database test creates, changes and deletes a slide annotation outside a task and finds one audit row for each.
   Depends on nothing. Size: S.

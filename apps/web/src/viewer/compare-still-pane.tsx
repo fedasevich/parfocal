@@ -31,6 +31,7 @@ type RotateChange = { by: number } | { to: number };
 export function CompareStillPane({
   side,
   slide,
+  setId,
   camera,
   rotation,
   objects,
@@ -46,6 +47,7 @@ export function CompareStillPane({
 }: {
   side: PaneSide;
   slide: PaneSlide & { id: string };
+  setId?: string | undefined;
   camera: Camera | null;
   rotation: number;
   objects: readonly StillObject[] | null;
@@ -69,6 +71,7 @@ export function CompareStillPane({
   return (
     <section
       data-pane={side}
+      data-set={setId}
       className="relative flex min-h-0 min-w-0 overflow-hidden bg-canvas"
       aria-label={`${name[0]?.toUpperCase()}${name.slice(1)}: ${slide.name}`}
       onPointerMove={(event) => {

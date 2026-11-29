@@ -105,6 +105,8 @@ export const slideSearch = lenientSearch({
   z: z.number().min(0).max(20).optional(),
   object: z.string().optional(),
   with: z.string().optional(),
+  set: z.string().optional(),
+  withSet: z.string().optional(),
   scene: sceneField(viewerScenes),
   tool: z.enum(armTools).optional(),
   across: z.string().optional(),

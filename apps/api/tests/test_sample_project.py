@@ -150,9 +150,11 @@ def test_the_sample_is_left_out_of_every_evaluation(api: ApiAs, database: str) -
 
 SAMPLE_BYTES = 70_000
 OPENED = "CMU-1-Small-Region.svs"
+UNCALIBRATED = {"CMU-1.tiff"}
 
 
 def stored_fixture(label: str) -> SampleFile:
+    mpp = None if label in UNCALIBRATED else 0.499
     facts = SampleFile(
         original_key=fixture_original_key(label),
         file_bytes=SAMPLE_BYTES,
@@ -163,8 +165,8 @@ def stored_fixture(label: str) -> SampleFile:
         width=2220,
         height=2967,
         level_count=1,
-        mpp_x=0.499,
-        mpp_y=0.499,
+        mpp_x=mpp,
+        mpp_y=mpp,
         objective_power=20.0,
         notices=[],
     )
@@ -221,6 +223,22 @@ def test_a_seeded_sample_slide_points_at_the_shared_file_and_gets_a_tile_token(
         SAMPLE_BYTES,
         [],
     )
+
+
+def test_the_sample_cell_slide_has_a_pixel_size_so_its_cells_get_images(
+    api: ApiAs, database: str, storage: StorageLocation
+) -> None:
+    assert storage.bucket
+    bundled = {slide.label for slide in sample_results().slides if slide.facts}
+    for label in SAMPLE_LABELS:
+        if label not in bundled:
+            stored_fixture(label)
+    person = review(api, database).people["owner"]
+    project = create_sample(api, person)["id"]
+    rows = owner(database, f"SELECT label, mpp_x FROM slides WHERE project_id = '{project}'")
+    pixel_sizes = {str(row[0]): row[1] for row in rows}
+    assert pixel_sizes[SAMPLE_CELL_SLIDE] is not None
+    assert {label for label, mpp in pixel_sizes.items() if mpp is None} == UNCALIBRATED
 
 
 def test_every_sample_region_comes_from_a_model_run(api: ApiAs, database: str) -> None:

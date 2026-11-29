@@ -3,7 +3,7 @@ import type { ReviewObject } from "@parfocal/api-client";
 import { CellsPanel } from "@parfocal/ui/components/cells-panel";
 import { GalleryTile } from "@parfocal/ui/components/gallery-tile";
 import { mayNotBeNucleus } from "@parfocal/ui/lib/not-a-nucleus";
-import { cellCropUrl } from "../cell-crop-url.ts";
+import { cellCropUrl, cropMissing } from "../cell-crop-url.ts";
 import { reviewTyper } from "./ai-wording.ts";
 import type { Answer } from "./review-state.ts";
 import { cellShapes, hpfSize } from "./slide-geometry.ts";
@@ -117,6 +117,7 @@ export function CellsGrid({
     >
       {cells.map((cell) => {
         const value = answer(cell.object)?.value;
+        const crop = cellCropUrl(slideId, cell.number);
         const flagged =
           !value &&
           mayNotBeNucleus({ detectorScore: cell.detector_score, foreground: cell.foreground });
@@ -124,7 +125,7 @@ export function CellsGrid({
           <GalleryTile
             key={cell.object}
             size={40}
-            image={cellCropUrl(slideId, cell.number)}
+            image={cropMissing(crop) ? undefined : crop}
             objectId={cell.object}
             label={t`${cell.class_name.toLowerCase()} cell`}
             state={cell.object === current ? "current" : value ? "done" : "to-check"}

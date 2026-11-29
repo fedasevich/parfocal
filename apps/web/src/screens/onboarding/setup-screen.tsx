@@ -26,9 +26,11 @@ import {
   WorkspaceLogo,
 } from "@parfocal/ui/components/auth";
 import { Banner } from "@parfocal/ui/components/banner";
+import { BrandMark } from "@parfocal/ui/components/brand-mark";
 import { Button } from "@parfocal/ui/components/button";
 import { Icon, type IconName } from "@parfocal/ui/components/icon";
 import { Input } from "@parfocal/ui/components/input";
+import { Loader } from "@parfocal/ui/components/loader";
 import { Person } from "@parfocal/ui/components/person";
 import { SegmentedControl } from "@parfocal/ui/components/segmented-control";
 import {
@@ -43,7 +45,7 @@ import { lazyText } from "@parfocal/ui/lib/lazy-text";
 import { cn } from "@parfocal/ui/lib/utils";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { writeDeviceSetting } from "../../shell/device-settings.ts";
 import { personOf } from "../../shell/global-shell.tsx";
 import { chooseTheme, readTheme, type ThemeChoice } from "../../shell/theme.ts";
@@ -246,6 +248,8 @@ export function SetupScreen({ step, change }: Props) {
   const outline = okData(useGetSampleOutline().data);
   const router = useRouter();
   const [failed, setFailed] = useState("");
+  const [finishing, setFinishing] = useState(false);
+  const finishStarted = useRef(false);
   const [moved, setMoved] = useState("");
   const index = onboardingScenes.setup.indexOf(step);
   const [reached, setReached] = useState(index);
@@ -651,6 +655,9 @@ export function SetupScreen({ step, change }: Props) {
     }
   };
   const finish = async () => {
+    if (finishStarted.current) return;
+    finishStarted.current = true;
+    setFinishing(true);
     setFailed("");
     try {
       await saveLayers.mutateAsync({
@@ -661,6 +668,8 @@ export function SetupScreen({ step, change }: Props) {
       if (sample !== undefined && sample.status !== 201) throw new Error("No sample project");
       void router.navigate({ href: firstDestination(u.first, sample?.data.id) });
     } catch {
+      finishStarted.current = false;
+      setFinishing(false);
       setFailed(t`Setup could not be finished. Try again.`);
     }
   };
@@ -670,6 +679,12 @@ export function SetupScreen({ step, change }: Props) {
       : u.first === "wait"
         ? t`Go to my home`
         : t`Open the sample project`;
+  const finishingLabel =
+    u.first === "create"
+      ? t`Getting your project form ready`
+      : u.first === "wait"
+        ? t`Opening your home`
+        : t`Preparing the sample slides`;
   return (
     <AuthLayout
       side={
@@ -691,7 +706,20 @@ export function SetupScreen({ step, change }: Props) {
       }
     >
       <AuthForm width="wizard">
-        {bodies[index]}
+        <div className="relative grid gap-4.5" aria-busy={finishing}>
+          {bodies[index]}
+          {finishing ? (
+            <div
+              data-testid="setup-finishing"
+              className="absolute -inset-2 z-10 grid place-content-center justify-items-center gap-3 rounded-xl bg-page/80"
+            >
+              <Loader label={finishingLabel} />
+              <span aria-hidden="true" className="text-body text-fg">
+                {finishingLabel}
+              </span>
+            </div>
+          ) : null}
+        </div>
         {failed ? (
           <Banner inline tone="bad">
             {failed}
@@ -710,7 +738,14 @@ export function SetupScreen({ step, change }: Props) {
             </Button>
           ) : null}
           {last ? (
-            <Button variant="primary" size="lg" onClick={() => void finish()}>
+            <Button
+              variant="primary"
+              size="lg"
+              disabled={finishing}
+              aria-busy={finishing}
+              onClick={() => void finish()}
+            >
+              {finishing ? <BrandMark breathing className="size-4" /> : null}
               {finishLabel}
             </Button>
           ) : (

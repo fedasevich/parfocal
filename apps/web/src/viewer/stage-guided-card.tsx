@@ -52,6 +52,7 @@ export function StageGuidedCard({
   onSkip,
   onNote,
   onAddMissed,
+  addingMissed = false,
   answersOff,
   readOnly = false,
   fix = noFix,
@@ -67,6 +68,7 @@ export function StageGuidedCard({
   onSkip: () => void;
   onNote: () => void;
   onAddMissed?: (() => void) | undefined;
+  addingMissed?: boolean;
   answersOff?: string | undefined;
   readOnly?: boolean;
   fix?: GuidedFix;
@@ -173,6 +175,7 @@ export function StageGuidedCard({
         onFinishRedraw={fix.onFinishRedraw}
         onCancelRedraw={fix.onCancelRedraw}
         onAddMissed={onAddMissed}
+        addingMissed={addingMissed}
       />
       {stepTip}
       <div className="flex items-center justify-between pt-2">

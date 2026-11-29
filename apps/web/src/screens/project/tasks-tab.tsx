@@ -24,6 +24,7 @@ import {
 import { StatusTag } from "@parfocal/ui/components/tag";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
+import { TaskOutputs } from "../evaluation/task-outputs.tsx";
 import { formatDue, plural } from "../format.ts";
 import { okData } from "../placeholder.tsx";
 import { TaskViewerLinks } from "../viewer-links.tsx";
@@ -105,6 +106,7 @@ export function TasksTab({
                 key={task.id}
                 project={project}
                 task={task}
+                notify={toast}
                 onSettings={() => setSettingsOf(task.id)}
               />
             ))}
@@ -121,10 +123,12 @@ export function TasksTab({
 function TaskRow({
   project,
   task,
+  notify,
   onSettings,
 }: {
   project: Project;
   task: ReviewTask;
+  notify: (message: ReactNode) => void;
   onSettings: () => void;
 }) {
   const { t } = useLingui();
@@ -155,8 +159,11 @@ function TaskRow({
           <small className="max-w-85 truncate text-caption text-fg-faint">
             {facts.join(" · ")}
           </small>
-          <span className="-ml-2">
+          <span className="-ml-2 inline-flex flex-wrap items-center gap-1">
             <TaskViewerLinks taskId={task.id} projectId={project.id} />
+            {status.label === "Signed off" && detail && detail.kind !== "annotate" ? (
+              <TaskOutputs taskId={task.id} notify={notify} />
+            ) : null}
           </span>
         </span>
       </TableCell>

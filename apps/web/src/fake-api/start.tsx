@@ -10,6 +10,7 @@ import {
   setFakeLabModelsAbsent,
   setFakeQueueScene,
   setFakeRefusal,
+  setFakeSampleDelay,
   setFakeSearchDelay,
   setFakeSharedAiDelay,
   setFakeSuspendedWorkspace,
@@ -64,6 +65,7 @@ export async function startFakeApi(
   setFakeBestScene(search["best"]);
   setFakeTyperScene(search["typer"]);
   setFakeBulkSlides(Number(search["bulk"] ?? 0) || 0);
+  setFakeSampleDelay(Number(search["sampleDelay"] ?? 0) || 0);
   setFakeSearchDelay(Number(search["searchDelay"] ?? 0) || 0);
   setFakeSharedAiDelay(Number(search["aiDelay"] ?? 0) || 0);
   const sessionLock = scope === "all" ? sessionLockHandlers() : [];

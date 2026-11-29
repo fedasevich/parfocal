@@ -18,6 +18,8 @@ export type SlideLinkTarget = {
   readonly tab?: ViewerTab | undefined;
   readonly layout?: ViewerLayout | undefined;
   readonly withSlideId?: string | undefined;
+  readonly setId?: string | undefined;
+  readonly withSetId?: string | undefined;
 };
 
 export const slidePath = "/projects/$projectId/slides/$slideId" as const;
@@ -36,6 +38,8 @@ export function slideLink(target: SlideLinkTarget) {
       tab: target.tab,
       layout: target.layout,
       with: target.withSlideId,
+      set: target.setId,
+      withSet: target.withSetId,
     },
   };
 }
