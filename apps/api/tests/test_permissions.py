@@ -1164,6 +1164,9 @@ GUARDED_CALLS: dict[str, Callable[[Workspace], Call]] = {
     "listResultSetRegions": lambda w: Call("GET", f"/api/result-sets/{w.result_set}/regions"),
     "getHeatmap": lambda w: Call("GET", f"/api/result-sets/{w.result_set}/heatmap"),
     "getHeatmapGrid": lambda w: Call("GET", f"/api/result-sets/{w.result_set}/heatmap/grid"),
+    "downloadResultSet": lambda w: Call(
+        "GET", f"/api/result-sets/{w.result_set}/download?format=csv"
+    ),
     "exportSlideObjects": lambda w: Call(
         "GET", f"/api/slides/{w.slide}/export?format=flatgeobuf&result_set_id={w.result_set}"
     ),

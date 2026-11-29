@@ -89,6 +89,7 @@ const auditLabels: Record<string, string> = {
   "review.object-decision-cleared": "Cleared a decision on an AI object",
   "decision.changed-after-sign-off": "Changed a decision after sign-off",
   "audit.exported": "Exported the audit log",
+  "result-set.downloaded": "Downloaded a result set",
   "service-account.created": "Created a service account",
   "api-token.issued": "Issued an API token",
   "api-token.revoked": "Revoked an API token",

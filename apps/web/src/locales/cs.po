@@ -841,6 +841,11 @@ msgstr ""
 msgid "{0} has admin rights now and can open Admin."
 msgstr ""
 
+#. placeholder {0}: set.name
+#: src/results/result-set-download.tsx
+msgid "{0} has no heatmap"
+msgstr ""
+
 #. placeholder {0}: job.pause.server
 #. placeholder {1}: minutesSince(job.pause.since, today)
 #: src/screens/jobs/job-window-screen.tsx
@@ -5277,6 +5282,10 @@ msgstr ""
 msgid "Cell agreement between reviewers"
 msgstr ""
 
+#: src/results/result-set-download.tsx
+msgid "Cell and region outlines with class, colour and confidence, which QuPath opens"
+msgstr ""
+
 #: src/screens/admin/workspace-settings.tsx
 msgid "Cell cases"
 msgstr ""
@@ -6683,6 +6692,7 @@ msgstr ""
 msgid "Crop of {objectId}"
 msgstr ""
 
+#: src/results/result-set-download.tsx
 #: src/screens/upload/formats-drawer.tsx
 #: src/screens/viewer/object-table.tsx
 msgid "CSV"
@@ -7255,6 +7265,7 @@ msgstr ""
 
 #: ../../packages/ui/src/components/icon.tsx
 #: ../../packages/ui/src/components/report-templates.tsx
+#: src/results/result-set-download.tsx
 #: src/screens/dataset/dataset-screen.tsx
 #: src/screens/sign-off/sign-off-screen.tsx
 msgid "Download"
@@ -7262,6 +7273,8 @@ msgstr ""
 
 #. placeholder {0}: item.file
 #. placeholder {0}: plural(picked.length, "file")
+#. placeholder {0}: set.name
+#: src/results/result-set-download.tsx
 #: src/screens/evaluation/task-outputs.tsx
 #: src/screens/sign-off/sign-off-screen.tsx
 msgid "Download {0}"
@@ -8821,6 +8834,7 @@ msgid "Gave up"
 msgstr ""
 
 #: src/annotations/slide-export.ts
+#: src/results/result-set-download.tsx
 msgid "GeoJSON"
 msgstr ""
 
@@ -9093,6 +9107,10 @@ msgstr ""
 
 #: src/screens/settings/settings-screen.tsx
 msgid "Heatmap opacity"
+msgstr ""
+
+#: src/results/result-set-download.tsx
+msgid "Heatmap PNG"
 msgstr ""
 
 #: src/screens/upload/result-problems.tsx
@@ -13069,6 +13087,10 @@ msgstr ""
 msgid "One row per cell with x, y and a class."
 msgstr ""
 
+#: src/results/result-set-download.tsx
+msgid "One row per object with its centre in slide pixels, class and confidence"
+msgstr ""
+
 #: src/screens/onboarding/invite-screen.tsx
 msgid "One step, then your first slide opens."
 msgstr ""
@@ -16243,8 +16265,10 @@ msgstr ""
 msgid "Save template"
 msgstr ""
 
+#. placeholder {0}: outcome.name
 #. placeholder {0}: phase.name
 #. placeholder {0}: result.name
+#: src/results/result-set-download.tsx
 #: src/screens/dataset/dataset-screen.tsx
 #: src/viewer/patch-export-dialog.tsx
 #: src/viewer/slide-export-menu.tsx
@@ -19034,6 +19058,10 @@ msgstr ""
 msgid "The doubtful cells are seen first, while experts are fresh."
 msgstr ""
 
+#: src/results/result-set-download.tsx
+msgid "The download could not be made"
+msgstr ""
+
 #: src/screens/clinical-report/report-screen.tsx
 msgid "The draft could not be saved. Try again."
 msgstr ""
@@ -19106,6 +19134,10 @@ msgstr ""
 
 #: src/study/participant-screen.tsx
 msgid "The goal stays at the bottom of the screen while you work."
+msgstr ""
+
+#: src/results/result-set-download.tsx
+msgid "The heatmap as a grey image, with its scale in slide pixels written inside"
 msgstr ""
 
 #: ../../packages/ui/src/components/display-panel.tsx

@@ -88,6 +88,7 @@ from parfocal_api import (
     restricted_images,
     result_formats,
     result_pairing,
+    result_set_downloads,
     result_sets,
     retention,
     review_decision_batches,
@@ -305,6 +306,7 @@ def create_app(
     app.include_router(result_sets.slide_router)
     app.include_router(result_sets.project_router)
     app.include_router(result_sets.router)
+    app.include_router(result_set_downloads.router)
     app.include_router(result_formats.router)
     app.include_router(uploads.router)
     app.include_router(result_pairing.router)

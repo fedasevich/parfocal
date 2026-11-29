@@ -7346,6 +7346,13 @@ export const getGetHeatmapResponseMock = (): HeatmapFacts | null =>
 export const getGetHeatmapGridResponseMock = (): Blob =>
   new Blob([new Uint8Array(faker.number.int({ min: 1, max: 64 }))]);
 
+export const getDownloadResultSetResponseMock = (): Blob =>
+  faker.helpers.arrayElement([
+    new Blob([new Uint8Array(faker.number.int({ min: 1, max: 64 }))]),
+    new Blob([new Uint8Array(faker.number.int({ min: 1, max: 64 }))]),
+    new Blob([new Uint8Array(faker.number.int({ min: 1, max: 64 }))]),
+  ]);
+
 export const getGetResultsSchemaResponseMock = (): GetResultsSchema200 => ({});
 
 export const getGetResultsTemplateResponseMock = (): GetResultsTemplate200 => ({});
@@ -24791,6 +24798,30 @@ export const getGetHeatmapGridMockHandler = (
   );
 };
 
+export const getDownloadResultSetMockHandler = (
+  overrideResponse?:
+    | Blob
+    | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<Blob> | Blob),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    "*/api/result-sets/:resultSetId/download",
+    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+      const binaryBody =
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getDownloadResultSetResponseMock();
+      return new HttpResponse(binaryBody, {
+        status: 200,
+        headers: { "Content-Type": "image/png" },
+      });
+    },
+    options,
+  );
+};
+
 export const getGetResultsSchemaMockHandler = (
   overrideResponse?:
     | GetResultsSchema200
@@ -32126,6 +32157,7 @@ export const getParfocalAPIMock = () => [
   getListResultSetRegionsMockHandler(),
   getGetHeatmapMockHandler(),
   getGetHeatmapGridMockHandler(),
+  getDownloadResultSetMockHandler(),
   getGetResultsSchemaMockHandler(),
   getGetResultsTemplateMockHandler(),
   getValidateResultsFileMockHandler(),
