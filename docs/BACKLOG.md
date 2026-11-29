@@ -6027,6 +6027,11 @@ The research output of a review task ([ADR 0053](adr/0053-ai-results-review-dire
   Done when a unit test of the Done list covers joined, asked and skipped, a browser spec skips the step and finds no Joined line, and the deployed setup does the same.
   Depends on ONB-012. Size: S.
 
+- [ ] ONB-014 · Setup shows a loader while it creates the sample slides
+  The owner's look at the app on 2026-11-29 found that Open the sample project at the end of workspace setup (finish in apps/web/src/screens/onboarding/setup-screen.tsx) waits on creating the sample project's 12 slides with nothing on screen to say it is working. Show a loader on the button and over the Done step while the sample is created, say what is happening in a few words such as Preparing the sample slides, keep the button from being pressed twice, and leave the loader only when the project opens or the error shows.
+  Done when a browser spec on the fake API delays the sample create, finds the loader and a disabled button while it waits and the sample project open after, and the deployed setup shows the loader on a new workspace.
+  Depends on ONB-012. Size: S.
+
 ---
 
 ## 50 ADMIN · Admin page
