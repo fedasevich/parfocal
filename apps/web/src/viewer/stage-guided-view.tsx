@@ -1,10 +1,10 @@
 import { useLingui } from "@lingui/react/macro";
 import { Button } from "@parfocal/ui/components/button";
 import { Icon } from "@parfocal/ui/components/icon";
-import { formatMagnification } from "@parfocal/ui/lib/magnification-bar";
 import { useCallback, useState, useSyncExternalStore } from "react";
 import type { ViewerModule } from "./magnification-control.tsx";
 import { guidedZoomLimit, type StageArea } from "./stage-geometry.ts";
+import { viewReadout } from "./view-readout.ts";
 import type { ViewerEngine } from "./viewer-engine.ts";
 import { WholeSlideButton } from "./whole-slide-button.tsx";
 
@@ -15,12 +15,14 @@ function useViewState(
   engine: ViewerEngine,
   module: ViewerModule,
   area: StageArea | null,
-): { moved: boolean; readout: string | null } {
+): { moved: boolean; readout: string; calibrated: boolean } {
   const read = useCallback(() => {
     const camera = engine.getCamera();
     const spacing = engine.getSlide()?.micronsPerPixel ?? null;
-    const magnification = module.effectiveMagnification(camera.zoom, spacing);
-    const readout = magnification === null ? "" : formatMagnification(magnification);
+    const { text, calibrated } = viewReadout(
+      module.effectiveMagnification(camera.zoom, spacing),
+      camera.zoom,
+    );
     let moved = false;
     if (area !== null) {
       const scale = 2 ** camera.zoom;
@@ -28,12 +30,14 @@ function useViewState(
         Math.abs(camera.x - (area.x + area.width / 2)) * scale > movedScreenPx ||
         Math.abs(camera.y - (area.y + area.height / 2)) * scale > movedScreenPx;
     }
-    return `${moved ? 1 : 0}|${readout}`;
+    return `${moved ? 1 : 0}${calibrated ? 1 : 0}|${text}`;
   }, [engine, module, area]);
   const snapshot = useSyncExternalStore(engine.subscribeCamera, read, read);
-  const split = snapshot.indexOf("|");
-  const readout = snapshot.slice(split + 1);
-  return { moved: snapshot.startsWith("1"), readout: readout === "" ? null : readout };
+  return {
+    moved: snapshot.startsWith("1"),
+    calibrated: snapshot.charAt(1) === "1",
+    readout: snapshot.slice(snapshot.indexOf("|") + 1),
+  };
 }
 
 export function StageGuidedView({
@@ -52,7 +56,7 @@ export function StageGuidedView({
   onFitted?: (on: boolean) => void;
 }) {
   const { t } = useLingui();
-  const { moved, readout } = useViewState(engine, module, area);
+  const { moved, readout, calibrated } = useViewState(engine, module, area);
   const [whole, setWhole] = useState(false);
   const centre = () => {
     setWhole(false);
@@ -112,7 +116,12 @@ export function StageGuidedView({
           </Button>
           <span
             data-testid="stage-guided-readout"
-            title={t`Magnification on screen`}
+            data-calibrated={calibrated}
+            title={
+              calibrated
+                ? t`Magnification on screen`
+                : t`This slide has no pixel size, so this is screen pixels per slide pixel`
+            }
             className="min-w-10 text-center text-body-sm font-medium tabular-nums"
           >
             {readout}

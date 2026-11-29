@@ -3474,6 +3474,10 @@ msgstr "Add a layer"
 msgid "Add a note"
 msgstr "Add a note"
 
+#: ../../packages/ui/src/components/slide-done-card.tsx
+msgid "Add a note if you like"
+msgstr "Add a note if you like"
+
 #: src/screens/review/object-card.tsx
 msgid "Add a note, type @ to mention someone"
 msgstr "Add a note, type @ to mention someone"
@@ -4226,6 +4230,7 @@ msgstr "Answer buttons"
 msgid "Answer in the preview"
 msgstr "Answer in the preview"
 
+#: ../../packages/ui/src/components/slide-done-card.tsx
 #: src/screens/viewer/use-viewer-scene.tsx
 msgid "Answer it"
 msgstr "Answer it"
@@ -8847,6 +8852,10 @@ msgstr "Get ready: {0}"
 msgid "Getting started"
 msgstr "Getting started"
 
+#: src/screens/onboarding/setup-screen.tsx
+msgid "Getting your project form ready"
+msgstr "Getting your project form ready"
+
 #: src/screens/clinical-report/report-screen.tsx
 #: src/screens/sign-off/sign-off-screen.tsx
 #: src/viewer/annotate-task-panel.tsx
@@ -11929,6 +11938,11 @@ msgstr "No final layer is built yet."
 msgid "No GPU answered Best in 90 seconds, Good outlined this view. Click again to ask Best again"
 msgstr "No GPU answered Best in 90 seconds, Good outlined this view. Click again to ask Best again"
 
+#. placeholder {0}: cell.object
+#: src/viewer/stage-objects-panel.tsx
+msgid "No image of cell {0}"
+msgstr "No image of cell {0}"
+
 #: src/screens/admin/api-section.tsx
 msgid "No incoming webhooks"
 msgstr "No incoming webhooks"
@@ -13435,6 +13449,10 @@ msgstr "Opening the slide"
 msgid "Opening the task"
 msgstr "Opening the task"
 
+#: src/screens/onboarding/setup-screen.tsx
+msgid "Opening your home"
+msgstr "Opening your home"
+
 #: src/study/study-join.tsx
 msgid "Opening your study session."
 msgstr "Opening your study session."
@@ -14400,6 +14418,10 @@ msgstr "Preparing {typed} and making a join link. This takes up to a minute."
 msgid "Preparing {typed}. This takes up to a minute."
 msgstr "Preparing {typed}. This takes up to a minute."
 
+#: src/screens/onboarding/setup-screen.tsx
+msgid "Preparing the sample slides"
+msgstr "Preparing the sample slides"
+
 #: src/screens/review/review-order-state.tsx
 msgid "Preparing this slide"
 msgstr "Preparing this slide"
@@ -14674,11 +14696,6 @@ msgstr "Quality"
 #: src/screens/project/task-settings-drawer.tsx
 msgid "Question"
 msgstr "Question"
-
-#. placeholder {0}: position + 1
-#: src/screens/viewer/use-viewer-scene.tsx
-msgid "Question {0} is not answered"
-msgstr "Question {0} is not answered"
 
 #. placeholder {0}: step + 1
 #. placeholder {1}: susItems.length
@@ -15216,6 +15233,11 @@ msgstr "Requested by {0}"
 #: src/screens/review/first-read.tsx
 msgid "Required"
 msgstr "Required"
+
+#. placeholder {0}: question.question
+#: src/screens/viewer/use-viewer-scene.tsx
+msgid "Required, not answered: {0}"
+msgstr "Required, not answered: {0}"
 
 #: src/screens/evaluation/evaluation-screen.tsx
 #: src/screens/shared-report/shared-report-screen.tsx
@@ -18178,6 +18200,10 @@ msgstr "Still reading this slide, {0} regions so far"
 msgid "Still reading, {0} so far"
 msgstr "Still reading, {0} so far"
 
+#: ../../packages/ui/src/components/slide-done-card.tsx
+msgid "Still to answer"
+msgstr "Still to answer"
+
 #: src/app-tour/tour-host.tsx
 msgid "Stop"
 msgstr "Stop"
@@ -18618,6 +18644,10 @@ msgstr "Team shows who has open work. Nudge a reviewer who is late, with one pre
 #: src/screens/viewer/objects-panel.tsx
 msgid "Tell me when it is ready"
 msgstr "Tell me when it is ready"
+
+#: ../../packages/ui/src/components/slide-done-card.tsx
+msgid "Tell the researcher how good the AI result is on this slide. Answers save as you go. Submit sends them with your decisions."
+msgstr "Tell the researcher how good the AI result is on this slide. Answers save as you go. Submit sends them with your decisions."
 
 #: src/screens/admin/templates.tsx
 #: src/screens/evaluation/evaluation-screen.tsx
@@ -20185,6 +20215,10 @@ msgstr "This slide has no pixel size, so areas show in pixels and get no size ca
 #: src/viewer/slide-notice-list.tsx
 msgid "This slide has no pixel size, so lengths and areas show in pixels and areas get no size category."
 msgstr "This slide has no pixel size, so lengths and areas show in pixels and areas get no size category."
+
+#: src/viewer/stage-guided-view.tsx
+msgid "This slide has no pixel size, so this is screen pixels per slide pixel"
+msgstr "This slide has no pixel size, so this is screen pixels per slide pixel"
 
 #: src/viewer/compare-panes.tsx
 msgid "This slide has no tumor map"

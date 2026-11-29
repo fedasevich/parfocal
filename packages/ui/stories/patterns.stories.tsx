@@ -169,13 +169,19 @@ export const ReviewTopBarAdjudicate: Story = {
 
 const counts = { total: 55, agree: 38, disagree: 11, unsure: 6, open: 0, added: 1 };
 
+const usefulScale = {
+  min: 1,
+  max: 5,
+  labels: ["not at all", "a little", "somewhat", "quite", "very"],
+};
+
 const questions: OpinionQuestion[] = [
   {
     id: "q1",
     question: "How useful was the AI on this slide?",
     kind: "scale",
     required: true,
-    help: "1 not at all, 5 very",
+    scale: usefulScale,
     answer: "4",
   },
   {
@@ -360,8 +366,8 @@ export const SlideDoneBlockers: Story = {
           { id: "cells", text: "3 cells in the sample are still open", goTo: "Go to the cells" },
           {
             id: "q1",
-            text: "Question 1 is not answered",
-            goTo: "Go to the question",
+            text: "Required, not answered: How useful was the AI on this slide?",
+            goTo: "Answer it",
             target: '[data-question="q1"]',
           },
         ]}
@@ -390,7 +396,7 @@ const everyKind: OpinionQuestion[] = [
     question: "How useful was the AI on this slide?",
     kind: "scale",
     required: true,
-    help: "1 not at all · 5 very",
+    scale: usefulScale,
   },
   {
     id: "choice",
@@ -423,6 +429,63 @@ function AnswerableCard({ width }: { width: number }) {
 
 export const SlideDoneEveryKind: Story = {
   render: () => <AnswerableCard width={470} />,
+};
+
+const reviewForm: OpinionQuestion[] = [
+  {
+    id: "acceptable",
+    question: "Is the AI result acceptable for this slide?",
+    kind: "scale",
+    required: true,
+    scale: {
+      min: 1,
+      max: 5,
+      labels: ["unusable", "poor", "needs edits", "good", "sign as is"],
+    },
+  },
+  {
+    id: "main_error",
+    question: "Main error type",
+    kind: "choice",
+    options: ["None", "Missed tumor", "False tumor", "Wrong cell types", "Boundaries"],
+  },
+  {
+    id: "sign_as_is",
+    question: "Would you sign this without changes?",
+    kind: "yesno",
+    required: true,
+  },
+  { id: "comment", question: "Comment", kind: "text" },
+];
+
+function ReviewForm({ width, picked }: { width: number; picked: boolean }) {
+  const [answers, setAnswers] = React.useState<Record<string, string>>(
+    picked ? { acceptable: "4", sign_as_is: "No" } : {},
+  );
+  return (
+    <div className="bg-chrome p-5" style={{ width }}>
+      <SlideDoneCard
+        panel
+        formOnly
+        slideNumber={8}
+        counts={counts}
+        questions={reviewForm.map((question) => {
+          const answer = answers[question.id];
+          return answer ? { ...question, answer } : question;
+        })}
+        submitLabel="Submit"
+        onAnswerChange={(id, value) => setAnswers({ ...answers, [id]: value })}
+      />
+    </div>
+  );
+}
+
+export const SlideDoneForm: Story = {
+  render: () => <ReviewForm width={340} picked={false} />,
+};
+
+export const SlideDoneFormAnswered: Story = {
+  render: () => <ReviewForm width={340} picked />,
 };
 
 export const SlideDonePanelWidth: Story = {

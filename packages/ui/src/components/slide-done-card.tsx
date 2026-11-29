@@ -1,7 +1,11 @@
 import { t } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { InlineError } from "@parfocal/ui/components/banner";
-import { BeforeYouList, type Blocker } from "@parfocal/ui/components/before-you-list";
+import {
+  BeforeYouList,
+  type Blocker,
+  blockerReason,
+} from "@parfocal/ui/components/before-you-list";
 import { Icon } from "@parfocal/ui/components/icon";
 import { Keycap } from "@parfocal/ui/components/keycap";
 import { ProgressRing } from "@parfocal/ui/components/progress-meter";
@@ -16,7 +20,7 @@ type OpinionQuestion = {
   required?: boolean;
   kind: "scale" | "choice" | "yesno" | "text";
   options?: string[];
-  help?: string;
+  scale?: { min: number; max: number; labels: string[] };
   answer?: string;
   missing?: boolean;
 };
@@ -39,6 +43,8 @@ function doneLine(counts: SlideDoneCounts) {
 
 type AnswerChange = ((id: string, value: string) => void) | undefined;
 
+const lightList = "border-0 bg-transparent p-0";
+
 function QuestionControl({
   question,
   onAnswerChange,
@@ -49,24 +55,43 @@ function QuestionControl({
   const { t } = useLingui();
 
   const change = (value: unknown) => onAnswerChange?.(question.id, String(value));
+  const toggle = (option: string) => change(question.answer === option ? "" : option);
   const picked = onAnswerChange
     ? { value: question.answer ?? "" }
     : question.answer
       ? { value: question.answer }
       : {};
   if (question.kind === "scale") {
+    const { min, max, labels } = question.scale ?? { min: 1, max: 5, labels: [] };
     return (
-      <div className="flex flex-wrap items-center gap-3">
-        <SegmentedControl
-          aria-label={question.question}
-          size="lg"
-          className="w-fit [&>*]:min-w-11"
-          {...picked}
-          onValueChange={change}
-          options={["1", "2", "3", "4", "5"].map((value) => ({ value, label: value }))}
-        />
-        {question.help ? <span className="text-body-sm text-fg-dim">{question.help}</span> : null}
-      </div>
+      <SegmentedControl
+        aria-label={question.question}
+        size="lg"
+        fill
+        className="w-full [&>*]:basis-0 [&>*]:flex-col [&>*]:gap-0.5 [&>*]:px-0.5 [&>*]:py-1.5 [&>*]:whitespace-normal"
+        {...picked}
+        onValueChange={change}
+        options={Array.from({ length: max - min + 1 }, (_, step) => {
+          const value = String(min + step);
+          const caption = labels[step];
+          return {
+            value,
+            label: (
+              <>
+                <span>{value}</span>
+                {caption ? (
+                  <span
+                    data-slot="scale-step-label"
+                    className="text-caption leading-tight font-normal wrap-break-word text-fg-dim"
+                  >
+                    {caption}
+                  </span>
+                ) : null}
+              </>
+            ),
+          };
+        })}
+      />
     );
   }
   if (question.kind === "yesno") {
@@ -91,7 +116,7 @@ function QuestionControl({
           <FilterChip
             key={option}
             pressed={question.answer === option}
-            onPressedChange={() => change(option)}
+            onPressedChange={() => toggle(option)}
           >
             {option}
           </FilterChip>
@@ -103,7 +128,7 @@ function QuestionControl({
     <textarea
       aria-label={question.question}
       rows={2}
-      placeholder={t`Optional`}
+      placeholder={t`Add a note if you like`}
       {...(onAnswerChange
         ? { value: question.answer ?? "", onChange: (event) => change(event.target.value) }
         : { defaultValue: question.answer })}
@@ -171,7 +196,7 @@ function SlideDoneCard({
     </span>
   ) : blockers.length === 1 ? (
     <span id={reasonId} className="text-center text-body-sm text-fg-dim">
-      {blockers[0]?.text}.
+      {blockerReason(blockers)}
     </span>
   ) : blockers.length ? null : (
     <span className="text-center text-body-sm text-fg-dim">
@@ -184,7 +209,7 @@ function SlideDoneCard({
       data-panel={panel || undefined}
       data-read-only={readOnly === undefined ? undefined : ""}
       data-form-only={formOnly || undefined}
-      className={cn("flex flex-col text-fg", panel ? "gap-5" : "gap-5.5", className)}
+      className={cn("flex flex-col text-fg", panel ? "gap-5" : "gap-6", className)}
       {...props}
     >
       {formOnly ? null : (
@@ -204,7 +229,7 @@ function SlideDoneCard({
               size={40}
             />
           )}
-          <h2 className={cn("m-0 font-semibold", panel ? "text-title-sm" : "text-page-title")}>
+          <h2 className={cn("m-0 font-semibold", panel ? "text-body" : "text-title-sm")}>
             {done
               ? t`Slide ${slideNumber} is done`
               : t`${counts.open} left on slide ${slideNumber}`}
@@ -212,25 +237,44 @@ function SlideDoneCard({
           <p className="m-0 text-body-sm leading-[1.45] text-fg-dim">{doneLine(counts)}</p>
         </div>
       )}
-      <div className="grid gap-4">
-        {questions.map((question, index) => (
+      <div className="grid gap-5">
+        {readOnly === undefined ? (
+          <p data-slot="form-purpose" className="m-0 text-body-sm leading-[1.45] text-fg-dim">
+            <Trans>
+              Tell the researcher how good the AI result is on this slide. Answers save as you go.
+              Submit sends them with your decisions.
+            </Trans>
+          </p>
+        ) : null}
+        {questions.map((question) => (
           <div
             key={question.id}
             data-question={question.id}
+            data-required={question.required || undefined}
             data-missing={question.missing || undefined}
             className="grid gap-2 rounded-ctl"
           >
-            <div className="flex items-baseline justify-between gap-3">
-              <b
-                className={cn("text-body font-semibold", question.missing ? "text-bad" : "text-fg")}
+            <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+              <span
+                className={cn("text-body font-medium", question.missing ? "text-bad" : "text-fg")}
               >
-                {index + 1} · {question.question}
-              </b>
-              {question.required ? (
-                <span className="shrink-0 text-caption text-fg-dim">
+                {question.question}
+              </span>
+              {readOnly !== undefined ? null : question.required ? (
+                <span
+                  data-slot="required-mark"
+                  className={cn(
+                    "shrink-0 text-caption font-semibold",
+                    question.missing ? "text-bad" : "text-accent",
+                  )}
+                >
                   <Trans>Required</Trans>
                 </span>
-              ) : null}
+              ) : (
+                <span data-slot="optional-mark" className="shrink-0 text-caption text-fg-faint">
+                  <Trans>Optional</Trans>
+                </span>
+              )}
             </div>
             {readOnly === undefined ? (
               <QuestionControl question={question} onAnswerChange={onAnswerChange} />
@@ -242,6 +286,22 @@ function SlideDoneCard({
           </div>
         ))}
       </div>
+      {readOnly === undefined && formOnly ? (
+        <BeforeYouList
+          data-slot="still-to-answer"
+          title={t`Still to answer`}
+          showSingle
+          className={lightList}
+          blockers={questions
+            .filter((question) => question.required && !question.answer)
+            .map((question) => ({
+              id: question.id,
+              text: question.question,
+              goTo: t`Answer it`,
+              target: `[data-question="${question.id}"]`,
+            }))}
+        />
+      ) : null}
       {readOnly === undefined ? null : (
         <p data-slot="read-only-reason" className="m-0 mt-auto text-body-sm text-fg-dim">
           {readOnly}
@@ -294,12 +354,18 @@ function SubmitArea({
   const { t } = useLingui();
   return (
     <>
-      <BeforeYouList id={listId} title={t`Before you submit`} blockers={blockers} />
+      <BeforeYouList
+        id={listId}
+        title={t`Before you submit`}
+        blockers={blockers}
+        className={lightList}
+      />
       <BeforeYouList
         data-slot="unsure-list"
         title={t`Still not sure`}
         blockers={unsure}
         showSingle
+        className={lightList}
       />
       {warning ? (
         <InlineError tone="warn" role="status" data-slot="submit-warning">

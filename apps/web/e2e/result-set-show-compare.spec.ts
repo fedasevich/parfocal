@@ -1,0 +1,79 @@
+import { expect, type Page, test } from "./a11y.ts";
+
+const p07 = "00000000-0000-4000-8003-000000000007";
+const a1 = "00000000-0000-4000-8005-000000000001";
+const camelyon = "00000000-0000-4000-8006-000000000001";
+const pathoSam = "00000000-0000-4000-8006-000000000002";
+
+async function openRow(page: Page, name: string) {
+  await page.goto(`/projects/${p07}?tab=slides&sets=${a1}`);
+  const list = page.getByTestId("result-sets");
+  await expect(list).toBeVisible();
+  return list
+    .locator("div.grid", { hasText: name })
+    .filter({ has: page.getByRole("button", { name: "Show", exact: true }) })
+    .last();
+}
+
+async function ready(page: Page) {
+  await expect(page.getByTestId("slide-stage")).toHaveAttribute("data-state", "ready", {
+    timeout: 30_000,
+  });
+}
+
+test("Show opens the slide with only the chosen result set shown", async ({ page }) => {
+  test.setTimeout(60_000);
+  const row = await openRow(page, "CAMELYON tumor model");
+  await row.getByRole("button", { name: "Show", exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`/slides/${a1}\\?.*set=${camelyon}`));
+  await expect(page).not.toHaveURL(/layout=compare/);
+  await ready(page);
+  await page.getByTestId("stage-inspector").getByRole("tab", { name: "Display" }).click();
+  const toggles = page.getByTestId("result-set-toggle");
+  await expect(toggles).toHaveCount(2);
+  await expect(toggles.filter({ hasText: "CAMELYON tumor model" })).toHaveAttribute(
+    "data-shown",
+    "true",
+  );
+  await expect(toggles.filter({ hasText: "PathoSAM" })).not.toHaveAttribute("data-shown", "true");
+  await toggles.filter({ hasText: "PathoSAM" }).getByRole("switch").click();
+  await expect(toggles.filter({ hasText: "PathoSAM" })).toHaveAttribute("data-shown", "true");
+});
+
+test("Open still shows every result set", async ({ page }) => {
+  await page.goto(`/projects/${p07}/slides/${a1}`);
+  await ready(page);
+  await page.getByTestId("stage-inspector").getByRole("tab", { name: "Display" }).click();
+  const toggles = page.getByTestId("result-set-toggle");
+  await expect(toggles).toHaveCount(2);
+  await expect(toggles.first()).toHaveAttribute("data-shown", "true");
+  await expect(toggles.last()).toHaveAttribute("data-shown", "true");
+});
+
+test("Compare opens two panes with the chosen result set in one and the other set in the other", async ({
+  page,
+}) => {
+  const row = await openRow(page, "PathoSAM");
+  await row.getByRole("button", { name: "Compare", exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`/slides/${a1}\\?.*layout=compare.*`));
+  await expect(page).toHaveURL(new RegExp(`with=${a1}`));
+  await expect(page).toHaveURL(new RegExp(`set=${pathoSam}`));
+  await expect(page).toHaveURL(new RegExp(`withSet=${camelyon}`));
+  await ready(page);
+  await expect(page.locator("[data-compare]")).toHaveAttribute("data-compare", "drawn", {
+    timeout: 30_000,
+  });
+  await expect(page.locator("[data-pane]")).toHaveCount(2);
+  await expect(page.locator('[data-pane="left"]')).toHaveAttribute("data-set", pathoSam);
+  await expect(page.locator('[data-pane="right"]')).toHaveAttribute("data-set", camelyon);
+});
+
+test("Compare with no other result set leaves the other pane bare", async ({ page }) => {
+  await page.goto(`/projects/${p07}/slides/${a1}?layout=compare&with=${a1}&set=${camelyon}`);
+  await ready(page);
+  await expect(page.locator("[data-compare]")).toHaveAttribute("data-compare", "drawn", {
+    timeout: 30_000,
+  });
+  await expect(page.locator('[data-pane="left"]')).toHaveAttribute("data-set", camelyon);
+  await expect(page.locator('[data-pane="right"]')).not.toHaveAttribute("data-set", /.+/);
+});

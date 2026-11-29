@@ -22,9 +22,10 @@ test("a card with open objects counts what is left", async ({ page }) => {
 
 test("the Required mark sits next to the required questions only", async ({ page }) => {
   await open(page, "slide-done-every-kind");
-  const row = (text: string) => card(page).locator("div.grid.gap-2").filter({ hasText: text });
+  const row = (text: string) => card(page).locator("[data-question]").filter({ hasText: text });
   await expect(row("How useful was the AI")).toContainText("Required");
   await expect(row("Would you sign this")).toContainText("Required");
+  await expect(row("What made it hard?")).toContainText("Optional");
   await expect(row("What made it hard?")).not.toContainText("Required");
   await expect(row("Anything else?")).not.toContainText("Required");
   await expect(card(page).getByText("Required", { exact: true })).toHaveCount(2);
@@ -47,9 +48,74 @@ test("each question kind takes an answer and keeps it", async ({ page }) => {
   await expect(scale).toBeChecked();
 });
 
-test("the scale shows its end labels", async ({ page }) => {
+test("every scale step carries its own label", async ({ page }) => {
   await open(page, "slide-done-every-kind");
-  await expect(card(page)).toContainText("1 not at all · 5 very");
+  const scale = card(page).getByRole("radiogroup", {
+    name: "How useful was the AI on this slide?",
+  });
+  const steps = ["1 not at all", "2 a little", "3 somewhat", "4 quite", "5 very"];
+  for (const name of steps) await expect(scale.getByRole("radio", { name })).toBeVisible();
+});
+
+test("the form says what it is for and that Submit sends it", async ({ page }) => {
+  await open(page, "slide-done-form");
+  await expect(card(page).locator('[data-slot="form-purpose"]')).toContainText(
+    "Submit sends them with your decisions",
+  );
+});
+
+test("the form shows every option and marks every required question before anything is picked", async ({
+  page,
+}) => {
+  await open(page, "slide-done-form");
+  const scale = card(page).getByRole("radiogroup", {
+    name: "Is the AI result acceptable for this slide?",
+  });
+  const steps = ["1 unusable", "2 poor", "3 needs edits", "4 good", "5 sign as is"];
+  for (const name of steps) {
+    await expect(scale.getByRole("radio", { name })).toBeVisible();
+    await expect(scale.getByRole("radio", { name })).not.toBeChecked();
+  }
+  for (const name of ["None", "Missed tumor", "False tumor", "Wrong cell types", "Boundaries"]) {
+    await expect(card(page).getByRole("button", { name })).toHaveAttribute("aria-pressed", "false");
+  }
+  for (const name of ["Yes", "No"]) {
+    await expect(card(page).getByRole("radio", { name })).not.toBeChecked();
+  }
+  const required = card(page).locator('[data-slot="required-mark"]');
+  await expect(required).toHaveCount(2);
+  await expect(card(page).locator('[data-question="acceptable"]')).toContainText("Required");
+  await expect(card(page).locator('[data-question="sign_as_is"]')).toContainText("Required");
+  await expect(card(page).locator('[data-question="main_error"]')).toContainText("Optional");
+  const missing = card(page).locator('[data-slot="still-to-answer"]');
+  await expect(missing).toContainText("Still to answer");
+  await expect(missing.locator("li")).toHaveText([
+    /Is the AI result acceptable for this slide\?/,
+    /Would you sign this without changes\?/,
+  ]);
+});
+
+test("answering the required questions empties the list of what is missing", async ({ page }) => {
+  await open(page, "slide-done-form");
+  await card(page).getByRole("radio", { name: "4 good" }).click();
+  await expect(card(page).locator('[data-slot="still-to-answer"] li')).toHaveCount(1);
+  await card(page).getByRole("radio", { name: "No" }).click();
+  await expect(card(page).locator('[data-slot="still-to-answer"]')).toHaveCount(0);
+});
+
+test("a picked choice is put back to no choice by a second press", async ({ page }) => {
+  await open(page, "slide-done-form");
+  const none = card(page).getByRole("button", { name: "None" });
+  await none.click();
+  await expect(none).toHaveAttribute("aria-pressed", "true");
+  await none.click();
+  await expect(none).toHaveAttribute("aria-pressed", "false");
+});
+
+test("at panel width every step label stays inside the form", async ({ page }) => {
+  await open(page, "slide-done-form");
+  const fits = await card(page).evaluate((node) => node.scrollWidth <= node.clientWidth);
+  expect(fits).toBe(true);
 });
 
 test("one open object names itself on the disabled submit", async ({ page }) => {
@@ -63,11 +129,11 @@ test("several blockers each get a Go to link and the question one moves focus", 
   page,
 }) => {
   await open(page, "slide-done-blockers");
-  for (const name of ["Go to T5", "Go to the cells", "Go to the question"]) {
+  for (const name of ["Go to T5", "Go to the cells", "Answer it"]) {
     await expect(card(page).getByRole("button", { name })).toBeVisible();
   }
   await expect(card(page).getByRole("button", { name: /^Submit and open slide 9/ })).toBeDisabled();
-  await card(page).getByRole("button", { name: "Go to the question" }).click();
+  await card(page).getByRole("button", { name: "Answer it" }).click();
   await expect(card(page).locator('[data-question="q1"]')).toBeFocused();
 });
 

@@ -34,7 +34,7 @@ type GalleryTileAi = {
 };
 
 type GalleryTileProps = Omit<React.ComponentProps<"button">, "children"> & {
-  image: string;
+  image?: string | undefined;
   objectId: string;
   label: string;
   size?: GalleryTileSize;
@@ -115,7 +115,7 @@ function GalleryTile({
           style={{
             width: size,
             height: size,
-            backgroundImage: `url(${image})`,
+            ...(image ? { backgroundImage: `url(${image})` } : {}),
             ...(imagePosition ? { backgroundPosition: imagePosition } : {}),
             ...(imageSize ? { backgroundSize: imageSize } : {}),
           }}
