@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-11-29
 
+- PROTO-234 merged: Show on a result set row opens the slide with only that set shown (search key set), and Compare opens the compare layout with that set left and the slide's other ready set's regions right (withSet). A cells only set in the right pane shows its name but no outlines
 - PROTO-229 merged: the guided zoom readout and the minimap caption show screen pixels per slide pixel as a percentage with a no pixel size tooltip on slides with no pixel size. The magnification bar stays hidden on such slides, which also hides its brightness control there
 - ONB-014 merged: setup shows a loader and a disabled button while the sample slides are created, with create and wait paths saying what they wait on. Spec in admin-and-onboarding.spec.ts with the fake API sampleDelay param
 - PROTO-228 merged: the sample's 40 cells moved to CMU-1-JP2K-33005.svs (40 of 40 centres on nuclei, docs/results/2026-11-29-sample-cells-on-a-calibrated-slide.md), the crop cutter cuts a 48 pixel level 0 box on slides with no pixel size, and a crop that answers 404 shows a remembered placeholder instead of a broken image
