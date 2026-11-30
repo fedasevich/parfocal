@@ -19882,6 +19882,10 @@ msgstr "The slide, its objects and the decision panel do not fit on a phone scre
 msgid "The slides without results are picked for you."
 msgstr "The slides without results are picked for you."
 
+#: src/screens/jobs/run-model-window.tsx
+msgid "The slides you chose are picked."
+msgstr "The slides you chose are picked."
+
 #: ../../packages/ui/src/components/viewer-notices.tsx
 msgid "The solid blue outline is yours. Theirs is deleted."
 msgstr "The solid blue outline is yours. Theirs is deleted."
