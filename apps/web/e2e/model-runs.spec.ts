@@ -243,6 +243,8 @@ test("a slide with a tumor map but no tumor areas blocks the run and offers a dr
   await page.getByRole("option", { name: /^A1 · H&E/ }).click();
   await expect(dialog).toContainText("its tumor map flags none");
   await expect(dialog).toContainText("Draw an area on the slide");
+  await expect(dialog.getByText("its tumor map flags none")).toHaveCount(1);
+  await expect(dialog.getByText("Draw an area on the slide")).toHaveCount(1);
   await expect(dialog.getByRole("button", { name: /Run on 3 slides/ })).toBeDisabled();
   await expect(dialog.getByTestId("area-slide")).toContainText(/About \d+ min and \$\d+\.\d\d/);
   await dialog.getByTestId("area-slide").click();

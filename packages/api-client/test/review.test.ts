@@ -153,12 +153,7 @@ test("the Slide done card, the display locks and the next slide come from the sc
   const opinion = body(await getOpinion(rt14.id, a1.id));
   assert.deepEqual(
     opinion.questions.map((question) => question.label),
-    [
-      "Is the AI result acceptable for this slide?",
-      "Main error type",
-      "Would you sign this without changes?",
-      "Comment",
-    ],
+    ["Is the AI result acceptable for this slide?", "Main error type", "Comment"],
   );
   assert.equal(opinion.answers["acceptable"], 4);
   const display = body(await getTaskDisplay(rt14.id));

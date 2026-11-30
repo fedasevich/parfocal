@@ -21,10 +21,8 @@ const gaps = [
 
 const gapLines: Record<(typeof gaps)[number], string> = {
   "no-scale": "This slide states no scale, so the cell run cannot start on it.",
-  "no-tumor-map":
-    "A picked slide has no finished tumor map yet, so it has no tumor areas. Make tumor regions first, draw an area on the slide, or run the whole slide.",
-  "no-tumor-area":
-    "The tumor map flags no tumor area on a picked slide, so there is nothing to run there. Draw an area on the slide or run the whole slide.",
+  "no-tumor-map": "Time and cost show once every picked slide has a finished tumor map.",
+  "no-tumor-area": "Time and cost show once every picked slide has a tumor area to run on.",
   "no-area-tissue": "The chosen area holds no tissue, so the run has nothing to do.",
   "no-tissue-mask": "The tissue of this slide is not measured yet, so time and cost show later.",
   "no-rate": "This model has no measured rate yet, so time and cost are not known.",

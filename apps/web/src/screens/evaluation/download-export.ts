@@ -1,5 +1,6 @@
 import { ExportKind, getExportTaskEvaluationUrl } from "@parfocal/api-client";
 import { readerZone } from "../clinical-report/pdf-link.ts";
+import { zipStore } from "./zip.ts";
 
 const kindOfFormat: Record<string, ExportKind> = {
   pdf: ExportKind.reportpdf,
@@ -17,15 +18,22 @@ const fileNameOf = (response: Response, fallback: string) => {
   return /filename="([^"]+)"/.exec(header)?.[1] ?? fallback;
 };
 
-export async function downloadExport(taskId: string, format: string): Promise<string | null> {
+export const dataZipName = "evaluation-data-files.zip";
+
+export type FetchedExport = { name: string; blob: Blob };
+
+export async function fetchExport(taskId: string, format: string): Promise<FetchedExport | null> {
   const kind = kindOfFormat[format];
   if (kind === undefined) return null;
   const response = await fetch(exportUrl(taskId, kind), {
     credentials: "same-origin",
   });
   if (!response.ok) return null;
-  const name = fileNameOf(response, kind);
-  const href = URL.createObjectURL(await response.blob());
+  return { name: fileNameOf(response, kind), blob: await response.blob() };
+}
+
+export function saveBlob(name: string, blob: Blob) {
+  const href = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = href;
   link.download = name;
@@ -33,5 +41,21 @@ export async function downloadExport(taskId: string, format: string): Promise<st
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(href), 1000);
-  return name;
+}
+
+export async function zipExports(files: FetchedExport[]): Promise<Blob> {
+  const entries = await Promise.all(
+    files.map(async (file) => ({
+      name: file.name,
+      bytes: new Uint8Array(await file.blob.arrayBuffer()),
+    })),
+  );
+  return new Blob([zipStore(entries) as BlobPart], { type: "application/zip" });
+}
+
+export async function downloadExport(taskId: string, format: string): Promise<string | null> {
+  const file = await fetchExport(taskId, format);
+  if (file === null) return null;
+  saveBlob(file.name, file.blob);
+  return file.name;
 }

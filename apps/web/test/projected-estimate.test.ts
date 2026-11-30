@@ -91,7 +91,7 @@ test("an area run says it projects only the tissue inside the area", () => {
   assert.match(drawn.perSlide, /tissue inside the drawn area/);
 });
 
-test("a slide without a tumor map says to make tumor regions first", () => {
+test("a slide without a tumor map leaves the advice to the blocker and says only that time and cost wait", () => {
   const missing: SlideEstimate = {
     slide_id: "c",
     tissue_mm2: null,
@@ -102,7 +102,11 @@ test("a slide without a tumor map says to make tumor regions first", () => {
   };
   const shown = runEstimate(priced, [{}], today, [missing], "tumor-areas");
   assert.equal(shown.total, null);
-  assert.match(shown.perSlide, /Make tumor regions first/);
+  assert.match(
+    shown.perSlide,
+    /Time and cost show once every picked slide has a finished tumor map/,
+  );
+  assert.doesNotMatch(shown.perSlide, /Make tumor regions first/);
 });
 
 test("a cost under one cent says so instead of reading as free", () => {

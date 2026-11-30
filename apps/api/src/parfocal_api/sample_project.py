@@ -34,6 +34,7 @@ from parfocal_api.result_sets import (
 from parfocal_api.review_order import Results
 from parfocal_api.review_tasks import Scope, SlideSet, TaskDraft, create_review_task
 from parfocal_api.sample_files import SampleFile, stored_facts
+from parfocal_api.sample_tumor_maps import store_tumor_map
 from parfocal_api.seed_request import seed_request
 from parfocal_api.showcase_demo import order_now, store_seeded_cells
 from parfocal_api.tables import (
@@ -139,6 +140,10 @@ def cells_of(slide: SampleSlide) -> list[Cell]:
     ]
 
 
+def shows_tumor(slide: SampleSlide) -> bool:
+    return any(name.lower().startswith("tum") for name in slide.classes)
+
+
 def regions(slide: SampleSlide) -> list[RegionRow]:
     return [
         RegionRow(
@@ -188,7 +193,13 @@ async def seed_results(
     for slide_id, slide in seeded.items():
         row = (
             await connection.execute(
-                select(slides.c.id, slides.c.project_id).where(slides.c.id == slide_id)
+                select(
+                    slides.c.id,
+                    slides.c.project_id,
+                    slides.c.width,
+                    slides.c.height,
+                    slides.c.mpp_x,
+                ).where(slides.c.id == slide_id)
             )
         ).one()
         if slide.regions:
@@ -206,6 +217,17 @@ async def seed_results(
             )
             await add_regions(connection, set_id, regions(slide))
             await finish(connection, set_id)
+            if row.width and row.height and shows_tumor(slide):
+                await store_tumor_map(
+                    store,
+                    principal.tenant_id,
+                    slide_id,
+                    set_id,
+                    row.width,
+                    row.height,
+                    row.mpp_x,
+                    [region.wkt for region in slide.regions],
+                )
             sets.regions[slide_id] = set_id
         if slide.cells:
             draft = ResultSetDraft(

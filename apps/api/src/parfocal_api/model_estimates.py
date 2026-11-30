@@ -199,7 +199,7 @@ async def area_of(
         return None
     if await ai_hidden_on(connection, principal, row.project_id, slide_id):
         return EstimateGap.NO_TUMOR_MAP
-    set_id = await latest_tumor_map(connection, slide_id)
+    set_id = await latest_tumor_map(connection, store, row.tenant_id, slide_id)
     flagged = (
         None if set_id is None else await flagged_cells(store, row.tenant_id, slide_id, set_id)
     )

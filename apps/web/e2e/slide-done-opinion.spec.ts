@@ -15,10 +15,9 @@ test("answers on the Slide done card in guided review are in the full viewer's O
   await expect(card(page)).toContainText(
     "55 objects checked: 48 agree, 5 disagree, 2 not sure. 1 added.",
   );
-  await expect(card(page).getByText("Required", { exact: true })).toHaveCount(2);
+  await expect(card(page).getByText("Required", { exact: true })).toHaveCount(1);
   await card(page).getByRole("radio", { name: "2" }).click();
   await card(page).getByRole("button", { name: "Missed tumor" }).click();
-  await card(page).getByRole("radio", { name: "Yes" }).click();
   await card(page).getByRole("textbox", { name: "Comment" }).fill("Missed a small deposit");
   await expect(card(page).getByRole("radio", { name: "2" })).toBeChecked();
 
@@ -30,7 +29,6 @@ test("answers on the Slide done card in guided review are in the full viewer's O
     "aria-pressed",
     "true",
   );
-  await expect(card(page).getByRole("radio", { name: "Yes" })).toBeChecked();
   await expect(card(page).getByRole("textbox", { name: "Comment" })).toHaveValue(
     "Missed a small deposit",
   );

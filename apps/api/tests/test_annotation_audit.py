@@ -35,11 +35,11 @@ def test_a_drawing_outside_a_task_is_audited_when_created_changed_and_deleted(
     moved = client.patch(one, json={"version": 1, "geometry": square(50, 60)})
     assert moved.status_code == 200, moved.text
     assert client.delete(one, params={"version": 2}).status_code == 204
-    slide = str(s.slide)
+    slide = {"slide_id": str(s.slide), "project_id": str(s.project)}
     assert audit_rows(database, [annotation_id]) == [
-        ("annotation.created", annotation_id, {"slide_id": slide}),
-        ("annotation.changed", annotation_id, {"slide_id": slide, "version": 2}),
-        ("annotation.deleted", annotation_id, {"slide_id": slide, "version": 3}),
+        ("annotation.created", annotation_id, {**slide}),
+        ("annotation.changed", annotation_id, {**slide, "version": 2}),
+        ("annotation.deleted", annotation_id, {**slide, "version": 3}),
     ]
 
 

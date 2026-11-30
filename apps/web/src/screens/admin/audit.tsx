@@ -5,6 +5,7 @@ import {
   exportAuditEvents,
   type NamedAuditEvent,
   useListAuditEvents,
+  useListProjectSlides,
   useListProjects,
   useListTenantMembers,
 } from "@parfocal/api-client";
@@ -36,6 +37,7 @@ import {
   auditLabel,
   auditParams,
   auditPeriods,
+  auditSlideRef,
   periodTitle,
 } from "./audit-model.ts";
 import { type Notify, tableClass } from "./common.tsx";
@@ -52,6 +54,16 @@ type FilterProps = { filter: AuditFilter; onFilter: (next: AuditFilter) => void 
 function whenText(at: Date, today: Date): string {
   const clock = formatClock(at);
   return daysBetween(at, today) === 0 ? clock : `${formatDayMonth(at)} ${clock}`;
+}
+
+function OnSlide({ projectId, slideId }: { projectId: string; slideId: string }) {
+  const slides = okData(useListProjectSlides(projectId).data);
+  const label = slides?.find((slide) => slide.id === slideId)?.label;
+  return (
+    <span className="text-fg-dim" data-slot="audit-slide">
+      {label ? <Trans>on slide {label}</Trans> : <Trans>on a slide</Trans>}
+    </span>
+  );
 }
 
 function Actor({ event }: { event: NamedAuditEvent }) {
@@ -141,10 +153,13 @@ export function AuditSection({ filter, onFilter }: FilterProps) {
         <TableBody>
           {events.map((event) => {
             const flag = auditFlags[event.action];
+            const slideRef = auditSlideRef(event);
             const project =
               event.target_type === "project" && event.target_id
                 ? codeOf.get(event.target_id)
-                : undefined;
+                : slideRef
+                  ? codeOf.get(slideRef.projectId)
+                  : undefined;
             return (
               <TableRow key={event.id}>
                 <TableCell className="font-mono">
@@ -153,7 +168,15 @@ export function AuditSection({ filter, onFilter }: FilterProps) {
                 <TableCell>
                   <Actor event={event} />
                 </TableCell>
-                <TableCell>{auditLabel(event.action)}</TableCell>
+                <TableCell>
+                  {auditLabel(event.action)}
+                  {slideRef ? (
+                    <>
+                      {" "}
+                      <OnSlide {...slideRef} />
+                    </>
+                  ) : null}
+                </TableCell>
                 <TableCell className="font-mono">{project ?? ""}</TableCell>
                 <TableCell>
                   {flag ? <StatusTag tone={flag.tone}>{t(flag.text)}</StatusTag> : null}

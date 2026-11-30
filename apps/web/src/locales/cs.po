@@ -13032,6 +13032,14 @@ msgstr ""
 msgid "on <0>{slideLabel}</0>"
 msgstr ""
 
+#: src/screens/admin/audit.tsx
+msgid "on a slide"
+msgstr ""
+
+#: src/screens/admin/audit.tsx
+msgid "on slide {label}"
+msgstr ""
+
 #: src/screens/kpi/kpi-screen.tsx
 msgid "On target"
 msgstr ""

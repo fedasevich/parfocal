@@ -205,7 +205,7 @@ export const boxes: MapBox[] = [
     lane: "rev",
     column: 5,
     title: "Slide done",
-    sub: "Two questions, then submit",
+    sub: "One question, then submit",
     screen: "guided",
     scene: "done",
     who: "LM",

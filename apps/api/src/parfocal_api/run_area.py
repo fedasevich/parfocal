@@ -3,14 +3,14 @@ import json
 import uuid
 from collections.abc import Sequence
 from dataclasses import replace
-from typing import Any
+from typing import Any, Protocol
 
-from sqlalchemy import Select, select
+from sqlalchemy import Select, or_, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.context import Store
 from parfocal_api.problems import BadRequestError, ConflictError
-from parfocal_api.tables import ResultStatus, jobs, result_sets
+from parfocal_api.tables import ResultSource, ResultStatus, jobs, result_sets
 from parfocal_common.model_runs import NUCLEI_DETECTORS, RunSettings
 from parfocal_common.object_store import StorageError
 from parfocal_common.result_imports import HEATMAP_FACTS, result_set_prefix
@@ -32,9 +32,9 @@ class TumorMapMissingError(ConflictError):
 def ready_maps_of(slide_id: uuid.UUID) -> Select[tuple[uuid.UUID]]:
     return (
         select(result_sets.c.id)
-        .join(jobs, jobs.c.id == result_sets.c.job_id)
+        .outerjoin(jobs, jobs.c.id == result_sets.c.job_id)
         .where(
-            jobs.c.kind == TUMOR_MAP,
+            or_(jobs.c.kind == TUMOR_MAP, result_sets.c.source == ResultSource.IMPORT),
             result_sets.c.slide_id == slide_id,
             result_sets.c.status == ResultStatus.READY,
             result_sets.c.deleted_at.is_(None),
@@ -42,11 +42,29 @@ def ready_maps_of(slide_id: uuid.UUID) -> Select[tuple[uuid.UUID]]:
     )
 
 
-async def latest_tumor_map(connection: AsyncConnection, slide_id: uuid.UUID) -> uuid.UUID | None:
-    found = await connection.scalar(
-        ready_maps_of(slide_id).order_by(result_sets.c.created_at.desc(), result_sets.c.id).limit(1)
+async def has_heatmap(
+    store: Store, tenant_id: uuid.UUID, slide_id: uuid.UUID, set_id: uuid.UUID
+) -> bool:
+    try:
+        await store.get_object(f"{result_set_prefix(tenant_id, slide_id, set_id)}{HEATMAP_FACTS}")
+    except StorageError as error:
+        if error.status != 404:
+            raise
+        return False
+    return True
+
+
+async def latest_tumor_map(
+    connection: AsyncConnection, store: Store, tenant_id: uuid.UUID, slide_id: uuid.UUID
+) -> uuid.UUID | None:
+    candidates = await connection.scalars(
+        ready_maps_of(slide_id).order_by(result_sets.c.created_at.desc(), result_sets.c.id)
     )
-    return None if found is None else uuid.UUID(str(found))
+    for candidate in candidates:
+        set_id = uuid.UUID(str(candidate))
+        if await has_heatmap(store, tenant_id, slide_id, set_id):
+            return set_id
+    return None
 
 
 async def is_tumor_map_of(
@@ -75,17 +93,27 @@ async def flagged_cells(
     ]
 
 
+class PinnedTumorMap(Protocol):
+    @property
+    def result_set_id(self) -> uuid.UUID | None: ...
+
+
 async def tumor_maps_for(
     connection: AsyncConnection,
-    pinned: uuid.UUID | None,
+    store: Store,
+    tenant_id: uuid.UUID,
+    areas: PinnedTumorMap | None,
     slide_ids: Sequence[uuid.UUID],
     detector: str,
-) -> dict[uuid.UUID, uuid.UUID]:
+) -> dict[uuid.UUID, uuid.UUID] | None:
+    if areas is None:
+        return None
+    pinned = areas.result_set_id
     if detector not in NUCLEI_DETECTORS:
         raise TumorAreasNotForModelError
     chosen: dict[uuid.UUID, uuid.UUID] = {}
     for slide_id in slide_ids:
-        found = pinned or await latest_tumor_map(connection, slide_id)
+        found = pinned or await latest_tumor_map(connection, store, tenant_id, slide_id)
         if found is None or not await is_tumor_map_of(connection, found, slide_id):
             raise TumorMapMissingError
         chosen[slide_id] = found

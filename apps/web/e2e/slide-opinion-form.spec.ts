@@ -7,7 +7,6 @@ const rt14 = "00000000-0000-4000-8007-000000000014";
 test.use({ viewport: { width: 1440, height: 900 } });
 
 const acceptable = "Is the AI result acceptable for this slide?";
-const signWithout = "Would you sign this without changes?";
 
 async function openForm(page: Page) {
   await page.goto(`/projects/${p07}/slides/${a1}?task=${rt14}&mode=review&answers=none`);
@@ -29,9 +28,10 @@ test("the opinion form says what it is for, marks what is required and picks not
     "Submit sends them with your decisions",
   );
 
-  await expect(form.locator('[data-slot="required-mark"]')).toHaveCount(2);
+  await expect(form.locator('[data-slot="required-mark"]')).toHaveCount(1);
   await expect(form.locator('[data-question="acceptable"]')).toContainText("Required");
-  await expect(form.locator('[data-question="sign_unchanged"]')).toContainText("Required");
+  await expect(form.locator('[data-question="sign_unchanged"]')).toHaveCount(0);
+  await expect(form.getByText("Would you sign this without changes?")).toHaveCount(0);
   await expect(form.locator('[data-question="main_error"]')).toContainText("Optional");
   await expect(form.locator('[data-question="comment"]')).toContainText("Optional");
 
@@ -45,15 +45,11 @@ test("the opinion form says what it is for, marks what is required and picks not
       "false",
     );
   }
-  await expect(form.getByRole("radio", { name: "Yes" })).not.toBeChecked();
-  await expect(form.getByRole("radio", { name: "No" })).not.toBeChecked();
+  await expect(form.getByRole("radio", { name: "Yes" })).toHaveCount(0);
   await expect(form.getByRole("textbox", { name: "Comment" })).toHaveValue("");
 
   const missing = form.locator('[data-slot="still-to-answer"]');
-  await expect(missing.locator("li")).toHaveText([
-    new RegExp(acceptable.replace("?", "\\?")),
-    new RegExp(signWithout.replace("?", "\\?")),
-  ]);
+  await expect(missing.locator("li")).toHaveText([new RegExp(acceptable.replace("?", "\\?"))]);
   await expect(page.getByTestId("top-submit")).toBeDisabled();
 });
 
@@ -64,9 +60,6 @@ test("each answer takes its name off the missing list and a second press clears 
   const form = await openForm(page);
   const missing = form.locator('[data-slot="still-to-answer"]');
   await form.getByRole("radio", { name: "4 good" }).click();
-  await expect(missing.locator("li")).toHaveCount(1);
-  await expect(missing).toContainText(signWithout);
-  await form.getByRole("radio", { name: "Yes" }).click();
   await expect(missing).toHaveCount(0);
 
   const none = form.getByRole("button", { name: "None", exact: true });

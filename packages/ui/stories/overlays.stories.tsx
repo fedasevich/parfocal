@@ -293,6 +293,28 @@ export const SlideSubmittedWithNext: Story = {
   ),
 };
 
+export const SlideSubmittedNextLoading: Story = {
+  render: () => (
+    <SubmittedStage>
+      <SlideSubmittedDialog
+        title="Slide 3 submitted"
+        next={{
+          thumbUrl: mockAssets.overview,
+          eyebrow: "Next · slide 4 of 12",
+          name: "OS-1.bif · ",
+          meta: "0 regions, 0 cells · about 1 min",
+          loading: true,
+        }}
+        primaryLabel="Open slide 4"
+        status="Opens by itself in 5 s. Your review can be changed until sign-off."
+        onPrimary={none}
+        onDiffer={none}
+        onBreak={none}
+      />
+    </SubmittedStage>
+  ),
+};
+
 export const SlideSubmittedLast: Story = {
   render: () => (
     <SubmittedStage>

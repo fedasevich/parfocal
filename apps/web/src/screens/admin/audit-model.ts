@@ -88,6 +88,11 @@ const auditLabels: Record<string, string> = {
   "review.object-decided": "Decided on an AI object",
   "review.object-decision-cleared": "Cleared a decision on an AI object",
   "decision.changed-after-sign-off": "Changed a decision after sign-off",
+  "annotation.created": "Drew a shape",
+  "annotation.changed": "Changed a drawn shape",
+  "annotation.deleted": "Deleted a drawn shape",
+  "annotation.restored": "Restored a drawn shape",
+  "annotation.imported": "Imported drawn shapes",
   "audit.exported": "Exported the audit log",
   "result-set.downloaded": "Downloaded a result set",
   "service-account.created": "Created a service account",
@@ -101,6 +106,22 @@ export function auditLabel(action: string): string {
   if (known) return known;
   const area = (action.split(".")[0] ?? action).replaceAll("-", " ");
   return `${area.charAt(0).toUpperCase()}${area.slice(1)} event`;
+}
+
+export type AuditSlideRef = { projectId: string; slideId: string };
+
+export function auditSlideRef(event: { action: string; details: string }): AuditSlideRef | null {
+  if (!event.action.startsWith("annotation.")) return null;
+  try {
+    const details: unknown = JSON.parse(event.details);
+    if (typeof details !== "object" || details === null) return null;
+    const { project_id: projectId, slide_id: slideId } = details as Record<string, unknown>;
+    return typeof projectId === "string" && typeof slideId === "string"
+      ? { projectId, slideId }
+      : null;
+  } catch {
+    return null;
+  }
 }
 
 export function auditFileName(at: Date): string {

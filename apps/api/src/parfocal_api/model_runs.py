@@ -25,7 +25,7 @@ from starlette.concurrency import run_in_threadpool
 from parfocal_api.annotations import MultiPolygonGeometry, PolygonGeometry, checked
 from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record
 from parfocal_api.blinding import ai_hidden, ai_hidden_on
-from parfocal_api.context import CurrentPrincipal, TenantConnection
+from parfocal_api.context import CurrentPrincipal, Store, TenantConnection
 from parfocal_api.gpu_warm import gpu_pools_of
 from parfocal_api.hidden_models import hidden_names, refuse_hidden
 from parfocal_api.lab_models import LabModelChangedError, check_lab_run, saved_lab_model
@@ -739,6 +739,7 @@ async def start_model_runs(
     connection: TenantConnection,
     probe: Annotated[WorkerProbe, Depends(probe_of)],
     pools: Annotated[Pools, Depends(gpu_pools_of)],
+    store: Store,
 ) -> list[ModelRun]:
     project = await visible(connection, principal, project_id)
     await require_controlling(connection, principal, project_id, project.archived_at is not None)
@@ -758,12 +759,8 @@ async def start_model_runs(
         check_tumor_run(draft, parameters)
     settings = settings_from(draft, parameters)
     areas = draft.scope.tumor_areas if isinstance(draft.scope, SelectionScope) else None
-    tumor_maps = (
-        None
-        if areas is None
-        else await tumor_maps_for(
-            connection, areas.result_set_id, draft.slide_ids, parameters.detector.name
-        )
+    tumor_maps = await tumor_maps_for(
+        connection, store, project.tenant_id, areas, draft.slide_ids, parameters.detector.name
     )
     batch_id = uuid.uuid4()
     actor = actor_of(principal)

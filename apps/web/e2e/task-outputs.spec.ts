@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, type Page, test } from "./a11y.ts";
 
 const p07 = "00000000-0000-4000-8003-000000000007";
@@ -9,6 +10,17 @@ const savedAs = async (page: Page, click: () => Promise<void>) => {
   const download = page.waitForEvent("download");
   await click();
   return (await download).suggestedFilename();
+};
+
+const zippedNames = async (page: Page, click: () => Promise<void>) => {
+  const download = page.waitForEvent("download");
+  await click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe("evaluation-data-files.zip");
+  const bytes = await readFile(String(await file.path()));
+  expect(bytes.readUInt32LE(0)).toBe(0x04034b50);
+  expect(bytes.readUInt16LE(bytes.length - 12)).toBe(dataFileNames.length);
+  return dataFileNames.filter((name) => bytes.includes(Buffer.from(name)));
 };
 
 test("a signed off task row offers the report and the data files beside Evaluation", async ({
@@ -36,11 +48,11 @@ test("a signed off task row offers the report and the data files beside Evaluati
     ).toBe(name);
   }
 
-  const names: string[] = [];
-  page.on("download", (download) => names.push(download.suggestedFilename()));
-  await list.getByRole("button", { name: "Download all 4 files" }).click();
-  await expect.poll(() => names.length).toBe(4);
-  expect([...names].sort()).toEqual(dataFileNames);
+  expect(
+    await zippedNames(page, () =>
+      list.getByRole("button", { name: "Download all 4 files" }).click(),
+    ),
+  ).toEqual(dataFileNames);
   await expect(page.getByText("4 files saved to Downloads")).toBeVisible();
 });
 
@@ -67,9 +79,9 @@ test("Evaluation keeps the report apart from the data files and downloads each",
       await savedAs(page, () => side.getByRole("button", { name: `Download ${name}` }).click()),
     ).toBe(name);
   }
-  const names: string[] = [];
-  page.on("download", (download) => names.push(download.suggestedFilename()));
-  await side.getByRole("button", { name: "Download all 4 files" }).click();
-  await expect.poll(() => names.length).toBe(4);
-  expect([...names].sort()).toEqual(dataFileNames);
+  expect(
+    await zippedNames(page, () =>
+      side.getByRole("button", { name: "Download all 4 files" }).click(),
+    ),
+  ).toEqual(dataFileNames);
 });
