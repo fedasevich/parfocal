@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-11-30
 
+- PROTO-247 Cause: the compare right pane fed only the set's regions to its still engine, so a set with cells drew no cells there (the left pane already draws them through the single view layer). New useSetCells pages the set's cells and the pane draws regions plus cells as outlines, or dots for a paged set above 200000 cells. Passed: result-set-show-compare (both orders) and the compare specs.
 - PROTO-246 Cause: PROTO-229 left MagnificationControl returning null when the slide had no micronsPerPixel, which hid the bar and brightness. The bar now has a relative mode (percent readout, steps 13 to 400 percent via engine.zoomTo, Alt+1 to 6 follow, no scale bar or objectives, tooltip says why). Passed: new e2e magnification-bar-uncalibrated, magnification-bar, dock-magnification-bar, guided-uncalibrated-readout, ui and web unit tests.
 - FOUND-002 Owner asked on 2026-11-30 to do the five gaps the 2026-11-30 walks logged, item 2 of Next up. The lead files them as PROTO-243 to PROTO-247 and runs two agents split by files.
 - FOUND-002 Consolidation after the 2026-11-29 and 2026-11-30 run: README rewritten to v0.77.2 with TEST-062 ticked, roadmap M6 notes EXP-020 passed, the four 2026-11-30 walks indexed in results, lessons on bulk audit writes (database.md) and on lead merges, release timing and second green runs (agent-workflow.md).
