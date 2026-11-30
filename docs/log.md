@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-11-30
 
+- Merged the viewer lane: PROTO-246 shows the magnification bar in a relative mode with percentage steps and brightness on a slide with no pixel size, PROTO-247 draws a result set's cells in the compare right pane through useSetCells.
 - PROTO-247 Cause: the compare right pane fed only the set's regions to its still engine, so a set with cells drew no cells there (the left pane already draws them through the single view layer). New useSetCells pages the set's cells and the pane draws regions plus cells as outlines, or dots for a paged set above 200000 cells. Passed: result-set-show-compare (both orders) and the compare specs.
 - PROTO-246 Cause: PROTO-229 left MagnificationControl returning null when the slide had no micronsPerPixel, which hid the bar and brightness. The bar now has a relative mode (percent readout, steps 13 to 400 percent via engine.zoomTo, Alt+1 to 6 follow, no scale bar or objectives, tooltip says why). Passed: new e2e magnification-bar-uncalibrated, magnification-bar, dock-magnification-bar, guided-uncalibrated-readout, ui and web unit tests.
 - Merged the project lane: PROTO-243 gates New review task and Run a model on the project page, Tasks tab and Slides tab by useCanStartTask, PROTO-244 keeps the remote slide title at least 160 px wide at 1024 px by wrapping the badge, PROTO-245 seeds the sample heatmap at level 6 and writes unknown for a grid with no level.
