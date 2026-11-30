@@ -2,6 +2,32 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.77.5 (2026-11-30)
+
+### Fixes
+
+- PROTO-248: Drag slide rows through Pragmatic drag and drop with a name chip preview
+
+### Docs
+
+- PROTO-246: Log the v0.77.4 deploy
+- TEST-056: Walk v0.77.3 for PROTO-243 to PROTO-247 on the deployed app
+- TEST-056: Recheck the PROTO-246 bar readout on v0.77.4
+- TEST-056: Log and tick after merge
+- PROTO-243: Tick PROTO-243 to PROTO-247 after the deployed walk
+- TEST-062: Log the comment reply race
+- TEST-062: Log the green run after the test timeout
+- PROTO-248: Log the deploy request
+
+### Tests
+
+- TEST-062: Wait for the first comment's anchor before replying in result-object-comments
+- TEST-062: Fail any Python test that runs past 10 minutes
+
+### Other
+
+- FOUND-021: Adapt the usage guard and agent rules to the Pro plan
+
 ## v0.77.4 (2026-11-30)
 
 ### Fixes
