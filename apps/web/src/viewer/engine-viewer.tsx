@@ -608,6 +608,7 @@ function GuardedViewer({
           onPeek={() => setPeek(true)}
           statusRef={setStatus}
           finishRef={setFinish}
+          resultSetId={setId}
           storage={
             <>
               <RemoteSlideTag note={storageNote} />

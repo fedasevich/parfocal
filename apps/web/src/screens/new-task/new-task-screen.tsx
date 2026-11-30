@@ -57,6 +57,7 @@ import {
   whoReviews,
 } from "./model.ts";
 import { fieldId } from "./parts.tsx";
+import { prefilledDraft, type TaskPrefill } from "./prefill.ts";
 import { isDrawn } from "./result-sets.ts";
 import { ReviewersStep } from "./reviewers-step.tsx";
 import { SendStep, SentPanel } from "./send-step.tsx";
@@ -79,6 +80,8 @@ type NewTaskScreenProps = {
   onNavigate: (to: NewTaskNavigation) => void;
   keep?: boolean;
   sentTask?: string | undefined;
+  prefill?: TaskPrefill | undefined;
+  onPrefilled?: (() => void) | undefined;
 };
 
 const reveal: Partial<Record<TaskScene, string>> = {
@@ -208,6 +211,8 @@ function NewTaskFlow({
   onNavigate,
   keep = false,
   sentTask,
+  prefill,
+  onPrefilled,
 }: NewTaskScreenProps & { data: TaskData; owner: string | undefined }) {
   const { t } = useLingui();
 
@@ -252,6 +257,15 @@ function NewTaskFlow({
   useEffect(() => {
     if (createdMissing) onNavigate({ step: "kind", task: undefined });
   }, [createdMissing, onNavigate]);
+
+  useEffect(() => {
+    if (prefill === undefined || owner === undefined) return;
+    setDraft((current) => prefilledDraft(current, data, prefill));
+  }, [prefill, owner, data, setDraft]);
+
+  useEffect(() => {
+    if (prefill !== undefined && draft.extraSlides.includes(prefill.slideId)) onPrefilled?.();
+  }, [prefill, draft.extraSlides, onPrefilled]);
 
   useEffect(() => {
     if (page === "sent") forget();

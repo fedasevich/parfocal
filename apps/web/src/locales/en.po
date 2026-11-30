@@ -13365,6 +13365,10 @@ msgstr "Open the comments on it"
 msgid "Open the evaluation report"
 msgstr "Open the evaluation report"
 
+#: src/viewer/start-task-with-slide.tsx
+msgid "Open the new task form with this slide and its result set filled in"
+msgstr "Open the new task form with this slide and its result set filled in"
+
 #: src/study/study-screen.tsx
 msgid "Open the participant page"
 msgstr "Open the participant page"
@@ -18019,6 +18023,10 @@ msgstr "Start {0}"
 #: src/screens/clinical-report/report-screen.tsx
 msgid "Start a draft to fill in the findings. Nothing is created until you do."
 msgstr "Start a draft to fill in the findings. Nothing is created until you do."
+
+#: src/viewer/start-task-with-slide.tsx
+msgid "Start a task with this slide"
+msgstr "Start a task with this slide"
 
 #: src/app-tour/tour-chapters.ts
 msgid "Start a thread on the slide and mention a colleague with @. They are told, and the thread stays where the question arose."

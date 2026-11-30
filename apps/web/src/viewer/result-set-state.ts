@@ -41,3 +41,13 @@ export function setsOfTask<T extends Pick<ResultSet, "id">>(
 ): readonly T[] {
   return taskSetId ? sets.filter((set) => set.id === taskSetId) : sets;
 }
+
+export function resultSetOnScreen(
+  sets: readonly Pick<ResultSet, "id" | "status" | "region_count">[],
+  chosenId: string | undefined,
+): string | undefined {
+  const ready = sets.filter((set) => set.status === "ready");
+  return (
+    chosenAmong(ready, chosenId) ?? (ready.find((set) => set.region_count > 0) ?? ready[0])?.id
+  );
+}

@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useCallback, useMemo } from "react";
 import { NewTaskScreen } from "../screens/new-task/new-task-screen.tsx";
+import { taskPrefillOf } from "../screens/new-task/prefill.ts";
 import { newTaskSearch } from "../search/route-searches.ts";
 
 export const Route = createFileRoute("/projects/$projectId/tasks/new")({
@@ -11,6 +13,18 @@ function NewReviewTask() {
   const params = Route.useParams();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
+  const prefill = useMemo(
+    () => taskPrefillOf({ slide: search.slide, resultSet: search.resultSet }),
+    [search.slide, search.resultSet],
+  );
+  const onPrefilled = useCallback(
+    () =>
+      void navigate({
+        search: (previous) => ({ ...previous, slide: undefined, resultSet: undefined }),
+        replace: true,
+      }),
+    [navigate],
+  );
   return (
     <NewTaskScreen
       projectId={params.projectId}
@@ -19,6 +33,8 @@ function NewReviewTask() {
       modal={search.modal}
       keep={search.scene === undefined}
       sentTask={search.task}
+      prefill={prefill}
+      onPrefilled={onPrefilled}
       onNavigate={(to) =>
         void navigate({
           search: (previous) => ({

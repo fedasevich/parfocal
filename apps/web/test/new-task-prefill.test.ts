@@ -1,0 +1,111 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { initialDraft, type TaskData } from "../src/screens/new-task/model.ts";
+import {
+  prefilledDraft,
+  resultSetChoiceFor,
+  taskPrefillOf,
+} from "../src/screens/new-task/prefill.ts";
+import { resultSetOnScreen } from "../src/viewer/result-set-state.ts";
+
+const preset = {
+  scope: ["regions"],
+  scopeOptions: { cells: 50, low: 0.6, roi: [], unsure: [] },
+  decision: { kind: "certainty5", agreeFrom: 4, disagreeTo: 2 },
+  display: { sets: {} },
+  form: "default",
+  blind: true,
+  hide: false,
+  start: "guided",
+  split: "all",
+};
+
+const data = {
+  slides: [
+    { id: "a1", name: "a1", caseLabel: "C1", sets: ["cam"] },
+    { id: "a2", name: "a2", caseLabel: "C1", sets: ["cam"] },
+    { id: "t1", name: "t1", caseLabel: null, sets: ["sam"] },
+  ],
+  groups: [
+    { key: "C1", title: "Case C1", sub: "", slideIds: ["a1", "a2"] },
+    { key: "loose", title: "Loose slides", sub: "", slideIds: ["t1"] },
+  ],
+  resultSets: [
+    {
+      id: "cam",
+      key: "cam",
+      label: "Camelyon",
+      short: "Camelyon",
+      detail: "",
+      slideSets: { a1: "raw-cam-a1" },
+      objects: { regions: true, cells: false, zones: false },
+    },
+    {
+      id: "sam",
+      key: "sam",
+      label: "Sam",
+      short: "Sam",
+      detail: "",
+      slideSets: {},
+      objects: { regions: true, cells: true, zones: true },
+    },
+  ],
+  names: { cam: "Review of Camelyon", sam: "Review of Sam" },
+  templates: [{ id: "sn", name: "Sentinel", version: "v1", kind: "", retired: false, preset }],
+  defaultTemplateId: "sn",
+  forms: [{ key: "default", name: "Default", questions: [] }],
+  defaults: { resultSetId: "sam", reviewerIds: [], due: "2026-12-01", reminders: "none" },
+} as unknown as TaskData;
+
+test("the slide becomes the only picked slide and the result set is filled in", () => {
+  const draft = prefilledDraft(initialDraft(data), data, { slideId: "a1", resultSetId: "cam" });
+  assert.deepEqual(draft.extraSlides, ["a1"]);
+  assert.deepEqual(draft.groups, { C1: false, loose: false });
+  assert.equal(draft.resultSetId, "cam");
+  assert.equal(draft.name, "Review of Camelyon");
+});
+
+test("a raw result set id finds the grouped choice that holds it", () => {
+  assert.equal(resultSetChoiceFor(data, "raw-cam-a1")?.id, "cam");
+  assert.equal(resultSetChoiceFor(data, "nothing"), undefined);
+  assert.equal(resultSetChoiceFor(data, undefined), undefined);
+});
+
+test("a name the person typed is kept", () => {
+  const typed = { ...initialDraft(data), name: "My name", nameSet: true };
+  const draft = prefilledDraft(typed, data, { slideId: "t1", resultSetId: "sam" });
+  assert.equal(draft.name, "My name");
+  assert.equal(draft.resultSetId, "sam");
+});
+
+test("an unknown slide leaves the draft alone", () => {
+  const before = initialDraft(data);
+  assert.equal(prefilledDraft(before, data, { slideId: "zz", resultSetId: "cam" }), before);
+});
+
+test("an unknown result set still picks the slide and keeps the default set", () => {
+  const draft = prefilledDraft(initialDraft(data), data, { slideId: "a2", resultSetId: "nope" });
+  assert.deepEqual(draft.extraSlides, ["a2"]);
+  assert.equal(draft.resultSetId, "sam");
+});
+
+test("the result set on screen is the chosen one, else the first ready set with regions", () => {
+  const sets = [
+    { id: "r1", status: "importing" as const, region_count: 9 },
+    { id: "r2", status: "ready" as const, region_count: 0 },
+    { id: "r3", status: "ready" as const, region_count: 4 },
+  ];
+  assert.equal(resultSetOnScreen(sets, "r2"), "r2");
+  assert.equal(resultSetOnScreen(sets, "r1"), "r3");
+  assert.equal(resultSetOnScreen(sets, undefined), "r3");
+  assert.equal(resultSetOnScreen([], undefined), undefined);
+});
+
+test("the search params make a prefill only when a slide is given", () => {
+  assert.deepEqual(taskPrefillOf({ slide: "a1", resultSet: "cam" }), {
+    slideId: "a1",
+    resultSetId: "cam",
+  });
+  assert.deepEqual(taskPrefillOf({ slide: "a1" }), { slideId: "a1", resultSetId: undefined });
+  assert.equal(taskPrefillOf({ resultSet: "cam" }), undefined);
+});

@@ -24,8 +24,10 @@ import { LiveProgress, useSlideStepKeys } from "./live-progress.tsx";
 import { type LiveReview, liveReview } from "./live-review.ts";
 import { type LiveSlideList, liveSlideList, withNeighbours } from "./live-slides.ts";
 import { LiveSlidesPopover } from "./live-slides-popover.tsx";
+import { resultSetOnScreen } from "./result-set-state.ts";
 import type { ReturnKind } from "./return-page.ts";
 import { SlideExportMenu } from "./slide-export-menu.tsx";
+import { StartTaskWithSlide } from "./start-task-with-slide.tsx";
 import { useReturnPage } from "./use-return-page.ts";
 import type { ModeChoice } from "./viewer-mode.ts";
 
@@ -144,6 +146,7 @@ type LiveTopBarProps = {
   statusRef: (node: HTMLElement | null) => void;
   finishRef?: ((node: HTMLElement | null) => void) | undefined;
   storage: ReactNode;
+  resultSetId?: string | undefined;
 };
 
 function ReviewTopBar({ taskId, ...props }: LiveTopBarProps & { taskId: string }) {
@@ -180,6 +183,7 @@ function TopBar({
   statusRef,
   finishRef,
   storage,
+  resultSetId,
   review,
 }: LiveTopBarProps & { review: LiveReview | undefined }) {
   const { t } = useLingui();
@@ -329,6 +333,12 @@ function TopBar({
           options={choices.map((value) => ({ value, label: choiceLabels[value] }))}
         />
       )}
+      <StartTaskWithSlide
+        projectId={projectId}
+        slideId={slideId}
+        resultSetId={resultSetOnScreen(load?.resultSets ?? [], resultSetId)}
+        inTask={task !== undefined}
+      />
       {reportCaseId !== undefined ? (
         <Button
           variant={onSubmit && reviewTask ? "secondary" : "primary"}

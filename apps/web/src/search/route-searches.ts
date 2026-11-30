@@ -163,6 +163,8 @@ export const newTaskSearch = lenientSearch({
   step: z.enum(["kind", "slides", "reviewers", "check", "how", "send", "sent"]).optional(),
   modal: z.enum(["addslides", "dpreview"]).optional(),
   task: z.string().optional(),
+  slide: z.string().optional(),
+  resultSet: z.string().optional(),
 });
 
 export const uploadSearch = lenientSearch({
