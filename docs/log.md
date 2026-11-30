@@ -4,6 +4,8 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-11-30
 
+- TEST-056 Rechecked PROTO-246 on v0.77.4 (3650870) on app.parfocal.eu: the open bar on CMU-1.tiff has no readout node and no um/px or x text, its percentage steps and brightness work, and CMU-1.ndpi still shows 0.35x and 28.22 um/px. Follow-up 1 of the v0.77.3 walk is fixed. Added to docs/results/2026-11-30-deployed-walk-of-v0-77-3.md
+- TEST-056 Walked v0.77.3 on app.parfocal.eu for PROTO-243 to PROTO-247 (start controls, title width, sample heatmap level, bar with no pixel size, Compare of a cells only set). All pass on the deployed app except two gaps: the open bar on CMU-1.tiff still reads 0.02x and 0.00 um/px (PROTO-246), and the real API always sends remote null so the remote badge case of PROTO-244 cannot be checked deployed. P05 soft deleted, P06 is the fresh sample. Result docs/results/2026-11-30-deployed-walk-of-v0-77-3.md
 - PROTO-246 Production: release v0.77.4 (PROTO-246 the readout on a slide with no pixel size, no migration) deployed by run 46396021658 under ADR 0151, deploy and browser smoke passed. Cost TODO, a few CPU minutes.
 - PROTO-246 The v0.77.3 walk found the hover readout on CMU-1.tiff printing 0.02× · 0.00 µm/px. The readout is now dropped in relative mode like the scale bar, and magnification-bar-uncalibrated.spec.ts asserts no readout and no µm/px on a slide with no pixel size and a readout on a calibrated one, 11 of 11 with magnification-bar.spec.ts.
 - PROTO-243 Production: release v0.77.3 (PROTO-243 to PROTO-247, the five gaps of the 2026-11-30 walks, no migration) deployed by run 46391251225 under ADR 0151, deploy and browser smoke passed. Cost TODO, a few CPU minutes.
