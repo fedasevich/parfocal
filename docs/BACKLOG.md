@@ -5065,7 +5065,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Done when two ci runs on main in a row pass all three browser shards, and every spec changed names its cause in the log.
   Depends on nothing. Size: M.
 
-- [ ] TEST-062 · Main CI passes again after the 2026-11-29 walkthrough fixes
+- [x] TEST-062 · Main CI passes again after the 2026-11-29 walkthrough fixes
   The last finished ci run on main, 46325248164 at f4692773, failed the db, e2e and browser (ui) jobs after the parallel run of PROTO-226 to PROTO-240 (the 2026-11-29 look at the app). Local e2e runs also found review-shape-edit.spec.ts, result-object-comments.spec.ts, worklist-live.spec.ts and comments-notes-opinion.spec.ts failing on main, the last three on a pin comment composer step. Find for each failure whether the app regressed, the spec is stale or it is timing dependent, and fix the cause rather than raising a limit or adding retries.
   Done when two ci runs on main in a row pass every job, and every spec changed names its cause in the log.
   Depends on nothing. Size: M.

@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-11-30
 
+- TEST-062 Main CI run 46364752252 on 684696e4 (v0.77.2) passed every job twice, the push run and a full rerun, so TEST-062 is done.
 - TEST-062 Production: release v0.77.2 (TEST-062 the batched audit insert, no migration) deployed by run 46364757222 under ADR 0151, deploy and browser smoke passed. Cost TODO, a few CPU minutes.
 - Merged the batched audit insert: record_many and record_each send a call's audit events as one insert, so the 10,000 shape bulk POST takes 1.8 s locally instead of 1.9 s. No migration. The 10.5 s on CI matches a runner that ran every CPU-heavy db test 5 to 7 times slower, and the next main run measures it.
 - TEST-062 Correction to the bulk audit line: the CI cause is a hypothesis, not measured. Supporting numbers: test_annotation_load (reads under bulk inserts) took 50.34 s on CI run 46356683151 and 7.52 s locally with -n 4, 6.7 times, and the bulk test 10.47 s against about 1.9 s, 5.5 times, so bulk insert work is 5 to 7 times slower on the hosted runner in general. test_rate_limits, which mostly waits, was 1.45 times. annotations.py changed since the budget was set (TEST-006) only in PROTO-142, PROTO-160, PROTO-235 and PROTO-240, and the add path itself was not reworked. Two of four local -n 4 runs of test_annotations with test_security_alerts, test_rate_limits and test_annotation_load had one unnamed failure that a rerun with -rf did not repeat.
