@@ -4,6 +4,9 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-11-30
 
+- PROTO-245 Cause: store_tumor_map wrote level null. Now level 6 (log2 of the 64 cell). PNG chunk says unknown when a grid has no level. test_sample_project, test_sample_tumor_maps, test_result_set_downloads passed (22). Existing seeded rows keep level null until the sample is recreated.
+- PROTO-244 Cause: the remote badge and viewers shared a no-wrap flex row with the title link, which shrank to 6 px at 1024. Name cell now wraps and the link has min-w-40, title attribute added. e2e/slide-title-width.spec.ts, case-forms-fit.spec.ts, touch-targets.spec.ts passed.
+- PROTO-243 Cause: project-page.tsx, tasks-tab.tsx and slides-tab.tsx never asked useCanStartTask. Gated the header button, the More menu Run a model, the empty Tasks tab button, and the Slides tab row and detail Run a model links. e2e/project-start-controls.spec.ts (viewer JR and owner LM on P03, overview/slides/tasks) 6 passed.
 - FOUND-002 Owner asked on 2026-11-30 to do the five gaps the 2026-11-30 walks logged, item 2 of Next up. The lead files them as PROTO-243 to PROTO-247 and runs two agents split by files.
 - FOUND-002 Consolidation after the 2026-11-29 and 2026-11-30 run: README rewritten to v0.77.2 with TEST-062 ticked, roadmap M6 notes EXP-020 passed, the four 2026-11-30 walks indexed in results, lessons on bulk audit writes (database.md) and on lead merges, release timing and second green runs (agent-workflow.md).
 - TEST-062 Main CI run 46364752252 on 684696e4 (v0.77.2) passed every job twice, the push run and a full rerun, so TEST-062 is done.
