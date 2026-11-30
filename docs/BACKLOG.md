@@ -7750,7 +7750,7 @@ The approved prototype moves from the two HTML artifacts into `apps/web` and `pa
   Done when unit tests show a trackpad burst zooms no more than the single viewer and the point under the pointer stays fixed at 0° and 90°, and a browser spec on the fake API wheels a compare pane by one notch and finds one engine step of zoom.
   Depends on nothing. Size: S.
 
-- [ ] PROTO-250 · Every compare pane rotates by a typed angle, alone or locked together
+- [x] PROTO-250 · Every compare pane rotates by a typed angle, alone or locked together
   On 2026-11-30 the owner asked to rotate any compare pane, not only the right one, to lock rotation so panes turn together or one at a time, and to type the angle in degrees instead of only 15° steps. The left pane is the live engine viewer and has no rotation today (apps/web/src/viewer/compare-panes.tsx forces it to 0°). Give each pane the rotate control with an editable degree field, add a rotation lock beside Linked that turns all panes by the same amount when on, and keep the saved alignment per slide pair working.
   Done when unit tests cover typed angles (wrapping, decimals, bad input), locked and unlocked turns, and a browser spec on the fake API types 37 into the left pane, finds both panes turned when locked and only one when not.
   Depends on nothing. Size: M.

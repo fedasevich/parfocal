@@ -4151,6 +4151,10 @@ msgstr ""
 msgid "Analysis template"
 msgstr ""
 
+#: src/viewer/pane-turn.tsx
+msgid "Angle of the {name} pane in degrees"
+msgstr ""
+
 #: src/screens/settings/settings-screen.tsx
 #: src/shell/palette-labels.tsx
 msgid "Animated jumps"
@@ -4624,6 +4628,10 @@ msgstr ""
 
 #: src/viewer/stage-opinion-back.tsx
 msgid "Back to {target}"
+msgstr ""
+
+#: src/viewer/compare-panes.tsx
+msgid "Back to 0°"
 msgstr ""
 
 #: src/screens/sign-off/sign-off-screen.tsx
@@ -10547,7 +10555,7 @@ msgid "Linked"
 msgstr ""
 
 #: src/viewer/compare-panes.tsx
-msgid "Linked: pan, zoom and rotation move both"
+msgid "Linked: pan and zoom move both"
 msgstr ""
 
 #: src/screens/evaluation/share-links.tsx
@@ -15385,7 +15393,7 @@ msgstr ""
 msgid "Reset"
 msgstr ""
 
-#: src/viewer/compare-still-pane.tsx
+#: src/viewer/pane-turn.tsx
 msgid "Reset {name} pane rotation to 0°"
 msgstr ""
 
@@ -15968,15 +15976,15 @@ msgstr ""
 msgid "Rotate"
 msgstr ""
 
-#: src/viewer/compare-still-pane.tsx
+#: src/viewer/pane-turn.tsx
 msgid "Rotate {name} pane"
 msgstr ""
 
-#: src/viewer/compare-still-pane.tsx
+#: src/viewer/pane-turn.tsx
 msgid "Rotate {name} pane left"
 msgstr ""
 
-#: src/viewer/compare-still-pane.tsx
+#: src/viewer/pane-turn.tsx
 msgid "Rotate {name} pane right"
 msgstr ""
 
@@ -20894,6 +20902,26 @@ msgstr ""
 msgid "Turn off if keys fire by accident, for example with speech input. Keys with ⌘, ⌃ or ⌥ keep working."
 msgstr ""
 
+#: src/viewer/compare-panes.tsx
+msgid "Turn panes together"
+msgstr ""
+
+#: src/viewer/compare-panes.tsx
+msgid "Turn together"
+msgstr ""
+
+#: src/viewer/compare-panes.tsx
+msgid "Turned {homeRotation}°. Drawing and editing work at 0°."
+msgstr ""
+
+#: src/viewer/compare-panes.tsx
+msgid "Turning a pane turns only that pane. Click to turn every pane together"
+msgstr ""
+
+#: src/viewer/compare-panes.tsx
+msgid "Turning one pane turns every pane by the same angle. Click to turn one at a time"
+msgstr ""
+
 #: src/screens/onboarding/setup-screen.tsx
 msgid "Two fingers"
 msgstr ""
@@ -20959,6 +20987,10 @@ msgstr ""
 
 #: src/screens/onboarding/setup-screen.tsx
 msgid "Type a specialty, for example Neuropathology"
+msgstr ""
+
+#: src/viewer/pane-turn.tsx
+msgid "Type an angle and press Enter. Arrow keys turn by 1°, with Shift by {rotationStep}°."
 msgstr ""
 
 #: src/screens/clinical-report/modals.tsx

@@ -15,6 +15,8 @@ export type HomePaneLink = {
   readonly onPick: (id: string) => void;
   readonly onPointer: (camera: Camera, box: PaneBox, at: { x: number; y: number } | null) => void;
   readonly overlay: (camera: Camera, box: PaneBox) => ReactNode;
+  readonly turn: ReactNode;
+  readonly turned: ReactNode;
 };
 
 const noCamera = () => () => {};
@@ -74,7 +76,15 @@ export function CompareHomePane({
       className="pointer-events-none absolute inset-0 z-10"
       aria-label={link.slide ? t`Left: ${link.slide.name}` : undefined}
     >
-      {camera === null || size.width === 0 ? null : link.overlay(camera, size)}
+      {link.turned === null ? null : (
+        <div className="pointer-events-auto absolute inset-0 flex">{link.turned}</div>
+      )}
+      {link.turned !== null || camera === null || size.width === 0
+        ? null
+        : link.overlay(camera, size)}
+      {link.turned === null ? (
+        <div className="pointer-events-auto absolute right-3 bottom-16 z-4">{link.turn}</div>
+      ) : null}
       {link.slide === undefined ? null : (
         <div className="pointer-events-auto">
           <PaneHeader

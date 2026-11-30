@@ -41,7 +41,7 @@ test("the shared cursor sits on the same point of the live stage and the right p
     .toBeLessThanOrEqual(3);
 
   await page.getByRole("button", { name: "Rotate right pane right" }).click();
-  await expect(page.getByTestId("rotation-right")).toHaveText("15°");
+  await expect(page.getByTestId("rotation-right")).toHaveValue("15");
   await expect(page.locator('[data-pane="right"] [data-slot="crosshair"]')).toHaveCount(1);
 
   const options = await openCompareOptions(page);

@@ -12,6 +12,6 @@ test("line up automatically proposes an offset and clearing keeps the panes link
   await options.getByRole("button", { name: "Clear", exact: true }).click();
   await expect(page.getByTestId("alignment-status")).toContainText("Proposes a starting");
   await page.getByRole("button", { name: "Rotate right pane right" }).click();
-  await expect(page.getByTestId("rotation-right")).toHaveText("15°");
+  await expect(page.getByTestId("rotation-right")).toHaveValue("15");
   await expect(page.getByRole("switch", { name: "Linked" })).toBeChecked();
 });

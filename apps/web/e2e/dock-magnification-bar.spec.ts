@@ -122,7 +122,7 @@ test("the docked compare screen keeps the Linked pill above the dock", async ({ 
     .first()
     .click();
   await expect(page).toHaveURL(/layout=compare/);
-  const pill = page.getByText("Linked: pan, zoom and rotation move both").locator("..");
+  const pill = page.getByText("Linked: pan and zoom move both").locator("..");
   await expect(pill).toBeVisible();
   const pillBox = await pill.boundingBox();
   const dock = await boxOf(page, '[data-slot="stage-tools"]');

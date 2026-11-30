@@ -4153,6 +4153,10 @@ msgstr "An object on a slide"
 msgid "Analysis template"
 msgstr "Analysis template"
 
+#: src/viewer/pane-turn.tsx
+msgid "Angle of the {name} pane in degrees"
+msgstr "Angle of the {name} pane in degrees"
+
 #: src/screens/settings/settings-screen.tsx
 #: src/shell/palette-labels.tsx
 msgid "Animated jumps"
@@ -4627,6 +4631,10 @@ msgstr "Back to {object}"
 #: src/viewer/stage-opinion-back.tsx
 msgid "Back to {target}"
 msgstr "Back to {target}"
+
+#: src/viewer/compare-panes.tsx
+msgid "Back to 0°"
+msgstr "Back to 0°"
 
 #: src/screens/sign-off/sign-off-screen.tsx
 msgid "Back to disagreements"
@@ -10552,8 +10560,8 @@ msgid "Linked"
 msgstr "Linked"
 
 #: src/viewer/compare-panes.tsx
-msgid "Linked: pan, zoom and rotation move both"
-msgstr "Linked: pan, zoom and rotation move both"
+msgid "Linked: pan and zoom move both"
+msgstr "Linked: pan and zoom move both"
 
 #: src/screens/evaluation/share-links.tsx
 msgid "Links to this report"
@@ -15394,7 +15402,7 @@ msgstr "Resend the invite to {0}"
 msgid "Reset"
 msgstr "Reset"
 
-#: src/viewer/compare-still-pane.tsx
+#: src/viewer/pane-turn.tsx
 msgid "Reset {name} pane rotation to 0°"
 msgstr "Reset {name} pane rotation to 0°"
 
@@ -15977,15 +15985,15 @@ msgstr "Role of {0}"
 msgid "Rotate"
 msgstr "Rotate"
 
-#: src/viewer/compare-still-pane.tsx
+#: src/viewer/pane-turn.tsx
 msgid "Rotate {name} pane"
 msgstr "Rotate {name} pane"
 
-#: src/viewer/compare-still-pane.tsx
+#: src/viewer/pane-turn.tsx
 msgid "Rotate {name} pane left"
 msgstr "Rotate {name} pane left"
 
-#: src/viewer/compare-still-pane.tsx
+#: src/viewer/pane-turn.tsx
 msgid "Rotate {name} pane right"
 msgstr "Rotate {name} pane right"
 
@@ -20903,6 +20911,26 @@ msgstr "Turn developer mode on"
 msgid "Turn off if keys fire by accident, for example with speech input. Keys with ⌘, ⌃ or ⌥ keep working."
 msgstr "Turn off if keys fire by accident, for example with speech input. Keys with ⌘, ⌃ or ⌥ keep working."
 
+#: src/viewer/compare-panes.tsx
+msgid "Turn panes together"
+msgstr "Turn panes together"
+
+#: src/viewer/compare-panes.tsx
+msgid "Turn together"
+msgstr "Turn together"
+
+#: src/viewer/compare-panes.tsx
+msgid "Turned {homeRotation}°. Drawing and editing work at 0°."
+msgstr "Turned {homeRotation}°. Drawing and editing work at 0°."
+
+#: src/viewer/compare-panes.tsx
+msgid "Turning a pane turns only that pane. Click to turn every pane together"
+msgstr "Turning a pane turns only that pane. Click to turn every pane together"
+
+#: src/viewer/compare-panes.tsx
+msgid "Turning one pane turns every pane by the same angle. Click to turn one at a time"
+msgstr "Turning one pane turns every pane by the same angle. Click to turn one at a time"
+
 #: src/screens/onboarding/setup-screen.tsx
 msgid "Two fingers"
 msgstr "Two fingers"
@@ -20969,6 +20997,10 @@ msgstr "Type a name, or an email to invite someone new."
 #: src/screens/onboarding/setup-screen.tsx
 msgid "Type a specialty, for example Neuropathology"
 msgstr "Type a specialty, for example Neuropathology"
+
+#: src/viewer/pane-turn.tsx
+msgid "Type an angle and press Enter. Arrow keys turn by 1°, with Shift by {rotationStep}°."
+msgstr "Type an angle and press Enter. Arrow keys turn by 1°, with Shift by {rotationStep}°."
 
 #: src/screens/clinical-report/modals.tsx
 msgid "Type an object ID or a slide"

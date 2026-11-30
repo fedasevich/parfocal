@@ -3,6 +3,8 @@ import {
   type LinkedViews,
   moveView,
   type Registration,
+  relinkViews,
+  unlinkViews,
   type ViewOffset,
 } from "@parfocal/viewer-engine";
 import type { Camera } from "../review/slide-still.tsx";
@@ -20,7 +22,7 @@ export function cameraOfView(view: LinkedView | null): Camera | null {
 }
 
 export function rotationOfView(view: LinkedView | null): number {
-  return view === null ? 0 : view.rotation;
+  return view === null ? 0 : wrapDegrees(view.rotation);
 }
 
 export function offsetFromRegistration(
@@ -41,8 +43,21 @@ export function offsetFromRegistration(
   };
 }
 
-export const wrapDegrees = (degrees: number): number =>
-  ((((degrees + 180) % 360) + 360) % 360) - 180;
+export function wrapDegrees(degrees: number): number {
+  const turn = Math.round((((degrees % 360) + 360) % 360) * 10) / 10;
+  return turn > 180 ? Math.round((turn - 360) * 10) / 10 : turn === 360 ? 0 : turn;
+}
+
+export function parseDegrees(text: string): number | null {
+  const cleaned = text.trim().replace(/°$/, "").trim().replace(",", ".");
+  if (!/^[-+−]?(\d+\.?\d*|\.\d+)$/.test(cleaned)) return null;
+  const degrees = Number(cleaned.replace("−", "-"));
+  return Number.isFinite(degrees) ? wrapDegrees(degrees) : null;
+}
+
+export const formatDegrees = (degrees: number): string => String(wrapDegrees(degrees));
+
+export type TurnChange = { by: number } | { to: number };
 
 export function moveCameraKeepingRotation<Pane extends string>(
   state: LinkedViews<Pane>,
@@ -56,10 +71,34 @@ export function rotatePane<Pane extends string>(
   state: LinkedViews<Pane>,
   pane: NoInfer<Pane>,
   shown: Camera,
-  change: { by: number } | { to: number },
+  change: TurnChange,
 ): LinkedViews<Pane> {
   const current = state.views[pane] ?? viewOfCamera(shown);
   if (current === null) return state;
   const rotation = wrapDegrees("by" in change ? current.rotation + change.by : change.to);
   return moveView(state, pane, { ...current, rotation });
+}
+
+export function turnPanes<Pane extends string>(
+  state: LinkedViews<Pane>,
+  pane: NoInfer<Pane>,
+  shown: Camera,
+  change: TurnChange,
+  options: { together: boolean; panes: readonly NoInfer<Pane>[]; home: NoInfer<Pane> },
+): LinkedViews<Pane> {
+  const current = state.views[pane] ?? viewOfCamera(shown);
+  if (current === null) return state;
+  const from = wrapDegrees(current.rotation);
+  const to = wrapDegrees("by" in change ? from + change.by : change.to);
+  if (!options.together) {
+    if (!state.linked) return rotatePane(state, pane, shown, { to });
+    return relinkViews(rotatePane(unlinkViews(state), pane, shown, { to }), options.home);
+  }
+  if (state.linked) return moveView(state, pane, { ...current, rotation: to });
+  const by = to - from;
+  return options.panes.reduce((next, each) => {
+    const view = each === pane ? current : next.views[each];
+    if (view === null) return next;
+    return moveView(next, each, { ...view, rotation: wrapDegrees(view.rotation + by) });
+  }, state);
 }

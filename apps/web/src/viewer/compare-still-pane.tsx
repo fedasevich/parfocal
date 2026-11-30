@@ -1,4 +1,3 @@
-import { useLingui } from "@lingui/react/macro";
 import {
   PaneHeader,
   PanePicker,
@@ -9,8 +8,9 @@ import { type ReactNode, useRef } from "react";
 import { type Camera, SlideStill } from "../screens/review/slide-still.tsx";
 import { turnedHost } from "../screens/viewer-tools/compare-frame.ts";
 import { paneName } from "../screens/viewer-tools/compare-layout.ts";
-import { rotationStep } from "../screens/viewer-tools/link-camera.ts";
+import type { TurnChange } from "../screens/viewer-tools/link-camera.ts";
 import type { PaneBox } from "./compare-home.tsx";
+import { PaneTurn } from "./pane-turn.tsx";
 import { type StillDrawChoices, StillEngine, type StillObject } from "./still-engine.tsx";
 import type { StillFrame } from "./still-frame.ts";
 import { useWebglAvailable } from "./webgl.ts";
@@ -26,14 +26,15 @@ const plainSlide: StillDrawChoices = {
 
 const noClasses: ReadonlySet<string> = new Set();
 
-type RotateChange = { by: number } | { to: number };
-
 export function CompareStillPane({
   side,
   slide,
   setId,
   camera,
   rotation,
+  together,
+  notice,
+  header = true,
   objects,
   draw = "outline",
   picking,
@@ -51,6 +52,9 @@ export function CompareStillPane({
   setId?: string | undefined;
   camera: Camera | null;
   rotation: number;
+  together: boolean;
+  notice?: ReactNode;
+  header?: boolean;
   objects: readonly StillObject[] | null;
   draw?: "outline" | "dots";
   picking: boolean;
@@ -58,12 +62,11 @@ export function CompareStillPane({
   onPicking: (open: boolean) => void;
   onPick: (id: string) => void;
   onCamera: (camera: Camera | null) => void;
-  onRotate: (shown: Camera, change: RotateChange) => void;
+  onRotate: (shown: Camera, change: TurnChange) => void;
   onFrame: (frame: StillFrame | undefined) => void;
   onPointer: (camera: Camera, box: PaneBox, at: { x: number; y: number }) => void;
   overlay: (camera: Camera, box: PaneBox) => ReactNode;
 }) {
-  const { t } = useLingui();
   const webgl = useWebglAvailable();
   const name = paneName[side];
   const shown = useRef<{ camera: Camera | null; box: PaneBox }>({
@@ -72,9 +75,10 @@ export function CompareStillPane({
   });
   return (
     <section
-      data-pane={side}
+      data-pane={header ? side : undefined}
+      data-slot={header ? undefined : "turned-home"}
       data-set={setId}
-      className="relative flex min-h-0 min-w-0 overflow-hidden bg-canvas"
+      className="relative flex min-h-0 min-w-0 flex-1 overflow-hidden bg-canvas"
       aria-label={`${name[0]?.toUpperCase()}${name.slice(1)}: ${slide.name}`}
       onPointerMove={(event) => {
         const now = shown.current;
@@ -122,39 +126,14 @@ export function CompareStillPane({
             return (
               <>
                 {overlay(drawn, size)}
-                <fieldset
-                  aria-label={t`Rotate ${name} pane`}
-                  className="absolute right-3 bottom-16 m-0 flex min-w-0 items-center gap-1 rounded-full border-0 bg-black/60 px-1.5 py-1 text-body-sm text-white"
-                  onPointerDown={(event) => event.stopPropagation()}
-                >
-                  <button
-                    type="button"
-                    aria-label={t`Rotate ${name} pane left`}
-                    className="min-h-6 min-w-6 rounded-full px-2 py-0.5 hover:bg-white/15"
-                    onClick={() => onRotate(drawn, { by: -rotationStep })}
-                  >
-                    ↺
-                  </button>
-                  <span data-testid={`rotation-${side}`} className="min-w-9 text-center font-mono">
-                    {rotation}°
-                  </span>
-                  <button
-                    type="button"
-                    aria-label={t`Rotate ${name} pane right`}
-                    className="min-h-6 min-w-6 rounded-full px-2 py-0.5 hover:bg-white/15"
-                    onClick={() => onRotate(drawn, { by: rotationStep })}
-                  >
-                    ↻
-                  </button>
-                  <button
-                    type="button"
-                    aria-label={t`Reset ${name} pane rotation to 0°`}
-                    className="min-h-6 min-w-6 rounded-full px-2 py-0.5 hover:bg-white/15"
-                    onClick={() => onRotate(drawn, { to: 0 })}
-                  >
-                    0°
-                  </button>
-                </fieldset>
+                <div className="absolute right-3 bottom-16 z-4">
+                  <PaneTurn
+                    side={side}
+                    rotation={rotation}
+                    together={together}
+                    onTurn={(change) => onRotate(drawn, change)}
+                  />
+                </div>
               </>
             );
           }}
@@ -166,8 +145,11 @@ export function CompareStillPane({
           hint={false}
         />
       </div>
-      <PaneHeader side={side} slide={slide} open={picking} onOpenChange={onPicking} />
-      {picking ? <PanePicker side={side} onPick={onPick} slides={pickerSlides} /> : null}
+      {header ? (
+        <PaneHeader side={side} slide={slide} open={picking} onOpenChange={onPicking} />
+      ) : null}
+      {notice}
+      {header && picking ? <PanePicker side={side} onPick={onPick} slides={pickerSlides} /> : null}
     </section>
   );
 }

@@ -57,13 +57,13 @@ test("four panes move together while linked and each pane picks its own slide", 
   await openCompareOptions(page);
   await layout(page, "4").click();
   for (const pane of ["right", "bottomLeft", "bottomRight"]) {
-    await expect(page.getByTestId(`rotation-${pane}`)).toHaveText("0°");
+    await expect(page.getByTestId(`rotation-${pane}`)).toHaveValue("0");
   }
   await expect(page.locator('[data-slot="crosshair"]')).toHaveCount(4);
   await page.getByRole("button", { name: "Compare options" }).click();
   await page.getByRole("button", { name: "Rotate bottom right pane right" }).click();
-  await expect(page.getByTestId("rotation-bottomRight")).toHaveText("15°");
-  await expect(page.getByTestId("rotation-bottomLeft")).toHaveText("0°");
+  await expect(page.getByTestId("rotation-bottomRight")).toHaveValue("15");
+  await expect(page.getByTestId("rotation-bottomLeft")).toHaveValue("0");
 
   await page.getByRole("button", { name: "Compare options" }).click();
   await page.getByRole("button", { name: "Change the bottom left slide" }).click();

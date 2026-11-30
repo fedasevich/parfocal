@@ -17,23 +17,23 @@ test("an aligned compare pair is kept, restored after reopening and cleared by C
 
   const aligning = saved(page);
   await page.getByRole("button", { name: "Rotate right pane right" }).click();
-  await expect(page.getByTestId("rotation-right")).toHaveText("15°");
+  await expect(page.getByTestId("rotation-right")).toHaveValue("15");
   await aligning;
   await expect(page.getByTestId("alignment-status")).toContainText("kept for this pair");
 
   await openCompare(page);
   await openCompareOptions(page);
   await expect(page.getByTestId("alignment-status")).toContainText("kept for this pair");
-  await expect(page.getByTestId("rotation-right")).toHaveText("15°");
+  await expect(page.getByTestId("rotation-right")).toHaveValue("15");
 
   const clearing = saved(page);
   await page.getByRole("button", { name: "Clear", exact: true }).click();
   await clearing;
   await expect(page.getByTestId("alignment-status")).toContainText("Proposes a starting");
-  await expect(page.getByTestId("rotation-right")).toHaveText("0°");
+  await expect(page.getByTestId("rotation-right")).toHaveValue("0");
 
   await openCompare(page);
   await openCompareOptions(page);
   await expect(page.getByRole("button", { name: "Clear", exact: true })).toHaveCount(0);
-  await expect(page.getByTestId("rotation-right")).toHaveText("0°");
+  await expect(page.getByTestId("rotation-right")).toHaveValue("0");
 });

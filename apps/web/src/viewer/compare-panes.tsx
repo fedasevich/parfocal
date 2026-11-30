@@ -31,7 +31,6 @@ import { useRoomCursors } from "../presence/use-room-cursors.ts";
 import { okData } from "../screens/placeholder.tsx";
 import type { Camera } from "../screens/review/slide-still.tsx";
 import { slideThumbUrl } from "../screens/slide-thumb-url.ts";
-import { useSetCells } from "../screens/viewer-tools/compare-cells.ts";
 import {
   overviewCentre,
   overviewOfShare,
@@ -45,7 +44,7 @@ import {
   layoutOptions,
   panesOf,
 } from "../screens/viewer-tools/compare-layout.ts";
-import { useSetRegions, useSlideOutline } from "../screens/viewer-tools/compare-outline.ts";
+import { useSlideOutline } from "../screens/viewer-tools/compare-outline.ts";
 import {
   carryPoint,
   pointOfScreen,
@@ -58,8 +57,9 @@ import {
   cameraOfView,
   moveCameraKeepingRotation,
   offsetFromRegistration,
-  rotatePane,
   rotationOfView,
+  type TurnChange,
+  turnPanes,
 } from "../screens/viewer-tools/link-camera.ts";
 import { pickSlide, slidesToCompare } from "../screens/viewer-tools/pane-slides.ts";
 import {
@@ -67,10 +67,12 @@ import {
   savedOffsetOf,
   useSavedAlignments,
 } from "../screens/viewer-tools/saved-alignments.ts";
+import { useSetDrawing } from "../screens/viewer-tools/set-drawing.ts";
 import { grayPixelsOf } from "../screens/viewer-tools/thumbnail-pixels.ts";
 import { useToolsLayout } from "../shell/tools-layout.ts";
 import { CompareHomePane, homeCameraOf, homeFrameOf, type PaneBox } from "./compare-home.tsx";
 import { CompareStillPane } from "./compare-still-pane.tsx";
+import { PaneTurn } from "./pane-turn.tsx";
 import { engineCameraOf, type StillFrame } from "./still-frame.ts";
 import type { ViewerEngine } from "./viewer-engine.ts";
 
@@ -154,6 +156,7 @@ export function useCompare(input: CompareInput | null): StageCompare | null {
     createLinkedViews(["left", "right", "bottomLeft", "bottomRight"] as const),
   );
   const linked = link.linked;
+  const [together, setTogether] = useState(false);
   const [cursor, setCursor] = useState(true);
   const [cursorAt, setCursorAt] = useState<{ side: PaneSide; point: SlidePoint } | null>(null);
   const [outlineOn, setOutlineOn] = useState(false);
@@ -205,17 +208,8 @@ export function useCompare(input: CompareInput | null): StageCompare | null {
   const reviewTaskId = input?.reviewTaskId ?? undefined;
   const rightOutline = useSlideOutline(reviewTaskId, ids.right, on && outlineOn);
   const rightSetId = ids.right === slideId ? input?.withSetId : undefined;
-  const rightSetRegions = useSetRegions(rightSetId);
-  const rightSetCells = useSetCells(rightSetId);
-  const rightSetObjects = useMemo(
-    () =>
-      rightSetRegions === null && rightSetCells === null
-        ? null
-        : [...(rightSetRegions ?? []), ...(rightSetCells?.objects ?? [])],
-    [rightSetRegions, rightSetCells],
-  );
-  const rightDraw =
-    rightSetCells !== null && !rightSetRegions?.length ? rightSetCells.draw : "outline";
+  const rightSet = useSetDrawing(rightSetId);
+  const leftSet = useSetDrawing(on ? input?.setId : undefined);
 
   const blinded = useBlindedOn(input?.taskId, slideId);
   const { cursors: liveCursors, send: sendCursor } = useRoomCursors(
@@ -350,8 +344,16 @@ export function useCompare(input: CompareInput | null): StageCompare | null {
     x: camera.x,
     y: camera.y,
     zoom: Math.log2(camera.scale),
-    rotation: side === homeSide ? 0 : rotationOfView(link.views[side]),
+    rotation: rotationOfView(link.views[side]),
   });
+  const turn = (side: PaneSide, shown: Camera | null, change: TurnChange) => {
+    if (shown === null) return;
+    setLink((state) =>
+      turnPanes(state, side, shown, change, { together, panes: visible, home: homeSide }),
+    );
+  };
+  const homeShown = () => cameraOfView(link.views.left) ?? (home && homeCameraOf(home));
+  const homeRotation = rotationOfView(link.views.left);
   const onPointer = (
     side: PaneSide,
     camera: Camera,
@@ -403,6 +405,49 @@ export function useCompare(input: CompareInput | null): StageCompare | null {
   };
 
   const homeSlide = slideOn(homeSide);
+  const turnedHome =
+    homeRotation === 0 || homeSlide === undefined ? null : (
+      <CompareStillPane
+        side={homeSide}
+        header={false}
+        slide={homeSlide}
+        camera={cameraOfView(link.views.left)}
+        rotation={homeRotation}
+        together={together}
+        setId={input.setId}
+        draw={leftSet.draw}
+        objects={leftSet.objects}
+        notice={
+          <div
+            role="status"
+            data-testid="turned-home-notice"
+            className="absolute top-12 left-3 z-4 flex items-center gap-2 rounded-[10px] border border-line bg-chrome px-3 py-1.5 text-caption shadow-pop"
+          >
+            <span>
+              <Trans>Turned {homeRotation}°. Drawing and editing work at 0°.</Trans>
+            </span>
+            <button
+              type="button"
+              className="min-h-6 rounded-full bg-white/10 px-2 py-0.5 hover:bg-white/15"
+              onClick={() => turn(homeSide, homeShown(), { to: 0 })}
+            >
+              <Trans>Back to 0°</Trans>
+            </button>
+          </div>
+        }
+        picking={false}
+        pickerSlides={[]}
+        onPicking={() => {}}
+        onPick={() => {}}
+        onCamera={(camera) =>
+          setLink((state) => moveCameraKeepingRotation(state, homeSide, camera))
+        }
+        onRotate={(camera, change) => turn(homeSide, camera, change)}
+        onFrame={() => {}}
+        onPointer={(camera, box, at) => onPointer(homeSide, camera, box, at)}
+        overlay={(camera, box) => cursorOn(homeSide, camera, box)}
+      />
+    );
   const homePane = (
     <CompareHomePane
       engine={home}
@@ -415,6 +460,15 @@ export function useCompare(input: CompareInput | null): StageCompare | null {
         onPointer: (camera, box, at) =>
           at === null ? undefined : onPointer(homeSide, camera, box, at),
         overlay: (camera, box) => cursorOn(homeSide, camera, box),
+        turn: (
+          <PaneTurn
+            side={homeSide}
+            rotation={homeRotation}
+            together={together}
+            onTurn={(change) => turn(homeSide, homeShown(), change)}
+          />
+        ),
+        turned: turnedHome,
       }}
     />
   );
@@ -511,7 +565,7 @@ export function useCompare(input: CompareInput | null): StageCompare | null {
         const slide = slideOn(side);
         if (slide === undefined) return <div key={side} data-pane={side} className="bg-canvas" />;
         const outline = side === "right" && outlineOn ? rightOutline : null;
-        const setObjects = side === "right" ? rightSetObjects : null;
+        const setObjects = side === "right" ? rightSet.objects : null;
         return (
           <CompareStillPane
             key={side}
@@ -519,8 +573,9 @@ export function useCompare(input: CompareInput | null): StageCompare | null {
             slide={slide}
             camera={cameraOfView(link.views[side])}
             rotation={rotationOfView(link.views[side])}
+            together={together}
             setId={side === "right" ? rightSetId : undefined}
-            draw={side === "right" ? rightDraw : "outline"}
+            draw={side === "right" ? rightSet.draw : "outline"}
             objects={setObjects ?? (outline?.available === true ? outline.objects : null)}
             picking={picking === side}
             pickerSlides={pickerSlides(side)}
@@ -529,12 +584,7 @@ export function useCompare(input: CompareInput | null): StageCompare | null {
             onCamera={(camera) =>
               setLink((state) => moveCameraKeepingRotation(state, side, camera))
             }
-            onRotate={(camera, change) =>
-              setLink((state) => {
-                if (!state.linked) return rotatePane(state, side, camera, change);
-                return relinkViews(rotatePane(unlinkViews(state), side, camera, change), homeSide);
-              })
-            }
+            onRotate={(camera, change) => turn(side, camera, change)}
             onFrame={(frame) =>
               setFrames((known) => (known[side] === frame ? known : { ...known, [side]: frame }))
             }
@@ -550,10 +600,24 @@ export function useCompare(input: CompareInput | null): StageCompare | null {
         onPointerLeave={() => sender.leave()}
       >
         <span>
-          <Trans>Linked: pan, zoom and rotation move both</Trans>
+          <Trans>Linked: pan and zoom move both</Trans>
         </span>
         <Switch aria-label={t`Linked`} checked={linked} onCheckedChange={setLinked} />
         <Keycap action="linkviews" keys="⇧L" size="sm" />
+        <span>
+          <Trans>Turn together</Trans>
+        </span>
+        <Switch
+          aria-label={t`Turn panes together`}
+          data-testid="turn-together"
+          title={
+            together
+              ? t`Turning one pane turns every pane by the same angle. Click to turn one at a time`
+              : t`Turning a pane turns only that pane. Click to turn every pane together`
+          }
+          checked={together}
+          onCheckedChange={setTogether}
+        />
         {blinded ? null : (
           <>
             <span>
