@@ -8,9 +8,11 @@ from enum import StrEnum
 from typing import Any
 
 from pydantic import BaseModel
-from sqlalchemy import delete, insert, select
+from sqlalchemy import bindparam, delete, insert, select, text
+from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.dialects.postgresql import insert as upsert
 from sqlalchemy.ext.asyncio import AsyncConnection
+from sqlalchemy.types import String, Uuid
 
 from parfocal_api.principals import (
     MemberPrincipal,
@@ -361,23 +363,58 @@ async def record_many(
 ) -> None:
     if not target_ids:
         return
+    shared = canonical(details or {})
+    await insert_events(
+        connection,
+        actor,
+        action,
+        target_type,
+        tenant_id,
+        list(target_ids),
+        [shared] * len(target_ids),
+    )
+
+
+INSERT_EVENTS = text(
+    "INSERT INTO audit_events "
+    "(tenant_id, actor_kind, actor_id, action, target_type, target_id, details) "
+    "SELECT :tenant_id, :actor_kind, :actor_id, :action, :target_type, target_id, details "
+    "FROM unnest(:target_ids, :details) WITH ORDINALITY AS given(target_id, details, position) "
+    "ORDER BY position"
+).bindparams(
+    bindparam("tenant_id", type_=Uuid()),
+    bindparam("actor_kind", type_=String()),
+    bindparam("actor_id", type_=Uuid()),
+    bindparam("action", type_=String()),
+    bindparam("target_type", type_=String()),
+    bindparam("target_ids", type_=ARRAY(Uuid())),
+    bindparam("details", type_=ARRAY(String())),
+)
+
+
+async def insert_events(
+    connection: AsyncConnection,
+    actor: Actor,
+    action: AuditAction,
+    target_type: AuditTarget,
+    tenant_id: uuid.UUID | None,
+    target_ids: list[uuid.UUID | None],
+    details: list[str],
+) -> None:
     actor_id = actor.service_id
     if actor.subject is not None:
         actor_id = await pseudonym_of(connection, actor.subject)
     await connection.execute(
-        insert(audit_events),
-        [
-            {
-                "tenant_id": tenant_id,
-                "actor_kind": actor.kind,
-                "actor_id": actor_id,
-                "action": action,
-                "target_type": target_type,
-                "target_id": target_id,
-                "details": canonical(details or {}),
-            }
-            for target_id in target_ids
-        ],
+        INSERT_EVENTS,
+        {
+            "tenant_id": tenant_id,
+            "actor_kind": actor.kind,
+            "actor_id": actor_id,
+            "action": action,
+            "target_type": target_type,
+            "target_ids": target_ids,
+            "details": details,
+        },
     )
 
 
@@ -393,23 +430,14 @@ async def record_each(
 ) -> None:
     if not details:
         return
-    actor_id = actor.service_id
-    if actor.subject is not None:
-        actor_id = await pseudonym_of(connection, actor.subject)
-    await connection.execute(
-        insert(audit_events),
-        [
-            {
-                "tenant_id": tenant_id,
-                "actor_kind": actor.kind,
-                "actor_id": actor_id,
-                "action": action,
-                "target_type": target_type,
-                "target_id": target_id,
-                "details": canonical(each),
-            }
-            for each in details
-        ],
+    await insert_events(
+        connection,
+        actor,
+        action,
+        target_type,
+        tenant_id,
+        [target_id] * len(details),
+        [canonical(each) for each in details],
     )
 
 
