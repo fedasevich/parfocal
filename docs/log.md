@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-11-30
 
+- FOUND-002 Owner asked on 2026-11-30 to do the five gaps the 2026-11-30 walks logged, item 2 of Next up. The lead files them as PROTO-243 to PROTO-247 and runs two agents split by files.
 - FOUND-002 Consolidation after the 2026-11-29 and 2026-11-30 run: README rewritten to v0.77.2 with TEST-062 ticked, roadmap M6 notes EXP-020 passed, the four 2026-11-30 walks indexed in results, lessons on bulk audit writes (database.md) and on lead merges, release timing and second green runs (agent-workflow.md).
 - TEST-062 Main CI run 46364752252 on 684696e4 (v0.77.2) passed every job twice, the push run and a full rerun, so TEST-062 is done.
 - TEST-062 Production: release v0.77.2 (TEST-062 the batched audit insert, no migration) deployed by run 46364757222 under ADR 0151, deploy and browser smoke passed. Cost TODO, a few CPU minutes.
