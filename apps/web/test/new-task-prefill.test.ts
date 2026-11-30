@@ -7,6 +7,7 @@ import {
   resultSetChoiceFor,
   taskPrefillOf,
 } from "../src/screens/new-task/prefill.ts";
+import { newTaskSearch } from "../src/search/route-searches.ts";
 import { resultSetOnScreen } from "../src/viewer/result-set-state.ts";
 
 const preset = {
@@ -137,4 +138,20 @@ test("the search params make a prefill only when a slide is given", () => {
   });
   assert.deepEqual(taskPrefillOf({ slide: "a1" }), { slideIds: ["a1"], resultSetId: undefined });
   assert.equal(taskPrefillOf({ resultSet: "cam" }), undefined);
+  assert.equal(taskPrefillOf({ slides: [] }), undefined);
+});
+
+test("a slides list makes a prefill and keeps the single slide param working", () => {
+  assert.deepEqual(taskPrefillOf({ slides: ["a1", "t1", "a1"] }), {
+    slideIds: ["a1", "t1"],
+    resultSetId: undefined,
+  });
+  assert.deepEqual(taskPrefillOf({ slides: ["a1"], slide: "a2", resultSet: "cam" }), {
+    slideIds: ["a1", "a2"],
+    resultSetId: "cam",
+  });
+  const parsed = newTaskSearch.read({ slides: ["a1", "a2"], slide: "t1" });
+  assert.deepEqual(parsed.slides, ["a1", "a2"]);
+  assert.equal(parsed.slide, "t1");
+  assert.equal(newTaskSearch.read({ slides: "a1" }).slides, undefined);
 });

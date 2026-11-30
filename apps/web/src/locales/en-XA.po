@@ -1494,6 +1494,11 @@ msgstr ""
 msgid "{0} slides of {1} moved to {2}. Both are told by email."
 msgstr ""
 
+#. placeholder {0}: chosen.length
+#: src/screens/project/slides-tab.tsx
+msgid "{0} slides selected"
+msgstr ""
+
 #. placeholder {0}: sample.slides
 #: src/screens/home/home-screen.tsx
 msgid "{0} slides with AI results, made for trying things out"
@@ -2841,6 +2846,10 @@ msgstr ""
 
 #: ../../packages/ui/src/components/display-panel.tsx
 msgid "1 setting"
+msgstr ""
+
+#: src/screens/project/slides-tab.tsx
+msgid "1 slide selected"
 msgstr ""
 
 #: ../../packages/ui/src/components/annotate-task.tsx
@@ -5846,6 +5855,7 @@ msgstr ""
 #: src/screens/developer/developer-screen.tsx
 #: src/screens/disagreements/queue-screen.tsx
 #: src/screens/new-task/slide-picker.tsx
+#: src/screens/project/slides-tab.tsx
 #: src/screens/upload/formats-drawer.tsx
 #: src/viewer/compare-panes.tsx
 msgid "Clear"
@@ -16609,12 +16619,21 @@ msgstr ""
 msgid "Select"
 msgstr ""
 
+#. placeholder {0}: slideTitle(slide)
+#: src/screens/project/slides-tab.tsx
+msgid "Select {0}"
+msgstr ""
+
 #: ../../packages/ui/src/components/disagreements.tsx
 msgid "Select {object} on {slide}"
 msgstr ""
 
 #: src/screens/new-task/slide-picker.tsx
 msgid "Select all"
+msgstr ""
+
+#: src/screens/project/slides-tab.tsx
+msgid "Select all shown slides"
 msgstr ""
 
 #: src/annotations/layers-tree.tsx
@@ -16636,6 +16655,10 @@ msgstr ""
 
 #: src/viewer/annotate-task-panel.tsx
 msgid "Selected cells"
+msgstr ""
+
+#: src/screens/project/slides-tab.tsx
+msgid "Selected slides"
 msgstr ""
 
 #: src/screens/developer/developer-screen.tsx
@@ -18058,6 +18081,10 @@ msgstr ""
 
 #: src/screens/clinical-report/report-screen.tsx
 msgid "Start a draft to fill in the findings. Nothing is created until you do."
+msgstr ""
+
+#: src/screens/project/slides-tab.tsx
+msgid "Start a review task"
 msgstr ""
 
 #: src/viewer/start-task-with-slide.tsx

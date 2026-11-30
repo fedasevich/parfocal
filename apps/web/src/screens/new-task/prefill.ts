@@ -5,11 +5,14 @@ export type TaskPrefill = { slideIds: string[]; resultSetId: string | undefined 
 
 export const taskPrefillOf = (search: {
   slide?: string | undefined;
+  slides?: string[] | undefined;
   resultSet?: string | undefined;
-}): TaskPrefill | undefined =>
-  search.slide === undefined
-    ? undefined
-    : { slideIds: [search.slide], resultSetId: search.resultSet };
+}): TaskPrefill | undefined => {
+  const slideIds = [
+    ...new Set([...(search.slides ?? []), ...(search.slide === undefined ? [] : [search.slide])]),
+  ];
+  return slideIds.length === 0 ? undefined : { slideIds, resultSetId: search.resultSet };
+};
 
 export function resultSetChoiceFor(data: TaskData, resultSetId: string | undefined) {
   if (resultSetId === undefined) return undefined;

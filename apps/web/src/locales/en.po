@@ -1496,6 +1496,11 @@ msgstr "{0} slides"
 msgid "{0} slides of {1} moved to {2}. Both are told by email."
 msgstr "{0} slides of {1} moved to {2}. Both are told by email."
 
+#. placeholder {0}: chosen.length
+#: src/screens/project/slides-tab.tsx
+msgid "{0} slides selected"
+msgstr "{0} slides selected"
+
 #. placeholder {0}: sample.slides
 #: src/screens/home/home-screen.tsx
 msgid "{0} slides with AI results, made for trying things out"
@@ -2844,6 +2849,10 @@ msgstr "1 px"
 #: ../../packages/ui/src/components/display-panel.tsx
 msgid "1 setting"
 msgstr "1 setting"
+
+#: src/screens/project/slides-tab.tsx
+msgid "1 slide selected"
+msgstr "1 slide selected"
 
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "1 thread is still open."
@@ -5848,6 +5857,7 @@ msgstr "Classes of new projects"
 #: src/screens/developer/developer-screen.tsx
 #: src/screens/disagreements/queue-screen.tsx
 #: src/screens/new-task/slide-picker.tsx
+#: src/screens/project/slides-tab.tsx
 #: src/screens/upload/formats-drawer.tsx
 #: src/viewer/compare-panes.tsx
 msgid "Clear"
@@ -16618,6 +16628,11 @@ msgstr "Segmentation model"
 msgid "Select"
 msgstr "Select"
 
+#. placeholder {0}: slideTitle(slide)
+#: src/screens/project/slides-tab.tsx
+msgid "Select {0}"
+msgstr "Select {0}"
+
 #: ../../packages/ui/src/components/disagreements.tsx
 msgid "Select {object} on {slide}"
 msgstr "Select {object} on {slide}"
@@ -16625,6 +16640,10 @@ msgstr "Select {object} on {slide}"
 #: src/screens/new-task/slide-picker.tsx
 msgid "Select all"
 msgstr "Select all"
+
+#: src/screens/project/slides-tab.tsx
+msgid "Select all shown slides"
+msgstr "Select all shown slides"
 
 #: src/annotations/layers-tree.tsx
 msgid "Select and show it"
@@ -16646,6 +16665,10 @@ msgstr "selected"
 #: src/viewer/annotate-task-panel.tsx
 msgid "Selected cells"
 msgstr "Selected cells"
+
+#: src/screens/project/slides-tab.tsx
+msgid "Selected slides"
+msgstr "Selected slides"
 
 #: src/screens/developer/developer-screen.tsx
 msgid "Selection"
@@ -18068,6 +18091,10 @@ msgstr "Start {0}"
 #: src/screens/clinical-report/report-screen.tsx
 msgid "Start a draft to fill in the findings. Nothing is created until you do."
 msgstr "Start a draft to fill in the findings. Nothing is created until you do."
+
+#: src/screens/project/slides-tab.tsx
+msgid "Start a review task"
+msgstr "Start a review task"
 
 #: src/viewer/start-task-with-slide.tsx
 msgid "Start a task with this slide"

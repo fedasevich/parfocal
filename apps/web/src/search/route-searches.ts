@@ -164,6 +164,7 @@ export const newTaskSearch = lenientSearch({
   modal: z.enum(["addslides", "dpreview"]).optional(),
   task: z.string().optional(),
   slide: z.string().optional(),
+  slides: z.array(z.string()).optional(),
   resultSet: z.string().optional(),
 });
 
