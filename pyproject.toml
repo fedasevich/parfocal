@@ -9,6 +9,7 @@ dev = [
     "pytest>=9.1,<10",
     "pytest-asyncio>=1.4,<2",
     "pytest-cov>=7,<8",
+    "pytest-timeout>=2.4,<3",
     "pytest-xdist>=3.8,<4",
     "ruff>=0.17,<0.18",
     "uvicorn>=0.54,<0.55",
@@ -44,6 +45,7 @@ pythonpath = ["scripts", "apps/api/tests", "workers/ingest/tests", "workers/ml/t
 testpaths = ["apps/api/tests", "workers/ingest/tests", "workers/ml/tests", "workers/deploy/tests", "packages/py-common/tests", "scripts"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
+timeout = 600
 
 [tool.basedpyright]
 typeCheckingMode = "strict"
