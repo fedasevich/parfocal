@@ -4,6 +4,9 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-11-30
 
+- PROTO-248 Owner request: deploy the slide drag fix and check it on the deployed app.
+- NAV-011 Owner 2026-11-30: the travel minimap shown on ] draws no slide picture and appears as a second minimap beside the stage one. Fix: the stage minimap itself switches to the travel state (real slide image, route, Going to area N) and the separate blank TravelMinimap goes.
+- PROTO-249 (gentle compare zoom), PROTO-250 (rotate any pane, locked or alone, typed degrees), PROTO-251 (result set per compare pane) and PROTO-252 (compare setup picker): owner asked on 2026-11-30 for gentler compare zoom, rotation of any pane with a lock and typed degrees, result set choice per compare pane on the same slide, and a compare setup that asks what to compare with what. Four tasks added and worked in that order.
 - PROTO-248 (slide drag preview) Slide rows and case header drop targets on the Slides tab now use Pragmatic drag and drop through apps/web/src/screens/project/slide-drag.ts, and the drag picture is a small chip with the slide name. case-forms-fit.spec.ts checks the chip appears once per drag and the moves still work. The deployed check waits on the next release.
 - PROTO-248 Owner request: dragging a slide row on the Slides tab drags a picture of half the page. Cause: PROTO-089 hand-rolled native drag on the tr, so Chrome snapshots the row box with what overlaps it, and ADR 0149 had named Pragmatic drag and drop for the first in-app drag. New task PROTO-248 moves it onto that library with a chip preview.
 - TEST-062 Main ci run 46421178597 on 3ad05e6f, the 600 second pytest-timeout per test, passed every job, so the db stall did not repeat. A future hang now fails by name with its stack.
