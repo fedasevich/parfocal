@@ -5065,6 +5065,11 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Done when two ci runs on main in a row pass all three browser shards, and every spec changed names its cause in the log.
   Depends on nothing. Size: M.
 
+- [ ] TEST-062 · Main CI passes again after the 2026-11-29 walkthrough fixes
+  The last finished ci run on main, 46325248164 at f4692773, failed the db, e2e and browser (ui) jobs after the parallel run of PROTO-226 to PROTO-240 (the 2026-11-29 look at the app). Local e2e runs also found review-shape-edit.spec.ts, result-object-comments.spec.ts, worklist-live.spec.ts and comments-notes-opinion.spec.ts failing on main, the last three on a pin comment composer step. Find for each failure whether the app regressed, the spec is stale or it is timing dependent, and fix the cause rather than raising a limit or adding retries.
+  Done when two ci runs on main in a row pass every job, and every spec changed names its cause in the log.
+  Depends on nothing. Size: M.
+
 - [x] TEST-040 · API container under the end-to-end suite
   The 6 real-API specs in `apps/e2e` run the API with `uv run uvicorn`, so the deploy image, migrations on start and production-like settings never run under a browser before a deploy. Run `apps/e2e` against the API container from FOUND-015 (container images) and the local Zitadel from TEST-039 (local Zitadel for the end-to-end suite), behind one `pnpm stack:up`, with the web app still on vite dev. Seed with the showcase seed and the small fixtures copied into MinIO. Confirm how an upload starts ingest, since `upload-into-project.spec.ts` now starts it by hand. Nothing in the stack reaches a cloud service. The edge Worker stays out until a tile, realtime or header bug escapes to production because it was missing, and then a new task adds it with a local S3 adapter for its `SLIDES` binding.
   Done when the 6 specs in `apps/e2e` pass against the API container locally and in one CI job with no secrets, and an upload is ingested with no manual ingest call.
