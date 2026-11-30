@@ -252,7 +252,7 @@ def test_the_sample_tumor_heatmap_carries_the_level_of_its_cells(
     person = review(api, database).people["owner"]
     project = create_sample(api, person)["id"]
     sets = api(person).get(f"/api/projects/{project}/result-sets").json()
-    seen = []
+    seen: list[int] = []
     for item in sets:
         found = api(person).get(f"/api/result-sets/{item['id']}/heatmap")
         assert found.status_code == 200
