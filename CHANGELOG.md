@@ -2,6 +2,35 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.77.3 (2026-11-30)
+
+### Fixes
+
+- PROTO-246: Show the magnification bar with relative zoom steps on a slide with no pixel size
+- PROTO-247: Draw the cells of a result set in the compare panes
+- PROTO-243: Show New review task and Run a model only to people who may start them
+- PROTO-244: Keep a readable slide title width beside the remote badge at 1024 px
+- PROTO-245: Give the sample tumor heatmap its level and name a missing level in the PNG
+- PROTO-245: Type the sample heatmap level test
+
+### Docs
+
+- TEST-062: Log the v0.77.2 deploy
+- TEST-062: Tick after two green main ci runs
+- FOUND-002: Consolidate the docs
+- PROTO-243: File the five gaps the 2026-11-30 walks logged
+- PROTO-246: Log the fix
+- PROTO-247: Log the fix
+- PROTO-243: Log the three fixes
+- PROTO-243: Log and tick after merge
+- PROTO-244: Move PROTO-244 and PROTO-245 to review
+- PROTO-246: Log and tick after merge
+- PROTO-247: Move PROTO-247 to review
+
+### Other
+
+- PROTO-243: Claim PROTO-243 PROTO-244 PROTO-245 PROTO-246 PROTO-247 for the parallel run
+
 ## v0.77.2 (2026-11-30)
 
 ### Fixes
