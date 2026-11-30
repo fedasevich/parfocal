@@ -9,6 +9,7 @@ from parfocal_common.result_imports import HEATMAP_FACTS, HEATMAP_GRID, result_s
 from parfocal_common.result_store import ResultStore
 
 CELL = 64
+LEVEL = int(math.log2(CELL))
 FLAGGED = 255
 
 RING = re.compile(r"\(([^()]+)\)")
@@ -79,7 +80,7 @@ async def store_tumor_map(
         "height": len(grid),
         "dtype": "uint8",
         "object_key": f"{prefix}{HEATMAP_GRID}",
-        "level": None,
+        "level": LEVEL,
         "downsample": float(CELL),
         "mpp": mpp * CELL if mpp else None,
         "tissue_share": None,

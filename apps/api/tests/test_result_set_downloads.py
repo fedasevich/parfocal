@@ -75,7 +75,7 @@ def cell_set(api: ApiAs, database: str, lb: Lab) -> uuid.UUID:
     return set_id
 
 
-def region_set(api: ApiAs, database: str, lb: Lab) -> uuid.UUID:
+def region_set(api: ApiAs, database: str, lb: Lab, level: int | None = 2) -> uuid.UUID:
     set_id = new_set(api, lb, "Tumor map")
 
     async def rows(connection: Any) -> None:
@@ -97,7 +97,7 @@ def region_set(api: ApiAs, database: str, lb: Lab) -> uuid.UUID:
         "height": GRID_HEIGHT,
         "dtype": "uint8",
         "object_key": f"{prefix}{HEATMAP_GRID}",
-        "level": 2,
+        "level": level,
         "downsample": 64.0,
         "mpp": 16.0,
     }
@@ -213,6 +213,7 @@ def test_the_heatmap_downloads_as_a_grey_png_with_its_scale(api: ApiAs, seeded: 
         if kind == b"iTXt"
     }
     assert texts["parfocal:downsample"] == "64"
+    assert texts["parfocal:level"] == "2"
     assert "64 by 64 slide pixels" in texts["Comment"]
     assert texts["Source"] == seeded.label
     assert texts["Title"] == "Tumor map 1.2"
@@ -221,6 +222,19 @@ def test_the_heatmap_downloads_as_a_grey_png_with_its_scale(api: ApiAs, seeded: 
     pixels = zlib.decompress(b"".join(body for kind, body in chunks if kind == b"IDAT"))
     assert len(pixels) == GRID_HEIGHT * (GRID_WIDTH + 1)
     assert pixels[1 + GRID_WIDTH + 1 + 1] == (GRID_WIDTH + 1) * 7 % 256
+
+
+def test_a_heatmap_stored_without_a_level_names_it_unknown_in_the_png(
+    api: ApiAs, database: str, seeded: Seeded
+) -> None:
+    set_id = region_set(api, database, seeded.lab, level=None)
+    response = download(api, seeded, set_id, "png")
+    texts = {
+        body.split(b"\x00", 1)[0].decode(): body.split(b"\x00\x00\x00\x00\x00", 1)[1].decode()
+        for kind, body in png_chunks(response.content)
+        if kind == b"iTXt"
+    }
+    assert texts["parfocal:level"] == "unknown"
 
 
 def test_a_set_without_a_heatmap_has_no_png(api: ApiAs, seeded: Seeded) -> None:
