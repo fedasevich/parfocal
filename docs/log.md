@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-11-30
 
+- PROTO-237 merged: Look outside a task offers Start a task with this slide for owners and researchers, hidden in a task. It opens tasks/new on the Kind step with the slide and the result set on screen filled in through the new slide and resultSet search params (prefill.ts, resultSetOnScreen). StartTaskWithSlide in start-task-with-slide.tsx is reusable for PROTO-238. Tests: new-task-prefill 7 of 7, start-task-with-slide, live-top-bar, new-task and slide-opens-in-look specs 40 of 40. The all code gzip budget is rebaselined from 3,750,331 to 3,773,213 with limit 3,796,000.
 - Production: the v0.75.0 browser smoke in run 46314688971 passed.
 - Production: release v0.75.0 deployed by run 46314688971, deploy job passed, browser smoke approved under ADR 0151 (standing approval for production within 30 dollars a month). Ran backfill_cell_crops on Modal main after the deploy, it returned None with no error. Cost TODO, a few CPU minutes.
 - PROTO-236 merged: a slide outside a task opens in Look (pickedModeOf returns Look unless the link says annotate), Find nuclei is mounted in no-task Look on the Objects tab, about 40 specs switch to Annotate through e2e/annotate-switch.ts, and slide-opens-in-look.spec.ts was added. The full web e2e run had three failures (review-shape-edit, result-object-comments and worklist-live) that fail on origin/main 3f4ef0d7 too.
