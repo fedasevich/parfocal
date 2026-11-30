@@ -2,6 +2,24 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.77.1 (2026-11-30)
+
+### Fixes
+
+- TEST-062: Pin the audit chain head lookup to its index so bulk saves stay fast
+- TEST-062: Point two stack specs at the sample review slide and Annotate mode
+- TEST-062: Wait for the camera to rest before stage clicks and allow repeated live arrivals
+- TEST-062: Approve the slide done and model picker baselines changed by PROTO-226 and PROTO-231
+- PROTO-242: Say the chosen slides are picked when Run a model opens from a selection
+
+### Docs
+
+- TEST-062: Record the camera rest and audit chain plan causes in the flaky test lessons
+- PROTO-241: Log the v0.77.0 deploy
+- PROTO-241: Tick what the deployed walk of v0.77.0 passed
+- TEST-062: Log and tick after merge
+- TEST-062: Log the baseline upload
+
 ## v0.77.0 (2026-11-30)
 
 ### Features
