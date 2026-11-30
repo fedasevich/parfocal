@@ -9,6 +9,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { currentProfile, engineWheelMode, readNavigation } from "../../devices/navigation.ts";
 import type { StillLink } from "../../viewer/still-engine.tsx";
 import { type StillFrame, type StillShape, stillShapeOf } from "../../viewer/still-frame.ts";
 import { useStageWheel } from "../../viewer/use-stage-wheel.ts";
@@ -17,6 +18,7 @@ import { isClick, type Pin, slidePoint } from "./comment-pin.ts";
 import type { Count } from "./decision-style.ts";
 import { cellShapes, hpfSize, midSize, overviewSize, regionShapes } from "./slide-geometry.ts";
 import { useSlidePicture } from "./slide-picture.tsx";
+import { freshStillWheel, stillWheel } from "./still-wheel.ts";
 
 export { midSize };
 
@@ -238,21 +240,35 @@ export function SlideStill({
     written.current = shown;
     onCameraChange(shown);
   }, [camera, shown, onCameraChange]);
-  const wheelNow = useRef({ shown, moveTo });
-  wheelNow.current = { shown, moveTo };
+  const wheelNow = useRef({ shown, moveTo, size, rotation });
+  wheelNow.current = { shown, moveTo, size, rotation };
   const [wheelNode, setWheelNode] = useState<HTMLDivElement | null>(null);
   useEffect(() => {
     if (wheelNode === null) return;
+    let classifier = freshStillWheel;
     const onWheel = (event: WheelEvent) => {
       event.preventDefault();
-      const { shown: now, moveTo: move } = wheelNow.current;
-      const factor =
-        event.ctrlKey && event.deltaMode === 0
-          ? Math.exp(-event.deltaY * 0.01)
-          : event.deltaY < 0
-            ? 1.15
-            : 1 / 1.15;
-      move({ ...now, scale: now.scale * factor });
+      const now = wheelNow.current;
+      const navigation = readNavigation();
+      const box = wheelNode.getBoundingClientRect();
+      const result = stillWheel(
+        classifier,
+        {
+          mode: engineWheelMode(navigation.wheel),
+          profile: currentProfile(),
+          invertZoom: navigation.invertZoom,
+          anchor: navigation.zoomAnchor,
+        },
+        event,
+        now.shown,
+        {
+          at: { x: event.clientX - box.left, y: event.clientY - box.top },
+          size: now.size,
+          rotation: now.rotation,
+        },
+      );
+      classifier = result.classifier;
+      now.moveTo(result.camera);
     };
     wheelNode.addEventListener("wheel", onWheel, { passive: false });
     return () => wheelNode.removeEventListener("wheel", onWheel);

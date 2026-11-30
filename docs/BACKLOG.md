@@ -7745,6 +7745,26 @@ The approved prototype moves from the two HTML artifacts into `apps/web` and `pa
   Done when the slide drag spec still moves a slide into a case and back to Loose slides, a unit or browser check finds the custom preview instead of the row snapshot, and the deployed Slides tab drags only the chip.
   Depends on PROTO-089. Size: S.
 
+- [x] PROTO-249 · Wheel and trackpad zoom in compare panes is gentle and follows the pointer
+  On 2026-11-30 the owner found compare zooms far too fast and strong. SlideStill (apps/web/src/screens/review/slide-still.tsx) multiplies the scale by 1.15 on every wheel event whatever its size, so a trackpad's stream of small events races, and it zooms around the pane centre. Use the engine's wheel model (wheelIntent and the wheel classifier in packages/viewer-engine/src/input/wheel.ts) so a mouse notch and a pinch zoom by the same amount as the single viewer, a two finger trackpad scroll pans, and the point under the pointer stays put, also in a rotated pane.
+  Done when unit tests show a trackpad burst zooms no more than the single viewer and the point under the pointer stays fixed at 0° and 90°, and a browser spec on the fake API wheels a compare pane by one notch and finds one engine step of zoom.
+  Depends on nothing. Size: S.
+
+- [ ] PROTO-250 · Every compare pane rotates by a typed angle, alone or locked together
+  On 2026-11-30 the owner asked to rotate any compare pane, not only the right one, to lock rotation so panes turn together or one at a time, and to type the angle in degrees instead of only 15° steps. The left pane is the live engine viewer and has no rotation today (apps/web/src/viewer/compare-panes.tsx forces it to 0°). Give each pane the rotate control with an editable degree field, add a rotation lock beside Linked that turns all panes by the same amount when on, and keep the saved alignment per slide pair working.
+  Done when unit tests cover typed angles (wrapping, decimals, bad input), locked and unlocked turns, and a browser spec on the fake API types 37 into the left pane, finds both panes turned when locked and only one when not.
+  Depends on nothing. Size: M.
+
+- [ ] PROTO-251 · A compare pane chooses which result set it shows, also on the same slide
+  On 2026-11-30 the owner asked to compare different result sets of one slide in the compare view. PROTO-234 (Show and Compare on a result set row) only passes one set to the left and one to the right, and the panes have no way to change it. Give each pane header a result set choice (none or any ready set of that slide), draw it as PROTO-247 (compare draws a cells only set) does, and keep the choice in the address so a reload keeps it.
+  Done when a browser spec on the fake API puts the same slide in both panes with two different sets, finds each pane drawing its own set, and a reload keeps both.
+  Depends on PROTO-247. Size: M.
+
+- [ ] PROTO-252 · Compare opens with a setup that asks what to compare with what
+  On 2026-11-30 the owner asked that Compare starts by choosing what to compare to what. Pressing Compare on a slide or a result set row opens a small setup with the left side already filled with what was pressed and the right side to choose, as a slide and result set (the same slide's other sets first, then the case's other slides), plus the layout. Open goes to the compare layout with that choice, and Skip keeps today's guess.
+  Done when a browser spec on the fake API presses Compare on a result set row, picks another set of the same slide in the setup, and lands in compare with both sets drawn, and Skip lands where it does today.
+  Depends on PROTO-251. Size: M.
+
 - [x] EXP-018 · The moderator prepares a participant project from the console for the code the page shows
   The deployed walk of v0.46.0 found that the participant page makes a random code, while EXP-016 seeds a project for a code given on the command line, so no project matches and Start task stays disabled with no reason while the page calls /api/projects//review-tasks. The local seed command also needs a Neon key, and the one in ~/.config/parfocal is scoped to a deleted project. Let the moderator type or accept the code in the console and press Prepare the participant, which seeds the project on the server, in the Modal seed function as OPS-039 does, and needs admin rights, so nobody needs local database keys. The participant page finds its project by code, and Start task says why it is off when there is none.
   Done when an API test seeds and removes a participant project through the new route, a Playwright spec on the fake API prepares a participant and starts task 1, and a deployed dry run as one code goes from Prepare to the thank-you page, recorded in a result file.

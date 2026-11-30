@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-11-30
 
+- PROTO-249 done: compare panes (SlideStill) zoom through the engine wheel model (wheelIntent with the wheel classifier, the person's wheel mode, feel, invert and anchor settings), so a mouse notch or pinch zooms one engine step around the pointer, also when rotated, and a two finger trackpad scroll pans. Before, every wheel event multiplied the scale by 1.15. Unit test still-wheel.test.ts, browser spec compare-wheel.spec.ts.
 - PROTO-248 Owner request: deploy the slide drag fix and check it on the deployed app.
 - NAV-011 Owner 2026-11-30: the travel minimap shown on ] draws no slide picture and appears as a second minimap beside the stage one. Fix: the stage minimap itself switches to the travel state (real slide image, route, Going to area N) and the separate blank TravelMinimap goes.
 - PROTO-249 (gentle compare zoom), PROTO-250 (rotate any pane, locked or alone, typed degrees), PROTO-251 (result set per compare pane) and PROTO-252 (compare setup picker): owner asked on 2026-11-30 for gentler compare zoom, rotation of any pane with a lock and typed degrees, result set choice per compare pane on the same slide, and a compare setup that asks what to compare with what. Four tasks added and worked in that order.
