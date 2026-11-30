@@ -12,6 +12,7 @@ import {
   useListSlideResultSets,
 } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
+import { Checkbox } from "@parfocal/ui/components/checkbox";
 import { Icon } from "@parfocal/ui/components/icon";
 import { Input } from "@parfocal/ui/components/input";
 import { Person } from "@parfocal/ui/components/person";
@@ -40,6 +41,7 @@ import { SlideViewers, useProjectViewers } from "../../presence/viewing-now.tsx"
 import { ResultSetDownloadMenu } from "../../results/result-set-download.tsx";
 import { type SlideLinkTarget, slideLink } from "../../shell/slide-link.ts";
 import { otherSetOf } from "../../viewer/result-set-state.ts";
+import { useCanStartTask } from "../../viewer/start-task-with-slide.tsx";
 import { dotJoin } from "../format.ts";
 import { failureText as runFailureText } from "../jobs/model.ts";
 import { okData } from "../placeholder.tsx";
@@ -160,6 +162,27 @@ function groupSlides(slides: ProjectSlide[], overview: ProjectOverview | undefin
   return groups;
 }
 
+function useKeptSelection(projectId: string): [string[], (ids: string[]) => void] {
+  const key = `parfocal.slide-selection.${projectId}`;
+  const [selected, setSelected] = useState<string[]>(() => {
+    try {
+      const kept: unknown = JSON.parse(window.sessionStorage.getItem(key) ?? "[]");
+      return Array.isArray(kept) ? kept.filter((id): id is string => typeof id === "string") : [];
+    } catch {
+      return [];
+    }
+  });
+  const keep = (ids: string[]) => {
+    setSelected(ids);
+    try {
+      window.sessionStorage.setItem(key, JSON.stringify(ids));
+    } catch {
+      return;
+    }
+  };
+  return [selected, keep];
+}
+
 export function SlidesTab({
   project,
   open,
@@ -233,6 +256,19 @@ export function SlidesTab({
       slides: [],
     });
   }
+  const [selected, setSelected] = useKeptSelection(project.id);
+  const mayStart = useCanStartTask(project.id, false);
+  const known = new Set(slides.map((slide) => slide.id));
+  const chosen = selected.filter((id) => known.has(id));
+  const shownIds = groups.flatMap((group) => group.slides.map((slide) => slide.id));
+  const allShown = shownIds.length > 0 && shownIds.every((id) => chosen.includes(id));
+  const someShown = shownIds.some((id) => chosen.includes(id));
+  const toggleSlide = (id: string, on: boolean) =>
+    setSelected(on ? [...new Set([...chosen, id])] : chosen.filter((item) => item !== id));
+  const toggleShown = (on: boolean) =>
+    setSelected(
+      on ? [...new Set([...chosen, ...shownIds])] : chosen.filter((id) => !shownIds.includes(id)),
+    );
   const noSlides = !loading && slides.length === 0;
   const pickedSet = sets.find((set) => set.id === filters.resultSetId);
   const noMatch = !loading && !noSlides && filtering && groups.length === 0;
@@ -296,6 +332,53 @@ export function SlidesTab({
           <Trans>Drop files anywhere here to upload into {project.code}</Trans>
         </span>
       </div>
+      {chosen.length > 0 ? (
+        <section
+          data-testid="slide-selection-bar"
+          aria-label={t`Selected slides`}
+          className="flex flex-none flex-wrap items-center gap-2.5 rounded-zone border border-line bg-surf-hl px-3 py-1.5"
+        >
+          <b data-testid="slide-selection-count" className="text-body-sm font-semibold text-fg">
+            {chosen.length === 1 ? t`1 slide selected` : t`${chosen.length} slides selected`}
+          </b>
+          <Button size="sm" variant="ghost" onClick={() => setSelected([])}>
+            <Trans>Clear</Trans>
+          </Button>
+          <span className="flex-1" />
+          {mayStart ? (
+            <>
+              <Button
+                size="sm"
+                nativeButton={false}
+                render={
+                  <Link
+                    to="/projects/$projectId/tasks/new"
+                    params={{ projectId: project.id }}
+                    search={{ slides: chosen }}
+                  />
+                }
+              >
+                <Icon name="users" />
+                <Trans>Start a review task</Trans>
+              </Button>
+              <Button
+                size="sm"
+                nativeButton={false}
+                render={
+                  <Link
+                    to="/projects/$projectId/run-model"
+                    params={{ projectId: project.id }}
+                    search={{ slides: chosen }}
+                  />
+                }
+              >
+                <Icon name="smart" />
+                <Trans>Run a model</Trans>
+              </Button>
+            </>
+          ) : null}
+        </section>
+      ) : null}
       <div
         data-testid="slides-table"
         className="min-h-0 flex-1 overflow-auto rounded-zone border border-line bg-surf-panel"
@@ -304,7 +387,17 @@ export function SlidesTab({
           <TableHeader>
             <TableRow className={headRow}>
               <TableHead className={cn(headCell, "w-[27%]")}>
-                <Trans>Slide</Trans>
+                <span className="flex items-center gap-3">
+                  <Checkbox
+                    aria-label={t`Select all shown slides`}
+                    data-testid="select-all-slides"
+                    disabled={shownIds.length === 0}
+                    checked={allShown}
+                    indeterminate={someShown && !allShown}
+                    onCheckedChange={(on) => toggleShown(on)}
+                  />
+                  <Trans>Slide</Trans>
+                </span>
               </TableHead>
               <TableHead className={cn(headCell, "w-[33%]")}>
                 <Trans>Result sets</Trans>
@@ -425,6 +518,8 @@ export function SlidesTab({
                           key={slide.id}
                           project={project}
                           slide={slide}
+                          checked={chosen.includes(slide.id)}
+                          onCheck={(on) => toggleSlide(slide.id, on)}
                           sets={sets}
                           viewers={viewersOf(slide.id)}
                           expanded={open === slide.id}
@@ -466,6 +561,8 @@ export function SlidesTab({
 function SlideRow({
   project,
   slide,
+  checked,
+  onCheck,
   sets,
   viewers,
   expanded,
@@ -475,6 +572,8 @@ function SlideRow({
 }: {
   project: Project;
   slide: ProjectSlide;
+  checked: boolean;
+  onCheck: (on: boolean) => void;
   sets: ResultSet[];
   viewers: string[];
   expanded: boolean;
@@ -516,6 +615,12 @@ function SlideRow({
       >
         <TableCell>
           <span data-testid="slide-name-cell" className="flex min-w-36 items-center gap-3">
+            <Checkbox
+              aria-label={t`Select ${slideTitle(slide)}`}
+              checked={checked}
+              onClick={(event) => event.stopPropagation()}
+              onCheckedChange={(on) => onCheck(on)}
+            />
             <Link
               {...target}
               data-testid="slide-link"

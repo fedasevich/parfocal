@@ -42,6 +42,7 @@ const taskSlide = (
   label: string,
   sets: TaskSlideSet[],
   stain = "H&E",
+  sharedStain = stain,
 ): TaskSlide => {
   slideIndex += 1;
   const shared = slides.find(
@@ -49,7 +50,7 @@ const taskSlide = (
       candidate.project === "P07" &&
       candidate.caseLabel === caseLabel &&
       candidate.label === label &&
-      candidate.stain === stain,
+      candidate.stain === sharedStain,
   );
   return {
     id: shared?.id ?? uuid(41, slideIndex),
@@ -64,7 +65,7 @@ const taskSlide = (
 export const taskSlides: TaskSlide[] = [
   { ...taskSlide("S26-04812", "A1", ["cam", "sam"]), drawn: 3 },
   taskSlide("S26-04812", "A2", ["cam", "sam"]),
-  taskSlide("S26-04812", "A3", ["cam", "sam"]),
+  taskSlide("S26-04812", "A3", ["cam", "sam"], "H&E", "CK"),
   ...["B1", "B2", "B3", "B4", "B5", "B6"].map((label, index) =>
     taskSlide("S26-04769", label, index < 3 ? ["cam", "sam"] : ["cam"]),
   ),

@@ -32,8 +32,9 @@ import {
   type TaskData,
   type TemplateChoice,
 } from "./model.ts";
-import { CheckRow, FieldNote, fieldId, RadioRows, RowText, SlideThumb, Warn } from "./parts.tsx";
+import { FieldNote, fieldId, RadioRows, Warn } from "./parts.tsx";
 import { isDrawn, templateFor } from "./result-sets.ts";
+import { SlidePicker } from "./slide-picker.tsx";
 
 export type StepProps = {
   draft: Draft;
@@ -132,10 +133,11 @@ export function SlidesStep({ draft, data, update, errors, onTemplate, openModal 
     : t`AI result to check`;
   const withResult = slidesWithResult(draft, data).length;
   const leftOut = data.groups
-    .filter((group) => draft.groups[group.key])
     .map((group) => ({
       group,
-      count: group.slideIds.filter((id) => !byId.get(id)?.sets.includes(draft.resultSetId)).length,
+      count: group.slideIds.filter(
+        (id) => draft.slideIds.includes(id) && !byId.get(id)?.sets.includes(draft.resultSetId),
+      ).length,
     }))
     .filter((item) => item.count > 0);
   return (
@@ -207,60 +209,7 @@ export function SlidesStep({ draft, data, update, errors, onTemplate, openModal 
         title={t`Slides`}
         sub={annotate ? annotateSlideLine(sum, withResult, short) : slideLine(sum, short)}
       >
-        <div id={fieldId("groups")} tabIndex={-1} className="grid gap-0.5 outline-none">
-          {data.groups.map((group) => (
-            <CheckRow
-              key={group.key}
-              className="min-h-11"
-              label={group.title}
-              checked={Boolean(draft.groups[group.key])}
-              onChange={(checked) =>
-                update((current) => ({
-                  ...current,
-                  groups: { ...current.groups, [group.key]: checked },
-                  touched: { ...current.touched, groups: true, rset: true },
-                }))
-              }
-              end={group.slideIds.length === 1 ? "1 slide" : `${group.slideIds.length} slides`}
-            >
-              <SlideThumb slideId={group.slideIds[0]} file={group.title} />
-              <RowText title={group.title} sub={group.sub} />
-            </CheckRow>
-          ))}
-          {draft.extraSlides.map((id) => {
-            const slide = byId.get(id);
-            if (!slide) return null;
-            return (
-              <div
-                key={id}
-                className="grid min-h-11 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 pl-7"
-              >
-                <span className="flex min-w-0 items-center gap-2.5">
-                  <SlideThumb slideId={id} file={slide.name} />
-                  <RowText
-                    title={slide.name}
-                    sub={t`${slide.caseLabel ? `Case ${slide.caseLabel}` : t`Loose`} · added`}
-                  />
-                </span>
-                <SetTags data={data} ids={slide.sets} />
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label={t`Remove ${slide.name}`}
-                  onClick={() =>
-                    update((current) => ({
-                      ...current,
-                      extraSlides: current.extraSlides.filter((other) => other !== id),
-                      touched: { ...current.touched, groups: true },
-                    }))
-                  }
-                >
-                  <Icon name="close" />
-                </Button>
-              </div>
-            );
-          })}
-        </div>
+        <SlidePicker draft={draft} data={data} update={update} short={short} />
         <div className="flex gap-2">
           <Button size="sm" onClick={() => openModal("addslides")}>
             <Icon name="slides" />

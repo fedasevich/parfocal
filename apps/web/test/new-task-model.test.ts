@@ -8,13 +8,16 @@ import {
   decisionKindsFor,
   displaySummary,
   estimateText,
+  groupState,
   initialDraft,
   issues,
   mappingOk,
   mappingText,
   type Preset,
+  pickedSlides,
   plural,
   preselectedTemplate,
+  restoreDraft,
   sceneDraft,
   scopePhrase,
   sendLabel,
@@ -27,6 +30,7 @@ import {
   taskNameFor,
   taskScenes,
   templateChanges,
+  withSlides,
 } from "../src/screens/new-task/model.ts";
 
 const display: Preset["display"] = {
@@ -91,7 +95,6 @@ const data: TaskData = {
     },
     { key: "loose", title: "Loose slides", sub: "", slideIds: ["t102", "t105", "t110"] },
   ],
-  pool: ["t088"],
   resultSets: [
     {
       id: "cam",
@@ -491,4 +494,77 @@ test("the decision questions of a drawn review speak of the outline, not the AI"
 test("a count is singular for one slide", () => {
   assert.equal(plural(1, "slide"), "1 slide");
   assert.equal(plural(2, "slide"), "2 slides");
+});
+
+const group = (key: string) => {
+  const found = data.groups.find((candidate) => candidate.key === key);
+  assert.ok(found);
+  return found;
+};
+
+test("the default draft picks every slide of every group and nothing else", () => {
+  const draft = initialDraft(data);
+  assert.equal(draft.slideIds.length, 12);
+  assert.equal(draft.slideIds.includes("t088"), false);
+  assert.equal(pickedSlides(draft, data).length, 12);
+});
+
+test("a group is ticked, partial or unticked from the picked slides alone", () => {
+  const draft = initialDraft(data);
+  const loose = group("loose");
+  assert.equal(groupState(draft, loose), "all");
+  const two = { ...draft, slideIds: withSlides(draft.slideIds, ["t105"], false) };
+  assert.equal(groupState(two, loose), "some");
+  const none = { ...draft, slideIds: withSlides(draft.slideIds, loose.slideIds, false) };
+  assert.equal(groupState(none, loose), "none");
+});
+
+test("picking two of three loose slides keeps exactly those two", () => {
+  const draft = { ...initialDraft(data), slideIds: ["t102", "t110"] };
+  assert.deepEqual(
+    pickedSlides(draft, data).map((slide) => slide.id),
+    ["t102", "t110"],
+  );
+  assert.equal(groupState(draft, group("loose")), "some");
+});
+
+test("withSlides adds without repeating and removes only the named slides", () => {
+  assert.deepEqual(withSlides(["a1"], ["a1", "a2", "a2"], true), ["a1", "a2"]);
+  assert.deepEqual(withSlides(["a1", "a2", "t088"], ["a1", "a2"], false), ["t088"]);
+});
+
+test("a slide outside every group counts once and carries its own label", () => {
+  const draft = { ...initialDraft(data), slideIds: ["t088", "t088", "a1"] };
+  const picked = pickedSlides(draft, data);
+  assert.deepEqual(
+    picked.map((slide) => slide.id),
+    ["a1", "t088"],
+  );
+  assert.equal(picked[0]?.group, "Case S26-04812");
+  assert.equal(picked[1]?.group, "Loose");
+});
+
+test("an old kept draft with groups and extra slides is read into one picked set", () => {
+  const { slideIds: _gone, ...rest } = initialDraft(data);
+  const saved = {
+    ...rest,
+    groups: { "S26-04812": true, "S26-04769": false, loose: true },
+    extraSlides: ["t088", "a1", "gone"],
+  };
+  const restored = restoreDraft(saved, data);
+  assert.deepEqual(restored.slideIds, ["a1", "a2", "a3", "t102", "t105", "t110", "t088"]);
+  assert.equal("groups" in restored, false);
+  assert.equal("extraSlides" in restored, false);
+  assert.equal(restored.name, rest.name);
+});
+
+test("an old draft without a group entry keeps that group ticked", () => {
+  const { slideIds: _gone, ...rest } = initialDraft(data);
+  const restored = restoreDraft({ ...rest, groups: { loose: false }, extraSlides: [] }, data);
+  assert.equal(restored.slideIds.length, 9);
+});
+
+test("a new draft is read back as it was and drops slides that no longer exist", () => {
+  const draft = { ...initialDraft(data), slideIds: ["a1", "t088", "zz", "a1"] };
+  assert.deepEqual(restoreDraft(draft, data).slideIds, ["a1", "t088"]);
 });

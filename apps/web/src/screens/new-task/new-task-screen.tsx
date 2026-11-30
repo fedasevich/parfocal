@@ -39,6 +39,7 @@ import {
   perSlideOn,
   plural,
   reminderChoices,
+  restoreDraft,
   type StepKey,
   sceneDraft,
   sceneStep,
@@ -55,9 +56,10 @@ import {
   templateOf,
   touchStep,
   whoReviews,
+  withSlides,
 } from "./model.ts";
 import { fieldId } from "./parts.tsx";
-import { prefilledDraft, type TaskPrefill } from "./prefill.ts";
+import { prefillApplied, prefilledDraft, type TaskPrefill } from "./prefill.ts";
 import { isDrawn } from "./result-sets.ts";
 import { ReviewersStep } from "./reviewers-step.tsx";
 import { SendStep, SentPanel } from "./send-step.tsx";
@@ -223,6 +225,7 @@ function NewTaskFlow({
     draft: keep ? initialDraft(data) : sceneDraft(data, scene),
     at: step === undefined || step === "sent" ? undefined : stepKeys.indexOf(step),
     keep,
+    restore: (saved) => restoreDraft(saved, data),
   });
   const { draft, setDraft, forget } = flow;
   const [focus, setFocus] = useState<{ field: string; move: boolean } | null>(() => {
@@ -264,8 +267,10 @@ function NewTaskFlow({
   }, [prefill, owner, data, setDraft]);
 
   useEffect(() => {
-    if (prefill !== undefined && draft.extraSlides.includes(prefill.slideId)) onPrefilled?.();
-  }, [prefill, draft.extraSlides, onPrefilled]);
+    if (prefill !== undefined && owner !== undefined && prefillApplied(draft, data, prefill)) {
+      onPrefilled?.();
+    }
+  }, [prefill, owner, draft, data, onPrefilled]);
 
   useEffect(() => {
     if (page === "sent") forget();
@@ -558,7 +563,7 @@ function NewTaskFlow({
           onAdd={(ids) => {
             setDraft((current) => ({
               ...current,
-              extraSlides: [...current.extraSlides, ...ids],
+              slideIds: withSlides(current.slideIds, ids, true),
               touched: { ...current.touched, groups: true },
             }));
             onNavigate({ step: page, modal: undefined });

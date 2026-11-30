@@ -427,8 +427,8 @@ msgstr "{0} · {1} GB · 40x"
 msgid "{0} · {1}, {2} left out"
 msgstr "{0} · {1}, {2} left out"
 
-#. placeholder {0}: slide.caseLabel ? `Case ${slide.caseLabel}` : t`Loose`
-#: src/screens/new-task/steps.tsx
+#. placeholder {0}: whereOf(slide)
+#: src/screens/new-task/slide-picker.tsx
 msgid "{0} · added"
 msgstr "{0} · added"
 
@@ -1496,6 +1496,11 @@ msgstr "{0} slides"
 msgid "{0} slides of {1} moved to {2}. Both are told by email."
 msgstr "{0} slides of {1} moved to {2}. Both are told by email."
 
+#. placeholder {0}: chosen.length
+#: src/screens/project/slides-tab.tsx
+msgid "{0} slides selected"
+msgstr "{0} slides selected"
+
 #. placeholder {0}: sample.slides
 #: src/screens/home/home-screen.tsx
 msgid "{0} slides with AI results, made for trying things out"
@@ -2060,6 +2065,11 @@ msgstr "{count} files saved to Downloads"
 #: src/screens/disagreements/adjudicator-view.tsx
 msgid "{count} object{0} · {1} decided"
 msgstr "{count} object{0} · {1} decided"
+
+#. placeholder {0}: group.slideIds.length
+#: src/screens/new-task/slide-picker.tsx
+msgid "{count} of {0} slides"
+msgstr "{count} of {0} slides"
 
 #: src/viewer/stage-review-objects.tsx
 msgid "{count} regions merged into {keeper}. The AI result is not changed."
@@ -2839,6 +2849,10 @@ msgstr "1 px"
 #: ../../packages/ui/src/components/display-panel.tsx
 msgid "1 setting"
 msgstr "1 setting"
+
+#: src/screens/project/slides-tab.tsx
+msgid "1 slide selected"
+msgstr "1 slide selected"
 
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "1 thread is still open."
@@ -5212,6 +5226,8 @@ msgstr "case {0}"
 
 #. placeholder {0}: group.label
 #. placeholder {0}: load.case.label
+#. placeholder {0}: slide.caseLabel
+#: src/screens/new-task/slide-picker.tsx
 #: src/screens/upload/live-wizard.tsx
 #: src/viewer/live-slides-popover.tsx
 msgid "Case {0}"
@@ -5840,6 +5856,8 @@ msgstr "Classes of new projects"
 #: ../../packages/ui/src/components/shortcut-editor.tsx
 #: src/screens/developer/developer-screen.tsx
 #: src/screens/disagreements/queue-screen.tsx
+#: src/screens/new-task/slide-picker.tsx
+#: src/screens/project/slides-tab.tsx
 #: src/screens/upload/formats-drawer.tsx
 #: src/viewer/compare-panes.tsx
 msgid "Clear"
@@ -8415,7 +8433,12 @@ msgstr "Final report, version 1"
 msgid "Find a {0}"
 msgstr "Find a {0}"
 
+#: src/screens/new-task/slide-picker.tsx
+msgid "Find a slide in the task"
+msgstr "Find a slide in the task"
+
 #: src/screens/new-task/modals.tsx
+#: src/screens/new-task/slide-picker.tsx
 msgid "Find a slide or case"
 msgstr "Find a slide or case"
 
@@ -10818,7 +10841,7 @@ msgid "loose"
 msgstr "loose"
 
 #: src/screens/new-task/modals.tsx
-#: src/screens/new-task/steps.tsx
+#: src/screens/new-task/slide-picker.tsx
 msgid "Loose"
 msgstr "Loose"
 
@@ -11813,6 +11836,7 @@ msgid "No {setName} result on {slideShort} yet."
 msgstr "No {setName} result on {slideShort} yet."
 
 #: src/screens/new-task/modals.tsx
+#: src/screens/new-task/slide-picker.tsx
 msgid "no {short}"
 msgstr "no {short}"
 
@@ -12655,6 +12679,11 @@ msgstr "Nothing marked {0} on this slide."
 #: src/screens/new-task/modals.tsx
 msgid "Nothing matches \"{0}"
 msgstr "Nothing matches \"{0}"
+
+#. placeholder {0}: query.trim()
+#: src/screens/new-task/slide-picker.tsx
+msgid "Nothing matches \"{0}\"."
+msgstr "Nothing matches \"{0}\"."
 
 #: ../../packages/ui/src/components/settings-dialog.tsx
 msgid "Nothing matches \"{query}\""
@@ -15087,7 +15116,7 @@ msgstr "Remove"
 #: ../../packages/ui/src/components/token-field.tsx
 #: src/measure/measurement-list.tsx
 #: src/screens/admin/people-menu.tsx
-#: src/screens/new-task/steps.tsx
+#: src/screens/new-task/slide-picker.tsx
 #: src/screens/upload/case-upload-drawer.tsx
 msgid "Remove {0}"
 msgstr "Remove {0}"
@@ -16599,9 +16628,22 @@ msgstr "Segmentation model"
 msgid "Select"
 msgstr "Select"
 
+#. placeholder {0}: slideTitle(slide)
+#: src/screens/project/slides-tab.tsx
+msgid "Select {0}"
+msgstr "Select {0}"
+
 #: ../../packages/ui/src/components/disagreements.tsx
 msgid "Select {object} on {slide}"
 msgstr "Select {object} on {slide}"
+
+#: src/screens/new-task/slide-picker.tsx
+msgid "Select all"
+msgstr "Select all"
+
+#: src/screens/project/slides-tab.tsx
+msgid "Select all shown slides"
+msgstr "Select all shown slides"
 
 #: src/annotations/layers-tree.tsx
 msgid "Select and show it"
@@ -16623,6 +16665,10 @@ msgstr "selected"
 #: src/viewer/annotate-task-panel.tsx
 msgid "Selected cells"
 msgstr "Selected cells"
+
+#: src/screens/project/slides-tab.tsx
+msgid "Selected slides"
+msgstr "Selected slides"
 
 #: src/screens/developer/developer-screen.tsx
 msgid "Selection"
@@ -17143,6 +17189,11 @@ msgstr "Show the side panel,"
 #: src/shell/sidebar-toggle.tsx
 msgid "Show the sidebar"
 msgstr "Show the sidebar"
+
+#. placeholder {0}: group.title
+#: src/screens/new-task/slide-picker.tsx
+msgid "Show the slides of {0}"
+msgstr "Show the slides of {0}"
 
 #: ../../packages/ui/src/components/analysis-cards.tsx
 msgid "Show the staging card"
@@ -18040,6 +18091,10 @@ msgstr "Start {0}"
 #: src/screens/clinical-report/report-screen.tsx
 msgid "Start a draft to fill in the findings. Nothing is created until you do."
 msgstr "Start a draft to fill in the findings. Nothing is created until you do."
+
+#: src/screens/project/slides-tab.tsx
+msgid "Start a review task"
+msgstr "Start a review task"
 
 #: src/viewer/start-task-with-slide.tsx
 msgid "Start a task with this slide"
@@ -19826,6 +19881,10 @@ msgstr "The slide, its objects and the decision panel do not fit on a phone scre
 #: src/screens/jobs/run-model-window.tsx
 msgid "The slides without results are picked for you."
 msgstr "The slides without results are picked for you."
+
+#: src/screens/jobs/run-model-window.tsx
+msgid "The slides you chose are picked."
+msgstr "The slides you chose are picked."
 
 #: ../../packages/ui/src/components/viewer-notices.tsx
 msgid "The solid blue outline is yours. Theirs is deleted."

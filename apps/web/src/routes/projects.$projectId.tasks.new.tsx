@@ -14,13 +14,19 @@ function NewReviewTask() {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const prefill = useMemo(
-    () => taskPrefillOf({ slide: search.slide, resultSet: search.resultSet }),
-    [search.slide, search.resultSet],
+    () =>
+      taskPrefillOf({ slide: search.slide, slides: search.slides, resultSet: search.resultSet }),
+    [search.slide, search.slides, search.resultSet],
   );
   const onPrefilled = useCallback(
     () =>
       void navigate({
-        search: (previous) => ({ ...previous, slide: undefined, resultSet: undefined }),
+        search: (previous) => ({
+          ...previous,
+          slide: undefined,
+          slides: undefined,
+          resultSet: undefined,
+        }),
         replace: true,
       }),
     [navigate],

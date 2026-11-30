@@ -1,6 +1,6 @@
 # Decisions waiting for the owner
 
-Last updated: 2026-11-29
+Last updated: 2026-11-30
 
 This file holds only what is open. Everything you have answered is in [decisions-answered.md](decisions-answered.md), newest first.
 
@@ -24,6 +24,17 @@ PROTO-221 (a slide with no stated scale gets one before the typer and Smart sele
 
 - **A. Keep it assumed and labelled**, as built. The typer toast and the Smart select chip say the scale is assumed, nothing guesses further, and the task's deployed check reads the label instead of a better foreground share.
 - B. Borrow the scale from a slide in the same workspace with the same width, height and pixels, stated as the source, so CMU-1.tiff types like CMU-1.svs. It adds a pixel comparison at ingest and can pick the wrong twin if two scans share dimensions.
+- Other.
+
+Your choice:
+
+### 189. What the Slides step of a new task picks when it opens from the project page
+
+You asked on 2026-11-30 to pick only particular slides for a review task. PROTO-241 (the Slides step picks single slides) adds per-slide rows, search, Select all and Clear, and PROTO-242 (the Slides tab selects slides and starts a task with them) adds selection on the Slides tab. Fable advised on both. What remains is what the form picks at first.
+
+- **A. Every slide with results, as today**, now easy to narrow with Clear. Reviewing everything is the common case.
+- B. Nothing, so you pick each slide on purpose.
+- C. Only slides not yet in any review task.
 - Other.
 
 Your choice:
