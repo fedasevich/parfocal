@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { expect, type Page, test } from "./a11y.ts";
 
 const p07 = "00000000-0000-4000-8003-000000000007";
+const samSet = "00000000-0000-4000-8006-000000000002";
 const a1 = "00000000-0000-4000-8005-000000000001";
 
 async function saved(page: Page, testId: string) {
@@ -48,4 +49,25 @@ test("Download in the viewer saves the CSV of a result set", async ({ page }) =>
   const table = await saved(page, "result-set-download-csv");
   expect(table.name).toMatch(/\.csv$/);
   await expect(page.getByText(`Saved ${table.name}`)).toBeVisible();
+});
+
+test("Download offers the heatmap PNG for a set that has cells and a stored heatmap", async ({
+  page,
+}) => {
+  await page.addInitScript((id) => {
+    (window as unknown as { __parfocalFake: unknown }).__parfocalFake = {
+      heatmaps: {
+        [id]: {
+          facts: { width: 2, height: 2, level: 0, downsample: 100, mpp: null, tissue_share: 0.9 },
+          grid: [0, 10, 20, 30],
+        },
+      },
+    };
+  }, samSet);
+  await page.goto(`/projects/${p07}?tab=slides&sets=${a1}`);
+  const list = page.getByTestId("result-sets");
+  await list.getByRole("button", { name: /^Download PathoSAM/ }).click();
+  await expect(page.getByTestId("result-set-download-png")).toBeVisible();
+  const picture = await saved(page, "result-set-download-png");
+  expect(picture.name).toMatch(/\.png$/);
 });
