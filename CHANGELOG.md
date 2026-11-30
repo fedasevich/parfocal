@@ -2,6 +2,19 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.79.0 (2026-11-30)
+
+### Features
+
+- PROTO-250: Turn any compare pane by a typed angle, alone or together
+- PROTO-248: Drag the whole slide row as the preview and dim the moving row
+
+### Docs
+
+- PROTO-248: Tick the slide drag preview after the deployed check on v0.77.5
+- NAV-011: Log the v0.78.0 deploy
+- PROTO-248: Log the check of the other drags in the app
+
 ## v0.78.0 (2026-11-30)
 
 ### Features
