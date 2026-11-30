@@ -175,6 +175,7 @@ function GuardedViewer({
   const loaded = useCaseLoad(projectId, slideId, task);
   const [percent, setPercent] = useState<number | null>(null);
   const [peek, setPeek] = useState(false);
+  const [shownSetIds, setShownSetIds] = useState<readonly string[]>([]);
   const [openFailed, setOpenFailed] = useState(false);
   const { t } = useLingui();
   const [storage, setStorage] = useState<{ slideId: string; note: SlideStorageNote } | null>(null);
@@ -397,6 +398,7 @@ function GuardedViewer({
         reviewTaskId={reviewTask ?? undefined}
         focusObject={task === undefined ? object : undefined}
         chosenSetId={task === undefined ? setId : undefined}
+        onShownSets={setShownSetIds}
       />
       {reviewTask === null ? null : (
         <ReviewCommentObjects
@@ -610,6 +612,7 @@ function GuardedViewer({
           statusRef={setStatus}
           finishRef={setFinish}
           resultSetId={setId}
+          shownSetIds={shownSetIds}
           storage={
             <>
               <RemoteSlideTag note={storageNote} />

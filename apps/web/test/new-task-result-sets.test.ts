@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { ResultSet } from "@parfocal/api-client";
-import { shortDate } from "../src/screens/new-task/model.ts";
+import { detailOfChoice, shortDate } from "../src/screens/new-task/model.ts";
 import { groupResultSets, templateFor } from "../src/screens/new-task/result-sets.ts";
 
 const setOf = (id: string, slide: string, changes: Partial<ResultSet> = {}): ResultSet => ({
@@ -33,6 +33,20 @@ test("one result set per slide groups into one row that pins each slide to its o
   assert.equal(Object.keys(choices[0]?.slideSets ?? {}).length, 13);
   assert.equal(choices[0]?.slideSets["s7"], "r7");
   assert.equal(groupOf.get("r12"), "r0");
+});
+
+test("the choice shows the date of the set on the picked slide, not of an older set of the same name", () => {
+  const { choices } = groupResultSets([
+    setOf("old", "s1", { source: "run", created_at: "2026-11-28T09:00:00+01:00" }),
+    setOf("new", "s2", { source: "run", created_at: "2026-11-30T09:00:00+01:00" }),
+  ]);
+  const choice = choices[0];
+  assert.ok(choice);
+  assert.equal(choice.detail, "Run here 28 Nov");
+  assert.equal(detailOfChoice(choice, "s2"), "Run here 30 Nov");
+  assert.equal(detailOfChoice(choice, "s1"), "Run here 28 Nov");
+  assert.equal(detailOfChoice(choice, undefined), "Run here 28 Nov");
+  assert.equal(detailOfChoice(choice, "elsewhere"), "Run here 28 Nov");
 });
 
 test("a different model or version stays its own row", () => {

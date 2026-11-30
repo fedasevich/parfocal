@@ -647,6 +647,7 @@ type SetsProps = {
   retype?: CellRetype | null;
   focusObject?: string | undefined;
   chosenSetId?: string | undefined;
+  onShownSets?: ((ids: readonly string[]) => void) | undefined;
 };
 
 type CellFocus = { readonly number: number; readonly claim: () => boolean };
@@ -727,6 +728,7 @@ function SlideResultSets({
   retype = null,
   focusObject,
   chosenSetId,
+  onShownSets,
 }: SetsProps) {
   const claimed = useRef<string | null>(null);
   const number = cellNumberOf(focusObject);
@@ -752,6 +754,13 @@ function SlideResultSets({
     setToggled((before) =>
       new Map(before).set(id, !(before.get(id) ?? shownByDefault(chosen, id))),
     );
+  const shownKey = drawable
+    .filter((set) => isShown(set.id))
+    .map((set) => set.id)
+    .join(",");
+  useEffect(() => {
+    onShownSets?.(shownKey === "" ? [] : shownKey.split(","));
+  }, [shownKey, onShownSets]);
   return (
     <>
       {drawable.map((set) => (

@@ -20,11 +20,13 @@ import type { ReactNode } from "react";
 import {
   type Display,
   type Draft,
+  detailOfChoice,
   displaySummary,
   isAnnotate,
   type LockKey,
   lockKeys,
   missedKind,
+  pickedSlides,
   reminderChoices,
 } from "./model.ts";
 import { FieldNote, fieldId, GroupTitle, ToggleRow, Warn } from "./parts.tsx";
@@ -195,7 +197,9 @@ function DisplayZone({ draft, data, update, errors }: StepProps) {
     ...others.map((set) => ({
       key: set.key,
       title: set.label,
-      sub: set.detail.replace(/^Imported/, "imported").replace(/^Run here/, "run here"),
+      sub: detailOfChoice(set, pickedSlides(draft, data)[0]?.id)
+        .replace(/^Imported/, "imported")
+        .replace(/^Run here/, "run here"),
     })),
     { key: "rev", title: t`Your review`, sub: t`The reviewed layer, as the reviewer edits it` },
   ];

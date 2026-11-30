@@ -101,6 +101,19 @@ test("the result set on screen is the chosen one, else the first ready set with 
   assert.equal(resultSetOnScreen([], undefined), undefined);
 });
 
+test("the result set on screen follows the Display toggles when exactly one set is shown", () => {
+  const sets = [
+    { id: "r1", status: "ready" as const, region_count: 4 },
+    { id: "r2", status: "ready" as const, region_count: 0 },
+    { id: "r3", status: "importing" as const, region_count: 0 },
+  ];
+  assert.equal(resultSetOnScreen(sets, undefined, ["r2"]), "r2");
+  assert.equal(resultSetOnScreen(sets, undefined, ["r1", "r2"]), "r1");
+  assert.equal(resultSetOnScreen(sets, undefined, []), "r1");
+  assert.equal(resultSetOnScreen(sets, undefined, ["r3"]), "r1");
+  assert.equal(resultSetOnScreen(sets, "r1", ["r2"]), "r1");
+});
+
 test("the search params make a prefill only when a slide is given", () => {
   assert.deepEqual(taskPrefillOf({ slide: "a1", resultSet: "cam" }), {
     slideId: "a1",

@@ -147,6 +147,7 @@ type LiveTopBarProps = {
   finishRef?: ((node: HTMLElement | null) => void) | undefined;
   storage: ReactNode;
   resultSetId?: string | undefined;
+  shownSetIds?: readonly string[] | undefined;
 };
 
 function ReviewTopBar({ taskId, ...props }: LiveTopBarProps & { taskId: string }) {
@@ -184,6 +185,7 @@ function TopBar({
   finishRef,
   storage,
   resultSetId,
+  shownSetIds,
   review,
 }: LiveTopBarProps & { review: LiveReview | undefined }) {
   const { t } = useLingui();
@@ -336,7 +338,7 @@ function TopBar({
       <StartTaskWithSlide
         projectId={projectId}
         slideId={slideId}
-        resultSetId={resultSetOnScreen(load?.resultSets ?? [], resultSetId)}
+        resultSetId={resultSetOnScreen(load?.resultSets ?? [], resultSetId, shownSetIds)}
         inTask={task !== undefined}
       />
       {reportCaseId !== undefined ? (

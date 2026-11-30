@@ -45,9 +45,12 @@ export function setsOfTask<T extends Pick<ResultSet, "id">>(
 export function resultSetOnScreen(
   sets: readonly Pick<ResultSet, "id" | "status" | "region_count">[],
   chosenId: string | undefined,
+  shownIds?: readonly string[],
 ): string | undefined {
   const ready = sets.filter((set) => set.status === "ready");
-  return (
-    chosenAmong(ready, chosenId) ?? (ready.find((set) => set.region_count > 0) ?? ready[0])?.id
-  );
+  const chosen = chosenAmong(ready, chosenId);
+  if (chosen !== undefined) return chosen;
+  const shown = ready.filter((set) => shownIds?.includes(set.id));
+  if (shown.length === 1) return shown[0]?.id;
+  return (ready.find((set) => set.region_count > 0) ?? ready[0])?.id;
 }

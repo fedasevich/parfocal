@@ -10,6 +10,11 @@ const groupKeyOf = (set: ResultSet) =>
 export const namedWithVersion = (name: string, version: string) =>
   version === "" || name.includes(version) ? name.trim() : `${name} ${version}`.trim();
 
+const detailOfSet = (set: ResultSet) =>
+  set.source === "import"
+    ? `Imported ${shortDate(set.produced_at ?? set.created_at)} from ${set.source_file ?? "a file"}`
+    : `Run here ${shortDate(set.produced_at ?? set.created_at)}`;
+
 export type GroupedResultSets = {
   choices: ResultSetChoice[];
   groupOf: Map<string, string>;
@@ -27,16 +32,13 @@ export function groupResultSets(sets: readonly ResultSet[]): GroupedResultSets {
     for (const set of group) groupOf.set(set.id, first.id);
     const brand = first.name.split(" ")[0] ?? first.name;
     const version = first.model_version ?? "";
-    const date = shortDate(first.produced_at ?? first.created_at);
     return {
       id: first.id,
       key: resultSetKeys[index] ?? "sam",
       label: namedWithVersion(first.name, version),
       short: namedWithVersion(brand, version),
-      detail:
-        first.source === "import"
-          ? `Imported ${date} from ${first.source_file ?? "a file"}`
-          : `Run here ${date}`,
+      detail: detailOfSet(first),
+      details: Object.fromEntries(group.map((set) => [set.id, detailOfSet(set)])),
       slideSets: Object.fromEntries(group.map((set) => [set.slide_id, set.id])),
       objects: {
         regions: group.some((set) => set.region_count > 0),

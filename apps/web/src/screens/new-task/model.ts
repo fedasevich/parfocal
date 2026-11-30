@@ -170,9 +170,13 @@ export type ResultSetChoice = {
   label: string;
   short: string;
   detail: string;
+  details?: Record<string, string>;
   slideSets: Record<string, string>;
   objects: { regions: boolean; cells: boolean; zones: boolean };
 };
+
+export const detailOfChoice = (set: ResultSetChoice, slideId: string | undefined): string =>
+  (slideId === undefined ? undefined : set.details?.[set.slideSets[slideId] ?? ""]) ?? set.detail;
 
 export type Preset = {
   scope: ScopeKind[];

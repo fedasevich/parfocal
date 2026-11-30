@@ -21,6 +21,7 @@ import {
   applyTemplate,
   type DecisionKindKey,
   type Draft,
+  detailOfChoice,
   isAnnotate,
   isRetired,
   pickedSlides,
@@ -301,7 +302,7 @@ export function SlidesStep({ draft, data, update, errors, onTemplate, openModal 
                 .map((set) => ({
                   value: set.id,
                   title: set.label,
-                  sub: set.detail,
+                  sub: detailOfChoice(set, all[0]?.id),
                   end: t`on ${all.filter((slide) => slide.sets.includes(set.id)).length} of ${sum.all}`,
                 }))}
             />

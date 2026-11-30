@@ -31,6 +31,34 @@ test("Look outside a task offers Start a task with this slide, and the form open
   ).toHaveCount(1);
 });
 
+test("the form is filled in with the one result set the Display toggles leave shown", async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  await page.goto(`/projects/${p07}/slides/${a1}?as=DH`);
+  await expect(page.getByTestId("slide-stage")).toHaveAttribute("data-workspace", "look", {
+    timeout: 20_000,
+  });
+  await page.getByTestId("stage-inspector").getByRole("tab", { name: "Display" }).click();
+  const toggles = page.getByTestId("result-set-toggles");
+  const rows = toggles.getByTestId("result-set-toggle");
+  await expect(rows.first()).toBeVisible();
+  for (const row of await rows.all()) {
+    if ((await row.textContent())?.includes("PathoSAM")) continue;
+    const mark = row.getByRole("switch");
+    if ((await mark.getAttribute("aria-checked")) === "true") await mark.click();
+  }
+  await page.getByTestId("start-task-with-slide").click();
+  const flow = page.getByTestId("new-task");
+  await expect(flow).toBeVisible();
+  await flow.getByRole("button", { name: "Next" }).click();
+  await expect(
+    flow
+      .getByRole("radiogroup", { name: "Objects to check" })
+      .getByRole("radio", { name: /PathoSAM/, checked: true }),
+  ).toHaveCount(1);
+});
+
 test("inside a task the viewer top bar has no Start a task action", async ({ page }) => {
   await page.goto(`/projects/${p07}/slides/${a1}?task=${rt14}&mode=review&as=DH`);
   await expect(page.getByTestId("live-top-bar")).toBeVisible({ timeout: 20_000 });
