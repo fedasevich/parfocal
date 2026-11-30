@@ -129,7 +129,7 @@ test("P07's review tasks, classes, mappings and opinion form come from the scena
   const form = await getOpinionForm(p07.id);
   assert.deepEqual(
     (form.status === 200 ? form.data.questions : []).map((question) => question.kind),
-    ["scale", "choice", "yesno", "text"],
+    ["scale", "choice", "text"],
   );
 });
 

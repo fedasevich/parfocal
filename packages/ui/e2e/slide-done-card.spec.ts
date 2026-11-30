@@ -79,27 +79,20 @@ test("the form shows every option and marks every required question before anyth
   for (const name of ["None", "Missed tumor", "False tumor", "Wrong cell types", "Boundaries"]) {
     await expect(card(page).getByRole("button", { name })).toHaveAttribute("aria-pressed", "false");
   }
-  for (const name of ["Yes", "No"]) {
-    await expect(card(page).getByRole("radio", { name })).not.toBeChecked();
-  }
+  await expect(card(page).getByRole("radio", { name: "Yes" })).toHaveCount(0);
   const required = card(page).locator('[data-slot="required-mark"]');
-  await expect(required).toHaveCount(2);
+  await expect(required).toHaveCount(1);
   await expect(card(page).locator('[data-question="acceptable"]')).toContainText("Required");
-  await expect(card(page).locator('[data-question="sign_as_is"]')).toContainText("Required");
+  await expect(card(page).locator('[data-question="sign_as_is"]')).toHaveCount(0);
   await expect(card(page).locator('[data-question="main_error"]')).toContainText("Optional");
   const missing = card(page).locator('[data-slot="still-to-answer"]');
   await expect(missing).toContainText("Still to answer");
-  await expect(missing.locator("li")).toHaveText([
-    /Is the AI result acceptable for this slide\?/,
-    /Would you sign this without changes\?/,
-  ]);
+  await expect(missing.locator("li")).toHaveText([/Is the AI result acceptable for this slide\?/]);
 });
 
 test("answering the required questions empties the list of what is missing", async ({ page }) => {
   await open(page, "slide-done-form");
   await card(page).getByRole("radio", { name: "4 good" }).click();
-  await expect(card(page).locator('[data-slot="still-to-answer"] li')).toHaveCount(1);
-  await card(page).getByRole("radio", { name: "No" }).click();
   await expect(card(page).locator('[data-slot="still-to-answer"]')).toHaveCount(0);
 });
 

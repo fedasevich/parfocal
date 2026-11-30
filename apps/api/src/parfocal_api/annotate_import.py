@@ -246,7 +246,12 @@ async def import_shared_objects(
         AuditTarget.ANNOTATION,
         ids,
         tenant_id=row.tenant_id,
-        details={"file_name": upload.file_name, "task_id": str(task_id), "slide_id": str(slide_id)},
+        details={
+            "file_name": upload.file_name,
+            "task_id": str(task_id),
+            "slide_id": str(slide_id),
+            "project_id": str(row.project_id),
+        },
     )
     for item in made:
         await announce(connection, background, live, row, item.id)

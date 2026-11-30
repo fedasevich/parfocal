@@ -148,3 +148,41 @@ def test_a_reader_kept_blind_to_the_ai_gets_no_tumor_areas_in_the_estimate(
     }
     assert seen["first"] == "no-tumor-map"
     assert seen["owner"] != "no-tumor-map"
+
+
+def imported(database: str, lab: Lab, slide: uuid.UUID, with_heatmap: bool) -> str:
+    set_id = owner(
+        database,
+        "INSERT INTO result_sets (tenant_id, project_id, slide_id, name, source, status) "
+        f"VALUES ('{lab.tenant}', '{lab.project}', '{slide}', 'Tumor model', 'import', 'ready') "
+        "RETURNING id",
+    )[0][0]
+    if with_heatmap:
+        prefix = result_set_prefix(lab.tenant, slide, uuid.UUID(str(set_id)))
+        facts = {"width": 4, "height": 4, "object_key": f"{prefix}{HEATMAP_GRID}"}
+        put_object(f"{prefix}{HEATMAP_FACTS}", json.dumps(facts).encode())
+        put_object(f"{prefix}{HEATMAP_GRID}", gzip.compress(np.full(16, 255, np.uint8).tobytes()))
+    return str(set_id)
+
+
+def test_an_imported_tumor_result_with_a_heatmap_counts_as_a_tumor_map(
+    api: ApiAs, database: str, lab: Lab
+) -> None:
+    slide = lab.slides[0]
+    heatmap = imported(database, lab, slide, with_heatmap=True)
+    imported(database, lab, slide, with_heatmap=False)
+    runs = ok(cell_runs(api, lab, [slide]))
+    assert runs[0]["scope"]["tumor_areas"] == {"result_set_id": heatmap}
+
+
+def test_an_imported_result_without_a_heatmap_is_no_tumor_map(
+    api: ApiAs, database: str, lab: Lab
+) -> None:
+    slide = lab.slides[0]
+    imported(database, lab, slide, with_heatmap=False)
+    assert problem(cell_runs(api, lab, [slide])) == (409, "tumor-map-missing")
+    path = f"/api/projects/{lab.project}/models/pathosam-hovernext/estimates"
+    estimate = ok(
+        api(lab.people["owner"]).get(path, params={"slide_id": [str(slide)], "area": "tumor-areas"})
+    )[0]
+    assert estimate["unknown_because"] == "no-tumor-map"

@@ -5,7 +5,13 @@ import { Icon } from "@parfocal/ui/components/icon";
 import { Popover, PopoverContent, PopoverTrigger } from "@parfocal/ui/components/popover";
 import { lazyText } from "@parfocal/ui/lib/lazy-text";
 import { type ReactNode, useState } from "react";
-import { downloadExport } from "./download-export.ts";
+import {
+  dataZipName,
+  type FetchedExport,
+  fetchExport,
+  saveBlob,
+  zipExports,
+} from "./download-export.ts";
 
 const dataFiles = lazyText(() => [
   {
@@ -84,11 +90,12 @@ export async function saveExports(
   formats: string[],
   notify: (message: ReactNode) => void,
 ): Promise<boolean> {
-  const saved: string[] = [];
-  for (const format of formats) {
-    const name = await downloadExport(taskId, format);
-    if (name !== null) saved.push(name);
-  }
+  const fetched = await Promise.all(formats.map((format) => fetchExport(taskId, format)));
+  const files = fetched.filter((file): file is FetchedExport => file !== null);
+  const [first] = files;
+  if (files.length === 1 && first !== undefined) saveBlob(first.name, first.blob);
+  else if (files.length > 1) saveBlob(dataZipName, await zipExports(files));
+  const saved = files.map((file) => file.name);
   if (saved.length === formats.length) {
     const [only] = saved;
     const count = saved.length;

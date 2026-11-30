@@ -313,19 +313,12 @@ export const opinionQuestions = [
     kind: "choice" as const,
     options: ["None", "Missed tumor", "False tumor", "Wrong cell types", "Boundaries"],
   },
-  {
-    key: "sign_unchanged",
-    label: "Would you sign this without changes?",
-    kind: "yesno" as const,
-    required: true,
-  },
   { key: "comment", label: "Comment", kind: "text" as const, max_length: 2000 },
 ];
 
 export const lenkaOpinion: Record<string, string | number> = {
   acceptable: 4,
   main_error: "Boundaries",
-  sign_unchanged: "No",
   comment: "T2 boundary runs past the capsule fold. Cell types in Z1 are mostly right.",
 };
 

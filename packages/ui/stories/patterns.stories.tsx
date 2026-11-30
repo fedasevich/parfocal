@@ -449,18 +449,12 @@ const reviewForm: OpinionQuestion[] = [
     kind: "choice",
     options: ["None", "Missed tumor", "False tumor", "Wrong cell types", "Boundaries"],
   },
-  {
-    id: "sign_as_is",
-    question: "Would you sign this without changes?",
-    kind: "yesno",
-    required: true,
-  },
   { id: "comment", question: "Comment", kind: "text" },
 ];
 
 function ReviewForm({ width, picked }: { width: number; picked: boolean }) {
   const [answers, setAnswers] = React.useState<Record<string, string>>(
-    picked ? { acceptable: "4", sign_as_is: "No" } : {},
+    picked ? { acceptable: "4" } : {},
   );
   return (
     <div className="bg-chrome p-5" style={{ width }}>

@@ -2,6 +2,7 @@ import { Trans } from "@lingui/react/macro";
 import { Button } from "@parfocal/ui/components/button";
 import { Icon } from "@parfocal/ui/components/icon";
 import { Keycap } from "@parfocal/ui/components/keycap";
+import { SkeletonLine } from "@parfocal/ui/components/skeleton";
 import { useEffect } from "react";
 
 type NextSlideInfo = {
@@ -9,6 +10,7 @@ type NextSlideInfo = {
   eyebrow: string;
   name: string;
   meta: string;
+  loading?: boolean;
 };
 
 type SlideSubmittedDialogProps = {
@@ -76,10 +78,19 @@ function SlideSubmittedDialog({
             />
             <div className="grid gap-1">
               <span className="text-caption font-semibold text-fg-dim">{next.eyebrow}</span>
-              <b className="text-lead font-semibold" data-phi="">
-                {next.name}
-              </b>
-              <span className="text-body-sm text-fg-dim">{next.meta}</span>
+              {next.loading ? (
+                <div data-slot="next-slide-loading" className="grid gap-1">
+                  <SkeletonLine width="70%" className="text-lead" />
+                  <SkeletonLine width="50%" className="text-body-sm" />
+                </div>
+              ) : (
+                <>
+                  <b className="text-lead font-semibold" data-phi="">
+                    {next.name}
+                  </b>
+                  <span className="text-body-sm text-fg-dim">{next.meta}</span>
+                </>
+              )}
             </div>
           </div>
         ) : null}

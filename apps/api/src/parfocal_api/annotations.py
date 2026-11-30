@@ -382,7 +382,7 @@ async def audited(
         AuditTarget.ANNOTATION,
         ids,
         tenant_id=slide.tenant_id,
-        details={"slide_id": str(slide.id)}
+        details={"slide_id": str(slide.id), "project_id": str(slide.project_id)}
         | {
             key: str(value) if isinstance(value, uuid.UUID) else value
             for key, value in details.items()

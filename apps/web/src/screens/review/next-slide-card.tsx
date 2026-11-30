@@ -104,6 +104,7 @@ export function NextSlideCard({
           eyebrow: `Next · slide ${position + 1} of ${neighbours.total}`,
           name: `${next.label} · ${nextSlide?.stain ?? ""}${next.case_label ? ` · case ${next.case_label}` : ""}`,
           meta: `${regions} regions, ${cells} cells · about ${minutes} min`,
+          loading: nextObjects === undefined,
         };
   const seeDifferences = () => {
     const projectId = task?.project_id;

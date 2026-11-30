@@ -26,11 +26,10 @@ def test_answers_merge_as_a_draft_and_lock_on_submit(api: ApiAs, database: str) 
     assert [q["key"] for q in body["questions"]] == [
         "acceptable",
         "main_error",
-        "sign_as_is",
         "comment",
     ]
-    merged = save(api, r, "first", {"sign_as_is": True, "acceptable": None}).json()
-    assert merged["answers"] == {"main_error": "Boundaries", "sign_as_is": True}
+    merged = save(api, r, "first", {"comment": "Fold near T2", "acceptable": None}).json()
+    assert merged["answers"] == {"main_error": "Boundaries", "comment": "Fold near T2"}
     assert finished_submit(api(r.people["first"]), f"{r.base}").status_code == 200
     assert api(r.people["first"]).get(f"{r.base}/opinion").json()["draft"] is False
     locked = save(api, r, "first", {"acceptable": 3})
@@ -46,7 +45,7 @@ def test_answers_merge_as_a_draft_and_lock_on_submit(api: ApiAs, database: str) 
         {"acceptable": "4"},
         {"acceptable": True},
         {"main_error": "Nope"},
-        {"sign_as_is": "yes"},
+        {"comment": 5},
         {"comment": "x" * 2001},
         {"unknown": 1},
     ],

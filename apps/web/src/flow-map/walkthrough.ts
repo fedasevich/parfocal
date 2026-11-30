@@ -172,7 +172,7 @@ export const chapters: Chapter[] = [
       {
         screen: "guided",
         scene: "required",
-        text: "The Slide done card lists what blocks the submit: T3 is still open and two questions are not answered. Go to T3.",
+        text: "The Slide done card lists what blocks the submit: T3 is still open and one question is not answered. Go to T3.",
       },
       {
         screen: "guided",
@@ -182,12 +182,12 @@ export const chapters: Chapter[] = [
       {
         screen: "guided",
         scene: "done",
-        text: "Two questions are required. How acceptable is the AI result? Pick 4.",
+        text: "One question is required. How acceptable is the AI result? Pick 4, which is good. Step 5 means sign as is.",
       },
       {
         screen: "guided",
         scene: "done",
-        text: "Would you sign it without changes? No, the T2 boundary needs a fix. The other two questions are optional.",
+        text: "The main error type and the comment are optional. Pick Boundaries, since the T2 boundary needs a fix.",
       },
       {
         screen: "guided",

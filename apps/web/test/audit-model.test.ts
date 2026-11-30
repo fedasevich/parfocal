@@ -4,6 +4,7 @@ import {
   auditFileName,
   auditLabel,
   auditParams,
+  auditSlideRef,
   defaultAuditFilter,
   periodTitle,
 } from "../src/screens/admin/audit-model.ts";
@@ -38,6 +39,20 @@ test("actions read as sentences and unknown ones name their area", () => {
   assert.equal(auditLabel("tenant.session-policy-changed"), "Changed the lock times");
   assert.equal(auditLabel("project.emergency-access"), "Used emergency access");
   assert.equal(auditLabel("legal-hold.placed"), "Legal hold event");
+  assert.equal(auditLabel("annotation.created"), "Drew a shape");
+  assert.equal(auditLabel("annotation.changed"), "Changed a drawn shape");
+  assert.equal(auditLabel("annotation.deleted"), "Deleted a drawn shape");
+});
+
+test("a drawn shape event names its project and slide and nothing else carries one", () => {
+  const details = JSON.stringify({ slide_id: "s1", project_id: "p1", version: 2 });
+  assert.deepEqual(auditSlideRef({ action: "annotation.changed", details }), {
+    projectId: "p1",
+    slideId: "s1",
+  });
+  assert.equal(auditSlideRef({ action: "slide.opened", details }), null);
+  assert.equal(auditSlideRef({ action: "annotation.created", details: "not json" }), null);
+  assert.equal(auditSlideRef({ action: "annotation.created", details: "{}" }), null);
 });
 
 test("the export file is named by the day", () => {

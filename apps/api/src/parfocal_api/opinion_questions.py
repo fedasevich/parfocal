@@ -100,13 +100,6 @@ DEFAULT_QUESTIONS: list[Question] = [
         asked="aided",
         options=["None", "Missed tumor", "False tumor", "Wrong cell types", "Boundaries"],
     ),
-    YesNoQuestion(
-        kind="yesno",
-        key="sign_as_is",
-        label="Would you sign this without changes?",
-        quick=True,
-        asked="aided",
-    ),
     TextQuestion(kind="text", key="comment", label="Comment"),
 ]
 

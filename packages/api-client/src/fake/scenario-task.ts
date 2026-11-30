@@ -125,7 +125,6 @@ export const opinionForms: {
     questions: [
       { label: "Is the AI result acceptable for this slide?", kind: "scale", required: true },
       { label: "Main error type", kind: "choice", required: false },
-      { label: "Would you sign this without changes?", kind: "yesno", required: true },
       { label: "Comment", kind: "text", required: false },
     ],
   },
