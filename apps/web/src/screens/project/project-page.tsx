@@ -31,6 +31,7 @@ import { useFormat } from "../../format.ts";
 import { usePageTitleDetail } from "../../shell/page-title.ts";
 import { readDropped } from "../../upload/drop.ts";
 import { dropStore } from "../../upload/drop-store.ts";
+import { useCanStartTask } from "../../viewer/start-task-with-slide.tsx";
 import { markTried } from "../home/getting-started.ts";
 import { okData } from "../placeholder.tsx";
 import { usePeople } from "./people.ts";
@@ -96,6 +97,7 @@ export function ProjectPage({
   useListCases({ project_id: projectId }, slidesFirst);
   useListProjectResultSets(projectId, slidesFirst);
   const people = usePeople();
+  const mayStart = useCanStartTask(projectId, false);
   const navigate = useNavigate();
   const toast = useScreenToast();
   const movedFrom = view.movedFrom;
@@ -256,14 +258,16 @@ export function ProjectPage({
               <Icon name="folder" />
               <Trans>New case</Trans>
             </Button>
-            <Button
-              nativeButton={false}
-              data-tour="project-new-task"
-              render={<Link to="/projects/$projectId/tasks/new" params={{ projectId }} />}
-            >
-              <Icon name="users" />
-              <Trans>New review task</Trans>
-            </Button>
+            {mayStart ? (
+              <Button
+                nativeButton={false}
+                data-tour="project-new-task"
+                render={<Link to="/projects/$projectId/tasks/new" params={{ projectId }} />}
+              >
+                <Icon name="users" />
+                <Trans>New review task</Trans>
+              </Button>
+            ) : null}
             <DropdownMenu>
               <DropdownMenuTrigger
                 render={
@@ -273,14 +277,19 @@ export function ProjectPage({
                 }
               />
               <DropdownMenuContent align="end" className="w-65">
-                <DropdownMenuItem
-                  onClick={() =>
-                    void navigate({ to: "/projects/$projectId/run-model", params: { projectId } })
-                  }
-                >
-                  <Icon name="smart" />
-                  <Trans>Run a model</Trans>
-                </DropdownMenuItem>
+                {mayStart ? (
+                  <DropdownMenuItem
+                    onClick={() =>
+                      void navigate({
+                        to: "/projects/$projectId/run-model",
+                        params: { projectId },
+                      })
+                    }
+                  >
+                    <Icon name="smart" />
+                    <Trans>Run a model</Trans>
+                  </DropdownMenuItem>
+                ) : null}
                 <DropdownMenuItem
                   onClick={() =>
                     void navigate({

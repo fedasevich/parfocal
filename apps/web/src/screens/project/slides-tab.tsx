@@ -586,6 +586,7 @@ function SlideRow({
   onDragEnd: () => void;
 }) {
   const { t } = useLingui();
+  const mayStart = useCanStartTask(project.id, false);
 
   const navigate = useNavigate();
   const people = usePeople();
@@ -695,15 +696,17 @@ function SlideRow({
               <span>
                 <Trans>No results yet</Trans>
               </span>
-              <Link
-                to="/projects/$projectId/run-model"
-                params={{ projectId: project.id }}
-                search={{ slides: [slide.id] }}
-                onClick={(event) => event.stopPropagation()}
-                className="inline-flex min-h-6 items-center font-medium text-accent hover:underline"
-              >
-                <Trans>Run a model</Trans>
-              </Link>
+              {mayStart ? (
+                <Link
+                  to="/projects/$projectId/run-model"
+                  params={{ projectId: project.id }}
+                  search={{ slides: [slide.id] }}
+                  onClick={(event) => event.stopPropagation()}
+                  className="inline-flex min-h-6 items-center font-medium text-accent hover:underline"
+                >
+                  <Trans>Run a model</Trans>
+                </Link>
+              ) : null}
             </span>
           )}
         </TableCell>
@@ -801,6 +804,7 @@ function ResultSetCounts({ set }: { set: ResultSet }) {
 
 function ResultSetDetail({ project, slide }: { project: Project; slide: ProjectSlide }) {
   const { t } = useLingui();
+  const mayStart = useCanStartTask(project.id, false);
 
   const sets = okData(useListSlideResultSets(slide.id).data) ?? [];
   const people = usePeople();
@@ -883,16 +887,18 @@ function ResultSetDetail({ project, slide }: { project: Project; slide: ProjectS
               <Icon name="upload" />
               <Trans>Upload a file</Trans>
             </Button>
-            <Button
-              size="sm"
-              nativeButton={false}
-              render={
-                <Link to="/projects/$projectId/run-model" params={{ projectId: project.id }} />
-              }
-            >
-              <Icon name="smart" />
-              <Trans>Run a model</Trans>
-            </Button>
+            {mayStart ? (
+              <Button
+                size="sm"
+                nativeButton={false}
+                render={
+                  <Link to="/projects/$projectId/run-model" params={{ projectId: project.id }} />
+                }
+              >
+                <Icon name="smart" />
+                <Trans>Run a model</Trans>
+              </Button>
+            ) : null}
           </div>
         </div>
         {deleting ? (
