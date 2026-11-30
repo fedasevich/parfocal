@@ -46,6 +46,8 @@ test("a slide with no pixel size shows the bar with relative zoom steps and brig
   await expect(bar.locator('[data-part="scale"]')).toHaveCount(0);
   await bar.hover();
   await expect(bar).toHaveAttribute("data-open", "true");
+  await expect(bar.locator('[data-part="readout"]')).toHaveCount(0);
+  await expect(bar).not.toContainText("µm/px");
   await expect(bar.getByRole("button", { name: /×$/ })).toHaveCount(0);
   await expect(bar.getByRole("button", { name: "25%", exact: true })).toBeVisible();
   await bar.getByRole("button", { name: "200%", exact: true }).click();
@@ -70,4 +72,5 @@ test("a slide with a pixel size keeps the objective bar", async ({ page }) => {
   await expect(bar).not.toHaveAttribute("data-relative", /.*/);
   await expect(bar).toHaveAttribute("aria-label", /^Magnification \d/);
   await expect(bar.locator('[data-part="scale"]')).toHaveCount(1);
+  await expect(bar.locator('[data-part="readout"]')).toHaveCount(1);
 });
