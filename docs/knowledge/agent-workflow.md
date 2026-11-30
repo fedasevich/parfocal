@@ -40,25 +40,28 @@ Name a group of tasks by its epic or purpose ("the PROTO screen tasks") instead 
 ## Subagents
 
 - One task per fresh subagent, using `.claude/agents/task-runner.md`. Pass a different model when the table below says so. Never fork the main session for task work, because a fork carries its whole context.
-- At most two task agents alive at once. Short read-only Haiku reviews may run about six.
-- Aim for about 120 turns, and let the agent finish its task. The owner prefers one agent finishing over leftovers split into new tasks (2026-11-24). An agent hands back unfinished, with a claim `note:` naming the next step, only when something outside its reach blocks it.
+- One task agent alive at a time since the owner moved to the Pro plan (2026-11-30). Short read-only Haiku reviews may run two at once.
+- Keep turns few by batching, and let the agent finish its task, across a 5-hour reset if needed. The owner prefers one agent finishing over leftovers split into new tasks (2026-11-24). An agent hands back unfinished, with a claim `note:` naming the next step, only when something outside its reach blocks it.
 - An agent sends independent reads and searches as several tool calls in one message. In the sessions of 2026-11-19 to 2026-11-23, 85% of subagent turns made a single call, and every turn re-reads the whole context.
 - Keep absolute paths out of a brief. An agent that copies one into `cd path && ...` is refused by the worktree guard, which happened 126 times in those sessions.
 - The main session only picks tasks, spawns, relays questions and merges. End it after one epic or about three tasks and start fresh.
 
 | Work | Model |
 |---|---|
-| Routine UI, tests for existing code | Sonnet, medium effort |
+| Routine UI, routine backend, tests for existing code | Sonnet, medium effort, the task-runner default |
 | ADRs, research checks, backend design, security, tricky bugs | Opus |
 | Board moves, index rows, log lines, simple doc edits | Haiku |
 | Second opinion | Fable, once before starting and once before hand-back, never per turn |
 
 ## Plan usage limits
 
-The owner's Claude plan has a 5-hour and a weekly limit. The status line records both in `~/.claude/usage/latest.json`, and `scripts/guard_usage.py` runs as a hook in this project after every prompt and tool call.
+The owner's Claude plan is Pro since 2026-11-30, with a 5-hour and a weekly limit, and one turn with a large context can use about half a percent of the 5-hour limit. `scripts/guard_usage.py` runs as a hook in this project after every prompt and tool call and reads `~/.claude/usage/latest.json`.
 
-- Run `python3 scripts/guard_usage.py` before spawning agents or starting a long task to see both limits and any override.
-- At 80% the hook asks for cheap actions. At 90% finish the current step, start nothing new and record the next step. At 95% stop: note where you stopped with `board.py note`, commit and push only green work, tell the owner and end the turn.
+- The desktop app runs no status line, so the hook records a reading itself whenever an agent calls `mcp__ccd_session_mgmt__get_usage`. When the reading is over 5 minutes old, or 2 minutes once usage passes 70%, the hook asks for that call. A CLI session's status line still records readings too. A reading whose window has reset counts as 0%.
+- Run `python3 scripts/guard_usage.py` before spawning an agent or starting a long task to see both limits and any override.
+- At 70% the hook asks for cheap actions. At 85% finish the current step, start no new task and write the next step down.
+- At 92% of the 5-hour limit, with the weekly limit below 92%, the task pauses instead of stopping, so one big task can use the end of one window and the start of the next. A subagent commits its work in progress on its own branch and hands back with the first line `PAUSED for usage until HH:MM` and the next step. The main session runs `python3 scripts/guard_usage.py wait` in the background, which exits a minute after the reset, ends its turn, and when the wait exits calls `get_usage` and goes on, resuming a paused agent with SendMessage so it keeps its context. Waiting costs no usage.
+- At 92% of the weekly limit stop, because no wait helps: note where you stopped with `board.py note`, commit and push only green work, tell the owner and end the turn.
 - Only the owner turns on the override, by typing `! python3 scripts/guard_usage.py override [hours]` in the prompt. Without a number of hours it lasts until the 5-hour window resets, and `off` ends it. A hook blocks agents from running it or writing the override file, so never try to get around that. The override file lives in the main checkout's `.claude/`, so `guard_usage.py` inside an agent's worktree always prints "No override". Agents in a run with the override on check usage with `cd <main checkout> && python3 scripts/guard_usage.py`, and the lead's prompt says so.
 
 ## Picking the next task
@@ -78,8 +81,8 @@ The way the owner runs a batch of tasks, used for the overnight run of 2026-11-0
 
 How many agents and which model:
 
-- Fable has its own limit, separate from the plan limits the status line shows, and the owner keeps it mostly for advising. Give a task to a Fable agent only when it is truly heavy and the choice of model makes a real difference, such as a new slide format reader, renderer or performance work, a security design or a red CI with no clear cause. Routine frontend tasks (`apps/web`, `packages/ui`) go to Sonnet with high effort, other backend tasks to Opus with medium effort, and small mechanical follow-ups, such as applying an answered decision to one file, go to Sonnet.
-- Two agents at a time by default. When the owner asks to use up a limit, run five at once until the window the owner names reaches 95%, such as "until 95% of the 5-hour window" (owner, 2026-11-14). Otherwise go back to two as soon as the 5-hour usage climbs faster than about 5% per merged task, or passes 60%.
+- Fable has its own limit, separate from the plan limits the status line shows, and the owner keeps it mostly for advising. Give a task to a Fable agent only when it is truly heavy and the choice of model makes a real difference, such as a new slide format reader, renderer or performance work, a security design or a red CI with no clear cause. On the Pro plan `get_usage` shows no separate Fable window, so check it before any Fable use and skip Fable if it would spend the shared limit. Routine frontend and backend tasks go to Sonnet, design-heavy backend tasks to Opus with medium effort, and small mechanical follow-ups, such as applying an answered decision to one file, go to Sonnet.
+- One agent at a time on the Pro plan (owner, 2026-11-30). When the owner asks to use up a limit, run two at once until the window the owner names reaches 92%, and go back to one as soon as the 5-hour usage passes 60%. A run of tasks spans 5-hour windows by the pause in [Plan usage limits](#plan-usage-limits) rather than by more agents.
 - In such a run prefer tasks that close an epic or a milestone: run `board.py counts` and pick the last open tasks of the nearest complete epics.
 - Remove finished worktrees. A merged agent worktree is dead weight of 1 to 3 GB, and deleting many at once makes WebStorm and fseventsd use several cores, so prune after every push rather than in one big batch. Pause the agents' test runs while a large cleanup runs. Branches stay, so a removed worktree can be recreated with `git worktree add`.
 - At most one task that adds a migration runs at a time. Never run two tasks that touch the same screen or fake API store, such as the bell and mentions, at once. Hold the second until the first merges.
@@ -89,7 +92,7 @@ How many agents and which model:
 Stopping:
 
 - When the owner names a stop time, such as "stop by 2 am" so the next 5-hour window starts when they need it, start no new agent that cannot finish before it, merge what hands back, push and stop.
-- Otherwise follow [Plan usage limits](#plan-usage-limits). Agents stop starting at 80%. For a run that must go on past a reset, set a cron heartbeat after the reset and delete it when the run ends.
+- Otherwise follow [Plan usage limits](#plan-usage-limits). The lead starts no new agent past 70%. A task already running pauses at 92% and goes on after the reset, and the lead starts the next task only in the new window.
 
 The lead worktree and its scripts, in `scripts/lead/`:
 
