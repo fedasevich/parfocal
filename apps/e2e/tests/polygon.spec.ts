@@ -29,7 +29,7 @@ test("a researcher draws a polygon on a live slide, reloads, and PostGIS holds t
       `WHERE result_sets.slide_id = '${slideId}' AND result_objects.kind = 'region'`,
   );
 
-  await page.goto(`/projects/${projectId}/slides/${slideId}/live`);
+  await page.goto(`/projects/${projectId}/slides/${slideId}?mode=annotate`);
   const stage = page.getByTestId("slide-stage");
   await expect(stage).toHaveAttribute("data-state", "ready", { timeout: 20_000 });
   await expect(stage).toHaveAttribute("data-annotations", "loaded");

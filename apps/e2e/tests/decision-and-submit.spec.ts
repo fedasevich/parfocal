@@ -71,5 +71,5 @@ test("a reviewer decides on an AI region, submits, and the slide shows as submit
 
   await page.goto(`/projects/${projectId}?tab=slides`);
   await expect(page.getByRole("row", { name: /test_065/ })).toContainText("submitted");
-  await expect(page.getByRole("row", { name: /CMU-1\.tiff/ })).toContainText("assigned");
+  await expect(page.getByRole("row", { name: /CMU-1-JP2K-33005\.svs/ })).toContainText("assigned");
 });
