@@ -76,3 +76,52 @@ export function cellAt(
   });
   return best;
 }
+
+export type PickedRegion = {
+  readonly id: string;
+  readonly number: number;
+  readonly typeName: string | null;
+  readonly score: number | null;
+  readonly ring: readonly number[];
+};
+
+function ringArea(ring: readonly number[]): number {
+  let twice = 0;
+  const count = ring.length / 2;
+  for (let at = 0, back = count - 1; at < count; back = at, at += 1) {
+    twice +=
+      (ring[back * 2] ?? 0) * (ring[at * 2 + 1] ?? 0) -
+      (ring[at * 2] ?? 0) * (ring[back * 2 + 1] ?? 0);
+  }
+  return Math.abs(twice) / 2;
+}
+
+export function regionAt(
+  setId: string,
+  regions: readonly {
+    readonly number: number;
+    readonly class_index: number | null;
+    readonly score: number | null;
+    readonly outline: readonly number[];
+  }[],
+  paints: readonly (ClassPaint | undefined)[],
+  at: { readonly x: number; readonly y: number },
+): PickedRegion | null {
+  let best = null as PickedRegion | null;
+  let bestArea = Number.POSITIVE_INFINITY;
+  for (const region of regions) {
+    if (region.outline.length < 6) continue;
+    if (!inside(Float32Array.from(region.outline), at.x, at.y)) continue;
+    const area = ringArea(region.outline);
+    if (area >= bestArea) continue;
+    bestArea = area;
+    best = {
+      id: `${setId}:region:${region.number}`,
+      number: region.number,
+      typeName: region.class_index === null ? null : (paints[region.class_index]?.name ?? null),
+      score: region.score,
+      ring: [...region.outline],
+    };
+  }
+  return best;
+}

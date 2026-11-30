@@ -2,6 +2,33 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.76.0 (2026-11-30)
+
+### Features
+
+- PROTO-236: Open a slide outside a task in Look, with Run a model on its Objects tab
+- PROTO-233: Download a result set as GeoJSON, CSV or heatmap PNG
+- PROTO-233: Offer the heatmap only when a set has one and add Download to the viewer menu
+- PROTO-237: Offer Start a task with this slide in Look, with the slide and result set filled in
+- PROTO-238: Say that editing happens in a task when an AI cell or region is picked outside one
+
+### Docs
+
+- PROTO-233: Log and tick after merge
+- PROTO-236: Log and tick after merge
+- PROTO-228: Log the v0.75.0 deploy and crop backfill
+- PROTO-228: Log the v0.75.0 browser smoke
+- PROTO-237: Log and tick after merge
+- PROTO-226: Tick the tasks the deployed walk of v0.75.0 passed and add PROTO-240
+- PROTO-238: Log and tick after merge
+
+### Other
+
+- PROTO-237: Claim PROTO-237 for the parallel run
+- PROTO-237: Rebaseline the all code budget after the 2026-11-29 walkthrough fixes
+- PROTO-238: Claim PROTO-238 for the parallel run
+- PROTO-240: Claim PROTO-240 for the parallel run
+
 ## v0.75.0 (2026-11-29)
 
 ### Features

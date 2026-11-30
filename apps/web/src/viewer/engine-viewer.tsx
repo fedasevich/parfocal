@@ -391,6 +391,7 @@ function GuardedViewer({
         engine={session.engine}
         module={session.module}
         slideId={slideId}
+        projectId={projectId}
         inTask={task !== undefined}
         retype={retype}
         reviewTaskId={reviewTask ?? undefined}
