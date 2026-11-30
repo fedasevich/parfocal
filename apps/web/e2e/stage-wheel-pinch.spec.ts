@@ -8,7 +8,6 @@ const cellsSlide = "00000000-0000-4000-8005-000000000008";
 const floatingParts = [
   '[data-slot="magnification-bar"]',
   '[data-slot="smart-minimap"]',
-  '[data-testid="travel-minimap"]',
   '[data-slot="stage-tools"]',
   '[data-testid="cell-type-bar"]',
   '[data-testid="stage-cells-grid"]',

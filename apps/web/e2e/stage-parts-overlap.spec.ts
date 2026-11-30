@@ -13,7 +13,6 @@ const parts = [
   '[data-slot="stage-tools"]',
   '[data-slot="magnification-bar"]',
   '[data-slot="smart-minimap"]',
-  '[data-testid="travel-minimap"]',
   '[data-testid="cell-type-bar"]',
   '[data-testid="stage-cells-grid"]',
   '[data-testid="whole-slide-button"]',

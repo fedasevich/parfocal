@@ -5,7 +5,7 @@ import { areaRoleText, areaRows } from "../screens/viewer/area-nav.ts";
 import { DockCard, dockedCard, useDocked } from "./inspector-slots.tsx";
 import type { ViewerModule } from "./magnification-control.tsx";
 import { areasUnsized, rankSize, type SlideAreaEntry } from "./slide-areas.ts";
-import { TravelMinimap } from "./travel-minimap.tsx";
+import { showTravel } from "./travel-signal.ts";
 import { useEngineAreaNav } from "./use-engine-area-nav.ts";
 import type { ViewerEngine } from "./viewer-engine.ts";
 import type { SelectionArea } from "./viewer-keys.ts";
@@ -45,18 +45,19 @@ export function AreaKeys({
       ),
     [rows, unsized],
   );
+  const travelling = nav.travelling;
+  const targetNumber = rows.find((row) => row.object === travelling?.object)?.number;
+  useEffect(() => {
+    const engine = session.engine;
+    showTravel(
+      engine,
+      travelling ? { ...travelling, label: `area ${targetNumber ?? ""}`.trim() } : null,
+    );
+    return () => showTravel(engine, null);
+  }, [session.engine, travelling, targetNumber]);
   if (areas.length === 0) return null;
-  const targetRow = rows.find((row) => row.object === nav.travelling?.object);
   return (
     <>
-      {nav.travelling ? (
-        <TravelMinimap
-          engine={session.engine}
-          travel={nav.travelling}
-          label={`area ${targetRow?.number ?? ""}`.trim()}
-          host={host}
-        />
-      ) : null}
       {listed ? (
         <DockCard section="objects" order={2}>
           <section

@@ -54,7 +54,7 @@ for (const viewport of [
     await expect(stack).toHaveAttribute("data-minimap-block");
 
     const others = page.locator(
-      '[data-slot="stage-tools"], [data-slot="magnification-bar"], [data-slot="smart-minimap"], [data-testid="travel-minimap"]',
+      '[data-slot="stage-tools"], [data-slot="magnification-bar"], [data-slot="smart-minimap"]',
     );
     for (const other of await others.all()) {
       if (!(await other.isVisible())) continue;
@@ -100,7 +100,7 @@ for (const viewport of [
       wait: stack.getByTestId("gpu-wait"),
       tools: stage.locator('[data-slot="stage-tools"]'),
       magnification: stage.locator('[data-slot="stage-magnification"]'),
-      minimap: stage.locator('[data-slot="smart-minimap"], [data-testid="travel-minimap"]').first(),
+      minimap: stage.locator('[data-slot="smart-minimap"]').first(),
     };
     const { minimap, ...always } = named;
     for (const locator of Object.values(always)) await expect(locator).toBeVisible();

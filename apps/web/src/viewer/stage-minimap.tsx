@@ -1,6 +1,11 @@
 import { useLingui } from "@lingui/react/macro";
 import { useListDecisions, useListReviewObjects } from "@parfocal/api-client";
-import { MapViewport, SmartMinimap } from "@parfocal/ui/components/smart-minimap";
+import {
+  type MapPoint,
+  MapRoute,
+  MapViewport,
+  SmartMinimap,
+} from "@parfocal/ui/components/smart-minimap";
 import {
   type MapRect,
   type MinimapSetting,
@@ -12,6 +17,7 @@ import { memo, useCallback, useEffect, useRef, useState, useSyncExternalStore } 
 import { openPopout, useMainPopoutSync } from "../popout/popout-channel.ts";
 import { okData } from "../screens/placeholder.tsx";
 import { slideThumbUrl } from "../screens/slide-thumb-url.ts";
+import { minimapContent } from "../screens/viewer-tools/minimap-content.ts";
 import {
   type Corner,
   type CornerChoice,
@@ -38,6 +44,7 @@ import { useResolvedSettings } from "../shell/resolved-settings.ts";
 import type { ViewerModule } from "./magnification-control.tsx";
 import { viewportRect } from "./stage-geometry.ts";
 import type { StageSession } from "./stage-inspector.tsx";
+import { type ShownTravel, useShownTravel } from "./travel-signal.ts";
 import { viewReadout } from "./view-readout.ts";
 import type { SlideOverview, ViewerEngine } from "./viewer-engine.ts";
 
@@ -82,7 +89,6 @@ const landingCorners: Corner[] = ["top-left", "top-right", "bottom-left", "botto
 const blockSelector = [
   '[data-testid="stage-cells-grid"]',
   '[data-testid="area-nav"]',
-  '[data-testid="travel-minimap"]',
   '[data-testid="cell-type-bar"]',
   '[data-slot="stage-tools"]',
   '[data-slot="magnification-bar"]',
@@ -256,6 +262,25 @@ function outerBox(wanted: MinimapSize, slideRect: MapRect, extras: Extras) {
   return { ...box, width: box.width + extra.width, height: box.height + extra.height };
 }
 
+function travelRoute(travel: ShownTravel, viewport: MapRect, micronsPerPixel: number | null) {
+  const here: MapPoint = [viewport[0] + viewport[2] / 2, viewport[1] + viewport[3] / 2];
+  const to: MapPoint = [travel.to[0], travel.to[1]];
+  const mm =
+    micronsPerPixel === null
+      ? 0
+      : (Math.hypot(to[0] - here[0], to[1] - here[1]) * micronsPerPixel) / 1000;
+  const content = minimapContent({
+    mode: "travel",
+    areaCount: 0,
+    decidedCount: 0,
+    position: 0,
+    magnification: 0,
+    cells: [],
+    travel: { label: travel.label, mm, from: here, to },
+  });
+  return { object: travel.object, known: micronsPerPixel !== null, content };
+}
+
 export type MinimapReview = { taskId: string; current: string | null };
 
 type ReviewProgress = {
@@ -369,20 +394,36 @@ const PlacedMinimap = memo(function PlacedMinimap({
   useEffect(() => {
     send({ type: "CAMERA", tissueShare, magnification });
   }, [send, tissueShare, magnification]);
+  const travel = useShownTravel(engine);
+  const travelling = travel !== null;
+  useEffect(() => {
+    send({ type: travelling ? "TRAVEL_START" : "TRAVEL_ARRIVE" });
+  }, [send, travelling]);
+  const route =
+    travel !== null && setting !== "never"
+      ? travelRoute(travel, viewport, slide?.micronsPerPixel ?? null)
+      : null;
   const preferred: MinimapSize =
-    guided || minimap.size === "pip" ? "compact" : (minimap.size ?? "full");
+    route !== null
+      ? "travel"
+      : guided || minimap.size === "pip" || minimap.size === "travel"
+        ? "compact"
+        : (minimap.size ?? "full");
   const power = known === null ? viewReadout(null, camera.zoom).text : `${Math.round(known)}×`;
-  const foot =
-    guided && progress !== null
+  const foot = route
+    ? route.content.foot
+    : guided && progress !== null
       ? progress.slideName
       : progress === null
         ? t`Whole slide`
         : t`${progress.current} of ${progress.total}`;
-  const footEnd = guided
-    ? undefined
-    : progress === null
-      ? power
-      : t`${power} · ${progress.decided} of ${progress.total} decided`;
+  const footEnd = route
+    ? route.content.footEnd
+    : guided
+      ? undefined
+      : progress === null
+        ? power
+        : t`${power} · ${progress.decided} of ${progress.total} decided`;
   const blocks = useStageBlocks(frame);
   const avoid = useAvoidSpots(frame, camera);
   const [extra, drawn] = useDrawnExtra(slideRect);
@@ -393,7 +434,7 @@ const PlacedMinimap = memo(function PlacedMinimap({
   const scored = boxSize === preferred ? wanted : placeMinimap(size, sized, avoid, blocks);
   const place = useHeldCorner(chosenPlacement(scored, chosen), camera);
   const [dragging, setDragging] = useState(false);
-  const shown = measured && minimap.size !== null && fitsCanvas(size, scored);
+  const shown = measured && (route !== null || minimap.size !== null) && fitsCanvas(size, scored);
   useMainPopoutSync({
     viewport,
     magnification,
@@ -429,14 +470,22 @@ const PlacedMinimap = memo(function PlacedMinimap({
           data-corner={place.corner}
           data-placed={chosen === null ? "auto" : "pinned"}
           data-mode={minimap.mode}
+          data-target={route?.object}
           className="pointer-events-auto"
           size={boxSize}
           image={{ src: image.src ?? "", width: slide.width, height: slide.height }}
           title={
-            <>
-              <b>{t`Whole slide`}</b>
-              {seenPercent === null ? null : t` · ${seenPercent}% seen`}
-            </>
+            route ? (
+              <>
+                <b>{route.content.title.strong}</b>
+                {route.known ? route.content.title.rest : null}
+              </>
+            ) : (
+              <>
+                <b>{t`Whole slide`}</b>
+                {seenPercent === null ? null : t` · ${seenPercent}% seen`}
+              </>
+            )
           }
           foot={foot}
           footEnd={footEnd}
@@ -464,6 +513,9 @@ const PlacedMinimap = memo(function PlacedMinimap({
           }}
           style={{ left: place.x, top: place.y }}
         >
+          {route?.content.route ? (
+            <MapRoute from={route.content.route.from} to={route.content.route.to} />
+          ) : null}
           <MapViewport rect={viewport} />
         </SmartMinimap>
       )}

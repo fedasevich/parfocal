@@ -2,8 +2,8 @@ import { expect, type Page, test } from "./a11y.ts";
 
 const p07 = "00000000-0000-4000-8003-000000000007";
 
-async function openSlide(page: Page) {
-  await page.setViewportSize({ width: 480, height: 640 });
+async function openSlide(page: Page, size = { width: 480, height: 640 }) {
+  await page.setViewportSize(size);
   await page.goto(`/projects/${p07}?tab=slides`);
   await page.getByTestId("slide-row").filter({ hasText: "tumor_044" }).click();
   await expect(page.getByTestId("slide-stage")).toHaveAttribute("data-state", "ready", {
@@ -76,8 +76,8 @@ test("the area list picks an area, ] steps on from it and the rows mark visits",
 test("] starts a flight with a route line, a key press cancels it where it is and a second ] skips to the area", async ({
   page,
 }) => {
-  const nav = await openSlide(page);
-  const travel = page.getByTestId("travel-minimap");
+  const nav = await openSlide(page, { width: 1280, height: 800 });
+  const travel = page.locator(`[data-testid="stage-minimap"][data-target]`);
   await page.keyboard.press("]");
   await expect(nav).toHaveAttribute("data-current", "T1");
   await page.keyboard.press("]");
