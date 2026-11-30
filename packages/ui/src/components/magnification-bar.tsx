@@ -227,20 +227,22 @@ function MagnificationBar({
             <span className="font-mono text-label leading-none text-fg-dim">{scaleLabel}</span>
           </span>
         )}
-        <span
-          data-part="readout"
-          inert={!shown}
-          className={cn(
-            slide,
-            "@max-[640px]:hidden",
-            shown ? "max-w-[200px] opacity-100" : "max-w-0 opacity-0",
-          )}
-        >
-          <span aria-hidden="true" className="ml-2.5 h-6 w-px shrink-0 bg-line" />
-          <span className="font-mono text-label text-fg-faint">
-            {formatReadout(magnification, digital, micronsPerPixel)}
+        {relative ? null : (
+          <span
+            data-part="readout"
+            inert={!shown}
+            className={cn(
+              slide,
+              "@max-[640px]:hidden",
+              shown ? "max-w-[200px] opacity-100" : "max-w-0 opacity-0",
+            )}
+          >
+            <span aria-hidden="true" className="ml-2.5 h-6 w-px shrink-0 bg-line" />
+            <span className="font-mono text-label text-fg-faint">
+              {formatReadout(magnification, digital, micronsPerPixel)}
+            </span>
           </span>
-        </span>
+        )}
         {onBrightnessChange ? (
           <span
             data-part="brightness"
