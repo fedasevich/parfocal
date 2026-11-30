@@ -78,6 +78,7 @@ def test_the_stored_heatmap_has_the_grid_and_the_facts_a_tumor_map_has() -> None
         f"{prefix}{HEATMAP_GRID}",
     )
     assert facts["mpp"] == 0.5 * CELL
+    assert facts["level"] == 6
     assert gzip.decompress(store.objects[f"{prefix}{HEATMAP_GRID}"]) == bytes(
         [FLAGGED, FLAGGED, 0, 0] * 2
     )

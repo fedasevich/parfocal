@@ -368,7 +368,7 @@ def png_of(grid: bytes, facts: dict[str, Any], about: dict[str, Any]) -> bytes:
         ("Creation Time", about["run_date"]),
         ("Comment", heatmap_scale(facts)),
         ("parfocal:downsample", f"{float(facts.get('downsample') or 1):g}"),
-        ("parfocal:level", "" if facts.get("level") is None else str(facts["level"])),
+        ("parfocal:level", "unknown" if facts.get("level") is None else str(facts["level"])),
         ("parfocal:mpp", "" if not facts.get("mpp") else f"{float(facts['mpp']):g}"),
         ("parfocal:result_set_id", about["result_set_id"]),
     ]

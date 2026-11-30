@@ -241,6 +241,31 @@ def test_the_sample_cell_slide_has_a_pixel_size_so_its_cells_get_images(
     assert {label for label, mpp in pixel_sizes.items() if mpp is None} == UNCALIBRATED
 
 
+def test_the_sample_tumor_heatmap_carries_the_level_of_its_cells(
+    api: ApiAs, database: str, storage: StorageLocation
+) -> None:
+    assert storage.bucket
+    bundled = {slide.label for slide in sample_results().slides if slide.facts}
+    for label in SAMPLE_LABELS:
+        if label not in bundled:
+            stored_fixture(label)
+    person = review(api, database).people["owner"]
+    project = create_sample(api, person)["id"]
+    sets = api(person).get(f"/api/projects/{project}/result-sets").json()
+    seen: list[int] = []
+    for item in sets:
+        found = api(person).get(f"/api/result-sets/{item['id']}/heatmap")
+        assert found.status_code == 200
+        if found.json() is None:
+            continue
+        seen.append(found.json()["level"])
+        png = api(person).get(f"/api/result-sets/{item['id']}/download", params={"format": "png"})
+        assert png.status_code == 200, png.text[:300]
+        assert b"parfocal:level\x00\x00\x00\x00\x006" in png.content
+    assert seen
+    assert set(seen) == {6}
+
+
 def test_every_sample_region_comes_from_a_model_run(api: ApiAs, database: str) -> None:
     person = review(api, database).people["owner"]
     project = create_sample(api, person)["id"]

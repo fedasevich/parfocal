@@ -586,6 +586,7 @@ function SlideRow({
   onDragEnd: () => void;
 }) {
   const { t } = useLingui();
+  const mayStart = useCanStartTask(project.id, false);
 
   const navigate = useNavigate();
   const people = usePeople();
@@ -621,7 +622,10 @@ function SlideRow({
         }}
       >
         <TableCell>
-          <span data-testid="slide-name-cell" className="flex min-w-36 items-center gap-2">
+          <span
+            data-testid="slide-name-cell"
+            className="flex min-w-36 flex-wrap items-center gap-x-2 gap-y-1"
+          >
             <label className={checkHit}>
               <Checkbox
                 aria-label={t`Select ${slideTitle(slide)}`}
@@ -634,7 +638,7 @@ function SlideRow({
               data-testid="slide-link"
               draggable={false}
               onClick={(event) => event.stopPropagation()}
-              className="flex min-w-0 items-center gap-3 text-inherit no-underline"
+              className="flex min-w-40 flex-1 items-center gap-3 text-inherit no-underline"
             >
               <SlideThumb
                 slideId={slide.id}
@@ -644,6 +648,7 @@ function SlideRow({
               <span className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-0.5">
                 <b
                   data-testid="slide-title"
+                  title={slideTitle(slide)}
                   className="font-semibold [overflow-wrap:anywhere] text-fg"
                 >
                   {slideTitle(slide)}
@@ -695,15 +700,17 @@ function SlideRow({
               <span>
                 <Trans>No results yet</Trans>
               </span>
-              <Link
-                to="/projects/$projectId/run-model"
-                params={{ projectId: project.id }}
-                search={{ slides: [slide.id] }}
-                onClick={(event) => event.stopPropagation()}
-                className="inline-flex min-h-6 items-center font-medium text-accent hover:underline"
-              >
-                <Trans>Run a model</Trans>
-              </Link>
+              {mayStart ? (
+                <Link
+                  to="/projects/$projectId/run-model"
+                  params={{ projectId: project.id }}
+                  search={{ slides: [slide.id] }}
+                  onClick={(event) => event.stopPropagation()}
+                  className="inline-flex min-h-6 items-center font-medium text-accent hover:underline"
+                >
+                  <Trans>Run a model</Trans>
+                </Link>
+              ) : null}
             </span>
           )}
         </TableCell>
@@ -801,6 +808,7 @@ function ResultSetCounts({ set }: { set: ResultSet }) {
 
 function ResultSetDetail({ project, slide }: { project: Project; slide: ProjectSlide }) {
   const { t } = useLingui();
+  const mayStart = useCanStartTask(project.id, false);
 
   const sets = okData(useListSlideResultSets(slide.id).data) ?? [];
   const people = usePeople();
@@ -883,16 +891,18 @@ function ResultSetDetail({ project, slide }: { project: Project; slide: ProjectS
               <Icon name="upload" />
               <Trans>Upload a file</Trans>
             </Button>
-            <Button
-              size="sm"
-              nativeButton={false}
-              render={
-                <Link to="/projects/$projectId/run-model" params={{ projectId: project.id }} />
-              }
-            >
-              <Icon name="smart" />
-              <Trans>Run a model</Trans>
-            </Button>
+            {mayStart ? (
+              <Button
+                size="sm"
+                nativeButton={false}
+                render={
+                  <Link to="/projects/$projectId/run-model" params={{ projectId: project.id }} />
+                }
+              >
+                <Icon name="smart" />
+                <Trans>Run a model</Trans>
+              </Button>
+            ) : null}
           </div>
         </div>
         {deleting ? (

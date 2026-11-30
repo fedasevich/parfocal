@@ -24,6 +24,7 @@ import {
 import { StatusTag } from "@parfocal/ui/components/tag";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
+import { useCanStartTask } from "../../viewer/start-task-with-slide.tsx";
 import { TaskOutputs } from "../evaluation/task-outputs.tsx";
 import { formatDue, plural } from "../format.ts";
 import { okData } from "../placeholder.tsx";
@@ -49,6 +50,7 @@ export function TasksTab({
 }) {
   const { t } = useLingui();
   const [settingsOf, setSettingsOf] = useState<string | null>(null);
+  const mayStart = useCanStartTask(project.id, false);
   const opened = tasks.find((task) => task.id === settingsOf);
   return (
     <>
@@ -83,19 +85,21 @@ export function TasksTab({
                 data-testid="tasks-empty"
                 title={t`No review tasks in this project yet`}
                 action={
-                  <Button
-                    variant="primary"
-                    nativeButton={false}
-                    render={
-                      <Link
-                        to="/projects/$projectId/tasks/new"
-                        params={{ projectId: project.id }}
-                      />
-                    }
-                  >
-                    <Icon name="users" />
-                    <Trans>New review task</Trans>
-                  </Button>
+                  mayStart ? (
+                    <Button
+                      variant="primary"
+                      nativeButton={false}
+                      render={
+                        <Link
+                          to="/projects/$projectId/tasks/new"
+                          params={{ projectId: project.id }}
+                        />
+                      }
+                    >
+                      <Icon name="users" />
+                      <Trans>New review task</Trans>
+                    </Button>
+                  ) : undefined
                 }
               >
                 <Trans>A review task hands slides to the people who check the AI results.</Trans>
