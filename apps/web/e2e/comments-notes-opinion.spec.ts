@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "./a11y.ts";
+import { cameraAtRest } from "./camera-rest.ts";
 
 const p07 = "00000000-0000-4000-8003-000000000007";
 const rt14 = "00000000-0000-4000-8007-000000000014";
@@ -40,7 +41,13 @@ test("a decision note is listed under Your decision notes and a thread opens at 
   const box = (await stage.boundingBox()) ?? { x: 0, y: 0 };
   await page.mouse.click(box.x + 20, box.y + 20);
   await page.keyboard.press("c");
+  await cameraAtRest(page);
   await page.mouse.click(box.x + 600, box.y + 500);
+  const pinComposer = page.getByTestId("pin-composer");
+  await expect(pinComposer).toBeVisible();
+  if ((await pinComposer.getAttribute("data-target")) === "object") {
+    await pinComposer.getByRole("button", { name: "Pin the point instead" }).click();
+  }
   const composer = page.getByRole("textbox", { name: "Comment at the pin" });
   await expect(composer).toBeFocused();
   await composer.fill("Is this edge real?");

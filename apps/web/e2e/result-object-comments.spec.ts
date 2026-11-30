@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "./a11y.ts";
+import { cameraAtRest } from "./camera-rest.ts";
 import { comparePane, openCompare } from "./compare-open.ts";
 
 const p07 = "00000000-0000-4000-8003-000000000007";
@@ -17,6 +18,7 @@ async function openCell(page: Page, object: string) {
   await page.goto(`/projects/${p07}/slides/${cellsSlide}?task=${rt14}&object=${object}`);
   await expect(stage(page)).toHaveAttribute("data-state", "ready", { timeout: 60_000 });
   await expect(foot(page)).toHaveAttribute("data-object", object, { timeout: 15_000 });
+  await cameraAtRest(page);
   await page.evaluate(() => {
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
   });

@@ -26,6 +26,8 @@ test("a task that arrives in one session shows in another My work within 2 s", a
   await expect(watcher.getByText("Task that arrived live")).toBeVisible({ timeout: 2000 });
   await expect(async () => {
     await announce();
-    await expect(sender.getByText("Task that arrived live")).toBeVisible({ timeout: 2000 });
+    await expect(sender.getByText("Task that arrived live").first()).toBeVisible({
+      timeout: 2000,
+    });
   }).toPass({ timeout: ready });
 });

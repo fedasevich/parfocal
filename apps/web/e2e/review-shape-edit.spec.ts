@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "./a11y.ts";
+import { cameraAtRest } from "./camera-rest.ts";
 
 const p07 = "00000000-0000-4000-8003-000000000007";
 const rt14 = "00000000-0000-4000-8007-000000000014";
@@ -45,6 +46,7 @@ const areaOf = (body: Body) => {
 async function handleBoxes(page: Page) {
   const handles = page.getByTestId("outline-point");
   await expect(handles.first()).toBeVisible();
+  await cameraAtRest(page);
   const boxes = [];
   for (const handle of await handles.all()) {
     const box = await handle.boundingBox();
@@ -101,6 +103,7 @@ test("a reviewer moves a point and saves it on Done, then paints, erases and res
   await page.keyboard.press("Enter");
   await expect(bar).toHaveAttribute("data-tool", "handles");
   await expect.poll(() => historyCount(page)).toBe(2);
+  await cameraAtRest(page);
   await bar.getByRole("button", { name: "Brush" }).click();
   await expect(bar).toHaveAttribute("data-tool", "brush");
   await expect(page.getByTestId("brush-map")).toBeVisible();
