@@ -622,7 +622,10 @@ function SlideRow({
         }}
       >
         <TableCell>
-          <span data-testid="slide-name-cell" className="flex min-w-36 items-center gap-2">
+          <span
+            data-testid="slide-name-cell"
+            className="flex min-w-36 flex-wrap items-center gap-x-2 gap-y-1"
+          >
             <label className={checkHit}>
               <Checkbox
                 aria-label={t`Select ${slideTitle(slide)}`}
@@ -635,7 +638,7 @@ function SlideRow({
               data-testid="slide-link"
               draggable={false}
               onClick={(event) => event.stopPropagation()}
-              className="flex min-w-0 items-center gap-3 text-inherit no-underline"
+              className="flex min-w-40 flex-1 items-center gap-3 text-inherit no-underline"
             >
               <SlideThumb
                 slideId={slide.id}
@@ -645,6 +648,7 @@ function SlideRow({
               <span className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-0.5">
                 <b
                   data-testid="slide-title"
+                  title={slideTitle(slide)}
                   className="font-semibold [overflow-wrap:anywhere] text-fg"
                 >
                   {slideTitle(slide)}
