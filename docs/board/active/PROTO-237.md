@@ -1,4 +1,4 @@
 status: review
 by: claude parallel run
 since: 2026-11-30
-note: Built and spec-tested, waits for the deployed walk of Start a task with this slide
+note: Gaps of the v0.76.0 walk fixed, waits for the deployed walk
