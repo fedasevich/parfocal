@@ -40,13 +40,14 @@ import { useFormat } from "../../format.ts";
 import { SlideViewers, useProjectViewers } from "../../presence/viewing-now.tsx";
 import { ResultSetDownloadMenu } from "../../results/result-set-download.tsx";
 import { type SlideLinkTarget, slideLink } from "../../shell/slide-link.ts";
-import { otherSetOf } from "../../viewer/result-set-state.ts";
 import { useCanStartTask } from "../../viewer/start-task-with-slide.tsx";
 import { dotJoin } from "../format.ts";
 import { failureText as runFailureText } from "../jobs/model.ts";
 import { okData } from "../placeholder.tsx";
 import { SlideThumb } from "../slide-thumb.tsx";
 import { CaseSlidesEditor } from "./case-slides-editor.tsx";
+import { caseSlidesOf, compareTarget } from "./compare-setup.ts";
+import { CompareSetupDialog } from "./compare-setup-dialog.tsx";
 import { failureText } from "./new-forms-model.ts";
 import { usePeople } from "./people.ts";
 import { ResultSetDeleteDialog } from "./result-set-delete-dialog.tsx";
@@ -831,13 +832,12 @@ function ResultSetDetail({ project, slide }: { project: Project; slide: ProjectS
   const open = (target: Partial<SlideLinkTarget>) =>
     void navigate(slideLink({ projectId: project.id, slideId: slide.id, ...target }));
   const show = (set: ResultSet) => open({ setId: set.id });
-  const compare = (set: ResultSet) =>
-    open({
-      setId: set.id,
-      layout: "compare",
-      withSlideId: slide.id,
-      withSetId: otherSetOf(sets, set.id),
-    });
+  const caseSlides = caseSlidesOf(useProjectSlides(project.id), slide).map((other) => ({
+    id: other.id,
+    title: slideTitle(other),
+  }));
+  const [comparing, setComparing] = useState<ResultSet | undefined>();
+  const compare = (set: ResultSet) => setComparing(set);
   return (
     <TableRow>
       <TableCell colSpan={4} className="bg-surf-hl pr-4 pb-3.5 pl-18 whitespace-normal">
@@ -920,6 +920,16 @@ function ResultSetDetail({ project, slide }: { project: Project; slide: ProjectS
         </div>
         {deleting ? (
           <ResultSetDeleteDialog set={deleting} onClose={() => setDeleting(undefined)} />
+        ) : null}
+        {comparing ? (
+          <CompareSetupDialog
+            slide={{ id: slide.id, title: slideTitle(slide) }}
+            set={comparing}
+            sets={sets}
+            caseSlides={caseSlides}
+            onClose={() => setComparing(undefined)}
+            onOpen={(choice) => open({ layout: "compare", ...compareTarget(comparing.id, choice) })}
+          />
         ) : null}
       </TableCell>
     </TableRow>

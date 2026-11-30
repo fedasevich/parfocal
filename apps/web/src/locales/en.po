@@ -2454,6 +2454,10 @@ msgstr "{slideTitle} has no case yet."
 msgid "{slideTitle} sits in case {caseLabel}."
 msgstr "{slideTitle} sits in case {caseLabel}."
 
+#: src/screens/project/compare-setup-dialog.tsx
+msgid "{slideTitle}, slide only"
+msgstr "{slideTitle}, slide only"
+
 #: src/screens/upload/progress-step.tsx
 msgid "{source} wait for the source"
 msgstr "{source} wait for the source"
@@ -2542,6 +2546,10 @@ msgstr "{title} is now in case {label}"
 #: src/screens/admin/workspace-settings.tsx
 msgid "{title} uses your choice now."
 msgstr "{title} uses your choice now."
+
+#: src/screens/project/compare-setup-dialog.tsx
+msgid "{title}, slide only"
+msgstr "{title}, slide only"
 
 #: ../../packages/ui/src/components/viewer-notices.tsx
 msgid "{title}. Choose Keep mine or Keep theirs in the banner under the top bar."
@@ -6248,14 +6256,23 @@ msgstr "Comments on this object"
 msgid "Compact"
 msgstr "Compact"
 
+#: src/screens/project/compare-setup-dialog.tsx
 #: src/screens/project/slides-tab.tsx
 #: src/viewer/live-slides-popover.tsx
 msgid "Compare"
 msgstr "Compare"
 
+#: src/screens/project/compare-setup-dialog.tsx
+msgid "Compare {setTitle}"
+msgstr "Compare {setTitle}"
+
 #: src/screens/evaluation/evaluation-screen.tsx
 msgid "Compare and share"
 msgstr "Compare and share"
+
+#: src/screens/project/compare-setup-dialog.tsx
+msgid "Compare opens with the slide list on the right"
+msgstr "Compare opens with the slide list on the right"
 
 #: src/viewer/compare-panes.tsx
 msgid "Compare options"
@@ -9888,6 +9905,10 @@ msgstr "It freezes <0>Evaluation v{0}</0>: the result set, every decision, edit,
 #: src/screens/upload/viewer-flow.tsx
 msgid "It goes on A1 only. Every result set records its file, model and version."
 msgstr "It goes on A1 only. Every result set records its file, model and version."
+
+#: src/screens/project/compare-setup-dialog.tsx
+msgid "It goes on the left. Choose what goes on the right."
+msgstr "It goes on the left. Choose what goes on the right."
 
 #: src/screens/admin/api-section.tsx
 msgid "It is shown once. Parfocal keeps only a fingerprint of it."
@@ -13664,6 +13685,14 @@ msgstr "Other devices"
 msgid "Other layers"
 msgstr "Other layers"
 
+#: src/screens/project/compare-setup-dialog.tsx
+msgid "Other result sets on {slideTitle}"
+msgstr "Other result sets on {slideTitle}"
+
+#: src/screens/project/compare-setup-dialog.tsx
+msgid "Other slides in this case"
+msgstr "Other slides in this case"
+
 #: src/presence/viewing-now.tsx
 msgid "Others on this slide can follow where you look. Click to stop"
 msgstr "Others on this slide can follow where you look. Click to stop"
@@ -14262,6 +14291,10 @@ msgstr "Pick a reviewer"
 #: src/screens/evaluation/report-pages.tsx
 msgid "Pick a slide for this figure."
 msgstr "Pick a slide for this figure."
+
+#: src/screens/project/compare-setup-dialog.tsx
+msgid "Pick a slide in the viewer"
+msgstr "Pick a slide in the viewer"
 
 #: ../../packages/ui/src/components/report-editor.tsx
 msgid "Pick a task"
@@ -17995,6 +18028,10 @@ msgstr "Something went wrong"
 msgid "Something went wrong on our side"
 msgstr "Something went wrong on our side"
 
+#: src/screens/project/compare-setup-dialog.tsx
+msgid "Somewhere else"
+msgstr "Somewhere else"
+
 #: src/screens/upload/server-check.tsx
 msgid "Sorted differently"
 msgstr "Sorted differently"
@@ -19769,6 +19806,10 @@ msgstr "The run joined the task's check scope"
 msgid "The same shapes in a compact binary file that opens fast with very many objects"
 msgstr "The same shapes in a compact binary file that opens fast with very many objects"
 
+#: src/screens/project/compare-setup-dialog.tsx
+msgid "The same tissue with no result set drawn"
+msgstr "The same tissue with no result set drawn"
+
 #: src/screens/onboarding/setup-screen.tsx
 msgid "The sample project stays in your workspace as Sample · sentinel nodes and can be deleted at any time."
 msgstr "The sample project stays in your workspace as Sample · sentinel nodes and can be deleted at any time."
@@ -20003,6 +20044,10 @@ msgstr "The thread did not save. Try again."
 #: src/app-tour/tour-chapters.ts
 msgid "The tiles give the agreement and the error counts. The table beneath shows each class and where the AI and the final answers part."
 msgstr "The tiles give the agreement and the error counts. The table beneath shows each class and where the AI and the final answers part."
+
+#: src/screens/project/compare-setup-dialog.tsx
+msgid "The tissue with no result set drawn"
+msgstr "The tissue with no result set drawn"
 
 #: src/app-tour/tour-chapters.ts
 msgid "The tool rail holds the tools. Measure draws a ruler, Compare opens a second slide, and the drawing tools appear when a task asks for them."
@@ -20362,6 +20407,10 @@ msgstr "This slide could not be prepared"
 #: src/viewer/slide-notice-list.tsx
 msgid "This slide has no cell sample, so it opened in {0}."
 msgstr "This slide has no cell sample, so it opened in {0}."
+
+#: src/screens/project/compare-setup-dialog.tsx
+msgid "This slide has no other ready result set."
+msgstr "This slide has no other ready result set."
 
 #: src/viewer/area-keys.tsx
 msgid "This slide has no pixel size, so areas show in pixels and get no size category."
@@ -21932,6 +21981,10 @@ msgstr "What to check"
 #: src/app-tour/tour-chapters.ts
 msgid "What to check. Choose the classes and the confidence range, and whether reviewers also fill in an opinion form."
 msgstr "What to check. Choose the classes and the confidence range, and whether reviewers also fill in an opinion form."
+
+#: src/screens/project/compare-setup-dialog.tsx
+msgid "What to compare with"
+msgstr "What to compare with"
 
 #: src/screens/jobs/run-model-window.tsx
 msgid "What to make"

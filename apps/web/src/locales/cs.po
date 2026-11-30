@@ -2452,6 +2452,10 @@ msgstr ""
 msgid "{slideTitle} sits in case {caseLabel}."
 msgstr ""
 
+#: src/screens/project/compare-setup-dialog.tsx
+msgid "{slideTitle}, slide only"
+msgstr ""
+
 #: src/screens/upload/progress-step.tsx
 msgid "{source} wait for the source"
 msgstr ""
@@ -2539,6 +2543,10 @@ msgstr ""
 
 #: src/screens/admin/workspace-settings.tsx
 msgid "{title} uses your choice now."
+msgstr ""
+
+#: src/screens/project/compare-setup-dialog.tsx
+msgid "{title}, slide only"
 msgstr ""
 
 #: ../../packages/ui/src/components/viewer-notices.tsx
@@ -6246,13 +6254,22 @@ msgstr ""
 msgid "Compact"
 msgstr ""
 
+#: src/screens/project/compare-setup-dialog.tsx
 #: src/screens/project/slides-tab.tsx
 #: src/viewer/live-slides-popover.tsx
 msgid "Compare"
 msgstr ""
 
+#: src/screens/project/compare-setup-dialog.tsx
+msgid "Compare {setTitle}"
+msgstr ""
+
 #: src/screens/evaluation/evaluation-screen.tsx
 msgid "Compare and share"
+msgstr ""
+
+#: src/screens/project/compare-setup-dialog.tsx
+msgid "Compare opens with the slide list on the right"
 msgstr ""
 
 #: src/viewer/compare-panes.tsx
@@ -9882,6 +9899,10 @@ msgstr ""
 
 #: src/screens/upload/viewer-flow.tsx
 msgid "It goes on A1 only. Every result set records its file, model and version."
+msgstr ""
+
+#: src/screens/project/compare-setup-dialog.tsx
+msgid "It goes on the left. Choose what goes on the right."
 msgstr ""
 
 #: src/screens/admin/api-section.tsx
@@ -13659,6 +13680,14 @@ msgstr ""
 msgid "Other layers"
 msgstr ""
 
+#: src/screens/project/compare-setup-dialog.tsx
+msgid "Other result sets on {slideTitle}"
+msgstr ""
+
+#: src/screens/project/compare-setup-dialog.tsx
+msgid "Other slides in this case"
+msgstr ""
+
 #: src/presence/viewing-now.tsx
 msgid "Others on this slide can follow where you look. Click to stop"
 msgstr ""
@@ -14256,6 +14285,10 @@ msgstr ""
 
 #: src/screens/evaluation/report-pages.tsx
 msgid "Pick a slide for this figure."
+msgstr ""
+
+#: src/screens/project/compare-setup-dialog.tsx
+msgid "Pick a slide in the viewer"
 msgstr ""
 
 #: ../../packages/ui/src/components/report-editor.tsx
@@ -17986,6 +18019,10 @@ msgstr ""
 msgid "Something went wrong on our side"
 msgstr ""
 
+#: src/screens/project/compare-setup-dialog.tsx
+msgid "Somewhere else"
+msgstr ""
+
 #: src/screens/upload/server-check.tsx
 msgid "Sorted differently"
 msgstr ""
@@ -19760,6 +19797,10 @@ msgstr ""
 msgid "The same shapes in a compact binary file that opens fast with very many objects"
 msgstr ""
 
+#: src/screens/project/compare-setup-dialog.tsx
+msgid "The same tissue with no result set drawn"
+msgstr ""
+
 #: src/screens/onboarding/setup-screen.tsx
 msgid "The sample project stays in your workspace as Sample · sentinel nodes and can be deleted at any time."
 msgstr ""
@@ -19993,6 +20034,10 @@ msgstr ""
 
 #: src/app-tour/tour-chapters.ts
 msgid "The tiles give the agreement and the error counts. The table beneath shows each class and where the AI and the final answers part."
+msgstr ""
+
+#: src/screens/project/compare-setup-dialog.tsx
+msgid "The tissue with no result set drawn"
 msgstr ""
 
 #: src/app-tour/tour-chapters.ts
@@ -20352,6 +20397,10 @@ msgstr ""
 #. placeholder {0}: modeWords[modeFallback.shown]
 #: src/viewer/slide-notice-list.tsx
 msgid "This slide has no cell sample, so it opened in {0}."
+msgstr ""
+
+#: src/screens/project/compare-setup-dialog.tsx
+msgid "This slide has no other ready result set."
 msgstr ""
 
 #: src/viewer/area-keys.tsx
@@ -21922,6 +21971,10 @@ msgstr ""
 
 #: src/app-tour/tour-chapters.ts
 msgid "What to check. Choose the classes and the confidence range, and whether reviewers also fill in an opinion form."
+msgstr ""
+
+#: src/screens/project/compare-setup-dialog.tsx
+msgid "What to compare with"
 msgstr ""
 
 #: src/screens/jobs/run-model-window.tsx

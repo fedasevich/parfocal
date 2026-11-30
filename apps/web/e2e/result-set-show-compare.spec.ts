@@ -50,11 +50,20 @@ test("Open still shows every result set", async ({ page }) => {
   await expect(toggles.last()).toHaveAttribute("data-shown", "true");
 });
 
+async function setup(page: Page, name: string) {
+  const row = await openRow(page, name);
+  await row.getByRole("button", { name: "Compare", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: /^Compare / });
+  await expect(dialog).toBeVisible();
+  return dialog;
+}
+
 test("Compare opens two panes with the chosen result set in one and the other set in the other", async ({
   page,
 }) => {
-  const row = await openRow(page, "PathoSAM");
-  await row.getByRole("button", { name: "Compare", exact: true }).click();
+  const dialog = await setup(page, "PathoSAM");
+  await expect(dialog.getByRole("radio", { name: /^CAMELYON tumor model/ })).toBeChecked();
+  await dialog.getByRole("button", { name: /^Compare/ }).click();
   await expect(page).toHaveURL(new RegExp(`/slides/${a1}\\?.*layout=compare.*`));
   await expect(page).toHaveURL(new RegExp(`with=${a1}`));
   await expect(page).toHaveURL(new RegExp(`set=${pathoSam}`));
@@ -105,4 +114,34 @@ test("Compare draws the cells of the left pane result set", async ({ page }) => 
   await expect
     .poll(async () => Number(await cells.getAttribute("data-cells")), { timeout: 45_000 })
     .toBeGreaterThan(0);
+});
+
+test("the compare setup puts the same slide with no set on the right", async ({ page }) => {
+  const dialog = await setup(page, "CAMELYON tumor model");
+  await expect(dialog.getByRole("radio", { name: /^PathoSAM/ })).toBeChecked();
+  await dialog.getByRole("radio", { name: "A1 · H&E, slide only" }).click();
+  await dialog.getByRole("button", { name: /^Compare/ }).click();
+  await expect(page).toHaveURL(new RegExp(`with=${a1}`));
+  await expect(page).toHaveURL(new RegExp(`set=${camelyon}`));
+  await expect(page).not.toHaveURL(/withSet=/);
+  await ready(page);
+  await expect(page.locator('[data-pane="left"]')).toHaveAttribute("data-set", camelyon);
+  await expect(page.locator('[data-pane="right"]')).not.toHaveAttribute("data-set", /.+/);
+});
+
+test("the compare setup can leave the right slide to pick in the viewer, or be closed", async ({
+  page,
+}) => {
+  let dialog = await setup(page, "PathoSAM");
+  await dialog.getByRole("button", { name: /^Cancel/ }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page).not.toHaveURL(/layout=compare/);
+
+  dialog = await setup(page, "PathoSAM");
+  await dialog.getByRole("radio", { name: /Pick a slide in the viewer/ }).click();
+  await dialog.getByRole("button", { name: /^Compare/ }).click();
+  await expect(page).toHaveURL(/layout=compare/);
+  await expect(page).not.toHaveURL(/with=/);
+  await ready(page);
+  await expect(page.getByRole("listbox", { name: "Slide for the right side" })).toBeVisible();
 });

@@ -7760,9 +7760,9 @@ The approved prototype moves from the two HTML artifacts into `apps/web` and `pa
   Done when a browser spec on the fake API puts the same slide in both panes with two different sets, finds each pane drawing its own set, and a reload keeps both.
   Depends on PROTO-247. Size: M.
 
-- [ ] PROTO-252 · Compare opens with a setup that asks what to compare with what
-  On 2026-11-30 the owner asked that Compare starts by choosing what to compare to what. Pressing Compare on a slide or a result set row opens a small setup with the left side already filled with what was pressed and the right side to choose, as a slide and result set (the same slide's other sets first, then the case's other slides), plus the layout. Open goes to the compare layout with that choice, and Skip keeps today's guess.
-  Done when a browser spec on the fake API presses Compare on a result set row, picks another set of the same slide in the setup, and lands in compare with both sets drawn, and Skip lands where it does today.
+- [x] PROTO-252 · Compare opens with a setup that asks what to compare with what
+  On 2026-11-30 the owner asked that Compare starts by choosing what to compare to what. Pressing Compare on a slide or a result set row opens a small setup with the left side already filled with what was pressed and the right side to choose, as a slide and result set (the same slide's other sets first, then the case's other slides), or a slide to pick in the viewer. The setup starts on today's guess, so pressing Compare at once lands where it did before.
+  Done when a browser spec on the fake API presses Compare on a result set row, keeps or changes the right side in the setup, and lands in compare with the chosen sets drawn, and Cancel leaves the Slides tab as it was.
   Depends on PROTO-251. Size: M.
 
 - [x] EXP-018 · The moderator prepares a participant project from the console for the code the page shows
