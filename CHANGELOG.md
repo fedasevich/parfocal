@@ -2,6 +2,17 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.80.0 (2026-11-30)
+
+### Features
+
+- PROTO-251: Choose the result set of each compare pane, also two sets of one slide
+- PROTO-252: Ask what to compare with before Compare opens from a result set row
+
+### Docs
+
+- PROTO-252: Log the deploy request
+
 ## v0.79.0 (2026-11-30)
 
 ### Features
