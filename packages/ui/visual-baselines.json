@@ -2471,6 +2471,16 @@
       "bytes": 28850
     },
     {
+      "file": "components-overlays--slide-submitted-next-loading--dark--comfortable.png",
+      "sha256": "1d17cab50a016dff56084935c84faec9b63387d7c2453f2c75701b70e7037eca",
+      "bytes": 54934
+    },
+    {
+      "file": "components-overlays--slide-submitted-next-loading--light--comfortable.png",
+      "sha256": "d45d6e3943f79550039293cc4fd2b4a04c81adc930fb418f49bb96bfc89e4b2e",
+      "bytes": 56809
+    },
+    {
       "file": "components-overlays--slide-submitted-with-next--dark--comfortable.png",
       "sha256": "7deb6e11248c009bc85ced5c42b0b21edb5d0e74d6e93603d4b068dd6cf8a0f9",
       "bytes": 71211

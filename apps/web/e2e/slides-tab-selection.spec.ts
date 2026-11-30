@@ -73,6 +73,26 @@ test("Clear empties the selection and a row's own Open still opens the slide", a
   await expect(page).toHaveURL(/slides\//);
 });
 
+test("a click on the 24 px area around a checkbox selects without opening the slide", async ({
+  page,
+}) => {
+  await page.goto(`/projects/${p07}?tab=slides`);
+  const rows = page.getByTestId("slide-row");
+  const bar = page.getByTestId("slide-selection-bar");
+  const rowHit = rows.nth(0).locator("label").first();
+  const rowBox = await rowHit.boundingBox();
+  expect(rowBox?.width ?? 0).toBeGreaterThanOrEqual(24);
+  await rowHit.click({ position: { x: 1, y: 1 } });
+  await expect(bar.getByText("1 slide selected")).toBeVisible();
+  await expect(page).toHaveURL(/tab=slides/);
+  await rowHit.click({ position: { x: 1, y: 1 } });
+  await expect(bar).toHaveCount(0);
+  const headHit = page.locator("thead label").first();
+  await headHit.click({ position: { x: 1, y: 1 } });
+  await expect(page.getByTestId("select-all-slides")).toHaveAttribute("aria-checked", "true");
+  await expect(page).toHaveURL(/tab=slides/);
+});
+
 test("a person who cannot start tasks sees the selection count but no actions", async ({
   page,
 }) => {
