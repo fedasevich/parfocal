@@ -2,6 +2,29 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.77.0 (2026-11-30)
+
+### Features
+
+- PROTO-241: Pick single slides in the Slides step of a new task
+- PROTO-242: Select slides on the Slides tab to start a review task or a model run
+- PROTO-242: Gate selection actions by task rights and share the third slide id in the fake
+
+### Docs
+
+- PROTO-240: Log the v0.76.1 deploy
+- PROTO-237: Log the owner request to pick particular slides for a task
+- PROTO-240: Tick what the deployed walk of v0.76.1 passed
+- PROTO-237: Log that the slide picking request is about review tasks
+- TEST-062: Add and claim the CI repair after the walkthrough fixes
+- PROTO-241: Add single slide picking tasks and decision 189 from Fable's advice
+- PROTO-241: Log and tick after merge
+- PROTO-242: Log and tick after merge
+
+### Other
+
+- PROTO-242: Claim PROTO-242 for the parallel run
+
 ## v0.76.1 (2026-11-30)
 
 ### Fixes
