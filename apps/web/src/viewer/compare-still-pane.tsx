@@ -35,6 +35,7 @@ export function CompareStillPane({
   camera,
   rotation,
   objects,
+  draw = "outline",
   picking,
   pickerSlides,
   onPicking,
@@ -51,6 +52,7 @@ export function CompareStillPane({
   camera: Camera | null;
   rotation: number;
   objects: readonly StillObject[] | null;
+  draw?: "outline" | "dots";
   picking: boolean;
   pickerSlides: Parameters<typeof PanePicker>[0]["slides"];
   onPicking: (open: boolean) => void;
@@ -102,7 +104,7 @@ export function CompareStillPane({
                       slideId={slide.id}
                       camera={drawn}
                       objects={objects}
-                      choices={plainSlide}
+                      choices={draw === "dots" ? { ...plainSlide, draw } : plainSlide}
                       hiddenClasses={noClasses}
                       onReady={(ready) => {
                         onReady(ready);

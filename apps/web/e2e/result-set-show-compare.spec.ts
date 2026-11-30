@@ -77,3 +77,32 @@ test("Compare with no other result set leaves the other pane bare", async ({ pag
   await expect(page.locator('[data-pane="left"]')).toHaveAttribute("data-set", camelyon);
   await expect(page.locator('[data-pane="right"]')).not.toHaveAttribute("data-set", /.+/);
 });
+
+test("Compare draws the cells of the right pane result set", async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto(
+    `/projects/${p07}/slides/${a1}?layout=compare&with=${a1}&set=${camelyon}&withSet=${pathoSam}`,
+  );
+  await ready(page);
+  const engine = page.locator('[data-pane="right"] [data-testid="still-engine"]');
+  await expect(page.locator('[data-pane="right"]')).toHaveAttribute("data-set", pathoSam);
+  await expect
+    .poll(async () => Number(await engine.getAttribute("data-objects")), { timeout: 45_000 })
+    .toBeGreaterThan(100);
+  await expect
+    .poll(async () => Number(await engine.getAttribute("data-overlays")), { timeout: 45_000 })
+    .toBeGreaterThan(0);
+});
+
+test("Compare draws the cells of the left pane result set", async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto(
+    `/projects/${p07}/slides/${a1}?layout=compare&with=${a1}&set=${pathoSam}&withSet=${camelyon}`,
+  );
+  await ready(page);
+  const cells = page.getByTestId("result-set-cells");
+  await expect(cells).toHaveAttribute("data-set", pathoSam, { timeout: 30_000 });
+  await expect
+    .poll(async () => Number(await cells.getAttribute("data-cells")), { timeout: 45_000 })
+    .toBeGreaterThan(0);
+});

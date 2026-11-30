@@ -31,6 +31,7 @@ import { useRoomCursors } from "../presence/use-room-cursors.ts";
 import { okData } from "../screens/placeholder.tsx";
 import type { Camera } from "../screens/review/slide-still.tsx";
 import { slideThumbUrl } from "../screens/slide-thumb-url.ts";
+import { useSetCells } from "../screens/viewer-tools/compare-cells.ts";
 import {
   overviewCentre,
   overviewOfShare,
@@ -204,7 +205,17 @@ export function useCompare(input: CompareInput | null): StageCompare | null {
   const reviewTaskId = input?.reviewTaskId ?? undefined;
   const rightOutline = useSlideOutline(reviewTaskId, ids.right, on && outlineOn);
   const rightSetId = ids.right === slideId ? input?.withSetId : undefined;
-  const rightSetObjects = useSetRegions(rightSetId);
+  const rightSetRegions = useSetRegions(rightSetId);
+  const rightSetCells = useSetCells(rightSetId);
+  const rightSetObjects = useMemo(
+    () =>
+      rightSetRegions === null && rightSetCells === null
+        ? null
+        : [...(rightSetRegions ?? []), ...(rightSetCells?.objects ?? [])],
+    [rightSetRegions, rightSetCells],
+  );
+  const rightDraw =
+    rightSetCells !== null && !rightSetRegions?.length ? rightSetCells.draw : "outline";
 
   const blinded = useBlindedOn(input?.taskId, slideId);
   const { cursors: liveCursors, send: sendCursor } = useRoomCursors(
@@ -509,6 +520,7 @@ export function useCompare(input: CompareInput | null): StageCompare | null {
             camera={cameraOfView(link.views[side])}
             rotation={rotationOfView(link.views[side])}
             setId={side === "right" ? rightSetId : undefined}
+            draw={side === "right" ? rightDraw : "outline"}
             objects={setObjects ?? (outline?.available === true ? outline.objects : null)}
             picking={picking === side}
             pickerSlides={pickerSlides(side)}
