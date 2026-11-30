@@ -7715,27 +7715,27 @@ The approved prototype moves from the two HTML artifacts into `apps/web` and `pa
   Done when a browser spec on the fake API selects three rows, opens the new task form with exactly those three picked and opens Run a model with the same three, and the deployed app does both.
   Depends on PROTO-241. Size: M.
 
-- [ ] PROTO-243 · The project page shows New review task and Run a model only to people who may start them
+- [x] PROTO-243 · The project page shows New review task and Run a model only to people who may start them
   Found while building PROTO-242 and logged on 2026-11-30. The project page header (apps/web/src/screens/project/project-page.tsx) and the Tasks tab (tasks-tab.tsx) show New review task and Run a model to everyone, a project viewer included, while the Slides tab selection bar and Look's Start a task with this slide already ask useCanStartTask (apps/web/src/viewer/start-task-with-slide.tsx). Gate every such entry point the same way, and keep a viewer's page free of dead buttons.
   Done when a browser spec on the fake API finds no New review task or Run a model control for a project viewer on the project page, its Tasks tab and its Slides tab, and finds them for an owner, and the deployed app does the same for a viewer account.
   Depends on nothing. Size: S.
 
-- [ ] PROTO-244 · A slide title with the remote badge keeps a readable width on the Slides tab at 1024 px
+- [x] PROTO-244 · A slide title with the remote badge keeps a readable width on the Slides tab at 1024 px
   Found while fixing main CI under TEST-062 on 2026-11-30. At 1024 px the Slides tab title of a slide that carries the remote badge, such as tumor_090, can shrink to almost nothing beside the row checkbox column. The title should keep a readable minimum and truncate with its full name on hover, the badge should not push it out, and case-forms-fit.spec.ts must still fit.
   Done when a browser spec on the fake API measures the tumor_090 title at 1024 by 700 at no less than a set minimum with the row still inside the tab, case-forms-fit.spec.ts and touch-targets.spec.ts still pass, and the deployed app shows the title at 1024 px.
   Depends on nothing. Size: S.
 
-- [ ] PROTO-245 · The sample's tumor heatmap carries its level
+- [x] PROTO-245 · The sample's tumor heatmap carries its level
   The deployed walk of v0.76.1 (docs/results/2026-11-30-deployed-walk-of-v0-76-1.md, gap 1) found that the sample's tumor heatmap PNG on test_065 has an empty parfocal:level text chunk and its /heatmap answers level null, while a real tumor run writes level 6. The seeded heatmap grid from PROTO-240 stores no level. Give the seeded grid the level a real run would write, and make the PNG export refuse or name a missing level rather than write an empty chunk.
   Done when an API db test seeds the sample and reads a non-null level from /heatmap and the PNG text chunk, a test covers a grid without a level, and the deployed sample's Heatmap PNG carries the level.
   Depends on nothing. Size: S.
 
-- [ ] PROTO-246 · The magnification bar shows on a slide with no pixel size
+- [x] PROTO-246 · The magnification bar shows on a slide with no pixel size
   PROTO-229 (the guided zoom readout on a slide with no pixel size) left the magnification bar hidden on slides with no stated scale, such as CMU-1.tiff, which also hides its brightness control there. Show the bar on such slides with its relative zoom steps and the brightness control, without objective labels it cannot know, and say why the magnification is not known.
   Done when a browser spec on the fake API opens a slide with no pixel size and finds the magnification bar with working zoom steps and brightness and no objective numbers, the bar on a calibrated slide is unchanged, and the deployed app shows it on CMU-1.tiff.
   Depends on nothing. Size: S.
 
-- [ ] PROTO-247 · Compare draws the outlines of a cells only result set
+- [x] PROTO-247 · Compare draws the outlines of a cells only result set
   PROTO-234 (Show and Compare on a result set row) opens compare with the chosen set left and another ready set right, and a cells only set in the right pane shows its name but no outlines (apps/web/src/viewer/compare-panes.tsx). Draw its cells in either pane as the single view draws them, by outline or dot as the person's display setting says.
   Done when a browser spec on the fake API compares a region set with a cells only set in both orders and finds drawn cells in the cells pane, and the deployed app draws them on CMU-1-JP2K-33005.svs.
   Depends on nothing. Size: S.
