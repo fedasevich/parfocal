@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-11-30
 
+- Owner clarified the 2026-11-30 request: picking particular slides matters most when creating a review task.
 - Deployed walk of v0.76.1 (docs/results/2026-11-30-deployed-walk-of-v0-76-1.md): all six PROTO-240 fixes, the PROTO-233 Heatmap PNG and the PROTO-237 shown set pass on the deployed app, so PROTO-240, PROTO-233 and PROTO-237 are ticked. Left as small notes: the sample's heatmap PNG has an empty level field, and audit rows written before v0.76.1 name no slide by design. The walk replaced sample P04 with P05.
 - Owner request 2026-11-30: when creating a task, the owner wants to pick only particular slides of the project, not all of them, which was a problem for them. Ask Fable how best to do it, perhaps also downloading the results of one slide or running a model on one slide only. Belongs near PROTO-237 (Start a task with this slide) and the new task form. A task follows from Fable's advice.
 - Production: release v0.76.1 (PROTO-240 the six gaps of the v0.75.0 walk, and the PROTO-233 heatmap and PROTO-237 result set fixes) deployed by run 46331442097 under ADR 0151, browser smoke approved. Cost TODO, a few CPU minutes.
