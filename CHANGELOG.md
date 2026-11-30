@@ -2,6 +2,30 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.77.2 (2026-11-30)
+
+### Fixes
+
+- TEST-062: Fit the Slides tab, size its checkboxes and narrow the top bar at 640 px
+
+### Performance
+
+- TEST-062: Write the audit events of one call in a single array insert
+
+### Docs
+
+- TEST-062: Log the v0.77.1 deploy
+- TEST-062: Log the v0.77.1 main CI failures
+- TEST-062: Log and tick after merge
+- TEST-062: Log the bulk audit insert timings
+- TEST-062: Mark the CI bulk cause as a hypothesis with runner ratios
+- TEST-062: Log the slow bulk insert on main CI
+- TEST-062: Log and tick after merge
+
+### Tests
+
+- TEST-062: Approve the submitted dialog skeleton baselines and test the checkbox hit area
+
 ## v0.77.1 (2026-11-30)
 
 ### Fixes
