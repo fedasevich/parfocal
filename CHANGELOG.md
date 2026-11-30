@@ -2,6 +2,12 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.81.0 (2026-11-30)
+
+### Features
+
+- PROTO-253: Drag report editor blocks through Pragmatic drag and drop
+
 ## v0.80.0 (2026-11-30)
 
 ### Features
