@@ -3,6 +3,13 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@parfocal/ui/components/button";
 import { Icon } from "@parfocal/ui/components/icon";
 import {
+  type BlockDrag,
+  BlockDragButton,
+  BlockDropZone,
+  PageDropZone,
+  useBlockDragEnd,
+} from "@parfocal/ui/components/report-editor-drag";
+import {
   addBlock,
   type BlockKind,
   duplicateBlock,
@@ -17,8 +24,6 @@ import {
 } from "@parfocal/ui/lib/report-editor-model";
 import { cn } from "@parfocal/ui/lib/utils";
 import * as React from "react";
-
-export const dragType = "application/x-parfocal-block";
 
 export const filled = (text: string) =>
   text
@@ -344,43 +349,32 @@ export function ReportPages({
   const size = paperSize(format);
   const pages = paginate(blocks);
   const textSize = { small: "9px", normal: "11px", large: "13px" }[format.text_size];
-  const dropAt = (target: number, event: React.DragEvent) => {
-    event.preventDefault();
+  useBlockDragEnd(() => setOver(null));
+  const dropAt = (target: number, drag: BlockDrag) => {
     setOver(null);
-    const raw = event.dataTransfer.getData(dragType);
-    if (!raw) return;
-    if (raw.startsWith("new:")) {
-      const result = addBlock(blocks, raw.slice(4) as BlockKind, target);
+    if (drag.kind === "new") {
+      const result = addBlock(blocks, drag.blockKind as BlockKind, target);
       onBlocksChange(result.blocks);
       onSelectedChange(result.added.id);
-    } else if (raw.startsWith("move:")) {
-      onBlocksChange(moveBlockTo(blocks, raw.slice(5), target));
+    } else {
+      onBlocksChange(moveBlockTo(blocks, drag.id, target));
     }
-  };
-  const allowDrop = (event: React.DragEvent) => {
-    if (Array.from(event.dataTransfer.types).includes(dragType)) event.preventDefault();
   };
   let position = -1;
   return (
     <div className="grid w-full justify-items-center gap-4">
       {pages.map((page, pageIndex) => (
-        <section
+        <PageDropZone
           key={`${page.blocks[0]?.id ?? "empty"}-${pageIndex}`}
           aria-label={t`Page ${pageIndex + 1} of ${pages.length}`}
           data-page={pageIndex + 1}
           className="relative grid w-full max-w-130 grid-rows-[auto_minmax(0,1fr)_auto] gap-3 rounded-sm bg-white p-7 text-[#111] shadow-pop"
           style={{ aspectRatio: `${size.w} / ${size.h}`, fontSize: textSize }}
-          onDragOver={
-            pageIndex === pages.length - 1
-              ? (event) => {
-                  allowDrop(event);
-                  if (event.target === event.currentTarget) setOver("end");
-                }
-              : undefined
+          enabled={pageIndex === pages.length - 1}
+          onHover={(atEnd) =>
+            setOver((current) => (atEnd ? "end" : current === "end" ? null : current))
           }
-          onDrop={
-            pageIndex === pages.length - 1 ? (event) => dropAt(blocks.length, event) : undefined
-          }
+          onDropBlock={(drag) => dropAt(blocks.length, drag)}
         >
           {pageIndex === 0 ? (
             <div className="flex justify-between border-b-[1.5px] border-[#222] pb-2">
@@ -415,7 +409,7 @@ export function ReportPages({
               const isSelected = selected === block.id;
               const marker = over !== null && over !== "end" && over.id === block.id ? over : null;
               return (
-                <div
+                <BlockDropZone
                   key={block.id}
                   role="group"
                   aria-label={t`Block ${at + 1}, ${block.title}`}
@@ -428,17 +422,16 @@ export function ReportPages({
                     marker?.after === false && "border-t-2 border-t-[#1d5fd1]",
                     marker?.after === true && "border-b-2 border-b-[#1d5fd1]",
                   )}
-                  onDragOver={(event) => {
-                    allowDrop(event);
-                    const box = event.currentTarget.getBoundingClientRect();
-                    setOver({ id: block.id, after: event.clientY > box.top + box.height / 2 });
-                  }}
-                  onDragLeave={() => setOver(null)}
-                  onDrop={(event) => {
-                    event.stopPropagation();
-                    const box = event.currentTarget.getBoundingClientRect();
-                    dropAt(event.clientY > box.top + box.height / 2 ? at + 1 : at, event);
-                  }}
+                  onHover={(after) =>
+                    setOver((current) =>
+                      after !== null
+                        ? { id: block.id, after }
+                        : current !== null && current !== "end" && current.id === block.id
+                          ? null
+                          : current,
+                    )
+                  }
+                  onDropBlock={(drag, after) => dropAt(after ? at + 1 : at, drag)}
                 >
                   {isSelected ? (
                     <BlockToolbar
@@ -448,14 +441,10 @@ export function ReportPages({
                       onSelectedChange={onSelectedChange}
                     />
                   ) : null}
-                  <button
+                  <BlockDragButton
                     type="button"
                     aria-pressed={isSelected}
-                    draggable
-                    onDragStart={(event) => {
-                      event.dataTransfer.setData(dragType, `move:${block.id}`);
-                      event.dataTransfer.effectAllowed = "move";
-                    }}
+                    drag={{ kind: "move", id: block.id }}
                     onClick={() => onSelect(block.id)}
                     onKeyDown={(event) => {
                       if (event.altKey && event.key === "ArrowUp") {
@@ -476,8 +465,8 @@ export function ReportPages({
                   >
                     {block.show_title ? <b className="text-[1.1em]">{block.title}</b> : null}
                     <SampleBody block={block} decimals={format.decimals} />
-                  </button>
-                </div>
+                  </BlockDragButton>
+                </BlockDropZone>
               );
             })}
             {page.blocks.length === 0 ? (
@@ -512,7 +501,7 @@ export function ReportPages({
               className="pointer-events-none absolute inset-0 grid place-items-center text-[64px] font-bold text-black/5 not-italic -rotate-30 after:content-['DRAFT']"
             />
           ) : null}
-        </section>
+        </PageDropZone>
       ))}
     </div>
   );

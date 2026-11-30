@@ -149,3 +149,48 @@ test("the workspace default cannot be retired", async ({ page }) => {
   await expect(page.getByText("Pick another default first.")).toBeVisible();
   await expect(page.getByRole("row", { name: /Detection study/ })).not.toContainText("Retired");
 });
+
+test("blocks are dragged from the catalogue, reordered, and a drag dropped off the page changes nothing", async ({
+  page,
+}) => {
+  await page.goto("/admin?section=templates");
+  await page.getByRole("button", { name: "Duplicate Detection study" }).click();
+  await expect(page.getByRole("heading", { name: "Detection study copy" })).toBeVisible();
+  const blockNames = () =>
+    page
+      .locator("[data-block]")
+      .evaluateAll((items) => items.map((item) => item.getAttribute("aria-label") ?? ""));
+  const first = page.locator("[data-block]").first();
+  const before = await blockNames();
+
+  const firstBox = await first.boundingBox();
+  if (!firstBox) throw new Error("no first block");
+  await catalogue(page, "Text").dragTo(first, {
+    targetPosition: { x: firstBox.width / 2, y: 2 },
+  });
+  await expect(page.getByRole("group", { name: "Block 1, Text" })).toBeVisible();
+  expect(await blockNames()).toHaveLength(before.length + 1);
+
+  const second = page.locator("[data-block]").nth(1);
+  const secondTitle = (await second.getAttribute("aria-label"))?.replace(/^Block 2, /, "") ?? "";
+  const top = page.locator("[data-block]").first();
+  const topBox = await top.boundingBox();
+  if (!topBox) throw new Error("no top block");
+  await second.locator("button[aria-pressed]").dragTo(top, {
+    targetPosition: { x: topBox.width / 2, y: 2 },
+  });
+  await expect(page.getByRole("group", { name: `Block 1, ${secondTitle}` })).toBeVisible();
+  await expect(page.getByRole("group", { name: "Block 2, Text" })).toBeVisible();
+
+  const settled = await blockNames();
+  const grab = await page.locator("[data-block] button[aria-pressed]").first().boundingBox();
+  const aside = await page.getByRole("complementary", { name: "Block catalogue" }).boundingBox();
+  if (!grab || !aside) throw new Error("no boxes");
+  await page.mouse.move(grab.x + 20, grab.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(grab.x + 30, grab.y + grab.height - 4, { steps: 6 });
+  await page.mouse.move(aside.x + aside.width / 2, aside.y + aside.height - 20, { steps: 8 });
+  await page.mouse.up();
+  expect(await blockNames()).toEqual(settled);
+  await expect(page.locator("[data-block].border-t-2, [data-block].border-b-2")).toHaveCount(0);
+});

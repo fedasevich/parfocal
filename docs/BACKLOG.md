@@ -7745,6 +7745,11 @@ The approved prototype moves from the two HTML artifacts into `apps/web` and `pa
   Done when the slide drag spec still moves a slide into a case and back to Loose slides, a unit or browser check finds the custom preview instead of the row snapshot, and the deployed Slides tab drags only the chip.
   Depends on PROTO-089. Size: S.
 
+- [ ] PROTO-253 · The report editor drags blocks through Pragmatic drag and drop
+  On 2026-12-01 the owner asked to move the report editor's drags onto Pragmatic drag and drop, as PROTO-248 (slide drag preview) did for slide rows, if it makes them more resilient. The block catalogue in packages/ui report-editor.tsx and the page blocks in report-editor-pages.tsx hand-roll native drag events: the insert marker flickers as the pointer crosses a block's children, and a drag dropped outside or cancelled leaves the marker shown. Move the catalogue, the page blocks and the page end onto Pragmatic drag and drop with the same before or after rule, so the admin template editor and the evaluation arrange editor drag the same way.
+  Done when a browser spec drags a catalogue block onto a page, reorders a block before and after another, and drops a drag off the page leaving the blocks and no marker, the keyboard moves still work, and the deployed template editor drags a block.
+  Depends on PROTO-248. Size: S.
+
 - [x] PROTO-249 · Wheel and trackpad zoom in compare panes is gentle and follows the pointer
   On 2026-11-30 the owner found compare zooms far too fast and strong. SlideStill (apps/web/src/screens/review/slide-still.tsx) multiplies the scale by 1.15 on every wheel event whatever its size, so a trackpad's stream of small events races, and it zooms around the pane centre. Use the engine's wheel model (wheelIntent and the wheel classifier in packages/viewer-engine/src/input/wheel.ts) so a mouse notch and a pinch zoom by the same amount as the single viewer, a two finger trackpad scroll pans, and the point under the pointer stays put, also in a rotated pane.
   Done when unit tests show a trackpad burst zooms no more than the single viewer and the point under the pointer stays fixed at 0° and 90°, and a browser spec on the fake API wheels a compare pane by one notch and finds one engine step of zoom.

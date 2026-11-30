@@ -2,6 +2,11 @@
 
 Newest entries on top. One line per piece of work, naming the backlog ID where there is one and linking the result. This file is append-only.
 
+## 2026-12-01
+
+- PROTO-253 (report editor drags) The block catalogue, the page blocks and the page end in packages/ui now drag through Pragmatic drag and drop in report-editor-drag.tsx, with the same before or after rule, and a monitor clears the insert marker when any block drag ends. admin-templates.spec.ts drags a catalogue block onto the page, reorders a block and drops a drag off the page with no change and no marker. evaluation-report.spec.ts still passes for the arrange editor.
+- PROTO-253 Owner request: move the report editor drags onto Pragmatic drag and drop too if it makes them more resilient. It does, because the hand-rolled native events flicker the insert marker over a block's children and leave it shown after a cancelled drag. New task PROTO-253.
+
 ## 2026-11-30
 
 - PROTO-249, PROTO-250, PROTO-251 and PROTO-252 (compare zoom, rotation, result set per pane, compare setup): owner asked on 2026-11-30 to deploy the compare changes now.

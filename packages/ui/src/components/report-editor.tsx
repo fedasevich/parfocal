@@ -1,7 +1,8 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Checkbox } from "@parfocal/ui/components/checkbox";
 import { Icon } from "@parfocal/ui/components/icon";
-import { dragType, ReportPages } from "@parfocal/ui/components/report-editor-pages";
+import { BlockDragButton } from "@parfocal/ui/components/report-editor-drag";
+import { ReportPages } from "@parfocal/ui/components/report-editor-pages";
 import { SegmentedControl } from "@parfocal/ui/components/segmented-control";
 import {
   Select,
@@ -491,14 +492,10 @@ function ReportEditor({
           </p>
           <div className="grid gap-1.5">
             {blockKinds.map((kind) => (
-              <button
+              <BlockDragButton
                 key={kind}
                 type="button"
-                draggable
-                onDragStart={(event) => {
-                  event.dataTransfer.setData(dragType, `new:${kind}`);
-                  event.dataTransfer.effectAllowed = "copy";
-                }}
+                drag={{ kind: "new", blockKind: kind }}
                 onClick={() => addAfterSelected(kind)}
                 className="grid cursor-grab grid-cols-[16px_minmax(0,1fr)] items-start gap-2.5 rounded-ctl border border-line bg-surf-field px-3 py-2 text-left text-body-sm text-fg hover:border-line-strong"
               >
@@ -507,7 +504,7 @@ function ReportEditor({
                   <b className="block font-semibold">{blockCopy[kind].name}</b>
                   <small className="block text-caption text-fg-dim">{blockCopy[kind].shows}</small>
                 </span>
-              </button>
+              </BlockDragButton>
             ))}
           </div>
         </aside>
