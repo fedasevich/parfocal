@@ -7705,12 +7705,12 @@ The approved prototype moves from the two HTML artifacts into `apps/web` and `pa
   Done when unit or browser specs on the fake API cover each fix, and the deployed app shows each one.
   Depends on nothing. Size: M.
 
-- [ ] PROTO-241 · The Slides step of a new task picks single slides
+- [x] PROTO-241 · The Slides step of a new task picks single slides
   The owner asked on 2026-11-30 to pick only particular slides of a project when creating a review task. Fable found the cause: the Slides step draws one checkbox per case group and one shared Loose slides checkbox (apps/web/src/screens/new-task/steps.tsx), every group starts ticked (model.ts), and Add slides lists only slides outside the defaults and disables those without the chosen result set (modals.tsx, use-task-data.ts), so a review task cannot take two of five slides. The API already takes any slide_ids list. Replace groups plus extraSlides in model.ts with one set of picked slide ids and derive each group's state from it, draw expandable groups with per-slide rows, a partial state, a search box, Select all and Clear, make Add slides list every unpicked project slide, update prefill.ts, read old kept drafts, and stop a slide in a group and in extraSlides counting twice in pickedSlides. Keep the default of every slide with results, by decision 189 (what the Slides step picks at first).
   Done when a browser spec on the fake API clears all, ticks two of five loose slides, sends, and finds slide_ids holding exactly those two, and the deployed app creates a two-slide review task from a project with more.
   Depends on nothing. Size: M.
 
-- [ ] PROTO-242 · The Slides tab selects slides and starts a review task or a model run with them
+- [x] PROTO-242 · The Slides tab selects slides and starts a review task or a model run with them
   The owner's request of 2026-11-30, second part. The project Slides tab (apps/web/src/screens/project/slides-tab.tsx) has no selection. Add row checkboxes and a selection bar with Start a review task and Run a model. Add slides[] to newTaskSearch in apps/web/src/search/route-searches.ts and let prefill.ts take a list. Run a model already takes slides[] (run-model-window.tsx). One slide's results already download from its result set row (PROTO-233), so a zip of several slides' results waits until the owner asks for it.
   Done when a browser spec on the fake API selects three rows, opens the new task form with exactly those three picked and opens Run a model with the same three, and the deployed app does both.
   Depends on PROTO-241. Size: M.
