@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-11-30
 
+- PROTO-246 The v0.77.3 walk found the hover readout on CMU-1.tiff printing 0.02× · 0.00 µm/px. The readout is now dropped in relative mode like the scale bar, and magnification-bar-uncalibrated.spec.ts asserts no readout and no µm/px on a slide with no pixel size and a readout on a calibrated one, 11 of 11 with magnification-bar.spec.ts.
 - PROTO-243 Production: release v0.77.3 (PROTO-243 to PROTO-247, the five gaps of the 2026-11-30 walks, no migration) deployed by run 46391251225 under ADR 0151, deploy and browser smoke passed. Cost TODO, a few CPU minutes.
 - Merged the viewer lane: PROTO-246 shows the magnification bar in a relative mode with percentage steps and brightness on a slide with no pixel size, PROTO-247 draws a result set's cells in the compare right pane through useSetCells.
 - PROTO-247 Cause: the compare right pane fed only the set's regions to its still engine, so a set with cells drew no cells there (the left pane already draws them through the single view layer). New useSetCells pages the set's cells and the pane draws regions plus cells as outlines, or dots for a paged set above 200000 cells. Passed: result-set-show-compare (both orders) and the compare specs.
