@@ -375,6 +375,7 @@ def test_ten_thousand_shapes_are_accepted_in_one_request_within_budget(
         for k in range(10_000)
     ]
     client = api(s.people["owner"])
+    owner(database, "ANALYZE audit_events")
     started = time.perf_counter()
     response = client.post(f"{s.path}/bulk", json={"annotations": drafts})
     elapsed = time.perf_counter() - started
