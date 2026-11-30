@@ -90,6 +90,8 @@ const withVersion = (name: string, version: string | null) =>
 const setName = (set: Pick<ResultSet, "name" | "model_version">) =>
   withVersion(set.name.split(" ")[0] ?? set.name, set.model_version);
 
+const checkHit = "-m-1 flex min-h-6 min-w-6 flex-none cursor-pointer items-center justify-center";
+
 const slideTitle = (slide: ProjectSlide) => `${slide.label} · ${slide.stain}`;
 
 const headRow = "[&>th]:sticky [&>th]:top-0 [&>th]:z-1 [&>th]:bg-surf-panel";
@@ -388,14 +390,16 @@ export function SlidesTab({
             <TableRow className={headRow}>
               <TableHead className={cn(headCell, "w-[27%]")}>
                 <span className="flex items-center gap-3">
-                  <Checkbox
-                    aria-label={t`Select all shown slides`}
-                    data-testid="select-all-slides"
-                    disabled={shownIds.length === 0}
-                    checked={allShown}
-                    indeterminate={someShown && !allShown}
-                    onCheckedChange={(on) => toggleShown(on)}
-                  />
+                  <label className={checkHit}>
+                    <Checkbox
+                      aria-label={t`Select all shown slides`}
+                      data-testid="select-all-slides"
+                      disabled={shownIds.length === 0}
+                      checked={allShown}
+                      indeterminate={someShown && !allShown}
+                      onCheckedChange={(on) => toggleShown(on)}
+                    />
+                  </label>
                   <Trans>Slide</Trans>
                 </span>
               </TableHead>
@@ -611,16 +615,20 @@ function SlideRow({
           "group cursor-pointer [&>td]:px-4 [&>td]:py-(--density-list-row-y) [&>td]:whitespace-normal",
           expanded && "border-b-transparent [&>td]:bg-surf-hl",
         )}
-        onClick={open}
+        onClick={(event) => {
+          if (event.target instanceof Element && event.target.closest("label") !== null) return;
+          open();
+        }}
       >
         <TableCell>
-          <span data-testid="slide-name-cell" className="flex min-w-36 items-center gap-3">
-            <Checkbox
-              aria-label={t`Select ${slideTitle(slide)}`}
-              checked={checked}
-              onClick={(event) => event.stopPropagation()}
-              onCheckedChange={(on) => onCheck(on)}
-            />
+          <span data-testid="slide-name-cell" className="flex min-w-36 items-center gap-2">
+            <label className={checkHit}>
+              <Checkbox
+                aria-label={t`Select ${slideTitle(slide)}`}
+                checked={checked}
+                onCheckedChange={(on) => onCheck(on)}
+              />
+            </label>
             <Link
               {...target}
               data-testid="slide-link"
@@ -633,7 +641,7 @@ function SlideRow({
                 file={slide.file}
                 className="h-7.5 w-11 flex-none overflow-hidden rounded-md border border-line"
               />
-              <span className="grid min-w-0 gap-0.5">
+              <span className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-0.5">
                 <b
                   data-testid="slide-title"
                   className="font-semibold [overflow-wrap:anywhere] text-fg"
@@ -649,7 +657,7 @@ function SlideRow({
             {slide.remote ? (
               <span
                 title={t`Read in place from ${slide.remote}. Nothing copied.`}
-                className="ml-2 inline-flex h-4.5 items-center gap-1 rounded-sm bg-[rgb(56_189_248/0.14)] px-1.5 text-label font-semibold text-[#0369a1] dark:text-[#38bdf8]"
+                className="inline-flex h-4.5 items-center gap-1 rounded-sm bg-[rgb(56_189_248/0.14)] px-1.5 text-label font-semibold text-[#0369a1] dark:text-[#38bdf8]"
               >
                 <Icon name="link" size="xs" />
                 <Trans>remote</Trans>

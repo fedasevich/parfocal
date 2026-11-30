@@ -26,11 +26,13 @@ export function StartTaskWithSlide({
   slideId,
   resultSetId,
   inTask,
+  iconWhenNarrow = false,
 }: {
   projectId: string;
   slideId: string;
   resultSetId: string | undefined;
   inTask: boolean;
+  iconWhenNarrow?: boolean;
 }) {
   const { t } = useLingui();
   const navigate = useNavigate();
@@ -54,7 +56,9 @@ export function StartTaskWithSlide({
       }
     >
       <Icon name="users" />
-      <Trans>Start a task with this slide</Trans>
+      <span className={iconWhenNarrow ? "max-lg:sr-only" : undefined}>
+        <Trans>Start a task with this slide</Trans>
+      </span>
     </Button>
   );
 }

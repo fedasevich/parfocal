@@ -340,6 +340,7 @@ function TopBar({
         slideId={slideId}
         resultSetId={resultSetOnScreen(load?.resultSets ?? [], resultSetId, shownSetIds)}
         inTask={task !== undefined}
+        iconWhenNarrow
       />
       {reportCaseId !== undefined ? (
         <Button

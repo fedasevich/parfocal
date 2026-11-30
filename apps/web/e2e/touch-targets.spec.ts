@@ -64,7 +64,10 @@ const undersized = (page: Page, minimum: number) =>
         const wrapper = element.closest("[data-slot=input-group], [data-slot=slider-control]");
         if (wrapper !== null) return wrapper.getBoundingClientRect();
         const label = element.closest("label");
-        if (label !== null && element instanceof HTMLInputElement) {
+        if (
+          label !== null &&
+          (element instanceof HTMLInputElement || element.getAttribute("role") === "checkbox")
+        ) {
           return label.getBoundingClientRect();
         }
         return element.getBoundingClientRect();
