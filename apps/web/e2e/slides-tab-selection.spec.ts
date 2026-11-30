@@ -1,6 +1,7 @@
 import { expect, test } from "./a11y.ts";
 
 const p07 = "00000000-0000-4000-8003-000000000007";
+const p03 = "00000000-0000-4000-8003-000000000003";
 
 test("three selected slides open the new task form and Run a model with the same three", async ({
   page,
@@ -38,9 +39,7 @@ test("three selected slides open the new task form and Run a model with the same
     })),
   );
   const ticked = inForm.filter((item) => item.on).map((item) => item.id);
-  const known = ids.filter((id) => inForm.some((item) => item.id === id));
-  expect(known.length).toBeGreaterThanOrEqual(2);
-  expect(ticked.sort()).toEqual(known.sort());
+  expect(ticked.sort()).toEqual([...ids].sort());
 
   await expect(async () => {
     if (/tasks\/new/.test(page.url())) await page.goBack();
@@ -51,7 +50,7 @@ test("three selected slides open the new task form and Run a model with the same
   await again.getByRole("button", { name: "Run a model" }).click();
   const run = page.getByRole("dialog", { name: "Run a model" });
   await expect(run).toBeVisible();
-  await expect(run.getByText(`Run on ${known.length} slides`)).toBeVisible();
+  await expect(run.getByText("Run on 3 slides")).toBeVisible();
   const search = decodeURIComponent(new URL(page.url()).search);
   for (const id of ids) expect(search).toContain(id);
 });
@@ -71,4 +70,18 @@ test("Clear empties the selection and a row's own Open still opens the slide", a
   await expect(bar).toHaveCount(0);
   await rows.nth(0).getByRole("button", { name: "Open" }).click();
   await expect(page).toHaveURL(/slides\//);
+});
+
+test("a person who cannot start tasks sees the selection count but no actions", async ({
+  page,
+}) => {
+  await page.goto(`/projects/${p03}?tab=slides&as=JR`);
+  const rows = page.getByTestId("slide-row");
+  await expect(rows.nth(0)).toBeVisible();
+  await rows.nth(0).getByRole("checkbox").click();
+  const bar = page.getByTestId("slide-selection-bar");
+  await expect(bar.getByText("1 slide selected")).toBeVisible();
+  await expect(bar.getByRole("button", { name: "Clear" })).toBeVisible();
+  await expect(bar.getByRole("button", { name: "Start a review task" })).toHaveCount(0);
+  await expect(bar.getByRole("button", { name: "Run a model" })).toHaveCount(0);
 });

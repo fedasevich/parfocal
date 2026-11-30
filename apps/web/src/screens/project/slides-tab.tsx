@@ -41,6 +41,7 @@ import { SlideViewers, useProjectViewers } from "../../presence/viewing-now.tsx"
 import { ResultSetDownloadMenu } from "../../results/result-set-download.tsx";
 import { type SlideLinkTarget, slideLink } from "../../shell/slide-link.ts";
 import { otherSetOf } from "../../viewer/result-set-state.ts";
+import { useCanStartTask } from "../../viewer/start-task-with-slide.tsx";
 import { dotJoin } from "../format.ts";
 import { failureText as runFailureText } from "../jobs/model.ts";
 import { okData } from "../placeholder.tsx";
@@ -256,6 +257,7 @@ export function SlidesTab({
     });
   }
   const [selected, setSelected] = useKeptSelection(project.id);
+  const mayStart = useCanStartTask(project.id, false);
   const known = new Set(slides.map((slide) => slide.id));
   const chosen = selected.filter((id) => known.has(id));
   const shownIds = groups.flatMap((group) => group.slides.map((slide) => slide.id));
@@ -343,34 +345,38 @@ export function SlidesTab({
             <Trans>Clear</Trans>
           </Button>
           <span className="flex-1" />
-          <Button
-            size="sm"
-            nativeButton={false}
-            render={
-              <Link
-                to="/projects/$projectId/tasks/new"
-                params={{ projectId: project.id }}
-                search={{ slides: chosen }}
-              />
-            }
-          >
-            <Icon name="users" />
-            <Trans>Start a review task</Trans>
-          </Button>
-          <Button
-            size="sm"
-            nativeButton={false}
-            render={
-              <Link
-                to="/projects/$projectId/run-model"
-                params={{ projectId: project.id }}
-                search={{ slides: chosen }}
-              />
-            }
-          >
-            <Icon name="smart" />
-            <Trans>Run a model</Trans>
-          </Button>
+          {mayStart ? (
+            <>
+              <Button
+                size="sm"
+                nativeButton={false}
+                render={
+                  <Link
+                    to="/projects/$projectId/tasks/new"
+                    params={{ projectId: project.id }}
+                    search={{ slides: chosen }}
+                  />
+                }
+              >
+                <Icon name="users" />
+                <Trans>Start a review task</Trans>
+              </Button>
+              <Button
+                size="sm"
+                nativeButton={false}
+                render={
+                  <Link
+                    to="/projects/$projectId/run-model"
+                    params={{ projectId: project.id }}
+                    search={{ slides: chosen }}
+                  />
+                }
+              >
+                <Icon name="smart" />
+                <Trans>Run a model</Trans>
+              </Button>
+            </>
+          ) : null}
         </section>
       ) : null}
       <div
