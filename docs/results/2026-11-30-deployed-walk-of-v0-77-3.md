@@ -52,3 +52,15 @@ Four of the five fixes do on the deployed app what their "Done when" lines ask. 
 | 2 | The deployed API always sends `remote: null` in the project overview (`project_overview.py`), so no deployed slide can show the remote badge and the badge case of PROTO-244 can only be checked on the fake API. A link import that reads in place would need the real API to fill `remote` | PROTO-244 (the slide title beside the remote badge) |
 
 State left behind: P05 (the v0.77.0 sample) is soft deleted and P06 (Sample · sentinel nodes) is the live sample in `cvut-biomedical`, untouched since setup made it. Finishing setup wrote Agent Tester's setting layers, as earlier walks did. Each PNG download wrote a result set download audit row, 33 in all (P05 read twice, P06 once). CMU-1.tiff and CMU-1.ndpi brightness is back at 100%, and Agent Tester's active workspace is back on `cvut-biomedical` after the walk looked at the other workspaces. The two session files `walk0773-session.json` and `walk0773-viewer.json` stay in `~/.config/parfocal`. The PNGs and the bar image are in the walk's scratch folder, outside the repository.
+
+## Recheck of PROTO-246 on v0.77.4
+
+On 2026-11-30 the coordinator asked for a recheck of follow-up 1 on v0.77.4 (release 3650870 by `/api/status`), which drops the readout on a slide with no pixel size. The same headless Chrome script signed in as Agent Tester and opened P03's CMU-1.tiff and CMU-1.ndpi at 1440 by 900, hovered the bar and read the DOM. No screenshot was taken.
+
+| Check | Result | Measured |
+|---|---|---|
+| PROTO-246, no readout on CMU-1.tiff | PASS | Open bar has 0 `data-part="readout"` nodes, text "13% 25% 50% 100% 200% 400% 1.8% 100%", no µm/px and no × |
+| PROTO-246, steps and brightness on CMU-1.tiff | PASS | 200% and 400% set and pressed, ⌥5 back to 200%, brightness dialog opens, ⌥↓ 90%, ⌥↑ 100% |
+| PROTO-246, readout kept on CMU-1.ndpi | PASS | 1 readout, "0.35× · 28.22 µm/px", opacity 1, 146 px wide, brightness dialog and steps work |
+
+Follow-up 1 is fixed on the deployed app. Brightness on both slides was set back to 100%, and there was no page error.
