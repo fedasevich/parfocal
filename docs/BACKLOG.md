@@ -7740,6 +7740,11 @@ The approved prototype moves from the two HTML artifacts into `apps/web` and `pa
   Done when a browser spec on the fake API compares a region set with a cells only set in both orders and finds drawn cells in the cells pane, and the deployed app draws them on CMU-1-JP2K-33005.svs.
   Depends on nothing. Size: S.
 
+- [ ] PROTO-248 · Dragging a slide row shows a small preview, through Pragmatic drag and drop
+  On 2026-11-30 the owner found that dragging a slide row on the project's Slides tab drags a picture of half the page with it. PROTO-089 (case forms fit the window, slides drag between cases) hand-rolled native drag events on the table row, so Chrome snapshots the row's box with the header and sidebar around it, and it skipped ADR 0149 (Pragmatic drag and drop for the first in-app drag). Install Pragmatic drag and drop, move the slide row and case header drop targets onto it, and draw a small chip with the slide's thumbnail and name as the drag preview.
+  Done when the slide drag spec still moves a slide into a case and back to Loose slides, a unit or browser check finds the custom preview instead of the row snapshot, and the deployed Slides tab drags only the chip.
+  Depends on PROTO-089. Size: S.
+
 - [x] EXP-018 · The moderator prepares a participant project from the console for the code the page shows
   The deployed walk of v0.46.0 found that the participant page makes a random code, while EXP-016 seeds a project for a code given on the command line, so no project matches and Start task stays disabled with no reason while the page calls /api/projects//review-tasks. The local seed command also needs a Neon key, and the one in ~/.config/parfocal is scoped to a deleted project. Let the moderator type or accept the code in the console and press Prepare the participant, which seeds the project on the server, in the Modal seed function as OPS-039 does, and needs admin rights, so nobody needs local database keys. The participant page finds its project by code, and Start task says why it is off when there is none.
   Done when an API test seeds and removes a participant project through the new route, a Playwright spec on the fake API prepares a participant and starts task 1, and a deployed dry run as one code goes from Prepare to the thank-you page, recorded in a result file.

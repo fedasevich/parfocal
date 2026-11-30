@@ -227,8 +227,25 @@ test.describe("dragging slides", () => {
     const target = group(page, "S26-93001");
     await expect(target).toBeVisible();
     const row = slideRow(page, "tumor_031");
+    await page.evaluate(() => {
+      const seen: string[] = [];
+      Object.assign(window, { dragPreviews: seen });
+      new MutationObserver((changes) => {
+        for (const change of changes)
+          for (const node of change.addedNodes)
+            if (node instanceof HTMLElement) {
+              const chip = node.querySelector<HTMLElement>("[data-testid=slide-drag-preview]");
+              if (chip) seen.push(chip.textContent ?? "");
+            }
+      }).observe(document.body, { childList: true });
+    });
     await row.dragTo(target);
     await expect(page.getByText("is now in case S26-93001")).toBeVisible();
+    const previews = await page.evaluate(
+      () => (window as unknown as { dragPreviews: string[] }).dragPreviews,
+    );
+    expect(previews).toHaveLength(1);
+    expect(previews[0]).toContain("tumor_031");
     await expand(page, "S26-93001");
     await expect(row).toBeVisible();
 

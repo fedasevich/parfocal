@@ -28,6 +28,7 @@
     "#*": "./src/*"
   },
   "dependencies": {
+    "@atlaskit/pragmatic-drag-and-drop": "^4.0.0",
     "@lingui/core": "6.11.0",
     "@lingui/message-utils": "6.11.0",
     "@lingui/react": "6.11.0",

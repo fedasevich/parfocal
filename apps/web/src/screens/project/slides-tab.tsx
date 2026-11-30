@@ -35,7 +35,7 @@ import {
 import { FilterChip } from "@parfocal/ui/components/tag";
 import { cn } from "@parfocal/ui/lib/utils";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Fragment, type ReactNode, useState } from "react";
+import { type ComponentProps, Fragment, type ReactNode, useRef, useState } from "react";
 import { useFormat } from "../../format.ts";
 import { SlideViewers, useProjectViewers } from "../../presence/viewing-now.tsx";
 import { ResultSetDownloadMenu } from "../../results/result-set-download.tsx";
@@ -51,6 +51,7 @@ import { failureText } from "./new-forms-model.ts";
 import { usePeople } from "./people.ts";
 import { ResultSetDeleteDialog } from "./result-set-delete-dialog.tsx";
 import { summaryOf } from "./result-set-summary.ts";
+import { useSlideDraggable, useSlideDropTarget } from "./slide-drag.ts";
 import {
   isFiltering,
   matchesFilters,
@@ -60,7 +61,7 @@ import {
 } from "./slide-filter-model.ts";
 import { type SlideToast, useSlideMove } from "./slide-move-action.ts";
 import { SlideMoveDialog } from "./slide-move-dialog.tsx";
-import { canDrop, dragReason, moveTitle, slideDragType } from "./slide-move-model.ts";
+import { canDrop, dragReason, moveTitle } from "./slide-move-model.ts";
 import { reviewersOf } from "./slide-reviews.ts";
 import { CaseSlidesEmpty, ProjectSlidesEmpty, SlidesNoMatch } from "./slides-empty.tsx";
 
@@ -429,25 +430,18 @@ export function SlidesTab({
               const expanded = isOpen(group, index);
               return (
                 <Fragment key={group.key}>
-                  <TableRow
+                  <CaseDropRow
                     data-testid="case-group"
                     data-group={group.key}
                     data-drop={dragged === undefined ? undefined : takes(group) ? "ready" : "off"}
                     className="cursor-pointer"
                     onClick={() => setShut({ ...shut, [group.key]: expanded })}
-                    onDragOver={(event) => {
-                      if (!takes(group)) return;
-                      event.preventDefault();
-                      event.dataTransfer.dropEffect = "move";
-                      if (over !== group.key) setOver(group.key);
-                    }}
-                    onDragLeave={() => {
-                      if (over === group.key) setOver(undefined);
-                    }}
-                    onDrop={(event) => {
-                      event.preventDefault();
-                      dropOn(group);
-                    }}
+                    accepts={() => takes(group)}
+                    onEnter={() => setOver(group.key)}
+                    onLeave={() =>
+                      setOver((current) => (current === group.key ? undefined : current))
+                    }
+                    onDropSlide={() => dropOn(group)}
                   >
                     <TableCell
                       colSpan={4}
@@ -512,7 +506,7 @@ export function SlidesTab({
                         ) : null}
                       </span>
                     </TableCell>
-                  </TableRow>
+                  </CaseDropRow>
                   {expanded && group.slides.length === 0 && !noSlides && group.key !== "loose" ? (
                     <CaseSlidesEmpty caseLabel={group.key} />
                   ) : null}
@@ -562,6 +556,23 @@ export function SlidesTab({
   );
 }
 
+function CaseDropRow({
+  accepts,
+  onEnter,
+  onLeave,
+  onDropSlide,
+  ...props
+}: ComponentProps<typeof TableRow> & {
+  accepts: () => boolean;
+  onEnter: () => void;
+  onLeave: () => void;
+  onDropSlide: () => void;
+}) {
+  const ref = useRef<HTMLTableRowElement>(null);
+  useSlideDropTarget(ref, { accepts, onEnter, onLeave, onDrop: onDropSlide });
+  return <TableRow ref={ref} {...props} />;
+}
+
 function SlideRow({
   project,
   slide,
@@ -599,19 +610,17 @@ function SlideRow({
       params: { projectId: project.id },
       search: { tab: "slides", sets: expanded ? undefined : slide.id },
     });
+  const rowRef = useRef<HTMLTableRowElement>(null);
+  useSlideDraggable(
+    rowRef,
+    { id: slide.id, title: slideTitle(slide) },
+    onDragStart === undefined ? undefined : { onStart: onDragStart, onEnd: onDragEnd },
+  );
   return (
     <>
       <TableRow
+        ref={rowRef}
         data-testid="slide-row"
-        draggable={onDragStart !== undefined}
-        onDragStart={(event) => {
-          if (onDragStart === undefined) return;
-          event.dataTransfer.effectAllowed = "move";
-          event.dataTransfer.setData(slideDragType, slide.id);
-          event.dataTransfer.setData("text/plain", slideTitle(slide));
-          onDragStart();
-        }}
-        onDragEnd={onDragEnd}
         className={cn(
           "group cursor-pointer [&>td]:px-4 [&>td]:py-(--density-list-row-y) [&>td]:whitespace-normal",
           expanded && "border-b-transparent [&>td]:bg-surf-hl",
