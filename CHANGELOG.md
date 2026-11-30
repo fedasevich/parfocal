@@ -2,6 +2,17 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.77.4 (2026-11-30)
+
+### Fixes
+
+- PROTO-246: Drop the magnification readout on a slide with no pixel size
+
+### Docs
+
+- PROTO-243: Log the v0.77.3 deploy
+- PROTO-246: Log the readout fix
+
 ## v0.77.3 (2026-11-30)
 
 ### Fixes
