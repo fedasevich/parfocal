@@ -19873,6 +19873,10 @@ msgstr ""
 msgid "The slides without results are picked for you."
 msgstr ""
 
+#: src/screens/jobs/run-model-window.tsx
+msgid "The slides you chose are picked."
+msgstr ""
+
 #: ../../packages/ui/src/components/viewer-notices.tsx
 msgid "The solid blue outline is yours. Theirs is deleted."
 msgstr ""

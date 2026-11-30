@@ -74,6 +74,7 @@ export function RunModelWindow({
       models={models}
       setNames={new Map(sets.map((set) => [set.id, set.name]))}
       initialSlides={startingSlides(slideIds, defaults.slide_ids, slides)}
+      slidesChosen={(slideIds?.length ?? 0) > 0}
       initialModel={startingModel(
         models,
         scene === "lab" && labModel ? labModel.id : defaults.model_id,
@@ -92,6 +93,7 @@ type RunModelFormProps = {
   models: ProjectModel[];
   setNames: Map<string, string>;
   initialSlides: string[];
+  slidesChosen: boolean;
   initialModel: string | null;
   menuOpen: boolean;
   onClose: () => void;
@@ -191,6 +193,7 @@ function RunModelForm({
   models,
   setNames,
   initialSlides,
+  slidesChosen,
   initialModel,
   menuOpen,
   onClose,
@@ -271,7 +274,11 @@ function RunModelForm({
           />
           <small className="flex justify-between gap-3 text-caption text-fg-dim">
             <span>
-              <Trans>The slides without results are picked for you.</Trans>
+              {slidesChosen ? (
+                <Trans>The slides you chose are picked.</Trans>
+              ) : (
+                <Trans>The slides without results are picked for you.</Trans>
+              )}
             </span>
             {again ? (
               <span className="text-warn">

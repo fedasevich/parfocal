@@ -51,6 +51,7 @@ test("three selected slides open the new task form and Run a model with the same
   const run = page.getByRole("dialog", { name: "Run a model" });
   await expect(run).toBeVisible();
   await expect(run.getByText("Run on 3 slides")).toBeVisible();
+  await expect(run.getByText("The slides you chose are picked.")).toBeVisible();
   const search = decodeURIComponent(new URL(page.url()).search);
   for (const id of ids) expect(search).toContain(id);
 });
