@@ -34,6 +34,7 @@ export function CompareStillPane({
   rotation,
   together,
   notice,
+  setChooser = null,
   header = true,
   objects,
   draw = "outline",
@@ -54,6 +55,7 @@ export function CompareStillPane({
   rotation: number;
   together: boolean;
   notice?: ReactNode;
+  setChooser?: ReactNode;
   header?: boolean;
   objects: readonly StillObject[] | null;
   draw?: "outline" | "dots";
@@ -149,6 +151,7 @@ export function CompareStillPane({
         <PaneHeader side={side} slide={slide} open={picking} onOpenChange={onPicking} />
       ) : null}
       {notice}
+      {setChooser === null ? null : <div className="absolute top-12 left-3 z-4">{setChooser}</div>}
       {header && picking ? <PanePicker side={side} onPick={onPick} slides={pickerSlides} /> : null}
     </section>
   );

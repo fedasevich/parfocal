@@ -7755,7 +7755,7 @@ The approved prototype moves from the two HTML artifacts into `apps/web` and `pa
   Done when unit tests cover typed angles (wrapping, decimals, bad input), locked and unlocked turns, and a browser spec on the fake API types 37 into the left pane, finds both panes turned when locked and only one when not.
   Depends on nothing. Size: M.
 
-- [ ] PROTO-251 · A compare pane chooses which result set it shows, also on the same slide
+- [x] PROTO-251 · A compare pane chooses which result set it shows, also on the same slide
   On 2026-11-30 the owner asked to compare different result sets of one slide in the compare view. PROTO-234 (Show and Compare on a result set row) only passes one set to the left and one to the right, and the panes have no way to change it. Give each pane header a result set choice (none or any ready set of that slide), draw it as PROTO-247 (compare draws a cells only set) does, and keep the choice in the address so a reload keeps it.
   Done when a browser spec on the fake API puts the same slide in both panes with two different sets, finds each pane drawing its own set, and a reload keeps both.
   Depends on PROTO-247. Size: M.

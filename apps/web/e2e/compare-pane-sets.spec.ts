@@ -1,0 +1,76 @@
+import { expect, type Page, test } from "./a11y.ts";
+
+const p07 = "00000000-0000-4000-8003-000000000007";
+const a1 = "00000000-0000-4000-8005-000000000001";
+const camelyon = "00000000-0000-4000-8006-000000000001";
+const pathoSam = "00000000-0000-4000-8006-000000000002";
+
+async function drawn(page: Page) {
+  await expect(page.getByTestId("slide-stage")).toHaveAttribute("data-state", "ready", {
+    timeout: 30_000,
+  });
+  await expect(page.locator("[data-compare]")).toHaveAttribute("data-compare", "drawn", {
+    timeout: 30_000,
+  });
+}
+
+async function chooseSet(page: Page, side: string, name: RegExp) {
+  await page.getByTestId(`pane-set-${side}`).click();
+  await page.getByRole("option", { name }).click();
+}
+
+test("each pane of one slide shows its own result set, and a reload keeps both", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await page.goto(`/projects/${p07}/slides/${a1}?layout=compare&with=${a1}`);
+  await drawn(page);
+  await expect(page.getByTestId("pane-set-left")).toContainText("Every result set");
+  await expect(page.getByTestId("pane-set-right")).toContainText("No result set");
+
+  await chooseSet(page, "right", /PathoSAM/);
+  await expect(page).toHaveURL(new RegExp(`withSet=${pathoSam}`));
+  await chooseSet(page, "left", /CAMELYON tumor model/);
+  await expect(page).toHaveURL(new RegExp(`[?&]set=${camelyon}`));
+  await expect(page).toHaveURL(new RegExp(`with=${a1}`));
+
+  const left = page.locator('[data-pane="left"]');
+  const right = page.locator('[data-pane="right"]');
+  await expect(left).toHaveAttribute("data-set", camelyon);
+  await expect(right).toHaveAttribute("data-set", pathoSam);
+  await expect(page.getByTestId("result-set-cells")).toHaveCount(0);
+  await expect
+    .poll(
+      async () => Number(await right.getByTestId("still-engine").getAttribute("data-objects")),
+      {
+        timeout: 45_000,
+      },
+    )
+    .toBeGreaterThan(100);
+
+  await page.reload();
+  await drawn(page);
+  await expect(left).toHaveAttribute("data-set", camelyon);
+  await expect(right).toHaveAttribute("data-set", pathoSam);
+  await expect(page.getByTestId("pane-set-left")).toContainText("CAMELYON tumor model");
+  await expect(page.getByTestId("pane-set-right")).toContainText("PathoSAM");
+
+  await chooseSet(page, "right", /^No result set/);
+  await expect(page).not.toHaveURL(/withSet=/);
+  await expect(right).not.toHaveAttribute("data-set", /.+/);
+});
+
+test("the right pane brings in the left slide to compare one of its result sets", async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  await page.goto(`/projects/${p07}/slides/${a1}?layout=compare`);
+  await drawn(page);
+  await expect(page).not.toHaveURL(new RegExp(`with=${a1}`));
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("listbox", { name: "Slide for the right side" })).toHaveCount(0);
+  await chooseSet(page, "right", /PathoSAM/);
+  await expect(page).toHaveURL(new RegExp(`with=${a1}`));
+  await expect(page).toHaveURL(new RegExp(`withSet=${pathoSam}`));
+  await expect(page.locator('[data-pane="right"]')).toHaveAttribute("data-set", pathoSam);
+});

@@ -8060,6 +8060,10 @@ msgstr "Every researcher"
 msgid "Every result found its slide."
 msgstr "Every result found its slide."
 
+#: src/viewer/pane-set-chooser.tsx
+msgid "Every result set"
+msgstr "Every result set"
+
 #: src/screens/upload/upload-page.tsx
 msgid "Every result set records its file, model and version."
 msgstr "Every result set records its file, model and version."
@@ -8785,6 +8789,10 @@ msgstr "Frequency"
 #: src/screens/developer/developer-screen.tsx
 msgid "From"
 msgstr "From"
+
+#: src/viewer/pane-set-chooser.tsx
+msgid "From {slideName}, the left slide"
+msgstr "From {slideName}, the left slide"
 
 #: src/viewer/patch-export-dialog.tsx
 msgid "From {smallestTile} to {largestTile}."
@@ -12110,11 +12118,16 @@ msgstr "No project sends events to a pipeline yet."
 msgid "No projects yet."
 msgstr "No projects yet."
 
+#: src/viewer/pane-set-chooser.tsx
+msgid "No ready result sets"
+msgstr "No ready result sets"
+
 #: src/screens/admin/people.tsx
 msgid "No researchers"
 msgstr "No researchers"
 
 #: src/screens/annotate-task/new-annotate-task.tsx
+#: src/viewer/pane-set-chooser.tsx
 msgid "No result set"
 msgstr "No result set"
 
@@ -13089,6 +13102,10 @@ msgstr "on slide {label}"
 #: src/screens/kpi/kpi-screen.tsx
 msgid "On target"
 msgstr "On target"
+
+#: src/viewer/pane-set-chooser.tsx
+msgid "On this slide"
+msgstr "On this slide"
 
 #: ../../packages/ui/src/components/team.tsx
 msgid "On track"
@@ -15496,6 +15513,10 @@ msgstr "Result set"
 #: src/screens/sign-off/sign-off-screen.tsx
 msgid "Result set and IDs fixed"
 msgstr "Result set and IDs fixed"
+
+#: src/viewer/pane-set-chooser.tsx
+msgid "Result set in the {name} pane"
+msgstr "Result set in the {name} pane"
 
 #: ../../packages/ui/src/components/display-panel.tsx
 #: src/results/result-set-layers.tsx

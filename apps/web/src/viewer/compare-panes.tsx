@@ -72,6 +72,8 @@ import { grayPixelsOf } from "../screens/viewer-tools/thumbnail-pixels.ts";
 import { useToolsLayout } from "../shell/tools-layout.ts";
 import { CompareHomePane, homeCameraOf, homeFrameOf, type PaneBox } from "./compare-home.tsx";
 import { CompareStillPane } from "./compare-still-pane.tsx";
+import { PaneSetChooser } from "./pane-set-chooser.tsx";
+import { type BottomSets, type PaneSet, setGroupsFor, setOnPane } from "./pane-sets.ts";
 import { PaneTurn } from "./pane-turn.tsx";
 import { engineCameraOf, type StillFrame } from "./still-frame.ts";
 import type { ViewerEngine } from "./viewer-engine.ts";
@@ -96,7 +98,11 @@ export type CompareInput = {
   readonly setId?: string | undefined;
   readonly withSetId?: string | undefined;
   readonly home: ViewerEngine | null;
-  readonly onShow: (change: { slideId: string; withSlideId: string | undefined }) => void;
+  readonly onShow: (change: {
+    slideId: string;
+    withSlideId: string | undefined;
+    sets?: { setId: string | undefined; withSetId: string | undefined };
+  }) => void;
   readonly onClose: () => void;
 };
 
@@ -177,6 +183,9 @@ export function useCompare(input: CompareInput | null): StageCompare | null {
     bottomRight: bottomRightId,
   };
   const slideOn = (side: PaneSide) => caseSlides.find((slide) => slide.id === ids[side]);
+  const [bottomSets, setBottomSets] = useState<BottomSets>({});
+  const urlSets = { setId: input?.setId, withSetId: input?.withSetId };
+  const setOn = (side: PaneSide) => setOnPane(side, ids, urlSets, bottomSets);
   const home = input?.home ?? null;
   const homeFrame = homeFrameOf(home);
   const frameOn = (side: PaneSide) => (side === homeSide ? (homeFrame ?? undefined) : frames[side]);
@@ -207,9 +216,19 @@ export function useCompare(input: CompareInput | null): StageCompare | null {
 
   const reviewTaskId = input?.reviewTaskId ?? undefined;
   const rightOutline = useSlideOutline(reviewTaskId, ids.right, on && outlineOn);
-  const rightSetId = ids.right === slideId ? input?.withSetId : undefined;
+  const rightSetId = setOn("right");
   const rightSet = useSetDrawing(rightSetId);
-  const leftSet = useSetDrawing(on ? input?.setId : undefined);
+  const leftSet = useSetDrawing(on ? setOn("left") : undefined);
+  const bottomLeftSet = useSetDrawing(setOn("bottomLeft"));
+  const bottomRightSet = useSetDrawing(setOn("bottomRight"));
+  const drawingOn = (side: PaneSide) =>
+    side === "left"
+      ? leftSet
+      : side === "right"
+        ? rightSet
+        : side === "bottomLeft"
+          ? bottomLeftSet
+          : bottomRightSet;
 
   const blinded = useBlindedOn(input?.taskId, slideId);
   const { cursors: liveCursors, send: sendCursor } = useRoomCursors(
@@ -352,6 +371,39 @@ export function useCompare(input: CompareInput | null): StageCompare | null {
       turnPanes(state, side, shown, change, { together, panes: visible, home: homeSide }),
     );
   };
+  const chooseSet = (side: PaneSide, choice: PaneSet) => {
+    if (side === "left" || side === "right") {
+      const left = side === "left" ? choice : { slideId, setId: urlSets.setId };
+      const right = side === "right" ? choice : { slideId: ids.right, setId: urlSets.withSetId };
+      input.onShow({
+        slideId: left.slideId,
+        withSlideId: right.slideId,
+        sets: { setId: left.setId, withSetId: right.setId },
+      });
+      return;
+    }
+    if (choice.slideId !== ids[side]) {
+      setBottoms((before) => ({ ...before, [side]: choice.slideId }));
+    }
+    setBottomSets((before) => ({ ...before, [side]: choice }));
+  };
+  const setChooserOn = (side: PaneSide) => {
+    const own = ids[side];
+    if (input.taskId !== undefined || own === undefined) return null;
+    const groups = setGroupsFor(side, ids).map((id) => ({
+      slideId: id,
+      slideName: caseSlides.find((slide) => slide.id === id)?.name ?? "",
+    }));
+    return (
+      <PaneSetChooser
+        side={side}
+        live={side === homeSide && homeRotation === 0}
+        chosen={{ slideId: own, setId: setOn(side) }}
+        groups={groups}
+        onChoose={(choice) => chooseSet(side, choice)}
+      />
+    );
+  };
   const homeShown = () => cameraOfView(link.views.left) ?? (home && homeCameraOf(home));
   const homeRotation = rotationOfView(link.views.left);
   const onPointer = (
@@ -414,14 +466,14 @@ export function useCompare(input: CompareInput | null): StageCompare | null {
         camera={cameraOfView(link.views.left)}
         rotation={homeRotation}
         together={together}
-        setId={input.setId}
+        setId={setOn(homeSide)}
         draw={leftSet.draw}
         objects={leftSet.objects}
         notice={
           <div
             role="status"
             data-testid="turned-home-notice"
-            className="absolute top-12 left-3 z-4 flex items-center gap-2 rounded-[10px] border border-line bg-chrome px-3 py-1.5 text-caption shadow-pop"
+            className="absolute top-21 left-3 z-4 flex items-center gap-2 rounded-[10px] border border-line bg-chrome px-3 py-1.5 text-caption shadow-pop"
           >
             <span>
               <Trans>Turned {homeRotation}°. Drawing and editing work at 0°.</Trans>
@@ -469,6 +521,7 @@ export function useCompare(input: CompareInput | null): StageCompare | null {
           />
         ),
         turned: turnedHome,
+        setChooser: setChooserOn(homeSide),
       }}
     />
   );
@@ -565,7 +618,7 @@ export function useCompare(input: CompareInput | null): StageCompare | null {
         const slide = slideOn(side);
         if (slide === undefined) return <div key={side} data-pane={side} className="bg-canvas" />;
         const outline = side === "right" && outlineOn ? rightOutline : null;
-        const setObjects = side === "right" ? rightSet.objects : null;
+        const drawing = drawingOn(side);
         return (
           <CompareStillPane
             key={side}
@@ -574,9 +627,10 @@ export function useCompare(input: CompareInput | null): StageCompare | null {
             camera={cameraOfView(link.views[side])}
             rotation={rotationOfView(link.views[side])}
             together={together}
-            setId={side === "right" ? rightSetId : undefined}
-            draw={side === "right" ? rightSet.draw : "outline"}
-            objects={setObjects ?? (outline?.available === true ? outline.objects : null)}
+            setId={setOn(side)}
+            draw={drawing.draw}
+            objects={drawing.objects ?? (outline?.available === true ? outline.objects : null)}
+            setChooser={setChooserOn(side)}
             picking={picking === side}
             pickerSlides={pickerSlides(side)}
             onPicking={(open) => openPicker(open ? side : null)}

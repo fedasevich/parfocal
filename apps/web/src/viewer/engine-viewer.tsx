@@ -90,6 +90,7 @@ export type LayoutChange = {
   readonly layout: ViewerLayout | undefined;
   readonly withSlideId?: string | undefined;
   readonly slideId?: string | undefined;
+  readonly sets?: { readonly setId: string | undefined; readonly withSetId: string | undefined };
 };
 
 function HomeEngine({
@@ -577,6 +578,7 @@ function GuardedViewer({
               layout: "compare",
               slideId: change.slideId,
               withSlideId: change.withSlideId,
+              ...(change.sets === undefined ? {} : { sets: change.sets }),
             }),
           onClose: closeCompare,
         }

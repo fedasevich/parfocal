@@ -17,6 +17,7 @@ export type HomePaneLink = {
   readonly overlay: (camera: Camera, box: PaneBox) => ReactNode;
   readonly turn: ReactNode;
   readonly turned: ReactNode;
+  readonly setChooser: ReactNode;
 };
 
 const noCamera = () => () => {};
@@ -85,6 +86,9 @@ export function CompareHomePane({
       {link.turned === null ? (
         <div className="pointer-events-auto absolute right-3 bottom-16 z-4">{link.turn}</div>
       ) : null}
+      {link.setChooser === null ? null : (
+        <div className="pointer-events-auto absolute top-12 left-3 z-4">{link.setChooser}</div>
+      )}
       {link.slide === undefined ? null : (
         <div className="pointer-events-auto">
           <PaneHeader
