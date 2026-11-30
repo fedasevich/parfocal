@@ -111,3 +111,20 @@ test("the readout shows the objective, the digital label above the scan objectiv
 test("the microns per pixel label leaves the preset names as objectives", () => {
   assert.equal(formatMagnification(10, "microns-per-pixel"), "10×");
 });
+
+test("the relative zoom steps are read as screen pixels per slide pixel", async () => {
+  const { formatScreenScale, nearestRelativeZoom, relativeZoomPresets } = await import(
+    "../src/lib/magnification-bar.ts"
+  );
+  assert.deepEqual(relativeZoomPresets.map(formatScreenScale), [
+    "13%",
+    "25%",
+    "50%",
+    "100%",
+    "200%",
+    "400%",
+  ]);
+  assert.equal(nearestRelativeZoom(1.02), 1);
+  assert.equal(nearestRelativeZoom(0.3), 0.25);
+  assert.equal(formatScreenScale(0), "");
+});

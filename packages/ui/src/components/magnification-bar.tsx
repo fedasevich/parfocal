@@ -5,21 +5,25 @@ import {
   calmBar,
   formatMagnification,
   formatReadout,
+  formatScreenScale,
   isBarOpen,
   type MagnificationLabel,
   type MagnificationPreset,
   magnificationPresets,
   msUntilFold,
   nearestMagnificationPreset,
+  nearestRelativeZoom,
+  relativeZoomPresets,
 } from "@parfocal/ui/lib/magnification-bar";
 import { cn } from "@parfocal/ui/lib/utils";
 import * as React from "react";
 
 type MagnificationBarProps = Omit<React.ComponentProps<"div">, "onChange"> & {
   magnification: number;
-  scaleLabel: string;
-  scalePx: number;
-  micronsPerPixel: number;
+  scaleLabel?: string;
+  scalePx?: number;
+  micronsPerPixel?: number;
+  relative?: boolean;
   digital?: boolean;
   labelAs?: MagnificationLabel;
   open?: boolean;
@@ -90,9 +94,10 @@ function useBarSignals(
 
 function MagnificationBar({
   magnification,
-  scaleLabel,
-  scalePx,
-  micronsPerPixel,
+  scaleLabel = "",
+  scalePx = 0,
+  micronsPerPixel = 0,
+  relative = false,
   digital = false,
   labelAs = "objective",
   open,
@@ -120,9 +125,13 @@ function MagnificationBar({
     },
     onOpenChange,
   );
-  const near = nearestPreset(magnification);
-  const current =
-    labelAs === "microns-per-pixel"
+  const presets: readonly number[] = relative ? relativeZoomPresets : magnificationPresets;
+  const near = relative ? nearestRelativeZoom(magnification) : nearestPreset(magnification);
+  const labelPreset = (preset: number) =>
+    relative ? formatScreenScale(preset) : formatMagnification(preset, labelAs);
+  const current = relative
+    ? formatScreenScale(magnification)
+    : labelAs === "microns-per-pixel"
       ? `${micronsPerPixel.toFixed(2)} µm/px`
       : formatMagnification(magnification, labelAs);
   const brightnessChanged = brightness !== 100;
@@ -137,7 +146,17 @@ function MagnificationBar({
         data-open={shown || undefined}
         role="toolbar"
         tabIndex={tabIndex}
-        aria-label={t`Magnification ${current}, scale ${scaleLabel}. Hover or ⌥1 to ⌥6 for the presets`}
+        data-relative={relative || undefined}
+        title={
+          relative
+            ? t`This slide has no pixel size, so this is screen pixels per slide pixel`
+            : undefined
+        }
+        aria-label={
+          relative
+            ? t`Zoom ${current}, no pixel size. Hover or ⌥1 to ⌥6 for the steps`
+            : t`Magnification ${current}, scale ${scaleLabel}. Hover or ⌥1 to ⌥6 for the presets`
+        }
         className={cn(
           "pointer-events-auto inline-flex min-h-9 max-w-full items-center rounded-[10px] border border-line bg-chrome py-1 pr-2.5 whitespace-nowrap text-fg shadow-pop outline-none focus-visible:ring-2 focus-visible:ring-accent motion-safe:transition-[padding] motion-safe:duration-(--motion-slow)",
           shown ? "pl-1.5" : "pl-2.5",
@@ -171,19 +190,19 @@ function MagnificationBar({
           )}
         >
           <span className="flex items-center gap-0.5">
-            {magnificationPresets.map((preset, index) => (
+            {presets.map((preset, index) => (
               <button
                 key={preset}
                 type="button"
                 title={t`⌥${index + 1}`}
                 aria-pressed={preset === near}
-                onClick={() => onPreset?.(preset)}
+                onClick={() => onPreset?.(preset as MagnificationPreset)}
                 className={cn(
                   "cursor-pointer rounded-md border-0 bg-transparent px-1.5 py-1 font-mono text-caption text-fg-dim hover:text-fg aria-pressed:bg-accent-soft aria-pressed:text-fg",
                   presetDropClasses[index],
                 )}
               >
-                {formatMagnification(preset, labelAs)}
+                {labelPreset(preset)}
               </button>
             ))}
           </span>
@@ -198,14 +217,16 @@ function MagnificationBar({
         >
           {current}
         </span>
-        <span data-part="scale" className="inline-flex flex-col items-start gap-0.5">
-          <i
-            aria-hidden="true"
-            className="block h-1.25 border-x-2 border-b-2 border-fg"
-            style={{ width: scalePx }}
-          />
-          <span className="font-mono text-label leading-none text-fg-dim">{scaleLabel}</span>
-        </span>
+        {relative ? null : (
+          <span data-part="scale" className="inline-flex flex-col items-start gap-0.5">
+            <i
+              aria-hidden="true"
+              className="block h-1.25 border-x-2 border-b-2 border-fg"
+              style={{ width: scalePx }}
+            />
+            <span className="font-mono text-label leading-none text-fg-dim">{scaleLabel}</span>
+          </span>
+        )}
         <span
           data-part="readout"
           inert={!shown}

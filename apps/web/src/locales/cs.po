@@ -20333,6 +20333,7 @@ msgstr ""
 msgid "This slide has no pixel size, so lengths and areas show in pixels and areas get no size category."
 msgstr ""
 
+#: ../../packages/ui/src/components/magnification-bar.tsx
 #: src/viewer/stage-guided-view.tsx
 msgid "This slide has no pixel size, so this is screen pixels per slide pixel"
 msgstr ""
@@ -22666,6 +22667,10 @@ msgstr ""
 #: src/screens/settings/settings-screen.tsx
 #: src/viewer/stage-guided-view.tsx
 msgid "Zoom"
+msgstr ""
+
+#: ../../packages/ui/src/components/magnification-bar.tsx
+msgid "Zoom {current}, no pixel size. Hover or ⌥1 to ⌥6 for the steps"
 msgstr ""
 
 #: src/screens/settings/settings-screen.tsx

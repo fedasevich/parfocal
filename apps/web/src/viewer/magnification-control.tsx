@@ -11,6 +11,7 @@ import {
 } from "react";
 import { useBindings } from "../keys/personal-keys.ts";
 import { useHotkeys } from "../keys/use-hotkeys.ts";
+import { jumpToScreenScale } from "./jump-to-zoom.ts";
 import type { loadViewerEngine } from "./load-engine.ts";
 import { brightnessAfterKey, brightnessKeyIds } from "./slide-brightness.ts";
 import { useStageBlocks } from "./stage-minimap.tsx";
@@ -75,7 +76,8 @@ export function MagnificationControl({
   const bindings = useBindings(["viewer"], brightnessKeyIds);
   const jumpTo = useCallback(
     (preset: number) => {
-      engine.zoomToMagnification(preset);
+      if (engine.getSlide()?.micronsPerPixel == null) jumpToScreenScale(engine, preset);
+      else engine.zoomToMagnification(preset);
     },
     [engine],
   );
@@ -91,6 +93,21 @@ export function MagnificationControl({
 
   const spacing = engine.getSlide()?.micronsPerPixel ?? null;
   const magnification = units.effectiveMagnification(camera.zoom, spacing);
+  if (spacing === null && engine.getSlide() !== null) {
+    return (
+      <MagnificationBar
+        data-testid="magnification-bar"
+        relative
+        magnification={2 ** camera.zoom}
+        zoomStamp={zoomStamp}
+        altHeld={altHeld}
+        onPreset={jumpTo}
+        brightness={brightness}
+        onBrightnessChange={onBrightnessChange}
+        {...(onOpenChange ? { onOpenChange } : {})}
+      />
+    );
+  }
   const bar = units.scaleBar({
     zoom: camera.zoom,
     micronsPerPixel: spacing,

@@ -2,6 +2,22 @@ export const magnificationPresets = [1.25, 2.5, 5, 10, 20, 40] as const;
 
 export type MagnificationPreset = (typeof magnificationPresets)[number];
 
+export const relativeZoomPresets = [0.125, 0.25, 0.5, 1, 2, 4] as const;
+
+export function nearestRelativeZoom(screenPerSlide: number): number {
+  return relativeZoomPresets.reduce((best, preset) =>
+    Math.abs(Math.log(preset / screenPerSlide)) < Math.abs(Math.log(best / screenPerSlide))
+      ? preset
+      : best,
+  );
+}
+
+export function formatScreenScale(screenPerSlide: number): string {
+  if (!Number.isFinite(screenPerSlide) || screenPerSlide <= 0) return "";
+  const percent = screenPerSlide * 100;
+  return `${percent >= 10 ? Math.round(percent) : Number(percent.toPrecision(2))}%`;
+}
+
 export type MagnificationLabel = "objective" | "zoom-percent" | "microns-per-pixel";
 
 export const zoomHoldMs = 2000;

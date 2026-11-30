@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { usePersonalKeys } from "../keys/personal-keys.ts";
 import { useHotkeys } from "../keys/use-hotkeys.ts";
+import { jumpToPreset } from "./jump-to-zoom.ts";
 import type { ViewerModule } from "./magnification-control.tsx";
 import type { ViewerEngine } from "./viewer-engine.ts";
 import {
@@ -80,7 +81,7 @@ export function useViewerKeys(
         const area = selected.current?.() ?? null;
         if (area !== null) void engine.flyToSelection(area);
       },
-      zoomToMagnification: (magnification) => engine.zoomToMagnification(magnification),
+      zoomToMagnification: (magnification) => jumpToPreset(engine, magnification),
       press: (direction, fast) => pan.press(direction, fast),
       release: (direction) => pan.release(direction),
       back: () => void history.current?.back(),
