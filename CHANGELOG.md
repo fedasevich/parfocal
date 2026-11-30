@@ -2,6 +2,21 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.76.1 (2026-11-30)
+
+### Fixes
+
+- PROTO-233: Offer Heatmap PNG for any ready set that has a stored heatmap
+- PROTO-237: Pass the one shown result set and show the picked slide's own run date
+- PROTO-240: Fix the six gaps of the deployed walk of v0.75.0
+
+### Docs
+
+- PROTO-236: Log the v0.76.0 deploy
+- PROTO-236: Tick what the deployed walk of v0.76.0 passed
+- PROTO-240: Log and tick after merge
+- PROTO-237: Log and tick after merge
+
 ## v0.76.0 (2026-11-30)
 
 ### Features
