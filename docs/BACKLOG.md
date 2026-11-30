@@ -7660,7 +7660,7 @@ The approved prototype moves from the two HTML artifacts into `apps/web` and `pa
   Done when a browser spec on the fake API finds Report and Data files on a signed off task's row and downloads the PDF and each data file from there and from Evaluation, and the deployed sample task shows the same.
   Depends on nothing. Size: M.
 
-- [ ] PROTO-233 · A model result set run in the app downloads as files
+- [x] PROTO-233 · A model result set run in the app downloads as files
   The owner's look at the app on 2026-11-29 asked that results of models run in the app can be downloaded. The project's Slides tab lists a result set such as PathoSAM + HoVer-NeXt v1.2 with 2,428 cells on CMU-1-Small-Region.svs, with Show, Compare and Delete and no download, and the API has no download route per result set: the routes in apps/api/src/parfocal_api/result_sets.py serve cell summary, cell chunks, regions and heatmap for the viewer, and exportSlideObjects in annotation_exports.py exports a slide's objects, not one result set. Add Download to the result set row and to the result set in the viewer, giving the cells (outline, class and confidence), regions and the heatmap in open formats: GeoJSON for outlines as QuPath reads it, a CSV of cells with centre, class and confidence, and the heatmap as a PNG or GeoTIFF with its scale, with the model name, version, slide and run date in each file. A big cell set streams rather than building in memory.
   Done when an API test downloads each format for a seeded cell set and a region set and reads them back with the expected counts, a browser spec on the fake API downloads from the result set row and from the viewer, and the deployed 2,428 cell set on CMU-1-Small-Region.svs downloads and opens in QuPath or a GeoJSON reader, recorded in a result file.
   Depends on nothing. Size: M.
@@ -7680,7 +7680,7 @@ The approved prototype moves from the two HTML artifacts into `apps/web` and `pa
   Done when the viewer-mode unit test expects Look for no task and no chosen mode, a browser spec on the fake API opens a slide from the Slides tab and finds Look with its rail, and the deployed app does the same.
   Depends on nothing. Size: S.
 
-- [ ] PROTO-237 · Look offers Start a task with this slide
+- [x] PROTO-237 · Look offers Start a task with this slide
   ADR 0449 (a slide outside a task opens in Look, and governed work stays in tasks). Add Start a task with this slide to the viewer top bar in Look outside a task (apps/web/src/viewer/live-top-bar.tsx, engine-viewer.tsx), opening the new task form (apps/web/src/screens/project/new-forms-model.ts) with this slide and the result set on screen filled in, for review or annotate.
   Done when a browser spec on the fake API clicks it and finds the new task form with the slide and result set filled in, and the deployed app does the same.
   Depends on PROTO-236. Size: S.
@@ -7695,7 +7695,7 @@ The approved prototype moves from the two HTML artifacts into `apps/web` and `pa
   Done when a browser spec on the fake API opens Annotate without a task and reads the label, and the export menu shows the sentence, and the deployed app does the same.
   Depends on PROTO-236. Size: S.
 
-- [ ] PROTO-240 · Fix what the deployed walk of v0.75.0 found
+- [x] PROTO-240 · Fix what the deployed walk of v0.75.0 found
   The walk of 2026-11-30 (docs/results/2026-11-30-deployed-walk-of-v0-75-0.md) passed all eleven tasks of the 2026-11-29 look at the app and left six gaps. The opinion form still asks Would you sign this without changes? beside the scale's sign as is step, so merge or drop the question (PROTO-231, the light opinion form). The admin Audit log names created, changed and deleted slide note rows all "Annotation event" with no slide or shape, so name the action and the slide (PROTO-235, audited slide notes). Download all 4 files on a signed off task gave 3 downloads and no annotations.json in headless Chrome, so check it in headed Chrome and fix it, for example with one zip, if a file is lost (PROTO-232, report and data files). The Slide submitted dialog briefly shows the next slide as "OS-1.bif ·" with 0 regions and 0 cells before its data arrives, so show a skeleton instead (PROTO-230, Submit without a reload). Run a model shows the no tumor areas warning twice on a slide with no tumor map, and it says the sample's test_065 has no finished tumor map although the sample imports a tumor result for it, so show the warning once and count an imported tumor result as a tumor map (PROTO-226, Run a model).
   Done when unit or browser specs on the fake API cover each fix, and the deployed app shows each one.
   Depends on nothing. Size: M.
