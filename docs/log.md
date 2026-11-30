@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-11-30
 
+- FOUND-002 Consolidation after the 2026-11-29 and 2026-11-30 run: README rewritten to v0.77.2 with TEST-062 ticked, roadmap M6 notes EXP-020 passed, the four 2026-11-30 walks indexed in results, lessons on bulk audit writes (database.md) and on lead merges, release timing and second green runs (agent-workflow.md).
 - TEST-062 Main CI run 46364752252 on 684696e4 (v0.77.2) passed every job twice, the push run and a full rerun, so TEST-062 is done.
 - TEST-062 Production: release v0.77.2 (TEST-062 the batched audit insert, no migration) deployed by run 46364757222 under ADR 0151, deploy and browser smoke passed. Cost TODO, a few CPU minutes.
 - Merged the batched audit insert: record_many and record_each send a call's audit events as one insert, so the 10,000 shape bulk POST takes 1.8 s locally instead of 1.9 s. No migration. The 10.5 s on CI matches a runner that ran every CPU-heavy db test 5 to 7 times slower, and the next main run measures it.

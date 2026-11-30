@@ -131,6 +131,9 @@ What the lead does with a hand-back:
 - Resolve a `.po` catalog conflict by regenerating with `pnpm -s i18n:extract` in `apps/web`, not by hand. A hand merge on 2026-11-25 left one entry inside another.
 - Briefs say never to quit Docker and never to run another agent's scratchpad scripts. Both happened on 2026-11-25 and stopped another agent's tests.
 - A generated file that a test compares byte for byte, such as the web permission matrix, must be in biome's `files.includes` exclusions, or the formatter rewraps it on commit and the test fails at the lead's merge (EXP-023, 2026-11-26).
+- Commit the lead's own `board.py note` lines before `merge.sh`, which stops with MERGE CONFLICT when the lead has uncommitted changes, as on 2026-11-30.
+- Cut the release right after a code merge, so the main `ci` run you watch is the release commit's, because every later push cancels the running one. Hold log commits until that run ends.
+- A push to main that changes only `docs/` skips the code jobs, so it cannot be the second green run a CI repair needs. Rerun every job of the green run with `gh run rerun RUN` instead.
 - When the run ends, consolidate the docs memory ([Consolidation](#consolidation)), push and only then report. The README went three weeks without it once, while the board more than tripled its ticks.
 
 ## Tasks in review
