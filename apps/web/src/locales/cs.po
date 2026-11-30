@@ -7710,6 +7710,10 @@ msgstr ""
 msgid "Edited by"
 msgstr ""
 
+#: src/viewer/stage-result-cells.tsx
+msgid "Editing and decisions happen in a task."
+msgstr ""
+
 #: ../../packages/ui/src/components/viewer-notices.tsx
 msgid "edits that were not saved"
 msgstr ""
@@ -14964,6 +14968,11 @@ msgstr ""
 
 #: src/screens/developer/developer-screen.tsx
 msgid "Region"
+msgstr ""
+
+#. placeholder {0}: region.number
+#: src/viewer/stage-result-cells.tsx
+msgid "Region {0}"
 msgstr ""
 
 #. placeholder {0}: stats.ai_vs_reviewed.dice.toFixed(2)

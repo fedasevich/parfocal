@@ -35,7 +35,13 @@ import { cellNumberOf } from "./focus-object.ts";
 import { DockCard, dockedCard, useDocked } from "./inspector-slots.tsx";
 import type { ViewerModule } from "./magnification-control.tsx";
 import { type CellRetype, RetypeAiCell } from "./picked-cell-retype.tsx";
-import { cellAt, type PickedCell, pickSlopScreenPixels } from "./result-cell-pick.ts";
+import {
+  cellAt,
+  type PickedCell,
+  type PickedRegion,
+  pickSlopScreenPixels,
+  regionAt,
+} from "./result-cell-pick.ts";
 import { chosenAmong, shownByDefault } from "./result-set-state.ts";
 import {
   chunkCells,
@@ -47,6 +53,7 @@ import {
   summaryCells,
   viewportRect,
 } from "./stage-geometry.ts";
+import { StartTaskWithSlide } from "./start-task-with-slide.tsx";
 import { httpCellSource, PagedCells, type ViewerEngine } from "./viewer-engine.ts";
 
 const sameOrigin: typeof fetch = (input, init) =>
@@ -122,6 +129,44 @@ function useCellsBigEnough(engine: ViewerEngine, paged: PagedCells | null, gated
   return useSyncExternalStore(engine.subscribeCamera, big);
 }
 
+function useStageClick(
+  frame: RefObject<HTMLDivElement | null>,
+  engine: ViewerEngine,
+  enabled: boolean,
+  onClick: (at: { x: number; y: number }) => void,
+) {
+  const latest = useRef(onClick);
+  latest.current = onClick;
+  useEffect(() => {
+    const stage = frame.current?.closest<HTMLElement>('[data-testid="slide-stage"]');
+    if (!enabled || !stage) return;
+    let down: { x: number; y: number } | null = null;
+    const onDown = (event: PointerEvent) => {
+      down = event.button === 0 ? { x: event.clientX, y: event.clientY } : null;
+    };
+    const onUp = (event: PointerEvent) => {
+      const start = down;
+      down = null;
+      if (start === null || event.button !== 0) return;
+      if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > clickSlopScreenPixels)
+        return;
+      if (stage.dataset.tool !== "select") return;
+      if (
+        event.target instanceof Element &&
+        event.target.closest('button, a, input, [role="toolbar"], [data-testid="context-bar"]')
+      )
+        return;
+      latest.current(slideAt(engine, stage, event));
+    };
+    stage.addEventListener("pointerdown", onDown, true);
+    stage.addEventListener("pointerup", onUp, true);
+    return () => {
+      stage.removeEventListener("pointerdown", onDown, true);
+      stage.removeEventListener("pointerup", onUp, true);
+    };
+  }, [engine, enabled, frame]);
+}
+
 function SetCells({
   engine,
   module,
@@ -132,6 +177,7 @@ function SetCells({
   retype,
   focus,
   comments,
+  where,
 }: {
   engine: ViewerEngine;
   module: ViewerModule;
@@ -142,6 +188,7 @@ function SetCells({
   retype: CellRetype | null;
   focus: CellFocus | null;
   comments: CellComments | undefined;
+  where: PickPlace;
 }) {
   const { paged, version } = usePagedCells(set.id);
   const bigEnough = useCellsBigEnough(engine, paged, zoomGated);
@@ -198,36 +245,11 @@ function SetCells({
     drawing.setCurrent(picked?.id ?? null);
     setDrawn({ cells: cells.length, as: outlined ? "outlines" : "dots" });
   }, [drawing, paged, version, outlines, set.id, paints, picked]);
-  useEffect(() => {
-    const stage = frame.current?.closest<HTMLElement>('[data-testid="slide-stage"]');
-    if (paged === null || !outlines || !stage) return;
-    let down: { x: number; y: number } | null = null;
-    const onDown = (event: PointerEvent) => {
-      down = event.button === 0 ? { x: event.clientX, y: event.clientY } : null;
-    };
-    const onUp = (event: PointerEvent) => {
-      const start = down;
-      down = null;
-      if (start === null || event.button !== 0) return;
-      if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > clickSlopScreenPixels)
-        return;
-      if (stage.dataset.tool !== "select") return;
-      if (
-        event.target instanceof Element &&
-        event.target.closest('button, a, input, [role="toolbar"], [data-testid="context-bar"]')
-      )
-        return;
-      const at = slideAt(engine, stage, event);
-      const reach = pickSlopScreenPixels / 2 ** engine.getCamera().zoom;
-      setPicked(cellAt(set.id, paged, paints, at, reach));
-    };
-    stage.addEventListener("pointerdown", onDown, true);
-    stage.addEventListener("pointerup", onUp, true);
-    return () => {
-      stage.removeEventListener("pointerdown", onDown, true);
-      stage.removeEventListener("pointerup", onUp, true);
-    };
-  }, [engine, paged, outlines, paints, set.id, frame]);
+  useStageClick(frame, engine, paged !== null && outlines, (at) => {
+    if (paged === null) return;
+    const reach = pickSlopScreenPixels / 2 ** engine.getCamera().zoom;
+    setPicked(cellAt(set.id, paged, paints, at, reach));
+  });
   return (
     <>
       {picked === null ? null : (
@@ -235,6 +257,7 @@ function SetCells({
           key={picked.id}
           set={set}
           cell={picked}
+          where={where}
           retype={retype?.resultSetId === set.id && retype.readOnly !== true ? retype : null}
         />
       )}
@@ -249,14 +272,98 @@ function SetCells({
   );
 }
 
+export type PickPlace = {
+  readonly projectId: string;
+  readonly slideId: string;
+  readonly inTask: boolean;
+};
+
+function InTaskNote({ set, where }: { set: ResultSet; where: PickPlace }) {
+  return (
+    <div className="grid gap-2" data-testid="picked-in-task-note">
+      <p className="text-fg-dim">
+        <Trans>Editing and decisions happen in a task.</Trans>
+      </p>
+      <StartTaskWithSlide
+        projectId={where.projectId}
+        slideId={where.slideId}
+        resultSetId={set.id}
+        inTask={where.inTask}
+      />
+    </div>
+  );
+}
+
+function PickedRegionCard({
+  set,
+  region,
+  where,
+}: {
+  set: ResultSet;
+  region: PickedRegion;
+  where: PickPlace;
+}) {
+  const { t } = useLingui();
+  const card = (
+    <section className={dockedCard} data-testid="picked-region" data-region={region.id}>
+      <h3 className="truncate font-medium text-fg">
+        <Trans>Region {region.number}</Trans>
+      </h3>
+      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-fg-dim">
+        <dt>
+          <Trans>ID</Trans>
+        </dt>
+        <dd className="text-fg" data-testid="picked-region-id">
+          {region.id}
+        </dd>
+        <dt>
+          <Trans>Type</Trans>
+        </dt>
+        <dd className="text-fg" data-testid="picked-region-type">
+          {region.typeName ?? t`No type`}
+        </dd>
+        {region.score === null ? null : (
+          <>
+            <dt>
+              <Trans>Score</Trans>
+            </dt>
+            <dd className="text-fg" data-testid="picked-region-score">
+              {region.score.toFixed(2)}
+            </dd>
+          </>
+        )}
+        <dt>
+          <Trans>Result set</Trans>
+        </dt>
+        <dd className="truncate text-fg">{set.name}</dd>
+      </dl>
+      <InTaskNote set={set} where={where} />
+    </section>
+  );
+  return (
+    <>
+      <DockCard section="objects" order={0}>
+        {card}
+      </DockCard>
+      {useDocked() ? (
+        <DockCard section="display" order={0}>
+          {card}
+        </DockCard>
+      ) : null}
+    </>
+  );
+}
+
 function PickedCellCard({
   set,
   cell,
   retype,
+  where,
 }: {
   set: ResultSet;
   cell: PickedCell;
   retype: CellRetype | null;
+  where: PickPlace;
 }) {
   const { t } = useLingui();
   const [typed, setTyped] = useState<string | null>(null);
@@ -290,12 +397,14 @@ function PickedCellCard({
         </dt>
         <dd className="truncate text-fg">{set.name}</dd>
       </dl>
-      {retype === null ? (
+      {retype !== null ? (
+        <RetypeAiCell retype={retype} cell={shown} onTyped={setTyped} />
+      ) : where.inTask ? (
         <p className="text-fg-dim">
           <Trans>To change it, edit this cell in an annotate task.</Trans>
         </p>
       ) : (
-        <RetypeAiCell retype={retype} cell={shown} onTyped={setTyped} />
+        <InTaskNote set={set} where={where} />
       )}
     </section>
   );
@@ -351,11 +460,13 @@ function SetRegions({
   module,
   set,
   paints,
+  where,
 }: {
   engine: ViewerEngine;
   module: ViewerModule;
   set: ResultSet;
   paints: readonly ClassPaint[];
+  where: PickPlace;
 }) {
   const { frame, size } = useStageSize();
   const camera = useSyncExternalStore(engine.subscribeCamera, engine.getCamera);
@@ -382,16 +493,56 @@ function SetRegions({
     drawing.setChoices({ draw: "outline", colorBy: "class" });
     drawing.setObjects(regions);
   }, [drawing, regions]);
+  const [picked, setPicked] = useState<PickedRegion | null>(null);
+  useStageClick(frame, engine, kept.size > 0, (at) =>
+    setPicked(regionAt(set.id, [...kept.values()], paints, at)),
+  );
+  return (
+    <>
+      {picked === null ? null : (
+        <PickedRegionCard key={picked.id} set={set} region={picked} where={where} />
+      )}
+      <SetRegionsMarker
+        frame={frame}
+        set={set}
+        regions={regions.length}
+        paged={paged}
+        box={params === undefined ? "" : `${box.left},${box.top},${box.right},${box.bottom}`}
+        truncated={page?.truncated ?? false}
+        picked={picked?.id ?? ""}
+      />
+    </>
+  );
+}
+
+function SetRegionsMarker({
+  frame,
+  set,
+  regions,
+  paged,
+  box,
+  truncated,
+  picked,
+}: {
+  frame: RefObject<HTMLDivElement | null>;
+  set: ResultSet;
+  regions: number;
+  paged: boolean;
+  box: string;
+  truncated: boolean;
+  picked: string;
+}) {
   return (
     <div
       ref={frame}
       className="pointer-events-none invisible absolute inset-0"
+      data-picked={picked}
       data-testid="result-set-regions"
       data-set={set.id}
-      data-regions={regions.length}
+      data-regions={regions}
       data-paged={paged}
-      data-box={params === undefined ? "" : `${box.left},${box.top},${box.right},${box.bottom}`}
-      data-truncated={page?.truncated ?? false}
+      data-box={box}
+      data-truncated={truncated}
     />
   );
 }
@@ -448,6 +599,7 @@ function ResultSetLayer({
   retype = null,
   focus = null,
   commentSlide,
+  where,
 }: {
   engine: ViewerEngine;
   module: ViewerModule;
@@ -457,6 +609,7 @@ function ResultSetLayer({
   retype?: CellRetype | null;
   focus?: CellFocus | null;
   commentSlide?: string | undefined;
+  where: PickPlace;
 }) {
   const paints = useSetPaints(set.id);
   if (!shown) return null;
@@ -474,10 +627,11 @@ function ResultSetLayer({
           retype={retype}
           focus={focus}
           comments={commentSlide === undefined ? undefined : { slideId: commentSlide }}
+          where={where}
         />
       ) : null}
       {!inTask && (set.region_count ?? 0) > 0 ? (
-        <SetRegions engine={engine} module={module} set={set} paints={paints} />
+        <SetRegions engine={engine} module={module} set={set} paints={paints} where={where} />
       ) : null}
       {inTask ? null : <ClassLegend set={set} paints={paints} />}
     </>
@@ -488,6 +642,7 @@ type SetsProps = {
   engine: ViewerEngine;
   module: ViewerModule;
   slideId: string;
+  projectId: string;
   inTask?: boolean;
   retype?: CellRetype | null;
   focusObject?: string | undefined;
@@ -567,6 +722,7 @@ function SlideResultSets({
   engine,
   module,
   slideId,
+  projectId,
   inTask = false,
   retype = null,
   focusObject,
@@ -609,6 +765,7 @@ function SlideResultSets({
           retype={retype}
           focus={focus}
           commentSlide={slideId}
+          where={{ projectId, slideId, inTask }}
         />
       ))}
       <SetToggles sets={drawable} shown={isShown} downloadable={!inTask} onToggle={toggle} />
@@ -616,7 +773,13 @@ function SlideResultSets({
   );
 }
 
-function ReviewResultSets({ engine, module, slideId, taskId }: SetsProps & { taskId: string }) {
+function ReviewResultSets({
+  engine,
+  module,
+  slideId,
+  projectId,
+  taskId,
+}: SetsProps & { taskId: string }) {
   const myDisplay = useMyDisplay(taskId);
   const task = okData(useGetReviewTask(taskId).data);
   const display = useMemo(
@@ -645,6 +808,7 @@ function ReviewResultSets({ engine, module, slideId, taskId }: SetsProps & { tas
           set={set}
           inTask={false}
           shown={shown(set.id)}
+          where={{ projectId, slideId, inTask: true }}
         />
       ))}
       <SetToggles

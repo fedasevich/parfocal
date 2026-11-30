@@ -7715,6 +7715,10 @@ msgstr "Edited"
 msgid "Edited by"
 msgstr "Edited by"
 
+#: src/viewer/stage-result-cells.tsx
+msgid "Editing and decisions happen in a task."
+msgstr "Editing and decisions happen in a task."
+
 #: ../../packages/ui/src/components/viewer-notices.tsx
 msgid "edits that were not saved"
 msgstr "edits that were not saved"
@@ -14974,6 +14978,11 @@ msgstr "Refreshes every 250 ms"
 #: src/screens/developer/developer-screen.tsx
 msgid "Region"
 msgstr "Region"
+
+#. placeholder {0}: region.number
+#: src/viewer/stage-result-cells.tsx
+msgid "Region {0}"
+msgstr "Region {0}"
 
 #. placeholder {0}: stats.ai_vs_reviewed.dice.toFixed(2)
 #. placeholder {1}: stats.ai_vs_reviewed.cells_agree_percent
