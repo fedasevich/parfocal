@@ -523,6 +523,7 @@ export function SlidesTab({
                           expanded={open === slide.id}
                           onMove={owner ? () => setMoving(slide) : undefined}
                           onDragStart={owner ? () => setDragged(slide) : undefined}
+                          moving={dragged?.id === slide.id}
                           onDragEnd={endDrag}
                         />
                       ))
@@ -584,6 +585,7 @@ function SlideRow({
   onMove,
   onDragStart,
   onDragEnd,
+  moving,
 }: {
   project: Project;
   slide: ProjectSlide;
@@ -595,6 +597,7 @@ function SlideRow({
   onMove: (() => void) | undefined;
   onDragStart: (() => void) | undefined;
   onDragEnd: () => void;
+  moving: boolean;
 }) {
   const { t } = useLingui();
   const mayStart = useCanStartTask(project.id, false);
@@ -613,7 +616,7 @@ function SlideRow({
   const rowRef = useRef<HTMLTableRowElement>(null);
   useSlideDraggable(
     rowRef,
-    { id: slide.id, title: slideTitle(slide) },
+    { id: slide.id },
     onDragStart === undefined ? undefined : { onStart: onDragStart, onEnd: onDragEnd },
   );
   return (
@@ -624,6 +627,7 @@ function SlideRow({
         className={cn(
           "group cursor-pointer [&>td]:px-4 [&>td]:py-(--density-list-row-y) [&>td]:whitespace-normal",
           expanded && "border-b-transparent [&>td]:bg-surf-hl",
+          moving && "opacity-40",
         )}
         onClick={(event) => {
           if (event.target instanceof Element && event.target.closest("label") !== null) return;

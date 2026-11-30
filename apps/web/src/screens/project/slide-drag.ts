@@ -2,7 +2,6 @@ import {
   draggable,
   dropTargetForElements,
 } from "@atlaskit/pragmatic-drag-and-drop/element/adapter";
-import { pointerOutsideOfPreview } from "@atlaskit/pragmatic-drag-and-drop/element/pointer-outside-of-preview";
 import { setCustomNativeDragPreview } from "@atlaskit/pragmatic-drag-and-drop/element/set-custom-native-drag-preview";
 import { type RefObject, useEffect, useRef } from "react";
 import { slideDragType } from "./slide-move-model.ts";
@@ -12,18 +11,28 @@ type SlideDragData = { type: typeof slideDragType; slideId: string };
 const isSlideDrag = (data: Record<string | symbol, unknown>): data is SlideDragData =>
   data.type === slideDragType && typeof data.slideId === "string";
 
-export const slideDragPreviewClass =
-  "inline-flex max-w-72 items-center gap-2 rounded-ctl border border-line-strong bg-surf-panel px-3 py-1.5 text-body font-semibold text-fg shadow-lg";
+const previewTableClass =
+  "border-separate border-spacing-0 overflow-hidden rounded-ctl border border-line-strong bg-surf-panel text-body text-fg shadow-lg";
 
-export const renderSlideDragPreview = (container: HTMLElement, title: string) => {
-  const chip = document.createElement("div");
-  chip.dataset.testid = "slide-drag-preview";
-  chip.className = slideDragPreviewClass;
-  const name = document.createElement("span");
-  name.className = "truncate";
-  name.textContent = title;
-  chip.append(name);
-  container.append(chip);
+export const renderSlideDragPreview = (container: HTMLElement, row: HTMLElement) => {
+  const table = document.createElement("table");
+  table.dataset.testid = "slide-drag-preview";
+  table.className = previewTableClass;
+  table.style.width = `${row.getBoundingClientRect().width}px`;
+  const clone = row.cloneNode(true) as HTMLElement;
+  for (const marked of [clone, ...clone.querySelectorAll<HTMLElement>("[data-testid]")])
+    marked.removeAttribute("data-testid");
+  const widths = [...row.children].map((cell) => cell.getBoundingClientRect().width);
+  [...clone.children].forEach((cell, index) => {
+    if (cell instanceof HTMLElement) {
+      cell.style.width = `${widths[index] ?? 0}px`;
+      cell.style.boxSizing = "border-box";
+    }
+  });
+  const body = document.createElement("tbody");
+  body.append(clone);
+  table.append(body);
+  container.append(table);
 };
 
 const useLatest = <T>(value: T) => {
@@ -34,7 +43,7 @@ const useLatest = <T>(value: T) => {
 
 export function useSlideDraggable(
   ref: RefObject<HTMLElement | null>,
-  slide: { id: string; title: string },
+  slide: { id: string },
   handlers: { onStart: () => void; onEnd: () => void } | undefined,
 ) {
   const latest = useLatest({ slide, handlers });
@@ -45,12 +54,15 @@ export function useSlideDraggable(
     return draggable({
       element,
       getInitialData: () => ({ type: slideDragType, slideId: latest.current.slide.id }),
-      onGenerateDragPreview: ({ nativeSetDragImage }) =>
+      onGenerateDragPreview: ({ nativeSetDragImage, location }) => {
+        const box = element.getBoundingClientRect();
+        const { clientX, clientY } = location.current.input;
         setCustomNativeDragPreview({
           nativeSetDragImage,
-          getOffset: pointerOutsideOfPreview({ x: "12px", y: "8px" }),
-          render: ({ container }) => renderSlideDragPreview(container, latest.current.slide.title),
-        }),
+          getOffset: () => ({ x: clientX - box.left, y: clientY - box.top }),
+          render: ({ container }) => renderSlideDragPreview(container, element),
+        });
+      },
       onDragStart: () => latest.current.handlers?.onStart(),
       onDrop: () => latest.current.handlers?.onEnd(),
     });

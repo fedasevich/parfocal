@@ -235,7 +235,8 @@ test.describe("dragging slides", () => {
           for (const node of change.addedNodes)
             if (node instanceof HTMLElement) {
               const chip = node.querySelector<HTMLElement>("[data-testid=slide-drag-preview]");
-              if (chip) seen.push(chip.textContent ?? "");
+              if (chip)
+                seen.push(`${chip.querySelectorAll("td").length} ${chip.textContent ?? ""}`);
             }
       }).observe(document.body, { childList: true });
     });
@@ -245,7 +246,7 @@ test.describe("dragging slides", () => {
       () => (window as unknown as { dragPreviews: string[] }).dragPreviews,
     );
     expect(previews).toHaveLength(1);
-    expect(previews[0]).toContain("tumor_031");
+    expect(previews[0]).toMatch(/^4 .*tumor_031/);
     await expand(page, "S26-93001");
     await expect(row).toBeVisible();
 
