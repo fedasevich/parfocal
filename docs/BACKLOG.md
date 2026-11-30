@@ -7740,7 +7740,7 @@ The approved prototype moves from the two HTML artifacts into `apps/web` and `pa
   Done when a browser spec on the fake API compares a region set with a cells only set in both orders and finds drawn cells in the cells pane, and the deployed app draws them on CMU-1-JP2K-33005.svs.
   Depends on nothing. Size: S.
 
-- [ ] PROTO-248 · Dragging a slide row shows a small preview, through Pragmatic drag and drop
+- [x] PROTO-248 · Dragging a slide row shows a small preview, through Pragmatic drag and drop
   On 2026-11-30 the owner found that dragging a slide row on the project's Slides tab drags a picture of half the page with it. PROTO-089 (case forms fit the window, slides drag between cases) hand-rolled native drag events on the table row, so Chrome snapshots the row's box with the header and sidebar around it, and it skipped ADR 0149 (Pragmatic drag and drop for the first in-app drag). Install Pragmatic drag and drop, move the slide row and case header drop targets onto it, and draw a small chip with the slide's thumbnail and name as the drag preview.
   Done when the slide drag spec still moves a slide into a case and back to Loose slides, a unit or browser check finds the custom preview instead of the row snapshot, and the deployed Slides tab drags only the chip.
   Depends on PROTO-089. Size: S.

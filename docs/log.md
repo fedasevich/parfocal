@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-11-30
 
+- PROTO-248 (slide drag preview) Released v0.77.5 and deployed it by run 46523990238, approved by the agent under the owner's order of 2026-11-30, deploy and browser smoke passed, no migration, cost TODO a few cents. On app.parfocal.eu as agent-walk, dragging CMU-1.ndpi on Breast surgery sentinel nodes from Showcase case to Loose slides drew a 143 by 34 px name chip as the preview, moved the slide, and Undo put it back, with no page errors.
 - NAV-011 Fixed the travel minimap: area-keys publishes the flight through travel-signal.ts and the stage minimap draws it with the real slide image, route line, Going to area N and Press ] again to skip, for the whole flight even from the hidden mode unless the setting is never. The blank second TravelMinimap is gone. The travel e2e now uses a 1280x800 window since a 188 px stage fits no minimap. area-nav-live and the stage overlap specs pass.
 - PROTO-249 done: compare panes (SlideStill) zoom through the engine wheel model (wheelIntent with the wheel classifier, the person's wheel mode, feel, invert and anchor settings), so a mouse notch or pinch zooms one engine step around the pointer, also when rotated, and a two finger trackpad scroll pans. Before, every wheel event multiplied the scale by 1.15. Unit test still-wheel.test.ts, browser spec compare-wheel.spec.ts.
 - PROTO-248 Owner request: deploy the slide drag fix and check it on the deployed app.
