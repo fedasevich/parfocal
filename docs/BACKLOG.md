@@ -7675,7 +7675,7 @@ The approved prototype moves from the two HTML artifacts into `apps/web` and `pa
   Done when a database test creates, changes and deletes a slide annotation outside a task and finds one audit row for each.
   Depends on nothing. Size: S.
 
-- [ ] PROTO-236 · A slide opened outside a task opens in Look
+- [x] PROTO-236 · A slide opened outside a task opens in Look
   ADR 0449 (a slide outside a task opens in Look, and governed work stays in tasks), from decision 188 option C. pickedModeOf in apps/web/src/viewer/viewer-mode.ts opens Annotate when there is no task and no chosen mode. Open Look instead, with measure, comment and Run a model in its rail, and keep Annotate one deliberate switch away. Change the specs and stills that expect Annotate on a bare slide link.
   Done when the viewer-mode unit test expects Look for no task and no chosen mode, a browser spec on the fake API opens a slide from the Slides tab and finds Look with its rail, and the deployed app does the same.
   Depends on nothing. Size: S.
@@ -7685,7 +7685,7 @@ The approved prototype moves from the two HTML artifacts into `apps/web` and `pa
   Done when a browser spec on the fake API clicks it and finds the new task form with the slide and result set filled in, and the deployed app does the same.
   Depends on PROTO-236. Size: S.
 
-- [ ] PROTO-238 · An AI object picked outside a task says editing happens in a task
+- [x] PROTO-238 · An AI object picked outside a task says editing happens in a task
   ADR 0449 (a slide outside a task opens in Look, and governed work stays in tasks). Picking an AI cell or region outside a task shows its facts and one plain sentence that editing and decisions happen in a task, with the Start a task with this slide button from PROTO-237, and no disabled edit control (apps/web/src/viewer/stage-objects-panel.tsx, stage-inspector.tsx).
   Done when a browser spec on the fake API picks an AI cell with no task and finds the sentence and the button and no disabled edit control, and the deployed app does the same.
   Depends on PROTO-237. Size: S.
