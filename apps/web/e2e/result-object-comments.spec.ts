@@ -90,6 +90,7 @@ test("the comment tool on a cell anchors to the cell, and a region lists and reo
   await expect(page.getByTestId("comment-target")).toContainText("Comment on C3");
   await expect(composer(page).getByRole("button", { name: "Pin the point instead" })).toBeVisible();
   await post(page, "Stroma cell, keep it");
+  await expect(marks(page)).toHaveCount(1, { timeout: 15_000 });
   await page.mouse.click(x, y);
   await expect(composer(page)).toHaveAttribute("data-target", "object");
   await expect(composer(page).getByRole("button", { name: "Pin the point instead" })).toBeVisible();
