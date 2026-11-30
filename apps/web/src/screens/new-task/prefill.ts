@@ -1,13 +1,15 @@
 import { applyTemplate, type Draft, isAnnotate, type TaskData } from "./model.ts";
 import { templateFor } from "./result-sets.ts";
 
-export type TaskPrefill = { slideId: string; resultSetId: string | undefined };
+export type TaskPrefill = { slideIds: string[]; resultSetId: string | undefined };
 
 export const taskPrefillOf = (search: {
   slide?: string | undefined;
   resultSet?: string | undefined;
 }): TaskPrefill | undefined =>
-  search.slide === undefined ? undefined : { slideId: search.slide, resultSetId: search.resultSet };
+  search.slide === undefined
+    ? undefined
+    : { slideIds: [search.slide], resultSetId: search.resultSet };
 
 export function resultSetChoiceFor(data: TaskData, resultSetId: string | undefined) {
   if (resultSetId === undefined) return undefined;
@@ -16,13 +18,21 @@ export function resultSetChoiceFor(data: TaskData, resultSetId: string | undefin
   );
 }
 
+const knownSlideIds = (data: TaskData, prefill: TaskPrefill) => [
+  ...new Set(prefill.slideIds.filter((id) => data.slides.some((slide) => slide.id === id))),
+];
+
+export function prefillApplied(draft: Draft, data: TaskData, prefill: TaskPrefill) {
+  const wanted = knownSlideIds(data, prefill);
+  return (
+    wanted.length === draft.slideIds.length && wanted.every((id) => draft.slideIds.includes(id))
+  );
+}
+
 export function prefilledDraft(draft: Draft, data: TaskData, prefill: TaskPrefill): Draft {
-  if (!data.slides.some((slide) => slide.id === prefill.slideId)) return draft;
-  const picked: Draft = {
-    ...draft,
-    groups: Object.fromEntries(data.groups.map((group) => [group.key, false])),
-    extraSlides: [prefill.slideId],
-  };
+  const slideIds = knownSlideIds(data, prefill);
+  if (slideIds.length === 0) return draft;
+  const picked: Draft = { ...draft, slideIds, touched: { ...draft.touched, groups: true } };
   const set = resultSetChoiceFor(data, prefill.resultSetId);
   if (set === undefined) return picked;
   const fitting = isAnnotate(picked)

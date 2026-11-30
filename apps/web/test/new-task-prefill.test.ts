@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { initialDraft, type TaskData } from "../src/screens/new-task/model.ts";
 import {
+  prefillApplied,
   prefilledDraft,
   resultSetChoiceFor,
   taskPrefillOf,
@@ -58,9 +59,8 @@ const data = {
 } as unknown as TaskData;
 
 test("the slide becomes the only picked slide and the result set is filled in", () => {
-  const draft = prefilledDraft(initialDraft(data), data, { slideId: "a1", resultSetId: "cam" });
-  assert.deepEqual(draft.extraSlides, ["a1"]);
-  assert.deepEqual(draft.groups, { C1: false, loose: false });
+  const draft = prefilledDraft(initialDraft(data), data, { slideIds: ["a1"], resultSetId: "cam" });
+  assert.deepEqual(draft.slideIds, ["a1"]);
   assert.equal(draft.resultSetId, "cam");
   assert.equal(draft.name, "Review of Camelyon");
 });
@@ -73,20 +73,36 @@ test("a raw result set id finds the grouped choice that holds it", () => {
 
 test("a name the person typed is kept", () => {
   const typed = { ...initialDraft(data), name: "My name", nameSet: true };
-  const draft = prefilledDraft(typed, data, { slideId: "t1", resultSetId: "sam" });
+  const draft = prefilledDraft(typed, data, { slideIds: ["t1"], resultSetId: "sam" });
   assert.equal(draft.name, "My name");
   assert.equal(draft.resultSetId, "sam");
 });
 
 test("an unknown slide leaves the draft alone", () => {
   const before = initialDraft(data);
-  assert.equal(prefilledDraft(before, data, { slideId: "zz", resultSetId: "cam" }), before);
+  assert.equal(prefilledDraft(before, data, { slideIds: ["zz"], resultSetId: "cam" }), before);
 });
 
 test("an unknown result set still picks the slide and keeps the default set", () => {
-  const draft = prefilledDraft(initialDraft(data), data, { slideId: "a2", resultSetId: "nope" });
-  assert.deepEqual(draft.extraSlides, ["a2"]);
+  const draft = prefilledDraft(initialDraft(data), data, { slideIds: ["a2"], resultSetId: "nope" });
+  assert.deepEqual(draft.slideIds, ["a2"]);
   assert.equal(draft.resultSetId, "sam");
+});
+
+test("several slides in the prefill are all picked and the rest is left out", () => {
+  const draft = prefilledDraft(initialDraft(data), data, {
+    slideIds: ["a1", "t1", "a1", "nope"],
+    resultSetId: undefined,
+  });
+  assert.deepEqual(draft.slideIds, ["a1", "t1"]);
+  assert.equal(
+    prefillApplied(draft, data, { slideIds: ["t1", "a1"], resultSetId: undefined }),
+    true,
+  );
+  assert.equal(
+    prefillApplied(initialDraft(data), data, { slideIds: ["a1"], resultSetId: undefined }),
+    false,
+  );
 });
 
 test("the result set on screen is the chosen one, else the first ready set with regions", () => {
@@ -116,9 +132,9 @@ test("the result set on screen follows the Display toggles when exactly one set 
 
 test("the search params make a prefill only when a slide is given", () => {
   assert.deepEqual(taskPrefillOf({ slide: "a1", resultSet: "cam" }), {
-    slideId: "a1",
+    slideIds: ["a1"],
     resultSetId: "cam",
   });
-  assert.deepEqual(taskPrefillOf({ slide: "a1" }), { slideId: "a1", resultSetId: undefined });
+  assert.deepEqual(taskPrefillOf({ slide: "a1" }), { slideIds: ["a1"], resultSetId: undefined });
   assert.equal(taskPrefillOf({ resultSet: "cam" }), undefined);
 });

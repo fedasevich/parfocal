@@ -7,7 +7,7 @@ import { SmallModal, SmallModalZone } from "@parfocal/ui/components/small-modal"
 import { FilterChip, ObjectIdTag } from "@parfocal/ui/components/tag";
 import { lazyText } from "@parfocal/ui/lib/lazy-text";
 import { useState } from "react";
-import { type Draft, decisionKindsFor, mapping, type TaskData } from "./model.ts";
+import { type Draft, decisionKindsFor, isAnnotate, mapping, type TaskData } from "./model.ts";
 import { CheckRow, RowText, SlideThumb } from "./parts.tsx";
 import { isDrawn } from "./result-sets.ts";
 import { SetTags, styleOf } from "./steps.tsx";
@@ -29,12 +29,7 @@ export function AddSlidesModal({
   const [picked, setPicked] = useState<string[]>([]);
   const [query, setQuery] = useState("");
   const needle = query.trim().toLowerCase();
-  const pool = data.pool
-    .filter((id) => !draft.extraSlides.includes(id))
-    .flatMap((id) => {
-      const slide = data.slides.find((candidate) => candidate.id === id);
-      return slide ? [slide] : [];
-    });
+  const pool = data.slides.filter((slide) => !draft.slideIds.includes(slide.id));
   const where = (slide: (typeof pool)[number]) =>
     slide.caseLabel ? `Case ${slide.caseLabel}` : t`Loose`;
   const shown = pool.filter((slide) =>
@@ -68,7 +63,7 @@ export function AddSlidesModal({
       </div>
       <div className="grid gap-0.5">
         {shown.map((slide) => {
-          const ok = slide.sets.includes(draft.resultSetId);
+          const ok = isAnnotate(draft) || slide.sets.includes(draft.resultSetId);
           return (
             <CheckRow
               key={slide.id}

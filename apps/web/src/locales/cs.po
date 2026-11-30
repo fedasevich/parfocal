@@ -425,8 +425,8 @@ msgstr ""
 msgid "{0} · {1}, {2} left out"
 msgstr ""
 
-#. placeholder {0}: slide.caseLabel ? `Case ${slide.caseLabel}` : t`Loose`
-#: src/screens/new-task/steps.tsx
+#. placeholder {0}: whereOf(slide)
+#: src/screens/new-task/slide-picker.tsx
 msgid "{0} · added"
 msgstr ""
 
@@ -2057,6 +2057,11 @@ msgstr ""
 #. placeholder {1}: decided.length
 #: src/screens/disagreements/adjudicator-view.tsx
 msgid "{count} object{0} · {1} decided"
+msgstr ""
+
+#. placeholder {0}: group.slideIds.length
+#: src/screens/new-task/slide-picker.tsx
+msgid "{count} of {0} slides"
 msgstr ""
 
 #: src/viewer/stage-review-objects.tsx
@@ -5210,6 +5215,8 @@ msgstr ""
 
 #. placeholder {0}: group.label
 #. placeholder {0}: load.case.label
+#. placeholder {0}: slide.caseLabel
+#: src/screens/new-task/slide-picker.tsx
 #: src/screens/upload/live-wizard.tsx
 #: src/viewer/live-slides-popover.tsx
 msgid "Case {0}"
@@ -5838,6 +5845,7 @@ msgstr ""
 #: ../../packages/ui/src/components/shortcut-editor.tsx
 #: src/screens/developer/developer-screen.tsx
 #: src/screens/disagreements/queue-screen.tsx
+#: src/screens/new-task/slide-picker.tsx
 #: src/screens/upload/formats-drawer.tsx
 #: src/viewer/compare-panes.tsx
 msgid "Clear"
@@ -8410,7 +8418,12 @@ msgstr ""
 msgid "Find a {0}"
 msgstr ""
 
+#: src/screens/new-task/slide-picker.tsx
+msgid "Find a slide in the task"
+msgstr ""
+
 #: src/screens/new-task/modals.tsx
+#: src/screens/new-task/slide-picker.tsx
 msgid "Find a slide or case"
 msgstr ""
 
@@ -10813,7 +10826,7 @@ msgid "loose"
 msgstr ""
 
 #: src/screens/new-task/modals.tsx
-#: src/screens/new-task/steps.tsx
+#: src/screens/new-task/slide-picker.tsx
 msgid "Loose"
 msgstr ""
 
@@ -11808,6 +11821,7 @@ msgid "No {setName} result on {slideShort} yet."
 msgstr ""
 
 #: src/screens/new-task/modals.tsx
+#: src/screens/new-task/slide-picker.tsx
 msgid "no {short}"
 msgstr ""
 
@@ -12649,6 +12663,11 @@ msgstr ""
 #. placeholder {0}: query.trim()
 #: src/screens/new-task/modals.tsx
 msgid "Nothing matches \"{0}"
+msgstr ""
+
+#. placeholder {0}: query.trim()
+#: src/screens/new-task/slide-picker.tsx
+msgid "Nothing matches \"{0}\"."
 msgstr ""
 
 #: ../../packages/ui/src/components/settings-dialog.tsx
@@ -15078,7 +15097,7 @@ msgstr ""
 #: ../../packages/ui/src/components/token-field.tsx
 #: src/measure/measurement-list.tsx
 #: src/screens/admin/people-menu.tsx
-#: src/screens/new-task/steps.tsx
+#: src/screens/new-task/slide-picker.tsx
 #: src/screens/upload/case-upload-drawer.tsx
 msgid "Remove {0}"
 msgstr ""
@@ -16594,6 +16613,10 @@ msgstr ""
 msgid "Select {object} on {slide}"
 msgstr ""
 
+#: src/screens/new-task/slide-picker.tsx
+msgid "Select all"
+msgstr ""
+
 #: src/annotations/layers-tree.tsx
 msgid "Select and show it"
 msgstr ""
@@ -17133,6 +17156,11 @@ msgstr ""
 
 #: src/shell/sidebar-toggle.tsx
 msgid "Show the sidebar"
+msgstr ""
+
+#. placeholder {0}: group.title
+#: src/screens/new-task/slide-picker.tsx
+msgid "Show the slides of {0}"
 msgstr ""
 
 #: ../../packages/ui/src/components/analysis-cards.tsx

@@ -94,8 +94,12 @@ export function CheckRow({
   end,
   className,
   disabled,
+  indeterminate,
+  slideId,
 }: {
   checked: boolean;
+  indeterminate?: boolean;
+  slideId?: string;
   onChange: (checked: boolean) => void;
   label: string;
   children: ReactNode;
@@ -105,6 +109,7 @@ export function CheckRow({
 }) {
   return (
     <label
+      data-slide-id={slideId}
       className={cn(
         "grid min-h-8 grid-cols-[16px_minmax(0,1fr)_auto] items-center gap-3 text-body-sm",
         disabled ? "cursor-default opacity-55" : "cursor-pointer",
@@ -113,6 +118,7 @@ export function CheckRow({
     >
       <Checkbox
         checked={checked}
+        indeterminate={indeterminate ?? false}
         disabled={disabled ?? false}
         aria-label={label}
         onCheckedChange={(value) => onChange(value)}

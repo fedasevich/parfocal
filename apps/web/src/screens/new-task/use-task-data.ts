@@ -67,10 +67,7 @@ function presetDecision(
   return { kind: kindKeys[style.kind], agreeFrom: style.agreeFrom, disagreeTo: style.disagreeTo };
 }
 
-function toGroups(
-  slides: SlideChoice[],
-  picked: string[],
-): { groups: SlideGroup[]; pool: string[] } {
+function toGroups(slides: SlideChoice[], picked: string[]): SlideGroup[] {
   const groups: SlideGroup[] = [];
   for (const slide of slides.filter((candidate) => picked.includes(candidate.id))) {
     const key = slide.caseLabel ?? "loose";
@@ -86,16 +83,13 @@ function toGroups(
     }
     group.slideIds.push(slide.id);
   }
-  return {
-    groups: groups.map((group) => ({
-      ...group,
-      sub:
-        group.key === "loose"
-          ? andJoin(group.slideIds.map((id) => slides.find((slide) => slide.id === id)?.name ?? id))
-          : group.sub,
-    })),
-    pool: slides.filter((slide) => !picked.includes(slide.id)).map((slide) => slide.id),
-  };
+  return groups.map((group) => ({
+    ...group,
+    sub:
+      group.key === "loose"
+        ? andJoin(group.slideIds.map((id) => slides.find((slide) => slide.id === id)?.name ?? id))
+        : group.sub,
+  }));
 }
 
 const reminderOf = (days: number[]): ReminderKey =>
@@ -160,7 +154,7 @@ export function useTaskData(projectId: string): {
   const sources = [...grouped.choices, ...(drawnSlides ? [drawnChoice(drawnSlides)] : [])];
   const firstSource =
     defaults.result_set_id || !drawnSlides ? groupedSetId(defaults.result_set_id) : drawnSource;
-  const { groups, pool } = toGroups(slides, defaults.slide_ids);
+  const groups = toGroups(slides, defaults.slide_ids);
   for (const group of groups) {
     const specimen = projectSlides.find((slide) => slide.case?.label === group.key)?.case?.specimen;
     if (specimen) group.sub = specimen;
@@ -224,7 +218,6 @@ export function useTaskData(projectId: string): {
     today: defaults.today,
     slides,
     groups,
-    pool,
     resultSets: sources,
     names: {
       ...Object.fromEntries(

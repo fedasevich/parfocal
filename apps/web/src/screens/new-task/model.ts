@@ -225,7 +225,6 @@ export type TaskData = {
   today: string;
   slides: SlideChoice[];
   groups: SlideGroup[];
-  pool: string[];
   resultSets: ResultSetChoice[];
   names: Record<string, string>;
   templates: TemplateChoice[];
@@ -246,8 +245,7 @@ export type Draft = {
   check: AnnotateCheck;
   templateId: string;
   retired: string[];
-  groups: Record<string, boolean>;
-  extraSlides: string[];
+  slideIds: string[];
   resultSetId: string;
   name: string;
   nameSet: boolean;
@@ -385,8 +383,7 @@ export function initialDraft(data: TaskData): Draft {
     check: { ...defaultAnnotateCheck },
     templateId: data.defaultTemplateId,
     retired: [],
-    groups: Object.fromEntries(data.groups.map((group) => [group.key, true])),
-    extraSlides: [],
+    slideIds: data.groups.flatMap((group) => group.slideIds),
     resultSetId: data.defaults.resultSetId,
     name: data.names[data.defaults.resultSetId] ?? "",
     nameSet: false,
@@ -437,10 +434,8 @@ export function sceneDraft(data: TaskData, scene: TaskScene): Draft {
     case "sent":
       return { ...draft, sentAt: shortDate(data.today) };
     case "noresult": {
-      const groups = Object.fromEntries(data.groups.map((group) => [group.key, false]));
       const loose = data.groups.find((group) => group.key === "loose");
-      if (loose) groups[loose.key] = true;
-      return { ...draft, groups, touched: { rset: true } };
+      return { ...draft, slideIds: loose ? [...loose.slideIds] : [], touched: { rset: true } };
     }
     case "pastdue":
       return { ...draft, due: "2026-10-14", touched: { due: true } };
@@ -463,22 +458,56 @@ export const isRetired = (draft: Draft, template: TemplateChoice) =>
   template.retired || draft.retired.includes(template.id);
 
 export function pickedSlides(draft: Draft, data: TaskData) {
+  const picked = new Set(draft.slideIds);
+  const seen = new Set<string>();
   const byId = new Map(data.slides.map((slide) => [slide.id, slide]));
-  const grouped = data.groups
-    .filter((group) => draft.groups[group.key])
-    .flatMap((group) =>
-      group.slideIds.flatMap((id) => {
-        const slide = byId.get(id);
-        return slide ? [{ ...slide, group: group.title }] : [];
-      }),
-    );
-  const extra = draft.extraSlides.flatMap((id) => {
+  const listed: { slide: SlideChoice; group: string }[] = [];
+  const take = (id: string, group: string) => {
     const slide = byId.get(id);
-    return slide
-      ? [{ ...slide, group: slide.caseLabel ? `Case ${slide.caseLabel}` : "Loose" }]
-      : [];
-  });
-  return [...grouped, ...extra];
+    if (!slide || !picked.has(id) || seen.has(id)) return;
+    seen.add(id);
+    listed.push({ slide, group });
+  };
+  for (const group of data.groups) for (const id of group.slideIds) take(id, group.title);
+  for (const slide of data.slides) {
+    take(slide.id, slide.caseLabel ? `Case ${slide.caseLabel}` : "Loose");
+  }
+  return listed.map(({ slide, group }) => ({ ...slide, group }));
+}
+
+export type GroupState = "all" | "some" | "none";
+
+export function groupState(draft: Draft, group: SlideGroup): GroupState {
+  const picked = group.slideIds.filter((id) => draft.slideIds.includes(id)).length;
+  if (picked === 0) return "none";
+  return picked === group.slideIds.length ? "all" : "some";
+}
+
+export function withSlides(ids: string[], slideIds: string[], on: boolean): string[] {
+  const rest = ids.filter((id) => !slideIds.includes(id));
+  return on ? [...rest, ...new Set(slideIds)] : rest;
+}
+
+export type SavedDraft = Omit<Draft, "slideIds"> & {
+  slideIds?: string[];
+  groups?: Record<string, boolean>;
+  extraSlides?: string[];
+};
+
+export function restoreDraft(saved: SavedDraft, data: TaskData): Draft {
+  const { groups, extraSlides, slideIds, ...rest } = saved;
+  const known = new Set(data.slides.map((slide) => slide.id));
+  if (Array.isArray(slideIds)) {
+    return { ...rest, slideIds: [...new Set(slideIds)].filter((id) => known.has(id)) };
+  }
+  const fromGroups = data.groups
+    .filter((group) => groups?.[group.key] ?? true)
+    .flatMap((group) => group.slideIds);
+  const fromExtra = Array.isArray(extraSlides) ? extraSlides : [];
+  return {
+    ...rest,
+    slideIds: [...new Set([...fromGroups, ...fromExtra])].filter((id) => known.has(id)),
+  };
 }
 
 export const isAnnotate = (draft: Draft) => draft.kind === "annotate";
