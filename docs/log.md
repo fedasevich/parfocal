@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-11-30
 
+- Merged the project lane: PROTO-243 gates New review task and Run a model on the project page, Tasks tab and Slides tab by useCanStartTask, PROTO-244 keeps the remote slide title at least 160 px wide at 1024 px by wrapping the badge, PROTO-245 seeds the sample heatmap at level 6 and writes unknown for a grid with no level.
 - PROTO-245 Cause: store_tumor_map wrote level null. Now level 6 (log2 of the 64 cell). PNG chunk says unknown when a grid has no level. test_sample_project, test_sample_tumor_maps, test_result_set_downloads passed (22). Existing seeded rows keep level null until the sample is recreated.
 - PROTO-244 Cause: the remote badge and viewers shared a no-wrap flex row with the title link, which shrank to 6 px at 1024. Name cell now wraps and the link has min-w-40, title attribute added. e2e/slide-title-width.spec.ts, case-forms-fit.spec.ts, touch-targets.spec.ts passed.
 - PROTO-243 Cause: project-page.tsx, tasks-tab.tsx and slides-tab.tsx never asked useCanStartTask. Gated the header button, the More menu Run a model, the empty Tasks tab button, and the Slides tab row and detail Run a model links. e2e/project-start-controls.spec.ts (viewer JR and owner LM on P03, overview/slides/tasks) 6 passed.
