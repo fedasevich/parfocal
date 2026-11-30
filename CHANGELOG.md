@@ -2,6 +2,16 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.78.0 (2026-11-30)
+
+### Features
+
+- PROTO-249: Zoom compare panes gently around the pointer with the engine wheel model
+
+### Fixes
+
+- NAV-011: Draw area travel in the stage minimap with the real slide
+
 ## v0.77.5 (2026-11-30)
 
 ### Fixes
