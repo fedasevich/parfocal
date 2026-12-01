@@ -7745,7 +7745,7 @@ The approved prototype moves from the two HTML artifacts into `apps/web` and `pa
   Done when the slide drag spec still moves a slide into a case and back to Loose slides, a unit or browser check finds the custom preview instead of the row snapshot, and the deployed Slides tab drags only the chip.
   Depends on PROTO-089. Size: S.
 
-- [ ] PROTO-253 · The report editor drags blocks through Pragmatic drag and drop
+- [x] PROTO-253 · The report editor drags blocks through Pragmatic drag and drop
   On 2026-12-01 the owner asked to move the report editor's drags onto Pragmatic drag and drop, as PROTO-248 (slide drag preview) did for slide rows, if it makes them more resilient. The block catalogue in packages/ui report-editor.tsx and the page blocks in report-editor-pages.tsx hand-roll native drag events: the insert marker flickers as the pointer crosses a block's children, and a drag dropped outside or cancelled leaves the marker shown. Move the catalogue, the page blocks and the page end onto Pragmatic drag and drop with the same before or after rule, so the admin template editor and the evaluation arrange editor drag the same way.
   Done when a browser spec drags a catalogue block onto a page, reorders a block before and after another, and drops a drag off the page leaving the blocks and no marker, the keyboard moves still work, and the deployed template editor drags a block.
   Depends on PROTO-248. Size: S.

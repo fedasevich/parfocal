@@ -52,6 +52,15 @@ OPS-016 (a real browser checks the deployed app) adds the job `browser-smoke` to
 - `gh run list --workflow deploy.yml --status success` is the release history. Each run is titled `deploy <commit>` or `rollback <ref>`. A run that was replaced by a newer commit is green too and deployed nothing. Its log ends with "nothing was run", and a real one ends with "is deployed at".
 - The `production` environment requires the owner as reviewer, so a deploy and the browser smoke it calls each wait for an approval. An agent approves them through the `pending_deployments` API only under an order from the owner that covers the run, as on 2026-11-25 for that night's lead deploys, and logs each approval with its run ID.
 
+## Deploy a tag with scripts/lead/deploy.sh
+
+Every session deploys through `scripts/lead/deploy.sh vX.Y.Z`, run in the background, once the owner asked for the deploy or ADR 0151 (standing approval within $30 a month) covers it. Deploys share one concurrency group, and a dispatched run that waits for approval holds it until someone acts. On 2026-11-30 a v0.80.0 run from another session waited ten hours and every later deploy queued behind it. Release tags are cumulative, so the script treats the newest tag as the one that wins.
+
+- An open run for an older tag that is waiting or queued is cancelled, because the new tag contains it. A run that is deploying now is left alone and the new run queues behind it.
+- If an open run already ships a newer tag, the script stops and deploys nothing.
+- It dispatches the tag, approves the deploy and the browser smoke as each one asks, and ends with `DEPLOYED`, `FAILED` or `CANCELLED`. A cancelled run means a newer deploy superseded it.
+- It never passes `allow_destructive` or `rollback_to`. Those stay by hand with the owner's yes.
+
 ## Migration safety check
 
 Before Alembic runs, the deploy reads the database's revision and checks every later revision file without running it. A revision that drops or renames a table or column, changes a column type, or holds `TRUNCATE` or `DELETE FROM` outside its `downgrade` stops the deploy before anything is touched. The message names the revision and the finding.
