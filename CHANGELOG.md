@@ -2,6 +2,17 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.85.0 (2026-12-02)
+
+### Features
+
+- PILOT-010: Study console redesign and a replay of the participant's own styled screens
+- PILOT-010: Fix the console specs and the loading text check
+
+### Docs
+
+- PILOT-010: Log and tick after merge
+
 ## v0.84.0 (2026-12-02)
 
 ### Features
