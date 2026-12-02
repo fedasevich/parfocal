@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-02
 
+- PILOT-010 Owner 2026-12-02: on the study cell slide (task 4) the Cells in your sample strip shows empty black tiles with only the ring, the cell crop images do not load. The panel card for C457 is also an empty placeholder.
 - PILOT-010 Owner 2026-12-02: make the task done animation longer.
 - PILOT-010 Owner 2026-12-02: the task done card should sit over the current page with the page blurred behind it, not replace the page, so the move to the 1 to 7 question is still not a sharp break.
 - PILOT-010 Owner 2026-12-02: task 2 (find the requesting doctor) has no reachable answer. The slides popover case line truncates to 'Sentinel lymph nodes, left axilla, excision · Reques...' and Open the case goes to the project page. Fix by passing the Case details block with its Requested by row to the live slides popover.
