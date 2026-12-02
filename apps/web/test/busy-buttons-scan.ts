@@ -55,6 +55,14 @@ const skippedHandlers: [string, RegExp, string][] = [];
 
 const mutationMethods = new Set(["mutate", "mutateAsync"]);
 
+const handlerTypes = new Set([
+  "ArrowFunctionExpression",
+  "FunctionExpression",
+  "Identifier",
+  "MemberExpression",
+  "ObjectExpression",
+]);
+
 const functionTypes = new Set([
   "FunctionDeclaration",
   "FunctionExpression",
@@ -404,7 +412,7 @@ function actionButtons(
     }
     if (!/^[A-Z]/.test(tag)) continue;
     for (const [prop, value] of attributes) {
-      if (!/^on[A-Z]/.test(prop) || !fires(value)) continue;
+      if (!value || !handlerTypes.has(value.type) || !fires(value)) continue;
       handoffs.push({ component: tag, prop, line, attributes });
     }
   }

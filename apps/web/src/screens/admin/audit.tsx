@@ -244,7 +244,7 @@ export function AuditExportButton({ filter, notify }: { filter: AuditFilter; not
     }
   };
   return (
-    <Button disabled={busy} onClick={() => void run()}>
+    <Button busy={busy} onClick={() => void run()}>
       <Icon name="download" />
       <Trans>Export signed log</Trans>
     </Button>

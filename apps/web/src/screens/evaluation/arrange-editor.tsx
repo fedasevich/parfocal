@@ -184,15 +184,19 @@ function ArrangeBody({
             <Trans>Reset to the template</Trans>
           </Button>
           {keepsLibrary ? (
-            <Button onClick={saveAsTemplate} disabled={create.isPending || name.trim() === ""}>
+            <Button
+              onClick={saveAsTemplate}
+              disabled={name.trim() === ""}
+              busy={create.isPending}
+            >
               <Trans>Save as template</Trans>
             </Button>
           ) : (
-            <Button onClick={offerToAdmin} disabled={offer.isPending || name.trim() === ""}>
+            <Button onClick={offerToAdmin} disabled={name.trim() === ""} busy={offer.isPending}>
               <Trans>Offer to an admin</Trans>
             </Button>
           )}
-          <Button variant="primary" onClick={saveForTask} disabled={save.isPending}>
+          <Button variant="primary" onClick={saveForTask} busy={save.isPending}>
             <Trans>Save for this task</Trans>
           </Button>
         </div>

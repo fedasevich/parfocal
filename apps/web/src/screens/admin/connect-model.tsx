@@ -681,7 +681,8 @@ function ConnectStep({
           <div className="flex items-center gap-3">
             <Button
               variant={passed || failed ? "default" : "primary"}
-              disabled={testing || form.address.trim() === ""}
+              disabled={form.address.trim() === ""}
+              busy={testing}
               onClick={onTest}
             >
               {passed || failed ? t`Test again` : t`Test connection`}
@@ -986,7 +987,8 @@ function MapBar({
       next={
         <Button
           variant="primary"
-          disabled={missing || connect.isPending}
+          disabled={missing}
+          busy={connect.isPending}
           onClick={() =>
             connect.mutate(
               {

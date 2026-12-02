@@ -164,7 +164,8 @@ function JoinForm({
         <Button
           type="submit"
           variant="primary"
-          disabled={!canSave(draft, saved) || refused || save.isPending}
+          disabled={!canSave(draft, saved) || refused}
+          busy={save.isPending}
         >
           <Trans>Apply</Trans>
         </Button>

@@ -127,7 +127,7 @@ function EvaluationBody({
   );
   const [templateName, setTemplateName] = useState(report.template.name);
   const [version, setVersion] = useState(report.template.version);
-  const [saving, setSaving] = useState(false);
+  const [saving, setSaving] = useState<"report" | "data" | null>(null);
   const [failed, setFailed] = useState(scene === "exportfail");
   const arranging = scene === "arrange";
   const retired = report.template.retired_on !== null && version === report.template.version;
@@ -187,14 +187,14 @@ function EvaluationBody({
       setFailed(true);
       return;
     }
-    setSaving(true);
+    setSaving("report");
     if (!(await saveExports(taskId, ["pdf"], toast.show))) setFailed(true);
-    setSaving(false);
+    setSaving(null);
   };
   const downloadData = async (formats: string[]) => {
-    setSaving(true);
+    setSaving("data");
     await saveExports(taskId, formats, toast.show);
-    setSaving(false);
+    setSaving(null);
   };
   const downloadCsv = async () => {
     const saved = await Promise.all([
@@ -411,7 +411,11 @@ function EvaluationBody({
                 <Icon name="eye" />
                 <Trans>Preview the PDF</Trans>
               </Button>
-              <Button disabled={saving} onClick={() => void downloadReport()}>
+              <Button
+                disabled={saving === "data"}
+                busy={saving === "report"}
+                onClick={() => void downloadReport()}
+              >
                 <Icon name="download" />
                 <Trans>Download the PDF</Trans>
               </Button>
@@ -448,7 +452,10 @@ function EvaluationBody({
               ) : null}
             </FoldingZone>
             <FoldingZone title={t`Data files`} summary={t`CSV, GeoJSON and JSON`} defaultOpen>
-              <DataFileList busy={saving} onDownload={(formats) => void downloadData(formats)} />
+              <DataFileList
+                busy={saving === "data"}
+                blocked={saving === "report"}
+                onDownload={(formats) => void downloadData(formats)} />
             </FoldingZone>
             <FoldingZone
               title={t`Compare and share`}
