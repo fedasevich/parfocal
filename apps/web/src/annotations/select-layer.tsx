@@ -12,7 +12,6 @@ import type { Point } from "./polygon-draft.ts";
 import { handlesOf, isReshapable } from "./reshape.ts";
 import {
   createSelectTool,
-  type EmptyDrag,
   fastNudgeStepPx,
   type Hover,
   nudgeStepPx,
@@ -25,6 +24,7 @@ import {
   capturePointer,
   interruptMotion,
   slideAt,
+  stageClaimed,
 } from "./stage-pointer.ts";
 import { useStageRect } from "./stage-size.ts";
 
@@ -40,7 +40,6 @@ type SelectLayerProps = {
   pickRequest?: readonly ShapeId[] | null;
   onMarquee?: (area: Extent, additive: boolean) => void;
   pinRegistry?: PinRegistry;
-  emptyDrag?: EmptyDrag;
 };
 
 type Screen = { x: number; y: number };
@@ -119,10 +118,9 @@ export function useSelectTool(
   onCommit?: SelectLayerProps["onCommit"],
   onEditText?: SelectLayerProps["onEditText"],
   pinRegistry?: PinRegistry,
-  emptyDrag: EmptyDrag = "marquee",
 ): SelectTool {
-  const latest = useRef({ doc, onDocumentChange, onCommit, onEditText, emptyDrag });
-  latest.current = { doc, onDocumentChange, onCommit, onEditText, emptyDrag };
+  const latest = useRef({ doc, onDocumentChange, onCommit, onEditText });
+  latest.current = { doc, onDocumentChange, onCommit, onEditText };
   return useMemo(
     () =>
       createSelectTool({
@@ -135,7 +133,6 @@ export function useSelectTool(
         pixelSize: () => 1 / screenScale(engine.getCamera()),
         commit: (before, after, label) => latest.current.onCommit?.(before, after, label),
         editText: (id) => latest.current.onEditText?.(id),
-        emptyDrag: () => latest.current.emptyDrag,
         ...(pinRegistry
           ? {
               pins: {
@@ -162,7 +159,6 @@ export function SelectLayer({
   pickRequest = null,
   onMarquee,
   pinRegistry,
-  emptyDrag,
 }: SelectLayerProps) {
   const camera = useSyncExternalStore(engine.subscribeCamera, engine.getCamera);
   const rect = useStageRect(stage);
@@ -174,7 +170,6 @@ export function SelectLayer({
     onCommit,
     onEditText,
     pinRegistry,
-    emptyDrag,
   );
   const state = useSyncExternalStore(tool.subscribe, tool.state);
   const escRegistry = useEscRegistry();
@@ -204,6 +199,7 @@ export function SelectLayer({
       gesturing: () => tool.state().gesture !== "idle",
     });
     const pointer = (event: PointerEvent) => {
+      if (stageClaimed(stage) && tool.state().gesture === "idle") return;
       const step = fingerSelectStep(event.pointerType, event.type as PointerStepType);
       if (step === "ignore") return;
       if (step === "tap-only") {

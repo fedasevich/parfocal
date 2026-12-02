@@ -127,11 +127,11 @@ test("hide while panning hides the live inspector during a pan and not on a clic
   const dock = page.getByTestId("inspector-dock");
   const box = await boxOf(page, '[data-testid="slide-stage"]');
   await page.mouse.move(box.x + 300, box.y + 300);
-  await page.mouse.down();
+  await page.mouse.down({ button: "middle" });
   await expect(dock).not.toHaveAttribute("data-hidden-while-panning", "true");
   await page.mouse.move(box.x + 420, box.y + 360, { steps: 8 });
   await expect(dock).toHaveAttribute("data-hidden-while-panning", "true");
-  await page.mouse.up();
+  await page.mouse.up({ button: "middle" });
   await expect(dock).not.toHaveAttribute("data-hidden-while-panning", "true");
 });
 

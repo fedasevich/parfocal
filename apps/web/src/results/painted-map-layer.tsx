@@ -7,6 +7,7 @@ import type { Point } from "../annotations/polygon-draft.ts";
 import {
   buttonReleased,
   capturePointer,
+  claimStage,
   interruptMotion,
   releasePointer,
   slideAt,
@@ -86,6 +87,7 @@ function PaintedMapPanel({ engine, stage, session }: PanelProps) {
       setStroke(null);
       return;
     }
+    const unclaim = claimStage(stage);
     let drawing: { id: number; mode: Stroke["mode"]; points: Point[] } | null = null;
     const toSlide = (event: PointerEvent): Point => slideAt(latest.current.engine, stage, event);
     const down = (event: PointerEvent) => {
@@ -142,6 +144,7 @@ function PaintedMapPanel({ engine, stage, session }: PanelProps) {
       stage.removeEventListener("pointerup", up, true);
       stage.removeEventListener("pointercancel", cancel, true);
       window.removeEventListener("keydown", resize);
+      unclaim();
     };
   }, [open, stage]);
 

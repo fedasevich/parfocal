@@ -81,7 +81,7 @@ export function StageGuidedView({
           className="pointer-events-none absolute top-4 left-4 z-3 inline-flex h-8 items-center gap-2 rounded-full bg-[rgb(17_17_17/0.72)] px-3 text-body-sm font-medium text-white"
         >
           <Icon name="hand" />
-          {t`Drag to move, scroll to zoom`}
+          {t`Hold Space and drag to move, scroll to zoom`}
         </span>
       )}
       <div

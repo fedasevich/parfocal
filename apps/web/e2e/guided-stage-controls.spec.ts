@@ -40,7 +40,9 @@ test("guided review has its own stage controls and no magnification bar", async 
   await page.getByRole("button", { name: "Got it, start" }).click();
   await settled(page);
   await expect(page.getByTestId("magnification-bar")).toHaveCount(0);
-  await expect(page.getByTestId("stage-pan-hint")).toHaveText("Drag to move, scroll to zoom");
+  await expect(page.getByTestId("stage-pan-hint")).toHaveText(
+    "Hold Space and drag to move, scroll to zoom",
+  );
   const current =
     (await page.getByTestId("stage-review-objects").getAttribute("data-current")) ?? "";
   const back = controls(page).getByRole("button", { name: `Back to ${current}` });
@@ -50,9 +52,9 @@ test("guided review has its own stage controls and no magnification bar", async 
   const stage = page.getByTestId("slide-stage");
   const box = (await stage.boundingBox()) ?? { x: 0, y: 0, width: 800, height: 600 };
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  await page.mouse.down();
+  await page.mouse.down({ button: "middle" });
   await page.mouse.move(box.x + box.width / 2 - 260, box.y + box.height / 2 - 160, { steps: 10 });
-  await page.mouse.up();
+  await page.mouse.up({ button: "middle" });
   await settled(page);
   const away = await cameraOf(page);
   expect(Math.abs(away.x - home.x) + Math.abs(away.y - home.y)).toBeGreaterThan(1);
@@ -95,7 +97,7 @@ test("a first run shows four tips each next to its control", async ({ page }) =>
       .filter({ has: page.locator("b") })
       .last();
   const one = tip(/^1The AI found this/);
-  const two = tip(/^2Drag to move around/);
+  const two = tip(/^2Hold Space and drag to move around/);
   const three = tip(/^3Answer with one of the buttons/);
   const four = tip(/^4The next open object/);
   for (const each of [one, two, three, four]) await expect(each).toBeVisible();

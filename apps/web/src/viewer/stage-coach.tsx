@@ -14,7 +14,8 @@ export function StageCoachOnSlide({ object, drawn }: { object: string; drawn: bo
       </CoachTip>
       <CoachTip n={2} className="absolute bottom-20 left-4 w-85">
         <Trans>
-          Drag to move around. Scroll or use + and − to zoom. Back to {object} brings you back.
+          Hold Space and drag to move around. Scroll or use + and − to zoom. Back to {object} brings
+          you back.
         </Trans>
       </CoachTip>
     </div>

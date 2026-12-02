@@ -5,13 +5,10 @@ export const workspaces = ["look", "annotate"] as const;
 
 export type SlideWorkspace = (typeof workspaces)[number];
 
-export type DragBehaviour = "pan" | "marquee";
-
 export type WorkspaceSetup = {
   readonly label: string;
   readonly rail: RailTool[][];
   readonly restingTool: "hand" | "select";
-  readonly dragBehaviour: DragBehaviour;
   readonly countPanel: "when-counting" | "when-markers";
 };
 
@@ -20,14 +17,12 @@ export const workspaceSetups: Record<SlideWorkspace, WorkspaceSetup> = {
     label: "Look",
     rail: reviewRail,
     restingTool: "select",
-    dragBehaviour: "pan",
     countPanel: "when-markers",
   },
   annotate: {
     label: "Annotate",
     rail: annotateRail,
     restingTool: "select",
-    dragBehaviour: "marquee",
     countPanel: "when-counting",
   },
 };
@@ -41,7 +36,7 @@ const lookOnly = (rail: RailTool[][]): RailTool[][] =>
 
 export const readOnlySetups: Record<SlideWorkspace, WorkspaceSetup> = {
   look: { ...workspaceSetups.look, rail: lookOnly(reviewRail) },
-  annotate: { ...workspaceSetups.annotate, rail: lookOnly(annotateRail), dragBehaviour: "pan" },
+  annotate: { ...workspaceSetups.annotate, rail: lookOnly(annotateRail) },
 };
 
 export function setupOf(workspace: SlideWorkspace, readOnly: boolean): WorkspaceSetup {

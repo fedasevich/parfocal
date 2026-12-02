@@ -146,10 +146,10 @@ async function dragBy(page: Page, move: { x: number; y: number }) {
   const fromX = move.y === 0 ? stage.x + stage.width / 2 - move.x / 2 : stage.x + 60;
   const fromY = move.y === 0 ? stage.y + 60 : stage.y + stage.height / 2 - move.y / 2;
   await page.mouse.move(fromX, fromY);
-  await page.mouse.down();
+  await page.mouse.down({ button: "middle" });
   await page.mouse.move(fromX + move.x, fromY + move.y, { steps: 12 });
   await page.waitForTimeout(200);
-  await page.mouse.up();
+  await page.mouse.up({ button: "middle" });
 }
 
 for (const edge of edges)

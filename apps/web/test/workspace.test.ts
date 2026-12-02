@@ -2,10 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { railHasTool, showsCountPanel, workspaceSetups } from "../src/viewer/workspace.ts";
 
-test("Review pans on drag and Annotate draws a marquee on drag", () => {
-  assert.equal(workspaceSetups.look.dragBehaviour, "pan");
+test("both workspaces rest on the select tool", () => {
   assert.equal(workspaceSetups.look.restingTool, "select");
-  assert.equal(workspaceSetups.annotate.dragBehaviour, "marquee");
   assert.equal(workspaceSetups.annotate.restingTool, "select");
 });
 

@@ -85,11 +85,11 @@ test("the focus mode minimap stays pinned while its view rectangle follows a pan
   const viewport = minimap(page).locator('[data-slot="map-viewport"]');
   const startBox = await viewport.boundingBox();
   await page.mouse.move(500, 400);
-  await page.mouse.down();
+  await page.mouse.down({ button: "middle" });
   for (let step = 1; step <= 6; step += 1) {
     await page.mouse.move(500 - (260 * step) / 6, 400 - (200 * step) / 6);
     expect(await minimap(page).boundingBox()).toEqual(pinned);
   }
-  await page.mouse.up();
+  await page.mouse.up({ button: "middle" });
   await expect.poll(() => viewport.boundingBox()).not.toEqual(startBox);
 });

@@ -21,9 +21,9 @@ async function drag(page: Page, side: string, by: { x: number; y: number }) {
   if (box === null) throw new Error(`no ${side} pane`);
   const from = { x: box.x + box.width * 0.4, y: box.y + box.height * 0.6 };
   await page.mouse.move(from.x, from.y);
-  await page.mouse.down();
+  await page.mouse.down({ button: "middle" });
   await page.mouse.move(from.x + by.x, from.y + by.y, { steps: 6 });
-  await page.mouse.up();
+  await page.mouse.up({ button: "middle" });
 }
 
 test("compare keeps the live engine stage on the left and draws the other slide on the right", async ({

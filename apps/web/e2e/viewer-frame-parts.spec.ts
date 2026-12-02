@@ -25,7 +25,7 @@ test("the tabs carry the object and open comment counts", async ({ page }) => {
   await expect(inspector.getByRole("tab", { name: "Opinion", exact: true })).toBeVisible();
 });
 
-test("review opens on Select, a drag still pans and Compare slides sits at the rail's foot", async ({
+test("review opens on Select, a drag draws a marquee and Compare slides sits at the rail's foot", async ({
   page,
 }) => {
   const stage = await openReview(page);
@@ -47,9 +47,9 @@ test("review opens on Select, a drag still pans and Compare slides sits at the r
   await page.mouse.move(box.x + 300, box.y + 300);
   await page.mouse.down();
   await page.mouse.move(box.x + 460, box.y + 380, { steps: 8 });
-  await expect(page.getByTestId("select-marquee")).toHaveCount(0);
+  await expect(page.getByTestId("select-marquee")).toHaveCount(1);
   await page.mouse.up();
-  await expect.poll(cameraOf).not.toBe(start);
+  expect(await cameraOf()).toBe(start);
 
   const rail = page.locator('[data-slot="tool-rail"]');
   await expect(rail.getByRole("button", { name: /side panel/ })).toHaveCount(0);

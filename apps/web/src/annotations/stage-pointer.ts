@@ -52,6 +52,18 @@ export function keepCapture(
   };
 }
 
+export function claimStage(stage: Pick<HTMLElement, "dataset">): () => void {
+  stage.dataset.pointerClaims = String(Number(stage.dataset.pointerClaims ?? "0") + 1);
+  return () => {
+    const left = Number(stage.dataset.pointerClaims ?? "1") - 1;
+    if (left > 0) stage.dataset.pointerClaims = String(left);
+    else delete stage.dataset.pointerClaims;
+  };
+}
+
+export const stageClaimed = (stage: Pick<HTMLElement, "dataset">): boolean =>
+  stage.dataset.pointerClaims !== undefined;
+
 export function releasePointer(stage: PointerStage, pointerId: number): void {
   try {
     if (stage.hasPointerCapture(pointerId)) stage.releasePointerCapture(pointerId);

@@ -27,11 +27,11 @@ async function panAndWatch(page: Page, url: string) {
   await expect(dock).toBeVisible();
   const box = (await stage.boundingBox()) ?? { x: 0, y: 0, width: 800, height: 600 };
   await page.mouse.move(box.x + 300, box.y + 300);
-  await page.mouse.down();
+  await page.mouse.down({ button: "middle" });
   await page.mouse.move(box.x + 420, box.y + 360, { steps: 8 });
   await expect(dock).toHaveAttribute("data-hidden-while-panning", "true");
   await expect.poll(async () => (await dock.boundingBox())?.width ?? 0).toBeLessThan(2);
-  await page.mouse.up();
+  await page.mouse.up({ button: "middle" });
   await expect(dock).not.toHaveAttribute("data-hidden-while-panning", "true");
   await expect.poll(async () => (await dock.boundingBox())?.width ?? 0).toBeGreaterThan(200);
 }
@@ -57,13 +57,13 @@ test("Stays put keeps the side panel open during a pan", async ({ page }) => {
   await expect(stage).toHaveAttribute("data-state", "ready", { timeout: 20_000 });
   const box = (await stage.boundingBox()) ?? { x: 0, y: 0, width: 800, height: 600 };
   await page.mouse.move(box.x + 300, box.y + 300);
-  await page.mouse.down();
+  await page.mouse.down({ button: "middle" });
   await page.mouse.move(box.x + 420, box.y + 360, { steps: 8 });
   await expect(page.getByTestId("inspector-dock")).not.toHaveAttribute(
     "data-hidden-while-panning",
     "true",
   );
-  await page.mouse.up();
+  await page.mouse.up({ button: "middle" });
 });
 
 test("a trackpad scroll that pans also hides the side panel and brings it back", async ({

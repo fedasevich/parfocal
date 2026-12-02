@@ -7430,16 +7430,11 @@ msgstr "Drag to another corner. Double-click to place it automatically"
 msgid "Drag to move around. Scroll or use + and − to zoom. Back to {currentId} brings you back."
 msgstr "Drag to move around. Scroll or use + and − to zoom. Back to {currentId} brings you back."
 
-#: src/viewer/stage-coach.tsx
-msgid "Drag to move around. Scroll or use + and − to zoom. Back to {object} brings you back."
-msgstr "Drag to move around. Scroll or use + and − to zoom. Back to {object} brings you back."
-
 #: ../../packages/ui/src/components/cells-panel.tsx
 msgid "Drag to move the panel"
 msgstr "Drag to move the panel"
 
 #: src/screens/review/slide-still.tsx
-#: src/viewer/stage-guided-view.tsx
 msgid "Drag to move, scroll to zoom"
 msgstr "Drag to move, scroll to zoom"
 
@@ -9314,6 +9309,14 @@ msgstr "History"
 #: src/screens/settings/shortcuts-section.tsx
 msgid "Hold only"
 msgstr "Hold only"
+
+#: src/viewer/stage-coach.tsx
+msgid "Hold Space and drag to move around. Scroll or use + and − to zoom. Back to {object} brings you back."
+msgstr "Hold Space and drag to move around. Scroll or use + and − to zoom. Back to {object} brings you back."
+
+#: src/viewer/stage-guided-view.tsx
+msgid "Hold Space and drag to move, scroll to zoom"
+msgstr "Hold Space and drag to move, scroll to zoom"
 
 #: ../../packages/ui/src/components/smart-minimap.tsx
 msgid "Hold Z to see the whole slide"

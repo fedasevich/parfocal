@@ -726,7 +726,6 @@ function OpenedSlide({
                         ? "review"
                         : "slide"
                   }
-                  data-drag={setup.dragBehaviour}
                   data-annotations={saved.loaded ? "loaded" : "loading"}
                   data-save-state={saved.saveState}
                   data-coverage={coverage?.loaded ? "loaded" : "loading"}
@@ -881,7 +880,6 @@ function OpenedSlide({
                         pickRequest={focus.pick}
                         onMarquee={onAiMarquee}
                         pinRegistry={pinRegistry}
-                        emptyDrag={setup.dragBehaviour}
                       />
                       <PinLayer
                         engine={session.engine}

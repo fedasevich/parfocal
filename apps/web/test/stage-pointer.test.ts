@@ -3,9 +3,11 @@ import { describe, test } from "node:test";
 import {
   bindSpacePan,
   capturePointer,
+  claimStage,
   interruptMotion,
   releasePointer,
   slideAt,
+  stageClaimed,
   stagePoint,
 } from "../src/annotations/stage-pointer.ts";
 import { screenScale, screenToSlide, slideToScreen } from "../src/viewer/viewer-engine.ts";
@@ -259,4 +261,15 @@ describe("Space held pans in any tool", () => {
     assert.deepEqual(r.calls, ["start 1,1", "end", "stop", "start 1,1", "end", "stop"]);
     assert.equal(r.stage.style.cursor, "crosshair");
   });
+});
+
+test("a stage stays claimed until every layer that claimed it lets go", () => {
+  const stage = { dataset: {} as DOMStringMap };
+  assert.equal(stageClaimed(stage), false);
+  const painting = claimStage(stage);
+  const brushing = claimStage(stage);
+  painting();
+  assert.equal(stageClaimed(stage), true);
+  brushing();
+  assert.equal(stageClaimed(stage), false);
 });

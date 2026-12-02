@@ -21,6 +21,7 @@ import {
   bindSpacePan,
   buttonReleased,
   capturePointer,
+  claimStage,
   interruptMotion,
   keepCapture,
   releasePointer,
@@ -66,6 +67,7 @@ export function BrushLayer({
       return;
     }
     void loadClipper();
+    const unclaim = claimStage(stage);
     let drawing: Drawing | null = null;
     const pan = bindSpacePan(stage, {
       engine: () => latest.current.engine,
@@ -157,6 +159,7 @@ export function BrushLayer({
       window.removeEventListener("keydown", resize);
       pan.dispose();
       leaveRung?.();
+      unclaim();
     };
   }, [active, cut, stage, escRegistry]);
 
