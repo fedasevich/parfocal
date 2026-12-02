@@ -229,6 +229,13 @@ export function QueueScreen({ taskId }: { taskId: string }) {
   const resolved = rows.filter((item) =>
     ["decided", "left-open", "adjudicated"].includes(item.state),
   ).length;
+  const resolvedSlides = [
+    ...new Set(
+      rows
+        .filter((item) => ["decided", "left-open", "adjudicated"].includes(item.state))
+        .map((item) => item.slide_id),
+    ),
+  ].join(" ");
   const withAdjudicator = rows.filter((item) => item.state === "with-adjudicator").length;
   const everyClosed = allClosed(rows);
   const lockedName = nameOf(locked?.user_id) ?? "A reviewer";
@@ -319,6 +326,7 @@ export function QueueScreen({ taskId }: { taskId: string }) {
       </header>
       <div
         data-testid="queue-body"
+        data-resolved-slides={resolvedSlides}
         data-expanded={bigView || undefined}
         className={
           bigView

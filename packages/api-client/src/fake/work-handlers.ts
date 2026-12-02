@@ -72,7 +72,7 @@ import {
 import { assignedTo, toAnnouncement, toProjectRef } from "./scenario-handlers.ts";
 import { annotateStubTaskId, rt18 } from "./scenario-review.ts";
 import { type SentTask, sentTasks } from "./sent-tasks.ts";
-import { withParticipantSlides } from "./study-participant.ts";
+import { participantScopes, withParticipantSlides } from "./study-participant.ts";
 import { outlineOverlapOf } from "./task-outline-overlap.ts";
 import { fakeView } from "./view.ts";
 
@@ -314,7 +314,7 @@ export const toReviewTaskDetail = (task: ScenarioReviewTask): ReviewTaskDetail =
     classes: null,
     split: task.split === "even" ? "even" : "everyone",
     scope: scopeOf(task),
-    scopes: [scopeOf(task)],
+    scopes: participantScopes(task.id, [scopeOf(task)]),
     opinion_form_version: 1,
     blinded: task.blinded,
     ai_hidden_first_read: task.aiHiddenFirstRead ?? false,

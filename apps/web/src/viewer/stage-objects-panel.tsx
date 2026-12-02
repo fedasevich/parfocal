@@ -1,6 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { ReviewObject } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
+import { UnsureZoneList } from "@parfocal/ui/components/findings-panel";
 import { useState } from "react";
 import { cellCropUrl, cropMissing, markCropMissing } from "../screens/cell-crop-url.ts";
 import { usePeople } from "../screens/people.ts";
@@ -17,6 +18,7 @@ import {
 } from "../screens/review/viewer-frame.tsx";
 import { MeasurementFoot, ObjectFoot } from "../screens/viewer/objects-panel.tsx";
 import { DockCard } from "./inspector-slots.tsx";
+import type { SampledPlaces } from "./sampled-places.ts";
 import type { StageRuler } from "./stage-measurements.tsx";
 import { answerOfDecision } from "./stage-object-notes.tsx";
 
@@ -73,6 +75,7 @@ function CellCrop({ slideId, cell }: { slideId: string; cell: ReviewObject }) {
 }
 
 export function StageObjectsPanel({
+  places,
   session,
   current,
   onPick,
@@ -85,6 +88,7 @@ export function StageObjectsPanel({
   answersOff,
   readOnly = false,
 }: {
+  places?: SampledPlaces | undefined;
   session: ReviewSession;
   current: string | null;
   onPick: (object: string | null) => void;
@@ -159,6 +163,17 @@ export function StageObjectsPanel({
         added={session.added.map((item) => item.object)}
       />
       <AiSays setName={setName} objects={objects} drawnTask={session.task?.drawn} />
+      {places === undefined ? null : (
+        <UnsureZoneList
+          zones={places.zones}
+          open={places.open}
+          onOpen={(id) => {
+            places.onOpen(id);
+            const first = places.zones.find((zone) => zone.id === id)?.firstOpen;
+            if (first !== undefined) onPick(first);
+          }}
+        />
+      )}
       <ObjectList
         objects={objects}
         counts={counts}

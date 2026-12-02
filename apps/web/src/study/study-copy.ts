@@ -2,9 +2,7 @@ import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 import type { FinalTextKey, TaskNoteKey } from "./study-model.ts";
 
-export const giveUpAfterMs = 20_000;
-
-export const readDelayMs = 5_000;
+export { doneAfterMs, giveUpAfterMs, readDelayMs, taskDoneMs } from "./study-timing.ts";
 
 export const seqQuestion = msg`Overall, how difficult or easy was this task to complete?`;
 

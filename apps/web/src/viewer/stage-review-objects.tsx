@@ -29,7 +29,6 @@ import { pendingOrder } from "../screens/review/review-order-state.ts";
 import { ReviewOrderTabNotice } from "../screens/review/review-order-state.tsx";
 import { answerFromDecision } from "../screens/review/review-state.ts";
 import {
-  retypedTo,
   storedType,
   type TypeOption,
   typeAnswers,
@@ -62,6 +61,7 @@ import {
   startOutline,
   undoOutline,
 } from "./outline-draft.ts";
+import { studyMarks, useSampledPlaces } from "./sampled-places.ts";
 import { StageAiReading } from "./stage-ai-reading.tsx";
 import { StageCellTypeBar } from "./stage-cell-type-bar.tsx";
 import { StageCellsGrid } from "./stage-cells-grid.tsx";
@@ -406,6 +406,7 @@ export function StageReviewObjects({
   const current =
     chosen ??
     (guided || focus !== null ? (nextOpenObject(order, decided, null) ?? order[0] ?? null) : null);
+  const places = useSampledPlaces(session, current);
   const canFix = guided && focus === null && !readOnly && answersOff === undefined;
   const fixStep = canFix && fixing !== null && fixing.object === current ? fixing.step : null;
   useNoteKey(() => {
@@ -1052,7 +1053,7 @@ export function StageReviewObjects({
           data-ready={ready}
           data-guided={guided}
           data-current={current ?? ""}
-          data-retyped-immune={retypedTo("Immune", objects, session.classes, session.decisions)}
+          {...studyMarks(session, places)}
           className={guided ? "flex flex-col gap-4" : "flex flex-col gap-2"}
         >
           {guided && done ? (
@@ -1178,6 +1179,7 @@ export function StageReviewObjects({
           ) : null}
           {!guided && ready ? (
             <StageObjectsPanel
+              places={places.zones.length === 0 ? undefined : places}
               answersOff={answersOff}
               readOnly={readOnly}
               session={session}

@@ -369,6 +369,7 @@ function TopBar({
         <Button
           variant="primary"
           data-testid="top-submit"
+          data-submitted={submitState?.submitted === true}
           {...(guided ? { size: "lg" as const } : {})}
           disabled={
             review === undefined ||

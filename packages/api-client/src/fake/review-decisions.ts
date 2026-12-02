@@ -23,6 +23,7 @@ import {
 } from "./scenario-review.ts";
 import { taskSlides } from "./scenario-task.ts";
 import { annotateStoredOrder } from "./shared-layer-handlers.ts";
+import { participantSignsOut } from "./study-participant.ts";
 import { fakeView } from "./view.ts";
 
 export const reviewedSlide = slideByIndex(1);
@@ -197,7 +198,23 @@ export const rememberDecision = (
 export const savedNoteOf = (taskId: string, slideId: string, object: string): string | null =>
   savedDecisions.get(savedKey(taskId, slideId))?.get(object)?.note ?? null;
 
+const answeredForParticipant = (taskId: string, slideId: string): ReviewDecision[] =>
+  objectsOn(taskId, slideId).map((item, index) => ({
+    object: item.object,
+    kind: item.kind,
+    number: index + 1,
+    style: "agree",
+    answer: "agree",
+    answer_class_id: null,
+    value: "agree",
+    reasons: [],
+    reason_class_id: null,
+    note: null,
+    updated_at: reviewDecisionTimes(index),
+  }));
+
 const startingDecisions = (taskId: string, slideId: string): ReviewDecision[] => {
+  if (participantSignsOut(taskId, slideId)) return answeredForParticipant(taskId, slideId);
   if (!reviewsA1(taskId, slideId)) return [];
   const decided = lenkaDecisionsInReview();
   return reviewObjects.flatMap((item, index) => {

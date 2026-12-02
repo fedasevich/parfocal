@@ -89,6 +89,7 @@ test("round 5 tasks start in the participant's seeded project and keep round 4's
     projectId: "x-studyProject",
     reviewTask: "x-reviewTask",
     reviewSlide: "x-reviewSlide",
+    signOutSlide: "x-signOutSlide",
     queueTask: "x-queueTask",
     queueSlide: "x-queueSlide",
     annotateTask: "x-annotateTask",

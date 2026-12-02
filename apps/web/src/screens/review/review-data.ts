@@ -79,6 +79,7 @@ export type ReviewSession = {
   nodeStaging: boolean;
   slideSize: { width: number; height: number } | null;
   ready: boolean;
+  decisionsReady?: boolean;
   order: ReviewOrderState;
   readyInSeconds: number | null;
   retryOrder: () => void;
@@ -109,7 +110,8 @@ export function useReviewSession(
   );
   const reviewObjects = order === "preparing" ? undefined : answered;
   if (order !== heldOrder) holdOrder(order);
-  const decisions = okData(useListDecisions(taskId, slideId).data) ?? [];
+  const decisionsQuery = useListDecisions(taskId, slideId);
+  const decisions = okData(decisionsQuery.data) ?? [];
   const person = usePeople();
   const nameOf = (userId: string) => person(userId)?.name;
   const myDisplay = useMyDisplay(taskId);
@@ -157,6 +159,7 @@ export function useReviewSession(
     nodeStaging: task?.analysis_template === "sentinel-node",
     slideSize: slide?.width && slide.height ? { width: slide.width, height: slide.height } : null,
     ready: task !== undefined && (reviewObjects !== undefined || slideOutsideTask),
+    decisionsReady: decisionsQuery.data !== undefined,
     order,
     readyInSeconds: order === "preparing" ? (answered?.ready_in_seconds ?? null) : null,
     retryOrder: () => void objectsQuery.refetch(),

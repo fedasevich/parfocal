@@ -40,6 +40,7 @@ const stageReady = (page: Page) =>
 async function finish(page: Page, how: "auto" | "done") {
   if (how === "done") await page.getByRole("button", { name: "I'm done" }).click();
   else {
+    await expect(page.getByTestId("study-task-done")).toBeVisible({ timeout: 15_000 });
     await expect(page.getByTestId("study-review-head")).toHaveText("Task complete", {
       timeout: 15_000,
     });
@@ -54,29 +55,6 @@ async function finish(page: Page, how: "auto" | "done") {
 
 const picker = (page: Page) => page.getByTestId("slide-picker");
 const card = (page: Page) => page.getByTestId("object-foot");
-const firstOpen = (page: Page) => page.getByRole("button", { name: /, the first open object$/ });
-
-const isCell = (object: string) => /(^|·)C\d+$/.test(object);
-
-async function openFirstOpen(page: Page, cellsOnly = false): Promise<string> {
-  await page.getByTestId("stage-inspector").getByRole("tab", { name: "Objects" }).click();
-  await firstOpen(page).click();
-  await expect(card(page)).toHaveAttribute("data-object", /\S/);
-  const object = (await card(page).getAttribute("data-object")) ?? "";
-  if (cellsOnly) expect(isCell(object)).toBe(true);
-  return object;
-}
-
-async function answerFirstOpen(page: Page) {
-  const object = await openFirstOpen(page);
-  if (isCell(object)) {
-    await page.getByTestId("cell-type-bar").getByRole("button", { name: /Agree/ }).click();
-  } else {
-    await card(page).locator('button[data-counts-as="agree"]').click();
-  }
-  await card(page).getByRole("button", { name: "Close" }).click();
-}
-
 const acceptableQuestion = "Is the AI result acceptable for this slide?";
 
 async function answerOpinionIfAsked(page: Page) {
@@ -86,26 +64,38 @@ async function answerOpinionIfAsked(page: Page) {
   if ((await asked.count()) > 0) await asked.getByRole("radio", { name: "4" }).click();
 }
 
-async function answerEveryOpenObject(page: Page) {
-  await page.getByTestId("stage-inspector").getByRole("tab", { name: "Objects" }).click();
-  const openChip = page.getByRole("button", { name: /^Open \d+$/ });
-  await expect(openChip).toBeVisible();
-  const openCount = async () =>
-    Number(/\d+/.exec((await openChip.textContent()) ?? "")?.[0] ?? Number.NaN);
-  for (let step = 0; step < 300; step += 1) {
-    const before = await openCount();
-    if (before === 0) break;
-    await answerFirstOpen(page);
-    await expect.poll(openCount).toBeLessThan(before);
-  }
-}
-
 const corners = [
   [520, 250],
   [700, 270],
   [680, 420],
   [540, 400],
 ] as const;
+
+const zoneRows = (page: Page) => page.locator('[data-slot="findings-zones"] li');
+
+async function openPlace(page: Page, which: "first" | "open") {
+  await page.getByTestId("stage-inspector").getByRole("tab", { name: "Objects" }).click();
+  const rows = zoneRows(page);
+  await expect(rows.first()).toBeVisible();
+  const row = which === "first" ? rows.first() : rows.filter({ hasNotText: / 0 open$/ }).first();
+  await row.getByRole("button").click();
+  await expect(card(page)).toHaveAttribute("data-object", /\S/);
+}
+
+const typeBar = (page: Page) => page.getByTestId("cell-type-bar");
+
+async function answerPlaceCell(page: Page, type: RegExp, close = true) {
+  await openPlace(page, "open");
+  await typeBar(page).getByRole("button", { name: type }).click();
+  if (close) await card(page).getByRole("button", { name: "Close" }).click();
+}
+
+const objectsPanel = (page: Page) => page.getByTestId("stage-review-objects");
+
+async function stillOnTask(page: Page, ms: number) {
+  await page.waitForTimeout(ms);
+  await expect(page.getByTestId("study-goal")).toBeVisible();
+}
 
 const steps: ((page: Page, places: WalkPlaces) => Promise<void>)[] = [
   async (page, places) => {
@@ -114,38 +104,52 @@ const steps: ((page: Page, places: WalkPlaces) => Promise<void>)[] = [
   },
   async (page) => {
     await stageReady(page);
+    await expect(page.getByRole("button", { name: "I'm done" })).toHaveCount(0);
     await picker(page).click();
     await expect(page.getByRole("dialog", { name: /^Slides in this case/ })).toContainText(
       `Requested by ${studyRequester}`,
     );
     await page.keyboard.press("Escape");
+    await expect(page.getByRole("button", { name: "I'm done" })).toBeVisible({ timeout: 15_000 });
     await finish(page, "done");
   },
   async (page) => {
     await stageReady(page);
-    const first = await openFirstOpen(page);
-    await expect(card(page)).toHaveAttribute("data-object", first);
-    await finish(page, "done");
-  },
-  async (page) => {
-    await stageReady(page);
-    for (let answered = 0; answered < 4; answered += 1) await answerFirstOpen(page);
-    await finish(page, "done");
-  },
-  async (page) => {
-    await stageReady(page);
-    await openFirstOpen(page, true);
-    await page
-      .getByTestId("cell-type-bar")
-      .getByRole("button", { name: /Immune/ })
-      .click();
+    await openPlace(page, "first");
     await finish(page, "auto");
   },
   async (page) => {
     await stageReady(page);
-    await page.getByTestId("progress-trigger").click();
-    await page.getByRole("button", { name: "Whole slide" }).click();
-    await finish(page, "done");
+    await answerPlaceCell(page, /Immune/);
+    for (let answered = 1; answered < 4; answered += 1) {
+      await answerPlaceCell(page, /Agree/, answered < 3);
+    }
+    await finish(page, "auto");
+  },
+  async (page) => {
+    await stageReady(page);
+    await expect(objectsPanel(page)).toHaveAttribute("data-retyped-immune", /[1-9]/);
+    await stillOnTask(page, 2_000);
+    await answerPlaceCell(page, /Immune/, false);
+    await finish(page, "auto");
+  },
+  async (page) => {
+    await stageReady(page);
+    await expect(page.getByTestId("stage-minimap")).toBeVisible();
+    const stage = page.getByTestId("slide-stage").first();
+    const box = (await stage.boundingBox()) ?? { x: 0, y: 0, width: 0, height: 0 };
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    for (let tick = 0; tick < 5; tick += 1) {
+      await page.mouse.wheel(0, -300);
+      await page.waitForTimeout(300);
+    }
+    await expect(page.getByTestId("study-task-bar")).toHaveAttribute("data-check", /close-up/);
+    await stillOnTask(page, 500);
+    await page.keyboard.down("z");
+    await expect(page.getByTestId("viewed-peek")).toBeVisible();
+    await page.waitForTimeout(1_000);
+    await page.keyboard.up("z");
+    await finish(page, "auto");
   },
   async (page, places) => {
     await stageReady(page);
@@ -166,20 +170,17 @@ const steps: ((page: Page, places: WalkPlaces) => Promise<void>)[] = [
   },
   async (page) => {
     await stageReady(page);
-    await answerEveryOpenObject(page);
     await answerOpinionIfAsked(page);
     const submit = page.getByTestId("top-submit");
     await expect(submit).toBeEnabled({ timeout: 15_000 });
     await submit.click();
-    await expect(page.getByRole("dialog", { name: /submitted/ })).toBeVisible();
-    await finish(page, "done");
+    await finish(page, "auto");
   },
   async (page) => {
     const decide = page.getByRole("complementary", { name: "Decide" });
     await page.getByRole("button", { name: /^T\d/ }).first().click();
     await decide.getByRole("button", { name: /Disagree/ }).click();
-    await expect(page.getByText("1 resolved")).toBeVisible();
-    await finish(page, "done");
+    await finish(page, "auto");
   },
   async (page) => {
     const stage = page.getByTestId("slide-stage").first();
@@ -188,9 +189,7 @@ const steps: ((page: Page, places: WalkPlaces) => Promise<void>)[] = [
     await page.keyboard.press("p");
     for (const [x, y] of corners) await page.mouse.click(box.x + x, box.y + y);
     await page.mouse.click(box.x + corners[0][0] + 2, box.y + corners[0][1] + 1);
-    await expect(page.getByTestId("polygon-shape")).toHaveCount(1);
-    await expect(stage).toHaveAttribute("data-save-state", "saved");
-    await finish(page, "done");
+    await finish(page, "auto");
   },
 ];
 

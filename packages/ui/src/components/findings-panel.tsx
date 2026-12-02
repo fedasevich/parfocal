@@ -143,6 +143,35 @@ function ZoneButton({ zone, onOpen }: { zone: FindingsZone; onOpen: () => void }
   );
 }
 
+function UnsureZoneList({
+  zones,
+  open = null,
+  onOpen,
+}: {
+  zones: readonly FindingsZone[];
+  open?: string | null;
+  onOpen: (id: string) => void;
+}) {
+  const { t } = useLingui();
+  const ordered = zonesMostUnsureFirst(zones);
+  return (
+    <Zone
+      data-slot="findings-zones"
+      data-first-zone={ordered[0]?.id}
+      title={t`Where the AI is unsure`}
+      sub={t`Most unsure first. Open a zone to go through its cells.`}
+    >
+      <ul aria-label={t`Zones where the AI is unsure`} className="m-0 grid list-none gap-1.5 p-0">
+        {ordered.map((zone) => (
+          <li key={zone.id} data-zone={zone.id} data-open={zone.id === open || undefined}>
+            <ZoneButton zone={zone} onOpen={() => onOpen(zone.id)} />
+          </li>
+        ))}
+      </ul>
+    </Zone>
+  );
+}
+
 type TilesProps = {
   label: string;
   image: string;
@@ -253,20 +282,7 @@ function CellFindings({
     ),
     "number-line": () => <NumbersZone key="number-line" {...numbers} />,
     zones: () => (
-      <Zone
-        key="zones"
-        data-slot="findings-zones"
-        title={t`Where the AI is unsure`}
-        sub={t`Most unsure first. Open a zone to go through its cells.`}
-      >
-        <ul aria-label={t`Zones where the AI is unsure`} className="m-0 grid list-none gap-1.5 p-0">
-          {ordered.map((zone) => (
-            <li key={zone.id}>
-              <ZoneButton zone={zone} onOpen={() => onSelect({ kind: "zone", id: zone.id })} />
-            </li>
-          ))}
-        </ul>
-      </Zone>
+      <UnsureZoneList key="zones" zones={ordered} onOpen={(id) => onSelect({ kind: "zone", id })} />
     ),
     scattered: () => (
       <Zone
@@ -626,4 +642,5 @@ export {
   type FindingsPanelProps,
   type FindingsPanelZone,
   type NodeStagingProps,
+  UnsureZoneList,
 };
