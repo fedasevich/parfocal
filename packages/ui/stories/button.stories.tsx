@@ -137,6 +137,51 @@ function Counter() {
 
 export const Interactive: Story = { render: () => <Counter /> };
 
+export const Busy: Story = {
+  render: () => (
+    <div className="flex flex-wrap items-center gap-2">
+      <Button variant="primary" busy>
+        Submit
+      </Button>
+      <Button busy>
+        <Icon name="download" />
+        Export
+      </Button>
+      <Button variant="destructive" busy>
+        Delete
+      </Button>
+      <Button variant="ghost" size="sm" busy>
+        Save
+      </Button>
+      <IconButton icon="upload" label="Upload" variant="secondary" busy />
+    </div>
+  ),
+};
+
+function SlowSave() {
+  const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState(0);
+  const save = () => {
+    setBusy(true);
+    setSent((value) => value + 1);
+    window.setTimeout(() => setBusy(false), 1500);
+  };
+  return (
+    <div className="flex items-center gap-3">
+      <Button variant="primary" busy={busy} onClick={save}>
+        Save
+      </Button>
+      <Button busy={busy} onClick={save}>
+        <Icon name="upload" />
+        Upload
+      </Button>
+      <output aria-live="polite">Sent {sent} times</output>
+    </div>
+  );
+}
+
+export const BusyWhileSaving: Story = { render: () => <SlowSave /> };
+
 export const Disabled: Story = {
   render: () => (
     <div className="flex items-center gap-2">
