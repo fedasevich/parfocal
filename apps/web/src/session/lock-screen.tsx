@@ -1,5 +1,6 @@
 import type { Me } from "@parfocal/api-client";
 import { LockCard } from "@parfocal/ui/components/auth";
+import { useBusy } from "@parfocal/ui/hooks/use-busy";
 import { useEffect } from "react";
 import { personOf } from "../shell/global-shell.tsx";
 import { reauthUrl } from "./lock-rules.ts";
@@ -25,16 +26,20 @@ export default function LockScreen({
   const unlock = () => window.location.assign(reauthUrl(currentPath()));
   const unlockWithHostedLogin = () =>
     void startNamedLogin({ returnTo: currentPath(), loginHint: me.email, reauth: true });
+  const [passkeyBusy, runPasskey] = useBusy();
   const unlockWithPasskey = () => {
-    if (!passkeysSupported() || !me.email) {
+    const email = me.email;
+    if (!passkeysSupported() || !email) {
       unlockWithHostedLogin();
       return;
     }
-    signInWithPasskey({ email: me.email, returnTo: currentPath() }).then(
-      (landing) => window.location.assign(landing.return_to),
-      (error: unknown) => {
-        if (!(error instanceof PasskeyCancelledError)) unlockWithHostedLogin();
-      },
+    void runPasskey(() =>
+      signInWithPasskey({ email, returnTo: currentPath() }).then(
+        (landing) => window.location.assign(landing.return_to),
+        (error: unknown) => {
+          if (!(error instanceof PasskeyCancelledError)) unlockWithHostedLogin();
+        },
+      ),
     );
   };
   return (
@@ -45,6 +50,7 @@ export default function LockScreen({
         reason={reason}
         onUnlock={unlock}
         onPasskey={unlockWithPasskey}
+        passkeyBusy={passkeyBusy}
         onLogOut={() => window.location.assign("/api/auth/logout")}
       />
     </div>

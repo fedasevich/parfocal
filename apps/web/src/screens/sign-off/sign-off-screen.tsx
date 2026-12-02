@@ -427,6 +427,7 @@ function SignOffModal({
             primary={t`Start v2`}
             tooShort={t`Give a reason of at least 10 characters.`}
             tried={scene === "amend"}
+            busy={start.isPending}
             onClose={() => setAmending(false)}
             onSubmit={(reason) =>
               start.mutate(

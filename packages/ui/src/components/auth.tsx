@@ -702,6 +702,7 @@ type LockCardProps = {
   reason?: "idle" | "manual";
   onUnlock: () => void;
   onPasskey: () => void;
+  passkeyBusy?: boolean;
   onLogOut: () => void;
 };
 
@@ -711,6 +712,7 @@ function LockCard({
   reason = "idle",
   onUnlock,
   onPasskey,
+  passkeyBusy = false,
   onLogOut,
 }: LockCardProps) {
   const { t } = useLingui();
@@ -758,7 +760,7 @@ function LockCard({
           <Button type="submit" variant="primary" className="w-full">
             <Trans>Unlock</Trans>
           </Button>
-          <Button type="button" className="w-full" onClick={onPasskey}>
+          <Button type="button" className="w-full" busy={passkeyBusy} onClick={onPasskey}>
             <Icon name="key" />
             <Trans>Unlock with a passkey</Trans>
           </Button>

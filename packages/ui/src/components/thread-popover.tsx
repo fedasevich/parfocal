@@ -129,7 +129,8 @@ function ThreadPopover({
         label={t`Reply to this thread`}
         placeholder={t`Write a reply`}
         sendLabel={t`Reply`}
-        offReason={offReason ?? (busy ? t`Posting your reply` : undefined)}
+        offReason={offReason}
+        busy={busy}
       />
       {failed ? (
         <p role="alert" className="m-0 text-body-sm text-bad">

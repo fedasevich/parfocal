@@ -160,6 +160,7 @@ export function ObjectThread({
             : t`Everyone on the task sees it.`
         }
         offReason={offReason}
+        busy={pending}
         replyingTo={replyingTo?.author.name}
         onCancelReply={() => setReplyTo(null)}
         onPickerKey={picking.onPickerKey}

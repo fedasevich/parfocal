@@ -259,15 +259,16 @@ export function QueueScreen({ taskId }: { taskId: string }) {
         },
       },
       {
-        onSuccess: () =>
+        onSuccess: () => {
+          setChecked([]);
+          setPicking(false);
+          setSend(null);
           toast.show(
             t`${picked.length} object${picked.length === 1 ? "" : "s"} sent to ${nameOf(adjudicatorId) ?? "the adjudicator"}`,
-          ),
+          );
+        },
       },
     );
-    setChecked([]);
-    setPicking(false);
-    setSend(null);
   };
 
   return (
@@ -716,6 +717,7 @@ export function QueueScreen({ taskId }: { taskId: string }) {
           taskCode={taskCode}
           excluded={[...reviewerIds, ...send.excluded]}
           onClose={() => setSend(null)}
+          sending={sendTo.isPending}
           onSend={(adjudicatorId, note) => sendObjects(send.keys, adjudicatorId, note)}
         />
       ) : null}
@@ -731,13 +733,20 @@ export function QueueScreen({ taskId }: { taskId: string }) {
           of={task?.slide_count ?? 12}
           message={nudging.message}
           onMessageChange={(message) => setNudging({ ...nudging, message })}
+          sending={nudge.isPending}
           onSend={() => {
-            nudge.mutate({
-              taskId,
-              data: { user_id: nudging.userId, message: nudging.message },
-            });
-            setNudging(null);
-            toast.show(t`Nudge sent to ${nameOf(nudging.userId) ?? "the reviewer"}`);
+            nudge.mutate(
+              {
+                taskId,
+                data: { user_id: nudging.userId, message: nudging.message },
+              },
+              {
+                onSuccess: () => {
+                  setNudging(null);
+                  toast.show(t`Nudge sent to ${nameOf(nudging.userId) ?? "the reviewer"}`);
+                },
+              },
+            );
           }}
         />
       ) : null}
