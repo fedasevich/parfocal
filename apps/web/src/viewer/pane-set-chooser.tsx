@@ -48,8 +48,10 @@ function GroupItems({ group, own }: { group: SetGroup; own: boolean }) {
             key={set.id}
             value={setChoiceValue({ slideId: group.slideId, setId: set.id })}
           >
-            <span>{resultSetName(set.name, set.model_version)}</span>
-            <span className="text-fg-dim">{countOf(set, t)}</span>
+            <span data-slot="pane-set-option" className="grid min-w-0 whitespace-normal">
+              <span className="break-words">{resultSetName(set.name, set.model_version)}</span>
+              <span className="text-caption text-fg-dim">{countOf(set, t)}</span>
+            </span>
           </SelectItem>
         ))
       )}
@@ -97,7 +99,11 @@ export function PaneSetChooser({
           </span>
         </SelectValue>
       </SelectTrigger>
-      <SelectContent align="start" alignItemWithTrigger={false} className="min-w-72">
+      <SelectContent
+        align="start"
+        alignItemWithTrigger={false}
+        className="w-max max-w-[min(28rem,calc(100vw-2rem))] min-w-72"
+      >
         <SelectGroup>
           <SelectItem value={setChoiceValue({ slideId: chosen.slideId, setId: undefined })}>
             {none}

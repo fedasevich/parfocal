@@ -14,6 +14,26 @@ async function drawn(page: Page) {
   });
 }
 
+test("every result set name in a pane's menu shows whole inside the menu", async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 1100, height: 800 });
+  await page.goto(`/projects/${p07}/slides/${a1}?layout=compare&with=${a1}`);
+  await drawn(page);
+  await page.getByTestId("pane-set-right").click();
+  const menu = page.locator('[data-slot="select-content"]');
+  await expect(menu.getByRole("option", { name: /PathoSAM/ })).toBeVisible();
+  const clipped = await menu.evaluate((popup) => {
+    const edge = popup.getBoundingClientRect().right;
+    return [...popup.querySelectorAll<HTMLElement>('[data-slot="pane-set-option"] > span')]
+      .filter(
+        (name) =>
+          name.scrollWidth > name.clientWidth + 1 || name.getBoundingClientRect().right > edge,
+      )
+      .map((name) => name.textContent);
+  });
+  expect(clipped).toEqual([]);
+});
+
 async function chooseSet(page: Page, side: string, name: RegExp) {
   await page.getByTestId(`pane-set-${side}`).click();
   await page.getByRole("option", { name }).click();
