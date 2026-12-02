@@ -428,7 +428,7 @@ def counted(plan: Plan, now: Existing) -> ImportReport:
     return report
 
 
-@router.post("", operation_id="importCases", **require(Permission.CREATE_CASES, write=True))
+@router.post("", operation_id="importCases", **require(Permission.EDIT_PROJECTS, write=True))
 async def import_cases(
     project_id: uuid.UUID,
     upload: CaseImport,

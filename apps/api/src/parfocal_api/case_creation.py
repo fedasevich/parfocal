@@ -225,7 +225,7 @@ router = APIRouter(prefix="/api/cases", tags=["cases"])
     "",
     operation_id="createCase",
     status_code=201,
-    **require(Permission.CREATE_CASES, write=True),
+    **require(Permission.EDIT_PROJECTS, write=True),
 )
 async def create_case(
     draft: CaseDraft,

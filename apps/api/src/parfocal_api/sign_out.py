@@ -91,7 +91,7 @@ async def others_who_sign_out(
 @router.put(
     "/{project_id}/members/{user_id}/sign-out",
     operation_id="setProjectMemberSignOut",
-    **require(Permission.CREATE_CASES, write=True),
+    **require(Permission.EDIT_PROJECTS, write=True),
 )
 async def set_project_member_sign_out(
     project_id: uuid.UUID,

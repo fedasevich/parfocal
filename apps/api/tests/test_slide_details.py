@@ -173,13 +173,13 @@ def test_label_text_in_a_clinical_project_needs_the_label_permission(
 ) -> None:
     tenant = make_tenant(database)
     case = seeded(database, tenant)
-    service: Principal = ServicePrincipal(uuid.uuid4(), tenant, frozenset({"create-cases"}))
+    service: Principal = ServicePrincipal(uuid.uuid4(), tenant, frozenset({"edit-projects"}))
     refused = api(service).patch(f"/api/slides/{case.slide_ids[0]}", json={"label": "A1-new"})
     assert refused.status_code == 403
     assert refused.json()["code"] == "slide-label-hidden"
     allowed = api(service).patch(f"/api/slides/{case.slide_ids[0]}", json={"stain": "CK"})
     assert allowed.status_code == 200, allowed.text
-    labels = ServicePrincipal(uuid.uuid4(), tenant, frozenset({"create-cases", "see-labels"}))
+    labels = ServicePrincipal(uuid.uuid4(), tenant, frozenset({"edit-projects", "see-labels"}))
     assert (
         api(labels).patch(f"/api/slides/{case.slide_ids[0]}", json={"label": "A1-new"}).status_code
         == 200
@@ -204,7 +204,7 @@ def test_label_text_in_a_de_identified_project_needs_only_ownership(
             )[0][0]
         )
     )
-    service = ServicePrincipal(uuid.uuid4(), tenant, frozenset({"create-cases"}))
+    service = ServicePrincipal(uuid.uuid4(), tenant, frozenset({"edit-projects"}))
     response = api(service).patch(f"/api/slides/{slide}", json={"label": "tcga-2"})
     assert response.status_code == 200, response.text
 

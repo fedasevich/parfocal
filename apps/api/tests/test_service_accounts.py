@@ -175,7 +175,7 @@ def test_invalid_accounts_are_refused(api: ApiAs, browser: Browser, draft: dict[
 
 def test_names_are_unique_per_workspace(api: ApiAs, browser: Browser) -> None:
     workspace = make_workspace(api, browser)
-    draft = {"name": "LIS adapter", "scopes": ["create-cases"]}
+    draft = {"name": "LIS adapter", "scopes": ["edit-projects"]}
     assert api(workspace.admin).post(ACCOUNTS, json=draft).status_code == 201
     again = api(workspace.admin).post(ACCOUNTS, json=draft)
     assert (again.status_code, again.json()["code"]) == (409, "service-account-name-taken")

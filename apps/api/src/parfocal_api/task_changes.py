@@ -265,7 +265,7 @@ async def remove(
     "/{task_id}/nudges",
     operation_id="nudgeReviewer",
     status_code=201,
-    **require(Permission.CREATE_CASES, write=True),
+    **require(Permission.EDIT_PROJECTS, write=True),
 )
 async def nudge_reviewer(
     task_id: uuid.UUID,
@@ -324,7 +324,7 @@ async def nudge_reviewer(
     "/{task_id}/nudges/{nudge_id}",
     operation_id="cancelNudge",
     status_code=204,
-    **require(Permission.CREATE_CASES, write=True),
+    **require(Permission.EDIT_PROJECTS, write=True),
 )
 async def cancel_nudge(
     task_id: uuid.UUID,
@@ -362,7 +362,7 @@ async def cancel_nudge(
     "/{task_id}/reassignments",
     operation_id="reassignSlides",
     status_code=201,
-    **require(Permission.CREATE_CASES, write=True),
+    **require(Permission.EDIT_PROJECTS, write=True),
 )
 async def reassign_slides(
     task_id: uuid.UUID,
@@ -467,7 +467,7 @@ async def reassign_slides(
     "/{task_id}/reassignments/{reassignment_id}",
     operation_id="undoReassignment",
     status_code=204,
-    **require(Permission.CREATE_CASES, write=True),
+    **require(Permission.EDIT_PROJECTS, write=True),
 )
 async def undo_reassignment(
     task_id: uuid.UUID,
@@ -522,7 +522,7 @@ async def undo_reassignment(
     "/{task_id}/reviewers",
     operation_id="addTaskReviewer",
     status_code=201,
-    **require(Permission.CREATE_CASES, write=True),
+    **require(Permission.EDIT_PROJECTS, write=True),
 )
 async def add_task_reviewer(
     task_id: uuid.UUID,

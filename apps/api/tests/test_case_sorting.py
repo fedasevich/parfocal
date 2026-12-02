@@ -258,11 +258,11 @@ def test_only_project_owners_create_cases_by_sorting(api: ApiAs, database: str, 
 def test_a_service_account_creates_cases_by_sorting_with_no_author(
     api: ApiAs, database: str, lab: Lab
 ) -> None:
-    scopes = frozenset({"create-cases", "upload-slides"})
+    scopes = frozenset({"edit-projects", "upload-slides"})
     account = owner(
         database,
         "INSERT INTO service_accounts (tenant_id, name, scopes) "
-        f"VALUES ('{lab.tenant_id}', 'Pilot import', '{{create-cases,upload-slides}}') "
+        f"VALUES ('{lab.tenant_id}', 'Pilot import', '{{edit-projects,upload-slides}}') "
         "RETURNING id",
     )[0][0]
     service = ServicePrincipal(uuid.UUID(str(account)), lab.tenant_id, scopes)

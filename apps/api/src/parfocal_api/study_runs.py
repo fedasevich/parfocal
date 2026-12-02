@@ -169,7 +169,7 @@ async def save_study_trace_part(
     return StudyUploadSaved(session_key=session_key)
 
 
-@tenant_router.get("", operation_id="listStudySessions", **require(Permission.CREATE_CASES))
+@tenant_router.get("", operation_id="listStudySessions", **require(Permission.EDIT_PROJECTS))
 async def list_study_sessions(
     principal: CurrentPrincipal, connection: TenantConnection
 ) -> StudySessions:
@@ -201,7 +201,7 @@ async def list_study_sessions(
 
 
 @tenant_router.get(
-    "/{session_key}/trace", operation_id="getStudyTrace", **require(Permission.CREATE_CASES)
+    "/{session_key}/trace", operation_id="getStudyTrace", **require(Permission.EDIT_PROJECTS)
 )
 async def get_study_trace(
     session_key: SessionKey, principal: CurrentPrincipal, connection: TenantConnection
@@ -223,7 +223,7 @@ async def get_study_trace(
 @tenant_router.put(
     "/{session_key}/dry-run",
     operation_id="markStudyDryRun",
-    **require(Permission.CREATE_CASES, write=True),
+    **require(Permission.EDIT_PROJECTS, write=True),
 )
 async def mark_study_dry_run(
     session_key: SessionKey,
