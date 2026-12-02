@@ -6,6 +6,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 - ADAPT-012 (inventory and plan for folders instead of cases and no clinical mode) Two read-only inventories mapped every table, endpoint, screen, message and test that cases and the clinical mode touch, ADR 0450 (cases become plain folders and everything clinical is removed) holds the rules, and ADAPT-013 to ADAPT-035 hold the work in order, web before API, clinical removal first. Surprising: review work stores nothing per case, create-cases guards about 40 operations that are mostly about projects, and three round 5 study tasks use a case, which is decision 195. THESIS-047 in the thesis repository lists the stale places in the text. In review until the owner reads the plan.
 - Owner answered 2026-12-02 for the cases to folders plan (tasks follow): folders are one level (a project holds folders, a folder holds slides, a slide may sit directly in the project), and everything clinical goes with the cases, the Clinical privacy mode included, so every project is de-identified: no patients, specimens, blocks, clinical note, clinical report, sign-out, co-sign, Can sign out right, emergency access, label and macro image viewing, or patient export and erasure.
+- PROTO-258 Deployed v0.90.1 (Dataset filters and result as one aligned surface) and v0.91.0 (Assigned by me removed, All slides reviews summed up by task) to app.parfocal.eu. Cost TODO.
 
 ## 2026-12-02
 
