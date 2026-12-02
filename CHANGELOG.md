@@ -2,6 +2,16 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.86.0 (2026-12-02)
+
+### Features
+
+- PROTO-258: The Team page lists people with their open slides across tasks
+
+### Other
+
+- PROTO-255: Claim PROTO-255 for the parallel run
+
 ## v0.85.0 (2026-12-02)
 
 ### Features
