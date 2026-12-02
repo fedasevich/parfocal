@@ -56,7 +56,6 @@ const shows: Record<string, string> = {
   "Visualize · Display, a setting locked by the task": "confidence hidden this round",
   "Visualize · Display, a preset switched": "Reset to the task default",
   "Visualize · Save a preset": "The display settings you have now",
-  "Full viewer · a clinical case": "No review task asks about A1",
 };
 
 for (const part of parts) {
@@ -251,13 +250,6 @@ test("Guided and Full viewer switch between the two ways to review", async ({ pa
   await expect(page).toHaveURL(/\/guided/);
   await page.getByRole("radio", { name: "Full viewer" }).click();
   await expect(viewer(page)).toBeVisible();
-});
-
-test("a clinical case opens its report from Open report", async ({ page }) => {
-  const links = await viewerLinks(page);
-  await page.goto(hrefOf(links, "Full viewer · a clinical case"));
-  await page.getByRole("button", { name: "Open report" }).click();
-  await expect(page).toHaveURL(/\/report/);
 });
 
 test("the staging cards show only in a project with the sentinel node template", async ({

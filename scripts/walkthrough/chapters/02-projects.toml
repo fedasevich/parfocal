@@ -1,7 +1,7 @@
 [[chapter]]
 title = "Projects and upload"
 group = "core"
-intro = "A project holds slides, AI results, cases and tasks. Each workspace has three seeded projects: the study project Sentinel node metastasis study, the gallery project Scanner format comparison with one slide of every supported format, and the clinical project Breast surgery sentinel nodes with cases and reports."
+intro = "A project holds slides, AI results, cases and tasks. Each workspace has three seeded projects: the study project Sentinel node metastasis study, the gallery project Scanner format comparison with one slide of every supported format, and the clinical project Breast surgery sentinel nodes with cases."
 
 [[chapter.step]]
 role = "researcher"
@@ -91,7 +91,7 @@ title = "Make a new case"
 url = "/projects/{project:Breast surgery sentinel nodes}/cases/new"
 click = "The New case drawer opens over the clinical project. Look at Case ID, Patient and Specimen. Press Cancel, or Create case for a throwaway case."
 expect = "The drawer fits the window. Create case adds the case and offers to upload its slides."
-why = "In a clinical project, slides belong to a patient's case, which ends in a signed clinical report."
+why = "In a clinical project, slides belong to a patient's case."
 api = ["/api/cases", "/api/projects/{project:Breast surgery sentinel nodes}"]
 
 [[chapter.step]]
