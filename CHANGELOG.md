@@ -2,6 +2,22 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.81.1 (2026-12-02)
+
+### Fixes
+
+- PROTO-249: Zoom a compare pane by one pinch step as in the single viewer
+- PROTO-251: Show whole result set names in a compare pane's menu
+
+### Docs
+
+- PROTO-252: Log the deployed compare check
+- PROTO-093: Log the owner question about Select panning in read-only slides
+
+### Build and CI
+
+- PROTO-253: Deploy a tag through scripts/lead/deploy.sh so the newest tag wins
+
 ## v0.81.0 (2026-11-30)
 
 ### Features
