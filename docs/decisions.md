@@ -1,6 +1,6 @@
 # Decisions waiting for the owner
 
-Last updated: 2026-11-30
+Last updated: 2026-12-02
 
 This file holds only what is open. Everything you have answered is in [decisions-answered.md](decisions-answered.md), newest first.
 
@@ -17,38 +17,6 @@ To answer a question, write your letter after "Your choice:", or leave it empty 
 - **Production for the first real user.** Say when, and the lead books the deploy session.
 
 ## Open questions
-
-### 186. Whether a slide that states no usable scale borrows one from a twin slide with the same pixels
-
-PROTO-221 (a slide with no stated scale gets one before the typer and Smart select assume 0.25) now reads the scale from the objective power or the TIFF resolution tag and names the source on screen. CMU-1.tiff carries neither: its resolution tag says 10 pixels per centimetre, a placeholder meaning 1000 µm per pixel, so it stays "assumed" at 0.25, while the same scan as CMU-1.svs states about 0.499. On the deployed walk the typer's foreground share on CMU-1.tiff was 0.03 to 0.04 against 0.55 to 0.85 on a scaled slide, so its types there are doubtful.
-
-- **A. Keep it assumed and labelled**, as built. The typer toast and the Smart select chip say the scale is assumed, nothing guesses further, and the task's deployed check reads the label instead of a better foreground share.
-- B. Borrow the scale from a slide in the same workspace with the same width, height and pixels, stated as the source, so CMU-1.tiff types like CMU-1.svs. It adds a pixel comparison at ingest and can pick the wrong twin if two scans share dimensions.
-- Other.
-
-Your choice:
-
-### 189. What the Slides step of a new task picks when it opens from the project page
-
-You asked on 2026-11-30 to pick only particular slides for a review task. PROTO-241 (the Slides step picks single slides) adds per-slide rows, search, Select all and Clear, and PROTO-242 (the Slides tab selects slides and starts a task with them) adds selection on the Slides tab. Fable advised on both. What remains is what the form picks at first.
-
-- **A. Every slide with results, as today**, now easy to narrow with Clear. Reviewing everything is the common case.
-- B. Nothing, so you pick each slide on purpose.
-- C. Only slides not yet in any review task.
-- Other.
-
-Your choice:
-
-### 192. What the Team page is for, now that projects and My work list the same tasks
-
-You asked on 2026-12-02 why Team exists beside the project's Review tasks tab. Today three screens list review tasks with each reviewer's progress. The project tab shows one project's tasks. My work's "Assigned by me" tab shows the tasks you sent across all projects, with reassign, due date and add reviewer. Team shows every open and done task across projects with nudge and reassign, and since PROTO-256 (the Task timing and Dataset pages have entry points in the app) a Timing tab.
-
-- **A. Make Team about people, not tasks.** One row per person with their open slides across all tasks, who is behind, nudge and reassign from there, plus the Timing tab. The per-task lists stay in the project tab and "Assigned by me".
-- B. Remove Team. Its Done list and nudges move into "Assigned by me", and Timing moves to Admin.
-- C. Keep Team as it is, as the one place to see every task across projects.
-- Other.
-
-Your choice:
 
 ## The review column, what each task waits for
 

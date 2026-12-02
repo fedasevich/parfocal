@@ -4,8 +4,11 @@ Every decision the owner has answered, newest first. Open ones are in [decisions
 
 ## Answers of 2026-12-02
 
-You answered these in chat on 2026-12-02.
+You answered these in chat and in decisions.md on 2026-12-02.
 
+- Decision 186 (whether a slide that states no usable scale borrows one from a twin slide), option A. The scale stays assumed and labelled as PROTO-221 (a slide with no stated scale gets one before the typer and Smart select assume 0.25) built it, and nothing guesses further.
+- Decision 189 (what the Slides step of a new task picks when it opens from the project page), option A. It keeps picking every slide with results, narrowed with Clear, as built.
+- Decision 192 (what the Team page is for), option A by default, since the answer was left empty. Team becomes a page about people, one row per person with their open slides across tasks, nudge and reassign, plus the Timing tab, and PROTO-258 (the Team page lists people, not tasks) builds it.
 - Decision 190 (where the Task timing page gets its entry point), option B. The Task timing figures move into a Timing tab on the Team page, and PROTO-256 (the Task timing and Dataset pages have entry points in the app) builds it.
 - Decision 191 (where the Dataset page gets its entry point), option A. Each task row in the project Tasks tab gets a Dataset link next to its existing links, built in PROTO-256.
 

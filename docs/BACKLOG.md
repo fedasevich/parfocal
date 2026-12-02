@@ -7755,6 +7755,11 @@ The approved prototype moves from the two HTML artifacts into `apps/web` and `pa
   Done when a browser spec on the fake API finds no checkbox in the queue at first, sends the current row from the Decide panel, and in Send several mode picks two rows and sends them, and the queue's existing specs and the app tour's queue-send step still pass.
   Depends on ADJ-002. Size: S.
 
+- [ ] PROTO-258 · The Team page lists people, not tasks
+  On 2026-12-02 the owner asked why Team exists beside the project's Review tasks tab and My work's Assigned by me, which list the same tasks, and took option A of decision 192 (what the Team page is for). Team becomes about people: one row per person in the workspace with their open slides across every review task, how far behind they are against due dates, Nudge and Reassign from that row, and a way to open the tasks behind the number. The Done tab goes, because Assigned by me and the project tab list signed off tasks. The Timing tab from PROTO-256 (the Task timing and Dataset pages have entry points in the app) stays.
+  Done when a browser spec on the fake API finds one row per reviewer with their open slide count across tasks, nudges and reassigns from a person's row, opens the Timing tab, and the app tour's Team steps still pass.
+  Depends on PROTO-256. Size: M.
+
 - [x] PROTO-257 · The Dataset page reads as numbered steps with a live preview
   On 2026-12-02 the owner found the Dataset page unclear: what it is for and in which order to use it. It becomes a page of numbered steps, final layer for a review task, choose what goes in, freeze a version and use a version, with a plain lead line, a step strip that ticks what is done, filters with origin colour dots beside a live preview led by the object count and a stacked bar of where the objects came from, and versions and patch exports as rows with Download and Cut patches buttons.
   Done when the dataset page and quiet screens specs on the fake API pass and the owner sees the new layout.
