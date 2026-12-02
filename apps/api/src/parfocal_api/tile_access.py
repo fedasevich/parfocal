@@ -15,8 +15,7 @@ from pydantic import BaseModel
 from sqlalchemy import select
 
 from parfocal_api.audit import Actor, AuditAction, AuditTarget, actor_of, record
-from parfocal_api.cases import keyring_of
-from parfocal_api.context import CurrentPrincipal, Store, TenantConnection
+from parfocal_api.context import CurrentPrincipal, Store, TenantConnection, keyring_of
 from parfocal_api.permissions import Permission, require
 from parfocal_api.problems import NotFoundError, ProblemError
 from parfocal_api.project_access import require_slide_reading

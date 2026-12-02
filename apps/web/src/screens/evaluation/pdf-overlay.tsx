@@ -12,7 +12,7 @@ import {
 } from "@parfocal/api-client";
 import { PdfPreview } from "@parfocal/ui/components/report-templates";
 import { useEffect, useRef, useState } from "react";
-import { readerZone } from "../clinical-report/pdf-link.ts";
+import { readerZone } from "../../clock.ts";
 import { okData } from "../placeholder.tsx";
 import { exportUrl } from "./download-export.ts";
 import { fetchPdf, paperLabel, printPages, saveFile, svgSource } from "./pdf-file.ts";

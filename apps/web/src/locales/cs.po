@@ -5683,7 +5683,7 @@ msgstr ""
 msgid "Checking your access"
 msgstr ""
 
-#: src/screens/clinical-report/modals.tsx
+#: src/screens/small-modals.tsx
 msgid "Checking your password…"
 msgstr ""
 
@@ -7891,7 +7891,7 @@ msgstr ""
 msgid "Enter the size."
 msgstr ""
 
-#: src/screens/clinical-report/modals.tsx
+#: src/screens/small-modals.tsx
 msgid "Enter your password."
 msgstr ""
 
@@ -14121,7 +14121,7 @@ msgstr ""
 msgid "Password"
 msgstr ""
 
-#: src/screens/clinical-report/modals.tsx
+#: src/screens/small-modals.tsx
 msgid "Password for {email}"
 msgstr ""
 
@@ -17544,15 +17544,15 @@ msgstr ""
 msgid "Sign v{0}"
 msgstr ""
 
-#: src/screens/clinical-report/modals.tsx
+#: src/screens/small-modals.tsx
 msgid "Sign with password"
 msgstr ""
 
-#: src/screens/clinical-report/modals.tsx
+#: src/screens/small-modals.tsx
 msgid "Sign with single sign-on"
 msgstr ""
 
-#: src/screens/clinical-report/modals.tsx
+#: src/screens/small-modals.tsx
 msgid "Sign with your password"
 msgstr ""
 
@@ -17681,7 +17681,7 @@ msgstr ""
 msgid "simulated"
 msgstr ""
 
-#: src/screens/clinical-report/modals.tsx
+#: src/screens/small-modals.tsx
 msgid "Single sign-on did not answer. Nothing was signed."
 msgstr ""
 
@@ -19046,7 +19046,7 @@ msgstr ""
 msgid "That object is no longer in this result, so nothing was changed. Reload the slide and try again."
 msgstr ""
 
-#: src/screens/clinical-report/modals.tsx
+#: src/screens/small-modals.tsx
 msgid "That password did not work. Nothing was signed."
 msgstr ""
 
@@ -20962,12 +20962,12 @@ msgstr ""
 #: ../../packages/ui/src/components/ingest-failure.tsx
 #: ../../packages/ui/src/components/slide-done-card.tsx
 #: src/feedback/feedback-dialog.tsx
-#: src/screens/clinical-report/modals.tsx
 #: src/screens/evaluation/evaluation-screen.tsx
 #: src/screens/home/announcements.tsx
 #: src/screens/home/home-screen.tsx
 #: src/screens/review/guided-gate.tsx
 #: src/screens/review/review-order-state.tsx
+#: src/screens/small-modals.tsx
 #: src/screens/viewer/use-viewer-panels.tsx
 #: src/shell/issue-pages.tsx
 #: src/viewer/live-top-bar.tsx
@@ -21595,7 +21595,7 @@ msgstr ""
 msgid "Use for new projects"
 msgstr ""
 
-#: src/screens/clinical-report/modals.tsx
+#: src/screens/small-modals.tsx
 msgid "Use my password instead"
 msgstr ""
 
@@ -21817,8 +21817,8 @@ msgstr "Čeká se na GPU, {seconds} s"
 msgid "waiting for its admin"
 msgstr ""
 
-#: src/screens/clinical-report/modals.tsx
 #: src/screens/sign-off/sign-off-screen.tsx
+#: src/screens/small-modals.tsx
 msgid "Waiting for single sign-on…"
 msgstr ""
 
@@ -22278,7 +22278,7 @@ msgstr ""
 msgid "Who is reviewing what · {0}"
 msgstr ""
 
-#: src/screens/clinical-report/modals.tsx
+#: src/screens/small-modals.tsx
 msgid "Who is told"
 msgstr ""
 
@@ -22822,7 +22822,7 @@ msgstr ""
 msgid "Your outline, solid blue, over your colleague's outline, dashed orange"
 msgstr ""
 
-#: src/screens/clinical-report/modals.tsx
+#: src/screens/small-modals.tsx
 msgid "Your password"
 msgstr ""
 
