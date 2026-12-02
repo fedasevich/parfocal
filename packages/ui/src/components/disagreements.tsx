@@ -1,4 +1,3 @@
-import { t } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 import { MentionText } from "@parfocal/ui/components/comment-thread";
 import { Icon, type IconName } from "@parfocal/ui/components/icon";
@@ -25,7 +24,7 @@ type QueueRowProps = Omit<React.ComponentProps<"tr">, "onSelect"> & {
   locked?: boolean | undefined;
   checked?: boolean | undefined;
   checkable?: boolean | undefined;
-  checkReason?: string | undefined;
+  picking?: boolean | undefined;
   onSelect?: (() => void) | undefined;
   onCheckedChange?: ((checked: boolean) => void) | undefined;
   viewerLink?: React.ReactNode;
@@ -49,7 +48,7 @@ function QueueRow({
   locked = false,
   checked = false,
   checkable = true,
-  checkReason = t`Already decided or with the adjudicator`,
+  picking = false,
   onSelect,
   onCheckedChange,
   viewerLink,
@@ -83,16 +82,16 @@ function QueueRow({
       )}
       {...props}
     >
-      {locked ? null : (
+      {locked || !picking ? null : checkable ? (
         <TablePickCell
-          label={t`Select ${object} on ${slide}`}
+          label={t`Pick ${object} on ${slide} to send to an adjudicator`}
           picked={checked}
-          disabled={!checkable}
-          reason={checkReason}
           className="w-9"
           boxClassName="m-1"
           onToggle={() => onCheckedChange?.(!checked)}
         />
+      ) : (
+        <TableCell className="w-9" />
       )}
       <TableCell className={cn("w-full max-w-0 px-0", done && "text-fg-dim")}>
         {locked || onSelect === undefined ? (

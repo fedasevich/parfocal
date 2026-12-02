@@ -111,6 +111,7 @@ export function QueueScreen({ taskId }: { taskId: string }) {
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [expanded, setExpanded] = useState(false);
   const [checked, setChecked] = useState<string[]>([]);
+  const [picking, setPicking] = useState(false);
   const [send, setSend] = useState<SendDraft | null>(null);
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [nudging, setNudging] = useState<{ userId: string; message: string } | null>(null);
@@ -208,7 +209,7 @@ export function QueueScreen({ taskId }: { taskId: string }) {
         return;
       }
       if (typing(event.target) || event.metaKey || event.ctrlKey || event.altKey) return;
-      if (send || nudging || locked || !row || checked.length > 0) return;
+      if (send || nudging || locked || !row || picking) return;
       if (drawing.drawingKey !== null) return;
       if (row.state === "with-adjudicator" || row.state === "adjudicated") return;
       const raw = answersOf(style, classes, { class_name: row.ai.class_name }).find(
@@ -265,6 +266,7 @@ export function QueueScreen({ taskId }: { taskId: string }) {
       },
     );
     setChecked([]);
+    setPicking(false);
     setSend(null);
   };
 
@@ -356,6 +358,17 @@ export function QueueScreen({ taskId }: { taskId: string }) {
               },
             ]}
           />
+          <div className="mb-1 flex justify-end">
+            <Button
+              size="sm"
+              aria-pressed={picking}
+              disabled={Boolean(locked) || picking || !rows.some(canSend)}
+              onClick={() => setPicking(true)}
+            >
+              <Icon name="user" />
+              <Trans>Send several</Trans>
+            </Button>
+          </div>
           <QueueTable aria-label={t`Queued objects`}>
             {shown.map((item) => {
               const tag = rowTag(item, nameOf, look);
@@ -369,6 +382,7 @@ export function QueueScreen({ taskId }: { taskId: string }) {
                   locked={Boolean(locked)}
                   selected={!locked && item.key === row?.key}
                   done={isClosed(item)}
+                  picking={picking}
                   checkable={canSend(item)}
                   checked={checked.includes(item.key)}
                   onSelect={() => select(item.key)}
@@ -585,114 +599,117 @@ export function QueueScreen({ taskId }: { taskId: string }) {
               aria-label={t`Decide`}
               className={`min-w-0 rounded-zone bg-surf-panel p-4 ${bigView ? "min-h-0 overflow-auto" : ""}`}
             >
-              {checkedRows.length > 0 ? (
-                <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
-                  <div className="flex items-center justify-between">
-                    <b className="text-body font-semibold">
-                      {plural(checkedRows.length, {
-                        one: "# object selected",
-                        other: "# objects selected",
-                      })}
-                    </b>
-                    <Button size="sm" variant="ghost" onClick={() => setChecked([])}>
-                      <Trans>Clear</Trans>
-                    </Button>
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {checkedRows.map((item) => (
-                      <FittedObjectTag key={item.key} label={rowLabel(item)} />
-                    ))}
-                  </div>
-                  <Button
-                    variant="primary"
-                    data-tour="queue-send"
-                    onClick={() => setSend({ keys: checked, excluded: reviewerIds })}
-                  >
-                    <Icon name="user" />
-                    <Trans>Send to an adjudicator</Trans>
-                  </Button>
-                  <p className="m-0 text-body-sm text-fg-dim">
-                    <Trans>
-                      The reviewers of {taskCode} cannot be picked. The adjudicator sees them as
-                      Reviewer A and Reviewer B.
-                    </Trans>
-                  </p>
-                </div>
-              ) : (
-                <DecidePanel
-                  row={row}
-                  rows={rows}
-                  look={look}
-                  note={notes[row.key] ?? row.decision?.note ?? ""}
-                  nameOf={nameOf}
-                  person={person}
-                  adjudicateHref={
-                    row.state === "with-adjudicator" && row.adjudicator?.user_id === me?.user_id
-                      ? destinations.adjudicate(taskId)
-                      : null
-                  }
-                  renderLink={renderLink}
-                  onNote={(text) => setNotes((now) => ({ ...now, [row.key]: text }))}
-                  onDecide={(raw) => decide(row, raw)}
-                  onKeepType={(className) => {
-                    update.mutate({
-                      taskId,
-                      slideId: row.slide_id,
-                      objectId: row.object,
-                      data: {
-                        action: "keep-type",
-                        raw: className,
-                        note: notes[row.key]?.trim() || null,
-                      },
-                    });
-                    const next = nextOpen(rows, row);
-                    if (next) select(next.key);
-                    setExpanded(false);
-                  }}
-                  drawing={drawing.drawingKey === row.key}
-                  onLeaveOpen={() => {
-                    update.mutate({
-                      taskId,
-                      slideId: row.slide_id,
-                      objectId: row.object,
-                      data: { action: "leave-open", note: notes[row.key]?.trim() || null },
-                    });
-                    toast.show(t`${rowLabel(row)} is left open. Sign-off counts it on purpose.`);
-                  }}
-                  onSend={(keys, excluded) => setSend({ keys, excluded })}
-                  onEdit={
-                    outlineSettles && drawing.drawingKey !== row.key && !settleOutline.isPending
-                      ? () => drawing.start(row.key)
-                      : null
-                  }
-                  onLookAgain={() => {
-                    update.mutate({
-                      taskId,
-                      slideId: row.slide_id,
-                      objectId: row.object,
-                      data: { action: "look-again" },
-                    });
-                    toast.show(
-                      alone
-                        ? t`The reviewer has ${row.object} open again`
-                        : t`Both reviewers have ${row.object} open again`,
-                    );
-                  }}
-                  onKeep={() =>
-                    update.mutate({
-                      taskId,
-                      slideId: row.slide_id,
-                      objectId: row.object,
-                      data: { action: "keep-decisions" },
-                    })
-                  }
-                  reviewerIds={reviewerIds}
-                />
-              )}
+              <DecidePanel
+                row={row}
+                rows={rows}
+                look={look}
+                note={notes[row.key] ?? row.decision?.note ?? ""}
+                nameOf={nameOf}
+                person={person}
+                adjudicateHref={
+                  row.state === "with-adjudicator" && row.adjudicator?.user_id === me?.user_id
+                    ? destinations.adjudicate(taskId)
+                    : null
+                }
+                renderLink={renderLink}
+                onNote={(text) => setNotes((now) => ({ ...now, [row.key]: text }))}
+                onDecide={(raw) => decide(row, raw)}
+                onKeepType={(className) => {
+                  update.mutate({
+                    taskId,
+                    slideId: row.slide_id,
+                    objectId: row.object,
+                    data: {
+                      action: "keep-type",
+                      raw: className,
+                      note: notes[row.key]?.trim() || null,
+                    },
+                  });
+                  const next = nextOpen(rows, row);
+                  if (next) select(next.key);
+                  setExpanded(false);
+                }}
+                drawing={drawing.drawingKey === row.key}
+                onLeaveOpen={() => {
+                  update.mutate({
+                    taskId,
+                    slideId: row.slide_id,
+                    objectId: row.object,
+                    data: { action: "leave-open", note: notes[row.key]?.trim() || null },
+                  });
+                  toast.show(t`${rowLabel(row)} is left open. Sign-off counts it on purpose.`);
+                }}
+                onSend={(keys, excluded) => setSend({ keys, excluded })}
+                onEdit={
+                  outlineSettles && drawing.drawingKey !== row.key && !settleOutline.isPending
+                    ? () => drawing.start(row.key)
+                    : null
+                }
+                onLookAgain={() => {
+                  update.mutate({
+                    taskId,
+                    slideId: row.slide_id,
+                    objectId: row.object,
+                    data: { action: "look-again" },
+                  });
+                  toast.show(
+                    alone
+                      ? t`The reviewer has ${row.object} open again`
+                      : t`Both reviewers have ${row.object} open again`,
+                  );
+                }}
+                onKeep={() =>
+                  update.mutate({
+                    taskId,
+                    slideId: row.slide_id,
+                    objectId: row.object,
+                    data: { action: "keep-decisions" },
+                  })
+                }
+                reviewerIds={reviewerIds}
+              />
             </aside>
           </>
         ) : null}
       </div>
+      {picking ? (
+        <section
+          aria-label={t`Send several`}
+          className="sticky bottom-0 z-30 flex flex-wrap items-center justify-between gap-3 rounded-zone bg-surf-panel p-3 shadow-lg"
+        >
+          <div className="grid gap-0.5">
+            <b className="text-body font-semibold">
+              <Trans>{checkedRows.length} picked</Trans>
+            </b>
+            <p className="m-0 text-body-sm text-fg-dim">
+              <Trans>
+                The reviewers of {taskCode} cannot be picked. The adjudicator sees them as Reviewer
+                A and Reviewer B.
+              </Trans>
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setPicking(false);
+                setChecked([]);
+              }}
+            >
+              <Trans>Cancel</Trans>
+            </Button>
+            <Button
+              variant="primary"
+              data-tour="queue-send"
+              disabled={checkedRows.length === 0}
+              onClick={() => setSend({ keys: checked, excluded: reviewerIds })}
+            >
+              <Icon name="user" />
+              <Trans>Send to an adjudicator</Trans>
+            </Button>
+          </div>
+        </section>
+      ) : null}
       {send ? (
         <SendToAdjudicatorModal
           labels={rows.filter((item) => send.keys.includes(item.key)).map(rowLabel)}
@@ -926,6 +943,12 @@ function DecidePanel({
         onValueChange={onDecide}
         disabled={drawing}
       />
+      {canSend(row) ? (
+        <Button className="justify-self-start" onClick={() => onSend([row.key], reviewerIds)}>
+          <Icon name="user" />
+          <Trans>Ask an adjudicator</Trans>
+        </Button>
+      ) : null}
       {retypes.length ? (
         <div className="flex flex-wrap gap-2">
           {retypes.map((className) => (
@@ -992,23 +1015,11 @@ function DecidePanel({
             <Trans>Redraw {row.object} myself</Trans>
           </button>
         )}
-        {row.state === "decided" ? null : (
-          <>
-            <button
-              type="button"
-              className={linkClass}
-              onClick={() => onSend([row.key], reviewerIds)}
-            >
-              <Icon name="user" />
-              <Trans>Send to an adjudicator</Trans>
-            </button>
-            {row.state === "left-open" ? null : (
-              <button type="button" className={linkClass} onClick={onLeaveOpen}>
-                <Icon name="clock" />
-                <Trans>Leave open</Trans>
-              </button>
-            )}
-          </>
+        {row.state === "decided" || row.state === "left-open" ? null : (
+          <button type="button" className={linkClass} onClick={onLeaveOpen}>
+            <Icon name="clock" />
+            <Trans>Leave open</Trans>
+          </button>
         )}
       </div>
       <div className="grid gap-1.5">

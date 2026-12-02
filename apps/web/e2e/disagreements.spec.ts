@@ -285,16 +285,62 @@ test("the prototype index links the queue and the adjudication without scenes", 
   await expect(page.getByText("Daniel asked you to decide")).toBeVisible();
 });
 
+test("the queue has no checkbox until Send several, which picks two rows and sends them", async ({
+  page,
+}) => {
+  await page.goto(`${base}/disagreements?stage=open`);
+  const decide = page.getByRole("complementary", { name: "Decide" });
+  await expect(page.getByRole("checkbox")).toHaveCount(0);
+  await page.getByRole("button", { name: /^T4 / }).click();
+  await decide.getByRole("button", { name: "Ask an adjudicator" }).click();
+  const single = page.getByRole("dialog", { name: "Send to an adjudicator" });
+  await single.getByRole("combobox").fill("Anna");
+  await single.getByRole("option", { name: /Anna Kopecká/ }).click();
+  await single.getByRole("button", { name: /Send 1 object/ }).click();
+  await expect(page.getByText("1 with the adjudicator")).toBeVisible();
+  await expect(page.getByRole("checkbox")).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Send several" }).click();
+  const bar = page.getByRole("region", { name: "Send several" });
+  await expect(bar.getByText("0 picked")).toBeVisible();
+  await expect(page.getByRole("checkbox", { name: /^Pick T4 on/ })).toHaveCount(0);
+  await page.getByRole("checkbox", { name: "Pick T5 on A1 to send to an adjudicator" }).click();
+  await page
+    .getByRole("checkbox", { name: "Pick T1·C145 on A1 to send to an adjudicator" })
+    .click();
+  await expect(bar.getByText("2 picked")).toBeVisible();
+  await bar.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByRole("checkbox")).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Send several" }).click();
+  await page.getByRole("checkbox", { name: "Pick T5 on A1 to send to an adjudicator" }).click();
+  await page
+    .getByRole("checkbox", { name: "Pick T1·C145 on A1 to send to an adjudicator" })
+    .click();
+  await bar.getByRole("button", { name: "Send to an adjudicator" }).click();
+  const modal = page.getByRole("dialog", { name: "Send to an adjudicator" });
+  await modal.getByRole("combobox").fill("Anna");
+  await modal.getByRole("option", { name: /Anna Kopecká/ }).click();
+  await modal.getByRole("button", { name: /Send 2 objects/ }).click();
+  await expect(page.getByText("3 with the adjudicator")).toBeVisible();
+  await expect(page.getByRole("checkbox")).toHaveCount(0);
+  await expect(bar).toHaveCount(0);
+});
+
 test("deciding a row moves on, and two rows go to Anna", async ({ page }) => {
   await page.goto(`${base}/disagreements?stage=open`);
   const decide = page.getByRole("complementary", { name: "Decide" });
   await page.getByRole("button", { name: /^T2 / }).click();
   await decide.getByRole("button", { name: /Disagree/ }).click();
   await expect(page.getByText("1 resolved")).toBeVisible();
-  await page.getByRole("checkbox", { name: "Select T5 on A1" }).click();
-  await page.getByRole("checkbox", { name: "Select T1·C145 on A1" }).click();
-  await expect(decide.getByText("2 objects selected")).toBeVisible();
-  await decide.getByRole("button", { name: "Send to an adjudicator" }).click();
+  await page.getByRole("button", { name: "Send several" }).click();
+  await page.getByRole("checkbox", { name: "Pick T5 on A1 to send to an adjudicator" }).click();
+  await page
+    .getByRole("checkbox", { name: "Pick T1·C145 on A1 to send to an adjudicator" })
+    .click();
+  const bar = page.getByRole("region", { name: "Send several" });
+  await expect(bar.getByText("2 picked")).toBeVisible();
+  await bar.getByRole("button", { name: "Send to an adjudicator" }).click();
   const modal = page.getByRole("dialog", { name: "Send to an adjudicator" });
   await modal.getByRole("button", { name: /Send 2 objects/ }).click();
   await expect(modal.getByText("Pick who decides.").first()).toBeVisible();
@@ -319,10 +365,14 @@ test("a queue resolves with decisions, three objects sent to Anna and two left o
   await page.getByRole("button", { name: /^T2 / }).click();
   await decide.getByRole("button", { name: /Agree/ }).click();
   await expect(page.getByText("1 resolved")).toBeVisible();
+  await page.getByRole("button", { name: "Send several" }).click();
   for (const label of ["T4 on A1", "T5 on A1", "T1·C145 on A1"]) {
-    await page.getByRole("checkbox", { name: `Select ${label}` }).click();
+    await page.getByRole("checkbox", { name: `Pick ${label} to send to an adjudicator` }).click();
   }
-  await decide.getByRole("button", { name: "Send to an adjudicator" }).click();
+  await page
+    .getByRole("region", { name: "Send several" })
+    .getByRole("button", { name: "Send to an adjudicator" })
+    .click();
   const modal = page.getByRole("dialog", { name: "Send to an adjudicator" });
   await modal.getByRole("combobox").fill("Anna");
   await modal.getByRole("option", { name: /Anna Kopecká/ }).click();
@@ -354,9 +404,9 @@ test("Daniel sends T4 to Anna, she decides it on the drawn slide, and sign-off s
   page,
 }) => {
   await page.goto(`${base}/disagreements?stage=open`);
-  await page.getByRole("checkbox", { name: "Select T4 on A1" }).click();
+  await page.getByRole("button", { name: /^T4 / }).click();
   const decide = page.getByRole("complementary", { name: "Decide" });
-  await decide.getByRole("button", { name: "Send to an adjudicator" }).click();
+  await decide.getByRole("button", { name: "Ask an adjudicator" }).click();
   const modal = page.getByRole("dialog", { name: "Send to an adjudicator" });
   await modal.getByRole("combobox").fill("Anna");
   await modal.getByRole("option", { name: /Anna Kopecká/ }).click();
@@ -679,10 +729,10 @@ for (const size of queueSizes) {
   }
 }
 
-test("the selection panel keeps a long slide name inside the Decide panel", async ({ page }) => {
+test("the Decide panel keeps a long slide name inside itself", async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 700 });
   await page.goto(`${base}/disagreements?stage=open`);
-  await page.getByRole("checkbox", { name: /^Select T1 on CMU-1-Small-Region/ }).check();
+  await page.getByRole("button", { name: /^T1 CMU-1-Small-Region/ }).click();
   const panel = page.getByRole("complementary", { name: "Decide" });
   const tag = panel.locator('[data-slot="object-id-tag"]').first();
   await expect(tag).toContainText(longSlide);
