@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-03
 
+- PILOT-010 Owner 2026-12-03: fix the whole batch of walk findings after the 5-hour limit resets at 02:10, starting with the unsaved P-TEST session, then PROTO-259 (button spinners) and PROTO-260 (optimistic decisions).
 - Owner asked 2026-12-03 for a second agent beside ADAPT-014 (shared code moves out), so the ADAPT run uses two Opus agents at once. ADAPT-015 (guides and maps drop the clinical lane) is the second, because it touches only the tour, the flow map and the walkthrough.
 - ADAPT-023 (case details, specimens, blocks and the requester leave the screens) Owner answered decision 195 (round 5 of the study and the removal of cases) with option B on 2026-12-03: the study changes first and round 5 runs on the final app. The owner mark is off ADAPT-023, and ADAPT-033 (seeds, guides and the study use folders) now also updates the round 5 protocol.
 - Owner asked 2026-12-03: coordinate the ADAPT tasks of ADR 0450 (cases become plain folders and everything clinical is removed) with Opus agents at medium effort, each in its own worktree with checkpoint commits, because the money for this session is limited and an agent may be cut off. This also accepts the plan of ADAPT-012 (inventory and plan for folders instead of cases).
