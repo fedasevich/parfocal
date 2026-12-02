@@ -10430,7 +10430,7 @@ msgid "Leave a comment on an object ID"
 msgstr ""
 
 #: src/app-tour/tour-chapters.ts
-msgid "Leave a row open, or ask the reviewers to look again. Send to an adjudicator hands the ticked rows to one person."
+msgid "Leave a row open, or ask the reviewers to look again. Ask an adjudicator hands this row to one person, and Send several picks more rows to send together."
 msgstr ""
 
 #: src/screens/upload/check-step.tsx
