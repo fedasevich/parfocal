@@ -299,7 +299,7 @@ export const moreChapters: TourChapter[] = [
       {
         route: queue,
         anchor: 'queue-send|[data-slot="table-container"]',
-        text: msg`Leave a row open, or ask the reviewers to look again. Send to an adjudicator hands the ticked rows to one person.`,
+        text: msg`Leave a row open, or ask the reviewers to look again. Ask an adjudicator hands this row to one person, and Send several picks more rows to send together.`,
         advance: next,
       },
       {

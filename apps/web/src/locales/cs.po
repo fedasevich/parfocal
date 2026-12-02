@@ -325,11 +325,6 @@ msgstr ""
 msgid "{0, plural, one {# object left open on purpose} other {# objects left open on purpose}}"
 msgstr ""
 
-#. placeholder {0}: checkedRows.length
-#: src/screens/disagreements/queue-screen.tsx
-msgid "{0, plural, one {# object selected} other {# objects selected}}"
-msgstr ""
-
 #. placeholder {0}: progress.total
 #: src/screens/my-work/parts.tsx
 msgid "{0, plural, one {# object, none decided yet} other {# objects, none decided yet}}"
@@ -1258,9 +1253,8 @@ msgstr ""
 
 #. placeholder {0}: row.done
 #. placeholder {1}: row.total
-#. placeholder {2}: timeOf(row.updatedAt)
-#: src/study/remote-progress.tsx
-msgid "{0} of {1} tasks done, last update {2}"
+#: src/study/console-participants.tsx
+msgid "{0} of {1} tasks done"
 msgstr ""
 
 #. placeholder {0}: tb(used)
@@ -1388,7 +1382,9 @@ msgstr ""
 msgid "{0} per slide"
 msgstr ""
 
+#. placeholder {0}: checkedRows.length
 #. placeholder {0}: sum.n
+#: src/screens/disagreements/queue-screen.tsx
 #: src/screens/new-task/reviewers-step.tsx
 msgid "{0} picked"
 msgstr ""
@@ -3017,6 +3013,11 @@ msgstr ""
 msgid "A copy to change. Name, paper and format are on the right."
 msgstr ""
 
+#. placeholder {0}: round.tasks.length
+#: src/study/study-screen.tsx
+msgid "A custom task set of {0} tasks."
+msgstr ""
+
 #. placeholder {0}: mmText(size)
 #. placeholder {1}: categoryNames[suggested].toLowerCase()
 #. placeholder {2}: categoryNames[suggested]
@@ -3458,6 +3459,7 @@ msgstr ""
 
 #: ../../packages/ui/src/components/command-palette.tsx
 #: src/screens/search/search-screen.tsx
+#: src/study/console-participants.tsx
 msgid "Actions"
 msgstr ""
 
@@ -4078,10 +4080,6 @@ msgstr ""
 msgid "Allowed with cells left unchecked"
 msgstr ""
 
-#: ../../packages/ui/src/components/disagreements.tsx
-msgid "Already decided or with the adjudicator"
-msgstr ""
-
 #: src/screens/onboarding/sign-up-screen.tsx
 msgid "Already have an account?"
 msgstr ""
@@ -4168,6 +4166,10 @@ msgstr ""
 
 #: src/screens/clinical-report/modals.tsx
 msgid "An object on a slide"
+msgstr ""
+
+#: src/study/study-screen.tsx
+msgid "Analysis"
 msgstr ""
 
 #: ../../packages/ui/src/components/inspector-panel.tsx
@@ -4462,6 +4464,10 @@ msgid "Ask {researcherName} to amend"
 msgstr ""
 
 #: src/screens/disagreements/queue-screen.tsx
+msgid "Ask an adjudicator"
+msgstr ""
+
+#: src/screens/disagreements/queue-screen.tsx
 msgid "Ask both to look again"
 msgstr ""
 
@@ -4533,6 +4539,11 @@ msgstr ""
 
 #: src/app-tour/tour-chapters.ts
 msgid "Assigned by me lists everything you handed out, so you can follow each task without opening the project."
+msgstr ""
+
+#. placeholder {0}: timeOf(row.updatedAt)
+#: src/study/console-participants.tsx
+msgid "at {0}"
 msgstr ""
 
 #: src/screens/admin/admin-shell.tsx
@@ -4774,6 +4785,10 @@ msgstr ""
 
 #: src/app-tour/tour-chapters.ts
 msgid "Before everyone submitted the queue is empty. It says who is still missing instead of showing half a picture."
+msgstr ""
+
+#: src/study/trace/replay-panel.tsx
+msgid "Before the first task"
 msgstr ""
 
 #: ../../packages/ui/src/components/small-modal.tsx
@@ -5180,6 +5195,7 @@ msgstr ""
 #: src/screens/admin/tile-sharing-modal.tsx
 #: src/screens/clinical-report/report-screen.tsx
 #: src/screens/developer/developer-screen.tsx
+#: src/screens/disagreements/queue-screen.tsx
 #: src/screens/input-traces/input-traces.tsx
 #: src/screens/new-task/new-task-screen.tsx
 #: src/screens/review/first-read.tsx
@@ -5887,7 +5903,6 @@ msgstr ""
 #: ../../packages/ui/src/components/icon.tsx
 #: ../../packages/ui/src/components/shortcut-editor.tsx
 #: src/screens/developer/developer-screen.tsx
-#: src/screens/disagreements/queue-screen.tsx
 #: src/screens/new-task/slide-picker.tsx
 #: src/screens/project/slides-tab.tsx
 #: src/screens/upload/formats-drawer.tsx
@@ -6061,6 +6076,10 @@ msgstr ""
 msgid "Close the preview"
 msgstr ""
 
+#: src/study/console-participants.tsx
+msgid "Close the replay"
+msgstr ""
+
 #: src/screens/review/comments-on-ids.tsx
 msgid "Close the thread"
 msgstr ""
@@ -6113,6 +6132,10 @@ msgstr ""
 #: src/screens/settings/settings-screen.tsx
 #: src/shell/palette-labels.tsx
 msgid "Coasting"
+msgstr ""
+
+#: src/study/console-participants.tsx
+msgid "Code"
 msgstr ""
 
 #: ../../packages/ui/src/components/connect-model.tsx
@@ -7290,6 +7313,7 @@ msgstr ""
 #: src/screens/upload/live-wizard.tsx
 #: src/screens/upload/overlays.tsx
 #: src/screens/upload/upload-page.tsx
+#: src/study/console-participants.tsx
 #: src/study/study-screen.tsx
 #: src/viewer/patch-export-dialog.tsx
 #: src/viewer/stage-shape-edit.tsx
@@ -7620,7 +7644,7 @@ msgstr ""
 msgid "Drop to upload into {projectCode}"
 msgstr ""
 
-#: src/study/study-results-panel.tsx
+#: src/study/console-participants.tsx
 msgid "Dry run"
 msgstr ""
 
@@ -8278,6 +8302,10 @@ msgstr ""
 msgid "Expired"
 msgstr ""
 
+#: src/study/console-participants.tsx
+msgid "Expired or replaced before it was opened"
+msgstr ""
+
 #: src/results/painted-map-layer.tsx
 #: src/screens/settings/shortcuts-section.tsx
 #: src/screens/sign-off/sign-off-screen.tsx
@@ -8537,11 +8565,6 @@ msgstr ""
 
 #: ../../packages/ui/src/components/jobs.tsx
 msgid "Finished"
-msgstr ""
-
-#. placeholder {0}: row.total
-#: src/study/remote-progress.tsx
-msgid "Finished all {0} tasks and the questions"
 msgstr ""
 
 #: src/viewer/run-tiles-map.tsx
@@ -9680,6 +9703,10 @@ msgstr ""
 msgid "In cyan, not saved yet"
 msgstr ""
 
+#: src/study/console-participants.tsx
+msgid "In progress"
+msgstr ""
+
 #: src/screens/admin/connect-model.tsx
 msgid "In projects"
 msgstr ""
@@ -10085,11 +10112,8 @@ msgid "Join requests"
 msgstr ""
 
 #: src/screens/onboarding/setup-screen.tsx
+#: src/study/console-participants.tsx
 msgid "Joined"
-msgstr ""
-
-#: src/study/remote-progress.tsx
-msgid "Joined, reading the consent screen"
 msgstr ""
 
 #: src/screens/upload/formats-drawer.tsx
@@ -10406,7 +10430,7 @@ msgid "Leave a comment on an object ID"
 msgstr ""
 
 #: src/app-tour/tour-chapters.ts
-msgid "Leave a row open, or ask the reviewers to look again. Send to an adjudicator hands the ticked rows to one person."
+msgid "Leave a row open, or ask the reviewers to look again. Ask an adjudicator hands this row to one person, and Send several picks more rows to send together."
 msgstr ""
 
 #: src/screens/upload/check-step.tsx
@@ -10608,23 +10632,12 @@ msgstr ""
 msgid "Link a remote source"
 msgstr ""
 
-#: src/study/remote-progress.tsx
-msgid "Link expired or replaced before it was opened"
+#: src/study/console-participants.tsx
+msgid "Link expired"
 msgstr ""
 
-#. placeholder {0}: when.time
-#: src/study/remote-progress.tsx
-msgid "Link not opened yet, it expires at {0}"
-msgstr ""
-
-#. placeholder {0}: when.dateTime
-#: src/study/remote-progress.tsx
-msgid "Link not opened yet, it expires on {0}"
-msgstr ""
-
-#. placeholder {0}: when.time
-#: src/study/remote-progress.tsx
-msgid "Link not opened yet, it expires tomorrow at {0}"
+#: src/study/console-participants.tsx
+msgid "Link sent"
 msgstr ""
 
 #: src/viewer/compare-panes.tsx
@@ -11888,6 +11901,7 @@ msgid "Next step"
 msgstr ""
 
 #: src/study/participant-screen.tsx
+#: src/study/trace/replay-panel.tsx
 msgid "Next task"
 msgstr ""
 
@@ -12160,6 +12174,10 @@ msgstr ""
 
 #: src/screens/onboarding/sign-in-forms.tsx
 msgid "No Parfocal workspace signs in that email domain through your organisation. Check the domain, or go back and sign in with your email."
+msgstr ""
+
+#: src/study/console-participants.tsx
+msgid "No participant yet. Prepare one above, or send a join link, and they show here as soon as they agree to start."
 msgstr ""
 
 #: src/screens/dataset/dataset-screen.tsx
@@ -12555,6 +12573,21 @@ msgstr ""
 msgid "Not opened"
 msgstr ""
 
+#. placeholder {0}: when.time
+#: src/study/console-participants.tsx
+msgid "Not opened yet, expires at {0}"
+msgstr ""
+
+#. placeholder {0}: when.dateTime
+#: src/study/console-participants.tsx
+msgid "Not opened yet, expires on {0}"
+msgstr ""
+
+#. placeholder {0}: when.time
+#: src/study/console-participants.tsx
+msgid "Not opened yet, expires tomorrow at {0}"
+msgstr ""
+
 #: src/screens/admin/connect-model.tsx
 msgid "Not Parfocal JSON yet"
 msgstr ""
@@ -12808,6 +12841,10 @@ msgstr ""
 
 #: src/screens/review/viewer-frame.tsx
 msgid "Nothing open on this slide."
+msgstr ""
+
+#: src/study/console-participants.tsx
+msgid "Nothing recorded for this session yet"
 msgstr ""
 
 #: ../../packages/ui/src/components/jobs.tsx
@@ -14076,6 +14113,14 @@ msgstr ""
 msgid "Participant code"
 msgstr ""
 
+#: src/study/console-participants.tsx
+msgid "participants"
+msgstr ""
+
+#: src/study/study-screen.tsx
+msgid "Participants"
+msgstr ""
+
 #: src/screens/settings/settings-screen.tsx
 msgid "Passkey removed. It no longer signs you in"
 msgstr ""
@@ -14307,6 +14352,10 @@ msgstr ""
 
 #: src/screens/onboarding/setup-screen.tsx
 msgid "Philips"
+msgstr ""
+
+#: ../../packages/ui/src/components/disagreements.tsx
+msgid "Pick {object} on {slide} to send to an adjudicator"
 msgstr ""
 
 #: src/screens/project/slide-move-dialog.tsx
@@ -14707,6 +14756,10 @@ msgstr ""
 msgid "Previous step"
 msgstr ""
 
+#: src/study/trace/replay-panel.tsx
+msgid "Previous task"
+msgstr ""
+
 #: ../../packages/ui/src/components/report-templates.tsx
 msgid "Print"
 msgstr ""
@@ -14741,6 +14794,10 @@ msgstr ""
 
 #: src/shell/account-menu.tsx
 msgid "Profile and signature"
+msgstr ""
+
+#: src/study/console-participants.tsx
+msgid "Progress"
 msgstr ""
 
 #: src/viewer/live-top-bar.tsx
@@ -14999,6 +15056,10 @@ msgstr ""
 msgid "reading"
 msgstr ""
 
+#: src/study/console-participants.tsx
+msgid "Reading the consent screen"
+msgstr ""
+
 #: src/screens/my-work/all-slides-tab.tsx
 msgid "ready"
 msgstr ""
@@ -15195,10 +15256,6 @@ msgstr ""
 msgid "remote"
 msgstr ""
 
-#: src/study/remote-progress.tsx
-msgid "Remote participants"
-msgstr ""
-
 #: ../../packages/ui/src/components/clinical-report.tsx
 #: ../../packages/ui/src/components/icon.tsx
 #: ../../packages/ui/src/components/report-editor-pages.tsx
@@ -15309,9 +15366,14 @@ msgstr ""
 msgid "Replace"
 msgstr ""
 
-#: src/study/study-results-panel.tsx
+#: src/study/console-participants.tsx
 #: src/study/study-screen.tsx
 msgid "Replay"
+msgstr ""
+
+#. placeholder {0}: replay.code
+#: src/study/console-participants.tsx
+msgid "Replay of {0}"
 msgstr ""
 
 #: src/study/trace/replay-panel.tsx
@@ -15606,16 +15668,19 @@ msgstr ""
 
 #: src/screens/project/project-page.tsx
 #: src/screens/sign-off/sign-off-screen.tsx
-#: src/study/study-screen.tsx
 msgid "Results"
-msgstr ""
-
-#: src/study/study-screen.tsx
-msgid "Results for this round"
 msgstr ""
 
 #: src/screens/upload/live-wizard.tsx
 msgid "results next to their slide"
+msgstr ""
+
+#: src/study/study-screen.tsx
+msgid "Results sent"
+msgstr ""
+
+#: src/study/study-screen.tsx
+msgid "Results waiting to send"
 msgstr ""
 
 #: src/screens/upload/case-upload-drawer.tsx
@@ -16091,13 +16156,6 @@ msgstr ""
 msgid "Rotate {name} pane right"
 msgstr ""
 
-#. placeholder {0}: entry.round
-#. placeholder {1}: entry.session?.tasks?.length ?? 0
-#. placeholder {2}: entry.traceParts
-#: src/study/study-results-panel.tsx
-msgid "Round {0}, {1} tasks, {2} trace parts"
-msgstr ""
-
 #. placeholder {0}: round.number
 #: src/study/study-screen.tsx
 msgid "Round {0}. Its screens and tasks are frozen so sessions compare."
@@ -16123,6 +16181,11 @@ msgstr ""
 
 #: src/study/study-results-panel.tsx
 msgid "Round 4, reported"
+msgstr ""
+
+#. placeholder {0}: round.tasks.length
+#: src/study/study-screen.tsx
+msgid "Round 5 task set, {0} tasks."
 msgstr ""
 
 #: src/screens/upload/check-step.tsx
@@ -16196,6 +16259,10 @@ msgstr ""
 
 #: src/study/study-screen.tsx
 msgid "Run a session"
+msgstr ""
+
+#: src/study/study-screen.tsx
+msgid "Run a session in this browser"
 msgstr ""
 
 #: src/screens/viewer/viewer-result-sets.tsx
@@ -16739,10 +16806,6 @@ msgstr ""
 msgid "Select {0}"
 msgstr ""
 
-#: ../../packages/ui/src/components/disagreements.tsx
-msgid "Select {object} on {slide}"
-msgstr ""
-
 #: src/screens/new-task/slide-picker.tsx
 msgid "Select all"
 msgstr ""
@@ -16819,6 +16882,10 @@ msgstr ""
 msgid "Send pixels"
 msgstr ""
 
+#: src/screens/disagreements/queue-screen.tsx
+msgid "Send several"
+msgstr ""
+
 #: src/screens/onboarding/setup-screen.tsx
 msgid "Send the request and continue"
 msgstr ""
@@ -16846,6 +16913,10 @@ msgstr ""
 
 #: src/viewer/live-top-bar.tsx
 msgid "Send your decisions and answers on this slide"
+msgstr ""
+
+#: src/study/study-screen.tsx
+msgid "Sending results"
 msgstr ""
 
 #: ../../packages/ui/src/components/ingest-failure.tsx
@@ -16933,6 +17004,10 @@ msgstr ""
 
 #: src/routes/issue-states.tsx
 msgid "Session expired"
+msgstr ""
+
+#: src/study/console-participants.tsx
+msgid "Session replay"
 msgstr ""
 
 #: src/screens/admin/sections.tsx
@@ -18332,6 +18407,7 @@ msgstr ""
 
 #: src/screens/admin/api-section.tsx
 #: src/screens/admin/storage.tsx
+#: src/study/console-participants.tsx
 msgid "State"
 msgstr ""
 
@@ -18512,11 +18588,8 @@ msgid "Study {0} is ready. Send this link to the participant. It works once, for
 msgstr ""
 
 #: src/shell/page-title-names.ts
-msgid "Study console"
-msgstr ""
-
 #: src/study/study-screen.tsx
-msgid "Study mode"
+msgid "Study console"
 msgstr ""
 
 #: src/screens/admin/people.tsx
@@ -18765,6 +18838,11 @@ msgstr ""
 msgid "Task {0} of {1}"
 msgstr ""
 
+#. placeholder {0}: current.number
+#: src/study/trace/replay-panel.tsx
+msgid "Task {0} of {taskCount}"
+msgstr ""
+
 #. placeholder {0}: run.index + 1
 #: src/study/participant-screen.tsx
 msgid "Task {0} of {total}"
@@ -18829,11 +18907,16 @@ msgstr ""
 
 #: src/screens/admin/templates.tsx
 #: src/screens/annotate-task/new-annotate-task.tsx
+#: src/study/trace/replay-panel.tsx
 msgid "Tasks"
 msgstr ""
 
 #: src/study/study-results-panel.tsx
 msgid "Tasks completed"
+msgstr ""
+
+#: src/study/study-screen.tsx
+msgid "Tasks in this round"
 msgstr ""
 
 #: src/study/study-results-panel.tsx
@@ -19524,6 +19607,10 @@ msgstr ""
 
 #: src/app-tour/tour-chapters.ts
 msgid "The Objects tab lists what the AI found on this slide. Press an object to fly to it. Filters narrow the list by class and confidence."
+msgstr ""
+
+#: src/study/study-screen.tsx
+msgid "The older moderated runner. It opens each task in a second window and keeps its sessions in this browser only."
 msgstr ""
 
 #: src/app-tour/tour-chapters.ts
@@ -20312,6 +20399,10 @@ msgstr ""
 
 #: src/feedback/feedback-dialog.tsx
 msgid "This browser could not take a screenshot, so only your text is sent."
+msgstr ""
+
+#: src/study/study-screen.tsx
+msgid "This browser holds an older task set, not the 11 round 5 tasks. A participant who starts in this browser gets these tasks."
 msgstr ""
 
 #: src/screens/clinical-report/report-screen.tsx
@@ -21532,6 +21623,10 @@ msgstr ""
 
 #: src/results/add-result-set.tsx
 msgid "Use the full upload"
+msgstr ""
+
+#: src/study/study-screen.tsx
+msgid "Use the round 5 tasks"
 msgstr ""
 
 #: src/screens/upload/result-problems.tsx

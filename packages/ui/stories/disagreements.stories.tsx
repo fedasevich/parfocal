@@ -52,6 +52,7 @@ export const Queue: Story = {
             tag={row.tag}
             tone={row.tone}
             done={row.done}
+            picking
             checkable={!row.done}
             selected={selected === row.object}
             checked={checked.includes(row.object)}
