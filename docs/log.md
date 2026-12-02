@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-02
 
+- Study console rebuilt with the app's components, with one participants table (state, progress of 11, dry run, replay). The replay was unstyled because the stylesheets were captured before the capture code loaded, and the bogus session came from the console tab recording itself while showing a stale pilot task set. Both are fixed, with unit tests and the study-console spec. The cause is read from the code, not from P-FHJ3's rows.
 - PROTO-257 Owner asked to deploy everything after the decisions were applied.
 - Owner answered decisions 186 (option A, scale stays assumed and labelled, nothing to build) and 189 (option A, every slide with results, as built), and left 192 empty so its recommended option A applies: PROTO-258 (the Team page lists people, not tasks) added.
 - PROTO-257 Redesigned the Dataset page into numbered steps (final layer, choose what goes in, freeze a version, use a version) with a step strip, origin colour dots and a stacked composition bar in a live preview, icons on each step, and version and patch export rows with Download and Cut patches buttons. dataset-page and quiet-screens specs pass on the fake API, screenshot reviewed. Not deployed.
