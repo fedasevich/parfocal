@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-02
 
+- PROTO-257 Owner asked to deploy everything after the decisions were applied.
 - Owner answered decisions 186 (option A, scale stays assumed and labelled, nothing to build) and 189 (option A, every slide with results, as built), and left 192 empty so its recommended option A applies: PROTO-258 (the Team page lists people, not tasks) added.
 - PROTO-257 Redesigned the Dataset page into numbered steps (final layer, choose what goes in, freeze a version, use a version) with a step strip, origin colour dots and a stacked composition bar in a live preview, icons on each step, and version and patch export rows with Download and Cut patches buttons. dataset-page and quiet-screens specs pass on the fake API, screenshot reviewed. Not deployed.
 - Owner 2026-12-02: the Dataset page (/tasks/<task>/dataset, from PROTO-115 a dataset page with filters and stored versions) is unclear, its purpose and steps cannot be followed. Redesign it to be readable, with icons and clear sections.
