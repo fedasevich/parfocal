@@ -2,6 +2,16 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.82.0 (2026-12-02)
+
+### Features
+
+- PROTO-254: Offer people after @ in every comment box and mark a matched mention
+
+### Docs
+
+- PROTO-249: Log the v0.81.1 deploy and the deployed compare wheel check
+
 ## v0.81.1 (2026-12-02)
 
 ### Fixes
