@@ -4,8 +4,9 @@ Every decision the owner has answered, newest first. Open ones are in [decisions
 
 ## Answers of 2026-12-03
 
-You answered these in chat on 2026-12-03, while planning the removal of cases.
+You answered these in chat and in decisions.md on 2026-12-03, while planning the removal of cases.
 
+- Decision 195 (round 5 of the study and the removal of cases), option B. The study changes first: `patient-details` goes, `compare` and `add-scans` are reworded for folders, and round 5 runs on the final app, so three tasks stop comparing with round 4. ADAPT-023 (case details, specimens, blocks and the requester leave the screens) and ADAPT-033 (seeds, guides and the study use folders) build it, and round 5 waits for ADAPT-034 (the last sweep).
 - Decision 193 (the shape of the folders that replace cases), option A. Folders are one level: a project holds folders, a folder holds slides, and a slide may sit directly in the project. [ADR 0450](adr/0450-cases-become-plain-folders-and-everything-clinical-is-removed.md) (cases become plain folders and everything clinical is removed) records it, and ADAPT-026 (the folder API and the project page) builds it.
 - Decision 194 (how far the clinical removal goes), option A. Everything clinical goes, the Clinical privacy mode included, so every project behaves as a de-identified one. The same ADR records it, and ADAPT-013 to ADAPT-022 (the clinical removal) build it.
 

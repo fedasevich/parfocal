@@ -18,23 +18,12 @@ To answer a question, write your letter after "Your choice:", or leave it empty 
 
 ## Open questions
 
-### 195. Round 5 of the study and the removal of cases
-
-Three round 5 study tasks use a case: `patient-details` asks for the doctor who sent the case in, `compare` says "This case has a second slide" and `add-scans` adds scans "to this case", worded as in round 4 so the rounds compare. ADAPT-023 (case details, specimens, blocks and the requester leave the screens) and the folder tasks after it change all three, while the clinical removal before it (ADAPT-013 to ADAPT-022) touches nothing a participant sees in the de-identified study project.
-
-- A. **Run round 5 on the app as it is, and start the folder tasks after the last session.** The comparison with round 4 stays whole, and the clinical removal can run meanwhile.
-- B. Change the study first: drop `patient-details`, reword the other two for folders, then run round 5 on the final app. Three tasks stop comparing with round 4.
-- Other.
-
-Your choice:
-
 ## The review column, what each task waits for
 
 Last checked 2026-11-28, against `python3 scripts/board.py brief`.
 
 Waits for you:
 
-- ADAPT-012 (inventory and plan for folders instead of cases and no clinical mode). Read [ADR 0450](adr/0450-cases-become-plain-folders-and-everything-clinical-is-removed.md) and the order of ADAPT-013 to ADAPT-035 with `python3 scripts/board.py tree ADAPT-034`, and say if anything should change. The clinical removal starts when you agree.
 - TEST-010 (load test tooling). Approve the load test run in your steps above, which still waits. Then an agent logs the numbers.
 - EXP-022 (study recordings backed up to R2). The R2 key in your steps above, then an agent runs the first backup.
 - VIEW-021 (wheel, trackpad and pinch) and DEV-013 (two-finger click and Safari pinch). Record input traces on your trackpad at `/spikes/input-traces` in the local dev app, about two minutes.
