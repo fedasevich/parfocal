@@ -1,4 +1,4 @@
-import type { MentionOption } from "@parfocal/ui/components/comment-thread";
+import type { MentionOption, PickerKey } from "@parfocal/ui/components/comment-thread";
 import type { PersonInfo } from "@parfocal/ui/components/person";
 
 export type Mentionable = {
@@ -15,6 +15,8 @@ export const fold = (text: string) =>
     .normalize("NFD")
     .replace(/\p{Diacritic}/gu, "")
     .toLowerCase();
+
+const shownAtOnce = 8;
 
 export function mentionOptions(
   text: string,
@@ -36,7 +38,8 @@ export function mentionOptions(
       person: member.person,
       sub: member.sub,
       ...(blindReviewers.includes(member.id) ? { disabledReason: "Reviews this task blind" } : {}),
-    }));
+    }))
+    .slice(0, shownAtOnce);
 }
 
 export function withMention(text: string, name: string) {
@@ -78,4 +81,10 @@ export function fromMentionTokensOrNull(
   nameOf: (userId: string) => string | undefined,
 ) {
   return text === null ? null : fromMentionTokens(text, nameOf);
+}
+
+export function mentionKeyStep(key: PickerKey, active: number, count: number) {
+  if (count === 0) return active;
+  const step = key === "ArrowDown" ? 1 : count - 1;
+  return (active + step) % count;
 }

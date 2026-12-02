@@ -5,8 +5,10 @@ import { Keycap } from "@parfocal/ui/components/keycap";
 import { LinkedText } from "@parfocal/ui/components/linked-text";
 import { PersonAvatar, type PersonInfo } from "@parfocal/ui/components/person";
 import { lazyText } from "@parfocal/ui/lib/lazy-text";
+import { mentionSpans } from "@parfocal/ui/lib/mention-spans";
 import { cn } from "@parfocal/ui/lib/utils";
 import type * as React from "react";
+import { useLayoutEffect, useRef } from "react";
 
 const mentionPattern = /(@\p{Lu}\p{Ll}+ \p{Lu}\p{Ll}+)/u;
 
@@ -185,6 +187,69 @@ function MentionPicker({
   );
 }
 
+type MentionFieldProps = React.ComponentProps<"textarea"> & {
+  value: string;
+  mentionNames?: readonly string[] | undefined;
+};
+
+const fieldMetrics =
+  "border px-2.5 py-2 text-body-sm leading-[1.45] whitespace-pre-wrap [overflow-wrap:break-word] [scrollbar-gutter:stable]";
+
+function MentionField({
+  value,
+  mentionNames = [],
+  className,
+  onScroll,
+  ...props
+}: MentionFieldProps) {
+  const backdrop = useRef<HTMLDivElement>(null);
+  const spans = mentionSpans(value, mentionNames);
+  const marked = spans.some((span) => span.mention);
+  useLayoutEffect(() => {
+    const field = backdrop.current?.previousElementSibling;
+    if (backdrop.current && field) backdrop.current.scrollTop = field.scrollTop;
+  });
+  return (
+    <div data-slot="mention-field" data-marked={marked || undefined} className="relative grid">
+      <textarea
+        {...props}
+        value={value}
+        onScroll={(event) => {
+          if (backdrop.current) backdrop.current.scrollTop = event.currentTarget.scrollTop;
+          onScroll?.(event);
+        }}
+        className={cn(fieldMetrics, className, marked && "text-transparent caret-fg")}
+      />
+      {marked ? (
+        <div
+          ref={backdrop}
+          aria-hidden
+          data-slot="mention-backdrop"
+          className={cn(
+            fieldMetrics,
+            "pointer-events-none absolute inset-0 overflow-hidden rounded-ctl border-transparent text-fg",
+          )}
+        >
+          {spans.map((span, index) =>
+            span.mention ? (
+              <span
+                key={`${index}-${span.text}`}
+                data-slot="mention-mark"
+                className="rounded-sm bg-accent-soft text-accent"
+              >
+                {span.text}
+              </span>
+            ) : (
+              <span key={`${index}-${span.text}`}>{span.text}</span>
+            ),
+          )}
+          {value.endsWith("\n") ? " " : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 type CommentComposerProps = Omit<React.ComponentProps<"div">, "onChange"> & {
   value: string;
   onValueChange: (value: string) => void;
@@ -198,6 +263,7 @@ type CommentComposerProps = Omit<React.ComponentProps<"div">, "onChange"> & {
   onCancelReply?: (() => void) | undefined;
   picker?: React.ReactNode;
   onPickerKey?: ((key: PickerKey) => void) | undefined;
+  mentionNames?: readonly string[] | undefined;
 };
 
 type PickerKey = "ArrowDown" | "ArrowUp" | "Enter" | "Tab" | "Escape";
@@ -217,6 +283,7 @@ function CommentComposer({
   onCancelReply,
   picker,
   onPickerKey,
+  mentionNames,
   className,
   ...props
 }: CommentComposerProps) {
@@ -240,10 +307,11 @@ function CommentComposer({
         </div>
       ) : null}
       <div className="relative grid gap-1">
-        <textarea
+        <MentionField
           aria-label={label}
           rows={2}
           value={value}
+          mentionNames={mentionNames}
           placeholder={replyingTo ? t`Write a reply` : placeholder}
           onChange={(event) => onValueChange(event.target.value)}
           onKeyDown={(event) => {
@@ -257,7 +325,7 @@ function CommentComposer({
               if (!empty && !offReason) onSend?.();
             }
           }}
-          className="min-h-13.5 w-full resize-y rounded-ctl border border-line-strong bg-surf-field px-2.5 py-2 text-body-sm leading-[1.45] text-fg outline-none placeholder:text-fg-faint focus:border-accent focus:shadow-[0_0_0_3px_var(--accent-soft)]"
+          className="min-h-13.5 w-full resize-y rounded-ctl border-line-strong bg-surf-field text-fg outline-none placeholder:text-fg-faint focus:border-accent focus:shadow-[0_0_0_3px_var(--accent-soft)]"
         />
         {picker}
       </div>
@@ -284,6 +352,8 @@ export {
   type CommentMessage,
   CommentThread,
   type CommentThreadProps,
+  MentionField,
+  type MentionFieldProps,
   type MentionOption,
   MentionPicker,
   type MentionPickerProps,

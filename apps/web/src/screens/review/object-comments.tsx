@@ -12,20 +12,19 @@ import {
   CommentComposer,
   type CommentMessage,
   CommentThread,
-  MentionPicker,
 } from "@parfocal/ui/components/comment-thread";
 import { ObjectIdTag } from "@parfocal/ui/components/tag";
 import { sameObjectId } from "@parfocal/ui/lib/object-id";
 import { useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
+import { useCommentPicking } from "../../annotations/comment-picking.tsx";
 import { objectAnchor } from "../../annotations/comment-target.ts";
-import { useReferencePicking } from "../../annotations/reference-picker.tsx";
 import { commentBody } from "../../annotations/reference-tokens.ts";
 import { commentDraftId, useKeptDraft } from "../../session/kept-drafts.ts";
 import { usePeople } from "../people.ts";
 import { okData } from "../placeholder.tsx";
 import { pinTitle } from "./comment-pin.ts";
-import { fromMentionTokens, mentionOptions, mentionQuery, withMention } from "./mention-picking.ts";
+import { fromMentionTokens } from "./mention-picking.ts";
 import type { SlideThread } from "./review-data.ts";
 import { useMentionable } from "./use-mentionable.ts";
 
@@ -97,16 +96,12 @@ export function ObjectThread({
     initialDraft,
   );
   const [replyTo, setReplyTo] = useState<string | null>(null);
-  const [active, setActive] = useState(0);
   const messages = loaded;
-  const query = mentionQuery(draft);
-  const options = mentionOptions(draft, members, meId, blind ? blindReviewers : []);
-  const pickable = options.filter((option) => !option.disabledReason);
-  const referencing = useReferencePicking(draft, setDraft);
-  const pick = (id: string) => {
-    const name = members.find((member) => member.id === id)?.name;
-    if (name) setDraft(withMention(draft, name));
-  };
+  const picking = useCommentPicking(draft, setDraft, {
+    meId,
+    members,
+    blindReviewers: blind ? blindReviewers : [],
+  });
   const posted = (text: string) => {
     void queryClient.invalidateQueries({ queryKey: getListThreadsQueryKey(taskId, slideId) });
     if (thread) {
@@ -167,35 +162,9 @@ export function ObjectThread({
         offReason={offReason}
         replyingTo={replyingTo?.author.name}
         onCancelReply={() => setReplyTo(null)}
-        onPickerKey={(key) => {
-          if (referencing) {
-            referencing.onPickerKey(key);
-            return;
-          }
-          if (key === "Escape") {
-            setDraft(`${draft} `);
-            return;
-          }
-          if (key === "ArrowDown" || key === "ArrowUp") {
-            const step = key === "ArrowDown" ? 1 : pickable.length - 1;
-            setActive((active + step) % Math.max(1, pickable.length));
-            return;
-          }
-          const chosen = pickable[Math.min(active, pickable.length - 1)];
-          if (chosen) pick(chosen.id);
-        }}
-        picker={
-          referencing ? (
-            referencing.picker
-          ) : query === undefined ? undefined : (
-            <MentionPicker
-              options={options}
-              activeId={pickable[Math.min(active, pickable.length - 1)]?.id}
-              query={query}
-              onPick={pick}
-            />
-          )
-        }
+        onPickerKey={picking.onPickerKey}
+        picker={picking.picker}
+        mentionNames={picking.mentionNames}
       />
       {failed ? (
         <p role="alert" className="m-0 text-body-sm text-bad">

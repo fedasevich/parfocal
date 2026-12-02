@@ -7,9 +7,9 @@ import { usePeople } from "../screens/people.ts";
 import { okData } from "../screens/placeholder.tsx";
 import { useMentionable } from "../screens/review/use-mentionable.ts";
 import { shapeOfObject } from "./anchor-place.ts";
+import { useCommentPicking } from "./comment-picking.tsx";
 import type { AnnotationDocument } from "./document.ts";
 import { useSavedCodes } from "./drawn-object-ids.ts";
-import { useReferencePicking } from "./reference-picker.tsx";
 import { commentBody } from "./reference-tokens.ts";
 import {
   homeOf,
@@ -53,7 +53,7 @@ export function PinThread({
       .data,
   );
   const [reply, setReply] = useState("");
-  const referencing = useReferencePicking(reply, setReply);
+  const picking = useCommentPicking(reply, setReply, { meId: me?.user_id, members });
   const section = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -138,8 +138,9 @@ export function PinThread({
         )}
         reply={reply}
         onReplyChange={setReply}
-        replyPicker={referencing?.picker}
-        onReplyPickerKey={referencing?.onPickerKey}
+        replyPicker={picking.picker}
+        onReplyPickerKey={picking.onPickerKey}
+        replyMentionNames={picking.mentionNames}
         onSend={send}
         busy={replying.isPending}
         failed={failed}

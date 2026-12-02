@@ -7750,6 +7750,11 @@ The approved prototype moves from the two HTML artifacts into `apps/web` and `pa
   Done when a browser spec drags a catalogue block onto a page, reorders a block before and after another, and drops a drag off the page leaving the blocks and no marker, the keyboard moves still work, and the deployed template editor drags a block.
   Depends on PROTO-248. Size: S.
 
+- [x] PROTO-254 · Every comment box offers people after @ and marks a matched mention
+  On 2026-12-02 the owner typed @Yuri in a pin thread's reply box and no list of people showed. Only the object comment box and the decision note had the mention picker. The pin thread popover, the new pinned thread and the region or object composer in the annotate workspace had only the # reference picker. Give every comment box the same picker as Slack does, people matching the typed letters with arrows, Enter or Tab to pick and Escape to dismiss, and draw a picked or typed @Name of a project member in the accent colour inside the box before it is sent.
+  Done when unit tests cover the shared picking hook and the mention spans of a draft, and a browser spec on the fake API types @ in a pin thread reply, picks a person from the list and finds the mention marked in the box.
+  Depends on COLLAB-006. Size: S.
+
 - [x] PROTO-249 · Wheel and trackpad zoom in compare panes is gentle and follows the pointer
   On 2026-11-30 the owner found compare zooms far too fast and strong. SlideStill (apps/web/src/screens/review/slide-still.tsx) multiplies the scale by 1.15 on every wheel event whatever its size, so a trackpad's stream of small events races, and it zooms around the pane centre. Use the engine's wheel model (wheelIntent and the wheel classifier in packages/viewer-engine/src/input/wheel.ts) so a mouse notch and a pinch zoom by the same amount as the single viewer, a two finger trackpad scroll pans, and the point under the pointer stays put, also in a rotated pane.
   Done when unit tests show a trackpad burst zooms no more than the single viewer and the point under the pointer stays fixed at 0° and 90°, and a browser spec on the fake API wheels a compare pane by one notch and finds one engine step of zoom.

@@ -3,6 +3,8 @@ import { test } from "node:test";
 import {
   fromMentionTokens,
   fromMentionTokensOrNull,
+  mentionKeyStep,
+  mentionOptions,
   tokenFor,
   toMentionTokens,
   withMention,
@@ -68,4 +70,36 @@ test("an unknown token stays a token and old plain names stay readable", () => {
 test("saving and showing round-trips the written text", () => {
   const written = "@Lenka Malá agreed, @Daniel Hruška worth a CK level?";
   assert.equal(fromMentionTokens(toMentionTokens(written, members), nameOf), written);
+});
+
+const person = (name: string) => ({ name, initials: name.slice(0, 2), color: "#64748b" });
+const member = (id: string, name: string) => ({ id, name, person: person(name), sub: "" });
+
+test("typing @ offers the people whose name starts with the letters, not the writer", () => {
+  const team = [member("me", "Yurii Fedas"), member("a", "Yuri Novak"), member("b", "Lenka Malá")];
+  assert.deepEqual(
+    mentionOptions("ask @Yur", team, "me", []).map((option) => option.id),
+    ["a"],
+  );
+  assert.deepEqual(
+    mentionOptions("ask @mal", team, "me", []).map((option) => option.id),
+    ["b"],
+  );
+  assert.deepEqual(mentionOptions("ask @Yuri Novak ", team, "me", []), []);
+});
+
+test("the list shows at most eight people and marks blind reviewers", () => {
+  const many = Array.from({ length: 12 }, (_, index) => member(`m${index}`, `Ann ${index}`));
+  assert.equal(mentionOptions("@", many, undefined, []).length, 8);
+  assert.equal(
+    mentionOptions("@Ann", many, undefined, ["m0"])[0]?.disabledReason,
+    "Reviews this task blind",
+  );
+});
+
+test("arrows walk the list round and stay put on an empty list", () => {
+  assert.equal(mentionKeyStep("ArrowDown", 0, 3), 1);
+  assert.equal(mentionKeyStep("ArrowDown", 2, 3), 0);
+  assert.equal(mentionKeyStep("ArrowUp", 0, 3), 2);
+  assert.equal(mentionKeyStep("ArrowDown", 0, 0), 0);
 });

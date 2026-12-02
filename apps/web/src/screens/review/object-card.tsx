@@ -3,7 +3,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import type { ReviewObject } from "@parfocal/api-client";
 import { AreaCallButtons } from "@parfocal/ui/components/area-call";
 import { Button } from "@parfocal/ui/components/button";
-import { MentionPicker, MentionText } from "@parfocal/ui/components/comment-thread";
+import { MentionField, MentionText, type PickerKey } from "@parfocal/ui/components/comment-thread";
 import { DecisionButtons, type ProjectClass } from "@parfocal/ui/components/decision-buttons";
 import { Icon, type IconName } from "@parfocal/ui/components/icon";
 import { Keycap } from "@parfocal/ui/components/keycap";
@@ -11,7 +11,7 @@ import { Person, type PersonInfo } from "@parfocal/ui/components/person";
 import { FilterChip, ObjectIdTag } from "@parfocal/ui/components/tag";
 import type { AreaCall } from "@parfocal/ui/lib/area-call";
 import { cn } from "@parfocal/ui/lib/utils";
-import { type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import { type KeyboardEvent, type ReactNode, useEffect, useRef } from "react";
 import { ConfidenceByColour } from "./confidence-chip.tsx";
 import {
   type CardText,
@@ -24,7 +24,8 @@ import {
 } from "./decision-style.ts";
 import { disagreeOptions } from "./disagree-reasons.ts";
 import { dotGlyphOf, dotStateWord } from "./guided-progress.ts";
-import { mentionOptions, mentionQuery, toMentionTokens, withMention } from "./mention-picking.ts";
+import { useMentionPicking } from "./mention-picker.tsx";
+import { toMentionTokens } from "./mention-picking.ts";
 import { noteKeyAction, noteLimit, tooLong } from "./note-model.ts";
 import type { Answer } from "./review-state.ts";
 import { useMentionable } from "./use-mentionable.ts";
@@ -141,6 +142,8 @@ type NoteEditorProps = {
   onCancel: () => void;
 };
 
+const pickerKeys = ["ArrowDown", "ArrowUp", "Enter", "Tab", "Escape"];
+
 export function NoteEditor({
   object,
   reasons,
@@ -156,31 +159,20 @@ export function NoteEditor({
 }: NoteEditorProps) {
   const { t } = useLingui();
   const members = useMentionable();
-  const [active, setActive] = useState(0);
   const field = useRef<HTMLTextAreaElement>(null);
   useEffect(() => field.current?.focus(), []);
-  const options = mentionOptions(text, members, meId, blindReviewers);
-  const query = mentionQuery(text);
-  const pickable = options.filter((option) => !option.disabledReason);
-  const chosenOption = pickable[Math.min(active, pickable.length - 1)];
-  const pick = (id: string) => {
-    const name = members.find((member) => member.id === id)?.name;
-    if (name) onText(withMention(text, name));
-  };
+  const { picking, mentionNames } = useMentionPicking(text, onText, {
+    meId,
+    blindReviewers,
+    members,
+  });
   const over = tooLong({ reasons: chosen, text: toMentionTokens(text, members) });
   const saveable = !offReason && !over;
   const onKey = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (
-      query !== undefined &&
-      ["ArrowDown", "ArrowUp", "Enter", "Tab", "Escape"].includes(event.key)
-    ) {
+    if (picking && pickerKeys.includes(event.key)) {
       event.preventDefault();
       event.stopPropagation();
-      if (event.key === "Escape") onText(`${text} `);
-      else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-        const step = event.key === "ArrowDown" ? 1 : pickable.length - 1;
-        setActive((active + step) % Math.max(1, pickable.length));
-      } else if (chosenOption) pick(chosenOption.id);
+      picking.onPickerKey(event.key as PickerKey);
       return;
     }
     const action = noteKeyAction(event.key, event.shiftKey, event.nativeEvent.isComposing, false);
@@ -212,24 +204,18 @@ export function NoteEditor({
         </fieldset>
       ) : null}
       <div className="relative grid">
-        <textarea
+        <MentionField
           ref={field}
           rows={2}
           value={text}
+          mentionNames={mentionNames}
           onChange={(event) => onText(event.target.value)}
           onKeyDown={onKey}
           placeholder={t`Add a note, type @ to mention someone`}
           aria-label={t`Note on your decision for ${object}`}
-          className="min-h-13.5 w-full resize-y rounded-ctl border border-accent bg-surf-field px-2.5 py-2 text-body-sm leading-[1.45] text-fg outline-none placeholder:text-fg-faint focus-visible:shadow-[0_0_0_3px_var(--accent-soft)]"
+          className="min-h-13.5 w-full resize-y rounded-ctl border-accent bg-surf-field text-fg outline-none placeholder:text-fg-faint focus-visible:shadow-[0_0_0_3px_var(--accent-soft)]"
         />
-        {query === undefined ? null : (
-          <MentionPicker
-            options={options}
-            activeId={chosenOption?.id}
-            query={query}
-            onPick={pick}
-          />
-        )}
+        {picking?.picker}
       </div>
       <div className="flex items-center gap-2">
         <span className="flex-1 text-caption text-fg-dim">

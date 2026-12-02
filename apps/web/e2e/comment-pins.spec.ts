@@ -149,6 +149,30 @@ test("clicking a pin opens its thread, a reply joins it and Escape closes it", a
   await expect(stage).toHaveAttribute("data-tool", "comment");
 });
 
+test("typing @ in a pin thread reply lists people, picks one and marks the mention", async ({
+  page,
+}) => {
+  const stage = await openTaskSlide(page);
+  const box = (await stage.boundingBox()) ?? { x: 0, y: 0 };
+  await placePin(page, { x: box.x + 600, y: box.y + 500 }, "Who knows this fold?");
+  await pins(page).first().click();
+  const reply = thread(page).getByRole("textbox", { name: "Reply to this thread" });
+  await expect(reply).toBeFocused();
+  await page.keyboard.type("Ask @dan");
+  const picker = thread(page).getByRole("listbox", { name: "Mention someone" });
+  await expect(picker.getByRole("option", { name: /Daniel Hruška/ })).toBeVisible();
+  await expect(thread(page).locator('[data-slot="mention-mark"]')).toHaveCount(0);
+  await page.keyboard.press("Enter");
+  await expect(reply).toHaveValue("Ask @Daniel Hruška ");
+  await expect(picker).toHaveCount(0);
+  await expect(thread(page).locator('[data-slot="mention-mark"]')).toHaveText("@Daniel Hruška");
+  await page.keyboard.press("Enter");
+  await expect(thread(page).locator('[data-slot="comment"]')).toHaveCount(2);
+  await expect(thread(page).locator('[data-slot="comment"]').last()).toContainText(
+    "Ask @Daniel Hruška",
+  );
+});
+
 test("a pin on a shape embeds the shape's measurement in its thread", async ({ page }) => {
   test.setTimeout(60_000);
   const stage = await openTaskSlide(page);

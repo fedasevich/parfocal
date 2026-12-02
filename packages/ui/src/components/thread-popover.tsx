@@ -50,6 +50,7 @@ type ThreadPopoverProps = Omit<React.ComponentProps<"section">, "title" | "child
   onReplyChange: (value: string) => void;
   replyPicker?: React.ReactNode;
   onReplyPickerKey?: CommentComposerProps["onPickerKey"];
+  replyMentionNames?: CommentComposerProps["mentionNames"];
   onSend: () => void;
   offReason?: string | undefined;
   onToggleResolved: () => void;
@@ -69,6 +70,7 @@ function ThreadPopover({
   onReplyChange,
   replyPicker,
   onReplyPickerKey,
+  replyMentionNames,
   onSend,
   offReason,
   onToggleResolved,
@@ -122,6 +124,7 @@ function ThreadPopover({
         onValueChange={onReplyChange}
         picker={replyPicker}
         onPickerKey={onReplyPickerKey}
+        mentionNames={replyMentionNames}
         onSend={onSend}
         label={t`Reply to this thread`}
         placeholder={t`Write a reply`}

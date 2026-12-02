@@ -2,9 +2,9 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { CommentComposer } from "@parfocal/ui/components/comment-thread";
 import { ObjectIdTag } from "@parfocal/ui/components/tag";
 import { useEffect, useRef, useState } from "react";
+import { useCommentPicking } from "./comment-picking.tsx";
 import { type CommentTarget, targetLabel } from "./comment-target.ts";
 import type { Point } from "./polygon-draft.ts";
-import { useReferencePicking } from "./reference-picker.tsx";
 
 export function TargetComposer({
   target,
@@ -28,7 +28,7 @@ export function TargetComposer({
   const { t } = useLingui();
   const [text, setText] = useState("");
   const section = useRef<HTMLElement | null>(null);
-  const picking = useReferencePicking(text, setText);
+  const picking = useCommentPicking(text, setText);
   const label = targetLabel(target);
   const point = target.kind === "point";
   useEffect(() => {
@@ -78,8 +78,9 @@ export function TargetComposer({
         }}
         label={point ? t`Comment at the pin` : t`Comment on ${label}`}
         offReason={offReason}
-        onPickerKey={picking?.onPickerKey}
-        picker={picking?.picker}
+        onPickerKey={picking.onPickerKey}
+        picker={picking.picker}
+        mentionNames={picking.mentionNames}
       />
       {failed ? (
         <p role="alert" className="m-0 text-body-sm text-bad">

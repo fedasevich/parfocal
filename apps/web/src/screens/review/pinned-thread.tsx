@@ -7,6 +7,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { markTried } from "../home/getting-started.ts";
 import { type Pin, pinOnScreen, pinThread } from "./comment-pin.ts";
+import { useMentionPicking } from "./mention-picker.tsx";
 import type { Camera } from "./slide-still.tsx";
 import { useMentionable } from "./use-mentionable.ts";
 
@@ -48,6 +49,7 @@ export function PinnedThread({
   const pinY = Math.round(pin.y);
   const [draft, setDraft] = useState("");
   const members = useMentionable();
+  const mentioning = useMentionPicking(draft, setDraft, { members });
   const queryClient = useQueryClient();
   const create = useCreateThread({
     mutation: {
@@ -92,6 +94,9 @@ export function PinnedThread({
         label={t`Comment at the pin`}
         hint={t`Everyone on the task sees it.`}
         offReason={offReason}
+        picker={mentioning.picking?.picker}
+        onPickerKey={mentioning.picking?.onPickerKey}
+        mentionNames={mentioning.mentionNames}
       />
       {create.isError ? (
         <p role="alert" className="m-0 text-body-sm text-bad">
