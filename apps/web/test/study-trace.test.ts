@@ -63,7 +63,9 @@ test("typed values never reach a frame", () => {
   assert.ok(!everything(frame).includes("Jane"));
   assert.ok(!everything(frame).includes("1970"));
   assert.ok(everything(frame).includes(maskGlyph));
-  assert.ok(!documentHtml({ load: undefined, path: "/", frame }, "http://x").includes("Jane"));
+  assert.ok(
+    !documentHtml({ load: undefined, path: "/", frame, head: [] }, "http://x").includes("Jane"),
+  );
 });
 
 test("fields are marked masked and plain text outside fields is kept", () => {

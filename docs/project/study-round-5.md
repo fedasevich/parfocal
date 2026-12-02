@@ -62,7 +62,7 @@ The participant presses "I agree and start" to give consent. The app makes the c
 Once per study day:
 
 1. Sign the study browser in to `app.parfocal.eu` as the shared study seat account (the lead's call under the moderated default, in ADR 0435 on per-participant study projects). Turn off ad blockers for the site, because they stop the recorder.
-2. Open `/study/console` in a second tab. Check that the current round holds the 11 tasks below.
+2. Open `/study/console` in a second tab. Its header must say "Round 5 task set, 11 tasks" and list the 11 tasks below. If it warns that the browser holds an older task set, press "Use the round 5 tasks", because a participant who starts in that browser gets the tasks it holds. Keep the console in its own tab. A tab that runs the participant page records only while it shows the participant page or the app, never the console.
 
 Before each participant:
 
@@ -81,7 +81,7 @@ After each participant:
 
 1. On `/study/console`, press "Download results". Rename the file `study-round-1.json` to `YYYY-MM-DD-P-XXXX.json` and keep it outside the repository. The console's round number is its own counter and starts at 1, so the file name says nothing about study round 5.
 2. Remove the project, because the shared seat sees every live study project (ADR 0435, per-participant study projects): `uv run --package parfocal-deploy python -m parfocal_deploy.study remove P-7KQ2`. It is a soft delete, so the rows stay until a full reset.
-3. Copy the replay times into the session log while the session is fresh.
+3. In the console's Participants table, the participant's row shows their state (in progress, done or dry run) and how many of the 11 tasks are done. Press its "Replay" to watch the session: the participant's own screens with their styles and pointer, one task at a time with "Previous task" and "Next task", and the task's number and goal above the screen. Copy the replay times into the session log while the session is fresh.
 4. Back up the session to R2. The hourly events run on Modal does it by itself, and `uv run --package parfocal-api python -m parfocal_api.study_backup backup` does it at once, with `APP_ENV`, `DATABASE_URL` and the four `STUDY_BACKUP_*` settings of [Retention](#retention) in the environment. It prints how many objects it wrote and the size of the whole backup.
 
 ## Retention
@@ -267,7 +267,7 @@ Before the first real participant, run the whole session once with someone who w
 
 ## If the round runs remote
 
-Decision 176 chose remote and moderated. Before the call, the moderator opens `/study/console` in the study workspace, types or leaves empty the code, presses "Make a join link" and sends the link. It works once, for one day, and signs the participant into a seat of their own on their project with no account (EXP-020, a prepared participant joins by one link). "Remote participants" on the console shows whether the link was opened and how many tasks are done. If the owner answers "remote" in decisions.md:
+Decision 176 chose remote and moderated. Before the call, the moderator opens `/study/console` in the study workspace, types or leaves empty the code, presses "Make a join link" and sends the link. It works once, for one day, and signs the participant into a seat of their own on their project with no account (EXP-020, a prepared participant joins by one link). The console's Participants table shows whether the link was opened and how many tasks are done. If the owner answers "remote" in decisions.md:
 
 - Each participant needs their own seat on their project, which the join link gives, because a shared seat would let one participant see another's project.
 - With a moderator on the call, the consent cards, the think-aloud, the timed log and the `ASK` questions stay. Only an unmoderated round would drop them and score the one "I'm done" task from the replay.

@@ -2,7 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@parfocal/ui/components/button";
 import { RadioGroup, RadioRow } from "@parfocal/ui/components/radio-group";
 import { SmallModal } from "@parfocal/ui/components/small-modal";
-import { useRouter } from "@tanstack/react-router";
+import { useRouter, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { type ParticipantRun, useParticipantRun, writeRun } from "./participant-run.ts";
@@ -77,9 +77,12 @@ const drainBlocks = () => {
   );
 };
 
+const isConsolePath = (pathname: string): boolean => /^\/study\/console(\/|$)/.test(pathname);
+
 export default function ParticipantHost() {
   const run = useParticipantRun();
-  const sessionId = run?.sessionId;
+  const onConsole = useRouterState({ select: (state) => isConsolePath(state.location.pathname) });
+  const sessionId = onConsole ? undefined : run?.sessionId;
   const recorder = useRef<Recorder | null>(null);
 
   useEffect(() => startStudyUpload(), []);

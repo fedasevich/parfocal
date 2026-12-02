@@ -193,11 +193,11 @@ const steps: ((page: Page, places: WalkPlaces) => Promise<void>)[] = [
   },
 ];
 
-export async function walkRound5(page: Page, places: WalkPlaces) {
+export async function walkRound5(page: Page, places: WalkPlaces, upTo = round5Tasks.length) {
   await page.goto("/study");
   await expect(page.getByTestId("study-code")).toHaveText(places.code);
   await page.getByRole("button", { name: "I agree and start" }).click();
-  for (const [index, task] of round5Tasks.entries()) {
+  for (const [index, task] of round5Tasks.slice(0, upTo).entries()) {
     const step = steps[index];
     if (step === undefined) throw new Error(`no walk step for ${task.id}`);
     await test.step(task.id, async () => {
@@ -205,6 +205,7 @@ export async function walkRound5(page: Page, places: WalkPlaces) {
       await step(page, places);
     });
   }
+  if (upTo < round5Tasks.length) return;
   await expect(
     page.getByText("I think that I would like to use this system frequently."),
   ).toBeVisible();

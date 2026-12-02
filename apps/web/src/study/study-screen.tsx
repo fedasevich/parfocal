@@ -1,9 +1,13 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { Button, buttonVariants } from "@parfocal/ui/components/button";
+import { Input } from "@parfocal/ui/components/input";
+import { Textarea } from "@parfocal/ui/components/textarea";
 import { Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { now } from "../clock.ts";
+import { isRound5Set } from "./console-model.ts";
+import { ConsoleParticipants } from "./console-participants.tsx";
 import { PrepareParticipant } from "./prepare-participant.tsx";
-import { RemoteProgressPanel } from "./remote-progress.tsx";
 import { useStudyContext } from "./study-context.ts";
 import {
   checkMet,
@@ -18,6 +22,7 @@ import {
   recordResult,
   resolveGuard,
   resolveStartPath,
+  round5Tasks,
   startNextRound,
   startSession,
   summariseRound,
@@ -239,282 +244,373 @@ export function StudyScreen() {
     setReplay({ sessionId, events: mergeBatches(batches) });
   };
 
-  const titles = Object.fromEntries(round.tasks.map((task) => [task.id, task.title]));
   const summary = summariseRound(state, round.number);
+  const roundFive = isRound5Set(round.tasks);
+  const localSessions = state.sessions.filter((session) => session.round === round.number);
+
+  const useRoundFive = () => {
+    const opened = frozen ? startNextRound(state) : state;
+    const result = editTasks(opened, currentRound(opened).number, JSON.stringify(round5Tasks));
+    if (!result.ok) return;
+    commit(result.state);
+    setDraft(JSON.stringify(currentRound(result.state).tasks, null, 2));
+    setActiveId(null);
+    setTaskStart(null);
+  };
+
+  const downloadLocal = () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = `study-round-${round.number}.json`;
+    link.click();
+    URL.revokeObjectURL(link.href);
+  };
 
   return (
     <main
-      className="mx-auto grid max-w-5xl gap-6 p-8"
+      className="min-h-dvh bg-surf-page text-fg"
       data-testid="study-screen"
       data-upload={upload}
     >
-      <header className="grid gap-1">
-        <h1 className="font-semibold text-page-title text-fg">
-          <Trans>Study mode</Trans>
-        </h1>
-        <p className="text-body text-fg-dim" data-testid="study-round" data-frozen={frozen}>
-          {frozen ? (
-            <Trans>
-              Round {round.number}. Its screens and tasks are frozen so sessions compare.
-            </Trans>
-          ) : (
-            <Trans>Round {round.number}. No session has run yet, so the tasks can change.</Trans>
-          )}
-        </p>
-        <Link
-          to="/study"
-          className="w-fit text-body-sm text-accent underline-offset-4 hover:underline"
-        >
-          <Trans>Open the participant page</Trans>
-        </Link>
-      </header>
-
-      <PrepareParticipant />
-      <RemoteProgressPanel total={round.tasks.length} />
-
-      <section className="grid gap-3" aria-label={t`Run a session`}>
-        <h2 className="font-semibold text-fg">
-          <Trans>Run a session</Trans>
-        </h2>
-        {recorderState === "blocked" ? (
-          <p role="alert" className="text-danger" data-testid="study-recorder-warning">
-            <Trans>
-              The screen recorder did not load. An ad blocker may be blocking it. Sessions will
-              record the pointer and keys only, without the screen.
-            </Trans>
-          </p>
-        ) : null}
-        {current === undefined || active === undefined ? (
-          <div className="flex gap-2">
-            <input
-              className="rounded border border-line bg-surf-field px-2 py-1 text-fg"
-              aria-label={t`Participant code`}
-              value={participant}
-              onChange={(event) => setParticipant(event.target.value)}
-              placeholder={t`P1`}
-            />
-            <button
-              type="button"
-              className="rounded border border-line px-3 py-1 text-fg"
-              onClick={begin}
-            >
-              <Trans>Start session</Trans>
-            </button>
-            {active === undefined ? null : (
-              <span className="self-center text-fg-dim" data-testid="study-session-finished">
-                <Trans>Session {active.participant} finished.</Trans>
-              </span>
-            )}
-          </div>
-        ) : (
-          <div className="grid gap-2 rounded border border-line p-4" data-testid="study-task-card">
-            <p className="text-body-sm text-fg-dim">
-              {active.participant}
-              {" · "}
-              {active.results.length + 1}/{round.tasks.length}
-            </p>
-            <h3 className="font-semibold text-fg">{current.title}</h3>
-            <p className="text-fg">{current.instruction}</p>
-            <p className="font-mono text-fg" data-testid="study-timer">
-              {timerText(taskStart === null ? 0 : elapsed, current.targetSeconds)}
-            </p>
-            <div className="flex gap-2">
-              {taskStart === null ? (
-                <>
-                  <button
-                    type="button"
-                    className="rounded border border-line px-3 py-1 text-fg"
-                    onClick={startTask}
-                  >
-                    <Trans>Start task</Trans>
-                  </button>
-                  <button
-                    type="button"
-                    className="rounded border border-line px-3 py-1 text-fg"
-                    onClick={() => {
-                      recorder.current?.mark(current.id, "start");
-                      recorder.current?.mark(current.id, "end", "skipped");
-                      commit(
-                        recordResult(state, active.id, {
-                          taskId: current.id,
-                          startedAt: stamp(),
-                          endedAt: stamp(),
-                          outcome: "skipped",
-                        }),
-                      );
-                    }}
-                  >
-                    <Trans>Skip</Trans>
-                  </button>
-                </>
-              ) : (
-                <>
-                  <button
-                    type="button"
-                    className="rounded border border-line px-3 py-1 text-fg"
-                    onClick={() => finish("done")}
-                  >
-                    <Trans>Done</Trans>
-                  </button>
-                  <button
-                    type="button"
-                    className="rounded border border-line px-3 py-1 text-fg"
-                    onClick={() => finish("gave-up")}
-                  >
-                    <Trans>Gave up</Trans>
-                  </button>
-                </>
-              )}
-              {startPath === undefined ? null : (
-                <a
-                  className="rounded border border-line px-3 py-1 text-fg"
-                  href={startPath}
-                  target={taskWindowName}
-                  onClick={(event) => {
-                    event.preventDefault();
-                    taskWindow.current = window.open(startPath, taskWindowName);
-                    recorder.current?.attach(taskWindow.current);
-                  }}
-                >
-                  <Trans>Open start screen</Trans>
-                </a>
-              )}
-            </div>
-            {current.check === undefined ? null : (
-              <p className="text-body-sm text-fg-dim" data-testid="study-auto-check">
-                <Trans>Ends by itself when the task screen shows the goal.</Trans>
+      <div className="mx-auto grid max-w-6xl gap-6 px-6 py-8">
+        <header className="grid gap-4">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div className="grid gap-1">
+              <h1 className="font-semibold text-page-title text-fg">
+                <Trans>Study console</Trans>
+              </h1>
+              <p className="text-body text-fg-dim" data-testid="study-round" data-frozen={frozen}>
+                {roundFive ? (
+                  <Trans>Round 5 task set, {round.tasks.length} tasks.</Trans>
+                ) : (
+                  <Trans>A custom task set of {round.tasks.length} tasks.</Trans>
+                )}{" "}
+                {frozen ? (
+                  <Trans>
+                    Round {round.number}. Its screens and tasks are frozen so sessions compare.
+                  </Trans>
+                ) : (
+                  <Trans>
+                    Round {round.number}. No session has run yet, so the tasks can change.
+                  </Trans>
+                )}
               </p>
-            )}
+            </div>
+            <span
+              className="inline-flex h-6 items-center rounded-full border border-line px-2.5 text-caption text-fg-dim"
+              data-testid="study-upload-state"
+            >
+              {upload === "sending" ? (
+                <Trans>Sending results</Trans>
+              ) : upload === "waiting" ? (
+                <Trans>Results waiting to send</Trans>
+              ) : (
+                <Trans>Results sent</Trans>
+              )}
+            </span>
           </div>
-        )}
-      </section>
-
-      <section className="grid gap-2" aria-label={t`Results`}>
-        <h2 className="font-semibold text-fg">
-          <Trans>Results for this round</Trans>
-        </h2>
-        <table className="w-full text-body" data-testid="study-summary">
-          <thead>
-            <tr className="text-left text-body-sm text-fg-dim">
-              <th className="py-2">
-                <Trans>Task</Trans>
-              </th>
-              <th>
-                <Trans>Answered</Trans>
-              </th>
-              <th>
-                <Trans>Done</Trans>
-              </th>
-              <th>
-                <Trans>Median seconds</Trans>
-              </th>
-              <th>
-                <Trans>Blocked</Trans>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
+          {roundFive ? null : (
+            <div
+              role="alert"
+              className="flex flex-wrap items-center gap-3 rounded-ctl border border-warn bg-warn-soft px-4 py-3 text-body-sm text-fg"
+              data-testid="study-not-round5"
+            >
+              <span className="grow">
+                <Trans>
+                  This browser holds an older task set, not the 11 round 5 tasks. A participant who
+                  starts in this browser gets these tasks.
+                </Trans>
+              </span>
+              <Button size="sm" onClick={useRoundFive}>
+                <Trans>Use the round 5 tasks</Trans>
+              </Button>
+            </div>
+          )}
+          <ol
+            className="grid gap-x-4 gap-y-1.5 sm:grid-cols-2 lg:grid-cols-3"
+            aria-label={t`Tasks in this round`}
+            data-testid="study-task-list"
+          >
             {round.tasks.map((task, index) => (
-              <tr
+              <li
                 key={task.id}
-                className="border-t border-line"
-                data-testid={`study-row-${task.id}`}
+                className="flex items-baseline gap-2 text-body-sm"
+                title={task.instruction}
               >
-                <td className="py-2 text-fg">{task.title}</td>
-                <td className="font-mono">{summary[index]?.sessions ?? 0}</td>
-                <td className="font-mono">{summary[index]?.completed ?? 0}</td>
-                <td className="font-mono">{summary[index]?.medianSeconds ?? "-"}</td>
-                <td className="font-mono">{summary[index]?.blocked ?? 0}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <ul className="text-body-sm text-fg-dim">
-          {state.sessions
-            .filter((session) => session.round === round.number)
-            .map((session) => (
-              <li key={session.id} className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  className="rounded border border-line px-2 py-0.5 text-fg"
-                  data-testid={`study-replay-${session.id}`}
-                  onClick={() => void showReplay(session.id)}
-                >
-                  <Trans>Replay</Trans>
-                </button>
-                {session.participant}
-                {": "}
-                {session.results
-                  .map(
-                    (result) =>
-                      `${result.taskId} ${durationSeconds(result)}s ${result.outcome}${result.auto ? " (auto)" : ""}`,
-                  )
-                  .join(", ")}
-                {session.final?.susScore == null ? null : (
-                  <span data-testid="study-sus-score">
-                    <Trans> · SUS {session.final.susScore}</Trans>
-                  </span>
-                )}
-                {session.blocks.length === 0 ? null : (
-                  <span data-testid="study-block-log">{blockLine(session.blocks)}</span>
-                )}
+                <span className="w-5 shrink-0 text-right font-mono text-caption text-fg-faint">
+                  {index + 1}
+                </span>
+                <span className="truncate text-fg">{task.title}</span>
               </li>
             ))}
-        </ul>
-        {replay === null ? null : (
-          <ReplayPanel key={replay.sessionId} events={replay.events} titles={titles} />
-        )}
-        <button
-          type="button"
-          className="w-fit rounded border border-line px-3 py-1 text-fg"
-          onClick={() => {
-            const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-            const link = document.createElement("a");
-            link.href = URL.createObjectURL(blob);
-            link.download = `study-round-${round.number}.json`;
-            link.click();
-            URL.revokeObjectURL(link.href);
-          }}
+          </ol>
+        </header>
+
+        <Panel
+          label={t`Participants`}
+          title={<Trans>Participants</Trans>}
+          actions={
+            <>
+              <Link to="/study" className={buttonVariants({ size: "sm" })}>
+                <Trans>Open the participant page</Trans>
+              </Link>
+              <Button size="sm" onClick={downloadLocal}>
+                <Trans>Download results</Trans>
+              </Button>
+            </>
+          }
         >
-          <Trans>Download results</Trans>
-        </button>
-      </section>
+          <div className="border-b border-line px-5 py-4">
+            <PrepareParticipant />
+          </div>
+          <ConsoleParticipants />
+        </Panel>
 
-      <StudyResultsPanel titles={titles} />
+        <Panel label={t`Analysis`} title={<Trans>Analysis</Trans>}>
+          <div className="px-5 py-4">
+            <StudyResultsPanel />
+          </div>
+        </Panel>
 
-      <section className="grid gap-2" aria-label={t`Task set`}>
-        <h2 className="font-semibold text-fg">
-          <Trans>Task set</Trans>
-        </h2>
-        <textarea
-          className="min-h-64 rounded border border-line bg-surf-field p-2 font-mono text-body-sm text-fg"
-          aria-label={t`Task set JSON`}
-          value={draft}
-          readOnly={frozen}
-          onChange={(event) => setDraft(event.target.value)}
-        />
-        {error === null ? null : (
-          <p role="alert" className="text-danger" data-testid="study-error">
-            {error}
-          </p>
-        )}
-        <div className="flex gap-2">
-          <button
-            type="button"
-            className="rounded border border-line px-3 py-1 text-fg"
-            onClick={saveTasks}
-          >
-            <Trans>Save tasks</Trans>
-          </button>
-          <button
-            type="button"
-            className="rounded border border-line px-3 py-1 text-fg"
-            onClick={nextRound}
-          >
-            <Trans>Start next round</Trans>
-          </button>
-        </div>
-      </section>
+        <Panel
+          label={t`Run a session`}
+          title={<Trans>Run a session in this browser</Trans>}
+          description={
+            <Trans>
+              The older moderated runner. It opens each task in a second window and keeps its
+              sessions in this browser only.
+            </Trans>
+          }
+        >
+          <div className="grid gap-4 px-5 py-4">
+            {recorderState === "blocked" ? (
+              <p role="alert" className="text-bad" data-testid="study-recorder-warning">
+                <Trans>
+                  The screen recorder did not load. An ad blocker may be blocking it. Sessions will
+                  record the pointer and keys only, without the screen.
+                </Trans>
+              </p>
+            ) : null}
+            {current === undefined || active === undefined ? (
+              <div className="flex flex-wrap items-center gap-2">
+                <Input
+                  className="w-36 font-mono"
+                  aria-label={t`Participant code`}
+                  value={participant}
+                  onChange={(event) => setParticipant(event.target.value)}
+                  placeholder={t`P1`}
+                />
+                <Button onClick={begin}>
+                  <Trans>Start session</Trans>
+                </Button>
+                {active === undefined ? null : (
+                  <span className="text-body-sm text-fg-dim" data-testid="study-session-finished">
+                    <Trans>Session {active.participant} finished.</Trans>
+                  </span>
+                )}
+              </div>
+            ) : (
+              <div
+                className="grid gap-2 rounded-ctl border border-line bg-surf-section p-4"
+                data-testid="study-task-card"
+              >
+                <p className="text-caption text-fg-dim">
+                  {active.participant}
+                  {" · "}
+                  {active.results.length + 1}/{round.tasks.length}
+                </p>
+                <h3 className="font-semibold text-fg">{current.title}</h3>
+                <p className="text-body text-fg">{current.instruction}</p>
+                <p className="font-mono text-fg tabular-nums" data-testid="study-timer">
+                  {timerText(taskStart === null ? 0 : elapsed, current.targetSeconds)}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {taskStart === null ? (
+                    <>
+                      <Button variant="primary" onClick={startTask}>
+                        <Trans>Start task</Trans>
+                      </Button>
+                      <Button
+                        onClick={() => {
+                          recorder.current?.mark(current.id, "start");
+                          recorder.current?.mark(current.id, "end", "skipped");
+                          commit(
+                            recordResult(state, active.id, {
+                              taskId: current.id,
+                              startedAt: stamp(),
+                              endedAt: stamp(),
+                              outcome: "skipped",
+                            }),
+                          );
+                        }}
+                      >
+                        <Trans>Skip</Trans>
+                      </Button>
+                    </>
+                  ) : (
+                    <>
+                      <Button variant="primary" onClick={() => finish("done")}>
+                        <Trans>Done</Trans>
+                      </Button>
+                      <Button onClick={() => finish("gave-up")}>
+                        <Trans>Gave up</Trans>
+                      </Button>
+                    </>
+                  )}
+                  {startPath === undefined ? null : (
+                    <a
+                      className={buttonVariants({})}
+                      href={startPath}
+                      target={taskWindowName}
+                      onClick={(event) => {
+                        event.preventDefault();
+                        taskWindow.current = window.open(startPath, taskWindowName);
+                        recorder.current?.attach(taskWindow.current);
+                      }}
+                    >
+                      <Trans>Open start screen</Trans>
+                    </a>
+                  )}
+                </div>
+                {current.check === undefined ? null : (
+                  <p className="text-body-sm text-fg-dim" data-testid="study-auto-check">
+                    <Trans>Ends by itself when the task screen shows the goal.</Trans>
+                  </p>
+                )}
+              </div>
+            )}
+
+            <table className="w-full text-body-sm" data-testid="study-summary">
+              <thead>
+                <tr className="text-left text-caption text-fg-dim">
+                  <th className="py-2 font-medium">
+                    <Trans>Task</Trans>
+                  </th>
+                  <th className="font-medium">
+                    <Trans>Answered</Trans>
+                  </th>
+                  <th className="font-medium">
+                    <Trans>Done</Trans>
+                  </th>
+                  <th className="font-medium">
+                    <Trans>Median seconds</Trans>
+                  </th>
+                  <th className="font-medium">
+                    <Trans>Blocked</Trans>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {round.tasks.map((task, index) => (
+                  <tr
+                    key={task.id}
+                    className="border-t border-line"
+                    data-testid={`study-row-${task.id}`}
+                  >
+                    <td className="py-2 text-fg">{task.title}</td>
+                    <td className="font-mono">{summary[index]?.sessions ?? 0}</td>
+                    <td className="font-mono">{summary[index]?.completed ?? 0}</td>
+                    <td className="font-mono">{summary[index]?.medianSeconds ?? "-"}</td>
+                    <td className="font-mono">{summary[index]?.blocked ?? 0}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {localSessions.length === 0 ? null : (
+              <ul className="grid gap-1.5 text-body-sm text-fg-dim">
+                {localSessions.map((session) => (
+                  <li key={session.id} className="flex flex-wrap items-center gap-2">
+                    <Button
+                      size="xs"
+                      data-testid={`study-replay-${session.id}`}
+                      onClick={() => void showReplay(session.id)}
+                    >
+                      <Trans>Replay</Trans>
+                    </Button>
+                    <span className="font-mono text-fg">{session.participant}</span>
+                    {session.results
+                      .map(
+                        (result) =>
+                          `${result.taskId} ${durationSeconds(result)}s ${result.outcome}${result.auto ? " (auto)" : ""}`,
+                      )
+                      .join(", ")}
+                    {session.final?.susScore == null ? null : (
+                      <span data-testid="study-sus-score">
+                        <Trans> · SUS {session.final.susScore}</Trans>
+                      </span>
+                    )}
+                    {session.blocks.length === 0 ? null : (
+                      <span data-testid="study-block-log">{blockLine(session.blocks)}</span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {replay === null ? null : (
+              <ReplayPanel
+                key={replay.sessionId}
+                events={replay.events}
+                tasks={round.tasks}
+                session={state.sessions.find((session) => session.id === replay.sessionId)}
+              />
+            )}
+          </div>
+        </Panel>
+
+        <Panel label={t`Task set`} title={<Trans>Task set</Trans>}>
+          <div className="grid gap-3 px-5 py-4">
+            <Textarea
+              className="min-h-64 font-mono text-body-sm"
+              aria-label={t`Task set JSON`}
+              value={draft}
+              readOnly={frozen}
+              onChange={(event) => setDraft(event.target.value)}
+            />
+            {error === null ? null : (
+              <p role="alert" className="text-bad" data-testid="study-error">
+                {error}
+              </p>
+            )}
+            <div className="flex gap-2">
+              <Button onClick={saveTasks}>
+                <Trans>Save tasks</Trans>
+              </Button>
+              <Button onClick={nextRound}>
+                <Trans>Start next round</Trans>
+              </Button>
+            </div>
+          </div>
+        </Panel>
+      </div>
     </main>
+  );
+}
+
+function Panel(props: {
+  label: string;
+  title: ReactNode;
+  description?: ReactNode;
+  actions?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <section
+      className="overflow-hidden rounded-[14px] border border-line bg-surf-panel"
+      aria-label={props.label}
+    >
+      <header className="flex flex-wrap items-center gap-3 border-b border-line px-5 py-3.5">
+        <div className="grid grow gap-0.5">
+          <h2 className="font-semibold text-body text-fg">{props.title}</h2>
+          {props.description === undefined ? null : (
+            <p className="text-body-sm text-fg-dim">{props.description}</p>
+          )}
+        </div>
+        {props.actions === undefined ? null : (
+          <div className="flex flex-wrap gap-2">{props.actions}</div>
+        )}
+      </header>
+      {props.children}
+    </section>
   );
 }

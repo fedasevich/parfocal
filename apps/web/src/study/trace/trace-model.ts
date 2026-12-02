@@ -26,6 +26,7 @@ export type TraceEvent =
   | { t: number; k: "key"; key: string }
   | { t: number; k: "mutation" }
   | { t: number; k: "frame"; frame: Frame }
+  | { t: number; k: "head"; head: string[] }
   | { t: number; k: "task"; taskId: string; edge: "start" | "end"; outcome?: string }
   | ({ t: number; k: "camera" } & CameraSample);
 
@@ -124,6 +125,14 @@ export function taskSpans(events: TraceEvent[]): TaskSpan[] {
   return spans;
 }
 
+export function spanAt(spans: readonly TaskSpan[], time: number): number {
+  let found = -1;
+  for (const [index, span] of spans.entries()) {
+    if (span.from <= time) found = index;
+  }
+  return found;
+}
+
 export const deadClickWindowMs = 800;
 
 const reactedBetween = (events: TraceEvent[], from: number, to: number): boolean =>
@@ -186,6 +195,7 @@ export type ScreenAt = {
   load: Extract<TraceEvent, { k: "load" }> | undefined;
   path: string;
   frame: Frame | undefined;
+  head: string[];
 };
 
 export function screenAt(events: TraceEvent[], time: number): ScreenAt {
@@ -193,19 +203,23 @@ export function screenAt(events: TraceEvent[], time: number): ScreenAt {
   let load: ScreenAt["load"];
   let path = "";
   let frame: Frame | undefined;
+  let head: string[] = [];
   for (const event of events) {
     if (event.t > limit) break;
     if (event.k === "load") {
       load = event;
       path = event.path;
       frame = undefined;
+      head = event.head;
     } else if (event.k === "route") {
       path = event.path;
     } else if (event.k === "frame") {
       frame = event.frame;
+    } else if (event.k === "head" && event.head.length > 0) {
+      head = event.head;
     }
   }
-  return { load, path, frame };
+  return { load, path, frame, head };
 }
 
 export type Wireframe = {
@@ -252,8 +266,15 @@ export function frameHtml(node: FrameNode): string {
   return `<${tag}${attributes}>${children.map(frameHtml).join("")}</${tag}>`;
 }
 
-export function documentHtml(screen: ScreenAt, origin: string): string {
-  const head = screen.load?.head.join("") ?? "";
+export const styledHead = (screen: ScreenAt, fallback: readonly string[]): string[] =>
+  screen.head.length > 0 ? screen.head : [...fallback];
+
+export function documentHtml(
+  screen: ScreenAt,
+  origin: string,
+  fallbackHead: readonly string[] = [],
+): string {
+  const head = styledHead(screen, fallbackHead).join("");
   const body = screen.frame === undefined ? "<body></body>" : frameHtml(screen.frame.body);
   const rootAttrs = Object.entries(screen.frame?.rootAttrs ?? {})
     .map(([name, value]) => ` ${name}="${escapeHtml(value)}"`)

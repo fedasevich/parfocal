@@ -97,7 +97,7 @@ test("the ten pilot tasks run end to end, three end by their checks and none fir
   await expect(task.getByRole("main")).toBeVisible({ timeout: 30_000 });
   await markDone(page);
   await expect(page.getByTestId("study-session-finished")).toBeVisible();
-  const log = page.getByRole("region", { name: "Results" }).getByRole("listitem");
+  const log = page.getByRole("region", { name: "Run a session" }).getByRole("listitem");
   expect((await log.innerText()).match(/\(auto\)/g)?.length).toBe(3);
 
   await startSessionFor(page, "P2");
