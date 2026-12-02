@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-02
 
+- Owner request: the Task timing page (/kpi, from EXP-006 task timing for KPIs) and the Dataset page (/tasks/$taskId/dataset, from PROTO-115 a dataset page with filters and stored versions) need visible entry points. The owner did not know the Dataset page existed. Lead drew placement variants and put the choice in decisions.md. An audit found /kpi and /study/console are reachable only by URL or the app tour.
 - PROTO-255 Owner 2026-12-02 chose variant A for the disagreement queue: no row checkboxes by default, Ask an adjudicator in the Decide panel, and a Send several mode with a sticky bar.
 - PILOT-010 Owner 2026-12-02: solve all the study items collected today. Disagreement queue rework starts with design variants for the owner before building.
 - PROTO-093 v0.82.1 deployed to app.parfocal.eu in run 46899332532, cost TODO. Deployed check as role-viewer on P01 slide Case queue 2 (read-only, Look, Select): a drag drew the select marquee, the cursor stayed default and the camera did not move, and Space+drag still panned.
