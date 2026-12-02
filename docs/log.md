@@ -5,6 +5,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 ## 2026-12-02
 
 - PILOT-010 Owner 2026-12-02 detail: the console Participants table lists only P-FHJ3 and P-Y3G2, both In progress and 0 of 11 tasks done at 11:31 PM. P-TEST, whose whole walk the owner just finished, is not listed at all, and P-FHJ3 shows 0 tasks although the owner walked it earlier. Check whether results are stored per participant and whether the console reads them.
+- PROTO-258 Deployed v0.89.0 (Timing tab panels) and v0.90.0 (Timing range strips) to app.parfocal.eu. Cost TODO.
 - PILOT-010 Owner 2026-12-02: after finishing the whole round 5 walk on app.parfocal.eu (participant shown as Study P-TEST) nothing of the session was saved. Check first in the batch: what the API stored for that participant (tasks, timings, SEQ, SUS, recording) and where the save path drops it.
 - PILOT-010 Owner 2026-12-02: the study's SUS questionnaire (and the 1 to 7 SEQ scale) should use plain segmented buttons without the radio dots, still working as a radio group with one choice, arrow keys and the strongly disagree and strongly agree labels.
 - PROTO-260 Owner asked 2026-12-02: deciding or retyping a cell waits for the server, which is very slow. Make it optimistic so the press shows at once. Added as PROTO-260.
