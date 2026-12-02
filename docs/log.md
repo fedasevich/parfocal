@@ -2,8 +2,14 @@
 
 Newest entries on top. One line per piece of work, naming the backlog ID where there is one and linking the result. This file is append-only.
 
+## 2026-12-03
+
+- ADAPT-012 (inventory and plan for folders instead of cases and no clinical mode) Two read-only inventories mapped every table, endpoint, screen, message and test that cases and the clinical mode touch, ADR 0450 (cases become plain folders and everything clinical is removed) holds the rules, and ADAPT-013 to ADAPT-035 hold the work in order, web before API, clinical removal first. Surprising: review work stores nothing per case, create-cases guards about 40 operations that are mostly about projects, and three round 5 study tasks use a case, which is decision 195. THESIS-047 in the thesis repository lists the stale places in the text. In review until the owner reads the plan.
+- Owner answered 2026-12-02 for the cases to folders plan (tasks follow): folders are one level (a project holds folders, a folder holds slides, a slide may sit directly in the project), and everything clinical goes with the cases, the Clinical privacy mode included, so every project is de-identified: no patients, specimens, blocks, clinical note, clinical report, sign-out, co-sign, Can sign out right, emergency access, label and macro image viewing, or patient export and erasure.
+
 ## 2026-12-02
 
+- Owner asked 2026-12-02 (no task yet, tasks follow from this planning pass): the thesis is a research tool with no medical use, so consider removing cases entirely and replacing them with plain subfolders inside a project that only group slides. First read the app, the docs and the thesis repository carefully to find everything the change touches, then add it all to the backlog as detailed tasks. Nothing is built in this pass.
 - PILOT-010 Owner 2026-12-02 detail: the console Participants table lists only P-FHJ3 and P-Y3G2, both In progress and 0 of 11 tasks done at 11:31 PM. P-TEST, whose whole walk the owner just finished, is not listed at all, and P-FHJ3 shows 0 tasks although the owner walked it earlier. Check whether results are stored per participant and whether the console reads them.
 - PROTO-257 Choose what goes in is now one bordered surface: Origin, Class and Signed off slides filters side by side with thin rules on top, then the result below with the same three columns (origin counts, class counts, and a Left out list of unsure, open, not checked and filtered counts) so every count sits under its filter. The old fixed 17rem filter column, which let long labels push into the preview, is gone. A Sonnet helper checked the 1280 layout on fake data with a signed off annotate slide.
 - PROTO-257 Owner 2026-12-02: on the Dataset page the Choose what goes in step's filter boxes intersect the preview panel and the layout still looks weird (tall filter column, short preview with empty space below).

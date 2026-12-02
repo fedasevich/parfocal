@@ -2,6 +2,13 @@
 
 Every decision the owner has answered, newest first. Open ones are in [decisions.md](decisions.md).
 
+## Answers of 2026-12-03
+
+You answered these in chat on 2026-12-03, while planning the removal of cases.
+
+- Decision 193 (the shape of the folders that replace cases), option A. Folders are one level: a project holds folders, a folder holds slides, and a slide may sit directly in the project. [ADR 0450](adr/0450-cases-become-plain-folders-and-everything-clinical-is-removed.md) (cases become plain folders and everything clinical is removed) records it, and ADAPT-026 (the folder API and the project page) builds it.
+- Decision 194 (how far the clinical removal goes), option A. Everything clinical goes, the Clinical privacy mode included, so every project behaves as a de-identified one. The same ADR records it, and ADAPT-013 to ADAPT-022 (the clinical removal) build it.
+
 ## Answers of 2026-12-02
 
 You answered these in chat and in decisions.md on 2026-12-02.
