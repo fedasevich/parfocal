@@ -7,6 +7,7 @@ import {
   auditSlideRef,
   defaultAuditFilter,
   periodTitle,
+  recentActivity,
 } from "../src/screens/admin/audit-model.ts";
 
 const today = new Date(2026, 9, 15, 14, 30);
@@ -57,4 +58,19 @@ test("a drawn shape event names its project and slide and nothing else carries o
 
 test("the export file is named by the day", () => {
   assert.equal(auditFileName(today), "parfocal-audit-2026-10-15.json");
+});
+
+test("recent activity keeps the six newest events, newest first, without quiet ones", () => {
+  const event = (minute: number, action = "member.invited") =>
+    ({
+      id: `e${minute}`,
+      action,
+      occurred_at: `2026-12-02T11:${String(minute).padStart(2, "0")}:00Z`,
+    }) as Parameters<typeof recentActivity>[0][number];
+  const events = [1, 2, 3, 4, 5, 6, 7, 8].map((minute) => event(minute));
+  events.push(event(9, "slide.opened"));
+  assert.deepEqual(
+    recentActivity(events).map((item) => item.id),
+    ["e8", "e7", "e6", "e5", "e4", "e3"],
+  );
 });

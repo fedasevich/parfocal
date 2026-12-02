@@ -1,4 +1,4 @@
-import type { ListAuditEventsParams } from "@parfocal/api-client";
+import type { ListAuditEventsParams, NamedAuditEvent } from "@parfocal/api-client";
 
 export type AuditPeriod = "today" | "week" | "month";
 
@@ -10,6 +10,16 @@ export type AuditFilter = {
 };
 
 export const defaultAuditFilter: AuditFilter = { period: "today" };
+
+const quietActions = new Set(["slide.opened", "decision.changed-after-sign-off"]);
+const recentActivityShown = 6;
+
+export function recentActivity(events: NamedAuditEvent[]): NamedAuditEvent[] {
+  return events
+    .filter((event) => !quietActions.has(event.action))
+    .toSorted((a, b) => b.occurred_at.localeCompare(a.occurred_at))
+    .slice(0, recentActivityShown);
+}
 
 export const auditPeriods: { value: AuditPeriod; label: string; days: number }[] = [
   { value: "today", label: "Today", days: 0 },

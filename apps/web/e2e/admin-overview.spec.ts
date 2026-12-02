@@ -25,3 +25,14 @@ test("the storage summary shows the compact split bar and a link opens the audit
   await page.getByRole("button", { name: "Audit log" }).last().click();
   await expect(page).toHaveURL(/section=audit/);
 });
+
+test("recent activity lists the newest event first", async ({ page }) => {
+  await page.goto("/admin");
+  const recent = page.locator("section").filter({
+    has: page.getByRole("heading", { name: "Recent activity", exact: true }),
+  });
+  const rows = recent.locator("[data-slot=summary-row]");
+  await expect(rows.first()).toBeVisible();
+  const clocks = await rows.locator(".font-mono").allTextContents();
+  expect(clocks).toEqual(clocks.toSorted().toReversed());
+});

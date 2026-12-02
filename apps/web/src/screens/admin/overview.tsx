@@ -17,13 +17,11 @@ import { formatClock } from "../format.ts";
 import type { AdminSection } from "../onboarding/scenes.ts";
 import { toPersonInfo, usePeople } from "../people.ts";
 import { okData } from "../placeholder.tsx";
-import { auditLabel, auditParams, defaultAuditFilter } from "./audit-model.ts";
+import { auditLabel, auditParams, defaultAuditFilter, recentActivity } from "./audit-model.ts";
 import { ModelStatus, TextLink, tb } from "./common.tsx";
 import { storageParts } from "./storage.tsx";
 import { barTotalTb, sourceState } from "./storage-model.ts";
 import { inPlaceSize } from "./storage-size.ts";
-
-const quietActions = new Set(["slide.opened", "decision.changed-after-sign-off"]);
 
 export function SystemActor({ sub, size = 20 }: { sub?: string; size?: number }) {
   return (
@@ -195,35 +193,33 @@ export function OverviewSection({ open }: { open: (section: AdminSection) => voi
           }
         >
           <div>
-            {events
-              .filter((event) => !quietActions.has(event.action))
-              .map((event) => {
-                const person = personOf(event.actor_user_id);
-                return (
-                  <SummaryRow key={event.id}>
-                    {person ? (
-                      <Person
-                        person={person}
-                        size={28}
-                        sub={auditLabel(event.action)}
-                        className="min-w-0"
-                      />
-                    ) : event.actor_name ? (
-                      <span className="grid min-w-0 leading-tight">
-                        <span className="font-medium text-fg">{event.actor_name}</span>
-                        <small className="truncate text-caption text-fg-faint">
-                          {auditLabel(event.action)}
-                        </small>
-                      </span>
-                    ) : (
-                      <SystemActor size={28} sub={auditLabel(event.action)} />
-                    )}
-                    <span className="font-mono text-caption text-fg-faint">
-                      {formatClock(new Date(event.occurred_at))}
+            {recentActivity(events).map((event) => {
+              const person = personOf(event.actor_user_id);
+              return (
+                <SummaryRow key={event.id}>
+                  {person ? (
+                    <Person
+                      person={person}
+                      size={28}
+                      sub={auditLabel(event.action)}
+                      className="min-w-0"
+                    />
+                  ) : event.actor_name ? (
+                    <span className="grid min-w-0 leading-tight">
+                      <span className="font-medium text-fg">{event.actor_name}</span>
+                      <small className="truncate text-caption text-fg-faint">
+                        {auditLabel(event.action)}
+                      </small>
                     </span>
-                  </SummaryRow>
-                );
-              })}
+                  ) : (
+                    <SystemActor size={28} sub={auditLabel(event.action)} />
+                  )}
+                  <span className="font-mono text-caption text-fg-faint">
+                    {formatClock(new Date(event.occurred_at))}
+                  </span>
+                </SummaryRow>
+              );
+            })}
           </div>
         </Zone>
       </div>

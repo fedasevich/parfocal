@@ -4,6 +4,8 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-02
 
+- PROTO-256 admin Overview Recent activity now shows the six newest events, newest first (the API lists the period oldest first, so the card used to show every event of the day from the oldest), via recentActivity in audit-model.ts with a unit test and an ordering spec. The Audit log link keeps the full list
+- PROTO-256 owner asked 2026-12-02 for the admin Overview Recent activity list to show fewer events, because it is too long to scroll
 - PROTO-256 Home quick actions now use auto-fill columns with a 9rem minimum, which fits all five in one row at a 1470px window (grid 826px, cards 157px, titles on one line) and wraps to two rows at 1200px
 - PROTO-256 owner asked 2026-12-02 for the Home quick actions to stay responsive but sit in one row on their Mac, squeezed in if that works
 - PROTO-258 Deployed v0.88.0 (Team and Review tasks search and filters, Dataset in the app shell, Dataset item only when a dataset exists) to app.parfocal.eu. Cost TODO.
