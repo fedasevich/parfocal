@@ -18,8 +18,8 @@ test("a remote participant opens one link in a fresh browser, reaches task 1 and
   const url = await page.getByTestId("study-join-link").inputValue();
   expect(url).toMatch(/\/study\/join#fake-P-LINK-/);
   await expect(
-    page.locator('[data-testid="study-remote-progress"][data-code="P-LINK"]'),
-  ).toHaveAttribute("data-kind", "waiting");
+    page.locator('[data-testid="study-participant-row"][data-code="P-LINK"]'),
+  ).toHaveAttribute("data-state", "link-waiting");
 
   const remote = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const participant = await remote.newPage();
@@ -44,8 +44,8 @@ test("a remote participant opens one link in a fresh browser, reaches task 1 and
     value: uploaded,
   });
   await page.reload();
-  const progress = page.locator('[data-testid="study-remote-progress"][data-code="P-LINK"]');
-  await expect(progress).toHaveAttribute("data-kind", "working");
+  const progress = page.locator('[data-testid="study-participant-row"][data-code="P-LINK"]');
+  await expect(progress).toHaveAttribute("data-state", "in-progress");
   await expect(progress).toContainText(`0 of ${round5Tasks.length} tasks done`);
 
   const second = await remote.newPage();

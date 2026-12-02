@@ -10,6 +10,7 @@ import {
   useSwitchWorkspace,
 } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
+import { Input } from "@parfocal/ui/components/input";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { okData } from "../screens/placeholder.tsx";
@@ -124,10 +125,7 @@ export function PrepareParticipant() {
 
   return (
     <section className="grid gap-3" aria-label={t`Prepare the participant`}>
-      <h2 className="font-semibold text-fg">
-        <Trans>Prepare the participant</Trans>
-      </h2>
-      <p className="text-body-sm text-fg-dim">
+      <p className="max-w-[80ch] text-body-sm text-fg-dim">
         <Trans>
           Type or accept the code the participant page shows. Preparing seeds a fresh project for
           that code, with you as its seat, and replaces an earlier one. If you are new to the study
@@ -138,25 +136,26 @@ export function PrepareParticipant() {
           own for the participant, who opens it in their own browser with no account.
         </Trans>
       </p>
-      <div className="flex flex-wrap gap-2">
-        <input
-          className="rounded border border-line bg-surf-field px-2 py-1 font-mono text-fg"
+      <div className="flex flex-wrap items-center gap-2">
+        <Input
+          className="w-36 font-mono"
           aria-label={t`Code to prepare`}
           value={code}
           onChange={(event) => setCode(event.target.value)}
           placeholder={t`P-ABCD`}
         />
-        <Button variant="primary" size="sm" disabled={!valid || busy} onClick={onPrepare}>
+        <Button variant="primary" disabled={!valid || busy} onClick={onPrepare}>
           <Trans>Prepare the participant</Trans>
         </Button>
-        <Button size="sm" disabled={busy} onClick={onLink}>
+        <Button disabled={busy} onClick={onLink}>
           <Trans>Make a join link</Trans>
         </Button>
-        <Button size="sm" disabled={!valid || busy} onClick={onRemove}>
+        <span className="grow" />
+        <Button variant="destructive" disabled={!valid || busy} onClick={onRemove}>
           <Trans>Remove the project</Trans>
         </Button>
       </div>
-      <p className="text-body-sm text-fg" data-testid="study-prepare-status" role="status">
+      <p className="min-h-5 text-body-sm text-fg" data-testid="study-prepare-status" role="status">
         {prepare.isPending ? (
           <Trans>Preparing {typed}. This takes up to a minute.</Trans>
         ) : linking.isPending ? (
@@ -186,8 +185,8 @@ export function PrepareParticipant() {
       </p>
       {link !== undefined ? (
         <div className="flex flex-wrap items-center gap-2">
-          <input
-            className="min-w-0 flex-1 rounded border border-line bg-surf-field px-2 py-1 font-mono text-body-sm text-fg"
+          <Input
+            className="min-w-0 flex-1 font-mono"
             aria-label={t`Join link for ${link.code}`}
             data-testid="study-join-link"
             readOnly

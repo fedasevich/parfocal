@@ -157,7 +157,7 @@ test("a session recorded in one browser uploads and replays with camera moves in
   await moderator.goto("/study/console");
   expect(await moderator.evaluate(() => localStorage.getItem("parfocal.study"))).toBeNull();
 
-  const result = moderator.getByTestId(`study-result-${code}`);
+  const result = moderator.locator(`[data-testid="study-participant-row"][data-code="${code}"]`);
   await expect(result).toBeVisible({ timeout: 30_000 });
   await expect(moderator.getByTestId("study-results-count")).toContainText(
     "1 sessions counted, 0 dry runs left out",
@@ -198,7 +198,7 @@ test("a session recorded in one browser uploads and replays with camera moves in
   await expect(moderator.getByTestId("study-results-count")).toContainText(
     "0 sessions counted, 1 dry runs left out",
   );
-  await expect(result).toHaveAttribute("data-dry-run", "true");
+  await expect(result).toHaveAttribute("data-state", "dry-run");
   await expect(moderator.getByTestId("study-results-tasks-row")).toHaveCount(0);
   expect(await downloadedCsv(moderator)).toHaveLength(1);
   await other.close();

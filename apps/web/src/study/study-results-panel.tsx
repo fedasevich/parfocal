@@ -1,12 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import {
-  getListStudySessionsQueryKey,
-  getStudyTrace,
-  useListStudySessions,
-  useMarkStudyDryRun,
-} from "@parfocal/api-client";
-import { useQueryClient } from "@tanstack/react-query";
-import { type ReactNode, useState } from "react";
+import { useListStudySessions } from "@parfocal/api-client";
+import { Button } from "@parfocal/ui/components/button";
+import type { ReactNode } from "react";
 import { okData, QueryState } from "../screens/placeholder.tsx";
 import { roundFourReported } from "./round-four.ts";
 import {
@@ -22,9 +17,6 @@ import {
   taskTable,
   thisRound,
 } from "./study-results.ts";
-import { gunzipBase64 } from "./study-upload.ts";
-import { ReplayPanel } from "./trace/replay-panel.tsx";
-import { mergeBatches, type TraceEvent } from "./trace/trace-model.ts";
 
 const dash = "-";
 
@@ -45,7 +37,6 @@ const save = (name: string, type: string, text: string) => {
 };
 
 const cell = "py-1.5 pr-3";
-const button = "rounded border border-line px-3 py-1 text-fg";
 
 function MetricTable(props: {
   rows: (MetricRow & { sus?: number | null })[];
@@ -280,110 +271,39 @@ function RoundCompare({ sessions }: { sessions: ServerSession[] }) {
   );
 }
 
-export function StudyResultsPanel({ titles }: { titles: Record<string, string> }) {
+export function StudyResultsPanel() {
   const { t } = useLingui();
   const listing = useListStudySessions();
-  const queryClient = useQueryClient();
-  const marking = useMarkStudyDryRun({
-    mutation: {
-      onSuccess: () => queryClient.invalidateQueries({ queryKey: getListStudySessionsQueryKey() }),
-    },
-  });
-  const [replay, setReplay] = useState<{ key: string; events: TraceEvent[] } | null>(null);
   const sessions = (okData(listing.data)?.sessions ?? []).map(fromServer);
   const included = sessions.filter((entry) => !entry.dryRun);
   const sus = susSummary(sessions);
   const notes = notesByTask(sessions);
   const finals = finalAnswers(sessions);
-  const replayTitles = {
-    ...titles,
-    ...Object.fromEntries(taskTable(sessions).map((row) => [row.key, row.label])),
-  };
-
-  const showReplay = async (key: string) => {
-    const trace = okData(await getStudyTrace(key));
-    const batches = await Promise.all(
-      (trace?.parts ?? []).map(async (part) => ({
-        sessionId: key,
-        index: part.seq,
-        events: (await gunzipBase64(part.events_gz)) as TraceEvent[],
-      })),
-    );
-    setReplay({ key, events: mergeBatches(batches) });
-  };
 
   return (
     <section className="grid gap-4" aria-label={t`Uploaded results`} data-testid="study-results">
-      <header className="flex flex-wrap items-center gap-2">
-        <h2 className="font-semibold text-fg">
-          <Trans>Uploaded results</Trans>
-        </h2>
+      <header className="flex flex-wrap items-center gap-3">
         <span className="text-body-sm text-fg-dim" data-testid="study-results-count">
           <Trans>
             {included.length} sessions counted, {sessions.length - included.length} dry runs left
             out
           </Trans>
         </span>
-        <button
-          type="button"
-          className={button}
+        <span className="grow" />
+        <Button
+          size="sm"
           onClick={() => save("study-results.json", "application/json", resultsJson(sessions))}
         >
           <Trans>Export JSON</Trans>
-        </button>
-        <button
-          type="button"
-          className={button}
+        </Button>
+        <Button
+          size="sm"
           onClick={() => save("study-attempts.csv", "text/csv", attemptsCsv(sessions))}
         >
           <Trans>Export CSV</Trans>
-        </button>
+        </Button>
       </header>
       <QueryState label={t`uploaded sessions`} isPending={listing.isPending} error={listing.error}>
-        <ul className="grid gap-1 text-body-sm" data-testid="study-results-sessions">
-          {sessions.map((entry) => (
-            <li
-              key={entry.key}
-              className="flex flex-wrap items-center gap-3"
-              data-testid={`study-result-${entry.participant}`}
-              data-dry-run={entry.dryRun}
-            >
-              <span className="font-mono text-fg">{entry.participant}</span>
-              <span className="text-fg-dim">
-                <Trans>
-                  Round {entry.round}, {entry.session?.tasks?.length ?? 0} tasks, {entry.traceParts}{" "}
-                  trace parts
-                </Trans>
-              </span>
-              <label className="flex items-center gap-1 text-fg">
-                <input
-                  type="checkbox"
-                  checked={entry.dryRun}
-                  disabled={marking.isPending}
-                  onChange={(event) =>
-                    marking.mutate({
-                      sessionKey: entry.key,
-                      data: { dry_run: event.target.checked },
-                    })
-                  }
-                />
-                <Trans>Dry run</Trans>
-              </label>
-              <button
-                type="button"
-                className="rounded border border-line px-2 py-0.5 text-fg"
-                disabled={entry.traceParts === 0}
-                onClick={() => void showReplay(entry.key)}
-              >
-                <Trans>Replay</Trans>
-              </button>
-            </li>
-          ))}
-        </ul>
-        {replay === null ? null : (
-          <ReplayPanel key={replay.key} events={replay.events} titles={replayTitles} />
-        )}
-
         <h3 className="font-semibold text-fg">
           <Trans>Per task</Trans>
         </h3>

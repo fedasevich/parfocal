@@ -62,6 +62,7 @@ export function createRecorder(options: {
   let lastFrame = 0;
   let dirty = false;
   let frameCount = 0;
+  let headSent = false;
   let observer: MutationObserver | undefined;
   let settleTimer: number | undefined;
   const lastCameras = new Map<string, CameraSample>();
@@ -77,6 +78,11 @@ export function createRecorder(options: {
     if (frame === undefined) return;
     frameCount += 1;
     lastFrame = now();
+    if (!headSent) {
+      const head = frames.captureHead(current);
+      headSent = head.length > 0;
+      if (headSent) emit({ t: lastFrame, k: "head", head });
+    }
     dirty = false;
     emit({ t: lastFrame, k: "frame", frame });
   };
@@ -88,6 +94,8 @@ export function createRecorder(options: {
     const navigation = win.performance.getEntriesByType("navigation")[0] as
       | PerformanceNavigationTiming
       | undefined;
+    const head = options.frames()?.captureHead(win.document) ?? [];
+    headSent = head.length > 0;
     emit({
       t: now(),
       k: "load",
@@ -95,7 +103,7 @@ export function createRecorder(options: {
       reload: navigation?.type === "reload",
       w: win.innerWidth,
       h: win.innerHeight,
-      head: options.frames()?.captureHead(win.document) ?? [],
+      head,
     });
     const doc = win.document;
     doc.addEventListener(
