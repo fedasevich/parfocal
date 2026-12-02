@@ -29,6 +29,7 @@ from parfocal_api.study_projects import (
     REQUESTED_BY,
     REVIEW_SLIDES,
     REVIEW_TASK,
+    SIGN_OUT_SLIDE,
     BadParticipantCodeError,
     StudyProject,
     remove_participant,
@@ -208,7 +209,11 @@ def test_a_participant_project_holds_a_review_a_queue_and_an_annotate_slide(
         (ANNOTATE_TASK, ANNOTATE_SLIDE),
         (CELL_TASK, CELL_SLIDE),
     }
-    assert not any(key == "seat" for _, _, key, *_ in state["decisions"])
+    seat_answers = [
+        (name, label, value) for name, label, key, _, value in state["decisions"] if key == "seat"
+    ]
+    assert seat_answers
+    assert set(seat_answers) == {(REVIEW_TASK, SIGN_OUT_SLIDE, "agree")}
     assert state["queue"]
     assert {why for *_, why in state["queue"]} >= {"outlines-differ"}
 
@@ -353,5 +358,5 @@ def test_the_web_finds_the_seeded_names() -> None:
     assert f'studyProjectPrefix = "{PROJECT_PREFIX}"' in source
     for name in (REVIEW_TASK, QUEUE_TASK, ANNOTATE_TASK, CELL_TASK):
         assert re.search(rf': "{re.escape(name)}",', source), name
-    for label in (REVIEW_SLIDES[0], QUEUE_SLIDES[0], ANNOTATE_SLIDE, CELL_SLIDE):
+    for label in (REVIEW_SLIDES[0], SIGN_OUT_SLIDE, QUEUE_SLIDES[0], ANNOTATE_SLIDE, CELL_SLIDE):
         assert re.search(rf': "{re.escape(label)}",', source), label

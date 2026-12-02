@@ -71,7 +71,7 @@ type StoredSession = {
 test("a participant runs consent, two tasks with SEQ and notes, a give-up and the final block with a Back that changes a SUS answer", async ({
   page,
 }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(300_000);
   await page.goto("/study/console");
   await page.getByLabel("Task set JSON").fill(JSON.stringify(tasks));
   await page.getByRole("button", { name: "Save tasks" }).click();
@@ -103,7 +103,7 @@ test("a participant runs consent, two tasks with SEQ and notes, a give-up and th
   await startTask(page);
   await expect(page).toHaveURL(/\/my-work$/);
   await expect(page.getByRole("button", { name: "I can't find it" })).toBeVisible({
-    timeout: 30_000,
+    timeout: 100_000,
   });
   await page.getByRole("button", { name: "I can't find it" }).click();
   await expect(page.getByRole("dialog", { name: "What got in the way?" })).toBeVisible();
@@ -178,7 +178,7 @@ test("a participant runs consent, two tasks with SEQ and notes, a give-up and th
     recommend: "recommend 6",
   });
   expect(session?.tasks[2]?.reason).toBe("where-to-look");
-  expect(session?.tasks[2]?.durationMs).toBeGreaterThanOrEqual(20_000);
+  expect(session?.tasks[2]?.durationMs).toBeGreaterThanOrEqual(90_000);
   expect(session?.final.sus).toEqual([5, 4, 4, 4, 4, 4, 4, 4, 4, 4]);
   expect(session?.final.susScore).toBe(52.5);
   expect(session?.final.open).toEqual({

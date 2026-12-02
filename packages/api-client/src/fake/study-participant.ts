@@ -1,4 +1,4 @@
-import type { Project, ReviewTask, SlideRow } from "../generated/api.ts";
+import type { Project, ReviewTask, Scope, SlideRow } from "../generated/api.ts";
 import { uuid } from "./scenario.ts";
 
 export const fakeParticipantCode = "P-FAKE";
@@ -11,6 +11,7 @@ const annotateTaskId = uuid(7, 21);
 const reviewSlideId = uuid(5, 1);
 const cellSlideId = uuid(5, 1);
 const annotateSlideId = uuid(5, 5);
+export const fakeSignOutSlideId = uuid(5, 2);
 export const fakeParticipantCaseLabel = "S26-04812";
 
 const taskNames: [string, string][] = [
@@ -22,6 +23,7 @@ const taskNames: [string, string][] = [
 
 const slideLabels: [string, string][] = [
   ["Study review 1", reviewSlideId],
+  ["Study review 2", fakeSignOutSlideId],
   ["Study queue 1", cellSlideId],
   ["Study cells", cellSlideId],
   ["Study annotate", annotateSlideId],
@@ -96,6 +98,14 @@ export function withParticipantSlides(
   if (!fakeParticipantActive()) return rows;
   return [...rows, ...slideLabels.map(([label, id]) => ({ ...rowOf(id), label }))];
 }
+
+export const participantScopes = (taskId: string, scopes: Scope[]): Scope[] =>
+  fakeParticipantActive() && taskId === reviewTaskId
+    ? [...scopes, { kind: "random-cells", count: 12 }]
+    : scopes;
+
+export const participantSignsOut = (taskId: string, slideId: string): boolean =>
+  fakeParticipantActive() && taskId === reviewTaskId && slideId === fakeSignOutSlideId;
 
 export const participantRequester = (caseLabel: string): string | null =>
   fakeParticipantActive() && caseLabel === fakeParticipantCaseLabel

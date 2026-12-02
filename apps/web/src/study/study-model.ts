@@ -10,16 +10,24 @@ const validPattern = (pattern: string) => {
   }
 };
 
+const growsSchema = z.object({
+  selector: z.string().min(1),
+  attribute: z.string().min(1),
+  by: z.number().int().positive(),
+});
+
 export const taskCheckSchema = z
   .object({
     path: z.string().min(1).refine(validPattern, { message: "check.path is not a valid pattern" }),
     selector: z.string().min(1),
     text: z.string().min(1).refine(validPattern, { message: "check.text is not a valid pattern" }),
     minCount: z.number().int().positive(),
+    grows: growsSchema,
+    camera: z.literal("peek-and-return"),
   })
   .partial()
-  .refine((check) => check.path ?? check.selector ?? check.text, {
-    message: "A check needs a path, a selector or a text",
+  .refine((check) => check.path ?? check.selector ?? check.text ?? check.grows ?? check.camera, {
+    message: "A check needs a path, a selector, a text, a growing count or a camera rule",
   });
 
 export type TaskCheck = z.infer<typeof taskCheckSchema>;
@@ -45,6 +53,7 @@ export const studyTaskSchema = z.object({
   firstClick: z.string().min(1).optional(),
   check: taskCheckSchema.optional(),
   guard: taskGuardSchema.optional(),
+  map: z.literal("always").optional(),
 });
 
 export type StudyTask = z.infer<typeof studyTaskSchema>;
@@ -243,6 +252,8 @@ const studyCellGuard: TaskGuard = {
   stayOn: ["^/projects/{studyProject}/slides/{cellSlide}(/|$)"],
   where: "This task happens on the slide's cell findings screen. Stay on it until you are done.",
 };
+const stageObjects = '[data-testid="stage-review-objects"]';
+const decisionsShown = `${stageObjects}[data-decisions-ready="true"]`;
 const reviewSlideGuard: TaskGuard = {
   stayOn: ["^/projects/{studyProject}/slides/{reviewSlide}(/|$)"],
   where:
@@ -271,6 +282,7 @@ export const round5Tasks: StudyTask[] = [
     instruction:
       "The AI is unsure about some cells on this slide. Go to the place where it is the least sure.",
     startPath: cellOnStudySlide,
+    check: { selector: `${stageObjects}[data-least-sure="reached"]` },
     guard: studyCellGuard,
   },
   {
@@ -279,6 +291,7 @@ export const round5Tasks: StudyTask[] = [
     instruction:
       "The AI was unsure about some of the cells in this place. Give your answer for at least 4 of them. Any answer is fine.",
     startPath: cellOnStudySlide,
+    check: { grows: { selector: decisionsShown, attribute: "data-answered-cells", by: 4 } },
     guard: studyCellGuard,
   },
   {
@@ -287,9 +300,7 @@ export const round5Tasks: StudyTask[] = [
     instruction:
       "Find a cell the AI calls a tumor cell that you think is an immune cell. Change its type to immune.",
     startPath: cellOnStudySlide,
-    check: {
-      selector: '[data-testid="stage-review-objects"]:not([data-retyped-immune="0"])',
-    },
+    check: { grows: { selector: decisionsShown, attribute: "data-retyped-immune", by: 1 } },
     guard: studyCellGuard,
   },
   {
@@ -297,8 +308,10 @@ export const round5Tasks: StudyTask[] = [
     title: "Look at the whole slide",
     instruction:
       "Quickly bring up a view of the entire tissue scan, then get back to the close-up you were looking at.",
-    startPath: reviewOnStudySlide,
+    startPath: `${reviewOnStudySlide}&object=T1`,
+    check: { camera: "peek-and-return" },
     guard: reviewSlideGuard,
+    map: "always",
   },
   {
     id: "compare",
@@ -319,7 +332,8 @@ export const round5Tasks: StudyTask[] = [
     id: "sign-out",
     title: "Finish the review",
     instruction: "You have finished reviewing this slide. Submit your review.",
-    startPath: reviewOnStudySlide,
+    startPath: "/projects/{studyProject}/slides/{signOutSlide}?task={reviewTask}",
+    check: { selector: '[data-testid="top-submit"][data-submitted="true"]' },
   },
   {
     id: "queue-decision",
@@ -327,12 +341,18 @@ export const round5Tasks: StudyTask[] = [
     instruction:
       "Two reviewers disagree about some slides. Open the first one and give your decision.",
     startPath: "/tasks/{queueTask}/disagreements",
+    check: { selector: '[data-testid="queue-body"][data-resolved-slides~="{queueSlide}"]' },
   },
   {
     id: "annotate-area",
     title: "Outline a tumor area",
-    instruction: "Draw an outline around one area of tumor on this slide and save it.",
+    instruction:
+      "Tumor shows on this slide as dark purple patches where the cells are packed tightly together. Draw a closed line all the way around one such patch, ending where you started, and make sure it is saved.",
     startPath: "/projects/{studyProject}/slides/{annotateSlide}/annotate-task?task={annotateTask}",
+    check: {
+      selector:
+        '[data-testid="slide-stage"][data-save-state="saved"][data-unsaved="0"]:has([data-testid="polygon-shape"])',
+    },
   },
 ];
 
@@ -383,13 +403,87 @@ export function resolveGuard(
 export const isBlocked = (guard: ActiveGuard, pathname: string): boolean =>
   !guard.stayOn.some((pattern) => new RegExp(pattern).test(pathname));
 
+export type CheckCamera = {
+  x: number;
+  y: number;
+  zoom: number;
+  w: number;
+  h: number;
+  vw: number;
+  vh: number;
+};
+
 export type PageProbe = {
   url: string;
   count: (selector: string) => number;
   text: () => string;
+  attribute?: (selector: string, name: string) => string | null;
+  camera?: () => CheckCamera | undefined;
 };
 
-export function checkMet(task: StudyTask, context: StudyContext, page: PageProbe): boolean {
+export type CheckMemory = {
+  baseline?: number | undefined;
+  closeUp?: CheckCamera | undefined;
+  lastCamera?: CheckCamera | undefined;
+  peeked?: boolean | undefined;
+};
+
+export const peekSelector = '[data-testid="viewed-peek"]';
+
+const fitScale = (camera: CheckCamera) =>
+  Math.min(camera.vw / Math.max(camera.w, 1), camera.vh / Math.max(camera.h, 1));
+
+export const showsWholeSlide = (camera: CheckCamera): boolean =>
+  2 ** camera.zoom <= fitScale(camera) * 1.5;
+
+export const isCloseUp = (camera: CheckCamera): boolean =>
+  camera.vw > 0 && 2 ** camera.zoom >= fitScale(camera) * 2;
+
+const sameCamera = (a: CheckCamera | undefined, b: CheckCamera) =>
+  a !== undefined && a.x === b.x && a.y === b.y && a.zoom === b.zoom;
+
+export function backAtCloseUp(start: CheckCamera, now: CheckCamera): boolean {
+  if (Math.abs(now.zoom - start.zoom) > 1) return false;
+  const reach = start.vw / 2 ** start.zoom / 2;
+  return Math.hypot(now.x - start.x, now.y - start.y) <= reach;
+}
+
+function peekedAndBack(page: PageProbe, memory: CheckMemory): boolean {
+  const camera = page.camera?.();
+  if (camera === undefined) return false;
+  if (!memory.peeked) {
+    if (isCloseUp(camera) && sameCamera(memory.lastCamera, camera)) memory.closeUp = camera;
+    memory.lastCamera = camera;
+    memory.peeked =
+      memory.closeUp !== undefined && (showsWholeSlide(camera) || page.count(peekSelector) > 0);
+    return false;
+  }
+  if (memory.closeUp === undefined) return false;
+  return page.count(peekSelector) === 0 && backAtCloseUp(memory.closeUp, camera);
+}
+
+function grown(
+  grows: { selector: string; attribute: string; by: number },
+  page: PageProbe,
+  memory: CheckMemory,
+): boolean {
+  const raw = page.attribute?.(grows.selector, grows.attribute) ?? null;
+  if (raw === null) return false;
+  const value = Number(raw);
+  if (!Number.isFinite(value)) return false;
+  if (memory.baseline === undefined) {
+    memory.baseline = value;
+    return false;
+  }
+  return value >= memory.baseline + grows.by;
+}
+
+export function checkMet(
+  task: StudyTask,
+  context: StudyContext,
+  page: PageProbe,
+  memory: CheckMemory = {},
+): boolean {
   const { check } = task;
   if (check === undefined) return false;
   const minCount = check.minCount ?? 1;
@@ -398,8 +492,10 @@ export function checkMet(task: StudyTask, context: StudyContext, page: PageProbe
     if (path === undefined || !new RegExp(path).test(page.url)) return false;
   }
   if (check.selector !== undefined) {
+    const selector = fillTokens(check.selector, task, context);
+    if (selector === undefined) return false;
     try {
-      if (page.count(check.selector) < minCount) return false;
+      if (page.count(selector) < minCount) return false;
     } catch {
       return false;
     }
@@ -408,6 +504,8 @@ export function checkMet(task: StudyTask, context: StudyContext, page: PageProbe
     const matches = page.text().match(new RegExp(check.text, "g"))?.length ?? 0;
     if (matches < minCount) return false;
   }
+  if (check.grows !== undefined && !grown(check.grows, page, memory)) return false;
+  if (check.camera === "peek-and-return" && !peekedAndBack(page, memory)) return false;
   return true;
 }
 

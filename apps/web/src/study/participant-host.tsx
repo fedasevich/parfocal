@@ -7,11 +7,13 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { type ParticipantRun, useParticipantRun, writeRun } from "./participant-run.ts";
 import { useStudyContext } from "./study-context.ts";
-import { giveUpAfterMs, giveUpReasonKeys, giveUpReasons } from "./study-copy.ts";
+import { doneAfterMs, giveUpAfterMs, giveUpReasonKeys, giveUpReasons } from "./study-copy.ts";
 import {
   blockedCount,
+  type CheckMemory,
   checkMet,
   type PageProbe,
+  peekSelector,
   recordBlock,
   recordTask,
   resolveGuard,
@@ -26,6 +28,7 @@ import {
   writeGuard,
 } from "./study-storage.ts";
 import { startStudyUpload, uploadingSink } from "./study-upload.ts";
+import { showStudyMap } from "./study-window.ts";
 import { startTaskMeter, studyUiAttribute, type TaskMeter } from "./task-metrics.ts";
 import { readStageCameras } from "./trace/stage-cameras.ts";
 import { createRecorder, type FrameTools, type Recorder } from "./trace/trace-recorder.ts";
@@ -47,7 +50,19 @@ const appProbe = (): PageProbe => ({
       .filter(outsideStudy)
       .map((element) => element.innerText)
       .join("\n"),
+  attribute: (selector, name) =>
+    [...document.querySelectorAll(selector)].find(outsideStudy)?.getAttribute(name) ?? null,
+  camera: () => readStageCameras()[0],
 });
+
+const checkPhase = (memory: CheckMemory) =>
+  [
+    memory.baseline === undefined ? "" : `baseline ${memory.baseline}`,
+    memory.closeUp === undefined ? "" : "close-up",
+    memory.peeked ? "peeked" : "",
+  ]
+    .filter((part) => part !== "")
+    .join(", ");
 
 const drainBlocks = () => {
   const entries = readBlockLog();
@@ -132,6 +147,9 @@ function TaskBar({
   const meter = useRef<TaskMeter | null>(null);
   const ended = useRef(false);
   const [canGiveUp, setCanGiveUp] = useState(() => stamp() - startedAt >= giveUpAfterMs);
+  const [canSayDone, setCanSayDone] = useState(() => stamp() - startedAt >= doneAfterMs);
+  const memory = useRef<CheckMemory>({});
+  const bar = useRef<HTMLElement | null>(null);
   const [giveUpAt, setGiveUpAt] = useState<number | null>(null);
   const [reason, setReason] = useState<string>("");
   const guard = task === undefined ? undefined : resolveGuard(task, sessionId, context);
@@ -151,6 +169,24 @@ function TaskBar({
       meter.current = null;
     };
   }, [taskId, firstClick, recorder]);
+
+  const watchesPeek = task?.check?.camera === "peek-and-return";
+  useEffect(() => {
+    if (!watchesPeek) return;
+    const observer = new MutationObserver(() => {
+      if (memory.current.closeUp !== undefined && document.querySelector(peekSelector) !== null) {
+        memory.current.peeked = true;
+      }
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [watchesPeek]);
+
+  const showMap = task?.map === "always";
+  useEffect(() => {
+    showStudyMap(showMap);
+    return () => showStudyMap(false);
+  }, [showMap]);
 
   useEffect(() => {
     writeGuard(guardKey === "" ? undefined : (JSON.parse(guardKey) as typeof guard));
@@ -211,9 +247,12 @@ function TaskBar({
     const timer = window.setInterval(() => {
       drainBlocks();
       if (stamp() - startedAt >= giveUpAfterMs) setCanGiveUp(true);
+      if (stamp() - startedAt >= doneAfterMs) setCanSayDone(true);
       if (task?.check === undefined || giveUpAt !== null) return;
       if (window.location.pathname === "/study") return;
-      if (checkMet(task, context, appProbe())) finish(true, stamp(), null);
+      const met = checkMet(task, context, appProbe(), memory.current);
+      bar.current?.setAttribute("data-check", checkPhase(memory.current));
+      if (met) finish(true, stamp(), null);
     }, 500);
     return () => window.clearInterval(timer);
   });
@@ -236,6 +275,7 @@ function TaskBar({
             aria-label={t`Study task`}
             className="pointer-events-auto flex max-w-3xl items-center gap-3 rounded-[14px] border border-line bg-surf-panel px-4 py-2.5 shadow-pop"
             data-testid="study-task-bar"
+            ref={bar}
           >
             <span className="shrink-0 text-caption font-semibold text-accent">
               <Trans>
@@ -245,7 +285,7 @@ function TaskBar({
             <p className="min-w-0 text-body text-fg" data-testid="study-goal">
               {task.instruction}
             </p>
-            {task.check === undefined ? (
+            {task.check === undefined && canSayDone ? (
               <Button variant="primary" size="sm" onClick={() => finish(true, stamp(), null)}>
                 <Trans>I'm done</Trans>
               </Button>

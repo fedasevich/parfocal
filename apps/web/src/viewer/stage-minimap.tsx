@@ -41,6 +41,7 @@ import {
   useMinimapCorner,
 } from "../screens/viewer-tools/use-minimap-corner.ts";
 import { useResolvedSettings } from "../shell/resolved-settings.ts";
+import { studyMapAlways } from "../study/study-window.ts";
 import type { ViewerModule } from "./magnification-control.tsx";
 import { viewportRect } from "./stage-geometry.ts";
 import type { StageSession } from "./stage-inspector.tsx";
@@ -332,7 +333,8 @@ export function StageMinimap({
   ...view
 }: StageMinimapProps) {
   const image = useMinimapImage(slideId, overview);
-  const setting = useResolvedSettings()?.minimap ?? "useful";
+  const chosenSetting = useResolvedSettings()?.minimap ?? "useful";
+  const setting = studyMapAlways() ? "always" : chosenSetting;
   const [choice, setChoice] = useMinimapCorner(surface);
   const progress = useReviewProgress(review, slideId);
   return (

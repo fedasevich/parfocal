@@ -5,7 +5,7 @@ from dataclasses import asdict, dataclass
 from typing import Any
 
 from fastapi import Response
-from sqlalchemy import func, select, update
+from sqlalchemy import func, insert, select, update
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.audit import actor_of
@@ -57,12 +57,16 @@ from parfocal_api.tables import (
     DecisionValue,
     PrivacyMode,
     ProjectRole,
+    ResultObjectKind,
     ResultSource,
     Role,
     TaskKind,
     TaskScope,
     memberships,
     projects,
+    result_objects,
+    review_decisions,
+    review_task_slides,
     review_tasks,
     tenants,
     users,
@@ -78,6 +82,7 @@ REVIEW_TASK = "Study review"
 QUEUE_TASK = "Study disagreement queue"
 ANNOTATE_TASK = "Study annotation"
 REVIEW_SLIDES = ("Study review 1", "Study review 2")
+SIGN_OUT_SLIDE = REVIEW_SLIDES[1]
 QUEUE_SLIDES = ("Study queue 1", "Study queue 2")
 ANNOTATE_SLIDE = "Study annotate"
 CASE_LABEL = "Study case"
@@ -359,6 +364,47 @@ async def cell_pick(store: ObjectStore, pool: SamplePool) -> PoolSlide:
     return pool.next()
 
 
+async def answer_every_region(
+    connection: AsyncConnection,
+    tenant_id: uuid.UUID,
+    project_id: uuid.UUID,
+    task_id: uuid.UUID,
+    slide_id: uuid.UUID,
+    user_id: uuid.UUID,
+) -> None:
+    numbers = await connection.scalars(
+        select(result_objects.c.number)
+        .join(
+            review_task_slides,
+            review_task_slides.c.result_set_id == result_objects.c.result_set_id,
+        )
+        .where(
+            review_task_slides.c.task_id == task_id,
+            review_task_slides.c.slide_id == slide_id,
+            result_objects.c.kind == ResultObjectKind.REGION,
+        )
+        .order_by(result_objects.c.number)
+    )
+    rows: list[dict[str, object]] = [
+        {
+            "tenant_id": tenant_id,
+            "project_id": project_id,
+            "task_id": task_id,
+            "slide_id": slide_id,
+            "user_id": user_id,
+            "kind": "region",
+            "number": number,
+            "value": DecisionValue.AGREE,
+            "style": DecisionStyle.AGREE,
+            "answer": DecisionValue.AGREE,
+            "reasons": list[str](),
+        }
+        for number in numbers
+    ]
+    if rows:
+        await connection.execute(insert(review_decisions), rows)
+
+
 async def study_case(
     connection: AsyncConnection, creator: MemberPrincipal, project_id: uuid.UUID
 ) -> uuid.UUID:
@@ -440,6 +486,10 @@ async def seed_study_project(
     )
     await fixed_order(connection, results, queue_id, queued)
     await fixed_order(connection, results, review_id, reviewed)
+    sign_out_slide = list(reviewed)[REVIEW_SLIDES.index(SIGN_OUT_SLIDE)]
+    await answer_every_region(
+        connection, seeded.tenant_id, project.id, review_id, sign_out_slide, seat_id
+    )
     annotated = await add_slide(
         connection, seeded, project.id, ANNOTATE_SLIDE, sample_facts(pool.next().stored)
     )

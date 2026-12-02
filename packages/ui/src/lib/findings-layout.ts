@@ -17,6 +17,7 @@ export type FindingsZone = {
   cells: number;
   unsure: number;
   open: number;
+  certainty?: number | undefined;
 };
 
 export type FindingsSelection =
@@ -78,6 +79,7 @@ export function zonesMostUnsureFirst<Zone extends FindingsZone>(zones: readonly 
     .sort(
       (a, b) =>
         unsureShare(b.zone) - unsureShare(a.zone) ||
+        (a.zone.certainty ?? 1) - (b.zone.certainty ?? 1) ||
         b.zone.unsure - a.zone.unsure ||
         a.index - b.index,
     )
@@ -88,6 +90,10 @@ const cellWord = (count: number) => `${count} ${count === 1 ? "cell" : "cells"}`
 
 export function zoneNumbers(zone: FindingsZone): string {
   const share = Math.round(unsureShare(zone) * 100);
+  if (zone.certainty !== undefined) {
+    const sure = Math.round(zone.certainty * 100);
+    return `${cellWord(zone.cells)}, the AI is ${sure}% sure on average, ${zone.open} open`;
+  }
   return `${zone.unsure} unsure of ${cellWord(zone.cells)} (${share}%), ${zone.open} open`;
 }
 

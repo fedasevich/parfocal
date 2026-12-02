@@ -9,6 +9,7 @@ export const studyTaskNames = {
 
 export const studySlideLabels = {
   review: "Study review 1",
+  signOut: "Study review 2",
   queue: "Study queue 1",
   annotate: "Study annotate",
   cells: "Study cells",
@@ -18,6 +19,7 @@ export type ParticipantProject = {
   projectId: string;
   reviewTask: string;
   reviewSlide: string;
+  signOutSlide: string;
   queueTask: string;
   queueSlide: string;
   annotateTask: string;
@@ -70,6 +72,7 @@ export function participantProjectOf(
     projectId: project.id,
     reviewTask,
     reviewSlide,
+    signOutSlide: slide(studySlideLabels.signOut) ?? reviewSlide,
     queueTask,
     queueSlide,
     annotateTask,
@@ -88,6 +91,7 @@ export const participantTokens = (
         studyProject: participant.projectId,
         reviewTask: participant.reviewTask,
         reviewSlide: participant.reviewSlide,
+        signOutSlide: participant.signOutSlide,
         queueTask: participant.queueTask,
         queueSlide: participant.queueSlide,
         annotateTask: participant.annotateTask,

@@ -71,3 +71,52 @@ test("pressing the Immune key with the type bar hidden completes the change-type
   await page.keyboard.press("3");
   await complete(page);
 });
+
+test("an Immune answer in the check-cells task does not end the change-type task at its start", async ({
+  page,
+}) => {
+  test.setTimeout(180_000);
+  const checkIndex = round5Tasks.findIndex((task) => task.id === "check-cells");
+  await presetRun(page, "P-FAKE");
+  await page.goto("/study");
+  await page.getByRole("button", { name: "I agree and start" }).click();
+  await page.evaluate((index) => {
+    const key = "parfocal.study.run";
+    const run = JSON.parse(window.sessionStorage.getItem(key) ?? "{}") as Record<string, unknown>;
+    window.sessionStorage.setItem(key, JSON.stringify({ ...run, index }));
+  }, checkIndex);
+  await page.reload();
+  await page.getByRole("button", { name: "Start task", exact: true }).click({ timeout: 15_000 });
+  await expect(page.getByTestId("slide-stage").first()).toHaveAttribute("data-state", "ready", {
+    timeout: 45_000,
+  });
+  await page.getByTestId("stage-inspector").getByRole("tab", { name: "Objects" }).click();
+  const card = page.getByTestId("object-foot");
+  const rows = page.locator('[data-slot="findings-zones"] li');
+  for (const [index, type] of [/Immune/, /Agree/, /Agree/, /Agree/].entries()) {
+    await rows
+      .filter({ hasNotText: / 0 open$/ })
+      .first()
+      .getByRole("button")
+      .click();
+    await expect(card).toHaveAttribute("data-object", /\S/);
+    await page.getByTestId("cell-type-bar").getByRole("button", { name: type }).click();
+    if (index < 3) await card.getByRole("button", { name: "Close" }).click();
+  }
+  await expect(page.getByTestId("study-task-done")).toBeVisible({ timeout: 15_000 });
+  await page
+    .getByRole("radiogroup", { name: "Overall, how difficult or easy was this task to complete?" })
+    .getByRole("radio", { name: "5" })
+    .click();
+  await page.getByRole("button", { name: "Next task" }).click();
+  await expect(page.getByTestId("study-goal-big")).toHaveText(instruction);
+  await page.getByRole("button", { name: "Start task", exact: true }).click({ timeout: 15_000 });
+  await expect(page.getByTestId("stage-review-objects")).toHaveAttribute(
+    "data-retyped-immune",
+    /[1-9]/,
+    { timeout: 45_000 },
+  );
+  await page.waitForTimeout(3_000);
+  await expect(page.getByTestId("study-goal")).toHaveText(instruction);
+  await expect(page.getByTestId("study-task-done")).toHaveCount(0);
+});

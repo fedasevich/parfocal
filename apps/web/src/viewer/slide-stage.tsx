@@ -728,6 +728,7 @@ function OpenedSlide({
                   }
                   data-annotations={saved.loaded ? "loaded" : "loading"}
                   data-save-state={saved.saveState}
+                  data-unsaved={saved.unsaved}
                   data-coverage={coverage?.loaded ? "loaded" : "loading"}
                   data-coverage-percent={coverage?.percent}
                   data-coverage-seen={coverage?.share.seen}
