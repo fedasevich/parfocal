@@ -4,6 +4,8 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-02
 
+- PROTO-256 Home quick actions now use auto-fill columns with a 9rem minimum, which fits all five in one row at a 1470px window (grid 826px, cards 157px, titles on one line) and wraps to two rows at 1200px
+- PROTO-256 owner asked 2026-12-02 for the Home quick actions to stay responsive but sit in one row on their Mac, squeezed in if that works
 - PROTO-258 Deployed v0.88.0 (Team and Review tasks search and filters, Dataset in the app shell, Dataset item only when a dataset exists) to app.parfocal.eu. Cost TODO.
 - PROTO-258 Team People tab gained a search box (people, task codes, task and project names, accent-insensitive), status chips with counts kept in the URL as status, and a sort select (needs attention first, most slides left, name). The project Review tasks tab gained the same search over task code, name and reviewer names, status chips with counts, a Kind filter when review and annotate tasks mix, a sort select (task number, due soonest, newest) and a no-match row. Person names now truncate with an ellipsis, which fixes names running under the progress bars in task rows.
 - PROTO-257 Dataset page now sits in the app shell (top bar and sidebar), the current step marker is a neutral outline instead of pale blue, the Freeze step is one row with a one-line note and the button, and a task row's menu shows Dataset only for annotate tasks or signed-off review tasks. The fake API refuses a dataset for signed-off review tasks such as RT-09 because it only counts slide sign offs, so the Freeze row was not seen on the fake data.

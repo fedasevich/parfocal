@@ -219,7 +219,7 @@ function QuickActions({
       : []),
   ];
   return (
-    <div className="grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-2.5">
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-2.5">
       {actions.map((action) => (
         <button
           key={action.title}
