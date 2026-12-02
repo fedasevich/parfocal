@@ -147,7 +147,7 @@ test("a nudge and a reassign from Team are stored", realTags(area.team), async (
   const myId = (await ok<{ user_id: string }>(page, "GET", "/api/me")).user_id;
   const open = (await team(page)).open;
   const pick = open
-    .flatMap((task) => task.reviewers.map((row, index) => ({ task, row, index })))
+    .flatMap((task) => task.reviewers.map((row) => ({ task, row })))
     .find(
       ({ row }) =>
         row.user_id !== myId &&
@@ -157,10 +157,9 @@ test("a nudge and a reassign from Team are stored", realTags(area.team), async (
     );
   test.skip(pick === undefined, "No open task has a reviewer to nudge");
   if (pick === undefined) return;
-  const { task, row, index } = pick;
-  await page.goto(`/team?project=${task.project.id}`);
-  const block = page.getByRole("region", { name: `${task.code} · ${task.name}` });
-  const reviewerRow = block.locator('[data-slot="reviewer-row"]').nth(index);
+  const { task, row } = pick;
+  await page.goto(`/team?project=${task.project.id}&task=${task.id}&focus=${row.user_id}`);
+  const reviewerRow = page.getByRole("region", { name: `${task.code} · ${task.name}` });
   await reviewerRow.getByRole("button", { name: "Nudge" }).click();
   const nudge = page.getByRole("dialog", { name: "Nudge" });
   const sent = posted(page, new RegExp(`/api/review-tasks/${task.id}/nudges$`), "POST");

@@ -1,17 +1,29 @@
 import { expect, type Page, test } from "./a11y.ts";
 
-const task = (page: Page, code: string) =>
-  page.getByRole("region", { name: new RegExp(`^${code} · `) });
+const person = (page: Page, name: string) => page.getByRole("region", { name, exact: true });
 
 const row = (page: Page, code: string, name: string) =>
-  task(page, code).locator('[data-slot="reviewer-row"]').filter({ hasText: name });
+  person(page, name).getByRole("region", { name: new RegExp(`^${code} · `) });
+
+const openTasks = async (page: Page, name: string) => {
+  const toggle = person(page, name).getByRole("button", { name: /tasks?$/ });
+  await expect(toggle).toBeVisible();
+  if ((await toggle.getAttribute("aria-expanded")) === "false") await toggle.click();
+};
+
+const openAll = async (page: Page) => {
+  await expect(page.locator('[data-slot="person-block"]').first()).toBeVisible();
+  const closed = page
+    .locator('[data-slot="person-block"]')
+    .getByRole("button", { expanded: false, name: /tasks?$/ });
+  while ((await closed.count()) > 0) await closed.first().click();
+};
 
 const toast = (page: Page) => page.locator('[data-slot="toast"]');
 
 test("every Team scene opens on fake data as Daniel Hruška", async ({ page }) => {
   const scenes: { scene: string; shows: string; dialog?: string }[] = [
     { scene: "open", shows: "2 open tasks · 1 reviewer behind" },
-    { scene: "done", shows: "Signed off 14 Oct" },
     { scene: "nudge", shows: "4 of 12 slides done", dialog: "Nudge" },
     { scene: "reassign", shows: "The 8 slides not started", dialog: "Reassign slides" },
     { scene: "sent", shows: "3 open tasks" },
@@ -29,6 +41,7 @@ test("every Team scene opens on fake data as Daniel Hruška", async ({ page }) =
     await expect(
       page.getByRole("heading", { name: "Team", exact: true, includeHidden: true }),
     ).toBeVisible();
+    await openAll(page);
     await expect(page.getByText(shows).first()).toBeVisible();
     if (dialog) await expect(page.getByRole("dialog", { name: dialog })).toBeVisible();
     await expect(page.getByTestId("fake-data-badge")).toContainText("Daniel Hruška");
@@ -37,17 +50,19 @@ test("every Team scene opens on fake data as Daniel Hruška", async ({ page }) =
 
 test("the scenes set their state like the mock", async ({ page }) => {
   await page.goto("/team?scene=sent");
-  await expect(task(page, "RT-16")).toHaveAttribute("data-highlight", "true");
+  await expect(row(page, "RT-16", "Lenka Malá")).toHaveAttribute("data-highlight", "true");
   await expect(row(page, "RT-16", "Lenka Malá")).toContainText("told just now");
 
   await page.goto("/team?scene=signoff");
   await expect(row(page, "RT-14", "Simona Marková")).toHaveAttribute("data-highlight", "true");
 
   await page.goto("/team?scene=overdue");
+  await openAll(page);
   await expect(row(page, "RT-14", "Lenka Malá")).toContainText("Behind");
   await expect(page.getByText("2 reviewers behind · 1 overdue")).toBeVisible();
 
   await page.goto("/team?scene=away");
+  await openAll(page);
   const anna = row(page, "RT-15", "Anna Kopecká");
   await expect(anna).toContainText("until Mon 19 Oct");
   await expect(anna.getByRole("button", { name: "Nudge" })).toHaveCount(0);
@@ -58,11 +73,11 @@ test("the scenes set their state like the mock", async ({ page }) => {
   await expect(dialog.getByRole("button", { name: /Reassign 12 slides/ })).toBeEnabled();
 });
 
-test("the reviewer rows show every status word", async ({ page }) => {
+test("the person blocks show every status word", async ({ page }) => {
   const words = ["On track", "Behind", "Not started", "Away", "Done"];
   const seen = new Set<string>();
   const collect = async () => {
-    const rows = page.locator('[data-slot="reviewer-row"]');
+    const rows = page.locator('[data-slot="person-task-line"]');
     await expect(rows.first()).toBeVisible();
     for (const text of await rows.allInnerTexts()) {
       for (const word of words) if (text.includes(word)) seen.add(word);
@@ -70,20 +85,40 @@ test("the reviewer rows show every status word", async ({ page }) => {
   };
   for (const scene of ["away", "sent", "overdue", "open"]) {
     await page.goto(`/team?scene=${scene}`);
+    await openAll(page);
     await collect();
   }
+  await page.goto("/team");
+  await openTasks(page, "Simona Marková");
   await row(page, "RT-14", "Simona Marková").getByRole("button", { name: "Reassign" }).click();
   const dialog = page.getByRole("dialog", { name: "Reassign slides" });
   await dialog.getByRole("combobox", { name: "To" }).fill("Jan");
   await dialog.getByRole("option", { name: /Jan Růžička/ }).click();
   await dialog.getByRole("button", { name: /Reassign 8 slides/ }).click();
   await expect(row(page, "RT-14", "Simona Marková")).toContainText("all 4 submitted");
+  await openAll(page);
   await collect();
   expect([...seen].sort()).toEqual([...words].sort());
 });
 
+test("Team lists one block per reviewer with their open slides across tasks", async ({ page }) => {
+  await page.goto("/team");
+  const blocks = page.locator('[data-slot="person-block"]');
+  await expect(blocks.first()).toBeVisible();
+  const names = await blocks.evaluateAll((items) =>
+    items.map((item) => item.getAttribute("aria-label")),
+  );
+  expect(new Set(names).size).toBe(names.length);
+  const simona = person(page, "Simona Marková");
+  await expect(simona).toContainText("8 slides left");
+  await expect(simona.getByRole("button", { name: /tasks?$/ })).toBeVisible();
+  await openTasks(page, "Simona Marková");
+  await expect(row(page, "RT-14", "Simona Marková")).toContainText("Behind");
+});
+
 test("Nudge sends, marks the row and Undo takes it back", async ({ page }) => {
   await page.goto("/team");
+  await openTasks(page, "Simona Marková");
   const simona = row(page, "RT-14", "Simona Marková");
   await simona.getByRole("button", { name: "Nudge" }).click();
   const dialog = page.getByRole("dialog", { name: "Nudge" });
@@ -112,6 +147,7 @@ test("Reassign moves the slides not started to a new row and Undo puts them back
   page,
 }) => {
   await page.goto("/team");
+  await openTasks(page, "Simona Marková");
   await row(page, "RT-14", "Simona Marková").getByRole("button", { name: "Reassign" }).click();
   const dialog = page.getByRole("dialog", { name: "Reassign slides" });
   await expect(dialog.getByText("Pick who takes the slides.")).toBeVisible();
@@ -121,10 +157,13 @@ test("Reassign moves the slides not started to a new row and Undo puts them back
   await expect(toast(page)).toContainText(
     "8 slides of RT-14 moved to Jan Růžička. Both are told by email.",
   );
+  await openTasks(page, "Jan Růžička");
   await expect(row(page, "RT-14", "Jan Růžička")).toContainText("told just now");
   await expect(row(page, "RT-14", "Simona Marková")).toContainText("all 4 submitted");
   await toast(page).getByRole("button", { name: "Undo" }).click();
-  await expect(row(page, "RT-14", "Jan Růžička")).toHaveCount(0);
+  await expect(person(page, "Jan Růžička").getByRole("region", { name: /^RT-14 · / })).toHaveCount(
+    0,
+  );
   await expect(row(page, "RT-14", "Simona Marková")).toContainText("Behind");
 });
 
@@ -136,38 +175,38 @@ test("Nudge all behind asks in the button, then nudges everyone behind", async (
   await page.getByRole("button", { name: "Nudge all behind" }).click();
   await page.getByRole("button", { name: "Yes, nudge" }).click();
   await expect(toast(page)).toContainText("Nudge sent to Simona Marková");
+  await openTasks(page, "Simona Marková");
   await expect(row(page, "RT-14", "Simona Marková")).toContainText("nudged just now");
   const button = page.getByRole("button", { name: "Nudge all behind" });
   await expect(button).toBeDisabled();
   await expect(button).toHaveAttribute("title", "Everyone behind was nudged");
 });
 
-test("the filters, the Done tab and Open the report", async ({ page }) => {
+test("the filters narrow the people and clear", async ({ page }) => {
   await page.goto("/team");
-  await page.getByRole("combobox", { name: "Reviewer" }).click();
+  await page.getByRole("combobox", { name: "Person" }).click();
   await page.getByRole("option", { name: "Anna Kopecká" }).click();
-  await expect(task(page, "RT-14")).toHaveCount(0);
-  await expect(task(page, "RT-15")).toBeVisible();
+  await expect(person(page, "Simona Marková")).toHaveCount(0);
+  await expect(person(page, "Anna Kopecká")).toBeVisible();
   await page.getByRole("button", { name: "Clear filters" }).click();
-  await expect(task(page, "RT-14")).toBeVisible();
-  await page.getByRole("tab", { name: /Done/ }).click();
-  await expect(page).toHaveURL(/tab=done/);
-  await expect(page.getByRole("button", { name: "Nudge all behind" })).toHaveCount(0);
-  await page.getByRole("combobox", { name: "Project" }).click();
-  await page.getByRole("option", { name: "Breast TILs, cell typing" }).click();
-  await expect(page.getByText("RT-09")).toHaveCount(0);
-  await page.getByRole("button", { name: "Open the report" }).click();
-  await expect(page).toHaveURL(/\/tasks\/[0-9a-f-]+\/evaluation$/);
+  await expect(person(page, "Simona Marková")).toBeVisible();
 });
 
 test("a filter that matches nothing says so and clears", async ({ page }) => {
-  await page.goto("/team?tab=done&reviewer=00000000-0000-4000-8001-000000000004");
-  await expect(page.getByText("No signed-off task matches these filters.")).toBeVisible();
+  await page.goto("/team?reviewer=00000000-0000-4000-8001-000000000004");
+  await expect(page.getByText("No person matches these filters.")).toBeVisible();
   await page
     .locator('[data-slot="team-no-match"]')
     .getByRole("button", { name: "Clear filters" })
     .click();
-  await expect(page.getByText("Signed off 14 Oct")).toBeVisible();
+  await expect(person(page, "Simona Marková")).toBeVisible();
+});
+
+test("the old Done tab and done scene land on Assigned by me", async ({ page }) => {
+  await page.goto("/team?tab=done");
+  await expect(page).toHaveURL(/\/my-work\?tab=assigned$/);
+  await page.goto("/team?scene=done");
+  await expect(page).toHaveURL(/\/my-work\?tab=assigned$/);
 });
 
 test("Reassign slides in Assigned by me opens Team on the clicked task's row", async ({ page }) => {
@@ -180,5 +219,5 @@ test("Reassign slides in Assigned by me opens Team on the clicked task's row", a
   await expect(reassign).toContainText("RT-15 · PathoSAM vs CAMELYON");
   await expect(reassign).toContainText("0 of 12 slides done");
   await page.keyboard.press("Escape");
-  await expect(row(page, "RT-15", "Anna Kopecká")).toHaveAttribute("data-highlight", "true");
+  await expect(person(page, "Anna Kopecká")).toHaveAttribute("data-highlight", "true");
 });

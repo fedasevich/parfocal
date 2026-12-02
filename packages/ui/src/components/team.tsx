@@ -211,6 +211,206 @@ function TaskBlock({
   );
 }
 
+type PersonBlockProps = Omit<React.ComponentProps<"section">, "title"> & {
+  person: PersonInfo;
+  done: number;
+  of: number;
+  status: ReviewerStatus;
+  detail: string;
+  taskCount: number;
+  you?: boolean;
+  highlight?: boolean;
+  expanded: boolean;
+  onToggle: () => void;
+  nudgeTitle?: string | undefined;
+  onNudge?: (() => void) | undefined;
+  onReassign?: (() => void) | undefined;
+};
+
+function PersonBlock({
+  person,
+  done,
+  of,
+  status,
+  detail,
+  taskCount,
+  you = false,
+  highlight = false,
+  expanded,
+  onToggle,
+  nudgeTitle,
+  onNudge,
+  onReassign,
+  className,
+  children,
+  ...props
+}: PersonBlockProps) {
+  const { t } = useLingui();
+
+  return (
+    <section
+      data-slot="person-block"
+      data-status={status}
+      data-highlight={highlight || undefined}
+      className={cn(
+        "grid min-w-0 content-start gap-2.5 rounded-zone border border-surf-edge bg-surf-section p-(--pad-zone)",
+        highlight && "border-[color-mix(in_srgb,var(--accent)_45%,transparent)] bg-surf-hl",
+        className,
+      )}
+      {...props}
+    >
+      <div className="grid min-h-[calc(24px+2*var(--density-cell-y))] grid-cols-[minmax(0,210px)_140px_max-content_minmax(0,1fr)_auto] items-center gap-4 text-body-sm">
+        <Person person={person} you={you} />
+        <ProgressBar
+          value={of === 0 ? 0 : (done / of) * 100}
+          aria-label={t`${person.name}, ${done} of ${of} slides`}
+          tone={status === "done" ? "ok" : "accent"}
+        />
+        <span className="min-w-16 font-mono whitespace-nowrap text-fg tabular-nums">
+          <Trans>
+            {done} of {of}
+          </Trans>
+        </span>
+        <span className="flex min-w-0 items-center gap-2.5 text-fg-dim">
+          <StatusTag tone={statusTones[status]}>{statusWords[status]}</StatusTag>
+          <span className="min-w-0 truncate">{detail}</span>
+        </span>
+        <span className="flex items-center justify-end gap-1.5">
+          {onNudge ? (
+            <Button size="sm" onClick={onNudge} title={nudgeTitle}>
+              <Icon name="bell" />
+              <Trans>Nudge</Trans>
+            </Button>
+          ) : null}
+          {onReassign ? (
+            <Button size="sm" onClick={onReassign}>
+              <Trans>Reassign</Trans>
+            </Button>
+          ) : null}
+          <Button
+            size="sm"
+            variant="ghost"
+            aria-expanded={expanded}
+            onClick={onToggle}
+            className="whitespace-nowrap tabular-nums"
+          >
+            <Icon name="caret" className={cn(expanded && "rotate-180")} />
+            {taskCount === 1 ? t`1 task` : t`${taskCount} tasks`}
+          </Button>
+        </span>
+      </div>
+      {expanded ? (
+        <div className="grid gap-1 border-t border-surf-edge pt-2.5">{children}</div>
+      ) : null}
+    </section>
+  );
+}
+
+type PersonTaskLineProps = Omit<React.ComponentProps<"section">, "title"> & {
+  code: string;
+  title: string;
+  project: string;
+  due?: string | undefined;
+  dueIn?: string | undefined;
+  overdue?: boolean;
+  done: number;
+  of: number;
+  last: string;
+  status: ReviewerStatus;
+  nudged?: boolean;
+  you?: boolean;
+  highlight?: boolean;
+  hint?: React.ReactNode;
+  links?: React.ReactNode;
+  onNudge?: () => void;
+  onReassign?: () => void;
+};
+
+function PersonTaskLine({
+  code,
+  title,
+  project,
+  due,
+  dueIn,
+  overdue = false,
+  done,
+  of,
+  last,
+  status,
+  nudged = false,
+  you = false,
+  highlight = false,
+  hint,
+  links,
+  onNudge,
+  onReassign,
+  className,
+  ...props
+}: PersonTaskLineProps) {
+  const canNudge = status !== "done" && status !== "away" && !nudged && !you;
+  return (
+    <section
+      data-slot="person-task-line"
+      data-status={status}
+      data-highlight={highlight || undefined}
+      className={cn(
+        "grid gap-1.5 rounded-lg px-2.5 py-2 text-body-sm",
+        highlight && "shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--accent)_45%,transparent)]",
+        className,
+      )}
+      {...props}
+    >
+      <div className="grid grid-cols-[minmax(0,1fr)_max-content_max-content_minmax(0,14rem)_auto] items-center gap-4">
+        <span className="min-w-0">
+          <b className="text-body font-semibold">
+            <span className="font-mono tabular-nums">{code}</span> · {title}
+          </b>
+          <small className="mt-0.5 flex flex-wrap items-center gap-x-3 text-body-sm text-fg-dim">
+            <span>{project}</span>
+            {links}
+          </small>
+        </span>
+        <DueText due={due} dueIn={dueIn} overdue={overdue} />
+        <span className="min-w-16 font-mono whitespace-nowrap text-fg tabular-nums">
+          <Trans>
+            {done} of {of}
+          </Trans>
+        </span>
+        <span className="flex min-w-0 items-center gap-2.5 text-fg-dim">
+          <StatusTag tone={statusTones[status]}>{statusWords[status]}</StatusTag>
+          <span className="min-w-0 truncate">
+            {last}
+            {nudged ? t` · nudged just now` : ""}
+          </span>
+        </span>
+        <span className="flex justify-end gap-1.5">
+          {canNudge ? (
+            <Button size="sm" onClick={onNudge}>
+              <Icon name="bell" />
+              <Trans>Nudge</Trans>
+            </Button>
+          ) : null}
+          {status === "done" ? null : (
+            <Button
+              size="sm"
+              variant={status === "away" ? "primary" : "secondary"}
+              onClick={onReassign}
+            >
+              <Trans>Reassign</Trans>
+            </Button>
+          )}
+        </span>
+      </div>
+      {hint ? (
+        <div className="flex items-center gap-2 rounded-lg bg-warn-soft px-2.5 py-2 text-fg">
+          <Icon name="info" />
+          <span>{hint}</span>
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
 type DoneTaskRowProps = React.ComponentProps<"div"> & {
   code: string;
   title: string;
@@ -527,6 +727,10 @@ export {
   type DoneTaskRowProps,
   NudgeModal,
   type NudgeModalProps,
+  PersonBlock,
+  type PersonBlockProps,
+  PersonTaskLine,
+  type PersonTaskLineProps,
   ReassignModal,
   type ReassignModalProps,
   type ReassignWhat,

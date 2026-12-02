@@ -167,7 +167,7 @@ const shapes: Shape[] = [
     name: "the team page",
     path: "/team",
     waiting: '[data-slot="skeleton-zones"]',
-    settled: '[data-slot="task-block"]',
+    settled: '[data-slot="person-block"]',
     parts: [
       {
         name: "tabs",
@@ -175,7 +175,7 @@ const shapes: Shape[] = [
         loaded: 'main [data-slot="tabs-list"]',
         edges: ["left", "top", "width", "height"],
       },
-      firstZoneOfMain('[data-slot="task-block"]', ["left", "top", "width"]),
+      firstZoneOfMain('[data-slot="person-block"]', ["left", "top", "width"]),
     ],
   },
   {

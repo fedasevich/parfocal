@@ -102,3 +102,77 @@ export const mostBehind = (task: TeamTask) =>
         : worst,
     undefined,
   );
+
+export type PersonTask = { task: TeamTask; row: TeamReviewer };
+
+export type PersonLoad = {
+  userId: string;
+  tasks: PersonTask[];
+  assigned: number;
+  done: number;
+  left: number;
+  status: TeamReviewer["status"];
+  behindTasks: number;
+  overdueTasks: number;
+};
+
+const slidesLeft = (row: TeamReviewer) => row.slides_assigned - row.slides_done;
+
+function personStatus(rows: TeamReviewer[]): TeamReviewer["status"] {
+  if (rows.some((row) => row.status === "behind")) return "behind";
+  if (rows.every((row) => row.status === "done")) return "done";
+  if (rows.every((row) => row.status === "done" || row.status === "away")) return "away";
+  if (rows.some((row) => row.status === "on-track")) return "on-track";
+  return "not-started";
+}
+
+const statusOrder: Record<TeamReviewer["status"], number> = {
+  behind: 0,
+  "not-started": 1,
+  "on-track": 2,
+  away: 3,
+  done: 4,
+};
+
+export function personLoads(tasks: TeamTask[], asOf: string, only?: string): PersonLoad[] {
+  const byPerson = new Map<string, PersonTask[]>();
+  for (const task of tasks) {
+    for (const row of task.reviewers) {
+      if (only && row.user_id !== only) continue;
+      byPerson.set(row.user_id, [...(byPerson.get(row.user_id) ?? []), { task, row }]);
+    }
+  }
+  return [...byPerson.entries()]
+    .map(([userId, list]) => {
+      const rows = list.map((item) => item.row);
+      return {
+        userId,
+        tasks: [...list].sort((a, b) => slidesLeft(b.row) - slidesLeft(a.row)),
+        assigned: rows.reduce((sum, row) => sum + row.slides_assigned, 0),
+        done: rows.reduce((sum, row) => sum + row.slides_done, 0),
+        left: rows.reduce((sum, row) => sum + slidesLeft(row), 0),
+        status: personStatus(rows),
+        behindTasks: rows.filter((row) => row.status === "behind").length,
+        overdueTasks: list.filter(
+          ({ task, row }) => row.status !== "done" && dueText(task, asOf).overdue,
+        ).length,
+      };
+    })
+    .sort((a, b) => statusOrder[a.status] - statusOrder[b.status] || b.left - a.left);
+}
+
+export const nudgeTarget = (load: PersonLoad) =>
+  load.tasks.find(
+    ({ row }) => row.status !== "done" && row.status !== "away" && row.nudged_at === null,
+  );
+
+export const reassignTarget = (load: PersonLoad) =>
+  load.tasks.find(({ row }) => row.status !== "done");
+
+export function personDetail(load: PersonLoad): string {
+  if (load.status === "done") return `all ${load.assigned} submitted`;
+  const parts = [`${plural(load.left, "slide")} left`];
+  if (load.behindTasks > 0) parts.push(`${load.behindTasks} behind`);
+  if (load.overdueTasks > 0) parts.push(`${load.overdueTasks} overdue`);
+  return parts.join(" · ");
+}

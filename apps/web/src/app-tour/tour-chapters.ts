@@ -554,7 +554,7 @@ export const moreChapters: TourChapter[] = [
         route: "/team",
         anchor: "team-tabs",
         role: "researcher",
-        text: msg`Team shows who has open work. Nudge a reviewer who is late, with one press.`,
+        text: msg`Team lists each person with their open slides. Nudge someone who is late, with one press.`,
         advance: next,
       },
       {
@@ -573,13 +573,7 @@ export const moreChapters: TourChapter[] = [
       {
         route: "/team",
         anchor: "team-tabs",
-        text: msg`Team lists open tasks and the finished ones, per project and per reviewer.`,
-        advance: next,
-      },
-      {
-        route: "/team?tab=done",
-        anchor: "team-tabs",
-        text: msg`Done keeps the finished tasks, so the workload of last month is still there.`,
+        text: msg`Team lists each person with the open slides they hold across tasks. Open a person's tasks to nudge or reassign one.`,
         advance: next,
       },
       {

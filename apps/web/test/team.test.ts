@@ -117,8 +117,8 @@ test("the scenes pick the tab, the highlight and the fake server state", () => {
     open: [task({}), task({ id: "rt16", code: "RT-16", sent_on: "2026-10-15" })],
     done: [],
   };
-  assert.equal(teamState({ scene: "done" }, workload).tab, "done");
-  assert.equal(teamState({ scene: "done", tab: "open" }, workload).tab, "open");
+  assert.equal(teamState({ scene: "done" }, workload).tab, "people");
+  assert.equal(teamState({ scene: "done", tab: "timing" }, workload).tab, "timing");
   assert.equal(teamState({ scene: "sent" }, workload).task, "rt16");
   const signoff = teamState({ scene: "signoff" }, workload);
   assert.deepEqual([signoff.task, signoff.focus], ["rt14", "sm"]);

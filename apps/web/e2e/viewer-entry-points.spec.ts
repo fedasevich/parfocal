@@ -43,8 +43,8 @@ test("a project task row opens its slides, evaluation, disagreements and dataset
 });
 
 test("Team and Assigned by me link each task to its slides", async ({ page }) => {
-  await page.goto("/team");
-  const team = page.getByRole("region", { name: /^RT-14 · / });
+  await page.goto("/team?task=" + rt14);
+  const team = page.getByRole("region", { name: /^RT-14 · / }).first();
   await expect(team.getByRole("link", { name: "Slides" })).toHaveAttribute(
     "href",
     new RegExp(`task=${rt14}`),

@@ -39,7 +39,7 @@ export const tourSteps: readonly TourStep[] = [
   {
     id: "team",
     title: "Watching progress",
-    text: "Team shows every open task and how far each reviewer is. Nudge anyone who is behind.",
+    text: "Team lists each person with their open slides and how far behind they are. Nudge anyone who is behind.",
     target: '[data-slot="sidebar"] a[href="/team"]',
     route: () => destinations.team(),
   },

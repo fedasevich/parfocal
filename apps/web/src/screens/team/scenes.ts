@@ -4,7 +4,7 @@ import { mostBehind } from "./team-text.ts";
 
 export type TeamScene = SceneOf<"team">;
 
-export type TeamTab = "open" | "done" | "timing";
+export type TeamTab = "people" | "timing";
 
 export type TeamSearch = {
   scene?: TeamScene | undefined;
@@ -39,7 +39,7 @@ export function teamState(search: TeamSearch, team: TeamWorkload | undefined): T
   }
   return {
     scene,
-    tab: search.tab ?? (scene === "done" ? "done" : "open"),
+    tab: search.tab ?? "people",
     project: search.project,
     reviewer: search.reviewer,
     task,

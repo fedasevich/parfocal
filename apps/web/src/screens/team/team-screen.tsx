@@ -27,20 +27,20 @@ import { SkeletonZones } from "@parfocal/ui/components/skeleton-layouts";
 import { TabCount, Tabs, TabsList, TabsTrigger } from "@parfocal/ui/components/tabs";
 import {
   ConfirmInButton,
-  DoneTaskRow,
   NudgeModal,
+  PersonBlock,
+  PersonTaskLine,
   ReassignModal,
   type ReassignWhat,
-  ReviewerRow,
-  TaskBlock,
   TeamNoMatch,
 } from "@parfocal/ui/components/team";
 import type { TokenItem } from "@parfocal/ui/components/token-field";
 import { UndoToast } from "@parfocal/ui/components/undo-toast";
-import { Zone, Zones } from "@parfocal/ui/components/zone";
+import { Zones } from "@parfocal/ui/components/zone";
 import { useQueryClient } from "@tanstack/react-query";
+import { Navigate } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useState } from "react";
-import { andJoin, formatDayMonth, formatDue, parseDay } from "../format.ts";
+import { andJoin, formatDayMonth, parseDay } from "../format.ts";
 import { TaskTimingPanel } from "../kpi/task-timing-panel.tsx";
 import { usePeople } from "../people.ts";
 import { okData } from "../placeholder.tsx";
@@ -54,7 +54,12 @@ import {
   mostBehind,
   nudgeAllQuestion,
   nudgeMessage,
+  nudgeTarget,
+  type PersonLoad,
+  personDetail,
+  personLoads,
   projectLine,
+  reassignTarget,
   reviewerDetail,
 } from "./team-text.ts";
 
@@ -78,11 +83,9 @@ const unknownPerson: PersonInfo = { name: "Unknown reviewer", initials: "?", col
 export function TeamScreen({
   search,
   change,
-  openReport,
 }: {
   search: TeamSearch;
   change: (next: Change) => void;
-  openReport: (taskId: string) => void;
 }) {
   const { t } = useLingui();
 
@@ -146,6 +149,9 @@ export function TeamScreen({
     }
   });
 
+  if (search.scene === "done")
+    return <Navigate to="/my-work" search={{ tab: "assigned" }} replace />;
+
   if (!team) {
     return (
       <main className="flex min-h-0 flex-1 flex-col gap-(--density-flow-gap) px-8 pt-5.5 pb-4.5 pl-7">
@@ -155,13 +161,10 @@ export function TeamScreen({
           </h1>
           <SkeletonLine width="18rem" className="mt-0.75 text-body-sm leading-[1.45]" />
         </header>
-        <Tabs value="open">
+        <Tabs value="people">
           <TabsList variant="page">
-            <TabsTrigger value="open" disabled>
-              <Trans>Open tasks</Trans>
-            </TabsTrigger>
-            <TabsTrigger value="done" disabled>
-              <Trans>Done</Trans>
+            <TabsTrigger value="people" disabled>
+              <Trans>People</Trans>
             </TabsTrigger>
             <TabsTrigger value="timing" disabled>
               <Trans>Timing</Trans>
@@ -239,15 +242,14 @@ export function TeamScreen({
     );
   };
 
-  const pool = state.tab === "done" ? team.done : team.open;
+  const pool = team.open;
   const projects = [...new Map(pool.map((task) => [task.project.id, task.project])).values()];
   const reviewerIds = [
     ...new Set(pool.flatMap((task) => task.reviewers.map((row) => row.user_id))),
   ];
-  const matches = (task: TeamTask) =>
-    (!state.project || task.project.id === state.project) &&
-    (!state.reviewer || task.reviewers.some((row) => row.user_id === state.reviewer));
-  const shownTasks = pool.filter(matches);
+  const inProject = pool.filter((task) => !state.project || task.project.id === state.project);
+  const allLoads = personLoads(pool, team.as_of);
+  const loads = personLoads(inProject, team.as_of, state.reviewer);
   const filtered = Boolean(state.project || state.reviewer);
   const clear = () => change({ project: undefined, reviewer: undefined });
 
@@ -303,7 +305,7 @@ export function TeamScreen({
           </p>
         </div>
         <div className="flex items-center gap-2.5">
-          {state.tab === "open" ? (
+          {state.tab === "people" ? (
             <ConfirmInButton
               label={t`Nudge all behind`}
               question={nudgeAllQuestion(behindNames, behind.length)}
@@ -331,13 +333,9 @@ export function TeamScreen({
         }}
       >
         <TabsList variant="page" data-tour="team-tabs">
-          <TabsTrigger value="open">
-            <Trans>Open tasks</Trans>
-            <TabCount>{team.open.length}</TabCount>
-          </TabsTrigger>
-          <TabsTrigger value="done">
-            <Trans>Done</Trans>
-            <TabCount>{team.done.length}</TabCount>
+          <TabsTrigger value="people">
+            <Trans>People</Trans>
+            <TabCount>{allLoads.length}</TabCount>
           </TabsTrigger>
           <TabsTrigger value="timing" data-testid="team-timing-tab">
             <Icon name="clock" />
@@ -359,7 +357,7 @@ export function TeamScreen({
               onChange={(project) => change({ project })}
             />
             <FilterSelect
-              label={t`Reviewer`}
+              label={t`Person`}
               value={state.reviewer}
               options={reviewerIds.map((userId) => ({ value: userId, label: person(userId).name }))}
               onChange={(reviewer) => change({ reviewer })}
@@ -375,37 +373,19 @@ export function TeamScreen({
             ) : null}
           </div>
           <Zones className="min-h-0 flex-1 overflow-auto pb-2">
-            {shownTasks.length === 0 ? (
-              <TeamNoMatch onClear={clear}>
-                {state.tab === "done"
-                  ? t`No signed-off task matches these filters.`
-                  : t`No open task matches these filters.`}
-              </TeamNoMatch>
-            ) : state.tab === "done" ? (
-              <Zone title={t`Signed off`}>
-                {shownTasks.map((task) => (
-                  <DoneTaskRow
-                    key={task.id}
-                    code={task.code}
-                    title={task.name}
-                    project={task.project.name}
-                    people={task.reviewers.map((row) => person(row.user_id))}
-                    signedOn={task.signed_on ? formatDayMonth(parseDay(task.signed_on)) : ""}
-                    onOpenReport={() => openReport(task.id)}
-                  />
-                ))}
-              </Zone>
+            {loads.length === 0 ? (
+              <TeamNoMatch onClear={clear}>{t`No person matches these filters.`}</TeamNoMatch>
             ) : (
-              shownTasks.map((task) => (
-                <OpenTask
-                  key={task.id}
-                  task={task}
+              loads.map((load) => (
+                <PersonLoadBlock
+                  key={load.userId}
+                  load={load}
                   team={team}
                   state={state}
                   me={me}
                   person={person}
-                  onNudge={(row) => setModal(nudgeFor(task, row, team.as_of))}
-                  onReassign={(row) =>
+                  onNudge={(task, row) => setModal(nudgeFor(task, row, team.as_of))}
+                  onReassign={(task, row) =>
                     setModal({
                       kind: "reassign",
                       taskId: task.id,
@@ -477,8 +457,8 @@ export function TeamScreen({
   );
 }
 
-function OpenTask({
-  task,
+function PersonLoadBlock({
+  load,
   team,
   state,
   me,
@@ -486,55 +466,73 @@ function OpenTask({
   onNudge,
   onReassign,
 }: {
-  task: TeamTask;
+  load: PersonLoad;
   team: TeamWorkload;
   state: TeamState;
   me: string | undefined;
   person: (userId: string) => PersonInfo;
-  onNudge: (row: TeamReviewer) => void;
-  onReassign: (row: TeamReviewer) => void;
+  onNudge: (task: TeamTask, row: TeamReviewer) => void;
+  onReassign: (task: TeamTask, row: TeamReviewer) => void;
 }) {
   const { t } = useLingui();
 
-  const due = dueText(task, team.as_of);
-  const rows = task.reviewers.filter((row) => !state.reviewer || row.user_id === state.reviewer);
+  const info = person(load.userId);
+  const you = load.userId === me;
+  const linked = load.tasks.some(({ task }) => task.id === state.task);
+  const focused = linked && (state.focus === undefined || state.focus === load.userId);
+  const [picked, setPicked] = useState<boolean | null>(null);
+  const expanded = picked ?? focused;
+  const nudge = you ? undefined : nudgeTarget(load);
+  const reassign = reassignTarget(load);
+
   return (
-    <TaskBlock
-      code={task.code}
-      title={task.name}
-      project={projectLine(task)}
-      due={due.due}
-      dueIn={due.dueIn}
-      overdue={due.overdue}
-      highlight={state.task === task.id}
-      links={<TaskViewerLinks taskId={task.id} projectId={task.project.id} />}
-      aria-label={`${task.code} · ${task.name}`}
+    <PersonBlock
+      person={info}
+      you={you}
+      done={load.done}
+      of={load.assigned}
+      status={load.status}
+      detail={personDetail(load)}
+      taskCount={load.tasks.length}
+      highlight={focused && state.focus === load.userId}
+      expanded={expanded}
+      onToggle={() => setPicked(!expanded)}
+      nudgeTitle={nudge ? t`Nudges ${firstName(info.name)} about ${nudge.task.code}` : undefined}
+      onNudge={nudge ? () => onNudge(nudge.task, nudge.row) : undefined}
+      onReassign={reassign ? () => onReassign(reassign.task, reassign.row) : undefined}
+      aria-label={info.name}
     >
-      {rows.map((row) => {
-        const info = person(row.user_id);
+      {load.tasks.map(({ task, row }) => {
+        const due = dueText(task, team.as_of);
         return (
-          <ReviewerRow
-            key={row.user_id}
-            person={info}
+          <PersonTaskLine
+            key={task.id}
+            code={task.code}
+            title={task.name}
+            project={projectLine(task)}
+            due={due.due}
+            dueIn={due.dueIn}
+            overdue={due.overdue}
             done={row.slides_done}
             of={row.slides_assigned}
             last={reviewerDetail(row, team.as_of)}
             status={row.status}
-            awayUntil={row.away_until ? formatDue(row.away_until) : undefined}
-            you={row.user_id === me}
+            you={you}
             nudged={row.nudged_at !== null}
-            highlight={state.task === task.id && state.focus === row.user_id}
+            highlight={state.task === task.id && (state.focus === undefined || focused)}
+            links={<TaskViewerLinks taskId={task.id} projectId={task.project.id} />}
             hint={
               row.status === "away"
                 ? t`${task.code} waits for ${firstName(info.name)}. Reassign if it cannot.`
                 : undefined
             }
-            onNudge={() => onNudge(row)}
-            onReassign={() => onReassign(row)}
+            aria-label={`${task.code} · ${task.name}`}
+            onNudge={() => onNudge(task, row)}
+            onReassign={() => onReassign(task, row)}
           />
         );
       })}
-    </TaskBlock>
+    </PersonBlock>
   );
 }
 
