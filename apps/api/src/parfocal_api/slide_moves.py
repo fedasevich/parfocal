@@ -7,13 +7,13 @@ from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record
-from parfocal_api.case_creation import privacy_of, require_owner
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.notification_catalogue import TargetKind
 from parfocal_api.notifications import deliver_after_commit, notify
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import MemberPrincipal, Principal, database_scope
 from parfocal_api.problems import BadRequestError, ConflictError, NotFoundError
+from parfocal_api.projects import privacy_of, require_owner
 from parfocal_api.slide_details import require_free_label
 from parfocal_api.tables import (
     NotificationKind,

@@ -20,8 +20,7 @@ from parfocal_api.audit import Actor, AuditAction, AuditTarget, actor_of, record
 from parfocal_api.auth import AUTH_SCOPE, auth_state
 from parfocal_api.blinding import user_of
 from parfocal_api.case_sorting import duplicates
-from parfocal_api.cases import keyring_of
-from parfocal_api.context import CurrentPrincipal, Store, TenantConnection, engine_of
+from parfocal_api.context import CurrentPrincipal, Store, TenantConnection, engine_of, keyring_of
 from parfocal_api.identifiers import ensure_keys, load_keys, open_field, seal_field
 from parfocal_api.import_sources import Reach
 from parfocal_api.link_imports import (

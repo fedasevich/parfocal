@@ -17,6 +17,7 @@ from parfocal_api.principals import (
 from parfocal_api.problems import ForbiddenError, TenantSuspendedError
 from parfocal_api.tables import TenantStatus, tenants
 from parfocal_common.db import scoped_transaction
+from parfocal_common.envelope import MasterKeyring
 from parfocal_common.object_store import ObjectStore
 from parfocal_common.structured_logging import bind
 
@@ -27,6 +28,10 @@ def store_of(request: Request) -> ObjectStore:
 
 def engine_of(request: Request) -> AsyncEngine:
     return cast("AsyncEngine", request.app.state.engine)
+
+
+def keyring_of(request: Request) -> MasterKeyring:
+    return cast("MasterKeyring", request.app.keyring)
 
 
 async def tenant_connection(

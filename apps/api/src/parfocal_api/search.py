@@ -11,8 +11,7 @@ from sqlalchemy import ColumnElement, and_, func, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.blinding import ai_hidden, user_of
-from parfocal_api.cases import keyring_of
-from parfocal_api.context import CurrentPrincipal, TenantConnection
+from parfocal_api.context import CurrentPrincipal, TenantConnection, keyring_of
 from parfocal_api.identifiers import find_patients, load_keys
 from parfocal_api.my_work import ProjectRef
 from parfocal_api.origins import Origin, OriginRoute

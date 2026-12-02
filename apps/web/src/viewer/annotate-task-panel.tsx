@@ -97,10 +97,10 @@ import type { SaveState } from "../annotations/use-saved-annotations.ts";
 import { useBindings } from "../keys/personal-keys.ts";
 import type { Fired } from "../keys/registry.ts";
 import { useHotkeys } from "../keys/use-hotkeys.ts";
-import { ReasonModal } from "../screens/clinical-report/modals.tsx";
 import { usePeople } from "../screens/people.ts";
 import { okData } from "../screens/placeholder.tsx";
 import { useRefusals } from "../screens/refusals.ts";
+import { ReasonModal } from "../screens/small-modals.tsx";
 import { startNamedLogin } from "../session/sign-in-redirect.ts";
 import {
   currentPath,

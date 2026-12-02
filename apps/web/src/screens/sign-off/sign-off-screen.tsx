@@ -27,7 +27,6 @@ import { useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 import { slideLink } from "../../shell/slide-link.ts";
 import { useTaskRun } from "../../telemetry/use-task-timing.ts";
-import { closeOn, ReasonModal, useSignature } from "../clinical-report/modals.tsx";
 import { AdjudicationRows, useTaskAdjudications } from "../disagreements/adjudication-rows.tsx";
 import { downloadExport } from "../evaluation/download-export.ts";
 import { headlineTiles, personMetrics } from "../evaluation/numbers.ts";
@@ -36,6 +35,7 @@ import { ProjectBackground } from "../jobs/project-background.tsx";
 import { personProp, usePeople } from "../people.ts";
 import { okData } from "../placeholder.tsx";
 import { useScreenToast } from "../project/screen-toast.tsx";
+import { closeOn, ReasonModal, useSignature } from "../small-modals.tsx";
 import { resolvedParts, undecidedObjects } from "./counts.ts";
 
 export type SignOffScene = "blocked" | "ready" | "ssofail" | "signed" | "amend";

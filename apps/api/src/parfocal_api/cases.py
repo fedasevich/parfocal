@@ -1,6 +1,5 @@
 import uuid
 from datetime import date, datetime
-from typing import cast
 
 from fastapi import APIRouter, Request
 from pydantic import BaseModel
@@ -8,7 +7,7 @@ from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record
-from parfocal_api.context import CurrentPrincipal, TenantConnection
+from parfocal_api.context import CurrentPrincipal, TenantConnection, keyring_of
 from parfocal_api.identifiers import TenantKeys, load_keys, open_field, read_patient
 from parfocal_api.permissions import Grant, Permission, grant_of, require
 from parfocal_api.principals import Principal, database_scope
@@ -101,10 +100,6 @@ CASE_SLIDE_ORDER = (
     slides.c.label,
     slides.c.id,
 )
-
-
-def keyring_of(request: Request) -> MasterKeyring:
-    return cast("MasterKeyring", request.app.keyring)
 
 
 def open_clinical_note(keys: TenantKeys, case_id: uuid.UUID, sealed: bytes | None) -> str | None:
