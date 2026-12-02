@@ -2,6 +2,28 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.90.0 (2026-12-02)
+
+### Features
+
+- PROTO-258: Show each timing measure as a range strip against its target
+
+### Docs
+
+- PILOT-010: Log the truncated requesting doctor in study task 2
+- PILOT-010: Log the blurred task done overlay request
+- PILOT-010: Log the longer task done animation request
+- PILOT-010: Log the missing cell crop images on the study cell slide
+- PILOT-010: Log the Opinion tab before Submit finding
+- PILOT-010: Remove stash conflict markers from the log
+- PROTO-258: Remove merge markers from the log
+- PROTO-259: Add the button spinner task
+- PROTO-260: Add the optimistic decisions task
+
+### Other
+
+- PILOT-010: Merge main
+
 ## v0.89.0 (2026-12-02)
 
 ### Features
