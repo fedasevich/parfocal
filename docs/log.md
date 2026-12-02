@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-02
 
+- PROTO-259 Owner asked 2026-12-02: Submit and all buttons in the app must show a spinning loader while their action runs, check it everywhere. Added as PROTO-259.
 - PILOT-010 Owner 2026-12-02: task 9 (submit a finished slide) shows that having to switch to the Opinion tab and answer the required acceptability question there before Submit is bad UX. Owner said remember it for now, so design options later, do not build yet.
 - PILOT-010 Owner 2026-12-02: on the study cell slide (task 4) the Cells in your sample strip shows empty black tiles with only the ring, the cell crop images do not load. The panel card for C457 is also an empty placeholder.
 - PILOT-010 Owner 2026-12-02: make the task done animation longer.
