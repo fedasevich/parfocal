@@ -7750,6 +7750,11 @@ The approved prototype moves from the two HTML artifacts into `apps/web` and `pa
   Done when a browser spec drags a catalogue block onto a page, reorders a block before and after another, and drops a drag off the page leaving the blocks and no marker, the keyboard moves still work, and the deployed template editor drags a block.
   Depends on PROTO-248. Size: S.
 
+- [ ] PROTO-255 · The disagreement queue sends rows to an adjudicator from a Send several mode, not from row checkboxes
+  On 2026-12-02, in study task 10, the owner found the queue's row checkboxes confusing: they read as done marks, and nothing says they pick rows to send to an adjudicator. Of three variants the owner chose A. Rows carry no checkbox by default. The Decide panel offers Ask an adjudicator beside the decision buttons for the current row, opening the existing send dialog. A Send several button above the list shows checkboxes on the rows that can still be sent, with a sticky bar that says how many are picked and offers Send to an adjudicator and Cancel. Leaving the mode clears the picks.
+  Done when a browser spec on the fake API finds no checkbox in the queue at first, sends the current row from the Decide panel, and in Send several mode picks two rows and sends them, and the queue's existing specs and the app tour's queue-send step still pass.
+  Depends on ADJ-002. Size: S.
+
 - [x] PROTO-254 · Every comment box offers people after @ and marks a matched mention
   On 2026-12-02 the owner typed @Yuri in a pin thread's reply box and no list of people showed. Only the object comment box and the decision note had the mention picker. The pin thread popover, the new pinned thread and the region or object composer in the annotate workspace had only the # reference picker. Give every comment box the same picker as Slack does, people matching the typed letters with arrows, Enter or Tab to pick and Escape to dismiss, and draw a picked or typed @Name of a project member in the accent colour inside the box before it is sent.
   Done when unit tests cover the shared picking hook and the mention spans of a draft, and a browser spec on the fake API types @ in a pin thread reply, picks a person from the list and finds the mention marked in the box.
