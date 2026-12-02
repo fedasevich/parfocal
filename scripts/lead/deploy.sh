@@ -8,10 +8,13 @@ git rev-parse -q --verify "refs/tags/$TAG" >/dev/null || { echo "NO TAG $TAG on 
 
 is_tag() { git rev-parse -q --verify "refs/tags/$1" >/dev/null; }
 
+deploy_runs() {
+  gh run list -R "$REPO" --workflow deploy.yml -L 30 --json databaseId,status,headBranch,event \
+    --jq ".[] | select(.event == \"workflow_dispatch\") | $1"
+}
+
 open_runs() {
-  gh run list -R "$REPO" --workflow deploy.yml --event workflow_dispatch -L 30 \
-    --json databaseId,status,headBranch \
-    --jq '.[] | select(.status != "completed") | "\(.databaseId) \(.status) \(.headBranch)"'
+  deploy_runs 'select(.status != "completed") | "\(.databaseId) \(.status) \(.headBranch)"'
 }
 
 RUN=""
@@ -27,11 +30,10 @@ while read -r id status ref; do
 done < <(open_runs)
 
 if [ -z "$RUN" ]; then
-  since="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  before="$(deploy_runs '.databaseId' | sort -n | tail -1)"
   gh workflow run deploy.yml -R "$REPO" --ref "$TAG" -f environment=production || exit 1
   for _ in $(seq 30); do
-    RUN="$(gh run list -R "$REPO" --workflow deploy.yml --branch "$TAG" -L 5 --json databaseId,createdAt \
-      --jq "[.[] | select(.createdAt >= \"$since\")][0].databaseId // empty")"
+    RUN="$(deploy_runs "select(.headBranch == \"$TAG\" and .databaseId > ${before:-0}) | .databaseId" | sort -n | tail -1)"
     [ -n "$RUN" ] && break
     sleep 4
   done
