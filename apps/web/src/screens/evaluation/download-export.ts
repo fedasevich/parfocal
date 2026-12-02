@@ -1,5 +1,5 @@
 import { ExportKind, getExportTaskEvaluationUrl } from "@parfocal/api-client";
-import { readerZone } from "../clinical-report/pdf-link.ts";
+import { readerZone } from "../../clock.ts";
 import { zipStore } from "./zip.ts";
 
 const kindOfFormat: Record<string, ExportKind> = {

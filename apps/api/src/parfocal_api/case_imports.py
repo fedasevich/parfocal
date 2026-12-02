@@ -11,9 +11,7 @@ from sqlalchemy import insert, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record
-from parfocal_api.case_creation import privacy_of, require_owner
-from parfocal_api.cases import keyring_of
-from parfocal_api.context import CurrentPrincipal, TenantConnection
+from parfocal_api.context import CurrentPrincipal, TenantConnection, keyring_of
 from parfocal_api.identifiers import (
     PatientIdentity,
     TenantKeys,
@@ -26,6 +24,7 @@ from parfocal_api.identifiers import (
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import MemberPrincipal, Principal, database_scope
 from parfocal_api.problems import BadRequestError
+from parfocal_api.projects import privacy_of, require_owner
 from parfocal_api.tables import CaseSource, PrivacyMode, Sex, cases, patients, slides
 from parfocal_common.envelope import DataKeyUnavailableError
 from parfocal_common.object_ids import LOOSE_CASE

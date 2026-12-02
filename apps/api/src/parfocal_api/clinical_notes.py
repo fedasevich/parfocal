@@ -6,13 +6,14 @@ from pydantic import BaseModel, ConfigDict, StringConstraints
 from sqlalchemy import select, update
 
 from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record
-from parfocal_api.case_creation import DeIdentifiedProjectError, privacy_of, require_owner
-from parfocal_api.cases import CLINICAL_NOTE_FIELD, CaseDetail, case_detail, keyring_of
-from parfocal_api.context import CurrentPrincipal, TenantConnection
+from parfocal_api.case_creation import DeIdentifiedProjectError
+from parfocal_api.cases import CLINICAL_NOTE_FIELD, CaseDetail, case_detail
+from parfocal_api.context import CurrentPrincipal, TenantConnection, keyring_of
 from parfocal_api.identifiers import ensure_keys, seal_field
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import database_scope
 from parfocal_api.problems import NotFoundError
+from parfocal_api.projects import privacy_of, require_owner
 from parfocal_api.tables import PrivacyMode, cases
 from parfocal_common.structured_logging import register_sensitive
 

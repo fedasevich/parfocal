@@ -13,8 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
 
 from parfocal_api.audit import Actor, AuditAction, AuditTarget, actor_of, record
 from parfocal_api.blinding import user_of
-from parfocal_api.cases import keyring_of
-from parfocal_api.context import CurrentPrincipal, TenantConnection
+from parfocal_api.context import CurrentPrincipal, TenantConnection, keyring_of
 from parfocal_api.import_sources import host_of, saved_reach, source_row
 from parfocal_api.link_imports import (
     LinkNotFetchedError,

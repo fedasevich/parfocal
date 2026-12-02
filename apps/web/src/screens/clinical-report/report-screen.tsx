@@ -26,6 +26,7 @@ import { SidebarToggle } from "../../shell/sidebar-toggle.tsx";
 import { FlowQueryState } from "../flow-query-state.tsx";
 import { usePeople } from "../people.ts";
 import { okData } from "../placeholder.tsx";
+import { fieldId, ReasonModal } from "../small-modals.tsx";
 import {
   amendOf,
   changeBetween,
@@ -35,7 +36,7 @@ import {
   valuesOfCaseReport,
 } from "./case-report.ts";
 import { useLabName } from "./lab-name.ts";
-import { DepositModal, ReasonModal, SignModal } from "./modals.tsx";
+import { DepositModal, SignModal } from "./modals.tsx";
 import {
   andJoin,
   canSign,
@@ -61,7 +62,7 @@ import {
   stepLabel,
   type Values,
 } from "./model.ts";
-import { fieldId, useLinkRenderer, useToast } from "./parts.tsx";
+import { useLinkRenderer, useToast } from "./parts.tsx";
 import { reportPdfUrl } from "./pdf-link.ts";
 import {
   type LoadedReport,

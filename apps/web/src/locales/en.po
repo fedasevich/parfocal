@@ -5685,7 +5685,7 @@ msgstr "Checking the file and adding it to the slide"
 msgid "Checking your access"
 msgstr "Checking your access"
 
-#: src/screens/clinical-report/modals.tsx
+#: src/screens/small-modals.tsx
 msgid "Checking your password…"
 msgstr "Checking your password…"
 
@@ -7896,7 +7896,7 @@ msgstr "Enter the {codeLength}-character code we sent to <0>{email}</0>, then a 
 msgid "Enter the size."
 msgstr "Enter the size."
 
-#: src/screens/clinical-report/modals.tsx
+#: src/screens/small-modals.tsx
 msgid "Enter your password."
 msgstr "Enter your password."
 
@@ -14126,7 +14126,7 @@ msgstr "Passkeys"
 msgid "Password"
 msgstr "Password"
 
-#: src/screens/clinical-report/modals.tsx
+#: src/screens/small-modals.tsx
 msgid "Password for {email}"
 msgstr "Password for {email}"
 
@@ -17553,15 +17553,15 @@ msgstr "Sign out the report yourself, or send it to a colleague for co-sign. A s
 msgid "Sign v{0}"
 msgstr "Sign v{0}"
 
-#: src/screens/clinical-report/modals.tsx
+#: src/screens/small-modals.tsx
 msgid "Sign with password"
 msgstr "Sign with password"
 
-#: src/screens/clinical-report/modals.tsx
+#: src/screens/small-modals.tsx
 msgid "Sign with single sign-on"
 msgstr "Sign with single sign-on"
 
-#: src/screens/clinical-report/modals.tsx
+#: src/screens/small-modals.tsx
 msgid "Sign with your password"
 msgstr "Sign with your password"
 
@@ -17690,7 +17690,7 @@ msgstr "Signs reports as {shownName}{0}."
 msgid "simulated"
 msgstr "simulated"
 
-#: src/screens/clinical-report/modals.tsx
+#: src/screens/small-modals.tsx
 msgid "Single sign-on did not answer. Nothing was signed."
 msgstr "Single sign-on did not answer. Nothing was signed."
 
@@ -19055,7 +19055,7 @@ msgstr "that layer is hidden or locked"
 msgid "That object is no longer in this result, so nothing was changed. Reload the slide and try again."
 msgstr "That object is no longer in this result, so nothing was changed. Reload the slide and try again."
 
-#: src/screens/clinical-report/modals.tsx
+#: src/screens/small-modals.tsx
 msgid "That password did not work. Nothing was signed."
 msgstr "That password did not work. Nothing was signed."
 
@@ -20971,12 +20971,12 @@ msgstr "True positives"
 #: ../../packages/ui/src/components/ingest-failure.tsx
 #: ../../packages/ui/src/components/slide-done-card.tsx
 #: src/feedback/feedback-dialog.tsx
-#: src/screens/clinical-report/modals.tsx
 #: src/screens/evaluation/evaluation-screen.tsx
 #: src/screens/home/announcements.tsx
 #: src/screens/home/home-screen.tsx
 #: src/screens/review/guided-gate.tsx
 #: src/screens/review/review-order-state.tsx
+#: src/screens/small-modals.tsx
 #: src/screens/viewer/use-viewer-panels.tsx
 #: src/shell/issue-pages.tsx
 #: src/viewer/live-top-bar.tsx
@@ -21604,7 +21604,7 @@ msgstr "Use for"
 msgid "Use for new projects"
 msgstr "Use for new projects"
 
-#: src/screens/clinical-report/modals.tsx
+#: src/screens/small-modals.tsx
 msgid "Use my password instead"
 msgstr "Use my password instead"
 
@@ -21826,8 +21826,8 @@ msgstr "Waiting for a GPU, {seconds} s"
 msgid "waiting for its admin"
 msgstr "waiting for its admin"
 
-#: src/screens/clinical-report/modals.tsx
 #: src/screens/sign-off/sign-off-screen.tsx
+#: src/screens/small-modals.tsx
 msgid "Waiting for single sign-on…"
 msgstr "Waiting for single sign-on…"
 
@@ -22287,7 +22287,7 @@ msgstr "Who did what and when. Nobody can change it, people with admin rights in
 msgid "Who is reviewing what · {0}"
 msgstr "Who is reviewing what · {0}"
 
-#: src/screens/clinical-report/modals.tsx
+#: src/screens/small-modals.tsx
 msgid "Who is told"
 msgstr "Who is told"
 
@@ -22831,7 +22831,7 @@ msgstr "Your outline"
 msgid "Your outline, solid blue, over your colleague's outline, dashed orange"
 msgstr "Your outline, solid blue, over your colleague's outline, dashed orange"
 
-#: src/screens/clinical-report/modals.tsx
+#: src/screens/small-modals.tsx
 msgid "Your password"
 msgstr "Your password"
 
