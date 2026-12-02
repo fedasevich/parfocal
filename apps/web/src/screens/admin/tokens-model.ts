@@ -4,7 +4,7 @@ export const TOKEN_DAYS = 90;
 
 export const SCOPES: { key: ServiceScope; label: string }[] = [
   { key: "see-slides", label: "See slides" },
-  { key: "create-cases", label: "Create cases" },
+  { key: "edit-projects", label: "Edit projects" },
   { key: "upload-slides", label: "Upload slides and results" },
   { key: "see-people", label: "See people" },
 ];

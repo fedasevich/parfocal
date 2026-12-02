@@ -33,7 +33,7 @@ Inside a project the narrower of the workspace grant and the project grant appli
 |---|---|---|---|---|
 | See projects, cases and slides | `see-slides` | Yes | In their tasks | Yes |
 | See slide label and macro images, only in clinical projects | `see-labels` | Yes | In their tasks | Yes |
-| Create projects and cases, edit their details | `create-cases` | Yes |  |  |
+| Create projects and cases, edit their details | `edit-projects` | Yes |  |  |
 | Upload slides and AI results, fix unmatched files | `upload-slides` | Yes |  |  |
 | Move a slide between cases | `move-slides` | Yes |  |  |
 | Run AI models on slides, cancel, resume and retry the runs | `run-models` | Yes |  |  |
@@ -62,7 +62,7 @@ An empty cell means no. A researcher with admin rights gets the researcher's col
 | See projects, cases and slides | `see-slides` | Yes | In their tasks | Yes |  |
 | See slide label and macro images, only in clinical projects | `see-labels` | Yes | View only | Yes |  |
 | Open a clinical project they are not in | `emergency-access` | Emergency, with reason |  |  |  |
-| Create projects and cases, edit their details | `create-cases` | Yes |  | Yes |  |
+| Create projects and cases, edit their details | `edit-projects` | Yes |  | Yes |  |
 | Change the privacy mode of a project they own, with a reason | `privacy-mode` |  |  |  | Yes |
 | Upload slides and AI results, fix unmatched files | `upload-slides` | Yes |  | Yes |  |
 | Move a slide between cases | `move-slides` | Yes |  | Yes |  |

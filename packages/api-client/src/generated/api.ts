@@ -2279,7 +2279,7 @@ export type ServiceScope = (typeof ServiceScope)[keyof typeof ServiceScope];
 
 export const ServiceScope = {
   "see-slides": "see-slides",
-  "create-cases": "create-cases",
+  "edit-projects": "edit-projects",
   "upload-slides": "upload-slides",
   "see-people": "see-people",
 } as const;
