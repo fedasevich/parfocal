@@ -2,6 +2,21 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.89.0 (2026-12-02)
+
+### Features
+
+- PROTO-258: Rework the Timing tab into readable panels
+
+### Fixes
+
+- PROTO-256: Fit the five Home quick actions in one row on a laptop window
+- PROTO-256: Show only the six newest events in the admin Recent activity
+
+### Docs
+
+- PROTO-258: Log the v0.88.0 deploy
+
 ## v0.88.0 (2026-12-02)
 
 ### Features
