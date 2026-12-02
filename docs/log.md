@@ -2,6 +2,10 @@
 
 Newest entries on top. One line per piece of work, naming the backlog ID where there is one and linking the result. This file is append-only.
 
+## 2026-12-02
+
+- PROTO-093 (read-only viewer access): owner asks why the Select arrow pans with a grab cursor instead of drawing an area selection. Cause: readOnlySetups sets dragBehaviour pan for the annotate workspace, and the Look workspace has used pan since SHELL-004 (Review and Annotate workspaces), so an empty drag in Select is handed to the engine pan. Answer given in chat, fix waits on the owner's choice.
+
 ## 2026-12-01
 
 - PROTO-252 Production: v0.80.0 deploy run 46531935244 waited at the production approval and was cancelled by the v0.81.0 deploy run 46607481533 that another session started, which carries PROTO-249 (gentle compare zoom), PROTO-250 (rotate any pane by a typed angle), PROTO-251 (a result set per compare pane) and PROTO-252 (the compare setup dialog). Checked on app.parfocal.eu as role-researcher on Scanner format comparison: the Compare setup dialog opens from a result set row with six choices and opens compare with set and withSet, each pane shows its set, the right pane menu lists six sets and switching it updates withSet, a typed 37.5 turns the right pane alone, Turn together moves both by the same step, and the left pane shows the turned still with its notice. Cost TODO.
