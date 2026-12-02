@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-02
 
+- PROTO-093 v0.82.1 deployed to app.parfocal.eu in run 46899332532, cost TODO. Deployed check as role-viewer on P01 slide Case queue 2 (read-only, Look, Select): a drag drew the select marquee, the cursor stayed default and the camera did not move, and Space+drag still panned.
 - PROTO-093 Owner asked to deploy the Select marquee fix to app.parfocal.eu.
 - PROTO-093 (read-only viewer access): Select now draws a marquee on an empty drag in every workspace and access level. Removed the pan drag option from the workspace setups and the select tool. Painted map and the brush now claim the stage while they paint (claimStage in stage-pointer.ts), so Select steps aside for them. The guided stage hint and coach tip now say Hold Space and drag to move. Pan tests use a middle drag. verify-changed OK, the affected browser specs pass, earlier slide-load timeouts were machine load.
 - PROTO-254 v0.82.0 deployed to app.parfocal.eu in run 46871356682, cost TODO. Released from a temporary worktree because this checkout holds another session's uncommitted work. Deployed check as role-annotator on the Role account annotation slide: C and a click open the new comment box, typing @ lists eight people, Enter picks @Ada Admin and the box marks it, Escape closed the box without posting.
