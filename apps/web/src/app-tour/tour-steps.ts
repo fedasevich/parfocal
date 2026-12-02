@@ -95,7 +95,7 @@ export const baseChapters: TourChapter[] = [
       {
         route: "/my-work",
         anchor: "my-work-tabs",
-        text: msg`A reviewer finds all their work in My work. To review lists the tasks, Assigned by me what they handed out and All slides every slide they can see.`,
+        text: msg`A reviewer finds all their work in My work. To review lists the tasks and All slides every slide they can see.`,
         advance: next,
       },
       {

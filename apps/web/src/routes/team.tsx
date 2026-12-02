@@ -6,7 +6,7 @@ export const Route = createFileRoute("/team")({
   validateSearch: teamSearch,
   beforeLoad: ({ location }) => {
     if (new URLSearchParams(location.searchStr).get("tab") === "done") {
-      throw redirect({ to: "/my-work", search: { tab: "assigned" }, replace: true });
+      throw redirect({ to: "/my-work", search: {}, replace: true });
     }
   },
   component: Team,

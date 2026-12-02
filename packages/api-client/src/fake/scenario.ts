@@ -536,6 +536,8 @@ export const slideReviews: { task: string; slide: number; by: PersonKey; state: 
   { task: "RT-14", slide: 1, by: "SM", state: "submitted" },
   { task: "RT-14", slide: 2, by: "LM", state: "assigned" },
   { task: "RT-14", slide: 2, by: "SM", state: "assigned" },
+  { task: "RT-15", slide: 1, by: "LM", state: "submitted" },
+  { task: "RT-15", slide: 1, by: "SM", state: "in-review" },
   { task: "RT-15", slide: 4, by: "AK", state: "submitted" },
   { task: "RT-15", slide: 5, by: "AK", state: "in-review" },
 ];

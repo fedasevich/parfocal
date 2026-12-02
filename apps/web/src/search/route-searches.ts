@@ -66,7 +66,7 @@ export const myWorkSearch = lenientSearch({
   storage: z
     .enum(storageChoices.map((choice) => choice.value) as [SlideStorage, ...SlideStorage[]])
     .optional(),
-  scene: sceneField(["review", "preview", "anna", "assigned", "all", "allpreview"]),
+  scene: sceneField(["review", "preview", "anna", "all", "allpreview"]),
 });
 
 export const clinicalReportSearch = lenientSearch({

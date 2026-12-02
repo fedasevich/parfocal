@@ -159,8 +159,7 @@ export function TeamScreen({
     }
   });
 
-  if (search.scene === "done")
-    return <Navigate to="/my-work" search={{ tab: "assigned" }} replace />;
+  if (search.scene === "done") return <Navigate to="/my-work" replace />;
 
   if (!team) {
     return (

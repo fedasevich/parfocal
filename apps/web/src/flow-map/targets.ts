@@ -29,7 +29,7 @@ export function sceneIn<Screen extends MockScreenWithScenes>(
 }
 
 const myWorkTab = (scene: string | undefined) =>
-  scene === "assigned" ? "assigned" : scene === "all" || scene === "allpreview" ? "all" : "review";
+  scene === "all" || scene === "allpreview" ? "all" : "review";
 
 export function targetFor(screen: WalkScreen, ids: ScenarioIds, options: TargetOptions = {}) {
   const { scene, view, as } = options;

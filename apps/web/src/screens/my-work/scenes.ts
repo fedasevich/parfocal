@@ -1,8 +1,8 @@
 import type { SlideFilterValues } from "./slide-filters.ts";
 
-export type MyWorkTab = "review" | "assigned" | "all";
+export type MyWorkTab = "review" | "all";
 
-export type MyWorkScene = "review" | "preview" | "anna" | "assigned" | "all" | "allpreview";
+export type MyWorkScene = "review" | "preview" | "anna" | "all" | "allpreview";
 
 export type MyWorkState = {
   tab: MyWorkTab;
@@ -16,10 +16,11 @@ const sceneTabs: Record<MyWorkScene, MyWorkTab> = {
   review: "review",
   preview: "review",
   anna: "review",
-  assigned: "assigned",
   all: "all",
   allpreview: "all",
 };
 
-export const tabOf = (tab: MyWorkTab | undefined, scene: MyWorkScene | undefined): MyWorkTab =>
-  tab ?? (scene ? sceneTabs[scene] : "review");
+export const tabOf = (
+  tab: MyWorkTab | "assigned" | undefined,
+  scene: MyWorkScene | undefined,
+): MyWorkTab => (tab === "assigned" ? "review" : (tab ?? (scene ? sceneTabs[scene] : "review")));

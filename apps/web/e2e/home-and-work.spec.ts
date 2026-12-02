@@ -9,7 +9,6 @@ test("every home and My work scene opens on fake data", async ({ page }) => {
     { path: "/my-work?tab=review", heading: "My work", shows: "Continue reviewing" },
     { path: "/my-work?scene=preview", heading: "My work", shows: "Continue in guided review" },
     { path: "/my-work?scene=anna", heading: "My work", shows: "Decide 3 objects on RT-14" },
-    { path: "/my-work?tab=assigned", heading: "My work", shows: "7 disagreements" },
     { path: "/my-work?tab=all", heading: "My work", shows: "tumor_090" },
     { path: "/my-work?scene=allpreview", heading: "My work", shows: "Open in the full viewer" },
     { path: "/my-work?tab=all&open=notifications", heading: "My work", shows: "Mark all read" },
@@ -59,12 +58,7 @@ test("My work switches tabs and personas like the mock, and the preview follows 
 }) => {
   await page.goto("/my-work?tab=review");
   await expect(page.getByRole("button", { name: "Account menu" })).toContainText("LM");
-  await page.getByRole("tab", { name: /Assigned by me/ }).click();
-  await expect(page).toHaveURL(/tab=assigned/);
-  await expect(badge(page)).toContainText("viewing as Daniel Hruška");
-  await expect(page.getByRole("row")).toHaveCount(5);
-  await expect(page.getByRole("row", { name: /RT-11/ })).toContainText("Signed off 14 Oct");
-  await page.getByRole("tab", { name: /To review/ }).click();
+  await expect(page.getByRole("tab", { name: /Assigned by me/ })).toHaveCount(0);
   await expect(badge(page)).toHaveText("Fake data");
   await page.getByRole("button", { name: /Round 2 · CAMELYON v1.0/ }).click();
   const preview = page.getByRole("complementary", { name: "Preview of A1" });
@@ -240,4 +234,33 @@ test("To review continues into guided review at the next open object in one acti
   await expect(page.getByTestId("stage-review-objects")).toHaveAttribute("data-current", "T3", {
     timeout: 60_000,
   });
+});
+
+test("the old Assigned by me link lands on To review", async ({ page }) => {
+  await page.goto("/my-work?tab=assigned");
+  await expect(page).toHaveURL(/\/my-work$/);
+  await expect(page.getByRole("tab", { name: /To review/ })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await expect(page.getByRole("tab", { name: /Assigned by me/ })).toHaveCount(0);
+});
+
+test("a slide in several tasks shows one review summary that opens the reviews by task", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/my-work?tab=all");
+  const summary = page.getByTestId("slide-reviews");
+  await expect(summary).toHaveCount(1);
+  await expect(summary).toContainText("2 of 4 reviews submitted");
+  await expect(summary).toContainText("2 tasks");
+  const box = await summary.boundingBox();
+  expect(box?.height ?? 0).toBeLessThan(70);
+  await summary.click();
+  const byTask = page.getByTestId("slide-reviews-by-task");
+  await expect(byTask).toContainText("RT-14");
+  await expect(byTask).toContainText("RT-15");
+  await expect(byTask.getByText("submitted")).toHaveCount(2);
+  await expect(page.getByRole("complementary", { name: /Preview of/ })).toHaveCount(0);
 });

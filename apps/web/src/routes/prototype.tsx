@@ -102,11 +102,6 @@ function PrototypeIndex() {
             <Trans>My work · Anna as adjudicator</Trans>
           </Link>
         </Entry>
-        <Entry note={t`Daniel Hruška's tasks with their reviewers`}>
-          <Link to="/my-work" search={{ tab: "assigned" }}>
-            <Trans>My work · Assigned by me</Trans>
-          </Link>
-        </Entry>
         <Entry note={t`Every slide across projects`}>
           <Link to="/my-work" search={{ tab: "all" }}>
             <Trans>My work · All slides</Trans>

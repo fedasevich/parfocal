@@ -7,13 +7,6 @@ interface Progress {
   slides_assigned: number;
 }
 
-interface Assigned {
-  id: string;
-  code: string;
-  status: string;
-  reviewers: Progress[];
-}
-
 interface TeamRow {
   user_id: string;
   status: string;
@@ -102,44 +95,6 @@ async function arrangeOtherReviewers(page: Page): Promise<void> {
 }
 
 const toast = (page: Page) => page.locator('[data-slot="toast"]');
-
-test(
-  "a nudge from Assigned by me is stored and Undo takes it back",
-  realTags(area.team),
-  async ({ page }) => {
-    await signIn(page, "/my-work?tab=assigned");
-    await arrangeOtherReviewers(page);
-    const me = (await ok<{ user_id: string }>(page, "GET", "/api/me")).user_id;
-    const assigned = await ok<Assigned[]>(page, "GET", "/api/me/assigned-tasks");
-    const task = assigned.find(
-      (candidate) =>
-        (candidate.status === "in-review" || candidate.status === "not-started") &&
-        candidate.reviewers.some(
-          (row) => row.user_id !== me && row.slides_submitted < row.slides_assigned,
-        ),
-    );
-    test.skip(task === undefined, "No task of mine has a reviewer with slides left");
-    if (task === undefined) return;
-    await page.goto("/my-work?tab=assigned");
-    const nudgeButton = page
-      .getByRole("row")
-      .filter({ has: page.locator(`a[href*="task=${task.id}"]`) })
-      .getByRole("button", { name: "Nudge" });
-    await expect(nudgeButton).not.toHaveAttribute("title", "Nudge a reviewer");
-    await nudgeButton.click();
-    const dialog = page.getByRole("dialog", { name: "Nudge" });
-    await expect(dialog.getByRole("textbox", { name: "Message" })).toHaveValue(/^Hi .+, /);
-    const sent = posted(page, new RegExp(`/api/review-tasks/${task.id}/nudges$`), "POST");
-    await dialog.getByRole("button", { name: /Send/ }).click();
-    const reply = await sent;
-    expect(reply.status()).toBe(201);
-    const nudge = (await reply.json()) as { id: string; user_id: string };
-    await expect(toast(page)).toContainText("Nudge sent to");
-    const undone = posted(page, new RegExp(`/nudges/${nudge.id}$`), "DELETE");
-    await toast(page).getByRole("button", { name: "Undo" }).click();
-    expect((await undone).status()).toBe(204);
-  },
-);
 
 test("a nudge and a reassign from Team are stored", realTags(area.team), async ({ page }) => {
   await signIn(page, "/team");

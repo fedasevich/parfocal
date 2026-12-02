@@ -19,19 +19,9 @@ msgstr "{0} GB needed, {1} GB left in {projectCode}"
 msgid " · {0} to decide"
 msgstr " · {0} to decide"
 
-#. placeholder {0}: plural(detail.slide_count, "slide")
-#. placeholder {1}: detail.blinded ? " · blind" : ""
-#: src/screens/my-work/assigned-tab.tsx
-msgid " · {0}{1}"
-msgstr " · {0}{1}"
-
 #: src/viewer/stage-minimap.tsx
 msgid " · {seenPercent}% seen"
 msgstr " · {seenPercent}% seen"
-
-#: src/screens/my-work/my-work-screen.tsx
-msgid " · {waiting} waiting for you to resolve"
-msgstr " · {waiting} waiting for you to resolve"
 
 #: src/screens/disagreements/queue-screen.tsx
 msgid " · {withAdjudicator} with the adjudicator"
@@ -779,11 +769,6 @@ msgstr "{0} decides {1}. Her decision shows here next to the reviewers' answers.
 msgid "{0} deleted"
 msgstr "{0} deleted"
 
-#. placeholder {0}: task.open_disagreements
-#: src/screens/my-work/assigned-tab.tsx
-msgid "{0} disagreements"
-msgstr "{0} disagreements"
-
 #. placeholder {0}: state.findKey
 #. placeholder {1}: state.findKey
 #: src/screens/settings/shortcuts-section.tsx
@@ -969,12 +954,6 @@ msgstr "{0} is left open. Sign-off counts it on purpose."
 msgid "{0} is locked, so the new shape went to its class group."
 msgstr "{0} is locked, so the new shape went to its class group."
 
-#. placeholder {0}: task.code
-#. placeholder {1}: formatDue(day)
-#: src/screens/my-work/assigned-tab.tsx
-msgid "{0} is now due {1}. Reviewers with slides left are told."
-msgstr "{0} is now due {1}. Reviewers with slides left are told."
-
 #. placeholder {0}: offer.name
 #: src/screens/admin/template-offers.tsx
 msgid "{0} is now in the library"
@@ -1021,12 +1000,6 @@ msgstr "{0} is told you declined, with an optional note (mock)"
 #: src/screens/settings/settings-screen.tsx
 msgid "{0} is your default preset. Settings a task locks still follow the task."
 msgstr "{0} is your default preset. Settings a task locks still follow the task."
-
-#. placeholder {0}: nameOf(userId)
-#. placeholder {1}: task.code
-#: src/screens/my-work/assigned-tab.tsx
-msgid "{0} joined {1} and is told by email."
-msgstr "{0} joined {1} and is told by email."
 
 #. placeholder {0}: ask.display_name
 #: src/screens/admin/join-requests.tsx
@@ -1552,6 +1525,11 @@ msgstr "{0} stays in the workspace."
 msgid "{0} still open"
 msgstr "{0} still open"
 
+#. placeholder {0}: groups.length
+#: src/screens/my-work/slide-reviewers.tsx
+msgid "{0} tasks"
+msgstr "{0} tasks"
+
 #. placeholder {0}: checkSummary(draft.check)
 #. placeholder {0}: checkSummary(options)
 #: src/screens/annotate-task/new-annotate-task.tsx
@@ -1745,13 +1723,9 @@ msgstr "{0}, {1, plural, one {# object} other {# objects}}, plus {2} added by a 
 msgid "{0}, {1}"
 msgstr "{0}, {1}"
 
-#. placeholder {0}: people(reviewer.user_id)?.name ?? "Reviewer"
 #. placeholder {0}: people.byId(row.userId).name
-#. placeholder {1}: reviewer.slides_submitted
 #. placeholder {1}: row.done
-#. placeholder {2}: reviewer.slides_assigned
 #. placeholder {2}: row.total
-#: src/screens/my-work/assigned-tab.tsx
 #: src/screens/project/tasks-tab.tsx
 msgid "{0}, {1} of {2, plural, one {# slide} other {# slides}}"
 msgstr "{0}, {1} of {2, plural, one {# slide} other {# slides}}"
@@ -2504,6 +2478,11 @@ msgstr "{stepCount} steps in {0} chapters"
 msgid "{stepsDone} of {stepsTotal}"
 msgstr "{stepsDone} of {stepsTotal}"
 
+#. placeholder {0}: reviews.length
+#: src/screens/my-work/slide-reviewers.tsx
+msgid "{submitted} of {0} reviews submitted"
+msgstr "{submitted} of {0} reviews submitted"
+
 #: ../../packages/ui/src/components/review-popovers.tsx
 msgid "{submittedCount} of {slideTotal} submitted"
 msgstr "{submittedCount} of {slideTotal} submitted"
@@ -2597,12 +2576,6 @@ msgstr "{title}.pdf"
 #: src/screens/my-work/my-work-screen.tsx
 msgid "{today} · {0} to review{1}"
 msgstr "{today} · {0} to review{1}"
-
-#. placeholder {0}: plural(assigned.length, "task")
-#. placeholder {1}: waiting ? t` · ${waiting} waiting for you to resolve` : ""
-#: src/screens/my-work/my-work-screen.tsx
-msgid "{today} · {0} you assigned{1}"
-msgstr "{today} · {0} you assigned{1}"
 
 #. placeholder {0}: item.task_code
 #. placeholder {1}: item.task_code
@@ -2892,6 +2865,7 @@ msgid "1 slide selected"
 msgstr "1 slide selected"
 
 #: ../../packages/ui/src/components/team.tsx
+#: src/screens/my-work/slide-reviewers.tsx
 msgid "1 task"
 msgstr "1 task"
 
@@ -3224,17 +3198,9 @@ msgstr "A review task hands slides to the people who check the AI results."
 msgid "A review task made from this template starts with these. The researcher can change each one in the task, and the report keeps the template."
 msgstr "A review task made from this template starts with these. The researcher can change each one in the task, and the report keeps the template."
 
-#: src/screens/my-work/assigned-tab.tsx
-msgid "A review task you start in a project shows here with each reviewer's progress."
-msgstr "A review task you start in a project shows here with each reviewer's progress."
-
-#: src/screens/my-work/assigned-tab.tsx
-msgid "a reviewer"
-msgstr "a reviewer"
-
 #: src/app-tour/tour-steps.ts
-msgid "A reviewer finds all their work in My work. To review lists the tasks, Assigned by me what they handed out and All slides every slide they can see."
-msgstr "A reviewer finds all their work in My work. To review lists the tasks, Assigned by me what they handed out and All slides every slide they can see."
+msgid "A reviewer finds all their work in My work. To review lists the tasks and All slides every slide they can see."
+msgstr "A reviewer finds all their work in My work. To review lists the tasks and All slides every slide they can see."
 
 #: src/app-tour/tour-chapters.ts
 msgid "A reviewer is refused too, with a message that names the missing right."
@@ -3655,10 +3621,6 @@ msgstr "Add result set"
 #: src/screens/admin/api-section.tsx
 msgid "Add result sets to P07"
 msgstr "Add result sets to P07"
-
-#: src/screens/my-work/assigned-tab.tsx
-msgid "Add reviewer"
-msgstr "Add reviewer"
 
 #: ../../packages/ui/src/components/review-popovers.tsx
 #: src/screens/new-task/modals.tsx
@@ -4560,14 +4522,6 @@ msgstr "Asks someone with admin rights to let you in"
 #: src/screens/project/settings-tab.tsx
 msgid "Asks you to type the project name first."
 msgstr "Asks you to type the project name first."
-
-#: src/screens/my-work/my-work-screen.tsx
-msgid "Assigned by me"
-msgstr "Assigned by me"
-
-#: src/app-tour/tour-chapters.ts
-msgid "Assigned by me lists everything you handed out, so you can follow each task without opening the project."
-msgstr "Assigned by me lists everything you handed out, so you can follow each task without opening the project."
 
 #. placeholder {0}: timeOf(row.updatedAt)
 #: src/study/console-participants.tsx
@@ -5498,10 +5452,6 @@ msgstr "Change Counts as"
 #: src/screens/project/task-settings-drawer.tsx
 msgid "Change Counts as on {0}?"
 msgstr "Change Counts as on {0}?"
-
-#: src/screens/my-work/assigned-tab.tsx
-msgid "Change due date"
-msgstr "Change due date"
 
 #. placeholder {0}: otherReport.task_code
 #. placeholder {1}: report.task_code
@@ -6894,10 +6844,6 @@ msgstr "Cytology"
 msgid "Danger zone"
 msgstr "Danger zone"
 
-#: src/routes/prototype.tsx
-msgid "Daniel Hruška's tasks with their reviewers"
-msgstr "Daniel Hruška's tasks with their reviewers"
-
 #: ../../packages/ui/src/components/account-menu.tsx
 #: src/screens/onboarding/setup-screen.tsx
 #: src/screens/settings/settings-screen.tsx
@@ -7676,7 +7622,6 @@ msgid "Dry run"
 msgstr "Dry run"
 
 #: ../../packages/ui/src/components/review-popovers.tsx
-#: src/screens/my-work/assigned-tab.tsx
 #: src/screens/new-task/how-step.tsx
 #: src/screens/onboarding/invite-screen.tsx
 #: src/screens/project/tasks-tab.tsx
@@ -8215,10 +8160,6 @@ msgstr "Everyone on the task sees it."
 #: src/screens/new-task/reviewers-step.tsx
 msgid "Everyone reviews all"
 msgstr "Everyone reviews all"
-
-#: src/screens/my-work/assigned-tab.tsx
-msgid "Everyone who reviews in this project is on the task."
-msgstr "Everyone who reviews in this project is on the task."
 
 #: src/screens/home/activity-card.tsx
 #: src/screens/upload/live-wizard.tsx
@@ -9057,7 +8998,6 @@ msgstr "Go on as myself"
 #: ../../packages/ui/src/components/command-palette.tsx
 #: ../../packages/ui/src/components/team.tsx
 #: src/screens/annotate-task/new-annotate-task.tsx
-#: src/screens/my-work/assigned-tab.tsx
 #: src/screens/new-task/new-task-screen.tsx
 #: src/screens/sign-off/sign-off-screen.tsx
 msgid "Go to"
@@ -9749,10 +9689,6 @@ msgstr "In projects"
 #: src/screens/my-work/all-slides-tab.tsx
 msgid "in review"
 msgstr "in review"
-
-#: src/screens/my-work/assigned-tab.tsx
-msgid "In review"
-msgstr "In review"
 
 #: src/screens/viewer/viewer-canvas-parts.tsx
 msgid "In sets"
@@ -11464,7 +11400,6 @@ msgstr "MONAI server"
 #: ../../packages/ui/src/components/review-top-bar.tsx
 #: ../../packages/ui/src/components/viewer-tools.tsx
 #: src/annotations/layers-tree.tsx
-#: src/screens/my-work/assigned-tab.tsx
 #: src/screens/new-task/reviewers-step.tsx
 #: src/screens/project/project-page.tsx
 #: src/screens/project/task-row-menu.tsx
@@ -11472,9 +11407,7 @@ msgid "More"
 msgstr "More"
 
 #. placeholder {0}: row.name
-#. placeholder {0}: task.code
 #: ../../packages/ui/src/components/viewer-tools.tsx
-#: src/screens/my-work/assigned-tab.tsx
 msgid "More actions for {0}"
 msgstr "More actions for {0}"
 
@@ -11630,10 +11563,6 @@ msgstr "My work · All slides"
 #: src/routes/prototype.tsx
 msgid "My work · Anna as adjudicator"
 msgstr "My work · Anna as adjudicator"
-
-#: src/routes/prototype.tsx
-msgid "My work · Assigned by me"
-msgstr "My work · Assigned by me"
 
 #: src/routes/prototype.tsx
 msgid "My work · To review"
@@ -11845,7 +11774,6 @@ msgstr "New projects start as"
 
 #: src/routes/issue-states.tsx
 #: src/screens/home/home-screen.tsx
-#: src/screens/my-work/assigned-tab.tsx
 #: src/screens/new-task/new-task-screen.tsx
 #: src/screens/project/project-page.tsx
 #: src/screens/project/tasks-tab.tsx
@@ -12105,7 +12033,6 @@ msgid "No deposit yet. Add one from an object on a slide, or measure one by hand
 msgstr "No deposit yet. Add one from an object on a slide, or measure one by hand."
 
 #: ../../packages/ui/src/components/team.tsx
-#: src/screens/my-work/assigned-tab.tsx
 #: src/screens/onboarding/invite-screen.tsx
 #: src/screens/project/tasks-tab.tsx
 #: src/viewer/live-progress.tsx
@@ -12704,7 +12631,6 @@ msgid "Not signed yet."
 msgstr "Not signed yet."
 
 #: ../../packages/ui/src/components/team.tsx
-#: src/screens/my-work/assigned-tab.tsx
 #: src/screens/upload/server-check.tsx
 msgid "Not started"
 msgstr "Not started"
@@ -13028,7 +12954,6 @@ msgid "nuclei · 0.25 µm"
 msgstr "nuclei · 0.25 µm"
 
 #: ../../packages/ui/src/components/team.tsx
-#: src/screens/my-work/assigned-tab.tsx
 #: src/screens/project/tasks-tab.tsx
 msgid "Nudge"
 msgstr "Nudge"
@@ -13040,19 +12965,14 @@ msgstr "Nudge"
 msgid "Nudge {0}"
 msgstr "Nudge {0}"
 
-#: src/screens/my-work/assigned-tab.tsx
-msgid "Nudge {behindName}"
-msgstr "Nudge {behindName}"
-
 #: src/screens/team/team-screen.tsx
 msgid "Nudge all behind"
 msgstr "Nudge all behind"
 
 #. placeholder {0}: andJoin(names)
 #. placeholder {0}: nameOf(nudging.userId) ?? "the reviewer"
-#. placeholder {0}: nameOf(userId)
+#. placeholder {0}: person(modal.userId).name
 #: src/screens/disagreements/queue-screen.tsx
-#: src/screens/my-work/assigned-tab.tsx
 #: src/screens/team/team-screen.tsx
 msgid "Nudge sent to {0}"
 msgstr "Nudge sent to {0}"
@@ -13500,7 +13420,6 @@ msgid "Open a clinical project they are not in"
 msgstr "Open a clinical project they are not in"
 
 #: src/screens/developer/developer-screen.tsx
-#: src/screens/my-work/assigned-tab.tsx
 msgid "Open a project"
 msgstr "Open a project"
 
@@ -14439,17 +14358,9 @@ msgstr "Pick a later date"
 msgid "Pick a model"
 msgstr "Pick a model"
 
-#: src/screens/my-work/assigned-tab.tsx
-msgid "Pick a new due date."
-msgstr "Pick a new due date."
-
 #: src/screens/evaluation/report-pages.tsx
 msgid "Pick a review task to compare with."
 msgstr "Pick a review task to compare with."
-
-#: src/screens/my-work/assigned-tab.tsx
-msgid "Pick a reviewer"
-msgstr "Pick a reviewer"
 
 #: src/screens/evaluation/report-pages.tsx
 msgid "Pick a slide for this figure."
@@ -14534,10 +14445,6 @@ msgstr "Pick who co-signs"
 #: src/screens/disagreements/send-modal.tsx
 msgid "Pick who decides."
 msgstr "Pick who decides."
-
-#: src/screens/my-work/assigned-tab.tsx
-msgid "Pick who joins the task."
-msgstr "Pick who joins the task."
 
 #: ../../packages/ui/src/components/team.tsx
 msgid "Pick who takes the slides."
@@ -15145,10 +15052,6 @@ msgstr "Ready"
 msgid "Ready to sign"
 msgstr "Ready to sign"
 
-#: src/screens/my-work/assigned-tab.tsx
-msgid "Ready to sign off"
-msgstr "Ready to sign off"
-
 #: ../../packages/ui/src/components/report-editor-pages.tsx
 #: src/screens/clinical-report/report-screen.tsx
 #: src/screens/project/slide-move-dialog.tsx
@@ -15172,7 +15075,6 @@ msgid "Reassign {count} slides"
 msgstr "Reassign {count} slides"
 
 #: ../../packages/ui/src/components/team.tsx
-#: src/screens/my-work/assigned-tab.tsx
 msgid "Reassign slides"
 msgstr "Reassign slides"
 
@@ -15668,7 +15570,6 @@ msgid "Resize the side panel"
 msgstr "Resize the side panel"
 
 #: ../../packages/ui/src/components/thread-popover.tsx
-#: src/screens/my-work/assigned-tab.tsx
 msgid "Resolve"
 msgstr "Resolve"
 
@@ -15712,7 +15613,6 @@ msgid "Result files"
 msgstr "Result files"
 
 #: src/screens/my-work/all-slides-tab.tsx
-#: src/screens/my-work/assigned-tab.tsx
 #: src/screens/project/slides-tab.tsx
 #: src/viewer/stage-result-cells.tsx
 msgid "Result set"
@@ -15957,7 +15857,6 @@ msgstr "Reviewed layer"
 #: src/screens/admin/people.tsx
 #: src/screens/evaluation/report-pages.tsx
 #: src/screens/my-work/all-slides-tab.tsx
-#: src/screens/my-work/assigned-tab.tsx
 #: src/screens/onboarding/setup-screen.tsx
 #: src/screens/project/settings-tab.tsx
 msgid "Reviewer"
@@ -16006,7 +15905,6 @@ msgstr "Reviewer, reviews and annotates"
 #: src/screens/admin/overview.tsx
 #: src/screens/admin/people.tsx
 #: src/screens/evaluation/report-pages.tsx
-#: src/screens/my-work/assigned-tab.tsx
 #: src/screens/new-task/send-step.tsx
 #: src/screens/project/tasks-tab.tsx
 msgid "Reviewers"
@@ -16105,10 +16003,6 @@ msgstr "Reviewers stay anonymous. The adjudicator sees Reviewer A and Reviewer B
 #: src/screens/new-task/check-step.tsx
 msgid "Reviewers submit each slide without a form, and the report leaves the opinion block out."
 msgstr "Reviewers submit each slide without a form, and the report leaves the opinion block out."
-
-#: src/screens/my-work/assigned-tab.tsx
-msgid "Reviewers with slides left are told by email."
-msgstr "Reviewers with slides left are told by email."
 
 #: src/app-tour/tour-chapters.ts
 msgid "Reviewers. Choose who reviews, whether they work blind and who adjudicates a disagreement."
@@ -17593,7 +17487,6 @@ msgid "Sign in without a password next time"
 msgstr "Sign in without a password next time"
 
 #: ../../packages/ui/src/components/annotate-task.tsx
-#: src/screens/my-work/assigned-tab.tsx
 #: src/screens/project/tasks-tab.tsx
 #: src/shell/page-title-names.ts
 msgid "Sign off"
@@ -17734,12 +17627,10 @@ msgid "Signed in as"
 msgstr "Signed in as"
 
 #: ../../packages/ui/src/components/annotate-task.tsx
-#: src/screens/my-work/assigned-tab.tsx
 msgid "Signed off"
 msgstr "Signed off"
 
 #: ../../packages/ui/src/components/team.tsx
-#: src/screens/my-work/assigned-tab.tsx
 msgid "Signed off {signedOn}"
 msgstr "Signed off {signedOn}"
 
@@ -18499,7 +18390,6 @@ msgstr "State"
 #: src/screens/admin/people.tsx
 #: src/screens/admin/sections.tsx
 #: src/screens/my-work/all-slides-tab.tsx
-#: src/screens/my-work/assigned-tab.tsx
 #: src/screens/project/tasks-tab.tsx
 msgid "Status"
 msgstr "Status"
@@ -18912,7 +18802,6 @@ msgstr "Target {0} or less"
 #: src/screens/admin/workspace-settings.tsx
 #: src/screens/evaluation/report-pages.tsx
 #: src/screens/my-work/all-slides-tab.tsx
-#: src/screens/my-work/assigned-tab.tsx
 #: src/screens/my-work/to-review-tab.tsx
 #: src/screens/onboarding/invite-screen.tsx
 #: src/screens/project/tasks-tab.tsx
@@ -19843,6 +19732,10 @@ msgid "The project owner can switch to clinical in project settings."
 msgstr "The project owner can switch to clinical in project settings."
 
 #: src/app-tour/tour-chapters.ts
+msgid "The project's Review tasks tab lists everything you handed out, so you can follow each task without leaving the project."
+msgstr "The project's Review tasks tab lists everything you handed out, so you can follow each task without leaving the project."
+
+#: src/app-tour/tour-chapters.ts
 msgid "The queue and adjudication"
 msgstr "The queue and adjudication"
 
@@ -19981,10 +19874,6 @@ msgstr "The reviewed objects and their outlines as GeoJSON, for other slide tool
 #: src/screens/evaluation/task-outputs.tsx
 msgid "The reviewed objects and their outlines in the Parfocal JSON format."
 msgstr "The reviewed objects and their outlines in the Parfocal JSON format."
-
-#: src/screens/my-work/assigned-tab.tsx
-msgid "the reviewer"
-msgstr "the reviewer"
 
 #. placeholder {0}: row.object
 #: src/screens/disagreements/queue-screen.tsx
@@ -20453,10 +20342,6 @@ msgstr "They get a one-step sign-up, then the task"
 #: src/screens/admin/people.tsx
 msgid "They get a one-step sign-up."
 msgstr "They get a one-step sign-up."
-
-#: src/screens/my-work/assigned-tab.tsx
-msgid "They get every slide of the task and an email."
-msgstr "They get every slide of the task and an email."
 
 #: src/screens/admin/people-menu.tsx
 msgid "They have no open work."
@@ -22760,10 +22645,6 @@ msgstr "You get a notification when it is done"
 #: src/screens/settings/shortcuts-section.tsx
 msgid "You have not changed any key."
 msgstr "You have not changed any key."
-
-#: src/screens/my-work/assigned-tab.tsx
-msgid "You have not handed out any review tasks yet"
-msgstr "You have not handed out any review tasks yet"
 
 #: src/screens/onboarding/setup-screen.tsx
 msgid "You join at once"
