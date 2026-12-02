@@ -23,7 +23,7 @@ test("Automatic imports opens its block in the project settings", async ({ page 
   await expect(page.locator("#automatic-imports")).toBeInViewport();
 });
 
-test("a project task row opens its slides, evaluation, disagreements and dataset", async ({
+test("a project task row opens its slides, evaluation and disagreements, and dataset once signed off", async ({
   page,
 }) => {
   await page.goto(`/projects/${p07}?tab=tasks`);
@@ -33,13 +33,22 @@ test("a project task row opens its slides, evaluation, disagreements and dataset
   for (const [item, path] of [
     ["Evaluation", /\/evaluation$/],
     ["Disagreements", /\/disagreements/],
-    ["Dataset", /\/dataset$/],
   ] as const) {
     await more.click();
     await page.getByRole("menuitem", { name: item, exact: true }).click();
     await expect(page).toHaveURL(path);
     await page.goBack();
   }
+  await more.click();
+  await expect(page.getByRole("menuitem", { name: "Dataset" })).toHaveCount(0);
+  await page.goto(`/projects/${p07}?tab=tasks`);
+  await page
+    .getByTestId("task-row")
+    .filter({ hasText: "RT-09" })
+    .getByRole("button", { name: "More actions for RT-09" })
+    .click();
+  await page.getByRole("menuitem", { name: "Dataset", exact: true }).click();
+  await expect(page).toHaveURL(/\/dataset$/);
 });
 
 test("Team and Assigned by me link each task to its slides", async ({ page }) => {

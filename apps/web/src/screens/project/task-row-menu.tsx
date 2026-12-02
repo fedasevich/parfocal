@@ -41,6 +41,7 @@ export function TaskRowMenu({
     setBusy(false);
   };
   const outputs = review && signedOff;
+  const hasDataset = !review || signedOff;
   const count = dataFiles.length;
   return (
     <DropdownMenu>
@@ -78,12 +79,14 @@ export function TaskRowMenu({
               </DropdownMenuItem>
             </>
           ) : null}
-          <DropdownMenuItem
-            onClick={() => void navigate({ to: "/tasks/$taskId/dataset", params: { taskId } })}
-          >
-            <Icon name="database" />
-            <Trans>Dataset</Trans>
-          </DropdownMenuItem>
+          {hasDataset ? (
+            <DropdownMenuItem
+              onClick={() => void navigate({ to: "/tasks/$taskId/dataset", params: { taskId } })}
+            >
+              <Icon name="database" />
+              <Trans>Dataset</Trans>
+            </DropdownMenuItem>
+          ) : null}
         </DropdownMenuGroup>
         {outputs ? (
           <>

@@ -24,9 +24,9 @@ import { Checkbox } from "@parfocal/ui/components/checkbox";
 import { Breadcrumbs } from "@parfocal/ui/components/flow-page";
 import { Icon } from "@parfocal/ui/components/icon";
 import type { IconName } from "@parfocal/ui/components/icon-set";
+import { Input } from "@parfocal/ui/components/input";
 import { Loader } from "@parfocal/ui/components/loader";
 import { StatusTag } from "@parfocal/ui/components/tag";
-import { Textarea } from "@parfocal/ui/components/textarea";
 import { cn } from "@parfocal/ui/lib/utils";
 import { keepPreviousData, useQueryClient } from "@tanstack/react-query";
 import { lazy, type ReactNode, Suspense, useState } from "react";
@@ -121,8 +121,8 @@ function StepMark({ number, state }: { number: number; state: StepState }) {
       className={cn(
         "grid size-7 shrink-0 place-items-center rounded-full text-body-sm font-semibold tabular-nums",
         state === "done" && "bg-[color-mix(in_srgb,var(--ok)_16%,transparent)] text-ok",
-        state === "current" && "bg-accent text-on-accent",
-        state === "waiting" && "border border-line text-fg-dim",
+        state === "current" && "border-[1.5px] border-fg-dim text-fg",
+        state === "waiting" && "border border-line text-fg-faint",
       )}
     >
       {state === "done" ? <Icon name="check" size="sm" /> : number}
@@ -829,26 +829,23 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
               </Trans>
             }
           >
-            <div className="grid gap-3 rounded-lg border border-line bg-surface p-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
-              <label className="grid gap-1 text-body-sm text-fg" htmlFor="dataset-note">
-                <span>
-                  <Trans>Note</Trans>
-                </span>
-                <Textarea
-                  id="dataset-note"
-                  data-testid="dataset-note"
-                  maxLength={500}
-                  rows={2}
-                  value={note}
-                  placeholder={t`What this version is for, such as the model it trains`}
-                  onChange={(event) => setNote(event.target.value)}
-                />
-              </label>
+            <div className="flex flex-wrap items-center gap-3 rounded-lg border border-line bg-surface p-3">
+              <Input
+                id="dataset-note"
+                data-testid="dataset-note"
+                aria-label={t`Note for this version`}
+                maxLength={500}
+                value={note}
+                placeholder={t`Note, such as the model it trains (optional)`}
+                onChange={(event) => setNote(event.target.value)}
+                className="min-w-60 flex-1"
+              />
               <Button
                 variant="primary"
                 data-testid="dataset-freeze"
                 disabled={freeze.isPending || totalOf(summary.objects) === 0}
                 onClick={freezeNow}
+                className="shrink-0"
               >
                 <Icon name="lock" />
                 <Trans>Freeze {objectsLine(totalOf(summary.objects), summary.slides.length)}</Trans>
