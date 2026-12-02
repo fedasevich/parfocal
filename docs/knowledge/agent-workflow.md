@@ -139,6 +139,16 @@ What the lead does with a hand-back:
 - A push to main that changes only `docs/` skips the code jobs, so it cannot be the second green run a CI repair needs. Rerun every job of the green run with `gh run rerun RUN` instead.
 - When the run ends, consolidate the docs memory ([Consolidation](#consolidation)), push and only then report. The README went three weeks without it once, while the board more than tripled its ticks.
 
+## Runs from OpenCode
+
+Used since 2026-12-03 for the ADAPT tasks of [ADR 0450](../adr/0450-cases-become-plain-folders-and-everything-clinical-is-removed.md) (cases become plain folders), when the owner pays per token and an agent can be cut off at any time.
+
+- The lead makes the worktree with the `worktree_create` tool, switches it to a branch `agent/<id>` from the lead's HEAD, and claims the task with `board.py claim ID --branch agent/<id> --note` naming the worktree path.
+- The agent is a `general` subagent on the model the owner names, such as `anthropic/claude-opus-5-5#medium`. Its session starts in the main checkout, so the brief gives the worktree path and says every command and file edit happens there.
+- The agent commits a checkpoint after each finished step, `chore(ID): Checkpoint, what is done`, with the next steps in the body and `--no-verify` allowed. When the task is done it squashes them into one commit that passes the hooks.
+- A cut-off agent loses nothing: the next agent gets the same brief plus "continue from `git log` on the branch". The claim note in `docs/board/active/` tells a new lead where the work is.
+- Merging, ticking and pushing stay with `scripts/lead/merge.sh` and `push.sh`.
+
 ## Tasks in review
 
 Review is for what only the owner can give. A task "waiting for a green CI run on `main`" is ticked by the next session that sees a green `ci` run on `main` after the task's commit, with no owner step. A task waiting on another task goes back to waiting with a claim note naming it. Only a real choice goes to `docs/decisions.md`.
