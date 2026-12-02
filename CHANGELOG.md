@@ -2,6 +2,17 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.82.1 (2026-12-02)
+
+### Fixes
+
+- PROTO-093: Draw a marquee with Select on every slide instead of panning
+
+### Docs
+
+- PROTO-254: Log the v0.82.0 deploy and the deployed mention picker check
+- PROTO-093: Log the deploy request
+
 ## v0.82.0 (2026-12-02)
 
 ### Features
