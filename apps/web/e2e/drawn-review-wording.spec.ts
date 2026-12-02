@@ -124,8 +124,9 @@ test("the task settings of a drawn review count answers against the drawn outlin
   await page
     .getByTestId("task-row")
     .filter({ hasText: "RT-13" })
-    .getByRole("button", { name: "Settings for RT-13" })
+    .getByRole("button", { name: "More actions for RT-13" })
     .click();
+  await page.getByRole("menuitem", { name: "Task settings" }).click();
   const drawer = page.getByRole("dialog", { name: "Settings for RT-13" });
   await expect(drawer).toContainText("as agree with the drawn outline");
   await expect(drawer).not.toContainText("agree with the AI");
@@ -148,8 +149,9 @@ test("an AI review keeps its AI wording in the wizard form, outline settle and s
   await page
     .getByTestId("task-row")
     .filter({ hasText: "RT-13" })
-    .getByRole("button", { name: "Settings for RT-13" })
+    .getByRole("button", { name: "More actions for RT-13" })
     .click();
+  await page.getByRole("menuitem", { name: "Task settings" }).click();
   await expect(page.getByRole("dialog", { name: "Settings for RT-13" })).toContainText(
     "A redraw is compared with the AI outline when the other reviewer kept it.",
   );

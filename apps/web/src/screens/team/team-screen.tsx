@@ -13,6 +13,7 @@ import {
   useListReviewerWorkload,
   useListTeamWorkload,
 } from "@parfocal/api-client";
+import { Icon } from "@parfocal/ui/components/icon";
 import type { PersonInfo } from "@parfocal/ui/components/person";
 import {
   Select,
@@ -40,6 +41,7 @@ import { Zone, Zones } from "@parfocal/ui/components/zone";
 import { useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useEffect, useState } from "react";
 import { andJoin, formatDayMonth, formatDue, parseDay } from "../format.ts";
+import { TaskTimingPanel } from "../kpi/task-timing-panel.tsx";
 import { usePeople } from "../people.ts";
 import { okData } from "../placeholder.tsx";
 import { TaskViewerLinks } from "../viewer-links.tsx";
@@ -160,6 +162,9 @@ export function TeamScreen({
             </TabsTrigger>
             <TabsTrigger value="done" disabled>
               <Trans>Done</Trans>
+            </TabsTrigger>
+            <TabsTrigger value="timing" disabled>
+              <Trans>Timing</Trans>
             </TabsTrigger>
           </TabsList>
         </Tabs>
@@ -334,76 +339,88 @@ export function TeamScreen({
             <Trans>Done</Trans>
             <TabCount>{team.done.length}</TabCount>
           </TabsTrigger>
+          <TabsTrigger value="timing" data-testid="team-timing-tab">
+            <Icon name="clock" />
+            <Trans>Timing</Trans>
+          </TabsTrigger>
         </TabsList>
       </Tabs>
-      <div className="flex items-center gap-2">
-        <FilterSelect
-          label={t`Project`}
-          value={state.project}
-          options={projects.map((project) => ({ value: project.id, label: project.name }))}
-          onChange={(project) => change({ project })}
-        />
-        <FilterSelect
-          label={t`Reviewer`}
-          value={state.reviewer}
-          options={reviewerIds.map((userId) => ({ value: userId, label: person(userId).name }))}
-          onChange={(reviewer) => change({ reviewer })}
-        />
-        {filtered ? (
-          <button
-            type="button"
-            onClick={clear}
-            className="ml-1.5 cursor-pointer border-0 bg-transparent p-0 text-body-sm font-medium text-accent hover:underline"
-          >
-            <Trans>Clear filters</Trans>
-          </button>
-        ) : null}
-      </div>
-      <Zones className="min-h-0 flex-1 overflow-auto pb-2">
-        {shownTasks.length === 0 ? (
-          <TeamNoMatch onClear={clear}>
-            {state.tab === "done"
-              ? t`No signed-off task matches these filters.`
-              : t`No open task matches these filters.`}
-          </TeamNoMatch>
-        ) : state.tab === "done" ? (
-          <Zone title={t`Signed off`}>
-            {shownTasks.map((task) => (
-              <DoneTaskRow
-                key={task.id}
-                code={task.code}
-                title={task.name}
-                project={task.project.name}
-                people={task.reviewers.map((row) => person(row.user_id))}
-                signedOn={task.signed_on ? formatDayMonth(parseDay(task.signed_on)) : ""}
-                onOpenReport={() => openReport(task.id)}
-              />
-            ))}
-          </Zone>
-        ) : (
-          shownTasks.map((task) => (
-            <OpenTask
-              key={task.id}
-              task={task}
-              team={team}
-              state={state}
-              me={me}
-              person={person}
-              onNudge={(row) => setModal(nudgeFor(task, row, team.as_of))}
-              onReassign={(row) =>
-                setModal({
-                  kind: "reassign",
-                  taskId: task.id,
-                  fromId: row.user_id,
-                  to: null,
-                  what: "rest",
-                  note: "",
-                })
-              }
+      {state.tab === "timing" ? (
+        <div className="min-h-0 flex-1 overflow-auto pb-2">
+          <TaskTimingPanel />
+        </div>
+      ) : (
+        <>
+          <div className="flex items-center gap-2">
+            <FilterSelect
+              label={t`Project`}
+              value={state.project}
+              options={projects.map((project) => ({ value: project.id, label: project.name }))}
+              onChange={(project) => change({ project })}
             />
-          ))
-        )}
-      </Zones>
+            <FilterSelect
+              label={t`Reviewer`}
+              value={state.reviewer}
+              options={reviewerIds.map((userId) => ({ value: userId, label: person(userId).name }))}
+              onChange={(reviewer) => change({ reviewer })}
+            />
+            {filtered ? (
+              <button
+                type="button"
+                onClick={clear}
+                className="ml-1.5 cursor-pointer border-0 bg-transparent p-0 text-body-sm font-medium text-accent hover:underline"
+              >
+                <Trans>Clear filters</Trans>
+              </button>
+            ) : null}
+          </div>
+          <Zones className="min-h-0 flex-1 overflow-auto pb-2">
+            {shownTasks.length === 0 ? (
+              <TeamNoMatch onClear={clear}>
+                {state.tab === "done"
+                  ? t`No signed-off task matches these filters.`
+                  : t`No open task matches these filters.`}
+              </TeamNoMatch>
+            ) : state.tab === "done" ? (
+              <Zone title={t`Signed off`}>
+                {shownTasks.map((task) => (
+                  <DoneTaskRow
+                    key={task.id}
+                    code={task.code}
+                    title={task.name}
+                    project={task.project.name}
+                    people={task.reviewers.map((row) => person(row.user_id))}
+                    signedOn={task.signed_on ? formatDayMonth(parseDay(task.signed_on)) : ""}
+                    onOpenReport={() => openReport(task.id)}
+                  />
+                ))}
+              </Zone>
+            ) : (
+              shownTasks.map((task) => (
+                <OpenTask
+                  key={task.id}
+                  task={task}
+                  team={team}
+                  state={state}
+                  me={me}
+                  person={person}
+                  onNudge={(row) => setModal(nudgeFor(task, row, team.as_of))}
+                  onReassign={(row) =>
+                    setModal({
+                      kind: "reassign",
+                      taskId: task.id,
+                      fromId: row.user_id,
+                      to: null,
+                      what: "rest",
+                      note: "",
+                    })
+                  }
+                />
+              ))
+            )}
+          </Zones>
+        </>
+      )}
       {modal?.kind === "nudge" && modalTask && modalRow ? (
         <NudgeModal
           open

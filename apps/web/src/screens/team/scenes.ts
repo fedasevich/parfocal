@@ -4,7 +4,7 @@ import { mostBehind } from "./team-text.ts";
 
 export type TeamScene = SceneOf<"team">;
 
-export type TeamTab = "open" | "done";
+export type TeamTab = "open" | "done" | "timing";
 
 export type TeamSearch = {
   scene?: TeamScene | undefined;

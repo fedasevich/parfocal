@@ -10,12 +10,18 @@ const pressSave = async (drawer: Locator) => {
 };
 
 const row = (page: Page, code: string) => page.getByTestId("task-row").filter({ hasText: code });
+const openSettings = async (page: Page, code: string) => {
+  await row(page, code)
+    .getByRole("button", { name: `More actions for ${code}` })
+    .click();
+  await page.getByRole("menuitem", { name: "Task settings" }).click();
+};
 
 test("Counts as changes on a seeded task after a confirm that says what it recounts", async ({
   page,
 }) => {
   await page.goto(tasks);
-  await row(page, "RT-13").getByRole("button", { name: "Settings for RT-13" }).click();
+  await openSettings(page, "RT-13");
   const drawer = page.getByRole("dialog", { name: "Settings for RT-13" });
   await expect(drawer.getByText("5-point certainty")).toBeVisible();
   await expect(drawer.getByText("4 and 5 count as agree with the AI")).toBeVisible();
@@ -43,7 +49,7 @@ test("Counts as changes on a seeded task after a confirm that says what it recou
 
 test("Cancel in the confirm keeps the mapping", async ({ page }) => {
   await page.goto(tasks);
-  await row(page, "RT-13").getByRole("button", { name: "Settings for RT-13" }).click();
+  await openSettings(page, "RT-13");
   const drawer = page.getByRole("dialog", { name: "Settings for RT-13" });
   await drawer.getByRole("button", { name: "Lower Disagree ends at" }).click();
   await pressSave(drawer);
@@ -52,7 +58,7 @@ test("Cancel in the confirm keeps the mapping", async ({ page }) => {
   await confirm.getByRole("button", { name: /Cancel/ }).click();
   await expect(confirm).toBeHidden();
   await drawer.getByRole("button", { name: "Close", exact: true }).first().click();
-  await row(page, "RT-13").getByRole("button", { name: "Settings for RT-13" }).click();
+  await openSettings(page, "RT-13");
   await expect(
     page.getByRole("dialog", { name: "Settings for RT-13" }).getByText("4 and 5 count as agree"),
   ).toBeVisible();
@@ -60,7 +66,7 @@ test("Cancel in the confirm keeps the mapping", async ({ page }) => {
 
 test("a signed-off task shows Counts as locked", async ({ page }) => {
   await page.goto(tasks);
-  await row(page, "RT-09").getByRole("button", { name: "Settings for RT-09" }).click();
+  await openSettings(page, "RT-09");
   const drawer = page.getByRole("dialog", { name: "Settings for RT-09" });
   await expect(
     drawer.getByText("This task is signed off, so the mapping is locked."),
@@ -72,7 +78,7 @@ test("blind first is switched off and on again from the settings of an annotate 
   page,
 }) => {
   await page.goto(tasks);
-  await row(page, "AT-21").getByRole("button", { name: "Settings for AT-21" }).click();
+  await openSettings(page, "AT-21");
   const drawer = page.getByRole("dialog", { name: "Settings for AT-21" });
   const blindFirst = drawer.getByRole("switch", { name: "Blind first" });
   await expect(blindFirst).toBeChecked();
@@ -105,7 +111,7 @@ test("a stricter outline overlap in the task settings adds a redraw against the 
   await expect(page.getByText("outline differs")).toHaveCount(0);
 
   await goInApp(page, tasks);
-  await row(page, "RT-14").getByRole("button", { name: "Settings for RT-14" }).click();
+  await openSettings(page, "RT-14");
   const drawer = page.getByRole("dialog", { name: "Settings for RT-14" });
   const overlap = drawer.getByRole("textbox", { name: "Outline overlap" });
   await expect(overlap).toHaveValue("60");

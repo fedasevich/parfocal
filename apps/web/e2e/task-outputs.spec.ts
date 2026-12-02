@@ -23,47 +23,54 @@ const zippedNames = async (page: Page, click: () => Promise<void>) => {
   return dataFileNames.filter((name) => bytes.includes(Buffer.from(name)));
 };
 
-test("a signed off task row offers the report and the data files beside Evaluation", async ({
+test("a signed off task row menu offers the report and the data files beside Evaluation", async ({
   page,
 }) => {
   await page.goto(`/projects/${p07}?tab=tasks`);
   const row = page.getByTestId("task-row").filter({ hasText: "RT-09" });
   await expect(row).toContainText("Signed off");
-  await expect(row.getByRole("link", { name: "Evaluation" })).toBeVisible();
-  await expect(row.getByRole("link", { name: "Disagreements" })).toBeVisible();
-
-  const outputs = row.getByTestId("task-outputs");
-  expect(await savedAs(page, () => outputs.getByRole("button", { name: "Report" }).click())).toBe(
-    "report.pdf",
-  );
+  const more = row.getByRole("button", { name: "More actions for RT-09" });
+  await more.click();
+  await expect(page.getByRole("menuitem", { name: "Evaluation", exact: true })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: "Disagreements" })).toBeVisible();
+  expect(
+    await savedAs(page, () =>
+      page.getByRole("menuitem", { name: "Evaluation report, PDF" }).click(),
+    ),
+  ).toBe("report.pdf");
   await expect(page.getByText("report.pdf saved to Downloads")).toBeVisible();
 
-  await outputs.getByRole("button", { name: "Data files" }).click();
-  const list = page.getByRole("dialog", { name: "Data files" });
-  await expect(list.getByRole("listitem")).toHaveCount(4);
-  await expect(list.getByRole("listitem").first()).toContainText("One line per reviewer answer");
   for (const name of dataFileNames) {
+    await more.click();
+    await page.getByRole("menuitem", { name: "Data files" }).click();
     expect(
-      await savedAs(page, () => list.getByRole("button", { name: `Download ${name}` }).click()),
+      await savedAs(page, () => page.getByRole("menuitem", { name: `Download ${name}` }).click()),
     ).toBe(name);
   }
 
+  await more.click();
+  await page.getByRole("menuitem", { name: "Data files" }).click();
   expect(
     await zippedNames(page, () =>
-      list.getByRole("button", { name: "Download all 4 files" }).click(),
+      page.getByRole("menuitem", { name: "Download all 4 files" }).click(),
     ),
   ).toEqual(dataFileNames);
   await expect(page.getByText("4 files saved to Downloads")).toBeVisible();
 });
 
-test("a task that is still in review has no report or data files on its row", async ({ page }) => {
+test("a task that is still in review has no report or data files in its row menu", async ({
+  page,
+}) => {
   await page.goto(`/projects/${p07}?tab=tasks`);
   const open = page
     .getByTestId("task-row")
     .filter({ hasText: /In review|Assigned/ })
     .first();
   await expect(open).toBeVisible();
-  await expect(open.getByTestId("task-outputs")).toHaveCount(0);
+  await open.getByTestId("task-row-menu").click();
+  await expect(page.getByRole("menuitem", { name: "Dataset" })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: "Evaluation report, PDF" })).toHaveCount(0);
+  await expect(page.getByRole("menuitem", { name: "Data files" })).toHaveCount(0);
 });
 
 test("Evaluation keeps the report apart from the data files and downloads each", async ({

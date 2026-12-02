@@ -1065,7 +1065,7 @@ msgid "{0} matching slide{1}"
 msgstr "{0} matching slide{1}"
 
 #. placeholder {0}: entry.minutes
-#: src/screens/kpi/kpi-screen.tsx
+#: src/screens/kpi/task-timing-panel.tsx
 msgid "{0} min"
 msgstr "{0} min"
 
@@ -1346,7 +1346,7 @@ msgid "{0} or a read-only link"
 msgstr "{0} or a read-only link"
 
 #. placeholder {0}: formatKpiValue(kpi.target.limit, kpi.unit)
-#: src/screens/kpi/kpi-screen.tsx
+#: src/screens/kpi/task-timing-panel.tsx
 msgid "{0} or less"
 msgstr "{0} or less"
 
@@ -6841,7 +6841,7 @@ msgid "Data"
 msgstr "Data"
 
 #: src/screens/evaluation/evaluation-screen.tsx
-#: src/screens/evaluation/task-outputs.tsx
+#: src/screens/project/task-row-menu.tsx
 msgid "Data files"
 msgstr "Data files"
 
@@ -6850,6 +6850,7 @@ msgid "Data folder missing"
 msgstr "Data folder missing"
 
 #: src/screens/dataset/dataset-screen.tsx
+#: src/screens/project/task-row-menu.tsx
 #: src/shell/page-title-names.ts
 msgid "Dataset"
 msgstr "Dataset"
@@ -7199,6 +7200,7 @@ msgstr "Disagreed"
 #: src/routes/issue-states.tsx
 #: src/screens/disagreements/queue-screen.tsx
 #: src/screens/evaluation/report-pages.tsx
+#: src/screens/project/task-row-menu.tsx
 #: src/screens/viewer-links.tsx
 #: src/shell/page-title-names.ts
 #: src/viewer/live-top-bar.tsx
@@ -7320,6 +7322,7 @@ msgstr "down."
 #: ../../packages/ui/src/components/report-templates.tsx
 #: src/results/result-set-download.tsx
 #: src/screens/dataset/dataset-screen.tsx
+#: src/screens/project/task-row-menu.tsx
 #: src/screens/sign-off/sign-off-screen.tsx
 msgid "Download"
 msgstr "Download"
@@ -7329,11 +7332,13 @@ msgstr "Download"
 #. placeholder {0}: set.name
 #: src/results/result-set-download.tsx
 #: src/screens/evaluation/task-outputs.tsx
+#: src/screens/project/task-row-menu.tsx
 #: src/screens/sign-off/sign-off-screen.tsx
 msgid "Download {0}"
 msgstr "Download {0}"
 
 #: src/screens/evaluation/task-outputs.tsx
+#: src/screens/project/task-row-menu.tsx
 msgid "Download all {count} files"
 msgstr "Download all {count} files"
 
@@ -7361,10 +7366,6 @@ msgstr "Download PDF"
 #: src/study/study-screen.tsx
 msgid "Download results"
 msgstr "Download results"
-
-#: src/screens/evaluation/task-outputs.tsx
-msgid "Download the evaluation report as a PDF"
-msgstr "Download the evaluation report as a PDF"
 
 #: src/screens/evaluation/evaluation-screen.tsx
 msgid "Download the PDF"
@@ -7904,6 +7905,7 @@ msgid "Estimate"
 msgstr "Estimate"
 
 #: src/screens/home/home-screen.tsx
+#: src/screens/project/task-row-menu.tsx
 #: src/screens/viewer-links.tsx
 #: src/viewer/live-top-bar.tsx
 msgid "Evaluation"
@@ -7917,6 +7919,10 @@ msgstr "Evaluation"
 #: src/shell/page-title-names.ts
 msgid "Evaluation report"
 msgstr "Evaluation report"
+
+#: src/screens/project/task-row-menu.tsx
+msgid "Evaluation report, PDF"
+msgstr "Evaluation report, PDF"
 
 #. placeholder {0}: report.version
 #: src/screens/evaluation/evaluation-screen.tsx
@@ -8346,7 +8352,7 @@ msgstr "Field {0} of {1}"
 msgid "Figma"
 msgstr "Figma"
 
-#: src/screens/kpi/kpi-screen.tsx
+#: src/screens/kpi/task-timing-panel.tsx
 msgid "Figures from the timing events of people who allow analytics, with no person, case or slide named."
 msgstr "Figures from the timing events of people who allow analytics, with no person, case or slide named."
 
@@ -10211,7 +10217,7 @@ msgstr "Kind of import"
 msgid "Kind of study"
 msgstr "Kind of study"
 
-#: src/screens/kpi/kpi-screen.tsx
+#: src/screens/kpi/task-timing-panel.tsx
 msgid "Kit target"
 msgstr "Kit target"
 
@@ -11138,7 +11144,7 @@ msgid "Mean κ {0} · Fleiss κ {1} · cells agreed between reviewers {2}"
 msgstr "Mean κ {0} · Fleiss κ {1} · cells agreed between reviewers {2}"
 
 #: src/screens/evaluation/report-pages.tsx
-#: src/screens/kpi/kpi-screen.tsx
+#: src/screens/kpi/task-timing-panel.tsx
 #: src/shell/palette-labels.tsx
 #: src/study/study-results-panel.tsx
 msgid "Measure"
@@ -11195,7 +11201,7 @@ msgstr "Measurements <0>{0}</0>"
 msgid "Measuring"
 msgstr "Measuring"
 
-#: src/screens/kpi/kpi-screen.tsx
+#: src/screens/kpi/task-timing-panel.tsx
 msgid "Median"
 msgstr "Median"
 
@@ -11207,7 +11213,7 @@ msgstr "Median seconds"
 msgid "Median time"
 msgstr "Median time"
 
-#: src/screens/kpi/kpi-screen.tsx
+#: src/screens/kpi/task-timing-panel.tsx
 msgid "Median time per area visit"
 msgstr "Median time per area visit"
 
@@ -11378,6 +11384,7 @@ msgstr "MONAI server"
 #: src/screens/my-work/assigned-tab.tsx
 #: src/screens/new-task/reviewers-step.tsx
 #: src/screens/project/project-page.tsx
+#: src/screens/project/task-row-menu.tsx
 msgid "More"
 msgstr "More"
 
@@ -11387,6 +11394,10 @@ msgstr "More"
 #: src/screens/my-work/assigned-tab.tsx
 msgid "More actions for {0}"
 msgstr "More actions for {0}"
+
+#: src/screens/project/task-row-menu.tsx
+msgid "More actions for {code}"
+msgstr "More actions for {code}"
 
 #: src/annotations/layers-tree.tsx
 msgid "More actions for {name}"
@@ -12045,7 +12056,7 @@ msgstr "No incoming webhooks"
 msgid "no key"
 msgstr "no key"
 
-#: src/screens/kpi/kpi-screen.tsx
+#: src/screens/kpi/task-timing-panel.tsx
 msgid "No kit target yet"
 msgstr "No kit target yet"
 
@@ -12290,7 +12301,7 @@ msgstr "No study templates"
 msgid "No template"
 msgstr "No template"
 
-#: src/screens/kpi/kpi-screen.tsx
+#: src/screens/kpi/task-timing-panel.tsx
 msgid "No timing recorded yet. Figures appear as people who allow analytics finish tasks."
 msgstr "No timing recorded yet. Figures appear as people who allow analytics finish tasks."
 
@@ -12483,7 +12494,7 @@ msgstr "Not entered"
 msgid "Not in a review task"
 msgstr "Not in a review task"
 
-#: src/screens/kpi/kpi-screen.tsx
+#: src/screens/kpi/task-timing-panel.tsx
 msgid "Not judged"
 msgstr "Not judged"
 
@@ -13123,7 +13134,7 @@ msgstr "on a slide"
 msgid "on slide {label}"
 msgstr "on slide {label}"
 
-#: src/screens/kpi/kpi-screen.tsx
+#: src/screens/kpi/task-timing-panel.tsx
 msgid "On target"
 msgstr "On target"
 
@@ -13497,6 +13508,7 @@ msgstr "Open the slide bigger"
 msgid "Open the slide in the full viewer"
 msgstr "Open the slide in the full viewer"
 
+#: src/screens/project/tasks-tab.tsx
 #: src/screens/viewer-links.tsx
 msgid "Open the slides of this task in the full viewer"
 msgstr "Open the slides of this task in the full viewer"
@@ -13786,7 +13798,7 @@ msgstr "Outlining"
 msgid "Over 200 tumor cells"
 msgstr "Over 200 tumor cells"
 
-#: src/screens/kpi/kpi-screen.tsx
+#: src/screens/kpi/task-timing-panel.tsx
 msgid "Over target"
 msgstr "Over target"
 
@@ -15303,7 +15315,6 @@ msgstr "Replying to {replyingTo}"
 
 #: ../../packages/ui/src/components/clinical-report.tsx
 #: src/screens/evaluation/evaluation-screen.tsx
-#: src/screens/evaluation/task-outputs.tsx
 #: src/screens/project/project-page.tsx
 msgid "Report"
 msgstr "Report"
@@ -16329,7 +16340,7 @@ msgstr "Sample tile from {0}"
 msgid "Sampled cells"
 msgstr "Sampled cells"
 
-#: src/screens/kpi/kpi-screen.tsx
+#: src/screens/kpi/task-timing-panel.tsx
 msgid "Samples"
 msgstr "Samples"
 
@@ -16983,7 +16994,6 @@ msgstr "Settings can change until the first review starts."
 
 #. placeholder {0}: task.code
 #: src/screens/project/task-settings-drawer.tsx
-#: src/screens/project/tasks-tab.tsx
 msgid "Settings for {0}"
 msgstr "Settings for {0}"
 
@@ -17805,6 +17815,7 @@ msgstr "slides"
 #: src/screens/new-task/steps.tsx
 #: src/screens/onboarding/invite-screen.tsx
 #: src/screens/project/project-page.tsx
+#: src/screens/project/tasks-tab.tsx
 #: src/screens/upload/check-step.tsx
 #: src/screens/upload/formats-drawer.tsx
 #: src/screens/upload/live-wizard.tsx
@@ -17910,7 +17921,7 @@ msgstr "SlimSAM-77 weights · 38 MB"
 msgid "Slower"
 msgstr "Slower"
 
-#: src/screens/kpi/kpi-screen.tsx
+#: src/screens/kpi/task-timing-panel.tsx
 msgid "Slowest tenth"
 msgstr "Slowest tenth"
 
@@ -18296,7 +18307,7 @@ msgstr "State"
 
 #: src/screens/admin/people.tsx
 #: src/screens/admin/sections.tsx
-#: src/screens/kpi/kpi-screen.tsx
+#: src/screens/kpi/task-timing-panel.tsx
 #: src/screens/my-work/all-slides-tab.tsx
 #: src/screens/my-work/assigned-tab.tsx
 #: src/screens/project/tasks-tab.tsx
@@ -18765,16 +18776,15 @@ msgstr "Task set"
 msgid "Task set JSON"
 msgstr "Task set JSON"
 
+#: src/screens/project/task-row-menu.tsx
 #: src/screens/project/task-settings-drawer.tsx
-#: src/screens/project/tasks-tab.tsx
 msgid "Task settings"
 msgstr "Task settings"
 
-#: src/screens/kpi/kpi-screen.tsx
+#: src/screens/kpi/task-timing-panel.tsx
 msgid "task timing"
 msgstr "task timing"
 
-#: src/screens/kpi/kpi-screen.tsx
 #: src/shell/page-title-names.ts
 msgid "Task timing"
 msgstr "Task timing"
@@ -19213,10 +19223,6 @@ msgstr "The dataset page holds the final layer and the frozen versions. A versio
 #: src/screens/admin/workspace-settings.tsx
 msgid "The decision cutoff is {value}%."
 msgstr "The decision cutoff is {value}%."
-
-#: src/screens/evaluation/task-outputs.tsx
-msgid "The decisions and annotations of this task as files"
-msgstr "The decisions and annotations of this task as files"
 
 #: src/screens/settings/shortcuts-section.tsx
 msgid "the default keys"
@@ -20653,6 +20659,10 @@ msgstr "Time left"
 #: src/study/study-results-panel.tsx
 msgid "Time to first action"
 msgstr "Time to first action"
+
+#: src/screens/team/team-screen.tsx
+msgid "Timing"
+msgstr "Timing"
 
 #: src/screens/developer/developer-screen.tsx
 msgid "Tissue"

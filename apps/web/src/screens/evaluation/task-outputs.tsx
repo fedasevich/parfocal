@@ -2,9 +2,8 @@ import { t } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@parfocal/ui/components/button";
 import { Icon } from "@parfocal/ui/components/icon";
-import { Popover, PopoverContent, PopoverTrigger } from "@parfocal/ui/components/popover";
 import { lazyText } from "@parfocal/ui/lib/lazy-text";
-import { type ReactNode, useState } from "react";
+import type { ReactNode } from "react";
 import {
   dataZipName,
   type FetchedExport,
@@ -13,7 +12,7 @@ import {
   zipExports,
 } from "./download-export.ts";
 
-const dataFiles = lazyText(() => [
+export const dataFiles = lazyText(() => [
   {
     format: "decisions",
     file: "decisions.csv",
@@ -110,52 +109,4 @@ export async function saveExports(
   const wanted = formats.length;
   notify(t`${done} of ${wanted} files saved. Try the others again.`);
   return false;
-}
-
-export function TaskOutputs({
-  taskId,
-  notify,
-}: {
-  taskId: string;
-  notify: (message: ReactNode) => void;
-}) {
-  const { t } = useLingui();
-  const [busy, setBusy] = useState(false);
-  const [open, setOpen] = useState(false);
-  const run = async (formats: string[]) => {
-    setBusy(true);
-    await saveExports(taskId, formats, notify);
-    setBusy(false);
-  };
-  return (
-    <span className="inline-flex flex-wrap items-center gap-1" data-testid="task-outputs">
-      <Button
-        size="sm"
-        variant="ghost"
-        disabled={busy}
-        title={t`Download the evaluation report as a PDF`}
-        onClick={() => void run(["pdf"])}
-      >
-        <Icon name="file" />
-        <Trans>Report</Trans>
-      </Button>
-      <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger
-          render={
-            <Button
-              size="sm"
-              variant="ghost"
-              title={t`The decisions and annotations of this task as files`}
-            />
-          }
-        >
-          <Icon name="download" />
-          <Trans>Data files</Trans>
-        </PopoverTrigger>
-        <PopoverContent align="start" aria-label={t`Data files`} className="w-96">
-          <DataFileList busy={busy} onDownload={(formats) => void run(formats)} />
-        </PopoverContent>
-      </Popover>
-    </span>
-  );
 }

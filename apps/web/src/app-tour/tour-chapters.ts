@@ -464,7 +464,7 @@ export const moreChapters: TourChapter[] = [
         advance: next,
       },
       {
-        route: "/kpi",
+        route: "/team?tab=timing",
         anchor: "main",
         text: msg`Task timing shows how long reviews take, per task and per reviewer, so the next task can be sized.`,
         advance: next,

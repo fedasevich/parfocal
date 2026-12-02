@@ -1,6 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { KpiScreen } from "../screens/kpi/kpi-screen.tsx";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/kpi")({
-  component: KpiScreen,
+  beforeLoad: () => {
+    throw redirect({ to: "/team", search: { tab: "timing" }, replace: true });
+  },
 });

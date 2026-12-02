@@ -7,7 +7,7 @@ import {
   useGetReviewTaskStates,
   useListProjectResultSets,
 } from "@parfocal/api-client";
-import { Button } from "@parfocal/ui/components/button";
+import { Button, buttonVariants } from "@parfocal/ui/components/button";
 import { Icon } from "@parfocal/ui/components/icon";
 import { Person } from "@parfocal/ui/components/person";
 import { ProgressBar } from "@parfocal/ui/components/progress-meter";
@@ -24,13 +24,13 @@ import {
 import { StatusTag } from "@parfocal/ui/components/tag";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
+import { slideLink } from "../../shell/slide-link.ts";
 import { useCanStartTask } from "../../viewer/start-task-with-slide.tsx";
-import { TaskOutputs } from "../evaluation/task-outputs.tsx";
 import { formatDue, plural } from "../format.ts";
 import { okData } from "../placeholder.tsx";
-import { TaskViewerLinks } from "../viewer-links.tsx";
 import { reviewerProgress, taskStatus } from "./model.ts";
 import { usePeople } from "./people.ts";
+import { TaskRowMenu } from "./task-row-menu.tsx";
 import { TaskSettingsDrawer } from "./task-settings-drawer.tsx";
 
 const dueText = (iso: string | null) => (iso ? formatDue(iso) : t`No due date`);
@@ -143,6 +143,7 @@ function TaskRow({
   const people = usePeople();
   const progress = reviewerProgress(states);
   const status = taskStatus(states, progress);
+  const firstSlide = detail?.slides[0]?.slide_id;
   const set = sets.find((candidate) => candidate.id === detail?.slides[0]?.result_set_id);
   const facts = [
     set ? `${set.name.split(" ")[0]} ${set.model_version}` : null,
@@ -163,12 +164,6 @@ function TaskRow({
           <small className="max-w-85 truncate text-caption text-fg-faint">
             {facts.join(" · ")}
           </small>
-          <span className="-ml-2 inline-flex flex-wrap items-center gap-1">
-            <TaskViewerLinks taskId={task.id} projectId={project.id} />
-            {status.label === "Signed off" && detail && detail.kind !== "annotate" ? (
-              <TaskOutputs taskId={task.id} notify={notify} />
-            ) : null}
-          </span>
         </span>
       </TableCell>
       <TableCell>
@@ -205,15 +200,17 @@ function TaskRow({
       </TableCell>
       <TableCell className="w-px text-right whitespace-nowrap">
         <span className="inline-flex items-center gap-2">
-          <Button
-            size="icon-sm"
-            variant="ghost"
-            aria-label={t`Settings for ${task.code}`}
-            title={t`Task settings`}
-            onClick={onSettings}
-          >
-            <Icon name="gear" />
-          </Button>
+          {firstSlide ? (
+            <Link
+              {...slideLink({ projectId: project.id, slideId: firstSlide, taskId: task.id })}
+              title={t`Open the slides of this task in the full viewer`}
+              data-testid="task-slides"
+              className={buttonVariants({ size: "sm" })}
+            >
+              <Icon name="eye" />
+              <Trans>Slides</Trans>
+            </Link>
+          ) : null}
           {status.label === "Signed off" ? null : status.label === "Ready to sign off" ? (
             <Button
               size="sm"
@@ -234,6 +231,14 @@ function TaskRow({
               <Trans>Nudge</Trans>
             </Button>
           )}
+          <TaskRowMenu
+            taskId={task.id}
+            code={task.code}
+            review={detail?.kind !== "annotate"}
+            signedOff={status.label === "Signed off"}
+            notify={notify}
+            onSettings={onSettings}
+          />
         </span>
       </TableCell>
     </TableRow>

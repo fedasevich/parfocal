@@ -5,18 +5,15 @@ import { CorrectionsCard } from "./corrections-card.tsx";
 import { kpiEventsOf } from "./kpi-live.ts";
 import { areaMedians, computeKpis, formatKpiValue } from "./kpi-model.ts";
 
-export function KpiScreen() {
+export function TaskTimingPanel() {
   const { t } = useLingui();
   const timing = useGetTaskTiming();
   const events = kpiEventsOf(okData(timing.data)?.events ?? []);
   const kpis = computeKpis(events);
   const areas = areaMedians(events);
   return (
-    <main className="mx-auto grid max-w-5xl gap-6 p-8" data-testid="kpi-dashboard">
+    <section className="grid max-w-5xl gap-6" data-testid="kpi-dashboard">
       <header className="grid gap-1">
-        <h1 className="font-semibold text-page-title text-fg">
-          <Trans>Task timing</Trans>
-        </h1>
         <p
           className="text-body text-fg-dim"
           data-testid="kpi-source"
@@ -87,6 +84,6 @@ export function KpiScreen() {
         </section>
       </QueryState>
       <CorrectionsCard />
-    </main>
+    </section>
   );
 }

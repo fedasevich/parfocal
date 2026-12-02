@@ -7755,7 +7755,7 @@ The approved prototype moves from the two HTML artifacts into `apps/web` and `pa
   Done when a browser spec on the fake API finds no checkbox in the queue at first, sends the current row from the Decide panel, and in Send several mode picks two rows and sends them, and the queue's existing specs and the app tour's queue-send step still pass.
   Depends on ADJ-002. Size: S.
 
-- [ ] PROTO-256 · The Task timing and Dataset pages have entry points in the app
+- [x] PROTO-256 · The Task timing and Dataset pages have entry points in the app
   On 2026-12-02 an audit of every route found the Task timing page (`/kpi`) reachable only by its URL and the app tour, and the owner did not know the Dataset page (`/tasks/<task>/dataset`) existed, because only the sign-off dialog and the viewer's export menu open it. Of four variants each the owner chose a Timing tab on the Team page that shows the Task timing figures, and a Dataset link on each task row of the project Tasks tab next to the row's existing links. The `/kpi` address keeps working and the app tour's timing step goes to the new tab.
   Done when a browser spec on the fake API opens the Team page, picks the Timing tab and finds the timing table, and opens the Dataset page from a task row's Dataset link, and the app tour and existing Team and Tasks tab specs still pass.
   Depends on EXP-006, PROTO-115. Size: S.

@@ -23,18 +23,23 @@ test("Automatic imports opens its block in the project settings", async ({ page 
   await expect(page.locator("#automatic-imports")).toBeInViewport();
 });
 
-test("a project task row opens its slides, evaluation and disagreements", async ({ page }) => {
+test("a project task row opens its slides, evaluation, disagreements and dataset", async ({
+  page,
+}) => {
   await page.goto(`/projects/${p07}?tab=tasks`);
-  const links = page.getByTestId("task-row").first().getByTestId("task-viewer-links");
-  await expect(links.getByRole("link", { name: "Slides" })).toHaveAttribute("href", /task=/);
-  await expect(links.getByRole("link", { name: "Evaluation" })).toHaveAttribute(
-    "href",
-    /\/evaluation$/,
-  );
-  await expect(links.getByRole("link", { name: "Disagreements" })).toHaveAttribute(
-    "href",
-    /\/disagreements$/,
-  );
+  const row = page.getByTestId("task-row").filter({ hasText: "RT-14" });
+  await expect(row.getByRole("link", { name: "Slides" })).toHaveAttribute("href", /task=/);
+  const more = row.getByRole("button", { name: "More actions for RT-14" });
+  for (const [item, path] of [
+    ["Evaluation", /\/evaluation$/],
+    ["Disagreements", /\/disagreements/],
+    ["Dataset", /\/dataset$/],
+  ] as const) {
+    await more.click();
+    await page.getByRole("menuitem", { name: item, exact: true }).click();
+    await expect(page).toHaveURL(path);
+    await page.goBack();
+  }
 });
 
 test("Team and Assigned by me link each task to its slides", async ({ page }) => {

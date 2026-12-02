@@ -1,0 +1,138 @@
+import { Trans, useLingui } from "@lingui/react/macro";
+import { Button } from "@parfocal/ui/components/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+} from "@parfocal/ui/components/dropdown-menu";
+import { Icon } from "@parfocal/ui/components/icon";
+import { useNavigate } from "@tanstack/react-router";
+import { type ReactNode, useState } from "react";
+import { dataFiles, dataFormats, saveExports } from "../evaluation/task-outputs.tsx";
+
+export function TaskRowMenu({
+  taskId,
+  code,
+  review,
+  signedOff,
+  notify,
+  onSettings,
+}: {
+  taskId: string;
+  code: string;
+  review: boolean;
+  signedOff: boolean;
+  notify: (message: ReactNode) => void;
+  onSettings: () => void;
+}) {
+  const { t } = useLingui();
+  const navigate = useNavigate();
+  const [busy, setBusy] = useState(false);
+  const save = async (formats: string[]) => {
+    setBusy(true);
+    await saveExports(taskId, formats, notify);
+    setBusy(false);
+  };
+  const outputs = review && signedOff;
+  const count = dataFiles.length;
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            size="icon-sm"
+            aria-label={t`More actions for ${code}`}
+            title={t`More`}
+            data-testid="task-row-menu"
+          >
+            <Icon name="more" />
+          </Button>
+        }
+      />
+      <DropdownMenuContent align="end" className="w-60">
+        <DropdownMenuGroup>
+          {review ? (
+            <>
+              <DropdownMenuItem
+                onClick={() =>
+                  void navigate({ to: "/tasks/$taskId/evaluation", params: { taskId } })
+                }
+              >
+                <Icon name="board" />
+                <Trans>Evaluation</Trans>
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() =>
+                  void navigate({ to: "/tasks/$taskId/disagreements", params: { taskId } })
+                }
+              >
+                <Icon name="flag" />
+                <Trans>Disagreements</Trans>
+              </DropdownMenuItem>
+            </>
+          ) : null}
+          <DropdownMenuItem
+            onClick={() => void navigate({ to: "/tasks/$taskId/dataset", params: { taskId } })}
+          >
+            <Icon name="database" />
+            <Trans>Dataset</Trans>
+          </DropdownMenuItem>
+        </DropdownMenuGroup>
+        {outputs ? (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuGroup>
+              <DropdownMenuLabel>
+                <Trans>Download</Trans>
+              </DropdownMenuLabel>
+              <DropdownMenuItem disabled={busy} onClick={() => void save(["pdf"])}>
+                <Icon name="file" />
+                <Trans>Evaluation report, PDF</Trans>
+              </DropdownMenuItem>
+              <DropdownMenuSub>
+                <DropdownMenuSubTrigger disabled={busy}>
+                  <Icon name="download" />
+                  <Trans>Data files</Trans>
+                </DropdownMenuSubTrigger>
+                <DropdownMenuSubContent className="w-72" aria-label={t`Data files`}>
+                  {dataFiles.map((item) => (
+                    <DropdownMenuItem
+                      key={item.format}
+                      disabled={busy}
+                      className="items-start"
+                      aria-label={t`Download ${item.file}`}
+                      onClick={() => void save([item.format])}
+                    >
+                      <Icon name="download" className="mt-0.5" />
+                      <span className="grid min-w-0">
+                        <span>{item.title}</span>
+                        <small className="font-mono text-caption text-fg-faint">{item.file}</small>
+                      </span>
+                    </DropdownMenuItem>
+                  ))}
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem disabled={busy} onClick={() => void save(dataFormats())}>
+                    <Icon name="download" />
+                    <Trans>Download all {count} files</Trans>
+                  </DropdownMenuItem>
+                </DropdownMenuSubContent>
+              </DropdownMenuSub>
+            </DropdownMenuGroup>
+          </>
+        ) : null}
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onClick={onSettings}>
+          <Icon name="gear" />
+          <Trans>Task settings</Trans>
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
