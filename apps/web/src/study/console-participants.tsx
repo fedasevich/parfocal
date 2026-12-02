@@ -130,14 +130,14 @@ export function ConsoleParticipants() {
     },
   });
   const [replay, setReplay] = useState<Replay | null>(null);
-  const [loading, setLoading] = useState<string | null>(null);
+  const [fetching, setFetching] = useState<string | null>(null);
   const sessions = (okData(listing.data)?.sessions ?? []).map(fromServer);
   const rows = consoleRows(sessions, links, tasks.length);
 
   const showReplay = async (row: ConsoleRow) => {
     if (row.sessionKey === undefined) return;
     const key = row.sessionKey;
-    setLoading(key);
+    setFetching(key);
     try {
       const trace = okData(await getStudyTrace(key));
       const batches = await Promise.all(
@@ -154,7 +154,7 @@ export function ConsoleParticipants() {
         session: sessions.find((entry) => entry.key === key)?.session,
       });
     } finally {
-      setLoading(null);
+      setFetching(null);
     }
   };
 
@@ -229,7 +229,7 @@ export function ConsoleParticipants() {
                         </label>
                         <Button
                           size="sm"
-                          disabled={row.traceParts === 0 || loading === row.sessionKey}
+                          disabled={row.traceParts === 0 || fetching === row.sessionKey}
                           title={
                             row.traceParts === 0
                               ? t`Nothing recorded for this session yet`
