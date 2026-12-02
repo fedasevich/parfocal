@@ -33,7 +33,7 @@ from parfocal_api.tables import (
     patients,
     specimens,
 )
-from parfocal_common.object_ids import LOOSE_CASE
+from parfocal_common.object_ids import LOOSE_FOLDER
 
 type Text200 = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)
@@ -78,7 +78,7 @@ class SpecimenDraft(BaseModel):
 
 
 def not_the_loose_case(label: str) -> str:
-    if label == LOOSE_CASE:
+    if label == LOOSE_FOLDER:
         raise ValueError("~ stands for slides without a case and cannot be a case label")
     return label
 

@@ -3,7 +3,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 
-from parfocal_common.object_ids import LOOSE_CASE
+from parfocal_common.object_ids import LOOSE_FOLDER
 from parfocal_common.pairing import clean_path, suffix_of
 
 CASE_LABEL_LENGTH = 100
@@ -30,7 +30,7 @@ class CaseGuess:
 
 def usable(label: str) -> str | None:
     cleaned = label.strip()
-    if not cleaned or cleaned == LOOSE_CASE or len(cleaned) > CASE_LABEL_LENGTH:
+    if not cleaned or cleaned == LOOSE_FOLDER or len(cleaned) > CASE_LABEL_LENGTH:
         return None
     return cleaned
 

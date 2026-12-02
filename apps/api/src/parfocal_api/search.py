@@ -36,7 +36,7 @@ from parfocal_api.tables import (
     users,
 )
 from parfocal_common.envelope import DataKeyUnavailableError
-from parfocal_common.object_ids import LOOSE_CASE, Letter, ObjectId, ObjectIdError, parse
+from parfocal_common.object_ids import LOOSE_FOLDER, Letter, ObjectId, ObjectIdError, parse
 from parfocal_common.object_lineage import Fate, Retired, resolve
 from parfocal_common.result_store import ResultStore
 
@@ -206,9 +206,9 @@ def object_query(
         return statement
     statement = statement.where(slides.c.label_lower == segments[-2].lower())
     if len(segments) >= 3:
-        case = segments[-3]
+        folder = segments[-3]
         statement = statement.where(
-            slides.c.case_id.is_(None) if case == LOOSE_CASE else cases.c.label == case
+            slides.c.case_id.is_(None) if folder == LOOSE_FOLDER else cases.c.label == folder
         )
     if len(segments) == 4:
         code = segments[0].upper().removeprefix("P")

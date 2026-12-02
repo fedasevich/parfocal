@@ -60,27 +60,37 @@ def test_a_region_prefix_belongs_only_to_cells() -> None:
 
 
 def test_the_full_path_is_percent_encoded_per_segment() -> None:
-    path = ObjectPath("P07", "S26-04812", "A1", parse("T2·C145"))
-    assert path.text() == "P07/S26-04812/A1/T2.C145"
+    path = ObjectPath("P01", "Batch 1", "A1", parse("T3"))
+    assert path.text() == "P01/Batch%201/A1/T3"
     assert parse_path(path.text()) == path
-    odd = ObjectPath("P07", "Case 1/2 ü", "A 1", parse("T6⁺"))
-    assert odd.text() == "P07/Case%201%2F2%20%C3%BC/A%201/T6+"
+    assert parse_path("P01/Batch 1/A1/T3") == path
+    cell = ObjectPath("P07", "S26-04812", "A1", parse("T2·C145"))
+    assert cell.text() == "P07/S26-04812/A1/T2.C145"
+    assert parse_path(cell.text()) == cell
+    odd = ObjectPath("P07", "Folder 1/2 ü", "A 1", parse("T6⁺"))
+    assert odd.text() == "P07/Folder%201%2F2%20%C3%BC/A%201/T6+"
     assert parse_path(odd.text()) == odd
 
 
-def test_a_loose_slide_uses_a_tilde_and_a_tilde_case_is_refused() -> None:
-    loose = ObjectPath("P07", None, "tcga-0042", parse("T2"))
-    assert loose.text() == "P07/~/tcga-0042/T2"
-    assert parse_path("P07/~/tcga-0042/T2") == loose
-    with pytest.raises(ObjectIdError):
+def test_a_loose_slide_uses_a_tilde_and_a_tilde_folder_is_refused() -> None:
+    loose = ObjectPath("P01", None, "A1", parse("T3"))
+    assert loose.text() == "P01/~/A1/T3"
+    assert parse_path("P01/~/A1/T3") == loose
+    assert parse_path("P07/~/tcga-0042/T2") == ObjectPath("P07", None, "tcga-0042", parse("T2"))
+    with pytest.raises(ObjectIdError, match="folder"):
         ObjectPath("P07", "~", "A1", parse("T2")).text()
-    assert parse_path("P07/%7E/A1/T2").case == "~"
+    assert parse_path("P07/%7E/A1/T2").folder == "~"
 
 
 @pytest.mark.parametrize("text", ["P07/A1/T2", "P07//A1/T2", "P07/S1/A1/T2/x", "P07/S1/A1/Q2"])
 def test_malformed_paths_are_refused(text: str) -> None:
     with pytest.raises(ObjectIdError):
         parse_path(text)
+
+
+def test_a_malformed_path_names_the_folder_segment() -> None:
+    with pytest.raises(ObjectIdError, match="project/folder/slide/object"):
+        parse_path("P01/A1/T3")
 
 
 def test_regions_and_zones_are_numbered_by_area_largest_first() -> None:

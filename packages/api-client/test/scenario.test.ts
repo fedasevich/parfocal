@@ -56,6 +56,9 @@ test("object IDs follow the mock's format", () => {
     "P07/S26-04812/A1/T2·C145",
   );
   assert.match(full, scenario.fullObjectIdPattern);
+  assert.equal(scenario.objectIds.full("P01", "Batch 1", "A1", "T3"), "P01/Batch 1/A1/T3");
+  assert.match(scenario.objectIds.full("P01", "Batch 1", "A1", "T3"), scenario.fullObjectIdPattern);
+  assert.match(scenario.objectIds.full("P01", "~", "A1", "T3"), scenario.fullObjectIdPattern);
   assert.doesNotMatch("P07/S26-04812/A1/C145", scenario.fullObjectIdPattern);
 });
 

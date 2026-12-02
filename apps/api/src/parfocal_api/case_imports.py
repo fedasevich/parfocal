@@ -27,7 +27,7 @@ from parfocal_api.problems import BadRequestError
 from parfocal_api.projects import privacy_of, require_owner
 from parfocal_api.tables import CaseSource, PrivacyMode, Sex, cases, patients, slides
 from parfocal_common.envelope import DataKeyUnavailableError
-from parfocal_common.object_ids import LOOSE_CASE
+from parfocal_common.object_ids import LOOSE_FOLDER
 
 MAX_ROWS = 5_000
 MAX_BYTES = 2_000_000
@@ -193,7 +193,7 @@ def parsed(text: str, mode: PrivacyMode) -> Plan:
         if label is None:
             plan.problems.append(RowProblem(row=line, column="case", message="The case is empty"))
             continue
-        if label == LOOSE_CASE:
+        if label == LOOSE_FOLDER:
             plan.problems.append(
                 RowProblem(row=line, column="case", message="~ cannot be a case label")
             )

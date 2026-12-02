@@ -19,7 +19,7 @@ DISPLAY_SEPARATOR = "·"
 ASCII_SEPARATOR = "."
 DISPLAY_MARK = "⁺"
 ASCII_MARK = "+"
-LOOSE_CASE = "~"
+LOOSE_FOLDER = "~"
 SPLIT_LETTERS = "abcdefghijklmnopqrstuvwxyz"
 PATTERN = re.compile(
     r"^(?:T(?P<region>[1-9]\d*)[·.])?"
@@ -79,16 +79,16 @@ def parse(text: str) -> ObjectId:
 @dataclass(frozen=True)
 class ObjectPath:
     project: str
-    case: str | None
+    folder: str | None
     slide: str
     object: ObjectId
 
     def text(self) -> str:
-        if self.case == LOOSE_CASE:
-            raise ObjectIdError("A case cannot be called ~")
+        if self.folder == LOOSE_FOLDER:
+            raise ObjectIdError("A folder cannot be called ~")
         segments = [
             quote(self.project, safe=""),
-            LOOSE_CASE if self.case is None else quote(self.case, safe=""),
+            LOOSE_FOLDER if self.folder is None else quote(self.folder, safe=""),
             quote(self.slide, safe=""),
             quote(self.object.text(ascii=True), safe=ASCII_MARK),
         ]
@@ -101,11 +101,11 @@ class ObjectPath:
 def parse_path(text: str) -> ObjectPath:
     segments = text.strip().split("/")
     if len(segments) != 4 or not all(segments):
-        raise ObjectIdError("A path is project/case/slide/object")
-    project, case, slide, item = segments
+        raise ObjectIdError("A path is project/folder/slide/object")
+    project, folder, slide, item = segments
     return ObjectPath(
         project=unquote(project),
-        case=None if case == LOOSE_CASE else unquote(case),
+        folder=None if folder == LOOSE_FOLDER else unquote(folder),
         slide=unquote(slide),
         object=parse(unquote(item)),
     )
