@@ -7755,6 +7755,11 @@ The approved prototype moves from the two HTML artifacts into `apps/web` and `pa
   Done when a browser spec on the fake API finds no checkbox in the queue at first, sends the current row from the Decide panel, and in Send several mode picks two rows and sends them, and the queue's existing specs and the app tour's queue-send step still pass.
   Depends on ADJ-002. Size: S.
 
+- [x] PROTO-257 · The Dataset page reads as numbered steps with a live preview
+  On 2026-12-02 the owner found the Dataset page unclear: what it is for and in which order to use it. It becomes a page of numbered steps, final layer for a review task, choose what goes in, freeze a version and use a version, with a plain lead line, a step strip that ticks what is done, filters with origin colour dots beside a live preview led by the object count and a stacked bar of where the objects came from, and versions and patch exports as rows with Download and Cut patches buttons.
+  Done when the dataset page and quiet screens specs on the fake API pass and the owner sees the new layout.
+  Depends on PROTO-256. Size: S.
+
 - [x] PROTO-256 · The Task timing and Dataset pages have entry points in the app
   On 2026-12-02 an audit of every route found the Task timing page (`/kpi`) reachable only by its URL and the app tour, and the owner did not know the Dataset page (`/tasks/<task>/dataset`) existed, because only the sign-off dialog and the viewer's export menu open it. Of four variants each the owner chose a Timing tab on the Team page that shows the Task timing figures, and a Dataset link on each task row of the project Tasks tab next to the row's existing links. The `/kpi` address keeps working and the app tour's timing step goes to the new tab.
   Done when a browser spec on the fake API opens the Team page, picks the Timing tab and finds the timing table, and opens the Dataset page from a task row's Dataset link, and the app tour and existing Team and Tasks tab specs still pass.

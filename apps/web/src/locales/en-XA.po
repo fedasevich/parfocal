@@ -612,6 +612,11 @@ msgstr ""
 msgid "{0} {1} steps, about {2} minutes."
 msgstr ""
 
+#. placeholder {0}: counts.added ?? 0
+#: src/screens/dataset/dataset-screen.tsx
+msgid "{0} added"
+msgstr ""
+
 #. placeholder {0}: plural(ids.length, "slide")
 #: src/screens/new-task/new-task-screen.tsx
 msgid "{0} added to the task"
@@ -623,6 +628,11 @@ msgstr ""
 #. placeholder {3}: progress.open
 #: src/screens/my-work/parts.tsx
 msgid "{0} agree, {1} disagree, {2} not sure, {3} open"
+msgstr ""
+
+#. placeholder {0}: counts.confirmed ?? 0
+#: src/screens/dataset/dataset-screen.tsx
+msgid "{0} agreed"
 msgstr ""
 
 #. placeholder {0}: pair.first
@@ -785,7 +795,9 @@ msgid "{0} due {1}"
 msgstr ""
 
 #. placeholder {0}: counts.edited
+#. placeholder {0}: counts.edited ?? 0
 #: ../../packages/ui/src/components/annotate-task.tsx
+#: src/screens/dataset/dataset-screen.tsx
 msgid "{0} edited"
 msgstr ""
 
@@ -1401,8 +1413,10 @@ msgstr ""
 msgid "{0} regions"
 msgstr ""
 
+#. placeholder {0}: counts.rejected ?? 0
 #. placeholder {0}: hook.rejected_today
 #: src/screens/admin/api-section.tsx
+#: src/screens/dataset/dataset-screen.tsx
 msgid "{0} rejected"
 msgstr ""
 
@@ -1580,6 +1594,12 @@ msgstr ""
 #. placeholder {0}: regions.length
 #: src/viewer/viewed-peek.tsx
 msgid "{0} tumor regions, {decided} decided"
+msgstr ""
+
+#. placeholder {0}: counts.unsure ?? 0
+#. placeholder {1}: counts.open ?? 0
+#: src/screens/dataset/dataset-screen.tsx
+msgid "{0} unsure and {1} open left out"
 msgstr ""
 
 #. placeholder {0}: tb(used)
@@ -3174,10 +3194,6 @@ msgstr ""
 
 #: src/screens/upload/files-step.tsx
 msgid "A result sits next to its slide with the same name, or in a folder named like the slide."
-msgstr ""
-
-#: src/screens/dataset/dataset-screen.tsx
-msgid "A review task goes in once it is signed off, through its final layer. Only objects a person checked go in: added, agreed and edited. Unsure and open objects are left out and counted. Freeze a version to name exactly which data trained a model."
 msgstr ""
 
 #: src/screens/project/tasks-tab.tsx
@@ -5045,22 +5061,16 @@ msgid "Brush your own map of the tissue on the slide, then name, save and export
 msgstr ""
 
 #. placeholder {0}: status.build
-#. placeholder {1}: counts.confirmed ?? 0
-#. placeholder {2}: counts.edited ?? 0
-#. placeholder {3}: counts.rejected ?? 0
-#. placeholder {4}: counts.added ?? 0
-#. placeholder {5}: counts.unsure ?? 0
-#. placeholder {6}: counts.open ?? 0
 #: src/screens/dataset/dataset-screen.tsx
-msgid "Build {0} on {when}: {1} agreed, {2} edited, {3} rejected, {4} added, {5} unsure and {6} open left out."
+msgid "Build {0}, {when}"
+msgstr ""
+
+#: src/screens/dataset/dataset-screen.tsx
+msgid "Build again"
 msgstr ""
 
 #: src/screens/dataset/dataset-screen.tsx
 msgid "Build the final layer"
-msgstr ""
-
-#: src/screens/dataset/dataset-screen.tsx
-msgid "Build the final layer again"
 msgstr ""
 
 #. placeholder {0}: classListNames(taxonomies)
@@ -5084,16 +5094,16 @@ msgstr ""
 msgid "By class"
 msgstr ""
 
+#: src/screens/dataset/dataset-screen.tsx
+msgid "By default only objects a person checked go in. Narrow by origin, class or slide and the counts update as you go."
+msgstr ""
+
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "By hand"
 msgstr ""
 
 #: ../../packages/ui/src/components/clinical-report.tsx
 msgid "by hand on"
-msgstr ""
-
-#: src/screens/dataset/dataset-screen.tsx
-msgid "By origin"
 msgstr ""
 
 #: src/screens/admin/storage.tsx
@@ -5762,6 +5772,10 @@ msgstr ""
 msgid "Choose files or a folder"
 msgstr ""
 
+#: src/screens/dataset/dataset-screen.tsx
+msgid "Choose objects"
+msgstr ""
+
 #: src/screens/new-task/reviewers-step.tsx
 msgid "Choose per slide"
 msgstr ""
@@ -5781,6 +5795,10 @@ msgstr ""
 
 #: src/screens/upload/live-wizard.tsx
 msgid "Choose the data folder"
+msgstr ""
+
+#: src/screens/dataset/dataset-screen.tsx
+msgid "Choose what goes in"
 msgstr ""
 
 #: src/app-tour/tour-chapters.ts
@@ -7332,6 +7350,10 @@ msgstr ""
 msgid "Download {0}"
 msgstr ""
 
+#: src/screens/dataset/dataset-screen.tsx
+msgid "Download a version as GeoJSON with its manifest, or cut it into image patches with masks for training. Cutting runs in the background and its files are listed here."
+msgstr ""
+
 #: src/screens/evaluation/task-outputs.tsx
 #: src/screens/project/task-row-menu.tsx
 msgid "Download all {count} files"
@@ -7351,6 +7373,10 @@ msgstr ""
 
 #: src/screens/input-traces/input-traces.tsx
 msgid "Download JSON"
+msgstr ""
+
+#: src/screens/dataset/dataset-screen.tsx
+msgid "Download or cut patches"
 msgstr ""
 
 #: src/screens/clinical-report/cosign-screen.tsx
@@ -8790,6 +8816,11 @@ msgstr ""
 msgid "Freehand"
 msgstr ""
 
+#. placeholder {0}: objectsLine(totalOf(summary.objects), summary.slides.length)
+#: src/screens/dataset/dataset-screen.tsx
+msgid "Freeze {0}"
+msgstr ""
+
 #: src/screens/dataset/dataset-screen.tsx
 msgid "Freeze a version"
 msgstr ""
@@ -8860,6 +8891,10 @@ msgstr ""
 #. placeholder {0}: data.slide
 #: src/screens/clinical-report/steps.tsx
 msgid "From your decisions on {0}"
+msgstr ""
+
+#: src/screens/dataset/dataset-screen.tsx
+msgid "Frozen versions"
 msgstr ""
 
 #: src/screens/admin/storage.tsx
@@ -9058,6 +9093,10 @@ msgstr ""
 #: src/feedback/feedback-dialog.tsx
 #: src/screens/home/announcements.tsx
 msgid "Go to the text"
+msgstr ""
+
+#: src/screens/dataset/dataset-screen.tsx
+msgid "Goes into the dataset"
 msgstr ""
 
 #: src/screens/clinical-report/cosign-screen.tsx
@@ -12329,7 +12368,7 @@ msgid "No values changed. Fix it and send it again."
 msgstr ""
 
 #: src/screens/dataset/dataset-screen.tsx
-msgid "No version is frozen yet."
+msgid "No version is frozen yet. Freeze one above to download it or cut patches."
 msgstr ""
 
 #: src/screens/onboarding/setup-screen.tsx
@@ -13264,10 +13303,6 @@ msgstr ""
 
 #: src/viewer/stage-review-objects.tsx
 msgid "Only regions that touch or overlap can be merged."
-msgstr ""
-
-#: src/screens/dataset/dataset-screen.tsx
-msgid "Only signed off slides go in. By default only objects a person checked go in: added, agreed and edited. Freeze a version to name exactly which data trained a model."
 msgstr ""
 
 #: ../../packages/ui/src/components/annotate-task.tsx
@@ -16449,6 +16484,10 @@ msgstr ""
 msgid "Saved. Two factors are no longer required for everyone."
 msgstr ""
 
+#: src/screens/dataset/dataset-screen.tsx
+msgid "Saves exactly these objects once, with a number and a checksum, so you can say which data trained a model. Nobody can change a frozen version."
+msgstr ""
+
 #: ../../packages/ui/src/components/viewer-notices.tsx
 #: src/screens/input-traces/input-traces.tsx
 msgid "Saving"
@@ -17585,7 +17624,7 @@ msgid "Signing locks this version. A change after it is an amendment with a reas
 msgstr ""
 
 #: src/screens/dataset/dataset-screen.tsx
-msgid "Signing off the task turns its decisions and edits into one final layer. Agreed objects go in as agreed, redrawn or retyped ones as edited with who edited them, the adjudicator's outcome wins, rejected objects are deleted and added ones go in as added by a person."
+msgid "Signing off turns every reviewer decision into one layer of answers. The adjudicator's outcome wins, rejected objects are dropped, and unsure or open ones stay out."
 msgstr ""
 
 #: src/screens/upload/overlays.tsx
@@ -18444,10 +18483,6 @@ msgstr ""
 msgid "Stored, of {0}"
 msgstr ""
 
-#: src/screens/dataset/dataset-screen.tsx
-msgid "Stores the manifest and the GeoJSON of these filters once, with a number and a checksum. Nobody can change a frozen version."
-msgstr ""
-
 #: src/screens/onboarding/invite-screen.tsx
 msgid "Strong"
 msgstr ""
@@ -18740,6 +18775,10 @@ msgid "Task {taskCode}"
 msgstr ""
 
 #: src/study/participant-screen.tsx
+msgid "Task closed"
+msgstr ""
+
+#: src/study/participant-screen.tsx
 msgid "Task complete"
 msgstr ""
 
@@ -18747,6 +18786,10 @@ msgstr ""
 #: src/screens/settings/settings-screen.tsx
 #: src/screens/viewer/viewer-canvas-parts.tsx
 msgid "Task default"
+msgstr ""
+
+#: src/study/participant-screen.tsx
+msgid "Task done"
 msgstr ""
 
 #: src/screens/annotate-task/new-annotate-task.tsx
@@ -21005,6 +21048,14 @@ msgstr ""
 msgid "Turning one pane turns every pane by the same angle. Click to turn one at a time"
 msgstr ""
 
+#: src/screens/dataset/dataset-screen.tsx
+msgid "Turns the checked annotations of this task's signed off slides into training data. Choose which objects go in, freeze a numbered version, then download it or cut it into image patches."
+msgstr ""
+
+#: src/screens/dataset/dataset-screen.tsx
+msgid "Turns the checked answers of this task into training data. Choose which objects go in, freeze a numbered version, then download it or cut it into image patches."
+msgstr ""
+
 #: src/screens/onboarding/setup-screen.tsx
 msgid "Two fingers"
 msgstr ""
@@ -21451,6 +21502,10 @@ msgstr ""
 msgid "Use a size up to 100 mm."
 msgstr ""
 
+#: src/screens/dataset/dataset-screen.tsx
+msgid "Use a version"
+msgstr ""
+
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "Use a whole number from 1 to {sampleSizeLimit}."
 msgstr ""
@@ -21577,10 +21632,6 @@ msgstr ""
 
 #: ../../packages/ui/src/components/clinical-report.tsx
 msgid "Version 2, replaces version 1"
-msgstr ""
-
-#: src/screens/dataset/dataset-screen.tsx
-msgid "Versions"
 msgstr ""
 
 #: src/study/study-copy.ts
@@ -22058,6 +22109,10 @@ msgstr ""
 #: src/screens/upload/files-step.tsx
 #: src/screens/upload/link-import.tsx
 msgid "Where are the files?"
+msgstr ""
+
+#: src/screens/dataset/dataset-screen.tsx
+msgid "Where each object came from"
 msgstr ""
 
 #: src/screens/clinical-report/modals.tsx

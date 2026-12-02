@@ -22,8 +22,12 @@ import {
 import { Button } from "@parfocal/ui/components/button";
 import { Checkbox } from "@parfocal/ui/components/checkbox";
 import { Breadcrumbs } from "@parfocal/ui/components/flow-page";
+import { Icon } from "@parfocal/ui/components/icon";
+import type { IconName } from "@parfocal/ui/components/icon-set";
 import { Loader } from "@parfocal/ui/components/loader";
+import { StatusTag } from "@parfocal/ui/components/tag";
 import { Textarea } from "@parfocal/ui/components/textarea";
+import { cn } from "@parfocal/ui/lib/utils";
 import { keepPreviousData, useQueryClient } from "@tanstack/react-query";
 import { lazy, type ReactNode, Suspense, useState } from "react";
 import {
@@ -91,12 +95,91 @@ function useOriginNames(): Record<DatasetOrigin, string> {
   };
 }
 
-function Section({ title, children }: { title: ReactNode; children: ReactNode }) {
+type OriginTone = { bar: string; dot: string };
+
+const originTones: Record<DatasetOrigin, OriginTone> = {
+  human: { bar: "bg-res", dot: "bg-res" },
+  "ai-confirmed": { bar: "bg-ok", dot: "bg-ok" },
+  "ai-edited": { bar: "bg-accent", dot: "bg-accent" },
+  "ai-unchecked": { bar: "bg-warn", dot: "bg-warn" },
+  "drawn-confirmed": {
+    bar: "bg-[color-mix(in_srgb,var(--ok)_55%,transparent)]",
+    dot: "bg-[color-mix(in_srgb,var(--ok)_55%,transparent)]",
+  },
+  "drawn-edited": {
+    bar: "bg-[color-mix(in_srgb,var(--accent)_55%,transparent)]",
+    dot: "bg-[color-mix(in_srgb,var(--accent)_55%,transparent)]",
+  },
+};
+
+type StepState = "done" | "current" | "waiting";
+
+function StepMark({ number, state }: { number: number; state: StepState }) {
   return (
-    <section className="grid content-start gap-2 rounded-lg border border-line bg-surface p-4">
-      <h2 className="m-0 text-body font-semibold text-fg">{title}</h2>
-      {children}
+    <span
+      aria-hidden="true"
+      className={cn(
+        "grid size-7 shrink-0 place-items-center rounded-full text-body-sm font-semibold tabular-nums",
+        state === "done" && "bg-[color-mix(in_srgb,var(--ok)_16%,transparent)] text-ok",
+        state === "current" && "bg-accent text-on-accent",
+        state === "waiting" && "border border-line text-fg-dim",
+      )}
+    >
+      {state === "done" ? <Icon name="check" size="sm" /> : number}
+    </span>
+  );
+}
+
+function Step({
+  id,
+  number,
+  state,
+  icon,
+  title,
+  lead,
+  aside,
+  children,
+}: {
+  id?: string;
+  number: number;
+  state: StepState;
+  icon: IconName;
+  title: ReactNode;
+  lead: ReactNode;
+  aside?: ReactNode;
+  children?: ReactNode;
+}) {
+  return (
+    <section
+      id={id}
+      aria-labelledby={`dataset-step-${number}`}
+      className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-4 gap-y-3"
+    >
+      <StepMark number={number} state={state} />
+      <header className="flex min-w-0 flex-wrap items-start justify-between gap-x-6 gap-y-2">
+        <div className="grid min-w-0 gap-0.5">
+          <h2
+            id={`dataset-step-${number}`}
+            className="m-0 flex items-center gap-2 text-title-sm font-semibold text-fg"
+          >
+            <Icon name={icon} className="text-fg-dim" />
+            {title}
+          </h2>
+          <p className="m-0 max-w-[68ch] text-body-sm text-fg-dim">{lead}</p>
+        </div>
+        {aside}
+      </header>
+      {children ? <div className="col-start-2 grid min-w-0 gap-3">{children}</div> : null}
     </section>
+  );
+}
+
+function Panel({ title, children }: { title?: ReactNode; children: ReactNode }) {
+  return (
+    <div className="grid content-start gap-2.5 rounded-lg border border-line bg-surface p-4">
+      {title ? <h3 className="m-0 text-body-sm font-semibold text-fg">{title}</h3> : null}
+      {children}
+    </div>
   );
 }
 
@@ -105,28 +188,83 @@ function Choice({
   label,
   checked,
   disabled = false,
+  dot,
   onChange,
 }: {
   testId: string;
   label: ReactNode;
   checked: boolean;
   disabled?: boolean;
+  dot?: string;
   onChange: () => void;
 }) {
   return (
-    <label className="flex items-center gap-2 text-body-sm text-fg" data-testid={testId}>
+    <label
+      className="flex min-h-7 cursor-pointer items-center gap-2 rounded-md px-1.5 text-body-sm text-fg hover:bg-chrome-2"
+      data-testid={testId}
+    >
       <Checkbox checked={checked} disabled={disabled} onCheckedChange={() => onChange()} />
-      <span>{label}</span>
+      {dot ? <span aria-hidden="true" className={cn("size-2 shrink-0 rounded-full", dot)} /> : null}
+      <span className="min-w-0 truncate">{label}</span>
     </label>
   );
 }
 
-function CountRows({ rows }: { rows: { key: string; label: string; count: number }[] }) {
+function CompositionBar({
+  rows,
+  total,
+}: {
+  rows: { key: DatasetOrigin; count: number }[];
+  total: number;
+}) {
   return (
-    <dl className="m-0 grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-body-sm">
+    <div
+      aria-hidden="true"
+      className="flex h-3 w-full overflow-hidden rounded-full bg-chrome-3"
+      data-testid="dataset-composition"
+    >
+      {total === 0
+        ? null
+        : rows
+            .filter((row) => row.count > 0)
+            .map((row) => (
+              <span
+                key={row.key}
+                className={cn("h-full", originTones[row.key].bar)}
+                style={{ width: `${(100 * row.count) / total}%` }}
+              />
+            ))}
+    </div>
+  );
+}
+
+function CountRows({
+  rows,
+  total,
+}: {
+  rows: { key: string; label: string; count: number; dot?: string }[];
+  total: number;
+}) {
+  return (
+    <dl className="m-0 grid gap-1.5 text-body-sm">
       {rows.map((row) => (
-        <div key={row.key} className="contents" data-testid={`dataset-count-${row.key}`}>
-          <dt className="text-fg-dim">{row.label}</dt>
+        <div
+          key={row.key}
+          className="grid grid-cols-[minmax(0,1fr)_minmax(3rem,6rem)_3ch] items-center gap-3"
+          data-testid={`dataset-count-${row.key}`}
+        >
+          <dt className="flex min-w-0 items-center gap-2 text-fg">
+            {row.dot ? (
+              <span aria-hidden="true" className={cn("size-2 shrink-0 rounded-full", row.dot)} />
+            ) : null}
+            <span className="truncate">{row.label}</span>
+          </dt>
+          <span aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-chrome-3">
+            <span
+              className={cn("block h-full rounded-full", row.dot ?? "bg-fg-faint")}
+              style={{ width: total === 0 ? 0 : `${(100 * row.count) / total}%` }}
+            />
+          </span>
           <dd className="m-0 text-right font-medium text-fg tabular-nums">{row.count}</dd>
         </div>
       ))}
@@ -146,61 +284,118 @@ function FinalLayer({
   const counts = status?.counts;
   const when = status ? whenText(status.built_at) : "";
   return (
-    <Section title={<Trans>Final layer</Trans>}>
-      <p className="m-0 text-body-sm text-fg-dim">
+    <Step
+      number={1}
+      state={status ? "done" : "current"}
+      icon="layers"
+      title={<Trans>Final layer</Trans>}
+      lead={
         <Trans>
-          Signing off the task turns its decisions and edits into one final layer. Agreed objects go
-          in as agreed, redrawn or retyped ones as edited with who edited them, the adjudicator's
-          outcome wins, rejected objects are deleted and added ones go in as added by a person.
+          Signing off turns every reviewer decision into one layer of answers. The adjudicator's
+          outcome wins, rejected objects are dropped, and unsure or open ones stay out.
         </Trans>
-      </p>
+      }
+      aside={
+        <Button data-testid="final-layer-build" disabled={building} onClick={onBuild}>
+          <Icon name="undo" />
+          {status ? <Trans>Build again</Trans> : <Trans>Build the final layer</Trans>}
+        </Button>
+      }
+    >
       {status && counts ? (
-        <p className="m-0 text-body-sm text-fg" data-testid="final-layer-status">
-          <Trans>
-            Build {status.build} on {when}: {counts.confirmed ?? 0} agreed, {counts.edited ?? 0}{" "}
-            edited, {counts.rejected ?? 0} rejected, {counts.added ?? 0} added, {counts.unsure ?? 0}{" "}
-            unsure and {counts.open ?? 0} open left out.
-          </Trans>
-        </p>
+        <div className="grid gap-2" data-testid="final-layer-status">
+          <p className="m-0 text-caption text-fg-dim">
+            <Trans>
+              Build {status.build}, {when}
+            </Trans>
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            <StatusTag tone="ok">
+              <Trans>{counts.confirmed ?? 0} agreed</Trans>
+            </StatusTag>
+            <StatusTag tone="accent">
+              <Trans>{counts.edited ?? 0} edited</Trans>
+            </StatusTag>
+            <StatusTag tone="research">
+              <Trans>{counts.added ?? 0} added</Trans>
+            </StatusTag>
+            <StatusTag tone="bad">
+              <Trans>{counts.rejected ?? 0} rejected</Trans>
+            </StatusTag>
+            <StatusTag>
+              <Trans>
+                {counts.unsure ?? 0} unsure and {counts.open ?? 0} open left out
+              </Trans>
+            </StatusTag>
+          </div>
+        </div>
       ) : (
         <p className="m-0 text-body-sm text-fg-dim" data-testid="final-layer-status">
           <Trans>No final layer is built yet.</Trans>
         </p>
       )}
-      <div>
-        <Button data-testid="final-layer-build" disabled={building} onClick={onBuild}>
-          {status ? (
-            <Trans>Build the final layer again</Trans>
-          ) : (
-            <Trans>Build the final layer</Trans>
-          )}
-        </Button>
-      </div>
-    </Section>
+    </Step>
   );
 }
 
-function Counts({ summary, classes }: { summary: DatasetSummary; classes: ProjectClass[] }) {
+function Preview({ summary, classes }: { summary: DatasetSummary; classes: ProjectClass[] }) {
   const { t } = useLingui();
   const names = useOriginNames();
   const total = totalOf(summary.objects);
   const originRows = (Object.keys(names) as DatasetOrigin[])
     .filter((origin) => origin !== "ai-unchecked" || summary.filters.include_unchecked)
     .filter((origin) => !drawnOrigins.has(origin) || (summary.objects[origin] ?? 0) > 0)
-    .map((origin) => ({ key: origin, label: names[origin], count: summary.objects[origin] ?? 0 }));
+    .map((origin) => ({
+      key: origin,
+      label: names[origin],
+      count: summary.objects[origin] ?? 0,
+      dot: originTones[origin].dot,
+    }));
   const classRows = Object.entries(summary.classes).map(([key, count]) => ({
     key: `class-${key}`,
     label: className(key, classes, t`No class`),
     count,
   }));
   return (
-    <div className="grid gap-4 md:grid-cols-2">
-      <Section title={<Trans>By origin</Trans>}>
-        <p className="m-0 text-body-sm text-fg" data-testid="dataset-total">
+    <div className="grid content-start gap-4 rounded-lg border border-line bg-surface p-5">
+      <div className="grid gap-2">
+        <p className="m-0 text-caption text-fg-dim">
+          <Trans>Goes into the dataset</Trans>
+        </p>
+        <p
+          className="m-0 text-page-title font-semibold text-fg tabular-nums"
+          data-testid="dataset-total"
+        >
           {objectsLine(total, summary.slides.length)}
         </p>
-        <CountRows rows={originRows} />
-        <p className="m-0 text-caption text-fg-dim" data-testid="dataset-left-out">
+        <CompositionBar rows={originRows} total={total} />
+      </div>
+      <div className="grid gap-5 md:grid-cols-2">
+        <div className="grid content-start gap-2">
+          <h3 className="m-0 text-body-sm font-semibold text-fg">
+            <Trans>Where each object came from</Trans>
+          </h3>
+          <CountRows rows={originRows} total={total} />
+        </div>
+        <div className="grid content-start gap-2">
+          <h3 className="m-0 text-body-sm font-semibold text-fg">
+            <Trans>By class</Trans>
+          </h3>
+          {classRows.length === 0 ? (
+            <p className="m-0 text-body-sm text-fg-dim">
+              <Trans>No object matches these filters.</Trans>
+            </p>
+          ) : (
+            <CountRows rows={classRows} total={total} />
+          )}
+        </div>
+      </div>
+      <p
+        className="m-0 flex items-start gap-2 border-line border-t pt-3 text-caption text-fg-dim"
+        data-testid="dataset-left-out"
+      >
+        <Icon name="minus-circle" size="sm" className="mt-px shrink-0" />
+        <span>
           {summary.final_layer ? (
             <Trans>
               Left out: {summary.unsure_left_out ?? 0} unsure, {summary.open_left_out ?? 0} open,{" "}
@@ -212,17 +407,8 @@ function Counts({ summary, classes }: { summary: DatasetSummary; classes: Projec
               filters
             </Trans>
           )}
-        </p>
-      </Section>
-      <Section title={<Trans>By class</Trans>}>
-        {classRows.length === 0 ? (
-          <p className="m-0 text-body-sm text-fg-dim">
-            <Trans>No object matches these filters.</Trans>
-          </p>
-        ) : (
-          <CountRows rows={classRows} />
-        )}
-      </Section>
+        </span>
+      </p>
     </div>
   );
 }
@@ -246,59 +432,70 @@ function Filters({
   );
   const picked = shown.filter((origin) => filters.origins.includes(origin));
   return (
-    <aside className="grid content-start gap-4" data-testid="dataset-filters">
-      <Section title={<Trans>Origin</Trans>}>
-        {shown.map((origin: CheckedOrigin) => (
-          <Choice
-            key={origin}
-            testId={`filter-origin-${origin}`}
-            label={names[origin]}
-            checked={filters.origins.includes(origin)}
-            disabled={picked.length === 1 && filters.origins.includes(origin)}
-            onChange={() => setFilters({ ...filters, origins: toggled(filters.origins, origin) })}
-          />
-        ))}
-        <Choice
-          testId="filter-include-unchecked"
-          label={<Trans>Include AI objects nobody checked</Trans>}
-          checked={filters.includeUnchecked}
-          onChange={() => setFilters({ ...filters, includeUnchecked: !filters.includeUnchecked })}
-        />
-      </Section>
-      {classes.length === 0 ? null : (
-        <Section title={<Trans>Class</Trans>}>
-          {classes.map((item) => (
+    <aside className="grid content-start gap-3" data-testid="dataset-filters">
+      <Panel title={<Trans>Origin</Trans>}>
+        <div className="grid gap-0.5">
+          {shown.map((origin: CheckedOrigin) => (
             <Choice
-              key={item.id}
-              testId={`filter-class-${item.key}`}
-              label={item.name}
-              checked={filters.classIds === null || filters.classIds.includes(item.id)}
-              onChange={() =>
-                setFilters({ ...filters, classIds: narrowed(filters.classIds, classIds, item.id) })
-              }
+              key={origin}
+              testId={`filter-origin-${origin}`}
+              label={names[origin]}
+              dot={originTones[origin].dot}
+              checked={filters.origins.includes(origin)}
+              disabled={picked.length === 1 && filters.origins.includes(origin)}
+              onChange={() => setFilters({ ...filters, origins: toggled(filters.origins, origin) })}
             />
           ))}
+          <Choice
+            testId="filter-include-unchecked"
+            label={<Trans>Include AI objects nobody checked</Trans>}
+            dot={originTones["ai-unchecked"].dot}
+            checked={filters.includeUnchecked}
+            onChange={() => setFilters({ ...filters, includeUnchecked: !filters.includeUnchecked })}
+          />
+        </div>
+      </Panel>
+      {classes.length === 0 ? null : (
+        <Panel title={<Trans>Class</Trans>}>
+          <div className="grid gap-0.5">
+            {classes.map((item) => (
+              <Choice
+                key={item.id}
+                testId={`filter-class-${item.key}`}
+                label={item.name}
+                checked={filters.classIds === null || filters.classIds.includes(item.id)}
+                onChange={() =>
+                  setFilters({
+                    ...filters,
+                    classIds: narrowed(filters.classIds, classIds, item.id),
+                  })
+                }
+              />
+            ))}
+          </div>
           <small className="text-caption text-fg-dim">
             <Trans>Objects with no class go in only while every class is chosen.</Trans>
           </small>
-        </Section>
+        </Panel>
       )}
-      <Section title={<Trans>Signed off slides</Trans>}>
-        {base.slides.map((slide) => (
-          <Choice
-            key={slide.slide_id}
-            testId={`filter-slide-${slide.label}`}
-            label={slide.label}
-            checked={filters.slideIds === null || filters.slideIds.includes(slide.slide_id)}
-            onChange={() =>
-              setFilters({
-                ...filters,
-                slideIds: narrowed(filters.slideIds, slideIds, slide.slide_id),
-              })
-            }
-          />
-        ))}
-      </Section>
+      <Panel title={<Trans>Signed off slides</Trans>}>
+        <div className="grid gap-0.5">
+          {base.slides.map((slide) => (
+            <Choice
+              key={slide.slide_id}
+              testId={`filter-slide-${slide.label}`}
+              label={slide.label}
+              checked={filters.slideIds === null || filters.slideIds.includes(slide.slide_id)}
+              onChange={() =>
+                setFilters({
+                  ...filters,
+                  slideIds: narrowed(filters.slideIds, slideIds, slide.slide_id),
+                })
+              }
+            />
+          ))}
+        </div>
+      </Panel>
     </aside>
   );
 }
@@ -317,41 +514,46 @@ function VersionRow({
   const total = totalOf(version.counts.objects);
   return (
     <li
-      className="grid gap-1 border-line border-t py-3 first:border-t-0"
+      className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-4 gap-y-1 border-line border-t px-4 py-3 first:border-t-0"
       data-testid={`dataset-version-${version.number}`}
     >
-      <div className="flex items-center justify-between gap-3">
-        <span className="font-semibold text-fg">
-          <Trans>Version {version.number}</Trans>
-        </span>
-        <span className="flex gap-2">
-          <Button
-            variant="ghost"
-            data-testid={`dataset-version-${version.number}-download`}
-            onClick={onDownload}
-          >
-            <Trans>Download</Trans>
-          </Button>
-          <Button
-            variant="ghost"
-            data-testid={`dataset-version-${version.number}-patches`}
-            onClick={onPatches}
-          >
-            <Trans>Cut patches</Trans>
-          </Button>
-        </span>
+      <span className="mt-0.5 inline-flex items-center gap-1.5 rounded-md bg-chrome-3 px-2 py-0.5 text-body-sm font-semibold text-fg tabular-nums">
+        <Icon name="lock" size="sm" className="text-fg-dim" />
+        <Trans>Version {version.number}</Trans>
+      </span>
+      <div className="grid min-w-0 gap-0.5">
+        <p className="m-0 text-body-sm font-medium text-fg">
+          {version.note ? version.note : objectsLine(total, version.counts.slides.length)}
+        </p>
+        <p className="m-0 text-caption text-fg-dim">
+          {version.created_by === null
+            ? t`${objectsLine(total, version.counts.slides.length)}, frozen by a service on ${when}`
+            : t`${objectsLine(total, version.counts.slides.length)}, frozen by ${version.created_by} on ${when}`}
+        </p>
+        <p className="m-0 text-caption text-fg-faint">
+          <Trans>
+            SHA-256 {shortChecksum(version.sha256)}, {sizeText(version.bytes)}
+          </Trans>
+        </p>
       </div>
-      {version.note ? <p className="m-0 text-body-sm text-fg">{version.note}</p> : null}
-      <p className="m-0 text-caption text-fg-dim">
-        {version.created_by === null
-          ? t`${objectsLine(total, version.counts.slides.length)}, frozen by a service on ${when}`
-          : t`${objectsLine(total, version.counts.slides.length)}, frozen by ${version.created_by} on ${when}`}
-      </p>
-      <p className="m-0 text-caption text-fg-dim">
-        <Trans>
-          SHA-256 {shortChecksum(version.sha256)}, {sizeText(version.bytes)}
-        </Trans>
-      </p>
+      <span className="flex flex-wrap justify-end gap-2">
+        <Button
+          size="sm"
+          data-testid={`dataset-version-${version.number}-download`}
+          onClick={onDownload}
+        >
+          <Icon name="download" />
+          <Trans>Download</Trans>
+        </Button>
+        <Button
+          size="sm"
+          data-testid={`dataset-version-${version.number}-patches`}
+          onClick={onPatches}
+        >
+          <Icon name="frame" />
+          <Trans>Cut patches</Trans>
+        </Button>
+      </span>
     </li>
   );
 }
@@ -369,6 +571,7 @@ function PatchExportRow({
     done: t`Ready`,
     failed: t`Failed`,
   };
+  const tones = { cutting: "accent", done: "ok", failed: "bad" } as const;
   const format = entry.format === "coco" ? t`Masks and COCO` : t`Class masks`;
   const version =
     entry.dataset_version === null ? t`the current data` : t`version ${entry.dataset_version}`;
@@ -376,31 +579,58 @@ function PatchExportRow({
   const started = whenText(entry.started_at);
   return (
     <li
-      className="grid gap-1 border-line border-t py-3 first:border-t-0"
+      className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 border-line border-t px-4 py-3 first:border-t-0"
       data-testid={`patch-export-${entry.job_id}`}
     >
-      <div className="flex items-center justify-between gap-3">
-        <span className="font-semibold text-fg">{format}</span>
-        <span className="flex items-center gap-2 text-body-sm text-fg-dim">
-          <span data-testid={`patch-export-${entry.job_id}-state`}>{names[entry.state]}</span>
-          {entry.state === "done" ? (
-            <Button
-              variant="ghost"
-              data-testid={`patch-export-${entry.job_id}-download`}
-              onClick={onDownload}
-            >
-              <Trans>Download</Trans>
-            </Button>
-          ) : null}
-        </span>
+      <div className="grid min-w-0 gap-0.5">
+        <p className="m-0 flex items-center gap-2 text-body-sm font-medium text-fg">
+          <Icon name="frame" size="sm" className="text-fg-dim" />
+          {format}
+          <StatusTag tone={tones[entry.state]} data-testid={`patch-export-${entry.job_id}-state`}>
+            {names[entry.state]}
+          </StatusTag>
+        </p>
+        <p className="m-0 text-caption text-fg-dim">
+          {entry.finished_at === null
+            ? t`Of ${version}, started by ${who} on ${started}`
+            : t`Of ${version}, started by ${who} on ${started}, finished on ${whenText(entry.finished_at)}`}
+          {entry.bytes === null ? "" : `, ${sizeText(entry.bytes)}`}
+        </p>
       </div>
-      <p className="m-0 text-caption text-fg-dim">
-        {entry.finished_at === null
-          ? t`Of ${version}, started by ${who} on ${started}`
-          : t`Of ${version}, started by ${who} on ${started}, finished on ${whenText(entry.finished_at)}`}
-        {entry.bytes === null ? "" : `, ${sizeText(entry.bytes)}`}
-      </p>
+      {entry.state === "done" ? (
+        <Button
+          size="sm"
+          data-testid={`patch-export-${entry.job_id}-download`}
+          onClick={onDownload}
+        >
+          <Icon name="download" />
+          <Trans>Download</Trans>
+        </Button>
+      ) : null}
     </li>
+  );
+}
+
+function StepStrip({ steps }: { steps: { label: string; state: StepState }[] }) {
+  return (
+    <ol className="m-0 flex list-none flex-wrap items-center gap-x-2 gap-y-1 p-0 text-body-sm">
+      {steps.map((step, index) => (
+        <li key={step.label} className="flex items-center gap-2">
+          {index > 0 ? <Icon name="next" size="sm" className="text-fg-faint" /> : null}
+          <span
+            className={cn(
+              "inline-flex items-center gap-1.5 whitespace-nowrap",
+              step.state === "done" && "text-ok",
+              step.state === "current" && "font-semibold text-fg",
+              step.state === "waiting" && "text-fg-dim",
+            )}
+          >
+            {step.state === "done" ? <Icon name="check" size="sm" /> : null}
+            {step.label}
+          </span>
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -487,6 +717,19 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
     void queryClient.invalidateQueries({ queryKey: getListPatchExportsQueryKey(taskId) });
   };
 
+  const finalBuilt = Boolean(base?.final_layer);
+  const strip: { label: string; state: StepState }[] = [
+    ...(review
+      ? [{ label: t`Final layer`, state: (finalBuilt ? "done" : "current") as StepState }]
+      : []),
+    {
+      label: t`Choose objects`,
+      state: review && !finalBuilt ? "waiting" : versions.length > 0 ? "done" : "current",
+    },
+    { label: t`Freeze a version`, state: versions.length > 0 ? "done" : "current" },
+    { label: t`Download or cut patches`, state: versions.length > 0 ? "current" : "waiting" },
+  ];
+
   const refusedCode = baseQuery.isError ? problemCode(baseQuery.error) : null;
   const unsignedReview =
     notSignedOff ||
@@ -499,10 +742,10 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
 
   return (
     <main
-      className="flex min-h-0 flex-1 flex-col gap-(--density-flow-gap) overflow-auto px-7 pt-5 pb-5"
+      className="mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col gap-8 overflow-auto px-7 pt-5 pb-10"
       data-testid="dataset-screen"
     >
-      <header className="grid gap-1">
+      <header className="grid gap-3">
         <Breadcrumbs
           renderLink={renderLink}
           items={[
@@ -518,45 +761,75 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
             { label: t`Dataset` },
           ]}
         />
-        <h1 className="m-0 text-page-title font-semibold tracking-[-0.01em] text-fg">
-          <Trans>Dataset of {code}</Trans>
-        </h1>
-        <p className="m-0 text-body-sm text-fg-dim">
-          {review ? (
-            <Trans>
-              A review task goes in once it is signed off, through its final layer. Only objects a
-              person checked go in: added, agreed and edited. Unsure and open objects are left out
-              and counted. Freeze a version to name exactly which data trained a model.
-            </Trans>
-          ) : (
-            <Trans>
-              Only signed off slides go in. By default only objects a person checked go in: added,
-              agreed and edited. Freeze a version to name exactly which data trained a model.
-            </Trans>
-          )}
-        </p>
+        <div className="grid gap-1">
+          <h1 className="m-0 flex items-center gap-2.5 text-page-title font-semibold tracking-[-0.01em] text-fg">
+            <Icon name="database" size="md" className="text-fg-dim" />
+            <Trans>Dataset of {code}</Trans>
+          </h1>
+          <p className="m-0 max-w-[72ch] text-body text-fg-dim">
+            {review ? (
+              <Trans>
+                Turns the checked answers of this task into training data. Choose which objects go
+                in, freeze a numbered version, then download it or cut it into image patches.
+              </Trans>
+            ) : (
+              <Trans>
+                Turns the checked annotations of this task's signed off slides into training data.
+                Choose which objects go in, freeze a numbered version, then download it or cut it
+                into image patches.
+              </Trans>
+            )}
+          </p>
+        </div>
+        {refusal === null ? <StepStrip steps={strip} /> : null}
       </header>
+      {refusal !== null ? (
+        <p
+          role="alert"
+          className="m-0 flex items-start gap-2 rounded-lg border border-line bg-surface p-4 text-body text-bad"
+          data-testid="dataset-refusal"
+        >
+          <Icon name="info" className="mt-0.5 shrink-0" />
+          <span>{refusal}</span>
+        </p>
+      ) : null}
       {review && !unsignedReview ? (
         <FinalLayer status={base?.final_layer} building={rebuild.isPending} onBuild={buildNow} />
       ) : null}
-      {refusal !== null ? (
-        <p role="alert" className="m-0 text-body text-bad" data-testid="dataset-refusal">
-          {refusal}
-        </p>
-      ) : base === undefined || summary === undefined ? (
+      {refusal !== null ? null : base === undefined || summary === undefined ? (
         <Loader label={t`Counting the dataset`} size="page" />
       ) : (
-        <div className="grid gap-5 lg:grid-cols-[16rem_1fr]">
-          <Filters filters={filters} setFilters={setFilters} classes={classes} base={base} />
-          <div className="grid content-start gap-5">
-            <Counts summary={summary} classes={classes} />
-            <Section title={<Trans>Freeze a version</Trans>}>
-              <p className="m-0 text-body-sm text-fg-dim">
-                <Trans>
-                  Stores the manifest and the GeoJSON of these filters once, with a number and a
-                  checksum. Nobody can change a frozen version.
-                </Trans>
-              </p>
+        <>
+          <Step
+            number={review ? 2 : 1}
+            state={versions.length > 0 ? "done" : "current"}
+            icon="sliders"
+            title={<Trans>Choose what goes in</Trans>}
+            lead={
+              <Trans>
+                By default only objects a person checked go in. Narrow by origin, class or slide and
+                the counts update as you go.
+              </Trans>
+            }
+          >
+            <div className="grid items-start gap-4 lg:grid-cols-[17rem_minmax(0,1fr)]">
+              <Filters filters={filters} setFilters={setFilters} classes={classes} base={base} />
+              <Preview summary={summary} classes={classes} />
+            </div>
+          </Step>
+          <Step
+            number={review ? 3 : 2}
+            state={versions.length > 0 ? "done" : "current"}
+            icon="lock"
+            title={<Trans>Freeze a version</Trans>}
+            lead={
+              <Trans>
+                Saves exactly these objects once, with a number and a checksum, so you can say which
+                data trained a model. Nobody can change a frozen version.
+              </Trans>
+            }
+          >
+            <div className="grid gap-3 rounded-lg border border-line bg-surface p-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
               <label className="grid gap-1 text-body-sm text-fg" htmlFor="dataset-note">
                 <span>
                   <Trans>Note</Trans>
@@ -565,29 +838,54 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
                   id="dataset-note"
                   data-testid="dataset-note"
                   maxLength={500}
+                  rows={2}
                   value={note}
                   placeholder={t`What this version is for, such as the model it trains`}
                   onChange={(event) => setNote(event.target.value)}
                 />
               </label>
-              <div>
-                <Button
-                  variant="primary"
-                  data-testid="dataset-freeze"
-                  disabled={freeze.isPending || totalOf(summary.objects) === 0}
-                  onClick={freezeNow}
-                >
-                  <Trans>Freeze a version</Trans>
-                </Button>
-              </div>
-            </Section>
-            <Section title={<Trans>Versions</Trans>}>
+              <Button
+                variant="primary"
+                data-testid="dataset-freeze"
+                disabled={freeze.isPending || totalOf(summary.objects) === 0}
+                onClick={freezeNow}
+              >
+                <Icon name="lock" />
+                <Trans>Freeze {objectsLine(totalOf(summary.objects), summary.slides.length)}</Trans>
+              </Button>
+            </div>
+          </Step>
+          <Step
+            id="dataset-versions"
+            number={review ? 4 : 3}
+            state={versions.length > 0 ? "current" : "waiting"}
+            icon="download"
+            title={<Trans>Use a version</Trans>}
+            lead={
+              <Trans>
+                Download a version as GeoJSON with its manifest, or cut it into image patches with
+                masks for training. Cutting runs in the background and its files are listed here.
+              </Trans>
+            }
+          >
+            <div className="grid gap-2">
+              <h3 className="m-0 text-body-sm font-semibold text-fg">
+                <Trans>Frozen versions</Trans>
+              </h3>
               {versions.length === 0 ? (
-                <p className="m-0 text-body-sm text-fg-dim" data-testid="dataset-no-versions">
-                  <Trans>No version is frozen yet.</Trans>
+                <p
+                  className="m-0 rounded-lg border border-dashed border-line p-4 text-body-sm text-fg-dim"
+                  data-testid="dataset-no-versions"
+                >
+                  <Trans>
+                    No version is frozen yet. Freeze one above to download it or cut patches.
+                  </Trans>
                 </p>
               ) : (
-                <ul className="m-0 list-none p-0" data-testid="dataset-versions">
+                <ul
+                  className="m-0 list-none rounded-lg border border-line bg-surface p-0"
+                  data-testid="dataset-versions"
+                >
                   {versions.map((version) => (
                     <VersionRow
                       key={version.id}
@@ -598,14 +896,23 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
                   ))}
                 </ul>
               )}
-            </Section>
-            <Section title={<Trans>Patch exports</Trans>}>
+            </div>
+            <div className="grid gap-2">
+              <h3 className="m-0 text-body-sm font-semibold text-fg">
+                <Trans>Patch exports</Trans>
+              </h3>
               {patchExports.length === 0 ? (
-                <p className="m-0 text-body-sm text-fg-dim" data-testid="dataset-no-patch-exports">
+                <p
+                  className="m-0 rounded-lg border border-dashed border-line p-4 text-body-sm text-fg-dim"
+                  data-testid="dataset-no-patch-exports"
+                >
                   <Trans>No patches are cut yet.</Trans>
                 </p>
               ) : (
-                <ul className="m-0 list-none p-0" data-testid="dataset-patch-exports">
+                <ul
+                  className="m-0 list-none rounded-lg border border-line bg-surface p-0"
+                  data-testid="dataset-patch-exports"
+                >
                   {patchExports.map((entry) => (
                     <PatchExportRow
                       key={entry.job_id}
@@ -615,9 +922,9 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
                   ))}
                 </ul>
               )}
-            </Section>
-          </div>
-        </div>
+            </div>
+          </Step>
+        </>
       )}
       {patchesOf === null ? null : (
         <Suspense fallback={null}>
