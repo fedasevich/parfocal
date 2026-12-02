@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-03
 
+- Owner asked 2026-12-03 to run the ADAPT agents on the fast Opus model (anthropic/claude-opus-5-5-fast at medium effort, twice the price per token) to finish sooner. The two running agents, ADAPT-014 (shared code moves out) and ADAPT-015 (guides drop the clinical lane), got the switch as a follow-up, and every later agent of the run starts on it.
 - PILOT-010 Owner 2026-12-03: fix the whole batch of walk findings after the 5-hour limit resets at 02:10, starting with the unsaved P-TEST session, then PROTO-259 (button spinners) and PROTO-260 (optimistic decisions).
 - Owner asked 2026-12-03 for a second agent beside ADAPT-014 (shared code moves out), so the ADAPT run uses two Opus agents at once. ADAPT-015 (guides and maps drop the clinical lane) is the second, because it touches only the tour, the flow map and the walkthrough.
 - ADAPT-023 (case details, specimens, blocks and the requester leave the screens) Owner answered decision 195 (round 5 of the study and the removal of cases) with option B on 2026-12-03: the study changes first and round 5 runs on the final app. The owner mark is off ADAPT-023, and ADAPT-033 (seeds, guides and the study use folders) now also updates the round 5 protocol.
