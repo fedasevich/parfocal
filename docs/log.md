@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-02
 
+- PROTO-093 Owner asked to deploy the Select marquee fix to app.parfocal.eu.
 - PROTO-093 (read-only viewer access): Select now draws a marquee on an empty drag in every workspace and access level. Removed the pan drag option from the workspace setups and the select tool. Painted map and the brush now claim the stage while they paint (claimStage in stage-pointer.ts), so Select steps aside for them. The guided stage hint and coach tip now say Hold Space and drag to move. Pan tests use a middle drag. verify-changed OK, the affected browser specs pass, earlier slide-load timeouts were machine load.
 - PROTO-254 v0.82.0 deployed to app.parfocal.eu in run 46871356682, cost TODO. Released from a temporary worktree because this checkout holds another session's uncommitted work. Deployed check as role-annotator on the Role account annotation slide: C and a click open the new comment box, typing @ lists eight people, Enter picks @Ada Admin and the box marks it, Escape closed the box without posting.
 - PILOT-010 Owner 2026-12-02 started the walk this task waits for. Their list so far is in the log under EXP-017 (tasks 3, 4, 5, 6, 9 and 11, button timing, the animation before SEQ) and ADJ-002 (disagreement queue checkboxes), plus the console and replay above. Fix them later in one batch.
