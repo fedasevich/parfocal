@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-02
 
+- PROTO-256 Owner asked to deploy the Team Timing tab and the task row menu to app.parfocal.eu.
 - PROTO-256 Built: the Team page has a Timing tab with the task timing figures and corrections card, /kpi redirects to /team?tab=timing, the app tour's timing step goes there. Project task rows show a Slides button and a More menu (Evaluation, Disagreements, Dataset, Download report and Data files when signed off, Task settings) in place of the ghost text links and the gear, at the owner's request. Specs on the fake API pass (team-timing, task-outputs, viewer-entry-points, viewer-mode, task-settings, drawn-review-wording, corrections-metric, walkthrough-links). verify-changed fails only on budgets: web.first-page-gzip-bytes 372322 over 372000 (main 371460, this change adds 862 bytes, mostly catalog strings), and web.all-code-gzip-bytes already fails on main (3796237 over 3796000). Left for the end-of-batch CI fix.
 - PROTO-256 Owner 2026-12-02: the links under each task name in the project Tasks tab do not look like buttons. Rework them, for example into a three-dots menu, in the same change as the Dataset link.
 - PROTO-256 Owner 2026-12-02 chose a Timing tab on the Team page for Task timing (decision 190, option B) and a Dataset link on each project task row (decision 191, option A). Task added.
