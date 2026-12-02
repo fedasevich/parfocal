@@ -2,6 +2,19 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.90.1 (2026-12-02)
+
+### Fixes
+
+- PROTO-257: Lay out the dataset filters and result as one aligned surface
+
+### Docs
+
+- PILOT-010: Log the plain scale buttons request
+- PILOT-010: Log the unsaved study session
+- PILOT-010: Log the missing P-TEST row in the console
+- PROTO-258: Log the v0.89.0 and v0.90.0 deploys
+
 ## v0.90.0 (2026-12-02)
 
 ### Features
