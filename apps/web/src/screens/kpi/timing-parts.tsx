@@ -46,9 +46,9 @@ export function BarRow({
       data-testid={testId}
     >
       <span className="truncate text-body-sm text-fg">{label}</span>
-      <span className="h-1.5 overflow-hidden rounded-full bg-surf-hl">
+      <span className="h-2 overflow-hidden rounded-full bg-surf-hl">
         <span
-          className="block h-full rounded-full bg-fg-dim"
+          className="block h-full rounded-full bg-[color-mix(in_srgb,var(--fg)_72%,transparent)]"
           style={{ width: `${Math.max(2, Math.min(100, share * 100))}%` }}
           {...(barLabel ? { role: "img", "aria-label": barLabel } : { "aria-hidden": true })}
         />
