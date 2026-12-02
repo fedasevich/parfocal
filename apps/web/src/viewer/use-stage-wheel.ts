@@ -26,6 +26,27 @@ export function scrollsInside(target: Element, stop: Element, event: WheelEvent)
 
 const within = (point: number, low: number, high: number) => Math.min(Math.max(point, low), high);
 
+const wheelHost = "data-wheel-host";
+
+function distanceTo(box: DOMRect, x: number, y: number): number {
+  return Math.hypot(x - within(x, box.left, box.right), y - within(y, box.top, box.bottom));
+}
+
+export function nearestWheelHost(body: Element, x: number, y: number): Element | undefined {
+  let nearest: Element | undefined;
+  let best = Number.POSITIVE_INFINITY;
+  for (const candidate of body.querySelectorAll(`[${wheelHost}]`)) {
+    const box = candidate.getBoundingClientRect();
+    if (box.width === 0 && box.height === 0) continue;
+    const distance = distanceTo(box, x, y);
+    if (distance < best) {
+      nearest = candidate;
+      best = distance;
+    }
+  }
+  return nearest;
+}
+
 export function useStageWheel(host: HTMLElement | null) {
   useEffect(() => {
     const stage = host?.parentElement;
@@ -40,7 +61,9 @@ export function useStageWheel(host: HTMLElement | null) {
 
     const forward = (event: WheelEvent) => {
       const target = event.target;
-      if (!(target instanceof Element) || host.contains(target)) return;
+      if (!(target instanceof Element) || target.closest(`[${wheelHost}]`) !== null) return;
+      const nearest = nearestWheelHost(body, event.clientX, event.clientY);
+      if (nearest !== undefined && nearest !== host) return;
       const box = host.getBoundingClientRect();
       if (!event.ctrlKey) {
         const over =
@@ -70,11 +93,13 @@ export function useStageWheel(host: HTMLElement | null) {
     };
 
     const options = { passive: false } as const;
+    host.setAttribute(wheelHost, "");
     body.addEventListener("wheel", forward, options);
     view.addEventListener("wheel", blockPageZoom, options);
     view.addEventListener("gesturestart", blockGesture);
     view.addEventListener("gesturechange", blockGesture);
     return () => {
+      host.removeAttribute(wheelHost);
       body.removeEventListener("wheel", forward);
       view.removeEventListener("wheel", blockPageZoom);
       view.removeEventListener("gesturestart", blockGesture);
