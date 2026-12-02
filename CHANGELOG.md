@@ -2,6 +2,22 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.87.0 (2026-12-02)
+
+### Features
+
+- PROTO-255: Send rows to an adjudicator from Ask and Send several, not row checkboxes
+- PROTO-255: Describe Ask an adjudicator and Send several in the queue tour step
+
+### Docs
+
+- PROTO-255: Log and tick after merge
+- PROTO-258: Log the v0.86.0 deploy and the deployed check
+
+### Other
+
+- PROTO-255: Merge main
+
 ## v0.86.0 (2026-12-02)
 
 ### Features
