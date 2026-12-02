@@ -2,6 +2,13 @@
 
 Every decision the owner has answered, newest first. Open ones are in [decisions.md](decisions.md).
 
+## Answers of 2026-12-02
+
+You answered these in chat on 2026-12-02.
+
+- Decision 190 (where the Task timing page gets its entry point), option B. The Task timing figures move into a Timing tab on the Team page, and PROTO-256 (the Task timing and Dataset pages have entry points in the app) builds it.
+- Decision 191 (where the Dataset page gets its entry point), option A. Each task row in the project Tasks tab gets a Dataset link next to its existing links, built in PROTO-256.
+
 ## Answers of 2026-11-29
 
 You answered these on 2026-11-28 and 2026-11-29.

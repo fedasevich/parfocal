@@ -7755,6 +7755,11 @@ The approved prototype moves from the two HTML artifacts into `apps/web` and `pa
   Done when a browser spec on the fake API finds no checkbox in the queue at first, sends the current row from the Decide panel, and in Send several mode picks two rows and sends them, and the queue's existing specs and the app tour's queue-send step still pass.
   Depends on ADJ-002. Size: S.
 
+- [ ] PROTO-256 · The Task timing and Dataset pages have entry points in the app
+  On 2026-12-02 an audit of every route found the Task timing page (`/kpi`) reachable only by its URL and the app tour, and the owner did not know the Dataset page (`/tasks/<task>/dataset`) existed, because only the sign-off dialog and the viewer's export menu open it. Of four variants each the owner chose a Timing tab on the Team page that shows the Task timing figures, and a Dataset link on each task row of the project Tasks tab next to the row's existing links. The `/kpi` address keeps working and the app tour's timing step goes to the new tab.
+  Done when a browser spec on the fake API opens the Team page, picks the Timing tab and finds the timing table, and opens the Dataset page from a task row's Dataset link, and the app tour and existing Team and Tasks tab specs still pass.
+  Depends on EXP-006, PROTO-115. Size: S.
+
 - [x] PROTO-254 · Every comment box offers people after @ and marks a matched mention
   On 2026-12-02 the owner typed @Yuri in a pin thread's reply box and no list of people showed. Only the object comment box and the decision note had the mention picker. The pin thread popover, the new pinned thread and the region or object composer in the annotate workspace had only the # reference picker. Give every comment box the same picker as Slack does, people matching the typed letters with arrows, Enter or Tab to pick and Escape to dismiss, and draw a picked or typed @Name of a project member in the accent colour inside the box before it is sent.
   Done when unit tests cover the shared picking hook and the mention spans of a draft, and a browser spec on the fake API types @ in a pin thread reply, picks a person from the list and finds the mention marked in the box.

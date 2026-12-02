@@ -39,30 +39,6 @@ You asked on 2026-11-30 to pick only particular slides for a review task. PROTO-
 
 Your choice:
 
-### 190. Where the Task timing page gets its entry point
-
-You asked on 2026-12-02 for a way into `/kpi`, the Task timing page from EXP-006 (task timing for KPIs). Today only the app tour reaches it, and the page checks no role. It covers the whole workspace, per task and per reviewer.
-
-- **A. A "Task timing" item in the sidebar under Workspace**, between Team and Admin, shown to leads and admins only.
-- B. A Timing tab on the Team page, next to the people and their workload.
-- C. A Task timing section in Admin, for admins only.
-- D. A summary card on Home with the median review time and a link to the page.
-- Other.
-
-Your choice:
-
-### 191. Where the Dataset page gets its entry point
-
-You asked on 2026-12-02 for a visible way into the Dataset page, `/tasks/<task>/dataset` from PROTO-115 (a dataset page with filters and stored versions). Today it opens only from the "Training dataset" button in the sign-off dialog and the viewer's export menu. Each task has its own Dataset page.
-
-- **A. A Dataset link on each task row in the project Tasks tab**, next to the links the row already has.
-- B. A Datasets tab on the project page listing every task's dataset and its frozen versions.
-- C. A Datasets item in the sidebar listing datasets across all projects, which needs a new list page.
-- D. An "Open the dataset" item in the task menu of the viewer's top bar.
-- Other.
-
-Your choice:
-
 ## The review column, what each task waits for
 
 Last checked 2026-11-28, against `python3 scripts/board.py brief`.
