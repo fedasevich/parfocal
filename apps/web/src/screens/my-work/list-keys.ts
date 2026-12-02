@@ -1,4 +1,4 @@
-import type { AssignedTask, SlideRow } from "@parfocal/api-client";
+import type { SlideRow } from "@parfocal/api-client";
 import { destinations } from "../../shell/destinations.ts";
 
 export type ListMove = { kind: "select"; sel: string } | { kind: "clear" } | { kind: "open" };
@@ -35,20 +35,6 @@ export function listMove(
       : Math.max(0, Math.min(rowKeys.length - 1, at + step));
   const target = rowKeys[next];
   return target === undefined ? undefined : { kind: "select", sel: target };
-}
-
-export function assignedOpenPath(task: AssignedTask): string {
-  switch (task.status) {
-    case "disagreements":
-      return destinations.disagreements(task.id);
-    case "ready-to-sign-off":
-      return destinations.signOff(task.id);
-    case "signed-off":
-      return destinations.evaluation(task.id);
-    case "in-review":
-    case "not-started":
-      return destinations.team({ task: task.id });
-  }
 }
 
 export function slideOpenPath(row: SlideRow, me: string | undefined): string {

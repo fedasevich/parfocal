@@ -5,7 +5,6 @@ import {
   useListMyAdjudications,
   useListMyReviewTasks,
   useListMySlides,
-  useListTasksAssignedByMe,
 } from "@parfocal/api-client";
 import { SkeletonRows } from "@parfocal/ui/components/skeleton";
 import { SkeletonZone } from "@parfocal/ui/components/skeleton-layouts";
@@ -18,14 +17,7 @@ import { useWorklistLive } from "../../worklist-live/use-worklist-live.ts";
 import { formatLongDay, plural } from "../format.ts";
 import { okData } from "../placeholder.tsx";
 import { AllSlidesTab } from "./all-slides-tab.tsx";
-import { AssignedTab } from "./assigned-tab.tsx";
-import {
-  assignedOpenPath,
-  ignoresListKeys,
-  listMove,
-  onListRow,
-  slideOpenPath,
-} from "./list-keys.ts";
+import { ignoresListKeys, listMove, onListRow, slideOpenPath } from "./list-keys.ts";
 import type { MyWorkState, MyWorkTab } from "./scenes.ts";
 import { slideQuery } from "./slide-filters.ts";
 import { continuePath, continuesHero, heroPath, openAdjudications } from "./to-review-rows.ts";
@@ -48,10 +40,8 @@ export function MyWorkScreen({
   const goTo = useGoTo();
   const tasksQuery = useListMyReviewTasks();
   const adjudicationsQuery = useListMyAdjudications();
-  const assignedQuery = useListTasksAssignedByMe();
   const tasks = okData(tasksQuery.data) ?? [];
   const adjudications = openAdjudications(okData(adjudicationsQuery.data) ?? []);
-  const assigned = okData(assignedQuery.data) ?? [];
   const slides = okData(useListMySlides(slideQuery(state.filters, state.q)).data)?.slides ?? [];
   const me = okData(useGetMe().data);
   useWorklistLive(me?.user_id);
@@ -60,9 +50,7 @@ export function MyWorkScreen({
   const loading =
     state.tab === "review"
       ? tasksQuery.isPending || adjudicationsQuery.isPending
-      : state.tab === "assigned"
-        ? assignedQuery.isPending
-        : everySlideQuery.isPending;
+      : everySlideQuery.isPending;
   const active = activeTasks(tasks);
   const resume = okData(useGetMyHome().data)?.resume ?? null;
   const hero = state.tab === "review" ? heroPath(active, resume) : undefined;
@@ -80,9 +68,7 @@ export function MyWorkScreen({
   const rows =
     state.tab === "all"
       ? slides.map((row) => ({ key: row.id, path: slideOpenPath(row, me?.user_id) }))
-      : state.tab === "assigned"
-        ? assigned.map((task) => ({ key: task.id, path: assignedOpenPath(task) }))
-        : reviewRows;
+      : reviewRows;
   const rowKeys = rows.map((row) => row.key);
   const firstKey = rowKeys[0];
   const wantsPreview = state.scene === "preview" || state.scene === "allpreview";
@@ -121,14 +107,8 @@ export function MyWorkScreen({
       ?.scrollIntoView({ block: "nearest" });
   }, [state.sel]);
   const today = formatLongDay(now());
-  const waiting = assigned.filter(
-    (task) => task.status === "disagreements" || task.status === "ready-to-sign-off",
-  ).length;
   const toDecide = adjudications.reduce((sum, item) => sum + item.objects.length - item.decided, 0);
-  const subtitle =
-    state.tab === "assigned"
-      ? t`${today} · ${plural(assigned.length, "task")} you assigned${waiting ? t` · ${waiting} waiting for you to resolve` : ""}`
-      : t`${today} · ${plural(active.length, "task")} to review${toDecide ? t` · ${plural(toDecide, "object")} to decide` : ""}`;
+  const subtitle = t`${today} · ${plural(active.length, "task")} to review${toDecide ? t` · ${plural(toDecide, "object")} to decide` : ""}`;
   const tabLabel = (label: string, count: number) => (
     <>
       {label}
@@ -155,7 +135,6 @@ export function MyWorkScreen({
       >
         <TabsList variant="page" data-tour="my-work-tabs">
           <TabsTrigger value="review">{tabLabel(t`To review`, toReview)}</TabsTrigger>
-          <TabsTrigger value="assigned">{tabLabel(t`Assigned by me`, assigned.length)}</TabsTrigger>
           <TabsTrigger value="all">{tabLabel(t`All slides`, slides.length)}</TabsTrigger>
         </TabsList>
       </Tabs>
@@ -184,9 +163,6 @@ export function MyWorkScreen({
             selected={state.sel}
             onSelect={(sel) => change({ sel })}
           />
-        ) : null}
-        {!loading && state.tab === "assigned" ? (
-          <AssignedTab tasks={assigned} selected={state.sel} onSelect={(sel) => change({ sel })} />
         ) : null}
         {!loading && state.tab === "all" ? (
           <AllSlidesTab

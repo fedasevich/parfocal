@@ -111,7 +111,7 @@ test("Next walks every step, Change goes back, and Send creates RT-16", async ({
   );
 });
 
-test("a sent task lists each result once, shows its date, and reaches the bell and Assigned by me", async ({
+test("a sent task lists each result once, shows its date, and reaches the bell", async ({
   page,
 }) => {
   await page.goto(`${newTask}?scene=slides`);
@@ -136,9 +136,6 @@ test("a sent task lists each result once, shows its date, and reaches the bell a
     .getByRole("navigation", { name: "Main" })
     .getByRole("link", { name: "My work" })
     .click();
-  await page.getByRole("tab", { name: /Assigned by me/ }).click();
-  await expect(page.getByRole("tab", { name: /Assigned by me\s*5/ })).toBeVisible();
-  await expect(page.getByRole("row", { name: /RT-16/ })).toBeVisible();
 });
 
 test("Send invites a new reviewer by email to the created task", async ({ page }) => {

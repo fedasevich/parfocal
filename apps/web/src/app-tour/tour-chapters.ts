@@ -220,9 +220,9 @@ export const moreChapters: TourChapter[] = [
         advance: next,
       },
       {
-        route: "/my-work?tab=assigned",
-        anchor: "my-work-tabs",
-        text: msg`Assigned by me lists everything you handed out, so you can follow each task without opening the project.`,
+        route: `/projects/${sentinel}?tab=tasks`,
+        anchor: "main",
+        text: msg`The project's Review tasks tab lists everything you handed out, so you can follow each task without leaving the project.`,
         advance: next,
       },
     ],

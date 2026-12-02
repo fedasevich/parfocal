@@ -20,8 +20,6 @@ export function fakeViewFor(pathname: string, search: Record<string, unknown>): 
   }
   if (pathname === "/my-work") {
     if (search["scene"] === "anna") return { viewer: "AK", firstWeek: false };
-    const tab = search["tab"] ?? search["scene"];
-    if (tab === "assigned") return { viewer: "DH", firstWeek: false };
   }
   if (pathname === "/team") return { viewer: "DH", firstWeek: false };
   if (/^\/tasks\/[^/]+\/adjudicate\/?$/.test(pathname)) return { viewer: "AK", firstWeek: false };

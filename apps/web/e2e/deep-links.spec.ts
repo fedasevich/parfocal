@@ -42,7 +42,6 @@ test("a slide link carries project, task, camera and selected object and survive
 test("My work keeps its tab in the link", async ({ page }) => {
   for (const [tab, shows] of [
     ["review", "Continue reviewing"],
-    ["assigned", "7 disagreements"],
     ["all", "tumor_090"],
   ] as const) {
     await page.goto(`/my-work?tab=${tab}`);

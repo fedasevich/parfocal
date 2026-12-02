@@ -2,7 +2,6 @@ import { expect, test } from "./a11y.ts";
 
 const p07 = "00000000-0000-4000-8003-000000000007";
 const rt14 = "00000000-0000-4000-8007-000000000014";
-const fullViewer = /\/projects\/[^/]+\/slides\/[^/?]+\?/;
 
 test("project slide rows are links into the viewer", async ({ page }) => {
   await page.goto(`/projects/${p07}`);
@@ -51,17 +50,13 @@ test("a project task row opens its slides, evaluation and disagreements, and dat
   await expect(page).toHaveURL(/\/dataset$/);
 });
 
-test("Team and Assigned by me link each task to its slides", async ({ page }) => {
+test("Team links each task to its slides", async ({ page }) => {
   await page.goto("/team?task=" + rt14);
   const team = page.getByRole("region", { name: /^RT-14 · / }).first();
   await expect(team.getByRole("link", { name: "Slides" })).toHaveAttribute(
     "href",
     new RegExp(`task=${rt14}`),
   );
-  await page.goto("/my-work?tab=assigned");
-  await expect(
-    page.getByTestId("task-viewer-links").first().getByRole("link", { name: "Slides" }),
-  ).toHaveAttribute("href", fullViewer);
 });
 
 test("each disagreement opens its object in the full viewer", async ({ page }) => {

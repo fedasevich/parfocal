@@ -2,6 +2,12 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.91.0 (2026-12-02)
+
+### Features
+
+- PROTO-258: Remove My work's Assigned by me tab and sum up slide reviews by task
+
 ## v0.90.1 (2026-12-02)
 
 ### Fixes

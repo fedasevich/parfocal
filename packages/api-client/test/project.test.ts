@@ -77,7 +77,7 @@ test("a project's slides keep the scenario ids, and My work still gets its own l
   const first = rows.find((row) => row.id === a1.id);
   assert.deepEqual(
     first?.reviews.map((review) => review.state),
-    ["in-review", "submitted"],
+    ["in-review", "submitted", "submitted", "in-review"],
   );
   const mine = await listMySlides();
   const mineRows = mine.status === 200 ? mine.data.slides : [];

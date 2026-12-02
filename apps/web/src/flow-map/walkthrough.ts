@@ -206,8 +206,7 @@ export const chapters: Chapter[] = [
     shows: "The queue, one decision, three objects sent to Anna, two left open",
     steps: [
       {
-        screen: "worklist",
-        scene: "assigned",
+        screen: "team",
         text: "Both reviewers submitted RT-14. It has 7 disagreements to resolve.",
       },
       {

@@ -1,10 +1,15 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { MyWorkScreen } from "../screens/my-work/my-work-screen.tsx";
 import { tabOf } from "../screens/my-work/scenes.ts";
 import { myWorkSearch } from "../search/route-searches.ts";
 
 export const Route = createFileRoute("/my-work")({
   validateSearch: myWorkSearch,
+  beforeLoad: ({ location }) => {
+    if (new URLSearchParams(location.searchStr).get("tab") === "assigned") {
+      throw redirect({ to: "/my-work", search: {}, replace: true });
+    }
+  },
   component: MyWork,
 });
 

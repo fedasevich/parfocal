@@ -3,7 +3,6 @@ import { type MyTask, type SlideRow, useGetMe } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
 import { FilterChip } from "@parfocal/ui/components/filter-chip";
 import { Icon } from "@parfocal/ui/components/icon";
-import { Person } from "@parfocal/ui/components/person";
 import {
   Table,
   TableBody,
@@ -20,7 +19,7 @@ import { destinations } from "../../shell/destinations.ts";
 import { canCreateProjects } from "../../shell/project-creation.ts";
 import { useGoTo } from "../../shell/router-link.tsx";
 import { formatDue } from "../format.ts";
-import { personProp, usePeople } from "../people.ts";
+import { usePeople } from "../people.ts";
 import { okData } from "../placeholder.tsx";
 import { useSlideProgress } from "../slide-progress.ts";
 import { slideOpenPath } from "./list-keys.ts";
@@ -42,12 +41,7 @@ import {
   storageChoices,
   withFilter,
 } from "./slide-filters.ts";
-
-const reviewWords: Record<string, { word: string; tone: string }> = {
-  "in-review": { word: "in review", tone: "text-accent" },
-  submitted: { word: "submitted", tone: "text-ok" },
-  assigned: { word: "assigned", tone: "text-fg-faint" },
-};
+import { reviewWords, SlideReviewers } from "./slide-reviewers.tsx";
 
 function statusOf(row: SlideRow) {
   if (row.result_sets.length === 0)
@@ -195,7 +189,6 @@ function SlideLine({
 }) {
   const { t } = useLingui();
 
-  const people = usePeople();
   return (
     <TableRow
       ref={measure}
@@ -246,15 +239,7 @@ function SlideLine({
       </TableCell>
       <TableCell className="whitespace-normal">
         {row.reviews.length > 0 ? (
-          row.reviews.map((review) => (
-            <span key={`${review.task_id}-${review.user_id}`} className="my-0.75 flex">
-              <Person
-                {...personProp(people(review.user_id))}
-                size={22}
-                sub={reviewWords[review.state]?.word ?? review.state}
-              />
-            </span>
-          ))
+          <SlideReviewers reviews={row.reviews} />
         ) : (
           <span className="text-fg-dim">
             <Trans>not assigned</Trans>

@@ -18,14 +18,6 @@ test("the fake view follows the mock's persona switches", () => {
   assert.deepEqual(fakeViewFor("/", {}), { viewer: "LM", firstWeek: false });
   assert.deepEqual(fakeViewFor("/", { scene: "new" }), { viewer: "LM", firstWeek: true });
   assert.deepEqual(fakeViewFor("/my-work", { scene: "anna" }), { viewer: "AK", firstWeek: false });
-  assert.deepEqual(fakeViewFor("/my-work", { tab: "assigned" }), {
-    viewer: "DH",
-    firstWeek: false,
-  });
-  assert.deepEqual(fakeViewFor("/my-work", { scene: "assigned" }), {
-    viewer: "DH",
-    firstWeek: false,
-  });
   assert.deepEqual(fakeViewFor("/my-work", { tab: "all" }), { viewer: "LM", firstWeek: false });
   assert.deepEqual(fakeViewFor("/flow-map", { scene: "anna" }), { viewer: "LM", firstWeek: false });
   assert.deepEqual(fakeViewFor("/team", { scene: "anna" }), { viewer: "DH", firstWeek: false });
@@ -43,7 +35,7 @@ test("the as param picks any scenario person on any route and wins over the scen
 test("a scene picks the My work tab only when the URL names none", () => {
   assert.equal(tabOf(undefined, undefined), "review");
   assert.equal(tabOf(undefined, "allpreview"), "all");
-  assert.equal(tabOf(undefined, "assigned"), "assigned");
+  assert.equal(tabOf("assigned", undefined), "review");
   assert.equal(tabOf("review", "allpreview"), "review");
 });
 
