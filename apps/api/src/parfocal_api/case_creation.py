@@ -9,8 +9,8 @@ from sqlalchemy.dialects.postgresql import insert as upsert
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record
-from parfocal_api.cases import CaseDetail, case_detail, keyring_of
-from parfocal_api.context import CurrentPrincipal, TenantConnection
+from parfocal_api.cases import CaseDetail, case_detail
+from parfocal_api.context import CurrentPrincipal, TenantConnection, keyring_of
 from parfocal_api.identifiers import (
     PatientIdentity,
     TenantKeys,
@@ -18,11 +18,10 @@ from parfocal_api.identifiers import (
     ensure_keys,
     find_patients,
 )
-from parfocal_api.permissions import Grant, Permission, require
+from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import MemberPrincipal, Principal
 from parfocal_api.problems import BadRequestError, ConflictError, ForbiddenError, NotFoundError
-from parfocal_api.project_access import project_grant, role_in
-from parfocal_api.projects import OwnersOnlyError, ProjectArchivedError
+from parfocal_api.projects import privacy_of, require_owner
 from parfocal_api.tables import (
     CaseSource,
     Laterality,
@@ -32,7 +31,6 @@ from parfocal_api.tables import (
     case_requests,
     cases,
     patients,
-    projects,
     specimens,
 )
 from parfocal_common.object_ids import LOOSE_CASE
@@ -152,34 +150,6 @@ async def existing_case(
             case_requests.c.request_key == key,
         )
     )
-
-
-async def require_owner(
-    connection: AsyncConnection, principal: Principal, project_id: uuid.UUID
-) -> None:
-    if await project_grant(connection, principal, project_id, Permission.CREATE_CASES) is Grant.ALL:
-        return
-    if (
-        isinstance(principal, MemberPrincipal)
-        and await role_in(connection, principal, project_id) is None
-    ):
-        raise NotFoundError("Project not found")
-    raise OwnersOnlyError
-
-
-async def privacy_of(connection: AsyncConnection, project_id: uuid.UUID) -> PrivacyMode:
-    row = (
-        await connection.execute(
-            select(projects.c.privacy_mode, projects.c.archived_at).where(
-                projects.c.id == project_id, projects.c.deleted_at.is_(None)
-            )
-        )
-    ).one_or_none()
-    if row is None:
-        raise NotFoundError("Project not found")
-    if row.archived_at is not None:
-        raise ProjectArchivedError
-    return PrivacyMode(row.privacy_mode)
 
 
 async def patient_for(

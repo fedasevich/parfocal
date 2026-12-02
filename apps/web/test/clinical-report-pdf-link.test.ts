@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { readerZone } from "../src/clock.ts";
 import { stampOf } from "../src/screens/clinical-report/case-report.ts";
-import { readerZone, reportPdfUrl } from "../src/screens/clinical-report/pdf-link.ts";
+import { reportPdfUrl } from "../src/screens/clinical-report/pdf-link.ts";
 
 process.env.TZ = "Europe/Prague";
 

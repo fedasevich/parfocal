@@ -16,6 +16,7 @@ import { TokenField } from "@parfocal/ui/components/token-field";
 import { Zone } from "@parfocal/ui/components/zone";
 import type { ReactNode } from "react";
 import { CheckRow, FieldNote, RadioRows } from "../new-task/parts.tsx";
+import { fieldId, linkButton } from "../small-modals.tsx";
 import { useLabName } from "./lab-name.ts";
 import {
   type Category,
@@ -46,7 +47,7 @@ import {
   suggestedPn,
   type Values,
 } from "./model.ts";
-import { fieldId, KvList, linkButton, NotSet } from "./parts.tsx";
+import { KvList, NotSet } from "./parts.tsx";
 
 export type StepProps = {
   data: ReportData;

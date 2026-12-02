@@ -7,8 +7,6 @@ import { cn } from "@parfocal/ui/lib/utils";
 import { useRouter } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useState } from "react";
 
-export const fieldId = (field: string) => `report-field-${field.replace(/\./g, "-")}`;
-
 export function KvList({
   rows,
   className,
@@ -87,6 +85,3 @@ export function useToast() {
   ) : null;
   return { show: setToast, view };
 }
-
-export const linkButton =
-  "cursor-pointer border-0 bg-transparent p-0 text-body-sm font-medium text-accent hover:underline focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-accent";

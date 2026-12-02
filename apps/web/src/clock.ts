@@ -7,3 +7,5 @@ export function now(): Date {
 export function fixClock(at: Date | null): void {
   fixed = at;
 }
+
+export const readerZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
