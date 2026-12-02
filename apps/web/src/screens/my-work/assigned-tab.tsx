@@ -159,14 +159,14 @@ function AssignedRow({
                 value={percent(reviewer.slides_submitted, reviewer.slides_assigned)}
                 aria-label={t`${people(reviewer.user_id)?.name ?? "Reviewer"}, ${reviewer.slides_submitted} of ${plurals(reviewer.slides_assigned, { one: "# slide", other: "# slides" })}`}
               />
-              <span className="font-mono text-fg-dim">
+              <span className="shrink-0 font-mono whitespace-nowrap text-fg-dim tabular-nums">
                 {reviewer.slides_submitted}/{reviewer.slides_assigned}
               </span>
             </div>
           ))}
         </div>
       </TableCell>
-      <TableCell className="whitespace-normal">
+      <TableCell className="whitespace-nowrap">
         {task.due_on ? formatDue(task.due_on) : t`No due date`}
       </TableCell>
       <TableCell className="whitespace-normal">

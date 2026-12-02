@@ -39,6 +39,17 @@ You asked on 2026-11-30 to pick only particular slides for a review task. PROTO-
 
 Your choice:
 
+### 192. What the Team page is for, now that projects and My work list the same tasks
+
+You asked on 2026-12-02 why Team exists beside the project's Review tasks tab. Today three screens list review tasks with each reviewer's progress. The project tab shows one project's tasks. My work's "Assigned by me" tab shows the tasks you sent across all projects, with reassign, due date and add reviewer. Team shows every open and done task across projects with nudge and reassign, and since PROTO-256 (the Task timing and Dataset pages have entry points in the app) a Timing tab.
+
+- **A. Make Team about people, not tasks.** One row per person with their open slides across all tasks, who is behind, nudge and reassign from there, plus the Timing tab. The per-task lists stay in the project tab and "Assigned by me".
+- B. Remove Team. Its Done list and nudges move into "Assigned by me", and Timing moves to Admin.
+- C. Keep Team as it is, as the one place to see every task across projects.
+- Other.
+
+Your choice:
+
 ## The review column, what each task waits for
 
 Last checked 2026-11-28, against `python3 scripts/board.py brief`.

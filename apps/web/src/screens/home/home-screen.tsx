@@ -219,7 +219,7 @@ function QuickActions({
       : []),
   ];
   return (
-    <div className="grid grid-cols-5 gap-2.5">
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-2.5">
       {actions.map((action) => (
         <button
           key={action.title}
@@ -289,8 +289,9 @@ function ProjectCard({ project, members }: { project: HomeProject; members: Proj
           <span className="truncate">{project.name}</span>
         </b>
         <small className="font-mono text-caption text-fg-faint">
-          {project.code} · {plural(project.slides, "slide")} ·{" "}
-          {plural(project.result_sets, "result set")}
+          {project.code} ·{" "}
+          <span className="whitespace-nowrap">{plural(project.slides, "slide")}</span> ·{" "}
+          <span className="whitespace-nowrap">{plural(project.result_sets, "result set")}</span>
         </small>
         <div className="flex items-center justify-between">
           {project.privacy_mode === "clinical" ? (

@@ -574,7 +574,7 @@ export function QueueScreen({ taskId }: { taskId: string }) {
                       ) : null}
                     </>
                   ) : (
-                    <span className="text-fg-dim">
+                    <span className="whitespace-nowrap text-fg-dim">
                       <Trans>Not decided yet</Trans>
                     </span>
                   )}

@@ -172,14 +172,14 @@ function TaskRow({
             progress.map((row) => (
               <div
                 key={row.userId}
-                className="grid grid-cols-[150px_120px_auto] items-center gap-3 text-caption"
+                className="grid grid-cols-[minmax(0,150px)_minmax(48px,120px)_auto] items-center gap-3 text-caption"
               >
                 <Person person={people.byId(row.userId)} size={22} />
                 <ProgressBar
                   value={(100 * row.done) / Math.max(row.total, 1)}
                   aria-label={t`${people.byId(row.userId).name}, ${row.done} of ${plurals(row.total, { one: "# slide", other: "# slides" })}`}
                 />
-                <span className="font-mono">
+                <span className="font-mono whitespace-nowrap tabular-nums">
                   <Trans>
                     {row.done} of {row.total}
                   </Trans>
@@ -194,7 +194,7 @@ function TaskRow({
           )}
         </div>
       </TableCell>
-      <TableCell>{dueText(task.due_on)}</TableCell>
+      <TableCell className="whitespace-nowrap!">{dueText(task.due_on)}</TableCell>
       <TableCell>
         <StatusTag tone={status.tone}>{status.label}</StatusTag>
       </TableCell>
