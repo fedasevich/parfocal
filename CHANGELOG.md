@@ -2,6 +2,25 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.83.0 (2026-12-02)
+
+### Features
+
+- PROTO-256: Add the Team Timing tab and a task row menu with the Dataset page
+
+### Docs
+
+- PROTO-093: Log the v0.82.1 deploy and the deployed marquee check
+- PILOT-010: Log the request to fix the study walk findings
+- PROTO-255: Add the disagreement queue Send several task the owner chose
+- decisions: Ask where the Task timing and Dataset pages get entry points
+- PROTO-256: Add the entry points task the owner chose
+- PROTO-256: Log the deploy request
+
+### Other
+
+- PILOT-010: Claim PILOT-010 for the parallel run
+
 ## v0.82.1 (2026-12-02)
 
 ### Fixes
