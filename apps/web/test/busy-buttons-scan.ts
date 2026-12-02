@@ -18,18 +18,34 @@ type ActionButton = {
   skipped?: string;
 };
 
-type Handoff = { component: string; prop: string; line: number; props: Set<string> };
+type BindingKind = "function" | "param" | "mutator" | "request" | "import" | "other";
+
+type Binding = {
+  name: string;
+  start: number;
+  end: number;
+  kind: BindingKind;
+  body?: Node;
+  from?: { file: string; name: string };
+  call?: Node;
+};
+
+type Handoff = {
+  component: string;
+  prop: string;
+  line: number;
+  attributes: Map<string, Node | null>;
+};
 
 type Scan = {
-  path: string;
   source: string;
   imports: Map<string, string>;
-  functions: Map<string, Node[]>;
+  bindings: Map<string, Binding[]>;
   props: Set<string>;
-  directMutators: Set<string>;
-  requests: Set<string>;
   elements: { node: Node; form: Node | undefined }[];
 };
+
+type Found = { line: number; handler: string; busy: boolean; needs: string[] };
 
 const skippedFolders: [string, string][] = [
   ["apps/web/src/screens/clinical-report/", "the clinical report screens are being removed"],
@@ -38,6 +54,12 @@ const skippedFolders: [string, string][] = [
 const skippedHandlers: [string, RegExp, string][] = [];
 
 const mutationMethods = new Set(["mutate", "mutateAsync"]);
+
+const functionTypes = new Set([
+  "FunctionDeclaration",
+  "FunctionExpression",
+  "ArrowFunctionExpression",
+]);
 
 const requestFunctions = new Set(
   [
@@ -76,28 +98,6 @@ function nameOf(node: unknown): string | undefined {
   return undefined;
 }
 
-function triggers(node: Node, names: Set<string>): boolean {
-  let hit = false;
-  walk(node, (current, ancestors) => {
-    if (hit) return;
-    const parent = ancestors.at(-1);
-    if (current.type === "MemberExpression" && !current.computed) {
-      const property = nameOf(current.property);
-      if (property !== undefined && (mutationMethods.has(property) || names.has(property))) {
-        hit = true;
-      }
-      return;
-    }
-    if (current.type !== "Identifier" || !names.has(current.name as string)) return;
-    if (parent?.type === "MemberExpression" && parent.property === current && !parent.computed) {
-      return;
-    }
-    if (parent?.type === "Property" && parent.key === current && !parent.shorthand) return;
-    hit = true;
-  });
-  return hit;
-}
-
 function functionOf(init: unknown): Node | undefined {
   if (!isNode(init)) return undefined;
   if (init.type === "ArrowFunctionExpression" || init.type === "FunctionExpression") return init;
@@ -115,6 +115,27 @@ function functionOf(init: unknown): Node | undefined {
   return undefined;
 }
 
+function patternNames(pattern: Node | undefined): string[] {
+  if (!pattern) return [];
+  if (pattern.type === "Identifier") return [pattern.name as string];
+  if (pattern.type === "AssignmentPattern") return patternNames(pattern.left as Node);
+  if (pattern.type === "RestElement") return patternNames(pattern.argument as Node);
+  if (pattern.type === "ArrayPattern") {
+    return (pattern.elements as (Node | null)[]).flatMap((item) =>
+      item ? patternNames(item) : [],
+    );
+  }
+  if (pattern.type === "ObjectPattern") {
+    return (pattern.properties as Node[]).flatMap((property) =>
+      property.type === "RestElement"
+        ? patternNames(property)
+        : patternNames(property.value as Node),
+    );
+  }
+  if (pattern.type === "TSParameterProperty") return patternNames(pattern.parameter as Node);
+  return [];
+}
+
 function resolveImport(from: string, specifier: string): string | undefined {
   let base: string | undefined;
   if (specifier.startsWith(".")) base = resolve(dirname(from), specifier);
@@ -124,7 +145,7 @@ function resolveImport(from: string, specifier: string): string | undefined {
   }
   if (base === undefined) return undefined;
   for (const candidate of [base, `${base}.tsx`, `${base}.ts`, join(base, "index.tsx")]) {
-    if (candidate.endsWith(".tsx") && existsSync(candidate)) return candidate;
+    if (/\.tsx?$/.test(candidate) && existsSync(candidate)) return candidate;
   }
   return undefined;
 }
@@ -135,49 +156,49 @@ function scanOf(path: string): Scan {
   const cached = scans.get(path);
   if (cached) return cached;
   const source = readFileSync(path, "utf8");
-  const program = parseSync(path, source, { lang: "tsx" }).program as unknown as Node;
+  const lang = path.endsWith(".tsx") ? "tsx" : "ts";
+  const program = parseSync(path, source, { lang }).program as unknown as Node;
   const scan: Scan = {
-    path,
     source,
     imports: new Map(),
-    functions: new Map(),
+    bindings: new Map(),
     props: new Set(),
-    directMutators: new Set(),
-    requests: new Set(["fetch"]),
     elements: [],
   };
-  const addFunction = (name: string, body: Node) => {
-    scan.functions.set(name, [...(scan.functions.get(name) ?? []), body]);
+  const bind = (name: string, scope: Node, kind: BindingKind, extra: Partial<Binding> = {}) => {
+    const binding: Binding = { name, start: scope.start, end: scope.end, kind, ...extra };
+    scan.bindings.set(name, [...(scan.bindings.get(name) ?? []), binding]);
+  };
+  const hookCall = (init: unknown): Partial<Binding> => {
+    if (!isNode(init) || init.type !== "CallExpression") return {};
+    const callee = nameOf(init.callee);
+    return callee?.startsWith("use") ? { call: init.callee as Node } : {};
   };
   walk(program, (node, ancestors) => {
+    const scope = [...ancestors].reverse().find((item) => functionTypes.has(item.type)) ?? program;
     if (node.type === "ImportDeclaration") {
       const from = (node.source as Node).value as string;
-      if (from === "@parfocal/api-client") {
-        for (const specifier of node.specifiers as Node[]) {
-          const local = nameOf(specifier.local);
-          const imported = nameOf(specifier.imported);
-          if (local !== undefined && imported !== undefined && requestFunctions.has(imported)) {
-            scan.requests.add(local);
-          }
-        }
-      }
       const target = resolveImport(path, from);
-      if (target === undefined) return;
       for (const specifier of node.specifiers as Node[]) {
         const local = nameOf(specifier.local);
-        if (local !== undefined) scan.imports.set(local, target);
+        if (local === undefined) continue;
+        const imported = nameOf(specifier.imported);
+        const request =
+          from === "@parfocal/api-client" && imported !== undefined && requestFunctions.has(imported);
+        if (target !== undefined) scan.imports.set(local, target);
+        if (request) bind(local, program, "request");
+        else if (target !== undefined && imported !== undefined) {
+          bind(local, program, "import", { from: { file: target, name: imported } });
+        } else bind(local, program, "other");
       }
     }
     if (node.type === "FunctionDeclaration") {
       const name = nameOf(node.id);
-      if (name !== undefined) addFunction(name, node);
+      if (name !== undefined) bind(name, scope, "function", { body: node });
     }
-    if (
-      node.type === "FunctionDeclaration" ||
-      node.type === "ArrowFunctionExpression" ||
-      node.type === "FunctionExpression"
-    ) {
+    if (functionTypes.has(node.type)) {
       for (const param of node.params as Node[]) {
+        for (const name of patternNames(param)) bind(name, node, "param");
         if (param.type !== "ObjectPattern") continue;
         for (const property of param.properties as Node[]) {
           const key = nameOf(property.key);
@@ -188,16 +209,20 @@ function scanOf(path: string): Scan {
     if (node.type === "VariableDeclarator") {
       const id = node.id as Node;
       const name = nameOf(id);
-      const body = functionOf(node.init);
-      if (name !== undefined && body !== undefined) addFunction(name, body);
-      if (id.type === "ObjectPattern") {
+      if (name !== undefined) {
+        const body = functionOf(node.init);
+        if (body) bind(name, scope, "function", { body });
+        else bind(name, scope, "other", hookCall(node.init));
+      } else if (id.type === "ObjectPattern") {
         for (const property of id.properties as Node[]) {
           const key = nameOf(property.key);
-          const local = nameOf(property.value);
-          if (key !== undefined && local !== undefined && mutationMethods.has(key)) {
-            scan.directMutators.add(local);
+          for (const local of patternNames(property.value as Node)) {
+            if (key !== undefined && mutationMethods.has(key)) bind(local, scope, "mutator");
+            else bind(local, scope, "other", hookCall(node.init));
           }
         }
+      } else {
+        for (const local of patternNames(id)) bind(local, scope, "other");
       }
     }
     if (node.type === "JSXElement") {
@@ -215,20 +240,99 @@ function scanOf(path: string): Scan {
   return scan;
 }
 
-function triggerNames(scan: Scan, seeds: Set<string>): Set<string> {
-  const names = new Set([...seeds, ...scan.directMutators, ...scan.requests]);
-  let grew = true;
-  while (grew) {
-    grew = false;
-    for (const [name, bodies] of scan.functions) {
-      if (names.has(name)) continue;
-      if (bodies.some((body) => triggers(body, names))) {
-        names.add(name);
-        grew = true;
+function bindingAt(scan: Scan, name: string, offset: number): Binding | undefined {
+  let best: Binding | undefined;
+  for (const binding of scan.bindings.get(name) ?? []) {
+    if (offset < binding.start || offset > binding.end) continue;
+    if (!best || binding.end - binding.start < best.end - best.start) best = binding;
+  }
+  return best;
+}
+
+type Marks = { bindings: Set<Binding>; seeds: Set<string> };
+
+function triggers(scan: Scan, node: Node, marks: Marks): boolean {
+  let hit = false;
+  walk(node, (current, ancestors) => {
+    if (hit) return;
+    const parent = ancestors.at(-1);
+    if (current.type === "MemberExpression" && !current.computed) {
+      const property = nameOf(current.property);
+      if (property !== undefined && mutationMethods.has(property)) hit = true;
+      if (property !== undefined && marks.seeds.has(property)) {
+        const object = nameOf(current.object);
+        if (object === "props") hit = true;
+      }
+      return;
+    }
+    if (current.type !== "Identifier") return;
+    if (parent?.type === "MemberExpression" && parent.property === current && !parent.computed) {
+      return;
+    }
+    if (parent?.type === "Property" && parent.key === current && !parent.shorthand) return;
+    const name = current.name as string;
+    const binding = bindingAt(scan, name, current.start);
+    if (binding === undefined) {
+      if (name === "fetch") hit = true;
+      return;
+    }
+    if (marks.bindings.has(binding)) hit = true;
+  });
+  return hit;
+}
+
+function componentRange(scan: Scan, component: string | undefined): Binding | undefined {
+  if (component === undefined) return undefined;
+  return (scan.bindings.get(component) ?? []).find((binding) => binding.body !== undefined);
+}
+
+const exportMarks = new Map<string, boolean>();
+
+function exportFires(file: string, name: string): boolean {
+  const key = `${file}#${name}`;
+  const known = exportMarks.get(key);
+  if (known !== undefined) return known;
+  exportMarks.set(key, false);
+  const scan = scanOf(file);
+  const binding = (scan.bindings.get(name) ?? []).find((item) => item.kind !== "param");
+  const fires = binding !== undefined && marksOf(scan, new Set()).bindings.has(binding);
+  exportMarks.set(key, fires);
+  return fires;
+}
+
+function marksOf(scan: Scan, seeds: Set<string>, component?: string): Marks {
+  const marks: Marks = { bindings: new Set(), seeds };
+  const owner = componentRange(scan, component)?.body;
+  for (const bindings of scan.bindings.values()) {
+    for (const binding of bindings) {
+      if (binding.kind === "mutator" || binding.kind === "request") marks.bindings.add(binding);
+      if (binding.from && exportFires(binding.from.file, binding.from.name)) {
+        marks.bindings.add(binding);
+      }
+      if (
+        binding.kind === "param" &&
+        seeds.has(binding.name) &&
+        (owner === undefined || (binding.start === owner.start && binding.end === owner.end))
+      ) {
+        marks.bindings.add(binding);
       }
     }
   }
-  return names;
+  let grew = true;
+  while (grew) {
+    grew = false;
+    for (const bindings of scan.bindings.values()) {
+      for (const binding of bindings) {
+        if (marks.bindings.has(binding)) continue;
+        const source = binding.body ?? binding.call;
+        if (source && triggers(scan, source, marks)) {
+          marks.bindings.add(binding);
+          grew = true;
+        }
+      }
+    }
+  }
+  return marks;
 }
 
 function attributesOf(element: Node): Map<string, Node | null> {
@@ -259,27 +363,26 @@ function busyNames(busy: Node | null | undefined, scan: Scan): string[] {
   if (!busy) return [];
   const names: string[] = [];
   walk(busy, (node) => {
-    const name = nameOf(node);
-    if (name !== undefined && node.type === "Identifier" && scan.props.has(name)) names.push(name);
+    if (node.type !== "Identifier") return;
+    const binding = bindingAt(scan, node.name as string, node.start);
+    if (binding?.kind === "param" && scan.props.has(binding.name)) names.push(binding.name);
   });
   return names;
 }
 
-type Found = { line: number; handler: string; busy: boolean; needs: string[] };
-
 function actionButtons(
   scan: Scan,
   seeds: Set<string>,
+  component?: string,
 ): { buttons: Found[]; handoffs: Handoff[] } {
-  const names = triggerNames(scan, seeds);
-  const own = seeds.size > 0 ? triggerNames(scan, new Set()) : undefined;
+  const marks = marksOf(scan, seeds, component);
+  const own = seeds.size > 0 ? marksOf(scan, new Set()) : undefined;
   const fires = (node: Node | null | undefined) =>
-    !!node && triggers(node, names) && (own === undefined || !triggers(node, own));
+    !!node && triggers(scan, node, marks) && (own === undefined || !triggers(scan, node, own));
   const buttons: Found[] = [];
   const handoffs: Handoff[] = [];
   for (const { node, form } of scan.elements) {
-    const opening = node.openingElement as Node;
-    const tag = nameOf(opening.name);
+    const tag = nameOf((node.openingElement as Node).name);
     if (tag === undefined) continue;
     const attributes = attributesOf(node);
     const line = lineOf(scan.source, node.start);
@@ -290,12 +393,11 @@ function actionButtons(
         (attributes.get("type") as Node | undefined)?.value === "submit" &&
         fires(attributesOf(form).get("onSubmit"));
       if (fires(onClick) || submitsForm) {
-        const busy = attributes.get("busy");
         buttons.push({
           line,
           handler: submitsForm ? "form onSubmit" : snippet(scan.source, onClick),
           busy: attributes.has("busy"),
-          needs: busyNames(busy, scan),
+          needs: busyNames(attributes.get("busy"), scan),
         });
       }
       continue;
@@ -303,7 +405,7 @@ function actionButtons(
     if (!/^[A-Z]/.test(tag)) continue;
     for (const [prop, value] of attributes) {
       if (!/^on[A-Z]/.test(prop) || !fires(value)) continue;
-      handoffs.push({ component: tag, prop, line, props: new Set(attributes.keys()) });
+      handoffs.push({ component: tag, prop, line, attributes });
     }
   }
   return { buttons, handoffs };
@@ -317,67 +419,96 @@ function sourceFiles(folder: string): string[] {
   });
 }
 
-function skipReason(file: string, handler: string): string | undefined {
-  const folder = skippedFolders.find(([prefix]) => file.startsWith(prefix));
+function skipReason(file: string, handler: string, via: string[]): string | undefined {
+  const folder = skippedFolders.find(
+    ([prefix]) => file.startsWith(prefix) || via.some((where) => where.startsWith(prefix)),
+  );
   if (folder) return folder[1];
   const match = skippedHandlers.find(
-    ([path, pattern]) => file === path && pattern.test(handler),
+    ([path, pattern]) =>
+      (file === path || via.some((where) => where.startsWith(path))) &&
+      pattern.test(`${handler} ${via.join(" ")}`),
   );
   return match?.[2];
 }
 
+type Reached = { file: string; button: Found; busy: boolean; needs: string[]; chain: string[] };
+
+function reach(
+  file: string,
+  seeds: Set<string>,
+  chain: string[],
+  component?: string,
+): Reached[] {
+  if (chain.length > 4) return [];
+  const scan = scanOf(file);
+  const { buttons, handoffs } = actionButtons(scan, seeds, component);
+  const reached: Reached[] = buttons.map((button) => ({
+    file,
+    button,
+    busy: button.busy,
+    needs: button.needs,
+    chain,
+  }));
+  for (const handoff of handoffs) {
+    const target = scan.imports.get(handoff.component) ?? file;
+    const where = `${relative(repoRoot, file)}:${handoff.line} ${handoff.component}.${handoff.prop}`;
+    const inners = reach(target, new Set([handoff.prop]), [...chain, where], handoff.component);
+    for (const inner of inners) {
+      const passed = inner.needs.every((name) => handoff.attributes.has(name));
+      reached.push({
+        ...inner,
+        busy: inner.busy && passed,
+        needs: passed
+          ? inner.needs.flatMap((name) => busyNames(handoff.attributes.get(name), scan))
+          : [],
+      });
+    }
+  }
+  return reached;
+}
+
 function findActionButtons(): ActionButton[] {
   const found = new Map<string, ActionButton>();
-  const record = (file: string, button: Found, via: string[], busy: boolean) => {
-    const path = relative(repoRoot, file);
-    const key = `${path}:${button.line}`;
-    const known = found.get(key);
-    if (known) {
-      known.busy &&= busy;
-      const where = via[0];
-      if (where !== undefined && !known.via.includes(where)) known.via.push(where);
-      return;
+  for (const source of sourceFiles(webSource)) {
+    for (const { file, button, busy, chain } of reach(source, new Set(), [])) {
+      const path = relative(repoRoot, file);
+      const via = chain.slice(0, 1);
+      const key = `${path}:${button.line}:${via.join("")}`;
+      const known = found.get(key);
+      if (known) {
+        known.busy &&= busy;
+        continue;
+      }
+      const skipped = skipReason(path, button.handler, via);
+      found.set(key, {
+        file: path,
+        line: button.line,
+        handler: button.handler,
+        via,
+        busy,
+        ...(skipped === undefined ? {} : { skipped }),
+      });
     }
-    const skipped = skipReason(path, button.handler);
-    found.set(key, {
-      file: path,
-      line: button.line,
-      handler: button.handler,
-      via: via.slice(0, 1),
-      busy,
-      ...(skipped === undefined ? {} : { skipped }),
-    });
-  };
-  const visit = (
-    file: string,
-    seeds: Set<string>,
-    via: string[],
-    caller: Set<string> | undefined,
-  ) => {
-    if (via.length > 4) return;
-    const scan = scanOf(file);
-    const { buttons, handoffs } = actionButtons(scan, seeds);
-    for (const button of buttons) {
-      const passed = caller === undefined || button.needs.every((name) => caller.has(name));
-      record(file, button, via, button.busy && passed);
-    }
-    for (const handoff of handoffs) {
-      const target = scan.imports.get(handoff.component) ?? file;
-      const where = `${relative(repoRoot, file)}:${handoff.line} ${handoff.component}.${handoff.prop}`;
-      visit(target, new Set([handoff.prop]), [...via, where], handoff.props);
-    }
-  };
-  for (const file of sourceFiles(webSource)) visit(file, new Set(), [], undefined);
+  }
   return [...found.values()].sort(
-    (a, b) => a.file.localeCompare(b.file) || a.line - b.line || a.via.length - b.via.length,
+    (a, b) =>
+      a.file.localeCompare(b.file) ||
+      a.line - b.line ||
+      a.via.join("").localeCompare(b.via.join("")),
   );
+}
+
+function describe(button: ActionButton): string {
+  const via = button.via.length > 0 ? ` (from ${button.via.join("")})` : "";
+  return `${button.file}:${button.line} ${button.handler}${via}`;
 }
 
 function formatList(buttons: ActionButton[]): string {
   const line = (button: ActionButton) => {
-    const via = button.via.length > 0 ? ` (from ${button.via.join(", ")})` : "";
-    const why = button.skipped ? ` [skipped: ${button.skipped}]` : "";
-    return `  ${button.busy ? "busy " : "MISSING"} ${button.file}:${button.line} ${button.handler}${via}${why}`;
+    const state = button.skipped ? "skipped" : button.busy ? "busy   " : "MISSING";
+    const why = button.skipped ? ` [${button.skipped}]` : "";
+    return `  ${state} ${describe(button)}${why}`;
   };
   const missing = buttons.filter((button) => !button.busy && !button.skipped);
   return [
@@ -386,7 +517,7 @@ function formatList(buttons: ActionButton[]): string {
   ].join("\n");
 }
 
-export { type ActionButton, findActionButtons, formatList };
+export { type ActionButton, describe, findActionButtons, formatList };
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   console.log(formatList(findActionButtons()));
