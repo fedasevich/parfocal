@@ -2,6 +2,20 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.88.0 (2026-12-02)
+
+### Features
+
+- PROTO-258: Add search, status chips and sorting to Team and Review tasks
+
+### Fixes
+
+- PROTO-257: Put the Dataset page in the app shell and show it only when a dataset exists
+
+### Docs
+
+- PROTO-255: Log the v0.85.0 and v0.87.0 deploys
+
 ## v0.87.0 (2026-12-02)
 
 ### Features
