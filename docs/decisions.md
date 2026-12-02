@@ -18,6 +18,16 @@ To answer a question, write your letter after "Your choice:", or leave it empty 
 
 ## Open questions
 
+### 196. The tile sharing confirmation of lab models without clinical projects
+
+Today only a clinical project asks its owner to confirm that slide tiles go to a lab model's server, and the Lab models zone in the project settings exists for that confirmation ([ADR 0370](adr/0370-the-project-owner-confirms-tile-sharing-with-a-lab-model.md), the project owner confirms tile sharing). ADR 0450 (cases become plain folders and everything clinical is removed) makes every project behave as a de-identified one, which sends tiles with no confirmation.
+
+- A. **The confirmation goes with the clinical mode.** Lab models stay, and the modal, the Lab models zone, the confirm route and the two confirmation columns are removed in ADAPT-020 and ADAPT-022. It follows the ADR as written and removes the most code.
+- B. Every project asks its owner to confirm before tiles leave for a lab model's server. The safeguard stays for all data, and the zone shows in every project.
+- Other.
+
+Your choice:
+
 ## The review column, what each task waits for
 
 Last checked 2026-11-28, against `python3 scripts/board.py brief`.
