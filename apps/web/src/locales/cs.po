@@ -356,6 +356,11 @@ msgstr ""
 msgid "{0, plural, one {# slide} other {# slides}} · {1, plural, one {# object} other {# objects}}"
 msgstr ""
 
+#. placeholder {0}: tasks.length
+#: src/screens/project/tasks-tab.tsx
+msgid "{0, plural, one {# task} other {# tasks}}"
+msgstr ""
+
 #. placeholder {0}: row.reviewer_decisions
 #: src/screens/disagreements/adjudication-rows.tsx
 msgid "{0, plural, one {Kept beside # reviewer decision} other {Kept beside # reviewer decisions}}"
@@ -1231,6 +1236,12 @@ msgstr ""
 msgid "{0} of {1} objects. Every object is in the CSV with its full ID."
 msgstr ""
 
+#. placeholder {0}: loads.length
+#. placeholder {1}: allLoads.length
+#: src/screens/team/team-screen.tsx
+msgid "{0} of {1} people"
+msgstr ""
+
 #. placeholder {0}: steps.done
 #. placeholder {1}: steps.rows.length
 #. placeholder {2}: entry.name
@@ -1249,6 +1260,12 @@ msgstr ""
 #. placeholder {1}: overview?.people ?? members.length
 #: src/screens/admin/people.tsx
 msgid "{0} of {1} shown. At least one researcher keeps admin rights, and giving or removing them is in the audit log."
+msgstr ""
+
+#. placeholder {0}: view.tasks.length
+#. placeholder {1}: tasks.length
+#: src/screens/project/tasks-tab.tsx
+msgid "{0} of {1} tasks"
 msgstr ""
 
 #. placeholder {0}: row.done
@@ -1366,8 +1383,10 @@ msgstr ""
 msgid "{0} overlaps {1} ({2})"
 msgstr ""
 
+#. placeholder {0}: allLoads.length
 #. placeholder {0}: overview.people
 #: src/screens/admin/overview.tsx
+#: src/screens/team/team-screen.tsx
 msgid "{0} people"
 msgstr ""
 
@@ -2519,6 +2538,10 @@ msgstr ""
 msgid "{taskCount} short tasks"
 msgstr ""
 
+#: ../../packages/ui/src/components/team.tsx
+msgid "{taskCount} tasks"
+msgstr ""
+
 #. placeholder {0}: summary.result_set.name
 #: src/screens/sign-off/sign-off-screen.tsx
 msgid "{taskName} · {0}"
@@ -2874,6 +2897,10 @@ msgstr ""
 
 #: src/screens/project/slides-tab.tsx
 msgid "1 slide selected"
+msgstr ""
+
+#: ../../packages/ui/src/components/team.tsx
+msgid "1 task"
 msgstr ""
 
 #: ../../packages/ui/src/components/annotate-task.tsx
@@ -3986,6 +4013,10 @@ msgstr ""
 msgid "Alignment"
 msgstr ""
 
+#: src/screens/project/tasks-tab.tsx
+msgid "All"
+msgstr ""
+
 #. placeholder {0}: overview.models
 #: src/screens/admin/overview.tsx
 msgid "All {0}"
@@ -4194,6 +4225,7 @@ msgstr ""
 #: src/screens/annotate-task/new-annotate-task.tsx
 #: src/screens/new-task/send-step.tsx
 #: src/screens/new-task/steps.tsx
+#: src/screens/project/tasks-tab.tsx
 #: src/viewer/live-top-bar.tsx
 #: src/viewer/slide-notice-list.tsx
 msgid "Annotate"
@@ -5918,6 +5950,7 @@ msgstr ""
 #: src/screens/admin/audit.tsx
 #: src/screens/my-work/all-slides-tab.tsx
 #: src/screens/project/slides-empty.tsx
+#: src/screens/project/tasks-tab.tsx
 #: src/screens/team/team-screen.tsx
 msgid "Clear filters"
 msgstr ""
@@ -7308,7 +7341,6 @@ msgstr ""
 #: src/screens/admin/api-section.tsx
 #: src/screens/new-task/modals.tsx
 #: src/screens/onboarding/setup-screen.tsx
-#: src/screens/team/team-screen.tsx
 #: src/screens/upload/files-step.tsx
 #: src/screens/upload/live-wizard.tsx
 #: src/screens/upload/overlays.tsx
@@ -7327,10 +7359,6 @@ msgstr ""
 #. placeholder {0}: batch.done.minutes
 #: src/screens/upload/progress-step.tsx
 msgid "Done in {0} min"
-msgstr ""
-
-#: src/app-tour/tour-chapters.ts
-msgid "Done keeps the finished tasks, so the workload of last month is still there."
 msgstr ""
 
 #: ../../packages/ui/src/components/display-panel.tsx
@@ -7663,6 +7691,10 @@ msgstr ""
 #: src/routes/issue-pages.$kind.tsx
 #: src/screens/annotate-task/new-annotate-task.tsx
 msgid "Due date"
+msgstr ""
+
+#: src/screens/project/tasks-tab.tsx
+msgid "Due soonest"
 msgstr ""
 
 #: ../../packages/ui/src/components/report-editor-pages.tsx
@@ -10259,6 +10291,7 @@ msgstr ""
 #: src/screens/home/announcements.tsx
 #: src/screens/new-task/send-step.tsx
 #: src/screens/new-task/steps.tsx
+#: src/screens/project/tasks-tab.tsx
 msgid "Kind"
 msgstr ""
 
@@ -10273,6 +10306,18 @@ msgstr ""
 #: src/screens/admin/template-editor.tsx
 #: src/screens/admin/templates.tsx
 msgid "Kind of study"
+msgstr ""
+
+#: src/screens/project/tasks-tab.tsx
+msgid "Kind: all"
+msgstr ""
+
+#: src/screens/project/tasks-tab.tsx
+msgid "Kind: annotate"
+msgstr ""
+
+#: src/screens/project/tasks-tab.tsx
+msgid "Kind: review"
 msgstr ""
 
 #: src/screens/kpi/task-timing-panel.tsx
@@ -11467,6 +11512,10 @@ msgstr ""
 msgid "More: share, focus mode, shortcuts, settings"
 msgstr ""
 
+#: src/screens/team/team-screen.tsx
+msgid "Most slides left"
+msgstr ""
+
 #: ../../packages/ui/src/components/findings-panel.tsx
 msgid "Most unsure first. Open a zone to go through its cells."
 msgstr ""
@@ -11608,6 +11657,7 @@ msgstr ""
 #: src/screens/onboarding/setup-screen.tsx
 #: src/screens/project/add-class-modal.tsx
 #: src/screens/settings/settings-screen.tsx
+#: src/screens/team/team-screen.tsx
 #: src/screens/viewer/save-preset-modal.tsx
 #: src/shell/palette-labels.tsx
 msgid "Name"
@@ -11680,6 +11730,10 @@ msgstr ""
 
 #: src/screens/admin/workspace-settings.tsx
 msgid "Needed before any project holds clinical data."
+msgstr ""
+
+#: src/screens/team/team-screen.tsx
+msgid "Needs attention first"
 msgstr ""
 
 #: src/screens/my-work/all-slides-tab.tsx
@@ -11856,6 +11910,10 @@ msgstr ""
 
 #: src/screens/onboarding/setup-screen.tsx
 msgid "New workspace"
+msgstr ""
+
+#: src/screens/project/tasks-tab.tsx
+msgid "Newest first"
 msgstr ""
 
 #: ../../packages/ui/src/components/icon.tsx
@@ -12148,10 +12206,6 @@ msgstr ""
 msgid "No one matches this search"
 msgstr ""
 
-#: src/screens/team/team-screen.tsx
-msgid "No open task matches these filters."
-msgstr ""
-
 #: src/screens/new-task/reviewers-step.tsx
 msgid "No open tasks"
 msgstr ""
@@ -12190,6 +12244,10 @@ msgstr ""
 
 #: src/screens/onboarding/setup-screen.tsx
 msgid "No patient fields, names are stripped on upload."
+msgstr ""
+
+#: src/screens/team/team-screen.tsx
+msgid "No person matches these filters."
 msgstr ""
 
 #: src/screens/admin/api-section.tsx
@@ -12274,10 +12332,6 @@ msgstr ""
 msgid "No section matches"
 msgstr ""
 
-#: src/screens/team/team-screen.tsx
-msgid "No signed-off task matches these filters."
-msgstr ""
-
 #: ../../packages/ui/src/components/clinical-report.tsx
 msgid "No size yet"
 msgstr ""
@@ -12347,6 +12401,10 @@ msgstr ""
 
 #: src/screens/admin/templates.tsx
 msgid "No study templates"
+msgstr ""
+
+#: src/screens/project/tasks-tab.tsx
+msgid "No task matches these filters"
 msgstr ""
 
 #: src/screens/admin/workspace-settings.tsx
@@ -12674,7 +12732,6 @@ msgstr ""
 
 #: ../../packages/ui/src/components/clinical-report.tsx
 #: ../../packages/ui/src/components/team.tsx
-#: src/screens/dataset/dataset-screen.tsx
 #: src/screens/hotkeys-spike/hotkeys-spike.tsx
 msgid "Note"
 msgstr ""
@@ -12686,6 +12743,10 @@ msgstr ""
 #: src/screens/disagreements/adjudicator-view.tsx
 #: src/screens/disagreements/queue-screen.tsx
 msgid "Note for the record <0>Optional</0>"
+msgstr ""
+
+#: src/screens/dataset/dataset-screen.tsx
+msgid "Note for this version"
 msgstr ""
 
 #. placeholder {0}: deposit.id
@@ -12711,6 +12772,10 @@ msgstr ""
 
 #: ../../packages/ui/src/components/clinical-report.tsx
 msgid "Note, optional"
+msgstr ""
+
+#: src/screens/dataset/dataset-screen.tsx
+msgid "Note, such as the model it trains (optional)"
 msgstr ""
 
 #: src/study/study-results-panel.tsx
@@ -12996,6 +13061,12 @@ msgstr ""
 #. placeholder {0}: andJoin(behindNames)
 #: src/screens/team/team-screen.tsx
 msgid "Nudges {0}"
+msgstr ""
+
+#. placeholder {0}: firstName(info.name)
+#. placeholder {1}: nudge.task.code
+#: src/screens/team/team-screen.tsx
+msgid "Nudges {0} about {1}"
 msgstr ""
 
 #: ../../packages/ui/src/components/display-panel.tsx
@@ -13510,10 +13581,6 @@ msgstr ""
 #. placeholder {0}: stepIndex + 1
 #: src/routes/flow-map.walkthrough.$chapter.tsx
 msgid "Open step {0}"
-msgstr ""
-
-#: src/screens/team/team-screen.tsx
-msgid "Open tasks"
 msgstr ""
 
 #: ../../packages/ui/src/components/review-popovers.tsx
@@ -14266,6 +14333,7 @@ msgstr ""
 #: src/screens/admin/overview.tsx
 #: src/screens/admin/people.tsx
 #: src/screens/project/project-page.tsx
+#: src/screens/team/team-screen.tsx
 msgid "People"
 msgstr ""
 
@@ -14339,6 +14407,7 @@ msgstr ""
 #: src/screens/admin/audit.tsx
 #: src/screens/admin/join-requests.tsx
 #: src/screens/admin/people.tsx
+#: src/screens/team/team-screen.tsx
 msgid "Person"
 msgstr ""
 
@@ -15786,6 +15855,7 @@ msgstr ""
 
 #: src/screens/disagreements/adjudicator-view.tsx
 #: src/screens/onboarding/invite-screen.tsx
+#: src/screens/project/tasks-tab.tsx
 #: src/screens/settings/settings-screen.tsx
 #: src/viewer/live-top-bar.tsx
 #: src/viewer/slide-notice-list.tsx
@@ -15886,7 +15956,6 @@ msgstr ""
 #: src/screens/my-work/assigned-tab.tsx
 #: src/screens/onboarding/setup-screen.tsx
 #: src/screens/project/settings-tab.tsx
-#: src/screens/team/team-screen.tsx
 msgid "Reviewer"
 msgstr ""
 
@@ -16657,6 +16726,10 @@ msgstr ""
 msgid "Search everything"
 msgstr ""
 
+#: src/screens/team/team-screen.tsx
+msgid "Search people, tasks or projects"
+msgstr ""
+
 #: ../../packages/ui/src/components/app-shell.tsx
 msgid "Search projects, slides, IDs like T2·C145"
 msgstr ""
@@ -16671,6 +16744,10 @@ msgstr ""
 
 #: src/screens/search/search-screen.tsx
 msgid "Search slides, cases, IDs like T2·C145 and people"
+msgstr ""
+
+#: src/screens/project/tasks-tab.tsx
+msgid "Search tasks or reviewers"
 msgstr ""
 
 #: ../../packages/ui/src/components/shortcut-editor.tsx
@@ -17658,7 +17735,6 @@ msgstr ""
 
 #: ../../packages/ui/src/components/annotate-task.tsx
 #: src/screens/my-work/assigned-tab.tsx
-#: src/screens/team/team-screen.tsx
 msgid "Signed off"
 msgstr ""
 
@@ -18149,6 +18225,14 @@ msgstr ""
 
 #: src/screens/project/compare-setup-dialog.tsx
 msgid "Somewhere else"
+msgstr ""
+
+#: src/screens/team/team-screen.tsx
+msgid "Sort people"
+msgstr ""
+
+#: src/screens/project/tasks-tab.tsx
+msgid "Sort tasks"
 msgstr ""
 
 #: src/screens/upload/server-check.tsx
@@ -18876,6 +18960,10 @@ msgstr ""
 msgid "Task name"
 msgstr ""
 
+#: src/screens/project/tasks-tab.tsx
+msgid "Task number"
+msgstr ""
+
 #: ../../packages/ui/src/components/report-editor.tsx
 msgid "Task presets"
 msgstr ""
@@ -18943,11 +19031,11 @@ msgid "Team and settings"
 msgstr ""
 
 #: src/app-tour/tour-chapters.ts
-msgid "Team lists open tasks and the finished ones, per project and per reviewer."
+msgid "Team lists each person with the open slides they hold across tasks. Open a person's tasks to nudge or reassign one."
 msgstr ""
 
 #: src/app-tour/tour-chapters.ts
-msgid "Team shows who has open work. Nudge a reviewer who is late, with one press."
+msgid "Team lists each person with their open slides. Nudge someone who is late, with one press."
 msgstr ""
 
 #: src/screens/viewer/objects-panel.tsx
@@ -22116,10 +22204,6 @@ msgstr ""
 
 #: src/screens/clinical-report/cosign-screen.tsx
 msgid "What they get back"
-msgstr ""
-
-#: src/screens/dataset/dataset-screen.tsx
-msgid "What this version is for, such as the model it trains"
 msgstr ""
 
 #: src/screens/annotate-task/new-annotate-task.tsx

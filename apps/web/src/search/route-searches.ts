@@ -246,6 +246,8 @@ export const teamSearch = lenientSearch({
   tab: z.enum(["people", "timing"]).optional(),
   project: z.string().optional(),
   reviewer: z.string().optional(),
+  status: z.enum(["behind", "not-started", "on-track", "away", "done"]).optional(),
+  sort: z.enum(["attention", "left", "name"]).optional(),
   task: z.string().optional(),
   focus: z.string().optional(),
 });

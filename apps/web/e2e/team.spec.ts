@@ -192,6 +192,29 @@ test("the filters narrow the people and clear", async ({ page }) => {
   await expect(person(page, "Simona Marková")).toBeVisible();
 });
 
+test("the search finds a person by name and a task by its code", async ({ page }) => {
+  await page.goto("/team");
+  const search = page.getByRole("searchbox", { name: "Search people, tasks or projects" });
+  await search.fill("anna");
+  await expect(person(page, "Anna Kopecká")).toBeVisible();
+  await expect(person(page, "Simona Marková")).toHaveCount(0);
+  await search.fill("RT-14");
+  await expect(person(page, "Simona Marková")).toBeVisible();
+  await expect(page.getByText(/of \d+ people/)).toBeVisible();
+  await page.getByRole("button", { name: "Clear filters" }).first().click();
+  await expect(search).toHaveValue("");
+});
+
+test("a status chip keeps only the people in that state", async ({ page }) => {
+  await page.goto("/team");
+  await page.getByTestId("team-status-behind").click();
+  await expect(page).toHaveURL(/status=behind/);
+  const shown = page.locator('[data-slot="person-block"]');
+  for (const block of await shown.all()) await expect(block).toContainText("Behind");
+  await page.getByTestId("team-status-behind").click();
+  await expect(page).not.toHaveURL(/status=/);
+});
+
 test("a filter that matches nothing says so and clears", async ({ page }) => {
   await page.goto("/team?reviewer=00000000-0000-4000-8001-000000000004");
   await expect(page.getByText("No person matches these filters.")).toBeVisible();

@@ -176,3 +176,38 @@ export function personDetail(load: PersonLoad): string {
   if (load.overdueTasks > 0) parts.push(`${load.overdueTasks} overdue`);
   return parts.join(" · ");
 }
+
+const foldText = (text: string) =>
+  text
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase();
+
+export function matchLoads(
+  loads: PersonLoad[],
+  query: string,
+  nameOf: (userId: string) => string,
+): PersonLoad[] {
+  const needle = foldText(query.trim());
+  if (!needle) return loads;
+  return loads.flatMap((load) => {
+    if (foldText(nameOf(load.userId)).includes(needle)) return [load];
+    const tasks = load.tasks.filter(({ task }) =>
+      foldText(`${task.code} ${task.name} ${task.project.code} ${task.project.name}`).includes(
+        needle,
+      ),
+    );
+    return tasks.length > 0 ? [{ ...load, tasks }] : [];
+  });
+}
+
+export function sortLoads(
+  loads: PersonLoad[],
+  sort: "attention" | "left" | "name",
+  nameOf: (userId: string) => string,
+): PersonLoad[] {
+  if (sort === "attention") return loads;
+  return [...loads].sort((a, b) =>
+    sort === "left" ? b.left - a.left : nameOf(a.userId).localeCompare(nameOf(b.userId)),
+  );
+}

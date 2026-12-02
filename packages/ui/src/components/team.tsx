@@ -737,6 +737,7 @@ export {
   ReviewerRow,
   type ReviewerRowProps,
   type ReviewerStatus,
+  statusWords,
   TaskBlock,
   type TaskBlockProps,
   TeamNoMatch,

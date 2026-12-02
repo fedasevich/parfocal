@@ -131,13 +131,11 @@ function Person({
     >
       <PersonAvatar person={person} size={size} presence={presence} />
       <span className="grid min-w-0 leading-tight">
-        <span className="font-medium whitespace-nowrap text-fg">
+        <span className="truncate font-medium text-fg">
           {name}
           {you ? t` (you)` : ""}
         </span>
-        {subLine ? (
-          <small className="text-caption whitespace-nowrap text-fg-faint">{subLine}</small>
-        ) : null}
+        {subLine ? <small className="truncate text-caption text-fg-faint">{subLine}</small> : null}
       </span>
     </span>
   );

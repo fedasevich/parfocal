@@ -1,6 +1,7 @@
 import { plural as plurals, t } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
+  getGetReviewTaskStatesQueryOptions,
   type Project,
   type ReviewTask,
   useGetReviewTask,
@@ -9,8 +10,16 @@ import {
 } from "@parfocal/api-client";
 import { Button, buttonVariants } from "@parfocal/ui/components/button";
 import { Icon } from "@parfocal/ui/components/icon";
+import { Input } from "@parfocal/ui/components/input";
 import { Person } from "@parfocal/ui/components/person";
 import { ProgressBar } from "@parfocal/ui/components/progress-meter";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@parfocal/ui/components/select";
 import { SkeletonTableRows } from "@parfocal/ui/components/skeleton-layouts";
 import {
   Table,
@@ -21,7 +30,8 @@ import {
   TableHeader,
   TableRow,
 } from "@parfocal/ui/components/table";
-import { StatusTag } from "@parfocal/ui/components/tag";
+import { FilterChip, StatusTag } from "@parfocal/ui/components/tag";
+import { useQueries } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 import { slideLink } from "../../shell/slide-link.ts";
@@ -30,6 +40,7 @@ import { formatDue, plural } from "../format.ts";
 import { okData } from "../placeholder.tsx";
 import { reviewerProgress, taskStatus } from "./model.ts";
 import { usePeople } from "./people.ts";
+import { type TaskSort, taskListView, taskStatusLabels } from "./task-list-view.ts";
 import { TaskRowMenu } from "./task-row-menu.tsx";
 import { TaskSettingsDrawer } from "./task-settings-drawer.tsx";
 
@@ -52,8 +63,132 @@ export function TasksTab({
   const [settingsOf, setSettingsOf] = useState<string | null>(null);
   const mayStart = useCanStartTask(project.id, false);
   const opened = tasks.find((task) => task.id === settingsOf);
+  const people = usePeople();
+  const [query, setQuery] = useState("");
+  const [status, setStatus] = useState<string | undefined>(undefined);
+  const [kind, setKind] = useState<ReviewTask["kind"] | undefined>(undefined);
+  const [sort, setSort] = useState<TaskSort>("code");
+  const states = useQueries({
+    queries: tasks.map((task) => getGetReviewTaskStatesQueryOptions(task.id)),
+  });
+  const looks = new Map(
+    tasks.map((task, index) => {
+      const data = okData(states[index]?.data);
+      const progress = reviewerProgress(data);
+      return [
+        task.id,
+        {
+          status: taskStatus(data, progress).label,
+          reviewers: progress.map((row) => people.byId(row.userId).name),
+        },
+      ];
+    }),
+  );
+  const view = taskListView(tasks, looks, { query, status, kind, sort });
+  const kinds = new Set(tasks.map((task) => task.kind));
+  const filtered = Boolean(query.trim() || status || kind);
+  const clear = () => {
+    setQuery("");
+    setStatus(undefined);
+    setKind(undefined);
+  };
   return (
     <>
+      {tasks.length > 0 ? (
+        <div className="grid flex-none gap-2.5" data-testid="tasks-toolbar">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative w-72 max-w-full">
+              <Icon
+                name="search"
+                className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-fg-faint"
+              />
+              <Input
+                type="search"
+                aria-label={t`Search tasks or reviewers`}
+                placeholder={t`Search tasks or reviewers`}
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                className="h-7 pl-8 text-caption"
+              />
+            </div>
+            {kinds.size > 1 ? (
+              <Select
+                value={kind ?? "all"}
+                onValueChange={(next) =>
+                  setKind(
+                    next === "all" || next === null ? undefined : (next as ReviewTask["kind"]),
+                  )
+                }
+              >
+                <SelectTrigger size="sm" aria-label={t`Kind`}>
+                  <SelectValue>
+                    {kind === "review"
+                      ? t`Kind: review`
+                      : kind === "annotate"
+                        ? t`Kind: annotate`
+                        : t`Kind: all`}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent align="start" alignItemWithTrigger={false}>
+                  <SelectItem value="all">{t`All`}</SelectItem>
+                  <SelectItem value="review">{t`Review`}</SelectItem>
+                  <SelectItem value="annotate">{t`Annotate`}</SelectItem>
+                </SelectContent>
+              </Select>
+            ) : null}
+            <span className="flex-1" />
+            <Select value={sort} onValueChange={(next) => setSort(next ?? "code")}>
+              <SelectTrigger size="sm" aria-label={t`Sort tasks`}>
+                <SelectValue>
+                  {sort === "due"
+                    ? t`Due soonest`
+                    : sort === "newest"
+                      ? t`Newest first`
+                      : t`Task number`}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent align="end" alignItemWithTrigger={false}>
+                <SelectItem value="code">{t`Task number`}</SelectItem>
+                <SelectItem value="due">{t`Due soonest`}</SelectItem>
+                <SelectItem value="newest">{t`Newest first`}</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {taskStatusLabels.map((label) => {
+              const count = view.counts.get(label) ?? 0;
+              if (count === 0 && status !== label) return null;
+              return (
+                <FilterChip
+                  key={label}
+                  pressed={status === label}
+                  onPressedChange={(on) => setStatus(on ? label : undefined)}
+                >
+                  {label} <span className="font-mono tabular-nums">{count}</span>
+                </FilterChip>
+              );
+            })}
+            <span className="ml-auto text-caption whitespace-nowrap text-fg-faint">
+              {filtered ? (
+                <Trans>
+                  {view.tasks.length} of {tasks.length} tasks
+                </Trans>
+              ) : (
+                plurals(tasks.length, { one: "# task", other: "# tasks" })
+              )}
+            </span>
+            {filtered ? (
+              <button
+                type="button"
+                onClick={clear}
+                className="cursor-pointer border-0 bg-transparent p-0 text-body-sm font-medium whitespace-nowrap text-accent hover:underline"
+              >
+                <Trans>Clear filters</Trans>
+              </button>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
       <div className="flex-none overflow-auto rounded-zone border border-line bg-surf-panel">
         <Table containerClassName="overflow-visible">
           <TableHeader>
@@ -105,7 +240,19 @@ export function TasksTab({
                 <Trans>A review task hands slides to the people who check the AI results.</Trans>
               </TableEmpty>
             ) : null}
-            {tasks.map((task) => (
+            {!loading && tasks.length > 0 && view.tasks.length === 0 ? (
+              <TableEmpty
+                colSpan={5}
+                data-testid="tasks-no-match"
+                title={t`No task matches these filters`}
+                action={
+                  <Button size="sm" onClick={clear}>
+                    <Trans>Clear filters</Trans>
+                  </Button>
+                }
+              />
+            ) : null}
+            {view.tasks.map((task) => (
               <TaskRow
                 key={task.id}
                 project={project}

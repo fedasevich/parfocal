@@ -1,4 +1,4 @@
-import type { TeamWorkload } from "@parfocal/api-client";
+import type { TeamReviewerStatus, TeamWorkload } from "@parfocal/api-client";
 import type { SceneOf } from "../scenes.ts";
 import { mostBehind } from "./team-text.ts";
 
@@ -6,11 +6,15 @@ export type TeamScene = SceneOf<"team">;
 
 export type TeamTab = "people" | "timing";
 
+export type TeamSort = "attention" | "left" | "name";
+
 export type TeamSearch = {
   scene?: TeamScene | undefined;
   tab?: TeamTab | undefined;
   project?: string | undefined;
   reviewer?: string | undefined;
+  status?: TeamReviewerStatus | undefined;
+  sort?: TeamSort | undefined;
   task?: string | undefined;
   focus?: string | undefined;
 };
@@ -20,6 +24,8 @@ export type TeamState = {
   tab: TeamTab;
   project: string | undefined;
   reviewer: string | undefined;
+  status: TeamReviewerStatus | undefined;
+  sort: TeamSort;
   task: string | undefined;
   focus: string | undefined;
 };
@@ -42,6 +48,8 @@ export function teamState(search: TeamSearch, team: TeamWorkload | undefined): T
     tab: search.tab ?? "people",
     project: search.project,
     reviewer: search.reviewer,
+    status: search.status,
+    sort: search.sort ?? "attention",
     task,
     focus,
   };

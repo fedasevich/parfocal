@@ -58,7 +58,7 @@ test("a signed off task row menu offers the report and the data files beside Eva
   await expect(page.getByText("4 files saved to Downloads")).toBeVisible();
 });
 
-test("a task that is still in review has no report or data files in its row menu", async ({
+test("a task that is still in review has no dataset, report or data files in its row menu", async ({
   page,
 }) => {
   await page.goto(`/projects/${p07}?tab=tasks`);
@@ -68,7 +68,8 @@ test("a task that is still in review has no report or data files in its row menu
     .first();
   await expect(open).toBeVisible();
   await open.getByTestId("task-row-menu").click();
-  await expect(page.getByRole("menuitem", { name: "Dataset" })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: "Evaluation", exact: true })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: "Dataset" })).toHaveCount(0);
   await expect(page.getByRole("menuitem", { name: "Evaluation report, PDF" })).toHaveCount(0);
   await expect(page.getByRole("menuitem", { name: "Data files" })).toHaveCount(0);
 });
@@ -91,4 +92,30 @@ test("Evaluation keeps the report apart from the data files and downloads each",
       side.getByRole("button", { name: "Download all 4 files" }).click(),
     ),
   ).toEqual(dataFileNames);
+});
+
+test("the Review tasks tab searches and filters by status", async ({ page }) => {
+  await page.goto(`/projects/${p07}?tab=tasks`);
+  const rows = page.getByTestId("task-row");
+  await expect(rows.filter({ hasText: "RT-14" })).toBeVisible();
+  const all = await rows.count();
+  expect(all).toBeGreaterThan(1);
+  await page.getByRole("searchbox", { name: "Search tasks or reviewers" }).fill("RT-14");
+  await expect(rows).toHaveCount(1);
+  await expect(rows.first()).toContainText("RT-14");
+  await page.getByRole("button", { name: "Clear filters" }).click();
+  await expect(rows).toHaveCount(all);
+  const signed = page.getByRole("button", { name: /^Signed off \d+$/ });
+  await signed.click();
+  for (const row of await rows.all()) await expect(row).toContainText("Signed off");
+  await page
+    .getByRole("searchbox", { name: "Search tasks or reviewers" })
+    .fill("nothing like this");
+  await expect(page.getByTestId("tasks-no-match")).toBeVisible();
+});
+
+test("the Dataset page sits inside the app shell", async ({ page }) => {
+  await page.goto(`/tasks/${rt09}/dataset`);
+  await expect(page.getByTestId("dataset-screen")).toBeVisible();
+  await expect(page.getByRole("navigation").first()).toBeVisible();
 });

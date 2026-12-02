@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
   cancelNudge,
@@ -14,6 +15,7 @@ import {
   useListTeamWorkload,
 } from "@parfocal/api-client";
 import { Icon } from "@parfocal/ui/components/icon";
+import { Input } from "@parfocal/ui/components/input";
 import type { PersonInfo } from "@parfocal/ui/components/person";
 import {
   Select,
@@ -25,6 +27,7 @@ import {
 import { Skeleton, SkeletonLine } from "@parfocal/ui/components/skeleton";
 import { SkeletonZones } from "@parfocal/ui/components/skeleton-layouts";
 import { TabCount, Tabs, TabsList, TabsTrigger } from "@parfocal/ui/components/tabs";
+import { FilterChip } from "@parfocal/ui/components/tag";
 import {
   ConfirmInButton,
   NudgeModal,
@@ -32,6 +35,8 @@ import {
   PersonTaskLine,
   ReassignModal,
   type ReassignWhat,
+  type ReviewerStatus,
+  statusWords,
   TeamNoMatch,
 } from "@parfocal/ui/components/team";
 import type { TokenItem } from "@parfocal/ui/components/token-field";
@@ -45,12 +50,13 @@ import { TaskTimingPanel } from "../kpi/task-timing-panel.tsx";
 import { usePeople } from "../people.ts";
 import { okData } from "../placeholder.tsx";
 import { TaskViewerLinks } from "../viewer-links.tsx";
-import { type TeamSearch, type TeamState, teamState } from "./scenes.ts";
+import { type TeamSearch, type TeamSort, type TeamState, teamState } from "./scenes.ts";
 import {
   behindRows,
   dueText,
   firstName,
   headerLine,
+  matchLoads,
   mostBehind,
   nudgeAllQuestion,
   nudgeMessage,
@@ -61,9 +67,12 @@ import {
   projectLine,
   reassignTarget,
   reviewerDetail,
+  sortLoads,
 } from "./team-text.ts";
 
-type Change = Partial<Pick<TeamState, "tab" | "project" | "reviewer">>;
+type Change = Partial<Pick<TeamSearch, "tab" | "project" | "reviewer" | "status" | "sort">>;
+
+const statusChoices: ReviewerStatus[] = ["behind", "not-started", "on-track", "away", "done"];
 
 type Modal =
   | { kind: "nudge"; taskId: string; userId: string; message: string }
@@ -104,6 +113,7 @@ export function TeamScreen({
   const [asking, setAsking] = useState(false);
   const [shown, setShown] = useState<Shown | null>(null);
   const [seeded, setSeeded] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
 
   const person = (userId: string) => people(userId) ?? unknownPerson;
   const refresh = () => queryClient.invalidateQueries({ queryKey: getListTeamWorkloadQueryKey() });
@@ -249,9 +259,20 @@ export function TeamScreen({
   ];
   const inProject = pool.filter((task) => !state.project || task.project.id === state.project);
   const allLoads = personLoads(pool, team.as_of);
-  const loads = personLoads(inProject, team.as_of, state.reviewer);
-  const filtered = Boolean(state.project || state.reviewer);
-  const clear = () => change({ project: undefined, reviewer: undefined });
+  const nameOf = (userId: string) => person(userId).name;
+  const searched = matchLoads(personLoads(inProject, team.as_of, state.reviewer), query, nameOf);
+  const statusCount = (status: ReviewerStatus) =>
+    searched.filter((load) => load.status === status).length;
+  const loads = sortLoads(
+    searched.filter((load) => !state.status || load.status === state.status),
+    state.sort,
+    nameOf,
+  );
+  const filtered = Boolean(state.project || state.reviewer || state.status || query.trim());
+  const clear = () => {
+    setQuery("");
+    change({ project: undefined, reviewer: undefined, status: undefined });
+  };
 
   const behind = behindRows(team.open);
   const behindNames = [...new Set(behind.map(({ row }) => firstName(person(row.user_id).name)))];
@@ -329,7 +350,13 @@ export function TeamScreen({
         value={state.tab}
         onValueChange={(value) => {
           setAsking(false);
-          change({ tab: value as TeamState["tab"], project: undefined, reviewer: undefined });
+          setQuery("");
+          change({
+            tab: value as TeamState["tab"],
+            project: undefined,
+            reviewer: undefined,
+            status: undefined,
+          });
         }}
       >
         <TabsList variant="page" data-tour="team-tabs">
@@ -349,28 +376,74 @@ export function TeamScreen({
         </div>
       ) : (
         <>
-          <div className="flex items-center gap-2">
-            <FilterSelect
-              label={t`Project`}
-              value={state.project}
-              options={projects.map((project) => ({ value: project.id, label: project.name }))}
-              onChange={(project) => change({ project })}
-            />
-            <FilterSelect
-              label={t`Person`}
-              value={state.reviewer}
-              options={reviewerIds.map((userId) => ({ value: userId, label: person(userId).name }))}
-              onChange={(reviewer) => change({ reviewer })}
-            />
-            {filtered ? (
-              <button
-                type="button"
-                onClick={clear}
-                className="ml-1.5 cursor-pointer border-0 bg-transparent p-0 text-body-sm font-medium text-accent hover:underline"
-              >
-                <Trans>Clear filters</Trans>
-              </button>
-            ) : null}
+          <div className="grid flex-none gap-2.5" data-testid="team-toolbar">
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="relative w-72 max-w-full">
+                <Icon
+                  name="search"
+                  className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-fg-faint"
+                />
+                <Input
+                  type="search"
+                  aria-label={t`Search people, tasks or projects`}
+                  placeholder={t`Search people, tasks or projects`}
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  className="h-7 pl-8 text-caption"
+                />
+              </div>
+              <FilterSelect
+                label={t`Project`}
+                value={state.project}
+                options={projects.map((project) => ({ value: project.id, label: project.name }))}
+                onChange={(project) => change({ project })}
+              />
+              <FilterSelect
+                label={t`Person`}
+                value={state.reviewer}
+                options={reviewerIds.map((userId) => ({
+                  value: userId,
+                  label: person(userId).name,
+                }))}
+                onChange={(reviewer) => change({ reviewer })}
+              />
+              <span className="flex-1" />
+              <SortSelect value={state.sort} onChange={(sort) => change({ sort })} />
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {statusChoices.map((status) => {
+                const count = statusCount(status);
+                if (count === 0 && state.status !== status) return null;
+                return (
+                  <FilterChip
+                    key={status}
+                    pressed={state.status === status}
+                    onPressedChange={(on) => change({ status: on ? status : undefined })}
+                    data-testid={`team-status-${status}`}
+                  >
+                    {statusWords[status]} <span className="font-mono tabular-nums">{count}</span>
+                  </FilterChip>
+                );
+              })}
+              <span className="ml-auto text-caption whitespace-nowrap text-fg-faint">
+                {filtered ? (
+                  <Trans>
+                    {loads.length} of {allLoads.length} people
+                  </Trans>
+                ) : (
+                  <Trans>{allLoads.length} people</Trans>
+                )}
+              </span>
+              {filtered ? (
+                <button
+                  type="button"
+                  onClick={clear}
+                  className="cursor-pointer border-0 bg-transparent p-0 text-body-sm font-medium whitespace-nowrap text-accent hover:underline"
+                >
+                  <Trans>Clear filters</Trans>
+                </button>
+              ) : null}
+            </div>
           </div>
           <Zones className="min-h-0 flex-1 overflow-auto pb-2">
             {loads.length === 0 ? (
@@ -567,6 +640,44 @@ function FilterSelect({
         {options.map((option) => (
           <SelectItem key={option.value} value={option.value}>
             {option.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+
+const sortChoices = lazySortLabels();
+
+function lazySortLabels() {
+  return [
+    { value: "attention", label: () => t`Needs attention first` },
+    { value: "left", label: () => t`Most slides left` },
+    { value: "name", label: () => t`Name` },
+  ] as const;
+}
+
+function SortSelect({
+  value,
+  onChange,
+}: {
+  value: TeamSort;
+  onChange: (value: TeamSort | undefined) => void;
+}) {
+  const { t } = useLingui();
+  const current = sortChoices.find((choice) => choice.value === value) ?? sortChoices[0];
+  return (
+    <Select
+      value={value}
+      onValueChange={(next) => onChange(next === "attention" || next === null ? undefined : next)}
+    >
+      <SelectTrigger size="sm" aria-label={t`Sort people`}>
+        <SelectValue>{current.label()}</SelectValue>
+      </SelectTrigger>
+      <SelectContent align="end" alignItemWithTrigger={false}>
+        {sortChoices.map((choice) => (
+          <SelectItem key={choice.value} value={choice.value}>
+            {choice.label()}
           </SelectItem>
         ))}
       </SelectContent>
