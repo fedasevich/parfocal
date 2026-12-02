@@ -5153,6 +5153,10 @@ msgstr "by hand on"
 msgid "By project"
 msgstr "By project"
 
+#: src/screens/dataset/dataset-screen.tsx
+msgid "by the filters"
+msgstr "by the filters"
+
 #: src/screens/project/settings-tab.tsx
 msgid "C cells · added by you"
 msgstr "C cells · added by you"
@@ -10522,6 +10526,10 @@ msgstr "Left open"
 msgid "Left open on purpose"
 msgstr "Left open on purpose"
 
+#: src/screens/dataset/dataset-screen.tsx
+msgid "Left out"
+msgstr "Left out"
+
 #: src/screens/annotate-task/new-annotate-task.tsx
 msgid "Left out of the export"
 msgstr "Left out of the export"
@@ -10534,20 +10542,6 @@ msgstr "Left out of the import"
 #: src/screens/upload/live-wizard.tsx
 msgid "Left out of this upload"
 msgstr "Left out of this upload"
-
-#. placeholder {0}: summary.unchecked_left_out
-#. placeholder {1}: summary.filtered_out
-#: src/screens/dataset/dataset-screen.tsx
-msgid "Left out: {0} not checked, {1} by the filters"
-msgstr "Left out: {0} not checked, {1} by the filters"
-
-#. placeholder {0}: summary.unsure_left_out ?? 0
-#. placeholder {1}: summary.open_left_out ?? 0
-#. placeholder {2}: summary.unchecked_left_out
-#. placeholder {3}: summary.filtered_out
-#: src/screens/dataset/dataset-screen.tsx
-msgid "Left out: {0} unsure, {1} open, {2} not checked, {3} by the filters"
-msgstr "Left out: {0} unsure, {1} open, {2} not checked, {3} by the filters"
 
 #: src/screens/settings/settings-screen.tsx
 msgid "Left rail"
@@ -12573,6 +12567,10 @@ msgstr "Not built yet, {waiting} builds it"
 msgid "Not built yet, opens its placeholder"
 msgstr "Not built yet, opens its placeholder"
 
+#: src/screens/dataset/dataset-screen.tsx
+msgid "not checked"
+msgstr "not checked"
+
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "Not checked"
 msgstr "Not checked"
@@ -13458,6 +13456,7 @@ msgstr "only while held"
 msgid "Opacity"
 msgstr "Opacity"
 
+#: src/screens/dataset/dataset-screen.tsx
 #: src/screens/hotkeys-spike/hotkeys-spike.tsx
 #: src/screens/review/viewer-frame.tsx
 #: src/screens/viewer/object-table.tsx
@@ -21491,6 +21490,7 @@ msgid "Unsaved changes"
 msgstr "Unsaved changes"
 
 #: ../../packages/ui/src/components/evaluation-report.tsx
+#: src/screens/dataset/dataset-screen.tsx
 msgid "unsure"
 msgstr "unsure"
 

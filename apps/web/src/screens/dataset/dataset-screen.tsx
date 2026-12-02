@@ -174,10 +174,10 @@ function Step({
   );
 }
 
-function Panel({ title, children }: { title?: ReactNode; children: ReactNode }) {
+function FilterGroup({ title, children }: { title: ReactNode; children: ReactNode }) {
   return (
-    <div className="grid content-start gap-2.5 rounded-lg border border-line bg-surface p-4">
-      {title ? <h3 className="m-0 text-body-sm font-semibold text-fg">{title}</h3> : null}
+    <div className="grid min-w-0 content-start gap-2 p-4">
+      <h3 className="m-0 text-body-sm font-semibold text-fg">{title}</h3>
       {children}
     </div>
   );
@@ -200,12 +200,12 @@ function Choice({
 }) {
   return (
     <label
-      className="flex min-h-7 cursor-pointer items-center gap-2 rounded-md px-1.5 text-body-sm text-fg hover:bg-chrome-2"
+      className="-mx-1.5 flex min-h-7 cursor-pointer items-center gap-2 rounded-md px-1.5 text-body-sm text-fg hover:bg-chrome-2"
       data-testid={testId}
     >
       <Checkbox checked={checked} disabled={disabled} onCheckedChange={() => onChange()} />
       {dot ? <span aria-hidden="true" className={cn("size-2 shrink-0 rounded-full", dot)} /> : null}
-      <span className="min-w-0 truncate">{label}</span>
+      <span className="min-w-0">{label}</span>
     </label>
   );
 }
@@ -356,10 +356,20 @@ function Preview({ summary, classes }: { summary: DatasetSummary; classes: Proje
     label: className(key, classes, t`No class`),
     count,
   }));
+  const leftOut = [
+    ...(summary.final_layer
+      ? [
+          { key: "unsure", count: summary.unsure_left_out ?? 0, label: t`unsure` },
+          { key: "open", count: summary.open_left_out ?? 0, label: t`open` },
+        ]
+      : []),
+    { key: "unchecked", count: summary.unchecked_left_out, label: t`not checked` },
+    { key: "filtered", count: summary.filtered_out, label: t`by the filters` },
+  ];
   return (
-    <div className="grid content-start gap-4 rounded-lg border border-line bg-surface p-5">
-      <div className="grid gap-2">
-        <p className="m-0 text-caption text-fg-dim">
+    <div className="grid content-start" data-testid="dataset-preview">
+      <div className="grid gap-2 p-4">
+        <p className="m-0 text-body-sm text-fg-dim">
           <Trans>Goes into the dataset</Trans>
         </p>
         <p
@@ -370,14 +380,14 @@ function Preview({ summary, classes }: { summary: DatasetSummary; classes: Proje
         </p>
         <CompositionBar rows={originRows} total={total} />
       </div>
-      <div className="grid gap-5 md:grid-cols-2">
-        <div className="grid content-start gap-2">
+      <div className="grid divide-y divide-line border-t border-line md:grid-cols-3 md:divide-x md:divide-y-0">
+        <div className="grid min-w-0 content-start gap-2 p-4">
           <h3 className="m-0 text-body-sm font-semibold text-fg">
             <Trans>Where each object came from</Trans>
           </h3>
           <CountRows rows={originRows} total={total} />
         </div>
-        <div className="grid content-start gap-2">
+        <div className="grid min-w-0 content-start gap-2 p-4">
           <h3 className="m-0 text-body-sm font-semibold text-fg">
             <Trans>By class</Trans>
           </h3>
@@ -389,26 +399,21 @@ function Preview({ summary, classes }: { summary: DatasetSummary; classes: Proje
             <CountRows rows={classRows} total={total} />
           )}
         </div>
+        <div className="grid min-w-0 content-start gap-2 p-4" data-testid="dataset-left-out">
+          <h3 className="m-0 flex items-center gap-1.5 text-body-sm font-semibold text-fg">
+            <Icon name="minus-circle" size="sm" className="text-fg-faint" />
+            <Trans>Left out</Trans>
+          </h3>
+          <ul className="m-0 grid list-none gap-1.5 p-0 text-body-sm text-fg-dim">
+            {leftOut.map((row) => (
+              <li key={row.key} className="flex items-baseline gap-1.5">
+                <b className="font-medium text-fg tabular-nums">{row.count}</b>{" "}
+                <span>{row.label}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
-      <p
-        className="m-0 flex items-start gap-2 border-line border-t pt-3 text-caption text-fg-dim"
-        data-testid="dataset-left-out"
-      >
-        <Icon name="minus-circle" size="sm" className="mt-px shrink-0" />
-        <span>
-          {summary.final_layer ? (
-            <Trans>
-              Left out: {summary.unsure_left_out ?? 0} unsure, {summary.open_left_out ?? 0} open,{" "}
-              {summary.unchecked_left_out} not checked, {summary.filtered_out} by the filters
-            </Trans>
-          ) : (
-            <Trans>
-              Left out: {summary.unchecked_left_out} not checked, {summary.filtered_out} by the
-              filters
-            </Trans>
-          )}
-        </span>
-      </p>
     </div>
   );
 }
@@ -432,8 +437,11 @@ function Filters({
   );
   const picked = shown.filter((origin) => filters.origins.includes(origin));
   return (
-    <aside className="grid content-start gap-3" data-testid="dataset-filters">
-      <Panel title={<Trans>Origin</Trans>}>
+    <div
+      className="grid divide-y divide-line md:grid-cols-3 md:divide-x md:divide-y-0"
+      data-testid="dataset-filters"
+    >
+      <FilterGroup title={<Trans>Origin</Trans>}>
         <div className="grid gap-0.5">
           {shown.map((origin: CheckedOrigin) => (
             <Choice
@@ -454,9 +462,9 @@ function Filters({
             onChange={() => setFilters({ ...filters, includeUnchecked: !filters.includeUnchecked })}
           />
         </div>
-      </Panel>
+      </FilterGroup>
       {classes.length === 0 ? null : (
-        <Panel title={<Trans>Class</Trans>}>
+        <FilterGroup title={<Trans>Class</Trans>}>
           <div className="grid gap-0.5">
             {classes.map((item) => (
               <Choice
@@ -473,12 +481,12 @@ function Filters({
               />
             ))}
           </div>
-          <small className="text-caption text-fg-dim">
+          <small className="text-caption text-fg-faint">
             <Trans>Objects with no class go in only while every class is chosen.</Trans>
           </small>
-        </Panel>
+        </FilterGroup>
       )}
-      <Panel title={<Trans>Signed off slides</Trans>}>
+      <FilterGroup title={<Trans>Signed off slides</Trans>}>
         <div className="grid gap-0.5">
           {base.slides.map((slide) => (
             <Choice
@@ -495,8 +503,8 @@ function Filters({
             />
           ))}
         </div>
-      </Panel>
-    </aside>
+      </FilterGroup>
+    </div>
   );
 }
 
@@ -812,9 +820,11 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
               </Trans>
             }
           >
-            <div className="grid items-start gap-4 lg:grid-cols-[17rem_minmax(0,1fr)]">
+            <div className="overflow-hidden rounded-lg border border-line bg-surface">
               <Filters filters={filters} setFilters={setFilters} classes={classes} base={base} />
-              <Preview summary={summary} classes={classes} />
+              <div className="border-t border-line bg-surf-panel">
+                <Preview summary={summary} classes={classes} />
+              </div>
             </div>
           </Step>
           <Step
