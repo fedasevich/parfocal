@@ -5,11 +5,11 @@ import { SmallModal } from "@parfocal/ui/components/small-modal";
 import { Textarea } from "@parfocal/ui/components/textarea";
 import { TokenField } from "@parfocal/ui/components/token-field";
 import { useState } from "react";
-import { closeOn } from "../clinical-report/modals.tsx";
 import { andJoin } from "../format.ts";
 import { FieldNote } from "../new-task/parts.tsx";
 import { toPersonInfo } from "../people.ts";
 import { okData } from "../placeholder.tsx";
+import { closeOn } from "../small-modals.tsx";
 
 export function SendToAdjudicatorModal({
   labels,

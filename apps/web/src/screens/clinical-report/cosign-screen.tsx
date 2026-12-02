@@ -27,8 +27,9 @@ import { FlowQueryState } from "../flow-query-state.tsx";
 import { formatClock, formatDayMonth } from "../format.ts";
 import { FieldNote } from "../new-task/parts.tsx";
 import { usePeople } from "../people.ts";
+import { fieldId, ReasonModal } from "../small-modals.tsx";
 import { signedOf, valuesOfParts } from "./case-report.ts";
-import { ReasonModal, SignModal } from "./modals.tsx";
+import { SignModal } from "./modals.tsx";
 import {
   andJoin,
   type CosignScene,
@@ -48,7 +49,7 @@ import {
   signedAt,
   type Values,
 } from "./model.ts";
-import { fieldId, useLinkRenderer, useToast } from "./parts.tsx";
+import { useLinkRenderer, useToast } from "./parts.tsx";
 import { reportPdfUrl } from "./pdf-link.ts";
 import { type LoadedReport, useCaseReportData, useReportWriter } from "./report-data.ts";
 import { workEmail } from "./report-screen.tsx";

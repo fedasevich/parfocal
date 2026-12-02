@@ -1,6 +1,5 @@
 import { getDownloadCaseReportPdfUrl } from "@parfocal/api-client";
-
-export const readerZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
+import { readerZone } from "../../clock.ts";
 
 export const reportPdfUrl = (
   projectId: string,

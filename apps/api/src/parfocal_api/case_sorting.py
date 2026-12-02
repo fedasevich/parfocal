@@ -13,15 +13,13 @@ from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record
 from parfocal_api.case_creation import (
     CaseLabelTakenError,
     not_the_loose_case,
-    privacy_of,
-    require_owner,
 )
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import MemberPrincipal, Principal
 from parfocal_api.problems import BadRequestError
 from parfocal_api.project_storage import ProjectRoom, room_of
-from parfocal_api.projects import visible
+from parfocal_api.projects import privacy_of, require_owner, visible
 from parfocal_api.result_pairing import (
     MAX_FILES,
     DroppedFile,
