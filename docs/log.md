@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-02
 
+- PILOT-010 Owner 2026-12-02: the study's SUS questionnaire (and the 1 to 7 SEQ scale) should use plain segmented buttons without the radio dots, still working as a radio group with one choice, arrow keys and the strongly disagree and strongly agree labels.
 - PROTO-260 Owner asked 2026-12-02: deciding or retyping a cell waits for the server, which is very slow. Make it optimistic so the press shows at once. Added as PROTO-260.
 - PROTO-259 Owner asked 2026-12-02: Submit and all buttons in the app must show a spinning loader while their action runs, check it everywhere. Added as PROTO-259.
 - PILOT-010 Owner 2026-12-02: task 9 (submit a finished slide) shows that having to switch to the Opinion tab and answer the required acceptability question there before Submit is bad UX. Owner said remember it for now, so design options later, do not build yet.
