@@ -15,7 +15,6 @@ import { mapLayout } from "../flow-map/geometry.ts";
 import { originStore, usePeople, useScenarioIds } from "../flow-map/hooks.ts";
 import {
   boxes,
-  clinicalNote,
   isBuilt,
   lanes,
   mapDescription,
@@ -78,7 +77,6 @@ function FlowMapPage() {
           const target = ids
             ? targetFor(box.screen, ids, {
                 scene: box.scene,
-                clinical: box.clinical ?? false,
                 submitted: box.submitted ?? false,
                 as: box.who,
               })
@@ -117,9 +115,6 @@ function FlowMapPage() {
         ))}
         <LaneMapText x={layout.wait.x} y={layout.wait.y} w={layout.wait.w} align="center">
           {waitLabel}
-        </LaneMapText>
-        <LaneMapText x={layout.note.x} y={layout.note.y} w={layout.note.w}>
-          {clinicalNote}
         </LaneMapText>
       </LaneMap>
     </main>

@@ -10,17 +10,16 @@ const chapterTitles = [
   "Disagreements",
   "Adjudication",
   "Sign-off and report",
-  "Clinical report",
 ];
 
-test("the flow map shows four lanes, every box and the hand-off labels", async ({ page }) => {
+test("the flow map shows three lanes, every box and the hand-off labels", async ({ page }) => {
   await page.goto("/flow-map");
   const map = page.getByTestId("flow-map");
   await expect(map.getByRole("heading", { name: "How a review works" })).toBeVisible();
-  for (const lane of ["Researcher", "Reviewer", "Adjudicator", "Clinical project only"]) {
+  for (const lane of ["Researcher", "Reviewer", "Adjudicator"]) {
     await expect(map.getByRole("region", { name: lane })).toBeVisible();
   }
-  await expect(map.locator("[data-box]")).toHaveCount(21);
+  await expect(map.locator("[data-box]")).toHaveCount(15);
   await expect(map.locator('a[data-box="upload"]')).toHaveAttribute(
     "href",
     /\/upload\?scene=files&as=DH$/,
@@ -54,12 +53,6 @@ test("a box opens its screen in its scene as the lane's persona, and Back to the
       url: /\/tasks\/[0-9a-f-]+\/adjudicate\?as=AK$/,
       persona: "Anna Kopecká",
     },
-    {
-      box: "crcosign",
-      heading: "Clinical report",
-      url: /\/cases\/[0-9a-f-]+\/report\?scene=cosign&as=TB$/,
-      persona: "Tomáš Beneš",
-    },
   ];
   for (const { box, heading, url, persona } of cases) {
     await page.goto("/flow-map");
@@ -85,11 +78,11 @@ for (const part of parts) {
     page,
   }) => {
     await page.goto("/flow-map");
-    await expect(page.locator("a[data-box]")).toHaveCount(21);
+    await expect(page.locator("a[data-box]")).toHaveCount(15);
     const ids = await page
       .locator("[data-box]")
       .evaluateAll((nodes) => nodes.map((node) => node.getAttribute("data-box") ?? ""));
-    expect(ids).toHaveLength(21);
+    expect(ids).toHaveLength(15);
     for (const id of inPart(ids, part)) {
       await page.goto("/flow-map");
       await page.locator(`a[data-box="${id}"]`).click();
@@ -105,7 +98,7 @@ test("each walkthrough chapter opens with its steps, and a step steps on to the 
   page,
 }) => {
   await page.goto("/flow-map/walkthrough");
-  await expect(page.getByRole("table", { name: "Chapters" }).getByRole("row")).toHaveCount(10);
+  await expect(page.getByRole("table", { name: "Chapters" }).getByRole("row")).toHaveCount(9);
   for (const [index, title] of chapterTitles.entries()) {
     await page.goto(`/flow-map/walkthrough/${index + 1}`);
     await expect(page.getByRole("heading", { name: `${index + 1} · ${title}` })).toBeVisible();
@@ -113,13 +106,17 @@ test("each walkthrough chapter opens with its steps, and a step steps on to the 
       page.getByRole("list", { name: "Steps" }).getByRole("listitem").first(),
     ).toBeVisible();
   }
-  await page.goto("/flow-map/walkthrough/9");
-  await page.getByRole("link", { name: "Open step 9", exact: true }).click();
-  await expect(page.getByTestId("walk-position")).toHaveText("9 · Clinical report, step 9 of 14");
+  await page.goto("/flow-map/walkthrough/8");
+  await page.getByRole("link", { name: "Open step 4", exact: true }).click();
+  await expect(page.getByTestId("walk-position")).toHaveText(
+    "8 · Sign-off and report, step 4 of 5",
+  );
   await page.getByRole("link", { name: "Next step" }).click();
-  await expect(page.getByTestId("walk-position")).toHaveText("9 · Clinical report, step 10 of 14");
-  await expect(page.getByTestId("persona-chip")).toContainText("Tomáš Beneš");
-  await expect(page).toHaveURL(/\/report\?scene=cosign&as=TB$/);
+  await expect(page.getByTestId("walk-position")).toHaveText(
+    "8 · Sign-off and report, step 5 of 5",
+  );
+  await expect(page.getByTestId("persona-chip")).toContainText("Daniel Hruška");
+  await expect(page).toHaveURL(/\/evaluation\?view=pdf&as=DH$/);
 });
 
 test("Play all starts the walkthrough at the first step of Upload", async ({ page }) => {
@@ -131,6 +128,6 @@ test("Play all starts the walkthrough at the first step of Upload", async ({ pag
 });
 
 test("an unknown chapter is not found", async ({ page }) => {
-  await page.goto("/flow-map/walkthrough/10");
+  await page.goto("/flow-map/walkthrough/9");
   await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
 });

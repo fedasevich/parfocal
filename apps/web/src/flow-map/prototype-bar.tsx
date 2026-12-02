@@ -43,7 +43,6 @@ export function stepLink(ref: StepRef, ids: ScenarioIds) {
   return targetFor(step.screen, ids, {
     scene: step.scene,
     view: step.view,
-    clinical: chapter.clinical ?? false,
     as: stepWho(ref),
   });
 }

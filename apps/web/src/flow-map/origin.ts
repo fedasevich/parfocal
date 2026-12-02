@@ -2,11 +2,8 @@ import { z } from "zod";
 
 const idsSchema = z.object({
   researchProject: z.string(),
-  clinicalProject: z.string(),
   task: z.string(),
   slide: z.string(),
-  clinicalSlide: z.string(),
-  clinicalCase: z.string(),
 });
 
 const originSchema = z.discriminatedUnion("kind", [

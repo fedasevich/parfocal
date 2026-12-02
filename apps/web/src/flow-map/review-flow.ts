@@ -2,7 +2,7 @@ import { isScreenBuilt } from "./built-screens.ts";
 
 export type PersonaKey = "DH" | "LM" | "AK" | "TB";
 
-export type LaneKey = "res" | "rev" | "adj" | "cli";
+export type LaneKey = "res" | "rev" | "adj";
 
 export type MapScreen =
   | "upload"
@@ -16,9 +16,7 @@ export type MapScreen =
   | "guided"
   | "case"
   | "gallery"
-  | "next"
-  | "creport"
-  | "cosign";
+  | "next";
 
 export type Lane = {
   key: LaneKey;
@@ -40,7 +38,6 @@ export type MapBox = {
   screen: MapScreen;
   scene?: string;
   who: PersonaKey;
-  clinical?: boolean;
   submitted?: boolean;
 };
 
@@ -55,9 +52,6 @@ export const mapTitle = "How a review works";
 
 export const mapDescription =
   "Each box opens that screen in that state. A plain arrow is the next step by the same person. An arrow with a label is a hand-off to someone else.";
-
-export const clinicalNote =
-  "Only a project in Clinical privacy mode has a clinical report, one per case. Signing out is a project right, Can sign out, set per member as own cases, any case or never. A member without it sends the report to someone who has it.";
 
 export const waitLabel = "Reviewers work on their slides";
 
@@ -76,14 +70,6 @@ export const lanes: Lane[] = [
     role: "Adjudicator",
     note: "Decides what the reviewers disagree on. She does not see who said what",
     rows: 1,
-  },
-  {
-    key: "cli",
-    who: ["LM", "TB"],
-    role: "Clinical project only",
-    note: "Lenka can sign out here, Tomáš cannot",
-    rows: 2,
-    gapBefore: 14,
   },
 ];
 
@@ -241,69 +227,6 @@ export const boxes: MapBox[] = [
     screen: "disagree",
     scene: "adjudicate",
     who: "AK",
-  },
-  {
-    id: "ccase",
-    lane: "cli",
-    column: 0,
-    title: "Review the case",
-    sub: "Objects tab",
-    screen: "case",
-    scene: "objects",
-    who: "LM",
-    clinical: true,
-  },
-  {
-    id: "creport",
-    lane: "cli",
-    column: 1,
-    title: "Clinical report",
-    sub: "4 steps",
-    screen: "creport",
-    scene: "findings",
-    who: "LM",
-  },
-  {
-    id: "crsign",
-    lane: "cli",
-    column: 2,
-    title: "Sign out",
-    sub: "By Lenka",
-    screen: "creport",
-    scene: "sign",
-    who: "LM",
-  },
-  {
-    id: "crcosign",
-    lane: "cli",
-    column: 2,
-    row: 1,
-    title: "Send for co‑sign",
-    sub: "By Tomáš",
-    screen: "creport",
-    scene: "cosign",
-    who: "TB",
-  },
-  {
-    id: "cosign",
-    lane: "cli",
-    column: 4,
-    row: 1,
-    title: "Co‑sign review",
-    sub: "By Lenka",
-    screen: "cosign",
-    scene: "review",
-    who: "LM",
-  },
-  {
-    id: "signed",
-    lane: "cli",
-    column: 5,
-    title: "Signed out",
-    sub: "Amend with a reason",
-    screen: "creport",
-    scene: "amended",
-    who: "LM",
   },
 ];
 

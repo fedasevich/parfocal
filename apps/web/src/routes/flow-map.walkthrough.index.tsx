@@ -24,11 +24,11 @@ function WalkthroughIndex() {
         <Trans>Back to the map</Trans>
       </Link>
       <h1 className="font-semibold text-page-title text-fg">
-        <Trans>Walkthrough, nine chapters</Trans>
+        <Trans>Walkthrough, eight chapters</Trans>
       </h1>
       <p className="text-body-sm text-fg-dim">
         <Trans>
-          The walkthrough follows the map from upload to the co-signed clinical report. Play all
+          The walkthrough follows the map from upload to the signed evaluation report. Play all
           runs the chapters in order, and each chapter also starts on its own.
         </Trans>
       </p>
