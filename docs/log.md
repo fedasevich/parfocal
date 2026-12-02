@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-02
 
+- PROTO-255 variant A built: the disagreement queue rows carry no checkbox, the Decide panel offers Ask an adjudicator for the current row, and a Send several mode shows labelled checkboxes on sendable rows with a sticky bar (N picked, Send to an adjudicator, Cancel). The queue-send tour step describes both. Disagreements, app-tour and smart-select-queue specs pass (73).
 - Study console rebuilt with the app's components, with one participants table (state, progress of 11, dry run, replay). The replay was unstyled because the stylesheets were captured before the capture code loaded, and the bogus session came from the console tab recording itself while showing a stale pilot task set. Both are fixed, with unit tests and the study-console spec. The cause is read from the code, not from P-FHJ3's rows.
 - PROTO-258 Team is now a People page: one block per person with open slides across tasks, per-task Nudge and Reassign, Timing tab kept, Done tab removed. /team?tab=done and scene=done redirect to /my-work?tab=assigned. Specs updated: team, viewer-entry-points, skeleton-shapes, team-live.
 - PROTO-257 v0.84.0 deployed to app.parfocal.eu in run 46950291858 with the fixed deploy script, which found and approved its own run. Cost TODO. Not yet checked on the deployed app.
