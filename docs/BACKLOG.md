@@ -6411,13 +6411,13 @@ Since [ADR 0450](adr/0450-cases-become-plain-folders-and-everything-clinical-is-
 - [ ] ADAPT-031 · Object paths and exports name the folder
   The grammar of [ADR 0071](adr/0071-object-id-grammar.md) (object ID grammar) keeps its four segments, and only the words change: `LOOSE_CASE` and `ObjectPath.case` in `parfocal_common.object_ids`, the error "A path is project/case/slide/object", `path_parts` in `reviewed_export.py` and its callers in `annotation_exports.py`, `training_exports.py`, `evaluation_exports.py` and `ai_changes.py`, the path parse in `search.py`, `looseSlideCase` and `objectIdPath` in `packages/ui/src/lib/object-id.ts`, the path built in `screens/viewer/use-viewer-state.tsx`, and `objectIds.full`, `fullObjectIdPattern` and `slideOf` in the fake scenario, whose pattern demands an `S26-` segment. Exported files do not change.
   Done when `packages/py-common/tests/test_object_ids.py`, `test_reviewed_export.py`, the export tests of the annotation, training and evaluation exports and `packages/ui/test/object-id.test.ts` pass with paths such as `P01/Batch 1/A1/T3` and `P01/~/A1/T3`, and a test compares a GeoJSON export and a dataset version made before and after the task and finds them equal byte for byte.
-  Depends on ADAPT-026 (the folder API and the project page).
+  Depends on ADAPT-014 (shared code moves out). It was moved ahead of the folder tasks on 2026-12-03, because only names inside the code change.
   Size: S.
 
 - [ ] ADAPT-032 · The permission and service scope `create-cases` becomes `edit-projects`
   `create-cases` guards about 40 operations, most of them about projects, tasks, the taxonomy and forms, and is a service account scope stored in `service_accounts.scopes` behind a check. Rename the permission, the `ServiceScope` value and `require` uses to `edit-projects` ("Create projects and folders, edit their details"), and reword `see-slides` ("See projects, folders and slides") and `move-slides` ("Move a slide between folders"). One revision rewrites stored scopes and the check in the platform scope, as `docs/knowledge/database.md` asks of a data migration. The admin role table, the generated `permission-matrix.generated.ts` and the token scopes in `screens/admin/tokens-model.ts` follow, with `docs/reference/permissions.md` and the scopes named in `docs/knowledge/pilot-onboarding.md`. At most one migration task runs at a time, so this one does not run beside another task with a revision.
   Done when the permission matrix test and the web permission matrix test pass with the new name, an API test shows a service account whose stored scope was `create-cases` working after the upgrade, `test_migrations.py` passes, and the OpenAPI file has no `create-cases`.
-  Depends on ADAPT-026 (the folder API and the project page).
+  Depends on ADAPT-014 (shared code moves out). It was moved ahead of the folder tasks on 2026-12-03, because the rename needs no folder, so the words about cases in the three descriptions stay until ADAPT-026 rewords them.
   Size: M.
 
 - [ ] ADAPT-033 · Seeds, guides and the study use folders
