@@ -1074,11 +1074,6 @@ msgstr ""
 msgid "{0} matching slide{1}"
 msgstr ""
 
-#. placeholder {0}: entry.minutes
-#: src/screens/kpi/task-timing-panel.tsx
-msgid "{0} min"
-msgstr ""
-
 #. placeholder {0}: cut.mm
 #. placeholder {0}: formatMm(deposit.sizeMm)
 #. placeholder {0}: mm.toFixed(2)
@@ -3929,6 +3924,10 @@ msgstr ""
 msgid "AI cells inside the areas you draw"
 msgstr ""
 
+#: src/screens/kpi/corrections-card.tsx
+msgid "AI corrections per hundred nuclei"
+msgstr ""
+
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "AI is checked least sure first, and experts draw what it missed."
 msgstr ""
@@ -6624,10 +6623,6 @@ msgstr ""
 
 #: src/screens/developer/developer-screen.tsx
 msgid "Corner"
-msgstr ""
-
-#: src/screens/kpi/corrections-card.tsx
-msgid "Corrections per hundred nuclei"
 msgstr ""
 
 #: src/screens/onboarding/sign-up-screen.tsx
@@ -9500,6 +9495,10 @@ msgstr ""
 msgid "How it runs. Set the order of the objects, the due date and what reviewers see first."
 msgstr ""
 
+#: src/screens/kpi/task-timing-panel.tsx
+msgid "How long the work takes"
+msgstr ""
+
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "How many AI cells each slide checks. The sample is the same for every expert."
 msgstr ""
@@ -10318,10 +10317,6 @@ msgstr ""
 
 #: src/screens/project/tasks-tab.tsx
 msgid "Kind: review"
-msgstr ""
-
-#: src/screens/kpi/task-timing-panel.tsx
-msgid "Kit target"
 msgstr ""
 
 #: ../../packages/ui/src/components/command-palette.tsx
@@ -11306,7 +11301,7 @@ msgid "Median time"
 msgstr ""
 
 #: src/screens/kpi/task-timing-panel.tsx
-msgid "Median time per area visit"
+msgid "Median time spent in each part of the app on one visit."
 msgstr ""
 
 #: src/study/study-results-panel.tsx
@@ -12051,6 +12046,10 @@ msgstr ""
 msgid "No archived projects"
 msgstr ""
 
+#: src/screens/kpi/task-timing-panel.tsx
+msgid "No area visits recorded yet."
+msgstr ""
+
 #: src/screens/project/case-slides-editor.tsx
 msgid "No block"
 msgstr ""
@@ -12091,6 +12090,10 @@ msgstr ""
 
 #: ../../packages/ui/src/components/viewer-notices.tsx
 msgid "no connection"
+msgstr ""
+
+#: src/screens/kpi/task-timing-panel.tsx
+msgid "No data yet"
 msgstr ""
 
 #: src/screens/shared-report/shared-report-screen.tsx
@@ -12160,10 +12163,6 @@ msgstr ""
 
 #: ../../packages/ui/src/components/shortcut-editor.tsx
 msgid "no key"
-msgstr ""
-
-#: src/screens/kpi/task-timing-panel.tsx
-msgid "No kit target yet"
 msgstr ""
 
 #: src/screens/evaluation/share-links.tsx
@@ -12403,6 +12402,10 @@ msgstr ""
 msgid "No study templates"
 msgstr ""
 
+#: src/screens/kpi/task-timing-panel.tsx
+msgid "No target set"
+msgstr ""
+
 #: src/screens/project/tasks-tab.tsx
 msgid "No task matches these filters"
 msgstr ""
@@ -12602,10 +12605,6 @@ msgstr ""
 
 #: src/screens/my-work/all-slides-tab.tsx
 msgid "Not in a review task"
-msgstr ""
-
-#: src/screens/kpi/task-timing-panel.tsx
-msgid "Not judged"
 msgstr ""
 
 #: ../../packages/ui/src/components/review-popovers.tsx
@@ -18497,7 +18496,6 @@ msgstr ""
 
 #: src/screens/admin/people.tsx
 #: src/screens/admin/sections.tsx
-#: src/screens/kpi/task-timing-panel.tsx
 #: src/screens/my-work/all-slides-tab.tsx
 #: src/screens/my-work/assigned-tab.tsx
 #: src/screens/project/tasks-tab.tsx
@@ -18900,6 +18898,7 @@ msgstr ""
 
 #: ../../packages/ui/src/components/icon.tsx
 #: src/screens/admin/api-section.tsx
+#: src/screens/kpi/task-timing-panel.tsx
 msgid "Target"
 msgstr ""
 
@@ -19602,6 +19601,10 @@ msgstr ""
 
 #: src/app-tour/tour-chapters.ts
 msgid "The magnification bar zooms the slide. Whole slide fits it to the window and the numbers jump to a power such as 10x or 40x."
+msgstr ""
+
+#: src/screens/kpi/task-timing-panel.tsx
+msgid "The median is the typical time. The slowest tenth shows how long the slow cases take."
 msgstr ""
 
 #: src/screens/admin/workspace-settings.tsx
@@ -20867,6 +20870,10 @@ msgstr ""
 
 #: ../../packages/ui/src/components/review-popovers.tsx
 msgid "Time left"
+msgstr ""
+
+#: src/screens/kpi/task-timing-panel.tsx
+msgid "Time per area visit"
 msgstr ""
 
 #: src/study/study-results-panel.tsx

@@ -1076,11 +1076,6 @@ msgstr "{0} matches your email · {1} members · {2} projects"
 msgid "{0} matching slide{1}"
 msgstr "{0} matching slide{1}"
 
-#. placeholder {0}: entry.minutes
-#: src/screens/kpi/task-timing-panel.tsx
-msgid "{0} min"
-msgstr "{0} min"
-
 #. placeholder {0}: cut.mm
 #. placeholder {0}: formatMm(deposit.sizeMm)
 #. placeholder {0}: mm.toFixed(2)
@@ -3931,6 +3926,10 @@ msgstr "AI and reviewer agree"
 msgid "AI cells inside the areas you draw"
 msgstr "AI cells inside the areas you draw"
 
+#: src/screens/kpi/corrections-card.tsx
+msgid "AI corrections per hundred nuclei"
+msgstr "AI corrections per hundred nuclei"
+
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "AI is checked least sure first, and experts draw what it missed."
 msgstr "AI is checked least sure first, and experts draw what it missed."
@@ -6627,10 +6626,6 @@ msgstr "Copying. The slide keeps its ID, reviews and annotations."
 #: src/screens/developer/developer-screen.tsx
 msgid "Corner"
 msgstr "Corner"
-
-#: src/screens/kpi/corrections-card.tsx
-msgid "Corrections per hundred nuclei"
-msgstr "Corrections per hundred nuclei"
 
 #: src/screens/onboarding/sign-up-screen.tsx
 msgid "Could not check the code."
@@ -9505,6 +9500,10 @@ msgstr "How it runs"
 msgid "How it runs. Set the order of the objects, the due date and what reviewers see first."
 msgstr "How it runs. Set the order of the objects, the due date and what reviewers see first."
 
+#: src/screens/kpi/task-timing-panel.tsx
+msgid "How long the work takes"
+msgstr "How long the work takes"
+
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "How many AI cells each slide checks. The sample is the same for every expert."
 msgstr "How many AI cells each slide checks. The sample is the same for every expert."
@@ -10324,10 +10323,6 @@ msgstr "Kind: annotate"
 #: src/screens/project/tasks-tab.tsx
 msgid "Kind: review"
 msgstr "Kind: review"
-
-#: src/screens/kpi/task-timing-panel.tsx
-msgid "Kit target"
-msgstr "Kit target"
 
 #: ../../packages/ui/src/components/command-palette.tsx
 msgid "Lab"
@@ -11311,8 +11306,8 @@ msgid "Median time"
 msgstr "Median time"
 
 #: src/screens/kpi/task-timing-panel.tsx
-msgid "Median time per area visit"
-msgstr "Median time per area visit"
+msgid "Median time spent in each part of the app on one visit."
+msgstr "Median time spent in each part of the app on one visit."
 
 #: src/study/study-results-panel.tsx
 msgid "Median time to first action"
@@ -12056,6 +12051,10 @@ msgstr "No answers yet. The split fills in as reviews come in."
 msgid "No archived projects"
 msgstr "No archived projects"
 
+#: src/screens/kpi/task-timing-panel.tsx
+msgid "No area visits recorded yet."
+msgstr "No area visits recorded yet."
+
 #: src/screens/project/case-slides-editor.tsx
 msgid "No block"
 msgstr "No block"
@@ -12097,6 +12096,10 @@ msgstr "No comments yet. Write the first one below."
 #: ../../packages/ui/src/components/viewer-notices.tsx
 msgid "no connection"
 msgstr "no connection"
+
+#: src/screens/kpi/task-timing-panel.tsx
+msgid "No data yet"
+msgstr "No data yet"
 
 #: src/screens/shared-report/shared-report-screen.tsx
 msgid "No decisions yet."
@@ -12166,10 +12169,6 @@ msgstr "No incoming webhooks"
 #: ../../packages/ui/src/components/shortcut-editor.tsx
 msgid "no key"
 msgstr "no key"
-
-#: src/screens/kpi/task-timing-panel.tsx
-msgid "No kit target yet"
-msgstr "No kit target yet"
 
 #: src/screens/evaluation/share-links.tsx
 msgid "No links yet."
@@ -12408,6 +12407,10 @@ msgstr "No slides yet"
 msgid "No study templates"
 msgstr "No study templates"
 
+#: src/screens/kpi/task-timing-panel.tsx
+msgid "No target set"
+msgstr "No target set"
+
 #: src/screens/project/tasks-tab.tsx
 msgid "No task matches these filters"
 msgstr "No task matches these filters"
@@ -12608,10 +12611,6 @@ msgstr "Not entered"
 #: src/screens/my-work/all-slides-tab.tsx
 msgid "Not in a review task"
 msgstr "Not in a review task"
-
-#: src/screens/kpi/task-timing-panel.tsx
-msgid "Not judged"
-msgstr "Not judged"
 
 #: ../../packages/ui/src/components/review-popovers.tsx
 msgid "Not known"
@@ -18506,7 +18505,6 @@ msgstr "State"
 
 #: src/screens/admin/people.tsx
 #: src/screens/admin/sections.tsx
-#: src/screens/kpi/task-timing-panel.tsx
 #: src/screens/my-work/all-slides-tab.tsx
 #: src/screens/my-work/assigned-tab.tsx
 #: src/screens/project/tasks-tab.tsx
@@ -18909,6 +18907,7 @@ msgstr "Taps {0}, holds {1}, whole slide"
 
 #: ../../packages/ui/src/components/icon.tsx
 #: src/screens/admin/api-section.tsx
+#: src/screens/kpi/task-timing-panel.tsx
 msgid "Target"
 msgstr "Target"
 
@@ -19612,6 +19611,10 @@ msgstr ""
 #: src/app-tour/tour-chapters.ts
 msgid "The magnification bar zooms the slide. Whole slide fits it to the window and the numbers jump to a power such as 10x or 40x."
 msgstr "The magnification bar zooms the slide. Whole slide fits it to the window and the numbers jump to a power such as 10x or 40x."
+
+#: src/screens/kpi/task-timing-panel.tsx
+msgid "The median is the typical time. The slowest tenth shows how long the slow cases take."
+msgstr "The median is the typical time. The slowest tenth shows how long the slow cases take."
 
 #: src/screens/admin/workspace-settings.tsx
 msgid "The model behind Best, Good and Fast when someone asks for an outline, tumor regions or cell types."
@@ -20877,6 +20880,10 @@ msgstr "Time and cost are not known yet."
 #: ../../packages/ui/src/components/review-popovers.tsx
 msgid "Time left"
 msgstr "Time left"
+
+#: src/screens/kpi/task-timing-panel.tsx
+msgid "Time per area visit"
+msgstr "Time per area visit"
 
 #: src/study/study-results-panel.tsx
 msgid "Time to first action"

@@ -112,5 +112,7 @@ export function areaMedians(events: readonly KpiEvent[]): { area: string; minute
 export function formatKpiValue(value: number | null, unit: Kpi["unit"]): string {
   if (value === null) return "No data";
   if (unit === "percent") return `${value}%`;
+  if (unit === "minutes" && value === 0) return "under 6 s";
+  if (unit === "minutes" && value < 1) return `${Math.round(value * 60)} s`;
   return `${value} ${unit === "minutes" ? "min" : "s"}`;
 }

@@ -4,6 +4,8 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-02
 
+- PROTO-258 Timing tab reworked: one panel for the measures with an icon per measure, median first and bold, slowest tenth and samples dimmer, a Target column that shows On target or Over target only when judged, measures with data listed first and empty ones as No data yet. Area visit times and AI corrections sit side by side in two panels with thin neutral bars. Times under a minute now read in seconds (0.1 min becomes 6 s).
+- PROTO-258 Owner asked 2026-12-02: the Team Timing tab's table looks bad and is hard to read (mono No data cells, Not judged everywhere, cramped headings, a lone reports row, a full-width bar). Rework it to be readable.
 - PROTO-256 admin Overview Recent activity now shows the six newest events, newest first (the API lists the period oldest first, so the card used to show every event of the day from the oldest), via recentActivity in audit-model.ts with a unit test and an ordering spec. The Audit log link keeps the full list
 - PROTO-256 owner asked 2026-12-02 for the admin Overview Recent activity list to show fewer events, because it is too long to scroll
 - PROTO-256 Home quick actions now use auto-fill columns with a 9rem minimum, which fits all five in one row at a 1470px window (grid 826px, cards 157px, titles on one line) and wraps to two rows at 1200px

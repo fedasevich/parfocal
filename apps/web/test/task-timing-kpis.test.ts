@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { computeKpis, estimateErrors, type KpiEvent } from "../src/screens/kpi/kpi-model.ts";
+import {
+  computeKpis,
+  estimateErrors,
+  formatKpiValue,
+  type KpiEvent,
+} from "../src/screens/kpi/kpi-model.ts";
 import { eventSink } from "../src/telemetry/events.ts";
 import { createTaskTimer } from "../src/telemetry/task-timer.ts";
 
@@ -111,4 +116,13 @@ test("estimate error is the share the actual time is off by", () => {
     },
   ]);
   assert.deepEqual(errors, [20]);
+});
+
+test("short times read in seconds instead of a fraction of a minute", () => {
+  assert.equal(formatKpiValue(0, "minutes"), "under 6 s");
+  assert.equal(formatKpiValue(0.1, "minutes"), "6 s");
+  assert.equal(formatKpiValue(0.6, "minutes"), "36 s");
+  assert.equal(formatKpiValue(15, "minutes"), "15 min");
+  assert.equal(formatKpiValue(null, "minutes"), "No data");
+  assert.equal(formatKpiValue(35, "percent"), "35%");
 });

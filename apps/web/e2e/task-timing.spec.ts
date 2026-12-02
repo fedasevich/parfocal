@@ -17,8 +17,8 @@ test(
     await page.goto("/kpi");
     await expect(page.getByTestId("kpi-source")).toHaveAttribute("data-source", "recorded");
     const review = page.getByTestId("kpi-review");
-    await expect(review.getByRole("cell").nth(1)).not.toHaveText("0");
-    await expect(review.getByRole("cell").nth(2)).not.toHaveText("No data");
-    await expect(page.getByTestId("kpi-cell").getByRole("cell").nth(2)).not.toHaveText("No data");
+    await expect(review.getByTestId("kpi-review-samples")).not.toHaveText("0");
+    await expect(review.getByTestId("kpi-review-median")).not.toHaveText("No data yet");
+    await expect(page.getByTestId("kpi-cell-median")).not.toHaveText("No data yet");
   },
 );
