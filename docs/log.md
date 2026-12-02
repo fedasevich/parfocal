@@ -2,6 +2,10 @@
 
 Newest entries on top. One line per piece of work, naming the backlog ID where there is one and linking the result. This file is append-only.
 
+## 2026-12-03
+
+- PROTO-258 Deployed v0.90.1 (Dataset filters and result as one aligned surface) and v0.91.0 (Assigned by me removed, All slides reviews summed up by task) to app.parfocal.eu. Cost TODO.
+
 ## 2026-12-02
 
 - PROTO-258 Removed My work's Assigned by me tab (assigned-tab, assigned-rows, tour step retargeted to the project Review tasks tab, walkthrough step moved to Team); ?tab=assigned and Team done redirects now land on /my-work. The useListTasksAssignedByMe hook and /api/me/assigned-tasks endpoint are now unused by My work (still used by the app tour routes), removing the endpoint is a separate backend change. All slides Reviewers cell now shows an avatar stack plus 'N of M reviews submitted · K tasks' that opens a by-task popover (one task and up to 2 reviews stays inline). Fake slide A1 got two RT-15 reviews to cover it.
