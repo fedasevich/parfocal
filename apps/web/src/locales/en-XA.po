@@ -1361,11 +1361,6 @@ msgstr ""
 msgid "{0} or a read-only link"
 msgstr ""
 
-#. placeholder {0}: formatKpiValue(kpi.target.limit, kpi.unit)
-#: src/screens/kpi/task-timing-panel.tsx
-msgid "{0} or less"
-msgstr ""
-
 #. placeholder {0}: scattered.length
 #: ../../packages/ui/src/components/findings-panel.tsx
 msgid "{0} outside every zone"
@@ -11231,7 +11226,6 @@ msgid "Mean κ {0} · Fleiss κ {1} · cells agreed between reviewers {2}"
 msgstr ""
 
 #: src/screens/evaluation/report-pages.tsx
-#: src/screens/kpi/task-timing-panel.tsx
 #: src/shell/palette-labels.tsx
 #: src/study/study-results-panel.tsx
 msgid "Measure"
@@ -11288,8 +11282,15 @@ msgstr ""
 msgid "Measuring"
 msgstr ""
 
+#. placeholder {0}: formatKpiValue(kpi.median, kpi.unit)
+#. placeholder {1}: formatKpiValue(kpi.slowest, kpi.unit)
 #: src/screens/kpi/task-timing-panel.tsx
-msgid "Median"
+msgid "Median {0}, slowest tenth {1}"
+msgstr ""
+
+#. placeholder {0}: kpi.samples
+#: src/screens/kpi/task-timing-panel.tsx
+msgid "median of <0>{0}</0>"
 msgstr ""
 
 #: src/study/study-screen.tsx
@@ -11298,10 +11299,6 @@ msgstr ""
 
 #: src/study/study-results-panel.tsx
 msgid "Median time"
-msgstr ""
-
-#: src/screens/kpi/task-timing-panel.tsx
-msgid "Median time spent in each part of the app on one visit."
 msgstr ""
 
 #: src/study/study-results-panel.tsx
@@ -12092,10 +12089,6 @@ msgstr ""
 msgid "no connection"
 msgstr ""
 
-#: src/screens/kpi/task-timing-panel.tsx
-msgid "No data yet"
-msgstr ""
-
 #: src/screens/shared-report/shared-report-screen.tsx
 msgid "No decisions yet."
 msgstr ""
@@ -12614,6 +12607,10 @@ msgstr ""
 #: src/screens/upload/files-step.tsx
 #: src/screens/upload/live-wizard.tsx
 msgid "Not matched yet"
+msgstr ""
+
+#: src/screens/kpi/task-timing-panel.tsx
+msgid "Not measured yet"
 msgstr ""
 
 #: src/help/tour-host.tsx
@@ -16501,10 +16498,6 @@ msgstr ""
 msgid "Sampled cells"
 msgstr ""
 
-#: src/screens/kpi/task-timing-panel.tsx
-msgid "Samples"
-msgstr ""
-
 #: ../../packages/ui/src/components/display-panel.tsx
 #: src/results/add-result-set.tsx
 #: src/results/painted-map-layer.tsx
@@ -18101,8 +18094,9 @@ msgstr ""
 msgid "Slower"
 msgstr ""
 
+#. placeholder {0}: formatKpiValue(kpi.slowest, kpi.unit)
 #: src/screens/kpi/task-timing-panel.tsx
-msgid "Slowest tenth"
+msgid "Slowest tenth {0}"
 msgstr ""
 
 #: ../../packages/ui/src/components/report-editor.tsx
@@ -18898,8 +18892,12 @@ msgstr ""
 
 #: ../../packages/ui/src/components/icon.tsx
 #: src/screens/admin/api-section.tsx
-#: src/screens/kpi/task-timing-panel.tsx
 msgid "Target"
+msgstr ""
+
+#. placeholder {0}: formatKpiValue(kpi.target.limit, kpi.unit)
+#: src/screens/kpi/task-timing-panel.tsx
+msgid "Target {0} or less"
 msgstr ""
 
 #: ../../packages/ui/src/components/review-popovers.tsx
@@ -19456,6 +19454,10 @@ msgstr ""
 msgid "The Display tab changes how the slide looks, such as the AI layer, the colours of the classes and the outline style. It never changes the data."
 msgstr ""
 
+#: src/screens/kpi/task-timing-panel.tsx
+msgid "The dot is the typical time, the band runs to the slowest tenth and the tick is the target."
+msgstr ""
+
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "The doubtful cells are seen first, while experts are fresh."
 msgstr ""
@@ -19601,10 +19603,6 @@ msgstr ""
 
 #: src/app-tour/tour-chapters.ts
 msgid "The magnification bar zooms the slide. Whole slide fits it to the window and the numbers jump to a power such as 10x or 40x."
-msgstr ""
-
-#: src/screens/kpi/task-timing-panel.tsx
-msgid "The median is the typical time. The slowest tenth shows how long the slow cases take."
 msgstr ""
 
 #: src/screens/admin/workspace-settings.tsx
@@ -21355,6 +21353,10 @@ msgstr ""
 #. placeholder {1}: typed.percent
 #: src/annotations/smart-typing.tsx
 msgid "typer said {0} {1}%"
+msgstr ""
+
+#: src/screens/kpi/task-timing-panel.tsx
+msgid "Typical time spent in each part of the app on one visit."
 msgstr ""
 
 #. placeholder {0}: typing.count
