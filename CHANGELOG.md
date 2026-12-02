@@ -2,6 +2,29 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.84.0 (2026-12-02)
+
+### Features
+
+- PILOT-010: Study tasks end by themselves, with places to find and a task done card
+- PROTO-257: Show the Dataset page as numbered steps with a live preview
+
+### Fixes
+
+- PROTO-256: Find deploy runs without the lagging filtered run list
+- PROTO-256: Keep progress counts, due dates and short labels on one line
+
+### Docs
+
+- PROTO-256: Log the v0.83.0 deploy and the deployed check
+- PILOT-010: Log the study flow merge
+- PROTO-258: Apply decisions 186, 189 and 192 and add the Team people task
+- PROTO-257: Log the deploy request
+
+### Other
+
+- PILOT-010: Rebaseline the first page budget after the study flow fixes
+
 ## v0.83.0 (2026-12-02)
 
 ### Features
