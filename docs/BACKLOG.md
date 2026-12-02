@@ -6306,7 +6306,7 @@ Since [ADR 0450](adr/0450-cases-become-plain-folders-and-everything-clinical-is-
   Depends on ADAPT-012.
   Size: M.
 
-- [ ] ADAPT-014 · Shared code moves out of the clinical report folder and the case modules
+- [x] ADAPT-014 · Shared code moves out of the clinical report folder and the case modules
   Code that other features use lives in files that are about to be deleted. In the web app, `ReasonModal`, `useSignature` and `closeOn` from `apps/web/src/screens/clinical-report/modals.tsx` serve the sign-off screen, the annotate task panel and the send modal of the disagreement queue, and `readerZone` from `pdf-link.ts` serves the evaluation PDF overlay and `download-export.ts`. In the API, `keyring_of` in `cases.py` is imported by 12 other modules, and `require_owner` and `privacy_of` in `case_creation.py` by 7. Move each to a neutral home with no change in behaviour.
   Done when no file outside `apps/web/src/screens/clinical-report` imports from that folder, no API module outside the case and clinical modules imports from `cases.py` or `case_creation.py` apart from the routers in `app.py`, and the existing unit, API and browser tests pass without edits to their assertions.
   Depends on ADAPT-012.

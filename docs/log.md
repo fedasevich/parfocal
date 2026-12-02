@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-03
 
+- ADAPT-014 (shared code moves out of the clinical report folder and the case modules) ReasonModal, useSignature and closeOn moved to apps/web/src/screens/small-modals.tsx with fieldId and linkButton, readerZone to apps/web/src/clock.ts, keyring_of to context.py and require_owner and privacy_of to projects.py, with no change in behaviour. audit_trail.py keeps its own identical keyring_of. First task of the run from OpenCode on Opus, branch agent/adapt-014.
 - Owner asked 2026-12-03 for a third fast agent and then to spend 65 dollars in 18 minutes, so the ADAPT run starts ADAPT-013 (tests default to a de-identified project), ADAPT-031 (object paths name the folder) and ADAPT-032 (create-cases becomes edit-projects) at once on fast Opus, with the last two moved ahead of the folder tasks in the backlog, and read-only scouts that write file lists for the removal tasks to ../parfocal-wt/scout.
 - Owner asked 2026-12-03 to run the ADAPT agents on the fast Opus model (anthropic/claude-opus-5-5-fast at medium effort, twice the price per token) to finish sooner. The two running agents, ADAPT-014 (shared code moves out) and ADAPT-015 (guides drop the clinical lane), got the switch as a follow-up, and every later agent of the run starts on it.
 - PILOT-010 Owner 2026-12-03: fix the whole batch of walk findings after the 5-hour limit resets at 02:10, starting with the unsaved P-TEST session, then PROTO-259 (button spinners) and PROTO-260 (optimistic decisions).
