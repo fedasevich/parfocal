@@ -64,12 +64,6 @@ def draft(lab: Lab, **changes: Any) -> dict[str, Any]:
     body: dict[str, Any] = {
         "project_id": str(lab.clinical),
         "label": f"S26-{uuid.uuid4().hex[:6].upper()}",
-        "patient": {
-            "name": "Eva Testová",
-            "mrn": f"MRN-{uuid.uuid4().hex[:8]}",
-            "birth_date": "1970-01-02",
-            "sex": "female",
-        },
         "specimens": [
             {
                 "letter": "A",
@@ -88,15 +82,13 @@ def create(api: ApiAs, who: MemberPrincipal, body: dict[str, Any], key: str | No
     return api(who).post(CASES, json=body, headers=headers)
 
 
-def test_a_researcher_creates_a_case_with_a_new_patient_in_a_clinical_project(
-    api: ApiAs, database: str
-) -> None:
+def test_a_researcher_creates_a_case_with_specimens_and_blocks(api: ApiAs, database: str) -> None:
     lab = make_lab(database)
     response = create(api, lab.people["researcher"], draft(lab))
     assert response.status_code == 201, response.text
     case = response.json()
     assert (case["project_id"], case["source"]) == (str(lab.clinical), "manual")
-    assert (case["patient"]["name"], case["patient"]["sex"]) == ("Eva Testová", "female")
+    assert {"patient", "clinical_note"}.isdisjoint(case)
     assert [s["letter"] for s in case["specimens"]] == ["A", "B"]
     first_block = case["specimens"][0]["blocks"][0]
     assert (first_block["stains"], first_block["levels"]) == (["H&E", "CK"], 3)
@@ -108,7 +100,7 @@ def test_a_researcher_creates_a_case_with_a_new_patient_in_a_clinical_project(
     assert details == [
         (
             "case.created",
-            '{"new_patient":true,"privacy_mode":"clinical","source":"manual","specimens":2}',
+            '{"privacy_mode":"clinical","source":"manual","specimens":2}',
         )
     ]
 
@@ -116,11 +108,11 @@ def test_a_researcher_creates_a_case_with_a_new_patient_in_a_clinical_project(
 def test_a_case_without_a_patient_works_in_both_privacy_modes(api: ApiAs, database: str) -> None:
     lab = make_lab(database)
     for project in (lab.clinical, lab.de_identified):
-        response = create(
-            api, lab.people["researcher"], draft(lab, project_id=str(project), patient=None)
-        )
+        response = create(api, lab.people["researcher"], draft(lab, project_id=str(project)))
         assert response.status_code == 201, response.text
-        assert (response.json()["project_id"], response.json()["patient"]) == (str(project), None)
+        case = response.json()
+        assert case["project_id"] == str(project)
+        assert {"patient", "clinical_note"}.isdisjoint(case)
 
 
 def test_a_case_names_who_requested_it_in_both_privacy_modes(api: ApiAs, database: str) -> None:
@@ -130,7 +122,7 @@ def test_a_case_names_who_requested_it_in_both_privacy_modes(api: ApiAs, databas
         made = create(
             api,
             researcher,
-            draft(lab, project_id=str(project), patient=None, requested_by="  Dr. Fake One  "),
+            draft(lab, project_id=str(project), requested_by="  Dr. Fake One  "),
         )
         assert made.status_code == 201, made.text
         case_id = made.json()["id"]
@@ -149,24 +141,12 @@ def test_a_case_names_who_requested_it_in_both_privacy_modes(api: ApiAs, databas
             "AND action = 'case.requested-by-changed' ORDER BY occurred_at",
         )
         assert audit == [('{"cleared":false}',), ('{"cleared":true}',)]
-    plain = create(api, researcher, draft(lab, patient=None)).json()
+    plain = create(api, researcher, draft(lab)).json()
     assert plain["requested_by"] is None
     too_long = api(researcher).put(
         f"/api/cases/{plain['id']}/requested-by", json={"requested_by": "x" * 201}
     )
     assert too_long.status_code == 422
-
-
-def test_a_de_identified_project_refuses_patient_data(api: ApiAs, database: str) -> None:
-    lab = make_lab(database)
-    existing = create(api, lab.people["researcher"], draft(lab)).json()["patient"]["id"]
-    for patient in ({"patient": {"name": "Hidden"}}, {"patient": None, "patient_id": existing}):
-        response = create(
-            api, lab.people["researcher"], draft(lab, project_id=str(lab.de_identified), **patient)
-        )
-        assert (response.status_code, response.json()["code"]) == (400, "de-identified-project")
-    count = owner(database, f"SELECT count(*) FROM cases WHERE project_id = '{lab.de_identified}'")
-    assert count == [(0,)]
 
 
 def test_a_case_needs_only_a_project_and_an_id(api: ApiAs, database: str) -> None:
@@ -175,13 +155,12 @@ def test_a_case_needs_only_a_project_and_an_id(api: ApiAs, database: str) -> Non
     response = create(api, lab.people["researcher"], body)
     assert response.status_code == 201, response.text
     case = response.json()
-    assert (case["label"], case["patient"], case["specimens"], case["slides"]) == (
+    assert (case["label"], case["specimens"], case["slides"]) == (
         "tcga-0042",
-        None,
         [],
         [],
     )
-    assert {"is_draft", "service"}.isdisjoint(case)
+    assert {"is_draft", "service", "patient", "clinical_note"}.isdisjoint(case)
 
 
 def test_a_tilde_cannot_be_a_case_label(api: ApiAs, database: str) -> None:
@@ -198,21 +177,6 @@ def test_a_case_needs_a_project_of_this_workspace(api: ApiAs, database: str) -> 
     for project in (other.clinical, uuid.uuid4()):
         response = create(api, lab.people["researcher"], draft(lab, project_id=str(project)))
         assert response.status_code == 404
-
-
-def test_a_case_for_an_existing_patient(api: ApiAs, database: str) -> None:
-    lab = make_lab(database)
-    first = create(api, lab.people["colleague"], draft(lab)).json()
-    body = draft(lab, patient=None, patient_id=first["patient"]["id"])
-    second = create(api, lab.people["colleague"], body).json()
-    assert second["patient"]["id"] == first["patient"]["id"]
-    missing = create(
-        api, lab.people["colleague"], draft(lab, patient=None, patient_id=str(uuid.uuid4()))
-    )
-    assert missing.status_code == 404
-    same_mrn = draft(lab, patient={"name": "Someone", "mrn": first["patient"]["mrn"].lower()})
-    duplicate = create(api, lab.people["colleague"], same_mrn)
-    assert (duplicate.status_code, duplicate.json()["code"]) == (409, "patient-exists")
 
 
 def test_repeating_a_request_returns_the_same_case(api: ApiAs, database: str) -> None:
@@ -254,7 +218,7 @@ def test_a_case_id_is_unique_within_its_project(api: ApiAs, database: str) -> No
     elsewhere = create(
         api,
         lab.people["colleague"],
-        draft(lab, label="Batch 7 / 12", project_id=str(lab.de_identified), patient=None),
+        draft(lab, label="Batch 7 / 12", project_id=str(lab.de_identified)),
     )
     assert elsewhere.status_code == 201, elsewhere.text
 
@@ -262,7 +226,6 @@ def test_a_case_id_is_unique_within_its_project(api: ApiAs, database: str) -> No
 @pytest.mark.parametrize(
     "changes",
     [
-        {"patient_id": str(uuid.uuid4())},
         {"project_id": None},
         {"specimens": [{"letter": "A"}, {"letter": "A"}]},
         {"specimens": [{"letter": "a"}]},

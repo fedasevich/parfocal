@@ -1,14 +1,17 @@
 import asyncio
 import time
+import uuid
 from collections.abc import Iterator
 
 import pytest
 from cryptography.exceptions import InvalidTag
-from db_support import APP_URL, OWNER_URL, migrated_database, query, with_database
-from test_identifiers import JANA, PETR, admit, make_tenant, master_key, read
+from db_support import APP_URL, migrated_database, with_database
+from test_identifiers import keys_of, master_key
 from test_startup import REQUIRED
+from workspace_support import make_tenant
 
 from parfocal_api.auth import SessionCipher
+from parfocal_api.identifiers import open_field, seal_field
 from parfocal_api.key_rotation import (
     KeyringStatus,
     RetireRefusedError,
@@ -30,13 +33,6 @@ def rotate(database: str, keyring: MasterKeyring, action: str) -> KeyringStatus:
     return asyncio.run(run(with_database(APP_URL, database), keyring, action))
 
 
-def ciphertexts(database: str) -> list[tuple[object, ...]]:
-    return query(
-        with_database(OWNER_URL, database),
-        "SELECT id, name_ciphertext, mrn_ciphertext FROM patients ORDER BY id",
-    )
-
-
 @pytest.mark.db
 def test_the_master_key_rotation_drill_keeps_every_tenant_readable(drill: str) -> None:
     old, new = master_key(), master_key()
@@ -44,9 +40,13 @@ def test_the_master_key_rotation_drill_keeps_every_tenant_readable(drill: str) -
     during = MasterKeyring.from_setting(f"m2:{new},m1:{old}")
     after = MasterKeyring.from_setting(f"m2:{new}")
     first, second = make_tenant(drill), make_tenant(drill)
-    (jana,) = admit(drill, first, JANA, keyring=before)
-    (petr,) = admit(drill, second, PETR, keyring=before)
-    stored = ciphertexts(drill)
+    row_a, row_b = uuid.uuid4(), uuid.uuid4()
+    first_sealed = seal_field(
+        keys_of(drill, first, keyring=before, ensure=True), "secrets", row_a, "token", "first"
+    )
+    second_sealed = seal_field(
+        keys_of(drill, second, keyring=before, ensure=True), "secrets", row_b, "token", "second"
+    )
 
     status = rotate(drill, during, "status")
     assert status.wrapped_by == {"m1": 4}
@@ -60,11 +60,16 @@ def test_the_master_key_rotation_drill_keeps_every_tenant_readable(drill: str) -
     check_retire(rotated, "m1")
     assert describe(rotated)[:2] == ["current m2", "listed m2, m1"]
 
-    assert read(drill, first, jana, keyring=after) == JANA
-    assert read(drill, second, petr, keyring=after) == PETR
-    assert ciphertexts(drill) == stored
+    assert (
+        open_field(keys_of(drill, first, keyring=after), "secrets", row_a, "token", first_sealed)
+        == "first"
+    )
+    assert (
+        open_field(keys_of(drill, second, keyring=after), "secrets", row_b, "token", second_sealed)
+        == "second"
+    )
     with pytest.raises(UnknownMasterKeyError):
-        read(drill, first, jana, keyring=before)
+        keys_of(drill, first, keyring=before)
 
 
 @pytest.mark.db
@@ -73,7 +78,7 @@ def test_the_rotation_command_refuses_to_retire_then_rewraps(
 ) -> None:
     old, new = master_key(), master_key()
     tenant = make_tenant(drill)
-    admit(drill, tenant, JANA, keyring=MasterKeyring.from_setting(f"m1:{old}"))
+    keys_of(drill, tenant, keyring=MasterKeyring.from_setting(f"m1:{old}"), ensure=True)
     for name, value in REQUIRED.items():
         monkeypatch.setenv(name, value)
     monkeypatch.setenv("DATABASE_URL", with_database(APP_URL, drill))
@@ -92,10 +97,16 @@ def test_dropping_the_old_key_before_the_rewrap_locks_the_tenant_out(database: s
     old, new = master_key(), master_key()
     before = MasterKeyring.from_setting(f"m1:{old}")
     tenant = make_tenant(database)
-    (jana,) = admit(database, tenant, JANA, keyring=before)
+    row_id = uuid.uuid4()
+    sealed = seal_field(
+        keys_of(database, tenant, keyring=before, ensure=True), "secrets", row_id, "token", "secret"
+    )
     with pytest.raises(UnknownMasterKeyError):
-        read(database, tenant, jana, keyring=MasterKeyring.from_setting(f"m2:{new}"))
-    assert read(database, tenant, jana, keyring=before) == JANA
+        keys_of(database, tenant, keyring=MasterKeyring.from_setting(f"m2:{new}"))
+    assert (
+        open_field(keys_of(database, tenant, keyring=before), "secrets", row_id, "token", sealed)
+        == "secret"
+    )
 
 
 def status(wrapped_by: dict[str, int], listed: tuple[str, ...] = ("m2", "m1")) -> KeyringStatus:

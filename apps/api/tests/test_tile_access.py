@@ -67,8 +67,6 @@ class Lab:
     slide: uuid.UUID
     bare: uuid.UUID
     unstored: uuid.UUID
-    patient: str
-    patients_slide: uuid.UUID
 
     def path(self, slide: uuid.UUID) -> str:
         return f"/api/slides/{slide}/tile-access"
@@ -118,14 +116,6 @@ def lab(database: str, storage: StorageLocation) -> Iterator[Lab]:
     with_store(lambda store: store.put_object(key, body, "application/json"))
     with api_as(database) as api:
         api.app.settings = api.app.settings.model_copy(update={"tile_token_key": SecretStr(SECRET)})
-        case = api(people["owner"]).post(
-            "/api/cases",
-            json={"project_id": str(project), "label": "C-1", "patient": {"name": "Jana Nováková"}},
-        )
-        assert case.status_code == 201, case.text
-        patients_slide = stored_slide(
-            database, workspace.tenant_id, project, "B1", uuid.UUID(case.json()["id"])
-        )
         yield Lab(
             api,
             workspace.tenant_id,
@@ -133,8 +123,6 @@ def lab(database: str, storage: StorageLocation) -> Iterator[Lab]:
             slide,
             bare,
             unstored,
-            case.json()["patient"]["id"],
-            patients_slide,
         )
 
 
@@ -313,17 +301,6 @@ def test_a_refused_token_records_no_open(database: str, lab: Lab) -> None:
     before = len(opens(database, lab, lab.slide))
     assert lab.api(lab.people["unassigned"]).get(lab.path(lab.slide)).status_code == 404
     assert len(opens(database, lab, lab.slide)) == before
-
-
-@pytest.mark.db
-def test_a_slide_open_shows_in_the_patients_audit_trail(lab: Lab) -> None:
-    mint(lab, "colleague", lab.patients_slide)
-    response = lab.api(lab.people["admin"]).get(
-        "/api/tenant/audit-events", params={"patient_id": lab.patient}
-    )
-    assert response.status_code == 200, response.text
-    opened = [event for event in response.json() if event["action"] == "slide.opened"]
-    assert [event["target_id"] for event in opened] == [str(lab.patients_slide)]
 
 
 def queries_of(response: Any) -> int:

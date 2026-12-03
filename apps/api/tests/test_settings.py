@@ -182,19 +182,17 @@ def test_a_locked_workspace_value_refuses_a_personal_one_and_is_audited(
     workspace = make_workspace(database, PEOPLE, admins={"admin"})
     people = workspace.people
     body = {
-        "values": {"patient_names": "initials", "decision_cutoff": 70},
-        "locked": ["patient_names"],
+        "values": {"decision_cutoff": 70},
+        "locked": ["decision_cutoff"],
     }
     assert api(people["researcher"]).put(WORKSPACE, json=body).status_code == 403
     saved = api(people["admin"]).put(WORKSPACE, json=body)
     assert saved.status_code == 200, saved.text
     assert saved.json() == {
-        "values": {"patient_names": "initials", "decision_cutoff": 70},
-        "locked": ["patient_names"],
+        "values": {"decision_cutoff": 70},
+        "locked": ["decision_cutoff"],
     }
-    refused = api(people["reviewer"]).put(ME, json={"values": {"patient_names": "full"}})
-    assert problem(refused) == (409, "setting-locked")
-    assert api(people["reviewer"]).get(ME).json()["lab"]["locked"] == ["patient_names"]
+    assert api(people["reviewer"]).get(ME).json()["lab"]["locked"] == ["decision_cutoff"]
     unknown_lock = api(people["admin"]).put(WORKSPACE, json={"values": {}, "locked": ["theme"]})
     assert problem(unknown_lock) == (400, "unknown-setting")
     personal_only = api(people["admin"]).put(WORKSPACE, json={"values": {"density": "compact"}})

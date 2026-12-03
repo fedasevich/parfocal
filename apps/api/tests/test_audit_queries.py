@@ -26,7 +26,6 @@ class History:
     people: dict[str, MemberPrincipal]
     project: str
     case: str
-    patient: str
     other_case: str
     started: datetime
 
@@ -48,10 +47,7 @@ def history(api: ApiAs, database: str) -> History:
     owner = api(people["owner"])
     project = owner.post("/api/projects", json={"name": "Audit", "privacy_mode": "clinical"})
     project_id = project.json()["id"]
-    case = owner.post(
-        "/api/cases",
-        json={"project_id": project_id, "label": "S26-1", "patient": {"name": "Eva Testová"}},
-    ).json()
+    case = owner.post("/api/cases", json={"project_id": project_id, "label": "S26-1"}).json()
     other = owner.post("/api/cases", json={"project_id": project_id, "label": "S26-2"}).json()
     granted = api(people["admin"]).post(
         f"/api/projects/{project_id}/emergency-access", json={"reason": REASON}
@@ -61,7 +57,7 @@ def history(api: ApiAs, database: str) -> History:
         f"/api/tenant/members/{people['reviewer'].user_id}/role", json={"role": "researcher"}
     )
     assert changed.status_code == 200, changed.text
-    return History(people, project_id, case["id"], case["patient"]["id"], other["id"], started)
+    return History(people, project_id, case["id"], other["id"], started)
 
 
 def actions(api: ApiAs, admin: MemberPrincipal, **filters: Any) -> list[str]:
@@ -80,10 +76,6 @@ def test_each_filter_narrows_the_trail(api: ApiAs, database: str) -> None:
     ]
     assert actions(api, admin, person=str(past.people["reviewer"].user_id)) == [
         "member.role-changed"
-    ]
-    assert actions(api, admin, patient_id=past.patient) == [
-        "case.created",
-        "project.emergency-access",
     ]
     assert actions(api, admin, case_id=past.other_case) == ["case.created"]
     assert actions(api, admin, project_id=past.project) == [
@@ -123,13 +115,13 @@ def signature_of(document: dict[str, Any]) -> bytes:
 def test_a_signed_export_verifies_and_matches_the_chain(api: ApiAs, database: str) -> None:
     past = history(api, database)
     admin = past.people["admin"]
-    response = api(admin).get(f"{EVENTS}/export", params={"patient_id": past.patient})
+    response = api(admin).get(f"{EVENTS}/export", params={"project_id": past.project})
     assert response.status_code == 200, response.text
     document = response.json()
     assert (document["format"], document["version"], document["filters"]) == (
         "parfocal-audit-export",
         1,
-        {"patient_id": past.patient},
+        {"project_id": past.project},
     )
     key = public_key(api, admin, document["signature"]["key_id"])
     key.verify(signature_of(document), signed_bytes(document))
@@ -144,7 +136,10 @@ def test_a_signed_export_verifies_and_matches_the_chain(api: ApiAs, database: st
     by_seq = {event.seq: event.hash for event in full}
     assert all(by_seq[event.seq] == event.hash for event in exported)
     marked = [(e["action"], e["emergency"], e["reason"]) for e in document["events"]]
-    assert marked == [("case.created", False, None), ("project.emergency-access", True, REASON)]
+    assert marked == [
+        ("project.created", False, None),
+        ("project.emergency-access", True, REASON),
+    ]
     assert document["chain_head"]["seq"] == max(by_seq) - 1
     assert actions(api, admin, action="audit.exported") == ["audit.exported"]
 

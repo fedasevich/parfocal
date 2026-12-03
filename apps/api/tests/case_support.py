@@ -1,12 +1,10 @@
 import uuid
 from dataclasses import dataclass
-from datetime import date
 
 from db_support import TEST_MASTER_KEYS
 from sqlalchemy import func, insert, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
-from parfocal_api.identifiers import PatientIdentity, add_patient, ensure_keys
 from parfocal_api.opinion_questions import DEFAULT_QUESTIONS, publish
 from parfocal_api.tables import PrivacyMode, blocks, cases, projects, slides, specimens
 from parfocal_common.envelope import MasterKeyring
@@ -19,7 +17,6 @@ TEST_KEYRING = MasterKeyring.from_setting(TEST_MASTER_KEYS)
 class SeededCase:
     project_id: uuid.UUID
     case_id: uuid.UUID
-    patient_id: uuid.UUID | None
     label: str
     specimen_ids: list[uuid.UUID]
     block_ids: list[uuid.UUID]
@@ -58,15 +55,6 @@ async def seed_case(
     privacy_mode: PrivacyMode = PrivacyMode.DE_IDENTIFIED,
 ) -> SeededCase:
     project_id = await seed_project(connection, tenant_id, privacy_mode)
-    patient_id = None
-    if privacy_mode == PrivacyMode.CLINICAL:
-        keys = await ensure_keys(connection, TEST_KEYRING, tenant_id)
-        patient_id = await add_patient(
-            connection,
-            keys,
-            project_id,
-            PatientIdentity("Eva Testová", f"MRN{uuid.uuid4().hex[:6]}", date(1970, 1, 2)),
-        )
     case_id = uuid.uuid4()
     label = f"S26-{uuid.uuid4().hex[:6].upper()}"
     await connection.execute(
@@ -74,7 +62,6 @@ async def seed_case(
             id=case_id,
             tenant_id=tenant_id,
             project_id=project_id,
-            patient_id=patient_id,
             label=label,
             source="manual",
         )
@@ -142,5 +129,5 @@ async def seed_case(
         ],
     )
     return SeededCase(
-        project_id, case_id, patient_id, label, specimen_ids, block_ids, slide_ids, loose_slide_id
+        project_id, case_id, label, specimen_ids, block_ids, slide_ids, loose_slide_id
     )

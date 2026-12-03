@@ -52,31 +52,24 @@ def test_the_scan_finds_a_seeded_name_in_any_form() -> None:
 
 
 @pytest.mark.db
-def test_patient_flows_leave_no_seeded_name_in_the_exported_logs(
+def test_case_flows_leave_no_seeded_name_in_the_exported_logs(
     api: ApiAs, database: str, exported: Path
 ) -> None:
     lab = make_lab(database)
     researcher = lab.people["researcher"]
     body = draft(lab)
-    body["patient"] |= {"name": SEEDED[0], "mrn": SEEDED_MRNS[0]}
     first = create(api, researcher, body)
     assert first.status_code == 201, first.text
     case_id = first.json()["id"]
-    again = create(api, researcher, draft(lab, patient={"name": SEEDED[3], "mrn": SEEDED_MRNS[0]}))
-    assert again.status_code >= 400
-    too_long = create(api, researcher, draft(lab, patient={"name": SEEDED[3] * 40}))
-    assert too_long.status_code >= 400
     as_researcher = api(researcher)
     assert as_researcher.get(f"/api/cases/{case_id}").status_code == 200
     assert as_researcher.get(f"/api/cases/{uuid.uuid4()}").status_code == 404
-    for scope in ("patients", "all"):
-        response = as_researcher.get("/api/search", params={"q": SEEDED[0], "scope": scope})
-        assert response.status_code == 200, response.text
+    response = as_researcher.get("/api/search", params={"q": SEEDED[0], "scope": "all"})
+    assert response.status_code == 200, response.text
     rows = [
         HEADER,
-        f"T-1,A1,T-1-1,H&E,{SEEDED[1]},{SEEDED_MRNS[1]},1970-01-02,female,55",
-        f"T-2,A1,T-2-1,H&E,{SEEDED[2]},{SEEDED_MRNS[2]},1970-01-03,male,56",
-        f"T-3,A1,T-3-1,H&E,{SEEDED[2]},{SEEDED_MRNS[1]},not-a-date,male,56",
+        "T-1,A1,T-1-1,H&E",
+        "T-2,A1,T-2-1,H&E",
     ]
     for dry_run in (True, False):
         response = as_researcher.post(

@@ -284,7 +284,6 @@ CASE_TABLES = {
     "project_classes",
     "class_mappings",
     "tenant_keys",
-    "patients",
     "specimens",
     "blocks",
     "slides",
@@ -465,11 +464,9 @@ async def seed_notifications(connection: AsyncConnection, seeded: Seeded) -> Non
 
 async def seed_cases(connection: AsyncConnection, seeded: Seeded) -> None:
     case = await seed_case(connection, seeded.tenant_id, PrivacyMode.CLINICAL)
-    assert case.patient_id is not None
     seeded.ids["case"] = case.case_id
     seeded.ids["case_slide_0"] = case.slide_ids[0]
     seeded.ids["project"] = case.project_id
-    seeded.ids["patient"] = case.patient_id
     job_id = await connection.scalar(
         insert(jobs)
         .values(tenant_id=seeded.tenant_id, project_id=case.project_id, kind="isolation-seed")
@@ -1996,10 +1993,6 @@ GET_ROUTES = {
         Exposure.TENANT, lambda _: "/api/tenant/legal-holds", admin_rights=True
     ),
     "exportMyPersonalData": Route(Exposure.TENANT, lambda _: "/api/me/personal-data"),
-    "exportPatientData": Route(
-        Exposure.TENANT,
-        lambda a: f"/api/projects/{a.ids['project']}/patients/{a.ids['patient']}/personal-data",
-    ),
     "listProjects": Route(Exposure.TENANT, lambda _: "/api/projects"),
     "listDeletedProjects": Route(Exposure.TENANT, lambda _: "/api/projects/deleted"),
     "getProject": Route(Exposure.TENANT, lambda a: f"/api/projects/{a.ids['project']}"),
