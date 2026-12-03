@@ -1,6 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@parfocal/ui/components/button";
-import { Icon } from "@parfocal/ui/components/icon";
 import { Label } from "@parfocal/ui/components/label";
 import { Textarea } from "@parfocal/ui/components/textarea";
 import { useRouter } from "@tanstack/react-router";
@@ -15,7 +14,6 @@ import {
   seqQuestion,
   susEnds,
   susItems,
-  taskDoneMs,
   taskNoteLabels,
 } from "./study-copy.ts";
 import {
@@ -35,6 +33,7 @@ import {
 } from "./study-model.ts";
 import { updateStudy } from "./study-storage.ts";
 import { useUploadState } from "./study-upload.ts";
+import { StudyWorkspaceNotice, useStudyWorkspace } from "./study-workspace.tsx";
 import { useStudy } from "./use-study.ts";
 
 const stamp = () => Date.now();
@@ -67,12 +66,28 @@ const Actions = ({ children }: { children: ReactNode }) => (
 export function ParticipantScreen() {
   const run = useParticipantRun();
   const state = useStudy();
+  const studyWorkspace = useStudyWorkspace();
 
   useEffect(() => {
     if (run === undefined) writeRun(freshRun());
   }, [run]);
 
   if (run === undefined) return null;
+  if (studyWorkspace.outside) {
+    return (
+      <Page>
+        <Kicker>
+          <Trans>Usability study</Trans>
+        </Kicker>
+        <StudyWorkspaceNotice state={studyWorkspace}>
+          <Trans>
+            The study records only in {studyWorkspace.name}, and you are in another workspace.
+            Switch to it to start or go on.
+          </Trans>
+        </StudyWorkspaceNotice>
+      </Page>
+    );
+  }
   const session = state.sessions.find((entry) => entry.id === run.sessionId);
   const tasks = roundTasks(state, session);
 
@@ -274,13 +289,6 @@ function TaskReview({
   const record = session.tasks?.[session.tasks.length - 1];
   const [seq, setSeq] = useState<number | null>(record?.seq ?? null);
   const [notes, setNotes] = useState<TaskNotes>(record?.notes ?? {});
-  const [closing, setClosing] = useState(record?.seq === null);
-
-  useEffect(() => {
-    if (!closing) return;
-    const timer = window.setTimeout(() => setClosing(false), taskDoneMs);
-    return () => window.clearTimeout(timer);
-  }, [closing]);
 
   const next = () => {
     if (seq === null || record === undefined) return;
@@ -296,10 +304,6 @@ function TaskReview({
         : { ...run, phase: "intro", index: run.index + 1 },
     );
   };
-
-  if (closing && record !== undefined) {
-    return <TaskClosing title={record.title} success={success} />;
-  }
 
   return (
     <Page>
@@ -339,29 +343,6 @@ function TaskReview({
           {last ? <Trans>Continue</Trans> : <Trans>Next task</Trans>}
         </Button>
       </Actions>
-    </Page>
-  );
-}
-
-function TaskClosing({ title, success }: { title: string; success: boolean }) {
-  return (
-    <Page>
-      <div
-        role="status"
-        data-testid="study-task-done"
-        className="grid justify-items-center gap-3 py-6 text-center motion-safe:animate-[pf-fade-in_var(--motion-slow)_ease-out]"
-      >
-        <span
-          aria-hidden="true"
-          className={`grid size-14 place-items-center rounded-full border-2 ${success ? "border-good text-good" : "border-line text-fg-dim"} motion-safe:animate-[pf-pop_var(--motion-slower)_ease-out]`}
-        >
-          <Icon name={success ? "check" : "info"} />
-        </span>
-        <p className="text-caption font-semibold tracking-wide text-accent uppercase">
-          {success ? <Trans>Task done</Trans> : <Trans>Task closed</Trans>}
-        </p>
-        <p className="text-title font-semibold">{title}</p>
-      </div>
     </Page>
   );
 }

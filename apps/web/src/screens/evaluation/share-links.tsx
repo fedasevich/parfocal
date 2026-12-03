@@ -143,7 +143,8 @@ export function ShareLinks({ taskId, taskCode }: { taskId: string; taskCode: str
                     <Button
                       size="sm"
                       variant="destructive"
-                      disabled={revoke.isPending}
+                      disabled={revoke.isPending && revoke.variables?.linkId !== link.id}
+                      busy={revoke.isPending && revoke.variables?.linkId === link.id}
                       onClick={() => withdraw(link)}
                     >
                       <Trans>Revoke</Trans>

@@ -36,6 +36,7 @@ from parfocal_api.study_participants import (
 from parfocal_api.study_projects import STUDY_WORKSPACE, checked_code, seat_subject
 from parfocal_api.tables import ActorKind, memberships, sessions, study_links, users
 from parfocal_common.db import DatabaseScope, scoped_transaction
+from parfocal_common.jobs import wake_worker_after_commit
 
 logger = logging.getLogger("parfocal.api.study_links")
 
@@ -132,6 +133,7 @@ async def prepare_study_link(
     checked = checked_code(code)
     try:
         made = await seeder.seed(checked, None, moderator)
+        await wake_worker_after_commit()
     except ProblemError:
         raise
     except Exception as error:

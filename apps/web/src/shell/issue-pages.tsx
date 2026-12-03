@@ -112,11 +112,13 @@ export function NoAccessPage({
   projectName,
   ownerName,
   asked,
+  asking = false,
   onAsk,
 }: {
   projectName?: string;
   ownerName: string;
   asked: boolean;
+  asking?: boolean;
   onAsk: () => void;
 }) {
   const { t } = useLingui();
@@ -141,7 +143,7 @@ export function NoAccessPage({
               <Trans>Asked {ownerName}</Trans>
             </Button>
           ) : (
-            <Button variant="primary" onClick={onAsk}>
+            <Button variant="primary" busy={asking} onClick={onAsk}>
               <Trans>Ask for access</Trans>
             </Button>
           )}

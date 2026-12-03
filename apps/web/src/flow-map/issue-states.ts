@@ -268,41 +268,6 @@ export const issueGroups: IssueGroup[] = [
     ],
   },
   {
-    flow: "Clinical report",
-    rows: [
-      {
-        screen: "creport",
-        scene: "missing",
-        label: "A required field is empty",
-        detail: "A required field is empty, so Sign out is off",
-      },
-      {
-        screen: "creport",
-        scene: "unmeasured",
-        label: "A deposit is not measured",
-        detail: "A deposit has no size yet",
-      },
-      {
-        screen: "creport",
-        scene: "dephand",
-        label: "A hand measurement is incomplete",
-        detail: "A hand measurement needs a size above 0",
-      },
-      {
-        screen: "creport",
-        scene: "amend",
-        label: "An amendment needs a reason",
-        detail: "An amendment needs a reason",
-      },
-      {
-        screen: "creport",
-        scene: "ssofail",
-        label: "SSO failed",
-        detail: "Single sign-on did not answer, nothing was signed",
-      },
-    ],
-  },
-  {
     flow: "Team",
     rows: [
       {

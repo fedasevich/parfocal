@@ -198,7 +198,8 @@ export function LinkImport({ projectId, projectCode }: { projectId: string; proj
           )}
           <div className="flex items-center gap-3">
             <Button
-              disabled={chosen.length === 0 || starting.isPending || started !== undefined}
+              disabled={chosen.length === 0 || started !== undefined}
+              busy={starting.isPending}
               onClick={() =>
                 starting.mutate({
                   projectId,

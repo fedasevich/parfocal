@@ -4,14 +4,7 @@ import { builtScreens, isScreenBuilt, pendingTask } from "../src/flow-map/built-
 import { issueGroups, issueStateCount, issueTarget } from "../src/flow-map/issue-states.ts";
 import { isBuilt } from "../src/flow-map/review-flow.ts";
 
-const ids = {
-  researchProject: "p07",
-  clinicalProject: "p03",
-  task: "rt14",
-  slide: "a1",
-  clinicalSlide: "c1",
-  clinicalCase: "k1",
-};
+const ids = { researchProject: "p07", task: "rt14", slide: "a1" };
 
 const screensOf = () =>
   issueGroups.flatMap((group) =>
@@ -21,9 +14,9 @@ const screensOf = () =>
     ]),
   );
 
-test("the index lists the mock's 45 states in 15 flows", () => {
-  assert.equal(issueGroups.length, 15);
-  assert.equal(issueStateCount, 45);
+test("the index lists 40 states in 14 flows", () => {
+  assert.equal(issueGroups.length, 14);
+  assert.equal(issueStateCount, 40);
   const keys = issueGroups.flatMap((group) =>
     group.rows.map((row) => `${row.screen}:${row.scene}`),
   );
@@ -52,7 +45,7 @@ test("the flow map and the index read the same list of built screens", () => {
   assert.ok(builtScreens.has("guided"));
   assert.ok(builtScreens.has("case"));
   assert.ok(builtScreens.has("layers"));
-  assert.equal(isBuilt({ screen: "creport" } as Parameters<typeof isBuilt>[0]), true);
+  assert.equal(isBuilt({ screen: "evaluation" } as Parameters<typeof isBuilt>[0]), true);
   assert.equal(isBuilt({ screen: "disagree" } as Parameters<typeof isBuilt>[0]), true);
   assert.deepEqual(Object.keys(pendingTask), []);
 });

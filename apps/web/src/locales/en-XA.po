@@ -2018,6 +2018,10 @@ msgstr ""
 msgid "{comments} comments on {object}"
 msgstr ""
 
+#: ../../packages/ui/src/components/viewer-notices.tsx
+msgid "{count, plural, one {# decision was not saved and is back as it was.} other {# decisions were not saved and are back as they were.}}"
+msgstr ""
+
 #: src/screens/developer/bench-section.tsx
 msgid "{count, plural, one {Export CSV, # run} other {Export CSV, # runs}}"
 msgstr ""
@@ -2203,6 +2207,10 @@ msgstr ""
 #. placeholder {1}: left > 1 ? "them" : "it"
 #: src/screens/upload/upload-page.tsx
 msgid "{left} result file{0} left out. Add {1} to the project later."
+msgstr ""
+
+#: ../../packages/ui/src/components/viewer-notices.tsx
+msgid "{line} Choose Try again in the banner under the top bar."
 msgstr ""
 
 #: ../../packages/ui/src/components/display-panel.tsx
@@ -2970,10 +2978,6 @@ msgstr ""
 
 #: src/annotations/conflict-preview.tsx
 msgid "A colleague already deleted this shape"
-msgstr ""
-
-#: src/app-tour/tour-chapters.ts
-msgid "A colleague asked to co-sign sees the report and signs or sends it back."
 msgstr ""
 
 #: src/screens/refusals.ts
@@ -5288,15 +5292,12 @@ msgstr ""
 msgid "Case ID"
 msgstr ""
 
+#: src/app-tour/tour-chapters.ts
 #: src/screens/project/project-page.tsx
 #: src/screens/upload/check-step.tsx
 #: src/screens/upload/files-step.tsx
 #: src/screens/upload/live-wizard.tsx
 msgid "Cases"
-msgstr ""
-
-#: src/app-tour/tour-chapters.ts
-msgid "Cases and reports"
 msgstr ""
 
 #: src/screens/upload/files-step.tsx
@@ -5975,7 +5976,6 @@ msgstr ""
 msgid "Clinical note"
 msgstr ""
 
-#: src/routes/issue-states.tsx
 #: src/screens/clinical-report/cosign-screen.tsx
 #: src/screens/clinical-report/report-screen.tsx
 #: src/shell/page-title-names.ts
@@ -13339,10 +13339,6 @@ msgstr ""
 msgid "Only the people assigned to this task can do that. You can look at it read only."
 msgstr ""
 
-#: src/app-tour/tour-chapters.ts
-msgid "Only the person asked can co-sign. Anyone else gets a short refusal."
-msgstr ""
-
 #: src/screens/settings/settings-screen.tsx
 msgid "Only this device"
 msgstr ""
@@ -15426,11 +15422,6 @@ msgstr ""
 #: ../../packages/ui/src/components/review-popovers.tsx
 #: src/screens/project/case-slides-editor.tsx
 msgid "Requested by"
-msgstr ""
-
-#. placeholder {0}: caseDetail.requested_by
-#: src/viewer/live-slides-popover.tsx
-msgid "Requested by {0}"
 msgstr ""
 
 #: ../../packages/ui/src/components/form-field.tsx
@@ -17535,10 +17526,6 @@ msgstr ""
 msgid "Sign out on other devices"
 msgstr ""
 
-#: src/app-tour/tour-chapters.ts
-msgid "Sign out the report yourself, or send it to a colleague for co-sign. A signed report cannot be changed."
-msgstr ""
-
 #. placeholder {0}: summary.next_version.version
 #: src/screens/sign-off/sign-off-screen.tsx
 msgid "Sign v{0}"
@@ -18215,10 +18202,6 @@ msgstr ""
 msgid "Staging"
 msgstr ""
 
-#: src/app-tour/tour-chapters.ts
-msgid "Staging sums several deposits into one stage, and shows how the number was reached."
-msgstr ""
-
 #. placeholder {0}: index + 1
 #: src/screens/project/case-slides-editor.tsx
 msgid "Stain of slide {0}"
@@ -18561,6 +18544,11 @@ msgstr ""
 msgid "Study participant"
 msgstr ""
 
+#. placeholder {0}: studyWorkspace.name
+#: src/study/study-screen.tsx
+msgid "Study results live in {0}. You are in another workspace, so the participants and results of the study are not listed here. Switch to see them."
+msgstr ""
+
 #: src/study/participant-host.tsx
 msgid "Study task"
 msgstr ""
@@ -18688,7 +18676,9 @@ msgid "Switch from Guided to Review to scan the whole slide. Both ways save to t
 msgstr ""
 
 #. placeholder {0}: prepared.workspace_name
+#. placeholder {0}: state.name
 #: src/study/prepare-participant.tsx
+#: src/study/study-workspace.tsx
 msgid "Switch to {0}"
 msgstr ""
 
@@ -18821,7 +18811,7 @@ msgstr ""
 msgid "Task {taskCode}"
 msgstr ""
 
-#: src/study/participant-screen.tsx
+#: src/study/participant-host.tsx
 msgid "Task closed"
 msgstr ""
 
@@ -18835,7 +18825,7 @@ msgstr ""
 msgid "Task default"
 msgstr ""
 
-#: src/study/participant-screen.tsx
+#: src/study/participant-host.tsx
 msgid "Task done"
 msgstr ""
 
@@ -19380,6 +19370,10 @@ msgstr ""
 msgid "The due date is in the past."
 msgstr ""
 
+#: src/routes/prototype.tsx
+msgid "The eight chapters from upload to the signed evaluation report"
+msgstr ""
+
 #: src/screens/evaluation/evaluation-screen.tsx
 msgid "The evaluation report as one PDF file."
 msgstr ""
@@ -19415,10 +19409,6 @@ msgstr ""
 
 #: src/routes/prototype.tsx
 msgid "the first object"
-msgstr ""
-
-#: src/routes/prototype.tsx
-msgid "The four lanes, each box opens its screen in its scene"
 msgstr ""
 
 #: src/screens/new-task/send-step.tsx
@@ -19552,10 +19542,6 @@ msgstr ""
 
 #: src/app-tour/tour-host.tsx
 msgid "The next step is done as the {who}."
-msgstr ""
-
-#: src/routes/prototype.tsx
-msgid "The nine chapters from upload to the co-signed clinical report"
 msgstr ""
 
 #: src/app-tour/tour-chapters.ts
@@ -19776,10 +19762,6 @@ msgstr ""
 msgid "The report could not be started. Try again."
 msgstr ""
 
-#: src/app-tour/tour-chapters.ts
-msgid "The report is a four step form. Findings records what was seen on each slide, with the AI results beside it."
-msgstr ""
-
 #. placeholder {0}: picked.name
 #. placeholder {1}: picked.version
 #: src/screens/evaluation/evaluation-screen.tsx
@@ -19794,10 +19776,6 @@ msgstr ""
 #. placeholder {0}: info?.name.split(" ")[0] ?? t`The co-signer`
 #: src/screens/clinical-report/steps.tsx
 msgid "The report stays as you wrote it while it waits. {0} can co-sign it as it is, change values and co-sign, or return it with a note."
-msgstr ""
-
-#: src/app-tour/tour-chapters.ts
-msgid "The report text is drafted from the findings and stays editable until it is signed."
 msgstr ""
 
 #: src/screens/clinical-report/report-screen.tsx
@@ -20055,6 +20033,10 @@ msgstr ""
 msgid "The slide, its objects and the decision panel do not fit on a phone screen."
 msgstr ""
 
+#: src/app-tour/tour-chapters.ts
+msgid "The Slides tab groups the slides of a clinical project by case."
+msgstr ""
+
 #: src/screens/jobs/run-model-window.tsx
 msgid "The slides without results are picked for you."
 msgstr ""
@@ -20077,6 +20059,11 @@ msgstr ""
 
 #: src/study/study-join.tsx
 msgid "The study could not open. Open the link again or ask the moderator."
+msgstr ""
+
+#. placeholder {0}: studyWorkspace.name
+#: src/study/participant-screen.tsx
+msgid "The study records only in {0}, and you are in another workspace. Switch to it to start or go on."
 msgstr ""
 
 #: src/screens/project/task-settings-drawer.tsx
@@ -20148,6 +20135,10 @@ msgstr ""
 msgid "The thread did not save. Try again."
 msgstr ""
 
+#: src/routes/prototype.tsx
+msgid "The three lanes, each box opens its screen in its scene"
+msgstr ""
+
 #: src/app-tour/tour-chapters.ts
 msgid "The tiles give the agreement and the error counts. The table beneath shows each class and where the AI and the final answers part."
 msgstr ""
@@ -20185,7 +20176,7 @@ msgid "The two factor setting did not save. Try again."
 msgstr ""
 
 #: src/viewer/picked-cell-retype.tsx
-msgid "The type was not saved. Try again."
+msgid "The type was not saved and is back as it was."
 msgstr ""
 
 #: src/annotations/use-proposals.ts
@@ -20240,7 +20231,7 @@ msgid "The viewer and its tabs"
 msgstr ""
 
 #: src/routes/flow-map.walkthrough.index.tsx
-msgid "The walkthrough follows the map from upload to the co-signed clinical report. Play all runs the chapters in order, and each chapter also starts on its own."
+msgid "The walkthrough follows the map from upload to the signed evaluation report. Play all runs the chapters in order, and each chapter also starts on its own."
 msgstr ""
 
 #: src/screens/upload/watched-folder.tsx
@@ -20961,6 +20952,7 @@ msgstr ""
 #: ../../packages/ui/src/components/error-toast.tsx
 #: ../../packages/ui/src/components/ingest-failure.tsx
 #: ../../packages/ui/src/components/slide-done-card.tsx
+#: ../../packages/ui/src/components/viewer-notices.tsx
 #: src/feedback/feedback-dialog.tsx
 #: src/screens/evaluation/evaluation-screen.tsx
 #: src/screens/home/announcements.tsx
@@ -20972,6 +20964,7 @@ msgstr ""
 #: src/shell/issue-pages.tsx
 #: src/viewer/live-top-bar.tsx
 #: src/viewer/open-failure-alert.tsx
+#: src/viewer/picked-cell-retype.tsx
 msgid "Try again"
 msgstr ""
 
@@ -21494,6 +21487,10 @@ msgstr ""
 msgid "Upload to a case"
 msgstr ""
 
+#: src/app-tour/tour-chapters.ts
+msgid "Upload to a case adds new slides straight into that case."
+msgstr ""
+
 #: src/screens/admin/overview.tsx
 msgid "Upload, run models, create tasks, sign off"
 msgstr ""
@@ -21856,7 +21853,7 @@ msgid "Walkthrough"
 msgstr ""
 
 #: src/routes/flow-map.walkthrough.index.tsx
-msgid "Walkthrough, nine chapters"
+msgid "Walkthrough, eight chapters"
 msgstr ""
 
 #: src/screens/review/object-card.tsx

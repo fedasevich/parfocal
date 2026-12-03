@@ -386,6 +386,7 @@ type SignOffCardProps = React.ComponentProps<"section"> & {
   experts: SignOffExpert[];
   openThreads: number;
   signedOff?: boolean;
+  signingOff?: boolean;
   onSignOff?: () => void;
   onShowThreads?: () => void;
 };
@@ -395,6 +396,7 @@ function SignOffCard({
   experts,
   openThreads,
   signedOff = false,
+  signingOff = false,
   onSignOff,
   onShowThreads,
   className,
@@ -474,6 +476,7 @@ function SignOffCard({
             size="sm"
             variant="primary"
             disabled={reason !== undefined}
+            busy={signingOff}
             onClick={onSignOff}
             title={reason}
           >

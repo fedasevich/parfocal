@@ -22,6 +22,7 @@ from parfocal_api.study_projects import (
 )
 from parfocal_api.tables import sessions, study_links, tenants, users
 from parfocal_common.db import DatabaseScope, scoped_transaction
+from parfocal_common.jobs import wake_worker_after_commit
 from parfocal_common.object_store import ObjectStore
 from parfocal_common.result_store import ResultStore
 
@@ -150,6 +151,7 @@ async def prepare_study_participant(
         raise StudySeatWithoutEmailError
     try:
         made = await seeder.seed(checked_code(code), email)
+        await wake_worker_after_commit()
     except ProblemError:
         raise
     except Exception as error:

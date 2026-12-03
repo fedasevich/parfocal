@@ -369,7 +369,8 @@ function SignOffModal({
             </div>
             <div className="flex items-center gap-3">
               <Button
-                disabled={picked.length === 0 || downloading}
+                disabled={picked.length === 0}
+                busy={downloading}
                 onClick={() => void downloadPicked()}
               >
                 <Icon name="download" />
@@ -427,6 +428,7 @@ function SignOffModal({
             primary={t`Start v2`}
             tooShort={t`Give a reason of at least 10 characters.`}
             tried={scene === "amend"}
+            busy={start.isPending}
             onClose={() => setAmending(false)}
             onSubmit={(reason) =>
               start.mutate(

@@ -8,6 +8,7 @@ import {
   useListProjectSlides,
 } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
+import { useBusy } from "@parfocal/ui/hooks/use-busy";
 import { useState } from "react";
 import { now } from "../clock.ts";
 import { runEstimate } from "../screens/jobs/model.ts";
@@ -57,6 +58,7 @@ export function StartRunPanel(props: StartRunPanelProps) {
   const [options, setOptions] = useState<RunOptions>(defaultRunOptions);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [loading, runLoad] = useBusy();
   const [notice, setNotice] = useState<Notice>("none");
   const model = okData(useListProjectModels(props.projectId).data)?.find(
     (item) => item.name === nucleiDetector,
@@ -136,12 +138,19 @@ export function StartRunPanel(props: StartRunPanelProps) {
           size="sm"
           variant="primary"
           data-testid="start-run-find"
-          disabled={busy}
+          disabled={loading}
+          busy={busy}
           onClick={() => void start()}
         >
           <Trans>Find nuclei</Trans>
         </Button>
-        <Button size="sm" data-testid="start-run-load" onClick={() => void loadLast()}>
+        <Button
+          size="sm"
+          data-testid="start-run-load"
+          disabled={busy}
+          busy={loading}
+          onClick={() => void runLoad(loadLast)}
+        >
           <Trans>Load last run</Trans>
         </Button>
         {props.canTune ? (

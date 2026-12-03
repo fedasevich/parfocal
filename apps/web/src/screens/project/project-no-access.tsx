@@ -27,6 +27,7 @@ export function ProjectNoAccess({ projectId }: { projectId: string }) {
       <NoAccessPage
         ownerName={ownerName}
         asked={known.asked_at !== null}
+        asking={ask.isPending}
         onAsk={() =>
           ask.mutate(
             { projectId },

@@ -1,9 +1,10 @@
-import { useGetMyHome, useListCases, useListTenantMembers } from "@parfocal/api-client";
+import { useGetMyHome, useListTenantMembers } from "@parfocal/api-client";
 import { avatarColour } from "@parfocal/ui/lib/avatar-colours";
 import { useSyncExternalStore } from "react";
 import { okData } from "../screens/placeholder.tsx";
 import { createOriginStore } from "./origin.ts";
 import type { PersonaKey } from "./review-flow.ts";
+import { scenarioIdsFrom } from "./scenario-ids.ts";
 import type { ScenarioIds } from "./targets.ts";
 
 export const originStore = createOriginStore(
@@ -15,25 +16,7 @@ export function useOrigin() {
 }
 
 export function useScenarioIds(): ScenarioIds | undefined {
-  const home = okData(useGetMyHome().data);
-  const resume = home?.resume;
-  const clinical = home?.projects.find((project) => project.privacy_mode === "clinical");
-  const clinicalSlide = clinical?.strip[0];
-  const clinicalCase = okData(
-    useListCases(
-      { project_id: clinical?.id ?? null },
-      { query: { enabled: clinical !== undefined } },
-    ).data,
-  )?.[0];
-  if (!resume || !clinical || !clinicalSlide || !clinicalCase) return undefined;
-  return {
-    researchProject: resume.project.id,
-    clinicalProject: clinical.id,
-    task: resume.task_id,
-    slide: resume.slide_id,
-    clinicalSlide: clinicalSlide.id,
-    clinicalCase: clinicalCase.id,
-  };
+  return scenarioIdsFrom(okData(useGetMyHome().data));
 }
 
 export type Persona = { initials: string; name: string; color: string };

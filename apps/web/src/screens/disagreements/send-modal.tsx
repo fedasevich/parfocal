@@ -16,12 +16,14 @@ export function SendToAdjudicatorModal({
   taskCode,
   excluded,
   onClose,
+  sending = false,
   onSend,
 }: {
   labels: string[];
   taskCode: string;
   excluded: string[];
   onClose: () => void;
+  sending?: boolean;
   onSend: (adjudicatorId: string, note: string | null) => void;
 }) {
   const { t } = useLingui();
@@ -53,6 +55,7 @@ export function SendToAdjudicatorModal({
       subtitle={`${andJoin(labels)} · ${taskCode}`}
       hint={picked === null ? t`Pick who decides.` : t`They see it in My work.`}
       primaryLabel={t`Send ${count} object${count === 1 ? "" : "s"}`}
+      primaryBusy={sending}
       onPrimary={() => {
         setTried(true);
         if (picked === null) {

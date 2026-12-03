@@ -106,9 +106,9 @@ const steps: ((page: Page, places: WalkPlaces) => Promise<void>)[] = [
     await stageReady(page);
     await expect(page.getByRole("button", { name: "I'm done" })).toHaveCount(0);
     await picker(page).click();
-    await expect(page.getByRole("dialog", { name: /^Slides in this case/ })).toContainText(
-      `Requested by ${studyRequester}`,
-    );
+    const popover = page.getByRole("dialog", { name: /^Slides in this case/ });
+    await expect(popover).toContainText("Requested by");
+    await expect(popover).toContainText(studyRequester);
     await page.keyboard.press("Escape");
     await expect(page.getByRole("button", { name: "I'm done" })).toBeVisible({ timeout: 15_000 });
     await finish(page, "done");

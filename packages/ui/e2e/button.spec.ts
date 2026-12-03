@@ -22,6 +22,32 @@ test("a click presses the button, a disabled button ignores it and an icon butto
   await expect(count).toHaveText("Pressed 0 times");
 });
 
+test("a busy button spins, keeps its width and ignores a second press", async ({ page }) => {
+  await page.goto(story("controls-button--busy-while-saving"));
+  const save = page.getByRole("button", { name: "Save" });
+  const upload = page.getByRole("button", { name: "Upload" });
+  const widths = async () =>
+    Promise.all(
+      [save, upload].map((button) =>
+        button.evaluate((element) => element.getBoundingClientRect().width),
+      ),
+    );
+  const before = await widths();
+  await save.click();
+  await expect(save).toHaveAttribute("aria-busy", "true");
+  await expect(save.locator("[data-slot=button-spinner]")).toBeVisible();
+  await expect(upload.locator("[data-slot=button-spinner]")).toBeVisible();
+  await expect(upload.locator("[data-icon-name=upload]")).toBeHidden();
+  expect(await widths()).toEqual(before);
+  await save.click();
+  await upload.click();
+  await expect(page.locator("output")).toHaveText("Sent 1 times");
+  await expect(save).not.toHaveAttribute("aria-busy");
+  await expect(save.locator("[data-slot=button-spinner]")).toHaveCount(0);
+  await save.click();
+  await expect(page.locator("output")).toHaveText("Sent 2 times");
+});
+
 test("Tab skips the disabled button, Enter and Space press, and focus shows a ring", async ({
   page,
 }) => {

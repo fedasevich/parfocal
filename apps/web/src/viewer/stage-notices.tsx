@@ -1,5 +1,5 @@
 import { SaveStatusWord, ViewerNotices } from "@parfocal/ui/components/viewer-notices";
-import { planNotices } from "@parfocal/ui/lib/viewer-notices";
+import { planNotices, type SavePhase } from "@parfocal/ui/lib/viewer-notices";
 import { createContext, type ReactNode, useContext, useState } from "react";
 import { createPortal } from "react-dom";
 import { ConflictPreview, conflictId, conflictText } from "../annotations/conflict-preview.tsx";
@@ -8,6 +8,7 @@ import { describeChanges } from "../annotations/live-changes-text.ts";
 import type { Choice } from "../annotations/save-queue.ts";
 import type { SaveConflict, SaveState } from "../annotations/use-saved-annotations.ts";
 import { usePeople } from "../screens/people.ts";
+import type { DecisionQueueStatus } from "../screens/review/decision-queue.ts";
 
 export type NoticeSlots = {
   readonly banner: HTMLElement | null;
@@ -38,7 +39,22 @@ type StageNoticesProps = {
   onShowIncoming: () => void;
   conflicts: readonly SaveConflict[];
   onResolve: (conflict: SaveConflict, choice: Choice) => void;
+  decisions?: DecisionSaves;
 };
+
+type DecisionSaves = DecisionQueueStatus & {
+  readonly retry: () => void;
+  readonly discard: () => void;
+};
+
+const busyPhases: readonly SavePhase[] = ["saving", "retrying", "failed", "conflict"];
+
+function phaseWith(saveState: SaveState, decisions: DecisionSaves | undefined): SavePhase {
+  if (decisions === undefined || busyPhases.includes(saveState)) return saveState;
+  if (decisions.waiting > 0) return "saving";
+  if (saveState === "idle" && decisions.phase !== "idle") return "saved";
+  return saveState;
+}
 
 function conflictView(
   conflicts: readonly SaveConflict[],
@@ -73,15 +89,18 @@ export function StageNotices({
   onShowIncoming,
   conflicts,
   onResolve,
+  decisions,
 }: StageNoticesProps) {
   const slots = useContext(NoticeSlotsContext);
   const personOf = usePeople();
   const [dismissed, setDismissed] = useState(0);
+  const failedDecisions = decisions?.failed ?? 0;
+  const waiting = unsaved + (decisions?.waiting ?? 0);
   const plan = planNotices({
-    phase: saveState,
+    phase: phaseWith(saveState, decisions),
     attempt,
     conflicts: conflicts.length,
-    lost: refused > dismissed,
+    lost: refused > dismissed || failedDecisions > 0,
     incoming: incoming.length,
   });
   const changes =
@@ -101,14 +120,19 @@ export function StageNotices({
         />
       ) : null}
       <Into node={slots?.status}>
-        {showSave ? <SaveStatusWord word={plan.word} unsaved={unsaved} /> : null}
+        {showSave ? <SaveStatusWord word={plan.word} unsaved={waiting} /> : null}
       </Into>
       <Into node={slots?.banner}>
         <ViewerNotices
           plan={plan}
-          unsaved={unsaved}
+          unsaved={waiting}
           conflict={conflictView(conflicts, onResolve)}
           changes={changes}
+          decisions={
+            decisions === undefined || failedDecisions === 0
+              ? undefined
+              : { count: failedDecisions, onRetry: decisions.retry, onDismiss: decisions.discard }
+          }
           onRetry={onRetry}
           onDismissNotSaved={() => setDismissed(refused)}
         />

@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@parfocal/ui/components/button";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 
 export type OutlineChoice = {
   readonly key: string;
@@ -35,6 +35,7 @@ export function OutlineSettle({
 }) {
   const { t } = useLingui();
   const settled = settledFrom === undefined ? "none" : settledFrom === null ? "drawn" : "picked";
+  const [pressed, setPressed] = useState<string | null>(null);
   return (
     <section
       aria-label={t`Final outline`}
@@ -59,8 +60,12 @@ export function OutlineSettle({
             size="xs"
             variant={settledFrom === choice.key ? "primary" : "secondary"}
             aria-pressed={settledFrom === choice.key}
-            disabled={busy || drawing}
-            onClick={() => onPick(choice.key)}
+            disabled={(busy && pressed !== choice.key) || drawing}
+            busy={busy && pressed === choice.key}
+            onClick={() => {
+              setPressed(choice.key);
+              onPick(choice.key);
+            }}
           >
             {settledFrom === choice.key ? <Trans>Settled</Trans> : <Trans>Use this outline</Trans>}
           </Button>
@@ -75,7 +80,16 @@ export function OutlineSettle({
             </Trans>
           </small>
           <span className="flex items-center gap-2">
-            <Button size="xs" variant="primary" disabled={!canFinish} onClick={onFinishDraw}>
+            <Button
+              size="xs"
+              variant="primary"
+              disabled={!canFinish}
+              busy={busy}
+              onClick={() => {
+                setPressed(null);
+                onFinishDraw();
+              }}
+            >
               <Trans>Finish outline</Trans>
             </Button>
             <Button size="xs" variant="ghost" onClick={onCancelDraw}>

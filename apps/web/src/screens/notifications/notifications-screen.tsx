@@ -4,6 +4,7 @@ import { Button } from "@parfocal/ui/components/button";
 import { Icon } from "@parfocal/ui/components/icon";
 import { NotificationRow } from "@parfocal/ui/components/notifications-panel";
 import { NotificationSkeletonRow } from "@parfocal/ui/components/notifications-skeleton";
+import { useBusy } from "@parfocal/ui/hooks/use-busy";
 import { useState } from "react";
 import { toNotification, useInboxRefresh } from "../../shell/bell.tsx";
 import { useGoTo } from "../../shell/router-link.tsx";
@@ -71,6 +72,7 @@ export function NotificationsScreen({ size }: { size: number }) {
     await refresh();
     await goTo(link);
   };
+  const [markingAll, runMarkAll] = useBusy();
   const markAll = async () => {
     await markRead.mutateAsync({ data: { all: true } });
     await refresh();
@@ -88,8 +90,9 @@ export function NotificationsScreen({ size }: { size: number }) {
         </div>
         <Button
           data-tour="notifications-mark-all"
-          onClick={() => void markAll()}
-          disabled={markRead.isPending}
+          onClick={() => void runMarkAll(markAll)}
+          disabled={markRead.isPending && !markingAll}
+          busy={markingAll}
         >
           <Trans>Mark all read</Trans>
         </Button>
