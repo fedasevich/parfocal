@@ -47,6 +47,11 @@ for (const [name, path] of [
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.mouse.wheel(0, -400);
     await expect.poll(() => cameraOf(page)).not.toBe(before);
+    for (let step = 0; step < 3; step += 1) {
+      const current = await cameraOf(page);
+      await page.mouse.wheel(0, -400);
+      await expect.poll(() => cameraOf(page)).not.toBe(current);
+    }
     const zoomed = await cameraOf(page);
     await page.keyboard.press("h");
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
