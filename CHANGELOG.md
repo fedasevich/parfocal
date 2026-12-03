@@ -2,6 +2,41 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.91.1 (2026-12-03)
+
+### Fixes
+
+- PILOT-010: Study workspace gate, done overlay, segmented scales, requester, crop wake
+
+### Refactoring
+
+- ADAPT-014: Move shared code out of the clinical report folder and case modules
+
+### Docs
+
+- ADAPT-012: Plan folders instead of cases and the removal of everything clinical
+- PROTO-258: Log the v0.90.1 and v0.91.0 deploys
+- ADAPT-012: Tick the plan and apply decision 195, the study changes first
+- PILOT-010: Log the batch fix after the reset
+- ADAPT-014: Log the switch of the run to the fast Opus model
+- ADAPT-014: Log and tick after merge
+- ADAPT-013: Log the owner's ask for fewer test runs in the run
+- ADAPT-020: Ask about the tile sharing confirmation and point at the scout notes
+- ADAPT-022: Add the scout's findings on old clinical projects and the existence check
+- PILOT-010: Log the ADAPT follow-on request
+- ADAPT-013: Log the state of the run for the next lead
+- FOUND-021: Let agents ask Gemini 4 Carbon through agy as an advisor
+- PILOT-010: Log the cause of the missing P-TEST session
+- PILOT-010: Log and tick after merge
+
+### Other
+
+- ADAPT-014: Claim it and write down how a run from OpenCode checkpoints
+- ADAPT-015: Claim it for a second agent
+- ADAPT-013: Claim it for the next agent
+- ADAPT-032: Claim three tasks and move two ahead of the folder tasks
+- PROTO-259: Claim PROTO-259 and PROTO-260 for two more agents
+
 ## v0.91.0 (2026-12-02)
 
 ### Features

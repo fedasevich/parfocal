@@ -11,6 +11,7 @@ from typing import Any
 
 import modal
 
+from parfocal_common.jobs import WAKE_AFTER_COMMIT
 from parfocal_common.repository import ROOT_VARIABLE, repository_root
 from parfocal_deploy.image_locks import APP_LOCK
 from parfocal_deploy.parse_sandbox import PARSE_SANDBOX_OPTIONS
@@ -357,9 +358,13 @@ class IngestSpawner:
         self.last: float | None = None
 
     async def __call__(self, kind: str) -> None:
+        now = self.clock()
+        if kind == WAKE_AFTER_COMMIT:
+            await self.spawn()
+            self.last = now
+            return
         if kind not in INGEST_DRAINED_KINDS:
             return
-        now = self.clock()
         if self.last is not None and now - self.last < INGEST_SPAWN_GAP_SECONDS:
             return
         await self.spawn()

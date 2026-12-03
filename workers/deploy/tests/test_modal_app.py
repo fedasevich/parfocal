@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 import parfocal_common.jobs
 from parfocal_common.db import POOL_OVERFLOW, POOL_SIZE
-from parfocal_common.jobs import enqueue, load_workflow, no_job_wake
+from parfocal_common.jobs import WAKE_AFTER_COMMIT, enqueue, load_workflow, no_job_wake
 from parfocal_common.repository import repository_root
 from parfocal_common.residency import Region, home_of
 from parfocal_deploy import modal_app
@@ -269,6 +269,18 @@ def test_a_queued_job_spawns_the_worker_once_within_the_gap() -> None:
     asyncio.run(spawner("review-order"))
     assert spawned == [1, 1]
     assert INGEST_SPAWN_GAP_SECONDS < INGEST_IDLE_EXIT_SECONDS
+
+
+def test_a_wake_after_commit_spawns_even_inside_the_gap() -> None:
+    spawned: list[int] = []
+
+    async def spawn() -> None:
+        spawned.append(1)
+
+    spawner = IngestSpawner(spawn, lambda: 100.0)
+    asyncio.run(spawner("cell-crops"))
+    asyncio.run(spawner(WAKE_AFTER_COMMIT))
+    assert spawned == [1, 1]
 
 
 class QueuingConnection:

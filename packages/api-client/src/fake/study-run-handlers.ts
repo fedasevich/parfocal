@@ -22,7 +22,7 @@ import {
   prepareFakeParticipant,
   removeFakeParticipant,
 } from "./study-participant.ts";
-import { activeFakeWorkspace } from "./workspace-scene.ts";
+import { fakeStudyWorkspaceId } from "./workspace-scene.ts";
 
 export const fakeStudyRunsKey = "parfocal.fake.study-runs";
 
@@ -71,7 +71,7 @@ export function studyRunHandlers(): RequestHandler[] {
       return {
         code,
         project_id: fakeStudyProjectId,
-        workspace_id: activeFakeWorkspace() ?? tenant.id,
+        workspace_id: fakeStudyWorkspaceId() ?? tenant.id,
         workspace_name: fakeStudyWorkspaceName,
       };
     }),
