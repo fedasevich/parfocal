@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-03
 
+- ADAPT-019 Owner 2026-12-03: "Yes, deploy it", the ADR 0151 yes for revision 0169 (drops the patients table, cases.patient_id and cases.clinical_note_ciphertext, all empty on production).
 - ADAPT-019 Merged ADAPT-019 (patients and the clinical note are removed from the API), built by agy on Gemini 4 Neon at medium effort in 45 minutes. Revision 0169 drops cases.patient_id, cases.clinical_note_ciphertext and the patients table, with a downgrade that rebuilds them empty. The migration, permission, isolation, audit and touched db suites pass, and a test creates, reads and lists a case without a patient. Production held no patients, no linked cases and no clinical notes. synthetic_people.py stays for the fixture hygiene and telemetry tests. The lead worktree's type-aware oxlint fails on three slides-tab.tsx handlers that pass in every other checkout, so this merge was verified in the branch worktree and pushed from there. Deploy waits for the owner's yes for revision 0169.
 - PILOT-010 Owner 2026-12-03: after marking the last cell there is still a delay before Submit works. PROTO-260 made decisions and cell retypes optimistic, but Submit's enable state still waits for the server. Build it into decision 197 B: the top Submit enables (and glows) from the optimistic object state, and the dialog's submit waits for queued saves before calling the server.
 - ADAPT-020 Lead 2026-12-03: deployed v0.97.0 (ADAPT-020) to app.parfocal.eu. Cost TODO.
