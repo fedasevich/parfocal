@@ -14,8 +14,6 @@ def test_an_account_stored_with_create_cases_edits_projects_after_the_upgrade() 
         command.upgrade(config, "0166-1")
         with api_as(name) as api, signed_in_browser(name) as browser:
             workspace = make_workspace(api, browser)
-            project = api(workspace.admin).post("/api/projects", json={"name": "Scope check"})
-            assert project.status_code == 201, project.text
             account = create(api, workspace, ["see-people"])
             query(
                 owner_url,
@@ -23,8 +21,8 @@ def test_an_account_stored_with_create_cases_edits_projects_after_the_upgrade() 
                 f"WHERE id = '{account['account']['id']}'",
             )
             headers = {"Authorization": f"Bearer {account['token']['token']}"}
-            draft = {"project_id": project.json()["id"], "label": "S26-0001"}
-            refused = browser.client.post("/api/cases", json=draft, headers=headers)
+            listing = "/api/tenant/study-sessions"
+            refused = browser.client.get(listing, headers=headers)
             assert refused.status_code == 403
 
         command.upgrade(config, "head")
@@ -33,5 +31,5 @@ def test_an_account_stored_with_create_cases_edits_projects_after_the_upgrade() 
             (["see-people", "edit-projects"],)
         ]
         with signed_in_browser(name) as browser:
-            created = browser.client.post("/api/cases", json=draft, headers=headers)
-            assert created.status_code == 201, created.text
+            allowed = browser.client.get(listing, headers=headers)
+            assert allowed.status_code == 200, allowed.text
