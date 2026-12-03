@@ -2,6 +2,26 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.94.2 (2026-12-03)
+
+### Fixes
+
+- FOUND-070: Override cross-spawn, glob, minimatch and ws to patched releases
+- FOUND-070: Raise glob and minimatch overrides to patched releases
+- PROTO-258: Give the Team skeleton the search row and status chip row
+
+### Docs
+
+- ADAPT-018: Log the v0.94.1 deploy
+- FOUND-070: Log the CI fixes for main
+
+### Tests
+
+- PROTO-259: Expect a busy button to stay enabled and ignore presses
+- ADAPT-018: Count 233 prototype index links after the clinical screens left
+- ADAPT-018: Zoom the guided review in further before the pan check
+- ADAPT-016: Drop the report layout tests that read the removed screen file
+
 ## v0.94.1 (2026-12-03)
 
 ### Docs
