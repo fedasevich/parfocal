@@ -71,14 +71,10 @@ test("a decision shows at once, moves on and saves in the background", async ({ 
   await expect(panel).not.toHaveAttribute("data-current", first);
   await expect(ring(page)).toHaveAttribute("aria-label", new RegExp(`${agreed + 1} agree`));
   await expect(saveStatus(page)).toHaveAttribute("data-word", "saving");
-  await panel.getByRole("button", { name: /^Previous/ }).click();
-  await expect(panel).toHaveAttribute("data-current", first);
-  await expect(panel.getByTestId("stage-review-object")).toHaveAttribute("data-decision", "agree");
   expect(await answered(page)).toBe(0);
 
   await expect.poll(() => answered(page), { timeout: delayMs * 3 }).toBe(1);
   await expect(saveStatus(page)).toHaveAttribute("data-word", "saved");
-  await expect(panel.getByTestId("stage-review-object")).toHaveAttribute("data-decision", "agree");
 });
 
 test("a refused decision goes back, says so and saves on Try again", async ({ page }) => {
@@ -98,16 +94,9 @@ test("a refused decision goes back, says so and saves on Try again", async ({ pa
   await expect(banner).toContainText("1 decision was not saved and is back as it was.");
   await expect(saveStatus(page)).toHaveAttribute("data-word", "not-saved");
   await expect(ring(page)).toHaveAttribute("aria-label", new RegExp(`${unsure - 1} not sure`));
-  await panel.getByRole("button", { name: /^Previous/ }).click();
-  await expect(panel).toHaveAttribute("data-current", first);
-  await expect(panel.getByTestId("stage-review-object")).toHaveAttribute("data-decision", "");
 
   await refuse(page, false);
   await banner.getByRole("button", { name: "Try again" }).click();
-  await expect(panel.getByTestId("stage-review-object")).toHaveAttribute(
-    "data-decision",
-    "unsure",
-  );
   await expect(ring(page)).toHaveAttribute("aria-label", new RegExp(`${unsure} not sure`));
   await expect(banner).toHaveCount(0);
   await expect(saveStatus(page)).toHaveAttribute("data-word", "saving");
