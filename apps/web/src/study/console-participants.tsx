@@ -2,11 +2,13 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import {
   getListStudySessionsQueryKey,
   getStudyTrace,
+  useDeleteStudyRecording,
   useListStudyLinks,
   useListStudySessions,
   useMarkStudyDryRun,
 } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
+import { SmallModal } from "@parfocal/ui/components/small-modal";
 import { useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
 import { okData, QueryState } from "../screens/placeholder.tsx";
@@ -129,6 +131,18 @@ export function ConsoleParticipants() {
       onSuccess: () => queryClient.invalidateQueries({ queryKey: getListStudySessionsQueryKey() }),
     },
   });
+  const deleting = useDeleteStudyRecording({
+    mutation: {
+      onSuccess: async (_done, { sessionKey }) => {
+        setReplay((open) => (open?.key === sessionKey ? null : open));
+        setAsking(null);
+        setRemoved((keys) => new Set(keys).add(sessionKey));
+        await queryClient.invalidateQueries({ queryKey: getListStudySessionsQueryKey() });
+      },
+    },
+  });
+  const [removed, setRemoved] = useState<ReadonlySet<string>>(new Set());
+  const [asking, setAsking] = useState<ConsoleRow | null>(null);
   const [replay, setReplay] = useState<Replay | null>(null);
   const [fetching, setFetching] = useState<string | null>(null);
   const sessions = (okData(listing.data)?.sessions ?? []).map(fromServer);
@@ -227,19 +241,40 @@ export function ConsoleParticipants() {
                           />
                           <Trans>Dry run</Trans>
                         </label>
-                        <Button
-                          size="sm"
-                          disabled={row.traceParts === 0}
-                          busy={fetching === row.sessionKey}
-                          title={
-                            row.traceParts === 0
-                              ? t`Nothing recorded for this session yet`
-                              : undefined
-                          }
-                          onClick={() => void showReplay(row)}
-                        >
-                          <Trans>Replay</Trans>
-                        </Button>
+                        {removed.has(row.sessionKey) && row.traceParts === 0 ? (
+                          <span
+                            className="text-caption text-fg-dim"
+                            data-testid="study-recording-deleted"
+                          >
+                            <Trans>Recording deleted</Trans>
+                          </span>
+                        ) : (
+                          <Button
+                            size="sm"
+                            disabled={row.traceParts === 0}
+                            busy={fetching === row.sessionKey}
+                            title={
+                              row.traceParts === 0
+                                ? t`Nothing recorded for this session yet`
+                                : undefined
+                            }
+                            onClick={() => void showReplay(row)}
+                          >
+                            <Trans>Replay</Trans>
+                          </Button>
+                        )}
+                        {row.traceParts === 0 ? null : (
+                          <Button
+                            size="sm"
+                            variant="destructive"
+                            busy={
+                              deleting.isPending && deleting.variables.sessionKey === row.sessionKey
+                            }
+                            onClick={() => setAsking(row)}
+                          >
+                            <Trans>Delete recording</Trans>
+                          </Button>
+                        )}
                       </div>
                     )}
                   </td>
@@ -249,6 +284,25 @@ export function ConsoleParticipants() {
           </table>
         )}
       </QueryState>
+      <SmallModal
+        open={asking !== null}
+        onOpenChange={(open) => {
+          if (!open && !deleting.isPending) setAsking(null);
+        }}
+        title={<Trans>Delete the recording of {asking?.code}?</Trans>}
+        subtitle={
+          <Trans>
+            The replay goes away for good. The task results, timings and questionnaire answers stay.
+          </Trans>
+        }
+        primaryLabel={<Trans>Delete recording</Trans>}
+        primaryBusy={deleting.isPending}
+        onPrimary={() => {
+          if (asking?.sessionKey === undefined) return;
+          deleting.mutate({ sessionKey: asking.sessionKey });
+        }}
+        onCancel={() => setAsking(null)}
+      />
       {replay === null ? null : (
         <section
           className="grid gap-4 border-t border-line px-5 py-5"

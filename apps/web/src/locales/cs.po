@@ -6699,12 +6699,21 @@ msgstr ""
 msgid "Delete project"
 msgstr ""
 
+#: src/study/console-participants.tsx
+msgid "Delete recording"
+msgstr ""
+
 #: src/screens/project/result-set-delete-dialog.tsx
 msgid "Delete result set"
 msgstr ""
 
 #: src/viewer/slide-stage.tsx
 msgid "Delete shape"
+msgstr ""
+
+#. placeholder {0}: asking?.code
+#: src/study/console-participants.tsx
+msgid "Delete the recording of {0}?"
 msgstr ""
 
 #: ../../packages/ui/src/components/annotate-task.tsx
@@ -14207,6 +14216,10 @@ msgstr ""
 msgid "Recorder status"
 msgstr ""
 
+#: src/study/console-participants.tsx
+msgid "Recording deleted"
+msgstr ""
+
 #: src/screens/input-traces/input-traces.tsx
 msgid "Recording progress"
 msgstr ""
@@ -18596,6 +18609,10 @@ msgstr ""
 
 #: src/screens/review/use-decision-saves.ts
 msgid "The reasons for {objectId} were not saved. They are back as they were."
+msgstr ""
+
+#: src/study/console-participants.tsx
+msgid "The replay goes away for good. The task results, timings and questionnaire answers stay."
 msgstr ""
 
 #: ../../packages/ui/src/components/report-editor.tsx

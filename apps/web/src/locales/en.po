@@ -6704,6 +6704,10 @@ msgstr "Delete group"
 msgid "Delete project"
 msgstr "Delete project"
 
+#: src/study/console-participants.tsx
+msgid "Delete recording"
+msgstr "Delete recording"
+
 #: src/screens/project/result-set-delete-dialog.tsx
 msgid "Delete result set"
 msgstr "Delete result set"
@@ -6711,6 +6715,11 @@ msgstr "Delete result set"
 #: src/viewer/slide-stage.tsx
 msgid "Delete shape"
 msgstr "Delete shape"
+
+#. placeholder {0}: asking?.code
+#: src/study/console-participants.tsx
+msgid "Delete the recording of {0}?"
+msgstr "Delete the recording of {0}?"
 
 #: ../../packages/ui/src/components/annotate-task.tsx
 #: ../../packages/ui/src/components/report-editor-pages.tsx
@@ -14216,6 +14225,10 @@ msgstr "Recorded steps"
 msgid "Recorder status"
 msgstr "Recorder status"
 
+#: src/study/console-participants.tsx
+msgid "Recording deleted"
+msgstr "Recording deleted"
+
 #: src/screens/input-traces/input-traces.tsx
 msgid "Recording progress"
 msgstr "Recording progress"
@@ -18606,6 +18619,10 @@ msgstr "The reason goes into the report."
 #: src/screens/review/use-decision-saves.ts
 msgid "The reasons for {objectId} were not saved. They are back as they were."
 msgstr "The reasons for {objectId} were not saved. They are back as they were."
+
+#: src/study/console-participants.tsx
+msgid "The replay goes away for good. The task results, timings and questionnaire answers stay."
+msgstr "The replay goes away for good. The task results, timings and questionnaire answers stay."
 
 #: ../../packages/ui/src/components/report-editor.tsx
 msgid "The report as pages"
