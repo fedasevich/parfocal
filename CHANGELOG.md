@@ -2,6 +2,20 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.94.1 (2026-12-03)
+
+### Docs
+
+- ADAPT-016: Log the v0.94.0 deploy
+- ADAPT-018: Log and tick after merge
+
+### Other
+
+- ADAPT-018: Checkpoint, search, fake API, specs, catalogs left
+- ADAPT-018: Checkpoint, specs and fake API done, typecheck and catalogs left
+- ADAPT-018: Checkpoint, catalogs and formatting, tests left
+- ADAPT-018: Checkpoint, lint fixes, browser specs left
+
 ## v0.94.0 (2026-12-03)
 
 ### Features
