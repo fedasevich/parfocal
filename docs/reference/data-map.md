@@ -12,10 +12,10 @@ Generated from the table models in `apps/api/src/parfocal_api/tables/` by `pnpm 
 
 | Class | Columns |
 |---|---|
-| `phi` | 44 |
+| `phi` | 35 |
 | `personal` | 109 |
 | `secret` | 16 |
-| `operational` | 927 |
+| `operational` | 919 |
 | `public` | 0 |
 
 ## adjudication_objects
@@ -174,12 +174,10 @@ Generated from the table models in `apps/api/src/parfocal_api/tables/` by `pnpm 
 | `id` | operational |
 | `tenant_id` | operational |
 | `project_id` | operational |
-| `patient_id` | operational |
 | `label` | phi |
 | `label_lower` | phi |
 | `source` | operational |
 | `created_by_user_id` | personal |
-| `clinical_note_ciphertext` | phi |
 | `requested_by` | personal |
 | `created_at` | operational |
 | `updated_at` | operational |
@@ -717,26 +715,6 @@ Generated from the table models in `apps/api/src/parfocal_api/tables/` by `pnpm 
 | `created_by_user_id` | personal |
 | `created_at` | operational |
 | `updated_at` | operational |
-
-## patients
-
-| Column | Class |
-|---|---|
-| `id` | operational |
-| `tenant_id` | operational |
-| `project_id` | operational |
-| `privacy_mode` | operational |
-| `name_ciphertext` | phi |
-| `name_tokens` | phi |
-| `mrn_ciphertext` | phi |
-| `mrn_index` | phi |
-| `birth_date_ciphertext` | phi |
-| `birth_date_index` | phi |
-| `sex` | phi |
-| `age_years` | phi |
-| `created_at` | operational |
-| `updated_at` | operational |
-| `deleted_at` | operational |
 
 ## personal_settings
 

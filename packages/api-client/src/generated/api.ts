@@ -1012,7 +1012,6 @@ export const AuditTarget = {
   annotation: "annotation",
   slide: "slide",
   "legal-hold": "legal-hold",
-  patient: "patient",
   thread: "thread",
   "display-preset": "display-preset",
   "report-link": "report-link",
@@ -1227,24 +1226,6 @@ export const CaseSource = {
   copy: "copy",
 } as const;
 
-export type Sex = (typeof Sex)[keyof typeof Sex];
-
-export const Sex = {
-  male: "male",
-  female: "female",
-  other: "other",
-  unknown: "unknown",
-} as const;
-
-export interface PatientDetail {
-  id: string;
-  name: string;
-  mrn: string | null;
-  birth_date: string | null;
-  sex: Sex;
-  age_years: number | null;
-}
-
 export type Laterality = (typeof Laterality)[keyof typeof Laterality];
 
 export const Laterality = {
@@ -1289,19 +1270,9 @@ export interface CaseDetail {
   project_id: string;
   label: string;
   source: CaseSource;
-  patient: PatientDetail | null;
-  clinical_note: string | null;
   requested_by: string | null;
   specimens: SpecimenDetail[];
   slides: SlideDetail[];
-}
-
-export interface NewPatient {
-  name: Text200;
-  mrn?: string | null;
-  birth_date?: string | null;
-  sex?: Sex;
-  age_years?: number | null;
 }
 
 /**
@@ -1328,8 +1299,6 @@ export interface CaseDraft {
    * @maxLength 100
    */
   label: string;
-  patient_id?: string | null;
-  patient?: NewPatient | null;
   requested_by?: Text200 | null;
   /** @maxItems 26 */
   specimens?: SpecimenDraft[];
@@ -1667,10 +1636,6 @@ export interface ClassProbability {
   position: number;
   class_id: string | null;
   probability: number;
-}
-
-export interface ClinicalNoteChange {
-  note: string | null;
 }
 
 export type Code = (typeof Code)[keyof typeof Code];
@@ -2555,12 +2520,6 @@ export type EndLabel = string;
 
 export interface EndedSessions {
   ended: number;
-}
-
-export interface ErasedPatient {
-  patient_id: string;
-  cases_unlinked: number;
-  restricted_images_deleted: number;
 }
 
 export interface ErasedPerson {
@@ -3477,7 +3436,6 @@ export const HitKind = {
   slide: "slide",
   object: "object",
   person: "person",
-  "patient-case": "patient-case",
 } as const;
 
 export type ResumeMode = (typeof ResumeMode)[keyof typeof ResumeMode];
@@ -3640,7 +3598,6 @@ export interface ImportReport {
   rows: number;
   cases_created: number;
   cases_existing: number;
-  patients_created: number;
   slides_created: number;
   slides_existing: number;
   problems: RowProblem[];
@@ -5512,33 +5469,6 @@ export interface PatchExportStatus {
   state: PatchExportState;
 }
 
-export interface PatientCase {
-  id: string;
-  label: string;
-  created_at: string;
-}
-
-export interface PatientSlide {
-  id: string;
-  case_id: string;
-  label: string;
-  stain: string | null;
-  result_sets: string[];
-  review_tasks: string[];
-  restricted_images: RestrictedImage[];
-}
-
-export interface PatientData {
-  patient_id: string;
-  name: string;
-  mrn: string | null;
-  birth_date: string | null;
-  sex: string;
-  age_years: number | null;
-  cases: PatientCase[];
-  slides: PatientSlide[];
-}
-
 export interface PendingAccessRequest {
   id: string;
   user_id: string;
@@ -6876,7 +6806,6 @@ export const SearchScope = {
   slides: "slides",
   objects: "objects",
   people: "people",
-  patients: "patients",
 } as const;
 
 export interface SecurityContact {
@@ -8453,7 +8382,7 @@ export interface WorkspaceDraft {
 
 export interface WorkspaceSettingsChange {
   values: Values;
-  /** @maxItems 58 */
+  /** @maxItems 56 */
   locked?: string[];
 }
 
@@ -8903,7 +8832,6 @@ export type GetMyTrackRecordParams = {
 
 export type ListAuditEventsParams = {
   person?: string | null;
-  patient_id?: string | null;
   case_id?: string | null;
   project_id?: string | null;
   target_type?: AuditTarget | null;
@@ -8916,7 +8844,6 @@ export type ListAuditEventsParams = {
 
 export type ExportAuditEventsParams = {
   person?: string | null;
-  patient_id?: string | null;
   case_id?: string | null;
   project_id?: string | null;
   target_type?: AuditTarget | null;
@@ -27103,178 +27030,6 @@ export const useReorderCaseSlides = <TError = Problem, TContext = unknown>(
   TContext
 > => {
   return useMutation(getReorderCaseSlidesMutationOptions(options), queryClient);
-};
-
-export type setCaseClinicalNoteResponse200 = {
-  data: CaseDetail;
-  status: 200;
-};
-
-export type setCaseClinicalNoteResponse400 = {
-  data: Problem;
-  status: 400;
-};
-
-export type setCaseClinicalNoteResponse401 = {
-  data: Problem;
-  status: 401;
-};
-
-export type setCaseClinicalNoteResponse403 = {
-  data: Problem;
-  status: 403;
-};
-
-export type setCaseClinicalNoteResponse404 = {
-  data: Problem;
-  status: 404;
-};
-
-export type setCaseClinicalNoteResponse409 = {
-  data: Problem;
-  status: 409;
-};
-
-export type setCaseClinicalNoteResponse422 = {
-  data: Problem;
-  status: 422;
-};
-
-export type setCaseClinicalNoteResponse429 = {
-  data: Problem;
-  status: 429;
-};
-
-export type setCaseClinicalNoteResponse500 = {
-  data: Problem;
-  status: 500;
-};
-
-export type setCaseClinicalNoteResponseSuccess = setCaseClinicalNoteResponse200 & {
-  headers: Headers;
-};
-export type setCaseClinicalNoteResponseError = (
-  | setCaseClinicalNoteResponse400
-  | setCaseClinicalNoteResponse401
-  | setCaseClinicalNoteResponse403
-  | setCaseClinicalNoteResponse404
-  | setCaseClinicalNoteResponse409
-  | setCaseClinicalNoteResponse422
-  | setCaseClinicalNoteResponse429
-  | setCaseClinicalNoteResponse500
-) & {
-  headers: Headers;
-};
-
-export type setCaseClinicalNoteResponse =
-  | setCaseClinicalNoteResponseSuccess
-  | setCaseClinicalNoteResponseError;
-
-export const getSetCaseClinicalNoteUrl = (caseId: string) => {
-  return `/api/cases/${caseId}/clinical-note`;
-};
-
-/**
- * @summary Set Case Clinical Note
- */
-export const setCaseClinicalNote = async (
-  caseId: string,
-  clinicalNoteChange: ClinicalNoteChange,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<setCaseClinicalNoteResponse> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit["headers"]>,
-  ): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-  return apiFetch<setCaseClinicalNoteResponse>(getSetCaseClinicalNoteUrl(caseId), {
-    ...options,
-    method: "PUT",
-    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
-    body: JSON.stringify(clinicalNoteChange),
-  });
-};
-
-export const getSetCaseClinicalNoteMutationKey = () => ["setCaseClinicalNote"] as const;
-
-export const getSetCaseClinicalNoteMutationOptions = <
-  TError = Problem,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof setCaseClinicalNote>>,
-    TError,
-    SetCaseClinicalNoteMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof apiFetch>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof setCaseClinicalNote>>,
-  TError,
-  SetCaseClinicalNoteMutationVariables,
-  TContext
-> => {
-  const mutationKey = getSetCaseClinicalNoteMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof setCaseClinicalNote>>,
-    SetCaseClinicalNoteMutationVariables
-  > = (props) => {
-    const { caseId, data } = props ?? {};
-
-    return setCaseClinicalNote(caseId, data, requestOptions);
-  };
-
-  return { mutationFn, ...mutationOptions };
-};
-
-export type SetCaseClinicalNoteMutationResult = NonNullable<
-  Awaited<ReturnType<typeof setCaseClinicalNote>>
->;
-export type SetCaseClinicalNoteMutationBody = ClinicalNoteChange;
-export type SetCaseClinicalNoteMutationError = Problem;
-export type SetCaseClinicalNoteMutationVariables = { caseId: string; data: ClinicalNoteChange };
-
-/**
- * @summary Set Case Clinical Note
- */
-export const useSetCaseClinicalNote = <TError = Problem, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof setCaseClinicalNote>>,
-      TError,
-      SetCaseClinicalNoteMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof setCaseClinicalNote>>,
-  TError,
-  SetCaseClinicalNoteMutationVariables,
-  TContext
-> => {
-  return useMutation(getSetCaseClinicalNoteMutationOptions(options), queryClient);
 };
 
 export type setCaseRequestedByResponse200 = {
@@ -52798,351 +52553,6 @@ export function useExportMyPersonalData<
 
   return withQueryKey(query, queryOptions.queryKey);
 }
-
-export type exportPatientDataResponse200 = {
-  data: PatientData;
-  status: 200;
-};
-
-export type exportPatientDataResponse400 = {
-  data: Problem;
-  status: 400;
-};
-
-export type exportPatientDataResponse401 = {
-  data: Problem;
-  status: 401;
-};
-
-export type exportPatientDataResponse403 = {
-  data: Problem;
-  status: 403;
-};
-
-export type exportPatientDataResponse404 = {
-  data: Problem;
-  status: 404;
-};
-
-export type exportPatientDataResponse409 = {
-  data: Problem;
-  status: 409;
-};
-
-export type exportPatientDataResponse422 = {
-  data: Problem;
-  status: 422;
-};
-
-export type exportPatientDataResponse429 = {
-  data: Problem;
-  status: 429;
-};
-
-export type exportPatientDataResponse500 = {
-  data: Problem;
-  status: 500;
-};
-
-export type exportPatientDataResponseSuccess = exportPatientDataResponse200 & {
-  headers: Headers;
-};
-export type exportPatientDataResponseError = (
-  | exportPatientDataResponse400
-  | exportPatientDataResponse401
-  | exportPatientDataResponse403
-  | exportPatientDataResponse404
-  | exportPatientDataResponse409
-  | exportPatientDataResponse422
-  | exportPatientDataResponse429
-  | exportPatientDataResponse500
-) & {
-  headers: Headers;
-};
-
-export type exportPatientDataResponse =
-  | exportPatientDataResponseSuccess
-  | exportPatientDataResponseError;
-
-export const getExportPatientDataUrl = (projectId: string, patientId: string) => {
-  return `/api/projects/${projectId}/patients/${patientId}/personal-data`;
-};
-
-/**
- * @summary Export Patient Data
- */
-export const exportPatientData = async (
-  projectId: string,
-  patientId: string,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<exportPatientDataResponse> => {
-  return apiFetch<exportPatientDataResponse>(getExportPatientDataUrl(projectId, patientId), {
-    ...options,
-    method: "GET",
-  });
-};
-
-export const getExportPatientDataQueryKey = (projectId: string, patientId: string) => {
-  return [`/api/projects/${projectId}/patients/${patientId}/personal-data`] as const;
-};
-
-export const getExportPatientDataQueryOptions = <
-  TData = Awaited<ReturnType<typeof exportPatientData>>,
-  TError = Problem,
->(
-  projectId: string,
-  patientId: string,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof exportPatientData>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
-
-  const queryKey = queryOptions?.queryKey ?? getExportPatientDataQueryKey(projectId, patientId);
-
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof exportPatientData>>> = ({ signal }) =>
-    exportPatientData(projectId, patientId, { signal, ...requestOptions });
-
-  return {
-    queryKey,
-    queryFn,
-    enabled:
-      projectId !== null &&
-      projectId !== undefined &&
-      patientId !== null &&
-      patientId !== undefined,
-    ...queryOptions,
-  } as UseQueryOptions<Awaited<ReturnType<typeof exportPatientData>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
-};
-
-export type ExportPatientDataQueryResult = NonNullable<
-  Awaited<ReturnType<typeof exportPatientData>>
->;
-export type ExportPatientDataQueryError = Problem;
-
-export function useExportPatientData<
-  TData = Awaited<ReturnType<typeof exportPatientData>>,
-  TError = Problem,
->(
-  projectId: string,
-  patientId: string,
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof exportPatientData>>, TError, TData>> &
-      Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof exportPatientData>>,
-          TError,
-          Awaited<ReturnType<typeof exportPatientData>>
-        >,
-        "initialData"
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-export function useExportPatientData<
-  TData = Awaited<ReturnType<typeof exportPatientData>>,
-  TError = Problem,
->(
-  projectId: string,
-  patientId: string,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof exportPatientData>>, TError, TData>> &
-      Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof exportPatientData>>,
-          TError,
-          Awaited<ReturnType<typeof exportPatientData>>
-        >,
-        "initialData"
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-export function useExportPatientData<
-  TData = Awaited<ReturnType<typeof exportPatientData>>,
-  TError = Problem,
->(
-  projectId: string,
-  patientId: string,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof exportPatientData>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Export Patient Data
- */
-
-export function useExportPatientData<
-  TData = Awaited<ReturnType<typeof exportPatientData>>,
-  TError = Problem,
->(
-  projectId: string,
-  patientId: string,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof exportPatientData>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getExportPatientDataQueryOptions(projectId, patientId, options);
-
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-export type erasePatientResponse200 = {
-  data: ErasedPatient;
-  status: 200;
-};
-
-export type erasePatientResponse400 = {
-  data: Problem;
-  status: 400;
-};
-
-export type erasePatientResponse401 = {
-  data: Problem;
-  status: 401;
-};
-
-export type erasePatientResponse403 = {
-  data: Problem;
-  status: 403;
-};
-
-export type erasePatientResponse404 = {
-  data: Problem;
-  status: 404;
-};
-
-export type erasePatientResponse409 = {
-  data: Problem;
-  status: 409;
-};
-
-export type erasePatientResponse422 = {
-  data: Problem;
-  status: 422;
-};
-
-export type erasePatientResponse429 = {
-  data: Problem;
-  status: 429;
-};
-
-export type erasePatientResponse500 = {
-  data: Problem;
-  status: 500;
-};
-
-export type erasePatientResponseSuccess = erasePatientResponse200 & {
-  headers: Headers;
-};
-export type erasePatientResponseError = (
-  | erasePatientResponse400
-  | erasePatientResponse401
-  | erasePatientResponse403
-  | erasePatientResponse404
-  | erasePatientResponse409
-  | erasePatientResponse422
-  | erasePatientResponse429
-  | erasePatientResponse500
-) & {
-  headers: Headers;
-};
-
-export type erasePatientResponse = erasePatientResponseSuccess | erasePatientResponseError;
-
-export const getErasePatientUrl = (projectId: string, patientId: string) => {
-  return `/api/projects/${projectId}/patients/${patientId}`;
-};
-
-/**
- * @summary Erase Patient
- */
-export const erasePatient = async (
-  projectId: string,
-  patientId: string,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<erasePatientResponse> => {
-  return apiFetch<erasePatientResponse>(getErasePatientUrl(projectId, patientId), {
-    ...options,
-    method: "DELETE",
-  });
-};
-
-export const getErasePatientMutationKey = () => ["erasePatient"] as const;
-
-export const getErasePatientMutationOptions = <TError = Problem, TContext = unknown>(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof erasePatient>>,
-    TError,
-    ErasePatientMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof apiFetch>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof erasePatient>>,
-  TError,
-  ErasePatientMutationVariables,
-  TContext
-> => {
-  const mutationKey = getErasePatientMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof erasePatient>>,
-    ErasePatientMutationVariables
-  > = (props) => {
-    const { projectId, patientId } = props ?? {};
-
-    return erasePatient(projectId, patientId, requestOptions);
-  };
-
-  return { mutationFn, ...mutationOptions };
-};
-
-export type ErasePatientMutationResult = NonNullable<Awaited<ReturnType<typeof erasePatient>>>;
-
-export type ErasePatientMutationError = Problem;
-export type ErasePatientMutationVariables = { projectId: string; patientId: string };
-
-/**
- * @summary Erase Patient
- */
-export const useErasePatient = <TError = Problem, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof erasePatient>>,
-      TError,
-      ErasePatientMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof erasePatient>>,
-  TError,
-  ErasePatientMutationVariables,
-  TContext
-> => {
-  return useMutation(getErasePatientMutationOptions(options), queryClient);
-};
 
 export type erasePersonResponse200 = {
   data: ErasedPerson;

@@ -51,7 +51,6 @@ import type {
   EmailSchedule,
   EmergencyGrant,
   EndedSessions,
-  ErasedPatient,
   ErasedPerson,
   Evaluation,
   EvaluationChanges,
@@ -136,7 +135,6 @@ import type {
   PatchExportEntry,
   PatchExportStarted,
   PatchExportStatus,
-  PatientData,
   PendingAccessRequest,
   PersonalData,
   PlatformStatus,
@@ -375,7 +373,6 @@ import {
   ServiceScope,
   ServiceStatus,
   Serving,
-  Sex,
   SignOffRule,
   SlideColumn,
   SlideOutcome,
@@ -4150,21 +4147,6 @@ export const getGetCaseResponseMock = (
   project_id: faker.string.uuid(),
   label: faker.string.alpha({ length: { min: 10, max: 20 } }),
   source: faker.helpers.arrayElement(Object.values(CaseSource)),
-  patient: faker.helpers.arrayElement([
-    {
-      id: faker.string.uuid(),
-      name: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      mrn: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
-      birth_date: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 10), null]),
-      sex: faker.helpers.arrayElement(Object.values(Sex)),
-      age_years: faker.helpers.arrayElement([faker.number.int(), null]),
-    },
-    null,
-  ]),
-  clinical_note: faker.helpers.arrayElement([
-    faker.string.alpha({ length: { min: 10, max: 20 } }),
-    null,
-  ]),
   requested_by: faker.helpers.arrayElement([
     faker.string.alpha({ length: { min: 10, max: 20 } }),
     null,
@@ -4243,21 +4225,6 @@ export const getCreateCaseResponseMock = (
   project_id: faker.string.uuid(),
   label: faker.string.alpha({ length: { min: 10, max: 20 } }),
   source: faker.helpers.arrayElement(Object.values(CaseSource)),
-  patient: faker.helpers.arrayElement([
-    {
-      id: faker.string.uuid(),
-      name: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      mrn: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
-      birth_date: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 10), null]),
-      sex: faker.helpers.arrayElement(Object.values(Sex)),
-      age_years: faker.helpers.arrayElement([faker.number.int(), null]),
-    },
-    null,
-  ]),
-  clinical_note: faker.helpers.arrayElement([
-    faker.string.alpha({ length: { min: 10, max: 20 } }),
-    null,
-  ]),
   requested_by: faker.helpers.arrayElement([
     faker.string.alpha({ length: { min: 10, max: 20 } }),
     null,
@@ -4341,106 +4308,6 @@ export const getReorderCaseSlidesResponseMock = (
   project_id: faker.string.uuid(),
   label: faker.string.alpha({ length: { min: 10, max: 20 } }),
   source: faker.helpers.arrayElement(Object.values(CaseSource)),
-  patient: faker.helpers.arrayElement([
-    {
-      id: faker.string.uuid(),
-      name: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      mrn: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
-      birth_date: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 10), null]),
-      sex: faker.helpers.arrayElement(Object.values(Sex)),
-      age_years: faker.helpers.arrayElement([faker.number.int(), null]),
-    },
-    null,
-  ]),
-  clinical_note: faker.helpers.arrayElement([
-    faker.string.alpha({ length: { min: 10, max: 20 } }),
-    null,
-  ]),
-  requested_by: faker.helpers.arrayElement([
-    faker.string.alpha({ length: { min: 10, max: 20 } }),
-    null,
-  ]),
-  specimens: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
-    () => ({
-      id: faker.string.uuid(),
-      letter: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      type: faker.helpers.arrayElement([
-        faker.string.alpha({ length: { min: 10, max: 20 } }),
-        null,
-      ]),
-      site: faker.helpers.arrayElement([
-        faker.string.alpha({ length: { min: 10, max: 20 } }),
-        null,
-      ]),
-      laterality: faker.helpers.arrayElement(Object.values(Laterality)),
-      procedure: faker.helpers.arrayElement([
-        faker.string.alpha({ length: { min: 10, max: 20 } }),
-        null,
-      ]),
-      collected_at: faker.helpers.arrayElement([
-        faker.date.past().toISOString().slice(0, 19) + "Z",
-        null,
-      ]),
-      received_at: faker.helpers.arrayElement([
-        faker.date.past().toISOString().slice(0, 19) + "Z",
-        null,
-      ]),
-      blocks: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
-        () => ({
-          id: faker.string.uuid(),
-          number: faker.number.int(),
-          description: faker.helpers.arrayElement([
-            faker.string.alpha({ length: { min: 10, max: 20 } }),
-            null,
-          ]),
-          stains: Array.from(
-            { length: faker.number.int({ min: 1, max: 10 }) },
-            (_, i) => i + 1,
-          ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
-          levels: faker.number.int(),
-        }),
-      ),
-    }),
-  ),
-  slides: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
-    () => ({
-      id: faker.string.uuid(),
-      label: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      block_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
-      barcode: faker.helpers.arrayElement([
-        faker.string.alpha({ length: { min: 10, max: 20 } }),
-        null,
-      ]),
-      stain: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      level: faker.helpers.arrayElement([faker.number.int(), null]),
-      restricted_images: faker.helpers.arrayElements(Object.values(RestrictedImage)),
-    }),
-  ),
-  ...overrideResponse,
-});
-
-export const getSetCaseClinicalNoteResponseMock = (
-  overrideResponse: Partial<Extract<CaseDetail, object>> = {},
-): CaseDetail => ({
-  id: faker.string.uuid(),
-  project_id: faker.string.uuid(),
-  label: faker.string.alpha({ length: { min: 10, max: 20 } }),
-  source: faker.helpers.arrayElement(Object.values(CaseSource)),
-  patient: faker.helpers.arrayElement([
-    {
-      id: faker.string.uuid(),
-      name: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      mrn: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
-      birth_date: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 10), null]),
-      sex: faker.helpers.arrayElement(Object.values(Sex)),
-      age_years: faker.helpers.arrayElement([faker.number.int(), null]),
-    },
-    null,
-  ]),
-  clinical_note: faker.helpers.arrayElement([
-    faker.string.alpha({ length: { min: 10, max: 20 } }),
-    null,
-  ]),
   requested_by: faker.helpers.arrayElement([
     faker.string.alpha({ length: { min: 10, max: 20 } }),
     null,
@@ -4511,21 +4378,6 @@ export const getSetCaseRequestedByResponseMock = (
   project_id: faker.string.uuid(),
   label: faker.string.alpha({ length: { min: 10, max: 20 } }),
   source: faker.helpers.arrayElement(Object.values(CaseSource)),
-  patient: faker.helpers.arrayElement([
-    {
-      id: faker.string.uuid(),
-      name: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      mrn: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
-      birth_date: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 10), null]),
-      sex: faker.helpers.arrayElement(Object.values(Sex)),
-      age_years: faker.helpers.arrayElement([faker.number.int(), null]),
-    },
-    null,
-  ]),
-  clinical_note: faker.helpers.arrayElement([
-    faker.string.alpha({ length: { min: 10, max: 20 } }),
-    null,
-  ]),
   requested_by: faker.helpers.arrayElement([
     faker.string.alpha({ length: { min: 10, max: 20 } }),
     null,
@@ -8835,52 +8687,6 @@ export const getExportMyPersonalDataResponseMock = (
       ),
     }),
   ),
-  ...overrideResponse,
-});
-
-export const getExportPatientDataResponseMock = (
-  overrideResponse: Partial<Extract<PatientData, object>> = {},
-): PatientData => ({
-  patient_id: faker.string.uuid(),
-  name: faker.string.alpha({ length: { min: 10, max: 20 } }),
-  mrn: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
-  birth_date: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 10), null]),
-  sex: faker.string.alpha({ length: { min: 10, max: 20 } }),
-  age_years: faker.helpers.arrayElement([faker.number.int(), null]),
-  cases: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
-    id: faker.string.uuid(),
-    label: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    created_at: faker.date.past().toISOString().slice(0, 19) + "Z",
-  })),
-  slides: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
-    () => ({
-      id: faker.string.uuid(),
-      case_id: faker.string.uuid(),
-      label: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      stain: faker.helpers.arrayElement([
-        faker.string.alpha({ length: { min: 10, max: 20 } }),
-        null,
-      ]),
-      result_sets: Array.from(
-        { length: faker.number.int({ min: 1, max: 10 }) },
-        (_, i) => i + 1,
-      ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
-      review_tasks: Array.from(
-        { length: faker.number.int({ min: 1, max: 10 }) },
-        (_, i) => i + 1,
-      ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
-      restricted_images: faker.helpers.arrayElements(Object.values(RestrictedImage)),
-    }),
-  ),
-  ...overrideResponse,
-});
-
-export const getErasePatientResponseMock = (
-  overrideResponse: Partial<Extract<ErasedPatient, object>> = {},
-): ErasedPatient => ({
-  patient_id: faker.string.uuid(),
-  cases_unlinked: faker.number.int(),
-  restricted_images_deleted: faker.number.int(),
   ...overrideResponse,
 });
 
@@ -18047,7 +17853,6 @@ export const getImportCasesResponseMock = (
   rows: faker.number.int(),
   cases_created: faker.number.int(),
   cases_existing: faker.number.int(),
-  patients_created: faker.number.int(),
   slides_created: faker.number.int(),
   slides_existing: faker.number.int(),
   problems: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
@@ -21547,28 +21352,6 @@ export const getReorderCaseSlidesMockHandler = (
   );
 };
 
-export const getSetCaseClinicalNoteMockHandler = (
-  overrideResponse?:
-    | CaseDetail
-    | ((info: Parameters<Parameters<typeof http.put>[1]>[0]) => Promise<CaseDetail> | CaseDetail),
-  options?: RequestHandlerOptions,
-) => {
-  return http.put(
-    "*/api/cases/:caseId/clinical-note",
-    async (info: Parameters<Parameters<typeof http.put>[1]>[0]) => {
-      return HttpResponse.json(
-        overrideResponse !== undefined
-          ? typeof overrideResponse === "function"
-            ? await overrideResponse(info)
-            : overrideResponse
-          : getSetCaseClinicalNoteResponseMock(),
-        { status: 200 },
-      );
-    },
-    options,
-  );
-};
-
 export const getSetCaseRequestedByMockHandler = (
   overrideResponse?:
     | CaseDetail
@@ -24773,52 +24556,6 @@ export const getExportMyPersonalDataMockHandler = (
             ? await overrideResponse(info)
             : overrideResponse
           : getExportMyPersonalDataResponseMock(),
-        { status: 200 },
-      );
-    },
-    options,
-  );
-};
-
-export const getExportPatientDataMockHandler = (
-  overrideResponse?:
-    | PatientData
-    | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<PatientData> | PatientData),
-  options?: RequestHandlerOptions,
-) => {
-  return http.get(
-    "*/api/projects/:projectId/patients/:patientId/personal-data",
-    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
-      return HttpResponse.json(
-        overrideResponse !== undefined
-          ? typeof overrideResponse === "function"
-            ? await overrideResponse(info)
-            : overrideResponse
-          : getExportPatientDataResponseMock(),
-        { status: 200 },
-      );
-    },
-    options,
-  );
-};
-
-export const getErasePatientMockHandler = (
-  overrideResponse?:
-    | ErasedPatient
-    | ((
-        info: Parameters<Parameters<typeof http.delete>[1]>[0],
-      ) => Promise<ErasedPatient> | ErasedPatient),
-  options?: RequestHandlerOptions,
-) => {
-  return http.delete(
-    "*/api/projects/:projectId/patients/:patientId",
-    async (info: Parameters<Parameters<typeof http.delete>[1]>[0]) => {
-      return HttpResponse.json(
-        overrideResponse !== undefined
-          ? typeof overrideResponse === "function"
-            ? await overrideResponse(info)
-            : overrideResponse
-          : getErasePatientResponseMock(),
         { status: 200 },
       );
     },
@@ -29612,7 +29349,6 @@ export const getParfocalAPIMock = () => [
   getCreateCaseMockHandler(),
   getChangeSlideDetailsMockHandler(),
   getReorderCaseSlidesMockHandler(),
-  getSetCaseClinicalNoteMockHandler(),
   getSetCaseRequestedByMockHandler(),
   getMoveSlideMockHandler(),
   getCopySlidesMockHandler(),
@@ -29753,8 +29489,6 @@ export const getParfocalAPIMock = () => [
   getPlaceLegalHoldMockHandler(),
   getReleaseLegalHoldMockHandler(),
   getExportMyPersonalDataMockHandler(),
-  getExportPatientDataMockHandler(),
-  getErasePatientMockHandler(),
   getErasePersonMockHandler(),
   getGetSlideNeighboursMockHandler(),
   getGetRestrictedImageMockHandler(),

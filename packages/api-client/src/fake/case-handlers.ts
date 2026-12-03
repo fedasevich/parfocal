@@ -115,8 +115,6 @@ export const toCaseDetail = (caseId: string): CaseDetail | null => {
     project_id: project.id,
     label: caseOverlayOf(caseId)?.label ?? found.label,
     source: "manual",
-    patient: null,
-    clinical_note: null,
     requested_by: requesters.get(caseId) ?? participantRequester(found.label),
     specimens: specimensOf(caseOverlayOf(caseId)?.label ?? found.label),
     slides: slidesOfCase(caseId).map(toSlideDetail),

@@ -12,7 +12,6 @@ export type SettingValues = {
   theme: "system" | "light" | "dark";
   slide_brightness: number;
   density: "comfortable" | "compact";
-  patient_names: "full" | "initials";
   length_unit: "auto" | "um";
   language: "en" | "cs";
   magnification_label: "objective" | "microns-per-pixel";
@@ -40,7 +39,6 @@ export type SettingValues = {
   analytics_policy: "person" | "on" | "off";
   analytics_opt_out: boolean;
   two_factor_required: boolean;
-  patient_banner: boolean;
   default_privacy_mode: "de-identified" | "clinical";
   default_classes: "none" | "sentinel-node" | "pannuke";
   default_study_template: string;
@@ -111,18 +109,6 @@ export const catalogue: Record<SettingKey, SettingEntry> = {
     "options": [
       "comfortable",
       "compact"
-    ]
-  },
-  "patient_names": {
-    "kind": "choice",
-    "default": "full",
-    "layers": [
-      "lab",
-      "personal"
-    ],
-    "options": [
-      "full",
-      "initials"
     ]
   },
   "length_unit": {
@@ -384,13 +370,6 @@ export const catalogue: Record<SettingKey, SettingEntry> = {
   "two_factor_required": {
     "kind": "switch",
     "default": false,
-    "layers": [
-      "lab"
-    ]
-  },
-  "patient_banner": {
-    "kind": "switch",
-    "default": true,
     "layers": [
       "lab"
     ]

@@ -8,7 +8,6 @@ export const hitIcons: Record<SearchHit["kind"], IconName> = {
   slide: "slides",
   object: "target",
   person: "user",
-  "patient-case": "file",
 };
 
 export function hitHref(hit: SearchHit): string | null {

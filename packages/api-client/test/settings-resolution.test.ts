@@ -73,23 +73,24 @@ test("every key resolves in the order lab locked, personal, device, lab, default
   }
 });
 
-test("a locked lab value wins over a personal one", () => {
+test("a locked lab value reports lab-locked", () => {
   const layers = empty();
-  layers.lab = { values: { patient_names: "initials" }, locked: ["patient_names"] };
-  layers.personal = { patient_names: "full" };
-  assert.deepEqual(resolveSetting("patient_names", layers), {
-    value: "initials",
+  layers.lab = { values: { decision_cutoff: 75 }, locked: ["decision_cutoff"] };
+  assert.deepEqual(resolveSetting("decision_cutoff", layers), {
+    value: 75,
     source: "lab-locked",
     locked: true,
   });
 });
 
-test("an unlocked lab value is the workspace default under personal choices", () => {
+test("an unlocked lab value reports lab as its source", () => {
   const layers = empty();
-  layers.lab.values = { patient_names: "initials" };
-  assert.equal(resolveSetting("patient_names", layers).source, "lab");
-  layers.personal = { patient_names: "full" };
-  assert.equal(resolveSetting("patient_names", layers).value, "full");
+  layers.lab.values = { decision_cutoff: 75 };
+  assert.deepEqual(resolveSetting("decision_cutoff", layers), {
+    value: 75,
+    source: "lab",
+    locked: false,
+  });
 });
 
 test("a value in a layer the key does not allow is ignored", () => {
