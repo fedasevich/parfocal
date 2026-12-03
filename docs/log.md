@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-03
 
+- ADAPT-017 Lead 2026-12-03: deployed v0.95.0 with allow_destructive=0167 on the owner's yes. Production is at revision 0167, clinical_reports is gone and projects.clinical_template is dropped. Cost TODO.
 - Merged ADAPT-017 (the clinical report, the Can sign out right and co-sign are removed from the API). Revision 0167 drops clinical_report_versions, clinical_deposits, clinical_reports, project_members.sign_out and projects.clinical_template, with a downgrade that rebuilds them empty. The owner approved the drop on 2026-12-03. Production held 9 reports, 3 signed versions, 6 sign-out rights and 21 templates, all seeded dev data. Old clinical-report audit rows still list by name through legacy_names.py. The migration, permission, isolation, audit and showcase suites pass. The whole API suite and Playwright were not run. The seed no longer makes the Showcase co-sign case, and walkthrough chapter 09 still names it.
 - PILOT-010 Owner 2026-12-03: the study console should let the owner delete a participant's recordings so they don't take that much space (screenshot of the participant list with Replay buttons).
 - ADAPT-017 Owner 2026-12-03: "Yes, build ADAPT-017", in answer to whether ADAPT-017 should drop the clinical report tables on production. This is the ADR 0151 yes for its data-dropping revision.
