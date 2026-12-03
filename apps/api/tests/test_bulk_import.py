@@ -117,6 +117,7 @@ def test_the_command_asks_for_a_token(
 def test_twenty_fixture_slides_land_in_five_cases(
     api: ApiAs, database: str, lab: Lab, tmp_path: Path
 ) -> None:
+    owner(database, f"UPDATE projects SET privacy_mode = 'clinical' WHERE id = '{lab.project}'")
     folder, manifest = slide_folder(tmp_path)
     early = make_case(database, lab.tenant_id, lab.project, CASES[0])
     first = folder / f"{CASES[0]}_level-1.tiff"
@@ -263,7 +264,7 @@ def test_slides_and_results_land_in_cases_named_by_their_folders_and_files(
             f"WHERE s.project_id = '{lab.project}' AND s.published_at IS NOT NULL "
             "GROUP BY c.label, s.label ORDER BY c.label",
         )
-        assert placed == [("S26-301", "A1_HE", 1), ("S26-302", "S26-302_B1", 1)]
+        assert placed == [("S26-301", "Slide 1", 1), ("S26-302", "Slide 1", 1)]
 
         again = import_named(api(lab.lead), storage, lab.project, folder)
     assert (again.ok, again.cases_created, again.cases_existing) == (True, 0, 2)
@@ -272,11 +273,16 @@ def test_slides_and_results_land_in_cases_named_by_their_folders_and_files(
     )
     assert uploads_in(database, lab.project) == 4
 
-    owner(database, "UPDATE slides SET deleted_at = now() WHERE label = 'S26-302_B1'")
+    owner(
+        database,
+        "UPDATE slides SET deleted_at = now() "
+        "WHERE case_id = (SELECT id FROM cases WHERE label = 'S26-302')",
+    )
     owner(
         database,
         "UPDATE result_sets SET deleted_at = now() FROM slides "
-        "WHERE slides.id = result_sets.slide_id AND slides.label = 'A1_HE'",
+        "WHERE slides.id = result_sets.slide_id "
+        "AND slides.case_id = (SELECT id FROM cases WHERE label = 'S26-301')",
     )
     with httpx2.Client(timeout=30) as storage:
         deleted = import_named(api(lab.lead), storage, lab.project, folder)
