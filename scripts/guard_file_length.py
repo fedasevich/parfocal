@@ -12,7 +12,6 @@ SKIPPED = re.compile(
     r"|(^|/)apps/api/migrations/versions/"
 )
 EXCEPTIONS = {
-    "apps/api/src/parfocal_api/clinical_reports.py",
     "apps/api/src/parfocal_api/threads.py",
     "apps/web/src/screens/upload/live-wizard.tsx",
 }

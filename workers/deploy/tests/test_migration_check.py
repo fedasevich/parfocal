@@ -12,6 +12,10 @@ from parfocal_deploy.migrations import (
 )
 from parfocal_deploy.tools import REPOSITORY
 
+APPROVED_DESTRUCTIVE_REVISIONS = {
+    "0167": "ADR 0450, cases become plain folders and everything clinical is removed",
+}
+
 HEADER = 'revision: str = "{revision}"\ndown_revision: str | None = {down}\n\n\n'
 ADDITIVE = """def upgrade() -> None:
     op.add_column("slides", sa.Column("stain", sa.Text(), nullable=True))
@@ -145,7 +149,7 @@ def test_the_real_migrations_form_one_chain_and_the_latest_only_adds() -> None:
     assert later == sorted(set(revisions) - {oldest})
     assert newest.revision == (later or [oldest])[-1]
     assert revisions[oldest].findings == ()
-    assert newest.findings == ()
+    assert newest.findings == () or newest.revision in APPROVED_DESTRUCTIVE_REVISIONS
     assert migrations.VERSIONS == REPOSITORY / "apps/api/migrations/versions"
 
 

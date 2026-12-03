@@ -69,7 +69,6 @@ class AuditAction(StrEnum):
     SAMPLE_PROJECT_CREATED = "project.sample-created"
     PROJECT_MEMBER_SET = "project.member-set"
     PROJECT_MEMBER_REMOVED = "project.member-removed"
-    PROJECT_SIGN_OUT_SET = "project.sign-out-set"
     PROJECT_TAXONOMY_CHANGED = "project.taxonomy-changed"
     PROJECT_MAPPINGS_CHANGED = "project.mappings-changed"
     PROJECT_OPINION_FORM_PUBLISHED = "project.opinion-form-published"
@@ -215,15 +214,6 @@ class AuditAction(StrEnum):
     REPORT_LINK_CREATED = "report-link.created"
     REPORT_LINK_REVOKED = "report-link.revoked"
     REPORT_LINK_OPENED = "report-link.opened"
-    CLINICAL_REPORT_CREATED = "clinical-report.created"
-    CLINICAL_REPORT_CHANGED = "clinical-report.changed"
-    CLINICAL_DEPOSIT_ADDED = "clinical-report.deposit-added"
-    CLINICAL_DEPOSIT_REMOVED = "clinical-report.deposit-removed"
-    CLINICAL_REPORT_SENT = "clinical-report.sent"
-    CLINICAL_REPORT_WITHDRAWN = "clinical-report.withdrawn"
-    CLINICAL_REPORT_RETURNED = "clinical-report.returned"
-    CLINICAL_REPORT_SIGNED = "clinical-report.signed"
-    CLINICAL_REPORT_AMENDED = "clinical-report.amended"
 
 
 class AuditTarget(StrEnum):
@@ -249,7 +239,6 @@ class AuditTarget(StrEnum):
     THREAD = "thread"
     DISPLAY_PRESET = "display-preset"
     REPORT_LINK = "report-link"
-    CLINICAL_REPORT = "clinical-report"
     LAB_MODEL = "lab-model"
     IMPORT_SOURCE = "import-source"
     WEBHOOK = "webhook"

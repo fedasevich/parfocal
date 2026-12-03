@@ -27,8 +27,6 @@ from parfocal_api import (
     cell_crops,
     checklist,
     clinical_notes,
-    clinical_report_views,
-    clinical_reports,
     dataset_versions,
     deactivation,
     decision_notes,
@@ -108,7 +106,6 @@ from parfocal_api import (
     service_accounts,
     sessions_api,
     settings_api,
-    sign_out,
     site_validations,
     slide_areas,
     slide_copies,
@@ -269,11 +266,7 @@ def create_app(
     app.include_router(project_uploads.router)
     app.include_router(sample_project.router)
     app.include_router(sample_project.outline_router)
-    app.include_router(sign_out.router)
     app.include_router(tour_switch.router)
-    app.include_router(clinical_reports.router)
-    app.include_router(clinical_reports.me_router)
-    app.include_router(clinical_report_views.router)
     app.include_router(taxonomy.router)
     app.include_router(opinion_forms.router)
     app.include_router(project_jobs.router)

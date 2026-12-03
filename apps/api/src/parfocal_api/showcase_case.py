@@ -2,7 +2,6 @@ import os
 import uuid
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from datetime import UTC, datetime
 from types import SimpleNamespace
 from typing import Any, cast
 
@@ -13,31 +12,18 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 from starlette.requests import Request
 
 from parfocal_api.case_creation import BlockDraft, CaseDraft, SpecimenDraft, create_case
-from parfocal_api.clinical_reports import (
-    CaseReportChange,
-    CaseReportCosign,
-    CaseReportSignOut,
-    create_clinical_report,
-    send_clinical_report,
-    sign_clinical_report,
-    update_clinical_report,
-)
 from parfocal_api.decision_styles import DecisionSettings
 from parfocal_api.principals import MemberPrincipal
 from parfocal_api.realtime import NoRealtime
 from parfocal_api.report_links import create_report_link
 from parfocal_api.review_tasks import Scope, SlideSet, TaskDraft, create_review_task
 from parfocal_api.showcase_demo import DemoSets, add_demo_sets, built_in_templates, decide_all
-from parfocal_api.sign_out import SignOutChange, set_project_member_sign_out
 from parfocal_api.slide_moves import SlideMove, move_slide
 from parfocal_api.tables import (
     BuiltInTemplate,
     DecisionStyle,
-    Extranodal,
-    NodeCategory,
     ProjectRole,
     Role,
-    SignOutRight,
     TaskKind,
     TaskScope,
     TaskSplit,
@@ -60,7 +46,6 @@ from parfocal_common.result_store import ResultStore
 
 SHOWCASE_CASE = "Showcase case"
 DRAFT_CASE = "Showcase draft report"
-COSIGN_CASE = "Showcase co-sign"
 SHOWCASE_TASK = "Showcase case review"
 MOVED_FILES = ("CMU-1-Small-Region.svs", "CMU-1.ndpi")
 UPLOADED_FILE = "Philips-4.tiff"
@@ -70,7 +55,6 @@ THREAD_TITLE = "Margin on the first block"
 THREAD_BODY = "Is the tumour border here clear enough to measure?"
 THREAD_REPLY = "Yes, measure from the inked edge."
 SPECIMEN = "Sentinel lymph nodes, left axilla, excision"
-DIAGNOSIS = "Two sentinel lymph nodes, no metastatic carcinoma (0/2)."
 AGENT_UPLOAD_CASE = DRAFT_CASE
 BROKEN_SLIDE = "Missing file.svs"
 BROKEN_FROM = "CMU-1-Small-Region.svs"
@@ -83,7 +67,6 @@ SEED_MAX_BYTES = 50 * 1024 * 1024 * 1024
 class SeededCase:
     case_id: uuid.UUID
     draft_case_id: uuid.UUID
-    cosign_case_id: uuid.UUID
     task_id: uuid.UUID
     thread_id: uuid.UUID
     upload_id: uuid.UUID
@@ -320,59 +303,6 @@ async def comment_thread(
     return thread.id
 
 
-def finished_report() -> CaseReportChange:
-    return CaseReportChange(
-        specimen=SPECIMEN,
-        category=NodeCategory.NONE,
-        nodes_examined=2,
-        extranodal=Extranodal.NOT_APPLICABLE,
-        diagnosis=DIAGNOSIS,
-    )
-
-
-async def reports(
-    connection: AsyncConnection,
-    owner: MemberPrincipal,
-    creator: MemberPrincipal,
-    project_id: uuid.UUID,
-    seeded: SeededCase,
-    agents: Sequence[MemberPrincipal],
-) -> None:
-    for signer in [owner, *agents]:
-        await set_project_member_sign_out(
-            project_id,
-            signer.user_id,
-            SignOutChange(sign_out=SignOutRight.ANY_CASE),
-            creator,
-            connection,
-        )
-    await create_clinical_report(project_id, seeded.case_id, owner, connection)
-    await update_clinical_report(project_id, seeded.case_id, finished_report(), owner, connection)
-    await sign_clinical_report(
-        project_id,
-        seeded.case_id,
-        owner,
-        connection,
-        signed_in=datetime.now(UTC),
-        confirmation=CaseReportSignOut(confirmed_with="password"),
-    )
-    await create_clinical_report(project_id, seeded.draft_case_id, owner, connection)
-    await update_clinical_report(
-        project_id, seeded.draft_case_id, CaseReportChange(specimen=SPECIMEN), owner, connection
-    )
-    await create_clinical_report(project_id, seeded.cosign_case_id, creator, connection)
-    await update_clinical_report(
-        project_id, seeded.cosign_case_id, finished_report(), creator, connection
-    )
-    await send_clinical_report(
-        project_id,
-        seeded.cosign_case_id,
-        CaseReportCosign(cosigner_user_id=(agents[0] if agents else owner).user_id),
-        creator,
-        connection,
-    )
-
-
 def missing_file(facts: Mapping[str, Any]) -> dict[str, Any]:
     return {key: value for key, value in facts.items() if key not in MISSING_FILE_FACTS}
 
@@ -412,7 +342,6 @@ async def seed_showcase_case(
     await seat_owner(connection, creator.tenant_id, project_id, owner.user_id)
     case_id = await new_case(connection, creator, project_id, SHOWCASE_CASE)
     draft_case_id = await new_case(connection, creator, project_id, DRAFT_CASE)
-    cosign_case_id = await new_case(connection, creator, project_id, COSIGN_CASE)
     slide_ids: list[uuid.UUID] = []
     for file in MOVED_FILES:
         slide_id = await add_case_slide(connection, creator, project_id, file, facts[file])
@@ -450,7 +379,6 @@ async def seed_showcase_case(
     seeded = SeededCase(
         case_id,
         draft_case_id,
-        cosign_case_id,
         task_id,
         thread_id,
         upload_id,
@@ -458,5 +386,4 @@ async def seed_showcase_case(
         broken,
         agent_uploads,
     )
-    await reports(connection, owner, creator, project_id, seeded, agents)
     return seeded

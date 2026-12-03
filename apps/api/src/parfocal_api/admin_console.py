@@ -14,13 +14,11 @@ from parfocal_api.context import TenantConnection
 from parfocal_api.hidden_models import hidden_names
 from parfocal_api.model_area import running_now
 from parfocal_api.model_registry import offered_catalogue
-from parfocal_api.permissions import Permission, require, sign_out_right
+from parfocal_api.permissions import Permission, require
 from parfocal_api.projects import code_of
 from parfocal_api.remote_reads import OFFLINE_AFTER_FAILURES
 from parfocal_api.tables import (
     AttemptOutcome,
-    PrivacyMode,
-    ProjectRole,
     Role,
     SlideStorage,
     audit_events,
@@ -31,7 +29,6 @@ from parfocal_api.tables import (
     invitations,
     lab_models,
     memberships,
-    project_members,
     project_webhooks,
     projects,
     slides,
@@ -49,7 +46,6 @@ class AdminOverview(BaseModel):
     researchers: int = Field(ge=0)
     reviewers: int = Field(ge=0)
     with_admin_rights: int = Field(ge=0)
-    can_sign_out_user_ids: list[uuid.UUID]
     projects: int = Field(ge=0)
     invites_waiting: int = Field(ge=0)
     models: int = Field(ge=0)
@@ -225,21 +221,6 @@ async def webhook_totals(connection: AsyncConnection) -> tuple[int, int]:
     return sum(calls for calls, _ in counts), sum(rejected for _, rejected in counts)
 
 
-async def sign_out_people(connection: AsyncConnection) -> list[uuid.UUID]:
-    rows = await connection.execute(
-        select(project_members.c.user_id, project_members.c.role, project_members.c.sign_out)
-        .join(projects, projects.c.id == project_members.c.project_id)
-        .where(projects.c.deleted_at.is_(None), projects.c.privacy_mode == PrivacyMode.CLINICAL)
-    )
-    able = {
-        row.user_id
-        for row in rows
-        if sign_out_right(PrivacyMode.CLINICAL, ProjectRole(row.role), row.sign_out)
-        not in (None, "never")
-    }
-    return sorted(able)
-
-
 async def model_count(connection: AsyncConnection) -> int:
     hidden = await hidden_names(connection)
     shown = sum(1 for model in offered_catalogue() if model.name not in hidden)
@@ -285,7 +266,6 @@ async def get_admin_overview(connection: TenantConnection) -> AdminOverview:
         researchers=seats[1],
         reviewers=seats[2],
         with_admin_rights=seats[3],
-        can_sign_out_user_ids=await sign_out_people(connection),
         projects=int(live_projects or 0),
         invites_waiting=int(waiting or 0),
         models=await model_count(connection),

@@ -46,12 +46,6 @@ class ProjectRole(StrEnum):
     VIEWER = "viewer"
 
 
-class SignOutRight(StrEnum):
-    OWN_CASES = "own"
-    ANY_CASE = "any"
-    NEVER = "never"
-
-
 class Availability(StrEnum):
     AVAILABLE = "available"
     AWAY = "away"

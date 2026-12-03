@@ -26,7 +26,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 
-from parfocal_api.tables.base import ProjectRole, SignOutRight, one_of, timestamps
+from parfocal_api.tables.base import ProjectRole, one_of, timestamps
 from parfocal_common.data_classes import OPERATIONAL, PERSONAL, PHI, SECRET
 from parfocal_common.db import metadata, tenant_foreign_key, tenant_unique
 
@@ -77,11 +77,6 @@ tenant_keys = Table(
 class PrivacyMode(StrEnum):
     DE_IDENTIFIED = "de-identified"
     CLINICAL = "clinical"
-
-
-class ClinicalTemplate(StrEnum):
-    SENTINEL_NODE = "sentinel-node"
-    LYMPH_NODE_EXCISION = "lymph-node-excision"
 
 
 class AnalysisTemplate(StrEnum):
@@ -227,13 +222,6 @@ projects = Table(
         info=PERSONAL,
     ),
     Column("sample", Boolean, nullable=False, server_default=text("false"), info=OPERATIONAL),
-    Column(
-        "clinical_template",
-        String(30),
-        nullable=False,
-        server_default=ClinicalTemplate.SENTINEL_NODE.value,
-        info=OPERATIONAL,
-    ),
     Column("blinded", Boolean, nullable=False, server_default=text("true"), info=OPERATIONAL),
     Column(
         "ai_hidden_first_read",
@@ -263,7 +251,6 @@ projects = Table(
     CheckConstraint("colour BETWEEN 0 AND 11", name="colour"),
     one_of("privacy_mode", PrivacyMode),
     one_of("template", AnalysisTemplate),
-    one_of("clinical_template", ClinicalTemplate),
     tenant_unique("id", "privacy_mode"),
 )
 
@@ -274,7 +261,6 @@ project_members = Table(
     Column("project_id", Uuid[uuid.UUID](), primary_key=True, info=OPERATIONAL),
     Column("user_id", Uuid[uuid.UUID](), primary_key=True, index=True, info=PERSONAL),
     Column("role", String(10), nullable=False, info=OPERATIONAL),
-    Column("sign_out", String(10), nullable=True, info=OPERATIONAL),
     ForeignKeyConstraint(["project_id", "tenant_id"], ["projects.id", "projects.tenant_id"]),
     ForeignKeyConstraint(
         ["tenant_id", "user_id"],
@@ -282,7 +268,6 @@ project_members = Table(
         ondelete="CASCADE",
     ),
     one_of("role", ProjectRole),
-    one_of("sign_out", SignOutRight),
 )
 
 cases = Table(

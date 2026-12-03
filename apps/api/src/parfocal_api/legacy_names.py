@@ -6,6 +6,22 @@ OLD_AUDIT_ACTIONS: dict[str, str] = {
 }
 
 
+REMOVED_AUDIT_ACTIONS: tuple[str, ...] = (
+    "project.sign-out-set",
+    "clinical-report.created",
+    "clinical-report.changed",
+    "clinical-report.deposit-added",
+    "clinical-report.deposit-removed",
+    "clinical-report.sent",
+    "clinical-report.withdrawn",
+    "clinical-report.returned",
+    "clinical-report.signed",
+    "clinical-report.amended",
+)
+
+REMOVED_AUDIT_TARGETS: tuple[str, ...] = ("clinical-report",)
+
+
 def current_action(stored: str) -> str:
     return OLD_AUDIT_ACTIONS.get(stored, stored)
 

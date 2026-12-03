@@ -14,7 +14,7 @@ from parfocal_api.class_templates import TaxonomyTemplate, insert_template
 from parfocal_api.context import CurrentPrincipal, Store, TenantConnection
 from parfocal_api.deidentified import neutral_labels, strip_restricted_images
 from parfocal_api.opinion_questions import DEFAULT_QUESTIONS, publish
-from parfocal_api.permissions import Grant, Permission, require, sign_out_right
+from parfocal_api.permissions import Grant, Permission, require
 from parfocal_api.principals import MemberPrincipal, Principal, database_scope
 from parfocal_api.problems import BadRequestError, ConflictError, ForbiddenError, NotFoundError
 from parfocal_api.project_access import emergency_open, project_grant, require_reading, role_in
@@ -22,11 +22,9 @@ from parfocal_api.realtime import RealtimeClient
 from parfocal_api.security_contact import require_security_contact
 from parfocal_api.tables import (
     AnalysisTemplate,
-    ClinicalTemplate,
     PrivacyMode,
     ProjectRole,
     Role,
-    SignOutRight,
     cases,
     memberships,
     project_members,
@@ -59,7 +57,6 @@ class ProjectChange(BaseModel):
     blinded: bool | None = None
     ai_hidden_first_read: bool | None = None
     study_template_id: uuid.UUID | None = None
-    clinical_template: ClinicalTemplate | None = None
     match_iou: MatchIou | None = None
     match_distance_um: MatchDistance | None = None
 
@@ -67,7 +64,6 @@ class ProjectChange(BaseModel):
 class ProjectMember(BaseModel):
     user_id: uuid.UUID
     role: ProjectRole
-    sign_out: SignOutRight | None
 
 
 class MemberChange(BaseModel):
@@ -94,7 +90,6 @@ class Project(BaseModel):
     blinded: bool
     ai_hidden_first_read: bool
     study_template_id: uuid.UUID | None
-    clinical_template: ClinicalTemplate | None
     match_iou: float
     match_distance_um: float
     archived_at: datetime | None
@@ -153,11 +148,6 @@ async def privacy_of(connection: AsyncConnection, project_id: uuid.UUID) -> Priv
 class PrivacyChange(BaseModel):
     privacy_mode: PrivacyMode
     reason: Annotated[str, StringConstraints(strip_whitespace=True, min_length=5, max_length=500)]
-
-
-class ClinicalTemplateOnlyError(ConflictError):
-    code = "clinical-template-only"
-    title = "Only a clinical project has a clinical report template"
 
 
 class StudyTemplateUnknownError(BadRequestError):
@@ -257,25 +247,13 @@ def project_from(principal: Principal, row: Any, member_rows: list[Any]) -> Proj
         blinded=row.blinded,
         ai_hidden_first_read=row.ai_hidden_first_read,
         study_template_id=row.study_template_id,
-        clinical_template=(
-            ClinicalTemplate(row.clinical_template)
-            if privacy_mode is PrivacyMode.CLINICAL
-            else None
-        ),
         match_iou=row.match_iou,
         match_distance_um=row.match_distance_um,
         archived_at=row.archived_at,
         created_at=row.created_at,
         sample=row.sample,
         my_role=my_role,
-        members=[
-            ProjectMember(
-                user_id=m.user_id,
-                role=ProjectRole(m.role),
-                sign_out=sign_out_right(privacy_mode, ProjectRole(m.role), m.sign_out),
-            )
-            for m in member_rows
-        ],
+        members=[ProjectMember(user_id=m.user_id, role=ProjectRole(m.role)) for m in member_rows],
     )
 
 
@@ -288,7 +266,6 @@ async def members_of(
             project_members.c.project_id,
             project_members.c.user_id,
             project_members.c.role,
-            project_members.c.sign_out,
         )
         .where(project_members.c.project_id.in_(project_ids))
         .order_by(project_members.c.role, project_members.c.user_id)
@@ -503,8 +480,6 @@ async def update_project(
     row = await owned(connection, principal, project_id)
     if row.archived_at is not None:
         raise ProjectArchivedError
-    if change.clinical_template is not None and row.privacy_mode != PrivacyMode.CLINICAL:
-        raise ClinicalTemplateOnlyError
     if change.study_template_id is not None:
         await require_live_template(connection, change.study_template_id)
     values = {
@@ -718,8 +693,7 @@ async def set_project_member(
             )
             .on_conflict_do_update(
                 index_elements=[project_members.c.project_id, project_members.c.user_id],
-                set_={"role": change.role}
-                | ({"sign_out": None} if change.role is ProjectRole.VIEWER else {}),
+                set_={"role": change.role},
             )
         )
         await record(
