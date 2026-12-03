@@ -36,7 +36,7 @@ test("a trackpad pans with the wheel and every other device zooms", () => {
 });
 
 test("the workspace choice becomes a join, a request or a new workspace", () => {
-  const base = { matchedId: "a", askedId: "b", name: "", mode: "deid" } as const;
+  const base = { matchedId: "a", askedId: "b", name: "" } as const;
   assert.deepEqual(workspaceMoveOf({ ...base, picked: "a" }), { kind: "join", workspaceId: "a" });
   assert.deepEqual(workspaceMoveOf({ ...base, picked: "b" }), { kind: "ask", workspaceId: "b" });
   assert.deepEqual(workspaceMoveOf({ ...base, picked: "" }), { kind: "none" });
@@ -44,19 +44,13 @@ test("the workspace choice becomes a join, a request or a new workspace", () => 
   assert.deepEqual(workspaceMoveOf({ ...base, picked: "new", name: " Brno lab " }), {
     kind: "create",
     name: "Brno lab",
-    privacy: "de-identified",
-  });
-  assert.deepEqual(workspaceMoveOf({ ...base, picked: "new", name: "Brno", mode: "clin" }), {
-    kind: "create",
-    name: "Brno",
-    privacy: "clinical",
   });
 });
 
 test("the done list names a workspace only when one was joined, asked for or created", () => {
   const join = { kind: "join", workspaceId: "a" } as const;
   const ask = { kind: "ask", workspaceId: "b" } as const;
-  const create = { kind: "create", name: "Brno", privacy: "de-identified" } as const;
+  const create = { kind: "create", name: "Brno" } as const;
   assert.equal(workspaceOutcomeOf(join, JSON.stringify(join)), "joined");
   assert.equal(workspaceOutcomeOf(ask, JSON.stringify(ask)), "asked");
   assert.equal(workspaceOutcomeOf(create, JSON.stringify(create)), "new");

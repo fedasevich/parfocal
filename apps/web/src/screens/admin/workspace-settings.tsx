@@ -50,7 +50,6 @@ import { type Notify, tableClass } from "./common.tsx";
 import { JoinSettingsZone } from "./join-settings.tsx";
 import {
   ClassListChoice,
-  defaultEmergencyHours,
   failure,
   IdleLockChoice,
   NumberChoice,
@@ -71,14 +70,12 @@ import {
   decisionCutoffOf,
   defaultChange,
   defaultsOf,
-  emergencyHourChoices,
   endsAtFor,
   isAnnouncementText,
   isSecurityContact,
   modelsForTask,
   NO_TEMPLATE,
   NOT_CHOSEN,
-  privacyOptions,
   securityContactOf,
   sessionHourChoices,
   type TumorShareKey,
@@ -136,7 +133,7 @@ function SecurityContactField({
       label={t`Security contact`}
       help={
         saved === null
-          ? t`Needed before any project holds clinical data.`
+          ? t`Where Parfocal writes after a security incident.`
           : t`Parfocal writes here within 24 hours of a security incident.`
       }
     >
@@ -231,10 +228,7 @@ function LockTimes({ notify }: { notify: Notify }) {
   if (policy === undefined) return null;
   const hoursText = (hours: number) => (hours === 1 ? "1 hour" : `${hours} hours`);
   return (
-    <Zone
-      title={t`Lock times`}
-      sub={t`When a screen locks, how long a sign-in lasts and how long emergency access lasts.`}
-    >
+    <Zone title={t`Lock times`} sub={t`When a screen locks and how long a sign-in lasts.`}>
       <div className={rows}>
         <Labelled
           label={t`Lock after inactivity`}
@@ -250,17 +244,6 @@ function LockTimes({ notify }: { notify: Notify }) {
             format={hoursText}
             onChange={(value) =>
               save({ session_hours: value }, t`Sign-ins last ${hoursText(value)} now.`)
-            }
-          />
-        </Labelled>
-        <Labelled label={t`Emergency access lasts`}>
-          <NumberChoice
-            label={t`Emergency access lasts`}
-            value={policy.emergency_hours ?? defaultEmergencyHours}
-            choices={emergencyHourChoices}
-            format={hoursText}
-            onChange={(value) =>
-              save({ emergency_hours: value }, t`Emergency access lasts ${hoursText(value)} now.`)
             }
           />
         </Labelled>
@@ -299,26 +282,6 @@ function Defaults({ lab, notify }: { lab: LabSettings; notify: Notify }) {
       sub={t`What a new project and a new review task start with. People can change them there.`}
     >
       <div className={rows}>
-        <Labelled
-          label={t`Privacy of new projects`}
-          help={t`Owners can switch a project later. Clinical projects log every slide opened.`}
-        >
-          <SegmentedControl
-            aria-label={t`Privacy of new projects`}
-            value={current.privacy}
-            onValueChange={(value) => {
-              const next = String(value);
-              if (next === current.privacy) return;
-              change(
-                "default_privacy_mode",
-                current.privacy,
-                next,
-                t`New projects start ${next === "clinical" ? "clinical" : "de-identified"}.`,
-              );
-            }}
-            options={privacyOptions.map((option) => ({ ...option }))}
-          />
-        </Labelled>
         <Labelled label={t`Classes of new projects`}>
           <ClassListChoice lab={lab} notify={notify} label={t`Classes of new projects`} />
         </Labelled>

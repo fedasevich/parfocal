@@ -185,7 +185,6 @@ interface ProjectRow {
   id: string;
   my_role: string | null;
   archived_at: string | null;
-  privacy_mode: string;
 }
 
 interface TaskStates {
@@ -220,7 +219,7 @@ async function hasTiles(page: Page, slide: string): Promise<boolean> {
 
 async function openProjects(page: Page): Promise<ProjectRow[]> {
   const projects = await ok<ProjectRow[]>(page, "GET", "/api/projects");
-  return projects.filter((row) => row.archived_at === null && row.privacy_mode !== "clinical");
+  return projects.filter((row) => row.archived_at === null);
 }
 
 interface FoundSlide {

@@ -5,7 +5,7 @@ import {
   defaultFakeView,
   fakeApiHandlers,
   scenario,
-  scenarioClinical,
+  scenarioCaseOverlays,
   setFakeView,
 } from "../src/fake/index.ts";
 import { getCase, getSharedReport } from "../src/index.ts";
@@ -46,7 +46,7 @@ test("the showcase case opens with its three gallery slides", async () => {
 });
 
 test("the showcase shared report link opens", async () => {
-  const shared = await getSharedReport(scenarioClinical.showcaseReportToken);
+  const shared = await getSharedReport(scenarioCaseOverlays.showcaseReportToken);
   assert.equal(shared.status, 200);
   if (shared.status !== 200) return;
   assert.ok(shared.data.task_name.length > 0);

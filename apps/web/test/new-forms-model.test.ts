@@ -30,15 +30,14 @@ test("taxonomy templates become named options with their classes", () => {
   );
 });
 
-test("a project draft carries the privacy mode, template and class list", () => {
+test("a project draft carries the name, template and class list", () => {
   assert.deepEqual(
     projectDraft({
       name: "Fake study",
-      privacy: "clinical",
       template: "cell-review",
       taxonomy: "pannuke",
     }),
-    { name: "Fake study", privacy_mode: "clinical", template: "cell-review", taxonomy: "pannuke" },
+    { name: "Fake study", template: "cell-review", taxonomy: "pannuke" },
   );
 });
 

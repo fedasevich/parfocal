@@ -56,7 +56,7 @@ test("the progress popover shows the task, the slide and the way to the neighbou
   expect(spill).toBeLessThanOrEqual(0);
 });
 
-test("the top bar of a clinical project has no report entry", async ({ page }) => {
+test("the top bar of a project has no report entry", async ({ page }) => {
   await page.goto(`/projects/${p03}?tab=slides`);
   await page.getByTestId("slide-row").first().click();
   await ready(page);

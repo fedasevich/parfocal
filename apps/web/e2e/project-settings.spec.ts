@@ -5,6 +5,8 @@ const p07 = "00000000-0000-4000-8003-000000000007";
 test("review defaults, study template and ID matching save on the project", async ({ page }) => {
   await page.goto(`/projects/${p07}?tab=settings`);
   const settings = page.getByTestId("project-settings");
+  await expect(settings.getByRole("region", { name: "Privacy" })).toHaveCount(0);
+  await expect(settings.getByRole("region", { name: "Lab models" })).toHaveCount(0);
   const changes: Record<string, unknown>[] = [];
   page.on("request", (request) => {
     if (request.method() === "PATCH")

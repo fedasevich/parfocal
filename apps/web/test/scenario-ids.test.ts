@@ -20,22 +20,14 @@ after(() => {
   server.close();
 });
 
-async function homeWithoutClinicalProjects(): Promise<Home> {
+async function fakeHome(): Promise<Home> {
   const response = await getMyHome();
   assert.equal(response.status, 200);
-  const home = response.data;
-  return {
-    ...home,
-    projects: home.projects.filter((project) => project.privacy_mode !== "clinical"),
-  };
+  return response.data;
 }
 
-test("the scenario ids come from the fake home with no clinical project", async () => {
-  const home = await homeWithoutClinicalProjects();
-  assert.equal(
-    home.projects.some((project) => project.privacy_mode === "clinical"),
-    false,
-  );
+test("the scenario ids come from the fake home resume", async () => {
+  const home = await fakeHome();
   assert.ok(home.resume);
   assert.deepEqual(scenarioIdsFrom(home), {
     researchProject: home.resume.project.id,
@@ -45,7 +37,7 @@ test("the scenario ids come from the fake home with no clinical project", async 
 });
 
 test("without a resume the scenario ids come from the first task with a slide left", async () => {
-  const home = { ...(await homeWithoutClinicalProjects()), resume: null };
+  const home = { ...(await fakeHome()), resume: null };
   const task = home.tasks.find((candidate) => candidate.next_slide_id !== null);
   assert.ok(task?.next_slide_id);
   assert.deepEqual(scenarioIdsFrom(home), {
@@ -57,6 +49,6 @@ test("without a resume the scenario ids come from the first task with a slide le
 
 test("no home and no work give no scenario ids", async () => {
   assert.equal(scenarioIdsFrom(undefined), undefined);
-  const home = await homeWithoutClinicalProjects();
+  const home = await fakeHome();
   assert.equal(scenarioIdsFrom({ ...home, resume: null, tasks: [] }), undefined);
 });

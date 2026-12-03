@@ -1,7 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
   ApiError,
-  type Project,
   useGetProject,
   useGetProjectOverview,
   useListCases,
@@ -23,7 +22,6 @@ import { Icon } from "@parfocal/ui/components/icon";
 import { AvatarStack } from "@parfocal/ui/components/person";
 import { Skeleton, SkeletonLine, SkeletonRows } from "@parfocal/ui/components/skeleton";
 import { TabCount, Tabs, TabsList, TabsTrigger } from "@parfocal/ui/components/tabs";
-import { StatusTag } from "@parfocal/ui/components/tag";
 import { cn } from "@parfocal/ui/lib/utils";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useRef, useState } from "react";
@@ -52,17 +50,6 @@ export type ProjectView = {
   addPerson?: string | undefined;
   movedFrom?: string | undefined;
 };
-
-const privacyTag = (project: Project) =>
-  project.privacy_mode === "clinical" ? (
-    <StatusTag tone="warn">
-      <Trans>Clinical</Trans>
-    </StatusTag>
-  ) : (
-    <StatusTag tone="accent">
-      <Trans>De-identified</Trans>
-    </StatusTag>
-  );
 
 const isNotFound = (error: unknown) => error instanceof ApiError && error.kind === "not-found";
 
@@ -221,7 +208,6 @@ export function ProjectPage({
               <h2 className="m-0 truncate text-page-title font-semibold tracking-[-0.015em]">
                 {project.name}
               </h2>
-              {privacyTag(project)}
               <AvatarStack people={members} max={4} size={26} />
             </div>
             <p className="m-0 flex flex-wrap text-body-sm text-fg-dim [&>span+span]:before:mx-2 [&>span+span]:before:text-fg-faint [&>span+span]:before:content-['·']">

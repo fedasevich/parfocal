@@ -25,7 +25,7 @@ import { currentAnnouncements } from "./announcement-board.ts";
 import { changedMember } from "./people-actions.ts";
 import { profileChangeHandler, withProfileChanges } from "./profile-changes.ts";
 import { importSourcesHandler, linkImportHandler, sourceFilesHandler } from "./project-handlers.ts";
-import { changeProjectDefaults, clinicalRoleOf, projectDefaultsOf } from "./project-settings.ts";
+import { changeProjectDefaults, projectDefaultsOf, seededRoleOf } from "./project-settings.ts";
 import { storedResume } from "./resume-handlers.ts";
 import {
   type PersonKey,
@@ -114,15 +114,15 @@ export const toProject = (project: ScenarioProject): Project => ({
   name: project.name,
   sample: false,
   colour: project.colour,
-  privacy_mode: project.privacy,
+  privacy_mode: "de-identified",
   template: project.template,
   viewer_parts: viewerPartsOf(project.template),
   ...projectDefaultsOf(project),
   archived_at: archivedProjects.has(project.id) ? scenarioNow : null,
   created_at: project.createdAt,
-  my_role: clinicalRoleOf(project, fakeView().viewer) ?? roleIn(project, fakeView().viewer),
+  my_role: seededRoleOf(project, fakeView().viewer) ?? roleIn(project, fakeView().viewer),
   members: project.members.map((key) => {
-    const role = clinicalRoleOf(project, key) ?? roleIn(project, key) ?? "viewer";
+    const role = seededRoleOf(project, key) ?? roleIn(project, key) ?? "viewer";
     return { user_id: people[key].id, role };
   }),
 });
@@ -257,7 +257,7 @@ const toHomeProject = (project: ScenarioProject): HomeProject => {
     code: project.code,
     name: project.name,
     colour: project.colour,
-    privacy_mode: project.privacy,
+    privacy_mode: "de-identified",
     my_role: roleIn(project, fakeView().viewer) ?? "viewer",
     members: project.members.length,
     slides: counts.slides,

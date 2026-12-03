@@ -1,5 +1,3 @@
-export type PrivacyChoice = "de-identified" | "clinical";
-
 export type AnalysisChoice = "none" | "sentinel-node" | "cell-review";
 
 export type ClassChip = { key: number; name: string; colour: string };
@@ -8,7 +6,6 @@ export type TaxonomyOption = { id: string; name: string; classes: ClassChip[] };
 
 export type NewProjectValues = {
   name: string;
-  privacy: PrivacyChoice;
   template: AnalysisChoice;
   taxonomy: string;
 };
@@ -18,19 +15,6 @@ export type NewCaseValues = {
   specimen: string;
   requestedBy?: string | undefined;
 };
-
-export const privacyChoices: { id: PrivacyChoice; title: string; text: string }[] = [
-  {
-    id: "de-identified",
-    title: "De-identified",
-    text: "No patient fields. Names are stripped from files on upload.",
-  },
-  {
-    id: "clinical",
-    title: "Clinical",
-    text: "Patient fields allowed and optional. Access is logged.",
-  },
-];
 
 export const analysisChoices: { id: AnalysisChoice; title: string; text: string }[] = [
   {

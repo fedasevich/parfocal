@@ -9,7 +9,7 @@ import type {
 } from "@parfocal/api-client";
 
 export type CaseLoadInput = {
-  readonly project: Pick<Project, "id" | "code" | "name" | "privacy_mode">;
+  readonly project: Pick<Project, "id" | "code" | "name">;
   readonly slideId: string;
   readonly slides: readonly SlideRow[];
   readonly caseDetail: CaseDetail | undefined;

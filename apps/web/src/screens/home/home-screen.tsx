@@ -212,7 +212,7 @@ function QuickActions({
           {
             icon: "folder" as const,
             title: t`New project`,
-            text: t`Privacy, classes and a template`,
+            text: t`Classes and a template`,
             run: () => void goTo(destinations.newProject()),
           },
         ]
@@ -293,16 +293,7 @@ function ProjectCard({ project, members }: { project: HomeProject; members: Proj
           <span className="whitespace-nowrap">{plural(project.slides, "slide")}</span> ·{" "}
           <span className="whitespace-nowrap">{plural(project.result_sets, "result set")}</span>
         </small>
-        <div className="flex items-center justify-between">
-          {project.privacy_mode === "clinical" ? (
-            <StatusTag tone="warn">
-              <Trans>Clinical</Trans>
-            </StatusTag>
-          ) : (
-            <StatusTag tone="accent">
-              <Trans>De-identified</Trans>
-            </StatusTag>
-          )}
+        <div className="flex items-center justify-end">
           {faces.length > 0 ? <AvatarStack people={faces} size={22} max={3} /> : null}
         </div>
         <ProgressBar value={reviewed} label={t`Reviewed`} valueText={`${reviewed}%`} />

@@ -9,7 +9,6 @@ import {
   useSetWorkspaceSettings,
   useUpdateSessionPolicy,
 } from "@parfocal/api-client";
-import { SegmentedControl } from "@parfocal/ui/components/segmented-control";
 import {
   Select,
   SelectContent,
@@ -27,11 +26,8 @@ import {
   defaultsOf,
   durationText,
   idleLockChoices,
-  privacyOptions,
   withCurrent,
 } from "./workspace-settings-model.ts";
-
-export const defaultEmergencyHours = 4;
 
 export const failure = (error: unknown) =>
   error instanceof Error ? error.message : t`That did not save. Try again.`;
@@ -80,7 +76,6 @@ export function useSessionPolicy(notify: Notify) {
           data: {
             idle_lock_minutes: change.idle_lock_minutes,
             session_hours: change.session_hours,
-            emergency_hours: change.emergency_hours ?? defaultEmergencyHours,
           },
         },
         {
@@ -135,37 +130,6 @@ function useDefaultSave(lab: LabSettings, notify: Notify, key: DefaultKey) {
         onError: (error) => notify(failure(error)),
       },
     );
-}
-
-export function PrivacyChoice({
-  lab,
-  notify,
-  label,
-}: {
-  lab: LabSettings;
-  notify: Notify;
-  label: string;
-}) {
-  const { t } = useLingui();
-
-  const current = defaultsOf(lab).privacy;
-  const apply = useDefaultSave(lab, notify, "default_privacy_mode");
-  return (
-    <SegmentedControl
-      aria-label={label}
-      value={current}
-      onValueChange={(value) => {
-        const next = String(value);
-        if (next === current) return;
-        apply(
-          next,
-          t`New projects start ${next === "clinical" ? "clinical" : "de-identified"}.`,
-          () => apply(current, t`Default restored.`),
-        );
-      }}
-      options={privacyOptions.map((option) => ({ ...option }))}
-    />
-  );
 }
 
 export function ClassListChoice({

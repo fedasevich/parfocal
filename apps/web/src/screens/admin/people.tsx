@@ -76,7 +76,7 @@ const roleDefinitions = lazyText(
       {
         name: msg`Researcher`,
         does: t`Runs studies. Creates projects and owns them, uploads slides and AI results, runs models, sets a project's classes, opinion form and study template, creates review tasks and invites reviewers, resolves disagreements or asks an adjudicator, signs off, and arranges, exports and shares the report. Reviews too when a task names them`,
-        never: t`Opens a project without a project role. Clinical projects open only with a reason`,
+        never: t`Opens a project without a project role`,
         who: "researcher",
       },
       {
@@ -631,7 +631,6 @@ function InvitePeopleModal({
         items={projects.map((project) => ({
           id: project.id,
           name: `${project.code} · ${project.name}`,
-          sub: project.privacy_mode === "clinical" ? t`Clinical` : "De-identified",
           find: project.name,
         }))}
         picked={picked}

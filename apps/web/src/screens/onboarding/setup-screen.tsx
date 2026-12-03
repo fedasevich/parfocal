@@ -61,7 +61,6 @@ import {
   newWorkspaceColour,
   personalValuesOf,
   recommendedFirst,
-  type SetupMode,
   specialtiesOf,
   type WorkspaceOutcome,
   wheelModeOf,
@@ -102,8 +101,8 @@ const firsts: Record<First, { icon: IconName; title: string; detail: string; not
     create: {
       icon: "folder",
       title: t`Create a project`,
-      detail: t`Name it, choose de-identified or clinical, pick a class list and an analysis template`,
-      note: t`When setup ends, New project opens with the name, the privacy mode and the class list to fill in.`,
+      detail: t`Name it, pick a class list and an analysis template`,
+      note: t`When setup ends, New project opens with the name and the class list to fill in.`,
     },
     wait: {
       icon: "bell",
@@ -218,7 +217,6 @@ type Choices = {
   otherSpec: string;
   title: string;
   ws: string;
-  mode: SetupMode;
   first: First;
   device: Device;
   keys: string;
@@ -261,7 +259,6 @@ export function SetupScreen({ step, change }: Props) {
     otherSpec: "",
     title: "MUDr.",
     ws: "",
-    mode: "deid",
     first: "sample",
     device: "mouse",
     keys: "QuPath",
@@ -298,7 +295,6 @@ export function SetupScreen({ step, change }: Props) {
       matchedId: asking ? undefined : picked?.id,
       askedId: asking ? picked?.id : undefined,
       name: u.newName,
-      mode: u.mode,
     });
   const outcome = workspaceOutcomeOf(workspaceMove(), moved);
   const summary = [
@@ -481,24 +477,6 @@ export function SetupScreen({ step, change }: Props) {
                 className="h-9"
               />
             </AuthField>
-            <AuthField label={t`New projects start as`}>
-              <SegmentedControl
-                aria-label={t`New projects start as`}
-                value={u.mode}
-                onValueChange={(value) => set({ mode: value as SetupMode })}
-                options={[
-                  { value: "deid", label: "De-identified" },
-                  { value: "clin", label: t`Clinical` },
-                ]}
-                className="w-75"
-                fill
-              />
-              <span className="text-caption text-fg-dim">
-                {u.mode === "deid"
-                  ? t`No patient fields, names are stripped on upload.`
-                  : t`Patient fields allowed, every view of them is logged.`}
-              </span>
-            </AuthField>
             <span className="text-caption text-fg-dim">{creatorNote}</span>
           </div>
         </div>
@@ -635,7 +613,6 @@ export function SetupScreen({ step, change }: Props) {
             await createWorkspace.mutateAsync({
               data: {
                 name: move.name,
-                default_privacy_mode: move.privacy,
                 logo: logoMarkOf(move.name) || null,
                 logo_colour: newWorkspaceColour,
               },

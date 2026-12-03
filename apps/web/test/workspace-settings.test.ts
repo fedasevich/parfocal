@@ -21,17 +21,16 @@ import {
 } from "../src/screens/admin/workspace-settings-model.ts";
 
 const lab: LabSettings = {
-  values: { default_privacy_mode: "clinical", decision_cutoff: 60 },
+  values: { default_classes: "pannuke", decision_cutoff: 60 },
   locked: ["decision_cutoff"],
 };
 
-test("a workspace with nothing saved starts new work de-identified, with no classes or template", () => {
+test("a workspace with nothing saved starts new work with no classes or template", () => {
   assert.deepEqual(defaultsOf({ values: {}, locked: [] }), {
-    privacy: "de-identified",
     classes: "none",
     template: "",
   });
-  assert.equal(defaultsOf(lab).privacy, "clinical");
+  assert.equal(defaultsOf(lab).classes, "pannuke");
 });
 
 test("saving one default sends only it and keeps every lock the workspace has", () => {

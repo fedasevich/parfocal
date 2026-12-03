@@ -1,7 +1,7 @@
 import { expect, type Page, test } from "./a11y.ts";
 
-const deidentified = "00000000-0000-4000-8003-000000000007";
-const clinical = "00000000-0000-4000-8003-000000000003";
+const p07 = "00000000-0000-4000-8003-000000000007";
+const p03 = "00000000-0000-4000-8003-000000000003";
 const storage = "http://127.0.0.1:9161/e2e";
 
 type Created = { filename: string; caseId: string | null };
@@ -67,15 +67,13 @@ async function fakeStorage(page: Page) {
 test.use({ actionTimeout: 20_000 });
 expect.configure({ timeout: 20_000 });
 
-const modes = [
-  { name: "de-identified", project: deidentified, label: "S26-91001", owner: "DH" },
-  { name: "clinical", project: clinical, label: "S26-91002", owner: "LM" },
+const targets = [
+  { name: "P07", project: p07, label: "S26-91001", owner: "DH" },
+  { name: "P03", project: p03, label: "S26-91002", owner: "LM" },
 ] as const;
 
-for (const mode of modes) {
-  test(`a case is created in a ${mode.name} project and a slide is uploaded into it`, async ({
-    page,
-  }) => {
+for (const target of targets) {
+  test(`a case is created in ${target.name} and a slide is uploaded into it`, async ({ page }) => {
     const created = await fakeStorage(page);
     const bodies: Record<string, unknown>[] = [];
     page.on("request", (request) => {
@@ -84,9 +82,9 @@ for (const mode of modes) {
       }
     });
 
-    await page.goto(`/projects/${mode.project}/cases/new?as=${mode.owner}`);
+    await page.goto(`/projects/${target.project}/cases/new?as=${target.owner}`);
     const drawer = page.getByRole("dialog", { name: "New case" });
-    await drawer.getByLabel("Case ID").fill(mode.label);
+    await drawer.getByLabel("Case ID").fill(target.label);
     await drawer.getByLabel("Specimen").fill("Fake lymph node");
     const response = page.waitForResponse(
       (candidate) =>
@@ -102,8 +100,8 @@ for (const mode of modes) {
       url.searchParams.set("as", viewer);
       window.history.pushState(null, "", url);
       window.dispatchEvent(new PopStateEvent("popstate"));
-    }, mode.owner);
-    const group = page.getByRole("row", { name: new RegExp(mode.label) });
+    }, target.owner);
+    const group = page.getByRole("row", { name: new RegExp(target.label) });
     await expect(group).toBeVisible();
     await expect(group.getByRole("link", { name: "Open report" })).toHaveCount(0);
     await group.getByRole("button", { name: "Upload slides" }).click();

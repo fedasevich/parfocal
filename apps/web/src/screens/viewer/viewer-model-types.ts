@@ -27,7 +27,6 @@ export type FullViewerProps = {
 
 export type BodyProps = FullViewerProps & {
   session: ReviewSession;
-  clinical: boolean;
   projectCode: string;
   projectName: string;
   viewerParts: ViewerPart[];

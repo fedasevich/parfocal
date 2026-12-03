@@ -9,7 +9,7 @@ import type {
   SpecimenDetail,
 } from "../generated/api.ts";
 import { cases, projects, type ScenarioSlide, scenarioNow, slides } from "./scenario.ts";
-import { type ClinicalCase, clinicalCases, clinicalProject } from "./scenario-clinical.ts";
+import { type CaseOverlay, caseOverlays, groupedProject } from "./scenario-case-overlays.ts";
 import { participantRequester } from "./study-participant.ts";
 
 type SlideEdit = Partial<Pick<SlideDetail, "label" | "stain" | "block_id" | "level">>;
@@ -59,24 +59,24 @@ const toSlideDetail = (slide: ScenarioSlide): SlideDetail => ({
   ...slideEdits.get(slide.id),
 });
 
-const clinicalCaseOf = (caseId: string): ClinicalCase | undefined => {
+const caseOverlayOf = (caseId: string): CaseOverlay | undefined => {
   const found = cases.find((item) => item.id === caseId);
   if (found === undefined) return undefined;
-  if (found.project !== clinicalProject)
-    return clinicalCases.find((item) => item.label === found.label);
-  const siblings = cases.filter((item) => item.project === clinicalProject);
-  return clinicalCases[siblings.indexOf(found)];
+  if (found.project !== groupedProject)
+    return caseOverlays.find((item) => item.label === found.label);
+  const siblings = cases.filter((item) => item.project === groupedProject);
+  return caseOverlays[siblings.indexOf(found)];
 };
 
 const slidesOfCase = (caseId: string): ScenarioSlide[] => {
   const found = cases.find((item) => item.id === caseId);
   if (found === undefined) return [];
-  const clinical = clinicalCaseOf(caseId);
+  const overlay = caseOverlayOf(caseId);
   const borrowed =
-    clinical !== undefined && found.project === clinicalProject && clinical.label !== found.label;
+    overlay !== undefined && found.project === groupedProject && overlay.label !== found.label;
   const inCase = slides.filter((slide) =>
     borrowed
-      ? slide.caseLabel === clinical.label && slide.project === "P07"
+      ? slide.caseLabel === overlay.label && slide.project === "P07"
       : slide.caseLabel === found.label && slide.project === found.project,
   );
   const order = caseOrders.get(caseId) ?? [];
@@ -88,18 +88,18 @@ const slidesOfCase = (caseId: string): ScenarioSlide[] => {
 };
 
 const specimensOf = (label: string): SpecimenDetail[] => {
-  const clinical = clinicalCases.find((item) => item.label === label);
-  if (clinical === undefined) return [];
+  const overlay = caseOverlays.find((item) => item.label === label);
+  if (overlay === undefined) return [];
   return [
     {
       id: `fake-specimen-${label}`,
       letter: "A",
       type: null,
-      site: clinical.site,
+      site: overlay.site,
       laterality: "unknown",
       procedure: null,
       collected_at: null,
-      received_at: clinical.receivedAt,
+      received_at: overlay.receivedAt,
       blocks: [],
     },
   ];
@@ -113,12 +113,12 @@ export const toCaseDetail = (caseId: string): CaseDetail | null => {
   return {
     id: found.id,
     project_id: project.id,
-    label: clinicalCaseOf(caseId)?.label ?? found.label,
+    label: caseOverlayOf(caseId)?.label ?? found.label,
     source: "manual",
     patient: null,
     clinical_note: null,
     requested_by: requesters.get(caseId) ?? participantRequester(found.label),
-    specimens: specimensOf(clinicalCaseOf(caseId)?.label ?? found.label),
+    specimens: specimensOf(caseOverlayOf(caseId)?.label ?? found.label),
     slides: slidesOfCase(caseId).map(toSlideDetail),
   };
 };

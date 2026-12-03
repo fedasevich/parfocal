@@ -1,7 +1,6 @@
 import { delay, HttpResponse, http, type RequestHandler } from "msw";
 import type { CaseDraft, ProjectDraft, Workspace } from "../generated/api.ts";
 import { setFakeRequester, toCaseDetail } from "./case-handlers.ts";
-import { liveSecurityContact } from "./console-handlers.ts";
 import {
   cases,
   type ProjectCode,
@@ -90,19 +89,11 @@ export const createdRecordHandlers = (): RequestHandler[] => [
         "study-participant-refused",
       );
     }
-    if (draft.privacy_mode === "clinical" && liveSecurityContact() === null) {
-      return problem(
-        409,
-        "Set the workspace security contact before it holds clinical data",
-        "security-contact-missing",
-      );
-    }
     const number = nextProjectNumber();
     const project: ScenarioProject = {
       code: `P${String(number).padStart(2, "0")}` as ProjectCode,
       id: uuid(3, number),
       name: draft.name,
-      privacy: draft.privacy_mode ?? "de-identified",
       template: draft.template ?? "none",
       studyTemplate: "",
       taxonomy: draft.taxonomy === "pannuke" ? "PanNuke" : "Sentinel node",

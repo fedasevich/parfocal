@@ -25,7 +25,6 @@ export const taxonomyOptions = (templates: Template[]): TaxonomyOption[] =>
 
 export const projectDraft = (values: NewProjectValues): ProjectDraft => ({
   name: values.name,
-  privacy_mode: values.privacy,
   template: values.template,
   taxonomy: values.taxonomy as TaxonomyTemplate,
 });

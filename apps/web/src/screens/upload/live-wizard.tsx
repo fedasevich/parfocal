@@ -202,7 +202,6 @@ export function LiveWizard({
     };
   });
   const renderLink = useCrumbLink();
-  const clinical = project.privacy_mode === "clinical";
   const back = (
     <Button onClick={() => go("files")}>
       <Trans>Back</Trans>
@@ -299,9 +298,7 @@ export function LiveWizard({
         subtitle={
           <>
             <Trans>Into {project.name}</Trans> · <span className="font-mono">{project.code}</span> ·{" "}
-            {clinical
-              ? t`Clinical, patient fields are kept and every access is logged`
-              : t`De-identified, so labels and patient names are removed on upload`}
+            {t`Labels and patient names are removed on upload`}
           </>
         }
         steps={steps}
@@ -358,7 +355,6 @@ function Summary({
 }) {
   const { t } = useLingui();
 
-  const clinical = project.privacy_mode === "clinical";
   const where =
     model.caseCount > 0
       ? `${plural(model.caseCount, "new case")}${model.looseCount > 0 ? t`, ${model.looseCount} loose` : ""}`
@@ -380,11 +376,6 @@ function Summary({
             ),
           },
           { icon: "slides", label: t`Cases`, value: where },
-          {
-            icon: "lock",
-            label: t`Privacy`,
-            value: clinical ? t`Clinical, patient fields are kept` : "De-identified",
-          },
           {
             icon: "file",
             label: t`So far`,

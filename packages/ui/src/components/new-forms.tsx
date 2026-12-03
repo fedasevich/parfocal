@@ -12,8 +12,6 @@ import {
   defaultTaxonomyFor,
   type NewCaseValues,
   type NewProjectValues,
-  type PrivacyChoice,
-  privacyChoices,
   projectProblem,
   type TaxonomyOption,
 } from "@parfocal/ui/lib/new-forms";
@@ -47,13 +45,12 @@ function NewProjectForm({
   const { t } = useLingui();
 
   const [name, setName] = useState("");
-  const [privacy, setPrivacy] = useState<PrivacyChoice>("de-identified");
   const [template, setTemplate] = useState<AnalysisChoice>("sentinel-node");
   const [pickedTaxonomy, setPickedTaxonomy] = useState<string | undefined>(undefined);
   const [tried, setTried] = useState(false);
   const taxonomyId = pickedTaxonomy ?? defaultTaxonomyFor(template);
   const taxonomy = taxonomies.find((option) => option.id === taxonomyId) ?? taxonomies[0];
-  const values: NewProjectValues = { name: name.trim(), privacy, template, taxonomy: taxonomyId };
+  const values: NewProjectValues = { name: name.trim(), template, taxonomy: taxonomyId };
   const problem = tried ? projectProblem(values) : null;
   const submit = () => {
     setTried(true);
@@ -104,18 +101,6 @@ function NewProjectForm({
           />
         </FormField>
       </Zone>
-      <Zone title={t`Privacy`}>
-        <RadioGroup
-          aria-label={t`Privacy`}
-          value={privacy}
-          onValueChange={(value) => setPrivacy(value as PrivacyChoice)}
-          className="gap-2.5"
-        >
-          {privacyChoices.map((choice) => (
-            <RadioRow key={choice.id} value={choice.id} title={choice.title} text={choice.text} />
-          ))}
-        </RadioGroup>
-      </Zone>
       <Zone title={t`Analysis template`} sub={t`Decides what the review panel adds.`}>
         <RadioGroup
           aria-label={t`Analysis template`}
@@ -162,7 +147,7 @@ function NewProjectForm({
 }
 
 type NewCaseFormProps = {
-  project: { code: string; name: string; privacy: PrivacyChoice };
+  project: { code: string; name: string };
   pending?: boolean;
   failure?: string;
   onCreate: (values: NewCaseValues) => void;

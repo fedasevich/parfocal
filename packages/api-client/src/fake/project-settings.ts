@@ -1,6 +1,6 @@
 import type { ProjectChange, ProjectRole } from "../generated/api.ts";
 import type { PersonKey, ScenarioProject } from "./scenario.ts";
-import { clinicalProject, clinicalRoles } from "./scenario-clinical.ts";
+import { groupedProject } from "./scenario-case-overlays.ts";
 import { studyTemplates } from "./scenario-task.ts";
 
 export type ProjectDefaults = {
@@ -33,5 +33,12 @@ export const changeProjectDefaults = (project: ScenarioProject, change: ProjectC
   changed.set(project.id, { ...changed.get(project.id), ...kept });
 };
 
-export const clinicalRoleOf = (project: ScenarioProject, key: PersonKey): ProjectRole | null =>
-  project.code === clinicalProject ? (clinicalRoles[key] ?? null) : null;
+export const groupedProjectRoles: Record<string, "owner" | "reviewer" | "viewer"> = {
+  LM: "owner",
+  SM: "reviewer",
+  TB: "reviewer",
+  JR: "viewer",
+};
+
+export const seededRoleOf = (project: ScenarioProject, key: PersonKey): ProjectRole | null =>
+  project.code === groupedProject ? (groupedProjectRoles[key] ?? null) : null;

@@ -506,12 +506,6 @@ msgstr ""
 msgid "{0} {1} added. {2} can run it."
 msgstr ""
 
-#. placeholder {0}: asking.name
-#. placeholder {1}: asking.version
-#: src/screens/project/lab-models-zone.tsx
-msgid "{0} {1} can now run in this project."
-msgstr ""
-
 #. placeholder {0}: preview.model
 #. placeholder {1}: preview.version
 #: src/screens/upload/viewer-flow.tsx
@@ -2177,10 +2171,6 @@ msgstr ""
 msgid "{power} · {0} of {1} decided"
 msgstr ""
 
-#: src/screens/admin/tile-sharing-modal.tsx
-msgid "{projectName} is a clinical project"
-msgstr ""
-
 #: src/screens/viewer-tools/annotate-view.tsx
 msgid "{proposals} found"
 msgstr ""
@@ -2759,10 +2749,6 @@ msgstr ""
 msgid "A case is optional. It groups the slides of one specimen so they are reviewed together. Slides can also stay loose in the project."
 msgstr ""
 
-#: src/app-tour/tour-chapters.ts
-msgid "A clinical project groups slides into cases. New case takes a label and the slides that belong together."
-msgstr ""
-
 #: src/annotations/conflict-preview.tsx
 msgid "A colleague already deleted this shape"
 msgstr ""
@@ -2818,14 +2804,6 @@ msgstr ""
 
 #: src/screens/settings/shortcuts-section.tsx
 msgid "A key, or a key with ⌘, ⌃, ⌥ or ⇧. Keys are matched by their position, so this works on a Czech keyboard too."
-msgstr ""
-
-#: src/screens/project/lab-models-zone.tsx
-msgid "A lab model waits for the project owner to confirm its server."
-msgstr ""
-
-#: src/screens/project/lab-models-zone.tsx
-msgid "A lab model was added. It runs here only after you confirm its server."
 msgstr ""
 
 #: src/screens/upload/live-wizard.tsx
@@ -2912,6 +2890,10 @@ msgstr ""
 
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "A preset only fills in the options. You can change each of them on the next step."
+msgstr ""
+
+#: src/app-tour/tour-chapters.ts
+msgid "A project can group slides into cases. New case takes a label and the slides that belong together."
 msgstr ""
 
 #: src/screens/onboarding/setup-screen.tsx
@@ -4856,7 +4838,6 @@ msgstr ""
 #: src/screens/admin/api-section.tsx
 #: src/screens/admin/connect-model.tsx
 #: src/screens/admin/sections.tsx
-#: src/screens/admin/tile-sharing-modal.tsx
 #: src/screens/developer/developer-screen.tsx
 #: src/screens/disagreements/queue-screen.tsx
 #: src/screens/input-traces/input-traces.tsx
@@ -5522,6 +5503,10 @@ msgstr ""
 msgid "Classes <0>{taxonomy}</0>"
 msgstr ""
 
+#: src/screens/home/home-screen.tsx
+msgid "Classes and a template"
+msgstr ""
+
 #: src/screens/admin/connect-model.tsx
 msgid "Classes and access"
 msgstr ""
@@ -5612,29 +5597,6 @@ msgstr ""
 
 #: src/screens/settings/shortcuts-section.tsx
 msgid "Click, then press the new key"
-msgstr ""
-
-#: src/screens/admin/people.tsx
-#: src/screens/admin/sections.tsx
-#: src/screens/home/home-screen.tsx
-#: src/screens/onboarding/invite-screen.tsx
-#: src/screens/onboarding/setup-screen.tsx
-#: src/screens/project/project-page.tsx
-#: src/screens/project/settings-tab.tsx
-msgid "Clinical"
-msgstr ""
-
-#: src/screens/admin/connect-model.tsx
-msgid "Clinical, its owner confirms sending tiles"
-msgstr ""
-
-#: src/screens/upload/live-wizard.tsx
-msgid "Clinical, patient fields are kept"
-msgstr ""
-
-#: src/screens/upload/live-wizard.tsx
-#: src/screens/upload/upload-page.tsx
-msgid "Clinical, patient fields are kept and every access is logged"
 msgstr ""
 
 #: ../../packages/ui/src/components/cells-panel.tsx
@@ -6012,10 +5974,6 @@ msgstr ""
 msgid "Confirm email"
 msgstr ""
 
-#: src/screens/project/lab-models-zone.tsx
-msgid "Confirm tile sharing"
-msgstr ""
-
 #: src/screens/upload/result-problems.tsx
 msgid "Confirm what to do and the file imports with your choice."
 msgstr ""
@@ -6033,7 +5991,6 @@ msgid "Confirmation code"
 msgstr ""
 
 #: ../../packages/ui/src/components/annotate-task.tsx
-#: src/screens/project/lab-models-zone.tsx
 msgid "Confirmed"
 msgstr ""
 
@@ -6495,19 +6452,6 @@ msgstr ""
 msgid "Date"
 msgstr ""
 
-#: src/screens/admin/sections.tsx
-#: src/screens/home/home-screen.tsx
-#: src/screens/onboarding/invite-screen.tsx
-#: src/screens/project/project-page.tsx
-#: src/screens/project/settings-tab.tsx
-msgid "De-identified"
-msgstr ""
-
-#: src/screens/upload/live-wizard.tsx
-#: src/screens/upload/upload-page.tsx
-msgid "De-identified, so labels and patient names are removed on upload"
-msgstr ""
-
 #: src/study/study-results-panel.tsx
 msgid "Dead clicks"
 msgstr ""
@@ -6646,7 +6590,6 @@ msgstr ""
 msgid "Default preset"
 msgstr ""
 
-#: src/screens/admin/shared-settings.tsx
 #: src/screens/admin/workspace-settings.tsx
 msgid "Default restored."
 msgstr ""
@@ -7293,10 +7236,6 @@ msgstr ""
 msgid "Each reviewer's outline is drawn over the original one."
 msgstr ""
 
-#: src/screens/admin/tile-sharing-modal.tsx
-msgid "Each run of this model sends tiles of the project's slides to {host}. The lab that runs the server sees them. Slide labels are never sent."
-msgstr ""
-
 #: src/screens/my-work/to-review-tab.tsx
 msgid "Each slide saves as you go. Nothing is lost if you close the tab or get called away."
 msgstr ""
@@ -7398,15 +7337,6 @@ msgstr ""
 
 #: src/screens/admin/audit.tsx
 msgid "Emergency"
-msgstr ""
-
-#: src/screens/admin/workspace-settings.tsx
-msgid "Emergency access lasts"
-msgstr ""
-
-#. placeholder {0}: hoursText(value)
-#: src/screens/admin/workspace-settings.tsx
-msgid "Emergency access lasts {0} now."
 msgstr ""
 
 #: src/screens/admin/role-permissions.tsx
@@ -7656,7 +7586,7 @@ msgid "Every project has its own Upload button. This is the format gallery, one 
 msgstr ""
 
 #: src/screens/admin/admin-shell.tsx
-msgid "Every project in the workspace, its privacy and the space it uses"
+msgid "Every project in the workspace and the space it uses"
 msgstr ""
 
 #: src/screens/evaluation/report-pages.tsx
@@ -9702,10 +9632,6 @@ msgstr ""
 msgid "Lab"
 msgstr ""
 
-#: src/screens/project/lab-models-zone.tsx
-msgid "Lab models"
-msgstr ""
-
 #: src/screens/onboarding/setup-screen.tsx
 msgid "Lab or group name"
 msgstr ""
@@ -9713,6 +9639,11 @@ msgstr ""
 #. placeholder {0}: index + 1
 #: src/screens/project/case-slides-editor.tsx
 msgid "Label of slide {0}"
+msgstr ""
+
+#: src/screens/upload/live-wizard.tsx
+#: src/screens/upload/upload-page.tsx
+msgid "Labels and patient names are removed on upload"
 msgstr ""
 
 #: ../../packages/ui/src/components/report-editor.tsx
@@ -10944,7 +10875,7 @@ msgid "Name if saved as a template"
 msgstr ""
 
 #: src/screens/onboarding/setup-screen.tsx
-msgid "Name it, choose de-identified or clinical, pick a class list and an analysis template"
+msgid "Name it, pick a class list and an analysis template"
 msgstr ""
 
 #. placeholder {0}: row.name
@@ -10994,10 +10925,6 @@ msgstr ""
 
 #: src/screens/new-task/modals.tsx
 msgid "Need a second look"
-msgstr ""
-
-#: src/screens/admin/workspace-settings.tsx
-msgid "Needed before any project holds clinical data."
 msgstr ""
 
 #: src/screens/team/team-screen.tsx
@@ -11107,16 +11034,6 @@ msgstr ""
 
 #: src/screens/admin/sections.tsx
 msgid "New projects"
-msgstr ""
-
-#. placeholder {0}: next === "clinical" ? "clinical" : "de-identified"
-#: src/screens/admin/shared-settings.tsx
-#: src/screens/admin/workspace-settings.tsx
-msgid "New projects start {0}."
-msgstr ""
-
-#: src/screens/onboarding/setup-screen.tsx
-msgid "New projects start as"
 msgstr ""
 
 #: src/routes/issue-states.tsx
@@ -11483,14 +11400,6 @@ msgstr ""
 
 #: src/screens/dataset/dataset-screen.tsx
 msgid "No patches are cut yet."
-msgstr ""
-
-#: src/screens/project/settings-tab.tsx
-msgid "No patient fields anywhere. Names are removed from file metadata and labels on upload."
-msgstr ""
-
-#: src/screens/onboarding/setup-screen.tsx
-msgid "No patient fields, names are stripped on upload."
 msgstr ""
 
 #: src/screens/team/team-screen.tsx
@@ -12846,7 +12755,7 @@ msgid "Opens {0} in this state"
 msgstr ""
 
 #: src/screens/admin/people.tsx
-msgid "Opens a project without a project role. Clinical projects open only with a reason"
+msgid "Opens a project without a project role"
 msgstr ""
 
 #. placeholder {0}: step.index - 1
@@ -13060,14 +12969,6 @@ msgstr ""
 msgid "Owner"
 msgstr ""
 
-#: src/screens/admin/workspace-settings.tsx
-msgid "Owners can switch a project later. Clinical projects log every slide opened."
-msgstr ""
-
-#: src/screens/admin/sections.tsx
-msgid "Owners can switch a project later. Clinical projects need a security contact."
-msgstr ""
-
 #: src/study/prepare-participant.tsx
 msgid "P-ABCD"
 msgstr ""
@@ -13245,10 +13146,6 @@ msgstr ""
 msgid "Parfocal reads the file and lines it up with A1 before anything is added."
 msgstr ""
 
-#: src/screens/admin/tile-sharing-modal.tsx
-msgid "Parfocal records your confirmation. Removing the model from the project clears it."
-msgstr ""
-
 #: src/screens/admin/connect-model.tsx
 msgid "Parfocal sends"
 msgstr ""
@@ -13356,14 +13253,6 @@ msgstr ""
 
 #: src/screens/developer/developer-screen.tsx
 msgid "PathoSAM ViT-B, SlimSAM-77, flood fill, MONAI NuClick or watershed"
-msgstr ""
-
-#: src/screens/project/settings-tab.tsx
-msgid "Patient fields allowed, all optional. Every access is logged."
-msgstr ""
-
-#: src/screens/onboarding/setup-screen.tsx
-msgid "Patient fields allowed, every view of them is logged."
 msgstr ""
 
 #: ../../packages/ui/src/components/icon.tsx
@@ -13863,24 +13752,8 @@ msgstr ""
 msgid "Print"
 msgstr ""
 
-#: ../../packages/ui/src/components/new-forms.tsx
-#: src/screens/admin/sections.tsx
-#: src/screens/project/settings-tab.tsx
-#: src/screens/upload/live-wizard.tsx
-msgid "Privacy"
-msgstr ""
-
 #: src/screens/settings/settings-screen.tsx
 msgid "Privacy and session"
-msgstr ""
-
-#: src/screens/admin/sections.tsx
-#: src/screens/admin/workspace-settings.tsx
-msgid "Privacy of new projects"
-msgstr ""
-
-#: src/screens/home/home-screen.tsx
-msgid "Privacy, classes and a template"
 msgstr ""
 
 #: src/app-tour/tour-chapters.ts
@@ -15913,14 +15786,6 @@ msgstr ""
 msgid "Send the request and continue"
 msgstr ""
 
-#: src/screens/admin/tile-sharing-modal.tsx
-msgid "Send tiles of {projectName} to {host}?"
-msgstr ""
-
-#: src/screens/admin/tile-sharing-modal.tsx
-msgid "Send tiles to this server"
-msgstr ""
-
 #: src/screens/disagreements/queue-screen.tsx
 #: src/screens/disagreements/send-modal.tsx
 msgid "Send to an adjudicator"
@@ -16059,10 +15924,6 @@ msgstr ""
 
 #: src/shell/page-title-names.ts
 msgid "Set up the workspace"
-msgstr ""
-
-#: src/screens/project/settings-tab.tsx
-msgid "Set when the project was created."
 msgstr ""
 
 #: ../../packages/ui/src/components/analysis-cards.tsx
@@ -18181,10 +18042,6 @@ msgstr ""
 msgid "The Comments tab holds the threads pinned to places on the slide. Reply, mention a colleague with @ and resolve a thread when it is answered."
 msgstr ""
 
-#: src/screens/project/lab-models-zone.tsx
-msgid "The confirmation was not saved. Try again."
-msgstr ""
-
 #: src/screens/review/guided-review.tsx
 #: src/screens/viewer/use-viewer-state.tsx
 msgid "The connection is lost. It saves when the connection is back."
@@ -18887,7 +18744,7 @@ msgid "The slide, its objects and the decision panel do not fit on a phone scree
 msgstr ""
 
 #: src/app-tour/tour-chapters.ts
-msgid "The Slides tab groups the slides of a clinical project by case."
+msgid "The Slides tab groups the slides of a project by case."
 msgstr ""
 
 #: src/screens/jobs/run-model-window.tsx
@@ -19304,10 +19161,6 @@ msgstr ""
 msgid "This project has no slides yet. Upload some first."
 msgstr ""
 
-#: src/screens/onboarding/invite-screen.tsx
-msgid "This project is de-identified. You will not see patient names or numbers."
-msgstr ""
-
 #: src/screens/upload/live-wizard.tsx
 msgid "This result file has no slide yet"
 msgstr ""
@@ -19552,17 +19405,8 @@ msgstr ""
 msgid "Tiles are missing on the server. Lower magnifications still show, and your other slides work."
 msgstr ""
 
-#. placeholder {0}: hostOf(form.address)
-#: src/screens/admin/connect-model.tsx
-msgid "Tiles go to {0}"
-msgstr ""
-
 #: src/screens/admin/connect-model.tsx
 msgid "Tiles it gets"
-msgstr ""
-
-#: src/screens/project/lab-models-zone.tsx
-msgid "Tiles of this project's slides go to these servers when the models run."
 msgstr ""
 
 #: src/screens/upload/files-step.tsx
@@ -20612,10 +20456,6 @@ msgstr ""
 msgid "Waiting for the main window"
 msgstr ""
 
-#: src/screens/project/lab-models-zone.tsx
-msgid "Waiting for the owner"
-msgstr ""
-
 #: src/screens/upload/progress-step.tsx
 msgid "Waiting for the source"
 msgstr ""
@@ -20830,10 +20670,6 @@ msgstr ""
 msgid "What it shows"
 msgstr ""
 
-#: src/screens/admin/tile-sharing-modal.tsx
-msgid "What leaves Parfocal"
-msgstr ""
-
 #: ../../packages/ui/src/components/team.tsx
 msgid "What moves"
 msgstr ""
@@ -20915,7 +20751,7 @@ msgid "When"
 msgstr ""
 
 #: src/screens/admin/workspace-settings.tsx
-msgid "When a screen locks, how long a sign-in lasts and how long emergency access lasts."
+msgid "When a screen locks and how long a sign-in lasts."
 msgstr ""
 
 #: src/app-tour/tour-chapters.ts
@@ -20923,7 +20759,7 @@ msgid "When nothing matches, the page says so and offers to clear the search."
 msgstr ""
 
 #: src/screens/onboarding/setup-screen.tsx
-msgid "When setup ends, New project opens with the name, the privacy mode and the class list to fill in."
+msgid "When setup ends, New project opens with the name and the class list to fill in."
 msgstr ""
 
 #: src/app-tour/tour-steps.ts
@@ -20954,6 +20790,10 @@ msgstr ""
 
 #: src/screens/admin/workspace-settings.tsx
 msgid "Where Parfocal reports a security incident or a breach that touches this workspace."
+msgstr ""
+
+#: src/screens/admin/workspace-settings.tsx
+msgid "Where Parfocal writes after a security incident."
 msgstr ""
 
 #: ../../packages/ui/src/components/findings-panel.tsx

@@ -62,7 +62,7 @@ export function NewCaseDrawer({
   const create = useCreateCase();
   return (
     <NewCaseForm
-      project={{ code: project.code, name: project.name, privacy: project.privacy_mode }}
+      project={{ code: project.code, name: project.name }}
       pending={create.isPending}
       {...failureText(create.error)}
       onClose={onClose}

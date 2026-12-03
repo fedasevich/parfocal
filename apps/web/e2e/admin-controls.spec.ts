@@ -54,27 +54,28 @@ test("the security section shows no switch that saves nothing", async ({ page })
   await expect(page.getByRole("switch", { name: "Sign-in links by email" })).toBeDisabled();
 });
 
-test("the privacy of new projects saves to the workspace default", async ({ page }) => {
+test("the projects and workspace settings sections show no privacy choice and keep the class default in sync", async ({
+  page,
+}) => {
   await page.goto("/admin?section=projects");
   await expect(page.getByRole("radiogroup", { name: "Who can create a project" })).toHaveCount(0);
   await expect(page.getByText("Who can create one")).toHaveCount(0);
-  const privacy = page.getByRole("radiogroup", { name: "Privacy of new projects" });
-  await expect(privacy.getByRole("radio", { name: "De-identified" })).toBeChecked();
-  await privacy.getByRole("radio", { name: "Clinical" }).click();
-  await expect(page.getByText("New projects start clinical.")).toBeVisible();
+  await expect(page.getByRole("radiogroup", { name: "Privacy of new projects" })).toHaveCount(0);
+  const classes = page.getByRole("combobox", { name: "Class list of new projects" });
+  await classes.click();
+  await page.getByRole("option", { name: "Sentinel node" }).click();
+  await expect(page.getByText("New projects start with that class list.")).toBeVisible();
 
   const nav = page.getByRole("navigation", { name: "Admin sections" });
   await nav.getByRole("link", { name: "Workspace settings", exact: true }).click();
   await expect(page).toHaveURL(/section=settings/);
-  await expect(
-    page
-      .getByRole("radiogroup", { name: "Privacy of new projects" })
-      .getByRole("radio", { name: "Clinical" }),
-  ).toBeChecked();
+  await expect(page.getByRole("radiogroup", { name: "Privacy of new projects" })).toHaveCount(0);
+  await expect(page.getByRole("combobox", { name: "Emergency access lasts" })).toHaveCount(0);
+  await expect(page.getByRole("combobox", { name: "Classes of new projects" })).toContainText(
+    "Sentinel node",
+  );
   await nav.getByRole("link", { name: "Projects", exact: true }).click();
-  await expect(
-    page
-      .getByRole("radiogroup", { name: "Privacy of new projects" })
-      .getByRole("radio", { name: "Clinical" }),
-  ).toBeChecked();
+  await expect(page.getByRole("combobox", { name: "Class list of new projects" })).toContainText(
+    "Sentinel node",
+  );
 });

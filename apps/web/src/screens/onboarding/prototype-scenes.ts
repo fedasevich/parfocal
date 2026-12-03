@@ -25,7 +25,7 @@ const setupNotes = {
 const adminNotes = {
   overview: "Fakultní nemocnice Vltava at a glance",
   people: "People and roles, Daniel with admin rights",
-  projects: "Every project with its privacy and space",
+  projects: "Every project with its space",
   models: "Parfocal's models and the lab's own",
   templates: "Study templates with their report blocks",
   storage: "Space used, rules and sources",

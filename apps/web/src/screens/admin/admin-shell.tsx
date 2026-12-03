@@ -32,7 +32,7 @@ export const adminSectionList: {
     key: "projects",
     label: msg`Projects`,
     icon: "folder",
-    sub: msg`Every project in the workspace, its privacy and the space it uses`,
+    sub: msg`Every project in the workspace and the space it uses`,
   },
   {
     key: "models",

@@ -32,12 +32,7 @@ const task = { id: "t-1", code: "RT-14", name: "Round 2" } as ReviewTaskDetail;
 const decision = { object: "T5", answer: "agree" } as ReviewDecision;
 const resultSet = { id: "r-1", slide_id: "s-1" } as ResultSet;
 
-const project = (privacy_mode: "clinical" | "de-identified") => ({
-  id: "p-1",
-  code: "P07",
-  name: "CAMELYON",
-  privacy_mode,
-});
+const project = { id: "p-1", code: "P07", name: "CAMELYON" };
 
 const base = {
   slideId: "s-1",
@@ -49,7 +44,7 @@ const base = {
 };
 
 test("the case lists the slides it holds and the slide, result sets and task come along", () => {
-  const load = shapeCaseLoad({ ...base, project: project("clinical") });
+  const load = shapeCaseLoad({ ...base, project });
   assert.deepEqual(load.case, { id: "c-1", label: "S26-04812", slideIds: ["s-1", "s-2"] });
   assert.deepEqual(load.slide, { id: "s-1", label: "A-s-1", highPowerUnreadable: false });
   assert.equal(load.resultSets.length, 1);
@@ -59,28 +54,28 @@ test("the case lists the slides it holds and the slide, result sets and task com
 
 test("the slide carries the flag that it cannot be read at high power", () => {
   const flagged = { ...slideOf("s-1", "c-1"), high_power_unreadable: true } as SlideRow;
-  const load = shapeCaseLoad({ ...base, slides: [flagged], project: project("clinical") });
+  const load = shapeCaseLoad({ ...base, slides: [flagged], project });
   assert.equal(load.slide?.highPowerUnreadable, true);
 });
 
 test("a loose slide has no case", () => {
-  const load = shapeCaseLoad({ ...base, slideId: "s-3", project: project("clinical") });
+  const load = shapeCaseLoad({ ...base, slideId: "s-3", project });
   assert.equal(load.case, null);
 });
 
 test("before the case detail arrives the case falls back to the project's slide list", () => {
-  const load = shapeCaseLoad({ ...base, caseDetail: undefined, project: project("clinical") });
+  const load = shapeCaseLoad({ ...base, caseDetail: undefined, project });
   assert.deepEqual(load.case?.slideIds, ["s-1", "s-2"]);
 });
 
 test("without a task there are no decisions", () => {
-  const load = shapeCaseLoad({ ...base, task: undefined, project: project("de-identified") });
+  const load = shapeCaseLoad({ ...base, task: undefined, project });
   assert.equal(load.task, null);
   assert.deepEqual(load.decisions, []);
 });
 
 test("a slide the project does not list loads without a slide or case", () => {
-  const load = shapeCaseLoad({ ...base, slideId: "gone", project: project("clinical") });
+  const load = shapeCaseLoad({ ...base, slideId: "gone", project });
   assert.equal(load.slide, null);
   assert.equal(load.case, null);
 });

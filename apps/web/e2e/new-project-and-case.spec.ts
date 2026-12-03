@@ -17,7 +17,7 @@ function watchErrors(page: Page) {
   return errors;
 }
 
-test("a clinical project and a case are created through the fake API", async ({ page }) => {
+test("a project and a case are created through the fake API", async ({ page }) => {
   const errors = watchErrors(page);
   const bodies: Record<string, unknown>[] = [];
   page.on("request", (request) => {
@@ -32,8 +32,8 @@ test("a clinical project and a case are created through the fake API", async ({ 
   await drawer.getByRole("button", { name: "Create and upload" }).click();
   await expect(drawer).toContainText("Give the project a name.");
 
+  await expect(drawer.getByRole("radiogroup", { name: "Privacy" })).toHaveCount(0);
   await drawer.getByRole("textbox").fill("Fake study, model B");
-  await drawer.getByRole("radio", { name: /^Clinical/ }).click();
   await drawer.getByRole("radio", { name: /^Cell review/ }).click();
   await expect(drawer.getByRole("radio", { name: /^PanNuke/ })).toBeChecked();
   await drawer.getByRole("button", { name: "Create and upload" }).click();
@@ -42,14 +42,14 @@ test("a clinical project and a case are created through the fake API", async ({ 
   await expect(page.getByText("Into Fake study, model B")).toBeVisible();
   expect(bodies[0]).toEqual({
     name: "Fake study, model B",
-    privacy_mode: "clinical",
     template: "cell-review",
     taxonomy: "pannuke",
   });
 
   await page.getByRole("link", { name: "Fake study, model B" }).click();
   await expect(page.getByRole("heading", { name: "Fake study, model B" })).toBeVisible();
-  await expect(page.getByTestId("project-page")).toContainText("Clinical");
+  await expect(page.getByTestId("project-page")).not.toContainText("Clinical");
+  await expect(page.getByTestId("project-page")).not.toContainText("De-identified");
 
   await page.getByRole("button", { name: "New case" }).click();
   const caseDrawer = page.getByRole("dialog", { name: "New case" });
@@ -71,7 +71,7 @@ test("a clinical project and a case are created through the fake API", async ({ 
   expect(errors).toEqual([]);
 });
 
-test("a case in a de-identified project is created", async ({ page }) => {
+test("a case in an existing project is created", async ({ page }) => {
   const errors = watchErrors(page);
   const bodies: Record<string, unknown>[] = [];
   page.on("request", (request) => {
