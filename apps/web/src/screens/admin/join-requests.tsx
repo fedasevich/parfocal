@@ -122,6 +122,7 @@ export function JoinRequestsZone({
                         size="sm"
                         variant="ghost"
                         aria-label={t`Decline ${ask.display_name}`}
+                        busy={decline.isPending && decline.variables?.requestId === ask.id}
                         onClick={() => declineAsk(ask)}
                       >
                         <Trans>Decline</Trans>
@@ -130,6 +131,7 @@ export function JoinRequestsZone({
                         size="sm"
                         variant="primary"
                         aria-label={t`Approve ${ask.display_name}`}
+                        busy={approve.isPending && approve.variables?.requestId === ask.id}
                         onClick={() => approveAsk(ask)}
                       >
                         <Trans>Approve</Trans>

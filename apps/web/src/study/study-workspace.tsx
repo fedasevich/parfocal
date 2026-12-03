@@ -49,7 +49,7 @@ export function StudyWorkspaceNotice({
       <Button
         variant="primary"
         size="sm"
-        disabled={state.switching}
+        busy={state.switching}
         onClick={state.switchToStudy}
         data-testid="study-workspace-switch"
       >

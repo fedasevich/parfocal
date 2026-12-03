@@ -13,6 +13,7 @@ import { Button } from "@parfocal/ui/components/button";
 import { Checkbox } from "@parfocal/ui/components/checkbox";
 import { Icon } from "@parfocal/ui/components/icon";
 import { Input } from "@parfocal/ui/components/input";
+import { useBusy } from "@parfocal/ui/hooks/use-busy";
 import { useEffect, useRef, useState } from "react";
 import {
   addPasskey,
@@ -65,6 +66,7 @@ export function EmailForm({ flow }: { flow: Flow }) {
   const [failure, setFailure] = useState<string | null>(null);
   const [offer, setOffer] = useState<SignInLanding | null>(null);
   const [autofill, setAutofill] = useState<AbortController | null>(null);
+  const [passkeyBusy, runPasskey] = useBusy();
   const signIn = useSignInWithPassword(handled);
   const returnTo = flow.returnTo ?? "/";
   const { land } = flow;
@@ -99,18 +101,20 @@ export function EmailForm({ flow }: { flow: Flow }) {
       setFailure(t`Enter your work email, then choose Sign in with a passkey.`);
       return;
     }
-    autofillSettled.current
-      .then(() => signInWithPasskey({ email: typed, returnTo }))
-      .then(
-        (landing) => {
-          rememberPasskeyEmail(typed);
-          land(landing);
-        },
-        (error: unknown) => {
-          if (error instanceof PasskeyCancelledError) return;
-          setFailure(problemText(error, t`Could not sign in with a passkey. Try again.`));
-        },
-      );
+    void runPasskey(() =>
+      autofillSettled.current
+        .then(() => signInWithPasskey({ email: typed, returnTo }))
+        .then(
+          (landing) => {
+            rememberPasskeyEmail(typed);
+            land(landing);
+          },
+          (error: unknown) => {
+            if (error instanceof PasskeyCancelledError) return;
+            setFailure(problemText(error, t`Could not sign in with a passkey. Try again.`));
+          },
+        ),
+    );
   };
 
   const afterPassword = async (landing: SignInLanding) => {
@@ -168,10 +172,10 @@ export function EmailForm({ flow }: { flow: Flow }) {
           <Trans>Keep me signed in on this computer</Trans>
         </label>
       </span>
-      <Button variant="primary" size="lg" block onClick={submit} disabled={signIn.isPending}>
+      <Button variant="primary" size="lg" block onClick={submit} busy={signIn.isPending}>
         <Trans>Sign in</Trans>
       </Button>
-      <Button size="lg" block onClick={passkey}>
+      <Button size="lg" block busy={passkeyBusy} onClick={passkey}>
         <Icon name="key" />
         <Trans>Sign in with a passkey</Trans>
       </Button>
@@ -228,7 +232,7 @@ function PasskeyOffer({
           {failure}
         </Banner>
       )}
-      <Button variant="primary" size="lg" block onClick={save} disabled={saving}>
+      <Button variant="primary" size="lg" block onClick={save} busy={saving}>
         <Icon name="key" />
         <Trans>Save a passkey</Trans>
       </Button>

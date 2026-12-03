@@ -71,7 +71,7 @@ export function ForgotPasswordForm({
           {failure}
         </Banner>
       )}
-      <Button variant="primary" size="lg" block onClick={submit} disabled={request.isPending}>
+      <Button variant="primary" size="lg" block onClick={submit} busy={request.isPending}>
         <Trans>Email me a code</Trans>
       </Button>
       <AuthFoot>
@@ -180,7 +180,8 @@ export function ResetPasswordForm({
         size="lg"
         block
         onClick={submit}
-        disabled={code.length < codeLength || password === "" || reset.isPending}
+        disabled={code.length < codeLength || password === ""}
+        busy={reset.isPending}
       >
         <Trans>Set password and sign in</Trans>
       </Button>

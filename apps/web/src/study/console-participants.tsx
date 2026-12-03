@@ -229,7 +229,8 @@ export function ConsoleParticipants() {
                         </label>
                         <Button
                           size="sm"
-                          disabled={row.traceParts === 0 || fetching === row.sessionKey}
+                          disabled={row.traceParts === 0}
+                          busy={fetching === row.sessionKey}
                           title={
                             row.traceParts === 0
                               ? t`Nothing recorded for this session yet`

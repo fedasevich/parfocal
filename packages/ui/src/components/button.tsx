@@ -1,4 +1,6 @@
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
+import { Icon } from "@parfocal/ui/components/icon";
+import { type BusyLayout, busyLayout, pressWhileBusy } from "@parfocal/ui/lib/busy-press";
 import { cn } from "@parfocal/ui/lib/utils";
 import { cva, type VariantProps } from "class-variance-authority";
 
@@ -49,17 +51,72 @@ const buttonVariants = cva(
 type ButtonProps = ButtonPrimitive.Props &
   VariantProps<typeof buttonVariants> & {
     state?: "hover" | "pressed" | "focus" | undefined;
+    busy?: boolean | undefined;
   };
 
-function Button({ className, variant, size, block, state, ...props }: ButtonProps) {
+const busyClasses: Record<BusyLayout, string> = {
+  idle: "",
+  icon: "cursor-progress [&>[data-slot=button-spinner]+svg]:hidden",
+  cover: "relative cursor-progress",
+};
+
+function ButtonSpinner({ cover }: { cover: boolean }) {
+  return (
+    <svg
+      data-slot="button-spinner"
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden="true"
+      className={cn("animate-spin", cover && "absolute inset-0 m-auto")}
+    >
+      <circle cx="8" cy="8" r="6" stroke="currentColor" strokeOpacity="0.3" strokeWidth="2" />
+      <path d="M14 8a6 6 0 0 0-6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function Button({
+  className,
+  variant,
+  size,
+  block,
+  state,
+  busy = false,
+  children,
+  onClick,
+  ...props
+}: ButtonProps) {
+  const layout = busyLayout(busy, children, [Icon]);
   return (
     <ButtonPrimitive
       data-slot="button"
       data-variant={variant ?? "secondary"}
       data-state={state}
-      className={cn(buttonVariants({ variant, size, block, className }))}
+      data-busy={busy || undefined}
+      aria-busy={busy || undefined}
+      className={cn(buttonVariants({ variant, size, block }), busyClasses[layout], className)}
+      onClick={pressWhileBusy(busy, onClick)}
       {...props}
-    />
+    >
+      {layout === "idle" ? (
+        children
+      ) : layout === "icon" ? (
+        <>
+          <ButtonSpinner cover={false} />
+          {children}
+        </>
+      ) : (
+        <>
+          <ButtonSpinner cover />
+          <span
+            data-slot="button-label"
+            className="inline-flex items-center justify-center gap-[inherit] opacity-0"
+          >
+            {children}
+          </span>
+        </>
+      )}
+    </ButtonPrimitive>
   );
 }
 

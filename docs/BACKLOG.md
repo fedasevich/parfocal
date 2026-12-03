@@ -7906,7 +7906,7 @@ The approved prototype moves from the two HTML artifacts into `apps/web` and `pa
   Done when a browser spec on the fake API finds one row per reviewer with their open slide count across tasks, nudges and reassigns from a person's row, opens the Timing tab, and the app tour's Team steps still pass.
   Depends on PROTO-256. Size: M.
 
-- [ ] PROTO-259 · Every button that starts an action shows a spinner until it finishes
+- [x] PROTO-259 · Every button that starts an action shows a spinner until it finishes
   On 2026-12-02 the owner asked that Submit and every other button in the app show a spinning loader while its action runs, and that every place be checked. The shared Button in packages/ui has no busy state today, and only Submit got one (PROTO-230, Submit shows a spinner). Button gets a busy prop that shows a spinner in place of its icon, keeps its width, sets aria-busy and blocks a second press. Every button in apps/web that waits on a request, such as Submit, Save, Send, Delete, Invite, Upload and Export, passes its mutation's pending state to it.
   Done when a unit test shows a busy Button with a spinner, aria-busy and a blocked second click, a Storybook story shows it, a script or test lists every Button whose handler calls a mutation and finds none without busy, and a browser spec on the fake API with a delayed response sees the spinner on Submit, a dialog Save and a Delete.
   Depends on PROTO-230. Size: M.

@@ -347,14 +347,16 @@ function ResultChoices({ upload, projectId }: { upload: ResultUpload; projectId:
           <Button
             variant="primary"
             data-testid="import-result"
-            disabled={open.length > 0 || choose.isPending}
+            disabled={open.length > 0 || leave.isPending}
+            busy={choose.isPending}
             onClick={send}
           >
             <Trans>Import {upload.name}</Trans>
           </Button>
           <Button
             variant="ghost"
-            disabled={leave.isPending}
+            disabled={choose.isPending}
+            busy={leave.isPending}
             onClick={() => leave.mutate({ uploadId: upload.uploadId }, { onSuccess: refresh })}
           >
             <Trans>Leave it out</Trans>

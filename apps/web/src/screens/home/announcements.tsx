@@ -171,7 +171,7 @@ function AnnouncementRow({
         <Button
           variant="link"
           aria-label={t`End announcement: ${item.text}`}
-          disabled={end.isPending}
+          busy={end.isPending}
           onClick={() =>
             end.mutate({ announcementId: item.id }, { onSuccess: () => void refresh() })
           }

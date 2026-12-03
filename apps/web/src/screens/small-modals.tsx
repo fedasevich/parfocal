@@ -168,6 +168,7 @@ export function ReasonModal({
   tooShort,
   empty,
   tried: triedFirst = false,
+  busy = false,
   onClose,
   onSubmit,
 }: {
@@ -184,6 +185,7 @@ export function ReasonModal({
   tooShort: string;
   empty?: string;
   tried?: boolean;
+  busy?: boolean;
   onClose: () => void;
   onSubmit: (text: string) => void;
 }) {
@@ -200,6 +202,7 @@ export function ReasonModal({
       subtitle={subtitle}
       hint={hint}
       primaryLabel={primary}
+      primaryBusy={busy}
       onPrimary={() => {
         setTried(true);
         if (problem) {

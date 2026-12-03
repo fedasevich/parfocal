@@ -42,6 +42,7 @@ import {
 import type { TokenItem } from "@parfocal/ui/components/token-field";
 import { UndoToast } from "@parfocal/ui/components/undo-toast";
 import { Zones } from "@parfocal/ui/components/zone";
+import { useBusy } from "@parfocal/ui/hooks/use-busy";
 import { useQueryClient } from "@tanstack/react-query";
 import { Navigate } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useState } from "react";
@@ -111,6 +112,8 @@ export function TeamScreen({
   const peopleSettled = !workloadQuery.isPending && !availabilityQuery.isPending;
   const [modal, setModal] = useState<Modal | null>(null);
   const [asking, setAsking] = useState(false);
+  const [nudging, runNudge] = useBusy();
+  const [reassigning, runReassign] = useBusy();
   const [shown, setShown] = useState<Shown | null>(null);
   const [seeded, setSeeded] = useState<string | null>(null);
   const [query, setQuery] = useState("");
@@ -485,7 +488,8 @@ export function TeamScreen({
           of={modalRow.slides_assigned}
           message={modal.message}
           onMessageChange={(message) => setModal({ ...modal, message })}
-          onSend={() => void onSendNudge()}
+          sending={nudging}
+          onSend={() => void runNudge(onSendNudge)}
         />
       ) : null}
       {modal?.kind === "reassign" && modalTask && modalRow ? (
@@ -510,7 +514,8 @@ export function TeamScreen({
           onWhatChange={(what) => setModal({ ...modal, what })}
           note={modal.note}
           onNoteChange={(note) => setModal({ ...modal, note })}
-          onReassign={() => void onReassign()}
+          reassigning={reassigning}
+          onReassign={() => void runReassign(onReassign)}
         />
       ) : null}
       {shown ? (

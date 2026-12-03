@@ -171,7 +171,7 @@ export function InviteScreen({ token, scene, change }: Props) {
               <Trans>I agree to the terms and the data processing agreement</Trans>
             </label>
           </span>
-          <Button variant="primary" size="lg" block onClick={join}>
+          <Button variant="primary" size="lg" block busy={accept.isPending} onClick={join}>
             <Trans>Join and open my first slide</Trans>
           </Button>
           <AuthFoot>

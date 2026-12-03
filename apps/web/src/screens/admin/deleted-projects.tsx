@@ -81,7 +81,7 @@ export function DeletedProjectsZone({ notify }: { notify: Notify }) {
                 <span className="flex items-center justify-end">
                   <Button
                     size="sm"
-                    disabled={busy === project.id}
+                    busy={busy === project.id}
                     aria-label={t`Restore ${project.name}`}
                     onClick={() => void restore(project.id, project.code, project.name)}
                   >

@@ -78,6 +78,7 @@ export function TargetComposer({
         }}
         label={point ? t`Comment at the pin` : t`Comment on ${label}`}
         offReason={offReason}
+        busy={busy}
         onPickerKey={picking.onPickerKey}
         picker={picking.picker}
         mentionNames={picking.mentionNames}

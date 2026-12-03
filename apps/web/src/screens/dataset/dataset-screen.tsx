@@ -296,7 +296,7 @@ function FinalLayer({
         </Trans>
       }
       aside={
-        <Button data-testid="final-layer-build" disabled={building} onClick={onBuild}>
+        <Button data-testid="final-layer-build" busy={building} onClick={onBuild}>
           <Icon name="undo" />
           {status ? <Trans>Build again</Trans> : <Trans>Build the final layer</Trans>}
         </Button>
@@ -510,10 +510,12 @@ function Filters({
 
 function VersionRow({
   version,
+  downloading,
   onDownload,
   onPatches,
 }: {
   version: DatasetVersion;
+  downloading: boolean;
   onDownload: () => void;
   onPatches: () => void;
 }) {
@@ -548,6 +550,7 @@ function VersionRow({
         <Button
           size="sm"
           data-testid={`dataset-version-${version.number}-download`}
+          busy={downloading}
           onClick={onDownload}
         >
           <Icon name="download" />
@@ -568,9 +571,11 @@ function VersionRow({
 
 function PatchExportRow({
   entry,
+  downloading,
   onDownload,
 }: {
   entry: PatchExportEntry;
+  downloading: boolean;
   onDownload: () => void;
 }) {
   const { t } = useLingui();
@@ -609,6 +614,7 @@ function PatchExportRow({
         <Button
           size="sm"
           data-testid={`patch-export-${entry.job_id}-download`}
+          busy={downloading}
           onClick={onDownload}
         >
           <Icon name="download" />
@@ -650,6 +656,7 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
   const [filters, setFilters] = useState<PageFilters>(startingFilters);
   const [note, setNote] = useState("");
   const [patchesOf, setPatchesOf] = useState<number | null>(null);
+  const [downloading, setDownloading] = useState<string | null>(null);
   const task = okData(useGetReviewTask(taskId).data);
   const project = okData(
     useGetProject(task?.project_id ?? "", { query: { enabled: Boolean(task) } }).data,
@@ -711,13 +718,23 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
   };
 
   const download = async (number: number) => {
-    const result = await downloadDatasetVersion(taskId, number);
-    toast.show(result.state === "saved" ? t`Saved ${result.name}` : refusalText(result.code));
+    setDownloading(`version-${number}`);
+    try {
+      const result = await downloadDatasetVersion(taskId, number);
+      toast.show(result.state === "saved" ? t`Saved ${result.name}` : refusalText(result.code));
+    } finally {
+      setDownloading(null);
+    }
   };
 
   const downloadPatches = async (jobId: string) => {
-    const result = await downloadPatchExportFile(taskId, jobId);
-    toast.show(result.state === "saved" ? t`Saved ${result.name}` : refusalText(result.code));
+    setDownloading(`patches-${jobId}`);
+    try {
+      const result = await downloadPatchExportFile(taskId, jobId);
+      toast.show(result.state === "saved" ? t`Saved ${result.name}` : refusalText(result.code));
+    } finally {
+      setDownloading(null);
+    }
   };
 
   const closePatches = () => {
@@ -853,7 +870,8 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
               <Button
                 variant="primary"
                 data-testid="dataset-freeze"
-                disabled={freeze.isPending || totalOf(summary.objects) === 0}
+                disabled={totalOf(summary.objects) === 0}
+                busy={freeze.isPending}
                 onClick={freezeNow}
                 className="shrink-0"
               >
@@ -897,6 +915,7 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
                     <VersionRow
                       key={version.id}
                       version={version}
+                      downloading={downloading === `version-${version.number}`}
                       onDownload={() => void download(version.number)}
                       onPatches={() => setPatchesOf(version.number)}
                     />
@@ -924,6 +943,7 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
                     <PatchExportRow
                       key={entry.job_id}
                       entry={entry}
+                      downloading={downloading === `patches-${entry.job_id}`}
                       onDownload={() => void downloadPatches(entry.job_id)}
                     />
                   ))}
