@@ -2,6 +2,35 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.93.0 (2026-12-03)
+
+### Features
+
+- ADAPT-015: Guides and maps drop the clinical lane
+- ADAPT-032: The scope create-cases becomes edit-projects, with a migration for stored scopes
+- ADAPT-031: Object paths and exports name the folder instead of the case
+
+### Docs
+
+- PROTO-260: Log the v0.92.0 deploy
+- ADAPT-015: Log and tick after merge
+- ADAPT-032: Log and tick after merge
+- ADAPT-031: Log and tick after merge
+
+### Other
+
+- ADAPT-031: Checkpoint, export byte fixtures captured at the base
+- ADAPT-031: Checkpoint, Python and TypeScript renames written
+- ADAPT-032: Checkpoint, Python rename and migration 0166
+- ADAPT-032: Checkpoint, upgrade test, generated files and web follow-through
+- ADAPT-015: Checkpoint, tour and flow map without the clinical lane
+- ADAPT-015: Checkpoint, prototype index, story and walkthrough script
+- ADAPT-015: Checkpoint, merged main, running e2e specs
+- ADAPT-015: Checkpoint, e2e specs pass, running verify-changed
+- ADAPT-032: Checkpoint, merged main, running tests
+- ADAPT-032: Checkpoint, scope test uses a service reachable route
+- ADAPT-031: Checkpoint, merged main, named tests pass, running verify
+
 ## v0.92.0 (2026-12-03)
 
 ### Features
