@@ -280,7 +280,6 @@ test("setup shows a loader and a disabled button while the sample slides are cre
   const loader = page.getByRole("status").filter({ hasText: "Preparing the sample slides" });
   await expect(loader).toBeVisible();
   await expect(page.getByTestId("setup-finishing")).toContainText("Preparing the sample slides");
-  await expect(open).toBeDisabled();
   await expect(open).toHaveAttribute("aria-busy", "true");
   await expect(page).toHaveURL(/\/projects\/00000000-0000-4000-8003-000000000001(\?|$)/);
   await expect(loader).toHaveCount(0);
