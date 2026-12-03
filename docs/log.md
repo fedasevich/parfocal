@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-03
 
+- PROTO-259 merged: Button has a busy state with a spinner and aria-busy, 165 request buttons pass it, a scan test fails on any new one without it, and a browser spec with delayed writes sees the spinner on Submit, a dialog Save and Delete project.
 - PILOT-010 v0.91.1 deployed 2026-12-03 02:42 with the walk batch (study workspace gate, Case details with Requested by, blurred done overlay for 2.5 s, segmented scales, crop worker wake after seeding). Cost TODO.
 - PROTO-259 Busy wired in every action button the scan finds (165 buttons, 0 missing, skips listed with reasons), Submit in the live top bar uses busy, scan test apps/web/test/busy-buttons.test.ts and browser spec apps/web/e2e/busy-buttons.spec.ts added
 - PILOT-010 merged the walk batch: the console and participant page stay in the study workspace (P-TEST had saved, the console was in another workspace), Case details with Requested by in the live slides popover, the task done overlay with blur for 2.5 s, plain segmented SEQ and SUS scales, the cell crop worker woken after the seed commits, and decision 197 (Opinion tab before Submit) for the owner.
