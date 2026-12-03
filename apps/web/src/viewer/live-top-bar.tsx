@@ -7,7 +7,6 @@ import {
 } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
 import { Icon } from "@parfocal/ui/components/icon";
-import { Loader } from "@parfocal/ui/components/loader";
 import { Popover, PopoverContent, PopoverTrigger } from "@parfocal/ui/components/popover";
 import { SegmentedControl } from "@parfocal/ui/components/segmented-control";
 import { useNavigate } from "@tanstack/react-router";
@@ -374,9 +373,9 @@ function TopBar({
           disabled={
             review === undefined ||
             review.submitReason !== undefined ||
-            submitState?.sending ||
             submitState?.submitted
           }
+          busy={submitState?.sending === true}
           title={
             review === undefined
               ? t`Opening the objects of this slide`
@@ -385,10 +384,7 @@ function TopBar({
           onClick={onSubmit}
         >
           {submitState?.sending ? (
-            <>
-              <Loader size="inline" label="" />
-              <Trans>Submitting</Trans>
-            </>
+            <Trans>Submitting</Trans>
           ) : submitState?.failed && !submitState.submitted ? (
             <Trans>Try again</Trans>
           ) : (
