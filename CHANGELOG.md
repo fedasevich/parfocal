@@ -2,6 +2,23 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.96.0 (2026-12-03)
+
+### Features
+
+- PILOT-010: Add the delete recording operation for a study session
+- PILOT-010: Add Delete recording to the study console
+
+### Docs
+
+- ADAPT-017: Log the v0.95.0 deploy and the drop
+- PILOT-010: Log the Delete recording merge
+
+### Tests
+
+- PILOT-010: Read the recording audit details as JSON
+- PILOT-010: Type the recording audit details for the checker
+
 ## v0.95.0 (2026-12-03)
 
 ### Features
