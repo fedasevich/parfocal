@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-03
 
+- ADAPT-017 Lead 2026-12-03: deployed v0.96.0 (Delete recording), then ran Reset production (run 47074712086) on the owner's request. It emptied the app tables and 20153 tenant objects and reseeded: 3 tenants, 9 projects, 123 slides, no study sessions, revision 0167. Web and API answer 200. Zitadel accounts are untouched. Cost TODO.
 - SHELL-002 Owner asked 2026-12-03 for a rename field in project settings, the API already accepted name changes.
 - SHELL-002 Owner asked 2026-12-03: project colours were all red because every project was created with colour 0. Colour now comes from a hash of the name at creation, stays stored on rename, palette widened to 12 colours, existing projects recoloured once.
 - ADAPT-017 Owner 2026-12-03: "drop the db fully and app after such big changes". The lead runs the Reset production workflow (empties the app tables and the t/ storage prefix, migrates and reseeds) once the Delete recording release is deployed.
