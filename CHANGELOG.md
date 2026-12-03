@@ -2,6 +2,33 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.92.0 (2026-12-03)
+
+### Features
+
+- PROTO-259: Every action button shows a spinner while it runs
+- PROTO-260: Decisions and cell retyping show at once and save in the background
+
+### Docs
+
+- PILOT-010: Log the v0.91.1 deploy
+- PROTO-259: Log and tick after merge
+- PROTO-260: Log and tick after merge
+
+### Other
+
+- PROTO-260: Checkpoint, optimistic decision queue with rollback and retry
+- PROTO-260: Checkpoint, uncommitted work saved by the lead after the run stopped
+- PROTO-260: Checkpoint, i18n extract
+- PROTO-259: Checkpoint, Button busy prop, its test and story, and the inventory scan
+- PROTO-259: Checkpoint, scope-aware inventory scan across files
+- PROTO-259: Checkpoint, busy in the packages/ui wrappers, team, queue, sign-off, comments
+- PROTO-259: Checkpoint, busy in admin, dataset, disagreements, evaluation, home, jobs, new-task, notifications
+- PROTO-259: Checkpoint, uncommitted work saved by the lead after the run stopped
+- PROTO-259: Checkpoint, scan finds no missing busy after the merge
+- PROTO-259: Checkpoint, scan test, Submit busy, browser spec
+- PROTO-260: Checkpoint, background save browser spec passes
+
 ## v0.91.1 (2026-12-03)
 
 ### Fixes
