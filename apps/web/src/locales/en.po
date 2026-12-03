@@ -4469,10 +4469,6 @@ msgstr "Back to the view (Esc)"
 msgid "Back to Viv"
 msgstr "Back to Viv"
 
-#: src/screens/admin/workspace-settings.tsx
-msgid "Banner"
-msgstr "Banner"
-
 #: src/routes/issue-states.tsx
 msgid "Banner and inline error styles"
 msgstr "Banner and inline error styles"
@@ -4567,10 +4563,6 @@ msgstr "Best's GPU is not answering, Good outlined this view. Click again to ask
 #: src/screens/developer/developer-screen.tsx
 msgid "Big slides"
 msgstr "Big slides"
-
-#: ../../packages/ui/src/components/new-forms.tsx
-msgid "Birth number"
-msgstr "Birth number"
 
 #: src/screens/home/home-screen.tsx
 msgid "Blind"
@@ -5634,11 +5626,6 @@ msgstr "Click, then press the new key"
 msgid "Clinical"
 msgstr "Clinical"
 
-#: ../../packages/ui/src/components/review-popovers.tsx
-#: src/screens/project/case-slides-editor.tsx
-msgid "Clinical note"
-msgstr "Clinical note"
-
 #: src/screens/admin/connect-model.tsx
 msgid "Clinical, its owner confirms sending tiles"
 msgstr "Clinical, its owner confirms sending tiles"
@@ -6311,8 +6298,8 @@ msgid "Counts as is locked at sign-off."
 msgstr "Counts as is locked at sign-off."
 
 #: src/screens/admin/workspace-settings.tsx
-msgid "Counts of what is used, never names, patient data or slide content. The lab's choice wins over what a person chose."
-msgstr "Counts of what is used, never names, patient data or slide content. The lab's choice wins over what a person chose."
+msgid "Counts of what is used, never names or slide content. The lab's choice wins over what a person chose."
+msgstr "Counts of what is used, never names or slide content. The lab's choice wins over what a person chose."
 
 #: src/viewer/annotate-task-panel.tsx
 msgid "Counts per class"
@@ -7279,14 +7266,6 @@ msgid "Each object needs a polygon in level 0 pixels. The contract has an exampl
 msgstr "Each object needs a polygon in level 0 pixels. The contract has an example for MONAI Label."
 
 #: src/screens/admin/workspace-settings.tsx
-msgid "Each person"
-msgstr "Each person"
-
-#: src/screens/admin/workspace-settings.tsx
-msgid "Each person chooses patient names."
-msgstr "Each person chooses patient names."
-
-#: src/screens/admin/workspace-settings.tsx
 msgid "Each person lets people turn them off in their own Settings."
 msgstr "Each person lets people turn them off in their own Settings."
 
@@ -7311,8 +7290,8 @@ msgid "Each reviewer's outline is drawn over the original one."
 msgstr "Each reviewer's outline is drawn over the original one."
 
 #: src/screens/admin/tile-sharing-modal.tsx
-msgid "Each run of this model sends tiles of the project's slides to {host}. The lab that runs the server sees them. Slide labels and patient details are never sent."
-msgstr "Each run of this model sends tiles of the project's slides to {host}. The lab that runs the server sees them. Slide labels and patient details are never sent."
+msgid "Each run of this model sends tiles of the project's slides to {host}. The lab that runs the server sees them. Slide labels are never sent."
+msgstr "Each run of this model sends tiles of the project's slides to {host}. The lab that runs the server sees them. Slide labels are never sent."
 
 #: src/screens/my-work/to-review-tab.tsx
 msgid "Each slide saves as you go. Nothing is lost if you close the tab or get called away."
@@ -8410,10 +8389,8 @@ msgstr "Frozen versions"
 msgid "Full"
 msgstr "Full"
 
-#: src/screens/admin/workspace-settings.tsx
 #: src/screens/onboarding/invite-screen.tsx
 #: src/screens/onboarding/sign-up-screen.tsx
-#: src/screens/settings/settings-screen.tsx
 msgid "Full name"
 msgstr "Full name"
 
@@ -9166,10 +9143,6 @@ msgstr "In {0} · {1}"
 msgid "in a review. The answer keys follow the task's decision style"
 msgstr "in a review. The answer keys follow the task's decision style"
 
-#: src/screens/admin/workspace-settings.tsx
-msgid "In clinical projects every case screen shows the patient's name, sex, age and record number. Only the lab changes this."
-msgstr "In clinical projects every case screen shows the patient's name, sex, age and record number. Only the lab changes this."
-
 #: src/screens/upload/viewer-flow.tsx
 msgid "In cyan, not saved yet"
 msgstr "In cyan, not saved yet"
@@ -9257,21 +9230,9 @@ msgstr "Inflammatory"
 msgid "Information"
 msgstr "Information"
 
-#: src/screens/admin/workspace-settings.tsx
-msgid "Initials"
-msgstr "Initials"
-
-#: src/screens/settings/settings-screen.tsx
-msgid "Initials only"
-msgstr "Initials only"
-
 #: ../../packages/ui/src/components/account-menu.tsx
 msgid "Initials only, for screen sharing"
 msgstr "Initials only, for screen sharing"
-
-#: src/screens/admin/workspace-settings.tsx
-msgid "Initials show only the first letter of each name."
-msgstr "Initials show only the first letter of each name."
 
 #: src/screens/settings/settings-screen.tsx
 #: src/shell/palette-labels.tsx
@@ -10287,17 +10248,9 @@ msgstr "Locked after {minutes} minutes without input"
 msgid "Locked by {0}: {1}{2}"
 msgstr "Locked by {0}: {1}{2}"
 
-#: src/screens/admin/workspace-settings.tsx
-msgid "Locked by the lab"
-msgstr "Locked by the lab"
-
 #: ../../packages/ui/src/components/display-panel.tsx
 msgid "locked by the task"
 msgstr "locked by the task"
-
-#: src/screens/admin/workspace-settings.tsx
-msgid "Locked keeps the lab's choice for everyone."
-msgstr "Locked keeps the lab's choice for everyone."
 
 #: ../../packages/ui/src/components/account-menu.tsx
 #: ../../packages/ui/src/components/auth.tsx
@@ -11383,11 +11336,6 @@ msgstr "No class"
 msgid "No clear match between these two. Line them up by hand."
 msgstr "No clear match between these two. Line them up by hand."
 
-#: ../../packages/ui/src/components/review-popovers.tsx
-#: src/screens/project/case-slides-editor.tsx
-msgid "No clinical note"
-msgstr "No clinical note"
-
 #: src/screens/review/object-comments.tsx
 msgid "No comments on {object} yet. Write the first one below."
 msgstr "No comments on {object} yet. Write the first one below."
@@ -11854,10 +11802,6 @@ msgstr "not decided yet"
 #: src/screens/disagreements/queue-screen.tsx
 msgid "Not decided yet"
 msgstr "Not decided yet"
-
-#: ../../packages/ui/src/components/new-forms.tsx
-msgid "Not entered"
-msgstr "Not entered"
 
 #: src/screens/my-work/all-slides-tab.tsx
 msgid "Not in a review task"
@@ -12406,10 +12350,6 @@ msgstr "Off"
 msgid "Off decodes in a worker"
 msgstr "Off decodes in a worker"
 
-#: ../../packages/ui/src/components/new-forms.tsx
-msgid "Off in a de-identified project"
-msgstr "Off in a de-identified project"
-
 #: src/screens/developer/developer-screen.tsx
 msgid "Off sends the tile address and the server reads the slide itself"
 msgstr "Off sends the tile address and the server reads the slide itself"
@@ -12940,7 +12880,6 @@ msgstr "Opinion form"
 msgid "Opinion scores"
 msgstr "Opinion scores"
 
-#: ../../packages/ui/src/components/new-forms.tsx
 #: src/screens/new-task/send-step.tsx
 msgid "optional"
 msgstr "optional"
@@ -13414,16 +13353,6 @@ msgstr "PathoSAM ViT-B weights · 358 MB"
 msgid "PathoSAM ViT-B, SlimSAM-77, flood fill, MONAI NuClick or watershed"
 msgstr "PathoSAM ViT-B, SlimSAM-77, flood fill, MONAI NuClick or watershed"
 
-#: ../../packages/ui/src/components/new-forms.tsx
-#: src/viewer/patient-banner-view.tsx
-msgid "Patient"
-msgstr "Patient"
-
-#: src/screens/admin/workspace-settings.tsx
-#: src/shell/palette-labels.tsx
-msgid "Patient banner"
-msgstr "Patient banner"
-
 #: src/screens/project/settings-tab.tsx
 msgid "Patient fields allowed, all optional. Every access is logged."
 msgstr "Patient fields allowed, all optional. Every access is logged."
@@ -13431,24 +13360,6 @@ msgstr "Patient fields allowed, all optional. Every access is logged."
 #: src/screens/onboarding/setup-screen.tsx
 msgid "Patient fields allowed, every view of them is logged."
 msgstr "Patient fields allowed, every view of them is logged."
-
-#: src/screens/admin/workspace-settings.tsx
-#: src/screens/settings/settings-screen.tsx
-#: src/shell/palette-labels.tsx
-msgid "Patient names"
-msgstr "Patient names"
-
-#: src/screens/admin/workspace-settings.tsx
-msgid "Patient names are locked by the lab."
-msgstr "Patient names are locked by the lab."
-
-#: src/screens/admin/workspace-settings.tsx
-msgid "Patients show as initials."
-msgstr "Patients show as initials."
-
-#: src/screens/admin/workspace-settings.tsx
-msgid "Patients show full names."
-msgstr "Patients show full names."
 
 #: ../../packages/ui/src/components/icon.tsx
 #: src/screens/upload/case-upload-drawer.tsx
@@ -14627,10 +14538,6 @@ msgstr "Required, not answered: {0}"
 #: src/screens/shared-report/shared-report-screen.tsx
 msgid "Research output"
 msgstr "Research output"
-
-#: src/screens/admin/workspace-settings.tsx
-msgid "Research projects never show it."
-msgstr "Research projects never show it."
 
 #: src/app-tour/tour-host.tsx
 msgid "researcher"
@@ -18641,14 +18548,6 @@ msgstr "The patches are ready"
 msgid "The patches could not be cut"
 msgstr "The patches could not be cut"
 
-#: src/screens/admin/workspace-settings.tsx
-msgid "The patient banner is hidden."
-msgstr "The patient banner is hidden."
-
-#: src/screens/admin/workspace-settings.tsx
-msgid "The patient banner is shown."
-msgstr "The patient banner is shown."
-
 #: src/screens/evaluation/evaluation-screen.tsx
 msgid "The PDF"
 msgstr "The PDF"
@@ -18678,10 +18577,6 @@ msgstr "The preset was not saved. Try again."
 #: src/study/prepare-participant.tsx
 msgid "The project of {0} is removed."
 msgstr "The project of {0} is removed."
-
-#: ../../packages/ui/src/components/new-forms.tsx
-msgid "The project owner can switch to clinical in project settings."
-msgstr "The project owner can switch to clinical in project settings."
 
 #: src/app-tour/tour-chapters.ts
 msgid "The project's Review tasks tab lists everything you handed out, so you can follow each task without leaving the project."
@@ -19325,10 +19220,6 @@ msgstr "This heatmap has no slide yet"
 #: src/screens/onboarding/invite-screen.tsx
 msgid "This invite link does not work"
 msgstr "This invite link does not work"
-
-#: ../../packages/ui/src/components/new-forms.tsx
-msgid "This is a clinical project. Names can be hidden for everyone in Settings, and opening them is logged."
-msgstr "This is a clinical project. Names can be hidden for everyone in Settings, and opening them is logged."
 
 #: src/screens/sign-off/sign-off-screen.tsx
 msgid "This is an annotate task. Each slide is signed off on its own in the viewer, under Objects, once its experts have checked it."
@@ -21096,14 +20987,6 @@ msgstr "Who can run it"
 #: src/screens/admin/admin-shell.tsx
 msgid "Who can sign in and what each role can do"
 msgstr "Who can sign in and what each role can do"
-
-#: src/screens/admin/workspace-settings.tsx
-msgid "Who chooses names"
-msgstr "Who chooses names"
-
-#: src/screens/admin/workspace-settings.tsx
-msgid "Who chooses patient names"
-msgstr "Who chooses patient names"
 
 #: src/screens/disagreements/send-modal.tsx
 msgid "Who decides"

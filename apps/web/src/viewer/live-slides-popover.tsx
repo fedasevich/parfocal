@@ -105,13 +105,11 @@ export function LiveSlidesPopover({
     .find((words) => words !== "");
   const details = caseDetailsOf({
     projectName: load?.project.name,
-    clinical: false,
     caseLabel: load?.case?.label,
     specimens: caseDetail?.specimens,
     taskTitle: task ? `${task.code} · ${task.name}` : undefined,
     researcher: person(task?.created_by_user_id)?.name,
     requestedBy: caseDetail?.requested_by ?? undefined,
-    clinicalNote: caseDetail?.clinical_note ?? undefined,
   });
   const grouped = caseSlides !== undefined && caseSlides.length > 0;
   return (
