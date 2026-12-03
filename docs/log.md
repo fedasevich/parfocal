@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-03
 
+- ADAPT-018 Lead 2026-12-03: deployed v0.94.1 (ADAPT-018) to app.parfocal.eu. Cost TODO. Main CI for the ADAPT-013 merge failed on four web browser specs, the dependency scan (GHSA-gcqx-w48m-w2h4) and UI kit visuals for the busy button, how-a-review-works and flow-map-lanes stories. A CI fix agent was started at 06:45.
 - Merged ADAPT-018 (patient details and the clinical note leave the screens). The web app has no patient banner, patient fields or clinical note, and the fake API returns them as null. Browser specs for settings, upload, case create, case loader and the UI kit New case and Case details passed, and the catalogs are regenerated. Left: the UI kit baselines for new-case-deidentified, case-details-missing and slides-in-case need a retake and publish with the R2 key.
 - ADAPT-016 Lead 2026-12-03: deployed v0.94.0 (ADAPT-013 and ADAPT-016) to app.parfocal.eu. Cost TODO.
 - ADAPT-017 Lead 2026-12-03: left for the owner's morning. Its revision drops clinical_reports, clinical_deposits, clinical_report_versions, project_members.sign_out and projects.clinical_template, which is a data-dropping production migration under ADR 0151 and needs the owner's yes before deploy.
