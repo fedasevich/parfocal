@@ -31,6 +31,7 @@ import { StudyResultsPanel } from "./study-results-panel.tsx";
 import { clearBlockLog, readBlockLog, readStudy, writeGuard, writeStudy } from "./study-storage.ts";
 import { startStudyUpload, useUploadState } from "./study-upload.ts";
 import { taskWindowName } from "./study-window.ts";
+import { StudyWorkspaceNotice, useStudyWorkspace } from "./study-workspace.tsx";
 import { ReplayPanel } from "./trace/replay-panel.tsx";
 import { mergeBatches, type TraceEvent } from "./trace/trace-model.ts";
 import { createRecorder, type FrameTools, type Recorder } from "./trace/trace-recorder.ts";
@@ -80,6 +81,7 @@ export function StudyScreen() {
   const [taskStart, setTaskStart] = useState<number | null>(null);
   const [tick, setTick] = useState(0);
   const context = useStudyContext();
+  const studyWorkspace = useStudyWorkspace();
   const taskWindow = useRef<Window | null>(null);
   const staleDocument = useRef<Document | undefined>(undefined);
   const recorder = useRef<Recorder | null>(null);
@@ -361,6 +363,16 @@ export function StudyScreen() {
             </>
           }
         >
+          {studyWorkspace.outside ? (
+            <div className="border-b border-line px-5 py-4">
+              <StudyWorkspaceNotice state={studyWorkspace}>
+                <Trans>
+                  Study results live in {studyWorkspace.name}. You are in another workspace, so the
+                  participants and results of the study are not listed here. Switch to see them.
+                </Trans>
+              </StudyWorkspaceNotice>
+            </div>
+          ) : null}
           <div className="border-b border-line px-5 py-4">
             <PrepareParticipant />
           </div>

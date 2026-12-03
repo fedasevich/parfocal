@@ -36,7 +36,10 @@ For the moderator and the thesis. Participants never see them.
 - Results are described only: counts, medians, ranges and means. With 3 to 8 people there are no significance tests and no claims beyond these people.
 - No time limit. "I can't find it" shows after 90 s (`giveUpAfterMs` in `apps/web/src/study/study-timing.ts`, 20 s until the owner's walk of 2026-12-02), and the participant picks a reason. The task card can be started 5 s after it shows (`readDelayMs`, the same 5 s as round 4's `READ_DELAY_MS`).
 - Every task the app can check ends by itself. "I'm done" is only on the one task with no check, patient-details, where the participant says the doctor's name aloud, and it shows 10 s after the task starts (`doneAfterMs`).
-- When a task ends, a "Task done" card with a check mark and the task title shows for about 1 s (`taskDoneMs`) before the SEQ question. With reduced motion it shows without the fade and pop.
+- When a task ends, a "Task done" card with a check mark and the task title shows for 2.5 s (`taskDoneMs`) as an overlay over the page the participant was on, with that page blurred behind it, before the SEQ question. With reduced motion it shows without the fade and pop.
+- The study records only in the workspace `cvut-study`. When the moderator or participant is in another workspace, the participant page offers a one-click switch instead of "I agree and start", and the console says that study results live there, with the same switch. The API still reads only the caller's current workspace. The owner's 2026-12-02 walk was saved there, but the console was open in another workspace and did not list it.
+- On the cell slide, the crops in "Cells in your sample" are cut by the `cell-crops` worker job. Preparing a participant wakes the worker after the seeding commits, so the crops are ready within about a minute. Before this, the wake came inside the open transaction, the worker found no job and the crops waited for the hourly run.
+- The SEQ (1 to 7) and SUS (1 to 5) scales are plain segmented buttons with the number and a filled selected state, still one radio group with arrow keys.
 - The participant uses the application as a reviewer in their own fresh study project. Nothing they do reaches another participant's project.
 
 ## Participants
