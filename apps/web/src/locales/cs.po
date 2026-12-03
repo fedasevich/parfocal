@@ -15436,11 +15436,6 @@ msgstr ""
 msgid "Requested by"
 msgstr ""
 
-#. placeholder {0}: caseDetail.requested_by
-#: src/viewer/live-slides-popover.tsx
-msgid "Requested by {0}"
-msgstr ""
-
 #: ../../packages/ui/src/components/form-field.tsx
 #: ../../packages/ui/src/components/slide-done-card.tsx
 #: src/screens/new-task/check-step.tsx
@@ -18569,6 +18564,11 @@ msgstr ""
 msgid "Study participant"
 msgstr ""
 
+#. placeholder {0}: studyWorkspace.name
+#: src/study/study-screen.tsx
+msgid "Study results live in {0}. You are in another workspace, so the participants and results of the study are not listed here. Switch to see them."
+msgstr ""
+
 #: src/study/participant-host.tsx
 msgid "Study task"
 msgstr ""
@@ -18696,7 +18696,9 @@ msgid "Switch from Guided to Review to scan the whole slide. Both ways save to t
 msgstr ""
 
 #. placeholder {0}: prepared.workspace_name
+#. placeholder {0}: state.name
 #: src/study/prepare-participant.tsx
+#: src/study/study-workspace.tsx
 msgid "Switch to {0}"
 msgstr ""
 
@@ -18829,7 +18831,7 @@ msgstr ""
 msgid "Task {taskCode}"
 msgstr ""
 
-#: src/study/participant-screen.tsx
+#: src/study/participant-host.tsx
 msgid "Task closed"
 msgstr ""
 
@@ -18843,7 +18845,7 @@ msgstr ""
 msgid "Task default"
 msgstr ""
 
-#: src/study/participant-screen.tsx
+#: src/study/participant-host.tsx
 msgid "Task done"
 msgstr ""
 
@@ -20085,6 +20087,11 @@ msgstr ""
 
 #: src/study/study-join.tsx
 msgid "The study could not open. Open the link again or ask the moderator."
+msgstr ""
+
+#. placeholder {0}: studyWorkspace.name
+#: src/study/participant-screen.tsx
+msgid "The study records only in {0}, and you are in another workspace. Switch to it to start or go on."
 msgstr ""
 
 #: src/screens/project/task-settings-drawer.tsx
