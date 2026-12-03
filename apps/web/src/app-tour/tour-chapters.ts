@@ -19,9 +19,8 @@ const annotateSlide = `/projects/{task_project:${annotationName}}/slides/{task_s
 const queueName = "Disagreement queue example";
 const queue = `/tasks/{task:${queueName}}/disagreements`;
 const doneName = "Every outcome review";
-const draftReport =
-  "/projects/{case_project:Showcase draft report}/cases/{case:Showcase draft report}/report";
-const coSign = "/projects/{case_project:Showcase co-sign}/cases/{case:Showcase co-sign}/co-sign";
+const clinical = "/projects/{project:Breast surgery sentinel nodes}";
+const caseUpload = "/projects/{case_project:Showcase case}/cases/{case:Showcase case}/upload";
 const flowMain = '[data-slot="flow-main"]';
 
 export const moreChapters: TourChapter[] = [
@@ -385,50 +384,25 @@ export const moreChapters: TourChapter[] = [
     ],
   },
   {
-    title: msg`Cases and reports`,
+    title: msg`Cases`,
     role: "owner",
     steps: [
       {
-        route: "/projects/{project:Breast surgery sentinel nodes}/cases/new",
+        route: `${clinical}/cases/new`,
         anchor: "main",
         text: msg`A clinical project groups slides into cases. New case takes a label and the slides that belong together.`,
         advance: next,
       },
       {
-        route: `${draftReport}?step=findings`,
-        anchor: "#clinical-report|main",
-        text: msg`The report is a four step form. Findings records what was seen on each slide, with the AI results beside it.`,
+        route: `${clinical}?tab=slides`,
+        anchor: "#slides-table",
+        text: msg`The Slides tab groups the slides of a clinical project by case.`,
         advance: next,
       },
       {
-        route: `${draftReport}?step=staging`,
-        anchor: "#clinical-report|main",
-        text: msg`Staging sums several deposits into one stage, and shows how the number was reached.`,
-        advance: next,
-      },
-      {
-        route: `${draftReport}?step=text`,
-        anchor: "#clinical-report|main",
-        text: msg`The report text is drafted from the findings and stays editable until it is signed.`,
-        advance: next,
-      },
-      {
-        route: `${draftReport}?step=sign`,
-        anchor: '[data-slot="flow-bar-dock"]|#clinical-report|main',
-        text: msg`Sign out the report yourself, or send it to a colleague for co-sign. A signed report cannot be changed.`,
-        advance: next,
-      },
-      {
-        route: coSign,
-        anchor: "#co-sign|main",
-        text: msg`A colleague asked to co-sign sees the report and signs or sends it back.`,
-        advance: next,
-      },
-      {
-        route: coSign,
-        anchor: "#co-sign|main",
-        role: "researcher",
-        text: msg`Only the person asked can co-sign. Anyone else gets a short refusal.`,
+        route: caseUpload,
+        anchor: "main",
+        text: msg`Upload to a case adds new slides straight into that case.`,
         advance: next,
       },
     ],

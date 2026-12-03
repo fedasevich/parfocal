@@ -529,7 +529,7 @@ export const DisplayPanelFoldedAndLocked: Story = {
 
 export const FlowMapLanes: Story = {
   render: () => (
-    <FlowMap className="m-4" nodes={flowNodes} edges={flowEdges} width={1600} height={520} />
+    <FlowMap className="m-4" nodes={flowNodes} edges={flowEdges} width={1600} height={390} />
   ),
 };
 

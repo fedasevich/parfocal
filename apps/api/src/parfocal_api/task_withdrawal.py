@@ -19,7 +19,7 @@ router = APIRouter(prefix="/api/review-tasks", tags=["review-tasks"])
 @router.post(
     "/{task_id}/withdraw",
     operation_id="withdrawReviewTask",
-    **require(Permission.CREATE_CASES, write=True),
+    **require(Permission.EDIT_PROJECTS, write=True),
 )
 async def withdraw_review_task(
     task_id: uuid.UUID,

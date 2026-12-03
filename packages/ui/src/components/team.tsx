@@ -559,6 +559,7 @@ type NudgeModalProps = {
   message: string;
   onMessageChange: (message: string) => void;
   onSend: () => void;
+  sending?: boolean;
   maxLength?: number;
 };
 
@@ -572,6 +573,7 @@ function NudgeModal({
   message,
   onMessageChange,
   onSend,
+  sending = false,
   maxLength = 500,
 }: NudgeModalProps) {
   const { t } = useLingui();
@@ -586,6 +588,7 @@ function NudgeModal({
       hint={t`Sent by email and shown at the top of My work.`}
       primaryLabel={t`Send`}
       onPrimary={onSend}
+      primaryBusy={sending}
       blockers={empty ? [{ id: "message", text: t`Write a message to send.`, goTo: t`Go to` }] : []}
     >
       <FormField label={t`To`}>
@@ -623,6 +626,7 @@ type ReassignModalProps = {
   note: string;
   onNoteChange: (note: string) => void;
   onReassign: () => void;
+  reassigning?: boolean;
 };
 
 function ReassignModal({
@@ -641,6 +645,7 @@ function ReassignModal({
   note,
   onNoteChange,
   onReassign,
+  reassigning = false,
 }: ReassignModalProps) {
   const { t } = useLingui();
 
@@ -661,6 +666,7 @@ function ReassignModal({
       hint={t`Both are told by email.`}
       primaryLabel={t`Reassign ${count} slides`}
       onPrimary={onReassign}
+      primaryBusy={reassigning}
       blockers={to ? [] : [{ id: "to", text: t`Pick who takes the slides.`, goTo: t`Go to` }]}
     >
       <FormField label={t`From`}>

@@ -5,17 +5,13 @@ import type { WalkScreen } from "./walkthrough.ts";
 
 export type ScenarioIds = {
   researchProject: string;
-  clinicalProject: string;
   task: string;
   slide: string;
-  clinicalSlide: string;
-  clinicalCase: string;
 };
 
 export type TargetOptions = {
   scene?: string | undefined;
   view?: "pdf" | undefined;
-  clinical?: boolean;
   submitted?: boolean;
   as?: PersonaKey | undefined;
 };
@@ -35,7 +31,6 @@ export function targetFor(screen: WalkScreen, ids: ScenarioIds, options: TargetO
   const { scene, view, as } = options;
   const project = { projectId: ids.researchProject };
   const task = { taskId: ids.task };
-  const clinicalSlide = { projectId: ids.clinicalProject, slideId: ids.clinicalSlide };
   switch (screen) {
     case "home":
       return linkOptions({ to: "/", search: { as } });
@@ -95,17 +90,11 @@ export function targetFor(screen: WalkScreen, ids: ScenarioIds, options: TargetO
         },
       });
     case "case":
-      return options.clinical
-        ? linkOptions({
-            to: "/projects/$projectId/slides/$slideId",
-            params: clinicalSlide,
-            search: { scene: sceneIn("case", scene), as },
-          })
-        : linkOptions({
-            to: "/projects/$projectId/slides/$slideId",
-            params: { projectId: ids.researchProject, slideId: ids.slide },
-            search: { task: ids.task, scene: sceneIn("case", scene), as },
-          });
+      return linkOptions({
+        to: "/projects/$projectId/slides/$slideId",
+        params: { projectId: ids.researchProject, slideId: ids.slide },
+        search: { task: ids.task, scene: sceneIn("case", scene), as },
+      });
     case "gallery":
       return linkOptions({
         to: "/tasks/$taskId/cells",
@@ -117,18 +106,6 @@ export function targetFor(screen: WalkScreen, ids: ScenarioIds, options: TargetO
         to: "/tasks/$taskId/submitted",
         params: task,
         search: { slide: ids.slide, as },
-      });
-    case "creport":
-      return linkOptions({
-        to: "/projects/$projectId/cases/$caseId/report",
-        params: { projectId: ids.clinicalProject, caseId: ids.clinicalCase },
-        search: { scene: sceneIn("creport", scene), as },
-      });
-    case "cosign":
-      return linkOptions({
-        to: "/projects/$projectId/cases/$caseId/co-sign",
-        params: { projectId: ids.clinicalProject, caseId: ids.clinicalCase },
-        search: { scene: sceneIn("cosign", scene), as },
       });
   }
 }

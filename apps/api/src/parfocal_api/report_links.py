@@ -137,7 +137,7 @@ def user_of(principal: Principal) -> uuid.UUID | None:
     "",
     operation_id="createReportLink",
     status_code=201,
-    **require(Permission.CREATE_CASES, write=True),
+    **require(Permission.EDIT_PROJECTS, write=True),
 )
 async def create_report_link(
     task_id: uuid.UUID,
@@ -173,7 +173,7 @@ async def create_report_link(
     return CreatedReportLink(**link_of(row).model_dump(), token=token, url=url)
 
 
-@router.get("", operation_id="listReportLinks", **require(Permission.CREATE_CASES))
+@router.get("", operation_id="listReportLinks", **require(Permission.EDIT_PROJECTS))
 async def list_report_links(
     task_id: uuid.UUID, principal: CurrentPrincipal, connection: TenantConnection
 ) -> list[ReportLink]:
@@ -190,7 +190,7 @@ async def list_report_links(
     "/{link_id}",
     operation_id="revokeReportLink",
     status_code=204,
-    **require(Permission.CREATE_CASES, write=True),
+    **require(Permission.EDIT_PROJECTS, write=True),
 )
 async def revoke_report_link(
     task_id: uuid.UUID,

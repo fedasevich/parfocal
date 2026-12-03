@@ -39,8 +39,6 @@ const screenTitles: Record<PrototypeScreen, string> = lazyText(() => ({
   case: t`Full viewer`,
   gallery: t`Decide objects`,
   next: t`Submitted`,
-  creport: t`Clinical report`,
-  cosign: "Co-sign review",
   settings: t`Settings`,
   signin: t`Sign in`,
   connectmodel: t`Connect a model`,

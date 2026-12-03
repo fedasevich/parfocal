@@ -18,6 +18,29 @@ To answer a question, write your letter after "Your choice:", or leave it empty 
 
 ## Open questions
 
+### 196. The tile sharing confirmation of lab models without clinical projects
+
+Today only a clinical project asks its owner to confirm that slide tiles go to a lab model's server, and the Lab models zone in the project settings exists for that confirmation ([ADR 0370](adr/0370-the-project-owner-confirms-tile-sharing-with-a-lab-model.md), the project owner confirms tile sharing). ADR 0450 (cases become plain folders and everything clinical is removed) makes every project behave as a de-identified one, which sends tiles with no confirmation.
+
+- A. **The confirmation goes with the clinical mode.** Lab models stay, and the modal, the Lab models zone, the confirm route and the two confirmation columns are removed in ADAPT-020 and ADAPT-022. It follows the ADR as written and removes the most code.
+- B. Every project asks its owner to confirm before tiles leave for a lab model's server. The safeguard stays for all data, and the zone shows in every project.
+- Other.
+
+Your choice:
+
+### 197. The Opinion tab before Submit, in study task 9 (submit a finished slide)
+
+In study task 9 the reviewer has to leave the objects, switch to the Opinion tab and answer the required question "Is the AI result acceptable" before Submit works. In your walk this felt like a hidden step. Nothing is built yet.
+
+- A. **Submit opens the Opinion for you.** Pressing Submit with the question unanswered switches to the Opinion tab, focuses the question and says "Answer this one question to submit." Nothing else changes, so the Opinion tab stays where it is. It removes the hunt with the least change and keeps the question required.
+- B. **The question sits in the Submit dialog.** Submit opens a small dialog with the acceptable question and its two or three answers, then submits when one is chosen. The Opinion tab keeps the same answer, so it is never needed for submitting. It is the shortest path, but it puts a required field in a second place.
+- C. **The Objects tab shows a checklist above Submit.** A short line "1 step left: answer the Opinion question" with a link that opens the Opinion tab, and Submit stays disabled until it is done. The reviewer sees what is missing before pressing anything, but it needs one more click than A or B.
+- Other.
+
+Recommendation: A. It answers the walk finding, reuses the Opinion tab as it is and adds no second place for the answer.
+
+Your choice:
+
 ## The review column, what each task waits for
 
 Last checked 2026-11-28, against `python3 scripts/board.py brief`.

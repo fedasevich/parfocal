@@ -1,8 +1,8 @@
-export const looseSlideCase = "~";
+export const looseSlideFolder = "~";
 
 export type ObjectIdParts = {
   project: string;
-  caseLabel: string | null | undefined;
+  folder: string | null | undefined;
   slide: string;
   object: string;
 };
@@ -20,14 +20,14 @@ export function shownObjectId(ascii: string): string {
   return ascii.replaceAll(".", "·").replaceAll("+", "⁺");
 }
 
-export function objectIdPath({ project, caseLabel, slide, object }: ObjectIdParts): string {
-  const caseSegment =
-    caseLabel === null || caseLabel === undefined || caseLabel === ""
-      ? looseSlideCase
-      : encodeURIComponent(caseLabel);
+export function objectIdPath({ project, folder, slide, object }: ObjectIdParts): string {
+  const folderSegment =
+    folder === null || folder === undefined || folder === ""
+      ? looseSlideFolder
+      : encodeURIComponent(folder);
   return [
     encodeURIComponent(project),
-    caseSegment,
+    folderSegment,
     encodeURIComponent(slide),
     asciiObjectId(object),
   ].join("/");

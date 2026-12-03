@@ -15,7 +15,7 @@ import httpx2
 
 from parfocal_api.case_imports import PATIENT_COLUMNS, column_name, dialect_of
 from parfocal_api.slide_ingest import label_of
-from parfocal_common.object_ids import LOOSE_CASE
+from parfocal_common.object_ids import LOOSE_FOLDER
 from parfocal_common.pairing import HEAD_BYTES, FileKind, kind_of
 
 MANIFEST_COLUMNS = ("file", "case", *PATIENT_COLUMNS)
@@ -142,7 +142,7 @@ def read_manifest(text: str, folder: Path) -> Manifest:
         if not case:
             manifest.problems.append(ManifestProblem(line, "case", "The case is empty"))
             continue
-        if case == LOOSE_CASE:
+        if case == LOOSE_FOLDER:
             manifest.problems.append(ManifestProblem(line, "case", "~ cannot be a case label"))
             continue
         path = inside(folder, name) if name else None

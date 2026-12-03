@@ -9,7 +9,7 @@ File names and folder names can hold patient data. Never paste the command's out
 - The lab's workspace and project exist through the normal setup flow ([ADR 0267](../adr/0267-sign-up-and-setup-flow.md), the sign-up and setup flow). Note the project id from its URL.
 - The pilot's data processing agreement is signed ([compliance/dpa-template.md](../compliance/dpa-template.md)) and the project's privacy mode is the one the agreement names.
 - Uploading to production is an additive write under [ADR 0151](../adr/0151-standing-approval-for-production-within-30-dollars.md) (standing approval within $30 a month). Check that the sample's size keeps R2 inside the month's budget in [platform.md](platform.md), and ask the owner first if it does not.
-- A workspace admin creates a service account with the scopes `see-slides`, `create-cases` and `upload-slides` and issues a token that expires in a few days. Keep the token only in the shell's environment, never in a file.
+- A workspace admin creates a service account with the scopes `see-slides`, `edit-projects` and `upload-slides` and issues a token that expires in a few days. Keep the token only in the shell's environment, never in a file.
 
 ## Prepare the folder
 

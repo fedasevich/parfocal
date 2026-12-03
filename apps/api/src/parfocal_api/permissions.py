@@ -78,7 +78,7 @@ class Permission(StrEnum):
     SEE_SLIDES = "see-slides"
     SEE_LABELS = "see-labels"
     EMERGENCY_ACCESS = "emergency-access"
-    CREATE_CASES = "create-cases"
+    EDIT_PROJECTS = "edit-projects"
     PRIVACY_MODE = "privacy-mode"
     UPLOAD_SLIDES = "upload-slides"
     MOVE_SLIDES = "move-slides"
@@ -98,7 +98,7 @@ PERMISSION_NAMES = {
     Permission.SEE_SLIDES: "See projects, cases and slides",
     Permission.SEE_LABELS: "See slide label and macro images, only in clinical projects",
     Permission.EMERGENCY_ACCESS: "Open a clinical project they are not in",
-    Permission.CREATE_CASES: "Create projects and cases, edit their details",
+    Permission.EDIT_PROJECTS: "Create projects and cases, edit their details",
     Permission.PRIVACY_MODE: "Change the privacy mode of a project they own, with a reason",
     Permission.UPLOAD_SLIDES: "Upload slides and AI results, fix unmatched files",
     Permission.MOVE_SLIDES: "Move a slide between cases",
@@ -120,7 +120,7 @@ ROWS = {
     Permission.SEE_SLIDES: "yoy",
     Permission.SEE_LABELS: "yry",
     Permission.EMERGENCY_ACCESS: "bnn",
-    Permission.CREATE_CASES: "yny",
+    Permission.EDIT_PROJECTS: "yny",
     Permission.PRIVACY_MODE: "nnn",
     Permission.UPLOAD_SLIDES: "yny",
     Permission.MOVE_SLIDES: "yny",
@@ -152,7 +152,7 @@ PROJECT_COLUMNS = (ProjectRole.OWNER, ProjectRole.REVIEWER, ProjectRole.VIEWER)
 PROJECT_ROWS = {
     Permission.SEE_SLIDES: "yoy",
     Permission.SEE_LABELS: "yoy",
-    Permission.CREATE_CASES: "ynn",
+    Permission.EDIT_PROJECTS: "ynn",
     Permission.UPLOAD_SLIDES: "ynn",
     Permission.MOVE_SLIDES: "ynn",
     Permission.RUN_MODELS: "ynn",
@@ -262,7 +262,7 @@ def member_of(principal: object) -> MemberPrincipal:
 
 class ServiceScope(StrEnum):
     SEE_SLIDES = Permission.SEE_SLIDES.value
-    CREATE_CASES = Permission.CREATE_CASES.value
+    EDIT_PROJECTS = Permission.EDIT_PROJECTS.value
     UPLOAD_SLIDES = Permission.UPLOAD_SLIDES.value
     SEE_PEOPLE = Permission.SEE_PEOPLE.value
 

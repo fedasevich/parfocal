@@ -53,7 +53,6 @@ export function viewerPrototypeLinks(
   taskId: string,
   slideId: string,
   emptySlideId: string | undefined,
-  clinical: { projectId: string; slideId: string } | undefined,
 ) {
   const params = { projectId, slideId };
   return [
@@ -97,19 +96,5 @@ export function viewerPrototypeLinks(
         search: { task: taskId, scene: "display", modal: "preset" },
       }),
     },
-    ...(clinical
-      ? [
-          {
-            key: "case-clinical",
-            label: "Full viewer · a clinical case",
-            note: "Open report takes the place of Submit",
-            link: linkOptions({
-              to: "/projects/$projectId/slides/$slideId",
-              params: clinical,
-              search: { scene: "objects" },
-            }),
-          },
-        ]
-      : []),
   ];
 }

@@ -120,7 +120,15 @@ function Labelled({
 
 type SendContact = (email: string | null, message: string, undo?: () => void) => void;
 
-function SecurityContactField({ saved, send }: { saved: string | null; send: SendContact }) {
+function SecurityContactField({
+  saved,
+  send,
+  sending,
+}: {
+  saved: string | null;
+  send: SendContact;
+  sending: "save" | "remove" | null;
+}) {
   const { t } = useLingui();
 
   const [draft, setDraft] = useState(saved ?? "");
@@ -155,12 +163,18 @@ function SecurityContactField({ saved, send }: { saved: string | null; send: Sen
           onChange={(event) => setDraft(event.target.value)}
           className="w-72"
         />
-        <Button type="submit" variant="primary" disabled={!isSecurityContact(draft) || !changed}>
+        <Button
+          type="submit"
+          variant="primary"
+          disabled={!isSecurityContact(draft) || !changed}
+          busy={sending === "save"}
+        >
           <Trans>Save</Trans>
         </Button>
         {saved === null ? null : (
           <Button
             type="button"
+            busy={sending === "remove"}
             onClick={() =>
               send(null, t`Security contact removed.`, () =>
                 send(saved, t`Security contact restored.`),
@@ -200,7 +214,14 @@ function SecurityContactZone({ notify }: { notify: Notify }) {
       sub={t`Where Parfocal reports a security incident or a breach that touches this workspace.`}
     >
       <div className={rows}>
-        <SecurityContactField key={contact.email ?? ""} saved={contact.email} send={send} />
+        <SecurityContactField
+          key={contact.email ?? ""}
+          saved={contact.email}
+          send={send}
+          sending={
+            update.isPending ? (update.variables?.data.email === null ? "remove" : "save") : null
+          }
+        />
       </div>
     </Zone>
   );
@@ -750,7 +771,12 @@ function Announcements({ notify }: { notify: Notify }) {
                   </CategoryTag>
                   <span className="min-w-0 truncate">{item.text}</span>
                 </span>
-                <Button size="sm" aria-label={t`End: ${item.text}`} onClick={() => stop(item)}>
+                <Button
+                  size="sm"
+                  aria-label={t`End: ${item.text}`}
+                  busy={end.isPending && end.variables?.announcementId === item.id}
+                  onClick={() => stop(item)}
+                >
                   <Trans>End</Trans>
                 </Button>
               </li>
@@ -800,7 +826,12 @@ function Announcements({ notify }: { notify: Notify }) {
               ))}
             </SelectContent>
           </Select>
-          <Button type="submit" variant="primary" disabled={!isAnnouncementText(text)}>
+          <Button
+            type="submit"
+            variant="primary"
+            disabled={!isAnnouncementText(text)}
+            busy={create.isPending}
+          >
             <Trans>Post</Trans>
           </Button>
         </form>

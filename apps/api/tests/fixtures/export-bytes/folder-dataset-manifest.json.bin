@@ -1,0 +1,89 @@
+{
+  "format": "parfocal-training-dataset",
+  "version": 2,
+  "created_at": "2026-12-03T09:00:00Z",
+  "task": {
+    "id": "00000000-0000-4000-8000-000000000003",
+    "code": "T01"
+  },
+  "coordinates": "level-0-pixels",
+  "kinds": [
+    "region",
+    "cell"
+  ],
+  "origins": [
+    "human",
+    "ai-edited"
+  ],
+  "classes": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "key": 1,
+      "name": "Tumour",
+      "colour": "#c80000"
+    }
+  ],
+  "check_options": {
+    "preset": "mixed",
+    "scope": [],
+    "order": "position",
+    "sign_off": "warn",
+    "unchecked_export": "leave-out"
+  },
+  "annotators": [
+    {
+      "letter": "A",
+      "assigned": true
+    }
+  ],
+  "slides": [
+    {
+      "slide_id": "00000000-0000-4000-8000-000000000002",
+      "file": {
+        "path": "slides/00000000-0000-4000-8000-000000000002.geojson",
+        "sha256": "08fc16b89fe2092c742d9eca56d26f0e0d5fd3fe364e46ada2cb1bb773b91bc8",
+        "bytes": 917
+      },
+      "mpp_x": 0.25,
+      "mpp_y": 0.25,
+      "width": 1000,
+      "height": 800,
+      "result_set_id": null,
+      "result_set_name": null,
+      "model_name": null,
+      "model_version": null,
+      "source": null,
+      "sign_off": {
+        "signed_off_at": "2026-12-03T09:00:00Z",
+        "signed_off_by": "B"
+      },
+      "annotators": [
+        "A",
+        "B"
+      ],
+      "objects": {
+        "human": 1,
+        "ai-edited": 1
+      },
+      "classes": {},
+      "unchecked_left_out": 0,
+      "unsure_left_out": 0,
+      "open_left_out": 0,
+      "filtered_out": 0,
+      "marks_left_out": 0
+    }
+  ],
+  "unchecked_left_out": 0,
+  "unsure_left_out": 0,
+  "open_left_out": 0,
+  "filtered_out": 0,
+  "filters": {
+    "origins": [
+      "human"
+    ],
+    "class_ids": null,
+    "slide_ids": null,
+    "include_unchecked": false
+  },
+  "dataset_version": 3
+}

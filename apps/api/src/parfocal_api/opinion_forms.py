@@ -127,7 +127,7 @@ async def audit(
 @router.put(
     "/{project_id}/opinion-form",
     operation_id="publishOpinionForm",
-    **require(Permission.CREATE_CASES, write=True),
+    **require(Permission.EDIT_PROJECTS, write=True),
 )
 async def publish_opinion_form(
     project_id: uuid.UUID,

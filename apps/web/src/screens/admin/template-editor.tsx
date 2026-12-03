@@ -271,7 +271,7 @@ function EditorBody({
             <Icon name="eye" />
             <Trans>Preview the PDF</Trans>
           </Button>
-          <Button variant="primary" onClick={save} disabled={create.isPending || edit.isPending}>
+          <Button variant="primary" onClick={save} busy={create.isPending || edit.isPending}>
             {own ? t`Save as v${version}` : t`Save template`}
           </Button>
           {showPdf ? (

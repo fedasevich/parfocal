@@ -11,7 +11,7 @@ import {
   prepareFakeParticipant,
 } from "./study-participant.ts";
 import { takeFakeStudySeat } from "./study-seat.ts";
-import { activeFakeWorkspace } from "./workspace-scene.ts";
+import { fakeStudyWorkspaceId } from "./workspace-scene.ts";
 
 export const fakeStudyLinksKey = "parfocal.fake.study-links";
 const usedTokensKey = "parfocal.fake.study-links-used";
@@ -91,7 +91,7 @@ export function studyLinkHandlers(): RequestHandler[] {
         url: `${new URL(request.url).origin}/study/join#${fakeStudyLinkToken(code)}`,
         expires_at: expires,
         project_id: fakeStudyProjectId,
-        workspace_id: activeFakeWorkspace() ?? tenant.id,
+        workspace_id: fakeStudyWorkspaceId() ?? tenant.id,
         workspace_name: fakeStudyWorkspaceName,
       };
     }),

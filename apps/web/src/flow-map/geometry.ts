@@ -76,7 +76,6 @@ export type MapLayout = {
   arrows: MapArrow[];
   pills: Pill[];
   wait: Caption;
-  note: Caption;
 };
 
 export function mapLayout(): MapLayout {
@@ -133,28 +132,6 @@ export function mapLayout(): MapLayout {
   const reopen = at("reopen");
   step(`M${next.cx} ${next.b + 3} V${reopen.y - 3}`, next.cx, reopen.y - 3, "d");
 
-  right("ccase", "creport");
-  right("creport", "crsign");
-  const creport = at("creport");
-  const crcosign = at("crcosign");
-  const reportJoinX = creport.r + grid.gap / 2;
-  step(
-    `M${reportJoinX} ${creport.cy} V${crcosign.cy} H${crcosign.x - 3}`,
-    crcosign.x - 3,
-    crcosign.cy,
-    "r",
-  );
-  const crsign = at("crsign");
-  const signed = at("signed");
-  step(`M${crsign.r + 3} ${crsign.cy} H${signed.x - 3}`, signed.x - 3, crsign.cy, "r");
-  const cosign = at("cosign");
-  const cosignJoinX = cosign.r + grid.gap / 2;
-  arrows.push({
-    d: `M${cosign.r + 3} ${cosign.cy} H${cosignJoinX} V${signed.cy + 1}`,
-    kind: "step",
-    heads: [],
-  });
-
   const band1 = rects.res.y + rects.res.h + grid.band / 2;
   const band2 = rects.rev.y + rects.rev.h + grid.band / 2;
   const task = at("task");
@@ -189,14 +166,7 @@ export function mapLayout(): MapLayout {
     heads: [head(evaluation.cx, evaluation.b + 3, "u")],
   });
   pills.push({ x: (signoff.cx + evaluation.cx) / 2, y: band1, label: "Signed off" });
-  arrows.push({
-    d: `M${crcosign.r + 3} ${crcosign.cy} H${cosign.x - 3}`,
-    kind: "hand",
-    heads: [head(cosign.x - 3, crcosign.cy, "r")],
-  });
-  pills.push({ x: (crcosign.r + cosign.x) / 2, y: crcosign.cy, label: "Sent for co-sign" });
 
-  const noteX = columnX(6);
   return {
     width: grid.width,
     height: grid.height,
@@ -205,6 +175,5 @@ export function mapLayout(): MapLayout {
     arrows,
     pills,
     wait: { x: team.r, y: team.cy - 24, w: disagree.x - team.r },
-    note: { x: noteX, y: rects.cli.boxesTop, w: grid.width - noteX - 40 },
   };
 }

@@ -184,7 +184,7 @@ async def reviewers_of(connection: AsyncConnection, task_id: uuid.UUID) -> list[
 @task_router.get(
     "/adjudicators",
     operation_id="listAdjudicatorCandidates",
-    **require(Permission.CREATE_CASES),
+    **require(Permission.EDIT_PROJECTS),
 )
 async def list_adjudicator_candidates(
     task_id: uuid.UUID, principal: CurrentPrincipal, connection: TenantConnection
@@ -257,7 +257,7 @@ async def check_adjudicator(connection: AsyncConnection, task: Any, user_id: uui
     "/adjudications",
     operation_id="sendToAdjudicator",
     status_code=201,
-    **require(Permission.CREATE_CASES, write=True),
+    **require(Permission.EDIT_PROJECTS, write=True),
 )
 async def send_to_adjudicator(
     task_id: uuid.UUID,
@@ -330,7 +330,7 @@ async def send_to_adjudicator(
 @task_router.get(
     "/adjudications",
     operation_id="listTaskAdjudications",
-    **require(Permission.CREATE_CASES),
+    **require(Permission.EDIT_PROJECTS),
 )
 async def list_task_adjudications(
     task_id: uuid.UUID, principal: CurrentPrincipal, connection: TenantConnection

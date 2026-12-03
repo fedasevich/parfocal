@@ -206,7 +206,7 @@ async def copy_one(
     )
 
 
-@router.post("", operation_id="copySlides", **require(Permission.CREATE_CASES, write=True))
+@router.post("", operation_id="copySlides", **require(Permission.EDIT_PROJECTS, write=True))
 async def copy_slides(
     project_id: uuid.UUID,
     request: SlideCopyRequest,

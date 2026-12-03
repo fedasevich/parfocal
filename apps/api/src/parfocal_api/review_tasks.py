@@ -812,7 +812,7 @@ async def decision_change(
     "",
     operation_id="createReviewTask",
     status_code=201,
-    **require(Permission.CREATE_CASES, write=True),
+    **require(Permission.EDIT_PROJECTS, write=True),
 )
 async def create_review_task(
     project_id: uuid.UUID,
@@ -1047,7 +1047,7 @@ async def get_review_task(
 
 
 @router.patch(
-    "/{task_id}", operation_id="changeReviewTask", **require(Permission.CREATE_CASES, write=True)
+    "/{task_id}", operation_id="changeReviewTask", **require(Permission.EDIT_PROJECTS, write=True)
 )
 async def change_review_task(
     task_id: uuid.UUID,

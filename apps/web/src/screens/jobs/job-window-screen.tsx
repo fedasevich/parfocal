@@ -16,6 +16,7 @@ import { Icon } from "@parfocal/ui/components/icon";
 import { JobSlideList, JobSlideRow, JobStepList } from "@parfocal/ui/components/job-steps";
 import { JobWindow } from "@parfocal/ui/components/job-window";
 import { Zone } from "@parfocal/ui/components/zone";
+import { useBusy } from "@parfocal/ui/hooks/use-busy";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
@@ -92,6 +93,12 @@ function JobWindowBody({
   );
   const tray = useJobsTray();
   const queryClient = useQueryClient();
+  const [working, runWork] = useBusy();
+  const [pressed, setPressed] = useState<"cancel" | "resume" | "move" | null>(null);
+  const press = (which: "cancel" | "resume" | "move", work: () => Promise<void>) => {
+    setPressed(which);
+    void runWork(work);
+  };
   const resume = useResumeJob();
   const move = useMoveModelRun();
   const personOf = usePeople();
@@ -156,7 +163,11 @@ function JobWindowBody({
     </>
   ) : (
     <>
-      <Button variant="ghost" onClick={() => void cancel()}>
+      <Button
+        variant="ghost"
+        busy={working && pressed === "cancel"}
+        onClick={() => press("cancel", cancel)}
+      >
         <Trans>Cancel the run</Trans>
       </Button>
       <span className="flex-1" />
@@ -190,10 +201,19 @@ function JobWindowBody({
           sub={t`${job.pause.server} has not answered for ${minutesSince(job.pause.since, today)} minutes. Nothing is lost. The run picks up from the last finished tile when it resumes.`}
         >
           <div className="flex flex-wrap gap-2">
-            <Button variant="primary" onClick={() => void resumeNow()}>
+            <Button
+              variant="primary"
+              disabled={working && pressed !== "resume"}
+              busy={working && pressed === "resume"}
+              onClick={() => press("resume", resumeNow)}
+            >
               <Trans>Resume now</Trans>
             </Button>
-            <Button onClick={() => void moveToGpu()}>
+            <Button
+              disabled={working && pressed !== "move"}
+              busy={working && pressed === "move"}
+              onClick={() => press("move", moveToGpu)}
+            >
               <Trans>Move it to the {parfocalGpu}</Trans>
             </Button>
           </div>

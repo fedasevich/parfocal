@@ -48,7 +48,8 @@ export function CopyIntoParfocal({
         size="sm"
         variant="secondary"
         data-testid="copy-into-parfocal"
-        disabled={action === "offline" || copy.isPending || shown === "queued"}
+        disabled={action === "offline" || shown === "queued"}
+        busy={copy.isPending}
         title={
           action === "offline"
             ? t`The source is not answering, so the slide cannot be copied now.`

@@ -487,7 +487,8 @@ function NewTaskFlow({
         next={
           <Button
             variant="primary"
-            aria-disabled={blockers.length > 0 || create.isPending}
+            aria-disabled={blockers.length > 0}
+            busy={last && create.isPending}
             onClick={last ? send : next}
           >
             {last ? <Icon name="mail" /> : null}

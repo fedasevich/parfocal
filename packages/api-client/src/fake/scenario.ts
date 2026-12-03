@@ -495,8 +495,8 @@ export const objectIds = {
   region: (index: number) => `T${index + 1}`,
   cell: (cell: number, region = 0) => `T${region + 1}·C${cell + 101}`,
   zone: (index: number) => `Z${index + 1}`,
-  full: (project: ProjectCode, caseLabel: string, slideLabel: string, short: string) =>
-    `${project}/${caseLabel}/${slideLabel}/${short}`,
+  full: (project: ProjectCode, folder: string, slideLabel: string, short: string) =>
+    `${project}/${folder}/${slideLabel}/${short}`,
 };
 
 export const resumePoint = {
@@ -508,7 +508,7 @@ export const resumePoint = {
   position: 8,
 };
 
-export const fullObjectIdPattern = /^P\d{2}\/S\d{2}-\d{5}\/[A-Z]\d+\/[TZRM]\d+(·C\d+)?$/;
+export const fullObjectIdPattern = /^P\d{2}\/[^/]+\/[A-Z]\d+\/[TZRM]\d+(·C\d+)?$/;
 
 export function projectByCode(code: ProjectCode): ScenarioProject {
   const project = projects.find((candidate) => candidate.code === code);
@@ -516,14 +516,12 @@ export function projectByCode(code: ProjectCode): ScenarioProject {
   return project;
 }
 
-export function slideOf(project: ProjectCode, caseLabel: string | null, label: string) {
+export function slideOf(project: ProjectCode, folder: string | null, label: string) {
   const found = slides.find(
     (candidate) =>
-      candidate.project === project &&
-      candidate.caseLabel === caseLabel &&
-      candidate.label === label,
+      candidate.project === project && candidate.caseLabel === folder && candidate.label === label,
   );
-  if (found === undefined) throw new Error(`no scenario slide ${caseLabel ?? ""}/${label}`);
+  if (found === undefined) throw new Error(`no scenario slide ${folder ?? ""}/${label}`);
   return found;
 }
 

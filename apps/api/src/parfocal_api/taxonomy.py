@@ -213,7 +213,7 @@ async def list_project_classes(
 @router.put(
     "/{project_id}/classes",
     operation_id="setProjectClasses",
-    **require(Permission.CREATE_CASES, write=True),
+    **require(Permission.EDIT_PROJECTS, write=True),
 )
 async def set_project_classes(
     project_id: uuid.UUID,
@@ -291,7 +291,7 @@ async def list_class_mappings(
 @router.put(
     "/{project_id}/class-mappings",
     operation_id="rememberClassMappings",
-    **require(Permission.CREATE_CASES, write=True),
+    **require(Permission.EDIT_PROJECTS, write=True),
 )
 async def remember_class_mappings(
     project_id: uuid.UUID,

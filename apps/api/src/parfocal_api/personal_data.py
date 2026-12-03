@@ -308,7 +308,7 @@ async def owned_patient(
 @project_router.get(
     "/{patient_id}/personal-data",
     operation_id="exportPatientData",
-    **require(Permission.CREATE_CASES),
+    **require(Permission.EDIT_PROJECTS),
 )
 async def export_patient_data(
     project_id: uuid.UUID,
@@ -388,7 +388,7 @@ async def export_patient_data(
 @project_router.delete(
     "/{patient_id}",
     operation_id="erasePatient",
-    **require(Permission.CREATE_CASES, write=True),
+    **require(Permission.EDIT_PROJECTS, write=True),
 )
 async def erase_patient(
     project_id: uuid.UUID,

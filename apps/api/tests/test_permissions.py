@@ -1688,7 +1688,7 @@ GUARDED_CALLS: dict[str, Callable[[Workspace], Call]] = {
     "createServiceAccount": lambda _: Call(
         "POST",
         "/api/tenant/service-accounts",
-        {"name": f"LIS {uuid.uuid4().hex[:8]}", "scopes": ["create-cases"]},
+        {"name": f"LIS {uuid.uuid4().hex[:8]}", "scopes": ["edit-projects"]},
     ),
     "issueApiToken": lambda w: Call("POST", f"/api/tenant/service-accounts/{w.account}/tokens", {}),
     "revokeApiToken": lambda w: Call(
@@ -1995,7 +1995,7 @@ def test_admin_rights_add_no_access_to_project_data() -> None:
     for permission in (
         Permission.SEE_SLIDES,
         Permission.EMERGENCY_ACCESS,
-        Permission.CREATE_CASES,
+        Permission.EDIT_PROJECTS,
         Permission.UPLOAD_SLIDES,
         Permission.MOVE_SLIDES,
         Permission.REVIEW,
@@ -2333,7 +2333,7 @@ async def seed(database: str, lead: Seat = RESEARCHER, presets_for: Seat = RESEA
             account, spare_account = [
                 await connection.scalar(
                     insert(service_accounts)
-                    .values(tenant_id=tenant_id, name=name, scopes=["create-cases"])
+                    .values(tenant_id=tenant_id, name=name, scopes=["edit-projects"])
                     .returning(service_accounts.c.id)
                 )
                 for name in ("Permission check", "Spare")

@@ -128,6 +128,7 @@ def test_a_slide_without_a_run_exports_its_annotations(
     lb, _ = run
     features = export(api, lb, None, "geojson").json()["features"]
     assert [f["properties"]["parfocal"]["id"] for f in features] == ["R1"]
+    assert features[0]["properties"]["parfocal"]["path"].split("/")[1::2] == ["~", "R1"]
     assert json.dumps(features[0]["geometry"]) == json.dumps(ROI)
 
 

@@ -8,20 +8,28 @@ test("the on-screen separators and person mark become their ASCII forms", () => 
   assert.equal(asciiObjectId("C3021"), "C3021");
 });
 
-test("the full path is project, case, slide and object", () => {
+test("the full path is project, folder, slide and object", () => {
   assert.equal(
-    objectIdPath({ project: "P07", caseLabel: "S26-04812", slide: "A1", object: "T2·C145" }),
+    objectIdPath({ project: "P01", folder: "Batch 1", slide: "A1", object: "T3" }),
+    "P01/Batch%201/A1/T3",
+  );
+  assert.equal(
+    objectIdPath({ project: "P07", folder: "S26-04812", slide: "A1", object: "T2·C145" }),
     "P07/S26-04812/A1/T2.C145",
   );
 });
 
-test("a loose slide has a tilde for its case and each segment is percent-encoded", () => {
+test("a loose slide has a tilde for its folder and each segment is percent-encoded", () => {
   assert.equal(
-    objectIdPath({ project: "P07", caseLabel: null, slide: "tcga-0042", object: "T2" }),
+    objectIdPath({ project: "P01", folder: null, slide: "A1", object: "T3" }),
+    "P01/~/A1/T3",
+  );
+  assert.equal(
+    objectIdPath({ project: "P07", folder: "", slide: "tcga-0042", object: "T2" }),
     "P07/~/tcga-0042/T2",
   );
   assert.equal(
-    objectIdPath({ project: "P07", caseLabel: "A/B 1", slide: "A1", object: "T6⁺" }),
+    objectIdPath({ project: "P07", folder: "A/B 1", slide: "A1", object: "T6⁺" }),
     "P07/A%2FB%201/A1/T6+",
   );
 });

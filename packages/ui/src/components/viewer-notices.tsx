@@ -57,14 +57,28 @@ type ChangesView = {
   readonly onShow: () => void;
 };
 
+type DecisionsNotSavedView = {
+  readonly count: number;
+  readonly onRetry: () => void;
+  readonly onDismiss: () => void;
+};
+
 type ViewerNoticesProps = {
   plan: NoticePlan;
   unsaved: number;
   conflict?: ConflictView | undefined;
   changes?: ChangesView | undefined;
+  decisions?: DecisionsNotSavedView | undefined;
   onRetry: () => void;
   onDismissNotSaved: () => void;
 };
+
+function decisionsText(count: number): string {
+  return plural(count, {
+    one: "# decision was not saved and is back as it was.",
+    other: "# decisions were not saved and are back as they were.",
+  });
+}
 
 function useWaitingLine(waiting: readonly NoticeKind[]): string | null {
   const { t } = useLingui();
@@ -162,12 +176,16 @@ function ConflictBanner({ conflict, line }: { conflict: ConflictView; line: stri
 
 function useNoticeText(props: ViewerNoticesProps): string {
   const { t } = useLingui();
-  const { plan, unsaved, conflict, changes } = props;
+  const { plan, unsaved, conflict, changes, decisions } = props;
   if (plan.shown === "conflict") {
     const title = conflict?.title ?? "";
     return conflict?.onKeepMine === undefined
       ? t`${title}. Choose Keep theirs in the banner under the top bar.`
       : t`${title}. Choose Keep mine or Keep theirs in the banner under the top bar.`;
+  }
+  if (plan.shown === "not-saved" && decisions !== undefined) {
+    const line = decisionsText(decisions.count);
+    return t`${line} Choose Try again in the banner under the top bar.`;
   }
   if (plan.shown === "not-saved") {
     return t`Some edits were not saved. The server refused them, so a reload shows the last saved version.`;
@@ -181,7 +199,7 @@ function useNoticeText(props: ViewerNoticesProps): string {
 }
 
 function ViewerNotices(props: ViewerNoticesProps) {
-  const { plan, unsaved, conflict, changes, onRetry, onDismissNotSaved } = props;
+  const { plan, unsaved, conflict, changes, decisions, onRetry, onDismissNotSaved } = props;
   const text = useNoticeText(props);
   const line = useWaitingLine(plan.waiting);
   const groupId = useId();
@@ -196,7 +214,30 @@ function ViewerNotices(props: ViewerNoticesProps) {
       {plan.shown === "conflict" && conflict !== undefined ? (
         <ConflictBanner conflict={conflict} line={line} />
       ) : null}
-      {plan.shown === "not-saved" ? (
+      {plan.shown === "not-saved" && decisions !== undefined ? (
+        <Banner
+          tone="bad"
+          role="group"
+          aria-labelledby={groupId}
+          data-testid="decisions-not-saved"
+          actions={
+            <>
+              <Button size="sm" onClick={decisions.onRetry}>
+                <Trans>Try again</Trans>
+              </Button>
+              <Button size="sm" variant="ghost" onClick={decisions.onDismiss}>
+                <Trans>Dismiss</Trans>
+              </Button>
+            </>
+          }
+        >
+          <span id={groupId}>
+            <b>{decisionsText(decisions.count)}</b>
+          </span>
+          <Waiting line={line} />
+        </Banner>
+      ) : null}
+      {plan.shown === "not-saved" && decisions === undefined ? (
         <Banner
           tone="bad"
           role="group"
@@ -258,6 +299,7 @@ function ViewerNotices(props: ViewerNoticesProps) {
 export {
   type ChangesView,
   type ConflictView,
+  type DecisionsNotSavedView,
   SaveStatusWord,
   ViewerNotices,
   type ViewerNoticesProps,

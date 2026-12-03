@@ -414,7 +414,7 @@ async def list_project_slides(
 @router.get(
     "/scope-options",
     operation_id="getProjectScopeOptions",
-    **require(Permission.CREATE_CASES),
+    **require(Permission.EDIT_PROJECTS),
 )
 async def get_project_scope_options(
     project_id: uuid.UUID, principal: CurrentPrincipal, connection: TenantConnection
@@ -479,7 +479,7 @@ async def get_project_scope_options(
 @router.get(
     "/review-tasks/defaults",
     operation_id="getReviewTaskDefaults",
-    **require(Permission.CREATE_CASES),
+    **require(Permission.EDIT_PROJECTS),
 )
 async def get_review_task_defaults(
     project_id: uuid.UUID, principal: CurrentPrincipal, connection: TenantConnection

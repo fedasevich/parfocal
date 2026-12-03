@@ -23,6 +23,11 @@ ROUTES = Path(__file__).resolve().parent.parent / "apps/web/src/routes"
 STUDY = "Sentinel node metastasis study"
 GALLERY = "Scanner format comparison"
 DASHES = "[" + chr(0x2013) + chr(0x2014) + "]"
+UNGUIDED = {
+    "projects.$projectId.cases.$caseId.index.tsx",
+    "projects.$projectId.cases.$caseId.report.tsx",
+    "projects.$projectId.cases.$caseId.co-sign.tsx",
+}
 
 
 def seeded() -> Seed:
@@ -113,6 +118,7 @@ class ContentTest(unittest.TestCase):
             path.name
             for path in sorted(ROUTES.glob("*.tsx"))
             if path.name != "__root.tsx"
+            and path.name not in UNGUIDED
             and not any(route_pattern(path.name).match(url) for url in shaped)
         ]
         self.assertEqual(missing, [])

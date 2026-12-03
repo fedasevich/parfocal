@@ -259,6 +259,7 @@ type CommentComposerProps = Omit<React.ComponentProps<"div">, "onChange"> & {
   hint?: React.ReactNode;
   sendLabel?: string;
   offReason?: string | undefined;
+  busy?: boolean | undefined;
   replyingTo?: string | undefined;
   onCancelReply?: (() => void) | undefined;
   picker?: React.ReactNode;
@@ -279,6 +280,7 @@ function CommentComposer({
   hint,
   sendLabel = t`Send`,
   offReason,
+  busy = false,
   replyingTo,
   onCancelReply,
   picker,
@@ -322,7 +324,7 @@ function CommentComposer({
             }
             if (event.key === "Enter" && !event.shiftKey) {
               event.preventDefault();
-              if (!empty && !offReason) onSend?.();
+              if (!empty && !offReason && !busy) onSend?.();
             }
           }}
           className="min-h-13.5 w-full resize-y rounded-ctl border-line-strong bg-surf-field text-fg outline-none placeholder:text-fg-faint focus:border-accent focus:shadow-[0_0_0_3px_var(--accent-soft)]"
@@ -335,6 +337,7 @@ function CommentComposer({
           variant="primary"
           size="sm"
           disabled={empty || Boolean(offReason)}
+          busy={busy}
           title={offReason ?? (empty ? t`Write a comment first` : undefined)}
           onClick={onSend}
         >

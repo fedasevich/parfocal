@@ -2,6 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Input } from "@parfocal/ui/components/input";
 import { SegmentedControl } from "@parfocal/ui/components/segmented-control";
 import { SmallModal } from "@parfocal/ui/components/small-modal";
+import { useBusy } from "@parfocal/ui/hooks/use-busy";
 import { useState } from "react";
 import { presetProblem } from "./preset-name.ts";
 
@@ -27,11 +28,12 @@ export function SavePresetModal({
   const [scope, setScope] = useState<"task" | "all">("task");
   const [tried, setTried] = useState(false);
   const [refused, setRefused] = useState<string | null>(null);
+  const [saving, runSave] = useBusy();
   const problem = presetProblem(name, taken) ?? refused;
   const submit = () => {
     setTried(true);
     if (problem !== null) return;
-    void onSave(name.trim(), scope).then((status) => {
+    void runSave(() => onSave(name.trim(), scope)).then((status) => {
       if (status === "taken") setRefused(t`You already have a preset called ${name.trim()}.`);
       else if (status === "failed") setRefused(t`The preset was not saved. Try again.`);
     });
@@ -50,6 +52,7 @@ export function SavePresetModal({
         shiftKey <= 4 ? t`Shift+${shiftKey} switches to it.` : t`Pick it from the presets menu.`
       }
       primaryLabel={t`Save`}
+      primaryBusy={saving}
       onPrimary={submit}
     >
       <div className="grid gap-1.5">

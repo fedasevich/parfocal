@@ -210,7 +210,8 @@ function TokensZone({ notify }: { notify: Notify }) {
                     size="sm"
                     variant="ghost"
                     aria-label={t`Revoke the token for ${account.name}`}
-                    disabled={revoke.isPending}
+                    disabled={revoke.isPending && revoke.variables?.tokenId !== token.id}
+                    busy={revoke.isPending && revoke.variables?.tokenId === token.id}
                     onClick={() =>
                       revoke.mutate(
                         { accountId: account.id, tokenId: token.id },

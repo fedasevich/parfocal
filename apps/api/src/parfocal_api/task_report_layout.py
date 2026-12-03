@@ -46,7 +46,7 @@ async def get_task_report_layout(
     return await layout_of(connection, task)
 
 
-@router.put("", operation_id="setTaskReportLayout", **require(Permission.CREATE_CASES, write=True))
+@router.put("", operation_id="setTaskReportLayout", **require(Permission.EDIT_PROJECTS, write=True))
 async def set_task_report_layout(
     task_id: uuid.UUID,
     draft: TaskReportLayoutDraft,

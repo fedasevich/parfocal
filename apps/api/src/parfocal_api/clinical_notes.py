@@ -35,7 +35,7 @@ router = APIRouter(tags=["cases"])
 @router.put(
     "/api/cases/{case_id}/clinical-note",
     operation_id="setCaseClinicalNote",
-    **require(Permission.CREATE_CASES, write=True),
+    **require(Permission.EDIT_PROJECTS, write=True),
 )
 async def set_case_clinical_note(
     case_id: uuid.UUID,
@@ -91,7 +91,7 @@ class RequestedByChange(BaseModel):
 @router.put(
     "/api/cases/{case_id}/requested-by",
     operation_id="setCaseRequestedBy",
-    **require(Permission.CREATE_CASES, write=True),
+    **require(Permission.EDIT_PROJECTS, write=True),
 )
 async def set_case_requested_by(
     case_id: uuid.UUID,

@@ -83,6 +83,20 @@ def test_a_reviewed_layer_round_trips_through_geojson_and_parfocal_json(
     )
 
 
+def test_a_slide_in_a_folder_exports_paths_that_name_the_folder(api: ApiAs, database: str) -> None:
+    r = first_reviewed(api, database)
+    folder = owner(
+        database,
+        "INSERT INTO cases (tenant_id, project_id, label, source) "
+        f"SELECT tenant_id, id, 'Batch 1', 'manual' FROM projects WHERE id = '{r.project}' "
+        "RETURNING id",
+    )[0][0]
+    owner(database, f"UPDATE slides SET case_id = '{folder}' WHERE id = '{r.slide}'")
+    paths = [f["properties"]["parfocal"]["path"] for f in exported(api, r, "first")["features"]]
+    assert paths
+    assert all(path.startswith("P01/Batch%201/") for path in paths)
+
+
 def test_the_consensus_keeps_agreed_regions_and_merges_added_ones(
     api: ApiAs, database: str
 ) -> None:

@@ -122,7 +122,10 @@ class ProjectArchivedError(ConflictError):
 async def require_owner(
     connection: AsyncConnection, principal: Principal, project_id: uuid.UUID
 ) -> None:
-    if await project_grant(connection, principal, project_id, Permission.CREATE_CASES) is Grant.ALL:
+    if (
+        await project_grant(connection, principal, project_id, Permission.EDIT_PROJECTS)
+        is Grant.ALL
+    ):
         return
     if (
         isinstance(principal, MemberPrincipal)
@@ -357,7 +360,7 @@ async def owners_left(connection: AsyncConnection, project_id: uuid.UUID) -> int
     "",
     operation_id="createProject",
     status_code=201,
-    **require(Permission.CREATE_CASES, write=True, study_participants=False),
+    **require(Permission.EDIT_PROJECTS, write=True, study_participants=False),
 )
 async def create_project(
     draft: ProjectDraft, principal: CurrentPrincipal, connection: TenantConnection
@@ -431,7 +434,7 @@ async def list_projects(
     return await projects_of(connection, principal, list(ids))
 
 
-@router.get("/deleted", operation_id="listDeletedProjects", **require(Permission.CREATE_CASES))
+@router.get("/deleted", operation_id="listDeletedProjects", **require(Permission.EDIT_PROJECTS))
 async def list_deleted_projects(
     principal: CurrentPrincipal, connection: TenantConnection
 ) -> list[DeletedProject]:
@@ -489,7 +492,7 @@ async def require_live_template(connection: AsyncConnection, template_id: uuid.U
 @router.patch(
     "/{project_id}",
     operation_id="updateProject",
-    **require(Permission.CREATE_CASES, write=True),
+    **require(Permission.EDIT_PROJECTS, write=True),
 )
 async def update_project(
     project_id: uuid.UUID,
@@ -584,7 +587,7 @@ async def set_archived(
 @router.post(
     "/{project_id}/archive",
     operation_id="archiveProject",
-    **require(Permission.CREATE_CASES, write=True),
+    **require(Permission.EDIT_PROJECTS, write=True),
 )
 async def archive_project(
     project_id: uuid.UUID, principal: CurrentPrincipal, connection: TenantConnection
@@ -595,7 +598,7 @@ async def archive_project(
 @router.post(
     "/{project_id}/restore",
     operation_id="restoreProject",
-    **require(Permission.CREATE_CASES, write=True),
+    **require(Permission.EDIT_PROJECTS, write=True),
 )
 async def restore_project(
     project_id: uuid.UUID, principal: CurrentPrincipal, connection: TenantConnection
@@ -624,7 +627,7 @@ async def kept_row_of(
     operation_id="deleteProject",
     status_code=204,
     response_class=Response,
-    **require(Permission.CREATE_CASES, write=True, study_participants=False),
+    **require(Permission.EDIT_PROJECTS, write=True, study_participants=False),
 )
 async def delete_project(
     project_id: uuid.UUID,
@@ -644,7 +647,7 @@ async def delete_project(
 @router.post(
     "/{project_id}/undelete",
     operation_id="undeleteProject",
-    **require(Permission.CREATE_CASES, write=True),
+    **require(Permission.EDIT_PROJECTS, write=True),
 )
 async def undelete_project(
     project_id: uuid.UUID, principal: CurrentPrincipal, connection: TenantConnection
@@ -688,7 +691,7 @@ async def current_role(
 @router.put(
     "/{project_id}/members/{user_id}",
     operation_id="setProjectMember",
-    **require(Permission.CREATE_CASES, write=True),
+    **require(Permission.EDIT_PROJECTS, write=True),
 )
 async def set_project_member(
     project_id: uuid.UUID,
@@ -736,7 +739,7 @@ async def set_project_member(
     operation_id="removeProjectMember",
     status_code=204,
     response_class=Response,
-    **require(Permission.CREATE_CASES, write=True),
+    **require(Permission.EDIT_PROJECTS, write=True),
 )
 async def remove_project_member(
     project_id: uuid.UUID,

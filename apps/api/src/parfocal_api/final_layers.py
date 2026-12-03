@@ -551,7 +551,7 @@ async def current_layers(connection: AsyncConnection, task: Any) -> dict[uuid.UU
 @router.post(
     "",
     operation_id="buildFinalLayer",
-    **require(Permission.CREATE_CASES, write=True),
+    **require(Permission.EDIT_PROJECTS, write=True),
 )
 async def build_task_final_layer(
     task_id: uuid.UUID, principal: CurrentPrincipal, connection: TenantConnection

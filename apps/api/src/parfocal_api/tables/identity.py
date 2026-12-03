@@ -348,7 +348,7 @@ audit_events = Table(
 )
 
 SERVICE_SCOPES_CHECK = (
-    "scopes <@ ARRAY['see-slides', 'create-cases', 'upload-slides', 'see-people']::varchar[] "
+    "scopes <@ ARRAY['see-slides', 'edit-projects', 'upload-slides', 'see-people']::varchar[] "
     "AND cardinality(scopes) > 0"
 )
 

@@ -51,7 +51,35 @@ Name a group of tasks by its epic or purpose ("the PROTO screen tasks") instead 
 | Routine UI, routine backend, tests for existing code | Sonnet, medium effort, the task-runner default |
 | ADRs, research checks, backend design, security, tricky bugs | Opus |
 | Board moves, index rows, log lines, simple doc edits | Haiku |
-| Second opinion | Fable, once before starting and once before hand-back, never per turn |
+| Second opinion | Gemini 4 Carbon through agy, as the next section says. Fable only when agy is out of quota |
+
+## Carbon as advisor
+
+Since 2026-12-03 any agent may ask Gemini 4 Carbon, Google's strongest model, for advice through the `agy` CLI (Google Antigravity), and decides itself when that is worth it. Carbon spends the owner's Antigravity quota, not the Claude plan, and it is a different model family, so it catches what a Claude agent misses.
+
+- Ask before an ADR or any other choice that is costly to undo.
+- Ask when a bug survived two fixes, or a result looks wrong and you cannot say why.
+- Ask when the change touches security, tenancy, auth or data loss.
+- Ask a technical question you would otherwise put in `docs/decisions.md`. Product choices still go to the owner.
+- Ask before handing back design-heavy work you want checked.
+
+Do not ask for routine edits, for anything a test or a doc answers, or every turn. Ask at most twice per task.
+
+Never put PHI, secrets, tokens, production data or `.env` contents in the prompt, because it goes to Google. Send the question, the relevant code or diff, and what you already ruled out.
+
+Run it from the repository root. Check the quota first and skip the call when the Gemini group has less than 15% left:
+
+```bash
+agy usage
+PROMPT=$(cat <<'AGY_PROMPT_EOF'
+This is a read-only consultation. Answer directly in your reply. Do not write an implementation plan, create files or ask for approval.
+
+<question, context, code or diff>
+AGY_PROMPT_EOF
+) && agy -p "$PROMPT" --model gemini-4-carbon-high --mode plan --dangerously-skip-permissions --output-format text --print-timeout 600s
+```
+
+Keep the first line of the prompt, because without it Carbon answers plan mode with a plan and a request for approval. Use `gemini-4-carbon-medium` for a narrower question. In Claude Code the `agy` subagent runs the same steps and checks the quota itself. Carbon's answer is advice, not a decision. When it changes what you do, say so in the task's log line.
 
 ## Plan usage limits
 

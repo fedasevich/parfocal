@@ -79,13 +79,13 @@ async def path_parts(
 ) -> tuple[str, str | None, str]:
     row = (
         await connection.execute(
-            select(projects.c.number, cases.c.label.label("case_label"), slides.c.label)
+            select(projects.c.number, cases.c.label.label("folder"), slides.c.label)
             .join(projects, projects.c.id == slides.c.project_id)
             .outerjoin(cases, cases.c.id == slides.c.case_id)
             .where(slides.c.id == slide_id)
         )
     ).one()
-    return code_of(row.number), row.case_label, row.label
+    return code_of(row.number), row.folder, row.label
 
 
 def item(

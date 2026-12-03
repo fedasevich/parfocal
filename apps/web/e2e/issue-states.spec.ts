@@ -10,10 +10,10 @@ test("the issue states index opens from the prototype index with every flow", as
   await expect(page).toHaveURL(/\/issue-states$/);
   await expect(page.getByRole("heading", { name: "Issue states", level: 1 })).toBeVisible();
   const index = page.getByTestId("issue-states");
-  await expect(index.getByRole("region")).toHaveCount(16);
+  await expect(index.getByRole("region")).toHaveCount(15);
   await expect(index.locator("a[data-page-link]")).toHaveCount(5);
-  await expect(index.locator("[data-issue-state]")).toHaveCount(45);
-  await expect(index.locator("a[data-state-button]")).toHaveCount(52);
+  await expect(index.locator("[data-issue-state]")).toHaveCount(40);
+  await expect(index.locator("a[data-state-button]")).toHaveCount(47);
   await expect(index.locator("button[data-state-button][aria-disabled=true]")).toHaveCount(0);
 });
 
@@ -26,7 +26,7 @@ for (const part of parts) {
     page.on("pageerror", (error) => errors.push(error.message));
     await page.goto("/issue-states");
     const links = page.getByTestId("issue-states").locator("a[data-state-button]");
-    await expect(links).toHaveCount(52);
+    await expect(links).toHaveCount(47);
     const targets = await links.evaluateAll((anchors) =>
       anchors.map((anchor) => ({
         key: anchor.getAttribute("data-state-button") ?? "",

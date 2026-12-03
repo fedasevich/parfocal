@@ -348,7 +348,7 @@ async def uncheck_annotate_slide(
 @router.post(
     "/sign-off",
     operation_id="signOffAnnotateSlide",
-    **require(Permission.CREATE_CASES, write=True),
+    **require(Permission.EDIT_PROJECTS, write=True),
 )
 async def sign_off_annotate_slide(
     task_id: uuid.UUID,

@@ -59,6 +59,7 @@ import { ResultSetLayers } from "../results/result-set-layers.tsx";
 import { StageResultAdding, useResultAdding } from "../results/stage-result-adding.tsx";
 import { ViewMapLayer } from "../results/view-map-layer.tsx";
 import { useInspectorLayout } from "../screens/review/inspector-layout.ts";
+import { useDecisionSaveStatus } from "../screens/review/use-decision-queue.ts";
 import { annotateRailActions, annotateToolOfAction } from "../screens/viewer-tools/rails.ts";
 import { useDeveloperMode } from "../shell/developer-mode.ts";
 import { readDeviceSettings } from "../shell/device-settings.ts";
@@ -375,6 +376,7 @@ function OpenedSlide({
     liveGuard,
     sharedTaskId === null ? reviewLayerTaskId : null,
   );
+  const decisionSaves = useDecisionSaveStatus(sharedTaskId === null ? taskId : null, slideId);
   useLiveGuardFeed(liveGuard, {
     engine: session?.engine ?? null,
     stage: hostNode,
@@ -1153,6 +1155,7 @@ function OpenedSlide({
                     onShowIncoming={saved.showIncoming}
                     conflicts={saved.conflicts}
                     onResolve={saved.resolveConflict}
+                    decisions={decisionSaves}
                   />
                   {phase.state === "failed" ? (
                     <OpenFailureAlert failure={phase.failure} onRetry={onRetry} />
