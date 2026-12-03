@@ -152,11 +152,7 @@ export function PrepareParticipant() {
         >
           <Trans>Prepare the participant</Trans>
         </Button>
-        <Button
-          disabled={busy && !linking.isPending}
-          busy={linking.isPending}
-          onClick={onLink}
-        >
+        <Button disabled={busy && !linking.isPending} busy={linking.isPending} onClick={onLink}>
           <Trans>Make a join link</Trans>
         </Button>
         <span className="grow" />

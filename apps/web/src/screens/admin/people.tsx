@@ -429,7 +429,9 @@ export function PeopleSection({
                     <Button
                       size="sm"
                       aria-label={t`Resend the invite to ${invitation.email}`}
-                      disabled={resend.isPending && resend.variables?.invitationId !== invitation.id}
+                      disabled={
+                        resend.isPending && resend.variables?.invitationId !== invitation.id
+                      }
                       busy={resend.isPending && resend.variables?.invitationId === invitation.id}
                       onClick={() => resendTo(invitation)}
                     >

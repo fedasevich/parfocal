@@ -215,7 +215,9 @@ function scanOf(path: string): Scan {
         if (local === undefined) continue;
         const imported = nameOf(specifier.imported);
         const request =
-          from === "@parfocal/api-client" && imported !== undefined && requestFunctions.has(imported);
+          from === "@parfocal/api-client" &&
+          imported !== undefined &&
+          requestFunctions.has(imported);
         if (target !== undefined) scan.imports.set(local, target);
         if (request) bind(local, program, "request");
         else if (target !== undefined && imported !== undefined) {
@@ -465,12 +467,7 @@ function skipReason(file: string, handler: string, via: string[]): string | unde
 
 type Reached = { file: string; button: Found; busy: boolean; needs: string[]; chain: string[] };
 
-function reach(
-  file: string,
-  seeds: Set<string>,
-  chain: string[],
-  component?: string,
-): Reached[] {
+function reach(file: string, seeds: Set<string>, chain: string[], component?: string): Reached[] {
   if (chain.length > 4) return [];
   const scan = scanOf(file);
   const { buttons, handoffs } = actionButtons(scan, seeds, component);

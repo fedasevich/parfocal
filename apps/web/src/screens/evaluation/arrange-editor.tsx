@@ -184,11 +184,7 @@ function ArrangeBody({
             <Trans>Reset to the template</Trans>
           </Button>
           {keepsLibrary ? (
-            <Button
-              onClick={saveAsTemplate}
-              disabled={name.trim() === ""}
-              busy={create.isPending}
-            >
+            <Button onClick={saveAsTemplate} disabled={name.trim() === ""} busy={create.isPending}>
               <Trans>Save as template</Trans>
             </Button>
           ) : (

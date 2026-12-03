@@ -455,7 +455,8 @@ function EvaluationBody({
               <DataFileList
                 busy={saving === "data"}
                 blocked={saving === "report"}
-                onDownload={(formats) => void downloadData(formats)} />
+                onDownload={(formats) => void downloadData(formats)}
+              />
             </FoldingZone>
             <FoldingZone
               title={t`Compare and share`}

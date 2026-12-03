@@ -739,12 +739,7 @@ export function SetupScreen({ step, change }: Props) {
             </Button>
           ) : null}
           {last ? (
-            <Button
-              variant="primary"
-              size="lg"
-              busy={finishing}
-              onClick={() => void finish()}
-            >
+            <Button variant="primary" size="lg" busy={finishing} onClick={() => void finish()}>
               {finishLabel}
             </Button>
           ) : (

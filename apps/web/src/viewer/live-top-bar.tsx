@@ -371,9 +371,7 @@ function TopBar({
           data-submitted={submitState?.submitted === true}
           {...(guided ? { size: "lg" as const } : {})}
           disabled={
-            review === undefined ||
-            review.submitReason !== undefined ||
-            submitState?.submitted
+            review === undefined || review.submitReason !== undefined || submitState?.submitted
           }
           busy={submitState?.sending === true}
           title={

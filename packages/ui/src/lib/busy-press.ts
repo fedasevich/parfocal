@@ -9,11 +9,7 @@ function leadsWithIcon(children: ReactNode, iconTypes: readonly unknown[]): bool
   return first.type === "svg" || iconTypes.includes(first.type);
 }
 
-function busyLayout(
-  busy: boolean,
-  children: ReactNode,
-  iconTypes: readonly unknown[],
-): BusyLayout {
+function busyLayout(busy: boolean, children: ReactNode, iconTypes: readonly unknown[]): BusyLayout {
   if (!busy) return "idle";
   return leadsWithIcon(children, iconTypes) ? "icon" : "cover";
 }
