@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-03
 
+- SHELL-002 Owner asked 2026-12-03 for a rename field in project settings, the API already accepted name changes.
 - SHELL-002 Owner asked 2026-12-03: project colours were all red because every project was created with colour 0. Colour now comes from a hash of the name at creation, stays stored on rename, palette widened to 12 colours, existing projects recoloured once.
 - ADAPT-017 Owner 2026-12-03: "drop the db fully and app after such big changes". The lead runs the Reset production workflow (empties the app tables and the t/ storage prefix, migrates and reseeds) once the Delete recording release is deployed.
 - PILOT-010 Lead 2026-12-03: merged Delete recording in the study console. deleteStudyRecording (DELETE /api/tenant/study-sessions/{session_key}/trace) removes a session's trace parts, keeps its results, audits study-session.recording-deleted and answers 404 across workspaces. The console row gets a Delete recording button with a confirm dialog. After a reload a deleted recording shows the same disabled Replay as one never recorded. The merge was pushed before a type error in its test was fixed, the fix followed at once and verify is green.

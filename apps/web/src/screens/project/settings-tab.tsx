@@ -28,7 +28,7 @@ import { LabModelsZone } from "./lab-models-zone.tsx";
 import type { NewClass } from "./model.ts";
 import { usePeople } from "./people.ts";
 import { ProjectDeleteDialog } from "./project-delete-dialog.tsx";
-import { IdMatchingZone, useProjectChange } from "./settings-zones.tsx";
+import { IdMatchingZone, NameZone, useProjectChange } from "./settings-zones.tsx";
 
 const kindText = lazyText(
   () => ({ scale: t`1 to 5`, choice: "choice", yesno: t`yes or no`, text: "text" }) as const,
@@ -142,6 +142,12 @@ export function SettingsTab({
       data-testid="project-settings"
     >
       <Zones>
+        <NameZone
+          key={value.name}
+          project={project}
+          name={value.name}
+          onRename={(name) => change({ name })}
+        />
         <Zone title={t`Privacy`}>
           <div className="flex items-start gap-2 text-body-sm text-fg">
             <Icon name="shield" className="mt-0.5 text-fg-dim" />

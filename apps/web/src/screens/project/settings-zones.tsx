@@ -1,9 +1,16 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { getGetProjectQueryKey, type Project, useUpdateProject } from "@parfocal/api-client";
+import {
+  getGetProjectQueryKey,
+  getListProjectsQueryKey,
+  type Project,
+  useUpdateProject,
+} from "@parfocal/api-client";
+import { Input } from "@parfocal/ui/components/input";
 import { NumberStepper } from "@parfocal/ui/components/number-stepper";
-import { Zone } from "@parfocal/ui/components/zone";
+import { Hint, Zone } from "@parfocal/ui/components/zone";
 import { useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
+import { projectColour } from "../palette.ts";
 import { matchLimits } from "./settings-model.ts";
 
 type Toast = (message: ReactNode, onUndo?: () => void) => void;
@@ -11,7 +18,12 @@ type Toast = (message: ReactNode, onUndo?: () => void) => void;
 type Defaults = Partial<
   Pick<
     Project,
-    "blinded" | "ai_hidden_first_read" | "study_template_id" | "match_iou" | "match_distance_um"
+    | "name"
+    | "blinded"
+    | "ai_hidden_first_read"
+    | "study_template_id"
+    | "match_iou"
+    | "match_distance_um"
   >
 >;
 
@@ -34,6 +46,10 @@ export function useProjectChange(project: Project, toast: Toast) {
             return;
           }
           queryClient.setQueryData(getGetProjectQueryKey(project.id), response);
+          if (next.name !== undefined) {
+            void queryClient.invalidateQueries({ queryKey: getListProjectsQueryKey() });
+            toast(t`Project renamed.`);
+          }
         },
         onError: () => {
           setShown(before);
@@ -85,6 +101,54 @@ export function IdMatchingZone({
           />
         </div>
       </div>
+    </Zone>
+  );
+}
+
+export function NameZone({
+  project,
+  name,
+  onRename,
+}: {
+  project: Project;
+  name: string;
+  onRename: (name: string) => void;
+}) {
+  const { t } = useLingui();
+  const [draft, setDraft] = useState(name);
+  const commit = () => {
+    const next = draft.trim();
+    if (next === "" || next === name) {
+      setDraft(name);
+      return;
+    }
+    setDraft(next);
+    onRename(next);
+  };
+  return (
+    <Zone title={t`Name`}>
+      <div className="relative">
+        <span
+          aria-hidden
+          className="pointer-events-none absolute top-1/2 left-2.5 size-2.5 -translate-y-1/2 rounded-[3px]"
+          style={{ background: projectColour(project.colour) }}
+        />
+        <Input
+          aria-label={t`Project name`}
+          className="pl-7 font-medium"
+          maxLength={120}
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
+          onBlur={commit}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") event.currentTarget.blur();
+            if (event.key === "Escape") setDraft(name);
+          }}
+        />
+      </div>
+      <Hint className="mt-1.5">
+        <Trans>Press Enter to save. The colour stays when you rename.</Trans>
+      </Hint>
     </Zone>
   );
 }

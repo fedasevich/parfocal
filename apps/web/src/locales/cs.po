@@ -10927,6 +10927,7 @@ msgstr ""
 #: src/screens/admin/templates.tsx
 #: src/screens/onboarding/setup-screen.tsx
 #: src/screens/project/add-class-modal.tsx
+#: src/screens/project/settings-zones.tsx
 #: src/screens/settings/settings-screen.tsx
 #: src/screens/team/team-screen.tsx
 #: src/screens/viewer/save-preset-modal.tsx
@@ -13789,6 +13790,10 @@ msgstr ""
 msgid "Press any key to see what it does…"
 msgstr ""
 
+#: src/screens/project/settings-zones.tsx
+msgid "Press Enter to save. The colour stays when you rename."
+msgstr ""
+
 #: src/screens/hotkeys-spike/hotkeys-spike.tsx
 msgid "Press G then 2. Tap Z to open the whole slide, press it again to close, or hold it to peek."
 msgstr ""
@@ -13924,6 +13929,14 @@ msgstr ""
 #. placeholder {0}: project.code
 #: src/routes/prototype.tsx
 msgid "Project · {0}"
+msgstr ""
+
+#: src/screens/project/settings-zones.tsx
+msgid "Project name"
+msgstr ""
+
+#: src/screens/project/settings-zones.tsx
+msgid "Project renamed."
 msgstr ""
 
 #: src/screens/project/project-page.tsx

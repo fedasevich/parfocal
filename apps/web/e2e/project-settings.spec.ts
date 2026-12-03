@@ -35,6 +35,25 @@ test("review defaults, study template and ID matching save on the project", asyn
     ]);
 });
 
+test("an owner renames the project, Escape keeps the old name", async ({ page }) => {
+  await page.goto(`/projects/${p07}?tab=settings`);
+  const name = page.getByTestId("project-settings").getByRole("textbox", { name: "Project name" });
+  const before = await name.inputValue();
+  const changes: Record<string, unknown>[] = [];
+  page.on("request", (request) => {
+    if (request.method() === "PATCH")
+      changes.push(request.postDataJSON() as Record<string, unknown>);
+  });
+  await name.fill("Draft that is thrown away");
+  await name.press("Escape");
+  await expect(name).toHaveValue(before);
+  await name.fill("  Lymph node study  ");
+  await name.press("Enter");
+  await expect(page.getByText("Project renamed.")).toBeVisible();
+  await expect(name).toHaveValue("Lymph node study");
+  expect(changes).toEqual([{ name: "Lymph node study" }]);
+});
+
 test("an access request link opens a prefilled confirm that adds the person", async ({ page }) => {
   const asker = "00000000-0000-4000-8001-000000000005";
   await page.goto(`/projects/${p07}?tab=people&add=${asker}`);
