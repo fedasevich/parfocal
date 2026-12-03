@@ -2362,14 +2362,15 @@ async def seed(database: str, lead: Seat = RESEARCHER, presets_for: Seat = RESEA
                 )
                 for index in range(2 * len(SEATS))
             ]
-            case = await seed_case(connection, tenant_id)
+            case = await seed_case(connection, tenant_id, PrivacyMode.CLINICAL)
+            assert case.patient_id is not None
             doomed_patient = await add_patient(
                 connection,
                 await ensure_keys(connection, TEST_KEYRING, tenant_id),
                 case.project_id,
                 PatientIdentity("Doomed Patient"),
             )
-            spare_project = await seed_project(connection, tenant_id)
+            spare_project = await seed_project(connection, tenant_id, PrivacyMode.CLINICAL)
             await connection.execute(
                 insert(workspace_settings).values(
                     tenant_id=tenant_id, security_contact="security@example.test"
@@ -2381,7 +2382,7 @@ async def seed(database: str, lead: Seat = RESEARCHER, presets_for: Seat = RESEA
                 .where(projects.c.id == sample_project)
                 .values(sample=True, name=SAMPLE_NAME)
             )
-            outside_project = await seed_project(connection, tenant_id)
+            outside_project = await seed_project(connection, tenant_id, PrivacyMode.CLINICAL)
             project_class = await connection.scalar(
                 insert(project_classes)
                 .values(

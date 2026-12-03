@@ -44,7 +44,8 @@ def make_lab(api: ApiAs, database: str) -> Lab:
         admins={"admin"},
     )
     tenant = workspace.tenant_id
-    clinical, other = make_project(database, tenant), make_project(database, tenant)
+    clinical = make_project(database, tenant, "clinical")
+    other = make_project(database, tenant, "clinical")
     de_identified = make_project(database, tenant, "de-identified")
     for project in (clinical, other, de_identified):
         join_project(database, project, workspace.people["owner"], "owner")

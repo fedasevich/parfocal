@@ -105,7 +105,7 @@ def lab(database: str, storage: StorageLocation) -> Iterator[Lab]:
     )
     people: dict[str, Any] = dict(workspace.people)
     people["outsider"] = make_workspace(database, {"outsider": Role.RESEARCHER}).people["outsider"]
-    project = make_project(database, workspace.tenant_id)
+    project = make_project(database, workspace.tenant_id, "clinical")
     join_project(database, project, people["owner"], "owner")
     join_project(database, project, people["colleague"], "owner")
     join_project(database, project, people["unassigned"], "reviewer")

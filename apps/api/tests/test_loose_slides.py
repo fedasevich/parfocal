@@ -74,7 +74,7 @@ def test_a_slide_whose_name_names_no_case_stays_loose_in_the_project(
     one, two = slide_of(api, lab, first), slide_of(api, lab, second)
     assert case_of(database, one) is None
     assert case_of(database, two) is None
-    assert listed(api, lab) == {one: ("tumor_031", None), two: ("tumor_031 (2)", None)}
+    assert listed(api, lab) == {one: ("Slide 1", None), two: ("Slide 2", None)}
     cases = api(lab.colleague).get("/api/cases", params={"project_id": str(lab.project)})
     assert cases.json() == []
 
@@ -91,21 +91,12 @@ def test_a_loose_slide_is_filed_into_a_case_later_with_its_results(
     set_id = status_of(api, lab.lead, result)["result_set_id"]
 
     case_id = make_case(database, lab.tenant_id, lab.project, "S26-07002")
-    taken = make_case(database, lab.tenant_id, lab.project, "S26-07003")
-    owner(
-        database,
-        "INSERT INTO slides (tenant_id, project_id, case_id, label) "
-        f"VALUES ('{lab.tenant_id}', '{lab.project}', '{taken}', 'tumor_031')",
-    )
-    clash = move(api, lab, slide_id, taken)
-    assert (clash.status_code, clash.json()["code"]) == (409, "slide-label-taken")
-    assert case_of(database, slide_id) is None
     filed = move(api, lab, slide_id, case_id)
     assert filed.status_code == 200, filed.text
     assert (filed.json()["from_case_id"], filed.json()["result_set_ids"]) == (None, [set_id])
 
     assert case_of(database, slide_id) == case_id
-    assert listed(api, lab)[slide_id] == ("tumor_031", "S26-07002")
+    assert listed(api, lab)[slide_id] == ("Slide 1", "S26-07002")
     detail = api(lab.colleague).get(f"/api/cases/{case_id}")
     assert [slide["id"] for slide in detail.json()["slides"]] == [slide_id]
     sets = api(lab.colleague).get(f"/api/slides/{slide_id}/result-sets").json()
@@ -169,8 +160,8 @@ def test_an_upload_with_loose_and_unmatched_files_leaves_its_other_files_alone(
         None,
     )
     assert listed(api, lab) == {
-        cased_slide: ("A1_HE", "S26-07001"),
-        loose_slide: ("tumor_031", None),
+        cased_slide: ("Slide 1", "S26-07001"),
+        loose_slide: ("Slide 1", None),
     }
 
     picked = pick(api, lab.lead, stray, slide_id=loose_slide)

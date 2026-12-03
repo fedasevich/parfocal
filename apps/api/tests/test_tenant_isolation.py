@@ -37,6 +37,7 @@ from parfocal_api.slide_thumbnail import THUMBNAIL_FILE
 from parfocal_api.slide_tissue import TISSUE_FILE
 from parfocal_api.study_templates import BUILT_INS, content, seed_built_ins
 from parfocal_api.tables import (
+    PrivacyMode,
     Role,
     adjudication_objects,
     adjudications,
@@ -466,7 +467,8 @@ async def seed_notifications(connection: AsyncConnection, seeded: Seeded) -> Non
 
 
 async def seed_cases(connection: AsyncConnection, seeded: Seeded) -> None:
-    case = await seed_case(connection, seeded.tenant_id)
+    case = await seed_case(connection, seeded.tenant_id, PrivacyMode.CLINICAL)
+    assert case.patient_id is not None
     seeded.ids["case"] = case.case_id
     seeded.ids["case_slide_0"] = case.slide_ids[0]
     seeded.ids["project"] = case.project_id

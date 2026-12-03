@@ -164,7 +164,7 @@ def test_notifications_stay_in_their_workspace(database: str) -> None:
 
 def test_emergency_access_notifies_the_project_owners(api: ApiAs, database: str) -> None:
     workspace = team(database)
-    project = make_project(database, workspace.tenant_id)
+    project = make_project(database, workspace.tenant_id, "clinical")
     join_project(database, project, workspace.people["ana"], "owner")
     sender = api.app.clients.email
     assert isinstance(sender, MemoryEmailSender)

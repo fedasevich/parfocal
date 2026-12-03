@@ -100,7 +100,9 @@ def make_workspace(
     )
 
 
-def make_project(database: str, tenant_id: uuid.UUID, privacy_mode: str = "clinical") -> uuid.UUID:
+def make_project(
+    database: str, tenant_id: uuid.UUID, privacy_mode: str = "de-identified"
+) -> uuid.UUID:
     project_id = uuid.UUID(
         str(
             owner(
