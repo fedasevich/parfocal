@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-03
 
+- Merged ADAPT-018 (patient details and the clinical note leave the screens). The web app has no patient banner, patient fields or clinical note, and the fake API returns them as null. Browser specs for settings, upload, case create, case loader and the UI kit New case and Case details passed, and the catalogs are regenerated. Left: the UI kit baselines for new-case-deidentified, case-details-missing and slides-in-case need a retake and publish with the R2 key.
 - ADAPT-016 Lead 2026-12-03: deployed v0.94.0 (ADAPT-013 and ADAPT-016) to app.parfocal.eu. Cost TODO.
 - ADAPT-017 Lead 2026-12-03: left for the owner's morning. Its revision drops clinical_reports, clinical_deposits, clinical_report_versions, project_members.sign_out and projects.clinical_template, which is a data-dropping production migration under ADR 0151 and needs the owner's yes before deploy.
 - Merged ADAPT-016 (the clinical report, sign-out and co-sign screens are removed). The web app calls no report, co-sign or sign-out operation of the generated client, old report and co-sign links answer the not found page, and the task sign-off signature stays. Also removed the safety recording scene, report-document.ts and project-settings.test.ts. The fake API returns no sign-out rights. UI kit visual check: 2852 passed and one failure in report-editor.spec.ts (format settings from the keyboard), outside this task. skeleton-shapes.spec.ts fails on the team page. Neither was checked against main.
