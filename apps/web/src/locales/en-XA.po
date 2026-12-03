@@ -638,11 +638,6 @@ msgid "{0} cells came back without a <0>geometry</0>"
 msgstr ""
 
 #. placeholder {0}: openCells.length
-#: src/viewer/stage-opinion.tsx
-msgid "{0} cells in the sample are still open"
-msgstr ""
-
-#. placeholder {0}: openCells.length
 #: src/screens/viewer/full-viewer.tsx
 msgid "{0} cells marked agree"
 msgstr ""
@@ -890,10 +885,8 @@ msgstr ""
 msgid "{0} is retired. New tasks can't pick it, tasks that use it keep it."
 msgstr ""
 
-#. placeholder {0}: object.object
 #. placeholder {0}: region.object
 #: src/screens/viewer/use-viewer-scene.tsx
-#: src/viewer/stage-opinion.tsx
 msgid "{0} is still open"
 msgstr ""
 
@@ -2637,10 +2630,6 @@ msgstr ""
 msgid "1 case, {loose} loose"
 msgstr ""
 
-#: src/viewer/stage-opinion.tsx
-msgid "1 cell in the sample is still open"
-msgstr ""
-
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "1 change"
 msgstr ""
@@ -3756,7 +3745,7 @@ msgid "All decided"
 msgstr ""
 
 #: src/screens/viewer/use-viewer-panels.tsx
-msgid "All decided. Open the Slide done card"
+msgid "All decided. Submit this slide"
 msgstr ""
 
 #: ../../packages/ui/src/components/viewer-notices.tsx
@@ -4850,6 +4839,7 @@ msgstr ""
 #: src/screens/upload/live-wizard.tsx
 #: src/screens/upload/upload-page.tsx
 #: src/screens/upload/viewer-flow.tsx
+#: src/viewer/stage-opinion.tsx
 #: src/viewer/stage-type-picker.tsx
 msgid "Cancel"
 msgstr ""
@@ -8427,12 +8417,10 @@ msgstr ""
 msgid "Go to"
 msgstr ""
 
-#. placeholder {0}: object.object
 #. placeholder {0}: region.object
 #. placeholder {0}: thread.anchor
 #: ../../packages/ui/src/components/comments-tab.tsx
 #: src/screens/viewer/use-viewer-scene.tsx
-#: src/viewer/stage-opinion.tsx
 msgid "Go to {0}"
 msgstr ""
 
@@ -8482,7 +8470,6 @@ msgid "Go to sign-off"
 msgstr ""
 
 #: src/screens/viewer/use-viewer-scene.tsx
-#: src/viewer/stage-opinion.tsx
 msgid "Go to the cells"
 msgstr ""
 
@@ -11218,6 +11205,7 @@ msgid "No announcements are showing."
 msgstr ""
 
 #: ../../packages/ui/src/components/slide-done-card.tsx
+#: src/viewer/stage-opinion.tsx
 msgid "No answer"
 msgstr ""
 
@@ -11372,10 +11360,6 @@ msgstr ""
 
 #: src/screens/new-task/reviewers-step.tsx
 msgid "No open tasks"
-msgstr ""
-
-#: src/viewer/stage-opinion.tsx
-msgid "No opinion asked"
 msgstr ""
 
 #: src/screens/settings/settings-screen.tsx
@@ -12779,10 +12763,6 @@ msgstr ""
 msgid "Opens the whole slide on the second monitor"
 msgstr ""
 
-#: src/viewer/stage-inspector.tsx
-msgid "Opinion"
-msgstr ""
-
 #: ../../packages/ui/src/components/report-editor-pages.tsx
 #: src/screens/new-task/check-step.tsx
 #: src/screens/new-task/send-step.tsx
@@ -12802,6 +12782,7 @@ msgstr ""
 #: ../../packages/ui/src/components/slide-done-card.tsx
 #: src/screens/review/object-card.tsx
 #: src/screens/upload/progress-step.tsx
+#: src/viewer/stage-opinion.tsx
 msgid "Optional"
 msgstr ""
 
@@ -14416,6 +14397,7 @@ msgstr ""
 #: ../../packages/ui/src/components/slide-done-card.tsx
 #: src/screens/new-task/check-step.tsx
 #: src/screens/review/first-read.tsx
+#: src/viewer/stage-opinion.tsx
 msgid "Required"
 msgstr ""
 
@@ -16514,10 +16496,6 @@ msgstr ""
 msgid "Signed off. Ask the researcher to amend."
 msgstr ""
 
-#: src/screens/viewer/use-viewer-panels.tsx
-msgid "Signed off. Changes need an amendment."
-msgstr ""
-
 #: src/screens/dataset/dataset-screen.tsx
 msgid "Signing off turns every reviewer decision into one layer of answers. The adjudicator's outcome wins, rejected objects are dropped, and unsure or open ones stay out."
 msgstr ""
@@ -16655,6 +16633,10 @@ msgstr ""
 msgid "Slide {slideNumber} is done"
 msgstr ""
 
+#: src/viewer/stage-opinion.tsx
+msgid "Slide {slideNumber} is ready to submit"
+msgstr ""
+
 #: ../../packages/ui/src/components/review-popovers.tsx
 msgid "Slide <0>{position}</0> of {slideTotal}"
 msgstr ""
@@ -16698,6 +16680,10 @@ msgstr ""
 
 #: src/viewer/slide-export-menu.tsx
 msgid "Slide notes, shared with the project. These files are not a signed off dataset."
+msgstr ""
+
+#: src/viewer/stage-opinion.tsx
+msgid "Slide opinion"
 msgstr ""
 
 #: src/screens/home/home-screen.tsx
@@ -17401,10 +17387,13 @@ msgstr ""
 #: ../../packages/ui/src/components/analysis-cards.tsx
 #: ../../packages/ui/src/components/review-top-bar.tsx
 #: ../../packages/ui/src/components/systematic-scan.tsx
-#: src/screens/viewer/use-viewer-panels.tsx
 #: src/viewer/live-top-bar.tsx
 #: src/viewer/stage-opinion.tsx
 msgid "Submit"
+msgstr ""
+
+#: src/app-tour/tour-chapters.ts
+msgid "Submit lights up once every object is decided. Pressing it asks the slide's opinion questions in a dialog and sends your decisions when you confirm."
 msgstr ""
 
 #: ../../packages/ui/src/components/review-top-bar.tsx
@@ -17412,8 +17401,12 @@ msgstr ""
 msgid "Submit opens the next slide"
 msgstr ""
 
-#: src/app-tour/tour-chapters.ts
-msgid "Submit the slide sends your decisions. Once every reviewer submitted, the disagreements reach the queue."
+#: src/viewer/stage-opinion.tsx
+msgid "Submit slide"
+msgstr ""
+
+#: src/viewer/stage-opinion.tsx
+msgid "Submit slide {slideNumber}"
 msgstr ""
 
 #: src/screens/onboarding/setup-screen.tsx
@@ -17422,10 +17415,12 @@ msgstr ""
 
 #: src/routes/issue-states.tsx
 #: src/shell/page-title-names.ts
+#: src/viewer/stage-opinion.tsx
 msgid "Submitted"
 msgstr ""
 
 #: src/viewer/live-top-bar.tsx
+#: src/viewer/stage-opinion.tsx
 msgid "Submitting"
 msgstr ""
 
@@ -17724,6 +17719,7 @@ msgid "Tell me when it is ready"
 msgstr ""
 
 #: ../../packages/ui/src/components/slide-done-card.tsx
+#: src/viewer/stage-opinion.tsx
 msgid "Tell the researcher how good the AI result is on this slide. Answers save as you go. Submit sends them with your decisions."
 msgstr ""
 
@@ -18332,16 +18328,8 @@ msgstr ""
 msgid "The older moderated runner. It opens each task in a second window and keeps its sessions in this browser only."
 msgstr ""
 
-#: src/app-tour/tour-chapters.ts
-msgid "The opinion form asks the questions the task set, one answer per slide. It sits next to the objects in the full viewer."
-msgstr ""
-
 #: src/screens/review/review-order-state.tsx
 msgid "The opinion opens once the objects of this slide are prepared and answered."
-msgstr ""
-
-#: src/viewer/stage-opinion.tsx
-msgid "The opinion questions belong to a review task. Open this slide from one to answer them."
 msgstr ""
 
 #: src/screens/viewer/use-viewer-state.tsx
@@ -18706,11 +18694,6 @@ msgstr ""
 msgid "The slide around {target}"
 msgstr ""
 
-#: src/screens/review/cells-on-slide.tsx
-#: src/screens/review/comments-on-ids.tsx
-msgid "The Slide done card with the opinion questions. It opens from Submit once every object is decided."
-msgstr ""
-
 #: src/screens/refusals.ts
 msgid "The slide has objects, so it is not empty."
 msgstr ""
@@ -18732,6 +18715,7 @@ msgid "The slide states no microns per pixel, so the typer used {microns} µm pe
 msgstr ""
 
 #: src/viewer/live-top-bar.tsx
+#: src/viewer/stage-opinion.tsx
 msgid "The slide was not submitted. Nothing was lost."
 msgstr ""
 
@@ -19645,11 +19629,11 @@ msgstr ""
 #: src/screens/review/guided-gate.tsx
 #: src/screens/review/review-order-state.tsx
 #: src/screens/small-modals.tsx
-#: src/screens/viewer/use-viewer-panels.tsx
 #: src/shell/issue-pages.tsx
 #: src/viewer/live-top-bar.tsx
 #: src/viewer/open-failure-alert.tsx
 #: src/viewer/picked-cell-retype.tsx
+#: src/viewer/stage-opinion.tsx
 msgid "Try again"
 msgstr ""
 

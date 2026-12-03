@@ -12,8 +12,9 @@ const rating = (scope: Page | Locator) =>
   scope.getByRole("radiogroup", { name: question }).getByRole("radio", { name: "4" });
 
 const objects = (page: Page) => page.getByTestId("stage-review-objects");
-const form = (page: Page) => page.getByTestId("stage-opinion");
+const readyCard = (page: Page) => page.getByTestId("guided-ready-card");
 const back = (page: Page) => page.getByTestId("stage-opinion-back");
+const submitDialog = (page: Page) => page.getByTestId("submit-dialog");
 
 async function openStage(page: Page) {
   await page.goto(`/projects/${p07}/slides/${a1}?task=${rt14}&mode=guided`);
@@ -24,73 +25,80 @@ async function openStage(page: Page) {
   });
 }
 
-async function agreeUntilForm(page: Page) {
+async function agreeUntilReady(page: Page) {
   for (let step = 0; step < 120; step += 1) {
-    if (await form(page).isVisible()) return;
+    if (await readyCard(page).isVisible()) return;
     await page.keyboard.press("k");
   }
-  await expect(form(page)).toBeVisible();
+  await expect(readyCard(page)).toBeVisible();
 }
 
-test("the deployed guided review opens the form as soon as the last object is decided", async ({
+test("the deployed guided review opens the ready card as soon as the last object is decided", async ({
   page,
 }) => {
   await openStage(page);
-  await agreeUntilForm(page);
-  await expect(form(page)).toBeVisible();
-  await expect(form(page).getByText(/is still open/)).toHaveCount(0);
+  await agreeUntilReady(page);
+  await expect(readyCard(page)).toBeVisible();
   await expect(back(page).getByRole("group", { name: "Objects" })).toBeVisible();
   await expect(
     back(page).locator('[aria-label="Objects"] button[title$="not answered yet"]'),
   ).toHaveCount(0);
 });
 
-test("the form goes back to an object, and comes back with its answers kept", async ({ page }) => {
+test("the ready card opens the Submit dialog, goes back to an object and keeps its answers", async ({
+  page,
+}) => {
   await openStage(page);
-  await agreeUntilForm(page);
-  await rating(form(page)).click();
-  await expect(rating(form(page))).toBeChecked();
+  await agreeUntilReady(page);
+  await readyCard(page).getByTestId("guided-ready-submit").click();
+  await expect(submitDialog(page)).toBeVisible();
+  await rating(submitDialog(page)).click();
+  await expect(rating(submitDialog(page))).toBeChecked();
+  await page.keyboard.press("Escape");
+  await expect(submitDialog(page)).toHaveCount(0);
 
   const backButton = back(page).getByRole("button", { name: /^Back to / });
   const last = ((await backButton.innerText()).match(/Back to (\S+)/) ?? [])[1] ?? "";
   expect(last).not.toBe("");
   await backButton.click();
-  await expect(form(page)).toHaveCount(0);
+  await expect(readyCard(page)).toHaveCount(0);
   await expect(objects(page)).toHaveAttribute("data-current", last);
 
   await page.keyboard.press("u");
-  await expect(form(page)).toBeVisible();
-  await expect(rating(form(page))).toBeChecked();
+  await expect(readyCard(page)).toBeVisible();
+  await readyCard(page).getByTestId("guided-ready-submit").click();
+  await expect(submitDialog(page)).toBeVisible();
+  await expect(rating(submitDialog(page))).toBeChecked();
 });
 
-test("J and Shift+J leave the form and the last J comes back to it", async ({ page }) => {
+test("J and Shift+J leave the ready card and the last J comes back to it", async ({ page }) => {
   await openStage(page);
-  await agreeUntilForm(page);
+  await agreeUntilReady(page);
   const last = (await objects(page).getAttribute("data-current")) ?? "";
   await page.keyboard.press("Shift+j");
-  await expect(form(page)).toHaveCount(0);
+  await expect(readyCard(page)).toHaveCount(0);
   await expect(objects(page)).toHaveAttribute("data-current", last);
   await page.keyboard.press("Shift+j");
   await expect(objects(page)).not.toHaveAttribute("data-current", last);
   await page.keyboard.press("j");
   await expect(objects(page)).toHaveAttribute("data-current", last);
   await page.keyboard.press("j");
-  await expect(form(page)).toBeVisible();
+  await expect(readyCard(page)).toBeVisible();
 });
 
-test("a dot in the form jumps to any object", async ({ page }) => {
+test("a dot on the ready card jumps to any object", async ({ page }) => {
   await openStage(page);
-  await agreeUntilForm(page);
+  await agreeUntilReady(page);
   await back(page)
     .getByRole("group", { name: "Objects" })
     .getByRole("button", { name: "T1" })
     .click();
-  await expect(form(page)).toHaveCount(0);
+  await expect(readyCard(page)).toHaveCount(0);
   await expect(objects(page)).toHaveAttribute("data-current", "T1");
 });
 
 const review = (page: Page) => page.getByRole("tabpanel");
-const done = (page: Page) => page.getByText("Slide 8 is done");
+const done = (page: Page) => page.getByTestId("guided-ready-card");
 
 async function openScene(page: Page, moveOn: boolean) {
   await page.goto(`/tasks/${rt14}/guided?slide=${a1}&scene=region`);
@@ -118,14 +126,18 @@ async function decideAll(page: Page, moveOn: boolean) {
 }
 
 for (const moveOn of [true, false]) {
-  test(`the guided scene opens the form at once and returns to it with move on ${moveOn ? "on" : "off"}`, async ({
+  test(`the guided scene opens the ready card at once and returns to it with move on ${moveOn ? "on" : "off"}`, async ({
     page,
   }) => {
     await openScene(page, moveOn);
     await decideAll(page, moveOn);
     await expect(done(page)).toBeVisible();
-    await rating(review(page)).click();
-    await expect(rating(review(page))).toBeChecked();
+    await done(page).getByTestId("guided-ready-submit").click();
+    await expect(submitDialog(page)).toBeVisible();
+    await rating(submitDialog(page)).click();
+    await expect(rating(submitDialog(page))).toBeChecked();
+    await page.keyboard.press("Escape");
+    await expect(submitDialog(page)).toHaveCount(0);
 
     const backButton = page
       .getByTestId("guided-form-back")
@@ -137,7 +149,10 @@ for (const moveOn of [true, false]) {
 
     await page.keyboard.press("u");
     await expect(done(page)).toBeVisible();
-    await expect(rating(review(page))).toBeChecked();
+    await done(page).getByTestId("guided-ready-submit").click();
+    await expect(rating(submitDialog(page))).toBeChecked();
+    await page.keyboard.press("Escape");
+    await expect(submitDialog(page)).toHaveCount(0);
 
     await page.keyboard.press("Shift+j");
     await expect(done(page)).toHaveCount(0);

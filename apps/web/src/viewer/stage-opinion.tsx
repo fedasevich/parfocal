@@ -348,17 +348,19 @@ export function LiveSubmitDialog({
 export function StageGuidedReadyCard({
   session,
   pending = new Map(),
+  counts: givenCounts,
   onOpenSubmit,
   submitted = false,
   sending = false,
 }: {
   session: ReviewSession;
   pending?: PendingDecisions;
+  counts?: SlideDoneCounts;
   onOpenSubmit?: (() => void) | undefined;
   submitted?: boolean;
   sending?: boolean;
 }) {
-  const counts = slideDoneCounts(session, pending);
+  const counts = givenCounts ?? slideDoneCounts(session, pending);
   const slideNumber = session.neighbours?.position ?? 1;
   return (
     <div

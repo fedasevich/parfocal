@@ -43,11 +43,11 @@ test("a slide whose review order is still being prepared waits with a way back a
   await expect(page).not.toHaveURL(/\/guided/);
 });
 
-test("the review tabs say the order is being prepared and keep the opinion closed", async ({
+test("the review tabs say the order is being prepared and keep Submit disabled", async ({
   page,
 }) => {
   await page.goto(`/projects/${p07}/slides/${a1}?task=${rt14}&mode=cells&issue=preparing`);
   await expect(page.getByTestId("review-order-tab-preparing")).toBeVisible({ timeout: 20_000 });
-  await page.getByRole("tab", { name: /^Opinion/ }).click();
-  await expect(page.getByTestId("review-order-opinion-closed")).toBeVisible();
+  await expect(page.getByRole("tab", { name: /^Opinion/ })).toHaveCount(0);
+  await expect(page.getByTestId("top-submit")).toBeDisabled();
 });

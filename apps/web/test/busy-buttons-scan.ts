@@ -62,6 +62,7 @@ const skippedHandlers: [string, RegExp, string][] = [
   ["apps/web/src/screens/review/first-read.tsx", /finishOutline/, atOnce],
   ["apps/web/src/screens/review/object-card.tsx", /./, atOnce],
   ["apps/web/src/viewer/stage-guided-card.tsx", /./, atOnce],
+  ["apps/web/src/viewer/stage-opinion.tsx", /^onClose\b/, "Cancel closes the dialog"],
   ["apps/web/src/viewer/stage-shape-edit.tsx", /./, atOnce],
   ["apps/web/src/screens/settings/shortcuts-section.tsx", /./, atOnce],
   ["apps/web/src/screens/viewer/full-viewer.tsx", /pick\(undefined\)/, "it only moves the view"],

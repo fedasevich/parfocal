@@ -33,8 +33,12 @@ test("Submit shows a spinner and blocks a second press until the answer comes", 
   const submit = page.getByTestId("top-submit");
   await expect(submit).toBeEnabled({ timeout: 15_000 });
   await submit.click();
-  await expect(submit).toHaveAttribute("aria-busy", "true");
-  await expect(submit.locator('[data-slot="button-spinner"]')).toBeVisible();
+  const confirmDialog = page.getByTestId("submit-dialog");
+  await expect(confirmDialog).toBeVisible();
+  const confirm = confirmDialog.getByTestId("dialog-submit");
+  await confirm.click();
+  await expect(confirm).toHaveAttribute("aria-busy", "true");
+  await expect(confirm.locator('[data-slot="button-spinner"]')).toBeVisible();
   await expect(page.getByRole("dialog", { name: /submitted/ })).toBeVisible({ timeout: 15_000 });
 });
 

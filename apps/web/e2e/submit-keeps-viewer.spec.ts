@@ -82,13 +82,19 @@ for (const mode of ["review", "guided"] as const) {
     const url = page.url();
 
     await submit.click();
-    await expect(submit.locator('[data-slot="button-spinner"]')).toBeVisible();
-    await expect(submit).toHaveAttribute("aria-busy", "true");
-    await expect(submit).toContainText("Submitting");
+    const confirmDialog = page.getByTestId("submit-dialog");
+    await expect(confirmDialog).toBeVisible();
+    const confirm = confirmDialog.getByTestId("dialog-submit");
+    await expect(confirm).toBeEnabled();
+    await confirm.click();
+    await expect(confirm.locator('[data-slot="button-spinner"]')).toBeVisible();
+    await expect(confirm).toHaveAttribute("aria-busy", "true");
+    await expect(confirm).toContainText("Submitting");
 
     const dialog = page.getByRole("dialog", { name: /submitted/ });
     await expect(dialog).toBeVisible({ timeout: 10_000 });
     await expect(submit).toBeDisabled();
+    await expect(submit).toHaveAttribute("data-submitted", "true");
     await expect(page.getByTestId("slide-stage")).toHaveAttribute("data-state", "ready");
     expect(page.url()).toBe(url);
 
@@ -112,6 +118,9 @@ test("the dialog keeps its actions and keys without touching the slide", async (
   const submit = page.getByTestId("top-submit");
   await expect(submit).toBeEnabled({ timeout: 15_000 });
   await submit.click();
+  const confirmDialog = page.getByTestId("submit-dialog");
+  await expect(confirmDialog).toBeVisible();
+  await confirmDialog.getByTestId("dialog-submit").click();
   const dialog = page.getByRole("dialog", { name: /submitted/ });
   await expect(dialog).toBeVisible({ timeout: 10_000 });
   await expect(dialog).toContainText("Opens by itself in");

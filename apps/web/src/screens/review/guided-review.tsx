@@ -789,6 +789,7 @@ function GuidedBody({
       ) : null}
       <StageGuidedReadyCard
         session={session}
+        counts={{ ...counts, added: session.added.length }}
         onOpenSubmit={lockedReason ? undefined : openSubmitDialog}
         submitted={submitted}
         sending={submitReview.isPending}
@@ -964,6 +965,7 @@ function GuidedBody({
         onWholeSlide={() => setWhole(true)}
         nothingToDecide={noResults}
         submitReason={noResults ? "Nothing to decide on this slide" : submitReason}
+        submitBusy={submitReview.isPending && !submitDialogOpen}
         onSubmit={openSubmitDialog}
       />
       {banner}

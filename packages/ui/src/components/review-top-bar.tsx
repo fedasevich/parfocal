@@ -36,6 +36,7 @@ type ReviewTopBarProps = React.ComponentProps<"header"> & {
   progressSub: string;
   primaryLabel?: string;
   primaryDisabledReason?: string | undefined;
+  primaryBusy?: boolean | undefined;
   primaryTitle?: string | undefined;
   onPrimary?: (() => void) | undefined;
   modeNote?: string | undefined;
@@ -67,6 +68,7 @@ function ReviewTopBar({
   progressSub,
   primaryLabel = t`Submit`,
   primaryDisabledReason,
+  primaryBusy = false,
   primaryTitle,
   onPrimary,
   onModeChange,
@@ -282,6 +284,7 @@ function ReviewTopBar({
         variant="primary"
         size={big ? "lg" : "default"}
         disabled={Boolean(primaryDisabledReason)}
+        busy={primaryBusy}
         title={primaryDisabledReason ?? primaryTitle}
         onClick={onPrimary}
       >

@@ -59,15 +59,19 @@ test("agree with the rest is one call, and a refused submit stays on the slide w
   await expect(submit).toBeEnabled();
   const before = page.url();
   await submit.click();
+  const confirmDialog = page.getByTestId("submit-dialog");
+  await expect(confirmDialog).toBeVisible();
+  const confirm = confirmDialog.getByTestId("dialog-submit");
+  await confirm.click();
   await expect.poll(() => callsOf(page, "submit")).toBe(1);
-  await expect(page.getByTestId("top-submit-failed")).toHaveText(
+  await expect(confirmDialog.getByTestId("submit-dialog-error")).toHaveText(
     "The slide was not submitted. Nothing was lost.",
   );
-  await expect(submit).toHaveText("Try again");
+  await expect(confirm).toHaveText("Try again");
   expect(page.url()).toBe(before);
   await expect(page.getByRole("dialog", { name: /submitted/ })).toHaveCount(0);
 
   await page.evaluate(() => sessionStorage.removeItem("refuse"));
-  await submit.click();
+  await confirm.click();
   await expect(page.getByRole("dialog", { name: /submitted/ })).toBeVisible();
 });

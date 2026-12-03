@@ -32,7 +32,7 @@ const shows: Record<string, string> = {
   "Full viewer · AI still running": "Still reading this slide, 2 regions so far",
   "Full viewer · Tiles loading": "Loading sharper tiles · 12 left",
   "Full viewer · Not loaded yet": "Loading the slide",
-  "Full viewer · Issue · submit failed": "The review could not be submitted",
+  "Full viewer · Issue · submit failed": "The slide was not submitted",
   "Full viewer · Issue · connection lost": "Connection lost.",
   "Full viewer · Issue · slide fails to load": "could not be read at 20x and 40x",
   "Full viewer · Issue · no results": "Nothing to decide here yet.",
@@ -193,20 +193,19 @@ test("Save as opens Save a preset, which saves under a new name", async ({ page 
   await expect(page.getByText("Preset Fill by score saved.")).toBeVisible();
 });
 
-test("Submit opens the Slide done card in the Opinion tab and Try again clears the error", async ({
-  page,
-}) => {
+test("Submit opens the opinion dialog and Try again clears the error", async ({ page }) => {
   const links = await viewerLinks(page);
   await page.goto(hrefOf(links, "Full viewer · Issue · submit failed"));
-  await expect(panel(page).getByRole("tab", { name: "Opinion" })).toHaveAttribute(
-    "aria-selected",
-    "true",
+  const confirmDialog = page.getByTestId("submit-dialog");
+  await expect(confirmDialog).toBeVisible();
+  await expect(confirmDialog.getByTestId("submit-dialog-error")).toContainText(
+    "The slide was not submitted",
   );
-  await page.getByRole("button", { name: /Try again/ }).click();
-  await expect(page.getByText("The review could not be submitted")).toHaveCount(0);
+  await confirmDialog.getByRole("button", { name: /Try again/ }).click();
+  await expect(page.getByTestId("submit-dialog-error")).toHaveCount(0);
   await page.goto(hrefOf(links, "Full viewer · Objects tab"));
-  await panel(page).getByRole("tab", { name: "Opinion" }).click();
-  await expect(page.getByText("T5 is still open")).toBeVisible();
+  await expect(panel(page).getByRole("tab", { name: "Opinion" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Submit" })).toBeDisabled();
 });
 
 test("a submit the server refuses shows as failed, stays on the slide and Try again sends it", async ({
@@ -233,13 +232,17 @@ test("a submit the server refuses shows as failed, stays on the slide and Try ag
   await page.goto(hrefOf(links, "Full viewer · Issue · submit failed"));
   await page.evaluate(() => sessionStorage.setItem("refuse", "yes"));
   const before = page.url();
-  await page.getByRole("button", { name: /Try again/ }).click();
+  const confirmDialog = page.getByTestId("submit-dialog");
+  await expect(confirmDialog).toBeVisible();
+  await confirmDialog.getByRole("button", { name: /Try again/ }).click();
   await expect.poll(() => page.evaluate(() => sessionStorage.getItem("refused"))).toBe("1");
-  await expect(page.getByText("The review could not be submitted")).toBeVisible();
+  await expect(confirmDialog.getByTestId("submit-dialog-error")).toContainText(
+    "The slide was not submitted",
+  );
   expect(page.url()).toBe(before);
   await expect(page.getByRole("dialog", { name: /submitted/ })).toHaveCount(0);
   await page.evaluate(() => sessionStorage.removeItem("refuse"));
-  await page.getByRole("button", { name: /Try again/ }).click();
+  await confirmDialog.getByRole("button", { name: /Try again/ }).click();
   await expect(page).toHaveURL(/\/submitted\?/);
 });
 

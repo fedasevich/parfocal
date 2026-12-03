@@ -28,6 +28,7 @@ type ReviewTopProps = {
   counts: SlideCounts | undefined;
   nothingToDecide?: boolean;
   submitReason?: string | undefined;
+  submitBusy?: boolean | undefined;
   onSubmit?: () => void;
   progressSub?: string | undefined;
   primaryLabel?: string | undefined;
@@ -44,6 +45,7 @@ export function ReviewTop({
   counts,
   nothingToDecide = false,
   submitReason,
+  submitBusy,
   onSubmit,
   progressSub,
   primaryLabel,
@@ -75,12 +77,8 @@ export function ReviewTop({
         progressSub={progressSub ?? (nothingToDecide ? "Nothing to decide" : timeLeft(session))}
         {...(primaryLabel ? { primaryLabel } : {})}
         primaryDisabledReason={submitReason}
-        primaryTitle={
-          primaryTitle ??
-          (mode === "full"
-            ? "Open the Slide done card in the Opinion tab"
-            : "Open the Slide done card")
-        }
+        primaryBusy={submitBusy}
+        primaryTitle={primaryTitle ?? "Open the Submit dialog"}
         onPrimary={onSubmit}
         slidesPopover={popovers.slidesPopover}
         progressPopover={popovers.progressPopover}

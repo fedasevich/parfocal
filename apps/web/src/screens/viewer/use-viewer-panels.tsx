@@ -569,6 +569,7 @@ export function useViewerPanels(
             ? t`${counts.open} object${counts.open === 1 ? " is" : "s are"} still open.`
             : undefined
       }
+      submitBusy={submitReview.isPending && !submitDialogOpen}
       onSubmit={openSubmitDialog}
     />
   );

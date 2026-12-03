@@ -22,7 +22,7 @@ test("the tabs carry the object and open comment counts", async ({ page }) => {
   await expect(inspector.getByRole("tab", { name: "Objects 55", exact: true })).toBeVisible();
   await expect(inspector.getByRole("tab", { name: "Comments 3", exact: true })).toBeVisible();
   await expect(inspector.getByRole("tab", { name: "Display", exact: true })).toBeVisible();
-  await expect(inspector.getByRole("tab", { name: "Opinion", exact: true })).toBeVisible();
+  await expect(inspector.getByRole("tab", { name: "Opinion", exact: true })).toHaveCount(0);
 });
 
 test("review opens on Select, a drag draws a marquee and Compare slides sits at the rail's foot", async ({

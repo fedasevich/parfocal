@@ -72,14 +72,12 @@ test("a decision note is listed under Your decision notes and a thread opens at 
   await expect(notes).toBeVisible();
 });
 
-test("the Opinion tab is the form only and the one Submit names what is still open", async ({
-  page,
-}) => {
-  await page.goto(`${objectsViewer}&tab=opinion`);
+test("there is no Opinion tab and the one Submit names what is still open", async ({ page }) => {
+  await page.goto(objectsViewer);
   await ready(page);
-  const opinion = page.getByTestId("stage-opinion");
-  await expect(opinion).toHaveAttribute("data-form-only", "true");
-  await expect(page.getByRole("list", { name: "Before you submit" })).toHaveCount(0);
+  await expect(
+    page.getByTestId("stage-inspector").getByRole("tab", { name: "Opinion" }),
+  ).toHaveCount(0);
   const submit = page.getByTestId("top-submit");
   await expect(submit).toBeDisabled();
   await expect(submit).toHaveAttribute("title", /open/);

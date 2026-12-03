@@ -65,15 +65,9 @@ test("the top bar of RT-14 shows the task, the slide chip, the decision ring and
   await expect(popover).toContainText("of the tissue seen at 10x or more");
   await page.keyboard.press("Escape");
 
-  await inspector(page).getByRole("tab", { name: "Opinion" }).click();
-  const opinion = inspector(page).getByTestId("stage-opinion");
-  await expect(opinion).toHaveAttribute("data-form-only", "true");
-  await expect(opinion.getByText("Required", { exact: true }).first()).toBeVisible();
-  await expect(opinion).not.toContainText("objects checked");
-  await expect(opinion.getByRole("button", { name: "Submit" })).toHaveCount(0);
+  await expect(inspector(page).getByRole("tab", { name: /^Opinion/ })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Submit" })).toHaveCount(1);
 
-  await inspector(page).getByRole("tab", { name: "Objects" }).click();
   const card = page.getByTestId("object-foot");
   const typeBar = page.getByTestId("cell-type-bar");
   for (let left = 7; left > 0; left -= 1) {
@@ -100,6 +94,9 @@ test("the top bar of RT-14 shows the task, the slide chip, the decision ring and
   await expect(popover).toContainText("Still open0");
   await page.keyboard.press("Escape");
   await submit.click();
+  const confirmDialog = page.getByTestId("submit-dialog");
+  await expect(confirmDialog).toBeVisible();
+  await confirmDialog.getByTestId("dialog-submit").click();
   await expect(page.getByRole("dialog", { name: /submitted/ })).toBeVisible();
 });
 

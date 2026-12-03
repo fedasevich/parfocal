@@ -108,29 +108,27 @@ test("a decided disagree keeps its fixes and its reason when Disagree is pressed
   expect(saves).toBe(0);
 });
 
-test("opened again with every object decided, Guided opens on the opinion questions", async ({
-  page,
-}) => {
+test("opened again with every object decided, Guided opens on the ready card", async ({ page }) => {
   test.setTimeout(90_000);
   const panel = await openGuided(page, rt14);
-  const opinion = panel.getByTestId("stage-opinion");
-  for (let step = 0; step < 120 && !(await opinion.isVisible()); step++) {
+  const ready = panel.getByTestId("guided-ready-card");
+  for (let step = 0; step < 120 && !(await ready.isVisible()); step++) {
     const object = (await panel.getAttribute("data-current")) ?? "";
     await blur(page);
     await page.keyboard.press("k");
     await expect
       .poll(
         async () =>
-          (await opinion.isVisible()) || (await panel.getAttribute("data-current")) !== object,
+          (await ready.isVisible()) || (await panel.getAttribute("data-current")) !== object,
       )
       .toBe(true);
   }
-  await expect(opinion).toBeVisible();
+  await expect(ready).toBeVisible();
   const back = page.url();
   await goInApp(page, `/projects/${p07}`);
   await expect(panel).toHaveCount(0);
   await goInApp(page, back);
   await expect(panel).toHaveAttribute("data-ready", "true", { timeout: 25_000 });
-  await expect(opinion).toBeVisible();
+  await expect(ready).toBeVisible();
   await expect(panel.getByTestId("stage-review-object")).toHaveCount(0);
 });

@@ -27,18 +27,21 @@ test("a reviewed slide submits from the top bar", async ({ page }) => {
   const submit = bar.getByTestId("top-submit");
   await expect(submit).toBeDisabled();
   for (let step = 0; step < 60; step += 1) {
-    if (await page.getByTestId("stage-opinion").isVisible()) break;
+    if (await page.getByTestId("guided-ready-card").isVisible()) break;
     const at = (await panel.getAttribute("data-current")) ?? "";
     await page.keyboard.press("k");
     await expect
       .poll(async () => {
-        const done = await page.getByTestId("stage-opinion").isVisible();
+        const done = await page.getByTestId("guided-ready-card").isVisible();
         return done ? "done" : panel.getAttribute("data-current");
       })
       .not.toBe(at);
   }
   await expect(submit).toBeEnabled({ timeout: 15_000 });
   await submit.click();
+  const confirmDialog = page.getByTestId("submit-dialog");
+  await expect(confirmDialog).toBeVisible();
+  await confirmDialog.getByTestId("dialog-submit").click();
   await expect(page.getByRole("dialog", { name: /submitted/ })).toBeVisible();
 });
 

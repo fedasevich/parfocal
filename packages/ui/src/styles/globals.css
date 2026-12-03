@@ -213,7 +213,7 @@
 }
 
 .pf-submit-halo {
-  animation: pf-submit-halo 650ms ease-out 1;
+  animation: pf-submit-halo calc(var(--motion-slower) * 1.625) ease-out 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
