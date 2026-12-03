@@ -2,6 +2,25 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.95.0 (2026-12-03)
+
+### Features
+
+- ADAPT-017: Remove the clinical report, Can sign out and co-sign from the API
+
+### Docs
+
+- FOUND-070: Log the v0.94.2 deploy
+- ADAPT-017: Log the owner's yes for the drop
+- PILOT-010: Log the owner's request to delete recordings
+- ADAPT-017: Log and tick after merge
+
+### Other
+
+- ADAPT-017: Checkpoint, tests and generated files are left
+- ADAPT-017: Checkpoint, verify and the db suites are left
+- ADAPT-017: Let the lead deploy pass approved destructive revisions
+
 ## v0.94.2 (2026-12-03)
 
 ### Fixes
