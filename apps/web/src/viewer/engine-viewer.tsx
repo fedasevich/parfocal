@@ -21,6 +21,7 @@ import { okData } from "../screens/placeholder.tsx";
 import { useRefusals } from "../screens/refusals.ts";
 import { useInspectorLayout } from "../screens/review/inspector-layout.ts";
 import { NextSlideCard } from "../screens/review/next-slide-card.tsx";
+import { useReviewSession } from "../screens/review/review-data.ts";
 import type { ViewerTab } from "../screens/viewer/viewer-scenes.ts";
 import { usePeekKey } from "../screens/viewer-tools/slide-peek.tsx";
 import { usePageTitleDetail } from "../shell/page-title.ts";
@@ -57,7 +58,7 @@ import { NoticeSlotsProvider } from "./stage-notices.tsx";
 import type { NoteRequest } from "./stage-object-notes.tsx";
 import { StageObjectNotes } from "./stage-object-notes.tsx";
 import { StageOpenStateProvider } from "./stage-open-state.tsx";
-import { StageOpinion, useSlideSubmit } from "./stage-opinion.tsx";
+import { LiveSubmitDialog, type SlideSubmit, useSlideSubmit } from "./stage-opinion.tsx";
 import { StageResultCells } from "./stage-result-cells.tsx";
 import { StageReviewObjects } from "./stage-review-objects.tsx";
 import { type StageStart, StageStartCamera } from "./stage-start.tsx";
@@ -104,6 +105,19 @@ function HomeEngine({
     return () => onEngine(null);
   }, [engine, onEngine]);
   return null;
+}
+
+function ReviewSubmitDialog({
+  taskId,
+  slideId,
+  submit,
+}: {
+  taskId: string;
+  slideId: string;
+  submit: SlideSubmit;
+}) {
+  const session = useReviewSession(taskId, slideId);
+  return <LiveSubmitDialog session={session} submit={submit} />;
 }
 
 const fakeOutlines = readBuildConfig().fakeApi !== "off";
@@ -287,10 +301,15 @@ function GuardedViewer({
     query: { enabled: reviewTask !== null },
   });
   const opinionForm = okData(opinionQuery.data);
+  const aidedQuestions =
+    opinionForm === undefined
+      ? undefined
+      : opinionForm.questions.filter(
+          (question) => !taskDetail?.ai_hidden_first_read || question.asked !== "first-read",
+        ).length;
   const panel = viewerPanelOf(modeRule.mode, access, {
     taskKind: task === undefined ? undefined : (taskDetail?.kind ?? load?.task?.kind),
     hasResults: flagged,
-    opinionQuestions: opinionForm?.questions.length,
     comments: tabCounts.comments ?? 0,
     layout: stageLayoutOf(layout),
     openFailed,
@@ -301,7 +320,6 @@ function GuardedViewer({
     !projectQuery.isPending &&
     loaded.state === "ready" &&
     (task === undefined || taskDetail !== undefined) &&
-    (reviewTask === null || !opinionQuery.isPending) &&
     commentsKnown;
   useEffect(() => {
     if (panelSettled && tab !== undefined && shownTab !== tab && onRouteTab !== undefined) {
@@ -309,9 +327,16 @@ function GuardedViewer({
     }
   }, [panelSettled, tab, shownTab, onRouteTab]);
   const openState = useMemo(() => ({ rail: panel.rail, onFailed: setOpenFailed }), [panel.rail]);
-  const submitSlide = useSlideSubmit(reviewTask, slideId);
+  const submitSlide = useSlideSubmit(
+    reviewTask,
+    slideId,
+    aidedQuestions === undefined ? undefined : aidedQuestions > 0,
+  );
   const navigate = useNavigate();
-  const opinionShown = taskDetail?.kind === "review" && panel.tabs.includes("opinion");
+  const recordedOpinionReason =
+    access.kind === "read-only" && (access.reason === "signed-off" || access.reason === "withdrawn")
+      ? accessLine
+      : undefined;
   const [noteObject, setNoteObject] = useState<string | null>(object ?? null);
   const [noteRequest, setNoteRequest] = useState<NoteRequest | null>(null);
   const [threadFocus, setThreadFocus] = useState<{
@@ -460,7 +485,10 @@ function GuardedViewer({
             <StageReviewObjects
               answersOff={answersOff}
               readOnly={readOnly}
-              opinionLocked={accessLine}
+              recordedOpinionReason={recordedOpinionReason}
+              onOpenSubmit={panel.submit ? submitSlide.request : undefined}
+              submitBusy={submitSlide.sending && !submitSlide.dialogOpen}
+              submitted={submitSlide.submitted}
               engine={session.engine}
               module={session.module}
               stage={session.stage}
@@ -545,19 +573,6 @@ function GuardedViewer({
         )}
       </>
     ),
-    opinion: opinionShown ? (
-      <StageOpinion
-        taskId={task}
-        slideId={slideId}
-        reviewTask
-        readOnly={accessLine}
-        onObjects={(id) => {
-          onTab("objects");
-          if (id !== undefined)
-            setJumpRequest((before) => ({ id, count: (before?.count ?? 0) + 1 }));
-        }}
-      />
-    ) : null,
   };
   const openCompare = () => onLayout?.({ layout: "compare", withSlideId });
   const closeCompare = () => onLayout?.({ layout: undefined, withSlideId: undefined });
@@ -599,7 +614,7 @@ function GuardedViewer({
           guided={guided}
           onMode={onMode}
           onOpenSlide={onOpenSlide}
-          onSubmit={panel.submit ? submitSlide.submit : undefined}
+          onSubmit={panel.submit ? submitSlide.request : undefined}
           submitState={submitSlide}
           onResultSets={() => {
             setLayout({ hidden: false });
@@ -680,6 +695,9 @@ function GuardedViewer({
           className="absolute inset-0 z-30 empty:hidden"
         />
       </div>
+      {reviewTask !== null && panel.submit ? (
+        <ReviewSubmitDialog taskId={reviewTask} slideId={slideId} submit={submitSlide} />
+      ) : null}
       {reviewTask !== null && submitSlide.submitted ? (
         <NextSlideCard
           taskId={reviewTask}

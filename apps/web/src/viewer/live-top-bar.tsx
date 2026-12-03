@@ -5,12 +5,13 @@ import {
   useGetSlideNeighbours,
   useListMySlides,
 } from "@parfocal/api-client";
+import { reducedMotionQuery } from "@parfocal/tokens";
 import { Button } from "@parfocal/ui/components/button";
 import { Icon } from "@parfocal/ui/components/icon";
 import { Popover, PopoverContent, PopoverTrigger } from "@parfocal/ui/components/popover";
 import { SegmentedControl } from "@parfocal/ui/components/segmented-control";
 import { useNavigate } from "@tanstack/react-router";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { ViewingNow } from "../presence/viewing-now.tsx";
 import { formatDue } from "../screens/format.ts";
 import { okData } from "../screens/placeholder.tsx";
@@ -135,7 +136,9 @@ type LiveTopBarProps = {
   onMode: (next: ModeChoice) => void;
   onOpenSlide: (slideId: string) => void;
   onSubmit: (() => void) | undefined;
-  submitState?: { sending: boolean; failed: boolean; submitted: boolean } | undefined;
+  submitState?:
+    | { sending: boolean; failed: boolean; submitted: boolean; dialogOpen?: boolean }
+    | undefined;
   onResultSets?: (() => void) | undefined;
   onCompare?: (() => void) | undefined;
   percent: number | null;
@@ -149,16 +152,24 @@ type LiveTopBarProps = {
   shownSetIds?: readonly string[] | undefined;
 };
 
+function prefersReducedMotion(): boolean {
+  if (typeof window === "undefined") return false;
+  if (document.documentElement.getAttribute("data-motion") === "reduced") return true;
+  if (document.querySelector('[data-motion="reduced"]') !== null) return true;
+  return window.matchMedia?.(reducedMotionQuery).matches ?? false;
+}
+
 function ReviewTopBar({ taskId, ...props }: LiveTopBarProps & { taskId: string }) {
-  const review = liveReview(useReviewSession(taskId, props.slideId));
-  return <TopBar {...props} review={review} />;
+  const session = useReviewSession(taskId, props.slideId);
+  const review = liveReview(session);
+  return <TopBar {...props} review={review} opinionReady={session.opinion !== undefined} />;
 }
 
 export function LiveTopBar(props: LiveTopBarProps) {
   return props.task?.kind === "review" ? (
     <ReviewTopBar {...props} taskId={props.task.id} />
   ) : (
-    <TopBar {...props} review={undefined} />
+    <TopBar {...props} review={undefined} opinionReady={false} />
   );
 }
 
@@ -186,7 +197,8 @@ function TopBar({
   resultSetId,
   shownSetIds,
   review,
-}: LiveTopBarProps & { review: LiveReview | undefined }) {
+  opinionReady,
+}: LiveTopBarProps & { review: LiveReview | undefined; opinionReady: boolean }) {
   const { t } = useLingui();
   const navigate = useNavigate();
   const choiceLabels: Record<ModeChoice, string> = {
@@ -235,6 +247,35 @@ function TopBar({
   };
   const backLabel = backLabels[back.kind];
   useSlideStepKeys(list, slideId, onOpenSlide);
+  const openCount = review?.split.open;
+  const [halo, setHalo] = useState(false);
+  const seenOpen = useRef<{ slideId: string; open: number | undefined; played: boolean }>({
+    slideId,
+    open: undefined,
+    played: false,
+  });
+  useEffect(() => {
+    const previous = seenOpen.current;
+    if (previous.slideId !== slideId) {
+      seenOpen.current = { slideId, open: openCount, played: false };
+      setHalo(false);
+      return;
+    }
+    if (openCount === undefined) return;
+    const droppedToZero =
+      previous.open !== undefined &&
+      previous.open > 0 &&
+      openCount === 0 &&
+      !submitState?.submitted;
+    const alreadyPlayed = previous.played;
+    seenOpen.current = { slideId, open: openCount, played: alreadyPlayed || droppedToZero };
+    if (droppedToZero && !alreadyPlayed && !prefersReducedMotion()) {
+      setHalo(true);
+    }
+  }, [slideId, openCount, submitState?.submitted]);
+  const directSending = submitState?.sending === true && submitState.dialogOpen !== true;
+  const directFailed =
+    submitState?.failed === true && submitState.dialogOpen !== true && !directSending;
   return (
     <header
       data-testid="live-top-bar"
@@ -340,7 +381,7 @@ function TopBar({
         inTask={task !== undefined}
         iconWhenNarrow
       />
-      {onSubmit && reviewTask && submitState?.failed && !submitState.sending ? (
+      {onSubmit && reviewTask && directFailed ? (
         <span
           role="alert"
           data-testid="top-submit-failed"
@@ -354,21 +395,26 @@ function TopBar({
           variant="primary"
           data-testid="top-submit"
           data-submitted={submitState?.submitted === true}
+          className={halo ? "pf-submit-halo" : undefined}
+          onAnimationEnd={() => setHalo(false)}
           {...(guided ? { size: "lg" as const } : {})}
           disabled={
-            review === undefined || review.submitReason !== undefined || submitState?.submitted
+            review === undefined ||
+            !opinionReady ||
+            review.submitReason !== undefined ||
+            submitState?.submitted
           }
-          busy={submitState?.sending === true}
+          busy={directSending}
           title={
-            review === undefined
+            review === undefined || !opinionReady
               ? t`Opening the objects of this slide`
               : (review.submitReason ?? t`Send your decisions and answers on this slide`)
           }
           onClick={onSubmit}
         >
-          {submitState?.sending ? (
+          {directSending ? (
             <Trans>Submitting</Trans>
-          ) : submitState?.failed && !submitState.submitted ? (
+          ) : directFailed && !submitState?.submitted ? (
             <Trans>Try again</Trans>
           ) : (
             <Trans>Submit</Trans>

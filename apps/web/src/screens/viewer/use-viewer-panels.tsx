@@ -4,13 +4,13 @@ import { Button } from "@parfocal/ui/components/button";
 import { FindingsPanel } from "@parfocal/ui/components/findings-panel";
 import { InspectorPanel } from "@parfocal/ui/components/inspector-panel";
 import { ModelWarningsBlock } from "@parfocal/ui/components/model-warnings";
-import { SlideDoneCard } from "@parfocal/ui/components/slide-done-card";
 import { ViewPicker } from "@parfocal/ui/components/visualize";
 import { Zone } from "@parfocal/ui/components/zone";
 import { inspectorCounts } from "@parfocal/ui/lib/inspector-tabs";
 import { scanSummary } from "@parfocal/ui/lib/systematic-scan";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { useSelectionSync } from "../../popout/popout-channel.ts";
+import { SlideSubmitDialog } from "../../viewer/stage-opinion.tsx";
 import { reviewTyper } from "../review/ai-wording.ts";
 import { cardText } from "../review/decision-style.ts";
 import { DisplayTab } from "../review/display-tab.tsx";
@@ -88,7 +88,6 @@ export function useViewerPanels(
     decide,
     decidedObject,
     display,
-    doneBlockers,
     everyZone,
     extraLocks,
     failed,
@@ -114,6 +113,7 @@ export function useViewerPanels(
     openRegions,
     openZoneCells,
     openZoneId,
+    opinion,
     othersOn,
     pathOfObject,
     person,
@@ -152,12 +152,12 @@ export function useViewerPanels(
     stillView,
     style,
     submit,
+    submitReview,
     tab,
     taskCodeOrThe,
     taskCodeOrThis,
     taskSetId,
     tellMe,
-    threadsWarning,
     tileOf,
     trackRecord,
     typer,
@@ -165,6 +165,11 @@ export function useViewerPanels(
     view,
     zones,
   } = model;
+  const [submitDialogOpen, setSubmitDialogOpen] = useState(setup.submitFail);
+  const openSubmitDialog = () => {
+    if (questions.length > 0) setSubmitDialogOpen(true);
+    else submit();
+  };
   const objectsBody: ReactNode =
     running && progress ? (
       <RunningObjects progress={progress} objects={objects} />
@@ -344,8 +349,8 @@ export function useViewerPanels(
       <Trans>Go to {firstOpen}, the first open object</Trans>
     </Button>
   ) : (
-    <Button variant="primary" className="w-full" onClick={() => onSearch({ tab: "opinion" })}>
-      <Trans>All decided. Open the Slide done card</Trans>
+    <Button variant="primary" className="w-full" onClick={openSubmitDialog}>
+      <Trans>All decided. Submit this slide</Trans>
     </Button>
   );
 
@@ -495,20 +500,18 @@ export function useViewerPanels(
     />
   );
 
-  const opinionBody = (
-    <SlideDoneCard
-      panel
-      className="min-h-full"
+  const submitDialog = (
+    <SlideSubmitDialog
+      open={submitDialogOpen}
       slideNumber={session.neighbours?.position ?? 1}
       counts={{ ...counts, added: added.length }}
       questions={questions}
-      blockers={doneBlockers}
-      submitLabel={failed ? t`Try again` : t`Submit`}
-      failed={failed}
-      warning={threadsWarning}
-      {...(readOnly ? { lockedReason: t`Signed off. Changes need an amendment.` } : {})}
-      onSubmit={submit}
+      answers={opinion}
       onAnswerChange={changeOpinion}
+      busy={submitReview.isPending}
+      failed={failed}
+      onSubmit={submit}
+      onClose={() => setSubmitDialogOpen(false)}
     />
   );
 
@@ -566,7 +569,7 @@ export function useViewerPanels(
             ? t`${counts.open} object${counts.open === 1 ? " is" : "s are"} still open.`
             : undefined
       }
-      onSubmit={() => onSearch({ tab: "opinion" })}
+      onSubmit={openSubmitDialog}
     />
   );
 
@@ -574,7 +577,6 @@ export function useViewerPanels(
     objects: running ? (progress?.found.length ?? 0) : counts.total,
     resultSets: slideSets.length + 1,
     threads: nothing ? [] : session.threads,
-    questions: questions.map((question) => ({ answered: Boolean(question.answer) })),
   });
   useSelectionSync({
     tab: search.tab,
@@ -595,7 +597,6 @@ export function useViewerPanels(
         objects: { body: objectsBody, foot: objectsFoot },
         display: { body: displayBody },
         comments: { body: commentsBody },
-        opinion: { body: opinionBody },
       }}
       staging={
         nothing
@@ -608,12 +609,12 @@ export function useViewerPanels(
               roleOf: running ? undefined : areaRole,
               onGoTo: areaNav.goTo,
               onStart: areaNav.goTo,
-              onSubmit: () => onSearch({ tab: "opinion" }),
+              onSubmit: openSubmitDialog,
               scan: noTumor ? scanSummary(overviewTissue, scan) : null,
               onScan: scanStep,
             }
       }
     />
   );
-  return { banner, canvasNotice, whole, tileHint, topBar, tabCounts, inspector };
+  return { banner, canvasNotice, whole, tileHint, topBar, tabCounts, inspector, submitDialog };
 }

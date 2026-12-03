@@ -14,7 +14,6 @@ import { DecisionButtons } from "@parfocal/ui/components/decision-buttons";
 import { Icon } from "@parfocal/ui/components/icon";
 import { Keycap } from "@parfocal/ui/components/keycap";
 import { SidePanel } from "@parfocal/ui/components/side-panel";
-import { SlideDoneCard } from "@parfocal/ui/components/slide-done-card";
 import {
   type AreaCall,
   type AreaCount,
@@ -25,7 +24,6 @@ import {
   leadAreaId,
   pickCall,
   roleText,
-  unsureAreaIds,
 } from "@parfocal/ui/lib/area-call";
 import { useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
@@ -36,6 +34,7 @@ import { ConnectionBanner } from "../../shell/connection-banner.tsx";
 import { useLabDecisionCutoff, useResolvedSettings } from "../../shell/resolved-settings.ts";
 import { showUndoToast } from "../../shell/undo-toasts.tsx";
 import { useCellTiming, useTaskRun } from "../../telemetry/use-task-timing.ts";
+import { SlideSubmitDialog, StageGuidedReadyCard } from "../../viewer/stage-opinion.tsx";
 import { engineBehindStill, noResultsOn, useStillBackdrop } from "../../viewer/still-backdrop.tsx";
 import { useStillObjects } from "../../viewer/use-still-objects.ts";
 import { markTried } from "../home/getting-started.ts";
@@ -60,12 +59,7 @@ import {
 } from "./decision-style.ts";
 import { disagreeOptions, reasonDraft } from "./disagree-reasons.ts";
 import { type DisplayLock, DisplayTab, displaySettings, withOverrides } from "./display-tab.tsx";
-import {
-  openBlockers,
-  opinionQuestions,
-  questionBlockers,
-  unsureBlockers,
-} from "./guided-blockers.ts";
+import { opinionQuestions } from "./guided-blockers.ts";
 import { coachShown, useGuidedCoach } from "./guided-coach.ts";
 import { orderObjects, zoomedCamera } from "./guided-drive.ts";
 import { GuidedFormBack } from "./guided-form-back.tsx";
@@ -106,7 +100,7 @@ import type { ReviewSession } from "./review-data.ts";
 import { type Answer, type Answers, answerOf, baseAnswers, countAnswers } from "./review-state.ts";
 import { ReviewTop } from "./review-top.tsx";
 import { type Camera, homeCamera, SlideStill, type StillView } from "./slide-still.tsx";
-import { ThreadsTab, useOpenThreadsWarning } from "./threads-tab.tsx";
+import { ThreadsTab } from "./threads-tab.tsx";
 import { useDecisionSaves, withoutAnswers } from "./use-decision-saves.ts";
 import { useDisplayChoice, useShiftPresetKeys } from "./use-display-choice.ts";
 import { useOpinionDraft } from "./use-opinion-draft.ts";
@@ -162,7 +156,6 @@ function GuidedBody({
   const reopenReview = useReopenSlideReview();
   const [reopened, setReopened] = useState(false);
   const submitted = submittedAtOpen && !reopened;
-  const threadsWarning = useOpenThreadsWarning(session.taskId, session.slideId);
   const style = setup.style ? { ...session.style, kind: setup.style } : session.style;
   const decisions = useDecisionSaves(session, style);
   const extraLocks: DisplayLock[] = setup.confidenceLock
@@ -256,6 +249,7 @@ function GuidedBody({
   );
   const { answers: opinion, change: changeOpinion } = useOpinionDraft(session, setup.dropAnswers);
   const [failed, setFailed] = useState(setup.submitFail);
+  const [submitDialogOpen, setSubmitDialogOpen] = useState(setup.submitDialog);
   const coach = useGuidedCoach(scene === undefined && objectId === undefined);
   const coachOn = coachShown(
     setup.coach || coach.open,
@@ -674,21 +668,16 @@ function GuidedBody({
           other: "# objects are still open.",
         })
       : undefined;
-  const openRegions = regions.filter((region) => !answer(region.object));
-  const blockers = openBlockers(openRegions, openCells.length, jump);
   const questions = opinionQuestions(session, opinion, setup.dropAnswers);
-  const unsureAreas = session.nodeStaging ? unsureBlockers(unsureAreaIds(regionAreas), jump) : [];
-  const doneBlockers = counts.open ? blockers : questionBlockers(questions, opinion);
-  const nextLabel = !session.neighbours
-    ? "Submit"
-    : session.neighbours.next === null
-      ? "Submit and finish the task"
-      : `Submit and open slide ${session.neighbours.position + 1}`;
   const lockedReason = behind
     ? "Submitted. Your review can be changed until sign-off."
     : submitted
       ? "You submitted this slide. Reopen your review to change it."
       : undefined;
+  const openSubmitDialog = () => {
+    if (questions.length > 0) setSubmitDialogOpen(true);
+    else submit();
+  };
 
   const authorOfNotes = person(session.meId);
   const kept = answer(currentId);
@@ -798,19 +787,11 @@ function GuidedBody({
           onJump={jump}
         />
       ) : null}
-      <SlideDoneCard
-        className="min-h-full"
-        slideNumber={session.neighbours?.position ?? 1}
-        counts={{ ...counts, added: session.added.length }}
-        questions={questions}
-        blockers={doneBlockers}
-        unsure={unsureAreas}
-        submitLabel={nextLabel}
-        {...(lockedReason ? { lockedReason } : {})}
-        failed={failed}
-        warning={threadsWarning}
-        onSubmit={submit}
-        onAnswerChange={changeOpinion}
+      <StageGuidedReadyCard
+        session={session}
+        onOpenSubmit={lockedReason ? undefined : openSubmitDialog}
+        submitted={submitted}
+        sending={submitReview.isPending}
       />
     </div>
   ) : current ? (
@@ -983,11 +964,7 @@ function GuidedBody({
         onWholeSlide={() => setWhole(true)}
         nothingToDecide={noResults}
         submitReason={noResults ? "Nothing to decide on this slide" : submitReason}
-        onSubmit={() => {
-          setShowDone(true);
-          setWhole(true);
-          onTabChange("review");
-        }}
+        onSubmit={openSubmitDialog}
       />
       {banner}
       <div data-vt-target="" className="flex min-h-0 flex-1">
@@ -1188,6 +1165,18 @@ function GuidedBody({
           }
           return result.status;
         }}
+      />
+      <SlideSubmitDialog
+        open={submitDialogOpen}
+        slideNumber={session.neighbours?.position ?? 1}
+        counts={{ ...counts, added: session.added.length }}
+        questions={questions}
+        answers={opinion}
+        onAnswerChange={changeOpinion}
+        busy={submitReview.isPending}
+        failed={failed}
+        onSubmit={submit}
+        onClose={() => setSubmitDialogOpen(false)}
       />
     </main>
   );

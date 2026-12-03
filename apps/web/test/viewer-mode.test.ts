@@ -32,7 +32,6 @@ const noTask: ModeFacts = {
 const facts: PanelFacts = {
   taskKind: "review",
   hasResults: true,
-  opinionQuestions: 3,
   comments: 0,
 };
 
@@ -212,7 +211,7 @@ const rows: readonly {
     mode: "review",
     access: editAccess,
     facts,
-    tabs: ["objects", "display", "comments", "opinion"],
+    tabs: ["objects", "display", "comments"],
     first: "objects",
     submit: true,
     draw: false,
@@ -234,7 +233,7 @@ const rows: readonly {
     mode: "cells",
     access: editAccess,
     facts,
-    tabs: ["objects", "display", "comments", "opinion"],
+    tabs: ["objects", "display", "comments"],
     first: "objects",
     submit: true,
     draw: false,
@@ -256,17 +255,6 @@ const rows: readonly {
     mode: "review",
     access: readOnly("signed-off"),
     facts,
-    tabs: ["objects", "display", "comments", "opinion"],
-    first: "objects",
-    submit: false,
-    draw: false,
-    tools: ["select", "hand", "ruler"],
-  },
-  {
-    name: "review task, signed off, no opinion asked",
-    mode: "review",
-    access: readOnly("signed-off"),
-    facts: { ...facts, opinionQuestions: 0 },
     tabs: ["objects", "display", "comments"],
     first: "objects",
     submit: false,
@@ -278,7 +266,7 @@ const rows: readonly {
     mode: "review",
     access: readOnly("withdrawn"),
     facts,
-    tabs: ["objects", "display", "opinion"],
+    tabs: ["objects", "display"],
     first: "objects",
     submit: false,
     draw: false,
@@ -356,7 +344,6 @@ test("tool keys follow the rail, so they are off in guided, focus and the object
 
 test("a tab the table does not show falls back to the first tab", () => {
   const panel = viewerPanelOf("review", readOnly("not-assigned"), facts);
-  assert.equal(panelTabOf(panel, "opinion"), "objects");
   assert.equal(panelTabOf(panel, "comments"), "objects");
   assert.equal(panelTabOf(panel, "display"), "display");
   assert.equal(panelTabOf(panel, undefined), "objects");

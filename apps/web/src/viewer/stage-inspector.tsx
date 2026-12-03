@@ -24,7 +24,6 @@ type StageInspectorProps = {
   panning: boolean;
   counts: StageTabCounts;
   comments: ReactNode;
-  opinion: ReactNode;
   onSlot: (section: InspectorSection, node: HTMLElement | null) => void;
 };
 
@@ -35,7 +34,6 @@ export type StageInspectorLink = {
   readonly onTab: (tab: ViewerTab) => void;
   readonly counts?: StageTabCounts;
   readonly comments: ReactNode;
-  readonly opinion: ReactNode;
   readonly focus?: ThreadFocusRequest | null;
   readonly extras?: (session: StageSession) => ReactNode;
 };
@@ -68,7 +66,6 @@ export function StageInspector({
   panning,
   counts,
   comments,
-  opinion,
   onSlot,
 }: StageInspectorProps) {
   const { t } = useLingui();
@@ -89,7 +86,6 @@ export function StageInspector({
     objects: guided ? t`Review` : t`Objects`,
     display: t`Display`,
     comments: t`Comments`,
-    opinion: t`Opinion`,
   };
   const objectsTab = {
     value: "objects",
@@ -109,12 +105,10 @@ export function StageInspector({
     ...(counts.comments ? { count: counts.comments } : {}),
     body: comments,
   };
-  const opinionTab = { value: "opinion", label: labels.opinion, body: opinion };
   const byValue = {
     objects: objectsTab,
     display: displayTab,
     comments: commentsTab,
-    opinion: opinionTab,
   };
   return (
     <InspectorDock

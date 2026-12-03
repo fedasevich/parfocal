@@ -244,17 +244,10 @@ export const moreChapters: TourChapter[] = [
         advance: next,
       },
       {
-        route: reviewSlide("mode=review&tab=opinion"),
-        anchor: "#stage-opinion|#slide-stage",
-        role: "reviewer-a",
-        text: msg`The opinion form asks the questions the task set, one answer per slide. It sits next to the objects in the full viewer.`,
-        advance: next,
-      },
-      {
         route: reviewSlide("mode=review"),
         anchor: "#top-submit|#live-top-bar",
         role: "reviewer-a",
-        text: msg`Submit the slide sends your decisions. Once every reviewer submitted, the disagreements reach the queue.`,
+        text: msg`Submit lights up once every object is decided. Pressing it asks the slide's opinion questions in a dialog and sends your decisions when you confirm.`,
         advance: next,
       },
       {

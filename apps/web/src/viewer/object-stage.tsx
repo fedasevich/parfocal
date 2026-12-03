@@ -137,7 +137,6 @@ export function ObjectStage({
     tabs: [],
     onTab: () => {},
     comments: null,
-    opinion: null,
     extras: (session) => (
       <ObjectFrame
         engine={session.engine}

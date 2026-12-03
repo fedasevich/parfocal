@@ -57,11 +57,19 @@ const picker = (page: Page) => page.getByTestId("slide-picker");
 const card = (page: Page) => page.getByTestId("object-foot");
 const acceptableQuestion = "Is the AI result acceptable for this slide?";
 
-async function answerOpinionIfAsked(page: Page) {
-  await page.getByTestId("stage-inspector").getByRole("tab", { name: "Opinion" }).click();
-  const asked = page.getByRole("radiogroup", { name: acceptableQuestion });
-  await expect(asked.or(page.getByText("No opinion asked")).first()).toBeVisible();
+async function submitInDialog(page: Page) {
+  const submit = page.getByTestId("top-submit");
+  await expect(submit).toBeEnabled({ timeout: 15_000 });
+  await submit.click();
+  const dialog = page.getByTestId("submit-dialog");
+  const done = page.getByTestId("study-task-done");
+  await expect(dialog.or(done).first()).toBeVisible({ timeout: 15_000 });
+  if (!(await dialog.isVisible())) return;
+  const asked = dialog.getByRole("radiogroup", { name: acceptableQuestion });
   if ((await asked.count()) > 0) await asked.getByRole("radio", { name: "4" }).click();
+  const confirm = dialog.getByTestId("dialog-submit");
+  await expect(confirm).toBeEnabled();
+  await confirm.click();
 }
 
 const corners = [
@@ -170,10 +178,7 @@ const steps: ((page: Page, places: WalkPlaces) => Promise<void>)[] = [
   },
   async (page) => {
     await stageReady(page);
-    await answerOpinionIfAsked(page);
-    const submit = page.getByTestId("top-submit");
-    await expect(submit).toBeEnabled({ timeout: 15_000 });
-    await submit.click();
+    await submitInDialog(page);
     await finish(page, "auto");
   },
   async (page) => {

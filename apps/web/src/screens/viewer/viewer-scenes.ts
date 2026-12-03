@@ -1,7 +1,7 @@
 import type { Count } from "../review/decision-style.ts";
 import type { SceneOf } from "../scenes.ts";
 
-export const viewerTabs = ["objects", "display", "comments", "opinion"] as const;
+export const viewerTabs = ["objects", "display", "comments"] as const;
 
 export type ViewerTab = (typeof viewerTabs)[number];
 
@@ -89,7 +89,7 @@ const scenes: Record<ViewerScene, Partial<ViewerSetup>> = {
   running: {},
   loading: { tiles: "loading", tileHint: "loading" },
   unloaded: { tiles: "unloaded", tileHint: "unloaded" },
-  submitfail: { tab: "opinion", submitFail: true },
+  submitfail: { tab: "objects", submitFail: true },
   connlost: { connLost: true, object: "T5" },
   slidefail: { issue: "slidefail", object: "T5" },
   noresults: { issue: "noresults" },

@@ -13,6 +13,7 @@ export type GuidedSetup = {
   tab: GuidedTab;
   stage: "empty" | "review" | "done";
   done: boolean;
+  submitDialog: boolean;
   disagreeOpen: boolean;
   style: StyleKind | null;
   issue: GuidedIssue | null;
@@ -37,6 +38,7 @@ const base: GuidedSetup = {
   tab: "review",
   stage: "review",
   done: false,
+  submitDialog: false,
   disagreeOpen: false,
   style: null,
   issue: null,
@@ -74,8 +76,8 @@ const scenes: Record<GuidedScene, Partial<GuidedSetup>> = {
   preset: { focus: "T2", tab: "display", preset: "Dots, no IDs" },
   done: { stage: "done", done: true },
   skipped: { done: true, showSkipped: true },
-  required: { stage: "done", done: true, dropAnswers: ["acceptable"] },
-  submitfail: { stage: "done", done: true, submitFail: true },
+  required: { stage: "done", done: true, submitDialog: true, dropAnswers: ["acceptable"] },
+  submitfail: { stage: "done", done: true, submitDialog: true, submitFail: true },
   connlost: {
     connLost: true,
     pending: "unsure",

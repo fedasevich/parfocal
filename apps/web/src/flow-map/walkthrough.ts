@@ -134,7 +134,7 @@ export const chapters: Chapter[] = [
     title: "Review",
     who: "LM",
     shows:
-      "My work, guided review, agree and disagree with a reason, a comment, the cells panel, the Slide done card with a blocker, the fix, Submit and the next slide",
+      "My work, guided review, agree and disagree with a reason, a comment, the cells panel, the Submit dialog with a required question, Submit and the next slide",
     steps: [
       { screen: "worklist", scene: "review", text: "My work opens with one Continue button." },
       {
@@ -171,7 +171,7 @@ export const chapters: Chapter[] = [
       {
         screen: "guided",
         scene: "required",
-        text: "The Slide done card lists what blocks the submit: T3 is still open and one question is not answered. Go to T3.",
+        text: "Submit opens the opinion dialog once every object is decided, and blocks until the required question is answered.",
       },
       {
         screen: "guided",
@@ -181,7 +181,7 @@ export const chapters: Chapter[] = [
       {
         screen: "guided",
         scene: "done",
-        text: "One question is required. How acceptable is the AI result? Pick 4, which is good. Step 5 means sign as is.",
+        text: "Press Submit to open the opinion dialog. One question is required: how acceptable is the AI result? Pick 4, which is good. Step 5 means sign as is.",
       },
       {
         screen: "guided",
@@ -191,7 +191,7 @@ export const chapters: Chapter[] = [
       {
         screen: "guided",
         scene: "done",
-        text: "Nothing blocks the submit now. Submit, and the next slide is ready.",
+        text: "Nothing blocks the submit now. Confirm Submit in the dialog, and the next slide is ready.",
       },
       {
         screen: "next",

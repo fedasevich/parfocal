@@ -61,7 +61,7 @@ type AnnotateViewProps = {
   scene: SceneOf<"annotate">;
   initialTool?: "smart" | undefined;
   onScene: (scene: SceneOf<"annotate">) => void;
-  onLeave: (tab: "objects" | "comments" | "opinion") => void;
+  onLeave: (tab: "objects" | "comments") => void;
 };
 
 export function AnnotateView({ tools, scene, initialTool, onScene, onLeave }: AnnotateViewProps) {
@@ -212,7 +212,6 @@ export function AnnotateView({ tools, scene, initialTool, onScene, onLeave }: An
         { value: "objects", label: "Objects", count: counts.total, body: null },
         { value: "display", label: "Display", count: orderedRows.length, body: layersBody },
         { value: "comments", label: "Comments", count: session.threads.length, body: null },
-        { value: "opinion", label: "Opinion", body: null },
       ]}
     >
       <SlideStill

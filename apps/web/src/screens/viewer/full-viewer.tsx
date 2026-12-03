@@ -166,6 +166,7 @@ function ViewerBody(props: BodyProps) {
     stillView,
     style,
     styleOfObject,
+    submitDialog,
     tab,
     tabCounts,
     tileHint,
@@ -516,6 +517,7 @@ function ViewerBody(props: BodyProps) {
           return result.status;
         }}
       />
+      {submitDialog}
     </>
   );
 }

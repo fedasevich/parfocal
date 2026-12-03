@@ -1,15 +1,30 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useSubmitSlideReview } from "@parfocal/api-client";
-import { InlineState } from "@parfocal/ui/components/banner";
-import type { Blocker } from "@parfocal/ui/components/before-you-list";
-import { SlideDoneCard, type SlideDoneCounts } from "@parfocal/ui/components/slide-done-card";
-import { useState } from "react";
+import { InlineError } from "@parfocal/ui/components/banner";
+import { Button } from "@parfocal/ui/components/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@parfocal/ui/components/dialog";
+import { Icon } from "@parfocal/ui/components/icon";
+import {
+  doneLine,
+  type OpinionQuestion,
+  QuestionControl,
+  type SlideDoneCounts,
+} from "@parfocal/ui/components/slide-done-card";
+import { cn } from "@parfocal/ui/lib/utils";
+import { useQueryClient } from "@tanstack/react-query";
+import { type KeyboardEvent, useRef, useState } from "react";
 import type { Count } from "../screens/review/decision-style.ts";
-import { opinionQuestions, questionBlockers } from "../screens/review/guided-blockers.ts";
-import { type ReviewSession, useReviewSession } from "../screens/review/review-data.ts";
-import { pendingOrder } from "../screens/review/review-order-state.ts";
-import { ReviewOrderOpinionNotice } from "../screens/review/review-order-state.tsx";
-import { useOpinionDraft } from "../screens/review/use-opinion-draft.ts";
+import { opinionQuestions } from "../screens/review/guided-blockers.ts";
+import type { ReviewSession } from "../screens/review/review-data.ts";
+import { decisionQueueFor } from "../screens/review/use-decision-queue.ts";
+import { opinionQueueFor, useOpinionDraft } from "../screens/review/use-opinion-draft.ts";
 
 export type PendingDecisions = ReadonlyMap<string, Count>;
 
@@ -26,136 +41,404 @@ export function slideDoneCounts(
   return { ...counts, added: session.added.length };
 }
 
-type OpinionProps = {
-  taskId: string;
-  slideId: string;
-  readOnly?: string | undefined;
-  onObjects: (object?: string) => void;
-  pending?: PendingDecisions;
-};
-
 export type SlideSubmit = {
-  submit: () => void;
+  request: () => void;
+  confirm: () => void;
+  close: () => void;
+  dialogOpen: boolean;
   sending: boolean;
   failed: boolean;
   submitted: boolean;
   dismiss: () => void;
 };
 
-export function useSlideSubmit(taskId: string | null, slideId: string): SlideSubmit {
+export function useSlideSubmit(
+  taskId: string | null,
+  slideId: string,
+  hasQuestions: boolean | undefined,
+): SlideSubmit {
+  const queryClient = useQueryClient();
   const submitReview = useSubmitSlideReview();
+  const [dialogSlide, setDialogSlide] = useState<string | null>(null);
   const [submittedSlide, setSubmittedSlide] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
+  const [failedSlide, setFailedSlide] = useState<string | null>(null);
   if (submittedSlide !== null && submittedSlide !== slideId) setSubmittedSlide(null);
+  if (dialogSlide !== null && dialogSlide !== slideId) setDialogSlide(null);
+  if (failedSlide !== null && failedSlide !== slideId) setFailedSlide(null);
   const submitted = submittedSlide === slideId;
-  const submit = () => {
-    if (taskId === null || submitReview.isPending || submitted) return;
-    submitReview.mutate({ taskId, slideId }, { onSuccess: () => setSubmittedSlide(slideId) });
+  const dialogOpen = dialogSlide === slideId;
+  const failed = failedSlide === slideId;
+  const runSubmit = async () => {
+    if (taskId === null || sending || submitted) return;
+    setSending(true);
+    setFailedSlide(null);
+    try {
+      const decisionsSaved = await decisionQueueFor(queryClient, taskId, slideId).whenDrained();
+      const opinionSaved = await opinionQueueFor(queryClient, taskId, slideId).flush();
+      if (!decisionsSaved || !opinionSaved) {
+        setFailedSlide(slideId);
+        return;
+      }
+      await submitReview.mutateAsync({ taskId, slideId });
+      setSubmittedSlide(slideId);
+      setDialogSlide(null);
+    } catch {
+      setFailedSlide(slideId);
+    } finally {
+      setSending(false);
+    }
+  };
+  const request = () => {
+    if (taskId === null || sending || submitted || hasQuestions === undefined) return;
+    setFailedSlide(null);
+    if (hasQuestions) setDialogSlide(slideId);
+    else void runSubmit();
+  };
+  const close = () => {
+    if (sending) return;
+    setFailedSlide(null);
+    setDialogSlide(null);
   };
   return {
-    submit,
-    sending: submitReview.isPending,
-    failed: submitReview.isError,
+    request,
+    confirm: () => void runSubmit(),
+    close,
+    dialogOpen,
+    sending,
+    failed,
     submitted,
     dismiss: () => setSubmittedSlide(null),
   };
 }
 
-export function ReviewOpinion({ taskId, slideId, readOnly, onObjects, pending }: OpinionProps) {
-  const session = useReviewSession(taskId, slideId);
-  const draft = useOpinionDraft(session);
+function scaleTargetFor(
+  questions: readonly OpinionQuestion[],
+  answers: Record<string, string>,
+  target: HTMLElement | null,
+): OpinionQuestion | undefined {
+  const hostId = target?.closest<HTMLElement>("[data-question]")?.dataset["question"];
+  if (hostId !== undefined) {
+    const inside = questions.find((item) => item.id === hostId && item.kind === "scale");
+    if (inside !== undefined) return inside;
+  }
   return (
-    <OpinionForm
-      session={session}
-      draft={draft}
-      readOnly={readOnly}
-      onObjects={onObjects}
-      {...(pending ? { pending } : {})}
-    />
+    questions.find((item) => item.kind === "scale" && item.required && !answers[item.id]) ??
+    questions.find((item) => item.kind === "scale")
   );
 }
 
-export function OpinionForm({
+const isTextField = (target: HTMLElement | null) =>
+  target instanceof HTMLTextAreaElement || target instanceof HTMLInputElement;
+
+export type SlideSubmitDialogProps = {
+  open: boolean;
+  slideNumber: number;
+  counts: SlideDoneCounts;
+  questions: readonly OpinionQuestion[];
+  answers: Record<string, string>;
+  onAnswerChange: (id: string, value: string) => void;
+  busy: boolean;
+  failed: boolean;
+  onSubmit: () => void;
+  onClose: () => void;
+  returnFocus?: boolean;
+};
+
+export function SlideSubmitDialog({
+  open,
+  slideNumber,
+  counts,
+  questions,
+  answers,
+  onAnswerChange,
+  busy,
+  failed,
+  onSubmit,
+  onClose,
+  returnFocus = true,
+}: SlideSubmitDialogProps) {
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const submitRef = useRef<HTMLButtonElement>(null);
+  const canSubmit = questions.every(
+    (question) => !question.required || Boolean(answers[question.id]),
+  );
+
+  const initialFocus = () => {
+    const missing = questions.find((question) => question.required && !answers[question.id]);
+    if (missing !== undefined) {
+      const container = bodyRef.current?.querySelector<HTMLElement>(
+        `[data-question="${CSS.escape(missing.id)}"]`,
+      );
+      const control = container?.querySelector<HTMLElement>(
+        '[role="radio"], button, textarea, input',
+      );
+      if (control) return control;
+    }
+    if (submitRef.current && !submitRef.current.disabled) return submitRef.current;
+    return true;
+  };
+
+  const finalFocus = () => {
+    if (!returnFocus) return false;
+    return document.querySelector<HTMLElement>('[data-testid="top-submit"]') ?? true;
+  };
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.nativeEvent.isComposing) return;
+    if (busy) {
+      if (event.key === "Escape" || event.key === "Enter" || /^[0-9]$/.test(event.key)) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      return;
+    }
+    const target = event.target instanceof HTMLElement ? event.target : null;
+    const inText = isTextField(target);
+    if (!inText && !event.metaKey && !event.ctrlKey && !event.altKey && /^[0-9]$/.test(event.key)) {
+      const scaleQuestion = scaleTargetFor(questions, answers, target);
+      if (scaleQuestion !== undefined) {
+        const min = scaleQuestion.scale?.min ?? 1;
+        const max = scaleQuestion.scale?.max ?? 5;
+        const value = Number(event.key);
+        if (value >= min && value <= max) {
+          event.preventDefault();
+          event.stopPropagation();
+          onAnswerChange(scaleQuestion.id, String(value));
+        }
+      }
+      return;
+    }
+    if (event.key === "Enter" && !event.altKey && !event.shiftKey) {
+      if (inText) {
+        if ((event.metaKey || event.ctrlKey) && canSubmit) {
+          event.preventDefault();
+          event.stopPropagation();
+          onSubmit();
+        }
+        return;
+      }
+      if (target?.closest('[data-testid="dialog-cancel"], [data-slot="dialog-close"]')) return;
+      if (canSubmit) {
+        event.preventDefault();
+        event.stopPropagation();
+        onSubmit();
+      }
+    }
+  };
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next && !busy) onClose();
+      }}
+    >
+      <DialogContent
+        data-testid="submit-dialog"
+        className="sm:max-w-md"
+        showCloseButton={!busy}
+        initialFocus={initialFocus}
+        finalFocus={finalFocus}
+        onKeyDown={handleKeyDown}
+      >
+        <DialogHeader>
+          <DialogTitle>
+            <Trans>Submit slide {slideNumber}</Trans>
+          </DialogTitle>
+          <DialogDescription data-slot="form-purpose">
+            <Trans>
+              Tell the researcher how good the AI result is on this slide. Answers save as you go.
+              Submit sends them with your decisions.
+            </Trans>
+          </DialogDescription>
+          <p data-slot="submit-dialog-counts" className="m-0 text-caption text-fg-dim">
+            {doneLine(counts)}
+          </p>
+        </DialogHeader>
+        <div ref={bodyRef} className="grid gap-5">
+          {questions.map((question) => (
+            <div
+              key={question.id}
+              data-question={question.id}
+              data-required={question.required || undefined}
+              className="grid gap-2"
+            >
+              <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                <span className="text-body font-medium text-fg">{question.question}</span>
+                {question.required ? (
+                  <span
+                    data-slot="required-mark"
+                    className="shrink-0 text-caption font-semibold text-accent"
+                  >
+                    <Trans>Required</Trans>
+                  </span>
+                ) : (
+                  <span data-slot="optional-mark" className="shrink-0 text-caption text-fg-faint">
+                    <Trans>Optional</Trans>
+                  </span>
+                )}
+              </div>
+              <QuestionControl
+                question={question}
+                onAnswerChange={onAnswerChange}
+                disabled={busy}
+              />
+            </div>
+          ))}
+        </div>
+        {failed && !busy ? (
+          <InlineError data-testid="submit-dialog-error">
+            <Trans>The slide was not submitted. Nothing was lost.</Trans>
+          </InlineError>
+        ) : null}
+        <DialogFooter>
+          <Button variant="secondary" data-testid="dialog-cancel" disabled={busy} onClick={onClose}>
+            <Trans>Cancel</Trans>
+          </Button>
+          <Button
+            ref={submitRef}
+            variant="primary"
+            data-testid="dialog-submit"
+            disabled={!canSubmit}
+            busy={busy}
+            onClick={onSubmit}
+          >
+            {busy ? (
+              <Trans>Submitting</Trans>
+            ) : failed ? (
+              <Trans>Try again</Trans>
+            ) : (
+              <Trans>Submit</Trans>
+            )}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+export function LiveSubmitDialog({
   session,
-  draft: { answers, change },
-  readOnly,
-  onObjects,
-  pending = new Map(),
+  submit,
 }: {
   session: ReviewSession;
-  draft: Pick<ReturnType<typeof useOpinionDraft>, "answers" | "change">;
-  readOnly?: string | undefined;
-  onObjects: (object?: string) => void;
-  pending?: PendingDecisions;
+  submit: SlideSubmit;
 }) {
-  const { t } = useLingui();
+  const { answers, change } = useOpinionDraft(session);
   const questions = opinionQuestions(session, answers, []);
-  const counts = slideDoneCounts(session, pending);
-  const undecided = session.objects.filter(
-    (object) => !session.decisions.has(object.object) && !pending.has(object.object),
-  );
-  const openRegions = undecided.filter((object) => object.kind !== "cell");
-  const openCells = undecided.filter((object) => object.kind === "cell");
-  const open: Blocker[] = [
-    ...openRegions.map((object) => ({
-      id: object.object,
-      text: t`${object.object} is still open`,
-      goTo: t`Go to ${object.object}`,
-      onGoTo: () => onObjects(object.object),
-    })),
-    ...(openCells.length > 0
-      ? [
-          {
-            id: "cells",
-            text:
-              openCells.length === 1
-                ? t`1 cell in the sample is still open`
-                : t`${openCells.length} cells in the sample are still open`,
-            goTo: t`Go to the cells`,
-            onGoTo: () => onObjects("cells"),
-          },
-        ]
-      : []),
-  ];
-  const blockers = open.length > 0 ? open : questionBlockers(questions, answers);
-  if (pendingOrder(session.order, session.ready) !== null) return <ReviewOrderOpinionNotice />;
+  const counts = slideDoneCounts(session);
   return (
-    <SlideDoneCard
-      panel
-      formOnly
-      data-testid="stage-opinion"
+    <SlideSubmitDialog
+      open={submit.dialogOpen}
       slideNumber={session.neighbours?.position ?? 1}
       counts={counts}
       questions={questions}
-      blockers={blockers}
-      submitLabel={t`Submit`}
-      readOnly={readOnly}
-      {...(readOnly === undefined ? { onAnswerChange: change } : {})}
+      answers={answers}
+      onAnswerChange={change}
+      busy={submit.sending}
+      failed={submit.failed}
+      onSubmit={submit.confirm}
+      onClose={submit.close}
+      returnFocus={!submit.submitted}
     />
   );
 }
 
-export function StageOpinion({
-  taskId,
-  slideId,
-  reviewTask,
-  readOnly,
-  onObjects,
+export function StageGuidedReadyCard({
+  session,
+  pending = new Map(),
+  onOpenSubmit,
+  submitted = false,
+  sending = false,
 }: {
-  taskId: string | undefined;
-  slideId: string;
-  reviewTask: boolean;
-  readOnly?: string | undefined;
-  onObjects: (object?: string) => void;
+  session: ReviewSession;
+  pending?: PendingDecisions;
+  onOpenSubmit?: (() => void) | undefined;
+  submitted?: boolean;
+  sending?: boolean;
 }) {
-  if (taskId !== undefined && reviewTask)
-    return (
-      <ReviewOpinion taskId={taskId} slideId={slideId} readOnly={readOnly} onObjects={onObjects} />
-    );
+  const counts = slideDoneCounts(session, pending);
+  const slideNumber = session.neighbours?.position ?? 1;
   return (
-    <InlineState data-testid="stage-opinion" icon="info" title={<Trans>No opinion asked</Trans>}>
-      <Trans>
-        The opinion questions belong to a review task. Open this slide from one to answer them.
-      </Trans>
-    </InlineState>
+    <div
+      data-testid="guided-ready-card"
+      className="grid justify-items-start gap-3 rounded-zone border border-line bg-surf-section p-4 text-fg"
+    >
+      <span className="grid size-10 place-items-center rounded-full bg-[color-mix(in_srgb,var(--ok)_16%,transparent)] text-ok">
+        <Icon name="check" size="md" />
+      </span>
+      <div className="grid gap-1">
+        <h2 className="m-0 text-body font-semibold">
+          <Trans>Slide {slideNumber} is ready to submit</Trans>
+        </h2>
+        <p className="m-0 text-body-sm leading-[1.45] text-fg-dim">{doneLine(counts)}</p>
+      </div>
+      {onOpenSubmit === undefined ? null : (
+        <Button
+          variant="primary"
+          size="lg"
+          data-testid="guided-ready-submit"
+          disabled={submitted}
+          busy={sending}
+          onClick={onOpenSubmit}
+        >
+          {submitted ? (
+            <Trans>Submitted</Trans>
+          ) : sending ? (
+            <Trans>Submitting</Trans>
+          ) : (
+            <Trans>Submit slide</Trans>
+          )}
+        </Button>
+      )}
+    </div>
+  );
+}
+
+export function RecordedOpinion({
+  session,
+  readOnly,
+  className,
+}: {
+  session: ReviewSession;
+  readOnly: string;
+  className?: string;
+}) {
+  const { t } = useLingui();
+  const saved = Object.fromEntries(
+    Object.entries(session.opinion?.answers ?? {}).map(([key, value]) => [
+      key,
+      value === true ? "Yes" : value === false ? "No" : String(value),
+    ]),
+  );
+  const questions = opinionQuestions(session, saved, []);
+  if (questions.length === 0) return null;
+  return (
+    <div
+      data-testid="recorded-opinion"
+      data-read-only=""
+      className={cn(
+        "grid gap-4 rounded-zone border border-line bg-surf-section p-3.5 text-fg",
+        className,
+      )}
+    >
+      <h3 className="m-0 text-body-sm font-semibold">
+        <Trans>Slide opinion</Trans>
+      </h3>
+      <div className="grid gap-3">
+        {questions.map((question) => (
+          <div key={question.id} data-question={question.id} className="grid gap-1">
+            <span className="text-body-sm font-medium text-fg">{question.question}</span>
+            <p data-slot="read-only-answer" className="m-0 text-body-sm text-fg-dim">
+              {question.answer ? question.answer : t`No answer`}
+            </p>
+          </div>
+        ))}
+      </div>
+      <p data-slot="read-only-reason" className="m-0 text-caption text-fg-dim">
+        {readOnly}
+      </p>
+    </div>
   );
 }

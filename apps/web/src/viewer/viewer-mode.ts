@@ -91,7 +91,6 @@ export function modeOfWorkspace(workspace: "review" | "annotate", hasTask: boole
 export type PanelFacts = {
   readonly taskKind: TaskKind | undefined;
   readonly hasResults: boolean;
-  readonly opinionQuestions: number | undefined;
   readonly comments: number;
   readonly layout?: StageLayout | undefined;
   readonly openFailed?: boolean | undefined;
@@ -120,13 +119,6 @@ function stageReadOnly(access: ViewerAccess, taskKind: TaskKind | undefined): bo
 
 function commentsAllowed(access: ViewerAccess): boolean {
   return access.kind === "edit" || access.reason === "signed-off";
-}
-
-function opinionShown(mode: ViewerMode, access: ViewerAccess, facts: PanelFacts): boolean {
-  if (mode !== "review" && mode !== "cells") return false;
-  if (access.kind === "edit") return true;
-  if (access.reason === "not-assigned" || access.reason === "no-review-right") return false;
-  return facts.opinionQuestions === undefined || facts.opinionQuestions > 0;
 }
 
 function firstTab(mode: ViewerMode, facts: PanelFacts): ViewerTab {
@@ -158,11 +150,8 @@ export function viewerPanelOf(
   const readOnly = stageReadOnly(access, facts.taskKind);
   const comment = commentsAllowed(access);
   const comments: ViewerTab[] = comment || facts.comments > 0 ? ["comments"] : [];
-  const opinion: ViewerTab[] = opinionShown(mode, access, facts) ? ["opinion"] : [];
   const tabs: ViewerTab[] =
-    mode === "guided"
-      ? ["objects", ...comments, "display"]
-      : ["objects", "display", ...comments, ...opinion];
+    mode === "guided" ? ["objects", ...comments, "display"] : ["objects", "display", ...comments];
   const tools =
     mode === "guided"
       ? []

@@ -56,7 +56,8 @@ test("every Visualize scene opens the Display tab with its view", () => {
   assert.equal(viewerSetup("locked").confidenceLock, "Confidence hidden this round");
   assert.equal(viewerSetup("preset").preset, "Dots, no IDs");
   assert.equal(viewerSetup(undefined).tab, "objects");
-  assert.equal(viewerSetup("submitfail").tab, "opinion");
+  assert.equal(viewerSetup("submitfail").tab, "objects");
+  assert.equal(viewerSetup("submitfail").submitFail, true);
 });
 
 test("the findings scenes pick T5, T2 and the added T6⁺", () => {

@@ -37,7 +37,6 @@ import {
   typesCells,
 } from "../screens/review/type-bar.ts";
 import { useDecisionSaves } from "../screens/review/use-decision-saves.ts";
-import { useOpinionDraft } from "../screens/review/use-opinion-draft.ts";
 import { personalPanelValues, useDisplayDefaults } from "../shell/display-defaults.ts";
 import { useLabDecisionCutoff } from "../shell/resolved-settings.ts";
 import { showUndoToast } from "../shell/undo-toasts.tsx";
@@ -80,7 +79,7 @@ import { type GuidedFix, StageGuidedCard } from "./stage-guided-card.tsx";
 import { StageGuidedView } from "./stage-guided-view.tsx";
 import { useStageRulers } from "./stage-measurements.tsx";
 import { StageObjectsPanel } from "./stage-objects-panel.tsx";
-import { OpinionForm } from "./stage-opinion.tsx";
+import { RecordedOpinion, StageGuidedReadyCard } from "./stage-opinion.tsx";
 import { StageOpinionBack } from "./stage-opinion-back.tsx";
 import { StageOutlineEditor } from "./stage-outline-editor.tsx";
 import { StageRedrawLayer } from "./stage-redraw-layer.tsx";
@@ -318,7 +317,10 @@ export function StageReviewObjects({
   drawing,
   answersOff,
   readOnly = false,
-  opinionLocked,
+  recordedOpinionReason,
+  onOpenSubmit,
+  submitBusy = false,
+  submitted = false,
 }: {
   engine: ViewerEngine;
   module: ViewerModule;
@@ -337,7 +339,10 @@ export function StageReviewObjects({
   drawing?: MissedDrawing;
   answersOff?: string | undefined;
   readOnly?: boolean;
-  opinionLocked?: string | undefined;
+  recordedOpinionReason?: string | undefined;
+  onOpenSubmit?: (() => void) | undefined;
+  submitBusy?: boolean;
+  submitted?: boolean;
 }) {
   const { t } = useLingui();
   const session = useReviewSession(taskId, slideId);
@@ -357,7 +362,6 @@ export function StageReviewObjects({
       return next;
     }),
   );
-  const opinionDraft = useOpinionDraft(session);
   const hold = (object: string, value: Count) =>
     setPending((before) => new Map(before).set(object, value));
   const savedKey = [...session.decisions.keys()].join();
@@ -1068,15 +1072,12 @@ export function StageReviewObjects({
                   jump(id);
                 }}
               />
-              <OpinionForm
+              <StageGuidedReadyCard
                 session={session}
-                draft={opinionDraft}
                 pending={pending}
-                readOnly={opinionLocked}
-                onObjects={(id) => {
-                  if (id === "cells") setGridOpen(true);
-                  if (id !== undefined) jump(id);
-                }}
+                onOpenSubmit={onOpenSubmit}
+                submitted={submitted}
+                sending={submitBusy}
               />
             </>
           ) : guided && currentItem !== undefined ? (
@@ -1193,6 +1194,9 @@ export function StageReviewObjects({
               onRemoveRuler={(ruler) => measurements?.remove(ruler.shapeId)}
             />
           ) : null}
+          {recordedOpinionReason === undefined ? null : (
+            <RecordedOpinion session={session} readOnly={recordedOpinionReason} />
+          )}
         </section>
       </DockCard>
     </>

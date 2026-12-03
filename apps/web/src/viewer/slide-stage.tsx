@@ -1176,7 +1176,6 @@ function OpenedSlide({
                   panning={panning}
                   counts={inspector.counts ?? noCounts}
                   comments={inspector.comments}
-                  opinion={inspector.opinion}
                   onSlot={placeSlot}
                 />
               )}

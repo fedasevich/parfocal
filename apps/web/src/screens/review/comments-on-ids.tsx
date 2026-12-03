@@ -139,18 +139,6 @@ function CommentsBody({
             </>
           ),
         },
-        {
-          value: "opinion",
-          label: "Opinion",
-          body: (
-            <p className="m-0 text-body-sm text-fg-dim">
-              <Trans>
-                The Slide done card with the opinion questions. It opens from Submit once every
-                object is decided.
-              </Trans>
-            </p>
-          ),
-        },
       ]}
     >
       <div

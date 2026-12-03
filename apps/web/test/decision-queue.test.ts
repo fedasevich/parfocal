@@ -236,15 +236,16 @@ describe("decision queue", () => {
   test("a batch save updates the cache at once and uses one batch call", async () => {
     const client = clientWith([decision("T1", "agree")]);
     const batches: string[][] = [];
-    let finishBatch: (() => void) | null = null;
+    const finishes: (() => void)[] = [];
     const queue = createDecisionQueue(client, key, {
       save: () => Promise.reject(new Error("single save should not run")),
       clear: () => Promise.resolve(),
       saveBatch: (items) =>
         new Promise((resolve) => {
           batches.push(items.map((item) => item.object));
-          finishBatch = () =>
-            resolve(items.map((item) => decision(item.object, item.draft.value ?? "agree")));
+          finishes.push(() =>
+            resolve(items.map((item) => decision(item.object, item.draft.value ?? "agree"))),
+          );
         }),
     });
     const pushed = queue.push({
@@ -257,7 +258,7 @@ describe("decision queue", () => {
     assert.deepEqual(cached(client), { T1: "agree", C1: "agree", C2: "agree" });
     assert.deepEqual(batches, [["C1", "C2"]]);
     const drained = queue.whenDrained();
-    finishBatch?.();
+    finishes[0]?.();
     assert.equal(await pushed, true);
     assert.equal(await drained, true);
     assert.deepEqual(cached(client), { T1: "agree", C1: "agree", C2: "agree" });
