@@ -94,6 +94,7 @@ export function PinnedThread({
         label={t`Comment at the pin`}
         hint={t`Everyone on the task sees it.`}
         offReason={offReason}
+        busy={create.isPending}
         picker={mentioning.picking?.picker}
         onPickerKey={mentioning.picking?.onPickerKey}
         mentionNames={mentioning.mentionNames}

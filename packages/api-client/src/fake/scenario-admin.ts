@@ -159,7 +159,7 @@ export const auditPseudonym = (key: PersonKey) =>
 export type ServiceAccountSeed = {
   id: string;
   name: string;
-  scopes: ("see-slides" | "create-cases" | "upload-slides" | "see-people")[];
+  scopes: ("see-slides" | "edit-projects" | "upload-slides" | "see-people")[];
   tokenId: string;
   lastUsedAt: string | null;
 };
@@ -175,7 +175,7 @@ export const serviceAccounts: ServiceAccountSeed[] = [
   {
     id: uuid(62, 2),
     name: "Add slides and results to P09",
-    scopes: ["see-slides", "create-cases", "upload-slides"],
+    scopes: ["see-slides", "edit-projects", "upload-slides"],
     tokenId: uuid(63, "b21c"),
     lastUsedAt: at("17:20", "2026-10-14"),
   },

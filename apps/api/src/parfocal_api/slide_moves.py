@@ -109,7 +109,7 @@ async def researchers_of(
 @router.post(
     "/api/slides/{slide_id}/move",
     operation_id="moveSlide",
-    **require(Permission.CREATE_CASES, write=True),
+    **require(Permission.EDIT_PROJECTS, write=True),
 )
 async def move_slide(
     slide_id: uuid.UUID,

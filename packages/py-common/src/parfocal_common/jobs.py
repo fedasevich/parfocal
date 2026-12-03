@@ -370,6 +370,13 @@ def set_job_waker(waker: JobWaker) -> None:
     JOB_WAKERS[0] = waker
 
 
+WAKE_AFTER_COMMIT = "after-commit"
+
+
+async def wake_worker_after_commit() -> None:
+    await wake_worker(WAKE_AFTER_COMMIT)
+
+
 async def wake_worker(kind: str) -> None:
     try:
         await JOB_WAKERS[0](kind)

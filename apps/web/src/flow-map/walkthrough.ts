@@ -14,7 +14,6 @@ export type Chapter = {
   title: string;
   who: PersonaKey;
   role?: string;
-  clinical?: boolean;
   shows: string;
   steps: WalkStep[];
 };
@@ -291,85 +290,6 @@ export const chapters: Chapter[] = [
         screen: "evaluation",
         view: "pdf",
         text: "The exact file co-authors get, with thumbnails and zoom. Download it.",
-      },
-    ],
-  },
-  {
-    title: "Clinical report",
-    who: "LM",
-    role: "pathologist",
-    clinical: true,
-    shows:
-      "Findings, staging with several deposits, the report text, sign-out, and the co-sign path",
-    steps: [
-      {
-        screen: "case",
-        scene: "objects",
-        text: "Lymph nodes 2026 is a clinical project. Lenka reviews her case in the same viewer, and the top bar says Open report instead of Submit.",
-      },
-      {
-        screen: "creport",
-        scene: "findings",
-        text: "The clinical report is a flow page. Findings come from the decisions on the slide. Next.",
-      },
-      {
-        screen: "creport",
-        scene: "deposits",
-        text: "Every deposit is a row, from an object on a slide or measured by hand. The largest, 8.0 mm, sets the suggested category, which stays a suggestion until you pick it. Macrometastasis.",
-      },
-      {
-        screen: "creport",
-        scene: "deposits",
-        text: "Extranodal extension: absent.",
-      },
-      { screen: "creport", scene: "staging", text: "The suggested pN follows. Next." },
-      {
-        screen: "creport",
-        scene: "text",
-        text: "The report text is filled in, with chips that insert measurements from the slide. Next.",
-      },
-      {
-        screen: "creport",
-        scene: "sign",
-        text: "Lenka has the Can sign out right in this project. Sign out.",
-      },
-      {
-        screen: "creport",
-        scene: "sign",
-        text: "Sign with Vltava SSO. The report leaves for the clinician.",
-      },
-      {
-        screen: "creport",
-        scene: "signed",
-        text: "Signed out, with Download PDF and Amend with a reason. Now the other path: Tomáš Beneš wrote the report and cannot sign out here.",
-      },
-      {
-        screen: "creport",
-        scene: "cosign",
-        who: "TB",
-        text: "Without the right, the step offers Send for co-sign. Pick Lenka, who can sign out.",
-      },
-      {
-        screen: "creport",
-        scene: "cosign",
-        who: "TB",
-        text: "Send it. Lenka sees it in My work.",
-      },
-      {
-        screen: "creport",
-        scene: "sent",
-        who: "TB",
-        text: "Sent and waiting. Tomáš can withdraw it until Lenka acts.",
-      },
-      {
-        screen: "cosign",
-        scene: "review",
-        text: "Lenka sees Tomáš's values next to her own and the AI's. Changed rows highlight. Co-sign and sign out.",
-      },
-      {
-        screen: "cosign",
-        scene: "review",
-        text: "The same signing dialog. The signed report names both: reported by Tomáš, verified and signed by Lenka.",
       },
     ],
   },

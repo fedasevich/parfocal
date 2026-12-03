@@ -91,14 +91,16 @@ export function TemplateOffers({ notify }: { notify: Notify }) {
                 <span className="inline-flex gap-2">
                   <Button
                     variant="ghost"
-                    disabled={decline.isPending || accept.isPending}
+                    disabled={accept.isPending}
+                    busy={decline.isPending && decline.variables?.offerId === offer.id}
                     onClick={() => decide(offer, false)}
                   >
                     <Trans>Decline {offer.name}</Trans>
                   </Button>
                   <Button
                     variant="primary"
-                    disabled={decline.isPending || accept.isPending}
+                    disabled={decline.isPending}
+                    busy={accept.isPending && accept.variables?.offerId === offer.id}
                     onClick={() => decide(offer, true)}
                   >
                     <Trans>Accept {offer.name}</Trans>

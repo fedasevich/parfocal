@@ -44,12 +44,6 @@ function PrototypeIndex() {
   const project = body?.projects[0];
   const slides = okData(useListMySlides().data)?.slides ?? [];
   const jobLinks = useJobsPrototypeLinks(project?.id);
-  const clinicalProject = body?.projects.find((item) => item.privacy_mode === "clinical");
-  const clinicalSlide = clinicalProject?.strip[0];
-  const clinicalCase =
-    clinicalProject && clinicalSlide
-      ? { projectId: clinicalProject.id, slideId: clinicalSlide.id }
-      : undefined;
   return (
     <main className="mx-auto flex max-w-3xl flex-col gap-4 p-8">
       <h1 className="font-semibold text-page-title text-fg">
@@ -62,12 +56,12 @@ function PrototypeIndex() {
         </Trans>
       </p>
       <ul className="flex flex-col gap-2" aria-label={t`Screens`}>
-        <Entry note={t`The four lanes, each box opens its screen in its scene`}>
+        <Entry note={t`The three lanes, each box opens its screen in its scene`}>
           <Link to="/flow-map">
             <Trans>How a review works</Trans>
           </Link>
         </Entry>
-        <Entry note={t`The nine chapters from upload to the co-signed clinical report`}>
+        <Entry note={t`The eight chapters from upload to the signed evaluation report`}>
           <Link to="/flow-map/walkthrough">
             <Trans>Walkthrough</Trans>
           </Link>
@@ -180,7 +174,6 @@ function PrototypeIndex() {
               resume.task_id,
               resume.slide_id,
               slides.find((slide) => slide.label === "tumor_052")?.id,
-              clinicalCase,
             ).map(({ key, label, note, link }) => (
               <Entry key={key} note={note}>
                 <Link {...link}>{label}</Link>

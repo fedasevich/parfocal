@@ -115,11 +115,11 @@ def member_reads(setup: Setup, role: ProjectRole | None) -> int:
 
 
 def owner_changes(setup: Setup, role: ProjectRole | None) -> int:
-    if grant_for(setup.subject.role, Permission.CREATE_CASES) is Grant.NONE:
+    if grant_for(setup.subject.role, Permission.EDIT_PROJECTS) is Grant.NONE:
         return 403
     if role is None:
         return 404
-    return 200 if effective(setup, role, Permission.CREATE_CASES) is Grant.ALL else 403
+    return 200 if effective(setup, role, Permission.EDIT_PROJECTS) is Grant.ALL else 403
 
 
 def owner_creates(setup: Setup, role: ProjectRole | None) -> int:

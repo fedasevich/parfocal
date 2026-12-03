@@ -116,7 +116,7 @@ function RunStreamPanel({
         <Button
           size="sm"
           data-testid="run-stream-cancel"
-          disabled={cancelling}
+          busy={cancelling}
           onClick={controls.cancel}
         >
           <Trans>Cancel run</Trans>

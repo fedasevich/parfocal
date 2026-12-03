@@ -1,5 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@parfocal/ui/components/button";
+import { Icon } from "@parfocal/ui/components/icon";
 import { RadioGroup, RadioRow } from "@parfocal/ui/components/radio-group";
 import { SmallModal } from "@parfocal/ui/components/small-modal";
 import { useRouter, useRouterState } from "@tanstack/react-router";
@@ -7,7 +8,13 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { type ParticipantRun, useParticipantRun, writeRun } from "./participant-run.ts";
 import { useStudyContext } from "./study-context.ts";
-import { doneAfterMs, giveUpAfterMs, giveUpReasonKeys, giveUpReasons } from "./study-copy.ts";
+import {
+  doneAfterMs,
+  giveUpAfterMs,
+  giveUpReasonKeys,
+  giveUpReasons,
+  taskDoneMs,
+} from "./study-copy.ts";
 import {
   blockedCount,
   type CheckMemory,
@@ -155,6 +162,7 @@ function TaskBar({
   const bar = useRef<HTMLElement | null>(null);
   const [giveUpAt, setGiveUpAt] = useState<number | null>(null);
   const [reason, setReason] = useState<string>("");
+  const [closing, setClosing] = useState<{ title: string; success: boolean } | null>(null);
   const guard = task === undefined ? undefined : resolveGuard(task, sessionId, context);
   const guardKey = guard === undefined ? "" : JSON.stringify(guard);
 
@@ -242,8 +250,12 @@ function TaskBar({
       ),
     );
     recorder.current?.mark(task.id, "end", success ? "done" : "gave-up");
-    writeRun({ ...run, phase: "seq" });
-    router.history.push("/study");
+    closeGiveUp();
+    setClosing({ title: task.title, success });
+    window.setTimeout(() => {
+      writeRun({ ...run, phase: "seq" });
+      router.history.push("/study");
+    }, taskDoneMs);
   };
 
   useEffect(() => {
@@ -302,6 +314,12 @@ function TaskBar({
         </div>,
         document.body,
       )}
+      {closing === null
+        ? null
+        : createPortal(
+            <TaskDoneOverlay title={closing.title} success={closing.success} />,
+            document.body,
+          )}
       <SmallModal
         open={giveUpAt !== null}
         onOpenChange={(open) => {
@@ -333,5 +351,31 @@ function TaskBar({
         </RadioGroup>
       </SmallModal>
     </>
+  );
+}
+
+function TaskDoneOverlay({ title, success }: { title: string; success: boolean }) {
+  return (
+    <div
+      {...{ [studyUiAttribute]: "" }}
+      className="fixed inset-0 z-[70] grid place-items-center bg-surf-app/40 p-6 backdrop-blur-md motion-safe:animate-[pf-fade-in_var(--motion-slow)_ease-out]"
+    >
+      <div
+        role="status"
+        data-testid="study-task-done"
+        className="grid w-full max-w-xl justify-items-center gap-3 rounded-[14px] border border-line bg-surf-panel p-8 text-center shadow-pop"
+      >
+        <span
+          aria-hidden="true"
+          className={`grid size-14 place-items-center rounded-full border-2 ${success ? "border-good text-good" : "border-line text-fg-dim"} motion-safe:animate-[pf-pop_var(--motion-slower)_ease-out]`}
+        >
+          <Icon name={success ? "check" : "info"} />
+        </span>
+        <p className="text-caption font-semibold tracking-wide text-accent uppercase">
+          {success ? <Trans>Task done</Trans> : <Trans>Task closed</Trans>}
+        </p>
+        <p className="text-title font-semibold">{title}</p>
+      </div>
+    </div>
   );
 }

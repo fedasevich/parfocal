@@ -118,7 +118,7 @@ async def require_free_label(
 @router.patch(
     "/api/slides/{slide_id}",
     operation_id="changeSlideDetails",
-    **require(Permission.CREATE_CASES, write=True),
+    **require(Permission.EDIT_PROJECTS, write=True),
 )
 async def change_slide_details(
     slide_id: uuid.UUID,
@@ -171,7 +171,7 @@ async def change_slide_details(
 @router.put(
     "/api/cases/{case_id}/slide-order",
     operation_id="reorderCaseSlides",
-    **require(Permission.CREATE_CASES, write=True),
+    **require(Permission.EDIT_PROJECTS, write=True),
 )
 async def reorder_case_slides(
     case_id: uuid.UUID,

@@ -59,14 +59,14 @@ export const HowAReviewWorks: Story = {
   render: () => (
     <KitPage
       title="How a review works"
-      intro="The first screen of the mock is a map of the whole review in four lanes. Each box opens its screen in the scene the map names, and a box whose screen task has not landed yet shows dim."
+      intro="The first screen of the mock is a map of the whole review in three lanes. Each box opens its screen in the scene the map names, and a box whose screen task has not landed yet shows dim."
     >
-      <Frame label="Flow map / four lanes" flush>
+      <Frame label="Flow map / three lanes" flush>
         <FlowMap
           nodes={flowNodes.map((node) => ({ ...node, dim: node.kind !== "root" }))}
           edges={flowEdges}
           width={1600}
-          height={520}
+          height={390}
         />
       </Frame>
     </KitPage>

@@ -624,7 +624,7 @@ async def queued_row(
 @router.post(
     "/disagreement-queue/{slide_id}/{object_id}",
     operation_id="updateQueuedObject",
-    **require(Permission.CREATE_CASES, write=True),
+    **require(Permission.EDIT_PROJECTS, write=True),
 )
 async def update_queued_object(
     task_id: uuid.UUID,
@@ -835,7 +835,7 @@ async def decide_adjudication(
 @router.put(
     "/disagreement-queue/{slide_id}/{object_id}/outline",
     operation_id="settleQueuedOutline",
-    **require(Permission.CREATE_CASES, write=True),
+    **require(Permission.EDIT_PROJECTS, write=True),
 )
 async def settle_queued_outline(
     task_id: uuid.UUID,
@@ -856,7 +856,7 @@ async def settle_queued_outline(
 @router.delete(
     "/disagreement-queue/{slide_id}/{object_id}/outline",
     operation_id="clearQueuedOutline",
-    **require(Permission.CREATE_CASES, write=True),
+    **require(Permission.EDIT_PROJECTS, write=True),
 )
 async def clear_queued_outline(
     task_id: uuid.UUID,

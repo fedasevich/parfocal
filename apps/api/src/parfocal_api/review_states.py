@@ -636,7 +636,7 @@ async def task_move(
 
 
 @router.post(
-    "/sign-off", operation_id="signOffReviewTask", **require(Permission.CREATE_CASES, write=True)
+    "/sign-off", operation_id="signOffReviewTask", **require(Permission.EDIT_PROJECTS, write=True)
 )
 async def sign_off_review_task(
     task_id: uuid.UUID,
@@ -684,7 +684,7 @@ async def sign_off_review_task(
 
 
 @router.post(
-    "/reopen", operation_id="reopenReviewTask", **require(Permission.CREATE_CASES, write=True)
+    "/reopen", operation_id="reopenReviewTask", **require(Permission.EDIT_PROJECTS, write=True)
 )
 async def reopen_review_task(
     task_id: uuid.UUID,

@@ -9,6 +9,7 @@ from parfocal_api.principals import MemberPrincipal
 from parfocal_api.study_participants import InProcessStudySeeder
 from parfocal_api.study_projects import STUDY_WORKSPACE
 from parfocal_api.tables import Role
+from parfocal_common.jobs import WAKE_AFTER_COMMIT, no_job_wake, set_job_waker
 
 pytestmark = pytest.mark.db
 
@@ -128,3 +129,20 @@ def test_a_participant_code_is_plain_and_the_seat_needs_an_email(
     refused = api(admin).post("/api/tenant/study-participants/P-T3")
     assert refused.status_code == 400
     assert refused.json()["code"] == "study-seat-without-email"
+
+
+def test_preparing_wakes_the_worker_again_after_the_seeding_commits(
+    api: ApiAs, people: dict[str, MemberPrincipal]
+) -> None:
+    woken: list[str] = []
+
+    async def spy(kind: str) -> None:
+        woken.append(kind)
+
+    set_job_waker(spy)
+    try:
+        prepared = api(people["admin"]).post("/api/tenant/study-participants/p-wk")
+    finally:
+        set_job_waker(no_job_wake)
+    assert prepared.status_code == 200, prepared.text
+    assert woken[-1] == WAKE_AFTER_COMMIT

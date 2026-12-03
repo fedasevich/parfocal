@@ -354,7 +354,7 @@ async def invite_platform_member(
     "/{task_id}/invitations",
     operation_id="inviteTaskReviewer",
     status_code=201,
-    **require(Permission.CREATE_CASES, write=True, study_participants=False),
+    **require(Permission.EDIT_PROJECTS, write=True, study_participants=False),
 )
 async def invite_task_reviewer(
     task_id: uuid.UUID,

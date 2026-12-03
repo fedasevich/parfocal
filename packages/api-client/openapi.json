@@ -2941,7 +2941,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "create-cases",
+        "x-permission": "edit-projects",
         "x-permission-write": true,
         "x-not-for-study-participants": true
       },
@@ -3181,7 +3181,7 @@
             }
           }
         },
-        "x-permission": "create-cases"
+        "x-permission": "edit-projects"
       }
     },
     "/api/projects/{project_id}": {
@@ -3434,7 +3434,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "create-cases",
+        "x-permission": "edit-projects",
         "x-permission-write": true
       },
       "delete": {
@@ -3558,7 +3558,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "create-cases",
+        "x-permission": "edit-projects",
         "x-permission-write": true,
         "x-not-for-study-participants": true
       }
@@ -3815,7 +3815,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "create-cases",
+        "x-permission": "edit-projects",
         "x-permission-write": true
       }
     },
@@ -3938,7 +3938,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "create-cases",
+        "x-permission": "edit-projects",
         "x-permission-write": true
       }
     },
@@ -4061,7 +4061,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "create-cases",
+        "x-permission": "edit-projects",
         "x-permission-write": true
       }
     },
@@ -4204,7 +4204,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "create-cases",
+        "x-permission": "edit-projects",
         "x-permission-write": true
       },
       "delete": {
@@ -4328,7 +4328,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "create-cases",
+        "x-permission": "edit-projects",
         "x-permission-write": true
       }
     },
@@ -4701,7 +4701,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "create-cases"
+        "x-permission": "edit-projects"
       }
     },
     "/api/projects/{project_id}/review-tasks/defaults": {
@@ -4823,7 +4823,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "create-cases"
+        "x-permission": "edit-projects"
       }
     },
     "/api/projects/{project_id}/access-requests/mine": {
@@ -5425,7 +5425,7 @@
             "description": "The workspace already has a sample project"
           }
         },
-        "x-permission": "create-cases",
+        "x-permission": "edit-projects",
         "x-permission-write": true,
         "x-not-for-study-participants": true
       }
@@ -5537,7 +5537,7 @@
             }
           }
         },
-        "x-permission": "create-cases"
+        "x-permission": "edit-projects"
       }
     },
     "/api/projects/{project_id}/members/{user_id}/sign-out": {
@@ -5679,7 +5679,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "create-cases",
+        "x-permission": "edit-projects",
         "x-permission-write": true
       }
     },
@@ -8532,7 +8532,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "create-cases",
+        "x-permission": "edit-projects",
         "x-permission-write": true
       }
     },
@@ -8794,7 +8794,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "create-cases",
+        "x-permission": "edit-projects",
         "x-permission-write": true
       }
     },
@@ -9189,7 +9189,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "create-cases",
+        "x-permission": "edit-projects",
         "x-permission-write": true
       }
     },
@@ -15406,7 +15406,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "create-cases",
+        "x-permission": "edit-projects",
         "x-permission-write": true
       }
     },
@@ -15539,7 +15539,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "create-cases",
+        "x-permission": "edit-projects",
         "x-permission-write": true
       }
     },
@@ -15672,7 +15672,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "create-cases",
+        "x-permission": "edit-projects",
         "x-permission-write": true
       }
     },
@@ -15805,7 +15805,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "create-cases",
+        "x-permission": "edit-projects",
         "x-permission-write": true
       }
     },
@@ -15938,7 +15938,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "create-cases",
+        "x-permission": "edit-projects",
         "x-permission-write": true
       }
     },
@@ -16071,7 +16071,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "create-cases",
+        "x-permission": "edit-projects",
         "x-permission-write": true
       }
     },
@@ -16204,7 +16204,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "create-cases",
+        "x-permission": "edit-projects",
         "x-permission-write": true
       }
     },
@@ -25455,7 +25455,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "create-cases",
+        "x-permission": "edit-projects",
         "x-permission-write": true
       },
       "get": {
@@ -25834,7 +25834,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "create-cases",
+        "x-permission": "edit-projects",
         "x-permission-write": true
       }
     },
@@ -25967,7 +25967,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "create-cases",
+        "x-permission": "edit-projects",
         "x-permission-write": true
       }
     },
@@ -26093,7 +26093,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "create-cases",
+        "x-permission": "edit-projects",
         "x-permission-write": true
       }
     },
@@ -26226,7 +26226,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "create-cases",
+        "x-permission": "edit-projects",
         "x-permission-write": true
       }
     },
@@ -26352,7 +26352,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "create-cases",
+        "x-permission": "edit-projects",
         "x-permission-write": true
       }
     },
@@ -26485,7 +26485,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "create-cases",
+        "x-permission": "edit-projects",
         "x-permission-write": true
       }
     },
@@ -26608,7 +26608,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "create-cases",
+        "x-permission": "edit-projects",
         "x-permission-write": true
       }
     },
@@ -29938,7 +29938,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "create-cases",
+        "x-permission": "edit-projects",
         "x-permission-write": true
       }
     },
@@ -31715,7 +31715,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "create-cases",
+        "x-permission": "edit-projects",
         "x-permission-write": true
       }
     },
@@ -31867,7 +31867,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "create-cases",
+        "x-permission": "edit-projects",
         "x-permission-write": true
       },
       "delete": {
@@ -32007,7 +32007,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "create-cases",
+        "x-permission": "edit-projects",
         "x-permission-write": true
       }
     },
@@ -34908,7 +34908,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "create-cases"
+        "x-permission": "edit-projects"
       }
     },
     "/api/projects/{project_id}/patients/{patient_id}": {
@@ -35040,7 +35040,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "create-cases",
+        "x-permission": "edit-projects",
         "x-permission-write": true
       }
     },
@@ -37683,7 +37683,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "create-cases",
+        "x-permission": "edit-projects",
         "x-permission-write": true
       }
     },
@@ -37816,7 +37816,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "create-cases",
+        "x-permission": "edit-projects",
         "x-permission-write": true
       }
     },
@@ -43590,7 +43590,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "create-cases",
+        "x-permission": "edit-projects",
         "x-permission-write": true
       },
       "delete": {
@@ -43723,7 +43723,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "create-cases",
+        "x-permission": "edit-projects",
         "x-permission-write": true
       }
     },
@@ -43875,7 +43875,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "create-cases",
+        "x-permission": "edit-projects",
         "x-permission-write": true
       }
     },
@@ -44027,7 +44027,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "create-cases",
+        "x-permission": "edit-projects",
         "x-permission-write": true
       }
     },
@@ -44179,7 +44179,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "create-cases",
+        "x-permission": "edit-projects",
         "x-permission-write": true
       }
     },
@@ -44321,7 +44321,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "create-cases",
+        "x-permission": "edit-projects",
         "x-permission-write": true
       }
     },
@@ -44448,7 +44448,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "create-cases"
+        "x-permission": "edit-projects"
       }
     },
     "/api/review-tasks/{task_id}/disagreements/adjudications": {
@@ -44584,7 +44584,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "create-cases",
+        "x-permission": "edit-projects",
         "x-permission-write": true
       },
       "get": {
@@ -44709,7 +44709,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "create-cases"
+        "x-permission": "edit-projects"
       }
     },
     "/api/adjudications/objects": {
@@ -46571,7 +46571,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "create-cases",
+        "x-permission": "edit-projects",
         "x-permission-write": true
       }
     },
@@ -47934,7 +47934,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "create-cases",
+        "x-permission": "edit-projects",
         "x-permission-write": true
       }
     },
@@ -48712,7 +48712,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "create-cases",
+        "x-permission": "edit-projects",
         "x-permission-write": true
       }
     },
@@ -49081,7 +49081,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "create-cases",
+        "x-permission": "edit-projects",
         "x-permission-write": true
       },
       "get": {
@@ -49206,7 +49206,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "create-cases"
+        "x-permission": "edit-projects"
       }
     },
     "/api/review-tasks/{task_id}/evaluation/links/{link_id}": {
@@ -49331,7 +49331,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "create-cases",
+        "x-permission": "edit-projects",
         "x-permission-write": true
       }
     },
@@ -50938,7 +50938,7 @@
             }
           }
         },
-        "x-permission": "create-cases"
+        "x-permission": "edit-projects"
       }
     },
     "/api/tenant/study-sessions/{session_key}/trace": {
@@ -51062,7 +51062,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "create-cases"
+        "x-permission": "edit-projects"
       }
     },
     "/api/tenant/study-sessions/{session_key}/dry-run": {
@@ -51196,7 +51196,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "create-cases",
+        "x-permission": "edit-projects",
         "x-permission-write": true
       }
     },
@@ -53001,7 +53001,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "create-cases",
+        "x-permission": "edit-projects",
         "x-permission-write": true
       }
     },
@@ -59535,7 +59535,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "create-cases",
+        "x-permission": "edit-projects",
         "x-permission-write": true,
         "x-not-for-study-participants": true
       }
@@ -85956,7 +85956,7 @@
         "type": "string",
         "enum": [
           "see-slides",
-          "create-cases",
+          "edit-projects",
           "upload-slides",
           "see-people"
         ],

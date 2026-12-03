@@ -315,7 +315,7 @@ def as_started(row: Any) -> EvaluationVersionStarted:
     "/evaluation-versions",
     operation_id="startEvaluationVersion",
     status_code=201,
-    **require(Permission.CREATE_CASES, write=True),
+    **require(Permission.EDIT_PROJECTS, write=True),
 )
 async def start_evaluation_version(
     task_id: uuid.UUID,

@@ -801,7 +801,7 @@ async def counted_value(
 @router.put(
     "/{slide_id}/{object_id}",
     operation_id="decideDisagreement",
-    **require(Permission.CREATE_CASES, write=True),
+    **require(Permission.EDIT_PROJECTS, write=True),
 )
 async def decide_disagreement(
     task_id: uuid.UUID,
@@ -865,7 +865,7 @@ async def reviewer_types(
 @router.put(
     "/{slide_id}/{object_id}/kept-type",
     operation_id="keepReviewerType",
-    **require(Permission.CREATE_CASES, write=True),
+    **require(Permission.EDIT_PROJECTS, write=True),
 )
 async def keep_reviewer_type(
     task_id: uuid.UUID,
@@ -909,7 +909,7 @@ async def keep_reviewer_type(
 @router.put(
     "/{slide_id}/{object_id}/left-open",
     operation_id="leaveDisagreementOpen",
-    **require(Permission.CREATE_CASES, write=True),
+    **require(Permission.EDIT_PROJECTS, write=True),
 )
 async def leave_disagreement_open(
     task_id: uuid.UUID,
@@ -951,7 +951,7 @@ async def leave_disagreement_open(
     "/{slide_id}/{object_id}",
     operation_id="clearDisagreementDecision",
     status_code=204,
-    **require(Permission.CREATE_CASES, write=True),
+    **require(Permission.EDIT_PROJECTS, write=True),
 )
 async def clear_disagreement_decision(
     task_id: uuid.UUID,
@@ -1002,7 +1002,7 @@ async def edited_object(
 @router.post(
     "/{slide_id}/{object_id}/look-again",
     operation_id="askReviewersToLookAgain",
-    **require(Permission.CREATE_CASES, write=True),
+    **require(Permission.EDIT_PROJECTS, write=True),
 )
 async def ask_reviewers_to_look_again(
     task_id: uuid.UUID,
@@ -1043,7 +1043,7 @@ async def ask_reviewers_to_look_again(
 @router.post(
     "/{slide_id}/{object_id}/keep-decisions",
     operation_id="keepReviewerDecisions",
-    **require(Permission.CREATE_CASES, write=True),
+    **require(Permission.EDIT_PROJECTS, write=True),
 )
 async def keep_reviewer_decisions(
     task_id: uuid.UUID,

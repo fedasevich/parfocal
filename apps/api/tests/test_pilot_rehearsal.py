@@ -81,7 +81,7 @@ def service_token(api: ApiAs, database: str, lab: Lab) -> str:
     admin = MemberPrincipal(lab.lead.subject, lab.tenant_id, lab.lead.user_id, lab.lead.role, True)
     created = api(admin).post(
         "/api/tenant/service-accounts",
-        json={"name": "Pilot import", "scopes": ["see-slides", "create-cases", "upload-slides"]},
+        json={"name": "Pilot import", "scopes": ["see-slides", "edit-projects", "upload-slides"]},
     )
     assert created.status_code == 201, created.text
     return str(created.json()["token"]["token"])

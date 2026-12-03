@@ -26,7 +26,6 @@ import {
   WorkspaceLogo,
 } from "@parfocal/ui/components/auth";
 import { Banner } from "@parfocal/ui/components/banner";
-import { BrandMark } from "@parfocal/ui/components/brand-mark";
 import { Button } from "@parfocal/ui/components/button";
 import { Icon, type IconName } from "@parfocal/ui/components/icon";
 import { Input } from "@parfocal/ui/components/input";
@@ -41,6 +40,7 @@ import {
   SelectValue,
 } from "@parfocal/ui/components/select";
 import { FilterChip, StatusTag } from "@parfocal/ui/components/tag";
+import { useBusy } from "@parfocal/ui/hooks/use-busy";
 import { lazyText } from "@parfocal/ui/lib/lazy-text";
 import { cn } from "@parfocal/ui/lib/utils";
 import { useQueryClient } from "@tanstack/react-query";
@@ -249,6 +249,7 @@ export function SetupScreen({ step, change }: Props) {
   const router = useRouter();
   const [failed, setFailed] = useState("");
   const [finishing, setFinishing] = useState(false);
+  const [moving, runNext] = useBusy();
   const finishStarted = useRef(false);
   const [moved, setMoved] = useState("");
   const index = onboardingScenes.setup.indexOf(step);
@@ -738,14 +739,7 @@ export function SetupScreen({ step, change }: Props) {
             </Button>
           ) : null}
           {last ? (
-            <Button
-              variant="primary"
-              size="lg"
-              disabled={finishing}
-              aria-busy={finishing}
-              onClick={() => void finish()}
-            >
-              {finishing ? <BrandMark breathing className="size-4" /> : null}
+            <Button variant="primary" size="lg" busy={finishing} onClick={() => void finish()}>
               {finishLabel}
             </Button>
           ) : (
@@ -753,7 +747,8 @@ export function SetupScreen({ step, change }: Props) {
               variant="primary"
               size="lg"
               disabled={index === 1 && ws === "new" && u.newName.trim() === ""}
-              onClick={() => void next()}
+              busy={moving}
+              onClick={() => void runNext(next)}
             >
               {nextLabel}
             </Button>
