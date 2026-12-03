@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-03
 
+- PILOT-010 Owner 2026-12-03: decision 196 A (the tile sharing confirmation goes with the clinical mode), decision 197 B (the acceptable question sits in the Submit dialog). On 197: "we don't really need it seems to have that as a tab", "we could add some animation or highlight for the submit button when it become available or just hide it", consult Carbon.
 - ADAPT-020 Owner 2026-12-03: "try to run it with gemini Neon to see how it does, try to finish the task with it". agy's Opus run stopped on Antigravity's Claude quota after 5 minutes, and its partial work is checkpoint 5b446929 on agy/adapt-020. Gemini 4 Neon continues from there.
 - ADAPT-020 Owner 2026-12-03: "do these tasks with agy opus medium agents". The lead runs the ready ADAPT tasks (ADAPT-020, then ADAPT-019) and then the UI kit baseline retake through agy on Claude Opus 5.5 at medium effort, one at a time.
 - ADAPT-017 Lead 2026-12-03: deployed v0.96.0 (Delete recording), then ran Reset production (run 47074712086) on the owner's request. It emptied the app tables and 20153 tenant objects and reseeded: 3 tenants, 9 projects, 123 slides, no study sessions, revision 0167. Web and API answer 200. Zitadel accounts are untouched. Cost TODO.
