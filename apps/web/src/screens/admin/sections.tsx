@@ -63,12 +63,7 @@ import {
   projectsCountLabel,
 } from "./projects-model.ts";
 import { signInRows, TWO_FACTOR_KEY, twoFactorChange } from "./security-model.ts";
-import {
-  ClassListChoice,
-  IdleLockChoice,
-  PrivacyChoice,
-  useSessionPolicy,
-} from "./shared-settings.tsx";
+import { ClassListChoice, IdleLockChoice, useSessionPolicy } from "./shared-settings.tsx";
 
 const right = "text-right";
 
@@ -132,9 +127,6 @@ export function ProjectsSection({ notify }: { notify: Notify }) {
                 <Trans>Project</Trans>
               </TableHead>
               <TableHead>
-                <Trans>Privacy</Trans>
-              </TableHead>
-              <TableHead>
                 <Trans>Status</Trans>
               </TableHead>
               <TableHead>
@@ -168,11 +160,6 @@ export function ProjectsSection({ notify }: { notify: Notify }) {
                       title={project.name}
                       sub={<span className="font-mono">{project.code}</span>}
                     />
-                  </TableCell>
-                  <TableCell>
-                    <StatusTag tone={project.privacy_mode === "clinical" ? "warn" : "accent"}>
-                      {project.privacy_mode === "clinical" ? t`Clinical` : t`De-identified`}
-                    </StatusTag>
                   </TableCell>
                   <TableCell>
                     <StatusTag tone={isArchived(project) ? "neutral" : "ok"}>
@@ -222,7 +209,7 @@ export function ProjectsSection({ notify }: { notify: Notify }) {
             })}
             {projectList !== undefined && projects.length === 0 ? (
               <TableEmpty
-                colSpan={7}
+                colSpan={6}
                 data-testid="projects-empty"
                 title={view === "archived" ? t`No archived projects` : t`No active projects`}
                 action={
@@ -249,19 +236,6 @@ export function ProjectsSection({ notify }: { notify: Notify }) {
       <DeletedProjectsZone notify={notify} />
       <Zone title={t`New projects`}>
         <div className="grid grid-cols-[180px_minmax(0,1fr)] items-start gap-x-4 gap-y-4 text-body-sm">
-          <span className="pt-1 text-fg-dim">
-            <Trans>Privacy</Trans>
-          </span>
-          <div className="grid justify-items-start gap-1.5">
-            {lab ? (
-              <PrivacyChoice lab={lab} notify={notify} label={t`Privacy of new projects`} />
-            ) : null}
-            <small className="text-caption text-fg-dim">
-              <Trans>
-                Owners can switch a project later. Clinical projects need a security contact.
-              </Trans>
-            </small>
-          </div>
           <span className="text-fg-dim">
             <Trans>Class lists</Trans>
           </span>

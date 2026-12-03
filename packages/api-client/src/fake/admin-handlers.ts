@@ -381,7 +381,7 @@ export const toInvitePreview = (): InvitePreview => {
       code: project.code,
       name: project.name,
       colour: project.colour,
-      privacy_mode: project.privacy,
+      privacy_mode: "de-identified",
       study_template: project.studyTemplate,
     },
     task: {

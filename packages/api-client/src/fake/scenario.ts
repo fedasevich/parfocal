@@ -29,7 +29,6 @@ export type ScenarioProject = {
   code: ProjectCode;
   id: string;
   name: string;
-  privacy: "de-identified" | "clinical";
   template: "none" | "sentinel-node" | "cell-review";
   studyTemplate: string;
   taxonomy: string;
@@ -182,7 +181,6 @@ export const projects: ScenarioProject[] = [
     code: "P07",
     id: uuid(3, 7),
     name: "Sentinel node AI evaluation",
-    privacy: "de-identified",
     template: "sentinel-node",
     studyTemplate: "Sentinel node AI evaluation",
     taxonomy: "Sentinel node",
@@ -196,7 +194,6 @@ export const projects: ScenarioProject[] = [
     code: "P03",
     id: uuid(3, 3),
     name: "Lymph nodes 2026",
-    privacy: "clinical",
     template: "sentinel-node",
     studyTemplate: "Sentinel node AI evaluation",
     taxonomy: "Sentinel node",
@@ -210,7 +207,6 @@ export const projects: ScenarioProject[] = [
     code: "P09",
     id: uuid(3, 9),
     name: "Breast TILs, cell typing",
-    privacy: "de-identified",
     template: "cell-review",
     studyTemplate: "Cell typing study",
     taxonomy: "PanNuke",
@@ -224,7 +220,6 @@ export const projects: ScenarioProject[] = [
     code: "P11",
     id: uuid(3, 11),
     name: "Colon biopsies, model B pilot",
-    privacy: "de-identified",
     template: "none",
     studyTemplate: "Detection study",
     taxonomy: "No classes",

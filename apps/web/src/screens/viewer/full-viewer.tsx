@@ -74,7 +74,6 @@ function ViewerWithTask(props: FullViewerProps & { taskId: string }) {
         key={`${props.search.scene ?? "objects"}-${props.slideId}`}
         {...props}
         session={session}
-        clinical={project.privacy_mode === "clinical"}
         projectCode={project.code}
         projectName={project.name}
         viewerParts={project.viewer_parts}

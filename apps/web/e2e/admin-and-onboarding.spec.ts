@@ -108,7 +108,7 @@ test("the invite joins in one step and opens the first slide", async ({ page }) 
   await page.goto("/invitations/rt14-simona");
   await expect(page).toHaveURL(/\/invite\?token=rt14-simona$/);
   await expect(page.getByText("12 slides, about 3 hours")).toBeVisible();
-  await expect(page.getByText("This project is de-identified")).toBeVisible();
+  await expect(page.getByText("This project is de-identified")).toHaveCount(0);
   await page.getByRole("button", { name: "Accept and create my account" }).click();
   await expect(page.getByRole("textbox", { name: "Email" })).toHaveValue("simona@fnvltava.example");
   await page.getByRole("button", { name: "Join and open my first slide" }).click();
@@ -155,6 +155,7 @@ test("setup carries the role into the first project and ends in the sample proje
   await page.getByRole("button", { name: "Next: Workspace" }).click();
   await page.getByRole("radio", { name: /Create a new workspace/ }).click();
   await expect(page.getByText("gives you admin rights on it as a researcher")).toBeVisible();
+  await expect(page.getByRole("radiogroup", { name: "New projects start as" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Create it and continue" })).toBeDisabled();
   await page.getByRole("textbox", { name: "Name" }).fill("Brno AI group");
   await page.getByRole("button", { name: "Create it and continue" }).click();
@@ -433,8 +434,8 @@ test("the workspace settings console saves lock times, defaults, tiers and annou
     "30 minutes",
   );
 
-  await page.getByRole("radio", { name: "Clinical" }).click();
-  await expect(page.getByText("New projects start clinical.")).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "Emergency access lasts" })).toHaveCount(0);
+  await expect(page.getByRole("radiogroup", { name: "Privacy of new projects" })).toHaveCount(0);
   await page.getByRole("combobox", { name: "Classes of new projects" }).click();
   await page.getByRole("option", { name: "PanNuke" }).click();
   await expect(page.getByRole("combobox", { name: "Classes of new projects" })).toContainText(
@@ -475,7 +476,7 @@ test("the security contact is changed, removed and restored from workspace setti
   await page.getByRole("button", { name: "Remove" }).click();
   await expect(page.getByText("Security contact removed.")).toBeVisible();
   await expect(contact).toHaveValue("");
-  await expect(page.getByText("Needed before any project holds clinical data.")).toBeVisible();
+  await expect(page.getByText("Where Parfocal writes after a security incident.")).toBeVisible();
   await page.getByRole("button", { name: "Undo" }).click();
   await expect(contact).toHaveValue("breach@hospital.example");
 });

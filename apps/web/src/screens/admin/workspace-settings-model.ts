@@ -9,18 +9,12 @@ import type {
 
 import type { TumorShareSettings } from "@parfocal/ui/lib/tumor-share";
 
-export type DefaultKey = "default_privacy_mode" | "default_classes" | "default_study_template";
+export type DefaultKey = "default_classes" | "default_study_template";
 
 export type WorkspaceDefaults = {
-  privacy: "de-identified" | "clinical";
   classes: "none" | "sentinel-node" | "pannuke";
   template: string;
 };
-
-export const privacyOptions = [
-  { value: "de-identified", label: "De-identified" },
-  { value: "clinical", label: "Clinical" },
-] as const;
 
 export const classOptions = [
   { value: "none", label: "No classes" },
@@ -31,13 +25,8 @@ export const classOptions = [
 export const NO_TEMPLATE = "";
 
 export function defaultsOf(lab: LabSettings): WorkspaceDefaults {
-  const {
-    default_privacy_mode: privacy,
-    default_classes: classes,
-    default_study_template,
-  } = lab.values;
+  const { default_classes: classes, default_study_template } = lab.values;
   return {
-    privacy: privacy === "clinical" ? "clinical" : "de-identified",
     classes: classes === "sentinel-node" || classes === "pannuke" ? classes : "none",
     template: typeof default_study_template === "string" ? default_study_template : NO_TEMPLATE,
   };
@@ -117,7 +106,6 @@ export function durationText(minutes: number): string {
 
 export const idleLockChoices = [5, 10, 15, 30, 60, 120, 240];
 export const sessionHourChoices = [4, 8, 12, 24];
-export const emergencyHourChoices = [1, 2, 4, 8];
 
 export const withCurrent = (choices: number[], current: number): number[] =>
   choices.includes(current) ? choices : [...choices, current].sort((a, b) => a - b);

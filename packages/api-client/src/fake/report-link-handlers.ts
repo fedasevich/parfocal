@@ -2,7 +2,7 @@ import { HttpResponse, http, type RequestHandler } from "msw";
 import type { CreatedReportLink, ReportLink, SharedReport } from "../generated/api.ts";
 import { toTaskEvaluation } from "./adjudication-handlers.ts";
 import { people, projectByCode, reviewTasks } from "./scenario.ts";
-import { showcaseReportToken } from "./scenario-clinical.ts";
+import { showcaseReportToken } from "./scenario-case-overlays.ts";
 
 type StoredLink = ReportLink & { token: string };
 

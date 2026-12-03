@@ -5,7 +5,7 @@ const projectNotes = {
   slides: "Slides grouped by case, with result sets and reviewers",
   results: "Slides with the result sets of A1 open",
   tasks: "The project's review tasks with each reviewer's progress",
-  settings: "Privacy, review defaults, classes, opinion form and members",
+  settings: "Review defaults, classes, opinion form and members",
   importfail: "Issue · a result file landed outside its slide and nothing was changed",
 } as const;
 

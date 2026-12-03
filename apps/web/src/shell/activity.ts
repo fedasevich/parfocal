@@ -67,7 +67,6 @@ export const kindTitles: Record<string, string> = {
   "upload-refused": "Upload refused",
   "result-import-done": "Import done",
   "disagreements-ready": "Disagreements to decide",
-  "emergency-access": "Emergency access to your project",
   "result-set-added": "Results added",
   "integration-down": "Integration down",
   "adjudication-requested": "Objects to adjudicate",

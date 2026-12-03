@@ -24,7 +24,6 @@ import { type ReactNode, useEffect, useState } from "react";
 import { okData } from "../placeholder.tsx";
 import { AddClassModal } from "./add-class-modal.tsx";
 import { AddPersonDialog } from "./add-person-dialog.tsx";
-import { LabModelsZone } from "./lab-models-zone.tsx";
 import type { NewClass } from "./model.ts";
 import { usePeople } from "./people.ts";
 import { ProjectDeleteDialog } from "./project-delete-dialog.tsx";
@@ -120,7 +119,6 @@ export function SettingsTab({
     addPerson !== undefined && !project.members.some((member) => member.user_id === addPerson);
   const tasks = okData(useListReviewTasks(project.id).data) ?? [];
   const chosen = value.study_template_id ?? overview?.study_template_id ?? templates[0]?.id ?? "";
-  const clinical = project.privacy_mode === "clinical";
   const taxonomy = project.template === "cell-review" ? "PanNuke" : t`Sentinel node`;
   const owner = project.members.find((member) => member.role === "owner");
   const closeModal = () =>
@@ -148,21 +146,6 @@ export function SettingsTab({
           name={value.name}
           onRename={(name) => change({ name })}
         />
-        <Zone title={t`Privacy`}>
-          <div className="flex items-start gap-2 text-body-sm text-fg">
-            <Icon name="shield" className="mt-0.5 text-fg-dim" />
-            <span>
-              <b>{clinical ? t`Clinical` : t`De-identified`}</b> ·{" "}
-              {clinical
-                ? t`Patient fields allowed, all optional. Every access is logged.`
-                : t`No patient fields anywhere. Names are removed from file metadata and labels on upload.`}
-            </span>
-          </div>
-          <Hint>
-            <Trans>Set when the project was created.</Trans>
-          </Hint>
-        </Zone>
-        {clinical && <LabModelsZone project={project} toast={toast} />}
         <Zone
           title={t`Review defaults`}
           end={

@@ -4,13 +4,12 @@ import { homeLayoutOfSetup, type SetupRole } from "../home/home-layout.ts";
 
 export type SetupFirst = "sample" | "create" | "wait";
 export type SetupDevice = "mouse" | "trackpad" | "spacemouse" | "gamepad" | "pen" | "keyboard";
-export type SetupMode = "deid" | "clin";
 
 export type WorkspaceMove =
   | { kind: "none" }
   | { kind: "join"; workspaceId: string }
   | { kind: "ask"; workspaceId: string }
-  | { kind: "create"; name: string; privacy: SettingValues["default_privacy_mode"] };
+  | { kind: "create"; name: string };
 
 export const recommendedFirst = (role: SetupRole): SetupFirst =>
   role === "res" ? "create" : "sample";
@@ -49,16 +48,11 @@ export const workspaceMoveOf = (choice: {
   matchedId: string | undefined;
   askedId: string | undefined;
   name: string;
-  mode: SetupMode;
 }): WorkspaceMove => {
   if (choice.picked === "new") {
     const name = choice.name.trim();
     if (name === "") return { kind: "none" };
-    return {
-      kind: "create",
-      name,
-      privacy: choice.mode === "clin" ? "clinical" : "de-identified",
-    };
+    return { kind: "create", name };
   }
   if (choice.picked !== "" && choice.picked === choice.askedId) {
     return { kind: "ask", workspaceId: choice.picked };

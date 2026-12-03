@@ -14,29 +14,26 @@ test("New project asks for a name before it creates", async ({ page }) => {
   await expect(page.getByTestId("submitted")).toHaveText("nothing submitted");
 });
 
-test("New project starts de-identified with the staging template and its classes", async ({
+test("New project starts with the staging template and its classes and asks nothing about privacy", async ({
   page,
 }) => {
   await page.goto(story("components-new-project-and-case--new-project"));
-  await expect(page.getByRole("radio", { name: /^De-identified/ })).toBeChecked();
+  await expect(page.getByRole("radiogroup", { name: "Privacy" })).toHaveCount(0);
+  await expect(page.getByRole("radio", { name: /^Clinical/ })).toHaveCount(0);
   await expect(page.getByRole("radio", { name: /^Sentinel node staging/ })).toBeChecked();
   await expect(page.getByTestId("class-list")).toContainText("Tumor");
   await page.getByRole("textbox").fill("  Model B validation ");
   await page.getByRole("button", { name: "Create and upload" }).click();
   expect(await submitted(page)).toEqual({
     name: "Model B validation",
-    privacy: "de-identified",
     template: "sentinel-node",
     taxonomy: "sentinel-node",
   });
 });
 
-test("New project in clinical mode with the cell review template and a picked class list", async ({
-  page,
-}) => {
+test("New project with the cell review template and a picked class list", async ({ page }) => {
   await page.goto(story("components-new-project-and-case--new-project"));
   await page.getByRole("textbox").fill("Lymph nodes 2027");
-  await page.getByRole("radio", { name: /^Clinical/ }).click();
   await page.getByRole("radio", { name: /^Cell review/ }).click();
   await expect(page.getByRole("radio", { name: /^PanNuke/ })).toBeChecked();
   await expect(page.getByTestId("class-list")).toContainText("Neoplastic");
@@ -46,7 +43,6 @@ test("New project in clinical mode with the cell review template and a picked cl
   await page.getByRole("button", { name: "Create and upload" }).click();
   expect(await submitted(page)).toEqual({
     name: "Lymph nodes 2027",
-    privacy: "clinical",
     template: "cell-review",
     taxonomy: "sentinel-node",
   });

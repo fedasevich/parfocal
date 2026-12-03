@@ -1,23 +1,16 @@
-export const clinicalProject = "P03" as const;
+export const groupedProject = "P03" as const;
 
 const showcaseCase = "Showcase case";
 
 export const showcaseReportToken = "showcase-shared-report";
 
-export const clinicalRoles: Record<string, "owner" | "reviewer" | "viewer"> = {
-  LM: "owner",
-  SM: "reviewer",
-  TB: "reviewer",
-  JR: "viewer",
-};
-
-export type ClinicalCase = {
+export type CaseOverlay = {
   label: string;
   site: string;
   receivedAt: string;
 };
 
-export const clinicalCases: ClinicalCase[] = [
+export const caseOverlays: CaseOverlay[] = [
   {
     label: "S26-04812",
     site: "Lymph nodes, sentinel, left axilla, excision",

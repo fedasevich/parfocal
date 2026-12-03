@@ -19,7 +19,7 @@ const annotateSlide = `/projects/{task_project:${annotationName}}/slides/{task_s
 const queueName = "Disagreement queue example";
 const queue = `/tasks/{task:${queueName}}/disagreements`;
 const doneName = "Every outcome review";
-const clinical = "/projects/{project:Breast surgery sentinel nodes}";
+const grouped = "/projects/{project:Breast surgery sentinel nodes}";
 const caseUpload = "/projects/{case_project:Showcase case}/cases/{case:Showcase case}/upload";
 const flowMain = '[data-slot="flow-main"]';
 
@@ -388,15 +388,15 @@ export const moreChapters: TourChapter[] = [
     role: "owner",
     steps: [
       {
-        route: `${clinical}/cases/new`,
+        route: `${grouped}/cases/new`,
         anchor: "main",
-        text: msg`A clinical project groups slides into cases. New case takes a label and the slides that belong together.`,
+        text: msg`A project can group slides into cases. New case takes a label and the slides that belong together.`,
         advance: next,
       },
       {
-        route: `${clinical}?tab=slides`,
+        route: `${grouped}?tab=slides`,
         anchor: "#slides-table",
-        text: msg`The Slides tab groups the slides of a clinical project by case.`,
+        text: msg`The Slides tab groups the slides of a project by case.`,
         advance: next,
       },
       {

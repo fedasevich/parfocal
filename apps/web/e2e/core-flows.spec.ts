@@ -38,7 +38,6 @@ interface ProjectRow {
   id: string;
   my_role: string | null;
   archived_at: string | null;
-  privacy_mode: string;
   sample: boolean;
 }
 
@@ -67,7 +66,7 @@ interface ResultSetRow {
 async function uploadableProject(page: Page): Promise<string> {
   await ok(page, "POST", "/api/projects/sample");
   const open = (await ok<ProjectRow[]>(page, "GET", "/api/projects")).filter(
-    (row) => row.archived_at === null && row.privacy_mode !== "clinical",
+    (row) => row.archived_at === null,
   );
   const project =
     (

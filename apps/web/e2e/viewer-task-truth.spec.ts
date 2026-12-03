@@ -16,26 +16,8 @@ async function ready(page: Page) {
   return stage;
 }
 
-async function servedAsClinical(page: Page, projectId: string) {
-  await page.addInitScript((id) => {
-    const original = window.fetch.bind(window);
-    window.fetch = async (input, init) => {
-      const response = await original(input, init);
-      const url = typeof input === "string" ? input : input instanceof Request ? input.url : "";
-      if (!new URL(url, window.location.href).pathname.endsWith(`/api/projects/${id}`))
-        return response;
-      const body = (await response.clone().json()) as Record<string, unknown>;
-      return new Response(JSON.stringify({ ...body, privacy_mode: "clinical" }), {
-        status: response.status,
-        headers: response.headers,
-      });
-    };
-  }, projectId);
-}
-
-test("a reviewed slide in a clinical project submits from the top bar", async ({ page }) => {
+test("a reviewed slide submits from the top bar", async ({ page }) => {
   test.setTimeout(90_000);
-  await servedAsClinical(page, p07);
   await page.goto(`/projects/${p07}/slides/${a1}?task=${rt14}&mode=guided`);
   const panel = page.getByTestId("stage-review-objects");
   await expect(panel).toHaveAttribute("data-ready", "true", { timeout: 25_000 });

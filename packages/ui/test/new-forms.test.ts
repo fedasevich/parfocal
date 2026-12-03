@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { caseProblem, defaultTaxonomyFor, projectProblem } from "../src/lib/new-forms.ts";
 
 test("a project needs a name", () => {
-  const base = { name: "", privacy: "clinical", template: "none", taxonomy: "pannuke" } as const;
+  const base = { name: "", template: "none", taxonomy: "pannuke" } as const;
   assert.equal(projectProblem(base), "Give the project a name.");
   assert.equal(projectProblem({ ...base, name: "  " }), "Give the project a name.");
   assert.equal(projectProblem({ ...base, name: "Fake study" }), null);

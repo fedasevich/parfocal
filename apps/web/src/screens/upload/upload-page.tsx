@@ -342,7 +342,6 @@ function UploadFrame({
   const { t } = useLingui();
 
   const renderLink = useCrumbLink();
-  const clinical = project.privacy_mode === "clinical";
   return (
     <FlowPage
       className="h-full"
@@ -352,9 +351,7 @@ function UploadFrame({
       subtitle={
         <>
           <Trans>Into {project.name}</Trans> · <span className="font-mono">{project.code}</span> ·{" "}
-          {clinical
-            ? t`Clinical, patient fields are kept and every access is logged`
-            : t`De-identified, so labels and patient names are removed on upload`}
+          {t`Labels and patient names are removed on upload`}
         </>
       }
       steps={steps}

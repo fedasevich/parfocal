@@ -43,7 +43,7 @@ test("Start something has the five tiles with one line each", async ({ page }) =
     ["Run a model", "2 slides have no results yet"],
     ["New review task", "Hand slides out to reviewers"],
     ["Find an object", "A slide, a case or an ID like T2·C145"],
-    ["New project", "Privacy, classes and a template"],
+    ["New project", "Classes and a template"],
   ];
   for (const [title, line] of tiles) {
     const tile = page.getByRole("button", { name: new RegExp(`^${title}`) }).filter({
@@ -82,7 +82,7 @@ test("each Start something tile goes where its line says", async ({ page }) => {
   await expect(page.getByRole("dialog")).toBeVisible();
 });
 
-test("the projects are cards with a strip of slides, the counts, the privacy mode and the share reviewed", async ({
+test("the projects are cards with a strip of slides, the counts and the share reviewed", async ({
   page,
 }) => {
   await page.goto("/");
@@ -90,10 +90,10 @@ test("the projects are cards with a strip of slides, the counts, the privacy mod
   await expect(cards.first()).toContainText("Sentinel node AI evaluation");
   await expect(cards.first()).toContainText("P07 · 61 slides · 3 result sets");
   await expect(cards.first()).toContainText("+57");
-  await expect(cards.first()).toContainText("De-identified");
+  await expect(cards.first()).not.toContainText("De-identified");
   await expect(cards.first()).toContainText("62%");
   await expect(cards.nth(1)).toContainText("Lymph nodes 2026");
-  await expect(cards.nth(1)).toContainText("Clinical");
+  await expect(cards.nth(1)).not.toContainText("Clinical");
   await expect(cards.nth(1)).toContainText("39%");
   await cards.first().click();
   await expect(page).toHaveURL(new RegExp(`/projects/${p07}(\\?.*)?$`));

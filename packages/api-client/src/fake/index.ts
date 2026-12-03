@@ -189,7 +189,7 @@ export {
 export * as scenario from "./scenario.ts";
 export * as scenarioAdjudication from "./scenario-adjudication.ts";
 export * as scenarioAdmin from "./scenario-admin.ts";
-export * as scenarioClinical from "./scenario-clinical.ts";
+export * as scenarioCaseOverlays from "./scenario-case-overlays.ts";
 export * as scenarioConnectModel from "./scenario-connect-model.ts";
 export {
   arriveFakeWorklistTask,

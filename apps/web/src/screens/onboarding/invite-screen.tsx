@@ -10,14 +10,12 @@ import {
   DotSeparator,
   PasswordMeter,
 } from "@parfocal/ui/components/auth";
-import { Banner } from "@parfocal/ui/components/banner";
 import { Button } from "@parfocal/ui/components/button";
 import { Checkbox } from "@parfocal/ui/components/checkbox";
 import { Stepper } from "@parfocal/ui/components/flow-page";
 import { Icon, type IconName } from "@parfocal/ui/components/icon";
 import { Input } from "@parfocal/ui/components/input";
 import { PersonAvatar } from "@parfocal/ui/components/person";
-import { StatusTag } from "@parfocal/ui/components/tag";
 import { now } from "../../clock.ts";
 import { destinations } from "../../shell/destinations.ts";
 import { useGoTo } from "../../shell/router-link.tsx";
@@ -228,9 +226,6 @@ export function InviteScreen({ token, scene, change }: Props) {
                 {preview.project.code} · {preview.project.study_template}
               </small>
             </span>
-            <StatusTag tone="accent">
-              {preview.project.privacy_mode === "clinical" ? t`Clinical` : t`De-identified`}
-            </StatusTag>
           </div>
           <dl className="m-0 grid grid-cols-[132px_minmax(0,1fr)] gap-x-4 gap-y-2 text-body-sm">
             <Fact icon="flag" label={t`Task`}>
@@ -257,13 +252,6 @@ export function InviteScreen({ token, scene, change }: Props) {
                 : t`Open. You see other reviewers as you go.`}
             </Fact>
           </dl>
-          {preview.project.privacy_mode === "de-identified" ? (
-            <Banner inline tone="info" icon="shield">
-              <Trans>
-                This project is de-identified. You will not see patient names or numbers.
-              </Trans>
-            </Banner>
-          ) : null}
         </section>
         <Button variant="primary" size="lg" block onClick={() => change("account")}>
           <Trans>Accept and create my account</Trans>

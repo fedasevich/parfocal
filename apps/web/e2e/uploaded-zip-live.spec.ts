@@ -18,7 +18,6 @@ interface ProjectRow {
   id: string;
   my_role: string | null;
   archived_at: string | null;
-  privacy_mode: string;
   sample: boolean;
 }
 
@@ -29,7 +28,7 @@ interface SlidePage {
 async function ownedProject(page: Page): Promise<string> {
   await ok(page, "POST", "/api/projects/sample");
   const open = (await ok<ProjectRow[]>(page, "GET", "/api/projects")).filter(
-    (row) => row.archived_at === null && row.privacy_mode !== "clinical",
+    (row) => row.archived_at === null,
   );
   const project = (open.find((row) => row.my_role === "owner") ?? open[0])?.id ?? "";
   expect(project, "the user owns a project to upload into").not.toBe("");

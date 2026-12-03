@@ -54,12 +54,12 @@ function ProjectHarness() {
   );
 }
 
-function CaseHarness({ privacy }: { privacy: "de-identified" | "clinical" }) {
+function CaseHarness() {
   const [result, setResult] = useState<NewCaseValues | undefined>(undefined);
   return (
     <Frame result={result}>
       <NewCaseForm
-        project={{ code: privacy === "clinical" ? "P03" : "P07", name: "Lymph nodes", privacy }}
+        project={{ code: "P07", name: "Lymph nodes" }}
         onCreate={setResult}
         onClose={() => {}}
       />
@@ -72,5 +72,5 @@ export const NewProject: Story = {
 };
 
 export const NewCaseDeidentified: Story = {
-  render: () => <CaseHarness privacy="de-identified" />,
+  render: () => <CaseHarness />,
 };
