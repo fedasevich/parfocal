@@ -7911,7 +7911,7 @@ The approved prototype moves from the two HTML artifacts into `apps/web` and `pa
   Done when a unit test shows a busy Button with a spinner, aria-busy and a blocked second click, a Storybook story shows it, a script or test lists every Button whose handler calls a mutation and finds none without busy, and a browser spec on the fake API with a delayed response sees the spinner on Submit, a dialog Save and a Delete.
   Depends on PROTO-230. Size: M.
 
-- [ ] PROTO-260 · Decisions and cell retyping show at once and save in the background
+- [x] PROTO-260 · Decisions and cell retyping show at once and save in the background
   On 2026-12-02 the owner found that pressing agree, disagree, unsure or a cell type waits for the server before the object changes, which feels very slow on the deployed app. The press updates the object, the counts and the progress ring at once from the query cache, moves to the next object without waiting, and saves in the background in order. A failed save rolls the object back, keeps a retry, and says so in the save status, the way annotation autosave already does (ANN-021, autosave with optimistic updates and retry). Undo still works on an unsaved change.
   Done when a browser spec on the fake API with a two second delay on the decision call sees the object, the counts and the next object change before the response arrives, a forced failure rolls back and shows a retry, a cell retype behaves the same, and a unit test covers the rollback in the cache.
   Depends on ANN-021. Size: M.
