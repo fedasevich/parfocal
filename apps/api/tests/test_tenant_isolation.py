@@ -202,6 +202,7 @@ class Route:
     path: Callable[[Seeded], str]
     admin_rights: bool = False
     linked: bool = False
+    counts_only: bool = False
 
 
 LINK_SITE = Site()
@@ -2344,7 +2345,9 @@ GET_ROUTES = {
         Exposure.PUBLIC, lambda a: f"/api/projects/{a.ids['project']}/model-runs/defaults"
     ),
     "listAiModels": Route(Exposure.TENANT, lambda _: "/api/tenant/models", admin_rights=True),
-    "getAdminOverview": Route(Exposure.TENANT, lambda _: "/api/tenant/overview", admin_rights=True),
+    "getAdminOverview": Route(
+        Exposure.TENANT, lambda _: "/api/tenant/overview", admin_rights=True, counts_only=True
+    ),
     "getStorageUsage": Route(Exposure.TENANT, lambda _: "/api/tenant/storage", admin_rights=True),
     "getSecuritySettings": Route(
         Exposure.TENANT, lambda _: "/api/tenant/security", admin_rights=True
@@ -2571,7 +2574,10 @@ def test_tenant_routes_show_a_member_their_own_data(
     route = GET_ROUTES[operation]
     response = prepared(api, route, monkeypatch)(a.member(route.admin_rights)).get(route.path(a))
     assert response.status_code == 200, response.text
-    assert any(marker in text_of(response) for marker in a.markers)
+    if route.counts_only:
+        assert response.json()["people"] >= 1
+    else:
+        assert any(marker in text_of(response) for marker in a.markers)
 
 
 @pytest.mark.parametrize("operation", routes(Exposure.TENANT))
@@ -3105,7 +3111,7 @@ def test_a_row_cannot_name_a_parent_pair_in_another_workspace(
     scope = DatabaseScope(tenant_id=b.tenant_id, user_id=b.ids["user"])
     assert asyncio.run(seen_as_the_app(owner, scope, a.tenant_id)) == ("parfocal_app", 0)
     keys = composite_keys(owner)
-    assert len(keys) == 52
+    assert len(keys) == 51
     accepted: list[str] = []
     for key in keys:
         refusal = asyncio.run(

@@ -1,7 +1,7 @@
 # 0134. A clinical project has a clinical report per case, laid out by a clinical report template with every deposit in its staging, and signed out under the Can sign out right or co-signed
 
 - Date: 2026-11-01
-- Status: Proposed
+- Status: Superseded by [ADR 0450](0450-cases-become-plain-folders-and-everything-clinical-is-removed.md) (cases become plain folders and everything clinical is removed)
 - Deciders: Yurii Fedas, in round 6 of the POC mock (POC doc 44, the round 6 working mock), written up by Claude
 - Backlog: REPORT-024 (clinical report model and API), REPORT-025 (clinical report flow page), PROJ-009 (Can sign out, a project right in clinical projects), brings back REPORT-008 (sign-out of a clinical report) and REPORT-019 (co-sign of a clinical report) from the ideas, changes PROJ-008 (project settings), REPORT-010 (amendments and addenda, an idea), SEC-023 (electronic signature record, an idea) and ADAPT-003 (revert signing rights and supervision). Builds on [ADR 0096](0096-researcher-and-reviewer-with-admin-rights.md) (researcher and reviewer with admin rights), which records the Can sign out right, and narrows [ADR 0053](0053-ai-results-review-direction.md) (AI results review direction), which kept every clinical report as an idea
 
