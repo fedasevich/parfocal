@@ -2,6 +2,22 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.99.0 (2026-12-03)
+
+### Features
+
+- PILOT-010: Submit asks the opinion questions in a dialog
+
+### Docs
+
+- ADAPT-019: Log the v0.98.0 deploy and the drop
+- PILOT-010: Log the Submit dialog merge
+
+### Other
+
+- PILOT-010: Checkpoint, Submit dialog, viewer wiring, scenes and specs left
+- PILOT-010: Checkpoint, e2e specs, new Submit dialog spec and i18n left
+
 ## v0.98.0 (2026-12-03)
 
 ### Features
