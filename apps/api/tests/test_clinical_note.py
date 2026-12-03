@@ -53,7 +53,7 @@ def de_identified_case(database: str, tenant_id: uuid.UUID) -> tuple[uuid.UUID, 
 
 def test_an_owner_writes_reads_and_clears_the_note(api: ApiAs, database: str) -> None:
     tenant = make_tenant(database)
-    case = seeded(database, tenant)
+    case = seeded(database, tenant, PrivacyMode.CLINICAL)
     who = project_person(database, case, tenant, "owner")
     written = api(who).put(note_path(case.case_id), json={"note": f"  {NOTE}  "})
     assert written.status_code == 200, written.text
@@ -70,7 +70,7 @@ def test_an_owner_writes_reads_and_clears_the_note(api: ApiAs, database: str) ->
 
 def test_the_note_is_stored_sealed(api: ApiAs, database: str) -> None:
     tenant = make_tenant(database)
-    case = seeded(database, tenant)
+    case = seeded(database, tenant, PrivacyMode.CLINICAL)
     who = project_person(database, case, tenant, "owner")
     api(who).put(note_path(case.case_id), json={"note": NOTE})
     sealed = sealed_of(database, case.case_id)
@@ -81,14 +81,14 @@ def test_the_note_is_stored_sealed(api: ApiAs, database: str) -> None:
 
 def test_a_case_without_a_note_reads_none(api: ApiAs, database: str) -> None:
     tenant = make_tenant(database)
-    case = seeded(database, tenant)
+    case = seeded(database, tenant, PrivacyMode.CLINICAL)
     who = project_person(database, case, tenant, "owner")
     assert api(who).get(f"/api/cases/{case.case_id}").json()["clinical_note"] is None
 
 
 def test_the_audit_entry_holds_no_note_text(api: ApiAs, database: str) -> None:
     tenant = make_tenant(database)
-    case = seeded(database, tenant)
+    case = seeded(database, tenant, PrivacyMode.CLINICAL)
     who = project_person(database, case, tenant, "owner")
     api(who).put(note_path(case.case_id), json={"note": NOTE})
     api(who).put(note_path(case.case_id), json={"note": None})
@@ -107,7 +107,7 @@ def test_the_note_text_never_reaches_a_log(
 ) -> None:
     caplog.set_level(logging.DEBUG)
     tenant = make_tenant(database)
-    case = seeded(database, tenant)
+    case = seeded(database, tenant, PrivacyMode.CLINICAL)
     who = project_person(database, case, tenant, "owner")
     assert api(who).put(note_path(case.case_id), json={"note": NOTE}).status_code == 200
     assert api(who).get(f"/api/cases/{case.case_id}").status_code == 200
@@ -119,7 +119,7 @@ def test_the_note_text_never_reaches_a_log(
 
 def test_a_de_identified_project_refuses_the_note(api: ApiAs, database: str) -> None:
     tenant = make_tenant(database)
-    case = seeded(database, tenant)
+    case = seeded(database, tenant, PrivacyMode.CLINICAL)
     project_id, case_id = de_identified_case(database, tenant)
     who = project_person(database, case, tenant, "owner")
     join_project(database, project_id, who, "owner")
@@ -132,7 +132,7 @@ def test_a_de_identified_project_refuses_the_note(api: ApiAs, database: str) -> 
 
 def test_viewers_and_reviewers_write_no_note(api: ApiAs, database: str) -> None:
     tenant = make_tenant(database)
-    case = seeded(database, tenant)
+    case = seeded(database, tenant, PrivacyMode.CLINICAL)
     viewer = project_person(database, case, tenant, "viewer")
     reviewer = project_person(database, case, tenant, "reviewer", Role.REVIEWER)
     for who in (viewer, reviewer):
@@ -143,7 +143,7 @@ def test_viewers_and_reviewers_write_no_note(api: ApiAs, database: str) -> None:
 
 def test_another_tenant_neither_writes_nor_reads_the_note(api: ApiAs, database: str) -> None:
     tenant = make_tenant(database)
-    case = seeded(database, tenant)
+    case = seeded(database, tenant, PrivacyMode.CLINICAL)
     who = project_person(database, case, tenant, "owner")
     api(who).put(note_path(case.case_id), json={"note": NOTE})
     other_tenant = make_tenant(database)

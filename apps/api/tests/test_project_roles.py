@@ -44,7 +44,7 @@ def make_setup(
         {"lead": Role.RESEARCHER, "subject": workspace_role, "colleague": Role.REVIEWER},
     )
     people = workspace.people
-    project = make_project(database, workspace.tenant_id)
+    project = make_project(database, workspace.tenant_id, "clinical")
     join_project(database, project, people["lead"], "owner")
     join_project(database, project, people["colleague"], "viewer")
     if project_role is not None:
@@ -281,7 +281,7 @@ def test_every_project_endpoint_follows_the_project_role(
 
 def test_a_reviewer_never_sees_another_projects_slides(api: ApiAs, database: str) -> None:
     setup = make_setup(api, database, Role.REVIEWER, ProjectRole.VIEWER)
-    other = make_project(database, setup.tenant_id)
+    other = make_project(database, setup.tenant_id, "clinical")
     join_project(database, other, setup.lead, "owner")
     hidden = api(setup.lead).post("/api/cases", json={"project_id": str(other), "label": "H-1"})
     hidden_id = hidden.json()["id"]

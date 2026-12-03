@@ -166,7 +166,7 @@ def claims_of(lab: Lab, response: httpx2.Response) -> dict[str, Any]:
 
 
 def refused_as_outsider(response: httpx2.Response) -> bool:
-    return (response.status_code, response.json()["code"]) == (403, "emergency-access-needed")
+    return (response.status_code, response.json()["code"]) == (404, "not-found")
 
 
 @pytest.mark.db

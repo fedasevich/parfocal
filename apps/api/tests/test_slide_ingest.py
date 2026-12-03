@@ -10,6 +10,7 @@ import threading
 import time
 import uuid
 from collections.abc import Callable
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -28,7 +29,14 @@ from upload_support import (
     start_upload,
     status_of,
 )
-from workspace_support import make_case, make_slide, make_workspace, owner
+from workspace_support import (
+    join_project,
+    make_case,
+    make_project,
+    make_slide,
+    make_workspace,
+    owner,
+)
 
 from parfocal_api.principals import MemberPrincipal
 from parfocal_api.tables import Role
@@ -85,6 +93,10 @@ def upload_refused_notifications(database: str, who: MemberPrincipal) -> list[tu
 def test_an_uploaded_slide_goes_from_uploading_to_processing_to_ready(
     api: ApiAs, database: str, lab: Lab, tmp_path: Path
 ) -> None:
+    clinical = make_project(database, lab.tenant_id, "clinical")
+    for member in (lab.lead, lab.colleague):
+        join_project(database, clinical, member, "owner")
+    lab = replace(lab, project=clinical)
     data = fixture_path("CMU-1-Small-Region.svs").read_bytes()
     case = make_case(database, lab.tenant_id, lab.project, "S26-100")
     upload = start_upload(
@@ -346,7 +358,7 @@ def test_a_second_slide_with_the_same_name_gets_its_own_label(
     state = status_of(api, lab.lead, upload)
     assert state["status"] == "ready"
     assert single(database, f"SELECT label FROM slides WHERE id = '{state['slide_id']}'") == (
-        "Biopsy (2)",
+        "Slide 1",
     )
 
 

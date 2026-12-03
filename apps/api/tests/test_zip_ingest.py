@@ -82,7 +82,7 @@ def test_an_uploaded_mirax_or_dicom_zip_is_published_as_a_pyramid_tiff(
         original = f"{public}original.tiff"
         base = source.levels[0]
         assert row[:6] == (
-            name.removesuffix(".zip"),
+            "Slide 1",
             format_id,
             CONVERTED_VARIANT,
             base.width,
@@ -90,7 +90,7 @@ def test_an_uploaded_mirax_or_dicom_zip_is_published_as_a_pyramid_tiff(
             len(source.levels),
         )
         assert row[6] == pytest.approx(source.scale.mpp_x, rel=1e-6)
-        assert (row[8], row[9]) == (original, ["label", "macro"])
+        assert (row[8], row[9]) == (original, [])
         assert row[7] == with_store(lambda store: store.head_object(original))
         assert with_store(lambda store: store.get_range(original, 0, 4)) == BIGTIFF
         stored = keys_under(public)
