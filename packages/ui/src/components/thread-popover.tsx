@@ -53,6 +53,7 @@ type ThreadPopoverProps = Omit<React.ComponentProps<"section">, "title" | "child
   replyMentionNames?: CommentComposerProps["mentionNames"];
   onSend: () => void;
   offReason?: string | undefined;
+  toggling?: boolean;
   onToggleResolved: () => void;
   onClose: () => void;
 };
@@ -73,6 +74,7 @@ function ThreadPopover({
   replyMentionNames,
   onSend,
   offReason,
+  toggling = false,
   onToggleResolved,
   onClose,
   className,
@@ -101,7 +103,12 @@ function ThreadPopover({
     >
       <header className="flex items-start gap-2">
         <h3 className="m-0 min-w-0 flex-1 text-body font-semibold leading-snug text-fg">{title}</h3>
-        <Button size="sm" variant={resolved ? "secondary" : "primary"} onClick={onToggleResolved}>
+        <Button
+          size="sm"
+          variant={resolved ? "secondary" : "primary"}
+          busy={toggling}
+          onClick={onToggleResolved}
+        >
           {resolved ? t`Reopen` : t`Resolve`}
         </Button>
         <IconButton icon="close" label={t`Close thread`} size="sm" onClick={onClose} />

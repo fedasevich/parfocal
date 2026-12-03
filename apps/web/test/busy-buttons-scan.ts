@@ -58,7 +58,7 @@ const annotationEdits = "annotation edits apply at once and the save queue sends
 const skippedHandlers: [string, RegExp, string][] = [
   ["apps/web/src/app-tour/tour-host.tsx", /./, "the ADAPT tasks are rewriting the app tour"],
   ["apps/web/src/help/tour-host.tsx", /./, "the tour moves on at once and saves its place later"],
-  ["apps/web/src/results/add-result-set.tsx", /^cancel$/, "Cancel closes the panel at once"],
+  ["apps/web/src/results/add-result-set.tsx", /^cancel\b/, "Cancel closes the panel at once"],
   ["apps/web/src/screens/admin/sections.tsx", /start\(run\)/, "the cancel waits for its undo"],
   ["apps/web/src/screens/disagreements/queue-screen.tsx", /DecidePanel\.on/, decisions],
   ["apps/web/src/screens/review/first-read.tsx", /finishOutline/, atOnce],
