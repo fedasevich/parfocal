@@ -227,8 +227,6 @@ type CaseDetailsData = {
   task?: string | undefined;
   researcher?: string | undefined;
   requestedBy?: string | undefined;
-  clinical?: boolean | undefined;
-  clinicalNote?: string | undefined;
 };
 
 function CaseDetails({ details }: { details: CaseDetailsData }) {
@@ -244,9 +242,6 @@ function CaseDetails({ details }: { details: CaseDetailsData }) {
     ["researcher", t`Researcher`, details.researcher, t`Not known`],
     ["requested-by", t`Requested by`, details.requestedBy, t`Not recorded`],
   ];
-  if (details.clinical) {
-    rows.push(["clinical-note", t`Clinical note`, details.clinicalNote, t`No clinical note`]);
-  }
   return (
     <dl
       aria-label={t`Case details`}
@@ -258,11 +253,7 @@ function CaseDetails({ details }: { details: CaseDetailsData }) {
           <dt className="text-fg-faint">{label}</dt>
           <dd
             data-missing={value ? undefined : true}
-            className={cn(
-              "m-0 min-w-0 text-fg",
-              field === "clinical-note" ? "line-clamp-3 whitespace-pre-line" : "truncate",
-              !value && "text-fg-faint italic",
-            )}
+            className={cn("m-0 min-w-0 text-fg", "truncate", !value && "text-fg-faint italic")}
             title={value}
           >
             {value || missing}

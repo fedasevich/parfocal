@@ -197,13 +197,11 @@ export function useReviewTopPopovers({
   const person = usePeople();
   const details = caseDetailsOf({
     projectName: project?.name,
-    clinical: project?.privacy_mode === "clinical",
     caseLabel: session.caseLabel ?? undefined,
     specimens: caseDetail?.specimens,
     taskTitle: task ? `${task.code} · ${task.name}` : undefined,
     researcher: person(task?.created_by_user_id)?.name,
     requestedBy: caseDetail?.requested_by ?? undefined,
-    clinicalNote: caseDetail?.clinical_note ?? undefined,
   });
   const compareStub = "Opens the compare view with the right side picker open";
   const compareTo = () => {

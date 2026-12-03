@@ -5,7 +5,7 @@ const story = (name: string) =>
 
 const field = (page: Page, name: string) => page.locator(`[data-field="${name}"] dd`);
 
-test("the slide picker shows each case detail of a de-identified project", async ({ page }) => {
+test("the slide picker shows each case detail ", async ({ page }) => {
   await page.goto(story("slides-in-case"));
   const popover = page.getByRole("dialog", { name: "Slides in this case and task" });
   const details = popover.getByLabel("Case details");
@@ -20,15 +20,6 @@ test("the slide picker shows each case detail of a de-identified project", async
   await expect(details.locator("[data-missing]")).toHaveCount(0);
 });
 
-test("a clinical project adds the clinical note", async ({ page }) => {
-  await page.goto(story("case-details-clinical"));
-  await expect(page.getByRole("term").filter({ hasText: "Clinical note" })).toBeVisible();
-  await expect(field(page, "clinical-note")).toHaveText(
-    "Fake note for the demo. Lesion growing over three months.",
-  );
-  await expect(field(page, "blocks")).toHaveText("A1");
-});
-
 test("each missing detail says so instead of staying blank", async ({ page }) => {
   await page.goto(story("case-details-missing"));
   const expected: [string, string][] = [
@@ -38,7 +29,6 @@ test("each missing detail says so instead of staying blank", async ({ page }) =>
     ["blocks", "No blocks recorded"],
     ["task", "Not part of a task"],
     ["researcher", "Not known"],
-    ["clinical-note", "No clinical note"],
   ];
   for (const [name, text] of expected) {
     await expect(field(page, name)).toHaveText(text);

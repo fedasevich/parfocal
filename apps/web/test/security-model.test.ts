@@ -7,7 +7,7 @@ import {
   twoFactorRequired,
 } from "../src/screens/admin/security-model.ts";
 
-const lab: LabSettings = { values: { two_factor_required: true }, locked: ["patient_banner"] };
+const lab: LabSettings = { values: { two_factor_required: true }, locked: ["decision_cutoff"] };
 
 const listed: SecuritySetting[] = [
   { key: "sso", label: "Lab single sign-on", detail: "SAML", on: true, locked: false },
@@ -47,6 +47,6 @@ test("without a listed method the real workspace still shows single sign-on and 
 test("saving two factors keeps the locks the workspace already has", () => {
   assert.deepEqual(twoFactorChange(lab, false), {
     values: { two_factor_required: false },
-    locked: ["patient_banner"],
+    locked: ["decision_cutoff"],
   });
 });

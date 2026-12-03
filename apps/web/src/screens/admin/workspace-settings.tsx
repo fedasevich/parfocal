@@ -78,9 +78,6 @@ import {
   modelsForTask,
   NO_TEMPLATE,
   NOT_CHOSEN,
-  type PatientBannerChange,
-  patientBannerChange,
-  patientBannerOf,
   privacyOptions,
   securityContactOf,
   sessionHourChoices,
@@ -493,7 +490,7 @@ function AnalyticsZone({ lab, notify }: { lab: LabSettings; notify: Notify }) {
   return (
     <Zone
       title={t`Usage statistics`}
-      sub={t`Counts of what is used, never names, patient data or slide content. The lab's choice wins over what a person chose.`}
+      sub={t`Counts of what is used, never names or slide content. The lab's choice wins over what a person chose.`}
     >
       <div className={rows}>
         <Labelled
@@ -511,112 +508,6 @@ function AnalyticsZone({ lab, notify }: { lab: LabSettings; notify: Notify }) {
               );
             }}
             options={analyticsPolicyOptions.map((option) => ({ ...option }))}
-          />
-        </Labelled>
-      </div>
-    </Zone>
-  );
-}
-
-function PatientBannerZone({ lab, notify }: { lab: LabSettings; notify: Notify }) {
-  const { t } = useLingui();
-
-  const queryClient = useQueryClient();
-  const save = useSetWorkspaceSettings();
-  const current = patientBannerOf(lab);
-  const apply = (change: PatientBannerChange, said: string, undo: PatientBannerChange) =>
-    save.mutate(
-      { data: patientBannerChange(lab, change) },
-      {
-        onSuccess: () => {
-          void queryClient.invalidateQueries({ queryKey: getGetMySettingLayersQueryKey() });
-          notify(said, () =>
-            save.mutate(
-              { data: patientBannerChange(lab, undo) },
-              {
-                onSuccess: () => {
-                  void queryClient.invalidateQueries({
-                    queryKey: getGetMySettingLayersQueryKey(),
-                  });
-                  notify(t`Setting restored.`);
-                },
-                onError: (error) => notify(failure(error)),
-              },
-            ),
-          );
-        },
-        onError: (error) => notify(failure(error)),
-      },
-    );
-  return (
-    <Zone
-      title={t`Patient banner`}
-      sub={t`In clinical projects every case screen shows the patient's name, sex, age and record number. Only the lab changes this.`}
-    >
-      <div className={rows}>
-        <Labelled label={t`Banner`} help={t`Research projects never show it.`}>
-          <SegmentedControl
-            aria-label={t`Patient banner`}
-            value={current.shown ? "shown" : "hidden"}
-            onValueChange={(value) => {
-              const next = value === "shown";
-              if (next === current.shown) return;
-              apply(
-                { key: "shown", value: next },
-                next ? t`The patient banner is shown.` : t`The patient banner is hidden.`,
-                { key: "shown", value: current.shown },
-              );
-            }}
-            options={[
-              { value: "shown", label: t`Shown` },
-              { value: "hidden", label: t`Hidden` },
-            ]}
-          />
-        </Labelled>
-        <Labelled
-          label={t`Patient names`}
-          help={t`Initials show only the first letter of each name.`}
-        >
-          <SegmentedControl
-            aria-label={t`Patient names`}
-            value={current.names}
-            onValueChange={(value) => {
-              const next = value === "initials" ? "initials" : "full";
-              if (next === current.names) return;
-              apply(
-                { key: "names", value: next },
-                next === "initials" ? t`Patients show as initials.` : t`Patients show full names.`,
-                { key: "names", value: current.names },
-              );
-            }}
-            options={[
-              { value: "full", label: t`Full name` },
-              { value: "initials", label: t`Initials` },
-            ]}
-          />
-        </Labelled>
-        <Labelled
-          label={t`Who chooses names`}
-          help={t`Locked keeps the lab's choice for everyone.`}
-        >
-          <SegmentedControl
-            aria-label={t`Who chooses patient names`}
-            value={current.namesLocked ? "lab" : "person"}
-            onValueChange={(value) => {
-              const next = value === "lab";
-              if (next === current.namesLocked) return;
-              apply(
-                { key: "namesLocked", value: next },
-                next
-                  ? t`Patient names are locked by the lab.`
-                  : t`Each person chooses patient names.`,
-                { key: "namesLocked", value: current.namesLocked },
-              );
-            }}
-            options={[
-              { value: "lab", label: t`Locked by the lab` },
-              { value: "person", label: t`Each person` },
-            ]}
           />
         </Labelled>
       </div>
@@ -856,7 +747,6 @@ export function WorkspaceSettingsSection({
       <Defaults lab={lab} notify={notify} />
       <DecisionCutoffZone lab={lab} notify={notify} />
       <TumorShare lab={lab} notify={notify} />
-      <PatientBannerZone lab={lab} notify={notify} />
       <AnalyticsZone lab={lab} notify={notify} />
       <Tiers notify={notify} />
       <Announcements notify={notify} />

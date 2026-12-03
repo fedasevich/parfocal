@@ -13,7 +13,6 @@ const block = (number: number) => ({
 test("the case details carry each field from the case, project and task", () => {
   const details = caseDetailsOf({
     projectName: "Demo project",
-    clinical: false,
     caseLabel: "S26-00001",
     specimens: [
       {
@@ -37,30 +36,17 @@ test("the case details carry each field from the case, project and task", () => 
     task: "RT-1 · First read",
     researcher: "Demo Researcher",
     requestedBy: "Dr. Fake Requester, surgery",
-    clinical: false,
-    clinicalNote: undefined,
   });
 });
 
 test("missing data stays undefined so the picker says it is missing", () => {
-  const details = caseDetailsOf({ clinical: true, specimens: [] });
+  const details = caseDetailsOf({ specimens: [] });
   assert.equal(details.project, undefined);
   assert.equal(details.caseLabel, undefined);
   assert.equal(details.specimen, undefined);
   assert.deepEqual(details.blocks, []);
   assert.equal(details.task, undefined);
   assert.equal(details.researcher, undefined);
-  assert.equal(details.clinical, true);
-  assert.equal(details.clinicalNote, undefined);
-});
-
-test("a clinical case carries its clinical note into the details", () => {
-  const details = caseDetailsOf({
-    clinical: true,
-    specimens: [],
-    clinicalNote: "Fake note for a test. Lesion growing over three months.",
-  });
-  assert.equal(details.clinicalNote, "Fake note for a test. Lesion growing over three months.");
 });
 
 test("a specimen without words shows only its letter", () => {

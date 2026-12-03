@@ -101,7 +101,7 @@ import { okData } from "../placeholder.tsx";
 import { deviceName } from "./device-name.ts";
 import { FeelPreview } from "./feel-preview.tsx";
 import { forgetNotesRead, readNotesRead, rememberNotesRead } from "./notes-read.ts";
-import { lockAfterText, patientBannerText } from "./privacy.ts";
+import { lockAfterText } from "./privacy.ts";
 import { Segments, Stepper } from "./row-controls.tsx";
 import {
   hintId,
@@ -530,23 +530,6 @@ function LoadedSettings({
         <Trans>Show all hints again</Trans>
       </Button>
     ),
-    patientNames: () =>
-      layers.lab.locked.includes("patient_names") ? (
-        lockedValue(
-          values.patient_names === "initials" ? t`Initials only` : t`Full name`,
-          t`Set by your lab for everyone`,
-        )
-      ) : (
-        <Segments
-          label={t`Patient names`}
-          value={values.patient_names}
-          pairs={[
-            ["full", t`Full name`],
-            ["initials", t`Initials only`],
-          ]}
-          onChange={(value) => save({ patient_names: value as SettingValues["patient_names"] })}
-        />
-      ),
     magnificationLabel: () => (
       <Segments
         label={t`Magnification label`}
@@ -835,7 +818,6 @@ function LoadedSettings({
             t`Set by your lab for everyone`,
           ),
     lockAfter: () => lockAfterText(policy?.idle_lock_minutes),
-    patientBanner: () => patientBannerText(layers.lab),
     passkeys: () => (
       <span className="inline-flex flex-wrap items-center gap-3">
         {passkeys.length === 0 ? (
@@ -1017,7 +999,7 @@ function LoadedSettings({
     });
   };
 
-  const facts: RowKey[] = ["presetKeys", "lockAfter", "patientBanner"];
+  const facts: RowKey[] = ["presetKeys", "lockAfter"];
   const factIcons = { name: "user", email: "mail", role: "flag", workspace: "folder" } as const;
 
   const sectionKey = shown?.key;

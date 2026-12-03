@@ -112,30 +112,10 @@ export const SlidesInCase: Story = {
 
 const detailsFrame = "w-115 rounded-zone border border-line-strong bg-popover shadow-pop";
 
-export const CaseDetailsClinical: Story = {
-  render: () => (
-    <div className={detailsFrame}>
-      <CaseDetails
-        details={{
-          project: "Demo clinical project",
-          caseLabel: "S26-00001",
-          specimen: "A · Skin excision, back",
-          blocks: ["A1"],
-          task: "RT-2 · Second read",
-          researcher: "Demo Researcher",
-          requestedBy: "Dr. Demo Requester, dermatology",
-          clinical: true,
-          clinicalNote: "Fake note for the demo. Lesion growing over three months.",
-        }}
-      />
-    </div>
-  ),
-};
-
 export const CaseDetailsMissing: Story = {
   render: () => (
     <div className={detailsFrame}>
-      <CaseDetails details={{ clinical: true }} />
+      <CaseDetails details={{}} />
     </div>
   ),
 };

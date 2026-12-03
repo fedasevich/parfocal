@@ -29,7 +29,6 @@ import { useCompare } from "./compare-panes.tsx";
 import { FirstReadGuard } from "./first-read-guard.tsx";
 import { LiveTopBar } from "./live-top-bar.tsx";
 import { useModeCorrection } from "./mode-correction.ts";
-import { CasePatientBanner } from "./patient-banner-view.tsx";
 import { useCellRetype } from "./picked-cell-retype.tsx";
 import { CopyIntoParfocal, RemoteSlideTag } from "./remote-slide-notice.tsx";
 import { setsOfTask } from "./result-set-state.ts";
@@ -623,7 +622,6 @@ function GuardedViewer({
           }
         />
       )}
-      {focus || load === null ? null : <CasePatientBanner load={load} />}
       <div className="relative min-h-0 flex-1">
         {focus ? (
           <div

@@ -2,14 +2,12 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@parfocal/ui/components/button";
 import { DrawerPanel } from "@parfocal/ui/components/drawer-panel";
 import { FormField, TextFieldInput } from "@parfocal/ui/components/form-field";
-import { Icon } from "@parfocal/ui/components/icon";
 import { Keycap } from "@parfocal/ui/components/keycap";
 import { RadioGroup, RadioRow } from "@parfocal/ui/components/radio-group";
 import { Hint, Zone } from "@parfocal/ui/components/zone";
 import {
   type AnalysisChoice,
   analysisChoices,
-  casePatient,
   caseProblem,
   defaultTaxonomyFor,
   type NewCaseValues,
@@ -174,15 +172,11 @@ type NewCaseFormProps = {
 function NewCaseForm({ project, pending = false, failure, onCreate, onClose }: NewCaseFormProps) {
   const { t } = useLingui();
 
-  const clinical = project.privacy === "clinical";
   const [label, setLabel] = useState("");
   const [specimen, setSpecimen] = useState("");
   const [requestedBy, setRequestedBy] = useState("");
-  const [patientName, setPatientName] = useState("");
-  const [birthNumber, setBirthNumber] = useState("");
   const [tried, setTried] = useState(false);
-  const patient = { name: patientName, birthNumber };
-  const problem = caseProblem(label, patient, clinical);
+  const problem = caseProblem(label);
   const submit = () => {
     setTried(true);
     if (problem === null) {
@@ -190,12 +184,10 @@ function NewCaseForm({ project, pending = false, failure, onCreate, onClose }: N
         label: label.trim(),
         specimen: specimen.trim(),
         requestedBy: requestedBy.trim(),
-        patient: casePatient(patient, clinical),
       });
     }
   };
   const labelProblem = tried && label.trim() === "" ? problem : null;
-  const patientProblem = tried && label.trim() !== "" ? problem : null;
   return (
     <DrawerPanel
       label={t`New case`}
@@ -255,57 +247,6 @@ function NewCaseForm({ project, pending = false, failure, onCreate, onClose }: N
             />
           </FormField>
         </div>
-      </Zone>
-      <Zone
-        title={t`Patient`}
-        end={
-          <Hint>
-            <Trans>optional</Trans>
-          </Hint>
-        }
-        data-testid="case-patient"
-      >
-        {clinical ? (
-          <>
-            <div className="grid grid-cols-2 gap-3">
-              <FormField label={t`Name`}>
-                <TextFieldInput
-                  value={patientName}
-                  maxLength={200}
-                  placeholder={t`Not entered`}
-                  onChange={(event) => setPatientName(event.target.value)}
-                />
-              </FormField>
-              <FormField label={t`Birth number`}>
-                <TextFieldInput
-                  value={birthNumber}
-                  maxLength={40}
-                  placeholder={t`Not entered`}
-                  onChange={(event) => setBirthNumber(event.target.value)}
-                />
-              </FormField>
-            </div>
-            {patientProblem ? <Failure message={patientProblem} /> : null}
-            <Hint>
-              <Trans>
-                This is a clinical project. Names can be hidden for everyone in Settings, and
-                opening them is logged.
-              </Trans>
-            </Hint>
-          </>
-        ) : (
-          <>
-            <div className="flex min-h-8 items-center gap-2 rounded-ctl border border-dashed border-line-strong bg-chrome-2 px-2.5 text-body-sm text-fg-dim">
-              <Icon name="shield" />
-              <span>
-                <Trans>Off in a de-identified project</Trans>
-              </span>
-            </div>
-            <Hint>
-              <Trans>The project owner can switch to clinical in project settings.</Trans>
-            </Hint>
-          </>
-        )}
       </Zone>
     </DrawerPanel>
   );

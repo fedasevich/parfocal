@@ -17,7 +17,6 @@ export type NewCaseValues = {
   label: string;
   specimen: string;
   requestedBy?: string | undefined;
-  patient: { name: string; birthNumber: string } | null;
 };
 
 export const privacyChoices: { id: PrivacyChoice; title: string; text: string }[] = [
@@ -58,24 +57,6 @@ export function projectProblem(values: NewProjectValues): string | null {
   return values.name.trim() === "" ? "Give the project a name." : null;
 }
 
-export function caseProblem(
-  label: string,
-  patient: { name: string; birthNumber: string },
-  clinical: boolean,
-): string | null {
-  if (label.trim() === "") return "Give the case an ID.";
-  if (clinical && patient.name.trim() === "" && patient.birthNumber.trim() !== "") {
-    return "Add the patient's name, or clear the birth number.";
-  }
-  return null;
-}
-
-export function casePatient(
-  patient: { name: string; birthNumber: string },
-  clinical: boolean,
-): NewCaseValues["patient"] {
-  if (!clinical) return null;
-  const name = patient.name.trim();
-  if (name === "") return null;
-  return { name, birthNumber: patient.birthNumber.trim() };
+export function caseProblem(label: string): string | null {
+  return label.trim() === "" ? "Give the case an ID." : null;
 }

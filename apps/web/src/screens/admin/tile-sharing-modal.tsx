@@ -36,7 +36,7 @@ export function TileSharingModal({
         <p className="text-body-sm text-fg">
           <Trans>
             Each run of this model sends tiles of the project's slides to {host}. The lab that runs
-            the server sees them. Slide labels and patient details are never sent.
+            the server sees them. Slide labels are never sent.
           </Trans>
         </p>
       </SmallModalZone>

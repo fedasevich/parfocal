@@ -3,7 +3,6 @@ import type { CaseDetailsData } from "@parfocal/ui/components/review-popovers";
 
 type Source = {
   projectName?: string | undefined;
-  clinical: boolean;
   caseLabel?: string | undefined;
   specimens?:
     | Pick<SpecimenDetail, "letter" | "type" | "site" | "laterality" | "blocks">[]
@@ -11,7 +10,6 @@ type Source = {
   taskTitle?: string | undefined;
   researcher?: string | undefined;
   requestedBy?: string | undefined;
-  clinicalNote?: string | undefined;
 };
 
 const sides = new Set(["left", "right", "bilateral"]);
@@ -45,7 +43,5 @@ export function caseDetailsOf(source: Source): CaseDetailsData {
     task: source.taskTitle,
     researcher: source.researcher,
     requestedBy: source.requestedBy,
-    clinical: source.clinical,
-    clinicalNote: source.clinicalNote,
   };
 }

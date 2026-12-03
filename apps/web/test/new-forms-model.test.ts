@@ -42,31 +42,16 @@ test("a project draft carries the privacy mode, template and class list", () => 
   );
 });
 
-test("a case draft in a de-identified project has no patient", () => {
-  assert.deepEqual(
-    caseDraft(projectId, { label: "S26-1", specimen: "Lymph node", patient: null }),
-    {
-      project_id: projectId,
-      label: "S26-1",
-      specimens: [{ letter: "A", type: "Lymph node" }],
-    },
-  );
+test("a case draft carries the label and the specimen", () => {
+  assert.deepEqual(caseDraft(projectId, { label: "S26-1", specimen: "Lymph node" }), {
+    project_id: projectId,
+    label: "S26-1",
+    specimens: [{ letter: "A", type: "Lymph node" }],
+  });
 });
 
-test("a case draft in a clinical project carries the patient name and the number when given", () => {
-  const withNumber = caseDraft(projectId, {
-    label: "S26-2",
-    specimen: "",
-    patient: { name: "Fake Patient", birthNumber: "FAKE-0001" },
-  });
-  assert.deepEqual(withNumber.specimens, []);
-  assert.deepEqual(withNumber.patient, { name: "Fake Patient", mrn: "FAKE-0001" });
-  const nameOnly = caseDraft(projectId, {
-    label: "S26-3",
-    specimen: "",
-    patient: { name: "Fake Patient", birthNumber: "" },
-  });
-  assert.deepEqual(nameOnly.patient, { name: "Fake Patient" });
+test("a case draft without a specimen has none", () => {
+  assert.deepEqual(caseDraft(projectId, { label: "S26-2", specimen: "" }).specimens, []);
 });
 
 test("a failure shows the server's title, or a network sentence", () => {

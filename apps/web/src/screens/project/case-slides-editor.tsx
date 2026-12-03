@@ -3,7 +3,6 @@ import {
   type CaseDetail,
   changeSlideDetails,
   reorderCaseSlides,
-  setCaseClinicalNote,
   setCaseRequestedBy,
   useGetCase,
 } from "@parfocal/api-client";
@@ -11,17 +10,14 @@ import { Button } from "@parfocal/ui/components/button";
 import { Icon } from "@parfocal/ui/components/icon";
 import { Input } from "@parfocal/ui/components/input";
 import { SmallModal } from "@parfocal/ui/components/small-modal";
-import { Textarea } from "@parfocal/ui/components/textarea";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { okData } from "../placeholder.tsx";
 import { failureText } from "./new-forms-model.ts";
 import {
   blockChoices,
-  CLINICAL_NOTE_MAX,
   draftOf,
   moveSlide,
-  noteChange,
   orderChanged,
   REQUESTED_BY_MAX,
   requesterChange,
@@ -36,36 +32,31 @@ const fieldClass =
 export function CaseSlidesEditor({
   caseId,
   caseLabel,
-  clinical,
   onClose,
 }: {
   caseId: string;
   caseLabel: string;
-  clinical: boolean;
   onClose: () => void;
 }) {
   const detail = okData(useGetCase(caseId).data);
   return detail === undefined ? null : (
-    <EditorBody detail={detail} caseLabel={caseLabel} clinical={clinical} onClose={onClose} />
+    <EditorBody detail={detail} caseLabel={caseLabel} onClose={onClose} />
   );
 }
 
 function EditorBody({
   detail,
   caseLabel,
-  clinical,
   onClose,
 }: {
   detail: CaseDetail;
   caseLabel: string;
-  clinical: boolean;
   onClose: () => void;
 }) {
   const { t } = useLingui();
 
   const queryClient = useQueryClient();
   const [drafts, setDrafts] = useState<SlideDraft[]>(() => detail.slides.map(draftOf));
-  const [note, setNote] = useState(detail.clinical_note ?? "");
   const [requestedBy, setRequestedBy] = useState(detail.requested_by ?? "");
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -93,8 +84,6 @@ function EditorBody({
       }
       if (orderChanged(detail.slides, drafts))
         await reorderCaseSlides(detail.id, { slide_ids: drafts.map((draft) => draft.id) });
-      const changedNote = clinical ? noteChange(detail.clinical_note, note) : null;
-      if (changedNote) await setCaseClinicalNote(detail.id, changedNote);
       const changedRequester = requesterChange(detail.requested_by, requestedBy);
       if (changedRequester) await setCaseRequestedBy(detail.id, changedRequester);
       await queryClient.invalidateQueries();
@@ -201,22 +190,6 @@ function EditorBody({
           onChange={(event) => setRequestedBy(event.target.value)}
         />
       </div>
-      {clinical ? (
-        <div className="mt-3 grid gap-1 text-body-sm text-fg">
-          <label htmlFor="case-clinical-note">
-            <Trans>Clinical note</Trans>
-          </label>
-          <Textarea
-            id="case-clinical-note"
-            value={note}
-            maxLength={CLINICAL_NOTE_MAX}
-            rows={3}
-            placeholder={t`No clinical note`}
-            className="text-body-sm"
-            onChange={(event) => setNote(event.target.value)}
-          />
-        </div>
-      ) : null}
     </SmallModal>
   );
 }

@@ -64,8 +64,6 @@ export function slideChange(before: SlideDetail, draft: SlideDraft): SlideDetail
 export const orderChanged = (before: SlideDetail[], drafts: SlideDraft[]) =>
   before.some((slide, index) => drafts[index]?.id !== slide.id);
 
-export const CLINICAL_NOTE_MAX = 4000;
-
 export const REQUESTED_BY_MAX = 200;
 
 export function requesterChange(
@@ -74,9 +72,4 @@ export function requesterChange(
 ): { requested_by: string | null } | null {
   const requested = draft.trim() || null;
   return requested === (before?.trim() || null) ? null : { requested_by: requested };
-}
-
-export function noteChange(before: string | null, draft: string): { note: string | null } | null {
-  const note = draft.trim() || null;
-  return note === (before?.trim() || null) ? null : { note };
 }

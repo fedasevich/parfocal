@@ -35,14 +35,6 @@ export const caseDraft = (projectId: string, values: NewCaseValues): CaseDraft =
   label: values.label,
   specimens: values.specimen === "" ? [] : [{ letter: "A", type: values.specimen }],
   ...(values.requestedBy ? { requested_by: values.requestedBy } : {}),
-  ...(values.patient
-    ? {
-        patient: {
-          name: values.patient.name,
-          ...(values.patient.birthNumber === "" ? {} : { mrn: values.patient.birthNumber }),
-        },
-      }
-    : {}),
 });
 
 export const failureText = (error: unknown): { failure?: string } => {

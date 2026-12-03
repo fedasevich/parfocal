@@ -31,7 +31,6 @@ export type RowKey =
   | "heatmapOpacity"
   | "colormap"
   | "confidenceForm"
-  | "patientNames"
   | "lengths"
   | "magnificationLabel"
   | "language"
@@ -78,7 +77,6 @@ export type RowKey =
   | "initials"
   | "analytics"
   | "lockAfter"
-  | "patientBanner"
   | "passkeys"
   | "otherDevices"
   | "name"
@@ -146,12 +144,6 @@ export const sectionRows: Record<Exclude<SettingsSection, "shortcuts">, SettingR
       "Heatmap colors",
       "device",
       "The color ramp a new heatmap starts with. Each heatmap can still switch in Layers.",
-    ),
-    row(
-      "patientNames",
-      "Patient names",
-      "personal",
-      "Full name or initials in the clinical viewer. Your lab can set this for everyone.",
     ),
     row("lengths", "Lengths", "personal", "How sizes read on the slide and in reports."),
     row(
@@ -363,15 +355,9 @@ export const sectionRows: Record<Exclude<SettingsSection, "shortcuts">, SettingR
       "analytics",
       "Share usage statistics",
       "personal",
-      "Counts of what is used, never names, patient data or slide content. Off stops them at once, on every device you sign in on, unless your lab decides.",
+      "Counts of what is used, never names or slide content. Off stops them at once, on every device you sign in on, unless your lab decides.",
     ),
     row("lockAfter", "Lock after", "lab", "Set by your lab. Unlocking returns to the same view."),
-    row(
-      "patientBanner",
-      "Patient banner",
-      "lab",
-      "Set by your lab. Whether the clinical viewer shows the patient and in what form.",
-    ),
     row(
       "passkeys",
       "Passkeys",
@@ -388,12 +374,7 @@ export const sectionRows: Record<Exclude<SettingsSection, "shortcuts">, SettingR
   ],
 };
 
-const shownEveryTime = new Set<RowKey>([
-  "decisionCutoff",
-  "lockAfter",
-  "patientBanner",
-  "otherDevices",
-]);
+const shownEveryTime = new Set<RowKey>(["decisionCutoff", "lockAfter", "otherDevices"]);
 
 export const hintId = (key: RowKey) => `settings.${key}`;
 
