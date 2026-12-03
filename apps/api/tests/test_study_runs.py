@@ -152,7 +152,9 @@ def test_deleting_a_recording_removes_its_parts_and_keeps_the_results(
         database,
         "SELECT action, details FROM audit_events WHERE action = 'study-session.recording-deleted'",
     )
-    assert audited == [("study-session.recording-deleted", {"session_key": SESSION, "parts": 2})]
+    assert [(action, json.loads(details)) for action, details in audited] == [
+        ("study-session.recording-deleted", {"session_key": SESSION, "parts": 2})
+    ]
 
 
 def test_another_workspace_and_a_reviewer_cannot_delete_a_recording(
