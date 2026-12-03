@@ -231,6 +231,7 @@ import type {
   StudyLink,
   StudyLinkJoined,
   StudyLinks,
+  StudyRecordingDeleted,
   StudySessions,
   StudyTemplate,
   StudyTemplateReviewDefaults,
@@ -16704,6 +16705,10 @@ export const getGetStudyTraceResponseMock = (
   ...overrideResponse,
 });
 
+export const getDeleteStudyRecordingResponseMock = (
+  overrideResponse: Partial<Extract<StudyRecordingDeleted, object>> = {},
+): StudyRecordingDeleted => ({ deleted_parts: faker.number.int(), ...overrideResponse });
+
 export const getMarkStudyDryRunResponseMock = (
   overrideResponse: Partial<Extract<StudyDryRun, object>> = {},
 ): StudyDryRun => ({ dry_run: faker.datatype.boolean(), ...overrideResponse });
@@ -27527,6 +27532,30 @@ export const getGetStudyTraceMockHandler = (
   );
 };
 
+export const getDeleteStudyRecordingMockHandler = (
+  overrideResponse?:
+    | StudyRecordingDeleted
+    | ((
+        info: Parameters<Parameters<typeof http.delete>[1]>[0],
+      ) => Promise<StudyRecordingDeleted> | StudyRecordingDeleted),
+  options?: RequestHandlerOptions,
+) => {
+  return http.delete(
+    "*/api/tenant/study-sessions/:sessionKey/trace",
+    async (info: Parameters<Parameters<typeof http.delete>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getDeleteStudyRecordingResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
 export const getMarkStudyDryRunMockHandler = (
   overrideResponse?:
     | StudyDryRun
@@ -29844,6 +29873,7 @@ export const getParfocalAPIMock = () => [
   getSaveStudyTracePartMockHandler(),
   getListStudySessionsMockHandler(),
   getGetStudyTraceMockHandler(),
+  getDeleteStudyRecordingMockHandler(),
   getMarkStudyDryRunMockHandler(),
   getPrepareStudyParticipantMockHandler(),
   getRemoveStudyParticipantMockHandler(),

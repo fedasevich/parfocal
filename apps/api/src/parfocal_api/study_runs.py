@@ -7,12 +7,13 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, Path
 from pydantic import BaseModel, Field, StringConstraints
-from sqlalchemy import func, select, update
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.dialects.postgresql import insert
 
+from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.permissions import Permission, is_study_participant, member_of, require
-from parfocal_api.principals import Principal
+from parfocal_api.principals import Principal, database_scope
 from parfocal_api.problems import BadRequestError, ForbiddenError, NotFoundError
 from parfocal_api.tables import study_sessions, study_trace_parts
 
@@ -241,3 +242,40 @@ async def mark_study_dry_run(
     if changed.first() is None:
         raise StudySessionNotFoundError
     return mark
+
+
+class StudyRecordingDeleted(BaseModel):
+    deleted_parts: int
+
+
+@tenant_router.delete(
+    "/{session_key}/trace",
+    operation_id="deleteStudyRecording",
+    **require(Permission.EDIT_PROJECTS, write=True),
+)
+async def delete_study_recording(
+    session_key: SessionKey, principal: CurrentPrincipal, connection: TenantConnection
+) -> StudyRecordingDeleted:
+    refuse_study_seats(principal)
+    known = await connection.scalar(
+        select(study_sessions.c.session_key).where(study_sessions.c.session_key == session_key)
+    )
+    if known is None:
+        raise StudySessionNotFoundError
+    removed = await connection.execute(
+        delete(study_trace_parts)
+        .where(study_trace_parts.c.session_key == session_key)
+        .returning(study_trace_parts.c.seq)
+    )
+    deleted = len(removed.all())
+    tenant_id = database_scope(principal).tenant_id
+    await record(
+        connection,
+        actor_of(principal),
+        AuditAction.STUDY_RECORDING_DELETED,
+        AuditTarget.TENANT,
+        tenant_id,
+        tenant_id=tenant_id,
+        details={"session_key": session_key, "parts": deleted},
+    )
+    return StudyRecordingDeleted(deleted_parts=deleted)

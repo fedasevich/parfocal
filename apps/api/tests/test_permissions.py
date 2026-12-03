@@ -1110,6 +1110,9 @@ GUARDED_CALLS: dict[str, Callable[[Workspace], Call]] = {
     "markStudyDryRun": lambda _: Call(
         "PUT", "/api/tenant/study-sessions/matrix-session/dry-run", {"dry_run": True}
     ),
+    "deleteStudyRecording": lambda _: Call(
+        "DELETE", "/api/tenant/study-sessions/matrix-session/trace"
+    ),
     "prepareStudyParticipant": lambda _: Call("POST", "/api/tenant/study-participants/P-MX"),
     "removeStudyParticipant": lambda _: Call("DELETE", "/api/tenant/study-participants/P-MX"),
     "prepareStudyLink": lambda _: Call("POST", "/api/tenant/study-participants/P-MX/link"),

@@ -5,7 +5,7 @@ from typing import Any
 
 import pytest
 from db_support import ApiAs
-from workspace_support import make_workspace
+from workspace_support import make_workspace, owner
 
 from parfocal_api.principals import MemberPrincipal
 from parfocal_api.tables import Role
@@ -131,3 +131,41 @@ def test_an_upload_that_is_not_gzipped_json_within_its_limit_is_refused(
     )
     assert response.status_code == 400, response.text
     assert response.json()["code"] == "study-upload-not-gzip"
+
+
+def test_deleting_a_recording_removes_its_parts_and_keeps_the_results(
+    api: ApiAs, database: str, people: dict[str, MemberPrincipal]
+) -> None:
+    seat, moderator = people["seat"], people["moderator"]
+    assert save(api, seat, ANSWERS).status_code == 200
+    assert save_part(api, seat, 1, EVENTS[:1]).status_code == 200
+    assert save_part(api, seat, 2, EVENTS[1:]).status_code == 200
+
+    gone = api(moderator).delete(f"/api/tenant/study-sessions/{SESSION}/trace")
+    assert (gone.status_code, gone.json()) == (200, {"deleted_parts": 2})
+
+    [row] = api(moderator).get("/api/tenant/study-sessions").json()["sessions"]
+    assert (row["trace_parts"], row["answers"]) == (0, ANSWERS)
+    trace = api(moderator).get(f"/api/tenant/study-sessions/{SESSION}/trace")
+    assert trace.json() == {"parts": []}
+    audited = owner(
+        database,
+        "SELECT action, details FROM audit_events WHERE action = 'study-session.recording-deleted'",
+    )
+    assert audited == [("study-session.recording-deleted", {"session_key": SESSION, "parts": 2})]
+
+
+def test_another_workspace_and_a_reviewer_cannot_delete_a_recording(
+    api: ApiAs, database: str, people: dict[str, MemberPrincipal]
+) -> None:
+    assert save(api, people["seat"], ANSWERS).status_code == 200
+    assert save_part(api, people["seat"], 1, EVENTS).status_code == 200
+    stranger = make_workspace(database, {"moderator": Role.RESEARCHER}).people["moderator"]
+
+    foreign = api(stranger).delete(f"/api/tenant/study-sessions/{SESSION}/trace")
+    assert foreign.status_code == 404
+    refused = api(people["reader"]).delete(f"/api/tenant/study-sessions/{SESSION}/trace")
+    assert refused.status_code == 403
+
+    [row] = api(people["moderator"]).get("/api/tenant/study-sessions").json()["sessions"]
+    assert row["trace_parts"] == 1
