@@ -183,9 +183,16 @@ export function TeamScreen({
             </TabsTrigger>
           </TabsList>
         </Tabs>
-        <div aria-hidden="true" className="flex items-center gap-2">
-          <Skeleton className="h-7 w-27" />
-          <Skeleton className="h-7 w-30" />
+        <div aria-hidden="true" className="grid gap-2.5">
+          <div className="flex items-center gap-2">
+            <Skeleton className="h-7 w-72" />
+            <Skeleton className="h-7 w-27" />
+            <Skeleton className="h-7 w-30" />
+          </div>
+          <div className="flex items-center gap-1.5">
+            <Skeleton className="h-7 w-20" />
+            <Skeleton className="h-7 w-24" />
+          </div>
         </div>
         <SkeletonZones label={t`Loading Team`} count={2} columns={1} fields={2} />
       </main>
