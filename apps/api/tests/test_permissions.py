@@ -2363,6 +2363,7 @@ async def seed(database: str, lead: Seat = RESEARCHER, presets_for: Seat = RESEA
                 for index in range(2 * len(SEATS))
             ]
             case = await seed_case(connection, tenant_id, PrivacyMode.CLINICAL)
+            assert case.patient_id is not None
             doomed_patient = await add_patient(
                 connection,
                 await ensure_keys(connection, TEST_KEYRING, tenant_id),

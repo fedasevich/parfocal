@@ -145,6 +145,7 @@ def seeded_patient(database: str, s: Study) -> tuple[uuid.UUID, uuid.UUID, uuid.
                 engine, DatabaseScope(tenant_id=s.tenant_id)
             ) as connection:
                 case = await seed_case(connection, s.tenant_id, PrivacyMode.CLINICAL)
+                assert case.patient_id is not None
                 return case.project_id, case.patient_id, case.case_id
         finally:
             await engine.dispose()

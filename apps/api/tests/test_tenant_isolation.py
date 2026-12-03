@@ -468,6 +468,7 @@ async def seed_notifications(connection: AsyncConnection, seeded: Seeded) -> Non
 
 async def seed_cases(connection: AsyncConnection, seeded: Seeded) -> None:
     case = await seed_case(connection, seeded.tenant_id, PrivacyMode.CLINICAL)
+    assert case.patient_id is not None
     seeded.ids["case"] = case.case_id
     seeded.ids["case_slide_0"] = case.slide_ids[0]
     seeded.ids["project"] = case.project_id
