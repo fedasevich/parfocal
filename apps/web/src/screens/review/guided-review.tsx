@@ -945,7 +945,7 @@ function GuidedBody({
     <Banner
       tone="info"
       actions={
-        <Button size="sm" onClick={reopen}>
+        <Button size="sm" busy={reopenReview.isPending} onClick={reopen}>
           <Trans>Reopen my review</Trans>
         </Button>
       }

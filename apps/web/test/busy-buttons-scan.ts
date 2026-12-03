@@ -51,7 +51,30 @@ const skippedFolders: [string, string][] = [
   ["apps/web/src/screens/clinical-report/", "the clinical report screens are being removed"],
 ];
 
-const skippedHandlers: [string, RegExp, string][] = [];
+const atOnce = "the change shows at once and saves in the background";
+const decisions = "a decision press that PROTO-260 makes optimistic";
+const annotationEdits = "annotation edits apply at once and the save queue sends them";
+
+const skippedHandlers: [string, RegExp, string][] = [
+  ["apps/web/src/app-tour/tour-host.tsx", /./, "the ADAPT tasks are rewriting the app tour"],
+  ["apps/web/src/help/tour-host.tsx", /./, "the tour moves on at once and saves its place later"],
+  ["apps/web/src/results/add-result-set.tsx", /^cancel$/, "Cancel closes the panel at once"],
+  ["apps/web/src/screens/admin/sections.tsx", /start\(run\)/, "the cancel waits for its undo"],
+  ["apps/web/src/screens/disagreements/queue-screen.tsx", /DecidePanel\.on/, decisions],
+  ["apps/web/src/screens/review/first-read.tsx", /finishOutline/, atOnce],
+  ["apps/web/src/screens/review/object-card.tsx", /./, atOnce],
+  ["apps/web/src/viewer/stage-guided-card.tsx", /./, atOnce],
+  ["apps/web/src/viewer/stage-shape-edit.tsx", /./, atOnce],
+  ["apps/web/src/screens/settings/shortcuts-section.tsx", /./, atOnce],
+  ["apps/web/src/screens/viewer/full-viewer.tsx", /pick\(undefined\)/, "it only moves the view"],
+  ["apps/web/src/screens/viewer/object-table.tsx", /onCsv/, "the CSV is built in the browser"],
+  ["apps/web/src/annotations/layers-panel.tsx", /./, annotationEdits],
+  ["apps/web/src/viewer/slide-stage.tsx", /StageMeasurementCard\.onApply/, annotationEdits],
+  ["packages/ui/src/components/cells-panel.tsx", /./, decisions],
+  ["packages/ui/src/components/notifications-panel.tsx", /onOpen/, "it opens the page at once"],
+  ["packages/ui/src/components/slide-submitted-dialog.tsx", /onDiffer/, "it closes the dialog"],
+  ["packages/ui/src/components/team.tsx", /onConfirm/, "the question closes at once"],
+];
 
 const mutationMethods = new Set(["mutate", "mutateAsync"]);
 

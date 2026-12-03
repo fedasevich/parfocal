@@ -369,7 +369,8 @@ function SignOffModal({
             </div>
             <div className="flex items-center gap-3">
               <Button
-                disabled={picked.length === 0 || downloading}
+                disabled={picked.length === 0}
+                busy={downloading}
                 onClick={() => void downloadPicked()}
               >
                 <Icon name="download" />

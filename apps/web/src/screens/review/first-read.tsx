@@ -159,9 +159,8 @@ export function FirstReadStep({ session }: { session: ReviewSession }) {
         <Button
           variant="primary"
           size="lg"
-          disabled={
-            missing.length > 0 || draft !== null || recorder.isPending || saving || adder.isPending
-          }
+          disabled={missing.length > 0 || draft !== null || saving || adder.isPending}
+          busy={recorder.isPending}
           onClick={record}
         >
           <Trans>Record my first read</Trans>

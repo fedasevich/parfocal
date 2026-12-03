@@ -849,7 +849,8 @@ function LoadedSettings({
               <Button
                 size="sm"
                 aria-label={t`Remove the passkey ${item.name}`}
-                disabled={removePasskey.isPending}
+                disabled={removePasskey.isPending && removePasskey.variables?.passkeyId !== item.id}
+                busy={removePasskey.isPending && removePasskey.variables?.passkeyId === item.id}
                 onClick={() =>
                   removePasskey.mutate(
                     { passkeyId: item.id },
@@ -871,7 +872,7 @@ function LoadedSettings({
           ))
         )}
         <Button
-          disabled={addingPasskey}
+          busy={addingPasskey}
           onClick={() => {
             setAddingPasskey(true);
             addPasskey().then(
@@ -902,7 +903,7 @@ function LoadedSettings({
         </span>
       ) : (
         <Button
-          disabled={endOthers.isPending}
+          busy={endOthers.isPending}
           onClick={() =>
             endOthers.mutate(undefined, {
               onSuccess: (response) => {

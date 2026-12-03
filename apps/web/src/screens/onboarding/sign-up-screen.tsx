@@ -241,7 +241,7 @@ function FormScreen({ steps, details, set, onCreated, signIn }: FormProps) {
         </label>
       </span>
       <Failure>{failure}</Failure>
-      <Button variant="primary" size="lg" block onClick={submit} disabled={create.isPending}>
+      <Button variant="primary" size="lg" block onClick={submit} busy={create.isPending}>
         <Trans>Create account</Trans>
       </Button>
       <AuthFoot>
@@ -320,7 +320,8 @@ function VerifyForm({ steps, email, secondsLeft, restart, change, toast, land }:
         size="lg"
         block
         onClick={submit}
-        disabled={code.length < codeLength || confirm.isPending}
+        disabled={code.length < codeLength}
+        busy={confirm.isPending}
       >
         <Trans>Confirm and set up</Trans>
       </Button>

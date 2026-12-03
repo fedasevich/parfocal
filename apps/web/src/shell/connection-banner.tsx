@@ -16,7 +16,7 @@ export function ConnectionBanner({ pinned = false }: { pinned?: boolean }) {
       actions={
         <Button
           size="sm"
-          disabled={retrying}
+          busy={retrying}
           onClick={() => (online ? showUndoToast({ message: t`Still offline` }) : void retryNow())}
         >
           <Trans>Retry now</Trans>
