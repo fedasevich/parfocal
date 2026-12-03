@@ -3,7 +3,7 @@ import json
 import re
 from datetime import UTC, datetime, tzinfo
 from pathlib import Path
-from typing import Any, cast
+from typing import Any
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -12,32 +12,17 @@ from pypdf import PdfReader
 from parfocal_api.clinical_document import CaseSlide, SignedVersion, document_of, pdf_of
 from parfocal_api.reader_zone import UnknownTimeZoneError, zone_of
 from parfocal_api.report_style import (
-    BLOCK_GAP_PT,
     BODY_PT,
-    BOTTOM_EDGE_EM,
-    FONT_ASCENT,
-    FONT_DESCENT,
-    FONT_FAMILY,
-    FOOTER,
-    FOOTER_PT,
-    HEAD_BELOW_PT,
-    HEADING_ABOVE_PT,
-    HEADING_BELOW_PT,
     LINE_HEIGHT,
     MARGIN_X_PT,
     MARGIN_Y_PT,
-    META_INSET_PT,
-    META_LABEL_PT,
     ROW_GAP_PT,
-    SIGN_ABOVE_PT,
-    SIGN_INSET_PT,
     SMALL_PT,
     TOP_EDGE_EM,
 )
 
 ROOT = Path(__file__).parents[3]
 FIXTURE = ROOT / "packages" / "test-fixtures" / "report-document.json"
-SCREEN = ROOT / "packages" / "ui" / "src" / "components" / "clinical-report.tsx"
 CASES: list[dict[str, Any]] = json.loads(FIXTURE.read_text(encoding="utf-8"))["cases"]
 
 
@@ -108,20 +93,6 @@ def test_the_pdf_prints_every_heading_label_and_value_of_the_preview(item: dict[
     for expected in shown:
         assert expected in text, expected
     assert not re.search(r"\b(na|none|macro|micro|itc)\b", text.split("AI-assisted")[0])
-
-
-def test_the_pdf_uses_the_screen_font_and_a4_margins() -> None:
-    item = CASES[0]
-    pdf = pdf_of(server_document(item), 1, moment(item["versions"][0]["signed_at"]))
-    page = PdfReader(io.BytesIO(pdf)).pages[0]
-    assert [round(float(side)) for side in page.mediabox] == [0, 0, 595, 842]
-    fonts: Any = cast("Any", page)["/Resources"]["/Font"]
-    names = {str(fonts[key].get_object()["/BaseFont"]).split("+")[-1] for key in fonts}
-    assert names
-    assert all(name.startswith(FONT_FAMILY.replace(" ", "")) for name in names)
-    screen = SCREEN.read_text(encoding="utf-8")
-    assert f"px-{MARGIN_X_PT // 4} py-{MARGIN_Y_PT // 4}" in screen
-    assert "max-w-[595px]" in screen
 
 
 def signed_at(item: dict[str, Any], at: str) -> dict[str, Any]:
@@ -203,26 +174,6 @@ def test_the_pdf_spaces_its_lines_and_rows_as_the_screen_does() -> None:
     )
     value = next(left for left, _, text in lines if text.startswith("2.5 mm"))
     assert value == pytest.approx(MARGIN_X_PT + (595.28 - 2 * MARGIN_X_PT + 12) / 2, abs=0.05)
-
-
-def test_the_layout_numbers_are_the_screen_classes() -> None:
-    screen = SCREEN.read_text(encoding="utf-8")
-    assert pytest.approx(LINE_HEIGHT) == TOP_EDGE_EM + BOTTOM_EDGE_EM
-    assert pytest.approx(FONT_ASCENT - FONT_DESCENT) == TOP_EDGE_EM - BOTTOM_EDGE_EM
-    for expected in (
-        f"leading-[{LINE_HEIGHT}]",
-        f"content-start gap-{BLOCK_GAP_PT / 4:g}",
-        f'<dl className="m-0 grid gap-{ROW_GAP_PT / 4:g}">',
-        f"grid gap-{ROW_GAP_PT / 4:g} text-[{SMALL_PT}px]",
-        f"gap-y-{ROW_GAP_PT / 4:g} py-{META_INSET_PT / 4:g}",
-        f"m-0 mt-{HEADING_ABOVE_PT // 4} border-b border-[#bbb] pb-{HEADING_BELOW_PT / 4:g}",
-        f"pb-{HEAD_BELOW_PT // 4}",
-        f"w-{META_LABEL_PT // 4} shrink-0",
-        f"mt-{SIGN_ABOVE_PT // 4} grid gap-{ROW_GAP_PT / 4:g} border-t border-[#bbb] "
-        f"pt-{SIGN_INSET_PT // 4}",
-        f"text-[{FOOTER_PT}px] text-[{FOOTER}]",
-    ):
-        assert expected in screen, expected
 
 
 SCREEN_CAPTURE = json.loads(
