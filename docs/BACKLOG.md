@@ -6300,7 +6300,7 @@ Since [ADR 0450](adr/0450-cases-become-plain-folders-and-everything-clinical-is-
   Needs: owner.
   Size: M.
 
-- [ ] ADAPT-013 · API tests stop defaulting to a clinical project
+- [x] ADAPT-013 · API tests stop defaulting to a clinical project
   `make_project` in `apps/api/tests/workspace_support.py` makes a clinical project unless told otherwise, and 52 test files call it, so most of the suite runs in a mode that is about to go. `seed_project` in `apps/api/tests/case_support.py` has the same habit. Make de-identified the default in both, and let only the tests about patients, the clinical note, the clinical report, sign-out, emergency access, the privacy switch and label images ask for a clinical project by name. Fix what shifts in the other tests: a person outside the project gets 404 instead of 403 `emergency-access-needed`, slide labels become neutral, and no restricted image is stored. No product code changes.
   Done when the whole API suite passes with the new default, and the log line lists the test files that still ask for a clinical project, which are the ones ADAPT-017 to ADAPT-022 delete or rewrite.
   Depends on ADAPT-012.
