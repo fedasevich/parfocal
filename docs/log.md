@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-03
 
+- ADAPT-032 v0.93.0 deployed 2026-12-03 03:50 with ADAPT-015 (guides drop the clinical lane), ADAPT-031 (object paths name the folder) and ADAPT-032 (scope edit-projects, migration 0166 renames stored service account scopes, no rows deleted). Cost TODO.
 - ADAPT-031 merged: object paths, the reviewed export and the export callers name the folder instead of the case, with exports and a dataset version equal byte for byte before and after.
 - ADAPT-031 Merged main, named tests and the byte-for-byte export comparison pass, verify-changed passes after ruff format. Left for the lead: tick.
 - ADAPT-032 merged: the scope create-cases is now edit-projects everywhere, and migration 0166 renames it in stored service account scopes with a reversible downgrade and no deleted rows.
