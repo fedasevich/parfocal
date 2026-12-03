@@ -50,7 +50,6 @@ PATH_IDS: dict[str, str] = {
     "adjudication_id": "adjudication",
     "model_id": "lab_model",
     "result_set_id": "result_set",
-    "patient_id": "patient",
     "announcement_id": "announcement",
     "hold_id": "hold",
     "invitation_id": "invitation",
@@ -296,7 +295,6 @@ def import_source(_: Seeded) -> object:
 WRITE_ROUTES: dict[str, Write] = {
     "reorderCaseSlides": Write(body=lambda a: {"slide_ids": case_slides(a)}),
     "changeSlideDetails": Write(body=constant({"stain": "HE"})),
-    "setCaseClinicalNote": Write(body=constant({"note": "Fake note for a test"})),
     "setCaseRequestedBy": Write(body=constant({"requested_by": "Dr. Fake Requester"})),
     "createAnnotation": Write(body=constant({"kind": "measurement", "geometry": LINE})),
     "createAnnotations": Write(
@@ -379,7 +377,6 @@ WRITE_ROUTES: dict[str, Write] = {
     "publishOpinionForm": Write(
         body=constant({"questions": [{"key": "quality", "label": "Quality", "kind": "scale"}]})
     ),
-    "erasePatient": Write(owner=CONFLICT),
     "changeProjectPrivacy": Write(
         body=constant({"privacy_mode": "clinical", "reason": "A clinical study"}), admin_rights=True
     ),

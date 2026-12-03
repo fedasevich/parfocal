@@ -1,16 +1,14 @@
 import uuid
-from datetime import date, datetime
+from datetime import datetime
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter
 from pydantic import BaseModel
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
-from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record
-from parfocal_api.context import CurrentPrincipal, TenantConnection, keyring_of
-from parfocal_api.identifiers import TenantKeys, load_keys, open_field, read_patient
+from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.permissions import Grant, Permission, grant_of, require
-from parfocal_api.principals import Principal, database_scope
+from parfocal_api.principals import Principal
 from parfocal_api.problems import NotFoundError
 from parfocal_api.project_access import (
     EmergencyAccessNeededError,
@@ -26,26 +24,13 @@ from parfocal_api.tables import (
     CaseSource,
     Laterality,
     PrivacyMode,
-    Sex,
     blocks,
     cases,
-    patients,
     projects,
     slides,
     specimens,
 )
-from parfocal_common.envelope import MasterKeyring
 from parfocal_common.ingest import RestrictedImage
-from parfocal_common.structured_logging import register_sensitive
-
-
-class PatientDetail(BaseModel):
-    id: uuid.UUID
-    name: str
-    mrn: str | None
-    birth_date: date | None
-    sex: Sex
-    age_years: int | None
 
 
 class BlockDetail(BaseModel):
@@ -83,14 +68,10 @@ class CaseDetail(BaseModel):
     project_id: uuid.UUID
     label: str
     source: CaseSource
-    patient: PatientDetail | None
-    clinical_note: str | None
     requested_by: str | None
     specimens: list[SpecimenDetail]
     slides: list[SlideDetail]
 
-
-CLINICAL_NOTE_FIELD = "clinical_note"
 
 router = APIRouter(prefix="/api/cases", tags=["cases"])
 
@@ -100,31 +81,6 @@ CASE_SLIDE_ORDER = (
     slides.c.label,
     slides.c.id,
 )
-
-
-def open_clinical_note(keys: TenantKeys, case_id: uuid.UUID, sealed: bytes | None) -> str | None:
-    note = open_field(keys, "cases", case_id, CLINICAL_NOTE_FIELD, sealed)
-    register_sensitive(note)
-    return note
-
-
-async def patient_detail(
-    connection: AsyncConnection, keys: TenantKeys, patient_id: uuid.UUID
-) -> PatientDetail:
-    identity = await read_patient(connection, keys, patient_id)
-    row = (
-        await connection.execute(
-            select(patients.c.sex, patients.c.age_years).where(patients.c.id == patient_id)
-        )
-    ).one()
-    return PatientDetail(
-        id=patient_id,
-        name=identity.name,
-        mrn=identity.mrn,
-        birth_date=identity.birth_date,
-        sex=Sex(row.sex),
-        age_years=row.age_years,
-    )
 
 
 async def specimen_details(connection: AsyncConnection, case_id: uuid.UUID) -> list[SpecimenDetail]:
@@ -171,20 +127,16 @@ async def specimen_details(connection: AsyncConnection, case_id: uuid.UUID) -> l
 @router.get("/{case_id}", operation_id="getCase", **require(Permission.SEE_SLIDES, emergency=True))
 async def get_case(
     case_id: uuid.UUID,
-    request: Request,
     principal: CurrentPrincipal,
     connection: TenantConnection,
 ) -> CaseDetail:
-    return await case_detail(connection, keyring_of(request), principal, case_id)
+    return await case_detail(connection, principal, case_id)
 
 
 async def case_detail(
     connection: AsyncConnection,
-    keyring: MasterKeyring,
     principal: Principal,
     case_id: uuid.UUID,
-    *,
-    patient_viewed: bool = True,
 ) -> CaseDetail:
     row = (
         await connection.execute(
@@ -211,34 +163,11 @@ async def case_detail(
     visible = await sees_restricted(
         connection, principal, row.project_id, PrivacyMode(row.privacy_mode)
     )
-    patient = None
-    clinical_note = None
-    clinical = PrivacyMode(row.privacy_mode) is PrivacyMode.CLINICAL
-    sealed_note = row.clinical_note_ciphertext if clinical else None
-    if row.patient_id is not None or sealed_note is not None:
-        tenant_id = database_scope(principal).tenant_id
-        assert tenant_id is not None
-        keys = await load_keys(connection, keyring, tenant_id)
-        if row.patient_id is not None:
-            patient = await patient_detail(connection, keys, row.patient_id)
-        clinical_note = open_clinical_note(keys, case_id, sealed_note)
-    if (patient is not None or clinical_note is not None) and patient_viewed:
-        await record(
-            connection,
-            actor_of(principal),
-            AuditAction.CASE_PATIENT_VIEWED,
-            AuditTarget.CASE,
-            case_id,
-            tenant_id=database_scope(principal).tenant_id,
-            details={},
-        )
     return CaseDetail(
         id=row.id,
         project_id=row.project_id,
         label=row.label,
         source=CaseSource(row.source),
-        patient=patient,
-        clinical_note=clinical_note,
         requested_by=row.requested_by,
         specimens=await specimen_details(connection, case_id),
         slides=[

@@ -28,7 +28,7 @@ from storage_support import TEST_PART_BYTES, TEST_STORAGE, put_restricted_images
 
 from parfocal_api import study_links, study_participants, tour_switch
 from parfocal_api.dataset_versions import dataset_version_key
-from parfocal_api.identifiers import PatientIdentity, add_patient, ensure_keys, seal_field
+from parfocal_api.identifiers import ensure_keys, seal_field
 from parfocal_api.invitations import InvitationDraft
 from parfocal_api.openapi import openapi_schema
 from parfocal_api.patch_exports import PATCH_KIND, patch_export_key
@@ -306,8 +306,6 @@ class Workspace:
     add_task: uuid.UUID
     announcement: uuid.UUID
     legal_hold: uuid.UUID
-    patient: uuid.UUID
-    doomed_patient: uuid.UUID
     study_template: uuid.UUID
     spare_template: uuid.UUID
     queued_run: uuid.UUID
@@ -1121,12 +1119,6 @@ GUARDED_CALLS: dict[str, Callable[[Workspace], Call]] = {
     "listLegalHolds": lambda _: Call("GET", "/api/tenant/legal-holds"),
     "placeLegalHold": lambda _: Call("POST", "/api/tenant/legal-holds", {"reason": "Matrix hold"}),
     "releaseLegalHold": lambda w: Call("POST", f"/api/tenant/legal-holds/{w.legal_hold}/release"),
-    "exportPatientData": lambda w: Call(
-        "GET", f"/api/projects/{w.project}/patients/{w.patient}/personal-data"
-    ),
-    "erasePatient": lambda w: Call(
-        "DELETE", f"/api/projects/{w.project}/patients/{w.doomed_patient}"
-    ),
     "getTaskEvaluation": lambda w: Call("GET", f"/api/review-tasks/{w.task}/evaluation"),
     "getEvaluationReport": lambda w: Call("GET", f"/api/review-tasks/{w.task}/evaluation-report"),
     "getSignOffSummary": lambda w: Call("GET", f"/api/review-tasks/{w.task}/sign-off-summary"),
@@ -1458,7 +1450,6 @@ GUARDED_CALLS: dict[str, Callable[[Workspace], Call]] = {
         {
             "project_id": str(w.project),
             "label": f"PM-{uuid.uuid4().hex[:8]}",
-            "patient": {"name": "Matrix Patient"},
             "specimens": [{"letter": "A"}],
         },
     ),
@@ -1480,9 +1471,6 @@ GUARDED_CALLS: dict[str, Callable[[Workspace], Call]] = {
     ),
     "reorderCaseSlides": lambda w: Call(
         "PUT", f"/api/cases/{w.case}/slide-order", {"slide_ids": []}
-    ),
-    "setCaseClinicalNote": lambda w: Call(
-        "PUT", f"/api/cases/{w.case}/clinical-note", {"note": "Fake note for a test"}
     ),
     "setCaseRequestedBy": lambda w: Call(
         "PUT", f"/api/cases/{w.case}/requested-by", {"requested_by": "Dr. Fake Requester"}
@@ -1551,8 +1539,6 @@ PLACEHOLDER = Workspace(
     uuid.uuid4(),
     uuid.uuid4(),
     [uuid.uuid4()],
-    uuid.uuid4(),
-    uuid.uuid4(),
     uuid.uuid4(),
     uuid.uuid4(),
     uuid.uuid4(),
@@ -2181,13 +2167,6 @@ async def seed(database: str, lead: Seat = RESEARCHER, presets_for: Seat = RESEA
                 for index in range(2 * len(SEATS))
             ]
             case = await seed_case(connection, tenant_id, PrivacyMode.CLINICAL)
-            assert case.patient_id is not None
-            doomed_patient = await add_patient(
-                connection,
-                await ensure_keys(connection, TEST_KEYRING, tenant_id),
-                case.project_id,
-                PatientIdentity("Doomed Patient"),
-            )
             spare_project = await seed_project(connection, tenant_id, PrivacyMode.CLINICAL)
             await connection.execute(
                 insert(workspace_settings).values(
@@ -2873,8 +2852,6 @@ async def seed(database: str, lead: Seat = RESEARCHER, presets_for: Seat = RESEA
             add_task,
             announcement,
             legal_hold,
-            case.patient_id,
-            doomed_patient,
             templates[BuiltInTemplate.DETECTION],
             templates[BuiltInTemplate.SEGMENTATION],
             queued_run,

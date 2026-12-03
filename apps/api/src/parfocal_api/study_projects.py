@@ -37,7 +37,7 @@ from parfocal_api.showcase import (
     shared_actors,
 )
 from parfocal_api.showcase_accounts import SeededAccount, add_account, add_member
-from parfocal_api.showcase_case import SPECIMEN, seed_http
+from parfocal_api.showcase_case import SPECIMEN
 from parfocal_api.showcase_demo import built_in_templates, store_seeded_cells
 from parfocal_api.showcase_results import CELLS_FILE, CELLS_MODEL, model_cells, model_regions
 from parfocal_api.showcase_reviews import (
@@ -415,7 +415,6 @@ async def study_case(
             requested_by=REQUESTED_BY,
             specimens=[SpecimenDraft(letter="A", site=SPECIMEN, blocks=[BlockDraft(number=1)])],
         ),
-        seed_http(),
         Response(),
         creator,
         connection,

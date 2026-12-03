@@ -1,25 +1,16 @@
-import asyncio
 import uuid
 from typing import Any
 
 import pytest
-from case_support import seed_case
-from db_support import APP_URL, ApiAs, with_database
+from db_support import ApiAs
 from test_my_work import task
 from test_review_tasks import Study, study
-from workspace_support import join_project, owner
+from workspace_support import owner
 
 from parfocal_api.personal_data import EXPORTED_ELSEWHERE, NOT_EXPORTED, person_columns
 from parfocal_api.principals import MemberPrincipal, PlatformOperator
-from parfocal_api.tables import PrivacyMode
 from parfocal_common.data_classes import PERSONAL
-from parfocal_common.db import (
-    DatabaseScope,
-    async_database_url,
-    create_engine,
-    metadata,
-    scoped_transaction,
-)
+from parfocal_common.db import metadata
 
 OPERATOR = PlatformOperator("erasure-operator")
 
@@ -135,62 +126,3 @@ def test_an_erased_person_keeps_their_work_under_a_former_member(api: ApiAs, dat
     assert (
         api(s.people["admin"]).post(f"/api/platform/users/{third.user_id}/erase").status_code == 403
     )
-
-
-def seeded_patient(database: str, s: Study) -> tuple[uuid.UUID, uuid.UUID, uuid.UUID]:
-    async def go() -> tuple[uuid.UUID, uuid.UUID, uuid.UUID]:
-        engine = create_engine(async_database_url(with_database(APP_URL, database)))
-        try:
-            async with scoped_transaction(
-                engine, DatabaseScope(tenant_id=s.tenant_id)
-            ) as connection:
-                case = await seed_case(connection, s.tenant_id, PrivacyMode.CLINICAL)
-                assert case.patient_id is not None
-                return case.project_id, case.patient_id, case.case_id
-        finally:
-            await engine.dispose()
-
-    return asyncio.run(go())
-
-
-@pytest.mark.db
-def test_a_project_owner_exports_and_erases_a_patient_and_the_case_stays(
-    api: ApiAs, database: str
-) -> None:
-    s = study(database)
-    project, patient, case = seeded_patient(database, s)
-    join_project(database, project, s.people["owner"], "owner")
-    join_project(database, project, s.people["viewer"], "viewer")
-    base = f"/api/projects/{project}/patients/{patient}"
-    exported = api(s.people["owner"]).get(f"{base}/personal-data")
-    assert exported.status_code == 200, exported.text
-    body = exported.json()
-    assert (body["name"], body["birth_date"]) == ("Eva Testová", "1970-01-02")
-    assert [row["id"] for row in body["cases"]] == [str(case)]
-    assert len(body["slides"]) == 2
-    viewer = api(s.people["viewer"]).get(f"{base}/personal-data")
-    assert (viewer.status_code, viewer.json()["code"]) == (403, "owners-handle-patient-requests")
-    hold = api(s.people["admin"]).post(
-        "/api/tenant/legal-holds", json={"project_id": str(project), "reason": "Claim"}
-    )
-    held = api(s.people["owner"]).delete(base)
-    assert (held.status_code, held.json()["code"]) == (409, "legal-hold")
-    api(s.people["admin"]).post(f"/api/tenant/legal-holds/{hold.json()['id']}/release")
-    erased = api(s.people["owner"]).delete(base)
-    assert erased.status_code == 200, erased.text
-    assert erased.json() == {
-        "patient_id": str(patient),
-        "cases_unlinked": 1,
-        "restricted_images_deleted": 0,
-    }
-    assert owner(database, f"SELECT count(*) FROM patients WHERE id = '{patient}'") == [(0,)]
-    assert owner(database, f"SELECT patient_id FROM cases WHERE id = '{case}'") == [(None,)]
-    gone = api(s.people["owner"]).get(f"{base}/personal-data")
-    assert (gone.status_code, gone.json()["code"]) == (404, "patient-not-found")
-    audit = owner(
-        database,
-        "SELECT action, details FROM audit_events WHERE tenant_id = "
-        f"'{s.tenant_id}' AND target_id = '{patient}' ORDER BY seq",
-    )
-    assert [row[0] for row in audit] == ["patient.data-exported", "patient.erased"]
-    assert "Eva" not in str(audit)

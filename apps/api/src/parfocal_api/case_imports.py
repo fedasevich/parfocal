@@ -2,48 +2,26 @@ import csv
 import io
 import uuid
 from dataclasses import dataclass, field
-from datetime import date
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter
 from pydantic import BaseModel, Field
 from sqlalchemy import insert, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record
-from parfocal_api.context import CurrentPrincipal, TenantConnection, keyring_of
-from parfocal_api.identifiers import (
-    PatientIdentity,
-    TenantKeys,
-    add_patient,
-    ensure_keys,
-    find_patients,
-    load_keys,
-    normal_mrn,
-)
+from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import MemberPrincipal, Principal, database_scope
 from parfocal_api.problems import BadRequestError
-from parfocal_api.projects import privacy_of, require_owner
-from parfocal_api.tables import CaseSource, PrivacyMode, Sex, cases, patients, slides
-from parfocal_common.envelope import DataKeyUnavailableError
+from parfocal_api.projects import require_owner
+from parfocal_api.tables import CaseSource, cases, slides
 from parfocal_common.object_ids import LOOSE_FOLDER
 
 MAX_ROWS = 5_000
 MAX_BYTES = 2_000_000
-COLUMNS = (
-    "case",
-    "slide",
-    "barcode",
-    "stain",
-    "patient_name",
-    "mrn",
-    "birth_date",
-    "sex",
-    "age_years",
-)
-PATIENT_COLUMNS = ("patient_name", "mrn", "birth_date", "sex", "age_years")
-LIMITS = {"case": 100, "slide": 200, "barcode": 100, "stain": 60, "patient_name": 200, "mrn": 40}
+COLUMNS = ("case", "slide", "barcode", "stain")
+LIMITS = {"case": 100, "slide": 200, "barcode": 100, "stain": 60}
 
 
 class CaseImport(BaseModel):
@@ -63,7 +41,6 @@ class ImportReport(BaseModel):
     rows: int
     cases_created: int
     cases_existing: int
-    patients_created: int
     slides_created: int
     slides_existing: int
     problems: list[RowProblem]
@@ -72,25 +49,6 @@ class ImportReport(BaseModel):
 class NotACsvError(BadRequestError):
     code = "not-a-csv"
     title = "The file is not a CSV with a case column"
-
-
-@dataclass
-class PatientFields:
-    name: str | None = None
-    mrn: str | None = None
-    birth_date: date | None = None
-    sex: Sex = Sex.UNKNOWN
-    age_years: int | None = None
-
-    @property
-    def given(self) -> bool:
-        return (
-            any(
-                value is not None
-                for value in (self.name, self.mrn, self.birth_date, self.age_years)
-            )
-            or self.sex is not Sex.UNKNOWN
-        )
 
 
 @dataclass
@@ -105,7 +63,6 @@ class SlideLine:
 class CaseLine:
     row: int
     label: str
-    patient: PatientFields
     slides: list[SlideLine] = field(default_factory=list[SlideLine])
 
 
@@ -135,38 +92,7 @@ def cell(row: dict[str, str], name: str) -> str | None:
     return value or None
 
 
-def parse_patient(row: dict[str, str], line: int, plan: Plan) -> PatientFields:
-    patient = PatientFields(name=cell(row, "patient_name"), mrn=cell(row, "mrn"))
-    if (birth := cell(row, "birth_date")) is not None:
-        try:
-            patient.birth_date = date.fromisoformat(birth)
-        except ValueError:
-            plan.problems.append(
-                RowProblem(row=line, column="birth_date", message="Use YYYY-MM-DD")
-            )
-    if (sex := cell(row, "sex")) is not None:
-        try:
-            patient.sex = Sex(sex.lower())
-        except ValueError:
-            allowed = ", ".join(item.value for item in Sex)
-            plan.problems.append(
-                RowProblem(row=line, column="sex", message=f"Use one of {allowed}")
-            )
-    if (age := cell(row, "age_years")) is not None:
-        if age.isdigit() and int(age) <= 150:
-            patient.age_years = int(age)
-        else:
-            plan.problems.append(
-                RowProblem(row=line, column="age_years", message="Use a whole number up to 150")
-            )
-    if patient.given and patient.name is None:
-        plan.problems.append(
-            RowProblem(row=line, column="patient_name", message="A patient needs a name")
-        )
-    return patient
-
-
-def parsed(text: str, mode: PrivacyMode) -> Plan:
+def parsed(text: str) -> Plan:
     reader = csv.DictReader(io.StringIO(text), dialect=dialect_of(text))
     if reader.fieldnames is None:
         raise NotACsvError
@@ -198,28 +124,9 @@ def parsed(text: str, mode: PrivacyMode) -> Plan:
                 RowProblem(row=line, column="case", message="~ cannot be a case label")
             )
             continue
-        patient = parse_patient(row, line, plan)
-        if patient.given and mode is PrivacyMode.DE_IDENTIFIED:
-            plan.problems.append(
-                RowProblem(
-                    row=line,
-                    column="patient_name",
-                    message="This project is de-identified and takes no patient fields",
-                )
-            )
         known = plan.cases.get(label)
         if known is None:
-            known = plan.cases[label] = CaseLine(row=line, label=label, patient=patient)
-        elif patient.given and known.patient.given and patient != known.patient:
-            plan.problems.append(
-                RowProblem(
-                    row=line,
-                    column="patient_name",
-                    message=f"The patient differs from row {known.row} for the same case",
-                )
-            )
-        elif patient.given:
-            known.patient = patient
+            known = plan.cases[label] = CaseLine(row=line, label=label)
         if (slide := cell(row, "slide")) is not None:
             if any(item.label == slide for item in known.slides):
                 plan.problems.append(
@@ -256,7 +163,7 @@ async def existing(connection: AsyncConnection, project_id: uuid.UUID, plan: Pla
     found = {
         row.label: row
         for row in await connection.execute(
-            select(cases.c.id, cases.c.label, cases.c.patient_id).where(
+            select(cases.c.id, cases.c.label).where(
                 cases.c.project_id == project_id,
                 cases.c.deleted_at.is_(None),
                 cases.c.label.in_(list(plan.cases)),
@@ -277,25 +184,9 @@ async def existing(connection: AsyncConnection, project_id: uuid.UUID, plan: Pla
     )
 
 
-async def check_against(
-    connection: AsyncConnection,
-    keys: TenantKeys | None,
-    project_id: uuid.UUID,
-    plan: Plan,
-    now: Existing,
-) -> None:
+def check_against(plan: Plan, now: Existing) -> None:
     for case in plan.cases.values():
         row = now.cases.get(case.label)
-        if row is not None and case.patient.mrn and keys is not None:
-            owners = await find_patients(connection, keys, project_id, mrn=case.patient.mrn)
-            if row.patient_id is not None and row.patient_id not in owners:
-                plan.problems.append(
-                    RowProblem(
-                        row=case.row,
-                        column="mrn",
-                        message="The case already belongs to another patient",
-                    )
-                )
         case_id = row.id if row is not None else None
         for item in case.slides:
             holder = now.barcodes.get(item.barcode) if item.barcode else None
@@ -307,38 +198,9 @@ async def check_against(
                 )
 
 
-async def patient_of(
-    connection: AsyncConnection,
-    keys: TenantKeys,
-    project_id: uuid.UUID,
-    patient: PatientFields,
-    made: dict[str, uuid.UUID],
-) -> tuple[uuid.UUID, bool]:
-    if patient.mrn:
-        mrn = normal_mrn(patient.mrn)
-        if mrn in made:
-            return made[mrn], False
-        found = await find_patients(connection, keys, project_id, mrn=patient.mrn)
-        if found:
-            return found[0], False
-    assert patient.name is not None
-    patient_id = await add_patient(
-        connection, keys, project_id, PatientIdentity(patient.name, patient.mrn, patient.birth_date)
-    )
-    await connection.execute(
-        patients.update()
-        .where(patients.c.id == patient_id)
-        .values(sex=patient.sex, age_years=patient.age_years)
-    )
-    if patient.mrn:
-        made[normal_mrn(patient.mrn)] = patient_id
-    return patient_id, True
-
-
 async def write(
     connection: AsyncConnection,
     principal: Principal,
-    keys: TenantKeys | None,
     project_id: uuid.UUID,
     plan: Plan,
     now: Existing,
@@ -347,26 +209,18 @@ async def write(
     tenant_id = database_scope(principal).tenant_id
     assert tenant_id is not None
     author = principal.user_id if isinstance(principal, MemberPrincipal) else None
-    made: dict[str, uuid.UUID] = {}
     for case in plan.cases.values():
         row = now.cases.get(case.label)
         if row is not None:
             case_id = row.id
             report.cases_existing += 1
         else:
-            patient_id = None
-            if case.patient.given and keys is not None:
-                patient_id, created = await patient_of(
-                    connection, keys, project_id, case.patient, made
-                )
-                report.patients_created += created
             case_id = uuid.uuid4()
             await connection.execute(
                 insert(cases).values(
                     id=case_id,
                     tenant_id=tenant_id,
                     project_id=project_id,
-                    patient_id=patient_id,
                     label=case.label,
                     source=CaseSource.IMPORT,
                     created_by_user_id=author,
@@ -379,7 +233,7 @@ async def write(
                 AuditTarget.CASE,
                 case_id,
                 tenant_id=tenant_id,
-                details={"source": CaseSource.IMPORT, "new_patient": patient_id is not None},
+                details={"source": CaseSource.IMPORT},
             )
             report.cases_created += 1
         new_slides = [item for item in case.slides if (case_id, item.label) not in now.slides]
@@ -409,7 +263,6 @@ def counted(plan: Plan, now: Existing) -> ImportReport:
         rows=plan.rows,
         cases_created=0,
         cases_existing=0,
-        patients_created=0,
         slides_created=0,
         slides_existing=0,
         problems=sorted(plan.problems, key=lambda p: (p.row, p.column or "")),
@@ -419,7 +272,6 @@ def counted(plan: Plan, now: Existing) -> ImportReport:
         case_id = row.id if row is not None else None
         if row is None:
             report.cases_created += 1
-            report.patients_created += int(case.patient.given)
         else:
             report.cases_existing += 1
         known = sum((case_id, item.label) in now.slides for item in case.slides)
@@ -432,29 +284,13 @@ def counted(plan: Plan, now: Existing) -> ImportReport:
 async def import_cases(
     project_id: uuid.UUID,
     upload: CaseImport,
-    request: Request,
     principal: CurrentPrincipal,
     connection: TenantConnection,
 ) -> ImportReport:
-    mode = await privacy_of(connection, project_id)
     await require_owner(connection, principal, project_id)
-    plan = parsed(upload.csv, mode)
+    plan = parsed(upload.csv)
     now = await existing(connection, project_id, plan)
-    tenant_id = database_scope(principal).tenant_id
-    assert tenant_id is not None
-    keyring = keyring_of(request)
-    with_patients = mode is PrivacyMode.CLINICAL and any(
-        case.patient.given for case in plan.cases.values()
-    )
-    keys = None
-    if with_patients and not upload.dry_run:
-        keys = await ensure_keys(connection, keyring, tenant_id)
-    elif with_patients:
-        try:
-            keys = await load_keys(connection, keyring, tenant_id)
-        except DataKeyUnavailableError:
-            keys = None
-    await check_against(connection, keys, project_id, plan, now)
+    check_against(plan, now)
     report = counted(plan, now)
     if upload.dry_run or report.problems:
         report.dry_run = upload.dry_run
@@ -465,10 +301,9 @@ async def import_cases(
         rows=plan.rows,
         cases_created=0,
         cases_existing=0,
-        patients_created=0,
         slides_created=0,
         slides_existing=0,
         problems=[],
     )
-    await write(connection, principal, keys, project_id, plan, now, final)
+    await write(connection, principal, project_id, plan, now, final)
     return final

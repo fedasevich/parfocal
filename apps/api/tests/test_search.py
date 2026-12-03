@@ -1,4 +1,3 @@
-import asyncio
 import os
 import statistics
 import time
@@ -6,9 +5,8 @@ import uuid
 from typing import Any
 
 import pytest
-from case_support import seed_case
 from chunk_support import CellRow, chunk_bytes, put_chunk
-from db_support import APP_URL, ApiAs, with_database
+from db_support import ApiAs
 from sqlalchemy import event
 from sqlalchemy.engine import Engine
 from storage_support import ensure_bucket
@@ -17,9 +15,7 @@ from test_review_tasks import Study, study
 from test_reviewed_layer import LEFT, RIGHT, Review, merge, review, split
 from workspace_support import join_project, make_project, owner
 
-from parfocal_api.tables import PrivacyMode
 from parfocal_common.chunk_store import chunk_key
-from parfocal_common.db import DatabaseScope, async_database_url, create_engine, scoped_transaction
 from parfocal_common.result_imports import result_set_prefix
 
 pytestmark = pytest.mark.db
@@ -251,36 +247,6 @@ def test_ai_ids_stay_hidden_until_the_first_read(api: ApiAs, database: str) -> N
     assert objects(api, r.people["first"], f"{slide}/T7+") == [(f"{slide} T7+", None)]
     assert objects(api, r.people["first"], f"{slide}/R1") == [(f"{slide} R1", None)]
     assert objects(api, r.people["owner"], f"{slide}/T1") == [(f"{slide} T1", None)]
-
-
-def seeded_patient(database: str, s: Study) -> tuple[uuid.UUID, str]:
-    async def go() -> tuple[uuid.UUID, str]:
-        engine = create_engine(async_database_url(with_database(APP_URL, database)))
-        try:
-            async with scoped_transaction(engine, DatabaseScope(tenant_id=s.tenant_id)) as c:
-                case = await seed_case(c, s.tenant_id, PrivacyMode.CLINICAL)
-                return case.project_id, case.label
-        finally:
-            await engine.dispose()
-
-    return asyncio.run(go())
-
-
-def test_patients_are_found_by_whole_words_and_never_named_in_the_answer(
-    api: ApiAs, database: str
-) -> None:
-    s = study(database)
-    clinical, label = seeded_patient(database, s)
-    join_project(database, clinical, s.people["owner"], "owner")
-    response = api(s.people["owner"]).get(
-        "/api/search", params={"q": "Testová", "scope": "patients"}
-    )
-    assert [(hit["kind"], hit["label"]) for hit in response.json()["hits"]] == [
-        ("patient-case", label)
-    ]
-    assert "Eva" not in response.text
-    assert found(api, s, "owner", "Testo", scope="patients") == []
-    assert found(api, s, "viewer", "Testová", scope="patients") == []
 
 
 @pytest.mark.skipif(

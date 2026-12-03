@@ -126,7 +126,7 @@ async def test_the_owner_and_an_agent_open_the_case_with_its_gallery_slides(show
         principal = await member(showcase, email)
         case_id, _ = (await case_ids(showcase, principal.tenant_id))[SHOWCASE_CASE]
         async with as_member(showcase, principal) as connection:
-            detail = await case_detail(connection, cast("Any", None), principal, case_id)
+            detail = await case_detail(connection, principal, case_id)
         assert sorted(slide.label for slide in detail.slides) == sorted(CASE_FILES)
         assert [specimen.letter for specimen in detail.specimens] == ["A"]
 

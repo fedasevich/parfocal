@@ -13170,139 +13170,6 @@
         "x-permission-write": true
       }
     },
-    "/api/cases/{case_id}/clinical-note": {
-      "put": {
-        "tags": [
-          "cases"
-        ],
-        "summary": "Set Case Clinical Note",
-        "operationId": "setCaseClinicalNote",
-        "parameters": [
-          {
-            "name": "case_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Case Id"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ClinicalNoteChange"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CaseDetail"
-                }
-              }
-            }
-          },
-          "400": {
-            "content": {
-              "application/problem+json": {},
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "The request is not valid"
-          },
-          "401": {
-            "content": {
-              "application/problem+json": {},
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "Sign in to continue"
-          },
-          "403": {
-            "content": {
-              "application/problem+json": {},
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "You do not have access to this"
-          },
-          "404": {
-            "content": {
-              "application/problem+json": {},
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "Not found"
-          },
-          "409": {
-            "content": {
-              "application/problem+json": {},
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "This changed since you loaded it"
-          },
-          "429": {
-            "content": {
-              "application/problem+json": {},
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "Too many requests, try again shortly"
-          },
-          "422": {
-            "content": {
-              "application/problem+json": {},
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "The request is not valid"
-          },
-          "500": {
-            "content": {
-              "application/problem+json": {},
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "Something went wrong"
-          }
-        },
-        "x-permission": "edit-projects",
-        "x-permission-write": true
-      }
-    },
     "/api/cases/{case_id}/requested-by": {
       "put": {
         "tags": [
@@ -32271,271 +32138,6 @@
             }
           }
         }
-      }
-    },
-    "/api/projects/{project_id}/patients/{patient_id}/personal-data": {
-      "get": {
-        "tags": [
-          "patients"
-        ],
-        "summary": "Export Patient Data",
-        "operationId": "exportPatientData",
-        "parameters": [
-          {
-            "name": "project_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Project Id"
-            }
-          },
-          {
-            "name": "patient_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Patient Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PatientData"
-                }
-              }
-            }
-          },
-          "400": {
-            "content": {
-              "application/problem+json": {},
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "The request is not valid"
-          },
-          "401": {
-            "content": {
-              "application/problem+json": {},
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "Sign in to continue"
-          },
-          "403": {
-            "content": {
-              "application/problem+json": {},
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "You do not have access to this"
-          },
-          "404": {
-            "content": {
-              "application/problem+json": {},
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "Not found"
-          },
-          "409": {
-            "content": {
-              "application/problem+json": {},
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "This changed since you loaded it"
-          },
-          "429": {
-            "content": {
-              "application/problem+json": {},
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "Too many requests, try again shortly"
-          },
-          "422": {
-            "content": {
-              "application/problem+json": {},
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "The request is not valid"
-          },
-          "500": {
-            "content": {
-              "application/problem+json": {},
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "Something went wrong"
-          }
-        },
-        "x-permission": "edit-projects"
-      }
-    },
-    "/api/projects/{project_id}/patients/{patient_id}": {
-      "delete": {
-        "tags": [
-          "patients"
-        ],
-        "summary": "Erase Patient",
-        "operationId": "erasePatient",
-        "parameters": [
-          {
-            "name": "project_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Project Id"
-            }
-          },
-          {
-            "name": "patient_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Patient Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErasedPatient"
-                }
-              }
-            }
-          },
-          "400": {
-            "content": {
-              "application/problem+json": {},
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "The request is not valid"
-          },
-          "401": {
-            "content": {
-              "application/problem+json": {},
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "Sign in to continue"
-          },
-          "403": {
-            "content": {
-              "application/problem+json": {},
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "You do not have access to this"
-          },
-          "404": {
-            "content": {
-              "application/problem+json": {},
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "Not found"
-          },
-          "409": {
-            "content": {
-              "application/problem+json": {},
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "This changed since you loaded it"
-          },
-          "429": {
-            "content": {
-              "application/problem+json": {},
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "Too many requests, try again shortly"
-          },
-          "422": {
-            "content": {
-              "application/problem+json": {},
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "The request is not valid"
-          },
-          "500": {
-            "content": {
-              "application/problem+json": {},
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "Something went wrong"
-          }
-        },
-        "x-permission": "edit-projects",
-        "x-permission-write": true
       }
     },
     "/api/platform/users/{user_id}/erase": {
@@ -55026,23 +54628,6 @@
             }
           },
           {
-            "name": "patient_id",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "format": "uuid"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Patient Id"
-            }
-          },
-          {
             "name": "case_id",
             "in": "query",
             "required": false,
@@ -55310,23 +54895,6 @@
                 }
               ],
               "title": "Person"
-            }
-          },
-          {
-            "name": "patient_id",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "format": "uuid"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Patient Id"
             }
           },
           {
@@ -62032,7 +61600,6 @@
           "annotation",
           "slide",
           "legal-hold",
-          "patient",
           "thread",
           "display-preset",
           "report-link",
@@ -62572,27 +62139,6 @@
           "source": {
             "$ref": "#/components/schemas/CaseSource"
           },
-          "patient": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/PatientDetail"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "clinical_note": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Clinical Note"
-          },
           "requested_by": {
             "anyOf": [
               {
@@ -62625,8 +62171,6 @@
           "project_id",
           "label",
           "source",
-          "patient",
-          "clinical_note",
           "requested_by",
           "specimens",
           "slides"
@@ -62645,28 +62189,6 @@
             "maxLength": 100,
             "minLength": 1,
             "title": "Label"
-          },
-          "patient_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "uuid"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Patient Id"
-          },
-          "patient": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/NewPatient"
-              },
-              {
-                "type": "null"
-              }
-            ]
           },
           "requested_by": {
             "anyOf": [
@@ -63519,28 +63041,6 @@
           "probability"
         ],
         "title": "ClassProbability"
-      },
-      "ClinicalNoteChange": {
-        "properties": {
-          "note": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 4000
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Note"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "note"
-        ],
-        "title": "ClinicalNoteChange"
       },
       "Code": {
         "type": "string",
@@ -65433,30 +64933,6 @@
           "ended"
         ],
         "title": "EndedSessions"
-      },
-      "ErasedPatient": {
-        "properties": {
-          "patient_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Patient Id"
-          },
-          "cases_unlinked": {
-            "type": "integer",
-            "title": "Cases Unlinked"
-          },
-          "restricted_images_deleted": {
-            "type": "integer",
-            "title": "Restricted Images Deleted"
-          }
-        },
-        "type": "object",
-        "required": [
-          "patient_id",
-          "cases_unlinked",
-          "restricted_images_deleted"
-        ],
-        "title": "ErasedPatient"
       },
       "ErasedPerson": {
         "properties": {
@@ -67368,8 +66844,7 @@
           "case",
           "slide",
           "object",
-          "person",
-          "patient-case"
+          "person"
         ],
         "title": "HitKind"
       },
@@ -67676,10 +67151,6 @@
             "type": "integer",
             "title": "Cases Existing"
           },
-          "patients_created": {
-            "type": "integer",
-            "title": "Patients Created"
-          },
           "slides_created": {
             "type": "integer",
             "title": "Slides Created"
@@ -67703,7 +67174,6 @@
           "rows",
           "cases_created",
           "cases_existing",
-          "patients_created",
           "slides_created",
           "slides_existing",
           "problems"
@@ -72372,60 +71842,6 @@
         ],
         "title": "NewPasskey"
       },
-      "NewPatient": {
-        "properties": {
-          "name": {
-            "$ref": "#/components/schemas/Text200"
-          },
-          "mrn": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 40,
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Mrn"
-          },
-          "birth_date": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Birth Date"
-          },
-          "sex": {
-            "$ref": "#/components/schemas/Sex",
-            "default": "unknown"
-          },
-          "age_years": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "maximum": 150.0,
-                "minimum": 0.0
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Age Years"
-          }
-        },
-        "type": "object",
-        "required": [
-          "name"
-        ],
-        "title": "NewPatient"
-      },
       "NewWebhookSecret": {
         "properties": {
           "url": {
@@ -74240,229 +73656,6 @@
           "state"
         ],
         "title": "PatchExportStatus"
-      },
-      "PatientCase": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Id"
-          },
-          "label": {
-            "type": "string",
-            "title": "Label"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Created At"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "label",
-          "created_at"
-        ],
-        "title": "PatientCase"
-      },
-      "PatientData": {
-        "properties": {
-          "patient_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Patient Id"
-          },
-          "name": {
-            "type": "string",
-            "title": "Name"
-          },
-          "mrn": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Mrn"
-          },
-          "birth_date": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Birth Date"
-          },
-          "sex": {
-            "type": "string",
-            "title": "Sex"
-          },
-          "age_years": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Age Years"
-          },
-          "cases": {
-            "items": {
-              "$ref": "#/components/schemas/PatientCase"
-            },
-            "type": "array",
-            "title": "Cases"
-          },
-          "slides": {
-            "items": {
-              "$ref": "#/components/schemas/PatientSlide"
-            },
-            "type": "array",
-            "title": "Slides"
-          }
-        },
-        "type": "object",
-        "required": [
-          "patient_id",
-          "name",
-          "mrn",
-          "birth_date",
-          "sex",
-          "age_years",
-          "cases",
-          "slides"
-        ],
-        "title": "PatientData"
-      },
-      "PatientDetail": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Id"
-          },
-          "name": {
-            "type": "string",
-            "title": "Name"
-          },
-          "mrn": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Mrn"
-          },
-          "birth_date": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Birth Date"
-          },
-          "sex": {
-            "$ref": "#/components/schemas/Sex"
-          },
-          "age_years": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Age Years"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "name",
-          "mrn",
-          "birth_date",
-          "sex",
-          "age_years"
-        ],
-        "title": "PatientDetail"
-      },
-      "PatientSlide": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Id"
-          },
-          "case_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Case Id"
-          },
-          "label": {
-            "type": "string",
-            "title": "Label"
-          },
-          "stain": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Stain"
-          },
-          "result_sets": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "title": "Result Sets"
-          },
-          "review_tasks": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "title": "Review Tasks"
-          },
-          "restricted_images": {
-            "items": {
-              "$ref": "#/components/schemas/RestrictedImage"
-            },
-            "type": "array",
-            "title": "Restricted Images"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "case_id",
-          "label",
-          "stain",
-          "result_sets",
-          "review_tasks",
-          "restricted_images"
-        ],
-        "title": "PatientSlide"
       },
       "PendingAccessRequest": {
         "properties": {
@@ -81474,8 +80667,7 @@
           "cases",
           "slides",
           "objects",
-          "people",
-          "patients"
+          "people"
         ],
         "title": "SearchScope"
       },
@@ -82135,16 +81327,6 @@
           "at"
         ],
         "title": "SettledOutline"
-      },
-      "Sex": {
-        "type": "string",
-        "enum": [
-          "male",
-          "female",
-          "other",
-          "unknown"
-        ],
-        "title": "Sex"
       },
       "SharedAiObject": {
         "properties": {
@@ -89597,7 +88779,7 @@
       "Values": {
         "additionalProperties": true,
         "type": "object",
-        "maxProperties": 58
+        "maxProperties": 56
       },
       "VersionCheck": {
         "properties": {
@@ -90187,7 +89369,7 @@
               "type": "string"
             },
             "type": "array",
-            "maxItems": 58,
+            "maxItems": 56,
             "title": "Locked",
             "default": []
           }

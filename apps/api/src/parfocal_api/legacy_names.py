@@ -17,9 +17,13 @@ REMOVED_AUDIT_ACTIONS: tuple[str, ...] = (
     "clinical-report.returned",
     "clinical-report.signed",
     "clinical-report.amended",
+    "case.patient-viewed",
+    "case.clinical-note-changed",
+    "patient.data-exported",
+    "patient.erased",
 )
 
-REMOVED_AUDIT_TARGETS: tuple[str, ...] = ("clinical-report",)
+REMOVED_AUDIT_TARGETS: tuple[str, ...] = ("clinical-report", "patient")
 
 
 def current_action(stored: str) -> str:

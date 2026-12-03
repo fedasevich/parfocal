@@ -26,7 +26,6 @@ from parfocal_api.tables import (
     PrivacyMode,
     ProjectRole,
     Role,
-    cases,
     memberships,
     project_members,
     projects,
@@ -161,11 +160,6 @@ class PrivacyChange(BaseModel):
 class StudyTemplateUnknownError(BadRequestError):
     code = "study-template-unknown"
     title = "Pick a study template of this workspace that is not retired"
-
-
-class ProjectHoldsPatientsError(ConflictError):
-    code = "project-holds-patients"
-    title = "A project with patient data cannot become de-identified"
 
 
 class ProjectDeletion(BaseModel):
@@ -530,12 +524,6 @@ async def change_project_privacy(
         raise ProjectArchivedError
     if change.privacy_mode is PrivacyMode.CLINICAL:
         await require_security_contact(connection)
-    if change.privacy_mode is PrivacyMode.DE_IDENTIFIED:
-        holds = select(cases.c.id).where(
-            cases.c.project_id == project_id, cases.c.patient_id.is_not(None)
-        )
-        if await connection.scalar(select(holds.exists())):
-            raise ProjectHoldsPatientsError
     await connection.execute(
         update(projects).where(projects.c.id == project_id).values(privacy_mode=change.privacy_mode)
     )

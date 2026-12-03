@@ -67,7 +67,7 @@ def member(tenant_id: uuid.UUID, role: Role = Role.REVIEWER) -> MemberPrincipal:
 
 def test_a_member_reads_the_whole_case(api: ApiAs, database: str) -> None:
     tenant = make_tenant(database)
-    case = seeded(database, tenant, PrivacyMode.CLINICAL)
+    case = seeded(database, tenant)
     response = api(reader(database, tenant, case)).get(f"/api/cases/{case.case_id}")
     assert response.status_code == 200, response.text
     body = response.json()
@@ -76,14 +76,38 @@ def test_a_member_reads_the_whole_case(api: ApiAs, database: str) -> None:
         case.label,
         "manual",
     )
-    assert body["patient"]["name"] == "Eva Testová"
-    assert (body["patient"]["birth_date"], body["patient"]["sex"]) == ("1970-01-02", "unknown")
+    assert {"patient", "clinical_note"}.isdisjoint(body)
     assert [specimen["letter"] for specimen in body["specimens"]] == ["A", "B"]
     assert [len(specimen["blocks"]) for specimen in body["specimens"]] == [1, 1]
     assert [(slide["label"], slide["block_id"]) for slide in body["slides"]] == [
         ("A1", str(case.block_ids[0])),
         ("A2", None),
     ]
+
+
+def test_a_case_is_created_read_and_listed_without_a_patient(api: ApiAs, database: str) -> None:
+    tenant = make_tenant(database)
+    existing = seeded(database, tenant)
+    creator = person(database, tenant, f"owner-{uuid.uuid4().hex[:6]}", Role.RESEARCHER)
+    join_project(database, existing.project_id, creator, "owner")
+    created = api(creator).post(
+        "/api/cases",
+        json={"project_id": str(existing.project_id), "label": "PLAIN-01"},
+    )
+    assert created.status_code == 201, created.text
+    body = created.json()
+    assert {"patient", "clinical_note"}.isdisjoint(body)
+    assert (body["project_id"], body["label"], body["source"]) == (
+        str(existing.project_id),
+        "PLAIN-01",
+        "manual",
+    )
+    fetched = api(creator).get(f"/api/cases/{body['id']}")
+    assert fetched.status_code == 200, fetched.text
+    assert fetched.json() == body
+    listed = api(creator).get("/api/cases", params={"project_id": str(existing.project_id)})
+    assert listed.status_code == 200, listed.text
+    assert "PLAIN-01" in [row["label"] for row in listed.json()]
 
 
 def test_cases_list_by_project(api: ApiAs, database: str) -> None:
@@ -193,43 +217,14 @@ def test_case_labels_are_unique_within_a_project(database: str) -> None:
     )
 
 
-def test_a_cases_patient_comes_from_its_own_project(database: str) -> None:
-    tenant = make_tenant(database)
-    first = seeded(database, tenant, PrivacyMode.CLINICAL)
-    second = seeded(database, tenant, PrivacyMode.CLINICAL)
-    with pytest.raises(IntegrityError):
-        in_tenant(
-            database,
-            tenant,
-            lambda c: c.execute(
-                insert(cases).values(
-                    tenant_id=tenant,
-                    project_id=second.project_id,
-                    patient_id=first.patient_id,
-                    label="Borrowed",
-                    source="manual",
-                )
-            ),
-        )
-
-
 def test_records_cannot_point_into_another_workspace(database: str) -> None:
     mine, theirs = make_tenant(database), make_tenant(database)
-    their_case = seeded(database, theirs, PrivacyMode.CLINICAL)
-    my_case = seeded(database, mine, PrivacyMode.CLINICAL)
+    their_case = seeded(database, theirs)
+    my_case = seeded(database, mine)
 
     attempts: list[Callable[[AsyncConnection], Awaitable[Any]]] = [
         lambda c: c.execute(
             insert(specimens).values(tenant_id=mine, case_id=their_case.case_id, letter="Z")
-        ),
-        lambda c: c.execute(
-            insert(cases).values(
-                tenant_id=mine,
-                project_id=my_case.project_id,
-                patient_id=their_case.patient_id,
-                label="X-1",
-                source="manual",
-            )
         ),
         lambda c: c.execute(
             insert(cases).values(

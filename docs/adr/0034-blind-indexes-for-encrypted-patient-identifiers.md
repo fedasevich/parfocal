@@ -5,6 +5,8 @@
 - Deciders: Yurii Fedas
 - Backlog: SEC-004, CASES-001, CASES-013, SEC-007
 
+> Unused for patient identifiers since [ADR 0450](0450-cases-become-plain-folders-and-everything-clinical-is-removed.md) (cases become plain folders and everything clinical is removed) and ADAPT-019 (patients and the clinical note are removed from the API). The workspace index key and `blind` helper remain in `parfocal_api.identifiers` for de-identified copy pseudonyms.
+
 ## Context
 
 SEC-004 encrypts patient name, MRN and birth date with tenant data keys ([ADR 0033](0033-envelope-encryption-with-tenant-data-keys.md)) and asks for search through blind indexes or trigram on a tokenised form. Staff look patients up by MRN (exact), by surname and by birth date. Encrypted columns cannot be searched by Postgres, and anything stored for search leaks some information about the value.

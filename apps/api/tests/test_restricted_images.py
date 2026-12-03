@@ -12,7 +12,6 @@ from storage_support import (
     TEST_STORAGE,
     put_restricted_images,
     stand_in_images,
-    stored_keys,
 )
 from test_annotations import make_class
 from test_blinding import make_result_set
@@ -20,7 +19,7 @@ from workspace_support import join_project, make_project, make_slide, make_works
 
 from parfocal_api.principals import MemberPrincipal, Principal, ServicePrincipal
 from parfocal_api.tables import Role
-from parfocal_common.ingest import RestrictedImage, restricted_prefix
+from parfocal_common.ingest import RestrictedImage
 from parfocal_common.object_store import ObjectStore, StorageLocation
 
 pytestmark = pytest.mark.db
@@ -74,7 +73,6 @@ class Lab:
     projects: dict[str, uuid.UUID]
     cases: dict[str, str]
     slides: dict[str, uuid.UUID]
-    patient: str
 
     def path(self, mode: str, image: str = "label") -> str:
         return f"/api/slides/{self.slides[mode]}/restricted-images/{image}"
@@ -108,17 +106,14 @@ def give_images(
 
 
 def case_with_slide(
-    api: ApiAs, database: str, lab_owner: MemberPrincipal, project: uuid.UUID, patient: bool
-) -> tuple[str, uuid.UUID, str | None]:
+    api: ApiAs, database: str, lab_owner: MemberPrincipal, project: uuid.UUID
+) -> tuple[str, uuid.UUID]:
     body: dict[str, Any] = {"project_id": str(project), "label": f"S-{uuid.uuid4().hex[:6]}"}
-    if patient:
-        body["patient"] = {"name": "Jana Nováková"}
     created = ok(api(lab_owner).post("/api/cases", json=body)).json()
     slide = make_slide(
         database, lab_owner.tenant_id, project, "A1", case_id=uuid.UUID(created["id"])
     )
-    found = created["patient"]["id"] if created["patient"] else None
-    return created["id"], slide, found
+    return created["id"], slide
 
 
 def assign(
@@ -153,25 +148,21 @@ def build(api: ApiAs, database: str) -> Lab:
     projects: dict[str, uuid.UUID] = {}
     cases: dict[str, str] = {}
     slides: dict[str, uuid.UUID] = {}
-    patient = ""
     for mode in MODES:
         project = make_project(database, workspace.tenant_id, mode)
         for who, role in PROJECT_ROLES.items():
             join_project(database, project, people[who], role)
-        case, slide, found = case_with_slide(
-            api, database, people["owner"], project, mode == CLINICAL
-        )
+        case, slide = case_with_slide(api, database, people["owner"], project)
         give_images(database, workspace.tenant_id, slide, list(RestrictedImage))
         assign(api, database, people["owner"], project, slide, people["assigned"])
         projects[mode], cases[mode], slides[mode] = project, case, slide
-        patient = found or patient
     ok(
         api(people["emergency"]).post(
             f"/api/projects/{projects[CLINICAL]}/emergency-access",
             json={"reason": "Checking a label for the study"},
         )
     )
-    return Lab(workspace.tenant_id, people, projects, cases, slides, patient)
+    return Lab(workspace.tenant_id, people, projects, cases, slides)
 
 
 @pytest.fixture(scope="module")
@@ -269,42 +260,3 @@ def test_a_missing_or_deleted_image_is_not_found(api: ApiAs, database: str, lab:
     assert problem_of(api(lead).get(f"/api/slides/{uuid.uuid4()}/restricted-images/label")) == (
         NO_SLIDE
     )
-
-
-def test_a_label_read_shows_in_the_patients_audit_trail(api: ApiAs, lab: Lab) -> None:
-    ok(api(lab.people["viewer"]).get(lab.path(CLINICAL, "macro")))
-    events = ok(
-        api(lab.people["admin"]).get("/api/tenant/audit-events", params={"patient_id": lab.patient})
-    ).json()
-    reads = [event for event in events if event["action"] == "slide.restricted-image-viewed"]
-    assert reads
-    assert {event["target_id"] for event in reads} == {str(lab.slides[CLINICAL])}
-    assert all(set(json.loads(event["details"])) == {"image"} for event in reads)
-
-
-def test_erasing_a_patient_deletes_the_labels_of_their_slides(
-    api: ApiAs, database: str, lab: Lab
-) -> None:
-    lead = lab.people["owner"]
-    project = lab.projects[CLINICAL]
-    _, slide, patient = case_with_slide(api, database, lead, project, patient=True)
-    give_images(database, lab.tenant_id, slide, list(RestrictedImage))
-    base = f"/api/projects/{project}/patients/{patient}"
-
-    exported = ok(api(lead).get(f"{base}/personal-data")).json()
-    assert [entry["restricted_images"] for entry in exported["slides"]] == [["label", "macro"]]
-    assert b"label of" not in json.dumps(exported).encode()
-
-    erased = ok(api(lead).delete(base)).json()
-    assert (erased["cases_unlinked"], erased["restricted_images_deleted"]) == (1, 2)
-    assert stored_keys(restricted_prefix(lab.tenant_id, slide)) == []
-    assert owner(database, f"SELECT restricted_images FROM slides WHERE id = '{slide}'") == [([],)]
-    path = f"/api/slides/{slide}/restricted-images/label"
-    assert problem_of(api(lead).get(path)) == HIDDEN
-    details = owner(
-        database,
-        "SELECT details FROM audit_events "
-        f"WHERE tenant_id = '{lab.tenant_id}' AND action = 'patient.erased' "
-        f"AND target_id = '{patient}'",
-    )
-    assert details == [('{"cases_unlinked":1,"restricted_images_deleted":2}',)]

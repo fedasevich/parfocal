@@ -341,7 +341,6 @@ def create_app(
     app.include_router(checklist.router)
     app.include_router(retention.router)
     app.include_router(personal_data.me_router)
-    app.include_router(personal_data.project_router)
     app.include_router(personal_data.platform_router)
     app.include_router(neighbours.router)
     app.include_router(restricted_images.router)

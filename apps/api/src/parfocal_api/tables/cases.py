@@ -36,13 +36,6 @@ class SlideStorage(StrEnum):
     REMOTE = "remote"
 
 
-class Sex(StrEnum):
-    MALE = "male"
-    FEMALE = "female"
-    OTHER = "other"
-    UNKNOWN = "unknown"
-
-
 class KeyPurpose(StrEnum):
     DATA = "data"
     INDEX = "index"
@@ -83,59 +76,6 @@ class AnalysisTemplate(StrEnum):
     NONE = "none"
     SENTINEL_NODE = "sentinel-node"
     CELL_REVIEW = "cell-review"
-
-
-patients = Table(
-    "patients",
-    metadata,
-    Column(
-        "id",
-        Uuid[uuid.UUID](),
-        primary_key=True,
-        server_default=text("gen_random_uuid()"),
-        info=OPERATIONAL,
-    ),
-    Column(
-        "tenant_id",
-        Uuid[uuid.UUID](),
-        ForeignKey("tenants.id"),
-        nullable=False,
-        index=True,
-        info=OPERATIONAL,
-    ),
-    Column("project_id", Uuid[uuid.UUID](), nullable=False, index=True, info=OPERATIONAL),
-    Column(
-        "privacy_mode",
-        String(20),
-        nullable=False,
-        server_default=PrivacyMode.CLINICAL.value,
-        info=OPERATIONAL,
-    ),
-    Column("name_ciphertext", LargeBinary, nullable=False, info=PHI),
-    Column("name_tokens", ARRAY(LargeBinary), nullable=False, info=PHI),
-    Column("mrn_ciphertext", LargeBinary, nullable=True, info=PHI),
-    Column("mrn_index", LargeBinary, nullable=True, info=PHI),
-    Column("birth_date_ciphertext", LargeBinary, nullable=True, info=PHI),
-    Column("birth_date_index", LargeBinary, nullable=True, info=PHI),
-    Column("sex", String(10), nullable=False, server_default="unknown", info=PHI),
-    Column("age_years", SmallInteger, nullable=True, info=PHI),
-    *timestamps(),
-    Column("deleted_at", DateTime(timezone=True), nullable=True, info=OPERATIONAL),
-    UniqueConstraint("project_id", "mrn_index"),
-    Index("ix_patients_name_tokens", "name_tokens", postgresql_using="gin"),
-    Index("ix_patients_birth_date_index", "project_id", "birth_date_index"),
-    UniqueConstraint("id", "tenant_id"),
-    UniqueConstraint("id", "project_id"),
-    ForeignKeyConstraint(["project_id", "tenant_id"], ["projects.id", "projects.tenant_id"]),
-    ForeignKeyConstraint(
-        ["project_id", "privacy_mode", "tenant_id"],
-        ["projects.id", "projects.privacy_mode", "projects.tenant_id"],
-    ),
-    CheckConstraint("privacy_mode = 'clinical'", name="clinical_only"),
-    one_of("sex", Sex),
-    CheckConstraint("age_years BETWEEN 0 AND 150", name="age_years"),
-    tenant_unique("id", "project_id"),
-)
 
 
 class CaseSource(StrEnum):
@@ -275,7 +215,6 @@ cases = Table(
     metadata,
     *owned_ids(),
     Column("project_id", Uuid[uuid.UUID](), nullable=False, index=True, info=OPERATIONAL),
-    Column("patient_id", Uuid[uuid.UUID](), nullable=True, index=True, info=OPERATIONAL),
     Column("label", String(100), nullable=False, info=PHI),
     Column("label_lower", Text, Computed("lower(label)", persisted=True), nullable=False, info=PHI),
     Column("source", String(10), nullable=False, info=OPERATIONAL),
@@ -286,17 +225,12 @@ cases = Table(
         nullable=True,
         info=PERSONAL,
     ),
-    Column("clinical_note_ciphertext", LargeBinary, nullable=True, info=PHI),
     Column("requested_by", String(200), nullable=True, info=PERSONAL),
     *case_timestamps(),
     UniqueConstraint("project_id", "label"),
     UniqueConstraint("id", "tenant_id"),
     UniqueConstraint("id", "project_id"),
     ForeignKeyConstraint(["project_id", "tenant_id"], ["projects.id", "projects.tenant_id"]),
-    ForeignKeyConstraint(
-        ["patient_id", "project_id", "tenant_id"],
-        ["patients.id", "patients.project_id", "patients.tenant_id"],
-    ),
     one_of("source", CaseSource),
     tenant_unique("id", "project_id"),
 )

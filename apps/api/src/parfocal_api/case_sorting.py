@@ -384,7 +384,6 @@ async def create_cases(
             details={
                 "source": CaseSource.UPLOAD,
                 "privacy_mode": mode,
-                "new_patient": False,
                 "specimens": 0,
             },
         )
