@@ -2020,6 +2020,10 @@ msgstr "{comments, plural, one {# comment on it} other {# comments on it}}"
 msgid "{comments} comments on {object}"
 msgstr "{comments} comments on {object}"
 
+#: ../../packages/ui/src/components/viewer-notices.tsx
+msgid "{count, plural, one {# decision was not saved and is back as it was.} other {# decisions were not saved and are back as they were.}}"
+msgstr "{count, plural, one {# decision was not saved and is back as it was.} other {# decisions were not saved and are back as they were.}}"
+
 #: src/screens/developer/bench-section.tsx
 msgid "{count, plural, one {Export CSV, # run} other {Export CSV, # runs}}"
 msgstr "{count, plural, one {Export CSV, # run} other {Export CSV, # runs}}"
@@ -2206,6 +2210,10 @@ msgstr "{left} file{0} left out. The other {1} read cleanly and upload."
 #: src/screens/upload/upload-page.tsx
 msgid "{left} result file{0} left out. Add {1} to the project later."
 msgstr "{left} result file{0} left out. Add {1} to the project later."
+
+#: ../../packages/ui/src/components/viewer-notices.tsx
+msgid "{line} Choose Try again in the banner under the top bar."
+msgstr "{line} Choose Try again in the banner under the top bar."
 
 #: ../../packages/ui/src/components/display-panel.tsx
 msgid "{lockedCount} settings"
@@ -20194,8 +20202,8 @@ msgid "The two factor setting did not save. Try again."
 msgstr "The two factor setting did not save. Try again."
 
 #: src/viewer/picked-cell-retype.tsx
-msgid "The type was not saved. Try again."
-msgstr "The type was not saved. Try again."
+msgid "The type was not saved and is back as it was."
+msgstr "The type was not saved and is back as it was."
 
 #: src/annotations/use-proposals.ts
 msgid "The typer did not answer."
@@ -20970,6 +20978,7 @@ msgstr "True positives"
 #: ../../packages/ui/src/components/error-toast.tsx
 #: ../../packages/ui/src/components/ingest-failure.tsx
 #: ../../packages/ui/src/components/slide-done-card.tsx
+#: ../../packages/ui/src/components/viewer-notices.tsx
 #: src/feedback/feedback-dialog.tsx
 #: src/screens/evaluation/evaluation-screen.tsx
 #: src/screens/home/announcements.tsx
@@ -20981,6 +20990,7 @@ msgstr "True positives"
 #: src/shell/issue-pages.tsx
 #: src/viewer/live-top-bar.tsx
 #: src/viewer/open-failure-alert.tsx
+#: src/viewer/picked-cell-retype.tsx
 msgid "Try again"
 msgstr "Try again"
 
