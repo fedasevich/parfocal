@@ -16,7 +16,11 @@ import {
 
 const queues = new WeakMap<QueryClient, Map<string, DecisionQueue>>();
 
-const run = <T>(queryClient: QueryClient, mutationKey: readonly unknown[], send: () => Promise<T>) =>
+const run = <T>(
+  queryClient: QueryClient,
+  mutationKey: readonly unknown[],
+  send: () => Promise<T>,
+) =>
   new MutationObserver<T, unknown, void>(queryClient, {
     mutationKey,
     mutationFn: send,

@@ -2,13 +2,13 @@ import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import type { listDecisionsResponse, ReviewDecision } from "@parfocal/api-client";
 import { QueryClient } from "@tanstack/react-query";
+import { agreeWithTheAi } from "../src/screens/review/decision-mapping.ts";
 import {
   createDecisionQueue,
   type DecisionSender,
   shownDecision,
   withDecision,
 } from "../src/screens/review/decision-queue.ts";
-import { agreeWithTheAi } from "../src/screens/review/decision-mapping.ts";
 
 const key = ["/api/review-tasks/t/slides/s/decisions"] as const;
 
@@ -189,7 +189,7 @@ describe("decision queue", () => {
     const { calls, sender } = manualSender();
     const queue = createDecisionQueue(client, key, sender);
     void queue.push(press("T1", "disagree"));
-    await client.fetchQuery({
+    await client.query({
       queryKey: key,
       queryFn: () => ({ status: 200, data: [] as ReviewDecision[], headers: new Headers() }),
     });

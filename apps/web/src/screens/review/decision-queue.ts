@@ -98,11 +98,7 @@ export function createDecisionQueue(
 
   const publish = () => {
     const count = waiting.length + (inFlight === null ? 0 : 1);
-    if (
-      snapshot.phase === phase &&
-      snapshot.waiting === count &&
-      snapshot.failed === failed.length
-    )
+    if (snapshot.phase === phase && snapshot.waiting === count && snapshot.failed === failed.length)
       return;
     snapshot = { phase, waiting: count, failed: failed.length };
     for (const listener of listeners) listener();
@@ -183,10 +179,7 @@ export function createDecisionQueue(
     new Promise<boolean>((done) => {
       void queryClient.cancelQueries({ queryKey: key, exact: true });
       if (!confirmed.has(write.object)) {
-        confirmed.set(
-          write.object,
-          listed()?.find((item) => item.object === write.object) ?? null,
-        );
+        confirmed.set(write.object, listed()?.find((item) => item.object === write.object) ?? null);
       }
       failed = failed.filter((item) => item.object !== write.object);
       show(write.object, shownBy(write));

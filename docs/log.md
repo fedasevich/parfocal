@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-03
 
+- PROTO-260 Decisions and cell retyping are optimistic through a decision queue that writes into the listDecisions cache, sends in order, rolls back a failed press and keeps it for Try again. Browser spec with a 2 s delayed decision PUT passes, the scan test of busy buttons needed no skips.
 - PROTO-259 merged: Button has a busy state with a spinner and aria-busy, 165 request buttons pass it, a scan test fails on any new one without it, and a browser spec with delayed writes sees the spinner on Submit, a dialog Save and Delete project.
 - PILOT-010 v0.91.1 deployed 2026-12-03 02:42 with the walk batch (study workspace gate, Case details with Requested by, blurred done overlay for 2.5 s, segmented scales, crop worker wake after seeding). Cost TODO.
 - PROTO-259 Busy wired in every action button the scan finds (165 buttons, 0 missing, skips listed with reasons), Submit in the live top bar uses busy, scan test apps/web/test/busy-buttons.test.ts and browser spec apps/web/e2e/busy-buttons.spec.ts added
