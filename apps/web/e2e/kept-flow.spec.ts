@@ -1,7 +1,6 @@
 import { expect, type Page, test } from "./a11y.ts";
 
 const p07 = "00000000-0000-4000-8003-000000000007";
-const p03 = "00000000-0000-4000-8003-000000000003";
 
 const current = (page: Page, testId: string) =>
   page.getByTestId(testId).locator('[aria-current="step"]');
@@ -82,33 +81,4 @@ test("New review task comes back on its step with the name kept", async ({ page 
   await expect(flow.getByRole("textbox", { name: "Task name" })).toHaveValue("Round 9 kept");
   await flow.getByRole("button", { name: /Send/ }).first().click();
   await expect(current(page, "new-task")).toHaveText(/Send/);
-});
-
-test("Clinical report comes back on its step with the staging choice kept", async ({ page }) => {
-  const report = `/projects/${p03}/cases/00000000-0000-4000-8004-000000000006/report`;
-  await page.goto(report);
-  const flow = page.getByTestId("clinical-report");
-  await flow.getByRole("button", { name: "Next" }).click();
-  await expect(current(page, "clinical-report")).toHaveText(/Staging/);
-  await flow.getByRole("radio", { name: /Macrometastasis/ }).click();
-  await flow.getByRole("radio", { name: "Absent" }).click();
-  await flow.getByRole("button", { name: "Next" }).click();
-  await expect(current(page, "clinical-report")).toHaveText(/Report text/);
-
-  await page.goto(`/projects/${p03}`);
-  await expect(page.getByTestId("project-page")).toBeVisible();
-  await page.goto(report);
-  await expect(current(page, "clinical-report")).toHaveText(/Report text/);
-
-  await flow
-    .getByRole("button", { name: /Staging/ })
-    .first()
-    .click();
-  await expect(current(page, "clinical-report")).toHaveText(/Staging/);
-  await expect(flow.getByRole("radio", { name: "Absent" })).toBeChecked();
-  await flow
-    .getByRole("button", { name: /Report text/ })
-    .first()
-    .click();
-  await expect(current(page, "clinical-report")).toHaveText(/Report text/);
 });

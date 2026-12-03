@@ -57,7 +57,6 @@ export function useViewerPanels(
 ) {
   const { t } = useLingui();
   const {
-    clinical,
     onSearch,
     panelOnly = false,
     projectCode,
@@ -104,7 +103,6 @@ export function useViewerPanels(
     measurement,
     measures,
     modelWarnings,
-    navigate,
     netOff,
     nextInZone,
     noTask,
@@ -125,7 +123,6 @@ export function useViewerPanels(
     progress,
     questions,
     readOnly,
-    reportCaseId,
     restLookRight,
     reviewedOn,
     running,
@@ -178,7 +175,7 @@ export function useViewerPanels(
         ) : (
           <p className="m-0 text-body-sm leading-[1.5] text-fg-dim">
             {noTask
-              ? t`No review task asks about ${slideLabel}. Look at it here, and write what you find in the clinical report.`
+              ? t`No review task asks about ${slideLabel}. Look at it here.`
               : setup.issue === "noresults"
                 ? t`Nothing to decide here yet. ${slideLabel} has no ${setName} result in ${taskCodeOrThis}.`
                 : t`${taskCodeOrThe} was withdrawn on 16 Oct. There is nothing left to decide.`}
@@ -562,25 +559,14 @@ export function useViewerPanels(
       counts={counts}
       nothingToDecide={running || nothing}
       {...(running ? { progressSub: t`The AI is still reading` } : {})}
-      {...(clinical
-        ? {
-            primaryLabel: t`Open report`,
-            primaryTitle: t`Open the clinical report of this case`,
-            onSubmit: () =>
-              reportCaseId !== undefined &&
-              void navigate({
-                to: "/projects/$projectId/cases/$caseId/report",
-                params: { projectId, caseId: reportCaseId },
-              }),
-          }
-        : {
-            submitReason: nothing
-              ? t`Nothing to decide on this slide`
-              : counts.open
-                ? t`${counts.open} object${counts.open === 1 ? " is" : "s are"} still open.`
-                : undefined,
-            onSubmit: () => onSearch({ tab: "opinion" }),
-          })}
+      submitReason={
+        nothing
+          ? t`Nothing to decide on this slide`
+          : counts.open
+            ? t`${counts.open} object${counts.open === 1 ? " is" : "s are"} still open.`
+            : undefined
+      }
+      onSubmit={() => onSearch({ tab: "opinion" })}
     />
   );
 

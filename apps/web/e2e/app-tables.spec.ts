@@ -2,7 +2,6 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "./a11y.ts";
 
 const p07 = "00000000-0000-4000-8003-000000000007";
-const p03 = "00000000-0000-4000-8003-000000000003";
 const rt14 = "00000000-0000-4000-8007-000000000014";
 
 const wcagTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"];
@@ -68,11 +67,6 @@ const screens: { name: string; path: string; ready: (page: Page) => Promise<void
     name: "disagreement queue",
     path: `/tasks/${rt14}/disagreements?stage=open`,
     ready: (page) => expect(page.locator('[data-slot="queue-row"]').first()).toBeVisible(),
-  },
-  {
-    name: "clinical report deposits",
-    path: `/projects/${p03}/cases/00000000-0000-4000-8004-000000000006/report?scene=deposits`,
-    ready: (page) => expect(page.locator("[data-deposit]").first()).toBeVisible(),
   },
   {
     name: "admin projects",

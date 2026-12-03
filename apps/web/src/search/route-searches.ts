@@ -69,12 +69,6 @@ export const myWorkSearch = lenientSearch({
   scene: sceneField(["review", "preview", "anna", "all", "allpreview"]),
 });
 
-export const clinicalReportSearch = lenientSearch({
-  scene: sceneField(mockScenes.creport),
-  step: z.enum(["findings", "staging", "text", "sign"]).optional(),
-  modal: z.enum(["deposit", "sign", "amend"]).optional(),
-});
-
 export const homeSearch = lenientSearch({
   scene: sceneField(["launch", "new"]),
 });
@@ -92,10 +86,6 @@ export const popoutSearch = lenientSearch({
 export const runModelSearch = lenientSearch({
   scene: sceneField(mockScenes.runmodel),
   slides: z.array(z.string()).optional(),
-});
-
-export const coSignSearch = lenientSearch({
-  scene: sceneField(mockScenes.cosign),
 });
 
 export const slideSearch = lenientSearch({

@@ -33,9 +33,7 @@ async function servedAsClinical(page: Page, projectId: string) {
   }, projectId);
 }
 
-test("a reviewed slide on a case with a report still submits from the top bar", async ({
-  page,
-}) => {
+test("a reviewed slide in a clinical project submits from the top bar", async ({ page }) => {
   test.setTimeout(90_000);
   await servedAsClinical(page, p07);
   await page.goto(`/projects/${p07}/slides/${a1}?task=${rt14}&mode=guided`);
@@ -43,10 +41,7 @@ test("a reviewed slide on a case with a report still submits from the top bar", 
   await expect(panel).toHaveAttribute("data-ready", "true", { timeout: 25_000 });
   await page.getByRole("button", { name: "Got it, start" }).click();
   const bar = page.getByTestId("live-top-bar");
-  await expect(bar.getByRole("button", { name: "Open report" })).toHaveAttribute(
-    "data-variant",
-    "secondary",
-  );
+  await expect(bar.getByRole("button", { name: "Open report" })).toHaveCount(0);
   const submit = bar.getByTestId("top-submit");
   await expect(submit).toBeDisabled();
   for (let step = 0; step < 60; step += 1) {

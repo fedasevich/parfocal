@@ -312,14 +312,7 @@ export function visibleActions(state: ShortcutState, query: string): KeyAction[]
   );
 }
 
-export type ShortcutScene =
-  | "keys"
-  | "changed"
-  | "recording"
-  | "conflict"
-  | "reserved"
-  | "safety"
-  | "findkey";
+export type ShortcutScene = "keys" | "changed" | "recording" | "conflict" | "reserved" | "findkey";
 
 export function sceneShortcuts(scene: ShortcutScene, base: ShortcutState): ShortcutState {
   const state = freshShortcuts({
@@ -349,12 +342,6 @@ export function sceneShortcuts(scene: ShortcutScene, base: ShortcutState): Short
         ...state,
         recording: { id: "tcomment", slot: 0 },
         pending: { kind: "reserved", combo: "⌘W" },
-      };
-    case "safety":
-      return {
-        ...state,
-        recording: { id: "signout", slot: 0 },
-        pending: { kind: "safe", combo: "S" },
       };
     case "findkey":
       return { ...state, findKey: "L" };

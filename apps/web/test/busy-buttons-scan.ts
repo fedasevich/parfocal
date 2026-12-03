@@ -47,9 +47,7 @@ type Scan = {
 
 type Found = { line: number; handler: string; busy: boolean; needs: string[] };
 
-const skippedFolders: [string, string][] = [
-  ["apps/web/src/screens/clinical-report/", "the clinical report screens are being removed"],
-];
+const skippedFolders: [string, string][] = [];
 
 const atOnce = "the change shows at once and saves in the background";
 const decisions = "a decision press that PROTO-260 makes optimistic";

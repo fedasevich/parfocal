@@ -24,7 +24,6 @@ export const settingsPrototypeScenes: { scene: SettingsScene; label: string; not
     note: "Issue, M is the count marker",
   },
   { scene: "reserved", label: "Shortcuts · kept by the browser", note: "Issue, ⌘W is refused" },
-  { scene: "safety", label: "Shortcuts · risky single key", note: "Issue, sign out needs ⌘ or ⌃" },
   { scene: "findkey", label: "Shortcuts · what does this key do", note: "L found on the ruler" },
 ];
 

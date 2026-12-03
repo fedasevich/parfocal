@@ -305,12 +305,6 @@ export const issueGroups: IssueGroup[] = [
         label: "Kept by the browser",
         detail: "The browser keeps that key, so pick another",
       },
-      {
-        screen: "settings",
-        scene: "safety",
-        label: "Risky single key",
-        detail: "A key that changes the report needs ⌘ or ⌃",
-      },
     ],
   },
   {

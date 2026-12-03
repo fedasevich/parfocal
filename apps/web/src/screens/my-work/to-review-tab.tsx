@@ -6,7 +6,6 @@ import {
   type MyTask,
   type ResumeTarget,
   useGetMyHome,
-  useListMyCosignRequests,
   useListNotifications,
   useListProjects,
 } from "@parfocal/api-client";
@@ -19,14 +18,7 @@ import { now } from "../../clock.ts";
 import { payloadText } from "../../shell/bell.tsx";
 import { destinations } from "../../shell/destinations.ts";
 import { useGoTo } from "../../shell/router-link.tsx";
-import {
-  andJoin,
-  formatClock,
-  formatDayMonth,
-  formatDue,
-  percent,
-  relativeTime,
-} from "../format.ts";
+import { andJoin, formatDue, percent, relativeTime } from "../format.ts";
 import { projectColour } from "../palette.ts";
 import { usePeople } from "../people.ts";
 import { okData } from "../placeholder.tsx";
@@ -193,47 +185,6 @@ function MentionRow({ item }: { item: InboxItem }) {
   );
 }
 
-function AsksForYou() {
-  const asks = okData(useListMyCosignRequests().data) ?? [];
-  const people = usePeople();
-  const goTo = useGoTo();
-  if (asks.length === 0) return null;
-  return (
-    <>
-      <SectionLabel>
-        <Trans>Asks for you</Trans>
-      </SectionLabel>
-      {asks.map((ask) => {
-        const from = people(ask.from_user_id);
-        const sent = new Date(ask.sent_at);
-        const open = () => void goTo(destinations.coSign(ask.project.id, ask.case_id));
-        return (
-          <div
-            key={ask.id}
-            className="grid grid-cols-[26px_1fr_auto] items-center gap-2.5 rounded-[10px] border border-line bg-chrome px-3 py-(--density-item-y) text-body-sm text-fg-dim"
-          >
-            <PersonAvatar person={from} size={26} />
-            <div>
-              <Trans>
-                <b className="text-fg">{from?.name}</b> asks you to co-sign{" "}
-                <span className="font-mono text-fg" data-phi="">
-                  {ask.case_label}
-                </span>
-                <small className="mt-0.75 block text-caption text-fg-faint">
-                  {ask.project.name} · {formatDayMonth(sent)} {formatClock(sent)}
-                </small>
-              </Trans>
-            </div>
-            <Button size="sm" onClick={open}>
-              <Trans>Open</Trans>
-            </Button>
-          </div>
-        );
-      })}
-    </>
-  );
-}
-
 function SideColumn({ hasAdjudications }: { hasAdjudications: boolean }) {
   const { t } = useLingui();
 
@@ -241,7 +192,6 @@ function SideColumn({ hasAdjudications }: { hasAdjudications: boolean }) {
     okData(useListNotifications({ kind: ["mention", "reply"] }).data)?.notifications ?? [];
   return (
     <div className="flex flex-col gap-3">
-      <AsksForYou />
       <SectionLabel>
         <Trans>Mentions and replies</Trans>
       </SectionLabel>

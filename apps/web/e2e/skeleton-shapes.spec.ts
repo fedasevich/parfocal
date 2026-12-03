@@ -2,9 +2,7 @@ import type { Page } from "./a11y.ts";
 import { holdApi, releaseApi } from "./hold-api.ts";
 import { expect, test } from "./telemetry-capture.ts";
 
-const p03 = "00000000-0000-4000-8003-000000000003";
 const p07 = "00000000-0000-4000-8003-000000000007";
-const sentinelCase = "00000000-0000-4000-8004-000000000006";
 
 type Edge = "left" | "top" | "width" | "height";
 type Box = Record<Edge, number>;
@@ -61,37 +59,6 @@ const formZone = (heading: string, loading: string): Part => ({
 });
 
 const shapes: Shape[] = [
-  {
-    name: "the clinical report page",
-    path: `/projects/${p03}/cases/${sentinelCase}/report?scene=signed`,
-    hold: "/clinical-report",
-    waiting: '[data-slot="flow-page-skeleton"]',
-    settled: '[data-testid="clinical-report"]',
-    parts: [
-      flowHeader("header"),
-      {
-        name: "sign-out banner",
-        skeleton: '[data-slot="skeleton-banner"]',
-        loaded: '[data-slot="flow-main"] > [data-slot="zone"]',
-        edges: ["left", "top", "width", "height"],
-      },
-      {
-        name: "report sheet",
-        skeleton: '[data-slot="skeleton-sheet"]',
-        loaded: '[data-slot="report-document"]',
-        edges: ["left", "top", "width"],
-      },
-      flowDock,
-    ],
-  },
-  {
-    name: "the co-sign page",
-    path: `/projects/${p03}/cases/${sentinelCase}/co-sign?scene=review`,
-    hold: "/clinical-report",
-    waiting: '[data-slot="flow-page-skeleton"]',
-    settled: '[data-testid="co-sign"]',
-    parts: [flowHeader("header"), firstZone, flowDock],
-  },
   {
     name: "the new review task form",
     path: `/projects/${p07}/tasks/new?scene=slides`,

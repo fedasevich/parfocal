@@ -68,7 +68,6 @@ test("reviewing a slide and signing it out sends slide, area and cell times", as
   await page.goto("/kpi");
   await expect(page.getByTestId("kpi-source")).toHaveAttribute("data-source", "recorded");
   await expect(page.getByTestId("kpi-review-samples")).toHaveText("1");
-  await expect(page.getByTestId("kpi-sign_out-samples")).toHaveText("1");
 });
 
 test("the full viewer samples how much of the screen its chrome covers", async ({ page }) => {

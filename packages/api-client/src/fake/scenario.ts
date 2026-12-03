@@ -797,18 +797,6 @@ export const adjudications = [
   },
 ];
 
-export const cosignRequests = [
-  {
-    id: uuid(14, 1),
-    from: "TB" as PersonKey,
-    to: "LM" as PersonKey,
-    caseLabel: "S26-04812",
-    slide: 1,
-    project: "P03" as ProjectCode,
-    sentAt: "2026-10-15T11:20:00+02:00",
-  },
-];
-
 export const checklist = [
   { key: "confirm-email", label: "Confirm your email", done: true },
   { key: "join-workspace", label: "Join Fakultní nemocnice Vltava", done: true },

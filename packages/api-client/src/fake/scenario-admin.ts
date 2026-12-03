@@ -12,8 +12,6 @@ export const adminRightsHolders: PersonKey[] = ["DH"];
 
 export const adminViewer: PersonKey = "DH";
 
-export const canSignOut: PersonKey[] = ["LM", "SM"];
-
 export const workspaceTotals = {
   people: 24,
   researchers: 9,

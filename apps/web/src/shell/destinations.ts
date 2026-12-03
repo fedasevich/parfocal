@@ -37,7 +37,6 @@ export const destinations = {
     withSlideId?: string,
     mode?: ViewerMode,
   ) => slideHref({ projectId, slideId, taskId, mode, layout: "compare", withSlideId }),
-  coSign: (projectId: string, caseId: string) => `/projects/${projectId}/cases/${caseId}/co-sign`,
   guided: (
     taskId: string,
     slideId?: string | null,

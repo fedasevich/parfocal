@@ -28,12 +28,7 @@ import { LabModelsZone } from "./lab-models-zone.tsx";
 import type { NewClass } from "./model.ts";
 import { usePeople } from "./people.ts";
 import { ProjectDeleteDialog } from "./project-delete-dialog.tsx";
-import {
-  ClinicalMembersZone,
-  IdMatchingZone,
-  ReportTemplateZone,
-  useProjectChange,
-} from "./settings-zones.tsx";
+import { IdMatchingZone, useProjectChange } from "./settings-zones.tsx";
 
 const kindText = lazyText(
   () => ({ scale: t`1 to 5`, choice: "choice", yesno: t`yes or no`, text: "text" }) as const,
@@ -212,7 +207,6 @@ export function SettingsTab({
             ))}
           </RadioGroup>
         </Zone>
-        {clinical ? <ReportTemplateZone value={value.clinical_template} onChange={change} /> : null}
         <Zone
           id={automaticImportsId}
           title={t`Automatic imports`}
@@ -313,29 +307,25 @@ export function SettingsTab({
             ))}
           </ol>
         </Zone>
-        {clinical ? (
-          <ClinicalMembersZone project={project} toast={toast} />
-        ) : (
-          <Zone
-            title={t`Members`}
-            end={
-              <Link to="/admin" className="text-body-sm font-medium text-accent hover:underline">
-                <Trans>Invite people</Trans>
-              </Link>
-            }
-          >
-            <div className="grid grid-cols-2 gap-x-4 gap-y-3">
-              {project.members.map((member) => (
-                <Person
-                  key={member.user_id}
-                  person={people.byId(member.user_id)}
-                  size={28}
-                  sub={member.user_id === owner?.user_id ? t`Owner` : t`Reviewer`}
-                />
-              ))}
-            </div>
-          </Zone>
-        )}
+        <Zone
+          title={t`Members`}
+          end={
+            <Link to="/admin" className="text-body-sm font-medium text-accent hover:underline">
+              <Trans>Invite people</Trans>
+            </Link>
+          }
+        >
+          <div className="grid grid-cols-2 gap-x-4 gap-y-3">
+            {project.members.map((member) => (
+              <Person
+                key={member.user_id}
+                person={people.byId(member.user_id)}
+                size={28}
+                sub={member.user_id === owner?.user_id ? t`Owner` : t`Reviewer`}
+              />
+            ))}
+          </div>
+        </Zone>
         {project.my_role === "owner" ? (
           <Zone
             title={t`Danger zone`}

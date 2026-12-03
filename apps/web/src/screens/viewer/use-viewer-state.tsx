@@ -5,7 +5,6 @@ import {
   useGetResultSetTyper,
   useGetSlideAiProgress,
   useGetSlideResultStats,
-  useListCases,
   useListSlideResultSets,
   useSubmitSlideReview,
 } from "@parfocal/api-client";
@@ -92,16 +91,10 @@ import { useRestKey, zoneTile } from "./zone-gallery.tsx";
 const aiProgressPollMs = 3000;
 
 export function useViewerState(props: BodyProps) {
-  const { clinical, onSearch, projectCode, projectId, search, session, slideId, template } = props;
+  const { onSearch, projectCode, projectId, search, session, slideId, template } = props;
   const { t } = useLingui();
   const netOff = t`The connection is lost. It saves when the connection is back.`;
   const format = useFormat();
-  const projectCases = okData(
-    useListCases({ project_id: projectId }, { query: { enabled: clinical } }).data,
-  );
-  const reportCaseId = (
-    projectCases?.find((item) => item.label === session.caseLabel) ?? projectCases?.[0]
-  )?.id;
   const scene = search.scene;
   const setup = viewerSetup(scene);
   const { online } = useConnection();
@@ -631,7 +624,6 @@ export function useViewerState(props: BodyProps) {
   return {
     netOff,
     format,
-    reportCaseId,
     scene,
     setup,
     online,

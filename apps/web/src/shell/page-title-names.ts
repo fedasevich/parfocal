@@ -20,8 +20,6 @@ export const routeTitleMessages: Readonly<Record<string, MessageDescriptor>> = {
   "/projects/new": msg`New project`,
   "/projects/$projectId/cases/new": msg`New case`,
   "/projects/$projectId/cases/$caseId/upload": msg`Upload to a case`,
-  "/projects/$projectId/cases/$caseId/report": msg`Clinical report`,
-  "/projects/$projectId/cases/$caseId/co-sign": msg`Co-sign`,
   "/projects/$projectId/jobs/$jobId": msg`Job`,
   "/projects/$projectId/tasks/new": msg`New review task`,
   "/projects/$projectId/tasks/new-annotate": msg`New annotate task`,

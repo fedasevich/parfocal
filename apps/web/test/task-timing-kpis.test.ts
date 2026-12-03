@@ -79,7 +79,6 @@ test("nothing is recorded after the analytics opt-out", () => {
 test("every measure is filled and judged against the kit targets", () => {
   const kpis = computeKpis([
     { name: "task_finished", task_kind: "review", duration_ms: 12 * 60_000 },
-    { name: "task_finished", task_kind: "report", duration_ms: 4 * 60_000 },
     { name: "area_time_recorded", area: "viewer", duration_ms: 11 * 60_000 },
     { name: "cell_review_timed", duration_ms: 7_000 },
     { name: "chrome_coverage_measured", area: "viewer", coverage_permille: 320 },

@@ -2,9 +2,6 @@ import { expect, type Page, test } from "./a11y.ts";
 
 const rt14 = "00000000-0000-4000-8007-000000000014";
 const a1 = "00000000-0000-4000-8005-000000000001";
-const p03 = "00000000-0000-4000-8003-000000000003";
-const sentinelCase = "00000000-0000-4000-8004-000000000006";
-const report = `/projects/${p03}/cases/${sentinelCase}/report`;
 
 test.use({ viewport: { width: 1280, height: 1100 } });
 
@@ -50,36 +47,6 @@ test("review: the comment composer takes a note from the keyboard and releases f
   await expect(composer).toHaveValue("Checked with the keyboard");
   await page.keyboard.press("Tab");
   await expect(composer).not.toBeFocused();
-});
-
-test("sign out: the report dialog is reached, kept inside and closed without a pointer", async ({
-  page,
-}) => {
-  await page.goto(`${report}?scene=sign`);
-  const signOut = page
-    .getByTestId("clinical-report")
-    .getByRole("button", { name: "Sign out", exact: true });
-  await signOut.focus();
-  await expect(signOut).toBeFocused();
-  await page.keyboard.press("Enter");
-  const dialog = page.getByRole("dialog", { name: "Sign out S26-04812" });
-  await expect(dialog).toBeVisible();
-  const sso = dialog.getByRole("button", { name: /Sign with single sign-on/ });
-  await sso.focus();
-  await expect(sso).toBeFocused();
-  for (let step = 0; step < 12; step++) {
-    await page.keyboard.press("Tab");
-    await expect
-      .poll(() =>
-        dialog.evaluate((node) => {
-          const active = document.activeElement;
-          return node.contains(active) || active?.hasAttribute("data-base-ui-focus-guard") === true;
-        }),
-      )
-      .toBe(true);
-  }
-  await page.keyboard.press("Escape");
-  await expect(dialog).toBeHidden();
 });
 
 test("sign out: log out from the account menu with the keyboard only", async ({ page }) => {

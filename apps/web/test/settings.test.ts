@@ -10,7 +10,6 @@ import {
   visibleSections,
 } from "../src/screens/settings/sections.ts";
 import {
-  applySafeCombo,
   capture,
   comboOf,
   conflicts,
@@ -107,12 +106,6 @@ test("a key the browser keeps is refused", () => {
   assert.deepEqual(keysOf(next.state, "tcomment"), ["C"]);
 });
 
-test("signing out needs ⌘ or ⌃", () => {
-  const asked = capture(startRecording(freshShortcuts(), "signout", 0), { key: "s", code: "KeyS" });
-  assert.deepEqual(asked.state.pending, { kind: "safe", combo: "S" });
-  assert.deepEqual(keysOf(applySafeCombo(asked.state), "signout"), ["⌘S"]);
-});
-
 test("sets change as sets", () => {
   const range = capture(startRecording(freshShortcuts(), "mag", 0), {
     key: "Control",
@@ -153,7 +146,6 @@ test("each shortcut scene sets the state the mock shows", () => {
   assert.equal(visibleActions(sceneShortcuts("changed", base), "").length, 3);
   assert.equal(sceneShortcuts("conflict", base).pending?.kind, "conflict");
   assert.equal(sceneShortcuts("reserved", base).pending?.kind, "reserved");
-  assert.equal(sceneShortcuts("safety", base).pending?.kind, "safe");
   assert.equal(sceneShortcuts("findkey", base).findKey, "L");
 });
 

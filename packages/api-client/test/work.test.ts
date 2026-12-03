@@ -17,7 +17,6 @@ import {
   listDecisionNotes,
   listDecisions,
   listMyAdjudications,
-  listMyCosignRequests,
   listMyReviewTasks,
   listMySlides,
   listNotifications,
@@ -74,13 +73,8 @@ test("the viewer decides who is signed in and what they review", async () => {
   assert.equal(adjudications[0]?.task_code, "RT-14");
 });
 
-test("only Anna has objects to adjudicate and only Lenka has a co-sign ask", async () => {
+test("only Anna has objects to adjudicate", async () => {
   assert.deepEqual(body(await listMyAdjudications()), []);
-  const asks = body(await listMyCosignRequests());
-  assert.equal(asks[0]?.case_label, "S26-04812");
-  assert.equal(asks[0]?.project.code, "P03");
-  setFakeView({ viewer: "AK", firstWeek: false });
-  assert.deepEqual(body(await listMyCosignRequests()), []);
 });
 
 test("an even split gives each reviewer their share of the slides", async () => {

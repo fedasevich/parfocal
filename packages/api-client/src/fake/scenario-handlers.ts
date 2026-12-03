@@ -17,9 +17,7 @@ import type {
   Project,
   ProjectChange,
   ProjectRef,
-  ProjectRole,
   Session,
-  SignOutRight,
   Workspace,
 } from "../generated/api.ts";
 import { viewerPartsOf } from "./analysis-templates.ts";
@@ -27,13 +25,7 @@ import { currentAnnouncements } from "./announcement-board.ts";
 import { changedMember } from "./people-actions.ts";
 import { profileChangeHandler, withProfileChanges } from "./profile-changes.ts";
 import { importSourcesHandler, linkImportHandler, sourceFilesHandler } from "./project-handlers.ts";
-import {
-  changeProjectDefaults,
-  clinicalRoleOf,
-  clinicalSignOutOf,
-  projectDefaultsOf,
-  setClinicalSignOut,
-} from "./project-settings.ts";
+import { changeProjectDefaults, clinicalRoleOf, projectDefaultsOf } from "./project-settings.ts";
 import { storedResume } from "./resume-handlers.ts";
 import {
   type PersonKey,
@@ -115,11 +107,6 @@ export const toSession = (): Session => ({
 const roleIn = (project: ScenarioProject, key: PersonKey) =>
   project.owner === key ? "owner" : project.members.includes(key) ? "reviewer" : null;
 
-const signOutIn = (project: ScenarioProject, role: ProjectRole): SignOutRight | null => {
-  if (project.privacy !== "clinical") return null;
-  return role === "viewer" ? "never" : "own";
-};
-
 export const toProject = (project: ScenarioProject): Project => ({
   id: project.id,
   code: project.code,
@@ -135,13 +122,8 @@ export const toProject = (project: ScenarioProject): Project => ({
   created_at: project.createdAt,
   my_role: clinicalRoleOf(project, fakeView().viewer) ?? roleIn(project, fakeView().viewer),
   members: project.members.map((key) => {
-    const clinical = clinicalRoleOf(project, key);
-    const role = clinical ?? roleIn(project, key) ?? "viewer";
-    return {
-      user_id: people[key].id,
-      role,
-      sign_out: clinical === null ? signOutIn(project, role) : clinicalSignOutOf(key),
-    };
+    const role = clinicalRoleOf(project, key) ?? roleIn(project, key) ?? "viewer";
+    return { user_id: people[key].id, role, sign_out: null };
   }),
 });
 
@@ -529,19 +511,6 @@ export function scenarioHandlers(): RequestHandler[] {
         if (project === undefined || key === undefined) return projectNotFound();
         if (!project.members.includes(key)) project.members.push(key);
         return HttpResponse.json(toProject(project));
-      },
-    ),
-    http.put<{ projectId: string; userId: string }>(
-      "*/api/projects/:projectId/members/:userId/sign-out",
-      async ({ params, request }) => {
-        const project = projectNamed(params.projectId);
-        const key = project?.members.find((member) => people[member].id === params.userId);
-        if (project === undefined || key === undefined) return projectNotFound();
-        const { sign_out } = (await request.json()) as { sign_out: SignOutRight };
-        setClinicalSignOut(key, sign_out);
-        const shown = toProject(project);
-        const nobody = shown.members.every((member) => member.sign_out === "never");
-        return HttpResponse.json({ project: shown, warning: nobody ? "no-one-signs-out" : null });
       },
     ),
   ];

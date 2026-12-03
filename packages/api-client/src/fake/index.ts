@@ -7,8 +7,6 @@ import { annotationHandlers } from "./annotation-handlers.ts";
 import { passwordSignInHandlers } from "./auth-handlers.ts";
 import { bestEmbeddingHandlers } from "./best-embedding-handlers.ts";
 import { caseHandlers } from "./case-handlers.ts";
-import { caseReportHandlers, cosignRequestHandlers } from "./case-report-handlers.ts";
-import { clinicalReportHandlers } from "./clinical-handlers.ts";
 import { connectModelHandlers } from "./connect-model-handlers.ts";
 import { consoleHandlers } from "./console-handlers.ts";
 import { correctionsHandlers } from "./corrections-handlers.ts";
@@ -77,9 +75,6 @@ export function fakeApiHandlers(scope: FakeApiScope): RequestHandler[] {
     ...adjudicationHandlers(),
     ...reportPreviewHandlers(),
     ...caseHandlers(),
-    ...caseReportHandlers(),
-    ...cosignRequestHandlers(),
-    ...clinicalReportHandlers(),
     ...createdRecordHandlers(),
     ...uploadHandlers(),
     ...deletedResultSetHandlers(),
@@ -123,8 +118,6 @@ export {
 export { annotationHandlers, resetFakeAnnotations } from "./annotation-handlers.ts";
 export { type FakeBestScene, setFakeBestScene } from "./best-embedding-handlers.ts";
 export { resetSlideEdits } from "./case-handlers.ts";
-export { clinicalCaseId, resetFakeCaseReports } from "./case-report-handlers.ts";
-export { toClinicalReport, toCosignReview } from "./clinical-handlers.ts";
 export {
   brokenLabServer,
   toConnectedModel,

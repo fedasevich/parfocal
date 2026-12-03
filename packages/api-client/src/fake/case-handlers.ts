@@ -8,9 +8,8 @@ import type {
   SlideOrder,
   SpecimenDetail,
 } from "../generated/api.ts";
-import { clinicalCaseOf } from "./case-report-handlers.ts";
 import { cases, projects, type ScenarioSlide, scenarioNow, slides } from "./scenario.ts";
-import { clinicalCases, clinicalProject } from "./scenario-clinical.ts";
+import { type ClinicalCase, clinicalCases, clinicalProject } from "./scenario-clinical.ts";
 import { participantRequester } from "./study-participant.ts";
 
 type SlideEdit = Partial<Pick<SlideDetail, "label" | "stain" | "block_id" | "level">>;
@@ -61,6 +60,15 @@ const toSlideDetail = (slide: ScenarioSlide): SlideDetail => ({
   restricted_images: [],
   ...slideEdits.get(slide.id),
 });
+
+const clinicalCaseOf = (caseId: string): ClinicalCase | undefined => {
+  const found = cases.find((item) => item.id === caseId);
+  if (found === undefined) return undefined;
+  if (found.project !== clinicalProject)
+    return clinicalCases.find((item) => item.label === found.label);
+  const siblings = cases.filter((item) => item.project === clinicalProject);
+  return clinicalCases[siblings.indexOf(found)];
+};
 
 const slidesOfCase = (caseId: string): ScenarioSlide[] => {
   const found = cases.find((item) => item.id === caseId);

@@ -2,7 +2,6 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Banner, InlineError } from "../../src/components/banner.tsx";
 import { BeforeYouList } from "../../src/components/before-you-list.tsx";
 import { Button } from "../../src/components/button.tsx";
-import { CoSignColumns, DepositTable } from "../../src/components/clinical-report.tsx";
 import { ControlRow } from "../../src/components/control-row.tsx";
 import { CountsAsLine } from "../../src/components/counts-as.tsx";
 import { DecisionButtons } from "../../src/components/decision-buttons.tsx";
@@ -385,82 +384,6 @@ export const Team: Story = {
             />
             <Hint>Picking every slide keeps the decisions already made with their author.</Hint>
           </SmallModalZone>
-        </Frame>
-      </Grid2>
-    </KitPage>
-  ),
-};
-
-export const ClinicalReport: Story = {
-  name: "Clinical report and sign-out",
-  render: () => (
-    <KitPage
-      title="Clinical report, sign-out and co-sign"
-      intro="Only a project in Clinical privacy mode has a clinical report. The report of a case is a flow page filled from the decisions, and a project right decides who signs it out and who sends it for co-sign."
-    >
-      <Frame label="Clinical report / Staging step" flush>
-        <FlowPage
-          className="h-[620px]"
-          crumbs={[{ label: "P03 · Clinical nodes" }, { label: "S26-04812" }, { label: "Report" }]}
-          title="Report for S26-04812"
-          subtitle="Sentinel node report v2"
-          steps={[
-            { label: "Findings" },
-            { label: "Staging" },
-            { label: "Report text" },
-            { label: "Sign out" },
-          ]}
-          current={1}
-          bar={
-            <FlowBar
-              back={<Button>Back</Button>}
-              hint="The largest deposit sets the suggested category."
-              next={<Button variant="primary">Next</Button>}
-            />
-          }
-        >
-          <Zone title="Deposits" end={<Button size="sm">Add a deposit</Button>}>
-            <DepositTable
-              deposits={[
-                { id: "1", slide: "A1", objectId: "T1", sizeMm: 6.2, note: "Past the capsule" },
-                { id: "2", slide: "A1", objectId: "T2", sizeMm: 1.6 },
-                { id: "3", slide: "A2", objectId: "T1", sizeMm: 0.4, removed: true },
-              ]}
-            />
-          </Zone>
-        </FlowPage>
-      </Frame>
-      <Grid2>
-        <Frame label="Signing out / the window body">
-          <div className="grid gap-3">
-            <Button variant="primary" size="lg" block>
-              <Icon name="shield" />
-              Sign with the institution's SSO
-            </Button>
-            <InlineError
-              actions={
-                <button
-                  type="button"
-                  className="cursor-pointer border-0 bg-transparent p-0 font-medium text-accent"
-                >
-                  Use a password instead
-                </button>
-              }
-            >
-              Single sign-on did not answer. Nothing was signed.
-            </InlineError>
-          </div>
-        </Frame>
-        <Frame label="Co-sign review / side by side">
-          <CoSignColumns
-            authorName="Lenka Malá"
-            coSignerName="Anna Kopecká"
-            rows={[
-              { label: "Nodes with metastasis", author: "1", coSigner: "1", ai: "1" },
-              { label: "Largest deposit", author: "6.2 mm", coSigner: "6.4 mm", ai: "6.2 mm" },
-              { label: "pN category", author: "pN1a", coSigner: "pN1a" },
-            ]}
-          />
         </Frame>
       </Grid2>
     </KitPage>

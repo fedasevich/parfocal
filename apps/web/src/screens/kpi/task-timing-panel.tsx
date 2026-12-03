@@ -11,7 +11,6 @@ import { BarRow, TimingPanel } from "./timing-parts.tsx";
 
 const kpiIcons: Record<KpiKey, IconName> = {
   review: "eye",
-  sign_out: "check",
   area: "board",
   cell: "target",
   chrome: "layers",

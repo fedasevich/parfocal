@@ -1,11 +1,6 @@
-import type {
-  ClinicalTemplate,
-  ProjectChange,
-  ProjectRole,
-  SignOutRight,
-} from "../generated/api.ts";
+import type { ClinicalTemplate, ProjectChange, ProjectRole } from "../generated/api.ts";
 import type { PersonKey, ScenarioProject } from "./scenario.ts";
-import { clinicalProject, clinicalRoles, signRights } from "./scenario-clinical.ts";
+import { clinicalProject, clinicalRoles } from "./scenario-clinical.ts";
 import { studyTemplates } from "./scenario-task.ts";
 
 export type ProjectDefaults = {
@@ -42,10 +37,3 @@ export const changeProjectDefaults = (project: ScenarioProject, change: ProjectC
 
 export const clinicalRoleOf = (project: ScenarioProject, key: PersonKey): ProjectRole | null =>
   project.code === clinicalProject ? (clinicalRoles[key] ?? null) : null;
-
-export const clinicalSignOutOf = (key: PersonKey): SignOutRight =>
-  clinicalRoles[key] === "viewer" ? "never" : (signRights[key] ?? "never");
-
-export const setClinicalSignOut = (key: PersonKey, right: SignOutRight) => {
-  signRights[key] = right;
-};

@@ -220,7 +220,6 @@ function TopBar({
     task === undefined ? choice === "annotate" : !reviewTask || choice === "annotate";
   const title = load?.task?.name ?? load?.project.name ?? "";
   const slideLabel = review?.slideName || (load?.slide?.label ?? t`Slide`);
-  const reportCaseId = load?.clinical ? load.case?.id : undefined;
   const back = useReturnPage();
   const backLabels: Record<ReturnKind, string> = {
     "my-work": t`My work`,
@@ -341,20 +340,6 @@ function TopBar({
         inTask={task !== undefined}
         iconWhenNarrow
       />
-      {reportCaseId !== undefined ? (
-        <Button
-          variant={onSubmit && reviewTask ? "secondary" : "primary"}
-          title={t`Open the clinical report of this case`}
-          onClick={() =>
-            void navigate({
-              to: "/projects/$projectId/cases/$caseId/report",
-              params: { projectId, caseId: reportCaseId },
-            })
-          }
-        >
-          <Trans>Open report</Trans>
-        </Button>
-      ) : null}
       {onSubmit && reviewTask && submitState?.failed && !submitState.sending ? (
         <span
           role="alert"

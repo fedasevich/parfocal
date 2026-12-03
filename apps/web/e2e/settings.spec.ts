@@ -45,12 +45,6 @@ const settingsScenes: { scene: string; section: string; title: string; shows: st
     shows: "M is already count marker in tools",
   },
   { scene: "reserved", section: "shortcuts", title: "Shortcuts", shows: "The browser keeps ⌘W" },
-  {
-    scene: "safety",
-    section: "shortcuts",
-    title: "Shortcuts",
-    shows: "Sign out the case needs ⌘ or ⌃",
-  },
   { scene: "findkey", section: "shortcuts", title: "Shortcuts", shows: "What L does" },
 ];
 

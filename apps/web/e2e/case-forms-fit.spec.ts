@@ -1,8 +1,6 @@
 import { expect, type Locator, type Page, test } from "./a11y.ts";
 
 const p07 = "00000000-0000-4000-8003-000000000007";
-const p03 = "00000000-0000-4000-8003-000000000003";
-const sentinelCase = "00000000-0000-4000-8004-000000000006";
 
 const sizes = [
   { width: 1280, height: 800 },
@@ -154,33 +152,6 @@ for (const size of sizes) {
       );
       await expect(page.getByTestId("upload-row").first()).toBeVisible();
       await fits(page, drawer, [drawer.getByRole("button", { name: "Close" })]);
-    });
-
-    test("the clinical report and the co-sign screen fit the window", async ({ page }) => {
-      await page.goto(`/projects/${p03}/cases/${sentinelCase}/report?as=TB`);
-      const flow = page.getByTestId("clinical-report");
-      await expect(flow.getByRole("heading", { name: "Clinical report" })).toBeVisible();
-      await fits(page, flow, [flow.getByRole("button", { name: "Next" })]);
-      for (let step = 0; step < 3; step += 1) {
-        await flow.getByRole("button", { name: "Next" }).click();
-        await documentDoesNotScroll(page);
-      }
-      await insideWindow(page, flow);
-
-      await page.goto(`/projects/${p03}/cases/${sentinelCase}/report?scene=sign&as=LM`);
-      await flow
-        .getByRole("button", { name: /Sign out/ })
-        .last()
-        .click();
-      const sign = page.getByRole("dialog", { name: /Sign out/ });
-      await fits(page, sign, []);
-      await page.keyboard.press("Escape");
-
-      await page.goto(`/projects/${p03}/cases/${sentinelCase}/co-sign?as=LM`);
-      const review = page.getByTestId("co-sign");
-      await expect(review).toBeVisible();
-      await documentDoesNotScroll(page);
-      await insideWindow(page, review);
     });
 
     test("the Slides tab fits its width with long slide and result set names", async ({ page }) => {

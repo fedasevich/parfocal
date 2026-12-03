@@ -1,8 +1,5 @@
 import { expect, type Page, test } from "./a11y.ts";
 
-const p03 = "00000000-0000-4000-8003-000000000003";
-const sentinelCase = "00000000-0000-4000-8004-000000000006";
-
 function watchWrites(page: Page): string[] {
   const writes: string[] = [];
   page.on("request", (request) => {
@@ -40,37 +37,4 @@ test("walking through every Preferences section writes nothing", async ({ page }
   await page.reload();
   await expect(tools.locator('[data-slot="setting-note-trigger"]')).toBeVisible();
   expect(writes).toEqual([]);
-});
-
-test("opening a draft report and leaving it unchanged writes nothing", async ({ page }) => {
-  await page.clock.install();
-  const writes = watchWrites(page);
-  await page.goto(`/projects/${p03}/cases/${sentinelCase}/report`);
-  await expect(page.getByRole("heading", { name: "Clinical report" })).toBeVisible();
-  await page.clock.runFor(2_000);
-  expect(writes).toEqual([]);
-  await page
-    .getByRole("navigation", { name: "Breadcrumb" })
-    .getByRole("link", { name: "Lymph nodes 2026" })
-    .click();
-  await expect(page).not.toHaveURL(/\/report/);
-  await page.clock.runFor(2_000);
-  expect(writes).toEqual([]);
-});
-
-test("a kept draft edit that never reached the server is saved on the next open", async ({
-  page,
-}) => {
-  await page.clock.install();
-  const writes = watchWrites(page);
-  await page.goto(`/projects/${p03}/cases/${sentinelCase}/report`);
-  const specimen = page.getByRole("textbox", { name: "Specimen" });
-  await expect(specimen).toBeVisible();
-  await specimen.fill("Sentinel lymph node #1, left axilla, excision");
-  await page.reload();
-  await expect(specimen).toHaveValue("Sentinel lymph node #1, left axilla, excision");
-  await page.clock.runFor(2_000);
-  await expect
-    .poll(() => writes.filter((write) => write.startsWith("PATCH")).length)
-    .toBeGreaterThan(0);
 });

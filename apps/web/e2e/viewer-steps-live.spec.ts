@@ -56,15 +56,13 @@ test("the progress popover shows the task, the slide and the way to the neighbou
   expect(spill).toBeLessThanOrEqual(0);
 });
 
-test("Open report takes the place of Submit in a clinical project", async ({ page }) => {
+test("the top bar of a clinical project has no report entry", async ({ page }) => {
   await page.goto(`/projects/${p03}?tab=slides`);
   await page.getByTestId("slide-row").first().click();
   await ready(page);
   const bar = page.getByTestId("live-top-bar");
-  await expect(bar.getByRole("button", { name: "Submit" })).toHaveCount(0);
-  await bar.getByRole("button", { name: "Open report" }).click();
-  await expect(page).toHaveURL(/\/projects\/[0-9a-f-]+\/cases\/[0-9a-f-]+\/report/);
-  await expect(page.getByTestId("clinical-report")).toBeVisible();
+  await expect(bar.getByRole("button", { name: "Open report" })).toHaveCount(0);
+  await expect(bar.getByRole("link", { name: "Open report" })).toHaveCount(0);
 });
 
 test("Go to on a comment thread moves the camera to its area", async ({ page }) => {

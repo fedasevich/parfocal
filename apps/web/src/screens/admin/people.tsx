@@ -91,12 +91,6 @@ const roleDefinitions = lazyText(
         never: t`Sees project data because of the right. The last researcher with it cannot lose it`,
         who: "admin",
       },
-      {
-        name: msg`Can sign out, a project right in a clinical project`,
-        does: t`Signs out the clinical report of a case in that project. On by default for the case's assigned pathologist, set by the project owner. A member without it sends the report for co-sign to someone who has it`,
-        never: t`Signs out in a de-identified project, where there is no clinical report. Signs out a research evaluation, which is the researcher's sign-off`,
-        who: "sign-out",
-      },
     ] as const,
 );
 
@@ -237,16 +231,13 @@ export function PeopleSection({
       : filter === "all"
         ? t`Invite people and they appear here once they accept.`
         : t`Show everyone to see the rest of the workspace.`;
-  const signOutIds = overview?.can_sign_out_user_ids ?? [];
   const peopleFor = (who: (typeof roleDefinitions)[number]["who"]) => {
     if (who === "admin") return members.filter(rightOf);
-    if (who === "sign-out") return members.filter((member) => signOutIds.includes(member.user_id));
     return members.filter((member) => roleOf(member) === who);
   };
   const countFor = (who: (typeof roleDefinitions)[number]["who"]) => {
     if (overview === undefined) return 0;
     if (who === "admin") return overview.with_admin_rights;
-    if (who === "sign-out") return signOutIds.length;
     return who === "researcher" ? overview.researchers : overview.reviewers;
   };
   return (

@@ -4991,26 +4991,6 @@
       "bytes": 7261
     },
     {
-      "file": "kit-pages--clinical-report--dark--comfortable.png",
-      "sha256": "37850427e46af01df539fa4414dd8fe9184c148944202ac56937c3f04cfa8e8b",
-      "bytes": 125364
-    },
-    {
-      "file": "kit-pages--clinical-report--dark--compact.png",
-      "sha256": "2ed5696c39ec8d47201321cce8b11f63aea2d4c2362031dba5cb9aa9ab4e29b5",
-      "bytes": 125350
-    },
-    {
-      "file": "kit-pages--clinical-report--light--comfortable.png",
-      "sha256": "606ea8cd198a5d13f425e62cca5a962b705fb4cbe16d88d1b06b63d84b0003ac",
-      "bytes": 125282
-    },
-    {
-      "file": "kit-pages--clinical-report--light--compact.png",
-      "sha256": "daeefd2986d39063d2187d001b5057d98e883bdbb0363c4d823065854ba64510",
-      "bytes": 125255
-    },
-    {
       "file": "kit-pages--decision-styles--dark--comfortable.png",
       "sha256": "a7e5939aa4a85432e7284a8fdb61625e28f90e0b9a2635c78be9b965adc61dd2",
       "bytes": 269536
@@ -5159,66 +5139,6 @@
       "file": "kit-pages--ui-kit-tags-icons-type--light--comfortable.png",
       "sha256": "537d0c3424cf260434c86ef1be8f84c11abb0d6cb574ebc2b339bb4d2880391c",
       "bytes": 279758
-    },
-    {
-      "file": "patterns-app-patterns--clinical-report-document--dark--comfortable.png",
-      "sha256": "ceffbe87883039b99b17d6fc208b17cf6978c95414ba50bd5be858c0aff4e265",
-      "bytes": 56518
-    },
-    {
-      "file": "patterns-app-patterns--clinical-report-document--light--comfortable.png",
-      "sha256": "b30465f1ffaa065df1791eb81fdd24a5e49e02544454f5eba92ed9a1d985096e",
-      "bytes": 60452
-    },
-    {
-      "file": "patterns-app-patterns--co-sign--dark--comfortable.png",
-      "sha256": "0a57e32dec624e5be360cf035cb7263988146e88da34afb4b44591b685676375",
-      "bytes": 23165
-    },
-    {
-      "file": "patterns-app-patterns--co-sign--light--comfortable.png",
-      "sha256": "08185fca4902ac7f402893152a96c94d72698fd6ff34a6b63c19bea9f9d427a7",
-      "bytes": 23039
-    },
-    {
-      "file": "patterns-app-patterns--deposits--dark--comfortable.png",
-      "sha256": "6883fbb7159b63d20e8775a57c5b8c871841587a8eb4e434b3a08ed44b6c0c9c",
-      "bytes": 33840
-    },
-    {
-      "file": "patterns-app-patterns--deposits--dark--compact.png",
-      "sha256": "e7145733095024cce3092112231343be45abb954b6f0a52a32a0394550e96d4f",
-      "bytes": 33807
-    },
-    {
-      "file": "patterns-app-patterns--deposits--light--comfortable.png",
-      "sha256": "7fdb8651318616b144817434e4774e3a149a19ea4fb386956290defed135aa4d",
-      "bytes": 33613
-    },
-    {
-      "file": "patterns-app-patterns--deposits--light--compact.png",
-      "sha256": "19bc29d13204031bfdf3c5d0c619b0c6ecc63929ec86f386874a35d9ea9dcec2",
-      "bytes": 33590
-    },
-    {
-      "file": "patterns-app-patterns--deposits-editable--dark--comfortable.png",
-      "sha256": "1047c44dac4a9bb123ae0201943847b2e8bfe28e92476dbdb788659be42bbbfd",
-      "bytes": 31405
-    },
-    {
-      "file": "patterns-app-patterns--deposits-editable--dark--compact.png",
-      "sha256": "058e3301777b866528eca35a72312eca6ad7c3a9a4d99cab6b046d892e11a374",
-      "bytes": 31408
-    },
-    {
-      "file": "patterns-app-patterns--deposits-editable--light--comfortable.png",
-      "sha256": "016b4fa8a2aa097058d3d178839aff325840b22dc078615b0390220b00ca87e7",
-      "bytes": 31113
-    },
-    {
-      "file": "patterns-app-patterns--deposits-editable--light--compact.png",
-      "sha256": "2da08e4c2607f2811cdefef61864ae9eb96d1d2932a780aa90432523f271d27d",
-      "bytes": 31114
     },
     {
       "file": "patterns-app-patterns--display-panel-default--dark--comfortable.png",

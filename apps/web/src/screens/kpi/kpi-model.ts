@@ -10,7 +10,7 @@ export type KpiEvent =
       duration_ms: number;
     };
 
-export type KpiKey = "review" | "sign_out" | "area" | "cell" | "chrome" | "estimate";
+export type KpiKey = "review" | "area" | "cell" | "chrome" | "estimate";
 
 export type KpiTarget = {
   limit: number;
@@ -32,7 +32,6 @@ const minute = 60_000;
 
 export const kitTargets: Record<KpiKey, KpiTarget | null> = {
   review: { limit: 15, source: "UX kit brief, under 15 minutes per slide" },
-  sign_out: null,
   area: null,
   cell: null,
   chrome: { limit: 35, source: "Chrome budget, at most 35 percent of the viewer" },
@@ -90,7 +89,6 @@ export function computeKpis(events: readonly KpiEvent[]): Kpi[] {
   );
   return [
     summarize("review", "Time per slide reviewed", "minutes", finished("review")),
-    summarize("sign_out", "Time per sign-out", "minutes", finished("report")),
     summarize("area", "Time per area visit", "minutes", areaTimes),
     summarize("cell", "Time per cell reviewed", "seconds", cells),
     summarize("chrome", "Chrome coverage of the viewer", "percent", chrome),

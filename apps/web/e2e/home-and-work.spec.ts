@@ -2,6 +2,13 @@ import { expect, type Page, test } from "./a11y.ts";
 
 const badge = (page: Page) => page.getByTestId("fake-data-badge");
 
+test("My work has no co-sign ask", async ({ page }) => {
+  await page.goto("/my-work?tab=review");
+  await expect(page.getByText("Continue reviewing")).toBeVisible();
+  await expect(page.getByText("Asks for you")).toHaveCount(0);
+  await expect(page.getByText(/co-sign/i)).toHaveCount(0);
+});
+
 test("every home and My work scene opens on fake data", async ({ page }) => {
   const scenes: { path: string; heading: string; shows: string }[] = [
     { path: "/", heading: "Good afternoon, Lenka", shows: "Continue where you left off" },

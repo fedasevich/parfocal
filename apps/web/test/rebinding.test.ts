@@ -121,7 +121,7 @@ test("the keys file round-trips and refuses what it should", () => {
     JSON.stringify({
       kind: "parfocal-shortcuts",
       version: 1,
-      custom: { nothing: ["A"], undo: ["B"], tcomment: ["⌘W"], signout: ["S"] },
+      custom: { nothing: ["A"], undo: ["B"], tcomment: ["⌘W"] },
     }),
     current,
   );

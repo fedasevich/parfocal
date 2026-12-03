@@ -123,8 +123,6 @@ test("natural addresses go to the page they mean", async ({ page }) => {
   await expect(page).toHaveURL(new RegExp(`/projects/${p07}/slides/[0-9a-f-]+\\?task=${rt14}`));
   await page.goto("/projects");
   await expect(page).toHaveURL(/\/$/);
-  await page.goto(`/projects/${p03}/cases/${sentinelCase}`);
-  await expect(page).toHaveURL(new RegExp(`/projects/${p03}/cases/${sentinelCase}/report`));
 });
 
 test("an annotate task has no evaluation and says so without failing calls", async ({ page }) => {
@@ -149,41 +147,22 @@ test("search keeps its words in the address across a reload", async ({ page }) =
   await expect(box).toHaveValue("tumor");
 });
 
-test("opening a report creates nothing, and an unknown case is Page not found", async ({
-  page,
-}) => {
+test("an old report, co-sign or case link answers the not found page", async ({ page }) => {
   const writes: string[] = [];
   page.on("request", (request) => {
     if (request.method() !== "GET" && new URL(request.url()).pathname.startsWith("/api/")) {
       writes.push(`${request.method()} ${new URL(request.url()).pathname}`);
     }
   });
-  await page.goto(`/projects/${p03}/cases/${sentinelCase}/report`);
-  await expect(page.getByTestId("clinical-report")).toBeVisible();
-  expect(writes.filter((write) => write.startsWith("POST"))).toEqual([]);
-  writes.length = 0;
-  await page.goto(`/projects/${p03}/cases/00000000-0000-4000-8004-0000000000ff/report`);
-  await expect(page.getByTestId("issue-not-found")).toBeVisible();
+  for (const path of [
+    `/projects/${p03}/cases/${sentinelCase}/report`,
+    `/projects/${p03}/cases/${sentinelCase}/co-sign`,
+    `/projects/${p03}/cases/${sentinelCase}`,
+  ]) {
+    await page.goto(path);
+    await expect(page.getByTestId("issue-not-found")).toBeVisible();
+  }
   expect(writes).toEqual([]);
-});
-
-test("the person asked to co-sign is sent to the co-sign page", async ({ page }) => {
-  test.setTimeout(90_000);
-  const flow = page.getByTestId("clinical-report");
-  await page.goto(`/projects/${p03}/cases/${sentinelCase}/report?as=TB`);
-  const next = flow.getByRole("button", { name: "Next" });
-  await next.click();
-  await flow.getByRole("radio", { name: /Macrometastasis/ }).click();
-  await flow.getByRole("radio", { name: "Absent" }).click();
-  await next.click();
-  await next.click();
-  await flow.getByPlaceholder("Type a name").click();
-  await page.getByRole("option", { name: /Lenka Malá/ }).click();
-  await flow.getByRole("button", { name: "Send for co-sign" }).click();
-  await expect(flow.getByText(/Sent to Lenka Malá/)).toBeVisible();
-  await page.goto(`/projects/${p03}/cases/${sentinelCase}/report?as=LM`);
-  await expect(page).toHaveURL(/\/co-sign/);
-  await expect(page.getByTestId("co-sign")).toBeVisible();
 });
 
 test("an old project tab name says where it went", async ({ page }) => {
@@ -200,7 +179,6 @@ test("an old project tab name says where it went", async ({ page }) => {
 test("pages without a tab name of their own now have one", async ({ page }) => {
   const titles: [string, RegExp][] = [
     [`/projects/${p07}`, /Project · Parfocal$/],
-    [`/projects/${p03}/cases/${sentinelCase}/report`, /Clinical report · Parfocal$/],
     [`/projects/${p03}/cases/new`, /New case · Parfocal$/],
     [`/projects/${p07}/tasks/new`, /New review task · Parfocal$/],
     [`/projects/${p07}/tasks/new-annotate`, /New annotate task · Parfocal$/],
