@@ -2,6 +2,23 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.97.0 (2026-12-03)
+
+### Features
+
+- SHELL-002: Colour each project from a hash of its name
+- SHELL-002: Rename a project from its settings
+- ADAPT-020: Remove the privacy mode and emergency access from the screens
+
+### Docs
+
+- ADAPT-017: Log the production reset
+- ADAPT-020: Log the owner's request to run tasks through agy
+- ADAPT-020: Log the switch to Gemini 4 Neon
+- PILOT-010: Record decisions 196 A and 197 B
+- ADAPT-020: Log and tick after merge
+- ADAPT-019: Log the owner's request to use agy fully
+
 ## v0.96.0 (2026-12-03)
 
 ### Features
