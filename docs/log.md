@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-03
 
+- PROTO-260 v0.92.0 deployed 2026-12-03 with PROTO-259 (button spinners) and PROTO-260 (optimistic decisions). Cost TODO.
 - PROTO-260 merged: decisions and cell retypes write into the query cache at once, save in order in the background, roll back a failed save with Try again, and a browser spec with a 2 s delayed PUT covers success, failure and retype.
 - PROTO-260 Decisions and cell retyping are optimistic through a decision queue that writes into the listDecisions cache, sends in order, rolls back a failed press and keeps it for Try again. Browser spec with a 2 s delayed decision PUT passes, the scan test of busy buttons needed no skips.
 - PROTO-259 merged: Button has a busy state with a spinner and aria-busy, 165 request buttons pass it, a scan test fails on any new one without it, and a browser spec with delayed writes sees the spinner on Submit, a dialog Save and Delete project.
