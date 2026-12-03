@@ -44,7 +44,6 @@ const splitChunks = [
   "projects._projectId.slides._slideId-",
   "guided-review-",
   "admin-",
-  "report-screen-",
   "tasks._taskId.evaluation-",
   "my-work-",
   "settings._section-",

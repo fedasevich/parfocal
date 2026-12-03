@@ -128,7 +128,7 @@ test("the keys file round-trips and refuses what it should", () => {
   assert.ok(bad.ok);
   if (bad.ok) {
     assert.deepEqual(bad.settings.custom, {});
-    assert.equal(bad.dropped.length, 4);
+    assert.equal(bad.dropped.length, 3);
   }
   assert.equal(importShortcuts("{", current).ok, false);
 });

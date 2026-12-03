@@ -14,9 +14,9 @@ const screensOf = () =>
     ]),
   );
 
-test("the index lists 40 states in 14 flows", () => {
+test("the index lists 39 states in 14 flows", () => {
   assert.equal(issueGroups.length, 14);
-  assert.equal(issueStateCount, 40);
+  assert.equal(issueStateCount, 39);
   const keys = issueGroups.flatMap((group) =>
     group.rows.map((row) => `${row.screen}:${row.scene}`),
   );

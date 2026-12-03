@@ -11,12 +11,7 @@ type Toast = (message: ReactNode, onUndo?: () => void) => void;
 type Defaults = Partial<
   Pick<
     Project,
-    | "blinded"
-    | "ai_hidden_first_read"
-    | "study_template_id"
-    | "clinical_template"
-    | "match_iou"
-    | "match_distance_um"
+    "blinded" | "ai_hidden_first_read" | "study_template_id" | "match_iou" | "match_distance_um"
   >
 >;
 

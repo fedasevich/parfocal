@@ -27,10 +27,6 @@ msgstr " · {seenPercent}% seen"
 msgid " · {withAdjudicator} with the adjudicator"
 msgstr " · {withAdjudicator} with the adjudicator"
 
-#: src/screens/clinical-report/report-screen.tsx
-msgid " · assigned to {assigned}"
-msgstr " · assigned to {assigned}"
-
 #. placeholder {0}: formatDue(task.due_on)
 #: src/screens/home/home-screen.tsx
 #: src/screens/my-work/to-review-tab.tsx
@@ -133,11 +129,6 @@ msgstr " or $1"
 msgid " or drop it on the slide. GeoJSON, Parfocal JSON, CSV, masks and heatmaps. You see it on the slide before anything is saved."
 msgstr " or drop it on the slide. GeoJSON, Parfocal JSON, CSV, masks and heatmaps. You see it on the slide before anything is saved."
 
-#. placeholder {0}: people.byId(owner.user_id).name
-#: src/screens/project/settings-zones.tsx
-msgid " Set by {0}, the owner."
-msgstr " Set by {0}, the owner."
-
 #. placeholder {0}: report.template.latest_version
 #: src/screens/evaluation/evaluation-screen.tsx
 msgid " This report keeps it. New tasks use v{0}"
@@ -176,10 +167,6 @@ msgstr ", first read without the AI"
 #: src/screens/new-task/send-step.tsx
 msgid ", first read without the drawn outlines"
 msgstr ", first read without the drawn outlines"
-
-#: src/screens/clinical-report/steps.tsx
-msgid ", kept against the size"
-msgstr ", kept against the size"
 
 #: ../../packages/ui/src/components/gallery-tile.tsx
 msgid ", may not be a nucleus"
@@ -231,7 +218,6 @@ msgstr ": Bearer $TOKEN\n"
 "{ "
 
 #. placeholder {0}: plural(count, "thing")
-#: src/screens/clinical-report/report-screen.tsx
 #: src/screens/new-task/new-task-screen.tsx
 msgid ". {0} to fix"
 msgstr ". {0} to fix"
@@ -446,11 +432,6 @@ msgstr "{0} · asked {1}"
 msgid "{0} · asked by {asker} · {1} on {2}"
 msgstr "{0} · asked by {asker} · {1} on {2}"
 
-#. placeholder {0}: rightNames[me?.sign_out ?? "never"]
-#: src/screens/clinical-report/steps.tsx
-msgid "{0} · assigned to this case"
-msgstr "{0} · assigned to this case"
-
 #. placeholder {0}: file.detail
 #. placeholder {1}: file.case.label
 #: src/screens/upload/link-import.tsx
@@ -504,18 +485,6 @@ msgstr "{0} · no score · {1} left"
 msgid "{0} · score {1} · {2} left"
 msgstr "{0} · score {1} · {2} left"
 
-#. placeholder {0}: rightNames[member?.sign_out ?? "own"]
-#. placeholder {1}: report.sent?.at ?? ""
-#: src/screens/clinical-report/steps.tsx
-msgid "{0} · sent {1}"
-msgstr "{0} · sent {1}"
-
-#. placeholder {0}: data.case.label
-#. placeholder {1}: (report.signed?.at ?? "").replace(/^(\d+ \w+) /, `$1 ${report.signed?.year ?? sceneYear}, `)
-#: src/screens/clinical-report/report-screen.tsx
-msgid "{0} · signed out {1}"
-msgstr "{0} · signed out {1}"
-
 #. placeholder {0}: summary.open_threads.slides.map((row) => t`${row.count} on ${row.slide_label}`).join(", ")
 #: src/screens/sign-off/sign-off-screen.tsx
 msgid "{0} · they do not block signing, the report lists them"
@@ -531,25 +500,6 @@ msgstr "{0} · Tumor region"
 #: src/results/painted-map-layer.tsx
 msgid "{0} (v{1})"
 msgstr "{0} (v{1})"
-
-#. placeholder {0}: data.template.name
-#. placeholder {1}: data.template.version
-#. placeholder {2}: sender?.name
-#: src/screens/clinical-report/cosign-screen.tsx
-msgid "{0} {1} · drafted by {2}"
-msgstr "{0} {1} · drafted by {2}"
-
-#. placeholder {0}: data.template.name
-#. placeholder {1}: data.template.version
-#: src/screens/clinical-report/cosign-screen.tsx
-msgid "{0} {1} · not sent for co-sign yet"
-msgstr "{0} {1} · not sent for co-sign yet"
-
-#. placeholder {0}: data.template.name
-#. placeholder {1}: data.template.version
-#: src/screens/clinical-report/report-screen.tsx
-msgid "{0} {1} · version 1"
-msgstr "{0} {1} · version 1"
 
 #. placeholder {0}: model.name
 #. placeholder {1}: model.version
@@ -645,17 +595,6 @@ msgstr "{0} and {1}"
 #: src/screens/viewer/layer-views.tsx
 msgid "{0} and Reviewed"
 msgstr "{0} and Reviewed"
-
-#. placeholder {0}: sender?.name
-#. placeholder {1}: asked.name
-#: src/screens/clinical-report/cosign-screen.tsx
-msgid "{0} asks {1} to co-sign · sent {sentText}"
-msgstr "{0} asks {1} to co-sign · sent {sentText}"
-
-#. placeholder {0}: sender?.name
-#: src/screens/clinical-report/cosign-screen.tsx
-msgid "{0} asks you to co-sign · sent {sentText}"
-msgstr "{0} asks you to co-sign · sent {sentText}"
 
 #. placeholder {0}: resume.task_code
 #. placeholder {1}: resume.object_id ?? t`the first object`
@@ -819,11 +758,6 @@ msgstr "{0} found"
 msgid "{0} GB"
 msgstr "{0} GB"
 
-#. placeholder {0}: person(report.cosigner)?.name ?? t`The co-signer`
-#: src/screens/clinical-report/report-screen.tsx
-msgid "{0} gets it in My work."
-msgstr "{0} gets it in My work."
-
 #. placeholder {0}: outcome.code
 #: src/study/prepare-participant.tsx
 msgid "{0} had no project to remove."
@@ -929,11 +863,6 @@ msgstr "{0} is away until {1}. The task waits for them unless you reassign. "
 msgid "{0} is back"
 msgstr "{0} is back"
 
-#. placeholder {0}: removed.deposit.id
-#: src/screens/clinical-report/report-screen.tsx
-msgid "{0} is back in the list"
-msgstr "{0} is back in the list"
-
 #. placeholder {0}: model.name
 #: src/screens/admin/sections.tsx
 msgid "{0} is hidden from every model list. Result sets it made stay."
@@ -969,22 +898,12 @@ msgstr "{0} is now the default for new projects"
 msgid "{0} is retired. New tasks can't pick it, tasks that use it keep it."
 msgstr "{0} is retired. New tasks can't pick it, tasks that use it keep it."
 
-#. placeholder {0}: data.case.label
-#: src/screens/clinical-report/report-screen.tsx
-msgid "{0} is signed out. It goes to the clinician."
-msgstr "{0} is signed out. It goes to the clinician."
-
 #. placeholder {0}: object.object
 #. placeholder {0}: region.object
 #: src/screens/viewer/use-viewer-scene.tsx
 #: src/viewer/stage-opinion.tsx
 msgid "{0} is still open"
 msgstr "{0} is still open"
-
-#. placeholder {0}: now.id
-#: src/screens/clinical-report/report-screen.tsx
-msgid "{0} is still the largest."
-msgstr "{0} is still the largest."
 
 #. placeholder {0}: template.name
 #: src/screens/admin/templates.tsx
@@ -1031,11 +950,6 @@ msgstr "{0} left on slide {slideNumber}"
 msgid "{0} left open"
 msgstr "{0} left open"
 
-#. placeholder {0}: deposits.length
-#: src/screens/clinical-report/modals.tsx
-msgid "{0} listed. The largest sets the category."
-msgstr "{0} listed. The largest sets the category."
-
 #. placeholder {0}: item.domain
 #. placeholder {1}: item.members
 #. placeholder {2}: item.projects
@@ -1050,9 +964,7 @@ msgid "{0} matching slide{1}"
 msgstr "{0} matching slide{1}"
 
 #. placeholder {0}: cut.mm
-#. placeholder {0}: formatMm(deposit.sizeMm)
 #. placeholder {0}: mm.toFixed(2)
-#: ../../packages/ui/src/components/clinical-report.tsx
 #: ../../packages/ui/src/components/inspector.tsx
 #: src/screens/viewer-tools/measure-canvas.tsx
 msgid "{0} mm"
@@ -1313,13 +1225,6 @@ msgstr "{0} of 80"
 msgid "{0} on {1}"
 msgstr "{0} on {1}"
 
-#. placeholder {0}: pending.objectId
-#. placeholder {1}: slideOf(data, pending.slide).short
-#. placeholder {2}: formatMillimetres(object.size_mm)
-#: src/screens/clinical-report/report-screen.tsx
-msgid "{0} on {1} measured {2} with the ruler"
-msgstr "{0} on {1} measured {2} with the ruler"
-
 #. placeholder {0}: row.name
 #: ../../packages/ui/src/components/viewer-tools.tsx
 msgid "{0} on the {side}"
@@ -1378,11 +1283,6 @@ msgstr "{0} picked"
 msgid "{0} points here"
 msgstr "{0} points here"
 
-#. placeholder {0}: positiveNodes(data, values.deposits)
-#: src/screens/clinical-report/steps.tsx
-msgid "{0} positive of {examined} examined"
-msgstr "{0} positive of {examined} examined"
-
 #. placeholder {0}: session.profile.title
 #: src/screens/input-traces/input-traces.tsx
 msgid "{0} recorded"
@@ -1399,11 +1299,6 @@ msgstr "{0} regions"
 #: src/screens/dataset/dataset-screen.tsx
 msgid "{0} rejected"
 msgstr "{0} rejected"
-
-#. placeholder {0}: deposit.id
-#: ../../packages/ui/src/components/clinical-report.tsx
-msgid "{0} removed"
-msgstr "{0} removed"
 
 #. placeholder {0}: row.resultSets
 #. placeholder {1}: row.resultSets === 1 ? "" : "s"
@@ -1566,15 +1461,9 @@ msgid "{0} to {1} each"
 msgstr "{0} to {1} each"
 
 #. placeholder {0}: plural(blockers.length, "thing")
-#: src/screens/clinical-report/report-screen.tsx
 #: src/screens/new-task/new-task-screen.tsx
 msgid "{0} to finish first."
 msgstr "{0} to finish first."
-
-#. placeholder {0}: plural(issues.length, "value")
-#: src/screens/clinical-report/cosign-screen.tsx
-msgid "{0} to fix first."
-msgstr "{0} to fix first."
 
 #. placeholder {0}: regions.length
 #: src/viewer/viewed-peek.tsx
@@ -1695,21 +1584,6 @@ msgstr "{0} would take keys from {1}. Change those first, or keep the arrows."
 msgid "{0} zones"
 msgstr "{0} zones"
 
-#. placeholder {0}: data.case.label
-#: src/screens/clinical-report/report-screen.tsx
-msgid "{0}_draft.pdf"
-msgstr "{0}_draft.pdf"
-
-#. placeholder {0}: data.case.label
-#: src/screens/clinical-report/report-screen.tsx
-msgid "{0}_report_v{number}.pdf saved to Downloads"
-msgstr "{0}_report_v{number}.pdf saved to Downloads"
-
-#. placeholder {0}: data.case.label
-#: src/screens/clinical-report/cosign-screen.tsx
-msgid "{0}_report_v1.pdf saved to Downloads"
-msgstr "{0}_report_v1.pdf saved to Downloads"
-
 #. placeholder {0}: summary.result_set.name
 #. placeholder {1}: summary.result_set.objects
 #. placeholder {2}: summary.result_set.added
@@ -1762,12 +1636,6 @@ msgstr "{0}, {1}, sets the category"
 msgid "{0}, {1}, settled"
 msgstr "{0}, {1}, settled"
 
-#. placeholder {0}: mmText(picked.size_mm)
-#. placeholder {1}: picked.measured_by === "you" ? t`measured by you` : t`from the AI outline`
-#: src/screens/clinical-report/modals.tsx
-msgid "{0}, {1}. You can change the size in the list."
-msgstr "{0}, {1}. You can change the size in the list."
-
 #. placeholder {0}: person.name
 #: ../../packages/ui/src/components/team.tsx
 msgid "{0}, {done} of {of} slides"
@@ -1805,11 +1673,6 @@ msgstr "{0}, a loose slide"
 msgid "{0}, adjudicator"
 msgstr "{0}, adjudicator"
 
-#. placeholder {0}: andJoin(changed.map((row, index) => (index ? row.label.charAt(0).toLowerCase() + row.label.slice(1) : row.label)))
-#: src/screens/clinical-report/cosign-screen.tsx
-msgid "{0}, changed by you"
-msgstr "{0}, changed by you"
-
 #. placeholder {0}: author?.initials ?? "?"
 #. placeholder {1}: author?.name ?? someone
 #. placeholder {2}: thread.title
@@ -1827,11 +1690,6 @@ msgstr "{0}, frozen by {1} on {when}"
 #: src/screens/dataset/dataset-screen.tsx
 msgid "{0}, frozen by a service on {when}"
 msgstr "{0}, frozen by a service on {when}"
-
-#. placeholder {0}: plural(changed.length, "change")
-#: src/screens/clinical-report/cosign-screen.tsx
-msgid "{0}, highlighted. {senderFirst} sees each one."
-msgstr "{0}, highlighted. {senderFirst} sees each one."
 
 #. placeholder {0}: item.name
 #. placeholder {1}: index + 1
@@ -1875,22 +1733,10 @@ msgstr "{0}, size unknown"
 msgid "{0}, step {1} of {2}"
 msgstr "{0}, step {1} of {2}"
 
-#. placeholder {0}: big.id
-#. placeholder {1}: mmText(size)
-#: src/screens/clinical-report/steps.tsx
-msgid "{0}, the largest deposit at {1}"
-msgstr "{0}, the largest deposit at {1}"
-
 #. placeholder {0}: andJoin(summary.reviewer_ids.map(nameOf))
 #: src/screens/sign-off/sign-off-screen.tsx
 msgid "{0}, the reviewers of {taskCode}"
 msgstr "{0}, the reviewers of {taskCode}"
-
-#. placeholder {0}: data.case.requested_by
-#: src/screens/clinical-report/cosign-screen.tsx
-#: src/screens/clinical-report/report-screen.tsx
-msgid "{0}, who requested it"
-msgstr "{0}, who requested it"
 
 #. placeholder {0}: row.name
 #. placeholder {1}: row.sure
@@ -1951,11 +1797,6 @@ msgstr "{0}% on tissue"
 #: src/popout/popout-screen.tsx
 msgid "{0}× at {1}, {2}"
 msgstr "{0}× at {1}, {2}"
-
-#. placeholder {0}: me?.covers_case ? t`You send the report to a colleague instead of signing it yourself. ` : ""
-#: src/screens/clinical-report/steps.tsx
-msgid "{0}The co-signer can sign it as it is, change values first or return it with a note."
-msgstr "{0}The co-signer can sign it as it is, change values first or return it with a note."
 
 #: src/screens/review/first-read.tsx
 msgid "{added} added."
@@ -2170,15 +2011,6 @@ msgstr "{from} About {left} min left."
 msgid "{head} objects checked: {0} agree, {1} disagree, {2} not sure.{added}"
 msgstr "{head} objects checked: {0} agree, {1} disagree, {2} not sure.{added}"
 
-#. placeholder {0}: now ? t`${now.id} is still the largest.` : ""
-#: src/screens/clinical-report/report-screen.tsx
-msgid "{id} added. {0}"
-msgstr "{id} added. {0}"
-
-#: src/screens/clinical-report/report-screen.tsx
-msgid "{id} added. It is the largest now and sets the category."
-msgstr "{id} added. It is the largest now and sets the category."
-
 #: src/screens/admin/overview.tsx
 msgid "{inPlace} more read in place"
 msgstr "{inPlace} more read in place"
@@ -2341,10 +2173,6 @@ msgstr "{percent}% of tissue seen"
 msgid "{point} mm, between {low} and {high} mm"
 msgstr "{point} mm, between {low} and {high} mm"
 
-#: src/screens/clinical-report/steps.tsx
-msgid "{positive, plural, one {node has a deposit} other {nodes have a deposit}}"
-msgstr "{positive, plural, one {node has a deposit} other {nodes have a deposit}}"
-
 #. placeholder {0}: progress.decided
 #. placeholder {1}: progress.total
 #: src/viewer/stage-minimap.tsx
@@ -2391,18 +2219,6 @@ msgstr "{seconds} s"
 #: ../../packages/ui/src/components/review-popovers.tsx
 msgid "{seenPercent}% of the tissue seen at 10x or more"
 msgstr "{seenPercent}% of the tissue seen at 10x or more"
-
-#: src/screens/clinical-report/cosign-screen.tsx
-msgid "{senderFirst} can fix it and send it again."
-msgstr "{senderFirst} can fix it and send it again."
-
-#: src/screens/clinical-report/cosign-screen.tsx
-msgid "{senderFirst} sees your changes and the note."
-msgstr "{senderFirst} sees your changes and the note."
-
-#: src/screens/clinical-report/cosign-screen.tsx
-msgid "{senderFirst} sees your changes and the note. He sends it again when it is fixed."
-msgstr "{senderFirst} sees your changes and the note. He sends it again when it is fixed."
 
 #. placeholder {0}: changedCount ? t`your ${changedCount} changed key${changedCount > 1 ? "s" : ""}` : t`the default keys`
 #: src/screens/settings/shortcuts-section.tsx
@@ -2702,12 +2518,6 @@ msgstr "<0>·</0>{0} of {1} objects decided"
 msgid "<0>·</0>due {0}"
 msgstr "<0>·</0>due {0}"
 
-#. placeholder {0}: data.template.name
-#. placeholder {1}: data.template.version
-#: src/screens/clinical-report/steps.tsx
-msgid "<0>{0} {1}</0>, set by the project"
-msgstr "<0>{0} {1}</0>, set by the project"
-
 #. placeholder {0}: batch.source_outage.source
 #. placeholder {1}: batch.source_outage.at
 #. placeholder {2}: batch.source_outage.waiting
@@ -2722,15 +2532,6 @@ msgstr "<0>{0} stopped answering at {1}.</0> {2} of {3} slides wait. The others 
 #: src/screens/project/project-page.tsx
 msgid "<0>{0} was not imported.</0> All {1} objects fall outside slide {2}"
 msgstr "<0>{0} was not imported.</0> All {1} objects fall outside slide {2}"
-
-#. placeholder {0}: from?.name
-#. placeholder {1}: ask.case_label
-#. placeholder {2}: ask.project.name
-#. placeholder {3}: formatDayMonth(sent)
-#. placeholder {4}: formatClock(sent)
-#: src/screens/my-work/to-review-tab.tsx
-msgid "<0>{0}</0> asks you to co-sign <1>{1}</1><2>{2} · {3} {4}</2>"
-msgstr "<0>{0}</0> asks you to co-sign <1>{1}</1><2>{2} · {3} {4}</2>"
 
 #. placeholder {0}: inviter.name
 #: src/screens/onboarding/invite-screen.tsx
@@ -2903,15 +2704,6 @@ msgstr "1.62 mm"
 msgid "10× · {0} of {1} decided"
 msgstr "10× · {0} of {1} decided"
 
-#: src/screens/clinical-report/cosign-screen.tsx
-#: src/screens/clinical-report/report-screen.tsx
-msgid "15 Oct 11:20"
-msgstr "15 Oct 11:20"
-
-#: src/screens/clinical-report/cosign-screen.tsx
-msgid "15 Oct 11:35"
-msgstr "15 Oct 11:35"
-
 #: src/screens/evaluation/evaluation-screen.tsx
 msgid "2 CSV files saved to Downloads"
 msgstr "2 CSV files saved to Downloads"
@@ -2969,11 +2761,6 @@ msgstr "A call can"
 msgid "A case is optional. It groups the slides of one specimen so they are reviewed together. Slides can also stay loose in the project."
 msgstr "A case is optional. It groups the slides of one specimen so they are reviewed together. Slides can also stay loose in the project."
 
-#: src/screens/clinical-report/cosign-screen.tsx
-#: src/screens/clinical-report/report-screen.tsx
-msgid "A change from now on is an amendment with a reason."
-msgstr "A change from now on is an amendment with a reason."
-
 #: src/app-tour/tour-chapters.ts
 msgid "A clinical project groups slides into cases. New case takes a label and the slides that belong together."
 msgstr "A clinical project groups slides into cases. New case takes a label and the slides that belong together."
@@ -3014,13 +2801,6 @@ msgstr "A copy to change. Name, paper and format are on the right."
 #: src/study/study-screen.tsx
 msgid "A custom task set of {0} tasks."
 msgstr "A custom task set of {0} tasks."
-
-#. placeholder {0}: mmText(size)
-#. placeholder {1}: categoryNames[suggested].toLowerCase()
-#. placeholder {2}: categoryNames[suggested]
-#: src/screens/clinical-report/steps.tsx
-msgid "A deposit of {0} is a {1}. Confirm the size or pick {2}"
-msgstr "A deposit of {0} is a {1}. Confirm the size or pick {2}"
 
 #: src/study/participant-screen.tsx
 msgid "A few questions about the whole experience"
@@ -3342,10 +3122,6 @@ msgstr "A viewer who is not on the task can read the review but not change it. T
 msgid "A1 opened in the preview on the right"
 msgstr "A1 opened in the preview on the right"
 
-#: src/screens/clinical-report/report-screen.tsx
-msgid "A4 · draft, from what you typed"
-msgstr "A4 · draft, from what you typed"
-
 #: src/screens/my-work/to-review-tab.tsx
 msgid "about"
 msgstr "about"
@@ -3489,11 +3265,6 @@ msgstr "Add a cell the outlines missed"
 #: src/screens/project/settings-tab.tsx
 msgid "Add a class"
 msgstr "Add a class"
-
-#: src/screens/clinical-report/modals.tsx
-#: src/screens/clinical-report/steps.tsx
-msgid "Add a deposit"
-msgstr "Add a deposit"
 
 #: src/annotations/layers-panel.tsx
 msgid "Add a layer"
@@ -3653,10 +3424,6 @@ msgstr "Add slides to this project"
 #: src/screens/upload/upload-page.tsx
 msgid "Add slides, result files or both to go on."
 msgstr "Add slides, result files or both to go on."
-
-#: src/screens/clinical-report/modals.tsx
-msgid "Add the deposit"
-msgstr "Add the deposit"
 
 #: src/screens/upload/live-wizard.tsx
 msgid "Add the folder"
@@ -3865,11 +3632,6 @@ msgstr "AI"
 #: src/screens/disagreements/queue-screen.tsx
 msgid "AI · {0}"
 msgstr "AI · {0}"
-
-#. placeholder {0}: row.ai
-#: ../../packages/ui/src/components/clinical-report.tsx
-msgid "AI {0}"
-msgstr "AI {0}"
 
 #: src/screens/settings/settings-screen.tsx
 msgid "AI and confidence"
@@ -4085,10 +3847,6 @@ msgstr "Already here"
 msgid "already in {projectCode}"
 msgstr "already in {projectCode}"
 
-#: src/screens/clinical-report/modals.tsx
-msgid "Already listed"
-msgstr "Already listed"
-
 #. placeholder {0}: viewers.map((person) => person.name).join(", ")
 #: src/presence/viewing-now.tsx
 msgid "Also viewing now: {0}"
@@ -4101,32 +3859,6 @@ msgstr "Also writes annotations.json in COCO form, one polygon per object clippe
 #: src/screens/settings/settings-screen.tsx
 msgid "Always"
 msgstr "Always"
-
-#: src/screens/clinical-report/report-screen.tsx
-msgid "Amend"
-msgstr "Amend"
-
-#: src/screens/clinical-report/report-screen.tsx
-msgid "Amend and sign again"
-msgstr "Amend and sign again"
-
-#: src/screens/clinical-report/report-screen.tsx
-msgid "Amend the report"
-msgstr "Amend the report"
-
-#. placeholder {0}: report.amend.at
-#. placeholder {1}: why.charAt(0).toLowerCase() + why.slice(1)
-#: src/screens/clinical-report/steps.tsx
-msgid "Amended {0}, reason: {1}. v1 stays readable."
-msgstr "Amended {0}, reason: {1}. v1 stays readable."
-
-#: src/screens/clinical-report/report-screen.tsx
-msgid "Amended and signed again. Version 1 stays readable."
-msgstr "Amended and signed again. Version 1 stays readable."
-
-#: ../../packages/ui/src/components/clinical-report.tsx
-msgid "AMENDED REPORT"
-msgstr "AMENDED REPORT"
 
 #: src/app-tour/tour-chapters.ts
 msgid "An annotate task gives an expert a slide to draw on. The task panel shows what is asked and how many objects are checked."
@@ -4156,10 +3888,6 @@ msgstr "An HTTPS, S3 or Azure link"
 #: src/screens/upload/live-wizard.tsx
 msgid "An MRXS slide is the .mrxs file plus a folder named {0} with its data files. Add that folder, or leave the slide out. It waits until you do."
 msgstr "An MRXS slide is the .mrxs file plus a folder named {0} with its data files. Add that folder, or leave the slide out. It waits until you do."
-
-#: src/screens/clinical-report/modals.tsx
-msgid "An object on a slide"
-msgstr "An object on a slide"
 
 #: src/study/study-screen.tsx
 msgid "Analysis"
@@ -4311,10 +4039,6 @@ msgstr "Anything else lands in Not matched yet, and you pick its slide."
 #: src/study/study-copy.ts
 msgid "Anything that was hard, confusing or annoying. You can leave this empty."
 msgstr "Anything that was hard, confusing or annoying. You can leave this empty."
-
-#: src/screens/clinical-report/steps.tsx
-msgid "Anything the clinician should know"
-msgstr "Anything the clinician should know"
 
 #: src/study/study-copy.ts
 msgid "Anything we should change, add or keep as it is. You can leave this empty."
@@ -4515,10 +4239,6 @@ msgstr "Asked to join {wsName}"
 msgid "Asking Best's GPU"
 msgstr "Asking Best's GPU"
 
-#: src/screens/my-work/to-review-tab.tsx
-msgid "Asks for you"
-msgstr "Asks for you"
-
 #: src/screens/onboarding/setup-screen.tsx
 msgid "Asks someone with admin rights to let you in"
 msgstr "Asks someone with admin rights to let you in"
@@ -4615,7 +4335,6 @@ msgstr "B · {0}"
 #: src/help/tour-host.tsx
 #: src/screens/admin/connect-model.tsx
 #: src/screens/annotate-task/new-annotate-task.tsx
-#: src/screens/clinical-report/report-screen.tsx
 #: src/screens/new-task/new-task-screen.tsx
 #: src/screens/onboarding/setup-screen.tsx
 #: src/screens/onboarding/sign-in-forms.tsx
@@ -4663,7 +4382,6 @@ msgstr "Back to disagreements"
 msgid "Back to my work"
 msgstr "Back to my work"
 
-#: src/screens/clinical-report/cosign-screen.tsx
 #: src/screens/disagreements/adjudicator-view.tsx
 #: src/screens/review/guided-review.tsx
 #: src/screens/review/next-slide-card.tsx
@@ -4720,8 +4438,6 @@ msgstr "Back to the library"
 msgid "Back to the map"
 msgstr "Back to the map"
 
-#: src/screens/clinical-report/cosign-screen.tsx
-#: src/screens/clinical-report/report-screen.tsx
 #: src/screens/new-task/new-task-screen.tsx
 #: src/screens/review/review-order-state.tsx
 #: src/screens/sign-off/sign-off-screen.tsx
@@ -4748,10 +4464,6 @@ msgstr "Back to the view"
 #: ../../packages/ui/src/components/smart-minimap.tsx
 msgid "Back to the view (Esc)"
 msgstr "Back to the view (Esc)"
-
-#: src/screens/clinical-report/steps.tsx
-msgid "Back to v2"
-msgstr "Back to v2"
 
 #: src/screens/developer/developer-screen.tsx
 msgid "Back to Viv"
@@ -4782,8 +4494,6 @@ msgid "Before you can"
 msgstr "Before you can"
 
 #. placeholder {0}: last ? "send" : "go on"
-#. placeholder {0}: mode === "sign" ? "sign out" : "send"
-#: src/screens/clinical-report/report-screen.tsx
 #: src/screens/new-task/new-task-screen.tsx
 msgid "Before you can {0}"
 msgstr "Before you can {0}"
@@ -4993,10 +4703,6 @@ msgstr "Both reviewers have {0} open again with your note. It comes back here wh
 msgid "Both run from the task start to the first click or key that does something, but this round counts a key only when the page changed after it."
 msgstr "Both run from the task start to the first click or key that does something, but this round counts a key only when the page changed after it."
 
-#: src/screens/clinical-report/report-screen.tsx
-msgid "Both versions stay in the case. The clinician has version 2."
-msgstr "Both versions stay in the case. The clinician has version 2."
-
 #. placeholder {0}: counts.ai
 #: src/screens/disagreements/queue-screen.tsx
 msgid "Both vs AI {0}"
@@ -5103,10 +4809,6 @@ msgstr "By default only objects a person checked go in. Narrow by origin, class 
 msgid "By hand"
 msgstr "By hand"
 
-#: ../../packages/ui/src/components/clinical-report.tsx
-msgid "by hand on"
-msgstr "by hand on"
-
 #: src/screens/admin/storage.tsx
 msgid "By project"
 msgstr "By project"
@@ -5150,24 +4852,6 @@ msgstr "Camera feel"
 msgid "Camera feel preview"
 msgstr "Camera feel preview"
 
-#: src/screens/clinical-report/steps.tsx
-#: src/screens/project/settings-zones.tsx
-msgid "Can sign out"
-msgstr "Can sign out"
-
-#: src/screens/clinical-report/steps.tsx
-msgid "Can sign out own cases"
-msgstr "Can sign out own cases"
-
-#. placeholder {0}: person.name
-#: src/screens/project/settings-zones.tsx
-msgid "Can sign out, {0}"
-msgstr "Can sign out, {0}"
-
-#: src/screens/admin/people.tsx
-msgid "Can sign out, a project right in a clinical project"
-msgstr "Can sign out, a project right in a clinical project"
-
 #: ../../packages/ui/src/components/cells-panel.tsx
 msgid "cancel"
 msgstr "cancel"
@@ -5183,7 +4867,6 @@ msgstr "cancel"
 #: src/screens/admin/connect-model.tsx
 #: src/screens/admin/sections.tsx
 #: src/screens/admin/tile-sharing-modal.tsx
-#: src/screens/clinical-report/report-screen.tsx
 #: src/screens/developer/developer-screen.tsx
 #: src/screens/disagreements/queue-screen.tsx
 #: src/screens/input-traces/input-traces.tsx
@@ -5310,11 +4993,6 @@ msgstr "Cases from file names"
 msgid "Cases from folder names"
 msgstr "Cases from folder names"
 
-#: src/screens/clinical-report/cosign-screen.tsx
-#: src/screens/clinical-report/steps.tsx
-msgid "Category"
-msgstr "Category"
-
 #. placeholder {0}: cell.number
 #. placeholder {0}: cell.object
 #. placeholder {0}: selection.id
@@ -5430,7 +5108,6 @@ msgstr "Center {object} again"
 #: ../../packages/ui/src/components/flow-page.tsx
 #: ../../packages/ui/src/components/viewer-tools.tsx
 #: src/results/add-result-set.tsx
-#: src/screens/clinical-report/steps.tsx
 #: src/screens/evaluation/report-pages.tsx
 #: src/screens/new-task/send-step.tsx
 #: src/screens/upload/files-step.tsx
@@ -5439,9 +5116,7 @@ msgid "Change"
 msgstr "Change"
 
 #. placeholder {0}: row.label
-#. placeholder {0}: step.label
 #: ../../packages/ui/src/components/flow-page.tsx
-#: src/screens/clinical-report/steps.tsx
 msgid "Change {0}"
 msgstr "Change {0}"
 
@@ -5505,10 +5180,6 @@ msgstr "Change the type"
 msgid "Change type"
 msgstr "Change type"
 
-#: ../../packages/ui/src/components/clinical-report.tsx
-msgid "changed"
-msgstr "changed"
-
 #: src/screens/review/object-edit-history.tsx
 msgid "Changed"
 msgstr "Changed"
@@ -5526,12 +5197,6 @@ msgstr "Changed after sign-off · {0} change"
 #: src/screens/evaluation/report-pages.tsx
 msgid "Changed after sign-off · {count} change{0} listed at the end · the checksum is of v{version} as signed"
 msgstr "Changed after sign-off · {count} change{0} listed at the end · the checksum is of v{version} as signed"
-
-#. placeholder {0}: from.split(" ")[0]
-#. placeholder {1}: andJoin(changes)
-#: src/screens/clinical-report/report-screen.tsx
-msgid "Changed by {0}: {1}. Fix it and send it again."
-msgstr "Changed by {0}: {1}. Fix it and send it again."
 
 #: ../../packages/ui/src/components/shortcut-editor.tsx
 msgid "changed by you"
@@ -5615,10 +5280,6 @@ msgstr "Check again"
 #: src/screens/new-task/send-step.tsx
 msgid "Check before you send"
 msgstr "Check before you send"
-
-#: src/screens/clinical-report/steps.tsx
-msgid "Check before you sign"
-msgstr "Check before you sign"
 
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "Check every AI cell"
@@ -5978,12 +5639,6 @@ msgstr "Clinical"
 msgid "Clinical note"
 msgstr "Clinical note"
 
-#: src/screens/clinical-report/cosign-screen.tsx
-#: src/screens/clinical-report/report-screen.tsx
-#: src/shell/page-title-names.ts
-msgid "Clinical report"
-msgstr "Clinical report"
-
 #: src/screens/admin/connect-model.tsx
 msgid "Clinical, its owner confirms sending tiles"
 msgstr "Clinical, its owner confirms sending tiles"
@@ -6054,7 +5709,6 @@ msgid "Close the outline"
 msgstr "Close the outline"
 
 #: ../../packages/ui/src/components/report-templates.tsx
-#: src/screens/clinical-report/report-screen.tsx
 #: src/screens/my-work/parts.tsx
 msgid "Close the preview"
 msgstr "Close the preview"
@@ -6090,27 +5744,6 @@ msgstr "closed"
 #: src/screens/upload/live-wizard.tsx
 msgid "Closing this window keeps the upload going in the jobs tray. Closing the browser tab pauses it, and you pick the files again to continue."
 msgstr "Closing this window keeps the upload going in the jobs tray. Closing the browser tab pauses it, and you pick the files again to continue."
-
-#: src/shell/page-title-names.ts
-msgid "Co-sign"
-msgstr "Co-sign"
-
-#: src/screens/clinical-report/cosign-screen.tsx
-msgid "Co-sign and sign out"
-msgstr "Co-sign and sign out"
-
-#. placeholder {0}: data.case.label
-#: src/screens/clinical-report/cosign-screen.tsx
-msgid "Co-sign and sign out {0}"
-msgstr "Co-sign and sign out {0}"
-
-#: src/screens/clinical-report/cosign-screen.tsx
-msgid "Co-sign the report"
-msgstr "Co-sign the report"
-
-#: src/screens/clinical-report/cosign-screen.tsx
-msgid "Co-signed and signed out. The report names you both."
-msgstr "Co-signed and signed out. The report names you both."
 
 #: src/screens/settings/settings-screen.tsx
 #: src/shell/palette-labels.tsx
@@ -6215,7 +5848,6 @@ msgstr "Command palette"
 
 #: ../../packages/ui/src/components/icon.tsx
 #: src/annotations/comment-anchors.tsx
-#: src/screens/clinical-report/steps.tsx
 msgid "Comment"
 msgstr "Comment"
 
@@ -7117,15 +6749,6 @@ msgstr "Deleting hides the project from every list and link. Nothing is erased, 
 msgid "Density"
 msgstr "Density"
 
-#: ../../packages/ui/src/components/clinical-report.tsx
-msgid "Deposit"
-msgstr "Deposit"
-
-#: src/screens/clinical-report/cosign-screen.tsx
-#: src/screens/clinical-report/steps.tsx
-msgid "Deposits"
-msgstr "Deposits"
-
 #: src/screens/settings/settings-screen.tsx
 msgid "Detect device"
 msgstr "Detect device"
@@ -7376,11 +6999,6 @@ msgstr "Download JSON"
 msgid "Download or cut patches"
 msgstr "Download or cut patches"
 
-#: src/screens/clinical-report/cosign-screen.tsx
-#: src/screens/clinical-report/report-screen.tsx
-msgid "Download PDF"
-msgstr "Download PDF"
-
 #: src/study/study-screen.tsx
 msgid "Download results"
 msgstr "Download results"
@@ -7413,21 +7031,9 @@ msgstr "Downloads offered"
 msgid "Downloads the error report as a CSV (mock)"
 msgstr "Downloads the error report as a CSV (mock)"
 
-#: ../../packages/ui/src/components/clinical-report.tsx
-msgid "DRAFT"
-msgstr "DRAFT"
-
 #: ../../packages/ui/src/components/report-editor.tsx
 msgid "DRAFT watermark until signed off"
 msgstr "DRAFT watermark until signed off"
-
-#: ../../packages/ui/src/components/clinical-report.tsx
-msgid "Draft, not signed"
-msgstr "Draft, not signed"
-
-#: ../../packages/ui/src/components/clinical-report.tsx
-msgid "Draft. Not for clinical use until it is signed."
-msgstr "Draft. Not for clinical use until it is signed."
 
 #: src/viewer/stage-shape-edit.tsx
 msgid "Drag a point or the outline of {object}. Drag the dot on an edge to add a point, Alt+click a point or select it and press Backspace to remove it. Done saves the outline once, Esc discards it."
@@ -7872,17 +7478,9 @@ msgstr "English"
 msgid "Enter"
 msgstr "Enter"
 
-#: src/screens/clinical-report/steps.tsx
-msgid "Enter a deposit size to get a suggestion."
-msgstr "Enter a deposit size to get a suggestion."
-
 #: src/screens/admin/people.tsx
 msgid "Enter an email address."
 msgstr "Enter an email address."
-
-#: src/screens/clinical-report/cosign-screen.tsx
-msgid "Enter at least 1."
-msgstr "Enter at least 1."
 
 #: src/screens/onboarding/sign-up-screen.tsx
 msgid "Enter the {codeLength}-character code we sent to <0>{email}</0>"
@@ -7891,10 +7489,6 @@ msgstr "Enter the {codeLength}-character code we sent to <0>{email}</0>"
 #: src/screens/onboarding/password-reset-forms.tsx
 msgid "Enter the {codeLength}-character code we sent to <0>{email}</0>, then a new password."
 msgstr "Enter the {codeLength}-character code we sent to <0>{email}</0>, then a new password."
-
-#: src/screens/clinical-report/modals.tsx
-msgid "Enter the size."
-msgstr "Enter the size."
 
 #: src/screens/small-modals.tsx
 msgid "Enter your password."
@@ -8025,10 +7619,6 @@ msgstr "Every change is kept in the audit log."
 #: src/screens/admin/connect-model.tsx
 msgid "Every class has a match."
 msgstr "Every class has a match."
-
-#: src/screens/clinical-report/steps.tsx
-msgid "Every deposit on the case's slides. Sizes come from your measurements and can be changed here."
-msgstr "Every deposit on the case's slides. Sizes come from your measurements and can be changed here."
 
 #: src/annotations/slide-export.ts
 msgid "Every drawn shape with its type and layer, readable by QuPath and most map tools"
@@ -8187,10 +7777,6 @@ msgstr "Everything you saved is kept. Your last save was {lastSaved}."
 msgid "Evidence for {0}"
 msgstr "Evidence for {0}"
 
-#: src/screens/clinical-report/steps.tsx
-msgid "Examined"
-msgstr "Examined"
-
 #. placeholder {0}: wordingExample(current)
 #: src/screens/settings/settings-screen.tsx
 msgid "Example: {0}"
@@ -8320,11 +7906,6 @@ msgstr "Exported {0}, signed with {1}."
 msgid "Exported marked as not checked"
 msgstr "Exported marked as not checked"
 
-#: src/screens/clinical-report/cosign-screen.tsx
-#: src/screens/clinical-report/steps.tsx
-msgid "Extranodal extension"
-msgstr "Extranodal extension"
-
 #: src/screens/developer/developer-screen.tsx
 msgid "Fade"
 msgstr "Fade"
@@ -8358,10 +7939,6 @@ msgstr "Faster, with no agreement numbers."
 #: src/annotations/smart-layer.tsx
 msgid "Fetching Best's outline model"
 msgstr "Fetching Best's outline model"
-
-#: src/screens/clinical-report/cosign-screen.tsx
-msgid "Fewer than the {positive} nodes with a deposit."
-msgstr "Fewer than the {positive} nodes with a deposit."
 
 #. placeholder {0}: scan.step
 #. placeholder {1}: scan.fields
@@ -8412,10 +7989,6 @@ msgstr "Fill opacity"
 msgid "Filled in by {0}"
 msgstr "Filled in by {0}"
 
-#: src/screens/clinical-report/steps.tsx
-msgid "Filled in from what you decided on the slide. To change a fact, change the decision there."
-msgstr "Filled in from what you decided on the slide. To change a fact, change the decision there."
-
 #. placeholder {0}: fillFields.task
 #. placeholder {1}: fillFields.model
 #. placeholder {2}: fillFields.version
@@ -8453,11 +8026,6 @@ msgstr "Filter by origin, class and slide, and freeze numbered versions"
 msgid "Filter by slide, file or case"
 msgstr "Filter by slide, file or case"
 
-#: src/screens/clinical-report/cosign-screen.tsx
-#: src/screens/clinical-report/steps.tsx
-msgid "Final diagnosis"
-msgstr "Final diagnosis"
-
 #: src/screens/dataset/dataset-screen.tsx
 msgid "Final layer"
 msgstr "Final layer"
@@ -8474,10 +8042,6 @@ msgstr "Final open answers"
 #: src/screens/disagreements/outline-settle.tsx
 msgid "Final outline"
 msgstr "Final outline"
-
-#: ../../packages/ui/src/components/clinical-report.tsx
-msgid "Final report, version 1"
-msgstr "Final report, version 1"
 
 #. placeholder {0}: label.toLowerCase()
 #: ../../packages/ui/src/components/filter-chip.tsx
@@ -8516,10 +8080,6 @@ msgstr "Find cells"
 #: src/viewer/start-run-panel.tsx
 msgid "Find nuclei"
 msgstr "Find nuclei"
-
-#: src/screens/clinical-report/cosign-screen.tsx
-msgid "Findings"
-msgstr "Findings"
 
 #: src/study/participant-screen.tsx
 msgid "Finish"
@@ -8648,10 +8208,6 @@ msgstr "Following {0}"
 msgid "Following the main window"
 msgstr "Following the main window"
 
-#: src/screens/clinical-report/steps.tsx
-msgid "Follows from the category"
-msgstr "Follows from the category"
-
 #: src/screens/admin/connect-model.tsx
 msgid "Follows the contract"
 msgstr "Follows the contract"
@@ -8692,10 +8248,6 @@ msgstr "For example an expert for the hard ones."
 msgid "For example Necrosis"
 msgstr "For example Necrosis"
 
-#: src/screens/clinical-report/steps.tsx
-msgid "For example when the deposit is measured on another level"
-msgstr "For example when the deposit is measured on another level"
-
 #: src/viewer/annotate-task-panel.tsx
 msgid "For example, a newer model run finished"
 msgstr "For example, a newer model run finished"
@@ -8712,11 +8264,6 @@ msgstr "For example, Fill by score"
 msgid "For example, Lymph node detection"
 msgstr "For example, Lymph node detection"
 
-#: src/screens/clinical-report/cosign-screen.tsx
-msgid "For example, measure the widest extent across the capsule."
-msgstr "For example, measure the widest extent across the capsule."
-
-#: src/screens/clinical-report/report-screen.tsx
 #: src/screens/sign-off/sign-off-screen.tsx
 msgid "For example, measured again on deeper levels of A1"
 msgstr "For example, measured again on deeper levels of A1"
@@ -8726,10 +8273,6 @@ msgstr "For example, measured again on deeper levels of A1"
 msgid "For example, Round 3 · CAMELYON v1.0"
 msgstr "For example, Round 3 · CAMELYON v1.0"
 
-#: src/screens/clinical-report/modals.tsx
-msgid "For example, subcapsular sinus"
-msgstr "For example, subcapsular sinus"
-
 #: src/screens/new-task/send-step.tsx
 msgid "For example, the boundaries in A1 matter most this round."
 msgstr "For example, the boundaries in A1 matter most this round."
@@ -8737,10 +8280,6 @@ msgstr "For example, the boundaries in A1 matter most this round."
 #: src/screens/disagreements/send-modal.tsx
 msgid "For example, the CK slide is in the case"
 msgstr "For example, the CK slide is in the case"
-
-#: src/screens/clinical-report/steps.tsx
-msgid "For example, the pN is final once the breast resection is reported."
-msgstr "For example, the pN is final once the breast resection is reported."
 
 #: ../../packages/ui/src/components/notifications-panel.tsx
 msgid "For me"
@@ -8803,10 +8342,6 @@ msgstr "Free {freeGb} GB in {projectCode} or ask an admin for a larger allowance
 msgid "Free for academic research. Your workspace can invite you later."
 msgstr "Free for academic research. Your workspace can invite you later."
 
-#: src/screens/clinical-report/steps.tsx
-msgid "Free text. This specimen has no synoptic protocol and no staging step."
-msgstr "Free text. This specimen has no synoptic protocol and no staging step."
-
 #: ../../packages/ui/src/components/icon.tsx
 msgid "Freehand"
 msgstr "Freehand"
@@ -8850,18 +8385,6 @@ msgstr "From file names"
 msgid "From folder names"
 msgstr "From folder names"
 
-#: src/screens/clinical-report/modals.tsx
-msgid "from the AI outline"
-msgstr "from the AI outline"
-
-#: src/screens/clinical-report/steps.tsx
-msgid "From the case. It heads the report."
-msgstr "From the case. It heads the report."
-
-#: src/screens/clinical-report/steps.tsx
-msgid "From the category and the positive nodes, UICC and AJCC TNM 8"
-msgstr "From the category and the positive nodes, UICC and AJCC TNM 8"
-
 #: ../../packages/ui/src/components/new-forms.tsx
 msgid "from the file names"
 msgstr "from the file names"
@@ -8869,10 +8392,6 @@ msgstr "from the file names"
 #: src/screens/onboarding/invite-screen.tsx
 msgid "from the invite"
 msgstr "from the invite"
-
-#: src/screens/clinical-report/steps.tsx
-msgid "From the slide"
-msgstr "From the slide"
 
 #: src/screens/upload/files-step.tsx
 #: src/screens/upload/live-wizard.tsx
@@ -8882,11 +8401,6 @@ msgstr "From this computer"
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "from top left to bottom right"
 msgstr "from top left to bottom right"
-
-#. placeholder {0}: data.slide
-#: src/screens/clinical-report/steps.tsx
-msgid "From your decisions on {0}"
-msgstr "From your decisions on {0}"
 
 #: src/screens/dataset/dataset-screen.tsx
 msgid "Frozen versions"
@@ -8964,7 +8478,6 @@ msgstr "Getting started"
 msgid "Getting your project form ready"
 msgstr "Getting your project form ready"
 
-#: src/screens/clinical-report/report-screen.tsx
 #: src/screens/sign-off/sign-off-screen.tsx
 #: src/viewer/annotate-task-panel.tsx
 msgid "Give a reason of at least 10 characters."
@@ -9005,19 +8518,15 @@ msgstr "Go to"
 
 #. placeholder {0}: object.object
 #. placeholder {0}: region.object
-#. placeholder {0}: stepLabel(data, issue.step)
+#. placeholder {0}: thread.anchor
 #: ../../packages/ui/src/components/comments-tab.tsx
-#: src/screens/clinical-report/report-screen.tsx
 #: src/screens/viewer/use-viewer-scene.tsx
 #: src/viewer/stage-opinion.tsx
 msgid "Go to {0}"
 msgstr "Go to {0}"
 
-#. placeholder {0}: candidate.label
 #. placeholder {0}: stepNames[key]
 #. placeholder {1}: count && draft.seen.includes(key) ? t`. ${plural(count, "thing")} to fix` : ""
-#. placeholder {1}: count ? t`. ${plural(count, "thing")} to fix` : ""
-#: src/screens/clinical-report/report-screen.tsx
 #: src/screens/new-task/new-task-screen.tsx
 msgid "Go to {0}{1}"
 msgstr "Go to {0}{1}"
@@ -9092,11 +8601,6 @@ msgstr "Go to the text"
 #: src/screens/dataset/dataset-screen.tsx
 msgid "Goes into the dataset"
 msgstr "Goes into the dataset"
-
-#: src/screens/clinical-report/cosign-screen.tsx
-#: src/screens/clinical-report/report-screen.tsx
-msgid "Goes to"
-msgstr "Goes to"
 
 #: src/feedback/feedback-dialog.tsx
 msgid "Goes to the Parfocal team. Slides, images, names and case details are blurred in your browser before anything is sent."
@@ -9514,10 +9018,6 @@ msgstr "I already have an account, sign in"
 msgid "I can't find it"
 msgstr "I can't find it"
 
-#: src/screens/clinical-report/steps.tsx
-msgid "I confirm this category"
-msgstr "I confirm this category"
-
 #: src/study/study-copy.ts
 msgid "I did not know where to look"
 msgstr "I did not know where to look"
@@ -9537,10 +9037,6 @@ msgstr "I found the system very cumbersome to use."
 #: src/study/study-copy.ts
 msgid "I found the various functions in this system were well integrated."
 msgstr "I found the various functions in this system were well integrated."
-
-#: ../../packages/ui/src/components/clinical-report.tsx
-msgid "I have reviewed the whole-slide images and rendered this diagnosis."
-msgstr "I have reviewed the whole-slide images and rendered this diagnosis."
 
 #: src/study/study-copy.ts
 msgid "I looked in several places and found nothing"
@@ -9794,19 +9290,6 @@ msgstr "Input device and theme"
 msgid "Input trace recorder"
 msgstr "Input trace recorder"
 
-#: src/screens/clinical-report/steps.tsx
-msgid "Insert into the field you were last in"
-msgstr "Insert into the field you were last in"
-
-#. placeholder {0}: fieldNames[lastText]
-#: src/screens/clinical-report/report-screen.tsx
-msgid "Inserted into {0}"
-msgstr "Inserted into {0}"
-
-#: src/screens/clinical-report/steps.tsx
-msgid "Inserts the value with its source where you were last typing."
-msgstr "Inserts the value with its source where you were last typing."
-
 #: ../../packages/ui/src/components/visualize.tsx
 msgid "inset 0 0 0 3px #0b0b0b, inset 0 0 0 4px {color}"
 msgstr "inset 0 0 0 3px #0b0b0b, inset 0 0 0 4px {color}"
@@ -9862,7 +9345,6 @@ msgstr "Invite expired"
 #: src/screens/admin/admin-screen.tsx
 #: src/screens/admin/people.tsx
 #: src/screens/project/settings-tab.tsx
-#: src/screens/project/settings-zones.tsx
 msgid "Invite people"
 msgstr "Invite people"
 
@@ -9908,10 +9390,6 @@ msgstr "is"
 #: src/screens/new-task/modals.tsx
 msgid "Is this tumor?"
 msgstr "Is this tumor?"
-
-#: ../../packages/ui/src/components/clinical-report.tsx
-msgid "Isolated tumour cells"
-msgstr "Isolated tumour cells"
 
 #: src/routes/prototype.tsx
 msgid "Issue states"
@@ -9962,10 +9440,6 @@ msgstr "It leaves this slide and the viewer. The delete is kept in the audit log
 #: src/screens/onboarding/invite-screen.tsx
 msgid "It may have expired, been used or been withdrawn. Ask the person who invited you to send a new one."
 msgstr "It may have expired, been used or been withdrawn. Ask the person who invited you to send a new one."
-
-#: src/screens/clinical-report/steps.tsx
-msgid "It opens the report. Capitals as the lab writes them."
-msgstr "It opens the report. Capitals as the lab writes them."
 
 #: src/screens/upload/check-step.tsx
 msgid "It sat in results/ and a PNG has no slide ID inside. Pick its slide and Parfocal checks how it lines up."
@@ -10298,22 +9772,10 @@ msgstr "Large"
 msgid "Larger than the AI's likely range of {low} to {high}. Check the line runs across the widest part of the area."
 msgstr "Larger than the AI's likely range of {low} to {high}. Check the line runs across the widest part of the area."
 
-#: src/screens/clinical-report/cosign-screen.tsx
-msgid "Largest deposit"
-msgstr "Largest deposit"
-
 #: ../../packages/ui/src/components/display-panel.tsx
 #: src/screens/new-task/how-step.tsx
 msgid "Largest first"
 msgstr "Largest first"
-
-#: src/screens/clinical-report/steps.tsx
-msgid "largest, sets the category"
-msgstr "largest, sets the category"
-
-#: ../../packages/ui/src/components/clinical-report.tsx
-msgid "Largest, sets the category"
-msgstr "Largest, sets the category"
 
 #: src/screens/admin/people.tsx
 msgid "Last active"
@@ -10379,10 +9841,6 @@ msgstr "Layers"
 #: src/viewer/compare-panes.tsx
 msgid "Layout"
 msgstr "Layout"
-
-#: src/screens/project/settings-zones.tsx
-msgid "Lays out the clinical report of each case."
-msgstr "Lays out the clinical report of each case."
 
 #: src/screens/developer/developer-screen.tsx
 msgid "Learned"
@@ -10822,15 +10280,6 @@ msgstr "Locked"
 msgid "Locked after {minutes} minutes without input"
 msgstr "Locked after {minutes} minutes without input"
 
-#. placeholder {0}: report.amend ? 2 : 1
-#: src/screens/clinical-report/report-screen.tsx
-msgid "Locked as version {0}. A change is an amendment with a reason."
-msgstr "Locked as version {0}. A change is an amendment with a reason."
-
-#: src/screens/clinical-report/cosign-screen.tsx
-msgid "Locked as version 1. A change is an amendment with a reason."
-msgstr "Locked as version 1. A change is an amendment with a reason."
-
 #. placeholder {0}: taskCode ?? "the task"
 #. placeholder {1}: setsLock.reason.charAt(0).toLowerCase()
 #. placeholder {2}: setsLock.reason.slice(1)
@@ -10937,10 +10386,6 @@ msgstr "Lung biopsies"
 msgid "Lymph nodes"
 msgstr "Lymph nodes"
 
-#: src/screens/clinical-report/cosign-screen.tsx
-msgid "Lymph nodes, sentinel, left axilla, excision: METASTATIC CARCINOMA, macrometastasis, 3 deposits, largest 8.0 mm (1/2)."
-msgstr "Lymph nodes, sentinel, left axilla, excision: METASTATIC CARCINOMA, macrometastasis, 3 deposits, largest 8.0 mm (1/2)."
-
 #: ../../packages/ui/src/components/analysis-cards.tsx
 msgid "Macro"
 msgstr "Macro"
@@ -10948,11 +10393,6 @@ msgstr "Macro"
 #: ../../packages/ui/src/components/analysis-cards.tsx
 msgid "Macro if confirmed"
 msgstr "Macro if confirmed"
-
-#: ../../packages/ui/src/components/clinical-report.tsx
-#: src/screens/clinical-report/cosign-screen.tsx
-msgid "Macrometastasis"
-msgstr "Macrometastasis"
 
 #. placeholder {0}: day(link.created_at)
 #: src/screens/evaluation/share-links.tsx
@@ -11074,10 +10514,6 @@ msgstr "Mark slide checked"
 msgid "Mark slide checked tells the task you looked at everything. Groups and select all help with many objects at once."
 msgstr "Mark slide checked tells the task you looked at everything. Groups and select all help with many objects at once."
 
-#: src/screens/clinical-report/modals.tsx
-msgid "Marked not tumor by you"
-msgstr "Marked not tumor by you"
-
 #: src/annotations/count-panel.tsx
 msgid "Marker"
 msgstr "Marker"
@@ -11170,31 +10606,9 @@ msgstr "Measure"
 msgid "Measure it"
 msgstr "Measure it"
 
-#. placeholder {0}: slideOf(data, deposit.slide).short
-#. placeholder {0}: slideOf(data, pending.slide).short
-#: src/screens/clinical-report/steps.tsx
-msgid "Measure on {0}"
-msgstr "Measure on {0}"
-
-#: src/screens/clinical-report/cosign-screen.tsx
-msgid "Measure the widest extent across the capsule, not inside the node. D1 is 8.0 mm, the largest deposit."
-msgstr "Measure the widest extent across the capsule, not inside the node. D1 is 8.0 mm, the largest deposit."
-
 #: ../../packages/ui/src/components/viewer-tools.tsx
 msgid "Measured {label}"
 msgstr "Measured {label}"
-
-#: ../../packages/ui/src/components/clinical-report.tsx
-msgid "measured by hand"
-msgstr "measured by hand"
-
-#: src/screens/clinical-report/modals.tsx
-msgid "Measured by hand"
-msgstr "Measured by hand"
-
-#: src/screens/clinical-report/modals.tsx
-msgid "measured by you"
-msgstr "measured by you"
 
 #: src/screens/review/viewer-frame.tsx
 msgid "Measurement"
@@ -11244,13 +10658,8 @@ msgstr "Median time to first action"
 msgid "Median time to first input, the earlier round 5 rule"
 msgstr "Median time to first input, the earlier round 5 rule"
 
-#: src/screens/project/settings-zones.tsx
-msgid "Member"
-msgstr "Member"
-
 #: src/screens/admin/sections.tsx
 #: src/screens/project/settings-tab.tsx
-#: src/screens/project/settings-zones.tsx
 msgid "Members"
 msgstr "Members"
 
@@ -11312,16 +10721,6 @@ msgstr "Micro"
 msgid "Micro if confirmed"
 msgstr "Micro if confirmed"
 
-#: ../../packages/ui/src/components/clinical-report.tsx
-#: src/screens/clinical-report/cosign-screen.tsx
-msgid "Micrometastasis"
-msgstr "Micrometastasis"
-
-#: src/screens/clinical-report/cosign-screen.tsx
-#: src/screens/clinical-report/steps.tsx
-msgid "Microscopic"
-msgstr "Microscopic"
-
 #: src/screens/settings/settings-screen.tsx
 #: src/shell/palette-labels.tsx
 msgid "Minimap"
@@ -11334,11 +10733,6 @@ msgstr "missed by the AI"
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "Mixed"
 msgstr "Mixed"
-
-#: ../../packages/ui/src/components/clinical-report.tsx
-#: src/screens/clinical-report/cosign-screen.tsx
-msgid "mm"
-msgstr "mm"
 
 #: src/screens/upload/upload-page.tsx
 msgid "Mock only"
@@ -11608,10 +11002,6 @@ msgstr "Name of {name}"
 msgid "Name saved"
 msgstr "Name saved"
 
-#: src/screens/clinical-report/cosign-screen.tsx
-msgid "Name the specimen."
-msgstr "Name the specimen."
-
 #: src/screens/annotate-task/new-annotate-task.tsx
 msgid "Name the task"
 msgstr "Name the task"
@@ -11671,7 +11061,6 @@ msgstr "Needs two or more reviewers"
 
 #: src/screens/admin/api-section.tsx
 #: src/screens/admin/people.tsx
-#: src/screens/project/settings-zones.tsx
 #: src/screens/settings/settings-screen.tsx
 msgid "Never"
 msgstr "Never"
@@ -11839,7 +11228,6 @@ msgstr "Newest first"
 #: src/app-tour/tour-host.tsx
 #: src/help/tour-host.tsx
 #: src/screens/annotate-task/new-annotate-task.tsx
-#: src/screens/clinical-report/report-screen.tsx
 #: src/screens/disagreements/adjudicator-view.tsx
 #: src/screens/new-task/new-task-screen.tsx
 #: src/screens/review/guided-review.tsx
@@ -11986,10 +11374,6 @@ msgstr "No blocks recorded"
 msgid "No case attached"
 msgstr "No case attached"
 
-#: src/screens/clinical-report/cosign-screen.tsx
-msgid "No changes yet. Co-signing keeps {senderFirst}'s values."
-msgstr "No changes yet. Co-signing keeps {senderFirst}'s values."
-
 #: src/measure/measurement-list.tsx
 #: src/screens/dataset/dataset-screen.tsx
 msgid "No class"
@@ -12023,14 +11407,6 @@ msgstr "No decisions yet."
 #: src/screens/admin/deleted-projects.tsx
 msgid "No deleted projects"
 msgstr "No deleted projects"
-
-#: src/screens/clinical-report/steps.tsx
-msgid "No deposit is listed, so the node is negative. Add a deposit if there is tumor."
-msgstr "No deposit is listed, so the node is negative. Add a deposit if there is tumor."
-
-#: ../../packages/ui/src/components/clinical-report.tsx
-msgid "No deposit yet. Add one from an object on a slide, or measure one by hand."
-msgstr "No deposit yet. Add one from an object on a slide, or measure one by hand."
 
 #: ../../packages/ui/src/components/team.tsx
 #: src/screens/onboarding/invite-screen.tsx
@@ -12211,8 +11587,8 @@ msgid "No results yet"
 msgstr "No results yet"
 
 #: src/screens/viewer/use-viewer-panels.tsx
-msgid "No review task asks about {slideLabel}. Look at it here, and write what you find in the clinical report."
-msgstr "No review task asks about {slideLabel}. Look at it here, and write what you find in the clinical report."
+msgid "No review task asks about {slideLabel}. Look at it here."
+msgstr "No review task asks about {slideLabel}. Look at it here."
 
 #: src/screens/project/tasks-tab.tsx
 msgid "No review tasks in this project yet"
@@ -12249,10 +11625,6 @@ msgstr "no score"
 #: src/screens/settings/settings-screen.tsx
 msgid "No section matches"
 msgstr "No section matches"
-
-#: ../../packages/ui/src/components/clinical-report.tsx
-msgid "No size yet"
-msgstr "No size yet"
 
 #. placeholder {0}: match.name
 #: src/screens/project/slides-empty.tsx
@@ -12361,10 +11733,6 @@ msgstr "No two actions share a key."
 msgid "No type"
 msgstr "No type"
 
-#: src/screens/clinical-report/report-screen.tsx
-msgid "No values changed. Fix it and send it again."
-msgstr "No values changed. Fix it and send it again."
-
 #: src/screens/dataset/dataset-screen.tsx
 msgid "No version is frozen yet. Freeze one above to download it or cut patches."
 msgstr "No version is frozen yet. Freeze one above to download it or cut patches."
@@ -12381,14 +11749,6 @@ msgstr "No workspace yet"
 msgid "Nobody called \"{query}\" in this project."
 msgstr "Nobody called \"{query}\" in this project."
 
-#: src/screens/clinical-report/report-screen.tsx
-msgid "Nobody can yet."
-msgstr "Nobody can yet."
-
-#: src/screens/clinical-report/cosign-screen.tsx
-msgid "Nobody has sent this report for co-sign yet"
-msgstr "Nobody has sent this report for co-sign yet"
-
 #: src/screens/team/team-screen.tsx
 msgid "Nobody is behind right now"
 msgstr "Nobody is behind right now"
@@ -12397,40 +11757,13 @@ msgstr "Nobody is behind right now"
 msgid "Nobody yet"
 msgstr "Nobody yet"
 
-#. placeholder {0}: deposit.node
-#: ../../packages/ui/src/components/clinical-report.tsx
-msgid "Node {0} · "
-msgstr "Node {0} · "
-
-#. placeholder {0}: slide?.node ?? 1
-#. placeholder {1}: mmText(object.size_mm)
-#. placeholder {2}: object.measured_by === "you" ? t`measured by you` : "AI outline"
-#: src/screens/clinical-report/modals.tsx
-msgid "Node {0} · {1}, {2}"
-msgstr "Node {0} · {1}, {2}"
-
-#: src/screens/clinical-report/steps.tsx
-msgid "Nodes"
-msgstr "Nodes"
-
-#: src/screens/clinical-report/cosign-screen.tsx
-msgid "Nodes examined"
-msgstr "Nodes examined"
-
-#: src/screens/clinical-report/cosign-screen.tsx
-msgid "Nodes positive"
-msgstr "Nodes positive"
-
 #: src/screens/my-work/all-slides-tab.tsx
 #: src/screens/worklist-spike/worklist-spike.tsx
 msgid "none"
 msgstr "none"
 
-#: ../../packages/ui/src/components/clinical-report.tsx
 #: src/screens/admin/connect-model.tsx
 #: src/screens/admin/join-requests.tsx
-#: src/screens/clinical-report/cosign-screen.tsx
-#: src/screens/clinical-report/steps.tsx
 #: src/screens/developer/developer-screen.tsx
 #: src/screens/my-work/parts.tsx
 #: src/screens/new-task/send-step.tsx
@@ -12549,10 +11882,6 @@ msgstr "Not measured yet"
 msgid "Not now"
 msgstr "Not now"
 
-#: src/screens/clinical-report/steps.tsx
-msgid "Not on this case"
-msgstr "Not on this case"
-
 #: src/screens/evaluation/share-links.tsx
 msgid "Not opened"
 msgstr "Not opened"
@@ -12585,11 +11914,9 @@ msgstr "Not part of a task"
 msgid "Not reached yet. Check the files first."
 msgstr "Not reached yet. Check the files first."
 
-#. placeholder {0}: stepLabel(data, page)
 #. placeholder {0}: stepNames[page === "sent" ? "send" : page]
 #. placeholder {0}: steps[current]?.label ?? "this step"
 #: ../../packages/ui/src/components/flow-page.tsx
-#: src/screens/clinical-report/report-screen.tsx
 #: src/screens/new-task/new-task-screen.tsx
 msgid "Not reached yet. Finish {0} first, then use Next."
 msgstr "Not reached yet. Finish {0} first, then use Next."
@@ -12617,14 +11944,9 @@ msgstr "Not recorded"
 msgid "Not saved yet. It saves when the connection is back."
 msgstr "Not saved yet. It saves when the connection is back."
 
-#: src/screens/clinical-report/parts.tsx
 #: src/screens/new-task/send-step.tsx
 msgid "Not set"
 msgstr "Not set"
-
-#: ../../packages/ui/src/components/clinical-report.tsx
-msgid "Not signed"
-msgstr "Not signed"
 
 #: src/screens/evaluation/report-pages.tsx
 msgid "Not signed yet."
@@ -12655,15 +11977,10 @@ msgstr "Not uploaded"
 msgid "Not yet"
 msgstr "Not yet"
 
-#: ../../packages/ui/src/components/clinical-report.tsx
 #: ../../packages/ui/src/components/team.tsx
 #: src/screens/hotkeys-spike/hotkeys-spike.tsx
 msgid "Note"
 msgstr "Note"
-
-#: src/screens/clinical-report/modals.tsx
-msgid "Note <0>optional</0>"
-msgstr "Note <0>optional</0>"
 
 #: src/screens/disagreements/adjudicator-view.tsx
 #: src/screens/disagreements/queue-screen.tsx
@@ -12674,11 +11991,6 @@ msgstr "Note for the record <0>Optional</0>"
 msgid "Note for this version"
 msgstr "Note for this version"
 
-#. placeholder {0}: deposit.id
-#: ../../packages/ui/src/components/clinical-report.tsx
-msgid "Note on {0}"
-msgstr "Note on {0}"
-
 #: src/screens/review/object-card.tsx
 msgid "Note on decision: {label}"
 msgstr "Note on decision: {label}"
@@ -12687,17 +11999,9 @@ msgstr "Note on decision: {label}"
 msgid "Note on your decision for {object}"
 msgstr "Note on your decision for {object}"
 
-#: src/screens/clinical-report/cosign-screen.tsx
-msgid "Note to {senderFirst}"
-msgstr "Note to {senderFirst}"
-
 #: src/screens/disagreements/send-modal.tsx
 msgid "Note to them <0>optional</0>"
 msgstr "Note to them <0>optional</0>"
-
-#: ../../packages/ui/src/components/clinical-report.tsx
-msgid "Note, optional"
-msgstr "Note, optional"
 
 #: src/screens/dataset/dataset-screen.tsx
 msgid "Note, such as the model it trains (optional)"
@@ -12996,7 +12300,6 @@ msgstr "Number"
 
 #: ../../packages/ui/src/components/evaluation-report.tsx
 #: ../../packages/ui/src/components/report-editor-pages.tsx
-#: src/screens/clinical-report/modals.tsx
 msgid "Object"
 msgstr "Object"
 
@@ -13004,11 +12307,6 @@ msgstr "Object"
 #: src/screens/upload/check-step.tsx
 msgid "object {0}"
 msgstr "object {0}"
-
-#. placeholder {0}: deposit.objectId
-#: ../../packages/ui/src/components/clinical-report.tsx
-msgid "object <0>{0}</0>"
-msgstr "object <0>{0}</0>"
 
 #: src/screens/review/object-card.tsx
 msgid "Object <0>{position}</0> of {total} on this slide"
@@ -13172,11 +12470,6 @@ msgstr "on"
 msgid "On"
 msgstr "On"
 
-#. placeholder {0}: model.sign.at
-#: ../../packages/ui/src/components/clinical-report.tsx
-msgid "on {0}"
-msgstr "on {0}"
-
 #. placeholder {0}: all.filter((slide) => slide.sets.includes(set.id)).length
 #. placeholder {1}: sum.all
 #: src/screens/new-task/steps.tsx
@@ -13283,11 +12576,6 @@ msgstr "One tile at a time, up to 4 at once. The origin is in level 0 pixels."
 msgid "One unsure"
 msgstr "One unsure"
 
-#. placeholder {0}: asked.name
-#: src/screens/clinical-report/cosign-screen.tsx
-msgid "Only {0} can co-sign this report."
-msgstr "Only {0} can co-sign this report."
-
 #: src/study/prepare-participant.tsx
 msgid "Only a workspace admin can prepare or remove a participant."
 msgstr "Only a workspace admin can prepare or remove a participant."
@@ -13304,10 +12592,6 @@ msgstr "Only an owner of this project can do that."
 msgid "Only an owner of this project changes its settings."
 msgstr "Only an owner of this project changes its settings."
 
-#: src/screens/project/settings-zones.tsx
-msgid "Only an owner of this project sets who can sign out."
-msgstr "Only an owner of this project sets who can sign out."
-
 #: src/screens/review/display-tab.tsx
 msgid "Only for you, on {taskCode}. Every change redraws the slide at once."
 msgstr "Only for you, on {taskCode}. Every change redraws the slide at once."
@@ -13315,10 +12599,6 @@ msgstr "Only for you, on {taskCode}. Every change redraws the slide at once."
 #: src/screens/new-task/check-step.tsx
 msgid "Only inside"
 msgstr "Only inside"
-
-#: src/screens/clinical-report/steps.tsx
-msgid "Only members who can sign out this case can be picked."
-msgstr "Only members who can sign out this case can be picked."
 
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "Only objects inside the regions you draw are checked."
@@ -13453,10 +12733,6 @@ msgstr "Open in Review"
 msgid "Open in the full viewer"
 msgstr "Open in the full viewer"
 
-#: src/screens/clinical-report/report-screen.tsx
-msgid "Open my work"
-msgstr "Open my work"
-
 #: src/shell/palette-labels.tsx
 msgid "Open My work"
 msgstr "Open My work"
@@ -13469,16 +12745,6 @@ msgstr "Open now with what is ready"
 #: ../../packages/ui/src/components/smart-minimap.tsx
 msgid "Open on the second monitor"
 msgstr "Open on the second monitor"
-
-#: src/screens/clinical-report/steps.tsx
-msgid "Open on the slide"
-msgstr "Open on the slide"
-
-#: src/screens/project/slides-tab.tsx
-#: src/screens/viewer/use-viewer-panels.tsx
-#: src/viewer/live-top-bar.tsx
-msgid "Open report"
-msgstr "Open report"
 
 #: src/shell/palette-labels.tsx
 msgid "Open Settings"
@@ -13501,11 +12767,6 @@ msgstr "Open step {0}"
 #: ../../packages/ui/src/components/review-popovers.tsx
 msgid "Open the case"
 msgstr "Open the case"
-
-#: src/screens/viewer/use-viewer-panels.tsx
-#: src/viewer/live-top-bar.tsx
-msgid "Open the clinical report of this case"
-msgstr "Open the clinical report of this case"
 
 #: src/annotations/layers-tree.tsx
 msgid "Open the comments on it"
@@ -13585,10 +12846,6 @@ msgstr "Open this task on a tablet or a computer. Everything you decided so far 
 msgid "Open this window from the viewer."
 msgstr "Open this window from the viewer."
 
-#: src/screens/clinical-report/steps.tsx
-msgid "Open v1"
-msgstr "Open v1"
-
 #: src/screens/admin/people-menu.tsx
 msgid "Open work that goes back"
 msgstr "Open work that goes back"
@@ -13613,10 +12870,6 @@ msgstr "Opened from {mapTitle}, as"
 #: src/viewer/live-progress.tsx
 msgid "Opening"
 msgstr "Opening"
-
-#: src/screens/clinical-report/report-screen.tsx
-msgid "Opening the co-sign page"
-msgstr "Opening the co-sign page"
 
 #: src/routes/go.$notificationId.tsx
 msgid "Opening the notification"
@@ -13688,7 +12941,6 @@ msgid "Opinion scores"
 msgstr "Opinion scores"
 
 #: ../../packages/ui/src/components/new-forms.tsx
-#: src/screens/clinical-report/steps.tsx
 #: src/screens/new-task/send-step.tsx
 msgid "optional"
 msgstr "optional"
@@ -13859,11 +13111,6 @@ msgstr "Overall, how difficult or easy was this task to complete?"
 msgid "Overview"
 msgstr "Overview"
 
-#. placeholder {0}: owner ? t` Set by ${people.byId(owner.user_id).name}, the owner.` : ""
-#: src/screens/project/settings-zones.tsx
-msgid "Own cases means the cases a member is assigned to. A member who cannot sign out sends the report for co-sign to one who can.{0}"
-msgstr "Own cases means the cases a member is assigned to. A member who cannot sign out sends the report for co-sign to one who can.{0}"
-
 #: src/screens/admin/sections.tsx
 #: src/screens/project/settings-tab.tsx
 msgid "Owner"
@@ -13911,10 +13158,6 @@ msgstr "Page {page}"
 #: ../../packages/ui/src/components/report-templates.tsx
 msgid "Page {page} of {pages}"
 msgstr "Page {page} of {pages}"
-
-#: ../../packages/ui/src/components/clinical-report.tsx
-msgid "Page 1 of 1"
-msgstr "Page 1 of 1"
 
 #: ../../packages/ui/src/components/report-editor.tsx
 msgid "Page and format"
@@ -14370,10 +13613,6 @@ msgstr "Pick a slide in the viewer"
 msgid "Pick a task"
 msgstr "Pick a task"
 
-#: src/screens/clinical-report/modals.tsx
-msgid "Pick an object, or measure the deposit by hand."
-msgstr "Pick an object, or measure the deposit by hand."
-
 #: src/screens/developer/developer-screen.tsx
 msgid "Pick another sample below"
 msgstr "Pick another sample below"
@@ -14394,10 +13633,6 @@ msgstr "Pick at least one slide"
 #: src/screens/viewer/save-preset-modal.tsx
 msgid "Pick it from the presets menu."
 msgstr "Pick it from the presets menu."
-
-#: src/screens/clinical-report/modals.tsx
-msgid "Pick mm or µm."
-msgstr "Pick mm or µm."
 
 #: src/screens/disagreements/outline-settle.tsx
 msgid "Pick one outline or draw a new one."
@@ -14426,17 +13661,9 @@ msgstr "Pick the right type of {0}"
 msgid "Pick the slide each file goes with. A file with no slide stays out of this upload."
 msgstr "Pick the slide each file goes with. A file with no slide stays out of this upload."
 
-#: src/screens/clinical-report/modals.tsx
-msgid "Pick the slide you measured on."
-msgstr "Pick the slide you measured on."
-
 #: ../../packages/ui/src/components/findings-panel.tsx
 msgid "Pick the type in the bar next to the cell on the slide."
 msgstr "Pick the type in the bar next to the cell on the slide."
-
-#: src/screens/clinical-report/report-screen.tsx
-msgid "Pick who co-signs"
-msgstr "Pick who co-signs"
 
 #: src/screens/disagreements/send-modal.tsx
 msgid "Pick who decides."
@@ -14546,14 +13773,6 @@ msgstr "Polygons and points. QuPath classes and measurements are kept."
 msgid "Portrait"
 msgstr "Portrait"
 
-#: src/screens/clinical-report/steps.tsx
-msgid "Positive"
-msgstr "Positive"
-
-#: src/screens/clinical-report/steps.tsx
-msgid "Positive counts the nodes with at least one deposit. Examined comes from the gross description."
-msgstr "Positive counts the nodes with at least one deposit. Examined comes from the gross description."
-
 #: src/screens/admin/workspace-settings.tsx
 #: src/screens/home/announcements.tsx
 msgid "Post"
@@ -14578,10 +13797,6 @@ msgstr "POST /hooks/{projectCode}/in/whk_8f3a…\n"
 #: src/screens/home/announcements.tsx
 msgid "Post an announcement"
 msgstr "Post an announcement"
-
-#: ../../packages/ui/src/components/thread-popover.tsx
-msgid "Posting your reply"
-msgstr "Posting your reply"
 
 #: src/screens/settings/settings-screen.tsx
 msgid "Precise"
@@ -14696,14 +13911,6 @@ msgstr "Preview {0}"
 #: src/screens/my-work/parts.tsx
 msgid "Preview of {title}"
 msgstr "Preview of {title}"
-
-#: src/screens/clinical-report/report-screen.tsx
-msgid "Preview of the report"
-msgstr "Preview of the report"
-
-#: src/screens/clinical-report/steps.tsx
-msgid "Preview the page"
-msgstr "Preview the page"
 
 #: src/screens/admin/template-editor.tsx
 #: src/screens/evaluation/evaluation-screen.tsx
@@ -15049,18 +14256,12 @@ msgid "Ready to sign"
 msgstr "Ready to sign"
 
 #: ../../packages/ui/src/components/report-editor-pages.tsx
-#: src/screens/clinical-report/report-screen.tsx
 #: src/screens/project/slide-move-dialog.tsx
 #: src/screens/sign-off/sign-off-screen.tsx
 #: src/study/participant-host.tsx
 #: src/viewer/annotate-task-panel.tsx
 msgid "Reason"
 msgstr "Reason"
-
-#. placeholder {0}: model.amendment.reason
-#: ../../packages/ui/src/components/clinical-report.tsx
-msgid "Reason: {0}"
-msgstr "Reason: {0}"
 
 #: ../../packages/ui/src/components/team.tsx
 msgid "Reassign"
@@ -15227,7 +14428,6 @@ msgstr "Reminders"
 msgid "remote"
 msgstr "remote"
 
-#: ../../packages/ui/src/components/clinical-report.tsx
 #: ../../packages/ui/src/components/icon.tsx
 #: ../../packages/ui/src/components/report-editor-pages.tsx
 #: src/measure/measurement-list.tsx
@@ -15236,10 +14436,9 @@ msgstr "remote"
 msgid "Remove"
 msgstr "Remove"
 
-#. placeholder {0}: deposit.id
 #. placeholder {0}: entry.name
 #. placeholder {0}: item.name
-#: ../../packages/ui/src/components/clinical-report.tsx
+#. placeholder {0}: member.display_name
 #: ../../packages/ui/src/components/token-field.tsx
 #: src/measure/measurement-list.tsx
 #: src/screens/admin/people-menu.tsx
@@ -15372,7 +14571,6 @@ msgstr "Reply to this thread"
 msgid "Replying to {replyingTo}"
 msgstr "Replying to {replyingTo}"
 
-#: ../../packages/ui/src/components/clinical-report.tsx
 #: src/screens/evaluation/evaluation-screen.tsx
 #: src/screens/project/project-page.tsx
 msgid "Report"
@@ -15390,11 +14588,6 @@ msgstr "Report links"
 msgid "Report pages"
 msgstr "Report pages"
 
-#: src/screens/clinical-report/steps.tsx
-#: src/screens/project/settings-zones.tsx
-msgid "Report template"
-msgstr "Report template"
-
 #: src/screens/admin/admin-screen.tsx
 #: src/screens/admin/admin-shell.tsx
 msgid "Report templates"
@@ -15403,21 +14596,6 @@ msgstr "Report templates"
 #: src/app-tour/tour-chapters.ts
 msgid "Report templates are the layouts reports and evaluations are printed on."
 msgstr "Report templates are the layouts reports and evaluations are printed on."
-
-#: src/screens/clinical-report/cosign-screen.tsx
-msgid "Report text"
-msgstr "Report text"
-
-#. placeholder {0}: name(signature.co)
-#. placeholder {1}: name(signature.by)
-#: src/screens/clinical-report/steps.tsx
-msgid "Reported by {0}, verified and signed by {1}"
-msgstr "Reported by {0}, verified and signed by {1}"
-
-#. placeholder {0}: sender?.name
-#: src/screens/clinical-report/cosign-screen.tsx
-msgid "Reported by {0}, verified by you"
-msgstr "Reported by {0}, verified by you"
 
 #: src/screens/onboarding/setup-screen.tsx
 msgid "Request"
@@ -15710,34 +14888,6 @@ msgstr "Retrying by itself every 30 s"
 #: src/shell/connection-banner.tsx
 msgid "Retrying by itself."
 msgstr "Retrying by itself."
-
-#. placeholder {0}: sender?.name
-#: src/screens/clinical-report/cosign-screen.tsx
-msgid "Return to {0}"
-msgstr "Return to {0}"
-
-#: src/screens/clinical-report/cosign-screen.tsx
-msgid "Return with a note"
-msgstr "Return with a note"
-
-#: src/screens/clinical-report/cosign-screen.tsx
-msgid "Return with the note"
-msgstr "Return with the note"
-
-#: src/screens/clinical-report/report-screen.tsx
-msgid "Returned by {from}"
-msgstr "Returned by {from}"
-
-#. placeholder {0}: sender?.name
-#: src/screens/clinical-report/cosign-screen.tsx
-msgid "Returned to {0} with your note"
-msgstr "Returned to {0} with your note"
-
-#. placeholder {0}: sender?.name
-#. placeholder {1}: returned.at ? `, ${returned.at}` : ""
-#: src/screens/clinical-report/cosign-screen.tsx
-msgid "Returned to {0}{1}"
-msgstr "Returned to {0}{1}"
 
 #: src/screens/admin/connect-model.tsx
 msgid "Returns"
@@ -16046,10 +15196,6 @@ msgstr "Revoke the token for {0}"
 #: src/screens/evaluation/share-links.tsx
 msgid "Revoked"
 msgstr "Revoked"
-
-#: ../../packages/ui/src/components/clinical-report.tsx
-msgid "rewritten"
-msgstr "rewritten"
 
 #: ../../packages/ui/src/components/smart-minimap.tsx
 msgid "rgb(248 113 113 / 0.3)"
@@ -16823,15 +15969,6 @@ msgstr "Send {count} object{0}"
 msgid "Send feedback"
 msgstr "Send feedback"
 
-#: src/screens/clinical-report/report-screen.tsx
-#: src/screens/clinical-report/steps.tsx
-msgid "Send for co-sign"
-msgstr "Send for co-sign"
-
-#: src/screens/clinical-report/report-screen.tsx
-msgid "Send for co-sign instead"
-msgstr "Send for co-sign instead"
-
 #: src/screens/admin/people.tsx
 msgid "Send invite"
 msgstr "Send invite"
@@ -16904,30 +16041,10 @@ msgstr "Sent"
 msgid "Sent by email and shown at the top of My work."
 msgstr "Sent by email and shown at the top of My work."
 
-#: src/screens/clinical-report/steps.tsx
-msgid "Sent for co-sign"
-msgstr "Sent for co-sign"
-
 #. placeholder {0}: model.latency_ms ?? 0
 #: src/screens/admin/sections.tsx
 msgid "Sent one sample tile: answered in {0} ms, 38 cells (mock)"
 msgstr "Sent one sample tile: answered in {0} ms, 38 cells (mock)"
-
-#. placeholder {0}: person(report.sent?.to)?.name
-#: src/screens/clinical-report/report-screen.tsx
-msgid "Sent to {0} · waiting"
-msgstr "Sent to {0} · waiting"
-
-#. placeholder {0}: person(to)?.name ?? "the co-signer"
-#: src/screens/clinical-report/report-screen.tsx
-msgid "Sent to {0} for co-sign"
-msgstr "Sent to {0} for co-sign"
-
-#. placeholder {0}: person(report.sent?.to)?.name
-#. placeholder {1}: report.sent.at
-#: src/screens/clinical-report/report-screen.tsx
-msgid "Sent to {0}, {1} · waiting"
-msgstr "Sent to {0}, {1} · waiting"
 
 #. placeholder {0}: draft.invites.length
 #: src/screens/new-task/new-task-screen.tsx
@@ -17248,10 +16365,6 @@ msgstr "Show heatmap {0}"
 msgid "Show input help"
 msgstr "Show input help"
 
-#: src/screens/clinical-report/report-screen.tsx
-msgid "Show me"
-msgstr "Show me"
-
 #. placeholder {0}: preview.beside
 #: src/screens/upload/viewer-flow.tsx
 msgid "Show next to {0} after adding"
@@ -17517,19 +16630,8 @@ msgid "Sign off, evaluation and dataset"
 msgstr "Sign off, evaluation and dataset"
 
 #: ../../packages/ui/src/components/icon.tsx
-#: src/screens/clinical-report/report-screen.tsx
-#: src/screens/clinical-report/steps.tsx
 msgid "Sign out"
 msgstr "Sign out"
-
-#. placeholder {0}: data.case.label
-#: src/screens/clinical-report/report-screen.tsx
-msgid "Sign out {0}"
-msgstr "Sign out {0}"
-
-#: src/screens/clinical-report/report-screen.tsx
-msgid "Sign out myself"
-msgstr "Sign out myself"
 
 #: src/screens/settings/settings-screen.tsx
 msgid "Sign out on other devices"
@@ -17591,8 +16693,6 @@ msgstr "Signature block"
 msgid "Signature block on reports"
 msgstr "Signature block on reports"
 
-#: src/screens/clinical-report/cosign-screen.tsx
-#: src/screens/clinical-report/report-screen.tsx
 #: src/screens/sign-off/sign-off-screen.tsx
 msgid "Signed by"
 msgstr "Signed by"
@@ -17603,11 +16703,6 @@ msgstr "Signed by"
 #: src/screens/evaluation/report-pages.tsx
 msgid "Signed by {0} on {1} at {2}. Changes after sign-off are logged with a reason."
 msgstr "Signed by {0} on {1} at {2}. Changes after sign-off are logged with a reason."
-
-#. placeholder {0}: me?.name ?? "you"
-#: src/screens/clinical-report/report-screen.tsx
-msgid "Signed by {0}. The report leaves for the clinician."
-msgstr "Signed by {0}. The report leaves for the clinician."
 
 #: ../../packages/ui/src/components/account-menu.tsx
 msgid "Signed in as"
@@ -17638,20 +16733,6 @@ msgstr "Signed off. Ask the researcher to amend."
 msgid "Signed off. Changes need an amendment."
 msgstr "Signed off. Changes need an amendment."
 
-#. placeholder {0}: signature.at
-#. placeholder {1}: name(signature.by)
-#: src/screens/clinical-report/steps.tsx
-msgid "Signed out {0} by {1}"
-msgstr "Signed out {0} by {1}"
-
-#: src/screens/clinical-report/modals.tsx
-msgid "Signing locks this version."
-msgstr "Signing locks this version."
-
-#: src/screens/clinical-report/steps.tsx
-msgid "Signing locks this version. A change after it is an amendment with a reason, and the signed version stays readable."
-msgstr "Signing locks this version. A change after it is an amendment with a reason, and the signed version stays readable."
-
 #: src/screens/dataset/dataset-screen.tsx
 msgid "Signing off turns every reviewer decision into one layer of answers. The adjudicator's outcome wins, rejected objects are dropped, and unsure or open ones stay out."
 msgstr "Signing off turns every reviewer decision into one layer of answers. The adjudicator's outcome wins, rejected objects are dropped, and unsure or open ones stay out."
@@ -17659,14 +16740,6 @@ msgstr "Signing off turns every reviewer decision into one layer of answers. The
 #: src/screens/upload/overlays.tsx
 msgid "Signing secret"
 msgstr "Signing secret"
-
-#: src/screens/admin/people.tsx
-msgid "Signs out in a de-identified project, where there is no clinical report. Signs out a research evaluation, which is the researcher's sign-off"
-msgstr "Signs out in a de-identified project, where there is no clinical report. Signs out a research evaluation, which is the researcher's sign-off"
-
-#: src/screens/admin/people.tsx
-msgid "Signs out the clinical report of a case in that project. On by default for the case's assigned pathologist, set by the project owner. A member without it sends the report for co-sign to someone who has it"
-msgstr "Signs out the clinical report of a case in that project. On by default for the case's assigned pathologist, set by the project owner. A member without it sends the report for co-sign to someone who has it"
 
 #. placeholder {0}: me?.title ? `, ${me.title}` : ""
 #: src/screens/settings/settings-screen.tsx
@@ -17689,24 +16762,9 @@ msgstr "Single-letter shortcuts"
 msgid "Single-letter shortcuts are off"
 msgstr "Single-letter shortcuts are off"
 
-#: ../../packages/ui/src/components/clinical-report.tsx
-#: src/screens/clinical-report/modals.tsx
 #: src/screens/viewer/viewer-canvas-parts.tsx
 msgid "Size"
 msgstr "Size"
-
-#. placeholder {0}: deposit.id
-#: ../../packages/ui/src/components/clinical-report.tsx
-msgid "Size of {0} in mm"
-msgstr "Size of {0} in mm"
-
-#: src/screens/clinical-report/cosign-screen.tsx
-msgid "Size of {id} in mm"
-msgstr "Size of {id} in mm"
-
-#: src/screens/clinical-report/modals.tsx
-msgid "Sizes in µm are kept in mm."
-msgstr "Sizes in µm are kept in mm."
 
 #: src/screens/onboarding/setup-screen.tsx
 msgid "Skin"
@@ -17753,7 +16811,6 @@ msgid "Skipped, already in this project."
 msgstr "Skipped, already in this project."
 
 #: ../../packages/ui/src/components/report-editor-pages.tsx
-#: src/screens/clinical-report/modals.tsx
 #: src/screens/developer/developer-screen.tsx
 #: src/screens/evaluation/report-pages.tsx
 #: src/screens/my-work/all-slides-tab.tsx
@@ -17821,10 +16878,6 @@ msgstr "Slide <0>{position}</0> of {slideTotal}"
 #: src/screens/my-work/to-review-tab.tsx
 msgid "Slide 1 of {0}, not started"
 msgstr "Slide 1 of {0}, not started"
-
-#: ../../packages/ui/src/components/clinical-report.tsx
-msgid "Slide and source"
-msgstr "Slide and source"
 
 #: ../../packages/ui/src/components/brightness-popover.tsx
 #: src/screens/settings/settings-screen.tsx
@@ -18048,10 +17101,6 @@ msgstr "Some edits were not saved."
 msgid "Some edits were not saved. The server refused them, so a reload shows the last saved version."
 msgstr "Some edits were not saved. The server refused them, so a reload shows the last saved version."
 
-#: src/screens/clinical-report/report-screen.tsx
-msgid "Some things need finishing first."
-msgstr "Some things need finishing first."
-
 #: src/annotations/pin-layer.tsx
 msgid "Some threads could not be deleted. Only the person who started a thread or a project owner deletes it."
 msgstr "Some threads could not be deleted. Only the person who started a thread or a project owner deletes it."
@@ -18174,8 +17223,6 @@ msgstr "Specialty"
 
 #: ../../packages/ui/src/components/new-forms.tsx
 #: ../../packages/ui/src/components/review-popovers.tsx
-#: src/screens/clinical-report/cosign-screen.tsx
-#: src/screens/clinical-report/steps.tsx
 msgid "Specimen"
 msgstr "Specimen"
 
@@ -18202,12 +17249,7 @@ msgstr "Split evenly"
 msgid "Split into {related}"
 msgstr "Split into {related}"
 
-#: src/screens/clinical-report/steps.tsx
-msgid "Stage"
-msgstr "Stage"
-
 #: ../../packages/ui/src/components/analysis-cards.tsx
-#: src/screens/clinical-report/cosign-screen.tsx
 msgid "Staging"
 msgstr "Staging"
 
@@ -18231,10 +17273,6 @@ msgstr "Start"
 #: src/screens/input-traces/input-traces.tsx
 msgid "Start {0}"
 msgstr "Start {0}"
-
-#: src/screens/clinical-report/report-screen.tsx
-msgid "Start a draft to fill in the findings. Nothing is created until you do."
-msgstr "Start a draft to fill in the findings. Nothing is created until you do."
 
 #: src/screens/project/slides-tab.tsx
 msgid "Start a review task"
@@ -18318,10 +17356,6 @@ msgstr "Start the model"
 #: src/study/participant-screen.tsx
 msgid "Start the next participant"
 msgstr "Start the next participant"
-
-#: src/screens/clinical-report/report-screen.tsx
-msgid "Start the report"
-msgstr "Start the report"
 
 #: src/screens/sign-off/sign-off-screen.tsx
 msgid "Start v2"
@@ -18618,10 +17652,6 @@ msgstr "Subtitle"
 msgid "Success"
 msgstr "Success"
 
-#: src/screens/clinical-report/steps.tsx
-msgid "suggested"
-msgstr "suggested"
-
 #. placeholder {0}: state.pn
 #. placeholder {1}: state.lead.number
 #: ../../packages/ui/src/components/analysis-cards.tsx
@@ -18634,27 +17664,9 @@ msgstr "Suggested {0}. Area {1} is confirmed and measured, so the smaller areas 
 msgid "Suggested {0}. Area {1} is confirmed, measured and holds {count} tumor cells, so the smaller areas cannot change the category."
 msgstr "Suggested {0}. Area {1} is confirmed, measured and holds {count} tumor cells, so the smaller areas cannot change the category."
 
-#. placeholder {0}: categoryNames[suggested].toLowerCase()
-#: src/screens/clinical-report/steps.tsx
-msgid "Suggested from {from}: {0}."
-msgstr "Suggested from {from}: {0}."
-
-#: src/screens/clinical-report/steps.tsx
-msgid "Suggested from {from}. Pick a category to confirm it."
-msgstr "Suggested from {from}. Pick a category to confirm it."
-
-#: src/screens/clinical-report/cosign-screen.tsx
-#: src/screens/clinical-report/steps.tsx
-msgid "Suggested pN"
-msgstr "Suggested pN"
-
 #: src/screens/admin/connect-model.tsx
 msgid "Summary"
 msgstr "Summary"
-
-#: ../../packages/ui/src/components/clinical-report.tsx
-msgid "SURGICAL PATHOLOGY REPORT"
-msgstr "SURGICAL PATHOLOGY REPORT"
 
 #: src/study/study-results-panel.tsx
 msgid "SUS"
@@ -19174,10 +18186,6 @@ msgstr "The AI's claim, then Agree, Disagree or Not sure."
 msgid "The AI's claim, then how sure the reviewer is, from 1 Certainly not to 5 Certainly."
 msgstr "The AI's claim, then how sure the reviewer is, from 1 Certainly not to 5 Certainly."
 
-#: src/screens/clinical-report/report-screen.tsx
-msgid "The amendment could not be saved."
-msgstr "The amendment could not be saved."
-
 #: src/app-tour/tour-chapters.ts
 msgid "The annotate wizard is shorter. Pick the slides, the experts and the classes, and the AI objects each expert must check."
 msgstr "The annotate wizard is shorter. Pick the slides, the experts and the classes, and the AI objects each expert must check."
@@ -19236,37 +18244,10 @@ msgstr "The change was not saved. Check the mapping and try again."
 msgid "The change was not saved. Try again."
 msgstr "The change was not saved. Try again."
 
-#: src/screens/clinical-report/report-screen.tsx
-msgid "the clinical report"
-msgstr "the clinical report"
-
-#: src/screens/clinical-report/report-screen.tsx
-msgid "The clinician"
-msgstr "The clinician"
-
-#. placeholder {0}: nameOf(report.signed.co)
-#: src/screens/clinical-report/report-screen.tsx
-msgid "The clinician and {0}, the co-signer"
-msgstr "The clinician and {0}, the co-signer"
-
-#: src/screens/clinical-report/cosign-screen.tsx
-#: src/screens/clinical-report/report-screen.tsx
-msgid "The clinician who requested it"
-msgstr "The clinician who requested it"
-
 #: ../../packages/ui/src/components/new-forms.tsx
 #: src/screens/project/case-slides-editor.tsx
 msgid "The clinician who sent the case in"
 msgstr "The clinician who sent the case in"
-
-#: src/screens/clinical-report/cosign-screen.tsx
-msgid "the co-sign request"
-msgstr "the co-sign request"
-
-#: src/screens/clinical-report/report-screen.tsx
-#: src/screens/clinical-report/steps.tsx
-msgid "The co-signer"
-msgstr "The co-signer"
 
 #: src/screens/review/object-comments.tsx
 msgid "The comment did not save. Try again."
@@ -19354,11 +18335,6 @@ msgstr "The doubtful cells are seen first, while experts are fresh."
 msgid "The download could not be made"
 msgstr "The download could not be made"
 
-#: src/screens/clinical-report/report-screen.tsx
-msgid "The draft could not be saved. Try again."
-msgstr "The draft could not be saved. Try again."
-
-#: src/screens/clinical-report/report-screen.tsx
 #: src/screens/new-task/new-task-screen.tsx
 msgid "The draft is saved as you go."
 msgstr "The draft is saved as you go."
@@ -19461,16 +18437,6 @@ msgstr "The invite to {email} could not be sent. Try again."
 #: src/app-tour/tour-chapters.ts
 msgid "The jobs button counts what runs in the background, such as uploads and model runs. Press it for each job and its progress."
 msgstr ""
-
-#: src/screens/clinical-report/steps.tsx
-msgid "The largest deposit sets the suggested category. A category against it needs your confirmation."
-msgstr "The largest deposit sets the suggested category. A category against it needs your confirmation."
-
-#. placeholder {0}: formatMm(largest.sizeMm)
-#. placeholder {1}: largest.slide
-#: ../../packages/ui/src/components/clinical-report.tsx
-msgid "The largest deposit, {0} mm on {1}, suggests"
-msgstr "The largest deposit, {0} mm on {1}, suggests"
 
 #: src/screens/evaluation/share-links.tsx
 msgid "The link could not be changed. Try again."
@@ -19738,7 +18704,6 @@ msgstr "The queue opens when every reviewer has submitted. {lockedName} has 1 sl
 msgid "The reason goes into the history of the layer."
 msgstr "The reason goes into the history of the layer."
 
-#: src/screens/clinical-report/report-screen.tsx
 #: src/screens/sign-off/sign-off-screen.tsx
 msgid "The reason goes into the report."
 msgstr "The reason goes into the report."
@@ -19747,10 +18712,6 @@ msgstr "The reason goes into the report."
 msgid "The reasons for {objectId} were not saved. They are back as they were."
 msgstr "The reasons for {objectId} were not saved. They are back as they were."
 
-#: src/screens/clinical-report/cosign-screen.tsx
-msgid "The report as {senderFirst} sent it"
-msgstr "The report as {senderFirst} sent it"
-
 #: ../../packages/ui/src/components/report-editor.tsx
 msgid "The report as pages"
 msgstr "The report as pages"
@@ -19758,18 +18719,6 @@ msgstr "The report as pages"
 #: src/screens/shared-report/shared-report-screen.tsx
 msgid "The report could not be loaded"
 msgstr "The report could not be loaded"
-
-#: src/screens/clinical-report/cosign-screen.tsx
-msgid "The report could not be returned. Try again."
-msgstr "The report could not be returned. Try again."
-
-#: src/screens/clinical-report/report-screen.tsx
-msgid "The report could not be sent. Try again."
-msgstr "The report could not be sent. Try again."
-
-#: src/screens/clinical-report/report-screen.tsx
-msgid "The report could not be started. Try again."
-msgstr "The report could not be started. Try again."
 
 #. placeholder {0}: picked.name
 #. placeholder {1}: picked.version
@@ -19781,19 +18730,6 @@ msgstr "The report now uses {0} v{1}"
 #: src/screens/evaluation/evaluation-screen.tsx
 msgid "The report now uses {templateName} v{0}"
 msgstr "The report now uses {templateName} v{0}"
-
-#. placeholder {0}: info?.name.split(" ")[0] ?? t`The co-signer`
-#: src/screens/clinical-report/steps.tsx
-msgid "The report stays as you wrote it while it waits. {0} can co-sign it as it is, change values and co-sign, or return it with a note."
-msgstr "The report stays as you wrote it while it waits. {0} can co-sign it as it is, change values and co-sign, or return it with a note."
-
-#: src/screens/clinical-report/report-screen.tsx
-msgid "The request could not be withdrawn. Try again."
-msgstr "The request could not be withdrawn. Try again."
-
-#: src/screens/clinical-report/report-screen.tsx
-msgid "The request is withdrawn. The report is a draft again."
-msgstr "The request is withdrawn. The report is a draft again."
 
 #: src/screens/disagreements/adjudicator-view.tsx
 #: src/screens/review/guided-review.tsx
@@ -19940,10 +18876,6 @@ msgstr "The seeded data for this step is missing, so the tour stays on this page
 msgid "The selected shapes"
 msgstr "The selected shapes"
 
-#: src/screens/clinical-report/cosign-screen.tsx
-msgid "The sender"
-msgstr "The sender"
-
 #: src/screens/upload/files-step.tsx
 msgid "The server copies the files once. Faster to open and safe if the source goes away. Uses storage."
 msgstr "The server copies the files once. Faster to open and safe if the source goes away. Uses storage."
@@ -19996,10 +18928,6 @@ msgstr "The shapes with their groups, notes and cell calls, which Parfocal can i
 #: src/screens/sign-off/sign-off-screen.tsx
 msgid "The sign-off of this task could not be opened. The evaluation report shows whether it is signed."
 msgstr "The sign-off of this task could not be opened. The evaluation report shows whether it is signed."
-
-#: src/screens/clinical-report/modals.tsx
-msgid "The size comes from the object."
-msgstr "The size comes from the object."
 
 #: src/screens/review/slide-still.tsx
 msgid "The slide around {target}"
@@ -20378,10 +19306,6 @@ msgstr "This browser could not take a screenshot, so only your text is sent."
 msgid "This browser holds an older task set, not the 11 round 5 tasks. A participant who starts in this browser gets these tasks."
 msgstr "This browser holds an older task set, not the 11 round 5 tasks. A participant who starts in this browser gets these tasks."
 
-#: src/screens/clinical-report/report-screen.tsx
-msgid "This case has no report yet"
-msgstr "This case has no report yet"
-
 #: ../../packages/ui/src/components/settings-dialog.tsx
 msgid "This computer"
 msgstr "This computer"
@@ -20471,10 +19395,6 @@ msgstr "This project has no slides yet. Upload some first."
 #: src/screens/onboarding/invite-screen.tsx
 msgid "This project is de-identified. You will not see patient names or numbers."
 msgstr "This project is de-identified. You will not see patient names or numbers."
-
-#: src/screens/clinical-report/cosign-screen.tsx
-msgid "This report is not waiting for your co-sign."
-msgstr "This report is not waiting for your co-sign."
 
 #: src/screens/upload/live-wizard.tsx
 msgid "This result file has no slide yet"
@@ -21176,7 +20096,6 @@ msgid "Type <0>{0}</0> to confirm"
 msgstr "Type <0>{0}</0> to confirm"
 
 #: ../../packages/ui/src/components/team.tsx
-#: src/screens/clinical-report/steps.tsx
 #: src/screens/disagreements/send-modal.tsx
 msgid "Type a name"
 msgstr "Type a name"
@@ -21196,14 +20115,6 @@ msgstr "Type a specialty, for example Neuropathology"
 #: src/viewer/pane-turn.tsx
 msgid "Type an angle and press Enter. Arrow keys turn by 1°, with Shift by {rotationStep}°."
 msgstr "Type an angle and press Enter. Arrow keys turn by 1°, with Shift by {rotationStep}°."
-
-#: src/screens/clinical-report/modals.tsx
-msgid "Type an object ID or a slide"
-msgstr "Type an object ID or a slide"
-
-#: src/screens/clinical-report/modals.tsx
-msgid "Type an object ID or a slide, for example T4 or A2."
-msgstr "Type an object ID or a slide, for example T4 or A2."
 
 #: src/screens/search/search-screen.tsx
 msgid "Type at least two letters to search."
@@ -21291,10 +20202,8 @@ msgstr "Under 200 tumor cells"
 msgid "Under the slide"
 msgstr "Under the slide"
 
-#: ../../packages/ui/src/components/clinical-report.tsx
 #: ../../packages/ui/src/components/icon.tsx
 #: ../../packages/ui/src/components/undo-toast.tsx
-#: src/screens/clinical-report/parts.tsx
 #: src/screens/upload/check-step.tsx
 #: src/screens/upload/live-wizard.tsx
 #: src/screens/upload/progress-step.tsx
@@ -21319,10 +20228,6 @@ msgstr "Undo the split"
 #: src/annotations/layers-tree.tsx
 msgid "Ungroup"
 msgstr "Ungroup"
-
-#: src/screens/clinical-report/modals.tsx
-msgid "Unit"
-msgstr "Unit"
 
 #: src/screens/upload/result-problems.tsx
 msgid "unknown"
@@ -21561,25 +20466,9 @@ msgstr "Use {0} here, leave {otherName} without a key"
 msgid "Use {0} instead"
 msgstr "Use {0} instead"
 
-#: src/screens/clinical-report/modals.tsx
-msgid "Use a number above 0, for example 1.5."
-msgstr "Use a number above 0, for example 1.5."
-
 #: ../../packages/ui/src/components/auth.tsx
 msgid "Use a phone or security key"
 msgstr "Use a phone or security key"
-
-#: src/screens/clinical-report/cosign-screen.tsx
-msgid "Use a size in mm from 0.1 to 100."
-msgstr "Use a size in mm from 0.1 to 100."
-
-#: src/screens/clinical-report/modals.tsx
-msgid "Use a size of at least 10 µm."
-msgstr "Use a size of at least 10 µm."
-
-#: src/screens/clinical-report/modals.tsx
-msgid "Use a size up to 100 mm."
-msgstr "Use a size up to 100 mm."
 
 #: src/screens/dataset/dataset-screen.tsx
 msgid "Use a version"
@@ -21588,10 +20477,6 @@ msgstr "Use a version"
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "Use a whole number from 1 to {sampleSizeLimit}."
 msgstr "Use a whole number from 1 to {sampleSizeLimit}."
-
-#: src/screens/clinical-report/cosign-screen.tsx
-msgid "Use at least 10 characters."
-msgstr "Use at least 10 characters."
 
 #: src/screens/viewer/save-preset-modal.tsx
 msgid "Use for"
@@ -21653,10 +20538,6 @@ msgstr "used to suggest you for review tasks"
 msgid "v1 stays readable as it was signed."
 msgstr "v1 stays readable as it was signed."
 
-#: src/screens/clinical-report/report-screen.tsx
-msgid "v1 stays readable."
-msgstr "v1 stays readable."
-
 #: src/screens/admin/api-section.tsx
 msgid "Valid for {TOKEN_DAYS} days. Revoke it here at any time."
 msgstr "Valid for {TOKEN_DAYS} days. Revoke it here at any time."
@@ -21696,26 +20577,6 @@ msgstr "Version {0}"
 #: src/screens/dataset/dataset-screen.tsx
 msgid "Version {0} is frozen"
 msgstr "Version {0} is frozen"
-
-#: src/screens/clinical-report/steps.tsx
-msgid "version 1"
-msgstr "version 1"
-
-#: src/screens/clinical-report/steps.tsx
-msgid "version 1, as first signed"
-msgstr "version 1, as first signed"
-
-#: src/screens/clinical-report/steps.tsx
-msgid "version 2"
-msgstr "version 2"
-
-#: src/screens/clinical-report/report-screen.tsx
-msgid "Version 2 of the report, with your reason on top"
-msgstr "Version 2 of the report, with your reason on top"
-
-#: ../../packages/ui/src/components/clinical-report.tsx
-msgid "Version 2, replaces version 1"
-msgstr "Version 2, replaces version 1"
 
 #: src/study/study-copy.ts
 msgid "Very difficult"
@@ -21805,7 +20666,6 @@ msgstr "Wait for an invite"
 msgid "Wait for an invite from a researcher"
 msgstr "Wait for an invite from a researcher"
 
-#: src/screens/clinical-report/steps.tsx
 #: src/screens/disagreements/adjudication-rows.tsx
 #: src/screens/upload/progress-step.tsx
 msgid "Waiting"
@@ -21964,7 +20824,6 @@ msgstr "What {found} does"
 msgid "What a new project and a new review task start with. People can change them there."
 msgstr "What a new project and a new review task start with. People can change them there."
 
-#: src/screens/clinical-report/report-screen.tsx
 #: src/screens/sign-off/sign-off-screen.tsx
 #: src/viewer/annotate-task-panel.tsx
 msgid "What changes"
@@ -22098,14 +20957,6 @@ msgstr "What the experts do"
 msgid "What the layers show"
 msgstr "What the layers show"
 
-#: src/screens/clinical-report/steps.tsx
-msgid "What the sections show"
-msgstr "What the sections show"
-
-#: src/screens/clinical-report/cosign-screen.tsx
-msgid "What they get back"
-msgstr "What they get back"
-
 #: src/screens/annotate-task/new-annotate-task.tsx
 #: src/screens/new-task/check-step.tsx
 #: src/screens/onboarding/invite-screen.tsx
@@ -22135,15 +20986,6 @@ msgstr "What you already saved is safe, and other pages still work."
 #: src/screens/disagreements/queue-screen.tsx
 msgid "What you decide here is stored next to what the reviewers decided. Nothing they said is overwritten."
 msgstr "What you decide here is stored next to what the reviewers decided. Nothing they said is overwritten."
-
-#: src/screens/clinical-report/steps.tsx
-msgid "What you sent"
-msgstr "What you sent"
-
-#: src/screens/clinical-report/cosign-screen.tsx
-#: src/screens/clinical-report/report-screen.tsx
-msgid "What you sign"
-msgstr "What you sign"
 
 #: src/help/help-dialog.tsx
 msgid "What's new"
@@ -22193,10 +21035,6 @@ msgstr "Where are the files?"
 #: src/screens/dataset/dataset-screen.tsx
 msgid "Where each object came from"
 msgstr "Where each object came from"
-
-#: src/screens/clinical-report/modals.tsx
-msgid "Where it comes from"
-msgstr "Where it comes from"
 
 #: src/screens/admin/connect-model.tsx
 msgid "Where it runs"
@@ -22266,10 +21104,6 @@ msgstr "Who chooses names"
 #: src/screens/admin/workspace-settings.tsx
 msgid "Who chooses patient names"
 msgstr "Who chooses patient names"
-
-#: src/screens/clinical-report/steps.tsx
-msgid "Who co-signs"
-msgstr "Who co-signs"
 
 #: src/screens/disagreements/send-modal.tsx
 msgid "Who decides"
@@ -22367,11 +21201,6 @@ msgstr "Will show"
 msgid "With {0}"
 msgstr "With {0}"
 
-#. placeholder {0}: plural(changed.length, "change")
-#: src/screens/clinical-report/cosign-screen.tsx
-msgid "With {0} and your note"
-msgstr "With {0} and your note"
-
 #: src/screens/upload/progress-step.tsx
 msgid "with {withText}"
 msgstr "with {withText}"
@@ -22388,10 +21217,6 @@ msgstr "With admin rights"
 #: src/screens/developer/developer-screen.tsx
 msgid "With graph"
 msgstr "With graph"
-
-#: src/screens/clinical-report/report-screen.tsx
-msgid "Withdraw the request"
-msgstr "Withdraw the request"
 
 #: ../../packages/ui/src/components/findings-panel.tsx
 msgid "Within the AI's likely range, {low} to {high}."
@@ -22464,18 +21289,10 @@ msgstr "Write a comment. Type @ to mention someone"
 msgid "Write a message to send."
 msgstr "Write a message to send."
 
-#: src/screens/clinical-report/cosign-screen.tsx
-msgid "Write a note. {senderFirst} sees it with your changes."
-msgstr "Write a note. {senderFirst} sees it with your changes."
-
 #: ../../packages/ui/src/components/comment-thread.tsx
 #: ../../packages/ui/src/components/thread-popover.tsx
 msgid "Write a reply"
 msgstr "Write a reply"
-
-#: src/screens/clinical-report/cosign-screen.tsx
-msgid "Write the final diagnosis."
-msgstr "Write the final diagnosis."
 
 #: src/feedback/feedback-dialog.tsx
 msgid "Write what happened or what you would like"
@@ -22559,10 +21376,6 @@ msgstr "You are offline, so nothing was saved. Try again when the connection is 
 msgid "You are running {appVersion}"
 msgstr "You are running {appVersion}"
 
-#: src/screens/clinical-report/report-screen.tsx
-msgid "You are told when it is signed or returned."
-msgstr "You are told when it is signed or returned."
-
 #: src/screens/project/add-person-dialog.tsx
 msgid "You can change their role later in the project settings."
 msgstr "You can change their role later in the project settings."
@@ -22602,15 +21415,6 @@ msgstr "You can open the task to annotate its slides. Nothing was changed."
 #: src/viewer/task-slide-check.tsx
 msgid "You can open the task, or look at the slide on its own. Nothing was changed."
 msgstr "You can open the task, or look at the slide on its own. Nothing was changed."
-
-#. placeholder {0}: signers.length ? `${andJoin(signers.map((member) => person(member.user_id)?.name ?? ""))} can.` : t`Nobody can yet.`
-#: src/screens/clinical-report/report-screen.tsx
-msgid "You cannot sign out in this project. {0}"
-msgstr "You cannot sign out in this project. {0}"
-
-#: src/screens/clinical-report/cosign-screen.tsx
-msgid "You cannot sign out in this project. Ask the owner for the right."
-msgstr "You cannot sign out in this project. Ask the owner for the right."
 
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "You checked this slide"
@@ -22659,10 +21463,6 @@ msgstr "you pick its slide"
 #: src/presence/viewing-now.tsx
 msgid "You see what {0} sees until you move the slide"
 msgstr "You see what {0} sees until you move the slide"
-
-#: src/screens/clinical-report/steps.tsx
-msgid "You send the report to a colleague instead of signing it yourself. "
-msgstr "You send the report to a colleague instead of signing it yourself. "
 
 #: src/study/participant-screen.tsx
 msgid "You stay anonymous"
