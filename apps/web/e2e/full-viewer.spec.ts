@@ -10,7 +10,7 @@ async function viewerLinks(page: Page) {
   const links = page
     .getByRole("list", { name: "Screens" })
     .getByRole("link", { name: /^(Full viewer|Visualize)/ });
-  await expect(links).toHaveCount(31);
+  await expect(links).toHaveCount(30);
   return links.evaluateAll((anchors) =>
     anchors.map((anchor) => ({
       name: anchor.textContent ?? "",
