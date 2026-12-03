@@ -311,7 +311,15 @@ function ProjectCard({ project, members }: { project: HomeProject; members: Proj
   );
 }
 
-function ChecklistCard({ steps, onHide }: { steps: Checklist["steps"]; onHide: () => void }) {
+function ChecklistCard({
+  steps,
+  hiding,
+  onHide,
+}: {
+  steps: Checklist["steps"];
+  hiding: boolean;
+  onHide: () => void;
+}) {
   const { t } = useLingui();
 
   const goTo = useGoTo();
@@ -360,7 +368,7 @@ function ChecklistCard({ steps, onHide }: { steps: Checklist["steps"]; onHide: (
           </button>
         ),
       )}
-      <Button variant="link" className="justify-self-start" onClick={onHide}>
+      <Button variant="link" className="justify-self-start" busy={hiding} onClick={onHide}>
         <Trans>Hide the checklist</Trans>
       </Button>
     </section>
@@ -707,6 +715,7 @@ export function HomeScreen() {
           {firstWeek && checklist ? (
             <ChecklistCard
               steps={checklistSteps}
+              hiding={saveLayers.isPending}
               onHide={() =>
                 saveLayers.mutate({ data: { values: { getting_started_hidden: true } } })
               }

@@ -3,7 +3,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@parfocal/ui/components/button";
 import { Icon } from "@parfocal/ui/components/icon";
 import { lazyText } from "@parfocal/ui/lib/lazy-text";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import {
   dataZipName,
   type FetchedExport,
@@ -44,12 +44,19 @@ export const dataFormats = (): string[] => dataFiles.map((item) => item.format);
 export function DataFileList({
   onDownload,
   busy = false,
+  blocked = false,
 }: {
   onDownload: (formats: string[]) => void;
   busy?: boolean;
+  blocked?: boolean;
 }) {
   const { t } = useLingui();
   const count = dataFiles.length;
+  const [pressed, setPressed] = useState<string | null>(null);
+  const download = (key: string, formats: string[]) => {
+    setPressed(key);
+    onDownload(formats);
+  };
   return (
     <div className="grid gap-2.5" data-testid="data-files">
       <ul className="m-0 grid list-none gap-2.5 p-0">
@@ -66,17 +73,23 @@ export function DataFileList({
             <Button
               size="icon-sm"
               variant="ghost"
-              disabled={busy}
+              disabled={blocked || (busy && pressed !== item.format)}
+              busy={busy && pressed === item.format}
               aria-label={t`Download ${item.file}`}
               title={t`Download ${item.file}`}
-              onClick={() => onDownload([item.format])}
+              onClick={() => download(item.format, [item.format])}
             >
               <Icon name="download" />
             </Button>
           </li>
         ))}
       </ul>
-      <Button size="sm" disabled={busy} onClick={() => onDownload(dataFormats())}>
+      <Button
+        size="sm"
+        disabled={blocked || (busy && pressed !== "all")}
+        busy={busy && pressed === "all"}
+        onClick={() => download("all", dataFormats())}
+      >
         <Icon name="download" />
         <Trans>Download all {count} files</Trans>
       </Button>

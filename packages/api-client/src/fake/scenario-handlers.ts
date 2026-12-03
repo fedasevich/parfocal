@@ -50,7 +50,7 @@ import {
   slideOf,
   slides,
   week,
-  workspaces,
+  type workspaces,
 } from "./scenario.ts";
 import { adminRightsHolders, workspaceBrands } from "./scenario-admin.ts";
 import { withParticipantProjectName } from "./study-participant.ts";
@@ -60,6 +60,7 @@ import { fakeView } from "./view.ts";
 import { toReviewTaskDetail } from "./work-handlers.ts";
 import {
   activeFakeWorkspace,
+  fakeWorkspaces,
   inScenarioWorkspace,
   switchFakeWorkspace,
 } from "./workspace-scene.ts";
@@ -88,7 +89,7 @@ const scenarioMe = (): Me => ({
   email: me().email,
   specialties: ["Breast", "Lymph nodes"],
   active_tenant_id: activeFakeWorkspace(),
-  workspaces: workspaces.map(toWorkspace),
+  workspaces: fakeWorkspaces().map(toWorkspace),
 });
 
 export const toMe = (): Me => withProfileChanges(scenarioMe());

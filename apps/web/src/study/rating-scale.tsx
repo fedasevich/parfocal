@@ -29,13 +29,14 @@ export function RatingScale({
         {Array.from({ length: count }, (_, index) => {
           const option = String(index + 1);
           return (
-            <label
+            <RadioGroupItem
               key={option}
-              className="flex flex-1 cursor-pointer flex-col items-center gap-1 rounded-ctl border border-line px-2 py-1.5 text-body-sm text-fg has-data-checked:border-accent has-data-checked:bg-accent-soft"
+              value={option}
+              aria-label={option}
+              className="aspect-auto h-10 w-auto min-w-0 flex-1 items-center justify-center rounded-ctl border-line bg-surf-field text-body font-medium text-fg hover:bg-surf-hl data-checked:border-accent-fill data-checked:bg-accent-fill data-checked:text-on-accent"
             >
-              <RadioGroupItem value={option} aria-label={option} />
-              <span aria-hidden="true">{option}</span>
-            </label>
+              {option}
+            </RadioGroupItem>
           );
         })}
       </RadioGroup>

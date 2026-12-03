@@ -266,7 +266,8 @@ export function TaskSettingsDrawer({
               <span className="text-body-sm text-fg-dim">%</span>
               <Button
                 size="sm"
-                disabled={signedOff || !overlapDirty || change.isPending}
+                disabled={signedOff || !overlapDirty}
+                busy={change.isPending}
                 onClick={saveOverlap}
               >
                 <Trans>Save Outline overlap</Trans>

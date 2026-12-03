@@ -2018,6 +2018,10 @@ msgstr ""
 msgid "{comments} comments on {object}"
 msgstr ""
 
+#: ../../packages/ui/src/components/viewer-notices.tsx
+msgid "{count, plural, one {# decision was not saved and is back as it was.} other {# decisions were not saved and are back as they were.}}"
+msgstr ""
+
 #: src/screens/developer/bench-section.tsx
 msgid "{count, plural, one {Export CSV, # run} other {Export CSV, # runs}}"
 msgstr ""
@@ -2203,6 +2207,10 @@ msgstr ""
 #. placeholder {1}: left > 1 ? "them" : "it"
 #: src/screens/upload/upload-page.tsx
 msgid "{left} result file{0} left out. Add {1} to the project later."
+msgstr ""
+
+#: ../../packages/ui/src/components/viewer-notices.tsx
+msgid "{line} Choose Try again in the banner under the top bar."
 msgstr ""
 
 #: ../../packages/ui/src/components/display-panel.tsx
@@ -5676,7 +5684,7 @@ msgstr ""
 msgid "Checking your access"
 msgstr ""
 
-#: src/screens/clinical-report/modals.tsx
+#: src/screens/small-modals.tsx
 msgid "Checking your password…"
 msgstr ""
 
@@ -7883,7 +7891,7 @@ msgstr ""
 msgid "Enter the size."
 msgstr ""
 
-#: src/screens/clinical-report/modals.tsx
+#: src/screens/small-modals.tsx
 msgid "Enter your password."
 msgstr ""
 
@@ -14109,7 +14117,7 @@ msgstr ""
 msgid "Password"
 msgstr ""
 
-#: src/screens/clinical-report/modals.tsx
+#: src/screens/small-modals.tsx
 msgid "Password for {email}"
 msgstr ""
 
@@ -15414,11 +15422,6 @@ msgstr ""
 #: ../../packages/ui/src/components/review-popovers.tsx
 #: src/screens/project/case-slides-editor.tsx
 msgid "Requested by"
-msgstr ""
-
-#. placeholder {0}: caseDetail.requested_by
-#: src/viewer/live-slides-popover.tsx
-msgid "Requested by {0}"
 msgstr ""
 
 #: ../../packages/ui/src/components/form-field.tsx
@@ -17528,15 +17531,15 @@ msgstr ""
 msgid "Sign v{0}"
 msgstr ""
 
-#: src/screens/clinical-report/modals.tsx
+#: src/screens/small-modals.tsx
 msgid "Sign with password"
 msgstr ""
 
-#: src/screens/clinical-report/modals.tsx
+#: src/screens/small-modals.tsx
 msgid "Sign with single sign-on"
 msgstr ""
 
-#: src/screens/clinical-report/modals.tsx
+#: src/screens/small-modals.tsx
 msgid "Sign with your password"
 msgstr ""
 
@@ -17665,7 +17668,7 @@ msgstr ""
 msgid "simulated"
 msgstr ""
 
-#: src/screens/clinical-report/modals.tsx
+#: src/screens/small-modals.tsx
 msgid "Single sign-on did not answer. Nothing was signed."
 msgstr ""
 
@@ -18541,6 +18544,11 @@ msgstr ""
 msgid "Study participant"
 msgstr ""
 
+#. placeholder {0}: studyWorkspace.name
+#: src/study/study-screen.tsx
+msgid "Study results live in {0}. You are in another workspace, so the participants and results of the study are not listed here. Switch to see them."
+msgstr ""
+
 #: src/study/participant-host.tsx
 msgid "Study task"
 msgstr ""
@@ -18668,7 +18676,9 @@ msgid "Switch from Guided to Review to scan the whole slide. Both ways save to t
 msgstr ""
 
 #. placeholder {0}: prepared.workspace_name
+#. placeholder {0}: state.name
 #: src/study/prepare-participant.tsx
+#: src/study/study-workspace.tsx
 msgid "Switch to {0}"
 msgstr ""
 
@@ -18801,7 +18811,7 @@ msgstr ""
 msgid "Task {taskCode}"
 msgstr ""
 
-#: src/study/participant-screen.tsx
+#: src/study/participant-host.tsx
 msgid "Task closed"
 msgstr ""
 
@@ -18815,7 +18825,7 @@ msgstr ""
 msgid "Task default"
 msgstr ""
 
-#: src/study/participant-screen.tsx
+#: src/study/participant-host.tsx
 msgid "Task done"
 msgstr ""
 
@@ -19026,7 +19036,7 @@ msgstr ""
 msgid "That object is no longer in this result, so nothing was changed. Reload the slide and try again."
 msgstr ""
 
-#: src/screens/clinical-report/modals.tsx
+#: src/screens/small-modals.tsx
 msgid "That password did not work. Nothing was signed."
 msgstr ""
 
@@ -20051,6 +20061,11 @@ msgstr ""
 msgid "The study could not open. Open the link again or ask the moderator."
 msgstr ""
 
+#. placeholder {0}: studyWorkspace.name
+#: src/study/participant-screen.tsx
+msgid "The study records only in {0}, and you are in another workspace. Switch to it to start or go on."
+msgstr ""
+
 #: src/screens/project/task-settings-drawer.tsx
 msgid "The style cannot change once a decision exists."
 msgstr ""
@@ -20161,7 +20176,7 @@ msgid "The two factor setting did not save. Try again."
 msgstr ""
 
 #: src/viewer/picked-cell-retype.tsx
-msgid "The type was not saved. Try again."
+msgid "The type was not saved and is back as it was."
 msgstr ""
 
 #: src/annotations/use-proposals.ts
@@ -20937,17 +20952,19 @@ msgstr ""
 #: ../../packages/ui/src/components/error-toast.tsx
 #: ../../packages/ui/src/components/ingest-failure.tsx
 #: ../../packages/ui/src/components/slide-done-card.tsx
+#: ../../packages/ui/src/components/viewer-notices.tsx
 #: src/feedback/feedback-dialog.tsx
-#: src/screens/clinical-report/modals.tsx
 #: src/screens/evaluation/evaluation-screen.tsx
 #: src/screens/home/announcements.tsx
 #: src/screens/home/home-screen.tsx
 #: src/screens/review/guided-gate.tsx
 #: src/screens/review/review-order-state.tsx
+#: src/screens/small-modals.tsx
 #: src/screens/viewer/use-viewer-panels.tsx
 #: src/shell/issue-pages.tsx
 #: src/viewer/live-top-bar.tsx
 #: src/viewer/open-failure-alert.tsx
+#: src/viewer/picked-cell-retype.tsx
 msgid "Try again"
 msgstr ""
 
@@ -21575,7 +21592,7 @@ msgstr ""
 msgid "Use for new projects"
 msgstr ""
 
-#: src/screens/clinical-report/modals.tsx
+#: src/screens/small-modals.tsx
 msgid "Use my password instead"
 msgstr ""
 
@@ -21797,8 +21814,8 @@ msgstr "Čeká se na GPU, {seconds} s"
 msgid "waiting for its admin"
 msgstr ""
 
-#: src/screens/clinical-report/modals.tsx
 #: src/screens/sign-off/sign-off-screen.tsx
+#: src/screens/small-modals.tsx
 msgid "Waiting for single sign-on…"
 msgstr ""
 
@@ -22258,7 +22275,7 @@ msgstr ""
 msgid "Who is reviewing what · {0}"
 msgstr ""
 
-#: src/screens/clinical-report/modals.tsx
+#: src/screens/small-modals.tsx
 msgid "Who is told"
 msgstr ""
 
@@ -22802,7 +22819,7 @@ msgstr ""
 msgid "Your outline, solid blue, over your colleague's outline, dashed orange"
 msgstr ""
 
-#: src/screens/clinical-report/modals.tsx
+#: src/screens/small-modals.tsx
 msgid "Your password"
 msgstr ""
 

@@ -82,8 +82,8 @@ for (const mode of ["review", "guided"] as const) {
     const url = page.url();
 
     await submit.click();
-    await expect(submit.getByRole("status")).toBeVisible();
-    await expect(submit).toBeDisabled();
+    await expect(submit.locator('[data-slot="button-spinner"]')).toBeVisible();
+    await expect(submit).toHaveAttribute("aria-busy", "true");
     await expect(submit).toContainText("Submitting");
 
     const dialog = page.getByRole("dialog", { name: /submitted/ });

@@ -10,7 +10,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.auth import SignedInAt
-from parfocal_api.cases import CASE_SLIDE_ORDER, case_detail, keyring_of
+from parfocal_api.cases import CASE_SLIDE_ORDER, case_detail
 from parfocal_api.clinical_reports import (
     TEMPLATES,
     CaseReport,
@@ -29,7 +29,7 @@ from parfocal_api.clinical_reports import (
     user_id_of,
     writable,
 )
-from parfocal_api.context import CurrentPrincipal, TenantConnection
+from parfocal_api.context import CurrentPrincipal, TenantConnection, keyring_of
 from parfocal_api.evaluation_versions import ConfirmedWith
 from parfocal_api.my_work import ProjectRef
 from parfocal_api.notifications import member_of

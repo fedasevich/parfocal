@@ -79,7 +79,7 @@ function NewProjectForm({
           <Button onClick={onClose}>
             <Trans>Cancel</Trans>
           </Button>
-          <Button variant="primary" disabled={pending} onClick={submit}>
+          <Button variant="primary" busy={pending} onClick={submit}>
             <Trans>Create and upload</Trans>
           </Button>
         </>
@@ -211,7 +211,7 @@ function NewCaseForm({ project, pending = false, failure, onCreate, onClose }: N
           <Button onClick={onClose}>
             <Trans>Cancel</Trans>
           </Button>
-          <Button variant="primary" disabled={pending} onClick={submit}>
+          <Button variant="primary" busy={pending} onClick={submit}>
             <Trans>Create case</Trans>
           </Button>
         </>

@@ -163,6 +163,7 @@ function NoAccess() {
         projectName={project?.name ?? "this project"}
         ownerName={ownerName}
         asked={asked}
+        asking={ask.isPending}
         onAsk={() => {
           if (project === undefined) return;
           ask.mutate(

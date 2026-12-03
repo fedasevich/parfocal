@@ -21,6 +21,7 @@ import {
 import { Button } from "@parfocal/ui/components/button";
 import { Keycap } from "@parfocal/ui/components/keycap";
 import { Loader } from "@parfocal/ui/components/loader";
+import { useBusy } from "@parfocal/ui/hooks/use-busy";
 import { useQueries, useQueryClient } from "@tanstack/react-query";
 import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -97,10 +98,10 @@ import type { SaveState } from "../annotations/use-saved-annotations.ts";
 import { useBindings } from "../keys/personal-keys.ts";
 import type { Fired } from "../keys/registry.ts";
 import { useHotkeys } from "../keys/use-hotkeys.ts";
-import { ReasonModal } from "../screens/clinical-report/modals.tsx";
 import { usePeople } from "../screens/people.ts";
 import { okData } from "../screens/placeholder.tsx";
 import { useRefusals } from "../screens/refusals.ts";
+import { ReasonModal } from "../screens/small-modals.tsx";
 import { startNamedLogin } from "../session/sign-in-redirect.ts";
 import {
   currentPath,
@@ -263,23 +264,26 @@ export function AnnotateTaskPanel({
   );
 
   const resumedSignOff = useRef(false);
+  const [signingOff, runSignOff] = useBusy();
   const signOff = useCallback(
     () =>
-      void run(async () => {
-        try {
-          await signOffSlide(taskId, slideId);
-        } catch (error) {
-          if (!needsFreshSignIn(error) || resumedSignOff.current) throw error;
-          const path = currentPath();
-          rememberSigning(path);
-          await startNamedLogin({
-            returnTo: path,
-            loginHint: signedIn?.email ?? "",
-            reauth: true,
-          });
-        }
-      }),
-    [run, taskId, slideId, signedIn?.email],
+      void runSignOff(() =>
+        run(async () => {
+          try {
+            await signOffSlide(taskId, slideId);
+          } catch (error) {
+            if (!needsFreshSignIn(error) || resumedSignOff.current) throw error;
+            const path = currentPath();
+            rememberSigning(path);
+            await startNamedLogin({
+              returnTo: path,
+              loginHint: signedIn?.email ?? "",
+              reauth: true,
+            });
+          }
+        }),
+      ),
+    [run, runSignOff, taskId, slideId, signedIn?.email],
   );
   const resumeSignOff = useRef(signOff);
   resumeSignOff.current = signOff;
@@ -801,6 +805,7 @@ export function AnnotateTaskPanel({
                 checked: expert.checked_at !== null,
                 sub: expert.nothing_to_mark ? t`Nothing to mark` : t`Checked`,
               }))}
+              signingOff={signingOff}
               onSignOff={signOff}
             />
           ) : null}

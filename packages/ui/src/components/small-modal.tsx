@@ -188,16 +188,11 @@ function SmallModal({
                 <Button
                   ref={primaryRef}
                   variant="primary"
-                  disabled={off}
+                  disabled={primaryDisabled || blocked}
+                  busy={primaryBusy}
                   aria-describedby={describedBy}
                   onClick={onPrimary}
                 >
-                  {primaryBusy ? (
-                    <span
-                      aria-hidden="true"
-                      className="size-3 animate-spin rounded-full border-2 border-white/35 border-t-on-accent"
-                    />
-                  ) : null}
                   {primaryLabel}
                   <Keycap keys="↵" size="sm" />
                 </Button>

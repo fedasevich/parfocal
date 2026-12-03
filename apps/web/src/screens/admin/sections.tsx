@@ -81,6 +81,9 @@ export function ProjectsSection({ notify }: { notify: Notify }) {
   const queryClient = useQueryClient();
   const archive = useArchiveProject();
   const restore = useRestoreProject();
+  const changing = (project: Project) =>
+    (archive.isPending && archive.variables?.projectId === project.id) ||
+    (restore.isPending && restore.variables?.projectId === project.id);
   const changeArchive = (project: Project) => {
     (isArchived(project) ? restore : archive).mutate(
       { projectId: project.id },
@@ -204,8 +207,10 @@ export function ProjectsSection({ notify }: { notify: Notify }) {
                         size="sm"
                         aria-label={`${archiveActionLabel(project)} ${project.name}`}
                         disabled={
-                          !canChangeArchive(project) || archive.isPending || restore.isPending
+                          !canChangeArchive(project) ||
+                          ((archive.isPending || restore.isPending) && !changing(project))
                         }
+                        busy={changing(project)}
                         onClick={() => changeArchive(project)}
                       >
                         {archiveActionLabel(project)}

@@ -22,7 +22,6 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.audit import AuditAction, AuditTarget, actor_of, forget, record
 from parfocal_api.auth import AUTH_SCOPE
-from parfocal_api.cases import keyring_of
 from parfocal_api.context import (
     CurrentPrincipal,
     PlatformConnection,
@@ -30,6 +29,7 @@ from parfocal_api.context import (
     TenantConnection,
     UserConnection,
     engine_of,
+    keyring_of,
 )
 from parfocal_api.identifiers import load_keys, read_patient
 from parfocal_api.permissions import Permission, require

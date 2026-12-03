@@ -9,13 +9,13 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record
 from parfocal_api.audit_trail import keyring_of
-from parfocal_api.case_creation import privacy_of, require_owner
 from parfocal_api.context import CurrentPrincipal, Store, TenantConnection
 from parfocal_api.deidentified import case_pseudonym
 from parfocal_api.identifiers import TenantKeys, ensure_keys
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import MemberPrincipal, Principal, database_scope
 from parfocal_api.problems import BadRequestError, NotFoundError
+from parfocal_api.projects import privacy_of, require_owner
 from parfocal_api.slide_ingest import free_label, taken_labels
 from parfocal_api.tables import CaseSource, PrivacyMode, cases, projects, slides
 from parfocal_common.ingest import slide_prefix

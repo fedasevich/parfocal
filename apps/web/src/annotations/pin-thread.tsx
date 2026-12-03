@@ -144,6 +144,7 @@ export function PinThread({
         onSend={send}
         busy={replying.isPending}
         failed={failed}
+        toggling={resolving.isPending || reopening.isPending}
         onToggleResolved={() => {
           if (resolved) reopening.mutate();
           else resolving.mutate();

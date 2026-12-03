@@ -144,14 +144,24 @@ export function PrepareParticipant() {
           onChange={(event) => setCode(event.target.value)}
           placeholder={t`P-ABCD`}
         />
-        <Button variant="primary" disabled={!valid || busy} onClick={onPrepare}>
+        <Button
+          variant="primary"
+          disabled={!valid || (busy && !prepare.isPending)}
+          busy={prepare.isPending}
+          onClick={onPrepare}
+        >
           <Trans>Prepare the participant</Trans>
         </Button>
-        <Button disabled={busy} onClick={onLink}>
+        <Button disabled={busy && !linking.isPending} busy={linking.isPending} onClick={onLink}>
           <Trans>Make a join link</Trans>
         </Button>
         <span className="grow" />
-        <Button variant="destructive" disabled={!valid || busy} onClick={onRemove}>
+        <Button
+          variant="destructive"
+          disabled={!valid || (busy && !remove.isPending)}
+          busy={remove.isPending}
+          onClick={onRemove}
+        >
           <Trans>Remove the project</Trans>
         </Button>
       </div>
@@ -205,7 +215,7 @@ export function PrepareParticipant() {
           </span>
           <Button
             size="sm"
-            disabled={switching.isPending}
+            busy={switching.isPending}
             onClick={() => switching.mutate({ data: { tenant_id: prepared.workspace_id } })}
           >
             <Trans>Switch to {prepared.workspace_name}</Trans>

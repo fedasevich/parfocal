@@ -5,23 +5,25 @@ import { SmallModal } from "@parfocal/ui/components/small-modal";
 import { Textarea } from "@parfocal/ui/components/textarea";
 import { TokenField } from "@parfocal/ui/components/token-field";
 import { useState } from "react";
-import { closeOn } from "../clinical-report/modals.tsx";
 import { andJoin } from "../format.ts";
 import { FieldNote } from "../new-task/parts.tsx";
 import { toPersonInfo } from "../people.ts";
 import { okData } from "../placeholder.tsx";
+import { closeOn } from "../small-modals.tsx";
 
 export function SendToAdjudicatorModal({
   labels,
   taskCode,
   excluded,
   onClose,
+  sending = false,
   onSend,
 }: {
   labels: string[];
   taskCode: string;
   excluded: string[];
   onClose: () => void;
+  sending?: boolean;
   onSend: (adjudicatorId: string, note: string | null) => void;
 }) {
   const { t } = useLingui();
@@ -53,6 +55,7 @@ export function SendToAdjudicatorModal({
       subtitle={`${andJoin(labels)} · ${taskCode}`}
       hint={picked === null ? t`Pick who decides.` : t`They see it in My work.`}
       primaryLabel={t`Send ${count} object${count === 1 ? "" : "s"}`}
+      primaryBusy={sending}
       onPrimary={() => {
         setTried(true);
         if (picked === null) {
