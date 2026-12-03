@@ -2,6 +2,26 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.98.0 (2026-12-03)
+
+### Features
+
+- ADAPT-019: Remove patients and the clinical note from the API
+
+### Docs
+
+- PILOT-010: Log Carbon's design for decision 197 B
+- ADAPT-020: Log the v0.97.0 deploy
+- PILOT-010: Log that Submit should enable from the optimistic state
+- ADAPT-019: Log and tick after merge
+- ADAPT-019: Log the owner's yes for revision 0169
+
+### Other
+
+- ADAPT-019: Checkpoint, generated files and tests are left
+- ADAPT-019: Checkpoint, API tests and verification are left
+- ADAPT-019: Checkpoint, verify-changed and the db suites are left
+
 ## v0.97.0 (2026-12-03)
 
 ### Features
