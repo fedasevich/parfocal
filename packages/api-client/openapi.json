@@ -75542,8 +75542,14 @@
             "$ref": "#/components/schemas/ProjectName"
           },
           "colour": {
-            "$ref": "#/components/schemas/parfocal_api__projects__Colour",
-            "default": 0
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/parfocal_api__projects__Colour"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "privacy_mode": {
             "$ref": "#/components/schemas/PrivacyMode",

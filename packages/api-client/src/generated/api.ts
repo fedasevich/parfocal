@@ -5819,7 +5819,7 @@ export interface ProjectDeletion {
 
 export interface ProjectDraft {
   name: ProjectName;
-  colour?: ParfocalApiProjectsColour;
+  colour?: ParfocalApiProjectsColour | null;
   privacy_mode?: PrivacyMode;
   template?: AnalysisTemplate;
   taxonomy?: TaxonomyTemplate | null;

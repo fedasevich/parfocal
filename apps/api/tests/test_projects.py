@@ -6,6 +6,7 @@ from db_support import ApiAs
 from workspace_support import Workspace, give_security_contact, make_workspace, owner
 
 from parfocal_api.principals import MemberPrincipal
+from parfocal_api.projects import colour_of
 from parfocal_api.tables import Role
 
 pytestmark = pytest.mark.db
@@ -52,7 +53,7 @@ def test_a_researcher_creates_a_project_and_owns_it(api: ApiAs, database: str) -
     assert {key: project[key] for key in ("code", "number", "colour", "privacy_mode")} == {
         "code": "P01",
         "number": 1,
-        "colour": 0,
+        "colour": colour_of("Sentinel node eval v2"),
         "privacy_mode": "de-identified",
     }
     assert (project["template"], project["archived_at"], project["my_role"]) == (
@@ -119,6 +120,33 @@ def test_an_owner_changes_the_project_and_each_change_is_audited(api: ApiAs, dat
         "AND action = 'project.changed'",
     )
     assert details == [('{"fields":["colour","name","template"]}',)]
+
+
+def test_a_project_takes_its_colour_from_its_name_and_keeps_it_on_rename(
+    api: ApiAs, database: str
+) -> None:
+    people = team(database).people
+    names = ["Breast surgery sentinel node", "Scanner format comparison", "Prostate grading"]
+    colours = [made(api, people["owner"], name=name)["colour"] for name in names]
+    assert colours == [colour_of(name) for name in names]
+    assert len(set(colours)) > 1
+    project = made(api, people["owner"], name="Lung cohort")
+    renamed = api(people["owner"]).patch(
+        f"{PROJECTS}/{project['id']}", json={"name": "Kidney cohort"}
+    )
+    assert renamed.json()["colour"] == colour_of("Lung cohort")
+
+
+def test_the_migration_hash_matches_the_api_hash(database: str) -> None:
+    names = ["Breast surgery sentinel node", " Scanner Format comparison ", "Lung cohort"]
+    rows = owner(
+        database,
+        "SELECT get_byte(sha256(convert_to(lower(btrim(n)), 'UTF8')), 0) % 12 FROM unnest("
+        + "ARRAY["
+        + ", ".join(f"'{name}'" for name in names)
+        + "]) AS n",
+    )
+    assert [row[0] for row in rows] == [colour_of(name) for name in names]
 
 
 @pytest.mark.parametrize(

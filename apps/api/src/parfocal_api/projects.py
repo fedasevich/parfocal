@@ -1,3 +1,4 @@
+import hashlib
 import uuid
 from datetime import datetime
 from typing import Annotated, Any
@@ -38,13 +39,20 @@ type ProjectName = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)
 ]
 type Colour = Annotated[int, Field(ge=0, le=11)]
+PALETTE_SIZE = 12
+
+
+def colour_of(name: str) -> int:
+    return hashlib.sha256(name.strip().lower().encode()).digest()[0] % PALETTE_SIZE
+
+
 type MatchIou = Annotated[float, Field(gt=0, le=1)]
 type MatchDistance = Annotated[float, Field(gt=0, le=50)]
 
 
 class ProjectDraft(BaseModel):
     name: ProjectName
-    colour: Colour = 0
+    colour: Colour | None = None
     privacy_mode: PrivacyMode = PrivacyMode.DE_IDENTIFIED
     template: AnalysisTemplate = AnalysisTemplate.NONE
     taxonomy: TaxonomyTemplate | None = None
@@ -361,7 +369,8 @@ async def create_project(
                 tenant_id=principal.tenant_id,
                 number=number.scalar_subquery(),
                 created_by_user_id=principal.user_id,
-                **draft.model_dump(exclude={"taxonomy"}),
+                **draft.model_dump(exclude={"taxonomy", "colour"}),
+                colour=colour_of(draft.name) if draft.colour is None else draft.colour,
             )
             .returning(projects.c.id, projects.c.number)
         )
