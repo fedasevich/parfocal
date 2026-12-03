@@ -89,9 +89,9 @@ test("new project and both new case drawers open over the project", async ({ pag
   await page.goto("/projects/new");
   await expect(page.getByRole("dialog", { name: "New project" })).toContainText("P12 when created");
   await page.goto(`/projects/${p07}/cases/new`);
-  await expect(page.getByTestId("case-patient")).toContainText("Off in a de-identified project");
+  await expect(page.getByRole("dialog", { name: "New case" })).toBeVisible();
   await page.goto(`/projects/${p03}/cases/new`);
-  await expect(page.getByTestId("case-patient")).toContainText("This is a clinical project");
+  await expect(page.getByRole("dialog", { name: "New case" })).toBeVisible();
   expect(errors).toEqual([]);
 });
 

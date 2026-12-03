@@ -17,9 +17,7 @@ function watchErrors(page: Page) {
   return errors;
 }
 
-test("a clinical project and a case with fake patient fields are created through the fake API", async ({
-  page,
-}) => {
+test("a clinical project and a case are created through the fake API", async ({ page }) => {
   const errors = watchErrors(page);
   const bodies: Record<string, unknown>[] = [];
   page.on("request", (request) => {
@@ -55,11 +53,9 @@ test("a clinical project and a case with fake patient fields are created through
 
   await page.getByRole("button", { name: "New case" }).click();
   const caseDrawer = page.getByRole("dialog", { name: "New case" });
-  await expect(caseDrawer.getByTestId("case-patient")).toContainText("This is a clinical project");
+  await expect(caseDrawer.getByTestId("case-patient")).toHaveCount(0);
   await caseDrawer.getByLabel("Case ID").fill("S26-90001");
   await caseDrawer.getByLabel("Specimen").fill("Fake lymph node, left");
-  await caseDrawer.getByLabel("Name").fill("Fake Patient One");
-  await caseDrawer.getByLabel("Birth number").fill("FAKE-0001");
   await caseDrawer.getByRole("button", { name: "Create case" }).click();
 
   await expect(caseDrawer).toBeHidden();
@@ -71,12 +67,11 @@ test("a clinical project and a case with fake patient fields are created through
     project_id: created,
     label: "S26-90001",
     specimens: [{ letter: "A", type: "Fake lymph node, left" }],
-    patient: { name: "Fake Patient One", mrn: "FAKE-0001" },
   });
   expect(errors).toEqual([]);
 });
 
-test("a case in a de-identified project is created without patient fields", async ({ page }) => {
+test("a case in a de-identified project is created", async ({ page }) => {
   const errors = watchErrors(page);
   const bodies: Record<string, unknown>[] = [];
   page.on("request", (request) => {
@@ -87,8 +82,7 @@ test("a case in a de-identified project is created without patient fields", asyn
 
   await page.goto(`/projects/${p07}/cases/new`);
   const drawer = page.getByRole("dialog", { name: "New case" });
-  await expect(drawer.getByTestId("case-patient")).toContainText("Off in a de-identified project");
-  await expect(drawer.getByTestId("case-patient").getByRole("textbox")).toHaveCount(0);
+  await expect(drawer.getByTestId("case-patient")).toHaveCount(0);
   await drawer.getByRole("button", { name: "Create case" }).click();
   await expect(drawer).toContainText("Give the case an ID.");
 

@@ -14,7 +14,6 @@ export const phiSelector = [
   "[role='menu']",
   "[role='status']",
   "[role='alert']",
-  "[data-testid='patient-banner']",
   "[data-testid='slide-row']",
   "[data-slot='slide-row']",
   "[data-slot='gallery-tile']",

@@ -40,7 +40,7 @@ export type SearchPageScope = (typeof searchScopes)[number]["value"];
 
 export const hitGroups = [
   { title: "Projects", kinds: ["project"] },
-  { title: "Cases", kinds: ["case", "patient-case"] },
+  { title: "Cases", kinds: ["case"] },
   { title: "Slides", kinds: ["slide"] },
   { title: "Object IDs", kinds: ["object"] },
   { title: "People", kinds: ["person"] },

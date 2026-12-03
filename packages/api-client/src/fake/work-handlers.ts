@@ -545,11 +545,10 @@ const pathOf = (hit: SearchHit): string =>
 
 const scopeKinds: Record<string, SearchHit["kind"][]> = {
   projects: ["project"],
-  cases: ["case", "patient-case"],
+  cases: ["case"],
   slides: ["slide"],
   objects: ["object"],
   people: ["person"],
-  patients: ["patient-case"],
 };
 
 const objectToken = /^(?:T\d+[·.-])?[TCRZMAN]\d+[a-z]*[+⁺]?$/i;

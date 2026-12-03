@@ -28,7 +28,7 @@ const screens = [
   {
     name: "settings",
     path: "/settings/display",
-    english: ["Slide brightness", "Density", "Patient names", "Magnification label"],
+    english: ["Slide brightness", "Density", "Magnification label"],
   },
   {
     name: "admin",

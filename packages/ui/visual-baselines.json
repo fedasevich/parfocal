@@ -2051,26 +2051,6 @@
       "bytes": 41915
     },
     {
-      "file": "components-new-project-and-case--new-case-clinical--dark--comfortable.png",
-      "sha256": "f0831f3fc35f6a20ace70271b5078b57adf5764f20ac72ebb11b042ee575c48a",
-      "bytes": 62934
-    },
-    {
-      "file": "components-new-project-and-case--new-case-clinical--dark--compact.png",
-      "sha256": "98da8c6bc8477ab95f459706e0850671272fb75561c5a056c448646e02eaa8b1",
-      "bytes": 62788
-    },
-    {
-      "file": "components-new-project-and-case--new-case-clinical--light--comfortable.png",
-      "sha256": "00acaa9a387daa18b3d7a65a75b1b8cf919cfc49f50e6a7208c77c0e1d224e16",
-      "bytes": 64419
-    },
-    {
-      "file": "components-new-project-and-case--new-case-clinical--light--compact.png",
-      "sha256": "dc916766c59d41382938d9d572ee75059053598b403fa067da42cb614abc1b62",
-      "bytes": 64289
-    },
-    {
       "file": "components-new-project-and-case--new-case-deidentified--dark--comfortable.png",
       "sha256": "5272709026767a78ee338bc1b31629be576c7b82df6a5f39df2b0cb1fef488fb",
       "bytes": 59380
@@ -2729,16 +2709,6 @@
       "file": "components-review--yes-no-large--light--comfortable.png",
       "sha256": "bf3ed7d27ccdd32c2959e18684206e9de0b1614450f17c79834571df781f9769",
       "bytes": 13527
-    },
-    {
-      "file": "components-review-popovers--case-details-clinical--dark--comfortable.png",
-      "sha256": "cd2cbf529d17628e8bcc9c4a0b584b3ea3d61e07d74439e1392da00625eb935c",
-      "bytes": 30408
-    },
-    {
-      "file": "components-review-popovers--case-details-clinical--light--comfortable.png",
-      "sha256": "9dfdc10a47e408e160dc328d2efcfa9b1dc031e72ee25259e856484419ff9756",
-      "bytes": 33150
     },
     {
       "file": "components-review-popovers--case-details-missing--dark--comfortable.png",

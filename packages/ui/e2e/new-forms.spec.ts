@@ -52,11 +52,10 @@ test("New project in clinical mode with the cell review template and a picked cl
   });
 });
 
-test("New case in a de-identified project has no patient fields", async ({ page }) => {
+test("New case has no patient fields", async ({ page }) => {
   await page.goto(story("components-new-project-and-case--new-case-deidentified"));
-  const patient = page.getByTestId("case-patient");
-  await expect(patient).toContainText("Off in a de-identified project");
-  await expect(patient.getByRole("textbox")).toHaveCount(0);
+  await expect(page.getByTestId("case-patient")).toHaveCount(0);
+  await expect(page.getByLabel("Birth number")).toHaveCount(0);
   await page.getByRole("button", { name: "Create case" }).click();
   await expect(page.getByText("Give the case an ID.")).toBeVisible();
   await page.getByLabel("Case ID").fill("S26-04830");
@@ -65,28 +64,6 @@ test("New case in a de-identified project has no patient fields", async ({ page 
   expect(await submitted(page)).toEqual({
     label: "S26-04830",
     specimen: "Sentinel lymph node, left",
-    patient: null,
     requestedBy: "",
-  });
-});
-
-test("New case in a clinical project shows optional patient fields", async ({ page }) => {
-  await page.goto(story("components-new-project-and-case--new-case-clinical"));
-  const patient = page.getByTestId("case-patient");
-  await expect(patient).toContainText("optional");
-  await expect(patient).toContainText("This is a clinical project");
-  await page.getByLabel("Case ID").fill("S26-04831");
-  await page.getByRole("button", { name: "Create case" }).click();
-  expect((await submitted(page)).patient).toBeNull();
-
-  await patient.getByLabel("Birth number").fill("FAKE-0001");
-  await page.getByRole("button", { name: "Create case" }).click();
-  await expect(patient).toContainText("Add the patient's name, or clear the birth number.");
-
-  await patient.getByLabel("Name").fill("Fake Patient One");
-  await page.getByRole("button", { name: "Create case" }).click();
-  expect((await submitted(page)).patient).toEqual({
-    name: "Fake Patient One",
-    birthNumber: "FAKE-0001",
   });
 });

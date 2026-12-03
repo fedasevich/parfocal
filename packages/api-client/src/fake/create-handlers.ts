@@ -119,9 +119,6 @@ export const createdRecordHandlers = (): RequestHandler[] => [
     const draft = (await request.json()) as CaseDraft;
     const project = projects.find((candidate) => candidate.id === draft.project_id);
     if (project === undefined) return problem(404, "Project not found", "not-found");
-    if (draft.patient && project.privacy !== "clinical") {
-      return problem(422, "Patient fields are only for clinical projects", "patient-not-allowed");
-    }
     if (cases.some((item) => item.project === project.code && item.label === draft.label)) {
       return problem(409, "A case with this ID already exists", "case-exists");
     }

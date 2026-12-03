@@ -28,14 +28,11 @@ test("slide brightness is remembered on this device at once", async ({ page }) =
     .toBe("90");
 });
 
-test("patient names, lengths and the magnification label are saved and kept", async ({ page }) => {
+test("lengths and the magnification label are saved and kept", async ({ page }) => {
   await page.goto("/settings/display");
-  await pick(page, "Patient names", "Initials only").click();
   await pick(page, "Lengths", "Always µm").click();
   await pick(page, "Magnification label", "µm per pixel").click();
-  await expect(pick(page, "Patient names", "Initials only")).toBeChecked();
   await page.reload();
-  await expect(pick(page, "Patient names", "Initials only")).toBeChecked();
   await expect(pick(page, "Lengths", "Always µm")).toBeChecked();
   await expect(pick(page, "Magnification label", "µm per pixel")).toBeChecked();
 });

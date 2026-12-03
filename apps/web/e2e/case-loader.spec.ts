@@ -20,7 +20,7 @@ async function expectFitted(page: Page) {
   await expect(stage.locator("canvas")).toHaveCount(1);
 }
 
-test("a slide row on the project page opens the slide fitted with its case loaded and no patient in a research project", async ({
+test("a slide row on the project page opens the slide fitted with its case loaded", async ({
   page,
 }) => {
   await page.goto(`/projects/${p07}?tab=slides`);
@@ -30,7 +30,6 @@ test("a slide row on the project page opens the slide fitted with its case loade
   const header = page.getByTestId("case-header");
   await expect(header).toContainText("tumor_044");
   await expect(header).toContainText("result set");
-  await expect(page.getByTestId("patient-banner")).toHaveCount(0);
 });
 
 test("the Open button of a slide in My work opens the slide fitted", async ({ page }) => {
@@ -43,12 +42,4 @@ test("the Open button of a slide in My work opens the slide fitted", async ({ pa
   await expect(page).toHaveURL(/\/projects\/[0-9a-f-]+\/slides\/[0-9a-f-]+(\?|$)/);
   await expectFitted(page);
   await expect(page.getByTestId("case-header")).toContainText("tumor_044");
-});
-
-test("a slide of a case in a clinical project shows its patient", async ({ page }) => {
-  await page.goto(`/projects/${p03}?tab=slides`);
-  await page.getByTestId("slide-row").first().click();
-  await expectFitted(page);
-  await expect(page.getByTestId("case-header")).toBeVisible();
-  await expect(page.getByTestId("patient-banner")).toBeVisible();
 });

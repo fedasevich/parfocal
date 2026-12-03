@@ -68,8 +68,8 @@ test.use({ actionTimeout: 20_000 });
 expect.configure({ timeout: 20_000 });
 
 const modes = [
-  { name: "de-identified", project: deidentified, label: "S26-91001", owner: "DH", patient: false },
-  { name: "clinical", project: clinical, label: "S26-91002", owner: "LM", patient: true },
+  { name: "de-identified", project: deidentified, label: "S26-91001", owner: "DH" },
+  { name: "clinical", project: clinical, label: "S26-91002", owner: "LM" },
 ] as const;
 
 for (const mode of modes) {
@@ -86,15 +86,8 @@ for (const mode of modes) {
 
     await page.goto(`/projects/${mode.project}/cases/new?as=${mode.owner}`);
     const drawer = page.getByRole("dialog", { name: "New case" });
-    await expect(drawer.getByTestId("case-patient").getByRole("textbox")).toHaveCount(
-      mode.patient ? 2 : 0,
-    );
     await drawer.getByLabel("Case ID").fill(mode.label);
     await drawer.getByLabel("Specimen").fill("Fake lymph node");
-    if (mode.patient) {
-      await drawer.getByLabel("Name").fill("Fake Patient Two");
-      await drawer.getByLabel("Birth number").fill("FAKE-0002");
-    }
     const response = page.waitForResponse(
       (candidate) =>
         candidate.url().endsWith("/api/cases") && candidate.request().method() === "POST",
@@ -102,7 +95,7 @@ for (const mode of modes) {
     await drawer.getByRole("button", { name: "Create case" }).click();
     const caseId = ((await (await response).json()) as { id: string }).id;
     await expect(drawer).toBeHidden();
-    expect(bodies[0]?.patient !== undefined).toBe(mode.patient);
+    expect(bodies[0]).not.toHaveProperty("patient");
 
     await page.evaluate((viewer) => {
       const url = new URL(window.location.href);

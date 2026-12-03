@@ -28,7 +28,7 @@ const uploadNotes = {
   sourceoff: "Issue · source offline mid-upload",
 } as const;
 
-export function projectPrototypeLinks(projectId: string, clinicalProjectId: string | undefined) {
+export function projectPrototypeLinks(projectId: string) {
   return [
     ...mockScenes.project.map((scene) => ({
       key: `project-${scene}`,
@@ -54,18 +54,9 @@ export function projectPrototypeLinks(projectId: string, clinicalProjectId: stri
     },
     {
       key: "newcase-case",
-      label: "New case · de-identified",
-      note: "A case ID and specimen only, patient fields switched off",
+      label: "New case",
+      note: "A case ID and specimen only",
       link: linkOptions({ to: "/projects/$projectId/cases/new", params: { projectId } }),
-    },
-    {
-      key: "newcase-casec",
-      label: "New case · clinical",
-      note: "Patient fields shown and optional",
-      link: linkOptions({
-        to: "/projects/$projectId/cases/new",
-        params: { projectId: clinicalProjectId ?? projectId },
-      }),
     },
     ...mockScenes.upload.map((scene) => ({
       key: `upload-${scene}`,

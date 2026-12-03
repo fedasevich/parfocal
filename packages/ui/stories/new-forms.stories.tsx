@@ -74,7 +74,3 @@ export const NewProject: Story = {
 export const NewCaseDeidentified: Story = {
   render: () => <CaseHarness privacy="de-identified" />,
 };
-
-export const NewCaseClinical: Story = {
-  render: () => <CaseHarness privacy="clinical" />,
-};

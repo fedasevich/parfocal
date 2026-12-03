@@ -73,7 +73,6 @@ test("slides, images, patient details and typed text are all areas to blur", () 
     "img",
     "video",
     "[data-phi]",
-    "[data-testid='patient-banner']",
     "[data-testid='slide-row']",
     "nav[aria-label='breadcrumb']",
     "tbody",

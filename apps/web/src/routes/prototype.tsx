@@ -136,10 +136,7 @@ function PrototypeIndex() {
             </Entry>
           ))}
         {project &&
-          projectPrototypeLinks(
-            project.id,
-            body?.projects.find((item) => item.privacy_mode === "clinical")?.id,
-          ).map(({ key, label, note, link }) => (
+          projectPrototypeLinks(project.id).map(({ key, label, note, link }) => (
             <Entry key={key} note={note}>
               <Link {...link}>{label}</Link>
             </Entry>
