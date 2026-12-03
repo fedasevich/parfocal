@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-03
 
+- PILOT-010 Owner 2026-12-03: the study console should let the owner delete a participant's recordings so they don't take that much space (screenshot of the participant list with Replay buttons).
 - ADAPT-017 Owner 2026-12-03: "Yes, build ADAPT-017", in answer to whether ADAPT-017 should drop the clinical report tables on production. This is the ADR 0151 yes for its data-dropping revision.
 - FOUND-070 Lead 2026-12-03: deployed v0.94.2 (CI fixes and dependency overrides) to app.parfocal.eu. Cost TODO. Night run ended at 07:00 with no agent running.
 - FOUND-070 Lead 2026-12-03: merged CI fixes for main. Dependency scan: pnpm overrides lift cross-spawn to 7.1.2, glob to 14.0.7, minimatch to 11.0.10 and ws to 8.23.1. The admin onboarding spec checks aria-busy instead of disabled after PROTO-259, the prototype index count is 233 after ADAPT-016 and ADAPT-018, the guided review spec zooms in polled steps before panning (CI-only flake, not reproduced), and the Team page skeleton gets the search and chip rows PROTO-258 added. Two report layout tests that read the deleted clinical-report.tsx are dropped. Left: UI kit visual baselines for the busy button, how-a-review-works, flow-map-lanes and the ADAPT-018 stories need a retake with the R2 key.
