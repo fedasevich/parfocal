@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-03
 
+- ADAPT-015 merged: the app tour, flow map, prototype index, Storybook and walkthrough script drop the clinical lane, with the five guide specs passing.
 - PROTO-260 v0.92.0 deployed 2026-12-03 with PROTO-259 (button spinners) and PROTO-260 (optimistic decisions). Cost TODO.
 - ADAPT-015 Merged main, e2e app-tour, flow-map, walkthrough-links, issue-states and full-viewer pass (full-viewer link count 31 to 30), verify-changed OK. Not ticked.
 - PROTO-260 merged: decisions and cell retypes write into the query cache at once, save in order in the background, roll back a failed save with Try again, and a browser spec with a 2 s delayed PUT covers success, failure and retype.

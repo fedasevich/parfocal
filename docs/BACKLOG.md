@@ -6312,7 +6312,7 @@ Since [ADR 0450](adr/0450-cases-become-plain-folders-and-everything-clinical-is-
   Depends on ADAPT-012.
   Size: S.
 
-- [ ] ADAPT-015 · Guides and maps drop the clinical lane
+- [x] ADAPT-015 · Guides and maps drop the clinical lane
   The app tour, the flow map, the in-app walkthrough, the prototype index and the deployed walkthrough script need a clinical project with a case and show nothing without one. Remove the report and co-sign steps of the tour chapter "Cases and reports" (`apps/web/src/app-tour/tour-chapters.ts`, with the report cases that `caseHit` in `tour-routes.ts` looks up), the clinical lane of the flow map (`flow-map/review-flow.ts` boxes `ccase` to `signed`, with `geometry.ts`, `targets.ts`, `built-screens.ts` and `issue-states.ts`), the chapter "Clinical report" in `flow-map/walkthrough.ts`, the "Full viewer · a clinical case" links in `routes/prototype.tsx` and `screens/viewer/prototype-scenes.ts`, the clinical lane of the flow map story in `packages/ui/stories/fixtures.ts`, and the report and co-sign steps of `scripts/walkthrough/chapters/09-cases.toml`. `useScenarioIds` in `flow-map/hooks.ts` must return a project, task and slide from any project. The New case step and the words about cases stay until ADAPT-033.
   Done when `app-tour.spec.ts`, `flow-map.spec.ts`, `walkthrough-links.spec.ts` and `scripts/test_walkthrough.py` pass, a new unit test shows `useScenarioIds` answering on fake data with no clinical project, and no guide step links to a report or co-sign route.
   Depends on ADAPT-012.
