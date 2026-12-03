@@ -1,7 +1,7 @@
 # 0309. The clinical note returns, sealed
 
 - Date: 2026-11-14
-- Status: Accepted
+- Status: Superseded by 0450
 - Deciders: owner, agent
 - Backlog: CASES-026
 

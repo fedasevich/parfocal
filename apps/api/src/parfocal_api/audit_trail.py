@@ -29,10 +29,7 @@ from parfocal_api.principals import database_scope
 from parfocal_api.tables import (
     audit_events,
     audit_people,
-    cases,
     memberships,
-    patients,
-    slides,
     users,
 )
 from parfocal_common.db import CURRENT_TENANT
@@ -46,7 +43,6 @@ router = APIRouter(prefix="/api/tenant", tags=["audit"])
 
 class AuditFilters(BaseModel):
     person: uuid.UUID | None = None
-    patient_id: uuid.UUID | None = None
     case_id: uuid.UUID | None = None
     project_id: uuid.UUID | None = None
     target_type: AuditTarget | None = None
@@ -59,7 +55,6 @@ class AuditFilters(BaseModel):
 
 def audit_filters(
     person: uuid.UUID | None = None,
-    patient_id: uuid.UUID | None = None,
     case_id: uuid.UUID | None = None,
     project_id: uuid.UUID | None = None,
     target_type: AuditTarget | None = None,
@@ -71,7 +66,6 @@ def audit_filters(
 ) -> AuditFilters:
     return AuditFilters(
         person=person,
-        patient_id=patient_id,
         case_id=case_id,
         project_id=project_id,
         target_type=target_type,
@@ -199,33 +193,6 @@ async def filtered(connection: AsyncConnection, filters: AuditFilters) -> Select
                 and_(
                     audit_events.c.target_type == AuditTarget.PERSON,
                     audit_events.c.target_id == pseudonym,
-                ),
-            )
-        )
-    if filters.patient_id is not None:
-        project = await connection.scalar(
-            select(patients.c.project_id).where(patients.c.id == filters.patient_id)
-        )
-        their_cases = select(cases.c.id).where(cases.c.patient_id == filters.patient_id)
-        statement = statement.where(
-            or_(
-                and_(
-                    audit_events.c.target_type == AuditTarget.CASE,
-                    audit_events.c.target_id.in_(their_cases),
-                ),
-                and_(
-                    audit_events.c.target_type == AuditTarget.SLIDE,
-                    audit_events.c.action.in_(
-                        [AuditAction.SLIDE_RESTRICTED_IMAGE_VIEWED, AuditAction.SLIDE_OPENED]
-                    ),
-                    audit_events.c.target_id.in_(
-                        select(slides.c.id).where(slides.c.case_id.in_(their_cases))
-                    ),
-                ),
-                and_(
-                    audit_events.c.target_type == AuditTarget.PROJECT,
-                    audit_events.c.target_id == project,
-                    audit_events.c.action == AuditAction.PROJECT_EMERGENCY_ACCESS,
                 ),
             )
         )

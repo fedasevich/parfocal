@@ -1,8 +1,8 @@
 import uuid
-from datetime import date, datetime
+from datetime import datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Header, Request, Response
+from fastapi import APIRouter, Header, Response
 from pydantic import AfterValidator, BaseModel, Field, StringConstraints, model_validator
 from sqlalchemy import exists, func, insert, select
 from sqlalchemy.dialects.postgresql import insert as upsert
@@ -10,27 +10,17 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record
 from parfocal_api.cases import CaseDetail, case_detail
-from parfocal_api.context import CurrentPrincipal, TenantConnection, keyring_of
-from parfocal_api.identifiers import (
-    PatientIdentity,
-    TenantKeys,
-    add_patient,
-    ensure_keys,
-    find_patients,
-)
+from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import MemberPrincipal, Principal
-from parfocal_api.problems import BadRequestError, ConflictError, ForbiddenError, NotFoundError
+from parfocal_api.problems import ConflictError, ForbiddenError
 from parfocal_api.projects import privacy_of, require_owner
 from parfocal_api.tables import (
     CaseSource,
     Laterality,
-    PrivacyMode,
-    Sex,
     blocks,
     case_requests,
     cases,
-    patients,
     specimens,
 )
 from parfocal_common.object_ids import LOOSE_FOLDER
@@ -40,16 +30,6 @@ type Text200 = Annotated[
 ]
 type Stain = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60)]
 type Letter = Annotated[str, StringConstraints(pattern=r"^[A-Z]{1,2}$")]
-
-
-class NewPatient(BaseModel):
-    name: Text200
-    mrn: (
-        Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=40)] | None
-    ) = None
-    birth_date: date | None = None
-    sex: Sex = Sex.UNKNOWN
-    age_years: Annotated[int, Field(ge=0, le=150)] | None = None
 
 
 class BlockDraft(BaseModel):
@@ -90,34 +70,20 @@ class CaseDraft(BaseModel):
         StringConstraints(strip_whitespace=True, min_length=1, max_length=100),
         AfterValidator(not_the_loose_case),
     ]
-    patient_id: uuid.UUID | None = None
-    patient: NewPatient | None = None
     requested_by: Text200 | None = None
     specimens: Annotated[list[SpecimenDraft], Field(max_length=26)] = []
 
     @model_validator(mode="after")
-    def one_patient(self) -> CaseDraft:
-        if self.patient_id is not None and self.patient is not None:
-            raise ValueError("Give patient_id or patient, not both")
+    def unique_specimens(self) -> CaseDraft:
         letters = [specimen.letter for specimen in self.specimens]
         if len(letters) != len(set(letters)):
             raise ValueError("Specimen letters must be unique within a case")
         return self
 
 
-class PatientExistsError(ConflictError):
-    code = "patient-exists"
-    title = "A patient with this MRN already exists. Create the case for that patient"
-
-
 class CaseLabelTakenError(ConflictError):
     code = "case-label-taken"
     title = "This case ID is already used in this project"
-
-
-class DeIdentifiedProjectError(BadRequestError):
-    code = "de-identified-project"
-    title = "A de-identified project holds no patient data"
 
 
 class OnlyMembersCreateError(ForbiddenError):
@@ -150,39 +116,6 @@ async def existing_case(
             case_requests.c.request_key == key,
         )
     )
-
-
-async def patient_for(
-    connection: AsyncConnection, keys: TenantKeys, draft: CaseDraft
-) -> uuid.UUID | None:
-    if draft.patient_id is None and draft.patient is None:
-        return None
-    if draft.patient_id is not None:
-        found = await connection.scalar(
-            select(
-                exists().where(
-                    patients.c.id == draft.patient_id,
-                    patients.c.project_id == draft.project_id,
-                    patients.c.deleted_at.is_(None),
-                )
-            )
-        )
-        if not found:
-            raise NotFoundError("Patient not found")
-        return draft.patient_id
-    assert draft.patient is not None
-    new = draft.patient
-    if new.mrn is not None and await find_patients(connection, keys, draft.project_id, mrn=new.mrn):
-        raise PatientExistsError
-    patient_id = await add_patient(
-        connection, keys, draft.project_id, PatientIdentity(new.name, new.mrn, new.birth_date)
-    )
-    await connection.execute(
-        patients.update()
-        .where(patients.c.id == patient_id)
-        .values(sex=new.sex, age_years=new.age_years)
-    )
-    return patient_id
 
 
 async def label_for(connection: AsyncConnection, draft: CaseDraft) -> str:
@@ -229,7 +162,6 @@ router = APIRouter(prefix="/api/cases", tags=["cases"])
 )
 async def create_case(
     draft: CaseDraft,
-    request: Request,
     response: Response,
     principal: CurrentPrincipal,
     connection: TenantConnection,
@@ -237,27 +169,18 @@ async def create_case(
 ) -> CaseDetail:
     creator = creator_of(principal)
     tenant_id = creator.tenant_id
-    keyring = keyring_of(request)
     repeated = await existing_case(connection, creator, idempotency_key)
     if repeated is not None:
         response.status_code = 200
-        return await case_detail(connection, keyring, principal, repeated, patient_viewed=False)
+        return await case_detail(connection, principal, repeated)
     mode = await privacy_of(connection, draft.project_id)
     await require_owner(connection, principal, draft.project_id)
-    with_patient = draft.patient_id is not None or draft.patient is not None
-    if with_patient and mode is PrivacyMode.DE_IDENTIFIED:
-        raise DeIdentifiedProjectError
-    patient_id = None
-    if with_patient:
-        keys = await ensure_keys(connection, keyring, tenant_id)
-        patient_id = await patient_for(connection, keys, draft)
     case_id = uuid.uuid4()
     await connection.execute(
         insert(cases).values(
             id=case_id,
             tenant_id=tenant_id,
             project_id=draft.project_id,
-            patient_id=patient_id,
             label=await label_for(connection, draft),
             source=CaseSource.MANUAL,
             created_by_user_id=creator.user_id,
@@ -284,8 +207,7 @@ async def create_case(
         details={
             "source": CaseSource.MANUAL,
             "privacy_mode": mode,
-            "new_patient": draft.patient is not None,
             "specimens": len(draft.specimens),
         },
     )
-    return await case_detail(connection, keyring, principal, case_id, patient_viewed=False)
+    return await case_detail(connection, principal, case_id)

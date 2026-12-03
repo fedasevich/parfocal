@@ -11,18 +11,16 @@ from sqlalchemy import ColumnElement, and_, func, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.blinding import ai_hidden, user_of
-from parfocal_api.context import CurrentPrincipal, TenantConnection, keyring_of
-from parfocal_api.identifiers import find_patients, load_keys
+from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.my_work import ProjectRef
 from parfocal_api.origins import Origin, OriginRoute
 from parfocal_api.permissions import Permission, require
-from parfocal_api.principals import MemberPrincipal, database_scope
+from parfocal_api.principals import MemberPrincipal
 from parfocal_api.project_access import readable, readable_slide
 from parfocal_api.projects import code_of
 from parfocal_api.result_membership import chunk_keys_of, sets_holding_cell
 from parfocal_api.tables import (
     AnnotationKind,
-    PrivacyMode,
     ResultStatus,
     annotations,
     cases,
@@ -35,7 +33,6 @@ from parfocal_api.tables import (
     slides,
     users,
 )
-from parfocal_common.envelope import DataKeyUnavailableError
 from parfocal_common.object_ids import LOOSE_FOLDER, Letter, ObjectId, ObjectIdError, parse
 from parfocal_common.object_lineage import Fate, Retired, resolve
 from parfocal_common.result_store import ResultStore
@@ -52,7 +49,6 @@ class SearchScope(StrEnum):
     SLIDES = "slides"
     OBJECTS = "objects"
     PEOPLE = "people"
-    PATIENTS = "patients"
 
 
 class HitKind(StrEnum):
@@ -61,7 +57,6 @@ class HitKind(StrEnum):
     SLIDE = "slide"
     OBJECT = "object"
     PERSON = "person"
-    PATIENT_CASE = "patient-case"
 
 
 class SearchHit(BaseModel):
@@ -459,43 +454,6 @@ async def person_hits(
     return [SearchHit(kind=HitKind.PERSON, id=row.id, label=row.display_name) for row in rows]
 
 
-async def patient_hits(
-    request: Request, connection: AsyncConnection, principal: CurrentPrincipal, term: str
-) -> list[SearchHit]:
-    clinical = (
-        await connection.execute(
-            select(projects.c.id, projects.c.number, projects.c.name).where(
-                readable(principal, projects.c.id),
-                projects.c.privacy_mode == PrivacyMode.CLINICAL,
-            )
-        )
-    ).all()
-    tenant_id = database_scope(principal).tenant_id
-    if not clinical or tenant_id is None:
-        return []
-    try:
-        keys = await load_keys(connection, keyring_of(request), tenant_id)
-    except DataKeyUnavailableError:
-        return []
-    hits: list[SearchHit] = []
-    for project in clinical:
-        found = await find_patients(connection, keys, project.id, name=term)
-        if not found:
-            continue
-        rows = await connection.execute(
-            select(cases.c.id, cases.c.label)
-            .where(and_(cases.c.project_id == project.id, cases.c.patient_id.in_(found)))
-            .order_by(cases.c.label)
-            .limit(PER_KIND)
-        )
-        reference = ProjectRef(id=project.id, code=code_of(project.number), name=project.name)
-        hits.extend(
-            SearchHit(kind=HitKind.PATIENT_CASE, id=row.id, label=row.label, project=reference)
-            for row in rows
-        )
-    return hits[:PER_KIND]
-
-
 @router.get("", operation_id="search", **require(Permission.SEE_SLIDES))
 async def search(
     q: Term,
@@ -520,8 +478,6 @@ async def search(
         hits += await case_hits(connection, principal, q)
     if SearchScope.SLIDES in wanted:
         hits += await slide_hits(connection, principal, q)
-    if SearchScope.PATIENTS in wanted:
-        hits += await patient_hits(request, connection, principal, q)
     if SearchScope.PEOPLE in wanted:
         hits += await person_hits(connection, principal, q)
     origin = Origin(

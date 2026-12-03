@@ -39,7 +39,6 @@ class Kind(StrEnum):
 LAB = frozenset({Layer.LAB})
 PERSONAL = frozenset({Layer.PERSONAL})
 DEVICE = frozenset({Layer.DEVICE})
-LAB_OR_PERSONAL = frozenset({Layer.LAB, Layer.PERSONAL})
 
 
 @dataclass(frozen=True)
@@ -179,7 +178,6 @@ CATALOGUE: tuple[Setting, ...] = (
     choice("theme", "system", ("system", "light", "dark"), DEVICE),
     whole("slide_brightness", 100, 20, 140, DEVICE),
     choice("density", "comfortable", ("comfortable", "compact"), PERSONAL),
-    choice("patient_names", "full", ("full", "initials"), LAB_OR_PERSONAL),
     choice("length_unit", "auto", ("auto", "um"), PERSONAL),
     choice("language", "en", ("en", "cs"), PERSONAL),
     choice("magnification_label", "objective", ("objective", "microns-per-pixel"), PERSONAL),
@@ -212,7 +210,6 @@ CATALOGUE: tuple[Setting, ...] = (
     choice("analytics_policy", "person", ("person", "on", "off"), LAB),
     switch("analytics_opt_out", False, PERSONAL),
     switch("two_factor_required", False, LAB),
-    switch("patient_banner", True, LAB),
     choice("default_privacy_mode", "de-identified", ("de-identified", "clinical"), LAB),
     choice("default_classes", "none", ("none", "sentinel-node", "pannuke"), LAB),
     identifier("default_study_template", LAB),

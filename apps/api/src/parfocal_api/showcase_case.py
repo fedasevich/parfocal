@@ -138,7 +138,6 @@ async def new_case(
             label=label,
             specimens=[SpecimenDraft(letter="A", site=SPECIMEN, blocks=[BlockDraft(number=1)])],
         ),
-        seed_http(),
         Response(),
         creator,
         connection,

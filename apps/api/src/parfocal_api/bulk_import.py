@@ -13,12 +13,12 @@ from typing import Any
 
 import httpx2
 
-from parfocal_api.case_imports import PATIENT_COLUMNS, column_name, dialect_of
+from parfocal_api.case_imports import column_name, dialect_of
 from parfocal_api.slide_ingest import label_of
 from parfocal_common.object_ids import LOOSE_FOLDER
 from parfocal_common.pairing import HEAD_BYTES, FileKind, kind_of
 
-MANIFEST_COLUMNS = ("file", "case", *PATIENT_COLUMNS)
+MANIFEST_COLUMNS = ("file", "case")
 MANIFEST = "manifest.csv"
 PUT_ATTEMPTS = 4
 FINISHED = {"ready", "failed", "skipped"}

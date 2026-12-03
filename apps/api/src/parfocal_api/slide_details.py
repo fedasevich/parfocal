@@ -1,14 +1,14 @@
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record
 from parfocal_api.cases import CASE_SLIDE_ORDER, CaseDetail, SlideDetail, case_detail
-from parfocal_api.context import CurrentPrincipal, TenantConnection, keyring_of
+from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import Principal, database_scope
 from parfocal_api.problems import BadRequestError, ConflictError, ForbiddenError, NotFoundError
@@ -176,7 +176,6 @@ async def change_slide_details(
 async def reorder_case_slides(
     case_id: uuid.UUID,
     order: SlideOrder,
-    request: Request,
     principal: CurrentPrincipal,
     connection: TenantConnection,
 ) -> CaseDetail:
@@ -216,6 +215,4 @@ async def reorder_case_slides(
             "moved": sum(a != b for a, b in zip(current, ordered, strict=True)),
         },
     )
-    return await case_detail(
-        connection, keyring_of(request), principal, case_id, patient_viewed=False
-    )
+    return await case_detail(connection, principal, case_id)

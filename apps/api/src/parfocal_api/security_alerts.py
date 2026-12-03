@@ -17,7 +17,6 @@ from parfocal_api.tables import (
     invitations,
     lab_models,
     legal_holds,
-    patients,
     project_webhooks,
     projects,
     report_links,
@@ -40,7 +39,6 @@ TARGET_TABLES: Mapping[AuditTarget, Table] = {
     AuditTarget.CASE: cases,
     AuditTarget.PROJECT: projects,
     AuditTarget.SLIDE: slides,
-    AuditTarget.PATIENT: patients,
     AuditTarget.RESULT_SET: result_sets,
     AuditTarget.UPLOAD: uploads,
     AuditTarget.MODEL_RUN: jobs,
@@ -79,7 +77,6 @@ REMOVAL_ACTIONS = frozenset(
     {
         AuditAction.RETENTION_PURGED,
         AuditAction.THREAD_DELETED,
-        AuditAction.PATIENT_ERASED,
         AuditAction.DISPLAY_PRESET_DELETED,
         AuditAction.EVENT_TARGET_DELETED,
         AuditAction.SOURCE_WATCH_STOPPED,
