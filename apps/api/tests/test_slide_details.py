@@ -29,8 +29,12 @@ def run[T](
     return asyncio.run(go())
 
 
-def seeded(database: str, tenant_id: uuid.UUID) -> SeededCase:
-    return run(database, tenant_id, lambda connection: seed_case(connection, tenant_id))
+def seeded(
+    database: str, tenant_id: uuid.UUID, privacy_mode: PrivacyMode = PrivacyMode.DE_IDENTIFIED
+) -> SeededCase:
+    return run(
+        database, tenant_id, lambda connection: seed_case(connection, tenant_id, privacy_mode)
+    )
 
 
 def project_person(
@@ -172,7 +176,7 @@ def test_label_text_in_a_clinical_project_needs_the_label_permission(
     api: ApiAs, database: str
 ) -> None:
     tenant = make_tenant(database)
-    case = seeded(database, tenant)
+    case = seeded(database, tenant, PrivacyMode.CLINICAL)
     service: Principal = ServicePrincipal(uuid.uuid4(), tenant, frozenset({"edit-projects"}))
     refused = api(service).patch(f"/api/slides/{case.slide_ids[0]}", json={"label": "A1-new"})
     assert refused.status_code == 403

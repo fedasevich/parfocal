@@ -51,7 +51,7 @@ KEYRING = MasterKeyring.from_setting(f"m1:{master_key()}")
 
 def make_tenant(database: str) -> uuid.UUID:
     tenant_id = workspace_tenant(database)
-    make_project(database, tenant_id)
+    make_project(database, tenant_id, "clinical")
     return tenant_id
 
 
@@ -166,7 +166,7 @@ def test_one_mrn_per_project(database: str) -> None:
     admit(database, tenant, JANA)
     with pytest.raises(IntegrityError):
         admit(database, tenant, PatientIdentity("Someone Else", "AB 123456"))
-    other = make_project(database, tenant)
+    other = make_project(database, tenant, "clinical")
 
     async def elsewhere(connection: AsyncConnection) -> uuid.UUID:
         keys = await load_keys(connection, KEYRING, tenant)
@@ -194,7 +194,7 @@ def test_a_clinical_project_with_patients_stays_clinical(database: str) -> None:
     project = project_of(database, tenant)
     with pytest.raises(Exception, match="foreign key"):
         query(owner, f"UPDATE projects SET privacy_mode = 'de-identified' WHERE id = '{project}'")
-    empty = make_project(database, tenant)
+    empty = make_project(database, tenant, "clinical")
     query(owner, f"UPDATE projects SET privacy_mode = 'de-identified' WHERE id = '{empty}'")
 
 

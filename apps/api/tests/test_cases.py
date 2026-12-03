@@ -45,9 +45,11 @@ def run[T](
     return asyncio.run(go())
 
 
-def seeded(database: str, tenant_id: uuid.UUID) -> SeededCase:
+def seeded(
+    database: str, tenant_id: uuid.UUID, privacy_mode: PrivacyMode = PrivacyMode.DE_IDENTIFIED
+) -> SeededCase:
     async def work(connection: AsyncConnection) -> SeededCase:
-        return await seed_case(connection, tenant_id)
+        return await seed_case(connection, tenant_id, privacy_mode)
 
     return run(database, DatabaseScope(tenant_id=tenant_id), work)
 
@@ -65,7 +67,7 @@ def member(tenant_id: uuid.UUID, role: Role = Role.REVIEWER) -> MemberPrincipal:
 
 def test_a_member_reads_the_whole_case(api: ApiAs, database: str) -> None:
     tenant = make_tenant(database)
-    case = seeded(database, tenant)
+    case = seeded(database, tenant, PrivacyMode.CLINICAL)
     response = api(reader(database, tenant, case)).get(f"/api/cases/{case.case_id}")
     assert response.status_code == 200, response.text
     body = response.json()
@@ -193,7 +195,8 @@ def test_case_labels_are_unique_within_a_project(database: str) -> None:
 
 def test_a_cases_patient_comes_from_its_own_project(database: str) -> None:
     tenant = make_tenant(database)
-    first, second = seeded(database, tenant), seeded(database, tenant)
+    first = seeded(database, tenant, PrivacyMode.CLINICAL)
+    second = seeded(database, tenant, PrivacyMode.CLINICAL)
     with pytest.raises(IntegrityError):
         in_tenant(
             database,
@@ -212,8 +215,8 @@ def test_a_cases_patient_comes_from_its_own_project(database: str) -> None:
 
 def test_records_cannot_point_into_another_workspace(database: str) -> None:
     mine, theirs = make_tenant(database), make_tenant(database)
-    their_case = seeded(database, theirs)
-    my_case = seeded(database, mine)
+    their_case = seeded(database, theirs, PrivacyMode.CLINICAL)
+    my_case = seeded(database, mine, PrivacyMode.CLINICAL)
 
     attempts: list[Callable[[AsyncConnection], Awaitable[Any]]] = [
         lambda c: c.execute(
@@ -276,7 +279,7 @@ def test_other_workspaces_admins_and_deleted_cases_get_nothing(api: ApiAs, datab
     assert api(viewer).get(path).status_code == 200
     assert api(member(theirs)).get(path).status_code == 404
     admin = MemberPrincipal("case-admin", mine, uuid.uuid4(), Role.RESEARCHER, admin_rights=True)
-    assert api(admin).get(path).status_code == 403
+    assert api(admin).get(path).status_code == 404
     query(
         with_database(OWNER_URL, database),
         f"UPDATE cases SET deleted_at = now() WHERE id = '{case.case_id}'",

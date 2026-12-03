@@ -19,7 +19,7 @@ TEST_KEYRING = MasterKeyring.from_setting(TEST_MASTER_KEYS)
 class SeededCase:
     project_id: uuid.UUID
     case_id: uuid.UUID
-    patient_id: uuid.UUID
+    patient_id: uuid.UUID | None
     label: str
     specimen_ids: list[uuid.UUID]
     block_ids: list[uuid.UUID]
@@ -52,15 +52,21 @@ async def seed_project(
     return project_id
 
 
-async def seed_case(connection: AsyncConnection, tenant_id: uuid.UUID) -> SeededCase:
-    project_id = await seed_project(connection, tenant_id)
-    keys = await ensure_keys(connection, TEST_KEYRING, tenant_id)
-    patient_id = await add_patient(
-        connection,
-        keys,
-        project_id,
-        PatientIdentity("Eva Testová", f"MRN{uuid.uuid4().hex[:6]}", date(1970, 1, 2)),
-    )
+async def seed_case(
+    connection: AsyncConnection,
+    tenant_id: uuid.UUID,
+    privacy_mode: PrivacyMode = PrivacyMode.DE_IDENTIFIED,
+) -> SeededCase:
+    project_id = await seed_project(connection, tenant_id, privacy_mode)
+    patient_id = None
+    if privacy_mode == PrivacyMode.CLINICAL:
+        keys = await ensure_keys(connection, TEST_KEYRING, tenant_id)
+        patient_id = await add_patient(
+            connection,
+            keys,
+            project_id,
+            PatientIdentity("Eva Testová", f"MRN{uuid.uuid4().hex[:6]}", date(1970, 1, 2)),
+        )
     case_id = uuid.uuid4()
     label = f"S26-{uuid.uuid4().hex[:6].upper()}"
     await connection.execute(

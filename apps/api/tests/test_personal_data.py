@@ -11,6 +11,7 @@ from workspace_support import join_project, owner
 
 from parfocal_api.personal_data import EXPORTED_ELSEWHERE, NOT_EXPORTED, person_columns
 from parfocal_api.principals import MemberPrincipal, PlatformOperator
+from parfocal_api.tables import PrivacyMode
 from parfocal_common.data_classes import PERSONAL
 from parfocal_common.db import (
     DatabaseScope,
@@ -143,7 +144,7 @@ def seeded_patient(database: str, s: Study) -> tuple[uuid.UUID, uuid.UUID, uuid.
             async with scoped_transaction(
                 engine, DatabaseScope(tenant_id=s.tenant_id)
             ) as connection:
-                case = await seed_case(connection, s.tenant_id)
+                case = await seed_case(connection, s.tenant_id, PrivacyMode.CLINICAL)
                 return case.project_id, case.patient_id, case.case_id
         finally:
             await engine.dispose()

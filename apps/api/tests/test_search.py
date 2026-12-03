@@ -17,6 +17,7 @@ from test_review_tasks import Study, study
 from test_reviewed_layer import LEFT, RIGHT, Review, merge, review, split
 from workspace_support import join_project, make_project, owner
 
+from parfocal_api.tables import PrivacyMode
 from parfocal_common.chunk_store import chunk_key
 from parfocal_common.db import DatabaseScope, async_database_url, create_engine, scoped_transaction
 from parfocal_common.result_imports import result_set_prefix
@@ -257,7 +258,7 @@ def seeded_patient(database: str, s: Study) -> tuple[uuid.UUID, str]:
         engine = create_engine(async_database_url(with_database(APP_URL, database)))
         try:
             async with scoped_transaction(engine, DatabaseScope(tenant_id=s.tenant_id)) as c:
-                case = await seed_case(c, s.tenant_id)
+                case = await seed_case(c, s.tenant_id, PrivacyMode.CLINICAL)
                 return case.project_id, case.label
         finally:
             await engine.dispose()
