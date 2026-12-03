@@ -123,7 +123,7 @@ export const toProject = (project: ScenarioProject): Project => ({
   my_role: clinicalRoleOf(project, fakeView().viewer) ?? roleIn(project, fakeView().viewer),
   members: project.members.map((key) => {
     const role = clinicalRoleOf(project, key) ?? roleIn(project, key) ?? "viewer";
-    return { user_id: people[key].id, role, sign_out: null };
+    return { user_id: people[key].id, role };
   }),
 });
 

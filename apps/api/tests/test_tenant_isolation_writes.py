@@ -57,7 +57,6 @@ PATH_IDS: dict[str, str] = {
     "token_id": "token",
     "link_id": "link",
     "offer_id": "offer",
-    "deposit_id": "deposit",
     "nudge_id": "nudge",
     "reassignment_id": "reassignment",
     "source_id": "import_source",
@@ -72,7 +71,6 @@ ROW_IDS: dict[str, str] = {
     "token": "api_tokens",
     "link": "report_links",
     "offer": "template_offers",
-    "deposit": "clinical_deposits",
     "nudge": "task_nudges",
     "reassignment": "task_reassignments",
     "class": "project_classes",
@@ -345,28 +343,6 @@ WRITE_ROUTES: dict[str, Write] = {
     "deleteProject": Write(body=constant({"name": "Renamed"}), owner=BAD_REQUEST),
     "archiveProject": Write(),
     "importCases": Write(body=constant({"csv": "case\nC-1\n", "dry_run": True})),
-    "createCaseReport": Write(owner=CONFLICT),
-    "updateCaseReport": Write(body=constant({"comment": "Checked"})),
-    "amendCaseReport": Write(
-        body=constant({"reason": "A wrong node count", "change": {"nodes_examined": 3}}),
-        owner=CONFLICT,
-    ),
-    "addCaseReportDeposit": Write(
-        body=lambda a: {"slide_id": str(a.ids["case_slide_0"])}, owner=CONFLICT
-    ),
-    "removeCaseReportDeposit": Write(),
-    "returnCaseReport": Write(body=constant({"note": "Please look again"})),
-    "returnCosignRequest": Write(
-        path={"slide_id": seeded("case_slide_0")}, body=constant({"note": "Please look again"})
-    ),
-    "cosignClinicalReport": Write(
-        path={"slide_id": seeded("case_slide_0")}, body=constant({"method": "sso"}), owner=FORBIDDEN
-    ),
-    "sendCaseReportForCosign": Write(
-        body=lambda a: {"cosigner_user_id": str(a.ids["user"])}, owner=CONFLICT
-    ),
-    "signCaseReport": Write(body=constant({}), owner=FORBIDDEN),
-    "withdrawCaseReport": Write(),
     "rememberClassMappings": Write(
         body=lambda a: {"mappings": [{"source_name": "Tumour", "class_id": str(a.ids["class"])}]}
     ),
@@ -388,7 +364,6 @@ WRITE_ROUTES: dict[str, Write] = {
     ),
     "setProjectMember": Write(body=constant({"role": "owner"})),
     "removeProjectMember": Write(owner=CONFLICT),
-    "setProjectMemberSignOut": Write(body=constant({"sign_out": "own"})),
     "startModelRuns": Write(
         body=lambda a: {
             "slide_ids": [str(a.ids["slide"])],

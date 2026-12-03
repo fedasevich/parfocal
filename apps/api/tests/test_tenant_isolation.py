@@ -12,7 +12,6 @@ from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
 from enum import Enum, auto
 from functools import cache
-from typing import Any
 
 import httpx2
 import numpy as np
@@ -49,9 +48,6 @@ from parfocal_api.tables import (
     audit_people,
     case_requests,
     class_mappings,
-    clinical_deposits,
-    clinical_report_versions,
-    clinical_reports,
     dataset_versions,
     disagreement_decisions,
     display_choices,
@@ -1827,68 +1823,6 @@ async def seed_evaluation_changes(connection: AsyncConnection, seeded: Seeded) -
         )
     )
     seeded.markers.add(reason)
-
-
-async def seed_clinical_reports(connection: AsyncConnection, seeded: Seeded) -> None:
-    specimen = f"Specimen {uuid.uuid4().hex[:12]}"
-    report = await connection.scalar(
-        insert(clinical_reports)
-        .values(
-            tenant_id=seeded.tenant_id,
-            project_id=seeded.ids["project"],
-            case_id=seeded.ids["case"],
-            template="sentinel-node",
-            template_version=1,
-            state="sent",
-            specimen=specimen,
-            cosigner_user_id=seeded.ids["user"],
-            sent_by_user_id=seeded.ids["user"],
-            sent_at=func.now(),
-            version=1,
-        )
-        .returning(clinical_reports.c.id)
-    )
-    assert isinstance(report, uuid.UUID)
-    seeded.ids["clinical_report"] = report
-    seeded.markers.update({specimen, str(report)})
-
-
-async def seed_clinical_deposits(connection: AsyncConnection, seeded: Seeded) -> None:
-    note = f"Deposit {uuid.uuid4().hex[:12]}"
-    await connection.execute(
-        insert(clinical_deposits).values(
-            tenant_id=seeded.tenant_id,
-            report_id=seeded.ids["clinical_report"],
-            slide_id=seeded.ids["slide"],
-            size_mm=1.5,
-            note=note,
-        )
-    )
-    seeded.markers.add(note)
-
-
-async def seed_clinical_report_versions(connection: AsyncConnection, seeded: Seeded) -> None:
-    diagnosis = f"Diagnosis {uuid.uuid4().hex[:12]}"
-    values: dict[str, Any] = {
-        "specimen": None,
-        "category": None,
-        "nodes_examined": None,
-        "extranodal": None,
-        "diagnosis": diagnosis,
-        "microscopic": None,
-        "comment": None,
-        "deposits": [],
-    }
-    await connection.execute(
-        insert(clinical_report_versions).values(
-            tenant_id=seeded.tenant_id,
-            report_id=seeded.ids["clinical_report"],
-            number=1,
-            content={"confirmed_with": "sso", "values": values, "staging": None},
-            signed_by_user_id=seeded.ids["user"],
-        )
-    )
-    seeded.markers.add(diagnosis)
     serve_link_files(seeded)
 
 
@@ -1941,19 +1875,7 @@ SEEDERS: dict[str, Seeder] = {
     "report_links": seed_report_links,
     "evaluation_versions": seed_evaluation_versions,
     "evaluation_changes": seed_evaluation_changes,
-    "clinical_reports": seed_clinical_reports,
-    "clinical_deposits": seed_clinical_deposits,
-    "clinical_report_versions": seed_clinical_report_versions,
 }
-
-
-def slide_report(seeded: Seeded) -> str:
-    project, slide = seeded.ids["project"], seeded.ids["case_slide_0"]
-    return f"/api/projects/{project}/slides/{slide}/clinical-report"
-
-
-def case_report(seeded: Seeded) -> str:
-    return f"/api/projects/{seeded.ids['project']}/cases/{seeded.ids['case']}/clinical-report"
 
 
 GET_ROUTES = {
@@ -2149,12 +2071,6 @@ GET_ROUTES = {
         lambda a: f"/api/projects/{a.ids['project']}/model-runs/{a.ids['model_run']}/tiles/0",
     ),
     "getCase": Route(Exposure.TENANT, lambda a: f"/api/cases/{a.ids['case']}"),
-    "getCaseReport": Route(Exposure.TENANT, lambda a: case_report(a)),
-    "getClinicalReport": Route(Exposure.TENANT, lambda a: slide_report(a)),
-    "getCosignReview": Route(Exposure.TENANT, lambda a: f"{slide_report(a)}/cosign-request"),
-    "getCaseReportVersion": Route(Exposure.TENANT, lambda a: f"{case_report(a)}/versions/1"),
-    "downloadCaseReportPdf": Route(Exposure.TENANT, lambda a: f"{case_report(a)}/versions/1/pdf"),
-    "listMyCosignRequests": Route(Exposure.TENANT, lambda _: "/api/me/cosign-requests"),
     "listSourceFiles": Route(
         Exposure.TENANT,
         lambda a: f"/api/projects/{a.ids['project']}/source-files?address={source_address(a)}",
@@ -2933,7 +2849,6 @@ def tenant_keys(owner: str) -> list[TenantKey]:
 CHANGED_IN_A_COPY = {
     "annotation_versions": {"version": "version + 1000"},
     "api_tokens": {"token_hash": "sha256(token_hash)"},
-    "clinical_report_versions": {"number": "number + 1000", "reason": "'probe'"},
     "evaluation_versions": {"number": "number + 1000"},
     "job_steps": {"ordinal": "ordinal + 1000"},
     "painted_map_versions": {"version": "version + 1000"},

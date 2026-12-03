@@ -174,7 +174,6 @@ export const toAdminOverview = (): AdminOverview => ({
   researchers: workspaceTotals.researchers,
   reviewers: workspaceTotals.reviewers,
   with_admin_rights: workspaceTotals.withAdminRights,
-  can_sign_out_user_ids: [],
   projects: workspaceTotals.projects,
   invites_waiting: toInvitations().length,
   models: toAiModels().models.filter((model) => model.shown).length,

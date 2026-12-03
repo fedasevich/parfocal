@@ -29,7 +29,6 @@ def test_the_overview_counts_people_projects_invites_and_stored_slides(
     assert overview["with_admin_rights"] == 1
     assert overview["projects"] == 1
     assert overview["invites_waiting"] == 1
-    assert overview["can_sign_out_user_ids"] == []
     assert overview["models"] > 0
     assert overview["stored_tb"] > 0
     assert overview["capacity_tb"] == WORKSPACE_CAPACITY_TB == 1.0

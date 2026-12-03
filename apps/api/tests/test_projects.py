@@ -60,9 +60,7 @@ def test_a_researcher_creates_a_project_and_owns_it(api: ApiAs, database: str) -
         None,
         "owner",
     )
-    assert project["members"] == [
-        {"user_id": str(people["owner"].user_id), "role": "owner", "sign_out": None}
-    ]
+    assert project["members"] == [{"user_id": str(people["owner"].user_id), "role": "owner"}]
     details = owner(
         database, f"SELECT details FROM audit_events WHERE target_id = '{project['id']}'"
     )
@@ -179,31 +177,6 @@ def test_the_default_study_template_must_be_live_in_this_workspace(
         "AND action = 'project.changed'",
     )
     assert details == [('{"fields":["study_template_id"]}',)]
-
-
-def test_only_a_clinical_project_picks_a_clinical_report_template(
-    api: ApiAs, database: str
-) -> None:
-    people = team(database).people
-    plain = made(api, people["owner"])
-    assert plain["clinical_template"] is None
-    refused = api(people["owner"]).patch(
-        f"{PROJECTS}/{plain['id']}", json={"clinical_template": "lymph-node-excision"}
-    )
-    assert (refused.status_code, refused.json()["code"]) == (409, "clinical-template-only")
-    clinical = made(api, people["owner"], privacy_mode="clinical")
-    assert clinical["clinical_template"] == "sentinel-node"
-    changed = api(people["owner"]).patch(
-        f"{PROJECTS}/{clinical['id']}", json={"clinical_template": "lymph-node-excision"}
-    )
-    assert changed.status_code == 200, changed.text
-    assert changed.json()["clinical_template"] == "lymph-node-excision"
-    details = owner(
-        database,
-        f"SELECT details FROM audit_events WHERE target_id = '{clinical['id']}' "
-        "AND action = 'project.changed'",
-    )
-    assert details == [('{"fields":["clinical_template"]}',)]
 
 
 def test_only_owners_change_a_project(api: ApiAs, database: str) -> None:

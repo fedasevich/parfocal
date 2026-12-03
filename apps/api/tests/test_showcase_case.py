@@ -2,7 +2,6 @@ import asyncio
 import uuid
 from collections.abc import AsyncGenerator, Iterator
 from contextlib import asynccontextmanager
-from datetime import UTC, datetime
 from typing import Any, cast
 
 import pytest
@@ -14,12 +13,6 @@ from test_showcase import RESULTS, EmptyStore
 
 from parfocal_api.adjudications import list_my_adjudications
 from parfocal_api.cases import case_detail
-from parfocal_api.clinical_reports import (
-    CaseReportSignOut,
-    get_clinical_report,
-    list_my_cosign_requests,
-    sign_clinical_report,
-)
 from parfocal_api.disagreement_queue import (
     AdjudicationAnswer,
     decide_adjudication,
@@ -29,14 +22,12 @@ from parfocal_api.disagreements import is_open, queue_of
 from parfocal_api.my_jobs import MyJobKind, list_my_jobs
 from parfocal_api.my_work import list_my_review_tasks
 from parfocal_api.principals import MemberPrincipal
-from parfocal_api.projects import current_role
 from parfocal_api.report_links import EXPIRED, shared_report
 from parfocal_api.showcase import WORKSPACES, seed
 from parfocal_api.showcase_case import (
     AGENT_UPLOAD_CASE,
     BROKEN_SLIDE,
     CASE_FILES,
-    COSIGN_CASE,
     DRAFT_CASE,
     SHOWCASE_CASE,
     SHOWCASE_TASK,
@@ -48,8 +39,6 @@ from parfocal_api.showcase_case import (
 )
 from parfocal_api.showcase_reviews import DRAWN_TASK, QUEUE_TASK
 from parfocal_api.tables import (
-    CaseReportState,
-    ProjectRole,
     Role,
     TaskKind,
     report_links,
@@ -101,7 +90,7 @@ async def case_ids(url: str, tenant_id: uuid.UUID) -> dict[str, tuple[uuid.UUID,
     rows = await run_sql(
         url,
         f"SELECT c.label, c.id, c.project_id FROM cases c WHERE c.tenant_id = '{tenant_id}' "
-        f"AND c.label IN ('{SHOWCASE_CASE}', '{DRAFT_CASE}', '{COSIGN_CASE}')",
+        f"AND c.label IN ('{SHOWCASE_CASE}', '{DRAFT_CASE}')",
     )
     return {str(row[0]): (uuid.UUID(str(row[1])), uuid.UUID(str(row[2]))) for row in rows}
 
@@ -151,41 +140,6 @@ async def test_every_case_slide_carries_ai_results(showcase: str) -> None:
         f"WHERE s.case_id = '{case_id}' AND r.status = 'ready' GROUP BY s.label",
     )
     assert {str(row[0]) for row in rows} == set(CASE_FILES)
-
-
-async def test_the_case_holds_a_signed_a_drafted_and_a_sent_report(showcase: str) -> None:
-    owner = await member(showcase, OWNER)
-    found = await case_ids(showcase, owner.tenant_id)
-    async with as_member(showcase, owner) as connection:
-        states = {
-            label: (await get_clinical_report(project_id, case_id, owner, connection))
-            for label, (case_id, project_id) in found.items()
-        }
-    assert states[SHOWCASE_CASE].state is CaseReportState.SIGNED
-    assert len(states[SHOWCASE_CASE].versions) == 1
-    assert states[DRAFT_CASE].state is CaseReportState.DRAFT
-    assert states[DRAFT_CASE].blockers
-    assert states[COSIGN_CASE].state is CaseReportState.SENT
-
-
-async def test_the_agent_project_owner_co_signs_the_sent_report(showcase: str) -> None:
-    agent = await member(showcase, AGENT)
-    case_id, project_id = (await case_ids(showcase, agent.tenant_id))[COSIGN_CASE]
-    async with rolled_back(showcase, agent) as connection:
-        assert await current_role(connection, project_id, agent.user_id) is ProjectRole.OWNER
-        requests = await list_my_cosign_requests(agent, connection)
-        assert [request.case_label for request in requests] == [COSIGN_CASE] * len(WORKSPACES)
-        sent = await get_clinical_report(project_id, case_id, agent, connection)
-        assert sent.cosigner_user_id == agent.user_id
-        signed = await sign_clinical_report(
-            project_id,
-            case_id,
-            agent,
-            connection,
-            signed_in=datetime.now(UTC),
-            confirmation=CaseReportSignOut(confirmed_with="password"),
-        )
-        assert signed.state is CaseReportState.SIGNED
 
 
 async def test_a_comment_thread_with_a_reply_sits_on_a_case_slide(showcase: str) -> None:
@@ -243,14 +197,6 @@ async def test_the_agent_has_a_review_and_an_annotate_task(showcase: str) -> Non
         found = sorted(TaskKind(kind) for kind in kinds.all())
     assert TaskKind.REVIEW in found
     assert TaskKind.ANNOTATE in found
-
-
-async def test_the_agent_reads_the_signed_case_report(showcase: str) -> None:
-    agent = await member(showcase, AGENT)
-    case_id, project_id = (await case_ids(showcase, agent.tenant_id))[SHOWCASE_CASE]
-    async with as_member(showcase, agent) as connection:
-        report = await get_clinical_report(project_id, case_id, agent, connection)
-    assert report.state is CaseReportState.SIGNED
 
 
 async def test_the_agent_finds_a_finished_upload_job_with_its_slide(showcase: str) -> None:

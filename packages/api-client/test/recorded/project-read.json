@@ -14,7 +14,6 @@
     "blinded": true,
     "ai_hidden_first_read": false,
     "study_template_id": null,
-    "clinical_template": null,
     "match_iou": 0.5,
     "match_distance_um": 4.0,
     "archived_at": null,
@@ -24,8 +23,7 @@
     "members": [
       {
         "user_id": "00000000-0000-0000-0000-000000000002",
-        "role": "owner",
-        "sign_out": null
+        "role": "owner"
       }
     ]
   }

@@ -5,7 +5,11 @@ from db_support import ApiAs
 from workspace_support import Workspace, give_security_contact, make_workspace, owner
 
 from parfocal_api.audit import AuditAction, AuditEvent, chain_breaks
-from parfocal_api.legacy_names import OLD_AUDIT_ACTIONS
+from parfocal_api.legacy_names import (
+    OLD_AUDIT_ACTIONS,
+    REMOVED_AUDIT_ACTIONS,
+    REMOVED_AUDIT_TARGETS,
+)
 from parfocal_api.principals import MemberPrincipal
 from parfocal_api.tables import Role
 
@@ -53,3 +57,24 @@ def test_the_export_keeps_the_stored_names_so_the_chain_still_verifies(
         OLD_CLEARED,
     ]
     assert chain_breaks(events) == []
+
+
+def test_entries_of_the_removed_clinical_report_are_still_listed_by_their_names(
+    api: ApiAs, database: str
+) -> None:
+    workspace = make_workspace(database, {"admin": Role.RESEARCHER}, admins={"admin"})
+    give_security_contact(database, workspace.tenant_id)
+    target = REMOVED_AUDIT_TARGETS[0]
+    for action in REMOVED_AUDIT_ACTIONS:
+        owner(
+            database,
+            "INSERT INTO audit_events (tenant_id, actor_kind, action, target_type, details) "
+            f"VALUES ('{workspace.tenant_id}', 'service', '{action}', '{target}', '{{}}')",
+        )
+    admin = workspace.people["admin"]
+    response = api(admin).get(EVENTS)
+    assert response.status_code == 200, response.text
+    found = [event["action"] for event in response.json() if event["target_type"] == target]
+    assert found == list(REMOVED_AUDIT_ACTIONS)
+    signed = api(admin).get(EVENTS, params={"action": "clinical-report.signed"})
+    assert [event["action"] for event in signed.json()] == ["clinical-report.signed"]

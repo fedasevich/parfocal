@@ -1,4 +1,4 @@
-import type { ClinicalTemplate, ProjectChange, ProjectRole } from "../generated/api.ts";
+import type { ProjectChange, ProjectRole } from "../generated/api.ts";
 import type { PersonKey, ScenarioProject } from "./scenario.ts";
 import { clinicalProject, clinicalRoles } from "./scenario-clinical.ts";
 import { studyTemplates } from "./scenario-task.ts";
@@ -7,7 +7,6 @@ export type ProjectDefaults = {
   blinded: boolean;
   ai_hidden_first_read: boolean;
   study_template_id: string | null;
-  clinical_template: ClinicalTemplate | null;
   match_iou: number;
   match_distance_um: number;
 };
@@ -19,7 +18,6 @@ export const projectDefaultsOf = (project: ScenarioProject): ProjectDefaults => 
   ai_hidden_first_read: false,
   study_template_id:
     studyTemplates.find((template) => template.name === project.studyTemplate)?.id ?? null,
-  clinical_template: project.privacy === "clinical" ? "sentinel-node" : null,
   match_iou: 0.5,
   match_distance_um: 4,
   ...changed.get(project.id),

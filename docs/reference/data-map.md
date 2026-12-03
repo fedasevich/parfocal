@@ -12,10 +12,10 @@ Generated from the table models in `apps/api/src/parfocal_api/tables/` by `pnpm 
 
 | Class | Columns |
 |---|---|
-| `phi` | 53 |
-| `personal` | 114 |
+| `phi` | 44 |
+| `personal` | 109 |
 | `secret` | 16 |
-| `operational` | 957 |
+| `operational` | 927 |
 | `public` | 0 |
 
 ## adjudication_objects
@@ -193,63 +193,6 @@ Generated from the table models in `apps/api/src/parfocal_api/tables/` by `pnpm 
 | `project_id` | operational |
 | `source_name` | operational |
 | `class_id` | operational |
-| `created_at` | operational |
-| `updated_at` | operational |
-
-## clinical_deposits
-
-| Column | Class |
-|---|---|
-| `id` | operational |
-| `tenant_id` | operational |
-| `report_id` | operational |
-| `slide_id` | operational |
-| `object_id` | operational |
-| `size_mm` | operational |
-| `note` | phi |
-| `created_at` | operational |
-| `updated_at` | operational |
-
-## clinical_report_versions
-
-| Column | Class |
-|---|---|
-| `id` | operational |
-| `tenant_id` | operational |
-| `report_id` | operational |
-| `number` | operational |
-| `content` | phi |
-| `reason` | phi |
-| `signed_by_user_id` | personal |
-| `reported_by_user_id` | personal |
-| `signed_at` | operational |
-
-## clinical_reports
-
-| Column | Class |
-|---|---|
-| `id` | operational |
-| `tenant_id` | operational |
-| `project_id` | operational |
-| `case_id` | operational |
-| `template` | operational |
-| `template_version` | operational |
-| `state` | operational |
-| `specimen` | phi |
-| `category` | operational |
-| `confirmed_against` | operational |
-| `nodes_examined` | operational |
-| `extranodal` | operational |
-| `diagnosis` | phi |
-| `microscopic` | phi |
-| `comment` | phi |
-| `cosigner_user_id` | personal |
-| `sent_by_user_id` | personal |
-| `sent_content` | phi |
-| `sent_at` | operational |
-| `return_note` | phi |
-| `version` | operational |
-| `created_by_user_id` | personal |
 | `created_at` | operational |
 | `updated_at` | operational |
 
@@ -832,7 +775,6 @@ Generated from the table models in `apps/api/src/parfocal_api/tables/` by `pnpm 
 | `project_id` | operational |
 | `user_id` | personal |
 | `role` | operational |
-| `sign_out` | operational |
 
 ## project_webhooks
 
@@ -867,7 +809,6 @@ Generated from the table models in `apps/api/src/parfocal_api/tables/` by `pnpm 
 | `archived_at` | operational |
 | `created_by_user_id` | personal |
 | `sample` | operational |
-| `clinical_template` | operational |
 | `blinded` | operational |
 | `ai_hidden_first_read` | operational |
 | `study_template_id` | operational |

@@ -57,9 +57,6 @@ from parfocal_api.tables import (
     announcements,
     api_tokens,
     cases,
-    clinical_deposits,
-    clinical_report_versions,
-    clinical_reports,
     dataset_versions,
     display_presets,
     event_outbox,
@@ -374,17 +371,6 @@ SQUARE = {"type": "Polygon", "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0
 EMPTY_PAINTED_MAP = "UEZQTQEAEAAAAQAAABAAAAAIAAAAAAAA"
 NEEDS_A_TASK = frozenset(
     {
-        "createCaseReport",
-        "updateCaseReport",
-        "addCaseReportDeposit",
-        "removeCaseReportDeposit",
-        "sendCaseReportForCosign",
-        "returnCaseReport",
-        "returnCosignRequest",
-        "cosignClinicalReport",
-        "withdrawCaseReport",
-        "signCaseReport",
-        "amendCaseReport",
         "createAnnotation",
         "createAnnotations",
         "createPaintedMap",
@@ -573,123 +559,29 @@ def seeded(w: Workspace, name: str) -> uuid.UUID:
     return uuid.uuid5(w.tenant_id, name)
 
 
-COSIGN_CASES = ("cosign-view", "cosign-return", "cosign-sign")
-
-
-def slide_report(w: Workspace, name: str) -> str:
-    return f"/api/projects/{w.project}/slides/{seeded(w, name)}/clinical-report"
-
-
-def case_report(w: Workspace, name: str | None = None) -> str:
-    case = seeded(w, name) if name else w.case
-    return f"/api/projects/{w.project}/cases/{case}/clinical-report"
-
-
-REPORT_VALUES = {
-    "specimen": "Matrix specimen",
-    "category": "none",
-    "nodes_examined": 1,
-    "extranodal": "na",
-    "diagnosis": "Matrix diagnosis",
-}
-
-
-async def seed_case_reports(
+async def seed_matrix_extras(
     connection: AsyncConnection,
     tenant_id: uuid.UUID,
     project_id: uuid.UUID,
     case_id: uuid.UUID,
     lead: uuid.UUID,
-    cosigner: uuid.UUID,
+    deputy: uuid.UUID,
 ) -> None:
     def named(name: str) -> uuid.UUID:
         return uuid.uuid5(tenant_id, name)
 
     await connection.execute(
-        update(project_members)
-        .where(project_members.c.project_id == project_id, project_members.c.user_id == lead)
-        .values(sign_out="any")
-    )
-    await connection.execute(
         insert(project_members).values(
+            tenant_id=tenant_id, project_id=project_id, user_id=deputy, role="reviewer"
+        )
+    )
+    await connection.execute(
+        insert(cases).values(
+            id=named("report-fresh"),
             tenant_id=tenant_id,
             project_id=project_id,
-            user_id=cosigner,
-            role="reviewer",
-            sign_out="any",
-        )
-    )
-    states = {
-        "fresh": None,
-        "send": "draft",
-        "sign": "draft",
-        "sent": "sent",
-        "withdraw": "sent",
-        "signed": "signed",
-        "cosign-view": "sent",
-        "cosign-return": "sent",
-        "cosign-sign": "sent",
-    }
-    await connection.execute(
-        insert(cases),
-        [
-            {
-                "id": named(f"report-{name}"),
-                "tenant_id": tenant_id,
-                "project_id": project_id,
-                "label": f"Matrix report {name}",
-                "source": "manual",
-            }
-            for name in states
-        ],
-    )
-    await connection.execute(
-        insert(slides),
-        [
-            {
-                "id": named(f"report-{name}-slide"),
-                "tenant_id": tenant_id,
-                "project_id": project_id,
-                "case_id": named(f"report-{name}"),
-                "label": f"Matrix {name} slide",
-            }
-            for name in COSIGN_CASES
-        ],
-    )
-    reports = [(case_id, "draft", None, None, 0)] + [
-        (
-            named(f"report-{name}"),
-            state,
-            (cosigner if name == "withdraw" else lead) if state == "sent" else None,
-            (lead if name == "withdraw" else cosigner) if state == "sent" else None,
-            1 if state == "signed" else 0,
-        )
-        for name, state in states.items()
-        if state
-    ]
-    for report_case, state, cosigner_id, sent_by, version in reports:
-        await connection.execute(
-            insert(clinical_reports).values(
-                id=named(f"clinical-{report_case}"),
-                tenant_id=tenant_id,
-                project_id=project_id,
-                case_id=report_case,
-                template="sentinel-node",
-                template_version=1,
-                state=state,
-                cosigner_user_id=cosigner_id,
-                sent_by_user_id=sent_by,
-                version=version,
-                **REPORT_VALUES,
-            )
-        )
-    await connection.execute(
-        insert(slides).values(
-            id=named("report-slide"),
-            tenant_id=tenant_id,
-            project_id=project_id,
-            case_id=case_id,
-            label="Matrix report slide",
+            label="Matrix report fresh",
+            source="manual",
         )
     )
     await connection.execute(
@@ -719,35 +611,6 @@ async def seed_case_reports(
             original_key=f"t/{tenant_id}/s/{named('copy-slide')}/original.svs",
             file_bytes=10,
             published_at=func.now(),
-        )
-    )
-    await connection.execute(
-        insert(clinical_deposits).values(
-            id=named("report-deposit"),
-            tenant_id=tenant_id,
-            report_id=named(f"clinical-{case_id}"),
-            slide_id=named("report-slide"),
-            size_mm=0.1,
-        )
-    )
-    staging = {
-        "largest_mm": None,
-        "suggested_category": "none",
-        "suggested_pn": "pN0(sn)",
-        "nodes_positive": 0,
-        "contradicts": False,
-        "confirmed": True,
-    }
-    await connection.execute(
-        insert(clinical_report_versions).values(
-            tenant_id=tenant_id,
-            report_id=named(f"clinical-{named('report-signed')}"),
-            number=1,
-            content={
-                "values": {**REPORT_VALUES, "microscopic": None, "comment": None, "deposits": []},
-                "staging": staging,
-            },
-            signed_by_user_id=lead,
         )
     )
 
@@ -1043,54 +906,7 @@ GUARDED_CALLS: dict[str, Callable[[Workspace], Call]] = {
     "removeProjectMember": lambda w: Call(
         "DELETE", f"/api/projects/{w.project}/members/{w.colleague}"
     ),
-    "setProjectMemberSignOut": lambda w: Call(
-        "PUT", f"/api/projects/{w.project}/members/{w.colleague}/sign-out", {"sign_out": "never"}
-    ),
     "getCase": lambda w: Call("GET", f"/api/cases/{w.case}"),
-    "createCaseReport": lambda w: Call("POST", case_report(w, "report-fresh")),
-    "getCaseReport": lambda w: Call("GET", case_report(w)),
-    "getCaseReportVersion": lambda w: Call("GET", f"{case_report(w, 'report-signed')}/versions/1"),
-    "downloadCaseReportPdf": lambda w: Call(
-        "GET", f"{case_report(w, 'report-signed')}/versions/1/pdf"
-    ),
-    "updateCaseReport": lambda w: Call("PATCH", case_report(w), {"comment": "Matrix"}),
-    "addCaseReportDeposit": lambda w: Call(
-        "POST",
-        f"{case_report(w)}/deposits",
-        {"slide_id": str(seeded(w, "report-slide")), "size_mm": 1.0},
-    ),
-    "removeCaseReportDeposit": lambda w: Call(
-        "DELETE", f"{case_report(w)}/deposits/{seeded(w, 'report-deposit')}"
-    ),
-    "sendCaseReportForCosign": lambda w: Call(
-        "POST",
-        f"{case_report(w, 'report-send')}/send",
-        {"cosigner_user_id": str(w.deputy)},
-    ),
-    "returnCaseReport": lambda w: Call(
-        "POST", f"{case_report(w, 'report-sent')}/return", {"note": "Matrix return note"}
-    ),
-    "withdrawCaseReport": lambda w: Call("POST", f"{case_report(w, 'report-withdraw')}/withdraw"),
-    "signCaseReport": lambda w: Call("POST", f"{case_report(w, 'report-sign')}/sign"),
-    "amendCaseReport": lambda w: Call(
-        "POST",
-        f"{case_report(w, 'report-signed')}/amendments",
-        {"reason": "Matrix amendment", "change": {"comment": "Matrix"}},
-    ),
-    "getClinicalReport": lambda w: Call("GET", slide_report(w, "report-slide")),
-    "getCosignReview": lambda w: Call(
-        "GET", f"{slide_report(w, 'report-cosign-view-slide')}/cosign-request"
-    ),
-    "returnCosignRequest": lambda w: Call(
-        "POST",
-        f"{slide_report(w, 'report-cosign-return-slide')}/cosign-request/return",
-        {"note": "Matrix return note"},
-    ),
-    "cosignClinicalReport": lambda w: Call(
-        "POST",
-        f"{slide_report(w, 'report-cosign-sign-slide')}/cosign-request/co-sign",
-        {"method": "sso"},
-    ),
     "getRestrictedImage": lambda w: Call("GET", f"/api/slides/{w.slide}/restricted-images/label"),
     "getTileAccess": lambda w: Call("GET", f"/api/slides/{w.slide}/tile-access"),
     "getSlideCoverage": lambda w: Call("GET", f"/api/slides/{w.slide}/coverage"),
@@ -1432,7 +1248,6 @@ GUARDED_CALLS: dict[str, Callable[[Workspace], Call]] = {
     ),
     "listMyReviewTasks": lambda _: Call("GET", "/api/me/review-tasks"),
     "getMyTrackRecord": lambda _: Call("GET", "/api/me/track-record"),
-    "listMyCosignRequests": lambda _: Call("GET", "/api/me/cosign-requests"),
     "listTasksAssignedByMe": lambda _: Call("GET", "/api/me/assigned-tasks"),
     "listMySlides": lambda _: Call("GET", "/api/me/slides"),
     "listDisagreements": lambda w: Call("GET", f"/api/review-tasks/{w.task}/disagreements"),
@@ -2783,7 +2598,7 @@ async def seed(database: str, lead: Seat = RESEARCHER, presets_for: Seat = RESEA
                     )
                 ],
             )
-            await seed_case_reports(
+            await seed_matrix_extras(
                 connection, tenant_id, case.project_id, case.case_id, people[lead], deputy
             )
             await connection.execute(
