@@ -5,9 +5,7 @@ import {
   type listDecisionsResponse,
   type PolygonGeometry,
   type ReviewDecisionDraft,
-  useClearDecisionBatch,
   useClearReviewEdit,
-  useSaveDecisionBatch,
   useSaveReviewEdit,
 } from "@parfocal/api-client";
 import { useQueryClient } from "@tanstack/react-query";
@@ -38,8 +36,6 @@ export function useDecisionSaves(
   const { t } = useLingui();
   const members = useMentionable();
   const { taskId, slideId, classes, objects } = session;
-  const refresh = () =>
-    void queryClient.invalidateQueries({ queryKey: getListDecisionsQueryKey(taskId, slideId) });
   const queue = useDecisionQueue(taskId, slideId);
   const failed = useRef(onFailed);
   failed.current = onFailed;
@@ -97,34 +93,33 @@ export function useDecisionSaves(
       }
       return saved;
     });
-  const batchSaver = useSaveDecisionBatch();
-  const batchClearer = useClearDecisionBatch();
   const saveAll = async (items: { objectId: string; raw: string }[], value: Count) => {
-    try {
-      await batchSaver.mutateAsync({
-        taskId,
-        slideId,
-        data: {
-          decisions: items.map(({ objectId, raw }) => ({
-            object: objectId,
-            ...decisionBody(style, raw, classes, value),
-            ...shownCall(
-              objects.find((item) => item.object === objectId),
-              classes,
-            ),
-          })),
-        },
-      });
-    } finally {
-      refresh();
-    }
+    if (items.length === 0) return;
+    const listed = queryClient.getQueryData<listDecisionsResponse>(
+      getListDecisionsQueryKey(taskId, slideId),
+    );
+    const previousById = new Map(
+      listed?.status === 200 ? listed.data.map((entry) => [entry.object, entry]) : [],
+    );
+    const batchItems = items.map(({ objectId, raw }) => {
+      const item = objects.find((entry) => entry.object === objectId);
+      const draft: ReviewDecisionDraft = {
+        ...decisionBody(style, raw, classes, value),
+        ...shownCall(item, classes),
+      };
+      return {
+        object: objectId,
+        draft,
+        shown: shownDecision(objectId, item, previousById.get(objectId), style, raw, value, draft),
+      };
+    });
+    const ok = await queue.push({ kind: "save-batch", items: batchItems });
+    if (!ok) throw new Error("The decisions were not saved");
   };
   const clearAll = async (objectIds: string[]) => {
-    try {
-      await batchClearer.mutateAsync({ taskId, slideId, data: { objects: objectIds } });
-    } finally {
-      refresh();
-    }
+    if (objectIds.length === 0) return;
+    const ok = await queue.push({ kind: "clear-batch", objects: objectIds });
+    if (!ok) throw new Error("The undo was not saved");
   };
   const refreshLayer = () =>
     void queryClient.invalidateQueries({ queryKey: getGetReviewedLayerQueryKey(taskId, slideId) });

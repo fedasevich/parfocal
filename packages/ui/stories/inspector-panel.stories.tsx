@@ -4,7 +4,6 @@ import { Button } from "../src/components/button.tsx";
 import { CommentsTab, type CommentThreadCard } from "../src/components/comments-tab.tsx";
 import { RegionRow } from "../src/components/inspector.tsx";
 import { InspectorPanel } from "../src/components/inspector-panel.tsx";
-import { type OpinionQuestion, SlideDoneCard } from "../src/components/slide-done-card.tsx";
 import { type ResultSetRowItem, ResultSetRows } from "../src/components/visualize.tsx";
 import type { AiArea } from "../src/lib/ai-state.ts";
 import type { ViewerPartName } from "../src/lib/analysis-parts.ts";
@@ -77,16 +76,6 @@ const seedThreads: CommentThreadCard[] = [
   },
 ];
 
-const seedQuestions: OpinionQuestion[] = [
-  {
-    id: "q1",
-    question: "How sure are you of the overall call?",
-    required: true,
-    kind: "scale",
-  },
-  { id: "q2", question: "Would you send this slide for a second read?", kind: "yesno" },
-];
-
 const callWord: Record<Exclude<Call, null>, string> = {
   agree: "Agree",
   disagree: "Disagree",
@@ -98,12 +87,10 @@ function Inspector({ template }: { template: InspectorTemplate }) {
   const [objects, setObjects] = useState(seedObjects);
   const [sets, setSets] = useState(seedSets);
   const [threads, setThreads] = useState(seedThreads);
-  const [answers, setAnswers] = useState<Record<string, string>>({});
   const counts = inspectorCounts({
     objects: objects.length,
     resultSets: sets.length,
     threads: threads.map((thread) => ({ resolved: thread.resolved })),
-    questions: seedQuestions.map((question) => ({ answered: Boolean(answers[question.id]) })),
   });
   const staged: AiArea[] = objects.map((item) => ({
     object: item.object,
@@ -111,8 +98,6 @@ function Inspector({ template }: { template: InspectorTemplate }) {
     probability: item.probability,
     ...(item.call ? { call: item.call } : {}),
   }));
-  const open = objects.filter((item) => item.call === null).length;
-  const split = (call: Call) => objects.filter((item) => item.call === call).length;
   return (
     <div className="flex h-[720px] bg-page text-fg">
       <div className="grid content-start gap-2 p-3" data-testid="controls">
@@ -185,27 +170,6 @@ function Inspector({ template }: { template: InspectorTemplate }) {
           },
           comments: {
             body: <CommentsTab slideLabel="A1" threads={threads} />,
-          },
-          opinion: {
-            body: (
-              <SlideDoneCard
-                panel
-                slideNumber={8}
-                counts={{
-                  total: objects.length,
-                  agree: split("agree"),
-                  disagree: split("disagree"),
-                  unsure: split("unsure"),
-                  open,
-                }}
-                questions={seedQuestions.map((question) => ({
-                  ...question,
-                  ...(answers[question.id] ? { answer: answers[question.id] } : {}),
-                }))}
-                submitLabel="Submit"
-                onAnswerChange={(id, value) => setAnswers({ ...answers, [id]: value })}
-              />
-            ),
           },
         }}
       />

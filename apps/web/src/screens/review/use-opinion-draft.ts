@@ -1,6 +1,11 @@
-import { getGetOpinionQueryKey, useSaveOpinion } from "@parfocal/api-client";
-import { useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import {
+  getGetOpinionQueryKey,
+  type getOpinionResponse,
+  getSaveOpinionMutationKey,
+  saveOpinion,
+} from "@parfocal/api-client";
+import { MutationObserver, type QueryClient, useQueryClient } from "@tanstack/react-query";
+import { useState, useSyncExternalStore } from "react";
 import { markTried } from "../home/getting-started.ts";
 import type { ReviewSession } from "./review-data.ts";
 
@@ -17,18 +22,145 @@ const asAnswer = (kind: string | undefined, value: string) => {
   return value;
 };
 
+type OpinionQueue = {
+  readonly save: (key: string, value: unknown) => void;
+  readonly flush: () => Promise<boolean>;
+  readonly saving: () => boolean;
+  readonly subscribe: (listener: () => void) => () => void;
+};
+
+const queues = new WeakMap<QueryClient, Map<string, OpinionQueue>>();
+
+function createOpinionQueue(
+  queryClient: QueryClient,
+  taskId: string,
+  slideId: string,
+): OpinionQueue {
+  const queryKey = getGetOpinionQueryKey(taskId, slideId);
+  const listeners = new Set<() => void>();
+  const pendingAnswers = new Map<string, unknown>();
+  const failedAnswers = new Map<string, unknown>();
+  const waiters: ((ok: boolean) => void)[] = [];
+  let inFlight = false;
+
+  const notify = () => {
+    for (const listener of listeners) listener();
+  };
+
+  const updateCache = (answers: Record<string, unknown>) => {
+    queryClient.setQueryData<getOpinionResponse>(queryKey, (old) => {
+      if (old?.status !== 200) return old;
+      const merged: Record<string, unknown> = { ...old.data.answers };
+      for (const [key, value] of Object.entries(answers)) {
+        if (value === null) delete merged[key];
+        else merged[key] = value;
+      }
+      return { ...old, data: { ...old.data, answers: merged } };
+    });
+  };
+
+  const settleWaiters = (ok: boolean) => {
+    const list = waiters.splice(0, waiters.length);
+    for (const resolve of list) resolve(ok);
+  };
+
+  const drain = async () => {
+    if (inFlight) return;
+    inFlight = true;
+    notify();
+    while (pendingAnswers.size > 0) {
+      const batch = Object.fromEntries(pendingAnswers);
+      pendingAnswers.clear();
+      try {
+        const response = await new MutationObserver(queryClient, {
+          mutationKey: getSaveOpinionMutationKey(),
+          mutationFn: () => saveOpinion(taskId, slideId, { answers: batch }),
+          onError: () => undefined,
+        }).mutate();
+        if (response.status !== 200) throw new Error("The opinion was not saved");
+        for (const key of Object.keys(batch)) failedAnswers.delete(key);
+        markTried("opinion");
+        if (pendingAnswers.size === 0) {
+          queryClient.setQueryData<getOpinionResponse>(queryKey, (old) =>
+            old?.status === 200 ? { ...old, data: response.data } : old,
+          );
+        }
+      } catch {
+        for (const [key, value] of Object.entries(batch)) {
+          if (!pendingAnswers.has(key)) failedAnswers.set(key, value);
+        }
+      }
+    }
+    inFlight = false;
+    notify();
+    settleWaiters(failedAnswers.size === 0);
+    if (failedAnswers.size === 0) {
+      void queryClient.invalidateQueries({ queryKey });
+    }
+  };
+
+  const save = (key: string, value: unknown) => {
+    failedAnswers.delete(key);
+    pendingAnswers.set(key, value);
+    updateCache({ [key]: value });
+    void drain();
+  };
+
+  const flush = () => {
+    if (failedAnswers.size > 0) {
+      for (const [key, value] of failedAnswers) {
+        if (!pendingAnswers.has(key)) pendingAnswers.set(key, value);
+      }
+      failedAnswers.clear();
+      void drain();
+    }
+    if (!inFlight && pendingAnswers.size === 0) {
+      return Promise.resolve(failedAnswers.size === 0);
+    }
+    return new Promise<boolean>((resolve) => {
+      waiters.push(resolve);
+    });
+  };
+
+  return {
+    save,
+    flush,
+    saving: () => inFlight || pendingAnswers.size > 0,
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+  };
+}
+
+export function opinionQueueFor(
+  queryClient: QueryClient,
+  taskId: string,
+  slideId: string,
+): OpinionQueue {
+  const byKey = queues.get(queryClient) ?? new Map<string, OpinionQueue>();
+  queues.set(queryClient, byKey);
+  const name = `${taskId}/${slideId}`;
+  const found = byKey.get(name);
+  if (found !== undefined) return found;
+  const created = createOpinionQueue(queryClient, taskId, slideId);
+  byKey.set(name, created);
+  return created;
+}
+
 export function useOpinionDraft(session: ReviewSession, hidden: string[] = []) {
   const queryClient = useQueryClient();
   const { taskId, slideId } = session;
-  const [edits, setEdits] = useState<Record<string, string>>({});
-  const saver = useSaveOpinion({
-    mutation: {
-      onSuccess: () => {
-        markTried("opinion");
-        void queryClient.invalidateQueries({ queryKey: getGetOpinionQueryKey(taskId, slideId) });
-      },
-    },
+  const scope = `${taskId}/${slideId}`;
+  const [state, setState] = useState<{ scope: string; edits: Record<string, string> }>({
+    scope,
+    edits: {},
   });
+  const edits = state.scope === scope ? state.edits : {};
+  const queue = opinionQueueFor(queryClient, taskId, slideId);
+  const saving = useSyncExternalStore(queue.subscribe, queue.saving);
   const saved = Object.fromEntries(
     Object.entries(session.opinion?.answers ?? {})
       .filter(([key]) => !hidden.includes(key))
@@ -36,9 +168,12 @@ export function useOpinionDraft(session: ReviewSession, hidden: string[] = []) {
   );
   const answers: Record<string, string> = { ...saved, ...edits };
   const change = (key: string, value: string) => {
-    setEdits((before) => ({ ...before, [key]: value }));
+    setState((before) => ({
+      scope,
+      edits: { ...(before.scope === scope ? before.edits : {}), [key]: value },
+    }));
     const kind = session.opinion?.questions.find((item) => item.key === key)?.kind;
-    saver.mutate({ taskId, slideId, data: { answers: { [key]: asAnswer(kind, value) } } });
+    queue.save(key, asAnswer(kind, value));
   };
-  return { answers, change, saving: saver.isPending };
+  return { answers, change, saving, flush: queue.flush };
 }

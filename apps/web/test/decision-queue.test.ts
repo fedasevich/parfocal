@@ -210,4 +210,56 @@ describe("decision queue", () => {
       ["T2"],
     );
   });
+
+  test("whenDrained waits until every queued save finishes and retries failed saves", async () => {
+    const client = clientWith([]);
+    const { calls, sender } = manualSender();
+    const queue = createDecisionQueue(client, key, sender);
+    assert.equal(await queue.whenDrained(), true);
+
+    void queue.push(press("T1", "agree"));
+    void queue.push(press("T2", "disagree"));
+    let drained: boolean | null = null;
+    const waiting = queue.whenDrained().then((ok) => {
+      drained = ok;
+      return ok;
+    });
+    await settle();
+    assert.equal(drained, null);
+    calls[0]?.resolve();
+    await settle();
+    assert.equal(drained, null);
+    calls[1]?.resolve();
+    assert.equal(await waiting, true);
+  });
+
+  test("a batch save updates the cache at once and uses one batch call", async () => {
+    const client = clientWith([decision("T1", "agree")]);
+    const batches: string[][] = [];
+    let finishBatch: (() => void) | null = null;
+    const queue = createDecisionQueue(client, key, {
+      save: () => Promise.reject(new Error("single save should not run")),
+      clear: () => Promise.resolve(),
+      saveBatch: (items) =>
+        new Promise((resolve) => {
+          batches.push(items.map((item) => item.object));
+          finishBatch = () =>
+            resolve(items.map((item) => decision(item.object, item.draft.value ?? "agree")));
+        }),
+    });
+    const pushed = queue.push({
+      kind: "save-batch",
+      items: [
+        { object: "C1", draft: { value: "agree" }, shown: decision("C1", "agree") },
+        { object: "C2", draft: { value: "agree" }, shown: decision("C2", "agree") },
+      ],
+    });
+    assert.deepEqual(cached(client), { T1: "agree", C1: "agree", C2: "agree" });
+    assert.deepEqual(batches, [["C1", "C2"]]);
+    const drained = queue.whenDrained();
+    finishBatch?.();
+    assert.equal(await pushed, true);
+    assert.equal(await drained, true);
+    assert.deepEqual(cached(client), { T1: "agree", C1: "agree", C2: "agree" });
+  });
 });

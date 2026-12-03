@@ -1,9 +1,13 @@
 import {
   clearDecision,
+  clearDecisionBatch,
+  getClearDecisionBatchMutationKey,
   getClearDecisionMutationKey,
   getListDecisionsQueryKey,
+  getSaveDecisionBatchMutationKey,
   getSaveDecisionMutationKey,
   saveDecision,
+  saveDecisionBatch,
 } from "@parfocal/api-client";
 import { MutationObserver, type QueryClient, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useSyncExternalStore } from "react";
@@ -52,6 +56,19 @@ export function decisionQueueFor(
       clear: (object) =>
         run(queryClient, getClearDecisionMutationKey(), () =>
           clearDecision(taskId, slideId, object),
+        ).then(() => undefined),
+      saveBatch: (items) =>
+        run(queryClient, getSaveDecisionBatchMutationKey(), () =>
+          saveDecisionBatch(taskId, slideId, {
+            decisions: items.map(({ object, draft }) => ({ object, ...draft })),
+          }),
+        ).then((response) => {
+          if (response.status !== 200) throw new Error("The decisions were not saved");
+          return response.data;
+        }),
+      clearBatch: (objects) =>
+        run(queryClient, getClearDecisionBatchMutationKey(), () =>
+          clearDecisionBatch(taskId, slideId, { objects: [...objects] }),
         ).then(() => undefined),
     },
     () => void queryClient.invalidateQueries({ queryKey: key }),

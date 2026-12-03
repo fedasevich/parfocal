@@ -48,13 +48,17 @@ const lightList = "border-0 bg-transparent p-0";
 function QuestionControl({
   question,
   onAnswerChange,
+  disabled = false,
 }: {
   question: OpinionQuestion;
   onAnswerChange: AnswerChange;
+  disabled?: boolean;
 }) {
   const { t } = useLingui();
 
-  const change = (value: unknown) => onAnswerChange?.(question.id, String(value));
+  const change = (value: unknown) => {
+    if (!disabled) onAnswerChange?.(question.id, String(value));
+  };
   const toggle = (option: string) => change(question.answer === option ? "" : option);
   const picked = onAnswerChange
     ? { value: question.answer ?? "" }
@@ -68,6 +72,7 @@ function QuestionControl({
         aria-label={question.question}
         size="lg"
         fill
+        disabled={disabled}
         className="w-full [&>*]:basis-0 [&>*]:flex-col [&>*]:gap-0.5 [&>*]:px-0.5 [&>*]:py-1.5 [&>*]:whitespace-normal"
         {...picked}
         onValueChange={change}
@@ -76,6 +81,7 @@ function QuestionControl({
           const caption = labels[step];
           return {
             value,
+            disabled,
             label: (
               <>
                 <span>{value}</span>
@@ -99,12 +105,13 @@ function QuestionControl({
       <SegmentedControl
         aria-label={question.question}
         size="lg"
+        disabled={disabled}
         className="w-fit"
         {...picked}
         onValueChange={change}
         options={[
-          { value: "Yes", label: "Yes" },
-          { value: "No", label: "No" },
+          { value: "Yes", label: "Yes", disabled },
+          { value: "No", label: "No", disabled },
         ]}
       />
     );
@@ -115,6 +122,7 @@ function QuestionControl({
         {(question.options ?? []).map((option) => (
           <FilterChip
             key={option}
+            disabled={disabled}
             pressed={question.answer === option}
             onPressedChange={() => toggle(option)}
           >
@@ -128,11 +136,12 @@ function QuestionControl({
     <textarea
       aria-label={question.question}
       rows={2}
+      disabled={disabled}
       placeholder={t`Add a note if you like`}
       {...(onAnswerChange
         ? { value: question.answer ?? "", onChange: (event) => change(event.target.value) }
         : { defaultValue: question.answer })}
-      className="w-full resize-y rounded-ctl border border-line-strong bg-surf-field px-2.5 py-2 text-body-sm leading-[1.45] text-fg outline-none placeholder:text-fg-faint focus:border-accent focus:shadow-[0_0_0_3px_var(--accent-soft)]"
+      className="w-full resize-y rounded-ctl border border-line-strong bg-surf-field px-2.5 py-2 text-body-sm leading-[1.45] text-fg outline-none placeholder:text-fg-faint focus:border-accent focus:shadow-[0_0_0_3px_var(--accent-soft)] disabled:cursor-not-allowed disabled:opacity-50"
     />
   );
 }

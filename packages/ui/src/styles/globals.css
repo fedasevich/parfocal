@@ -199,16 +199,31 @@
   }
 }
 
+@keyframes pf-submit-halo {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent-fill) 45%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 6px transparent;
+  }
+}
+
 .pf-march {
   animation: pf-march calc(var(--motion-slower) * 2) linear infinite;
 }
 
+.pf-submit-halo {
+  animation: pf-submit-halo 650ms ease-out 1;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .pf-march {
+  .pf-march,
+  .pf-submit-halo {
     animation: none;
   }
 }
 
-[data-motion="reduced"] .pf-march {
+[data-motion="reduced"] .pf-march,
+[data-motion="reduced"] .pf-submit-halo {
   animation: none;
 }
