@@ -83,9 +83,7 @@ def test_a_reviewed_layer_round_trips_through_geojson_and_parfocal_json(
     )
 
 
-def test_a_slide_in_a_folder_exports_paths_that_name_the_folder(
-    api: ApiAs, database: str
-) -> None:
+def test_a_slide_in_a_folder_exports_paths_that_name_the_folder(api: ApiAs, database: str) -> None:
     r = first_reviewed(api, database)
     folder = owner(
         database,
