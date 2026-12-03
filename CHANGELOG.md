@@ -2,6 +2,30 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.94.0 (2026-12-03)
+
+### Features
+
+- ADAPT-016: Remove the clinical report, sign-out and co-sign screens from the web app
+
+### Docs
+
+- ADAPT-032: Log the v0.93.0 deploy
+- ADAPT-013: Log and tick after merge
+- ADAPT-016: Log and tick after merge
+
+### Tests
+
+- ADAPT-013: API tests default to a de-identified project
+
+### Other
+
+- ADAPT-016: Checkpoint, removed report screens, links and fakes, i18n and checks left
+- ADAPT-013: Checkpoint, uncommitted work saved by the lead after the run stopped
+- ADAPT-013: Checkpoint, clinical by name in patient tests, next fix label tests
+- ADAPT-013: Checkpoint, neutral label expectations, running whole suite
+- ADAPT-013: Checkpoint, remaining files fixed, next verify
+
 ## v0.93.0 (2026-12-03)
 
 ### Features
