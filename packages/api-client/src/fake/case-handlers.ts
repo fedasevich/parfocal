@@ -110,7 +110,6 @@ export const toCaseDetail = (caseId: string): CaseDetail | null => {
   if (found === undefined) return null;
   const project = projects.find((item) => item.code === found.project);
   if (project === undefined) return null;
-  const index = cases.indexOf(found) + 1;
   return {
     id: found.id,
     project_id: project.id,
