@@ -28,6 +28,19 @@ Today only a clinical project asks its owner to confirm that slide tiles go to a
 
 Your choice:
 
+### 197. The Opinion tab before Submit, in study task 9 (submit a finished slide)
+
+In study task 9 the reviewer has to leave the objects, switch to the Opinion tab and answer the required question "Is the AI result acceptable" before Submit works. In your walk this felt like a hidden step. Nothing is built yet.
+
+- A. **Submit opens the Opinion for you.** Pressing Submit with the question unanswered switches to the Opinion tab, focuses the question and says "Answer this one question to submit." Nothing else changes, so the Opinion tab stays where it is. It removes the hunt with the least change and keeps the question required.
+- B. **The question sits in the Submit dialog.** Submit opens a small dialog with the acceptable question and its two or three answers, then submits when one is chosen. The Opinion tab keeps the same answer, so it is never needed for submitting. It is the shortest path, but it puts a required field in a second place.
+- C. **The Objects tab shows a checklist above Submit.** A short line "1 step left: answer the Opinion question" with a link that opens the Opinion tab, and Submit stays disabled until it is done. The reviewer sees what is missing before pressing anything, but it needs one more click than A or B.
+- Other.
+
+Recommendation: A. It answers the walk finding, reuses the Opinion tab as it is and adds no second place for the answer.
+
+Your choice:
+
 ## The review column, what each task waits for
 
 Last checked 2026-11-28, against `python3 scripts/board.py brief`.
