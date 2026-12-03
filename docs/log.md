@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-03
 
+- ADAPT-032 merged: the scope create-cases is now edit-projects everywhere, and migration 0166 renames it in stored service account scopes with a reversible downgrade and no deleted rows.
 - ADAPT-032 Merged main, no new create-cases uses. Migration 0166 only renames the scope in service_accounts.scopes and swaps the check constraint. Scope test now uses GET /api/tenant/study-sessions because service accounts cannot create cases. test_permissions, test_migrations, test_edit_projects_scope, web matrix tests and verify-changed pass.
 - ADAPT-015 merged: the app tour, flow map, prototype index, Storybook and walkthrough script drop the clinical lane, with the five guide specs passing.
 - PROTO-260 v0.92.0 deployed 2026-12-03 with PROTO-259 (button spinners) and PROTO-260 (optimistic decisions). Cost TODO.
