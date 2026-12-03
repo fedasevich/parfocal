@@ -31,7 +31,7 @@ done < <(open_runs)
 
 if [ -z "$RUN" ]; then
   before="$(deploy_runs '.databaseId' | sort -n | tail -1)"
-  gh workflow run deploy.yml -R "$REPO" --ref "$TAG" -f environment=production || exit 1
+  gh workflow run deploy.yml -R "$REPO" --ref "$TAG" -f environment=production ${ALLOW_DESTRUCTIVE:+-f allow_destructive="$ALLOW_DESTRUCTIVE"} || exit 1
   for _ in $(seq 30); do
     RUN="$(deploy_runs "select(.headBranch == \"$TAG\" and .databaseId > ${before:-0}) | .databaseId" | sort -n | tail -1)"
     [ -n "$RUN" ] && break
