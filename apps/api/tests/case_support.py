@@ -30,7 +30,7 @@ class SeededCase:
 async def seed_project(
     connection: AsyncConnection,
     tenant_id: uuid.UUID,
-    privacy_mode: PrivacyMode = PrivacyMode.CLINICAL,
+    privacy_mode: PrivacyMode = PrivacyMode.DE_IDENTIFIED,
     project_id: uuid.UUID | None = None,
 ) -> uuid.UUID:
     number = select(func.coalesce(func.max(projects.c.number), 0) + 1).where(
