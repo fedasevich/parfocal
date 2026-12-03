@@ -65,13 +65,7 @@ test("the hand-offs carry five labels and every arrow has a path", () => {
   const layout = mapLayout();
   assert.deepEqual(
     layout.pills.map((pill) => pill.label),
-    [
-      "Task sent",
-      "Submitted",
-      "Decided",
-      "Sent to the adjudicator",
-      "Signed off",
-    ],
+    ["Task sent", "Submitted", "Decided", "Sent to the adjudicator", "Signed off"],
   );
   const hands = layout.arrows.filter((arrow) => arrow.kind === "hand");
   assert.equal(hands.length, 4);

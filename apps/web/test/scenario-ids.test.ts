@@ -23,7 +23,7 @@ after(() => {
 async function homeWithoutClinicalProjects(): Promise<Home> {
   const response = await getMyHome();
   assert.equal(response.status, 200);
-  const home = response.data as Home;
+  const home = response.data;
   return {
     ...home,
     projects: home.projects.filter((project) => project.privacy_mode !== "clinical"),

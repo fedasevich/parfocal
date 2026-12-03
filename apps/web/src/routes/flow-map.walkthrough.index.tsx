@@ -28,8 +28,8 @@ function WalkthroughIndex() {
       </h1>
       <p className="text-body-sm text-fg-dim">
         <Trans>
-          The walkthrough follows the map from upload to the signed evaluation report. Play all
-          runs the chapters in order, and each chapter also starts on its own.
+          The walkthrough follows the map from upload to the signed evaluation report. Play all runs
+          the chapters in order, and each chapter also starts on its own.
         </Trans>
       </p>
       <WalkBar />
