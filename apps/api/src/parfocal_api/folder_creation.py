@@ -1,39 +1,35 @@
 import uuid
-from typing import Annotated
 
 from fastapi import APIRouter
-from pydantic import AfterValidator, BaseModel, StringConstraints
-from sqlalchemy import exists, insert, select
+from sqlalchemy import insert
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record
 from parfocal_api.context import CurrentPrincipal, TenantConnection
-from parfocal_api.folders import FolderDetail, folder_detail
+from parfocal_api.folders import (
+    FolderDetail,
+    FolderDraft,
+    FolderNameTakenError,
+    folder_detail,
+    not_the_loose_marker,
+    require_free_folder_name,
+)
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import MemberPrincipal, Principal
-from parfocal_api.problems import ConflictError, ForbiddenError
+from parfocal_api.problems import ForbiddenError
 from parfocal_api.projects import require_open_project, require_owner
 from parfocal_api.tables import folders
-from parfocal_common.object_ids import LOOSE_FOLDER
 
-
-def not_the_loose_marker(name: str) -> str:
-    if name == LOOSE_FOLDER:
-        raise ValueError("~ stands for slides outside a folder and cannot be a folder name")
-    return name
-
-
-class FolderDraft(BaseModel):
-    name: Annotated[
-        str,
-        StringConstraints(strip_whitespace=True, min_length=1, max_length=100),
-        AfterValidator(not_the_loose_marker),
-    ]
-
-
-class FolderNameTakenError(ConflictError):
-    code = "folder-name-taken"
-    title = "This folder name is already used in this project"
+__all__ = [
+    "FolderDraft",
+    "FolderNameTakenError",
+    "OnlyMembersCreateError",
+    "create_folder",
+    "creator_of",
+    "name_for",
+    "not_the_loose_marker",
+    "router",
+]
 
 
 class OnlyMembersCreateError(ForbiddenError):
@@ -48,12 +44,7 @@ def creator_of(principal: Principal) -> MemberPrincipal:
 
 
 async def name_for(connection: AsyncConnection, project_id: uuid.UUID, draft: FolderDraft) -> str:
-    taken = await connection.scalar(
-        select(exists().where(folders.c.project_id == project_id, folders.c.name == draft.name))
-    )
-    if taken:
-        raise FolderNameTakenError
-    return draft.name
+    return await require_free_folder_name(connection, project_id, draft.name)
 
 
 router = APIRouter(prefix="/api/projects/{project_id}/folders", tags=["folders"])

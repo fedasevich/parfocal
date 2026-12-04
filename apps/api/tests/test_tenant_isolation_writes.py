@@ -604,6 +604,8 @@ WRITE_ROUTES: dict[str, Write] = {
     "issueApiToken": Write(body=constant({}), admin_rights=True),
     "revokeApiToken": Write(admin_rights=True),
     "createFolder": Write(body=constant({"name": "C-2"})),
+    "renameFolder": Write(body=constant({"name": "Renamed folder"})),
+    "deleteFolder": Write(),
     "connectLabModel": Write(body=lab_model, admin_rights=True, refused=400, linked=True),
     "createStudyTemplate": Write(
         body=template_naming, admin_rights=True, refused=201, accepted_because=STORED_AS_TEXT

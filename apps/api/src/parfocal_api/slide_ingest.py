@@ -98,10 +98,11 @@ async def published_slide(connection: AsyncConnection, upload_id: uuid.UUID) -> 
 
 async def insert_slide(connection: AsyncConnection, upload: Any, facts: SlideFacts) -> None:
     stem = NEUTRAL_LABEL
+    folder_id = await connection.scalar(
+        select(uploads.c.folder_id).where(uploads.c.id == upload.id)
+    )
     for _ in range(LABEL_ATTEMPTS):
-        label = free_label(
-            stem, await taken_labels(connection, upload.project_id, upload.folder_id, stem)
-        )
+        label = free_label(stem, await taken_labels(connection, upload.project_id, folder_id, stem))
         try:
             async with connection.begin_nested():
                 await connection.execute(
@@ -109,7 +110,7 @@ async def insert_slide(connection: AsyncConnection, upload: Any, facts: SlideFac
                         id=facts.slide_id,
                         tenant_id=upload.tenant_id,
                         project_id=upload.project_id,
-                        folder_id=upload.folder_id,
+                        folder_id=folder_id,
                         label=label,
                         upload_id=upload.id,
                         format=facts.format,

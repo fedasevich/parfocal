@@ -6384,7 +6384,7 @@ Since [ADR 0450](adr/0450-cases-become-plain-folders-and-everything-clinical-is-
   Depends on ADAPT-025 (the table becomes folders).
   Size: L.
 
-- [ ] ADAPT-027 · Rename and delete a folder, and edit a slide outside a folder
+- [x] ADAPT-027 · Rename and delete a folder, and edit a slide outside a folder
   New behaviour that no case had. `renameFolder` and `deleteFolder` are for project owners. Deleting moves the folder's slides directly into the project, gives a slide whose label is taken there the next free label, and soft-deletes the folder. Both answer 409 while a signed-off task or a signed-off slide holds one of the folder's slides, as `moveSlide` does, because the folder name is part of exported object paths. Both are audited as `folder.renamed` and `folder.deleted` with the old and new name and the number of slides moved. On the project page a folder row offers Rename and Delete, with a confirmation that names how many slides move. A slide outside a folder gets the label and stain editing that only the slides editor of a case offered.
   Done when API tests cover rename, a taken name, delete with a label clash, the refusal under a signed-off task, the audit rows and every role, isolation tests cover both operations, and browser specs rename a folder, delete one and see its slides in the project, and edit the label and stain of a slide outside a folder, on the fake and under `@real`.
   Depends on ADAPT-026 (the folder API and the project page).
