@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-04
 
+- ADAPT-023 Merged ADAPT-023 (case details, specimens, blocks and the requester leave the screens), built by agy on Gemini 4 Neon at high effort in 24 minutes. The New case form asks only for a name, the Case details popover is gone, the web app calls setCaseRequestedBy nowhere, and round 5 of the study has 10 tasks because patient-details is removed. 21 browser tests in 9 specs, the ui form specs and test_study_round5.py pass. Its UI baselines were captured on the Mac, and CI renders on Linux, so they are retaken from CI's update_goldens run.
 - ADAPT-021 Owner 2026-12-04: "run several tasks in paralel if they are independent enough". The lead runs agy tasks in parallel when their files do not overlap, with heavy checks behind one lock.
 - ADAPT-023 Owner 2026-12-04: "continue with tasks we have left until they all finished". The lead works through the remaining ADAPT tasks in dependency order with agy on Gemini 4 Neon, one at a time, merging and deploying each. Any migration that drops data is still asked first.
 
