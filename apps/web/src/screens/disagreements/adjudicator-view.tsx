@@ -368,9 +368,9 @@ export function AdjudicatorView({ taskId }: { taskId: string }) {
         slidesPopover={
           <SlidesPopover
             ariaLabel={t`Slides with objects queued for you`}
-            caseHeading={t`Slides with objects for you`}
+            folderHeading={t`Slides with objects for you`}
             showKeys={false}
-            caseSlides={slideLabels.map((label) => {
+            folderSlides={slideLabels.map((label) => {
               const count = objects.filter((object) => object.slide_label === label).length;
               const open = label === (shown?.slide_label ?? slideLabels[0]);
               return {

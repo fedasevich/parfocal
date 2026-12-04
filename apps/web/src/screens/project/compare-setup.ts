@@ -23,11 +23,11 @@ export function firstCompareChoice(
   slideId: string,
   setId: string,
   sets: readonly SetLike[],
-  caseSlideIds: readonly string[],
+  folderSlideIds: readonly string[],
 ): CompareChoice {
   const other = otherSetOf(sets, setId);
   if (other !== undefined) return { kind: "slide", slideId, setId: other };
-  const next = caseSlideIds.find((id) => id !== slideId);
+  const next = folderSlideIds.find((id) => id !== slideId);
   return next === undefined
     ? { kind: "later" }
     : { kind: "slide", slideId: next, setId: undefined };
@@ -41,9 +41,10 @@ export function compareTarget(
   return { setId, withSlideId: choice.slideId, withSetId: choice.setId };
 }
 
-export function caseSlidesOf<
-  Slide extends { readonly id: string; readonly folder_name: string | null },
+export function folderSlidesOf<
+  Slide extends { readonly id: string; readonly folder: { readonly id: string } | null },
 >(slides: readonly Slide[], slide: Slide): readonly Slide[] {
-  if (slide.folder_name === null) return [];
-  return slides.filter((other) => other.id !== slide.id && other.folder_name === slide.folder_name);
+  const folderId = slide.folder?.id;
+  if (folderId === undefined) return [];
+  return slides.filter((other) => other.id !== slide.id && other.folder?.id === folderId);
 }

@@ -115,7 +115,7 @@ export function FolderSlidesEmpty({ folderName }: { folderName: string }) {
   return (
     <TableEmpty
       colSpan={columns}
-      data-testid="case-empty"
+      data-testid="folder-empty"
       title={t`No slides in folder ${folderName} yet`}
       className="[&>td]:py-4"
     />

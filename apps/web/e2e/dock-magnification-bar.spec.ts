@@ -117,7 +117,7 @@ test("the docked compare screen keeps the Linked pill above the dock", async ({ 
   await page.goto((await link.getAttribute("href")) ?? "");
   await page.getByRole("button", { name: /^A1/ }).first().click();
   await page
-    .getByRole("dialog", { name: "Slides in this case and task" })
+    .getByRole("dialog", { name: "Slides in this folder and task" })
     .getByRole("button", { name: /Side by side with/ })
     .first()
     .click();

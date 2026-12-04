@@ -4,22 +4,22 @@ import { drawsContextBar } from "../src/annotations/hints-once.ts";
 import { liveSlideGroups, liveSlideList, withNeighbours } from "../src/viewer/live-slides.ts";
 import { movedWhileDown, slidOnly } from "../src/viewer/use-pan-hide.ts";
 
-const row = (id: string, caseId: string | null = null) => ({
+const row = (id: string, folderId: string | null = null, folderName = folderId ?? "") => ({
   id,
   label: `slide ${id}`,
-  folder_id: caseId,
+  folder: folderId ? { id: folderId, name: folderName } : null,
   status: "ready",
   result_sets: [],
 });
 
-const slides = [row("a", "c1"), row("b", "c1"), row("c"), row("d")];
+const slides = [row("a", "f1", "F1"), row("b", "f1", "F1"), row("c"), row("d")];
 
 test("the slide list follows the task's order when a task is open", () => {
   const list = liveSlideList({
     slideId: "c",
     slides,
     taskSlideIds: ["d", "c", "missing"],
-    caseSlideIds: ["a", "b"],
+    folderSlideIds: ["a", "b"],
   });
   assert.equal(list.scope, "task");
   assert.deepEqual(
@@ -32,22 +32,27 @@ test("the slide list follows the task's order when a task is open", () => {
   assert.deepEqual([counted.position, counted.total], [7, 12]);
 });
 
-test("the slide list falls back to the case and then to the project", () => {
-  const inCase = liveSlideList({
+test("the slide list falls back to the folder and then to the project", () => {
+  const inFolder = liveSlideList({
     slideId: "b",
     slides,
     taskSlideIds: undefined,
-    caseSlideIds: ["a", "b"],
+    folderSlideIds: ["a", "b"],
   });
-  assert.deepEqual([inCase.scope, inCase.position, inCase.total], ["case", 2, 2]);
-  assert.equal(withNeighbours(inCase, { position: 9, total: 40 }).total, 2);
-  const loose = liveSlideList({ slideId: "d", slides, taskSlideIds: [], caseSlideIds: undefined });
-  assert.deepEqual([loose.scope, loose.position, loose.total], ["project", 4, 4]);
+  assert.deepEqual([inFolder.scope, inFolder.position, inFolder.total], ["folder", 2, 2]);
+  assert.equal(withNeighbours(inFolder, { position: 9, total: 40 }).total, 2);
+  const outside = liveSlideList({
+    slideId: "d",
+    slides,
+    taskSlideIds: [],
+    folderSlideIds: undefined,
+  });
+  assert.deepEqual([outside.scope, outside.position, outside.total], ["project", 4, 4]);
   const missing = liveSlideList({
     slideId: "x",
     slides,
     taskSlideIds: undefined,
-    caseSlideIds: undefined,
+    folderSlideIds: undefined,
   });
   assert.equal(missing.position, 0);
 });
@@ -71,25 +76,25 @@ test("a camera change that keeps the zoom is a slide and a zoom is not", () => {
   assert.equal(slidOnly({ x: 3, y: 3, zoom: 1 }, { x: 3, y: 3, zoom: 1 }), false);
 });
 
-test("the slides popover groups the case's slides and the task's loose slides", () => {
+test("the slides popover groups the folder's slides and the task's slides outside it", () => {
   const known = [
-    { ...row("a", "c1"), result_sets: [{ name: "old" }] },
+    { ...row("a", "f1", "F1"), result_sets: [{ name: "old" }] },
     {
-      ...row("b", "c1"),
+      ...row("b", "f1", "F1"),
       result_sets: [{ name: "cam" }],
       reviews: [{ task_id: "t", state: "submitted" }],
     },
-    { ...row("p", "c1"), status: "ai-running" },
+    { ...row("p", "f1", "F1"), status: "ai-running" },
     { ...row("c"), result_sets: [{ name: "sam" }] },
     row("d"),
-    row("other", "c2"),
+    row("other", "f2", "F2"),
   ];
   const taskSlideIds = ["a", "b", "c", "d", "other"];
   const groups = liveSlideGroups({
     slideId: "a",
-    list: liveSlideList({ slideId: "a", slides: known, taskSlideIds, caseSlideIds: ["a", "b"] }),
+    list: liveSlideList({ slideId: "a", slides: known, taskSlideIds, folderSlideIds: ["a", "b"] }),
     slides: known,
-    caseSlides: [
+    folderSlides: [
       { id: "a", label: "A1", stain: "H&E" },
       { id: "b", label: "A2", stain: "H&E" },
       { id: "p", label: "A3", stain: "CK" },
@@ -98,7 +103,7 @@ test("the slides popover groups the case's slides and the task's loose slides", 
     currentSetNames: ["cam", "sam"],
   });
   assert.deepEqual(
-    groups.caseRows.map((item) => [item.name, item.sub, item.resultSets, item.status.label]),
+    groups.folderRows.map((item) => [item.name, item.sub, item.resultSets, item.status.label]),
     [
       ["A1 · H&E", "cam · sam", 2, "In review"],
       ["A2 · H&E", "cam", 1, "Submitted"],
@@ -106,7 +111,7 @@ test("the slides popover groups the case's slides and the task's loose slides", 
     ],
   );
   assert.deepEqual(
-    groups.caseRows.map((item) => [item.current, item.building]),
+    groups.folderRows.map((item) => [item.current, item.building]),
     [
       [true, false],
       [false, false],
@@ -114,30 +119,31 @@ test("the slides popover groups the case's slides and the task's loose slides", 
     ],
   );
   assert.deepEqual(
-    groups.looseRows.map((item) => [item.id, item.sub, item.status.label]),
+    groups.outsideRows.map((item) => [item.id, item.sub, item.status.label]),
     [
-      ["c", "sam, no case attached", "To review"],
-      ["d", "No case attached", "To review"],
+      ["c", "sam, outside any folder", "To review"],
+      ["d", "Outside any folder", "To review"],
+      ["other", "Folder F2", "To review"],
     ],
   );
 });
 
-test("a slide with no case lists its scope in one group, with the slide's own state", () => {
+test("a slide outside any folder lists its scope in one group, with the slide's own state", () => {
   const list = liveSlideList({
     slideId: "c",
     slides,
     taskSlideIds: undefined,
-    caseSlideIds: undefined,
+    folderSlideIds: undefined,
   });
   const groups = liveSlideGroups({
     slideId: "c",
     list,
     slides,
-    caseSlides: undefined,
+    folderSlides: undefined,
     task: undefined,
   });
   assert.deepEqual(
-    groups.caseRows.map((item) => [item.id, item.status.label]),
+    groups.folderRows.map((item) => [item.id, item.status.label]),
     [
       ["a", "Ready"],
       ["b", "Ready"],
@@ -145,5 +151,5 @@ test("a slide with no case lists its scope in one group, with the slide's own st
       ["d", "Ready"],
     ],
   );
-  assert.deepEqual(groups.looseRows, []);
+  assert.deepEqual(groups.outsideRows, []);
 });

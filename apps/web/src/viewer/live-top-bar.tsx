@@ -4,6 +4,7 @@ import {
   useGetMe,
   useGetSlideNeighbours,
   useListMySlides,
+  useListProjectSlides,
 } from "@parfocal/api-client";
 import { reducedMotionQuery } from "@parfocal/tokens";
 import { Button } from "@parfocal/ui/components/button";
@@ -19,14 +20,20 @@ import { useReviewSession } from "../screens/review/review-data.ts";
 import { slideThumbUrl } from "../screens/slide-thumb-url.ts";
 import { AccountMenu } from "../shell/account-menu.tsx";
 import { personOf } from "../shell/global-shell.tsx";
-import type { CaseLoad } from "./case-load.ts";
 import { LiveProgress, useSlideStepKeys } from "./live-progress.tsx";
 import { type LiveReview, liveReview } from "./live-review.ts";
-import { type LiveSlideList, liveSlideList, withNeighbours } from "./live-slides.ts";
+import {
+  type LiveSlideList,
+  type LiveSlideRow,
+  type LiveSlideScope,
+  liveSlideList,
+  withNeighbours,
+} from "./live-slides.ts";
 import { LiveSlidesPopover } from "./live-slides-popover.tsx";
 import { resultSetOnScreen } from "./result-set-state.ts";
 import type { ReturnKind } from "./return-page.ts";
 import { SlideExportMenu } from "./slide-export-menu.tsx";
+import type { SlideLoad } from "./slide-load.ts";
 import { StartTaskWithSlide } from "./start-task-with-slide.tsx";
 import { useReturnPage } from "./use-return-page.ts";
 import type { ModeChoice } from "./viewer-mode.ts";
@@ -35,14 +42,15 @@ const slidePage = 200;
 
 const plural = (count: number, noun: string) => `${count} ${noun}${count === 1 ? "" : "s"}`;
 
-function facts(load: CaseLoad, task: ReviewTaskDetail | undefined): string[] {
+function facts(
+  load: SlideLoad,
+  task: ReviewTaskDetail | undefined,
+  folderFact: string | null,
+): string[] {
   if (load.task) {
     return [load.project.name, ...(task?.due_on ? [`due ${formatDue(task.due_on)}`] : [])];
   }
-  return [
-    ...(load.case ? [`Case ${load.case.label}`] : []),
-    plural(load.resultSets.length, "result set"),
-  ];
+  return [...(folderFact ? [folderFact] : []), plural(load.resultSets.length, "result set")];
 }
 
 function GuidedSlideChip({
@@ -93,12 +101,17 @@ function SlidePicker({
 }) {
   const { t } = useLingui();
   const [open, setOpen] = useState(false);
+  const scopeTitles: Record<LiveSlideScope, string> = {
+    task: t`Slides in this task`,
+    folder: t`Slides in this folder`,
+    project: t`Slides in this project`,
+  };
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         data-testid="slide-picker"
         aria-haspopup="dialog"
-        title={t`Slides in this ${list.scope}`}
+        title={scopeTitles[list.scope]}
         className="inline-flex h-8 min-w-32 shrink cursor-pointer items-center gap-2.5 rounded-ctl border border-line-strong bg-btn-bg pr-2.5 pl-1.5 text-fg outline-none hover:border-fg-faint focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-accent aria-expanded:border-fg-faint"
       >
         <span
@@ -128,7 +141,7 @@ function SlidePicker({
 type LiveTopBarProps = {
   projectId: string;
   slideId: string;
-  load: CaseLoad | null;
+  load: SlideLoad | null;
   task: ReviewTaskDetail | undefined;
   choice: ModeChoice;
   choices: readonly ModeChoice[];
@@ -208,8 +221,14 @@ function TopBar({
     annotate: t`Annotate`,
   };
   const me = okData(useGetMe().data);
-  const projectSlides =
+  const mySlides =
     okData(useListMySlides({ project_id: projectId, limit: slidePage }).data)?.slides ?? [];
+  const placed = okData(useListProjectSlides(projectId).data) ?? [];
+  const folderBySlide = new Map(placed.map((slide) => [slide.id, slide.folder]));
+  const projectSlides: LiveSlideRow[] = mySlides.map((slide) => ({
+    ...slide,
+    folder: folderBySlide.get(slide.id) ?? null,
+  }));
   const neighbours = okData(
     useGetSlideNeighbours(
       slideId,
@@ -223,7 +242,7 @@ function TopBar({
       slideId,
       slides: projectSlides,
       taskSlideIds: task?.slides.map((slide) => slide.slide_id),
-      caseSlideIds: load?.case?.slideIds,
+      folderSlideIds: load?.folder?.slideIds,
     }),
     neighbours,
   );
@@ -298,7 +317,7 @@ function TopBar({
         <span>{backLabel}</span>
       </a>
       <span aria-hidden="true" className="h-6 w-px shrink-0 bg-line" />
-      <div data-testid="case-header" data-phi="" className="flex min-w-0 items-center gap-3">
+      <div data-testid="slide-header" data-phi="" className="flex min-w-0 items-center gap-3">
         <div className="grid min-w-0 leading-tight">
           <b
             className="truncate font-semibold"
@@ -307,7 +326,9 @@ function TopBar({
             {title}
           </b>
           <small className="truncate text-caption text-fg-dim">
-            {load ? facts(load, task).join(" · ") : ""}
+            {load
+              ? facts(load, task, load.folder ? t`Folder ${load.folder.name}` : null).join(" · ")
+              : ""}
           </small>
         </div>
         {guided ? (

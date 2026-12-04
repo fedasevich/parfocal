@@ -555,7 +555,7 @@ export function useViewerPanels(
           ? {
               ...session,
               taskName: projectName,
-              taskSub: session.caseLabel ? `Case ${session.caseLabel}` : projectCode,
+              taskSub: session.folderName ? t`Folder ${session.folderName}` : projectCode,
               neighbours: undefined,
             }
           : session

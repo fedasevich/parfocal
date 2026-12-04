@@ -10,7 +10,7 @@ import {
 import type { SlideAreaEntry } from "../src/viewer/slide-areas.ts";
 import { threadTarget } from "../src/viewer/thread-target.ts";
 
-const row = (id: string) => ({ id, label: id, folder_id: null, status: "", result_sets: [] });
+const row = (id: string) => ({ id, label: id, folder: null, status: "", result_sets: [] });
 const list: LiveSlideList = {
   scope: "task",
   slides: [row("a"), row("b"), row("c")],

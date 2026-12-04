@@ -162,6 +162,7 @@ test("the Slide done card, the display locks and the next slide come from the sc
   const neighbours = body(await getSlideNeighbours(a1.id, { from: "task", task_id: rt14.id }));
   assert.deepEqual([neighbours.position, neighbours.total], [8, 12]);
   assert.equal(neighbours.next?.label, "A2");
+  assert.equal(neighbours.next?.folder_name, "S26-04812");
   const agreement = body(await getSlideAgreement(rt14.id, a1.id));
   assert.deepEqual([agreement.agree, agreement.total], [51, 55]);
 });
@@ -181,6 +182,7 @@ test("RT-16 is the task the new task flow sends, and slide 9 opens with its obje
   assert.equal(next.objects.filter((item) => item.kind === "cell").length, 50);
   assert.equal(body(await listDecisions(rt14.id, a2.id)).length, 0);
   assert.equal(next.slide.label, "A2");
+  assert.equal(next.slide.folder_name, "S26-04812");
 });
 
 test("the slide's threads come with titles, authors and a resolved state, filtered on request", async () => {

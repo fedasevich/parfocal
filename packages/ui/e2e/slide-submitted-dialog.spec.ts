@@ -16,7 +16,7 @@ test("the next slide shows a skeleton and no counts until its data is there", as
 test("a loaded next slide shows its name and counts", async ({ page }) => {
   await page.goto(story("components-overlays--slide-submitted-with-next"));
   const dialog = page.getByRole("dialog", { name: "Slide 3 submitted" });
-  await expect(dialog.getByText("A4 · H&E · case RT-15")).toBeVisible();
+  await expect(dialog.getByText("A4 · H&E · folder RT-15")).toBeVisible();
   await expect(dialog.getByText("6 regions, 41 cells · about 11 min")).toBeVisible();
   await expect(dialog.locator('[data-slot="next-slide-loading"]')).toHaveCount(0);
 });

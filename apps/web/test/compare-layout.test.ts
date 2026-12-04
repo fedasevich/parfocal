@@ -8,20 +8,20 @@ import {
 } from "../src/screens/viewer-tools/compare-layout.ts";
 import { pickSlide, slidesToCompare } from "../src/screens/viewer-tools/pane-slides.ts";
 
-test("compare offers the slide's case, or every project slide when it has no case", () => {
+test("compare offers the slide's folder, or every project slide when it sits outside one", () => {
   const slides = [
-    { id: "a1", case: { label: "A" } },
-    { id: "a2", case: { label: "A" } },
-    { id: "b1", case: { label: "B" } },
-    { id: "loose", case: null },
+    { id: "a1", folder: { id: "a" } },
+    { id: "a2", folder: { id: "a" } },
+    { id: "b1", folder: { id: "b" } },
+    { id: "outside", folder: null },
   ];
   assert.deepEqual(
     slidesToCompare(slides, "a1").map((slide) => slide.id),
     ["a1", "a2"],
   );
   assert.deepEqual(
-    slidesToCompare(slides, "loose").map((slide) => slide.id),
-    ["a1", "a2", "b1", "loose"],
+    slidesToCompare(slides, "outside").map((slide) => slide.id),
+    ["a1", "a2", "b1", "outside"],
   );
 });
 
@@ -45,7 +45,7 @@ test("the extra panes get slides the first two do not show", () => {
   assert.deepEqual(slides, { left: "a", right: "b", bottomLeft: "c", bottomRight: "d" });
 });
 
-test("a case with fewer than four slides repeats some", () => {
+test("a folder with fewer than four slides repeats some", () => {
   const slides = assignSlides(["a", "b"], {}, { left: "a", right: "b" });
   assert.ok(slides.bottomLeft !== undefined);
   assert.ok(slides.bottomRight !== undefined);

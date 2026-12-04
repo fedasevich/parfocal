@@ -96,13 +96,14 @@ export function NextSlideCard({
     other && agreement
       ? t`You and ${other} agree on ${agreement.agree} of ${agreement.total} objects. You can look at the differences later, or go on.`
       : undefined;
+  const nextFolder = next?.folder_name ? ` · ${t`folder ${next.folder_name}`}` : "";
   const nextInfo =
     next === null
       ? undefined
       : {
           thumbUrl: slideThumbUrl(next.id),
           eyebrow: `Next · slide ${position + 1} of ${neighbours.total}`,
-          name: `${next.label} · ${nextSlide?.stain ?? ""}${next.case_label ? ` · case ${next.case_label}` : ""}`,
+          name: `${next.label} · ${nextSlide?.stain ?? ""}${nextFolder}`,
           meta: `${regions} regions, ${cells} cells · about ${minutes} min`,
           loading: nextObjects === undefined,
         };

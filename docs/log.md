@@ -4,6 +4,9 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-04
 
+- ADAPT-029 compare-pane-sets.spec.ts fails on this Mac because the second result set menu closes right after it opens. It fails the same way on f4ab5f28, where CI passed, and the menus work on the live app at human speed.
+- ADAPT-029 The viewer names the folder: the slides popover, the top bar, the page title and compare say folder, with a title for a slide outside one. The neighbours and review objects answer folder_name. UI kit baselines for the slides popover stories are still to be captured on CI.
+- ADAPT-026 Deployed v0.105.0. All 6 seeded projects open and say folders, and the New folder dialog opens on the live app. Deploy cost: TODO.
 - TEST-017 The watched source tests hung for 600 seconds on CI when the isolation tests ran on the same worker, because they scanned every watch those tests had left. They now have their own database.
 - ADAPT-026 The folder API and the project page replace cases. New folder is a one-field dialog, the Slides tab groups by folder, and the old audit names stay readable. UI kit baselines for the new project and new folder stories are still to be captured on CI.
 - ADAPT-025 Deployed v0.104.0 with revision 0173 (the cases table becomes folders). Production holds 6 folders with 12 slides in them, no row was dropped, and all 6 seeded projects open. Deploy cost: TODO.

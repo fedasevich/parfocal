@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { ResultStatus } from "@parfocal/api-client";
 import {
-  caseSlidesOf,
   compareChoiceOf,
   compareChoiceValue,
   compareTarget,
   firstCompareChoice,
+  folderSlidesOf,
 } from "../src/screens/project/compare-setup.ts";
 
 const set = (id: string, status: ResultStatus = "ready", region_count = 1) => ({
@@ -36,7 +36,7 @@ test("the setup starts on another ready set of the same slide, as Compare did be
   });
 });
 
-test("with no other set the setup starts on the next slide of the case, then on picking later", () => {
+test("with no other set the setup starts on the next slide of the folder, then on picking later", () => {
   assert.deepEqual(firstCompareChoice("a1", "s1", [set("s1")], ["a2", "a3"]), {
     kind: "slide",
     slideId: "a2",
@@ -58,19 +58,19 @@ test("the chosen right side becomes the compare address", () => {
   });
 });
 
-test("the case offers its other slides and a loose slide offers none", () => {
+test("the folder offers its other slides and a slide outside any folder offers none", () => {
   const slides = [
-    { id: "a1", folder_name: "C1" },
-    { id: "a2", folder_name: "C1" },
-    { id: "b1", folder_name: "C2" },
-    { id: "l1", folder_name: null },
-    { id: "l2", folder_name: null },
+    { id: "a1", folder: { id: "f1" } },
+    { id: "a2", folder: { id: "f1" } },
+    { id: "b1", folder: { id: "f2" } },
+    { id: "l1", folder: null },
+    { id: "l2", folder: null },
   ];
-  const [first, , , loose] = slides;
-  assert.ok(first !== undefined && loose !== undefined);
+  const [first, , , outside] = slides;
+  assert.ok(first !== undefined && outside !== undefined);
   assert.deepEqual(
-    caseSlidesOf(slides, first).map((slide) => slide.id),
+    folderSlidesOf(slides, first).map((slide) => slide.id),
     ["a2"],
   );
-  assert.deepEqual(caseSlidesOf(slides, loose), []);
+  assert.deepEqual(folderSlidesOf(slides, outside), []);
 });

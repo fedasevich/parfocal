@@ -66,8 +66,8 @@ import { useStageTabCounts } from "./stage-tab-counts.ts";
 import { type ArmTool, StageToolLink } from "./stage-tool-link.tsx";
 import type { ThreadFocusRequest } from "./thread-focus.tsx";
 import type { SlideStorageNote } from "./tile-grant.ts";
-import { useCaseLoad } from "./use-case-load.ts";
 import { useSlideAreas } from "./use-slide-areas.ts";
+import { useSlideLoad } from "./use-slide-load.ts";
 import {
   assignedTo,
   lookOnlyLayer,
@@ -186,7 +186,7 @@ function GuardedViewer({
   const [ownTab, setOwnTab] = useState<ViewerTab | undefined>(undefined);
   const tab = onRouteTab === undefined ? ownTab : routeTab;
   const onTab = onRouteTab ?? setOwnTab;
-  const loaded = useCaseLoad(projectId, slideId, task);
+  const loaded = useSlideLoad(projectId, slideId, task);
   const [percent, setPercent] = useState<number | null>(null);
   const [peek, setPeek] = useState(false);
   const [shownSetIds, setShownSetIds] = useState<readonly string[]>([]);
@@ -265,7 +265,7 @@ function GuardedViewer({
     access.kind === "read-only" &&
     (access.reason === "not-assigned" || access.reason === "no-review-right");
   usePageTitleDetail(
-    [load?.case?.label, load?.slide?.label].filter((part) => !!part).join(" ") || null,
+    [load?.folder?.name, load?.slide?.label].filter((part) => !!part).join(" ") || null,
   );
   const cellSample = cellSampleOf(okData(reviewObjects.data));
   const modeRule = viewerModeOf({
@@ -459,7 +459,7 @@ function GuardedViewer({
       />
       {focus ? (
         <StageFocusPill
-          label={load?.case?.label || load?.slide?.label || ""}
+          label={load?.folder?.name || load?.slide?.label || ""}
           detail={currentObject ?? ""}
           onShowUi={showUi}
         />

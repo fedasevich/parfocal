@@ -265,7 +265,7 @@ export function useViewerState(props: BodyProps) {
         : undefined;
   const slideLabel = session.slideName.split(" ")[0] ?? "";
   const pathOfObject = (object: string) =>
-    objectIdPath({ project: projectCode, folder: session.caseLabel, slide: slideLabel, object });
+    objectIdPath({ project: projectCode, folder: session.folderName, slide: slideLabel, object });
   const current = objects.find((item) => item.object === selected);
   const timing = useTaskRun("review", session.slideId, "viewer");
   useCellTiming(current?.object, current?.kind === "cell");

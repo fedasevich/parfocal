@@ -146,7 +146,7 @@ const slideSummary = (slideId: string) => {
   const slide = slides.find((candidate) => candidate.id === slideId) ?? reviewedSlide;
   return {
     label: slide.label,
-    case_label: slide.caseLabel,
+    folder_name: slide.caseLabel,
     stain: slide.stain,
     width: fakeSlideSize.width,
     height: fakeSlideSize.height,
@@ -618,7 +618,7 @@ export const toProjectClasses = (projectId: string): ProjectClass[] =>
 const slideRef = (slide: (typeof slides)[number]) => ({
   id: slide.id,
   label: slide.label,
-  case_label: slide.caseLabel,
+  folder_name: slide.caseLabel,
 });
 
 export const toNeighbours = (slideId: string): Neighbours => {

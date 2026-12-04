@@ -15,31 +15,31 @@ test("the last or only slide of a review counts its own minutes, never about 0 m
   assert.equal(slidesTimeLeft(9, 12), "about 1 h 4 min left");
 });
 
-test("the viewer chip counts a case or project in label order and its last slide has no minutes", () => {
+test("the viewer chip counts a folder or project in label order and its last slide has no minutes", () => {
   const row = (id: string, label: string) => ({
     id,
     label,
-    folder_id: "c",
+    folder: { id: "f", name: "F" },
     status: "",
     result_sets: [],
   });
   const slides = [row("b", "Slide 2"), row("a", "Slide 1"), row("c", "Slide 10")];
-  const inCase = liveSlideList({
+  const inFolder = liveSlideList({
     slideId: "a",
     slides,
     taskSlideIds: undefined,
-    caseSlideIds: ["b", "a", "c"],
+    folderSlideIds: ["b", "a", "c"],
   });
-  assert.deepEqual([inCase.position, inCase.total], [1, 3]);
+  assert.deepEqual([inFolder.position, inFolder.total], [1, 3]);
   assert.deepEqual(
-    inCase.slides.map((slide) => slide.label),
+    inFolder.slides.map((slide) => slide.label),
     ["Slide 1", "Slide 2", "Slide 10"],
   );
   const inTask = liveSlideList({
     slideId: "a",
     slides,
     taskSlideIds: ["b", "a"],
-    caseSlideIds: undefined,
+    folderSlideIds: undefined,
   });
   assert.equal(inTask.position, 2);
   assert.equal(timeLeftText(2, 2), null);

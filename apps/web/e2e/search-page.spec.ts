@@ -62,5 +62,5 @@ test("a folder hit opens the project page with that folder in view", async ({ pa
     .first()
     .click();
   await expect(page).toHaveURL(/\/projects\/[0-9a-f-]+\?tab=slides&folder=[0-9a-f-]+/);
-  await expect(page.getByTestId("case-group").first()).toBeVisible();
+  await expect(page.getByTestId("folder-group").first()).toBeVisible();
 });
