@@ -7,7 +7,15 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from db_support import OWNER_URL, TEST_MASTER_KEYS, ApiAs, api_settings, query, with_database
+from db_support import (
+    OWNER_URL,
+    TEST_MASTER_KEYS,
+    ApiAs,
+    api_settings,
+    migrated_database,
+    query,
+    with_database,
+)
 from fastapi.testclient import TestClient
 from fixture_support import fixture_path
 from storage_support import TEST_STORAGE, put, with_store
@@ -48,6 +56,12 @@ class Team:
     admin: MemberPrincipal
     lead: MemberPrincipal
     project: uuid.UUID
+
+
+@pytest.fixture(scope="module")
+def database() -> Iterator[str]:
+    with migrated_database() as name:
+        yield name
 
 
 @pytest.fixture
