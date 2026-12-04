@@ -8,8 +8,8 @@ from db_support import APP_URL, ApiAs, with_database
 from sqlalchemy.ext.asyncio import AsyncConnection, create_async_engine
 from workspace_support import join_project, make_tenant, owner, person
 
-from parfocal_api.principals import MemberPrincipal, Principal, ServicePrincipal
-from parfocal_api.tables import PrivacyMode, Role
+from parfocal_api.principals import MemberPrincipal, ServicePrincipal
+from parfocal_api.tables import Role
 from parfocal_common.db import DatabaseScope, async_database_url, scoped_transaction
 
 pytestmark = pytest.mark.db
@@ -29,12 +29,8 @@ def run[T](
     return asyncio.run(go())
 
 
-def seeded(
-    database: str, tenant_id: uuid.UUID, privacy_mode: PrivacyMode = PrivacyMode.DE_IDENTIFIED
-) -> SeededCase:
-    return run(
-        database, tenant_id, lambda connection: seed_case(connection, tenant_id, privacy_mode)
-    )
+def seeded(database: str, tenant_id: uuid.UUID) -> SeededCase:
+    return run(database, tenant_id, lambda connection: seed_case(connection, tenant_id))
 
 
 def project_person(
@@ -172,32 +168,12 @@ def test_viewers_and_reviewers_change_nothing(api: ApiAs, database: str) -> None
     )
 
 
-def test_label_text_in_a_clinical_project_needs_the_label_permission(
-    api: ApiAs, database: str
-) -> None:
-    tenant = make_tenant(database)
-    case = seeded(database, tenant, PrivacyMode.CLINICAL)
-    service: Principal = ServicePrincipal(uuid.uuid4(), tenant, frozenset({"edit-projects"}))
-    refused = api(service).patch(f"/api/slides/{case.slide_ids[0]}", json={"label": "A1-new"})
-    assert refused.status_code == 403
-    assert refused.json()["code"] == "slide-label-hidden"
-    allowed = api(service).patch(f"/api/slides/{case.slide_ids[0]}", json={"stain": "CK"})
-    assert allowed.status_code == 200, allowed.text
-    labels = ServicePrincipal(uuid.uuid4(), tenant, frozenset({"edit-projects", "see-labels"}))
-    assert (
-        api(labels).patch(f"/api/slides/{case.slide_ids[0]}", json={"label": "A1-new"}).status_code
-        == 200
-    )
-
-
-def test_label_text_in_a_de_identified_project_needs_only_ownership(
-    api: ApiAs, database: str
-) -> None:
+def test_label_text_needs_only_ownership(api: ApiAs, database: str) -> None:
     tenant = make_tenant(database)
     project = run(
         database,
         tenant,
-        lambda connection: seed_project(connection, tenant, PrivacyMode.DE_IDENTIFIED),
+        lambda connection: seed_project(connection, tenant),
     )
     slide = uuid.UUID(
         str(

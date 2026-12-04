@@ -374,9 +374,6 @@ WRITE_ROUTES: dict[str, Write] = {
     "publishOpinionForm": Write(
         body=constant({"questions": [{"key": "quality", "label": "Quality", "kind": "scale"}]})
     ),
-    "changeProjectPrivacy": Write(
-        body=constant({"privacy_mode": "clinical", "reason": "A clinical study"}), admin_rights=True
-    ),
     "restoreProject": Write(),
     "createReviewTask": Write(
         body=lambda a: {
@@ -629,7 +626,6 @@ WRITE_ROUTES: dict[str, Write] = {
     ),
     "addLabModelProject": Write(admin_rights=True),
     "removeLabModelProject": Write(admin_rights=True),
-    "confirmLabModelTileSharing": Write(admin_rights=True),
     "saveImportSource": Write(
         body=import_source,
         admin_rights=True,

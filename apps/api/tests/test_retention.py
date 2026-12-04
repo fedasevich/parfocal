@@ -185,8 +185,8 @@ def test_the_scheduled_job_purges_expired_records_and_keeps_held_and_used_ones(
     api: ApiAs, database: str
 ) -> None:
     w = team(database)
-    project = make_project(database, w.tenant_id, "de-identified")
-    held_project = make_project(database, w.tenant_id, "de-identified")
+    project = make_project(database, w.tenant_id)
+    held_project = make_project(database, w.tenant_id)
     live = slide(database, w, project, None)
     old_annotation = annotation(database, w, project, live, 40)
     recent_annotation = annotation(database, w, project, live, 5)
@@ -274,8 +274,8 @@ def test_the_purge_removes_painted_maps_and_their_versions_with_an_expired_slide
     api: ApiAs, database: str
 ) -> None:
     w = team(database)
-    project = make_project(database, w.tenant_id, "de-identified")
-    held_project = make_project(database, w.tenant_id, "de-identified")
+    project = make_project(database, w.tenant_id)
+    held_project = make_project(database, w.tenant_id)
     live = slide(database, w, project, None)
     gone_slide = slide(database, w, project, 40)
     held_slide = slide(database, w, held_project, 40)
@@ -326,7 +326,7 @@ def test_old_audit_entries_are_purged_and_the_chain_verifies_from_the_anchor(
 
 def test_a_workspace_hold_stops_every_purge(api: ApiAs, database: str) -> None:
     w = team(database)
-    project = make_project(database, w.tenant_id, "de-identified")
+    project = make_project(database, w.tenant_id)
     old = slide(database, w, project, 40)
     hold = api(w.people["admin"]).post("/api/tenant/legal-holds", json={"reason": "Audit"})
     assert hold.status_code == 201, hold.text

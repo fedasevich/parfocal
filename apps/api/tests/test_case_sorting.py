@@ -159,9 +159,6 @@ def test_a_de_identified_slide_is_found_again_by_its_uploaded_file_name(
     api: ApiAs, database: str, lab: Lab
 ) -> None:
     ensure_bucket()
-    owner(
-        database, f"UPDATE projects SET privacy_mode = 'de-identified' WHERE id = '{lab.project}'"
-    )
     case = make_case(database, lab.tenant_id, lab.project, "S26-04812")
     upload = start_upload(api, lab.lead, lab.project, "A1_HE.svs", 100)
     held = make_slide(database, lab.tenant_id, lab.project, "Slide 1", case)

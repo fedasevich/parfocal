@@ -39,7 +39,7 @@ def disputed_round(api: ApiAs, database: str, s: Study, name: str) -> None:
 
 
 def another_project(database: str, s: Study) -> None:
-    project = make_project(database, s.tenant_id, "de-identified")
+    project = make_project(database, s.tenant_id)
     join_project(database, project, s.people["owner"], "owner")
     join_project(database, project, s.people["first"], "reviewer")
 

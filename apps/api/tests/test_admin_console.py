@@ -59,7 +59,7 @@ def remote_slide(
 
 def test_space_per_kind_and_per_project_adds_up_to_the_total(api: ApiAs, database: str) -> None:
     s = study(database)
-    second = make_project(database, s.tenant_id, "de-identified")
+    second = make_project(database, s.tenant_id)
     owner(database, f"UPDATE slides SET file_bytes = 1500000000 WHERE project_id = '{s.project}'")
     owner(
         database,

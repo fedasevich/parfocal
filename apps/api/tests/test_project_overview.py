@@ -46,7 +46,7 @@ def test_the_overview_counts_zones_with_regions_and_cells(api: ApiAs, database: 
     assert overview["objects"] == 10
 
 
-def test_the_overview_names_the_uploaded_file_only_in_a_clinical_project(
+def test_the_overview_names_the_slide_label_not_the_uploaded_file(
     api: ApiAs, database: str
 ) -> None:
     r = review(api, database)
@@ -69,10 +69,6 @@ def test_the_overview_names_the_uploaded_file_only_in_a_clinical_project(
 
     hidden = api(r.people["owner"]).get(url).json()["slide_files"]
     assert [item["file"] for item in hidden] == [label]
-
-    owner(database, f"UPDATE projects SET privacy_mode = 'clinical' WHERE id = '{r.project}'")
-    shown = api(r.people["owner"]).get(url).json()["slide_files"]
-    assert [item["file"] for item in shown] == ["accession-17.svs"]
 
 
 def test_project_slides_show_ready_sets_and_only_assigned_slides_to_a_reviewer(
@@ -166,7 +162,7 @@ def test_review_task_defaults_come_from_the_project(api: ApiAs, database: str) -
 def test_a_hidden_project_names_its_owner_and_whether_you_asked(api: ApiAs, database: str) -> None:
     r = review(api, database)
     tenant = uuid.UUID(str(tenant_of(database, r)))
-    closed = make_project(database, tenant, "de-identified")
+    closed = make_project(database, tenant)
     join_project(database, closed, r.people["owner"], "owner")
     asker = api(r.people["first"])
     assert asker.get(f"/api/projects/{closed}").status_code == 404
@@ -190,7 +186,7 @@ def test_a_hidden_project_names_its_owner_and_whether_you_asked(api: ApiAs, data
 def test_asking_for_project_access_records_one_request(api: ApiAs, database: str) -> None:
     r = review(api, database)
     tenant = uuid.UUID(str(tenant_of(database, r)))
-    closed = make_project(database, tenant, "de-identified")
+    closed = make_project(database, tenant)
     join_project(database, closed, r.people["owner"], "owner")
     url = f"/api/projects/{closed}/access-requests"
     first = api(r.people["first"]).post(url)
@@ -215,7 +211,7 @@ def test_asking_for_project_access_tells_the_owner_once_and_the_owner_adds_the_p
 ) -> None:
     r = review(api, database)
     tenant = uuid.UUID(str(tenant_of(database, r)))
-    closed = make_project(database, tenant, "de-identified")
+    closed = make_project(database, tenant)
     join_project(database, closed, r.people["owner"], "owner")
     asker = r.people["first"]
     url = f"/api/projects/{closed}/access-requests"

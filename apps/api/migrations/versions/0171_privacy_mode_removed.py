@@ -12,9 +12,9 @@ CONFIRMER_KEY = "fk_lab_model_projects_tiles_confirmed_by_user_id_users"
 
 
 def upgrade() -> None:
-    op.drop_constraint("uq_projects_id_privacy_mode_tenant_id", "projects", type_="unique")
-    op.drop_constraint("uq_projects_id_privacy_mode", "projects", type_="unique")
-    op.drop_constraint("ck_projects_privacy_mode", "projects", type_="check")
+    op.execute("ALTER TABLE projects DROP CONSTRAINT uq_projects_id_privacy_mode_tenant_id")
+    op.execute("ALTER TABLE projects DROP CONSTRAINT uq_projects_id_privacy_mode")
+    op.execute("ALTER TABLE projects DROP CONSTRAINT ck_projects_privacy_mode")
     op.drop_column("projects", "privacy_mode")
     op.drop_column("slides", "restricted_images")
     op.drop_constraint(CONFIRMER_KEY, "lab_model_projects", type_="foreignkey")

@@ -44,7 +44,7 @@ def history(api: ApiAs, database: str) -> History:
     people = workspace.people
     started = datetime.now(UTC) - timedelta(seconds=1)
     owner = api(people["owner"])
-    project = owner.post("/api/projects", json={"name": "Audit", "privacy_mode": "clinical"})
+    project = owner.post("/api/projects", json={"name": "Audit"})
     project_id = project.json()["id"]
     case = owner.post("/api/cases", json={"project_id": project_id, "label": "S26-1"}).json()
     other = owner.post("/api/cases", json={"project_id": project_id, "label": "S26-2"}).json()

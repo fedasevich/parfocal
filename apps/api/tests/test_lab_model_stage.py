@@ -236,16 +236,6 @@ def test_a_project_taken_off_the_model_list_fails_the_stage_before_any_call(
     assert TOKEN not in caplog.text
 
 
-def test_a_project_turned_clinical_without_a_tile_confirmation_fails_the_stage(
-    linked: ApiAs, lab: Lab, site: Site, database: str
-) -> None:
-    run = queued(linked, lab, site)
-    owner(database, f"UPDATE projects SET privacy_mode = 'clinical' WHERE id = '{lab.project}'")
-    run_stage(database, lab, site, MemoryStore())
-    assert job_of(database, run) == ("failed", "lab-model-tiles-unconfirmed")
-    assert site.requests == []
-
-
 def test_a_saved_model_gone_since_the_start_fails_with_lab_model_changed(
     linked: ApiAs, lab: Lab, site: Site, database: str
 ) -> None:

@@ -363,11 +363,11 @@ def test_a_deleted_project_leaves_the_models_project_list(
     assert ok(acting.get(f"{MODELS}/{model['id']}"))["project_ids"] == []
 
 
-def clinical_project(database: str, lab: Lab) -> tuple[uuid.UUID, uuid.UUID]:
-    project = make_project(database, lab.tenant, "clinical")
+def other_project(database: str, lab: Lab) -> tuple[uuid.UUID, uuid.UUID]:
+    project = make_project(database, lab.tenant)
     join_project(database, project, lab.people["owner"], "owner")
     join_project(database, project, lab.people["colleague"], "reviewer")
-    return project, make_slide(database, lab.tenant, project, "Clinical slide")
+    return project, make_slide(database, lab.tenant, project, "Other slide")
 
 
 def lab_run(api: ApiAs, lab: Lab, project: uuid.UUID, slide: uuid.UUID, who: str = "owner") -> Any:
@@ -390,146 +390,68 @@ def lab_actions(database: str, lab: Lab) -> list[tuple[str, dict[str, Any]]]:
     return [(str(action), json.loads(str(details))) for action, details in rows]
 
 
-def test_a_clinical_project_without_a_tile_confirmation_refuses_the_lab_model(
+def test_a_project_not_added_to_the_lab_model_is_refused_and_added_projects_run_directly(
     linked: ApiAs, lab: Lab, site: Site, database: str
 ) -> None:
-    clinical, slide = clinical_project(database, lab)
+    chosen, slide = other_project(database, lab)
     acting = linked(lab.people["owner"])
     model = ok(
         acting.post(
             MODELS,
-            json=draft(site, lab, name="lab-hovernet", project_ids=[str(clinical)]),
+            json=draft(site, lab, name="lab-hovernet", project_ids=[str(chosen)]),
         )
     )
-    assert model["tile_sharing"] == [{"project_id": str(clinical), "confirmed_at": None}]
-    assert problem(lab_run(linked, lab, clinical, slide)) == (403, "lab-model-tiles-unconfirmed")
+    assert "tile_sharing" not in model
+    assert lab_run(linked, lab, chosen, slide).status_code != 403
     assert problem(lab_run(linked, lab, lab.project, lab.slides[0])) == (
         403,
         "lab-model-not-allowed",
     )
 
 
-def test_confirming_tile_sharing_is_stored_audited_and_lets_the_check_pass(
+def test_removing_and_adding_a_project_updates_access_and_audits(
     linked: ApiAs, lab: Lab, site: Site, database: str
 ) -> None:
-    clinical, slide = clinical_project(database, lab)
+    chosen, slide = other_project(database, lab)
     acting = linked(lab.people["owner"])
-    body = draft(
-        site,
-        lab,
-        name="lab-hovernet",
-        project_ids=[str(lab.project), str(clinical)],
-        confirmed_project_ids=[str(clinical)],
-    )
+    body = draft(site, lab, name="lab-hovernet", project_ids=[str(chosen)])
     model = ok(acting.post(MODELS, json=body))
-    [sharing] = model["tile_sharing"]
-    assert sharing["project_id"] == str(clinical)
-    assert sharing["confirmed_at"] is not None
-    [(confirmer,)] = owner(
-        database,
-        "SELECT tiles_confirmed_by_user_id FROM lab_model_projects "
-        f"WHERE lab_model_id = '{model['id']}' AND project_id = '{clinical}'",
-    )
-    assert confirmer == lab.people["owner"].user_id
-    assert lab_actions(database, lab)[-1] == (
-        "lab-model.tiles-confirmed",
-        {"host": site.origin, "project": str(clinical)},
-    )
-    assert lab_run(linked, lab, clinical, slide).status_code != 403
-
-
-def test_only_the_project_owner_confirms_and_only_for_a_clinical_project(
-    linked: ApiAs, lab: Lab, site: Site, database: str
-) -> None:
-    clinical, _ = clinical_project(database, lab)
-    owner(database, f"DELETE FROM project_members WHERE project_id = '{clinical}'")
-    acting = linked(lab.people["owner"])
-    body = draft(
-        site,
-        lab,
-        name="lab-hovernet",
-        project_ids=[str(clinical)],
-        confirmed_project_ids=[str(clinical)],
-    )
-    assert problem(acting.post(MODELS, json=body)) == (403, "lab-model-tiles-owner-only")
-    other = draft(site, lab, name="lab-hovernet", confirmed_project_ids=[str(clinical)])
-    assert problem(acting.post(MODELS, json=other)) == (400, "lab-model-project-not-chosen")
-    model = ok(acting.post(MODELS, json=draft(site, lab, name="lab-hovernet")))
-    assert problem(acting.post(f"{MODELS}/{model['id']}/projects/{lab.project}/tile-sharing")) == (
-        400,
-        "lab-model-tiles-not-needed",
-    )
-    assert model["tile_sharing"] == []
-
-
-def test_removing_the_project_clears_the_confirmation_and_the_owner_confirms_again(
-    linked: ApiAs, lab: Lab, site: Site, database: str
-) -> None:
-    clinical, slide = clinical_project(database, lab)
-    acting = linked(lab.people["owner"])
-    body = draft(
-        site,
-        lab,
-        name="lab-hovernet",
-        project_ids=[str(clinical)],
-        confirmed_project_ids=[str(clinical)],
-    )
-    model = ok(acting.post(MODELS, json=body))
-    on_project = f"{MODELS}/{model['id']}/projects/{clinical}"
+    on_project = f"{MODELS}/{model['id']}/projects/{chosen}"
     removed = ok(acting.delete(on_project))
-    assert (removed["project_ids"], removed["tile_sharing"]) == ([], [])
-    assert problem(lab_run(linked, lab, clinical, slide)) == (403, "lab-model-not-allowed")
+    assert removed["project_ids"] == []
+    assert problem(lab_run(linked, lab, chosen, slide)) == (403, "lab-model-not-allowed")
     added = ok(acting.put(on_project))
-    assert added["tile_sharing"] == [{"project_id": str(clinical), "confirmed_at": None}]
-    assert problem(lab_run(linked, lab, clinical, slide)) == (403, "lab-model-tiles-unconfirmed")
-    reviewer = linked(lab.people["colleague"]).post(f"{on_project}/tile-sharing")
-    assert problem(reviewer) == (403, "lab-model-tiles-owner-only")
-    confirmed = ok(linked(lab.people["owner"]).post(f"{on_project}/tile-sharing"))
-    assert confirmed["tile_sharing"][0]["confirmed_at"] is not None
-    assert ok(linked(lab.people["owner"]).post(f"{on_project}/tile-sharing")) == confirmed
+    assert added["project_ids"] == [str(chosen)]
+    assert lab_run(linked, lab, chosen, slide).status_code != 403
     assert [action for action, _ in lab_actions(database, lab)] == [
         "lab-model.connected",
-        "lab-model.tiles-confirmed",
         "lab-model.project-removed",
         "lab-model.project-added",
-        "lab-model.tiles-confirmed",
     ]
-    assert lab_actions(database, lab)[2][1]["tiles_confirmed"] is True
 
 
-def test_the_owner_sees_a_pending_confirmation_an_admin_left_and_confirms_it(
+def test_project_members_list_the_lab_models_of_their_project(
     linked: ApiAs, lab: Lab, site: Site, database: str
 ) -> None:
-    clinical = make_project(database, lab.tenant, "clinical")
-    join_project(database, clinical, lab.people["colleague"], "owner")
-    join_project(database, clinical, lab.people["owner"], "reviewer")
-    slide = make_slide(database, lab.tenant, clinical, "Clinical slide")
-    body = draft(site, lab, name="lab-hovernet", project_ids=[str(clinical)])
+    chosen = make_project(database, lab.tenant)
+    join_project(database, chosen, lab.people["colleague"], "owner")
+    join_project(database, chosen, lab.people["owner"], "reviewer")
+    body = draft(site, lab, name="lab-hovernet", project_ids=[str(chosen)])
     model = ok(linked(lab.people["owner"]).post(MODELS, json=body))
-    listed = f"/api/projects/{clinical}/lab-models"
-    pending = ok(linked(lab.people["colleague"]).get(listed))
-    assert pending == [
+    listed = f"/api/projects/{chosen}/lab-models"
+    assert ok(linked(lab.people["colleague"]).get(listed)) == [
         {
             "id": model["id"],
             "name": "lab-hovernet",
             "version": "v2.1",
             "host": site.origin,
-            "confirmed_at": None,
         }
     ]
-    assert problem(lab_run(linked, lab, clinical, slide, "colleague")) == (
-        403,
-        "lab-model-tiles-unconfirmed",
-    )
-    confirming = linked(lab.people["colleague"])
-    ok(confirming.post(f"{MODELS}/{model['id']}/projects/{clinical}/tile-sharing"))
-    [confirmed] = ok(confirming.get(listed))
-    assert confirmed["confirmed_at"] is not None
     assert problem(linked(lab.people["stranger"]).get(listed))[0] in {403, 404}
 
 
 def lab_project(database: str, lab: Lab) -> tuple[uuid.UUID, uuid.UUID]:
-    project = make_project(database, lab.tenant, "de-identified")
+    project = make_project(database, lab.tenant)
     join_project(database, project, lab.people["owner"], "owner")
     join_project(database, project, lab.people["colleague"], "owner")
     return project, make_slide(database, lab.tenant, project, "Lab slide")

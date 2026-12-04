@@ -254,7 +254,7 @@ def test_ai_ids_stay_hidden_until_the_first_read(api: ApiAs, database: str) -> N
 )
 def test_search_meets_the_latency_budget_on_100_000_cases(api: ApiAs, database: str) -> None:
     s = study(database)
-    project = make_project(database, s.tenant_id, "de-identified")
+    project = make_project(database, s.tenant_id)
     join_project(database, project, s.people["owner"], "owner")
     owner(
         database,

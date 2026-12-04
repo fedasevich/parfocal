@@ -65,14 +65,14 @@ def lab_of(api: ApiAs, person: Any) -> Any:
 
 
 @pytest.mark.db
-def test_the_privacy_of_new_projects_saves_for_admins_only(api: ApiAs, database: str) -> None:
+def test_workspace_defaults_save_for_admins_only(api: ApiAs, database: str) -> None:
     people = make_workspace(database, PEOPLE, admins={"admin"}).people
-    body = {"values": {"default_privacy_mode": "clinical"}}
+    body = {"values": {"default_classes": "pannuke"}}
     for name in OTHERS:
         assert api(people[name]).put(SETTINGS, json=body).status_code == 403
-    assert "default_privacy_mode" not in lab_of(api, people["admin"])["values"]
+    assert "default_classes" not in lab_of(api, people["admin"])["values"]
     assert api(people["admin"]).put(SETTINGS, json=body).status_code == 200
-    assert lab_of(api, people["reviewer"])["values"]["default_privacy_mode"] == "clinical"
+    assert lab_of(api, people["reviewer"])["values"]["default_classes"] == "pannuke"
 
 
 @pytest.mark.db

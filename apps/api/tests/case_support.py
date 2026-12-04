@@ -6,7 +6,7 @@ from sqlalchemy import func, insert, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.opinion_questions import DEFAULT_QUESTIONS, publish
-from parfocal_api.tables import PrivacyMode, blocks, cases, projects, slides, specimens
+from parfocal_api.tables import blocks, cases, projects, slides, specimens
 from parfocal_common.envelope import MasterKeyring
 from parfocal_common.ingest import original_key
 
@@ -27,7 +27,6 @@ class SeededCase:
 async def seed_project(
     connection: AsyncConnection,
     tenant_id: uuid.UUID,
-    privacy_mode: PrivacyMode = PrivacyMode.DE_IDENTIFIED,
     project_id: uuid.UUID | None = None,
 ) -> uuid.UUID:
     number = select(func.coalesce(func.max(projects.c.number), 0) + 1).where(
@@ -40,7 +39,6 @@ async def seed_project(
             tenant_id=tenant_id,
             number=number.scalar_subquery(),
             name=f"Project {uuid.uuid4().hex[:8]}",
-            privacy_mode=privacy_mode,
         )
         .returning(projects.c.id)
     )
@@ -49,12 +47,8 @@ async def seed_project(
     return project_id
 
 
-async def seed_case(
-    connection: AsyncConnection,
-    tenant_id: uuid.UUID,
-    privacy_mode: PrivacyMode = PrivacyMode.DE_IDENTIFIED,
-) -> SeededCase:
-    project_id = await seed_project(connection, tenant_id, privacy_mode)
+async def seed_case(connection: AsyncConnection, tenant_id: uuid.UUID) -> SeededCase:
+    project_id = await seed_project(connection, tenant_id)
     case_id = uuid.uuid4()
     label = f"S26-{uuid.uuid4().hex[:6].upper()}"
     await connection.execute(

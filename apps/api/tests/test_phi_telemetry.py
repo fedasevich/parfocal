@@ -73,7 +73,7 @@ def test_case_flows_leave_no_seeded_name_in_the_exported_logs(
     ]
     for dry_run in (True, False):
         response = as_researcher.post(
-            f"/api/projects/{lab.clinical}/case-imports",
+            f"/api/projects/{lab.project}/case-imports",
             json={"csv": "\n".join(rows) + "\n", "dry_run": dry_run},
         )
         assert response.status_code < 500, response.text

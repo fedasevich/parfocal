@@ -45,7 +45,7 @@ def drawn_slide(api: ApiAs, database: str) -> Drawn:
         {"owner": Role.RESEARCHER, "first": Role.REVIEWER, "second": Role.REVIEWER},
     )
     people, tenant = workspace.people, workspace.tenant_id
-    project = make_project(database, tenant, "de-identified")
+    project = make_project(database, tenant)
     join_project(database, project, people["owner"], "owner")
     for label in ("first", "second"):
         join_project(database, project, people[label], "reviewer")

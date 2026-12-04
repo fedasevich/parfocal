@@ -121,7 +121,7 @@ def studio(database: str, measured: bool = True) -> Studio:
         database,
         {"owner": Role.RESEARCHER, "viewer": Role.RESEARCHER, "outsider": Role.RESEARCHER},
     )
-    project = make_project(database, workspace.tenant_id, "de-identified")
+    project = make_project(database, workspace.tenant_id)
     join_project(database, project, workspace.people["owner"], "owner")
     join_project(database, project, workspace.people["viewer"], "viewer")
     return Studio(

@@ -108,17 +108,15 @@ def upload(
     return uuid.UUID(str(found[0]))
 
 
-def test_a_de_identified_project_reads_an_svs_without_the_name_in_its_description(
+def test_an_svs_reads_without_the_name_in_its_description(
     api: ApiAs, database: str, tmp_path: Path
 ) -> None:
     workspace = make_workspace(database, {"lead": Role.RESEARCHER})
     lead = workspace.people["lead"]
-    research = make_project(database, workspace.tenant_id, "de-identified")
-    clinical = make_project(database, workspace.tenant_id, "clinical")
-    for project in (research, clinical):
-        join_project(database, project, lead, "owner")
+    project = make_project(database, workspace.tenant_id)
+    join_project(database, project, lead, "owner")
     data = write_svs(tmp_path / UPLOAD_NAME)
-    slide_id = upload(api, database, lead, research, data, tmp_path / "work")
+    slide_id = upload(api, database, lead, project, data, tmp_path / "work")
 
     label, sha, key = single(
         database, f"SELECT label, sha256, original_key FROM slides WHERE id = '{slide_id}'"
@@ -141,10 +139,6 @@ def test_a_de_identified_project_reads_an_svs_without_the_name_in_its_descriptio
         assert np.array_equal(tiff.pages.first.asarray(), pixels(SIZE))
     assert hashlib.sha256(stored(key)).hexdigest() == sha
 
-    in_clinic = upload(api, database, lead, clinical, data, tmp_path / "work-clinical")
-    assert single(database, f"SELECT label FROM slides WHERE id = '{in_clinic}'")[0] == NAME
-    assert "b" not in tile_claims(api, lead, in_clinic)
-
 
 def scn_slide(
     database: str, tenant_id: uuid.UUID, project: uuid.UUID, data: bytes, path: Path
@@ -166,21 +160,18 @@ def scn_slide(
     return slide_id
 
 
-def test_a_leica_scn_barcode_is_blank_for_every_reader_without_label_rights(
+def test_a_leica_scn_barcode_and_name_are_blank_for_every_reader(
     api: ApiAs, database: str, tmp_path: Path
 ) -> None:
     workspace = make_workspace(database, {"lead": Role.RESEARCHER, "reviewer": Role.REVIEWER})
     lead = workspace.people["lead"]
     reviewer = workspace.people["reviewer"]
-    clinical = make_project(database, workspace.tenant_id, "clinical")
-    research = make_project(database, workspace.tenant_id, "de-identified")
-    for project in (clinical, research):
-        join_project(database, project, lead, "owner")
-    join_project(database, research, reviewer, "viewer")
+    project = make_project(database, workspace.tenant_id)
+    join_project(database, project, lead, "owner")
+    join_project(database, project, reviewer, "viewer")
     path = tmp_path / "original.scn"
     data = write_scn(path)
-    in_clinic = scn_slide(database, workspace.tenant_id, clinical, data, path)
-    in_research = scn_slide(database, workspace.tenant_id, research, data, path)
+    slide_id = scn_slide(database, workspace.tenant_id, project, data, path)
     account = owner(
         database,
         "INSERT INTO service_accounts (tenant_id, name, scopes) "
@@ -190,12 +181,8 @@ def test_a_leica_scn_barcode_is_blank_for_every_reader_without_label_rights(
         uuid.UUID(str(account)), workspace.tenant_id, frozenset({"see-slides"})
     )
 
-    assert BARCODE.encode() in as_edge_serves(data, tile_claims(api, lead, in_clinic))
-    without_labels = as_edge_serves(data, tile_claims(api, service, in_clinic))
-    assert BARCODE.encode() not in without_labels
-    assert NAME.encode() in without_labels
-    for who in (lead, reviewer):
-        served = as_edge_serves(data, tile_claims(api, who, in_research))
+    for who in (lead, reviewer, service):
+        served = as_edge_serves(data, tile_claims(api, who, slide_id))
         assert BARCODE.encode() not in served
         assert NAME.encode() not in served
         assert len(served) == len(data)
@@ -206,11 +193,11 @@ def test_an_old_ranges_file_without_identifying_text_closes_the_whole_original(
 ) -> None:
     workspace = make_workspace(database, {"lead": Role.RESEARCHER})
     lead = workspace.people["lead"]
-    research = make_project(database, workspace.tenant_id, "de-identified")
-    join_project(database, research, lead, "owner")
+    project = make_project(database, workspace.tenant_id)
+    join_project(database, project, lead, "owner")
     path = tmp_path / "original.scn"
     data = write_scn(path)
-    slide_id = scn_slide(database, workspace.tenant_id, research, data, path)
+    slide_id = scn_slide(database, workspace.tenant_id, project, data, path)
     old = json.dumps({"ranges": []}).encode()
     with_store(
         lambda store: store.put_object(
@@ -222,36 +209,19 @@ def test_an_old_ranges_file_without_identifying_text_closes_the_whole_original(
     assert "b" not in claims
 
 
-def test_switching_to_de_identified_replaces_file_name_labels_and_pairing_keeps_the_name(
+def test_uploads_get_neutral_labels_and_pairing_keeps_the_file_name(
     api: ApiAs, database: str, tmp_path: Path
 ) -> None:
     workspace = make_workspace(database, {"lead": Role.RESEARCHER}, admins=("lead",))
     lead = workspace.people["lead"]
-    project = make_project(database, workspace.tenant_id, "clinical")
+    project = make_project(database, workspace.tenant_id)
     join_project(database, project, lead, "owner")
     data = write_svs(tmp_path / UPLOAD_NAME)
     first = upload(api, database, lead, project, data, tmp_path / "work")
     second = upload(api, database, lead, project, data, tmp_path / "work-again")
-    labels = {
-        row[0]
-        for row in owner(database, f"SELECT label FROM slides WHERE project_id = '{project}'")
-    }
-    assert labels == {NAME, f"{NAME} (2)"}
-
-    switched = api(lead).post(
-        f"/api/projects/{project}/privacy-mode",
-        json={"privacy_mode": "de-identified", "reason": "Moves to pseudonymised research data"},
-    )
-    assert switched.status_code == 200, switched.text
     rows = owner(database, f"SELECT id, label FROM slides WHERE project_id = '{project}'")
     named = {str(row[0]): str(row[1]) for row in rows}
     assert {named[str(first)], named[str(second)]} == {"Slide 1", "Slide 2"}
-    [details] = owner(
-        database,
-        "SELECT details FROM audit_events WHERE action = 'project.privacy-changed' "
-        f"AND target_id = '{project}'",
-    )
-    assert json.loads(str(details[0]))["slide_labels_replaced"] == 2
 
     pairing = api(lead).post(
         "/api/uploads/pairings",

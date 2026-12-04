@@ -17,20 +17,17 @@ HEADER = "case,slide,barcode,stain"
 @dataclass(frozen=True)
 class Lab:
     people: dict[str, MemberPrincipal]
-    clinical: uuid.UUID
-    de_identified: uuid.UUID
+    project: uuid.UUID
 
 
 def lab(database: str) -> Lab:
     workspace = make_workspace(
         database, {"owner": Role.RESEARCHER, "viewer": Role.RESEARCHER, "outsider": Role.RESEARCHER}
     )
-    clinical = make_project(database, workspace.tenant_id, "clinical")
-    de_identified = make_project(database, workspace.tenant_id, "de-identified")
-    for project in (clinical, de_identified):
-        join_project(database, project, workspace.people["owner"], "owner")
-        join_project(database, project, workspace.people["viewer"], "viewer")
-    return Lab(workspace.people, clinical, de_identified)
+    project = make_project(database, workspace.tenant_id)
+    join_project(database, project, workspace.people["owner"], "owner")
+    join_project(database, project, workspace.people["viewer"], "viewer")
+    return Lab(workspace.people, project)
 
 
 def five_hundred_rows(tag: str) -> str:
@@ -71,18 +68,18 @@ def summary(report: dict[str, Any]) -> tuple[int, ...]:
 def test_a_500_row_file_imports_twice_without_duplicates(api: ApiAs, database: str) -> None:
     lab_ = lab(database)
     text = five_hundred_rows(uuid.uuid4().hex[:4])
-    dry = send(api, lab_, lab_.clinical, text, dry_run=True)
+    dry = send(api, lab_, lab_.project, text, dry_run=True)
     assert dry.status_code == 200, dry.text
     assert (dry.json()["rows"], summary(dry.json())) == (500, (100, 0, 500, 0))
-    assert counts(database, lab_.clinical) == (0, 0)
-    first = send(api, lab_, lab_.clinical, text, dry_run=False).json()
+    assert counts(database, lab_.project) == (0, 0)
+    first = send(api, lab_, lab_.project, text, dry_run=False).json()
     assert (first["imported"], first["problems"]) == (True, [])
     assert summary(first) == (100, 0, 500, 0)
-    again = send(api, lab_, lab_.clinical, text, dry_run=False).json()
+    again = send(api, lab_, lab_.project, text, dry_run=False).json()
     assert summary(again) == (0, 100, 0, 500)
-    assert counts(database, lab_.clinical) == (100, 500)
+    assert counts(database, lab_.project) == (100, 500)
     sources = owner(
-        database, f"SELECT DISTINCT source FROM cases WHERE project_id = '{lab_.clinical}'"
+        database, f"SELECT DISTINCT source FROM cases WHERE project_id = '{lab_.project}'"
     )
     assert sources == [("import",)]
 
@@ -92,10 +89,10 @@ def test_a_re_run_adds_only_new_slides(api: ApiAs, database: str) -> None:
     tag = uuid.uuid4().hex[:4]
     first = f"{HEADER}\nC-{tag},A1,,H&E\n"
     second = f"{HEADER}\nC-{tag},A1,,H&E\nC-{tag},A2,,\nD-{tag},B1,,\n"
-    send(api, lab_, lab_.clinical, first, dry_run=False)
-    report = send(api, lab_, lab_.clinical, second, dry_run=False).json()
+    send(api, lab_, lab_.project, first, dry_run=False)
+    report = send(api, lab_, lab_.project, second, dry_run=False).json()
     assert summary(report) == (1, 1, 2, 1)
-    assert counts(database, lab_.clinical) == (2, 3)
+    assert counts(database, lab_.project) == (2, 3)
 
 
 PROBLEMS = f"{HEADER},colour\n,A1,,,\n~,A1,,,\nC1,A1,BC-1,,\nC1,A1,,,\nC1,A2,BC-1,,\n"
@@ -103,7 +100,7 @@ PROBLEMS = f"{HEADER},colour\n,A1,,,\n~,A1,,,\nC1,A1,BC-1,,\nC1,A1,,,\nC1,A2,BC-
 
 def test_problems_are_named_by_row_and_nothing_is_written(api: ApiAs, database: str) -> None:
     lab_ = lab(database)
-    report = send(api, lab_, lab_.clinical, PROBLEMS, dry_run=False).json()
+    report = send(api, lab_, lab_.project, PROBLEMS, dry_run=False).json()
     assert report["imported"] is False
     assert [(p["row"], p["column"]) for p in report["problems"]] == [
         (1, None),
@@ -112,16 +109,16 @@ def test_problems_are_named_by_row_and_nothing_is_written(api: ApiAs, database: 
         (5, "slide"),
         (6, "barcode"),
     ]
-    assert counts(database, lab_.clinical) == (0, 0)
+    assert counts(database, lab_.project) == (0, 0)
 
 
 def test_existing_barcodes_are_checked(api: ApiAs, database: str) -> None:
     lab_ = lab(database)
-    send(api, lab_, lab_.clinical, f"{HEADER}\nC1,A1,BC-9,\n", dry_run=False)
+    send(api, lab_, lab_.project, f"{HEADER}\nC1,A1,BC-9,\n", dry_run=False)
     clash = send(
         api,
         lab_,
-        lab_.clinical,
+        lab_.project,
         f"{HEADER}\nC1,A1,BC-9,\nC2,B1,BC-9,\n",
         dry_run=True,
     ).json()
@@ -134,8 +131,8 @@ def test_existing_barcodes_are_checked(api: ApiAs, database: str) -> None:
 def test_only_project_owners_import(api: ApiAs, database: str) -> None:
     lab_ = lab(database)
     text = "case\nC1\n"
-    viewer = send(api, lab_, lab_.clinical, text, dry_run=True, who="viewer")
+    viewer = send(api, lab_, lab_.project, text, dry_run=True, who="viewer")
     assert (viewer.status_code, viewer.json()["code"]) == (403, "project-owners-only")
-    assert send(api, lab_, lab_.clinical, text, dry_run=True, who="outsider").status_code == 404
-    bad = send(api, lab_, lab_.clinical, "slide,barcode\nA1,x\n", dry_run=True)
+    assert send(api, lab_, lab_.project, text, dry_run=True, who="outsider").status_code == 404
+    bad = send(api, lab_, lab_.project, "slide,barcode\nA1,x\n", dry_run=True)
     assert (bad.status_code, bad.json()["code"]) == (400, "not-a-csv")

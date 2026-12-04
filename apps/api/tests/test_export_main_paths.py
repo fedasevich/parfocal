@@ -84,7 +84,7 @@ def signed_off_task(
 ) -> tuple[uuid.UUID, MemberPrincipal, str, uuid.UUID]:
     workspace = make_workspace(database, {"owner": Role.RESEARCHER, "first": Role.REVIEWER})
     people, tenant = workspace.people, workspace.tenant_id
-    project = make_project(database, tenant, "de-identified")
+    project = make_project(database, tenant)
     join_project(database, project, people["owner"], "owner")
     join_project(database, project, people["first"], "reviewer")
     owner(

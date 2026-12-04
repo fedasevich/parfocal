@@ -67,7 +67,7 @@ def shared_layer(api: ApiAs, database: str, kind: str = "annotate") -> Layer:
         },
     )
     people, tenant = workspace.people, workspace.tenant_id
-    project = make_project(database, tenant, "de-identified")
+    project = make_project(database, tenant)
     join_project(database, project, people["owner"], "owner")
     for label in ("first", "second", "third"):
         join_project(database, project, people[label], "reviewer")

@@ -6,7 +6,6 @@ from typing import Any
 import pytest
 from db_support import ApiAs
 from fastapi.testclient import TestClient
-from storage_support import put_restricted_images, stand_in_images, with_store
 from workspace_support import (
     join_project,
     make_project,
@@ -19,9 +18,8 @@ from workspace_support import (
 from parfocal_api.permissions import Grant, Permission, grant_for, in_project
 from parfocal_api.principals import MemberPrincipal
 from parfocal_api.tables import ProjectRole, Role
-from parfocal_common.ingest import RestrictedImage
 
-pytestmark = [pytest.mark.db, pytest.mark.usefixtures("storage")]
+pytestmark = pytest.mark.db
 
 
 @dataclass(frozen=True)
@@ -44,7 +42,7 @@ def make_setup(
         {"lead": Role.RESEARCHER, "subject": workspace_role, "colleague": Role.REVIEWER},
     )
     people = workspace.people
-    project = make_project(database, workspace.tenant_id, "clinical")
+    project = make_project(database, workspace.tenant_id)
     join_project(database, project, people["lead"], "owner")
     join_project(database, project, people["colleague"], "viewer")
     if project_role is not None:
@@ -54,9 +52,6 @@ def make_setup(
     )
     assert case.status_code == 201, case.text
     slide = make_slide(database, workspace.tenant_id, project, f"Slide {uuid.uuid4().hex[:6]}")
-    label = {RestrictedImage.LABEL: stand_in_images(str(slide))[RestrictedImage.LABEL]}
-    with_store(lambda store: put_restricted_images(store, workspace.tenant_id, slide, label))
-    owner(database, f"UPDATE slides SET restricted_images = '{{label}}' WHERE id = '{slide}'")
     return Setup(
         workspace.tenant_id,
         people["lead"],
@@ -90,17 +85,6 @@ def lists_membership(setup: Setup, role: ProjectRole | None) -> int:
 
 def reads(setup: Setup, role: ProjectRole | None) -> int:
     return 200 if lists(setup, role) == 200 else 404
-
-
-def sees_labels(setup: Setup, role: ProjectRole | None) -> int:
-    status = reads(setup, role)
-    if status != 200:
-        return status
-    return (
-        200
-        if effective(setup, role, Permission.SEE_LABELS) in {Grant.ALL, Grant.VIEW_ONLY}
-        else 403
-    )
 
 
 def member_reads(setup: Setup, role: ProjectRole | None) -> int:
@@ -187,9 +171,6 @@ OPERATIONS: dict[str, Operation] = {
         owner_creates,
     ),
     "getCase": Operation(lambda c, s: c.get(f"/api/cases/{s.case}"), reads),
-    "getRestrictedImage": Operation(
-        lambda c, s: c.get(f"/api/slides/{s.slide}/restricted-images/label"), sees_labels
-    ),
     "getOpinionForm": Operation(
         lambda c, s: c.get(f"/api/projects/{s.project}/opinion-form"), member_reads
     ),
@@ -267,7 +248,7 @@ def test_every_project_endpoint_follows_the_project_role(
 
 def test_a_reviewer_never_sees_another_projects_slides(api: ApiAs, database: str) -> None:
     setup = make_setup(api, database, Role.REVIEWER, ProjectRole.VIEWER)
-    other = make_project(database, setup.tenant_id, "clinical")
+    other = make_project(database, setup.tenant_id)
     join_project(database, other, setup.lead, "owner")
     hidden = api(setup.lead).post("/api/cases", json={"project_id": str(other), "label": "H-1"})
     hidden_id = hidden.json()["id"]

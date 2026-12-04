@@ -64,7 +64,7 @@ def studio(database: str) -> Studio:
         admins={"admin"},
     )
     people = workspace.people
-    project = make_project(database, workspace.tenant_id, "de-identified")
+    project = make_project(database, workspace.tenant_id)
     join_project(database, project, people["owner"], "owner")
     join_project(database, project, people["viewer"], "viewer")
     join_project(database, project, people["reviewer"], "reviewer")

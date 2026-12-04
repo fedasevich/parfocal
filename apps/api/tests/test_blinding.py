@@ -76,7 +76,7 @@ def study(api: ApiAs, database: str, *, blinded: bool, hidden: bool) -> Study:
         admins={"admin"},
     )
     people, tenant = workspace.people, workspace.tenant_id
-    project = make_project(database, tenant, "de-identified")
+    project = make_project(database, tenant)
     join_project(database, project, people["owner"], "owner")
     join_project(database, project, people["viewer"], "viewer")
     for label in ("first", "second", "third"):

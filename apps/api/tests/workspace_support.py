@@ -100,16 +100,14 @@ def make_workspace(
     )
 
 
-def make_project(
-    database: str, tenant_id: uuid.UUID, privacy_mode: str = "de-identified"
-) -> uuid.UUID:
+def make_project(database: str, tenant_id: uuid.UUID) -> uuid.UUID:
     project_id = uuid.UUID(
         str(
             owner(
                 database,
-                "INSERT INTO projects (tenant_id, number, name, privacy_mode) "
+                "INSERT INTO projects (tenant_id, number, name) "
                 f"SELECT '{tenant_id}', coalesce(max(number), 0) + 1, "
-                f"'Project {uuid.uuid4().hex[:8]}', '{privacy_mode}' "
+                f"'Project {uuid.uuid4().hex[:8]}' "
                 f"FROM projects WHERE tenant_id = '{tenant_id}' RETURNING id",
             )[0][0]
         )

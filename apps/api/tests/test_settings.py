@@ -222,7 +222,7 @@ def test_only_researchers_with_admin_rights_save_workspace_defaults(
     api: ApiAs, database: str
 ) -> None:
     people = make_workspace(database, PEOPLE, admins={"admin"}).people
-    body = {"values": {"default_privacy_mode": "clinical", "default_classes": "pannuke"}}
+    body = {"values": {"decision_cutoff": 60, "default_classes": "pannuke"}}
     assert api(people["researcher"]).put(WORKSPACE, json=body).status_code == 403
     assert api(people["reviewer"]).put(WORKSPACE, json=body).status_code == 403
     assert api(people["admin"]).get(ME).json()["lab"]["values"] == {}
@@ -245,7 +245,7 @@ def test_the_default_study_template_must_be_the_workspaces_and_changes_are_audit
     malformed = admin.put(WORKSPACE, json={"values": {"default_study_template": "latest"}})
     assert problem(malformed) == (400, "invalid-setting")
     unknown_mode = admin.put(WORKSPACE, json={"values": {"default_privacy_mode": "open"}})
-    assert problem(unknown_mode) == (400, "invalid-setting")
+    assert problem(unknown_mode) == (400, "unknown-setting")
     saved = admin.put(
         WORKSPACE,
         json={"values": {"default_study_template": template, "default_classes": "none"}},

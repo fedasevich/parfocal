@@ -34,8 +34,8 @@ PEOPLE = {
 @dataclass(frozen=True)
 class Lab:
     workspace: Workspace
-    clinical: uuid.UUID
-    de_identified: uuid.UUID
+    project: uuid.UUID
+    second_project: uuid.UUID
 
     @property
     def people(self) -> dict[str, MemberPrincipal]:
@@ -51,10 +51,10 @@ def make_lab(database: str) -> Lab:
     give_security_contact(database, workspace.tenant_id)
     lab = Lab(
         workspace,
-        make_project(database, workspace.tenant_id, "clinical"),
-        make_project(database, workspace.tenant_id, "de-identified"),
+        make_project(database, workspace.tenant_id),
+        make_project(database, workspace.tenant_id),
     )
-    for project in (lab.clinical, lab.de_identified):
+    for project in (lab.project, lab.second_project):
         for label in ("researcher", "colleague"):
             join_project(database, project, workspace.people[label], "owner")
     return lab
@@ -62,7 +62,7 @@ def make_lab(database: str) -> Lab:
 
 def draft(lab: Lab, **changes: Any) -> dict[str, Any]:
     body: dict[str, Any] = {
-        "project_id": str(lab.clinical),
+        "project_id": str(lab.project),
         "label": f"S26-{uuid.uuid4().hex[:6].upper()}",
         "specimens": [
             {
@@ -87,7 +87,7 @@ def test_a_researcher_creates_a_case_with_specimens_and_blocks(api: ApiAs, datab
     response = create(api, lab.people["researcher"], draft(lab))
     assert response.status_code == 201, response.text
     case = response.json()
-    assert (case["project_id"], case["source"]) == (str(lab.clinical), "manual")
+    assert (case["project_id"], case["source"]) == (str(lab.project), "manual")
     assert {"patient", "clinical_note"}.isdisjoint(case)
     assert [s["letter"] for s in case["specimens"]] == ["A", "B"]
     first_block = case["specimens"][0]["blocks"][0]
@@ -100,14 +100,14 @@ def test_a_researcher_creates_a_case_with_specimens_and_blocks(api: ApiAs, datab
     assert details == [
         (
             "case.created",
-            '{"privacy_mode":"clinical","source":"manual","specimens":2}',
+            '{"source":"manual","specimens":2}',
         )
     ]
 
 
-def test_a_case_without_a_patient_works_in_both_privacy_modes(api: ApiAs, database: str) -> None:
+def test_a_case_without_a_patient_works_in_any_project(api: ApiAs, database: str) -> None:
     lab = make_lab(database)
-    for project in (lab.clinical, lab.de_identified):
+    for project in (lab.project, lab.second_project):
         response = create(api, lab.people["researcher"], draft(lab, project_id=str(project)))
         assert response.status_code == 201, response.text
         case = response.json()
@@ -115,32 +115,31 @@ def test_a_case_without_a_patient_works_in_both_privacy_modes(api: ApiAs, databa
         assert {"patient", "clinical_note"}.isdisjoint(case)
 
 
-def test_a_case_names_who_requested_it_in_both_privacy_modes(api: ApiAs, database: str) -> None:
+def test_a_case_names_who_requested_it(api: ApiAs, database: str) -> None:
     lab = make_lab(database)
     researcher = lab.people["researcher"]
-    for project in (lab.clinical, lab.de_identified):
-        made = create(
-            api,
-            researcher,
-            draft(lab, project_id=str(project), requested_by="  Dr. Fake One  "),
-        )
-        assert made.status_code == 201, made.text
-        case_id = made.json()["id"]
-        assert made.json()["requested_by"] == "Dr. Fake One"
-        path = f"/api/cases/{case_id}/requested-by"
-        changed = api(researcher).put(path, json={"requested_by": "Dr. Fake Two, surgery"})
-        assert changed.status_code == 200, changed.text
-        assert api(researcher).get(f"/api/cases/{case_id}").json()["requested_by"] == (
-            "Dr. Fake Two, surgery"
-        )
-        cleared = api(researcher).put(path, json={"requested_by": "  "})
-        assert cleared.json()["requested_by"] is None
-        audit = owner(
-            database,
-            f"SELECT details FROM audit_events WHERE target_id = '{case_id}' "
-            "AND action = 'case.requested-by-changed' ORDER BY occurred_at",
-        )
-        assert audit == [('{"cleared":false}',), ('{"cleared":true}',)]
+    made = create(
+        api,
+        researcher,
+        draft(lab, project_id=str(lab.project), requested_by="  Dr. Fake One  "),
+    )
+    assert made.status_code == 201, made.text
+    case_id = made.json()["id"]
+    assert made.json()["requested_by"] == "Dr. Fake One"
+    path = f"/api/cases/{case_id}/requested-by"
+    changed = api(researcher).put(path, json={"requested_by": "Dr. Fake Two, surgery"})
+    assert changed.status_code == 200, changed.text
+    assert api(researcher).get(f"/api/cases/{case_id}").json()["requested_by"] == (
+        "Dr. Fake Two, surgery"
+    )
+    cleared = api(researcher).put(path, json={"requested_by": "  "})
+    assert cleared.json()["requested_by"] is None
+    audit = owner(
+        database,
+        f"SELECT details FROM audit_events WHERE target_id = '{case_id}' "
+        "AND action = 'case.requested-by-changed' ORDER BY occurred_at",
+    )
+    assert audit == [('{"cleared":false}',), ('{"cleared":true}',)]
     plain = create(api, researcher, draft(lab)).json()
     assert plain["requested_by"] is None
     too_long = api(researcher).put(
@@ -151,7 +150,7 @@ def test_a_case_names_who_requested_it_in_both_privacy_modes(api: ApiAs, databas
 
 def test_a_case_needs_only_a_project_and_an_id(api: ApiAs, database: str) -> None:
     lab = make_lab(database)
-    body = {"project_id": str(lab.de_identified), "label": "tcga-0042"}
+    body = {"project_id": str(lab.second_project), "label": "tcga-0042"}
     response = create(api, lab.people["researcher"], body)
     assert response.status_code == 201, response.text
     case = response.json()
@@ -165,16 +164,16 @@ def test_a_case_needs_only_a_project_and_an_id(api: ApiAs, database: str) -> Non
 
 def test_a_tilde_cannot_be_a_case_label(api: ApiAs, database: str) -> None:
     lab = make_lab(database)
-    body = {"project_id": str(lab.de_identified), "label": " ~ "}
+    body = {"project_id": str(lab.second_project), "label": " ~ "}
     response = create(api, lab.people["researcher"], body)
     assert (response.status_code, response.json()["code"]) == (422, "validation")
-    tilde_inside = {"project_id": str(lab.de_identified), "label": "S26~1"}
+    tilde_inside = {"project_id": str(lab.second_project), "label": "S26~1"}
     assert create(api, lab.people["researcher"], tilde_inside).status_code == 201
 
 
 def test_a_case_needs_a_project_of_this_workspace(api: ApiAs, database: str) -> None:
     lab, other = make_lab(database), make_lab(database)
-    for project in (other.clinical, uuid.uuid4()):
+    for project in (other.project, uuid.uuid4()):
         response = create(api, lab.people["researcher"], draft(lab, project_id=str(project)))
         assert response.status_code == 404
 
@@ -218,7 +217,7 @@ def test_a_case_id_is_unique_within_its_project(api: ApiAs, database: str) -> No
     elsewhere = create(
         api,
         lab.people["colleague"],
-        draft(lab, label="Batch 7 / 12", project_id=str(lab.de_identified)),
+        draft(lab, label="Batch 7 / 12", project_id=str(lab.second_project)),
     )
     assert elsewhere.status_code == 201, elsewhere.text
 

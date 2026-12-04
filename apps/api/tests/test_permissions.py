@@ -24,7 +24,7 @@ from db_support import OWNER_URL, ApiAs, query, with_database
 from link_support import Served, Site
 from sqlalchemy import func, insert, update
 from sqlalchemy.ext.asyncio import AsyncConnection, create_async_engine
-from storage_support import TEST_PART_BYTES, TEST_STORAGE, put_restricted_images, stand_in_images
+from storage_support import TEST_PART_BYTES, TEST_STORAGE
 
 from parfocal_api import study_links, study_participants, tour_switch
 from parfocal_api.dataset_versions import dataset_version_key
@@ -49,7 +49,6 @@ from parfocal_api.slide_tissue import TISSUE_FILE
 from parfocal_api.study_templates import seed_built_ins
 from parfocal_api.tables import (
     BuiltInTemplate,
-    PrivacyMode,
     Role,
     adjudication_objects,
     adjudications,
@@ -114,7 +113,7 @@ from parfocal_common.embedding_cache import (
     manifest_key,
 )
 from parfocal_common.embedding_cache import tile_key as embedding_tile_key
-from parfocal_common.ingest import RestrictedImage, slide_prefix
+from parfocal_common.ingest import slide_prefix
 from parfocal_common.jobs import enqueue
 from parfocal_common.model_runs import (
     MODEL_STAGE,
@@ -591,9 +590,7 @@ async def seed_matrix_extras(
             label="Matrix move slide",
         )
     )
-    copy_target = await seed_project(
-        connection, tenant_id, PrivacyMode.DE_IDENTIFIED, named("copy-target")
-    )
+    copy_target = await seed_project(connection, tenant_id, named("copy-target"))
     await connection.execute(
         insert(project_members).values(
             tenant_id=tenant_id, project_id=copy_target, user_id=lead, role="owner"
@@ -881,15 +878,7 @@ GUARDED_CALLS: dict[str, Callable[[Workspace], Call]] = {
     "removeLabModelProject": lambda w: Call(
         "DELETE", f"/api/tenant/models/{seeded(w, 'lab-model')}/projects/{w.spare_project}"
     ),
-    "confirmLabModelTileSharing": lambda w: Call(
-        "POST", f"/api/tenant/models/{seeded(w, 'lab-model')}/projects/{w.project}/tile-sharing"
-    ),
     "listProjectLabModels": lambda w: Call("GET", f"/api/projects/{w.project}/lab-models"),
-    "changeProjectPrivacy": lambda w: Call(
-        "POST",
-        f"/api/projects/{w.spare_project}/privacy-mode",
-        {"privacy_mode": "clinical", "reason": "Matrix check"},
-    ),
     "archiveProject": lambda w: Call("POST", f"/api/projects/{w.spare_project}/archive"),
     "restoreProject": lambda w: Call("POST", f"/api/projects/{w.spare_project}/restore"),
     "createSampleProject": lambda _: Call("POST", "/api/projects/sample"),
@@ -905,7 +894,6 @@ GUARDED_CALLS: dict[str, Callable[[Workspace], Call]] = {
         "DELETE", f"/api/projects/{w.project}/members/{w.colleague}"
     ),
     "getCase": lambda w: Call("GET", f"/api/cases/{w.case}"),
-    "getRestrictedImage": lambda w: Call("GET", f"/api/slides/{w.slide}/restricted-images/label"),
     "getTileAccess": lambda w: Call("GET", f"/api/slides/{w.slide}/tile-access"),
     "getSlideCoverage": lambda w: Call("GET", f"/api/slides/{w.slide}/coverage"),
     "getSlideTissue": lambda w: Call("GET", f"/api/slides/{w.slide}/tissue"),
@@ -1732,7 +1720,6 @@ def test_a_study_participant_never_holds_more_than_a_researcher() -> None:
             assert participant is Grant.NONE, permission
     refused = {p for p in Permission if grant_for(Role.STUDY_PARTICIPANT, p) is Grant.NONE}
     assert refused == {
-        Permission.PRIVACY_MODE,
         Permission.MANAGE_PEOPLE,
         Permission.AUDIT_LOG,
         Permission.DEVELOPER_MODE,
@@ -1773,7 +1760,6 @@ def test_retention_and_legal_holds_check_one_permission() -> None:
 
 def test_admin_rights_add_only_the_setup_permissions() -> None:
     assert {
-        Permission.PRIVACY_MODE,
         Permission.MANAGE_PEOPLE,
         Permission.WORKSPACE_SETTINGS,
         Permission.INTEGRATIONS,
@@ -2156,8 +2142,8 @@ async def seed(database: str, lead: Seat = RESEARCHER, presets_for: Seat = RESEA
                 )
                 for index in range(2 * len(SEATS))
             ]
-            case = await seed_case(connection, tenant_id, PrivacyMode.CLINICAL)
-            spare_project = await seed_project(connection, tenant_id, PrivacyMode.CLINICAL)
+            case = await seed_case(connection, tenant_id)
+            spare_project = await seed_project(connection, tenant_id)
             await connection.execute(
                 insert(workspace_settings).values(
                     tenant_id=tenant_id, security_contact="security@example.test"
@@ -2169,7 +2155,7 @@ async def seed(database: str, lead: Seat = RESEARCHER, presets_for: Seat = RESEA
                 .where(projects.c.id == sample_project)
                 .values(sample=True, name=SAMPLE_NAME)
             )
-            outside_project = await seed_project(connection, tenant_id, PrivacyMode.CLINICAL)
+            outside_project = await seed_project(connection, tenant_id)
             project_class = await connection.scalar(
                 insert(project_classes)
                 .values(
@@ -2688,7 +2674,7 @@ async def seed(database: str, lead: Seat = RESEARCHER, presets_for: Seat = RESEA
             await connection.execute(
                 update(slides)
                 .where(slides.c.id == case.loose_slide_id)
-                .values(restricted_images=[RestrictedImage.LABEL.value], width=4096, height=2048)
+                .values(width=4096, height=2048)
             )
             painted_map = uuid.uuid5(tenant_id, "painted-map")
             await connection.execute(
@@ -2732,12 +2718,6 @@ async def seed(database: str, lead: Seat = RESEARCHER, presets_for: Seat = RESEA
                         }
                     ).encode(),
                     "application/json",
-                )
-                await put_restricted_images(
-                    store,
-                    tenant_id,
-                    case.loose_slide_id,
-                    {RestrictedImage.LABEL: stand_in_images(slug)[RestrictedImage.LABEL]},
                 )
                 await store.put_object(
                     f"{slide_prefix(tenant_id, case.loose_slide_id)}{THUMBNAIL_FILE}",

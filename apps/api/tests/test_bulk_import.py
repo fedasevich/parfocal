@@ -117,7 +117,6 @@ def test_the_command_asks_for_a_token(
 def test_twenty_fixture_slides_land_in_five_cases(
     api: ApiAs, database: str, lab: Lab, tmp_path: Path
 ) -> None:
-    owner(database, f"UPDATE projects SET privacy_mode = 'clinical' WHERE id = '{lab.project}'")
     folder, manifest = slide_folder(tmp_path)
     early = make_case(database, lab.tenant_id, lab.project, CASES[0])
     first = folder / f"{CASES[0]}_level-1.tiff"
@@ -160,12 +159,7 @@ def test_twenty_fixture_slides_land_in_five_cases(
             case: sorted(str(slide) for label, slide in rows if label == case) for case in CASES
         }
         assert all(len(found) == 4 for found in by_case.values()), by_case
-        assert by_case[CASES[1]] == [
-            "S26-202_level-1",
-            "S26-202_level-3",
-            "block-2",
-            "block-4",
-        ]
+        assert by_case[CASES[1]] == ["Slide 1", "Slide 2", "Slide 3", "Slide 4"]
         assert owner(
             database,
             f"SELECT count(*) FROM cases WHERE project_id = '{lab.project}' AND source = 'import'",
@@ -173,7 +167,7 @@ def test_twenty_fixture_slides_land_in_five_cases(
 
         again = import_folder(api(lab.lead), storage, lab.project, folder, manifest)
     assert (again.ok, again.cases_created, again.cases_existing) == (True, 0, 5)
-    assert {item.outcome for item in again.files} == {Outcome.ALREADY_IN_CASE}
+    assert {item.outcome for item in again.files} == {Outcome.ALREADY_SENT}
     assert owner(database, f"SELECT count(*) FROM slides WHERE project_id = '{lab.project}'") == [
         (20,)
     ]

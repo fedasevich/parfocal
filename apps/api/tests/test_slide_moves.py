@@ -173,7 +173,7 @@ def test_a_move_needs_a_reason_an_owner_and_another_case_of_the_project(
     )
     assert viewer.status_code == 403
     tenant = tenant_of(database, r)
-    elsewhere = make_project(database, tenant, "de-identified")
+    elsewhere = make_project(database, tenant)
     foreign = uuid.UUID(
         str(
             owner(

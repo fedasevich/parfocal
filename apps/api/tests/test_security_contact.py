@@ -1,19 +1,13 @@
 import json
-from typing import Any
 
 import pytest
 from db_support import ApiAs
-from workspace_support import join_project, make_project, make_workspace, owner
+from workspace_support import make_workspace, owner
 
 from parfocal_api.tables import Role
 
 CONTACT = "/api/tenant/security-contact"
 PEOPLE = {"admin": Role.RESEARCHER, "researcher": Role.RESEARCHER, "reviewer": Role.REVIEWER}
-REASON = "The hospital asked to see patient names in this study"
-
-
-def problem(response: Any) -> tuple[int, str]:
-    return response.status_code, response.json()["code"]
 
 
 @pytest.mark.db
@@ -72,26 +66,7 @@ def test_another_workspace_never_sees_the_security_contact(api: ApiAs, database:
 
 
 @pytest.mark.db
-def test_a_clinical_project_needs_the_security_contact_first(api: ApiAs, database: str) -> None:
+def test_a_project_does_not_need_the_security_contact_first(api: ApiAs, database: str) -> None:
     workspace = make_workspace(database, PEOPLE, admins={"admin"})
-    people = workspace.people
-    clinical = {"name": "Clinical", "privacy_mode": "clinical"}
-    assert problem(api(people["researcher"]).post("/api/projects", json=clinical)) == (
-        409,
-        "security-contact-missing",
-    )
-    plain = api(people["researcher"]).post("/api/projects", json={"name": "Research"})
+    plain = api(workspace.people["researcher"]).post("/api/projects", json={"name": "Research"})
     assert plain.status_code == 201, plain.text
-    switch = {"privacy_mode": "clinical", "reason": REASON}
-    project = make_project(database, workspace.tenant_id, privacy_mode="de-identified")
-    join_project(database, project, workspace.people["admin"], "owner")
-    path = f"/api/projects/{project}/privacy-mode"
-    assert problem(api(people["admin"]).post(path, json=switch)) == (
-        409,
-        "security-contact-missing",
-    )
-    api(people["admin"]).put(CONTACT, json={"email": "security@clinic.example"})
-    assert api(people["researcher"]).post("/api/projects", json=clinical).status_code == 201
-    changed = api(people["admin"]).post(path, json=switch)
-    assert changed.status_code == 200, changed.text
-    assert changed.json()["privacy_mode"] == "clinical"

@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection, create_async_engine
 from workspace_support import join_project, person
 
 from parfocal_api.principals import MemberPrincipal
-from parfocal_api.tables import PrivacyMode, Role, blocks, cases, slides, specimens
+from parfocal_api.tables import Role, blocks, cases, slides, specimens
 from parfocal_common.db import DatabaseScope, async_database_url, scoped_transaction
 
 pytestmark = pytest.mark.db
@@ -45,11 +45,9 @@ def run[T](
     return asyncio.run(go())
 
 
-def seeded(
-    database: str, tenant_id: uuid.UUID, privacy_mode: PrivacyMode = PrivacyMode.DE_IDENTIFIED
-) -> SeededCase:
+def seeded(database: str, tenant_id: uuid.UUID) -> SeededCase:
     async def work(connection: AsyncConnection) -> SeededCase:
-        return await seed_case(connection, tenant_id, privacy_mode)
+        return await seed_case(connection, tenant_id)
 
     return run(database, DatabaseScope(tenant_id=tenant_id), work)
 
@@ -193,7 +191,7 @@ def test_case_labels_are_unique_within_a_project(database: str) -> None:
     case = seeded(database, tenant)
 
     async def other_project(connection: AsyncConnection) -> uuid.UUID:
-        return await seed_project(connection, tenant, PrivacyMode.DE_IDENTIFIED)
+        return await seed_project(connection, tenant)
 
     elsewhere = in_tenant(database, tenant, other_project)
     with pytest.raises(IntegrityError):
@@ -285,7 +283,7 @@ def test_other_workspaces_admins_and_deleted_cases_get_nothing(api: ApiAs, datab
 
 @pytest.mark.parametrize(
     ("table", "column", "value"),
-    [("cases", "source", "lis"), ("cases", "source", "fax"), ("projects", "privacy_mode", "open")],
+    [("cases", "source", "lis"), ("cases", "source", "fax"), ("projects", "template", "staging")],
 )
 def test_codes_outside_the_model_are_refused(
     database: str, table: str, column: str, value: str

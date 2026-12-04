@@ -103,7 +103,7 @@ def lab(database: str, storage: StorageLocation) -> Iterator[Lab]:
     )
     people: dict[str, Any] = dict(workspace.people)
     people["outsider"] = make_workspace(database, {"outsider": Role.RESEARCHER}).people["outsider"]
-    project = make_project(database, workspace.tenant_id, "clinical")
+    project = make_project(database, workspace.tenant_id)
     join_project(database, project, people["owner"], "owner")
     join_project(database, project, people["colleague"], "owner")
     join_project(database, project, people["unassigned"], "reviewer")
@@ -310,9 +310,9 @@ def queries_of(response: Any) -> int:
 
 
 @pytest.mark.db
-def test_a_warm_tile_access_runs_seven_queries(lab: Lab) -> None:
+def test_a_warm_tile_access_runs_six_queries(lab: Lab) -> None:
     api = lab.api(lab.people["owner"])
     api.get(lab.path(lab.slide))
     response = api.get(lab.path(lab.slide))
     assert response.status_code == 200, response.text
-    assert queries_of(response) == 7
+    assert queries_of(response) == 6

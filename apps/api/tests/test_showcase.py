@@ -67,7 +67,6 @@ from parfocal_api.slide_viewer import (
 from parfocal_api.tables import (
     DecisionStyle,
     DecisionValue,
-    PrivacyMode,
     ProjectRole,
     Role,
     review_task_slides,
@@ -270,7 +269,6 @@ async def test_every_state_and_kind_has_a_seeded_row(seeded: str) -> None:
         "False",
     }
     assert await values(seeded, "SELECT DISTINCT role FROM project_members") == set(ProjectRole)
-    assert await values(seeded, "SELECT DISTINCT privacy_mode FROM projects") == set(PrivacyMode)
     assert await values(seeded, "SELECT DISTINCT status FROM jobs") == set(JobStatus)
     assert await values(seeded, "SELECT DISTINCT kind FROM review_tasks") >= {"review", "annotate"}
     suffixes = {
@@ -298,7 +296,7 @@ async def test_the_owner_is_an_admin_with_a_placeholder_subject(seeded: str) -> 
     names = await values(seeded, "SELECT name FROM organisations")
     assert names == {"ČVUT"}
     projects = await values(seeded, "SELECT name FROM projects")
-    assert len(projects) == 3 * len(WORKSPACES)
+    assert len(projects) == 2 * len(WORKSPACES)
     assert not any(name.startswith("Showcase") for name in projects)
 
 
@@ -312,7 +310,7 @@ async def test_the_owner_can_open_the_format_gallery(seeded: str) -> None:
     )
     assert {(str(name), str(role)) for name, role in rows} == {
         *((workspace.gallery, "owner") for workspace in WORKSPACES),
-        *((workspace.clinical_study, "owner") for workspace in WORKSPACES),
+        *((workspace.study, "owner") for workspace in WORKSPACES),
     }
 
 
@@ -902,7 +900,7 @@ async def test_a_listed_viewer_can_see_every_project_without_admin_rights(seeded
         "SELECT count(*) FROM project_members pm JOIN users u ON u.id = pm.user_id "
         "WHERE u.email = 'watcher@example.test'",
     )
-    assert covered == {str(3 * len(WORKSPACES))}
+    assert covered == {str(2 * len(WORKSPACES))}
 
 
 def points_of(wkt: str) -> tuple[tuple[float, float], ...]:

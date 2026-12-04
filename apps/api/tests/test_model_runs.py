@@ -82,7 +82,7 @@ def make_lab(
         admins=admins,
     )
     people, tenant = workspace.people, workspace.tenant_id
-    project = make_project(database, tenant, "de-identified")
+    project = make_project(database, tenant)
     join_project(database, project, people["owner"], "owner")
     join_project(database, project, people["viewer"], "viewer")
     join_project(database, project, people["colleague"], "reviewer")
@@ -334,7 +334,7 @@ def test_slides_must_fit_the_scope_the_project_and_the_task(
     view = {"kind": "view", "x": 0, "y": 0, "width": 10, "height": 10}
     assert problem(start(api, lab, lab.slides[:2], scope=view)) == (422, "validation")
     assert problem(start(api, lab, [lab.slides[0], lab.slides[0]])) == (422, "validation")
-    other = make_project(database, lab.tenant, "de-identified")
+    other = make_project(database, lab.tenant)
     elsewhere = make_slide(database, lab.tenant, other, "Elsewhere")
     assert problem(start(api, lab, [elsewhere])) == (400, "slide-not-in-project")
     in_task = start(api, lab, lab.slides[:1], task_id=str(lab.task))

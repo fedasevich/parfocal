@@ -76,7 +76,7 @@ def test_an_uploaded_mirax_or_dicom_zip_is_published_as_a_pyramid_tiff(
         row = single(
             database,
             "SELECT label, format, variant, width, height, level_count, mpp_x, file_bytes, "
-            f"original_key, restricted_images FROM slides WHERE id = '{slide_id}'",
+            f"original_key FROM slides WHERE id = '{slide_id}'",
         )
         public = f"t/{lab.tenant_id}/s/{slide_id}/"
         original = f"{public}original.tiff"
@@ -90,7 +90,7 @@ def test_an_uploaded_mirax_or_dicom_zip_is_published_as_a_pyramid_tiff(
             len(source.levels),
         )
         assert row[6] == pytest.approx(source.scale.mpp_x, rel=1e-6)
-        assert (row[8], row[9]) == (original, [])
+        assert row[8] == original
         assert row[7] == with_store(lambda store: store.head_object(original))
         assert with_store(lambda store: store.get_range(original, 0, 4)) == BIGTIFF
         stored = keys_under(public)

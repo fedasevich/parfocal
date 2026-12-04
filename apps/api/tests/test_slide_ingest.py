@@ -10,7 +10,6 @@ import threading
 import time
 import uuid
 from collections.abc import Callable
-from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -30,9 +29,7 @@ from upload_support import (
     status_of,
 )
 from workspace_support import (
-    join_project,
     make_case,
-    make_project,
     make_slide,
     make_workspace,
     owner,
@@ -93,10 +90,6 @@ def upload_refused_notifications(database: str, who: MemberPrincipal) -> list[tu
 def test_an_uploaded_slide_goes_from_uploading_to_processing_to_ready(
     api: ApiAs, database: str, lab: Lab, tmp_path: Path
 ) -> None:
-    clinical = make_project(database, lab.tenant_id, "clinical")
-    for member in (lab.lead, lab.colleague):
-        join_project(database, clinical, member, "owner")
-    lab = replace(lab, project=clinical)
     data = fixture_path("CMU-1-Small-Region.svs").read_bytes()
     case = make_case(database, lab.tenant_id, lab.project, "S26-100")
     upload = start_upload(
@@ -129,7 +122,7 @@ def test_an_uploaded_slide_goes_from_uploading_to_processing_to_ready(
     row = single(
         database,
         "SELECT label, case_id, format, variant, reader, width, height, level_count, "
-        "file_bytes, sha256, original_key, restricted_images, published_at IS NOT NULL "
+        "file_bytes, sha256, original_key, published_at IS NOT NULL "
         f"FROM slides WHERE id = '{slide_id}'",
     )
     mpp_x, mpp_y, objective_power = single(
@@ -140,7 +133,7 @@ def test_an_uploaded_slide_goes_from_uploading_to_processing_to_ready(
     assert objective_power == 20
     original = f"t/{lab.tenant_id}/s/{slide_id}/original.svs"
     assert row == (
-        "CMU-1-Small-Region",
+        "Slide 1",
         case,
         "aperio-svs",
         "jpeg",
@@ -151,23 +144,17 @@ def test_an_uploaded_slide_goes_from_uploading_to_processing_to_ready(
         len(data),
         hashlib.sha256(data).hexdigest(),
         original,
-        ["label", "macro"],
         True,
     )
     case_view = api(lab.colleague).get(f"/api/cases/{case}")
     assert case_view.status_code == 200, case_view.text
     [listed] = case_view.json()["slides"]
-    assert (listed["id"], listed["restricted_images"]) == (str(slide_id), ["label", "macro"])
-    label = api(lab.colleague).get(f"/api/slides/{slide_id}/restricted-images/label")
-    assert (label.status_code, label.headers["content-type"]) == (200, "image/png")
-    assert label.content.startswith(b"\x89PNG\r\n\x1a\n")
-    macro = api(lab.colleague).get(f"/api/slides/{slide_id}/restricted-images/macro")
-    assert (macro.status_code, macro.headers["content-type"]) == (200, "image/jpeg")
-    assert macro.content.startswith(b"\xff\xd8")
+    assert listed["id"] == str(slide_id)
+    assert "restricted_images" not in listed
 
     public = slide_prefix(lab.tenant_id, slide_id)
     assert keys_under(public) == {*PUBLIC_FILES, "overview-levels.tiff", "original.svs"}
-    assert keys_under(restricted_prefix(lab.tenant_id, slide_id)) == {"label.png", "macro.jpg"}
+    assert keys_under(restricted_prefix(lab.tenant_id, slide_id)) == set()
     assert keys_under(f"t/{lab.tenant_id}/quarantine/") == set()
     assert with_store(lambda store: store.get_object(original)) == data
     table = json.loads(with_store(lambda store: store.get_object(f"{public}levels.json")))
@@ -326,7 +313,7 @@ def test_a_worker_killed_while_deriving_is_resumed_without_duplicate_outputs(
         second.wait()
 
     units = derive_units(database, job)
-    assert sorted(int(str(unit)) for _, unit in units) == [0, 1, 2]
+    assert sorted(int(str(unit)) for _, unit in units) == [0, 1]
     workers = {str(worker) for worker, _ in units}
     assert workers == {"worker-a", "worker-b"}
     runs = {

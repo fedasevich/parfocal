@@ -397,7 +397,7 @@ def test_muting_skips_pending_emails_for_that_subject_and_lets_work_through(
     owner(database, f"UPDATE users SET email_digest = 'hourly' WHERE id = '{first.user_id}'")
     created = quiet_task(api, s, database, name="Round 1", reviewer_ids=[s.user("first")])
     task_id = uuid.UUID(created["id"])
-    other_project = make_project(database, s.tenant_id, "de-identified")
+    other_project = make_project(database, s.tenant_id)
     owner(
         database,
         "INSERT INTO project_members (tenant_id, project_id, user_id, role) "
@@ -492,7 +492,7 @@ def test_the_inbox_and_mutes_stay_in_their_workspace(api: ApiAs, database: str) 
         f"VALUES ('{theirs.tenant_id}', '{ana.user_id}', 'researcher')",
     )
     elsewhere = MemberPrincipal(ana.subject, theirs.tenant_id, ana.user_id, Role.RESEARCHER)
-    project = make_project(database, mine.tenant_id, "de-identified")
+    project = make_project(database, mine.tenant_id)
     owner(
         database,
         "INSERT INTO project_members (tenant_id, project_id, user_id, role) "

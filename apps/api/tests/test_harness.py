@@ -23,7 +23,7 @@ def test_every_factory_builds_what_a_route_test_needs(
     assert owner(database, "SELECT current_database()") == [(database,)]
     w = make_workspace(database, {"lead": Role.RESEARCHER, "doctor": Role.REVIEWER})
     admin = person(database, w.tenant_id, "admin", Role.RESEARCHER, admin_rights=True)
-    project = make_project(database, w.tenant_id, "de-identified")
+    project = make_project(database, w.tenant_id)
     join_project(database, project, w.people["lead"], "owner")
     case = make_case(database, w.tenant_id, project, "S26-HARNESS")
     in_case = make_slide(database, w.tenant_id, project, "A1", case)

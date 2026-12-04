@@ -262,7 +262,7 @@ async def get_lab_model_connection(connection: TenantConnection) -> LabModelConn
         health_check_minutes=LAB_HEALTH_CHECK_MINUTES,
         taxonomy=row.taxonomy,
         who_can_run=row.who_can_run,
-        project_ids=[project.project_id for project in chosen],
+        project_ids=chosen,
         test=LabConnectionTest(
             outcome="untested",
             sample_slide="",

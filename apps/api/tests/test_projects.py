@@ -50,11 +50,10 @@ def actions(database: str, project: str) -> list[str]:
 def test_a_researcher_creates_a_project_and_owns_it(api: ApiAs, database: str) -> None:
     people = team(database).people
     project = made(api, people["owner"])
-    assert {key: project[key] for key in ("code", "number", "colour", "privacy_mode")} == {
+    assert {key: project[key] for key in ("code", "number", "colour")} == {
         "code": "P01",
         "number": 1,
         "colour": colour_of("Sentinel node eval v2"),
-        "privacy_mode": "de-identified",
     }
     assert (project["template"], project["archived_at"], project["my_role"]) == (
         "none",
@@ -65,18 +64,16 @@ def test_a_researcher_creates_a_project_and_owns_it(api: ApiAs, database: str) -
     details = owner(
         database, f"SELECT details FROM audit_events WHERE target_id = '{project['id']}'"
     )
-    assert details == [
-        ('{"number":1,"privacy_mode":"de-identified","taxonomy":null,"template":"none"}',)
-    ]
+    assert details == [('{"number":1,"taxonomy":null,"template":"none"}',)]
 
 
 def test_numbers_count_up_per_workspace_and_are_not_reused(api: ApiAs, database: str) -> None:
     mine, theirs = team(database).people, team(database).people
-    first = made(api, mine["owner"], privacy_mode="clinical", template="sentinel-node")
+    first = made(api, mine["owner"], template="sentinel-node")
     api(mine["owner"]).post(f"{PROJECTS}/{first['id']}/archive")
     second = made(api, mine["colleague"], colour=4)
     assert (first["code"], second["code"], second["colour"]) == ("P01", "P02", 4)
-    assert (first["privacy_mode"], first["template"]) == ("clinical", "sentinel-node")
+    assert first["template"] == "sentinel-node"
     assert made(api, theirs["owner"])["code"] == "P01"
 
 
@@ -224,7 +221,7 @@ def test_only_owners_change_a_project(api: ApiAs, database: str) -> None:
 
 def test_an_archived_project_is_read_only_until_restored(api: ApiAs, database: str) -> None:
     people = team(database).people
-    project = made(api, people["owner"], privacy_mode="clinical")
+    project = made(api, people["owner"])
     path = f"{PROJECTS}/{project['id']}"
     archived = api(people["owner"]).post(f"{path}/archive").json()
     assert archived["archived_at"] is not None
@@ -305,7 +302,6 @@ def test_reviewers_do_not_create_projects_and_admin_rights_change_nothing(
         {"name": "   "},
         {"name": "x" * 121},
         {"colour": 12},
-        {"privacy_mode": "open"},
         {"template": "staging"},
     ],
 )

@@ -24,7 +24,7 @@ from pypdf import PdfReader
 from sqlalchemy import func, insert, select, text, update
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncConnection, create_async_engine
-from storage_support import TEST_PART_BYTES, TEST_STORAGE, put_restricted_images, stand_in_images
+from storage_support import TEST_PART_BYTES, TEST_STORAGE
 
 from parfocal_api.dataset_versions import dataset_version_key
 from parfocal_api.display_settings import DisplaySettings
@@ -36,7 +36,6 @@ from parfocal_api.slide_thumbnail import THUMBNAIL_FILE
 from parfocal_api.slide_tissue import TISSUE_FILE
 from parfocal_api.study_templates import BUILT_INS, content, seed_built_ins
 from parfocal_api.tables import (
-    PrivacyMode,
     Role,
     adjudication_objects,
     adjudications,
@@ -139,7 +138,7 @@ from parfocal_common.embedding_cache import (
     manifest_key,
 )
 from parfocal_common.embedding_cache import tile_key as embedding_tile_key
-from parfocal_common.ingest import RestrictedImage, slide_prefix
+from parfocal_common.ingest import slide_prefix
 from parfocal_common.model_runs import (
     MODEL_STAGE,
     STAGES,
@@ -461,7 +460,7 @@ async def seed_notifications(connection: AsyncConnection, seeded: Seeded) -> Non
 
 
 async def seed_cases(connection: AsyncConnection, seeded: Seeded) -> None:
-    case = await seed_case(connection, seeded.tenant_id, PrivacyMode.CLINICAL)
+    case = await seed_case(connection, seeded.tenant_id)
     seeded.ids["case"] = case.case_id
     seeded.ids["case_slide_0"] = case.slide_ids[0]
     seeded.ids["project"] = case.project_id
@@ -589,7 +588,6 @@ async def seed_cases(connection: AsyncConnection, seeded: Seeded) -> None:
         update(slides)
         .where(slides.c.id == case.loose_slide_id)
         .values(
-            restricted_images=[RestrictedImage.LABEL.value],
             width=4096,
             height=2048,
             layer_groups={
@@ -600,12 +598,6 @@ async def seed_cases(connection: AsyncConnection, seeded: Seeded) -> None:
     )
     seeded.markers.add(f"Layer {seeded.tenant_id}")
     async with httpx2.AsyncClient(timeout=30) as http:
-        await put_restricted_images(
-            ObjectStore(TEST_STORAGE, http),
-            seeded.tenant_id,
-            case.loose_slide_id,
-            {RestrictedImage.LABEL: stand_in_images(str(seeded.tenant_id))[RestrictedImage.LABEL]},
-        )
         crop_marker = f"crop-{uuid.uuid4()}"
         seeded.markers.add(crop_marker)
         await ObjectStore(TEST_STORAGE, http).put_object(
@@ -2058,9 +2050,6 @@ GET_ROUTES = {
         Exposure.TENANT,
         lambda a: f"/api/projects/{a.ids['project']}/source-files?address={source_address(a)}",
         linked=True,
-    ),
-    "getRestrictedImage": Route(
-        Exposure.TENANT, lambda a: f"/api/slides/{a.ids['slide']}/restricted-images/label"
     ),
     "getTileAccess": Route(Exposure.TENANT, lambda a: f"/api/slides/{a.ids['slide']}/tile-access"),
     "getSlideTissue": Route(Exposure.TENANT, lambda a: f"/api/slides/{a.ids['slide']}/tissue"),

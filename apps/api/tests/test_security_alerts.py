@@ -118,7 +118,7 @@ def test_ordinary_workspace_activity_raises_no_security_alert(api: ApiAs, databa
     workspace = make_workspace(database, {"owner": Role.RESEARCHER}, admins={"owner"})
     give_security_contact(database, workspace.tenant_id)
     owner = api(workspace.people["owner"])
-    project = owner.post("/api/projects", json={"name": "Watch", "privacy_mode": "clinical"})
+    project = owner.post("/api/projects", json={"name": "Watch"})
     assert project.status_code == 201, project.text
     case = owner.post(
         "/api/cases",
