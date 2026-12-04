@@ -254,7 +254,7 @@ function JobWindowBody({
       ) : null}
       {numbers ? (
         <Zone title={t`What the run kept and what it cost`} sub={keptSub}>
-          <ul className="m-0 list-none space-y-1 p-0 text-sm" data-testid="run-numbers">
+          <ul className="m-0 list-none space-y-1 p-0 text-body" data-testid="run-numbers">
             {keptLines.map((line) => (
               <li key={line}>{line}</li>
             ))}
