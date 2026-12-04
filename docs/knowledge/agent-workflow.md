@@ -81,6 +81,8 @@ AGY_PROMPT_EOF
 
 Keep the first line of the prompt, because without it Carbon answers plan mode with a plan and a request for approval. Use `gemini-4-carbon-medium` for a narrower question. In Claude Code the `agy` subagent runs the same steps and checks the quota itself. Carbon's answer is advice, not a decision. When it changes what you do, say so in the task's log line.
 
+Google's Antigravity terms allow only the official `agy` command, run headless or called as a tool. Never reuse its sign-in token, never put it behind an API for another tool, and read the quota only with `agy usage`. Run one agy task at a time, because one user running several agents through agy was suspended in November 2026. Stop and tell the owner if agy ever shows a terms or account warning.
+
 ## Plan usage limits
 
 The owner's Claude plan is Pro since 2026-11-30, with a 5-hour and a weekly limit, and one turn with a large context can use about half a percent of the 5-hour limit. `scripts/guard_usage.py` runs as a hook in this project after every prompt and tool call and reads `~/.claude/usage/latest.json`.
