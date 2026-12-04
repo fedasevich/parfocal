@@ -28,7 +28,7 @@ test("Clear, two ticked loose slides and Send create a task with exactly those t
   await expect(slides.getByText("No slides picked yet.")).toBeVisible();
 
   await slides.getByRole("button", { name: "Show the slides of Outside any folder" }).click();
-  const rows = slides.getByTestId("slides-of-loose");
+  const rows = slides.getByTestId("slides-of-outside");
   const boxes = rows.getByRole("checkbox");
   expect(await boxes.count()).toBeGreaterThanOrEqual(3);
   const loose = rows.locator("[data-slide-id]");

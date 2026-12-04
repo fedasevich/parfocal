@@ -64,7 +64,7 @@ test("a slide with no task opens in Annotate with the full rail when the address
 
 test("an annotate task opens in Annotate", async ({ page }) => {
   await openSlide(page, `?task=${annotateTask}`);
-  await expect(page.getByTestId("case-header")).toContainText("Certainty re-read · CAMELYON v1.0");
+  await expect(page.getByTestId("slide-header")).toContainText("Certainty re-read · CAMELYON v1.0");
   await expect(stage(page)).toHaveAttribute("data-workspace", "annotate");
   await expect(page.getByTestId("mode-switch")).toHaveCount(0);
 });

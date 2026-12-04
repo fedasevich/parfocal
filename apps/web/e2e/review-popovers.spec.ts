@@ -1,7 +1,9 @@
 import { expect, type Page, test } from "./a11y.ts";
 
+const p07 = "00000000-0000-4000-8003-000000000007";
 const rt14 = "00000000-0000-4000-8007-000000000014";
 const a1 = "00000000-0000-4000-8005-000000000001";
+const tumor044 = "00000000-0000-4000-8005-000000000005";
 
 async function fullViewerUrl(page: Page) {
   await page.goto("/prototype");
@@ -25,7 +27,7 @@ test("the progress ring in the guided top bar opens the review progress popover"
   await expect(page.getByText("50 sampled cells").first()).toBeVisible();
 });
 
-test("the full viewer ring shows Next slide and the slide chip lists the case", async ({
+test("the full viewer ring shows Next slide and the slide chip lists the folder", async ({
   page,
 }) => {
   test.setTimeout(90_000);
@@ -37,12 +39,30 @@ test("the full viewer ring shows Next slide and the slide chip lists the case", 
   await expect(page).not.toHaveURL(new RegExp(`slides/${a1}`));
   await page.goto(firstSlide);
   await page.getByRole("button", { name: /^A1/ }).first().click();
-  const slides = page.getByRole("dialog", { name: "Slides in this case and task" });
-  await expect(slides).toContainText("Slides in this case");
-  await expect(slides.getByRole("button", { name: "Open the case" })).toBeVisible();
+  const slides = page.getByRole("dialog", { name: "Slides in this folder and task" });
+  await expect(slides).toContainText("Folder S26-04812");
+  await expect(slides).toContainText("Slides in this folder");
+  await expect(slides.getByRole("button", { name: "Open the folder" })).toBeVisible();
   await expect(slides.getByRole("button", { name: /Add slides/ })).toBeVisible();
-  await slides.getByRole("button", { name: "Open the case" }).click();
+  await slides.getByRole("button", { name: "Open the folder" }).click();
   await expect(page).toHaveURL(/\/projects\/[^/]+$/);
+});
+
+test("the full viewer slide chip names a slide outside any folder", async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto(`/projects/${p07}/slides/${tumor044}?task=${rt14}&scene=objects`);
+  await page
+    .getByRole("button", { name: /^tumor_044/ })
+    .first()
+    .click();
+  const slides = page.getByRole("dialog", { name: "Slides in this folder and task" });
+  await expect(slides).toContainText("Outside any folder");
+  await expect(slides).toContainText("Slides in this task");
+  await expect(slides.getByRole("button", { name: "Open the project" })).toBeVisible();
+  await expect(slides.getByRole("button", { name: /Add slides/ })).toHaveAttribute(
+    "title",
+    "Add slides to this project",
+  );
 });
 
 test("the More menu in the annotate top bar opens settings from an item", async ({ page }) => {
@@ -68,7 +88,7 @@ test("the adjudicator's slide chip lists the slides queued for them", async ({ p
 
 async function openSlidesPopover(page: Page) {
   await page.getByRole("button", { name: /^A1/ }).first().click();
-  return page.getByRole("dialog", { name: "Slides in this case and task" });
+  return page.getByRole("dialog", { name: "Slides in this folder and task" });
 }
 
 test("the slides popover shows block, status and the compare buttons, and picking a row switches slides", async ({
@@ -88,7 +108,7 @@ test("the slides popover shows block, status and the compare buttons, and pickin
 
 const slideOf = (url: string) => /slides\/([^/?]+)/.exec(url)?.[1] ?? "";
 
-test("Q and E step through the slides of the case", async ({ page }) => {
+test("Q and E step through the slides of the folder", async ({ page }) => {
   test.setTimeout(90_000);
   await page.goto(await fullViewerUrl(page));
   await expect(page.getByTestId("full-viewer")).toBeVisible();
@@ -155,18 +175,18 @@ test("the pinned slide strip is off until the setting turns it on", async ({ pag
   const url = await fullViewerUrl(page);
   await page.goto(url);
   await expect(page.getByTestId("full-viewer")).toBeVisible();
-  await expect(page.getByRole("navigation", { name: "Slides of this case" })).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: "Slides of this folder" })).toHaveCount(0);
   await page.goto("/settings/layout");
   await togglePinnedStrip(page);
   await page.goto(url);
-  const strip = page.getByRole("navigation", { name: "Slides of this case" });
+  const strip = page.getByRole("navigation", { name: "Slides of this folder" });
   await expect(strip).toBeVisible();
   await strip.getByRole("button").nth(1).click();
   await expect.poll(() => slideOf(page.url())).not.toBe(a1);
   await page.goto("/settings/layout");
   await togglePinnedStrip(page);
   await page.goto(url);
-  await expect(page.getByRole("navigation", { name: "Slides of this case" })).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: "Slides of this folder" })).toHaveCount(0);
 });
 
 test("Side by side opens the chosen slide on the right and Compare slides opens its picker", async ({

@@ -6,7 +6,7 @@ const p03 = "00000000-0000-4000-8003-000000000003";
 test("a slide opens while the URL and telemetry hold only ids", async ({ page, telemetry }) => {
   await page.goto(`/projects/${p03}?tab=slides`);
   await page.getByTestId("slide-row").first().click();
-  await expect(page.getByTestId("case-header")).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByTestId("slide-header")).toBeVisible({ timeout: 15_000 });
   const path = new URL(page.url()).pathname;
   expect(path).toMatch(/^\/projects\/[0-9a-f-]{36}\/slides\/[\w-]+(?:\/[\w-]+)?$/u);
   expect(seededNamesIn(path)).toEqual([]);

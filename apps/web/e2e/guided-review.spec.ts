@@ -212,7 +212,7 @@ test("the next slide card opens on fake data", async ({ page }) => {
   await page.goto(`/tasks/${rt14}/submitted?slide=${a1}`);
   const card = page.getByRole("dialog", { name: "Slide 8 submitted" });
   await expect(card).toContainText("You and Simona Marková agree on 51 of 55 objects.");
-  await expect(card).toContainText("A2 · H&E · case S26-04812");
+  await expect(card).toContainText("A2 · H&E · folder S26-04812");
   await card.getByRole("button", { name: "Take a break" }).click();
   await expect(page).toHaveURL(/\/my-work/);
 });

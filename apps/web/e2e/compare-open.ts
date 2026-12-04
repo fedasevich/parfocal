@@ -7,7 +7,7 @@ export async function openCompare(page: Page) {
     .getByRole("link", { name: "Full viewer · Objects tab", exact: true });
   await page.goto((await link.getAttribute("href")) ?? "");
   await page.getByRole("button", { name: /^A1/ }).first().click();
-  const slides = page.getByRole("dialog", { name: "Slides in this case and task" });
+  const slides = page.getByRole("dialog", { name: "Slides in this folder and task" });
   await slides
     .getByRole("button", { name: /Side by side with/ })
     .first()

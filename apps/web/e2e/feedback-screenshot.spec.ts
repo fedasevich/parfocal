@@ -102,9 +102,9 @@ test("the feedback screenshot is blurred over the slide and the case header befo
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto(`/projects/${p03}?tab=slides`);
   await page.getByTestId("slide-row").first().click();
-  await expect(page.getByTestId("case-header")).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByTestId("slide-header")).toBeVisible({ timeout: 15_000 });
   await expect(page.locator("canvas").first()).toBeVisible({ timeout: 15_000 });
-  const areas = [await boxOf(page, "[data-testid='case-header']"), await boxOf(page, "canvas")];
+  const areas = [await boxOf(page, "[data-testid='slide-header']"), await boxOf(page, "canvas")];
 
   await openFeedbackFromPalette(page);
   const dialog = page.getByRole("dialog", { name: "Send feedback" });

@@ -70,7 +70,7 @@ for (const size of sizes) {
       await page.goto(`/projects/${p07}/slides/${a1}?task=${rt14}&as=DH`);
       await ready(page);
       await page.getByTestId("live-top-bar").getByTestId("slide-picker").click();
-      const popover = page.getByRole("dialog", { name: "Slides in this case and task" });
+      const popover = page.getByRole("dialog", { name: "Slides in this folder and task" });
       await expect(popover).toBeVisible();
       await page.waitForTimeout(600);
       const edge = (await popover.boundingBox()) ?? { x: 0, y: 0, width: 0, height: 0 };

@@ -22,7 +22,7 @@ test("every control in the slide top bar is reachable and works from the keyboar
   const picker = bar.getByRole("button", { name: /^A1/ }).first();
   await picker.focus();
   await page.keyboard.press("Enter");
-  const slides = page.getByRole("dialog", { name: "Slides in this case and task" });
+  const slides = page.getByRole("dialog", { name: "Slides in this folder and task" });
   await expect(slides).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(slides).toBeHidden();

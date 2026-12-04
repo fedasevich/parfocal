@@ -98,7 +98,7 @@ for (const width of widths) {
       expect(box?.width ?? 0).toBeGreaterThan(90);
 
       await picker.click();
-      const popover = page.getByRole("dialog", { name: "Slides in this case and task" });
+      const popover = page.getByRole("dialog", { name: "Slides in this folder and task" });
       await expect(popover).toBeVisible();
       const frame = await popover.boundingBox();
       expect(frame?.x ?? -1).toBeGreaterThanOrEqual(0);
