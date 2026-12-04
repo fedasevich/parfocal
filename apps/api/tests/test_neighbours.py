@@ -48,6 +48,10 @@ def test_a_task_steps_through_my_slides_and_skips_submitted_ones(api: ApiAs, dat
         4,
         False,
     )
+    body = neighbours(api, s, "first", s.slides[0], **in_task).json()
+    assert body["current"]["folder_name"] is None
+    assert body["next"]["folder_name"].startswith("S26-")
+    assert "case_label" not in body["current"]
     every = {**in_task, "skip_submitted": "false"}
     assert around(neighbours(api, s, "first", s.slides[1], **every))[:3] == (
         "loose-0",

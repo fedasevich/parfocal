@@ -4799,7 +4799,7 @@ export interface NamedAuditEvent {
 export interface SlideRef {
   id: string;
   label: string;
-  case_label: string | null;
+  folder_name: string | null;
 }
 
 export interface Neighbours {
@@ -6320,7 +6320,7 @@ export const ReviewObjectsOrder = {
 
 export interface SlideFacts {
   label: string;
-  case_label: string | null;
+  folder_name: string | null;
   stain: string;
   width: number | null;
   height: number | null;

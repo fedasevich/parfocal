@@ -7019,7 +7019,7 @@ export const getListReviewObjectsResponseMock = (
   slide_id: faker.string.uuid(),
   slide: {
     label: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    case_label: faker.helpers.arrayElement([
+    folder_name: faker.helpers.arrayElement([
       faker.string.alpha({ length: { min: 10, max: 20 } }),
       null,
     ]),
@@ -8323,7 +8323,7 @@ export const getGetSlideNeighboursResponseMock = (
   current: {
     id: faker.string.uuid(),
     label: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    case_label: faker.helpers.arrayElement([
+    folder_name: faker.helpers.arrayElement([
       faker.string.alpha({ length: { min: 10, max: 20 } }),
       null,
     ]),
@@ -8332,7 +8332,7 @@ export const getGetSlideNeighboursResponseMock = (
     {
       id: faker.string.uuid(),
       label: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      case_label: faker.helpers.arrayElement([
+      folder_name: faker.helpers.arrayElement([
         faker.string.alpha({ length: { min: 10, max: 20 } }),
         null,
       ]),
@@ -8343,7 +8343,7 @@ export const getGetSlideNeighboursResponseMock = (
     {
       id: faker.string.uuid(),
       label: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      case_label: faker.helpers.arrayElement([
+      folder_name: faker.helpers.arrayElement([
         faker.string.alpha({ length: { min: 10, max: 20 } }),
         null,
       ]),

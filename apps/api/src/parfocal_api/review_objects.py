@@ -47,7 +47,7 @@ type SettingValue = str | float | bool
 
 class SlideFacts(BaseModel):
     label: str
-    case_label: str | None
+    folder_name: str | None
     stain: str
     width: int | None
     height: int | None
@@ -274,7 +274,7 @@ async def slide_facts(connection: AsyncConnection, slide_id: uuid.UUID) -> Slide
                 slides.c.stain,
                 slides.c.width,
                 slides.c.height,
-                folders.c.name.label("case_label"),
+                folders.c.name.label("folder_name"),
             )
             .select_from(slides)
             .outerjoin(folders, folders.c.id == slides.c.folder_id)
@@ -283,7 +283,7 @@ async def slide_facts(connection: AsyncConnection, slide_id: uuid.UUID) -> Slide
     ).one()
     return SlideFacts(
         label=row.label,
-        case_label=row.case_label,
+        folder_name=row.folder_name,
         stain=row.stain,
         width=row.width if row.width and row.width > 0 else None,
         height=row.height if row.height and row.height > 0 else None,

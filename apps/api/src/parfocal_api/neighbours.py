@@ -34,7 +34,7 @@ class ListKind(StrEnum):
 class SlideRef(BaseModel):
     id: uuid.UUID
     label: str
-    case_label: str | None
+    folder_name: str | None
 
 
 class Neighbours(BaseModel):
@@ -142,11 +142,13 @@ async def readable_ids(
 
 async def refs(connection: AsyncConnection, ids: list[uuid.UUID]) -> dict[uuid.UUID, SlideRef]:
     rows = await connection.execute(
-        select(slides.c.id, slides.c.label, folders.c.name.label("case_label"))
+        select(slides.c.id, slides.c.label, folders.c.name.label("folder_name"))
         .outerjoin(folders, folders.c.id == slides.c.folder_id)
         .where(slides.c.id.in_(ids))
     )
-    return {row.id: SlideRef(id=row.id, label=row.label, case_label=row.case_label) for row in rows}
+    return {
+        row.id: SlideRef(id=row.id, label=row.label, folder_name=row.folder_name) for row in rows
+    }
 
 
 @router.get("", operation_id="getSlideNeighbours", **require(Permission.SEE_SLIDES))
