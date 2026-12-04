@@ -40,11 +40,13 @@ test("reviewing a slide and signing it out sends slide, area and cell times", as
   await expect.poll(async () => named(await logged(page), "cell_review_timed").length).toBe(1);
 
   await page.goto(`/tasks/${rt14}/guided?slide=${a1}&scene=required`);
-  await page
+  const dialog = page.getByTestId("submit-dialog");
+  await expect(dialog).toBeVisible();
+  await dialog
     .getByRole("radiogroup", { name: "Is the AI result acceptable for this slide?" })
     .getByRole("radio", { name: "4" })
     .click();
-  await page.getByRole("button", { name: /Submit and open slide 9/ }).click();
+  await dialog.getByTestId("dialog-submit").click();
   await expect(page).toHaveURL(/\/submitted\?/);
   await expect.poll(() => recordedKinds(page)).toContain("review");
 
@@ -89,7 +91,8 @@ test("the full viewer samples how much of the screen its chrome covers", async (
 test("nothing is recorded or sent after the person opts out", async ({ page }) => {
   await allowAnalytics(page);
   await page.goto(`/tasks/${rt14}/guided?slide=${a1}&scene=required`);
-  await expect(page.getByRole("radiogroup", { name: "How to review" })).toBeVisible();
+  const dialog = page.getByTestId("submit-dialog");
+  await expect(dialog).toBeVisible();
   await page.evaluate(() => {
     window.localStorage.setItem(
       "parfocal.device-settings",
@@ -97,11 +100,11 @@ test("nothing is recorded or sent after the person opts out", async ({ page }) =
     );
     window.localStorage.removeItem("parfocal.event-log");
   });
-  await page
+  await dialog
     .getByRole("radiogroup", { name: "Is the AI result acceptable for this slide?" })
     .getByRole("radio", { name: "4" })
     .click();
-  await page.getByRole("button", { name: /Submit and open slide 9/ }).click();
+  await dialog.getByTestId("dialog-submit").click();
   await expect(page).toHaveURL(/\/submitted\?/);
   expect(await logged(page)).toEqual([]);
   expect(

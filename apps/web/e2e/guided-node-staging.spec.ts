@@ -40,8 +40,10 @@ test("a sentinel task takes all three area calls, hands the category over and li
   await page.getByRole("button", { name: "Agree with the rest" }).click();
   await page.getByRole("button", { name: /^Agree with 6/ }).click();
   await page.getByRole("button", { name: "Submit", exact: true }).click();
-  await expect(page.getByText("Slide 8 is done")).toBeVisible();
-  const unsure = page.locator("[data-slot=unsure-list]");
+  const dialog = page.getByTestId("submit-dialog");
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByText("Submit slide 8")).toBeVisible();
+  const unsure = dialog.locator("[data-slot=unsure-list]");
   await expect(unsure).toContainText("Still not sure");
   await expect(unsure.getByRole("listitem")).toHaveText([
     /^T4 is not sure\. The researcher sees it\./,
