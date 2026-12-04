@@ -9,15 +9,15 @@ const templateLine = (page: Page) => page.locator('[data-slot="template-line"]')
 
 test.use({ viewport: { width: 1280, height: 900 } });
 
-test("each of the four tabs shows its own count", async ({ page }) => {
+test("each of the three tabs shows its own count", async ({ page }) => {
   await open(page, "sentinel-node");
   await expect(count(page, "Objects")).toHaveText("4");
   await expect(count(page, "Display")).toHaveText("3");
   await expect(count(page, "Comments")).toHaveText("2");
-  await expect(count(page, "Opinion")).toHaveText("2");
+  await expect(tab(page, "Opinion")).toHaveCount(0);
 });
 
-test("the four tabs fit the panel at its default width", async ({ page }) => {
+test("the three tabs fit the panel at its default width", async ({ page }) => {
   await open(page, "sentinel-node");
   const list = page.locator('[data-slot="tabs-list"]');
   const scrolls = await list.evaluate((node) => node.scrollWidth > node.clientWidth);
@@ -60,18 +60,7 @@ test("the Comments tab lists the open threads by anchor and keeps resolved ones 
   await expect(page.getByText("Check the scanner artefact")).toHaveCount(0);
 });
 
-test("the Opinion tab holds the form and its answers", async ({ page }) => {
-  await open(page, "sentinel-node");
-  await tab(page, "Opinion").click();
-  const card = page.locator('[data-slot="slide-done-card"]');
-  await expect(card).toContainText("2 left on slide 8");
-  await expect(card).toContainText("How sure are you of the overall call?");
-  await expect(card).toContainText("Would you send this slide for a second read?");
-});
-
-test("the counts follow a decision, a new result set, a resolved thread and an answer", async ({
-  page,
-}) => {
+test("the counts follow a decision, a new result set and a resolved thread", async ({ page }) => {
   await open(page, "sentinel-node");
   await page.getByRole("button", { name: "Remove the last object" }).click();
   await expect(count(page, "Objects")).toHaveText("3");
@@ -79,11 +68,6 @@ test("the counts follow a decision, a new result set, a resolved thread and an a
   await expect(count(page, "Display")).toHaveText("4");
   await page.getByRole("button", { name: "Resolve the first thread" }).click();
   await expect(count(page, "Comments")).toHaveText("1");
-  await tab(page, "Opinion").click();
-  await page.getByRole("radio", { name: "Yes" }).click();
-  await expect(count(page, "Opinion")).toHaveText("1");
-  await page.getByRole("radio", { name: "4" }).click();
-  await expect(count(page, "Opinion")).toHaveCount(0);
 });
 
 test("the sentinel node template names itself and shows the staging cards", async ({ page }) => {
@@ -101,8 +85,9 @@ test("a project without a template says so and shows no staging", async ({ page 
   await expect(templateLine(page)).toHaveText("No analysis template");
   await expect(staging(page)).toHaveCount(0);
   await expect(page.locator('[data-slot="staging-hero"]')).toHaveCount(0);
-  for (const name of ["Objects", "Display", "Comments", "Opinion"])
+  for (const name of ["Objects", "Display", "Comments"])
     await expect(tab(page, name)).toBeVisible();
+  await expect(tab(page, "Opinion")).toHaveCount(0);
 });
 
 test("the cell review template names itself and shows no staging", async ({ page }) => {
