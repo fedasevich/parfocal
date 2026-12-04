@@ -6348,7 +6348,7 @@ Since [ADR 0450](adr/0450-cases-become-plain-folders-and-everything-clinical-is-
   Depends on ADAPT-018 (patient details leave the screens).
   Size: M.
 
-- [ ] ADAPT-021 · Emergency access is removed from the API
+- [x] ADAPT-021 · Emergency access is removed from the API
   Delete `emergency.py` and `requestEmergencyAccess`, the `emergency=True` argument of `require` on every read route (about 100), `Grant.EMERGENCY` and `may_ask_for_emergency_access` in `permissions.py`, the permission `emergency-access`, the 403 `emergency-access-needed` branch of `project_access.py` (a person outside a project gets 404), `session_policies.emergency_hours` with `SessionPolicy.emergency_hours`, and the notification kind `emergency-access` from the catalogue, the mandatory kinds, `BREAKS_MUTES` and the `kind` checks on `notifications` and `notification_preferences`. One revision drops `emergency_grants` and `emergency_hours`, deletes stored `emergency-access` notifications and preferences, rewrites the two checks and joins the approved list. The audit action `project.emergency-access` moves to `legacy_names.py`. Delete `test_emergency_access.py` and the emergency rows of `test_permissions.py`, `test_project_roles.py` and the notification tests. Mark ADR 0066 (emergency access per clinical project) superseded.
   Done when the OpenAPI file holds no `x-permission-emergency` mark and no emergency schema, an API test shows a researcher and an admin outside a project getting 404 on its reads, the permission matrix test and the generated `docs/reference/permissions.md` have no emergency grant, and `test_migrations.py` and the isolation suites pass.
   Depends on ADAPT-019 (patients are removed from the API), ADAPT-020 (the privacy mode leaves the screens).
