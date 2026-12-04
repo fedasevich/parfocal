@@ -440,7 +440,6 @@ export function createInbox() {
           project_id: projectByCode("P07").id,
           task_id: item.kind === "task-signed-off" ? taskIdOf("RT-09") : taskIdOf("RT-14"),
         }),
-    case_id: null,
     muted: false,
     read: read.has(item.id),
     read_at: read.has(item.id) ? item.createdAt : null,

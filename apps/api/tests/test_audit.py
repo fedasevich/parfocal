@@ -224,9 +224,9 @@ def test_the_export_lists_a_case_history_in_order(api: ApiAs, database: str) -> 
     case_id, other_case = uuid.uuid4(), uuid.uuid4()
     scope = DatabaseScope(tenant_id=uuid.UUID(tenant_id))
     steps = [
-        (case_id, AuditAction.CASE_OPENED),
-        (other_case, AuditAction.CASE_OPENED),
         (case_id, AuditAction.CASE_CREATED),
+        (other_case, AuditAction.CASE_CREATED),
+        (case_id, AuditAction.CASE_SLIDE_MOVED),
         (case_id, AuditAction.CASE_SLIDES_REORDERED),
     ]
 
@@ -244,8 +244,8 @@ def test_the_export_lists_a_case_history_in_order(api: ApiAs, database: str) -> 
     asyncio.run(in_scope(database, scope, write))
     history = trail(api, admin, target_type="case", target_id=str(case_id))
     assert [event.action for event in history] == [
-        AuditAction.CASE_OPENED,
         AuditAction.CASE_CREATED,
+        AuditAction.CASE_SLIDE_MOVED,
         AuditAction.CASE_SLIDES_REORDERED,
     ]
     assert {event.target_id for event in history} == {case_id}
@@ -369,7 +369,7 @@ def test_service_accounts_are_named_by_their_account_id(api: ApiAs, database: st
         await record(
             connection,
             actor_of(service),
-            AuditAction.CASE_OPENED,
+            AuditAction.CASE_CREATED,
             AuditTarget.CASE,
             uuid.uuid4(),
             tenant_id=uuid.UUID(tenant_id),

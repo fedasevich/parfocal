@@ -74,7 +74,6 @@ export const toProjectSlides = (projectId: string): ProjectSlide[] =>
               : {
                   id: taskCaseId(slide.caseLabel) ?? "",
                   label: slide.caseLabel,
-                  specimen: slide.specimen ?? "",
                 },
           result_set_ids: slide.sets.map(resultSetIdOf),
           drawn_count: slide.drawn ?? 0,

@@ -45,7 +45,6 @@ from parfocal_api.tables import (
     api_tokens,
     audit_events,
     audit_people,
-    case_requests,
     class_mappings,
     dataset_versions,
     disagreement_decisions,
@@ -282,10 +281,7 @@ CASE_TABLES = {
     "project_classes",
     "class_mappings",
     "tenant_keys",
-    "specimens",
-    "blocks",
     "slides",
-    "case_requests",
 }
 AUTH_TABLES = {
     "platform_operators",
@@ -544,14 +540,6 @@ async def seed_cases(connection: AsyncConnection, seeded: Seeded) -> None:
     )
     assert isinstance(notification_id, uuid.UUID)
     seeded.ids["notification"] = notification_id
-    await connection.execute(
-        insert(case_requests).values(
-            tenant_id=seeded.tenant_id,
-            user_id=seeded.ids["user"],
-            request_key="isolation",
-            case_id=case.case_id,
-        )
-    )
     seeded.markers.update({case.label, str(case.case_id), str(case.project_id)})
     annotation_id = await connection.scalar(
         insert(annotations)
@@ -2829,7 +2817,6 @@ CHANGED_IN_A_COPY = {
     "evaluation_versions": {"number": "number + 1000"},
     "job_steps": {"ordinal": "ordinal + 1000"},
     "painted_map_versions": {"version": "version + 1000"},
-    "specimens": {"letter": "'ZZ'"},
     "study_template_versions": {"version": "version + 1000"},
     "uploads": {"object_key": "object_key || '.probe'"},
 }
@@ -3082,7 +3069,7 @@ def test_a_row_cannot_name_a_parent_pair_in_another_workspace(
     scope = DatabaseScope(tenant_id=b.tenant_id, user_id=b.ids["user"])
     assert asyncio.run(seen_as_the_app(owner, scope, a.tenant_id)) == ("parfocal_app", 0)
     keys = composite_keys(owner)
-    assert len(keys) == 48
+    assert len(keys) == 46
     accepted: list[str] = []
     for key in keys:
         refusal = asyncio.run(

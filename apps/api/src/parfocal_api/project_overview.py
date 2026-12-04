@@ -40,7 +40,6 @@ from parfocal_api.tables import (
     result_sets,
     review_tasks,
     slides,
-    specimens,
     uploads,
 )
 from parfocal_api.uploads import Settings
@@ -55,7 +54,6 @@ NEEDS_REVIEW = {State.IMPORTED, State.READY, State.ASSIGNED, State.IN_REVIEW}
 
 class CaseGroup(BaseModel):
     label: str
-    specimen: str
     slide_count: int = Field(ge=0)
 
 
@@ -98,7 +96,6 @@ class ProjectOverview(BaseModel):
 class SlideCase(BaseModel):
     id: uuid.UUID
     label: str
-    specimen: str
 
 
 class ProjectSlide(BaseModel):
@@ -197,19 +194,6 @@ def live_sets(project_id: uuid.UUID) -> Any:
     )
 
 
-async def first_specimens(connection: AsyncConnection, project_id: uuid.UUID) -> dict[Any, str]:
-    rows = await connection.execute(
-        select(cases.c.id, specimens.c.type)
-        .join(specimens, specimens.c.case_id == cases.c.id)
-        .where(cases.c.project_id == project_id, cases.c.deleted_at.is_(None))
-        .order_by(cases.c.id, specimens.c.letter)
-    )
-    found: dict[Any, str] = {}
-    for row in rows:
-        found.setdefault(row.id, row.type or "")
-    return found
-
-
 async def slide_states(connection: AsyncConnection, project_id: uuid.UUID) -> list[State]:
     rows = (
         await connection.execute(
@@ -296,7 +280,6 @@ async def get_project_overview(
     used_bytes = await connection.scalar(
         select(func.coalesce(func.sum(slides.c.file_bytes), 0)).where(live_slides(project_id))
     )
-    specimen_of = await first_specimens(connection, project_id)
     groups = await connection.execute(
         select(cases.c.id, cases.c.label, func.count(slides.c.id).label("slide_count"))
         .outerjoin(slides, and_(slides.c.case_id == cases.c.id, slides.c.deleted_at.is_(None)))
@@ -321,12 +304,7 @@ async def get_project_overview(
         reviewed_slides=reviewed,
         needs_review=sum(1 for state in states if state in NEEDS_REVIEW),
         no_results=sum(1 for state in states if state is State.UPLOADED),
-        case_groups=[
-            CaseGroup(
-                label=row.label, specimen=specimen_of.get(row.id, ""), slide_count=row.slide_count
-            )
-            for row in groups
-        ],
+        case_groups=[CaseGroup(label=row.label, slide_count=row.slide_count) for row in groups],
         slide_files=[
             SlideFile(
                 slide_id=row.id,
@@ -354,7 +332,6 @@ async def list_project_slides(
     project_id: uuid.UUID, principal: CurrentPrincipal, connection: TenantConnection
 ) -> list[ProjectSlide]:
     await visible(connection, principal, project_id)
-    specimen_of = await first_specimens(connection, project_id)
     rows = (
         await connection.execute(
             select(
@@ -392,13 +369,7 @@ async def list_project_slides(
             id=row.id,
             label=row.label,
             stain=row.stain,
-            case=(
-                None
-                if row.case_id is None
-                else SlideCase(
-                    id=row.case_id, label=row.case_label, specimen=specimen_of.get(row.case_id, "")
-                )
-            ),
+            case=(None if row.case_id is None else SlideCase(id=row.case_id, label=row.case_label)),
             result_set_ids=[] if row.hidden else sets.get(row.id, []),
             drawn_count=drawn.get(row.id, 0),
             width=row.width,

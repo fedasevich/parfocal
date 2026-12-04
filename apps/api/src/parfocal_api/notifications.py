@@ -45,13 +45,11 @@ MANDATORY: frozenset[NotificationKind] = frozenset()
 class Context:
     project_id: uuid.UUID | None = None
     task_id: uuid.UUID | None = None
-    case_id: uuid.UUID | None = None
 
     def subjects(self) -> list[tuple[MuteSubject, uuid.UUID]]:
         pairs = [
             (MuteSubject.PROJECT, self.project_id),
             (MuteSubject.TASK, self.task_id),
-            (MuteSubject.CASE, self.case_id),
         ]
         return [(subject, value) for subject, value in pairs if value is not None]
 
@@ -137,14 +135,12 @@ async def context_of(
             )
             return Context(project_id, target_id) if project_id else Context()
         case TargetKind.SLIDE | TargetKind.DECISION:
-            row = (
-                await connection.execute(
-                    select(slides.c.project_id, slides.c.case_id).where(slides.c.id == target_id)
-                )
-            ).one_or_none()
-            if row is None:
+            project_id = await connection.scalar(
+                select(slides.c.project_id).where(slides.c.id == target_id)
+            )
+            if project_id is None:
                 return Context()
-            return Context(row.project_id, uuid_or_none(payload.get("task_id")), row.case_id)
+            return Context(project_id, uuid_or_none(payload.get("task_id")))
         case TargetKind.JOB:
             return Context(
                 await connection.scalar(select(jobs.c.project_id).where(jobs.c.id == target_id))
@@ -160,12 +156,10 @@ async def context_of(
         case TargetKind.THREAD:
             row = (
                 await connection.execute(
-                    select(threads.c.project_id, threads.c.task_id, slides.c.case_id)
-                    .join(slides, slides.c.id == threads.c.slide_id)
-                    .where(threads.c.id == target_id)
+                    select(threads.c.project_id, threads.c.task_id).where(threads.c.id == target_id)
                 )
             ).one_or_none()
-            return Context(row.project_id, row.task_id, row.case_id) if row else Context()
+            return Context(row.project_id, row.task_id) if row else Context()
         case TargetKind.DELIVERY:
             return Context(
                 await connection.scalar(
@@ -230,7 +224,6 @@ async def notify(
             "muted": person in silenced,
             "project_id": context.project_id,
             "task_id": context.task_id,
-            "case_id": context.case_id,
         }
         for person, channels in routed.items()
         if channels.in_app or channels.email or channels.realtime

@@ -5,13 +5,13 @@ from dataclasses import dataclass
 from types import SimpleNamespace
 from typing import Any, cast
 
-from fastapi import BackgroundTasks, Response
+from fastapi import BackgroundTasks
 from sqlalchemy import func, insert, select, update
 from sqlalchemy.dialects.postgresql import insert as upsert
 from sqlalchemy.ext.asyncio import AsyncConnection
 from starlette.requests import Request
 
-from parfocal_api.case_creation import BlockDraft, CaseDraft, SpecimenDraft, create_case
+from parfocal_api.case_creation import CaseDraft, create_case
 from parfocal_api.decision_styles import DecisionSettings
 from parfocal_api.principals import MemberPrincipal
 from parfocal_api.realtime import NoRealtime
@@ -54,7 +54,6 @@ MOVE_REASON = "Seeded into the showcase case"
 THREAD_TITLE = "Margin on the first block"
 THREAD_BODY = "Is the tumour border here clear enough to measure?"
 THREAD_REPLY = "Yes, measure from the inked edge."
-SPECIMEN = "Sentinel lymph nodes, left axilla, excision"
 AGENT_UPLOAD_CASE = DRAFT_CASE
 BROKEN_SLIDE = "Missing file.svs"
 BROKEN_FROM = "CMU-1-Small-Region.svs"
@@ -133,12 +132,7 @@ async def new_case(
     connection: AsyncConnection, creator: MemberPrincipal, project_id: uuid.UUID, label: str
 ) -> uuid.UUID:
     made = await create_case(
-        CaseDraft(
-            project_id=project_id,
-            label=label,
-            specimens=[SpecimenDraft(letter="A", site=SPECIMEN, blocks=[BlockDraft(number=1)])],
-        ),
-        Response(),
+        CaseDraft(project_id=project_id, label=label),
         creator,
         connection,
     )

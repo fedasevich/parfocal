@@ -10,7 +10,6 @@ import pytest
 from db_support import ApiAs
 from synthetic_people import SYNTHETIC_PATIENT_NAMES
 from test_case_creation import create, draft, make_lab
-from test_case_imports import HEADER
 
 from parfocal_common.structured_logging import configure_logging
 
@@ -66,17 +65,6 @@ def test_case_flows_leave_no_seeded_name_in_the_exported_logs(
     assert as_researcher.get(f"/api/cases/{uuid.uuid4()}").status_code == 404
     response = as_researcher.get("/api/search", params={"q": SEEDED[0], "scope": "all"})
     assert response.status_code == 200, response.text
-    rows = [
-        HEADER,
-        "T-1,A1,T-1-1,H&E",
-        "T-2,A1,T-2-1,H&E",
-    ]
-    for dry_run in (True, False):
-        response = as_researcher.post(
-            f"/api/projects/{lab.project}/case-imports",
-            json={"csv": "\n".join(rows) + "\n", "dry_run": dry_run},
-        )
-        assert response.status_code < 500, response.text
     text = exported.read_text(encoding="utf-8")
     routes = {json.loads(line).get("route") for line in text.splitlines()}
     assert {"/api/cases", "/api/cases/{case_id}", "/api/search"} <= routes

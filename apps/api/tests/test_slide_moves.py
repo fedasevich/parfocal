@@ -21,8 +21,8 @@ def add_case(database: str, r: Review, tenant: uuid.UUID, label: str) -> uuid.UU
         str(
             owner(
                 database,
-                "INSERT INTO cases (tenant_id, project_id, label, source) "
-                f"VALUES ('{tenant}', '{r.project}', '{label}', 'manual') RETURNING id",
+                "INSERT INTO cases (tenant_id, project_id, label) "
+                f"VALUES ('{tenant}', '{r.project}', '{label}') RETURNING id",
             )[0][0]
         )
     )
@@ -76,6 +76,7 @@ def test_a_slide_moves_with_its_result_sets_decisions_and_threads(
     )
     assert moved.status_code == 200, moved.text
     body = moved.json()
+    assert "block_cleared" not in body
     assert (body["from_case_id"], body["to_case_id"]) == (str(source), str(target))
     assert body["result_set_ids"] == [str(r.result_set)]
     assert body["task_ids"] == [str(r.task)]
@@ -178,8 +179,8 @@ def test_a_move_needs_a_reason_an_owner_and_another_case_of_the_project(
         str(
             owner(
                 database,
-                "INSERT INTO cases (tenant_id, project_id, label, source) "
-                f"VALUES ('{tenant}', '{elsewhere}', 'Other case', 'manual') RETURNING id",
+                "INSERT INTO cases (tenant_id, project_id, label) "
+                f"VALUES ('{tenant}', '{elsewhere}', 'Other case') RETURNING id",
             )[0][0]
         )
     )

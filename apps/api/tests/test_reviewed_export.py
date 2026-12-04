@@ -87,8 +87,8 @@ def test_a_slide_in_a_folder_exports_paths_that_name_the_folder(api: ApiAs, data
     r = first_reviewed(api, database)
     folder = owner(
         database,
-        "INSERT INTO cases (tenant_id, project_id, label, source) "
-        f"SELECT tenant_id, id, 'Batch 1', 'manual' FROM projects WHERE id = '{r.project}' "
+        "INSERT INTO cases (tenant_id, project_id, label) "
+        f"SELECT tenant_id, id, 'Batch 1' FROM projects WHERE id = '{r.project}' "
         "RETURNING id",
     )[0][0]
     owner(database, f"UPDATE slides SET case_id = '{folder}' WHERE id = '{r.slide}'")

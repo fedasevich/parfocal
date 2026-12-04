@@ -13,7 +13,7 @@ from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import database_scope
 from parfocal_api.problems import BadRequestError, ConflictError, NotFoundError
 from parfocal_api.projects import require_open_project, require_owner
-from parfocal_api.tables import blocks, cases, slides
+from parfocal_api.tables import cases, slides
 
 Stain = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60)]
 SlideLabel = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
@@ -23,8 +23,6 @@ class SlideDetailsChange(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     stain: Stain | None = None
-    block_id: uuid.UUID | None = None
-    level: Annotated[int, Field(ge=1, le=50)] | None = None
     label: SlideLabel | None = None
 
     @field_validator("stain", "label")
@@ -41,11 +39,6 @@ class SlideOrder(BaseModel):
     slide_ids: Annotated[list[uuid.UUID], Field(max_length=500)]
 
 
-class BlockOutsideCaseError(BadRequestError):
-    code = "block-outside-case"
-    title = "The block belongs to another case, or the slide has no case"
-
-
 class SlideLabelTakenError(ConflictError):
     code = "slide-label-taken"
     title = "Another slide in this case already has this label"
@@ -57,20 +50,6 @@ class SlideOutsideCaseError(BadRequestError):
 
 
 router = APIRouter(tags=["slides"])
-
-
-async def require_block_in_case(
-    connection: AsyncConnection, block_id: uuid.UUID, case_id: uuid.UUID | None
-) -> None:
-    if case_id is None:
-        raise BlockOutsideCaseError
-    found = await connection.scalar(
-        select(blocks.c.id).where(
-            blocks.c.id == block_id, blocks.c.case_id == case_id, blocks.c.deleted_at.is_(None)
-        )
-    )
-    if found is None:
-        raise BlockOutsideCaseError
 
 
 async def require_free_label(
@@ -122,8 +101,6 @@ async def change_slide_details(
         await require_free_label(
             connection, slide_id, slide.project_id, slide.case_id, given["label"]
         )
-    if given.get("block_id") is not None:
-        await require_block_in_case(connection, given["block_id"], slide.case_id)
     changed = {name: value for name, value in given.items() if getattr(slide, name) != value}
     if changed:
         await connection.execute(update(slides).where(slides.c.id == slide_id).values(**changed))
@@ -140,10 +117,8 @@ async def change_slide_details(
     return SlideDetail(
         id=row.id,
         label=row.label,
-        block_id=row.block_id,
         barcode=row.barcode,
         stain=row.stain,
-        level=row.level,
     )
 
 

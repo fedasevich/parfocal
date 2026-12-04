@@ -134,7 +134,6 @@ export const toProjectOverview = (idOrCode: string): ProjectOverview => {
       .filter((item) => item.project === project.code)
       .map((item) => ({
         label: item.label,
-        specimen: item.specimen,
         slide_count: Math.max(
           caseSlideCounts[item.label] ?? 0,
           slides.filter((slide) => slide.caseLabel === item.label).length,

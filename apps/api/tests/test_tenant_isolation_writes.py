@@ -295,7 +295,6 @@ def import_source(_: Seeded) -> object:
 WRITE_ROUTES: dict[str, Write] = {
     "reorderCaseSlides": Write(body=lambda a: {"slide_ids": case_slides(a)}),
     "changeSlideDetails": Write(body=constant({"stain": "HE"})),
-    "setCaseRequestedBy": Write(body=constant({"requested_by": "Dr. Fake Requester"})),
     "createAnnotation": Write(body=constant({"kind": "measurement", "geometry": LINE})),
     "createAnnotations": Write(
         body=constant({"annotations": [{"kind": "measurement", "geometry": LINE}]})
@@ -340,7 +339,6 @@ WRITE_ROUTES: dict[str, Write] = {
     "updateProject": Write(body=constant({"name": "Renamed"})),
     "deleteProject": Write(body=constant({"name": "Renamed"}), owner=BAD_REQUEST),
     "archiveProject": Write(),
-    "importCases": Write(body=constant({"csv": "case\nC-1\n", "dry_run": True})),
     "rememberClassMappings": Write(
         body=lambda a: {"mappings": [{"source_name": "Tumour", "class_id": str(a.ids["class"])}]}
     ),

@@ -273,25 +273,6 @@ def test_a_muted_event_is_kept_in_the_inbox_without_a_push_or_an_email(
         send(database, s.tenant_id, [first], kind, "task", task_id)
         assert rows_for(database, first, kind) == [DELIVERED], kind
 
-    assert mute(api, first, "case", s.case).status_code == 200
-    for slide in (s.slides[2], s.slides[0]):
-        send(
-            database,
-            s.tenant_id,
-            [lead, first],
-            NotificationKind.RESULT_SET_ADDED,
-            "slide",
-            slide,
-            {"object_id": "T1"},
-        )
-    in_case = owner(
-        database,
-        "SELECT target_id, muted, realtime FROM notifications "
-        f"WHERE user_id = '{first.user_id}' AND kind = 'result-set-added' ORDER BY muted",
-    )
-    assert in_case == [(s.slides[0], False, True), (s.slides[2], True, False)]
-    assert [row[0] for row in rows_for(database, lead, "result-set-added")] == [False, False]
-
     job = job_in(database, s)
     assert mute(api, lead, "project", s.project).status_code == 200
     send(database, s.tenant_id, [lead], NotificationKind.MODEL_RUN_PAUSED, "job", job)
@@ -357,7 +338,7 @@ def test_muted_rows_stay_out_of_the_main_list_and_the_badge(api: ApiAs, database
     }
 
 
-def test_the_inbox_carries_the_project_task_and_case_of_each_notification(
+def test_the_inbox_carries_the_project_and_task_of_each_notification(
     api: ApiAs, database: str
 ) -> None:
     s = study(database)
@@ -375,13 +356,13 @@ def test_the_inbox_carries_the_project_task_and_case_of_each_notification(
     task_id = uuid.UUID(created["id"])
     send(database, s.tenant_id, [first], NotificationKind.TASK_ASSIGNED, "task", task_id)
     items = api(first).get(INBOX).json()["notifications"]
+    assert all("case_id" not in item for item in items)
     context = {
-        item["kind"]: (item["target_kind"], item["project_id"], item["task_id"], item["case_id"])
-        for item in items
+        item["kind"]: (item["target_kind"], item["project_id"], item["task_id"]) for item in items
     }
     assert context == {
-        "task-assigned": ("task", str(s.project), created["id"], None),
-        "result-set-added": ("slide", str(s.project), created["id"], str(s.case)),
+        "task-assigned": ("task", str(s.project), created["id"]),
+        "result-set-added": ("slide", str(s.project), created["id"]),
     }
     slide_item = next(item for item in items if item["kind"] == "result-set-added")
     assert slide_item["payload"] == {"task_id": created["id"], "object_id": "T3"}
@@ -454,8 +435,6 @@ def test_only_what_a_person_can_read_can_be_muted(api: ApiAs, database: str) -> 
     for who, subject, subject_id in (
         ("third", "task", created["id"]),
         ("outsider", "project", s.project),
-        ("third", "case", s.case),
-        ("owner", "case", uuid.uuid4()),
         ("owner", "task", uuid.uuid4()),
         ("admin", "project", s.project),
     ):
@@ -464,22 +443,22 @@ def test_only_what_a_person_can_read_can_be_muted(api: ApiAs, database: str) -> 
             404,
             "mute-subject-not-found",
         ), (who, subject)
+    assert mute(api, people["first"], "case", s.case).status_code == 422
     assert mute(api, people["first"], "slide", s.slides[0]).status_code == 422
-    for subject, subject_id in (("case", s.case), ("task", created["id"]), ("project", s.project)):
+    for subject, subject_id in (("task", created["id"]), ("project", s.project)):
         muted = mute(api, people["first"], subject, subject_id)
         assert muted.status_code == 200, muted.text
-    again = mute(api, people["first"], "case", s.case).json()
+    again = mute(api, people["first"], "task", created["id"]).json()
     assert [(row["subject"], row["subject_id"]) for row in again] == [
-        ("case", str(s.case)),
         ("task", created["id"]),
         ("project", str(s.project)),
     ]
     assert api(people["first"]).get(MUTES).json() == again
     assert api(people["owner"]).get(MUTES).json() == []
     left = api(people["first"]).delete(f"{MUTES}/task/{created['id']}").json()
-    assert [row["subject"] for row in left] == ["case", "project"]
+    assert [row["subject"] for row in left] == ["project"]
     gone = api(people["first"]).delete(f"{MUTES}/task/{created['id']}")
-    assert (gone.status_code, len(gone.json())) == (200, 2)
+    assert (gone.status_code, len(gone.json())) == (200, 1)
 
 
 def test_the_inbox_and_mutes_stay_in_their_workspace(api: ApiAs, database: str) -> None:

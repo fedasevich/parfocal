@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection, create_async_engine
 from workspace_support import join_project, person
 
 from parfocal_api.principals import MemberPrincipal
-from parfocal_api.tables import Role, blocks, cases, slides, specimens
+from parfocal_api.tables import Role, cases, slides
 from parfocal_common.db import DatabaseScope, async_database_url, scoped_transaction
 
 pytestmark = pytest.mark.db
@@ -69,21 +69,13 @@ def test_a_member_reads_the_whole_case(api: ApiAs, database: str) -> None:
     response = api(reader(database, tenant, case)).get(f"/api/cases/{case.case_id}")
     assert response.status_code == 200, response.text
     body = response.json()
-    assert (body["project_id"], body["label"], body["source"]) == (
-        str(case.project_id),
-        case.label,
-        "manual",
-    )
-    assert {"patient", "clinical_note"}.isdisjoint(body)
-    assert [specimen["letter"] for specimen in body["specimens"]] == ["A", "B"]
-    assert [len(specimen["blocks"]) for specimen in body["specimens"]] == [1, 1]
-    assert [(slide["label"], slide["block_id"]) for slide in body["slides"]] == [
-        ("A1", str(case.block_ids[0])),
-        ("A2", None),
-    ]
+    assert (body["project_id"], body["label"]) == (str(case.project_id), case.label)
+    assert {"patient", "clinical_note", "specimens", "requested_by", "source"}.isdisjoint(body)
+    assert [slide["label"] for slide in body["slides"]] == ["A1", "A2"]
+    assert all({"block_id", "level"}.isdisjoint(slide) for slide in body["slides"])
 
 
-def test_a_case_is_created_read_and_listed_without_a_patient(api: ApiAs, database: str) -> None:
+def test_a_case_is_created_read_and_listed_with_only_a_name(api: ApiAs, database: str) -> None:
     tenant = make_tenant(database)
     existing = seeded(database, tenant)
     creator = person(database, tenant, f"owner-{uuid.uuid4().hex[:6]}", Role.RESEARCHER)
@@ -94,11 +86,11 @@ def test_a_case_is_created_read_and_listed_without_a_patient(api: ApiAs, databas
     )
     assert created.status_code == 201, created.text
     body = created.json()
-    assert {"patient", "clinical_note"}.isdisjoint(body)
-    assert (body["project_id"], body["label"], body["source"]) == (
+    assert set(body) == {"id", "project_id", "label", "slides"}
+    assert (body["project_id"], body["label"], body["slides"]) == (
         str(existing.project_id),
         "PLAIN-01",
-        "manual",
+        [],
     )
     fetched = api(creator).get(f"/api/cases/{body['id']}")
     assert fetched.status_code == 200, fetched.text
@@ -165,25 +157,22 @@ def test_slide_labels_are_unique_per_case_and_among_loose_slides(database: str) 
     )
 
 
-def test_a_slide_stays_in_its_cases_project_and_a_block_needs_a_case(database: str) -> None:
+def test_a_slide_stays_in_its_cases_project(database: str) -> None:
     tenant = make_tenant(database)
     first, second = seeded(database, tenant), seeded(database, tenant)
-    attempts: list[dict[str, Any]] = [
-        {"project_id": second.project_id, "case_id": first.case_id, "label": "X1"},
-        {
-            "project_id": first.project_id,
-            "case_id": None,
-            "block_id": first.block_ids[0],
-            "label": "X2",
-        },
-    ]
-    for values in attempts:
-        with pytest.raises(IntegrityError):
-            in_tenant(
-                database,
-                tenant,
-                lambda c, v=values: c.execute(insert(slides).values(tenant_id=tenant, **v)),
-            )
+    with pytest.raises(IntegrityError):
+        in_tenant(
+            database,
+            tenant,
+            lambda c: c.execute(
+                insert(slides).values(
+                    tenant_id=tenant,
+                    project_id=second.project_id,
+                    case_id=first.case_id,
+                    label="X1",
+                )
+            ),
+        )
 
 
 def test_case_labels_are_unique_within_a_project(database: str) -> None:
@@ -199,18 +188,14 @@ def test_case_labels_are_unique_within_a_project(database: str) -> None:
             database,
             tenant,
             lambda c: c.execute(
-                insert(cases).values(
-                    tenant_id=tenant, project_id=case.project_id, label=case.label, source="manual"
-                )
+                insert(cases).values(tenant_id=tenant, project_id=case.project_id, label=case.label)
             ),
         )
     in_tenant(
         database,
         tenant,
         lambda c: c.execute(
-            insert(cases).values(
-                tenant_id=tenant, project_id=elsewhere, label=case.label, source="manual"
-            )
+            insert(cases).values(tenant_id=tenant, project_id=elsewhere, label=case.label)
         ),
     )
 
@@ -218,50 +203,18 @@ def test_case_labels_are_unique_within_a_project(database: str) -> None:
 def test_records_cannot_point_into_another_workspace(database: str) -> None:
     mine, theirs = make_tenant(database), make_tenant(database)
     their_case = seeded(database, theirs)
-    my_case = seeded(database, mine)
 
     attempts: list[Callable[[AsyncConnection], Awaitable[Any]]] = [
         lambda c: c.execute(
-            insert(specimens).values(tenant_id=mine, case_id=their_case.case_id, letter="Z")
-        ),
-        lambda c: c.execute(
-            insert(cases).values(
-                tenant_id=mine, project_id=their_case.project_id, label="X-2", source="manual"
-            )
+            insert(cases).values(tenant_id=mine, project_id=their_case.project_id, label="X-2")
         ),
         lambda c: c.execute(
             insert(slides).values(tenant_id=mine, project_id=their_case.project_id, label="X-3")
-        ),
-        lambda c: c.execute(
-            insert(blocks).values(
-                tenant_id=mine,
-                case_id=my_case.case_id,
-                specimen_id=their_case.specimen_ids[0],
-                number=9,
-            )
         ),
     ]
     for attempt in attempts:
         with pytest.raises(IntegrityError):
             run(database, DatabaseScope(tenant_id=mine), attempt)
-
-
-def test_a_block_belongs_to_a_specimen_of_its_own_case(database: str) -> None:
-    tenant = make_tenant(database)
-    first, second = seeded(database, tenant), seeded(database, tenant)
-
-    async def misfiled(connection: AsyncConnection) -> None:
-        await connection.execute(
-            insert(blocks).values(
-                tenant_id=tenant,
-                case_id=second.case_id,
-                specimen_id=first.specimen_ids[0],
-                number=5,
-            )
-        )
-
-    with pytest.raises(IntegrityError):
-        run(database, DatabaseScope(tenant_id=tenant), misfiled)
 
 
 def test_other_workspaces_admins_and_deleted_cases_get_nothing(api: ApiAs, database: str) -> None:
@@ -281,18 +234,11 @@ def test_other_workspaces_admins_and_deleted_cases_get_nothing(api: ApiAs, datab
     assert api(viewer).get(f"/api/cases/{uuid.uuid4()}").status_code == 404
 
 
-@pytest.mark.parametrize(
-    ("table", "column", "value"),
-    [("cases", "source", "lis"), ("cases", "source", "fax"), ("projects", "template", "staging")],
-)
-def test_codes_outside_the_model_are_refused(
-    database: str, table: str, column: str, value: str
-) -> None:
+def test_codes_outside_the_model_are_refused(database: str) -> None:
     tenant = make_tenant(database)
     case = seeded(database, tenant)
-    row = case.case_id if table == "cases" else case.project_id
     with pytest.raises(Exception, match="check constraint"):
         query(
             with_database(OWNER_URL, database),
-            f"UPDATE {table} SET {column} = '{value}' WHERE id = '{row}'",
+            f"UPDATE projects SET template = 'staging' WHERE id = '{case.project_id}'",
         )

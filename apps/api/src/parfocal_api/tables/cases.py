@@ -73,21 +73,6 @@ class AnalysisTemplate(StrEnum):
     CELL_REVIEW = "cell-review"
 
 
-class CaseSource(StrEnum):
-    MANUAL = "manual"
-    UPLOAD = "upload"
-    IMPORT = "import"
-    COPY = "copy"
-
-
-class Laterality(StrEnum):
-    LEFT = "left"
-    RIGHT = "right"
-    BILATERAL = "bilateral"
-    NOT_APPLICABLE = "not-applicable"
-    UNKNOWN = "unknown"
-
-
 def owned_ids() -> list[Column[uuid.UUID]]:
     return [
         Column(
@@ -113,10 +98,6 @@ def case_timestamps() -> list[Column[datetime]]:
         *timestamps(),
         Column("deleted_at", DateTime(timezone=True), nullable=True, info=OPERATIONAL),
     ]
-
-
-def case_column() -> Column[uuid.UUID]:
-    return Column("case_id", Uuid[uuid.UUID](), nullable=False, index=True, info=OPERATIONAL)
 
 
 projects = Table(
@@ -202,7 +183,6 @@ cases = Table(
     Column("project_id", Uuid[uuid.UUID](), nullable=False, index=True, info=OPERATIONAL),
     Column("label", String(100), nullable=False, info=PHI),
     Column("label_lower", Text, Computed("lower(label)", persisted=True), nullable=False, info=PHI),
-    Column("source", String(10), nullable=False, info=OPERATIONAL),
     Column(
         "created_by_user_id",
         Uuid[uuid.UUID](),
@@ -210,62 +190,12 @@ cases = Table(
         nullable=True,
         info=PERSONAL,
     ),
-    Column("requested_by", String(200), nullable=True, info=PERSONAL),
     *case_timestamps(),
     UniqueConstraint("project_id", "label"),
     UniqueConstraint("id", "tenant_id"),
     UniqueConstraint("id", "project_id"),
     ForeignKeyConstraint(["project_id", "tenant_id"], ["projects.id", "projects.tenant_id"]),
-    one_of("source", CaseSource),
     tenant_unique("id", "project_id"),
-)
-
-specimens = Table(
-    "specimens",
-    metadata,
-    *owned_ids(),
-    case_column(),
-    Column("letter", String(2), nullable=False, info=OPERATIONAL),
-    Column("type", String(200), nullable=True, info=PHI),
-    Column("site", String(200), nullable=True, info=PHI),
-    Column(
-        "laterality",
-        String(20),
-        nullable=False,
-        server_default=Laterality.UNKNOWN.value,
-        info=PHI,
-    ),
-    Column("procedure", String(200), nullable=True, info=PHI),
-    Column("collected_at", DateTime(timezone=True), nullable=True, info=PHI),
-    Column("received_at", DateTime(timezone=True), nullable=True, info=PHI),
-    *case_timestamps(),
-    UniqueConstraint("case_id", "letter"),
-    UniqueConstraint("id", "case_id", "tenant_id"),
-    ForeignKeyConstraint(["case_id", "tenant_id"], ["cases.id", "cases.tenant_id"]),
-    CheckConstraint("letter ~ '^[A-Z]{1,2}$'", name="letter"),
-    one_of("laterality", Laterality),
-)
-
-blocks = Table(
-    "blocks",
-    metadata,
-    *owned_ids(),
-    case_column(),
-    Column("specimen_id", Uuid[uuid.UUID](), nullable=False, index=True, info=OPERATIONAL),
-    Column("number", SmallInteger, nullable=False, info=OPERATIONAL),
-    Column("description", String(200), nullable=True, info=PHI),
-    Column("stains", ARRAY(String(60)), nullable=False, server_default="{}", info=OPERATIONAL),
-    Column("levels", SmallInteger, nullable=False, server_default="1", info=OPERATIONAL),
-    *case_timestamps(),
-    UniqueConstraint("specimen_id", "number"),
-    UniqueConstraint("id", "case_id"),
-    ForeignKeyConstraint(
-        ["specimen_id", "case_id", "tenant_id"],
-        ["specimens.id", "specimens.case_id", "specimens.tenant_id"],
-    ),
-    CheckConstraint("number BETWEEN 1 AND 999", name="number"),
-    CheckConstraint("levels BETWEEN 1 AND 50", name="levels"),
-    tenant_unique("id", "case_id"),
 )
 
 slides = Table(
@@ -274,12 +204,10 @@ slides = Table(
     *owned_ids(),
     Column("project_id", Uuid[uuid.UUID](), nullable=False, index=True, info=OPERATIONAL),
     Column("case_id", Uuid[uuid.UUID](), nullable=True, index=True, info=OPERATIONAL),
-    Column("block_id", Uuid[uuid.UUID](), nullable=True, index=True, info=OPERATIONAL),
     Column("label", String(200), nullable=False, info=PHI),
     Column("label_lower", Text, Computed("lower(label)", persisted=True), nullable=False, info=PHI),
     Column("barcode", String(100), nullable=True, info=PHI),
     Column("stain", String(60), nullable=False, server_default="H&E", info=OPERATIONAL),
-    Column("level", SmallInteger, nullable=True, info=OPERATIONAL),
     Column("position", SmallInteger, nullable=True, info=OPERATIONAL),
     Column("upload_id", Uuid[uuid.UUID](), nullable=True, unique=True, info=OPERATIONAL),
     Column("format", String(30), nullable=True, info=OPERATIONAL),
@@ -330,13 +258,9 @@ slides = Table(
         ["case_id", "project_id", "tenant_id"], ["cases.id", "cases.project_id", "cases.tenant_id"]
     ),
     ForeignKeyConstraint(
-        ["block_id", "case_id", "tenant_id"], ["blocks.id", "blocks.case_id", "blocks.tenant_id"]
-    ),
-    ForeignKeyConstraint(
         ["upload_id", "project_id", "tenant_id"],
         ["uploads.id", "uploads.project_id", "uploads.tenant_id"],
     ),
-    CheckConstraint("block_id IS NULL OR case_id IS NOT NULL", name="block_in_case"),
     CheckConstraint("upload_id IS NULL OR original_key IS NOT NULL", name="uploaded_file"),
     tenant_unique("id", "project_id"),
 )

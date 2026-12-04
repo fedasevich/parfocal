@@ -72,7 +72,6 @@ import type {
   HeatmapFacts,
   Home,
   ImportCheck,
-  ImportReport,
   ImportSource,
   ImportSources,
   InboxCounts,
@@ -286,7 +285,6 @@ import {
   BuiltInTemplate,
   ButtonPlace,
   CaseRule,
-  CaseSource,
   Certainty,
   ChangeGroup,
   ChartStyle,
@@ -324,7 +322,6 @@ import {
   JoinPolicy,
   LabModelRunners,
   LabModelSignIn,
-  Laterality,
   Layer,
   LicenceClass,
   LinkRefusal,
@@ -876,7 +873,6 @@ export const getGetProjectOverviewResponseMock = (
   case_groups: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
     () => ({
       label: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      specimen: faker.string.alpha({ length: { min: 10, max: 20 } }),
       slide_count: faker.number.int({ min: 0 }),
     }),
   ),
@@ -917,11 +913,7 @@ export const getListProjectSlidesResponseMock = (): ProjectSlide[] =>
     label: faker.string.alpha({ length: { min: 10, max: 20 } }),
     stain: faker.string.alpha({ length: { min: 10, max: 20 } }),
     case: faker.helpers.arrayElement([
-      {
-        id: faker.string.uuid(),
-        label: faker.string.alpha({ length: { min: 10, max: 20 } }),
-        specimen: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      },
+      { id: faker.string.uuid(), label: faker.string.alpha({ length: { min: 10, max: 20 } }) },
       null,
     ]),
     result_set_ids: Array.from(
@@ -3995,64 +3987,15 @@ export const getGetCaseResponseMock = (
   id: faker.string.uuid(),
   project_id: faker.string.uuid(),
   label: faker.string.alpha({ length: { min: 10, max: 20 } }),
-  source: faker.helpers.arrayElement(Object.values(CaseSource)),
-  requested_by: faker.helpers.arrayElement([
-    faker.string.alpha({ length: { min: 10, max: 20 } }),
-    null,
-  ]),
-  specimens: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
-    () => ({
-      id: faker.string.uuid(),
-      letter: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      type: faker.helpers.arrayElement([
-        faker.string.alpha({ length: { min: 10, max: 20 } }),
-        null,
-      ]),
-      site: faker.helpers.arrayElement([
-        faker.string.alpha({ length: { min: 10, max: 20 } }),
-        null,
-      ]),
-      laterality: faker.helpers.arrayElement(Object.values(Laterality)),
-      procedure: faker.helpers.arrayElement([
-        faker.string.alpha({ length: { min: 10, max: 20 } }),
-        null,
-      ]),
-      collected_at: faker.helpers.arrayElement([
-        faker.date.past().toISOString().slice(0, 19) + "Z",
-        null,
-      ]),
-      received_at: faker.helpers.arrayElement([
-        faker.date.past().toISOString().slice(0, 19) + "Z",
-        null,
-      ]),
-      blocks: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
-        () => ({
-          id: faker.string.uuid(),
-          number: faker.number.int(),
-          description: faker.helpers.arrayElement([
-            faker.string.alpha({ length: { min: 10, max: 20 } }),
-            null,
-          ]),
-          stains: Array.from(
-            { length: faker.number.int({ min: 1, max: 10 }) },
-            (_, i) => i + 1,
-          ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
-          levels: faker.number.int(),
-        }),
-      ),
-    }),
-  ),
   slides: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
     () => ({
       id: faker.string.uuid(),
       label: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      block_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
       barcode: faker.helpers.arrayElement([
         faker.string.alpha({ length: { min: 10, max: 20 } }),
         null,
       ]),
       stain: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      level: faker.helpers.arrayElement([faker.number.int(), null]),
     }),
   ),
   ...overrideResponse,
@@ -4072,64 +4015,15 @@ export const getCreateCaseResponseMock = (
   id: faker.string.uuid(),
   project_id: faker.string.uuid(),
   label: faker.string.alpha({ length: { min: 10, max: 20 } }),
-  source: faker.helpers.arrayElement(Object.values(CaseSource)),
-  requested_by: faker.helpers.arrayElement([
-    faker.string.alpha({ length: { min: 10, max: 20 } }),
-    null,
-  ]),
-  specimens: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
-    () => ({
-      id: faker.string.uuid(),
-      letter: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      type: faker.helpers.arrayElement([
-        faker.string.alpha({ length: { min: 10, max: 20 } }),
-        null,
-      ]),
-      site: faker.helpers.arrayElement([
-        faker.string.alpha({ length: { min: 10, max: 20 } }),
-        null,
-      ]),
-      laterality: faker.helpers.arrayElement(Object.values(Laterality)),
-      procedure: faker.helpers.arrayElement([
-        faker.string.alpha({ length: { min: 10, max: 20 } }),
-        null,
-      ]),
-      collected_at: faker.helpers.arrayElement([
-        faker.date.past().toISOString().slice(0, 19) + "Z",
-        null,
-      ]),
-      received_at: faker.helpers.arrayElement([
-        faker.date.past().toISOString().slice(0, 19) + "Z",
-        null,
-      ]),
-      blocks: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
-        () => ({
-          id: faker.string.uuid(),
-          number: faker.number.int(),
-          description: faker.helpers.arrayElement([
-            faker.string.alpha({ length: { min: 10, max: 20 } }),
-            null,
-          ]),
-          stains: Array.from(
-            { length: faker.number.int({ min: 1, max: 10 }) },
-            (_, i) => i + 1,
-          ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
-          levels: faker.number.int(),
-        }),
-      ),
-    }),
-  ),
   slides: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
     () => ({
       id: faker.string.uuid(),
       label: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      block_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
       barcode: faker.helpers.arrayElement([
         faker.string.alpha({ length: { min: 10, max: 20 } }),
         null,
       ]),
       stain: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      level: faker.helpers.arrayElement([faker.number.int(), null]),
     }),
   ),
   ...overrideResponse,
@@ -4140,10 +4034,8 @@ export const getChangeSlideDetailsResponseMock = (
 ): SlideDetail => ({
   id: faker.string.uuid(),
   label: faker.string.alpha({ length: { min: 10, max: 20 } }),
-  block_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
   barcode: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
   stain: faker.string.alpha({ length: { min: 10, max: 20 } }),
-  level: faker.helpers.arrayElement([faker.number.int(), null]),
   ...overrideResponse,
 });
 
@@ -4153,133 +4045,15 @@ export const getReorderCaseSlidesResponseMock = (
   id: faker.string.uuid(),
   project_id: faker.string.uuid(),
   label: faker.string.alpha({ length: { min: 10, max: 20 } }),
-  source: faker.helpers.arrayElement(Object.values(CaseSource)),
-  requested_by: faker.helpers.arrayElement([
-    faker.string.alpha({ length: { min: 10, max: 20 } }),
-    null,
-  ]),
-  specimens: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
-    () => ({
-      id: faker.string.uuid(),
-      letter: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      type: faker.helpers.arrayElement([
-        faker.string.alpha({ length: { min: 10, max: 20 } }),
-        null,
-      ]),
-      site: faker.helpers.arrayElement([
-        faker.string.alpha({ length: { min: 10, max: 20 } }),
-        null,
-      ]),
-      laterality: faker.helpers.arrayElement(Object.values(Laterality)),
-      procedure: faker.helpers.arrayElement([
-        faker.string.alpha({ length: { min: 10, max: 20 } }),
-        null,
-      ]),
-      collected_at: faker.helpers.arrayElement([
-        faker.date.past().toISOString().slice(0, 19) + "Z",
-        null,
-      ]),
-      received_at: faker.helpers.arrayElement([
-        faker.date.past().toISOString().slice(0, 19) + "Z",
-        null,
-      ]),
-      blocks: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
-        () => ({
-          id: faker.string.uuid(),
-          number: faker.number.int(),
-          description: faker.helpers.arrayElement([
-            faker.string.alpha({ length: { min: 10, max: 20 } }),
-            null,
-          ]),
-          stains: Array.from(
-            { length: faker.number.int({ min: 1, max: 10 }) },
-            (_, i) => i + 1,
-          ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
-          levels: faker.number.int(),
-        }),
-      ),
-    }),
-  ),
   slides: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
     () => ({
       id: faker.string.uuid(),
       label: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      block_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
       barcode: faker.helpers.arrayElement([
         faker.string.alpha({ length: { min: 10, max: 20 } }),
         null,
       ]),
       stain: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      level: faker.helpers.arrayElement([faker.number.int(), null]),
-    }),
-  ),
-  ...overrideResponse,
-});
-
-export const getSetCaseRequestedByResponseMock = (
-  overrideResponse: Partial<Extract<CaseDetail, object>> = {},
-): CaseDetail => ({
-  id: faker.string.uuid(),
-  project_id: faker.string.uuid(),
-  label: faker.string.alpha({ length: { min: 10, max: 20 } }),
-  source: faker.helpers.arrayElement(Object.values(CaseSource)),
-  requested_by: faker.helpers.arrayElement([
-    faker.string.alpha({ length: { min: 10, max: 20 } }),
-    null,
-  ]),
-  specimens: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
-    () => ({
-      id: faker.string.uuid(),
-      letter: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      type: faker.helpers.arrayElement([
-        faker.string.alpha({ length: { min: 10, max: 20 } }),
-        null,
-      ]),
-      site: faker.helpers.arrayElement([
-        faker.string.alpha({ length: { min: 10, max: 20 } }),
-        null,
-      ]),
-      laterality: faker.helpers.arrayElement(Object.values(Laterality)),
-      procedure: faker.helpers.arrayElement([
-        faker.string.alpha({ length: { min: 10, max: 20 } }),
-        null,
-      ]),
-      collected_at: faker.helpers.arrayElement([
-        faker.date.past().toISOString().slice(0, 19) + "Z",
-        null,
-      ]),
-      received_at: faker.helpers.arrayElement([
-        faker.date.past().toISOString().slice(0, 19) + "Z",
-        null,
-      ]),
-      blocks: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
-        () => ({
-          id: faker.string.uuid(),
-          number: faker.number.int(),
-          description: faker.helpers.arrayElement([
-            faker.string.alpha({ length: { min: 10, max: 20 } }),
-            null,
-          ]),
-          stains: Array.from(
-            { length: faker.number.int({ min: 1, max: 10 }) },
-            (_, i) => i + 1,
-          ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
-          levels: faker.number.int(),
-        }),
-      ),
-    }),
-  ),
-  slides: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
-    () => ({
-      id: faker.string.uuid(),
-      label: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      block_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
-      barcode: faker.helpers.arrayElement([
-        faker.string.alpha({ length: { min: 10, max: 20 } }),
-        null,
-      ]),
-      stain: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      level: faker.helpers.arrayElement([faker.number.int(), null]),
     }),
   ),
   ...overrideResponse,
@@ -4298,7 +4072,6 @@ export const getMoveSlideResponseMock = (
   task_ids: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
     faker.string.uuid(),
   ),
-  block_cleared: faker.datatype.boolean(),
   ...overrideResponse,
 });
 
@@ -8620,7 +8393,6 @@ export const getListNotificationsResponseMock = (
       payload: {},
       project_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
       task_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
-      case_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
       muted: faker.datatype.boolean(),
       read: faker.datatype.boolean(),
       read_at: faker.helpers.arrayElement([
@@ -8692,7 +8464,6 @@ export const getGetNotificationTargetResponseMock = (
   thread_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
   delivery_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
   source_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
-  case_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
   resolved_from: faker.helpers.arrayElement([
     faker.string.alpha({ length: { min: 10, max: 20 } }),
     null,
@@ -17682,29 +17453,6 @@ export const getGetMyTrackRecordResponseMock = (
   ...overrideResponse,
 });
 
-export const getImportCasesResponseMock = (
-  overrideResponse: Partial<Extract<ImportReport, object>> = {},
-): ImportReport => ({
-  dry_run: faker.datatype.boolean(),
-  imported: faker.datatype.boolean(),
-  rows: faker.number.int(),
-  cases_created: faker.number.int(),
-  cases_existing: faker.number.int(),
-  slides_created: faker.number.int(),
-  slides_existing: faker.number.int(),
-  problems: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
-    () => ({
-      row: faker.number.int(),
-      column: faker.helpers.arrayElement([
-        faker.string.alpha({ length: { min: 10, max: 20 } }),
-        null,
-      ]),
-      message: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    }),
-  ),
-  ...overrideResponse,
-});
-
 export const getGetMyAvailabilityResponseMock = (
   overrideResponse: Partial<Extract<MemberAvailability, object>> = {},
 ): MemberAvailability => ({
@@ -21128,28 +20876,6 @@ export const getReorderCaseSlidesMockHandler = (
             ? await overrideResponse(info)
             : overrideResponse
           : getReorderCaseSlidesResponseMock(),
-        { status: 200 },
-      );
-    },
-    options,
-  );
-};
-
-export const getSetCaseRequestedByMockHandler = (
-  overrideResponse?:
-    | CaseDetail
-    | ((info: Parameters<Parameters<typeof http.put>[1]>[0]) => Promise<CaseDetail> | CaseDetail),
-  options?: RequestHandlerOptions,
-) => {
-  return http.put(
-    "*/api/cases/:caseId/requested-by",
-    async (info: Parameters<Parameters<typeof http.put>[1]>[0]) => {
-      return HttpResponse.json(
-        overrideResponse !== undefined
-          ? typeof overrideResponse === "function"
-            ? await overrideResponse(info)
-            : overrideResponse
-          : getSetCaseRequestedByResponseMock(),
         { status: 200 },
       );
     },
@@ -27371,30 +27097,6 @@ export const getGetMyTrackRecordMockHandler = (
   );
 };
 
-export const getImportCasesMockHandler = (
-  overrideResponse?:
-    | ImportReport
-    | ((
-        info: Parameters<Parameters<typeof http.post>[1]>[0],
-      ) => Promise<ImportReport> | ImportReport),
-  options?: RequestHandlerOptions,
-) => {
-  return http.post(
-    "*/api/projects/:projectId/case-imports",
-    async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
-      return HttpResponse.json(
-        overrideResponse !== undefined
-          ? typeof overrideResponse === "function"
-            ? await overrideResponse(info)
-            : overrideResponse
-          : getImportCasesResponseMock(),
-        { status: 200 },
-      );
-    },
-    options,
-  );
-};
-
 export const getGetMyAvailabilityMockHandler = (
   overrideResponse?:
     | MemberAvailability
@@ -29082,7 +28784,6 @@ export const getParfocalAPIMock = () => [
   getCreateCaseMockHandler(),
   getChangeSlideDetailsMockHandler(),
   getReorderCaseSlidesMockHandler(),
-  getSetCaseRequestedByMockHandler(),
   getMoveSlideMockHandler(),
   getCopySlidesMockHandler(),
   getListAnnotationsMockHandler(),
@@ -29354,7 +29055,6 @@ export const getParfocalAPIMock = () => [
   getListTasksAssignedByMeMockHandler(),
   getListMySlidesMockHandler(),
   getGetMyTrackRecordMockHandler(),
-  getImportCasesMockHandler(),
   getGetMyAvailabilityMockHandler(),
   getSetMyAvailabilityMockHandler(),
   getListTeamWorkloadMockHandler(),

@@ -21,12 +21,10 @@ from parfocal_api import (
     auth,
     availability,
     case_creation,
-    case_imports,
     case_sorting,
     cases,
     cell_crops,
     checklist,
-    clinical_notes,
     dataset_versions,
     deactivation,
     decision_notes,
@@ -287,7 +285,6 @@ def create_app(
     app.include_router(taxonomy.templates_router)
     app.include_router(cases.router)
     app.include_router(slide_details.router)
-    app.include_router(clinical_notes.router)
     app.include_router(slide_moves.router)
     app.include_router(slide_copies.router)
     app.include_router(annotations.router)
@@ -391,7 +388,6 @@ def create_app(
     app.include_router(my_work.router)
     app.include_router(track_record.router)
     app.include_router(case_creation.router)
-    app.include_router(case_imports.router)
     app.include_router(availability.me_router)
     app.include_router(team_workload.me_router)
     app.include_router(team_workload.tenant_router)

@@ -17,52 +17,20 @@ from parfocal_api.project_access import (
     reads_whole,
     require_reading,
 )
-from parfocal_api.tables import (
-    CaseSource,
-    Laterality,
-    blocks,
-    cases,
-    slides,
-    specimens,
-)
-
-
-class BlockDetail(BaseModel):
-    id: uuid.UUID
-    number: int
-    description: str | None
-    stains: list[str]
-    levels: int
-
-
-class SpecimenDetail(BaseModel):
-    id: uuid.UUID
-    letter: str
-    type: str | None
-    site: str | None
-    laterality: Laterality
-    procedure: str | None
-    collected_at: datetime | None
-    received_at: datetime | None
-    blocks: list[BlockDetail]
+from parfocal_api.tables import cases, slides
 
 
 class SlideDetail(BaseModel):
     id: uuid.UUID
     label: str
-    block_id: uuid.UUID | None
     barcode: str | None
     stain: str
-    level: int | None
 
 
 class CaseDetail(BaseModel):
     id: uuid.UUID
     project_id: uuid.UUID
     label: str
-    source: CaseSource
-    requested_by: str | None
-    specimens: list[SpecimenDetail]
     slides: list[SlideDetail]
 
 
@@ -74,47 +42,6 @@ CASE_SLIDE_ORDER = (
     slides.c.label,
     slides.c.id,
 )
-
-
-async def specimen_details(connection: AsyncConnection, case_id: uuid.UUID) -> list[SpecimenDetail]:
-    specimen_rows = (
-        await connection.execute(
-            select(specimens)
-            .where(specimens.c.case_id == case_id, specimens.c.deleted_at.is_(None))
-            .order_by(specimens.c.letter)
-        )
-    ).all()
-    block_rows = (
-        await connection.execute(
-            select(blocks)
-            .where(blocks.c.case_id == case_id, blocks.c.deleted_at.is_(None))
-            .order_by(blocks.c.number)
-        )
-    ).all()
-    return [
-        SpecimenDetail(
-            id=specimen.id,
-            letter=specimen.letter,
-            type=specimen.type,
-            site=specimen.site,
-            laterality=Laterality(specimen.laterality),
-            procedure=specimen.procedure,
-            collected_at=specimen.collected_at,
-            received_at=specimen.received_at,
-            blocks=[
-                BlockDetail(
-                    id=block.id,
-                    number=block.number,
-                    description=block.description,
-                    stains=list(block.stains),
-                    levels=block.levels,
-                )
-                for block in block_rows
-                if block.specimen_id == specimen.id
-            ],
-        )
-        for specimen in specimen_rows
-    ]
 
 
 @router.get("/{case_id}", operation_id="getCase", **require(Permission.SEE_SLIDES))
@@ -149,17 +76,12 @@ async def case_detail(
         id=row.id,
         project_id=row.project_id,
         label=row.label,
-        source=CaseSource(row.source),
-        requested_by=row.requested_by,
-        specimens=await specimen_details(connection, case_id),
         slides=[
             SlideDetail(
                 id=slide.id,
                 label=slide.label,
-                block_id=slide.block_id,
                 barcode=slide.barcode,
                 stain=slide.stain,
-                level=slide.level,
             )
             for slide in slide_rows
         ],

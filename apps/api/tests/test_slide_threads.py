@@ -210,19 +210,19 @@ def test_a_reply_on_a_slide_thread_carries_the_case_so_a_project_mute_catches_it
     ok(api(s.people["first"]).post(f"{path}/messages", json={"body": "First answers"}))
     rows = owner(
         database,
-        "SELECT user_id, id, muted, project_id, task_id, case_id, payload FROM notifications "
+        "SELECT user_id, id, muted, project_id, task_id, payload FROM notifications "
         f"WHERE kind = 'reply' AND target_id = '{thread['id']}'",
     )
-    assert [(str(row[0]), row[2], str(row[3]), row[4], str(row[5])) for row in rows] == [
-        (s.user("owner"), True, str(s.project), None, str(case))
+    assert [(str(row[0]), row[2], str(row[3]), row[4]) for row in rows] == [
+        (s.user("owner"), True, str(s.project), None)
     ]
-    assert "task_id" not in str(rows[0][6])
+    assert "task_id" not in str(rows[0][5])
     target = ok(api(s.people["owner"]).get(f"/api/me/notifications/{rows[0][1]}/target")).json()
     assert target["kind"] == "thread"
     assert target["task_id"] is None
     assert target["slide_id"] == str(s.slide)
     assert target["thread_id"] == thread["id"]
-    assert target["case_id"] == str(case)
+    assert "case_id" not in target
     assert target["origin"]["route"] == "case"
     assert target["origin"]["case_id"] == str(case)
     assert target["origin"]["task_id"] is None

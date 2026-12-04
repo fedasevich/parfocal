@@ -55,7 +55,7 @@ def results_of(body: dict[str, Any]) -> dict[str, tuple[Any, ...]]:
 def case_rows(database: str, lab: Lab) -> list[tuple[Any, ...]]:
     return owner(
         database,
-        f"SELECT label, source FROM cases WHERE project_id = '{lab.project}' ORDER BY label",
+        f"SELECT label FROM cases WHERE project_id = '{lab.project}' ORDER BY label",
     )
 
 
@@ -87,7 +87,7 @@ def test_each_slide_gets_a_case_from_its_folder_or_name_or_stays_loose(
             "file-name",
         ),
     }
-    assert case_rows(database, lab) == [("S26-04813", "manual")]
+    assert case_rows(database, lab) == [("S26-04813",)]
 
 
 def test_keeping_all_loose_puts_no_slide_in_a_case(api: ApiAs, lab: Lab) -> None:
@@ -179,7 +179,7 @@ def test_applying_creates_the_cases_once_and_answers_their_ids(
 ) -> None:
     applied = sorted_ok(api, lab, "sorting/apply")
     assert applied["new_cases"] == ["S26-04812", "S26-04813"]
-    assert case_rows(database, lab) == [("S26-04812", "upload"), ("S26-04813", "upload")]
+    assert case_rows(database, lab) == [("S26-04812",), ("S26-04813",)]
     ids = {
         str(label): str(case_id)
         for label, case_id in owner(
@@ -192,7 +192,7 @@ def test_applying_creates_the_cases_once_and_answers_their_ids(
     audited = owner(
         database,
         "SELECT count(*) FROM audit_events WHERE action = 'case.created' "
-        f"AND details::jsonb->>'source' = 'upload' AND tenant_id = '{lab.tenant_id}'",
+        f"AND tenant_id = '{lab.tenant_id}'",
     )
     assert audited == [(2,)]
     again = sorted_ok(api, lab, "sorting/apply")

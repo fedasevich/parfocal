@@ -1145,42 +1145,6 @@ export interface BatchStorage {
  */
 export type BlockClassName = string;
 
-export interface BlockDetail {
-  id: string;
-  number: number;
-  description: string | null;
-  stains: string[];
-  levels: number;
-}
-
-/**
- * @minLength 1
- * @maxLength 200
- */
-export type Text200 = string;
-
-/**
- * @minLength 1
- * @maxLength 60
- */
-export type Stain = string;
-
-export interface BlockDraft {
-  /**
-   * @minimum 1
-   * @maximum 999
-   */
-  number: number;
-  description?: Text200 | null;
-  /** @maxItems 20 */
-  stains?: Stain[];
-  /**
-   * @minimum 1
-   * @maximum 50
-   */
-  levels?: number;
-}
-
 /**
  * @minLength 1
  * @maxLength 120
@@ -1217,71 +1181,18 @@ export interface Candidate {
   away: boolean;
 }
 
-export type CaseSource = (typeof CaseSource)[keyof typeof CaseSource];
-
-export const CaseSource = {
-  manual: "manual",
-  upload: "upload",
-  import: "import",
-  copy: "copy",
-} as const;
-
-export type Laterality = (typeof Laterality)[keyof typeof Laterality];
-
-export const Laterality = {
-  left: "left",
-  right: "right",
-  bilateral: "bilateral",
-  "not-applicable": "not-applicable",
-  unknown: "unknown",
-} as const;
-
-export interface SpecimenDetail {
-  id: string;
-  letter: string;
-  type: string | null;
-  site: string | null;
-  laterality: Laterality;
-  procedure: string | null;
-  collected_at: string | null;
-  received_at: string | null;
-  blocks: BlockDetail[];
-}
-
 export interface SlideDetail {
   id: string;
   label: string;
-  block_id: string | null;
   barcode: string | null;
   stain: string;
-  level: number | null;
 }
 
 export interface CaseDetail {
   id: string;
   project_id: string;
   label: string;
-  source: CaseSource;
-  requested_by: string | null;
-  specimens: SpecimenDetail[];
   slides: SlideDetail[];
-}
-
-/**
- * @pattern ^[A-Z]{1,2}$
- */
-export type Letter = string;
-
-export interface SpecimenDraft {
-  letter: Letter;
-  type?: Text200 | null;
-  site?: Text200 | null;
-  laterality?: Laterality;
-  procedure?: Text200 | null;
-  collected_at?: string | null;
-  received_at?: string | null;
-  /** @maxItems 100 */
-  blocks?: BlockDraft[];
 }
 
 export interface CaseDraft {
@@ -1291,22 +1202,12 @@ export interface CaseDraft {
    * @maxLength 100
    */
   label: string;
-  requested_by?: Text200 | null;
-  /** @maxItems 26 */
-  specimens?: SpecimenDraft[];
 }
 
 export interface CaseGroup {
   label: string;
-  specimen: string;
   /** @minimum 0 */
   slide_count: number;
-}
-
-export interface CaseImport {
-  /** @maxLength 2000000 */
-  csv: string;
-  dry_run?: boolean;
 }
 
 /**
@@ -3555,23 +3456,6 @@ export interface ImportFailure {
   reason: string;
 }
 
-export interface RowProblem {
-  row: number;
-  column: string | null;
-  message: string;
-}
-
-export interface ImportReport {
-  dry_run: boolean;
-  imported: boolean;
-  rows: number;
-  cases_created: number;
-  cases_existing: number;
-  slides_created: number;
-  slides_existing: number;
-  problems: RowProblem[];
-}
-
 export type ImportSourceKind = (typeof ImportSourceKind)[keyof typeof ImportSourceKind];
 
 export const ImportSourceKind = {
@@ -3708,7 +3592,6 @@ export interface InboxItem {
   payload: InboxItemPayload;
   project_id: string | null;
   task_id: string | null;
-  case_id: string | null;
   muted: boolean;
   read: boolean;
   read_at: string | null;
@@ -4803,7 +4686,6 @@ export type MuteSubject = (typeof MuteSubject)[keyof typeof MuteSubject];
 export const MuteSubject = {
   project: "project",
   task: "task",
-  case: "case",
 } as const;
 
 export interface Mute {
@@ -5828,7 +5710,6 @@ export interface ProjectScopeOptions {
 export interface SlideCase {
   id: string;
   label: string;
-  specimen: string;
 }
 
 export interface ProjectSlide {
@@ -6115,10 +5996,6 @@ export interface ReportPreview {
   sample: boolean;
   offset?: number;
   pages: string[];
-}
-
-export interface RequestedByChange {
-  requested_by: string | null;
 }
 
 export interface Resolved {
@@ -7091,8 +6968,6 @@ export interface SlideDecision {
 
 export interface SlideDetailsChange {
   stain?: string | null;
-  block_id?: string | null;
-  level?: number | null;
   label?: string | null;
 }
 
@@ -7136,7 +7011,6 @@ export interface SlideMoved {
   to_case_id: string | null;
   result_set_ids: string[];
   task_ids: string[];
-  block_cleared: boolean;
 }
 
 export interface SlideOrder {
@@ -7637,7 +7511,6 @@ export interface Target {
   thread_id?: string | null;
   delivery_id?: string | null;
   source_id?: string | null;
-  case_id?: string | null;
   resolved_from?: string | null;
   origin: Origin;
 }
@@ -26631,178 +26504,6 @@ export const useReorderCaseSlides = <TError = Problem, TContext = unknown>(
   TContext
 > => {
   return useMutation(getReorderCaseSlidesMutationOptions(options), queryClient);
-};
-
-export type setCaseRequestedByResponse200 = {
-  data: CaseDetail;
-  status: 200;
-};
-
-export type setCaseRequestedByResponse400 = {
-  data: Problem;
-  status: 400;
-};
-
-export type setCaseRequestedByResponse401 = {
-  data: Problem;
-  status: 401;
-};
-
-export type setCaseRequestedByResponse403 = {
-  data: Problem;
-  status: 403;
-};
-
-export type setCaseRequestedByResponse404 = {
-  data: Problem;
-  status: 404;
-};
-
-export type setCaseRequestedByResponse409 = {
-  data: Problem;
-  status: 409;
-};
-
-export type setCaseRequestedByResponse422 = {
-  data: Problem;
-  status: 422;
-};
-
-export type setCaseRequestedByResponse429 = {
-  data: Problem;
-  status: 429;
-};
-
-export type setCaseRequestedByResponse500 = {
-  data: Problem;
-  status: 500;
-};
-
-export type setCaseRequestedByResponseSuccess = setCaseRequestedByResponse200 & {
-  headers: Headers;
-};
-export type setCaseRequestedByResponseError = (
-  | setCaseRequestedByResponse400
-  | setCaseRequestedByResponse401
-  | setCaseRequestedByResponse403
-  | setCaseRequestedByResponse404
-  | setCaseRequestedByResponse409
-  | setCaseRequestedByResponse422
-  | setCaseRequestedByResponse429
-  | setCaseRequestedByResponse500
-) & {
-  headers: Headers;
-};
-
-export type setCaseRequestedByResponse =
-  | setCaseRequestedByResponseSuccess
-  | setCaseRequestedByResponseError;
-
-export const getSetCaseRequestedByUrl = (caseId: string) => {
-  return `/api/cases/${caseId}/requested-by`;
-};
-
-/**
- * @summary Set Case Requested By
- */
-export const setCaseRequestedBy = async (
-  caseId: string,
-  requestedByChange: RequestedByChange,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<setCaseRequestedByResponse> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit["headers"]>,
-  ): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-  return apiFetch<setCaseRequestedByResponse>(getSetCaseRequestedByUrl(caseId), {
-    ...options,
-    method: "PUT",
-    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
-    body: JSON.stringify(requestedByChange),
-  });
-};
-
-export const getSetCaseRequestedByMutationKey = () => ["setCaseRequestedBy"] as const;
-
-export const getSetCaseRequestedByMutationOptions = <
-  TError = Problem,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof setCaseRequestedBy>>,
-    TError,
-    SetCaseRequestedByMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof apiFetch>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof setCaseRequestedBy>>,
-  TError,
-  SetCaseRequestedByMutationVariables,
-  TContext
-> => {
-  const mutationKey = getSetCaseRequestedByMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof setCaseRequestedBy>>,
-    SetCaseRequestedByMutationVariables
-  > = (props) => {
-    const { caseId, data } = props ?? {};
-
-    return setCaseRequestedBy(caseId, data, requestOptions);
-  };
-
-  return { mutationFn, ...mutationOptions };
-};
-
-export type SetCaseRequestedByMutationResult = NonNullable<
-  Awaited<ReturnType<typeof setCaseRequestedBy>>
->;
-export type SetCaseRequestedByMutationBody = RequestedByChange;
-export type SetCaseRequestedByMutationError = Problem;
-export type SetCaseRequestedByMutationVariables = { caseId: string; data: RequestedByChange };
-
-/**
- * @summary Set Case Requested By
- */
-export const useSetCaseRequestedBy = <TError = Problem, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof setCaseRequestedBy>>,
-      TError,
-      SetCaseRequestedByMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof setCaseRequestedBy>>,
-  TError,
-  SetCaseRequestedByMutationVariables,
-  TContext
-> => {
-  return useMutation(getSetCaseRequestedByMutationOptions(options), queryClient);
 };
 
 export type moveSlideResponse200 = {
@@ -76116,171 +75817,6 @@ export function useGetMyTrackRecord<
 
   return withQueryKey(query, queryOptions.queryKey);
 }
-
-export type importCasesResponse200 = {
-  data: ImportReport;
-  status: 200;
-};
-
-export type importCasesResponse400 = {
-  data: Problem;
-  status: 400;
-};
-
-export type importCasesResponse401 = {
-  data: Problem;
-  status: 401;
-};
-
-export type importCasesResponse403 = {
-  data: Problem;
-  status: 403;
-};
-
-export type importCasesResponse404 = {
-  data: Problem;
-  status: 404;
-};
-
-export type importCasesResponse409 = {
-  data: Problem;
-  status: 409;
-};
-
-export type importCasesResponse422 = {
-  data: Problem;
-  status: 422;
-};
-
-export type importCasesResponse429 = {
-  data: Problem;
-  status: 429;
-};
-
-export type importCasesResponse500 = {
-  data: Problem;
-  status: 500;
-};
-
-export type importCasesResponseSuccess = importCasesResponse200 & {
-  headers: Headers;
-};
-export type importCasesResponseError = (
-  | importCasesResponse400
-  | importCasesResponse401
-  | importCasesResponse403
-  | importCasesResponse404
-  | importCasesResponse409
-  | importCasesResponse422
-  | importCasesResponse429
-  | importCasesResponse500
-) & {
-  headers: Headers;
-};
-
-export type importCasesResponse = importCasesResponseSuccess | importCasesResponseError;
-
-export const getImportCasesUrl = (projectId: string) => {
-  return `/api/projects/${projectId}/case-imports`;
-};
-
-/**
- * @summary Import Cases
- */
-export const importCases = async (
-  projectId: string,
-  caseImport: CaseImport,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<importCasesResponse> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit["headers"]>,
-  ): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-  return apiFetch<importCasesResponse>(getImportCasesUrl(projectId), {
-    ...options,
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
-    body: JSON.stringify(caseImport),
-  });
-};
-
-export const getImportCasesMutationKey = () => ["importCases"] as const;
-
-export const getImportCasesMutationOptions = <TError = Problem, TContext = unknown>(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof importCases>>,
-    TError,
-    ImportCasesMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof apiFetch>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof importCases>>,
-  TError,
-  ImportCasesMutationVariables,
-  TContext
-> => {
-  const mutationKey = getImportCasesMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof importCases>>,
-    ImportCasesMutationVariables
-  > = (props) => {
-    const { projectId, data } = props ?? {};
-
-    return importCases(projectId, data, requestOptions);
-  };
-
-  return { mutationFn, ...mutationOptions };
-};
-
-export type ImportCasesMutationResult = NonNullable<Awaited<ReturnType<typeof importCases>>>;
-export type ImportCasesMutationBody = CaseImport;
-export type ImportCasesMutationError = Problem;
-export type ImportCasesMutationVariables = { projectId: string; data: CaseImport };
-
-/**
- * @summary Import Cases
- */
-export const useImportCases = <TError = Problem, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof importCases>>,
-      TError,
-      ImportCasesMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof importCases>>,
-  TError,
-  ImportCasesMutationVariables,
-  TContext
-> => {
-  return useMutation(getImportCasesMutationOptions(options), queryClient);
-};
 
 export type getMyAvailabilityResponse200 = {
   data: MemberAvailability;

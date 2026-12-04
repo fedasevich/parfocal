@@ -40,7 +40,6 @@ class Target(BaseModel):
     thread_id: uuid.UUID | None = None
     delivery_id: uuid.UUID | None = None
     source_id: uuid.UUID | None = None
-    case_id: uuid.UUID | None = None
     resolved_from: str | None = None
     origin: Origin
 
@@ -134,7 +133,6 @@ async def decision_target(
     object_id, resolved_from = await current_object(
         connection, principal, place.project_id, row.target_id, task_id, payload.get("object_id")
     )
-    case_id = await connection.scalar(select(slides.c.case_id).where(slides.c.id == row.target_id))
     return Target(
         kind=TargetKind.DECISION,
         project_id=place.project_id,
@@ -142,8 +140,7 @@ async def decision_target(
         slide_id=row.target_id,
         object_id=object_id,
         resolved_from=resolved_from,
-        case_id=case_id,
-        origin=origin_of(place.project_id, task_id=task_id, case_id=case_id),
+        origin=origin_of(place.project_id, task_id=task_id),
     )
 
 
@@ -206,7 +203,6 @@ async def get_notification_target(
                 kind=TargetKind.SLIDE,
                 project_id=project_id,
                 slide_id=row.target_id,
-                case_id=slide.case_id if slide else None,
                 task_id=task_id,
                 object_id=object_id,
                 resolved_from=resolved_from,
@@ -265,7 +261,6 @@ async def get_notification_target(
                 object_id=object_id,
                 resolved_from=resolved_from,
                 thread_id=thread.id,
-                case_id=case_id,
                 origin=origin_of(thread.project_id, task_id=thread.task_id, case_id=case_id),
             )
         case TargetKind.DECISION:

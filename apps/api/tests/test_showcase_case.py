@@ -128,7 +128,6 @@ async def test_the_owner_and_an_agent_open_the_case_with_its_gallery_slides(show
         async with as_member(showcase, principal) as connection:
             detail = await case_detail(connection, principal, case_id)
         assert sorted(slide.label for slide in detail.slides) == sorted(CASE_FILES)
-        assert [specimen.letter for specimen in detail.specimens] == ["A"]
 
 
 async def test_every_case_slide_carries_ai_results(showcase: str) -> None:

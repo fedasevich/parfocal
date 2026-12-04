@@ -12,10 +12,8 @@ import {
 const slide = (id: string, label: string, more: Partial<SlideDetail> = {}): SlideDetail => ({
   id,
   label,
-  block_id: null,
   barcode: null,
   stain: "H&E",
-  level: null,
   ...more,
 });
 
@@ -42,7 +40,7 @@ test("the order counts as changed only when a slide sits somewhere new", () => {
 });
 
 test("a change sends only label and stain when they differ, trimmed", () => {
-  const before = slide("b", "A2", { level: 2, block_id: "block-1" });
+  const before = slide("b", "A2");
   assert.equal(slideChange(before, draftOf(before)), null);
   assert.deepEqual(slideChange(before, { ...draftOf(before), label: " A2-x ", stain: "PAS" }), {
     label: "A2-x",

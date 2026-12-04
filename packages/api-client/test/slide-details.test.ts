@@ -29,13 +29,10 @@ const a3 = scenario.slideOf("P07", "S26-04812", "A3");
 const labels = async () =>
   ((await getCase(caseId)).data as CaseDetail).slides.map((slide) => slide.label);
 
-test("the fake API changes a slide's stain, level and label and keeps the rest", async () => {
-  const changed = (await changeSlideDetails(a1.id, { stain: "PAS", level: 2, label: "A1-2" }))
+test("the fake API changes a slide's stain and label and keeps the rest", async () => {
+  const changed = (await changeSlideDetails(a1.id, { stain: "PAS", label: "A1-2" }))
     .data as SlideDetail;
-  assert.deepEqual(
-    [changed.label, changed.stain, changed.level, changed.block_id],
-    ["A1-2", "PAS", 2, null],
-  );
+  assert.deepEqual([changed.label, changed.stain], ["A1-2", "PAS"]);
   assert.deepEqual(await labels(), ["A1-2", "A2", "A3"]);
 });
 

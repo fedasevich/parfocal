@@ -26,7 +26,6 @@ from parfocal_api.study_projects import (
     PROJECT_PREFIX,
     QUEUE_SLIDES,
     QUEUE_TASK,
-    REQUESTED_BY,
     REVIEW_SLIDES,
     REVIEW_TASK,
     SIGN_OUT_SLIDE,
@@ -308,7 +307,6 @@ def test_every_round_5_task_has_what_it_asks_for(seeded: Seeded) -> None:
         assert one(f"SELECT published_at IS NOT NULL FROM slides WHERE id = '{slide_id}'")
     assert assigned(made.review_task_id, made.review_slide_id)
     assert one(f"SELECT case_id FROM slides WHERE id = '{made.review_slide_id}'") == made.case_id
-    assert one(f"SELECT requested_by FROM cases WHERE id = '{made.case_id}'") == REQUESTED_BY
     assert one(f"SELECT label FROM cases WHERE id = '{made.case_id}'") == CASE_LABEL
     case_slides = query(
         url, f"SELECT label FROM slides WHERE case_id = '{made.case_id}' ORDER BY label"

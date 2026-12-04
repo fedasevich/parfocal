@@ -1,11 +1,9 @@
 import uuid
-from datetime import datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Header, Response
-from pydantic import AfterValidator, BaseModel, Field, StringConstraints, model_validator
-from sqlalchemy import exists, func, insert, select
-from sqlalchemy.dialects.postgresql import insert as upsert
+from fastapi import APIRouter
+from pydantic import AfterValidator, BaseModel, StringConstraints
+from sqlalchemy import exists, insert, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record
@@ -15,46 +13,8 @@ from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import MemberPrincipal, Principal
 from parfocal_api.problems import ConflictError, ForbiddenError
 from parfocal_api.projects import require_open_project, require_owner
-from parfocal_api.tables import (
-    CaseSource,
-    Laterality,
-    blocks,
-    case_requests,
-    cases,
-    specimens,
-)
+from parfocal_api.tables import cases
 from parfocal_common.object_ids import LOOSE_FOLDER
-
-type Text200 = Annotated[
-    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)
-]
-type Stain = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60)]
-type Letter = Annotated[str, StringConstraints(pattern=r"^[A-Z]{1,2}$")]
-
-
-class BlockDraft(BaseModel):
-    number: Annotated[int, Field(ge=1, le=999)]
-    description: Text200 | None = None
-    stains: Annotated[list[Stain], Field(max_length=20)] = ["H&E"]
-    levels: Annotated[int, Field(ge=1, le=50)] = 1
-
-
-class SpecimenDraft(BaseModel):
-    letter: Letter
-    type: Text200 | None = None
-    site: Text200 | None = None
-    laterality: Laterality = Laterality.UNKNOWN
-    procedure: Text200 | None = None
-    collected_at: datetime | None = None
-    received_at: datetime | None = None
-    blocks: Annotated[list[BlockDraft], Field(max_length=100)] = []
-
-    @model_validator(mode="after")
-    def unique_blocks(self) -> SpecimenDraft:
-        numbers = [block.number for block in self.blocks]
-        if len(numbers) != len(set(numbers)):
-            raise ValueError("Block numbers must be unique within a specimen")
-        return self
 
 
 def not_the_loose_case(label: str) -> str:
@@ -70,15 +30,6 @@ class CaseDraft(BaseModel):
         StringConstraints(strip_whitespace=True, min_length=1, max_length=100),
         AfterValidator(not_the_loose_case),
     ]
-    requested_by: Text200 | None = None
-    specimens: Annotated[list[SpecimenDraft], Field(max_length=26)] = []
-
-    @model_validator(mode="after")
-    def unique_specimens(self) -> CaseDraft:
-        letters = [specimen.letter for specimen in self.specimens]
-        if len(letters) != len(set(letters)):
-            raise ValueError("Specimen letters must be unique within a case")
-        return self
 
 
 class CaseLabelTakenError(ConflictError):
@@ -97,27 +48,6 @@ def creator_of(principal: Principal) -> MemberPrincipal:
     return principal
 
 
-async def existing_case(
-    connection: AsyncConnection, creator: MemberPrincipal, key: str | None
-) -> uuid.UUID | None:
-    if key is None:
-        return None
-    await connection.execute(
-        select(
-            func.pg_advisory_xact_lock(
-                func.hashtextextended(f"case-request:{creator.user_id}:{key}", 0)
-            )
-        )
-    )
-    return await connection.scalar(
-        select(case_requests.c.case_id).where(
-            case_requests.c.tenant_id == creator.tenant_id,
-            case_requests.c.user_id == creator.user_id,
-            case_requests.c.request_key == key,
-        )
-    )
-
-
 async def label_for(connection: AsyncConnection, draft: CaseDraft) -> str:
     taken = await connection.scalar(
         select(exists().where(cases.c.project_id == draft.project_id, cases.c.label == draft.label))
@@ -125,30 +55,6 @@ async def label_for(connection: AsyncConnection, draft: CaseDraft) -> str:
     if taken:
         raise CaseLabelTakenError
     return draft.label
-
-
-async def insert_specimens(
-    connection: AsyncConnection, tenant_id: uuid.UUID, case_id: uuid.UUID, draft: CaseDraft
-) -> None:
-    for specimen in draft.specimens:
-        specimen_id = uuid.uuid4()
-        await connection.execute(
-            insert(specimens).values(
-                id=specimen_id,
-                tenant_id=tenant_id,
-                case_id=case_id,
-                **specimen.model_dump(exclude={"blocks"}),
-            )
-        )
-        for block in specimen.blocks:
-            await connection.execute(
-                insert(blocks).values(
-                    tenant_id=tenant_id,
-                    case_id=case_id,
-                    specimen_id=specimen_id,
-                    **block.model_dump(),
-                )
-            )
 
 
 router = APIRouter(prefix="/api/cases", tags=["cases"])
@@ -162,17 +68,11 @@ router = APIRouter(prefix="/api/cases", tags=["cases"])
 )
 async def create_case(
     draft: CaseDraft,
-    response: Response,
     principal: CurrentPrincipal,
     connection: TenantConnection,
-    idempotency_key: Annotated[str | None, Header(max_length=100)] = None,
 ) -> CaseDetail:
     creator = creator_of(principal)
     tenant_id = creator.tenant_id
-    repeated = await existing_case(connection, creator, idempotency_key)
-    if repeated is not None:
-        response.status_code = 200
-        return await case_detail(connection, principal, repeated)
     await require_open_project(connection, draft.project_id)
     await require_owner(connection, principal, draft.project_id)
     case_id = uuid.uuid4()
@@ -182,21 +82,9 @@ async def create_case(
             tenant_id=tenant_id,
             project_id=draft.project_id,
             label=await label_for(connection, draft),
-            source=CaseSource.MANUAL,
             created_by_user_id=creator.user_id,
-            requested_by=draft.requested_by,
         )
     )
-    await insert_specimens(connection, tenant_id, case_id, draft)
-    if idempotency_key is not None:
-        await connection.execute(
-            upsert(case_requests).values(
-                tenant_id=tenant_id,
-                user_id=creator.user_id,
-                request_key=idempotency_key,
-                case_id=case_id,
-            )
-        )
     await record(
         connection,
         actor_of(principal),
@@ -204,9 +92,5 @@ async def create_case(
         AuditTarget.CASE,
         case_id,
         tenant_id=tenant_id,
-        details={
-            "source": CaseSource.MANUAL,
-            "specimens": len(draft.specimens),
-        },
     )
     return await case_detail(connection, principal, case_id)

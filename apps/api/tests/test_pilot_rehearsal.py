@@ -148,5 +148,5 @@ def test_the_pilot_sample_imports_through_the_command_with_a_service_token(
     assert owner(
         database,
         f"SELECT count(*) FROM cases WHERE project_id = '{lab.project}' "
-        "AND created_by_user_id IS NULL AND source = 'upload'",
+        "AND created_by_user_id IS NULL",
     ) == [(3,)]

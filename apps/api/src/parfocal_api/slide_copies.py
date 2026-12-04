@@ -14,7 +14,7 @@ from parfocal_api.principals import MemberPrincipal, Principal, database_scope
 from parfocal_api.problems import BadRequestError, NotFoundError
 from parfocal_api.projects import require_open_project, require_owner
 from parfocal_api.slide_ingest import free_label, taken_labels
-from parfocal_api.tables import CaseSource, cases, projects, slides
+from parfocal_api.tables import cases, projects, slides
 from parfocal_common.ingest import slide_prefix
 from parfocal_common.object_store import ObjectStore
 
@@ -101,7 +101,6 @@ async def copied_case(
             tenant_id=tenant_id,
             project_id=project_id,
             label=label,
-            source=CaseSource.COPY,
             created_by_user_id=(
                 principal.user_id if isinstance(principal, MemberPrincipal) else None
             ),
@@ -114,7 +113,6 @@ async def copied_case(
         AuditTarget.CASE,
         case_id,
         tenant_id=tenant_id,
-        details={"source": CaseSource.COPY},
     )
     return case_id, label
 

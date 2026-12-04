@@ -228,14 +228,11 @@ def test_every_kind_carries_its_origin_as_ids_and_route_names(api: ApiAs, databa
 @pytest.mark.db
 def test_a_link_follows_a_moved_slide_and_a_merged_object(api: ApiAs, database: str) -> None:
     r = review(api, database)
-    source, moved_to, mover = cases_for(database, r)
+    _, moved_to, mover = cases_for(database, r)
     link = told(database, r, "first", NotificationKind.RESULT_SET_ADDED, r.slide)
     before = opened(api, r, "first", link)
-    assert (before["case_id"], before["object_id"], before["resolved_from"]) == (
-        str(source),
-        "T2",
-        None,
-    )
+    assert "case_id" not in before
+    assert (before["object_id"], before["resolved_from"]) == ("T2", None)
 
     moved = api(mover).post(
         f"/api/slides/{r.slide}/move", json={"case_id": str(moved_to), "reason": MOVE_REASON}
@@ -244,7 +241,7 @@ def test_a_link_follows_a_moved_slide_and_a_merged_object(api: ApiAs, database: 
     assert merge(api, r, "T2", "T1").status_code == 201
 
     after = opened(api, r, "first", link)
-    assert (after["slide_id"], after["case_id"]) == (str(r.slide), str(moved_to))
+    assert after["slide_id"] == str(r.slide)
     assert (after["object_id"], after["resolved_from"]) == ("T1", "T2")
     assert after["origin"]["route"] == "task"
     notice = owner(
@@ -252,16 +249,14 @@ def test_a_link_follows_a_moved_slide_and_a_merged_object(api: ApiAs, database: 
         f"SELECT id FROM notifications WHERE kind = 'slide-moved' AND target_id = '{r.slide}'",
     )[0][0]
     shown = opened(api, r, "owner", str(notice))
-    assert (shown["case_id"], shown["origin"]) == (
-        str(moved_to),
-        {
-            "route": "case",
-            "project_id": str(r.project),
-            "case_id": str(moved_to),
-            "task_id": None,
-            "slide_id": None,
-        },
-    )
+    assert "case_id" not in shown
+    assert shown["origin"] == {
+        "route": "case",
+        "project_id": str(r.project),
+        "case_id": str(moved_to),
+        "task_id": None,
+        "slide_id": None,
+    }
     hits = (
         api(r.people["first"])
         .get(
