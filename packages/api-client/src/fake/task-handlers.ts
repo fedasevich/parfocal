@@ -68,12 +68,12 @@ export const toProjectSlides = (projectId: string): ProjectSlide[] =>
           id: slide.id,
           label: slide.label,
           stain: slide.stain,
-          case:
+          folder:
             slide.caseLabel === null
               ? null
               : {
                   id: taskCaseId(slide.caseLabel) ?? "",
-                  label: slide.caseLabel,
+                  name: slide.caseLabel,
                 },
           result_set_ids: slide.sets.map(resultSetIdOf),
           drawn_count: slide.drawn ?? 0,

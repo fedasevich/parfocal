@@ -6,7 +6,6 @@ import { adminHandlers } from "./admin-handlers.ts";
 import { annotationHandlers } from "./annotation-handlers.ts";
 import { passwordSignInHandlers } from "./auth-handlers.ts";
 import { bestEmbeddingHandlers } from "./best-embedding-handlers.ts";
-import { caseHandlers } from "./case-handlers.ts";
 import { connectModelHandlers } from "./connect-model-handlers.ts";
 import { consoleHandlers } from "./console-handlers.ts";
 import { correctionsHandlers } from "./corrections-handlers.ts";
@@ -15,6 +14,7 @@ import { createdRecordHandlers } from "./create-handlers.ts";
 import { datasetHandlers } from "./dataset-handlers.ts";
 import { deletedResultSetHandlers } from "./deleted-result-sets.ts";
 import { checklistHandlers, draftHandlers } from "./draft-handlers.ts";
+import { folderHandlers } from "./folder-handlers.ts";
 import { jobHandlers } from "./job-handlers.ts";
 import { paintedMapHandlers } from "./painted-map-handlers.ts";
 import { peopleHandlers } from "./people-handlers.ts";
@@ -74,7 +74,7 @@ export function fakeApiHandlers(scope: FakeApiScope): RequestHandler[] {
     ...connectModelHandlers(),
     ...adjudicationHandlers(),
     ...reportPreviewHandlers(),
-    ...caseHandlers(),
+    ...folderHandlers(),
     ...createdRecordHandlers(),
     ...uploadHandlers(),
     ...deletedResultSetHandlers(),
@@ -117,7 +117,6 @@ export {
 } from "./admin-handlers.ts";
 export { annotationHandlers, resetFakeAnnotations } from "./annotation-handlers.ts";
 export { type FakeBestScene, setFakeBestScene } from "./best-embedding-handlers.ts";
-export { resetSlideEdits } from "./case-handlers.ts";
 export {
   brokenLabServer,
   toConnectedModel,
@@ -146,6 +145,7 @@ export {
 } from "./coverage-handlers.ts";
 export { resetCreatedRecords, setFakeSampleDelay } from "./create-handlers.ts";
 export { type DraftOperation, draftHandlers, draftOperations } from "./draft-handlers.ts";
+export { resetSlideEdits } from "./folder-handlers.ts";
 export { forgetFakeSignIn, markFakeSignIn } from "./fresh-sign-in.ts";
 export { toProjectModels } from "./job-handlers.ts";
 export {

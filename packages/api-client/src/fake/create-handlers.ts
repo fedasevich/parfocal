@@ -1,11 +1,9 @@
 import { delay, HttpResponse, http, type RequestHandler } from "msw";
-import type { CaseDraft, ProjectDraft, Workspace } from "../generated/api.ts";
-import { toCaseDetail } from "./case-handlers.ts";
+import type { ProjectDraft, Workspace } from "../generated/api.ts";
 import {
-  cases,
+  folders,
   type ProjectCode,
   projects,
-  type ScenarioCase,
   type ScenarioProject,
   sampleOutline,
   sampleProject,
@@ -23,15 +21,15 @@ export function setFakeSampleDelay(ms: number): void {
 }
 
 const seededProjects = projects.length;
-const seededCases = cases.length;
+const seededFolders = folders.length;
 
 export const resetCreatedRecords = () => {
-  for (const created of cases.slice(seededCases)) {
+  for (const created of folders.slice(seededFolders)) {
     const owner = projects.find((project) => project.code === created.project);
-    if (owner) owner.counts.cases -= 1;
+    if (owner) owner.counts.folders -= 1;
   }
   projects.length = seededProjects;
-  cases.length = seededCases;
+  folders.length = seededFolders;
 };
 
 const problem = (status: number, title: string, code: string) =>
@@ -101,30 +99,9 @@ export const createdRecordHandlers = (): RequestHandler[] => [
       owner: fakeView().viewer,
       members: [fakeView().viewer],
       createdAt: scenarioNow,
-      counts: { cases: 0, slides: 0, resultSets: 0, reviewedPercent: 0 },
+      counts: { folders: 0, slides: 0, resultSets: 0, reviewedPercent: 0 },
     };
     projects.push(project);
     return HttpResponse.json(toProject(project), { status: 201 });
-  }),
-  http.post("*/api/cases", async ({ request }) => {
-    const draft = (await request.json()) as CaseDraft;
-    const project = projects.find((candidate) => candidate.id === draft.project_id);
-    if (project === undefined) return problem(404, "Project not found", "not-found");
-    if (cases.some((item) => item.project === project.code && item.label === draft.label)) {
-      return problem(409, "A case with this ID already exists", "case-exists");
-    }
-    const created: ScenarioCase = {
-      id: uuid(4, 100 + cases.length),
-      label: draft.label,
-      project: project.code,
-      specimen: "",
-      folder: "",
-    };
-    cases.push(created);
-    project.counts.cases += 1;
-    const detail = toCaseDetail(created.id);
-    return detail === null
-      ? problem(500, "The case was not saved", "internal")
-      : HttpResponse.json(detail, { status: 201 });
   }),
 ];

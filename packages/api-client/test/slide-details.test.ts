@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { after, afterEach, before, test } from "node:test";
 import { setupServer } from "msw/node";
 import { fakeApiHandlers, resetSlideEdits, scenario } from "../src/fake/index.ts";
-import type { CaseDetail, SlideDetail } from "../src/index.ts";
-import { ApiError, changeSlideDetails, getCase, reorderCaseSlides } from "../src/index.ts";
+import type { FolderDetail, SlideDetail } from "../src/index.ts";
+import { ApiError, changeSlideDetails, getFolder, reorderFolderSlides } from "../src/index.ts";
 
 const server = setupServer(...fakeApiHandlers("all"));
 let patchedFetch: typeof fetch;
@@ -22,12 +22,13 @@ after(() => {
   server.close();
 });
 
-const caseId = scenario.cases.find((item) => item.label === "S26-04812")?.id ?? "";
+const projectId = scenario.projectByCode("P07").id;
+const folderId = scenario.folders.find((item) => item.label === "S26-04812")?.id ?? "";
 const a1 = scenario.slideOf("P07", "S26-04812", "A1");
 const a3 = scenario.slideOf("P07", "S26-04812", "A3");
 
 const labels = async () =>
-  ((await getCase(caseId)).data as CaseDetail).slides.map((slide) => slide.label);
+  ((await getFolder(projectId, folderId)).data as FolderDetail).slides.map((slide) => slide.label);
 
 test("the fake API changes a slide's stain and label and keeps the rest", async () => {
   const changed = (await changeSlideDetails(a1.id, { stain: "PAS", label: "A1-2" }))
@@ -36,7 +37,7 @@ test("the fake API changes a slide's stain and label and keeps the rest", async 
   assert.deepEqual(await labels(), ["A1-2", "A2", "A3"]);
 });
 
-test("the fake API refuses a label another slide of the case has", async () => {
+test("the fake API refuses a label another slide of the folder has", async () => {
   await assert.rejects(changeSlideDetails(a1.id, { label: "A2" }), (error: unknown) => {
     assert.ok(error instanceof ApiError);
     assert.equal(error.status, 409);
@@ -44,12 +45,13 @@ test("the fake API refuses a label another slide of the case has", async () => {
   });
 });
 
-test("the fake API reorders a case and puts unlisted slides after the listed ones", async () => {
-  const reordered = (await reorderCaseSlides(caseId, { slide_ids: [a3.id] })).data as CaseDetail;
+test("the fake API reorders a folder and puts unlisted slides after the listed ones", async () => {
+  const reordered = (await reorderFolderSlides(projectId, folderId, { slide_ids: [a3.id] }))
+    .data as FolderDetail;
   assert.deepEqual(
     reordered.slides.map((slide) => slide.label),
     ["A3", "A1", "A2"],
   );
   assert.deepEqual(await labels(), ["A3", "A1", "A2"]);
-  await assert.rejects(reorderCaseSlides(caseId, { slide_ids: [a3.id, a3.id] }));
+  await assert.rejects(reorderFolderSlides(projectId, folderId, { slide_ids: [a3.id, a3.id] }));
 });

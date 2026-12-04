@@ -39,10 +39,10 @@ import {
   postAnnouncement,
   resetAnnouncementBoard,
 } from "./announcement-board.ts";
-import { editedSlideLabel } from "./case-handlers.ts";
 import { countsAsChangesFor, decisionSettingsFor } from "./decision-settings.ts";
 import { withoutDeleted } from "./deleted-result-sets.ts";
 import { taskDisplayFor } from "./display-settings.ts";
+import { editedSlideLabel } from "./folder-handlers.ts";
 import { drawnPage } from "./page-flags.ts";
 import { queueTaskView } from "./queue-scene.ts";
 import {
@@ -53,7 +53,7 @@ import {
   rt17SetId,
 } from "./review-decisions.ts";
 import {
-  cases,
+  folders,
   myWorkSlideIds,
   notifications,
   type PersonKey,
@@ -172,7 +172,7 @@ export const toSlideRow = (slideId: string): SlideRow => {
     if (set === undefined) throw new Error(`no scenario result set ${key}`);
     return { id: set.id, name: `${set.name} ${set.version}`, status: "ready" as const };
   });
-  const caseId = cases.find((item) => item.label === slide.caseLabel)?.id ?? null;
+  const caseId = folders.find((item) => item.label === slide.caseLabel)?.id ?? null;
   return {
     id: slide.id,
     label: editedSlideLabel(slide),
@@ -500,7 +500,7 @@ const searchIndex = (): SearchHit[] => [
     id: project.id,
     label: `${project.code} · ${project.name}`,
   })),
-  ...cases.map((item) => ({
+  ...folders.map((item) => ({
     kind: "case" as const,
     id: item.id,
     label: item.label,

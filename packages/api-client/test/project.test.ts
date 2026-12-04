@@ -47,11 +47,11 @@ const a1 = scenario.slideOf("P07", "S26-04812", "A1");
 test("the project overview reads the same counts as the scenario project", async () => {
   const overview = body(await getProjectOverview(p07.id));
   assert.equal(overview.slides, p07.counts.slides);
-  assert.equal(overview.cases, p07.counts.cases);
+  assert.equal(overview.folders, p07.counts.folders);
   assert.equal(overview.reviewed_percent, p07.counts.reviewedPercent);
   assert.equal(overview.objects, 412880);
   assert.deepEqual(
-    overview.case_groups.map((group) => [group.label, group.slide_count]),
+    overview.folder_groups.map((group) => [group.name, group.slide_count]),
     [
       ["S26-04812", 3],
       ["S26-04769", 9],

@@ -40,13 +40,13 @@ export type ScenarioProject = {
 };
 
 export type ProjectCounts = {
-  cases: number;
+  folders: number;
   slides: number;
   resultSets: number;
   reviewedPercent: number;
 };
 
-export type ScenarioCase = {
+export type ScenarioFolder = {
   id: string;
   label: string;
   project: ProjectCode;
@@ -188,7 +188,7 @@ export const projects: ScenarioProject[] = [
     owner: "DH",
     members: ["DH", "LM", "SM", "AK"],
     createdAt: "2026-09-02T09:00:00Z",
-    counts: { cases: 24, slides: 61, resultSets: 3, reviewedPercent: 62 },
+    counts: { folders: 24, slides: 61, resultSets: 3, reviewedPercent: 62 },
   },
   {
     code: "P03",
@@ -201,7 +201,7 @@ export const projects: ScenarioProject[] = [
     owner: "LM",
     members: ["LM", "SM", "TB", "JR"],
     createdAt: "2026-01-12T09:00:00Z",
-    counts: { cases: 12, slides: 31, resultSets: 1, reviewedPercent: 40 },
+    counts: { folders: 12, slides: 31, resultSets: 1, reviewedPercent: 40 },
   },
   {
     code: "P09",
@@ -214,7 +214,7 @@ export const projects: ScenarioProject[] = [
     owner: "DH",
     members: ["DH", "AK", "SM", "LM"],
     createdAt: "2026-09-21T09:00:00Z",
-    counts: { cases: 0, slides: 40, resultSets: 3, reviewedPercent: 18 },
+    counts: { folders: 0, slides: 40, resultSets: 3, reviewedPercent: 18 },
   },
   {
     code: "P11",
@@ -227,28 +227,28 @@ export const projects: ScenarioProject[] = [
     owner: "JR",
     members: ["JR", "DH"],
     createdAt: "2026-10-05T09:00:00Z",
-    counts: { cases: 8, slides: 22, resultSets: 2, reviewedPercent: 0 },
+    counts: { folders: 8, slides: 22, resultSets: 2, reviewedPercent: 0 },
   },
 ];
 
-const scenarioCase = (
+const scenarioFolder = (
   index: number,
   label: string,
   project: ProjectCode,
   specimen: string,
   folder: string,
-): ScenarioCase => ({ id: uuid(4, index), label, project, specimen, folder });
+): ScenarioFolder => ({ id: uuid(4, index), label, project, specimen, folder });
 
-export const cases: ScenarioCase[] = [
-  scenarioCase(1, "S26-04812", "P07", "Sentinel lymph node, left axilla", "Lymph nodes"),
-  scenarioCase(2, "S26-04769", "P07", "Axillary dissection, 14 nodes", "Lymph nodes"),
-  scenarioCase(3, "S26-04777", "P07", "Sentinel lymph node, right axilla", "Lymph nodes"),
-  scenarioCase(4, "S26-04740", "P07", "Lymph node, cervical", "Lymph nodes"),
-  scenarioCase(5, "S26-04751", "P07", "Sentinel lymph node, left axilla", "Lymph nodes"),
-  scenarioCase(6, "S26-04820", "P03", "Breast core biopsy, right", "Breast"),
-  scenarioCase(7, "S26-04728", "P03", "Skin excision, back", "Skin"),
-  scenarioCase(8, "S26-04733", "P11", "Colon biopsies, 4 sites", "GI"),
-  scenarioCase(9, "Showcase case", "P03", "Sentinel lymph nodes, left axilla", "Lymph nodes"),
+export const folders: ScenarioFolder[] = [
+  scenarioFolder(1, "S26-04812", "P07", "Sentinel lymph node, left axilla", "Lymph nodes"),
+  scenarioFolder(2, "S26-04769", "P07", "Axillary dissection, 14 nodes", "Lymph nodes"),
+  scenarioFolder(3, "S26-04777", "P07", "Sentinel lymph node, right axilla", "Lymph nodes"),
+  scenarioFolder(4, "S26-04740", "P07", "Lymph node, cervical", "Lymph nodes"),
+  scenarioFolder(5, "S26-04751", "P07", "Sentinel lymph node, left axilla", "Lymph nodes"),
+  scenarioFolder(6, "S26-04820", "P03", "Breast core biopsy, right", "Breast"),
+  scenarioFolder(7, "S26-04728", "P03", "Skin excision, back", "Skin"),
+  scenarioFolder(8, "S26-04733", "P11", "Colon biopsies, 4 sites", "GI"),
+  scenarioFolder(9, "Showcase case", "P03", "Sentinel lymph nodes, left axilla", "Lymph nodes"),
 ];
 
 const slide = (
@@ -817,7 +817,7 @@ export const sampleProject = {
   colour: 4,
   members: ["LM"] as PersonKey[],
   counts: {
-    cases: 1,
+    folders: 1,
     slides: sampleOutline.slides,
     resultSets: sampleOutline.result_sets,
     reviewedPercent: 0,

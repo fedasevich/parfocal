@@ -21,7 +21,7 @@ import {
   type UploadState,
   UploadStatus,
 } from "../generated/api.ts";
-import { cases, projects, slides, uuid } from "./scenario.ts";
+import { folders, projects, slides, uuid } from "./scenario.ts";
 
 const slideExtensions = new Set([
   "svs",
@@ -133,7 +133,7 @@ const sortFiles = (request: SortingRequest): Sorting => {
     const known =
       label === null
         ? undefined
-        : cases.find((item) => item.label === label && item.project === project?.code);
+        : folders.find((item) => item.label === label && item.project === project?.code);
     const copy = stemOf(path).startsWith("dup-");
     const keep = request.slide_decisions?.find((item) => item.path === path)?.keep;
     const skipped = copy ? keep !== true : keep === false;
@@ -189,19 +189,19 @@ const apply = (request: SortingRequest): Sorting => {
   for (const slide of sorting.slides) {
     if (slide.case === null) continue;
     const label = slide.case.label;
-    let item = cases.find(
+    let item = folders.find(
       (candidate) => candidate.label === label && candidate.project === project.code,
     );
     if (item === undefined) {
       item = {
-        id: uuid(4, 100 + cases.length),
+        id: uuid(4, 100 + folders.length),
         label,
         project: project.code,
         specimen: "",
         folder: "",
       };
-      cases.push(item);
-      project.counts.cases += 1;
+      folders.push(item);
+      project.counts.folders += 1;
       fresh.push(label);
     }
     slide.case = { label, case_id: item.id };

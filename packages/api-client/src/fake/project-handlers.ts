@@ -36,7 +36,7 @@ import { withoutDeleted } from "./deleted-result-sets.ts";
 import { taskDisplayFor } from "./display-settings.ts";
 import { hidesRt17Sets, rt17SetId } from "./review-decisions.ts";
 import {
-  cases,
+  folders,
   type ProjectCode,
   people,
   projects,
@@ -122,7 +122,7 @@ export const toProjectOverview = (idOrCode: string): ProjectOverview => {
   const seed = overviewSeedOf(project.code);
   return {
     project_id: project.id,
-    cases: project.counts.cases,
+    folders: project.counts.folders,
     slides: project.counts.slides,
     result_sets: project.counts.resultSets,
     objects: seed.objects ?? project.counts.slides * objectsPerSlide,
@@ -130,10 +130,11 @@ export const toProjectOverview = (idOrCode: string): ProjectOverview => {
     reviewed_slides: Math.round((project.counts.reviewedPercent / 100) * project.counts.slides),
     needs_review: seed.needsReview,
     no_results: seed.noResults,
-    case_groups: cases
+    folder_groups: folders
       .filter((item) => item.project === project.code)
       .map((item) => ({
-        label: item.label,
+        id: item.id,
+        name: item.label,
         slide_count: Math.max(
           caseSlideCounts[item.label] ?? 0,
           slides.filter((slide) => slide.caseLabel === item.label).length,

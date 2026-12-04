@@ -8,7 +8,7 @@ import {
   scenarioCaseOverlays,
   setFakeView,
 } from "../src/fake/index.ts";
-import { getCase, getSharedReport } from "../src/index.ts";
+import { getFolder, getSharedReport } from "../src/index.ts";
 
 const server = setupServer(...fakeApiHandlers("all"));
 let patchedFetch: typeof fetch;
@@ -29,16 +29,16 @@ after(() => {
   globalThis.fetch = patchedFetch;
 });
 
-const showcase = scenario.cases.find(
+const showcase = scenario.folders.find(
   (item) => item.label === "Showcase case" && item.project === "P03",
 );
 
 test("the showcase case opens with its three gallery slides", async () => {
   assert.ok(showcase);
-  const opened = await getCase(showcase.id);
+  const opened = await getFolder(scenario.projectByCode(showcase.project).id, showcase.id);
   assert.equal(opened.status, 200);
   if (opened.status !== 200) return;
-  assert.equal(opened.data.label, "Showcase case");
+  assert.equal(opened.data.name, "Showcase case");
   assert.deepEqual(
     opened.data.slides.map((slide) => slide.label),
     ["CMU-1-Small-Region.svs", "CMU-1.ndpi", "Philips-4.tiff"],

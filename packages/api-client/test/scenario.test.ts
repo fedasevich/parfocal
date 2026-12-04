@@ -2,14 +2,14 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { scenario } from "../src/fake/index.ts";
 
-const { people, projects, cases, slides, resultSets, reviewTasks, jobs, workspaces } = scenario;
+const { people, projects, folders, slides, resultSets, reviewTasks, jobs, workspaces } = scenario;
 
 test("ids are unique across the whole scenario", () => {
   const ids = [
     ...Object.values(people),
     ...workspaces,
     ...projects,
-    ...cases,
+    ...folders,
     ...slides,
     ...resultSets,
     ...reviewTasks,
@@ -20,16 +20,16 @@ test("ids are unique across the whole scenario", () => {
 
 test("every reference points at something in the scenario", () => {
   const projectCodes = new Set(projects.map((project) => project.code));
-  const caseLabels = new Set(cases.map((item) => item.label));
+  const caseLabels = new Set(folders.map((item) => item.label));
   for (const project of projects) {
     assert.ok(project.members.includes(project.owner), `${project.code} owner is a member`);
   }
-  for (const item of cases) assert.ok(projectCodes.has(item.project), item.label);
+  for (const item of folders) assert.ok(projectCodes.has(item.project), item.label);
   for (const slide of slides) {
     assert.ok(projectCodes.has(slide.project), slide.label);
     if (slide.caseLabel !== null) {
       assert.ok(caseLabels.has(slide.caseLabel), slide.caseLabel);
-      const owner = cases.find((item) => item.label === slide.caseLabel);
+      const owner = folders.find((item) => item.label === slide.caseLabel);
       assert.equal(owner?.project, slide.project, `${slide.caseLabel}/${slide.label}`);
     }
   }
