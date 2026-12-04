@@ -2,6 +2,24 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.108.0 (2026-12-04)
+
+### Features
+
+- ADAPT-033: The showcase seed makes plain folders and slide labels
+- ADAPT-033: The study seed, tasks and protocol use folders
+- ADAPT-033: The walkthrough chapters and load test use folders
+- ADAPT-033: The tour, help and flow map use folders
+
+### Fixes
+
+- ADAPT-033: Shorten the add scans task of the study
+
+### Docs
+
+- ADAPT-028: Log the v0.107.0 deploy
+- ADAPT-033: Log after merge
+
 ## v0.107.0 (2026-12-04)
 
 ### Features
