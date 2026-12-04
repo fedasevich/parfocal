@@ -10,7 +10,7 @@ url = "/projects/{project:Breast surgery sentinel nodes}?tab=slides"
 click = "Sign in as agent-walk@parfocal.eu. Open the clinical project. Slides are grouped by case."
 expect = "The three cases and the loose slide Missing file.svs."
 why = "Clinical work is organised by patient, not by slide."
-api = ["/api/cases", "/api/projects/{project:Breast surgery sentinel nodes}/slides"]
+api = ["/api/projects/{project:Breast surgery sentinel nodes}/folders", "/api/projects/{project:Breast surgery sentinel nodes}/slides"]
 
 [[chapter.step]]
 role = "owner"

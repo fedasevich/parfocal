@@ -9,7 +9,7 @@ from walkthrough.render import render
 from walkthrough.resolve import (
     Seed,
     UnresolvedError,
-    add_cases,
+    add_folders,
     add_projects,
     add_single,
     add_slides,
@@ -47,7 +47,7 @@ def seeded() -> Seed:
     )
     add_slides(seed, GALLERY, [{"id": "s-cmu", "label": "CMU-1.tiff"}])
     add_slides(seed, STUDY, [{"id": "s-other", "label": "CMU-1.tiff"}])
-    add_cases(seed, [{"id": "c-1", "label": "Showcase case", "project_id": "p-clinical"}])
+    add_folders(seed, [{"id": "c-1", "name": "Showcase case", "project_id": "p-clinical"}])
     add_single(seed, "adj_task:adjudicator", "t-queue")
     add_single(seed, "job", None)
     return seed
@@ -90,11 +90,11 @@ class ResolveTest(unittest.TestCase):
         with self.assertRaises(UnresolvedError):
             fill("{task_slide:Every outcome review|3}", seed)
 
-    def test_cases_and_singles(self) -> None:
+    def test_folders_and_singles(self) -> None:
         seed = seeded()
         self.assertEqual(
-            fill("/projects/{case_project:Showcase case}/cases/{case:Showcase case}", seed),
-            "/projects/p-clinical/cases/c-1",
+            fill("/projects/{folder_project:Showcase case}/folders/{folder:Showcase case}", seed),
+            "/projects/p-clinical/folders/c-1",
         )
         self.assertEqual(fill("{adj_task:adjudicator}", seed), "t-queue")
 

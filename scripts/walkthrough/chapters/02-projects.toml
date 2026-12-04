@@ -88,17 +88,17 @@ api = ["/api/projects/{project:Scanner format comparison}/result-sets"]
 [[chapter.step]]
 role = "researcher"
 title = "Make a new case"
-url = "/projects/{project:Breast surgery sentinel nodes}/cases/new"
+url = "/projects/{project:Breast surgery sentinel nodes}?tab=slides"
 click = "The New case drawer opens over the clinical project. Look at Case ID, Patient and Specimen. Press Cancel, or Create case for a throwaway case."
 expect = "The drawer fits the window. Create case adds the case and offers to upload its slides."
 why = "In a clinical project, slides belong to a patient's case."
-api = ["/api/cases", "/api/projects/{project:Breast surgery sentinel nodes}"]
+api = ["/api/projects/{project:Breast surgery sentinel nodes}/folders", "/api/projects/{project:Breast surgery sentinel nodes}"]
 
 [[chapter.step]]
 role = "researcher"
 title = "Upload slides into a case"
-url = "/projects/{case_project:Showcase case}/cases/{case:Showcase case}/upload"
+url = "/projects/{folder_project:Showcase case}/folders/{folder:Showcase case}/upload"
 click = "The case upload drawer has Upload slides, Drop slides here and Choose file. During an upload it shows Pause, Resume, Retry and Cancel."
 expect = "With no file picked it says No files yet. If the network drops it says Connection lost. Trying again, attempt 1 of 3."
 why = "Adding a late slide to an existing case must not need the whole upload page."
-api = ["/api/cases/{case:Showcase case}"]
+api = ["/api/projects/{folder_project:Showcase case}/folders/{folder:Showcase case}"]

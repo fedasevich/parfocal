@@ -3,7 +3,7 @@ from typing import Any
 from walkthrough.client import Client
 from walkthrough.resolve import (
     Seed,
-    add_cases,
+    add_folders,
     add_projects,
     add_single,
     add_slides,
@@ -36,6 +36,7 @@ def project_seed(seed: Seed, owner: Client) -> None:
         add_slides(
             seed, str(project["name"]), answered(owner, f"/api/projects/{project_id}/slides") or []
         )
+        add_folders(seed, answered(owner, f"/api/projects/{project_id}/folders") or [])
         runs = answered(owner, f"/api/projects/{project_id}/model-runs") or []
         if runs:
             add_single(seed, "run", first(runs))
@@ -43,7 +44,6 @@ def project_seed(seed: Seed, owner: Client) -> None:
 
 
 def personal_seed(seed: Seed, owner: Client, roles: dict[str, Client]) -> None:
-    add_cases(seed, answered(owner, "/api/cases") or [])
     jobs = answered(owner, "/api/me/jobs") or []
     add_single(seed, "job", first(jobs))
     if jobs and isinstance(jobs[0].get("project"), dict):

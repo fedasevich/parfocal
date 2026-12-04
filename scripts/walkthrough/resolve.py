@@ -17,8 +17,8 @@ class Seed:
     task_projects: dict[str, str] = field(default_factory=dict)
     task_slides: dict[str, list[str]] = field(default_factory=dict)
     slides: dict[tuple[str, str], str] = field(default_factory=dict)
-    cases: dict[str, str] = field(default_factory=dict)
-    case_projects: dict[str, str] = field(default_factory=dict)
+    folders: dict[str, str] = field(default_factory=dict)
+    folder_projects: dict[str, str] = field(default_factory=dict)
     singles: dict[str, str] = field(default_factory=dict)
 
 
@@ -45,11 +45,11 @@ def add_slides(seed: Seed, project_name: str, slides: list[dict[str, Any]]) -> N
         seed.slides.setdefault((project_name, str(slide["label"])), str(slide["id"]))
 
 
-def add_cases(seed: Seed, cases: list[dict[str, Any]]) -> None:
-    for case in cases:
-        label = str(case["label"])
-        seed.cases.setdefault(label, str(case["id"]))
-        seed.case_projects.setdefault(label, str(case["project_id"]))
+def add_folders(seed: Seed, folders: list[dict[str, Any]]) -> None:
+    for folder in folders:
+        name = str(folder["name"])
+        seed.folders.setdefault(name, str(folder["id"]))
+        seed.folder_projects.setdefault(name, str(folder["project_id"]))
 
 
 def add_single(seed: Seed, key: str, value: object) -> None:
@@ -89,10 +89,10 @@ def value_of(seed: Seed, kind: str, argument: str) -> str:
             return slides[index]
         case "slide":
             return lookup(seed.slides, pair(argument, kind), "slide")
-        case "case":
-            return lookup(seed.cases, argument, "case")
-        case "case_project":
-            return lookup(seed.case_projects, argument, "case")
+        case "folder":
+            return lookup(seed.folders, argument, "folder")
+        case "folder_project":
+            return lookup(seed.folder_projects, argument, "folder")
         case _:
             return lookup(seed.singles, kind if not argument else f"{kind}:{argument}", kind)
 
