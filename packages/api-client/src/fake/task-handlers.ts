@@ -32,6 +32,7 @@ import {
   toDecisionSettings,
 } from "./decision-settings.ts";
 import { setAddMissed, taskDisplayFor } from "./display-settings.ts";
+import { editedSlideLabel, editedSlideStain, isFolderDeleted } from "./folder-handlers.ts";
 import { toAnnotateReviewTask } from "./project-handlers.ts";
 import {
   folders,
@@ -72,7 +73,12 @@ const folderOf = (slide: { project: string; caseLabel: string | null }) => {
   const found =
     slide.caseLabel === null
       ? undefined
-      : folders.find((item) => item.project === slide.project && item.label === slide.caseLabel);
+      : folders.find(
+          (item) =>
+            !isFolderDeleted(item.id) &&
+            item.project === slide.project &&
+            item.label === slide.caseLabel,
+        );
   return found === undefined ? null : { id: found.id, name: found.label };
 };
 
@@ -80,8 +86,18 @@ const placedFolderOf = (slide: { id: string; caseLabel: string | null }) => {
   const live = slides.find((candidate) => candidate.id === slide.id);
   return folderOf({
     project: live?.project ?? "P07",
-    caseLabel: live?.caseLabel ?? slide.caseLabel,
+    caseLabel: live !== undefined ? live.caseLabel : slide.caseLabel,
   });
+};
+
+const liveLabelOf = (slide: { id: string; label: string }) => {
+  const live = slides.find((candidate) => candidate.id === slide.id);
+  return live !== undefined ? editedSlideLabel(live) : slide.label;
+};
+
+const liveStainOf = (slide: { id: string; stain: string }) => {
+  const live = slides.find((candidate) => candidate.id === slide.id);
+  return live !== undefined ? editedSlideStain(live) : slide.stain;
 };
 
 export const toProjectSlides = (projectId: string): ProjectSlide[] => {
@@ -91,8 +107,8 @@ export const toProjectSlides = (projectId: string): ProjectSlide[] => {
     return own.map(
       (slide): ProjectSlide => ({
         id: slide.id,
-        label: slide.label,
-        stain: slide.stain,
+        label: editedSlideLabel(slide),
+        stain: editedSlideStain(slide),
         folder: folderOf(slide),
         result_set_ids: [],
       }),
@@ -100,8 +116,8 @@ export const toProjectSlides = (projectId: string): ProjectSlide[] => {
   const listed = taskSlides.map(
     (slide): ProjectSlide => ({
       id: slide.id,
-      label: slide.label,
-      stain: slide.stain,
+      label: liveLabelOf(slide),
+      stain: liveStainOf(slide),
       folder: placedFolderOf(slide),
       result_set_ids: slide.sets.map(resultSetIdOf),
       drawn_count: slide.drawn ?? 0,
@@ -115,8 +131,8 @@ export const toProjectSlides = (projectId: string): ProjectSlide[] => {
       .map(
         (slide): ProjectSlide => ({
           id: slide.id,
-          label: slide.label,
-          stain: slide.stain,
+          label: editedSlideLabel(slide),
+          stain: editedSlideStain(slide),
           folder: folderOf(slide),
           result_set_ids: [],
         }),

@@ -34,6 +34,7 @@ import { annotateBlindFirst } from "./annotate-task-listing.ts";
 import { countsAsChangesFor, decisionSettingsFor } from "./decision-settings.ts";
 import { withoutDeleted } from "./deleted-result-sets.ts";
 import { taskDisplayFor } from "./display-settings.ts";
+import { editedSlideStain, isFolderDeleted } from "./folder-handlers.ts";
 import { hidesRt17Sets, rt17SetId } from "./review-decisions.ts";
 import {
   folders,
@@ -131,13 +132,14 @@ export const toProjectOverview = (idOrCode: string): ProjectOverview => {
     needs_review: seed.needsReview,
     no_results: seed.noResults,
     folder_groups: folders
-      .filter((item) => item.project === project.code)
+      .filter((item) => item.project === project.code && !isFolderDeleted(item.id))
       .map((item) => ({
         id: item.id,
         name: item.label,
         slide_count: Math.max(
           caseSlideCounts[item.label] ?? 0,
-          slides.filter((slide) => slide.caseLabel === item.label).length,
+          slides.filter((slide) => slide.project === project.code && slide.caseLabel === item.label)
+            .length,
         ),
       })),
     slide_files: slides
@@ -145,7 +147,7 @@ export const toProjectOverview = (idOrCode: string): ProjectOverview => {
       .map((slide) => ({
         slide_id: slide.id,
         file: slide.file,
-        stain: slide.stain,
+        stain: editedSlideStain(slide),
         remote: slide.remote ?? null,
       })),
     study_template_id:

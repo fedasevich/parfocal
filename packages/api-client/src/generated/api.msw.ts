@@ -61,6 +61,7 @@ import type {
   FeedbackSent,
   FinalLayerStatus,
   FirstRead,
+  FolderDeleted,
   FolderDetail,
   FolderSummary,
   FormVersion,
@@ -3999,6 +4000,34 @@ export const getGetFolderResponseMock = (
       stain: faker.string.alpha({ length: { min: 10, max: 20 } }),
     }),
   ),
+  ...overrideResponse,
+});
+
+export const getRenameFolderResponseMock = (
+  overrideResponse: Partial<Extract<FolderDetail, object>> = {},
+): FolderDetail => ({
+  id: faker.string.uuid(),
+  project_id: faker.string.uuid(),
+  name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  slides: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      id: faker.string.uuid(),
+      label: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      barcode: faker.helpers.arrayElement([
+        faker.string.alpha({ length: { min: 10, max: 20 } }),
+        null,
+      ]),
+      stain: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    }),
+  ),
+  ...overrideResponse,
+});
+
+export const getDeleteFolderResponseMock = (
+  overrideResponse: Partial<Extract<FolderDeleted, object>> = {},
+): FolderDeleted => ({
+  id: faker.string.uuid(),
+  slides_moved: faker.number.int(),
   ...overrideResponse,
 });
 
@@ -20794,6 +20823,54 @@ export const getGetFolderMockHandler = (
   );
 };
 
+export const getRenameFolderMockHandler = (
+  overrideResponse?:
+    | FolderDetail
+    | ((
+        info: Parameters<Parameters<typeof http.patch>[1]>[0],
+      ) => Promise<FolderDetail> | FolderDetail),
+  options?: RequestHandlerOptions,
+) => {
+  return http.patch(
+    "*/api/projects/:projectId/folders/:folderId",
+    async (info: Parameters<Parameters<typeof http.patch>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getRenameFolderResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getDeleteFolderMockHandler = (
+  overrideResponse?:
+    | FolderDeleted
+    | ((
+        info: Parameters<Parameters<typeof http.delete>[1]>[0],
+      ) => Promise<FolderDeleted> | FolderDeleted),
+  options?: RequestHandlerOptions,
+) => {
+  return http.delete(
+    "*/api/projects/:projectId/folders/:folderId",
+    async (info: Parameters<Parameters<typeof http.delete>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getDeleteFolderResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
 export const getListFoldersMockHandler = (
   overrideResponse?:
     | FolderSummary[]
@@ -28787,6 +28864,8 @@ export const getParfocalAPIMock = () => [
   getGetOpinionFormTemplateMockHandler(),
   getListTaxonomyTemplatesMockHandler(),
   getGetFolderMockHandler(),
+  getRenameFolderMockHandler(),
+  getDeleteFolderMockHandler(),
   getListFoldersMockHandler(),
   getCreateFolderMockHandler(),
   getChangeSlideDetailsMockHandler(),

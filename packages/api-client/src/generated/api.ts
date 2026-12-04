@@ -3091,6 +3091,11 @@ export interface FirstRead {
   added: Annotation[];
 }
 
+export interface FolderDeleted {
+  id: string;
+  slides_moved: number;
+}
+
 export interface SlideDetail {
   id: string;
   label: string;
@@ -3124,6 +3129,14 @@ export interface FolderGroup {
   name: string;
   /** @minimum 0 */
   slide_count: number;
+}
+
+export interface FolderRename {
+  /**
+   * @minLength 1
+   * @maxLength 100
+   */
+  name: string;
 }
 
 export interface FolderSummary {
@@ -25818,6 +25831,320 @@ export function useGetFolder<TData = Awaited<ReturnType<typeof getFolder>>, TErr
 
   return withQueryKey(query, queryOptions.queryKey);
 }
+
+export type renameFolderResponse200 = {
+  data: FolderDetail;
+  status: 200;
+};
+
+export type renameFolderResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type renameFolderResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type renameFolderResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type renameFolderResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type renameFolderResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type renameFolderResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type renameFolderResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type renameFolderResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type renameFolderResponseSuccess = renameFolderResponse200 & {
+  headers: Headers;
+};
+export type renameFolderResponseError = (
+  | renameFolderResponse400
+  | renameFolderResponse401
+  | renameFolderResponse403
+  | renameFolderResponse404
+  | renameFolderResponse409
+  | renameFolderResponse422
+  | renameFolderResponse429
+  | renameFolderResponse500
+) & {
+  headers: Headers;
+};
+
+export type renameFolderResponse = renameFolderResponseSuccess | renameFolderResponseError;
+
+export const getRenameFolderUrl = (projectId: string, folderId: string) => {
+  return `/api/projects/${projectId}/folders/${folderId}`;
+};
+
+/**
+ * @summary Rename Folder
+ */
+export const renameFolder = async (
+  projectId: string,
+  folderId: string,
+  folderRename: FolderRename,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<renameFolderResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return apiFetch<renameFolderResponse>(getRenameFolderUrl(projectId, folderId), {
+    ...options,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    body: JSON.stringify(folderRename),
+  });
+};
+
+export const getRenameFolderMutationKey = () => ["renameFolder"] as const;
+
+export const getRenameFolderMutationOptions = <TError = Problem, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof renameFolder>>,
+    TError,
+    RenameFolderMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof renameFolder>>,
+  TError,
+  RenameFolderMutationVariables,
+  TContext
+> => {
+  const mutationKey = getRenameFolderMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof renameFolder>>,
+    RenameFolderMutationVariables
+  > = (props) => {
+    const { projectId, folderId, data } = props ?? {};
+
+    return renameFolder(projectId, folderId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RenameFolderMutationResult = NonNullable<Awaited<ReturnType<typeof renameFolder>>>;
+export type RenameFolderMutationBody = FolderRename;
+export type RenameFolderMutationError = Problem;
+export type RenameFolderMutationVariables = {
+  projectId: string;
+  folderId: string;
+  data: FolderRename;
+};
+
+/**
+ * @summary Rename Folder
+ */
+export const useRenameFolder = <TError = Problem, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof renameFolder>>,
+      TError,
+      RenameFolderMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof renameFolder>>,
+  TError,
+  RenameFolderMutationVariables,
+  TContext
+> => {
+  return useMutation(getRenameFolderMutationOptions(options), queryClient);
+};
+
+export type deleteFolderResponse200 = {
+  data: FolderDeleted;
+  status: 200;
+};
+
+export type deleteFolderResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type deleteFolderResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type deleteFolderResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type deleteFolderResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type deleteFolderResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type deleteFolderResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type deleteFolderResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type deleteFolderResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type deleteFolderResponseSuccess = deleteFolderResponse200 & {
+  headers: Headers;
+};
+export type deleteFolderResponseError = (
+  | deleteFolderResponse400
+  | deleteFolderResponse401
+  | deleteFolderResponse403
+  | deleteFolderResponse404
+  | deleteFolderResponse409
+  | deleteFolderResponse422
+  | deleteFolderResponse429
+  | deleteFolderResponse500
+) & {
+  headers: Headers;
+};
+
+export type deleteFolderResponse = deleteFolderResponseSuccess | deleteFolderResponseError;
+
+export const getDeleteFolderUrl = (projectId: string, folderId: string) => {
+  return `/api/projects/${projectId}/folders/${folderId}`;
+};
+
+/**
+ * @summary Delete Folder
+ */
+export const deleteFolder = async (
+  projectId: string,
+  folderId: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<deleteFolderResponse> => {
+  return apiFetch<deleteFolderResponse>(getDeleteFolderUrl(projectId, folderId), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteFolderMutationKey = () => ["deleteFolder"] as const;
+
+export const getDeleteFolderMutationOptions = <TError = Problem, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteFolder>>,
+    TError,
+    DeleteFolderMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteFolder>>,
+  TError,
+  DeleteFolderMutationVariables,
+  TContext
+> => {
+  const mutationKey = getDeleteFolderMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteFolder>>,
+    DeleteFolderMutationVariables
+  > = (props) => {
+    const { projectId, folderId } = props ?? {};
+
+    return deleteFolder(projectId, folderId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteFolderMutationResult = NonNullable<Awaited<ReturnType<typeof deleteFolder>>>;
+
+export type DeleteFolderMutationError = Problem;
+export type DeleteFolderMutationVariables = { projectId: string; folderId: string };
+
+/**
+ * @summary Delete Folder
+ */
+export const useDeleteFolder = <TError = Problem, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof deleteFolder>>,
+      TError,
+      DeleteFolderMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof deleteFolder>>,
+  TError,
+  DeleteFolderMutationVariables,
+  TContext
+> => {
+  return useMutation(getDeleteFolderMutationOptions(options), queryClient);
+};
 
 export type listFoldersResponse200 = {
   data: FolderSummary[];
