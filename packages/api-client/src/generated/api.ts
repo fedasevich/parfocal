@@ -4587,6 +4587,8 @@ export interface RunStage {
   objects?: number | null;
   typed?: number | null;
   untyped_reason?: string | null;
+  kept_cells?: number | null;
+  dropped_cells?: number | null;
 }
 
 export interface ModelRun {
@@ -4607,6 +4609,7 @@ export interface ModelRun {
   finished_at: string | null;
   /** @minimum 0 */
   gpu_seconds: number;
+  cost_dollars?: number | null;
   stages: RunStage[];
   actions: JobControl[];
 }

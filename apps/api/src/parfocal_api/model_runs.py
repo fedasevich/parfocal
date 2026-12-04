@@ -32,6 +32,7 @@ from parfocal_api.lab_models import LabModelChangedError, check_lab_run, saved_l
 from parfocal_api.model_catalogue import (
     BY_NAME,
     CATALOGUE,
+    L4_DOLLARS_PER_SECOND,
     LAST_SAMPLES,
     PARFOCAL_SERVER,
     CatalogueModel,
@@ -251,6 +252,8 @@ class RunStage(BaseModel):
     objects: int | None = None
     typed: int | None = None
     untyped_reason: str | None = None
+    kept_cells: int | None = None
+    dropped_cells: int | None = None
 
 
 class ModelRun(BaseModel):
@@ -270,6 +273,7 @@ class ModelRun(BaseModel):
     created_at: datetime
     finished_at: datetime | None
     gpu_seconds: float = Field(ge=0)
+    cost_dollars: float | None = Field(default=None, ge=0)
     stages: list[RunStage]
     actions: list[JobControl]
 
@@ -502,6 +506,8 @@ async def stages_of(
             placed.label("objects"),
             typed.label("typed"),
             job_steps.c.result["untyped"].astext.label("untyped_reason"),
+            cast(job_steps.c.result["kept_cells"].astext, Integer).label("kept_cells"),
+            cast(job_steps.c.result["dropped_cells"].astext, Integer).label("dropped_cells"),
         )
         .where(job_steps.c.job_id.in_(list(job_ids)))
         .order_by(job_steps.c.job_id, job_steps.c.ordinal)
@@ -520,9 +526,15 @@ async def stages_of(
                 objects=None if row.objects is None else int(row.objects),
                 typed=None if row.typed is None else int(row.typed),
                 untyped_reason=row.untyped_reason,
+                kept_cells=row.kept_cells,
+                dropped_cells=row.dropped_cells,
             )
         )
     return stages
+
+
+def cost_of(seconds: float) -> float | None:
+    return round(seconds * L4_DOLLARS_PER_SECOND, 4) if seconds > 0 else None
 
 
 def gpu_seconds_of() -> Any:
@@ -586,6 +598,7 @@ async def runs_of(
             created_at=row.created_at,
             finished_at=row.finished_at,
             gpu_seconds=round(float(row.gpu_seconds), 1),
+            cost_dollars=cost_of(float(row.gpu_seconds)),
             stages=mark_waiting(stages[row.job_id], row.pause_reason),
             actions=actions_for(JobStatus(row.status), controls),
         )

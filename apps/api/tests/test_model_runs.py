@@ -11,7 +11,7 @@ from test_annotations import make_class
 from test_blinding import make_result_set
 from workspace_support import join_project, make_project, make_slide, make_workspace, owner
 
-from parfocal_api.model_catalogue import calibration_of
+from parfocal_api.model_catalogue import L4_DOLLARS_PER_SECOND, calibration_of
 from parfocal_api.model_runs import SHARED_QUEUE_MINUTES
 from parfocal_api.principals import MemberPrincipal
 from parfocal_api.tables import Role
@@ -851,6 +851,7 @@ def test_a_run_reads_the_gpu_seconds_its_workers_recorded(
 ) -> None:
     run = one_run(api, lab)
     assert ok(read(api, lab, run))["gpu_seconds"] == 0
+    assert ok(read(api, lab, run))["cost_dollars"] is None
     owner(
         database,
         "INSERT INTO gpu_usage (tenant_id, job_id, kind, worker, seconds) VALUES "
@@ -860,6 +861,22 @@ def test_a_run_reads_the_gpu_seconds_its_workers_recorded(
     assert ok(read(api, lab, run))["gpu_seconds"] == 58.6
     listed = ok(api(lab.people["owner"]).get(lab.runs))
     assert [item["gpu_seconds"] for item in listed if item["id"] == run["id"]] == [58.6]
+    assert ok(read(api, lab, run))["cost_dollars"] == round(58.65 * L4_DOLLARS_PER_SECOND, 4)
+
+
+def test_a_finished_area_run_reads_its_kept_and_dropped_cells_from_the_model_step(
+    api: ApiAs, database: str, lab: Lab
+) -> None:
+    run = one_run(api, lab)
+    owner(
+        database,
+        'UPDATE job_steps SET result = \'{"kept_cells": 1949, "dropped_cells": 35141}\' '
+        f"WHERE job_id = '{run['id']}' AND name = 'model-running'",
+    )
+    stages = {item["name"]: item for item in ok(read(api, lab, run))["stages"]}
+    assert stages["model-running"]["kept_cells"] == 1949
+    assert stages["model-running"]["dropped_cells"] == 35141
+    assert stages["tiles-read"]["kept_cells"] is None
 
 
 def run_notices(database: str, lab: Lab) -> list[tuple[object, ...]]:
