@@ -36,7 +36,7 @@ const screenTitles: Record<PrototypeScreen, string> = lazyText(() => ({
   evaluation: t`Evaluation report`,
   worklist: t`My work`,
   guided: t`Guided review`,
-  case: t`Full viewer`,
+  viewer: t`Full viewer`,
   gallery: t`Decide objects`,
   next: t`Submitted`,
   settings: t`Settings`,
