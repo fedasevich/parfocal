@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record
 from parfocal_api.context import CurrentPrincipal, Store, TenantConnection
+from parfocal_api.folders import next_folder_position
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import MemberPrincipal, Principal, database_scope
 from parfocal_api.problems import BadRequestError, NotFoundError
@@ -103,6 +104,7 @@ async def copied_folder(
             tenant_id=tenant_id,
             project_id=project_id,
             name=name,
+            position=next_folder_position(project_id),
             created_by_user_id=(
                 principal.user_id if isinstance(principal, MemberPrincipal) else None
             ),

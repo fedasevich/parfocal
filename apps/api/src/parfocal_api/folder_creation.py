@@ -11,6 +11,7 @@ from parfocal_api.folders import (
     FolderDraft,
     FolderNameTakenError,
     folder_detail,
+    next_folder_position,
     not_the_loose_marker,
     require_free_folder_name,
 )
@@ -73,6 +74,7 @@ async def create_folder(
             tenant_id=tenant_id,
             project_id=project_id,
             name=await name_for(connection, project_id, draft),
+            position=next_folder_position(project_id),
             created_by_user_id=creator.user_id,
         )
     )

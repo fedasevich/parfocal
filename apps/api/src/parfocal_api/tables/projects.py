@@ -183,6 +183,8 @@ folders = Table(
     Column("project_id", Uuid[uuid.UUID](), nullable=False, index=True, info=OPERATIONAL),
     Column("name", String(100), nullable=False, info=PHI),
     Column("name_lower", Text, Computed("lower(name)", persisted=True), nullable=False, info=PHI),
+    Column("position", Integer, nullable=False, server_default="0", info=OPERATIONAL),
+    Column("starts_collapsed", Boolean, nullable=False, server_default="false", info=OPERATIONAL),
     Column(
         "created_by_user_id",
         Uuid[uuid.UUID](),

@@ -15,6 +15,7 @@ from parfocal_api.folder_creation import (
     FolderNameTakenError,
     not_the_loose_marker,
 )
+from parfocal_api.folders import next_folder_position
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import MemberPrincipal, Principal
 from parfocal_api.problems import BadRequestError
@@ -353,6 +354,7 @@ async def create_folders(
     await require_owner(connection, principal, draft.project_id)
     await require_open_project(connection, draft.project_id)
     created = {name: uuid.uuid4() for name in names}
+    first_position = await connection.scalar(select(next_folder_position(draft.project_id)))
     try:
         async with connection.begin_nested():
             await connection.execute(
@@ -363,9 +365,10 @@ async def create_folders(
                         "tenant_id": draft.tenant_id,
                         "project_id": draft.project_id,
                         "name": name,
+                        "position": (first_position or 1) + place,
                         "created_by_user_id": author,
                     }
-                    for name, folder_id in created.items()
+                    for place, (name, folder_id) in enumerate(created.items())
                 ],
             )
     except IntegrityError as error:

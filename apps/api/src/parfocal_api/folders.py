@@ -5,7 +5,7 @@ from typing import Annotated
 
 from fastapi import APIRouter
 from pydantic import AfterValidator, BaseModel, ConfigDict, StringConstraints
-from sqlalchemy import exists, func, or_, select, update
+from sqlalchemy import ScalarSelect, exists, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record
@@ -48,6 +48,23 @@ class FolderRename(BaseModel):
     name: FolderName
 
 
+class FolderOrder(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    folder_ids: list[uuid.UUID]
+
+
+class FolderStart(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    starts_collapsed: bool
+
+
+class FolderStartState(BaseModel):
+    id: uuid.UUID
+    starts_collapsed: bool
+
+
 class FolderDeleted(BaseModel):
     id: uuid.UUID
     slides_moved: int
@@ -77,6 +94,11 @@ class FolderNameTakenError(ConflictError):
     title = "This folder name is already used in this project"
 
 
+class FolderOrderStaleError(ConflictError):
+    code = "folder-order-stale"
+    title = "The folders changed. Reload the page and drag again"
+
+
 class FolderHeldBySignedOffTaskError(ConflictError):
     code = "task-signed-off"
     title = "A signed-off task holds a slide in this folder. An owner can reopen it"
@@ -90,6 +112,14 @@ FOLDER_SLIDE_ORDER = (
     slides.c.label,
     slides.c.id,
 )
+
+
+def next_folder_position(project_id: uuid.UUID) -> ScalarSelect[int]:
+    return (
+        select(func.coalesce(func.max(folders.c.position), 0) + 1)
+        .where(folders.c.project_id == project_id)
+        .scalar_subquery()
+    )
 
 
 async def require_free_folder_name(
@@ -224,6 +254,67 @@ async def list_folders(
         )
         for row in rows
     ]
+
+
+@router.put(
+    "/order",
+    operation_id="orderFolders",
+    **require(Permission.EDIT_PROJECTS, write=True),
+)
+async def order_folders(
+    project_id: uuid.UUID,
+    order: FolderOrder,
+    principal: CurrentPrincipal,
+    connection: TenantConnection,
+) -> FolderOrder:
+    await require_open_project(connection, project_id)
+    await require_owner(connection, principal, project_id)
+    live = set(
+        (
+            await connection.scalars(
+                select(folders.c.id)
+                .where(folders.c.project_id == project_id, folders.c.deleted_at.is_(None))
+                .order_by(folders.c.id)
+                .with_for_update()
+            )
+        ).all()
+    )
+    if len(order.folder_ids) != len(live) or set(order.folder_ids) != live:
+        raise FolderOrderStaleError
+    for place, folder_id in enumerate(order.folder_ids, start=1):
+        await connection.execute(
+            update(folders).where(folders.c.id == folder_id).values(position=place)
+        )
+    return order
+
+
+@router.put(
+    "/{folder_id}/start",
+    operation_id="setFolderStart",
+    **require(Permission.EDIT_PROJECTS, write=True),
+)
+async def set_folder_start(
+    project_id: uuid.UUID,
+    folder_id: uuid.UUID,
+    start: FolderStart,
+    principal: CurrentPrincipal,
+    connection: TenantConnection,
+) -> FolderStartState:
+    await require_open_project(connection, project_id)
+    await require_owner(connection, principal, project_id)
+    changed = await connection.scalar(
+        update(folders)
+        .where(
+            folders.c.id == folder_id,
+            folders.c.project_id == project_id,
+            folders.c.deleted_at.is_(None),
+        )
+        .values(starts_collapsed=start.starts_collapsed)
+        .returning(folders.c.id)
+    )
+    if changed is None:
+        raise FolderNotFoundError
+    return FolderStartState(id=folder_id, starts_collapsed=start.starts_collapsed)
 
 
 @router.patch(

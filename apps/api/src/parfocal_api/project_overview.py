@@ -56,6 +56,7 @@ class FolderGroup(BaseModel):
     id: uuid.UUID
     name: str
     slide_count: int = Field(ge=0)
+    starts_collapsed: bool
 
 
 class SlideFile(BaseModel):
@@ -282,11 +283,16 @@ async def get_project_overview(
         select(func.coalesce(func.sum(slides.c.file_bytes), 0)).where(live_slides(project_id))
     )
     groups = await connection.execute(
-        select(folders.c.id, folders.c.name, func.count(slides.c.id).label("slide_count"))
+        select(
+            folders.c.id,
+            folders.c.name,
+            folders.c.starts_collapsed,
+            func.count(slides.c.id).label("slide_count"),
+        )
         .outerjoin(slides, and_(slides.c.folder_id == folders.c.id, slides.c.deleted_at.is_(None)))
         .where(folders.c.project_id == project_id, folders.c.deleted_at.is_(None))
-        .group_by(folders.c.id, folders.c.name)
-        .order_by(folders.c.name_lower, folders.c.id)
+        .group_by(folders.c.id, folders.c.name, folders.c.starts_collapsed, folders.c.position)
+        .order_by(folders.c.position, folders.c.name_lower, folders.c.id)
     )
     files = await connection.execute(
         select(slides.c.id, slides.c.label, slides.c.stain)
@@ -306,7 +312,13 @@ async def get_project_overview(
         needs_review=sum(1 for state in states if state in NEEDS_REVIEW),
         no_results=sum(1 for state in states if state is State.UPLOADED),
         folder_groups=[
-            FolderGroup(id=row.id, name=row.name, slide_count=row.slide_count) for row in groups
+            FolderGroup(
+                id=row.id,
+                name=row.name,
+                slide_count=row.slide_count,
+                starts_collapsed=row.starts_collapsed,
+            )
+            for row in groups
         ],
         slide_files=[
             SlideFile(
