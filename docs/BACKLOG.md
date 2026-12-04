@@ -6402,7 +6402,7 @@ Since [ADR 0450](adr/0450-cases-become-plain-folders-and-everything-clinical-is-
   Depends on ADAPT-026 (the folder API and the project page).
   Size: M.
 
-- [ ] ADAPT-030 · My work, Home, search and notifications name the folder
+- [x] ADAPT-030 · My work, Home, search and notifications name the folder
   `listMySlides` answers `folder_id` and `folder_name` and its `q` matches the folder name, the Home resume target answers `folder_name`, and search has the scope `folders`, the hit kind `folder` and `SearchHit.folder_name` (`my_work.py`, `home.py`, `search.py`). The origin route `case` in `origins.py` and `Origin.case_id` become the folder's or go if nothing builds them. The notification `slide-moved` carries `to_folder_id` and says "moved to another folder", and `threads.py` names the folder in `SlidePlace`. In the web app, the My work tabs, the Home resume card and search hint, the search screen, the command palette and `shell/search-hits.ts` say folder, and a folder hit opens the project page with that folder in view. The fake API's `work-handlers.ts` follows.
   Done when API tests cover the folder name in My work rows and its filter, the resume target, a folder hit and an object path hit in search for a member and a person outside the project, the notification target test passes, `home-and-work.spec.ts`, `worklist-keys.spec.ts` and the search specs pass on the fake and under `@real`, and the catalogs are regenerated. It adds no migration.
   Depends on ADAPT-026 (the folder API and the project page).
