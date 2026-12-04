@@ -63,51 +63,58 @@ def member(tenant_id: uuid.UUID, role: Role = Role.REVIEWER) -> MemberPrincipal:
     return MemberPrincipal(f"case-{role}", tenant_id, uuid.uuid4(), role)
 
 
-def test_a_member_reads_the_whole_case(api: ApiAs, database: str) -> None:
+def test_a_member_reads_the_whole_folder(api: ApiAs, database: str) -> None:
     tenant = make_tenant(database)
     case = seeded(database, tenant)
-    response = api(reader(database, tenant, case)).get(f"/api/cases/{case.case_id}")
+    path = f"/api/projects/{case.project_id}/folders/{case.case_id}"
+    response = api(reader(database, tenant, case)).get(path)
     assert response.status_code == 200, response.text
     body = response.json()
-    assert (body["project_id"], body["label"]) == (str(case.project_id), case.label)
+    assert (body["project_id"], body["name"]) == (str(case.project_id), case.label)
     assert {"patient", "clinical_note", "specimens", "requested_by", "source"}.isdisjoint(body)
     assert [slide["label"] for slide in body["slides"]] == ["A1", "A2"]
     assert all({"block_id", "level"}.isdisjoint(slide) for slide in body["slides"])
 
 
-def test_a_case_is_created_read_and_listed_with_only_a_name(api: ApiAs, database: str) -> None:
+def test_a_folder_is_created_read_and_listed_with_only_a_name(api: ApiAs, database: str) -> None:
     tenant = make_tenant(database)
     existing = seeded(database, tenant)
     creator = person(database, tenant, f"owner-{uuid.uuid4().hex[:6]}", Role.RESEARCHER)
     join_project(database, existing.project_id, creator, "owner")
-    created = api(creator).post(
-        "/api/cases",
-        json={"project_id": str(existing.project_id), "label": "PLAIN-01"},
-    )
+    base = f"/api/projects/{existing.project_id}/folders"
+    created = api(creator).post(base, json={"name": "PLAIN-01"})
     assert created.status_code == 201, created.text
     body = created.json()
-    assert set(body) == {"id", "project_id", "label", "slides"}
-    assert (body["project_id"], body["label"], body["slides"]) == (
+    assert set(body) == {"id", "project_id", "name", "slides"}
+    assert (body["project_id"], body["name"], body["slides"]) == (
         str(existing.project_id),
         "PLAIN-01",
         [],
     )
-    fetched = api(creator).get(f"/api/cases/{body['id']}")
+    fetched = api(creator).get(f"{base}/{body['id']}")
     assert fetched.status_code == 200, fetched.text
     assert fetched.json() == body
-    listed = api(creator).get("/api/cases", params={"project_id": str(existing.project_id)})
+    listed = api(creator).get(base)
     assert listed.status_code == 200, listed.text
-    assert "PLAIN-01" in [row["label"] for row in listed.json()]
+    assert "PLAIN-01" in [row["name"] for row in listed.json()]
 
 
-def test_cases_list_by_project(api: ApiAs, database: str) -> None:
+def test_folders_list_by_project(api: ApiAs, database: str) -> None:
     tenant = make_tenant(database)
     first, second = seeded(database, tenant), seeded(database, tenant)
     both = reader(database, tenant, first, second)
-    listed = api(both).get("/api/cases", params={"project_id": str(first.project_id)})
-    assert [row["label"] for row in listed.json()] == [first.label]
-    every = {row["id"] for row in api(both).get("/api/cases").json()}
-    assert every == {str(first.case_id), str(second.case_id)}
+    listed = api(both).get(f"/api/projects/{first.project_id}/folders")
+    assert [row["name"] for row in listed.json()] == [first.label]
+    other = api(both).get(f"/api/projects/{second.project_id}/folders")
+    assert [row["id"] for row in other.json()] == [str(second.case_id)]
+
+
+def test_a_folder_is_not_found_under_another_project(api: ApiAs, database: str) -> None:
+    tenant = make_tenant(database)
+    first, second = seeded(database, tenant), seeded(database, tenant)
+    both = reader(database, tenant, first, second)
+    crossed = api(both).get(f"/api/projects/{second.project_id}/folders/{first.case_id}")
+    assert (crossed.status_code, crossed.json()["code"]) == (404, "folder-not-found")
 
 
 def in_tenant(
@@ -116,7 +123,7 @@ def in_tenant(
     return run(database, DatabaseScope(tenant_id=tenant), work)
 
 
-def test_a_loose_slide_belongs_to_the_project_without_a_case(database: str) -> None:
+def test_a_loose_slide_belongs_to_the_project_outside_a_folder(database: str) -> None:
     tenant = make_tenant(database)
     case = seeded(database, tenant)
     rows = query(
@@ -126,7 +133,7 @@ def test_a_loose_slide_belongs_to_the_project_without_a_case(database: str) -> N
     assert rows == [(case.project_id, None)]
 
 
-def test_slide_labels_are_unique_per_case_and_among_loose_slides(database: str) -> None:
+def test_slide_labels_are_unique_per_folder_and_among_loose_slides(database: str) -> None:
     tenant = make_tenant(database)
     case = seeded(database, tenant)
     loose = query(
@@ -157,7 +164,7 @@ def test_slide_labels_are_unique_per_case_and_among_loose_slides(database: str) 
     )
 
 
-def test_a_slide_stays_in_its_cases_project(database: str) -> None:
+def test_a_slide_stays_in_its_folders_project(database: str) -> None:
     tenant = make_tenant(database)
     first, second = seeded(database, tenant), seeded(database, tenant)
     with pytest.raises(IntegrityError):
@@ -175,7 +182,7 @@ def test_a_slide_stays_in_its_cases_project(database: str) -> None:
         )
 
 
-def test_case_labels_are_unique_within_a_project(database: str) -> None:
+def test_folder_names_are_unique_within_a_project(database: str) -> None:
     tenant = make_tenant(database)
     case = seeded(database, tenant)
 
@@ -219,10 +226,10 @@ def test_records_cannot_point_into_another_workspace(database: str) -> None:
             run(database, DatabaseScope(tenant_id=mine), attempt)
 
 
-def test_other_workspaces_admins_and_deleted_cases_get_nothing(api: ApiAs, database: str) -> None:
+def test_other_workspaces_admins_and_deleted_folders_get_nothing(api: ApiAs, database: str) -> None:
     mine, theirs = make_tenant(database), make_tenant(database)
     case = seeded(database, mine)
-    path = f"/api/cases/{case.case_id}"
+    path = f"/api/projects/{case.project_id}/folders/{case.case_id}"
     viewer = reader(database, mine, case)
     assert api(viewer).get(path).status_code == 200
     assert api(member(theirs)).get(path).status_code == 404
@@ -233,7 +240,10 @@ def test_other_workspaces_admins_and_deleted_cases_get_nothing(api: ApiAs, datab
         f"UPDATE folders SET deleted_at = now() WHERE id = '{case.case_id}'",
     )
     assert api(viewer).get(path).status_code == 404
-    assert api(viewer).get(f"/api/cases/{uuid.uuid4()}").status_code == 404
+    assert (
+        api(viewer).get(f"/api/projects/{case.project_id}/folders/{uuid.uuid4()}").status_code
+        == 404
+    )
 
 
 def test_codes_outside_the_model_are_refused(database: str) -> None:

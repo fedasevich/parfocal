@@ -8,7 +8,13 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record
 from parfocal_api.context import CurrentPrincipal, TenantConnection
-from parfocal_api.folders import CASE_SLIDE_ORDER, CaseDetail, SlideDetail, case_detail
+from parfocal_api.folders import (
+    FOLDER_SLIDE_ORDER,
+    FolderDetail,
+    FolderNotFoundError,
+    SlideDetail,
+    folder_detail,
+)
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import database_scope
 from parfocal_api.problems import BadRequestError, ConflictError, NotFoundError
@@ -41,12 +47,12 @@ class SlideOrder(BaseModel):
 
 class SlideLabelTakenError(ConflictError):
     code = "slide-label-taken"
-    title = "Another slide in this case already has this label"
+    title = "Another slide in this folder already has this label"
 
 
-class SlideOutsideCaseError(BadRequestError):
-    code = "slide-outside-case"
-    title = "Every slide in the order must belong to this case, once"
+class SlideOutsideFolderError(BadRequestError):
+    code = "slide-outside-folder"
+    title = "Every slide in the order must belong to this folder, once"
 
 
 router = APIRouter(tags=["slides"])
@@ -56,12 +62,12 @@ async def require_free_label(
     connection: AsyncConnection,
     slide_id: uuid.UUID,
     project_id: uuid.UUID,
-    case_id: uuid.UUID | None,
+    folder_id: uuid.UUID | None,
     label: str,
 ) -> None:
     same_place = (
-        slides.c.folder_id == case_id
-        if case_id is not None
+        slides.c.folder_id == folder_id
+        if folder_id is not None
         else (slides.c.project_id == project_id) & slides.c.folder_id.is_(None)
     )
     taken = await connection.scalar(
@@ -123,35 +129,40 @@ async def change_slide_details(
 
 
 @router.put(
-    "/api/cases/{case_id}/slide-order",
-    operation_id="reorderCaseSlides",
+    "/api/projects/{project_id}/folders/{folder_id}/slide-order",
+    operation_id="reorderFolderSlides",
     **require(Permission.EDIT_PROJECTS, write=True),
 )
-async def reorder_case_slides(
-    case_id: uuid.UUID,
+async def reorder_folder_slides(
+    project_id: uuid.UUID,
+    folder_id: uuid.UUID,
     order: SlideOrder,
     principal: CurrentPrincipal,
     connection: TenantConnection,
-) -> CaseDetail:
-    project_id = await connection.scalar(
-        select(folders.c.project_id).where(folders.c.id == case_id, folders.c.deleted_at.is_(None))
+) -> FolderDetail:
+    found = await connection.scalar(
+        select(folders.c.id).where(
+            folders.c.id == folder_id,
+            folders.c.project_id == project_id,
+            folders.c.deleted_at.is_(None),
+        )
     )
-    if project_id is None:
-        raise NotFoundError("Case not found")
+    if found is None:
+        raise FolderNotFoundError
     await require_open_project(connection, project_id)
     await require_owner(connection, principal, project_id)
     current = list(
         (
             await connection.scalars(
                 select(slides.c.id)
-                .where(slides.c.folder_id == case_id, slides.c.deleted_at.is_(None))
-                .order_by(*CASE_SLIDE_ORDER)
+                .where(slides.c.folder_id == folder_id, slides.c.deleted_at.is_(None))
+                .order_by(*FOLDER_SLIDE_ORDER)
             )
         ).all()
     )
     listed = order.slide_ids
     if len(set(listed)) != len(listed) or not set(listed) <= set(current):
-        raise SlideOutsideCaseError
+        raise SlideOutsideFolderError
     ordered = [*listed, *(slide for slide in current if slide not in set(listed))]
     for position, slide in enumerate(ordered):
         await connection.execute(
@@ -160,13 +171,13 @@ async def reorder_case_slides(
     await record(
         connection,
         actor_of(principal),
-        AuditAction.CASE_SLIDES_REORDERED,
-        AuditTarget.CASE,
-        case_id,
+        AuditAction.FOLDER_SLIDES_REORDERED,
+        AuditTarget.FOLDER,
+        folder_id,
         tenant_id=database_scope(principal).tenant_id,
         details={
             "slides": len(ordered),
             "moved": sum(a != b for a, b in zip(current, ordered, strict=True)),
         },
     )
-    return await case_detail(connection, principal, case_id)
+    return await folder_detail(connection, principal, project_id, folder_id)

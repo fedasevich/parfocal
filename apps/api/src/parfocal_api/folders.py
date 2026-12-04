@@ -15,7 +15,6 @@ from parfocal_api.project_access import (
     project_grant,
     readable,
     reads_whole,
-    require_reading,
 )
 from parfocal_api.tables import folders, slides
 
@@ -27,16 +26,21 @@ class SlideDetail(BaseModel):
     stain: str
 
 
-class CaseDetail(BaseModel):
+class FolderDetail(BaseModel):
     id: uuid.UUID
     project_id: uuid.UUID
-    label: str
+    name: str
     slides: list[SlideDetail]
 
 
-router = APIRouter(prefix="/api/cases", tags=["cases"])
+class FolderNotFoundError(NotFoundError):
+    code = "folder-not-found"
+    title = "Folder not found"
 
-CASE_SLIDE_ORDER = (
+
+router = APIRouter(prefix="/api/projects/{project_id}/folders", tags=["folders"])
+
+FOLDER_SLIDE_ORDER = (
     slides.c.position.asc().nulls_last(),
     slides.c.created_at,
     slides.c.label,
@@ -44,38 +48,44 @@ CASE_SLIDE_ORDER = (
 )
 
 
-@router.get("/{case_id}", operation_id="getCase", **require(Permission.SEE_SLIDES))
-async def get_case(
-    case_id: uuid.UUID,
+@router.get("/{folder_id}", operation_id="getFolder", **require(Permission.SEE_SLIDES))
+async def get_folder(
+    project_id: uuid.UUID,
+    folder_id: uuid.UUID,
     principal: CurrentPrincipal,
     connection: TenantConnection,
-) -> CaseDetail:
-    return await case_detail(connection, principal, case_id)
+) -> FolderDetail:
+    return await folder_detail(connection, principal, project_id, folder_id)
 
 
-async def case_detail(
+async def folder_detail(
     connection: AsyncConnection,
     principal: Principal,
-    case_id: uuid.UUID,
-) -> CaseDetail:
+    project_id: uuid.UUID,
+    folder_id: uuid.UUID,
+) -> FolderDetail:
     row = (
         await connection.execute(
-            select(folders).where(folders.c.id == case_id, folders.c.deleted_at.is_(None))
+            select(folders).where(
+                folders.c.id == folder_id,
+                folders.c.project_id == project_id,
+                folders.c.deleted_at.is_(None),
+            )
         )
     ).one_or_none()
     if row is None:
-        raise NotFoundError("Case not found")
-    in_case = select(slides).where(slides.c.folder_id == case_id, slides.c.deleted_at.is_(None))
-    grant = await project_grant(connection, principal, row.project_id, Permission.SEE_SLIDES)
+        raise FolderNotFoundError
+    in_folder = select(slides).where(slides.c.folder_id == folder_id, slides.c.deleted_at.is_(None))
+    grant = await project_grant(connection, principal, project_id, Permission.SEE_SLIDES)
     if not reads_whole(grant):
-        in_case = in_case.where(slides.c.id.in_(assigned_slides(principal)))
-        if grant is not Grant.ASSIGNED or not await connection.scalar(select(in_case.exists())):
-            await require_reading(connection, principal, row.project_id, "Case not found")
-    slide_rows = (await connection.execute(in_case.order_by(*CASE_SLIDE_ORDER))).all()
-    return CaseDetail(
+        in_folder = in_folder.where(slides.c.id.in_(assigned_slides(principal)))
+        if grant is not Grant.ASSIGNED or not await connection.scalar(select(in_folder.exists())):
+            raise FolderNotFoundError
+    slide_rows = (await connection.execute(in_folder.order_by(*FOLDER_SLIDE_ORDER))).all()
+    return FolderDetail(
         id=row.id,
         project_id=row.project_id,
-        label=row.name,
+        name=row.name,
         slides=[
             SlideDetail(
                 id=slide.id,
@@ -88,30 +98,31 @@ async def case_detail(
     )
 
 
-class CaseSummary(BaseModel):
+class FolderSummary(BaseModel):
     id: uuid.UUID
     project_id: uuid.UUID
-    label: str
+    name: str
     created_at: datetime
 
 
-@router.get("", operation_id="listCases", **require(Permission.SEE_SLIDES))
-async def list_cases(
+@router.get("", operation_id="listFolders", **require(Permission.SEE_SLIDES))
+async def list_folders(
+    project_id: uuid.UUID,
     principal: CurrentPrincipal,
     connection: TenantConnection,
-    project_id: uuid.UUID | None = None,
-) -> list[CaseSummary]:
+) -> list[FolderSummary]:
     with_task_slides = folders.c.id.in_(
         select(slides.c.folder_id).where(slides.c.id.in_(assigned_slides(principal)))
     )
     statement = select(folders).where(
         folders.c.deleted_at.is_(None),
+        folders.c.project_id == project_id,
         or_(readable(principal, folders.c.project_id), with_task_slides),
     )
-    if project_id is not None:
-        statement = statement.where(folders.c.project_id == project_id)
     rows = await connection.execute(statement.order_by(folders.c.created_at))
     return [
-        CaseSummary(id=row.id, project_id=row.project_id, label=row.name, created_at=row.created_at)
+        FolderSummary(
+            id=row.id, project_id=row.project_id, name=row.name, created_at=row.created_at
+        )
         for row in rows
     ]

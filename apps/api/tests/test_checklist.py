@@ -46,7 +46,7 @@ def test_reviewing_a_sample_slide_ticks_open_and_guided_review(api: ApiAs, datab
         s,
         name="Round 1",
         slide_ids=[str(s.slides[1])],
-        case_ids=[],
+        folder_ids=[],
         reviewer_ids=[s.user("first")],
     )
     submit(api, s, "first", round_one["id"], s.slides[1])

@@ -228,7 +228,7 @@ def annotate_task(api: ApiAs, lab: Lab, slide: uuid.UUID) -> str:
                 "scope": None,
                 "blinded": False,
                 "model_name": None,
-                "case_ids": [],
+                "folder_ids": [],
                 "reminder_days": [],
             },
         )

@@ -16,7 +16,7 @@ pytestmark = pytest.mark.db
 MOVE_REASON = "Barcode read against the wrong accession"
 
 
-def add_case(database: str, r: Review, tenant: uuid.UUID, label: str) -> uuid.UUID:
+def add_folder(database: str, r: Review, tenant: uuid.UUID, label: str) -> uuid.UUID:
     return uuid.UUID(
         str(
             owner(
@@ -33,21 +33,21 @@ def tenant_of(database: str, r: Review) -> uuid.UUID:
     return uuid.UUID(str(found[0][0]))
 
 
-def cases_for(database: str, r: Review) -> tuple[uuid.UUID, uuid.UUID, MemberPrincipal]:
+def folders_for(database: str, r: Review) -> tuple[uuid.UUID, uuid.UUID, MemberPrincipal]:
     tenant = tenant_of(database, r)
-    source = add_case(database, r, tenant, "Move source")
-    target = add_case(database, r, tenant, "Move target")
+    source = add_folder(database, r, tenant, "Move source")
+    target = add_folder(database, r, tenant, "Move target")
     owner(database, f"UPDATE slides SET folder_id = '{source}' WHERE id = '{r.slide}'")
     mover = person(database, tenant, f"mover-{uuid.uuid4().hex[:6]}", Role.RESEARCHER)
     join_project(database, r.project, mover, "owner")
     return source, target, mover
 
 
-def moves_logged(database: str, case_id: uuid.UUID) -> list[dict[str, object]]:
+def moves_logged(database: str, folder_id: uuid.UUID) -> list[dict[str, object]]:
     rows = owner(
         database,
         "SELECT details FROM audit_events "
-        f"WHERE target_id = '{case_id}' AND action = 'case.slide-moved' ORDER BY seq",
+        f"WHERE target_id = '{folder_id}' AND action = 'folder.slide-moved' ORDER BY seq",
     )
     return [json.loads(str(row[0])) for row in rows]
 
@@ -56,7 +56,7 @@ def test_a_slide_moves_with_its_result_sets_decisions_and_threads(
     api: ApiAs, database: str
 ) -> None:
     r, task = queued_review(api, database)
-    source, target, mover = cases_for(database, r)
+    source, target, mover = folders_for(database, r)
     thread = api(r.people["owner"]).post(
         f"{r.base}/threads",
         json={
@@ -72,17 +72,17 @@ def test_a_slide_moves_with_its_result_sets_decisions_and_threads(
     )
 
     moved = api(mover).post(
-        f"/api/slides/{r.slide}/move", json={"case_id": str(target), "reason": MOVE_REASON}
+        f"/api/slides/{r.slide}/move", json={"folder_id": str(target), "reason": MOVE_REASON}
     )
     assert moved.status_code == 200, moved.text
     body = moved.json()
     assert "block_cleared" not in body
-    assert (body["from_case_id"], body["to_case_id"]) == (str(source), str(target))
+    assert (body["from_folder_id"], body["to_folder_id"]) == (str(source), str(target))
     assert body["result_set_ids"] == [str(r.result_set)]
     assert body["task_ids"] == [str(r.task)]
 
-    assert api(mover).get(f"/api/cases/{source}").json()["slides"] == []
-    landed = api(mover).get(f"/api/cases/{target}").json()["slides"]
+    assert api(mover).get(f"/api/projects/{r.project}/folders/{source}").json()["slides"] == []
+    landed = api(mover).get(f"/api/projects/{r.project}/folders/{target}").json()["slides"]
     assert [slide["id"] for slide in landed] == [str(r.slide)]
     assert api(mover).get(f"/api/slides/{r.slide}/result-sets").json() == before_sets
     assert (
@@ -99,7 +99,7 @@ def test_a_slide_moves_with_its_result_sets_decisions_and_threads(
     assert [entry["direction"] for entry in into] == ["in"]
     for entry in (*out, *into):
         assert entry["slide_id"] == str(r.slide)
-        assert (entry["from_case_id"], entry["to_case_id"]) == (str(source), str(target))
+        assert (entry["from_folder_id"], entry["to_folder_id"]) == (str(source), str(target))
         assert (entry["reason"], entry["result_sets"], entry["tasks"]) == (MOVE_REASON, 1, 1)
     told = owner(
         database,
@@ -112,12 +112,12 @@ def test_a_move_waits_while_a_task_holding_the_slide_is_signed_off(
     api: ApiAs, database: str
 ) -> None:
     r, task = queued_review(api, database)
-    source, target, mover = cases_for(database, r)
+    source, target, mover = folders_for(database, r)
     decide = f"{task}/disagreements/{r.slide}"
     api(r.people["owner"]).put(f"{decide}/T1", json={"answer": "agree"})
     api(r.people["owner"]).put(f"{decide}/T2", json={"answer": "disagree"})
     assert api(r.people["owner"]).post(f"{task}/sign-off").status_code == 200
-    move = {"case_id": str(target), "reason": MOVE_REASON}
+    move = {"folder_id": str(target), "reason": MOVE_REASON}
 
     refused = api(mover).post(f"/api/slides/{r.slide}/move", json=move)
     assert (refused.status_code, refused.json()["code"]) == (409, "task-signed-off")
@@ -128,49 +128,49 @@ def test_a_move_waits_while_a_task_holding_the_slide_is_signed_off(
     assert reopened.status_code == 201, reopened.text
     moved = api(mover).post(f"/api/slides/{r.slide}/move", json=move)
     assert moved.status_code == 200, moved.text
-    assert [len(moves_logged(database, case)) for case in (source, target)] == [1, 1]
+    assert [len(moves_logged(database, folder)) for folder in (source, target)] == [1, 1]
 
 
-def test_a_slide_leaves_its_case_for_the_loose_slides_and_comes_back(
+def test_a_slide_leaves_its_folder_for_the_loose_slides_and_comes_back(
     api: ApiAs, database: str
 ) -> None:
     r, _ = queued_review(api, database)
-    source, _, mover = cases_for(database, r)
+    source, _, mover = folders_for(database, r)
     path = f"/api/slides/{r.slide}/move"
 
-    loose = api(mover).post(path, json={"case_id": None, "reason": MOVE_REASON})
+    loose = api(mover).post(path, json={"folder_id": None, "reason": MOVE_REASON})
     assert loose.status_code == 200, loose.text
-    assert (loose.json()["from_case_id"], loose.json()["to_case_id"]) == (str(source), None)
+    assert (loose.json()["from_folder_id"], loose.json()["to_folder_id"]) == (str(source), None)
     assert owner(database, f"SELECT folder_id FROM slides WHERE id = '{r.slide}'") == [(None,)]
     assert [entry["direction"] for entry in moves_logged(database, source)] == ["out"]
-    again = api(mover).post(path, json={"case_id": None, "reason": MOVE_REASON})
-    assert (again.status_code, again.json()["code"]) == (400, "slide-already-in-case")
+    again = api(mover).post(path, json={"folder_id": None, "reason": MOVE_REASON})
+    assert (again.status_code, again.json()["code"]) == (400, "slide-already-in-folder")
 
-    back = api(mover).post(path, json={"case_id": str(source), "reason": MOVE_REASON})
+    back = api(mover).post(path, json={"folder_id": str(source), "reason": MOVE_REASON})
     assert back.status_code == 200, back.text
-    assert (back.json()["from_case_id"], back.json()["to_case_id"]) == (None, str(source))
+    assert (back.json()["from_folder_id"], back.json()["to_folder_id"]) == (None, str(source))
     assert [entry["direction"] for entry in moves_logged(database, source)] == ["out", "in"]
 
 
-def test_a_move_needs_a_reason_an_owner_and_another_case_of_the_project(
+def test_a_move_needs_a_reason_an_owner_and_another_folder_of_the_project(
     api: ApiAs, database: str
 ) -> None:
     r, _ = queued_review(api, database)
-    source, target, mover = cases_for(database, r)
+    source, target, mover = folders_for(database, r)
     path = f"/api/slides/{r.slide}/move"
-    assert api(mover).post(path, json={"case_id": str(target)}).status_code == 422
-    short = api(mover).post(path, json={"case_id": str(target), "reason": "Wrong"})
+    assert api(mover).post(path, json={"folder_id": str(target)}).status_code == 422
+    short = api(mover).post(path, json={"folder_id": str(target), "reason": "Wrong"})
     assert short.status_code == 422
-    same = api(mover).post(path, json={"case_id": str(source), "reason": MOVE_REASON})
-    assert (same.status_code, same.json()["code"]) == (400, "slide-already-in-case")
-    missing = api(mover).post(path, json={"case_id": str(uuid.uuid4()), "reason": MOVE_REASON})
+    same = api(mover).post(path, json={"folder_id": str(source), "reason": MOVE_REASON})
+    assert (same.status_code, same.json()["code"]) == (400, "slide-already-in-folder")
+    missing = api(mover).post(path, json={"folder_id": str(uuid.uuid4()), "reason": MOVE_REASON})
     assert missing.status_code == 404
     reviewer = api(r.people["first"]).post(
-        path, json={"case_id": str(target), "reason": MOVE_REASON}
+        path, json={"folder_id": str(target), "reason": MOVE_REASON}
     )
     assert reviewer.status_code == 403
     viewer = api(r.people["viewer"]).post(
-        path, json={"case_id": str(target), "reason": MOVE_REASON}
+        path, json={"folder_id": str(target), "reason": MOVE_REASON}
     )
     assert viewer.status_code == 403
     tenant = tenant_of(database, r)
@@ -180,18 +180,18 @@ def test_a_move_needs_a_reason_an_owner_and_another_case_of_the_project(
             owner(
                 database,
                 "INSERT INTO folders (tenant_id, project_id, name) "
-                f"VALUES ('{tenant}', '{elsewhere}', 'Other case') RETURNING id",
+                f"VALUES ('{tenant}', '{elsewhere}', 'Other folder') RETURNING id",
             )[0][0]
         )
     )
-    across = api(mover).post(path, json={"case_id": str(foreign), "reason": MOVE_REASON})
-    assert (across.status_code, across.json()["code"]) == (400, "case-outside-project")
+    across = api(mover).post(path, json={"folder_id": str(foreign), "reason": MOVE_REASON})
+    assert (across.status_code, across.json()["code"]) == (400, "folder-outside-project")
     owner(
         database,
         "INSERT INTO slides (tenant_id, project_id, folder_id, label) "
         f"VALUES ('{tenant}', '{r.project}', '{target}', "
         f"(SELECT label FROM slides WHERE id = '{r.slide}'))",
     )
-    taken = api(mover).post(path, json={"case_id": str(target), "reason": MOVE_REASON})
+    taken = api(mover).post(path, json={"folder_id": str(target), "reason": MOVE_REASON})
     assert (taken.status_code, taken.json()["code"]) == (409, "slide-label-taken")
     assert moves_logged(database, source) == []

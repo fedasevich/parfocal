@@ -232,9 +232,7 @@ def test_an_archived_project_is_read_only_until_restored(api: ApiAs, database: s
     refusals = [
         api(people["owner"]).patch(path, json={"name": "Late"}),
         add(api, people["owner"], project["id"], people["colleague"], "viewer"),
-        api(people["owner"]).post(
-            "/api/cases", json={"project_id": project["id"], "label": "S26-1"}
-        ),
+        api(people["owner"]).post(f"/api/projects/{project['id']}/folders", json={"name": "S26-1"}),
     ]
     for response in refusals:
         assert (response.status_code, response.json()["code"]) == (409, "project-archived")

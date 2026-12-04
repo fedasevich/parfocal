@@ -31,10 +31,10 @@ Inside a project the narrower of the workspace grant and the project grant appli
 
 | Action | Key | owner | reviewer | viewer |
 |---|---|---|---|---|
-| See projects, cases and slides | `see-slides` | Yes | In their tasks | Yes |
-| Create projects and cases, edit their details | `edit-projects` | Yes |  |  |
+| See projects, folders and slides | `see-slides` | Yes | In their tasks | Yes |
+| Create projects and folders, edit their details | `edit-projects` | Yes |  |  |
 | Upload slides and AI results, fix unmatched files | `upload-slides` | Yes |  |  |
-| Move a slide between cases | `move-slides` | Yes |  |  |
+| Move a slide between folders | `move-slides` | Yes |  |  |
 | Run AI models on slides, cancel, resume and retry the runs | `run-models` | Yes |  |  |
 | Give decisions, annotate, fix results, comment | `review` | Yes | In their tasks |  |
 
@@ -44,10 +44,10 @@ An empty cell means no. A researcher with admin rights gets the researcher's col
 
 | Action | Key | Researcher | Reviewer | Study participant | Added by admin rights |
 |---|---|---|---|---|---|
-| See projects, cases and slides | `see-slides` | Yes | In their tasks | Yes |  |
-| Create projects and cases, edit their details | `edit-projects` | Yes |  | Yes |  |
+| See projects, folders and slides | `see-slides` | Yes | In their tasks | Yes |  |
+| Create projects and folders, edit their details | `edit-projects` | Yes |  | Yes |  |
 | Upload slides and AI results, fix unmatched files | `upload-slides` | Yes |  | Yes |  |
-| Move a slide between cases | `move-slides` | Yes |  | Yes |  |
+| Move a slide between folders | `move-slides` | Yes |  | Yes |  |
 | Run AI models on slides, cancel, resume and retry the runs | `run-models` | Yes |  |  |  |
 | Give decisions, annotate, fix results, comment | `review` | Yes | In their tasks | Yes |  |
 | Set their own status | `set-own-status` | Yes | Yes | Yes |  |

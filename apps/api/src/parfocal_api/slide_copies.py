@@ -111,8 +111,8 @@ async def copied_case(
     await record(
         connection,
         actor_of(principal),
-        AuditAction.CASE_CREATED,
-        AuditTarget.CASE,
+        AuditAction.FOLDER_CREATED,
+        AuditTarget.FOLDER,
         case_id,
         tenant_id=tenant_id,
     )

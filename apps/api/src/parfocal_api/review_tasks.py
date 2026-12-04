@@ -151,7 +151,7 @@ class TaskDraft(BaseModel):
     name: TaskName
     kind: TaskKind = TaskKind.REVIEW
     slide_ids: Annotated[list[uuid.UUID], Field(max_length=MAX_SLIDES)] = []
-    case_ids: Annotated[list[uuid.UUID], Field(max_length=MAX_SLIDES)] = []
+    folder_ids: Annotated[list[uuid.UUID], Field(max_length=MAX_SLIDES)] = []
     result_sets: Annotated[list[SlideSet], Field(max_length=MAX_SLIDES)] = []
     drawn_slide_ids: Annotated[list[uuid.UUID], Field(max_length=MAX_SLIDES)] = []
     model_name: (
@@ -180,8 +180,8 @@ class TaskDraft(BaseModel):
 
     @model_validator(mode="after")
     def consistent(self) -> TaskDraft:
-        if not self.slide_ids and not self.case_ids:
-            raise ValueError("Name slides or cases")
+        if not self.slide_ids and not self.folder_ids:
+            raise ValueError("Name slides or folders")
         if self.kind is TaskKind.ANNOTATE:
             if self.model_name is not None and self.result_sets:
                 raise ValueError("Pick a result set per slide or a model name, not both")
@@ -479,23 +479,23 @@ async def slides_named(
     if len(chosen) != len(wanted):
         raise UnknownSlideError
     ordered = [chosen[slide_id] for slide_id in wanted]
-    if draft.case_ids:
-        found_cases = set(
+    if draft.folder_ids:
+        found_folders = set(
             await connection.scalars(
                 select(folders.c.id).where(
                     folders.c.project_id == project_id,
                     folders.c.deleted_at.is_(None),
-                    folders.c.id.in_(draft.case_ids),
+                    folders.c.id.in_(draft.folder_ids),
                 )
             )
         )
-        if found_cases != set(draft.case_ids):
+        if found_folders != set(draft.folder_ids):
             raise UnknownSlideError
-        for case_id in dict.fromkeys(draft.case_ids):
+        for folder_id in dict.fromkeys(draft.folder_ids):
             ordered.extend(
                 await connection.execute(
                     select(slides.c.id, slides.c.label, slides.c.folder_id)
-                    .where(slides.c.folder_id == case_id, slides.c.deleted_at.is_(None))
+                    .where(slides.c.folder_id == folder_id, slides.c.deleted_at.is_(None))
                     .order_by(slides.c.created_at, slides.c.label)
                 )
             )

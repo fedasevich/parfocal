@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.audit import actor_of
 from parfocal_api.class_templates import TaxonomyTemplate
-from parfocal_api.folder_creation import CaseDraft, create_case
+from parfocal_api.folder_creation import FolderDraft, create_folder
 from parfocal_api.principals import MemberPrincipal
 from parfocal_api.projects import ProjectDeletion, ProjectDraft, create_project, delete_project
 from parfocal_api.result_sets import (
@@ -404,11 +404,7 @@ async def answer_every_region(
 async def study_case(
     connection: AsyncConnection, creator: MemberPrincipal, project_id: uuid.UUID
 ) -> uuid.UUID:
-    made = await create_case(
-        CaseDraft(project_id=project_id, label=CASE_LABEL),
-        creator,
-        connection,
-    )
+    made = await create_folder(project_id, FolderDraft(name=CASE_LABEL), creator, connection)
     return made.id
 
 

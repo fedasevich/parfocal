@@ -2033,7 +2033,10 @@ GET_ROUTES = {
         Exposure.TENANT,
         lambda a: f"/api/projects/{a.ids['project']}/model-runs/{a.ids['model_run']}/tiles/0",
     ),
-    "getCase": Route(Exposure.TENANT, lambda a: f"/api/cases/{a.ids['case']}"),
+    "getFolder": Route(
+        Exposure.TENANT,
+        lambda a: f"/api/projects/{a.ids['project']}/folders/{a.ids['case']}",
+    ),
     "listSourceFiles": Route(
         Exposure.TENANT,
         lambda a: f"/api/projects/{a.ids['project']}/source-files?address={source_address(a)}",
@@ -2053,7 +2056,7 @@ GET_ROUTES = {
     ),
     "getSlideCoverage": Route(Exposure.TENANT, lambda a: f"/api/slides/{a.ids['slide']}/coverage"),
     "getRoomAccess": Route(Exposure.TENANT, lambda a: f"/api/rooms/slide:{a.ids['slide']}/access"),
-    "listCases": Route(Exposure.TENANT, lambda _: "/api/cases"),
+    "listFolders": Route(Exposure.TENANT, lambda a: f"/api/projects/{a.ids['project']}/folders"),
     "listReviewTasks": Route(
         Exposure.TENANT, lambda a: f"/api/projects/{a.ids['project']}/review-tasks"
     ),

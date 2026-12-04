@@ -97,7 +97,7 @@ def test_parts_of_names_find_projects_cases_slides_and_people(api: ApiAs, databa
     assert found(api, s, "owner", "secon", scope="people") == [("person", "second")]
     assert found(api, s, "outsider", "oose") == []
     assert found(api, s, "first", "oose", scope="slides") == []
-    task(api, s, name="Round 1", case_ids=[], reviewer_ids=[s.user("first")])
+    task(api, s, name="Round 1", folder_ids=[], reviewer_ids=[s.user("first")])
     assert found(api, s, "first", "oose", scope="slides") == [
         ("slide", "loose-0"),
         ("slide", "loose-1"),

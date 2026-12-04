@@ -14,7 +14,7 @@ def annotate(api: ApiAs, s: Study, **changes: Any) -> Any:
     body: dict[str, Any] = {
         "kind": "annotate",
         "model_name": None,
-        "case_ids": [],
+        "folder_ids": [],
         "scope": None,
         "reminder_days": [],
     }

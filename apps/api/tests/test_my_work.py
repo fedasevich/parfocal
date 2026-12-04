@@ -40,7 +40,7 @@ def test_to_review_lists_my_tasks_with_progress_and_the_next_slide(
 ) -> None:
     s = study(database)
     pair = [s.user("first"), s.user("second")]
-    started = task(api, s, name="Started", case_ids=[], reviewer_ids=pair, due_on="2026-12-01")
+    started = task(api, s, name="Started", folder_ids=[], reviewer_ids=pair, due_on="2026-12-01")
     fresh = task(api, s, name="Fresh", split="even", reviewer_ids=pair, due_on="2026-11-01")
     submit(api, s, "first", started["id"], s.slides[0])
     seed_decision(database, s, started["id"], "first", "agree")
@@ -62,7 +62,7 @@ def test_to_review_lists_my_tasks_with_progress_and_the_next_slide(
 def test_assigned_by_me_shows_each_reviewer_and_the_task_status(api: ApiAs, database: str) -> None:
     s = study(database)
     pair = [s.user("first"), s.user("second")]
-    made = task(api, s, slide_ids=[str(s.slides[0])], case_ids=[], reviewer_ids=pair)
+    made = task(api, s, slide_ids=[str(s.slides[0])], folder_ids=[], reviewer_ids=pair)
 
     def status() -> tuple[str, int, list[tuple[int, int, str]]]:
         (item,) = api(s.people["owner"]).get("/api/me/assigned-tasks").json()
@@ -93,7 +93,7 @@ def test_assigned_by_me_follows_project_ownership_not_who_created_the_task(
     api: ApiAs, database: str
 ) -> None:
     s = study(database)
-    task(api, s, slide_ids=[str(s.slides[0])], case_ids=[], reviewer_ids=[s.user("first")])
+    task(api, s, slide_ids=[str(s.slides[0])], folder_ids=[], reviewer_ids=[s.user("first")])
     assert len(api(s.people["owner"]).get("/api/me/assigned-tasks").json()) == 1
     assert api(s.people["viewer"]).get("/api/me/assigned-tasks").json() == []
     owner(
@@ -120,7 +120,7 @@ def test_all_slides_filters_by_project_set_reviewer_status_and_label(
     s = study(database)
     newest_first = [str(slide) for slide in reversed(s.slides)]
     assert slide_ids(api, s, "owner") == newest_first
-    made = task(api, s, slide_ids=[str(s.slides[0])], case_ids=[], reviewer_ids=[s.user("first")])
+    made = task(api, s, slide_ids=[str(s.slides[0])], folder_ids=[], reviewer_ids=[s.user("first")])
     submit(api, s, "first", made["id"], s.slides[0])
     assert slide_ids(api, s, "owner", status="submitted") == [str(s.slides[0])]
     assert slide_ids(api, s, "owner", status="ready") == newest_first[:3]

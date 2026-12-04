@@ -48,7 +48,7 @@ def make_setup(
     if project_role is not None:
         join_project(database, project, people["subject"], project_role)
     case = api(people["lead"]).post(
-        "/api/cases", json={"project_id": str(project), "label": f"S-{uuid.uuid4().hex[:6]}"}
+        f"/api/projects/{project}/folders", json={"name": f"S-{uuid.uuid4().hex[:6]}"}
     )
     assert case.status_code == 201, case.text
     slide = make_slide(database, workspace.tenant_id, project, f"Slide {uuid.uuid4().hex[:6]}")
@@ -123,8 +123,8 @@ class Operation:
     expect: Expect
 
 
-def listed_cases(client: TestClient, setup: Setup) -> int:
-    response = client.get("/api/cases")
+def listed_folders(client: TestClient, setup: Setup) -> int:
+    response = client.get(f"/api/projects/{setup.project}/folders")
     assert response.status_code == 200
     return 200 if setup.case in {row["id"] for row in response.json()} else 404
 
@@ -164,13 +164,15 @@ OPERATIONS: dict[str, Operation] = {
         lambda c, s: c.delete(f"/api/projects/{s.project}/members/{s.colleague.user_id}"),
         owner_removes,
     ),
-    "createCase": Operation(
+    "createFolder": Operation(
         lambda c, s: c.post(
-            "/api/cases", json={"project_id": str(s.project), "label": f"N-{uuid.uuid4().hex[:6]}"}
+            f"/api/projects/{s.project}/folders", json={"name": f"N-{uuid.uuid4().hex[:6]}"}
         ),
         owner_creates,
     ),
-    "getCase": Operation(lambda c, s: c.get(f"/api/cases/{s.case}"), reads),
+    "getFolder": Operation(
+        lambda c, s: c.get(f"/api/projects/{s.project}/folders/{s.case}"), reads
+    ),
     "getOpinionForm": Operation(
         lambda c, s: c.get(f"/api/projects/{s.project}/opinion-form"), member_reads
     ),
@@ -195,7 +197,7 @@ OPERATIONS: dict[str, Operation] = {
         lambda c, s: c.get(f"/api/projects/{s.project}/class-mappings/resolve?name=Tumor"),
         member_reads,
     ),
-    "listCases": Operation(listed_cases, lists),
+    "listFolders": Operation(listed_folders, lists),
     "startModelRuns": Operation(
         lambda c, s: c.post(
             f"/api/projects/{s.project}/model-runs",
@@ -250,14 +252,14 @@ def test_a_reviewer_never_sees_another_projects_slides(api: ApiAs, database: str
     setup = make_setup(api, database, Role.REVIEWER, ProjectRole.VIEWER)
     other = make_project(database, setup.tenant_id)
     join_project(database, other, setup.lead, "owner")
-    hidden = api(setup.lead).post("/api/cases", json={"project_id": str(other), "label": "H-1"})
+    hidden = api(setup.lead).post(f"/api/projects/{other}/folders", json={"name": "H-1"})
     hidden_id = hidden.json()["id"]
     client = api(setup.subject)
-    assert client.get(f"/api/cases/{hidden_id}").status_code == 404
+    assert client.get(f"/api/projects/{other}/folders/{hidden_id}").status_code == 404
     assert client.get(f"/api/projects/{other}").status_code == 404
-    assert {row["id"] for row in client.get("/api/cases").json()} == {setup.case}
-    by_project = client.get("/api/cases", params={"project_id": str(other)}).json()
-    assert by_project == []
+    mine = client.get(f"/api/projects/{setup.project}/folders").json()
+    assert {row["id"] for row in mine} == {setup.case}
+    assert client.get(f"/api/projects/{other}/folders").json() == []
 
 
 def test_an_owner_cannot_become_a_workspace_reviewer(api: ApiAs, database: str) -> None:
@@ -289,6 +291,6 @@ def test_a_researcher_and_an_admin_outside_a_project_get_404_on_its_reads(
     for outsider in (setup.subject, admin):
         client = api(outsider)
         assert client.get(f"/api/projects/{setup.project}").status_code == 404
-        assert client.get(f"/api/cases/{setup.case}").status_code == 404
+        assert client.get(f"/api/projects/{setup.project}/folders/{setup.case}").status_code == 404
         assert client.get(f"/api/projects/{setup.project}/model-runs").status_code == 404
-        assert client.get("/api/cases").json() == []
+        assert client.get(f"/api/projects/{setup.project}/folders").json() == []

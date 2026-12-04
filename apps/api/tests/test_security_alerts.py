@@ -120,16 +120,9 @@ def test_ordinary_workspace_activity_raises_no_security_alert(api: ApiAs, databa
     owner = api(workspace.people["owner"])
     project = owner.post("/api/projects", json={"name": "Watch"})
     assert project.status_code == 201, project.text
-    case = owner.post(
-        "/api/cases",
-        json={
-            "project_id": project.json()["id"],
-            "label": "S26-3",
-            "patient": {"name": "Eva Testová"},
-        },
-    )
+    case = owner.post(f"/api/projects/{project.json()['id']}/folders", json={"name": "S26-3"})
     assert case.status_code == 201, case.text
-    opened = owner.get(f"/api/cases/{case.json()['id']}")
+    opened = owner.get(f"/api/projects/{project.json()['id']}/folders/{case.json()['id']}")
     assert opened.status_code == 200, opened.text
     outbox = MemoryEmailSender()
 

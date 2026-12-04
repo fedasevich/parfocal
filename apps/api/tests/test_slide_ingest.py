@@ -146,7 +146,7 @@ def test_an_uploaded_slide_goes_from_uploading_to_processing_to_ready(
         original,
         True,
     )
-    case_view = api(lab.colleague).get(f"/api/cases/{case}")
+    case_view = api(lab.colleague).get(f"/api/projects/{lab.project}/folders/{case}")
     assert case_view.status_code == 200, case_view.text
     [listed] = case_view.json()["slides"]
     assert listed["id"] == str(slide_id)

@@ -6,7 +6,6 @@ from workspace_support import Workspace, give_security_contact, make_workspace, 
 
 from parfocal_api.audit import AuditAction, AuditEvent, chain_breaks
 from parfocal_api.legacy_names import (
-    OLD_AUDIT_ACTIONS,
     REMOVED_AUDIT_ACTIONS,
     REMOVED_AUDIT_TARGETS,
 )
@@ -16,7 +15,7 @@ from parfocal_api.tables import Role
 pytestmark = pytest.mark.db
 
 EVENTS = "/api/tenant/audit-events"
-OLD_SET, OLD_CLEARED = OLD_AUDIT_ACTIONS
+OLD_SET, OLD_CLEARED = "review.verdict-set", "review.verdict-cleared"
 
 
 def workspace_with_old_entries(database: str) -> Workspace:
@@ -85,3 +84,26 @@ def test_entries_of_the_removed_actions_are_still_listed_by_their_names(
     assert [event["action"] for event in erased.json()] == ["patient.erased"] * len(
         REMOVED_AUDIT_TARGETS
     )
+
+
+def test_the_case_names_of_the_folder_actions_are_read_as_folder_names(
+    api: ApiAs, database: str
+) -> None:
+    workspace = make_workspace(database, {"admin": Role.RESEARCHER}, admins={"admin"})
+    give_security_contact(database, workspace.tenant_id)
+    for action in ("case.created", "case.slide-moved", "case.slides-reordered"):
+        owner(
+            database,
+            "INSERT INTO audit_events (tenant_id, actor_kind, action, target_type, details) "
+            f"VALUES ('{workspace.tenant_id}', 'service', '{action}', 'case', '{{}}')",
+        )
+    admin = workspace.people["admin"]
+    listed = api(admin).get(EVENTS)
+    assert listed.status_code == 200, listed.text
+    assert [(event["action"], event["target_type"]) for event in listed.json()] == [
+        ("folder.created", "folder"),
+        ("folder.slide-moved", "folder"),
+        ("folder.slides-reordered", "folder"),
+    ]
+    found = api(admin).get(EVENTS, params={"action": "folder.created", "target_type": "folder"})
+    assert [event["action"] for event in found.json()] == ["folder.created"]

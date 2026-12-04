@@ -23,7 +23,13 @@ from parfocal_api.audit import (
     record,
 )
 from parfocal_api.context import CurrentPrincipal, TenantConnection
-from parfocal_api.legacy_names import current_action, stored_actions, stored_under_prefix
+from parfocal_api.legacy_names import (
+    current_action,
+    current_target,
+    stored_actions,
+    stored_targets,
+    stored_under_prefix,
+)
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import database_scope
 from parfocal_api.tables import (
@@ -43,7 +49,7 @@ router = APIRouter(prefix="/api/tenant", tags=["audit"])
 
 class AuditFilters(BaseModel):
     person: uuid.UUID | None = None
-    case_id: uuid.UUID | None = None
+    folder_id: uuid.UUID | None = None
     project_id: uuid.UUID | None = None
     target_type: AuditTarget | None = None
     target_id: uuid.UUID | None = None
@@ -55,7 +61,7 @@ class AuditFilters(BaseModel):
 
 def audit_filters(
     person: uuid.UUID | None = None,
-    case_id: uuid.UUID | None = None,
+    folder_id: uuid.UUID | None = None,
     project_id: uuid.UUID | None = None,
     target_type: AuditTarget | None = None,
     target_id: uuid.UUID | None = None,
@@ -66,7 +72,7 @@ def audit_filters(
 ) -> AuditFilters:
     return AuditFilters(
         person=person,
-        case_id=case_id,
+        folder_id=folder_id,
         project_id=project_id,
         target_type=target_type,
         target_id=target_id,
@@ -172,13 +178,15 @@ async def filtered(connection: AsyncConnection, filters: AuditFilters) -> Select
         .where(audit_events.c.tenant_id == literal_column(CURRENT_TENANT))
     )
     if filters.target_type is not None:
-        statement = statement.where(audit_events.c.target_type == filters.target_type)
+        statement = statement.where(
+            audit_events.c.target_type.in_(stored_targets([filters.target_type]))
+        )
     if filters.target_id is not None:
         statement = statement.where(audit_events.c.target_id == filters.target_id)
-    if filters.case_id is not None:
+    if filters.folder_id is not None:
         statement = statement.where(
-            audit_events.c.target_type == AuditTarget.CASE,
-            audit_events.c.target_id == filters.case_id,
+            audit_events.c.target_type.in_(stored_targets([AuditTarget.FOLDER])),
+            audit_events.c.target_id == filters.folder_id,
         )
     if filters.project_id is not None:
         statement = statement.where(
@@ -235,7 +243,12 @@ async def members_by_subject(
 
 
 def named(event: AuditEvent, members: dict[str, tuple[uuid.UUID, str]]) -> NamedAuditEvent:
-    values = event.model_copy(update={"action": current_action(event.action)}).model_dump()
+    values = event.model_copy(
+        update={
+            "action": current_action(event.action),
+            "target_type": current_target(event.target_type),
+        }
+    ).model_dump()
     member = members.get(event.actor_subject or "")
     if member is None:
         return NamedAuditEvent(**values)

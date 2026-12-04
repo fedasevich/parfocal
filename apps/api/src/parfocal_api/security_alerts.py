@@ -36,7 +36,7 @@ from parfocal_common.db import DatabaseScope, scoped_transaction, tenant_transac
 from parfocal_common.jobs import jobs
 
 TARGET_TABLES: Mapping[AuditTarget, Table] = {
-    AuditTarget.CASE: folders,
+    AuditTarget.FOLDER: folders,
     AuditTarget.PROJECT: projects,
     AuditTarget.SLIDE: slides,
     AuditTarget.RESULT_SET: result_sets,

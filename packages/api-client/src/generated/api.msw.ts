@@ -27,8 +27,6 @@ import type {
   AssignedTask,
   AuditExport,
   Candidate,
-  CaseDetail,
-  CaseSummary,
   ChangedAiObjects,
   Checklist,
   ChoiceQuestion,
@@ -63,6 +61,8 @@ import type {
   FeedbackSent,
   FinalLayerStatus,
   FirstRead,
+  FolderDetail,
+  FolderSummary,
   FormVersion,
   GetResultsSchema200,
   GetResultsTemplate200,
@@ -862,7 +862,7 @@ export const getGetProjectOverviewResponseMock = (
   overrideResponse: Partial<Extract<ProjectOverview, object>> = {},
 ): ProjectOverview => ({
   project_id: faker.string.uuid(),
-  cases: faker.number.int({ min: 0 }),
+  folders: faker.number.int({ min: 0 }),
   slides: faker.number.int({ min: 0 }),
   result_sets: faker.number.int({ min: 0 }),
   objects: faker.number.int({ min: 0 }),
@@ -870,9 +870,10 @@ export const getGetProjectOverviewResponseMock = (
   reviewed_slides: faker.number.int({ min: 0 }),
   needs_review: faker.number.int({ min: 0 }),
   no_results: faker.number.int({ min: 0 }),
-  case_groups: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+  folder_groups: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
     () => ({
-      label: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      id: faker.string.uuid(),
+      name: faker.string.alpha({ length: { min: 10, max: 20 } }),
       slide_count: faker.number.int({ min: 0 }),
     }),
   ),
@@ -912,8 +913,8 @@ export const getListProjectSlidesResponseMock = (): ProjectSlide[] =>
     id: faker.string.uuid(),
     label: faker.string.alpha({ length: { min: 10, max: 20 } }),
     stain: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    case: faker.helpers.arrayElement([
-      { id: faker.string.uuid(), label: faker.string.alpha({ length: { min: 10, max: 20 } }) },
+    folder: faker.helpers.arrayElement([
+      { id: faker.string.uuid(), name: faker.string.alpha({ length: { min: 10, max: 20 } }) },
       null,
     ]),
     result_set_ids: Array.from(
@@ -3981,12 +3982,12 @@ export const getListTaxonomyTemplatesResponseMock = (): Template[] =>
     ),
   }));
 
-export const getGetCaseResponseMock = (
-  overrideResponse: Partial<Extract<CaseDetail, object>> = {},
-): CaseDetail => ({
+export const getGetFolderResponseMock = (
+  overrideResponse: Partial<Extract<FolderDetail, object>> = {},
+): FolderDetail => ({
   id: faker.string.uuid(),
   project_id: faker.string.uuid(),
-  label: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  name: faker.string.alpha({ length: { min: 10, max: 20 } }),
   slides: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
     () => ({
       id: faker.string.uuid(),
@@ -4001,20 +4002,20 @@ export const getGetCaseResponseMock = (
   ...overrideResponse,
 });
 
-export const getListCasesResponseMock = (): CaseSummary[] =>
+export const getListFoldersResponseMock = (): FolderSummary[] =>
   Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
     id: faker.string.uuid(),
     project_id: faker.string.uuid(),
-    label: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    name: faker.string.alpha({ length: { min: 10, max: 20 } }),
     created_at: faker.date.past().toISOString().slice(0, 19) + "Z",
   }));
 
-export const getCreateCaseResponseMock = (
-  overrideResponse: Partial<Extract<CaseDetail, object>> = {},
-): CaseDetail => ({
+export const getCreateFolderResponseMock = (
+  overrideResponse: Partial<Extract<FolderDetail, object>> = {},
+): FolderDetail => ({
   id: faker.string.uuid(),
   project_id: faker.string.uuid(),
-  label: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  name: faker.string.alpha({ length: { min: 10, max: 20 } }),
   slides: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
     () => ({
       id: faker.string.uuid(),
@@ -4039,12 +4040,12 @@ export const getChangeSlideDetailsResponseMock = (
   ...overrideResponse,
 });
 
-export const getReorderCaseSlidesResponseMock = (
-  overrideResponse: Partial<Extract<CaseDetail, object>> = {},
-): CaseDetail => ({
+export const getReorderFolderSlidesResponseMock = (
+  overrideResponse: Partial<Extract<FolderDetail, object>> = {},
+): FolderDetail => ({
   id: faker.string.uuid(),
   project_id: faker.string.uuid(),
-  label: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  name: faker.string.alpha({ length: { min: 10, max: 20 } }),
   slides: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
     () => ({
       id: faker.string.uuid(),
@@ -4063,8 +4064,8 @@ export const getMoveSlideResponseMock = (
   overrideResponse: Partial<Extract<SlideMoved, object>> = {},
 ): SlideMoved => ({
   slide_id: faker.string.uuid(),
-  from_case_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
-  to_case_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+  from_folder_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+  to_folder_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
   result_set_ids: Array.from(
     { length: faker.number.int({ min: 1, max: 10 }) },
     (_, i) => i + 1,
@@ -20769,45 +20770,23 @@ export const getListTaxonomyTemplatesMockHandler = (
   );
 };
 
-export const getGetCaseMockHandler = (
+export const getGetFolderMockHandler = (
   overrideResponse?:
-    | CaseDetail
-    | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<CaseDetail> | CaseDetail),
-  options?: RequestHandlerOptions,
-) => {
-  return http.get(
-    "*/api/cases/:caseId",
-    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
-      return HttpResponse.json(
-        overrideResponse !== undefined
-          ? typeof overrideResponse === "function"
-            ? await overrideResponse(info)
-            : overrideResponse
-          : getGetCaseResponseMock(),
-        { status: 200 },
-      );
-    },
-    options,
-  );
-};
-
-export const getListCasesMockHandler = (
-  overrideResponse?:
-    | CaseSummary[]
+    | FolderDetail
     | ((
         info: Parameters<Parameters<typeof http.get>[1]>[0],
-      ) => Promise<CaseSummary[]> | CaseSummary[]),
+      ) => Promise<FolderDetail> | FolderDetail),
   options?: RequestHandlerOptions,
 ) => {
   return http.get(
-    "*/api/cases",
+    "*/api/projects/:projectId/folders/:folderId",
     async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
       return HttpResponse.json(
         overrideResponse !== undefined
           ? typeof overrideResponse === "function"
             ? await overrideResponse(info)
             : overrideResponse
-          : getListCasesResponseMock(),
+          : getGetFolderResponseMock(),
         { status: 200 },
       );
     },
@@ -20815,21 +20794,47 @@ export const getListCasesMockHandler = (
   );
 };
 
-export const getCreateCaseMockHandler = (
+export const getListFoldersMockHandler = (
   overrideResponse?:
-    | CaseDetail
-    | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<CaseDetail> | CaseDetail),
+    | FolderSummary[]
+    | ((
+        info: Parameters<Parameters<typeof http.get>[1]>[0],
+      ) => Promise<FolderSummary[]> | FolderSummary[]),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    "*/api/projects/:projectId/folders",
+    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getListFoldersResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getCreateFolderMockHandler = (
+  overrideResponse?:
+    | FolderDetail
+    | ((
+        info: Parameters<Parameters<typeof http.post>[1]>[0],
+      ) => Promise<FolderDetail> | FolderDetail),
   options?: RequestHandlerOptions,
 ) => {
   return http.post(
-    "*/api/cases",
+    "*/api/projects/:projectId/folders",
     async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
       return HttpResponse.json(
         overrideResponse !== undefined
           ? typeof overrideResponse === "function"
             ? await overrideResponse(info)
             : overrideResponse
-          : getCreateCaseResponseMock(),
+          : getCreateFolderResponseMock(),
         { status: 201 },
       );
     },
@@ -20861,21 +20866,23 @@ export const getChangeSlideDetailsMockHandler = (
   );
 };
 
-export const getReorderCaseSlidesMockHandler = (
+export const getReorderFolderSlidesMockHandler = (
   overrideResponse?:
-    | CaseDetail
-    | ((info: Parameters<Parameters<typeof http.put>[1]>[0]) => Promise<CaseDetail> | CaseDetail),
+    | FolderDetail
+    | ((
+        info: Parameters<Parameters<typeof http.put>[1]>[0],
+      ) => Promise<FolderDetail> | FolderDetail),
   options?: RequestHandlerOptions,
 ) => {
   return http.put(
-    "*/api/cases/:caseId/slide-order",
+    "*/api/projects/:projectId/folders/:folderId/slide-order",
     async (info: Parameters<Parameters<typeof http.put>[1]>[0]) => {
       return HttpResponse.json(
         overrideResponse !== undefined
           ? typeof overrideResponse === "function"
             ? await overrideResponse(info)
             : overrideResponse
-          : getReorderCaseSlidesResponseMock(),
+          : getReorderFolderSlidesResponseMock(),
         { status: 200 },
       );
     },
@@ -28779,11 +28786,11 @@ export const getParfocalAPIMock = () => [
   getSetNotificationPreferencesMockHandler(),
   getGetOpinionFormTemplateMockHandler(),
   getListTaxonomyTemplatesMockHandler(),
-  getGetCaseMockHandler(),
-  getListCasesMockHandler(),
-  getCreateCaseMockHandler(),
+  getGetFolderMockHandler(),
+  getListFoldersMockHandler(),
+  getCreateFolderMockHandler(),
   getChangeSlideDetailsMockHandler(),
-  getReorderCaseSlidesMockHandler(),
+  getReorderFolderSlidesMockHandler(),
   getMoveSlideMockHandler(),
   getCopySlidesMockHandler(),
   getListAnnotationsMockHandler(),

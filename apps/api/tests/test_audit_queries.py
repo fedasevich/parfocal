@@ -46,8 +46,8 @@ def history(api: ApiAs, database: str) -> History:
     owner = api(people["owner"])
     project = owner.post("/api/projects", json={"name": "Audit"})
     project_id = project.json()["id"]
-    case = owner.post("/api/cases", json={"project_id": project_id, "label": "S26-1"}).json()
-    other = owner.post("/api/cases", json={"project_id": project_id, "label": "S26-2"}).json()
+    case = owner.post(f"/api/projects/{project_id}/folders", json={"name": "S26-1"}).json()
+    other = owner.post(f"/api/projects/{project_id}/folders", json={"name": "S26-2"}).json()
     renamed = owner.patch(f"/api/projects/{project_id}", json={"name": "Audit renamed"})
     assert renamed.status_code == 200, renamed.text
     changed = api(people["admin"]).put(
@@ -68,14 +68,14 @@ def test_each_filter_narrows_the_trail(api: ApiAs, database: str) -> None:
     admin = past.people["admin"]
     assert actions(api, admin, person=str(past.people["owner"].user_id)) == [
         "project.created",
-        "case.created",
-        "case.created",
+        "folder.created",
+        "folder.created",
         "project.changed",
     ]
     assert actions(api, admin, person=str(past.people["reviewer"].user_id)) == [
         "member.role-changed"
     ]
-    assert actions(api, admin, case_id=past.other_case) == ["case.created"]
+    assert actions(api, admin, folder_id=past.other_case) == ["folder.created"]
     assert actions(api, admin, project_id=past.project) == [
         "project.created",
         "project.changed",

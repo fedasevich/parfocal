@@ -47,7 +47,7 @@ def test_every_personal_column_is_exported_or_has_a_reason() -> None:
 def test_a_person_exports_their_own_data_and_nobody_elses(api: ApiAs, database: str) -> None:
     s = study(database)
     round_one = task(
-        api, s, name="Round 1", case_ids=[], reviewer_ids=[s.user("first"), s.user("second")]
+        api, s, name="Round 1", folder_ids=[], reviewer_ids=[s.user("first"), s.user("second")]
     )
     judge(database, s, round_one["id"], "first", 1)
     judge(database, s, round_one["id"], "second", 2)
@@ -75,7 +75,7 @@ def test_a_person_exports_their_own_data_and_nobody_elses(api: ApiAs, database: 
 @pytest.mark.db
 def test_an_erased_person_keeps_their_work_under_a_former_member(api: ApiAs, database: str) -> None:
     s = study(database)
-    round_one = task(api, s, name="Round 1", case_ids=[], reviewer_ids=[s.user("first")])
+    round_one = task(api, s, name="Round 1", folder_ids=[], reviewer_ids=[s.user("first")])
     judge(database, s, round_one["id"], "first", 1)
     first = s.people["first"]
     owner(

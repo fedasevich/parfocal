@@ -18,9 +18,6 @@ from parfocal_api.tables import Role
 
 pytestmark = pytest.mark.db
 
-CASES = "/api/cases"
-
-
 PEOPLE = {
     "researcher": Role.RESEARCHER,
     "colleague": Role.RESEARCHER,
@@ -61,71 +58,72 @@ def make_lab(database: str) -> Lab:
 def draft(lab: Lab, **changes: Any) -> dict[str, Any]:
     body: dict[str, Any] = {
         "project_id": str(lab.project),
-        "label": f"S26-{uuid.uuid4().hex[:6].upper()}",
+        "name": f"S26-{uuid.uuid4().hex[:6].upper()}",
     }
     return body | changes
 
 
 def create(api: ApiAs, who: MemberPrincipal, body: dict[str, Any]) -> Any:
-    return api(who).post(CASES, json=body)
+    fields = {key: value for key, value in body.items() if key != "project_id"}
+    return api(who).post(f"/api/projects/{body['project_id']}/folders", json=fields)
 
 
-def test_a_researcher_creates_a_case_with_only_a_project_and_a_name(
-    api: ApiAs, database: str
-) -> None:
+def test_a_researcher_creates_a_folder_with_only_a_name(api: ApiAs, database: str) -> None:
     lab = make_lab(database)
-    response = create(api, lab.people["researcher"], draft(lab, label="tcga-0042"))
+    response = create(api, lab.people["researcher"], draft(lab, name="tcga-0042"))
     assert response.status_code == 201, response.text
-    case = response.json()
-    assert set(case) == {"id", "project_id", "label", "slides"}
-    assert (case["project_id"], case["label"], case["slides"]) == (
+    folder = response.json()
+    assert set(folder) == {"id", "project_id", "name", "slides"}
+    assert (folder["project_id"], folder["name"], folder["slides"]) == (
         str(lab.project),
         "tcga-0042",
         [],
     )
     details = owner(
         database,
-        f"SELECT action, details FROM audit_events WHERE target_id = '{case['id']}'",
+        f"SELECT action, details FROM audit_events WHERE target_id = '{folder['id']}'",
     )
-    assert details == [("case.created", "{}")]
+    assert details == [("folder.created", "{}")]
 
 
-def test_a_case_works_in_any_project(api: ApiAs, database: str) -> None:
+def test_a_folder_works_in_any_project(api: ApiAs, database: str) -> None:
     lab = make_lab(database)
     for project in (lab.project, lab.second_project):
         response = create(api, lab.people["researcher"], draft(lab, project_id=str(project)))
         assert response.status_code == 201, response.text
-        case = response.json()
-        assert case["project_id"] == str(project)
-        assert {"patient", "clinical_note", "specimens", "requested_by", "source"}.isdisjoint(case)
+        folder = response.json()
+        assert folder["project_id"] == str(project)
+        assert {"patient", "clinical_note", "specimens", "requested_by", "source"}.isdisjoint(
+            folder
+        )
 
 
-def test_a_tilde_cannot_be_a_case_label(api: ApiAs, database: str) -> None:
+def test_a_tilde_cannot_be_a_folder_name(api: ApiAs, database: str) -> None:
     lab = make_lab(database)
-    body = {"project_id": str(lab.second_project), "label": " ~ "}
+    body = {"project_id": str(lab.second_project), "name": " ~ "}
     response = create(api, lab.people["researcher"], body)
     assert (response.status_code, response.json()["code"]) == (422, "validation")
-    tilde_inside = {"project_id": str(lab.second_project), "label": "S26~1"}
+    tilde_inside = {"project_id": str(lab.second_project), "name": "S26~1"}
     assert create(api, lab.people["researcher"], tilde_inside).status_code == 201
 
 
-def test_a_case_needs_a_project_of_this_workspace(api: ApiAs, database: str) -> None:
+def test_a_folder_needs_a_project_of_this_workspace(api: ApiAs, database: str) -> None:
     lab, other = make_lab(database), make_lab(database)
     for project in (other.project, uuid.uuid4()):
         response = create(api, lab.people["researcher"], draft(lab, project_id=str(project)))
         assert response.status_code == 404
 
 
-def test_a_case_id_is_unique_within_its_project(api: ApiAs, database: str) -> None:
+def test_a_folder_id_is_unique_within_its_project(api: ApiAs, database: str) -> None:
     lab = make_lab(database)
-    first = create(api, lab.people["colleague"], draft(lab, label="  Batch 7 / 12 "))
-    assert first.json()["label"] == "Batch 7 / 12"
-    again = create(api, lab.people["colleague"], draft(lab, label="Batch 7 / 12"))
-    assert (again.status_code, again.json()["code"]) == (409, "case-label-taken")
+    first = create(api, lab.people["colleague"], draft(lab, name="  Batch 7 / 12 "))
+    assert first.json()["name"] == "Batch 7 / 12"
+    again = create(api, lab.people["colleague"], draft(lab, name="Batch 7 / 12"))
+    assert (again.status_code, again.json()["code"]) == (409, "folder-name-taken")
     elsewhere = create(
         api,
         lab.people["colleague"],
-        draft(lab, label="Batch 7 / 12", project_id=str(lab.second_project)),
+        draft(lab, name="Batch 7 / 12", project_id=str(lab.second_project)),
     )
     assert elsewhere.status_code == 201, elsewhere.text
 
@@ -133,10 +131,9 @@ def test_a_case_id_is_unique_within_its_project(api: ApiAs, database: str) -> No
 @pytest.mark.parametrize(
     "changes",
     [
-        {"project_id": None},
-        {"label": None},
-        {"label": "   "},
-        {"label": "x" * 101},
+        {"name": None},
+        {"name": "   "},
+        {"name": "x" * 101},
     ],
 )
 def test_invalid_drafts_are_refused(api: ApiAs, database: str, changes: dict[str, Any]) -> None:
@@ -144,7 +141,7 @@ def test_invalid_drafts_are_refused(api: ApiAs, database: str, changes: dict[str
     assert create(api, lab.people["researcher"], draft(lab, **changes)).status_code == 422
 
 
-def test_reviewers_do_not_create_cases_and_admin_rights_open_no_project(
+def test_reviewers_do_not_create_folders_and_admin_rights_open_no_project(
     api: ApiAs, database: str
 ) -> None:
     lab = make_lab(database)

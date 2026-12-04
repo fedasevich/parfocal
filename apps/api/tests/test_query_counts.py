@@ -31,7 +31,7 @@ def counts(api: ApiAs, s: Study) -> dict[tuple[str, str], int]:
 
 def disputed_round(api: ApiAs, database: str, s: Study, name: str) -> None:
     both = [s.user("first"), s.user("second")]
-    created = task(api, s, name=name, case_ids=[], reviewer_ids=both)
+    created = task(api, s, name=name, folder_ids=[], reviewer_ids=both)
     judge(database, s, created["id"], "first", s.slides[0], 1, "agree")
     judge(database, s, created["id"], "second", s.slides[0], 1, "disagree")
     submit(api, s, "first", created["id"], s.slides[0])
@@ -48,7 +48,7 @@ def test_home_and_my_lists_read_a_handful_of_queries_however_much_work_there_is(
     api: ApiAs, database: str
 ) -> None:
     s = study(database)
-    task(api, s, name="Mine", case_ids=[], reviewer_ids=[s.user("owner")])
+    task(api, s, name="Mine", folder_ids=[], reviewer_ids=[s.user("owner")])
     disputed_round(api, database, s, "Round 1")
     small = counts(api, s)
     for name in ("Round 2", "Round 3", "Round 4"):
@@ -81,11 +81,11 @@ def test_my_slides_reads_a_handful_of_queries_however_many_tasks_the_page_touche
     bulk = [str(slide) for slide in many_slides(database, s, 46)]
     pair = [s.user("first"), s.user("second")]
     for name in ("One", "Two", "Three"):
-        task(api, s, name=name, slide_ids=bulk[:10], case_ids=[], reviewer_ids=pair)
+        task(api, s, name=name, slide_ids=bulk[:10], folder_ids=[], reviewer_ids=pair)
     few = queries(api, s, "owner", "/api/me/slides?limit=50")
     for index in range(5):
         chosen = bulk[10 + index * 5 : 15 + index * 5]
-        task(api, s, name=f"More {index}", slide_ids=chosen, case_ids=[], reviewer_ids=pair)
+        task(api, s, name=f"More {index}", slide_ids=chosen, folder_ids=[], reviewer_ids=pair)
     many = queries(api, s, "owner", "/api/me/slides?limit=50")
     rows = api(s.people["owner"]).get("/api/me/slides", params={"limit": 50}).json()["slides"]
     assert len(rows) == 50

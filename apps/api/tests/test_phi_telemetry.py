@@ -51,7 +51,7 @@ def test_the_scan_finds_a_seeded_name_in_any_form() -> None:
 
 
 @pytest.mark.db
-def test_case_flows_leave_no_seeded_name_in_the_exported_logs(
+def test_folder_flows_leave_no_seeded_name_in_the_exported_logs(
     api: ApiAs, database: str, exported: Path
 ) -> None:
     lab = make_lab(database)
@@ -59,13 +59,19 @@ def test_case_flows_leave_no_seeded_name_in_the_exported_logs(
     body = draft(lab)
     first = create(api, researcher, body)
     assert first.status_code == 201, first.text
-    case_id = first.json()["id"]
+    folder_id = first.json()["id"]
     as_researcher = api(researcher)
-    assert as_researcher.get(f"/api/cases/{case_id}").status_code == 200
-    assert as_researcher.get(f"/api/cases/{uuid.uuid4()}").status_code == 404
+    assert as_researcher.get(f"/api/projects/{lab.project}/folders/{folder_id}").status_code == 200
+    assert (
+        as_researcher.get(f"/api/projects/{lab.project}/folders/{uuid.uuid4()}").status_code == 404
+    )
     response = as_researcher.get("/api/search", params={"q": SEEDED[0], "scope": "all"})
     assert response.status_code == 200, response.text
     text = exported.read_text(encoding="utf-8")
     routes = {json.loads(line).get("route") for line in text.splitlines()}
-    assert {"/api/cases", "/api/cases/{case_id}", "/api/search"} <= routes
+    assert {
+        "/api/projects/{project_id}/folders",
+        "/api/projects/{project_id}/folders/{folder_id}",
+        "/api/search",
+    } <= routes
     assert leaks(text, SEEDED + SEEDED_MRNS) == []

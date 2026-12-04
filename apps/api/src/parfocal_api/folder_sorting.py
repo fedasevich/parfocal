@@ -12,8 +12,8 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.folder_creation import (
-    CaseLabelTakenError,
-    not_the_loose_case,
+    FolderNameTakenError,
+    not_the_loose_marker,
 )
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import MemberPrincipal, Principal
@@ -50,7 +50,7 @@ from parfocal_common.sorting import CaseGuess, CaseRule, CasesFrom, sort_slides
 type CaseLabel = Annotated[
     str,
     StringConstraints(strip_whitespace=True, min_length=1, max_length=100),
-    AfterValidator(not_the_loose_case),
+    AfterValidator(not_the_loose_marker),
 ]
 
 
@@ -369,13 +369,13 @@ async def create_cases(
                 ],
             )
     except IntegrityError as error:
-        raise CaseLabelTakenError from error
+        raise FolderNameTakenError from error
     for case_id in created.values():
         await record(
             connection,
             actor_of(principal),
-            AuditAction.CASE_CREATED,
-            AuditTarget.CASE,
+            AuditAction.FOLDER_CREATED,
+            AuditTarget.FOLDER,
             case_id,
             tenant_id=draft.tenant_id,
         )

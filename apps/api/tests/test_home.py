@@ -48,7 +48,7 @@ def test_resume_follows_my_newest_work_on_a_slide_i_have_not_submitted(
     api: ApiAs, database: str
 ) -> None:
     s = study(database)
-    round_one = task(api, s, name="Round 1", case_ids=[], reviewer_ids=[s.user("first")])
+    round_one = task(api, s, name="Round 1", folder_ids=[], reviewer_ids=[s.user("first")])
     fresh = home(api, s, "first")["resume"]
     assert where(fresh) == ("loose-0", 1, None)
     assert (fresh["task_name"], fresh["task_code"], fresh["slides_assigned"]) == (
@@ -91,10 +91,10 @@ def test_home_lists_open_tasks_by_due_date_and_the_week_in_numbers(
 ) -> None:
     s = study(database)
     me = [s.user("first")]
-    later = task(api, s, name="Later", case_ids=[], reviewer_ids=me, due_on="2026-12-15")
-    task(api, s, name="Undated", case_ids=[], reviewer_ids=me, due_on=None)
-    task(api, s, name="Soon", case_ids=[], reviewer_ids=me, due_on="2026-11-01")
-    done = task(api, s, name="Done", slide_ids=[str(s.slides[0])], case_ids=[], reviewer_ids=me)
+    later = task(api, s, name="Later", folder_ids=[], reviewer_ids=me, due_on="2026-12-15")
+    task(api, s, name="Undated", folder_ids=[], reviewer_ids=me, due_on=None)
+    task(api, s, name="Soon", folder_ids=[], reviewer_ids=me, due_on="2026-11-01")
+    done = task(api, s, name="Done", slide_ids=[str(s.slides[0])], folder_ids=[], reviewer_ids=me)
     submit(api, s, "first", done["id"], s.slides[0])
     for number, value in ((1, "agree"), (2, "agree"), (3, "disagree")):
         judge(database, s, later["id"], "first", s.slides[0], number, value)
@@ -132,7 +132,7 @@ def test_project_cards_show_what_each_member_may_read(api: ApiAs, database: str)
         s,
         name="Round 1",
         slide_ids=[str(s.slides[1])],
-        case_ids=[],
+        folder_ids=[],
         reviewer_ids=[s.user("first")],
     )
     submit(api, s, "first", round_one["id"], s.slides[1])
@@ -182,7 +182,7 @@ def test_a_stored_resume_state_wins_while_it_is_newer_than_my_review_activity(
     api: ApiAs, database: str
 ) -> None:
     s = study(database)
-    round_one = task(api, s, name="Round 1", case_ids=[], reviewer_ids=[s.user("first")])
+    round_one = task(api, s, name="Round 1", folder_ids=[], reviewer_ids=[s.user("first")])
     judge(database, s, round_one["id"], "first", s.slides[0], 2, "agree", "1 hour")
     stored = put_resume(
         api,
@@ -227,7 +227,7 @@ def test_resume_state_is_kept_only_for_my_own_task_slides(api: ApiAs, database: 
         s,
         name="Round 1",
         slide_ids=[str(s.slides[0])],
-        case_ids=[],
+        folder_ids=[],
         reviewer_ids=[s.user("first")],
     )
     body = {"task_id": round_one["id"], "slide_id": str(s.slides[0]), "mode": "guided"}

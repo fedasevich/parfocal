@@ -12225,22 +12225,32 @@
         }
       }
     },
-    "/api/cases/{case_id}": {
+    "/api/projects/{project_id}/folders/{folder_id}": {
       "get": {
         "tags": [
-          "cases"
+          "folders"
         ],
-        "summary": "Get Case",
-        "operationId": "getCase",
+        "summary": "Get Folder",
+        "operationId": "getFolder",
         "parameters": [
           {
-            "name": "case_id",
+            "name": "project_id",
             "in": "path",
             "required": true,
             "schema": {
               "type": "string",
               "format": "uuid",
-              "title": "Case Id"
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "folder_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Folder Id"
             }
           }
         ],
@@ -12250,7 +12260,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CaseDetail"
+                  "$ref": "#/components/schemas/FolderDetail"
                 }
               }
             }
@@ -12347,28 +12357,21 @@
         "x-permission": "see-slides"
       }
     },
-    "/api/cases": {
+    "/api/projects/{project_id}/folders": {
       "get": {
         "tags": [
-          "cases"
+          "folders"
         ],
-        "summary": "List Cases",
-        "operationId": "listCases",
+        "summary": "List Folders",
+        "operationId": "listFolders",
         "parameters": [
           {
             "name": "project_id",
-            "in": "query",
-            "required": false,
+            "in": "path",
+            "required": true,
             "schema": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "format": "uuid"
-                },
-                {
-                  "type": "null"
-                }
-              ],
+              "type": "string",
+              "format": "uuid",
               "title": "Project Id"
             }
           }
@@ -12381,9 +12384,9 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/CaseSummary"
+                    "$ref": "#/components/schemas/FolderSummary"
                   },
-                  "title": "Response Listcases"
+                  "title": "Response Listfolders"
                 }
               }
             }
@@ -12481,16 +12484,28 @@
       },
       "post": {
         "tags": [
-          "cases"
+          "folders"
         ],
-        "summary": "Create Case",
-        "operationId": "createCase",
+        "summary": "Create Folder",
+        "operationId": "createFolder",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CaseDraft"
+                "$ref": "#/components/schemas/FolderDraft"
               }
             }
           }
@@ -12501,7 +12516,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CaseDetail"
+                  "$ref": "#/components/schemas/FolderDetail"
                 }
               }
             }
@@ -12732,22 +12747,32 @@
         "x-permission-write": true
       }
     },
-    "/api/cases/{case_id}/slide-order": {
+    "/api/projects/{project_id}/folders/{folder_id}/slide-order": {
       "put": {
         "tags": [
           "slides"
         ],
-        "summary": "Reorder Case Slides",
-        "operationId": "reorderCaseSlides",
+        "summary": "Reorder Folder Slides",
+        "operationId": "reorderFolderSlides",
         "parameters": [
           {
-            "name": "case_id",
+            "name": "project_id",
             "in": "path",
             "required": true,
             "schema": {
               "type": "string",
               "format": "uuid",
-              "title": "Case Id"
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "folder_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Folder Id"
             }
           }
         ],
@@ -12767,7 +12792,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CaseDetail"
+                  "$ref": "#/components/schemas/FolderDetail"
                 }
               }
             }
@@ -53720,7 +53745,7 @@
             }
           },
           {
-            "name": "case_id",
+            "name": "folder_id",
             "in": "query",
             "required": false,
             "schema": {
@@ -53733,7 +53758,7 @@
                   "type": "null"
                 }
               ],
-              "title": "Case Id"
+              "title": "Folder Id"
             }
           },
           {
@@ -53990,7 +54015,7 @@
             }
           },
           {
-            "name": "case_id",
+            "name": "folder_id",
             "in": "query",
             "required": false,
             "schema": {
@@ -54003,7 +54028,7 @@
                   "type": "null"
                 }
               ],
-              "title": "Case Id"
+              "title": "Folder Id"
             }
           },
           {
@@ -60675,7 +60700,7 @@
           "organisation",
           "tenant",
           "person",
-          "case",
+          "folder",
           "project",
           "result-set",
           "upload",
@@ -61123,79 +61148,6 @@
         ],
         "title": "Candidate"
       },
-      "CaseDetail": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Id"
-          },
-          "project_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Project Id"
-          },
-          "label": {
-            "type": "string",
-            "title": "Label"
-          },
-          "slides": {
-            "items": {
-              "$ref": "#/components/schemas/SlideDetail"
-            },
-            "type": "array",
-            "title": "Slides"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "project_id",
-          "label",
-          "slides"
-        ],
-        "title": "CaseDetail"
-      },
-      "CaseDraft": {
-        "properties": {
-          "project_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Project Id"
-          },
-          "label": {
-            "type": "string",
-            "maxLength": 100,
-            "minLength": 1,
-            "title": "Label"
-          }
-        },
-        "type": "object",
-        "required": [
-          "project_id",
-          "label"
-        ],
-        "title": "CaseDraft"
-      },
-      "CaseGroup": {
-        "properties": {
-          "label": {
-            "type": "string",
-            "title": "Label"
-          },
-          "slide_count": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "Slide Count"
-          }
-        },
-        "type": "object",
-        "required": [
-          "label",
-          "slide_count"
-        ],
-        "title": "CaseGroup"
-      },
       "CaseLabel": {
         "type": "string",
         "maxLength": 100,
@@ -61209,37 +61161,6 @@
           "picked"
         ],
         "title": "CaseRule"
-      },
-      "CaseSummary": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Id"
-          },
-          "project_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Project Id"
-          },
-          "label": {
-            "type": "string",
-            "title": "Label"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Created At"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "project_id",
-          "label",
-          "created_at"
-        ],
-        "title": "CaseSummary"
       },
       "CasesFrom": {
         "type": "string",
@@ -65207,6 +65128,54 @@
         ],
         "title": "FirstRead"
       },
+      "FolderDetail": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "slides": {
+            "items": {
+              "$ref": "#/components/schemas/SlideDetail"
+            },
+            "type": "array",
+            "title": "Slides"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "project_id",
+          "name",
+          "slides"
+        ],
+        "title": "FolderDetail"
+      },
+      "FolderDraft": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "FolderDraft"
+      },
       "FolderEntry": {
         "properties": {
           "name": {
@@ -65229,6 +65198,62 @@
           "depth"
         ],
         "title": "FolderEntry"
+      },
+      "FolderGroup": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "slide_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Slide Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "slide_count"
+        ],
+        "title": "FolderGroup"
+      },
+      "FolderSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "project_id",
+          "name",
+          "created_at"
+        ],
+        "title": "FolderSummary"
       },
       "FormChange": {
         "properties": {
@@ -73739,10 +73764,10 @@
             "format": "uuid",
             "title": "Project Id"
           },
-          "cases": {
+          "folders": {
             "type": "integer",
             "minimum": 0.0,
-            "title": "Cases"
+            "title": "Folders"
           },
           "slides": {
             "type": "integer",
@@ -73780,12 +73805,12 @@
             "minimum": 0.0,
             "title": "No Results"
           },
-          "case_groups": {
+          "folder_groups": {
             "items": {
-              "$ref": "#/components/schemas/CaseGroup"
+              "$ref": "#/components/schemas/FolderGroup"
             },
             "type": "array",
-            "title": "Case Groups"
+            "title": "Folder Groups"
           },
           "slide_files": {
             "items": {
@@ -73823,7 +73848,7 @@
         "type": "object",
         "required": [
           "project_id",
-          "cases",
+          "folders",
           "slides",
           "result_sets",
           "objects",
@@ -73831,7 +73856,7 @@
           "reviewed_slides",
           "needs_review",
           "no_results",
-          "case_groups",
+          "folder_groups",
           "slide_files",
           "study_template_id",
           "storage",
@@ -73944,10 +73969,10 @@
             "type": "string",
             "title": "Stain"
           },
-          "case": {
+          "folder": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/SlideCase"
+                "$ref": "#/components/schemas/SlideFolder"
               },
               {
                 "type": "null"
@@ -73995,7 +74020,7 @@
           "id",
           "label",
           "stain",
-          "case",
+          "folder",
           "result_set_ids"
         ],
         "title": "ProjectSlide"
@@ -80882,25 +80907,6 @@
         ],
         "title": "SlideArea"
       },
-      "SlideCase": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Id"
-          },
-          "label": {
-            "type": "string",
-            "title": "Label"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "label"
-        ],
-        "title": "SlideCase"
-      },
       "SlideChanges": {
         "properties": {
           "slide_id": {
@@ -81582,6 +81588,25 @@
         ],
         "title": "SlideFile"
       },
+      "SlideFolder": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "SlideFolder"
+      },
       "SlideInPlace": {
         "properties": {
           "name": {
@@ -81609,7 +81634,7 @@
       },
       "SlideMove": {
         "properties": {
-          "case_id": {
+          "folder_id": {
             "anyOf": [
               {
                 "type": "string",
@@ -81619,7 +81644,7 @@
                 "type": "null"
               }
             ],
-            "title": "Case Id"
+            "title": "Folder Id"
           },
           "reason": {
             "type": "string",
@@ -81631,7 +81656,7 @@
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "case_id",
+          "folder_id",
           "reason"
         ],
         "title": "SlideMove"
@@ -81643,7 +81668,7 @@
             "format": "uuid",
             "title": "Slide Id"
           },
-          "from_case_id": {
+          "from_folder_id": {
             "anyOf": [
               {
                 "type": "string",
@@ -81653,9 +81678,9 @@
                 "type": "null"
               }
             ],
-            "title": "From Case Id"
+            "title": "From Folder Id"
           },
-          "to_case_id": {
+          "to_folder_id": {
             "anyOf": [
               {
                 "type": "string",
@@ -81665,7 +81690,7 @@
                 "type": "null"
               }
             ],
-            "title": "To Case Id"
+            "title": "To Folder Id"
           },
           "result_set_ids": {
             "items": {
@@ -81687,8 +81712,8 @@
         "type": "object",
         "required": [
           "slide_id",
-          "from_case_id",
-          "to_case_id",
+          "from_folder_id",
+          "to_folder_id",
           "result_set_ids",
           "task_ids"
         ],
@@ -84220,14 +84245,14 @@
             "title": "Slide Ids",
             "default": []
           },
-          "case_ids": {
+          "folder_ids": {
             "items": {
               "type": "string",
               "format": "uuid"
             },
             "type": "array",
             "maxItems": 500,
-            "title": "Case Ids",
+            "title": "Folder Ids",
             "default": []
           },
           "result_sets": {

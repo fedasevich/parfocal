@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 from starlette.requests import Request
 
 from parfocal_api.decision_styles import DecisionSettings
-from parfocal_api.folder_creation import CaseDraft, create_case
+from parfocal_api.folder_creation import FolderDraft, create_folder
 from parfocal_api.principals import MemberPrincipal
 from parfocal_api.realtime import NoRealtime
 from parfocal_api.report_links import create_report_link
@@ -131,11 +131,7 @@ async def case_named(
 async def new_case(
     connection: AsyncConnection, creator: MemberPrincipal, project_id: uuid.UUID, label: str
 ) -> uuid.UUID:
-    made = await create_case(
-        CaseDraft(project_id=project_id, label=label),
-        creator,
-        connection,
-    )
+    made = await create_folder(project_id, FolderDraft(name=label), creator, connection)
     return made.id
 
 
@@ -340,7 +336,7 @@ async def seed_showcase_case(
         slide_id = await add_case_slide(connection, creator, project_id, file, facts[file])
         await move_slide(
             slide_id,
-            SlideMove(case_id=case_id, reason=MOVE_REASON),
+            SlideMove(folder_id=case_id, reason=MOVE_REASON),
             seed_http(),
             BackgroundTasks(),
             creator,

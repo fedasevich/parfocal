@@ -29,7 +29,9 @@ def test_every_factory_builds_what_a_route_test_needs(
     in_case = make_slide(database, w.tenant_id, project, "A1", case)
     loose = make_slide(database, w.tenant_id, project, "loose")
     for who, expected in ((w.people["lead"], 200), (w.people["doctor"], 404), (admin, 404)):
-        assert api(who).get(f"/api/cases/{case}").status_code == expected, who.role
+        assert api(who).get(f"/api/projects/{project}/folders/{case}").status_code == expected, (
+            who.role
+        )
     slides = api(w.people["lead"]).get("/api/me/slides").json()["slides"]
     assert {row["id"] for row in slides} == {str(in_case), str(loose)}
     other = make_tenant(database)

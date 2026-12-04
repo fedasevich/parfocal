@@ -997,7 +997,7 @@ export const AuditTarget = {
   organisation: "organisation",
   tenant: "tenant",
   person: "person",
-  case: "case",
+  folder: "folder",
   project: "project",
   "result-set": "result-set",
   upload: "upload",
@@ -1181,35 +1181,6 @@ export interface Candidate {
   away: boolean;
 }
 
-export interface SlideDetail {
-  id: string;
-  label: string;
-  barcode: string | null;
-  stain: string;
-}
-
-export interface CaseDetail {
-  id: string;
-  project_id: string;
-  label: string;
-  slides: SlideDetail[];
-}
-
-export interface CaseDraft {
-  project_id: string;
-  /**
-   * @minLength 1
-   * @maxLength 100
-   */
-  label: string;
-}
-
-export interface CaseGroup {
-  label: string;
-  /** @minimum 0 */
-  slide_count: number;
-}
-
 /**
  * @minLength 1
  * @maxLength 100
@@ -1223,13 +1194,6 @@ export const CaseRule = {
   "file-name": "file-name",
   picked: "picked",
 } as const;
-
-export interface CaseSummary {
-  id: string;
-  project_id: string;
-  label: string;
-  created_at: string;
-}
 
 export type CasesFrom = (typeof CasesFrom)[keyof typeof CasesFrom];
 
@@ -3127,10 +3091,46 @@ export interface FirstRead {
   added: Annotation[];
 }
 
+export interface SlideDetail {
+  id: string;
+  label: string;
+  barcode: string | null;
+  stain: string;
+}
+
+export interface FolderDetail {
+  id: string;
+  project_id: string;
+  name: string;
+  slides: SlideDetail[];
+}
+
+export interface FolderDraft {
+  /**
+   * @minLength 1
+   * @maxLength 100
+   */
+  name: string;
+}
+
 export interface FolderEntry {
   name: string;
   note: string;
   depth: number;
+}
+
+export interface FolderGroup {
+  id: string;
+  name: string;
+  /** @minimum 0 */
+  slide_count: number;
+}
+
+export interface FolderSummary {
+  id: string;
+  project_id: string;
+  name: string;
+  created_at: string;
 }
 
 export type ScaleQuestionKind = (typeof ScaleQuestionKind)[keyof typeof ScaleQuestionKind];
@@ -5658,7 +5658,7 @@ export interface ParfocalApiProjectOverviewProjectStorage {
 export interface ProjectOverview {
   project_id: string;
   /** @minimum 0 */
-  cases: number;
+  folders: number;
   /** @minimum 0 */
   slides: number;
   /** @minimum 0 */
@@ -5676,7 +5676,7 @@ export interface ProjectOverview {
   needs_review: number;
   /** @minimum 0 */
   no_results: number;
-  case_groups: CaseGroup[];
+  folder_groups: FolderGroup[];
   slide_files: SlideFile[];
   study_template_id: string | null;
   storage: ParfocalApiProjectOverviewProjectStorage;
@@ -5707,16 +5707,16 @@ export interface ProjectScopeOptions {
   unsure_zones: UnsureZone[];
 }
 
-export interface SlideCase {
+export interface SlideFolder {
   id: string;
-  label: string;
+  name: string;
 }
 
 export interface ProjectSlide {
   id: string;
   label: string;
   stain: string;
-  case: SlideCase | null;
+  folder: SlideFolder | null;
   result_set_ids: string[];
   drawn_count?: number;
   width?: number | null;
@@ -6997,7 +6997,7 @@ export interface SlideEstimate {
 }
 
 export interface SlideMove {
-  case_id: string | null;
+  folder_id: string | null;
   /**
    * @minLength 10
    * @maxLength 500
@@ -7007,8 +7007,8 @@ export interface SlideMove {
 
 export interface SlideMoved {
   slide_id: string;
-  from_case_id: string | null;
-  to_case_id: string | null;
+  from_folder_id: string | null;
+  to_folder_id: string | null;
   result_set_ids: string[];
   task_ids: string[];
 }
@@ -7570,7 +7570,7 @@ export interface TaskDraft {
   /** @maxItems 500 */
   slide_ids?: string[];
   /** @maxItems 500 */
-  case_ids?: string[];
+  folder_ids?: string[];
   /** @maxItems 500 */
   result_sets?: SlideSet[];
   /** @maxItems 500 */
@@ -8260,10 +8260,6 @@ export type ListModelRunAreasParams = {
   after?: number;
 };
 
-export type ListCasesParams = {
-  project_id?: string | null;
-};
-
 export type ListAnnotationsParams = {
   bbox?: number[] | null;
   kind?: AnnotationKind | null;
@@ -8633,7 +8629,7 @@ export type GetMyTrackRecordParams = {
 
 export type ListAuditEventsParams = {
   person?: string | null;
-  case_id?: string | null;
+  folder_id?: string | null;
   project_id?: string | null;
   target_type?: AuditTarget | null;
   target_id?: string | null;
@@ -8645,7 +8641,7 @@ export type ListAuditEventsParams = {
 
 export type ExportAuditEventsParams = {
   person?: string | null;
-  case_id?: string | null;
+  folder_id?: string | null;
   project_id?: string | null;
   target_type?: AuditTarget | null;
   target_id?: string | null;
@@ -25641,129 +25637,133 @@ export function useListTaxonomyTemplates<
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-export type getCaseResponse200 = {
-  data: CaseDetail;
+export type getFolderResponse200 = {
+  data: FolderDetail;
   status: 200;
 };
 
-export type getCaseResponse400 = {
+export type getFolderResponse400 = {
   data: Problem;
   status: 400;
 };
 
-export type getCaseResponse401 = {
+export type getFolderResponse401 = {
   data: Problem;
   status: 401;
 };
 
-export type getCaseResponse403 = {
+export type getFolderResponse403 = {
   data: Problem;
   status: 403;
 };
 
-export type getCaseResponse404 = {
+export type getFolderResponse404 = {
   data: Problem;
   status: 404;
 };
 
-export type getCaseResponse409 = {
+export type getFolderResponse409 = {
   data: Problem;
   status: 409;
 };
 
-export type getCaseResponse422 = {
+export type getFolderResponse422 = {
   data: Problem;
   status: 422;
 };
 
-export type getCaseResponse429 = {
+export type getFolderResponse429 = {
   data: Problem;
   status: 429;
 };
 
-export type getCaseResponse500 = {
+export type getFolderResponse500 = {
   data: Problem;
   status: 500;
 };
 
-export type getCaseResponseSuccess = getCaseResponse200 & {
+export type getFolderResponseSuccess = getFolderResponse200 & {
   headers: Headers;
 };
-export type getCaseResponseError = (
-  | getCaseResponse400
-  | getCaseResponse401
-  | getCaseResponse403
-  | getCaseResponse404
-  | getCaseResponse409
-  | getCaseResponse422
-  | getCaseResponse429
-  | getCaseResponse500
+export type getFolderResponseError = (
+  | getFolderResponse400
+  | getFolderResponse401
+  | getFolderResponse403
+  | getFolderResponse404
+  | getFolderResponse409
+  | getFolderResponse422
+  | getFolderResponse429
+  | getFolderResponse500
 ) & {
   headers: Headers;
 };
 
-export type getCaseResponse = getCaseResponseSuccess | getCaseResponseError;
+export type getFolderResponse = getFolderResponseSuccess | getFolderResponseError;
 
-export const getGetCaseUrl = (caseId: string) => {
-  return `/api/cases/${caseId}`;
+export const getGetFolderUrl = (projectId: string, folderId: string) => {
+  return `/api/projects/${projectId}/folders/${folderId}`;
 };
 
 /**
- * @summary Get Case
+ * @summary Get Folder
  */
-export const getCase = async (
-  caseId: string,
+export const getFolder = async (
+  projectId: string,
+  folderId: string,
   options?: Parameters<typeof apiFetch>[1],
-): Promise<getCaseResponse> => {
-  return apiFetch<getCaseResponse>(getGetCaseUrl(caseId), {
+): Promise<getFolderResponse> => {
+  return apiFetch<getFolderResponse>(getGetFolderUrl(projectId, folderId), {
     ...options,
     method: "GET",
   });
 };
 
-export const getGetCaseQueryKey = (caseId: string) => {
-  return [`/api/cases/${caseId}`] as const;
+export const getGetFolderQueryKey = (projectId: string, folderId: string) => {
+  return [`/api/projects/${projectId}/folders/${folderId}`] as const;
 };
 
-export const getGetCaseQueryOptions = <
-  TData = Awaited<ReturnType<typeof getCase>>,
+export const getGetFolderQueryOptions = <
+  TData = Awaited<ReturnType<typeof getFolder>>,
   TError = Problem,
 >(
-  caseId: string,
+  projectId: string,
+  folderId: string,
   options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCase>>, TError, TData>>;
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getFolder>>, TError, TData>>;
     request?: SecondParameter<typeof apiFetch>;
   },
 ) => {
   const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getGetCaseQueryKey(caseId);
+  const queryKey = queryOptions?.queryKey ?? getGetFolderQueryKey(projectId, folderId);
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof getCase>>> = ({ signal }) =>
-    getCase(caseId, { signal, ...requestOptions });
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getFolder>>> = ({ signal }) =>
+    getFolder(projectId, folderId, { signal, ...requestOptions });
 
   return {
     queryKey,
     queryFn,
-    enabled: caseId !== null && caseId !== undefined,
+    enabled:
+      projectId !== null && projectId !== undefined && folderId !== null && folderId !== undefined,
     ...queryOptions,
-  } as UseQueryOptions<Awaited<ReturnType<typeof getCase>>, TError, TData> & {
+  } as UseQueryOptions<Awaited<ReturnType<typeof getFolder>>, TError, TData> & {
     queryKey: DataTag<QueryKey, TData, TError>;
   };
 };
 
-export type GetCaseQueryResult = NonNullable<Awaited<ReturnType<typeof getCase>>>;
-export type GetCaseQueryError = Problem;
+export type GetFolderQueryResult = NonNullable<Awaited<ReturnType<typeof getFolder>>>;
+export type GetFolderQueryError = Problem;
 
-export function useGetCase<TData = Awaited<ReturnType<typeof getCase>>, TError = Problem>(
-  caseId: string,
+export function useGetFolder<TData = Awaited<ReturnType<typeof getFolder>>, TError = Problem>(
+  projectId: string,
+  folderId: string,
   options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCase>>, TError, TData>> &
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getFolder>>, TError, TData>> &
       Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getCase>>,
+          Awaited<ReturnType<typeof getFolder>>,
           TError,
-          Awaited<ReturnType<typeof getCase>>
+          Awaited<ReturnType<typeof getFolder>>
         >,
         "initialData"
       >;
@@ -25771,15 +25771,16 @@ export function useGetCase<TData = Awaited<ReturnType<typeof getCase>>, TError =
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-export function useGetCase<TData = Awaited<ReturnType<typeof getCase>>, TError = Problem>(
-  caseId: string,
+export function useGetFolder<TData = Awaited<ReturnType<typeof getFolder>>, TError = Problem>(
+  projectId: string,
+  folderId: string,
   options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCase>>, TError, TData>> &
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getFolder>>, TError, TData>> &
       Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getCase>>,
+          Awaited<ReturnType<typeof getFolder>>,
           TError,
-          Awaited<ReturnType<typeof getCase>>
+          Awaited<ReturnType<typeof getFolder>>
         >,
         "initialData"
       >;
@@ -25787,27 +25788,29 @@ export function useGetCase<TData = Awaited<ReturnType<typeof getCase>>, TError =
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-export function useGetCase<TData = Awaited<ReturnType<typeof getCase>>, TError = Problem>(
-  caseId: string,
+export function useGetFolder<TData = Awaited<ReturnType<typeof getFolder>>, TError = Problem>(
+  projectId: string,
+  folderId: string,
   options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCase>>, TError, TData>>;
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getFolder>>, TError, TData>>;
     request?: SecondParameter<typeof apiFetch>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /**
- * @summary Get Case
+ * @summary Get Folder
  */
 
-export function useGetCase<TData = Awaited<ReturnType<typeof getCase>>, TError = Problem>(
-  caseId: string,
+export function useGetFolder<TData = Awaited<ReturnType<typeof getFolder>>, TError = Problem>(
+  projectId: string,
+  folderId: string,
   options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCase>>, TError, TData>>;
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getFolder>>, TError, TData>>;
     request?: SecondParameter<typeof apiFetch>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getGetCaseQueryOptions(caseId, options);
+  const queryOptions = getGetFolderQueryOptions(projectId, folderId, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>;
@@ -25816,136 +25819,129 @@ export function useGetCase<TData = Awaited<ReturnType<typeof getCase>>, TError =
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-export type listCasesResponse200 = {
-  data: CaseSummary[];
+export type listFoldersResponse200 = {
+  data: FolderSummary[];
   status: 200;
 };
 
-export type listCasesResponse400 = {
+export type listFoldersResponse400 = {
   data: Problem;
   status: 400;
 };
 
-export type listCasesResponse401 = {
+export type listFoldersResponse401 = {
   data: Problem;
   status: 401;
 };
 
-export type listCasesResponse403 = {
+export type listFoldersResponse403 = {
   data: Problem;
   status: 403;
 };
 
-export type listCasesResponse404 = {
+export type listFoldersResponse404 = {
   data: Problem;
   status: 404;
 };
 
-export type listCasesResponse409 = {
+export type listFoldersResponse409 = {
   data: Problem;
   status: 409;
 };
 
-export type listCasesResponse422 = {
+export type listFoldersResponse422 = {
   data: Problem;
   status: 422;
 };
 
-export type listCasesResponse429 = {
+export type listFoldersResponse429 = {
   data: Problem;
   status: 429;
 };
 
-export type listCasesResponse500 = {
+export type listFoldersResponse500 = {
   data: Problem;
   status: 500;
 };
 
-export type listCasesResponseSuccess = listCasesResponse200 & {
+export type listFoldersResponseSuccess = listFoldersResponse200 & {
   headers: Headers;
 };
-export type listCasesResponseError = (
-  | listCasesResponse400
-  | listCasesResponse401
-  | listCasesResponse403
-  | listCasesResponse404
-  | listCasesResponse409
-  | listCasesResponse422
-  | listCasesResponse429
-  | listCasesResponse500
+export type listFoldersResponseError = (
+  | listFoldersResponse400
+  | listFoldersResponse401
+  | listFoldersResponse403
+  | listFoldersResponse404
+  | listFoldersResponse409
+  | listFoldersResponse422
+  | listFoldersResponse429
+  | listFoldersResponse500
 ) & {
   headers: Headers;
 };
 
-export type listCasesResponse = listCasesResponseSuccess | listCasesResponseError;
+export type listFoldersResponse = listFoldersResponseSuccess | listFoldersResponseError;
 
-export const getListCasesUrl = (params?: ListCasesParams) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? "null" : String(value));
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/cases?${stringifiedParams}` : `/api/cases`;
+export const getListFoldersUrl = (projectId: string) => {
+  return `/api/projects/${projectId}/folders`;
 };
 
 /**
- * @summary List Cases
+ * @summary List Folders
  */
-export const listCases = async (
-  params?: ListCasesParams,
+export const listFolders = async (
+  projectId: string,
   options?: Parameters<typeof apiFetch>[1],
-): Promise<listCasesResponse> => {
-  return apiFetch<listCasesResponse>(getListCasesUrl(params), {
+): Promise<listFoldersResponse> => {
+  return apiFetch<listFoldersResponse>(getListFoldersUrl(projectId), {
     ...options,
     method: "GET",
   });
 };
 
-export const getListCasesQueryKey = (params?: ListCasesParams) => {
-  return [`/api/cases`, ...(params ? [params] : [])] as const;
+export const getListFoldersQueryKey = (projectId: string) => {
+  return [`/api/projects/${projectId}/folders`] as const;
 };
 
-export const getListCasesQueryOptions = <
-  TData = Awaited<ReturnType<typeof listCases>>,
+export const getListFoldersQueryOptions = <
+  TData = Awaited<ReturnType<typeof listFolders>>,
   TError = Problem,
 >(
-  params?: ListCasesParams,
+  projectId: string,
   options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listCases>>, TError, TData>>;
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listFolders>>, TError, TData>>;
     request?: SecondParameter<typeof apiFetch>;
   },
 ) => {
   const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getListCasesQueryKey(params);
+  const queryKey = queryOptions?.queryKey ?? getListFoldersQueryKey(projectId);
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof listCases>>> = ({ signal }) =>
-    listCases(params, { signal, ...requestOptions });
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listFolders>>> = ({ signal }) =>
+    listFolders(projectId, { signal, ...requestOptions });
 
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof listCases>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  return {
+    queryKey,
+    queryFn,
+    enabled: projectId !== null && projectId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof listFolders>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
 };
 
-export type ListCasesQueryResult = NonNullable<Awaited<ReturnType<typeof listCases>>>;
-export type ListCasesQueryError = Problem;
+export type ListFoldersQueryResult = NonNullable<Awaited<ReturnType<typeof listFolders>>>;
+export type ListFoldersQueryError = Problem;
 
-export function useListCases<TData = Awaited<ReturnType<typeof listCases>>, TError = Problem>(
-  params: undefined | ListCasesParams,
+export function useListFolders<TData = Awaited<ReturnType<typeof listFolders>>, TError = Problem>(
+  projectId: string,
   options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listCases>>, TError, TData>> &
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listFolders>>, TError, TData>> &
       Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listCases>>,
+          Awaited<ReturnType<typeof listFolders>>,
           TError,
-          Awaited<ReturnType<typeof listCases>>
+          Awaited<ReturnType<typeof listFolders>>
         >,
         "initialData"
       >;
@@ -25953,15 +25949,15 @@ export function useListCases<TData = Awaited<ReturnType<typeof listCases>>, TErr
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-export function useListCases<TData = Awaited<ReturnType<typeof listCases>>, TError = Problem>(
-  params?: ListCasesParams,
+export function useListFolders<TData = Awaited<ReturnType<typeof listFolders>>, TError = Problem>(
+  projectId: string,
   options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listCases>>, TError, TData>> &
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listFolders>>, TError, TData>> &
       Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listCases>>,
+          Awaited<ReturnType<typeof listFolders>>,
           TError,
-          Awaited<ReturnType<typeof listCases>>
+          Awaited<ReturnType<typeof listFolders>>
         >,
         "initialData"
       >;
@@ -25969,27 +25965,27 @@ export function useListCases<TData = Awaited<ReturnType<typeof listCases>>, TErr
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-export function useListCases<TData = Awaited<ReturnType<typeof listCases>>, TError = Problem>(
-  params?: ListCasesParams,
+export function useListFolders<TData = Awaited<ReturnType<typeof listFolders>>, TError = Problem>(
+  projectId: string,
   options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listCases>>, TError, TData>>;
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listFolders>>, TError, TData>>;
     request?: SecondParameter<typeof apiFetch>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /**
- * @summary List Cases
+ * @summary List Folders
  */
 
-export function useListCases<TData = Awaited<ReturnType<typeof listCases>>, TError = Problem>(
-  params?: ListCasesParams,
+export function useListFolders<TData = Awaited<ReturnType<typeof listFolders>>, TError = Problem>(
+  projectId: string,
   options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listCases>>, TError, TData>>;
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listFolders>>, TError, TData>>;
     request?: SecondParameter<typeof apiFetch>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getListCasesQueryOptions(params, options);
+  const queryOptions = getListFoldersQueryOptions(projectId, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>;
@@ -25998,80 +25994,81 @@ export function useListCases<TData = Awaited<ReturnType<typeof listCases>>, TErr
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-export type createCaseResponse201 = {
-  data: CaseDetail;
+export type createFolderResponse201 = {
+  data: FolderDetail;
   status: 201;
 };
 
-export type createCaseResponse400 = {
+export type createFolderResponse400 = {
   data: Problem;
   status: 400;
 };
 
-export type createCaseResponse401 = {
+export type createFolderResponse401 = {
   data: Problem;
   status: 401;
 };
 
-export type createCaseResponse403 = {
+export type createFolderResponse403 = {
   data: Problem;
   status: 403;
 };
 
-export type createCaseResponse404 = {
+export type createFolderResponse404 = {
   data: Problem;
   status: 404;
 };
 
-export type createCaseResponse409 = {
+export type createFolderResponse409 = {
   data: Problem;
   status: 409;
 };
 
-export type createCaseResponse422 = {
+export type createFolderResponse422 = {
   data: Problem;
   status: 422;
 };
 
-export type createCaseResponse429 = {
+export type createFolderResponse429 = {
   data: Problem;
   status: 429;
 };
 
-export type createCaseResponse500 = {
+export type createFolderResponse500 = {
   data: Problem;
   status: 500;
 };
 
-export type createCaseResponseSuccess = createCaseResponse201 & {
+export type createFolderResponseSuccess = createFolderResponse201 & {
   headers: Headers;
 };
-export type createCaseResponseError = (
-  | createCaseResponse400
-  | createCaseResponse401
-  | createCaseResponse403
-  | createCaseResponse404
-  | createCaseResponse409
-  | createCaseResponse422
-  | createCaseResponse429
-  | createCaseResponse500
+export type createFolderResponseError = (
+  | createFolderResponse400
+  | createFolderResponse401
+  | createFolderResponse403
+  | createFolderResponse404
+  | createFolderResponse409
+  | createFolderResponse422
+  | createFolderResponse429
+  | createFolderResponse500
 ) & {
   headers: Headers;
 };
 
-export type createCaseResponse = createCaseResponseSuccess | createCaseResponseError;
+export type createFolderResponse = createFolderResponseSuccess | createFolderResponseError;
 
-export const getCreateCaseUrl = () => {
-  return `/api/cases`;
+export const getCreateFolderUrl = (projectId: string) => {
+  return `/api/projects/${projectId}/folders`;
 };
 
 /**
- * @summary Create Case
+ * @summary Create Folder
  */
-export const createCase = async (
-  caseDraft: CaseDraft,
+export const createFolder = async (
+  projectId: string,
+  folderDraft: FolderDraft,
   options?: Parameters<typeof apiFetch>[1],
-): Promise<createCaseResponse> => {
+): Promise<createFolderResponse> => {
   const getHeaders = (
     h?: NonNullable<RequestInit["headers"]>,
   ): Record<string, string | readonly string[]> => {
@@ -26091,31 +26088,31 @@ export const createCase = async (
     }
     return headers;
   };
-  return apiFetch<createCaseResponse>(getCreateCaseUrl(), {
+  return apiFetch<createFolderResponse>(getCreateFolderUrl(projectId), {
     ...options,
     method: "POST",
     headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
-    body: JSON.stringify(caseDraft),
+    body: JSON.stringify(folderDraft),
   });
 };
 
-export const getCreateCaseMutationKey = () => ["createCase"] as const;
+export const getCreateFolderMutationKey = () => ["createFolder"] as const;
 
-export const getCreateCaseMutationOptions = <TError = Problem, TContext = unknown>(options?: {
+export const getCreateFolderMutationOptions = <TError = Problem, TContext = unknown>(options?: {
   mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof createCase>>,
+    Awaited<ReturnType<typeof createFolder>>,
     TError,
-    CreateCaseMutationVariables,
+    CreateFolderMutationVariables,
     TContext
   >;
   request?: SecondParameter<typeof apiFetch>;
 }): UseMutationOptions<
-  Awaited<ReturnType<typeof createCase>>,
+  Awaited<ReturnType<typeof createFolder>>,
   TError,
-  CreateCaseMutationVariables,
+  CreateFolderMutationVariables,
   TContext
 > => {
-  const mutationKey = getCreateCaseMutationKey();
+  const mutationKey = getCreateFolderMutationKey();
   const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
       ? options
@@ -26123,43 +26120,43 @@ export const getCreateCaseMutationOptions = <TError = Problem, TContext = unknow
     : { mutation: { mutationKey }, request: undefined };
 
   const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof createCase>>,
-    CreateCaseMutationVariables
+    Awaited<ReturnType<typeof createFolder>>,
+    CreateFolderMutationVariables
   > = (props) => {
-    const { data } = props ?? {};
+    const { projectId, data } = props ?? {};
 
-    return createCase(data, requestOptions);
+    return createFolder(projectId, data, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
-export type CreateCaseMutationResult = NonNullable<Awaited<ReturnType<typeof createCase>>>;
-export type CreateCaseMutationBody = CaseDraft;
-export type CreateCaseMutationError = Problem;
-export type CreateCaseMutationVariables = { data: CaseDraft };
+export type CreateFolderMutationResult = NonNullable<Awaited<ReturnType<typeof createFolder>>>;
+export type CreateFolderMutationBody = FolderDraft;
+export type CreateFolderMutationError = Problem;
+export type CreateFolderMutationVariables = { projectId: string; data: FolderDraft };
 
 /**
- * @summary Create Case
+ * @summary Create Folder
  */
-export const useCreateCase = <TError = Problem, TContext = unknown>(
+export const useCreateFolder = <TError = Problem, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof createCase>>,
+      Awaited<ReturnType<typeof createFolder>>,
       TError,
-      CreateCaseMutationVariables,
+      CreateFolderMutationVariables,
       TContext
     >;
     request?: SecondParameter<typeof apiFetch>;
   },
   queryClient?: QueryClient,
 ): UseMutationResult<
-  Awaited<ReturnType<typeof createCase>>,
+  Awaited<ReturnType<typeof createFolder>>,
   TError,
-  CreateCaseMutationVariables,
+  CreateFolderMutationVariables,
   TContext
 > => {
-  return useMutation(getCreateCaseMutationOptions(options), queryClient);
+  return useMutation(getCreateFolderMutationOptions(options), queryClient);
 };
 
 export type changeSlideDetailsResponse200 = {
@@ -26334,83 +26331,84 @@ export const useChangeSlideDetails = <TError = Problem, TContext = unknown>(
   return useMutation(getChangeSlideDetailsMutationOptions(options), queryClient);
 };
 
-export type reorderCaseSlidesResponse200 = {
-  data: CaseDetail;
+export type reorderFolderSlidesResponse200 = {
+  data: FolderDetail;
   status: 200;
 };
 
-export type reorderCaseSlidesResponse400 = {
+export type reorderFolderSlidesResponse400 = {
   data: Problem;
   status: 400;
 };
 
-export type reorderCaseSlidesResponse401 = {
+export type reorderFolderSlidesResponse401 = {
   data: Problem;
   status: 401;
 };
 
-export type reorderCaseSlidesResponse403 = {
+export type reorderFolderSlidesResponse403 = {
   data: Problem;
   status: 403;
 };
 
-export type reorderCaseSlidesResponse404 = {
+export type reorderFolderSlidesResponse404 = {
   data: Problem;
   status: 404;
 };
 
-export type reorderCaseSlidesResponse409 = {
+export type reorderFolderSlidesResponse409 = {
   data: Problem;
   status: 409;
 };
 
-export type reorderCaseSlidesResponse422 = {
+export type reorderFolderSlidesResponse422 = {
   data: Problem;
   status: 422;
 };
 
-export type reorderCaseSlidesResponse429 = {
+export type reorderFolderSlidesResponse429 = {
   data: Problem;
   status: 429;
 };
 
-export type reorderCaseSlidesResponse500 = {
+export type reorderFolderSlidesResponse500 = {
   data: Problem;
   status: 500;
 };
 
-export type reorderCaseSlidesResponseSuccess = reorderCaseSlidesResponse200 & {
+export type reorderFolderSlidesResponseSuccess = reorderFolderSlidesResponse200 & {
   headers: Headers;
 };
-export type reorderCaseSlidesResponseError = (
-  | reorderCaseSlidesResponse400
-  | reorderCaseSlidesResponse401
-  | reorderCaseSlidesResponse403
-  | reorderCaseSlidesResponse404
-  | reorderCaseSlidesResponse409
-  | reorderCaseSlidesResponse422
-  | reorderCaseSlidesResponse429
-  | reorderCaseSlidesResponse500
+export type reorderFolderSlidesResponseError = (
+  | reorderFolderSlidesResponse400
+  | reorderFolderSlidesResponse401
+  | reorderFolderSlidesResponse403
+  | reorderFolderSlidesResponse404
+  | reorderFolderSlidesResponse409
+  | reorderFolderSlidesResponse422
+  | reorderFolderSlidesResponse429
+  | reorderFolderSlidesResponse500
 ) & {
   headers: Headers;
 };
 
-export type reorderCaseSlidesResponse =
-  | reorderCaseSlidesResponseSuccess
-  | reorderCaseSlidesResponseError;
+export type reorderFolderSlidesResponse =
+  | reorderFolderSlidesResponseSuccess
+  | reorderFolderSlidesResponseError;
 
-export const getReorderCaseSlidesUrl = (caseId: string) => {
-  return `/api/cases/${caseId}/slide-order`;
+export const getReorderFolderSlidesUrl = (projectId: string, folderId: string) => {
+  return `/api/projects/${projectId}/folders/${folderId}/slide-order`;
 };
 
 /**
- * @summary Reorder Case Slides
+ * @summary Reorder Folder Slides
  */
-export const reorderCaseSlides = async (
-  caseId: string,
+export const reorderFolderSlides = async (
+  projectId: string,
+  folderId: string,
   slideOrder: SlideOrder,
   options?: Parameters<typeof apiFetch>[1],
-): Promise<reorderCaseSlidesResponse> => {
+): Promise<reorderFolderSlidesResponse> => {
   const getHeaders = (
     h?: NonNullable<RequestInit["headers"]>,
   ): Record<string, string | readonly string[]> => {
@@ -26430,7 +26428,7 @@ export const reorderCaseSlides = async (
     }
     return headers;
   };
-  return apiFetch<reorderCaseSlidesResponse>(getReorderCaseSlidesUrl(caseId), {
+  return apiFetch<reorderFolderSlidesResponse>(getReorderFolderSlidesUrl(projectId, folderId), {
     ...options,
     method: "PUT",
     headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
@@ -26438,26 +26436,26 @@ export const reorderCaseSlides = async (
   });
 };
 
-export const getReorderCaseSlidesMutationKey = () => ["reorderCaseSlides"] as const;
+export const getReorderFolderSlidesMutationKey = () => ["reorderFolderSlides"] as const;
 
-export const getReorderCaseSlidesMutationOptions = <
+export const getReorderFolderSlidesMutationOptions = <
   TError = Problem,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof reorderCaseSlides>>,
+    Awaited<ReturnType<typeof reorderFolderSlides>>,
     TError,
-    ReorderCaseSlidesMutationVariables,
+    ReorderFolderSlidesMutationVariables,
     TContext
   >;
   request?: SecondParameter<typeof apiFetch>;
 }): UseMutationOptions<
-  Awaited<ReturnType<typeof reorderCaseSlides>>,
+  Awaited<ReturnType<typeof reorderFolderSlides>>,
   TError,
-  ReorderCaseSlidesMutationVariables,
+  ReorderFolderSlidesMutationVariables,
   TContext
 > => {
-  const mutationKey = getReorderCaseSlidesMutationKey();
+  const mutationKey = getReorderFolderSlidesMutationKey();
   const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
       ? options
@@ -26465,45 +26463,49 @@ export const getReorderCaseSlidesMutationOptions = <
     : { mutation: { mutationKey }, request: undefined };
 
   const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof reorderCaseSlides>>,
-    ReorderCaseSlidesMutationVariables
+    Awaited<ReturnType<typeof reorderFolderSlides>>,
+    ReorderFolderSlidesMutationVariables
   > = (props) => {
-    const { caseId, data } = props ?? {};
+    const { projectId, folderId, data } = props ?? {};
 
-    return reorderCaseSlides(caseId, data, requestOptions);
+    return reorderFolderSlides(projectId, folderId, data, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
-export type ReorderCaseSlidesMutationResult = NonNullable<
-  Awaited<ReturnType<typeof reorderCaseSlides>>
+export type ReorderFolderSlidesMutationResult = NonNullable<
+  Awaited<ReturnType<typeof reorderFolderSlides>>
 >;
-export type ReorderCaseSlidesMutationBody = SlideOrder;
-export type ReorderCaseSlidesMutationError = Problem;
-export type ReorderCaseSlidesMutationVariables = { caseId: string; data: SlideOrder };
+export type ReorderFolderSlidesMutationBody = SlideOrder;
+export type ReorderFolderSlidesMutationError = Problem;
+export type ReorderFolderSlidesMutationVariables = {
+  projectId: string;
+  folderId: string;
+  data: SlideOrder;
+};
 
 /**
- * @summary Reorder Case Slides
+ * @summary Reorder Folder Slides
  */
-export const useReorderCaseSlides = <TError = Problem, TContext = unknown>(
+export const useReorderFolderSlides = <TError = Problem, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof reorderCaseSlides>>,
+      Awaited<ReturnType<typeof reorderFolderSlides>>,
       TError,
-      ReorderCaseSlidesMutationVariables,
+      ReorderFolderSlidesMutationVariables,
       TContext
     >;
     request?: SecondParameter<typeof apiFetch>;
   },
   queryClient?: QueryClient,
 ): UseMutationResult<
-  Awaited<ReturnType<typeof reorderCaseSlides>>,
+  Awaited<ReturnType<typeof reorderFolderSlides>>,
   TError,
-  ReorderCaseSlidesMutationVariables,
+  ReorderFolderSlidesMutationVariables,
   TContext
 > => {
-  return useMutation(getReorderCaseSlidesMutationOptions(options), queryClient);
+  return useMutation(getReorderFolderSlidesMutationOptions(options), queryClient);
 };
 
 export type moveSlideResponse200 = {

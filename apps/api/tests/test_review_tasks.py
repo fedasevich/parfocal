@@ -102,7 +102,7 @@ def draft(s: Study, **changes: Any) -> dict[str, Any]:
     body: dict[str, Any] = {
         "name": "Sentinel nodes round 1",
         "slide_ids": [str(s.slides[0]), str(s.slides[1])],
-        "case_ids": [str(s.case)],
+        "folder_ids": [str(s.case)],
         "model_name": MODEL,
         "reviewer_ids": [s.user("first"), s.user("second"), s.user("third")],
         "split": "everyone",
@@ -205,14 +205,14 @@ def test_result_sets_are_picked_per_slide_and_must_be_finished(api: ApiAs, datab
         {"slide_id": str(s.slides[0]), "result_set_id": str(s.other_set)},
         {"slide_id": str(s.slides[1]), "result_set_id": str(s.sets[s.slides[1]])},
     ]
-    made = create(api, s, case_ids=[], model_name=None, result_sets=chosen)
+    made = create(api, s, folder_ids=[], model_name=None, result_sets=chosen)
     assert made.status_code == 201, made.text
     assert [slide["result_set_id"] for slide in made.json()["slides"]] == [
         str(s.other_set),
         str(s.sets[s.slides[1]]),
     ]
     importing = [chosen[0], {"slide_id": str(s.slides[1]), "result_set_id": str(s.importing_set)}]
-    refused = create(api, s, case_ids=[], model_name=None, result_sets=importing)
+    refused = create(api, s, folder_ids=[], model_name=None, result_sets=importing)
     assert (refused.status_code, refused.json()["code"]) == (400, "no-result-set")
     assert "loose-1" in refused.json()["detail"]
     missing = create(api, s, model_name="Other model")
@@ -228,8 +228,8 @@ def test_reviewers_slides_and_forms_must_belong_to_the_project(api: ApiAs, datab
         assert (response.status_code, response.json()["code"]) == (400, "not-a-project-reviewer")
     other = study(database)
     assert create(api, s, slide_ids=[str(other.slides[0])]).json()["code"] == "unknown-slide"
-    assert create(api, s, case_ids=[str(other.case)]).json()["code"] == "unknown-slide"
-    assert create(api, s, slide_ids=[], case_ids=[]).status_code == 422
+    assert create(api, s, folder_ids=[str(other.case)]).json()["code"] == "unknown-slide"
+    assert create(api, s, slide_ids=[], folder_ids=[]).status_code == 422
     unknown = create(api, s, opinion_form_version=9)
     assert unknown.json()["code"] == "unknown-opinion-form-version"
 
@@ -311,7 +311,9 @@ def test_an_assigned_reviewer_reads_and_draws_only_on_task_slides(
 ) -> None:
     s = study(database)
     assert api(s.people["third"]).get(f"/api/slides/{s.slides[2]}/annotations").status_code == 404
-    assert api(s.people["third"]).get(f"/api/cases/{s.case}").status_code == 404
+    assert (
+        api(s.people["third"]).get(f"/api/projects/{s.project}/folders/{s.case}").status_code == 404
+    )
     pairs = [
         {"slide_id": str(slide), "user_id": s.user("third" if slide == s.slides[2] else "first")}
         for slide in s.slides
@@ -330,10 +332,12 @@ def test_an_assigned_reviewer_reads_and_draws_only_on_task_slides(
         .status_code
         == 404
     )
-    case = api(s.people["third"]).get(f"/api/cases/{s.case}")
+    case = api(s.people["third"]).get(f"/api/projects/{s.project}/folders/{s.case}")
     assert case.status_code == 200, case.text
     assert [slide["id"] for slide in case.json()["slides"]] == [str(mine)]
-    assert [c["id"] for c in api(s.people["third"]).get("/api/cases").json()] == [str(s.case)]
+    assert [
+        c["id"] for c in api(s.people["third"]).get(f"/api/projects/{s.project}/folders").json()
+    ] == [str(s.case)]
     assert api(s.people["third"]).get(f"/api/result-sets/{s.sets[mine]}").status_code == 200
     assert api(s.people["third"]).get(f"/api/result-sets/{s.sets[other]}").status_code == 404
     listed = api(s.people["third"]).get(f"/api/projects/{s.project}/result-sets").json()

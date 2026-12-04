@@ -8,7 +8,7 @@ from db_support import ApiAs
 from test_my_work import task
 from test_review_tasks import Study, study
 from test_reviewed_layer import Review, merge, review
-from test_slide_moves import MOVE_REASON, cases_for, tenant_of
+from test_slide_moves import MOVE_REASON, folders_for, tenant_of
 from workspace_support import owner
 
 from parfocal_api.notification_catalogue import (
@@ -76,7 +76,7 @@ def target(api: ApiAs, s: Study, who: str, notification_id: str) -> Any:
 @pytest.mark.db
 def test_each_target_resolves_for_its_recipient(api: ApiAs, database: str) -> None:
     s = study(database)
-    created = task(api, s, name="Round 1", case_ids=[], reviewer_ids=[s.user("first")])
+    created = task(api, s, name="Round 1", folder_ids=[], reviewer_ids=[s.user("first")])
     task_id = uuid.UUID(created["id"])
     job = uuid.UUID(
         str(
@@ -123,7 +123,7 @@ def test_a_target_is_refused_to_others_and_when_it_is_out_of_reach(
     api: ApiAs, database: str
 ) -> None:
     s = study(database)
-    created = task(api, s, name="Round 1", case_ids=[], reviewer_ids=[s.user("first")])
+    created = task(api, s, name="Round 1", folder_ids=[], reviewer_ids=[s.user("first")])
     task_id = uuid.UUID(created["id"])
     mine = notification(database, s, "first", NotificationKind.TASK_ASSIGNED, task_id)
     stolen = target(api, s, "second", mine)
@@ -228,14 +228,14 @@ def test_every_kind_carries_its_origin_as_ids_and_route_names(api: ApiAs, databa
 @pytest.mark.db
 def test_a_link_follows_a_moved_slide_and_a_merged_object(api: ApiAs, database: str) -> None:
     r = review(api, database)
-    _, moved_to, mover = cases_for(database, r)
+    _, moved_to, mover = folders_for(database, r)
     link = told(database, r, "first", NotificationKind.RESULT_SET_ADDED, r.slide)
     before = opened(api, r, "first", link)
     assert "case_id" not in before
     assert (before["object_id"], before["resolved_from"]) == ("T2", None)
 
     moved = api(mover).post(
-        f"/api/slides/{r.slide}/move", json={"case_id": str(moved_to), "reason": MOVE_REASON}
+        f"/api/slides/{r.slide}/move", json={"folder_id": str(moved_to), "reason": MOVE_REASON}
     )
     assert moved.status_code == 200, moved.text
     assert merge(api, r, "T2", "T1").status_code == 201

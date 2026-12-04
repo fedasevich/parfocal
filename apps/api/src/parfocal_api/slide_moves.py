@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record
 from parfocal_api.context import CurrentPrincipal, TenantConnection
+from parfocal_api.folders import FolderNotFoundError
 from parfocal_api.notification_catalogue import TargetKind
 from parfocal_api.notifications import deliver_after_commit, notify
 from parfocal_api.permissions import Permission, require
@@ -30,26 +31,26 @@ MoveReason = Annotated[str, StringConstraints(strip_whitespace=True, min_length=
 class SlideMove(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    case_id: uuid.UUID | None
+    folder_id: uuid.UUID | None
     reason: MoveReason
 
 
 class SlideMoved(BaseModel):
     slide_id: uuid.UUID
-    from_case_id: uuid.UUID | None
-    to_case_id: uuid.UUID | None
+    from_folder_id: uuid.UUID | None
+    to_folder_id: uuid.UUID | None
     result_set_ids: list[uuid.UUID]
     task_ids: list[uuid.UUID]
 
 
-class SameCaseError(BadRequestError):
-    code = "slide-already-in-case"
-    title = "The slide is already in this case"
+class SameFolderError(BadRequestError):
+    code = "slide-already-in-folder"
+    title = "The slide is already in this folder"
 
 
-class CaseOutsideProjectError(BadRequestError):
-    code = "case-outside-project"
-    title = "A slide moves only to another case in its own project"
+class FolderOutsideProjectError(BadRequestError):
+    code = "folder-outside-project"
+    title = "A slide moves only to another folder in its own project"
 
 
 class HeldBySignedOffTaskError(ConflictError):
@@ -60,16 +61,18 @@ class HeldBySignedOffTaskError(ConflictError):
 router = APIRouter(tags=["slides"])
 
 
-async def target_case(
-    connection: AsyncConnection, case_id: uuid.UUID, project_id: uuid.UUID
+async def target_folder(
+    connection: AsyncConnection, folder_id: uuid.UUID, project_id: uuid.UUID
 ) -> None:
     found = await connection.scalar(
-        select(folders.c.project_id).where(folders.c.id == case_id, folders.c.deleted_at.is_(None))
+        select(folders.c.project_id).where(
+            folders.c.id == folder_id, folders.c.deleted_at.is_(None)
+        )
     )
     if found is None:
-        raise NotFoundError("Case not found")
+        raise FolderNotFoundError
     if found != project_id:
-        raise CaseOutsideProjectError
+        raise FolderOutsideProjectError
 
 
 async def holding_tasks(connection: AsyncConnection, slide_id: uuid.UUID) -> list[uuid.UUID]:
@@ -127,14 +130,16 @@ async def move_slide(
         raise NotFoundError("Slide not found")
     await require_open_project(connection, slide.project_id)
     await require_owner(connection, principal, slide.project_id)
-    if slide.folder_id == move.case_id:
-        raise SameCaseError
-    if move.case_id is not None:
-        await target_case(connection, move.case_id, slide.project_id)
-    await require_free_label(connection, slide_id, slide.project_id, move.case_id, slide.label)
+    if slide.folder_id == move.folder_id:
+        raise SameFolderError
+    if move.folder_id is not None:
+        await target_folder(connection, move.folder_id, slide.project_id)
+    await require_free_label(connection, slide_id, slide.project_id, move.folder_id, slide.label)
     task_ids = await holding_tasks(connection, slide_id)
     await connection.execute(
-        update(slides).where(slides.c.id == slide_id).values(folder_id=move.case_id, position=None)
+        update(slides)
+        .where(slides.c.id == slide_id)
+        .values(folder_id=move.folder_id, position=None)
     )
     sets = list(
         (
@@ -148,22 +153,22 @@ async def move_slide(
     tenant_id = database_scope(principal).tenant_id
     shared = {
         "slide_id": str(slide_id),
-        "from_case_id": str(slide.folder_id) if slide.folder_id else None,
-        "to_case_id": str(move.case_id) if move.case_id else None,
+        "from_folder_id": str(slide.folder_id) if slide.folder_id else None,
+        "to_folder_id": str(move.folder_id) if move.folder_id else None,
         "reason": move.reason,
         "result_sets": len(sets),
         "tasks": len(task_ids),
     }
-    sides = [("in", move.case_id)] if move.case_id is not None else []
+    sides = [("in", move.folder_id)] if move.folder_id is not None else []
     if slide.folder_id is not None:
         sides.insert(0, ("out", slide.folder_id))
-    for direction, case_id in sides:
+    for direction, folder_id in sides:
         await record(
             connection,
             actor_of(principal),
-            AuditAction.CASE_SLIDE_MOVED,
-            AuditTarget.CASE,
-            case_id,
+            AuditAction.FOLDER_SLIDE_MOVED,
+            AuditTarget.FOLDER,
+            folder_id,
             tenant_id=tenant_id,
             details={**shared, "direction": direction},
         )
@@ -176,13 +181,13 @@ async def move_slide(
             NotificationKind.SLIDE_MOVED,
             TargetKind.SLIDE,
             slide_id,
-            {"to_case_id": str(move.case_id) if move.case_id else None},
+            {"to_folder_id": str(move.folder_id) if move.folder_id else None},
         )
         background.add_task(deliver_after_commit, http.app, tenant_id)
     return SlideMoved(
         slide_id=slide_id,
-        from_case_id=slide.folder_id,
-        to_case_id=move.case_id,
+        from_folder_id=slide.folder_id,
+        to_folder_id=move.folder_id,
         result_set_ids=sets,
         task_ids=task_ids,
     )

@@ -18,7 +18,7 @@ from parfocal_api.disagreement_queue import (
     get_my_adjudication,
 )
 from parfocal_api.disagreements import is_open, queue_of
-from parfocal_api.folders import case_detail
+from parfocal_api.folders import folder_detail
 from parfocal_api.my_jobs import MyJobKind, list_my_jobs
 from parfocal_api.my_work import list_my_review_tasks
 from parfocal_api.principals import MemberPrincipal
@@ -124,9 +124,9 @@ async def rolled_back(url: str, principal: MemberPrincipal) -> AsyncGenerator[As
 async def test_the_owner_and_an_agent_open_the_case_with_its_gallery_slides(showcase: str) -> None:
     for email in (OWNER, AGENT):
         principal = await member(showcase, email)
-        case_id, _ = (await case_ids(showcase, principal.tenant_id))[SHOWCASE_CASE]
+        case_id, project_id = (await case_ids(showcase, principal.tenant_id))[SHOWCASE_CASE]
         async with as_member(showcase, principal) as connection:
-            detail = await case_detail(connection, principal, case_id)
+            detail = await folder_detail(connection, principal, project_id, case_id)
         assert sorted(slide.label for slide in detail.slides) == sorted(CASE_FILES)
 
 

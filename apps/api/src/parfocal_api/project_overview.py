@@ -52,8 +52,9 @@ REVIEWED = {State.SUBMITTED, State.DISAGREEMENT_QUEUE, State.SIGNED_OFF, State.E
 NEEDS_REVIEW = {State.IMPORTED, State.READY, State.ASSIGNED, State.IN_REVIEW}
 
 
-class CaseGroup(BaseModel):
-    label: str
+class FolderGroup(BaseModel):
+    id: uuid.UUID
+    name: str
     slide_count: int = Field(ge=0)
 
 
@@ -78,7 +79,7 @@ class ImportFailure(BaseModel):
 
 class ProjectOverview(BaseModel):
     project_id: uuid.UUID
-    cases: int = Field(ge=0)
+    folders: int = Field(ge=0)
     slides: int = Field(ge=0)
     result_sets: int = Field(ge=0)
     objects: int = Field(ge=0)
@@ -86,23 +87,23 @@ class ProjectOverview(BaseModel):
     reviewed_slides: int = Field(ge=0)
     needs_review: int = Field(ge=0)
     no_results: int = Field(ge=0)
-    case_groups: list[CaseGroup]
+    folder_groups: list[FolderGroup]
     slide_files: list[SlideFile]
     study_template_id: uuid.UUID | None
     storage: ProjectStorage
     import_failure: ImportFailure | None
 
 
-class SlideCase(BaseModel):
+class SlideFolder(BaseModel):
     id: uuid.UUID
-    label: str
+    name: str
 
 
 class ProjectSlide(BaseModel):
     id: uuid.UUID
     label: str
     stain: str
-    case: SlideCase | None
+    folder: SlideFolder | None
     result_set_ids: list[uuid.UUID]
     drawn_count: int = 0
     width: int | None = None
@@ -259,7 +260,7 @@ async def get_project_overview(
     settings: Settings,
 ) -> ProjectOverview:
     project = await whole_project(connection, principal, project_id)
-    case_count = await connection.scalar(
+    folder_count = await connection.scalar(
         select(func.count())
         .select_from(folders)
         .where(folders.c.project_id == project_id, folders.c.deleted_at.is_(None))
@@ -296,7 +297,7 @@ async def get_project_overview(
     reviewed = sum(1 for state in states if state in REVIEWED)
     return ProjectOverview(
         project_id=project_id,
-        cases=case_count or 0,
+        folders=folder_count or 0,
         slides=len(states),
         result_sets=set_count or 0,
         objects=int(object_count or 0),
@@ -304,7 +305,9 @@ async def get_project_overview(
         reviewed_slides=reviewed,
         needs_review=sum(1 for state in states if state in NEEDS_REVIEW),
         no_results=sum(1 for state in states if state is State.UPLOADED),
-        case_groups=[CaseGroup(label=row.name, slide_count=row.slide_count) for row in groups],
+        folder_groups=[
+            FolderGroup(id=row.id, name=row.name, slide_count=row.slide_count) for row in groups
+        ],
         slide_files=[
             SlideFile(
                 slide_id=row.id,
@@ -341,7 +344,7 @@ async def list_project_slides(
                 slides.c.folder_id,
                 slides.c.width,
                 slides.c.height,
-                folders.c.name.label("case_label"),
+                folders.c.name.label("folder_name"),
                 ai_hidden(principal, slides.c.project_id, slides.c.id).label("hidden"),
             )
             .outerjoin(folders, folders.c.id == slides.c.folder_id)
@@ -369,8 +372,10 @@ async def list_project_slides(
             id=row.id,
             label=row.label,
             stain=row.stain,
-            case=(
-                None if row.folder_id is None else SlideCase(id=row.folder_id, label=row.case_label)
+            folder=(
+                None
+                if row.folder_id is None
+                else SlideFolder(id=row.folder_id, name=row.folder_name)
             ),
             result_set_ids=[] if row.hidden else sets.get(row.id, []),
             drawn_count=drawn.get(row.id, 0),

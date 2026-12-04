@@ -88,10 +88,10 @@ class Permission(StrEnum):
 
 
 PERMISSION_NAMES = {
-    Permission.SEE_SLIDES: "See projects, cases and slides",
-    Permission.EDIT_PROJECTS: "Create projects and cases, edit their details",
+    Permission.SEE_SLIDES: "See projects, folders and slides",
+    Permission.EDIT_PROJECTS: "Create projects and folders, edit their details",
     Permission.UPLOAD_SLIDES: "Upload slides and AI results, fix unmatched files",
-    Permission.MOVE_SLIDES: "Move a slide between cases",
+    Permission.MOVE_SLIDES: "Move a slide between folders",
     Permission.RUN_MODELS: "Run AI models on slides, cancel, resume and retry the runs",
     Permission.REVIEW: "Give decisions, annotate, fix results, comment",
     Permission.SET_OWN_STATUS: "Set their own status",

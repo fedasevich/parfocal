@@ -892,7 +892,7 @@ GUARDED_CALLS: dict[str, Callable[[Workspace], Call]] = {
     "removeProjectMember": lambda w: Call(
         "DELETE", f"/api/projects/{w.project}/members/{w.colleague}"
     ),
-    "getCase": lambda w: Call("GET", f"/api/cases/{w.case}"),
+    "getFolder": lambda w: Call("GET", f"/api/projects/{w.project}/folders/{w.case}"),
     "getTileAccess": lambda w: Call("GET", f"/api/slides/{w.slide}/tile-access"),
     "getSlideCoverage": lambda w: Call("GET", f"/api/slides/{w.slide}/coverage"),
     "getSlideTissue": lambda w: Call("GET", f"/api/slides/{w.slide}/tissue"),
@@ -920,7 +920,7 @@ GUARDED_CALLS: dict[str, Callable[[Workspace], Call]] = {
         f"/api/slides/{w.slide}/coverage",
         {"grid": {"cell": 64, "columns": 64, "rows": 32}, "cells": [0, 1]},
     ),
-    "listCases": lambda _: Call("GET", "/api/cases"),
+    "listFolders": lambda w: Call("GET", f"/api/projects/{w.project}/folders"),
     "listAnnotations": lambda w: Call("GET", w.annotations),
     "getAnnotation": lambda w: Call("GET", f"{w.annotations}/{w.annotation}"),
     "listAnnotationHistory": lambda w: Call("GET", f"{w.annotations}/{w.annotation}/history"),
@@ -1423,21 +1423,16 @@ GUARDED_CALLS: dict[str, Callable[[Workspace], Call]] = {
     "undoReassignment": lambda w: Call(
         "DELETE", f"/api/review-tasks/{w.undo_task}/reassignments/{w.reassignment}"
     ),
-    "createCase": lambda w: Call(
-        "POST",
-        "/api/cases",
-        {
-            "project_id": str(w.project),
-            "label": f"PM-{uuid.uuid4().hex[:8]}",
-        },
+    "createFolder": lambda w: Call(
+        "POST", f"/api/projects/{w.project}/folders", {"name": f"PM-{uuid.uuid4().hex[:8]}"}
     ),
     "changeSlideDetails": lambda w: Call("PATCH", f"/api/slides/{w.slide}", {"stain": "PAS"}),
     "moveSlide": lambda w: Call(
         "POST",
         f"/api/slides/{seeded(w, 'move-slide')}/move",
         {
-            "case_id": str(seeded(w, "report-fresh")),
-            "reason": "Barcode read against the wrong case",
+            "folder_id": str(seeded(w, "report-fresh")),
+            "reason": "Barcode read against the wrong folder",
         },
     ),
     "copySlides": lambda w: Call(
@@ -1445,8 +1440,8 @@ GUARDED_CALLS: dict[str, Callable[[Workspace], Call]] = {
         f"/api/projects/{seeded(w, 'copy-target')}/slide-copies",
         {"slide_ids": [str(seeded(w, "copy-slide"))]},
     ),
-    "reorderCaseSlides": lambda w: Call(
-        "PUT", f"/api/cases/{w.case}/slide-order", {"slide_ids": []}
+    "reorderFolderSlides": lambda w: Call(
+        "PUT", f"/api/projects/{w.project}/folders/{w.case}/slide-order", {"slide_ids": []}
     ),
     "listAvailability": lambda _: Call("GET", "/api/tenant/availability"),
     "listReviewerWorkload": lambda _: Call("GET", "/api/tenant/workload"),

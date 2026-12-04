@@ -500,7 +500,7 @@ def test_the_inbox_and_mutes_stay_in_their_workspace(api: ApiAs, database: str) 
 
 def test_a_deleted_project_sends_and_shows_no_notifications(api: ApiAs, database: str) -> None:
     s = study(database)
-    created = task(api, s, name="Round 1", case_ids=[], reviewer_ids=[s.user("first")])
+    created = task(api, s, name="Round 1", folder_ids=[], reviewer_ids=[s.user("first")])
     task_id = uuid.UUID(created["id"])
     first = s.people["first"]
     nudge = NotificationKind.TASK_NUDGED

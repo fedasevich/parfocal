@@ -50,7 +50,7 @@ def case_of(database: str, slide_id: str) -> Any:
 
 def move(api: ApiAs, lab: Lab, slide_id: str, case_id: uuid.UUID) -> Any:
     return api(lab.lead).post(
-        f"/api/slides/{slide_id}/move", json={"case_id": str(case_id), "reason": REASON}
+        f"/api/slides/{slide_id}/move", json={"folder_id": str(case_id), "reason": REASON}
     )
 
 
@@ -75,8 +75,8 @@ def test_a_slide_whose_name_names_no_case_stays_loose_in_the_project(
     assert case_of(database, one) is None
     assert case_of(database, two) is None
     assert listed(api, lab) == {one: ("Slide 1", None), two: ("Slide 2", None)}
-    cases = api(lab.colleague).get("/api/cases", params={"project_id": str(lab.project)})
-    assert cases.json() == []
+    folders = api(lab.colleague).get(f"/api/projects/{lab.project}/folders")
+    assert folders.json() == []
 
 
 def test_a_loose_slide_is_filed_into_a_case_later_with_its_results(
@@ -93,23 +93,23 @@ def test_a_loose_slide_is_filed_into_a_case_later_with_its_results(
     case_id = make_folder(database, lab.tenant_id, lab.project, "S26-07002")
     filed = move(api, lab, slide_id, case_id)
     assert filed.status_code == 200, filed.text
-    assert (filed.json()["from_case_id"], filed.json()["result_set_ids"]) == (None, [set_id])
+    assert (filed.json()["from_folder_id"], filed.json()["result_set_ids"]) == (None, [set_id])
 
     assert case_of(database, slide_id) == case_id
     assert listed(api, lab)[slide_id] == ("Slide 1", "S26-07002")
-    detail = api(lab.colleague).get(f"/api/cases/{case_id}")
+    detail = api(lab.colleague).get(f"/api/projects/{lab.project}/folders/{case_id}")
     assert [slide["id"] for slide in detail.json()["slides"]] == [slide_id]
     sets = api(lab.colleague).get(f"/api/slides/{slide_id}/result-sets").json()
     assert [item["id"] for item in sets] == [set_id]
     logged = owner(
         database,
         "SELECT target_id, details FROM audit_events "
-        f"WHERE action = 'case.slide-moved' AND tenant_id = '{lab.tenant_id}'",
+        f"WHERE action = 'folder.slide-moved' AND tenant_id = '{lab.tenant_id}'",
     )
     assert len(logged) == 1
     assert logged[0][0] == case_id
     details = json.loads(str(logged[0][1]))
-    assert (details["from_case_id"], details["direction"], details["result_sets"]) == (
+    assert (details["from_folder_id"], details["direction"], details["result_sets"]) == (
         None,
         "in",
         1,

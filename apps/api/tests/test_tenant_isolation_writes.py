@@ -33,7 +33,7 @@ type Body = Callable[[Seeded], object]
 
 PATH_IDS: dict[str, str] = {
     "slide_id": "slide",
-    "case_id": "case",
+    "folder_id": "case",
     "annotation_id": "annotation",
     "painted_map_id": "painted_map",
     "project_id": "project",
@@ -293,7 +293,7 @@ def import_source(_: Seeded) -> object:
 
 
 WRITE_ROUTES: dict[str, Write] = {
-    "reorderCaseSlides": Write(body=lambda a: {"slide_ids": case_slides(a)}),
+    "reorderFolderSlides": Write(body=lambda a: {"slide_ids": case_slides(a)}),
     "changeSlideDetails": Write(body=constant({"stain": "HE"})),
     "createAnnotation": Write(body=constant({"kind": "measurement", "geometry": LINE})),
     "createAnnotations": Write(
@@ -309,7 +309,7 @@ WRITE_ROUTES: dict[str, Write] = {
         body=constant({"grid": {"cell": 64, "columns": 64, "rows": 32}, "cells": [0, 1]})
     ),
     "moveSlide": Write(
-        body=lambda a: {"case_id": str(a.ids["case"]), "reason": "Filed under the wrong case"},
+        body=lambda a: {"folder_id": str(a.ids["case"]), "reason": "Filed under the wrong folder"},
         owner=CONFLICT,
     ),
     "copySlides": Write(
@@ -603,7 +603,7 @@ WRITE_ROUTES: dict[str, Write] = {
     "disableServiceAccount": Write(admin_rights=True),
     "issueApiToken": Write(body=constant({}), admin_rights=True),
     "revokeApiToken": Write(admin_rights=True),
-    "createCase": Write(body=lambda a: {"project_id": str(a.ids["project"]), "label": "C-2"}),
+    "createFolder": Write(body=constant({"name": "C-2"})),
     "connectLabModel": Write(body=lab_model, admin_rights=True, refused=400, linked=True),
     "createStudyTemplate": Write(
         body=template_naming, admin_rights=True, refused=201, accepted_because=STORED_AS_TEXT
