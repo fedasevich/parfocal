@@ -9,7 +9,7 @@ from urllib.parse import quote, quote_plus
 import pytest
 from db_support import ApiAs
 from synthetic_people import SYNTHETIC_PATIENT_NAMES
-from test_case_creation import create, draft, make_lab
+from test_folder_creation import create, draft, make_lab
 
 from parfocal_common.structured_logging import configure_logging
 

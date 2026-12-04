@@ -577,7 +577,7 @@ async def seed_matrix_extras(
             id=named("report-fresh"),
             tenant_id=tenant_id,
             project_id=project_id,
-            label="Matrix report fresh",
+            name="Matrix report fresh",
         )
     )
     await connection.execute(
@@ -585,7 +585,7 @@ async def seed_matrix_extras(
             id=named("move-slide"),
             tenant_id=tenant_id,
             project_id=project_id,
-            case_id=case_id,
+            folder_id=case_id,
             label="Matrix move slide",
         )
     )
@@ -600,7 +600,7 @@ async def seed_matrix_extras(
             id=named("copy-slide"),
             tenant_id=tenant_id,
             project_id=project_id,
-            case_id=case_id,
+            folder_id=case_id,
             label="Matrix copy slide",
             original_key=f"t/{tenant_id}/s/{named('copy-slide')}/original.svs",
             file_bytes=10,

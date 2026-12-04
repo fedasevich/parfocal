@@ -134,8 +134,8 @@ def test_slide_labels_are_unique_per_case_and_among_loose_slides(database: str) 
         f"SELECT label FROM slides WHERE id = '{case.loose_slide_id}'",
     )[0][0]
     attempts: list[dict[str, Any]] = [
-        {"case_id": case.case_id, "label": "A1"},
-        {"case_id": None, "label": loose},
+        {"folder_id": case.case_id, "label": "A1"},
+        {"folder_id": None, "label": loose},
     ]
     for values in attempts:
         with pytest.raises(IntegrityError):
@@ -151,7 +151,7 @@ def test_slide_labels_are_unique_per_case_and_among_loose_slides(database: str) 
         tenant,
         lambda c: c.execute(
             insert(slides).values(
-                tenant_id=tenant, project_id=case.project_id, case_id=None, label="A1"
+                tenant_id=tenant, project_id=case.project_id, folder_id=None, label="A1"
             )
         ),
     )
@@ -168,7 +168,7 @@ def test_a_slide_stays_in_its_cases_project(database: str) -> None:
                 insert(slides).values(
                     tenant_id=tenant,
                     project_id=second.project_id,
-                    case_id=first.case_id,
+                    folder_id=first.case_id,
                     label="X1",
                 )
             ),
@@ -189,7 +189,7 @@ def test_case_labels_are_unique_within_a_project(database: str) -> None:
             tenant,
             lambda c: c.execute(
                 insert(folders).values(
-                    tenant_id=tenant, project_id=case.project_id, label=case.label
+                    tenant_id=tenant, project_id=case.project_id, name=case.label
                 )
             ),
         )
@@ -197,7 +197,7 @@ def test_case_labels_are_unique_within_a_project(database: str) -> None:
         database,
         tenant,
         lambda c: c.execute(
-            insert(folders).values(tenant_id=tenant, project_id=elsewhere, label=case.label)
+            insert(folders).values(tenant_id=tenant, project_id=elsewhere, name=case.label)
         ),
     )
 
@@ -208,7 +208,7 @@ def test_records_cannot_point_into_another_workspace(database: str) -> None:
 
     attempts: list[Callable[[AsyncConnection], Awaitable[Any]]] = [
         lambda c: c.execute(
-            insert(folders).values(tenant_id=mine, project_id=their_case.project_id, label="X-2")
+            insert(folders).values(tenant_id=mine, project_id=their_case.project_id, name="X-2")
         ),
         lambda c: c.execute(
             insert(slides).values(tenant_id=mine, project_id=their_case.project_id, label="X-3")

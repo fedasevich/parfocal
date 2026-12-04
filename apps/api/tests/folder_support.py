@@ -54,7 +54,7 @@ async def seed_folder(connection: AsyncConnection, tenant_id: uuid.UUID) -> Seed
             id=case_id,
             tenant_id=tenant_id,
             project_id=project_id,
-            label=label,
+            name=label,
         )
     )
     slide_ids = [uuid.uuid4(), uuid.uuid4()]
@@ -66,7 +66,7 @@ async def seed_folder(connection: AsyncConnection, tenant_id: uuid.UUID) -> Seed
                 "id": slide_ids[0],
                 "tenant_id": tenant_id,
                 "project_id": project_id,
-                "case_id": case_id,
+                "folder_id": case_id,
                 "label": "A1",
                 "barcode": f"{label}-A1",
                 "original_key": None,
@@ -76,7 +76,7 @@ async def seed_folder(connection: AsyncConnection, tenant_id: uuid.UUID) -> Seed
                 "id": slide_ids[1],
                 "tenant_id": tenant_id,
                 "project_id": project_id,
-                "case_id": case_id,
+                "folder_id": case_id,
                 "label": "A2",
                 "barcode": None,
                 "original_key": None,
@@ -86,7 +86,7 @@ async def seed_folder(connection: AsyncConnection, tenant_id: uuid.UUID) -> Seed
                 "id": loose_slide_id,
                 "tenant_id": tenant_id,
                 "project_id": project_id,
-                "case_id": None,
+                "folder_id": None,
                 "label": f"tcga-{uuid.uuid4().hex[:4]}",
                 "barcode": None,
                 "original_key": original_key(tenant_id, loose_slide_id, "tcga.svs"),

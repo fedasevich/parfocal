@@ -111,4 +111,7 @@ async def list_cases(
     if project_id is not None:
         statement = statement.where(folders.c.project_id == project_id)
     rows = await connection.execute(statement.order_by(folders.c.created_at))
-    return [CaseSummary.model_validate(row, from_attributes=True) for row in rows]
+    return [
+        CaseSummary(id=row.id, project_id=row.project_id, label=row.name, created_at=row.created_at)
+        for row in rows
+    ]

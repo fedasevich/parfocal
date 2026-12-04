@@ -141,20 +141,6 @@ Generated from the table models in `apps/api/src/parfocal_api/tables/` by `pnpm 
 | `return_to` | operational |
 | `expires_at` | operational |
 
-## cases
-
-| Column | Class |
-|---|---|
-| `id` | operational |
-| `tenant_id` | operational |
-| `project_id` | operational |
-| `label` | phi |
-| `label_lower` | phi |
-| `created_by_user_id` | personal |
-| `created_at` | operational |
-| `updated_at` | operational |
-| `deleted_at` | operational |
-
 ## class_mappings
 
 | Column | Class |
@@ -332,6 +318,20 @@ Generated from the table models in `apps/api/src/parfocal_api/tables/` by `pnpm 
 | `classes` | operational |
 | `built_by_user_id` | personal |
 | `built_at` | operational |
+
+## folders
+
+| Column | Class |
+|---|---|
+| `id` | operational |
+| `tenant_id` | operational |
+| `project_id` | operational |
+| `name` | phi |
+| `name_lower` | phi |
+| `created_by_user_id` | personal |
+| `created_at` | operational |
+| `updated_at` | operational |
+| `deleted_at` | operational |
 
 ## gpu_usage
 
@@ -1164,7 +1164,7 @@ Generated from the table models in `apps/api/src/parfocal_api/tables/` by `pnpm 
 | `id` | operational |
 | `tenant_id` | operational |
 | `project_id` | operational |
-| `case_id` | operational |
+| `folder_id` | operational |
 | `label` | phi |
 | `label_lower` | phi |
 | `barcode` | phi |
@@ -1441,7 +1441,7 @@ Generated from the table models in `apps/api/src/parfocal_api/tables/` by `pnpm 
 | `id` | operational |
 | `tenant_id` | operational |
 | `project_id` | operational |
-| `case_id` | operational |
+| `folder_id` | operational |
 | `created_by_user_id` | personal |
 | `created_by_service_id` | operational |
 | `file_name` | phi |

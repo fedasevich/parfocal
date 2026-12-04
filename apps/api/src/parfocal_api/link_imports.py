@@ -366,7 +366,7 @@ async def start_file(
                 id=upload_id,
                 tenant_id=tenant_id,
                 project_id=project_id,
-                case_id=planned.case_id,
+                folder_id=planned.case_id,
                 file_name=file.name,
                 size_bytes=size,
                 object_key=key,
