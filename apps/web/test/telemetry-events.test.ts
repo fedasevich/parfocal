@@ -19,7 +19,7 @@ test("an event with a free text field is rejected", () => {
     [],
   );
   assert.notDeepEqual(
-    eventProblems("navigation_case_opened", { case_id: "Jane Doe", slide_id: valid.slide_id }),
+    eventProblems("navigation_slide_opened", { case_id: "Jane Doe", slide_id: valid.slide_id }),
     [],
   );
   assert.notDeepEqual(

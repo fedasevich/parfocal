@@ -70,12 +70,12 @@ function presetDecision(
 function toGroups(slides: SlideChoice[], picked: string[]): SlideGroup[] {
   const groups: SlideGroup[] = [];
   for (const slide of slides.filter((candidate) => picked.includes(candidate.id))) {
-    const key = slide.caseLabel ?? "outside";
+    const key = slide.folderName ?? "outside";
     let group = groups.find((candidate) => candidate.key === key);
     if (!group) {
       group = {
         key,
-        title: slide.caseLabel ? `Folder ${slide.caseLabel}` : "Outside any folder",
+        title: slide.folderName ? `Folder ${slide.folderName}` : "Outside any folder",
         sub: "",
         slideIds: [],
       };
@@ -144,7 +144,7 @@ export function useTaskData(projectId: string): {
   const slides: SlideChoice[] = projectSlides.map((slide) => ({
     id: slide.id,
     name: slide.folder ? `${slide.label} · ${slide.stain}` : slide.label,
-    caseLabel: slide.folder?.name ?? null,
+    folderName: slide.folder?.name ?? null,
     sets: [
       ...new Set(slide.result_set_ids.map(groupedSetId)),
       ...((slide.drawn_count ?? 0) > 0 ? [drawnSource] : []),

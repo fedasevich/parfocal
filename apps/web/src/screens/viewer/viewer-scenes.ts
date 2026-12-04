@@ -5,13 +5,13 @@ export const viewerTabs = ["objects", "display", "comments"] as const;
 
 export type ViewerTab = (typeof viewerTabs)[number];
 
-export type CaseScene = SceneOf<"case">;
+export type ViewerBaseScene = SceneOf<"viewer">;
 
 export type LayersScene = SceneOf<"layers">;
 
 export type NavigatorScene = SceneOf<"navigator">;
 
-export type ViewerScene = CaseScene | LayersScene | NavigatorScene;
+export type ViewerScene = ViewerBaseScene | LayersScene | NavigatorScene;
 
 export type LayerView =
   | "panel"

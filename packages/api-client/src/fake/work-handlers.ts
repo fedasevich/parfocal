@@ -172,19 +172,19 @@ export const toSlideRow = (slideId: string): SlideRow => {
     if (set === undefined) throw new Error(`no scenario result set ${key}`);
     return { id: set.id, name: `${set.name} ${set.version}`, status: "ready" as const };
   });
-  const caseId =
+  const folderId =
     folders.find(
       (item) =>
         !isFolderDeleted(item.id) &&
         item.project === slide.project &&
-        item.label === slide.caseLabel,
+        item.label === slide.folderName,
     )?.id ?? null;
   return {
     id: slide.id,
     label: editedSlideLabel(slide),
     project: toProjectRef(project),
-    folder_id: caseId,
-    folder_name: slide.caseLabel,
+    folder_id: folderId,
+    folder_name: slide.folderName,
     result_sets: sets,
     reviews,
     status: slideStatus({ sets, reviews }),
@@ -516,9 +516,9 @@ const searchIndex = (): SearchHit[] => [
   ...slides.map((slide) => ({
     kind: "slide" as const,
     id: slide.id,
-    label: slide.caseLabel ? `${slide.caseLabel} ${slide.label}` : slide.label,
+    label: slide.folderName ? `${slide.folderName} ${slide.label}` : slide.label,
     project: toProjectRef(projectByCode(slide.project)),
-    folder_name: slide.caseLabel,
+    folder_name: slide.folderName,
     slide_id: slide.id,
   })),
   ...["T1", "T2", "T3", "T4", "T5", "T1·C145", "T2·C145"].map((objectId) => ({
@@ -581,16 +581,16 @@ const exactObjectHits = (query: string, slideId: string | null): SearchHit[] => 
     const slide = slideByIndex(Number(index));
     const elsewhere = slideId !== null && slide.id !== slideId && slideWords.length === 0;
     if (!objects.includes(object) || elsewhere) return [];
-    const where = fold([slide.project, slide.caseLabel, slide.label].filter(Boolean).join(" "));
+    const where = fold([slide.project, slide.folderName, slide.label].filter(Boolean).join(" "));
     if (!slideWords.every((word) => where.includes(word))) return [];
     const task = taskOfSlide[Number(index)];
     return [
       {
         kind: "object" as const,
-        id: `${slide.project}/${slide.caseLabel}/${slide.label}/${object}`,
+        id: `${slide.project}/${slide.folderName}/${slide.label}/${object}`,
         label: `${object} on ${slide.label}`,
         project: toProjectRef(projectByCode(slide.project)),
-        folder_name: slide.caseLabel,
+        folder_name: slide.folderName,
         slide_id: slide.id,
         object_id: object,
         ...(task === undefined ? {} : { task_id: task }),

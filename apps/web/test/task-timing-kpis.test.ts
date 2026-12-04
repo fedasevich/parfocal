@@ -9,7 +9,7 @@ import {
 import { eventSink } from "../src/telemetry/events.ts";
 import { createTaskTimer } from "../src/telemetry/task-timer.ts";
 
-const caseId = "case-00000001";
+const subjectId = "case-00000001";
 
 function recorder(optedOut = false) {
   const seen: { name: string; properties: Record<string, unknown> }[] = [];
@@ -30,9 +30,9 @@ function recorder(optedOut = false) {
 
 test("a finished task reports its duration and the estimate comparison", () => {
   const { seen, timer, advance } = recorder();
-  timer.start("review", caseId);
+  timer.start("review", subjectId);
   advance(600_000);
-  timer.finish("review", caseId, 720_000);
+  timer.finish("review", subjectId, 720_000);
   assert.deepEqual(
     seen.map((event) => event.name),
     ["task_started", "task_finished", "reading_time_compared"],
@@ -43,10 +43,10 @@ test("a finished task reports its duration and the estimate comparison", () => {
 
 test("an abandoned task reports its duration and a finish without a start reports nothing", () => {
   const { seen, timer, advance } = recorder();
-  timer.finish("report", caseId);
-  timer.start("report", caseId);
+  timer.finish("report", subjectId);
+  timer.start("report", subjectId);
   advance(5_000);
-  timer.abandon("report", caseId);
+  timer.abandon("report", subjectId);
   assert.deepEqual(
     seen.map((event) => event.name),
     ["task_started", "task_abandoned"],
@@ -68,9 +68,9 @@ test("area, cell and chrome measurements are ids and counts only", () => {
 
 test("nothing is recorded after the analytics opt-out", () => {
   const { seen, timer, advance } = recorder(true);
-  timer.start("review", caseId);
+  timer.start("review", subjectId);
   advance(1_000);
-  timer.finish("review", caseId, 2_000);
+  timer.finish("review", subjectId, 2_000);
   timer.areaEntered();
   timer.areaLeft("viewer");
   assert.equal(seen.length, 0);

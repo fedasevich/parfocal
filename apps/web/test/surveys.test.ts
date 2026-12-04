@@ -11,7 +11,7 @@ import {
   surveysEnabled,
 } from "../src/telemetry/surveys.ts";
 
-const caseId = "case-00000001";
+const subjectId = "case-00000001";
 
 function memoryStorage() {
   const values = new Map<string, string>();
@@ -75,14 +75,14 @@ test("the SUS has the ten standard items and scores a perfect run at 100", () =>
 
 test("a finished task offers the SEQ and an answer is stored as ids and numbers only", () => {
   const { prompter, events, storage } = setup();
-  prompter.taskFinished("review", caseId);
+  prompter.taskFinished("review", subjectId);
   assert.equal(prompter.current()?.survey, "seq");
   assert.equal(prompter.answerSeq(seqPoints + 1), false);
   assert.equal(prompter.answerSeq(6), true);
   assert.deepEqual(events, [
     {
       name: "seq_answered",
-      properties: { task_kind: "review", case_id: caseId, ease_score: 6 },
+      properties: { task_kind: "review", case_id: subjectId, ease_score: 6 },
     },
   ]);
   assert.equal(prompter.current(), null);
@@ -91,27 +91,27 @@ test("a finished task offers the SEQ and an answer is stored as ids and numbers 
 
 test("the SEQ is rate limited by gap and by task kind", () => {
   const { prompter, advance } = setup();
-  prompter.taskFinished("review", caseId);
+  prompter.taskFinished("review", subjectId);
   prompter.answerSeq(5);
-  prompter.taskFinished("annotate", caseId);
+  prompter.taskFinished("annotate", subjectId);
   assert.equal(prompter.current(), null);
   advance(surveyRules.seqGapMs + 1);
-  prompter.taskFinished("review", caseId);
+  prompter.taskFinished("review", subjectId);
   assert.equal(prompter.current(), null);
-  prompter.taskFinished("annotate", caseId);
+  prompter.taskFinished("annotate", subjectId);
   assert.equal(prompter.current()?.survey, "seq");
   prompter.dismiss();
   advance(surveyRules.seqGapMs + 1);
-  prompter.taskFinished("annotate", caseId);
+  prompter.taskFinished("annotate", subjectId);
   assert.equal(prompter.current(), null);
   advance(surveyRules.seqPerKindMs);
-  prompter.taskFinished("review", caseId);
+  prompter.taskFinished("review", subjectId);
   assert.equal(prompter.current()?.survey, "seq");
 });
 
 test("dismissing records only which survey was dismissed", () => {
   const { prompter, events } = setup();
-  prompter.taskFinished("upload", caseId);
+  prompter.taskFinished("upload", subjectId);
   prompter.dismiss();
   assert.deepEqual(events, [{ name: "survey_dismissed", properties: { survey: "seq" } }]);
   assert.equal(prompter.current(), null);
@@ -119,7 +119,7 @@ test("dismissing records only which survey was dismissed", () => {
 
 test("nothing is offered while a slide is open and the offer returns afterwards", () => {
   const { prompter, hold } = setup({ held: true });
-  prompter.taskFinished("review", caseId);
+  prompter.taskFinished("review", subjectId);
   assert.equal(prompter.current(), null);
   hold(false);
   assert.equal(prompter.current()?.survey, "seq");
@@ -127,7 +127,7 @@ test("nothing is offered while a slide is open and the offer returns afterwards"
 
 test("a stale SEQ offer is dropped", () => {
   const { prompter, advance } = setup();
-  prompter.taskFinished("review", caseId);
+  prompter.taskFinished("review", subjectId);
   advance(surveyRules.seqOfferLifeMs + 1);
   assert.equal(prompter.current(), null);
 });
@@ -135,7 +135,7 @@ test("a stale SEQ offer is dropped", () => {
 test("opting out of analytics offers and records nothing", () => {
   const { prompter, events } = setup({ optedOut: true });
   for (let session = 0; session < 10; session += 1) prompter.sessionStarted();
-  prompter.taskFinished("review", caseId);
+  prompter.taskFinished("review", subjectId);
   assert.equal(prompter.current(), null);
   assert.equal(prompter.answerSeq(4), false);
   assert.deepEqual(events, []);
@@ -148,7 +148,7 @@ function sessions(prompter: { sessionStarted(): void }, count: number) {
 test("the SUS never appears in the first sessions or without a pause", () => {
   const { prompter } = setup();
   sessions(prompter, surveyRules.sessionsBeforeSus - 1);
-  prompter.taskFinished("review", caseId);
+  prompter.taskFinished("review", subjectId);
   prompter.answerSeq(5);
   assert.equal(prompter.current(), null);
   prompter.sessionStarted();
@@ -159,7 +159,7 @@ test("the SUS comes after a finished task once enough sessions passed, and answe
   const { prompter, events, advance, storage } = setup();
   sessions(prompter, surveyRules.sessionsBeforeSus);
   assert.equal(prompter.current(), null);
-  prompter.taskFinished("review", caseId);
+  prompter.taskFinished("review", subjectId);
   prompter.answerSeq(4);
   assert.equal(prompter.current()?.survey, "sus");
   assert.equal(prompter.answerSus([3, 3, 3]), false);
@@ -170,11 +170,11 @@ test("the SUS comes after a finished task once enough sessions passed, and answe
   assert.equal(prompter.current(), null);
   sessions(prompter, 20);
   advance(surveyRules.seqGapMs + 1);
-  prompter.taskFinished("annotate", caseId);
+  prompter.taskFinished("annotate", subjectId);
   prompter.answerSeq(4);
   assert.equal(prompter.current(), null);
   advance(surveyRules.susRepeatMs + 1);
-  prompter.taskFinished("upload", caseId);
+  prompter.taskFinished("upload", subjectId);
   prompter.answerSeq(4);
   assert.equal(prompter.current()?.survey, "sus");
   assert.equal(readSurveyState(storage).susNotBefore > 0, true);
@@ -183,18 +183,18 @@ test("the SUS comes after a finished task once enough sessions passed, and answe
 test("a dismissed SUS waits a whole study period", () => {
   const { prompter, advance } = setup();
   sessions(prompter, surveyRules.sessionsBeforeSus);
-  prompter.taskFinished("review", caseId);
+  prompter.taskFinished("review", subjectId);
   prompter.dismiss();
   assert.equal(prompter.current()?.survey, "sus");
   prompter.dismiss();
   assert.equal(prompter.current(), null);
   advance(surveyRules.seqGapMs + surveyRules.seqDismissedMs + 1);
   sessions(prompter, 10);
-  prompter.taskFinished("report", caseId);
+  prompter.taskFinished("report", subjectId);
   prompter.dismiss();
   assert.equal(prompter.current(), null);
   advance(surveyRules.susRepeatMs);
-  prompter.taskFinished("report", caseId);
+  prompter.taskFinished("report", subjectId);
   prompter.dismiss();
   assert.equal(prompter.current()?.survey, "sus");
 });
@@ -202,7 +202,7 @@ test("a dismissed SUS waits a whole study period", () => {
 test("the SUS is not shown on a list or the viewer and returns at a pause", () => {
   const { prompter, pauseAt } = setup({ atPause: false });
   sessions(prompter, surveyRules.sessionsBeforeSus);
-  prompter.taskFinished("review", caseId);
+  prompter.taskFinished("review", subjectId);
   prompter.answerSeq(4);
   assert.equal(prompter.current(), null);
   pauseAt(true);
@@ -212,7 +212,7 @@ test("the SUS is not shown on a list or the viewer and returns at a pause", () =
 test("a SUS armed by a finished task is dropped when it goes stale", () => {
   const { prompter, advance } = setup();
   sessions(prompter, surveyRules.sessionsBeforeSus);
-  prompter.taskFinished("review", caseId);
+  prompter.taskFinished("review", subjectId);
   prompter.answerSeq(4);
   advance(surveyRules.susArmLifeMs + 1);
   assert.equal(prompter.current(), null);
@@ -221,7 +221,7 @@ test("a SUS armed by a finished task is dropped when it goes stale", () => {
 test("nothing is offered while the viewer holds the person", () => {
   const { prompter, hold } = setup();
   sessions(prompter, surveyRules.sessionsBeforeSus);
-  prompter.taskFinished("review", caseId);
+  prompter.taskFinished("review", subjectId);
   prompter.answerSeq(4);
   hold(true);
   assert.equal(prompter.current(), null);
@@ -232,7 +232,7 @@ test("nothing is offered while the viewer holds the person", () => {
 test("nothing is offered unless the workspace or a study turned surveys on", () => {
   const { prompter, events } = setup({ enabled: false });
   sessions(prompter, 10);
-  prompter.taskFinished("review", caseId);
+  prompter.taskFinished("review", subjectId);
   assert.equal(prompter.current(), null);
   assert.equal(prompter.answerSeq(5), false);
   assert.deepEqual(events, []);
@@ -255,7 +255,7 @@ test("only the submitted page counts as a pause", () => {
 test("the SEQ is offered before the SUS", () => {
   const { prompter } = setup();
   sessions(prompter, surveyRules.sessionsBeforeSus);
-  prompter.taskFinished("report", caseId);
+  prompter.taskFinished("report", subjectId);
   assert.equal(prompter.current()?.survey, "seq");
   prompter.answerSeq(7);
   assert.equal(prompter.current()?.survey, "sus");

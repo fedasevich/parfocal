@@ -1,6 +1,5 @@
 export const mockScenes = {
   project: ["slides", "results", "tasks", "settings", "importfail"],
-  newcase: ["project", "case", "casec"],
   formats: ["help", "check"],
   upload: [
     "drop",
@@ -76,7 +75,7 @@ export const mockScenes = {
     "edited",
   ],
   signoff: ["blocked", "ready", "ssofail", "signed", "amend"],
-  case: [
+  viewer: [
     "objects",
     "open",
     "grid",

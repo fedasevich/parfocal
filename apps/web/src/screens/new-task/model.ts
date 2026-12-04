@@ -158,7 +158,7 @@ export const questionKinds: Record<string, string> = {
 export type SlideChoice = {
   id: string;
   name: string;
-  caseLabel: string | null;
+  folderName: string | null;
   sets: string[];
 };
 
@@ -470,7 +470,7 @@ export function pickedSlides(draft: Draft, data: TaskData) {
   };
   for (const group of data.groups) for (const id of group.slideIds) take(id, group.title);
   for (const slide of data.slides) {
-    take(slide.id, slide.caseLabel ? `Folder ${slide.caseLabel}` : "Outside any folder");
+    take(slide.id, slide.folderName ? `Folder ${slide.folderName}` : "Outside any folder");
   }
   return listed.map(({ slide, group }) => ({ ...slide, group }));
 }

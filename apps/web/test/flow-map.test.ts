@@ -140,8 +140,9 @@ test("the scene lists match the PROTO-001 inventory", () => {
     "utf8",
   );
   for (const [screen, scenes] of Object.entries(mockScenes)) {
-    const row = inventory.split("\n").find((line) => line.startsWith(`| \`${screen}\` |`));
-    assert.ok(row, `the inventory lists ${screen}`);
+    const inventoryScreen = screen === "viewer" ? "case" : screen;
+    const row = inventory.split("\n").find((line) => line.startsWith(`| \`${inventoryScreen}\` |`));
+    assert.ok(row, `the inventory lists ${inventoryScreen}`);
     const cell = row.split("|")[3] ?? "";
     assert.deepEqual(
       [...cell.matchAll(/`(\w+)`/g)].map((match) => match[1]),

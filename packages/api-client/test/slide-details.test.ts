@@ -113,7 +113,7 @@ test("the fake API renames and deletes a folder, resolves label clashes and guar
 
 test("the fake API edits a loose slide's label and stain and refuses a loose label clash", async () => {
   const loose = scenario.slides.find(
-    (slide) => slide.project === "P07" && slide.caseLabel === null && slide.label === "tumor_031",
+    (slide) => slide.project === "P07" && slide.folderName === null && slide.label === "tumor_031",
   );
   assert.ok(loose);
 

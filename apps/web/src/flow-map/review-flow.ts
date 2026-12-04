@@ -14,7 +14,7 @@ export type MapScreen =
   | "evaluation"
   | "worklist"
   | "guided"
-  | "case"
+  | "viewer"
   | "gallery"
   | "next";
 
@@ -166,13 +166,13 @@ export const boxes: MapBox[] = [
     who: "LM",
   },
   {
-    id: "case",
+    id: "viewer",
     lane: "rev",
     column: 3,
     row: 1,
     title: "Full viewer",
     sub: "Every tool, same review",
-    screen: "case",
+    screen: "viewer",
     scene: "objects",
     who: "LM",
   },

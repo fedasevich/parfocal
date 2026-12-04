@@ -4,9 +4,9 @@ export type TaskKind = (typeof taskKinds)[number];
 export type Area = (typeof areas)[number];
 
 export type TaskTimer = {
-  start(kind: TaskKind, caseId: string): void;
-  finish(kind: TaskKind, caseId: string, estimatedMs?: number): void;
-  abandon(kind: TaskKind, caseId: string): void;
+  start(kind: TaskKind, subjectId: string): void;
+  finish(kind: TaskKind, subjectId: string, estimatedMs?: number): void;
+  abandon(kind: TaskKind, subjectId: string): void;
   areaEntered(): void;
   areaLeft(area: Area): void;
   cellShown(): void;
@@ -14,7 +14,7 @@ export type TaskTimer = {
   chromeMeasured(area: Area, coveredShare: number): void;
 };
 
-const keyOf = (kind: string, caseId: string) => `${kind}:${caseId}`;
+const keyOf = (kind: string, subjectId: string) => `${kind}:${subjectId}`;
 
 export function createTaskTimer(sink: EventSink, clock: () => number): TaskTimer {
   const running = new Map<string, number>();
@@ -24,34 +24,34 @@ export function createTaskTimer(sink: EventSink, clock: () => number): TaskTimer
   const elapsedOf = (since: number) => Math.max(0, Math.round(clock() - since));
 
   return {
-    start(kind, caseId) {
-      running.set(keyOf(kind, caseId), clock());
-      sink.track("task_started", { task_kind: kind, case_id: caseId });
+    start(kind, subjectId) {
+      running.set(keyOf(kind, subjectId), clock());
+      sink.track("task_started", { task_kind: kind, case_id: subjectId });
     },
-    finish(kind, caseId, estimatedMs) {
-      const key = keyOf(kind, caseId);
+    finish(kind, subjectId, estimatedMs) {
+      const key = keyOf(kind, subjectId);
       const since = running.get(key);
       if (since === undefined) return;
       running.delete(key);
       const duration = elapsedOf(since);
-      sink.track("task_finished", { task_kind: kind, case_id: caseId, duration_ms: duration });
+      sink.track("task_finished", { task_kind: kind, case_id: subjectId, duration_ms: duration });
       if (estimatedMs !== undefined && estimatedMs > 0) {
         sink.track("reading_time_compared", {
           task_kind: kind,
-          case_id: caseId,
+          case_id: subjectId,
           estimated_ms: Math.round(estimatedMs),
           duration_ms: duration,
         });
       }
     },
-    abandon(kind, caseId) {
-      const key = keyOf(kind, caseId);
+    abandon(kind, subjectId) {
+      const key = keyOf(kind, subjectId);
       const since = running.get(key);
       if (since === undefined) return;
       running.delete(key);
       sink.track("task_abandoned", {
         task_kind: kind,
-        case_id: caseId,
+        case_id: subjectId,
         duration_ms: elapsedOf(since),
       });
     },

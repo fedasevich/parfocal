@@ -123,7 +123,7 @@ export function tumorShareCutoffFor(
   return switchedOn ? settings.tumor_share_cutoff / 100 : null;
 }
 
-export function tumorShareResultForCase(
+export function tumorShareResultForSlide(
   taxonomy: CellTaxonomy,
   settings: TumorShareSettings,
   cells: readonly CellEvidence[],

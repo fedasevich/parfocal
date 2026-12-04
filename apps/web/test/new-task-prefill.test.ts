@@ -24,9 +24,9 @@ const preset = {
 
 const data = {
   slides: [
-    { id: "a1", name: "a1", caseLabel: "C1", sets: ["cam"] },
-    { id: "a2", name: "a2", caseLabel: "C1", sets: ["cam"] },
-    { id: "t1", name: "t1", caseLabel: null, sets: ["sam"] },
+    { id: "a1", name: "a1", folderName: "C1", sets: ["cam"] },
+    { id: "a2", name: "a2", folderName: "C1", sets: ["cam"] },
+    { id: "t1", name: "t1", folderName: null, sets: ["sam"] },
   ],
   groups: [
     { key: "C1", title: "Case C1", sub: "", slideIds: ["a1", "a2"] },

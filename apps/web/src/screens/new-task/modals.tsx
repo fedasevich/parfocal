@@ -31,7 +31,7 @@ export function AddSlidesModal({
   const needle = query.trim().toLowerCase();
   const pool = data.slides.filter((slide) => !draft.slideIds.includes(slide.id));
   const where = (slide: (typeof pool)[number]) =>
-    slide.caseLabel ? `Folder ${slide.caseLabel}` : t`Outside any folder`;
+    slide.folderName ? `Folder ${slide.folderName}` : t`Outside any folder`;
   const shown = pool.filter((slide) =>
     `${slide.name} ${where(slide)}`.toLowerCase().includes(needle),
   );

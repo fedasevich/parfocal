@@ -5,7 +5,7 @@ import type { EventSink } from "../src/telemetry/events.ts";
 import { createTaskTimer } from "../src/telemetry/task-timer.ts";
 import { timingUploadSink } from "../src/telemetry/timing-upload.ts";
 
-const caseId = "case-00000001";
+const subjectId = "case-00000001";
 
 function uploader(optedOut = false) {
   const sent: TimingEvent[] = [];
@@ -26,9 +26,9 @@ function uploader(optedOut = false) {
 
 test("timing events go to the API without case or slide ids", () => {
   const { sent, tracked, timer, clock } = uploader();
-  timer.start("review", caseId);
+  timer.start("review", subjectId);
   clock.at = 600_000;
-  timer.finish("review", caseId, 500_000);
+  timer.finish("review", subjectId, 500_000);
   timer.cellShown();
   clock.at = 604_000;
   timer.cellDecided("slide-00000001");
@@ -53,9 +53,9 @@ test("timing events go to the API without case or slide ids", () => {
 
 test("nothing goes to the API after the analytics opt-out", () => {
   const { sent, timer, clock } = uploader(true);
-  timer.start("review", caseId);
+  timer.start("review", subjectId);
   clock.at = 1_000;
-  timer.finish("review", caseId);
+  timer.finish("review", subjectId);
   assert.deepEqual(sent, []);
 });
 

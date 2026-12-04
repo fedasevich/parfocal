@@ -20,17 +20,17 @@ test("ids are unique across the whole scenario", () => {
 
 test("every reference points at something in the scenario", () => {
   const projectCodes = new Set(projects.map((project) => project.code));
-  const caseLabels = new Set(folders.map((item) => item.label));
+  const folderNames = new Set(folders.map((item) => item.label));
   for (const project of projects) {
     assert.ok(project.members.includes(project.owner), `${project.code} owner is a member`);
   }
   for (const item of folders) assert.ok(projectCodes.has(item.project), item.label);
   for (const slide of slides) {
     assert.ok(projectCodes.has(slide.project), slide.label);
-    if (slide.caseLabel !== null) {
-      assert.ok(caseLabels.has(slide.caseLabel), slide.caseLabel);
-      const owner = folders.find((item) => item.label === slide.caseLabel);
-      assert.equal(owner?.project, slide.project, `${slide.caseLabel}/${slide.label}`);
+    if (slide.folderName !== null) {
+      assert.ok(folderNames.has(slide.folderName), slide.folderName);
+      const owner = folders.find((item) => item.label === slide.folderName);
+      assert.equal(owner?.project, slide.project, `${slide.folderName}/${slide.label}`);
     }
   }
   for (const task of reviewTasks) {
@@ -67,7 +67,7 @@ test("the resume point is a slide the signed-in person reviews", () => {
   const task = reviewTasks.find((item) => item.code === point.task);
   assert.ok(task?.reviewers.includes(scenario.signedInAs));
   assert.equal(task?.project, point.project);
-  const slide = scenario.slideOf(point.project, point.caseLabel, point.slideLabel);
+  const slide = scenario.slideOf(point.project, point.folderName, point.slideLabel);
   assert.equal(slide.state, "ready");
 });
 

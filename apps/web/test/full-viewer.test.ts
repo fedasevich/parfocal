@@ -12,18 +12,18 @@ import {
   viewerSetup,
 } from "../src/screens/viewer/viewer-scenes.ts";
 
-test("the slide route's case and Visualize scenes never share a key", () => {
-  const shared = mockScenes.case.filter((scene) =>
+test("the slide route's viewer and Visualize scenes never share a key", () => {
+  const shared = mockScenes.viewer.filter((scene) =>
     (mockScenes.layers as readonly string[]).includes(scene),
   );
   assert.deepEqual(shared, []);
   for (const scene of mockScenes.layers) assert.ok(isLayersScene(scene), scene);
-  for (const scene of mockScenes.case) assert.ok(!isLayersScene(scene), scene);
+  for (const scene of mockScenes.viewer) assert.ok(!isLayersScene(scene), scene);
 });
 
 test("every scene list on the slide route is apart from the others", () => {
   const lists = {
-    case: mockScenes.case,
+    viewer: mockScenes.viewer,
     layers: mockScenes.layers,
     navigator: mockScenes.navigator,
   };
@@ -39,7 +39,7 @@ test("every scene list on the slide route is apart from the others", () => {
     }
   }
   for (const scene of mockScenes.navigator) assert.ok(isNavigatorScene(scene), scene);
-  for (const scene of [...mockScenes.case, ...mockScenes.layers]) {
+  for (const scene of [...mockScenes.viewer, ...mockScenes.layers]) {
     assert.ok(!isNavigatorScene(scene), scene);
   }
 });

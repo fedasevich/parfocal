@@ -18,21 +18,14 @@ export type TaskSlide = {
   id: string;
   label: string;
   stain: string;
-  caseLabel: string | null;
-  specimen: string | null;
+  folderName: string | null;
   sets: TaskSlideSet[];
   drawn?: number;
 };
 
-const specimens: Record<string, string> = {
-  "S26-04812": "Sentinel node, left axilla",
-  "S26-04769": "Axillary dissection, levels 1 and 2",
-  "S26-04777": "Sentinel node, right axilla",
-};
-
 let slideIndex = 0;
 const taskSlide = (
-  caseLabel: string | null,
+  folderName: string | null,
   label: string,
   sets: TaskSlideSet[],
   stain = "H&E",
@@ -42,7 +35,7 @@ const taskSlide = (
   const shared = slides.find(
     (candidate) =>
       candidate.project === "P07" &&
-      candidate.caseLabel === caseLabel &&
+      candidate.folderName === folderName &&
       candidate.label === label &&
       candidate.stain === sharedStain,
   );
@@ -50,8 +43,7 @@ const taskSlide = (
     id: shared?.id ?? uuid(41, slideIndex),
     label,
     stain,
-    caseLabel,
-    specimen: caseLabel ? (specimens[caseLabel] ?? null) : null,
+    folderName,
     sets,
   };
 };

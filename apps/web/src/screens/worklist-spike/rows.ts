@@ -4,7 +4,7 @@ export type WorklistRow = {
   id: string;
   slide: string;
   project: string;
-  caseLabel: string;
+  folderName: string;
   resultSets: number;
   reviewer: { initials: string; name: string; color: string };
   reviewState: string;
@@ -47,7 +47,7 @@ export function worklistRows(count: number, seed = 7): WorklistRow[] {
       id: `slide-${index}`,
       slide: `S-${String(10000 + index).padStart(5, "0")}`,
       project: pick(projects, random),
-      caseLabel: `case ${100 + Math.floor(random() * 900)}`,
+      folderName: `folder ${100 + Math.floor(random() * 900)}`,
       resultSets: Math.floor(random() * 4),
       reviewer: pick(reviewers, random),
       reviewState: pick(reviewStates, random),

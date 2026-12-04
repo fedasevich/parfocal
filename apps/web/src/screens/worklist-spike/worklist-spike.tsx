@@ -36,7 +36,7 @@ const columns = helper.columns([
     header: "Project",
     cell: (info) => (
       <span className="truncate text-fg-dim">
-        {info.getValue()} · {info.row.original.caseLabel}
+        {info.getValue()} · {info.row.original.folderName}
       </span>
     ),
   }),

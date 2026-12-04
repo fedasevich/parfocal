@@ -282,11 +282,11 @@ export const defaultStartedSlides = (): ProjectSlideRef[] =>
 export const toSlideRef = (id: string): ProjectSlideRef | undefined => {
   const slide = taskSlides.find((item) => item.id === id);
   if (slide === undefined) return undefined;
-  const label = slide.caseLabel === null ? slide.label : `${slide.label} · ${slide.stain}`;
+  const label = slide.folderName === null ? slide.label : `${slide.label} · ${slide.stain}`;
   const file =
-    slide.caseLabel === null
+    slide.folderName === null
       ? `${slide.label}.tif`
-      : `${slide.caseLabel}_${slide.label}_${slide.stain.replace("&", "")}.svs`;
+      : `${slide.folderName}_${slide.label}_${slide.stain.replace("&", "")}.svs`;
   return { id, label, file };
 };
 

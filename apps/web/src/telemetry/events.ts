@@ -12,7 +12,7 @@ const id: Field = { kind: "id" };
 const count: Field = { kind: "count" };
 const choice = (...values: readonly string[]): Field => ({ kind: "choice", values });
 
-export const areas = ["home", "cases", "search", "lab", "viewer", "reports", "admin", "account"];
+export const areas = ["home", "projects", "search", "lab", "viewer", "reports", "admin", "account"];
 export const decisions = ["agree", "disagree", "unsure"];
 export const tools = [
   "pan",
@@ -29,7 +29,6 @@ export const taskKinds = ["review", "annotate", "upload", "report"];
 
 export const eventSchema = {
   navigation_area_opened: { area: choice(...areas) },
-  navigation_case_opened: { case_id: id, slide_id: id },
   navigation_slide_opened: { case_id: id, slide_id: id },
   review_decision_recorded: {
     case_id: id,

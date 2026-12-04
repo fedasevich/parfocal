@@ -102,7 +102,7 @@ export type UploadSlideSeed = {
   name: string;
   format: string;
   sizeGb: number;
-  caseLabel: string | null;
+  folderName: string | null;
   steps: { label: string; detail: string }[];
   stepsDone: number;
   running: { percent: number; text: string } | null;
@@ -138,7 +138,7 @@ export const uploadSlides: UploadSlideSeed[] = [
     name: "S26-04812_A1_HE.svs",
     format: "Aperio SVS",
     sizeGb: 1.9,
-    caseLabel: "S26-04812",
+    folderName: "S26-04812",
     steps: [
       { label: "Uploaded", detail: "1.9 GB" },
       { label: "Tiles built", detail: "9 levels" },
@@ -155,7 +155,7 @@ export const uploadSlides: UploadSlideSeed[] = [
     name: "S26-04812_A2_HE.svs",
     format: "Aperio SVS",
     sizeGb: 1.8,
-    caseLabel: "S26-04812",
+    folderName: "S26-04812",
     steps: processing("1.8 GB", "18,240 cells in the CSV"),
     stepsDone: 1,
     running: { percent: 70, text: "about 1 min" },
@@ -165,7 +165,7 @@ export const uploadSlides: UploadSlideSeed[] = [
     name: "tumor_031.tif",
     format: "Pyramidal TIFF",
     sizeGb: 2.2,
-    caseLabel: null,
+    folderName: null,
     steps: processing("2.2 GB", "heatmap PNG"),
     stepsDone: 0,
     running: { percent: 64, text: "1 min left" },
@@ -175,7 +175,7 @@ export const uploadSlides: UploadSlideSeed[] = [
     name: "tumor_044.tif",
     format: "Pyramidal TIFF",
     sizeGb: 2.0,
-    caseLabel: null,
+    folderName: null,
     steps: processing("2.0 GB", "412 objects"),
     stepsDone: 0,
     running: { percent: 22, text: "3 min left" },
@@ -185,7 +185,7 @@ export const uploadSlides: UploadSlideSeed[] = [
     name: "tumor_052.tif",
     format: "Pyramidal TIFF",
     sizeGb: 1.7,
-    caseLabel: null,
+    folderName: null,
     steps: noResults("1.7 GB"),
     stepsDone: 0,
     running: null,
@@ -195,7 +195,7 @@ export const uploadSlides: UploadSlideSeed[] = [
     name: "tumor_060.tif",
     format: "Pyramidal TIFF",
     sizeGb: 1.8,
-    caseLabel: null,
+    folderName: null,
     steps: noResults("1.8 GB"),
     stepsDone: 0,
     running: null,

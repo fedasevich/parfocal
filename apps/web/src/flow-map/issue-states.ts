@@ -14,7 +14,7 @@ export type IssueRow = {
   label: string;
   detail: string;
   plain?: boolean;
-  also?: "case" | "layers";
+  also?: "viewer" | "layers";
 };
 
 export type IssueGroup = { flow: string; rows: IssueRow[] };
@@ -104,35 +104,35 @@ export const issueGroups: IssueGroup[] = [
         scene: "slidefail",
         label: "Slide fails to load",
         detail: "A1 can't be read at 20x and 40x, lower levels still show",
-        also: "case",
+        also: "viewer",
       },
       {
         screen: "guided",
         scene: "noresults",
         label: "No results",
         detail: "tumor_052 has no result yet, so there is nothing to decide",
-        also: "case",
+        also: "viewer",
       },
       {
         screen: "guided",
         scene: "connlost",
         label: "Connection lost",
         detail: "Decisions can't be saved, nothing is lost and it retries by itself",
-        also: "case",
+        also: "viewer",
       },
       {
         screen: "guided",
         scene: "withdrawn",
         label: "The task was withdrawn",
         detail: "Daniel withdrew RT-14, the 7 decided slides are kept",
-        also: "case",
+        also: "viewer",
       },
       {
         screen: "guided",
         scene: "signedoff",
         label: "Read-only after sign-off",
         detail: "Signed off 15 Oct, the answers are read-only",
-        also: "case",
+        also: "viewer",
       },
     ],
   },
@@ -140,27 +140,27 @@ export const issueGroups: IssueGroup[] = [
     flow: "Loading and sources",
     rows: [
       {
-        screen: "case",
+        screen: "viewer",
         scene: "loading",
         label: "Tiles loading",
         detail: "The coarse level shows first and sharper tiles fade in",
         plain: true,
       },
       {
-        screen: "case",
+        screen: "viewer",
         scene: "unloaded",
         label: "Not loaded yet",
         detail: "A quiet checker where nothing has loaded yet",
         plain: true,
       },
       {
-        screen: "case",
+        screen: "viewer",
         scene: "slow",
         label: "Slow source",
         detail: "The scanner archive answers slowly, the hint names it",
       },
       {
-        screen: "case",
+        screen: "viewer",
         scene: "remoteoff",
         label: "Remote source offline",
         detail: "The source is offline, the slide opens from the tile cache",
@@ -200,7 +200,7 @@ export const issueGroups: IssueGroup[] = [
         scene: "submitfail",
         label: "Submit failed",
         detail: "The review could not be submitted, every decision is saved",
-        also: "case",
+        also: "viewer",
       },
     ],
   },

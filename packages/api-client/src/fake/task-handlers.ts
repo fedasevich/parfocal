@@ -69,24 +69,24 @@ const isTaskProject = (projectId: string) =>
       project.code === newTask.project && (project.id === projectId || project.code === projectId),
   );
 
-const folderOf = (slide: { project: string; caseLabel: string | null }) => {
+const folderOf = (slide: { project: string; folderName: string | null }) => {
   const found =
-    slide.caseLabel === null
+    slide.folderName === null
       ? undefined
       : folders.find(
           (item) =>
             !isFolderDeleted(item.id) &&
             item.project === slide.project &&
-            item.label === slide.caseLabel,
+            item.label === slide.folderName,
         );
   return found === undefined ? null : { id: found.id, name: found.label };
 };
 
-const placedFolderOf = (slide: { id: string; caseLabel: string | null }) => {
+const placedFolderOf = (slide: { id: string; folderName: string | null }) => {
   const live = slides.find((candidate) => candidate.id === slide.id);
   return folderOf({
     project: live?.project ?? "P07",
-    caseLabel: live !== undefined ? live.caseLabel : slide.caseLabel,
+    folderName: live !== undefined ? live.folderName : slide.folderName,
   });
 };
 

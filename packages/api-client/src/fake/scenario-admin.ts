@@ -631,7 +631,7 @@ export const signInSecrets = {
   resendSeconds: 42,
 };
 
-export const signInDeepLink = { task: "RT-14", slide: "A1", caseLabel: "S26-04812" };
+export const signInDeepLink = { task: "RT-14", slide: "A1", folderName: "S26-04812" };
 
 export const workspaceBrands = [
   { logo: "FV", colour: "#0f766e", domain: "fnvltava.example" },

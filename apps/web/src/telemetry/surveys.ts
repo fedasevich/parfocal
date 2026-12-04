@@ -48,7 +48,7 @@ export const freshSurveyState: SurveyState = {
   seqKindNotBefore: {},
 };
 
-export type SeqOffer = { survey: "seq"; taskKind: TaskKind; caseId: string; offeredAt: number };
+export type SeqOffer = { survey: "seq"; taskKind: TaskKind; subjectId: string; offeredAt: number };
 export type SurveyOffer = SeqOffer | { survey: "sus" };
 
 const susOffer: SurveyOffer = { survey: "sus" };
@@ -78,7 +78,7 @@ export function readSurveyState(storage?: DeviceStorage): SurveyState {
 
 export type SurveyPrompter = {
   sessionStarted(): void;
-  taskFinished(kind: TaskKind, caseId: string): void;
+  taskFinished(kind: TaskKind, subjectId: string): void;
   current(): SurveyOffer | null;
   answerSeq(score: number): boolean;
   answerSus(answers: readonly number[]): boolean;
@@ -153,7 +153,7 @@ export function createSurveyPrompter(deps: SurveyDeps): SurveyPrompter {
       save({ ...current, sessions: current.sessions + 1 });
       changed();
     },
-    taskFinished(kind, caseId) {
+    taskFinished(kind, subjectId) {
       if (optedOut() || !enabled()) return;
       const current = state();
       const at = deps.now();
@@ -167,7 +167,7 @@ export function createSurveyPrompter(deps: SurveyDeps): SurveyPrompter {
         changed();
         return;
       }
-      seqOffer = { survey: "seq", taskKind: kind, caseId, offeredAt: at };
+      seqOffer = { survey: "seq", taskKind: kind, subjectId, offeredAt: at };
       changed();
     },
     current: currentOffer,
@@ -177,7 +177,7 @@ export function createSurveyPrompter(deps: SurveyDeps): SurveyPrompter {
       if (score < 1 || score > seqPoints) return false;
       deps.sink.track("seq_answered", {
         task_kind: offer.taskKind,
-        case_id: offer.caseId,
+        case_id: offer.subjectId,
         ease_score: score,
       });
       closeSeq(surveyRules.seqPerKindMs);

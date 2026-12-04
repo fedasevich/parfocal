@@ -89,11 +89,11 @@ export function targetFor(screen: WalkScreen, ids: ScenarioIds, options: TargetO
           as,
         },
       });
-    case "case":
+    case "viewer":
       return linkOptions({
         to: "/projects/$projectId/slides/$slideId",
         params: { projectId: ids.researchProject, slideId: ids.slide },
-        search: { task: ids.task, scene: sceneIn("case", scene), as },
+        search: { task: ids.task, scene: sceneIn("viewer", scene), as },
       });
     case "gallery":
       return linkOptions({

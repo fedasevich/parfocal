@@ -24,7 +24,7 @@ const searchScopeValues = searchScopes.map((scope) => scope.value) as [
   ...(typeof searchScopes)[number]["value"][],
 ];
 
-const viewerScenes = [...mockScenes.case, ...mockScenes.layers, ...mockScenes.navigator] as const;
+const viewerScenes = [...mockScenes.viewer, ...mockScenes.layers, ...mockScenes.navigator] as const;
 
 const oldWorkspaces = ["review", "annotate"] as const;
 

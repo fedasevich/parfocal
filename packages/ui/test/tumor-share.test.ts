@@ -8,7 +8,7 @@ import {
   type TumorShareSettings,
   tumorShareCutoffFor,
   tumorShareResultFor,
-  tumorShareResultForCase,
+  tumorShareResultForSlide,
 } from "../src/lib/tumor-share.ts";
 
 const repeat = (count: number, cell: CellEvidence): CellEvidence[] =>
@@ -133,15 +133,15 @@ test("no cells gives no result", () => {
 
 test("the result is hidden for a sentinel node case", () => {
   assert.equal(tumorShareCutoffFor("sentinel-node", settings), null);
-  assert.equal(tumorShareResultForCase("sentinel-node", settings, docThirtyThree()), null);
+  assert.equal(tumorShareResultForSlide("sentinel-node", settings, docThirtyThree()), null);
 });
 
 test("the result is shown for a cellularity case at the lab's cutoff", () => {
   assert.equal(tumorShareCutoffFor("pannuke", settings), 0.2);
-  const result = tumorShareResultForCase("pannuke", settings, docThirtyThree());
+  const result = tumorShareResultForSlide("pannuke", settings, docThirtyThree());
   assert.ok(result);
   assert.equal(result.cutoff, 0.2);
-  const stricter = tumorShareResultForCase(
+  const stricter = tumorShareResultForSlide(
     "pannuke",
     { ...settings, tumor_share_cutoff: 30 },
     docThirtyThree(),
@@ -151,7 +151,7 @@ test("the result is shown for a cellularity case at the lab's cutoff", () => {
 
 test("the lab can switch the result off for a cellularity case or on for sentinel nodes", () => {
   assert.equal(
-    tumorShareResultForCase(
+    tumorShareResultForSlide(
       "pannuke",
       { ...settings, tumor_share_result_pannuke: false },
       docThirtyThree(),
@@ -159,7 +159,7 @@ test("the lab can switch the result off for a cellularity case or on for sentine
     null,
   );
   assert.ok(
-    tumorShareResultForCase(
+    tumorShareResultForSlide(
       "sentinel-node",
       { ...settings, tumor_share_result_sentinel_node: true },
       docThirtyThree(),
@@ -168,5 +168,5 @@ test("the lab can switch the result off for a cellularity case or on for sentine
 });
 
 test("a case with no classes never shows the result", () => {
-  assert.equal(tumorShareResultForCase("none", settings, docThirtyThree()), null);
+  assert.equal(tumorShareResultForSlide("none", settings, docThirtyThree()), null);
 });

@@ -45,7 +45,7 @@ export const isCompareLayout = (value: string): value is CompareLayout =>
 export type PaneSlides = Record<PaneSide, string | undefined>;
 
 export function assignSlides(
-  caseIds: readonly string[],
+  slideIds: readonly string[],
   chosen: Partial<Record<PaneSide, string | null | undefined>>,
   defaults: { left: string; right: string | undefined },
 ): PaneSlides {
@@ -53,7 +53,7 @@ export function assignSlides(
   const right = chosen.right ?? defaults.right;
   const used = new Set([left, right]);
   const spare = (index: number): string | undefined =>
-    caseIds.find((id) => !used.has(id)) ?? caseIds[index % Math.max(caseIds.length, 1)];
+    slideIds.find((id) => !used.has(id)) ?? slideIds[index % Math.max(slideIds.length, 1)];
   const bottomLeft = chosen.bottomLeft ?? spare(2);
   if (bottomLeft !== undefined) used.add(bottomLeft);
   const bottomRight = chosen.bottomRight ?? spare(3);

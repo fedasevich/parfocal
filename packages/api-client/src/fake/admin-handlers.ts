@@ -307,7 +307,7 @@ export const isSafeReturnPath = (value: string) =>
   !value.split("").some((character) => character.charCodeAt(0) < 0x20);
 
 export const defaultReturnPath = () => {
-  const slide = slideOf("P07", signInDeepLink.caseLabel, signInDeepLink.slide);
+  const slide = slideOf("P07", signInDeepLink.folderName, signInDeepLink.slide);
   const task = reviewTasks.find((item) => item.code === signInDeepLink.task);
   return `/projects/${projectByCode("P07").id}/slides/${slide.id}?task=${task?.id ?? ""}`;
 };

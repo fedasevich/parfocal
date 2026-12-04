@@ -50,14 +50,13 @@ export type ScenarioFolder = {
   id: string;
   label: string;
   project: ProjectCode;
-  specimen: string;
   folder: string;
 };
 
 export type ScenarioSlide = {
   id: string;
   project: ProjectCode;
-  caseLabel: string | null;
+  folderName: string | null;
   label: string;
   stain: string;
   state: "ready" | "processing";
@@ -235,37 +234,36 @@ const scenarioFolder = (
   index: number,
   label: string,
   project: ProjectCode,
-  specimen: string,
   folder: string,
-): ScenarioFolder => ({ id: uuid(4, index), label, project, specimen, folder });
+): ScenarioFolder => ({ id: uuid(4, index), label, project, folder });
 
 export const folders: ScenarioFolder[] = [
-  scenarioFolder(1, "S26-04812", "P07", "Sentinel lymph node, left axilla", "Lymph nodes"),
-  scenarioFolder(2, "S26-04769", "P07", "Axillary dissection, 14 nodes", "Lymph nodes"),
-  scenarioFolder(3, "S26-04777", "P07", "Sentinel lymph node, right axilla", "Lymph nodes"),
-  scenarioFolder(4, "S26-04740", "P07", "Lymph node, cervical", "Lymph nodes"),
-  scenarioFolder(5, "S26-04751", "P07", "Sentinel lymph node, left axilla", "Lymph nodes"),
-  scenarioFolder(6, "S26-04820", "P03", "Breast core biopsy, right", "Breast"),
-  scenarioFolder(7, "S26-04728", "P03", "Skin excision, back", "Skin"),
-  scenarioFolder(8, "S26-04733", "P11", "Colon biopsies, 4 sites", "GI"),
-  scenarioFolder(9, "Batch 1", "P03", "Sentinel lymph nodes, left axilla", "Lymph nodes"),
+  scenarioFolder(1, "S26-04812", "P07", "Lymph nodes"),
+  scenarioFolder(2, "S26-04769", "P07", "Lymph nodes"),
+  scenarioFolder(3, "S26-04777", "P07", "Lymph nodes"),
+  scenarioFolder(4, "S26-04740", "P07", "Lymph nodes"),
+  scenarioFolder(5, "S26-04751", "P07", "Lymph nodes"),
+  scenarioFolder(6, "S26-04820", "P03", "Breast"),
+  scenarioFolder(7, "S26-04728", "P03", "Skin"),
+  scenarioFolder(8, "S26-04733", "P11", "GI"),
+  scenarioFolder(9, "Batch 1", "P03", "Lymph nodes"),
 ];
 
 const slide = (
   index: number,
   project: ProjectCode,
-  caseLabel: string | null,
+  folderName: string | null,
   label: string,
   stain: string,
   more: Partial<Pick<ScenarioSlide, "state" | "file" | "sets" | "remote" | "format">> = {},
 ): ScenarioSlide => ({
   id: uuid(5, index),
   project,
-  caseLabel,
+  folderName,
   label,
   stain,
   state: "ready",
-  file: `${caseLabel ? `${caseLabel}_${label}_${stain.replace("&", "")}.svs` : `${label}.tif`}`,
+  file: `${folderName ? `${folderName}_${label}_${stain.replace("&", "")}.svs` : `${label}.tif`}`,
   sets: ["cam"],
   ...more,
 });
@@ -497,7 +495,7 @@ export const objectIds = {
 export const resumePoint = {
   task: "RT-14",
   project: "P07" as ProjectCode,
-  caseLabel: "S26-04812",
+  folderName: "S26-04812",
   slideLabel: "A1",
   object: objectIds.region(4),
   position: 8,
@@ -514,7 +512,7 @@ export function projectByCode(code: ProjectCode): ScenarioProject {
 export function slideOf(project: ProjectCode, folder: string | null, label: string) {
   const found = slides.find(
     (candidate) =>
-      candidate.project === project && candidate.caseLabel === folder && candidate.label === label,
+      candidate.project === project && candidate.folderName === folder && candidate.label === label,
   );
   if (found === undefined) throw new Error(`no scenario slide ${folder ?? ""}/${label}`);
   return found;

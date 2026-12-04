@@ -248,7 +248,7 @@ const toHomeProject = (project: ScenarioProject): HomeProject => {
     .filter((candidate) => candidate.project === project.code)
     .map((candidate) => ({
       id: candidate.id,
-      label: candidate.caseLabel ? `${candidate.caseLabel} ${candidate.label}` : candidate.label,
+      label: candidate.folderName ? `${candidate.folderName} ${candidate.label}` : candidate.label,
     }));
   const { counts } = project;
   return {
@@ -280,7 +280,7 @@ const sampleHomeProject = (): HomeProject => ({
 
 const resumeTarget = (task: ScenarioReviewTask): Home["resume"] => {
   const project = projectByCode(resumePoint.project);
-  const resumeSlide = slideOf(resumePoint.project, resumePoint.caseLabel, resumePoint.slideLabel);
+  const resumeSlide = slideOf(resumePoint.project, resumePoint.folderName, resumePoint.slideLabel);
   return {
     task_id: task.id,
     task_code: task.code,
@@ -288,7 +288,7 @@ const resumeTarget = (task: ScenarioReviewTask): Home["resume"] => {
     project: toProjectRef(project),
     slide_id: resumeSlide.id,
     slide_label: resumeSlide.label,
-    folder_name: resumeSlide.caseLabel,
+    folder_name: resumeSlide.folderName,
     position: resumePoint.position,
     slides_assigned: task.slides,
     object_id: resumePoint.object,
@@ -314,7 +314,7 @@ const storedTarget = (viewer: PersonKey): Home["resume"] => {
     ...derived,
     slide_id: slide.id,
     slide_label: slide.label,
-    folder_name: slide.caseLabel,
+    folder_name: slide.folderName,
     position: same
       ? derived.position
       : slides.filter((candidate) => candidate.project === task.project).indexOf(slide) + 1,

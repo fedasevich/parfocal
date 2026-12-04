@@ -27,7 +27,7 @@ export const builtScreens: ReadonlySet<PrototypeScreen> = new Set<PrototypeScree
   "settings",
   "signin",
   "connectmodel",
-  "case",
+  "viewer",
   "layers",
   "disagree",
   "signoff",

@@ -2,7 +2,7 @@ import { linkOptions } from "@tanstack/react-router";
 import type { SceneOf } from "../scenes.ts";
 import { findingsObjects } from "./viewer-scenes.ts";
 
-const caseScenes: { scene: SceneOf<"case">; label: string; note: string }[] = [
+const viewerScenes: { scene: SceneOf<"viewer">; label: string; note: string }[] = [
   { scene: "objects", label: "Objects tab", note: "A1 at low power, every object in the list" },
   { scene: "open", label: "Objects tab, filtered to open", note: "Only the open objects" },
   { scene: "grid", label: "Cells panel open", note: "T2·C204 with the floating cells panel" },
@@ -56,8 +56,8 @@ export function viewerPrototypeLinks(
 ) {
   const params = { projectId, slideId };
   return [
-    ...caseScenes.map(({ scene, label, note }) => ({
-      key: `case-${scene}`,
+    ...viewerScenes.map(({ scene, label, note }) => ({
+      key: `viewer-${scene}`,
       label: `Full viewer · ${label}`,
       note,
       link: linkOptions({

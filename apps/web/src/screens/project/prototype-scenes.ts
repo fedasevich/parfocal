@@ -47,7 +47,7 @@ export function projectPrototypeLinks(projectId: string) {
       }),
     },
     {
-      key: "newcase-project",
+      key: "new-project",
       label: "New project",
       note: "The New project drawer over the project",
       link: linkOptions({ to: "/projects/new" }),

@@ -113,7 +113,7 @@ export function mapLayout(): MapLayout {
   right("gallery", "done");
   right("done", "next");
 
-  const fullViewer = at("case");
+  const fullViewer = at("viewer");
   const guided = at("guided");
   const joinX = fullViewer.r + grid.gap / 2;
   arrows.push({

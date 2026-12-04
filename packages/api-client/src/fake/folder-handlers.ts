@@ -34,7 +34,7 @@ export const resetSlideEdits = () => {
   renamedFrom.clear();
   for (const [id, label] of movedFrom) {
     const slide = slides.find((item) => item.id === id);
-    if (slide !== undefined) slide.caseLabel = label;
+    if (slide !== undefined) slide.folderName = label;
   }
   movedFrom.clear();
   deletedFolders.clear();
@@ -59,7 +59,7 @@ const nextFreeLabel = (label: string, taken: Set<string>): string => {
 };
 
 const heldBySignedOffTask = (slide: ScenarioSlide) =>
-  slide.project === "P07" && slide.caseLabel === "S26-04812" && slide.label === "A1";
+  slide.project === "P07" && slide.folderName === "S26-04812" && slide.label === "A1";
 
 const projectIdOf = (idOrCode: string) =>
   projects.find((item) => item.id === idOrCode || item.code === idOrCode)?.id ?? idOrCode;
@@ -101,8 +101,8 @@ const slidesOfFolder = (folderId: string): ScenarioSlide[] => {
     overlay !== undefined && found.project === groupedProject && overlay.label !== found.label;
   const inFolder = slides.filter((slide) =>
     borrowed
-      ? slide.caseLabel === overlay.label && slide.project === "P07"
-      : slide.caseLabel === found.label && slide.project === found.project,
+      ? slide.folderName === overlay.label && slide.project === "P07"
+      : slide.folderName === found.label && slide.project === found.project,
   );
   const order = folderOrders.get(folderId) ?? [];
   const rank = (slide: ScenarioSlide) => {
@@ -130,7 +130,7 @@ const folderOfSlide = (slide: ScenarioSlide) =>
   folders.find(
     (item) =>
       !deletedFolders.has(item.id) &&
-      item.label === slide.caseLabel &&
+      item.label === slide.folderName &&
       item.project === slide.project,
   );
 
@@ -181,7 +181,6 @@ export const folderHandlers = (): RequestHandler[] => [
         id: uuid(4, 100 + folders.length),
         label: draft.name,
         project: project.code,
-        specimen: "",
         folder: "",
       };
       folders.push(created);
@@ -239,9 +238,9 @@ export const folderHandlers = (): RequestHandler[] => [
         const previous = folder.label;
         folder.label = nextName;
         for (const slide of slides) {
-          if (slide.project === project.code && slide.caseLabel === previous) {
-            if (!movedFrom.has(slide.id)) movedFrom.set(slide.id, slide.caseLabel);
-            slide.caseLabel = nextName;
+          if (slide.project === project.code && slide.folderName === previous) {
+            if (!movedFrom.has(slide.id)) movedFrom.set(slide.id, slide.folderName);
+            slide.folderName = nextName;
           }
         }
       }
@@ -275,22 +274,22 @@ export const folderHandlers = (): RequestHandler[] => [
       }
       const taken = new Set(
         slides
-          .filter((slide) => slide.project === project.code && slide.caseLabel === null)
+          .filter((slide) => slide.project === project.code && slide.folderName === null)
           .map(editedSlideLabel),
       );
       const direct = inFolder.filter((slide) => !taken.has(editedSlideLabel(slide)));
       const clashing = inFolder.filter((slide) => taken.has(editedSlideLabel(slide)));
       for (const slide of direct) {
-        if (!movedFrom.has(slide.id)) movedFrom.set(slide.id, slide.caseLabel);
-        slide.caseLabel = null;
+        if (!movedFrom.has(slide.id)) movedFrom.set(slide.id, slide.folderName);
+        slide.folderName = null;
         taken.add(editedSlideLabel(slide));
       }
       for (const slide of clashing) {
-        if (!movedFrom.has(slide.id)) movedFrom.set(slide.id, slide.caseLabel);
+        if (!movedFrom.has(slide.id)) movedFrom.set(slide.id, slide.folderName);
         const assigned = nextFreeLabel(editedSlideLabel(slide), taken);
         taken.add(assigned);
         slideEdits.set(slide.id, { ...slideEdits.get(slide.id), label: assigned });
-        slide.caseLabel = null;
+        slide.folderName = null;
       }
       deletedFolders.add(folder.id);
       if (!folderCountsBefore.has(project.code))
@@ -309,7 +308,7 @@ export const folderHandlers = (): RequestHandler[] => [
       const owner = folderOfSlide(slide);
       const siblings = owner
         ? slidesOfFolder(owner.id)
-        : slides.filter((item) => item.project === slide.project && item.caseLabel === null);
+        : slides.filter((item) => item.project === slide.project && item.folderName === null);
       if (
         siblings.some((item) => item.id !== slide.id && toSlideDetail(item).label === change.label)
       )
@@ -340,7 +339,7 @@ export const folderHandlers = (): RequestHandler[] => [
         "A slide moves only to another folder in its own project",
         "folder-outside-project",
       );
-    if (target.label === slide.caseLabel)
+    if (target.label === slide.folderName)
       return problem(400, "The slide is already in this folder", "slide-already-in-folder");
     if (heldBySignedOffTask(slide))
       return problem(
@@ -349,8 +348,8 @@ export const folderHandlers = (): RequestHandler[] => [
         "task-signed-off",
       );
     const from = folderOfSlide(slide);
-    if (!movedFrom.has(slide.id)) movedFrom.set(slide.id, slide.caseLabel);
-    slide.caseLabel = target.label;
+    if (!movedFrom.has(slide.id)) movedFrom.set(slide.id, slide.folderName);
+    slide.folderName = target.label;
     const moved: SlideMoved = {
       slide_id: slide.id,
       from_folder_id: from?.id ?? null,

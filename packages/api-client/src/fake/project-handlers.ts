@@ -138,8 +138,9 @@ export const toProjectOverview = (idOrCode: string): ProjectOverview => {
         name: item.label,
         slide_count: Math.max(
           caseSlideCounts[item.label] ?? 0,
-          slides.filter((slide) => slide.project === project.code && slide.caseLabel === item.label)
-            .length,
+          slides.filter(
+            (slide) => slide.project === project.code && slide.folderName === item.label,
+          ).length,
         ),
       })),
     slide_files: slides
@@ -305,7 +306,7 @@ export const toUploadBatch = (idOrCode: string): UploadBatch => {
       name: slide.name,
       format: slide.format,
       size_gb: slide.sizeGb,
-      folder_name: slide.caseLabel,
+      folder_name: slide.folderName,
       steps: slide.steps,
       steps_done: slide.stepsDone,
       running: slide.running,

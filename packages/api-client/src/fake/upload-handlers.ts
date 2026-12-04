@@ -212,7 +212,6 @@ const apply = (request: SortingRequest): Sorting => {
         id: uuid(4, 100 + folders.length),
         label,
         project: project.code,
-        specimen: "",
         folder: "",
       };
       folders.push(item);

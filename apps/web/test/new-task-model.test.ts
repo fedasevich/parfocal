@@ -62,10 +62,10 @@ const preset = (more: Partial<Preset> = {}): Preset => ({
   ...more,
 });
 
-const slide = (id: string, caseLabel: string | null, sets: string[]) => ({
+const slide = (id: string, folderName: string | null, sets: string[]) => ({
   id,
   name: id,
-  caseLabel,
+  folderName,
   sets,
 });
 
