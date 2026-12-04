@@ -8,7 +8,7 @@
       "code": "P01",
       "number": 1,
       "name": "Contract colon",
-      "colour": 0,
+      "colour": 9,
       "privacy_mode": "de-identified",
       "template": "none",
       "viewer_parts": ["objects", "layers", "decisions", "opinion"],
