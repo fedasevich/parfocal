@@ -87,7 +87,7 @@ def test_each_slide_gets_a_case_from_its_folder_or_name_or_stays_loose(
             "file-name",
         ),
     }
-    assert case_rows(database, lab) == [("S26-04813", "manual")]
+    assert case_rows(database, lab) == [("S26-04813",)]
 
 
 def test_keeping_all_loose_puts_no_slide_in_a_case(api: ApiAs, lab: Lab) -> None:
