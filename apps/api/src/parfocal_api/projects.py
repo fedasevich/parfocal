@@ -18,7 +18,7 @@ from parfocal_api.opinion_questions import DEFAULT_QUESTIONS, publish
 from parfocal_api.permissions import Grant, Permission, require
 from parfocal_api.principals import MemberPrincipal, Principal, database_scope
 from parfocal_api.problems import BadRequestError, ConflictError, ForbiddenError, NotFoundError
-from parfocal_api.project_access import emergency_open, project_grant, require_reading, role_in
+from parfocal_api.project_access import project_grant, require_reading, role_in
 from parfocal_api.realtime import RealtimeClient
 from parfocal_api.security_contact import require_security_contact
 from parfocal_api.tables import (
@@ -225,7 +225,7 @@ async def owned(connection: AsyncConnection, principal: Principal, project_id: u
     role = await role_in(connection, principal, project_id)
     if role is ProjectRole.OWNER:
         return row
-    if role is None and not await emergency_open(connection, principal, project_id):
+    if role is None:
         raise NotFoundError("Project not found")
     raise OwnersOnlyError
 
@@ -449,9 +449,7 @@ async def list_deleted_projects(
     ]
 
 
-@router.get(
-    "/{project_id}", operation_id="getProject", **require(Permission.SEE_SLIDES, emergency=True)
-)
+@router.get("/{project_id}", operation_id="getProject", **require(Permission.SEE_SLIDES))
 async def get_project(
     project_id: uuid.UUID, principal: CurrentPrincipal, connection: TenantConnection
 ) -> Project:

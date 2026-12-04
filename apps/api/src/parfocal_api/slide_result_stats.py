@@ -320,7 +320,7 @@ async def reviewer_agreement(
 @router.get(
     "/slides/{slide_id}/result-stats",
     operation_id="getSlideResultStats",
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def get_slide_result_stats(
     task_id: uuid.UUID,

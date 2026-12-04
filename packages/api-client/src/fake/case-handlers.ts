@@ -10,7 +10,6 @@ import type {
 } from "../generated/api.ts";
 import { cases, projects, type ScenarioSlide, scenarioNow, slides } from "./scenario.ts";
 import { type CaseOverlay, caseOverlays, groupedProject } from "./scenario-case-overlays.ts";
-import { participantRequester } from "./study-participant.ts";
 
 type SlideEdit = Partial<Pick<SlideDetail, "label" | "stain" | "block_id" | "level">>;
 
@@ -115,7 +114,7 @@ export const toCaseDetail = (caseId: string): CaseDetail | null => {
     project_id: project.id,
     label: caseOverlayOf(caseId)?.label ?? found.label,
     source: "manual",
-    requested_by: requesters.get(caseId) ?? participantRequester(found.label),
+    requested_by: requesters.get(caseId) ?? null,
     specimens: specimensOf(caseOverlayOf(caseId)?.label ?? found.label),
     slides: slidesOfCase(caseId).map(toSlideDetail),
   };

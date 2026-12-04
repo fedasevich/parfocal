@@ -934,7 +934,7 @@ async def delete_in(
     return Response(status_code=204)
 
 
-@router.get("", operation_id="listThreads", **require(Permission.SEE_SLIDES, emergency=True))
+@router.get("", operation_id="listThreads", **require(Permission.SEE_SLIDES))
 async def list_threads(
     task_id: uuid.UUID,
     slide_id: uuid.UUID,
@@ -976,9 +976,7 @@ async def create_thread(
     return await start_in(connection, principal, place, draft, http, background)
 
 
-@router.get(
-    "/{thread_id}", operation_id="getThread", **require(Permission.SEE_SLIDES, emergency=True)
-)
+@router.get("/{thread_id}", operation_id="getThread", **require(Permission.SEE_SLIDES))
 async def get_thread(
     task_id: uuid.UUID,
     slide_id: uuid.UUID,
@@ -1077,9 +1075,7 @@ async def delete_thread(
     return await delete_in(connection, principal, place, thread_id, confirm)
 
 
-@slide_router.get(
-    "", operation_id="listThreadsOnSlide", **require(Permission.SEE_SLIDES, emergency=True)
-)
+@slide_router.get("", operation_id="listThreadsOnSlide", **require(Permission.SEE_SLIDES))
 async def list_threads_on_slide(
     project_id: uuid.UUID,
     slide_id: uuid.UUID,
@@ -1133,7 +1129,7 @@ async def create_thread_on_slide(
 @slide_router.get(
     "/{thread_id}",
     operation_id="getThreadOnSlide",
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def get_thread_on_slide(
     project_id: uuid.UUID,

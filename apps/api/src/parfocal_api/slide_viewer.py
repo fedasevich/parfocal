@@ -161,7 +161,7 @@ async def active_run(
 @slide_router.get(
     "/ai-progress",
     operation_id="getSlideAiProgress",
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def get_slide_ai_progress(
     slide_id: uuid.UUID,
@@ -237,7 +237,7 @@ async def counted_annotations(
 @slide_router.get(
     "/annotation-layers",
     operation_id="listAnnotationLayers",
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def list_annotation_layers(
     slide_id: uuid.UUID, principal: CurrentPrincipal, connection: TenantConnection
@@ -307,7 +307,7 @@ def band_accuracy_of(accuracy: dict[ConfidenceBand, float]) -> BandAccuracy:
 @result_set_router.get(
     "/typer",
     operation_id="getResultSetTyper",
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def get_result_set_typer(
     result_set_id: uuid.UUID, principal: CurrentPrincipal, connection: TenantConnection

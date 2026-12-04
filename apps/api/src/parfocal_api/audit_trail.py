@@ -213,7 +213,7 @@ async def filtered(connection: AsyncConnection, filters: AuditFilters) -> Select
 
 
 def exported(event: AuditEvent) -> ExportedEvent:
-    emergency = event.action == AuditAction.PROJECT_EMERGENCY_ACCESS
+    emergency = event.action == "project.emergency-access"
     reason = json.loads(event.details).get("reason") if emergency else None
     return ExportedEvent(**event.model_dump(), emergency=emergency, reason=reason)
 

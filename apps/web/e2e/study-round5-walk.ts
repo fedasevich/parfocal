@@ -1,8 +1,6 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { round5Tasks } from "../src/study/study-model.ts";
 
-export const studyRequester = "Dr. Jana Horáková, surgery";
-
 export type WalkPlaces = {
   code: string;
   reviewSlideLink: (page: Page) => Locator;
@@ -37,14 +35,11 @@ const stageReady = (page: Page) =>
     timeout: 45_000,
   });
 
-async function finish(page: Page, how: "auto" | "done") {
-  if (how === "done") await page.getByRole("button", { name: "I'm done" }).click();
-  else {
-    await expect(page.getByTestId("study-task-done")).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByTestId("study-review-head")).toHaveText("Task complete", {
-      timeout: 15_000,
-    });
-  }
+async function finish(page: Page) {
+  await expect(page.getByTestId("study-task-done")).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByTestId("study-review-head")).toHaveText("Task complete", {
+    timeout: 15_000,
+  });
   await expect(page.getByRole("heading", { name: seqQuestion })).toBeVisible({ timeout: 15_000 });
   await page
     .getByRole("radiogroup", { name: seqQuestion })
@@ -108,23 +103,12 @@ async function stillOnTask(page: Page, ms: number) {
 const steps: ((page: Page, places: WalkPlaces) => Promise<void>)[] = [
   async (page, places) => {
     await places.reviewSlideLink(page).first().click();
-    await finish(page, "auto");
-  },
-  async (page) => {
-    await stageReady(page);
-    await expect(page.getByRole("button", { name: "I'm done" })).toHaveCount(0);
-    await picker(page).click();
-    const popover = page.getByRole("dialog", { name: /^Slides in this case/ });
-    await expect(popover).toContainText("Requested by");
-    await expect(popover).toContainText(studyRequester);
-    await page.keyboard.press("Escape");
-    await expect(page.getByRole("button", { name: "I'm done" })).toBeVisible({ timeout: 15_000 });
-    await finish(page, "done");
+    await finish(page);
   },
   async (page) => {
     await stageReady(page);
     await openPlace(page, "first");
-    await finish(page, "auto");
+    await finish(page);
   },
   async (page) => {
     await stageReady(page);
@@ -132,14 +116,14 @@ const steps: ((page: Page, places: WalkPlaces) => Promise<void>)[] = [
     for (let answered = 1; answered < 4; answered += 1) {
       await answerPlaceCell(page, /Agree/, answered < 3);
     }
-    await finish(page, "auto");
+    await finish(page);
   },
   async (page) => {
     await stageReady(page);
     await expect(objectsPanel(page)).toHaveAttribute("data-retyped-immune", /[1-9]/);
     await stillOnTask(page, 2_000);
     await answerPlaceCell(page, /Immune/, false);
-    await finish(page, "auto");
+    await finish(page);
   },
   async (page) => {
     await stageReady(page);
@@ -157,7 +141,7 @@ const steps: ((page: Page, places: WalkPlaces) => Promise<void>)[] = [
     await expect(page.getByTestId("viewed-peek")).toBeVisible();
     await page.waitForTimeout(1_000);
     await page.keyboard.up("z");
-    await finish(page, "auto");
+    await finish(page);
   },
   async (page, places) => {
     await stageReady(page);
@@ -168,24 +152,24 @@ const steps: ((page: Page, places: WalkPlaces) => Promise<void>)[] = [
       .getByRole("option", { name: places.secondSlide })
       .first()
       .click();
-    await finish(page, "auto");
+    await finish(page);
   },
   async (page) => {
     await stageReady(page);
     await picker(page).click();
     await page.getByRole("button", { name: "Add slides" }).click();
-    await finish(page, "auto");
+    await finish(page);
   },
   async (page) => {
     await stageReady(page);
     await submitInDialog(page);
-    await finish(page, "auto");
+    await finish(page);
   },
   async (page) => {
     const decide = page.getByRole("complementary", { name: "Decide" });
     await page.getByRole("button", { name: /^T\d/ }).first().click();
     await decide.getByRole("button", { name: /Disagree/ }).click();
-    await finish(page, "auto");
+    await finish(page);
   },
   async (page) => {
     const stage = page.getByTestId("slide-stage").first();
@@ -194,7 +178,7 @@ const steps: ((page: Page, places: WalkPlaces) => Promise<void>)[] = [
     await page.keyboard.press("p");
     for (const [x, y] of corners) await page.mouse.click(box.x + x, box.y + y);
     await page.mouse.click(box.x + corners[0][0] + 2, box.y + corners[0][1] + 1);
-    await finish(page, "auto");
+    await finish(page);
   },
 ];
 

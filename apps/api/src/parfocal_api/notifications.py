@@ -38,7 +38,7 @@ from parfocal_common.clients import EmailMessage, EmailSender
 from parfocal_common.db import CURRENT_TENANT, DatabaseScope, scoped_transaction
 
 DIGEST_WINDOWS = {EmailDigest.HOURLY: timedelta(hours=1), EmailDigest.DAILY: timedelta(days=1)}
-MANDATORY = frozenset({NotificationKind.EMERGENCY_ACCESS})
+MANDATORY: frozenset[NotificationKind] = frozenset()
 
 
 @dataclass(frozen=True)

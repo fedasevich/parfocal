@@ -20,8 +20,7 @@ ROLE_DUTIES = {
         "Runs studies. Creates projects and owns them, uploads slides and AI result files, "
         "runs models, sets a project's classes, opinion form and study template, creates "
         "review tasks and invites reviewers, resolves disagreements, signs off and exports "
-        "the evaluation report. Reviews when a task names them. Opens a clinical project "
-        "without a project role only through emergency access"
+        "the evaluation report. Reviews when a task names them"
     ),
     Role.REVIEWER: (
         "Reviews and annotates the slides of their tasks. Gives decisions with reasons and "
@@ -34,7 +33,7 @@ ROLE_DUTIES = {
         "by a study join link, never invited or given admin rights. Never creates or deletes a "
         "project, runs models, invites anyone, opens or asks for another project, offers a "
         "template, reads workspace settings, integrations, the study console, the study results "
-        "or the admin pages, asks for emergency access, makes API tokens, adds a passkey, or "
+        "or the admin pages, makes API tokens, adds a passkey, or "
         "makes or joins another workspace"
     ),
 }
@@ -61,7 +60,6 @@ class Grant(StrEnum):
     ALL = "y"
     ASSIGNED = "o"
     VIEW_ONLY = "r"
-    EMERGENCY = "b"
     NONE = "n"
 
 
@@ -69,7 +67,6 @@ GRANT_NAMES = {
     Grant.ALL: "Yes",
     Grant.ASSIGNED: "In their tasks",
     Grant.VIEW_ONLY: "View only",
-    Grant.EMERGENCY: "Emergency, with reason",
     Grant.NONE: "No",
 }
 
@@ -77,7 +74,6 @@ GRANT_NAMES = {
 class Permission(StrEnum):
     SEE_SLIDES = "see-slides"
     SEE_LABELS = "see-labels"
-    EMERGENCY_ACCESS = "emergency-access"
     EDIT_PROJECTS = "edit-projects"
     PRIVACY_MODE = "privacy-mode"
     UPLOAD_SLIDES = "upload-slides"
@@ -97,7 +93,6 @@ class Permission(StrEnum):
 PERMISSION_NAMES = {
     Permission.SEE_SLIDES: "See projects, cases and slides",
     Permission.SEE_LABELS: "See slide label and macro images, only in clinical projects",
-    Permission.EMERGENCY_ACCESS: "Open a clinical project they are not in",
     Permission.EDIT_PROJECTS: "Create projects and cases, edit their details",
     Permission.PRIVACY_MODE: "Change the privacy mode of a project they own, with a reason",
     Permission.UPLOAD_SLIDES: "Upload slides and AI results, fix unmatched files",
@@ -119,7 +114,6 @@ COLUMNS = (Role.RESEARCHER, Role.REVIEWER, Role.STUDY_PARTICIPANT)
 ROWS = {
     Permission.SEE_SLIDES: "yoy",
     Permission.SEE_LABELS: "yry",
-    Permission.EMERGENCY_ACCESS: "bnn",
     Permission.EDIT_PROJECTS: "yny",
     Permission.PRIVACY_MODE: "nnn",
     Permission.UPLOAD_SLIDES: "yny",
@@ -246,22 +240,15 @@ def in_project(workspace: Grant, permission: Permission, role: ProjectRole | Non
     return narrower(workspace, project)
 
 
-def may_ask_for_emergency_access(principal: object) -> bool:
-    return grant_of(principal, Permission.EMERGENCY_ACCESS) is Grant.EMERGENCY
-
-
 def require(
     permission: Permission,
     *,
     write: bool = False,
-    emergency: bool = False,
     admin: bool = False,
     study_participants: bool = True,
 ) -> dict[str, Any]:
     async def check(principal: CurrentPrincipal) -> Grant:
         grant = grant_of(principal, permission)
-        if grant is Grant.NONE and emergency and may_ask_for_emergency_access(principal):
-            return grant
         if grant is Grant.NONE or ((write or admin) and grant is Grant.VIEW_ONLY):
             raise ForbiddenError
         return grant
@@ -271,8 +258,6 @@ def require(
         extra["x-permission-write"] = True
     if admin:
         extra["x-permission-admin"] = True
-    if emergency:
-        extra["x-permission-emergency"] = True
     dependencies = [Depends(check)]
     if not study_participants:
         extra[NOT_FOR_STUDY_PARTICIPANTS_MARK] = True

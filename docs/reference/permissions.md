@@ -7,9 +7,9 @@ Edit the matrix there, never this page. [ADR 0096](../adr/0096-researcher-and-re
 
 | Key | Role | Responsible for |
 |---|---|---|
-| `researcher` | Researcher | Runs studies. Creates projects and owns them, uploads slides and AI result files, runs models, sets a project's classes, opinion form and study template, creates review tasks and invites reviewers, resolves disagreements, signs off and exports the evaluation report. Reviews when a task names them. Opens a clinical project without a project role only through emergency access |
+| `researcher` | Researcher | Runs studies. Creates projects and owns them, uploads slides and AI result files, runs models, sets a project's classes, opinion form and study template, creates review tasks and invites reviewers, resolves disagreements, signs off and exports the evaluation report. Reviews when a task names them |
 | `reviewer` | Reviewer | Reviews and annotates the slides of their tasks. Gives decisions with reasons and notes, fixes outlines and types, adds missed objects, fills the opinion form and submits each slide. Decides queued objects when a researcher makes them adjudicator. Never uploads, runs models, creates projects or tasks, signs off or holds admin rights |
-| `study-participant` | Study participant | Does the study tasks in the one project prepared for them, as its owner. Seated only by a study join link, never invited or given admin rights. Never creates or deletes a project, runs models, invites anyone, opens or asks for another project, offers a template, reads workspace settings, integrations, the study console, the study results or the admin pages, asks for emergency access, makes API tokens, adds a passkey, or makes or joins another workspace |
+| `study-participant` | Study participant | Does the study tasks in the one project prepared for them, as its owner. Seated only by a study join link, never invited or given admin rights. Never creates or deletes a project, runs models, invites anyone, opens or asks for another project, offers a template, reads workspace settings, integrations, the study console, the study results or the admin pages, makes API tokens, adds a passkey, or makes or joins another workspace |
 
 Platform operators sit outside the matrix and only reach `/api/platform/*`.
 
@@ -47,7 +47,6 @@ An empty cell means no. A researcher with admin rights gets the researcher's col
 |---|---|---|---|---|---|
 | See projects, cases and slides | `see-slides` | Yes | In their tasks | Yes |  |
 | See slide label and macro images, only in clinical projects | `see-labels` | Yes | View only | Yes |  |
-| Open a clinical project they are not in | `emergency-access` | Emergency, with reason |  |  |  |
 | Create projects and cases, edit their details | `edit-projects` | Yes |  | Yes |  |
 | Change the privacy mode of a project they own, with a reason | `privacy-mode` |  |  |  | Yes |
 | Upload slides and AI results, fix unmatched files | `upload-slides` | Yes |  | Yes |  |

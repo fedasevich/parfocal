@@ -519,7 +519,7 @@ async def visible_annotation(
     return found
 
 
-@router.get("", operation_id="listAnnotations", **require(Permission.SEE_SLIDES, emergency=True))
+@router.get("", operation_id="listAnnotations", **require(Permission.SEE_SLIDES))
 async def list_annotations(
     slide_id: uuid.UUID,
     principal: CurrentPrincipal,
@@ -583,7 +583,7 @@ async def create_annotations(
 @router.get(
     "/{annotation_id}",
     operation_id="getAnnotation",
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def get_annotation(
     slide_id: uuid.UUID,
@@ -737,7 +737,7 @@ async def restore_annotation(
 @router.get(
     "/{annotation_id}/history",
     operation_id="listAnnotationHistory",
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def list_annotation_history(
     slide_id: uuid.UUID,

@@ -816,7 +816,7 @@ async def merge_review_objects(
 @router.get(
     "/objects/{object_id}",
     operation_id="resolveReviewObject",
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def resolve_review_object(
     task_id: uuid.UUID,
@@ -870,7 +870,7 @@ async def add_review_object(
 @router.get(
     "/layer",
     operation_id="getReviewedLayer",
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def get_reviewed_layer(
     task_id: uuid.UUID,

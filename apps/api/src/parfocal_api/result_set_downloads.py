@@ -421,7 +421,7 @@ def disposition(download: Download, format: ResultSetDownloadFormat) -> dict[str
             },
         }
     },
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def download_result_set(
     result_set_id: uuid.UUID,

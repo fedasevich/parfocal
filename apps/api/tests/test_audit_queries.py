@@ -17,7 +17,6 @@ from parfocal_api.tables import Role
 
 pytestmark = pytest.mark.db
 
-REASON = "Patient asked the department about this result"
 EVENTS = "/api/tenant/audit-events"
 
 
@@ -49,10 +48,8 @@ def history(api: ApiAs, database: str) -> History:
     project_id = project.json()["id"]
     case = owner.post("/api/cases", json={"project_id": project_id, "label": "S26-1"}).json()
     other = owner.post("/api/cases", json={"project_id": project_id, "label": "S26-2"}).json()
-    granted = api(people["admin"]).post(
-        f"/api/projects/{project_id}/emergency-access", json={"reason": REASON}
-    )
-    assert granted.status_code == 201, granted.text
+    renamed = owner.patch(f"/api/projects/{project_id}", json={"name": "Audit renamed"})
+    assert renamed.status_code == 200, renamed.text
     changed = api(people["admin"]).put(
         f"/api/tenant/members/{people['reviewer'].user_id}/role", json={"role": "researcher"}
     )
@@ -73,6 +70,7 @@ def test_each_filter_narrows_the_trail(api: ApiAs, database: str) -> None:
         "project.created",
         "case.created",
         "case.created",
+        "project.changed",
     ]
     assert actions(api, admin, person=str(past.people["reviewer"].user_id)) == [
         "member.role-changed"
@@ -80,12 +78,12 @@ def test_each_filter_narrows_the_trail(api: ApiAs, database: str) -> None:
     assert actions(api, admin, case_id=past.other_case) == ["case.created"]
     assert actions(api, admin, project_id=past.project) == [
         "project.created",
-        "project.emergency-access",
+        "project.changed",
     ]
     assert actions(api, admin, action="member.role-changed") == ["member.role-changed"]
     assert actions(api, admin, action_prefix="project.") == [
         "project.created",
-        "project.emergency-access",
+        "project.changed",
     ]
     assert actions(api, admin, since=past.started.isoformat()) == actions(api, admin)
     assert actions(api, admin, until=past.started.isoformat()) == []
@@ -138,7 +136,7 @@ def test_a_signed_export_verifies_and_matches_the_chain(api: ApiAs, database: st
     marked = [(e["action"], e["emergency"], e["reason"]) for e in document["events"]]
     assert marked == [
         ("project.created", False, None),
-        ("project.emergency-access", True, REASON),
+        ("project.changed", False, None),
     ]
     assert document["chain_head"]["seq"] == max(by_seq) - 1
     assert actions(api, admin, action="audit.exported") == ["audit.exported"]

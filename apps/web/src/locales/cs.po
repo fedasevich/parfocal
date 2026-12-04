@@ -1345,9 +1345,8 @@ msgstr ""
 
 #. placeholder {0}: item.slide_count
 #. placeholder {1}: item.slide_count === 1 ? "" : "s"
-#. placeholder {2}: item.specimen.toLowerCase()
 #: src/screens/project/slides-tab.tsx
-msgid "{0} slide{1} · {2}"
+msgid "{0} slide{1}"
 msgstr ""
 
 #. placeholder {0}: loose.length
@@ -2735,7 +2734,7 @@ msgid "A call can"
 msgstr ""
 
 #: ../../packages/ui/src/components/new-forms.tsx
-msgid "A case is optional. It groups the slides of one specimen so they are reviewed together. Slides can also stay loose in the project."
+msgid "A case is optional. It groups slides so they are reviewed together. Slides can also stay loose in the project."
 msgstr ""
 
 #: src/annotations/conflict-preview.tsx
@@ -4584,11 +4583,6 @@ msgstr ""
 msgid "Block"
 msgstr ""
 
-#. placeholder {0}: block.name
-#: src/screens/project/case-slides-editor.tsx
-msgid "Block {0}"
-msgstr ""
-
 #. placeholder {0}: index + 1
 #: ../../packages/ui/src/components/report-editor.tsx
 msgid "Block {0} of {count}"
@@ -4604,17 +4598,11 @@ msgstr ""
 msgid "Block catalogue"
 msgstr ""
 
-#. placeholder {0}: index + 1
-#: src/screens/project/case-slides-editor.tsx
-msgid "Block of slide {0}"
-msgstr ""
-
 #: src/study/study-screen.tsx
 msgid "Blocked"
 msgstr ""
 
 #: ../../packages/ui/src/components/report-editor.tsx
-#: ../../packages/ui/src/components/review-popovers.tsx
 msgid "Blocks"
 msgstr ""
 
@@ -4887,7 +4875,6 @@ msgid "Cannot change the category"
 msgstr ""
 
 #: ../../packages/ui/src/components/new-forms.tsx
-#: ../../packages/ui/src/components/review-popovers.tsx
 #: src/screens/my-work/all-slides-tab.tsx
 #: src/screens/project/slide-move-dialog.tsx
 msgid "Case"
@@ -4918,7 +4905,7 @@ msgid "Case {caseLabel} holds {0}{1}."
 msgstr ""
 
 #: src/screens/project/case-slides-editor.tsx
-msgid "Case {caseLabel}. Labels, stains, blocks, levels and the order of the slides."
+msgid "Case {caseLabel}. Labels, stains and the order of the slides."
 msgstr ""
 
 #. placeholder {0}: item.label
@@ -4928,10 +4915,6 @@ msgstr ""
 
 #: src/screens/project/slides-tab.tsx
 msgid "Case <0>{label}</0>"
-msgstr ""
-
-#: ../../packages/ui/src/components/review-popovers.tsx
-msgid "Case details"
 msgstr ""
 
 #: ../../packages/ui/src/components/new-forms.tsx
@@ -9858,7 +9841,6 @@ msgstr ""
 msgid "Let others on this slide see where you point"
 msgstr ""
 
-#: src/screens/project/case-slides-editor.tsx
 #: src/viewer/patch-export-dialog.tsx
 msgid "Level"
 msgstr ""
@@ -9885,11 +9867,6 @@ msgstr ""
 
 #: src/screens/developer/developer-screen.tsx
 msgid "Level of detail"
-msgstr ""
-
-#. placeholder {0}: index + 1
-#: src/screens/project/case-slides-editor.tsx
-msgid "Level of slide {0}"
 msgstr ""
 
 #: ../../packages/ui/src/components/account-menu.tsx
@@ -11225,18 +11202,6 @@ msgstr ""
 msgid "No area visits recorded yet."
 msgstr ""
 
-#: src/screens/project/case-slides-editor.tsx
-msgid "No block"
-msgstr ""
-
-#: ../../packages/ui/src/components/review-popovers.tsx
-msgid "No blocks recorded"
-msgstr ""
-
-#: ../../packages/ui/src/components/review-popovers.tsx
-msgid "No case attached"
-msgstr ""
-
 #: src/measure/measurement-list.tsx
 #: src/screens/dataset/dataset-screen.tsx
 msgid "No class"
@@ -11705,10 +11670,6 @@ msgstr ""
 msgid "Not in a review task"
 msgstr ""
 
-#: ../../packages/ui/src/components/review-popovers.tsx
-msgid "Not known"
-msgstr ""
-
 #: src/screens/upload/files-step.tsx
 #: src/screens/upload/live-wizard.tsx
 msgid "Not matched yet"
@@ -11747,10 +11708,6 @@ msgstr ""
 msgid "Not Parfocal JSON yet"
 msgstr ""
 
-#: ../../packages/ui/src/components/review-popovers.tsx
-msgid "Not part of a task"
-msgstr ""
-
 #: src/screens/upload/live-wizard.tsx
 #: src/screens/upload/upload-page.tsx
 msgid "Not reached yet. Check the files first."
@@ -11777,7 +11734,6 @@ msgstr ""
 msgid "Not reached yet. Use Next."
 msgstr ""
 
-#: ../../packages/ui/src/components/review-popovers.tsx
 #: src/screens/evaluation/report-pages.tsx
 msgid "Not recorded"
 msgstr ""
@@ -13762,7 +13718,6 @@ msgstr ""
 msgid "Progress on this slide and in the whole task"
 msgstr ""
 
-#: ../../packages/ui/src/components/review-popovers.tsx
 #: src/routes/issue-states.tsx
 #: src/screens/admin/api-section.tsx
 #: src/screens/admin/audit.tsx
@@ -14387,12 +14342,6 @@ msgstr ""
 msgid "Request sent"
 msgstr ""
 
-#: ../../packages/ui/src/components/new-forms.tsx
-#: ../../packages/ui/src/components/review-popovers.tsx
-#: src/screens/project/case-slides-editor.tsx
-msgid "Requested by"
-msgstr ""
-
 #: ../../packages/ui/src/components/form-field.tsx
 #: ../../packages/ui/src/components/slide-done-card.tsx
 #: src/screens/new-task/check-step.tsx
@@ -14416,7 +14365,6 @@ msgid "researcher"
 msgstr ""
 
 #: ../../packages/ui/src/components/comment-thread.tsx
-#: ../../packages/ui/src/components/review-popovers.tsx
 #: src/screens/admin/people.tsx
 #: src/screens/admin/role-permissions.tsx
 #: src/screens/onboarding/setup-screen.tsx
@@ -15826,10 +15774,6 @@ msgstr ""
 msgid "Sent to {reviewerCount} on {sentOn}"
 msgstr ""
 
-#: ../../packages/ui/src/components/new-forms.tsx
-msgid "Sentinel lymph node, left"
-msgstr ""
-
 #: src/screens/admin/connect-model.tsx
 #: src/screens/project/settings-tab.tsx
 msgid "Sentinel node"
@@ -16992,11 +16936,6 @@ msgstr ""
 msgid "Specialty"
 msgstr ""
 
-#: ../../packages/ui/src/components/new-forms.tsx
-#: ../../packages/ui/src/components/review-popovers.tsx
-msgid "Specimen"
-msgstr ""
-
 #: ../../packages/ui/src/components/viewer-tools.tsx
 msgid "speed"
 msgstr ""
@@ -17580,7 +17519,6 @@ msgstr ""
 msgid "Target {0} or less"
 msgstr ""
 
-#: ../../packages/ui/src/components/review-popovers.tsx
 #: src/screens/admin/workspace-settings.tsx
 #: src/screens/evaluation/report-pages.tsx
 #: src/screens/my-work/all-slides-tab.tsx
@@ -18023,11 +17961,6 @@ msgstr ""
 
 #: src/screens/project/task-settings-drawer.tsx
 msgid "The change was not saved. Try again."
-msgstr ""
-
-#: ../../packages/ui/src/components/new-forms.tsx
-#: src/screens/project/case-slides-editor.tsx
-msgid "The clinician who sent the case in"
 msgstr ""
 
 #: src/screens/review/object-comments.tsx
@@ -19059,8 +18992,9 @@ msgstr ""
 msgid "This browser could not take a screenshot, so only your text is sent."
 msgstr ""
 
+#. placeholder {0}: round5Tasks.length
 #: src/study/study-screen.tsx
-msgid "This browser holds an older task set, not the 11 round 5 tasks. A participant who starts in this browser gets these tasks."
+msgid "This browser holds an older task set, not the {0} round 5 tasks. A participant who starts in this browser gets these tasks."
 msgstr ""
 
 #: ../../packages/ui/src/components/settings-dialog.tsx

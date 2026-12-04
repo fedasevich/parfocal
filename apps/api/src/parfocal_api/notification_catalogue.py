@@ -166,13 +166,6 @@ CATALOGUE: Mapping[NotificationKind, Entry] = {
         ALL,
         breaks_mute=False,
     ),
-    NotificationKind.EMERGENCY_ACCESS: Entry(
-        TargetKind.PROJECT,
-        "Emergency access to your project",
-        "Someone opened your clinical project with emergency access.",
-        ALL,
-        breaks_mute=True,
-    ),
     NotificationKind.WORKSPACE_ACCESS_ASKED: Entry(
         TargetKind.ACCESS_REQUEST,
         "Someone asked to join your workspace",

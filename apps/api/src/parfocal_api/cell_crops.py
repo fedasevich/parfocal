@@ -26,7 +26,7 @@ class CellCropMissingError(NotFoundError):
     operation_id="getCellCrop",
     response_class=Response,
     responses={200: {"content": {"image/jpeg": {}}}},
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def get_cell_crop(
     slide_id: uuid.UUID,

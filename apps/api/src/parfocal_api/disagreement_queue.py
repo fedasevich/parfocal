@@ -547,7 +547,7 @@ async def queue_task(connection: AsyncConnection, principal: Any, task_id: uuid.
 @router.get(
     "/disagreement-queue",
     operation_id="getDisagreementQueue",
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def get_disagreement_queue(
     task_id: uuid.UUID,

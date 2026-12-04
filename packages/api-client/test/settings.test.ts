@@ -142,7 +142,6 @@ test("lock times, tiers and announcements change on save and come back on reset"
   const policy = await updateSessionPolicy({
     idle_lock_minutes: 30,
     session_hours: 10,
-    emergency_hours: 4,
   });
   assert.equal(policy.status, 200);
   const read = await getSessionPolicy();

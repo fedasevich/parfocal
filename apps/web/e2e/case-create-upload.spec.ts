@@ -84,8 +84,8 @@ for (const target of targets) {
 
     await page.goto(`/projects/${target.project}/cases/new?as=${target.owner}`);
     const drawer = page.getByRole("dialog", { name: "New case" });
+    await expect(drawer.getByRole("textbox")).toHaveCount(1);
     await drawer.getByLabel("Case ID").fill(target.label);
-    await drawer.getByLabel("Specimen").fill("Fake lymph node");
     const response = page.waitForResponse(
       (candidate) =>
         candidate.url().endsWith("/api/cases") && candidate.request().method() === "POST",
@@ -93,7 +93,7 @@ for (const target of targets) {
     await drawer.getByRole("button", { name: "Create case" }).click();
     const caseId = ((await (await response).json()) as { id: string }).id;
     await expect(drawer).toBeHidden();
-    expect(bodies[0]).not.toHaveProperty("patient");
+    expect(bodies[0]).toEqual({ project_id: target.project, label: target.label });
 
     await page.evaluate((viewer) => {
       const url = new URL(window.location.href);

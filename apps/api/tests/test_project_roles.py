@@ -88,15 +88,8 @@ def lists_membership(setup: Setup, role: ProjectRole | None) -> int:
     return 404 if role is None else 200
 
 
-def hidden(setup: Setup) -> int:
-    asks = grant_for(setup.subject.role, Permission.EMERGENCY_ACCESS) is Grant.EMERGENCY
-    return 403 if asks else 404
-
-
 def reads(setup: Setup, role: ProjectRole | None) -> int:
-    if lists(setup, role) == 200:
-        return 200
-    return 404 if role is not None else hidden(setup)
+    return 200 if lists(setup, role) == 200 else 404
 
 
 def sees_labels(setup: Setup, role: ProjectRole | None) -> int:
@@ -111,7 +104,7 @@ def sees_labels(setup: Setup, role: ProjectRole | None) -> int:
 
 
 def member_reads(setup: Setup, role: ProjectRole | None) -> int:
-    return hidden(setup) if role is None else 200
+    return 404 if role is None else 200
 
 
 def owner_changes(setup: Setup, role: ProjectRole | None) -> int:
@@ -136,7 +129,7 @@ def runs_models(setup: Setup, role: ProjectRole | None) -> int:
     if grant_for(setup.subject.role, Permission.RUN_MODELS) is Grant.NONE:
         return 403
     if role is None:
-        return hidden(setup)
+        return 404
     return 201 if effective(setup, role, Permission.RUN_MODELS) is Grant.ALL else 403
 
 
@@ -305,3 +298,16 @@ def test_leaving_the_workspace_leaves_its_projects(database: str, api: ApiAs) ->
         database, f"SELECT count(*) FROM project_members WHERE user_id = '{setup.subject.user_id}'"
     )
     assert rows == [(0,)]
+
+
+def test_a_researcher_and_an_admin_outside_a_project_get_404_on_its_reads(
+    api: ApiAs, database: str
+) -> None:
+    setup = make_setup(api, database, Role.RESEARCHER, None)
+    admin = person(database, setup.tenant_id, "admin", Role.RESEARCHER, admin_rights=True)
+    for outsider in (setup.subject, admin):
+        client = api(outsider)
+        assert client.get(f"/api/projects/{setup.project}").status_code == 404
+        assert client.get(f"/api/cases/{setup.case}").status_code == 404
+        assert client.get(f"/api/projects/{setup.project}/model-runs").status_code == 404
+        assert client.get("/api/cases").json() == []

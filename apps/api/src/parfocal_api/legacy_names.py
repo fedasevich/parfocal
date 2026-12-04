@@ -21,6 +21,7 @@ REMOVED_AUDIT_ACTIONS: tuple[str, ...] = (
     "case.clinical-note-changed",
     "patient.data-exported",
     "patient.erased",
+    "project.emergency-access",
 )
 
 REMOVED_AUDIT_TARGETS: tuple[str, ...] = ("clinical-report", "patient")

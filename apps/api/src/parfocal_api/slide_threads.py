@@ -80,9 +80,7 @@ async def readable_places(
     return places
 
 
-@slide_router.get(
-    "", operation_id="listSlideThreads", **require(Permission.SEE_SLIDES, emergency=True)
-)
+@slide_router.get("", operation_id="listSlideThreads", **require(Permission.SEE_SLIDES))
 async def list_slide_threads(
     slide_id: uuid.UUID, principal: CurrentPrincipal, connection: TenantConnection
 ) -> list[SlideThread]:
@@ -106,7 +104,7 @@ async def project_owners(connection: AsyncConnection, project_id: uuid.UUID) -> 
 @thread_router.get(
     "/comments",
     operation_id="listThreadComments",
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def list_thread_comments(
     thread_id: uuid.UUID, principal: CurrentPrincipal, connection: TenantConnection

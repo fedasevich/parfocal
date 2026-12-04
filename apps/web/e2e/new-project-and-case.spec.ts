@@ -54,19 +54,18 @@ test("a project and a case are created through the fake API", async ({ page }) =
   await page.getByRole("button", { name: "New case" }).click();
   const caseDrawer = page.getByRole("dialog", { name: "New case" });
   await expect(caseDrawer.getByTestId("case-patient")).toHaveCount(0);
+  await expect(caseDrawer.getByLabel("Specimen")).toHaveCount(0);
+  await expect(caseDrawer.getByLabel("Requested by")).toHaveCount(0);
+  await expect(caseDrawer.getByRole("textbox")).toHaveCount(1);
   await caseDrawer.getByLabel("Case ID").fill("S26-90001");
-  await caseDrawer.getByLabel("Specimen").fill("Fake lymph node, left");
   await caseDrawer.getByRole("button", { name: "Create case" }).click();
 
   await expect(caseDrawer).toBeHidden();
   await expect(page.getByTestId("project-page")).toContainText("1 case");
-  await expect(page.getByRole("row", { name: /S26-90001/ })).toContainText(
-    /fake lymph node, left/i,
-  );
+  await expect(page.getByRole("row", { name: /S26-90001/ })).toBeVisible();
   expect(bodies[1]).toEqual({
     project_id: created,
     label: "S26-90001",
-    specimens: [{ letter: "A", type: "Fake lymph node, left" }],
   });
   expect(errors).toEqual([]);
 });
@@ -94,6 +93,6 @@ test("a case in an existing project is created", async ({ page }) => {
   await drawer.getByRole("button", { name: "Create case" }).click();
   await expect(drawer).toBeHidden();
   await expect(page.getByRole("row", { name: /S26-90002/ })).toBeVisible();
-  expect(bodies.at(-1)).toEqual({ project_id: p07, label: "S26-90002", specimens: [] });
+  expect(bodies.at(-1)).toEqual({ project_id: p07, label: "S26-90002" });
   expect(errors).toEqual([]);
 });

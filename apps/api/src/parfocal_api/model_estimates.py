@@ -218,7 +218,7 @@ async def measured_minutes(connection: AsyncConnection, model: CatalogueModel) -
 @router.get(
     "/{project_id}/models/{model_name}/estimates",
     operation_id="estimateModelRun",
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def estimate_model_run(
     project_id: uuid.UUID,

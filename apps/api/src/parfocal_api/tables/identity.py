@@ -25,7 +25,6 @@ from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from parfocal_api.tables.base import (
     ADMIN_RIGHTS_CHECK,
     AVAILABILITY_CHECK,
-    DEFAULT_EMERGENCY_HOURS,
     INVITATION_ROLE_CHECK,
     LOGO_COLOUR_PATTERN,
     LOGO_PATTERN,
@@ -474,17 +473,9 @@ session_policies = Table(
     ),
     Column("idle_lock_minutes", SmallInteger, nullable=False, info=OPERATIONAL),
     Column("session_hours", SmallInteger, nullable=False, info=OPERATIONAL),
-    Column(
-        "emergency_hours",
-        SmallInteger,
-        nullable=False,
-        server_default=str(DEFAULT_EMERGENCY_HOURS),
-        info=OPERATIONAL,
-    ),
     *timestamps(),
     CheckConstraint("idle_lock_minutes BETWEEN 1 AND 240", name="idle_lock_minutes"),
     CheckConstraint("session_hours BETWEEN 1 AND 24", name="session_hours"),
-    CheckConstraint("emergency_hours BETWEEN 1 AND 24", name="emergency_hours"),
 )
 
 sso_connections = Table(

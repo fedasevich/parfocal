@@ -320,8 +320,8 @@ export function StudyScreen() {
             >
               <span className="grow">
                 <Trans>
-                  This browser holds an older task set, not the 11 round 5 tasks. A participant who
-                  starts in this browser gets these tasks.
+                  This browser holds an older task set, not the {round5Tasks.length} round 5 tasks.
+                  A participant who starts in this browser gets these tasks.
                 </Trans>
               </span>
               <Button size="sm" onClick={useRoundFive}>

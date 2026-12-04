@@ -240,7 +240,6 @@ def test_an_admin_sets_the_session_policy(api: ApiAs, browser: Browser) -> None:
         "tenant_id": tenant_id,
         "idle_lock_minutes": 240,
         "session_hours": 12,
-        "emergency_hours": 4,
     }
     change = {"idle_lock_minutes": 30, "session_hours": 8}
     assert api(admin).put("/api/tenant/session-policy", json=change).status_code == 200

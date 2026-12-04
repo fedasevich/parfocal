@@ -182,12 +182,10 @@ export function consoleHandlers(): RequestHandler[] {
       const change = (await request.json()) as SessionPolicyChange;
       sessionPolicy.idleLockMinutes = change.idle_lock_minutes;
       sessionPolicy.sessionHours = change.session_hours;
-      sessionPolicy.emergencyHours = change.emergency_hours ?? sessionPolicy.emergencyHours;
       return HttpResponse.json({
         tenant_id: tenant.id,
         idle_lock_minutes: sessionPolicy.idleLockMinutes,
         session_hours: sessionPolicy.sessionHours,
-        emergency_hours: sessionPolicy.emergencyHours,
       });
     }),
     http.put<{ task: TierTask; tier: TierMapping["tier"] }>(

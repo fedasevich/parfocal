@@ -77,7 +77,7 @@ router = APIRouter(tags=["review-tasks"])
 @router.get(
     "/api/review-tasks/{task_id}/evaluation/preview",
     operation_id="previewTaskEvaluation",
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def preview_task_evaluation(
     task_id: uuid.UUID,

@@ -829,7 +829,7 @@ class ProjectLabModel(BaseModel):
 @project_router.get(
     "/{project_id}/lab-models",
     operation_id="listProjectLabModels",
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def list_project_lab_models(
     project_id: ProjectId, principal: CurrentPrincipal, connection: TenantConnection

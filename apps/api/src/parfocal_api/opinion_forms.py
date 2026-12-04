@@ -67,7 +67,7 @@ async def get_opinion_form_template(connection: TenantConnection) -> list[Questi
 @router.get(
     "/{project_id}/opinion-form",
     operation_id="getOpinionForm",
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def get_opinion_form(
     project_id: uuid.UUID, principal: CurrentPrincipal, connection: TenantConnection
@@ -79,7 +79,7 @@ async def get_opinion_form(
 @router.get(
     "/{project_id}/opinion-form/versions",
     operation_id="listOpinionFormVersions",
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def list_opinion_form_versions(
     project_id: uuid.UUID, principal: CurrentPrincipal, connection: TenantConnection
@@ -96,7 +96,7 @@ async def list_opinion_form_versions(
 @router.get(
     "/{project_id}/opinion-form/versions/{version}",
     operation_id="getOpinionFormVersion",
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def get_opinion_form_version(
     project_id: uuid.UUID, version: int, principal: CurrentPrincipal, connection: TenantConnection

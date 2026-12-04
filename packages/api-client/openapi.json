@@ -3303,8 +3303,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       },
       "patch": {
         "tags": [
@@ -4451,8 +4450,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/projects/{project_id}/slides": {
@@ -4578,8 +4576,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/projects/{project_id}/scope-options": {
@@ -5891,8 +5888,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       },
       "put": {
         "tags": [
@@ -6153,8 +6149,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       },
       "put": {
         "tags": [
@@ -6429,8 +6424,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/projects/{project_id}/opinion-form": {
@@ -6552,8 +6546,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       },
       "put": {
         "tags": [
@@ -6810,8 +6803,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/projects/{project_id}/opinion-form/versions/{version}": {
@@ -6942,8 +6934,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/projects/{project_id}/jobs/{job_id}": {
@@ -7075,8 +7066,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/projects/{project_id}/model-runs/defaults": {
@@ -7198,8 +7188,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/tenant/models": {
@@ -8451,8 +8440,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/projects/{project_id}/model-runs/{run_id}": {
@@ -8584,8 +8572,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/projects/{project_id}/model-runs/{run_id}/cancel": {
@@ -9253,8 +9240,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/projects/{project_id}/models/{model_name}/estimates": {
@@ -9480,8 +9466,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/projects/{project_id}/slides/{slide_id}/tumor-maps": {
@@ -11756,8 +11741,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/projects/{project_id}/model-runs/{run_id}/areas": {
@@ -11900,8 +11884,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/projects/{project_id}/model-runs/{run_id}/tiles/{unit}": {
@@ -12045,8 +12028,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/me/notification-preferences": {
@@ -12628,8 +12610,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/cases": {
@@ -12762,8 +12743,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       },
       "post": {
         "tags": [
@@ -13729,8 +13709,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       },
       "post": {
         "tags": [
@@ -14130,8 +14109,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       },
       "patch": {
         "tags": [
@@ -14685,8 +14663,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/slides/{slide_id}/layer-groups": {
@@ -14808,8 +14785,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       },
       "put": {
         "tags": [
@@ -15072,8 +15048,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       },
       "put": {
         "tags": [
@@ -15357,8 +15332,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       },
       "post": {
         "tags": [
@@ -15768,8 +15742,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/slides/{slide_id}/painted-maps/{painted_map_id}/versions/{version}": {
@@ -15910,8 +15883,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/slides/{slide_id}/painted-maps/{painted_map_id}/versions/{version}/file": {
@@ -16053,8 +16025,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/slides/{slide_id}/result-sets": {
@@ -16311,8 +16282,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/projects/{project_id}/result-sets": {
@@ -16438,8 +16408,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/result-sets/{result_set_id}": {
@@ -16561,8 +16530,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       },
       "delete": {
         "tags": [
@@ -16816,8 +16784,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/result-sets/{result_set_id}/cell-chunks/{chunk}": {
@@ -16950,8 +16917,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/result-sets/{result_set_id}/regions": {
@@ -17149,8 +17115,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/result-sets/{result_set_id}/heatmap": {
@@ -17280,8 +17245,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/result-sets/{result_set_id}/heatmap/grid": {
@@ -17404,8 +17368,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/result-sets/{result_set_id}/download": {
@@ -17549,8 +17512,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/result-formats/parfocal-json/schema": {
@@ -22941,8 +22903,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/review-tasks/{task_id}": {
@@ -23064,8 +23025,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       },
       "patch": {
         "tags": [
@@ -24712,8 +24672,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/review-tasks/{task_id}/slides/{slide_id}/added": {
@@ -25005,8 +24964,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/review-tasks/{task_id}/slides/{slide_id}/shared-layer": {
@@ -25138,8 +25096,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/review-tasks/{task_id}/slides/{slide_id}/shared-layer/objects": {
@@ -26434,8 +26391,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/review-tasks/{task_id}/slides/{slide_id}/shared-layer/ai": {
@@ -26590,8 +26546,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/review-tasks/{task_id}/slides/{slide_id}/shared-layer/imports": {
@@ -26883,8 +26838,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/review-tasks/{task_id}/slides/{slide_id}/check": {
@@ -27615,8 +27569,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/review-tasks/{task_id}/slides/{slide_id}/objects": {
@@ -27748,8 +27701,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/review-tasks/{task_id}/slides/{slide_id}/agreement": {
@@ -27881,8 +27833,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/review-tasks/{task_id}/display": {
@@ -28166,8 +28117,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/review-tasks/{task_id}/slides/{slide_id}/result-stats": {
@@ -28299,8 +28249,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/slides/{slide_id}/ai-progress": {
@@ -28439,8 +28388,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/slides/{slide_id}/high-power-failure": {
@@ -28678,8 +28626,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/result-sets/{result_set_id}/typer": {
@@ -28801,8 +28748,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/review-tasks/{task_id}/disagreement-queue": {
@@ -28924,8 +28870,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/review-tasks/{task_id}/disagreement-queue/{slide_id}/{object_id}": {
@@ -30105,8 +30050,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/slides/{slide_id}/export": {
@@ -30284,8 +30228,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/announcements": {
@@ -34373,8 +34316,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/review-tasks/{task_id}/slides/{slide_id}/submit": {
@@ -35351,8 +35293,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/review-tasks/{task_id}/slides/{slide_id}/decisions/batch": {
@@ -35772,8 +35713,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/review-tasks/{task_id}/slides/{slide_id}/skips/{object_id}": {
@@ -36211,8 +36151,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/review-tasks/{task_id}/my-display": {
@@ -37116,8 +37055,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       },
       "post": {
         "tags": [
@@ -37536,8 +37474,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       },
       "delete": {
         "tags": [
@@ -38425,8 +38362,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       },
       "post": {
         "tags": [
@@ -38845,8 +38781,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       },
       "delete": {
         "tags": [
@@ -39708,8 +39643,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/threads/{thread_id}/comments": {
@@ -39835,8 +39769,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/review-tasks/{task_id}/slides/{slide_id}/opinion": {
@@ -40126,8 +40059,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/review-tasks/{task_id}/slides/{slide_id}/first-read": {
@@ -40407,8 +40339,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/review-tasks/{task_id}/disagreements": {
@@ -40534,8 +40465,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/review-tasks/{task_id}/disagreements/{slide_id}/{object_id}": {
@@ -42452,8 +42382,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/review-tasks/{task_id}/evaluation/exports/{kind}": {
@@ -42602,8 +42531,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/review-tasks/{task_id}/evaluation-report": {
@@ -42725,8 +42653,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/review-tasks/{task_id}/evaluation/preview": {
@@ -42897,8 +42824,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/study-templates/preview": {
@@ -43536,8 +43462,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       },
       "put": {
         "tags": [
@@ -43791,8 +43716,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/review-tasks/{task_id}/patch-exports": {
@@ -43925,8 +43849,7 @@
           }
         },
         "x-permission": "see-slides",
-        "x-permission-write": true,
-        "x-permission-emergency": true
+        "x-permission-write": true
       },
       "get": {
         "tags": [
@@ -44050,8 +43973,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/review-tasks/{task_id}/patch-exports/{job_id}/status": {
@@ -44183,8 +44105,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/review-tasks/{task_id}/patch-exports/{job_id}": {
@@ -44317,8 +44238,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/review-tasks/{task_id}/dataset": {
@@ -44515,8 +44435,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/review-tasks/{task_id}/dataset-versions": {
@@ -44642,8 +44561,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       },
       "post": {
         "tags": [
@@ -44774,8 +44692,7 @@
           }
         },
         "x-permission": "see-slides",
-        "x-permission-write": true,
-        "x-permission-emergency": true
+        "x-permission-write": true
       }
     },
     "/api/review-tasks/{task_id}/dataset-versions/{number}": {
@@ -44907,8 +44824,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/review-tasks/{task_id}/final-layer": {
@@ -45153,8 +45069,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/tenant/ai-corrections": {
@@ -45931,8 +45846,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/review-tasks/{task_id}/sign-off-summary": {
@@ -46054,8 +45968,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/review-tasks/{task_id}/evaluation/links": {
@@ -50221,139 +50134,6 @@
           }
         },
         "x-permission": "edit-projects",
-        "x-permission-write": true
-      }
-    },
-    "/api/projects/{project_id}/emergency-access": {
-      "post": {
-        "tags": [
-          "projects"
-        ],
-        "summary": "Request Emergency Access",
-        "operationId": "requestEmergencyAccess",
-        "parameters": [
-          {
-            "name": "project_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Project Id"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/EmergencyRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/EmergencyGrant"
-                }
-              }
-            }
-          },
-          "400": {
-            "content": {
-              "application/problem+json": {},
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "The request is not valid"
-          },
-          "401": {
-            "content": {
-              "application/problem+json": {},
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "Sign in to continue"
-          },
-          "403": {
-            "content": {
-              "application/problem+json": {},
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "You do not have access to this"
-          },
-          "404": {
-            "content": {
-              "application/problem+json": {},
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "Not found"
-          },
-          "409": {
-            "content": {
-              "application/problem+json": {},
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "This changed since you loaded it"
-          },
-          "429": {
-            "content": {
-              "application/problem+json": {},
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "Too many requests, try again shortly"
-          },
-          "422": {
-            "content": {
-              "application/problem+json": {},
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "The request is not valid"
-          },
-          "500": {
-            "content": {
-              "application/problem+json": {},
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "Something went wrong"
-          }
-        },
-        "x-permission": "emergency-access",
         "x-permission-write": true
       }
     },
@@ -57922,8 +57702,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     },
     "/api/slides/{slide_id}/embeddings": {
@@ -59039,8 +58818,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
-        "x-permission-emergency": true
+        "x-permission": "see-slides"
       }
     }
   },
@@ -64883,38 +64661,6 @@
           "device"
         ],
         "title": "EmbedderWarm"
-      },
-      "EmergencyGrant": {
-        "properties": {
-          "project_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Project Id"
-          },
-          "expires_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Expires At"
-          }
-        },
-        "type": "object",
-        "required": [
-          "project_id",
-          "expires_at"
-        ],
-        "title": "EmergencyGrant"
-      },
-      "EmergencyRequest": {
-        "properties": {
-          "reason": {
-            "$ref": "#/components/schemas/Reason"
-          }
-        },
-        "type": "object",
-        "required": [
-          "reason"
-        ],
-        "title": "EmergencyRequest"
       },
       "EndLabel": {
         "type": "string",
@@ -71922,7 +71668,6 @@
           "upload-refused",
           "disagreements-ready",
           "task-signed-off",
-          "emergency-access",
           "task-due-soon",
           "task-nudged",
           "task-reassigned",
@@ -76158,11 +75903,6 @@
           "names"
         ],
         "title": "ReadInPlaceRequest"
-      },
-      "Reason": {
-        "type": "string",
-        "maxLength": 500,
-        "minLength": 10
       },
       "ReassignWhat": {
         "type": "string",
@@ -81045,13 +80785,6 @@
             "minimum": 1.0,
             "title": "Session Hours"
           },
-          "emergency_hours": {
-            "type": "integer",
-            "maximum": 24.0,
-            "minimum": 1.0,
-            "title": "Emergency Hours",
-            "default": 4
-          },
           "tenant_id": {
             "type": "string",
             "format": "uuid",
@@ -81079,13 +80812,6 @@
             "maximum": 24.0,
             "minimum": 1.0,
             "title": "Session Hours"
-          },
-          "emergency_hours": {
-            "type": "integer",
-            "maximum": 24.0,
-            "minimum": 1.0,
-            "title": "Emergency Hours",
-            "default": 4
           }
         },
         "type": "object",

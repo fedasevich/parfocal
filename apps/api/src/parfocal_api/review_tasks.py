@@ -983,9 +983,7 @@ async def create_review_task(
     return await detail_of(connection, principal, await task_row(connection, task_id), True)
 
 
-@project_router.get(
-    "", operation_id="listReviewTasks", **require(Permission.SEE_SLIDES, emergency=True)
-)
+@project_router.get("", operation_id="listReviewTasks", **require(Permission.SEE_SLIDES))
 async def list_review_tasks(
     project_id: uuid.UUID, principal: CurrentPrincipal, connection: TenantConnection
 ) -> list[ReviewTask]:
@@ -1036,9 +1034,7 @@ async def list_review_tasks(
     return [task_of(row, *counts.get(row.id, (0, 0))) for row in rows]
 
 
-@router.get(
-    "/{task_id}", operation_id="getReviewTask", **require(Permission.SEE_SLIDES, emergency=True)
-)
+@router.get("/{task_id}", operation_id="getReviewTask", **require(Permission.SEE_SLIDES))
 async def get_review_task(
     task_id: uuid.UUID, principal: CurrentPrincipal, connection: TenantConnection
 ) -> ReviewTaskDetail:

@@ -2,7 +2,7 @@ import { permissionMatrix } from "./permission-matrix.generated.ts";
 
 export type PermissionKey = (typeof permissionMatrix)[number]["key"];
 
-export type GrantCode = "y" | "o" | "r" | "b" | "n";
+export type GrantCode = "y" | "o" | "r" | "n";
 
 export type PermissionColumn = "researcher" | "reviewer" | "adminRights";
 

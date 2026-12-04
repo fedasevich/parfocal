@@ -33,7 +33,6 @@ from parfocal_api import (
     disagreement_queue,
     disagreements,
     display,
-    emergency,
     evaluation,
     evaluation_exports,
     evaluation_report,
@@ -395,7 +394,6 @@ def create_app(
     app.include_router(track_record.router)
     app.include_router(case_creation.router)
     app.include_router(case_imports.router)
-    app.include_router(emergency.router)
     app.include_router(availability.me_router)
     app.include_router(team_workload.me_router)
     app.include_router(team_workload.tenant_router)

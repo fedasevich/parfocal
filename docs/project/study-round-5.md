@@ -24,7 +24,7 @@ For the moderator and the thesis. Participants never see them.
 
 | ID | Question | Tasks |
 |---|---|---|
-| RQ5-1 | Can people with no medical training reach a slide that waits for review and its case details in the application, as they did in the round 4 prototype? | open-case, patient-details |
+| RQ5-1 | Can people with no medical training reach a slide that waits for review in the application, as they did in the round 4 prototype? | open-case |
 | RQ5-2 | Do the cell findings built from the least sure place still lead people to the right cells, and can they answer and retype cells without help? | unsure-place, check-cells, change-type |
 | RQ5-3 | Are the whole-slide view, side by side compare and adding scans as easy to find in the application as in round 4? | whole-slide, compare, add-scans |
 | RQ5-4 | Can people finish a review, settle a disagreement and draw an outline, the parts the application added after round 4? | sign-out, queue-decision, annotate-area |
@@ -35,7 +35,7 @@ For the moderator and the thesis. Participants never see them.
 - Formative usability test, moderated, one participant at a time, think aloud. The moderator sits beside the participant, watches and keeps the timed log. The moderator does not hint, explain the interface, defend the design or say where to click.
 - Results are described only: counts, medians, ranges and means. With 3 to 8 people there are no significance tests and no claims beyond these people.
 - No time limit. "I can't find it" shows after 90 s (`giveUpAfterMs` in `apps/web/src/study/study-timing.ts`, 20 s until the owner's walk of 2026-12-02), and the participant picks a reason. The task card can be started 5 s after it shows (`readDelayMs`, the same 5 s as round 4's `READ_DELAY_MS`).
-- Every task the app can check ends by itself. "I'm done" is only on the one task with no check, patient-details, where the participant says the doctor's name aloud, and it shows 10 s after the task starts (`doneAfterMs`).
+- Every round 5 task ends by itself once its automatic check passes. "I'm done" stays available only for custom tasks without an automatic check, showing 10 s after the task starts (`doneAfterMs`).
 - When a task ends, a "Task done" card with a check mark and the task title shows for 2.5 s (`taskDoneMs`) as an overlay over the page the participant was on, with that page blurred behind it, before the SEQ question. With reduced motion it shows without the fade and pop.
 - The study records only in the workspace `cvut-study`. When the moderator or participant is in another workspace, the participant page offers a one-click switch instead of "I agree and start", and the console says that study results live there, with the same switch. The API still reads only the caller's current workspace. The owner's 2026-12-02 walk was saved there, but the console was open in another workspace and did not list it.
 - On the cell slide, the crops in "Cells in your sample" are cut by the `cell-crops` worker job. Preparing a participant wakes the worker after the seeding commits, so the crops are ready within about a minute. Before this, the wake came inside the open transaction, the worker found no job and the crops waited for the hourly run.
@@ -53,7 +53,7 @@ For the moderator and the thesis. Participants never see them.
 The participant page at `/study` opens on a consent screen. Its cards say, word for word:
 
 - "We test the app, not you. If something is hard to find, that is what we want to learn."
-- "11 short tasks. Reach each goal your own way. The moderator watches but does not help."
+- "10 short tasks. Reach each goal your own way. The moderator watches but does not help."
 - "Think aloud. Say what you look for and what you expect to happen."
 - "This tab is recorded. Screen, mouse movements, clicks and key presses. No camera, no microphone."
 - "You stay anonymous. Your code is P-XXXX."
@@ -65,7 +65,7 @@ The participant presses "I agree and start" to give consent. The app makes the c
 Once per study day:
 
 1. Sign the study browser in to `app.parfocal.eu` as the shared study seat account (the lead's call under the moderated default, in ADR 0435 on per-participant study projects). Turn off ad blockers for the site, because they stop the recorder.
-2. Open `/study/console` in a second tab. Its header must say "Round 5 task set, 11 tasks" and list the 11 tasks below. If it warns that the browser holds an older task set, press "Use the round 5 tasks", because a participant who starts in that browser gets the tasks it holds. Keep the console in its own tab. A tab that runs the participant page records only while it shows the participant page or the app, never the console.
+2. Open `/study/console` in a second tab. Its header must say "Round 5 task set, 10 tasks" and list the 10 tasks below. If it warns that the browser holds an older task set, press "Use the round 5 tasks", because a participant who starts in that browser gets the tasks it holds. Keep the console in its own tab. A tab that runs the participant page records only while it shows the participant page or the app, never the console.
 
 Before each participant:
 
@@ -84,7 +84,7 @@ After each participant:
 
 1. On `/study/console`, press "Download results". Rename the file `study-round-1.json` to `YYYY-MM-DD-P-XXXX.json` and keep it outside the repository. The console's round number is its own counter and starts at 1, so the file name says nothing about study round 5.
 2. Remove the project, because the shared seat sees every live study project (ADR 0435, per-participant study projects): `uv run --package parfocal-deploy python -m parfocal_deploy.study remove P-7KQ2`. It is a soft delete, so the rows stay until a full reset.
-3. In the console's Participants table, the participant's row shows their state (in progress, done or dry run) and how many of the 11 tasks are done. Press its "Replay" to watch the session: the participant's own screens with their styles and pointer, one task at a time with "Previous task" and "Next task", and the task's number and goal above the screen. Copy the replay times into the session log while the session is fresh.
+3. In the console's Participants table, the participant's row shows their state (in progress, done or dry run) and how many of the 10 tasks are done. Press its "Replay" to watch the session: the participant's own screens with their styles and pointer, one task at a time with "Previous task" and "Next task", and the task's number and goal above the screen. Copy the replay times into the session log while the session is fresh.
 4. Back up the session to R2. The hourly events run on Modal does it by itself, and `uv run --package parfocal-api python -m parfocal_api.study_backup backup` does it at once, with `APP_ENV`, `DATABASE_URL` and the four `STUDY_BACKUP_*` settings of [Retention](#retention) in the environment. It prints how many objects it wrote and the size of the whole backup.
 
 ## Retention
@@ -95,25 +95,24 @@ After each participant:
 
 ## Tasks
 
-Round 5 has 11 tasks (`round5Tasks` in `apps/web/src/study/study-model.ts`). The backlog line for PILOT-012 (this protocol) says 13, but the code on main and the log entry of EXP-014 (the participant study page) both have 11, and this protocol follows the code. Nine keep a round 4 task id, two are new, and round 4's task 9, upload-problems, has no round 5 task.
+Round 5 has 10 tasks (`round5Tasks` in `apps/web/src/study/study-model.ts`). Eight keep a round 4 task id, two are new, and round 4's task 2 (patient-details, removed in ADAPT-023 after decision 195 on round 5 of the study and the removal of cases) and task 9 (upload-problems) have no round 5 task.
 
-"Goal" is the text the participant reads in the task bar. "Against round 4" says whether that text is the same as round 4's goal in `poc/study/public/study.js`. "Ends by" says how the app closes the task: an automatic check of the page, or the participant pressing "I'm done". Round 4 checked every task automatically, and since the owner's walk of 2026-12-02 round 5 does too, except patient-details, whose success is what the participant claims until the moderator scores it ([Analysis](#analysis)). A check that counts something (answers, retyped cells) counts from the value the page shows when the task starts, so work from an earlier task on the same slide never ends a task.
+"Goal" is the text the participant reads in the task bar. "Against round 4" says whether that text is the same as round 4's goal in `poc/study/public/study.js`. "Ends by" says how the app closes the task: an automatic check of the page, or the participant pressing "I'm done". Round 4 checked every task automatically, and since the owner's walk of 2026-12-02 and the removal of patient-details in ADAPT-023 (case details, specimens, blocks and the requester leave the screens), round 5 checks every task automatically too. A check that counts something (answers, retyped cells) counts from the value the page shows when the task starts, so work from an earlier task on the same slide never ends a task.
 
 | # | Id | Goal as the participant reads it | Round 4 task | Against round 4 | Success rule, scored by the moderator | Ends by |
 |---|---|---|---|---|---|---|
 | 1 | open-case | Find the slide that is waiting for your review in this project and open it. | 1, open-case: "Find the urgent case for the patient Marie Nováková and open it." | Reworded. The application has slides in a project, not a named patient's case | The slide "Study review 1" of the review task is open | Automatic, the address is that slide |
-| 2 | patient-details | Open the case information and find the name of the doctor who sent this case in. | 2, patient-details | Same text | The case information is open and the participant says the sending doctor's name aloud. The moderator compares it with the screen | I'm done |
-| 3 | unsure-place | The AI is unsure about some cells on this slide. Go to the place where it is the least sure. | 3, unsure-place | Same text | The place listed first under "Where the AI is unsure" in the Objects tab is open, or one of its cells is selected. The list groups the sampled cells into places by their real positions and lists the place with the lowest mean AI score first | Automatic, the least sure place is open or one of its cells is selected |
-| 4 | check-cells | The AI was unsure about some of the cells in this place. Give your answer for at least 4 of them. Any answer is fine. | 4, check-cells | Same text | At least 4 unsure cells have an answer | Automatic, 4 more cells have an answer than when the task started. Until 2026-12-02 it was "I'm done", which is why the owner's answers seemed not to count |
-| 5 | change-type | Find a cell the AI calls a tumor cell that you think is an immune cell. Change its type to immune. | 5, change-type: "Look at the selected cell. It is an immune cell, not a tumor cell. Change its type to immune." | Reworded. Round 4 preselected the cell, round 5 asks the participant to find one | A cell's type is set to immune during this task | Automatic, one more cell is retyped to immune than when the task started. Until 2026-12-02 it counted every immune cell on the slide, so an immune answer in task 4 ended task 5 at its start |
-| 6 | whole-slide | Quickly bring up a view of the entire tissue scan, then get back to the close-up you were looking at. | 6, whole-slide | Same text | The whole slide was visible, then the participant is back at the close-up. Round 4 also required at least 1 s of peek, which the app does not measure | Automatic. The task opens zoomed in on the first AI region with the whole slide map always shown. Holding Z, the map, the Whole slide button or a zoom out to about the whole slide counts as the peek, and the task ends once the peek is closed and the camera is back within half a view of the close-up at about the same zoom. Until 2026-12-02 it was "I'm done" and opened fitted to the whole slide |
-| 7 | compare | This case has a second slide. Show it next to the slide you are reading. | 7, compare: "This case has a second H&E slide, A2. Show it next to the slide you are reading." | Reworded. Round 5 does not name the slide | The case's second slide is shown beside the first. The app's check passes on any second slide, so the moderator checks which one | Automatic, the address has `with=` |
-| 8 | add-scans | New scans for this patient have just arrived on your computer. Start adding them to this case. | 8, add-scans | Same text | The upload page is open | Automatic, the address is the upload page |
-| 9 | sign-out | You have finished reviewing this slide. Submit your review. | 10, sign-out: "You have finished reviewing this case. Sign it out." | Reworded. The application submits a slide review instead of signing out a case | The review of the slide is submitted | Automatic, the review is submitted. The task opens "Study review 2", whose regions the seed answers for the participant, so there is something to submit. Until 2026-12-02 it opened the unfinished "Study review 1" and ended by "I'm done" |
-| 10 | queue-decision | Two reviewers disagree about some slides. Open the first one and give your decision. | none | New | The first slide in the disagreement queue is open and a decision is recorded on one of its disagreements | Automatic, a disagreement on "Study queue 1" is resolved |
-| 11 | annotate-area | Tumor shows on this slide as dark purple patches where the cells are packed tightly together. Draw a closed line all the way around one such patch, ending where you started, and make sure it is saved. | none | New | A closed outline is saved on the annotate slide. Participants are not specialists, so any area counts, and the moderator notes whether it sits on tissue | Automatic, a closed outline is on the slide and nothing is left to save. Until 2026-12-02 the goal read "Draw an outline around one area of tumor on this slide and save it.", which the owner found unclear, and it ended by "I'm done" |
+| 2 | unsure-place | The AI is unsure about some cells on this slide. Go to the place where it is the least sure. | 3, unsure-place | Same text | The place listed first under "Where the AI is unsure" in the Objects tab is open, or one of its cells is selected. The list groups the sampled cells into places by their real positions and lists the place with the lowest mean AI score first | Automatic, the least sure place is open or one of its cells is selected |
+| 3 | check-cells | The AI was unsure about some of the cells in this place. Give your answer for at least 4 of them. Any answer is fine. | 4, check-cells | Same text | At least 4 unsure cells have an answer | Automatic, 4 more cells have an answer than when the task started. Until 2026-12-02 it was "I'm done", which is why the owner's answers seemed not to count |
+| 4 | change-type | Find a cell the AI calls a tumor cell that you think is an immune cell. Change its type to immune. | 5, change-type: "Look at the selected cell. It is an immune cell, not a tumor cell. Change its type to immune." | Reworded. Round 4 preselected the cell, round 5 asks the participant to find one | A cell's type is set to immune during this task | Automatic, one more cell is retyped to immune than when the task started. Until 2026-12-02 it counted every immune cell on the slide, so an immune answer in task 3 ended task 4 at its start |
+| 5 | whole-slide | Quickly bring up a view of the entire tissue scan, then get back to the close-up you were looking at. | 6, whole-slide | Same text | The whole slide was visible, then the participant is back at the close-up. Round 4 also required at least 1 s of peek, which the app does not measure | Automatic. The task opens zoomed in on the first AI region with the whole slide map always shown. Holding Z, the map, the Whole slide button or a zoom out to about the whole slide counts as the peek, and the task ends once the peek is closed and the camera is back within half a view of the close-up at about the same zoom. Until 2026-12-02 it was "I'm done" and opened fitted to the whole slide |
+| 6 | compare | This case has a second slide. Show it next to the slide you are reading. | 7, compare: "This case has a second H&E slide, A2. Show it next to the slide you are reading." | Reworded. Round 5 does not name the slide | The case's second slide is shown beside the first. The app's check passes on any second slide, so the moderator checks which one | Automatic, the address has `with=` |
+| 7 | add-scans | New scans for this patient have just arrived on your computer. Start adding them to this case. | 8, add-scans | Same text | The upload page is open | Automatic, the address is the upload page |
+| 8 | sign-out | You have finished reviewing this slide. Submit your review. | 10, sign-out: "You have finished reviewing this case. Sign it out." | Reworded. The application submits a slide review instead of signing out a case | The review of the slide is submitted | Automatic, the review is submitted. The task opens "Study review 2", whose regions the seed answers for the participant, so there is something to submit. Until 2026-12-02 it opened the unfinished "Study review 1" and ended by "I'm done" |
+| 9 | queue-decision | Two reviewers disagree about some slides. Open the first one and give your decision. | none | New | The first slide in the disagreement queue is open and a decision is recorded on one of its disagreements | Automatic, a disagreement on "Study queue 1" is resolved |
+| 10 | annotate-area | Tumor shows on this slide as dark purple patches where the cells are packed tightly together. Draw a closed line all the way around one such patch, ending where you started, and make sure it is saved. | none | New | A closed outline is saved on the annotate slide. Participants are not specialists, so any area counts, and the moderator notes whether it sits on tissue | Automatic, a closed outline is on the slide and nothing is left to save. Until 2026-12-02 the goal read "Draw an outline around one area of tumor on this slide and save it.", which the owner found unclear, and it ended by "I'm done" |
 
-Round 4's task 9, upload-problems ("Some of the files you are uploading have a problem. Deal with every file that needs your attention."), has no round 5 task, so the per-task comparison shows it with round 4's figures only.
+Round 4's task 2, patient-details, and task 9, upload-problems ("Some of the files you are uploading have a problem. Deal with every file that needs your attention."), have no round 5 task, so the per-task comparison shows them with round 4's figures only.
 
 ## Metrics
 
@@ -189,7 +188,7 @@ Say this, and nothing else about the application.
 2. During tasks, only non-leading prompts: "What are you looking for now?", "What do you expect to happen?", "What would you try?" If asked "where is X?", answer "What would you try?"
 3. When the participant goes quiet for a while: "What are you thinking?"
 4. Do not end a task yourself. The participant decides when to press "I'm done" or "I can't find it". There is no moderator cut-off for a task without progress (decision 177, option B, 2026-11-25).
-5. After task 11, before the last questions: go through the log lines marked `ASK`, in order, and ask open questions about them ("At this moment you stopped. What were you looking for?"). Write the answers word for word.
+5. After task 10, before the last questions: go through the log lines marked `ASK`, in order, and ask open questions about them ("At this moment you stopped. What were you looking for?"). Write the answers word for word.
 6. After the last questions: "Thank you, that is all." Ask nothing more.
 
 ## Timed log template
@@ -240,7 +239,6 @@ Types: start, end, action, hesitation, wrong turn, back, workaround, stuck, aske
 | SEQ | |
 | Liked / Disliked / Recommends | as typed, or - |
 
-patient-details only: the doctor's name said aloud, correct or wrong.
 change-type only: the type chosen.
 compare only: which slide was shown beside.
 
@@ -259,10 +257,9 @@ compare only: which slide was shown beside.
 
 Before the first real participant, run the whole session once with someone who will not be a participant, on the deployed app, with the same browser and the same steps.
 
-- Seed a code, run all 11 tasks, the questions and the download, then remove the project.
+- Seed a code, run all 10 tasks, the questions and the download, then remove the project.
 - Check every start link opens, every automatic check fires, the guard blocks only wrong turns, and the replay plays.
 - Check that each automatic ending fires on the deployed app, chiefly that unsure-place lists places for the 12 sampled cells, that whole-slide opens zoomed in on a region, and that "Study review 2" opens with every region answered.
-- Check that the case information of "Study review 1" names a doctor who sent the case in. The participant seed (`workers/ingest/src/parfocal_ingest/study_seed.py`) does not mention one, so if the screen has none, patient-details cannot succeed and must change before the first session.
 - Time the seed on the deployed app and record it in the seed time result.
 - Time the whole session. TODO: write the measured length here after the pilot.
 - Write down the pilot code. Its session is excluded from the analysis with `--exclude`, like any dry run.
@@ -273,7 +270,7 @@ Before the first real participant, run the whole session once with someone who w
 Decision 176 chose remote and moderated. Before the call, the moderator opens `/study/console` in the study workspace, types or leaves empty the code, presses "Make a join link" and sends the link. It works once, for one day, and signs the participant into a seat of their own on their project with no account (EXP-020, a prepared participant joins by one link). The console's Participants table shows whether the link was opened and how many tasks are done. If the owner answers "remote" in decisions.md:
 
 - Each participant needs their own seat on their project, which the join link gives, because a shared seat would let one participant see another's project.
-- With a moderator on the call, the consent cards, the think-aloud, the timed log and the `ASK` questions stay. Only an unmoderated round would drop them and score the one "I'm done" task from the replay.
+- With a moderator on the call, the consent cards, the think-aloud, the timed log and the `ASK` questions stay. Only an unmoderated round would drop them.
 - The setup steps move before the link is sent, and the export is taken from the server results of EXP-015 (study sessions reach the server) instead of one browser's console.
 - Everything else stays: tasks, questionnaires, metrics and the analysis.
 

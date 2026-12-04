@@ -179,7 +179,7 @@ async def submit_first_read(
     return first_read_of(me, recorded_at, snapshot)
 
 
-@router.get("", operation_id="getFirstRead", **require(Permission.SEE_SLIDES, emergency=True))
+@router.get("", operation_id="getFirstRead", **require(Permission.SEE_SLIDES))
 async def get_first_read(
     task_id: uuid.UUID,
     slide_id: uuid.UUID,

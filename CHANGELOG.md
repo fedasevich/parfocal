@@ -2,6 +2,24 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.100.0 (2026-12-04)
+
+### Features
+
+- ADAPT-023: Remove case details, specimens, blocks and requester from screens
+
+### Docs
+
+- PILOT-010: Log the v0.99.0 deploy
+- ADAPT-023: Log the owner's request to finish the remaining tasks
+- ADAPT-021: Log the owner's request to run independent tasks in parallel
+- ADAPT-023: Log after merge
+
+### Other
+
+- ADAPT-023: Checkpoint, study task removal, specs, catalogs and UI baselines left
+- ADAPT-023: Checkpoint, browser specs, i18n catalogs and UI baselines left
+
 ## v0.99.0 (2026-12-03)
 
 ### Features

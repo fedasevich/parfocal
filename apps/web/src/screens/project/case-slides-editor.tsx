@@ -1,9 +1,8 @@
-import { Trans, useLingui } from "@lingui/react/macro";
+import { useLingui } from "@lingui/react/macro";
 import {
   type CaseDetail,
   changeSlideDetails,
   reorderCaseSlides,
-  setCaseRequestedBy,
   useGetCase,
 } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
@@ -15,19 +14,13 @@ import { useState } from "react";
 import { okData } from "../placeholder.tsx";
 import { failureText } from "./new-forms-model.ts";
 import {
-  blockChoices,
   draftOf,
   moveSlide,
   orderChanged,
-  REQUESTED_BY_MAX,
-  requesterChange,
   type SlideDraft,
   slideChange,
   slideErrors,
 } from "./slide-edits.ts";
-
-const fieldClass =
-  "h-7 w-full min-w-0 rounded-ctl border border-line-strong bg-surf-field px-2 text-body-sm text-fg";
 
 export function CaseSlidesEditor({
   caseId,
@@ -57,11 +50,9 @@ function EditorBody({
 
   const queryClient = useQueryClient();
   const [drafts, setDrafts] = useState<SlideDraft[]>(() => detail.slides.map(draftOf));
-  const [requestedBy, setRequestedBy] = useState(detail.requested_by ?? "");
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | undefined>();
-  const blocks = blockChoices(detail.specimens);
   const blockers = drafts.flatMap((draft) =>
     slideErrors(draft, drafts).map((text, index) => ({
       id: `${draft.id}-${index}`,
@@ -84,8 +75,6 @@ function EditorBody({
       }
       if (orderChanged(detail.slides, drafts))
         await reorderCaseSlides(detail.id, { slide_ids: drafts.map((draft) => draft.id) });
-      const changedRequester = requesterChange(detail.requested_by, requestedBy);
-      if (changedRequester) await setCaseRequestedBy(detail.id, changedRequester);
       await queryClient.invalidateQueries();
       onClose();
     } catch (error) {
@@ -101,7 +90,7 @@ function EditorBody({
         if (!next) onClose();
       }}
       title={t`Edit slides`}
-      subtitle={t`Case ${caseLabel}. Labels, stains, blocks, levels and the order of the slides.`}
+      subtitle={t`Case ${caseLabel}. Labels, stains and the order of the slides.`}
       width={560}
       hint={failure ?? t`Every change is kept in the audit log.`}
       primaryLabel={t`Save slides`}
@@ -115,7 +104,7 @@ function EditorBody({
           <li
             key={draft.id}
             data-testid="slide-edit-row"
-            className="grid grid-cols-[auto_minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,0.9fr)_minmax(0,0.6fr)] items-center gap-2"
+            className="grid grid-cols-[auto_minmax(0,1.3fr)_minmax(0,1fr)] items-center gap-2"
           >
             <span className="flex gap-0.5">
               <Button
@@ -151,45 +140,9 @@ function EditorBody({
               className="h-7 text-body-sm"
               onChange={(event) => edit(draft.id, { stain: event.target.value })}
             />
-            <select
-              aria-label={t`Block of slide ${index + 1}`}
-              value={draft.blockId ?? ""}
-              className={fieldClass}
-              onChange={(event) => edit(draft.id, { blockId: event.target.value || null })}
-            >
-              <option value="">
-                <Trans>No block</Trans>
-              </option>
-              {blocks.map((block) => (
-                <option key={block.id} value={block.id}>
-                  <Trans>Block {block.name}</Trans>
-                </option>
-              ))}
-            </select>
-            <Input
-              aria-label={t`Level of slide ${index + 1}`}
-              value={draft.level}
-              inputMode="numeric"
-              placeholder={t`Level`}
-              className="h-7 text-body-sm"
-              onChange={(event) => edit(draft.id, { level: event.target.value })}
-            />
           </li>
         ))}
       </ol>
-      <div className="mt-3 grid gap-1 text-body-sm text-fg">
-        <label htmlFor="case-requested-by">
-          <Trans>Requested by</Trans>
-        </label>
-        <Input
-          id="case-requested-by"
-          value={requestedBy}
-          maxLength={REQUESTED_BY_MAX}
-          placeholder={t`The clinician who sent the case in`}
-          className="h-7 text-body-sm"
-          onChange={(event) => setRequestedBy(event.target.value)}
-        />
-      </div>
     </SmallModal>
   );
 }

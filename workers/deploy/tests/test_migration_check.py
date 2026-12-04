@@ -15,6 +15,7 @@ from parfocal_deploy.tools import REPOSITORY
 APPROVED_DESTRUCTIVE_REVISIONS = {
     "0167": "ADR 0450, cases become plain folders and everything clinical is removed",
     "0169": "ADR 0450, cases become plain folders and everything clinical is removed",
+    "0170": "ADR 0450, cases become plain folders and everything clinical is removed",
 }
 
 HEADER = 'revision: str = "{revision}"\ndown_revision: str | None = {down}\n\n\n'

@@ -291,7 +291,7 @@ async def mark(
 @router.get(
     "/check-status",
     operation_id="getAnnotateSlideStatus",
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def get_annotate_slide_status(
     task_id: uuid.UUID,

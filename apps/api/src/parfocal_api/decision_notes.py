@@ -176,7 +176,7 @@ async def tell_mentioned_on_slide(connection: AsyncConnection, place: Any) -> in
     return told
 
 
-@router.get("", operation_id="listDecisionNotes", **require(Permission.SEE_SLIDES, emergency=True))
+@router.get("", operation_id="listDecisionNotes", **require(Permission.SEE_SLIDES))
 async def list_decision_notes(
     task_id: uuid.UUID,
     slide_id: uuid.UUID,

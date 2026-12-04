@@ -18,8 +18,8 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 
 from parfocal_api.tables.base import one_of, timestamps
-from parfocal_api.tables.cases import PrivacyMode, owned_ids
-from parfocal_common.data_classes import OPERATIONAL, PERSONAL, PHI
+from parfocal_api.tables.cases import owned_ids
+from parfocal_common.data_classes import OPERATIONAL, PERSONAL
 from parfocal_common.db import metadata
 
 
@@ -39,7 +39,6 @@ class NotificationKind(StrEnum):
     UPLOAD_REFUSED = "upload-refused"
     DISAGREEMENTS_READY = "disagreements-ready"
     TASK_SIGNED_OFF = "task-signed-off"
-    EMERGENCY_ACCESS = "emergency-access"
     TASK_DUE_SOON = "task-due-soon"
     TASK_NUDGED = "task-nudged"
     TASK_REASSIGNED = "task-reassigned"
@@ -256,46 +255,4 @@ workspace_access_requests = Table(
         unique=True,
         postgresql_where=text("status = 'pending'"),
     ),
-)
-
-
-emergency_grants = Table(
-    "emergency_grants",
-    metadata,
-    Column(
-        "id",
-        Uuid[uuid.UUID](),
-        primary_key=True,
-        server_default=text("gen_random_uuid()"),
-        info=OPERATIONAL,
-    ),
-    Column("tenant_id", Uuid[uuid.UUID](), nullable=False, index=True, info=OPERATIONAL),
-    Column("user_id", Uuid[uuid.UUID](), nullable=False, info=PERSONAL),
-    Column("project_id", Uuid[uuid.UUID](), nullable=False, info=OPERATIONAL),
-    Column(
-        "privacy_mode",
-        String(20),
-        nullable=False,
-        server_default=PrivacyMode.CLINICAL.value,
-        info=OPERATIONAL,
-    ),
-    Column("reason", String(500), nullable=False, info=PHI),
-    Column(
-        "granted_at",
-        DateTime(timezone=True),
-        nullable=False,
-        server_default=func.now(),
-        info=OPERATIONAL,
-    ),
-    Column("expires_at", DateTime(timezone=True), nullable=False, info=OPERATIONAL),
-    ForeignKeyConstraint(["project_id", "tenant_id"], ["projects.id", "projects.tenant_id"]),
-    ForeignKeyConstraint(
-        ["project_id", "privacy_mode", "tenant_id"],
-        ["projects.id", "projects.privacy_mode", "projects.tenant_id"],
-    ),
-    ForeignKeyConstraint(
-        ["tenant_id", "user_id"], ["memberships.tenant_id", "memberships.user_id"]
-    ),
-    Index("ix_emergency_grants_user_id_project_id", "user_id", "project_id"),
-    CheckConstraint("privacy_mode = 'clinical'", name="clinical_only"),
 )

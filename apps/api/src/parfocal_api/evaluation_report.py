@@ -197,7 +197,7 @@ async def opinion_question_of(connection: AsyncConnection, task: Any) -> str:
 @router.get(
     "/api/review-tasks/{task_id}/evaluation-report",
     operation_id="getEvaluationReport",
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def get_evaluation_report(
     task_id: uuid.UUID,

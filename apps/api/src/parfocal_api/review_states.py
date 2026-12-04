@@ -558,9 +558,7 @@ async def announce_submitted(connection: AsyncConnection, task: Any, slide_id: u
         )
 
 
-@router.get(
-    "/states", operation_id="getReviewTaskStates", **require(Permission.SEE_SLIDES, emergency=True)
-)
+@router.get("/states", operation_id="getReviewTaskStates", **require(Permission.SEE_SLIDES))
 async def get_review_task_states(
     task_id: uuid.UUID, principal: CurrentPrincipal, connection: TenantConnection
 ) -> TaskStates:

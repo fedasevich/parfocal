@@ -637,7 +637,7 @@ def task_pdf(principal: Principal, task: Any, report: RenderedReport, version: V
     "/{kind}",
     operation_id="exportTaskEvaluation",
     response_class=Response,
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def export_task_evaluation(
     task_id: uuid.UUID,

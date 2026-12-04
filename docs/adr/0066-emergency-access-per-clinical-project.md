@@ -1,7 +1,7 @@
 # 0066. Emergency access opens one clinical project for a set time, for researchers and admins outside it
 
 - Date: 2026-10-17
-- Status: Accepted
+- Status: Superseded by 0450
 - Deciders: Yurii Fedas
 - Backlog: ADAPT-010 (emergency access for clinical projects), supersedes [ADR 0047](0047-emergency-access-with-a-reason.md) for IAM-017 (emergency access with a reason), touches NOTIF-001 (notification service) and SEC-024 (audit queries)
 

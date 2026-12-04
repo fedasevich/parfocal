@@ -600,9 +600,7 @@ async def stored_seeds(
     return {slide_id: seeds[slide_id] for slide_id in slide_ids if slide_id in seeds}
 
 
-@router.get(
-    "/order", operation_id="getReviewOrder", **require(Permission.SEE_SLIDES, emergency=True)
-)
+@router.get("/order", operation_id="getReviewOrder", **require(Permission.SEE_SLIDES))
 async def get_review_order(
     task_id: uuid.UUID,
     slide_id: uuid.UUID,

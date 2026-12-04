@@ -46,7 +46,6 @@ def test_every_kind_declares_whether_it_breaks_through_a_mute() -> None:
         NotificationKind.TASK_DUE_SOON,
         NotificationKind.TASK_NUDGED,
         NotificationKind.TASK_REASSIGNED,
-        NotificationKind.EMERGENCY_ACCESS,
         NotificationKind.ADJUDICATION_REQUESTED,
     } == BREAKS_MUTES
 
@@ -109,7 +108,7 @@ def test_each_target_resolves_for_its_recipient(api: ApiAs, database: str) -> No
         ),
         ("owner", NotificationKind.MODEL_RUN_PAUSED, job, None, {"kind": "job"}),
         ("owner", NotificationKind.UPLOAD_DONE, job, None, {"kind": "job"}),
-        ("owner", NotificationKind.EMERGENCY_ACCESS, s.project, None, {"kind": "project"}),
+        ("owner", NotificationKind.PROJECT_ACCESS_ASKED, s.project, None, {"kind": "project"}),
     ]
     for who, kind, about, payload, expected in cases:
         found = target(api, s, who, notification(database, s, who, kind, about, payload))
@@ -134,7 +133,7 @@ def test_a_target_is_refused_to_others_and_when_it_is_out_of_reach(
     assert (hidden.status_code, hidden.json()["kind"]) == (200, "task")
     loose = notification(database, s, "third", NotificationKind.RESULT_SET_ADDED, s.slides[0])
     assert target(api, s, "third", loose).json()["code"] == "target-gone"
-    gone = notification(database, s, "owner", NotificationKind.EMERGENCY_ACCESS, uuid.uuid4())
+    gone = notification(database, s, "owner", NotificationKind.PROJECT_ACCESS_ASKED, uuid.uuid4())
     assert target(api, s, "owner", gone).json()["code"] == "target-gone"
     thread = notification(database, s, "first", NotificationKind.MENTION, uuid.uuid4())
     missing = target(api, s, "first", thread)

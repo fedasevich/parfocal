@@ -201,7 +201,7 @@ async def list_taxonomy_templates(connection: TenantConnection) -> list[Template
 @router.get(
     "/{project_id}/classes",
     operation_id="listProjectClasses",
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def list_project_classes(
     project_id: uuid.UUID, principal: CurrentPrincipal, connection: TenantConnection
@@ -274,7 +274,7 @@ async def set_project_classes(
 @router.get(
     "/{project_id}/class-mappings",
     operation_id="listClassMappings",
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def list_class_mappings(
     project_id: uuid.UUID, principal: CurrentPrincipal, connection: TenantConnection
@@ -353,7 +353,7 @@ async def resolve_names(
 @router.get(
     "/{project_id}/class-mappings/resolve",
     operation_id="resolveClassNames",
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def resolve_class_names(
     project_id: uuid.UUID,

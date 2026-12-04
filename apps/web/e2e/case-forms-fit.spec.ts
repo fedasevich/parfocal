@@ -103,6 +103,7 @@ for (const size of sizes) {
         form.getByRole("button", { name: "Create case" }),
         form.getByRole("button", { name: "Cancel" }),
       ]);
+      await expect(form.getByRole("textbox")).toHaveCount(1);
       await form.getByLabel("Case ID").fill("S26-92001");
       await form.getByRole("button", { name: "Create case" }).click();
       await expect(form).toBeHidden();
@@ -124,6 +125,9 @@ for (const size of sizes) {
       await group(page, "S26-92001").getByRole("button", { name: "Edit slides" }).click();
       const editor = page.getByRole("dialog", { name: "Edit slides" });
       await fits(page, editor, [editor.getByRole("button", { name: /Save slides/ })]);
+      await expect(editor.getByLabel("Requested by")).toHaveCount(0);
+      await expect(editor.getByLabel(/^Block of slide/)).toHaveCount(0);
+      await expect(editor.getByLabel(/^Level of slide/)).toHaveCount(0);
       await editor.getByRole("button", { name: "Close" }).first().click();
       await expect(editor).toBeHidden();
 

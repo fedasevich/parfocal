@@ -499,7 +499,7 @@ def as_class_csv(items: list[dict[str, Any]]) -> str:
     "",
     operation_id="exportReviewedLayer",
     response_model=dict[str, Any],
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def export_reviewed_layer(
     task_id: uuid.UUID,

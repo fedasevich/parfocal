@@ -1,6 +1,6 @@
 import uuid
 
-from sqlalchemy import ColumnElement, Select, and_, exists, func, or_, select
+from sqlalchemy import ColumnElement, Select, and_, exists, or_, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.permissions import (
@@ -9,17 +9,15 @@ from parfocal_api.permissions import (
     Permission,
     grant_of,
     in_project,
-    may_ask_for_emergency_access,
 )
 from parfocal_api.principals import MemberPrincipal, Principal, ServicePrincipal
-from parfocal_api.problems import ForbiddenError, NotFoundError
+from parfocal_api.problems import NotFoundError
 from parfocal_api.tables import (
     PrivacyMode,
     ProjectRole,
     Role,
     adjudication_objects,
     adjudications,
-    emergency_grants,
     memberships,
     project_members,
     projects,
@@ -27,19 +25,11 @@ from parfocal_api.tables import (
     review_tasks,
 )
 
-EMERGENCY_READS = frozenset({Permission.SEE_SLIDES, Permission.SEE_LABELS})
-
 READERS = tuple(
     role
     for role, grant in PROJECT_MATRIX[Permission.SEE_SLIDES].items()
     if grant in {Grant.ALL, Grant.VIEW_ONLY}
 )
-
-
-class EmergencyAccessNeededError(ForbiddenError):
-    code = "emergency-access-needed"
-    title = "Give a reason to open this clinical project"
-
 
 LIVE_PROJECTS = select(projects.c.id).where(projects.c.deleted_at.is_(None))
 
@@ -87,32 +77,6 @@ async def live_role(
     return bool(found.live), ProjectRole(found.role) if found.live and found.role else None
 
 
-def open_grants(principal: MemberPrincipal) -> ColumnElement[bool]:
-    return (emergency_grants.c.user_id == principal.user_id) & (
-        emergency_grants.c.expires_at > func.now()
-    )
-
-
-async def emergency_open(
-    connection: AsyncConnection, principal: Principal, project_id: uuid.UUID
-) -> bool:
-    if not isinstance(principal, MemberPrincipal):
-        return False
-    return bool(
-        await connection.scalar(
-            select(
-                exists().where(open_grants(principal), emergency_grants.c.project_id == project_id)
-            )
-        )
-    )
-
-
-async def holds_any_grant(connection: AsyncConnection, principal: Principal) -> bool:
-    if not isinstance(principal, MemberPrincipal):
-        return False
-    return bool(await connection.scalar(select(exists().where(open_grants(principal)))))
-
-
 async def project_grant(
     connection: AsyncConnection,
     principal: Principal,
@@ -128,15 +92,7 @@ async def project_grant(
     workspace = grant_of(principal, permission)
     if isinstance(principal, ServicePrincipal):
         return workspace
-    grant = in_project(workspace, permission, role)
-    if (
-        grant is Grant.NONE
-        and permission in EMERGENCY_READS
-        and may_ask_for_emergency_access(principal)
-        and await emergency_open(connection, principal, project_id)
-    ):
-        return Grant.VIEW_ONLY
-    return grant
+    return in_project(workspace, permission, role)
 
 
 def reads_whole(grant: Grant) -> bool:
@@ -147,16 +103,11 @@ async def require_reading(
     connection: AsyncConnection,
     principal: Principal,
     project_id: uuid.UUID,
-    privacy_mode: PrivacyMode,
+    _privacy_mode: PrivacyMode,
     missing: str,
 ) -> None:
     if reads_whole(await project_grant(connection, principal, project_id, Permission.SEE_SLIDES)):
         return
-    if not await is_live(connection, project_id):
-        raise NotFoundError(missing)
-    outside = await role_in(connection, principal, project_id) is None
-    if outside and privacy_mode is PrivacyMode.CLINICAL and may_ask_for_emergency_access(principal):
-        raise EmergencyAccessNeededError
     raise NotFoundError(missing)
 
 
@@ -167,14 +118,11 @@ def readable(principal: Principal, project_column: ColumnElement[uuid.UUID]) -> 
     assert isinstance(principal, MemberPrincipal)
     return and_(
         live,
-        or_(
-            project_column.in_(
-                select(project_members.c.project_id).where(
-                    project_members.c.user_id == principal.user_id,
-                    project_members.c.role.in_(READERS),
-                )
-            ),
-            project_column.in_(select(emergency_grants.c.project_id).where(open_grants(principal))),
+        project_column.in_(
+            select(project_members.c.project_id).where(
+                project_members.c.user_id == principal.user_id,
+                project_members.c.role.in_(READERS),
+            )
         ),
     )
 

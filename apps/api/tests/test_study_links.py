@@ -208,11 +208,6 @@ def test_a_seat_seated_by_a_link_holds_the_study_participant_role_and_no_more(
     listed = browser.get("/api/projects")
     assert [row["id"] for row in listed.json()] == [mine["project_id"]]
     assert browser.get(f"/api/projects/{other['project_id']}").status_code == 404
-    emergency = browser.post(
-        f"/api/projects/{other['project_id']}/emergency-access",
-        json={"reason": "Let me in please"},
-    )
-    assert emergency.status_code == 403
 
     assert browser.get("/api/tenant/study-links").status_code == 403
     assert browser.post("/api/tenant/study-participants/P-R9/link").status_code == 403

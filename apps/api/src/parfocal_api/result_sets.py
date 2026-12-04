@@ -494,9 +494,7 @@ async def create_result_set(
     return await detail_of(connection, await set_row(connection, principal, set_id))
 
 
-@slide_router.get(
-    "", operation_id="listSlideResultSets", **require(Permission.SEE_SLIDES, emergency=True)
-)
+@slide_router.get("", operation_id="listSlideResultSets", **require(Permission.SEE_SLIDES))
 async def list_slide_result_sets(
     slide_id: uuid.UUID, principal: CurrentPrincipal, connection: TenantConnection
 ) -> list[ResultSet]:
@@ -515,9 +513,7 @@ async def list_slide_result_sets(
     return [result_set_of(row) for row in rows]
 
 
-@project_router.get(
-    "", operation_id="listProjectResultSets", **require(Permission.SEE_SLIDES, emergency=True)
-)
+@project_router.get("", operation_id="listProjectResultSets", **require(Permission.SEE_SLIDES))
 async def list_project_result_sets(
     project_id: uuid.UUID, principal: CurrentPrincipal, connection: TenantConnection
 ) -> list[ResultSet]:
@@ -539,7 +535,7 @@ async def list_project_result_sets(
 @router.get(
     "/{result_set_id}",
     operation_id="getResultSet",
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def get_result_set(
     result_set_id: uuid.UUID, principal: CurrentPrincipal, connection: TenantConnection
@@ -568,7 +564,7 @@ class NoCellSummaryError(NotFoundError):
     operation_id="getCellSummary",
     response_class=Response,
     responses=SUMMARY_RESPONSE,
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def get_cell_summary(
     result_set_id: uuid.UUID,
@@ -616,7 +612,7 @@ class NoCellChunkError(NotFoundError):
     operation_id="getCellChunk",
     response_class=Response,
     responses=CHUNK_RESPONSE,
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def get_cell_chunk(
     result_set_id: uuid.UUID,
@@ -672,7 +668,7 @@ class SetRegions(BaseModel):
 @router.get(
     "/{result_set_id}/regions",
     operation_id="listResultSetRegions",
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def list_result_set_regions(
     result_set_id: uuid.UUID,
@@ -752,7 +748,7 @@ async def heatmap_row(
 @router.get(
     "/{result_set_id}/heatmap",
     operation_id="getHeatmap",
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def get_heatmap(
     result_set_id: uuid.UUID,
@@ -777,7 +773,7 @@ async def get_heatmap(
     operation_id="getHeatmapGrid",
     response_class=Response,
     responses=HEATMAP_GRID_RESPONSE,
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def get_heatmap_grid(
     result_set_id: uuid.UUID,

@@ -68,7 +68,7 @@ const server = (
   updatedAt,
 });
 
-test("the round 5 set is the 11 round 5 tasks in order, and an old pilot set is not", () => {
+test("the round 5 set is the 10 round 5 tasks in order, and an old pilot set is not", () => {
   assert.equal(isRound5Set(round5Tasks), true);
   assert.equal(isRound5Set(pilotTasks), false);
   assert.equal(isRound5Set([...round5Tasks].reverse()), false);
@@ -78,9 +78,9 @@ test("a participant row counts the task records done and says in progress, done 
   assert.equal(tasksDone(session(2)), 2);
   assert.equal(tasksDone(undefined), 0);
   assert.equal(sessionState(server("a", "P-A", session(2), "2026-12-02T10:00:00Z")), "in-progress");
-  assert.equal(sessionState(server("a", "P-A", session(11, true), "2026-12-02T10:00:00Z")), "done");
+  assert.equal(sessionState(server("a", "P-A", session(10, true), "2026-12-02T10:00:00Z")), "done");
   assert.equal(
-    sessionState(server("a", "P-A", session(11, true), "2026-12-02T10:00:00Z", true)),
+    sessionState(server("a", "P-A", session(10, true), "2026-12-02T10:00:00Z", true)),
     "dry-run",
   );
 
@@ -98,9 +98,9 @@ test("a participant row counts the task records done and says in progress, done 
   assert.deepEqual(
     rows.map((row) => [row.code, row.state, row.done, row.total]),
     [
-      ["P-B", "in-progress", 3, 11],
-      ["P-A", "in-progress", 1, 11],
-      ["P-C", "link-waiting", 0, 11],
+      ["P-B", "in-progress", 3, 10],
+      ["P-A", "in-progress", 1, 10],
+      ["P-C", "link-waiting", 0, 10],
     ],
   );
   assert.deepEqual(rows[0]?.outcomes, ["done", "gave-up", "done"]);
@@ -145,7 +145,7 @@ test("replay steps are the session's own round 5 tasks with their goals, one per
 });
 
 const frame: Frame = {
-  body: ["body", {}, ["Task 1 of 11"]],
+  body: ["body", {}, ["Task 1 of 10"]],
   rootAttrs: {},
   scrollX: 0,
   scrollY: 0,
@@ -159,7 +159,7 @@ test("a frame is drawn with the head sent after the load, else with the viewer's
   ];
   const styled = documentHtml(screenAt(events, 20), "http://x");
   assert.ok(styled.includes("/assets/app.css"));
-  assert.ok(styled.includes("Task 1 of 11"));
+  assert.ok(styled.includes("Task 1 of 10"));
 
   const old = events.filter((event) => event.k !== "head");
   const bare = documentHtml(screenAt(old, 20), "http://x");

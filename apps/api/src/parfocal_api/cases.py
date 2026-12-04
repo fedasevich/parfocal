@@ -7,13 +7,11 @@ from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.context import CurrentPrincipal, TenantConnection
-from parfocal_api.permissions import Grant, Permission, grant_of, require
+from parfocal_api.permissions import Grant, Permission, require
 from parfocal_api.principals import Principal
 from parfocal_api.problems import NotFoundError
 from parfocal_api.project_access import (
-    EmergencyAccessNeededError,
     assigned_slides,
-    holds_any_grant,
     project_grant,
     readable,
     reads_whole,
@@ -124,7 +122,7 @@ async def specimen_details(connection: AsyncConnection, case_id: uuid.UUID) -> l
     ]
 
 
-@router.get("/{case_id}", operation_id="getCase", **require(Permission.SEE_SLIDES, emergency=True))
+@router.get("/{case_id}", operation_id="getCase", **require(Permission.SEE_SLIDES))
 async def get_case(
     case_id: uuid.UUID,
     principal: CurrentPrincipal,
@@ -192,16 +190,12 @@ class CaseSummary(BaseModel):
     created_at: datetime
 
 
-@router.get("", operation_id="listCases", **require(Permission.SEE_SLIDES, emergency=True))
+@router.get("", operation_id="listCases", **require(Permission.SEE_SLIDES))
 async def list_cases(
     principal: CurrentPrincipal,
     connection: TenantConnection,
     project_id: uuid.UUID | None = None,
 ) -> list[CaseSummary]:
-    if grant_of(principal, Permission.SEE_SLIDES) is Grant.NONE and not await holds_any_grant(
-        connection, principal
-    ):
-        raise EmergencyAccessNeededError
     with_task_slides = cases.c.id.in_(
         select(slides.c.case_id).where(slides.c.id.in_(assigned_slides(principal)))
     )
