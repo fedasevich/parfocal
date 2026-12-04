@@ -434,8 +434,8 @@ export function sceneDraft(data: TaskData, scene: TaskScene): Draft {
     case "sent":
       return { ...draft, sentAt: shortDate(data.today) };
     case "noresult": {
-      const loose = data.groups.find((group) => group.key === "loose");
-      return { ...draft, slideIds: loose ? [...loose.slideIds] : [], touched: { rset: true } };
+      const outside = data.groups.find((group) => group.key === "outside");
+      return { ...draft, slideIds: outside ? [...outside.slideIds] : [], touched: { rset: true } };
     }
     case "pastdue":
       return { ...draft, due: "2026-10-14", touched: { due: true } };

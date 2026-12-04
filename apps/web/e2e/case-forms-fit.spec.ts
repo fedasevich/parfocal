@@ -64,7 +64,7 @@ async function tableFitsItsWidth(page: Page) {
 }
 
 const group = (page: Page, key: string) =>
-  page.locator(`[data-testid="case-group"][data-group="${key}"]`);
+  page.locator(`[data-testid="folder-group"][data-group="${key}"]`);
 
 async function backToSlidesAsOwner(page: Page) {
   await page.evaluate(() => {
@@ -226,7 +226,7 @@ test.describe("dragging slides", () => {
     await expect(row).toBeVisible();
 
     const keys = await page
-      .getByTestId("case-group")
+      .getByTestId("folder-group")
       .evaluateAll((rows) => rows.map((item) => item.getAttribute("data-group")));
     const other = keys[keys.indexOf("S26-93001") - 1];
     if (!other) throw new Error("no second folder");

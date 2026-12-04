@@ -209,7 +209,7 @@ class SlidePlace:
     tenant_id: uuid.UUID
     project_id: uuid.UUID
     slide_id: uuid.UUID
-    case_id: uuid.UUID | None
+    folder_id: uuid.UUID | None
     archived_at: datetime | None
     task_id: None = None
     signed_off_at: None = None

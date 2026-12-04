@@ -208,7 +208,7 @@ async def slide_states(connection: AsyncConnection, project_id: uuid.UUID) -> li
                 slides.c.project_id,
                 projects.c.number.label("project_number"),
                 projects.c.name.label("project_name"),
-                folders.c.name.label("case_label"),
+                folders.c.name.label("folder_name"),
             )
             .join(projects, projects.c.id == slides.c.project_id)
             .outerjoin(folders, folders.c.id == slides.c.folder_id)

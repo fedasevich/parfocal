@@ -183,8 +183,8 @@ export const toSlideRow = (slideId: string): SlideRow => {
     id: slide.id,
     label: editedSlideLabel(slide),
     project: toProjectRef(project),
-    case_id: caseId,
-    case_label: slide.caseLabel,
+    folder_id: caseId,
+    folder_name: slide.caseLabel,
     result_sets: sets,
     reviews,
     status: slideStatus({ sets, reviews }),
@@ -507,18 +507,18 @@ const searchIndex = (): SearchHit[] => [
     label: `${project.code} · ${project.name}`,
   })),
   ...folders.map((item) => ({
-    kind: "case" as const,
+    kind: "folder" as const,
     id: item.id,
     label: item.label,
     project: toProjectRef(projectByCode(item.project)),
-    case_label: item.label,
+    folder_name: item.label,
   })),
   ...slides.map((slide) => ({
     kind: "slide" as const,
     id: slide.id,
     label: slide.caseLabel ? `${slide.caseLabel} ${slide.label}` : slide.label,
     project: toProjectRef(projectByCode(slide.project)),
-    case_label: slide.caseLabel,
+    folder_name: slide.caseLabel,
     slide_id: slide.id,
   })),
   ...["T1", "T2", "T3", "T4", "T5", "T1·C145", "T2·C145"].map((objectId) => ({
@@ -526,7 +526,7 @@ const searchIndex = (): SearchHit[] => [
     id: `P07/S26-04812/A1/${objectId}`,
     label: `${objectId} on A1`,
     project: toProjectRef(projectByCode("P07")),
-    case_label: "S26-04812",
+    folder_name: "S26-04812",
     slide_id: slideByIndex(1).id,
     object_id: objectId,
   })),
@@ -546,11 +546,11 @@ const fold = (text: string) =>
 const pathOf = (hit: SearchHit): string =>
   hit.kind === "object"
     ? hit.id
-    : [hit.project?.code, hit.case_label, hit.label].filter(Boolean).join("/");
+    : [hit.project?.code, hit.folder_name, hit.label].filter(Boolean).join("/");
 
 const scopeKinds: Record<string, SearchHit["kind"][]> = {
   projects: ["project"],
-  cases: ["case"],
+  folders: ["folder"],
   slides: ["slide"],
   objects: ["object"],
   people: ["person"],
@@ -590,7 +590,7 @@ const exactObjectHits = (query: string, slideId: string | null): SearchHit[] => 
         id: `${slide.project}/${slide.caseLabel}/${slide.label}/${object}`,
         label: `${object} on ${slide.label}`,
         project: toProjectRef(projectByCode(slide.project)),
-        case_label: slide.caseLabel,
+        folder_name: slide.caseLabel,
         slide_id: slide.id,
         object_id: object,
         ...(task === undefined ? {} : { task_id: task }),
@@ -648,9 +648,9 @@ export const bulkSlideRows = (base: SlideRow[], count: number): SlideRow[] =>
           ...like,
           id: `00000000-0000-4000-8019-${padded(index + 1, 12)}`,
           label: `bulk_${number}`,
-          case_id:
-            like.case_id === null ? null : `00000000-0000-4000-8020-${padded(index + 1, 12)}`,
-          case_label: like.case_label === null ? null : `B-${number}`,
+          folder_id:
+            like.folder_id === null ? null : `00000000-0000-4000-8020-${padded(index + 1, 12)}`,
+          folder_name: like.folder_name === null ? null : `B-${number}`,
         };
       });
 
@@ -675,7 +675,7 @@ export function workHandlers(): RequestHandler[] {
       return {
         slides: rows.filter(
           (row) =>
-            fold(`${row.case_label ?? ""} ${row.label}`).includes(query.trim()) &&
+            fold(`${row.folder_name ?? ""} ${row.label}`).includes(query.trim()) &&
             (project === null || row.project.id === project) &&
             (status === null || row.status === status) &&
             (resultSet === null || row.result_sets.some((set) => set.name === resultSet)) &&

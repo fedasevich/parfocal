@@ -51,3 +51,16 @@ test("the Actions scope lists matching actions", async ({ page }) => {
   await page.getByRole("textbox", { name: "Search everything" }).fill("upload");
   await expect(page.getByRole("button", { name: /Upload slides and results/ })).toBeVisible();
 });
+
+test("a folder hit opens the project page with that folder in view", async ({ page }) => {
+  await page.goto("/search?scope=folders");
+  await page.getByRole("textbox", { name: "Search everything" }).fill("s26-04812");
+  await expect(page.getByRole("region", { name: "Folders" })).toBeVisible();
+  await page
+    .getByRole("region", { name: "Folders" })
+    .getByRole("button", { name: /S26-04812/ })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/projects\/[0-9a-f-]+\?tab=slides&folder=[0-9a-f-]+/);
+  await expect(page.getByTestId("folder-group").first()).toBeVisible();
+});

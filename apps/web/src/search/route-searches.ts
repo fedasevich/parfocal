@@ -117,6 +117,7 @@ export const projectSearch = lenientSearch({
   status: z.string().optional(),
   q: z.string().optional(),
   sets: z.string().optional(),
+  folder: z.string().optional(),
   modal: z.enum(["addcls"]).optional(),
   add: z.string().optional(),
   scene: sceneField(mockScenes.project),

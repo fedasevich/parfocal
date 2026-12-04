@@ -1,8 +1,10 @@
+import { useLingui } from "@lingui/react/macro";
 import {
   getGetSlideAiProgressQueryOptions,
   useGetFolder,
   useListMySlides,
   useListProjectResultSets,
+  useListProjectSlides,
   useListProjects,
 } from "@parfocal/api-client";
 import type { MoreItem, SlideRowData } from "@parfocal/ui/components/review-popovers";
@@ -56,6 +58,7 @@ export function useReviewTopPopovers({
   counts,
   onWholeSlide,
 }: Options): ReviewTopPopovers {
+  const { t } = useLingui();
   const goTo = useGoTo();
   const task = session.task;
   const projectId = task?.project_id ?? "";
@@ -64,8 +67,10 @@ export function useReviewTopPopovers({
   const resultSets = okData(useListProjectResultSets(projectId, { query: { enabled } }).data);
   const mySlides =
     okData(useListMySlides({ project_id: projectId }, { query: { enabled } }).data)?.slides ?? [];
-  const folderId = mySlides.find((slide) => slide.id === session.slideId)?.case_id ?? "";
-  const caseDetail = okData(
+  const projectSlides = okData(useListProjectSlides(projectId, { query: { enabled } }).data) ?? [];
+  const placedById = new Map(projectSlides.map((slide) => [slide.id, slide]));
+  const folderId = placedById.get(session.slideId)?.folder?.id ?? "";
+  const folderDetail = okData(
     useGetFolder(projectId, folderId, { query: { enabled: enabled && folderId !== "" } }).data,
   );
 
@@ -90,9 +95,10 @@ export function useReviewTopPopovers({
   const rowOf = (slideId: string) => mySlides.find((slide) => slide.id === slideId);
   const isProcessing = (slideId: string) => processingStates.has(rowOf(slideId)?.status ?? "");
 
-  const processingIds = [...(caseDetail?.slides ?? []).map((slide) => slide.id), ...inTask].filter(
-    (slideId, index, all) => isProcessing(slideId) && all.indexOf(slideId) === index,
-  );
+  const processingIds = [
+    ...(folderDetail?.slides ?? []).map((slide) => slide.id),
+    ...inTask,
+  ].filter((slideId, index, all) => isProcessing(slideId) && all.indexOf(slideId) === index);
   const processingPercents = useQueries({
     queries: processingIds.map((slideId) => getGetSlideAiProgressQueryOptions(slideId)),
   });
@@ -124,56 +130,82 @@ export function useReviewTopPopovers({
     isProcessing(slideId) ? { progress: processingOf(slideId) } : {};
   const decidedText = counts ? `${counts.decided} of ${counts.total} decided` : undefined;
 
-  const caseSlides: SlideRowData[] = (caseDetail?.slides ?? []).map((slide) => {
-    const current = slide.id === session.slideId;
-    const queued = inTask.has(slide.id);
-    const sub = current
-      ? decidedText
-      : queued || isProcessing(slide.id)
-        ? undefined
-        : "Not part of this task";
-    return {
-      id: slide.id,
-      name: `${slide.label} · ${slide.stain}`,
-      thumb: slideThumbUrl(slide.id),
-      resultSets: setsOf(slide.id),
-      current,
-      status: statusOf(slide.id, current, queued),
-      ...(sub ? { sub } : {}),
-      ...progressOf(slide.id),
-    };
-  });
-  if (caseSlides.length === 0 && session.slideName) {
-    caseSlides.push({
+  const grouped = folderId !== "";
+  const folderSlides: SlideRowData[] = grouped
+    ? (folderDetail?.slides ?? []).map((slide) => {
+        const current = slide.id === session.slideId;
+        const queued = inTask.has(slide.id);
+        const sub = current
+          ? decidedText
+          : queued || isProcessing(slide.id)
+            ? undefined
+            : t`Not part of this task`;
+        return {
+          id: slide.id,
+          name: `${slide.label} · ${slide.stain}`,
+          thumb: slideThumbUrl(slide.id),
+          resultSets: setsOf(slide.id),
+          current,
+          status: statusOf(slide.id, current, queued),
+          ...(sub ? { sub } : {}),
+          ...progressOf(slide.id),
+        };
+      })
+    : [...inTask].map((slideId) => {
+        const current = slideId === session.slideId;
+        const row = rowOf(slideId);
+        const placed = placedById.get(slideId);
+        const name = current
+          ? session.slideName || (row?.label ?? slideId)
+          : placed
+            ? `${placed.label} · ${placed.stain}`
+            : (row?.label ?? slideId);
+        const sub = current ? decidedText : undefined;
+        return {
+          id: slideId,
+          name,
+          thumb: slideThumbUrl(slideId),
+          resultSets: setsOf(slideId),
+          current,
+          status: statusOf(slideId, current, true),
+          ...(sub ? { sub } : {}),
+          ...progressOf(slideId),
+        };
+      });
+  if (folderSlides.length === 0 && session.slideName) {
+    folderSlides.push({
       id: session.slideId,
       name: session.slideName,
       thumb: slideThumbUrl(session.slideId),
       resultSets: setsOf(session.slideId),
       current: true,
-      status: { label: "In review", tone: "accent" },
+      status: { label: t`In review`, tone: "accent" },
       ...(decidedText ? { sub: decidedText } : {}),
     });
   }
-  const inCase = new Set(caseSlides.map((slide) => slide.id));
-  const looseSlides: SlideRowData[] = [...inTask]
-    .filter((slideId) => !inCase.has(slideId))
-    .map((slideId) => {
-      const row = rowOf(slideId);
-      return {
-        id: slideId,
-        name: row?.label ?? slideId,
-        thumb: slideThumbUrl(slideId),
-        resultSets: setsOf(slideId),
-        status: statusOf(slideId, false, true),
-        sub: "No case attached",
-        ...progressOf(slideId),
-      };
-    });
+  const inFolder = new Set(folderSlides.map((slide) => slide.id));
+  const outsideSlides: SlideRowData[] = grouped
+    ? [...inTask]
+        .filter((slideId) => !inFolder.has(slideId))
+        .map((slideId) => {
+          const row = rowOf(slideId);
+          const otherFolder = placedById.get(slideId)?.folder?.name;
+          return {
+            id: slideId,
+            name: row?.label ?? slideId,
+            thumb: slideThumbUrl(slideId),
+            resultSets: setsOf(slideId),
+            status: statusOf(slideId, false, true),
+            sub: otherFolder ? t`Folder ${otherFolder}` : t`Outside any folder`,
+            ...progressOf(slideId),
+          };
+        })
+    : [];
 
   const stepBindings = useBindings(["viewer"], slideStepKeys);
   const stepIds =
-    (caseDetail?.slides.length ?? 0) > 0
-      ? [...caseSlides, ...looseSlides].map((slide) => slide.id)
+    (folderDetail?.slides.length ?? 0) > 0
+      ? [...folderSlides, ...outsideSlides].map((slide) => slide.id)
       : [...inTask];
   useHotkeys(stepBindings, ({ action }) => {
     if (mode === "guided") return;
@@ -181,8 +213,10 @@ export function useReviewTopPopovers({
     if (target !== undefined) pick(target);
   });
 
-  const caseTitle = session.caseLabel ? `Case ${session.caseLabel}` : undefined;
-  const compareStub = "Opens the compare view with the right side picker open";
+  const folderName = folderDetail?.name ?? session.folderName;
+  const folderTitle =
+    grouped && folderName ? t`Folder ${folderName}` : project ? t`Outside any folder` : undefined;
+  const compareStub = t`Opens the compare view with the right side picker open`;
   const compareTo = () => {
     if (!projectId) return undefined;
     return () => void goTo(destinations.compareSlides(projectId, session.slideId, task?.id));
@@ -194,30 +228,32 @@ export function useReviewTopPopovers({
   };
   const slidesPopover = (
     <SlidesPopover
-      caseTitle={caseTitle}
-      caseSub={project?.name}
-      onOpenCase={projectId ? () => void goTo(destinations.project(projectId)) : undefined}
-      caseSlides={caseSlides}
-      looseHeading={task ? `Loose slides in task ${task.code}` : undefined}
-      looseSlides={looseSlides}
+      folderTitle={folderTitle}
+      folderSub={project?.name}
+      onOpenFolder={projectId ? () => void goTo(destinations.project(projectId)) : undefined}
+      openFolderLabel={grouped ? t`Open the folder` : t`Open the project`}
+      folderHeading={grouped ? t`Slides in this folder` : t`Slides in this task`}
+      folderSlides={folderSlides}
+      outsideHeading={task ? t`Slides outside this folder in task ${task.code}` : undefined}
+      outsideSlides={outsideSlides}
       onPick={pick}
       onSideBySide={projectId ? (id) => openSideBySide(id)?.() : undefined}
       sideBySideTitle={compareStub}
       footer={{
-        resultSetsLabel: `Result sets of ${session.slideName.split(" ")[0] ?? ""}`,
+        resultSetsLabel: t`Result sets of ${session.slideName.split(" ")[0] ?? ""}`,
         onResultSets: projectId
           ? () => void goTo(destinations.slide(projectId, session.slideId, task?.id))
           : undefined,
         onCompare: compareTo(),
         compareTitle: compareStub,
         onAddSlides: projectId ? () => void goTo(destinations.upload(projectId)) : undefined,
-        addSlidesTitle: "Add slides to this case",
+        addSlidesTitle: grouped ? t`Add slides to this folder` : t`Add slides to this project`,
       }}
     />
   );
 
   const [stripPinned] = usePinnedStrip();
-  const stripSlides = [...caseSlides, ...looseSlides];
+  const stripSlides = [...folderSlides, ...outsideSlides];
   const pinnedStrip =
     stripPinned && mode !== "guided" && stripSlides.length > 1 ? (
       <PinnedSlideStrip slides={stripSlides} onPick={pick} />
@@ -274,7 +310,7 @@ export function useReviewTopPopovers({
         ];
 
   const slideSummary = slidePickerSummary({
-    caseLabel: session.caseLabel,
+    folderName: session.folderName,
     position: session.neighbours?.position,
     total: session.neighbours?.total,
     resultSets: setsOf(session.slideId),

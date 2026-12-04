@@ -3323,7 +3323,7 @@ export type HitKind = (typeof HitKind)[keyof typeof HitKind];
 
 export const HitKind = {
   project: "project",
-  case: "case",
+  folder: "folder",
   slide: "slide",
   object: "object",
   person: "person",
@@ -3349,7 +3349,7 @@ export interface ResumeTarget {
   project: ProjectRef;
   slide_id: string;
   slide_label: string;
-  case_label: string | null;
+  folder_name: string | null;
   position: number;
   slides_assigned: number;
   object_id: string | null;
@@ -4812,7 +4812,7 @@ export interface NamedAuditEvent {
 export interface SlideRef {
   id: string;
   label: string;
-  case_label: string | null;
+  folder_name: string | null;
 }
 
 export interface Neighbours {
@@ -5026,7 +5026,7 @@ export const OriginRoute = {
   home: "home",
   "my-work": "my-work",
   project: "project",
-  case: "case",
+  folder: "folder",
   task: "task",
   search: "search",
 } as const;
@@ -5034,7 +5034,7 @@ export const OriginRoute = {
 export interface Origin {
   route: OriginRoute;
   project_id?: string | null;
-  case_id?: string | null;
+  folder_id?: string | null;
   task_id?: string | null;
   slide_id?: string | null;
 }
@@ -6333,7 +6333,7 @@ export const ReviewObjectsOrder = {
 
 export interface SlideFacts {
   label: string;
-  case_label: string | null;
+  folder_name: string | null;
   stain: string;
   width: number | null;
   height: number | null;
@@ -6621,7 +6621,7 @@ export interface SearchHit {
   id: string;
   label: string;
   project?: ProjectRef | null;
-  case_label?: string | null;
+  folder_name?: string | null;
   slide_id?: string | null;
   object_id?: string | null;
   resolved_from?: string | null;
@@ -6639,7 +6639,7 @@ export type SearchScope = (typeof SearchScope)[keyof typeof SearchScope];
 export const SearchScope = {
   all: "all",
   projects: "projects",
-  cases: "cases",
+  folders: "folders",
   slides: "slides",
   objects: "objects",
   people: "people",
@@ -7057,8 +7057,8 @@ export interface SlideRow {
   id: string;
   label: string;
   project: ProjectRef;
-  case_id: string | null;
-  case_label: string | null;
+  folder_id: string | null;
+  folder_name: string | null;
   result_sets: SetRef[];
   reviews: SlideReview[];
   status: State;

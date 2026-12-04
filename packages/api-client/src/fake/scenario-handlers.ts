@@ -288,7 +288,7 @@ const resumeTarget = (task: ScenarioReviewTask): Home["resume"] => {
     project: toProjectRef(project),
     slide_id: resumeSlide.id,
     slide_label: resumeSlide.label,
-    case_label: resumeSlide.caseLabel,
+    folder_name: resumeSlide.caseLabel,
     position: resumePoint.position,
     slides_assigned: task.slides,
     object_id: resumePoint.object,
@@ -314,7 +314,7 @@ const storedTarget = (viewer: PersonKey): Home["resume"] => {
     ...derived,
     slide_id: slide.id,
     slide_label: slide.label,
-    case_label: slide.caseLabel,
+    folder_name: slide.caseLabel,
     position: same
       ? derived.position
       : slides.filter((candidate) => candidate.project === task.project).indexOf(slide) + 1,

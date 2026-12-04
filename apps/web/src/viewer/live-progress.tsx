@@ -8,7 +8,6 @@ import { ViewedRing } from "@parfocal/ui/components/viewed-ring";
 import { useBindings } from "../keys/personal-keys.ts";
 import { useHotkeys } from "../keys/use-hotkeys.ts";
 import { formatDue } from "../screens/format.ts";
-import type { CaseLoad } from "./case-load.ts";
 import type { LiveReview } from "./live-review.ts";
 import {
   type LiveSlideList,
@@ -16,6 +15,7 @@ import {
   stepLiveSlide,
   timeLeftText,
 } from "./live-slides.ts";
+import type { SlideLoad } from "./slide-load.ts";
 
 const stepKeys = ["prevslide", "nextslide"];
 
@@ -35,7 +35,7 @@ type LiveProgressProps = {
   list: LiveSlideList;
   slideId: string;
   slideLabel: string;
-  load: CaseLoad | null;
+  load: SlideLoad | null;
   task: ReviewTaskDetail | undefined;
   review: LiveReview | undefined;
   percent: number | null;

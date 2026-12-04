@@ -2,7 +2,7 @@ import { expect, type Page, test } from "./a11y.ts";
 
 const table = (page: Page) => page.getByRole("table", { name: "All slides" });
 const lines = (page: Page) => table(page).locator("tbody tr[data-index]");
-const search = (page: Page) => page.getByRole("textbox", { name: "Find a slide, case or ID" });
+const search = (page: Page) => page.getByRole("textbox", { name: "Find a slide, folder or ID" });
 
 const openBulk = async (page: Page) => {
   await page.goto("/my-work?tab=all&bulk=10000");

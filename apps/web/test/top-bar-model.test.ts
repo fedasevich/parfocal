@@ -4,13 +4,13 @@ import { slidePickerSummary, topBarMoreItems } from "../src/screens/review/top-b
 
 const base = { projectId: "p1", slideId: "s1", taskId: "t1" };
 
-test("the slide picker summary reads case, n of N and the result set count", () => {
+test("the slide picker summary reads folder, n of N and the result set count", () => {
   assert.equal(
-    slidePickerSummary({ caseLabel: "A1", position: 2, total: 5, resultSets: 3 }),
-    "Case A1 · 2 of 5 · 3 result sets",
+    slidePickerSummary({ folderName: "A1", position: 2, total: 5, resultSets: 3 }),
+    "Folder A1 · 2 of 5 · 3 result sets",
   );
   assert.equal(
-    slidePickerSummary({ caseLabel: null, position: undefined, total: undefined, resultSets: 1 }),
+    slidePickerSummary({ folderName: null, position: undefined, total: undefined, resultSets: 1 }),
     "1 result set",
   );
 });

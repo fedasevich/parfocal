@@ -268,7 +268,7 @@ export interface SlidePair {
 interface PairSlide {
   id: string;
   label: string;
-  case: { label: string } | null;
+  folder: { id: string; name: string } | null;
 }
 
 export async function slidePairWithTiles(page: Page): Promise<SlidePair> {
@@ -298,13 +298,13 @@ export async function slidePairWithTiles(page: Page): Promise<SlidePair> {
       if (!(await viewable(left.id))) continue;
       for (const right of withTiles) {
         if (right.id === left.id) continue;
-        if (left.case !== null && right.case?.label !== left.case.label) continue;
+        if (left.folder !== null && right.folder?.id !== left.folder.id) continue;
         if (!(await viewable(right.id))) continue;
         return { project: project.id, left: left.id, right: right.id, rightLabel: right.label };
       }
     }
   }
-  throw new Error("No project has two slides of one case with files the viewer can open");
+  throw new Error("No project has two slides of one folder with files the viewer can open");
 }
 
 async function createTask(

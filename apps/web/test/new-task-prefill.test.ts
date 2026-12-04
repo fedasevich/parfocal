@@ -30,7 +30,7 @@ const data = {
   ],
   groups: [
     { key: "C1", title: "Case C1", sub: "", slideIds: ["a1", "a2"] },
-    { key: "loose", title: "Loose slides", sub: "", slideIds: ["t1"] },
+    { key: "outside", title: "Outside any folder", sub: "", slideIds: ["t1"] },
   ],
   resultSets: [
     {

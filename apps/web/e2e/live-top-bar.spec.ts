@@ -24,7 +24,7 @@ test("the top bar of RT-14 shows the task, the slide chip, the decision ring and
   await page.goto(`/projects/${p07}/slides/${a1}?task=${rt14}&mode=review`);
   await ready(page);
 
-  const header = bar(page).getByTestId("case-header");
+  const header = bar(page).getByTestId("slide-header");
   await expect(header).toContainText("Round 2 · CAMELYON v1.0");
   await expect(header).toContainText("Sentinel node AI evaluation · due Fri 23 Oct");
   await expect(header).not.toContainText("RT-14");
@@ -116,7 +116,7 @@ test("guided review checks Guided, and the account menu leads back to Parfocal h
   await expect(bar(page)).toHaveCount(0);
 });
 
-test("a slide opened without a task keeps Annotate, the tissue ring and its case facts", async ({
+test("a slide opened without a task keeps Annotate, the tissue ring and its folder facts", async ({
   page,
 }) => {
   await page.goto(`/projects/${p07}/slides/${tumor044}?mode=look&as=DH`);
@@ -124,7 +124,7 @@ test("a slide opened without a task keeps Annotate, the tissue ring and its case
   await expect(modes(page)).toHaveText(["Look", "Annotate"]);
   await expect(bar(page).getByTestId("viewed-ring")).toBeVisible();
   await expect(bar(page).getByTestId("decision-ring")).toHaveCount(0);
-  await expect(bar(page).getByTestId("case-header")).toContainText("result set");
+  await expect(bar(page).getByTestId("slide-header")).toContainText("result set");
   await expect(bar(page).getByRole("button", { name: "Submit" })).toHaveCount(0);
   await expect(inspector(page).getByRole("tab", { name: /^Opinion/ })).toHaveCount(0);
 });

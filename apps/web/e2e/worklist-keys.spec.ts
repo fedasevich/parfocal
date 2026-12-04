@@ -56,10 +56,10 @@ test("All slides walks the table with the preview following and Enter opens the 
   await expect(page.getByRole("complementary", { name: /Preview of/ })).toHaveCount(0);
   await press(page, "k");
   await expect(rows.nth(6)).toHaveAttribute("aria-selected", "true");
-  await page.getByRole("textbox", { name: "Find a slide, case or ID" }).focus();
+  await page.getByRole("textbox", { name: "Find a slide, folder or ID" }).focus();
   await press(page, "ArrowUp");
   await expect(rows.nth(6)).toHaveAttribute("aria-selected", "true");
-  await page.getByRole("textbox", { name: "Find a slide, case or ID" }).blur();
+  await page.getByRole("textbox", { name: "Find a slide, folder or ID" }).blur();
   await press(page, "Enter");
   await expect(page).toHaveURL(/\/projects\/[^/]+\/slides\//);
 });

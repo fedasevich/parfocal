@@ -80,14 +80,15 @@ def seeded(database: str) -> Study:
     return s
 
 
-def case_label(database: str, s: Study) -> str:
+def folder_name(database: str, s: Study) -> str:
     return str(owner(database, f"SELECT name FROM folders WHERE id = '{s.case}'")[0][0])
 
 
 def test_parts_of_names_find_projects_cases_slides_and_people(api: ApiAs, database: str) -> None:
     s = study(database)
-    label = case_label(database, s)
-    assert found(api, s, "owner", label[4:9], scope="cases") == [("case", label)]
+    label = folder_name(database, s)
+    assert found(api, s, "owner", label[4:9], scope="folders") == [("folder", label)]
+    assert found(api, s, "outsider", label[4:9], scope="folders") == []
     assert found(api, s, "owner", "oose", scope="slides") == [
         ("slide", "loose-0"),
         ("slide", "loose-1"),
@@ -109,19 +110,24 @@ def test_any_part_of_an_object_path_opens_the_slide_at_the_object(
     api: ApiAs, database: str
 ) -> None:
     s = seeded(database)
-    label = case_label(database, s)
+    label = folder_name(database, s)
     full = found(api, s, "owner", f"P01/{label}/A1/T3")
     assert full == [("object", "A1 T3")]
     assert found(api, s, "owner", f"{label}/A2/C12+") == [("object", "A2 C12+")]
     assert found(api, s, "owner", "~/loose-1/T1+") == [("object", "loose-1 T1+")]
     assert found(api, s, "owner", "loose-0/R1", scope="objects") == [("object", "loose-0 R1")]
+    assert found(api, s, "outsider", f"P01/{label}/A1/T3") == []
     assert found(api, s, "owner", "P02/~/loose-1/T1+", scope="objects") == []
     assert found(api, s, "owner", "loose-1/not-an-id", scope="objects") == []
     response = api(s.people["owner"]).get(
         "/api/search", params={"q": f"{label}/A1/T3", "scope": "objects"}
     )
     [hit] = response.json()["hits"]
-    assert (hit["object_id"], hit["slide_id"], hit["case_label"]) == ("T3", str(s.slides[2]), label)
+    assert (hit["object_id"], hit["slide_id"], hit["folder_name"]) == (
+        "T3",
+        str(s.slides[2]),
+        label,
+    )
 
 
 def objects(api: ApiAs, who: Any, q: str, **params: str) -> list[tuple[str, str | None]]:
@@ -132,7 +138,7 @@ def objects(api: ApiAs, who: Any, q: str, **params: str) -> list[tuple[str, str 
 
 def test_every_form_of_an_object_id_resolves_in_its_context(api: ApiAs, database: str) -> None:
     s = seeded(database)
-    label = case_label(database, s)
+    label = folder_name(database, s)
     who = s.people["owner"]
     assert objects(api, who, f"p01/{label}/A1/t3") == [("A1 T3", None)]
     assert objects(api, who, f"{label}/A2/T3·C12") == [("A2 T3.C12", None)]
@@ -268,7 +274,7 @@ def test_search_meets_the_latency_budget_on_100_000_cases(api: ApiAs, database: 
         results: list[Any] = []
         for number in range(1, 400, 20):
             started = time.perf_counter()
-            results.append(found(api, s, "owner", f"{number:06d}", scope="cases"))
+            results.append(found(api, s, "owner", f"{number:06d}", scope="folders"))
             timings.append((time.perf_counter() - started) * 1000)
         timings.sort()
         assert all(result for result in results)

@@ -148,7 +148,7 @@ CATALOGUE: Mapping[NotificationKind, Entry] = {
     NotificationKind.SLIDE_MOVED: Entry(
         TargetKind.SLIDE,
         "Slide moved",
-        "A slide in one of your tasks moved to another case.",
+        "A slide in one of your tasks moved to another folder.",
         QUIET,
         breaks_mute=False,
     ),

@@ -10,7 +10,7 @@ const resume: ResumeTarget = {
   project: { id: "project-1", code: "P07", name: "Sentinel node" },
   slide_id: "slide-1",
   slide_label: "A1",
-  case_label: "S26-04812",
+  folder_name: "S26-04812",
   position: 7,
   slides_assigned: 12,
   object_id: "T3",

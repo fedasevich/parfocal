@@ -34,6 +34,8 @@ def test_review_objects_follow_the_order_with_the_ai_call(api: ApiAs, database: 
     body = listed.json()
     assert (body["task_id"], body["slide_id"]) == (str(task), str(o.slides[0]))
     assert body["slide"]["stain"]
+    assert "folder_name" in body["slide"]
+    assert "case_label" not in body["slide"]
     assert [item["object"] for item in body["objects"]] == [item["object"] for item in order]
     by_id = {item["object"]: item for item in body["objects"]}
     assert by_id["T3"]["kind"] == "region"

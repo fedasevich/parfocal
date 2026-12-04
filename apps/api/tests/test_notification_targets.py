@@ -213,13 +213,13 @@ def test_every_kind_carries_its_origin_as_ids_and_route_names(api: ApiAs, databa
             continue
         target_id, expected = about[entry.target]
         origin = opened(api, r, "owner", told(database, r, "owner", kind, target_id))["origin"]
-        assert set(origin) == {"route", "project_id", "case_id", "task_id", "slide_id"}
+        assert set(origin) == {"route", "project_id", "folder_id", "task_id", "slide_id"}
         assert {key: value for key, value in origin.items() if value is not None} == expected, kind
     assigned = told(database, r, "first", NotificationKind.TASK_ASSIGNED, r.task)
     assert opened(api, r, "first", assigned)["origin"] == {
         "route": "my-work",
         "project_id": None,
-        "case_id": None,
+        "folder_id": None,
         "task_id": None,
         "slide_id": None,
     }
@@ -231,7 +231,7 @@ def test_a_link_follows_a_moved_slide_and_a_merged_object(api: ApiAs, database: 
     _, moved_to, mover = folders_for(database, r)
     link = told(database, r, "first", NotificationKind.RESULT_SET_ADDED, r.slide)
     before = opened(api, r, "first", link)
-    assert "case_id" not in before
+    assert "folder_id" not in before
     assert (before["object_id"], before["resolved_from"]) == ("T2", None)
 
     moved = api(mover).post(
@@ -249,11 +249,11 @@ def test_a_link_follows_a_moved_slide_and_a_merged_object(api: ApiAs, database: 
         f"SELECT id FROM notifications WHERE kind = 'slide-moved' AND target_id = '{r.slide}'",
     )[0][0]
     shown = opened(api, r, "owner", str(notice))
-    assert "case_id" not in shown
+    assert "folder_id" not in shown
     assert shown["origin"] == {
-        "route": "case",
+        "route": "folder",
         "project_id": str(r.project),
-        "case_id": str(moved_to),
+        "folder_id": str(moved_to),
         "task_id": None,
         "slide_id": None,
     }
@@ -274,7 +274,7 @@ def test_a_link_follows_a_moved_slide_and_a_merged_object(api: ApiAs, database: 
     assert hits[0]["origin"] == {
         "route": "search",
         "project_id": None,
-        "case_id": None,
+        "folder_id": None,
         "task_id": str(r.task),
         "slide_id": str(r.slide),
     }

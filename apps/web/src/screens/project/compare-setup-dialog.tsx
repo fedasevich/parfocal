@@ -45,7 +45,7 @@ function SetRows({
     ));
 }
 
-function CaseSlideRows({ slide }: { slide: SetupSlide }) {
+function FolderSlideRows({ slide }: { slide: SetupSlide }) {
   const { t } = useLingui();
   const sets = readySetsOf(okData(useListSlideResultSets(slide.id).data) ?? []);
   const title = slide.title;
@@ -68,14 +68,14 @@ export function CompareSetupDialog({
   slide,
   set,
   sets,
-  caseSlides,
+  folderSlides,
   onOpen,
   onClose,
 }: {
   slide: SetupSlide;
   set: ResultSet;
   sets: readonly ResultSet[];
-  caseSlides: readonly SetupSlide[];
+  folderSlides: readonly SetupSlide[];
   onOpen: (choice: CompareChoice) => void;
   onClose: () => void;
 }) {
@@ -86,7 +86,7 @@ export function CompareSetupDialog({
       slide.id,
       set.id,
       sets,
-      caseSlides.map((other) => other.id),
+      folderSlides.map((other) => other.id),
     ),
   );
   const setTitle = resultSetName(set.name, set.model_version);
@@ -126,10 +126,10 @@ export function CompareSetupDialog({
             text={t`The same tissue with no result set drawn`}
           />
         </SmallModalZone>
-        {caseSlides.length === 0 ? null : (
+        {folderSlides.length === 0 ? null : (
           <SmallModalZone title={t`Other slides in this folder`}>
-            {caseSlides.map((other) => (
-              <CaseSlideRows key={other.id} slide={other} />
+            {folderSlides.map((other) => (
+              <FolderSlideRows key={other.id} slide={other} />
             ))}
           </SmallModalZone>
         )}

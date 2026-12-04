@@ -2,7 +2,7 @@ type FilterableSlide = {
   label: string;
   file: string;
   stain: string;
-  case_label: string | null;
+  folder_name: string | null;
   result_sets: { id: string }[];
   reviews: { state: string }[];
 };
@@ -27,7 +27,7 @@ export const hasOpenReview = (slide: Pick<FilterableSlide, "reviews">) =>
 export function matchesFilters(slide: FilterableSlide, filters: SlideFilters): boolean {
   const query = filters.query.trim().toLowerCase();
   if (query) {
-    const text = [slide.label, slide.file, slide.stain, slide.case_label ?? ""]
+    const text = [slide.label, slide.file, slide.stain, slide.folder_name ?? ""]
       .join(" ")
       .toLowerCase();
     if (!text.includes(query)) return false;

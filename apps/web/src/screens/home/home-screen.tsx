@@ -89,7 +89,7 @@ function ResumeHero({ resume }: { resume: ResumeTarget }) {
           <b className="text-title-sm font-semibold text-fg">{resume.task_name}</b>
         </div>
         <span className="text-body text-fg" data-phi="">
-          {dotJoin([resume.slide_label, resume.case_label, resume.project.name])}
+          {dotJoin([resume.slide_label, resume.folder_name, resume.project.name])}
         </span>
         <span className="flex flex-wrap items-center gap-2 text-body-sm text-fg-dim">
           <Trans>
@@ -204,7 +204,7 @@ function QuickActions({
     {
       icon: "search",
       title: t`Find an object`,
-      text: t`A slide, a case or an ID like T2·C145`,
+      text: t`A slide, a folder or an ID like T2·C145`,
       run: () => void overlay.set("palette"),
     },
     ...(mayCreateProjects

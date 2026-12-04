@@ -245,7 +245,7 @@ function TaskPreview({
           icon: "slides",
           label: t`Where`,
           value: here
-            ? t`Slide ${slidePosition(here.position, task.slides_assigned)} of ${task.slides_assigned}, case ${here.case_label}`
+            ? t`Slide ${slidePosition(here.position, task.slides_assigned)} of ${task.slides_assigned}, folder ${here.folder_name}`
             : t`Slide 1 of ${task.slides_assigned}, not started`,
         },
         {

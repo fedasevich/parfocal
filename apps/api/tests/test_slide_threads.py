@@ -222,9 +222,9 @@ def test_a_reply_on_a_slide_thread_carries_the_case_so_a_project_mute_catches_it
     assert target["task_id"] is None
     assert target["slide_id"] == str(s.slide)
     assert target["thread_id"] == thread["id"]
-    assert "case_id" not in target
-    assert target["origin"]["route"] == "case"
-    assert target["origin"]["case_id"] == str(case)
+    assert "folder_id" not in target
+    assert target["origin"]["route"] == "folder"
+    assert target["origin"]["folder_id"] == str(case)
     assert target["origin"]["task_id"] is None
 
 

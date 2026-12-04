@@ -97,7 +97,7 @@ class ResumeTarget(BaseModel):
     project: ProjectRef
     slide_id: uuid.UUID
     slide_label: str
-    case_label: str | None
+    folder_name: str | None
     position: int
     slides_assigned: int
     object_id: str | None
@@ -172,7 +172,7 @@ def slide_facts(task_id: Any, slide_id: Any, me: uuid.UUID) -> tuple[Any, ...]:
         .join(folders, folders.c.id == slides.c.folder_id)
         .where(slides.c.id == slide_id)
         .scalar_subquery()
-        .label("case_label"),
+        .label("folder_name"),
         select(func.count())
         .where(
             review_decisions.c.task_id == task_id,
@@ -347,7 +347,7 @@ async def resume_of(
         project=task.project,
         slide_id=slide_id,
         slide_label=facts.slide_label,
-        case_label=facts.case_label,
+        folder_name=facts.folder_name,
         position=mine.index(slide_id) + 1,
         slides_assigned=len(mine),
         object_id=object_id,

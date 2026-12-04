@@ -4,15 +4,15 @@ export type PaneSlideIds = Partial<Record<PaneSide, string | undefined>>;
 
 const sideBySide: readonly PaneSide[] = ["left", "right"];
 
-type CaseSlide = { readonly id: string; readonly case?: { readonly label: string } | null };
+type FolderSlide = { readonly id: string; readonly folder?: { readonly id: string } | null };
 
-export function slidesToCompare<Slide extends CaseSlide>(
+export function slidesToCompare<Slide extends FolderSlide>(
   all: readonly Slide[],
   slideId: string,
 ): Slide[] {
-  const caseLabel = all.find((slide) => slide.id === slideId)?.case?.label;
-  if (caseLabel === undefined) return [...all];
-  return all.filter((slide) => slide.case?.label === caseLabel);
+  const folderId = all.find((slide) => slide.id === slideId)?.folder?.id;
+  if (folderId === undefined) return [...all];
+  return all.filter((slide) => slide.folder?.id === folderId);
 }
 
 export function pickSlide(

@@ -85,7 +85,7 @@ test("two filters with no match share one message", async ({ page }) => {
 test("My work lists say when no slide matches a search", async ({ page }) => {
   await page.goto("/my-work?tab=all");
   await expect(page.getByTestId("all-slides-empty")).toHaveCount(0);
-  await page.getByRole("textbox", { name: "Find a slide, case or ID" }).fill("zzz-no-such-slide");
+  await page.getByRole("textbox", { name: "Find a slide, folder or ID" }).fill("zzz-no-such-slide");
   const none = page.getByTestId("all-slides-no-match");
   await expect(none).toContainText("No slide matches these filters");
   await none.getByRole("button", { name: "Clear filters" }).click();

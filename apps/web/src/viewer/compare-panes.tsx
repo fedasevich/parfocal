@@ -146,7 +146,7 @@ export function useCompare(input: CompareInput | null): StageCompare | null {
       ? t`${stain} stain, outside any folder`
       : t`${stain} stain, folder ${folderName}`;
   };
-  const caseSlides = slidesToCompare(all, slideId).map((slide) =>
+  const folderSlides = slidesToCompare(all, slideId).map((slide) =>
     toCompareSlide(slide, noteOf(slide)),
   );
   const [layout, setLayout] = useState<CompareLayout>("side");
@@ -169,7 +169,7 @@ export function useCompare(input: CompareInput | null): StageCompare | null {
   const [frames, setFrames] = useState<Partial<Record<PaneSide, StillFrame>>>({});
   const shown = useRef<Partial<Record<PaneSide, { camera: Camera } & PaneBox>>>({});
   const visible = panesOf(layout);
-  const others = caseSlides.filter((slide) => slide.id !== slideId);
+  const others = folderSlides.filter((slide) => slide.id !== slideId);
   const fallbackRight = others.find((slide) => slide.ihc) ?? others[0];
   const spare = (taken: readonly (string | undefined)[]) =>
     others.find((slide) => !taken.includes(slide.id))?.id ?? others[0]?.id;
@@ -182,7 +182,7 @@ export function useCompare(input: CompareInput | null): StageCompare | null {
     bottomLeft: bottomLeftId,
     bottomRight: bottomRightId,
   };
-  const slideOn = (side: PaneSide) => caseSlides.find((slide) => slide.id === ids[side]);
+  const slideOn = (side: PaneSide) => folderSlides.find((slide) => slide.id === ids[side]);
   const [bottomSets, setBottomSets] = useState<BottomSets>({});
   const urlSets = { setId: input?.setId, withSetId: input?.withSetId };
   const setOn = (side: PaneSide) => setOnPane(side, ids, urlSets, bottomSets);
@@ -346,7 +346,7 @@ export function useCompare(input: CompareInput | null): StageCompare | null {
     if (ids.right !== undefined) input.onShow({ slideId: ids.right, withSlideId: slideId });
   };
   const pickerSlides = (side: PaneSide) =>
-    caseSlides.map((item) => {
+    folderSlides.map((item) => {
       const there = visible.find((other) => other !== side && ids[other] === item.id);
       return {
         ...item,
@@ -392,7 +392,7 @@ export function useCompare(input: CompareInput | null): StageCompare | null {
     if (input.taskId !== undefined || own === undefined) return null;
     const groups = setGroupsFor(side, ids).map((id) => ({
       slideId: id,
-      slideName: caseSlides.find((slide) => slide.id === id)?.name ?? "",
+      slideName: folderSlides.find((slide) => slide.id === id)?.name ?? "",
     }));
     return (
       <PaneSetChooser

@@ -73,12 +73,12 @@ async def project_of(connection: TenantConnection, project_id: uuid.UUID | None)
 def origin_of(
     project_id: uuid.UUID,
     task_id: uuid.UUID | None = None,
-    case_id: uuid.UUID | None = None,
+    folder_id: uuid.UUID | None = None,
 ) -> Origin:
     if task_id is not None:
         return Origin(route=OriginRoute.TASK, project_id=project_id, task_id=task_id)
-    if case_id is not None:
-        return Origin(route=OriginRoute.CASE, project_id=project_id, case_id=case_id)
+    if folder_id is not None:
+        return Origin(route=OriginRoute.FOLDER, project_id=project_id, folder_id=folder_id)
     return Origin(route=OriginRoute.PROJECT, project_id=project_id)
 
 
@@ -207,7 +207,7 @@ async def get_notification_target(
                 object_id=object_id,
                 resolved_from=resolved_from,
                 origin=origin_of(
-                    project_id, task_id=task_id, case_id=slide.folder_id if slide else None
+                    project_id, task_id=task_id, folder_id=slide.folder_id if slide else None
                 ),
             )
         case TargetKind.JOB:
@@ -250,7 +250,7 @@ async def get_notification_target(
                 if thread.slide_id is not None
                 else (thread.object_id, None)
             )
-            case_id = await connection.scalar(
+            folder_id = await connection.scalar(
                 select(slides.c.folder_id).where(slides.c.id == thread.slide_id)
             )
             return Target(
@@ -261,7 +261,7 @@ async def get_notification_target(
                 object_id=object_id,
                 resolved_from=resolved_from,
                 thread_id=thread.id,
-                origin=origin_of(thread.project_id, task_id=thread.task_id, case_id=case_id),
+                origin=origin_of(thread.project_id, task_id=thread.task_id, folder_id=folder_id),
             )
         case TargetKind.DECISION:
             return await decision_target(connection, principal, row, payload)

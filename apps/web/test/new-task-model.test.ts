@@ -93,7 +93,7 @@ const data: TaskData = {
       sub: "",
       slideIds: ["b1", "b2", "b3", "b4", "b5", "b6"],
     },
-    { key: "loose", title: "Loose slides", sub: "", slideIds: ["t102", "t105", "t110"] },
+    { key: "outside", title: "Outside any folder", sub: "", slideIds: ["t102", "t105", "t110"] },
   ],
   resultSets: [
     {
@@ -511,12 +511,12 @@ test("the default draft picks every slide of every group and nothing else", () =
 
 test("a group is ticked, partial or unticked from the picked slides alone", () => {
   const draft = initialDraft(data);
-  const loose = group("loose");
-  assert.equal(groupState(draft, loose), "all");
+  const outside = group("outside");
+  assert.equal(groupState(draft, outside), "all");
   const two = { ...draft, slideIds: withSlides(draft.slideIds, ["t105"], false) };
-  assert.equal(groupState(two, loose), "some");
-  const none = { ...draft, slideIds: withSlides(draft.slideIds, loose.slideIds, false) };
-  assert.equal(groupState(none, loose), "none");
+  assert.equal(groupState(two, outside), "some");
+  const none = { ...draft, slideIds: withSlides(draft.slideIds, outside.slideIds, false) };
+  assert.equal(groupState(none, outside), "none");
 });
 
 test("picking two of three loose slides keeps exactly those two", () => {
@@ -525,7 +525,7 @@ test("picking two of three loose slides keeps exactly those two", () => {
     pickedSlides(draft, data).map((slide) => slide.id),
     ["t102", "t110"],
   );
-  assert.equal(groupState(draft, group("loose")), "some");
+  assert.equal(groupState(draft, group("outside")), "some");
 });
 
 test("withSlides adds without repeating and removes only the named slides", () => {
@@ -548,7 +548,7 @@ test("an old kept draft with groups and extra slides is read into one picked set
   const { slideIds: _gone, ...rest } = initialDraft(data);
   const saved = {
     ...rest,
-    groups: { "S26-04812": true, "S26-04769": false, loose: true },
+    groups: { "S26-04812": true, "S26-04769": false, outside: true },
     extraSlides: ["t088", "a1", "gone"],
   };
   const restored = restoreDraft(saved, data);
@@ -560,7 +560,7 @@ test("an old kept draft with groups and extra slides is read into one picked set
 
 test("an old draft without a group entry keeps that group ticked", () => {
   const { slideIds: _gone, ...rest } = initialDraft(data);
-  const restored = restoreDraft({ ...rest, groups: { loose: false }, extraSlides: [] }, data);
+  const restored = restoreDraft({ ...rest, groups: { outside: false }, extraSlides: [] }, data);
   assert.equal(restored.slideIds.length, 9);
 });
 

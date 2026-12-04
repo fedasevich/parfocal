@@ -54,6 +54,7 @@ function ProjectRoute() {
       view={{
         tab,
         open: scene === "results" ? resultsSlide : search.sets,
+        folder: search.folder,
         importFailed: scene === "importfail",
         addClass: tab === "settings" && search.modal === "addcls",
         addPerson: tab === "settings" ? search.add : undefined,

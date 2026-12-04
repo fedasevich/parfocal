@@ -86,6 +86,17 @@ def test_resume_follows_my_newest_work_on_a_slide_i_have_not_submitted(
     assert home(api, s, "outsider")["resume"] is None
 
 
+def test_the_resume_target_names_the_folder_of_its_slide(api: ApiAs, database: str) -> None:
+    s = study(database)
+    members = [s.user("first")]
+    task(api, s, name="Folder", slide_ids=[], folder_ids=[str(s.case)], reviewer_ids=members)
+    name = str(owner(database, f"SELECT name FROM folders WHERE id = '{s.case}'")[0][0])
+    resume = home(api, s, "first")["resume"]
+    assert (resume["slide_label"], resume["folder_name"]) == ("A1", name)
+    assert "case_label" not in resume
+    assert home(api, s, "outsider")["resume"] is None
+
+
 def test_home_lists_open_tasks_by_due_date_and_the_week_in_numbers(
     api: ApiAs, database: str
 ) -> None:

@@ -136,9 +136,21 @@ def test_all_slides_filters_by_project_set_reviewer_status_and_label(
     (only,) = row["slides"]
     assert [(r["task_code"], r["state"]) for r in only["reviews"]] == [("RT-1", "submitted")]
     assert {item["name"] for item in only["result_sets"]} == {"HoVer-NeXt", "Other model"}
-    assert only["case_label"] is None
+    assert only["folder_name"] is None
     assert slide_ids(api, s, "first") == [str(s.slides[0])]
     assert slide_ids(api, s, "third") == []
+
+
+def test_all_slides_name_the_folder_and_filter_by_its_name(api: ApiAs, database: str) -> None:
+    s = study(database)
+    name = str(owner(database, f"SELECT name FROM folders WHERE id = '{s.case}'")[0][0])
+    rows = api(s.people["owner"]).get("/api/me/slides", params={"q": name[1:]}).json()["slides"]
+    assert {row["folder_id"] for row in rows} == {str(s.case)}
+    assert {row["folder_name"] for row in rows} == {name}
+    assert all("case_id" not in row and "case_label" not in row for row in rows)
+    assert slide_ids(api, s, "owner", q=name) == [row["id"] for row in rows]
+    assert slide_ids(api, s, "outsider", q=name) == []
+    assert slide_ids(api, s, "third", q=name) == []
 
 
 def test_all_slides_filters_by_storage(api: ApiAs, database: str) -> None:
