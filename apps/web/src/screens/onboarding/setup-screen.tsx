@@ -489,10 +489,7 @@ export function SetupScreen({ step, change }: Props) {
     </>,
     <>
       <AuthHeading title={t`Start with a project`}>
-        <Trans>
-          A project holds slides, AI results and review tasks. Cases and patient details are
-          optional.
-        </Trans>
+        <Trans>A project holds slides, AI results and review tasks. Folders are optional.</Trans>
       </AuthHeading>
       <div role="radiogroup" aria-label={t`First project`} className="grid grid-cols-3 gap-2.5">
         {(Object.keys(firsts) as First[]).map((key) => (

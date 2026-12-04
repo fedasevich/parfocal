@@ -45,7 +45,7 @@ export default function FeedbackDialog({
       subtitle={
         sent
           ? t`We read every message. Nothing else from this screen was sent.`
-          : t`Goes to the Parfocal team. Slides, images, names and case details are blurred in your browser before anything is sent.`
+          : t`Goes to the Parfocal team. Slides, images, names and folder details are blurred in your browser before anything is sent.`
       }
       width={560}
       primaryLabel={sent ? t`Done` : t`Send`}
@@ -100,7 +100,7 @@ export default function FeedbackDialog({
               rows={4}
               value={text}
               onChange={(event) => setText(event.target.value)}
-              placeholder={t`Leave out patient names and case numbers.`}
+              placeholder={t`Leave out identifying names and slide numbers.`}
             />
           </FormField>
           {feedback.screenshot ? (
@@ -116,7 +116,7 @@ export default function FeedbackDialog({
               {attach ? (
                 <img
                   src={feedback.screenshot}
-                  alt={t`The screenshot that will be sent, with slides and patient details blurred`}
+                  alt={t`The screenshot that will be sent, with slides and personal details blurred`}
                   data-testid="feedback-screenshot"
                   className="max-h-56 w-full rounded-sm border border-line object-contain"
                 />

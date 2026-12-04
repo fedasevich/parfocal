@@ -298,7 +298,7 @@ export function LiveWizard({
         subtitle={
           <>
             <Trans>Into {project.name}</Trans> · <span className="font-mono">{project.code}</span> ·{" "}
-            {t`Labels and patient names are removed on upload`}
+            {t`Labels and identifying text are removed on upload`}
           </>
         }
         steps={steps}

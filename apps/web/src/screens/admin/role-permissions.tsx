@@ -19,10 +19,10 @@ import {
 } from "./permission-table.ts";
 
 const actionNames: Record<PermissionKey, MessageDescriptor> = {
-  "see-slides": msg`See projects, cases and slides`,
-  "edit-projects": msg`Create projects and cases, edit their details`,
+  "see-slides": msg`See projects, folders and slides`,
+  "edit-projects": msg`Create projects and folders, edit their details`,
   "upload-slides": msg`Upload slides and AI results, fix unmatched files`,
-  "move-slides": msg`Move a slide between cases`,
+  "move-slides": msg`Move a slide between folders`,
   "run-models": msg`Run AI models on slides, cancel, resume and retry the runs`,
   review: msg`Give decisions, annotate, fix results, comment`,
   "set-own-status": msg`Set their own status`,

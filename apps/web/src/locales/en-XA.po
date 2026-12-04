@@ -2902,7 +2902,7 @@ msgid "A project can group slides into folders. New folder takes a name."
 msgstr ""
 
 #: src/screens/onboarding/setup-screen.tsx
-msgid "A project holds slides, AI results and review tasks. Cases and patient details are optional."
+msgid "A project holds slides, AI results and review tasks. Folders are optional."
 msgstr ""
 
 #: src/app-tour/tour-chapters.ts
@@ -4924,10 +4924,6 @@ msgstr ""
 msgid "Cell and region outlines with class, colour and confidence, which QuPath opens"
 msgstr ""
 
-#: src/screens/admin/workspace-settings.tsx
-msgid "Cell cases"
-msgstr ""
-
 #: src/screens/project/settings-zones.tsx
 msgid "Cell distance"
 msgstr ""
@@ -4939,6 +4935,10 @@ msgstr ""
 
 #: src/screens/jobs/run-outputs-zone.tsx
 msgid "Cell outlines"
+msgstr ""
+
+#: src/screens/admin/workspace-settings.tsx
+msgid "Cell slides"
 msgstr ""
 
 #: src/annotations/smart-typing.tsx
@@ -6242,7 +6242,7 @@ msgid "Create my first project"
 msgstr ""
 
 #: src/screens/admin/role-permissions.tsx
-msgid "Create projects and cases, edit their details"
+msgid "Create projects and folders, edit their details"
 msgstr ""
 
 #: src/screens/onboarding/sign-up-screen.tsx
@@ -7826,7 +7826,7 @@ msgid "Figma"
 msgstr ""
 
 #: src/screens/kpi/task-timing-panel.tsx
-msgid "Figures from the timing events of people who allow analytics, with no person, case or slide named."
+msgid "Figures from the timing events of people who allow analytics, with no person, folder or slide named."
 msgstr ""
 
 #: ../../packages/ui/src/components/icon.tsx
@@ -8161,10 +8161,6 @@ msgstr ""
 msgid "For both of them"
 msgstr ""
 
-#: src/screens/admin/workspace-settings.tsx
-msgid "For cases where the lab asks for tumor cellularity, the number line says whether the tumor share is above or below a cutoff whatever the unsure cells are."
-msgstr ""
-
 #: src/study/participant-screen.tsx
 msgid "For each statement, pick how much you agree. Go with your first reaction."
 msgstr ""
@@ -8211,7 +8207,7 @@ msgid "For example, the boundaries in A1 matter most this round."
 msgstr ""
 
 #: src/screens/disagreements/send-modal.tsx
-msgid "For example, the CK slide is in the case"
+msgid "For example, the CK slide is in the folder"
 msgstr ""
 
 #: ../../packages/ui/src/components/notifications-panel.tsx
@@ -8224,6 +8220,10 @@ msgstr ""
 
 #: src/screens/upload/overlays.tsx
 msgid "For scripts. Add slides and result sets to {projectCode} with one call."
+msgstr ""
+
+#: src/screens/admin/workspace-settings.tsx
+msgid "For slides where the lab asks for tumor cellularity, the number line says whether the tumor share is above or below a cutoff whatever the unsure cells are."
 msgstr ""
 
 #: src/screens/upload/files-step.tsx
@@ -8541,7 +8541,7 @@ msgid "goes straight into the project"
 msgstr ""
 
 #: src/feedback/feedback-dialog.tsx
-msgid "Goes to the Parfocal team. Slides, images, names and case details are blurred in your browser before anything is sent."
+msgid "Goes to the Parfocal team. Slides, images, names and folder details are blurred in your browser before anything is sent."
 msgstr ""
 
 #. placeholder {0}: model.slides[result.slide ?? 0]?.path ?? ""
@@ -9695,7 +9695,7 @@ msgstr ""
 
 #: src/screens/upload/live-wizard.tsx
 #: src/screens/upload/upload-page.tsx
-msgid "Labels and patient names are removed on upload"
+msgid "Labels and identifying text are removed on upload"
 msgstr ""
 
 #: ../../packages/ui/src/components/report-editor.tsx
@@ -9830,12 +9830,12 @@ msgstr ""
 msgid "Leave open"
 msgstr ""
 
-#: src/screens/admin/connect-model.tsx
-msgid "Leave out of results"
+#: src/feedback/feedback-dialog.tsx
+msgid "Leave out identifying names and slide numbers."
 msgstr ""
 
-#: src/feedback/feedback-dialog.tsx
-msgid "Leave out patient names and case numbers."
+#: src/screens/admin/connect-model.tsx
+msgid "Leave out of results"
 msgstr ""
 
 #: src/viewer/guided-check.tsx
@@ -10784,7 +10784,7 @@ msgid "Move {0} up"
 msgstr ""
 
 #: src/screens/admin/role-permissions.tsx
-msgid "Move a slide between cases"
+msgid "Move a slide between folders"
 msgstr ""
 
 #: src/viewer/compare-panes.tsx
@@ -15672,7 +15672,7 @@ msgid "See all notifications"
 msgstr ""
 
 #: src/screens/admin/role-permissions.tsx
-msgid "See projects, cases and slides"
+msgid "See projects, folders and slides"
 msgstr ""
 
 #: src/screens/project/project-page.tsx
@@ -18673,7 +18673,7 @@ msgid "The screen recorder did not load. An ad blocker may be blocking it. Sessi
 msgstr ""
 
 #: src/feedback/feedback-dialog.tsx
-msgid "The screenshot that will be sent, with slides and patient details blurred"
+msgid "The screenshot that will be sent, with slides and personal details blurred"
 msgstr ""
 
 #: src/app-tour/tour-chapters.ts

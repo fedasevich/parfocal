@@ -92,7 +92,7 @@ export function SendToAdjudicatorModal({
           id="adjudicator-note"
           rows={3}
           maxLength={300}
-          placeholder={t`For example, the CK slide is in the case`}
+          placeholder={t`For example, the CK slide is in the folder`}
           value={note}
           onChange={(event) => setNote(event.target.value)}
         />

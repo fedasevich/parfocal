@@ -361,7 +361,7 @@ function TumorShare({ lab, notify }: { lab: LabSettings; notify: Notify }) {
   return (
     <Zone
       title={t`Tumor share result`}
-      sub={t`For cases where the lab asks for tumor cellularity, the number line says whether the tumor share is above or below a cutoff whatever the unsure cells are.`}
+      sub={t`For slides where the lab asks for tumor cellularity, the number line says whether the tumor share is above or below a cutoff whatever the unsure cells are.`}
     >
       <div className={rows}>
         <Labelled label={t`Cutoff`} help={t`Tumor cells as a share of the cells typed.`}>
@@ -378,7 +378,7 @@ function TumorShare({ lab, notify }: { lab: LabSettings; notify: Notify }) {
           />
         </Labelled>
         {switchRow(
-          t`Cell cases`,
+          t`Cell slides`,
           "tumor_share_result_pannuke",
           t`For example a block chosen for molecular testing.`,
         )}

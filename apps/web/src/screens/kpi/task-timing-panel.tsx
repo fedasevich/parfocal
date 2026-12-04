@@ -174,7 +174,7 @@ export function TaskTimingPanel() {
             >
               <Icon name="info" size="sm" className="mt-0.5 shrink-0 text-fg-faint" />
               {events.length > 0
-                ? t`Figures from the timing events of people who allow analytics, with no person, case or slide named.`
+                ? t`Figures from the timing events of people who allow analytics, with no person, folder or slide named.`
                 : t`No timing recorded yet. Figures appear as people who allow analytics finish tasks.`}
             </p>
           </TimingPanel>
