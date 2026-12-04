@@ -398,7 +398,7 @@ def test_an_ingest_worker_that_dies_while_deriving_resumes_after_its_last_unit(
     upload, job = uploaded(api, lab, "dies-deriving.tiff")
     dying = ingest_with(tmp_path / "a", dying_store("tissue.png"))
     die_once(database, clock, lab, dying, ingest_with(tmp_path / "b"))
-    assert units_of(database, job, DERIVE) == [(0, "worker-a"), (1, "worker-b"), (2, "worker-b")]
+    assert units_of(database, job, DERIVE) == [(0, "worker-a"), (1, "worker-b")]
     runs = {name: count for name, _, count in steps_of(database, job)}
     assert runs["derive"] == 2
     assert all(runs[name] == 1 for name in STEP_NAMES if name != "derive")

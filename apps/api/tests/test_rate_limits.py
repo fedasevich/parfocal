@@ -9,7 +9,7 @@ import httpx2
 import pytest
 from db_support import ApiAs, api_settings
 from idp_support import signed_in_browser
-from workspace_support import make_workspace
+from workspace_support import make_workspace, owner
 
 from parfocal_api.app import create_app
 from parfocal_api.tables import Role
@@ -21,6 +21,7 @@ BUSY_SESSION = json.loads(
     (Path(__file__).parent / "fixtures" / "busy-viewer-session.json").read_text()
 )
 FLOOD_PAST_THE_LIMIT = 50
+FLOOD_WITHIN_THE_LIMIT = 100
 
 
 def away_from_the_minute_edge(needed: int = 10) -> None:
@@ -100,7 +101,8 @@ def test_a_signed_in_person_is_limited_too(database: str) -> None:
 async def replay_then_flood(database: str, token: str) -> tuple[Counter[int], Counter[int]]:
     settings = api_settings(database)
     busiest = max(BUSY_SESSION["full_minutes"].values())
-    flood = settings.rate_limit_person_per_minute - busiest + FLOOD_PAST_THE_LIMIT
+    already_sent = settings.rate_limit_person_per_minute - busiest - FLOOD_WITHIN_THE_LIMIT
+    flood = FLOOD_WITHIN_THE_LIMIT + FLOOD_PAST_THE_LIMIT
     app = create_app(settings)
     headers = {"authorization": f"Bearer {token}"}
     try:
@@ -120,7 +122,14 @@ async def replay_then_flood(database: str, token: str) -> tuple[Counter[int], Co
                     codes.update(reply.status_code for reply in replies)
                 return codes
 
-            return await send(busiest), await send(flood)
+            session = await send(busiest)
+            await asyncio.to_thread(
+                owner,
+                database,
+                f"UPDATE rate_counters SET count = count + {already_sent} "
+                "WHERE key LIKE 'service:%'",
+            )
+            return session, await send(flood)
     finally:
         await app.state.engine.dispose()
 

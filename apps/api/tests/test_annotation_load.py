@@ -303,6 +303,7 @@ async def run_long_load(
     return timings, samples
 
 
+@pytest.mark.budget
 def test_reads_stay_under_the_p95_budget_while_bulk_inserts_run(database: str) -> None:
     s = studio(database)
     load_before = os.getloadavg()
