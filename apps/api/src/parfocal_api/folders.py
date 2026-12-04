@@ -17,7 +17,7 @@ from parfocal_api.project_access import (
     reads_whole,
     require_reading,
 )
-from parfocal_api.tables import cases, slides
+from parfocal_api.tables import folders, slides
 
 
 class SlideDetail(BaseModel):
@@ -60,12 +60,12 @@ async def case_detail(
 ) -> CaseDetail:
     row = (
         await connection.execute(
-            select(cases).where(cases.c.id == case_id, cases.c.deleted_at.is_(None))
+            select(folders).where(folders.c.id == case_id, folders.c.deleted_at.is_(None))
         )
     ).one_or_none()
     if row is None:
         raise NotFoundError("Case not found")
-    in_case = select(slides).where(slides.c.case_id == case_id, slides.c.deleted_at.is_(None))
+    in_case = select(slides).where(slides.c.folder_id == case_id, slides.c.deleted_at.is_(None))
     grant = await project_grant(connection, principal, row.project_id, Permission.SEE_SLIDES)
     if not reads_whole(grant):
         in_case = in_case.where(slides.c.id.in_(assigned_slides(principal)))
@@ -75,7 +75,7 @@ async def case_detail(
     return CaseDetail(
         id=row.id,
         project_id=row.project_id,
-        label=row.label,
+        label=row.name,
         slides=[
             SlideDetail(
                 id=slide.id,
@@ -101,14 +101,14 @@ async def list_cases(
     connection: TenantConnection,
     project_id: uuid.UUID | None = None,
 ) -> list[CaseSummary]:
-    with_task_slides = cases.c.id.in_(
-        select(slides.c.case_id).where(slides.c.id.in_(assigned_slides(principal)))
+    with_task_slides = folders.c.id.in_(
+        select(slides.c.folder_id).where(slides.c.id.in_(assigned_slides(principal)))
     )
-    statement = select(cases).where(
-        cases.c.deleted_at.is_(None),
-        or_(readable(principal, cases.c.project_id), with_task_slides),
+    statement = select(folders).where(
+        folders.c.deleted_at.is_(None),
+        or_(readable(principal, folders.c.project_id), with_task_slides),
     )
     if project_id is not None:
-        statement = statement.where(cases.c.project_id == project_id)
-    rows = await connection.execute(statement.order_by(cases.c.created_at))
+        statement = statement.where(folders.c.project_id == project_id)
+    rows = await connection.execute(statement.order_by(folders.c.created_at))
     return [CaseSummary.model_validate(row, from_attributes=True) for row in rows]

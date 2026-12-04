@@ -7,7 +7,7 @@ from db_support import APP_URL, ApiAs, with_database
 from sqlalchemy import delete
 from workspace_support import (
     give_security_contact,
-    make_case,
+    make_folder,
     make_project,
     make_slide,
     make_workspace,
@@ -73,7 +73,7 @@ def test_an_audit_event_that_reaches_another_workspace_pages_on_call(
     a = make_workspace(database, {"reviewer": Role.REVIEWER})
     b = make_workspace(database, {"owner": Role.RESEARCHER})
     b_project = make_project(database, b.tenant_id)
-    b_case = make_case(database, b.tenant_id, b_project, "S26-9")
+    b_case = make_folder(database, b.tenant_id, b_project, "S26-9")
     b_slide = make_slide(database, b.tenant_id, b_project, "S26-9 A1", b_case)
     a_project = make_project(database, a.tenant_id)
     a_slide = make_slide(database, a.tenant_id, a_project, "S26-1 A1")

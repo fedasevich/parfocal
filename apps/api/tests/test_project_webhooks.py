@@ -15,7 +15,7 @@ from test_review_tasks import Study, add_set, create, insert_id, study
 from upload_support import single
 from workspace_support import (
     join_project,
-    make_case,
+    make_folder,
     make_project,
     make_slide,
     make_workspace,
@@ -75,7 +75,7 @@ def team(database: str) -> Team:
     )
     project = make_project(database, workspace.tenant_id)
     join_project(database, project, workspace.people["admin"], "owner")
-    case = make_case(database, workspace.tenant_id, project, "Case 7")
+    case = make_folder(database, workspace.tenant_id, project, "Case 7")
     people = workspace.people
     return Team(workspace.tenant_id, people["admin"], people["reviewer"], project, case)
 
@@ -132,7 +132,8 @@ def calls_logged(database: str, team: Team) -> list[dict[str, Any]]:
 def uploads_of(database: str, team: Team) -> list[tuple[Any, ...]]:
     found = value(
         database,
-        "SELECT coalesce(json_agg(json_build_array(kind, case_id, file_name) ORDER BY kind), '[]') "
+        "SELECT coalesce("
+        "json_agg(json_build_array(kind, folder_id, file_name) ORDER BY kind), '[]') "
         f"FROM uploads WHERE project_id = '{team.project}'",
     )
     return [tuple(item) for item in parsed(found)]
@@ -273,7 +274,7 @@ def test_a_case_outside_the_project_and_a_bad_body_are_refused_and_logged(
 ) -> None:
     hook = new_secret(hooked, team)
     elsewhere = make_project(database, team.tenant_id)
-    other_case = make_case(database, team.tenant_id, elsewhere, "Case 8")
+    other_case = make_folder(database, team.tenant_id, elsewhere, "Case 8")
     outside = call(hooked, hook, body_of(site, team, case_id=str(other_case)))
     assert outside.status_code == 404
     assert outside.json()["code"] == "webhook-case-not-found"
@@ -320,7 +321,7 @@ def test_an_archived_project_or_a_deleted_case_takes_no_slides(
     hooked: ApiAs, team: Team, site: Site, database: str
 ) -> None:
     hook = new_secret(hooked, team)
-    owner(database, f"UPDATE cases SET deleted_at = now() WHERE id = '{team.case}'")
+    owner(database, f"UPDATE folders SET deleted_at = now() WHERE id = '{team.case}'")
     deleted_case = call(hooked, hook, body_of(site, team))
     assert deleted_case.json()["code"] == "webhook-case-not-found"
     owner(database, f"UPDATE projects SET archived_at = now() WHERE id = '{team.project}'")
@@ -363,7 +364,7 @@ def ingest_finished(
 def ingested(database: str, s: Study, upload_id: str) -> uuid.UUID:
     return insert_id(
         database,
-        "INSERT INTO slides (tenant_id, project_id, case_id, label, upload_id, original_key) "
+        "INSERT INTO slides (tenant_id, project_id, folder_id, label, upload_id, original_key) "
         f"VALUES ('{s.tenant_id}', '{s.project}', '{s.case}', 'webhook-scan', '{upload_id}', "
         f"'t/{s.tenant_id}/slides/{upload_id}') RETURNING id",
     )

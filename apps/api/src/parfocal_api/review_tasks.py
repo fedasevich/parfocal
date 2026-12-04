@@ -70,7 +70,7 @@ from parfocal_api.tables import (
     TaskKind,
     TaskScope,
     TaskSplit,
-    cases,
+    folders,
     opinion_forms,
     project_members,
     projects,
@@ -469,7 +469,7 @@ async def slides_named(
     chosen = {
         row.id: row
         for row in await connection.execute(
-            select(slides.c.id, slides.c.label, slides.c.case_id).where(
+            select(slides.c.id, slides.c.label, slides.c.folder_id).where(
                 slides.c.project_id == project_id,
                 slides.c.deleted_at.is_(None),
                 slides.c.id.in_(wanted),
@@ -482,10 +482,10 @@ async def slides_named(
     if draft.case_ids:
         found_cases = set(
             await connection.scalars(
-                select(cases.c.id).where(
-                    cases.c.project_id == project_id,
-                    cases.c.deleted_at.is_(None),
-                    cases.c.id.in_(draft.case_ids),
+                select(folders.c.id).where(
+                    folders.c.project_id == project_id,
+                    folders.c.deleted_at.is_(None),
+                    folders.c.id.in_(draft.case_ids),
                 )
             )
         )
@@ -494,8 +494,8 @@ async def slides_named(
         for case_id in dict.fromkeys(draft.case_ids):
             ordered.extend(
                 await connection.execute(
-                    select(slides.c.id, slides.c.label, slides.c.case_id)
-                    .where(slides.c.case_id == case_id, slides.c.deleted_at.is_(None))
+                    select(slides.c.id, slides.c.label, slides.c.folder_id)
+                    .where(slides.c.folder_id == case_id, slides.c.deleted_at.is_(None))
                     .order_by(slides.c.created_at, slides.c.label)
                 )
             )

@@ -19,7 +19,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import ARRAY
 
 from parfocal_api.tables.base import one_of
-from parfocal_api.tables.cases import case_timestamps, owned_ids
+from parfocal_api.tables.projects import folder_timestamps, owned_ids
 from parfocal_common.data_classes import OPERATIONAL, PERSONAL, PHI
 from parfocal_common.db import metadata, tenant_foreign_key, tenant_unique
 
@@ -76,7 +76,7 @@ result_sets = Table(
         nullable=True,
         info=PERSONAL,
     ),
-    *case_timestamps(),
+    *folder_timestamps(),
     UniqueConstraint("id", "project_id"),
     tenant_unique(),
     ForeignKeyConstraint(["project_id", "tenant_id"], ["projects.id", "projects.tenant_id"]),

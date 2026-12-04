@@ -5,7 +5,7 @@ from typing import Any
 
 import pytest
 from db_support import ApiAs
-from workspace_support import make_case, make_project, make_slide, make_workspace, owner
+from workspace_support import make_folder, make_project, make_slide, make_workspace, owner
 
 from parfocal_api.settings_catalogue import BY_KEY, TS_PATH, Layer, render
 from parfocal_api.tables import Role
@@ -365,7 +365,7 @@ def test_an_alignment_is_saved_read_and_cleared_when_either_slide_is_replaced(
     workspace = make_workspace(database, PEOPLE)
     people = workspace.people
     project = make_project(database, workspace.tenant_id)
-    case = make_case(database, workspace.tenant_id, project, "S26-09001")
+    case = make_folder(database, workspace.tenant_id, project, "S26-09001")
     he = make_slide(database, workspace.tenant_id, project, "A1", case)
     ck = make_slide(database, workspace.tenant_id, project, "A2", case)
     other = make_slide(database, workspace.tenant_id, project, "A3", case)

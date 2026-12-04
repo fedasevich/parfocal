@@ -46,7 +46,7 @@ from parfocal_api.showcase import (
     seed,
     viewer_emails_of,
 )
-from parfocal_api.showcase_case import BROKEN_SLIDE
+from parfocal_api.showcase_folder import BROKEN_SLIDE
 from parfocal_api.showcase_results import (
     CELLS_MODEL,
     MODEL_RESULTS,

@@ -31,7 +31,7 @@ from parfocal_api.tables import (
     annotations,
     audit_events,
     audit_people,
-    cases,
+    folders,
     project_classes,
     project_members,
     projects,
@@ -200,17 +200,17 @@ async def slide_states(connection: AsyncConnection, project_id: uuid.UUID) -> li
             select(
                 slides.c.id,
                 slides.c.label,
-                slides.c.case_id,
+                slides.c.folder_id,
                 slides.c.created_at,
                 slides.c.storage,
                 slides.c.notices,
                 slides.c.project_id,
                 projects.c.number.label("project_number"),
                 projects.c.name.label("project_name"),
-                cases.c.label.label("case_label"),
+                folders.c.name.label("case_label"),
             )
             .join(projects, projects.c.id == slides.c.project_id)
-            .outerjoin(cases, cases.c.id == slides.c.case_id)
+            .outerjoin(folders, folders.c.id == slides.c.folder_id)
             .where(live_slides(project_id))
         )
     ).all()
@@ -261,8 +261,8 @@ async def get_project_overview(
     project = await whole_project(connection, principal, project_id)
     case_count = await connection.scalar(
         select(func.count())
-        .select_from(cases)
-        .where(cases.c.project_id == project_id, cases.c.deleted_at.is_(None))
+        .select_from(folders)
+        .where(folders.c.project_id == project_id, folders.c.deleted_at.is_(None))
     )
     set_count = await connection.scalar(
         select(func.count()).select_from(result_sets).where(live_sets(project_id))
@@ -281,11 +281,11 @@ async def get_project_overview(
         select(func.coalesce(func.sum(slides.c.file_bytes), 0)).where(live_slides(project_id))
     )
     groups = await connection.execute(
-        select(cases.c.id, cases.c.label, func.count(slides.c.id).label("slide_count"))
-        .outerjoin(slides, and_(slides.c.case_id == cases.c.id, slides.c.deleted_at.is_(None)))
-        .where(cases.c.project_id == project_id, cases.c.deleted_at.is_(None))
-        .group_by(cases.c.id, cases.c.label)
-        .order_by(cases.c.label_lower, cases.c.id)
+        select(folders.c.id, folders.c.name, func.count(slides.c.id).label("slide_count"))
+        .outerjoin(slides, and_(slides.c.folder_id == folders.c.id, slides.c.deleted_at.is_(None)))
+        .where(folders.c.project_id == project_id, folders.c.deleted_at.is_(None))
+        .group_by(folders.c.id, folders.c.name)
+        .order_by(folders.c.name_lower, folders.c.id)
     )
     files = await connection.execute(
         select(slides.c.id, slides.c.label, slides.c.stain)
@@ -304,7 +304,7 @@ async def get_project_overview(
         reviewed_slides=reviewed,
         needs_review=sum(1 for state in states if state in NEEDS_REVIEW),
         no_results=sum(1 for state in states if state is State.UPLOADED),
-        case_groups=[CaseGroup(label=row.label, slide_count=row.slide_count) for row in groups],
+        case_groups=[CaseGroup(label=row.name, slide_count=row.slide_count) for row in groups],
         slide_files=[
             SlideFile(
                 slide_id=row.id,
@@ -338,13 +338,13 @@ async def list_project_slides(
                 slides.c.id,
                 slides.c.label,
                 slides.c.stain,
-                slides.c.case_id,
+                slides.c.folder_id,
                 slides.c.width,
                 slides.c.height,
-                cases.c.label.label("case_label"),
+                folders.c.name.label("case_label"),
                 ai_hidden(principal, slides.c.project_id, slides.c.id).label("hidden"),
             )
-            .outerjoin(cases, cases.c.id == slides.c.case_id)
+            .outerjoin(folders, folders.c.id == slides.c.folder_id)
             .where(
                 live_slides(project_id),
                 readable_slide(principal, slides.c.project_id, slides.c.id),
@@ -369,7 +369,9 @@ async def list_project_slides(
             id=row.id,
             label=row.label,
             stain=row.stain,
-            case=(None if row.case_id is None else SlideCase(id=row.case_id, label=row.case_label)),
+            case=(
+                None if row.folder_id is None else SlideCase(id=row.folder_id, label=row.case_label)
+            ),
             result_set_ids=[] if row.hidden else sets.get(row.id, []),
             drawn_count=drawn.get(row.id, 0),
             width=row.width,

@@ -129,12 +129,14 @@ def join_project(database: str, project_id: uuid.UUID, who: MemberPrincipal, rol
     )
 
 
-def make_case(database: str, tenant_id: uuid.UUID, project_id: uuid.UUID, label: str) -> uuid.UUID:
+def make_folder(
+    database: str, tenant_id: uuid.UUID, project_id: uuid.UUID, label: str
+) -> uuid.UUID:
     return uuid.UUID(
         str(
             owner(
                 database,
-                "INSERT INTO cases (tenant_id, project_id, label) "
+                "INSERT INTO folders (tenant_id, project_id, name) "
                 f"VALUES ('{tenant_id}', '{project_id}', '{label}') RETURNING id",
             )[0][0]
         )
@@ -153,7 +155,7 @@ def make_slide(
         str(
             owner(
                 database,
-                "INSERT INTO slides (tenant_id, project_id, case_id, label) "
+                "INSERT INTO slides (tenant_id, project_id, folder_id, label) "
                 f"VALUES ('{tenant_id}', '{project_id}', {case}, '{label}') RETURNING id",
             )[0][0]
         )

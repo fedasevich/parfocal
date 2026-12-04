@@ -60,9 +60,9 @@ async def taken_labels(
     connection: AsyncConnection, project_id: uuid.UUID, case_id: uuid.UUID | None, stem: str
 ) -> set[str]:
     place = (
-        slides.c.case_id == case_id
+        slides.c.folder_id == case_id
         if case_id is not None
-        else (slides.c.project_id == project_id) & slides.c.case_id.is_(None)
+        else (slides.c.project_id == project_id) & slides.c.folder_id.is_(None)
     )
     rows = await connection.scalars(
         select(slides.c.label).where(
@@ -100,7 +100,7 @@ async def insert_slide(connection: AsyncConnection, upload: Any, facts: SlideFac
     stem = NEUTRAL_LABEL
     for _ in range(LABEL_ATTEMPTS):
         label = free_label(
-            stem, await taken_labels(connection, upload.project_id, upload.case_id, stem)
+            stem, await taken_labels(connection, upload.project_id, upload.folder_id, stem)
         )
         try:
             async with connection.begin_nested():
@@ -109,7 +109,7 @@ async def insert_slide(connection: AsyncConnection, upload: Any, facts: SlideFac
                         id=facts.slide_id,
                         tenant_id=upload.tenant_id,
                         project_id=upload.project_id,
-                        case_id=upload.case_id,
+                        folder_id=upload.folder_id,
                         label=label,
                         upload_id=upload.id,
                         format=facts.format,
@@ -148,7 +148,7 @@ async def publish_slide(connection: AsyncConnection, upload: Any, facts: SlideFa
         details={
             "upload_id": str(upload.id),
             "project_id": str(upload.project_id),
-            "case_id": str(upload.case_id) if upload.case_id else None,
+            "case_id": str(upload.folder_id) if upload.folder_id else None,
             "format": facts.format,
             "file_bytes": facts.file_bytes,
             "sha256": facts.sha256,

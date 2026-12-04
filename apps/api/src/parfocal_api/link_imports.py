@@ -11,8 +11,8 @@ from sqlalchemy import insert
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.audit import Actor, AuditAction, actor_of
-from parfocal_api.case_sorting import SlideOutcome, SortedFile, SortingRequest, draft_of
 from parfocal_api.context import CurrentPrincipal, Store, TenantConnection, keyring_of
+from parfocal_api.folder_sorting import SlideOutcome, SortedFile, SortingRequest, draft_of
 from parfocal_api.import_sources import Reach, saved_reach
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import Principal, database_scope

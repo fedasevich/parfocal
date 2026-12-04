@@ -28,7 +28,7 @@ from parfocal_api.result_sets import require_uploading
 from parfocal_api.settings import ApiSettings
 from parfocal_api.tables import (
     UploadStatus,
-    cases,
+    folders,
     job_steps,
     jobs,
     projects,
@@ -375,7 +375,7 @@ async def audit_by(
         tenant_id=row.tenant_id,
         details={
             "project_id": str(row.project_id),
-            "case_id": str(row.case_id) if row.case_id else None,
+            "case_id": str(row.folder_id) if row.folder_id else None,
             "size_bytes": row.size_bytes,
             "part_count": row.part_count,
         },
@@ -476,10 +476,10 @@ async def create_upload(
     await require_uploading(connection, principal, project.id, project.archived_at is not None)
     if meta.case_id is not None:
         found = await connection.scalar(
-            select(cases.c.id).where(
-                cases.c.id == meta.case_id,
-                cases.c.project_id == project.id,
-                cases.c.deleted_at.is_(None),
+            select(folders.c.id).where(
+                folders.c.id == meta.case_id,
+                folders.c.project_id == project.id,
+                folders.c.deleted_at.is_(None),
             )
         )
         if found is None:
@@ -495,7 +495,7 @@ async def create_upload(
             id=upload_id,
             tenant_id=project.tenant_id,
             project_id=project.id,
-            case_id=meta.case_id,
+            folder_id=meta.case_id,
             file_name=draft.filename,
             size_bytes=meta.size,
             last_modified_ms=meta.last_modified,
@@ -546,7 +546,7 @@ async def find_open_upload(
     return OpenUpload(
         **plan_of(row).model_dump(),
         project_id=row.project_id,
-        case_id=row.case_id,
+        case_id=row.folder_id,
         size=row.size_bytes,
         created_at=row.created_at,
     )
@@ -735,7 +735,7 @@ def base_state(row: Any) -> dict[str, Any]:
     return {
         "upload_id": row.id,
         "project_id": row.project_id,
-        "case_id": row.case_id,
+        "case_id": row.folder_id,
         "kind": UploadKind(row.kind),
         "upload_status": UploadStatus(row.status),
         "job_id": row.job_id,

@@ -6,7 +6,7 @@ from sqlalchemy import func, insert, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.opinion_questions import DEFAULT_QUESTIONS, publish
-from parfocal_api.tables import cases, projects, slides
+from parfocal_api.tables import folders, projects, slides
 from parfocal_common.envelope import MasterKeyring
 from parfocal_common.ingest import original_key
 
@@ -14,7 +14,7 @@ TEST_KEYRING = MasterKeyring.from_setting(TEST_MASTER_KEYS)
 
 
 @dataclass(frozen=True)
-class SeededCase:
+class SeededFolder:
     project_id: uuid.UUID
     case_id: uuid.UUID
     label: str
@@ -45,12 +45,12 @@ async def seed_project(
     return project_id
 
 
-async def seed_case(connection: AsyncConnection, tenant_id: uuid.UUID) -> SeededCase:
+async def seed_folder(connection: AsyncConnection, tenant_id: uuid.UUID) -> SeededFolder:
     project_id = await seed_project(connection, tenant_id)
     case_id = uuid.uuid4()
     label = f"S26-{uuid.uuid4().hex[:6].upper()}"
     await connection.execute(
-        insert(cases).values(
+        insert(folders).values(
             id=case_id,
             tenant_id=tenant_id,
             project_id=project_id,
@@ -94,4 +94,4 @@ async def seed_case(connection: AsyncConnection, tenant_id: uuid.UUID) -> Seeded
             },
         ],
     )
-    return SeededCase(project_id, case_id, label, slide_ids, loose_slide_id)
+    return SeededFolder(project_id, case_id, label, slide_ids, loose_slide_id)

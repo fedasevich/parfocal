@@ -186,7 +186,7 @@ async def get_notification_target(
         case TargetKind.SLIDE:
             slide = (
                 await connection.execute(
-                    select(slides.c.project_id, slides.c.case_id).where(
+                    select(slides.c.project_id, slides.c.folder_id).where(
                         slides.c.id == row.target_id, slides.c.deleted_at.is_(None)
                     )
                 )
@@ -207,7 +207,7 @@ async def get_notification_target(
                 object_id=object_id,
                 resolved_from=resolved_from,
                 origin=origin_of(
-                    project_id, task_id=task_id, case_id=slide.case_id if slide else None
+                    project_id, task_id=task_id, case_id=slide.folder_id if slide else None
                 ),
             )
         case TargetKind.JOB:
@@ -251,7 +251,7 @@ async def get_notification_target(
                 else (thread.object_id, None)
             )
             case_id = await connection.scalar(
-                select(slides.c.case_id).where(slides.c.id == thread.slide_id)
+                select(slides.c.folder_id).where(slides.c.id == thread.slide_id)
             )
             return Target(
                 kind=TargetKind.THREAD,

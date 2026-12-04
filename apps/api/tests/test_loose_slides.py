@@ -8,7 +8,7 @@ from db_support import ApiAs
 from fixture_support import fixture_path
 from test_result_uploads import REGIONS, SLIDE, choose_and_import, pick, upload_result
 from upload_support import Lab, run_worker, send_file, start_upload, status_of
-from workspace_support import make_case, owner
+from workspace_support import make_folder, owner
 
 pytestmark = [pytest.mark.db, pytest.mark.usefixtures("storage")]
 
@@ -45,7 +45,7 @@ def listed(api: ApiAs, lab: Lab) -> dict[str, tuple[Any, Any]]:
 
 
 def case_of(database: str, slide_id: str) -> Any:
-    return owner(database, f"SELECT case_id FROM slides WHERE id = '{slide_id}'")[0][0]
+    return owner(database, f"SELECT folder_id FROM slides WHERE id = '{slide_id}'")[0][0]
 
 
 def move(api: ApiAs, lab: Lab, slide_id: str, case_id: uuid.UUID) -> Any:
@@ -90,7 +90,7 @@ def test_a_loose_slide_is_filed_into_a_case_later_with_its_results(
     choose_and_import(api, database, lab, result, tmp_path / "work")
     set_id = status_of(api, lab.lead, result)["result_set_id"]
 
-    case_id = make_case(database, lab.tenant_id, lab.project, "S26-07002")
+    case_id = make_folder(database, lab.tenant_id, lab.project, "S26-07002")
     filed = move(api, lab, slide_id, case_id)
     assert filed.status_code == 200, filed.text
     assert (filed.json()["from_case_id"], filed.json()["result_set_ids"]) == (None, [set_id])

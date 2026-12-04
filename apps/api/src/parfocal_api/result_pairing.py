@@ -17,7 +17,7 @@ from parfocal_api.result_sets import require_uploading
 from parfocal_api.slide_ingest import label_of
 from parfocal_api.tables import (
     UploadStatus,
-    cases,
+    folders,
     jobs,
     projects,
     slides,
@@ -135,16 +135,16 @@ async def existing_slides(
 ) -> list[SlideCandidate]:
     if case_id is not None:
         found = await connection.scalar(
-            select(cases.c.id).where(
-                cases.c.id == case_id,
-                cases.c.project_id == project_id,
-                cases.c.deleted_at.is_(None),
+            select(folders.c.id).where(
+                folders.c.id == case_id,
+                folders.c.project_id == project_id,
+                folders.c.deleted_at.is_(None),
             )
         )
         if found is None:
             raise CaseNotFoundError
     place = (
-        slides.c.case_id == case_id if case_id is not None else slides.c.project_id == project_id
+        slides.c.folder_id == case_id if case_id is not None else slides.c.project_id == project_id
     )
     rows = await connection.execute(
         select(slides.c.id, slides.c.label, uploads.c.file_name)

@@ -7,13 +7,13 @@ from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record
-from parfocal_api.cases import CASE_SLIDE_ORDER, CaseDetail, SlideDetail, case_detail
 from parfocal_api.context import CurrentPrincipal, TenantConnection
+from parfocal_api.folders import CASE_SLIDE_ORDER, CaseDetail, SlideDetail, case_detail
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import database_scope
 from parfocal_api.problems import BadRequestError, ConflictError, NotFoundError
 from parfocal_api.projects import require_open_project, require_owner
-from parfocal_api.tables import cases, slides
+from parfocal_api.tables import folders, slides
 
 Stain = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60)]
 SlideLabel = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
@@ -60,9 +60,9 @@ async def require_free_label(
     label: str,
 ) -> None:
     same_place = (
-        slides.c.case_id == case_id
+        slides.c.folder_id == case_id
         if case_id is not None
-        else (slides.c.project_id == project_id) & slides.c.case_id.is_(None)
+        else (slides.c.project_id == project_id) & slides.c.folder_id.is_(None)
     )
     taken = await connection.scalar(
         select(slides.c.id).where(
@@ -99,7 +99,7 @@ async def change_slide_details(
     given = change.model_dump(include=change.model_fields_set)
     if "label" in given:
         await require_free_label(
-            connection, slide_id, slide.project_id, slide.case_id, given["label"]
+            connection, slide_id, slide.project_id, slide.folder_id, given["label"]
         )
     changed = {name: value for name, value in given.items() if getattr(slide, name) != value}
     if changed:
@@ -134,7 +134,7 @@ async def reorder_case_slides(
     connection: TenantConnection,
 ) -> CaseDetail:
     project_id = await connection.scalar(
-        select(cases.c.project_id).where(cases.c.id == case_id, cases.c.deleted_at.is_(None))
+        select(folders.c.project_id).where(folders.c.id == case_id, folders.c.deleted_at.is_(None))
     )
     if project_id is None:
         raise NotFoundError("Case not found")
@@ -144,7 +144,7 @@ async def reorder_case_slides(
         (
             await connection.scalars(
                 select(slides.c.id)
-                .where(slides.c.case_id == case_id, slides.c.deleted_at.is_(None))
+                .where(slides.c.folder_id == case_id, slides.c.deleted_at.is_(None))
                 .order_by(*CASE_SLIDE_ORDER)
             )
         ).all()

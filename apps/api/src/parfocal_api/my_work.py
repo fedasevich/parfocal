@@ -27,7 +27,7 @@ from parfocal_api.tables import (
     StartMode,
     TaskScope,
     annotations,
-    cases,
+    folders,
     opinions,
     project_members,
     projects,
@@ -450,7 +450,7 @@ async def describe(
                 id=row.id,
                 label=row.label,
                 project=project_ref(row),
-                case_id=row.case_id,
+                case_id=row.folder_id,
                 case_label=row.case_label,
                 result_sets=sets.get(row.id, []),
                 reviews=reviews,
@@ -475,17 +475,17 @@ def slides_statement(
         select(
             slides.c.id,
             slides.c.label,
-            slides.c.case_id,
+            slides.c.folder_id,
             slides.c.created_at,
             slides.c.storage,
             slides.c.notices,
             slides.c.project_id,
             projects.c.number.label("project_number"),
             projects.c.name.label("project_name"),
-            cases.c.label.label("case_label"),
+            folders.c.name.label("case_label"),
         )
         .join(projects, projects.c.id == slides.c.project_id)
-        .outerjoin(cases, cases.c.id == slides.c.case_id)
+        .outerjoin(folders, folders.c.id == slides.c.folder_id)
         .where(
             slides.c.deleted_at.is_(None),
             readable_slide(principal, slides.c.project_id, slides.c.id),
@@ -515,7 +515,7 @@ def slides_statement(
     if q:
         pattern = f"%{q.replace('%', r'\%').replace('_', r'\_')}%"
         statement = statement.where(
-            or_(slides.c.label.ilike(pattern), cases.c.label.ilike(pattern))
+            or_(slides.c.label.ilike(pattern), folders.c.name.ilike(pattern))
         )
     return statement
 

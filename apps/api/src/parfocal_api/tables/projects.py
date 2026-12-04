@@ -93,7 +93,7 @@ def owned_ids() -> list[Column[uuid.UUID]]:
     ]
 
 
-def case_timestamps() -> list[Column[datetime]]:
+def folder_timestamps() -> list[Column[datetime]]:
     return [
         *timestamps(),
         Column("deleted_at", DateTime(timezone=True), nullable=True, info=OPERATIONAL),
@@ -113,7 +113,7 @@ projects = Table(
         nullable=False,
         info=OPERATIONAL,
     ),
-    *case_timestamps(),
+    *folder_timestamps(),
     Column("colour", SmallInteger, nullable=False, server_default="0", info=OPERATIONAL),
     Column(
         "template",
@@ -176,13 +176,13 @@ project_members = Table(
     one_of("role", ProjectRole),
 )
 
-cases = Table(
-    "cases",
+folders = Table(
+    "folders",
     metadata,
     *owned_ids(),
     Column("project_id", Uuid[uuid.UUID](), nullable=False, index=True, info=OPERATIONAL),
-    Column("label", String(100), nullable=False, info=PHI),
-    Column("label_lower", Text, Computed("lower(label)", persisted=True), nullable=False, info=PHI),
+    Column("name", String(100), nullable=False, info=PHI),
+    Column("name_lower", Text, Computed("lower(name)", persisted=True), nullable=False, info=PHI),
     Column(
         "created_by_user_id",
         Uuid[uuid.UUID](),
@@ -190,12 +190,18 @@ cases = Table(
         nullable=True,
         info=PERSONAL,
     ),
-    *case_timestamps(),
-    UniqueConstraint("project_id", "label"),
+    *folder_timestamps(),
     UniqueConstraint("id", "tenant_id"),
     UniqueConstraint("id", "project_id"),
     ForeignKeyConstraint(["project_id", "tenant_id"], ["projects.id", "projects.tenant_id"]),
     tenant_unique("id", "project_id"),
+    Index(
+        "ix_folders_project_id_name",
+        "project_id",
+        "name",
+        unique=True,
+        postgresql_where=text("deleted_at IS NULL"),
+    ),
 )
 
 slides = Table(
@@ -203,7 +209,7 @@ slides = Table(
     metadata,
     *owned_ids(),
     Column("project_id", Uuid[uuid.UUID](), nullable=False, index=True, info=OPERATIONAL),
-    Column("case_id", Uuid[uuid.UUID](), nullable=True, index=True, info=OPERATIONAL),
+    Column("folder_id", Uuid[uuid.UUID](), nullable=True, index=True, info=OPERATIONAL),
     Column("label", String(200), nullable=False, info=PHI),
     Column("label_lower", Text, Computed("lower(label)", persisted=True), nullable=False, info=PHI),
     Column("barcode", String(100), nullable=True, info=PHI),
@@ -232,7 +238,7 @@ slides = Table(
     Column("remote_failing_since", DateTime(timezone=True), nullable=True, info=OPERATIONAL),
     Column("remote_read_at", DateTime(timezone=True), nullable=True, info=OPERATIONAL),
     Column("layer_groups", JSONB(none_as_null=True), nullable=True, info=PHI),
-    *case_timestamps(),
+    *folder_timestamps(),
     UniqueConstraint("project_id", "barcode"),
     UniqueConstraint("id", "project_id"),
     one_of("storage", SlideStorage),
@@ -240,8 +246,8 @@ slides = Table(
     CheckConstraint("storage <> 'remote' OR remote_path IS NOT NULL", name="remote_path"),
     tenant_unique(),
     Index(
-        "ix_slides_case_id_label",
-        "case_id",
+        "ix_slides_folder_id_label",
+        "folder_id",
         "label",
         unique=True,
         postgresql_where=text("deleted_at IS NULL"),
@@ -251,11 +257,12 @@ slides = Table(
         "project_id",
         "label",
         unique=True,
-        postgresql_where=text("case_id IS NULL AND deleted_at IS NULL"),
+        postgresql_where=text("folder_id IS NULL AND deleted_at IS NULL"),
     ),
     ForeignKeyConstraint(["project_id", "tenant_id"], ["projects.id", "projects.tenant_id"]),
     ForeignKeyConstraint(
-        ["case_id", "project_id", "tenant_id"], ["cases.id", "cases.project_id", "cases.tenant_id"]
+        ["folder_id", "project_id", "tenant_id"],
+        ["folders.id", "folders.project_id", "folders.tenant_id"],
     ),
     ForeignKeyConstraint(
         ["upload_id", "project_id", "tenant_id"],

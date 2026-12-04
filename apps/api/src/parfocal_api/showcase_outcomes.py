@@ -34,8 +34,8 @@ from parfocal_api.review_states import sign_off_review_task
 from parfocal_api.review_tasks import Scope, SlideSet, TaskDraft, create_review_task
 from parfocal_api.reviewed_layer import AddedDraft, EditDraft, add_review_object, save_review_edit
 from parfocal_api.seed_request import seed_request
-from parfocal_api.showcase_case import seed_http
 from parfocal_api.showcase_demo import order_now
+from parfocal_api.showcase_folder import seed_http
 from parfocal_api.showcase_reviews import box
 from parfocal_api.tables import (
     AnchorKind,

@@ -21,7 +21,7 @@ def add_case(database: str, r: Review, tenant: uuid.UUID, label: str) -> uuid.UU
         str(
             owner(
                 database,
-                "INSERT INTO cases (tenant_id, project_id, label) "
+                "INSERT INTO folders (tenant_id, project_id, name) "
                 f"VALUES ('{tenant}', '{r.project}', '{label}') RETURNING id",
             )[0][0]
         )
@@ -37,7 +37,7 @@ def cases_for(database: str, r: Review) -> tuple[uuid.UUID, uuid.UUID, MemberPri
     tenant = tenant_of(database, r)
     source = add_case(database, r, tenant, "Move source")
     target = add_case(database, r, tenant, "Move target")
-    owner(database, f"UPDATE slides SET case_id = '{source}' WHERE id = '{r.slide}'")
+    owner(database, f"UPDATE slides SET folder_id = '{source}' WHERE id = '{r.slide}'")
     mover = person(database, tenant, f"mover-{uuid.uuid4().hex[:6]}", Role.RESEARCHER)
     join_project(database, r.project, mover, "owner")
     return source, target, mover
@@ -121,7 +121,7 @@ def test_a_move_waits_while_a_task_holding_the_slide_is_signed_off(
 
     refused = api(mover).post(f"/api/slides/{r.slide}/move", json=move)
     assert (refused.status_code, refused.json()["code"]) == (409, "task-signed-off")
-    assert owner(database, f"SELECT case_id FROM slides WHERE id = '{r.slide}'") == [(source,)]
+    assert owner(database, f"SELECT folder_id FROM slides WHERE id = '{r.slide}'") == [(source,)]
     assert moves_logged(database, source) == []
 
     reopened = api(r.people["owner"]).post(f"{task}/evaluation-versions", json=REASON)
@@ -141,7 +141,7 @@ def test_a_slide_leaves_its_case_for_the_loose_slides_and_comes_back(
     loose = api(mover).post(path, json={"case_id": None, "reason": MOVE_REASON})
     assert loose.status_code == 200, loose.text
     assert (loose.json()["from_case_id"], loose.json()["to_case_id"]) == (str(source), None)
-    assert owner(database, f"SELECT case_id FROM slides WHERE id = '{r.slide}'") == [(None,)]
+    assert owner(database, f"SELECT folder_id FROM slides WHERE id = '{r.slide}'") == [(None,)]
     assert [entry["direction"] for entry in moves_logged(database, source)] == ["out"]
     again = api(mover).post(path, json={"case_id": None, "reason": MOVE_REASON})
     assert (again.status_code, again.json()["code"]) == (400, "slide-already-in-case")
@@ -179,7 +179,7 @@ def test_a_move_needs_a_reason_an_owner_and_another_case_of_the_project(
         str(
             owner(
                 database,
-                "INSERT INTO cases (tenant_id, project_id, label) "
+                "INSERT INTO folders (tenant_id, project_id, name) "
                 f"VALUES ('{tenant}', '{elsewhere}', 'Other case') RETURNING id",
             )[0][0]
         )
@@ -188,7 +188,7 @@ def test_a_move_needs_a_reason_an_owner_and_another_case_of_the_project(
     assert (across.status_code, across.json()["code"]) == (400, "case-outside-project")
     owner(
         database,
-        "INSERT INTO slides (tenant_id, project_id, case_id, label) "
+        "INSERT INTO slides (tenant_id, project_id, folder_id, label) "
         f"VALUES ('{tenant}', '{r.project}', '{target}', "
         f"(SELECT label FROM slides WHERE id = '{r.slide}'))",
     )

@@ -13,7 +13,7 @@ from fastapi.testclient import TestClient
 from fixture_support import fixture_path
 from link_support import Site, serving
 from upload_support import keys_under, run_worker, send_file, single, start_upload, status_of
-from workspace_support import join_project, make_case, make_project, make_workspace, owner
+from workspace_support import join_project, make_folder, make_project, make_workspace, owner
 
 from parfocal_api.app import create_app
 from parfocal_api.principals import MemberPrincipal, Principal, ServicePrincipal
@@ -197,8 +197,8 @@ def copy(api: ApiAs, who: Principal, project: uuid.UUID, slide_ids: list[uuid.UU
 def test_a_copy_between_any_two_projects_names_the_folder_like_the_source_case(
     api: ApiAs, database: str, study: Study, tmp_path: Path
 ) -> None:
-    case = make_case(database, study.tenant_id, study.first, CASE_LABEL)
-    other = make_case(database, study.tenant_id, study.first, "S26-4712")
+    case = make_folder(database, study.tenant_id, study.first, CASE_LABEL)
+    other = make_folder(database, study.tenant_id, study.first, "S26-4712")
     source = uploaded(
         api,
         database,

@@ -10,11 +10,11 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record
-from parfocal_api.case_creation import (
+from parfocal_api.context import CurrentPrincipal, TenantConnection
+from parfocal_api.folder_creation import (
     CaseLabelTakenError,
     not_the_loose_case,
 )
-from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import MemberPrincipal, Principal
 from parfocal_api.problems import BadRequestError
@@ -31,7 +31,7 @@ from parfocal_api.result_pairing import (
 )
 from parfocal_api.result_sets import require_uploading
 from parfocal_api.slide_ingest import label_of
-from parfocal_api.tables import cases, slides, uploads
+from parfocal_api.tables import folders, slides, uploads
 from parfocal_api.uploads import Settings, paired_slide
 from parfocal_common.pairing import (
     Certainty,
@@ -160,13 +160,13 @@ async def case_ids(
     if not labels:
         return {}
     rows = await connection.execute(
-        select(cases.c.label, cases.c.id).where(
-            cases.c.project_id == project_id,
-            cases.c.label.in_(labels),
-            cases.c.deleted_at.is_(None),
+        select(folders.c.name, folders.c.id).where(
+            folders.c.project_id == project_id,
+            folders.c.name.in_(labels),
+            folders.c.deleted_at.is_(None),
         )
     )
-    return {row.label: row.id for row in rows}
+    return {row.name: row.id for row in rows}
 
 
 async def duplicates(
@@ -181,7 +181,7 @@ async def duplicates(
     rows = await connection.execute(
         select(
             slides.c.id,
-            slides.c.case_id,
+            slides.c.folder_id,
             slides.c.label,
             slides.c.file_bytes,
             uploads.c.file_name,
@@ -189,7 +189,7 @@ async def duplicates(
         .outerjoin(uploads, uploads.c.id == slides.c.upload_id)
         .where(slides.c.project_id == project_id, slides.c.deleted_at.is_(None))
     )
-    held = {(row.case_id, name): row for row in rows if (name := pairing_name(row)) in labels}
+    held = {(row.folder_id, name): row for row in rows if (name := pairing_name(row)) in labels}
     found: dict[str, uuid.UUID] = {}
     for path, case_id in places.items():
         row = held.get((case_id, label_of(path)))
@@ -356,13 +356,13 @@ async def create_cases(
     try:
         async with connection.begin_nested():
             await connection.execute(
-                insert(cases),
+                insert(folders),
                 [
                     {
                         "id": case_id,
                         "tenant_id": draft.tenant_id,
                         "project_id": draft.project_id,
-                        "label": label,
+                        "name": label,
                         "created_by_user_id": author,
                     }
                     for label, case_id in created.items()

@@ -11,8 +11,8 @@ from sqlalchemy.dialects.postgresql import insert as upsert
 from sqlalchemy.ext.asyncio import AsyncConnection
 from starlette.requests import Request
 
-from parfocal_api.case_creation import CaseDraft, create_case
 from parfocal_api.decision_styles import DecisionSettings
+from parfocal_api.folder_creation import CaseDraft, create_case
 from parfocal_api.principals import MemberPrincipal
 from parfocal_api.realtime import NoRealtime
 from parfocal_api.report_links import create_report_link
@@ -28,7 +28,7 @@ from parfocal_api.tables import (
     TaskScope,
     TaskSplit,
     UploadStatus,
-    cases,
+    folders,
     memberships,
     project_members,
     projects,
@@ -63,7 +63,7 @@ SEED_MAX_BYTES = 50 * 1024 * 1024 * 1024
 
 
 @dataclass(frozen=True)
-class SeededCase:
+class SeededFolder:
     case_id: uuid.UUID
     draft_case_id: uuid.UUID
     task_id: uuid.UUID
@@ -124,7 +124,7 @@ async def case_named(
     connection: AsyncConnection, project_id: uuid.UUID, label: str
 ) -> uuid.UUID | None:
     return await connection.scalar(
-        select(cases.c.id).where(cases.c.project_id == project_id, cases.c.label == label)
+        select(folders.c.id).where(folders.c.project_id == project_id, folders.c.name == label)
     )
 
 
@@ -206,7 +206,7 @@ async def upload_into(
         project_id,
         file,
         facts,
-        case_id=case_id,
+        folder_id=case_id,
         upload_id=created.upload_id,
     )
     return created.upload_id, slide_id
@@ -328,7 +328,7 @@ async def seed_showcase_case(
     study: str,
     facts: Mapping[str, Mapping[str, Any]],
     agents: Sequence[MemberPrincipal],
-) -> SeededCase | None:
+) -> SeededFolder | None:
     project_id = await study_project(connection, creator.tenant_id, study)
     if project_id is None or await case_named(connection, project_id, SHOWCASE_CASE) is not None:
         return None
@@ -369,7 +369,7 @@ async def seed_showcase_case(
     broken, agent_uploads = await audit_extras(
         connection, creator, agents, project_id, draft_case_id, facts
     )
-    seeded = SeededCase(
+    seeded = SeededFolder(
         case_id,
         draft_case_id,
         task_id,

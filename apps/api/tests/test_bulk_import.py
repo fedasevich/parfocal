@@ -80,7 +80,7 @@ def test_a_file_without_a_case_or_a_slide_stops_the_named_import(
         ("pilot/overview.tiff", "No case number in its folder or file name"),
         ("pilot/stray.geojson", "The result matches no slide"),
     ]
-    assert owner(database, f"SELECT count(*) FROM cases WHERE project_id = '{lab.project}'") == [
+    assert owner(database, f"SELECT count(*) FROM folders WHERE project_id = '{lab.project}'") == [
         (0,)
     ]
 
@@ -101,7 +101,7 @@ def test_slides_and_results_land_in_cases_named_by_their_folders_and_files(
             ("pilot/S26-302_B1.tiff", "S26-302", Outcome.PLANNED),
         ]
         assert owner(
-            database, f"SELECT count(*) FROM cases WHERE project_id = '{lab.project}'"
+            database, f"SELECT count(*) FROM folders WHERE project_id = '{lab.project}'"
         ) == [(0,)]
 
         report = import_named(api(lab.lead), storage, lab.project, folder)
@@ -132,11 +132,11 @@ def test_slides_and_results_land_in_cases_named_by_their_folders_and_files(
 
         placed = owner(
             database,
-            "SELECT c.label, s.label, count(r.id) FROM slides s "
-            "JOIN cases c ON c.id = s.case_id "
+            "SELECT c.name, s.label, count(r.id) FROM slides s "
+            "JOIN folders c ON c.id = s.folder_id "
             "LEFT JOIN result_sets r ON r.slide_id = s.id AND r.deleted_at IS NULL "
             f"WHERE s.project_id = '{lab.project}' AND s.published_at IS NOT NULL "
-            "GROUP BY c.label, s.label ORDER BY c.label",
+            "GROUP BY c.name, s.label ORDER BY c.name",
         )
         assert placed == [("S26-301", "Slide 1", 1), ("S26-302", "Slide 1", 1)]
 
@@ -150,13 +150,13 @@ def test_slides_and_results_land_in_cases_named_by_their_folders_and_files(
     owner(
         database,
         "UPDATE slides SET deleted_at = now() "
-        "WHERE case_id = (SELECT id FROM cases WHERE label = 'S26-302')",
+        "WHERE folder_id = (SELECT id FROM folders WHERE name = 'S26-302')",
     )
     owner(
         database,
         "UPDATE result_sets SET deleted_at = now() FROM slides "
         "WHERE slides.id = result_sets.slide_id "
-        "AND slides.case_id = (SELECT id FROM cases WHERE label = 'S26-301')",
+        "AND slides.folder_id = (SELECT id FROM folders WHERE name = 'S26-301')",
     )
     with httpx2.Client(timeout=30) as storage:
         deleted = import_named(api(lab.lead), storage, lab.project, folder)

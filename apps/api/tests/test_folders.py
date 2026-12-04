@@ -4,15 +4,15 @@ from collections.abc import Awaitable, Callable
 from typing import Any
 
 import pytest
-from case_support import SeededCase, seed_case, seed_project
 from db_support import APP_URL, OWNER_URL, ApiAs, query, with_database
+from folder_support import SeededFolder, seed_folder, seed_project
 from sqlalchemy import insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncConnection, create_async_engine
 from workspace_support import join_project, person
 
 from parfocal_api.principals import MemberPrincipal
-from parfocal_api.tables import Role, cases, slides
+from parfocal_api.tables import Role, folders, slides
 from parfocal_common.db import DatabaseScope, async_database_url, scoped_transaction
 
 pytestmark = pytest.mark.db
@@ -45,14 +45,14 @@ def run[T](
     return asyncio.run(go())
 
 
-def seeded(database: str, tenant_id: uuid.UUID) -> SeededCase:
-    async def work(connection: AsyncConnection) -> SeededCase:
-        return await seed_case(connection, tenant_id)
+def seeded(database: str, tenant_id: uuid.UUID) -> SeededFolder:
+    async def work(connection: AsyncConnection) -> SeededFolder:
+        return await seed_folder(connection, tenant_id)
 
     return run(database, DatabaseScope(tenant_id=tenant_id), work)
 
 
-def reader(database: str, tenant_id: uuid.UUID, *seeds: SeededCase) -> MemberPrincipal:
+def reader(database: str, tenant_id: uuid.UUID, *seeds: SeededFolder) -> MemberPrincipal:
     who = person(database, tenant_id, f"reader-{uuid.uuid4().hex[:6]}", Role.RESEARCHER)
     for case in seeds:
         join_project(database, case.project_id, who, "viewer")
@@ -121,7 +121,7 @@ def test_a_loose_slide_belongs_to_the_project_without_a_case(database: str) -> N
     case = seeded(database, tenant)
     rows = query(
         with_database(OWNER_URL, database),
-        f"SELECT project_id, case_id FROM slides WHERE id = '{case.loose_slide_id}'",
+        f"SELECT project_id, folder_id FROM slides WHERE id = '{case.loose_slide_id}'",
     )
     assert rows == [(case.project_id, None)]
 
@@ -188,14 +188,16 @@ def test_case_labels_are_unique_within_a_project(database: str) -> None:
             database,
             tenant,
             lambda c: c.execute(
-                insert(cases).values(tenant_id=tenant, project_id=case.project_id, label=case.label)
+                insert(folders).values(
+                    tenant_id=tenant, project_id=case.project_id, label=case.label
+                )
             ),
         )
     in_tenant(
         database,
         tenant,
         lambda c: c.execute(
-            insert(cases).values(tenant_id=tenant, project_id=elsewhere, label=case.label)
+            insert(folders).values(tenant_id=tenant, project_id=elsewhere, label=case.label)
         ),
     )
 
@@ -206,7 +208,7 @@ def test_records_cannot_point_into_another_workspace(database: str) -> None:
 
     attempts: list[Callable[[AsyncConnection], Awaitable[Any]]] = [
         lambda c: c.execute(
-            insert(cases).values(tenant_id=mine, project_id=their_case.project_id, label="X-2")
+            insert(folders).values(tenant_id=mine, project_id=their_case.project_id, label="X-2")
         ),
         lambda c: c.execute(
             insert(slides).values(tenant_id=mine, project_id=their_case.project_id, label="X-3")
@@ -228,7 +230,7 @@ def test_other_workspaces_admins_and_deleted_cases_get_nothing(api: ApiAs, datab
     assert api(admin).get(path).status_code == 404
     query(
         with_database(OWNER_URL, database),
-        f"UPDATE cases SET deleted_at = now() WHERE id = '{case.case_id}'",
+        f"UPDATE folders SET deleted_at = now() WHERE id = '{case.case_id}'",
     )
     assert api(viewer).get(path).status_code == 404
     assert api(viewer).get(f"/api/cases/{uuid.uuid4()}").status_code == 404

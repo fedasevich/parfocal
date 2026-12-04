@@ -20,7 +20,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import JSONB
 
 from parfocal_api.tables.base import one_of, timestamps
-from parfocal_api.tables.cases import owned_ids
+from parfocal_api.tables.projects import owned_ids
 from parfocal_common.data_classes import OPERATIONAL, PERSONAL, PHI
 from parfocal_common.db import metadata, tenant_foreign_key, tenant_unique
 from parfocal_common.pairing import Certainty, Rule
@@ -86,7 +86,7 @@ uploads = Table(
         info=OPERATIONAL,
     ),
     Column("project_id", Uuid[uuid.UUID](), nullable=False, index=True, info=OPERATIONAL),
-    Column("case_id", Uuid[uuid.UUID](), nullable=True, info=OPERATIONAL),
+    Column("folder_id", Uuid[uuid.UUID](), nullable=True, info=OPERATIONAL),
     Column(
         "created_by_user_id",
         Uuid[uuid.UUID](),
@@ -134,7 +134,8 @@ uploads = Table(
     UniqueConstraint("result_set_id"),
     ForeignKeyConstraint(["project_id", "tenant_id"], ["projects.id", "projects.tenant_id"]),
     ForeignKeyConstraint(
-        ["case_id", "project_id", "tenant_id"], ["cases.id", "cases.project_id", "cases.tenant_id"]
+        ["folder_id", "project_id", "tenant_id"],
+        ["folders.id", "folders.project_id", "folders.tenant_id"],
     ),
     ForeignKeyConstraint(
         ["slide_id", "project_id", "tenant_id"],

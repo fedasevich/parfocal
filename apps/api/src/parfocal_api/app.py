@@ -20,9 +20,6 @@ from parfocal_api import (
     audit_trail,
     auth,
     availability,
-    case_creation,
-    case_sorting,
-    cases,
     cell_crops,
     checklist,
     dataset_versions,
@@ -39,6 +36,9 @@ from parfocal_api import (
     feedback,
     final_layers,
     first_reads,
+    folder_creation,
+    folder_sorting,
+    folders,
     gpu_calls,
     hidden_models,
     home,
@@ -283,7 +283,7 @@ def create_app(
     app.include_router(notifications.router)
     app.include_router(opinion_forms.template_router)
     app.include_router(taxonomy.templates_router)
-    app.include_router(cases.router)
+    app.include_router(folders.router)
     app.include_router(slide_details.router)
     app.include_router(slide_moves.router)
     app.include_router(slide_copies.router)
@@ -299,7 +299,7 @@ def create_app(
     app.include_router(uploads.router)
     app.include_router(result_pairing.router)
     app.include_router(import_checks.router)
-    app.include_router(case_sorting.router)
+    app.include_router(folder_sorting.router)
     app.include_router(link_imports.router)
     app.include_router(import_sources.router)
     app.include_router(project_webhooks.router)
@@ -387,7 +387,7 @@ def create_app(
     app.include_router(template_offers.router)
     app.include_router(my_work.router)
     app.include_router(track_record.router)
-    app.include_router(case_creation.router)
+    app.include_router(folder_creation.router)
     app.include_router(availability.me_router)
     app.include_router(team_workload.me_router)
     app.include_router(team_workload.tenant_router)

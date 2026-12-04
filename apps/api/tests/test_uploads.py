@@ -9,7 +9,7 @@ import httpx2
 import pytest
 from db_support import APP_URL, ApiAs, with_database
 from storage_support import MIB, TEST_MAX_BYTES, TEST_PART_BYTES, put, read_object, with_store
-from workspace_support import join_project, make_case, make_project, make_workspace, owner
+from workspace_support import join_project, make_folder, make_project, make_workspace, owner
 
 from parfocal_api.principals import MemberPrincipal
 from parfocal_api.stale_uploads import abort_stale_uploads
@@ -301,12 +301,12 @@ def test_only_the_uploader_with_owner_rights_reaches_an_upload(
 def test_an_upload_can_belong_to_a_case_of_its_project(
     api: ApiAs, database: str, team: Team
 ) -> None:
-    case = make_case(database, team.tenant_id, team.project, f"C-{uuid.uuid4().hex[:6]}")
+    case = make_folder(database, team.tenant_id, team.project, f"C-{uuid.uuid4().hex[:6]}")
     upload = create(api, team.lead, team.project, 10, case_id=str(case))
-    stored = owner(database, f"SELECT case_id FROM uploads WHERE id = '{upload['uploadId']}'")
+    stored = owner(database, f"SELECT folder_id FROM uploads WHERE id = '{upload['uploadId']}'")
     assert stored == [(case,)]
     other_project = make_project(database, team.tenant_id)
-    other_case = make_case(database, team.tenant_id, other_project, "Elsewhere")
+    other_case = make_folder(database, team.tenant_id, other_project, "Elsewhere")
     elsewhere = api(team.lead).post(
         "/api/uploads/s3/multipart", json=draft(team.project, 10, case_id=str(other_case))
     )

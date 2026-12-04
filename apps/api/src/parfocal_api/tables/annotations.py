@@ -20,7 +20,7 @@ from sqlalchemy import (
 )
 
 from parfocal_api.tables.base import one_of, timestamps
-from parfocal_api.tables.cases import case_timestamps, owned_ids
+from parfocal_api.tables.projects import folder_timestamps, owned_ids
 from parfocal_api.tables.results import DrawingTool
 from parfocal_common.data_classes import OPERATIONAL, PERSONAL, PHI
 from parfocal_common.db import metadata, tenant_foreign_key, tenant_unique
@@ -94,7 +94,7 @@ annotations = Table(
         nullable=True,
         info=PERSONAL,
     ),
-    *case_timestamps(),
+    *folder_timestamps(),
     UniqueConstraint("slide_id", "kind", "number"),
     Index(
         "uq_annotations_source",

@@ -7,13 +7,13 @@ from sqlalchemy import exists, insert, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record
-from parfocal_api.cases import CaseDetail, case_detail
 from parfocal_api.context import CurrentPrincipal, TenantConnection
+from parfocal_api.folders import CaseDetail, case_detail
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import MemberPrincipal, Principal
 from parfocal_api.problems import ConflictError, ForbiddenError
 from parfocal_api.projects import require_open_project, require_owner
-from parfocal_api.tables import cases
+from parfocal_api.tables import folders
 from parfocal_common.object_ids import LOOSE_FOLDER
 
 
@@ -50,7 +50,9 @@ def creator_of(principal: Principal) -> MemberPrincipal:
 
 async def label_for(connection: AsyncConnection, draft: CaseDraft) -> str:
     taken = await connection.scalar(
-        select(exists().where(cases.c.project_id == draft.project_id, cases.c.label == draft.label))
+        select(
+            exists().where(folders.c.project_id == draft.project_id, folders.c.name == draft.label)
+        )
     )
     if taken:
         raise CaseLabelTakenError
@@ -77,11 +79,11 @@ async def create_case(
     await require_owner(connection, principal, draft.project_id)
     case_id = uuid.uuid4()
     await connection.execute(
-        insert(cases).values(
+        insert(folders).values(
             id=case_id,
             tenant_id=tenant_id,
             project_id=draft.project_id,
-            label=await label_for(connection, draft),
+            name=await label_for(connection, draft),
             created_by_user_id=creator.user_id,
         )
     )

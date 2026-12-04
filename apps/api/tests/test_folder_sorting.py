@@ -5,7 +5,7 @@ import pytest
 from db_support import ApiAs
 from storage_support import ensure_bucket
 from upload_support import Lab, start_upload
-from workspace_support import join_project, make_case, make_slide, owner, person
+from workspace_support import join_project, make_folder, make_slide, owner, person
 
 from parfocal_api.principals import ServicePrincipal
 from parfocal_api.tables import Role
@@ -55,14 +55,14 @@ def results_of(body: dict[str, Any]) -> dict[str, tuple[Any, ...]]:
 def case_rows(database: str, lab: Lab) -> list[tuple[Any, ...]]:
     return owner(
         database,
-        f"SELECT label FROM cases WHERE project_id = '{lab.project}' ORDER BY label",
+        f"SELECT name FROM folders WHERE project_id = '{lab.project}' ORDER BY name",
     )
 
 
 def test_each_slide_gets_a_case_from_its_folder_or_name_or_stays_loose(
     api: ApiAs, database: str, lab: Lab
 ) -> None:
-    existing = make_case(database, lab.tenant_id, lab.project, "S26-04813")
+    existing = make_folder(database, lab.tenant_id, lab.project, "S26-04813")
     body = sorted_ok(api, lab)
     assert slides_of(body) == {
         "S26-04812/A1_HE.svs": ("in-case", "S26-04812", "folder"),
@@ -130,7 +130,7 @@ def test_every_decision_can_be_changed_before_applying(api: ApiAs, database: str
 def test_a_slide_the_project_already_has_is_left_out_and_its_results_go_to_it(
     api: ApiAs, database: str, lab: Lab
 ) -> None:
-    case = make_case(database, lab.tenant_id, lab.project, "S26-04812")
+    case = make_folder(database, lab.tenant_id, lab.project, "S26-04812")
     held = make_slide(database, lab.tenant_id, lab.project, "A1_HE", case)
     owner(database, f"UPDATE slides SET file_bytes = 100 WHERE id = '{held}'")
     make_slide(database, lab.tenant_id, lab.project, "tumor_031", case)
@@ -159,7 +159,7 @@ def test_a_de_identified_slide_is_found_again_by_its_uploaded_file_name(
     api: ApiAs, database: str, lab: Lab
 ) -> None:
     ensure_bucket()
-    case = make_case(database, lab.tenant_id, lab.project, "S26-04812")
+    case = make_folder(database, lab.tenant_id, lab.project, "S26-04812")
     upload = start_upload(api, lab.lead, lab.project, "A1_HE.svs", 100)
     held = make_slide(database, lab.tenant_id, lab.project, "Slide 1", case)
     owner(
@@ -183,7 +183,7 @@ def test_applying_creates_the_cases_once_and_answers_their_ids(
     ids = {
         str(label): str(case_id)
         for label, case_id in owner(
-            database, f"SELECT label, id::text FROM cases WHERE project_id = '{lab.project}'"
+            database, f"SELECT name, id::text FROM folders WHERE project_id = '{lab.project}'"
         )
     }
     assert {
@@ -269,7 +269,7 @@ def test_a_service_account_creates_cases_by_sorting_with_no_author(
     assert applied.json()["new_cases"] == ["S26-04812", "S26-04813"]
     assert owner(
         database,
-        "SELECT count(*) FROM cases "
+        "SELECT count(*) FROM folders "
         f"WHERE project_id = '{lab.project}' AND created_by_user_id IS NULL",
     ) == [(2,)]
 
@@ -281,7 +281,7 @@ def allow(api: ApiAs, allowance: int | None) -> None:
 
 
 def test_sorting_answers_the_room_the_kept_files_need(api: ApiAs, database: str, lab: Lab) -> None:
-    case = make_case(database, lab.tenant_id, lab.project, "S26-04812")
+    case = make_folder(database, lab.tenant_id, lab.project, "S26-04812")
     held = make_slide(database, lab.tenant_id, lab.project, "old", case)
     owner(database, f"UPDATE slides SET file_bytes = 250 WHERE id = '{held}'")
     assert sorted_ok(api, lab)["room"] == {

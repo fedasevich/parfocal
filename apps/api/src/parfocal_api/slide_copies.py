@@ -14,7 +14,7 @@ from parfocal_api.principals import MemberPrincipal, Principal, database_scope
 from parfocal_api.problems import BadRequestError, NotFoundError
 from parfocal_api.projects import require_open_project, require_owner
 from parfocal_api.slide_ingest import free_label, taken_labels
-from parfocal_api.tables import cases, projects, slides
+from parfocal_api.tables import folders, projects, slides
 from parfocal_common.ingest import slide_prefix
 from parfocal_common.object_store import ObjectStore
 
@@ -57,11 +57,11 @@ async def source_of(
 ) -> Any:
     row = (
         await connection.execute(
-            select(slides, cases.c.label.label("source_case_label"))
+            select(slides, folders.c.name.label("source_case_label"))
             .join(projects, projects.c.id == slides.c.project_id)
             .outerjoin(
-                cases,
-                (cases.c.id == slides.c.case_id) & cases.c.deleted_at.is_(None),
+                folders,
+                (folders.c.id == slides.c.folder_id) & folders.c.deleted_at.is_(None),
             )
             .where(
                 slides.c.id == slide_id,
@@ -88,19 +88,21 @@ async def copied_case(
     label: str,
 ) -> tuple[uuid.UUID, str]:
     found = await connection.scalar(
-        select(cases.c.id).where(
-            cases.c.project_id == project_id, cases.c.label == label, cases.c.deleted_at.is_(None)
+        select(folders.c.id).where(
+            folders.c.project_id == project_id,
+            folders.c.name == label,
+            folders.c.deleted_at.is_(None),
         )
     )
     if found is not None:
         return found, label
     case_id = uuid.uuid4()
     await connection.execute(
-        insert(cases).values(
+        insert(folders).values(
             id=case_id,
             tenant_id=tenant_id,
             project_id=project_id,
-            label=label,
+            name=label,
             created_by_user_id=(
                 principal.user_id if isinstance(principal, MemberPrincipal) else None
             ),
@@ -145,7 +147,7 @@ async def copy_one(
 ) -> SlideCopy:
     case_id: uuid.UUID | None = None
     case_label: str | None = None
-    if source.case_id is not None and source.source_case_label is not None:
+    if source.folder_id is not None and source.source_case_label is not None:
         case_id, case_label = await copied_case(
             connection, tenant_id, principal, project_id, source.source_case_label
         )
@@ -159,7 +161,7 @@ async def copy_one(
             id=slide_id,
             tenant_id=tenant_id,
             project_id=project_id,
-            case_id=case_id,
+            folder_id=case_id,
             label=label,
             stain=source.stain,
             format=source.format,

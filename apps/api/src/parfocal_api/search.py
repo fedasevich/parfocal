@@ -23,7 +23,7 @@ from parfocal_api.tables import (
     AnnotationKind,
     ResultStatus,
     annotations,
-    cases,
+    folders,
     memberships,
     projects,
     result_chunks,
@@ -98,7 +98,7 @@ SLIDE_COLUMNS = (
     slides.c.project_id,
     projects.c.number.label("project_number"),
     projects.c.name.label("project_name"),
-    cases.c.label.label("case_label"),
+    folders.c.name.label("case_label"),
 )
 
 
@@ -106,7 +106,7 @@ def visible_slides(principal: CurrentPrincipal) -> Any:
     return (
         select(*SLIDE_COLUMNS)
         .join(projects, projects.c.id == slides.c.project_id)
-        .outerjoin(cases, cases.c.id == slides.c.case_id)
+        .outerjoin(folders, folders.c.id == slides.c.folder_id)
         .where(
             slides.c.deleted_at.is_(None),
             readable_slide(principal, slides.c.project_id, slides.c.id),
@@ -139,19 +139,19 @@ async def case_hits(
 ) -> list[SearchHit]:
     rows = await connection.execute(
         select(
-            cases.c.id,
-            cases.c.label,
-            cases.c.project_id,
+            folders.c.id,
+            folders.c.name,
+            folders.c.project_id,
             projects.c.number.label("project_number"),
             projects.c.name.label("project_name"),
         )
-        .join(projects, projects.c.id == cases.c.project_id)
-        .where(readable(principal, cases.c.project_id), contains(cases.c.label_lower, term))
-        .order_by(cases.c.label)
+        .join(projects, projects.c.id == folders.c.project_id)
+        .where(readable(principal, folders.c.project_id), contains(folders.c.name_lower, term))
+        .order_by(folders.c.name)
         .limit(PER_KIND)
     )
     return [
-        SearchHit(kind=HitKind.CASE, id=row.id, label=row.label, project=project_ref(row))
+        SearchHit(kind=HitKind.CASE, id=row.id, label=row.name, project=project_ref(row))
         for row in rows
     ]
 
@@ -203,7 +203,7 @@ def object_query(
     if len(segments) >= 3:
         folder = segments[-3]
         statement = statement.where(
-            slides.c.case_id.is_(None) if folder == LOOSE_FOLDER else cases.c.label == folder
+            slides.c.folder_id.is_(None) if folder == LOOSE_FOLDER else folders.c.name == folder
         )
     if len(segments) == 4:
         code = segments[0].upper().removeprefix("P")

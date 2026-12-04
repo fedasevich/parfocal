@@ -20,7 +20,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import JSONB
 
 from parfocal_api.tables.base import one_of, timestamps
-from parfocal_api.tables.cases import owned_ids
+from parfocal_api.tables.projects import owned_ids
 from parfocal_common.data_classes import OPERATIONAL, PERSONAL, PHI, SECRET
 from parfocal_common.db import metadata, tenant_foreign_key, tenant_unique
 

@@ -121,7 +121,7 @@ def test_the_pilot_sample_imports_through_the_command_with_a_service_token(
         assert bulk_import.main([*base, "--dry-run"]) == 0
         assert "3 new cases, 0 existing, 0 files sent, 0 failed" in capsys.readouterr().out
         assert owner(
-            database, f"SELECT count(*) FROM cases WHERE project_id = '{lab.project}'"
+            database, f"SELECT count(*) FROM folders WHERE project_id = '{lab.project}'"
         ) == [(0,)]
         worker.start()
         started = time.monotonic()
@@ -139,14 +139,14 @@ def test_the_pilot_sample_imports_through_the_command_with_a_service_token(
         remove_objects(lab.tenant_id)
     placed = owner(
         database,
-        "SELECT c.label, count(DISTINCT s.id), count(r.id) FROM cases c "
-        "LEFT JOIN slides s ON s.case_id = c.id AND s.published_at IS NOT NULL "
+        "SELECT c.name, count(DISTINCT s.id), count(r.id) FROM folders c "
+        "LEFT JOIN slides s ON s.folder_id = c.id AND s.published_at IS NOT NULL "
         "LEFT JOIN result_sets r ON r.slide_id = s.id AND r.deleted_at IS NULL "
-        f"WHERE c.project_id = '{lab.project}' GROUP BY c.label ORDER BY c.label",
+        f"WHERE c.project_id = '{lab.project}' GROUP BY c.name ORDER BY c.name",
     )
     assert placed == [("S26-0901", 1, 1), ("S26-0902", 1, 1), ("S26-0903", 2, 1)]
     assert owner(
         database,
-        f"SELECT count(*) FROM cases WHERE project_id = '{lab.project}' "
+        f"SELECT count(*) FROM folders WHERE project_id = '{lab.project}' "
         "AND created_by_user_id IS NULL",
     ) == [(3,)]

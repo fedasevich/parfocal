@@ -18,6 +18,7 @@ APPROVED_DESTRUCTIVE_REVISIONS = {
     "0170": "ADR 0450, cases become plain folders and everything clinical is removed",
     "0171": "ADR 0450, cases become plain folders and everything clinical is removed",
     "0172": "ADR 0450, cases become plain folders and everything clinical is removed",
+    "0173": "ADR 0450, cases become plain folders and everything clinical is removed",
 }
 
 HEADER = 'revision: str = "{revision}"\ndown_revision: str | None = {down}\n\n\n'

@@ -3,7 +3,7 @@ from db_support import ApiAs
 from idp_support import Browser
 from workspace_support import (
     join_project,
-    make_case,
+    make_folder,
     make_project,
     make_slide,
     make_tenant,
@@ -25,7 +25,7 @@ def test_every_factory_builds_what_a_route_test_needs(
     admin = person(database, w.tenant_id, "admin", Role.RESEARCHER, admin_rights=True)
     project = make_project(database, w.tenant_id)
     join_project(database, project, w.people["lead"], "owner")
-    case = make_case(database, w.tenant_id, project, "S26-HARNESS")
+    case = make_folder(database, w.tenant_id, project, "S26-HARNESS")
     in_case = make_slide(database, w.tenant_id, project, "A1", case)
     loose = make_slide(database, w.tenant_id, project, "loose")
     for who, expected in ((w.people["lead"], 200), (w.people["doctor"], 404), (admin, 404)):

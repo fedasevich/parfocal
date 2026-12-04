@@ -81,7 +81,7 @@ def seeded(database: str) -> Study:
 
 
 def case_label(database: str, s: Study) -> str:
-    return str(owner(database, f"SELECT label FROM cases WHERE id = '{s.case}'")[0][0])
+    return str(owner(database, f"SELECT name FROM folders WHERE id = '{s.case}'")[0][0])
 
 
 def test_parts_of_names_find_projects_cases_slides_and_people(api: ApiAs, database: str) -> None:
@@ -149,12 +149,12 @@ def test_every_form_of_an_object_id_resolves_in_its_context(api: ApiAs, database
     assert objects(api, who, "A1//T3") == []
     slashed = owner(
         database,
-        "INSERT INTO cases (tenant_id, project_id, label) "
+        "INSERT INTO folders (tenant_id, project_id, name) "
         f"VALUES ('{s.tenant_id}', '{s.project}', 'S26/0481 2') RETURNING id",
     )[0][0]
     owner(
         database,
-        "INSERT INTO slides (tenant_id, project_id, case_id, label) "
+        "INSERT INTO slides (tenant_id, project_id, folder_id, label) "
         f"VALUES ('{s.tenant_id}', '{s.project}', '{slashed}', 'B/1')",
     )
     odd = owner(
@@ -258,11 +258,11 @@ def test_search_meets_the_latency_budget_on_100_000_cases(api: ApiAs, database: 
     join_project(database, project, s.people["owner"], "owner")
     owner(
         database,
-        "INSERT INTO cases (tenant_id, project_id, label) "
+        "INSERT INTO folders (tenant_id, project_id, name) "
         f"SELECT '{s.tenant_id}', '{project}', 'BULK-' || lpad(g::text, 6, '0') "
         f"FROM generate_series(1, {SEEDED_CASES}) g",
     )
-    owner(database, "ANALYZE cases")
+    owner(database, "ANALYZE folders")
     try:
         timings: list[float] = []
         results: list[Any] = []
@@ -274,7 +274,7 @@ def test_search_meets_the_latency_budget_on_100_000_cases(api: ApiAs, database: 
         assert all(result for result in results)
         assert timings[int(0.95 * len(timings)) - 1] < 100, statistics.median(timings)
     finally:
-        owner(database, f"DELETE FROM cases WHERE project_id = '{project}'")
+        owner(database, f"DELETE FROM folders WHERE project_id = '{project}'")
 
 
 def clone_slides_with_results(database: str, s: Study, count: int) -> None:

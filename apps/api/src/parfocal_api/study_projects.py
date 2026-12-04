@@ -8,8 +8,8 @@ from sqlalchemy import func, insert, select, update
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.audit import actor_of
-from parfocal_api.case_creation import CaseDraft, create_case
 from parfocal_api.class_templates import TaxonomyTemplate
+from parfocal_api.folder_creation import CaseDraft, create_case
 from parfocal_api.principals import MemberPrincipal
 from parfocal_api.projects import ProjectDeletion, ProjectDraft, create_project, delete_project
 from parfocal_api.result_sets import (
@@ -452,7 +452,7 @@ async def seed_study_project(
         taken = pool.next()
         facts = sample_facts(taken.stored)
         if case_id is not None:
-            facts["case_id"] = case_id
+            facts["folder_id"] = case_id
         slide = await add_slide(connection, seeded, project.id, label, facts)
         return slide.id, await ready_set(
             connection, creator, slide, taken.file, "regions.parfocal.json"

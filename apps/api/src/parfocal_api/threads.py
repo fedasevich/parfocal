@@ -229,7 +229,7 @@ async def slide_place(
         await connection.execute(
             select(
                 slides.c.tenant_id,
-                slides.c.case_id,
+                slides.c.folder_id,
                 projects.c.archived_at,
             )
             .join(projects, projects.c.id == slides.c.project_id)
@@ -243,7 +243,7 @@ async def slide_place(
     if row is None:
         raise NotFoundError("Slide not found")
     await require_slide_reading(connection, principal, project_id, slide_id, "Slide not found")
-    return SlidePlace(row.tenant_id, project_id, slide_id, row.case_id, row.archived_at)
+    return SlidePlace(row.tenant_id, project_id, slide_id, row.folder_id, row.archived_at)
 
 
 async def place_of(connection: AsyncConnection, principal: Principal, row: Any) -> Any:

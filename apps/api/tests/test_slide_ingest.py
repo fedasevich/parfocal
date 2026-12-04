@@ -29,7 +29,7 @@ from upload_support import (
     status_of,
 )
 from workspace_support import (
-    make_case,
+    make_folder,
     make_slide,
     make_workspace,
     owner,
@@ -91,7 +91,7 @@ def test_an_uploaded_slide_goes_from_uploading_to_processing_to_ready(
     api: ApiAs, database: str, lab: Lab, tmp_path: Path
 ) -> None:
     data = fixture_path("CMU-1-Small-Region.svs").read_bytes()
-    case = make_case(database, lab.tenant_id, lab.project, "S26-100")
+    case = make_folder(database, lab.tenant_id, lab.project, "S26-100")
     upload = start_upload(
         api, lab.lead, lab.project, "CMU-1-Small-Region.svs", len(data), case_id=str(case)
     )
@@ -121,7 +121,7 @@ def test_an_uploaded_slide_goes_from_uploading_to_processing_to_ready(
 
     row = single(
         database,
-        "SELECT label, case_id, format, variant, reader, width, height, level_count, "
+        "SELECT label, folder_id, format, variant, reader, width, height, level_count, "
         "file_bytes, sha256, original_key, published_at IS NOT NULL "
         f"FROM slides WHERE id = '{slide_id}'",
     )

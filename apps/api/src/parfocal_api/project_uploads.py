@@ -11,7 +11,7 @@ from parfocal_api.notifications import member_of
 from parfocal_api.permissions import Permission, require
 from parfocal_api.project_overview import BYTES_PER_GB, whole_project
 from parfocal_api.source_watches import SourceWatch, project_watch
-from parfocal_api.tables import UploadStatus, cases, slides, uploads
+from parfocal_api.tables import UploadStatus, folders, slides, uploads
 from parfocal_common.result_imports import UploadKind
 
 ARRIVALS = 20
@@ -360,10 +360,10 @@ async def get_upload_batch(
                 uploads.c.pairing_certainty,
                 slides.c.format,
                 slides.c.published_at,
-                cases.c.label.label("case_label"),
+                folders.c.name.label("case_label"),
             )
             .outerjoin(slides, slides.c.upload_id == uploads.c.id)
-            .outerjoin(cases, cases.c.id == uploads.c.case_id)
+            .outerjoin(folders, folders.c.id == uploads.c.folder_id)
             .where(
                 uploads.c.project_id == project_id,
                 uploads.c.created_by_user_id == member.user_id,

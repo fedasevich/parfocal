@@ -70,7 +70,7 @@ def study(database: str) -> Study:
         join_project(database, project, people[label], "reviewer")
     case = insert_id(
         database,
-        "INSERT INTO cases (tenant_id, project_id, label) "
+        "INSERT INTO folders (tenant_id, project_id, name) "
         f"VALUES ('{tenant}', '{project}', 'S26-{uuid.uuid4().hex[:6]}') RETURNING id",
     )
     loose = [
@@ -84,7 +84,7 @@ def study(database: str) -> Study:
     in_case = [
         insert_id(
             database,
-            "INSERT INTO slides (tenant_id, project_id, case_id, label) "
+            "INSERT INTO slides (tenant_id, project_id, folder_id, label) "
             f"VALUES ('{tenant}', '{project}', '{case}', 'A{index}') RETURNING id",
         )
         for index in range(1, 3)

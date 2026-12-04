@@ -761,7 +761,7 @@ def with_row_ids(database: str, a: Seeded) -> Seeded:
     ]
     selects.append(
         "(SELECT 'case_slide_' || (row_number() OVER (ORDER BY id) - 1), id::text "
-        f"FROM slides WHERE case_id = '{a.ids['case']}')"
+        f"FROM slides WHERE folder_id = '{a.ids['case']}')"
     )
     selects.append(
         "(SELECT 'muted', subject_id::text FROM notification_mutes "

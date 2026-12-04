@@ -26,8 +26,8 @@ from parfocal_api.tables import (
     AnnotationKind,
     DrawingTool,
     annotations,
-    cases,
     display_presets,
+    folders,
     project_classes,
     result_chunks,
     result_objects,
@@ -274,10 +274,10 @@ async def slide_facts(connection: AsyncConnection, slide_id: uuid.UUID) -> Slide
                 slides.c.stain,
                 slides.c.width,
                 slides.c.height,
-                cases.c.label.label("case_label"),
+                folders.c.name.label("case_label"),
             )
             .select_from(slides)
-            .outerjoin(cases, cases.c.id == slides.c.case_id)
+            .outerjoin(folders, folders.c.id == slides.c.folder_id)
             .where(slides.c.id == slide_id)
         )
     ).one()

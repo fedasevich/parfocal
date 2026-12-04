@@ -40,7 +40,7 @@ from parfocal_api.tables import (
     ProjectRole,
     ResumeMode,
     annotations,
-    cases,
+    folders,
     project_members,
     projects,
     result_sets,
@@ -167,9 +167,9 @@ def slide_facts(task_id: Any, slide_id: Any, me: uuid.UUID) -> tuple[Any, ...]:
         .where(slides.c.id == slide_id)
         .scalar_subquery()
         .label("slide_label"),
-        select(cases.c.label)
+        select(folders.c.name)
         .select_from(slides)
-        .join(cases, cases.c.id == slides.c.case_id)
+        .join(folders, folders.c.id == slides.c.folder_id)
         .where(slides.c.id == slide_id)
         .scalar_subquery()
         .label("case_label"),

@@ -34,8 +34,8 @@ from parfocal_api.review_order import Results
 from parfocal_api.reviewed_layer import review_slide
 from parfocal_api.tables import (
     annotations,
-    cases,
     disagreement_decisions,
+    folders,
     projects,
     result_objects,
     result_set_classes,
@@ -79,9 +79,9 @@ async def path_parts(
 ) -> tuple[str, str | None, str]:
     row = (
         await connection.execute(
-            select(projects.c.number, cases.c.label.label("folder"), slides.c.label)
+            select(projects.c.number, folders.c.name.label("folder"), slides.c.label)
             .join(projects, projects.c.id == slides.c.project_id)
-            .outerjoin(cases, cases.c.id == slides.c.case_id)
+            .outerjoin(folders, folders.c.id == slides.c.folder_id)
             .where(slides.c.id == slide_id)
         )
     ).one()

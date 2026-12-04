@@ -147,10 +147,10 @@ def test_the_policies_at_head_are_the_reviewed_ones(empty_database: str) -> None
 @pytest.mark.parametrize(
     "loosened",
     [
-        "ALTER POLICY tenant_isolation ON cases USING (true)",
-        "CREATE POLICY readers ON cases FOR SELECT USING (true)",
-        "ALTER POLICY tenant_isolation ON cases TO parfocal",
-        "ALTER POLICY tenant_isolation ON cases WITH CHECK (true)",
+        "ALTER POLICY tenant_isolation ON folders USING (true)",
+        "CREATE POLICY readers ON folders FOR SELECT USING (true)",
+        "ALTER POLICY tenant_isolation ON folders TO parfocal",
+        "ALTER POLICY tenant_isolation ON folders WITH CHECK (true)",
     ],
 )
 def test_a_loosened_or_added_policy_differs_from_the_reviewed_ones(

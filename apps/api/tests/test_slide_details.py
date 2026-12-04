@@ -3,8 +3,8 @@ import uuid
 from collections.abc import Awaitable, Callable
 
 import pytest
-from case_support import SeededCase, seed_case, seed_project
 from db_support import APP_URL, ApiAs, with_database
+from folder_support import SeededFolder, seed_folder, seed_project
 from sqlalchemy.ext.asyncio import AsyncConnection, create_async_engine
 from workspace_support import join_project, make_tenant, owner, person
 
@@ -29,13 +29,13 @@ def run[T](
     return asyncio.run(go())
 
 
-def seeded(database: str, tenant_id: uuid.UUID) -> SeededCase:
-    return run(database, tenant_id, lambda connection: seed_case(connection, tenant_id))
+def seeded(database: str, tenant_id: uuid.UUID) -> SeededFolder:
+    return run(database, tenant_id, lambda connection: seed_folder(connection, tenant_id))
 
 
 def project_person(
     database: str,
-    case: SeededCase,
+    case: SeededFolder,
     tenant_id: uuid.UUID,
     project_role: str,
     role: Role = Role.RESEARCHER,

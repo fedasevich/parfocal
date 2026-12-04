@@ -19,8 +19,8 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 from parfocal_api.audit import Actor, AuditAction, AuditTarget, actor_of, record
 from parfocal_api.auth import AUTH_SCOPE, auth_state
 from parfocal_api.blinding import user_of
-from parfocal_api.case_sorting import duplicates
 from parfocal_api.context import CurrentPrincipal, Store, TenantConnection, engine_of, keyring_of
+from parfocal_api.folder_sorting import duplicates
 from parfocal_api.identifiers import ensure_keys, load_keys, open_field, seal_field
 from parfocal_api.import_sources import Reach
 from parfocal_api.link_imports import (
@@ -47,7 +47,7 @@ from parfocal_api.tables import (
     ActorKind,
     TaskKind,
     TenantStatus,
-    cases,
+    folders,
     project_webhooks,
     projects,
     review_tasks,
@@ -482,7 +482,7 @@ async def handled(
     ).one()
     if project.deleted_at is not None or project.archived_at is not None:
         return Handled("project-closed", problem=WebhookProjectClosedError())
-    if not await in_project(connection, cases, call.case_id, hook.project_id):
+    if not await in_project(connection, folders, call.case_id, hook.project_id):
         return Handled("case-not-found", problem=WebhookCaseNotFoundError())
     if hook.created_by_user_id is None:
         return Handled("owner-gone", problem=WebhookOwnerGoneError())

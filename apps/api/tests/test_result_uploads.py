@@ -18,7 +18,7 @@ from upload_support import (
 )
 from workspace_support import (
     join_project,
-    make_case,
+    make_folder,
     make_project,
     make_slide,
     make_workspace,
@@ -436,7 +436,7 @@ def test_a_result_upload_checks_its_slide_and_format(api: ApiAs, database: str, 
 def test_dropped_files_pair_with_slides_in_the_drop_and_in_the_case(
     api: ApiAs, database: str, lab: Lab
 ) -> None:
-    case = make_case(database, lab.tenant_id, lab.project, "S26-04812")
+    case = make_folder(database, lab.tenant_id, lab.project, "S26-04812")
     in_case = make_slide(database, lab.tenant_id, lab.project, "B7_HE", case)
     elsewhere = make_slide(database, lab.tenant_id, lab.project, "Loose")
     files = [

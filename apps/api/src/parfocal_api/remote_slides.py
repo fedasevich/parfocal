@@ -345,7 +345,7 @@ async def read_in_place(
             "id": slide_id,
             "tenant_id": tenant_id,
             "project_id": project_id,
-            "case_id": item.case_id,
+            "folder_id": item.case_id,
             "storage": SlideStorage.REMOTE,
             "source_id": source.id,
             "remote_path": path,

@@ -18,9 +18,9 @@ from urllib.parse import quote
 import httpx2
 import numpy as np
 import pytest
-from case_support import TEST_KEYRING, seed_case, seed_project
 from dataset_support import SEEDED_FILTERS, seeded_counts
 from db_support import OWNER_URL, ApiAs, query, with_database
+from folder_support import TEST_KEYRING, seed_folder, seed_project
 from link_support import Served, Site
 from sqlalchemy import func, insert, update
 from sqlalchemy.ext.asyncio import AsyncConnection, create_async_engine
@@ -55,11 +55,11 @@ from parfocal_api.tables import (
     annotations,
     announcements,
     api_tokens,
-    cases,
     dataset_versions,
     display_presets,
     event_outbox,
     event_targets,
+    folders,
     import_sources,
     invitations,
     job_units,
@@ -573,7 +573,7 @@ async def seed_matrix_extras(
         )
     )
     await connection.execute(
-        insert(cases).values(
+        insert(folders).values(
             id=named("report-fresh"),
             tenant_id=tenant_id,
             project_id=project_id,
@@ -2132,7 +2132,7 @@ async def seed(database: str, lead: Seat = RESEARCHER, presets_for: Seat = RESEA
                 )
                 for index in range(2 * len(SEATS))
             ]
-            case = await seed_case(connection, tenant_id)
+            case = await seed_folder(connection, tenant_id)
             spare_project = await seed_project(connection, tenant_id)
             await connection.execute(
                 insert(workspace_settings).values(

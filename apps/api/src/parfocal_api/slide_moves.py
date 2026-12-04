@@ -17,7 +17,7 @@ from parfocal_api.projects import require_open_project, require_owner
 from parfocal_api.slide_details import require_free_label
 from parfocal_api.tables import (
     NotificationKind,
-    cases,
+    folders,
     result_sets,
     review_task_slides,
     review_tasks,
@@ -64,7 +64,7 @@ async def target_case(
     connection: AsyncConnection, case_id: uuid.UUID, project_id: uuid.UUID
 ) -> None:
     found = await connection.scalar(
-        select(cases.c.project_id).where(cases.c.id == case_id, cases.c.deleted_at.is_(None))
+        select(folders.c.project_id).where(folders.c.id == case_id, folders.c.deleted_at.is_(None))
     )
     if found is None:
         raise NotFoundError("Case not found")
@@ -127,14 +127,14 @@ async def move_slide(
         raise NotFoundError("Slide not found")
     await require_open_project(connection, slide.project_id)
     await require_owner(connection, principal, slide.project_id)
-    if slide.case_id == move.case_id:
+    if slide.folder_id == move.case_id:
         raise SameCaseError
     if move.case_id is not None:
         await target_case(connection, move.case_id, slide.project_id)
     await require_free_label(connection, slide_id, slide.project_id, move.case_id, slide.label)
     task_ids = await holding_tasks(connection, slide_id)
     await connection.execute(
-        update(slides).where(slides.c.id == slide_id).values(case_id=move.case_id, position=None)
+        update(slides).where(slides.c.id == slide_id).values(folder_id=move.case_id, position=None)
     )
     sets = list(
         (
@@ -148,15 +148,15 @@ async def move_slide(
     tenant_id = database_scope(principal).tenant_id
     shared = {
         "slide_id": str(slide_id),
-        "from_case_id": str(slide.case_id) if slide.case_id else None,
+        "from_case_id": str(slide.folder_id) if slide.folder_id else None,
         "to_case_id": str(move.case_id) if move.case_id else None,
         "reason": move.reason,
         "result_sets": len(sets),
         "tasks": len(task_ids),
     }
     sides = [("in", move.case_id)] if move.case_id is not None else []
-    if slide.case_id is not None:
-        sides.insert(0, ("out", slide.case_id))
+    if slide.folder_id is not None:
+        sides.insert(0, ("out", slide.folder_id))
     for direction, case_id in sides:
         await record(
             connection,
@@ -181,7 +181,7 @@ async def move_slide(
         background.add_task(deliver_after_commit, http.app, tenant_id)
     return SlideMoved(
         slide_id=slide_id,
-        from_case_id=slide.case_id,
+        from_case_id=slide.folder_id,
         to_case_id=move.case_id,
         result_set_ids=sets,
         task_ids=task_ids,

@@ -87,11 +87,11 @@ def test_a_slide_in_a_folder_exports_paths_that_name_the_folder(api: ApiAs, data
     r = first_reviewed(api, database)
     folder = owner(
         database,
-        "INSERT INTO cases (tenant_id, project_id, label) "
+        "INSERT INTO folders (tenant_id, project_id, name) "
         f"SELECT tenant_id, id, 'Batch 1' FROM projects WHERE id = '{r.project}' "
         "RETURNING id",
     )[0][0]
-    owner(database, f"UPDATE slides SET case_id = '{folder}' WHERE id = '{r.slide}'")
+    owner(database, f"UPDATE slides SET folder_id = '{folder}' WHERE id = '{r.slide}'")
     paths = [f["properties"]["parfocal"]["path"] for f in exported(api, r, "first")["features"]]
     assert paths
     assert all(path.startswith("P01/Batch%201/") for path in paths)

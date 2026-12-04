@@ -6,7 +6,7 @@ from parfocal_common.model_runs import model_runs as model_runs
 from parfocal_common.stage_throughput import stage_throughput as stage_throughput
 from .base import *
 from .identity import *
-from .cases import *
+from .projects import *
 from .notifications import *
 from .annotations import *
 from .results import *

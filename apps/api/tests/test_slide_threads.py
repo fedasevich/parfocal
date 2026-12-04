@@ -6,7 +6,7 @@ from submit_support import submitted as finished_submit
 from test_annotations import make_slide
 from test_blinding import Study, make_result_set, ok, study
 from test_threads import POINT, audit_rows, code_of, thread_body
-from workspace_support import make_case, owner
+from workspace_support import make_folder, owner
 
 pytestmark = pytest.mark.db
 
@@ -197,8 +197,8 @@ def test_a_reply_on_a_slide_thread_carries_the_case_so_a_project_mute_catches_it
     api: ApiAs, database: str
 ) -> None:
     s = study(api, database, blinded=False, hidden=False)
-    case = make_case(database, s.people["owner"].tenant_id, s.project, "C-1")
-    owner(database, f"UPDATE slides SET case_id = '{case}' WHERE id = '{s.slide}'")
+    case = make_folder(database, s.people["owner"].tenant_id, s.project, "C-1")
+    owner(database, f"UPDATE slides SET folder_id = '{case}' WHERE id = '{s.slide}'")
     owner(
         database,
         "INSERT INTO notification_mutes (tenant_id, user_id, subject, subject_id) "

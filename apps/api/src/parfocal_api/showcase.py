@@ -45,7 +45,6 @@ from parfocal_api.showcase_annotation import (
     seed_checked_example,
     sign_off_example,
 )
-from parfocal_api.showcase_case import CASE_FILES, agent_principals, seed_showcase_case
 from parfocal_api.showcase_demo import (
     DemoSets,
     add_demo_sets,
@@ -53,6 +52,7 @@ from parfocal_api.showcase_demo import (
     decide_all,
     order_now,
 )
+from parfocal_api.showcase_folder import CASE_FILES, agent_principals, seed_showcase_case
 from parfocal_api.showcase_results import REGIONS_MODEL, gallery_label, model_regions
 from parfocal_api.showcase_reviews import (
     DRAWN_TASK,

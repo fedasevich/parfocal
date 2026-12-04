@@ -16,9 +16,9 @@ from functools import cache
 import httpx2
 import numpy as np
 import pytest
-from case_support import TEST_KEYRING, seed_case, seed_project
 from dataset_support import SEEDED_FILTERS, seeded_counts
 from db_support import APP_URL, OWNER_URL, ApiAs, query, with_database
+from folder_support import TEST_KEYRING, seed_folder, seed_project
 from link_support import Site
 from pypdf import PdfReader
 from sqlalchemy import func, insert, select, text, update
@@ -456,7 +456,7 @@ async def seed_notifications(connection: AsyncConnection, seeded: Seeded) -> Non
 
 
 async def seed_cases(connection: AsyncConnection, seeded: Seeded) -> None:
-    case = await seed_case(connection, seeded.tenant_id)
+    case = await seed_folder(connection, seeded.tenant_id)
     seeded.ids["case"] = case.case_id
     seeded.ids["case_slide_0"] = case.slide_ids[0]
     seeded.ids["project"] = case.project_id

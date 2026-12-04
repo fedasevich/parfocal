@@ -16,7 +16,7 @@ from parfocal_api.review_states import State
 from parfocal_api.review_tasks import readable_task
 from parfocal_api.tables import (
     SlideStorage,
-    cases,
+    folders,
     review_assignments,
     review_task_slides,
     slides,
@@ -142,8 +142,8 @@ async def readable_ids(
 
 async def refs(connection: AsyncConnection, ids: list[uuid.UUID]) -> dict[uuid.UUID, SlideRef]:
     rows = await connection.execute(
-        select(slides.c.id, slides.c.label, cases.c.label.label("case_label"))
-        .outerjoin(cases, cases.c.id == slides.c.case_id)
+        select(slides.c.id, slides.c.label, folders.c.name.label("case_label"))
+        .outerjoin(folders, folders.c.id == slides.c.folder_id)
         .where(slides.c.id.in_(ids))
     )
     return {row.id: SlideRef(id=row.id, label=row.label, case_label=row.case_label) for row in rows}

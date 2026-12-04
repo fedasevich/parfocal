@@ -10,9 +10,9 @@ from parfocal_api.tables import (
     ActorKind,
     annotations,
     audit_events,
-    cases,
     display_presets,
     event_targets,
+    folders,
     import_sources,
     invitations,
     lab_models,
@@ -36,7 +36,7 @@ from parfocal_common.db import DatabaseScope, scoped_transaction, tenant_transac
 from parfocal_common.jobs import jobs
 
 TARGET_TABLES: Mapping[AuditTarget, Table] = {
-    AuditTarget.CASE: cases,
+    AuditTarget.CASE: folders,
     AuditTarget.PROJECT: projects,
     AuditTarget.SLIDE: slides,
     AuditTarget.RESULT_SET: result_sets,

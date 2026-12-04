@@ -3,7 +3,7 @@ from enum import StrEnum
 from sqlalchemy import Column, DateTime, Index, Integer, SmallInteger, String, Table, func
 
 from parfocal_api.tables.base import one_of
-from parfocal_api.tables.cases import owned_ids
+from parfocal_api.tables.projects import owned_ids
 from parfocal_common.data_classes import OPERATIONAL
 from parfocal_common.db import metadata
 
