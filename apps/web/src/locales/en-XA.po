@@ -927,6 +927,7 @@ msgstr ""
 
 #. placeholder {0}: counts.open
 #: ../../packages/ui/src/components/slide-done-card.tsx
+#: src/viewer/stage-opinion.tsx
 msgid "{0} left on slide {slideNumber}"
 msgstr ""
 
@@ -1344,15 +1345,11 @@ msgid "{0} shows in every model list again."
 msgstr ""
 
 #. placeholder {0}: item.slide_count
+#. placeholder {0}: outside.length
 #. placeholder {1}: item.slide_count === 1 ? "" : "s"
+#. placeholder {1}: outside.length === 1 ? "" : "s"
 #: src/screens/project/slides-tab.tsx
 msgid "{0} slide{1}"
-msgstr ""
-
-#. placeholder {0}: loose.length
-#. placeholder {1}: loose.length === 1 ? "" : "s"
-#: src/screens/project/slides-tab.tsx
-msgid "{0} slide{1}, no case"
 msgstr ""
 
 #. placeholder {0}: preview.task.slides
@@ -2250,11 +2247,12 @@ msgid "{slideShort} has no {setName} result in {taskCodeOrThis}. Look at it with
 msgstr ""
 
 #: src/screens/project/slide-move-dialog.tsx
-msgid "{slideTitle} has no case yet."
+msgid "{slideTitle} is not in a folder yet."
 msgstr ""
 
+#. placeholder {0}: folder.name
 #: src/screens/project/slide-move-dialog.tsx
-msgid "{slideTitle} sits in case {caseLabel}."
+msgid "{slideTitle} sits in folder {0}."
 msgstr ""
 
 #: src/screens/project/compare-setup-dialog.tsx
@@ -2266,11 +2264,11 @@ msgid "{source} wait for the source"
 msgstr ""
 
 #: src/viewer/compare-panes.tsx
-msgid "{stain} stain, case {caseLabel}"
+msgid "{stain} stain, folder {folderName}"
 msgstr ""
 
 #: src/viewer/compare-panes.tsx
-msgid "{stain} stain, no case"
+msgid "{stain} stain, outside any folder"
 msgstr ""
 
 #. placeholder {0}: chapters.length
@@ -2348,11 +2346,11 @@ msgid "{title} is back to Parfocal's choice."
 msgstr ""
 
 #: src/screens/project/slide-move-action.ts
-msgid "{title} is now a loose slide"
+msgid "{title} is now in folder {name}"
 msgstr ""
 
 #: src/screens/project/slide-move-action.ts
-msgid "{title} is now in case {label}"
+msgid "{title} is now outside any folder"
 msgstr ""
 
 #: src/screens/admin/workspace-settings.tsx
@@ -2581,7 +2579,7 @@ msgid "<0>Signed off {day}.</0> Changes need an amendment."
 msgstr ""
 
 #: src/routes/issue-pages.$kind.tsx
-#: src/screens/review/guided-review.tsx
+#: src/screens/review/guided-parts.tsx
 #: src/screens/viewer/viewer-notices.tsx
 #: src/viewer/stage-issue-cards.tsx
 msgid "<0>Signed off.</0> Changes need an amendment."
@@ -2733,10 +2731,6 @@ msgstr ""
 msgid "A call can"
 msgstr ""
 
-#: ../../packages/ui/src/components/new-forms.tsx
-msgid "A case is optional. It groups slides so they are reviewed together. Slides can also stay loose in the project."
-msgstr ""
-
 #: src/annotations/conflict-preview.tsx
 msgid "A colleague already deleted this shape"
 msgstr ""
@@ -2780,6 +2774,10 @@ msgstr ""
 
 #: src/screens/upload/formats-drawer.tsx
 msgid "A field the schema does not define. Remove or rename it."
+msgstr ""
+
+#: ../../packages/ui/src/components/new-forms.tsx
+msgid "A folder groups slides inside the project. Slides can also stay outside any folder."
 msgstr ""
 
 #: src/screens/upload/files-step.tsx
@@ -2881,7 +2879,7 @@ msgid "A preset only fills in the options. You can change each of them on the ne
 msgstr ""
 
 #: src/app-tour/tour-chapters.ts
-msgid "A project can group slides into cases. New case takes a label and the slides that belong together."
+msgid "A project can group slides into folders. New folder takes a name."
 msgstr ""
 
 #: src/screens/onboarding/setup-screen.tsx
@@ -4141,7 +4139,7 @@ msgstr ""
 msgid "Ask {researcher} to amend"
 msgstr ""
 
-#: src/screens/review/guided-review.tsx
+#: src/screens/review/guided-parts.tsx
 msgid "Ask {researcherFirstName} to amend"
 msgstr ""
 
@@ -4172,7 +4170,7 @@ msgstr ""
 msgid "Ask the researcher"
 msgstr ""
 
-#: src/screens/review/guided-review.tsx
+#: src/screens/review/guided-parts.tsx
 #: src/screens/viewer/viewer-notices.tsx
 #: src/viewer/stage-issue-cards.tsx
 msgid "Ask the researcher to amend"
@@ -4441,6 +4439,10 @@ msgstr ""
 msgid "Banner and inline error styles"
 msgstr ""
 
+#: ../../packages/ui/src/components/new-forms.tsx
+msgid "Batch 7"
+msgstr ""
+
 #: ../../packages/ui/src/components/connect-model.tsx
 msgid "Becomes"
 msgstr ""
@@ -4487,7 +4489,7 @@ msgstr ""
 msgid "Before you can post"
 msgstr ""
 
-#: src/screens/project/case-slides-editor.tsx
+#: src/screens/project/folder-slides-editor.tsx
 msgid "Before you can save"
 msgstr ""
 
@@ -4500,6 +4502,7 @@ msgid "Before you can sign"
 msgstr ""
 
 #: ../../packages/ui/src/components/slide-done-card.tsx
+#: src/viewer/stage-opinion.tsx
 msgid "Before you submit"
 msgstr ""
 
@@ -4874,9 +4877,7 @@ msgstr ""
 msgid "Cannot change the category"
 msgstr ""
 
-#: ../../packages/ui/src/components/new-forms.tsx
 #: src/screens/my-work/all-slides-tab.tsx
-#: src/screens/project/slide-move-dialog.tsx
 msgid "Case"
 msgstr ""
 
@@ -4887,8 +4888,6 @@ msgstr ""
 
 #. placeholder {0}: group.label
 #. placeholder {0}: load.case.label
-#. placeholder {0}: slide.caseLabel
-#: src/screens/new-task/slide-picker.tsx
 #: src/screens/upload/live-wizard.tsx
 #: src/viewer/live-slides-popover.tsx
 msgid "Case {0}"
@@ -4904,25 +4903,7 @@ msgstr ""
 msgid "Case {caseLabel} holds {0}{1}."
 msgstr ""
 
-#: src/screens/project/case-slides-editor.tsx
-msgid "Case {caseLabel}. Labels, stains and the order of the slides."
-msgstr ""
-
-#. placeholder {0}: item.label
-#: src/screens/project/slides-tab.tsx
-msgid "Case <0>{0}</0>"
-msgstr ""
-
-#: src/screens/project/slides-tab.tsx
-msgid "Case <0>{label}</0>"
-msgstr ""
-
-#: ../../packages/ui/src/components/new-forms.tsx
-msgid "Case ID"
-msgstr ""
-
 #: src/app-tour/tour-chapters.ts
-#: src/screens/project/project-page.tsx
 #: src/screens/upload/check-step.tsx
 #: src/screens/upload/files-step.tsx
 #: src/screens/upload/live-wizard.tsx
@@ -5105,10 +5086,6 @@ msgstr ""
 
 #: src/screens/onboarding/password-reset-forms.tsx
 msgid "Change the address"
-msgstr ""
-
-#: src/screens/admin/role-permissions.tsx
-msgid "Change the privacy mode of a project they own, with a reason"
 msgstr ""
 
 #: ../../packages/ui/src/components/viewer-tools.tsx
@@ -6268,7 +6245,7 @@ msgid "Create and upload"
 msgstr ""
 
 #: ../../packages/ui/src/components/new-forms.tsx
-msgid "Create case"
+msgid "Create folder"
 msgstr ""
 
 #: src/screens/onboarding/setup-screen.tsx
@@ -7101,7 +7078,7 @@ msgid "Drop files anywhere here to upload into {0}"
 msgstr ""
 
 #: src/screens/project/slides-tab.tsx
-msgid "Drop here to take a slide out of its case"
+msgid "Drop here to take a slide out of its folder"
 msgstr ""
 
 #: src/screens/upload/files-step.tsx
@@ -7254,7 +7231,7 @@ msgstr ""
 msgid "Edit shape"
 msgstr ""
 
-#: src/screens/project/case-slides-editor.tsx
+#: src/screens/project/folder-slides-editor.tsx
 #: src/screens/project/slides-tab.tsx
 msgid "Edit slides"
 msgstr ""
@@ -7310,10 +7287,6 @@ msgstr ""
 
 #: src/screens/admin/audit.tsx
 msgid "Emergency"
-msgstr ""
-
-#: src/screens/admin/role-permissions.tsx
-msgid "Emergency, with reason"
 msgstr ""
 
 #: src/screens/upload/live-wizard.tsx
@@ -7498,7 +7471,7 @@ msgstr ""
 msgid "Every assigned expert has to check the slide first."
 msgstr ""
 
-#: src/screens/project/case-slides-editor.tsx
+#: src/screens/project/folder-slides-editor.tsx
 msgid "Every change is kept in the audit log."
 msgstr ""
 
@@ -7909,7 +7882,7 @@ msgid "Filter by origin, class and slide, and freeze numbered versions"
 msgstr ""
 
 #: src/screens/project/slides-tab.tsx
-msgid "Filter by slide, file or case"
+msgid "Filter by slide, file or folder"
 msgstr ""
 
 #: src/screens/dataset/dataset-screen.tsx
@@ -7940,7 +7913,7 @@ msgstr ""
 
 #: src/screens/new-task/modals.tsx
 #: src/screens/new-task/slide-picker.tsx
-msgid "Find a slide or case"
+msgid "Find a slide or folder"
 msgstr ""
 
 #: src/screens/my-work/all-slides-tab.tsx
@@ -8067,8 +8040,24 @@ msgid "Fold to one line"
 msgstr ""
 
 #: ../../packages/ui/src/components/icon.tsx
+#: src/screens/project/slide-move-dialog.tsx
 #: src/screens/upload/watched-folder.tsx
 msgid "Folder"
+msgstr ""
+
+#. placeholder {0}: slide.caseLabel
+#: src/screens/new-task/slide-picker.tsx
+msgid "Folder {0}"
+msgstr ""
+
+#. placeholder {0}: detail.name
+#: src/screens/project/folder-slides-editor.tsx
+msgid "Folder {0}. Labels, stains and the order of the slides."
+msgstr ""
+
+#. placeholder {0}: item.name
+#: src/screens/project/slides-tab.tsx
+msgid "Folder <0>{0}</0>"
 msgstr ""
 
 #: src/screens/upload/files-step.tsx
@@ -8271,10 +8260,6 @@ msgstr ""
 msgid "From folder names"
 msgstr ""
 
-#: ../../packages/ui/src/components/new-forms.tsx
-msgid "from the file names"
-msgstr ""
-
 #: src/screens/onboarding/invite-screen.tsx
 msgid "from the invite"
 msgstr ""
@@ -8470,7 +8455,7 @@ msgstr ""
 msgid "Go to the name"
 msgstr ""
 
-#: src/screens/project/case-slides-editor.tsx
+#: src/screens/project/folder-slides-editor.tsx
 msgid "Go to the slide"
 msgstr ""
 
@@ -9607,7 +9592,7 @@ msgid "Lab or group name"
 msgstr ""
 
 #. placeholder {0}: index + 1
-#: src/screens/project/case-slides-editor.tsx
+#: src/screens/project/folder-slides-editor.tsx
 msgid "Label of slide {0}"
 msgstr ""
 
@@ -10204,12 +10189,6 @@ msgstr ""
 msgid "loose"
 msgstr ""
 
-#: src/screens/new-task/modals.tsx
-#: src/screens/new-task/slide-picker.tsx
-msgid "Loose"
-msgstr ""
-
-#: src/screens/project/slides-tab.tsx
 #: src/screens/upload/files-step.tsx
 #: src/screens/upload/live-wizard.tsx
 msgid "Loose slides"
@@ -10220,7 +10199,6 @@ msgstr ""
 msgid "Loose slides in task {0}"
 msgstr ""
 
-#: src/screens/project/slide-move-dialog.tsx
 #: src/screens/upload/live-wizard.tsx
 msgid "Loose slides, no case"
 msgstr ""
@@ -10708,12 +10686,12 @@ msgid "Mouse wheel"
 msgstr ""
 
 #. placeholder {0}: draft.label
-#: src/screens/project/case-slides-editor.tsx
+#: src/screens/project/folder-slides-editor.tsx
 msgid "Move {0} down"
 msgstr ""
 
 #. placeholder {0}: draft.label
-#: src/screens/project/case-slides-editor.tsx
+#: src/screens/project/folder-slides-editor.tsx
 msgid "Move {0} up"
 msgstr ""
 
@@ -10920,18 +10898,17 @@ msgstr ""
 msgid "New annotate task"
 msgstr ""
 
-#: ../../packages/ui/src/components/new-forms.tsx
-#: src/screens/project/project-page.tsx
-#: src/shell/page-title-names.ts
-msgid "New case"
-msgstr ""
-
 #: src/screens/upload/check-step.tsx
 msgid "New classes"
 msgstr ""
 
 #: src/screens/upload/watched-folder.tsx
 msgid "New files in this folder arrive in {projectCode} on their own, checked like an upload."
+msgstr ""
+
+#: ../../packages/ui/src/components/new-forms.tsx
+#: src/screens/project/project-page.tsx
+msgid "New folder"
 msgstr ""
 
 #. placeholder {0}: people(task.created_by_user_id)?.name ?? "a researcher"
@@ -11469,7 +11446,7 @@ msgid "No slides at this link."
 msgstr ""
 
 #: src/screens/project/slides-empty.tsx
-msgid "No slides in case {caseLabel} yet"
+msgid "No slides in folder {folderName} yet"
 msgstr ""
 
 #: src/screens/project/slides-empty.tsx
@@ -12485,10 +12462,6 @@ msgstr ""
 msgid "Open {object} in the full viewer"
 msgstr ""
 
-#: src/screens/admin/role-permissions.tsx
-msgid "Open a clinical project they are not in"
-msgstr ""
-
 #: src/screens/developer/developer-screen.tsx
 msgid "Open a project"
 msgstr ""
@@ -12796,7 +12769,7 @@ msgid "Other result sets on {slideTitle}"
 msgstr ""
 
 #: src/screens/project/compare-setup-dialog.tsx
-msgid "Other slides in this case"
+msgid "Other slides in this folder"
 msgstr ""
 
 #: src/presence/viewing-now.tsx
@@ -12883,6 +12856,13 @@ msgstr ""
 
 #: src/annotations/smart-layer.tsx
 msgid "Outlining"
+msgstr ""
+
+#: src/screens/new-task/modals.tsx
+#: src/screens/new-task/slide-picker.tsx
+#: src/screens/project/slide-move-dialog.tsx
+#: src/screens/project/slides-tab.tsx
+msgid "Outside any folder"
 msgstr ""
 
 #: ../../packages/ui/src/components/analysis-cards.tsx
@@ -13328,7 +13308,7 @@ msgid "Pick {object} on {slide} to send to an adjudicator"
 msgstr ""
 
 #: src/screens/project/slide-move-dialog.tsx
-msgid "Pick a case"
+msgid "Pick a folder"
 msgstr ""
 
 #: src/routes/issue-pages.$kind.tsx
@@ -14265,7 +14245,7 @@ msgstr ""
 msgid "Reopen for changes"
 msgstr ""
 
-#: src/screens/review/guided-review.tsx
+#: src/screens/review/guided-parts.tsx
 msgid "Reopen my review"
 msgstr ""
 
@@ -15193,10 +15173,6 @@ msgstr ""
 msgid "s"
 msgstr ""
 
-#: ../../packages/ui/src/components/new-forms.tsx
-msgid "S26-04830"
-msgstr ""
-
 #: src/screens/developer/developer-screen.tsx
 msgid "SAM batch size"
 msgstr ""
@@ -15321,7 +15297,7 @@ msgstr ""
 msgid "Save Outline overlap"
 msgstr ""
 
-#: src/screens/project/case-slides-editor.tsx
+#: src/screens/project/folder-slides-editor.tsx
 msgid "Save slides"
 msgstr ""
 
@@ -15572,10 +15548,6 @@ msgstr ""
 
 #: src/screens/admin/role-permissions.tsx
 msgid "See projects, cases and slides"
-msgstr ""
-
-#: src/screens/admin/role-permissions.tsx
-msgid "See slide label and macro images, only in clinical projects"
 msgstr ""
 
 #: src/screens/project/project-page.tsx
@@ -16679,7 +16651,7 @@ msgstr ""
 msgid "Slides go back to the pool, tasks to the project owners, adjudications to the queue, and open threads are resolved."
 msgstr ""
 
-#: src/screens/project/case-slides-editor.tsx
+#: src/screens/project/folder-slides-editor.tsx
 msgid "Slides in order"
 msgstr ""
 
@@ -16729,7 +16701,7 @@ msgid "Slides with objects queued for you"
 msgstr ""
 
 #: src/screens/project/slides-empty.tsx
-msgid "Slides you upload show here, grouped by case. AI results are optional."
+msgid "Slides you upload show here, grouped by folder. AI results are optional."
 msgstr ""
 
 #: src/screens/my-work/all-slides-tab.tsx
@@ -16964,7 +16936,7 @@ msgid "Staging"
 msgstr ""
 
 #. placeholder {0}: index + 1
-#: src/screens/project/case-slides-editor.tsx
+#: src/screens/project/folder-slides-editor.tsx
 msgid "Stain of slide {0}"
 msgstr ""
 
@@ -17179,6 +17151,7 @@ msgid "Still adding results"
 msgstr ""
 
 #: ../../packages/ui/src/components/slide-done-card.tsx
+#: src/viewer/stage-opinion.tsx
 msgid "Still not sure"
 msgstr ""
 
@@ -19977,6 +19950,10 @@ msgstr ""
 msgid "Up to {noteLimit} characters"
 msgstr ""
 
+#: ../../packages/ui/src/components/new-forms.tsx
+msgid "up to 100 characters"
+msgstr ""
+
 #: ../../packages/ui/src/components/counts-as.tsx
 msgid "up, and as disagree from"
 msgstr ""
@@ -20071,12 +20048,12 @@ msgstr ""
 msgid "Upload slides and their AI results"
 msgstr ""
 
-#: src/shell/page-title-names.ts
-msgid "Upload to a case"
-msgstr ""
-
 #: src/app-tour/tour-chapters.ts
 msgid "Upload to a case adds new slides straight into that case."
+msgstr ""
+
+#: src/shell/page-title-names.ts
+msgid "Upload to a folder"
 msgstr ""
 
 #: src/screens/admin/overview.tsx
@@ -21134,7 +21111,7 @@ msgstr ""
 msgid "You stopped waiting for Best, Good outlined this view. Click again to ask Best again"
 msgstr ""
 
-#: src/screens/review/guided-review.tsx
+#: src/screens/review/guided-parts.tsx
 msgid "You submitted this slide. Changes are saved and {otherReviewer} is told."
 msgstr ""
 

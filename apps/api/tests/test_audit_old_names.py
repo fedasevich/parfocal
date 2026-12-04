@@ -6,6 +6,7 @@ from workspace_support import Workspace, give_security_contact, make_workspace, 
 
 from parfocal_api.audit import AuditAction, AuditEvent, chain_breaks
 from parfocal_api.legacy_names import (
+    OLD_AUDIT_ACTIONS,
     REMOVED_AUDIT_ACTIONS,
     REMOVED_AUDIT_TARGETS,
 )
@@ -15,7 +16,7 @@ from parfocal_api.tables import Role
 pytestmark = pytest.mark.db
 
 EVENTS = "/api/tenant/audit-events"
-OLD_SET, OLD_CLEARED = "review.verdict-set", "review.verdict-cleared"
+OLD_SET, OLD_CLEARED = list(OLD_AUDIT_ACTIONS)[:2]
 
 
 def workspace_with_old_entries(database: str) -> Workspace:
