@@ -47,12 +47,16 @@ import { okData } from "../placeholder.tsx";
 import { SlideThumb } from "../slide-thumb.tsx";
 import { caseSlidesOf, compareTarget } from "./compare-setup.ts";
 import { CompareSetupDialog } from "./compare-setup-dialog.tsx";
+import { FolderDeleteDialog } from "./folder-delete-dialog.tsx";
+import { FolderRenameDialog } from "./folder-rename-dialog.tsx";
+import { FolderRowMenu } from "./folder-row-menu.tsx";
 import { FolderSlidesEditor } from "./folder-slides-editor.tsx";
 import { failureText } from "./new-forms-model.ts";
 import { usePeople } from "./people.ts";
 import { ResultSetDeleteDialog } from "./result-set-delete-dialog.tsx";
 import { summaryOf } from "./result-set-summary.ts";
 import { useSlideDraggable, useSlideDropTarget } from "./slide-drag.ts";
+import { SlideEditDialog } from "./slide-edit-dialog.tsx";
 import {
   isFiltering,
   matchesFilters,
@@ -198,8 +202,14 @@ export function SlidesTab({
   const navigate = useNavigate();
   const [shut, setShut] = useState<Record<string, boolean>>({});
   const [editing, setEditing] = useState<SlideFolder | undefined>();
+  const [renaming, setRenaming] = useState<SlideFolder | undefined>();
+  const [deleting, setDeleting] = useState<(SlideFolder & { slideCount: number }) | undefined>();
+  const [editingSlide, setEditingSlide] = useState<ProjectSlide | undefined>();
   const [moving, setMoving] = useState<ProjectSlide | undefined>();
   const owner = project.my_role === "owner";
+  const folderSlideCount = (folderId: string) =>
+    overview?.folder_groups.find((item) => item.id === folderId)?.slide_count ??
+    slides.filter((slide) => slide.folder?.id === folderId).length;
   const move = useSlideMove(toast);
   const [dragged, setDragged] = useState<ProjectSlide | undefined>();
   const [over, setOver] = useState<string | undefined>();
@@ -454,7 +464,7 @@ export function SlidesTab({
                         </button>
                         <span>{group.sub}</span>
                         {owner && group.folder !== null ? (
-                          <span className="ml-auto flex gap-1">
+                          <span className="ml-auto flex items-center gap-1">
                             <Button
                               size="xs"
                               variant="ghost"
@@ -480,6 +490,20 @@ export function SlidesTab({
                             >
                               <Trans>Edit slides</Trans>
                             </Button>
+                            <FolderRowMenu
+                              folderName={group.folder.name}
+                              onRename={() => {
+                                if (group.folder !== null) setRenaming(group.folder);
+                              }}
+                              onDelete={() => {
+                                if (group.folder !== null) {
+                                  setDeleting({
+                                    ...group.folder,
+                                    slideCount: folderSlideCount(group.folder.id),
+                                  });
+                                }
+                              }}
+                            />
                           </span>
                         ) : null}
                       </span>
@@ -499,6 +523,11 @@ export function SlidesTab({
                           sets={sets}
                           viewers={viewersOf(slide.id)}
                           expanded={open === slide.id}
+                          onEdit={
+                            owner && slide.folder === null
+                              ? () => setEditingSlide(slide)
+                              : undefined
+                          }
                           onMove={owner ? () => setMoving(slide) : undefined}
                           onDragStart={owner ? () => setDragged(slide) : undefined}
                           moving={dragged?.id === slide.id}
@@ -530,6 +559,35 @@ export function SlidesTab({
           onClose={() => setEditing(undefined)}
         />
       ) : null}
+      {renaming ? (
+        <FolderRenameDialog
+          key={renaming.id}
+          projectId={project.id}
+          folder={renaming}
+          toast={toast}
+          onClose={() => setRenaming(undefined)}
+        />
+      ) : null}
+      {deleting ? (
+        <FolderDeleteDialog
+          key={deleting.id}
+          projectId={project.id}
+          folder={deleting}
+          slideCount={deleting.slideCount}
+          toast={toast}
+          onClose={() => setDeleting(undefined)}
+        />
+      ) : null}
+      {editingSlide ? (
+        <SlideEditDialog
+          key={editingSlide.id}
+          slide={editingSlide}
+          otherLabels={slides
+            .filter((item) => item.folder === null && item.id !== editingSlide.id)
+            .map((item) => item.label)}
+          onClose={() => setEditingSlide(undefined)}
+        />
+      ) : null}
     </>
   );
 }
@@ -559,6 +617,7 @@ function SlideRow({
   sets,
   viewers,
   expanded,
+  onEdit,
   onMove,
   onDragStart,
   onDragEnd,
@@ -571,6 +630,7 @@ function SlideRow({
   sets: ResultSet[];
   viewers: string[];
   expanded: boolean;
+  onEdit: (() => void) | undefined;
   onMove: (() => void) | undefined;
   onDragStart: (() => void) | undefined;
   onDragEnd: () => void;
@@ -735,6 +795,19 @@ function SlideRow({
             data-testid="slide-actions"
             className="flex flex-nowrap items-center justify-end gap-1.5"
           >
+            {onEdit ? (
+              <Button
+                size="sm"
+                variant="ghost"
+                className="shrink-0"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onEdit();
+                }}
+              >
+                <Trans>Edit</Trans>
+              </Button>
+            ) : null}
             {onMove ? (
               <Button
                 size="sm"

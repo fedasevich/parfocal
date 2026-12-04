@@ -2204,6 +2204,10 @@ msgstr "{seenPercent}% of the tissue seen at 10x or more"
 msgid "{shortcutFileName} saved to Downloads, with {0}"
 msgstr "{shortcutFileName} saved to Downloads, with {0}"
 
+#: src/screens/project/folder-delete-dialog.tsx
+msgid "{slideCount} slides move directly into the project. No slides are deleted."
+msgstr "{slideCount} slides move directly into the project. No slides are deleted."
+
 #: src/viewer/stage-issue-cards.tsx
 msgid "{slideLabel} can't be read at the highest magnifications yet. Retry, or ask the researcher."
 msgstr "{slideLabel} can't be read at the highest magnifications yet. Retry, or ask the researcher."
@@ -2604,6 +2608,10 @@ msgstr "<0>Whole slide</0> · {0}% seen"
 msgid "<0>Whole slide</0> · {openThreads} threads"
 msgstr "<0>Whole slide</0> · {openThreads} threads"
 
+#: src/screens/project/folder-rename-dialog.tsx
+msgid "~ stands for slides outside a folder and cannot be a folder name."
+msgstr "~ stands for slides outside a folder and cannot be a folder name."
+
 #: src/routes/prototype.tsx
 msgid "⌘K with a search typed"
 msgstr "⌘K with a search typed"
@@ -2644,6 +2652,10 @@ msgstr "1 px"
 #: ../../packages/ui/src/components/display-panel.tsx
 msgid "1 setting"
 msgstr "1 setting"
+
+#: src/screens/project/folder-delete-dialog.tsx
+msgid "1 slide moves directly into the project. No slides are deleted."
+msgstr "1 slide moves directly into the project. No slides are deleted."
 
 #: src/screens/project/slides-tab.tsx
 msgid "1 slide selected"
@@ -3951,6 +3963,10 @@ msgstr "Announcements"
 msgid "Another reason"
 msgstr "Another reason"
 
+#: src/screens/project/slide-edit-dialog.tsx
+msgid "Another slide is already labelled {trimmedLabel}."
+msgstr "Another slide is already labelled {trimmedLabel}."
+
 #: src/screens/onboarding/setup-screen.tsx
 msgid "Another specialty"
 msgstr "Another specialty"
@@ -4492,6 +4508,7 @@ msgid "Before you can post"
 msgstr "Before you can post"
 
 #: src/screens/project/folder-slides-editor.tsx
+#: src/screens/project/slide-edit-dialog.tsx
 msgid "Before you can save"
 msgstr "Before you can save"
 
@@ -6558,6 +6575,7 @@ msgid "Defaults that suit most cell models. The test reads the server's own valu
 msgstr "Defaults that suit most cell models. The test reads the server's own values when it has them."
 
 #: src/annotations/pin-layer.tsx
+#: src/screens/project/folder-row-menu.tsx
 #: src/screens/project/slides-tab.tsx
 #: src/viewer/guided-check.tsx
 msgid "Delete"
@@ -6586,6 +6604,15 @@ msgstr "Delete all shapes"
 #: src/screens/project/result-set-delete-dialog.tsx
 msgid "Delete anyway"
 msgstr "Delete anyway"
+
+#: src/screens/project/folder-delete-dialog.tsx
+msgid "Delete folder"
+msgstr "Delete folder"
+
+#. placeholder {0}: folder.name
+#: src/screens/project/folder-delete-dialog.tsx
+msgid "Delete folder {0}?"
+msgstr "Delete folder {0}?"
 
 #: ../../packages/ui/src/components/viewer-tools.tsx
 #: src/annotations/layers-tree.tsx
@@ -6620,6 +6647,21 @@ msgstr "Delete the recording of {0}?"
 #: src/screens/review/object-edit-history.tsx
 msgid "Deleted"
 msgstr "Deleted"
+
+#. placeholder {0}: folder.name
+#: src/screens/project/folder-delete-dialog.tsx
+msgid "Deleted folder {0}."
+msgstr "Deleted folder {0}."
+
+#. placeholder {0}: folder.name
+#: src/screens/project/folder-delete-dialog.tsx
+msgid "Deleted folder {0}. {moved} slides moved into the project."
+msgstr "Deleted folder {0}. {moved} slides moved into the project."
+
+#. placeholder {0}: folder.name
+#: src/screens/project/folder-delete-dialog.tsx
+msgid "Deleted folder {0}. 1 slide moved into the project."
+msgstr "Deleted folder {0}. 1 slide moved into the project."
 
 #: src/screens/admin/deleted-projects.tsx
 msgid "Deleted projects"
@@ -7220,6 +7262,7 @@ msgid "Earcut triangulation"
 msgstr "Earcut triangulation"
 
 #: src/screens/admin/templates.tsx
+#: src/screens/project/slides-tab.tsx
 #: src/screens/review/object-card.tsx
 msgid "Edit"
 msgstr "Edit"
@@ -7235,6 +7278,10 @@ msgstr "Edit in the Display panel"
 #: src/viewer/stage-guided-card.tsx
 msgid "Edit shape"
 msgstr "Edit shape"
+
+#: src/screens/project/slide-edit-dialog.tsx
+msgid "Edit slide"
+msgstr "Edit slide"
 
 #: src/screens/project/folder-slides-editor.tsx
 #: src/screens/project/slides-tab.tsx
@@ -7477,6 +7524,7 @@ msgid "Every assigned expert has to check the slide first."
 msgstr "Every assigned expert has to check the slide first."
 
 #: src/screens/project/folder-slides-editor.tsx
+#: src/screens/project/slide-edit-dialog.tsx
 msgid "Every change is kept in the audit log."
 msgstr "Every change is kept in the audit log."
 
@@ -8050,8 +8098,10 @@ msgstr "Fold to one line"
 msgid "Folder"
 msgstr "Folder"
 
+#. placeholder {0}: folder.name
 #. placeholder {0}: slide.caseLabel
 #: src/screens/new-task/slide-picker.tsx
+#: src/screens/project/folder-rename-dialog.tsx
 msgid "Folder {0}"
 msgstr "Folder {0}"
 
@@ -8369,9 +8419,21 @@ msgstr "Give admin rights"
 msgid "Give decisions, annotate, fix results, comment"
 msgstr "Give decisions, annotate, fix results, comment"
 
+#: src/screens/project/folder-rename-dialog.tsx
+msgid "Give the folder a name."
+msgstr "Give the folder a name."
+
 #: src/screens/admin/connect-model.tsx
 msgid "Give the model a name and a version."
 msgstr "Give the model a name and a version."
+
+#: src/screens/project/slide-edit-dialog.tsx
+msgid "Give the slide a label."
+msgstr "Give the slide a label."
+
+#: src/screens/project/slide-edit-dialog.tsx
+msgid "Give the stain."
+msgstr "Give the stain."
 
 #: src/routes/developer.tsx
 #: src/shell/issue-pages.tsx
@@ -8451,6 +8513,7 @@ msgid "Go to the email"
 msgstr "Go to the email"
 
 #: src/screens/project/project-delete-dialog.tsx
+#: src/screens/project/slide-edit-dialog.tsx
 #: src/screens/project/slide-move-dialog.tsx
 msgid "Go to the field"
 msgstr "Go to the field"
@@ -8975,6 +9038,10 @@ msgstr "ID matching"
 msgid "If a Parfocal JSON file is rejected"
 msgstr "If a Parfocal JSON file is rejected"
 
+#: src/screens/project/folder-delete-dialog.tsx
+msgid "If a slide shares a label with one already outside a folder, it gets the next free label."
+msgstr "If a slide shares a label with one already outside a folder, it gets the next free label."
+
 #: src/study/participant-screen.tsx
 msgid "If something is hard to find, that is what we want to learn."
 msgstr "If something is hard to find, that is what we want to learn."
@@ -9477,6 +9544,10 @@ msgstr "Keep my zoom on the next object"
 msgid "Keep the decisions"
 msgstr "Keep the decisions"
 
+#: src/screens/project/folder-rename-dialog.tsx
+msgid "Keep the name within 100 characters."
+msgstr "Keep the name within 100 characters."
+
 #: src/screens/input-traces/input-traces.tsx
 msgid "Keep the pointer over this pad"
 msgstr "Keep the pointer over this pad"
@@ -9595,6 +9666,10 @@ msgstr "Lab"
 #: src/screens/onboarding/setup-screen.tsx
 msgid "Lab or group name"
 msgstr "Lab or group name"
+
+#: src/screens/project/slide-edit-dialog.tsx
+msgid "Label"
+msgstr "Label"
 
 #. placeholder {0}: index + 1
 #: src/screens/project/folder-slides-editor.tsx
@@ -10630,6 +10705,7 @@ msgstr "MONAI server"
 #: ../../packages/ui/src/components/viewer-tools.tsx
 #: src/annotations/layers-tree.tsx
 #: src/screens/new-task/reviewers-step.tsx
+#: src/screens/project/folder-row-menu.tsx
 #: src/screens/project/project-page.tsx
 #: src/screens/project/task-row-menu.tsx
 msgid "More"
@@ -10647,6 +10723,10 @@ msgstr "More actions for {code}"
 #: src/annotations/layers-tree.tsx
 msgid "More actions for {name}"
 msgstr "More actions for {name}"
+
+#: src/screens/project/folder-row-menu.tsx
+msgid "More actions for folder {folderName}"
+msgstr "More actions for folder {folderName}"
 
 #. placeholder {0}: invitation.email
 #. placeholder {0}: member.display_name
@@ -10805,6 +10885,7 @@ msgstr "My work · To review"
 #: src/screens/admin/templates.tsx
 #: src/screens/onboarding/setup-screen.tsx
 #: src/screens/project/add-class-modal.tsx
+#: src/screens/project/folder-rename-dialog.tsx
 #: src/screens/project/settings-zones.tsx
 #: src/screens/settings/settings-screen.tsx
 #: src/screens/team/team-screen.tsx
@@ -12870,6 +12951,10 @@ msgstr "Outlining"
 msgid "Outside any folder"
 msgstr "Outside any folder"
 
+#: src/screens/project/slide-edit-dialog.tsx
+msgid "Outside any folder. Label and stain."
+msgstr "Outside any folder. Label and stain."
+
 #: ../../packages/ui/src/components/analysis-cards.tsx
 msgid "Over 200 tumor cells"
 msgstr "Over 200 tumor cells"
@@ -14238,8 +14323,17 @@ msgstr "Removing the project of {typed}."
 
 #: ../../packages/ui/src/components/viewer-tools.tsx
 #: src/annotations/layers-tree.tsx
+#: src/screens/project/folder-row-menu.tsx
 msgid "Rename"
 msgstr "Rename"
+
+#: src/screens/project/folder-rename-dialog.tsx
+msgid "Rename folder"
+msgstr "Rename folder"
+
+#: src/screens/project/folder-rename-dialog.tsx
+msgid "Renamed folder to {trimmed}."
+msgstr "Renamed folder to {trimmed}."
 
 #: src/screens/developer/bench-section.tsx
 #: src/screens/developer/developer-screen.tsx
@@ -15305,6 +15399,10 @@ msgstr "Save one when you import slides from a link or a bucket."
 #: src/screens/project/task-settings-drawer.tsx
 msgid "Save Outline overlap"
 msgstr "Save Outline overlap"
+
+#: src/screens/project/slide-edit-dialog.tsx
+msgid "Save slide"
+msgstr "Save slide"
 
 #: src/screens/project/folder-slides-editor.tsx
 msgid "Save slides"
@@ -16944,6 +17042,10 @@ msgstr "Split into {related}"
 msgid "Staging"
 msgstr "Staging"
 
+#: src/screens/project/slide-edit-dialog.tsx
+msgid "Stain"
+msgstr "Stain"
+
 #. placeholder {0}: index + 1
 #: src/screens/project/folder-slides-editor.tsx
 msgid "Stain of slide {0}"
@@ -17990,6 +18092,7 @@ msgstr "The decision cutoff is {value}%."
 msgid "the default keys"
 msgstr "the default keys"
 
+#: src/screens/project/folder-delete-dialog.tsx
 #: src/screens/project/project-delete-dialog.tsx
 msgid "The delete is kept in the audit log."
 msgstr "The delete is kept in the audit log."
@@ -18383,6 +18486,10 @@ msgstr "The reason goes into the report."
 #: src/screens/review/use-decision-saves.ts
 msgid "The reasons for {objectId} were not saved. They are back as they were."
 msgstr "The reasons for {objectId} were not saved. They are back as they were."
+
+#: src/screens/project/folder-rename-dialog.tsx
+msgid "The rename is kept in the audit log."
+msgstr "The rename is kept in the audit log."
 
 #: src/study/console-participants.tsx
 msgid "The replay goes away for good. The task results, timings and questionnaire answers stay."
@@ -18990,6 +19097,10 @@ msgstr "This control is not on the page now, so the tour cannot point at it. Pre
 #: src/screens/upload/live-wizard.tsx
 msgid "This file has nothing in it"
 msgstr "This file has nothing in it"
+
+#: src/screens/project/folder-delete-dialog.tsx
+msgid "This folder has no slides. No slides are deleted."
+msgstr "This folder has no slides. No slides are deleted."
 
 #: src/screens/upload/check-step.tsx
 msgid "This heatmap has no slide yet"
@@ -19960,6 +20071,7 @@ msgid "Up to {noteLimit} characters"
 msgstr "Up to {noteLimit} characters"
 
 #: ../../packages/ui/src/components/new-forms.tsx
+#: src/screens/project/folder-rename-dialog.tsx
 msgid "up to 100 characters"
 msgstr "up to 100 characters"
 

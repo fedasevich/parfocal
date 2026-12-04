@@ -2202,6 +2202,10 @@ msgstr ""
 msgid "{shortcutFileName} saved to Downloads, with {0}"
 msgstr ""
 
+#: src/screens/project/folder-delete-dialog.tsx
+msgid "{slideCount} slides move directly into the project. No slides are deleted."
+msgstr ""
+
 #: src/viewer/stage-issue-cards.tsx
 msgid "{slideLabel} can't be read at the highest magnifications yet. Retry, or ask the researcher."
 msgstr ""
@@ -2602,6 +2606,10 @@ msgstr ""
 msgid "<0>Whole slide</0> · {openThreads} threads"
 msgstr ""
 
+#: src/screens/project/folder-rename-dialog.tsx
+msgid "~ stands for slides outside a folder and cannot be a folder name."
+msgstr ""
+
 #: src/routes/prototype.tsx
 msgid "⌘K with a search typed"
 msgstr ""
@@ -2641,6 +2649,10 @@ msgstr ""
 
 #: ../../packages/ui/src/components/display-panel.tsx
 msgid "1 setting"
+msgstr ""
+
+#: src/screens/project/folder-delete-dialog.tsx
+msgid "1 slide moves directly into the project. No slides are deleted."
 msgstr ""
 
 #: src/screens/project/slides-tab.tsx
@@ -3949,6 +3961,10 @@ msgstr ""
 msgid "Another reason"
 msgstr ""
 
+#: src/screens/project/slide-edit-dialog.tsx
+msgid "Another slide is already labelled {trimmedLabel}."
+msgstr ""
+
 #: src/screens/onboarding/setup-screen.tsx
 msgid "Another specialty"
 msgstr ""
@@ -4490,6 +4506,7 @@ msgid "Before you can post"
 msgstr ""
 
 #: src/screens/project/folder-slides-editor.tsx
+#: src/screens/project/slide-edit-dialog.tsx
 msgid "Before you can save"
 msgstr ""
 
@@ -6553,6 +6570,7 @@ msgid "Defaults that suit most cell models. The test reads the server's own valu
 msgstr ""
 
 #: src/annotations/pin-layer.tsx
+#: src/screens/project/folder-row-menu.tsx
 #: src/screens/project/slides-tab.tsx
 #: src/viewer/guided-check.tsx
 msgid "Delete"
@@ -6580,6 +6598,15 @@ msgstr ""
 
 #: src/screens/project/result-set-delete-dialog.tsx
 msgid "Delete anyway"
+msgstr ""
+
+#: src/screens/project/folder-delete-dialog.tsx
+msgid "Delete folder"
+msgstr ""
+
+#. placeholder {0}: folder.name
+#: src/screens/project/folder-delete-dialog.tsx
+msgid "Delete folder {0}?"
 msgstr ""
 
 #: ../../packages/ui/src/components/viewer-tools.tsx
@@ -6614,6 +6641,21 @@ msgstr ""
 #: src/screens/admin/deleted-projects.tsx
 #: src/screens/review/object-edit-history.tsx
 msgid "Deleted"
+msgstr ""
+
+#. placeholder {0}: folder.name
+#: src/screens/project/folder-delete-dialog.tsx
+msgid "Deleted folder {0}."
+msgstr ""
+
+#. placeholder {0}: folder.name
+#: src/screens/project/folder-delete-dialog.tsx
+msgid "Deleted folder {0}. {moved} slides moved into the project."
+msgstr ""
+
+#. placeholder {0}: folder.name
+#: src/screens/project/folder-delete-dialog.tsx
+msgid "Deleted folder {0}. 1 slide moved into the project."
 msgstr ""
 
 #: src/screens/admin/deleted-projects.tsx
@@ -7215,6 +7257,7 @@ msgid "Earcut triangulation"
 msgstr ""
 
 #: src/screens/admin/templates.tsx
+#: src/screens/project/slides-tab.tsx
 #: src/screens/review/object-card.tsx
 msgid "Edit"
 msgstr ""
@@ -7229,6 +7272,10 @@ msgstr ""
 
 #: src/viewer/stage-guided-card.tsx
 msgid "Edit shape"
+msgstr ""
+
+#: src/screens/project/slide-edit-dialog.tsx
+msgid "Edit slide"
 msgstr ""
 
 #: src/screens/project/folder-slides-editor.tsx
@@ -7472,6 +7519,7 @@ msgid "Every assigned expert has to check the slide first."
 msgstr ""
 
 #: src/screens/project/folder-slides-editor.tsx
+#: src/screens/project/slide-edit-dialog.tsx
 msgid "Every change is kept in the audit log."
 msgstr ""
 
@@ -8045,8 +8093,10 @@ msgstr ""
 msgid "Folder"
 msgstr ""
 
+#. placeholder {0}: folder.name
 #. placeholder {0}: slide.caseLabel
 #: src/screens/new-task/slide-picker.tsx
+#: src/screens/project/folder-rename-dialog.tsx
 msgid "Folder {0}"
 msgstr ""
 
@@ -8364,8 +8414,20 @@ msgstr ""
 msgid "Give decisions, annotate, fix results, comment"
 msgstr ""
 
+#: src/screens/project/folder-rename-dialog.tsx
+msgid "Give the folder a name."
+msgstr ""
+
 #: src/screens/admin/connect-model.tsx
 msgid "Give the model a name and a version."
+msgstr ""
+
+#: src/screens/project/slide-edit-dialog.tsx
+msgid "Give the slide a label."
+msgstr ""
+
+#: src/screens/project/slide-edit-dialog.tsx
+msgid "Give the stain."
 msgstr ""
 
 #: src/routes/developer.tsx
@@ -8446,6 +8508,7 @@ msgid "Go to the email"
 msgstr ""
 
 #: src/screens/project/project-delete-dialog.tsx
+#: src/screens/project/slide-edit-dialog.tsx
 #: src/screens/project/slide-move-dialog.tsx
 msgid "Go to the field"
 msgstr ""
@@ -8970,6 +9033,10 @@ msgstr ""
 msgid "If a Parfocal JSON file is rejected"
 msgstr ""
 
+#: src/screens/project/folder-delete-dialog.tsx
+msgid "If a slide shares a label with one already outside a folder, it gets the next free label."
+msgstr ""
+
 #: src/study/participant-screen.tsx
 msgid "If something is hard to find, that is what we want to learn."
 msgstr ""
@@ -9472,6 +9539,10 @@ msgstr ""
 msgid "Keep the decisions"
 msgstr ""
 
+#: src/screens/project/folder-rename-dialog.tsx
+msgid "Keep the name within 100 characters."
+msgstr ""
+
 #: src/screens/input-traces/input-traces.tsx
 msgid "Keep the pointer over this pad"
 msgstr ""
@@ -9589,6 +9660,10 @@ msgstr ""
 
 #: src/screens/onboarding/setup-screen.tsx
 msgid "Lab or group name"
+msgstr ""
+
+#: src/screens/project/slide-edit-dialog.tsx
+msgid "Label"
 msgstr ""
 
 #. placeholder {0}: index + 1
@@ -10625,6 +10700,7 @@ msgstr ""
 #: ../../packages/ui/src/components/viewer-tools.tsx
 #: src/annotations/layers-tree.tsx
 #: src/screens/new-task/reviewers-step.tsx
+#: src/screens/project/folder-row-menu.tsx
 #: src/screens/project/project-page.tsx
 #: src/screens/project/task-row-menu.tsx
 msgid "More"
@@ -10641,6 +10717,10 @@ msgstr ""
 
 #: src/annotations/layers-tree.tsx
 msgid "More actions for {name}"
+msgstr ""
+
+#: src/screens/project/folder-row-menu.tsx
+msgid "More actions for folder {folderName}"
 msgstr ""
 
 #. placeholder {0}: invitation.email
@@ -10800,6 +10880,7 @@ msgstr ""
 #: src/screens/admin/templates.tsx
 #: src/screens/onboarding/setup-screen.tsx
 #: src/screens/project/add-class-modal.tsx
+#: src/screens/project/folder-rename-dialog.tsx
 #: src/screens/project/settings-zones.tsx
 #: src/screens/settings/settings-screen.tsx
 #: src/screens/team/team-screen.tsx
@@ -12865,6 +12946,10 @@ msgstr ""
 msgid "Outside any folder"
 msgstr ""
 
+#: src/screens/project/slide-edit-dialog.tsx
+msgid "Outside any folder. Label and stain."
+msgstr ""
+
 #: ../../packages/ui/src/components/analysis-cards.tsx
 msgid "Over 200 tumor cells"
 msgstr ""
@@ -14229,7 +14314,16 @@ msgstr ""
 
 #: ../../packages/ui/src/components/viewer-tools.tsx
 #: src/annotations/layers-tree.tsx
+#: src/screens/project/folder-row-menu.tsx
 msgid "Rename"
+msgstr ""
+
+#: src/screens/project/folder-rename-dialog.tsx
+msgid "Rename folder"
+msgstr ""
+
+#: src/screens/project/folder-rename-dialog.tsx
+msgid "Renamed folder to {trimmed}."
 msgstr ""
 
 #: src/screens/developer/bench-section.tsx
@@ -15295,6 +15389,10 @@ msgstr ""
 
 #: src/screens/project/task-settings-drawer.tsx
 msgid "Save Outline overlap"
+msgstr ""
+
+#: src/screens/project/slide-edit-dialog.tsx
+msgid "Save slide"
 msgstr ""
 
 #: src/screens/project/folder-slides-editor.tsx
@@ -16935,6 +17033,10 @@ msgstr ""
 msgid "Staging"
 msgstr ""
 
+#: src/screens/project/slide-edit-dialog.tsx
+msgid "Stain"
+msgstr ""
+
 #. placeholder {0}: index + 1
 #: src/screens/project/folder-slides-editor.tsx
 msgid "Stain of slide {0}"
@@ -17981,6 +18083,7 @@ msgstr ""
 msgid "the default keys"
 msgstr ""
 
+#: src/screens/project/folder-delete-dialog.tsx
 #: src/screens/project/project-delete-dialog.tsx
 msgid "The delete is kept in the audit log."
 msgstr ""
@@ -18373,6 +18476,10 @@ msgstr ""
 
 #: src/screens/review/use-decision-saves.ts
 msgid "The reasons for {objectId} were not saved. They are back as they were."
+msgstr ""
+
+#: src/screens/project/folder-rename-dialog.tsx
+msgid "The rename is kept in the audit log."
 msgstr ""
 
 #: src/study/console-participants.tsx
@@ -18980,6 +19087,10 @@ msgstr ""
 
 #: src/screens/upload/live-wizard.tsx
 msgid "This file has nothing in it"
+msgstr ""
+
+#: src/screens/project/folder-delete-dialog.tsx
+msgid "This folder has no slides. No slides are deleted."
 msgstr ""
 
 #: src/screens/upload/check-step.tsx
@@ -19951,6 +20062,7 @@ msgid "Up to {noteLimit} characters"
 msgstr ""
 
 #: ../../packages/ui/src/components/new-forms.tsx
+#: src/screens/project/folder-rename-dialog.tsx
 msgid "up to 100 characters"
 msgstr ""
 
