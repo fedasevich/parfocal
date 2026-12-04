@@ -7,7 +7,6 @@ import {
   useReopenSlideReview,
   useSubmitSlideReview,
 } from "@parfocal/api-client";
-import { Banner } from "@parfocal/ui/components/banner";
 import { Button } from "@parfocal/ui/components/button";
 import { CellCluster, CellsLauncher } from "@parfocal/ui/components/cells-panel";
 import { DecisionButtons } from "@parfocal/ui/components/decision-buttons";
@@ -31,7 +30,6 @@ import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { polygonToGeoJson } from "../../annotations/geojson.ts";
 import { closeDraft, type PolygonDraft } from "../../annotations/polygon-draft.ts";
 import { useConnection } from "../../shell/connection.ts";
-import { ConnectionBanner } from "../../shell/connection-banner.tsx";
 import { useLabDecisionCutoff, useResolvedSettings } from "../../shell/resolved-settings.ts";
 import { showUndoToast } from "../../shell/undo-toasts.tsx";
 import { useCellTiming, useTaskRun } from "../../telemetry/use-task-timing.ts";
@@ -65,7 +63,7 @@ import { coachShown, useGuidedCoach } from "./guided-coach.ts";
 import { orderObjects, zoomedCamera } from "./guided-drive.ts";
 import { GuidedFormBack } from "./guided-form-back.tsx";
 import { GuidedGate } from "./guided-gate.tsx";
-import { CameraBar, CanvasIssue, CoachTip, IssueCard } from "./guided-parts.tsx";
+import { CameraBar, CanvasIssue, CoachTip, GuidedBanner, IssueCard } from "./guided-parts.tsx";
 import { nextOpenIndex } from "./guided-progress.ts";
 import {
   finishingAnswers,
@@ -916,38 +914,18 @@ function GuidedBody({
       />
     );
 
-  const banner = setup.connLost ? (
-    <ConnectionBanner pinned />
-  ) : setup.readOnly ? (
-    <Banner
-      tone="info"
-      icon="lock"
-      actions={
-        <Button size="sm">
-          {researcherFirstName === undefined ? (
-            <Trans>Ask the researcher to amend</Trans>
-          ) : (
-            <Trans>Ask {researcherFirstName} to amend</Trans>
-          )}
-        </Button>
-      }
-    >
-      <Trans>
-        <b>Signed off.</b> Changes need an amendment.
-      </Trans>
-    </Banner>
-  ) : submitted && !behind ? (
-    <Banner
-      tone="info"
-      actions={
-        <Button size="sm" busy={reopenReview.isPending} onClick={reopen}>
-          <Trans>Reopen my review</Trans>
-        </Button>
-      }
-    >
-      <Trans>You submitted this slide. Changes are saved and {otherReviewer} is told.</Trans>
-    </Banner>
-  ) : null;
+  const banner = (
+    <GuidedBanner
+      connLost={setup.connLost}
+      readOnly={setup.readOnly}
+      submitted={submitted}
+      behind={behind}
+      researcherFirstName={researcherFirstName}
+      otherReviewer={otherReviewer}
+      reopening={reopenReview.isPending}
+      onReopen={reopen}
+    />
+  );
 
   const canvasIssue = (
     <CanvasIssue

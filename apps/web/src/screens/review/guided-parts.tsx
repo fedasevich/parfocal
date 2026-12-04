@@ -1,9 +1,10 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { InlineState } from "@parfocal/ui/components/banner";
+import { Banner, InlineState } from "@parfocal/ui/components/banner";
 import { Button } from "@parfocal/ui/components/button";
 import { Icon } from "@parfocal/ui/components/icon";
 import { cn } from "@parfocal/ui/lib/utils";
 import type { ReactNode } from "react";
+import { ConnectionBanner } from "../../shell/connection-banner.tsx";
 import { type Camera, readout, type StillView } from "./slide-still.tsx";
 
 export function CameraBar({
@@ -206,5 +207,61 @@ export function CanvasIssue({
     >
       <Trans>Review the slide without AI, or ask the researcher to run the model.</Trans>
     </CanvasNotice>
+  );
+}
+
+export function GuidedBanner({
+  connLost,
+  readOnly,
+  submitted,
+  behind,
+  researcherFirstName,
+  otherReviewer,
+  reopening,
+  onReopen,
+}: {
+  connLost: boolean;
+  readOnly: boolean;
+  submitted: boolean;
+  behind: boolean;
+  researcherFirstName: string | undefined;
+  otherReviewer: string;
+  reopening: boolean;
+  onReopen: () => void;
+}) {
+  if (connLost) return <ConnectionBanner pinned />;
+  if (readOnly) {
+    return (
+      <Banner
+        tone="info"
+        icon="lock"
+        actions={
+          <Button size="sm">
+            {researcherFirstName === undefined ? (
+              <Trans>Ask the researcher to amend</Trans>
+            ) : (
+              <Trans>Ask {researcherFirstName} to amend</Trans>
+            )}
+          </Button>
+        }
+      >
+        <Trans>
+          <b>Signed off.</b> Changes need an amendment.
+        </Trans>
+      </Banner>
+    );
+  }
+  if (!submitted || behind) return null;
+  return (
+    <Banner
+      tone="info"
+      actions={
+        <Button size="sm" busy={reopening} onClick={onReopen}>
+          <Trans>Reopen my review</Trans>
+        </Button>
+      }
+    >
+      <Trans>You submitted this slide. Changes are saved and {otherReviewer} is told.</Trans>
+    </Banner>
   );
 }
