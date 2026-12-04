@@ -21,7 +21,7 @@ from parfocal_api.project_access import (
 )
 from parfocal_api.projects import require_open_project, require_owner
 from parfocal_api.slide_ingest import LABEL_LENGTH
-from parfocal_api.tables import folders, review_task_slides, review_tasks, slides
+from parfocal_api.tables import folders, review_task_slides, review_tasks, slides, uploads
 from parfocal_common.object_ids import LOOSE_FOLDER
 
 
@@ -350,6 +350,9 @@ async def delete_folder(
                 .where(slides.c.id == slide.id)
                 .values(folder_id=None, position=None, label=assigned, updated_at=func.now())
             )
+    await connection.execute(
+        update(uploads).where(uploads.c.folder_id == folder_id).values(folder_id=None)
+    )
     await connection.execute(
         update(folders)
         .where(folders.c.id == folder_id)

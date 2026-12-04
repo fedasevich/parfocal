@@ -7,6 +7,7 @@ from db_support import ApiAs
 from test_disagreements import queued_review
 from test_reviewed_layer import Review
 from test_sign_off import REASON
+from upload_support import start_upload
 from workspace_support import (
     Workspace,
     give_security_contact,
@@ -260,6 +261,23 @@ def test_delete_empty_folder_soft_deletes_and_audits_zero_slides(api: ApiAs, dat
     assert deleted.json() == {"id": str(folder_id), "slides_moved": 0}
     assert audit_entries(database, folder_id, "folder.deleted") == [
         {"name": "Empty batch", "slides_moved": 0}
+    ]
+
+
+def test_an_upload_still_running_into_a_deleted_folder_lands_in_the_project(
+    api: ApiAs, database: str
+) -> None:
+    lab = make_lab(database)
+    folder_id = add_folder(database, lab.tenant_id, lab.project, "Arriving batch")
+    upload = start_upload(api, lab.people["owner"], lab.project, "late-scan.tiff", 1000)
+    owner(
+        database,
+        f"UPDATE uploads SET folder_id = '{folder_id}' WHERE id = '{upload['uploadId']}'",
+    )
+    deleted = api(lab.people["owner"]).delete(f"/api/projects/{lab.project}/folders/{folder_id}")
+    assert deleted.status_code == 200, deleted.text
+    assert owner(database, f"SELECT folder_id FROM uploads WHERE id = '{upload['uploadId']}'") == [
+        (None,)
     ]
 
 
