@@ -2,6 +2,10 @@
 
 Newest entries on top. One line per piece of work, naming the backlog ID where there is one and linking the result. This file is append-only.
 
+## 2026-12-04
+
+- ADAPT-023 Owner 2026-12-04: "continue with tasks we have left until they all finished". The lead works through the remaining ADAPT tasks in dependency order with agy on Gemini 4 Neon, one at a time, merging and deploying each. Any migration that drops data is still asked first.
+
 ## 2026-12-03
 
 - PILOT-010 Lead 2026-12-03: deployed v0.99.0 (the Submit dialog) to app.parfocal.eu. Cost TODO.
