@@ -15,7 +15,7 @@ Platform operators sit outside the matrix and only reach `/api/platform/*`.
 
 ## Admin rights
 
-Admin rights are the `admin_rights` flag on a researcher's membership or invitation. They are a right and not a role, and a reviewer never holds them. A holder sets up the workspace: invites people and sets their role and admin rights, changes workspace and session settings, connects storage, sources, API tokens and webhooks, keeps the report template library, reads and exports the audit log, and changes the privacy mode of a project they own, with a reason. Admin rights add no access to project data, and a workspace always keeps at least one holder.
+Admin rights are the `admin_rights` flag on a researcher's membership or invitation. They are a right and not a role, and a reviewer never holds them. A holder sets up the workspace: invites people and sets their role and admin rights, changes workspace and session settings, connects storage, sources, API tokens and webhooks, keeps the report template library, and reads and exports the audit log. Admin rights add no access to project data, and a workspace always keeps at least one holder.
 
 ## Project roles
 
@@ -32,7 +32,6 @@ Inside a project the narrower of the workspace grant and the project grant appli
 | Action | Key | owner | reviewer | viewer |
 |---|---|---|---|---|
 | See projects, cases and slides | `see-slides` | Yes | In their tasks | Yes |
-| See slide label and macro images, only in clinical projects | `see-labels` | Yes | In their tasks | Yes |
 | Create projects and cases, edit their details | `edit-projects` | Yes |  |  |
 | Upload slides and AI results, fix unmatched files | `upload-slides` | Yes |  |  |
 | Move a slide between cases | `move-slides` | Yes |  |  |
@@ -46,9 +45,7 @@ An empty cell means no. A researcher with admin rights gets the researcher's col
 | Action | Key | Researcher | Reviewer | Study participant | Added by admin rights |
 |---|---|---|---|---|---|
 | See projects, cases and slides | `see-slides` | Yes | In their tasks | Yes |  |
-| See slide label and macro images, only in clinical projects | `see-labels` | Yes | View only | Yes |  |
 | Create projects and cases, edit their details | `edit-projects` | Yes |  | Yes |  |
-| Change the privacy mode of a project they own, with a reason | `privacy-mode` |  |  |  | Yes |
 | Upload slides and AI results, fix unmatched files | `upload-slides` | Yes |  | Yes |  |
 | Move a slide between cases | `move-slides` | Yes |  | Yes |  |
 | Run AI models on slides, cancel, resume and retry the runs | `run-models` | Yes |  |  |  |

@@ -35,7 +35,6 @@ test("admin rights add only setup permissions, never project data", () => {
     .filter((row) => row.grants.adminRights === "y")
     .map((row) => row.key);
   assert.deepEqual(added, [
-    "privacy-mode",
     "manage-people",
     "workspace-settings",
     "integrations",

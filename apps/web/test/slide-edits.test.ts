@@ -16,7 +16,6 @@ const slide = (id: string, label: string, more: Partial<SlideDetail> = {}): Slid
   barcode: null,
   stain: "H&E",
   level: null,
-  restricted_images: [],
   ...more,
 });
 

@@ -75,7 +75,7 @@ from parfocal_common.ingest import fixture_folder
 from parfocal_common.object_store import ObjectStore
 from parfocal_common.result_store import ResultStore
 
-STUDY_WORKSPACE = Workspace("cvut-study", "ČVUT · Usability study", "", "", "")
+STUDY_WORKSPACE = Workspace("cvut-study", "ČVUT · Usability study", "", "")
 PROJECT_PREFIX = "Study "
 REVIEW_TASK = "Study review"
 QUEUE_TASK = "Study disagreement queue"

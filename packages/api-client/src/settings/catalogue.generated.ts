@@ -39,7 +39,6 @@ export type SettingValues = {
   analytics_policy: "person" | "on" | "off";
   analytics_opt_out: boolean;
   two_factor_required: boolean;
-  default_privacy_mode: "de-identified" | "clinical";
   default_classes: "none" | "sentinel-node" | "pannuke";
   default_study_template: string;
   tumor_share_cutoff: number;
@@ -372,17 +371,6 @@ export const catalogue: Record<SettingKey, SettingEntry> = {
     "default": false,
     "layers": [
       "lab"
-    ]
-  },
-  "default_privacy_mode": {
-    "kind": "choice",
-    "default": "de-identified",
-    "layers": [
-      "lab"
-    ],
-    "options": [
-      "de-identified",
-      "clinical"
     ]
   },
   "default_classes": {

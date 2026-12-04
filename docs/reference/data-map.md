@@ -13,9 +13,9 @@ Generated from the table models in `apps/api/src/parfocal_api/tables/` by `pnpm 
 | Class | Columns |
 |---|---|
 | `phi` | 34 |
-| `personal` | 108 |
+| `personal` | 107 |
 | `secret` | 16 |
-| `operational` | 912 |
+| `operational` | 909 |
 | `public` | 0 |
 
 ## adjudication_objects
@@ -475,8 +475,6 @@ Generated from the table models in `apps/api/src/parfocal_api/tables/` by `pnpm 
 | `lab_model_id` | operational |
 | `project_id` | operational |
 | `tenant_id` | operational |
-| `tiles_confirmed_at` | operational |
-| `tiles_confirmed_by_user_id` | personal |
 
 ## lab_models
 
@@ -765,7 +763,6 @@ Generated from the table models in `apps/api/src/parfocal_api/tables/` by `pnpm 
 | `number` | operational |
 | `name` | operational |
 | `name_lower` | operational |
-| `privacy_mode` | operational |
 | `created_at` | operational |
 | `updated_at` | operational |
 | `deleted_at` | operational |
@@ -1218,7 +1215,6 @@ Generated from the table models in `apps/api/src/parfocal_api/tables/` by `pnpm 
 | `file_bytes` | operational |
 | `sha256` | operational |
 | `original_key` | operational |
-| `restricted_images` | operational |
 | `published_at` | operational |
 | `storage` | operational |
 | `source_id` | operational |

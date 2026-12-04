@@ -348,7 +348,6 @@ import {
   Outcome,
   PatchExportState,
   Plan,
-  PrivacyMode,
   ProjectRole,
   QueueRowState,
   QueueTag,
@@ -356,7 +355,6 @@ import {
   ReassignWhat,
   RegionColumn,
   RegionOutput,
-  RestrictedImage,
   ResultFormat,
   ResultObjectKind,
   ResultSource,
@@ -592,7 +590,6 @@ export const getCreateProjectResponseMock = (
   number: faker.number.int(),
   name: faker.string.alpha({ length: { min: 10, max: 20 } }),
   colour: faker.number.int(),
-  privacy_mode: faker.helpers.arrayElement(Object.values(PrivacyMode)),
   template: faker.helpers.arrayElement(Object.values(AnalysisTemplate)),
   viewer_parts: faker.helpers.arrayElements(Object.values(ViewerPart)),
   blinded: faker.datatype.boolean(),
@@ -626,7 +623,6 @@ export const getListProjectsResponseMock = (): Project[] =>
     number: faker.number.int(),
     name: faker.string.alpha({ length: { min: 10, max: 20 } }),
     colour: faker.number.int(),
-    privacy_mode: faker.helpers.arrayElement(Object.values(PrivacyMode)),
     template: faker.helpers.arrayElement(Object.values(AnalysisTemplate)),
     viewer_parts: faker.helpers.arrayElements(Object.values(ViewerPart)),
     blinded: faker.datatype.boolean(),
@@ -669,7 +665,6 @@ export const getGetProjectResponseMock = (
   number: faker.number.int(),
   name: faker.string.alpha({ length: { min: 10, max: 20 } }),
   colour: faker.number.int(),
-  privacy_mode: faker.helpers.arrayElement(Object.values(PrivacyMode)),
   template: faker.helpers.arrayElement(Object.values(AnalysisTemplate)),
   viewer_parts: faker.helpers.arrayElements(Object.values(ViewerPart)),
   blinded: faker.datatype.boolean(),
@@ -704,42 +699,6 @@ export const getUpdateProjectResponseMock = (
   number: faker.number.int(),
   name: faker.string.alpha({ length: { min: 10, max: 20 } }),
   colour: faker.number.int(),
-  privacy_mode: faker.helpers.arrayElement(Object.values(PrivacyMode)),
-  template: faker.helpers.arrayElement(Object.values(AnalysisTemplate)),
-  viewer_parts: faker.helpers.arrayElements(Object.values(ViewerPart)),
-  blinded: faker.datatype.boolean(),
-  ai_hidden_first_read: faker.datatype.boolean(),
-  study_template_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
-  match_iou: faker.number.float({ fractionDigits: 2 }),
-  match_distance_um: faker.number.float({ fractionDigits: 2 }),
-  archived_at: faker.helpers.arrayElement([
-    faker.date.past().toISOString().slice(0, 19) + "Z",
-    null,
-  ]),
-  created_at: faker.date.past().toISOString().slice(0, 19) + "Z",
-  sample: faker.datatype.boolean(),
-  my_role: faker.helpers.arrayElement([
-    faker.helpers.arrayElement(Object.values(ProjectRole)),
-    null,
-  ]),
-  members: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
-    () => ({
-      user_id: faker.string.uuid(),
-      role: faker.helpers.arrayElement(Object.values(ProjectRole)),
-    }),
-  ),
-  ...overrideResponse,
-});
-
-export const getChangeProjectPrivacyResponseMock = (
-  overrideResponse: Partial<Extract<Project, object>> = {},
-): Project => ({
-  id: faker.string.uuid(),
-  code: faker.string.alpha({ length: { min: 10, max: 20 } }),
-  number: faker.number.int(),
-  name: faker.string.alpha({ length: { min: 10, max: 20 } }),
-  colour: faker.number.int(),
-  privacy_mode: faker.helpers.arrayElement(Object.values(PrivacyMode)),
   template: faker.helpers.arrayElement(Object.values(AnalysisTemplate)),
   viewer_parts: faker.helpers.arrayElements(Object.values(ViewerPart)),
   blinded: faker.datatype.boolean(),
@@ -774,7 +733,6 @@ export const getArchiveProjectResponseMock = (
   number: faker.number.int(),
   name: faker.string.alpha({ length: { min: 10, max: 20 } }),
   colour: faker.number.int(),
-  privacy_mode: faker.helpers.arrayElement(Object.values(PrivacyMode)),
   template: faker.helpers.arrayElement(Object.values(AnalysisTemplate)),
   viewer_parts: faker.helpers.arrayElements(Object.values(ViewerPart)),
   blinded: faker.datatype.boolean(),
@@ -809,7 +767,6 @@ export const getRestoreProjectResponseMock = (
   number: faker.number.int(),
   name: faker.string.alpha({ length: { min: 10, max: 20 } }),
   colour: faker.number.int(),
-  privacy_mode: faker.helpers.arrayElement(Object.values(PrivacyMode)),
   template: faker.helpers.arrayElement(Object.values(AnalysisTemplate)),
   viewer_parts: faker.helpers.arrayElements(Object.values(ViewerPart)),
   blinded: faker.datatype.boolean(),
@@ -844,7 +801,6 @@ export const getUndeleteProjectResponseMock = (
   number: faker.number.int(),
   name: faker.string.alpha({ length: { min: 10, max: 20 } }),
   colour: faker.number.int(),
-  privacy_mode: faker.helpers.arrayElement(Object.values(PrivacyMode)),
   template: faker.helpers.arrayElement(Object.values(AnalysisTemplate)),
   viewer_parts: faker.helpers.arrayElements(Object.values(ViewerPart)),
   blinded: faker.datatype.boolean(),
@@ -879,7 +835,6 @@ export const getSetProjectMemberResponseMock = (
   number: faker.number.int(),
   name: faker.string.alpha({ length: { min: 10, max: 20 } }),
   colour: faker.number.int(),
-  privacy_mode: faker.helpers.arrayElement(Object.values(PrivacyMode)),
   template: faker.helpers.arrayElement(Object.values(AnalysisTemplate)),
   viewer_parts: faker.helpers.arrayElements(Object.values(ViewerPart)),
   blinded: faker.datatype.boolean(),
@@ -1259,7 +1214,6 @@ export const getCreateSampleProjectResponseMock = (
   number: faker.number.int(),
   name: faker.string.alpha({ length: { min: 10, max: 20 } }),
   colour: faker.number.int(),
-  privacy_mode: faker.helpers.arrayElement(Object.values(PrivacyMode)),
   template: faker.helpers.arrayElement(Object.values(AnalysisTemplate)),
   viewer_parts: faker.helpers.arrayElements(Object.values(ViewerPart)),
   blinded: faker.datatype.boolean(),
@@ -1767,15 +1721,6 @@ export const getConnectLabModelResponseMock = (
   project_ids: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
     () => faker.string.uuid(),
   ),
-  tile_sharing: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
-    () => ({
-      project_id: faker.string.uuid(),
-      confirmed_at: faker.helpers.arrayElement([
-        faker.date.past().toISOString().slice(0, 19) + "Z",
-        null,
-      ]),
-    }),
-  ),
   licence: faker.helpers.arrayElement([
     {
       weights: faker.string.alpha({ length: { min: 1, max: 400 } }),
@@ -2036,7 +1981,6 @@ export const getGetInvitePreviewResponseMock = (
     code: faker.string.alpha({ length: { min: 10, max: 20 } }),
     name: faker.string.alpha({ length: { min: 10, max: 20 } }),
     colour: faker.number.int({ min: 0 }),
-    privacy_mode: faker.helpers.arrayElement(Object.values(PrivacyMode)),
     study_template: faker.string.alpha({ length: { min: 10, max: 20 } }),
   },
   task: {
@@ -3707,15 +3651,6 @@ export const getGetLabModelResponseMock = (
   project_ids: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
     () => faker.string.uuid(),
   ),
-  tile_sharing: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
-    () => ({
-      project_id: faker.string.uuid(),
-      confirmed_at: faker.helpers.arrayElement([
-        faker.date.past().toISOString().slice(0, 19) + "Z",
-        null,
-      ]),
-    }),
-  ),
   licence: faker.helpers.arrayElement([
     {
       weights: faker.string.alpha({ length: { min: 1, max: 400 } }),
@@ -3830,15 +3765,6 @@ export const getAddLabModelProjectResponseMock = (
   project_ids: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
     () => faker.string.uuid(),
   ),
-  tile_sharing: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
-    () => ({
-      project_id: faker.string.uuid(),
-      confirmed_at: faker.helpers.arrayElement([
-        faker.date.past().toISOString().slice(0, 19) + "Z",
-        null,
-      ]),
-    }),
-  ),
   licence: faker.helpers.arrayElement([
     {
       weights: faker.string.alpha({ length: { min: 1, max: 400 } }),
@@ -3893,78 +3819,6 @@ export const getRemoveLabModelProjectResponseMock = (
   project_ids: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
     () => faker.string.uuid(),
   ),
-  tile_sharing: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
-    () => ({
-      project_id: faker.string.uuid(),
-      confirmed_at: faker.helpers.arrayElement([
-        faker.date.past().toISOString().slice(0, 19) + "Z",
-        null,
-      ]),
-    }),
-  ),
-  licence: faker.helpers.arrayElement([
-    {
-      weights: faker.string.alpha({ length: { min: 1, max: 400 } }),
-      weights_class: faker.helpers.arrayElement(Object.values(LicenceClass)),
-      code: faker.string.alpha({ length: { min: 1, max: 400 } }),
-      data: Array.from({ length: faker.number.int({ min: 1, max: 20 }) }, (_, i) => i + 1).map(
-        () => ({
-          dataset: faker.string.alpha({ length: { min: 1, max: 400 } }),
-          licence: faker.string.alpha({ length: { min: 1, max: 400 } }),
-          licence_class: faker.helpers.arrayElement(Object.values(LicenceClass)),
-        }),
-      ),
-      source: faker.string.alpha({ length: { min: 1, max: 400 } }),
-      read_on: faker.date.past().toISOString().slice(0, 10),
-    },
-    null,
-  ]),
-  created_at: faker.date.past().toISOString().slice(0, 19) + "Z",
-  ...overrideResponse,
-});
-
-export const getConfirmLabModelTileSharingResponseMock = (
-  overrideResponse: Partial<Extract<LabModel, object>> = {},
-): LabModel => ({
-  id: faker.string.uuid(),
-  name: faker.string.alpha({ length: { min: 10, max: 20 } }),
-  version: faker.string.alpha({ length: { min: 10, max: 20 } }),
-  address: faker.string.alpha({ length: { min: 10, max: 20 } }),
-  host: faker.string.alpha({ length: { min: 10, max: 20 } }),
-  sign_in: faker.helpers.arrayElement(Object.values(LabModelSignIn)),
-  header_name: faker.helpers.arrayElement([
-    faker.string.alpha({ length: { min: 10, max: 20 } }),
-    null,
-  ]),
-  last_four: faker.helpers.arrayElement([
-    faker.string.alpha({ length: { min: 10, max: 20 } }),
-    null,
-  ]),
-  tile_size: faker.number.int(),
-  magnification: faker.number.int(),
-  taxonomy: faker.helpers.arrayElement(Object.values(TaxonomyTemplate)),
-  class_map: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
-    () => ({
-      sent: faker.string.alpha({ length: { min: 1, max: 80 } }),
-      becomes: faker.helpers.arrayElement([
-        faker.string.alpha({ length: { min: 10, max: 20 } }),
-        null,
-      ]),
-    }),
-  ),
-  who_can_run: faker.helpers.arrayElement(Object.values(LabModelRunners)),
-  project_ids: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
-    () => faker.string.uuid(),
-  ),
-  tile_sharing: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
-    () => ({
-      project_id: faker.string.uuid(),
-      confirmed_at: faker.helpers.arrayElement([
-        faker.date.past().toISOString().slice(0, 19) + "Z",
-        null,
-      ]),
-    }),
-  ),
   licence: faker.helpers.arrayElement([
     {
       weights: faker.string.alpha({ length: { min: 1, max: 400 } }),
@@ -3992,10 +3846,6 @@ export const getListProjectLabModelsResponseMock = (): ProjectLabModel[] =>
     name: faker.string.alpha({ length: { min: 10, max: 20 } }),
     version: faker.string.alpha({ length: { min: 10, max: 20 } }),
     host: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    confirmed_at: faker.helpers.arrayElement([
-      faker.date.past().toISOString().slice(0, 19) + "Z",
-      null,
-    ]),
   }));
 
 export const getListModelRunAreasResponseMock = (
@@ -4203,7 +4053,6 @@ export const getGetCaseResponseMock = (
       ]),
       stain: faker.string.alpha({ length: { min: 10, max: 20 } }),
       level: faker.helpers.arrayElement([faker.number.int(), null]),
-      restricted_images: faker.helpers.arrayElements(Object.values(RestrictedImage)),
     }),
   ),
   ...overrideResponse,
@@ -4281,7 +4130,6 @@ export const getCreateCaseResponseMock = (
       ]),
       stain: faker.string.alpha({ length: { min: 10, max: 20 } }),
       level: faker.helpers.arrayElement([faker.number.int(), null]),
-      restricted_images: faker.helpers.arrayElements(Object.values(RestrictedImage)),
     }),
   ),
   ...overrideResponse,
@@ -4296,7 +4144,6 @@ export const getChangeSlideDetailsResponseMock = (
   barcode: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
   stain: faker.string.alpha({ length: { min: 10, max: 20 } }),
   level: faker.helpers.arrayElement([faker.number.int(), null]),
-  restricted_images: faker.helpers.arrayElements(Object.values(RestrictedImage)),
   ...overrideResponse,
 });
 
@@ -4364,7 +4211,6 @@ export const getReorderCaseSlidesResponseMock = (
       ]),
       stain: faker.string.alpha({ length: { min: 10, max: 20 } }),
       level: faker.helpers.arrayElement([faker.number.int(), null]),
-      restricted_images: faker.helpers.arrayElements(Object.values(RestrictedImage)),
     }),
   ),
   ...overrideResponse,
@@ -4434,7 +4280,6 @@ export const getSetCaseRequestedByResponseMock = (
       ]),
       stain: faker.string.alpha({ length: { min: 10, max: 20 } }),
       level: faker.helpers.arrayElement([faker.number.int(), null]),
-      restricted_images: faker.helpers.arrayElements(Object.values(RestrictedImage)),
     }),
   ),
   ...overrideResponse,
@@ -8469,7 +8314,6 @@ export const getGetMyHomeResponseMock = (
       code: faker.string.alpha({ length: { min: 10, max: 20 } }),
       name: faker.string.alpha({ length: { min: 10, max: 20 } }),
       colour: faker.number.int(),
-      privacy_mode: faker.helpers.arrayElement(Object.values(PrivacyMode)),
       my_role: faker.helpers.arrayElement(Object.values(ProjectRole)),
       members: faker.number.int(),
       slides: faker.number.int(),
@@ -8737,12 +8581,6 @@ export const getGetSlideNeighboursResponseMock = (
   at_end: faker.datatype.boolean(),
   ...overrideResponse,
 });
-
-export const getGetRestrictedImageResponseMock = (): Blob =>
-  faker.helpers.arrayElement([
-    new Blob([new Uint8Array(faker.number.int({ min: 1, max: 64 }))]),
-    new Blob([new Uint8Array(faker.number.int({ min: 1, max: 64 }))]),
-  ]);
 
 export const getGetTileAccessResponseMock = (
   overrideResponse: Partial<Extract<TileAccess, object>> = {},
@@ -19610,28 +19448,6 @@ export const getDeleteProjectMockHandler = (
   );
 };
 
-export const getChangeProjectPrivacyMockHandler = (
-  overrideResponse?:
-    | Project
-    | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<Project> | Project),
-  options?: RequestHandlerOptions,
-) => {
-  return http.post(
-    "*/api/projects/:projectId/privacy-mode",
-    async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
-      return HttpResponse.json(
-        overrideResponse !== undefined
-          ? typeof overrideResponse === "function"
-            ? await overrideResponse(info)
-            : overrideResponse
-          : getChangeProjectPrivacyResponseMock(),
-        { status: 200 },
-      );
-    },
-    options,
-  );
-};
-
 export const getArchiveProjectMockHandler = (
   overrideResponse?:
     | Project
@@ -21036,28 +20852,6 @@ export const getRemoveLabModelProjectMockHandler = (
             ? await overrideResponse(info)
             : overrideResponse
           : getRemoveLabModelProjectResponseMock(),
-        { status: 200 },
-      );
-    },
-    options,
-  );
-};
-
-export const getConfirmLabModelTileSharingMockHandler = (
-  overrideResponse?:
-    | LabModel
-    | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<LabModel> | LabModel),
-  options?: RequestHandlerOptions,
-) => {
-  return http.post(
-    "*/api/tenant/models/:modelId/projects/:projectId/tile-sharing",
-    async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
-      return HttpResponse.json(
-        overrideResponse !== undefined
-          ? typeof overrideResponse === "function"
-            ? await overrideResponse(info)
-            : overrideResponse
-          : getConfirmLabModelTileSharingResponseMock(),
         { status: 200 },
       );
     },
@@ -24593,30 +24387,6 @@ export const getGetSlideNeighboursMockHandler = (
           : getGetSlideNeighboursResponseMock(),
         { status: 200 },
       );
-    },
-    options,
-  );
-};
-
-export const getGetRestrictedImageMockHandler = (
-  overrideResponse?:
-    | Blob
-    | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<Blob> | Blob),
-  options?: RequestHandlerOptions,
-) => {
-  return http.get(
-    "*/api/slides/:slideId/restricted-images/:image",
-    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
-      const binaryBody =
-        overrideResponse !== undefined
-          ? typeof overrideResponse === "function"
-            ? await overrideResponse(info)
-            : overrideResponse
-          : getGetRestrictedImageResponseMock();
-      return new HttpResponse(binaryBody, {
-        status: 200,
-        headers: { "Content-Type": "image/png" },
-      });
     },
     options,
   );
@@ -29239,7 +29009,6 @@ export const getParfocalAPIMock = () => [
   getGetProjectMockHandler(),
   getUpdateProjectMockHandler(),
   getDeleteProjectMockHandler(),
-  getChangeProjectPrivacyMockHandler(),
   getArchiveProjectMockHandler(),
   getRestoreProjectMockHandler(),
   getUndeleteProjectMockHandler(),
@@ -29301,7 +29070,6 @@ export const getParfocalAPIMock = () => [
   getTestConnectedLabModelMockHandler(),
   getAddLabModelProjectMockHandler(),
   getRemoveLabModelProjectMockHandler(),
-  getConfirmLabModelTileSharingMockHandler(),
   getListProjectLabModelsMockHandler(),
   getListModelRunAreasMockHandler(),
   getGetModelRunTileMockHandler(),
@@ -29456,7 +29224,6 @@ export const getParfocalAPIMock = () => [
   getExportMyPersonalDataMockHandler(),
   getErasePersonMockHandler(),
   getGetSlideNeighboursMockHandler(),
-  getGetRestrictedImageMockHandler(),
   getGetTileAccessMockHandler(),
   getGetRoomAccessMockHandler(),
   getListNotificationsMockHandler(),

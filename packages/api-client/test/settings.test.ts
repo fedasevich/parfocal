@@ -100,17 +100,17 @@ test("notification preferences read email, bell or quiet per kind", async () => 
 
 test("the workspace keeps its defaults and locks, and refuses a lock without a value", async () => {
   const saved = await setWorkspaceSettings({
-    values: { default_privacy_mode: "clinical", default_classes: "pannuke" },
-    locked: ["default_privacy_mode"],
+    values: { decision_cutoff: 60, default_classes: "pannuke" },
+    locked: ["decision_cutoff"],
   });
   assert.equal(saved.status, 200);
   const layers = await getMySettingLayers();
   if (layers.status !== 200) throw new Error("no layers");
   assert.deepEqual(layers.data.lab.values, {
-    default_privacy_mode: "clinical",
+    decision_cutoff: 60,
     default_classes: "pannuke",
   });
-  assert.deepEqual(layers.data.lab.locked, ["default_privacy_mode"]);
+  assert.deepEqual(layers.data.lab.locked, ["decision_cutoff"]);
   await assert.rejects(setWorkspaceSettings({ values: {}, locked: ["default_study_template"] }), {
     status: 400,
   });

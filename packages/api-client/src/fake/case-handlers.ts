@@ -54,7 +54,6 @@ const toSlideDetail = (slide: ScenarioSlide): SlideDetail => ({
   barcode: null,
   stain: slide.stain,
   level: null,
-  restricted_images: [],
   ...slideEdits.get(slide.id),
 });
 

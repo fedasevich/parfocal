@@ -140,7 +140,6 @@ test("the invite preview is RT-14 with the scenario's numbers", async () => {
   assert.equal(preview.task.code, "RT-14");
   assert.equal(preview.task.slides, task?.slides);
   assert.equal(preview.task.due_on, task?.dueOn);
-  assert.equal(preview.project.privacy_mode, "de-identified");
   assert.equal(preview.invited_by?.display_name, "Daniel Hruška");
 });
 

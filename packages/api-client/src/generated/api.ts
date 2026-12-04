@@ -1248,13 +1248,6 @@ export interface SpecimenDetail {
   blocks: BlockDetail[];
 }
 
-export type RestrictedImage = (typeof RestrictedImage)[keyof typeof RestrictedImage];
-
-export const RestrictedImage = {
-  label: "label",
-  macro: "macro",
-} as const;
-
 export interface SlideDetail {
   id: string;
   label: string;
@@ -1262,7 +1255,6 @@ export interface SlideDetail {
   barcode: string | null;
   stain: string;
   level: number | null;
-  restricted_images: RestrictedImage[];
 }
 
 export interface CaseDetail {
@@ -3478,13 +3470,6 @@ export interface MyTask {
   created_by_user_id: string | null;
 }
 
-export type PrivacyMode = (typeof PrivacyMode)[keyof typeof PrivacyMode];
-
-export const PrivacyMode = {
-  "de-identified": "de-identified",
-  clinical: "clinical",
-} as const;
-
 export type ProjectRole = (typeof ProjectRole)[keyof typeof ProjectRole];
 
 export const ProjectRole = {
@@ -3504,7 +3489,6 @@ export interface HomeProject {
   code: string;
   name: string;
   colour: number;
-  privacy_mode: PrivacyMode;
   my_role: ProjectRole;
   members: number;
   slides: number;
@@ -3803,7 +3787,6 @@ export interface InviteProject {
   name: string;
   /** @minimum 0 */
   colour: number;
-  privacy_mode: PrivacyMode;
   study_template: string;
 }
 
@@ -4045,11 +4028,6 @@ export const LabModelRunners = {
   researchers: "researchers",
 } as const;
 
-export interface TileSharing {
-  project_id: string;
-  confirmed_at: string | null;
-}
-
 export interface LicenceIn {
   weights: LicenceText;
   weights_class: LicenceClass;
@@ -4078,7 +4056,6 @@ export interface LabModel {
   class_map: ClassMatch[];
   who_can_run: LabModelRunners;
   project_ids: string[];
-  tile_sharing: TileSharing[];
   licence: LicenceIn | null;
   created_at: string;
 }
@@ -4163,8 +4140,6 @@ export interface LabModelDraft {
   who_can_run: LabModelRunners;
   /** @maxItems 200 */
   project_ids: string[];
-  /** @maxItems 200 */
-  confirmed_project_ids?: string[];
   licence?: LicenceIn | null;
 }
 
@@ -5596,15 +5571,6 @@ export interface Presets {
   display?: DisplaySettings;
 }
 
-export interface PrivacyChange {
-  privacy_mode: PrivacyMode;
-  /**
-   * @minLength 5
-   * @maxLength 500
-   */
-  reason: string;
-}
-
 export type ProblemCurrent = { [key: string]: unknown } | null;
 
 export interface Problem {
@@ -5667,7 +5633,6 @@ export interface Project {
   number: number;
   name: string;
   colour: number;
-  privacy_mode: PrivacyMode;
   template: AnalysisTemplate;
   viewer_parts: ViewerPart[];
   blinded: boolean;
@@ -5734,7 +5699,6 @@ export interface ProjectDeletion {
 export interface ProjectDraft {
   name: ProjectName;
   colour?: ParfocalApiProjectsColour | null;
-  privacy_mode?: PrivacyMode;
   template?: AnalysisTemplate;
   taxonomy?: TaxonomyTemplate | null;
 }
@@ -5766,7 +5730,6 @@ export interface ProjectLabModel {
   name: string;
   version: string;
   host: string;
-  confirmed_at: string | null;
 }
 
 export type Serving = (typeof Serving)[keyof typeof Serving];
@@ -8333,14 +8296,6 @@ export interface WorkspaceChoice {
   tenant_id: string;
 }
 
-export type WorkspaceDraftDefaultPrivacyMode =
-  (typeof WorkspaceDraftDefaultPrivacyMode)[keyof typeof WorkspaceDraftDefaultPrivacyMode];
-
-export const WorkspaceDraftDefaultPrivacyMode = {
-  "de-identified": "de-identified",
-  clinical: "clinical",
-} as const;
-
 /**
  * @minLength 1
  * @maxLength 120
@@ -8349,14 +8304,13 @@ export type WorkspaceName = string;
 
 export interface WorkspaceDraft {
   name: WorkspaceName;
-  default_privacy_mode?: WorkspaceDraftDefaultPrivacyMode;
   logo?: LogoMark | null;
   logo_colour?: LogoColour | null;
 }
 
 export interface WorkspaceSettingsChange {
   values: Values;
-  /** @maxItems 56 */
+  /** @maxItems 55 */
   locked?: string[];
 }
 
@@ -13815,178 +13769,6 @@ export const useDeleteProject = <TError = Problem, TContext = unknown>(
   TContext
 > => {
   return useMutation(getDeleteProjectMutationOptions(options), queryClient);
-};
-
-export type changeProjectPrivacyResponse200 = {
-  data: Project;
-  status: 200;
-};
-
-export type changeProjectPrivacyResponse400 = {
-  data: Problem;
-  status: 400;
-};
-
-export type changeProjectPrivacyResponse401 = {
-  data: Problem;
-  status: 401;
-};
-
-export type changeProjectPrivacyResponse403 = {
-  data: Problem;
-  status: 403;
-};
-
-export type changeProjectPrivacyResponse404 = {
-  data: Problem;
-  status: 404;
-};
-
-export type changeProjectPrivacyResponse409 = {
-  data: Problem;
-  status: 409;
-};
-
-export type changeProjectPrivacyResponse422 = {
-  data: Problem;
-  status: 422;
-};
-
-export type changeProjectPrivacyResponse429 = {
-  data: Problem;
-  status: 429;
-};
-
-export type changeProjectPrivacyResponse500 = {
-  data: Problem;
-  status: 500;
-};
-
-export type changeProjectPrivacyResponseSuccess = changeProjectPrivacyResponse200 & {
-  headers: Headers;
-};
-export type changeProjectPrivacyResponseError = (
-  | changeProjectPrivacyResponse400
-  | changeProjectPrivacyResponse401
-  | changeProjectPrivacyResponse403
-  | changeProjectPrivacyResponse404
-  | changeProjectPrivacyResponse409
-  | changeProjectPrivacyResponse422
-  | changeProjectPrivacyResponse429
-  | changeProjectPrivacyResponse500
-) & {
-  headers: Headers;
-};
-
-export type changeProjectPrivacyResponse =
-  | changeProjectPrivacyResponseSuccess
-  | changeProjectPrivacyResponseError;
-
-export const getChangeProjectPrivacyUrl = (projectId: string) => {
-  return `/api/projects/${projectId}/privacy-mode`;
-};
-
-/**
- * @summary Change Project Privacy
- */
-export const changeProjectPrivacy = async (
-  projectId: string,
-  privacyChange: PrivacyChange,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<changeProjectPrivacyResponse> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit["headers"]>,
-  ): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-  return apiFetch<changeProjectPrivacyResponse>(getChangeProjectPrivacyUrl(projectId), {
-    ...options,
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
-    body: JSON.stringify(privacyChange),
-  });
-};
-
-export const getChangeProjectPrivacyMutationKey = () => ["changeProjectPrivacy"] as const;
-
-export const getChangeProjectPrivacyMutationOptions = <
-  TError = Problem,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof changeProjectPrivacy>>,
-    TError,
-    ChangeProjectPrivacyMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof apiFetch>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof changeProjectPrivacy>>,
-  TError,
-  ChangeProjectPrivacyMutationVariables,
-  TContext
-> => {
-  const mutationKey = getChangeProjectPrivacyMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof changeProjectPrivacy>>,
-    ChangeProjectPrivacyMutationVariables
-  > = (props) => {
-    const { projectId, data } = props ?? {};
-
-    return changeProjectPrivacy(projectId, data, requestOptions);
-  };
-
-  return { mutationFn, ...mutationOptions };
-};
-
-export type ChangeProjectPrivacyMutationResult = NonNullable<
-  Awaited<ReturnType<typeof changeProjectPrivacy>>
->;
-export type ChangeProjectPrivacyMutationBody = PrivacyChange;
-export type ChangeProjectPrivacyMutationError = Problem;
-export type ChangeProjectPrivacyMutationVariables = { projectId: string; data: PrivacyChange };
-
-/**
- * @summary Change Project Privacy
- */
-export const useChangeProjectPrivacy = <TError = Problem, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof changeProjectPrivacy>>,
-      TError,
-      ChangeProjectPrivacyMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof changeProjectPrivacy>>,
-  TError,
-  ChangeProjectPrivacyMutationVariables,
-  TContext
-> => {
-  return useMutation(getChangeProjectPrivacyMutationOptions(options), queryClient);
 };
 
 export type archiveProjectResponse200 = {
@@ -24609,161 +24391,6 @@ export const useRemoveLabModelProject = <TError = Problem, TContext = unknown>(
   TContext
 > => {
   return useMutation(getRemoveLabModelProjectMutationOptions(options), queryClient);
-};
-
-export type confirmLabModelTileSharingResponse200 = {
-  data: LabModel;
-  status: 200;
-};
-
-export type confirmLabModelTileSharingResponse400 = {
-  data: Problem;
-  status: 400;
-};
-
-export type confirmLabModelTileSharingResponse401 = {
-  data: Problem;
-  status: 401;
-};
-
-export type confirmLabModelTileSharingResponse403 = {
-  data: Problem;
-  status: 403;
-};
-
-export type confirmLabModelTileSharingResponse404 = {
-  data: Problem;
-  status: 404;
-};
-
-export type confirmLabModelTileSharingResponse409 = {
-  data: Problem;
-  status: 409;
-};
-
-export type confirmLabModelTileSharingResponse422 = {
-  data: Problem;
-  status: 422;
-};
-
-export type confirmLabModelTileSharingResponse429 = {
-  data: Problem;
-  status: 429;
-};
-
-export type confirmLabModelTileSharingResponse500 = {
-  data: Problem;
-  status: 500;
-};
-
-export type confirmLabModelTileSharingResponseSuccess = confirmLabModelTileSharingResponse200 & {
-  headers: Headers;
-};
-export type confirmLabModelTileSharingResponseError = (
-  | confirmLabModelTileSharingResponse400
-  | confirmLabModelTileSharingResponse401
-  | confirmLabModelTileSharingResponse403
-  | confirmLabModelTileSharingResponse404
-  | confirmLabModelTileSharingResponse409
-  | confirmLabModelTileSharingResponse422
-  | confirmLabModelTileSharingResponse429
-  | confirmLabModelTileSharingResponse500
-) & {
-  headers: Headers;
-};
-
-export type confirmLabModelTileSharingResponse =
-  | confirmLabModelTileSharingResponseSuccess
-  | confirmLabModelTileSharingResponseError;
-
-export const getConfirmLabModelTileSharingUrl = (modelId: string, projectId: string) => {
-  return `/api/tenant/models/${modelId}/projects/${projectId}/tile-sharing`;
-};
-
-/**
- * @summary Confirm Lab Model Tile Sharing
- */
-export const confirmLabModelTileSharing = async (
-  modelId: string,
-  projectId: string,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<confirmLabModelTileSharingResponse> => {
-  return apiFetch<confirmLabModelTileSharingResponse>(
-    getConfirmLabModelTileSharingUrl(modelId, projectId),
-    {
-      ...options,
-      method: "POST",
-    },
-  );
-};
-
-export const getConfirmLabModelTileSharingMutationKey = () =>
-  ["confirmLabModelTileSharing"] as const;
-
-export const getConfirmLabModelTileSharingMutationOptions = <
-  TError = Problem,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof confirmLabModelTileSharing>>,
-    TError,
-    ConfirmLabModelTileSharingMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof apiFetch>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof confirmLabModelTileSharing>>,
-  TError,
-  ConfirmLabModelTileSharingMutationVariables,
-  TContext
-> => {
-  const mutationKey = getConfirmLabModelTileSharingMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof confirmLabModelTileSharing>>,
-    ConfirmLabModelTileSharingMutationVariables
-  > = (props) => {
-    const { modelId, projectId } = props ?? {};
-
-    return confirmLabModelTileSharing(modelId, projectId, requestOptions);
-  };
-
-  return { mutationFn, ...mutationOptions };
-};
-
-export type ConfirmLabModelTileSharingMutationResult = NonNullable<
-  Awaited<ReturnType<typeof confirmLabModelTileSharing>>
->;
-
-export type ConfirmLabModelTileSharingMutationError = Problem;
-export type ConfirmLabModelTileSharingMutationVariables = { modelId: string; projectId: string };
-
-/**
- * @summary Confirm Lab Model Tile Sharing
- */
-export const useConfirmLabModelTileSharing = <TError = Problem, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof confirmLabModelTileSharing>>,
-      TError,
-      ConfirmLabModelTileSharingMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof confirmLabModelTileSharing>>,
-  TError,
-  ConfirmLabModelTileSharingMutationVariables,
-  TContext
-> => {
-  return useMutation(getConfirmLabModelTileSharingMutationOptions(options), queryClient);
 };
 
 export type listProjectLabModelsResponse200 = {
@@ -52886,213 +52513,6 @@ export function useGetSlideNeighbours<
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
   const queryOptions = getGetSlideNeighboursQueryOptions(slideId, params, options);
-
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-export type getRestrictedImageResponse200ImagePng = {
-  data: Blob;
-  status: 200;
-};
-
-export type getRestrictedImageResponse200ImageJpeg = {
-  data: Blob;
-  status: 200;
-};
-
-export type getRestrictedImageResponse400 = {
-  data: Problem;
-  status: 400;
-};
-
-export type getRestrictedImageResponse401 = {
-  data: Problem;
-  status: 401;
-};
-
-export type getRestrictedImageResponse403 = {
-  data: Problem;
-  status: 403;
-};
-
-export type getRestrictedImageResponse404 = {
-  data: Problem;
-  status: 404;
-};
-
-export type getRestrictedImageResponse409 = {
-  data: Problem;
-  status: 409;
-};
-
-export type getRestrictedImageResponse422 = {
-  data: Problem;
-  status: 422;
-};
-
-export type getRestrictedImageResponse429 = {
-  data: Problem;
-  status: 429;
-};
-
-export type getRestrictedImageResponse500 = {
-  data: Problem;
-  status: 500;
-};
-
-export type getRestrictedImageResponseSuccess = (
-  | getRestrictedImageResponse200ImagePng
-  | getRestrictedImageResponse200ImageJpeg
-) & {
-  headers: Headers;
-};
-export type getRestrictedImageResponseError = (
-  | getRestrictedImageResponse400
-  | getRestrictedImageResponse401
-  | getRestrictedImageResponse403
-  | getRestrictedImageResponse404
-  | getRestrictedImageResponse409
-  | getRestrictedImageResponse422
-  | getRestrictedImageResponse429
-  | getRestrictedImageResponse500
-) & {
-  headers: Headers;
-};
-
-export type getRestrictedImageResponse =
-  | getRestrictedImageResponseSuccess
-  | getRestrictedImageResponseError;
-
-export const getGetRestrictedImageUrl = (slideId: string, image: RestrictedImage) => {
-  return `/api/slides/${slideId}/restricted-images/${image}`;
-};
-
-/**
- * @summary Get Restricted Image
- */
-export const getRestrictedImage = async (
-  slideId: string,
-  image: RestrictedImage,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<getRestrictedImageResponse> => {
-  return apiFetch<getRestrictedImageResponse>(getGetRestrictedImageUrl(slideId, image), {
-    ...options,
-    method: "GET",
-  });
-};
-
-export const getGetRestrictedImageQueryKey = (slideId: string, image: RestrictedImage) => {
-  return [`/api/slides/${slideId}/restricted-images/${image}`] as const;
-};
-
-export const getGetRestrictedImageQueryOptions = <
-  TData = Awaited<ReturnType<typeof getRestrictedImage>>,
-  TError = Problem,
->(
-  slideId: string,
-  image: RestrictedImage,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getRestrictedImage>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
-
-  const queryKey = queryOptions?.queryKey ?? getGetRestrictedImageQueryKey(slideId, image);
-
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof getRestrictedImage>>> = ({ signal }) =>
-    getRestrictedImage(slideId, image, { signal, ...requestOptions });
-
-  return {
-    queryKey,
-    queryFn,
-    enabled: slideId !== null && slideId !== undefined && image !== null && image !== undefined,
-    ...queryOptions,
-  } as UseQueryOptions<Awaited<ReturnType<typeof getRestrictedImage>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
-};
-
-export type GetRestrictedImageQueryResult = NonNullable<
-  Awaited<ReturnType<typeof getRestrictedImage>>
->;
-export type GetRestrictedImageQueryError = Problem;
-
-export function useGetRestrictedImage<
-  TData = Awaited<ReturnType<typeof getRestrictedImage>>,
-  TError = Problem,
->(
-  slideId: string,
-  image: RestrictedImage,
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getRestrictedImage>>, TError, TData>> &
-      Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getRestrictedImage>>,
-          TError,
-          Awaited<ReturnType<typeof getRestrictedImage>>
-        >,
-        "initialData"
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-export function useGetRestrictedImage<
-  TData = Awaited<ReturnType<typeof getRestrictedImage>>,
-  TError = Problem,
->(
-  slideId: string,
-  image: RestrictedImage,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof getRestrictedImage>>, TError, TData>
-    > &
-      Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getRestrictedImage>>,
-          TError,
-          Awaited<ReturnType<typeof getRestrictedImage>>
-        >,
-        "initialData"
-      >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-export function useGetRestrictedImage<
-  TData = Awaited<ReturnType<typeof getRestrictedImage>>,
-  TError = Problem,
->(
-  slideId: string,
-  image: RestrictedImage,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getRestrictedImage>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Get Restricted Image
- */
-
-export function useGetRestrictedImage<
-  TData = Awaited<ReturnType<typeof getRestrictedImage>>,
-  TError = Problem,
->(
-  slideId: string,
-  image: RestrictedImage,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getRestrictedImage>>, TError, TData>>;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getGetRestrictedImageQueryOptions(slideId, image, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>;

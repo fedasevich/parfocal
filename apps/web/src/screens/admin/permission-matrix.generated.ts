@@ -1,8 +1,6 @@
 export const permissionMatrix = [
   { key: "see-slides", researcher: "y", reviewer: "o", studyParticipant: "y", adminRights: false },
-  { key: "see-labels", researcher: "y", reviewer: "r", studyParticipant: "y", adminRights: false },
   { key: "edit-projects", researcher: "y", reviewer: "n", studyParticipant: "y", adminRights: false },
-  { key: "privacy-mode", researcher: "n", reviewer: "n", studyParticipant: "n", adminRights: true },
   { key: "upload-slides", researcher: "y", reviewer: "n", studyParticipant: "y", adminRights: false },
   { key: "move-slides", researcher: "y", reviewer: "n", studyParticipant: "y", adminRights: false },
   { key: "run-models", researcher: "y", reviewer: "n", studyParticipant: "n", adminRights: false },

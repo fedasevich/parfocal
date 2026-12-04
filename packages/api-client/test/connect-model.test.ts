@@ -109,5 +109,4 @@ test("a test call answers by the server and connecting keeps the class map and p
   assert.equal(data.last_four, "3f9a");
   assert.deepEqual(data.class_map, [{ sent: "dead", becomes: null }]);
   assert.deepEqual(data.project_ids, projectIds);
-  assert.deepEqual(data.tile_sharing, []);
 });
