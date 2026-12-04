@@ -611,7 +611,7 @@ async def clear_decision(
     return Response(status_code=204)
 
 
-@router.get("", operation_id="listDecisions", **require(Permission.SEE_SLIDES, emergency=True))
+@router.get("", operation_id="listDecisions", **require(Permission.SEE_SLIDES))
 async def list_decisions(
     task_id: uuid.UUID,
     slide_id: uuid.UUID,

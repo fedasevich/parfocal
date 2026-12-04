@@ -503,7 +503,7 @@ CHANGE_TEXTS = {
 @router.get(
     "/evaluation-changes",
     operation_id="listEvaluationChanges",
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def list_evaluation_changes(
     task_id: uuid.UUID, principal: CurrentPrincipal, connection: TenantConnection
@@ -525,7 +525,7 @@ async def list_evaluation_changes(
 @router.get(
     "/sign-off-summary",
     operation_id="getSignOffSummary",
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def get_sign_off_summary(
     task_id: uuid.UUID, principal: CurrentPrincipal, connection: TenantConnection

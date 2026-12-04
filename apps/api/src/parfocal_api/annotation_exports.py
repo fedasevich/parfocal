@@ -362,7 +362,7 @@ async def plan_of(
             },
         }
     },
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def export_slide_objects(
     slide_id: uuid.UUID,

@@ -348,7 +348,7 @@ async def added_objects(
 @router.get(
     "/slides/{slide_id}/objects",
     operation_id="listReviewObjects",
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def list_review_objects(
     task_id: uuid.UUID,
@@ -434,7 +434,7 @@ async def values_of(
 @router.get(
     "/slides/{slide_id}/agreement",
     operation_id="getSlideAgreement",
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def get_slide_agreement(
     task_id: uuid.UUID,

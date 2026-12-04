@@ -375,7 +375,7 @@ async def announce(
     background.add_task(live.publish, row.tenant_id, [room], event)
 
 
-@router.get("", operation_id="getSharedLayer", **require(Permission.SEE_SLIDES, emergency=True))
+@router.get("", operation_id="getSharedLayer", **require(Permission.SEE_SLIDES))
 async def get_shared_layer(
     task_id: uuid.UUID,
     slide_id: uuid.UUID,
@@ -894,7 +894,7 @@ async def delete_shared_object(
 @router.get(
     "/objects/{annotation_id}/history",
     operation_id="listSharedObjectHistory",
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def list_shared_object_history(
     task_id: uuid.UUID,
@@ -1023,7 +1023,7 @@ async def ai_counts(connection: AsyncConnection, set_id: uuid.UUID) -> tuple[int
 @router.get(
     "/ai",
     operation_id="listSharedAiObjects",
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def list_shared_ai_objects(
     task_id: uuid.UUID,

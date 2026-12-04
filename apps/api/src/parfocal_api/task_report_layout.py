@@ -36,9 +36,7 @@ async def layout_of(connection: TenantConnection, task: object) -> TaskReportLay
     )
 
 
-@router.get(
-    "", operation_id="getTaskReportLayout", **require(Permission.SEE_SLIDES, emergency=True)
-)
+@router.get("", operation_id="getTaskReportLayout", **require(Permission.SEE_SLIDES))
 async def get_task_report_layout(
     task_id: uuid.UUID, principal: CurrentPrincipal, connection: TenantConnection
 ) -> TaskReportLayout:

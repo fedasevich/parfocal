@@ -718,7 +718,7 @@ def zipped(manifest: Manifest, files: dict[str, bytes]) -> bytes:
             "content": {"application/zip": {"schema": {"type": "string", "format": "binary"}}},
         }
     },
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def export_training_dataset(
     task_id: uuid.UUID,

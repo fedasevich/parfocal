@@ -40,7 +40,7 @@ def size_of(width: float, height: float, mpp: float | None) -> float | None:
     return round(max(width, height) * mpp / MICRONS_PER_MM, 4)
 
 
-@router.get("", operation_id="listSlideAreas", **require(Permission.SEE_SLIDES, emergency=True))
+@router.get("", operation_id="listSlideAreas", **require(Permission.SEE_SLIDES))
 async def list_slide_areas(
     slide_id: uuid.UUID, principal: CurrentPrincipal, connection: TenantConnection
 ) -> list[SlideArea]:

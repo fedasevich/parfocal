@@ -115,7 +115,7 @@ tenant_router = APIRouter(prefix="/api/tenant/models", tags=["tenant"])
 @project_router.get(
     "/{project_id}/model-runs/defaults",
     operation_id="getModelRunDefaults",
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def get_model_run_defaults(
     project_id: uuid.UUID, principal: CurrentPrincipal, connection: TenantConnection

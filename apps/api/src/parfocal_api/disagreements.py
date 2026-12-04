@@ -598,7 +598,7 @@ def left_open_count(queue: list[QueuedObject]) -> int:
     return sum(item.left_open and not item.looking_again for item in queue)
 
 
-@router.get("", operation_id="listDisagreements", **require(Permission.SEE_SLIDES, emergency=True))
+@router.get("", operation_id="listDisagreements", **require(Permission.SEE_SLIDES))
 async def list_disagreements(
     task_id: uuid.UUID, principal: CurrentPrincipal, connection: TenantConnection
 ) -> list[QueuedObject]:

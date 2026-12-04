@@ -239,7 +239,7 @@ async def record_version(
     )
 
 
-@router.get("", operation_id="listPaintedMaps", **require(Permission.SEE_SLIDES, emergency=True))
+@router.get("", operation_id="listPaintedMaps", **require(Permission.SEE_SLIDES))
 async def list_painted_maps(
     slide_id: uuid.UUID, principal: CurrentPrincipal, connection: TenantConnection
 ) -> list[PaintedMap]:
@@ -327,7 +327,7 @@ async def save_painted_map(
 @router.get(
     "/{painted_map_id}/versions",
     operation_id="listPaintedMapVersions",
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def list_painted_map_versions(
     slide_id: uuid.UUID,
@@ -383,7 +383,7 @@ async def stored_version(
 @router.get(
     "/{painted_map_id}/versions/{version}",
     operation_id="getPaintedMapVersion",
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def get_painted_map_version(
     slide_id: uuid.UUID,
@@ -408,7 +408,7 @@ async def get_painted_map_version(
     operation_id="exportPaintedMap",
     response_class=Response,
     responses={200: {"content": {MEDIA_TYPE: {"schema": {"type": "string", "format": "binary"}}}}},
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def export_painted_map(
     slide_id: uuid.UUID,

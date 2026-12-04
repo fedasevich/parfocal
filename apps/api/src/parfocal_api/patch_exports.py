@@ -101,7 +101,7 @@ router = APIRouter(prefix="/api/review-tasks/{task_id}/patch-exports", tags=["re
     "",
     operation_id="startPatchExport",
     status_code=202,
-    **require(Permission.SEE_SLIDES, write=True, emergency=True),
+    **require(Permission.SEE_SLIDES, write=True),
 )
 async def start_patch_export(
     task_id: uuid.UUID,
@@ -162,7 +162,7 @@ async def starter_names(connection: AsyncConnection, rows: list[Any]) -> dict[st
 @router.get(
     "",
     operation_id="listPatchExports",
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def list_patch_exports(
     task_id: uuid.UUID,
@@ -228,7 +228,7 @@ def state_of(status: str) -> PatchExportState:
 @router.get(
     "/{job_id}/status",
     operation_id="getPatchExportStatus",
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def get_patch_export_status(
     task_id: uuid.UUID,
@@ -253,7 +253,7 @@ async def get_patch_export_status(
             "content": {"application/zip": {"schema": {"type": "string", "format": "binary"}}},
         }
     },
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def download_patch_export(
     task_id: uuid.UUID,

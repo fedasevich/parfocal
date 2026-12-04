@@ -104,7 +104,7 @@ async def stored_groups(connection: AsyncConnection, slide_id: uuid.UUID) -> Lay
     return LayerGroups.model_validate(stored or {})
 
 
-@router.get("", operation_id="getLayerGroups", **require(Permission.SEE_SLIDES, emergency=True))
+@router.get("", operation_id="getLayerGroups", **require(Permission.SEE_SLIDES))
 async def get_layer_groups(
     slide_id: uuid.UUID, principal: CurrentPrincipal, connection: TenantConnection
 ) -> LayerGroups:
@@ -172,9 +172,7 @@ def on_task_slide(task_id: uuid.UUID, slide_id: uuid.UUID) -> list[Any]:
     return [review_task_slides.c.task_id == task_id, review_task_slides.c.slide_id == slide_id]
 
 
-@shared_router.get(
-    "", operation_id="getSharedLayerGroups", **require(Permission.SEE_SLIDES, emergency=True)
-)
+@shared_router.get("", operation_id="getSharedLayerGroups", **require(Permission.SEE_SLIDES))
 async def get_shared_layer_groups(
     task_id: uuid.UUID,
     slide_id: uuid.UUID,

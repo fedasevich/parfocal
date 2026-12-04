@@ -267,7 +267,7 @@ async def import_failure(
 @router.get(
     "/overview",
     operation_id="getProjectOverview",
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def get_project_overview(
     project_id: uuid.UUID,
@@ -351,7 +351,7 @@ async def get_project_overview(
 @router.get(
     "/slides",
     operation_id="listProjectSlides",
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def list_project_slides(
     project_id: uuid.UUID, principal: CurrentPrincipal, connection: TenantConnection

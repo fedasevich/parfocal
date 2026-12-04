@@ -93,7 +93,7 @@ async def ai_original(
 @router.get(
     "/edits/{object_id}/history",
     operation_id="listReviewEditHistory",
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def list_review_edit_history(
     task_id: uuid.UUID,

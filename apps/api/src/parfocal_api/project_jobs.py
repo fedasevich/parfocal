@@ -43,7 +43,7 @@ router = APIRouter(prefix="/api/projects", tags=["projects"])
 @router.get(
     "/{project_id}/jobs/{job_id}",
     operation_id="getProjectJob",
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def get_project_job(
     project_id: uuid.UUID,

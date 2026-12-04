@@ -844,7 +844,7 @@ async def start_model_runs(
 @router.get(
     "/{project_id}/model-runs",
     operation_id="listModelRuns",
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def list_model_runs(
     project_id: uuid.UUID,
@@ -885,7 +885,7 @@ async def list_model_runs(
 @router.get(
     "/{project_id}/model-runs/{run_id}",
     operation_id="getModelRun",
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def get_model_run(
     project_id: uuid.UUID,
@@ -1151,7 +1151,7 @@ async def shared_queue_minutes(connection: AsyncConnection, minutes: Mapping[str
 @router.get(
     "/{project_id}/models",
     operation_id="listProjectModels",
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def list_project_models(
     project_id: uuid.UUID,

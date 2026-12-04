@@ -69,7 +69,7 @@ async def model_stage_total(connection: Any, run_id: uuid.UUID) -> int | None:
 @router.get(
     "/{project_id}/model-runs/{run_id}/areas",
     operation_id="listModelRunAreas",
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def list_model_run_areas(
     project_id: uuid.UUID,
@@ -125,7 +125,7 @@ async def list_model_run_areas(
     operation_id="getModelRunTile",
     response_class=Response,
     responses=TILE_RESPONSE,
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def get_model_run_tile(
     project_id: uuid.UUID,

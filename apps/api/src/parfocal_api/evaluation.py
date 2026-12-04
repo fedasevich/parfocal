@@ -479,7 +479,7 @@ def fleiss_of(objects: list[engine.AiObject]) -> float | None:
     return engine.fleiss(ratings)
 
 
-@router.get("", operation_id="getTaskEvaluation", **require(Permission.SEE_SLIDES, emergency=True))
+@router.get("", operation_id="getTaskEvaluation", **require(Permission.SEE_SLIDES))
 async def get_task_evaluation(
     task_id: uuid.UUID,
     principal: CurrentPrincipal,

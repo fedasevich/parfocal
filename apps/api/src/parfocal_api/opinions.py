@@ -209,7 +209,7 @@ async def save_opinion(
     return await opinion_of(connection, task_id, slide_id, me)
 
 
-@router.get("", operation_id="getOpinion", **require(Permission.SEE_SLIDES, emergency=True))
+@router.get("", operation_id="getOpinion", **require(Permission.SEE_SLIDES))
 async def get_opinion(
     task_id: uuid.UUID,
     slide_id: uuid.UUID,

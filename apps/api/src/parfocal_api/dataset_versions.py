@@ -156,9 +156,7 @@ async def built(
     return manifest, files, await summary_of(connection, manifest, signed, task)
 
 
-@router.get(
-    "/dataset", operation_id="getTaskDataset", **require(Permission.SEE_SLIDES, emergency=True)
-)
+@router.get("/dataset", operation_id="getTaskDataset", **require(Permission.SEE_SLIDES))
 async def get_task_dataset(
     task_id: uuid.UUID,
     principal: CurrentPrincipal,
@@ -202,7 +200,7 @@ def versions_query(task_id: uuid.UUID) -> Any:
 @router.get(
     "/dataset-versions",
     operation_id="listDatasetVersions",
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def list_dataset_versions(
     task_id: uuid.UUID, principal: CurrentPrincipal, connection: TenantConnection
@@ -222,7 +220,7 @@ def frozen_zip(manifest: Manifest, files: dict[str, bytes], number: int) -> byte
     "/dataset-versions",
     operation_id="freezeDatasetVersion",
     status_code=201,
-    **require(Permission.SEE_SLIDES, write=True, emergency=True),
+    **require(Permission.SEE_SLIDES, write=True),
 )
 async def freeze_dataset_version(
     task_id: uuid.UUID,
@@ -310,7 +308,7 @@ def frozen_parts(content: bytes) -> tuple[Manifest, dict[str, bytes]]:
             "content": {"application/zip": {"schema": {"type": "string", "format": "binary"}}},
         }
     },
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def download_dataset_version(
     task_id: uuid.UUID,

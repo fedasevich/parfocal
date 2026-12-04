@@ -167,7 +167,7 @@ async def clear_skip(
     return Response(status_code=204)
 
 
-@router.get("", operation_id="listSkips", **require(Permission.SEE_SLIDES, emergency=True))
+@router.get("", operation_id="listSkips", **require(Permission.SEE_SLIDES))
 async def list_skips(
     task_id: uuid.UUID,
     slide_id: uuid.UUID,

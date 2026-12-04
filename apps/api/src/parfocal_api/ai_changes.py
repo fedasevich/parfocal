@@ -310,7 +310,7 @@ async def ai_changes(
 @router.get(
     "/ai-changes",
     operation_id="getTaskAiChanges",
-    **require(Permission.SEE_SLIDES, emergency=True),
+    **require(Permission.SEE_SLIDES),
 )
 async def get_task_ai_changes(
     task_id: uuid.UUID,
