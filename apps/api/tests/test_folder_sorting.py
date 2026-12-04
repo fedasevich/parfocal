@@ -191,7 +191,7 @@ def test_applying_creates_the_cases_once_and_answers_their_ids(
     } == ids
     audited = owner(
         database,
-        "SELECT count(*) FROM audit_events WHERE action = 'case.created' "
+        "SELECT count(*) FROM audit_events WHERE action = 'folder.created' "
         f"AND tenant_id = '{lab.tenant_id}'",
     )
     assert audited == [(2,)]
@@ -230,7 +230,7 @@ def test_a_failed_apply_leaves_no_case_behind(api: ApiAs, database: str, lab: La
     assert owner(
         database,
         f"SELECT count(*) FROM audit_events WHERE tenant_id = '{lab.tenant_id}' "
-        "AND action = 'case.created'",
+        "AND action = 'folder.created'",
     ) == [(0,)]
 
 

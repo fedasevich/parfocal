@@ -2,6 +2,35 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.105.0 (2026-12-04)
+
+### Features
+
+- ADAPT-026: Folder API operations, errors and audit names replace the case ones
+- ADAPT-026: The fake API serves folders in place of cases
+- ADAPT-026: The project page groups by folder, with a New folder dialog and folder routes
+- ADAPT-026: The walkthrough finds folders through the project routes
+
+### Docs
+
+- TEST-052: Log the db job fixes
+- ADAPT-025: Log the v0.104.0 deploy
+- ADAPT-026: Log after merge
+- TEST-017: Log the watched source test fix
+
+### Tests
+
+- ADAPT-026: Browser specs follow folders
+- ADAPT-026: A project lists its own slides in the fake
+- TEST-052: Run db timing budgets alone in CI and fix two stale tests
+- ADAPT-026: Folder operations, moves and tasks by role
+- ADAPT-026: Folder sorting counts folder.created
+- TEST-017: Give the watched source tests their own database
+
+### Other
+
+- ADAPT-026: Refresh catalogs and keep the old word out of tests
+
 ## v0.104.0 (2026-12-04)
 
 ### Features
