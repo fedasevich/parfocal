@@ -2,6 +2,23 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.102.0 (2026-12-04)
+
+### Features
+
+- ADAPT-022: Remove privacy mode and make every project de-identified
+
+### Docs
+
+- ADAPT-021: Log the v0.101.0 deploy and the drop
+- ADAPT-022: Log after merge
+
+### Other
+
+- ADAPT-022: Checkpoint, generated files and tests are left
+- ADAPT-022: Checkpoint, API tests and verification are left
+- ADAPT-022: Checkpoint, remaining touched API tests and verify-changed are left
+
 ## v0.101.0 (2026-12-04)
 
 ### Features
@@ -18,8 +35,8 @@ Every release of Parfocal, generated from Conventional Commits by git-cliff. Run
 
 ### Docs
 
-- ADAPT-017: Format superseded status in the two clinical report ADRs
 - ADAPT-021: Log after merge
+- ADAPT-017: Format superseded status in the two clinical report ADRs
 - PILOT-010: Log after merge
 - ADAPT-023: Log the v0.100.0 deploy
 - ADAPT-021: Log the owner's yes for the planned drops
