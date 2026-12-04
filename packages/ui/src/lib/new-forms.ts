@@ -10,8 +10,8 @@ export type NewProjectValues = {
   taxonomy: string;
 };
 
-export type NewCaseValues = {
-  label: string;
+export type NewFolderValues = {
+  name: string;
 };
 
 export const analysisChoices: { id: AnalysisChoice; title: string; text: string }[] = [
@@ -39,6 +39,6 @@ export function projectProblem(values: NewProjectValues): string | null {
   return values.name.trim() === "" ? "Give the project a name." : null;
 }
 
-export function caseProblem(label: string): string | null {
-  return label.trim() === "" ? "Give the case an ID." : null;
+export function folderProblem(name: string): string | null {
+  return name.trim() === "" ? "Give the folder a name." : null;
 }

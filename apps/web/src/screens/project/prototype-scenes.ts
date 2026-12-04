@@ -2,7 +2,7 @@ import { linkOptions } from "@tanstack/react-router";
 import { mockScenes } from "../scenes.ts";
 
 const projectNotes = {
-  slides: "Slides grouped by case, with result sets and reviewers",
+  slides: "Slides grouped by folder, with result sets and reviewers",
   results: "Slides with the result sets of A1 open",
   tasks: "The project's review tasks with each reviewer's progress",
   settings: "Review defaults, classes, opinion form and members",
@@ -51,12 +51,6 @@ export function projectPrototypeLinks(projectId: string) {
       label: "New project",
       note: "The New project drawer over the project",
       link: linkOptions({ to: "/projects/new" }),
-    },
-    {
-      key: "newcase-case",
-      label: "New case",
-      note: "A case ID only",
-      link: linkOptions({ to: "/projects/$projectId/cases/new", params: { projectId } }),
     },
     ...mockScenes.upload.map((scene) => ({
       key: `upload-${scene}`,

@@ -71,7 +71,7 @@ export function ProjectSlidesEmpty({ project }: { project: Project }) {
         </span>
       }
     >
-      <Trans>Slides you upload show here, grouped by case. AI results are optional.</Trans>
+      <Trans>Slides you upload show here, grouped by folder. AI results are optional.</Trans>
     </TableEmpty>
   );
 }
@@ -109,14 +109,14 @@ export function SlidesNoMatch({ match, onClear }: { match: NoMatch; onClear: () 
   );
 }
 
-export function CaseSlidesEmpty({ caseLabel }: { caseLabel: string }) {
+export function FolderSlidesEmpty({ folderName }: { folderName: string }) {
   const { t } = useLingui();
 
   return (
     <TableEmpty
       colSpan={columns}
       data-testid="case-empty"
-      title={t`No slides in case ${caseLabel} yet`}
+      title={t`No slides in folder ${folderName} yet`}
       className="[&>td]:py-4"
     />
   );

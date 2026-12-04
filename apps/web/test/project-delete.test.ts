@@ -8,14 +8,14 @@ import {
 } from "../src/screens/project/project-delete-model.ts";
 
 test("the dialog names what leaves the lists and skips what the project lacks", () => {
-  assert.deepEqual(whatGoes({ cases: 3, slides: 12, resultSets: 1, tasks: 2 }), [
-    "3 cases",
+  assert.deepEqual(whatGoes({ folders: 3, slides: 12, resultSets: 1, tasks: 2 }), [
+    "3 folders",
     "12 slides",
     "1 result set",
     "2 review tasks",
   ]);
-  assert.deepEqual(whatGoes({ cases: 0, slides: 1, resultSets: 0, tasks: 0 }), ["1 slide"]);
-  assert.deepEqual(whatGoes({ cases: 0, slides: 0, resultSets: 0, tasks: 0 }), []);
+  assert.deepEqual(whatGoes({ folders: 0, slides: 1, resultSets: 0, tasks: 0 }), ["1 slide"]);
+  assert.deepEqual(whatGoes({ folders: 0, slides: 0, resultSets: 0, tasks: 0 }), []);
 });
 
 test("the delete stays blocked until the exact name is typed", () => {

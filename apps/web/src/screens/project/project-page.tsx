@@ -3,7 +3,7 @@ import {
   ApiError,
   useGetProject,
   useGetProjectOverview,
-  useListCases,
+  useListFolders,
   useListMySlides,
   useListProjectResultSets,
   useListReviewTasks,
@@ -32,6 +32,7 @@ import { dropStore } from "../../upload/drop-store.ts";
 import { useCanStartTask } from "../../viewer/start-task-with-slide.tsx";
 import { markTried } from "../home/getting-started.ts";
 import { okData } from "../placeholder.tsx";
+import { NewFolderDialog } from "./drawers.tsx";
 import { usePeople } from "./people.ts";
 import { ProjectNoAccess } from "./project-no-access.tsx";
 import { reviewedShare, reviewedShareText } from "./reviewed-share.ts";
@@ -81,7 +82,7 @@ export function ProjectPage({
   const tasks = okData(tasksQuery.data) ?? [];
   const slidesFirst = { query: { enabled: view.tab === "slides" } };
   useListMySlides({ project_id: projectId }, slidesFirst);
-  useListCases({ project_id: projectId }, slidesFirst);
+  useListFolders(projectId, slidesFirst);
   useListProjectResultSets(projectId, slidesFirst);
   const people = usePeople();
   const mayStart = useCanStartTask(projectId, false);
@@ -93,7 +94,6 @@ export function ProjectPage({
   useEffect(() => {
     if (movedFrom === undefined) return;
     const names: Record<string, string> = {
-      cases: t`Cases`,
       results: t`Results`,
       report: t`Report`,
       people: t`People`,
@@ -103,6 +103,7 @@ export function ProjectPage({
   }, [movedFrom, view.tab, t]);
   const [bannerShut, setBannerShut] = useState(false);
   const [dragOver, setDragOver] = useState(false);
+  const [newFolder, setNewFolder] = useState(false);
   const failure = view.importFailed && !bannerShut ? overview?.import_failure : null;
   const goTab = (tab: ProjectTab) =>
     void navigate({ to: "/projects/$projectId", params: { projectId }, search: { tab } });
@@ -212,8 +213,8 @@ export function ProjectPage({
             </div>
             <p className="m-0 flex flex-wrap text-body-sm text-fg-dim [&>span+span]:before:mx-2 [&>span+span]:before:text-fg-faint [&>span+span]:before:content-['·']">
               <span className="font-mono">{project.code}</span>
-              {overview && overview.cases > 0 ? (
-                <span>{plural(overview.cases, "case")}</span>
+              {overview && overview.folders > 0 ? (
+                <span>{plural(overview.folders, "folder")}</span>
               ) : null}
               {overview ? <span>{plural(overview.slides, "slide")}</span> : null}
               {overview ? <span>{plural(overview.result_sets, "result set")}</span> : null}
@@ -236,13 +237,9 @@ export function ProjectPage({
               <Icon name="upload" />
               <Trans>Upload</Trans>
             </Button>
-            <Button
-              variant="primary"
-              nativeButton={false}
-              render={<Link to="/projects/$projectId/cases/new" params={{ projectId }} />}
-            >
+            <Button variant="primary" data-testid="new-folder" onClick={() => setNewFolder(true)}>
               <Icon name="folder" />
-              <Trans>New case</Trans>
+              <Trans>New folder</Trans>
             </Button>
             {mayStart ? (
               <Button
@@ -339,6 +336,9 @@ export function ProjectPage({
         </div>
       </div>
       {overlay}
+      {newFolder && project ? (
+        <NewFolderDialog project={project} onClose={() => setNewFolder(false)} />
+      ) : null}
       {dragOver ? (
         <DropOverlay
           projectCode={project.code}

@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useListCases } from "@parfocal/api-client";
+import { useListFolders } from "@parfocal/api-client";
 import { SmallModal } from "@parfocal/ui/components/small-modal";
 import { Textarea } from "@parfocal/ui/components/textarea";
 import { useState } from "react";
@@ -7,10 +7,10 @@ import { okData } from "../placeholder.tsx";
 import { failureText } from "./new-forms-model.ts";
 import { type SlideToast, useSlideMove } from "./slide-move-action.ts";
 import {
-  caseIdOfTarget,
-  looseTarget,
+  folderIdOfTarget,
   moveErrors,
   moveTitle,
+  outsideTarget,
   targetChoices,
 } from "./slide-move-model.ts";
 
@@ -21,29 +21,28 @@ export function SlideMoveDialog({
   projectId,
   slideId,
   slideTitle,
-  caseLabel,
+  folder,
   toast,
   onClose,
 }: {
   projectId: string;
   slideId: string;
   slideTitle: string;
-  caseLabel: string | null;
+  folder: { id: string; name: string } | null;
   toast: SlideToast;
   onClose: () => void;
 }) {
   const { t } = useLingui();
 
   const move = useSlideMove(toast);
-  const cases = okData(useListCases({ project_id: projectId }).data) ?? [];
-  const choices = targetChoices(cases, caseLabel);
-  const caseIdOf = (label: string | null) => cases.find((item) => item.label === label)?.id ?? null;
-  const [caseId, setCaseId] = useState("");
+  const folders = okData(useListFolders(projectId).data) ?? [];
+  const choices = targetChoices(folders, folder?.id ?? null);
+  const [folderId, setFolderId] = useState("");
   const [reason, setReason] = useState("");
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | undefined>();
-  const blockers = moveErrors(caseId, reason).map((text, index) => ({
+  const blockers = moveErrors(folderId, reason).map((text, index) => ({
     id: `move-${index}`,
     text,
     goTo: t`Go to the field`,
@@ -54,10 +53,15 @@ export function SlideMoveDialog({
     setBusy(true);
     setFailure(undefined);
     try {
-      const target = caseIdOfTarget(caseId);
+      const target = folderIdOfTarget(folderId);
       await move(
-        { id: slideId, title: slideTitle, fromCaseId: caseIdOf(caseLabel), fromLabel: caseLabel },
-        { caseId: target, label: choices.find((item) => item.id === target)?.label ?? null },
+        {
+          id: slideId,
+          title: slideTitle,
+          fromFolderId: folder?.id ?? null,
+          fromName: folder?.name ?? null,
+        },
+        { folderId: target, name: choices.find((item) => item.id === target)?.name ?? null },
         reason.trim(),
       );
       onClose();
@@ -73,11 +77,11 @@ export function SlideMoveDialog({
       onOpenChange={(next) => {
         if (!next) onClose();
       }}
-      title={moveTitle(caseLabel !== null)}
+      title={moveTitle(folder !== null)}
       subtitle={
-        caseLabel === null
-          ? t`${slideTitle} has no case yet.`
-          : t`${slideTitle} sits in case ${caseLabel}.`
+        folder === null
+          ? t`${slideTitle} is not in a folder yet.`
+          : t`${slideTitle} sits in folder ${folder.name}.`
       }
       hint={
         failure ? (
@@ -88,7 +92,7 @@ export function SlideMoveDialog({
           t`The move and the reason are kept in the audit log.`
         )
       }
-      primaryLabel={caseLabel === null ? t`File slide` : t`Move slide`}
+      primaryLabel={folder === null ? t`File slide` : t`Move slide`}
       primaryBusy={busy}
       blockers={tried ? blockers : []}
       blockersTitle={t`Before you can move it`}
@@ -96,22 +100,22 @@ export function SlideMoveDialog({
     >
       <div className="grid gap-3">
         <label className="grid gap-1 text-body-sm text-fg-dim">
-          <Trans>Case</Trans>
+          <Trans>Folder</Trans>
           <select
-            value={caseId}
+            value={folderId}
             className={fieldClass}
-            onChange={(event) => setCaseId(event.target.value)}
+            onChange={(event) => setFolderId(event.target.value)}
           >
             <option value="">
-              <Trans>Pick a case</Trans>
+              <Trans>Pick a folder</Trans>
             </option>
             {choices.map((item) => (
               <option key={item.id} value={item.id}>
-                {item.label}
+                {item.name}
               </option>
             ))}
-            {caseLabel === null ? null : (
-              <option value={looseTarget}>{t`Loose slides, no case`}</option>
+            {folder === null ? null : (
+              <option value={outsideTarget}>{t`Outside any folder`}</option>
             )}
           </select>
         </label>

@@ -54,12 +54,11 @@ import { Route as TasksTaskIdEvaluationRouteImport } from "./routes/tasks.$taskI
 import { Route as TasksTaskIdGuidedRouteImport } from "./routes/tasks.$taskId.guided.tsx";
 import { Route as TasksTaskIdSignOffRouteImport } from "./routes/tasks.$taskId.sign-off.tsx";
 import { Route as TasksTaskIdSubmittedRouteImport } from "./routes/tasks.$taskId.submitted.tsx";
-import { Route as ProjectsProjectIdCasesNewRouteImport } from "./routes/projects.$projectId.cases.new.tsx";
 import { Route as ProjectsProjectIdJobsJobIdRouteImport } from "./routes/projects.$projectId.jobs.$jobId.tsx";
 import { Route as ProjectsProjectIdSlidesSlideIdRouteImport } from "./routes/projects.$projectId.slides.$slideId.tsx";
 import { Route as ProjectsProjectIdTasksNewRouteImport } from "./routes/projects.$projectId.tasks.new.tsx";
 import { Route as ProjectsProjectIdTasksNewAnnotateRouteImport } from "./routes/projects.$projectId.tasks.new-annotate.tsx";
-import { Route as ProjectsProjectIdCasesCaseIdUploadRouteImport } from "./routes/projects.$projectId.cases.$caseId.upload.tsx";
+import { Route as ProjectsProjectIdFoldersFolderIdUploadRouteImport } from "./routes/projects.$projectId.folders.$folderId.upload.tsx";
 import { Route as ProjectsProjectIdSlidesSlideIdAnnotateRouteImport } from "./routes/projects.$projectId.slides.$slideId_.annotate.tsx";
 import { Route as ProjectsProjectIdSlidesSlideIdAnnotateTaskRouteImport } from "./routes/projects.$projectId.slides.$slideId_.annotate-task.tsx";
 import { Route as ProjectsProjectIdSlidesSlideIdLiveRouteImport } from "./routes/projects.$projectId.slides.$slideId_.live.tsx";
@@ -292,12 +291,6 @@ const TasksTaskIdSubmittedRoute = TasksTaskIdSubmittedRouteImport.update({
   path: "/tasks/$taskId/submitted",
   getParentRoute: () => rootRouteImport,
 } as any);
-const ProjectsProjectIdCasesNewRoute =
-  ProjectsProjectIdCasesNewRouteImport.update({
-    id: "/projects/$projectId/cases/new",
-    path: "/projects/$projectId/cases/new",
-    getParentRoute: () => rootRouteImport,
-  } as any);
 const ProjectsProjectIdJobsJobIdRoute =
   ProjectsProjectIdJobsJobIdRouteImport.update({
     id: "/projects/$projectId/jobs/$jobId",
@@ -322,10 +315,10 @@ const ProjectsProjectIdTasksNewAnnotateRoute =
     path: "/projects/$projectId/tasks/new-annotate",
     getParentRoute: () => rootRouteImport,
   } as any);
-const ProjectsProjectIdCasesCaseIdUploadRoute =
-  ProjectsProjectIdCasesCaseIdUploadRouteImport.update({
-    id: "/projects/$projectId/cases/$caseId/upload",
-    path: "/projects/$projectId/cases/$caseId/upload",
+const ProjectsProjectIdFoldersFolderIdUploadRoute =
+  ProjectsProjectIdFoldersFolderIdUploadRouteImport.update({
+    id: "/projects/$projectId/folders/$folderId/upload",
+    path: "/projects/$projectId/folders/$folderId/upload",
     getParentRoute: () => rootRouteImport,
   } as any);
 const ProjectsProjectIdSlidesSlideIdAnnotateRoute =
@@ -393,12 +386,11 @@ export interface FileRoutesByFullPath {
   "/flow-map/walkthrough/": typeof FlowMapWalkthroughIndexRoute;
   "/projects/$projectId/": typeof ProjectsProjectIdIndexRoute;
   "/tasks/$taskId/": typeof TasksTaskIdIndexRoute;
-  "/projects/$projectId/cases/new": typeof ProjectsProjectIdCasesNewRoute;
   "/projects/$projectId/jobs/$jobId": typeof ProjectsProjectIdJobsJobIdRoute;
   "/projects/$projectId/slides/$slideId": typeof ProjectsProjectIdSlidesSlideIdRoute;
   "/projects/$projectId/tasks/new": typeof ProjectsProjectIdTasksNewRoute;
   "/projects/$projectId/tasks/new-annotate": typeof ProjectsProjectIdTasksNewAnnotateRoute;
-  "/projects/$projectId/cases/$caseId/upload": typeof ProjectsProjectIdCasesCaseIdUploadRoute;
+  "/projects/$projectId/folders/$folderId/upload": typeof ProjectsProjectIdFoldersFolderIdUploadRoute;
   "/projects/$projectId/slides/$slideId/annotate": typeof ProjectsProjectIdSlidesSlideIdAnnotateRoute;
   "/projects/$projectId/slides/$slideId/annotate-task": typeof ProjectsProjectIdSlidesSlideIdAnnotateTaskRoute;
   "/projects/$projectId/slides/$slideId/live": typeof ProjectsProjectIdSlidesSlideIdLiveRoute;
@@ -449,12 +441,11 @@ export interface FileRoutesByTo {
   "/flow-map/walkthrough": typeof FlowMapWalkthroughIndexRoute;
   "/projects/$projectId": typeof ProjectsProjectIdIndexRoute;
   "/tasks/$taskId": typeof TasksTaskIdIndexRoute;
-  "/projects/$projectId/cases/new": typeof ProjectsProjectIdCasesNewRoute;
   "/projects/$projectId/jobs/$jobId": typeof ProjectsProjectIdJobsJobIdRoute;
   "/projects/$projectId/slides/$slideId": typeof ProjectsProjectIdSlidesSlideIdRoute;
   "/projects/$projectId/tasks/new": typeof ProjectsProjectIdTasksNewRoute;
   "/projects/$projectId/tasks/new-annotate": typeof ProjectsProjectIdTasksNewAnnotateRoute;
-  "/projects/$projectId/cases/$caseId/upload": typeof ProjectsProjectIdCasesCaseIdUploadRoute;
+  "/projects/$projectId/folders/$folderId/upload": typeof ProjectsProjectIdFoldersFolderIdUploadRoute;
   "/projects/$projectId/slides/$slideId/annotate": typeof ProjectsProjectIdSlidesSlideIdAnnotateRoute;
   "/projects/$projectId/slides/$slideId/annotate-task": typeof ProjectsProjectIdSlidesSlideIdAnnotateTaskRoute;
   "/projects/$projectId/slides/$slideId/live": typeof ProjectsProjectIdSlidesSlideIdLiveRoute;
@@ -506,12 +497,11 @@ export interface FileRoutesById {
   "/flow-map/walkthrough/": typeof FlowMapWalkthroughIndexRoute;
   "/projects/$projectId/": typeof ProjectsProjectIdIndexRoute;
   "/tasks/$taskId/": typeof TasksTaskIdIndexRoute;
-  "/projects/$projectId/cases/new": typeof ProjectsProjectIdCasesNewRoute;
   "/projects/$projectId/jobs/$jobId": typeof ProjectsProjectIdJobsJobIdRoute;
   "/projects/$projectId/slides/$slideId": typeof ProjectsProjectIdSlidesSlideIdRoute;
   "/projects/$projectId/tasks/new": typeof ProjectsProjectIdTasksNewRoute;
   "/projects/$projectId/tasks/new-annotate": typeof ProjectsProjectIdTasksNewAnnotateRoute;
-  "/projects/$projectId/cases/$caseId/upload": typeof ProjectsProjectIdCasesCaseIdUploadRoute;
+  "/projects/$projectId/folders/$folderId/upload": typeof ProjectsProjectIdFoldersFolderIdUploadRoute;
   "/projects/$projectId/slides/$slideId_/annotate": typeof ProjectsProjectIdSlidesSlideIdAnnotateRoute;
   "/projects/$projectId/slides/$slideId_/annotate-task": typeof ProjectsProjectIdSlidesSlideIdAnnotateTaskRoute;
   "/projects/$projectId/slides/$slideId_/live": typeof ProjectsProjectIdSlidesSlideIdLiveRoute;
@@ -564,12 +554,11 @@ export interface FileRouteTypes {
     | "/flow-map/walkthrough/"
     | "/projects/$projectId/"
     | "/tasks/$taskId/"
-    | "/projects/$projectId/cases/new"
     | "/projects/$projectId/jobs/$jobId"
     | "/projects/$projectId/slides/$slideId"
     | "/projects/$projectId/tasks/new"
     | "/projects/$projectId/tasks/new-annotate"
-    | "/projects/$projectId/cases/$caseId/upload"
+    | "/projects/$projectId/folders/$folderId/upload"
     | "/projects/$projectId/slides/$slideId/annotate"
     | "/projects/$projectId/slides/$slideId/annotate-task"
     | "/projects/$projectId/slides/$slideId/live";
@@ -620,12 +609,11 @@ export interface FileRouteTypes {
     | "/flow-map/walkthrough"
     | "/projects/$projectId"
     | "/tasks/$taskId"
-    | "/projects/$projectId/cases/new"
     | "/projects/$projectId/jobs/$jobId"
     | "/projects/$projectId/slides/$slideId"
     | "/projects/$projectId/tasks/new"
     | "/projects/$projectId/tasks/new-annotate"
-    | "/projects/$projectId/cases/$caseId/upload"
+    | "/projects/$projectId/folders/$folderId/upload"
     | "/projects/$projectId/slides/$slideId/annotate"
     | "/projects/$projectId/slides/$slideId/annotate-task"
     | "/projects/$projectId/slides/$slideId/live";
@@ -676,12 +664,11 @@ export interface FileRouteTypes {
     | "/flow-map/walkthrough/"
     | "/projects/$projectId/"
     | "/tasks/$taskId/"
-    | "/projects/$projectId/cases/new"
     | "/projects/$projectId/jobs/$jobId"
     | "/projects/$projectId/slides/$slideId"
     | "/projects/$projectId/tasks/new"
     | "/projects/$projectId/tasks/new-annotate"
-    | "/projects/$projectId/cases/$caseId/upload"
+    | "/projects/$projectId/folders/$folderId/upload"
     | "/projects/$projectId/slides/$slideId_/annotate"
     | "/projects/$projectId/slides/$slideId_/annotate-task"
     | "/projects/$projectId/slides/$slideId_/live";
@@ -733,12 +720,11 @@ export interface RootRouteChildren {
   FlowMapWalkthroughIndexRoute: typeof FlowMapWalkthroughIndexRoute;
   ProjectsProjectIdIndexRoute: typeof ProjectsProjectIdIndexRoute;
   TasksTaskIdIndexRoute: typeof TasksTaskIdIndexRoute;
-  ProjectsProjectIdCasesNewRoute: typeof ProjectsProjectIdCasesNewRoute;
   ProjectsProjectIdJobsJobIdRoute: typeof ProjectsProjectIdJobsJobIdRoute;
   ProjectsProjectIdSlidesSlideIdRoute: typeof ProjectsProjectIdSlidesSlideIdRoute;
   ProjectsProjectIdTasksNewRoute: typeof ProjectsProjectIdTasksNewRoute;
   ProjectsProjectIdTasksNewAnnotateRoute: typeof ProjectsProjectIdTasksNewAnnotateRoute;
-  ProjectsProjectIdCasesCaseIdUploadRoute: typeof ProjectsProjectIdCasesCaseIdUploadRoute;
+  ProjectsProjectIdFoldersFolderIdUploadRoute: typeof ProjectsProjectIdFoldersFolderIdUploadRoute;
   ProjectsProjectIdSlidesSlideIdAnnotateRoute: typeof ProjectsProjectIdSlidesSlideIdAnnotateRoute;
   ProjectsProjectIdSlidesSlideIdAnnotateTaskRoute: typeof ProjectsProjectIdSlidesSlideIdAnnotateTaskRoute;
   ProjectsProjectIdSlidesSlideIdLiveRoute: typeof ProjectsProjectIdSlidesSlideIdLiveRoute;
@@ -1061,13 +1047,6 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof TasksTaskIdSubmittedRouteImport;
       parentRoute: typeof rootRouteImport;
     };
-    "/projects/$projectId/cases/new": {
-      id: "/projects/$projectId/cases/new";
-      path: "/projects/$projectId/cases/new";
-      fullPath: "/projects/$projectId/cases/new";
-      preLoaderRoute: typeof ProjectsProjectIdCasesNewRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
     "/projects/$projectId/jobs/$jobId": {
       id: "/projects/$projectId/jobs/$jobId";
       path: "/projects/$projectId/jobs/$jobId";
@@ -1096,11 +1075,11 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof ProjectsProjectIdTasksNewAnnotateRouteImport;
       parentRoute: typeof rootRouteImport;
     };
-    "/projects/$projectId/cases/$caseId/upload": {
-      id: "/projects/$projectId/cases/$caseId/upload";
-      path: "/projects/$projectId/cases/$caseId/upload";
-      fullPath: "/projects/$projectId/cases/$caseId/upload";
-      preLoaderRoute: typeof ProjectsProjectIdCasesCaseIdUploadRouteImport;
+    "/projects/$projectId/folders/$folderId/upload": {
+      id: "/projects/$projectId/folders/$folderId/upload";
+      path: "/projects/$projectId/folders/$folderId/upload";
+      fullPath: "/projects/$projectId/folders/$folderId/upload";
+      preLoaderRoute: typeof ProjectsProjectIdFoldersFolderIdUploadRouteImport;
       parentRoute: typeof rootRouteImport;
     };
     "/projects/$projectId/slides/$slideId_/annotate": {
@@ -1173,14 +1152,13 @@ const rootRouteChildren: RootRouteChildren = {
   FlowMapWalkthroughIndexRoute: FlowMapWalkthroughIndexRoute,
   ProjectsProjectIdIndexRoute: ProjectsProjectIdIndexRoute,
   TasksTaskIdIndexRoute: TasksTaskIdIndexRoute,
-  ProjectsProjectIdCasesNewRoute: ProjectsProjectIdCasesNewRoute,
   ProjectsProjectIdJobsJobIdRoute: ProjectsProjectIdJobsJobIdRoute,
   ProjectsProjectIdSlidesSlideIdRoute: ProjectsProjectIdSlidesSlideIdRoute,
   ProjectsProjectIdTasksNewRoute: ProjectsProjectIdTasksNewRoute,
   ProjectsProjectIdTasksNewAnnotateRoute:
     ProjectsProjectIdTasksNewAnnotateRoute,
-  ProjectsProjectIdCasesCaseIdUploadRoute:
-    ProjectsProjectIdCasesCaseIdUploadRoute,
+  ProjectsProjectIdFoldersFolderIdUploadRoute:
+    ProjectsProjectIdFoldersFolderIdUploadRoute,
   ProjectsProjectIdSlidesSlideIdAnnotateRoute:
     ProjectsProjectIdSlidesSlideIdAnnotateRoute,
   ProjectsProjectIdSlidesSlideIdAnnotateTaskRoute:

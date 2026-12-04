@@ -4,13 +4,14 @@ import { DrawerPanel } from "@parfocal/ui/components/drawer-panel";
 import { FormField, TextFieldInput } from "@parfocal/ui/components/form-field";
 import { Keycap } from "@parfocal/ui/components/keycap";
 import { RadioGroup, RadioRow } from "@parfocal/ui/components/radio-group";
+import { SmallModal } from "@parfocal/ui/components/small-modal";
 import { Hint, Zone } from "@parfocal/ui/components/zone";
 import {
   type AnalysisChoice,
   analysisChoices,
-  caseProblem,
   defaultTaxonomyFor,
-  type NewCaseValues,
+  folderProblem,
+  type NewFolderValues,
   type NewProjectValues,
   projectProblem,
   type TaxonomyOption,
@@ -146,74 +147,70 @@ function NewProjectForm({
   );
 }
 
-type NewCaseFormProps = {
+type NewFolderFormProps = {
   project: { code: string; name: string };
   pending?: boolean;
   failure?: string;
-  onCreate: (values: NewCaseValues) => void;
+  onCreate: (values: NewFolderValues) => void;
   onClose: () => void;
 };
 
-function NewCaseForm({ project, pending = false, failure, onCreate, onClose }: NewCaseFormProps) {
+function NewFolderForm({
+  project,
+  pending = false,
+  failure,
+  onCreate,
+  onClose,
+}: NewFolderFormProps) {
   const { t } = useLingui();
 
-  const [label, setLabel] = useState("");
+  const [name, setName] = useState("");
   const [tried, setTried] = useState(false);
-  const problem = caseProblem(label);
+  const problem = folderProblem(name);
   const submit = () => {
     setTried(true);
     if (problem === null) {
-      onCreate({ label: label.trim() });
+      onCreate({ name: name.trim() });
     }
   };
-  const labelProblem = tried && label.trim() === "" ? problem : null;
   return (
-    <DrawerPanel
-      label={t`New case`}
-      title={t`New case`}
-      hint={t`in ${project.code} · ${project.name}`}
-      width={520}
-      testId="project-drawer"
-      onClose={onClose}
-      footer={
-        <>
-          <span className="flex-1" />
-          <Failure message={failure} />
-          <Button onClick={onClose}>
-            <Trans>Cancel</Trans>
-          </Button>
-          <Button variant="primary" busy={pending} onClick={submit}>
-            <Trans>Create case</Trans>
-          </Button>
-        </>
+    <SmallModal
+      open
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+      title={t`New folder`}
+      subtitle={t`in ${project.code} · ${project.name}`}
+      hint={
+        failure ? (
+          <span role="alert" className="text-bad">
+            {failure}
+          </span>
+        ) : (
+          t`A folder groups slides inside the project. Slides can also stay outside any folder.`
+        )
       }
+      primaryLabel={t`Create folder`}
+      primaryBusy={pending}
+      onPrimary={submit}
     >
-      <Hint className="mx-0.5">
-        <Trans>
-          A case is optional. It groups slides so they are reviewed together. Slides can also stay
-          loose in the project.
-        </Trans>
-      </Hint>
-      <Zone title={t`Case`}>
-        <FormField
-          label={t`Case ID`}
-          {...(labelProblem ? { error: labelProblem } : { help: t`from the file names` })}
-        >
-          <TextFieldInput
-            autoFocus
-            value={label}
-            maxLength={100}
-            placeholder={t`S26-04830`}
-            className="font-mono"
-            onChange={(event) => setLabel(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") submit();
-            }}
-          />
-        </FormField>
-      </Zone>
-    </DrawerPanel>
+      <FormField
+        label={t`Name`}
+        {...(tried && problem ? { error: problem } : { help: t`up to 100 characters` })}
+      >
+        <TextFieldInput
+          autoFocus
+          value={name}
+          maxLength={100}
+          placeholder={t`Batch 7`}
+          onChange={(event) => setName(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") submit();
+          }}
+        />
+      </FormField>
+    </SmallModal>
   );
 }
 
-export { NewCaseForm, type NewCaseFormProps, NewProjectForm, type NewProjectFormProps };
+export { NewFolderForm, type NewFolderFormProps, NewProjectForm, type NewProjectFormProps };

@@ -6,7 +6,7 @@ import { slideThumbUrl } from "../slide-thumb-url.ts";
 import { makesLabel } from "./model.ts";
 
 const slideName = (slide: ProjectSlide) =>
-  slide.case === null ? slide.label : `${slide.label} · ${slide.stain}`;
+  slide.folder === null ? slide.label : `${slide.label} · ${slide.stain}`;
 
 export function slideItems(
   slides: ProjectSlide[],
@@ -20,8 +20,8 @@ export function slideItems(
       id: slide.id,
       name: slideName(slide),
       thumbnail: slideThumbUrl(slide.id),
-      find: slide.case?.label ?? "Loose",
-      sub: `${slide.case ? `Case ${slide.case.label}` : "Loose"} · ${names.length ? names.join(", ") : "no results yet"}`,
+      find: slide.folder?.name ?? "Outside any folder",
+      sub: `${slide.folder ? `Folder ${slide.folder.name}` : "Outside any folder"} · ${names.length ? names.join(", ") : "no results yet"}`,
       ...(has ? { end: "has this set", endTone: "warn" as const } : {}),
     };
   });

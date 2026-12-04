@@ -75,7 +75,7 @@ function toGroups(slides: SlideChoice[], picked: string[]): SlideGroup[] {
     if (!group) {
       group = {
         key,
-        title: slide.caseLabel ? `Case ${slide.caseLabel}` : "Loose slides",
+        title: slide.caseLabel ? `Folder ${slide.caseLabel}` : "Outside any folder",
         sub: "",
         slideIds: [],
       };
@@ -143,8 +143,8 @@ export function useTaskData(projectId: string): {
   const groupedSetId = (id: string) => grouped.groupOf.get(id) ?? id;
   const slides: SlideChoice[] = projectSlides.map((slide) => ({
     id: slide.id,
-    name: slide.case ? `${slide.label} · ${slide.stain}` : slide.label,
-    caseLabel: slide.case?.label ?? null,
+    name: slide.folder ? `${slide.label} · ${slide.stain}` : slide.label,
+    caseLabel: slide.folder?.name ?? null,
     sets: [
       ...new Set(slide.result_set_ids.map(groupedSetId)),
       ...((slide.drawn_count ?? 0) > 0 ? [drawnSource] : []),

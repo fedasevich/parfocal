@@ -141,10 +141,10 @@ export function useCompare(input: CompareInput | null): StageCompare | null {
   const noteOf = (slide: ProjectSlide) => {
     if (slide.id === slideId) return t`The slide you were reading`;
     const stain = slide.stain;
-    const caseLabel = slide.case?.label;
-    return caseLabel === undefined
-      ? t`${stain} stain, no case`
-      : t`${stain} stain, case ${caseLabel}`;
+    const folderName = slide.folder?.name;
+    return folderName === undefined
+      ? t`${stain} stain, outside any folder`
+      : t`${stain} stain, folder ${folderName}`;
   };
   const caseSlides = slidesToCompare(all, slideId).map((slide) =>
     toCompareSlide(slide, noteOf(slide)),

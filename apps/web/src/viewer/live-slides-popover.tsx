@@ -2,7 +2,7 @@ import { useLingui } from "@lingui/react/macro";
 import {
   getGetSlideAiProgressQueryOptions,
   type ReviewTaskDetail,
-  useGetCase,
+  useGetFolder,
 } from "@parfocal/api-client";
 import { type SlideRowData, SlidesPopover } from "@parfocal/ui/components/review-popovers";
 import { useQueries } from "@tanstack/react-query";
@@ -47,7 +47,9 @@ export function LiveSlidesPopover({
   const { t } = useLingui();
   const goTo = useGoTo();
   const caseId = load?.case?.id ?? "";
-  const caseDetail = okData(useGetCase(caseId, { query: { enabled: caseId !== "" } }).data);
+  const caseDetail = okData(
+    useGetFolder(projectId, caseId, { query: { enabled: caseId !== "" } }).data,
+  );
   const byId = new Map(slides.map((slide) => [slide.id, slide]));
   const caseSlides =
     load?.case == null

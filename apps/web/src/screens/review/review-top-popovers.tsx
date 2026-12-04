@@ -1,7 +1,6 @@
 import {
   getGetSlideAiProgressQueryOptions,
-  useGetCase,
-  useListCases,
+  useGetFolder,
   useListMySlides,
   useListProjectResultSets,
   useListProjects,
@@ -62,12 +61,13 @@ export function useReviewTopPopovers({
   const projectId = task?.project_id ?? "";
   const enabled = projectId !== "";
   const project = okData(useListProjects().data)?.find((item) => item.id === projectId);
-  const cases = okData(useListCases({ project_id: projectId }, { query: { enabled } }).data);
-  const caseId = cases?.find((item) => item.label === session.caseLabel)?.id ?? "";
-  const caseDetail = okData(useGetCase(caseId, { query: { enabled: caseId !== "" } }).data);
   const resultSets = okData(useListProjectResultSets(projectId, { query: { enabled } }).data);
   const mySlides =
     okData(useListMySlides({ project_id: projectId }, { query: { enabled } }).data)?.slides ?? [];
+  const folderId = mySlides.find((slide) => slide.id === session.slideId)?.case_id ?? "";
+  const caseDetail = okData(
+    useGetFolder(projectId, folderId, { query: { enabled: enabled && folderId !== "" } }).data,
+  );
 
   const inTask = new Set((task?.slides ?? []).map((slide) => slide.slide_id));
   const setsOf = (slideId: string) =>

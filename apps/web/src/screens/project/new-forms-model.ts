@@ -1,12 +1,12 @@
 import {
   ApiError,
-  type CaseDraft,
+  type FolderDraft,
   type Project,
   type ProjectDraft,
   type TaxonomyTemplate,
   type Template,
 } from "@parfocal/api-client";
-import type { NewCaseValues, NewProjectValues, TaxonomyOption } from "@parfocal/ui/lib/new-forms";
+import type { NewFolderValues, NewProjectValues, TaxonomyOption } from "@parfocal/ui/lib/new-forms";
 
 const taxonomyNames: Record<TaxonomyTemplate, string> = {
   "sentinel-node": "Sentinel node",
@@ -29,9 +29,8 @@ export const projectDraft = (values: NewProjectValues): ProjectDraft => ({
   taxonomy: values.taxonomy as TaxonomyTemplate,
 });
 
-export const caseDraft = (projectId: string, values: NewCaseValues): CaseDraft => ({
-  project_id: projectId,
-  label: values.label,
+export const folderDraft = (values: NewFolderValues): FolderDraft => ({
+  name: values.name,
 });
 
 export const failureText = (error: unknown): { failure?: string } => {

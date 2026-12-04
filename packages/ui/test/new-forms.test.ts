@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { caseProblem, defaultTaxonomyFor, projectProblem } from "../src/lib/new-forms.ts";
+import { defaultTaxonomyFor, folderProblem, projectProblem } from "../src/lib/new-forms.ts";
 
 test("a project needs a name", () => {
   const base = { name: "", template: "none", taxonomy: "pannuke" } as const;
@@ -15,8 +15,8 @@ test("the cell review template starts with the PanNuke classes and the others wi
   assert.equal(defaultTaxonomyFor("none"), "sentinel-node");
 });
 
-test("a case needs an ID", () => {
-  assert.equal(caseProblem(""), "Give the case an ID.");
-  assert.equal(caseProblem("  "), "Give the case an ID.");
-  assert.equal(caseProblem("S26-1"), null);
+test("a folder needs a name", () => {
+  assert.equal(folderProblem(""), "Give the folder a name.");
+  assert.equal(folderProblem("  "), "Give the folder a name.");
+  assert.equal(folderProblem("S26-1"), null);
 });

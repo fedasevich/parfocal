@@ -20,7 +20,8 @@ const queueName = "Disagreement queue example";
 const queue = `/tasks/{task:${queueName}}/disagreements`;
 const doneName = "Every outcome review";
 const grouped = "/projects/{project:Breast surgery sentinel nodes}";
-const caseUpload = "/projects/{case_project:Showcase case}/cases/{case:Showcase case}/upload";
+const folderUpload =
+  "/projects/{folder_project:Showcase case}/folders/{folder:Showcase case}/upload";
 const flowMain = '[data-slot="flow-main"]';
 
 export const moreChapters: TourChapter[] = [
@@ -381,9 +382,9 @@ export const moreChapters: TourChapter[] = [
     role: "owner",
     steps: [
       {
-        route: `${grouped}/cases/new`,
-        anchor: "main",
-        text: msg`A project can group slides into cases. New case takes a label and the slides that belong together.`,
+        route: `${grouped}?tab=slides`,
+        anchor: '[data-testid="new-folder"]',
+        text: msg`A project can group slides into folders. New folder takes a name.`,
         advance: next,
       },
       {
@@ -393,7 +394,7 @@ export const moreChapters: TourChapter[] = [
         advance: next,
       },
       {
-        route: caseUpload,
+        route: folderUpload,
         anchor: "main",
         text: msg`Upload to a case adds new slides straight into that case.`,
         advance: next,

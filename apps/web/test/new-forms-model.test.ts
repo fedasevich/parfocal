@@ -2,14 +2,12 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ApiError } from "@parfocal/api-client";
 import {
-  caseDraft,
   failureText,
+  folderDraft,
   nextCode,
   projectDraft,
   taxonomyOptions,
 } from "../src/screens/project/new-forms-model.ts";
-
-const projectId = "00000000-0000-4000-8003-000000000003";
 
 test("the next project code is one past the highest number, padded", () => {
   assert.equal(nextCode([]), "P01");
@@ -41,11 +39,8 @@ test("a project draft carries the name, template and class list", () => {
   );
 });
 
-test("a case draft carries only the project and the label", () => {
-  assert.deepEqual(caseDraft(projectId, { label: "S26-1" }), {
-    project_id: projectId,
-    label: "S26-1",
-  });
+test("a folder draft carries only the name", () => {
+  assert.deepEqual(folderDraft({ name: "Batch 7" }), { name: "Batch 7" });
 });
 
 test("a failure shows the server's title, or a network sentence", () => {

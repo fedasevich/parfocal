@@ -127,7 +127,7 @@ export function CompareSetupDialog({
           />
         </SmallModalZone>
         {caseSlides.length === 0 ? null : (
-          <SmallModalZone title={t`Other slides in this case`}>
+          <SmallModalZone title={t`Other slides in this folder`}>
             {caseSlides.map((other) => (
               <CaseSlideRows key={other.id} slide={other} />
             ))}

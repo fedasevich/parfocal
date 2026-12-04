@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type {
-  CaseDetail,
+  FolderDetail,
   ResultSet,
   ReviewDecision,
   ReviewTaskDetail,
@@ -26,7 +26,7 @@ const caseDetail = {
   source: "manual",
   specimens: [],
   slides: [{ id: "s-1" }, { id: "s-2" }],
-} as unknown as CaseDetail;
+} as unknown as FolderDetail;
 
 const task = { id: "t-1", code: "RT-14", name: "Round 2" } as ReviewTaskDetail;
 const decision = { object: "T5", answer: "agree" } as ReviewDecision;

@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactNode, useState } from "react";
-import { NewCaseForm, NewProjectForm } from "../src/components/new-forms.tsx";
-import type { NewCaseValues, NewProjectValues, TaxonomyOption } from "../src/lib/new-forms.ts";
+import { NewFolderForm, NewProjectForm } from "../src/components/new-forms.tsx";
+import type { NewFolderValues, NewProjectValues, TaxonomyOption } from "../src/lib/new-forms.ts";
 
 const meta = {
-  title: "Components/New project and case",
+  title: "Components/New project and folder",
 } satisfies Meta;
 
 export default meta;
@@ -54,11 +54,11 @@ function ProjectHarness() {
   );
 }
 
-function CaseHarness() {
-  const [result, setResult] = useState<NewCaseValues | undefined>(undefined);
+function FolderHarness() {
+  const [result, setResult] = useState<NewFolderValues | undefined>(undefined);
   return (
     <Frame result={result}>
-      <NewCaseForm
+      <NewFolderForm
         project={{ code: "P07", name: "Lymph nodes" }}
         onCreate={setResult}
         onClose={() => {}}
@@ -71,6 +71,6 @@ export const NewProject: Story = {
   render: () => <ProjectHarness />,
 };
 
-export const NewCaseDeidentified: Story = {
-  render: () => <CaseHarness />,
+export const NewFolder: Story = {
+  render: () => <FolderHarness />,
 };

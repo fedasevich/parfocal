@@ -33,13 +33,13 @@ const slide = (id: string, label: string, sets: string[], inCase: boolean): Proj
   id,
   label,
   stain: "H&E",
-  case: inCase ? { id: "c1", label: "C-12" } : null,
+  folder: inCase ? { id: "c1", name: "C-12" } : null,
   result_set_ids: sets,
 });
 
 const names = new Map([["s1", "PathoSAM + HoVer-NeXt"]]);
 
-test("slides read as tokens with their case and the sets they hold", () => {
+test("slides read as tokens with their folder and the sets they hold", () => {
   const items = slideItems(
     [slide("a", "tumor_052", [], true), slide("b", "tumor_060", ["s1"], false)],
     names,
@@ -47,10 +47,10 @@ test("slides read as tokens with their case and the sets they hold", () => {
   );
   assert.equal(items[0]?.thumbnail, "/api/slides/a/thumbnail");
   assert.equal(items[0]?.name, "tumor_052 · H&E");
-  assert.equal(items[0]?.sub, "Case C-12 · no results yet");
+  assert.equal(items[0]?.sub, "Folder C-12 · no results yet");
   assert.equal(items[0]?.end, undefined);
   assert.equal(items[1]?.name, "tumor_060");
-  assert.equal(items[1]?.sub, "Loose · PathoSAM + HoVer-NeXt");
+  assert.equal(items[1]?.sub, "Outside any folder · PathoSAM + HoVer-NeXt");
   assert.equal(items[1]?.end, "has this set");
 });
 

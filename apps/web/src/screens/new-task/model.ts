@@ -470,7 +470,7 @@ export function pickedSlides(draft: Draft, data: TaskData) {
   };
   for (const group of data.groups) for (const id of group.slideIds) take(id, group.title);
   for (const slide of data.slides) {
-    take(slide.id, slide.caseLabel ? `Case ${slide.caseLabel}` : "Loose");
+    take(slide.id, slide.caseLabel ? `Folder ${slide.caseLabel}` : "Outside any folder");
   }
   return listed.map(({ slide, group }) => ({ ...slide, group }));
 }

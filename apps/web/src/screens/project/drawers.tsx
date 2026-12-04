@@ -1,16 +1,16 @@
 import {
   type Project,
-  useCreateCase,
+  useCreateFolder,
   useCreateProject,
   useListProjects,
   useListTaxonomyTemplates,
 } from "@parfocal/api-client";
-import { NewCaseForm, NewProjectForm } from "@parfocal/ui/components/new-forms";
+import { NewFolderForm, NewProjectForm } from "@parfocal/ui/components/new-forms";
 import { useQueryClient } from "@tanstack/react-query";
 import { okData } from "../placeholder.tsx";
 import {
-  caseDraft,
   failureText,
+  folderDraft,
   nextCode,
   projectDraft,
   taxonomyOptions,
@@ -49,30 +49,22 @@ export function NewProjectDrawer({
   );
 }
 
-export function NewCaseDrawer({
-  project,
-  onClose,
-  onCreated,
-}: {
-  project: Project;
-  onClose: () => void;
-  onCreated: () => void;
-}) {
+export function NewFolderDialog({ project, onClose }: { project: Project; onClose: () => void }) {
   const queryClient = useQueryClient();
-  const create = useCreateCase();
+  const create = useCreateFolder();
   return (
-    <NewCaseForm
+    <NewFolderForm
       project={{ code: project.code, name: project.name }}
       pending={create.isPending}
       {...failureText(create.error)}
       onClose={onClose}
       onCreate={(values) =>
         create.mutate(
-          { data: caseDraft(project.id, values) },
+          { projectId: project.id, data: folderDraft(values) },
           {
             onSuccess: (response) => {
               if (response.status !== 201) return;
-              void queryClient.invalidateQueries().then(onCreated);
+              void queryClient.invalidateQueries().then(onClose);
             },
           },
         )

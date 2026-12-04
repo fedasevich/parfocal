@@ -33,7 +33,15 @@ import {
 } from "./decision-settings.ts";
 import { setAddMissed, taskDisplayFor } from "./display-settings.ts";
 import { toAnnotateReviewTask } from "./project-handlers.ts";
-import { type PersonKey, people, projectByCode, projects, reviewTasks } from "./scenario.ts";
+import {
+  folders,
+  type PersonKey,
+  people,
+  projectByCode,
+  projects,
+  reviewTasks,
+  slides,
+} from "./scenario.ts";
 import { reportBlocksOf } from "./scenario-admin.ts";
 import { annotateStubTaskId, rt13 } from "./scenario-review.ts";
 import {
@@ -61,25 +69,45 @@ const isTaskProject = (projectId: string) =>
       project.code === newTask.project && (project.id === projectId || project.code === projectId),
   );
 
-export const toProjectSlides = (projectId: string): ProjectSlide[] =>
-  isTaskProject(projectId)
-    ? taskSlides.map(
-        (slide): ProjectSlide => ({
-          id: slide.id,
-          label: slide.label,
-          stain: slide.stain,
-          folder:
-            slide.caseLabel === null
-              ? null
-              : {
-                  id: taskCaseId(slide.caseLabel) ?? "",
-                  name: slide.caseLabel,
-                },
-          result_set_ids: slide.sets.map(resultSetIdOf),
-          drawn_count: slide.drawn ?? 0,
-        }),
-      )
-    : [];
+const folderOf = (slide: { project: string; caseLabel: string | null }) => {
+  const found =
+    slide.caseLabel === null
+      ? undefined
+      : folders.find((item) => item.project === slide.project && item.label === slide.caseLabel);
+  return found === undefined ? null : { id: found.id, name: found.label };
+};
+
+export const toProjectSlides = (projectId: string): ProjectSlide[] => {
+  if (isTaskProject(projectId))
+    return taskSlides.map(
+      (slide): ProjectSlide => ({
+        id: slide.id,
+        label: slide.label,
+        stain: slide.stain,
+        folder:
+          slide.caseLabel === null
+            ? null
+            : {
+                id: taskCaseId(slide.caseLabel) ?? "",
+                name: slide.caseLabel,
+              },
+        result_set_ids: slide.sets.map(resultSetIdOf),
+        drawn_count: slide.drawn ?? 0,
+      }),
+    );
+  const code = projects.find((item) => item.id === projectId || item.code === projectId)?.code;
+  return slides
+    .filter((slide) => slide.project === code)
+    .map(
+      (slide): ProjectSlide => ({
+        id: slide.id,
+        label: slide.label,
+        stain: slide.stain,
+        folder: folderOf(slide),
+        result_set_ids: [],
+      }),
+    );
+};
 
 export const toReviewTaskDefaults = (): ReviewTaskDefaults => ({
   code: newTask.code,

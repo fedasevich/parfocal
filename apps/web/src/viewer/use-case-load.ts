@@ -1,5 +1,5 @@
 import {
-  useGetCase,
+  useGetFolder,
   useGetProject,
   useGetReviewTask,
   useListDecisions,
@@ -25,7 +25,9 @@ export function useCaseLoad(
   const project = okData(projectQuery.data);
   const slides = okData(slidesQuery.data)?.slides;
   const caseId = slides?.find((slide) => slide.id === slideId)?.case_id ?? undefined;
-  const caseQuery = useGetCase(caseId ?? "", { query: { enabled: caseId !== undefined } });
+  const caseQuery = useGetFolder(projectId, caseId ?? "", {
+    query: { enabled: caseId !== undefined },
+  });
   const wantsTask = taskId !== undefined;
   const taskQuery = useGetReviewTask(taskId ?? "", { query: { enabled: wantsTask } });
   const decisionsQuery = useListDecisions(taskId ?? "", slideId, undefined, {

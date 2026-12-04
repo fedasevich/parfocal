@@ -1,9 +1,9 @@
 import { useLingui } from "@lingui/react/macro";
 import {
-  type CaseDetail,
   changeSlideDetails,
-  reorderCaseSlides,
-  useGetCase,
+  type FolderDetail,
+  reorderFolderSlides,
+  useGetFolder,
 } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
 import { Icon } from "@parfocal/ui/components/icon";
@@ -22,30 +22,20 @@ import {
   slideErrors,
 } from "./slide-edits.ts";
 
-export function CaseSlidesEditor({
-  caseId,
-  caseLabel,
+export function FolderSlidesEditor({
+  projectId,
+  folderId,
   onClose,
 }: {
-  caseId: string;
-  caseLabel: string;
+  projectId: string;
+  folderId: string;
   onClose: () => void;
 }) {
-  const detail = okData(useGetCase(caseId).data);
-  return detail === undefined ? null : (
-    <EditorBody detail={detail} caseLabel={caseLabel} onClose={onClose} />
-  );
+  const detail = okData(useGetFolder(projectId, folderId).data);
+  return detail === undefined ? null : <EditorBody detail={detail} onClose={onClose} />;
 }
 
-function EditorBody({
-  detail,
-  caseLabel,
-  onClose,
-}: {
-  detail: CaseDetail;
-  caseLabel: string;
-  onClose: () => void;
-}) {
+function EditorBody({ detail, onClose }: { detail: FolderDetail; onClose: () => void }) {
   const { t } = useLingui();
 
   const queryClient = useQueryClient();
@@ -74,7 +64,9 @@ function EditorBody({
         if (change) await changeSlideDetails(draft.id, change);
       }
       if (orderChanged(detail.slides, drafts))
-        await reorderCaseSlides(detail.id, { slide_ids: drafts.map((draft) => draft.id) });
+        await reorderFolderSlides(detail.project_id, detail.id, {
+          slide_ids: drafts.map((draft) => draft.id),
+        });
       await queryClient.invalidateQueries();
       onClose();
     } catch (error) {
@@ -90,7 +82,7 @@ function EditorBody({
         if (!next) onClose();
       }}
       title={t`Edit slides`}
-      subtitle={t`Case ${caseLabel}. Labels, stains and the order of the slides.`}
+      subtitle={t`Folder ${detail.name}. Labels, stains and the order of the slides.`}
       width={560}
       hint={failure ?? t`Every change is kept in the audit log.`}
       primaryLabel={t`Save slides`}

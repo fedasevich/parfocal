@@ -541,7 +541,7 @@ test("a slide outside every group counts once and carries its own label", () => 
     ["a1", "t088"],
   );
   assert.equal(picked[0]?.group, "Case S26-04812");
-  assert.equal(picked[1]?.group, "Loose");
+  assert.equal(picked[1]?.group, "Outside any folder");
 });
 
 test("an old kept draft with groups and extra slides is read into one picked set", () => {

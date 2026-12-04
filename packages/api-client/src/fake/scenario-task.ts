@@ -1,4 +1,5 @@
 import {
+  folders,
   type PersonKey,
   people,
   projectByCode,
@@ -22,12 +23,6 @@ export type TaskSlide = {
   specimen: string | null;
   sets: TaskSlideSet[];
   drawn?: number;
-};
-
-const caseIds: Record<string, string> = {
-  "S26-04812": uuid(40, 1),
-  "S26-04769": uuid(40, 2),
-  "S26-04777": uuid(40, 3),
 };
 
 const specimens: Record<string, string> = {
@@ -78,7 +73,8 @@ export const taskSlides: TaskSlide[] = [
   taskSlide(null, "tumor_101", ["cam", "sam"]),
 ];
 
-export const taskCaseId = (caseLabel: string) => caseIds[caseLabel] ?? null;
+export const taskCaseId = (caseLabel: string) =>
+  folders.find((item) => item.project === "P07" && item.label === caseLabel)?.id ?? null;
 
 export const resultSetIdOf = (key: TaskSlideSet) => {
   const set = resultSets.find((candidate) => candidate.key === key);

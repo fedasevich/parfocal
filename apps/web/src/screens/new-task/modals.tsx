@@ -31,7 +31,7 @@ export function AddSlidesModal({
   const needle = query.trim().toLowerCase();
   const pool = data.slides.filter((slide) => !draft.slideIds.includes(slide.id));
   const where = (slide: (typeof pool)[number]) =>
-    slide.caseLabel ? `Case ${slide.caseLabel}` : t`Loose`;
+    slide.caseLabel ? `Folder ${slide.caseLabel}` : t`Outside any folder`;
   const shown = pool.filter((slide) =>
     `${slide.name} ${where(slide)}`.toLowerCase().includes(needle),
   );
@@ -54,8 +54,8 @@ export function AddSlidesModal({
       <div className="relative">
         <Icon name="search" className="absolute top-2 left-2.5 text-fg-dim" />
         <Input
-          aria-label={t`Find a slide or case`}
-          placeholder={t`Find a slide or case`}
+          aria-label={t`Find a slide or folder`}
+          placeholder={t`Find a slide or folder`}
           className="pl-8"
           value={query}
           onChange={(event) => setQuery(event.target.value)}

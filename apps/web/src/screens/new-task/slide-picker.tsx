@@ -42,7 +42,8 @@ export function SlidePicker({ draft, data, update, short }: PickerProps) {
   const needsSet = !isAnnotate(draft);
   const matches = (slide: SlideChoice, title: string) =>
     needle === "" || `${slide.name} ${title}`.toLowerCase().includes(needle);
-  const whereOf = (slide: SlideChoice) => (slide.caseLabel ? t`Case ${slide.caseLabel}` : t`Loose`);
+  const whereOf = (slide: SlideChoice) =>
+    slide.caseLabel ? t`Folder ${slide.caseLabel}` : t`Outside any folder`;
   const rows = data.groups.map((group) => ({
     group,
     slides: group.slideIds.flatMap((id) => {
@@ -71,7 +72,7 @@ export function SlidePicker({ draft, data, update, short }: PickerProps) {
           <Icon name="search" className="absolute top-2 left-2.5 text-fg-dim" />
           <Input
             aria-label={t`Find a slide in the task`}
-            placeholder={t`Find a slide or case`}
+            placeholder={t`Find a slide or folder`}
             className="pl-8"
             value={query}
             onChange={(event) => setQuery(event.target.value)}

@@ -6,9 +6,9 @@ import {
   type ResultSet,
   type SlideRow as SlideRowData,
   useGetProjectOverview,
-  useListCases,
   useListMySlides,
   useListProjectResultSets,
+  useListProjectSlides,
   useListSlideResultSets,
 } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
@@ -45,9 +45,9 @@ import { dotJoin } from "../format.ts";
 import { failureText as runFailureText } from "../jobs/model.ts";
 import { okData } from "../placeholder.tsx";
 import { SlideThumb } from "../slide-thumb.tsx";
-import { CaseSlidesEditor } from "./case-slides-editor.tsx";
 import { caseSlidesOf, compareTarget } from "./compare-setup.ts";
 import { CompareSetupDialog } from "./compare-setup-dialog.tsx";
+import { FolderSlidesEditor } from "./folder-slides-editor.tsx";
 import { failureText } from "./new-forms-model.ts";
 import { usePeople } from "./people.ts";
 import { ResultSetDeleteDialog } from "./result-set-delete-dialog.tsx";
@@ -64,16 +64,19 @@ import { type SlideToast, useSlideMove } from "./slide-move-action.ts";
 import { SlideMoveDialog } from "./slide-move-dialog.tsx";
 import { canDrop, dragReason, moveTitle } from "./slide-move-model.ts";
 import { reviewersOf } from "./slide-reviews.ts";
-import { CaseSlidesEmpty, ProjectSlidesEmpty, SlidesNoMatch } from "./slides-empty.tsx";
+import { FolderSlidesEmpty, ProjectSlidesEmpty, SlidesNoMatch } from "./slides-empty.tsx";
+
+type SlideFolder = { id: string; name: string };
 
 type ProjectSlide = SlideRowData & {
   file: string;
   stain: string;
   remote: string | null;
+  folder: SlideFolder | null;
 };
 
 type Group = {
-  key: string;
+  folder: SlideFolder | null;
   label: ReactNode;
   sub: string;
   count: number;
@@ -106,8 +109,10 @@ export function useProjectSlides(projectId: string): ProjectSlide[] {
 function useProjectSlideRows(projectId: string): { slides: ProjectSlide[]; loading: boolean } {
   const rowsQuery = useListMySlides({ project_id: projectId });
   const overviewQuery = useGetProjectOverview(projectId);
+  const placedQuery = useListProjectSlides(projectId);
   const rows = okData(rowsQuery.data)?.slides ?? [];
   const files = okData(overviewQuery.data)?.slide_files ?? [];
+  const placed = okData(placedQuery.data) ?? [];
   const slides = rows.map((row) => {
     const file = files.find((item) => item.slide_id === row.id);
     return {
@@ -115,52 +120,40 @@ function useProjectSlideRows(projectId: string): { slides: ProjectSlide[]; loadi
       file: file?.file ?? row.label,
       stain: file?.stain ?? "H&E",
       remote: file?.remote ?? null,
+      folder: placed.find((item) => item.id === row.id)?.folder ?? null,
     };
   });
-  return { slides, loading: rowsQuery.isPending || overviewQuery.isPending };
+  return {
+    slides,
+    loading: rowsQuery.isPending || overviewQuery.isPending || placedQuery.isPending,
+  };
 }
 
+const groupKey = (group: Pick<Group, "folder">) => group.folder?.id ?? "";
+
 function groupSlides(slides: ProjectSlide[], overview: ProjectOverview | undefined): Group[] {
-  const cases = overview?.case_groups ?? [];
-  const groups: Group[] = cases.map((item) => ({
-    key: item.label,
+  const known = overview?.folder_groups ?? [];
+  const groups: Group[] = known.map((item) => ({
+    folder: { id: item.id, name: item.name },
     label: (
       <>
         <Trans>
-          Case <span className="font-mono">{item.label}</span>
+          Folder <span className="font-mono">{item.name}</span>
         </Trans>
       </>
     ),
     sub: t`${item.slide_count} slide${item.slide_count === 1 ? "" : "s"}`,
     count: item.slide_count,
-    slides: slides.filter((slide) => slide.case_label === item.label),
+    slides: slides.filter((slide) => slide.folder?.id === item.id),
   }));
-  const known = new Set(cases.map((item) => item.label));
-  for (const label of new Set(slides.map((slide) => slide.case_label))) {
-    if (label === null || known.has(label)) continue;
-    const own = slides.filter((slide) => slide.case_label === label);
+  const outside = slides.filter((slide) => slide.folder === null);
+  if (outside.length > 0) {
     groups.push({
-      key: label,
-      label: (
-        <>
-          <Trans>
-            Case <span className="font-mono">{label}</span>
-          </Trans>
-        </>
-      ),
-      sub: `${own.length} slide${own.length === 1 ? "" : "s"}`,
-      count: own.length,
-      slides: own,
-    });
-  }
-  const loose = slides.filter((slide) => slide.case_label === null);
-  if (loose.length > 0) {
-    groups.push({
-      key: "loose",
-      label: t`Loose slides`,
-      sub: t`${loose.length} slide${loose.length === 1 ? "" : "s"}, no case`,
-      count: loose.length,
-      slides: loose,
+      folder: null,
+      label: t`Outside any folder`,
+      sub: t`${outside.length} slide${outside.length === 1 ? "" : "s"}`,
+      count: outside.length,
+      slides: outside,
     });
   }
   return groups;
@@ -204,19 +197,14 @@ export function SlidesTab({
   const sets = okData(useListProjectResultSets(project.id).data) ?? [];
   const navigate = useNavigate();
   const [shut, setShut] = useState<Record<string, boolean>>({});
-  const [editing, setEditing] = useState<{ id: string; label: string } | undefined>();
+  const [editing, setEditing] = useState<SlideFolder | undefined>();
   const [moving, setMoving] = useState<ProjectSlide | undefined>();
-  const caseList = okData(useListCases({ project_id: project.id }).data) ?? [];
-  const caseIdOf = (label: string) => caseList.find((item) => item.label === label)?.id;
   const owner = project.my_role === "owner";
   const move = useSlideMove(toast);
   const [dragged, setDragged] = useState<ProjectSlide | undefined>();
   const [over, setOver] = useState<string | undefined>();
-  const labelOf = (group: Group) => (group.key === "loose" ? null : group.key);
   const takes = (group: Group) =>
-    dragged !== undefined &&
-    canDrop(dragged.case_label, labelOf(group)) &&
-    (group.key === "loose" || caseIdOf(group.key) !== undefined);
+    dragged !== undefined && canDrop(dragged.folder?.id ?? null, group.folder?.id ?? null);
   const endDrag = () => {
     setDragged(undefined);
     setOver(undefined);
@@ -225,16 +213,16 @@ export function SlidesTab({
     const slide = dragged;
     endDrag();
     if (slide === undefined || !takes(group)) return;
-    const label = labelOf(group);
+    const target = group.folder;
     void move(
       {
         id: slide.id,
         title: slideTitle(slide),
-        fromCaseId: slide.case_label === null ? null : (caseIdOf(slide.case_label) ?? null),
-        fromLabel: slide.case_label,
+        fromFolderId: slide.folder?.id ?? null,
+        fromName: slide.folder?.name ?? null,
       },
-      { caseId: label === null ? null : (caseIdOf(label) ?? null), label },
-      dragReason(label),
+      { folderId: target?.id ?? null, name: target?.name ?? null },
+      dragReason(target?.name ?? null),
     ).catch((error: unknown) => toast(failureText(error).failure));
   };
   const [filters, setFilters] = useState<SlideFilters>(noFilters);
@@ -251,11 +239,11 @@ export function SlidesTab({
         : group,
     )
     .filter((group) => !filtering || group.slides.length > 0);
-  if (dragged !== undefined && !groups.some((group) => group.key === "loose")) {
+  if (dragged !== undefined && !groups.some((group) => group.folder === null)) {
     groups.push({
-      key: "loose",
-      label: t`Loose slides`,
-      sub: t`Drop here to take a slide out of its case`,
+      folder: null,
+      label: t`Outside any folder`,
+      sub: t`Drop here to take a slide out of its folder`,
       count: 0,
       slides: [],
     });
@@ -278,8 +266,8 @@ export function SlidesTab({
   const noMatch = !loading && !noSlides && filtering && groups.length === 0;
   const isOpen = (group: Group, index: number) => {
     if (filtering) return true;
-    if (shut[group.key] === undefined) return index === 0 || group.key === "loose";
-    return !shut[group.key];
+    if (shut[groupKey(group)] === undefined) return index === 0 || group.folder === null;
+    return !shut[groupKey(group)];
   };
   return (
     <>
@@ -290,8 +278,8 @@ export function SlidesTab({
             className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-fg-faint"
           />
           <Input
-            aria-label={t`Filter by slide, file or case`}
-            placeholder={t`Filter by slide, file or case`}
+            aria-label={t`Filter by slide, file or folder`}
+            placeholder={t`Filter by slide, file or folder`}
             value={filters.query}
             onChange={(event) => setFilters({ ...filters, query: event.target.value })}
             className="h-7 pl-8 text-caption"
@@ -430,17 +418,17 @@ export function SlidesTab({
             {(loading ? [] : groups).map((group, index) => {
               const expanded = isOpen(group, index);
               return (
-                <Fragment key={group.key}>
-                  <CaseDropRow
+                <Fragment key={groupKey(group)}>
+                  <FolderDropRow
                     data-testid="case-group"
-                    data-group={group.key}
+                    data-group={group.folder?.name ?? ""}
                     data-drop={dragged === undefined ? undefined : takes(group) ? "ready" : "off"}
                     className="cursor-pointer"
-                    onClick={() => setShut({ ...shut, [group.key]: expanded })}
+                    onClick={() => setShut({ ...shut, [groupKey(group)]: expanded })}
                     accepts={() => takes(group)}
-                    onEnter={() => setOver(group.key)}
+                    onEnter={() => setOver(groupKey(group))}
                     onLeave={() =>
-                      setOver((current) => (current === group.key ? undefined : current))
+                      setOver((current) => (current === groupKey(group) ? undefined : current))
                     }
                     onDropSlide={() => dropOn(group)}
                   >
@@ -451,7 +439,8 @@ export function SlidesTab({
                         dragged !== undefined &&
                           takes(group) &&
                           "outline-1 -outline-offset-1 outline-dashed outline-line-strong",
-                        over === group.key && "bg-surf-hl outline-2 outline-solid outline-accent",
+                        over === groupKey(group) &&
+                          "bg-surf-hl outline-2 outline-solid outline-accent",
                       )}
                     >
                       <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-fg-dim">
@@ -464,18 +453,17 @@ export function SlidesTab({
                           <b className="font-semibold text-fg">{group.label}</b>
                         </button>
                         <span>{group.sub}</span>
-                        {owner && group.key !== "loose" && caseIdOf(group.key) ? (
+                        {owner && group.folder !== null ? (
                           <span className="ml-auto flex gap-1">
                             <Button
                               size="xs"
                               variant="ghost"
                               onClick={(event) => {
                                 event.stopPropagation();
-                                const id = caseIdOf(group.key);
-                                if (id) {
+                                if (group.folder !== null) {
                                   void navigate({
-                                    to: "/projects/$projectId/cases/$caseId/upload",
-                                    params: { projectId: project.id, caseId: id },
+                                    to: "/projects/$projectId/folders/$folderId/upload",
+                                    params: { projectId: project.id, folderId: group.folder.id },
                                   });
                                 }
                               }}
@@ -487,8 +475,7 @@ export function SlidesTab({
                               variant="ghost"
                               onClick={(event) => {
                                 event.stopPropagation();
-                                const id = caseIdOf(group.key);
-                                if (id) setEditing({ id, label: group.key });
+                                if (group.folder !== null) setEditing(group.folder);
                               }}
                             >
                               <Trans>Edit slides</Trans>
@@ -497,9 +484,9 @@ export function SlidesTab({
                         ) : null}
                       </span>
                     </TableCell>
-                  </CaseDropRow>
-                  {expanded && group.slides.length === 0 && !noSlides && group.key !== "loose" ? (
-                    <CaseSlidesEmpty caseLabel={group.key} />
+                  </FolderDropRow>
+                  {expanded && group.slides.length === 0 && !noSlides && group.folder !== null ? (
+                    <FolderSlidesEmpty folderName={group.folder.name} />
                   ) : null}
                   {expanded
                     ? group.slides.map((slide) => (
@@ -531,15 +518,15 @@ export function SlidesTab({
           projectId={project.id}
           slideId={moving.id}
           slideTitle={slideTitle(moving)}
-          caseLabel={moving.case_label}
+          folder={moving.folder}
           toast={toast}
           onClose={() => setMoving(undefined)}
         />
       ) : null}
       {editing ? (
-        <CaseSlidesEditor
-          caseId={editing.id}
-          caseLabel={editing.label}
+        <FolderSlidesEditor
+          projectId={project.id}
+          folderId={editing.id}
           onClose={() => setEditing(undefined)}
         />
       ) : null}
@@ -547,7 +534,7 @@ export function SlidesTab({
   );
 }
 
-function CaseDropRow({
+function FolderDropRow({
   accepts,
   onEnter,
   onLeave,
@@ -758,7 +745,7 @@ function SlideRow({
                   onMove();
                 }}
               >
-                {moveTitle(slide.case_label !== null)}
+                {moveTitle(slide.folder !== null)}
               </Button>
             ) : null}
             <Button

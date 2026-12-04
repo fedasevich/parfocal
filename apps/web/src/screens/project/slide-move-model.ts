@@ -1,45 +1,46 @@
 export const reasonMin = 10;
 export const reasonMax = 500;
 
-export const looseTarget = "loose";
+export const outsideTarget = "outside";
 
 export const slideDragType = "application/x-parfocal-slide";
 
-export type CaseChoice = { id: string; label: string };
+export type FolderChoice = { id: string; name: string };
 
 export type MovedSlide = {
   id: string;
   title: string;
-  fromCaseId: string | null;
-  fromLabel: string | null;
+  fromFolderId: string | null;
+  fromName: string | null;
 };
 
-export const moveTitle = (filed: boolean) => (filed ? "Move to another case" : "File into a case");
+export const moveTitle = (filed: boolean) =>
+  filed ? "Move to another folder" : "File into a folder";
 
-export const targetChoices = (cases: CaseChoice[], currentLabel: string | null) =>
-  cases.filter((item) => item.label !== currentLabel);
+export const targetChoices = (folders: FolderChoice[], currentId: string | null) =>
+  folders.filter((item) => item.id !== currentId);
 
-export const caseIdOfTarget = (target: string): string | null =>
-  target === looseTarget ? null : target;
+export const folderIdOfTarget = (target: string): string | null =>
+  target === outsideTarget ? null : target;
 
-export const moveErrors = (caseId: string, reason: string): string[] => {
+export const moveErrors = (folderId: string, reason: string): string[] => {
   const errors: string[] = [];
-  if (caseId === "") errors.push("Pick the case.");
+  if (folderId === "") errors.push("Pick the folder.");
   const length = reason.trim().length;
   if (length < reasonMin) errors.push(`Give a reason of at least ${reasonMin} characters.`);
   if (length > reasonMax) errors.push(`Keep the reason within ${reasonMax} characters.`);
   return errors;
 };
 
-export const canDrop = (slideCaseLabel: string | null, targetLabel: string | null) =>
-  slideCaseLabel !== targetLabel;
+export const canDrop = (slideFolderId: string | null, targetFolderId: string | null) =>
+  slideFolderId !== targetFolderId;
 
-export const dragReason = (targetLabel: string | null) =>
-  targetLabel === null
-    ? "Dragged to the loose slides on the Slides tab"
-    : `Dragged to case ${targetLabel} on the Slides tab`;
+export const dragReason = (targetName: string | null) =>
+  targetName === null
+    ? "Dragged out of its folder on the Slides tab"
+    : `Dragged to folder ${targetName} on the Slides tab`;
 
-export const undoReason = (fromLabel: string | null) =>
-  fromLabel === null
-    ? "Undid a move, back to the loose slides"
-    : `Undid a move, back to case ${fromLabel}`;
+export const undoReason = (fromName: string | null) =>
+  fromName === null
+    ? "Undid a move, back outside any folder"
+    : `Undid a move, back to folder ${fromName}`;

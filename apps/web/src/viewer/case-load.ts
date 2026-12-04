@@ -1,5 +1,5 @@
 import type {
-  CaseDetail,
+  FolderDetail,
   Project,
   ResultSet,
   ReviewDecision,
@@ -12,7 +12,7 @@ export type CaseLoadInput = {
   readonly project: Pick<Project, "id" | "code" | "name">;
   readonly slideId: string;
   readonly slides: readonly SlideRow[];
-  readonly caseDetail: CaseDetail | undefined;
+  readonly caseDetail: FolderDetail | undefined;
   readonly resultSets: readonly ResultSet[];
   readonly task: ReviewTaskDetail | undefined;
   readonly decisions: readonly ReviewDecision[];

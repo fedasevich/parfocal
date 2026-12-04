@@ -1,5 +1,5 @@
 export type DeleteCounts = {
-  cases: number;
+  folders: number;
   slides: number;
   resultSets: number;
   tasks: number;
@@ -9,7 +9,7 @@ const plural = (count: number, one: string, many: string) => `${count} ${count =
 
 export const whatGoes = (counts: DeleteCounts): string[] =>
   [
-    counts.cases > 0 ? plural(counts.cases, "case", "cases") : null,
+    counts.folders > 0 ? plural(counts.folders, "folder", "folders") : null,
     counts.slides > 0 ? plural(counts.slides, "slide", "slides") : null,
     counts.resultSets > 0 ? plural(counts.resultSets, "result set", "result sets") : null,
     counts.tasks > 0 ? plural(counts.tasks, "review task", "review tasks") : null,

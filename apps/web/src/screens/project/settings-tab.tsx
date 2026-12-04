@@ -335,7 +335,7 @@ export function SettingsTab({
         <ProjectDeleteDialog
           project={project}
           counts={{
-            cases: overview?.cases ?? 0,
+            folders: overview?.folders ?? 0,
             slides: overview?.slides ?? 0,
             resultSets: overview?.result_sets ?? 0,
             tasks: tasks.length,

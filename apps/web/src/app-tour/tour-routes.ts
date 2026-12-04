@@ -1,6 +1,6 @@
 import {
   getReviewTask,
-  listCases,
+  listFolders,
   listMyAdjudications,
   listMyJobs,
   listMyReviewTasks,
@@ -19,7 +19,7 @@ type Task = Named & { projectId: string };
 export type ResolvedRoute = { route: string | null; exact: boolean };
 
 const placeholder =
-  /\{(project|task|task_project|task_slide|slide|case|case_project|adj_task|job|job_project|notification)(?::([^}|]*))?(?:\|([^}]+))?\}/g;
+  /\{(project|task|task_project|task_slide|slide|folder|folder_project|adj_task|job|job_project|notification)(?::([^}|]*))?(?:\|([^}]+))?\}/g;
 
 export const byName = <T extends Named>(items: readonly T[], name: string): T | undefined =>
   items.find((item) => item.name === name) ?? items[0];
@@ -76,13 +76,19 @@ async function slideOf(projectName: string, label: string): Promise<Hit | undefi
     : { value: slide.id, exact: found !== undefined && project.name === projectName };
 }
 
-async function caseHit(kind: string, label: string): Promise<Hit | undefined> {
-  const response = await listCases();
-  if (response.status !== 200) return undefined;
-  const found = response.data.find((item) => item.label === label);
-  const chosen = found ?? response.data[0];
+async function folderHit(kind: string, name: string): Promise<Hit | undefined> {
+  const found: { id: string; projectId: string; name: string }[] = [];
+  for (const project of await projects()) {
+    const response = await listFolders(project.id);
+    if (response.status !== 200) continue;
+    found.push(
+      ...response.data.map((item) => ({ id: item.id, projectId: project.id, name: item.name })),
+    );
+  }
+  const match = found.find((item) => item.name === name);
+  const chosen = match ?? found[0];
   if (chosen === undefined) return undefined;
-  return { value: kind === "case" ? chosen.id : chosen.project_id, exact: found !== undefined };
+  return { value: kind === "folder" ? chosen.id : chosen.projectId, exact: match !== undefined };
 }
 
 async function taskHit(kind: string, name: string, position: number): Promise<Hit | undefined> {
@@ -107,7 +113,7 @@ async function placeholderHit(kind: string, name: string, extra: string): Promis
     return project === undefined ? undefined : { value: project.id, exact: project.name === name };
   }
   if (kind === "slide") return slideOf(name, extra);
-  if (kind === "case" || kind === "case_project") return caseHit(kind, name);
+  if (kind === "folder" || kind === "folder_project") return folderHit(kind, name);
   if (kind === "adj_task") {
     const response = await listMyAdjudications();
     return exactly(response.status === 200 ? response.data[0]?.task_id : undefined);

@@ -8,7 +8,7 @@ const submitted = async (page: Page) =>
   >;
 
 test("New project asks for a name before it creates", async ({ page }) => {
-  await page.goto(story("components-new-project-and-case--new-project"));
+  await page.goto(story("components-new-project-and-folder--new-project"));
   await page.getByRole("button", { name: "Create and upload" }).click();
   await expect(page.getByText("Give the project a name.")).toBeVisible();
   await expect(page.getByTestId("submitted")).toHaveText("nothing submitted");
@@ -17,7 +17,7 @@ test("New project asks for a name before it creates", async ({ page }) => {
 test("New project starts with the staging template and its classes and asks nothing about privacy", async ({
   page,
 }) => {
-  await page.goto(story("components-new-project-and-case--new-project"));
+  await page.goto(story("components-new-project-and-folder--new-project"));
   await expect(page.getByRole("radiogroup", { name: "Privacy" })).toHaveCount(0);
   await expect(page.getByRole("radio", { name: /^Clinical/ })).toHaveCount(0);
   await expect(page.getByRole("radio", { name: /^Sentinel node staging/ })).toBeChecked();
@@ -32,7 +32,7 @@ test("New project starts with the staging template and its classes and asks noth
 });
 
 test("New project with the cell review template and a picked class list", async ({ page }) => {
-  await page.goto(story("components-new-project-and-case--new-project"));
+  await page.goto(story("components-new-project-and-folder--new-project"));
   await page.getByRole("textbox").fill("Lymph nodes 2027");
   await page.getByRole("radio", { name: /^Cell review/ }).click();
   await expect(page.getByRole("radio", { name: /^PanNuke/ })).toBeChecked();
@@ -48,16 +48,13 @@ test("New project with the cell review template and a picked class list", async 
   });
 });
 
-test("New case asks only for the case ID", async ({ page }) => {
-  await page.goto(story("components-new-project-and-case--new-case-deidentified"));
-  await expect(page.getByTestId("case-patient")).toHaveCount(0);
-  await expect(page.getByLabel("Birth number")).toHaveCount(0);
-  await expect(page.getByLabel("Specimen")).toHaveCount(0);
-  await expect(page.getByLabel("Requested by")).toHaveCount(0);
+test("New folder asks only for a name", async ({ page }) => {
+  await page.goto(story("components-new-project-and-folder--new-folder"));
+  await expect(page.getByRole("dialog", { name: "New folder" })).toBeVisible();
   await expect(page.getByRole("textbox")).toHaveCount(1);
-  await page.getByRole("button", { name: "Create case" }).click();
-  await expect(page.getByText("Give the case an ID.")).toBeVisible();
-  await page.getByLabel("Case ID").fill("S26-04830");
-  await page.getByRole("button", { name: "Create case" }).click();
-  expect(await submitted(page)).toEqual({ label: "S26-04830" });
+  await page.getByRole("button", { name: "Create folder" }).click();
+  await expect(page.getByText("Give the folder a name.")).toBeVisible();
+  await page.getByLabel("Name").fill("Batch 7");
+  await page.getByRole("button", { name: "Create folder" }).click();
+  expect(await submitted(page)).toEqual({ name: "Batch 7" });
 });
