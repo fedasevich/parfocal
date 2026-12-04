@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-04
 
+- ADAPT-021 Owner 2026-12-04: "run several tasks in paralel if they are independent enough". The lead runs agy tasks in parallel when their files do not overlap, with heavy checks behind one lock.
 - ADAPT-023 Owner 2026-12-04: "continue with tasks we have left until they all finished". The lead works through the remaining ADAPT tasks in dependency order with agy on Gemini 4 Neon, one at a time, merging and deploying each. Any migration that drops data is still asked first.
 
 ## 2026-12-03
