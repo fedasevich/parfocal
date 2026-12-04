@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-04
 
+- ADAPT-025 The cases table is now folders in the database and the Python code, with revision 0173. A folder name is unique among live folders only, and the API contract is unchanged.
 - PROTO-223 Checked on the deployed v0.103.0 in RT-12 (Showcase case review): Context zooms out and Fit brings the first framing back. Tight equals Fit on a small object, because both already sit at the 40x limit.
 - ADAPT-024 Deployed v0.103.0 with revision 0172 on 2026-12-04 under the owner's yes for the planned drops. It dropped 6 specimens, 6 blocks and the case link of 3 notifications, all seeded. All 6 seeded projects open with no failed request. Deploy cost TODO.
 - PROTO-223 The Zoom around the object setting now sets the fallback framing in the guided review the app uses. Built by agy on Gemini 4 Neon. The deployed check is left.

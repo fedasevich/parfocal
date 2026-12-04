@@ -6372,7 +6372,7 @@ Since [ADR 0450](adr/0450-cases-become-plain-folders-and-everything-clinical-is-
   Depends on ADAPT-022 (the privacy mode is removed), ADAPT-023 (case details leave the screens).
   Size: M.
 
-- [ ] ADAPT-025 · The `cases` table becomes `folders` in the database and the Python code
+- [x] ADAPT-025 · The `cases` table becomes `folders` in the database and the Python code
   A rename with no change to the API contract, so the web app is untouched. One revision renames `cases` to `folders`, `label` and `label_lower` to `name` and `name_lower`, `slides.case_id` and `uploads.case_id` to `folder_id`, and the keys, indexes, checks and the policy that carry the old name, and makes the name unique only among live folders. It joins the approved list. In Python, rename the table object, `case_column`, `case_timestamps`, every query in the modules that join it, the helpers `make_case` and `seed_case` in the tests, and the modules themselves (`cases.py`, `case_creation.py`, `case_sorting.py`, `showcase_case.py`, `case_support.py`) to folder names. JSON field names, operation IDs, error codes and audit action names keep the word case until the tasks that change the contract. `security_alerts.py` maps the audit target `case` to the `folders` table. The `ALTER POLICY ... ON cases` in `test_migrations.py` points at the new table.
   Done when `test_migrations.py` passes up, down and up with `policies_at_head.json` rewritten, the generated OpenAPI file is byte for byte the one before the task, the whole API, ingest and deploy suites pass, and the data map is regenerated.
   Depends on ADAPT-024 (a case is only a name and its slides).
