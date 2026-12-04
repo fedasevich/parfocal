@@ -362,6 +362,7 @@ def test_history_and_shapes_cannot_be_erased_by_the_app(api: ApiAs, database: st
             query(url, statement)
 
 
+@pytest.mark.budget
 def test_ten_thousand_shapes_are_accepted_in_one_request_within_budget(
     api: ApiAs, database: str
 ) -> None:

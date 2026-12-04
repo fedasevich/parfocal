@@ -291,6 +291,7 @@ def import_once(
     return run
 
 
+@pytest.mark.budget
 def test_a_10k_cell_import_through_the_real_worker_stays_within_budget(
     api: ApiAs, database: str, lab: Lab, tmp_path: Path
 ) -> None:

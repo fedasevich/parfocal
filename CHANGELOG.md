@@ -2,12 +2,25 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.104.0 (2026-12-04)
+
+### Features
+
+- ADAPT-025: Rename the cases table to folders with revision 0173
+- ADAPT-025: Use the folder names in queries, seeds and tests, and regenerate the data map
+- ADAPT-025: Seed the folders table in the isolation suite
+
+### Docs
+
+- PROTO-223: Log the v0.103.0 deploy and the zoom check
+- ADAPT-025: Log after merge
+
 ## v0.103.0 (2026-12-04)
 
 ### Features
 
-- PROTO-223: Wire Zoom around the object framing into guided review
 - ADAPT-024: Make a case only a name and its slides in the API
+- PROTO-223: Wire Zoom around the object framing into guided review
 
 ### Docs
 

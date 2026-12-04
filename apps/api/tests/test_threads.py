@@ -304,7 +304,6 @@ def test_replies_notify_followers_who_may_see_them(api: ApiAs, database: str) ->
         "object_id": None,
         "job_id": None,
         "thread_id": thread["id"],
-        "case_id": None,
         "delivery_id": None,
         "source_id": None,
         "resolved_from": None,
