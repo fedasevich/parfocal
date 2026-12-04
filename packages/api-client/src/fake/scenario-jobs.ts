@@ -136,6 +136,10 @@ export type RunSlideSeed = {
   at: number;
   state: "waiting" | "running" | "paused" | "done";
   units: RunUnits[];
+  gpuSeconds?: number;
+  costDollars?: number;
+  keptCells?: number;
+  droppedCells?: number;
 };
 
 export type RunBatchSeed = {
@@ -174,7 +178,13 @@ export const pausedRun = {
 export const finishedRunId = uuid(8, 3);
 
 const lnSlides = [
-  { label: "LN-0141", id: slideByIndex(13).id, area: 61, cells: 21408 },
+  {
+    label: "LN-0141",
+    id: slideByIndex(13).id,
+    area: 61,
+    cells: 21408,
+    counted: { gpuSeconds: 258.8, costDollars: 0.0668, keptCells: 21647, droppedCells: 9312 },
+  },
   { label: "LN-0142", id: uuid(81, 2), area: 44, cells: 15330 },
   { label: "LN-0143", id: uuid(81, 3), area: 52, cells: 18902 },
   { label: "LN-0147", id: uuid(81, 7), area: 39, cells: 12775 },
@@ -221,6 +231,7 @@ export const runBatches: RunBatchSeed[] = [
       file: `${slide.label}.svs`,
       at: runSteps.length,
       state: "done" as const,
+      ...slide.counted,
       units: [
         [0, null],
         [9, 9],

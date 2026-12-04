@@ -636,6 +636,16 @@ msgstr "{0} cells"
 msgid "{0} cells came back without a <0>geometry</0>"
 msgstr "{0} cells came back without a <0>geometry</0>"
 
+#. placeholder {0}: count(numbers.dropped)
+#: src/screens/jobs/job-window-screen.tsx
+msgid "{0} cells dropped because their centre lies outside it"
+msgstr "{0} cells dropped because their centre lies outside it"
+
+#. placeholder {0}: count(numbers.kept)
+#: src/screens/jobs/job-window-screen.tsx
+msgid "{0} cells kept inside the area"
+msgstr "{0} cells kept inside the area"
+
 #. placeholder {0}: openCells.length
 #: src/screens/viewer/full-viewer.tsx
 msgid "{0} cells marked agree"
@@ -645,6 +655,11 @@ msgstr "{0} cells marked agree"
 #: src/screens/new-task/reviewers-step.tsx
 msgid "{0} cells per slide on average"
 msgstr "{0} cells per slide on average"
+
+#. placeholder {0}: count(numbers.stored)
+#: src/screens/jobs/job-window-screen.tsx
+msgid "{0} cells stored in the result"
+msgstr "{0} cells stored in the result"
 
 #. placeholder {0}: number(totals.checked)
 #. placeholder {1}: number(totals.sure)
@@ -2197,6 +2212,15 @@ msgstr "{running} in progress"
 #: ../../packages/ui/src/components/jobs.tsx
 msgid "{running} running, {percent}%"
 msgstr "{running} running, {percent}%"
+
+#: src/screens/jobs/job-window-screen.tsx
+msgid "{seconds} GPU seconds"
+msgstr "{seconds} GPU seconds"
+
+#. placeholder {0}: dollars(numbers.dollars)
+#: src/screens/jobs/job-window-screen.tsx
+msgid "{seconds} GPU seconds, {0}"
+msgstr "{seconds} GPU seconds, {0}"
 
 #: src/gpu/gpu-wait-notice.tsx
 msgid "{seconds} s"
@@ -11341,6 +11365,14 @@ msgstr "No final layer is built yet."
 msgid "No GPU answered Best in 90 seconds, Good outlined this view. Click again to ask Best again"
 msgstr "No GPU answered Best in 90 seconds, Good outlined this view. Click again to ask Best again"
 
+#: src/screens/jobs/job-window-screen.tsx
+msgid "No GPU time counted yet"
+msgstr "No GPU time counted yet"
+
+#: src/screens/jobs/job-window-screen.tsx
+msgid "No GPU time was recorded for this run, so its cost is not known"
+msgstr "No GPU time was recorded for this run, so its cost is not known"
+
 #. placeholder {0}: cell.object
 #: src/viewer/stage-objects-panel.tsx
 msgid "No image of cell {0}"
@@ -18811,6 +18843,10 @@ msgstr "The solid blue outline is yours. Theirs is deleted."
 msgid "The source is not answering, so the slide cannot be copied now."
 msgstr "The source is not answering, so the slide cannot be copied now."
 
+#: src/screens/jobs/job-window-screen.tsx
+msgid "The stored count is lower than the kept count because a cell seen in two overlapping tiles is stored once."
+msgstr "The stored count is lower than the kept count because a cell seen in two overlapping tiles is stored once."
+
 #: src/annotations/task-export.ts
 msgid "The stored version no longer matches its checksum, so it was not sent."
 msgstr "The stored version no longer matches its checksum, so it was not sent."
@@ -20762,6 +20798,10 @@ msgstr "What the experts do"
 #: src/screens/new-task/how-step.tsx
 msgid "What the layers show"
 msgstr "What the layers show"
+
+#: src/screens/jobs/job-window-screen.tsx
+msgid "What the run kept and what it cost"
+msgstr "What the run kept and what it cost"
 
 #: src/screens/annotate-task/new-annotate-task.tsx
 #: src/screens/new-task/check-step.tsx

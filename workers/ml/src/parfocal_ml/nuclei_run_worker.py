@@ -5,7 +5,7 @@ import tempfile
 import time
 import uuid
 from collections.abc import Awaitable, Callable, Mapping, Sequence
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
@@ -58,6 +58,7 @@ from parfocal_ml.whole_slide import (
     TISSUE_CELL,
     Detector,
     StepProgress,
+    Tile,
     Window,
     plan_tiles,
     run_tiles,
@@ -74,6 +75,8 @@ WEIGHTS_FAMILY = "pathosam-vit-b-ais"
 WEIGHTS_VERSION = "v1.2"
 WEIGHTS_FILES = (GRAPHS.encoder, GRAPHS.ais_decoder_full)
 INSTANSEG_FAMILY = "instanseg-brightfield-nuclei"
+
+GPU_REPORT_SECONDS = 20.0
 
 type SlideOpener = Callable[[uuid.UUID, uuid.UUID, str | None], Awaitable[SlideImage]]
 ORIGINAL_KEY = text("SELECT original_key FROM slides WHERE id = :slide_id")
@@ -158,6 +161,32 @@ async def run_of(step: StepRun, slide_id: uuid.UUID) -> tuple[RunSettings, str |
     return settings_of(row), None if original is None else folder_of(str(original))
 
 
+@dataclass
+class MeteredProgress:
+    inner: StepProgress
+    gpu: str | None
+    reported_until: float = field(default_factory=time.perf_counter)
+
+    async def done(self) -> frozenset[int]:
+        return await self.inner.done()
+
+    async def total(self, count: int) -> None:
+        await self.inner.total(count)
+
+    async def mark(self, tile: Tile, objects: int, typed: int) -> None:
+        await self.inner.mark(tile, objects, typed)
+        if time.perf_counter() - self.reported_until >= GPU_REPORT_SECONDS:
+            await self.report()
+
+    async def should_stop(self) -> bool:
+        return await self.inner.should_stop()
+
+    async def report(self) -> None:
+        now = time.perf_counter()
+        await report_gpu_seconds(self.inner.step, now - self.reported_until, self.gpu)
+        self.reported_until = now
+
+
 def cell_detector(
     settings: RunSettings,
     reader: ScaledReader,
@@ -213,11 +242,11 @@ def nuclei_running(
         detector = TypingDetector(found if kept is None else kept, image, typing)
         prefix = run_prefix(step.tenant_id, slide_id, step.job_id)
         started = time.perf_counter()
-        progress = StepProgress(step, typing=typing is not None)
+        progress = MeteredProgress(StepProgress(step, typing=typing is not None), gpu, started)
         ran = await run_tiles(plan, plan.tiles, detector, store, prefix, progress)
         seconds = time.perf_counter() - started
         if ran:
-            await report_gpu_seconds(step, seconds, gpu)
+            await progress.report()
         found = {"tiles": len(plan.tiles), "ran": ran, "seconds": round(seconds, 1)}
         if kept is not None:
             found = {**found, "kept_cells": kept.kept, "dropped_cells": kept.dropped}

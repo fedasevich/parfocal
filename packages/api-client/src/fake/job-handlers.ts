@@ -115,7 +115,8 @@ export function toModelRun(batch: RunBatchSeed, slide: RunSlideSeed): ModelRun {
     attempts: 1,
     created_at: batch.createdAt,
     finished_at: slide.state === "done" ? batch.finishedAt : null,
-    gpu_seconds: 0,
+    gpu_seconds: slide.gpuSeconds ?? 0,
+    cost_dollars: slide.costDollars ?? null,
     stages: runSteps.map((name, index) => {
       const units = slide.units[index];
       const stage = stageStatus(slide, index);
@@ -127,6 +128,9 @@ export function toModelRun(batch: RunBatchSeed, slide: RunSlideSeed): ModelRun {
         units_total: units?.[1] ?? null,
         started_at: stage === "pending" ? null : batch.createdAt,
         finished_at: stage === "done" ? (batch.finishedAt ?? batch.createdAt) : null,
+        ...(name === "Model running" && slide.keptCells !== undefined
+          ? { kept_cells: slide.keptCells, dropped_cells: slide.droppedCells ?? 0 }
+          : {}),
         ...(name === "Objects placed" && stage === "done" ? { objects: units?.[0] ?? 0 } : {}),
       };
     }),

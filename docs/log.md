@@ -4,6 +4,10 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-04
 
+- ADAPT-033 Deployed v0.108.0 and v0.109.0, then reset and reseeded the live app (no study sessions, links or real work existed). All 6 projects open, and the deployed walkthrough passes 159 of 159 steps, the new Folders chapter included. Deploy and reset cost: TODO.
+- PROTO-225 A finished cell run shows its kept, dropped and stored cells, GPU seconds and cost, and Auto region follows the chosen quality. The deployed area run on test_065 follows.
+- TEST-052 The annotation read budget during bulk inserts (250 ms at p95) had never been measured on CI, because the test skips itself when the runner's load is above its cores. Alone on a hosted runner it took 268, 294 and 386 ms, and this Mac holds 126 to 146 ms. The limit stays, and the test is back in the parallel run. TODO: measure it on the deployed API.
+- ADAPT-033 The showcase and study seeds, the tour, help, flow map, study tasks and walkthrough use folders. Study task IDs and earlier round records are unchanged. The deployed walkthrough chapter follows after the reseed.
 - ADAPT-028 Deployed v0.107.0 with ADAPT-027 (rename and delete a folder) and ADAPT-028 (uploads sort into folders). On the live app a folder was created, renamed and deleted again, with no failed request. Deploy cost: TODO.
 - ADAPT-028 Uploads, imports, the webhook and watched sources sort into folders by one rule: the nearest folder below the dropped root names the folder, and other files land in the project.
 - ADAPT-027 Project owners rename and delete a folder from its row, and edit the label and stain of a slide outside a folder. Deleting moves the slides and any running upload into the project.

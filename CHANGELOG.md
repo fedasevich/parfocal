@@ -2,6 +2,49 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.109.0 (2026-12-04)
+
+### Features
+
+- PROTO-225: Return kept cells and cost of a run and count GPU seconds during the model stage
+- PROTO-225: Show kept cells, dropped cells and cost in the finished job dialog
+
+### Fixes
+
+- PROTO-225: Auto region reads the chosen quality
+- PROTO-225: Use the body text size in the run numbers
+
+### Refactoring
+
+- PROTO-225: Move the run cost rule next to the GPU rate
+
+### Docs
+
+- TEST-052: Log the read budget numbers from CI
+- PROTO-225: Log after merge
+
+### Tests
+
+- ADAPT-030: The thread target names the folder, and the read budget skips on busy runners again
+
+## v0.108.0 (2026-12-04)
+
+### Features
+
+- ADAPT-033: The showcase seed makes plain folders and slide labels
+- ADAPT-033: The study seed, tasks and protocol use folders
+- ADAPT-033: The walkthrough chapters and load test use folders
+- ADAPT-033: The tour, help and flow map use folders
+
+### Fixes
+
+- ADAPT-033: Shorten the add scans task of the study
+
+### Docs
+
+- ADAPT-028: Log the v0.107.0 deploy
+- ADAPT-033: Log after merge
+
 ## v0.107.0 (2026-12-04)
 
 ### Features

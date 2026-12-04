@@ -2125,6 +2125,10 @@ export const getStartModelRunsResponseMock = (): ModelRun[] =>
       null,
     ]),
     gpu_seconds: faker.number.float({ min: 0, fractionDigits: 2 }),
+    cost_dollars: faker.helpers.arrayElement([
+      faker.number.float({ min: 0, fractionDigits: 2 }),
+      null,
+    ]),
     stages: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
       () => ({
         name: faker.string.alpha({ length: { min: 10, max: 20 } }),
@@ -2150,6 +2154,8 @@ export const getStartModelRunsResponseMock = (): ModelRun[] =>
           faker.string.alpha({ length: { min: 10, max: 20 } }),
           null,
         ]),
+        kept_cells: faker.helpers.arrayElement([faker.number.int(), null]),
+        dropped_cells: faker.helpers.arrayElement([faker.number.int(), null]),
       }),
     ),
     actions: faker.helpers.arrayElements(Object.values(JobControl)),
@@ -2284,6 +2290,10 @@ export const getListModelRunsResponseMock = (): ModelRun[] =>
       null,
     ]),
     gpu_seconds: faker.number.float({ min: 0, fractionDigits: 2 }),
+    cost_dollars: faker.helpers.arrayElement([
+      faker.number.float({ min: 0, fractionDigits: 2 }),
+      null,
+    ]),
     stages: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
       () => ({
         name: faker.string.alpha({ length: { min: 10, max: 20 } }),
@@ -2309,6 +2319,8 @@ export const getListModelRunsResponseMock = (): ModelRun[] =>
           faker.string.alpha({ length: { min: 10, max: 20 } }),
           null,
         ]),
+        kept_cells: faker.helpers.arrayElement([faker.number.int(), null]),
+        dropped_cells: faker.helpers.arrayElement([faker.number.int(), null]),
       }),
     ),
     actions: faker.helpers.arrayElements(Object.values(JobControl)),
@@ -2441,6 +2453,10 @@ export const getGetModelRunResponseMock = (
     null,
   ]),
   gpu_seconds: faker.number.float({ min: 0, fractionDigits: 2 }),
+  cost_dollars: faker.helpers.arrayElement([
+    faker.number.float({ min: 0, fractionDigits: 2 }),
+    null,
+  ]),
   stages: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
     () => ({
       name: faker.string.alpha({ length: { min: 10, max: 20 } }),
@@ -2466,6 +2482,8 @@ export const getGetModelRunResponseMock = (
         faker.string.alpha({ length: { min: 10, max: 20 } }),
         null,
       ]),
+      kept_cells: faker.helpers.arrayElement([faker.number.int(), null]),
+      dropped_cells: faker.helpers.arrayElement([faker.number.int(), null]),
     }),
   ),
   actions: faker.helpers.arrayElements(Object.values(JobControl)),
@@ -2599,6 +2617,10 @@ export const getCancelModelRunResponseMock = (
     null,
   ]),
   gpu_seconds: faker.number.float({ min: 0, fractionDigits: 2 }),
+  cost_dollars: faker.helpers.arrayElement([
+    faker.number.float({ min: 0, fractionDigits: 2 }),
+    null,
+  ]),
   stages: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
     () => ({
       name: faker.string.alpha({ length: { min: 10, max: 20 } }),
@@ -2624,6 +2646,8 @@ export const getCancelModelRunResponseMock = (
         faker.string.alpha({ length: { min: 10, max: 20 } }),
         null,
       ]),
+      kept_cells: faker.helpers.arrayElement([faker.number.int(), null]),
+      dropped_cells: faker.helpers.arrayElement([faker.number.int(), null]),
     }),
   ),
   actions: faker.helpers.arrayElements(Object.values(JobControl)),
@@ -2757,6 +2781,10 @@ export const getResumeModelRunResponseMock = (
     null,
   ]),
   gpu_seconds: faker.number.float({ min: 0, fractionDigits: 2 }),
+  cost_dollars: faker.helpers.arrayElement([
+    faker.number.float({ min: 0, fractionDigits: 2 }),
+    null,
+  ]),
   stages: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
     () => ({
       name: faker.string.alpha({ length: { min: 10, max: 20 } }),
@@ -2782,6 +2810,8 @@ export const getResumeModelRunResponseMock = (
         faker.string.alpha({ length: { min: 10, max: 20 } }),
         null,
       ]),
+      kept_cells: faker.helpers.arrayElement([faker.number.int(), null]),
+      dropped_cells: faker.helpers.arrayElement([faker.number.int(), null]),
     }),
   ),
   actions: faker.helpers.arrayElements(Object.values(JobControl)),
@@ -2915,6 +2945,10 @@ export const getRetryModelRunResponseMock = (
     null,
   ]),
   gpu_seconds: faker.number.float({ min: 0, fractionDigits: 2 }),
+  cost_dollars: faker.helpers.arrayElement([
+    faker.number.float({ min: 0, fractionDigits: 2 }),
+    null,
+  ]),
   stages: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
     () => ({
       name: faker.string.alpha({ length: { min: 10, max: 20 } }),
@@ -2940,6 +2974,8 @@ export const getRetryModelRunResponseMock = (
         faker.string.alpha({ length: { min: 10, max: 20 } }),
         null,
       ]),
+      kept_cells: faker.helpers.arrayElement([faker.number.int(), null]),
+      dropped_cells: faker.helpers.arrayElement([faker.number.int(), null]),
     }),
   ),
   actions: faker.helpers.arrayElements(Object.values(JobControl)),
@@ -3073,6 +3109,10 @@ export const getMoveModelRunResponseMock = (
     null,
   ]),
   gpu_seconds: faker.number.float({ min: 0, fractionDigits: 2 }),
+  cost_dollars: faker.helpers.arrayElement([
+    faker.number.float({ min: 0, fractionDigits: 2 }),
+    null,
+  ]),
   stages: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
     () => ({
       name: faker.string.alpha({ length: { min: 10, max: 20 } }),
@@ -3098,6 +3138,8 @@ export const getMoveModelRunResponseMock = (
         faker.string.alpha({ length: { min: 10, max: 20 } }),
         null,
       ]),
+      kept_cells: faker.helpers.arrayElement([faker.number.int(), null]),
+      dropped_cells: faker.helpers.arrayElement([faker.number.int(), null]),
     }),
   ),
   actions: faker.helpers.arrayElements(Object.values(JobControl)),

@@ -15,6 +15,7 @@ import {
   knownMinutes,
   pausedRuns,
   runEstimate,
+  runNumbers,
   runSummary,
   slideMinutes,
   slidePercent,
@@ -511,4 +512,20 @@ test("a finished run names the GPU seconds its slides used and a failed slide sa
   assert.equal(gpuText([done, { ...done, gpu_seconds: 18.4 }]), "58.6 GPU seconds");
   assert.equal(gpuText([run("done", [])]), null);
   assert.equal(slideValueText(run("failed", [])), "Failed");
+});
+
+test("a run with kept cells and no GPU time reports its cells and zero seconds, and a bare run reports nothing", () => {
+  const stages = [
+    { ...stage("Model running", "done", 56, 56), kept_cells: 1949, dropped_cells: 35141 },
+    { ...stage("Objects placed", "done", 1710), objects: 1710 },
+  ];
+  const counted = { ...run("done", []), stages };
+  assert.deepEqual(runNumbers([counted]), {
+    kept: 1949,
+    dropped: 35141,
+    stored: 1710,
+    seconds: 0,
+    dollars: null,
+  });
+  assert.equal(runNumbers([run("done", [])]), null);
 });

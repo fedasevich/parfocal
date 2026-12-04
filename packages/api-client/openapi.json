@@ -69976,6 +69976,18 @@
             "minimum": 0.0,
             "title": "Gpu Seconds"
           },
+          "cost_dollars": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Dollars"
+          },
           "stages": {
             "items": {
               "$ref": "#/components/schemas/RunStage"
@@ -79067,6 +79079,28 @@
               }
             ],
             "title": "Untyped Reason"
+          },
+          "kept_cells": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kept Cells"
+          },
+          "dropped_cells": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dropped Cells"
           }
         },
         "type": "object",

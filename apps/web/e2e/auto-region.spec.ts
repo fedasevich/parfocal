@@ -37,6 +37,16 @@ test("U picks the auto region tool and the bar names it", async ({ page }) => {
   await expect(page.getByTestId("context-bar")).toContainText("Auto region");
 });
 
+test("an auto region drag under Good reads the good quality, not fast", async ({ page }) => {
+  const { centre } = await openAuto(page);
+  await expect(page.getByTestId("model-tier")).toHaveAttribute("data-tier", "good");
+  await expect(layer(page)).toHaveAttribute("data-quality", "good");
+  await dragRegion(page, centre);
+  await expect(proposals(page)).toBeVisible();
+  await expect(layer(page)).toHaveAttribute("data-running", "false");
+  await expect(layer(page)).toHaveAttribute("data-quality", "good");
+});
+
 test("a dragged region shows the found count and Accept saves every shape", async ({ page }) => {
   const { stage, centre } = await openAuto(page);
   await dragRegion(page, centre);

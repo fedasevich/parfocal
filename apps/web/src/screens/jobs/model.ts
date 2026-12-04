@@ -404,3 +404,33 @@ export function gpuText(runs: ModelRun[]): string | null {
   const seconds = runs.reduce((sum, run) => sum + run.gpu_seconds, 0);
   return seconds > 0 ? `${seconds.toFixed(1)} GPU seconds` : null;
 }
+
+export type RunNumbers = {
+  kept: number | null;
+  dropped: number | null;
+  stored: number | null;
+  seconds: number;
+  dollars: number | null;
+};
+
+const sumOf = (values: (number | null | undefined)[]) => {
+  const known = values.filter((value): value is number => value !== null && value !== undefined);
+  return known.length === 0 ? null : known.reduce((sum, value) => sum + value, 0);
+};
+
+const hasKeptCells = (run: ModelRun) =>
+  run.stages.some((stage) => (stage.kept_cells ?? null) !== null);
+
+export function runNumbers(runs: ModelRun[]): RunNumbers | null {
+  const stages = runs.flatMap((run) => run.stages);
+  const kept = sumOf(stages.map((stage) => stage.kept_cells));
+  const seconds = runs.reduce((sum, run) => sum + run.gpu_seconds, 0);
+  if (kept === null && seconds <= 0) return null;
+  return {
+    kept,
+    dropped: sumOf(stages.map((stage) => stage.dropped_cells)),
+    stored: kept === null ? null : sumOf(runs.filter(hasKeptCells).map(cellsOf)),
+    seconds,
+    dollars: sumOf(runs.map((run) => run.cost_dollars)),
+  };
+}

@@ -161,7 +161,7 @@ test("both bars pick a model from the dropdown and show what each model is", asy
   );
   await page.getByRole("option", { name: /^Good/ }).click();
   await expect(outlineModel(page)).toHaveAttribute("data-tier", "good");
-  await expect(page.getByTestId("auto-layer")).toHaveAttribute("data-quality", "fast");
+  await expect(page.getByTestId("auto-layer")).toHaveAttribute("data-quality", "good");
   expect(await barRows(page)).toBe(1);
 
   await page.keyboard.press("s");

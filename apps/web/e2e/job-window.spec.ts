@@ -94,6 +94,19 @@ test("a finished job lists every slide done and opens a slide", async ({ page })
   await expect(page).toHaveURL(/\/slides\//);
 });
 
+test("a finished job shows its kept and dropped cells, why the stored count is lower and its cost", async ({
+  page,
+}) => {
+  await openFromIndex(page, "A job · hov");
+  const job = page.getByRole("dialog", { name: /HoVer-Net v2.1 · done/ });
+  const numbers = job.getByTestId("run-numbers");
+  await expect(numbers).toContainText("21,647 cells kept inside the area");
+  await expect(numbers).toContainText("9,312 cells dropped because their centre lies outside it");
+  await expect(numbers).toContainText("21,408 cells stored in the result");
+  await expect(numbers).toContainText("258.8 GPU seconds, $0.07");
+  await expect(job).toContainText("a cell seen in two overlapping tiles is stored once");
+});
+
 test("cancelling a run stops every unfinished slide and Undo brings the run back", async ({
   page,
 }) => {
