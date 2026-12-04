@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-04
 
+- ADAPT-024 A case is only a name and its slides in the API. Specimens, blocks, the requester, the case source, the CSV case import and the mute of a case are removed. Revision 0172 drops their tables and columns. Built by agy on Gemini 4 Neon.
 - ADAPT-024 The owner said to use agy safely. Google's Antigravity terms allow the official CLI headless and as a subagent, and forbid reusing its token or turning it into an API for other tools. The unused agy-openai-shim.py was deleted from the owner's Mac after a search found nothing that used it, and the rules are in agent-workflow.md and the agy agent. Agy tasks run one at a time from now on.
 - ADAPT-024 The owner also asked for an agent to go over Twitter and articles for the correct way to use agy. It runs beside the read-only session.
 - ADAPT-024 The owner asked to find how agy usage is called and to check online which ways get Google accounts banned, so that only the permitted way is used. A separate read-only session researches it while agy builds this task.
