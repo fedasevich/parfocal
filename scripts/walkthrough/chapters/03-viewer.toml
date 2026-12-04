@@ -54,7 +54,7 @@ title = "Compare slides"
 url = "/projects/{project:Scanner format comparison}/slides/{slide:Scanner format comparison|CMU-1.tiff}?layout=compare"
 click = "Press Compare slides in the top bar, pick a second slide, and press Close compare when done. Q and E move to the previous and next slide."
 expect = "Two slides side by side that pan and zoom together."
-why = "Comparing levels or stains of one case is daily work for a pathologist."
+why = "Comparing levels or stains of one folder is daily work for a pathologist."
 api = ["/api/slides/{slide:Scanner format comparison|CMU-1.tiff}/neighbours?from=all-slides"]
 
 [[chapter.step]]
@@ -78,11 +78,11 @@ api = ["/api/slides/{slide:Scanner format comparison|CMU-1-Saved-1_16 (MIRAX)}/t
 [[chapter.step]]
 role = "researcher"
 title = "A slide whose file is missing"
-url = "/projects/{project:Breast surgery sentinel nodes}/slides/{slide:Breast surgery sentinel nodes|Missing file.svs}"
+url = "/projects/{project:Sentinel node metastasis study}/slides/{slide:Sentinel node metastasis study|Missing file.svs}"
 click = "Open the link."
 expect = "The viewer shows The slide file is not available instead of an empty canvas, with a way back."
 why = "A broken file must explain itself, so nobody thinks the tissue is blank."
-api = ["/api/slides/{slide:Breast surgery sentinel nodes|Missing file.svs}/result-sets"]
+api = ["/api/slides/{slide:Sentinel node metastasis study|Missing file.svs}/result-sets"]
 state = "error"
 
 [[chapter.step]]

@@ -30,7 +30,7 @@ FIRST_BYTES = 16 * 1024
 RANGE_BYTES = 64 * 1024
 RANGES_PER_VIEW = 8
 PINGS_PER_VISIT = 5
-SEARCH_TERMS = ("slide", "case", "tumour", "review")
+SEARCH_TERMS = ("slide", "folder", "tumour", "review")
 
 
 def setting(name: str) -> str | None:

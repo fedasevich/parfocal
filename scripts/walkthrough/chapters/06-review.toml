@@ -125,8 +125,8 @@ state = "refused"
 [[chapter.step]]
 role = "owner"
 title = "The task address alone"
-url = "/tasks/{task:Showcase case review}"
+url = "/tasks/{task:Batch 1 review}"
 click = "Open the link."
 expect = "It moves on to guided review of your next open slide by itself."
 why = "Links to a task always lead to the work that is left."
-api = ["/api/review-tasks/{task:Showcase case review}"]
+api = ["/api/review-tasks/{task:Batch 1 review}"]

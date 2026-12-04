@@ -208,6 +208,6 @@ title = "The developer drawer is refused"
 url = "/developer"
 click = "Sign in as role-viewer@parfocal.eu and open the link."
 expect = "Developer mode is not available. The developer drawer is for researchers. Reviewers and doctors review slides without it. Go home."
-why = "Clinical users never see debug switches."
+why = "Reviewers and viewers never see debug switches."
 api = ["/api/me"]
 state = "refused"
