@@ -2,6 +2,30 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.103.0 (2026-12-04)
+
+### Features
+
+- PROTO-223: Wire Zoom around the object framing into guided review
+- ADAPT-024: Make a case only a name and its slides in the API
+
+### Docs
+
+- ADAPT-022: Log the v0.102.0 deploy, the drop and the reset
+- ADAPT-024: Log the owner's question about permitted agy use
+- ADAPT-024: Log the owner's request for a wider agy search
+- ADAPT-024: Write down the permitted way to use agy
+- ADAPT-024: Log after merge
+- PROTO-223: Log after merge
+
+### Tests
+
+- ADAPT-024: Drop an assertion the simpler slide type no longer needs
+
+### Other
+
+- ADAPT-024: Checkpoint migration 0172, API changes, generated client and test updates
+
 ## v0.102.0 (2026-12-04)
 
 ### Features

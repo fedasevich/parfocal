@@ -33,6 +33,22 @@ export const reviewMinSide = 768;
 
 export const guidedZoomLimit = { fallbackMagnification: 40 } as const;
 
+const zoomAroundFactors: Record<string, number> = { fit: 1, tight: 1.6, context: 0.6 };
+
+export function framedArea(area: StageArea | null, zoom: string): StageArea | null {
+  if (area === null) return null;
+  const factor = zoomAroundFactors[zoom] ?? 1;
+  if (factor === 1) return area;
+  const width = area.width / factor;
+  const height = area.height / factor;
+  return {
+    x: area.x + (area.width - width) / 2,
+    y: area.y + (area.height - height) / 2,
+    width,
+    height,
+  };
+}
+
 export function outlineArea(
   outline: readonly number[] | null | undefined,
   minSide = 0,

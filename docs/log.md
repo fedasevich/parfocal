@@ -4,6 +4,9 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-04
 
+- PROTO-223 Checked on the deployed v0.103.0 in RT-12 (Showcase case review): Context zooms out and Fit brings the first framing back. Tight equals Fit on a small object, because both already sit at the 40x limit.
+- ADAPT-024 Deployed v0.103.0 with revision 0172 on 2026-12-04 under the owner's yes for the planned drops. It dropped 6 specimens, 6 blocks and the case link of 3 notifications, all seeded. All 6 seeded projects open with no failed request. Deploy cost TODO.
+- PROTO-223 The Zoom around the object setting now sets the fallback framing in the guided review the app uses. Built by agy on Gemini 4 Neon. The deployed check is left.
 - ADAPT-024 A case is only a name and its slides in the API. Specimens, blocks, the requester, the case source, the CSV case import and the mute of a case are removed. Revision 0172 drops their tables and columns. Built by agy on Gemini 4 Neon.
 - ADAPT-024 The owner said to use agy safely. Google's Antigravity terms allow the official CLI headless and as a subagent, and forbid reusing its token or turning it into an API for other tools. The unused agy-openai-shim.py was deleted from the owner's Mac after a search found nothing that used it, and the rules are in agent-workflow.md and the agy agent. Agy tasks run one at a time from now on.
 - ADAPT-024 The owner also asked for an agent to go over Twitter and articles for the correct way to use agy. It runs beside the read-only session.

@@ -7762,7 +7762,7 @@ The approved prototype moves from the two HTML artifacts into `apps/web` and `pa
   The walk of v0.70.0 (docs/results/2026-11-28-walk-v0.70.0.md, finding 3) found that at 76x on Philips-3.tiff, Shift clicks 3 px from the first Smart select click, and one at 20% of the outline's width from its centre, were refused with the status Outside (data-phase outside), so the live shape never held three points. Find which rule calls these clicks outside (the tissue mask, the prompt box, or the refine area from PROTO-206) and let a Shift click inside or near the live outline add a positive point.
   Done when a browser spec on the fake API adds three Shift click points close to the first click and finds three points on one object, and the deployed Philips-3.tiff does the same.
   Depends on PROTO-206. Size: S.
-- [ ] PROTO-223 · Zoom around the object frames guided review when the kept zoom cannot
+- [x] PROTO-223 · Zoom around the object frames guided review when the kept zoom cannot
   PROTO-205 (guided review keeps the reviewer's zoom on the next object) falls back to today's framing when an object would show under 12 px or over half the view, on the first object and after Whole slide. The Zoom around the object setting in packages/ui/src/components/display-panel.tsx is still read only by the old screens/review/guided-review.tsx, so it changes nothing in the guided review the app uses (stage-review-objects.tsx). Wire it as that fallback framing, or remove it from the display panel if no framing choice is left for it.
   Done when a browser spec on the fake API turns Zoom around the object off and on and finds the fallback framing follow it, and the deployed guided review does the same.
   Depends on PROTO-205. Size: S.
