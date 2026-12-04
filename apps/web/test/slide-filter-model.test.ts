@@ -11,7 +11,7 @@ const base = {
   label: "A1",
   file: "tumor_090.tif",
   stain: "H&E",
-  case_label: "S26-04769",
+  folder_name: "S26-04769",
   result_sets: [{ id: "rs1" }],
   reviews: [{ state: "submitted" }],
 };

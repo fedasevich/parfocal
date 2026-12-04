@@ -42,8 +42,8 @@ export function compareTarget(
 }
 
 export function caseSlidesOf<
-  Slide extends { readonly id: string; readonly case_label: string | null },
+  Slide extends { readonly id: string; readonly folder_name: string | null },
 >(slides: readonly Slide[], slide: Slide): readonly Slide[] {
-  if (slide.case_label === null) return [];
-  return slides.filter((other) => other.id !== slide.id && other.case_label === slide.case_label);
+  if (slide.folder_name === null) return [];
+  return slides.filter((other) => other.id !== slide.id && other.folder_name === slide.folder_name);
 }

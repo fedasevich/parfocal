@@ -51,7 +51,7 @@ function hitRow(hit: SearchHit, query: string, run: () => void): Row {
   }
   const label =
     hit.project && hit.kind !== "project" ? `${hit.label} · ${hit.project.code}` : hit.label;
-  const keywords = [hit.id, hit.case_label ?? "", hit.project?.code ?? ""];
+  const keywords = [hit.id, hit.folder_name ?? "", hit.project?.code ?? ""];
   const found = query ? matchCommand(label, keywords, query) : null;
   return {
     id: `hit-${hit.kind}-${hit.id}`,

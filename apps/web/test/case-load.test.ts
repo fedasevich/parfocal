@@ -13,8 +13,8 @@ const slideOf = (id: string, caseId: string | null): SlideRow =>
   ({
     id,
     label: `A-${id}`,
-    case_id: caseId,
-    case_label: caseId ? "S26-04812" : null,
+    folder_id: caseId,
+    folder_name: caseId ? "S26-04812" : null,
     result_sets: [],
     reviews: [],
   }) as unknown as SlideRow;

@@ -4,7 +4,7 @@ import { destinations } from "./destinations.ts";
 
 export const hitIcons: Record<SearchHit["kind"], IconName> = {
   project: "folder",
-  case: "file",
+  folder: "file",
   slide: "slides",
   object: "target",
   person: "user",
@@ -21,14 +21,14 @@ export function hitHref(hit: SearchHit): string | null {
       hit.object_id ?? undefined,
     );
   }
-  if (hit.kind === "case" && projectId) return destinations.project(projectId);
+  if (hit.kind === "folder" && projectId) return destinations.folder(projectId, hit.id);
   return null;
 }
 
 export const searchScopes = [
   { value: "all", label: "All" },
   { value: "projects", label: "Projects" },
-  { value: "cases", label: "Cases" },
+  { value: "folders", label: "Folders" },
   { value: "slides", label: "Slides" },
   { value: "objects", label: "Object IDs" },
   { value: "people", label: "People" },
@@ -39,7 +39,7 @@ export type SearchPageScope = (typeof searchScopes)[number]["value"];
 
 export const hitGroups = [
   { title: "Projects", kinds: ["project"] },
-  { title: "Cases", kinds: ["case"] },
+  { title: "Folders", kinds: ["folder"] },
   { title: "Slides", kinds: ["slide"] },
   { title: "Object IDs", kinds: ["object"] },
   { title: "People", kinds: ["person"] },

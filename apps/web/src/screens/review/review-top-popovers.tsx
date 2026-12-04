@@ -64,7 +64,7 @@ export function useReviewTopPopovers({
   const resultSets = okData(useListProjectResultSets(projectId, { query: { enabled } }).data);
   const mySlides =
     okData(useListMySlides({ project_id: projectId }, { query: { enabled } }).data)?.slides ?? [];
-  const folderId = mySlides.find((slide) => slide.id === session.slideId)?.case_id ?? "";
+  const folderId = mySlides.find((slide) => slide.id === session.slideId)?.folder_id ?? "";
   const caseDetail = okData(
     useGetFolder(projectId, folderId, { query: { enabled: enabled && folderId !== "" } }).data,
   );

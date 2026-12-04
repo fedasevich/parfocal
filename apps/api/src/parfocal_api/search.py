@@ -45,7 +45,7 @@ Term = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max
 class SearchScope(StrEnum):
     ALL = "all"
     PROJECTS = "projects"
-    CASES = "cases"
+    FOLDERS = "folders"
     SLIDES = "slides"
     OBJECTS = "objects"
     PEOPLE = "people"
@@ -53,7 +53,7 @@ class SearchScope(StrEnum):
 
 class HitKind(StrEnum):
     PROJECT = "project"
-    CASE = "case"
+    FOLDER = "folder"
     SLIDE = "slide"
     OBJECT = "object"
     PERSON = "person"
@@ -64,7 +64,7 @@ class SearchHit(BaseModel):
     id: uuid.UUID
     label: str
     project: ProjectRef | None = None
-    case_label: str | None = None
+    folder_name: str | None = None
     slide_id: uuid.UUID | None = None
     object_id: str | None = None
     resolved_from: str | None = None
@@ -98,7 +98,7 @@ SLIDE_COLUMNS = (
     slides.c.project_id,
     projects.c.number.label("project_number"),
     projects.c.name.label("project_name"),
-    folders.c.name.label("case_label"),
+    folders.c.name.label("folder_name"),
 )
 
 
@@ -134,7 +134,7 @@ async def project_hits(
     ]
 
 
-async def case_hits(
+async def folder_hits(
     connection: AsyncConnection, principal: CurrentPrincipal, term: str
 ) -> list[SearchHit]:
     rows = await connection.execute(
@@ -151,7 +151,7 @@ async def case_hits(
         .limit(PER_KIND)
     )
     return [
-        SearchHit(kind=HitKind.CASE, id=row.id, label=row.name, project=project_ref(row))
+        SearchHit(kind=HitKind.FOLDER, id=row.id, label=row.name, project=project_ref(row))
         for row in rows
     ]
 
@@ -171,7 +171,7 @@ async def slide_hits(
             id=row.id,
             label=row.label,
             project=project_ref(row),
-            case_label=row.case_label,
+            folder_name=row.folder_name,
             slide_id=row.id,
         )
         for row in rows
@@ -424,7 +424,7 @@ async def object_hits(
                     if text == typed
                     else f"{row.label} {text} ({typed})",
                     project=project_ref(row),
-                    case_label=row.case_label,
+                    folder_name=row.folder_name,
                     slide_id=row.id,
                     object_id=text,
                     resolved_from=None if text == typed else typed,
@@ -474,8 +474,8 @@ async def search(
         )
     if SearchScope.PROJECTS in wanted:
         hits += await project_hits(connection, principal, q)
-    if SearchScope.CASES in wanted:
-        hits += await case_hits(connection, principal, q)
+    if SearchScope.FOLDERS in wanted:
+        hits += await folder_hits(connection, principal, q)
     if SearchScope.SLIDES in wanted:
         hits += await slide_hits(connection, principal, q)
     if SearchScope.PEOPLE in wanted:

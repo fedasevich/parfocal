@@ -46,6 +46,7 @@ export type ProjectTab = "slides" | "tasks" | "settings";
 export type ProjectView = {
   tab: ProjectTab;
   open?: string | undefined;
+  folder?: string | undefined;
   importFailed?: boolean | undefined;
   addClass?: boolean | undefined;
   addPerson?: string | undefined;
@@ -317,7 +318,7 @@ export function ProjectPage({
           )}
         >
           {view.tab === "slides" ? (
-            <SlidesTab project={project} open={view.open} toast={toast.show} />
+            <SlidesTab project={project} open={view.open} folder={view.folder} toast={toast.show} />
           ) : view.tab === "tasks" ? (
             <TasksTab
               project={project}

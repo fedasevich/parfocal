@@ -3020,8 +3020,8 @@ msgid "A slide with the same name and size was uploaded before. Skip it, or keep
 msgstr "A slide with the same name and size was uploaded before. Skip it, or keep both copies. Until you choose, it waits and the rest upload."
 
 #: src/screens/home/home-screen.tsx
-msgid "A slide, a case or an ID like T2·C145"
-msgstr "A slide, a case or an ID like T2·C145"
+msgid "A slide, a folder or an ID like T2·C145"
+msgstr "A slide, a folder or an ID like T2·C145"
 
 #: src/screens/settings/settings-screen.tsx
 #: src/shell/palette-labels.tsx
@@ -4878,15 +4878,6 @@ msgstr "Cancelling, keeping the finished tiles"
 #: ../../packages/ui/src/components/analysis-cards.tsx
 msgid "Cannot change the category"
 msgstr "Cannot change the category"
-
-#: src/screens/my-work/all-slides-tab.tsx
-msgid "Case"
-msgstr "Case"
-
-#. placeholder {0}: row.case_label
-#: src/screens/my-work/all-slides-tab.tsx
-msgid "case {0}"
-msgstr "case {0}"
 
 #. placeholder {0}: group.label
 #. placeholder {0}: load.case.label
@@ -7922,8 +7913,8 @@ msgid "Find a slide or folder"
 msgstr "Find a slide or folder"
 
 #: src/screens/my-work/all-slides-tab.tsx
-msgid "Find a slide, case or ID"
-msgstr "Find a slide, case or ID"
+msgid "Find a slide, folder or ID"
+msgstr "Find a slide, folder or ID"
 
 #: src/screens/viewer/object-table.tsx
 msgid "Find an ID"
@@ -8045,10 +8036,16 @@ msgid "Fold to one line"
 msgstr "Fold to one line"
 
 #: ../../packages/ui/src/components/icon.tsx
+#: src/screens/my-work/all-slides-tab.tsx
 #: src/screens/project/slide-move-dialog.tsx
 #: src/screens/upload/watched-folder.tsx
 msgid "Folder"
 msgstr "Folder"
+
+#. placeholder {0}: row.folder_name
+#: src/screens/my-work/all-slides-tab.tsx
+msgid "folder {0}"
+msgstr "folder {0}"
 
 #. placeholder {0}: slide.caseLabel
 #: src/screens/new-task/slide-picker.tsx
@@ -13763,8 +13760,8 @@ msgid "Projects you delete wait here until you restore them. Only owners see thi
 msgstr "Projects you delete wait here until you restore them. Only owners see this list."
 
 #: src/screens/search/search-screen.tsx
-msgid "Projects, cases, slides, object IDs like T2·C145, people and actions"
-msgstr "Projects, cases, slides, object IDs like T2·C145, people and actions"
+msgid "Projects, folders, slides, object IDs like T2·C145, people and actions"
+msgstr "Projects, folders, slides, object IDs like T2·C145, people and actions"
 
 #: src/screens/admin/people.tsx
 msgid "Projects, optional"
@@ -15486,8 +15483,8 @@ msgid "Search settings"
 msgstr "Search settings"
 
 #: src/screens/search/search-screen.tsx
-msgid "Search slides, cases, IDs like T2·C145 and people"
-msgstr "Search slides, cases, IDs like T2·C145 and people"
+msgid "Search slides, folders, IDs like T2·C145 and people"
+msgstr "Search slides, folders, IDs like T2·C145 and people"
 
 #: src/screens/project/tasks-tab.tsx
 msgid "Search tasks or reviewers"
@@ -16511,7 +16508,7 @@ msgstr "Skipped, already in this project."
 msgid "Slide"
 msgstr "Slide"
 
-#. placeholder {0}: resume.case_label
+#. placeholder {0}: resume.folder_name
 #. placeholder {1}: resume.slide_label
 #: src/routes/prototype.tsx
 msgid "Slide · {0} {1}"
@@ -16528,10 +16525,10 @@ msgstr "Slide {0} of {1}"
 
 #. placeholder {0}: slidePosition(here.position, task.slides_assigned)
 #. placeholder {1}: task.slides_assigned
-#. placeholder {2}: here.case_label
+#. placeholder {2}: here.folder_name
 #: src/screens/my-work/to-review-tab.tsx
-msgid "Slide {0} of {1}, case {2}"
-msgstr "Slide {0} of {1}, case {2}"
+msgid "Slide {0} of {1}, folder {2}"
+msgstr "Slide {0} of {1}, folder {2}"
 
 #. placeholder {0}: camera.slide
 #. placeholder {1}: camera.x

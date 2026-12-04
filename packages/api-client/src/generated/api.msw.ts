@@ -8037,7 +8037,7 @@ export const getGetMyHomeResponseMock = (
       },
       slide_id: faker.string.uuid(),
       slide_label: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      case_label: faker.helpers.arrayElement([
+      folder_name: faker.helpers.arrayElement([
         faker.string.alpha({ length: { min: 10, max: 20 } }),
         null,
       ]),
@@ -8472,7 +8472,7 @@ export const getGetNotificationTargetResponseMock = (
   origin: {
     route: faker.helpers.arrayElement(Object.values(OriginRoute)),
     project_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
-    case_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    folder_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
     task_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
     slide_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
   },
@@ -8527,7 +8527,7 @@ export const getSearchResponseMock = (
       },
       null,
     ]),
-    case_label: faker.helpers.arrayElement([
+    folder_name: faker.helpers.arrayElement([
       faker.string.alpha({ length: { min: 10, max: 20 } }),
       null,
     ]),
@@ -8544,7 +8544,7 @@ export const getSearchResponseMock = (
     origin: {
       route: faker.helpers.arrayElement(Object.values(OriginRoute)),
       project_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
-      case_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+      folder_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
       task_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
       slide_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
     },
@@ -17376,8 +17376,8 @@ export const getListMySlidesResponseMock = (
         code: faker.string.alpha({ length: { min: 10, max: 20 } }),
         name: faker.string.alpha({ length: { min: 10, max: 20 } }),
       },
-      case_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
-      case_label: faker.helpers.arrayElement([
+      folder_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+      folder_name: faker.helpers.arrayElement([
         faker.string.alpha({ length: { min: 10, max: 20 } }),
         null,
       ]),

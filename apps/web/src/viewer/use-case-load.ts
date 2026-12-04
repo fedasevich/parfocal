@@ -24,7 +24,7 @@ export function useCaseLoad(
   const resultSetsQuery = useListSlideResultSets(slideId);
   const project = okData(projectQuery.data);
   const slides = okData(slidesQuery.data)?.slides;
-  const caseId = slides?.find((slide) => slide.id === slideId)?.case_id ?? undefined;
+  const caseId = slides?.find((slide) => slide.id === slideId)?.folder_id ?? undefined;
   const caseQuery = useGetFolder(projectId, caseId ?? "", {
     query: { enabled: caseId !== undefined },
   });

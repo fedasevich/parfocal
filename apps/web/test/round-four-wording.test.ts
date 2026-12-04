@@ -19,7 +19,7 @@ test("the viewer chip counts a case or project in label order and its last slide
   const row = (id: string, label: string) => ({
     id,
     label,
-    case_id: "c",
+    folder_id: "c",
     status: "",
     result_sets: [],
   });

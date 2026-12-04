@@ -60,11 +60,11 @@ test("the chosen right side becomes the compare address", () => {
 
 test("the case offers its other slides and a loose slide offers none", () => {
   const slides = [
-    { id: "a1", case_label: "C1" },
-    { id: "a2", case_label: "C1" },
-    { id: "b1", case_label: "C2" },
-    { id: "l1", case_label: null },
-    { id: "l2", case_label: null },
+    { id: "a1", folder_name: "C1" },
+    { id: "a2", folder_name: "C1" },
+    { id: "b1", folder_name: "C2" },
+    { id: "l1", folder_name: null },
+    { id: "l2", folder_name: null },
   ];
   const [first, , , loose] = slides;
   assert.ok(first !== undefined && loose !== undefined);

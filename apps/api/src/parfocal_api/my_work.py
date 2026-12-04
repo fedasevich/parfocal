@@ -123,8 +123,8 @@ class SlideRow(BaseModel):
     id: uuid.UUID
     label: str
     project: ProjectRef
-    case_id: uuid.UUID | None
-    case_label: str | None
+    folder_id: uuid.UUID | None
+    folder_name: str | None
     result_sets: list[SetRef]
     reviews: list[SlideReview]
     status: State
@@ -450,8 +450,8 @@ async def describe(
                 id=row.id,
                 label=row.label,
                 project=project_ref(row),
-                case_id=row.folder_id,
-                case_label=row.case_label,
+                folder_id=row.folder_id,
+                folder_name=row.folder_name,
                 result_sets=sets.get(row.id, []),
                 reviews=reviews,
                 status=status,
@@ -482,7 +482,7 @@ def slides_statement(
             slides.c.project_id,
             projects.c.number.label("project_number"),
             projects.c.name.label("project_name"),
-            folders.c.name.label("case_label"),
+            folders.c.name.label("folder_name"),
         )
         .join(projects, projects.c.id == slides.c.project_id)
         .outerjoin(folders, folders.c.id == slides.c.folder_id)

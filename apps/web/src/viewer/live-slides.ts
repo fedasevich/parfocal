@@ -3,7 +3,7 @@ import { submittedStates } from "../presence/blinded.ts";
 export type LiveSlideRow = {
   readonly id: string;
   readonly label: string;
-  readonly case_id: string | null;
+  readonly folder_id: string | null;
   readonly status: string;
   readonly result_sets: readonly { readonly name: string }[];
   readonly reviews?: readonly { readonly task_id: string; readonly state: string }[];
@@ -38,7 +38,7 @@ export function liveSlideList(input: {
         byId.get(id) ?? {
           id,
           label: `Slide ${index + 1}`,
-          case_id: null,
+          folder_id: null,
           status: "",
           result_sets: [],
         },
@@ -200,7 +200,7 @@ export function liveSlideGroups(input: {
       row(slide.id, slide.stain ? `${slide.label} · ${slide.stain}` : slide.label, false),
     ),
     looseRows: [...inTask]
-      .filter((id) => !inCase.has(id) && (byId.get(id)?.case_id ?? null) === null)
+      .filter((id) => !inCase.has(id) && (byId.get(id)?.folder_id ?? null) === null)
       .map((id) => row(id, byId.get(id)?.label ?? "Slide", true)),
   };
 }

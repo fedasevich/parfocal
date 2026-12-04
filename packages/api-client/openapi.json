@@ -65760,7 +65760,7 @@
         "type": "string",
         "enum": [
           "project",
-          "case",
+          "folder",
           "slide",
           "object",
           "person"
@@ -71432,7 +71432,7 @@
             ],
             "title": "Project Id"
           },
-          "case_id": {
+          "folder_id": {
             "anyOf": [
               {
                 "type": "string",
@@ -71442,7 +71442,7 @@
                 "type": "null"
               }
             ],
-            "title": "Case Id"
+            "title": "Folder Id"
           },
           "task_id": {
             "anyOf": [
@@ -71481,7 +71481,7 @@
           "home",
           "my-work",
           "project",
-          "case",
+          "folder",
           "task",
           "search"
         ],
@@ -76646,7 +76646,7 @@
             "type": "string",
             "title": "Slide Label"
           },
-          "case_label": {
+          "folder_name": {
             "anyOf": [
               {
                 "type": "string"
@@ -76655,7 +76655,7 @@
                 "type": "null"
               }
             ],
-            "title": "Case Label"
+            "title": "Folder Name"
           },
           "position": {
             "type": "integer",
@@ -76718,7 +76718,7 @@
           "project",
           "slide_id",
           "slide_label",
-          "case_label",
+          "folder_name",
           "position",
           "slides_assigned",
           "object_id",
@@ -79265,7 +79265,7 @@
               }
             ]
           },
-          "case_label": {
+          "folder_name": {
             "anyOf": [
               {
                 "type": "string"
@@ -79274,7 +79274,7 @@
                 "type": "null"
               }
             ],
-            "title": "Case Label"
+            "title": "Folder Name"
           },
           "slide_id": {
             "anyOf": [
@@ -79363,7 +79363,7 @@
         "enum": [
           "all",
           "projects",
-          "cases",
+          "folders",
           "slides",
           "objects",
           "people"
@@ -81940,7 +81940,7 @@
           "project": {
             "$ref": "#/components/schemas/ProjectRef"
           },
-          "case_id": {
+          "folder_id": {
             "anyOf": [
               {
                 "type": "string",
@@ -81950,9 +81950,9 @@
                 "type": "null"
               }
             ],
-            "title": "Case Id"
+            "title": "Folder Id"
           },
-          "case_label": {
+          "folder_name": {
             "anyOf": [
               {
                 "type": "string"
@@ -81961,7 +81961,7 @@
                 "type": "null"
               }
             ],
-            "title": "Case Label"
+            "title": "Folder Name"
           },
           "result_sets": {
             "items": {
@@ -81999,8 +81999,8 @@
           "id",
           "label",
           "project",
-          "case_id",
-          "case_label",
+          "folder_id",
+          "folder_name",
           "result_sets",
           "reviews",
           "status",

@@ -42,7 +42,7 @@ export type CaseLoad = {
 
 export function shapeCaseLoad(input: CaseLoadInput): CaseLoad {
   const slide = input.slides.find((candidate) => candidate.id === input.slideId);
-  const caseRef = slide?.case_id ? { id: slide.case_id, label: slide.case_label ?? "" } : null;
+  const caseRef = slide?.folder_id ? { id: slide.folder_id, label: slide.folder_name ?? "" } : null;
   const detail =
     caseRef !== null && input.caseDetail?.id === caseRef.id ? input.caseDetail : undefined;
   return {
@@ -60,7 +60,7 @@ export function shapeCaseLoad(input: CaseLoadInput): CaseLoad {
           label: caseRef.label,
           slideIds: detail
             ? detail.slides.map((item) => item.id)
-            : input.slides.filter((item) => item.case_id === caseRef.id).map((item) => item.id),
+            : input.slides.filter((item) => item.folder_id === caseRef.id).map((item) => item.id),
         }
       : null,
     resultSets: input.resultSets,

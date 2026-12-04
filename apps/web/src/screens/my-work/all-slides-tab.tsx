@@ -125,8 +125,8 @@ function SlidePreview({
         ...taskFacts,
         {
           icon: "file",
-          label: row.case_label ? t`Case` : t`Where`,
-          value: row.case_label ?? t`${row.project.code}, a loose slide`,
+          label: row.folder_name ? t`Folder` : t`Where`,
+          value: row.folder_name ?? t`${row.project.code}, a loose slide`,
         },
         {
           icon: "comment",
@@ -220,7 +220,7 @@ function SlideLine({
       </TableCell>
       {showProject ? (
         <TableCell className="whitespace-normal">
-          {row.project.code} · {row.case_label ? t`case ${row.case_label}` : t`loose`}
+          {row.project.code} · {row.folder_name ? t`folder ${row.folder_name}` : t`loose`}
         </TableCell>
       ) : null}
       <TableCell className="whitespace-normal">
@@ -390,8 +390,8 @@ export function AllSlidesTab({
         <label className="flex h-7.5 w-65 items-center gap-2 rounded-lg border border-line-strong px-2.5 text-body-sm text-fg-faint focus-within:border-accent">
           <Icon name="search" />
           <input
-            aria-label={t`Find a slide, case or ID`}
-            placeholder={t`Find a slide, case or ID`}
+            aria-label={t`Find a slide, folder or ID`}
+            placeholder={t`Find a slide, folder or ID`}
             value={query}
             onChange={(event) => onQuery(event.target.value)}
             className="min-w-0 flex-1 border-0 bg-transparent text-fg outline-none placeholder:text-fg-faint"

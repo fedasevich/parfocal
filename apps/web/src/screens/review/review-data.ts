@@ -139,7 +139,7 @@ export function useReviewSession(
     taskName: task?.name ?? "",
     taskSub: task?.due_on ? `${projectName} · due ${formatDue(task.due_on)}` : projectName,
     slideName: slide ? `${slide.label} · ${slide.stain}` : (listed?.label ?? ""),
-    caseLabel: slide?.case_label ?? listed?.case_label ?? null,
+    caseLabel: slide?.case_label ?? listed?.folder_name ?? null,
     objects: reviewObjects?.objects ?? [],
     added: reviewObjects?.added ?? [],
     decisions: new Map(

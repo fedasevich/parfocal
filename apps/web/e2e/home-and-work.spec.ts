@@ -78,7 +78,7 @@ test("My work switches tabs and personas like the mock, and the preview follows 
   await expect(page.getByRole("complementary", { name: "Preview of tumor_044" })).toBeVisible();
   await page.keyboard.press("ArrowUp");
   await expect(page.getByRole("complementary", { name: "Preview of tumor_031" })).toBeVisible();
-  await page.getByRole("textbox", { name: "Find a slide, case or ID" }).fill("tumor");
+  await page.getByRole("textbox", { name: "Find a slide, folder or ID" }).fill("tumor");
   await expect(page.locator("tbody tr")).toHaveCount(4);
 });
 

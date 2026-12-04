@@ -7,7 +7,7 @@ import { movedWhileDown, slidOnly } from "../src/viewer/use-pan-hide.ts";
 const row = (id: string, caseId: string | null = null) => ({
   id,
   label: `slide ${id}`,
-  case_id: caseId,
+  folder_id: caseId,
   status: "ready",
   result_sets: [],
 });

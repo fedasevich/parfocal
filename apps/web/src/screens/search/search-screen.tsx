@@ -39,7 +39,7 @@ const rowClass =
 
 function hitDetail(hit: SearchHit): string {
   if (hit.kind === "project" || hit.kind === "person") return "";
-  return [hit.project?.code, hit.case_label].filter(Boolean).join(" · ");
+  return [hit.project?.code, hit.folder_name].filter(Boolean).join(" · ");
 }
 
 function Group({ title, count, children }: { title: string; count: number; children: ReactNode }) {
@@ -113,7 +113,7 @@ export function SearchScreen({
           <Trans>Search</Trans>
         </h1>
         <p className="mt-0.75 mb-0 text-body-sm leading-[1.45] text-fg-dim">
-          <Trans>Projects, cases, slides, object IDs like T2·C145, people and actions</Trans>
+          <Trans>Projects, folders, slides, object IDs like T2·C145, people and actions</Trans>
         </p>
       </header>
       <search
@@ -124,7 +124,7 @@ export function SearchScreen({
         <input
           aria-label={t`Search everything`}
           className="min-w-0 flex-1 border-0 bg-transparent text-fg outline-none placeholder:text-fg-faint"
-          placeholder={t`Search slides, cases, IDs like T2·C145 and people`}
+          placeholder={t`Search slides, folders, IDs like T2·C145 and people`}
           value={draft}
           onChange={(event) => {
             setDraft(event.target.value);

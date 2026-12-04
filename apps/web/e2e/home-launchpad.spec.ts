@@ -42,7 +42,7 @@ test("Start something has the five tiles with one line each", async ({ page }) =
     ["Upload", "Slides and their AI results"],
     ["Run a model", "2 slides have no results yet"],
     ["New review task", "Hand slides out to reviewers"],
-    ["Find an object", "A slide, a case or an ID like T2·C145"],
+    ["Find an object", "A slide, a folder or an ID like T2·C145"],
     ["New project", "Classes and a template"],
   ];
   for (const [title, line] of tiles) {

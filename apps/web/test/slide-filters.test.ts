@@ -18,8 +18,8 @@ const row = (id: string, project: string, setNames: string[], reviewers: string[
   id,
   label: id,
   project: { id: project, code: project.toUpperCase(), name: `Project ${project}` },
-  case_id: null,
-  case_label: null,
+  folder_id: null,
+  folder_name: null,
   result_sets: setNames.map((name) => ({ id: name, name, status: "ready" })),
   reviews: reviewers.map((user) => ({
     task_id: "t1",

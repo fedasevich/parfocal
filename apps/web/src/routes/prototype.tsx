@@ -162,7 +162,7 @@ function PrototypeIndex() {
                 search={{ task: resume.task_id, object: resume.object_id ?? undefined }}
               >
                 <Trans>
-                  Slide · {resume.case_label} {resume.slide_label}
+                  Slide · {resume.folder_name} {resume.slide_label}
                 </Trans>
               </Link>
             </Entry>

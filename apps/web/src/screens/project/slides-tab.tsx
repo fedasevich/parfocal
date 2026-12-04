@@ -35,7 +35,7 @@ import {
 import { FilterChip } from "@parfocal/ui/components/tag";
 import { cn } from "@parfocal/ui/lib/utils";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { type ComponentProps, Fragment, type ReactNode, useRef, useState } from "react";
+import { type ComponentProps, Fragment, type ReactNode, useEffect, useRef, useState } from "react";
 import { useFormat } from "../../format.ts";
 import { SlideViewers, useProjectViewers } from "../../presence/viewing-now.tsx";
 import { ResultSetDownloadMenu } from "../../results/result-set-download.tsx";
@@ -183,10 +183,12 @@ function useKeptSelection(projectId: string): [string[], (ids: string[]) => void
 export function SlidesTab({
   project,
   open,
+  folder,
   toast,
 }: {
   project: Project;
   open: string | undefined;
+  folder?: string | undefined;
   toast: SlideToast;
 }) {
   const { t } = useLingui();
@@ -266,7 +268,10 @@ export function SlidesTab({
   const noMatch = !loading && !noSlides && filtering && groups.length === 0;
   const isOpen = (group: Group, index: number) => {
     if (filtering) return true;
-    if (shut[groupKey(group)] === undefined) return index === 0 || group.folder === null;
+    if (shut[groupKey(group)] === undefined) {
+      if (folder !== undefined) return group.folder === null || group.folder.id === folder;
+      return index === 0 || group.folder === null;
+    }
     return !shut[groupKey(group)];
   };
   return (
@@ -421,6 +426,7 @@ export function SlidesTab({
                 <Fragment key={groupKey(group)}>
                   <FolderDropRow
                     data-testid="case-group"
+                    focused={folder !== undefined && group.folder?.id === folder}
                     data-group={group.folder?.name ?? ""}
                     data-drop={dragged === undefined ? undefined : takes(group) ? "ready" : "off"}
                     className="cursor-pointer"
@@ -539,8 +545,10 @@ function FolderDropRow({
   onEnter,
   onLeave,
   onDropSlide,
+  focused,
   ...props
 }: ComponentProps<typeof TableRow> & {
+  focused: boolean;
   accepts: () => boolean;
   onEnter: () => void;
   onLeave: () => void;
@@ -548,6 +556,9 @@ function FolderDropRow({
 }) {
   const ref = useRef<HTMLTableRowElement>(null);
   useSlideDropTarget(ref, { accepts, onEnter, onLeave, onDrop: onDropSlide });
+  useEffect(() => {
+    if (focused) ref.current?.scrollIntoView({ block: "start" });
+  }, [focused]);
   return <TableRow ref={ref} {...props} />;
 }
 

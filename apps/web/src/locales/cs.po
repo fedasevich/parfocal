@@ -3018,7 +3018,7 @@ msgid "A slide with the same name and size was uploaded before. Skip it, or keep
 msgstr ""
 
 #: src/screens/home/home-screen.tsx
-msgid "A slide, a case or an ID like T2·C145"
+msgid "A slide, a folder or an ID like T2·C145"
 msgstr ""
 
 #: src/screens/settings/settings-screen.tsx
@@ -4875,15 +4875,6 @@ msgstr ""
 
 #: ../../packages/ui/src/components/analysis-cards.tsx
 msgid "Cannot change the category"
-msgstr ""
-
-#: src/screens/my-work/all-slides-tab.tsx
-msgid "Case"
-msgstr ""
-
-#. placeholder {0}: row.case_label
-#: src/screens/my-work/all-slides-tab.tsx
-msgid "case {0}"
 msgstr ""
 
 #. placeholder {0}: group.label
@@ -7917,7 +7908,7 @@ msgid "Find a slide or folder"
 msgstr ""
 
 #: src/screens/my-work/all-slides-tab.tsx
-msgid "Find a slide, case or ID"
+msgid "Find a slide, folder or ID"
 msgstr ""
 
 #: src/screens/viewer/object-table.tsx
@@ -8040,9 +8031,15 @@ msgid "Fold to one line"
 msgstr ""
 
 #: ../../packages/ui/src/components/icon.tsx
+#: src/screens/my-work/all-slides-tab.tsx
 #: src/screens/project/slide-move-dialog.tsx
 #: src/screens/upload/watched-folder.tsx
 msgid "Folder"
+msgstr ""
+
+#. placeholder {0}: row.folder_name
+#: src/screens/my-work/all-slides-tab.tsx
+msgid "folder {0}"
 msgstr ""
 
 #. placeholder {0}: slide.caseLabel
@@ -13754,7 +13751,7 @@ msgid "Projects you delete wait here until you restore them. Only owners see thi
 msgstr ""
 
 #: src/screens/search/search-screen.tsx
-msgid "Projects, cases, slides, object IDs like T2·C145, people and actions"
+msgid "Projects, folders, slides, object IDs like T2·C145, people and actions"
 msgstr ""
 
 #: src/screens/admin/people.tsx
@@ -15477,7 +15474,7 @@ msgid "Search settings"
 msgstr ""
 
 #: src/screens/search/search-screen.tsx
-msgid "Search slides, cases, IDs like T2·C145 and people"
+msgid "Search slides, folders, IDs like T2·C145 and people"
 msgstr ""
 
 #: src/screens/project/tasks-tab.tsx
@@ -16502,7 +16499,7 @@ msgstr ""
 msgid "Slide"
 msgstr ""
 
-#. placeholder {0}: resume.case_label
+#. placeholder {0}: resume.folder_name
 #. placeholder {1}: resume.slide_label
 #: src/routes/prototype.tsx
 msgid "Slide · {0} {1}"
@@ -16519,9 +16516,9 @@ msgstr ""
 
 #. placeholder {0}: slidePosition(here.position, task.slides_assigned)
 #. placeholder {1}: task.slides_assigned
-#. placeholder {2}: here.case_label
+#. placeholder {2}: here.folder_name
 #: src/screens/my-work/to-review-tab.tsx
-msgid "Slide {0} of {1}, case {2}"
+msgid "Slide {0} of {1}, folder {2}"
 msgstr ""
 
 #. placeholder {0}: camera.slide

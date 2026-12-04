@@ -17,6 +17,8 @@ export const destinations = {
   notifications: () => "/notifications",
   search: (scope?: string) => `/search${query({ scope })}`,
   project: (projectId: string) => `/projects/${projectId}`,
+  folder: (projectId: string, folderId: string) =>
+    `/projects/${projectId}${query({ tab: "slides", folder: folderId })}`,
   newProject: () => "/projects/new",
   upload: (projectId: string) => `/projects/${projectId}/upload`,
   runModel: (projectId: string) => `/projects/${projectId}/run-model`,
