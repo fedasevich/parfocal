@@ -12,21 +12,17 @@ from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.my_work import MAX_PAGE, PAGE, decode_cursor, encode_cursor
 from parfocal_api.notification_catalogue import BREAKS_MUTES, CATALOGUE, TargetKind, target_kind_of
 from parfocal_api.notifications import link_to, member_of
-from parfocal_api.permissions import Grant, Permission
 from parfocal_api.principals import MemberPrincipal
 from parfocal_api.problems import ForbiddenError, NotFoundError
-from parfocal_api.project_access import assigned_slides, project_grant, reads_whole
 from parfocal_api.projects import visible
 from parfocal_api.review_tasks import readable_task
 from parfocal_api.tables import (
     EmailStatus,
     MuteSubject,
     NotificationKind,
-    cases,
     notification_mutes,
     notifications,
     projects,
-    slides,
 )
 
 MAX_IDS = 200
@@ -41,7 +37,6 @@ class InboxItem(BaseModel):
     payload: dict[str, Any]
     project_id: uuid.UUID | None
     task_id: uuid.UUID | None
-    case_id: uuid.UUID | None
     muted: bool
     read: bool
     read_at: datetime | None
@@ -95,7 +90,7 @@ class Mute(BaseModel):
 
 class MuteSubjectNotFoundError(NotFoundError):
     code = "mute-subject-not-found"
-    title = "There is no such project, task or case for you to mute"
+    title = "There is no such project or task for you to mute"
 
 
 router = APIRouter(prefix="/api/me", tags=["me"])
@@ -133,7 +128,6 @@ def item_of(row: Any) -> InboxItem:
         payload=dict(row.payload),
         project_id=row.project_id,
         task_id=row.task_id,
-        case_id=row.case_id,
         muted=row.muted,
         read=row.read_at is not None,
         read_at=row.read_at,
@@ -247,28 +241,8 @@ async def check_subject(
                 await visible(connection, me, subject_id)
             case MuteSubject.TASK:
                 await readable_task(connection, me, subject_id)
-            case MuteSubject.CASE:
-                await check_case(connection, me, subject_id)
     except (NotFoundError, ForbiddenError) as error:
         raise MuteSubjectNotFoundError from error
-
-
-async def check_case(connection: AsyncConnection, me: MemberPrincipal, case_id: uuid.UUID) -> None:
-    project_id = await connection.scalar(
-        select(cases.c.project_id).where(cases.c.id == case_id, cases.c.deleted_at.is_(None))
-    )
-    if project_id is None:
-        raise MuteSubjectNotFoundError
-    grant = await project_grant(connection, me, project_id, Permission.SEE_SLIDES)
-    if reads_whole(grant):
-        return
-    task_slides = select(slides.c.id).where(
-        slides.c.case_id == case_id,
-        slides.c.deleted_at.is_(None),
-        slides.c.id.in_(assigned_slides(me)),
-    )
-    if grant is not Grant.ASSIGNED or not await connection.scalar(select(task_slides.exists())):
-        raise MuteSubjectNotFoundError
 
 
 async def mutes_of(connection: AsyncConnection, me: MemberPrincipal) -> list[Mute]:
@@ -286,7 +260,6 @@ async def mutes_of(connection: AsyncConnection, me: MemberPrincipal) -> list[Mut
 CONTEXT_COLUMNS = {
     MuteSubject.PROJECT: notifications.c.project_id,
     MuteSubject.TASK: notifications.c.task_id,
-    MuteSubject.CASE: notifications.c.case_id,
 }
 
 

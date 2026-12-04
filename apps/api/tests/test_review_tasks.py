@@ -70,8 +70,8 @@ def study(database: str) -> Study:
         join_project(database, project, people[label], "reviewer")
     case = insert_id(
         database,
-        "INSERT INTO cases (tenant_id, project_id, label, source) "
-        f"VALUES ('{tenant}', '{project}', 'S26-{uuid.uuid4().hex[:6]}', 'manual') RETURNING id",
+        "INSERT INTO cases (tenant_id, project_id, label) "
+        f"VALUES ('{tenant}', '{project}', 'S26-{uuid.uuid4().hex[:6]}') RETURNING id",
     )
     loose = [
         insert_id(

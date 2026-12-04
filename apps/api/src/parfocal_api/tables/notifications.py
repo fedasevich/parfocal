@@ -83,7 +83,6 @@ notifications = Table(
     ),
     Column("project_id", Uuid[uuid.UUID](), nullable=True, info=OPERATIONAL),
     Column("task_id", Uuid[uuid.UUID](), nullable=True, info=OPERATIONAL),
-    Column("case_id", Uuid[uuid.UUID](), nullable=True, info=OPERATIONAL),
     Column("muted", Boolean, nullable=False, server_default=text("false"), info=OPERATIONAL),
     ForeignKeyConstraint(
         ["tenant_id", "user_id"],
@@ -110,7 +109,6 @@ notifications = Table(
 class MuteSubject(StrEnum):
     PROJECT = "project"
     TASK = "task"
-    CASE = "case"
 
 
 notification_mutes = Table(
@@ -188,29 +186,6 @@ notification_preferences = Table(
         ondelete="CASCADE",
     ),
     one_of("kind", NotificationKind),
-)
-
-case_requests = Table(
-    "case_requests",
-    metadata,
-    Column(
-        "tenant_id",
-        Uuid[uuid.UUID](),
-        ForeignKey("tenants.id"),
-        primary_key=True,
-        info=OPERATIONAL,
-    ),
-    Column("user_id", Uuid[uuid.UUID](), ForeignKey("users.id"), primary_key=True, info=PERSONAL),
-    Column("request_key", String(100), primary_key=True, info=OPERATIONAL),
-    Column("case_id", Uuid[uuid.UUID](), nullable=False, info=OPERATIONAL),
-    Column(
-        "created_at",
-        DateTime(timezone=True),
-        nullable=False,
-        server_default=func.now(),
-        info=OPERATIONAL,
-    ),
-    ForeignKeyConstraint(["case_id", "tenant_id"], ["cases.id", "cases.tenant_id"]),
 )
 
 

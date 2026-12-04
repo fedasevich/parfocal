@@ -12,10 +12,10 @@ Generated from the table models in `apps/api/src/parfocal_api/tables/` by `pnpm 
 
 | Class | Columns |
 |---|---|
-| `phi` | 34 |
-| `personal` | 107 |
+| `phi` | 27 |
+| `personal` | 105 |
 | `secret` | 16 |
-| `operational` | 909 |
+| `operational` | 884 |
 | `public` | 0 |
 
 ## adjudication_objects
@@ -141,32 +141,6 @@ Generated from the table models in `apps/api/src/parfocal_api/tables/` by `pnpm 
 | `return_to` | operational |
 | `expires_at` | operational |
 
-## blocks
-
-| Column | Class |
-|---|---|
-| `id` | operational |
-| `tenant_id` | operational |
-| `case_id` | operational |
-| `specimen_id` | operational |
-| `number` | operational |
-| `description` | phi |
-| `stains` | operational |
-| `levels` | operational |
-| `created_at` | operational |
-| `updated_at` | operational |
-| `deleted_at` | operational |
-
-## case_requests
-
-| Column | Class |
-|---|---|
-| `tenant_id` | operational |
-| `user_id` | personal |
-| `request_key` | operational |
-| `case_id` | operational |
-| `created_at` | operational |
-
 ## cases
 
 | Column | Class |
@@ -176,9 +150,7 @@ Generated from the table models in `apps/api/src/parfocal_api/tables/` by `pnpm 
 | `project_id` | operational |
 | `label` | phi |
 | `label_lower` | phi |
-| `source` | operational |
 | `created_by_user_id` | personal |
-| `requested_by` | personal |
 | `created_at` | operational |
 | `updated_at` | operational |
 | `deleted_at` | operational |
@@ -633,7 +605,6 @@ Generated from the table models in `apps/api/src/parfocal_api/tables/` by `pnpm 
 | `created_at` | operational |
 | `project_id` | operational |
 | `task_id` | operational |
-| `case_id` | operational |
 | `muted` | operational |
 
 ## opinion_forms
@@ -1194,12 +1165,10 @@ Generated from the table models in `apps/api/src/parfocal_api/tables/` by `pnpm 
 | `tenant_id` | operational |
 | `project_id` | operational |
 | `case_id` | operational |
-| `block_id` | operational |
 | `label` | phi |
 | `label_lower` | phi |
 | `barcode` | phi |
 | `stain` | operational |
-| `level` | operational |
 | `position` | operational |
 | `upload_id` | operational |
 | `format` | operational |
@@ -1240,24 +1209,6 @@ Generated from the table models in `apps/api/src/parfocal_api/tables/` by `pnpm 
 | `scanned_at` | operational |
 | `created_at` | operational |
 | `updated_at` | operational |
-
-## specimens
-
-| Column | Class |
-|---|---|
-| `id` | operational |
-| `tenant_id` | operational |
-| `case_id` | operational |
-| `letter` | operational |
-| `type` | phi |
-| `site` | phi |
-| `laterality` | phi |
-| `procedure` | phi |
-| `collected_at` | phi |
-| `received_at` | phi |
-| `created_at` | operational |
-| `updated_at` | operational |
-| `deleted_at` | operational |
 
 ## sso_connections
 

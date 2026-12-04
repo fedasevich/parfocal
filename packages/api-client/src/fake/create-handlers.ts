@@ -1,6 +1,6 @@
 import { delay, HttpResponse, http, type RequestHandler } from "msw";
 import type { CaseDraft, ProjectDraft, Workspace } from "../generated/api.ts";
-import { setFakeRequester, toCaseDetail } from "./case-handlers.ts";
+import { toCaseDetail } from "./case-handlers.ts";
 import {
   cases,
   type ProjectCode,
@@ -117,11 +117,10 @@ export const createdRecordHandlers = (): RequestHandler[] => [
       id: uuid(4, 100 + cases.length),
       label: draft.label,
       project: project.code,
-      specimen: draft.specimens?.[0]?.type ?? "",
+      specimen: "",
       folder: "",
     };
     cases.push(created);
-    setFakeRequester(created.id, draft.requested_by);
     project.counts.cases += 1;
     const detail = toCaseDetail(created.id);
     return detail === null

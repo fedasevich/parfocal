@@ -5,6 +5,8 @@
 - Deciders: Yurii Fedas
 - Backlog: NOTIF-007 (inbox API), touches NOTIF-002 (the bell), NOTIF-005 (digest and quiet hours), NOTIF-008 (hold notifications while reading), COLLAB-002 (threads API) and SET-008 (notifications section)
 
+> Superseded in part by [ADR 0450](0450-cases-become-plain-folders-and-everything-clinical-is-removed.md) (cases become plain folders and everything clinical is removed). Case mutes and `notifications.case_id` are removed, so a person mutes only a project or a review task.
+
 ## Context
 
 NOTIF-007 asks to "mute a case so its events stop for that person". The task and kit W53 (the inbox page with "Select, Mark read, Mute this case") come from the hospital direction, where every event belonged to a case. Since [ADR 0053](0053-ai-results-review-direction.md) (AI results review direction) the work happens in projects and review tasks, and cases are optional groups of slides inside a project. The catalogue of [ADR 0091](0091-notification-catalogue-and-targets.md) (notification catalogue and targets) points most kinds at a task (task assigned, task due soon, disagreements ready, task signed off) or at a job or project (model runs, uploads, emergency access). Only "result set added" points at a slide, which may sit in a case, and mentions and replies will point at threads on slides when COLLAB-002 (threads API) adds them. A mute that knows only cases would therefore silence almost nothing, so a person mutes a project, a review task or a case. Slides are left out, because a slide's events reach a person through one of those three, and a list of slide mutes would be long and impossible to review.

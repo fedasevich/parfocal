@@ -578,7 +578,6 @@ async def seed_matrix_extras(
             tenant_id=tenant_id,
             project_id=project_id,
             label="Matrix report fresh",
-            source="manual",
         )
     )
     await connection.execute(
@@ -1221,9 +1220,6 @@ GUARDED_CALLS: dict[str, Callable[[Workspace], Call]] = {
     "declineAdjudication": lambda w: Call(
         "POST", f"/api/adjudications/{w.declinable}/decline", {"note": "Not mine"}
     ),
-    "importCases": lambda w: Call(
-        "POST", f"/api/projects/{w.project}/case-imports", {"csv": "case\nMatrix", "dry_run": True}
-    ),
     "listMyReviewTasks": lambda _: Call("GET", "/api/me/review-tasks"),
     "getMyTrackRecord": lambda _: Call("GET", "/api/me/track-record"),
     "listTasksAssignedByMe": lambda _: Call("GET", "/api/me/assigned-tasks"),
@@ -1433,12 +1429,9 @@ GUARDED_CALLS: dict[str, Callable[[Workspace], Call]] = {
         {
             "project_id": str(w.project),
             "label": f"PM-{uuid.uuid4().hex[:8]}",
-            "specimens": [{"letter": "A"}],
         },
     ),
-    "changeSlideDetails": lambda w: Call(
-        "PATCH", f"/api/slides/{w.slide}", {"stain": "PAS", "level": 2}
-    ),
+    "changeSlideDetails": lambda w: Call("PATCH", f"/api/slides/{w.slide}", {"stain": "PAS"}),
     "moveSlide": lambda w: Call(
         "POST",
         f"/api/slides/{seeded(w, 'move-slide')}/move",
@@ -1454,9 +1447,6 @@ GUARDED_CALLS: dict[str, Callable[[Workspace], Call]] = {
     ),
     "reorderCaseSlides": lambda w: Call(
         "PUT", f"/api/cases/{w.case}/slide-order", {"slide_ids": []}
-    ),
-    "setCaseRequestedBy": lambda w: Call(
-        "PUT", f"/api/cases/{w.case}/requested-by", {"requested_by": "Dr. Fake Requester"}
     ),
     "listAvailability": lambda _: Call("GET", "/api/tenant/availability"),
     "listReviewerWorkload": lambda _: Call("GET", "/api/tenant/workload"),

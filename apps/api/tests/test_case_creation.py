@@ -1,11 +1,9 @@
-import asyncio
 import uuid
 from dataclasses import dataclass
 from typing import Any
 
 import pytest
 from db_support import ApiAs
-from fastapi.testclient import TestClient
 from workspace_support import (
     Workspace,
     give_security_contact,
@@ -64,102 +62,42 @@ def draft(lab: Lab, **changes: Any) -> dict[str, Any]:
     body: dict[str, Any] = {
         "project_id": str(lab.project),
         "label": f"S26-{uuid.uuid4().hex[:6].upper()}",
-        "specimens": [
-            {
-                "letter": "A",
-                "type": "Lymph node",
-                "laterality": "left",
-                "blocks": [{"number": 1, "stains": ["H&E", "CK"], "levels": 3}],
-            },
-            {"letter": "B", "type": "Breast", "blocks": [{"number": 1}, {"number": 2}]},
-        ],
     }
     return body | changes
 
 
-def create(api: ApiAs, who: MemberPrincipal, body: dict[str, Any], key: str | None = None) -> Any:
-    headers = {"Idempotency-Key": key} if key else {}
-    return api(who).post(CASES, json=body, headers=headers)
+def create(api: ApiAs, who: MemberPrincipal, body: dict[str, Any]) -> Any:
+    return api(who).post(CASES, json=body)
 
 
-def test_a_researcher_creates_a_case_with_specimens_and_blocks(api: ApiAs, database: str) -> None:
+def test_a_researcher_creates_a_case_with_only_a_project_and_a_name(
+    api: ApiAs, database: str
+) -> None:
     lab = make_lab(database)
-    response = create(api, lab.people["researcher"], draft(lab))
+    response = create(api, lab.people["researcher"], draft(lab, label="tcga-0042"))
     assert response.status_code == 201, response.text
     case = response.json()
-    assert (case["project_id"], case["source"]) == (str(lab.project), "manual")
-    assert {"patient", "clinical_note"}.isdisjoint(case)
-    assert [s["letter"] for s in case["specimens"]] == ["A", "B"]
-    first_block = case["specimens"][0]["blocks"][0]
-    assert (first_block["stains"], first_block["levels"]) == (["H&E", "CK"], 3)
-    assert [len(s["blocks"]) for s in case["specimens"]] == [1, 2]
+    assert set(case) == {"id", "project_id", "label", "slides"}
+    assert (case["project_id"], case["label"], case["slides"]) == (
+        str(lab.project),
+        "tcga-0042",
+        [],
+    )
     details = owner(
         database,
         f"SELECT action, details FROM audit_events WHERE target_id = '{case['id']}'",
     )
-    assert details == [
-        (
-            "case.created",
-            '{"source":"manual","specimens":2}',
-        )
-    ]
+    assert details == [("case.created", "{}")]
 
 
-def test_a_case_without_a_patient_works_in_any_project(api: ApiAs, database: str) -> None:
+def test_a_case_works_in_any_project(api: ApiAs, database: str) -> None:
     lab = make_lab(database)
     for project in (lab.project, lab.second_project):
         response = create(api, lab.people["researcher"], draft(lab, project_id=str(project)))
         assert response.status_code == 201, response.text
         case = response.json()
         assert case["project_id"] == str(project)
-        assert {"patient", "clinical_note"}.isdisjoint(case)
-
-
-def test_a_case_names_who_requested_it(api: ApiAs, database: str) -> None:
-    lab = make_lab(database)
-    researcher = lab.people["researcher"]
-    made = create(
-        api,
-        researcher,
-        draft(lab, project_id=str(lab.project), requested_by="  Dr. Fake One  "),
-    )
-    assert made.status_code == 201, made.text
-    case_id = made.json()["id"]
-    assert made.json()["requested_by"] == "Dr. Fake One"
-    path = f"/api/cases/{case_id}/requested-by"
-    changed = api(researcher).put(path, json={"requested_by": "Dr. Fake Two, surgery"})
-    assert changed.status_code == 200, changed.text
-    assert api(researcher).get(f"/api/cases/{case_id}").json()["requested_by"] == (
-        "Dr. Fake Two, surgery"
-    )
-    cleared = api(researcher).put(path, json={"requested_by": "  "})
-    assert cleared.json()["requested_by"] is None
-    audit = owner(
-        database,
-        f"SELECT details FROM audit_events WHERE target_id = '{case_id}' "
-        "AND action = 'case.requested-by-changed' ORDER BY occurred_at",
-    )
-    assert audit == [('{"cleared":false}',), ('{"cleared":true}',)]
-    plain = create(api, researcher, draft(lab)).json()
-    assert plain["requested_by"] is None
-    too_long = api(researcher).put(
-        f"/api/cases/{plain['id']}/requested-by", json={"requested_by": "x" * 201}
-    )
-    assert too_long.status_code == 422
-
-
-def test_a_case_needs_only_a_project_and_an_id(api: ApiAs, database: str) -> None:
-    lab = make_lab(database)
-    body = {"project_id": str(lab.second_project), "label": "tcga-0042"}
-    response = create(api, lab.people["researcher"], body)
-    assert response.status_code == 201, response.text
-    case = response.json()
-    assert (case["label"], case["specimens"], case["slides"]) == (
-        "tcga-0042",
-        [],
-        [],
-    )
-    assert {"is_draft", "service", "patient", "clinical_note"}.isdisjoint(case)
+        assert {"patient", "clinical_note", "specimens", "requested_by", "source"}.isdisjoint(case)
 
 
 def test_a_tilde_cannot_be_a_case_label(api: ApiAs, database: str) -> None:
@@ -176,36 +114,6 @@ def test_a_case_needs_a_project_of_this_workspace(api: ApiAs, database: str) -> 
     for project in (other.project, uuid.uuid4()):
         response = create(api, lab.people["researcher"], draft(lab, project_id=str(project)))
         assert response.status_code == 404
-
-
-def test_repeating_a_request_returns_the_same_case(api: ApiAs, database: str) -> None:
-    lab = make_lab(database)
-    first = create(api, lab.people["colleague"], draft(lab), key="form-1")
-    again = create(api, lab.people["colleague"], draft(lab), key="form-1")
-    assert (first.status_code, again.status_code) == (201, 200)
-    assert again.json()["id"] == first.json()["id"]
-    other_person = create(api, lab.people["researcher"], draft(lab), key="form-1")
-    assert other_person.json()["id"] != first.json()["id"]
-    count = owner(database, f"SELECT count(*) FROM cases WHERE tenant_id = '{lab.tenant_id}'")
-    assert count == [(2,)]
-
-
-def test_concurrent_repeats_create_one_case(api: ApiAs, database: str) -> None:
-    lab = make_lab(database)
-    client: TestClient = api(lab.people["colleague"])
-
-    async def burst() -> list[int]:
-        def send() -> int:
-            return client.post(
-                CASES, json=draft(lab), headers={"Idempotency-Key": "burst"}
-            ).status_code
-
-        return list(await asyncio.gather(*(asyncio.to_thread(send) for _ in range(5))))
-
-    statuses = asyncio.run(burst())
-    assert sorted(statuses) == [200, 200, 200, 200, 201]
-    count = owner(database, f"SELECT count(*) FROM cases WHERE tenant_id = '{lab.tenant_id}'")
-    assert count == [(1,)]
 
 
 def test_a_case_id_is_unique_within_its_project(api: ApiAs, database: str) -> None:
@@ -226,9 +134,6 @@ def test_a_case_id_is_unique_within_its_project(api: ApiAs, database: str) -> No
     "changes",
     [
         {"project_id": None},
-        {"specimens": [{"letter": "A"}, {"letter": "A"}]},
-        {"specimens": [{"letter": "a"}]},
-        {"specimens": [{"letter": "A", "blocks": [{"number": 1}, {"number": 1}]}]},
         {"label": None},
         {"label": "   "},
         {"label": "x" * 101},

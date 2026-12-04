@@ -1,7 +1,7 @@
 # 0063. Cases and slides live in projects, a case is optional, and the hospital case columns are gone
 
 - Date: 2026-10-17
-- Status: Accepted
+- Status: Superseded by 0450
 - Deciders: Yurii Fedas
 - Backlog: ADAPT-004 (rework cases for projects), supersedes [ADR 0036](0036-case-data-model.md) for CASES-001 (patient and case model)
 

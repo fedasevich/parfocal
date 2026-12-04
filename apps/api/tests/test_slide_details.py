@@ -53,48 +53,36 @@ def audit_of(database: str, target: object) -> list[tuple[object, ...]]:
     )
 
 
-def test_an_owner_changes_stain_block_level_and_label(api: ApiAs, database: str) -> None:
+def test_an_owner_changes_stain_and_label(api: ApiAs, database: str) -> None:
     tenant = make_tenant(database)
     case = seeded(database, tenant)
     who = project_person(database, case, tenant, "owner")
     slide = case.slide_ids[1]
     response = api(who).patch(
         f"/api/slides/{slide}",
-        json={"stain": "PAS", "block_id": str(case.block_ids[1]), "level": 3, "label": "B1-3"},
+        json={"stain": "PAS", "label": "B1-3"},
     )
     assert response.status_code == 200, response.text
     body = response.json()
-    assert (body["stain"], body["block_id"], body["level"], body["label"]) == (
-        "PAS",
-        str(case.block_ids[1]),
-        3,
-        "B1-3",
-    )
+    assert set(body) == {"id", "label", "barcode", "stain"}
+    assert (body["stain"], body["label"]) == ("PAS", "B1-3")
     detail = api(who).get(f"/api/cases/{case.case_id}").json()
-    assert [(s["label"], s["stain"], s["level"]) for s in detail["slides"]] == [
-        ("A1", "H&E", None),
-        ("B1-3", "PAS", 3),
+    assert [(s["label"], s["stain"]) for s in detail["slides"]] == [
+        ("A1", "H&E"),
+        ("B1-3", "PAS"),
     ]
-    assert audit_of(database, slide) == [
-        ("slide.details-changed", '{"fields":["block_id","label","level","stain"]}')
-    ]
+    assert audit_of(database, slide) == [("slide.details-changed", '{"fields":["label","stain"]}')]
 
 
-def test_omitted_fields_stay_and_null_clears_block_and_level(api: ApiAs, database: str) -> None:
+def test_omitted_fields_stay(api: ApiAs, database: str) -> None:
     tenant = make_tenant(database)
     case = seeded(database, tenant)
     who = project_person(database, case, tenant, "owner")
     slide = case.slide_ids[0]
-    api(who).patch(f"/api/slides/{slide}", json={"level": 4})
-    response = api(who).patch(f"/api/slides/{slide}", json={"block_id": None, "level": None})
+    response = api(who).patch(f"/api/slides/{slide}", json={"stain": "PAS"})
     assert response.status_code == 200, response.text
     body = response.json()
-    assert (body["label"], body["stain"], body["block_id"], body["level"]) == (
-        "A1",
-        "H&E",
-        None,
-        None,
-    )
+    assert (body["label"], body["stain"]) == ("A1", "PAS")
 
 
 def test_an_unchanged_edit_writes_no_audit_entry(api: ApiAs, database: str) -> None:
@@ -112,8 +100,8 @@ def test_an_unchanged_edit_writes_no_audit_entry(api: ApiAs, database: str) -> N
         ({"stain": ""}, 422),
         ({"stain": None}, 422),
         ({"label": None}, 422),
-        ({"level": 0}, 422),
-        ({"level": 51}, 422),
+        ({"level": 2}, 422),
+        ({"block_id": str(uuid.uuid4())}, 422),
         ({"barcode": "X"}, 422),
         ({"label": "A2"}, 409),
     ],
@@ -126,23 +114,6 @@ def test_bad_edits_are_refused(
     who = project_person(database, case, tenant, "owner")
     response = api(who).patch(f"/api/slides/{case.slide_ids[0]}", json=body)
     assert response.status_code == status, response.text
-
-
-def test_a_block_from_another_case_is_refused(api: ApiAs, database: str) -> None:
-    tenant = make_tenant(database)
-    case = seeded(database, tenant)
-    other = seeded(database, tenant)
-    who = project_person(database, case, tenant, "owner")
-    join_project(database, other.project_id, who, "owner")
-    response = api(who).patch(
-        f"/api/slides/{case.slide_ids[0]}", json={"block_id": str(other.block_ids[0])}
-    )
-    assert response.status_code == 400
-    assert response.json()["code"] == "block-outside-case"
-    loose = api(who).patch(
-        f"/api/slides/{case.loose_slide_id}", json={"block_id": str(case.block_ids[0])}
-    )
-    assert loose.status_code == 400
 
 
 def test_viewers_and_reviewers_change_nothing(api: ApiAs, database: str) -> None:

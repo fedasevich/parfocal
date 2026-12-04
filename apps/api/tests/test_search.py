@@ -149,8 +149,8 @@ def test_every_form_of_an_object_id_resolves_in_its_context(api: ApiAs, database
     assert objects(api, who, "A1//T3") == []
     slashed = owner(
         database,
-        "INSERT INTO cases (tenant_id, project_id, label, source) "
-        f"VALUES ('{s.tenant_id}', '{s.project}', 'S26/0481 2', 'manual') RETURNING id",
+        "INSERT INTO cases (tenant_id, project_id, label) "
+        f"VALUES ('{s.tenant_id}', '{s.project}', 'S26/0481 2') RETURNING id",
     )[0][0]
     owner(
         database,
@@ -258,8 +258,8 @@ def test_search_meets_the_latency_budget_on_100_000_cases(api: ApiAs, database: 
     join_project(database, project, s.people["owner"], "owner")
     owner(
         database,
-        "INSERT INTO cases (tenant_id, project_id, label, source) "
-        f"SELECT '{s.tenant_id}', '{project}', 'BULK-' || lpad(g::text, 6, '0'), 'manual' "
+        "INSERT INTO cases (tenant_id, project_id, label) "
+        f"SELECT '{s.tenant_id}', '{project}', 'BULK-' || lpad(g::text, 6, '0') "
         f"FROM generate_series(1, {SEEDED_CASES}) g",
     )
     owner(database, "ANALYZE cases")

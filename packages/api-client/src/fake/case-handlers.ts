@@ -6,28 +6,19 @@ import type {
   SlideMove,
   SlideMoved,
   SlideOrder,
-  SpecimenDetail,
 } from "../generated/api.ts";
 import { cases, projects, type ScenarioSlide, scenarioNow, slides } from "./scenario.ts";
 import { type CaseOverlay, caseOverlays, groupedProject } from "./scenario-case-overlays.ts";
 
-type SlideEdit = Partial<Pick<SlideDetail, "label" | "stain" | "block_id" | "level">>;
+type SlideEdit = Partial<Pick<SlideDetail, "label" | "stain">>;
 
 const slideEdits = new Map<string, SlideEdit>();
 const caseOrders = new Map<string, string[]>();
 const movedFrom = new Map<string, string | null>();
-const requesters = new Map<string, string>();
-
-export const setFakeRequester = (caseId: string, requestedBy: string | null | undefined) => {
-  const trimmed = requestedBy?.trim();
-  if (trimmed) requesters.set(caseId, trimmed);
-  else requesters.delete(caseId);
-};
 
 export const resetSlideEdits = () => {
   slideEdits.clear();
   caseOrders.clear();
-  requesters.clear();
   for (const [id, label] of movedFrom) {
     const slide = slides.find((item) => item.id === id);
     if (slide !== undefined) slide.caseLabel = label;
@@ -50,10 +41,8 @@ export const editedSlideLabel = (slide: ScenarioSlide): string =>
 const toSlideDetail = (slide: ScenarioSlide): SlideDetail => ({
   id: slide.id,
   label: slide.label,
-  block_id: null,
   barcode: null,
   stain: slide.stain,
-  level: null,
   ...slideEdits.get(slide.id),
 });
 
@@ -85,24 +74,6 @@ const slidesOfCase = (caseId: string): ScenarioSlide[] => {
   return [...inCase].sort((first, second) => rank(first) - rank(second));
 };
 
-const specimensOf = (label: string): SpecimenDetail[] => {
-  const overlay = caseOverlays.find((item) => item.label === label);
-  if (overlay === undefined) return [];
-  return [
-    {
-      id: `fake-specimen-${label}`,
-      letter: "A",
-      type: null,
-      site: overlay.site,
-      laterality: "unknown",
-      procedure: null,
-      collected_at: null,
-      received_at: overlay.receivedAt,
-      blocks: [],
-    },
-  ];
-};
-
 export const toCaseDetail = (caseId: string): CaseDetail | null => {
   const found = cases.find((item) => item.id === caseId);
   if (found === undefined) return null;
@@ -112,9 +83,6 @@ export const toCaseDetail = (caseId: string): CaseDetail | null => {
     id: found.id,
     project_id: project.id,
     label: caseOverlayOf(caseId)?.label ?? found.label,
-    source: "manual",
-    requested_by: requesters.get(caseId) ?? null,
-    specimens: specimensOf(caseOverlayOf(caseId)?.label ?? found.label),
     slides: slidesOfCase(caseId).map(toSlideDetail),
   };
 };
@@ -159,8 +127,6 @@ export const caseHandlers = (): RequestHandler[] => [
     const edit: SlideEdit = { ...slideEdits.get(slide.id) };
     if (change.label != null) edit.label = change.label;
     if (change.stain != null) edit.stain = change.stain;
-    if (change.block_id !== undefined) edit.block_id = change.block_id;
-    if (change.level !== undefined) edit.level = change.level;
     slideEdits.set(slide.id, edit);
     return HttpResponse.json(toSlideDetail(slide));
   }),
@@ -196,7 +162,6 @@ export const caseHandlers = (): RequestHandler[] => [
       to_case_id: target.id,
       result_set_ids: [],
       task_ids: [],
-      block_cleared: false,
     };
     return HttpResponse.json(moved);
   }),
@@ -211,14 +176,6 @@ export const caseHandlers = (): RequestHandler[] => [
         "slide-outside-case",
       );
     caseOrders.set(params.caseId, [...listed, ...current.filter((id) => !listed.includes(id))]);
-    return HttpResponse.json(toCaseDetail(params.caseId));
-  }),
-  http.put<{ caseId: string }>("*/api/cases/:caseId/requested-by", async ({ params, request }) => {
-    if (toCaseDetail(params.caseId) === null) return problem(404, "Case not found", "not-found");
-    const { requested_by: requestedBy } = (await request.json()) as {
-      requested_by: string | null;
-    };
-    setFakeRequester(params.caseId, requestedBy);
     return HttpResponse.json(toCaseDetail(params.caseId));
   }),
 ];

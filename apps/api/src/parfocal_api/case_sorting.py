@@ -31,7 +31,7 @@ from parfocal_api.result_pairing import (
 )
 from parfocal_api.result_sets import require_uploading
 from parfocal_api.slide_ingest import label_of
-from parfocal_api.tables import CaseSource, cases, slides, uploads
+from parfocal_api.tables import cases, slides, uploads
 from parfocal_api.uploads import Settings, paired_slide
 from parfocal_common.pairing import (
     Certainty,
@@ -363,7 +363,6 @@ async def create_cases(
                         "tenant_id": draft.tenant_id,
                         "project_id": draft.project_id,
                         "label": label,
-                        "source": CaseSource.UPLOAD,
                         "created_by_user_id": author,
                     }
                     for label, case_id in created.items()
@@ -379,10 +378,6 @@ async def create_cases(
             AuditTarget.CASE,
             case_id,
             tenant_id=draft.tenant_id,
-            details={
-                "source": CaseSource.UPLOAD,
-                "specimens": 0,
-            },
         )
     return created
 

@@ -134,8 +134,8 @@ def make_case(database: str, tenant_id: uuid.UUID, project_id: uuid.UUID, label:
         str(
             owner(
                 database,
-                "INSERT INTO cases (tenant_id, project_id, label, source) "
-                f"VALUES ('{tenant_id}', '{project_id}', '{label}', 'manual') RETURNING id",
+                "INSERT INTO cases (tenant_id, project_id, label) "
+                f"VALUES ('{tenant_id}', '{project_id}', '{label}') RETURNING id",
             )[0][0]
         )
     )

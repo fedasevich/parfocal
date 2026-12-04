@@ -1,6 +1,4 @@
 import argparse
-import csv
-import io
 import os
 import sys
 import time
@@ -8,18 +6,13 @@ import uuid
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from enum import StrEnum
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 from typing import Any
 
 import httpx2
 
-from parfocal_api.case_imports import column_name, dialect_of
-from parfocal_api.slide_ingest import label_of
-from parfocal_common.object_ids import LOOSE_FOLDER
 from parfocal_common.pairing import HEAD_BYTES, FileKind, kind_of
 
-MANIFEST_COLUMNS = ("file", "case")
-MANIFEST = "manifest.csv"
 PUT_ATTEMPTS = 4
 FINISHED = {"ready", "failed", "skipped"}
 UNFINISHED = ("uploading", "processing", "waiting")
@@ -40,37 +33,10 @@ class Outcome(StrEnum):
 
 
 @dataclass(frozen=True)
-class ManifestProblem:
+class ImportProblem:
     row: int
     column: str | None
     message: str
-
-
-@dataclass(frozen=True)
-class SlideFile:
-    row: int
-    path: Path
-    case: str
-
-
-@dataclass
-class Manifest:
-    columns: list[str] = field(default_factory=list[str])
-    rows: list[dict[str, str]] = field(default_factory=list[dict[str, str]])
-    files: list[SlideFile] = field(default_factory=list[SlideFile])
-    problems: list[ManifestProblem] = field(default_factory=list[ManifestProblem])
-
-    @property
-    def cases(self) -> list[str]:
-        return list(dict.fromkeys(item.case for item in self.files))
-
-    def case_csv(self) -> str:
-        kept = [name for name in self.columns if name != "file"]
-        out = io.StringIO()
-        writer = csv.DictWriter(out, fieldnames=kept, extrasaction="ignore", lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(self.rows)
-        return out.getvalue()
 
 
 @dataclass
@@ -91,7 +57,7 @@ class ImportReport:
     cases_created: int = 0
     cases_existing: int = 0
     files: list[FileResult] = field(default_factory=list[FileResult])
-    problems: list[ManifestProblem] = field(default_factory=list[ManifestProblem])
+    problems: list[ImportProblem] = field(default_factory=list[ImportProblem])
 
     @property
     def unfinished(self) -> int:
@@ -111,62 +77,6 @@ class ImportStoppedError(Exception):
         self.message = message
 
 
-def inside(folder: Path, name: str) -> Path | None:
-    relative = PurePosixPath(name.replace("\\", "/"))
-    if relative.is_absolute() or ".." in relative.parts:
-        return None
-    return folder.joinpath(*relative.parts)
-
-
-def read_manifest(text: str, folder: Path) -> Manifest:
-    manifest = Manifest()
-    reader = csv.DictReader(io.StringIO(text), dialect=dialect_of(text))
-    if reader.fieldnames is None:
-        manifest.problems.append(ManifestProblem(1, None, "The manifest is empty"))
-        return manifest
-    manifest.columns = [column_name(name) for name in reader.fieldnames]
-    reader.fieldnames = manifest.columns
-    missing = [name for name in ("file", "case") if name not in manifest.columns]
-    if missing:
-        manifest.problems.append(ManifestProblem(1, None, f"Missing columns: {', '.join(missing)}"))
-        return manifest
-    unknown = [name for name in manifest.columns if name not in MANIFEST_COLUMNS]
-    if unknown:
-        manifest.problems.append(ManifestProblem(1, None, f"Unknown columns: {', '.join(unknown)}"))
-    seen: dict[Path, int] = {}
-    for line, row in enumerate(reader, start=2):
-        cells = {name: (row.get(name) or "").strip() for name in manifest.columns}
-        name, case = cells["file"], cells["case"]
-        if not name and not case:
-            continue
-        if not case:
-            manifest.problems.append(ManifestProblem(line, "case", "The case is empty"))
-            continue
-        if case == LOOSE_FOLDER:
-            manifest.problems.append(ManifestProblem(line, "case", "~ cannot be a case label"))
-            continue
-        path = inside(folder, name) if name else None
-        if path is None:
-            message = "The file is empty" if not name else "The file must be inside the folder"
-            manifest.problems.append(ManifestProblem(line, "file", message))
-            continue
-        if not path.is_file():
-            manifest.problems.append(ManifestProblem(line, "file", f"No such file: {name}"))
-            continue
-        resolved = path.resolve()
-        if resolved in seen:
-            manifest.problems.append(
-                ManifestProblem(line, "file", f"The file is listed on row {seen[resolved]}")
-            )
-            continue
-        seen[resolved] = line
-        manifest.rows.append(cells)
-        manifest.files.append(SlideFile(line, path, case))
-    if not manifest.files and not manifest.problems:
-        manifest.problems.append(ManifestProblem(2, None, "The manifest lists no files"))
-    return manifest
-
-
 def answer(response: httpx2.Response, *expected: int) -> Any:
     if response.status_code not in (expected or (200,)):
         try:
@@ -176,26 +86,6 @@ def answer(response: httpx2.Response, *expected: int) -> Any:
             detail = response.text
         raise ImportStoppedError(f"{response.request.method} {response.status_code}: {detail}")
     return response.json()
-
-
-def import_cases(
-    api: httpx2.Client, project_id: uuid.UUID, manifest: Manifest, dry_run: bool
-) -> Any:
-    return answer(
-        api.post(
-            f"/api/projects/{project_id}/case-imports",
-            json={"csv": manifest.case_csv(), "dry_run": dry_run},
-        )
-    )
-
-
-def case_ids(api: httpx2.Client, project_id: uuid.UUID) -> dict[str, str]:
-    found = answer(api.get("/api/cases", params={"project_id": str(project_id)}))
-    return {item["label"]: item["id"] for item in found}
-
-
-def labels_in(api: httpx2.Client, case_id: str) -> set[str]:
-    return {item["label"] for item in answer(api.get(f"/api/cases/{case_id}"))["slides"]}
 
 
 def put_part(storage: httpx2.Client, url: str, data: bytes, sleep: Callable[[float], None]) -> str:
@@ -370,62 +260,12 @@ def wait_for(
         sleep(1)
 
 
-def import_folder(
-    api: httpx2.Client,
-    storage: httpx2.Client,
-    project_id: uuid.UUID,
-    folder: Path,
-    manifest_text: str,
-    *,
-    dry_run: bool = False,
-    wait_seconds: float = 0,
-    sleep: Callable[[float], None] = time.sleep,
-    clock: Callable[[], float] = time.monotonic,
-    progress: Callable[[FileResult], None] = lambda _: None,
-) -> ImportReport:
-    manifest = read_manifest(manifest_text, folder)
-    report = ImportReport(problems=list(manifest.problems))
-    if report.problems:
-        return report
-    checked = import_cases(api, project_id, manifest, dry_run=True)
-    report.cases_created, report.cases_existing = (
-        checked["cases_created"],
-        checked["cases_existing"],
-    )
-    report.problems = [
-        ManifestProblem(item["row"], item["column"], item["message"])
-        for item in checked["problems"]
-    ]
-    if report.problems or dry_run:
-        return report
-    import_cases(api, project_id, manifest, dry_run=False)
-    ids = case_ids(api, project_id)
-    taken = {label: labels_in(api, ids[label]) for label in manifest.cases}
-    for item in manifest.files:
-        name = item.path.relative_to(folder).as_posix()
-        result = FileResult(item.row, name, item.case, Outcome.ALREADY_IN_CASE)
-        if label_of(item.path.name) not in taken[item.case]:
-            try:
-                result.outcome, result.upload_id = send(
-                    api, storage, project_id, item.path, ids[item.case], sleep
-                )
-            except (ImportStoppedError, httpx2.TransportError) as error:
-                result.outcome = Outcome.FAILED
-                result.message = getattr(error, "message", None) or type(error).__name__
-        report.files.append(result)
-        progress(result)
-    if wait_seconds > 0:
-        wait_for(api, report.files, wait_seconds, sleep, clock)
-    return report
-
-
 def dropped_files(folder: Path) -> list[Path]:
     return sorted(
         path
         for path in folder.rglob("*")
         if path.is_file()
         and not any(part.startswith(".") for part in path.relative_to(folder).parts)
-        and path != folder / MANIFEST
     )
 
 
@@ -449,19 +289,19 @@ def drop_of(project_id: uuid.UUID, folder: Path, files: list[Path]) -> dict[str,
     return {"project_id": str(project_id), "cases": "names", "files": entries}
 
 
-def unplaced(sorting: dict[str, Any]) -> list[ManifestProblem]:
+def unplaced(sorting: dict[str, Any]) -> list[ImportProblem]:
     problems = [
-        ManifestProblem(0, item["path"], "No case number in its folder or file name")
+        ImportProblem(0, item["path"], "No case number in its folder or file name")
         for item in sorting["slides"]
         if item["outcome"] == "loose"
     ]
     for item in sorting["results"]:
         if item["outcome"] == "tie":
-            problems.append(ManifestProblem(0, item["path"], "The result matches several slides"))
+            problems.append(ImportProblem(0, item["path"], "The result matches several slides"))
         elif item["outcome"] == "unmatched":
-            problems.append(ManifestProblem(0, item["path"], "The result matches no slide"))
+            problems.append(ImportProblem(0, item["path"], "The result matches no slide"))
     problems.extend(
-        ManifestProblem(0, path, "Neither a slide nor a result") for path in sorting["others"]
+        ImportProblem(0, path, "Neither a slide nor a result") for path in sorting["others"]
     )
     return problems
 
@@ -501,7 +341,7 @@ def import_named(
     files = dropped_files(folder)
     if not files or len(files) > DROP_LIMIT:
         message = "The folder holds no files" if not files else f"More than {DROP_LIMIT} files"
-        report.problems.append(ManifestProblem(0, None, message))
+        report.problems.append(ImportProblem(0, None, message))
         return report
     drop = drop_of(project_id, folder, files)
     checked = answer(api.post("/api/uploads/sorting", json=drop))
@@ -594,7 +434,6 @@ def main(argv: list[str] | None = None) -> int:
         description="Upload a folder of slides and AI results into cases",
     )
     parser.add_argument("folder", type=Path)
-    parser.add_argument("--manifest", type=Path, help="defaults to manifest.csv in the folder")
     parser.add_argument(
         "--cases-from-names",
         action="store_true",
@@ -623,29 +462,16 @@ def main(argv: list[str] | None = None) -> int:
         httpx2.Client(timeout=300) as storage,
     ):
         try:
-            if args.cases_from_names:
-                report = import_named(
-                    api,
-                    storage,
-                    args.project,
-                    folder,
-                    dry_run=args.dry_run,
-                    wait_seconds=args.wait,
-                    import_as_is=args.import_as_is,
-                    progress=shown,
-                )
-            else:
-                manifest = (args.manifest or folder / MANIFEST).read_text(encoding="utf-8-sig")
-                report = import_folder(
-                    api,
-                    storage,
-                    args.project,
-                    folder,
-                    manifest,
-                    dry_run=args.dry_run,
-                    wait_seconds=args.wait,
-                    progress=shown,
-                )
+            report = import_named(
+                api,
+                storage,
+                args.project,
+                folder,
+                dry_run=args.dry_run,
+                wait_seconds=args.wait,
+                import_as_is=args.import_as_is,
+                progress=shown,
+            )
         except ImportStoppedError as error:
             print(error.message, file=sys.stderr)
             return 1

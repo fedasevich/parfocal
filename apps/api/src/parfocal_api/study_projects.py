@@ -4,12 +4,11 @@ from collections.abc import Iterable
 from dataclasses import asdict, dataclass
 from typing import Any
 
-from fastapi import Response
 from sqlalchemy import func, insert, select, update
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.audit import actor_of
-from parfocal_api.case_creation import BlockDraft, CaseDraft, SpecimenDraft, create_case
+from parfocal_api.case_creation import CaseDraft, create_case
 from parfocal_api.class_templates import TaxonomyTemplate
 from parfocal_api.principals import MemberPrincipal
 from parfocal_api.projects import ProjectDeletion, ProjectDraft, create_project, delete_project
@@ -37,7 +36,6 @@ from parfocal_api.showcase import (
     shared_actors,
 )
 from parfocal_api.showcase_accounts import SeededAccount, add_account, add_member
-from parfocal_api.showcase_case import SPECIMEN
 from parfocal_api.showcase_demo import built_in_templates, store_seeded_cells
 from parfocal_api.showcase_results import CELLS_FILE, CELLS_MODEL, model_cells, model_regions
 from parfocal_api.showcase_reviews import (
@@ -85,7 +83,6 @@ SIGN_OUT_SLIDE = REVIEW_SLIDES[1]
 QUEUE_SLIDES = ("Study queue 1", "Study queue 2")
 ANNOTATE_SLIDE = "Study annotate"
 CASE_LABEL = "Study case"
-REQUESTED_BY = "Dr. Jana Horáková, surgery"
 CELL_TASK = "Study cell review"
 CELL_SLIDE = "Study cells"
 CELL_FILES = ("CMU-1.tiff", "CMU-1-JP2K-33005.svs", "CMU-1.ndpi")
@@ -408,13 +405,7 @@ async def study_case(
     connection: AsyncConnection, creator: MemberPrincipal, project_id: uuid.UUID
 ) -> uuid.UUID:
     made = await create_case(
-        CaseDraft(
-            project_id=project_id,
-            label=CASE_LABEL,
-            requested_by=REQUESTED_BY,
-            specimens=[SpecimenDraft(letter="A", site=SPECIMEN, blocks=[BlockDraft(number=1)])],
-        ),
-        Response(),
+        CaseDraft(project_id=project_id, label=CASE_LABEL),
         creator,
         connection,
     )

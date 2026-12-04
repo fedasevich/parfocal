@@ -40,7 +40,6 @@ class SlideMoved(BaseModel):
     to_case_id: uuid.UUID | None
     result_set_ids: list[uuid.UUID]
     task_ids: list[uuid.UUID]
-    block_cleared: bool
 
 
 class SameCaseError(BadRequestError):
@@ -135,9 +134,7 @@ async def move_slide(
     await require_free_label(connection, slide_id, slide.project_id, move.case_id, slide.label)
     task_ids = await holding_tasks(connection, slide_id)
     await connection.execute(
-        update(slides)
-        .where(slides.c.id == slide_id)
-        .values(case_id=move.case_id, block_id=None, position=None)
+        update(slides).where(slides.c.id == slide_id).values(case_id=move.case_id, position=None)
     )
     sets = list(
         (
@@ -156,7 +153,6 @@ async def move_slide(
         "reason": move.reason,
         "result_sets": len(sets),
         "tasks": len(task_ids),
-        "block_cleared": slide.block_id is not None,
     }
     sides = [("in", move.case_id)] if move.case_id is not None else []
     if slide.case_id is not None:
@@ -189,5 +185,4 @@ async def move_slide(
         to_case_id=move.case_id,
         result_set_ids=sets,
         task_ids=task_ids,
-        block_cleared=slide.block_id is not None,
     )
