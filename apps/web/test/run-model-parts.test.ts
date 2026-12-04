@@ -29,14 +29,13 @@ const model = (patch: Partial<ProjectModel>): ProjectModel =>
     ...patch,
   }) as ProjectModel;
 
-const slide = (id: string, label: string, sets: string[], inCase: boolean): ProjectSlide =>
-  ({
-    id,
-    label,
-    stain: "H&E",
-    case: inCase ? { id: "c1", label: "C-12" } : null,
-    result_set_ids: sets,
-  }) as ProjectSlide;
+const slide = (id: string, label: string, sets: string[], inCase: boolean): ProjectSlide => ({
+  id,
+  label,
+  stain: "H&E",
+  case: inCase ? { id: "c1", label: "C-12" } : null,
+  result_set_ids: sets,
+});
 
 const names = new Map([["s1", "PathoSAM + HoVer-NeXt"]]);
 
