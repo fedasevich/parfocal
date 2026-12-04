@@ -310,7 +310,7 @@ def test_replies_notify_followers_who_may_see_them(api: ApiAs, database: str) ->
         "origin": {
             "route": "task",
             "project_id": str(s.project),
-            "case_id": None,
+            "folder_id": None,
             "task_id": str(s.task),
             "slide_id": None,
         },
