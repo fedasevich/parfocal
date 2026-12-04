@@ -2,6 +2,32 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.110.0 (2026-12-04)
+
+### Features
+
+- ADAPT-034: Rename slide copy fields and timing area to folder and projects
+- ADAPT-034: Update remaining screen text for folders and refresh catalogs
+- ADAPT-034: A guard keeps the removed words out
+
+### Fixes
+
+- ADAPT-034: Use viewer key in issue-states screen titles
+- ADAPT-034: Remove an unused import
+
+### Refactoring
+
+- ADAPT-034: Rename fake API, scene keys, telemetry and UI helper names
+
+### Docs
+
+- ADAPT-033: Log the reseed and the walkthrough
+- ADAPT-034: Log after merge
+
+### Tests
+
+- ADAPT-034: Update test return paths, sample paths and folder variable names
+
 ## v0.109.0 (2026-12-04)
 
 ### Features
