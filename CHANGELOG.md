@@ -2,6 +2,37 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.107.0 (2026-12-04)
+
+### Features
+
+- ADAPT-028: Uploads, imports and webhooks sort into folders by one rule
+- ADAPT-028: The upload wizards, drawer and fakes say folder
+- ADAPT-027: Owners rename and delete a folder
+- ADAPT-027: Regenerate client and fake folder actions
+- ADAPT-027: Rename and delete folders and edit loose slides on the project page
+
+### Fixes
+
+- ADAPT-027: An upload still running into a deleted folder lands in the project
+
+### Docs
+
+- ADAPT-030: Log the v0.106.0 deploy
+- ADAPT-026: Log the CI fixes
+- ADAPT-027: Log after merge
+- ADAPT-028: Log after merge
+
+### Tests
+
+- ADAPT-026: Match two browser specs to the folder screens and run timing budgets first
+- ADAPT-027: Read the folder name in the loose slide tests
+
+### Other
+
+- ADAPT-027: Merge main
+- ADAPT-028: Merge main
+
 ## v0.106.0 (2026-12-04)
 
 ### Features
