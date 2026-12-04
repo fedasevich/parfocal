@@ -2,6 +2,42 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.101.0 (2026-12-04)
+
+### Features
+
+- ADAPT-021: Remove emergency access from the API
+
+### Fixes
+
+- PILOT-010: Restore submit blockers, unsure areas, lock reason and thread warning
+
+### Refactoring
+
+- PILOT-010: Extract GuidedBanner to keep guided-review under 1200 lines
+
+### Docs
+
+- ADAPT-017: Format superseded status in the two clinical report ADRs
+- ADAPT-021: Log after merge
+- PILOT-010: Log after merge
+- ADAPT-023: Log the v0.100.0 deploy
+- ADAPT-021: Log the owner's yes for the planned drops
+
+### Tests
+
+- SHELL-002: Refresh recorded project responses with hashed colour
+- ADAPT-016: Expect 39 issue states and 46 state buttons
+- PILOT-010: Update inspector panel browser spec for three tabs
+- PILOT-010: Update guided review, staging, survey and timer specs for Submit dialog
+- FOUND-070: Approve UI kit baselines captured on CI
+
+### Other
+
+- ADAPT-021: Checkpoint, generated files and tests are left
+- ADAPT-021: Checkpoint, API tests and verification are left
+- ADAPT-021: Checkpoint, verify-changed and the db suites are left
+
 ## v0.100.0 (2026-12-04)
 
 ### Features
