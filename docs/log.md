@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-04
 
+- ADAPT-026 The folder API and the project page replace cases. New folder is a one-field dialog, the Slides tab groups by folder, and the old audit names stay readable. UI kit baselines for the new project and new folder stories are still to be captured on CI.
 - ADAPT-025 Deployed v0.104.0 with revision 0173 (the cases table becomes folders). Production holds 6 folders with 12 slides in them, no row was dropped, and all 6 seeded projects open. Deploy cost: TODO.
 - TEST-052 CI on main was red in the db job only. Two tests still expected what ADAPT-022 (no privacy mode) and ADAPT-024 (a case is a name and slides) removed, and are fixed. The wall clock budgets now run alone after the parallel db tests, and the rate limit flood test sends half the requests so it fits in one minute on a slow runner.
 - ADAPT-025 The cases table is now folders in the database and the Python code, with revision 0173. A folder name is unique among live folders only, and the API contract is unchanged.
