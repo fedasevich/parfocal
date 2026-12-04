@@ -64,3 +64,14 @@ test("a folder hit opens the project page with that folder in view", async ({ pa
   await expect(page).toHaveURL(/\/projects\/[0-9a-f-]+\?tab=slides&folder=[0-9a-f-]+/);
   await expect(page.getByTestId("folder-group").first()).toBeVisible();
 });
+
+test("the row of scopes ends where its last scope ends", async ({ page }) => {
+  await page.goto("/search");
+  const scopes = page.getByRole("radiogroup", { name: "Search scope" });
+  const row = await scopes.boundingBox();
+  const last = await scopes.getByRole("radio").last().boundingBox();
+  expect(row).not.toBeNull();
+  expect(last).not.toBeNull();
+  if (row === null || last === null) return;
+  expect(row.x + row.width - (last.x + last.width)).toBeLessThan(6);
+});

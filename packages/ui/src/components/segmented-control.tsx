@@ -29,7 +29,7 @@ function SegmentedControl({
       data-slot="segmented-control"
       className={cn(
         "min-w-0 items-stretch gap-0.5 rounded-ctl bg-seg-track p-0.5",
-        fill ? "flex" : "inline-flex",
+        fill ? "flex" : "inline-flex w-fit max-w-full",
         wrap && "flex-wrap",
         className,
       )}
