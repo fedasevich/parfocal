@@ -115,6 +115,18 @@ test("round 5 tasks start in the participant's seeded project and keep round 4's
     goal("whole-slide"),
     "Quickly bring up a view of the entire tissue scan, then get back to the close-up you were looking at.",
   );
+  assert.equal(
+    goal("compare"),
+    "This folder has a second slide. Show it next to the slide you are reading.",
+  );
+  assert.equal(
+    goal("add-scans"),
+    "New scans have just arrived on your computer. Start adding them to this folder.",
+  );
+  for (const task of round5Tasks) {
+    assert.doesNotMatch(task.instruction, /\b(case|patient)\b/i, task.id);
+    assert.doesNotMatch(task.title, /\b(case|patient)\b/i, task.id);
+  }
   const cells = round5Tasks.find((task) => task.id === "check-cells");
   assert.ok(cells);
   assert.equal(

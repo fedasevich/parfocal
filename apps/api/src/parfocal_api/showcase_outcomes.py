@@ -59,9 +59,9 @@ from parfocal_common.result_store import ResultStore
 
 OUTCOME_TASK = "Every outcome review"
 CLASS_TASK = "Class decision queue example"
-OUTCOME_SLIDES = ("Case outcomes 1", "Case outcomes 2", "Case outcomes 3")
-LOOK_AGAIN_SLIDE = "Case look again"
-CLASS_SLIDE = "Case class decision"
+OUTCOME_SLIDES = ("Slide outcomes 1", "Slide outcomes 2", "Slide outcomes 3")
+LOOK_AGAIN_SLIDE = "Slide look again"
+CLASS_SLIDE = "Slide class decision"
 SLIDE_LABELS = (*OUTCOME_SLIDES, LOOK_AGAIN_SLIDE, CLASS_SLIDE)
 LEFT_OPEN_NOTE = "Left open on purpose, the border needs a deeper level"
 LOOK_AGAIN_NOTE = "The outline moved, please look again"

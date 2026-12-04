@@ -23,11 +23,6 @@ ROUTES = Path(__file__).resolve().parent.parent / "apps/web/src/routes"
 STUDY = "Sentinel node metastasis study"
 GALLERY = "Scanner format comparison"
 DASHES = "[" + chr(0x2013) + chr(0x2014) + "]"
-UNGUIDED = {
-    "projects.$projectId.cases.$caseId.index.tsx",
-    "projects.$projectId.cases.$caseId.report.tsx",
-    "projects.$projectId.cases.$caseId.co-sign.tsx",
-}
 
 
 def seeded() -> Seed:
@@ -47,7 +42,7 @@ def seeded() -> Seed:
     )
     add_slides(seed, GALLERY, [{"id": "s-cmu", "label": "CMU-1.tiff"}])
     add_slides(seed, STUDY, [{"id": "s-other", "label": "CMU-1.tiff"}])
-    add_folders(seed, [{"id": "c-1", "name": "Showcase case", "project_id": "p-clinical"}])
+    add_folders(seed, [{"id": "f-1", "name": "Batch 1", "project_id": "p-study"}])
     add_single(seed, "adj_task:adjudicator", "t-queue")
     add_single(seed, "job", None)
     return seed
@@ -93,8 +88,8 @@ class ResolveTest(unittest.TestCase):
     def test_folders_and_singles(self) -> None:
         seed = seeded()
         self.assertEqual(
-            fill("/projects/{folder_project:Showcase case}/folders/{folder:Showcase case}", seed),
-            "/projects/p-clinical/folders/c-1",
+            fill("/projects/{folder_project:Batch 1}/folders/{folder:Batch 1}", seed),
+            "/projects/p-study/folders/f-1",
         )
         self.assertEqual(fill("{adj_task:adjudicator}", seed), "t-queue")
 
@@ -118,7 +113,6 @@ class ContentTest(unittest.TestCase):
             path.name
             for path in sorted(ROUTES.glob("*.tsx"))
             if path.name != "__root.tsx"
-            and path.name not in UNGUIDED
             and not any(route_pattern(path.name).match(url) for url in shaped)
         ]
         self.assertEqual(missing, [])

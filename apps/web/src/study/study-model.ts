@@ -309,15 +309,14 @@ export const round5Tasks: StudyTask[] = [
   {
     id: "compare",
     title: "Compare two slides",
-    instruction: "This case has a second slide. Show it next to the slide you are reading.",
+    instruction: "This folder has a second slide. Show it next to the slide you are reading.",
     startPath: reviewOnStudySlide,
     check: { path: "[?&]with=" },
   },
   {
     id: "add-scans",
     title: "Add new scans",
-    instruction:
-      "New scans for this patient have just arrived on your computer. Start adding them to this case.",
+    instruction: "New scans have just arrived on your computer. Start adding them to this folder.",
     startPath: reviewOnStudySlide,
     check: { path: "/upload(\\?|$)" },
   },

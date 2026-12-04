@@ -82,7 +82,7 @@ REVIEW_SLIDES = ("Study review 1", "Study review 2")
 SIGN_OUT_SLIDE = REVIEW_SLIDES[1]
 QUEUE_SLIDES = ("Study queue 1", "Study queue 2")
 ANNOTATE_SLIDE = "Study annotate"
-CASE_LABEL = "Study case"
+FOLDER_NAME = "Study folder"
 CELL_TASK = "Study cell review"
 CELL_SLIDE = "Study cells"
 CELL_FILES = ("CMU-1.tiff", "CMU-1-JP2K-33005.svs", "CMU-1.ndpi")
@@ -119,7 +119,7 @@ class StudyProject:
     seat_id: uuid.UUID
     review_task_id: uuid.UUID
     review_slide_id: uuid.UUID
-    case_id: uuid.UUID
+    folder_id: uuid.UUID
     queue_task_id: uuid.UUID
     queue_slide_id: uuid.UUID
     annotate_task_id: uuid.UUID
@@ -401,10 +401,10 @@ async def answer_every_region(
         await connection.execute(insert(review_decisions), rows)
 
 
-async def study_case(
+async def study_folder(
     connection: AsyncConnection, creator: MemberPrincipal, project_id: uuid.UUID
 ) -> uuid.UUID:
-    made = await create_folder(project_id, FolderDraft(name=CASE_LABEL), creator, connection)
+    made = await create_folder(project_id, FolderDraft(name=FOLDER_NAME), creator, connection)
     return made.id
 
 
@@ -443,12 +443,12 @@ async def seed_study_project(
     )
 
     async def with_result(
-        label: str, case_id: uuid.UUID | None = None
+        label: str, folder_id: uuid.UUID | None = None
     ) -> tuple[uuid.UUID, uuid.UUID]:
         taken = pool.next()
         facts = sample_facts(taken.stored)
-        if case_id is not None:
-            facts["folder_id"] = case_id
+        if folder_id is not None:
+            facts["folder_id"] = folder_id
         slide = await add_slide(connection, seeded, project.id, label, facts)
         return slide.id, await ready_set(
             connection, creator, slide, taken.file, "regions.parfocal.json"
@@ -456,8 +456,8 @@ async def seed_study_project(
 
     queued = dict([await with_result(label) for label in QUEUE_SLIDES])
     queue_id = await seed_queue(connection, seeded, creator, results, project.id, queued)
-    case_id = await study_case(connection, creator, project.id)
-    reviewed = dict([await with_result(label, case_id) for label in REVIEW_SLIDES])
+    folder_id = await study_folder(connection, creator, project.id)
+    reviewed = dict([await with_result(label, folder_id) for label in REVIEW_SLIDES])
     review_id = await review_task(
         connection,
         creator,
@@ -509,7 +509,7 @@ async def seed_study_project(
         seat_id=seat_id,
         review_task_id=review_id,
         review_slide_id=next(iter(reviewed)),
-        case_id=case_id,
+        folder_id=folder_id,
         queue_task_id=queue_id,
         queue_slide_id=next(iter(queued)),
         annotate_task_id=annotate_id,

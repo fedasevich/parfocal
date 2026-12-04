@@ -30,15 +30,15 @@ after(() => {
 });
 
 const showcase = scenario.folders.find(
-  (item) => item.label === "Showcase case" && item.project === "P03",
+  (item) => item.label === "Batch 1" && item.project === "P03",
 );
 
-test("the showcase case opens with its three gallery slides", async () => {
+test("the showcase folder opens with its three gallery slides", async () => {
   assert.ok(showcase);
   const opened = await getFolder(scenario.projectByCode(showcase.project).id, showcase.id);
   assert.equal(opened.status, 200);
   if (opened.status !== 200) return;
-  assert.equal(opened.data.name, "Showcase case");
+  assert.equal(opened.data.name, "Batch 1");
   assert.deepEqual(
     opened.data.slides.map((slide) => slide.label),
     ["CMU-1-Small-Region.svs", "CMU-1.ndpi", "Philips-4.tiff"],

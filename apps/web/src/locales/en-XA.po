@@ -3413,7 +3413,7 @@ msgid "Add slides"
 msgstr ""
 
 #: src/screens/jobs/run-model-window.tsx
-msgid "Add slides by name or case"
+msgid "Add slides by name or folder"
 msgstr ""
 
 #: src/screens/upload/live-wizard.tsx
@@ -4925,10 +4925,6 @@ msgstr ""
 
 #: ../../packages/ui/src/components/analysis-cards.tsx
 msgid "Cannot change the category"
-msgstr ""
-
-#: src/app-tour/tour-chapters.ts
-msgid "Cases"
 msgstr ""
 
 #. placeholder {0}: cell.number
@@ -8143,6 +8139,7 @@ msgstr ""
 msgid "Folder, then name, then ID"
 msgstr ""
 
+#: src/app-tour/tour-chapters.ts
 #: src/screens/upload/check-step.tsx
 #: src/screens/upload/files-step.tsx
 #: src/screens/upload/live-wizard.tsx
@@ -15556,7 +15553,7 @@ msgid "Scope"
 msgstr ""
 
 #: src/app-tour/tour-chapters.ts
-msgid "Scope narrows the list to slides, cases, tasks or people."
+msgid "Scope narrows the list to slides, folders, tasks or people."
 msgstr ""
 
 #: ../../packages/ui/src/components/display-panel.tsx
@@ -18712,7 +18709,7 @@ msgid "The screenshot that will be sent, with slides and patient details blurred
 msgstr ""
 
 #: src/app-tour/tour-chapters.ts
-msgid "The search box in the top bar opens from anywhere, also with Command K. It finds slides, cases, IDs such as T2 and people."
+msgid "The search box in the top bar opens from anywhere, also with Command K. It finds slides, folders, IDs such as T2 and people."
 msgstr ""
 
 #: src/app-tour/tour-chapters.ts
@@ -18818,7 +18815,7 @@ msgid "The slide, its objects and the decision panel do not fit on a phone scree
 msgstr ""
 
 #: src/app-tour/tour-chapters.ts
-msgid "The Slides tab groups the slides of a project by case."
+msgid "The Slides tab groups the slides of a project by folder."
 msgstr ""
 
 #: src/screens/jobs/run-model-window.tsx
@@ -20241,12 +20238,12 @@ msgstr ""
 msgid "Upload slides and their AI results"
 msgstr ""
 
-#: src/app-tour/tour-chapters.ts
-msgid "Upload to a case adds new slides straight into that case."
-msgstr ""
-
 #: src/shell/page-title-names.ts
 msgid "Upload to a folder"
+msgstr ""
+
+#: src/app-tour/tour-chapters.ts
+msgid "Upload to a folder adds new slides straight into that folder."
 msgstr ""
 
 #: src/screens/admin/overview.tsx

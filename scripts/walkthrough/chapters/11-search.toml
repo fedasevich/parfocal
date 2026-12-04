@@ -1,7 +1,7 @@
 [[chapter]]
 title = "Search"
 group = "core"
-intro = "Search finds projects, cases, slides, object IDs such as T2·C145, people and actions. It works from the top bar, from Cmd K anywhere, and as its own page with scope chips."
+intro = "Search finds projects, folders, slides, object IDs such as T2·C145, people and actions. It works from the top bar, from Cmd K anywhere, and as its own page with scope chips."
 
 [[chapter.step]]
 role = "researcher"
@@ -16,9 +16,9 @@ api = ["/api/search?q=CMU"]
 role = "researcher"
 title = "The search page and its scopes"
 url = "/search?q=CMU"
-click = "Press the scope chips All, Projects, Cases, Slides, Object IDs, People and Actions."
+click = "Press the scope chips All, Projects, Folders, Slides, Object IDs, People and Actions."
 expect = "The results narrow to each kind. Every hit opens its page."
-why = "The same word can mean a slide, a case or a person."
+why = "The same word can mean a slide, a folder or a person."
 api = ["/api/search?q=CMU", "/api/projects"]
 
 [[chapter.step]]
@@ -27,7 +27,7 @@ title = "Search for an object ID"
 url = "/search?q=T2"
 click = "Open the link and pick a hit."
 expect = "The slide opens with that object centred."
-why = "A colleague can say T2 on Case queue 1 and anyone finds it."
+why = "A colleague can say T2 on Slide queue 1 and anyone finds it."
 api = ["/api/search?q=T2"]
 
 [[chapter.step]]
@@ -53,8 +53,8 @@ state = "empty"
 [[chapter.step]]
 role = "viewer"
 title = "Search as a viewer"
-url = "/search?q=Case"
-click = "Sign in as role-viewer@parfocal.eu and search for Case."
+url = "/search?q=Slide"
+click = "Sign in as role-viewer@parfocal.eu and search for Slide."
 expect = "Only what the viewer may see appears."
 why = "Search must never leak a project someone is not in."
-api = ["/api/search?q=Case"]
+api = ["/api/search?q=Slide"]

@@ -1,6 +1,6 @@
 export const groupedProject = "P03" as const;
 
-const showcaseCase = "Showcase case";
+const showcaseFolder = "Batch 1";
 
 export const showcaseReportToken = "showcase-shared-report";
 
@@ -22,7 +22,7 @@ export const caseOverlays: CaseOverlay[] = [
     receivedAt: "14 Oct 2026 09:05",
   },
   {
-    label: showcaseCase,
+    label: showcaseFolder,
     site: "Lymph nodes, sentinel, left axilla, excision",
     receivedAt: "15 Oct 2026 08:30",
   },

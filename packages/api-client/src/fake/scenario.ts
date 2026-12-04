@@ -248,7 +248,7 @@ export const folders: ScenarioFolder[] = [
   scenarioFolder(6, "S26-04820", "P03", "Breast core biopsy, right", "Breast"),
   scenarioFolder(7, "S26-04728", "P03", "Skin excision, back", "Skin"),
   scenarioFolder(8, "S26-04733", "P11", "Colon biopsies, 4 sites", "GI"),
-  scenarioFolder(9, "Showcase case", "P03", "Sentinel lymph nodes, left axilla", "Lymph nodes"),
+  scenarioFolder(9, "Batch 1", "P03", "Sentinel lymph nodes, left axilla", "Lymph nodes"),
 ];
 
 const slide = (
@@ -293,11 +293,11 @@ export const slides: ScenarioSlide[] = [
   slide(11, "P03", "S26-04728", "A1", "H&E"),
   slide(12, "P11", "S26-04733", "A1", "H&E"),
   slide(13, "P09", null, "LN-0141", "H&E"),
-  slide(21, "P03", "Showcase case", "CMU-1-Small-Region.svs", "H&E", {
+  slide(21, "P03", "Batch 1", "CMU-1-Small-Region.svs", "H&E", {
     file: "CMU-1-Small-Region.svs",
   }),
-  slide(22, "P03", "Showcase case", "CMU-1.ndpi", "H&E", { file: "CMU-1.ndpi" }),
-  slide(23, "P03", "Showcase case", "Philips-4.tiff", "H&E", { file: "Philips-4.tiff" }),
+  slide(22, "P03", "Batch 1", "CMU-1.ndpi", "H&E", { file: "CMU-1.ndpi" }),
+  slide(23, "P03", "Batch 1", "Philips-4.tiff", "H&E", { file: "Philips-4.tiff" }),
   slide(24, "P11", null, "CMU-1-Saved-1_16 (MIRAX)", "H&E", {
     file: "CMU-1-Saved-1_16.zip",
     format: "mirax",

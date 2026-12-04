@@ -1,0 +1,22 @@
+[[chapter]]
+title = "Folders"
+group = "core"
+intro = "A project can group slides into folders of one level, and loose slides stay directly in the project. The seed has two folders in Sentinel node metastasis study: Batch 1 and Batch 2."
+
+[[chapter.step]]
+role = "owner"
+title = "A project with folders"
+url = "/projects/{project:Sentinel node metastasis study}?tab=slides"
+click = "Sign in as agent-walk@parfocal.eu. Open Sentinel node metastasis study. Slides are grouped by folder."
+expect = "The folders Batch 1 and Batch 2 appear above the loose slides, including Missing file.svs."
+why = "Folders group related slides inside a project without forcing a rigid hierarchy."
+api = ["/api/projects/{project:Sentinel node metastasis study}/folders", "/api/projects/{project:Sentinel node metastasis study}/slides"]
+
+[[chapter.step]]
+role = "owner"
+title = "Review a folder in the viewer"
+url = "/tasks/{task:Batch 1 review}/guided"
+click = "Open the link."
+expect = "The slides of Batch 1 open in the same viewer as any other slide."
+why = "Slides in a folder are reviewed with the same tools as the rest of the project."
+api = ["/api/review-tasks/{task:Batch 1 review}", "/api/review-tasks/{task:Batch 1 review}/states"]

@@ -354,8 +354,10 @@ def test_every_seeded_slide_but_the_broken_one_has_an_original_a_size_and_dimens
                 f"OR width IS NULL OR height IS NULL) AND label <> '{BROKEN_SLIDE}'",
             )
         )
-        cases = asyncio.run(run_sql(url, "SELECT count(*) FROM slides WHERE label LIKE 'Case %'"))
-    assert int(str(cases[0][0])) > 0
+        slides_labelled = asyncio.run(
+            run_sql(url, "SELECT count(*) FROM slides WHERE label LIKE 'Slide %'")
+        )
+    assert int(str(slides_labelled[0][0])) > 0
     assert bare == []
 
 
@@ -708,7 +710,7 @@ async def test_the_result_sets_of_one_slide_can_be_told_apart_by_name(seeded: st
     running = await run_sql(
         seeded,
         "SELECT name FROM result_sets r JOIN slides s ON s.id = r.slide_id "
-        "WHERE s.label = 'Case ai-running' AND r.status = 'importing'",
+        "WHERE s.label = 'Slide ai-running' AND r.status = 'importing'",
     )
     assert running
     assert {str(name) for (name,) in running} == {"Tumour detector rerun"}

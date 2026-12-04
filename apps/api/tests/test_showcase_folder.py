@@ -25,11 +25,11 @@ from parfocal_api.principals import MemberPrincipal
 from parfocal_api.report_links import EXPIRED, shared_report
 from parfocal_api.showcase import WORKSPACES, seed
 from parfocal_api.showcase_folder import (
-    AGENT_UPLOAD_CASE,
+    AGENT_UPLOAD_FOLDER,
     BROKEN_SLIDE,
-    CASE_FILES,
-    DRAFT_CASE,
-    SHOWCASE_CASE,
+    FOLDER_FILES,
+    SECOND_FOLDER,
+    SHOWCASE_FOLDER,
     SHOWCASE_TASK,
     THREAD_BODY,
     THREAD_REPLY,
@@ -53,7 +53,7 @@ from parfocal_common.jobs import JobStatus
 pytestmark = pytest.mark.db
 
 OWNER = "owner@example.test"
-AGENT = "agent-case@example.test"
+AGENT = "agent-folder@example.test"
 
 
 @pytest.fixture(scope="module")
@@ -86,11 +86,11 @@ async def member(url: str, email: str) -> MemberPrincipal:
     )
 
 
-async def case_ids(url: str, tenant_id: uuid.UUID) -> dict[str, tuple[uuid.UUID, uuid.UUID]]:
+async def folder_ids(url: str, tenant_id: uuid.UUID) -> dict[str, tuple[uuid.UUID, uuid.UUID]]:
     rows = await run_sql(
         url,
-        f"SELECT c.name, c.id, c.project_id FROM folders c WHERE c.tenant_id = '{tenant_id}' "
-        f"AND c.name IN ('{SHOWCASE_CASE}', '{DRAFT_CASE}')",
+        f"SELECT f.name, f.id, f.project_id FROM folders f WHERE f.tenant_id = '{tenant_id}' "
+        f"AND f.name IN ('{SHOWCASE_FOLDER}', '{SECOND_FOLDER}')",
     )
     return {str(row[0]): (uuid.UUID(str(row[1])), uuid.UUID(str(row[2]))) for row in rows}
 
@@ -121,34 +121,36 @@ async def rolled_back(url: str, principal: MemberPrincipal) -> AsyncGenerator[As
         pass
 
 
-async def test_the_owner_and_an_agent_open_the_case_with_its_gallery_slides(showcase: str) -> None:
+async def test_the_owner_and_an_agent_open_the_folder_with_its_gallery_slides(
+    showcase: str,
+) -> None:
     for email in (OWNER, AGENT):
         principal = await member(showcase, email)
-        case_id, project_id = (await case_ids(showcase, principal.tenant_id))[SHOWCASE_CASE]
+        folder_id, project_id = (await folder_ids(showcase, principal.tenant_id))[SHOWCASE_FOLDER]
         async with as_member(showcase, principal) as connection:
-            detail = await folder_detail(connection, principal, project_id, case_id)
-        assert sorted(slide.label for slide in detail.slides) == sorted(CASE_FILES)
+            detail = await folder_detail(connection, principal, project_id, folder_id)
+        assert sorted(slide.label for slide in detail.slides) == sorted(FOLDER_FILES)
 
 
-async def test_every_case_slide_carries_ai_results(showcase: str) -> None:
+async def test_every_folder_slide_carries_ai_results(showcase: str) -> None:
     owner = await member(showcase, OWNER)
-    case_id, _ = (await case_ids(showcase, owner.tenant_id))[SHOWCASE_CASE]
+    folder_id, _ = (await folder_ids(showcase, owner.tenant_id))[SHOWCASE_FOLDER]
     rows = await run_sql(
         showcase,
         "SELECT s.label, count(r.id) FROM slides s JOIN result_sets r ON r.slide_id = s.id "
-        f"WHERE s.folder_id = '{case_id}' AND r.status = 'ready' GROUP BY s.label",
+        f"WHERE s.folder_id = '{folder_id}' AND r.status = 'ready' GROUP BY s.label",
     )
-    assert {str(row[0]) for row in rows} == set(CASE_FILES)
+    assert {str(row[0]) for row in rows} == set(FOLDER_FILES)
 
 
-async def test_a_comment_thread_with_a_reply_sits_on_a_case_slide(showcase: str) -> None:
+async def test_a_comment_thread_with_a_reply_sits_on_a_folder_slide(showcase: str) -> None:
     owner = await member(showcase, OWNER)
-    case_id, _ = (await case_ids(showcase, owner.tenant_id))[SHOWCASE_CASE]
+    folder_id, _ = (await folder_ids(showcase, owner.tenant_id))[SHOWCASE_FOLDER]
     task_id, slide_id, thread_id = (
         await run_sql(
             showcase,
             "SELECT t.task_id, t.slide_id, t.id FROM threads t JOIN slides s ON s.id = t.slide_id "
-            f"WHERE s.folder_id = '{case_id}' AND t.title = '{THREAD_TITLE}'",
+            f"WHERE s.folder_id = '{folder_id}' AND t.title = '{THREAD_TITLE}'",
         )
     )[0]
     async with as_member(showcase, owner) as connection:
@@ -163,18 +165,18 @@ async def test_a_comment_thread_with_a_reply_sits_on_a_case_slide(showcase: str)
     assert len({message.author_id for message in thread.messages}) == 2
 
 
-async def test_an_uploaded_slide_landed_in_the_case(showcase: str) -> None:
+async def test_an_uploaded_slide_landed_in_the_folder(showcase: str) -> None:
     owner = await member(showcase, OWNER)
-    case_id, _ = (await case_ids(showcase, owner.tenant_id))[SHOWCASE_CASE]
+    folder_id, _ = (await folder_ids(showcase, owner.tenant_id))[SHOWCASE_FOLDER]
     rows = await run_sql(
         showcase,
         "SELECT u.status, s.label FROM uploads u JOIN slides s ON s.upload_id = u.id "
-        f"WHERE u.folder_id = '{case_id}' AND s.folder_id = '{case_id}'",
+        f"WHERE u.folder_id = '{folder_id}' AND s.folder_id = '{folder_id}'",
     )
     assert [(str(row[0]), str(row[1])) for row in rows] == [("completed", UPLOADED_FILE)]
 
 
-async def test_a_shared_report_link_opens_the_case_review(showcase: str) -> None:
+async def test_a_shared_report_link_opens_the_folder_review(showcase: str) -> None:
     owner = await member(showcase, OWNER)
     async with as_member(showcase, owner) as connection:
         links = (
@@ -208,13 +210,36 @@ async def test_the_agent_finds_a_finished_upload_job_with_its_slide(showcase: st
     assert [slide.label for job in jobs for slide in job.slides] == [UPLOADED_FILE] * len(
         WORKSPACES
     )
-    case_id, _ = (await case_ids(showcase, agent.tenant_id))[AGENT_UPLOAD_CASE]
+    folder_id, _ = (await folder_ids(showcase, agent.tenant_id))[AGENT_UPLOAD_FOLDER]
     listed = ", ".join(f"'{slide.id}'" for job in jobs for slide in job.slides)
     rows = await run_sql(
         showcase,
-        f"SELECT count(*) FROM slides WHERE id IN ({listed}) AND folder_id = '{case_id}'",
+        f"SELECT count(*) FROM slides WHERE id IN ({listed}) AND folder_id = '{folder_id}'",
     )
     assert rows[0][0] == 1
+
+
+async def test_seeded_folders_and_slides_use_plain_names_and_stay_idempotent(showcase: str) -> None:
+    folder_names = [str(name) for (name,) in await run_sql(showcase, "SELECT name FROM folders")]
+    slide_labels = [str(label) for (label,) in await run_sql(showcase, "SELECT label FROM slides")]
+    assert set(folder_names) == {SHOWCASE_FOLDER, SECOND_FOLDER}
+    assert all("case" not in name.lower() for name in folder_names)
+    assert all("case" not in label.lower() for label in slide_labels)
+    tables = ("folders", "slides", "review_tasks", "uploads", "threads")
+    before = {
+        table: (await run_sql(showcase, f"SELECT count(*) FROM {table}"))[0][0] for table in tables
+    }
+    await seed(
+        showcase,
+        cast("Any", EmptyStore()),
+        cast("Any", RESULTS),
+        OWNER,
+        agent_emails=[AGENT],
+    )
+    after = {
+        table: (await run_sql(showcase, f"SELECT count(*) FROM {table}"))[0][0] for table in tables
+    }
+    assert after == before
 
 
 async def test_a_seeded_slide_fails_to_open_for_the_agent(showcase: str) -> None:

@@ -17,11 +17,11 @@ from parfocal_api.showcase_results import model_cells
 from parfocal_api.study_projects import (
     ANNOTATE_SLIDE,
     ANNOTATE_TASK,
-    CASE_LABEL,
     CELL_FILES,
     CELL_SLIDE,
     CELL_TASK,
     CELLS_CHECKED,
+    FOLDER_NAME,
     ORDER_SEED,
     PROJECT_PREFIX,
     QUEUE_SLIDES,
@@ -306,12 +306,14 @@ def test_every_round_5_task_has_what_it_asks_for(seeded: Seeded) -> None:
     ):
         assert one(f"SELECT published_at IS NOT NULL FROM slides WHERE id = '{slide_id}'")
     assert assigned(made.review_task_id, made.review_slide_id)
-    assert one(f"SELECT folder_id FROM slides WHERE id = '{made.review_slide_id}'") == made.case_id
-    assert one(f"SELECT name FROM folders WHERE id = '{made.case_id}'") == CASE_LABEL
-    case_slides = query(
-        url, f"SELECT label FROM slides WHERE folder_id = '{made.case_id}' ORDER BY label"
+    assert (
+        one(f"SELECT folder_id FROM slides WHERE id = '{made.review_slide_id}'") == made.folder_id
     )
-    assert [label for (label,) in case_slides] == list(REVIEW_SLIDES)
+    assert one(f"SELECT name FROM folders WHERE id = '{made.folder_id}'") == FOLDER_NAME
+    folder_slides = query(
+        url, f"SELECT label FROM slides WHERE folder_id = '{made.folder_id}' ORDER BY label"
+    )
+    assert [label for (label,) in folder_slides] == list(REVIEW_SLIDES)
     assert assigned(made.cell_task_id, made.cell_slide_id)
     assert (ORDER_SEED, CELLS_CHECKED, ORDER_SEED) in state["order"]
     assert CELLS_CHECKED >= 4

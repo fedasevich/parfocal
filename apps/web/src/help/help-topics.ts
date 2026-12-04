@@ -3,7 +3,7 @@ export type HelpTopic = { title: string; text: string };
 export const helpTopics: readonly HelpTopic[] = [
   {
     title: "Upload slides and results",
-    text: "Open a project and choose Upload. Files are grouped by case and slide, and each problem shows its fix before anything is sent.",
+    text: "Open a project and choose Upload. Files are grouped by folder and slide, and each problem shows its fix before anything is sent.",
   },
   {
     title: "Review an AI result",
