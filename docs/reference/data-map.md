@@ -12,10 +12,10 @@ Generated from the table models in `apps/api/src/parfocal_api/tables/` by `pnpm 
 
 | Class | Columns |
 |---|---|
-| `phi` | 35 |
-| `personal` | 109 |
+| `phi` | 34 |
+| `personal` | 108 |
 | `secret` | 16 |
-| `operational` | 919 |
+| `operational` | 912 |
 | `public` | 0 |
 
 ## adjudication_objects
@@ -263,19 +263,6 @@ Generated from the table models in `apps/api/src/parfocal_api/tables/` by `pnpm 
 | `settings` | personal |
 | `created_at` | operational |
 | `updated_at` | operational |
-
-## emergency_grants
-
-| Column | Class |
-|---|---|
-| `id` | operational |
-| `tenant_id` | operational |
-| `user_id` | personal |
-| `project_id` | operational |
-| `privacy_mode` | operational |
-| `reason` | phi |
-| `granted_at` | operational |
-| `expires_at` | operational |
 
 ## evaluation_changes
 
@@ -1140,7 +1127,6 @@ Generated from the table models in `apps/api/src/parfocal_api/tables/` by `pnpm 
 | `tenant_id` | operational |
 | `idle_lock_minutes` | operational |
 | `session_hours` | operational |
-| `emergency_hours` | operational |
 | `created_at` | operational |
 | `updated_at` | operational |
 

@@ -28,8 +28,8 @@ test("a quiet kind stays out of the bell and the others stay in", () => {
 });
 
 test("a mandatory kind cannot be silenced", () => {
-  const preferences = [preference("emergency-access", false, true)];
-  assert.equal(shownInBell(item("a", "emergency-access"), preferences, stat), true);
+  const preferences = [preference("mention", false, true)];
+  assert.equal(shownInBell(item("a", "mention"), preferences, stat), true);
 });
 
 test("a finished model run follows its own preference", () => {

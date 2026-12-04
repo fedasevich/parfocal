@@ -523,7 +523,6 @@ const toSessionPolicy = (): SessionPolicy => ({
   tenant_id: tenant.id,
   idle_lock_minutes: sessionPolicy.idleLockMinutes,
   session_hours: sessionPolicy.sessionHours,
-  emergency_hours: sessionPolicy.emergencyHours,
 });
 
 const toTenant = (): Tenant => {

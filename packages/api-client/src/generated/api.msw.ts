@@ -49,7 +49,6 @@ import type {
   DisagreementReasons,
   DisplayPreset,
   EmailSchedule,
-  EmergencyGrant,
   EndedSessions,
   ErasedPerson,
   Evaluation,
@@ -17868,14 +17867,6 @@ export const getImportCasesResponseMock = (
   ...overrideResponse,
 });
 
-export const getRequestEmergencyAccessResponseMock = (
-  overrideResponse: Partial<Extract<EmergencyGrant, object>> = {},
-): EmergencyGrant => ({
-  project_id: faker.string.uuid(),
-  expires_at: faker.date.past().toISOString().slice(0, 19) + "Z",
-  ...overrideResponse,
-});
-
 export const getGetMyAvailabilityResponseMock = (
   overrideResponse: Partial<Extract<MemberAvailability, object>> = {},
 ): MemberAvailability => ({
@@ -18132,7 +18123,6 @@ export const getGetSessionPolicyResponseMock = (
 ): SessionPolicy => ({
   idle_lock_minutes: faker.number.int({ min: 1, max: 240 }),
   session_hours: faker.number.int({ min: 1, max: 24 }),
-  emergency_hours: faker.number.int({ min: 1, max: 24 }),
   tenant_id: faker.string.uuid(),
   ...overrideResponse,
 });
@@ -18142,7 +18132,6 @@ export const getUpdateSessionPolicyResponseMock = (
 ): SessionPolicy => ({
   idle_lock_minutes: faker.number.int({ min: 1, max: 240 }),
   session_hours: faker.number.int({ min: 1, max: 24 }),
-  emergency_hours: faker.number.int({ min: 1, max: 24 }),
   tenant_id: faker.string.uuid(),
   ...overrideResponse,
 });
@@ -27636,30 +27625,6 @@ export const getImportCasesMockHandler = (
   );
 };
 
-export const getRequestEmergencyAccessMockHandler = (
-  overrideResponse?:
-    | EmergencyGrant
-    | ((
-        info: Parameters<Parameters<typeof http.post>[1]>[0],
-      ) => Promise<EmergencyGrant> | EmergencyGrant),
-  options?: RequestHandlerOptions,
-) => {
-  return http.post(
-    "*/api/projects/:projectId/emergency-access",
-    async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
-      return HttpResponse.json(
-        overrideResponse !== undefined
-          ? typeof overrideResponse === "function"
-            ? await overrideResponse(info)
-            : overrideResponse
-          : getRequestEmergencyAccessResponseMock(),
-        { status: 201 },
-      );
-    },
-    options,
-  );
-};
-
 export const getGetMyAvailabilityMockHandler = (
   overrideResponse?:
     | MemberAvailability
@@ -29623,7 +29588,6 @@ export const getParfocalAPIMock = () => [
   getListMySlidesMockHandler(),
   getGetMyTrackRecordMockHandler(),
   getImportCasesMockHandler(),
-  getRequestEmergencyAccessMockHandler(),
   getGetMyAvailabilityMockHandler(),
   getSetMyAvailabilityMockHandler(),
   getListTeamWorkloadMockHandler(),

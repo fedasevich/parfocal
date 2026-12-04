@@ -186,7 +186,7 @@ export const serviceAccounts: ServiceAccountSeed[] = [
   },
 ];
 
-export const sessionPolicy = { idleLockMinutes: 15, sessionHours: 8, emergencyHours: 4 };
+export const sessionPolicy = { idleLockMinutes: 15, sessionHours: 8 };
 
 export const tenant = {
   id: workspaces[0]?.id ?? uuid(2, 1),

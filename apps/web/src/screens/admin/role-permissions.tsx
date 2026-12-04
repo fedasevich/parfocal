@@ -21,7 +21,6 @@ import {
 const actionNames: Record<PermissionKey, MessageDescriptor> = {
   "see-slides": msg`See projects, cases and slides`,
   "see-labels": msg`See slide label and macro images, only in clinical projects`,
-  "emergency-access": msg`Open a clinical project they are not in`,
   "edit-projects": msg`Create projects and cases, edit their details`,
   "privacy-mode": msg`Change the privacy mode of a project they own, with a reason`,
   "upload-slides": msg`Upload slides and AI results, fix unmatched files`,
@@ -42,7 +41,6 @@ const grantNames: Record<GrantCode, MessageDescriptor> = {
   y: msg`Yes`,
   o: msg`In their tasks`,
   r: msg`View only`,
-  b: msg`Emergency, with reason`,
   n: msg`No`,
 };
 
