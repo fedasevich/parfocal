@@ -39,7 +39,6 @@ from parfocal_api.project_access import require_slide_reading
 from parfocal_api.projects import ProjectArchivedError
 from parfocal_api.tables import (
     AnnotationKind,
-    PrivacyMode,
     ReviewEditChange,
     annotations,
     projects,
@@ -196,7 +195,6 @@ async def task_slide(
                 review_tasks.c.decision_style,
                 review_tasks.c.counts_as,
                 review_tasks.c.blind_first,
-                projects.c.privacy_mode,
                 projects.c.archived_at,
             )
             .join(review_tasks, review_tasks.c.id == review_task_slides.c.task_id)
@@ -211,12 +209,7 @@ async def task_slide(
     if row is None:
         raise NotFoundError("Task slide not found")
     await require_slide_reading(
-        connection,
-        principal,
-        row.project_id,
-        PrivacyMode(row.privacy_mode),
-        slide_id,
-        "Task slide not found",
+        connection, principal, row.project_id, slide_id, "Task slide not found"
     )
     return row
 

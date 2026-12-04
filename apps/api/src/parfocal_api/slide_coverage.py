@@ -16,7 +16,7 @@ from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import Principal
 from parfocal_api.problems import BadRequestError, ConflictError, NotFoundError
 from parfocal_api.project_access import require_slide_reading
-from parfocal_api.tables import PrivacyMode, projects, slide_coverage, slides
+from parfocal_api.tables import slide_coverage, slides
 
 BASE_CELL = 64
 MAX_SIDE = 1024
@@ -116,22 +116,12 @@ async def readable_slide(
                 slides.c.mpp_x,
                 slides.c.mpp_y,
                 slides.c.original_key,
-                projects.c.privacy_mode,
-            )
-            .join(projects, projects.c.id == slides.c.project_id)
-            .where(slides.c.id == slide_id, slides.c.deleted_at.is_(None))
+            ).where(slides.c.id == slide_id, slides.c.deleted_at.is_(None))
         )
     ).one_or_none()
     if row is None:
         raise NotFoundError("Slide not found")
-    await require_slide_reading(
-        connection,
-        principal,
-        row.project_id,
-        PrivacyMode(row.privacy_mode),
-        slide_id,
-        "Slide not found",
-    )
+    await require_slide_reading(connection, principal, row.project_id, slide_id, "Slide not found")
     return row
 
 

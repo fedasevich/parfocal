@@ -39,7 +39,6 @@ from parfocal_api.seed_request import seed_request
 from parfocal_api.showcase_demo import order_now, store_seeded_cells
 from parfocal_api.tables import (
     AnalysisTemplate,
-    PrivacyMode,
     ResultObjectKind,
     ResultSource,
     TaskScope,
@@ -265,7 +264,6 @@ async def seed(
     project = await create_project(
         ProjectDraft(
             name=SAMPLE_NAME,
-            privacy_mode=PrivacyMode.DE_IDENTIFIED,
             template=AnalysisTemplate.SENTINEL_NODE,
             taxonomy=TaxonomyTemplate.SENTINEL_NODE,
         ),

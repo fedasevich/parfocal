@@ -54,7 +54,6 @@ from parfocal_api.projects import ProjectArchivedError, visible
 from parfocal_api.result_sets import ResultSetDraft, insert_result_set
 from parfocal_api.run_area import on_tumor_map, tumor_maps_for
 from parfocal_api.tables import (
-    PrivacyMode,
     ResultSource,
     ResultStatus,
     gpu_usage,
@@ -600,7 +599,7 @@ async def readable_run(
     row = (
         await connection.execute(
             run_query()
-            .add_columns(projects.c.privacy_mode, projects.c.archived_at)
+            .add_columns(projects.c.archived_at)
             .join(projects, projects.c.id == model_runs.c.project_id)
             .where(model_runs.c.job_id == job_id, model_runs.c.project_id == project_id)
         )
@@ -608,12 +607,7 @@ async def readable_run(
     if row is None:
         raise ModelRunNotFoundError
     await require_slide_reading(
-        connection,
-        principal,
-        project_id,
-        PrivacyMode(row.privacy_mode),
-        row.slide_id,
-        ModelRunNotFoundError.title,
+        connection, principal, project_id, row.slide_id, ModelRunNotFoundError.title
     )
     if await ai_hidden_on(connection, principal, project_id, row.slide_id):
         raise ModelRunNotFoundError

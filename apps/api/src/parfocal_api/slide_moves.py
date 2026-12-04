@@ -13,7 +13,7 @@ from parfocal_api.notifications import deliver_after_commit, notify
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import MemberPrincipal, Principal, database_scope
 from parfocal_api.problems import BadRequestError, ConflictError, NotFoundError
-from parfocal_api.projects import privacy_of, require_owner
+from parfocal_api.projects import require_open_project, require_owner
 from parfocal_api.slide_details import require_free_label
 from parfocal_api.tables import (
     NotificationKind,
@@ -126,7 +126,7 @@ async def move_slide(
     ).one_or_none()
     if slide is None:
         raise NotFoundError("Slide not found")
-    await privacy_of(connection, slide.project_id)
+    await require_open_project(connection, slide.project_id)
     await require_owner(connection, principal, slide.project_id)
     if slide.case_id == move.case_id:
         raise SameCaseError

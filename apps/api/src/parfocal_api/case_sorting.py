@@ -19,7 +19,7 @@ from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import MemberPrincipal, Principal
 from parfocal_api.problems import BadRequestError
 from parfocal_api.project_storage import ProjectRoom, room_of
-from parfocal_api.projects import privacy_of, require_owner, visible
+from parfocal_api.projects import require_open_project, require_owner, visible
 from parfocal_api.result_pairing import (
     MAX_FILES,
     DroppedFile,
@@ -31,7 +31,7 @@ from parfocal_api.result_pairing import (
 )
 from parfocal_api.result_sets import require_uploading
 from parfocal_api.slide_ingest import label_of
-from parfocal_api.tables import CaseSource, cases, projects, slides, uploads
+from parfocal_api.tables import CaseSource, cases, slides, uploads
 from parfocal_api.uploads import Settings, paired_slide
 from parfocal_common.pairing import (
     Certainty,
@@ -185,9 +185,7 @@ async def duplicates(
             slides.c.label,
             slides.c.file_bytes,
             uploads.c.file_name,
-            projects.c.privacy_mode,
         )
-        .join(projects, projects.c.id == slides.c.project_id)
         .outerjoin(uploads, uploads.c.id == slides.c.upload_id)
         .where(slides.c.project_id == project_id, slides.c.deleted_at.is_(None))
     )
@@ -353,7 +351,7 @@ async def create_cases(
 ) -> dict[str, uuid.UUID]:
     author = principal.user_id if isinstance(principal, MemberPrincipal) else None
     await require_owner(connection, principal, draft.project_id)
-    mode = await privacy_of(connection, draft.project_id)
+    await require_open_project(connection, draft.project_id)
     created = {label: uuid.uuid4() for label in labels}
     try:
         async with connection.begin_nested():
@@ -383,7 +381,6 @@ async def create_cases(
             tenant_id=draft.tenant_id,
             details={
                 "source": CaseSource.UPLOAD,
-                "privacy_mode": mode,
                 "specimens": 0,
             },
         )

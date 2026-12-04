@@ -5,6 +5,8 @@
 - Deciders: Yurii Fedas
 - Backlog: SEC-008 (de-identified projects). Touches SEC-009 (label and macro handling), PROJ-002 (privacy modes) and SEC-028 (identifying text in de-identified originals)
 
+> Superseded in part by [ADR 0450](0450-cases-become-plain-folders-and-everything-clinical-is-removed.md) (cases become plain folders and everything clinical is removed). The privacy mode is removed, so every project drops label and macro images and uses neutral slide labels, and slide copies land in a folder named like the source case instead of a pseudonym.
+
 ## Context
 
 SEC-008 asks that a de-identified project never holds a direct identifier, whether a slide arrives by upload, link import, an integration or a copy from a clinical project. [ADR 0124](0124-labels-and-macros-only-for-whole-project-readers-in-clinical-projects.md) (labels and macros only for whole-project readers in clinical projects) already refuses the label route in a de-identified project, but ingest still extracted and stored the images. There was no way to copy a slide between projects. The identifying text inside the original file is SEC-028's work.

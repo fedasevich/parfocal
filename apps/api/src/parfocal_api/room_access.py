@@ -14,7 +14,7 @@ from parfocal_api.principals import MemberPrincipal
 from parfocal_api.problems import ForbiddenError, NotFoundError, ProblemError
 from parfocal_api.project_access import require_reading, require_slide_reading
 from parfocal_api.review_tasks import readable_task
-from parfocal_api.tables import PrivacyMode, projects, slides
+from parfocal_api.tables import projects, slides
 from parfocal_api.tile_access import sign_capability
 from parfocal_api.token_keys import usable_keys
 from parfocal_api.uploads import Settings
@@ -63,37 +63,22 @@ def parsed_room(room: str) -> tuple[RoomKind, uuid.UUID]:
 async def slide_project(
     connection: TenantConnection, principal: MemberPrincipal, slide_id: uuid.UUID
 ) -> uuid.UUID:
-    row = (
-        await connection.execute(
-            select(slides.c.project_id, projects.c.privacy_mode)
-            .join(projects, projects.c.id == slides.c.project_id)
-            .where(slides.c.id == slide_id, slides.c.deleted_at.is_(None))
-        )
-    ).one_or_none()
-    if row is None:
-        raise NotFoundError("Room not found")
-    await require_slide_reading(
-        connection,
-        principal,
-        row.project_id,
-        PrivacyMode(row.privacy_mode),
-        slide_id,
-        "Room not found",
+    project_id = await connection.scalar(
+        select(slides.c.project_id).where(slides.c.id == slide_id, slides.c.deleted_at.is_(None))
     )
-    return cast("uuid.UUID", row.project_id)
+    if project_id is None:
+        raise NotFoundError("Room not found")
+    await require_slide_reading(connection, principal, project_id, slide_id, "Room not found")
+    return cast("uuid.UUID", project_id)
 
 
 async def readable_project(
     connection: TenantConnection, principal: MemberPrincipal, project_id: uuid.UUID
 ) -> uuid.UUID:
-    privacy_mode = (
-        await connection.execute(select(projects.c.privacy_mode).where(projects.c.id == project_id))
-    ).scalar_one_or_none()
-    if privacy_mode is None:
+    found = await connection.scalar(select(projects.c.id).where(projects.c.id == project_id))
+    if found is None:
         raise NotFoundError("Room not found")
-    await require_reading(
-        connection, principal, project_id, PrivacyMode(privacy_mode), "Room not found"
-    )
+    await require_reading(connection, principal, project_id, "Room not found")
     return project_id
 
 

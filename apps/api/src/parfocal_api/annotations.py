@@ -24,7 +24,6 @@ from parfocal_api.tables import (
     AnnotationChange,
     AnnotationKind,
     DrawingTool,
-    PrivacyMode,
     TaskKind,
     annotation_versions,
     annotations,
@@ -263,7 +262,6 @@ async def slide_row(connection: AsyncConnection, principal: Principal, slide_id:
                 slides.c.id,
                 slides.c.tenant_id,
                 slides.c.project_id,
-                projects.c.privacy_mode,
                 projects.c.archived_at,
             )
             .join(projects, projects.c.id == slides.c.project_id)
@@ -272,14 +270,7 @@ async def slide_row(connection: AsyncConnection, principal: Principal, slide_id:
     ).one_or_none()
     if row is None:
         raise NotFoundError("Slide not found")
-    await require_slide_reading(
-        connection,
-        principal,
-        row.project_id,
-        PrivacyMode(row.privacy_mode),
-        slide_id,
-        "Slide not found",
-    )
+    await require_slide_reading(connection, principal, row.project_id, slide_id, "Slide not found")
     return row
 
 

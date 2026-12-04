@@ -2,7 +2,6 @@ import re
 import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from types import SimpleNamespace
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Header, Path, Request, Response
@@ -52,7 +51,7 @@ from parfocal_api.remote_reads import (
     source_reach,
 )
 from parfocal_api.remote_results import start_side_results
-from parfocal_api.slide_ingest import LABEL_ATTEMPTS, free_label, label_stem, taken_labels
+from parfocal_api.slide_ingest import LABEL_ATTEMPTS, NEUTRAL_LABEL, free_label, taken_labels
 from parfocal_api.source_outages import notice_if_down
 from parfocal_api.tables import SlideStorage, slides
 from parfocal_api.tile_access import claims_under_any
@@ -285,9 +284,9 @@ async def insert_remote_slide(
     values: dict[str, Any],
     project_id: uuid.UUID,
     case_id: uuid.UUID | None,
-    file_name: str,
+    _file_name: str,
 ) -> bool:
-    stem = await label_stem(connection, SimpleNamespace(project_id=project_id, file_name=file_name))
+    stem = NEUTRAL_LABEL
     for _ in range(LABEL_ATTEMPTS):
         label = free_label(stem, await taken_labels(connection, project_id, case_id, stem))
         try:

@@ -10,7 +10,6 @@ from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import database_scope
-from parfocal_api.problems import ConflictError
 from parfocal_api.tables import workspace_settings
 from parfocal_common.db import CURRENT_TENANT
 
@@ -30,11 +29,6 @@ class SecurityContact(BaseModel):
     email: str | None
 
 
-class SecurityContactMissingError(ConflictError):
-    code = "security-contact-missing"
-    title = "Set the workspace security contact before it holds clinical data"
-
-
 router = APIRouter(prefix="/api/tenant/security-contact", tags=["tenant"])
 
 IN_THIS_TENANT = workspace_settings.c.tenant_id == literal_column(CURRENT_TENANT)
@@ -44,13 +38,6 @@ async def security_contact_of(connection: AsyncConnection) -> str | None:
     return await connection.scalar(
         select(workspace_settings.c.security_contact).where(IN_THIS_TENANT)
     )
-
-
-async def require_security_contact(connection: AsyncConnection) -> None:
-    if await security_contact_of(connection) is None:
-        raise SecurityContactMissingError(
-            "A clinical project needs a security contact in the workspace settings"
-        )
 
 
 @router.get(

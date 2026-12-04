@@ -4,7 +4,7 @@ import json
 import shutil
 import uuid
 from collections.abc import Awaitable, Callable, Mapping
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from functools import cache
 from pathlib import Path, PurePosixPath
 from typing import Any
@@ -12,21 +12,16 @@ from typing import Any
 import httpx2
 from sqlalchemy import select
 
-from parfocal_api.deidentified import held_privacy, keeps_restricted_images
-from parfocal_api.restricted_images import delete_restricted_images
 from parfocal_api.slide_ingest import SlideFacts, publish_slide, record_refusal, upload_of
 from parfocal_api.tables import UploadStatus, job_steps
 from parfocal_common.envelope import MasterKeyring
 from parfocal_common.ingest import (
     KIND,
     LEASE_SECONDS,
-    RESTRICTED_FILES,
     STEP_NAMES,
     Failure,
-    RestrictedImage,
     original_key,
     original_suffix,
-    restricted_key,
     restricted_ranges_key,
     slide_prefix,
 )
@@ -57,7 +52,6 @@ from parfocal_ingest.parse_jobs import (
     TILE_INDEX_OUTPUT,
     TISSUE_OUTPUT,
     level_table,
-    restricted_output,
 )
 from parfocal_ingest.pyramid_tiff import CONVERTED_OUTPUT, CONVERTED_VARIANT, converted_at_ingest
 from parfocal_ingest.sending import send_original
@@ -70,7 +64,6 @@ PARSERS = "parfocal_ingest.parse_jobs"
 CONVERTER = "parfocal_ingest.pyramid_tiff"
 UNIT_PREVIEWS = 0
 UNIT_TISSUE = 1
-UNIT_RESTRICTED = 2
 TILE_INDEX_NAME = "tile-index.json"
 BOX_FIELDS = ("x", "y", "width", "height")
 
@@ -359,17 +352,10 @@ async def derive(context: Context) -> Mapping[str, Any]:
     tenant_id = context.upload.tenant_id
     public = slide_prefix(tenant_id, slide_id)
     done = await step.done_units()
-    kept = False
-    if UNIT_RESTRICTED not in done:
-        async with step.transaction() as connection:
-            kept = keeps_restricted_images(
-                await held_privacy(connection, context.upload.row.project_id)
-            )
     out = await outputs_of(context, "derive")
     wanted = {
         "previews": UNIT_PREVIEWS not in done,
         "tissue": UNIT_TISSUE not in done,
-        "restricted": kept,
     }
     facts = await parsed(
         context,
@@ -393,24 +379,11 @@ async def derive(context: Context) -> Mapping[str, Any]:
         )
         async with step.transaction() as connection:
             await step.mark_unit(connection, UNIT_TISSUE)
-    if UNIT_RESTRICTED not in done:
-        for image in RestrictedImage if kept else ():
-            data = await asyncio.to_thread(read_output, out, restricted_output(image.value))
-            if data is not None:
-                key = restricted_key(tenant_id, slide_id, image)
-                await context.store.put_object(key, data, RESTRICTED_FILES[image][1])
-        async with step.transaction() as connection:
-            await step.mark_unit(connection, UNIT_RESTRICTED)
     ranges = await asyncio.to_thread(required_output, out, RANGES_OUTPUT)
     await context.store.put_object(
         restricted_ranges_key(tenant_id, slide_id), ranges, "application/json"
     )
-    present = [
-        image.value
-        for image in RestrictedImage
-        if await context.store.head_object(restricted_key(tenant_id, slide_id, image)) is not None
-    ]
-    return {"units": 3, "restricted": present}
+    return {"units": 2}
 
 
 async def publish(context: Context) -> Mapping[str, Any]:
@@ -453,15 +426,9 @@ async def publish(context: Context) -> Mapping[str, Any]:
         file_bytes=file_bytes,
         sha256=sha256,
         original_key=target,
-        restricted_images=results["derive"]["restricted"],
     )
     async with context.step.transaction() as connection:
-        kept = keeps_restricted_images(await held_privacy(connection, upload.row.project_id))
-        if not kept:
-            facts = replace(facts, restricted_images=[])
         published = await publish_slide(connection, upload.row, facts)
-    if not kept:
-        await delete_restricted_images(context.store, upload.tenant_id, slide_id)
     await context.store.discard_object(upload.object_key)
     await finished(context)
     return {"slide_id": str(slide_id), "published": published}

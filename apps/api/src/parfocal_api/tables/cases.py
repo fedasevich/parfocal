@@ -67,11 +67,6 @@ tenant_keys = Table(
 )
 
 
-class PrivacyMode(StrEnum):
-    DE_IDENTIFIED = "de-identified"
-    CLINICAL = "clinical"
-
-
 class AnalysisTemplate(StrEnum):
     NONE = "none"
     SENTINEL_NODE = "sentinel-node"
@@ -137,13 +132,6 @@ projects = Table(
         nullable=False,
         info=OPERATIONAL,
     ),
-    Column(
-        "privacy_mode",
-        String(20),
-        nullable=False,
-        server_default=PrivacyMode.DE_IDENTIFIED.value,
-        info=OPERATIONAL,
-    ),
     *case_timestamps(),
     Column("colour", SmallInteger, nullable=False, server_default="0", info=OPERATIONAL),
     Column(
@@ -180,7 +168,6 @@ projects = Table(
     CheckConstraint("match_distance_um > 0 AND match_distance_um <= 50", name="match_distance_um"),
     UniqueConstraint("tenant_id", "number"),
     UniqueConstraint("id", "tenant_id"),
-    UniqueConstraint("id", "privacy_mode"),
     Index(
         "ix_projects_tenant_id_sample",
         "tenant_id",
@@ -189,9 +176,7 @@ projects = Table(
     ),
     CheckConstraint("number BETWEEN 1 AND 9999", name="number"),
     CheckConstraint("colour BETWEEN 0 AND 11", name="colour"),
-    one_of("privacy_mode", PrivacyMode),
     one_of("template", AnalysisTemplate),
-    tenant_unique("id", "privacy_mode"),
 )
 
 project_members = Table(
@@ -310,13 +295,6 @@ slides = Table(
     Column("file_bytes", BigInteger, nullable=True, info=OPERATIONAL),
     Column("sha256", String(64), nullable=True, info=OPERATIONAL),
     Column("original_key", String(300), nullable=True, info=OPERATIONAL),
-    Column(
-        "restricted_images",
-        ARRAY(String(10)),
-        nullable=False,
-        server_default="{}",
-        info=OPERATIONAL,
-    ),
     Column("published_at", DateTime(timezone=True), nullable=True, info=OPERATIONAL),
     Column("storage", String(10), nullable=False, server_default="uploaded", info=OPERATIONAL),
     Column("source_id", Uuid[uuid.UUID](), nullable=True, index=True, info=OPERATIONAL),

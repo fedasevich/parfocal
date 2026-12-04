@@ -1,7 +1,7 @@
 # 0124. Label and macro images are shown only in clinical projects, to the people who read the whole project and to reviewers on their task slides, and every read is audited
 
 - Date: 2026-10-31
-- Status: Accepted
+- Status: Superseded by 0450
 - Deciders: Yurii Fedas
 - Backlog: SEC-009 (slide label and macro image handling). Touches SEC-008 (de-identified projects), PROJ-002 (privacy modes), TILES-001 (signed access to slide bytes), SEC-006 (retention policies) and SEC-007 (right to access and erasure workflows)
 

@@ -37,7 +37,6 @@ from parfocal_api.projects import code_of as project_code
 from parfocal_api.reviewed_export import LETTERS
 from parfocal_api.tables import (
     DecisionValue,
-    PrivacyMode,
     ProjectRole,
     ResumeMode,
     annotations,
@@ -120,7 +119,6 @@ class HomeProject(BaseModel):
     code: str
     name: str
     colour: int
-    privacy_mode: PrivacyMode
     my_role: ProjectRole
     members: int
     slides: int
@@ -446,7 +444,6 @@ async def projects_of(
                 code=project_code(row.number),
                 name=row.name,
                 colour=row.colour,
-                privacy_mode=PrivacyMode(row.privacy_mode),
                 my_role=ProjectRole(row.my_role),
                 members=int(row.members or 0),
                 slides=row.slides,

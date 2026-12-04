@@ -13,7 +13,6 @@ from wsidicom.errors import WsiDicomError
 
 from parfocal_common.ingest import MppSource
 from parfocal_common.jobs import StepFailedError
-from parfocal_ingest.associated import associated_images
 from parfocal_ingest.identify import Format, Identified, Refusal, identify
 from parfocal_ingest.identifying_text import ranges_file
 from parfocal_ingest.integrity import check_integrity
@@ -137,10 +136,6 @@ def level_table(
     return json.dumps(table, separators=(",", ":")).encode()
 
 
-def restricted_output(kind: str) -> str:
-    return f"restricted-{kind}"
-
-
 def opened_in(arguments: Mapping[str, Any], storage: ScopedStorage) -> Opened:
     local = storage.fetch(arguments["key"])
     identified = identified_in(arguments)
@@ -193,10 +188,6 @@ def derive_upload(arguments: Mapping[str, Any], storage: ScopedStorage) -> dict[
             mask = tissue_mask(opened.path, found, opened.pyramid)
             (out / TISSUE_OUTPUT).write_bytes(mask.png())
             facts["tissue"] = mask.facts()
-        if arguments.get("restricted"):
-            labelled = opened_in(arguments["source"], storage) if "source" in arguments else opened
-            for image in associated_images(labelled.path, labelled.pyramid):
-                (out / restricted_output(image.kind.value)).write_bytes(image.data)
         (out / RANGES_OUTPUT).write_bytes(ranges_file(opened.local))
         return facts
 

@@ -2,22 +2,19 @@ import uuid
 from pathlib import PurePosixPath
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import func, insert, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record
-from parfocal_api.audit_trail import keyring_of
 from parfocal_api.context import CurrentPrincipal, Store, TenantConnection
-from parfocal_api.deidentified import case_pseudonym
-from parfocal_api.identifiers import TenantKeys, ensure_keys
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import MemberPrincipal, Principal, database_scope
 from parfocal_api.problems import BadRequestError, NotFoundError
-from parfocal_api.projects import privacy_of, require_owner
+from parfocal_api.projects import require_open_project, require_owner
 from parfocal_api.slide_ingest import free_label, taken_labels
-from parfocal_api.tables import CaseSource, PrivacyMode, cases, projects, slides
+from parfocal_api.tables import CaseSource, cases, projects, slides
 from parfocal_common.ingest import slide_prefix
 from parfocal_common.object_store import ObjectStore
 
@@ -45,11 +42,6 @@ class SlideCopies(BaseModel):
     copies: list[SlideCopy]
 
 
-class CopyNeedsDeIdentifiedProjectError(BadRequestError):
-    code = "copy-needs-de-identified-project"
-    title = "Slides are copied only into a de-identified project"
-
-
 class SameProjectError(BadRequestError):
     code = "copy-within-project"
     title = "A slide is copied only into another project"
@@ -65,8 +57,12 @@ async def source_of(
 ) -> Any:
     row = (
         await connection.execute(
-            select(slides)
+            select(slides, cases.c.label.label("source_case_label"))
             .join(projects, projects.c.id == slides.c.project_id)
+            .outerjoin(
+                cases,
+                (cases.c.id == slides.c.case_id) & cases.c.deleted_at.is_(None),
+            )
             .where(
                 slides.c.id == slide_id,
                 slides.c.deleted_at.is_(None),
@@ -84,14 +80,13 @@ async def source_of(
     return row
 
 
-async def pseudonymous_case(
+async def copied_case(
     connection: AsyncConnection,
-    keys: TenantKeys,
+    tenant_id: uuid.UUID,
     principal: Principal,
     project_id: uuid.UUID,
-    source_case_id: uuid.UUID,
+    label: str,
 ) -> tuple[uuid.UUID, str]:
-    label = case_pseudonym(keys, project_id, source_case_id)
     found = await connection.scalar(
         select(cases.c.id).where(
             cases.c.project_id == project_id, cases.c.label == label, cases.c.deleted_at.is_(None)
@@ -100,7 +95,6 @@ async def pseudonymous_case(
     if found is not None:
         return found, label
     case_id = uuid.uuid4()
-    tenant_id = keys.tenant_id
     await connection.execute(
         insert(cases).values(
             id=case_id,
@@ -120,7 +114,7 @@ async def pseudonymous_case(
         AuditTarget.CASE,
         case_id,
         tenant_id=tenant_id,
-        details={"source": CaseSource.COPY, "privacy_mode": PrivacyMode.DE_IDENTIFIED},
+        details={"source": CaseSource.COPY},
     )
     return case_id, label
 
@@ -146,26 +140,26 @@ async def copy_files(
 async def copy_one(
     connection: AsyncConnection,
     store: ObjectStore,
-    keys: TenantKeys,
+    tenant_id: uuid.UUID,
     principal: Principal,
     project_id: uuid.UUID,
     source: Any,
 ) -> SlideCopy:
     case_id: uuid.UUID | None = None
     case_label: str | None = None
-    if source.case_id is not None:
-        case_id, case_label = await pseudonymous_case(
-            connection, keys, principal, project_id, source.case_id
+    if source.case_id is not None and source.source_case_label is not None:
+        case_id, case_label = await copied_case(
+            connection, tenant_id, principal, project_id, source.source_case_label
         )
     slide_id = uuid.uuid4()
-    original_key = await copy_files(store, keys.tenant_id, source, slide_id)
+    original_key = await copy_files(store, tenant_id, source, slide_id)
     label = free_label(
         COPIED_LABEL, await taken_labels(connection, project_id, case_id, COPIED_LABEL)
     )
     await connection.execute(
         insert(slides).values(
             id=slide_id,
-            tenant_id=keys.tenant_id,
+            tenant_id=tenant_id,
             project_id=project_id,
             case_id=case_id,
             label=label,
@@ -183,7 +177,6 @@ async def copy_one(
             file_bytes=source.file_bytes,
             sha256=source.sha256,
             original_key=original_key,
-            restricted_images=[],
             published_at=func.now(),
         )
     )
@@ -193,7 +186,7 @@ async def copy_one(
         AuditAction.SLIDE_COPIED,
         AuditTarget.SLIDE,
         slide_id,
-        tenant_id=keys.tenant_id,
+        tenant_id=tenant_id,
         details={
             "from_slide_id": str(source.id),
             "from_project_id": str(source.project_id),
@@ -210,21 +203,18 @@ async def copy_one(
 async def copy_slides(
     project_id: uuid.UUID,
     request: SlideCopyRequest,
-    http: Request,
     principal: CurrentPrincipal,
     connection: TenantConnection,
     store: Store,
 ) -> SlideCopies:
-    mode = await privacy_of(connection, project_id)
+    await require_open_project(connection, project_id)
     await require_owner(connection, principal, project_id)
-    if mode is not PrivacyMode.DE_IDENTIFIED:
-        raise CopyNeedsDeIdentifiedProjectError
     chosen = list(dict.fromkeys(request.slide_ids))
     sources = [await source_of(connection, principal, slide_id, project_id) for slide_id in chosen]
     tenant_id = database_scope(principal).tenant_id
     assert tenant_id is not None
-    keys = await ensure_keys(connection, keyring_of(http), tenant_id)
     copies = [
-        await copy_one(connection, store, keys, principal, project_id, source) for source in sources
+        await copy_one(connection, store, tenant_id, principal, project_id, source)
+        for source in sources
     ]
     return SlideCopies(copies=copies)

@@ -43,8 +43,7 @@ ADMIN_RIGHTS_NAME = "Added by admin rights"
 ADMIN_RIGHTS_DUTIES = (
     "A holder sets up the workspace: invites people and sets their role and admin rights, "
     "changes workspace and session settings, connects storage, sources, API tokens and "
-    "webhooks, keeps the report template library, reads and exports the audit log, and "
-    "changes the privacy mode of a project they own, with a reason. "
+    "webhooks, keeps the report template library, and reads and exports the audit log. "
     "Admin rights add no access to project data, and a workspace always keeps at least one "
     "holder"
 )
@@ -73,9 +72,7 @@ GRANT_NAMES = {
 
 class Permission(StrEnum):
     SEE_SLIDES = "see-slides"
-    SEE_LABELS = "see-labels"
     EDIT_PROJECTS = "edit-projects"
-    PRIVACY_MODE = "privacy-mode"
     UPLOAD_SLIDES = "upload-slides"
     MOVE_SLIDES = "move-slides"
     RUN_MODELS = "run-models"
@@ -92,9 +89,7 @@ class Permission(StrEnum):
 
 PERMISSION_NAMES = {
     Permission.SEE_SLIDES: "See projects, cases and slides",
-    Permission.SEE_LABELS: "See slide label and macro images, only in clinical projects",
     Permission.EDIT_PROJECTS: "Create projects and cases, edit their details",
-    Permission.PRIVACY_MODE: "Change the privacy mode of a project they own, with a reason",
     Permission.UPLOAD_SLIDES: "Upload slides and AI results, fix unmatched files",
     Permission.MOVE_SLIDES: "Move a slide between cases",
     Permission.RUN_MODELS: "Run AI models on slides, cancel, resume and retry the runs",
@@ -113,9 +108,7 @@ COLUMNS = (Role.RESEARCHER, Role.REVIEWER, Role.STUDY_PARTICIPANT)
 
 ROWS = {
     Permission.SEE_SLIDES: "yoy",
-    Permission.SEE_LABELS: "yry",
     Permission.EDIT_PROJECTS: "yny",
-    Permission.PRIVACY_MODE: "nnn",
     Permission.UPLOAD_SLIDES: "yny",
     Permission.MOVE_SLIDES: "yny",
     Permission.RUN_MODELS: "ynn",
@@ -132,7 +125,6 @@ ROWS = {
 
 ADMIN_RIGHTS = frozenset(
     {
-        Permission.PRIVACY_MODE,
         Permission.MANAGE_PEOPLE,
         Permission.WORKSPACE_SETTINGS,
         Permission.INTEGRATIONS,
@@ -145,7 +137,6 @@ PROJECT_COLUMNS = (ProjectRole.OWNER, ProjectRole.REVIEWER, ProjectRole.VIEWER)
 
 PROJECT_ROWS = {
     Permission.SEE_SLIDES: "yoy",
-    Permission.SEE_LABELS: "yoy",
     Permission.EDIT_PROJECTS: "ynn",
     Permission.UPLOAD_SLIDES: "ynn",
     Permission.MOVE_SLIDES: "ynn",

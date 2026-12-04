@@ -55,7 +55,6 @@ from parfocal_api.tables import (
     DecisionReason,
     DecisionStyle,
     DecisionValue,
-    PrivacyMode,
     ProjectRole,
     ResultObjectKind,
     ResultSource,
@@ -435,7 +434,6 @@ async def seed_study_project(
     project = await create_project(
         ProjectDraft(
             name=project_name(code),
-            privacy_mode=PrivacyMode.DE_IDENTIFIED,
             taxonomy=TaxonomyTemplate.SENTINEL_NODE,
         ),
         creator,

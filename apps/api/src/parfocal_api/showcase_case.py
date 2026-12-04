@@ -113,7 +113,7 @@ async def agent_principals(
         ]
 
 
-async def clinical_project(
+async def study_project(
     connection: AsyncConnection, tenant_id: uuid.UUID, name: str
 ) -> uuid.UUID | None:
     return await connection.scalar(
@@ -331,11 +331,11 @@ async def seed_showcase_case(
     creator: MemberPrincipal,
     owner: MemberPrincipal,
     results: ResultStore,
-    clinical_study: str,
+    study: str,
     facts: Mapping[str, Mapping[str, Any]],
     agents: Sequence[MemberPrincipal],
 ) -> SeededCase | None:
-    project_id = await clinical_project(connection, creator.tenant_id, clinical_study)
+    project_id = await study_project(connection, creator.tenant_id, study)
     if project_id is None or await case_named(connection, project_id, SHOWCASE_CASE) is not None:
         return None
     await seat_owner(connection, creator.tenant_id, project_id, owner.user_id)

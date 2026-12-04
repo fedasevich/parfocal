@@ -20,9 +20,8 @@ from parfocal_api.permissions import Permission, require
 from parfocal_api.problems import NotFoundError, ProblemError
 from parfocal_api.project_access import require_slide_reading
 from parfocal_api.remote_reads import probed_offline, served_name
-from parfocal_api.restricted_images import sees_restricted
 from parfocal_api.source_outages import notice_if_down
-from parfocal_api.tables import PrivacyMode, SlideStorage, projects, slides
+from parfocal_api.tables import SlideStorage, slides
 from parfocal_api.token_keys import decoded_key, usable_keys
 from parfocal_api.uploads import Settings
 from parfocal_common.ingest import RESTRICTED_RANGES_NAME, folder_of, slide_prefix
@@ -201,10 +200,7 @@ async def get_tile_access(
                 slides.c.remote_path,
                 slides.c.remote_etag,
                 slides.c.remote_failures,
-                projects.c.privacy_mode,
-            )
-            .join(projects, projects.c.id == slides.c.project_id)
-            .where(slides.c.id == slide_id, slides.c.deleted_at.is_(None))
+            ).where(slides.c.id == slide_id, slides.c.deleted_at.is_(None))
         )
     ).one_or_none()
     if row is None:
@@ -246,10 +242,7 @@ async def signed_access(
     row: Any,
     early: asyncio.Task[tuple[SlideRanges, str | None]] | None,
 ) -> TileAccess:
-    mode = PrivacyMode(row.privacy_mode)
-    await require_slide_reading(
-        connection, principal, row.project_id, mode, slide_id, "Slide not found"
-    )
+    await require_slide_reading(connection, principal, row.project_id, slide_id, "Slide not found")
     remote = row.storage == SlideStorage.REMOTE
     original_key: str | None = row.original_key
     if row.file_bytes is None or (original_key is None and not remote):
@@ -297,8 +290,7 @@ async def signed_access(
         folder = folder_of(original_key)
         original = PurePosixPath(original_key).name
         ranges, etag = await early
-    labels = await sees_restricted(connection, principal, row.project_id, mode)
-    closed, blank = ranges.served(row.file_bytes, mode is not PrivacyMode.CLINICAL, not labels)
+    closed, blank = ranges.served(row.file_bytes, True, True)
     expires = now + TOKEN_SECONDS
     claims = {
         **viewer,

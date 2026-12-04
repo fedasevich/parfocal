@@ -26,7 +26,7 @@ from parfocal_api.problems import NotFoundError
 from parfocal_api.project_access import require_slide_reading
 from parfocal_api.projects import visible
 from parfocal_api.result_sets import insert_result_set
-from parfocal_api.tables import PrivacyMode, ResultSource, jobs, projects
+from parfocal_api.tables import ResultSource, jobs
 from parfocal_api.worker_serving import Serving, WorkerProbe, probe_of, serving_of
 from parfocal_common.jobs import JobStatus
 from parfocal_common.tumor_maps import (
@@ -114,21 +114,14 @@ async def require_map_reading(
 ) -> None:
     row = (
         await connection.execute(
-            select(jobs.c.input, projects.c.privacy_mode)
-            .join(projects, projects.c.id == jobs.c.project_id)
-            .where(jobs.c.id == job_id, jobs.c.project_id == project_id)
+            select(jobs.c.input).where(jobs.c.id == job_id, jobs.c.project_id == project_id)
         )
     ).one_or_none()
     if row is None:
         raise TumorMapNotFoundError
     slide_id = input_of(row.input).slide_id
     await require_slide_reading(
-        connection,
-        principal,
-        project_id,
-        PrivacyMode(row.privacy_mode),
-        slide_id,
-        TumorMapNotFoundError.title,
+        connection, principal, project_id, slide_id, TumorMapNotFoundError.title
     )
     if await ai_hidden_on(connection, principal, project_id, slide_id):
         raise TumorMapNotFoundError

@@ -76,7 +76,6 @@ from parfocal_api.tables import (
     DecisionReason,
     DecisionStyle,
     DecisionValue,
-    PrivacyMode,
     ProjectRole,
     ResultSource,
     Role,
@@ -152,7 +151,6 @@ class Workspace:
     slug: str
     name: str
     study: str
-    clinical_study: str
     gallery: str
 
 
@@ -161,21 +159,18 @@ WORKSPACES = (
         "cvut-biomedical",
         "ČVUT · Biomedical Engineering",
         "Sentinel node metastasis study",
-        "Breast surgery sentinel nodes",
         "Scanner format comparison",
     ),
     Workspace(
         "cvut-imaging",
         "ČVUT · Medical Imaging Group",
         "Lymph node segmentation benchmark",
-        "Partner hospital node review",
         "Whole-slide format survey",
     ),
     Workspace(
         "cvut-ml",
         "ČVUT · Machine Learning Lab",
         "Metastasis detector validation",
-        "Detector clinical pilot",
         "Vendor format robustness",
     ),
 )
@@ -713,7 +708,6 @@ async def seed_gallery(
     project = await create_project(
         ProjectDraft(
             name=name,
-            privacy_mode=PrivacyMode.DE_IDENTIFIED,
             taxonomy=TaxonomyTemplate.SENTINEL_NODE,
         ),
         principal,
@@ -902,41 +896,36 @@ async def seed_projects(
         store, [slide.file for slide in FORMAT_GALLERY if model_regions(slide.file) is not None]
     )
     detection = (await built_in_templates(connection, seeded.tenant_id))[BuiltInTemplate.DETECTION]
-    for mode in PrivacyMode:
-        project = await create_project(
-            ProjectDraft(
-                name=workspace.clinical_study if mode is PrivacyMode.CLINICAL else workspace.study,
-                privacy_mode=mode,
-                template=AnalysisTemplate.SENTINEL_NODE,
-                taxonomy=TaxonomyTemplate.SENTINEL_NODE,
-            ),
-            principal,
-            connection,
-        )
-        await connection.execute(
-            update(projects).where(projects.c.id == project.id).values(study_template_id=detection)
-        )
-        await join(
-            connection,
-            seeded,
-            project.id,
-            {
-                "rui": ProjectRole.OWNER,
-                "rhea": ProjectRole.REVIEWER,
-                "remy": ProjectRole.REVIEWER,
-                "vic": ProjectRole.VIEWER,
-            },
-        )
-        if mode is PrivacyMode.DE_IDENTIFIED:
-            job_ids = await add_jobs(connection, seeded, project.id)
-            with Timed(f"{workspace.slug} states"):
-                await seed_states(connection, seeded, principal, results, project.id, pool, job_ids)
-            with Timed(f"{workspace.slug} styles"):
-                await seed_styles(connection, seeded, principal, results, project.id, pool)
-            with Timed(f"{workspace.slug} outcome review"):
-                await seed_outcome_review(
-                    connection, seeded, principal, results, store, project.id, pool
-                )
+    project = await create_project(
+        ProjectDraft(
+            name=workspace.study,
+            template=AnalysisTemplate.SENTINEL_NODE,
+            taxonomy=TaxonomyTemplate.SENTINEL_NODE,
+        ),
+        principal,
+        connection,
+    )
+    await connection.execute(
+        update(projects).where(projects.c.id == project.id).values(study_template_id=detection)
+    )
+    await join(
+        connection,
+        seeded,
+        project.id,
+        {
+            "rui": ProjectRole.OWNER,
+            "rhea": ProjectRole.REVIEWER,
+            "remy": ProjectRole.REVIEWER,
+            "vic": ProjectRole.VIEWER,
+        },
+    )
+    job_ids = await add_jobs(connection, seeded, project.id)
+    with Timed(f"{workspace.slug} states"):
+        await seed_states(connection, seeded, principal, results, project.id, pool, job_ids)
+    with Timed(f"{workspace.slug} styles"):
+        await seed_styles(connection, seeded, principal, results, project.id, pool)
+    with Timed(f"{workspace.slug} outcome review"):
+        await seed_outcome_review(connection, seeded, principal, results, store, project.id, pool)
     await seed_gallery(connection, seeded, principal, store, manifest, workspace.gallery)
 
 
@@ -1166,17 +1155,17 @@ async def seed_example(
             await role_seeds.seed_role_work(
                 connection, creator, results, workspace.gallery, seats_by_role
             )
-        with Timed(f"{workspace.slug} clinical case"):
+        with Timed(f"{workspace.slug} showcase case"):
             made = (
                 None
                 if case_facts is None
                 else await seed_showcase_case(
-                    connection, creator, owner, results, workspace.clinical_study, case_facts, seats
+                    connection, creator, owner, results, workspace.study, case_facts, seats
                 )
             )
     if made is None:
         return None
-    return f"shared report link for {workspace.clinical_study}: {made.shared_url}"
+    return f"shared report link for {workspace.study}: {made.shared_url}"
 
 
 async def unpublished_gallery(store: ObjectStore) -> list[str]:

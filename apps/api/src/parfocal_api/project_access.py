@@ -13,7 +13,6 @@ from parfocal_api.permissions import (
 from parfocal_api.principals import MemberPrincipal, Principal, ServicePrincipal
 from parfocal_api.problems import NotFoundError
 from parfocal_api.tables import (
-    PrivacyMode,
     ProjectRole,
     Role,
     adjudication_objects,
@@ -103,7 +102,6 @@ async def require_reading(
     connection: AsyncConnection,
     principal: Principal,
     project_id: uuid.UUID,
-    _privacy_mode: PrivacyMode,
     missing: str,
 ) -> None:
     if reads_whole(await project_grant(connection, principal, project_id, Permission.SEE_SLIDES)):
@@ -173,13 +171,12 @@ async def require_slide_reading(
     connection: AsyncConnection,
     principal: Principal,
     project_id: uuid.UUID,
-    privacy_mode: PrivacyMode,
     slide_id: uuid.UUID,
     missing: str,
 ) -> None:
     if await reads_slide(connection, principal, project_id, slide_id):
         return
-    await require_reading(connection, principal, project_id, privacy_mode, missing)
+    await require_reading(connection, principal, project_id, missing)
 
 
 async def reviews_slide(

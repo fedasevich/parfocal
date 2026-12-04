@@ -17,18 +17,14 @@ from parfocal_api.project_access import (
     reads_whole,
     require_reading,
 )
-from parfocal_api.restricted_images import sees_restricted, shown
 from parfocal_api.tables import (
     CaseSource,
     Laterality,
-    PrivacyMode,
     blocks,
     cases,
-    projects,
     slides,
     specimens,
 )
-from parfocal_common.ingest import RestrictedImage
 
 
 class BlockDetail(BaseModel):
@@ -58,7 +54,6 @@ class SlideDetail(BaseModel):
     barcode: str | None
     stain: str
     level: int | None
-    restricted_images: list[RestrictedImage]
 
 
 class CaseDetail(BaseModel):
@@ -138,9 +133,7 @@ async def case_detail(
 ) -> CaseDetail:
     row = (
         await connection.execute(
-            select(cases, projects.c.privacy_mode)
-            .join(projects, projects.c.id == cases.c.project_id)
-            .where(cases.c.id == case_id, cases.c.deleted_at.is_(None))
+            select(cases).where(cases.c.id == case_id, cases.c.deleted_at.is_(None))
         )
     ).one_or_none()
     if row is None:
@@ -150,17 +143,8 @@ async def case_detail(
     if not reads_whole(grant):
         in_case = in_case.where(slides.c.id.in_(assigned_slides(principal)))
         if grant is not Grant.ASSIGNED or not await connection.scalar(select(in_case.exists())):
-            await require_reading(
-                connection,
-                principal,
-                row.project_id,
-                PrivacyMode(row.privacy_mode),
-                "Case not found",
-            )
+            await require_reading(connection, principal, row.project_id, "Case not found")
     slide_rows = (await connection.execute(in_case.order_by(*CASE_SLIDE_ORDER))).all()
-    visible = await sees_restricted(
-        connection, principal, row.project_id, PrivacyMode(row.privacy_mode)
-    )
     return CaseDetail(
         id=row.id,
         project_id=row.project_id,
@@ -176,7 +160,6 @@ async def case_detail(
                 barcode=slide.barcode,
                 stain=slide.stain,
                 level=slide.level,
-                restricted_images=shown(slide.restricted_images, visible),
             )
             for slide in slide_rows
         ],

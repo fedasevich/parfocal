@@ -5,6 +5,8 @@
 - Deciders: Yurii Fedas
 - Backlog: closes PROJ-000 (research check for projects), shapes ADAPT-004 (cases for projects), ADAPT-005 (case creation), ADAPT-010 (emergency access), ADAPT-011 (patients in clinical projects), PROJ-001 to PROJ-003, RSET-001 (result set model) and OBJ-001 (ID grammar)
 
+> Superseded in part by [ADR 0450](0450-cases-become-plain-folders-and-everything-clinical-is-removed.md) (cases become plain folders and everything clinical is removed). Patients, emergency access, and the Clinical privacy mode are removed, so every project behaves as a de-identified one.
+
 ## Context
 
 [ADR 0053](0053-ai-results-review-direction.md) makes the project the unit of work. POC [doc 37](https://github.com/fedasevich/pathlogy-poc/blob/master/docs/37-ai-results-review-rework.md) "Data model" sets the hierarchy as project, then an optional case, then slide, then result sets, with loose slides directly in a project. Each project is de-identified (the default, no patient fields anywhere) or clinical (patient fields allowed, all optional, with logged access). Projects carry the roles owner, reviewer and viewer on top of the workspace roles of [ADR 0061](0061-researcher-reviewer-and-admin-roles.md).

@@ -24,7 +24,6 @@ from parfocal_api.projects import ProjectArchivedError, visible
 from parfocal_api.review_order import Results
 from parfocal_api.tables import (
     EventKind,
-    PrivacyMode,
     ResultObjectKind,
     ResultSource,
     ResultStatus,
@@ -142,7 +141,6 @@ async def slide_row(connection: AsyncConnection, principal: Principal, slide_id:
                 slides.c.id,
                 slides.c.tenant_id,
                 slides.c.project_id,
-                projects.c.privacy_mode,
                 projects.c.archived_at,
             )
             .join(projects, projects.c.id == slides.c.project_id)
@@ -151,14 +149,7 @@ async def slide_row(connection: AsyncConnection, principal: Principal, slide_id:
     ).one_or_none()
     if row is None:
         raise NotFoundError("Slide not found")
-    await require_slide_reading(
-        connection,
-        principal,
-        row.project_id,
-        PrivacyMode(row.privacy_mode),
-        slide_id,
-        "Slide not found",
-    )
+    await require_slide_reading(connection, principal, row.project_id, slide_id, "Slide not found")
     return row
 
 
@@ -175,7 +166,7 @@ async def require_uploading(
 async def set_row(connection: AsyncConnection, principal: Principal, set_id: uuid.UUID) -> Any:
     row = (
         await connection.execute(
-            select(result_sets, projects.c.privacy_mode, projects.c.archived_at)
+            select(result_sets, projects.c.archived_at)
             .join(projects, projects.c.id == result_sets.c.project_id)
             .where(result_sets.c.id == set_id, result_sets.c.deleted_at.is_(None))
         )
@@ -183,12 +174,7 @@ async def set_row(connection: AsyncConnection, principal: Principal, set_id: uui
     if row is None:
         raise NotFoundError("Result set not found")
     await require_slide_reading(
-        connection,
-        principal,
-        row.project_id,
-        PrivacyMode(row.privacy_mode),
-        row.slide_id,
-        "Result set not found",
+        connection, principal, row.project_id, row.slide_id, "Result set not found"
     )
     return row
 

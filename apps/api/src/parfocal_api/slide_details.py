@@ -10,12 +10,10 @@ from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record
 from parfocal_api.cases import CASE_SLIDE_ORDER, CaseDetail, SlideDetail, case_detail
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.permissions import Permission, require
-from parfocal_api.principals import Principal, database_scope
-from parfocal_api.problems import BadRequestError, ConflictError, ForbiddenError, NotFoundError
-from parfocal_api.project_access import project_grant, reads_whole
-from parfocal_api.projects import privacy_of, require_owner
-from parfocal_api.restricted_images import sees_restricted, shown
-from parfocal_api.tables import PrivacyMode, blocks, cases, slides
+from parfocal_api.principals import database_scope
+from parfocal_api.problems import BadRequestError, ConflictError, NotFoundError
+from parfocal_api.projects import require_open_project, require_owner
+from parfocal_api.tables import blocks, cases, slides
 
 Stain = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60)]
 SlideLabel = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
@@ -53,28 +51,12 @@ class SlideLabelTakenError(ConflictError):
     title = "Another slide in this case already has this label"
 
 
-class SlideLabelHiddenError(ForbiddenError):
-    code = "slide-label-hidden"
-    title = "Only people who see slide labels in this clinical project change label text"
-
-
 class SlideOutsideCaseError(BadRequestError):
     code = "slide-outside-case"
     title = "Every slide in the order must belong to this case, once"
 
 
 router = APIRouter(tags=["slides"])
-
-
-async def require_label_access(
-    connection: AsyncConnection, principal: Principal, project_id: uuid.UUID, mode: PrivacyMode
-) -> None:
-    if mode is not PrivacyMode.CLINICAL:
-        return
-    if not reads_whole(
-        await project_grant(connection, principal, project_id, Permission.SEE_LABELS)
-    ):
-        raise SlideLabelHiddenError
 
 
 async def require_block_in_case(
@@ -133,11 +115,10 @@ async def change_slide_details(
     ).one_or_none()
     if slide is None:
         raise NotFoundError("Slide not found")
-    mode = await privacy_of(connection, slide.project_id)
+    await require_open_project(connection, slide.project_id)
     await require_owner(connection, principal, slide.project_id)
     given = change.model_dump(include=change.model_fields_set)
     if "label" in given:
-        await require_label_access(connection, principal, slide.project_id, mode)
         await require_free_label(
             connection, slide_id, slide.project_id, slide.case_id, given["label"]
         )
@@ -156,7 +137,6 @@ async def change_slide_details(
             details={"fields": sorted(changed)},
         )
     row = (await connection.execute(select(slides).where(slides.c.id == slide_id))).one()
-    visible = await sees_restricted(connection, principal, slide.project_id, mode)
     return SlideDetail(
         id=row.id,
         label=row.label,
@@ -164,7 +144,6 @@ async def change_slide_details(
         barcode=row.barcode,
         stain=row.stain,
         level=row.level,
-        restricted_images=shown(row.restricted_images, visible),
     )
 
 
@@ -184,7 +163,7 @@ async def reorder_case_slides(
     )
     if project_id is None:
         raise NotFoundError("Case not found")
-    await privacy_of(connection, project_id)
+    await require_open_project(connection, project_id)
     await require_owner(connection, principal, project_id)
     current = list(
         (

@@ -13,7 +13,6 @@ from parfocal_api.invitations import EXPIRED, InvitationNotFoundError
 from parfocal_api.projects import code_of as project_code
 from parfocal_api.review_tasks import code_of as task_code
 from parfocal_api.tables import (
-    PrivacyMode,
     audit_events,
     audit_people,
     invitations,
@@ -45,7 +44,6 @@ class InviteProject(BaseModel):
     code: str
     name: str
     colour: int = Field(ge=0)
-    privacy_mode: PrivacyMode
     study_template: str
 
 
@@ -135,7 +133,6 @@ async def task_of(connection: AsyncConnection, task_id: uuid.UUID) -> Any:
                 projects.c.number.label("project_number"),
                 projects.c.name.label("project_name"),
                 projects.c.colour,
-                projects.c.privacy_mode,
                 study_template_versions.c.name.label("study_template"),
             )
             .join(projects, projects.c.id == review_tasks.c.project_id)
@@ -196,7 +193,6 @@ async def get_invite_preview(token: str, request: Request) -> InvitePreview:
                 code=project_code(task.project_number),
                 name=task.project_name,
                 colour=max(0, task.colour),
-                privacy_mode=PrivacyMode(task.privacy_mode),
                 study_template=task.study_template or "",
             ),
             task=InviteTask(

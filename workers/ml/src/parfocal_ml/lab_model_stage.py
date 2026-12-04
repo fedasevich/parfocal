@@ -25,10 +25,8 @@ from parfocal_ml.whole_slide import Tile, TilePlan, Window, plan_tiles, run_tile
 TABLE = "lab_models"
 SECRET_FIELD = "secret"
 NOT_ALLOWED = "lab-model-not-allowed"
-UNCONFIRMED = "lab-model-tiles-unconfirmed"
 SEALED = "lab-model-sealed"
 NO_RESULT_SET = "lab-model-result-set"
-CLINICAL = "clinical"
 
 RUN = text("SELECT detector, detector_version FROM model_runs WHERE job_id = :job_id")
 MODEL = text(
@@ -36,7 +34,7 @@ MODEL = text(
     "taxonomy, class_map FROM lab_models WHERE name = :name AND version = :version"
 )
 SHARING = text(
-    "SELECT lab_model_projects.tiles_confirmed_at, projects.privacy_mode "
+    "SELECT 1 "
     "FROM lab_model_projects JOIN projects ON projects.id = lab_model_projects.project_id "
     "WHERE lab_model_projects.lab_model_id = :model_id "
     "AND lab_model_projects.project_id = :project_id AND projects.deleted_at IS NULL"
@@ -101,8 +99,6 @@ async def check_sharing(
     ).first()
     if shared is None:
         raise StepFailedError(NOT_ALLOWED)
-    if shared.privacy_mode == CLINICAL and shared.tiles_confirmed_at is None:
-        raise StepFailedError(UNCONFIRMED)
 
 
 async def lab_spec_of(

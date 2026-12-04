@@ -9,15 +9,15 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.audit import AuditAction, AuditTarget, record
-from parfocal_api.deidentified import NEUTRAL_LABEL
 from parfocal_api.notification_catalogue import TargetKind
 from parfocal_api.notifications import notify
 from parfocal_api.result_imports import queue_waiting_results
 from parfocal_api.retention import SYSTEM
-from parfocal_api.tables import NotificationKind, PrivacyMode, projects, slides, uploads
+from parfocal_api.tables import NotificationKind, slides, uploads
 from parfocal_api.webhook_tasks import attach_waiting_tasks
 from parfocal_common.ingest import failure_message
 
+NEUTRAL_LABEL = "Slide"
 LABEL_LENGTH = 200
 LABEL_STEM_LENGTH = 180
 LABEL_ATTEMPTS = 5
@@ -40,7 +40,6 @@ class SlideFacts:
     file_bytes: int
     sha256: str
     original_key: str
-    restricted_images: Sequence[str]
 
 
 async def upload_of(connection: AsyncConnection, upload_id: uuid.UUID) -> Any:
@@ -55,15 +54,6 @@ def label_of(file_name: str) -> str:
     double = next((suffix for suffix in DOUBLE_SUFFIXES if lowered.endswith(suffix)), None)
     stem = name[: -len(double)] if double else PurePosixPath(name).stem
     return (stem.strip() or NEUTRAL_LABEL)[:LABEL_STEM_LENGTH]
-
-
-async def label_stem(connection: AsyncConnection, upload: Any) -> str:
-    mode = await connection.scalar(
-        select(projects.c.privacy_mode).where(projects.c.id == upload.project_id)
-    )
-    if mode is None or PrivacyMode(mode) is not PrivacyMode.CLINICAL:
-        return NEUTRAL_LABEL
-    return label_of(upload.file_name)
 
 
 async def taken_labels(
@@ -107,7 +97,7 @@ async def published_slide(connection: AsyncConnection, upload_id: uuid.UUID) -> 
 
 
 async def insert_slide(connection: AsyncConnection, upload: Any, facts: SlideFacts) -> None:
-    stem = await label_stem(connection, upload)
+    stem = NEUTRAL_LABEL
     for _ in range(LABEL_ATTEMPTS):
         label = free_label(
             stem, await taken_labels(connection, upload.project_id, upload.case_id, stem)
@@ -135,7 +125,6 @@ async def insert_slide(connection: AsyncConnection, upload: Any, facts: SlideFac
                         file_bytes=facts.file_bytes,
                         sha256=facts.sha256,
                         original_key=facts.original_key,
-                        restricted_images=list(facts.restricted_images),
                         published_at=func.now(),
                     )
                 )

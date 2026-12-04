@@ -210,7 +210,6 @@ CATALOGUE: tuple[Setting, ...] = (
     choice("analytics_policy", "person", ("person", "on", "off"), LAB),
     switch("analytics_opt_out", False, PERSONAL),
     switch("two_factor_required", False, LAB),
-    choice("default_privacy_mode", "de-identified", ("de-identified", "clinical"), LAB),
     choice("default_classes", "none", ("none", "sentinel-node", "pannuke"), LAB),
     identifier("default_study_template", LAB),
     whole("tumor_share_cutoff", 20, 1, 99, LAB),

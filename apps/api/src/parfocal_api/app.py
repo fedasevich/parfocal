@@ -82,7 +82,6 @@ from parfocal_api import (
     remote_slides,
     report_links,
     report_preview,
-    restricted_images,
     result_formats,
     result_pairing,
     result_set_downloads,
@@ -342,7 +341,6 @@ def create_app(
     app.include_router(personal_data.me_router)
     app.include_router(personal_data.platform_router)
     app.include_router(neighbours.router)
-    app.include_router(restricted_images.router)
     app.include_router(tile_access.router)
     app.include_router(room_access.router)
     app.include_router(inbox.router)

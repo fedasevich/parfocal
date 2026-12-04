@@ -1,6 +1,6 @@
 import re
 import uuid
-from typing import Annotated, Literal
+from typing import Annotated
 
 from fastapi import APIRouter, Request
 from pydantic import BaseModel, StringConstraints
@@ -49,7 +49,6 @@ type LogoColour = Annotated[str, StringConstraints(pattern=LOGO_COLOUR_PATTERN)]
 
 class WorkspaceDraft(BaseModel):
     name: WorkspaceName
-    default_privacy_mode: Literal["de-identified", "clinical"] = "de-identified"
     logo: LogoMark | None = None
     logo_colour: LogoColour | None = None
 
@@ -116,11 +115,7 @@ async def create_my_workspace(
                 admin_rights=True,
             )
         )
-        await connection.execute(
-            insert(workspace_settings).values(
-                tenant_id=tenant_id, values={"default_privacy_mode": draft.default_privacy_mode}
-            )
-        )
+        await connection.execute(insert(workspace_settings).values(tenant_id=tenant_id, values={}))
         actor = actor_of(principal)
         await record(
             connection,

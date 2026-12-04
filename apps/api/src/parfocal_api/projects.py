@@ -12,18 +12,15 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 from parfocal_api.analysis_templates import ViewerPart, viewer_parts
 from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record
 from parfocal_api.class_templates import TaxonomyTemplate, insert_template
-from parfocal_api.context import CurrentPrincipal, Store, TenantConnection
-from parfocal_api.deidentified import neutral_labels, strip_restricted_images
+from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.opinion_questions import DEFAULT_QUESTIONS, publish
 from parfocal_api.permissions import Grant, Permission, require
 from parfocal_api.principals import MemberPrincipal, Principal, database_scope
 from parfocal_api.problems import BadRequestError, ConflictError, ForbiddenError, NotFoundError
 from parfocal_api.project_access import project_grant, require_reading, role_in
 from parfocal_api.realtime import RealtimeClient
-from parfocal_api.security_contact import require_security_contact
 from parfocal_api.tables import (
     AnalysisTemplate,
-    PrivacyMode,
     ProjectRole,
     Role,
     memberships,
@@ -52,7 +49,6 @@ type MatchDistance = Annotated[float, Field(gt=0, le=50)]
 class ProjectDraft(BaseModel):
     name: ProjectName
     colour: Colour | None = None
-    privacy_mode: PrivacyMode = PrivacyMode.DE_IDENTIFIED
     template: AnalysisTemplate = AnalysisTemplate.NONE
     taxonomy: TaxonomyTemplate | None = None
 
@@ -91,7 +87,6 @@ class Project(BaseModel):
     number: int
     name: str
     colour: int
-    privacy_mode: PrivacyMode
     template: AnalysisTemplate
     viewer_parts: list[ViewerPart]
     blinded: bool
@@ -137,10 +132,10 @@ async def require_owner(
     raise OwnersOnlyError
 
 
-async def privacy_of(connection: AsyncConnection, project_id: uuid.UUID) -> PrivacyMode:
+async def require_open_project(connection: AsyncConnection, project_id: uuid.UUID) -> None:
     row = (
         await connection.execute(
-            select(projects.c.privacy_mode, projects.c.archived_at).where(
+            select(projects.c.archived_at).where(
                 projects.c.id == project_id, projects.c.deleted_at.is_(None)
             )
         )
@@ -149,12 +144,6 @@ async def privacy_of(connection: AsyncConnection, project_id: uuid.UUID) -> Priv
         raise NotFoundError("Project not found")
     if row.archived_at is not None:
         raise ProjectArchivedError
-    return PrivacyMode(row.privacy_mode)
-
-
-class PrivacyChange(BaseModel):
-    privacy_mode: PrivacyMode
-    reason: Annotated[str, StringConstraints(strip_whitespace=True, min_length=5, max_length=500)]
 
 
 class StudyTemplateUnknownError(BadRequestError):
@@ -214,9 +203,7 @@ async def visible(connection: AsyncConnection, principal: Principal, project_id:
         return row
     if await role_in(connection, principal, project_id) is not None:
         return row
-    await require_reading(
-        connection, principal, project_id, PrivacyMode(row.privacy_mode), "Project not found"
-    )
+    await require_reading(connection, principal, project_id, "Project not found")
     return row
 
 
@@ -231,7 +218,6 @@ async def owned(connection: AsyncConnection, principal: Principal, project_id: u
 
 
 def project_from(principal: Principal, row: Any, member_rows: list[Any]) -> Project:
-    privacy_mode = PrivacyMode(row.privacy_mode)
     template = AnalysisTemplate(row.template)
     my_role = None
     if isinstance(principal, MemberPrincipal):
@@ -243,7 +229,6 @@ def project_from(principal: Principal, row: Any, member_rows: list[Any]) -> Proj
         number=row.number,
         name=row.name,
         colour=row.colour,
-        privacy_mode=privacy_mode,
         template=template,
         viewer_parts=viewer_parts(template),
         blinded=row.blinded,
@@ -346,8 +331,6 @@ async def create_project(
 ) -> Project:
     if not isinstance(principal, MemberPrincipal):
         raise OnlyMembersCreateProjectsError
-    if draft.privacy_mode is PrivacyMode.CLINICAL:
-        await require_security_contact(connection)
     await connection.execute(
         select(
             func.pg_advisory_xact_lock(
@@ -387,7 +370,6 @@ async def create_project(
         row.id,
         {
             "number": row.number,
-            "privacy_mode": draft.privacy_mode,
             "template": draft.template,
             "taxonomy": draft.taxonomy,
         },
@@ -499,43 +481,6 @@ async def update_project(
             project_id,
             {"fields": sorted(values)},
         )
-    return await project_of(connection, principal, project_id)
-
-
-@router.post(
-    "/{project_id}/privacy-mode",
-    operation_id="changeProjectPrivacy",
-    **require(Permission.PRIVACY_MODE, write=True),
-)
-async def change_project_privacy(
-    project_id: uuid.UUID,
-    change: PrivacyChange,
-    principal: CurrentPrincipal,
-    connection: TenantConnection,
-    store: Store,
-) -> Project:
-    row = await owned(connection, principal, project_id)
-    before = PrivacyMode(row.privacy_mode)
-    if before is change.privacy_mode:
-        return await project_of(connection, principal, project_id)
-    if row.archived_at is not None:
-        raise ProjectArchivedError
-    if change.privacy_mode is PrivacyMode.CLINICAL:
-        await require_security_contact(connection)
-    await connection.execute(
-        update(projects).where(projects.c.id == project_id).values(privacy_mode=change.privacy_mode)
-    )
-    details: dict[str, Any] = {
-        "from": before.value,
-        "to": change.privacy_mode.value,
-        "reason": change.reason,
-    }
-    if change.privacy_mode is PrivacyMode.DE_IDENTIFIED:
-        details["restricted_images_deleted"] = await strip_restricted_images(
-            connection, store, row.tenant_id, project_id
-        )
-        details["slide_labels_replaced"] = await neutral_labels(connection, project_id)
-    await audit(connection, principal, AuditAction.PROJECT_PRIVACY_CHANGED, project_id, details)
     return await project_of(connection, principal, project_id)
 
 

@@ -14,7 +14,7 @@ from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import MemberPrincipal, Principal
 from parfocal_api.problems import ConflictError, ForbiddenError
-from parfocal_api.projects import privacy_of, require_owner
+from parfocal_api.projects import require_open_project, require_owner
 from parfocal_api.tables import (
     CaseSource,
     Laterality,
@@ -173,7 +173,7 @@ async def create_case(
     if repeated is not None:
         response.status_code = 200
         return await case_detail(connection, principal, repeated)
-    mode = await privacy_of(connection, draft.project_id)
+    await require_open_project(connection, draft.project_id)
     await require_owner(connection, principal, draft.project_id)
     case_id = uuid.uuid4()
     await connection.execute(
@@ -206,7 +206,6 @@ async def create_case(
         tenant_id=tenant_id,
         details={
             "source": CaseSource.MANUAL,
-            "privacy_mode": mode,
             "specimens": len(draft.specimens),
         },
     )

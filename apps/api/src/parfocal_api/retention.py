@@ -19,7 +19,6 @@ from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import database_scope
 from parfocal_api.problems import NotFoundError
-from parfocal_api.restricted_images import delete_slide_files
 from parfocal_api.settings import ApiSettings
 from parfocal_api.tables import (
     MIN_AUDIT_DAYS,
@@ -36,6 +35,7 @@ from parfocal_common.db import (
     require_row_security,
     scoped_transaction,
 )
+from parfocal_common.ingest import slide_prefixes
 from parfocal_common.jobs import PLATFORM, Step, StepRun, Workflow, enqueue, work
 from parfocal_common.object_store import ObjectStore, StorageLocation
 from parfocal_common.settings import StorageSettings, load_settings
@@ -43,6 +43,22 @@ from parfocal_common.settings import StorageSettings, load_settings
 SYSTEM = Actor(ActorKind.SYSTEM)
 KIND = "retention"
 DAILY = timedelta(hours=20)
+
+
+async def delete_under(store: ObjectStore, prefix: str) -> int:
+    keys = await store.list_keys(prefix)
+    for key in keys:
+        await store.delete_object(key)
+    return len(keys)
+
+
+async def delete_slide_files(store: ObjectStore, tenant_id: uuid.UUID, slide_id: uuid.UUID) -> int:
+    deleted = 0
+    for prefix in slide_prefixes(tenant_id, slide_id):
+        deleted += await delete_under(store, prefix)
+    return deleted
+
+
 TARGETS = {
     "annotation": AuditTarget.ANNOTATION,
     "result-set": AuditTarget.RESULT_SET,

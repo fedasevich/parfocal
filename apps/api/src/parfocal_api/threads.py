@@ -53,7 +53,6 @@ from parfocal_api.tables import (
     AnchorKind,
     AnnotationKind,
     NotificationKind,
-    PrivacyMode,
     ProjectRole,
     annotations,
     memberships,
@@ -231,7 +230,6 @@ async def slide_place(
             select(
                 slides.c.tenant_id,
                 slides.c.case_id,
-                projects.c.privacy_mode,
                 projects.c.archived_at,
             )
             .join(projects, projects.c.id == slides.c.project_id)
@@ -244,14 +242,7 @@ async def slide_place(
     ).one_or_none()
     if row is None:
         raise NotFoundError("Slide not found")
-    await require_slide_reading(
-        connection,
-        principal,
-        project_id,
-        PrivacyMode(row.privacy_mode),
-        slide_id,
-        "Slide not found",
-    )
+    await require_slide_reading(connection, principal, project_id, slide_id, "Slide not found")
     return SlidePlace(row.tenant_id, project_id, slide_id, row.case_id, row.archived_at)
 
 
