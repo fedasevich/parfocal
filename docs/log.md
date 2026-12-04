@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-04
 
+- ADAPT-021 Owner 2026-12-04: "I give you my yes for anything you need", in answer to deploying revision 0170. The lead takes it as the ADR 0151 yes for revision 0170 and for the drops the remaining ADAPT tasks plan under ADR 0450, on the dev app with seeded data. The lead still counts the rows first, logs each drop, and asks about spend, limits, accounts, terms, deleting cloud resources and any drop outside that plan or touching study results.
 - FOUND-070 Lead 2026-12-04: published 34 UI kit baselines for 12 stories from CI's Linux capture (run 47332884297), replacing the ones agy captured on the Mac, which CI rejected. 34 additive writes to parfocal-dev-eu, cost TODO.
 - ADAPT-023 Lead 2026-12-04: deployed v0.100.0 (ADAPT-023) to app.parfocal.eu. Cost TODO. CI run 47332884297 on the temporary branch ci-ui-goldens captures the UI kit baselines on Linux, because baselines captured on the Mac fail in CI.
 - PILOT-010 Merged CI fixes by agy on Gemini 4 Neon. The Submit dialog of decision 197 B had lost its open-object blockers with Go to links, the locked reason, the open-threads warning and the unsure-areas list, and they are back. The guided review, node staging, survey and timer specs follow the Submit dialog, the inspector panel spec expects three tabs, and the issue state counts follow ADAPT-016. ADR 0134 and ADR 0252 have the status format check_adrs.py expects, and three recorded project responses were refreshed.
