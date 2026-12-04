@@ -4,6 +4,8 @@ The owner asked on 2026-11-02 for a one-page summary of the records agents accep
 
 ## The pivot away from hospital sign-out
 
+The list is history. [ADR 0450](../adr/0450-cases-become-plain-folders-and-everything-clinical-is-removed.md) (cases become plain folders and everything clinical is removed) later superseded the entries on cases, patients, emergency access and clinical projects, and patient export and erasure.
+
 - [0054](../adr/0054-hospital-code-inventory-and-revert-order.md) The hospital code was reverted first, then the roles changed, then cases moved into projects.
 - [0056](../adr/0056-no-signing-rights.md) Signing rights, supervision and stored signatures are gone.
 - [0057](../adr/0057-no-case-state-machine.md) Cases have no state machine. The slide pipeline per task replaces it.

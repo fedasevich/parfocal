@@ -2,7 +2,7 @@
 
 The runbook for bringing a pilot lab's slides and AI results into Parfocal, written for PILOT-004 (pilot data onboarding). The tool is `parfocal_api.bulk_import`, described in [uploads.md](uploads.md#bulk-import-from-a-folder). The rehearsal with public slides is in [the result file](../results/2026-11-15-pilot-import-rehearsal.md).
 
-File names and folder names can hold patient data. Never paste the command's output, a file list or a screenshot of the folder into `docs/`, a commit, an issue or a chat. Log counts only.
+The app has no field for patient data, but a file name or a folder name can still hold some. Never paste the command's output, a file list or a screenshot of the folder into `docs/`, a commit, an issue or a chat. Log counts only.
 
 ## Before the day
 
@@ -16,7 +16,7 @@ File names and folder names can hold patient data. Never paste the command's out
 The command takes folders from folder names, with the same rule as a browser drop (`parfocal_common.sorting`).
 
 - A folder below the top folder becomes a folder in the project, named like it, and holds every slide in it. The nearest folder wins when folders nest.
-- A slide directly in the top folder goes directly into the project. When every slide sits directly in the top folder, that folder itself becomes the one folder. Names with a case number have no special meaning.
+- A slide directly in the top folder goes directly into the project. When every slide sits directly in the top folder, that folder itself becomes the one folder. A number in a name has no special meaning.
 - An AI result pairs with its slide when it sits next to it with the same name, such as `A1_HE.svs` and `A1_HE.geojson`, when its name starts with the slide's name, or when the file names its slide inside ([reference/parfocal-results-v1.md](../reference/parfocal-results-v1.md)).
 - Keep `.tif` and `.tiff` heatmap results out of the folder, because a `.tif` counts as a slide by its name. Add them in the app after the import. `.png` masks, `.geojson`, `.json`, `.csv` and `.tsv` results are fine.
 - Remove notes, spreadsheets and anything else that is neither a slide nor a result. Hidden files and a top-level `manifest.csv` are skipped.

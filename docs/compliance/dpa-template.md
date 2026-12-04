@@ -1,6 +1,6 @@
 # Data processing agreement template
 
-A template for the agreement under GDPR Article 28(3) between a workspace (the controller) and Parfocal (the processor), written for SEC-021 (GDPR documentation). It is not legal advice. TODO: counsel reviews it before the first tenant with real patient data signs it.
+A template for the agreement under GDPR Article 28(3) between a workspace (the controller) and Parfocal (the processor), written for SEC-021 (GDPR documentation). It is not legal advice. TODO: counsel reviews it before the first tenant whose slides may hold personal data signs it.
 
 Simulated check, no such person took part. Agents wrote this page where counsel would write or review it ([agent-stand-in-records.md](../project/agent-stand-in-records.md)).
 
@@ -21,21 +21,21 @@ Fields in square brackets are filled per tenant.
 
 ## 2. Data and data subjects
 
-2.1 Data subjects: patients whose tissue is on the slides, and the controller's staff and guests who use the workspace.
+2.1 Data subjects: people whose tissue is on the slides, who are not identified by any field of the platform, and the controller's staff and guests who use the workspace.
 
-2.2 Categories: slide images and their labels, specimen details, patient identifiers in clinical projects (name, record number, birth date, sex, age), AI results, review decisions, notes and messages, and user identity and activity. The column list is in the [data map](../reference/data-map.md).
+2.2 Categories: slide images, slide labels, folder names and file names, AI results, review decisions, notes and messages, and user identity and activity. The column list is in the [data map](../reference/data-map.md).
 
-2.3 Special categories: health data under Article 9.
+2.3 Special categories: the platform has no field for health data or patient identifiers. A file name, a file's metadata or a note a person types can still hold some, and then it is health data under Article 9.
 
-2.4 The controller decides whether a project is de-identified or clinical, and puts patient identifiers only into clinical projects.
+2.4 The controller does not upload files, names or notes that identify a patient, and removes identifying text from a file before uploading it where it can. The platform blanks identifying text it finds in the original file and stores no label or macro image, which lowers the risk but does not remove it.
 
 ## 3. Controller's duties
 
 3.1 The controller has a legal basis under Articles 6 and 9 for the processing and records it.
 
-3.2 The controller informs patients under Articles 13 and 14. A notice template can be provided on request.
+3.2 The controller informs data subjects under Articles 13 and 14. A notice template can be provided on request.
 
-3.3 The controller keeps a person responsible for every decision about a patient. AI results in Parfocal are proposals that a person reviews ([DPIA](dpia-ai-results-review.md), Article 22).
+3.3 The controller keeps a person responsible for every decision about a person. AI results in Parfocal are proposals that a person reviews ([DPIA](dpia-ai-results-review.md), Article 22).
 
 ## 4. Processor's duties
 
@@ -45,7 +45,7 @@ Fields in square brackets are filled per tenant.
 
 4.3 The processor takes the measures of Article 32 listed in Annex 2.
 
-4.4 The processor helps the controller answer data subject requests. The platform gives a personal data export for members and patients, erasure of patients by project owners and erasure of members by platform operators ([ADR 0090](../adr/0090-access-export-and-erasure.md)).
+4.4 The processor helps the controller answer data subject requests. The platform gives a personal data export for members and erasure of members by platform operators ([ADR 0090](../adr/0090-access-export-and-erasure.md)).
 
 4.5 The processor helps the controller with security, breach notification, impact assessments and prior consultation under Articles 32 to 36.
 
@@ -69,7 +69,7 @@ Fields in square brackets are filled per tenant.
 
 6.1 Personal data is transferred outside the EEA only under Chapter V, through an adequacy decision or standard contractual clauses with the needed supplementary measures.
 
-6.2 The current locations are in Annex 3. TODO: before real patient data, the processor pins EU regions or completes the SCCs and a transfer impact assessment for each subprocessor outside the EEA.
+6.2 The current locations are in Annex 3. TODO: before slides that may hold personal data, the processor pins EU regions or completes the SCCs and a transfer impact assessment for each subprocessor outside the EEA.
 
 ## 7. Retention
 
@@ -96,7 +96,8 @@ Sections 1 and 2 above.
 ## Annex 2: technical and organisational measures
 
 - Tenant isolation by row level security on every workspace table, tested through the connection pooler.
-- Patient identifiers sealed with a per workspace key, searched through blind indexes.
+- Stored secrets sealed with a per workspace key.
+- Identifying text in uploaded files blanked in the ranges the viewer reads, and no label or macro image stored.
 - Encryption in transit and at rest.
 - A hash chained, append only audit log of access and changes.
 - Sign-in through an identity provider with MFA, sessions held server side with an HttpOnly cookie, idle lock and session lifetime per workspace.

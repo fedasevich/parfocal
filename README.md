@@ -1,6 +1,6 @@
 # Parfocal
 
-Parfocal (`parfocal.eu`) is a multi-tenant cloud platform for pathologists covering whole-slide viewing, AI-assisted review and annotation, collaboration, reporting and sign-out.
+Parfocal (`parfocal.eu`) is a multi-tenant cloud platform for evaluating AI results on whole slides and preparing training data. Researchers upload slides into projects and plain folders, doctors and pathologists review the AI results and experts annotate, and a research team signs off the evaluation. It is a research tool with no fields for patient data.
 
 The project memory lives in [docs/](docs/README.md). The plan is [docs/BACKLOG.md](docs/BACKLOG.md). Agents and contributors follow [AGENTS.md](AGENTS.md), which [CLAUDE.md](CLAUDE.md) imports.
 
