@@ -18,7 +18,7 @@ test("the auto region tool runs once in best quality on one fixture tile", async
   await page.keyboard.press("u");
   await expect(stage).toHaveAttribute("data-tool", "auto");
   const layer = page.getByTestId("auto-layer");
-  await expect(layer).toHaveAttribute("data-quality", "fast");
+  await expect(layer).toHaveAttribute("data-quality", "good");
   await pickOutlineModel(page, "Best");
   await expect(layer).toHaveAttribute("data-quality", "best");
   const box = (await stage.boundingBox()) ?? { x: 0, y: 0, width: 800, height: 600 };

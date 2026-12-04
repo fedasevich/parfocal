@@ -1,8 +1,9 @@
 import { useLingui } from "@lingui/react/macro";
 import { startTransition, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { type AisOutliner, createAisOutliner } from "../aiseg/ais-outliner.ts";
+import { shownTier } from "../aiseg/one-click-tiers.ts";
 import { plainFailure } from "../aiseg/plain-message.ts";
-import { autoFallback, type OutlineTier, qualityForTier } from "../aiseg/prompt-fallback.ts";
+import { autoFallback, type OutlineTier } from "../aiseg/prompt-fallback.ts";
 import {
   clickTile,
   planRegionTiles,
@@ -380,7 +381,7 @@ export function AutoLayer({
         data-testid="auto-layer"
         data-active={active ? "true" : "false"}
         data-running={progress === null ? "false" : "true"}
-        data-quality={qualityForTier(tier)}
+        data-quality={shownTier(tier)}
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 size-full overflow-visible"
       >
