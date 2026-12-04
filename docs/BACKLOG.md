@@ -7926,6 +7926,11 @@ The approved prototype moves from the two HTML artifacts into `apps/web` and `pa
   Done when no `select` element is left in `apps/web/src`, the lint rule fails on a new one, and the specs that use these five dropdowns pass.
   Depends on PROTO-261. Size: S.
 
+- [ ] PROTO-265 · The tasks under a person on the Team page read as separate rows, and their links are easy to see
+  On 2026-12-04 the owner opened a person's tasks on the Team page and found that nothing separates them, so they look like a blob, and that the Slides, Evaluation and Disagreements links are not visible enough. Each task gets its own visible row, the due date, progress, status and buttons line up from row to row, also when a finished task has no Nudge and Reassign, and the links look like something to press.
+  Done when a browser spec on the fake API finds the due date, progress and status of every open task row at the same horizontal position, the rows are told apart by a visible edge or fill in both themes, the links have a visible border or fill at rest, and nothing overlaps at 1280 and 1024 pixels wide.
+  Depends on PROTO-258. Size: S.
+
 - [x] PROTO-259 · Every button that starts an action shows a spinner until it finishes
   On 2026-12-02 the owner asked that Submit and every other button in the app show a spinning loader while its action runs, and that every place be checked. The shared Button in packages/ui has no busy state today, and only Submit got one (PROTO-230, Submit shows a spinner). Button gets a busy prop that shows a spinner in place of its icon, keeps its width, sets aria-busy and blocks a second press. Every button in apps/web that waits on a request, such as Submit, Save, Send, Delete, Invite, Upload and Export, passes its mutation's pending state to it.
   Done when a unit test shows a busy Button with a spinner, aria-busy and a blocked second click, a Storybook story shows it, a script or test lists every Button whose handler calls a mutation and finds none without busy, and a browser spec on the fake API with a delayed response sees the spinner on Submit, a dialog Save and a Delete.
