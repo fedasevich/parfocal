@@ -30,7 +30,7 @@ export function ViewerLink({ target, label }: { target: ViewerTarget; label: str
   );
 }
 
-const small = buttonVariants({ size: "sm", variant: "ghost" });
+const small = buttonVariants({ size: "sm", variant: "secondary" });
 
 export function TaskViewerLinks({ taskId, projectId }: { taskId: string; projectId: string }) {
   const { t } = useLingui();
