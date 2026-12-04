@@ -131,7 +131,7 @@ function groupSlides(slides: ProjectSlide[], overview: ProjectOverview | undefin
         </Trans>
       </>
     ),
-    sub: t`${item.slide_count} slide${item.slide_count === 1 ? "" : "s"} · ${item.specimen.toLowerCase()}`,
+    sub: t`${item.slide_count} slide${item.slide_count === 1 ? "" : "s"}`,
     count: item.slide_count,
     slides: slides.filter((slide) => slide.case_label === item.label),
   }));

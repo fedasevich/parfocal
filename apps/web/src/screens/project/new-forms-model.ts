@@ -32,8 +32,6 @@ export const projectDraft = (values: NewProjectValues): ProjectDraft => ({
 export const caseDraft = (projectId: string, values: NewCaseValues): CaseDraft => ({
   project_id: projectId,
   label: values.label,
-  specimens: values.specimen === "" ? [] : [{ letter: "A", type: values.specimen }],
-  ...(values.requestedBy ? { requested_by: values.requestedBy } : {}),
 });
 
 export const failureText = (error: unknown): { failure?: string } => {

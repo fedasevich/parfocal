@@ -6,9 +6,7 @@ import {
 } from "@parfocal/api-client";
 import { type SlideRowData, SlidesPopover } from "@parfocal/ui/components/review-popovers";
 import { useQueries } from "@tanstack/react-query";
-import { usePeople } from "../screens/people.ts";
 import { okData } from "../screens/placeholder.tsx";
-import { caseDetailsOf } from "../screens/review/case-details.ts";
 import { slideThumbUrl } from "../screens/slide-thumb-url.ts";
 import { destinations } from "../shell/destinations.ts";
 import { useGoTo } from "../shell/router-link.tsx";
@@ -48,7 +46,6 @@ export function LiveSlidesPopover({
 }: LiveSlidesPopoverProps) {
   const { t } = useLingui();
   const goTo = useGoTo();
-  const person = usePeople();
   const caseId = load?.case?.id ?? "";
   const caseDetail = okData(useGetCase(caseId, { query: { enabled: caseId !== "" } }).data);
   const byId = new Map(slides.map((slide) => [slide.id, slide]));
@@ -100,23 +97,11 @@ export function LiveSlidesPopover({
           ? {}
           : { sub: row.sub }),
     }));
-  const specimen = caseDetail?.specimens
-    .map((item) => [item.type, item.site].filter((word) => word?.trim()).join(", "))
-    .find((words) => words !== "");
-  const details = caseDetailsOf({
-    projectName: load?.project.name,
-    caseLabel: load?.case?.label,
-    specimens: caseDetail?.specimens,
-    taskTitle: task ? `${task.code} · ${task.name}` : undefined,
-    researcher: person(task?.created_by_user_id)?.name,
-    requestedBy: caseDetail?.requested_by ?? undefined,
-  });
   const grouped = caseSlides !== undefined && caseSlides.length > 0;
   return (
     <SlidesPopover
       caseTitle={grouped && load?.case ? t`Case ${load.case.label}` : undefined}
-      details={details}
-      caseSub={[specimen, load?.project.name].filter(Boolean).join(" · ")}
+      caseSub={load?.project.name}
       onOpenCase={() => void goTo(destinations.project(projectId))}
       caseHeading={grouped ? scopeHeading.case : scopeHeading[list.scope]}
       caseSlides={rowsOf(groups.caseRows)}

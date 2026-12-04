@@ -33,7 +33,7 @@ const tasks = (count: number) => Array.from({ length: count }, () => ({}) as Tas
 
 test("a link reads as waiting, expired or joined until the session uploads", () => {
   assert.deepEqual(
-    remoteProgress([link("P-A", "waiting"), link("P-B", "expired"), link("P-C", "joined")], [], 11),
+    remoteProgress([link("P-A", "waiting"), link("P-B", "expired"), link("P-C", "joined")], [], 10),
     [
       { code: "P-A", kind: "waiting", expiresAt: "2026-11-26T10:00:00Z" },
       { code: "P-B", kind: "expired" },
@@ -46,17 +46,17 @@ test("the latest uploaded session gives the tasks done and the finish", () => {
   const sessions = [
     served("P-A", { tasks: tasks(1) }, "2026-11-25T10:00:00Z"),
     served("P-A", { tasks: tasks(3) }, "2026-11-25T10:05:00Z"),
-    served("P-B", { tasks: tasks(11), final: { finishedAt: 5 } as StudySession["final"] }, "x"),
+    served("P-B", { tasks: tasks(10), final: { finishedAt: 5 } as StudySession["final"] }, "x"),
   ];
   assert.deepEqual(
     remoteProgress(
       [link("P-A", "joined"), link("P-A", "expired"), link("P-B", "joined")],
       sessions,
-      11,
+      10,
     ),
     [
-      { code: "P-A", kind: "working", done: 3, total: 11, updatedAt: "2026-11-25T10:05:00Z" },
-      { code: "P-B", kind: "finished", total: 11, updatedAt: "x" },
+      { code: "P-A", kind: "working", done: 3, total: 10, updatedAt: "2026-11-25T10:05:00Z" },
+      { code: "P-B", kind: "finished", total: 10, updatedAt: "x" },
     ],
   );
 });

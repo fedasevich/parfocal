@@ -12,8 +12,6 @@ export type NewProjectValues = {
 
 export type NewCaseValues = {
   label: string;
-  specimen: string;
-  requestedBy?: string | undefined;
 };
 
 export const analysisChoices: { id: AnalysisChoice; title: string; text: string }[] = [

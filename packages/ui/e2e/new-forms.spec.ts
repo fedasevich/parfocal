@@ -48,18 +48,16 @@ test("New project with the cell review template and a picked class list", async 
   });
 });
 
-test("New case has no patient fields", async ({ page }) => {
+test("New case asks only for the case ID", async ({ page }) => {
   await page.goto(story("components-new-project-and-case--new-case-deidentified"));
   await expect(page.getByTestId("case-patient")).toHaveCount(0);
   await expect(page.getByLabel("Birth number")).toHaveCount(0);
+  await expect(page.getByLabel("Specimen")).toHaveCount(0);
+  await expect(page.getByLabel("Requested by")).toHaveCount(0);
+  await expect(page.getByRole("textbox")).toHaveCount(1);
   await page.getByRole("button", { name: "Create case" }).click();
   await expect(page.getByText("Give the case an ID.")).toBeVisible();
   await page.getByLabel("Case ID").fill("S26-04830");
-  await page.getByLabel("Specimen").fill("Sentinel lymph node, left");
   await page.getByRole("button", { name: "Create case" }).click();
-  expect(await submitted(page)).toEqual({
-    label: "S26-04830",
-    specimen: "Sentinel lymph node, left",
-    requestedBy: "",
-  });
+  expect(await submitted(page)).toEqual({ label: "S26-04830" });
 });

@@ -55,7 +55,7 @@ export function projectPrototypeLinks(projectId: string) {
     {
       key: "newcase-case",
       label: "New case",
-      note: "A case ID and specimen only",
+      note: "A case ID only",
       link: linkOptions({ to: "/projects/$projectId/cases/new", params: { projectId } }),
     },
     ...mockScenes.upload.map((scene) => ({

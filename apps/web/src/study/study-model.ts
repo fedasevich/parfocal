@@ -270,13 +270,6 @@ export const round5Tasks: StudyTask[] = [
     check: { path: "/slides/{reviewSlide}(\\?|$)" },
   },
   {
-    id: "patient-details",
-    title: "Find the case details",
-    instruction: "Open the case information and find the name of the doctor who sent this case in.",
-    startPath: reviewOnStudySlide,
-    guard: reviewSlideGuard,
-  },
-  {
     id: "unsure-place",
     title: "Go to the least sure place",
     instruction:

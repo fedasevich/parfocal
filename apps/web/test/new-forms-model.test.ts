@@ -41,16 +41,11 @@ test("a project draft carries the name, template and class list", () => {
   );
 });
 
-test("a case draft carries the label and the specimen", () => {
-  assert.deepEqual(caseDraft(projectId, { label: "S26-1", specimen: "Lymph node" }), {
+test("a case draft carries only the project and the label", () => {
+  assert.deepEqual(caseDraft(projectId, { label: "S26-1" }), {
     project_id: projectId,
     label: "S26-1",
-    specimens: [{ letter: "A", type: "Lymph node" }],
   });
-});
-
-test("a case draft without a specimen has none", () => {
-  assert.deepEqual(caseDraft(projectId, { label: "S26-2", specimen: "" }).specimens, []);
 });
 
 test("a failure shows the server's title, or a network sentence", () => {

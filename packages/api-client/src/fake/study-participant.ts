@@ -2,7 +2,6 @@ import type { Project, ReviewTask, Scope, SlideRow } from "../generated/api.ts";
 import { uuid } from "./scenario.ts";
 
 export const fakeParticipantCode = "P-FAKE";
-export const fakeParticipantRequester = "Dr. Jana Horáková, surgery";
 
 const runKey = "parfocal.study.run";
 const studyProjectId = uuid(3, 7);
@@ -12,7 +11,6 @@ const reviewSlideId = uuid(5, 1);
 const cellSlideId = uuid(5, 1);
 const annotateSlideId = uuid(5, 5);
 export const fakeSignOutSlideId = uuid(5, 2);
-export const fakeParticipantCaseLabel = "S26-04812";
 
 const taskNames: [string, string][] = [
   ["Study review", reviewTaskId],
@@ -106,8 +104,3 @@ export const participantScopes = (taskId: string, scopes: Scope[]): Scope[] =>
 
 export const participantSignsOut = (taskId: string, slideId: string): boolean =>
   fakeParticipantActive() && taskId === reviewTaskId && slideId === fakeSignOutSlideId;
-
-export const participantRequester = (caseLabel: string): string | null =>
-  fakeParticipantActive() && caseLabel === fakeParticipantCaseLabel
-    ? fakeParticipantRequester
-    : null;

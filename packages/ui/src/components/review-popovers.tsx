@@ -219,56 +219,10 @@ type SlideRowData = {
   disabledReason?: string | undefined;
 };
 
-type CaseDetailsData = {
-  project?: string | undefined;
-  caseLabel?: string | undefined;
-  specimen?: string | undefined;
-  blocks?: string[] | undefined;
-  task?: string | undefined;
-  researcher?: string | undefined;
-  requestedBy?: string | undefined;
-};
-
-function CaseDetails({ details }: { details: CaseDetailsData }) {
-  const { t } = useLingui();
-
-  const blocks = details.blocks ?? [];
-  const rows: [string, string, string | undefined, string][] = [
-    ["project", t`Project`, details.project, t`Not known`],
-    ["case", t`Case`, details.caseLabel, t`No case attached`],
-    ["specimen", t`Specimen`, details.specimen, t`Not recorded`],
-    ["blocks", t`Blocks`, blocks.length > 0 ? blocks.join(", ") : undefined, t`No blocks recorded`],
-    ["task", t`Task`, details.task, t`Not part of a task`],
-    ["researcher", t`Researcher`, details.researcher, t`Not known`],
-    ["requested-by", t`Requested by`, details.requestedBy, t`Not recorded`],
-  ];
-  return (
-    <dl
-      aria-label={t`Case details`}
-      data-slot="case-details"
-      className="m-0 grid grid-cols-[88px_minmax(0,1fr)] gap-x-3 gap-y-1 border-b border-surf-edge px-4 py-3 text-caption"
-    >
-      {rows.map(([field, label, value, missing]) => (
-        <div key={field} data-field={field} className="contents">
-          <dt className="text-fg-faint">{label}</dt>
-          <dd
-            data-missing={value ? undefined : true}
-            className={cn("m-0 min-w-0 text-fg", "truncate", !value && "text-fg-faint italic")}
-            title={value}
-          >
-            {value || missing}
-          </dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
 type SlidesPopoverProps = {
   caseTitle?: string | undefined;
   caseSub?: string | undefined;
   onOpenCase?: (() => void) | undefined;
-  details?: CaseDetailsData | undefined;
   caseHeading?: string;
   caseSlides: SlideRowData[];
   looseHeading?: string | undefined;
@@ -377,7 +331,6 @@ function SlidesPopover({
   caseTitle,
   caseSub,
   onOpenCase,
-  details,
   caseHeading = t`Slides in this case`,
   caseSlides,
   looseHeading,
@@ -420,7 +373,6 @@ function SlidesPopover({
           </Button>
         </div>
       ) : null}
-      {details ? <CaseDetails details={details} /> : null}
       <div className="grid max-h-96 gap-0.5 overflow-y-auto px-2 pt-2 pb-3">
         <div className={heading}>
           <span>{caseHeading}</span>
@@ -551,8 +503,6 @@ type MoreItem = {
 };
 
 export {
-  CaseDetails,
-  type CaseDetailsData,
   DecisionLegend,
   type MoreItem,
   PinnedSlideStrip,

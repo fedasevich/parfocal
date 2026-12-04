@@ -155,10 +155,6 @@ export function useTaskData(projectId: string): {
   const firstSource =
     defaults.result_set_id || !drawnSlides ? groupedSetId(defaults.result_set_id) : drawnSource;
   const groups = toGroups(slides, defaults.slide_ids);
-  for (const group of groups) {
-    const specimen = projectSlides.find((slide) => slide.case?.label === group.key)?.case?.specimen;
-    if (specimen) group.sub = specimen;
-  }
   const choices: TemplateChoice[] = templates.flatMap((template: StudyTemplateSummary) => {
     const extra = templateDefaults.templates.find((item) => item.template_id === template.id);
     if (!extra) return [];

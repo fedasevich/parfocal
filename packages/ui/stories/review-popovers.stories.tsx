@@ -1,10 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import {
-  CaseDetails,
-  ReviewProgressPopover,
-  SlidesPopover,
-} from "../src/components/review-popovers.tsx";
+import { ReviewProgressPopover, SlidesPopover } from "../src/components/review-popovers.tsx";
 import { ReviewTopBar } from "../src/components/review-top-bar.tsx";
 import { mockAssets } from "./fixtures.ts";
 
@@ -42,17 +38,8 @@ const progressBody = (guided: boolean) => (
 const slidesBody = (
   <SlidesPopover
     caseTitle="Case S26-04812"
-    caseSub="Lymph node · Sentinel node AI evaluation"
+    caseSub="Sentinel node AI evaluation"
     onOpenCase={() => undefined}
-    details={{
-      project: "Sentinel node AI evaluation",
-      caseLabel: "S26-04812",
-      specimen: "A · Lymph node, sentinel, left",
-      blocks: ["A1", "A2"],
-      task: "RT-14 · Round 2 · CAMELYON v1.0",
-      researcher: "Demo Researcher",
-      requestedBy: "Dr. Demo Requester, surgery",
-    }}
     caseSlides={[
       {
         id: "a1",
@@ -106,16 +93,6 @@ export const SlidesInCase: Story = {
   render: () => (
     <div className="w-fit rounded-zone border border-line-strong bg-popover shadow-pop">
       {slidesBody}
-    </div>
-  ),
-};
-
-const detailsFrame = "w-115 rounded-zone border border-line-strong bg-popover shadow-pop";
-
-export const CaseDetailsMissing: Story = {
-  render: () => (
-    <div className={detailsFrame}>
-      <CaseDetails details={{}} />
     </div>
   ),
 };
@@ -207,7 +184,7 @@ export const SlidesManyWithLongNames: Story = {
     <div className="w-fit rounded-zone border border-line-strong bg-popover shadow-pop">
       <SlidesPopover
         caseTitle="Case S26-04812 with a very long case label for the lab study"
-        caseSub="Lymph node · Sentinel node AI evaluation"
+        caseSub="Sentinel node AI evaluation"
         onOpenCase={() => undefined}
         caseSlides={manySlides}
         footer={{

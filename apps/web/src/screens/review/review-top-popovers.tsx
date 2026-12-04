@@ -22,10 +22,8 @@ import { destinations } from "../../shell/destinations.ts";
 import { usePinnedStrip } from "../../shell/pinned-strip.ts";
 import { useGoTo } from "../../shell/router-link.tsx";
 import { formatDue } from "../format.ts";
-import { usePeople } from "../people.ts";
 import { okData } from "../placeholder.tsx";
 import { slideThumbUrl } from "../slide-thumb-url.ts";
-import { caseDetailsOf } from "./case-details.ts";
 import type { ReviewSession } from "./review-data.ts";
 import type { SlideCounts } from "./review-top.tsx";
 import { timeLeft } from "./review-top.tsx";
@@ -89,14 +87,6 @@ export function useReviewTopPopovers({
     target.searchParams.set("scene", "objects");
     void goTo(`${target.pathname}${target.search}`);
   };
-  const blockOf = (blockId: string | null) => {
-    if (blockId === null) return undefined;
-    for (const specimen of caseDetail?.specimens ?? []) {
-      const block = specimen.blocks.find((item) => item.id === blockId);
-      if (block) return `${specimen.letter}${block.number}`;
-    }
-    return undefined;
-  };
   const rowOf = (slideId: string) => mySlides.find((slide) => slide.id === slideId);
   const isProcessing = (slideId: string) => processingStates.has(rowOf(slideId)?.status ?? "");
 
@@ -137,13 +127,11 @@ export function useReviewTopPopovers({
   const caseSlides: SlideRowData[] = (caseDetail?.slides ?? []).map((slide) => {
     const current = slide.id === session.slideId;
     const queued = inTask.has(slide.id);
-    const block = blockOf(slide.block_id);
-    const detail = current
+    const sub = current
       ? decidedText
       : queued || isProcessing(slide.id)
         ? undefined
         : "Not part of this task";
-    const sub = [block ? `Block ${block}` : undefined, detail].filter(Boolean).join(" · ");
     return {
       id: slide.id,
       name: `${slide.label} · ${slide.stain}`,
@@ -194,15 +182,6 @@ export function useReviewTopPopovers({
   });
 
   const caseTitle = session.caseLabel ? `Case ${session.caseLabel}` : undefined;
-  const person = usePeople();
-  const details = caseDetailsOf({
-    projectName: project?.name,
-    caseLabel: session.caseLabel ?? undefined,
-    specimens: caseDetail?.specimens,
-    taskTitle: task ? `${task.code} · ${task.name}` : undefined,
-    researcher: person(task?.created_by_user_id)?.name,
-    requestedBy: caseDetail?.requested_by ?? undefined,
-  });
   const compareStub = "Opens the compare view with the right side picker open";
   const compareTo = () => {
     if (!projectId) return undefined;
@@ -218,7 +197,6 @@ export function useReviewTopPopovers({
       caseTitle={caseTitle}
       caseSub={project?.name}
       onOpenCase={projectId ? () => void goTo(destinations.project(projectId)) : undefined}
-      details={details}
       caseSlides={caseSlides}
       looseHeading={task ? `Loose slides in task ${task.code}` : undefined}
       looseSlides={looseSlides}
