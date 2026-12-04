@@ -45,7 +45,7 @@ import { dotJoin } from "../format.ts";
 import { failureText as runFailureText } from "../jobs/model.ts";
 import { okData } from "../placeholder.tsx";
 import { SlideThumb } from "../slide-thumb.tsx";
-import { caseSlidesOf, compareTarget } from "./compare-setup.ts";
+import { compareTarget, folderSlidesOf } from "./compare-setup.ts";
 import { CompareSetupDialog } from "./compare-setup-dialog.tsx";
 import { FolderSlidesEditor } from "./folder-slides-editor.tsx";
 import { failureText } from "./new-forms-model.ts";
@@ -420,7 +420,7 @@ export function SlidesTab({
               return (
                 <Fragment key={groupKey(group)}>
                   <FolderDropRow
-                    data-testid="case-group"
+                    data-testid="folder-group"
                     data-group={group.folder?.name ?? ""}
                     data-drop={dragged === undefined ? undefined : takes(group) ? "ready" : "off"}
                     className="cursor-pointer"
@@ -808,7 +808,7 @@ function ResultSetDetail({ project, slide }: { project: Project; slide: ProjectS
   const open = (target: Partial<SlideLinkTarget>) =>
     void navigate(slideLink({ projectId: project.id, slideId: slide.id, ...target }));
   const show = (set: ResultSet) => open({ setId: set.id });
-  const caseSlides = caseSlidesOf(useProjectSlides(project.id), slide).map((other) => ({
+  const folderSlides = folderSlidesOf(useProjectSlides(project.id), slide).map((other) => ({
     id: other.id,
     title: slideTitle(other),
   }));
@@ -902,7 +902,7 @@ function ResultSetDetail({ project, slide }: { project: Project; slide: ProjectS
             slide={{ id: slide.id, title: slideTitle(slide) }}
             set={comparing}
             sets={sets}
-            caseSlides={caseSlides}
+            folderSlides={folderSlides}
             onClose={() => setComparing(undefined)}
             onOpen={(choice) => open({ layout: "compare", ...compareTarget(comparing.id, choice) })}
           />

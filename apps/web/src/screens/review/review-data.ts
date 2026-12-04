@@ -64,7 +64,7 @@ export type ReviewSession = {
   taskName: string;
   taskSub: string;
   slideName: string;
-  caseLabel: string | null;
+  folderName: string | null;
   objects: ReviewObject[];
   added: { object: string; note: string | null }[];
   decisions: Map<string, ReviewDecision>;
@@ -139,7 +139,7 @@ export function useReviewSession(
     taskName: task?.name ?? "",
     taskSub: task?.due_on ? `${projectName} · due ${formatDue(task.due_on)}` : projectName,
     slideName: slide ? `${slide.label} · ${slide.stain}` : (listed?.label ?? ""),
-    caseLabel: slide?.case_label ?? listed?.case_label ?? null,
+    folderName: slide?.folder_name ?? listed?.case_label ?? null,
     objects: reviewObjects?.objects ?? [],
     added: reviewObjects?.added ?? [],
     decisions: new Map(

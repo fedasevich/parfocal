@@ -70,7 +70,7 @@ function presetDecision(
 function toGroups(slides: SlideChoice[], picked: string[]): SlideGroup[] {
   const groups: SlideGroup[] = [];
   for (const slide of slides.filter((candidate) => picked.includes(candidate.id))) {
-    const key = slide.caseLabel ?? "loose";
+    const key = slide.caseLabel ?? "outside";
     let group = groups.find((candidate) => candidate.key === key);
     if (!group) {
       group = {
@@ -86,7 +86,7 @@ function toGroups(slides: SlideChoice[], picked: string[]): SlideGroup[] {
   return groups.map((group) => ({
     ...group,
     sub:
-      group.key === "loose"
+      group.key === "outside"
         ? andJoin(group.slideIds.map((id) => slides.find((slide) => slide.id === id)?.name ?? id))
         : group.sub,
   }));

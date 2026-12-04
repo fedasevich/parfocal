@@ -10,14 +10,13 @@ import { okData } from "../screens/placeholder.tsx";
 import { slideThumbUrl } from "../screens/slide-thumb-url.ts";
 import { destinations } from "../shell/destinations.ts";
 import { useGoTo } from "../shell/router-link.tsx";
-import type { CaseLoad } from "./case-load.ts";
-import { type LiveSlideList, type LiveSlideRow, liveSlideGroups } from "./live-slides.ts";
-
-const scopeHeading = {
-  task: "Slides in this task",
-  case: "Slides in this case",
-  project: "Slides in this project",
-} as const;
+import {
+  type LiveSlideList,
+  type LiveSlideRow,
+  type LiveSlideScope,
+  liveSlideGroups,
+} from "./live-slides.ts";
+import type { SlideLoad } from "./slide-load.ts";
 
 type LiveSlidesPopoverProps = {
   projectId: string;
@@ -25,7 +24,7 @@ type LiveSlidesPopoverProps = {
   slideLabel: string;
   list: LiveSlideList;
   slides: readonly LiveSlideRow[];
-  load: CaseLoad | null;
+  load: SlideLoad | null;
   task: ReviewTaskDetail | undefined;
   onPick: (slideId: string) => void;
   onResultSets: (() => void) | undefined;
@@ -46,28 +45,33 @@ export function LiveSlidesPopover({
 }: LiveSlidesPopoverProps) {
   const { t } = useLingui();
   const goTo = useGoTo();
-  const caseId = load?.case?.id ?? "";
-  const caseDetail = okData(
-    useGetFolder(projectId, caseId, { query: { enabled: caseId !== "" } }).data,
+  const scopeHeading: Record<LiveSlideScope, string> = {
+    task: t`Slides in this task`,
+    folder: t`Slides in this folder`,
+    project: t`Slides in this project`,
+  };
+  const folderId = load?.folder?.id ?? "";
+  const folderDetail = okData(
+    useGetFolder(projectId, folderId, { query: { enabled: folderId !== "" } }).data,
   );
   const byId = new Map(slides.map((slide) => [slide.id, slide]));
-  const caseSlides =
-    load?.case == null
+  const folderSlides =
+    load?.folder == null
       ? undefined
-      : (caseDetail?.slides ??
-        load.case.slideIds.map((id) => ({ id, label: byId.get(id)?.label ?? t`Slide` })));
+      : (folderDetail?.slides ??
+        load.folder.slideIds.map((id) => ({ id, label: byId.get(id)?.label ?? t`Slide` })));
   const groups = liveSlideGroups({
     slideId,
     list,
     slides,
-    caseSlides,
+    folderSlides,
     task:
       task === undefined
         ? undefined
         : { id: task.id, slideIds: task.slides.map((slide) => slide.slide_id) },
     currentSetNames: load?.resultSets.map((set) => set.name),
   });
-  const building = [...groups.caseRows, ...groups.looseRows]
+  const building = [...groups.folderRows, ...groups.outsideRows]
     .filter((row) => row.building)
     .map((row) => row.id);
   const progress = useQueries({
@@ -85,7 +89,7 @@ export function LiveSlidesPopover({
           );
     return { percent, label: t`The AI is reading` };
   };
-  const rowsOf = (rows: typeof groups.caseRows): SlideRowData[] =>
+  const rowsOf = (rows: typeof groups.folderRows): SlideRowData[] =>
     rows.map((row) => ({
       id: row.id,
       name: row.name,
@@ -99,16 +103,23 @@ export function LiveSlidesPopover({
           ? {}
           : { sub: row.sub }),
     }));
-  const grouped = caseSlides !== undefined && caseSlides.length > 0;
+  const grouped = folderSlides !== undefined && folderSlides.length > 0;
   return (
     <SlidesPopover
-      caseTitle={grouped && load?.case ? t`Case ${load.case.label}` : undefined}
-      caseSub={load?.project.name}
-      onOpenCase={() => void goTo(destinations.project(projectId))}
-      caseHeading={grouped ? scopeHeading.case : scopeHeading[list.scope]}
-      caseSlides={rowsOf(groups.caseRows)}
-      looseHeading={task ? t`Loose slides in task ${task.code}` : undefined}
-      looseSlides={rowsOf(groups.looseRows)}
+      folderTitle={
+        grouped && load?.folder
+          ? t`Folder ${load.folder.name}`
+          : load
+            ? t`Outside any folder`
+            : undefined
+      }
+      folderSub={load?.project.name}
+      onOpenFolder={() => void goTo(destinations.project(projectId))}
+      openFolderLabel={grouped ? t`Open the folder` : t`Open the project`}
+      folderHeading={grouped ? scopeHeading.folder : scopeHeading[list.scope]}
+      folderSlides={rowsOf(groups.folderRows)}
+      outsideHeading={task ? t`Slides outside this folder in task ${task.code}` : undefined}
+      outsideSlides={rowsOf(groups.outsideRows)}
       onPick={(id) => {
         if (id !== slideId) onPick(id);
       }}
@@ -119,7 +130,7 @@ export function LiveSlidesPopover({
         onCompare,
         compareTitle: t`Open this slide beside another one`,
         onAddSlides: () => void goTo(destinations.upload(projectId)),
-        addSlidesTitle: grouped ? t`Add slides to this case` : t`Add slides to this project`,
+        addSlidesTitle: grouped ? t`Add slides to this folder` : t`Add slides to this project`,
       }}
     />
   );

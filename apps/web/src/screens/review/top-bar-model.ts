@@ -11,13 +11,13 @@ export type TopBarMoreContext = {
 };
 
 export function slidePickerSummary(input: {
-  caseLabel: string | null | undefined;
+  folderName: string | null | undefined;
   position: number | undefined;
   total: number | undefined;
   resultSets: number;
 }) {
   const parts: string[] = [];
-  if (input.caseLabel) parts.push(`Case ${input.caseLabel}`);
+  if (input.folderName) parts.push(`Folder ${input.folderName}`);
   if (input.position !== undefined && input.total !== undefined) {
     parts.push(`${input.position} of ${input.total}`);
   }

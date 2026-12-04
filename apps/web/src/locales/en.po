@@ -3380,10 +3380,12 @@ msgstr "Add slides by name or case"
 msgid "Add slides or result files first."
 msgstr "Add slides or result files first."
 
+#: src/screens/review/review-top-popovers.tsx
 #: src/viewer/live-slides-popover.tsx
-msgid "Add slides to this case"
-msgstr "Add slides to this case"
+msgid "Add slides to this folder"
+msgstr "Add slides to this folder"
 
+#: src/screens/review/review-top-popovers.tsx
 #: src/viewer/live-slides-popover.tsx
 msgid "Add slides to this project"
 msgstr "Add slides to this project"
@@ -4889,9 +4891,7 @@ msgid "case {0}"
 msgstr "case {0}"
 
 #. placeholder {0}: group.label
-#. placeholder {0}: load.case.label
 #: src/screens/upload/live-wizard.tsx
-#: src/viewer/live-slides-popover.tsx
 msgid "Case {0}"
 msgstr "Case {0}"
 
@@ -8050,8 +8050,18 @@ msgstr "Fold to one line"
 msgid "Folder"
 msgstr "Folder"
 
+#. placeholder {0}: next.folder_name
+#: src/screens/review/next-slide-card.tsx
+msgid "folder {0}"
+msgstr "folder {0}"
+
+#. placeholder {0}: load.folder.name
+#. placeholder {0}: session.folderName
 #. placeholder {0}: slide.caseLabel
 #: src/screens/new-task/slide-picker.tsx
+#: src/screens/viewer/use-viewer-panels.tsx
+#: src/viewer/live-slides-popover.tsx
+#: src/viewer/live-top-bar.tsx
 msgid "Folder {0}"
 msgstr "Folder {0}"
 
@@ -8059,6 +8069,14 @@ msgstr "Folder {0}"
 #: src/screens/project/folder-slides-editor.tsx
 msgid "Folder {0}. Labels, stains and the order of the slides."
 msgstr "Folder {0}. Labels, stains and the order of the slides."
+
+#: src/screens/review/review-top-popovers.tsx
+msgid "Folder {folderName}"
+msgstr "Folder {folderName}"
+
+#: src/screens/review/review-top-popovers.tsx
+msgid "Folder {otherFolder}"
+msgstr "Folder {otherFolder}"
 
 #. placeholder {0}: item.name
 #: src/screens/project/slides-tab.tsx
@@ -9052,6 +9070,10 @@ msgstr "In projects"
 #: src/screens/my-work/all-slides-tab.tsx
 msgid "in review"
 msgstr "in review"
+
+#: src/screens/review/review-top-popovers.tsx
+msgid "In review"
+msgstr "In review"
 
 #: src/screens/viewer/viewer-canvas-parts.tsx
 msgid "In sets"
@@ -10198,11 +10220,6 @@ msgstr "loose"
 #: src/screens/upload/live-wizard.tsx
 msgid "Loose slides"
 msgstr "Loose slides"
-
-#. placeholder {0}: task.code
-#: src/viewer/live-slides-popover.tsx
-msgid "Loose slides in task {0}"
-msgstr "Loose slides in task {0}"
 
 #: src/screens/upload/live-wizard.tsx
 msgid "Loose slides, no case"
@@ -11690,6 +11707,10 @@ msgstr "Not opened yet, expires tomorrow at {0}"
 msgid "Not Parfocal JSON yet"
 msgstr "Not Parfocal JSON yet"
 
+#: src/screens/review/review-top-popovers.tsx
+msgid "Not part of this task"
+msgstr "Not part of this task"
+
 #: src/screens/upload/live-wizard.tsx
 #: src/screens/upload/upload-page.tsx
 msgid "Not reached yet. Check the files first."
@@ -12536,10 +12557,6 @@ msgstr "Open start screen"
 msgid "Open step {0}"
 msgstr "Open step {0}"
 
-#: ../../packages/ui/src/components/review-popovers.tsx
-msgid "Open the case"
-msgstr "Open the case"
-
 #: src/annotations/layers-tree.tsx
 msgid "Open the comments on it"
 msgstr "Open the comments on it"
@@ -12547,6 +12564,12 @@ msgstr "Open the comments on it"
 #: src/screens/sign-off/sign-off-screen.tsx
 msgid "Open the evaluation report"
 msgstr "Open the evaluation report"
+
+#: ../../packages/ui/src/components/review-popovers.tsx
+#: src/screens/review/review-top-popovers.tsx
+#: src/viewer/live-slides-popover.tsx
+msgid "Open the folder"
+msgstr "Open the folder"
 
 #: src/viewer/start-task-with-slide.tsx
 msgid "Open the new task form with this slide and its result set filled in"
@@ -12558,6 +12581,8 @@ msgstr "Open the participant page"
 
 #: src/screens/home/home-screen.tsx
 #: src/screens/jobs/job-window-screen.tsx
+#: src/screens/review/review-top-popovers.tsx
+#: src/viewer/live-slides-popover.tsx
 msgid "Open the project"
 msgstr "Open the project"
 
@@ -12692,6 +12717,10 @@ msgstr "Opens in the editor."
 #: src/screens/developer/developer-screen.tsx
 msgid "Opens in this browser only. Nothing is uploaded."
 msgstr "Opens in this browser only. Nothing is uploaded."
+
+#: src/screens/review/review-top-popovers.tsx
+msgid "Opens the compare view with the right side picker open"
+msgstr "Opens the compare view with the right side picker open"
 
 #: src/screens/viewer/full-viewer.tsx
 msgid "Opens the whole slide on the second monitor"
@@ -12867,6 +12896,8 @@ msgstr "Outlining"
 #: src/screens/new-task/slide-picker.tsx
 #: src/screens/project/slide-move-dialog.tsx
 #: src/screens/project/slides-tab.tsx
+#: src/screens/review/review-top-popovers.tsx
+#: src/viewer/live-slides-popover.tsx
 msgid "Outside any folder"
 msgstr "Outside any folder"
 
@@ -14519,6 +14550,11 @@ msgstr "Result set in the {name} pane"
 #: src/viewer/stage-result-cells.tsx
 msgid "Result sets"
 msgstr "Result sets"
+
+#. placeholder {0}: session.slideName.split(" ")[0] ?? ""
+#: src/screens/review/review-top-popovers.tsx
+msgid "Result sets of {0}"
+msgstr "Result sets of {0}"
 
 #: src/viewer/live-slides-popover.tsx
 msgid "Result sets of {slideLabel}"
@@ -16664,30 +16700,39 @@ msgstr "Slides go back to the pool, tasks to the project owners, adjudications t
 msgid "Slides in order"
 msgstr "Slides in order"
 
-#. placeholder {0}: list.scope
+#: ../../packages/ui/src/components/review-popovers.tsx
+#: src/screens/review/review-top-popovers.tsx
+#: src/viewer/live-slides-popover.tsx
 #: src/viewer/live-top-bar.tsx
-msgid "Slides in this {0}"
-msgstr "Slides in this {0}"
+msgid "Slides in this folder"
+msgstr "Slides in this folder"
 
 #: ../../packages/ui/src/components/review-popovers.tsx
-msgid "Slides in this case"
-msgstr "Slides in this case"
-
-#: ../../packages/ui/src/components/review-popovers.tsx
-msgid "Slides in this case and task"
-msgstr "Slides in this case and task"
+msgid "Slides in this folder and task"
+msgstr "Slides in this folder and task"
 
 #: ../../packages/ui/src/components/review-top-bar.tsx
-msgid "Slides in this case and task, with their result sets (Q and E step through them)"
-msgstr "Slides in this case and task, with their result sets (Q and E step through them)"
+msgid "Slides in this folder and task, with their result sets (Q and E step through them)"
+msgstr "Slides in this folder and task, with their result sets (Q and E step through them)"
+
+#: src/viewer/live-slides-popover.tsx
+#: src/viewer/live-top-bar.tsx
+msgid "Slides in this project"
+msgstr "Slides in this project"
+
+#: src/screens/review/review-top-popovers.tsx
+#: src/viewer/live-slides-popover.tsx
+#: src/viewer/live-top-bar.tsx
+msgid "Slides in this task"
+msgstr "Slides in this task"
 
 #: src/app-tour/tour-chapters.ts
 msgid "Slides lists every slide with its stain, its AI results and its review state. Press a slide to open it, or tick two to compare them."
 msgstr "Slides lists every slide with its stain, its AI results and its review state. Press a slide to open it, or tick two to compare them."
 
 #: ../../packages/ui/src/components/review-popovers.tsx
-msgid "Slides of this case"
-msgstr "Slides of this case"
+msgid "Slides of this folder"
+msgstr "Slides of this folder"
 
 #: ../../packages/ui/src/components/viewer-tools.tsx
 msgid "Slides on screen"
@@ -16696,6 +16741,12 @@ msgstr "Slides on screen"
 #: src/screens/upload/live-wizard.tsx
 msgid "slides or results"
 msgstr "slides or results"
+
+#. placeholder {0}: task.code
+#: src/screens/review/review-top-popovers.tsx
+#: src/viewer/live-slides-popover.tsx
+msgid "Slides outside this folder in task {0}"
+msgstr "Slides outside this folder in task {0}"
 
 #: src/screens/annotate-task/new-annotate-task.tsx
 msgid "Slides with no result set can be annotated by hand. Slides with one start with the AI objects."

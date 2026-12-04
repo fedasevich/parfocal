@@ -137,7 +137,7 @@ export function CellFocus({
           return (
             <>
               <FloatingPill>
-                <b>{session.caseLabel ?? slideLabel}</b>
+                <b>{session.folderName ?? slideLabel}</b>
                 <span className="text-fg-faint">
                   {slideLabel} · {object} · 40×
                 </span>

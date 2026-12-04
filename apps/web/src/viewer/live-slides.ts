@@ -3,13 +3,13 @@ import { submittedStates } from "../presence/blinded.ts";
 export type LiveSlideRow = {
   readonly id: string;
   readonly label: string;
-  readonly case_id: string | null;
+  readonly folder: { readonly id: string; readonly name: string } | null;
   readonly status: string;
   readonly result_sets: readonly { readonly name: string }[];
   readonly reviews?: readonly { readonly task_id: string; readonly state: string }[];
 };
 
-export type LiveSlideScope = "task" | "case" | "project";
+export type LiveSlideScope = "task" | "folder" | "project";
 
 export type LiveSlideList = {
   readonly scope: LiveSlideScope;
@@ -29,7 +29,7 @@ export function liveSlideList(input: {
   readonly slideId: string;
   readonly slides: readonly LiveSlideRow[];
   readonly taskSlideIds: readonly string[] | undefined;
-  readonly caseSlideIds: readonly string[] | undefined;
+  readonly folderSlideIds: readonly string[] | undefined;
 }): LiveSlideList {
   const byId = new Map(input.slides.map((slide) => [slide.id, slide]));
   const pick = (ids: readonly string[]) =>
@@ -38,7 +38,7 @@ export function liveSlideList(input: {
         byId.get(id) ?? {
           id,
           label: `Slide ${index + 1}`,
-          case_id: null,
+          folder: null,
           status: "",
           result_sets: [],
         },
@@ -46,8 +46,8 @@ export function liveSlideList(input: {
   const scoped: [LiveSlideScope, readonly LiveSlideRow[]] =
     input.taskSlideIds !== undefined && input.taskSlideIds.length > 0
       ? ["task", pick(input.taskSlideIds)]
-      : input.caseSlideIds !== undefined && input.caseSlideIds.length > 0
-        ? ["case", byLabel(pick(input.caseSlideIds))]
+      : input.folderSlideIds !== undefined && input.folderSlideIds.length > 0
+        ? ["folder", byLabel(pick(input.folderSlideIds))]
         : ["project", byLabel(input.slides)];
   const [scope, slides] = scoped;
   const index = slides.findIndex((slide) => slide.id === input.slideId);
@@ -107,7 +107,7 @@ export function withNeighbours(
       }
     | undefined,
 ): LiveSlideList {
-  if (neighbours === undefined || list.scope === "case" || neighbours.total === 0) return list;
+  if (neighbours === undefined || list.scope === "folder" || neighbours.total === 0) return list;
   return {
     ...list,
     position: neighbours.position,
@@ -128,8 +128,8 @@ export type LivePopoverRow = {
 };
 
 export type LiveSlideGroups = {
-  readonly caseRows: readonly LivePopoverRow[];
-  readonly looseRows: readonly LivePopoverRow[];
+  readonly folderRows: readonly LivePopoverRow[];
+  readonly outsideRows: readonly LivePopoverRow[];
 };
 
 const buildingStates: ReadonlySet<string> = new Set(["uploaded", "ai-running"]);
@@ -143,7 +143,7 @@ export function liveSlideGroups(input: {
   readonly slideId: string;
   readonly list: LiveSlideList;
   readonly slides: readonly LiveSlideRow[];
-  readonly caseSlides:
+  readonly folderSlides:
     | readonly { readonly id: string; readonly label: string; readonly stain?: string }[]
     | undefined;
   readonly task: { readonly id: string; readonly slideIds: readonly string[] } | undefined;
@@ -156,7 +156,7 @@ export function liveSlideGroups(input: {
     ]),
   );
   const inTask = new Set(input.task?.slideIds ?? []);
-  const row = (id: string, name: string, loose: boolean): LivePopoverRow => {
+  const row = (id: string, name: string, outside: boolean): LivePopoverRow => {
     const known = byId.get(id);
     const current = id === input.slideId;
     const building = !current && buildingStates.has(known?.status ?? "");
@@ -177,7 +177,16 @@ export function liveSlideGroups(input: {
               ? { label: "To review", tone: "neutral" }
               : { label: "Not in task", tone: "neutral" };
     const listed = names.join(" · ");
-    const sub = loose ? (listed ? `${listed}, no case attached` : "No case attached") : listed;
+    const otherFolder = known?.folder?.name;
+    const sub = outside
+      ? otherFolder
+        ? listed
+          ? `${listed}, folder ${otherFolder}`
+          : `Folder ${otherFolder}`
+        : listed
+          ? `${listed}, outside any folder`
+          : "Outside any folder"
+      : listed;
     return {
       id,
       name,
@@ -188,19 +197,19 @@ export function liveSlideGroups(input: {
       status,
     };
   };
-  if (input.caseSlides === undefined || input.caseSlides.length === 0) {
+  if (input.folderSlides === undefined || input.folderSlides.length === 0) {
     return {
-      caseRows: input.list.slides.map((slide) => row(slide.id, slide.label, false)),
-      looseRows: [],
+      folderRows: input.list.slides.map((slide) => row(slide.id, slide.label, false)),
+      outsideRows: [],
     };
   }
-  const inCase = new Set(input.caseSlides.map((slide) => slide.id));
+  const inFolder = new Set(input.folderSlides.map((slide) => slide.id));
   return {
-    caseRows: input.caseSlides.map((slide) =>
+    folderRows: input.folderSlides.map((slide) =>
       row(slide.id, slide.stain ? `${slide.label} · ${slide.stain}` : slide.label, false),
     ),
-    looseRows: [...inTask]
-      .filter((id) => !inCase.has(id) && (byId.get(id)?.case_id ?? null) === null)
+    outsideRows: [...inTask]
+      .filter((id) => !inFolder.has(id))
       .map((id) => row(id, byId.get(id)?.label ?? "Slide", true)),
   };
 }
