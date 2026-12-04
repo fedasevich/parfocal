@@ -220,13 +220,14 @@ type SlideRowData = {
 };
 
 type SlidesPopoverProps = {
-  caseTitle?: string | undefined;
-  caseSub?: string | undefined;
-  onOpenCase?: (() => void) | undefined;
-  caseHeading?: string;
-  caseSlides: SlideRowData[];
-  looseHeading?: string | undefined;
-  looseSlides?: SlideRowData[];
+  folderTitle?: string | undefined;
+  folderSub?: string | undefined;
+  onOpenFolder?: (() => void) | undefined;
+  openFolderLabel?: string | undefined;
+  folderHeading?: string;
+  folderSlides: SlideRowData[];
+  outsideHeading?: string | undefined;
+  outsideSlides?: SlideRowData[];
   showKeys?: boolean;
   onPick?: ((id: string) => void) | undefined;
   onSideBySide?: ((id: string) => void) | undefined;
@@ -328,19 +329,20 @@ function SlideRowView({
 }
 
 function SlidesPopover({
-  caseTitle,
-  caseSub,
-  onOpenCase,
-  caseHeading = t`Slides in this case`,
-  caseSlides,
-  looseHeading,
-  looseSlides = [],
+  folderTitle,
+  folderSub,
+  onOpenFolder,
+  openFolderLabel,
+  folderHeading = t`Slides in this folder`,
+  folderSlides,
+  outsideHeading,
+  outsideSlides = [],
   showKeys = true,
   onPick,
   onSideBySide,
   sideBySideTitle,
   footer,
-  ariaLabel = t`Slides in this case and task`,
+  ariaLabel = t`Slides in this folder and task`,
   className,
 }: SlidesPopoverProps) {
   const { t } = useLingui();
@@ -359,23 +361,23 @@ function SlidesPopover({
         className,
       )}
     >
-      {caseTitle ? (
+      {folderTitle ? (
         <div className="grid grid-cols-[16px_minmax(0,1fr)_auto] items-center gap-3 border-b border-surf-edge bg-surf-section px-4 py-3.5">
           <Icon name="folder" className="text-fg-dim" />
           <div className="min-w-0">
             <b className="block text-body-sm font-semibold" data-phi="">
-              {caseTitle}
+              {folderTitle}
             </b>
-            <small className="block truncate text-caption text-fg-faint">{caseSub}</small>
+            <small className="block truncate text-caption text-fg-faint">{folderSub}</small>
           </div>
-          <Button size="sm" onClick={onOpenCase} disabled={!onOpenCase}>
-            <Trans>Open the case</Trans>
+          <Button size="sm" onClick={onOpenFolder} disabled={!onOpenFolder}>
+            {openFolderLabel ?? <Trans>Open the folder</Trans>}
           </Button>
         </div>
       ) : null}
       <div className="grid max-h-96 gap-0.5 overflow-y-auto px-2 pt-2 pb-3">
         <div className={heading}>
-          <span>{caseHeading}</span>
+          <span>{folderHeading}</span>
           {showKeys ? (
             <span className="inline-flex gap-1">
               <Keycap keys="Q" />
@@ -383,7 +385,7 @@ function SlidesPopover({
             </span>
           ) : null}
         </div>
-        {caseSlides.map((row) => (
+        {folderSlides.map((row) => (
           <SlideRowView
             key={row.id}
             row={row}
@@ -391,12 +393,12 @@ function SlidesPopover({
             {...(onPick ? { onPick } : {})}
           />
         ))}
-        {looseHeading && looseSlides.length > 0 ? (
+        {outsideHeading && outsideSlides.length > 0 ? (
           <>
             <div className={heading}>
-              <span>{looseHeading}</span>
+              <span>{outsideHeading}</span>
             </div>
-            {looseSlides.map((row) => (
+            {outsideSlides.map((row) => (
               <SlideRowView
                 key={row.id}
                 row={row}
@@ -458,7 +460,7 @@ function PinnedSlideStrip({ slides, onPick, className }: PinnedSlideStripProps) 
 
   return (
     <nav
-      aria-label={t`Slides of this case`}
+      aria-label={t`Slides of this folder`}
       data-slot="pinned-slide-strip"
       className={cn(
         "flex shrink-0 items-center gap-1.5 overflow-x-auto border-b border-line bg-chrome px-3 py-1.5",

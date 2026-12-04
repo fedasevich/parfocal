@@ -37,10 +37,10 @@ const progressBody = (guided: boolean) => (
 
 const slidesBody = (
   <SlidesPopover
-    caseTitle="Case S26-04812"
-    caseSub="Sentinel node AI evaluation"
-    onOpenCase={() => undefined}
-    caseSlides={[
+    folderTitle="Folder S26-04812"
+    folderSub="Sentinel node AI evaluation"
+    onOpenFolder={() => undefined}
+    folderSlides={[
       {
         id: "a1",
         name: "A1 · H&E",
@@ -59,12 +59,12 @@ const slidesBody = (
         status: { label: "To review", tone: "neutral" },
       },
     ]}
-    looseHeading="Loose slides in task RT-14"
-    looseSlides={[
+    outsideHeading="Slides outside this folder in task RT-14"
+    outsideSlides={[
       {
         id: "t31",
         name: "tumor_031 · H&E",
-        sub: "Submitted 14 Oct, no case attached",
+        sub: "Submitted 14 Oct, outside any folder",
         thumb: mockAssets.overview,
         resultSets: 1,
         status: { label: "Submitted", tone: "ok" },
@@ -89,10 +89,50 @@ export const ReviewProgressGuided: Story = {
   render: () => <div className={frame}>{progressBody(true)}</div>,
 };
 
-export const SlidesInCase: Story = {
+export const SlidesInFolder: Story = {
   render: () => (
     <div className="w-fit rounded-zone border border-line-strong bg-popover shadow-pop">
       {slidesBody}
+    </div>
+  ),
+};
+
+export const SlidesOutsideFolder: Story = {
+  render: () => (
+    <div className="w-fit rounded-zone border border-line-strong bg-popover shadow-pop">
+      <SlidesPopover
+        folderTitle="Outside any folder"
+        folderSub="Sentinel node AI evaluation"
+        onOpenFolder={() => undefined}
+        openFolderLabel="Open the project"
+        folderHeading="Slides in this task"
+        folderSlides={[
+          {
+            id: "t44",
+            name: "tumor_044",
+            sub: "CAMELYON v1.0",
+            thumb: mockAssets.overview,
+            resultSets: 1,
+            current: true,
+            status: { label: "In review", tone: "accent" },
+          },
+          {
+            id: "t31",
+            name: "tumor_031",
+            sub: "Not opened yet",
+            thumb: mockAssets.overview,
+            resultSets: 1,
+            status: { label: "To review", tone: "neutral" },
+          },
+        ]}
+        footer={{
+          resultSetsLabel: "Result sets of tumor_044",
+          onResultSets: () => undefined,
+          onCompare: () => undefined,
+          onAddSlides: () => undefined,
+          addSlidesTitle: "Add slides to this project",
+        }}
+      />
     </div>
   ),
 };
@@ -183,10 +223,10 @@ export const SlidesManyWithLongNames: Story = {
   render: () => (
     <div className="w-fit rounded-zone border border-line-strong bg-popover shadow-pop">
       <SlidesPopover
-        caseTitle="Case S26-04812 with a very long case label for the lab study"
-        caseSub="Sentinel node AI evaluation"
-        onOpenCase={() => undefined}
-        caseSlides={manySlides}
+        folderTitle="Folder S26-04812 with a very long folder name for the lab study"
+        folderSub="Sentinel node AI evaluation"
+        onOpenFolder={() => undefined}
+        folderSlides={manySlides}
         footer={{
           resultSetsLabel: "Result sets of A1",
           onResultSets: () => undefined,
@@ -198,14 +238,14 @@ export const SlidesManyWithLongNames: Story = {
   ),
 };
 
-export const SlidesOneSlideNoLoose: Story = {
+export const SlidesOneSlideOnly: Story = {
   render: () => (
     <div className="w-fit rounded-zone border border-line-strong bg-popover shadow-pop">
       <SlidesPopover
-        caseTitle="Case S26-04813"
-        caseSub="One slide"
-        onOpenCase={() => undefined}
-        caseSlides={manySlides.slice(0, 1)}
+        folderTitle="Folder S26-04813"
+        folderSub="One slide"
+        onOpenFolder={() => undefined}
+        folderSlides={manySlides.slice(0, 1)}
         footer={{
           resultSetsLabel: "Result sets of A1",
           onResultSets: () => undefined,

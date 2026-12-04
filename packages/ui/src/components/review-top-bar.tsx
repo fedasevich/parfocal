@@ -144,7 +144,7 @@ function ReviewTopBar({
         <Popover open={slidesOpen} onOpenChange={setSlidesOpen}>
           <PopoverTrigger
             aria-haspopup="dialog"
-            title={t`Slides in this case and task, with their result sets (Q and E step through them)`}
+            title={t`Slides in this folder and task, with their result sets (Q and E step through them)`}
             className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-2 rounded-ctl border border-line-strong bg-btn-bg px-2 text-fg outline-none hover:border-fg-faint focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-accent aria-expanded:border-fg-faint"
           >
             {thumb}

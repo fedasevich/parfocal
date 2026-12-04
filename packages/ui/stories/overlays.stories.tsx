@@ -280,7 +280,7 @@ export const SlideSubmittedWithNext: Story = {
         next={{
           thumbUrl: mockAssets.overview,
           eyebrow: "Next · slide 4 of 12",
-          name: "A4 · H&E · case RT-15",
+          name: "A4 · H&E · folder RT-15",
           meta: "6 regions, 41 cells · about 11 min",
         }}
         primaryLabel="Open slide 4"
