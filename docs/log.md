@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-04
 
+- ADAPT-028 Uploads, imports, the webhook and watched sources sort into folders by one rule: the nearest folder below the dropped root names the folder, and other files land in the project.
 - ADAPT-027 Project owners rename and delete a folder from its row, and edit the label and stain of a slide outside a folder. Deleting moves the slides and any running upload into the project.
 - ADAPT-026 Two browser specs failed on CI after the folder change and now match it: the screen index lists 232 screens, and the model run picker lists five slides called A1. The db timing budgets run before the parallel tests, because reads took 268 and 294 ms against 250 right after them.
 - ADAPT-030 Deployed v0.106.0 with ADAPT-029 (the viewer names the folder) and ADAPT-030 (My work, Home and search name the folder). All 6 seeded projects open, and Home, search and the viewer say folder. The word case is left only in seeded names. Deploy cost: TODO.
