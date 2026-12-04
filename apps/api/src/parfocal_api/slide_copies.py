@@ -34,8 +34,8 @@ class SlideCopyRequest(BaseModel):
 class SlideCopy(BaseModel):
     source_slide_id: uuid.UUID
     slide_id: uuid.UUID
-    case_id: uuid.UUID | None
-    case_label: str | None
+    folder_id: uuid.UUID | None
+    folder_name: str | None
 
 
 class SlideCopies(BaseModel):
@@ -57,7 +57,7 @@ async def source_of(
 ) -> Any:
     row = (
         await connection.execute(
-            select(slides, folders.c.name.label("source_case_label"))
+            select(slides, folders.c.name.label("source_folder_name"))
             .join(projects, projects.c.id == slides.c.project_id)
             .outerjoin(
                 folders,
@@ -80,29 +80,29 @@ async def source_of(
     return row
 
 
-async def copied_case(
+async def copied_folder(
     connection: AsyncConnection,
     tenant_id: uuid.UUID,
     principal: Principal,
     project_id: uuid.UUID,
-    label: str,
+    name: str,
 ) -> tuple[uuid.UUID, str]:
     found = await connection.scalar(
         select(folders.c.id).where(
             folders.c.project_id == project_id,
-            folders.c.name == label,
+            folders.c.name == name,
             folders.c.deleted_at.is_(None),
         )
     )
     if found is not None:
-        return found, label
-    case_id = uuid.uuid4()
+        return found, name
+    folder_id = uuid.uuid4()
     await connection.execute(
         insert(folders).values(
-            id=case_id,
+            id=folder_id,
             tenant_id=tenant_id,
             project_id=project_id,
-            name=label,
+            name=name,
             created_by_user_id=(
                 principal.user_id if isinstance(principal, MemberPrincipal) else None
             ),
@@ -113,10 +113,10 @@ async def copied_case(
         actor_of(principal),
         AuditAction.FOLDER_CREATED,
         AuditTarget.FOLDER,
-        case_id,
+        folder_id,
         tenant_id=tenant_id,
     )
-    return case_id, label
+    return folder_id, name
 
 
 async def copy_files(
@@ -145,23 +145,23 @@ async def copy_one(
     project_id: uuid.UUID,
     source: Any,
 ) -> SlideCopy:
-    case_id: uuid.UUID | None = None
-    case_label: str | None = None
-    if source.folder_id is not None and source.source_case_label is not None:
-        case_id, case_label = await copied_case(
-            connection, tenant_id, principal, project_id, source.source_case_label
+    folder_id: uuid.UUID | None = None
+    folder_name: str | None = None
+    if source.folder_id is not None and source.source_folder_name is not None:
+        folder_id, folder_name = await copied_folder(
+            connection, tenant_id, principal, project_id, source.source_folder_name
         )
     slide_id = uuid.uuid4()
     original_key = await copy_files(store, tenant_id, source, slide_id)
     label = free_label(
-        COPIED_LABEL, await taken_labels(connection, project_id, case_id, COPIED_LABEL)
+        COPIED_LABEL, await taken_labels(connection, project_id, folder_id, COPIED_LABEL)
     )
     await connection.execute(
         insert(slides).values(
             id=slide_id,
             tenant_id=tenant_id,
             project_id=project_id,
-            folder_id=case_id,
+            folder_id=folder_id,
             label=label,
             stain=source.stain,
             format=source.format,
@@ -191,11 +191,14 @@ async def copy_one(
             "from_slide_id": str(source.id),
             "from_project_id": str(source.project_id),
             "to_project_id": str(project_id),
-            "case_id": str(case_id) if case_id else None,
+            "folder_id": str(folder_id) if folder_id else None,
         },
     )
     return SlideCopy(
-        source_slide_id=source.id, slide_id=slide_id, case_id=case_id, case_label=case_label
+        source_slide_id=source.id,
+        slide_id=slide_id,
+        folder_id=folder_id,
+        folder_name=folder_name,
     )
 
 

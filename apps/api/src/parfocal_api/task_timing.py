@@ -16,7 +16,9 @@ BATCH_LIMIT = 50
 LONGEST_MS = 7 * 24 * 60 * 60 * 1000
 
 type TimedTaskKind = Literal["review", "annotate", "upload", "report"]
-type TimedArea = Literal["home", "cases", "search", "lab", "viewer", "reports", "admin", "account"]
+type TimedArea = Literal[
+    "home", "projects", "search", "lab", "viewer", "reports", "admin", "account"
+]
 type Milliseconds = Annotated[int, Field(ge=0, le=LONGEST_MS)]
 type Permille = Annotated[int, Field(ge=0, le=1000)]
 

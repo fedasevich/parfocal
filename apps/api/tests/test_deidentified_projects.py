@@ -194,10 +194,10 @@ def copy(api: ApiAs, who: Principal, project: uuid.UUID, slide_ids: list[uuid.UU
     )
 
 
-def test_a_copy_between_any_two_projects_names_the_folder_like_the_source_case(
+def test_a_copy_between_any_two_projects_names_the_folder_like_the_source_folder(
     api: ApiAs, database: str, study: Study, tmp_path: Path
 ) -> None:
-    case = make_folder(database, study.tenant_id, study.first, CASE_LABEL)
+    folder = make_folder(database, study.tenant_id, study.first, CASE_LABEL)
     other = make_folder(database, study.tenant_id, study.first, "S26-4712")
     source = uploaded(
         api,
@@ -206,7 +206,7 @@ def test_a_copy_between_any_two_projects_names_the_folder_like_the_source_case(
         study.lead,
         study.first,
         tmp_path / "work",
-        folder_id=str(case),
+        folder_id=str(folder),
     )
     second = uploaded(
         api,
@@ -223,8 +223,8 @@ def test_a_copy_between_any_two_projects_names_the_folder_like_the_source_case(
     assert copied_batch.status_code == 200, copied_batch.text
     made, made_other = copied_batch.json()["copies"]
     assert made["source_slide_id"] == str(source)
-    assert made["case_label"] == CASE_LABEL
-    assert made_other["case_label"] == "S26-4712"
+    assert made["folder_name"] == CASE_LABEL
+    assert made_other["folder_name"] == "S26-4712"
     copied = uuid.UUID(made["slide_id"])
     holds_no_label_or_macro(study, copied)
     label, barcode, project, sha = single(
@@ -239,7 +239,7 @@ def test_a_copy_between_any_two_projects_names_the_folder_like_the_source_case(
     again = copy(api, study.lead, study.second, [source])
     assert again.status_code == 200, again.text
     [repeat] = again.json()["copies"]
-    assert (repeat["case_id"], repeat["case_label"]) == (made["case_id"], CASE_LABEL)
+    assert (repeat["folder_id"], repeat["folder_name"]) == (made["folder_id"], CASE_LABEL)
     assert repeat["slide_id"] != made["slide_id"]
     assert label_of(database, uuid.UUID(repeat["slide_id"])) == "Slide 2"
 

@@ -5901,7 +5901,7 @@ export type TimedArea = (typeof TimedArea)[keyof typeof TimedArea];
 
 export const TimedArea = {
   home: "home",
-  cases: "cases",
+  projects: "projects",
   search: "search",
   lab: "lab",
   viewer: "viewer",
@@ -6947,8 +6947,8 @@ export interface SlideChoice {
 export interface SlideCopy {
   source_slide_id: string;
   slide_id: string;
-  case_id: string | null;
-  case_label: string | null;
+  folder_id: string | null;
+  folder_name: string | null;
 }
 
 export interface SlideCopies {

@@ -4112,8 +4112,8 @@ export const getCopySlidesResponseMock = (
     () => ({
       source_slide_id: faker.string.uuid(),
       slide_id: faker.string.uuid(),
-      case_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
-      case_label: faker.helpers.arrayElement([
+      folder_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+      folder_name: faker.helpers.arrayElement([
         faker.string.alpha({ length: { min: 10, max: 20 } }),
         null,
       ]),

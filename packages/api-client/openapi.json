@@ -81329,7 +81329,7 @@
             "format": "uuid",
             "title": "Slide Id"
           },
-          "case_id": {
+          "folder_id": {
             "anyOf": [
               {
                 "type": "string",
@@ -81339,9 +81339,9 @@
                 "type": "null"
               }
             ],
-            "title": "Case Id"
+            "title": "Folder Id"
           },
-          "case_label": {
+          "folder_name": {
             "anyOf": [
               {
                 "type": "string"
@@ -81350,15 +81350,15 @@
                 "type": "null"
               }
             ],
-            "title": "Case Label"
+            "title": "Folder Name"
           }
         },
         "type": "object",
         "required": [
           "source_slide_id",
           "slide_id",
-          "case_id",
-          "case_label"
+          "folder_id",
+          "folder_name"
         ],
         "title": "SlideCopy"
       },
@@ -86340,7 +86340,7 @@
         "type": "string",
         "enum": [
           "home",
-          "cases",
+          "projects",
           "search",
           "lab",
           "viewer",
