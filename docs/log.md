@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-04
 
+- ADAPT-030 Deployed v0.106.0 with ADAPT-029 (the viewer names the folder) and ADAPT-030 (My work, Home and search name the folder). All 6 seeded projects open, and Home, search and the viewer say folder. The word case is left only in seeded names. Deploy cost: TODO.
 - ADAPT-030 My work, Home, search, notifications and threads name the folder. A folder hit in search opens that folder in the Slides tab.
 - ADAPT-029 compare-pane-sets.spec.ts fails on this Mac because the second result set menu closes right after it opens. It fails the same way on f4ab5f28, where CI passed, and the menus work on the live app at human speed.
 - ADAPT-029 The viewer names the folder: the slides popover, the top bar, the page title and compare say folder, with a title for a slide outside one. The neighbours and review objects answer folder_name. UI kit baselines for the slides popover stories are still to be captured on CI.
