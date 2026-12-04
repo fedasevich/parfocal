@@ -32,7 +32,6 @@ from parfocal_api.lab_models import LabModelChangedError, check_lab_run, saved_l
 from parfocal_api.model_catalogue import (
     BY_NAME,
     CATALOGUE,
-    L4_DOLLARS_PER_SECOND,
     LAST_SAMPLES,
     PARFOCAL_SERVER,
     CatalogueModel,
@@ -41,6 +40,7 @@ from parfocal_api.model_catalogue import (
     ModelName,
     ModelVersion,
     QueuedRun,
+    cost_of,
     latest_version,
     queue_minutes,
     throughput,
@@ -531,10 +531,6 @@ async def stages_of(
             )
         )
     return stages
-
-
-def cost_of(seconds: float) -> float | None:
-    return round(seconds * L4_DOLLARS_PER_SECOND, 4) if seconds > 0 else None
 
 
 def gpu_seconds_of() -> Any:

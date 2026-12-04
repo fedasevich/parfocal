@@ -71,6 +71,12 @@ class CatalogueModel:
 L4_RUN_SECONDS = 94.9
 L4_RUN_DOLLARS = 0.0178
 L4_DOLLARS_PER_SECOND = L4_RUN_DOLLARS / L4_RUN_SECONDS
+
+
+def cost_of(seconds: float) -> float | None:
+    return round(seconds * L4_DOLLARS_PER_SECOND, 4) if seconds > 0 else None
+
+
 NUCLEI_SECONDS_PER_MM2 = 9198 / 61.27
 PATHOSAM_NOMINAL_MINUTES = 17
 
