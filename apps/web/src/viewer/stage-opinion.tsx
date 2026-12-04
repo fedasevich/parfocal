@@ -1,6 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useSubmitSlideReview } from "@parfocal/api-client";
 import { InlineError } from "@parfocal/ui/components/banner";
+import { BeforeYouList, type Blocker } from "@parfocal/ui/components/before-you-list";
 import { Button } from "@parfocal/ui/components/button";
 import {
   Dialog,
@@ -11,6 +12,7 @@ import {
   DialogTitle,
 } from "@parfocal/ui/components/dialog";
 import { Icon } from "@parfocal/ui/components/icon";
+import { ProgressRing } from "@parfocal/ui/components/progress-meter";
 import {
   doneLine,
   type OpinionQuestion,
@@ -19,10 +21,11 @@ import {
 } from "@parfocal/ui/components/slide-done-card";
 import { cn } from "@parfocal/ui/lib/utils";
 import { useQueryClient } from "@tanstack/react-query";
-import { type KeyboardEvent, useRef, useState } from "react";
+import { type KeyboardEvent, useId, useRef, useState } from "react";
 import type { Count } from "../screens/review/decision-style.ts";
 import { opinionQuestions } from "../screens/review/guided-blockers.ts";
 import type { ReviewSession } from "../screens/review/review-data.ts";
+import { useOpenThreadsWarning } from "../screens/review/threads-tab.tsx";
 import { decisionQueueFor } from "../screens/review/use-decision-queue.ts";
 import { opinionQueueFor, useOpinionDraft } from "../screens/review/use-opinion-draft.ts";
 
@@ -138,6 +141,8 @@ export type SlideSubmitDialogProps = {
   questions: readonly OpinionQuestion[];
   answers: Record<string, string>;
   onAnswerChange: (id: string, value: string) => void;
+  unsure?: Blocker[];
+  warning?: string | undefined;
   busy: boolean;
   failed: boolean;
   onSubmit: () => void;
@@ -152,12 +157,15 @@ export function SlideSubmitDialog({
   questions,
   answers,
   onAnswerChange,
+  unsure = [],
+  warning,
   busy,
   failed,
   onSubmit,
   onClose,
   returnFocus = true,
 }: SlideSubmitDialogProps) {
+  const { t } = useLingui();
   const bodyRef = useRef<HTMLDivElement>(null);
   const submitRef = useRef<HTMLButtonElement>(null);
   const canSubmit = questions.every(
@@ -287,6 +295,20 @@ export function SlideSubmitDialog({
             </div>
           ))}
         </div>
+        {unsure.length > 0 ? (
+          <BeforeYouList
+            data-slot="unsure-list"
+            title={t`Still not sure`}
+            blockers={unsure}
+            showSingle
+            className="border-0 bg-transparent p-0"
+          />
+        ) : null}
+        {warning ? (
+          <InlineError tone="warn" role="status" data-slot="submit-warning">
+            {warning}
+          </InlineError>
+        ) : null}
         {failed && !busy ? (
           <InlineError data-testid="submit-dialog-error">
             <Trans>The slide was not submitted. Nothing was lost.</Trans>
@@ -328,6 +350,7 @@ export function LiveSubmitDialog({
   const { answers, change } = useOpinionDraft(session);
   const questions = opinionQuestions(session, answers, []);
   const counts = slideDoneCounts(session);
+  const warning = useOpenThreadsWarning(session.taskId, session.slideId);
   return (
     <SlideSubmitDialog
       open={submit.dialogOpen}
@@ -336,6 +359,7 @@ export function LiveSubmitDialog({
       questions={questions}
       answers={answers}
       onAnswerChange={change}
+      warning={warning}
       busy={submit.sending}
       failed={submit.failed}
       onSubmit={submit.confirm}
@@ -349,6 +373,9 @@ export function StageGuidedReadyCard({
   session,
   pending = new Map(),
   counts: givenCounts,
+  blockers = [],
+  unsure = [],
+  lockedReason,
   onOpenSubmit,
   submitted = false,
   sending = false,
@@ -356,43 +383,88 @@ export function StageGuidedReadyCard({
   session: ReviewSession;
   pending?: PendingDecisions;
   counts?: SlideDoneCounts;
+  blockers?: Blocker[];
+  unsure?: Blocker[];
+  lockedReason?: string | undefined;
   onOpenSubmit?: (() => void) | undefined;
   submitted?: boolean;
   sending?: boolean;
 }) {
+  const { t } = useLingui();
   const counts = givenCounts ?? slideDoneCounts(session, pending);
   const slideNumber = session.neighbours?.position ?? 1;
+  const done = counts.open === 0;
+  const reasonId = useId();
+  const disabled = submitted || Boolean(lockedReason) || blockers.length > 0;
   return (
     <div
       data-testid="guided-ready-card"
       className="grid justify-items-start gap-3 rounded-zone border border-line bg-surf-section p-4 text-fg"
     >
-      <span className="grid size-10 place-items-center rounded-full bg-[color-mix(in_srgb,var(--ok)_16%,transparent)] text-ok">
-        <Icon name="check" size="md" />
-      </span>
+      {done ? (
+        <span className="grid size-10 place-items-center rounded-full bg-[color-mix(in_srgb,var(--ok)_16%,transparent)] text-ok">
+          <Icon name="check" size="md" />
+        </span>
+      ) : (
+        <ProgressRing
+          split={{
+            agree: counts.agree,
+            disagree: counts.disagree,
+            unsure: counts.unsure,
+            open: counts.open,
+          }}
+          size={40}
+        />
+      )}
       <div className="grid gap-1">
         <h2 className="m-0 text-body font-semibold">
-          <Trans>Slide {slideNumber} is ready to submit</Trans>
+          {done
+            ? t`Slide ${slideNumber} is ready to submit`
+            : t`${counts.open} left on slide ${slideNumber}`}
         </h2>
         <p className="m-0 text-body-sm leading-[1.45] text-fg-dim">{doneLine(counts)}</p>
       </div>
-      {onOpenSubmit === undefined ? null : (
-        <Button
-          variant="primary"
-          size="lg"
-          data-testid="guided-ready-submit"
-          disabled={submitted}
-          busy={sending}
-          onClick={onOpenSubmit}
-        >
-          {submitted ? (
-            <Trans>Submitted</Trans>
-          ) : sending ? (
-            <Trans>Submitting</Trans>
-          ) : (
-            <Trans>Submit slide</Trans>
-          )}
-        </Button>
+      {blockers.length > 0 ? (
+        <BeforeYouList
+          title={t`Before you submit`}
+          blockers={blockers}
+          className="w-full border-0 bg-transparent p-0"
+        />
+      ) : null}
+      {unsure.length > 0 ? (
+        <BeforeYouList
+          data-slot="unsure-list"
+          title={t`Still not sure`}
+          blockers={unsure}
+          showSingle
+          className="w-full border-0 bg-transparent p-0"
+        />
+      ) : null}
+      {onOpenSubmit === undefined && lockedReason === undefined ? null : (
+        <div className="grid justify-items-start gap-1.5">
+          <Button
+            variant="primary"
+            size="lg"
+            data-testid="guided-ready-submit"
+            disabled={disabled}
+            busy={sending}
+            aria-describedby={lockedReason ? reasonId : undefined}
+            onClick={onOpenSubmit}
+          >
+            {submitted ? (
+              <Trans>Submitted</Trans>
+            ) : sending ? (
+              <Trans>Submitting</Trans>
+            ) : (
+              <Trans>Submit slide</Trans>
+            )}
+          </Button>
+          {lockedReason ? (
+            <p id={reasonId} className="m-0 text-body-sm text-fg-dim">
+              {lockedReason}
+            </p>
+          ) : null}
+        </div>
       )}
     </div>
   );

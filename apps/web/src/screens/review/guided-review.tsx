@@ -24,6 +24,7 @@ import {
   leadAreaId,
   pickCall,
   roleText,
+  unsureAreaIds,
 } from "@parfocal/ui/lib/area-call";
 import { useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
@@ -59,7 +60,7 @@ import {
 } from "./decision-style.ts";
 import { disagreeOptions, reasonDraft } from "./disagree-reasons.ts";
 import { type DisplayLock, DisplayTab, displaySettings, withOverrides } from "./display-tab.tsx";
-import { opinionQuestions } from "./guided-blockers.ts";
+import { openBlockers, opinionQuestions, unsureBlockers } from "./guided-blockers.ts";
 import { coachShown, useGuidedCoach } from "./guided-coach.ts";
 import { orderObjects, zoomedCamera } from "./guided-drive.ts";
 import { GuidedFormBack } from "./guided-form-back.tsx";
@@ -100,7 +101,7 @@ import type { ReviewSession } from "./review-data.ts";
 import { type Answer, type Answers, answerOf, baseAnswers, countAnswers } from "./review-state.ts";
 import { ReviewTop } from "./review-top.tsx";
 import { type Camera, homeCamera, SlideStill, type StillView } from "./slide-still.tsx";
-import { ThreadsTab } from "./threads-tab.tsx";
+import { ThreadsTab, useOpenThreadsWarning } from "./threads-tab.tsx";
 import { useDecisionSaves, withoutAnswers } from "./use-decision-saves.ts";
 import { useDisplayChoice, useShiftPresetKeys } from "./use-display-choice.ts";
 import { useOpinionDraft } from "./use-opinion-draft.ts";
@@ -156,6 +157,7 @@ function GuidedBody({
   const reopenReview = useReopenSlideReview();
   const [reopened, setReopened] = useState(false);
   const submitted = submittedAtOpen && !reopened;
+  const threadsWarning = useOpenThreadsWarning(session.taskId, session.slideId);
   const style = setup.style ? { ...session.style, kind: setup.style } : session.style;
   const decisions = useDecisionSaves(session, style);
   const extraLocks: DisplayLock[] = setup.confidenceLock
@@ -668,6 +670,14 @@ function GuidedBody({
           other: "# objects are still open.",
         })
       : undefined;
+  const openRegions = regions.filter((region) => !answer(region.object));
+  const blockers = openBlockers(openRegions, openCells.length, jump);
+  const unsureAreas = session.nodeStaging
+    ? unsureBlockers(unsureAreaIds(regionAreas), (target) => {
+        setSubmitDialogOpen(false);
+        jump(target);
+      })
+    : [];
   const questions = opinionQuestions(session, opinion, setup.dropAnswers);
   const lockedReason = behind
     ? "Submitted. Your review can be changed until sign-off."
@@ -790,6 +800,9 @@ function GuidedBody({
       <StageGuidedReadyCard
         session={session}
         counts={{ ...counts, added: session.added.length }}
+        blockers={blockers}
+        unsure={unsureAreas}
+        lockedReason={lockedReason}
         onOpenSubmit={lockedReason ? undefined : openSubmitDialog}
         submitted={submitted}
         sending={submitReview.isPending}
@@ -964,7 +977,9 @@ function GuidedBody({
         counts={counts}
         onWholeSlide={() => setWhole(true)}
         nothingToDecide={noResults}
-        submitReason={noResults ? "Nothing to decide on this slide" : submitReason}
+        submitReason={
+          noResults ? "Nothing to decide on this slide" : (lockedReason ?? submitReason)
+        }
         submitBusy={submitReview.isPending && !submitDialogOpen}
         onSubmit={openSubmitDialog}
       />
@@ -1175,6 +1190,8 @@ function GuidedBody({
         questions={questions}
         answers={opinion}
         onAnswerChange={changeOpinion}
+        unsure={unsureAreas}
+        warning={threadsWarning}
         busy={submitReview.isPending}
         failed={failed}
         onSubmit={submit}
