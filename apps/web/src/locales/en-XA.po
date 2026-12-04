@@ -634,6 +634,16 @@ msgstr ""
 msgid "{0} cells came back without a <0>geometry</0>"
 msgstr ""
 
+#. placeholder {0}: count(numbers.dropped)
+#: src/screens/jobs/job-window-screen.tsx
+msgid "{0} cells dropped because their centre lies outside it"
+msgstr ""
+
+#. placeholder {0}: count(numbers.kept)
+#: src/screens/jobs/job-window-screen.tsx
+msgid "{0} cells kept inside the area"
+msgstr ""
+
 #. placeholder {0}: openCells.length
 #: src/screens/viewer/full-viewer.tsx
 msgid "{0} cells marked agree"
@@ -642,6 +652,11 @@ msgstr ""
 #. placeholder {0}: zone.cells
 #: src/screens/new-task/reviewers-step.tsx
 msgid "{0} cells per slide on average"
+msgstr ""
+
+#. placeholder {0}: count(numbers.stored)
+#: src/screens/jobs/job-window-screen.tsx
+msgid "{0} cells stored in the result"
 msgstr ""
 
 #. placeholder {0}: number(totals.checked)
@@ -2194,6 +2209,15 @@ msgstr ""
 
 #: ../../packages/ui/src/components/jobs.tsx
 msgid "{running} running, {percent}%"
+msgstr ""
+
+#: src/screens/jobs/job-window-screen.tsx
+msgid "{seconds} GPU seconds"
+msgstr ""
+
+#. placeholder {0}: dollars(numbers.dollars)
+#: src/screens/jobs/job-window-screen.tsx
+msgid "{seconds} GPU seconds, {0}"
 msgstr ""
 
 #: src/gpu/gpu-wait-notice.tsx
@@ -11339,6 +11363,14 @@ msgstr ""
 msgid "No GPU answered Best in 90 seconds, Good outlined this view. Click again to ask Best again"
 msgstr ""
 
+#: src/screens/jobs/job-window-screen.tsx
+msgid "No GPU time counted yet"
+msgstr ""
+
+#: src/screens/jobs/job-window-screen.tsx
+msgid "No GPU time was recorded for this run, so its cost is not known"
+msgstr ""
+
 #. placeholder {0}: cell.object
 #: src/viewer/stage-objects-panel.tsx
 msgid "No image of cell {0}"
@@ -18805,6 +18837,10 @@ msgstr ""
 msgid "The source is not answering, so the slide cannot be copied now."
 msgstr ""
 
+#: src/screens/jobs/job-window-screen.tsx
+msgid "The stored count is lower than the kept count because a cell seen in two overlapping tiles is stored once."
+msgstr ""
+
 #: src/annotations/task-export.ts
 msgid "The stored version no longer matches its checksum, so it was not sent."
 msgstr ""
@@ -20755,6 +20791,10 @@ msgstr ""
 #: ../../packages/ui/src/components/display-panel.tsx
 #: src/screens/new-task/how-step.tsx
 msgid "What the layers show"
+msgstr ""
+
+#: src/screens/jobs/job-window-screen.tsx
+msgid "What the run kept and what it cost"
 msgstr ""
 
 #: src/screens/annotate-task/new-annotate-task.tsx

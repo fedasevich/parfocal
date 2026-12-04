@@ -34,6 +34,7 @@ import {
   isSettled,
   knownMinutes,
   pausedRuns,
+  runNumbers,
   runSummary,
   slidePercent,
   slideTone,
@@ -42,6 +43,7 @@ import {
   stepsDone,
   stepsOf,
 } from "./model.ts";
+import { dollars } from "./projected-estimate.ts";
 
 type JobWindowScreenProps = {
   projectId: string;
@@ -147,6 +149,37 @@ function JobWindowBody({
     });
   };
   const gpu = gpuText(runs);
+  const numbers = runNumbers(runs);
+  const count = (value: number) => value.toLocaleString("en-US");
+  const keptLines: string[] = [];
+  if (numbers?.kept != null) {
+    keptLines.push(t`${count(numbers.kept)} cells kept inside the area`);
+    if (numbers.dropped != null) {
+      keptLines.push(
+        t`${count(numbers.dropped)} cells dropped because their centre lies outside it`,
+      );
+    }
+    if (numbers.stored != null)
+      keptLines.push(t`${count(numbers.stored)} cells stored in the result`);
+  }
+  if (numbers !== null && numbers.seconds > 0) {
+    const seconds = numbers.seconds.toFixed(1);
+    keptLines.push(
+      numbers.dollars === null
+        ? t`${seconds} GPU seconds`
+        : t`${seconds} GPU seconds, ${dollars(numbers.dollars)}`,
+    );
+  } else if (numbers !== null) {
+    keptLines.push(
+      isSettled(summary)
+        ? t`No GPU time was recorded for this run, so its cost is not known`
+        : t`No GPU time counted yet`,
+    );
+  }
+  const keptSub =
+    numbers?.kept != null && numbers.stored != null && numbers.stored < numbers.kept
+      ? t`The stored count is lower than the kept count because a cell seen in two overlapping tiles is stored once.`
+      : undefined;
   const footer = isSettled(summary) ? (
     <>
       <span className="flex-1" />
@@ -217,6 +250,15 @@ function JobWindowBody({
               <Trans>Move it to the {parfocalGpu}</Trans>
             </Button>
           </div>
+        </Zone>
+      ) : null}
+      {numbers ? (
+        <Zone title={t`What the run kept and what it cost`} sub={keptSub}>
+          <ul className="m-0 list-none space-y-1 p-0 text-sm" data-testid="run-numbers">
+            {keptLines.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
         </Zone>
       ) : null}
       <JobSlideList>
