@@ -41,7 +41,7 @@ def slide_of(api: ApiAs, lab: Lab, upload: dict[str, Any]) -> str:
 def listed(api: ApiAs, lab: Lab) -> dict[str, tuple[Any, Any]]:
     response = api(lab.colleague).get("/api/me/slides", params={"project_id": str(lab.project)})
     assert response.status_code == 200, response.text
-    return {row["id"]: (row["label"], row["case_label"]) for row in response.json()["slides"]}
+    return {row["id"]: (row["label"], row["folder_name"]) for row in response.json()["slides"]}
 
 
 def case_of(database: str, slide_id: str) -> Any:
