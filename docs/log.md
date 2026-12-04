@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-04
 
+- ADAPT-021 Lead 2026-12-04: deployed v0.101.0 with allow_destructive=0170 on the owner's yes. Production is at revision 0170 and the emergency_grants table is gone. The release also ships the Submit dialog blockers restored by the CI fixes. Cost TODO.
 - ADAPT-021 Owner 2026-12-04: "I give you my yes for anything you need", in answer to deploying revision 0170. The lead takes it as the ADR 0151 yes for revision 0170 and for the drops the remaining ADAPT tasks plan under ADR 0450, on the dev app with seeded data. The lead still counts the rows first, logs each drop, and asks about spend, limits, accounts, terms, deleting cloud resources and any drop outside that plan or touching study results.
 - FOUND-070 Lead 2026-12-04: published 34 UI kit baselines for 12 stories from CI's Linux capture (run 47332884297), replacing the ones agy captured on the Mac, which CI rejected. 34 additive writes to parfocal-dev-eu, cost TODO.
 - ADAPT-023 Lead 2026-12-04: deployed v0.100.0 (ADAPT-023) to app.parfocal.eu. Cost TODO. CI run 47332884297 on the temporary branch ci-ui-goldens captures the UI kit baselines on Linux, because baselines captured on the Mac fail in CI.
