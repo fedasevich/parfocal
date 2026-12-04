@@ -5,7 +5,7 @@
 - Deciders: Yurii Fedas
 - Backlog: SEC-004, CASES-001, CASES-013, SEC-007
 
-> Unused for patient identifiers since [ADR 0450](0450-cases-become-plain-folders-and-everything-clinical-is-removed.md) (cases become plain folders and everything clinical is removed) and ADAPT-019 (patients and the clinical note are removed from the API). The workspace index key and `blind` helper remain in `parfocal_api.identifiers` for de-identified copy pseudonyms.
+> Unused for patient identifiers since [ADR 0450](0450-cases-become-plain-folders-and-everything-clinical-is-removed.md) (cases become plain folders and everything clinical is removed) and ADAPT-019 (patients and the clinical note are removed from the API), and unused for copy pseudonyms since ADAPT-022 (the privacy mode is removed). The workspace index key and `blind` helper remain in `parfocal_api.identifiers`.
 
 ## Context
 
