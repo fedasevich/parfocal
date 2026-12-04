@@ -240,7 +240,10 @@ test("a slide with a tumor map but no tumor areas blocks the run and offers a dr
   await page.goto(`/projects/${p07}/run-model?scene=pick`);
   const dialog = runModel(page);
   await dialog.getByRole("combobox").click();
-  await page.getByRole("option", { name: /^A1 · H&E/ }).click();
+  await page
+    .getByRole("option", { name: /^A1 · H&E/ })
+    .first()
+    .click();
   await expect(dialog).toContainText("its tumor map flags none");
   await expect(dialog).toContainText("Draw an area on the slide");
   await expect(dialog.getByText("its tumor map flags none")).toHaveCount(1);

@@ -2,6 +2,30 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.106.0 (2026-12-04)
+
+### Features
+
+- ADAPT-030: My work, Home, search and notifications name the folder
+- ADAPT-029: Neighbours and review objects answer folder_name
+- ADAPT-029: The slides popover and top bar components name the folder
+- ADAPT-029: The viewer, slides popover and compare name the folder
+
+### Docs
+
+- ADAPT-026: Log the v0.105.0 deploy
+- ADAPT-029: Log after merge
+- ADAPT-029: Note a local only compare menu failure
+- ADAPT-030: Log after merge
+
+### Tests
+
+- ADAPT-029: Unit tests and browser specs follow folders and renamed test IDs
+
+### Other
+
+- ADAPT-030: Merge main with the viewer folder names
+
 ## v0.105.0 (2026-12-04)
 
 ### Features
