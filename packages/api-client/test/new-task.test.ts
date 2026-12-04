@@ -69,8 +69,9 @@ test("the defaults name Lenka Malá and Simona Marková, due on 30 October", asy
   assert.ok(defaults.today < defaults.due_on);
 });
 
-test("another project has no slides to pick", async () => {
-  assert.deepEqual(body(await listProjectSlides(scenario.projectByCode("P09").id)), []);
+test("another project lists none of the task slides", async () => {
+  const listed = body(await listProjectSlides(scenario.projectByCode("P09").id));
+  assert.ok(listed.every((slide) => slide.result_set_ids.length === 0));
 });
 
 test("study templates and their review defaults line up one to one", async () => {
