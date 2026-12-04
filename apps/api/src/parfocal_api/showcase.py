@@ -52,7 +52,7 @@ from parfocal_api.showcase_demo import (
     decide_all,
     order_now,
 )
-from parfocal_api.showcase_folder import CASE_FILES, agent_principals, seed_showcase_case
+from parfocal_api.showcase_folder import FOLDER_FILES, agent_principals, seed_showcase_folder
 from parfocal_api.showcase_results import REGIONS_MODEL, gallery_label, model_regions
 from parfocal_api.showcase_reviews import (
     DRAWN_TASK,
@@ -222,8 +222,8 @@ CELL_TOUR = "Cell typing tour"
 HALF_DONE = "Half done review"
 SUBMITTED = "Submitted review"
 ANNOTATE_DEMO = "Tumour outline practice"
-QUEUE_SLIDES = ("Case queue 1", "Case queue 2")
-DRAWN_SLIDE = "Case drawn outlines"
+QUEUE_SLIDES = ("Slide queue 1", "Slide queue 2")
+DRAWN_SLIDE = "Slide drawn outlines"
 DEMO_TASKS = (role_seeds.GALLERY_TOUR, CELL_TOUR, HALF_DONE, SUBMITTED, ANNOTATE_DEMO)
 CELLS_CHECKED = 12
 OWNER_SUBJECT = f"{PLACEHOLDER_PREFIX}owner"
@@ -455,7 +455,7 @@ async def seed_states(
     for index, state in enumerate(STATE_SLIDES):
         taken = pool.next()
         slide = await add_slide(
-            connection, seeded, project_id, f"Case {state}", sample_facts(taken.stored)
+            connection, seeded, project_id, f"Slide {state}", sample_facts(taken.stored)
         )
         named[state] = slide.id
         files[state] = taken.file
@@ -636,7 +636,7 @@ async def seed_styles(
     for style in DecisionStyle:
         taken = pool.next()
         slide = await add_slide(
-            connection, seeded, project_id, f"Case {style} style", sample_facts(taken.stored)
+            connection, seeded, project_id, f"Slide {style} style", sample_facts(taken.stored)
         )
         set_id = await ready_set(connection, principal, slide, taken.file, "regions.parfocal.json")
         task_id = await review_task(
@@ -661,7 +661,7 @@ async def seed_styles(
                 [DecisionReason.BOUNDARY_OFF],
             )
     slide = await add_slide(
-        connection, seeded, project_id, "Case annotate", sample_facts(pool.next().stored)
+        connection, seeded, project_id, "Slide annotate", sample_facts(pool.next().stored)
     )
     await review_task(
         connection,
@@ -989,16 +989,23 @@ async def seed(
             await role_seeds.seat_roles(engine, tenant_ids, role_emails)
             if owners:
                 await pseudonymise_example_actors(engine, owners.values(), agent_emails)
-            case_facts = {
+            folder_facts = {
                 slide.file: gallery_facts(
                     slide, facts, await stored_facts(store, fixture_folder(slide.file))
                 )
                 for slide in FORMAT_GALLERY
-                if slide.file in CASE_FILES
+                if slide.file in FOLDER_FILES
             }
         links = await side_by_side(
             seed_example(
-                engine, tenant_id, owner, results, workspace, agent_emails, case_facts, role_emails
+                engine,
+                tenant_id,
+                owner,
+                results,
+                workspace,
+                agent_emails,
+                folder_facts,
+                role_emails,
             )
             for tenant_id, workspace in zip(tenant_ids, WORKSPACES, strict=True)
             if (owner := owners.get(tenant_id)) is not None
@@ -1125,7 +1132,7 @@ async def seed_example(
     results: ResultStore,
     workspace: Workspace,
     agent_emails: Sequence[str],
-    case_facts: Mapping[str, Mapping[str, Any]] | None,
+    folder_facts: Mapping[str, Mapping[str, Any]] | None,
     role_emails: Sequence[role_seeds.RoleEmail] = (),
 ) -> str | None:
     seeded = Seeded(tenant_id, await people_of(engine, tenant_id), owner_id)
@@ -1155,12 +1162,12 @@ async def seed_example(
             await role_seeds.seed_role_work(
                 connection, creator, results, workspace.gallery, seats_by_role
             )
-        with Timed(f"{workspace.slug} showcase case"):
+        with Timed(f"{workspace.slug} showcase folder"):
             made = (
                 None
-                if case_facts is None
-                else await seed_showcase_case(
-                    connection, creator, owner, results, workspace.study, case_facts, seats
+                if folder_facts is None
+                else await seed_showcase_folder(
+                    connection, creator, owner, results, workspace.study, folder_facts, seats
                 )
             )
     if made is None:

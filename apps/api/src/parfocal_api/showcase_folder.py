@@ -44,17 +44,17 @@ from parfocal_common.ingest import job_input
 from parfocal_common.jobs import JobStatus, jobs
 from parfocal_common.result_store import ResultStore
 
-SHOWCASE_CASE = "Showcase case"
-DRAFT_CASE = "Showcase draft report"
-SHOWCASE_TASK = "Showcase case review"
+SHOWCASE_FOLDER = "Batch 1"
+SECOND_FOLDER = "Batch 2"
+SHOWCASE_TASK = "Batch 1 review"
 MOVED_FILES = ("CMU-1-Small-Region.svs", "CMU-1.ndpi")
 UPLOADED_FILE = "Philips-4.tiff"
-CASE_FILES = (*MOVED_FILES, UPLOADED_FILE)
-MOVE_REASON = "Seeded into the showcase case"
+FOLDER_FILES = (*MOVED_FILES, UPLOADED_FILE)
+MOVE_REASON = "Seeded into Batch 1"
 THREAD_TITLE = "Margin on the first block"
 THREAD_BODY = "Is the tumour border here clear enough to measure?"
 THREAD_REPLY = "Yes, measure from the inked edge."
-AGENT_UPLOAD_CASE = DRAFT_CASE
+AGENT_UPLOAD_FOLDER = SECOND_FOLDER
 BROKEN_SLIDE = "Missing file.svs"
 BROKEN_FROM = "CMU-1-Small-Region.svs"
 MISSING_FILE_FACTS = ("original_key", "file_bytes", "sha256")
@@ -64,8 +64,8 @@ SEED_MAX_BYTES = 50 * 1024 * 1024 * 1024
 
 @dataclass(frozen=True)
 class SeededFolder:
-    case_id: uuid.UUID
-    draft_case_id: uuid.UUID
+    folder_id: uuid.UUID
+    second_folder_id: uuid.UUID
     task_id: uuid.UUID
     thread_id: uuid.UUID
     upload_id: uuid.UUID
@@ -120,7 +120,7 @@ async def study_project(
     )
 
 
-async def case_named(
+async def folder_named(
     connection: AsyncConnection, project_id: uuid.UUID, label: str
 ) -> uuid.UUID | None:
     return await connection.scalar(
@@ -128,14 +128,14 @@ async def case_named(
     )
 
 
-async def new_case(
+async def new_folder(
     connection: AsyncConnection, creator: MemberPrincipal, project_id: uuid.UUID, label: str
 ) -> uuid.UUID:
     made = await create_folder(project_id, FolderDraft(name=label), creator, connection)
     return made.id
 
 
-async def add_case_slide(
+async def add_folder_slide(
     connection: AsyncConnection,
     creator: MemberPrincipal,
     project_id: uuid.UUID,
@@ -156,7 +156,7 @@ async def upload_into(
     connection: AsyncConnection,
     creator: MemberPrincipal,
     project_id: uuid.UUID,
-    case_id: uuid.UUID,
+    folder_id: uuid.UUID,
     file: str,
     facts: Mapping[str, Any],
 ) -> tuple[uuid.UUID, uuid.UUID]:
@@ -164,7 +164,7 @@ async def upload_into(
         UploadDraft(
             filename=file,
             metadata=UploadMetadata(
-                project_id=project_id, folder_id=case_id, size=int(facts["file_bytes"])
+                project_id=project_id, folder_id=folder_id, size=int(facts["file_bytes"])
             ),
         ),
         creator,
@@ -196,13 +196,13 @@ async def upload_into(
         .where(uploads.c.id == created.upload_id)
         .values(status=UploadStatus.COMPLETED, closed_at=func.now(), job_id=ingested)
     )
-    slide_id = await add_case_slide(
+    slide_id = await add_folder_slide(
         connection,
         creator,
         project_id,
         file,
         facts,
-        folder_id=case_id,
+        folder_id=folder_id,
         upload_id=created.upload_id,
     )
     return created.upload_id, slide_id
@@ -218,7 +218,7 @@ async def seat_owner(
     )
 
 
-async def case_task(
+async def folder_task(
     connection: AsyncConnection,
     creator: MemberPrincipal,
     results: ResultStore,
@@ -301,22 +301,22 @@ async def audit_extras(
     creator: MemberPrincipal,
     agents: Sequence[MemberPrincipal],
     project_id: uuid.UUID,
-    upload_case_id: uuid.UUID,
+    upload_folder_id: uuid.UUID,
     facts: Mapping[str, Mapping[str, Any]],
 ) -> tuple[uuid.UUID, tuple[uuid.UUID, ...]]:
-    broken = await add_case_slide(
+    broken = await add_folder_slide(
         connection, creator, project_id, BROKEN_SLIDE, missing_file(facts[BROKEN_FROM])
     )
     uploaded: list[uuid.UUID] = []
     for agent in agents[:1]:
         upload_id, _ = await upload_into(
-            connection, agent, project_id, upload_case_id, UPLOADED_FILE, facts[UPLOADED_FILE]
+            connection, agent, project_id, upload_folder_id, UPLOADED_FILE, facts[UPLOADED_FILE]
         )
         uploaded.append(upload_id)
     return broken, tuple(uploaded)
 
 
-async def seed_showcase_case(
+async def seed_showcase_folder(
     connection: AsyncConnection,
     creator: MemberPrincipal,
     owner: MemberPrincipal,
@@ -326,17 +326,20 @@ async def seed_showcase_case(
     agents: Sequence[MemberPrincipal],
 ) -> SeededFolder | None:
     project_id = await study_project(connection, creator.tenant_id, study)
-    if project_id is None or await case_named(connection, project_id, SHOWCASE_CASE) is not None:
+    if (
+        project_id is None
+        or await folder_named(connection, project_id, SHOWCASE_FOLDER) is not None
+    ):
         return None
     await seat_owner(connection, creator.tenant_id, project_id, owner.user_id)
-    case_id = await new_case(connection, creator, project_id, SHOWCASE_CASE)
-    draft_case_id = await new_case(connection, creator, project_id, DRAFT_CASE)
+    folder_id = await new_folder(connection, creator, project_id, SHOWCASE_FOLDER)
+    second_folder_id = await new_folder(connection, creator, project_id, SECOND_FOLDER)
     slide_ids: list[uuid.UUID] = []
     for file in MOVED_FILES:
-        slide_id = await add_case_slide(connection, creator, project_id, file, facts[file])
+        slide_id = await add_folder_slide(connection, creator, project_id, file, facts[file])
         await move_slide(
             slide_id,
-            SlideMove(folder_id=case_id, reason=MOVE_REASON),
+            SlideMove(folder_id=folder_id, reason=MOVE_REASON),
             seed_http(),
             BackgroundTasks(),
             creator,
@@ -344,13 +347,13 @@ async def seed_showcase_case(
         )
         slide_ids.append(slide_id)
     upload_id, uploaded = await upload_into(
-        connection, creator, project_id, case_id, UPLOADED_FILE, facts[UPLOADED_FILE]
+        connection, creator, project_id, folder_id, UPLOADED_FILE, facts[UPLOADED_FILE]
     )
     slide_ids.append(uploaded)
     demo = DemoSets({}, {})
     for slide_id in slide_ids:
         await add_demo_sets(connection, creator, results, slide_id, demo)
-    task_id = await case_task(
+    task_id = await folder_task(
         connection,
         creator,
         results,
@@ -363,11 +366,11 @@ async def seed_showcase_case(
     thread_id = await comment_thread(connection, owner, creator, task_id, first, results)
     link = await create_report_link(task_id, seed_http(), creator, connection)
     broken, agent_uploads = await audit_extras(
-        connection, creator, agents, project_id, draft_case_id, facts
+        connection, creator, agents, project_id, second_folder_id, facts
     )
     seeded = SeededFolder(
-        case_id,
-        draft_case_id,
+        folder_id,
+        second_folder_id,
         task_id,
         thread_id,
         upload_id,
