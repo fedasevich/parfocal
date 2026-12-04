@@ -99,24 +99,26 @@ function UploadRow({ entry, onChoose }: { entry: UploadEntry; onChoose: () => vo
   );
 }
 
-export function CaseUploadDrawer({
+export function FolderUploadDrawer({
   project,
-  caseId,
+  folderId,
   onClose,
 }: {
   project: Project;
-  caseId: string | null;
+  folderId: string | null;
   onClose: () => void;
 }) {
   const { t } = useLingui();
 
   const { engine, entries } = useUploads();
   const picker = useRef<HTMLInputElement>(null);
-  const mine = entries.filter((entry) => entry.projectId === project.id && entry.caseId === caseId);
+  const mine = entries.filter(
+    (entry) => entry.projectId === project.id && entry.folderId === folderId,
+  );
 
   const take = (files: File[]) => {
     if (files.length === 0) return;
-    void engine.addFiles(files, { projectId: project.id, caseId });
+    void engine.addFiles(files, { projectId: project.id, folderId });
   };
 
   return (

@@ -2,7 +2,7 @@ export type UploadStatus = "uploading" | "paused" | "retrying" | "failed" | "don
 
 export type FileIdentity = {
   projectId: string;
-  caseId: string | null;
+  folderId: string | null;
   slideId?: string;
   result?: true;
   name: string;
@@ -12,7 +12,7 @@ export type FileIdentity = {
 
 export type UploadMeta = {
   project_id: string;
-  case_id?: string;
+  folder_id?: string;
   size: number;
   last_modified: number;
   kind?: "result";
@@ -22,7 +22,7 @@ export type UploadMeta = {
 export function uploadMetaOf(identity: FileIdentity): UploadMeta {
   return {
     project_id: identity.projectId,
-    ...(identity.caseId === null ? {} : { case_id: identity.caseId }),
+    ...(identity.folderId === null ? {} : { folder_id: identity.folderId }),
     ...(identity.slideId === undefined && identity.result === undefined
       ? {}
       : { kind: "result" as const }),
@@ -57,7 +57,7 @@ export function sameFile(a: FileIdentity, b: FileIdentity): boolean {
 export function identityOf(entry: UploadEntry): FileIdentity {
   return {
     projectId: entry.projectId,
-    caseId: entry.caseId,
+    folderId: entry.folderId,
     name: entry.name,
     size: entry.size,
     lastModified: entry.lastModified,
@@ -139,23 +139,38 @@ export function encodeHints(entries: readonly UploadEntry[]): string {
   return JSON.stringify(entries.filter(isUnfinished).map(identityOf));
 }
 
-function isIdentity(value: unknown): value is FileIdentity {
-  if (typeof value !== "object" || value === null) return false;
+function readIdentity(value: unknown): FileIdentity | null {
+  if (typeof value !== "object" || value === null) return null;
   const candidate = value as Record<string, unknown>;
-  return (
-    typeof candidate["projectId"] === "string" &&
-    (candidate["caseId"] === null || typeof candidate["caseId"] === "string") &&
-    typeof candidate["name"] === "string" &&
-    typeof candidate["size"] === "number" &&
-    typeof candidate["lastModified"] === "number"
-  );
+  const old = candidate["caseId"];
+  if (typeof old === "string") return null;
+  const folderId = "folderId" in candidate ? candidate["folderId"] : null;
+  if (folderId !== null && typeof folderId !== "string") return null;
+  if (
+    typeof candidate["projectId"] !== "string" ||
+    typeof candidate["name"] !== "string" ||
+    typeof candidate["size"] !== "number" ||
+    typeof candidate["lastModified"] !== "number"
+  )
+    return null;
+  return {
+    projectId: candidate["projectId"],
+    folderId,
+    name: candidate["name"],
+    size: candidate["size"],
+    lastModified: candidate["lastModified"],
+  };
 }
 
 export function decodeHints(text: string | null): FileIdentity[] {
   if (text === null) return [];
   try {
     const parsed: unknown = JSON.parse(text);
-    return Array.isArray(parsed) ? parsed.filter(isIdentity) : [];
+    if (!Array.isArray(parsed)) return [];
+    return parsed.flatMap((item) => {
+      const identity = readIdentity(item);
+      return identity === null ? [] : [identity];
+    });
   } catch {
     return [];
   }

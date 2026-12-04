@@ -1,9 +1,9 @@
 import { HttpResponse, http, type RequestHandler } from "msw";
 import {
-  CaseRule,
-  CasesFrom,
   Certainty,
   FileKind,
+  FolderRule,
+  FoldersFrom,
   type HeatmapFacts,
   type ImportCheck,
   IngestStatus,
@@ -106,26 +106,41 @@ const pairOf = (
   return named === null ? { slide: null, rule: null } : { slide: named, rule: Rule["file-name"] };
 };
 
-const commonRoot = (paths: string[]) => {
-  const first = paths[0]?.split("/")[0];
-  if (first === undefined || first === "") return "";
-  return paths.every((path) => path.includes("/") && path.split("/")[0] === first) ? first : "";
+const foldersOf = (path: string) => {
+  const dir = dirOf(path);
+  return dir === "" ? [] : dir.split("/");
+};
+
+const sharedFolders = (paths: string[]) => {
+  const first = paths[0];
+  if (first === undefined) return [];
+  const shared = foldersOf(first);
+  for (const path of paths.slice(1)) {
+    const folders = foldersOf(path);
+    let length = 0;
+    while (length < Math.min(shared.length, folders.length) && shared[length] === folders[length]) {
+      length += 1;
+    }
+    shared.length = length;
+  }
+  return shared;
 };
 
 const sortFiles = (request: SortingRequest): Sorting => {
   const kinds = new Map(request.files.map((file) => [file.path, kindOf(file.path, file.kind)]));
   const paths = request.files.map((file) => file.path);
   const slidePaths = paths.filter((path) => kinds.get(path) === FileKind.slide);
-  const root = commonRoot(paths);
-  const deeper = slidePaths.some((path) => dirOf(path) !== "" && dirOf(path) !== root);
+  const root = sharedFolders(paths);
+  const flat =
+    root.length > 0 && slidePaths.every((path) => foldersOf(path).length === root.length);
+  const above = flat ? root.length - 1 : root.length;
   const labelOf = (path: string): string | null => {
     const decision = request.slide_decisions?.find((item) => item.path === path);
-    if (decision?.loose) return null;
-    if (decision?.case) return decision.case;
-    if (request.cases === CasesFrom.loose) return null;
+    if (decision?.in_project) return null;
+    if (decision?.folder_name) return decision.folder_name;
+    if (request.folders === FoldersFrom.none) return null;
     const dir = dirOf(path);
-    if (dir === "" || (dir === root && deeper)) return null;
-    return nameOf(dir);
+    return foldersOf(path).length > above ? nameOf(dir) : null;
   };
   const project = projects.find((candidate) => candidate.id === request.project_id);
   const slides: SortedSlide[] = slidePaths.map((path) => {
@@ -142,10 +157,10 @@ const sortFiles = (request: SortingRequest): Sorting => {
       outcome: skipped
         ? SlideOutcome["left-out"]
         : label === null
-          ? SlideOutcome.loose
-          : SlideOutcome["in-case"],
-      case: label === null ? null : { label, case_id: known?.id ?? null },
-      rule: label === null ? null : CaseRule.folder,
+          ? SlideOutcome["in-project"]
+          : SlideOutcome["in-folder"],
+      folder: label === null ? null : { name: label, folder_id: known?.id ?? null },
+      rule: label === null ? null : FolderRule.folder,
       duplicate_of: copy ? uuid(5, 1) : null,
     };
   });
@@ -178,7 +193,7 @@ const sortFiles = (request: SortingRequest): Sorting => {
   const room = full
     ? { used_bytes: 3_800_000_000, needed_bytes: needed, allowance_bytes: 3_800_000_000 }
     : { used_bytes: 0, needed_bytes: needed, allowance_bytes: null };
-  return { slides, results, others, new_cases: [], room };
+  return { slides, results, others, new_folders: [], room };
 };
 
 const apply = (request: SortingRequest): Sorting => {
@@ -187,8 +202,8 @@ const apply = (request: SortingRequest): Sorting => {
   if (project === undefined) return sorting;
   const fresh: string[] = [];
   for (const slide of sorting.slides) {
-    if (slide.case === null) continue;
-    const label = slide.case.label;
+    if (slide.folder === null) continue;
+    const label = slide.folder.name;
     let item = folders.find(
       (candidate) => candidate.label === label && candidate.project === project.code,
     );
@@ -204,15 +219,15 @@ const apply = (request: SortingRequest): Sorting => {
       project.counts.folders += 1;
       fresh.push(label);
     }
-    slide.case = { label, case_id: item.id };
+    slide.folder = { name: label, folder_id: item.id };
   }
-  return { ...sorting, new_cases: fresh };
+  return { ...sorting, new_folders: fresh };
 };
 
 const stateOf = (uploadId: string, choice: SlideChoice): UploadState => ({
   upload_id: uploadId,
   project_id: projects[0]?.id ?? "",
-  case_id: null,
+  folder_id: null,
   kind: UploadKind.result,
   status: IngestStatus.uploading,
   upload_status: UploadStatus.open,

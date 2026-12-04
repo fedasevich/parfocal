@@ -11,11 +11,11 @@ import {
 
 const batch = toUploadBatch(scenario.projectByCode("P07").id);
 
-test("dropped files group by case and leave the heatmap without a slide", () => {
+test("dropped files group by folder and leave the heatmap without a slide", () => {
   const model = createUploadModel(batch, freshState());
   assert.equal(model.slides.length, 6);
-  assert.equal(model.inCase.length, 2);
-  assert.equal(model.loose.length, 4);
+  assert.equal(model.inFolder.length, 2);
+  assert.equal(model.inProject.length, 4);
   assert.deepEqual(model.unmatched, [2]);
   assert.equal(model.matched, 3);
   assert.equal(model.sizeGb.toFixed(1), "11.4");

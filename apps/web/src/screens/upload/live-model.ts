@@ -15,7 +15,7 @@ export type LiveState = {
   left: Record<string, true>;
   duplicate: Record<string, "skip" | "keep">;
   pair: PairMode;
-  cases: "names" | "loose";
+  folders: "names" | "none";
   ruleOpen: boolean;
   shapeOpen: boolean;
   maxStep: number;
@@ -27,7 +27,7 @@ export const freshLiveState = (): LiveState => ({
   left: {},
   duplicate: {},
   pair: "auto",
-  cases: "names",
+  folders: "names",
   ruleOpen: false,
   shapeOpen: false,
   maxStep: 0,
@@ -45,8 +45,8 @@ export function createLiveModel<T extends DropRecord>(items: readonly T[], state
   const kept = items.filter((item) => !state.removed[item.path]);
   const sorted = sortDrop(kept);
   const slides = sorted.slides;
-  const caseOf = (index: number) =>
-    state.cases === "loose" ? null : (sorted.caseOf[index] ?? null);
+  const folderOf = (index: number) =>
+    state.folders === "none" ? null : (sorted.folderOf[index] ?? null);
   const results: LiveResult<T>[] = sorted.results.map((item) => {
     const target = state.placed[item.path];
     const pickedIndex =
@@ -60,16 +60,16 @@ export function createLiveModel<T extends DropRecord>(items: readonly T[], state
   const unplaced = results.filter((result) => result.slide === null && !result.left);
   const leftOut = results.filter((result) => result.slide === null && result.left);
   const resultsOf = (slide: number) => results.filter((result) => result.slide === slide);
-  const labels: (string | null)[] = [];
+  const names: (string | null)[] = [];
   slides.forEach((_, index) => {
-    const label = caseOf(index);
-    if (!labels.includes(label)) labels.push(label);
+    const name = folderOf(index);
+    if (!names.includes(name)) names.push(name);
   });
-  const groups = labels
+  const groups = names
     .toSorted((a, b) => (a === null ? 1 : b === null ? -1 : 0))
-    .map((label) => ({
-      label,
-      slides: slides.map((_, index) => index).filter((index) => caseOf(index) === label),
+    .map((name) => ({
+      name,
+      slides: slides.map((_, index) => index).filter((index) => folderOf(index) === name),
     }));
   const empty = [...slides, ...results.map((result) => result.item)].filter(
     (item) => item.size === 0,
@@ -93,8 +93,8 @@ export function createLiveModel<T extends DropRecord>(items: readonly T[], state
     return slide !== undefined && !slideIsOut(slide);
   });
   const matched = results.filter((result) => result.slide !== null).length;
-  const caseCount = groups.filter((group) => group.label !== null).length;
-  const looseCount = groups.find((group) => group.label === null)?.slides.length ?? 0;
+  const folderCount = groups.filter((group) => group.name !== null).length;
+  const projectCount = groups.find((group) => group.name === null)?.slides.length ?? 0;
   return {
     slides,
     results,
@@ -106,7 +106,7 @@ export function createLiveModel<T extends DropRecord>(items: readonly T[], state
         ),
     ),
     groups,
-    caseOf,
+    folderOf,
     resultsOf,
     unplaced,
     leftOut,
@@ -114,8 +114,8 @@ export function createLiveModel<T extends DropRecord>(items: readonly T[], state
     uploadSlides,
     uploadResults,
     matched,
-    caseCount,
-    looseCount,
+    folderCount,
+    projectCount,
     bytes: totalBytes(uploadSlides) + totalBytes(uploadResults.map((result) => result.item)),
     fileCount: uploadSlides.length + uploadResults.length,
     mrxsWaiting,

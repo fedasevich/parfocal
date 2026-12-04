@@ -153,7 +153,7 @@ export function AddResultSet({
       : entries.find((candidate) =>
           sameFile(candidate, {
             projectId,
-            caseId: null,
+            folderId: null,
             name: sent.file.name,
             size: sent.file.size,
             lastModified: sent.file.lastModified,
@@ -225,7 +225,7 @@ export function AddResultSet({
           })
         : picked.file;
     setSent({ file, uploadId: null });
-    await engine.addFiles([file], { projectId, caseId: null, slideId }, (uploadId) =>
+    await engine.addFiles([file], { projectId, folderId: null, slideId }, (uploadId) =>
       setSent({ file, uploadId }),
     );
   };

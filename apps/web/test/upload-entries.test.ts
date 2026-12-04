@@ -18,14 +18,14 @@ import {
 
 const identity: FileIdentity = {
   projectId: "p1",
-  caseId: "c1",
+  folderId: "f1",
   name: "slide-1g.bin",
   size: 1_073_741_824,
   lastModified: 1_700_000_000_000,
 };
 
 test("a file is the same file when project, name, size and modified time match", () => {
-  assert.ok(sameFile(identity, { ...identity, caseId: null }));
+  assert.ok(sameFile(identity, { ...identity, folderId: null }));
   assert.ok(!sameFile(identity, { ...identity, lastModified: 1 }));
   assert.ok(!sameFile(identity, { ...identity, projectId: "p2" }));
 });
@@ -75,11 +75,26 @@ test("broken hints are ignored", () => {
   assert.deepEqual(decodeHints('[{"name":1}]'), []);
 });
 
+test("hints stored with a case ID are dropped and older project level hints are kept", () => {
+  const stored = JSON.stringify([
+    { projectId: "p1", caseId: "c1", name: "a.svs", size: 1, lastModified: 2 },
+    { projectId: "p1", caseId: null, name: "b.svs", size: 1, lastModified: 2 },
+    { projectId: "p1", folderId: "f1", name: "c.svs", size: 1, lastModified: 2 },
+  ]);
+  assert.deepEqual(
+    decodeHints(stored).map((hint) => [hint.name, hint.folderId]),
+    [
+      ["b.svs", null],
+      ["c.svs", "f1"],
+    ],
+  );
+});
+
 test("a result file is sent as a result with or without its slide", () => {
   assert.equal(uploadMetaOf(identity).kind, undefined);
   assert.deepEqual(uploadMetaOf({ ...identity, result: true }), {
     project_id: "p1",
-    case_id: "c1",
+    folder_id: "f1",
     kind: "result",
     size: 1_073_741_824,
     last_modified: 1_700_000_000_000,

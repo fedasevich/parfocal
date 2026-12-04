@@ -20,9 +20,9 @@ const input: PlaceInput = {
     { item: record("B/x.png"), slide: 1, picked: true, left: false },
     { item: record("B/gone.png"), slide: null, picked: false, left: true },
   ],
-  caseLabels: ["S1", null],
+  folderNames: ["S1", null],
   pair: "auto",
-  cases: "names",
+  folders: "names",
   duplicates: {},
   heldBack: [],
 };
@@ -31,12 +31,12 @@ const agreeing: Sorting = {
   slides: [
     {
       path: "B/S1/A1.svs",
-      outcome: "in-case",
-      case: { label: "S1", case_id: null },
+      outcome: "in-folder",
+      folder: { name: "S1", folder_id: null },
       rule: "folder",
       duplicate_of: null,
     },
-    { path: "B/loose.tif", outcome: "loose", case: null, rule: null, duplicate_of: null },
+    { path: "B/loose.tif", outcome: "in-project", folder: null, rule: null, duplicate_of: null },
   ],
   results: [
     {
@@ -57,7 +57,7 @@ const agreeing: Sorting = {
     },
   ],
   others: [],
-  new_cases: [],
+  new_folders: [],
   room: { used_bytes: 0, needed_bytes: 20, allowance_bytes: null },
 };
 
@@ -85,11 +85,11 @@ test("the sorting request lists slides and kept results, a pick as a decision, a
   assert.deepEqual(request.slide_decisions, []);
 });
 
-test("the final request carries the browser's case for every slide", () => {
+test("the final request carries the browser's folder for every slide", () => {
   const request = sortingRequestOf(input, true);
   assert.deepEqual(request.slide_decisions, [
-    { path: "B/S1/A1.svs", case: "S1" },
-    { path: "B/loose.tif", loose: true },
+    { path: "B/S1/A1.svs", folder_name: "S1" },
+    { path: "B/loose.tif", in_project: true },
   ]);
 });
 
@@ -97,13 +97,13 @@ test("no difference when the server agrees", () => {
   assert.deepEqual(compareSorting(input, agreeing), []);
 });
 
-test("a case or pairing the server sees differently is listed", () => {
+test("a folder or pairing the server sees differently is listed", () => {
   const [first, second] = agreeing.slides;
   const [pairing, picked] = agreeing.results;
   assert.ok(first && second && pairing && picked);
   const server: Sorting = {
     ...agreeing,
-    slides: [{ ...first, case: { label: "S2", case_id: null } }, second],
+    slides: [{ ...first, folder: { name: "S2", folder_id: null } }, second],
     results: [{ ...pairing, outcome: "unmatched", slide: null }, picked],
   };
   const found = compareSorting(input, server);
@@ -111,7 +111,7 @@ test("a case or pairing the server sees differently is listed", () => {
     found.map((item) => item.path),
     ["B/S1/A1.svs", "B/S1/A1.geojson"],
   );
-  assert.equal(found[0]?.server, "Case S2");
+  assert.equal(found[0]?.server, "Folder S2");
   assert.equal(found[1]?.server, "No slide");
 });
 
@@ -133,23 +133,23 @@ test("a duplicate is listed from the server, and the choice goes out as a keep d
   assert.deepEqual(
     sortingRequestOf({ ...input, duplicates: { "B/S1/A1.svs": "skip" } }, true)
       .slide_decisions?.[0],
-    { path: "B/S1/A1.svs", case: "S1", keep: false },
+    { path: "B/S1/A1.svs", folder_name: "S1", keep: false },
   );
 });
 
-test("duplicates are looked up in the case the browser puts each slide in", async (context) => {
+test("duplicates are looked up in the folder the browser puts each slide in", async (context) => {
   const [first, second] = agreeing.slides;
   assert.ok(first && second);
-  const loose = { ...first, outcome: "loose" as const, case: null, rule: null };
+  const inProject = { ...first, outcome: "in-project" as const, folder: null, rule: null };
   context.mock.method(globalThis, "fetch", (_url: string, init: { body: string }) => {
-    const sent = JSON.parse(init.body) as { slide_decisions: { case?: string }[] };
-    const placed = sent.slide_decisions.some((decision) => decision.case === "S1");
-    const slides = placed ? [{ ...first, duplicate_of: "slide-1" }, second] : [loose, second];
+    const sent = JSON.parse(init.body) as { slide_decisions: { folder_name?: string }[] };
+    const placed = sent.slide_decisions.some((decision) => decision.folder_name === "S1");
+    const slides = placed ? [{ ...first, duplicate_of: "slide-1" }, second] : [inProject, second];
     return Promise.resolve(Response.json({ ...agreeing, slides }));
   });
   const found = await checkSorting(input);
   assert.deepEqual(found.duplicates, [{ path: "B/S1/A1.svs", of: "slide-1" }]);
   assert.deepEqual(found.differences, [
-    { path: "B/S1/A1.svs", browser: "Case S1", server: "Loose, no case" },
+    { path: "B/S1/A1.svs", browser: "Folder S1", server: "In the project" },
   ]);
 });

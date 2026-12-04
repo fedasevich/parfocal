@@ -13,34 +13,33 @@ File names and folder names can hold patient data. Never paste the command's out
 
 ## Prepare the folder
 
-The command takes cases from names, with the same rules as a browser drop (`parfocal_common.sorting`).
+The command takes folders from folder names, with the same rule as a browser drop (`parfocal_common.sorting`).
 
-- A folder below the top folder names the case of every slide in it, so one folder per case, named with the case number, is the safest layout.
-- Otherwise a slide's file name names its case when its first part, before `_` or a space, looks like a case number: 1 to 8 letters, up to 4 digits, a dash and 2 to 12 digits, such as `S26-04812`.
+- A folder below the top folder becomes a folder in the project, named like it, and holds every slide in it. The nearest folder wins when folders nest.
+- A slide directly in the top folder goes directly into the project. When every slide sits directly in the top folder, that folder itself becomes the one folder. Names with a case number have no special meaning.
 - An AI result pairs with its slide when it sits next to it with the same name, such as `A1_HE.svs` and `A1_HE.geojson`, when its name starts with the slide's name, or when the file names its slide inside ([reference/parfocal-results-v1.md](../reference/parfocal-results-v1.md)).
 - Keep `.tif` and `.tiff` heatmap results out of the folder, because a `.tif` counts as a slide by its name. Add them in the app after the import. `.png` masks, `.geojson`, `.json`, `.csv` and `.tsv` results are fine.
 - Remove notes, spreadsheets and anything else that is neither a slide nor a result. Hidden files and a top-level `manifest.csv` are skipped.
-- When the names carry no case numbers, or patient details should come along, write a `manifest.csv` instead and run without `--cases-from-names`. That mode sends slides only, so add results afterwards in the app.
 
 ## Run it
 
 From the repository root, with `PARFOCAL_API_TOKEN` set:
 
 ```sh
-uv run --package parfocal-api python -m parfocal_api.bulk_import FOLDER --project PROJECT_ID --api https://app.parfocal.eu --cases-from-names --dry-run
+uv run --package parfocal-api python -m parfocal_api.bulk_import FOLDER --project PROJECT_ID --api https://app.parfocal.eu --folders-from-names --dry-run
 ```
 
 The API is reached through the edge Worker, which applies rate limits and a bot check ([deploy.md](deploy.md)). TODO: no command-line client has gone through that path yet, so try the dry run with a tiny folder first and read any 403 or 429 before the real batch.
 
-1. Read every line of the dry run. Each slide shows its case and each result its slide. A slide with no case number, a result that matches no slide or several, or any other file stops the run before anything is created. Rename or move files until the dry run ends with `0 failed` and the case count you expect.
+1. Read every line of the dry run. Each slide shows its folder, or `the project`, and each result its slide. A result that matches no slide or several, or any other file, stops the run before anything is created. Rename or move files until the dry run ends with `0 failed` and the folder count you expect.
 2. Run the same command without `--dry-run`, with `--wait 3600`, and with `--import-as-is` if the default import choices are fine for the pilot. Without it, a result whose classes or values need a choice ends `waiting needs-choices` and the choices are made in the app.
-3. If the command was stopped while sending, run it again at once. It resumes open uploads, reports files that were sent and are still processing, waiting or ready as `already-sent`, and skips slides already in their case and results already imported. Nothing is sent twice. Rerun with the same service account token, because the command only recognises uploads its own account sent.
+3. If the command was stopped while sending, run it again at once. It resumes open uploads, reports files that were sent and are still processing, waiting or ready as `already-sent`, and skips slides already in their folder and results already imported. Nothing is sent twice. Rerun with the same service account token, because the command only recognises uploads its own account sent.
 4. If it ended with "files are not ready yet", run the same command again with `--wait 3600`, and with `--import-as-is` if you used it before. It sends nothing new and follows the earlier uploads until they are ready. A result that stops for choices without `--import-as-is` is finished in the app.
 5. Run the command a last time. It must send nothing and end with exit code 0. A file shown `failed` is sent again by a rerun, so read its message and fix the file first.
 
 ## Check and close
 
-- In the app, compare the project's case count, slides per case and AI results per slide with the lab's list.
+- In the app, compare the project's folder count, slides per folder and AI results per slide with the lab's list.
 - Revoke the token, and disable the service account if no second batch is planned.
 - Add a log entry with `board.py note` that holds the counts, the time taken and the storage added, with no file names.
 

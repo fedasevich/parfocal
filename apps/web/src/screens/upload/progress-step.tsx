@@ -286,12 +286,12 @@ export function DoneStep({
 }) {
   const { t } = useLingui();
 
-  const caseSlides = model.inCase.map((index) => shortName(batch.slides[index]?.name ?? ""));
-  const loose = model.slides.length - caseSlides.length;
-  const caseLabel = batch.slides.find((slide) => slide.case_label)?.case_label ?? "";
-  const where = caseSlides.length
-    ? t`Case ${caseLabel} holds ${joinAnd(caseSlides)}${loose ? t`, the other ${plural(loose, "slide is", "slides are")} loose` : ""}.`
-    : `${plural(loose, "slide is", "slides are")} loose.`;
+  const folderSlides = model.inFolder.map((index) => shortName(batch.slides[index]?.name ?? ""));
+  const inProject = model.slides.length - folderSlides.length;
+  const folderName = batch.slides.find((slide) => slide.folder_name)?.folder_name ?? "";
+  const where = folderSlides.length
+    ? t`Folder ${folderName} holds ${joinAnd(folderSlides)}${inProject ? t`, the other ${plural(inProject, "slide is", "slides are")} in the project` : ""}.`
+    : t`${plural(inProject, "slide is", "slides are")} in the project.`;
   const bare = model.bare.map((index) => batch.slides[index]?.name ?? "");
   const count = bare.length;
   const them = count > 1 ? "them" : "it";

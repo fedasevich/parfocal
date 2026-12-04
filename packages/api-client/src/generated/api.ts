@@ -1181,27 +1181,6 @@ export interface Candidate {
   away: boolean;
 }
 
-/**
- * @minLength 1
- * @maxLength 100
- */
-export type CaseLabel = string;
-
-export type CaseRule = (typeof CaseRule)[keyof typeof CaseRule];
-
-export const CaseRule = {
-  folder: "folder",
-  "file-name": "file-name",
-  picked: "picked",
-} as const;
-
-export type CasesFrom = (typeof CasesFrom)[keyof typeof CasesFrom];
-
-export const CasesFrom = {
-  names: "names",
-  loose: "loose",
-} as const;
-
 export type Certainty = (typeof Certainty)[keyof typeof Certainty];
 
 export const Certainty = {
@@ -3126,12 +3105,32 @@ export interface FolderGroup {
   slide_count: number;
 }
 
+/**
+ * @minLength 1
+ * @maxLength 100
+ */
+export type FolderName = string;
+
+export type FolderRule = (typeof FolderRule)[keyof typeof FolderRule];
+
+export const FolderRule = {
+  folder: "folder",
+  picked: "picked",
+} as const;
+
 export interface FolderSummary {
   id: string;
   project_id: string;
   name: string;
   created_at: string;
 }
+
+export type FoldersFrom = (typeof FoldersFrom)[keyof typeof FoldersFrom];
+
+export const FoldersFrom = {
+  names: "names",
+  none: "none",
+} as const;
 
 export type ScaleQuestionKind = (typeof ScaleQuestionKind)[keyof typeof ScaleQuestionKind];
 
@@ -4905,7 +4904,7 @@ export interface OpenUpload {
   part_size: number;
   part_count: number;
   project_id: string;
-  case_id: string | null;
+  folder_id: string | null;
   size: number;
   created_at: string;
 }
@@ -5189,7 +5188,7 @@ export interface Pairing {
 
 export interface PairingRequest {
   project_id: string;
-  case_id?: string | null;
+  folder_id?: string | null;
   by?: PairBy;
   /**
    * @minItems 1
@@ -6046,7 +6045,7 @@ export interface ResultPairing {
 
 export interface ResultPreview {
   slide_label: string;
-  case_label: string;
+  folder_name: string;
   beside: string;
   file: string;
   detail: string;
@@ -6961,8 +6960,8 @@ export interface SlideCoverage {
 
 export interface SlideDecision {
   path: string;
-  case?: CaseLabel | null;
-  loose?: boolean;
+  folder_name?: FolderName | null;
+  in_project?: boolean;
   keep?: boolean | null;
 }
 
@@ -7021,8 +7020,8 @@ export interface SlideOrder {
 export type SlideOutcome = (typeof SlideOutcome)[keyof typeof SlideOutcome];
 
 export const SlideOutcome = {
-  "in-case": "in-case",
-  loose: "loose",
+  "in-folder": "in-folder",
+  "in-project": "in-project",
   "left-out": "left-out",
 } as const;
 
@@ -7118,11 +7117,6 @@ export interface SlideTissue {
   tissue_cells: number;
 }
 
-export interface SortedCase {
-  label: string;
-  case_id: string | null;
-}
-
 export interface SortedFile {
   path: DroppedPath;
   kind?: FileKind | null;
@@ -7130,11 +7124,16 @@ export interface SortedFile {
   size?: number | null;
 }
 
+export interface SortedFolder {
+  name: string;
+  folder_id: string | null;
+}
+
 export interface SortedSlide {
   path: string;
   outcome: SlideOutcome;
-  case: SortedCase | null;
-  rule: CaseRule | null;
+  folder: SortedFolder | null;
+  rule: FolderRule | null;
   duplicate_of: string | null;
 }
 
@@ -7142,13 +7141,13 @@ export interface Sorting {
   slides: SortedSlide[];
   results: ResultPairing[];
   others: string[];
-  new_cases: string[];
+  new_folders: string[];
   room: ProjectRoom;
 }
 
 export interface SortingRequest {
   project_id: string;
-  cases?: CasesFrom;
+  folders?: FoldersFrom;
   by?: PairBy;
   /**
    * @minItems 1
@@ -7161,9 +7160,9 @@ export interface SortingRequest {
   result_decisions?: ResultDecision[];
 }
 
-export interface SourceCase {
-  label: string;
-  case_id: string | null;
+export interface SourceFolder {
+  name: string;
+  folder_id: string | null;
 }
 
 export interface SourceResult {
@@ -7177,7 +7176,7 @@ export interface SourceFile {
   size_gb: number;
   size_bytes: number | null;
   in_project: boolean;
-  case: SourceCase | null;
+  folder: SourceFolder | null;
   refused: LinkRefusal | null;
   message: string | null;
   result: SourceResult | null;
@@ -7950,7 +7949,7 @@ export interface UploadBatchSlide {
   format: string;
   /** @exclusiveMinimum 0 */
   size_gb: number;
-  case_label: string | null;
+  folder_name: string | null;
   steps: BatchStep[];
   /** @minimum 0 */
   steps_done: number;
@@ -8010,7 +8009,7 @@ export interface UploadBatch {
 
 export interface UploadMetadata {
   project_id: string;
-  case_id?: string | null;
+  folder_id?: string | null;
   /** @minimum 1 */
   size: number;
   last_modified?: number | null;
@@ -8031,7 +8030,7 @@ export interface UploadDraft {
 export interface UploadState {
   upload_id: string;
   project_id: string;
-  case_id: string | null;
+  folder_id: string | null;
   kind: UploadKind;
   status: IngestStatus;
   upload_status: UploadStatus;
@@ -8151,7 +8150,7 @@ export interface Webhook {
 export interface WebhookAnswer {
   call_id: string;
   project_id: string;
-  case_id: string;
+  folder_id: string | null;
   task: TaskOutcome | null;
   repeated: boolean;
   links: LinkOutcome[];
@@ -8377,7 +8376,7 @@ export type CallProjectWebhookBody = {
    * @items.maxLength 2048
    */
   results?: string[];
-  case_id: string;
+  folder_id?: string | null;
   task_id?: string | null;
 };
 

@@ -54,12 +54,12 @@ const stepScenes: LiveScene[] = ["files", "check", "progress"];
 
 const shapeTree = lazyText(() => [
   { name: "P07-upload/", note: "", depth: 0 },
-  { name: "S26-04812/", note: "a case", depth: 1 },
+  { name: "Liver/", note: t`a folder in the project`, depth: 1 },
   { name: "A1_HE.svs", note: "", depth: 2 },
   { name: "A1_HE.geojson", note: t`results next to their slide`, depth: 2 },
   { name: "A2_HE.svs", note: "", depth: 2 },
   { name: "A2_HE/cells.csv", note: t`or in a folder named like the slide`, depth: 2 },
-  { name: "tumor_031.tif", note: t`a loose slide`, depth: 1 },
+  { name: "tumor_031.tif", note: t`goes straight into the project`, depth: 1 },
   { name: "results/tumor_031_prob.png", note: t`you pick its slide`, depth: 1 },
 ]);
 
@@ -356,10 +356,10 @@ function Summary({
   const { t } = useLingui();
 
   const where =
-    model.caseCount > 0
-      ? `${plural(model.caseCount, "new case")}${model.looseCount > 0 ? t`, ${model.looseCount} loose` : ""}`
+    model.folderCount > 0
+      ? `${plural(model.folderCount, "folder")}${model.projectCount > 0 ? t`, ${model.projectCount} in the project` : ""}`
       : model.slides.length > 0
-        ? t`Loose slides, no case`
+        ? t`In the project, outside any folder`
         : t`Not chosen yet`;
   return (
     <Zone title={t`Where the files go`} data-testid="upload-summary">
@@ -375,7 +375,7 @@ function Summary({
               </>
             ),
           },
-          { icon: "slides", label: t`Cases`, value: where },
+          { icon: "slides", label: t`Folders`, value: where },
           {
             icon: "file",
             label: t`So far`,
@@ -648,14 +648,14 @@ function FilesStep({
     );
   };
   const list: ReactNode = model.groups.map((group) => (
-    <span key={group.label ?? "loose"} className="contents">
+    <span key={group.name ?? "project"} className="contents">
       <GroupHead
-        icon={group.label === null ? "slides" : "folder"}
-        title={group.label === null ? t`Loose slides` : t`Case ${group.label}`}
+        icon={group.name === null ? "slides" : "folder"}
+        title={group.name === null ? t`In the project` : t`Folder ${group.name}`}
         sub={
-          group.label === null
-            ? t`${plural(group.slides.length, "slide")}, no case number`
-            : t`${plural(group.slides.length, "slide")} · case number from the folder name`
+          group.name === null
+            ? t`${plural(group.slides.length, "slide")}, outside any folder`
+            : t`${plural(group.slides.length, "slide")} · named like the folder you dropped`
         }
       />
       {group.slides.map(slideBlock)}
@@ -681,7 +681,10 @@ function FilesStep({
         >
           <span>
             {ruleText[state.pair]}.{" "}
-            {state.cases === "names" ? t`Cases from folder names` : t`All slides kept loose`}.
+            {state.folders === "names"
+              ? t`Folders from folder names`
+              : t`All slides kept in the project`}
+            .
           </span>
           <TextLink onClick={() => set({ ruleOpen: !state.ruleOpen })}>
             {state.ruleOpen ? t`Done` : t`Change`}
@@ -705,15 +708,15 @@ function FilesStep({
             </div>
             <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2">
               <span className="w-30">
-                <Trans>Cases</Trans>
+                <Trans>Folders</Trans>
               </span>
               <SegmentedControl
-                aria-label={t`Cases`}
-                value={state.cases}
-                onValueChange={(value) => set({ cases: value as LiveState["cases"] })}
+                aria-label={t`Folders`}
+                value={state.folders}
+                onValueChange={(value) => set({ folders: value as LiveState["folders"] })}
                 options={[
                   { value: "names", label: t`From folder names` },
-                  { value: "loose", label: t`Keep all loose` },
+                  { value: "none", label: t`Keep all in the project` },
                 ]}
               />
             </div>

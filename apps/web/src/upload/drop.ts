@@ -137,29 +137,50 @@ export type DropBatch = {
   slides: DropRecord[];
   results: DropRecord[];
   others: DropRecord[];
-  caseOf: (string | null)[];
+  folderOf: (string | null)[];
 };
+
+const FOLDER_NAME_LENGTH = 100;
+
+const usableFolder = (name: string) => {
+  const cleaned = name.trim();
+  return cleaned === "" || cleaned === "~" || cleaned.length > FOLDER_NAME_LENGTH ? null : cleaned;
+};
+
+const foldersOf = (path: string) => {
+  const dir = dirOf(path);
+  return dir === "" ? [] : dir.split("/");
+};
+
+function sharedFolders(paths: string[]) {
+  const first = paths[0];
+  if (first === undefined) return [];
+  const shared = foldersOf(first);
+  for (const path of paths.slice(1)) {
+    const folders = foldersOf(path);
+    let length = 0;
+    while (length < Math.min(shared.length, folders.length) && shared[length] === folders[length]) {
+      length += 1;
+    }
+    shared.length = length;
+  }
+  return shared;
+}
 
 export function sortDrop<T extends DropRecord>(items: T[]) {
   const slides = items.filter((item) => kindOf(item.path) === "slide");
   const results = items.filter((item) => kindOf(item.path) === "result");
   const others = items.filter((item) => kindOf(item.path) === "other");
-  const root = commonRoot(items.map((item) => item.path));
-  const slideDirs = new Set(slides.map((slide) => dirOf(slide.path)));
-  const deeper = [...slideDirs].some((dir) => dir !== "" && dir !== root);
-  const caseOf = slides.map((slide) => {
-    const dir = dirOf(slide.path);
-    if (dir === "") return null;
-    if (dir === root && deeper) return null;
-    return nameOf(dir);
+  const root = sharedFolders(items.map((item) => item.path));
+  const flat =
+    root.length > 0 && slides.every((slide) => foldersOf(slide.path).length === root.length);
+  const above = flat ? root.length - 1 : root.length;
+  const folderOf = slides.map((slide) => {
+    const folders = foldersOf(slide.path);
+    const nearest = folders[folders.length - 1];
+    return folders.length > above && nearest !== undefined ? usableFolder(nearest) : null;
   });
-  return { slides, results, others, caseOf };
-}
-
-function commonRoot(paths: string[]) {
-  const first = paths[0]?.split("/")[0];
-  if (first === undefined || first === "") return "";
-  return paths.every((path) => path.includes("/") && path.split("/")[0] === first) ? first : "";
+  return { slides, results, others, folderOf };
 }
 
 export function totalBytes(records: DropRecord[]) {

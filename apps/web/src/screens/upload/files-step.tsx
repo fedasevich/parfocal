@@ -149,7 +149,7 @@ export function FolderShape({
       <div className="flex min-w-0 items-center gap-2 text-body-sm text-fg-dim">
         <Icon name="folder" />
         <span>
-          <Trans>Folder shape: case folders, results next to slides</Trans>
+          <Trans>Folder shape: folders of slides, results next to slides</Trans>
         </span>
         <TextLink onClick={onToggle}>
           <Trans>Show</Trans>
@@ -182,7 +182,7 @@ export function FolderShape({
         </div>
         <ul className="m-0 grid content-start gap-2 pl-4.5 text-body-sm leading-[1.45] text-fg-dim">
           <li>
-            <Trans>A folder is a case, and its name becomes the case number.</Trans>
+            <Trans>A folder you drop becomes a folder in the project.</Trans>
           </li>
           <li>
             <Trans>
@@ -409,32 +409,32 @@ export function FilesStep(props: StepProps) {
       />
     );
   };
-  const caseLabel = batch.slides.find((slide) => slide.case_label)?.case_label ?? "";
+  const folderName = batch.slides.find((slide) => slide.folder_name)?.folder_name ?? "";
   const list =
     model.slides.length === 0 ? (
       <div className="p-3 text-body-sm text-fg-dim">
         <Trans>No slides left in this upload. Drop slides below, or go back to the project.</Trans>
       </div>
-    ) : state.cases === "names" ? (
+    ) : state.folders === "names" ? (
       <>
-        {model.inCase.length > 0 ? (
+        {model.inFolder.length > 0 ? (
           <>
             <GroupHead
               icon="folder"
-              title={t`Case ${caseLabel}`}
-              sub={t`${plural(model.inCase.length, "slide")} · case number in the folder and file names`}
+              title={t`Folder ${folderName}`}
+              sub={t`${plural(model.inFolder.length, "slide")} · named like the folder you dropped`}
             />
-            {model.inCase.map(block)}
+            {model.inFolder.map(block)}
           </>
         ) : null}
-        {model.loose.length > 0 ? (
+        {model.inProject.length > 0 ? (
           <>
             <GroupHead
               icon="slides"
-              title={t`Loose slides`}
-              sub={t`${plural(model.loose.length, "slide")}, no case number`}
+              title={t`In the project`}
+              sub={t`${plural(model.inProject.length, "slide")}, outside any folder`}
             />
-            {model.loose.map(block)}
+            {model.inProject.map(block)}
           </>
         ) : null}
       </>
@@ -442,7 +442,7 @@ export function FilesStep(props: StepProps) {
       <>
         <GroupHead
           icon="slides"
-          title={t`Loose slides`}
+          title={t`In the project`}
           sub={plural(model.slides.length, "slide")}
         />
         {model.slides.map(block)}
@@ -465,7 +465,10 @@ export function FilesStep(props: StepProps) {
         <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 text-body-sm text-fg-dim">
           <span>
             {ruleText[state.pair]}.{" "}
-            {state.cases === "names" ? t`Cases from file names` : t`All slides kept loose`}.
+            {state.folders === "names"
+              ? t`Folders from folder names`
+              : t`All slides kept in the project`}
+            .
           </span>
           <TextLink onClick={() => set({ ruleOpen: !state.ruleOpen })}>
             {state.ruleOpen ? t`Done` : t`Change`}
@@ -486,15 +489,15 @@ export function FilesStep(props: StepProps) {
             </div>
             <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2">
               <span className="w-30">
-                <Trans>Cases</Trans>
+                <Trans>Folders</Trans>
               </span>
               <SegmentedControl
-                aria-label={t`Cases`}
-                value={state.cases}
-                onValueChange={(value) => set({ cases: value as UploadState["cases"] })}
+                aria-label={t`Folders`}
+                value={state.folders}
+                onValueChange={(value) => set({ folders: value as UploadState["folders"] })}
                 options={[
-                  { value: "names", label: t`From file names` },
-                  { value: "loose", label: t`Keep all loose` },
+                  { value: "names", label: t`From folder names` },
+                  { value: "none", label: t`Keep all in the project` },
                 ]}
               />
             </div>
@@ -660,14 +663,14 @@ function FromStore({ state, set, scene, projectId, projectCode, go }: StepProps)
         >
           <div className="text-body-sm text-fg-dim">
             <Trans>
-              {ruleText.auto}. No case numbers in these names, so the slides stay loose.
+              {ruleText.auto}. These slides sit in no folder, so they go straight into the project.
             </Trans>
           </div>
           <FileList>
             <GroupHead
               icon="slides"
-              title={t`Loose slides`}
-              sub={t`${plural(files.length, "slide")}, no case number`}
+              title={t`In the project`}
+              sub={t`${plural(files.length, "slide")}, outside any folder`}
             />
             {files.map((file) => (
               <SlideBlock

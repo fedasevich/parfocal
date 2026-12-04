@@ -253,12 +253,12 @@ export const uploadExtraResults = [
 
 export const uploadFolderTree = [
   { name: "P07-upload/", note: "", depth: 0 },
-  { name: "S26-04812/", note: "a case", depth: 1 },
+  { name: "S26-04812/", note: "a folder in the project", depth: 1 },
   { name: "A1_HE.svs", note: "", depth: 2 },
   { name: "A1_HE.geojson", note: "results next to their slide", depth: 2 },
   { name: "A2_HE.svs", note: "", depth: 2 },
   { name: "A2_HE/cells.csv", note: "or in a folder named like the slide", depth: 2 },
-  { name: "tumor_031.tif", note: "a loose slide", depth: 1 },
+  { name: "tumor_031.tif", note: "goes straight into the project", depth: 1 },
   { name: "results/tumor_031_prob.png", note: "you pick its slide", depth: 1 },
 ];
 
@@ -314,7 +314,7 @@ export const uploadDone = { minutes: 7, firstIds: "T1 to T5" };
 
 export const resultPreview = {
   slide_label: "A1 · H&E",
-  case_label: "S26-04812",
+  folder_name: "S26-04812",
   beside: "CAMELYON v1.0",
   file: "lab_model_v3.geojson",
   detail: "GeoJSON · 412 KB · 6 regions, 3 classes",

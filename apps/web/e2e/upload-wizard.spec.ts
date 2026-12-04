@@ -42,7 +42,7 @@ async function writeTree(root: string, tree: Tree) {
   for (const child of tree.children) await writeTree(here, child);
 }
 
-type Created = { filename: string; caseId: string | null; uploadId: string };
+type Created = { filename: string; folderId: string | null; uploadId: string };
 
 type Gate = {
   release: () => void;
@@ -51,7 +51,7 @@ type Gate = {
   bodies: Map<string, Buffer>;
 };
 
-const caseS2604812 = "00000000-0000-4000-8004-000000000001";
+const folderS2604812 = "00000000-0000-4000-8004-000000000001";
 
 async function fakeStorage(page: Page, hold: boolean): Promise<Gate> {
   let release: () => void = () => undefined;
@@ -90,11 +90,11 @@ async function fakeStorage(page: Page, hold: boolean): Promise<Gate> {
       counter += 1;
       const draft = request.postDataJSON() as {
         filename: string;
-        metadata: { case_id?: string };
+        metadata: { folder_id?: string };
       };
       created.push({
         filename: draft.filename,
-        caseId: draft.metadata.case_id ?? null,
+        folderId: draft.metadata.folder_id ?? null,
         uploadId: `up-${counter}`,
       });
       await route.fulfill({
@@ -205,27 +205,25 @@ test("the empty wizard explains the folder shape that works", async ({ page }) =
     "Drop slides, results or a whole folder",
   );
   await expect(page.getByText("What folder shape works")).toBeVisible();
-  await expect(
-    page.getByText("A folder is a case, and its name becomes the case number."),
-  ).toBeVisible();
+  await expect(page.getByText("A folder you drop becomes a folder in the project.")).toBeVisible();
   await expect(page.getByTestId("upload-summary")).toContainText("Nothing yet");
   await expect(page.getByTestId("upload-next")).toBeDisabled();
 });
 
-test("a chosen folder is listed by case and slide with each result under its slide", async ({
+test("a chosen folder is listed by folder and slide with each result under its slide", async ({
   page,
 }) => {
   await page.goto(`/projects/${p07}/upload`);
   await page.getByTestId("folder-input").setInputFiles(join(workdir, "P07-upload"));
   await expect(page.getByTestId("upload-page")).toHaveAttribute("data-scene", "files");
-  await expect(page.getByText("Case S26-04812")).toBeVisible();
-  await expect(page.getByText("Loose slides", { exact: false }).first()).toBeVisible();
+  await expect(page.getByText("Folder S26-04812")).toBeVisible();
+  await expect(page.getByText("In the project", { exact: false }).first()).toBeVisible();
   await expect(page.getByText("Same folder, same name")).toBeVisible();
   await expect(page.getByText("In a folder named like the slide")).toBeVisible();
   await expect(page.getByText("Same name, other folder")).toBeVisible();
   await expect(page.getByTestId("not-matched")).toContainText("mystery_heatmap.png");
   await expect(page.getByText("notes.txt", { exact: false }).first()).toBeVisible();
-  await expect(page.getByTestId("upload-summary")).toContainText("1 new case, 1 loose");
+  await expect(page.getByTestId("upload-summary")).toContainText("1 folder, 1 in the project");
   await page.getByRole("button", { name: "Add a result file for A1_HE" }).first().waitFor();
   await page.getByRole("button", { name: "Change" }).click();
   await expect(page.getByTestId("pairing-rule")).toBeVisible();
@@ -233,8 +231,8 @@ test("a chosen folder is listed by case and slide with each result under its sli
   await expect(page.getByTestId("grouping-line")).toContainText("Grouped by the slide ID inside");
   await expect(page.getByTestId("not-matched")).toContainText("A1_HE.geojson");
   await page.getByRole("radio", { name: "Folder, then name, then ID" }).click();
-  await page.getByRole("radio", { name: "Keep all loose" }).click();
-  await expect(page.getByText("Case S26-04812")).toHaveCount(0);
+  await page.getByRole("radio", { name: "Keep all in the project" }).click();
+  await expect(page.getByText("Folder S26-04812")).toHaveCount(0);
 });
 
 test("the check step shows an unplaced result and an empty file, and only Start upload is filled", async ({
@@ -282,7 +280,7 @@ test("a folder dropped on a project is sorted, an unmatched result is placed, an
   await dropTree(page, '[data-testid="project-page"]', batch);
   await expect(page).toHaveURL(/upload/);
   await expect(page.getByTestId("upload-page")).toHaveAttribute("data-scene", "files");
-  await expect(page.getByText("Case S26-04812")).toBeVisible();
+  await expect(page.getByText("Folder S26-04812")).toBeVisible();
   await expect(page.getByText("Same folder, same name")).toBeVisible();
   await expect(page.getByText("In a folder named like the slide")).toBeVisible();
   await expect(page.getByTestId("not-matched")).toContainText(
@@ -315,11 +313,11 @@ test("a folder dropped on a project is sorted, an unmatched result is placed, an
   await expect(job).toContainText("Uploaded 7 files", { timeout: 20_000 });
 
   const idOf = (filename: string) => gate.created.find((item) => item.filename === filename);
-  expect(idOf("A1_HE.svs")?.caseId).toBe(caseS2604812);
-  expect(idOf("A1_HE.geojson")?.caseId).toBe(caseS2604812);
-  expect(idOf("cells.csv")?.caseId).toBe(caseS2604812);
-  expect(idOf("tumor_031.tif")?.caseId).toBeNull();
-  expect(idOf("mystery_heatmap.png")?.caseId).toBeNull();
+  expect(idOf("A1_HE.svs")?.folderId).toBe(folderS2604812);
+  expect(idOf("A1_HE.geojson")?.folderId).toBe(folderS2604812);
+  expect(idOf("cells.csv")?.folderId).toBe(folderS2604812);
+  expect(idOf("tumor_031.tif")?.folderId).toBeNull();
+  expect(idOf("mystery_heatmap.png")?.folderId).toBeNull();
   const linkedTo = (filename: string) =>
     gate.pairs.find((pair) => pair.uploadId === idOf(filename)?.uploadId)?.slideUploadId;
   await expect.poll(() => gate.pairs.length).toBe(4);

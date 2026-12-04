@@ -140,7 +140,7 @@ export function CheckStep({
         : left
           ? t`${left} file${left > 1 ? "s are" : " is"} left out. The other ${plural(model.files - left, "file")} read cleanly and upload.`
           : t`Every file reads cleanly and lines up with its slide. Nothing needs you.`;
-  const loose = model.slides.length - model.inCase.length;
+  const inProject = model.slides.length - model.inFolder.length;
   const rows = [
     {
       icon: "slides" as const,
@@ -160,11 +160,11 @@ export function CheckStep({
     { icon: "link" as const, label: t`Matched`, value: `${model.matched} of ${model.resultCount}` },
     {
       icon: "folder" as const,
-      label: t`Cases`,
+      label: t`Folders`,
       value:
-        state.cases === "names" && model.inCase.length > 0
-          ? t`1 case, ${loose} loose`
-          : plural(model.slides.length, "loose slide"),
+        state.folders === "names" && model.inFolder.length > 0
+          ? t`1 folder, ${inProject} in the project`
+          : t`${plural(model.slides.length, "slide")} in the project`,
     },
     ...(scene === "storagefull"
       ? [

@@ -139,10 +139,10 @@ msgstr " This report keeps it. New tasks use v{0}"
 msgid ", {0} count as agree"
 msgstr ", {0} count as agree"
 
-#. placeholder {0}: model.looseCount
+#. placeholder {0}: model.projectCount
 #: src/screens/upload/live-wizard.tsx
-msgid ", {0} loose"
-msgstr ", {0} loose"
+msgid ", {0} in the project"
+msgstr ", {0} in the project"
 
 #: src/screens/new-task/send-step.tsx
 msgid ", {out} without {short}"
@@ -188,10 +188,10 @@ msgstr ", open"
 msgid ", split evenly"
 msgstr ", split evenly"
 
-#. placeholder {0}: plural(loose, "slide is", "slides are")
+#. placeholder {0}: plural(inProject, "slide is", "slides are")
 #: src/screens/upload/progress-step.tsx
-msgid ", the other {0} loose"
-msgstr ", the other {0} loose"
+msgid ", the other {0} in the project"
+msgstr ", the other {0} in the project"
 
 #: src/screens/admin/connect-model.tsx
 msgid ": \"data:image/png;base64,…\", "
@@ -227,7 +227,7 @@ msgstr ". {0} to fix"
 msgid ". About {0} each."
 msgstr ". About {0} each."
 
-#: src/screens/upload/case-upload-drawer.tsx
+#: src/screens/upload/folder-upload-drawer.tsx
 msgid ". Large files upload in parts, so a lost connection or a closed tab does not start them over."
 msgstr ". Large files upload in parts, so a lost connection or a closed tab does not start them over."
 
@@ -432,22 +432,6 @@ msgstr "{0} · asked {1}"
 msgid "{0} · asked by {asker} · {1} on {2}"
 msgstr "{0} · asked by {asker} · {1} on {2}"
 
-#. placeholder {0}: file.detail
-#. placeholder {1}: file.case.label
-#: src/screens/upload/link-import.tsx
-msgid "{0} · case {1}"
-msgstr "{0} · case {1}"
-
-#. placeholder {0}: plural(group.slides.length, "slide")
-#: src/screens/upload/live-wizard.tsx
-msgid "{0} · case number from the folder name"
-msgstr "{0} · case number from the folder name"
-
-#. placeholder {0}: plural(model.inCase.length, "slide")
-#: src/screens/upload/files-step.tsx
-msgid "{0} · case number in the folder and file names"
-msgstr "{0} · case number in the folder and file names"
-
 #. placeholder {0}: task.name
 #. placeholder {1}: dueText(task.due_on)
 #: src/screens/disagreements/adjudicator-view.tsx
@@ -471,6 +455,19 @@ msgstr "{0} · Evaluation report v{1}"
 #: src/screens/evaluation/report-pages.tsx
 msgid "{0} · Evaluation v{1}{status}"
 msgstr "{0} · Evaluation v{1}{status}"
+
+#. placeholder {0}: file.detail
+#. placeholder {1}: file.folder.name
+#: src/screens/upload/link-import.tsx
+msgid "{0} · folder {1}"
+msgstr "{0} · folder {1}"
+
+#. placeholder {0}: plural(group.slides.length, "slide")
+#. placeholder {0}: plural(model.inFolder.length, "slide")
+#: src/screens/upload/files-step.tsx
+#: src/screens/upload/live-wizard.tsx
+msgid "{0} · named like the folder you dropped"
+msgstr "{0} · named like the folder you dropped"
 
 #. placeholder {0}: object.object
 #. placeholder {1}: queue.length
@@ -789,6 +786,16 @@ msgstr "{0} in all · showing the regions, your added region and the cells with 
 #: src/screens/home/home-screen.tsx
 msgid "{0} in progress"
 msgstr "{0} in progress"
+
+#. placeholder {0}: plural(model.slides.length, "slide")
+#: src/screens/upload/check-step.tsx
+msgid "{0} in the project"
+msgstr "{0} in the project"
+
+#. placeholder {0}: plural(inProject, "slide is", "slides are")
+#: src/screens/upload/progress-step.tsx
+msgid "{0} in the project."
+msgstr "{0} in the project."
 
 #. placeholder {0}: plural(sum.ns, "slide")
 #: src/screens/new-task/reviewers-step.tsx
@@ -1183,7 +1190,7 @@ msgid "{0} of {total, plural, one {# object} other {# objects}} decided"
 msgstr "{0} of {total, plural, one {# object} other {# objects}} decided"
 
 #. placeholder {0}: formatBytes(entry.bytesUploaded)
-#: src/screens/upload/case-upload-drawer.tsx
+#: src/screens/upload/folder-upload-drawer.tsx
 msgid "{0} of {total}"
 msgstr "{0} of {total}"
 
@@ -1694,11 +1701,11 @@ msgstr "{0}, largest first. Confirm and measure area {1} to settle the category.
 
 #. placeholder {0}: plural(files.length, "slide")
 #. placeholder {0}: plural(group.slides.length, "slide")
-#. placeholder {0}: plural(model.loose.length, "slide")
+#. placeholder {0}: plural(model.inProject.length, "slide")
 #: src/screens/upload/files-step.tsx
 #: src/screens/upload/live-wizard.tsx
-msgid "{0}, no case number"
-msgstr "{0}, no case number"
+msgid "{0}, outside any folder"
+msgstr "{0}, outside any folder"
 
 #. placeholder {0}: range.count
 #: src/screens/review/viewer-frame.tsx
@@ -1753,15 +1760,15 @@ msgstr "{0}: theme, settings, log out"
 msgid "{0}. Draw the objects by hand."
 msgstr "{0}. Draw the objects by hand."
 
-#. placeholder {0}: ruleText.auto
-#: src/screens/upload/files-step.tsx
-msgid "{0}. No case numbers in these names, so the slides stay loose."
-msgstr "{0}. No case numbers in these names, so the slides stay loose."
-
 #. placeholder {0}: failure.reason
 #: src/screens/project/project-page.tsx
 msgid "{0}. Nothing was changed."
 msgstr "{0}. Nothing was changed."
+
+#. placeholder {0}: ruleText.auto
+#: src/screens/upload/files-step.tsx
+msgid "{0}. These slides sit in no folder, so they go straight into the project."
+msgstr "{0}. These slides sit in no folder, so they go straight into the project."
 
 #. placeholder {0}: report.project.code
 #. placeholder {1}: report.task_code
@@ -2400,7 +2407,7 @@ msgstr "{total} sampled cells"
 msgid "{total} states in {0} flows."
 msgstr "{total} states in {0} flows."
 
-#: src/screens/upload/case-upload-drawer.tsx
+#: src/screens/upload/folder-upload-drawer.tsx
 msgid "{total}. Choose this file again to continue where it stopped"
 msgstr "{total}. Choose this file again to continue where it stopped"
 
@@ -2625,10 +2632,6 @@ msgstr "0 0 0 1.5px #ffffff"
 msgid "0 is the sharpest level. Each level up halves the size."
 msgstr "0 is the sharpest level. Each level up halves the size."
 
-#: src/screens/upload/check-step.tsx
-msgid "1 case, {loose} loose"
-msgstr "1 case, {loose} loose"
-
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "1 change"
 msgstr "1 change"
@@ -2636,6 +2639,10 @@ msgstr "1 change"
 #: src/screens/upload/upload-page.tsx
 msgid "1 file waits for a slide. Without one it stays out."
 msgstr "1 file waits for a slide. Without one it stays out."
+
+#: src/screens/upload/check-step.tsx
+msgid "1 folder, {inProject} in the project"
+msgstr "1 folder, {inProject} in the project"
 
 #: ../../packages/ui/src/components/display-panel.tsx
 msgid "1 px"
@@ -2782,9 +2789,13 @@ msgstr "A field the schema does not define. Remove or rename it."
 msgid "A folder groups slides inside the project. Slides can also stay outside any folder."
 msgstr "A folder groups slides inside the project. Slides can also stay outside any folder."
 
+#: src/screens/upload/live-wizard.tsx
+msgid "a folder in the project"
+msgstr "a folder in the project"
+
 #: src/screens/upload/files-step.tsx
-msgid "A folder is a case, and its name becomes the case number."
-msgstr "A folder is a case, and its name becomes the case number."
+msgid "A folder you drop becomes a folder in the project."
+msgstr "A folder you drop becomes a folder in the project."
 
 #: src/app-tour/tour-chapters.ts
 msgid "A job has its own window with a progress bar, the time left and what it is doing. Closing it never stops the job."
@@ -2793,10 +2804,6 @@ msgstr "A job has its own window with a progress bar, the time left and what it 
 #: src/screens/settings/shortcuts-section.tsx
 msgid "A key, or a key with ⌘, ⌃, ⌥ or ⇧. Keys are matched by their position, so this works on a Czech keyboard too."
 msgstr "A key, or a key with ⌘, ⌃, ⌥ or ⇧. Keys are matched by their position, so this works on a Czech keyboard too."
-
-#: src/screens/upload/live-wizard.tsx
-msgid "a loose slide"
-msgstr "a loose slide"
 
 #: src/screens/admin/audit.tsx
 msgid "A member"
@@ -3792,8 +3799,8 @@ msgstr "All slides finds any slide again, with its state, not only the next one.
 
 #: src/screens/upload/files-step.tsx
 #: src/screens/upload/live-wizard.tsx
-msgid "All slides kept loose"
-msgstr "All slides kept loose"
+msgid "All slides kept in the project"
+msgstr "All slides kept in the project"
 
 #. placeholder {0}: cost(whole)
 #: src/screens/jobs/run-model-window.tsx
@@ -4830,7 +4837,7 @@ msgstr "cancel"
 #: src/screens/review/object-card.tsx
 #: src/screens/review/pinned-thread.tsx
 #: src/screens/settings/shortcuts-section.tsx
-#: src/screens/upload/case-upload-drawer.tsx
+#: src/screens/upload/folder-upload-drawer.tsx
 #: src/screens/upload/live-wizard.tsx
 #: src/screens/upload/upload-page.tsx
 #: src/screens/upload/viewer-flow.tsx
@@ -4881,35 +4888,9 @@ msgstr "Cancelling, keeping the finished tiles"
 msgid "Cannot change the category"
 msgstr "Cannot change the category"
 
-#. placeholder {0}: group.label
-#: src/screens/upload/live-wizard.tsx
-msgid "Case {0}"
-msgstr "Case {0}"
-
-#: src/screens/upload/files-step.tsx
-msgid "Case {caseLabel}"
-msgstr "Case {caseLabel}"
-
-#. placeholder {0}: joinAnd(caseSlides)
-#. placeholder {1}: loose ? t`, the other ${plural(loose, "slide is", "slides are")} loose` : ""
-#: src/screens/upload/progress-step.tsx
-msgid "Case {caseLabel} holds {0}{1}."
-msgstr "Case {caseLabel} holds {0}{1}."
-
 #: src/app-tour/tour-chapters.ts
-#: src/screens/upload/check-step.tsx
-#: src/screens/upload/files-step.tsx
-#: src/screens/upload/live-wizard.tsx
 msgid "Cases"
 msgstr "Cases"
-
-#: src/screens/upload/files-step.tsx
-msgid "Cases from file names"
-msgstr "Cases from file names"
-
-#: src/screens/upload/live-wizard.tsx
-msgid "Cases from folder names"
-msgstr "Cases from folder names"
 
 #. placeholder {0}: cell.number
 #. placeholder {0}: cell.object
@@ -5329,11 +5310,11 @@ msgstr "Choose a slide"
 msgid "Choose another file"
 msgstr "Choose another file"
 
-#: src/screens/upload/case-upload-drawer.tsx
+#: src/screens/upload/folder-upload-drawer.tsx
 msgid "Choose file"
 msgstr "Choose file"
 
-#: src/screens/upload/case-upload-drawer.tsx
+#: src/screens/upload/folder-upload-drawer.tsx
 msgid "choose files"
 msgstr "choose files"
 
@@ -5354,7 +5335,7 @@ msgstr "Choose objects"
 msgid "Choose per slide"
 msgstr "Choose per slide"
 
-#: src/screens/upload/case-upload-drawer.tsx
+#: src/screens/upload/folder-upload-drawer.tsx
 msgid "Choose slide files"
 msgstr "Choose slide files"
 
@@ -5974,7 +5955,7 @@ msgid "Connection lost. Trying again"
 msgstr "Connection lost. Trying again"
 
 #. placeholder {0}: entry.attempt
-#: src/screens/upload/case-upload-drawer.tsx
+#: src/screens/upload/folder-upload-drawer.tsx
 msgid "Connection lost. Trying again, attempt {0} of 3"
 msgstr "Connection lost. Trying again, attempt {0} of 3"
 
@@ -7082,7 +7063,7 @@ msgstr "Drop here to take a slide out of its folder"
 msgid "Drop more slides, results or folders here"
 msgstr "Drop more slides, results or folders here"
 
-#: src/screens/upload/case-upload-drawer.tsx
+#: src/screens/upload/folder-upload-drawer.tsx
 msgid "Drop slides here"
 msgstr "Drop slides here"
 
@@ -8049,10 +8030,11 @@ msgstr "Folder"
 msgid "folder {0}"
 msgstr "folder {0}"
 
+#. placeholder {0}: group.name
 #. placeholder {0}: load.folder.name
 #. placeholder {0}: session.folderName
-#. placeholder {0}: slide.caseLabel
 #: src/screens/new-task/slide-picker.tsx
+#: src/screens/upload/live-wizard.tsx
 #: src/screens/viewer/use-viewer-panels.tsx
 #: src/viewer/live-slides-popover.tsx
 #: src/viewer/live-top-bar.tsx
@@ -8065,8 +8047,15 @@ msgid "Folder {0}. Labels, stains and the order of the slides."
 msgstr "Folder {0}. Labels, stains and the order of the slides."
 
 #: src/screens/review/review-top-popovers.tsx
+#: src/screens/upload/files-step.tsx
 msgid "Folder {folderName}"
 msgstr "Folder {folderName}"
+
+#. placeholder {0}: joinAnd(folderSlides)
+#. placeholder {1}: inProject ? t`, the other ${plural(inProject, "slide is", "slides are")} in the project` : ""
+#: src/screens/upload/progress-step.tsx
+msgid "Folder {folderName} holds {0}{1}."
+msgstr "Folder {folderName} holds {0}{1}."
 
 #: src/screens/review/review-top-popovers.tsx
 msgid "Folder {otherFolder}"
@@ -8078,13 +8067,24 @@ msgid "Folder <0>{0}</0>"
 msgstr "Folder <0>{0}</0>"
 
 #: src/screens/upload/files-step.tsx
-msgid "Folder shape: case folders, results next to slides"
-msgstr "Folder shape: case folders, results next to slides"
+msgid "Folder shape: folders of slides, results next to slides"
+msgstr "Folder shape: folders of slides, results next to slides"
 
 #: src/screens/upload/files-step.tsx
 #: src/screens/upload/live-wizard.tsx
 msgid "Folder, then name, then ID"
 msgstr "Folder, then name, then ID"
+
+#: src/screens/upload/check-step.tsx
+#: src/screens/upload/files-step.tsx
+#: src/screens/upload/live-wizard.tsx
+msgid "Folders"
+msgstr "Folders"
+
+#: src/screens/upload/files-step.tsx
+#: src/screens/upload/live-wizard.tsx
+msgid "Folders from folder names"
+msgstr "Folders from folder names"
 
 #. placeholder {0}: firstName(person)
 #: src/presence/viewing-now.tsx
@@ -8270,9 +8270,6 @@ msgid "From a link or storage"
 msgstr "From a link or storage"
 
 #: src/screens/upload/files-step.tsx
-msgid "From file names"
-msgstr "From file names"
-
 #: src/screens/upload/live-wizard.tsx
 msgid "From folder names"
 msgstr "From folder names"
@@ -8484,6 +8481,10 @@ msgstr "Go to the text"
 #: src/screens/dataset/dataset-screen.tsx
 msgid "Goes into the dataset"
 msgstr "Goes into the dataset"
+
+#: src/screens/upload/live-wizard.tsx
+msgid "goes straight into the project"
+msgstr "goes straight into the project"
 
 #: src/feedback/feedback-dialog.tsx
 msgid "Goes to the Parfocal team. Slides, images, names and case details are blurred in your browser before anything is sent."
@@ -9090,6 +9091,15 @@ msgstr "In the card"
 msgid "In the file"
 msgstr "In the file"
 
+#: src/screens/upload/files-step.tsx
+#: src/screens/upload/live-wizard.tsx
+msgid "In the project"
+msgstr "In the project"
+
+#: src/screens/upload/live-wizard.tsx
+msgid "In the project, outside any folder"
+msgstr "In the project, outside any folder"
+
 #: src/screens/onboarding/setup-screen.tsx
 msgid "in the sample project"
 msgstr "in the sample project"
@@ -9454,8 +9464,8 @@ msgstr "Just now"
 
 #: src/screens/upload/files-step.tsx
 #: src/screens/upload/live-wizard.tsx
-msgid "Keep all loose"
-msgstr "Keep all loose"
+msgid "Keep all in the project"
+msgstr "Keep all in the project"
 
 #: src/screens/disagreements/queue-screen.tsx
 msgid "Keep as {className}"
@@ -10209,15 +10219,6 @@ msgstr "Looks right"
 #: src/screens/my-work/all-slides-tab.tsx
 msgid "loose"
 msgstr "loose"
-
-#: src/screens/upload/files-step.tsx
-#: src/screens/upload/live-wizard.tsx
-msgid "Loose slides"
-msgstr "Loose slides"
-
-#: src/screens/upload/live-wizard.tsx
-msgid "Loose slides, no case"
-msgstr "Loose slides, no case"
 
 #: ../../packages/ui/src/components/number-stepper.tsx
 #: src/screens/settings/row-controls.tsx
@@ -11251,7 +11252,7 @@ msgstr "No events recorded yet"
 msgid "no events, run it again"
 msgstr "no events, run it again"
 
-#: src/screens/upload/case-upload-drawer.tsx
+#: src/screens/upload/folder-upload-drawer.tsx
 msgid "No files yet."
 msgstr "No files yet."
 
@@ -12752,7 +12753,7 @@ msgid "Options"
 msgstr "Options"
 
 #: ../../packages/ui/src/components/cells-panel.tsx
-#: src/screens/upload/case-upload-drawer.tsx
+#: src/screens/upload/folder-upload-drawer.tsx
 msgid "or"
 msgstr "or"
 
@@ -13203,7 +13204,7 @@ msgid "PathoSAM ViT-B, SlimSAM-77, flood fill, MONAI NuClick or watershed"
 msgstr "PathoSAM ViT-B, SlimSAM-77, flood fill, MONAI NuClick or watershed"
 
 #: ../../packages/ui/src/components/icon.tsx
-#: src/screens/upload/case-upload-drawer.tsx
+#: src/screens/upload/folder-upload-drawer.tsx
 #: src/study/trace/replay-panel.tsx
 msgid "Pause"
 msgstr "Pause"
@@ -13217,7 +13218,7 @@ msgid "Paused"
 msgstr "Paused"
 
 #. placeholder {0}: formatBytes(entry.bytesUploaded)
-#: src/screens/upload/case-upload-drawer.tsx
+#: src/screens/upload/folder-upload-drawer.tsx
 msgid "Paused at {0} of {total}"
 msgstr "Paused at {0} of {total}"
 
@@ -14194,7 +14195,7 @@ msgstr "Remove"
 #: src/measure/measurement-list.tsx
 #: src/screens/admin/people-menu.tsx
 #: src/screens/new-task/slide-picker.tsx
-#: src/screens/upload/case-upload-drawer.tsx
+#: src/screens/upload/folder-upload-drawer.tsx
 msgid "Remove {0}"
 msgstr "Remove {0}"
 
@@ -14571,7 +14572,7 @@ msgstr "Results sent"
 msgid "Results waiting to send"
 msgstr "Results waiting to send"
 
-#: src/screens/upload/case-upload-drawer.tsx
+#: src/screens/upload/folder-upload-drawer.tsx
 #: src/shell/shell-jobs.tsx
 msgid "Resume"
 msgstr "Resume"
@@ -14614,7 +14615,7 @@ msgid "Retired"
 msgstr "Retired"
 
 #: src/screens/review/guided-parts.tsx
-#: src/screens/upload/case-upload-drawer.tsx
+#: src/screens/upload/folder-upload-drawer.tsx
 #: src/screens/viewer/viewer-notices.tsx
 #: src/viewer/stage-issue-cards.tsx
 #: src/viewer/tile-loading.tsx
@@ -17248,7 +17249,7 @@ msgid "Stop tour"
 msgstr "Stop tour"
 
 #. placeholder {0}: formatBytes(entry.bytesUploaded)
-#: src/screens/upload/case-upload-drawer.tsx
+#: src/screens/upload/folder-upload-drawer.tsx
 msgid "Stopped at {0} of {total}. What was stored is kept"
 msgstr "Stopped at {0} of {total}. What was stored is kept"
 
@@ -19408,7 +19409,7 @@ msgstr "To"
 
 #. placeholder {0}: project.code
 #. placeholder {1}: project.name
-#: src/screens/upload/case-upload-drawer.tsx
+#: src/screens/upload/folder-upload-drawer.tsx
 msgid "to {0} · {1}"
 msgstr "to {0} · {1}"
 
@@ -19456,10 +19457,10 @@ msgid "To slide {0}"
 msgstr "To slide {0}"
 
 #. placeholder {0}: preview.slide_label
-#. placeholder {1}: preview.case_label
+#. placeholder {1}: preview.folder_name
 #: src/screens/upload/viewer-flow.tsx
-msgid "To slide {0} in case <0>{1}</0>"
-msgstr "To slide {0} in case <0>{1}</0>"
+msgid "To slide {0} in folder <0>{1}</0>"
+msgstr "To slide {0} in folder <0>{1}</0>"
 
 #: src/results/add-result-set.tsx
 msgid "To this slide"
@@ -20067,7 +20068,7 @@ msgid "Upload is a page with three steps, Files, Check and Upload. Files come fr
 msgstr "Upload is a page with three steps, Files, Check and Upload. Files come from this computer or from a link or storage."
 
 #. placeholder {0}: entry.name
-#: src/screens/upload/case-upload-drawer.tsx
+#: src/screens/upload/folder-upload-drawer.tsx
 msgid "Upload of {0}"
 msgstr "Upload of {0}"
 
@@ -20076,7 +20077,7 @@ msgid "Upload of {name}"
 msgstr "Upload of {name}"
 
 #: src/screens/project/slides-tab.tsx
-#: src/screens/upload/case-upload-drawer.tsx
+#: src/screens/upload/folder-upload-drawer.tsx
 msgid "Upload slides"
 msgstr "Upload slides"
 

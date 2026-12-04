@@ -51,7 +51,7 @@ export default function ServerCheck({
     model.slides.map((slide) => `${slide.path}:${slide.size}`),
     model.results.map((result) => `${result.item.path}:${result.slide}:${result.left}`),
     state.pair,
-    state.cases,
+    state.folders,
     state.duplicate,
   ]);
   useEffect(() => {

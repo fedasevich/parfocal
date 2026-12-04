@@ -45,9 +45,9 @@ export type PlaceInput = {
   projectId: string;
   slides: readonly DropRecord[];
   results: readonly { item: DropRecord; slide: number | null; picked: boolean; left: boolean }[];
-  caseLabels: readonly (string | null)[];
+  folderNames: readonly (string | null)[];
   pair: PairMode;
-  cases: "names" | "loose";
+  folders: "names" | "none";
   duplicates: Readonly<Record<string, "skip" | "keep">>;
   heldBack: readonly string[];
 };
@@ -67,9 +67,9 @@ export const placeInputOf = (
     picked: result.picked,
     left: result.left,
   })),
-  caseLabels: model.slides.map((_, index) => model.caseOf(index)),
+  folderNames: model.slides.map((_, index) => model.folderOf(index)),
   pair: state.pair,
-  cases: state.cases,
+  folders: state.folders,
   duplicates: state.duplicate,
   heldBack: [...model.mrxsWaiting, ...model.mrxsLeftOut].map((slide) => slide.path),
 });
@@ -92,7 +92,7 @@ export function sortingRequestOf(input: PlaceInput, final = false): SortingReque
   });
   return {
     project_id: input.projectId,
-    cases: input.cases,
+    folders: input.folders,
     by: byOf(input.pair),
     files: [
       ...input.slides.map((slide) => fileOf(slide, "slide")),
@@ -103,11 +103,11 @@ export function sortingRequestOf(input: PlaceInput, final = false): SortingReque
       const choice = input.duplicates[slide.path];
       const keep = choice === undefined ? {} : { keep: choice === "keep" };
       if (!final) return choice === undefined ? [] : [{ path: slide.path, ...keep }];
-      const label = input.cases === "loose" ? null : (input.caseLabels[index] ?? null);
+      const name = input.folders === "none" ? null : (input.folderNames[index] ?? null);
       return [
-        label === null
-          ? { path: slide.path, loose: true, ...keep }
-          : { path: slide.path, case: label, ...keep },
+        name === null
+          ? { path: slide.path, in_project: true, ...keep }
+          : { path: slide.path, folder_name: name, ...keep },
       ];
     }),
   };
@@ -117,15 +117,19 @@ export function compareSorting(input: PlaceInput, server: Sorting): SortDifferen
   const differences: SortDifference[] = [];
   input.slides.forEach((slide, index) => {
     const found = server.slides.find((candidate) => candidate.path === slide.path);
-    const browser = input.cases === "loose" ? null : (input.caseLabels[index] ?? null);
+    const browser = input.folders === "none" ? null : (input.folderNames[index] ?? null);
     if (found === undefined) {
-      differences.push({ path: slide.path, browser: caseText(browser), server: "Not seen" });
+      differences.push({ path: slide.path, browser: folderText(browser), server: "Not seen" });
       return;
     }
     if (found.outcome === "left-out" || found.duplicate_of !== null) return;
-    const there = found.case?.label ?? null;
+    const there = found.folder?.name ?? null;
     if (there !== browser) {
-      differences.push({ path: slide.path, browser: caseText(browser), server: caseText(there) });
+      differences.push({
+        path: slide.path,
+        browser: folderText(browser),
+        server: folderText(there),
+      });
     }
   });
   if (input.pair === "id") return differences;
@@ -152,7 +156,7 @@ export function compareSorting(input: PlaceInput, server: Sorting): SortDifferen
   return differences;
 }
 
-const caseText = (label: string | null) => (label === null ? "Loose, no case" : `Case ${label}`);
+const folderText = (name: string | null) => (name === null ? "In the project" : `Folder ${name}`);
 
 const slideText = (path: string | null) => (path === null ? "No slide" : `Slide ${path}`);
 
@@ -214,7 +218,7 @@ export async function placeAndUpload(
   const sorting = response.data;
   const packed = new Map<string, DroppedItem>();
   const itemOf = (path: string) => packed.get(path) ?? items.find((item) => item.path === path);
-  const caseIds = new Map<string, string | null>();
+  const folderIds = new Map<string, string | null>();
   const slideItems: DroppedItem[] = [];
   for (const slide of input.slides) {
     const sorted = sorting.slides.find((candidate) => candidate.path === slide.path);
@@ -222,7 +226,7 @@ export async function placeAndUpload(
     if (item === undefined || slide.size === 0) continue;
     if (sorted?.outcome === "left-out") continue;
     if (input.heldBack.includes(slide.path)) continue;
-    caseIds.set(slide.path, sorted?.case?.case_id ?? null);
+    folderIds.set(slide.path, sorted?.folder?.folder_id ?? null);
     slideItems.push(item);
   }
   for (const [index, slide] of slideItems.entries()) {
@@ -246,14 +250,14 @@ export async function placeAndUpload(
     const item = itemOf(result.item.path);
     const slideItem = slide === undefined ? undefined : itemOf(slide.path);
     if (item === undefined || slideItem === undefined || result.item.size === 0) continue;
-    if (!caseIds.has(slideItem.path)) continue;
-    caseIds.set(item.path, caseIds.get(slideItem.path) ?? null);
+    if (!folderIds.has(slideItem.path)) continue;
+    folderIds.set(item.path, folderIds.get(slideItem.path) ?? null);
     resultItems.push({ item, slide: slideItem });
   }
   onPlaced(
     [...slideItems, ...resultItems.map((result) => result.item)].map((item) => ({
       projectId: input.projectId,
-      caseId: caseIds.get(item.path) ?? null,
+      folderId: folderIds.get(item.path) ?? null,
       name: item.file.name,
       size: item.file.size,
       lastModified: item.file.lastModified,
@@ -276,7 +280,7 @@ export async function placeAndUpload(
       [item.file],
       {
         projectId: input.projectId,
-        caseId: caseIds.get(item.path) ?? null,
+        folderId: folderIds.get(item.path) ?? null,
         ...(result ? { result: true as const } : {}),
       },
       (uploadId) => wait(item.file).settle(uploadId),

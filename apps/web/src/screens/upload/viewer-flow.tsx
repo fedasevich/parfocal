@@ -59,8 +59,8 @@ function ViewerFlowBody({
       subtitle={
         <>
           <Trans>
-            To slide {preview.slide_label} in case{" "}
-            <span className="font-mono">{preview.case_label}</span>
+            To slide {preview.slide_label} in folder{" "}
+            <span className="font-mono">{preview.folder_name}</span>
           </Trans>
           , {project.name}
         </>

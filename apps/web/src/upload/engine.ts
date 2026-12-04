@@ -26,7 +26,7 @@ export type CreatedListener = (uploadId: string) => void;
 
 export type UploadTarget = {
   projectId: string;
-  caseId: string | null;
+  folderId: string | null;
   slideId?: string;
   result?: true;
 };

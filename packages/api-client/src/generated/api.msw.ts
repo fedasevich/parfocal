@@ -284,7 +284,6 @@ import {
   Availability,
   BuiltInTemplate,
   ButtonPlace,
-  CaseRule,
   Certainty,
   ChangeGroup,
   ChartStyle,
@@ -312,6 +311,7 @@ import {
   EventKind,
   EventStatus,
   FailureClass,
+  FolderRule,
   HitKind,
   ImportSourceKind,
   IngestStatus,
@@ -1050,7 +1050,7 @@ export const getGetUploadBatchResponseMock = (
       name: faker.string.alpha({ length: { min: 10, max: 20 } }),
       format: faker.string.alpha({ length: { min: 10, max: 20 } }),
       size_gb: faker.number.float({ min: 0, fractionDigits: 2 }),
-      case_label: faker.helpers.arrayElement([
+      folder_name: faker.helpers.arrayElement([
         faker.string.alpha({ length: { min: 10, max: 20 } }),
         null,
       ]),
@@ -1173,7 +1173,7 @@ export const getGetUploadBatchResponseMock = (
   },
   result_preview: {
     slide_label: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    case_label: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    folder_name: faker.string.alpha({ length: { min: 10, max: 20 } }),
     beside: faker.string.alpha({ length: { min: 10, max: 20 } }),
     file: faker.string.alpha({ length: { min: 10, max: 20 } }),
     detail: faker.string.alpha({ length: { min: 10, max: 20 } }),
@@ -4672,7 +4672,7 @@ export const getFindOpenUploadResponseMock = (): OpenUpload | null =>
       part_size: faker.number.int(),
       part_count: faker.number.int(),
       project_id: faker.string.uuid(),
-      case_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+      folder_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
       size: faker.number.int(),
       created_at: faker.date.past().toISOString().slice(0, 19) + "Z",
     },
@@ -4683,7 +4683,7 @@ export const getFindSentUploadsResponseMock = (): UploadState[] =>
   Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
     upload_id: faker.string.uuid(),
     project_id: faker.string.uuid(),
-    case_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    folder_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
     kind: faker.helpers.arrayElement(Object.values(UploadKind)),
     status: faker.helpers.arrayElement(Object.values(IngestStatus)),
     upload_status: faker.helpers.arrayElement(Object.values(UploadStatus)),
@@ -4729,7 +4729,7 @@ export const getGetUploadStatusResponseMock = (
 ): UploadState => ({
   upload_id: faker.string.uuid(),
   project_id: faker.string.uuid(),
-  case_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+  folder_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
   kind: faker.helpers.arrayElement(Object.values(UploadKind)),
   status: faker.helpers.arrayElement(Object.values(IngestStatus)),
   upload_status: faker.helpers.arrayElement(Object.values(UploadStatus)),
@@ -4844,7 +4844,7 @@ export const getPairUploadWithSlideResponseMock = (
 ): UploadState => ({
   upload_id: faker.string.uuid(),
   project_id: faker.string.uuid(),
-  case_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+  folder_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
   kind: faker.helpers.arrayElement(Object.values(UploadKind)),
   status: faker.helpers.arrayElement(Object.values(IngestStatus)),
   upload_status: faker.helpers.arrayElement(Object.values(UploadStatus)),
@@ -4928,7 +4928,7 @@ export const getChooseHowToImportResponseMock = (
 ): UploadState => ({
   upload_id: faker.string.uuid(),
   project_id: faker.string.uuid(),
-  case_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+  folder_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
   kind: faker.helpers.arrayElement(Object.values(UploadKind)),
   status: faker.helpers.arrayElement(Object.values(IngestStatus)),
   upload_status: faker.helpers.arrayElement(Object.values(UploadStatus)),
@@ -4966,7 +4966,7 @@ export const getLeaveResultOutResponseMock = (
 ): UploadState => ({
   upload_id: faker.string.uuid(),
   project_id: faker.string.uuid(),
-  case_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+  folder_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
   kind: faker.helpers.arrayElement(Object.values(UploadKind)),
   status: faker.helpers.arrayElement(Object.values(IngestStatus)),
   upload_status: faker.helpers.arrayElement(Object.values(UploadStatus)),
@@ -5006,14 +5006,17 @@ export const getSortDroppedFilesResponseMock = (
     () => ({
       path: faker.string.alpha({ length: { min: 10, max: 20 } }),
       outcome: faker.helpers.arrayElement(Object.values(SlideOutcome)),
-      case: faker.helpers.arrayElement([
+      folder: faker.helpers.arrayElement([
         {
-          label: faker.string.alpha({ length: { min: 10, max: 20 } }),
-          case_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+          name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+          folder_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
         },
         null,
       ]),
-      rule: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(CaseRule)), null]),
+      rule: faker.helpers.arrayElement([
+        faker.helpers.arrayElement(Object.values(FolderRule)),
+        null,
+      ]),
       duplicate_of: faker.helpers.arrayElement([faker.string.uuid(), null]),
     }),
   ),
@@ -5051,7 +5054,7 @@ export const getSortDroppedFilesResponseMock = (
   others: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
     faker.string.alpha({ length: { min: 10, max: 20 } }),
   ),
-  new_cases: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+  new_folders: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
     () => faker.string.alpha({ length: { min: 10, max: 20 } }),
   ),
   room: {
@@ -5069,14 +5072,17 @@ export const getApplyDroppedFilesResponseMock = (
     () => ({
       path: faker.string.alpha({ length: { min: 10, max: 20 } }),
       outcome: faker.helpers.arrayElement(Object.values(SlideOutcome)),
-      case: faker.helpers.arrayElement([
+      folder: faker.helpers.arrayElement([
         {
-          label: faker.string.alpha({ length: { min: 10, max: 20 } }),
-          case_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+          name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+          folder_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
         },
         null,
       ]),
-      rule: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(CaseRule)), null]),
+      rule: faker.helpers.arrayElement([
+        faker.helpers.arrayElement(Object.values(FolderRule)),
+        null,
+      ]),
       duplicate_of: faker.helpers.arrayElement([faker.string.uuid(), null]),
     }),
   ),
@@ -5114,7 +5120,7 @@ export const getApplyDroppedFilesResponseMock = (
   others: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
     faker.string.alpha({ length: { min: 10, max: 20 } }),
   ),
-  new_cases: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+  new_folders: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
     () => faker.string.alpha({ length: { min: 10, max: 20 } }),
   ),
   room: {
@@ -5136,10 +5142,10 @@ export const getListSourceFilesResponseMock = (
     size_gb: faker.number.float({ fractionDigits: 2 }),
     size_bytes: faker.helpers.arrayElement([faker.number.int(), null]),
     in_project: faker.datatype.boolean(),
-    case: faker.helpers.arrayElement([
+    folder: faker.helpers.arrayElement([
       {
-        label: faker.string.alpha({ length: { min: 10, max: 20 } }),
-        case_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+        name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+        folder_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
       },
       null,
     ]),
@@ -5278,7 +5284,7 @@ export const getCallProjectWebhookResponseMock = (
 ): WebhookAnswer => ({
   call_id: faker.string.uuid(),
   project_id: faker.string.uuid(),
-  case_id: faker.string.uuid(),
+  folder_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
   task: faker.helpers.arrayElement([
     {
       id: faker.string.uuid(),

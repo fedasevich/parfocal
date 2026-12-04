@@ -6,10 +6,10 @@ import { kindOf, pairResult, readDropped, sortDrop } from "../src/upload/drop.ts
 const at = (path: string, size = 10) => ({ path, size });
 
 const folder = [
-  at("P07-upload/S26-04812/A1_HE.svs"),
-  at("P07-upload/S26-04812/A1_HE.geojson"),
-  at("P07-upload/S26-04812/A2_HE.svs"),
-  at("P07-upload/S26-04812/A2_HE/cells.csv"),
+  at("P07-upload/Liver/A1_HE.svs"),
+  at("P07-upload/Liver/A1_HE.geojson"),
+  at("P07-upload/Liver/A2_HE.svs"),
+  at("P07-upload/Liver/A2_HE/cells.csv"),
   at("P07-upload/tumor_031.tif"),
   at("P07-upload/results/tumor_031_prob.png"),
   at("P07-upload/notes.txt"),
@@ -35,10 +35,10 @@ test("a mask is a result, even as a TIFF, and a slide named like one stays a sli
   assert.equal(kindOf("a/masked_A1.tiff"), "slide");
 });
 
-test("a folder is a case and slides beside the case folders stay loose", () => {
+test("a folder below the dropped folder is a folder and slides beside it go to the project", () => {
   const sorted = sortDrop(folder);
   assert.equal(sorted.slides.length, 3);
-  assert.deepEqual(sorted.caseOf, ["S26-04812", "S26-04812", null]);
+  assert.deepEqual(sorted.folderOf, ["Liver", "Liver", null]);
   assert.equal(sorted.results.length, 3);
   assert.deepEqual(
     sorted.others.map((item) => item.path),
@@ -46,18 +46,38 @@ test("a folder is a case and slides beside the case folders stay loose", () => {
   );
 });
 
-test("a single folder of slides is one case", () => {
-  const sorted = sortDrop([at("S26-1/a.svs"), at("S26-1/b.svs")]);
-  assert.deepEqual(sorted.caseOf, ["S26-1", "S26-1"]);
+test("a single folder of slides is one folder", () => {
+  const sorted = sortDrop([at("Kidney/a.svs"), at("Kidney/b.svs")]);
+  assert.deepEqual(sorted.folderOf, ["Kidney", "Kidney"]);
+});
+
+test("nested folders name the nearest folder and files outside any folder have none", () => {
+  const sorted = sortDrop([
+    at("drop/Liver/2026/a.svs"),
+    at("drop/Liver/b.svs"),
+    at("drop/c.svs"),
+    at("drop/results/c.geojson"),
+  ]);
+  assert.deepEqual(sorted.folderOf, ["2026", "Liver", null]);
+  assert.deepEqual(sortDrop([at("a.svs"), at("b.svs")]).folderOf, [null, null]);
+});
+
+test("the marker for the project and long names never make a folder", () => {
+  const sorted = sortDrop([
+    at("drop/~/a.svs"),
+    at(`drop/${"x".repeat(101)}/b.svs`),
+    at("drop/c.svs"),
+  ]);
+  assert.deepEqual(sorted.folderOf, [null, null, null]);
 });
 
 test("a result pairs beside its slide, in a folder named like the slide, or by name only", () => {
   const slides = sortDrop(folder).slides;
-  assert.deepEqual(pairResult(at("P07-upload/S26-04812/A1_HE.geojson"), slides, "auto"), {
+  assert.deepEqual(pairResult(at("P07-upload/Liver/A1_HE.geojson"), slides, "auto"), {
     slide: 0,
     how: "Same folder, same name",
   });
-  assert.deepEqual(pairResult(at("P07-upload/S26-04812/A2_HE/cells.csv"), slides, "auto"), {
+  assert.deepEqual(pairResult(at("P07-upload/Liver/A2_HE/cells.csv"), slides, "auto"), {
     slide: 1,
     how: "In a folder named like the slide",
   });
@@ -66,8 +86,8 @@ test("a result pairs beside its slide, in a folder named like the slide, or by n
     how: "Same name, other folder",
   });
   assert.equal(pairResult(at("P07-upload/results/other.png"), slides, "auto").slide, null);
-  assert.equal(pairResult(at("P07-upload/S26-04812/A2_HE/cells.csv"), slides, "name").slide, null);
-  assert.equal(pairResult(at("P07-upload/S26-04812/A1_HE.geojson"), slides, "id").slide, null);
+  assert.equal(pairResult(at("P07-upload/Liver/A2_HE/cells.csv"), slides, "name").slide, null);
+  assert.equal(pairResult(at("P07-upload/Liver/A1_HE.geojson"), slides, "id").slide, null);
 });
 
 test("the longest slide name wins and a longer word does not match", () => {
@@ -77,17 +97,17 @@ test("the longest slide name wins and a longer word does not match", () => {
   assert.equal(pairResult(at("A11.csv"), slides, "auto").slide, null);
 });
 
-test("the live model groups by case, lists results under slides and counts what uploads", () => {
+test("the live model groups by folder, lists results under slides and counts what uploads", () => {
   const model = createLiveModel(folder, freshLiveState());
   assert.deepEqual(
-    model.groups.map((group) => group.label),
-    ["S26-04812", null],
+    model.groups.map((group) => group.name),
+    ["Liver", null],
   );
   assert.equal(model.resultsOf(0).length, 1);
   assert.equal(model.unplaced.length, 0);
   assert.equal(model.fileCount, 6);
-  assert.equal(model.caseCount, 1);
-  assert.equal(model.looseCount, 1);
+  assert.equal(model.folderCount, 1);
+  assert.equal(model.projectCount, 1);
 });
 
 test("a result with no slide waits, a pick places it, leaving it out removes it from the upload", () => {
@@ -117,7 +137,7 @@ test("a result with no slide waits, a pick places it, leaving it out removes it 
 test("removing a slide sends its results back to Not matched yet", () => {
   const model = createLiveModel(folder, {
     ...freshLiveState(),
-    removed: { "P07-upload/S26-04812/A1_HE.svs": true },
+    removed: { "P07-upload/Liver/A1_HE.svs": true },
   });
   assert.equal(model.slides.length, 2);
   assert.equal(model.unplaced.length, 1);
@@ -130,10 +150,10 @@ test("an empty file is a problem and does not upload", () => {
   assert.equal(model.problems, 1);
 });
 
-test("keeping all slides loose drops the case groups", () => {
-  const model = createLiveModel(folder, { ...freshLiveState(), cases: "loose" });
+test("keeping all slides in the project drops the folder groups", () => {
+  const model = createLiveModel(folder, { ...freshLiveState(), folders: "none" });
   assert.deepEqual(
-    model.groups.map((group) => group.label),
+    model.groups.map((group) => group.name),
     [null],
   );
 });

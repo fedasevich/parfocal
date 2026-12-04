@@ -25,7 +25,7 @@ export type UploadState = {
   removedResults: Record<number, boolean>;
   added: Record<number, boolean>;
   pair: PairRule;
-  cases: "names" | "loose";
+  folders: "names" | "none";
   ruleOpen: boolean;
   shapeOpen: boolean;
   placed: Record<number, number>;
@@ -46,7 +46,7 @@ export const freshState = (): UploadState => ({
   removedResults: {},
   added: {},
   pair: "auto",
-  cases: "names",
+  folders: "names",
   ruleOpen: false,
   shapeOpen: false,
   placed: {},
@@ -130,8 +130,8 @@ export function createUploadModel(batch: UploadBatch, state: UploadState) {
   const leftCount = Object.entries(state.left).filter(
     ([index, on]) => on && problemIn(Number(index)),
   ).length;
-  const inCase = slides.filter((index) => batch.slides[index]?.case_label !== null);
-  const loose = slides.filter((index) => batch.slides[index]?.case_label === null);
+  const inFolder = slides.filter((index) => batch.slides[index]?.folder_name !== null);
+  const inProject = slides.filter((index) => batch.slides[index]?.folder_name === null);
   const unmatched = results.filter((index) => resultTo(index).slide === null);
   const resultsOf = (slide: number) => [
     ...results
@@ -172,8 +172,8 @@ export function createUploadModel(batch: UploadBatch, state: UploadState) {
     matched,
     openProblems,
     leftCount,
-    inCase,
-    loose,
+    inFolder,
+    inProject,
     unmatched,
     resultsOf,
     openIn,

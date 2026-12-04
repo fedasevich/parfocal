@@ -4,7 +4,7 @@ const p07 = "00000000-0000-4000-8003-000000000007";
 const p03 = "00000000-0000-4000-8003-000000000003";
 const storage = "http://127.0.0.1:9161/e2e";
 
-type Created = { filename: string; caseId: string | null };
+type Created = { filename: string; folderId: string | null };
 
 async function fakeStorage(page: Page) {
   const created: Created[] = [];
@@ -28,9 +28,9 @@ async function fakeStorage(page: Page) {
       counter += 1;
       const draft = request.postDataJSON() as {
         filename: string;
-        metadata: { case_id?: string };
+        metadata: { folder_id?: string };
       };
-      created.push({ filename: draft.filename, caseId: draft.metadata.case_id ?? null });
+      created.push({ filename: draft.filename, folderId: draft.metadata.folder_id ?? null });
       await route.fulfill({
         status: 201,
         headers,
@@ -112,6 +112,6 @@ for (const target of targets) {
       buffer: Buffer.from("slide"),
     });
     await expect(page.getByTestId("upload-row")).toHaveAttribute("data-status", "done");
-    expect(created).toEqual([{ filename: "fake_slide.svs", caseId: folderId }]);
+    expect(created).toEqual([{ filename: "fake_slide.svs", folderId }]);
   });
 }

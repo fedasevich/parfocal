@@ -26,7 +26,7 @@ function problemText(data: unknown, fallback: string) {
 function detailOf(file: SourceFile, projectCode: string) {
   if (file.in_project) return t`${file.detail} · already in ${projectCode}`;
   if (file.message) return `${file.detail} · ${file.message}`;
-  return file.case ? t`${file.detail} · case ${file.case.label}` : file.detail;
+  return file.folder ? t`${file.detail} · folder ${file.folder.name}` : file.detail;
 }
 
 function importable(file: SourceFile) {

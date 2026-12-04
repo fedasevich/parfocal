@@ -20912,10 +20912,17 @@
                     "title": "Results",
                     "type": "array"
                   },
-                  "case_id": {
-                    "format": "uuid",
-                    "title": "Case Id",
-                    "type": "string"
+                  "folder_id": {
+                    "anyOf": [
+                      {
+                        "format": "uuid",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Folder Id"
                   },
                   "task_id": {
                     "anyOf": [
@@ -20931,8 +20938,7 @@
                   }
                 },
                 "required": [
-                  "slide",
-                  "case_id"
+                  "slide"
                 ],
                 "title": "WebhookCall",
                 "type": "object"
@@ -61148,28 +61154,6 @@
         ],
         "title": "Candidate"
       },
-      "CaseLabel": {
-        "type": "string",
-        "maxLength": 100,
-        "minLength": 1
-      },
-      "CaseRule": {
-        "type": "string",
-        "enum": [
-          "folder",
-          "file-name",
-          "picked"
-        ],
-        "title": "CaseRule"
-      },
-      "CasesFrom": {
-        "type": "string",
-        "enum": [
-          "names",
-          "loose"
-        ],
-        "title": "CasesFrom"
-      },
       "Certainty": {
         "type": "string",
         "enum": [
@@ -65224,6 +65208,19 @@
         ],
         "title": "FolderGroup"
       },
+      "FolderName": {
+        "type": "string",
+        "maxLength": 100,
+        "minLength": 1
+      },
+      "FolderRule": {
+        "type": "string",
+        "enum": [
+          "folder",
+          "picked"
+        ],
+        "title": "FolderRule"
+      },
       "FolderSummary": {
         "properties": {
           "id": {
@@ -65254,6 +65251,14 @@
           "created_at"
         ],
         "title": "FolderSummary"
+      },
+      "FoldersFrom": {
+        "type": "string",
+        "enum": [
+          "names",
+          "none"
+        ],
+        "title": "FoldersFrom"
       },
       "FormChange": {
         "properties": {
@@ -70952,7 +70957,7 @@
             "format": "uuid",
             "title": "Project Id"
           },
-          "case_id": {
+          "folder_id": {
             "anyOf": [
               {
                 "type": "string",
@@ -70962,7 +70967,7 @@
                 "type": "null"
               }
             ],
-            "title": "Case Id"
+            "title": "Folder Id"
           },
           "size": {
             "type": "integer",
@@ -70981,7 +70986,7 @@
           "part_size",
           "part_count",
           "project_id",
-          "case_id",
+          "folder_id",
           "size",
           "created_at"
         ],
@@ -72079,7 +72084,7 @@
             "format": "uuid",
             "title": "Project Id"
           },
-          "case_id": {
+          "folder_id": {
             "anyOf": [
               {
                 "type": "string",
@@ -72089,7 +72094,7 @@
                 "type": "null"
               }
             ],
-            "title": "Case Id"
+            "title": "Folder Id"
           },
           "by": {
             "$ref": "#/components/schemas/PairBy",
@@ -75900,9 +75905,9 @@
             "type": "string",
             "title": "Slide Label"
           },
-          "case_label": {
+          "folder_name": {
             "type": "string",
-            "title": "Case Label"
+            "title": "Folder Name"
           },
           "beside": {
             "type": "string",
@@ -75957,7 +75962,7 @@
         "type": "object",
         "required": [
           "slide_label",
-          "case_label",
+          "folder_name",
           "beside",
           "file",
           "detail",
@@ -81175,19 +81180,19 @@
             "type": "string",
             "title": "Path"
           },
-          "case": {
+          "folder_name": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/CaseLabel"
+                "$ref": "#/components/schemas/FolderName"
               },
               {
                 "type": "null"
               }
             ]
           },
-          "loose": {
+          "in_project": {
             "type": "boolean",
-            "title": "Loose",
+            "title": "In Project",
             "default": false
           },
           "keep": {
@@ -81741,8 +81746,8 @@
       "SlideOutcome": {
         "type": "string",
         "enum": [
-          "in-case",
-          "loose",
+          "in-folder",
+          "in-project",
           "left-out"
         ],
         "title": "SlideOutcome"
@@ -82268,32 +82273,6 @@
         "type": "string",
         "pattern": "^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$"
       },
-      "SortedCase": {
-        "properties": {
-          "label": {
-            "type": "string",
-            "title": "Label"
-          },
-          "case_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "uuid"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Case Id"
-          }
-        },
-        "type": "object",
-        "required": [
-          "label",
-          "case_id"
-        ],
-        "title": "SortedCase"
-      },
       "SortedFile": {
         "properties": {
           "path": {
@@ -82340,6 +82319,32 @@
         ],
         "title": "SortedFile"
       },
+      "SortedFolder": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "folder_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Folder Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "folder_id"
+        ],
+        "title": "SortedFolder"
+      },
       "SortedSlide": {
         "properties": {
           "path": {
@@ -82349,10 +82354,10 @@
           "outcome": {
             "$ref": "#/components/schemas/SlideOutcome"
           },
-          "case": {
+          "folder": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/SortedCase"
+                "$ref": "#/components/schemas/SortedFolder"
               },
               {
                 "type": "null"
@@ -82362,7 +82367,7 @@
           "rule": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/CaseRule"
+                "$ref": "#/components/schemas/FolderRule"
               },
               {
                 "type": "null"
@@ -82386,7 +82391,7 @@
         "required": [
           "path",
           "outcome",
-          "case",
+          "folder",
           "rule",
           "duplicate_of"
         ],
@@ -82415,12 +82420,12 @@
             "type": "array",
             "title": "Others"
           },
-          "new_cases": {
+          "new_folders": {
             "items": {
               "type": "string"
             },
             "type": "array",
-            "title": "New Cases"
+            "title": "New Folders"
           },
           "room": {
             "$ref": "#/components/schemas/ProjectRoom"
@@ -82431,7 +82436,7 @@
           "slides",
           "results",
           "others",
-          "new_cases",
+          "new_folders",
           "room"
         ],
         "title": "Sorting"
@@ -82443,8 +82448,8 @@
             "format": "uuid",
             "title": "Project Id"
           },
-          "cases": {
-            "$ref": "#/components/schemas/CasesFrom",
+          "folders": {
+            "$ref": "#/components/schemas/FoldersFrom",
             "default": "names"
           },
           "by": {
@@ -82486,32 +82491,6 @@
         ],
         "title": "SortingRequest"
       },
-      "SourceCase": {
-        "properties": {
-          "label": {
-            "type": "string",
-            "title": "Label"
-          },
-          "case_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "uuid"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Case Id"
-          }
-        },
-        "type": "object",
-        "required": [
-          "label",
-          "case_id"
-        ],
-        "title": "SourceCase"
-      },
       "SourceFile": {
         "properties": {
           "name": {
@@ -82541,10 +82520,10 @@
             "type": "boolean",
             "title": "In Project"
           },
-          "case": {
+          "folder": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/SourceCase"
+                "$ref": "#/components/schemas/SourceFolder"
               },
               {
                 "type": "null"
@@ -82590,12 +82569,38 @@
           "size_gb",
           "size_bytes",
           "in_project",
-          "case",
+          "folder",
           "refused",
           "message",
           "result"
         ],
         "title": "SourceFile"
+      },
+      "SourceFolder": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "folder_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Folder Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "folder_id"
+        ],
+        "title": "SourceFolder"
       },
       "SourceListing": {
         "properties": {
@@ -86619,7 +86624,7 @@
             "exclusiveMinimum": 0.0,
             "title": "Size Gb"
           },
-          "case_label": {
+          "folder_name": {
             "anyOf": [
               {
                 "type": "string"
@@ -86628,7 +86633,7 @@
                 "type": "null"
               }
             ],
-            "title": "Case Label"
+            "title": "Folder Name"
           },
           "steps": {
             "items": {
@@ -86674,7 +86679,7 @@
           "name",
           "format",
           "size_gb",
-          "case_label",
+          "folder_name",
           "steps",
           "steps_done",
           "running",
@@ -86726,7 +86731,7 @@
             "format": "uuid",
             "title": "Project Id"
           },
-          "case_id": {
+          "folder_id": {
             "anyOf": [
               {
                 "type": "string",
@@ -86736,7 +86741,7 @@
                 "type": "null"
               }
             ],
-            "title": "Case Id"
+            "title": "Folder Id"
           },
           "size": {
             "type": "integer",
@@ -86885,7 +86890,7 @@
             "format": "uuid",
             "title": "Project Id"
           },
-          "case_id": {
+          "folder_id": {
             "anyOf": [
               {
                 "type": "string",
@@ -86895,7 +86900,7 @@
                 "type": "null"
               }
             ],
-            "title": "Case Id"
+            "title": "Folder Id"
           },
           "kind": {
             "$ref": "#/components/schemas/UploadKind"
@@ -87039,7 +87044,7 @@
         "required": [
           "upload_id",
           "project_id",
-          "case_id",
+          "folder_id",
           "kind",
           "status",
           "upload_status",
@@ -87427,10 +87432,17 @@
             "format": "uuid",
             "title": "Project Id"
           },
-          "case_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Case Id"
+          "folder_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Folder Id"
           },
           "task": {
             "anyOf": [
@@ -87458,7 +87470,7 @@
         "required": [
           "call_id",
           "project_id",
-          "case_id",
+          "folder_id",
           "task",
           "repeated",
           "links"
