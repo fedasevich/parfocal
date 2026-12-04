@@ -7771,7 +7771,7 @@ The approved prototype moves from the two HTML artifacts into `apps/web` and `pa
   Done when a worker test turns a fixture heatmap into the expected regions, and the deployed test_065 run stores tumor regions that overlap the slide's known tumor, recorded in a result file.
   Depends on PROTO-213. Size: M.
 
-- [ ] PROTO-225 · A finished cell run shows its kept cells and real cost, and Auto region uses the chosen quality
+- [x] PROTO-225 · A finished cell run shows its kept cells and real cost, and Auto region uses the chosen quality
   The walk of v0.74.1 (docs/results/2026-11-28-walk-v0.74.1.md) found that no route or screen shows a finished run's kept and dropped cells or its real cost, which the walk read only with a SELECT on job_steps.result. gpu_seconds reads 0 while the model stage runs, the stored cell count is 239 below kept_cells, likely from merging cells found twice where tiles overlap, and auto-layer reads data-quality fast while the model choice is Good. Show kept cells, dropped cells, GPU seconds and cost in the finished job dialog, count GPU seconds during the model stage, say why the stored count differs, and make Auto region follow the chosen quality.
   Done when an API test returns kept cells and cost for a finished area run, a Playwright spec on the fake API shows them in the job dialog and an Auto region drag under Good reads data-quality good, and a deployed area run on test_065 shows its numbers on screen.
   Depends on PROTO-214, PROTO-200. Size: M.
