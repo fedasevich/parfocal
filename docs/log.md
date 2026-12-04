@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-04
 
+- PROTO-264 The owner saw the arrow of the Folder dropdown in Move to another folder pressed against the border and asked to fix it everywhere. Five dropdowns still use the browser's own control. PROTO-264 (every dropdown is the app's own) replaces them, in the same batch as PROTO-261 (row menus and the sidebar's New project entry).
 - PROTO-263 In a side chat the owner asked for a simple dropdown or selector of the project colors in the project settings, so it is configurable. The session of that chat passed it on. PROTO-263 (the project color can be changed in Settings) holds it, built in the same batch as PROTO-261 (row menus and the sidebar's New project entry).
 - PROTO-261 The owner also asked to remove New project from the Projects list in the sidebar, because the top bar already has it.
 - PROTO-261 The owner sent four points about the slides table of a project page, from the live app on v0.110.0, to solve later: make Outside any folder look different from a folder name, move the slide row actions into a three-dot menu and leave Open, move Upload slides and Edit slides into the folder's three-dot menu, and make folders draggable with a setting in the menu for starting collapsed. They are PROTO-261 (menus and the Outside any folder look) and PROTO-262 (folder order and starting collapsed).

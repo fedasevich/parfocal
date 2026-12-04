@@ -7921,6 +7921,11 @@ The approved prototype moves from the two HTML artifacts into `apps/web` and `pa
   Done when a browser spec on the fake API picks another color in Settings, and the sidebar and the Settings tab show it, also after a reload.
   Depends on PROTO-261. Size: S.
 
+- [ ] PROTO-264 · Every dropdown is the app's own, so its arrow keeps its distance from the border
+  On 2026-12-04 the owner saw the Folder dropdown in "Move to another folder" with its arrow pressed against the border and asked to fix it everywhere. Five dropdowns use the browser's own control instead of the app's: Folder in that dialog, Scope and Order in the run panel of the viewer, and the saved map and version lists of a painted map. They become the app's dropdown, and a lint rule keeps the browser's own one out of `apps/web/src`.
+  Done when no `select` element is left in `apps/web/src`, the lint rule fails on a new one, and the specs that use these five dropdowns pass.
+  Depends on PROTO-261. Size: S.
+
 - [x] PROTO-259 · Every button that starts an action shows a spinner until it finishes
   On 2026-12-02 the owner asked that Submit and every other button in the app show a spinning loader while its action runs, and that every place be checked. The shared Button in packages/ui has no busy state today, and only Submit got one (PROTO-230, Submit shows a spinner). Button gets a busy prop that shows a spinner in place of its icon, keeps its width, sets aria-busy and blocks a second press. Every button in apps/web that waits on a request, such as Submit, Save, Send, Delete, Invite, Upload and Export, passes its mutation's pending state to it.
   Done when a unit test shows a busy Button with a spinner, aria-busy and a blocked second click, a Storybook story shows it, a script or test lists every Button whose handler calls a mutation and finds none without busy, and a browser spec on the fake API with a delayed response sees the spinner on Submit, a dialog Save and a Delete.
