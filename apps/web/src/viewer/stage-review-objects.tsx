@@ -66,6 +66,7 @@ import { StageCoachAnswerTip, StageCoachOnSlide, StageCoachStepTip } from "./sta
 import { StageFocusCard } from "./stage-focus.tsx";
 import {
   cellsInTissueOrder,
+  framedArea,
   guidedZoomLimit,
   nextOpenObject,
   outlineArea,
@@ -225,10 +226,13 @@ export function StageReviewObjects({
   const measurements = useStageRulers(!guided);
   const rulers = measurements?.rulers ?? [];
   const flyTo = (id: string | null) => {
-    const area = outlineArea(
-      objects.find((item) => item.object === id)?.outline ??
-        rulers.find((item) => item.label === id)?.points,
-      reviewMinSide,
+    const area = framedArea(
+      outlineArea(
+        objects.find((item) => item.object === id)?.outline ??
+          rulers.find((item) => item.label === id)?.points,
+        reviewMinSide,
+      ),
+      settings.zoom,
     );
     if (area !== null) void engine.flyToArea(area, guidedZoomLimit);
   };
@@ -268,9 +272,12 @@ export function StageReviewObjects({
     focusedObject.current = wanted;
     setDone(false);
     setCurrent(wanted);
-    const area = outlineArea(objects.find((item) => item.object === wanted)?.outline);
+    const area = framedArea(
+      outlineArea(objects.find((item) => item.object === wanted)?.outline, reviewMinSide),
+      settings.zoom,
+    );
     if (area !== null) void engine.flyToArea(area, guidedZoomLimit);
-  }, [wanted, objects, engine]);
+  }, [wanted, objects, engine, settings.zoom]);
   const stepGoal = useRef<CalmCamera | null>(null);
   const stepTo = (id: string) => {
     const cell = outlineCentre(objects.find((item) => item.object === id)?.outline);
@@ -326,12 +333,12 @@ export function StageReviewObjects({
       setDone(true);
       return;
     }
-    const area = outlineArea(
-      objects.find((item) => item.object === current)?.outline,
-      reviewMinSide,
+    const area = framedArea(
+      outlineArea(objects.find((item) => item.object === current)?.outline, reviewMinSide),
+      settings.zoom,
     );
     if (area !== null) void engine.flyToArea(area, guidedZoomLimit);
-  }, [ready, objects, engine, current, opensOnOpinion]);
+  }, [ready, objects, engine, current, opensOnOpinion, settings.zoom]);
   useEffect(() => {
     if (ready) reported.current?.(current);
   }, [ready, current]);
@@ -366,7 +373,20 @@ export function StageReviewObjects({
   };
   const currentItem = objects.find((item) => item.object === current);
   const currentOutline = currentItem?.outline;
-  const currentArea = useMemo(() => outlineArea(currentOutline), [currentOutline]);
+  const currentArea = useMemo(
+    () => framedArea(outlineArea(currentOutline, reviewMinSide), settings.zoom),
+    [currentOutline, settings.zoom],
+  );
+  const previousZoom = useRef(settings.zoom);
+  useEffect(() => {
+    if (previousZoom.current === settings.zoom) return;
+    previousZoom.current = settings.zoom;
+    if (!guided || !ready || done || fitted.current || current === null || currentArea === null) {
+      return;
+    }
+    keptGoal.current = null;
+    void engine.flyToArea(currentArea, guidedZoomLimit);
+  }, [settings.zoom, guided, ready, done, current, currentArea, engine]);
   const currentFix = current === null ? undefined : fixes.fixed.get(current);
   const originalRing = useMemo(() => ringOfOutline(currentOutline), [currentOutline]);
   const currentRing = useMemo(() => {
