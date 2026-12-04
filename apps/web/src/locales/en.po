@@ -7254,7 +7254,7 @@ msgid "Earcut triangulation"
 msgstr "Earcut triangulation"
 
 #: src/screens/admin/templates.tsx
-#: src/screens/project/slides-tab.tsx
+#: src/screens/project/slide-row-menu.tsx
 #: src/screens/review/object-card.tsx
 msgid "Edit"
 msgstr "Edit"
@@ -7275,8 +7275,8 @@ msgstr "Edit shape"
 msgid "Edit slide"
 msgstr "Edit slide"
 
+#: src/screens/project/folder-row-menu.tsx
 #: src/screens/project/folder-slides-editor.tsx
-#: src/screens/project/slides-tab.tsx
 msgid "Edit slides"
 msgstr "Edit slides"
 
@@ -10739,6 +10739,7 @@ msgstr "MONAI server"
 #: src/screens/new-task/reviewers-step.tsx
 #: src/screens/project/folder-row-menu.tsx
 #: src/screens/project/project-page.tsx
+#: src/screens/project/slide-row-menu.tsx
 #: src/screens/project/task-row-menu.tsx
 msgid "More"
 msgstr "More"
@@ -10759,6 +10760,10 @@ msgstr "More actions for {name}"
 #: src/screens/project/folder-row-menu.tsx
 msgid "More actions for folder {folderName}"
 msgstr "More actions for folder {folderName}"
+
+#: src/screens/project/slide-row-menu.tsx
+msgid "More actions for slide {slideTitle}"
+msgstr "More actions for slide {slideTitle}"
 
 #. placeholder {0}: invitation.email
 #. placeholder {0}: member.display_name
@@ -11081,7 +11086,6 @@ msgstr "New pinned thread"
 #: src/screens/admin/sections.tsx
 #: src/screens/home/home-screen.tsx
 #: src/screens/my-work/all-slides-tab.tsx
-#: src/shell/global-shell.tsx
 #: src/shell/page-title-names.ts
 #: src/shell/palette-labels.tsx
 msgid "New project"
@@ -20220,7 +20224,7 @@ msgstr "Upload of {0}"
 msgid "Upload of {name}"
 msgstr "Upload of {name}"
 
-#: src/screens/project/slides-tab.tsx
+#: src/screens/project/folder-row-menu.tsx
 #: src/screens/upload/folder-upload-drawer.tsx
 msgid "Upload slides"
 msgstr "Upload slides"

@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from "./a11y.ts";
+import { chooseFromFolderMenu, chooseFromSlideMenu } from "./row-menus.ts";
 
 const p07 = "00000000-0000-4000-8003-000000000007";
 
@@ -110,7 +111,7 @@ for (const size of sizes) {
       await documentDoesNotScroll(page);
       await backToSlidesAsOwner(page);
 
-      await slideRow(page, "tumor_031").getByRole("button", { name: "File into a folder" }).click();
+      await chooseFromSlideMenu(slideRow(page, "tumor_031"), "File into a folder");
       const file = page.getByRole("dialog", { name: "File into a folder" });
       await fits(page, file, [file.getByRole("button", { name: /File slide/ })]);
       await file.getByRole("button", { name: /File slide/ }).click();
@@ -122,7 +123,7 @@ for (const size of sizes) {
       await expand(page, "S26-92001");
       await expect(slideRow(page, "tumor_031")).toBeVisible();
 
-      await group(page, "S26-92001").getByRole("button", { name: "Edit slides" }).click();
+      await chooseFromFolderMenu(group(page, "S26-92001"), "Edit slides");
       const editor = page.getByRole("dialog", { name: "Edit slides" });
       await fits(page, editor, [editor.getByRole("button", { name: /Save slides/ })]);
       await expect(editor.getByLabel("Requested by")).toHaveCount(0);
@@ -131,9 +132,7 @@ for (const size of sizes) {
       await editor.getByRole("button", { name: "Close" }).first().click();
       await expect(editor).toBeHidden();
 
-      await slideRow(page, "tumor_031")
-        .getByRole("button", { name: "Move to another folder" })
-        .click();
+      await chooseFromSlideMenu(slideRow(page, "tumor_031"), "Move to another folder");
       const move = page.getByRole("dialog", { name: "Move to another folder" });
       await fits(page, move, [move.getByRole("button", { name: /Move slide/ })]);
       await move
@@ -144,7 +143,7 @@ for (const size of sizes) {
       await expect(move).toBeHidden();
       await expect(page.getByText("is now outside any folder")).toBeVisible();
 
-      await group(page, "S26-92001").getByRole("button", { name: "Upload slides" }).click();
+      await chooseFromFolderMenu(group(page, "S26-92001"), "Upload slides");
       const drawer = page.getByTestId("upload-drawer");
       await fits(page, drawer, [drawer.getByRole("button", { name: "Close" })]);
       await page.getByTestId("file-input").setInputFiles(

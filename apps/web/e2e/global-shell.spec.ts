@@ -18,7 +18,7 @@ test("the top bar carries each control and the sidebar lists the places to go", 
   const side = page.getByRole("navigation", { name: "Main" });
   await expect(side.getByRole("link", { name: /^Home/ })).toBeVisible();
   await expect(side.getByRole("link", { name: /^My work/ })).toBeVisible();
-  await expect(side.getByRole("link", { name: /^New project/ })).toBeVisible();
+  await expect(side.getByRole("link", { name: /^New project/ })).toHaveCount(0);
 });
 
 test("the sidebar has no Mentions entry", async ({ page }) => {

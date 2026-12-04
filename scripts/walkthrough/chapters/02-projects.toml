@@ -80,7 +80,7 @@ api = ["/api/projects/{project:Scanner format comparison}/slides"]
 role = "researcher"
 title = "Compare two slides from the list"
 url = "/projects/{project:Scanner format comparison}?tab=slides"
-click = "Tick two slides, such as CMU-1.tiff and CMU-1.ndpi, and press Compare. Edit slides lets you rename or move them."
+click = "Tick two slides, such as CMU-1.tiff and CMU-1.ndpi, and press Compare. Open the three-dot menu on the folder and choose Edit slides to rename or move them."
 expect = "The viewer opens both side by side, and moving one moves the other."
 why = "A researcher checks the same tissue from two scanners in one view."
 api = ["/api/projects/{project:Scanner format comparison}/result-sets"]

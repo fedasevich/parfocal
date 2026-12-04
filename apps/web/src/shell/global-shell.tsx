@@ -111,16 +111,6 @@ export function GlobalShell({ children }: { children: ReactNode }) {
             ...(slides === undefined ? {} : { count: slides }),
           };
         }),
-        ...(canCreateProjects(me)
-          ? [
-              {
-                id: "new-project",
-                href: destinations.newProject(),
-                label: t`New project`,
-                icon: "folder" as const,
-              },
-            ]
-          : []),
       ],
     },
     {

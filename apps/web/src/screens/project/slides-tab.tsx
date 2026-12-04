@@ -66,8 +66,9 @@ import {
 } from "./slide-filter-model.ts";
 import { type SlideToast, useSlideMove } from "./slide-move-action.ts";
 import { SlideMoveDialog } from "./slide-move-dialog.tsx";
-import { canDrop, dragReason, moveTitle } from "./slide-move-model.ts";
+import { canDrop, dragReason } from "./slide-move-model.ts";
 import { reviewersOf } from "./slide-reviews.ts";
+import { SlideRowMenu } from "./slide-row-menu.tsx";
 import { FolderSlidesEmpty, ProjectSlidesEmpty, SlidesNoMatch } from "./slides-empty.tsx";
 
 type SlideFolder = { id: string; name: string };
@@ -438,6 +439,7 @@ export function SlidesTab({
                     data-testid="folder-group"
                     focused={folder !== undefined && group.folder?.id === folder}
                     data-group={group.folder?.name ?? ""}
+                    data-outside={group.folder === null ? "" : undefined}
                     data-drop={dragged === undefined ? undefined : takes(group) ? "ready" : "off"}
                     className="cursor-pointer"
                     onClick={() => setShut({ ...shut, [groupKey(group)]: expanded })}
@@ -451,7 +453,10 @@ export function SlidesTab({
                     <TableCell
                       colSpan={4}
                       className={cn(
-                        "bg-surf-section px-4 py-2.5 whitespace-normal",
+                        "px-4 py-2.5 whitespace-normal",
+                        group.folder === null
+                          ? "border-t-2 border-dashed border-line-strong bg-surf-panel"
+                          : "bg-surf-section",
                         dragged !== undefined &&
                           takes(group) &&
                           "outline-1 -outline-offset-1 outline-dashed outline-line-strong",
@@ -466,16 +471,22 @@ export function SlidesTab({
                           className="inline-flex min-h-6 cursor-pointer items-center gap-2.5 border-0 bg-transparent p-0 text-left text-fg-dim"
                         >
                           <Icon name={expanded ? "down" : "next"} />
-                          <b className="font-semibold text-fg">{group.label}</b>
+                          {group.folder === null ? <Icon name="slides" /> : null}
+                          <b
+                            className={cn(
+                              "font-semibold",
+                              group.folder === null ? "text-fg-dim italic" : "text-fg",
+                            )}
+                          >
+                            {group.label}
+                          </b>
                         </button>
                         <span>{group.sub}</span>
                         {owner && group.folder !== null ? (
                           <span className="ml-auto flex items-center gap-1">
-                            <Button
-                              size="xs"
-                              variant="ghost"
-                              onClick={(event) => {
-                                event.stopPropagation();
+                            <FolderRowMenu
+                              folderName={group.folder.name}
+                              onUpload={() => {
                                 if (group.folder !== null) {
                                   void navigate({
                                     to: "/projects/$projectId/folders/$folderId/upload",
@@ -483,21 +494,9 @@ export function SlidesTab({
                                   });
                                 }
                               }}
-                            >
-                              <Trans>Upload slides</Trans>
-                            </Button>
-                            <Button
-                              size="xs"
-                              variant="ghost"
-                              onClick={(event) => {
-                                event.stopPropagation();
+                              onEditSlides={() => {
                                 if (group.folder !== null) setEditing(group.folder);
                               }}
-                            >
-                              <Trans>Edit slides</Trans>
-                            </Button>
-                            <FolderRowMenu
-                              folderName={group.folder.name}
                               onRename={() => {
                                 if (group.folder !== null) setRenaming(group.folder);
                               }}
@@ -672,6 +671,7 @@ function SlideRow({
       <TableRow
         ref={rowRef}
         data-testid="slide-row"
+        data-filed={slide.folder !== null}
         className={cn(
           "group cursor-pointer [&>td]:px-4 [&>td]:py-(--density-list-row-y) [&>td]:whitespace-normal",
           expanded && "border-b-transparent [&>td]:bg-surf-hl",
@@ -806,32 +806,12 @@ function SlideRow({
             data-testid="slide-actions"
             className="flex flex-nowrap items-center justify-end gap-1.5"
           >
-            {onEdit ? (
-              <Button
-                size="sm"
-                variant="ghost"
-                className="shrink-0"
-                onClick={(event) => {
-                  event.stopPropagation();
-                  onEdit();
-                }}
-              >
-                <Trans>Edit</Trans>
-              </Button>
-            ) : null}
-            {onMove ? (
-              <Button
-                size="sm"
-                variant="ghost"
-                className="shrink-0"
-                onClick={(event) => {
-                  event.stopPropagation();
-                  onMove();
-                }}
-              >
-                {moveTitle(slide.folder !== null)}
-              </Button>
-            ) : null}
+            <SlideRowMenu
+              slideTitle={slideTitle(slide)}
+              filed={slide.folder !== null}
+              onEdit={onEdit}
+              onMove={onMove}
+            />
             <Button
               size="sm"
               className="shrink-0"

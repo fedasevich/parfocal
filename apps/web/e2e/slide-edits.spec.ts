@@ -1,4 +1,5 @@
 import { expect, test } from "./a11y.ts";
+import { chooseFromFirstFolderMenu } from "./row-menus.ts";
 
 const p07 = "00000000-0000-4000-8003-000000000007";
 
@@ -15,7 +16,7 @@ test("an owner edits label, stain and order of the slides of a folder through th
   });
 
   await page.goto(`/projects/${p07}?tab=slides&as=DH`);
-  await page.getByRole("button", { name: "Edit slides" }).first().click();
+  await chooseFromFirstFolderMenu(page, "Edit slides");
   const dialog = page.getByRole("dialog", { name: "Edit slides" });
   await expect(dialog.getByTestId("slide-edit-row")).toHaveCount(3);
   await expect(dialog.getByLabel("Label of slide 1")).toHaveValue("A1");
@@ -44,7 +45,7 @@ test("an owner edits label, stain and order of the slides of a folder through th
     },
   ]);
 
-  await page.getByRole("button", { name: "Edit slides" }).first().click();
+  await chooseFromFirstFolderMenu(page, "Edit slides");
   const again = page.getByRole("dialog", { name: "Edit slides" });
   await expect(again.getByLabel("Label of slide 1")).toHaveValue("A1-b");
   await expect(again.getByLabel("Stain of slide 1")).toHaveValue("PAS");

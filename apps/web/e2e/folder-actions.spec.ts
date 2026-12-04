@@ -1,6 +1,7 @@
 import { expect as baseExpect, test as baseTest } from "@playwright/test";
 import { expect, test } from "./a11y.ts";
 import { area, ok, onRealApi, realTags, signIn } from "./real.ts";
+import { chooseFromSlideMenu } from "./row-menus.ts";
 
 const p07 = "00000000-0000-4000-8003-000000000007";
 
@@ -69,7 +70,7 @@ test("an owner edits the label and stain of a slide outside a folder", async ({ 
 
   await page.goto(`/projects/${p07}?tab=slides&as=DH`);
   const looseRow = page.getByTestId("slide-row").filter({ hasText: "tumor_031" });
-  await looseRow.getByRole("button", { name: "Edit" }).click();
+  await chooseFromSlideMenu(looseRow, "Edit");
   const dialog = page.getByRole("dialog", { name: "Edit slide" });
   await expect(dialog.getByLabel("Label")).toHaveValue("tumor_031");
   await expect(dialog.getByLabel("Stain")).toHaveValue("H&E");
@@ -89,7 +90,7 @@ test("an owner edits the label and stain of a slide outside a folder", async ({ 
 
   const updated = page.getByTestId("slide-row").filter({ hasText: "tumor_031-b · PAS" });
   await expect(updated).toBeVisible();
-  await updated.getByRole("button", { name: "Edit" }).click();
+  await chooseFromSlideMenu(updated, "Edit");
   const again = page.getByRole("dialog", { name: "Edit slide" });
   await expect(again.getByLabel("Label")).toHaveValue("tumor_031-b");
   await expect(again.getByLabel("Stain")).toHaveValue("PAS");
@@ -101,7 +102,7 @@ test("a project reviewer gets no folder menu or loose slide editing", async ({ p
   await expect(page.getByTestId("folder-row-menu")).toHaveCount(0);
   const looseRow = page.getByTestId("slide-row").filter({ hasText: "tumor_031" });
   await expect(looseRow).toBeVisible();
-  await expect(looseRow.getByRole("button", { name: "Edit" })).toHaveCount(0);
+  await expect(looseRow.getByTestId("slide-row-menu")).toHaveCount(0);
 });
 
 baseTest(
@@ -180,14 +181,11 @@ baseTest(
       await baseExpect(page.getByText(`Folder ${renamedFolder}`)).toHaveCount(0);
 
       const looseRow = page
-        .getByTestId("slide-row")
-        .filter({
-          hasText: movedSlideTitle,
-          has: page.getByRole("button", { name: "Edit" }),
-        })
+        .locator('[data-testid="slide-row"][data-filed="false"]')
+        .filter({ hasText: movedSlideTitle })
         .first();
       await baseExpect(looseRow).toBeVisible();
-      await looseRow.getByRole("button", { name: "Edit" }).click();
+      await chooseFromSlideMenu(looseRow, "Edit");
       const editDialog = page.getByRole("dialog", { name: "Edit slide" });
       const nextLabel = `Loose-${stamp}`;
       await editDialog.getByLabel("Label").fill(nextLabel);

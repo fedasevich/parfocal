@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "./a11y.ts";
+import { chooseFromFolderMenu } from "./row-menus.ts";
 
 const p07 = "00000000-0000-4000-8003-000000000007";
 const p03 = "00000000-0000-4000-8003-000000000003";
@@ -104,7 +105,7 @@ for (const target of targets) {
 
     const group = page.getByRole("row", { name: new RegExp(target.label) });
     await expect(group).toBeVisible();
-    await group.getByRole("button", { name: "Upload slides" }).click();
+    await chooseFromFolderMenu(group, "Upload slides");
     await expect(page).toHaveURL(new RegExp(`/folders/${folderId}/upload`));
     await page.getByTestId("file-input").setInputFiles({
       name: "fake_slide.svs",

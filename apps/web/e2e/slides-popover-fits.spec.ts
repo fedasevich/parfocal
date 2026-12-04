@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "./a11y.ts";
+import { chooseFromFirstFolderMenu } from "./row-menus.ts";
 
 const p07 = "00000000-0000-4000-8003-000000000007";
 const tumor044 = "00000000-0000-4000-8005-000000000005";
@@ -12,7 +13,7 @@ const sizes = [
 
 async function openLongNamedSlide(page: Page) {
   await page.goto(`/projects/${p07}?tab=slides&as=DH`);
-  await page.getByRole("button", { name: "Edit slides" }).first().click();
+  await chooseFromFirstFolderMenu(page, "Edit slides");
   const dialog = page.getByRole("dialog", { name: "Edit slides" });
   await dialog.getByLabel("Label of slide 1").fill(longName);
   await dialog.getByRole("button", { name: "Save slides" }).click();

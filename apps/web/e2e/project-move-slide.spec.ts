@@ -1,4 +1,5 @@
 import { expect, test } from "./a11y.ts";
+import { chooseFromSlideMenu } from "./row-menus.ts";
 
 const p07 = "00000000-0000-4000-8003-000000000007";
 
@@ -14,7 +15,7 @@ test("a loose slide is filed, a filed slide is moved with a reason, and a signed
   });
   await page.goto(`/projects/${p07}?tab=slides&as=DH`);
   const loose = page.getByTestId("slide-row").filter({ hasText: "tumor_031" });
-  await loose.getByRole("button", { name: "File into a folder" }).click();
+  await chooseFromSlideMenu(loose, "File into a folder");
   const dialog = page.getByRole("dialog", { name: "File into a folder" });
   await dialog.getByRole("button", { name: "File slide" }).click();
   await expect(dialog).toContainText("Pick the folder.");
@@ -30,7 +31,7 @@ test("a loose slide is filed, a filed slide is moved with a reason, and a signed
   const filed = page.getByTestId("slide-row").filter({ hasText: "tumor_031" });
   await expect(filed).toBeVisible();
 
-  await filed.getByRole("button", { name: "Move to another folder" }).click();
+  await chooseFromSlideMenu(filed, "Move to another folder");
   const moveDialog = page.getByRole("dialog", { name: "Move to another folder" });
   await expect(moveDialog.getByRole("combobox")).not.toContainText("S26-04769");
   await moveDialog.getByRole("combobox").selectOption({ label: "S26-04777" });
@@ -40,7 +41,7 @@ test("a loose slide is filed, a filed slide is moved with a reason, and a signed
   expect(moves).toHaveLength(2);
 
   const held = page.getByTestId("slide-row").filter({ hasText: "S26-04812_A1" });
-  await held.getByRole("button", { name: "Move to another folder" }).click();
+  await chooseFromSlideMenu(held, "Move to another folder");
   const refused = page.getByRole("dialog", { name: "Move to another folder" });
   await refused.getByRole("combobox").selectOption({ label: "S26-04769" });
   await refused.getByRole("textbox").fill(reason);

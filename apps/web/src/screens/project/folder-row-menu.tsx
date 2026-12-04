@@ -11,10 +11,14 @@ import { Icon } from "@parfocal/ui/components/icon";
 
 export function FolderRowMenu({
   folderName,
+  onUpload,
+  onEditSlides,
   onRename,
   onDelete,
 }: {
   folderName: string;
+  onUpload: () => void;
+  onEditSlides: () => void;
   onRename: () => void;
   onDelete: () => void;
 }) {
@@ -35,7 +39,26 @@ export function FolderRowMenu({
           </Button>
         }
       />
-      <DropdownMenuContent align="end" className="w-44">
+      <DropdownMenuContent align="end" className="w-48">
+        <DropdownMenuItem
+          onClick={(event) => {
+            event.stopPropagation();
+            onUpload();
+          }}
+        >
+          <Icon name="upload" />
+          <Trans>Upload slides</Trans>
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          onClick={(event) => {
+            event.stopPropagation();
+            onEditSlides();
+          }}
+        >
+          <Icon name="slides" />
+          <Trans>Edit slides</Trans>
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
         <DropdownMenuItem
           onClick={(event) => {
             event.stopPropagation();

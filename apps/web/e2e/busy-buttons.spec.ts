@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "./a11y.ts";
+import { chooseFromFirstFolderMenu } from "./row-menus.ts";
 
 const p07 = "00000000-0000-4000-8003-000000000007";
 const rt14 = "00000000-0000-4000-8007-000000000014";
@@ -45,7 +46,7 @@ test("Submit shows a spinner and blocks a second press until the answer comes", 
 test("a dialog Save and a Delete show a spinner while the request runs", async ({ page }) => {
   await delayWrites(page);
   await page.goto(`/projects/${p07}?tab=slides&as=DH`);
-  await page.getByRole("button", { name: "Edit slides" }).first().click();
+  await chooseFromFirstFolderMenu(page, "Edit slides");
   const edit = page.getByRole("dialog", { name: "Edit slides" });
   await edit.getByLabel("Label of slide 1").fill("A1-busy");
   const save = edit.getByRole("button", { name: "Save slides" });

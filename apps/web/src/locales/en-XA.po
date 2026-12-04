@@ -7249,7 +7249,7 @@ msgid "Earcut triangulation"
 msgstr ""
 
 #: src/screens/admin/templates.tsx
-#: src/screens/project/slides-tab.tsx
+#: src/screens/project/slide-row-menu.tsx
 #: src/screens/review/object-card.tsx
 msgid "Edit"
 msgstr ""
@@ -7270,8 +7270,8 @@ msgstr ""
 msgid "Edit slide"
 msgstr ""
 
+#: src/screens/project/folder-row-menu.tsx
 #: src/screens/project/folder-slides-editor.tsx
-#: src/screens/project/slides-tab.tsx
 msgid "Edit slides"
 msgstr ""
 
@@ -10734,6 +10734,7 @@ msgstr ""
 #: src/screens/new-task/reviewers-step.tsx
 #: src/screens/project/folder-row-menu.tsx
 #: src/screens/project/project-page.tsx
+#: src/screens/project/slide-row-menu.tsx
 #: src/screens/project/task-row-menu.tsx
 msgid "More"
 msgstr ""
@@ -10753,6 +10754,10 @@ msgstr ""
 
 #: src/screens/project/folder-row-menu.tsx
 msgid "More actions for folder {folderName}"
+msgstr ""
+
+#: src/screens/project/slide-row-menu.tsx
+msgid "More actions for slide {slideTitle}"
 msgstr ""
 
 #. placeholder {0}: invitation.email
@@ -11076,7 +11081,6 @@ msgstr ""
 #: src/screens/admin/sections.tsx
 #: src/screens/home/home-screen.tsx
 #: src/screens/my-work/all-slides-tab.tsx
-#: src/shell/global-shell.tsx
 #: src/shell/page-title-names.ts
 #: src/shell/palette-labels.tsx
 msgid "New project"
@@ -20211,7 +20215,7 @@ msgstr ""
 msgid "Upload of {name}"
 msgstr ""
 
-#: src/screens/project/slides-tab.tsx
+#: src/screens/project/folder-row-menu.tsx
 #: src/screens/upload/folder-upload-drawer.tsx
 msgid "Upload slides"
 msgstr ""
