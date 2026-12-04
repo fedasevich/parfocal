@@ -111,11 +111,11 @@ test("an SVS and its GeoJSON result upload into a project and both show there", 
   const project = await call(page, "POST", "/api/projects", { name: "Skeleton upload" });
   expect(project.status, JSON.stringify(project.json)).toBe(201);
   const projectId = idOf(project);
-  const created = await call(page, "POST", "/api/cases", { project_id: projectId, label: "SK-1" });
+  const created = await call(page, "POST", `/api/projects/${projectId}/folders`, { name: "SK-1" });
   expect(created.status, JSON.stringify(created.json)).toBe(201);
-  const caseId = idOf(created);
+  const folderId = idOf(created);
 
-  await page.goto(`/projects/${projectId}/cases/${caseId}/upload`);
+  await page.goto(`/projects/${projectId}/folders/${folderId}/upload`);
   await expect(page.getByTestId("upload-drawer")).toBeVisible();
   await page.getByTestId("file-input").setInputFiles(fixturePath(SLIDE));
   await expect(page.getByTestId("upload-row")).toHaveAttribute("data-status", "done", {
@@ -159,10 +159,10 @@ test("an SVS and its GeoJSON result upload into a project and both show there", 
 
   expect(
     sql(
-      `SELECT s.case_id || '|' || r.slide_id || '|' || r.status || '|' || r.region_count ` +
+      `SELECT s.folder_id || '|' || r.slide_id || '|' || r.status || '|' || r.region_count ` +
         `FROM result_sets r JOIN slides s ON s.id = r.slide_id WHERE r.id = '${resultSetId}'`,
     ),
-  ).toBe(`${caseId}|${slideId}|ready|2`);
+  ).toBe(`${folderId}|${slideId}|ready|2`);
   expect(
     sql(
       `SELECT count(*) FROM slides WHERE project_id = '${projectId}' AND tenant_id = '${researcher.tenantId}'`,

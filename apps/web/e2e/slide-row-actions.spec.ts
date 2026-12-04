@@ -9,7 +9,7 @@ for (const width of [1280, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(`/projects/${p07}?tab=slides&as=DH`);
     const row = page.getByTestId("slide-row").filter({ hasText: "tumor_031" });
-    const file = row.getByRole("button", { name: "File into a case" });
+    const file = row.getByRole("button", { name: "File into a folder" });
     const open = row.getByRole("button", { name: "Open" });
     await expect(file).toBeVisible();
     await expect(open).toBeVisible();

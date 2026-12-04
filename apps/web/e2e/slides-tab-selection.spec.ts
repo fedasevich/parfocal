@@ -27,7 +27,7 @@ test("three selected slides open the new task form and Run a model with the same
   const flow = page.getByTestId("new-task");
   await flow.getByRole("button", { name: "Next" }).click();
   await expect(flow.locator('[aria-current="step"]')).toHaveText(/Slides/);
-  for (const name of ["Case S26-04812", "Case S26-04769", "Loose slides"]) {
+  for (const name of ["Folder S26-04812", "Folder S26-04769", "Outside any folder"]) {
     await flow.getByRole("button", { name: `Show the slides of ${name}` }).click();
   }
   const listed = flow.locator("[data-slide-id]");

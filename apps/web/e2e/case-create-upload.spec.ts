@@ -73,45 +73,45 @@ const targets = [
 ] as const;
 
 for (const target of targets) {
-  test(`a case is created in ${target.name} and a slide is uploaded into it`, async ({ page }) => {
+  test(`a folder is created in ${target.name} and a slide is uploaded into it`, async ({
+    page,
+  }) => {
     const created = await fakeStorage(page);
     const bodies: Record<string, unknown>[] = [];
     page.on("request", (request) => {
-      if (request.method() === "POST" && request.url().endsWith("/api/cases")) {
+      if (
+        request.method() === "POST" &&
+        request.url().endsWith(`/api/projects/${target.project}/folders`)
+      ) {
         bodies.push(request.postDataJSON() as Record<string, unknown>);
       }
     });
 
-    await page.goto(`/projects/${target.project}/cases/new?as=${target.owner}`);
-    const drawer = page.getByRole("dialog", { name: "New case" });
-    await expect(drawer.getByRole("textbox")).toHaveCount(1);
-    await drawer.getByLabel("Case ID").fill(target.label);
+    await page.goto(`/projects/${target.project}?as=${target.owner}`);
+    await page.getByRole("button", { name: "New folder" }).click();
+    const dialog = page.getByRole("dialog", { name: "New folder" });
+    await expect(dialog.getByRole("textbox")).toHaveCount(1);
+    await dialog.getByLabel("Name").fill(target.label);
     const response = page.waitForResponse(
       (candidate) =>
-        candidate.url().endsWith("/api/cases") && candidate.request().method() === "POST",
+        candidate.url().endsWith(`/api/projects/${target.project}/folders`) &&
+        candidate.request().method() === "POST",
     );
-    await drawer.getByRole("button", { name: "Create case" }).click();
-    const caseId = ((await (await response).json()) as { id: string }).id;
-    await expect(drawer).toBeHidden();
-    expect(bodies[0]).toEqual({ project_id: target.project, label: target.label });
+    await dialog.getByRole("button", { name: "Create folder" }).click();
+    const folderId = ((await (await response).json()) as { id: string }).id;
+    await expect(dialog).toBeHidden();
+    expect(bodies[0]).toEqual({ name: target.label });
 
-    await page.evaluate((viewer) => {
-      const url = new URL(window.location.href);
-      url.searchParams.set("as", viewer);
-      window.history.pushState(null, "", url);
-      window.dispatchEvent(new PopStateEvent("popstate"));
-    }, target.owner);
     const group = page.getByRole("row", { name: new RegExp(target.label) });
     await expect(group).toBeVisible();
-    await expect(group.getByRole("link", { name: "Open report" })).toHaveCount(0);
     await group.getByRole("button", { name: "Upload slides" }).click();
-    await expect(page).toHaveURL(new RegExp(`/cases/${caseId}/upload`));
+    await expect(page).toHaveURL(new RegExp(`/folders/${folderId}/upload`));
     await page.getByTestId("file-input").setInputFiles({
       name: "fake_slide.svs",
       mimeType: "application/octet-stream",
       buffer: Buffer.from("slide"),
     });
     await expect(page.getByTestId("upload-row")).toHaveAttribute("data-status", "done");
-    expect(created).toEqual([{ filename: "fake_slide.svs", caseId }]);
+    expect(created).toEqual([{ filename: "fake_slide.svs", caseId: folderId }]);
   });
 }

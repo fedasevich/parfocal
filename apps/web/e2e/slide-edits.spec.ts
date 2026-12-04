@@ -2,12 +2,14 @@ import { expect, test } from "./a11y.ts";
 
 const p07 = "00000000-0000-4000-8003-000000000007";
 
-test("an owner edits label, stain and order of the slides of a case through the fake API", async ({
+test("an owner edits label, stain and order of the slides of a folder through the fake API", async ({
   page,
 }) => {
   const sent: { method: string; url: string; body: unknown }[] = [];
   page.on("request", (request) => {
-    if (/\/api\/(slides\/[^/]+|cases\/[^/]+\/(slide-order|requested-by))$/.test(request.url())) {
+    if (
+      /\/api\/(slides\/[^/]+|projects\/[^/]+\/folders\/[^/]+\/slide-order)$/.test(request.url())
+    ) {
       sent.push({ method: request.method(), url: request.url(), body: request.postDataJSON() });
     }
   });
@@ -51,6 +53,6 @@ test("an owner edits label, stain and order of the slides of a case through the 
 
 test("a project reviewer gets no slide editing", async ({ page }) => {
   await page.goto(`/projects/${p07}?tab=slides&as=LM`);
-  await expect(page.getByText("Case S26-04812")).toBeVisible();
+  await expect(page.getByText("Folder S26-04812")).toBeVisible();
   await expect(page.getByRole("button", { name: "Edit slides" })).toHaveCount(0);
 });

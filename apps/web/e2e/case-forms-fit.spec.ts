@@ -88,35 +88,35 @@ for (const size of sizes) {
   test.describe(`${size.width} by ${size.height}`, () => {
     test.use({ viewport: size });
 
-    test("a case is created, gets slides, moves one and takes an upload, all inside the window", async ({
+    test("a folder is created, gets slides, moves one and takes an upload, all inside the window", async ({
       page,
     }) => {
       await page.goto(`/projects/${p07}?tab=slides&as=DH`);
-      const newCase = page.getByRole("button", { name: "New case" });
-      await expect(newCase).toBeVisible();
-      await expect(newCase).toHaveAttribute("data-variant", "primary");
-      await insideWindow(page, newCase);
-      await newCase.click();
+      const newFolder = page.getByRole("button", { name: "New folder" });
+      await expect(newFolder).toBeVisible();
+      await expect(newFolder).toHaveAttribute("data-variant", "primary");
+      await insideWindow(page, newFolder);
+      await newFolder.click();
 
-      const form = page.getByRole("dialog", { name: "New case" });
+      const form = page.getByRole("dialog", { name: "New folder" });
       await fits(page, form, [
-        form.getByRole("button", { name: "Create case" }),
+        form.getByRole("button", { name: "Create folder" }),
         form.getByRole("button", { name: "Cancel" }),
       ]);
       await expect(form.getByRole("textbox")).toHaveCount(1);
-      await form.getByLabel("Case ID").fill("S26-92001");
-      await form.getByRole("button", { name: "Create case" }).click();
+      await form.getByLabel("Name").fill("S26-92001");
+      await form.getByRole("button", { name: "Create folder" }).click();
       await expect(form).toBeHidden();
       await documentDoesNotScroll(page);
       await backToSlidesAsOwner(page);
 
-      await slideRow(page, "tumor_031").getByRole("button", { name: "File into a case" }).click();
-      const file = page.getByRole("dialog", { name: "File into a case" });
+      await slideRow(page, "tumor_031").getByRole("button", { name: "File into a folder" }).click();
+      const file = page.getByRole("dialog", { name: "File into a folder" });
       await fits(page, file, [file.getByRole("button", { name: /File slide/ })]);
       await file.getByRole("button", { name: /File slide/ }).click();
       await fits(page, file, [file.getByRole("button", { name: /File slide/ })]);
-      await file.getByRole("combobox", { name: "Case" }).selectOption({ label: "S26-92001" });
-      await file.getByLabel("Reason").fill("Belongs to the new case");
+      await file.getByRole("combobox", { name: "Folder" }).selectOption({ label: "S26-92001" });
+      await file.getByLabel("Reason").fill("Belongs to the new folder");
       await file.getByRole("button", { name: /File slide/ }).click();
       await expect(file).toBeHidden();
       await expand(page, "S26-92001");
@@ -132,17 +132,17 @@ for (const size of sizes) {
       await expect(editor).toBeHidden();
 
       await slideRow(page, "tumor_031")
-        .getByRole("button", { name: "Move to another case" })
+        .getByRole("button", { name: "Move to another folder" })
         .click();
-      const move = page.getByRole("dialog", { name: "Move to another case" });
+      const move = page.getByRole("dialog", { name: "Move to another folder" });
       await fits(page, move, [move.getByRole("button", { name: /Move slide/ })]);
       await move
-        .getByRole("combobox", { name: "Case" })
-        .selectOption({ label: "Loose slides, no case" });
-      await move.getByLabel("Reason").fill("Filed into the wrong case");
+        .getByRole("combobox", { name: "Folder" })
+        .selectOption({ label: "Outside any folder" });
+      await move.getByLabel("Reason").fill("Filed into the wrong folder");
       await move.getByRole("button", { name: /Move slide/ }).click();
       await expect(move).toBeHidden();
-      await expect(page.getByText("is now a loose slide")).toBeVisible();
+      await expect(page.getByText("is now outside any folder")).toBeVisible();
 
       await group(page, "S26-92001").getByRole("button", { name: "Upload slides" }).click();
       const drawer = page.getByTestId("upload-drawer");
@@ -188,14 +188,14 @@ for (const size of sizes) {
 test.describe("dragging slides", () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
-  test("a slide is dragged between two cases, back to Loose slides, and the move is undone", async ({
+  test("a slide is dragged between two folders, out of a folder, and the move is undone", async ({
     page,
   }) => {
     await page.goto(`/projects/${p07}?tab=slides&as=DH`);
-    await page.getByRole("button", { name: "New case" }).click();
-    const form = page.getByRole("dialog", { name: "New case" });
-    await form.getByLabel("Case ID").fill("S26-93001");
-    await form.getByRole("button", { name: "Create case" }).click();
+    await page.getByRole("button", { name: "New folder" }).click();
+    const form = page.getByRole("dialog", { name: "New folder" });
+    await form.getByLabel("Name").fill("S26-93001");
+    await form.getByRole("button", { name: "Create folder" }).click();
     await expect(form).toBeHidden();
     await backToSlidesAsOwner(page);
 
@@ -216,7 +216,7 @@ test.describe("dragging slides", () => {
       }).observe(document.body, { childList: true });
     });
     await row.dragTo(target);
-    await expect(page.getByText("is now in case S26-93001")).toBeVisible();
+    await expect(page.getByText("is now in folder S26-93001")).toBeVisible();
     const previews = await page.evaluate(
       () => (window as unknown as { dragPreviews: string[] }).dragPreviews,
     );
@@ -229,18 +229,18 @@ test.describe("dragging slides", () => {
       .getByTestId("case-group")
       .evaluateAll((rows) => rows.map((item) => item.getAttribute("data-group")));
     const other = keys[keys.indexOf("S26-93001") - 1];
-    if (!other) throw new Error("no second case");
+    if (!other) throw new Error("no second folder");
     await row.dragTo(group(page, other));
-    await expect(page.getByText(`is now in case ${other}`)).toBeVisible();
+    await expect(page.getByText(`is now in folder ${other}`)).toBeVisible();
     await expand(page, other);
     await expect(row).toBeVisible();
 
-    await row.dragTo(group(page, "loose"));
-    await expect(page.getByText("is now a loose slide")).toBeVisible();
+    await row.dragTo(group(page, ""));
+    await expect(page.getByText("is now outside any folder")).toBeVisible();
     await expect(row).toBeVisible();
 
     await page.getByRole("button", { name: "Undo" }).click();
-    await expect(page.getByText(`is now in case ${other}`)).toBeVisible();
+    await expect(page.getByText(`is now in folder ${other}`)).toBeVisible();
     await expand(page, other);
     await expect(row).toBeVisible();
   });

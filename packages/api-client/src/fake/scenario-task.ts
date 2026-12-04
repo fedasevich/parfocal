@@ -1,5 +1,4 @@
 import {
-  folders,
   type PersonKey,
   people,
   projectByCode,
@@ -72,9 +71,6 @@ export const taskSlides: TaskSlide[] = [
   taskSlide(null, "tumor_088", ["cam"]),
   taskSlide(null, "tumor_101", ["cam", "sam"]),
 ];
-
-export const taskCaseId = (caseLabel: string) =>
-  folders.find((item) => item.project === "P07" && item.label === caseLabel)?.id ?? null;
 
 export const resultSetIdOf = (key: TaskSlideSet) => {
   const set = resultSets.find((candidate) => candidate.key === key);

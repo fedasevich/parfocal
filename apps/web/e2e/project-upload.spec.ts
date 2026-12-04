@@ -53,7 +53,7 @@ test("every project scene opens on fake data", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test("the slides tab folds a case open and shows a slide's result sets", async ({ page }) => {
+test("the slides tab folds a folder open and shows a slide's result sets", async ({ page }) => {
   await page.goto(`/projects/${p07}`);
   const rows = page.getByTestId("slide-row");
   await expect(rows.first()).toContainText("A1 · H&E");
@@ -64,7 +64,7 @@ test("the slides tab folds a case open and shows a slide's result sets", async (
     .click();
   await expect(page).toHaveURL(/sets=/);
   await expect(page.getByTestId("result-sets")).toContainText("PathoSAM + HoVer-NeXt");
-  const caseRow = page.getByRole("row", { name: /Case S26-04769/ });
+  const caseRow = page.getByRole("row", { name: /Folder S26-04769/ });
   const toggle = caseRow.getByRole("button", { expanded: false });
   await expect(toggle).toBeVisible();
   await caseRow.click();
@@ -84,14 +84,17 @@ test("Add a class checks the name and key and adds the class", async ({ page }) 
   await expect(page.getByTestId("project-classes")).toContainText("Necrosis");
 });
 
-test("new project and both new case drawers open over the project", async ({ page }) => {
+test("new project opens as a drawer and New folder as a dialog over the project", async ({
+  page,
+}) => {
   const errors = watchErrors(page);
   await page.goto("/projects/new");
   await expect(page.getByRole("dialog", { name: "New project" })).toContainText("P12 when created");
-  await page.goto(`/projects/${p07}/cases/new`);
-  await expect(page.getByRole("dialog", { name: "New case" })).toBeVisible();
-  await page.goto(`/projects/${p03}/cases/new`);
-  await expect(page.getByRole("dialog", { name: "New case" })).toBeVisible();
+  for (const project of [p07, p03]) {
+    await page.goto(`/projects/${project}`);
+    await page.getByRole("button", { name: "New folder" }).click();
+    await expect(page.getByRole("dialog", { name: "New folder" })).toBeVisible();
+  }
   expect(errors).toEqual([]);
 });
 
@@ -169,10 +172,10 @@ test("the search, result set and chips narrow the slide rows", async ({ page }) 
   const rows = page.getByTestId("slide-row");
   await expect(rows.first()).toBeVisible();
   const all = await rows.count();
-  await page.getByLabel("Filter by slide, file or case").fill("zzz-no-such-slide");
+  await page.getByLabel("Filter by slide, file or folder").fill("zzz-no-such-slide");
   await expect(rows).toHaveCount(0);
   await expect(page.getByText('No slide matches "zzz-no-such-slide"')).toBeVisible();
-  await page.getByLabel("Filter by slide, file or case").fill("");
+  await page.getByLabel("Filter by slide, file or folder").fill("");
   await expect(rows).toHaveCount(all);
   await page.getByRole("button", { name: /^No results/ }).click();
   await expect(rows.first()).toContainText("No results yet");

@@ -56,7 +56,7 @@ test("a search that matches no slide says so and clears", async ({ page }) => {
   await page.goto(`/projects/${p07}`);
   await expect(page.getByTestId("slide-row").first()).toBeVisible();
   await expect(page.getByTestId("slides-empty")).toHaveCount(0);
-  await page.getByLabel("Filter by slide, file or case").fill("zzz-no-such-slide");
+  await page.getByLabel("Filter by slide, file or folder").fill("zzz-no-such-slide");
   const none = page.getByTestId("slides-no-match");
   await expect(none).toContainText('No slide matches "zzz-no-such-slide"');
   await none.getByRole("button", { name: "Clear filters" }).click();
@@ -77,7 +77,7 @@ test("the Needs review filter says no slides need review when none do", async ({
 test("two filters with no match share one message", async ({ page }) => {
   await page.goto(`/projects/${p07}`);
   await expect(page.getByTestId("slide-row").first()).toBeVisible();
-  await page.getByLabel("Filter by slide, file or case").fill("zzz-no-such-slide");
+  await page.getByLabel("Filter by slide, file or folder").fill("zzz-no-such-slide");
   await page.getByRole("button", { name: /^No results/ }).click();
   await expect(page.getByTestId("slides-no-match")).toContainText("No slides match these filters");
 });

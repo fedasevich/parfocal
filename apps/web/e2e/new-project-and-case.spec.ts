@@ -17,11 +17,11 @@ function watchErrors(page: Page) {
   return errors;
 }
 
-test("a project and a case are created through the fake API", async ({ page }) => {
+test("a project and a folder are created through the fake API", async ({ page }) => {
   const errors = watchErrors(page);
   const bodies: Record<string, unknown>[] = [];
   page.on("request", (request) => {
-    if (request.method() === "POST" && /\/api\/(projects|cases)$/.test(request.url())) {
+    if (request.method() === "POST" && /\/api\/projects(\/[^/]+\/folders)?$/.test(request.url())) {
       bodies.push(request.postDataJSON() as Record<string, unknown>);
     }
   });
@@ -51,48 +51,41 @@ test("a project and a case are created through the fake API", async ({ page }) =
   await expect(page.getByTestId("project-page")).not.toContainText("Clinical");
   await expect(page.getByTestId("project-page")).not.toContainText("De-identified");
 
-  await page.getByRole("button", { name: "New case" }).click();
-  const caseDrawer = page.getByRole("dialog", { name: "New case" });
-  await expect(caseDrawer.getByTestId("case-patient")).toHaveCount(0);
-  await expect(caseDrawer.getByLabel("Specimen")).toHaveCount(0);
-  await expect(caseDrawer.getByLabel("Requested by")).toHaveCount(0);
-  await expect(caseDrawer.getByRole("textbox")).toHaveCount(1);
-  await caseDrawer.getByLabel("Case ID").fill("S26-90001");
-  await caseDrawer.getByRole("button", { name: "Create case" }).click();
+  await page.getByRole("button", { name: "New folder" }).click();
+  const folderDialog = page.getByRole("dialog", { name: "New folder" });
+  await expect(folderDialog.getByRole("textbox")).toHaveCount(1);
+  await folderDialog.getByLabel("Name").fill("S26-90001");
+  await folderDialog.getByRole("button", { name: "Create folder" }).click();
 
-  await expect(caseDrawer).toBeHidden();
-  await expect(page.getByTestId("project-page")).toContainText("1 case");
-  await expect(page.getByRole("row", { name: /S26-90001/ })).toBeVisible();
-  expect(bodies[1]).toEqual({
-    project_id: created,
-    label: "S26-90001",
-  });
+  await expect(folderDialog).toBeHidden();
+  await expect(page.getByTestId("project-page")).toContainText("1 folder");
+  expect(bodies[1]).toEqual({ name: "S26-90001" });
   expect(errors).toEqual([]);
 });
 
-test("a case in an existing project is created", async ({ page }) => {
+test("a folder in an existing project is created", async ({ page }) => {
   const errors = watchErrors(page);
   const bodies: Record<string, unknown>[] = [];
   page.on("request", (request) => {
-    if (request.method() === "POST" && request.url().endsWith("/api/cases")) {
+    if (request.method() === "POST" && request.url().endsWith(`/api/projects/${p07}/folders`)) {
       bodies.push(request.postDataJSON() as Record<string, unknown>);
     }
   });
 
-  await page.goto(`/projects/${p07}/cases/new`);
-  const drawer = page.getByRole("dialog", { name: "New case" });
-  await expect(drawer.getByTestId("case-patient")).toHaveCount(0);
-  await drawer.getByRole("button", { name: "Create case" }).click();
-  await expect(drawer).toContainText("Give the case an ID.");
+  await page.goto(`/projects/${p07}`);
+  await page.getByRole("button", { name: "New folder" }).click();
+  const dialog = page.getByRole("dialog", { name: "New folder" });
+  await dialog.getByRole("button", { name: "Create folder" }).click();
+  await expect(dialog).toContainText("Give the folder a name.");
 
-  await drawer.getByLabel("Case ID").fill("S26-04812");
-  await drawer.getByRole("button", { name: "Create case" }).click();
-  await expect(drawer.getByRole("alert")).toContainText("A case with this ID already exists");
+  await dialog.getByLabel("Name").fill("S26-04812");
+  await dialog.getByRole("button", { name: "Create folder" }).click();
+  await expect(dialog.getByRole("alert")).toContainText("This folder name is already used");
 
-  await drawer.getByLabel("Case ID").fill("S26-90002");
-  await drawer.getByRole("button", { name: "Create case" }).click();
-  await expect(drawer).toBeHidden();
+  await dialog.getByLabel("Name").fill("S26-90002");
+  await dialog.getByRole("button", { name: "Create folder" }).click();
+  await expect(dialog).toBeHidden();
   await expect(page.getByRole("row", { name: /S26-90002/ })).toBeVisible();
-  expect(bodies.at(-1)).toEqual({ project_id: p07, label: "S26-90002" });
+  expect(bodies.at(-1)).toEqual({ name: "S26-90002" });
   expect(errors).toEqual([]);
 });

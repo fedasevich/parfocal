@@ -52,7 +52,6 @@ import {
   resultSetIdOf,
   rois,
   studyTemplates,
-  taskCaseId,
   taskReviewers,
   taskSlides,
   taskToday,
@@ -77,28 +76,19 @@ const folderOf = (slide: { project: string; caseLabel: string | null }) => {
   return found === undefined ? null : { id: found.id, name: found.label };
 };
 
+const placedFolderOf = (slide: { id: string; caseLabel: string | null }) => {
+  const live = slides.find((candidate) => candidate.id === slide.id);
+  return folderOf({
+    project: live?.project ?? "P07",
+    caseLabel: live?.caseLabel ?? slide.caseLabel,
+  });
+};
+
 export const toProjectSlides = (projectId: string): ProjectSlide[] => {
-  if (isTaskProject(projectId))
-    return taskSlides.map(
-      (slide): ProjectSlide => ({
-        id: slide.id,
-        label: slide.label,
-        stain: slide.stain,
-        folder:
-          slide.caseLabel === null
-            ? null
-            : {
-                id: taskCaseId(slide.caseLabel) ?? "",
-                name: slide.caseLabel,
-              },
-        result_set_ids: slide.sets.map(resultSetIdOf),
-        drawn_count: slide.drawn ?? 0,
-      }),
-    );
   const code = projects.find((item) => item.id === projectId || item.code === projectId)?.code;
-  return slides
-    .filter((slide) => slide.project === code)
-    .map(
+  const own = slides.filter((slide) => slide.project === code);
+  if (!isTaskProject(projectId))
+    return own.map(
       (slide): ProjectSlide => ({
         id: slide.id,
         label: slide.label,
@@ -107,6 +97,31 @@ export const toProjectSlides = (projectId: string): ProjectSlide[] => {
         result_set_ids: [],
       }),
     );
+  const listed = taskSlides.map(
+    (slide): ProjectSlide => ({
+      id: slide.id,
+      label: slide.label,
+      stain: slide.stain,
+      folder: placedFolderOf(slide),
+      result_set_ids: slide.sets.map(resultSetIdOf),
+      drawn_count: slide.drawn ?? 0,
+    }),
+  );
+  const known = new Set(listed.map((slide) => slide.id));
+  return [
+    ...listed,
+    ...own
+      .filter((slide) => !known.has(slide.id))
+      .map(
+        (slide): ProjectSlide => ({
+          id: slide.id,
+          label: slide.label,
+          stain: slide.stain,
+          folder: folderOf(slide),
+          result_set_ids: [],
+        }),
+      ),
+  ];
 };
 
 export const toReviewTaskDefaults = (): ReviewTaskDefaults => ({

@@ -82,7 +82,7 @@ test("Add slides and Preview open as small modals", async ({ page }) => {
   await add.getByRole("checkbox", { name: "tumor_088" }).click();
   await add.getByRole("button", { name: "Add 1 slide" }).click();
   await expect(add).toBeHidden();
-  await expect(flow(page).getByText("Loose · added")).toBeVisible();
+  await expect(flow(page).getByText("Outside any folder · added")).toBeVisible();
 
   await page.goto(`${newTask}?scene=check&modal=dpreview`);
   const preview = page.getByRole("dialog", { name: "Preview the question" });

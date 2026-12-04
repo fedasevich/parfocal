@@ -214,10 +214,10 @@ test("a slide goes from upload through detection, review, adjudication and sign-
     const project = await call(page, "POST", "/api/projects", { name: "Whole path" });
     expect(project.status, JSON.stringify(project.json)).toBe(201);
     const projectId = idOf(project);
-    const made = await call(page, "POST", "/api/cases", { project_id: projectId, label: "WP-1" });
+    const made = await call(page, "POST", `/api/projects/${projectId}/folders`, { name: "WP-1" });
     expect(made.status, JSON.stringify(made.json)).toBe(201);
 
-    await page.goto(`/projects/${projectId}/cases/${idOf(made)}/upload`);
+    await page.goto(`/projects/${projectId}/folders/${idOf(made)}/upload`);
     await expect(page.getByTestId("upload-drawer")).toBeVisible();
     await page.getByTestId("file-input").setInputFiles(fixturePath(SLIDE));
     await expect(page.getByTestId("upload-row")).toHaveAttribute("data-status", "done", {

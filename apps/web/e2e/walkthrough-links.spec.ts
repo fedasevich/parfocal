@@ -170,8 +170,8 @@ test("an old project tab name says where it went", async ({ page }) => {
   await expect(page).toHaveURL(/tab=slides/);
   await expect(page.getByText("The Results tab moved to Slides.")).toBeVisible();
   await page.goto(`/projects/${p07}?tab=cases`);
-  await expect(page).toHaveURL(/tab=slides/);
-  await expect(page.getByText("The Cases tab moved to Slides.")).toBeVisible();
+  await expect.poll(() => searchOf(page).get("tab")).toBe("slides");
+  await expect(page.getByText("tab moved to Slides.")).toHaveCount(0);
   await page.goto(`/projects/${p07}?tab=nonsense`);
   await expect.poll(() => searchOf(page).get("tab")).toBe("slides");
 });
@@ -179,7 +179,6 @@ test("an old project tab name says where it went", async ({ page }) => {
 test("pages without a tab name of their own now have one", async ({ page }) => {
   const titles: [string, RegExp][] = [
     [`/projects/${p07}`, /Project · Parfocal$/],
-    [`/projects/${p03}/cases/new`, /New case · Parfocal$/],
     [`/projects/${p07}/tasks/new`, /New review task · Parfocal$/],
     [`/projects/${p07}/tasks/new-annotate`, /New annotate task · Parfocal$/],
     ["/setup", /Set up the workspace · Parfocal$/],
