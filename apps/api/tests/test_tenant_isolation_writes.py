@@ -348,9 +348,6 @@ WRITE_ROUTES: dict[str, Write] = {
         body=constant({"classes": [{"key": 1, "name": "Tumour", "colour": "#0055ff"}]}),
         owner=CONFLICT,
     ),
-    "requestEmergencyAccess": Write(
-        body=constant({"reason": "An urgent second look"}), owner=CONFLICT
-    ),
     "readInPlace": Write(
         body=lambda a: {"source_id": str(a.ids["import_source"]), "names": [SHARED_FILE]},
         owner=None,

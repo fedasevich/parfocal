@@ -41,7 +41,6 @@ WORKSPACE_ROLES = {
     "assigned": Role.REVIEWER,
     "unassigned": Role.REVIEWER,
     "admin": Role.RESEARCHER,
-    "emergency": Role.RESEARCHER,
 }
 SHOWN = (200, None)
 HIDDEN = (404, "restricted-image-not-found")
@@ -50,15 +49,13 @@ EXPECTED: dict[tuple[str, str], tuple[int, str | None]] = {
     ("owner", CLINICAL): SHOWN,
     ("viewer", CLINICAL): SHOWN,
     ("reader", CLINICAL): SHOWN,
-    ("emergency", CLINICAL): SHOWN,
     ("assigned", CLINICAL): SHOWN,
     ("unassigned", CLINICAL): NO_SLIDE,
-    ("admin", CLINICAL): (403, "emergency-access-needed"),
+    ("admin", CLINICAL): NO_SLIDE,
     ("outsider", CLINICAL): NO_SLIDE,
     ("owner", DE_IDENTIFIED): HIDDEN,
     ("viewer", DE_IDENTIFIED): HIDDEN,
     ("reader", DE_IDENTIFIED): HIDDEN,
-    ("emergency", DE_IDENTIFIED): NO_SLIDE,
     ("assigned", DE_IDENTIFIED): HIDDEN,
     ("unassigned", DE_IDENTIFIED): NO_SLIDE,
     ("admin", DE_IDENTIFIED): NO_SLIDE,
@@ -156,12 +153,6 @@ def build(api: ApiAs, database: str) -> Lab:
         give_images(database, workspace.tenant_id, slide, list(RestrictedImage))
         assign(api, database, people["owner"], project, slide, people["assigned"])
         projects[mode], cases[mode], slides[mode] = project, case, slide
-    ok(
-        api(people["emergency"]).post(
-            f"/api/projects/{projects[CLINICAL]}/emergency-access",
-            json={"reason": "Checking a label for the study"},
-        )
-    )
     return Lab(workspace.tenant_id, people, projects, cases, slides)
 
 
@@ -223,7 +214,6 @@ def test_a_service_account_never_reads_labels(api: ApiAs, lab: Lab) -> None:
         ("owner", CLINICAL, ["label", "macro"]),
         ("viewer", CLINICAL, ["label", "macro"]),
         ("reader", CLINICAL, ["label", "macro"]),
-        ("emergency", CLINICAL, ["label", "macro"]),
         ("assigned", CLINICAL, ["label", "macro"]),
         ("owner", DE_IDENTIFIED, []),
         ("assigned", DE_IDENTIFIED, []),

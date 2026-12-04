@@ -7,7 +7,7 @@ import pytest
 from db_support import APP_URL, ApiAs, with_database
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncConnection, create_async_engine
-from workspace_support import Workspace, join_project, make_project, make_workspace, owner
+from workspace_support import Workspace, make_workspace, owner
 
 from parfocal_api.notification_catalogue import DEFAULTS
 from parfocal_api.notifications import deliver_pending_emails, notify
@@ -102,22 +102,6 @@ def test_preferences_change_the_route(api: ApiAs, database: str) -> None:
     ]
 
 
-def test_emergency_access_cannot_be_turned_off(api: ApiAs, database: str) -> None:
-    workspace = team(database)
-    refused = api(workspace.people["ana"]).put(
-        PREFERENCES,
-        json={
-            "preferences": [
-                {"kind": "emergency-access", "in_app": False, "email": False, "realtime": False}
-            ]
-        },
-    )
-    assert (refused.status_code, refused.json()["code"]) == (400, "mandatory-notification")
-    listed = api(workspace.people["ana"]).get(PREFERENCES).json()
-    emergency = next(row for row in listed if row["kind"] == "emergency-access")
-    assert (emergency["mandatory"], emergency["email"]) == (True, True)
-
-
 def test_pending_emails_are_sent_once_with_a_link_and_no_details(database: str) -> None:
     workspace = team(database)
     send(database, workspace, NotificationKind.TASK_ASSIGNED, "ana", "admin")
@@ -160,28 +144,3 @@ def test_notifications_stay_in_their_workspace(database: str) -> None:
 
     with pytest.raises(IntegrityError):
         run(database, mine.tenant_id, cross)
-
-
-def test_emergency_access_notifies_the_project_owners(api: ApiAs, database: str) -> None:
-    workspace = team(database)
-    project = make_project(database, workspace.tenant_id, "clinical")
-    join_project(database, project, workspace.people["ana"], "owner")
-    sender = api.app.clients.email
-    assert isinstance(sender, MemoryEmailSender)
-    before = len(sender.sent)
-    granted = api(workspace.people["admin"]).post(
-        f"/api/projects/{project}/emergency-access",
-        json={"reason": "Patient asked about this result today"},
-    )
-    assert granted.status_code == 201, granted.text
-    rows = owner(
-        database,
-        "SELECT u.display_name, n.kind, n.email_status, n.payload::text FROM notifications n "
-        f"JOIN users u ON u.id = n.user_id WHERE n.tenant_id = '{workspace.tenant_id}'",
-    )
-    assert rows == [("ana", "emergency-access", "sent", '{"hours": 4}')]
-    (message,) = sender.sent[before:]
-    [(sent_id,)] = owner(
-        database, f"SELECT id FROM notifications WHERE tenant_id = '{workspace.tenant_id}'"
-    )
-    assert message.link.endswith(f"/go/{sent_id}")

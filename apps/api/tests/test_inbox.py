@@ -167,7 +167,7 @@ def test_counts_give_the_total_and_unread_per_kind(api: ApiAs, database: str) ->
     by_kind = {row["kind"]: (row["total"], row["unread"]) for row in counts["kinds"]}
     assert by_kind["mention"] == (2, 1)
     assert by_kind["reply"] == (1, 1)
-    assert by_kind["emergency-access"] == (0, 0)
+    assert by_kind["project-access-asked"] == (0, 0)
     assert len(by_kind) == len(NotificationKind)
 
 
@@ -296,18 +296,8 @@ def test_a_muted_event_is_kept_in_the_inbox_without_a_push_or_an_email(
     assert mute(api, lead, "project", s.project).status_code == 200
     send(database, s.tenant_id, [lead], NotificationKind.MODEL_RUN_PAUSED, "job", job)
     send(database, s.tenant_id, [lead], NotificationKind.TASK_ASSIGNED, "task", task_id)
-    send(
-        database,
-        s.tenant_id,
-        [lead],
-        NotificationKind.EMERGENCY_ACCESS,
-        "project",
-        s.project,
-        {"hours": 4},
-    )
     assert rows_for(database, lead, "model-run-paused") == [KEPT_SILENT]
     assert rows_for(database, lead, "task-assigned") == [DELIVERED]
-    assert rows_for(database, lead, "emergency-access") == [DELIVERED]
 
     sender = MemoryEmailSender()
 
@@ -420,7 +410,12 @@ def test_muting_skips_pending_emails_for_that_subject_and_lets_work_through(
     ):
         send(database, s.tenant_id, [first], kind, "task", task_id)
     send(
-        database, s.tenant_id, [first], NotificationKind.EMERGENCY_ACCESS, "project", other_project
+        database,
+        s.tenant_id,
+        [first],
+        NotificationKind.PROJECT_ACCESS_ASKED,
+        "project",
+        other_project,
     )
     assert mute(api, first, "task", task_id).status_code == 200
     statuses = owner(
@@ -429,8 +424,8 @@ def test_muting_skips_pending_emails_for_that_subject_and_lets_work_through(
         f"WHERE user_id = '{first.user_id}' ORDER BY kind",
     )
     assert statuses == [
-        ("emergency-access", "pending", False),
         ("mention", "pending", False),
+        ("project-access-asked", "pending", False),
         ("task-due-soon", "pending", False),
         ("task-signed-off", "skipped", False),
     ]
@@ -441,14 +436,14 @@ def test_muting_skips_pending_emails_for_that_subject_and_lets_work_through(
     async def deliver(connection: AsyncConnection) -> int:
         return await deliver_pending_emails(connection, sender, "https://parfocal.test")
 
-    assert run(database, s.tenant_id, deliver) == 1
-    assert [message.template for message in sender.sent] == ["notification.emergency-access"]
+    assert run(database, s.tenant_id, deliver) == 0
+    assert sender.sent == []
     pending = owner(
         database,
         "SELECT kind FROM notifications "
         f"WHERE user_id = '{first.user_id}' AND email_status = 'pending' ORDER BY kind",
     )
-    assert pending == [("mention",), ("task-due-soon",)]
+    assert pending == [("mention",), ("project-access-asked",), ("task-due-soon",)]
 
 
 def test_only_what_a_person_can_read_can_be_muted(api: ApiAs, database: str) -> None:

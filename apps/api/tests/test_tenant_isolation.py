@@ -52,7 +52,6 @@ from parfocal_api.tables import (
     disagreement_decisions,
     display_choices,
     display_presets,
-    emergency_grants,
     evaluation_changes,
     evaluation_versions,
     event_attempts,
@@ -288,7 +287,6 @@ CASE_TABLES = {
     "blocks",
     "slides",
     "case_requests",
-    "emergency_grants",
 }
 AUTH_TABLES = {
     "platform_operators",
@@ -536,7 +534,7 @@ async def seed_cases(connection: AsyncConnection, seeded: Seeded) -> None:
         .values(
             tenant_id=seeded.tenant_id,
             user_id=seeded.ids["user"],
-            kind="emergency-access",
+            kind="project-access-asked",
             target_type="project",
             target_id=case.project_id,
             in_app=True,
@@ -553,15 +551,6 @@ async def seed_cases(connection: AsyncConnection, seeded: Seeded) -> None:
             user_id=seeded.ids["user"],
             request_key="isolation",
             case_id=case.case_id,
-        )
-    )
-    await connection.execute(
-        insert(emergency_grants).values(
-            tenant_id=seeded.tenant_id,
-            user_id=seeded.ids["user"],
-            project_id=case.project_id,
-            reason="Isolation suite reason",
-            expires_at=text("now() + interval '1 hour'"),
         )
     )
     seeded.markers.update({case.label, str(case.case_id), str(case.project_id)})

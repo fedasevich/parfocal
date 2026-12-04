@@ -933,11 +933,6 @@ GUARDED_CALLS: dict[str, Callable[[Workspace], Call]] = {
         f"/api/slides/{w.slide}/coverage",
         {"grid": {"cell": 64, "columns": 64, "rows": 32}, "cells": [0, 1]},
     ),
-    "requestEmergencyAccess": lambda w: Call(
-        "POST",
-        f"/api/projects/{w.outside_project}/emergency-access",
-        {"reason": "Matrix check of access"},
-    ),
     "listCases": lambda _: Call("GET", "/api/cases"),
     "listAnnotations": lambda w: Call("GET", w.annotations),
     "getAnnotation": lambda w: Call("GET", f"{w.annotations}/{w.annotation}"),
@@ -1707,7 +1702,7 @@ def test_the_matrix_covers_every_permission_for_every_role() -> None:
     assert set(MATRIX) == set(Permission)
     for grants in MATRIX.values():
         assert set(grants) == set(Role)
-    assert set(Grant) == {Grant.ALL, Grant.ASSIGNED, Grant.VIEW_ONLY, Grant.EMERGENCY, Grant.NONE}
+    assert set(Grant) == {Grant.ALL, Grant.ASSIGNED, Grant.VIEW_ONLY, Grant.NONE}
 
 
 STUDY_PARTICIPANT_CLOSED = {
@@ -1737,7 +1732,6 @@ def test_a_study_participant_never_holds_more_than_a_researcher() -> None:
             assert participant is Grant.NONE, permission
     refused = {p for p in Permission if grant_for(Role.STUDY_PARTICIPANT, p) is Grant.NONE}
     assert refused == {
-        Permission.EMERGENCY_ACCESS,
         Permission.PRIVACY_MODE,
         Permission.MANAGE_PEOPLE,
         Permission.AUDIT_LOG,
@@ -1798,16 +1792,12 @@ def test_admin_rights_add_only_the_setup_permissions() -> None:
 def test_admin_rights_add_no_access_to_project_data() -> None:
     for permission in (
         Permission.SEE_SLIDES,
-        Permission.EMERGENCY_ACCESS,
         Permission.EDIT_PROJECTS,
         Permission.UPLOAD_SLIDES,
         Permission.MOVE_SLIDES,
         Permission.REVIEW,
     ):
         assert permission not in ADMIN_RIGHTS
-    assert grant_for(Role.RESEARCHER, Permission.EMERGENCY_ACCESS, admin_rights=True) is (
-        Grant.EMERGENCY
-    )
 
 
 def test_the_permission_page_is_current() -> None:

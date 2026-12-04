@@ -47,18 +47,17 @@ def tonight(hour: int) -> datetime:
     return datetime(today.year, today.month, today.day, hour, tzinfo=PRAGUE).astimezone(UTC)
 
 
-def test_quiet_hours_hold_emails_except_mandatory_ones_and_release_them_as_a_digest(
+def test_quiet_hours_hold_emails_and_release_them_as_a_digest(
     database: str,
 ) -> None:
     w = team(database)
     schedule(database, w, quiet_from="22:00", quiet_until="07:00", time_zone="Europe/Prague")
     send(database, w, NotificationKind.TASK_ASSIGNED, "ana")
-    send(database, w, NotificationKind.EMERGENCY_ACCESS, "ana")
     send(database, w, NotificationKind.MENTION, "ana")
-    assert deliver(database, w, tonight(23)) == ["notification.emergency-access"]
+    assert deliver(database, w, tonight(23)) == []
     assert deliver(database, w, tonight(23) + timedelta(hours=7)) == []
     assert deliver(database, w, tonight(23) + timedelta(hours=9)) == ["notification.digest"]
-    assert statuses(database, w) == ["sent", "sent", "sent"]
+    assert statuses(database, w) == ["sent", "sent"]
 
 
 def test_an_hourly_digest_batches_what_arrives_within_the_hour(database: str) -> None:
