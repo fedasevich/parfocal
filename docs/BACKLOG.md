@@ -7936,6 +7936,11 @@ The approved prototype moves from the two HTML artifacts into `apps/web` and `pa
   Done when a browser spec finds the choices on the Search page end where the last choice ends, and the screens that ask for a full-width row still get one.
   Depends on PROTO-011. Size: S.
 
+- [ ] PROTO-267 · Dropdown lists have room around their rows and show whole names
+  On 2026-12-04 the owner found some dropdown lists crammed (the sort order on the Team page) and one cut off (the result set filter on the project page), while the three-dot menu of a project looks right. The shared `Select` list gets the same inner spacing as that menu and grows to fit its longest row, up to the space on screen. The result set filter lists each result set name once instead of once per slide, and picking a name shows every slide that has it.
+  Done when a browser spec finds space around the rows of a dropdown list and no row cut off, also for a name longer than its button, and the result set filter on the project page has no repeated names and finds every slide with the picked one.
+  Depends on PROTO-261. Size: S.
+
 - [x] PROTO-259 · Every button that starts an action shows a spinner until it finishes
   On 2026-12-02 the owner asked that Submit and every other button in the app show a spinning loader while its action runs, and that every place be checked. The shared Button in packages/ui has no busy state today, and only Submit got one (PROTO-230, Submit shows a spinner). Button gets a busy prop that shows a spinner in place of its icon, keeps its width, sets aria-busy and blocks a second press. Every button in apps/web that waits on a request, such as Submit, Save, Send, Delete, Invite, Upload and Export, passes its mutation's pending state to it.
   Done when a unit test shows a busy Button with a spinner, aria-busy and a blocked second click, a Storybook story shows it, a script or test lists every Button whose handler calls a mutation and finds none without busy, and a browser spec on the fake API with a delayed response sees the spinner on Submit, a dialog Save and a Delete.

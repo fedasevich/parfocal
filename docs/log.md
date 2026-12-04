@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-04
 
+- PROTO-267 The owner found some dropdown lists crammed (the sort order on the Team page) and one cut off (the result set filter on the project page), while the three-dot menu looks great. PROTO-267 (dropdown lists have room around their rows and show whole names) fixes the shared list and the repeated names in that filter.
 - PROTO-266 The owner saw the row of choices on the Search page (All, Projects, Folders and so on) run across the whole page and asked to fix it everywhere. PROTO-266 (a row of choices is only as wide as its choices) fixes the shared component.
 - PROTO-265 The owner opened a person's tasks on the Team page and found them not separated by color or anything, so they look like a blob, and the Slides, Evaluation and Disagreements links not visible enough. PROTO-265 (the tasks under a person read as separate rows) holds it.
 - PROTO-264 The owner saw the arrow of the Folder dropdown in Move to another folder pressed against the border and asked to fix it everywhere. Five dropdowns still use the browser's own control. PROTO-264 (every dropdown is the app's own) replaces them, in the same batch as PROTO-261 (row menus and the sidebar's New project entry).
