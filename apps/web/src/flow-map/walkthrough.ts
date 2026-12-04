@@ -37,7 +37,7 @@ export const chapters: Chapter[] = [
       {
         screen: "upload",
         scene: "files",
-        text: "Upload is a page with three steps. The files show as one list, grouped by case and slide, and each result sits under the slide it was matched to. The heatmap waits in Not matched yet. Next, check.",
+        text: "Upload is a page with three steps. The files show as one list, grouped by folder and slide, and each result sits under the slide it was matched to. The heatmap waits in Not matched yet. Next, check.",
       },
       {
         screen: "upload",

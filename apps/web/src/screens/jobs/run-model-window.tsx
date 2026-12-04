@@ -269,7 +269,7 @@ function RunModelForm({
             items={items}
             picked={picked}
             onPickedChange={setPicked}
-            placeholder={t`Add slides by name or case`}
+            placeholder={t`Add slides by name or folder`}
             invalid={picked.length === 0}
           />
           <small className="flex justify-between gap-3 text-caption text-fg-dim">

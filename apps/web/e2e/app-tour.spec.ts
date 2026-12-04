@@ -10,7 +10,7 @@ const chapterTitles = [
   "Review as reviewer B and as a viewer",
   "The queue and adjudication",
   "Sign off, evaluation and dataset",
-  "Cases",
+  "Folders",
   "Jobs and model runs",
   "Search",
   "Notifications and comments",

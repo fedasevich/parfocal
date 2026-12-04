@@ -3391,8 +3391,8 @@ msgid "Add slides"
 msgstr "Add slides"
 
 #: src/screens/jobs/run-model-window.tsx
-msgid "Add slides by name or case"
-msgstr "Add slides by name or case"
+msgid "Add slides by name or folder"
+msgstr "Add slides by name or folder"
 
 #: src/screens/upload/live-wizard.tsx
 #: src/screens/upload/upload-page.tsx
@@ -4904,10 +4904,6 @@ msgstr "Cancelling, keeping the finished tiles"
 #: ../../packages/ui/src/components/analysis-cards.tsx
 msgid "Cannot change the category"
 msgstr "Cannot change the category"
-
-#: src/app-tour/tour-chapters.ts
-msgid "Cases"
-msgstr "Cases"
 
 #. placeholder {0}: cell.number
 #. placeholder {0}: cell.object
@@ -8124,6 +8120,7 @@ msgstr "Folder shape: folders of slides, results next to slides"
 msgid "Folder, then name, then ID"
 msgstr "Folder, then name, then ID"
 
+#: src/app-tour/tour-chapters.ts
 #: src/screens/upload/check-step.tsx
 #: src/screens/upload/files-step.tsx
 #: src/screens/upload/live-wizard.tsx
@@ -15533,8 +15530,8 @@ msgid "Scope"
 msgstr "Scope"
 
 #: src/app-tour/tour-chapters.ts
-msgid "Scope narrows the list to slides, cases, tasks or people."
-msgstr "Scope narrows the list to slides, cases, tasks or people."
+msgid "Scope narrows the list to slides, folders, tasks or people."
+msgstr "Scope narrows the list to slides, folders, tasks or people."
 
 #: ../../packages/ui/src/components/display-panel.tsx
 #: src/screens/new-task/how-step.tsx
@@ -18689,8 +18686,8 @@ msgid "The screenshot that will be sent, with slides and patient details blurred
 msgstr "The screenshot that will be sent, with slides and patient details blurred"
 
 #: src/app-tour/tour-chapters.ts
-msgid "The search box in the top bar opens from anywhere, also with Command K. It finds slides, cases, IDs such as T2 and people."
-msgstr "The search box in the top bar opens from anywhere, also with Command K. It finds slides, cases, IDs such as T2 and people."
+msgid "The search box in the top bar opens from anywhere, also with Command K. It finds slides, folders, IDs such as T2 and people."
+msgstr "The search box in the top bar opens from anywhere, also with Command K. It finds slides, folders, IDs such as T2 and people."
 
 #: src/app-tour/tour-chapters.ts
 msgid "The search page shows the whole result list for what you typed."
@@ -18795,8 +18792,8 @@ msgid "The slide, its objects and the decision panel do not fit on a phone scree
 msgstr "The slide, its objects and the decision panel do not fit on a phone screen."
 
 #: src/app-tour/tour-chapters.ts
-msgid "The Slides tab groups the slides of a project by case."
-msgstr "The Slides tab groups the slides of a project by case."
+msgid "The Slides tab groups the slides of a project by folder."
+msgstr "The Slides tab groups the slides of a project by folder."
 
 #: src/screens/jobs/run-model-window.tsx
 msgid "The slides without results are picked for you."
@@ -20214,13 +20211,13 @@ msgstr "Upload slides and results"
 msgid "Upload slides and their AI results"
 msgstr "Upload slides and their AI results"
 
-#: src/app-tour/tour-chapters.ts
-msgid "Upload to a case adds new slides straight into that case."
-msgstr "Upload to a case adds new slides straight into that case."
-
 #: src/shell/page-title-names.ts
 msgid "Upload to a folder"
 msgstr "Upload to a folder"
+
+#: src/app-tour/tour-chapters.ts
+msgid "Upload to a folder adds new slides straight into that folder."
+msgstr "Upload to a folder adds new slides straight into that folder."
 
 #: src/screens/admin/overview.tsx
 msgid "Upload, run models, create tasks, sign off"

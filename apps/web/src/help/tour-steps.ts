@@ -21,7 +21,7 @@ export const tourSteps: readonly TourStep[] = [
   {
     id: "upload",
     title: "Upload",
-    text: "Drop slides, results or a whole folder on one page. Files are grouped by case and slide, each result sits under the slide it matched, and every problem comes with its fix.",
+    text: "Drop slides, results or a whole folder on one page. Files are grouped by folder and slide, each result sits under the slide it matched, and every problem comes with its fix.",
     route: ({ projectId }) => (projectId ? destinations.upload(projectId) : undefined),
   },
   {

@@ -19,9 +19,8 @@ const annotateSlide = `/projects/{task_project:${annotationName}}/slides/{task_s
 const queueName = "Disagreement queue example";
 const queue = `/tasks/{task:${queueName}}/disagreements`;
 const doneName = "Every outcome review";
-const grouped = "/projects/{project:Breast surgery sentinel nodes}";
-const folderUpload =
-  "/projects/{folder_project:Showcase case}/folders/{folder:Showcase case}/upload";
+const grouped = `/projects/${sentinel}`;
+const folderUpload = "/projects/{folder_project:Batch 1}/folders/{folder:Batch 1}/upload";
 const flowMain = '[data-slot="flow-main"]';
 
 export const moreChapters: TourChapter[] = [
@@ -378,7 +377,7 @@ export const moreChapters: TourChapter[] = [
     ],
   },
   {
-    title: msg`Cases`,
+    title: msg`Folders`,
     role: "owner",
     steps: [
       {
@@ -390,13 +389,13 @@ export const moreChapters: TourChapter[] = [
       {
         route: `${grouped}?tab=slides`,
         anchor: "#slides-table",
-        text: msg`The Slides tab groups the slides of a project by case.`,
+        text: msg`The Slides tab groups the slides of a project by folder.`,
         advance: next,
       },
       {
         route: folderUpload,
         anchor: "main",
-        text: msg`Upload to a case adds new slides straight into that case.`,
+        text: msg`Upload to a folder adds new slides straight into that folder.`,
         advance: next,
       },
     ],
@@ -446,7 +445,7 @@ export const moreChapters: TourChapter[] = [
       {
         route: "/",
         anchor: "top-search",
-        text: msg`The search box in the top bar opens from anywhere, also with Command K. It finds slides, cases, IDs such as T2 and people.`,
+        text: msg`The search box in the top bar opens from anywhere, also with Command K. It finds slides, folders, IDs such as T2 and people.`,
         advance: next,
       },
       {
@@ -458,7 +457,7 @@ export const moreChapters: TourChapter[] = [
       {
         route: "/search?q=CMU",
         anchor: "search-scope",
-        text: msg`Scope narrows the list to slides, cases, tasks or people.`,
+        text: msg`Scope narrows the list to slides, folders, tasks or people.`,
         advance: next,
       },
       {
@@ -474,7 +473,7 @@ export const moreChapters: TourChapter[] = [
         advance: next,
       },
       {
-        route: "/search?q=Case",
+        route: "/search?q=Slide",
         anchor: "search-scope",
         role: "viewer",
         text: msg`A viewer searches only what they may see, so the lists are shorter.`,
