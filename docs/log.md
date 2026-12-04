@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-04
 
+- PROTO-266 The owner saw the row of choices on the Search page (All, Projects, Folders and so on) run across the whole page and asked to fix it everywhere. PROTO-266 (a row of choices is only as wide as its choices) fixes the shared component.
 - PROTO-265 The owner opened a person's tasks on the Team page and found them not separated by color or anything, so they look like a blob, and the Slides, Evaluation and Disagreements links not visible enough. PROTO-265 (the tasks under a person read as separate rows) holds it.
 - PROTO-264 The owner saw the arrow of the Folder dropdown in Move to another folder pressed against the border and asked to fix it everywhere. Five dropdowns still use the browser's own control. PROTO-264 (every dropdown is the app's own) replaces them, in the same batch as PROTO-261 (row menus and the sidebar's New project entry).
 - PROTO-263 In a side chat the owner asked for a simple dropdown or selector of the project colors in the project settings, so it is configurable. The session of that chat passed it on. PROTO-263 (the project color can be changed in Settings) holds it, built in the same batch as PROTO-261 (row menus and the sidebar's New project entry).
