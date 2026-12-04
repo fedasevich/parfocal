@@ -581,6 +581,22 @@ async def seed_matrix_extras(
         )
     )
     await connection.execute(
+        insert(folders).values(
+            id=named("rename-folder"),
+            tenant_id=tenant_id,
+            project_id=project_id,
+            name="Matrix rename folder",
+        )
+    )
+    await connection.execute(
+        insert(folders).values(
+            id=named("doomed-folder"),
+            tenant_id=tenant_id,
+            project_id=project_id,
+            name="Matrix doomed folder",
+        )
+    )
+    await connection.execute(
         insert(slides).values(
             id=named("move-slide"),
             tenant_id=tenant_id,
@@ -1425,6 +1441,14 @@ GUARDED_CALLS: dict[str, Callable[[Workspace], Call]] = {
     ),
     "createFolder": lambda w: Call(
         "POST", f"/api/projects/{w.project}/folders", {"name": f"PM-{uuid.uuid4().hex[:8]}"}
+    ),
+    "renameFolder": lambda w: Call(
+        "PATCH",
+        f"/api/projects/{w.project}/folders/{seeded(w, 'rename-folder')}",
+        {"name": f"RN-{uuid.uuid4().hex[:8]}"},
+    ),
+    "deleteFolder": lambda w: Call(
+        "DELETE", f"/api/projects/{w.project}/folders/{seeded(w, 'doomed-folder')}"
     ),
     "changeSlideDetails": lambda w: Call("PATCH", f"/api/slides/{w.slide}", {"stain": "PAS"}),
     "moveSlide": lambda w: Call(

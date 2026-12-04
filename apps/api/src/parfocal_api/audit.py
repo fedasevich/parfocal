@@ -55,6 +55,8 @@ class AuditAction(StrEnum):
     SESSION_POLICY_CHANGED = "tenant.session-policy-changed"
     SECURITY_CONTACT_CHANGED = "tenant.security-contact-changed"
     FOLDER_CREATED = "folder.created"
+    FOLDER_RENAMED = "folder.renamed"
+    FOLDER_DELETED = "folder.deleted"
     PROJECT_ACCESS_ASKED = "project.access-asked"
     PROJECT_CREATED = "project.created"
     PROJECT_CHANGED = "project.changed"

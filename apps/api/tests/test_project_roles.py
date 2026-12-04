@@ -170,6 +170,17 @@ OPERATIONS: dict[str, Operation] = {
         ),
         owner_creates,
     ),
+    "renameFolder": Operation(
+        lambda c, s: c.patch(
+            f"/api/projects/{s.project}/folders/{s.case}",
+            json={"name": f"R-{uuid.uuid4().hex[:6]}"},
+        ),
+        owner_changes,
+    ),
+    "deleteFolder": Operation(
+        lambda c, s: c.delete(f"/api/projects/{s.project}/folders/{s.case}"),
+        owner_changes,
+    ),
     "getFolder": Operation(
         lambda c, s: c.get(f"/api/projects/{s.project}/folders/{s.case}"), reads
     ),

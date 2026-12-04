@@ -232,3 +232,29 @@ def test_another_workspace_neither_edits_nor_reorders(api: ApiAs, database: str)
         .status_code
         == 404
     )
+
+
+def test_an_owner_edits_label_and_stain_of_a_slide_outside_a_folder(
+    api: ApiAs, database: str
+) -> None:
+    tenant = make_tenant(database)
+    case = seeded(database, tenant)
+    who = project_person(database, case, tenant, "owner")
+    sibling = uuid.UUID(
+        str(
+            owner(
+                database,
+                "INSERT INTO slides (tenant_id, project_id, folder_id, label) "
+                f"VALUES ('{tenant}', '{case.project_id}', NULL, 'Loose taken') RETURNING id",
+            )[0][0]
+        )
+    )
+    clashed = api(who).patch(f"/api/slides/{case.loose_slide_id}", json={"label": "Loose taken"})
+    assert (clashed.status_code, clashed.json()["code"]) == (409, "slide-label-taken")
+
+    changed = api(who).patch(
+        f"/api/slides/{case.loose_slide_id}", json={"label": "Loose 1", "stain": "PAS"}
+    )
+    assert changed.status_code == 200, changed.text
+    assert (changed.json()["label"], changed.json()["stain"]) == ("Loose 1", "PAS")
+    assert sibling != case.loose_slide_id

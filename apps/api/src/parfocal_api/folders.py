@@ -1,22 +1,56 @@
 import uuid
+from collections.abc import Sequence
 from datetime import datetime
+from typing import Annotated
 
 from fastapi import APIRouter
-from pydantic import BaseModel
-from sqlalchemy import or_, select
+from pydantic import AfterValidator, BaseModel, ConfigDict, StringConstraints
+from sqlalchemy import exists, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncConnection
 
+from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.permissions import Grant, Permission, require
-from parfocal_api.principals import Principal
-from parfocal_api.problems import NotFoundError
+from parfocal_api.principals import Principal, database_scope
+from parfocal_api.problems import ConflictError, NotFoundError
 from parfocal_api.project_access import (
     assigned_slides,
     project_grant,
     readable,
     reads_whole,
 )
-from parfocal_api.tables import folders, slides
+from parfocal_api.projects import require_open_project, require_owner
+from parfocal_api.slide_ingest import LABEL_LENGTH
+from parfocal_api.tables import folders, review_task_slides, review_tasks, slides
+from parfocal_common.object_ids import LOOSE_FOLDER
+
+
+def not_the_loose_marker(name: str) -> str:
+    if name == LOOSE_FOLDER:
+        raise ValueError("~ stands for slides outside a folder and cannot be a folder name")
+    return name
+
+
+FolderName = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, min_length=1, max_length=100),
+    AfterValidator(not_the_loose_marker),
+]
+
+
+class FolderDraft(BaseModel):
+    name: FolderName
+
+
+class FolderRename(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: FolderName
+
+
+class FolderDeleted(BaseModel):
+    id: uuid.UUID
+    slides_moved: int
 
 
 class SlideDetail(BaseModel):
@@ -38,6 +72,16 @@ class FolderNotFoundError(NotFoundError):
     title = "Folder not found"
 
 
+class FolderNameTakenError(ConflictError):
+    code = "folder-name-taken"
+    title = "This folder name is already used in this project"
+
+
+class FolderHeldBySignedOffTaskError(ConflictError):
+    code = "task-signed-off"
+    title = "A signed-off task holds a slide in this folder. An owner can reopen it"
+
+
 router = APIRouter(prefix="/api/projects/{project_id}/folders", tags=["folders"])
 
 FOLDER_SLIDE_ORDER = (
@@ -46,6 +90,60 @@ FOLDER_SLIDE_ORDER = (
     slides.c.label,
     slides.c.id,
 )
+
+
+async def require_free_folder_name(
+    connection: AsyncConnection,
+    project_id: uuid.UUID,
+    name: str,
+    *,
+    exclude_id: uuid.UUID | None = None,
+) -> str:
+    criteria = [
+        folders.c.project_id == project_id,
+        folders.c.name == name,
+        folders.c.deleted_at.is_(None),
+    ]
+    if exclude_id is not None:
+        criteria.append(folders.c.id != exclude_id)
+    taken = await connection.scalar(select(exists().where(*criteria)))
+    if taken:
+        raise FolderNameTakenError
+    return name
+
+
+async def require_no_signed_off_slides(
+    connection: AsyncConnection, slide_ids: Sequence[uuid.UUID]
+) -> None:
+    if not slide_ids:
+        return
+    held = (
+        await connection.execute(
+            select(
+                review_tasks.c.id,
+                review_tasks.c.signed_off_at,
+                review_task_slides.c.signed_off_at.label("slide_signed_off_at"),
+            )
+            .join(review_tasks, review_tasks.c.id == review_task_slides.c.task_id)
+            .where(review_task_slides.c.slide_id.in_(slide_ids))
+            .order_by(review_tasks.c.id, review_task_slides.c.slide_id)
+            .with_for_update()
+        )
+    ).all()
+    if any(row.signed_off_at is not None or row.slide_signed_off_at is not None for row in held):
+        raise FolderHeldBySignedOffTaskError
+
+
+def next_free_label(label: str, taken: set[str]) -> str:
+    if label not in taken:
+        return label
+    number = 2
+    while True:
+        suffix = f" ({number})"
+        candidate = f"{label[: LABEL_LENGTH - len(suffix)]}{suffix}"
+        if candidate not in taken:
+            return candidate
+        number += 1
 
 
 @router.get("/{folder_id}", operation_id="getFolder", **require(Permission.SEE_SLIDES))
@@ -126,3 +224,144 @@ async def list_folders(
         )
         for row in rows
     ]
+
+
+@router.patch(
+    "/{folder_id}",
+    operation_id="renameFolder",
+    **require(Permission.EDIT_PROJECTS, write=True),
+)
+async def rename_folder(
+    project_id: uuid.UUID,
+    folder_id: uuid.UUID,
+    change: FolderRename,
+    principal: CurrentPrincipal,
+    connection: TenantConnection,
+) -> FolderDetail:
+    await require_open_project(connection, project_id)
+    await require_owner(connection, principal, project_id)
+    row = (
+        await connection.execute(
+            select(folders)
+            .where(
+                folders.c.id == folder_id,
+                folders.c.project_id == project_id,
+                folders.c.deleted_at.is_(None),
+            )
+            .with_for_update()
+        )
+    ).one_or_none()
+    if row is None:
+        raise FolderNotFoundError
+    await require_free_folder_name(connection, project_id, change.name, exclude_id=folder_id)
+    slide_ids = list(
+        (
+            await connection.scalars(
+                select(slides.c.id)
+                .where(slides.c.folder_id == folder_id, slides.c.deleted_at.is_(None))
+                .order_by(slides.c.id)
+                .with_for_update()
+            )
+        ).all()
+    )
+    await require_no_signed_off_slides(connection, slide_ids)
+    if change.name != row.name:
+        await connection.execute(
+            update(folders)
+            .where(folders.c.id == folder_id)
+            .values(name=change.name, updated_at=func.now())
+        )
+        await record(
+            connection,
+            actor_of(principal),
+            AuditAction.FOLDER_RENAMED,
+            AuditTarget.FOLDER,
+            folder_id,
+            tenant_id=database_scope(principal).tenant_id,
+            details={"old_name": row.name, "new_name": change.name},
+        )
+    return await folder_detail(connection, principal, project_id, folder_id)
+
+
+@router.delete(
+    "/{folder_id}",
+    operation_id="deleteFolder",
+    **require(Permission.EDIT_PROJECTS, write=True),
+)
+async def delete_folder(
+    project_id: uuid.UUID,
+    folder_id: uuid.UUID,
+    principal: CurrentPrincipal,
+    connection: TenantConnection,
+) -> FolderDeleted:
+    await require_open_project(connection, project_id)
+    await require_owner(connection, principal, project_id)
+    row = (
+        await connection.execute(
+            select(folders)
+            .where(
+                folders.c.id == folder_id,
+                folders.c.project_id == project_id,
+                folders.c.deleted_at.is_(None),
+            )
+            .with_for_update()
+        )
+    ).one_or_none()
+    if row is None:
+        raise FolderNotFoundError
+    slide_rows = (
+        await connection.execute(
+            select(slides.c.id, slides.c.label)
+            .where(slides.c.folder_id == folder_id, slides.c.deleted_at.is_(None))
+            .order_by(*FOLDER_SLIDE_ORDER)
+            .with_for_update()
+        )
+    ).all()
+    await require_no_signed_off_slides(connection, [slide.id for slide in slide_rows])
+    if slide_rows:
+        taken = set(
+            (
+                await connection.scalars(
+                    select(slides.c.label)
+                    .where(
+                        slides.c.project_id == project_id,
+                        slides.c.folder_id.is_(None),
+                        slides.c.deleted_at.is_(None),
+                    )
+                    .order_by(slides.c.id)
+                    .with_for_update()
+                )
+            ).all()
+        )
+        direct = [slide for slide in slide_rows if slide.label not in taken]
+        clashing = [slide for slide in slide_rows if slide.label in taken]
+        for slide in direct:
+            taken.add(slide.label)
+            await connection.execute(
+                update(slides)
+                .where(slides.c.id == slide.id)
+                .values(folder_id=None, position=None, updated_at=func.now())
+            )
+        for slide in clashing:
+            assigned = next_free_label(slide.label, taken)
+            taken.add(assigned)
+            await connection.execute(
+                update(slides)
+                .where(slides.c.id == slide.id)
+                .values(folder_id=None, position=None, label=assigned, updated_at=func.now())
+            )
+    await connection.execute(
+        update(folders)
+        .where(folders.c.id == folder_id)
+        .values(deleted_at=func.now(), updated_at=func.now())
+    )
+    await record(
+        connection,
+        actor_of(principal),
+        AuditAction.FOLDER_DELETED,
+        AuditTarget.FOLDER,
+        folder_id,
+        tenant_id=database_scope(principal).tenant_id,
+        details={"name": row.name, "slides_moved": len(slide_rows)},
+    )
+    return FolderDeleted(id=folder_id, slides_moved=len(slide_rows))
