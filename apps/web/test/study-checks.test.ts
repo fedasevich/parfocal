@@ -54,11 +54,11 @@ test("the buttons wait as the protocol says", () => {
   assert.equal(giveUpAfterMs, 90_000);
 });
 
-test("only the task the app cannot check keeps I'm done", () => {
+test("every round 5 task ends by an automatic check", () => {
   const unchecked = round5Tasks
     .filter((entry) => entry.check === undefined)
     .map((entry) => entry.id);
-  assert.deepEqual(unchecked, ["patient-details"]);
+  assert.deepEqual(unchecked, []);
 });
 
 test("change-type counts only Immune answers given after it started", () => {

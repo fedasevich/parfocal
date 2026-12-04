@@ -48,14 +48,14 @@ test("a participant session keeps consent, round 4 task metrics, SEQ and notes",
   let state = started();
   state = recordTask(state, "s1", record("open-case", true), 1000);
   state = answerTask(state, "s1", "open-case", 6, { like: "clear" });
-  state = recordTask(state, "s1", record("patient-details", false), 6000);
+  state = recordTask(state, "s1", record("unsure-place", false), 6000);
   const session = parseState(JSON.stringify(state)).sessions[0];
   assert.equal(session?.consentAt, 1000);
   assert.deepEqual(
     session?.tasks?.map((entry) => [entry.id, entry.seq, entry.notes, entry.reason]),
     [
       ["open-case", 6, { like: "clear" }, null],
-      ["patient-details", null, {}, "where-to-look"],
+      ["unsure-place", null, {}, "where-to-look"],
     ],
   );
   assert.deepEqual(

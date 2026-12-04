@@ -25,8 +25,8 @@ const oneTask = JSON.stringify([{ id: "a", title: "A", instruction: "Do A" }]);
 
 test("the default round has ten tasks", () => {
   assert.equal(pilotTasks.length, 10);
-  assert.equal(round5Tasks.length, 11);
-  assert.equal(currentRound(initialState()).tasks.length, 11);
+  assert.equal(round5Tasks.length, 10);
+  assert.equal(currentRound(initialState()).tasks.length, 10);
 });
 
 test("an empty round can be edited from JSON", () => {
@@ -53,7 +53,7 @@ test("a round with a session is frozen until the next round starts", () => {
   assert.equal(isFrozen(next, 2), false);
   const edited = editTasks(next, 2, oneTask);
   assert.ok(edited.ok);
-  assert.equal(edited.state.rounds[0]?.tasks.length, 11);
+  assert.equal(edited.state.rounds[0]?.tasks.length, 10);
 });
 
 test("results advance the session and the summary reports medians", () => {

@@ -56,7 +56,7 @@ AUTOMATIC = "Both rounds end the task by an automatic check"
 
 COMPARABILITY = {
     "open-case": f"Reworded goal. {AUTOMATIC}",
-    "patient-details": f"Same goal. {ENDS_ON_DONE}",
+    "patient-details": "No round 5 task",
     "unsure-place": f"Same goal. {ENDS_ON_DONE}",
     "check-cells": f"Same goal. {ENDS_ON_DONE}",
     "change-type": f"Reworded goal, round 4 preselected the cell. {AUTOMATIC}",

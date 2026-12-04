@@ -2,11 +2,13 @@ import { expect, test } from "./a11y.ts";
 
 const p07 = "00000000-0000-4000-8003-000000000007";
 
-test("an owner edits and reorders the slides of a case through the fake API", async ({ page }) => {
-  const sent: { method: string; body: unknown }[] = [];
+test("an owner edits label, stain and order of the slides of a case through the fake API", async ({
+  page,
+}) => {
+  const sent: { method: string; url: string; body: unknown }[] = [];
   page.on("request", (request) => {
-    if (/\/api\/(slides\/[^/]+|cases\/[^/]+\/slide-order)$/.test(request.url())) {
-      sent.push({ method: request.method(), body: request.postDataJSON() });
+    if (/\/api\/(slides\/[^/]+|cases\/[^/]+\/(slide-order|requested-by))$/.test(request.url())) {
+      sent.push({ method: request.method(), url: request.url(), body: request.postDataJSON() });
     }
   });
 
@@ -15,9 +17,12 @@ test("an owner edits and reorders the slides of a case through the fake API", as
   const dialog = page.getByRole("dialog", { name: "Edit slides" });
   await expect(dialog.getByTestId("slide-edit-row")).toHaveCount(3);
   await expect(dialog.getByLabel("Label of slide 1")).toHaveValue("A1");
+  await expect(dialog.getByLabel(/^Block of slide/)).toHaveCount(0);
+  await expect(dialog.getByLabel(/^Level of slide/)).toHaveCount(0);
+  await expect(dialog.getByLabel("Requested by")).toHaveCount(0);
+  await expect(dialog.getByTestId("slide-edit-row").first().getByRole("textbox")).toHaveCount(2);
 
   await dialog.getByLabel("Stain of slide 1").fill("PAS");
-  await dialog.getByLabel("Level of slide 1").fill("2");
   await dialog.getByRole("button", { name: "Move A3 up" }).click();
   await expect(dialog.getByLabel("Label of slide 2")).toHaveValue("A3");
 
@@ -29,11 +34,13 @@ test("an owner edits and reorders the slides of a case through the fake API", as
   await dialog.getByLabel("Label of slide 1").fill("A1-b");
   await dialog.getByRole("button", { name: "Save slides" }).click();
   await expect(dialog).toBeHidden();
-  expect(sent[0]).toEqual({ method: "PATCH", body: { label: "A1-b", stain: "PAS", level: 2 } });
-  expect(sent[1]).toEqual({
-    method: "PUT",
-    body: { slide_ids: [expect.any(String), expect.any(String), expect.any(String)] },
-  });
+  expect(sent.map(({ method, body }) => ({ method, body }))).toEqual([
+    { method: "PATCH", body: { label: "A1-b", stain: "PAS" } },
+    {
+      method: "PUT",
+      body: { slide_ids: [expect.any(String), expect.any(String), expect.any(String)] },
+    },
+  ]);
 
   await page.getByRole("button", { name: "Edit slides" }).first().click();
   const again = page.getByRole("dialog", { name: "Edit slides" });
