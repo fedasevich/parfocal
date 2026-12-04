@@ -4,6 +4,9 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-04
 
+- ADAPT-024 The owner said to use agy safely. Google's Antigravity terms allow the official CLI headless and as a subagent, and forbid reusing its token or turning it into an API for other tools. The unused agy-openai-shim.py was deleted from the owner's Mac after a search found nothing that used it, and the rules are in agent-workflow.md and the agy agent. Agy tasks run one at a time from now on.
+- ADAPT-024 The owner also asked for an agent to go over Twitter and articles for the correct way to use agy. It runs beside the read-only session.
+- ADAPT-024 The owner asked to find how agy usage is called and to check online which ways get Google accounts banned, so that only the permitted way is used. A separate read-only session researches it while agy builds this task.
 - ADAPT-022 Deployed v0.102.0 with revision 0171 on 2026-12-04 under the owner's yes for the planned drops. Before it, production had 0 slides with restricted images and 0 tile confirmations, so only the privacy mode of 9 projects was dropped. Then the app was reset and reseeded with the Reset production workflow (0 study sessions and 0 study links existed). All 6 seeded projects in 3 workspaces open with no failed request. Deploy and reset cost TODO.
 - ADAPT-022 The privacy mode is removed and every project behaves as a de-identified one. No upload keeps label or macro images. Revision 0171 drops the privacy mode, restricted image and tile confirmation columns. Built by agy on Gemini 4 Neon. The task stays open until it is deployed and the seeded workspaces open.
 - ADAPT-021 Lead 2026-12-04: deployed v0.101.0 with allow_destructive=0170 on the owner's yes. Production is at revision 0170 and the emergency_grants table is gone. The release also ships the Submit dialog blockers restored by the CI fixes. Cost TODO.
