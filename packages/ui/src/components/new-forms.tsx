@@ -158,18 +158,12 @@ function NewCaseForm({ project, pending = false, failure, onCreate, onClose }: N
   const { t } = useLingui();
 
   const [label, setLabel] = useState("");
-  const [specimen, setSpecimen] = useState("");
-  const [requestedBy, setRequestedBy] = useState("");
   const [tried, setTried] = useState(false);
   const problem = caseProblem(label);
   const submit = () => {
     setTried(true);
     if (problem === null) {
-      onCreate({
-        label: label.trim(),
-        specimen: specimen.trim(),
-        requestedBy: requestedBy.trim(),
-      });
+      onCreate({ label: label.trim() });
     }
   };
   const labelProblem = tried && label.trim() === "" ? problem : null;
@@ -196,42 +190,27 @@ function NewCaseForm({ project, pending = false, failure, onCreate, onClose }: N
     >
       <Hint className="mx-0.5">
         <Trans>
-          A case is optional. It groups the slides of one specimen so they are reviewed together.
-          Slides can also stay loose in the project.
+          A case is optional. It groups slides so they are reviewed together. Slides can also stay
+          loose in the project.
         </Trans>
       </Hint>
       <Zone title={t`Case`}>
-        <div className="grid grid-cols-2 gap-3">
-          <FormField
-            label={t`Case ID`}
-            {...(labelProblem ? { error: labelProblem } : { help: t`from the file names` })}
-          >
-            <TextFieldInput
-              autoFocus
-              value={label}
-              maxLength={100}
-              placeholder={t`S26-04830`}
-              className="font-mono"
-              onChange={(event) => setLabel(event.target.value)}
-            />
-          </FormField>
-          <FormField label={t`Specimen`}>
-            <TextFieldInput
-              value={specimen}
-              maxLength={200}
-              placeholder={t`Sentinel lymph node, left`}
-              onChange={(event) => setSpecimen(event.target.value)}
-            />
-          </FormField>
-          <FormField label={t`Requested by`} className="col-span-2">
-            <TextFieldInput
-              value={requestedBy}
-              maxLength={200}
-              placeholder={t`The clinician who sent the case in`}
-              onChange={(event) => setRequestedBy(event.target.value)}
-            />
-          </FormField>
-        </div>
+        <FormField
+          label={t`Case ID`}
+          {...(labelProblem ? { error: labelProblem } : { help: t`from the file names` })}
+        >
+          <TextFieldInput
+            autoFocus
+            value={label}
+            maxLength={100}
+            placeholder={t`S26-04830`}
+            className="font-mono"
+            onChange={(event) => setLabel(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") submit();
+            }}
+          />
+        </FormField>
       </Zone>
     </DrawerPanel>
   );
