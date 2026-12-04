@@ -121,7 +121,7 @@ test("round 5 tasks start in the participant's seeded project and keep round 4's
   );
   assert.equal(
     goal("add-scans"),
-    "New scans for this folder have just arrived on your computer. Start adding them to this folder.",
+    "New scans have just arrived on your computer. Start adding them to this folder.",
   );
   for (const task of round5Tasks) {
     assert.doesNotMatch(task.instruction, /\b(case|patient)\b/i, task.id);
