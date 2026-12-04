@@ -7771,7 +7771,7 @@ The approved prototype moves from the two HTML artifacts into `apps/web` and `pa
   Done when a worker test turns a fixture heatmap into the expected regions, and the deployed test_065 run stores tumor regions that overlap the slide's known tumor, recorded in a result file.
   Depends on PROTO-213. Size: M.
 
-- [ ] PROTO-225 · A finished cell run shows its kept cells and real cost, and Auto region uses the chosen quality
+- [x] PROTO-225 · A finished cell run shows its kept cells and real cost, and Auto region uses the chosen quality
   The walk of v0.74.1 (docs/results/2026-11-28-walk-v0.74.1.md) found that no route or screen shows a finished run's kept and dropped cells or its real cost, which the walk read only with a SELECT on job_steps.result. gpu_seconds reads 0 while the model stage runs, the stored cell count is 239 below kept_cells, likely from merging cells found twice where tiles overlap, and auto-layer reads data-quality fast while the model choice is Good. Show kept cells, dropped cells, GPU seconds and cost in the finished job dialog, count GPU seconds during the model stage, say why the stored count differs, and make Auto region follow the chosen quality.
   Done when an API test returns kept cells and cost for a finished area run, a Playwright spec on the fake API shows them in the job dialog and an Auto region drag under Good reads data-quality good, and a deployed area run on test_065 shows its numbers on screen.
   Depends on PROTO-214, PROTO-200. Size: M.
@@ -7905,6 +7905,41 @@ The approved prototype moves from the two HTML artifacts into `apps/web` and `pa
   On 2026-12-02 the owner asked why Team exists beside the project's Review tasks tab and My work's Assigned by me, which list the same tasks, and took option A of decision 192 (what the Team page is for). Team becomes about people: one row per person in the workspace with their open slides across every review task, how far behind they are against due dates, Nudge and Reassign from that row, and a way to open the tasks behind the number. The Done tab goes, because Assigned by me and the project tab list signed off tasks. The Timing tab from PROTO-256 (the Task timing and Dataset pages have entry points in the app) stays.
   Done when a browser spec on the fake API finds one row per reviewer with their open slide count across tasks, nudges and reassigns from a person's row, opens the Timing tab, and the app tour's Team steps still pass.
   Depends on PROTO-256. Size: M.
+
+- [ ] PROTO-261 · Row actions move into three-dot menus, Outside any folder looks different from a folder, and the sidebar loses New project
+  On 2026-12-04 the owner looked at the slides table of a project page on the live app and asked for three things. The group "Outside any folder" looks much like a folder name, so it gets a light visual difference of its own. On a slide row, "Move to another folder", "File into a folder" and "Edit" go into a three-dot menu and only Open stays visible, which saves horizontal space. On a folder row, "Upload slides" and "Edit slides" go into the three-dot menu that already holds Rename and Delete. The same day the owner asked to remove "New project" from the Projects list in the sidebar, because the top bar already has it.
+  Done when a browser spec on the fake API finds only Open and a three-dot menu on a slide row, reaches Edit and the move action from that menu with the mouse and with the keyboard, finds Upload slides, Edit slides, Rename and Delete in the folder menu, and the project page tells "Outside any folder" from a folder name by more than its words in both themes, and the sidebar has no New project entry while the top bar still opens it.
+  Depends on ADAPT-027. Size: S.
+
+- [ ] PROTO-262 · Folders can be dragged into an order, and a folder can start collapsed
+  On 2026-12-04 the owner asked to drag folders on a project page into any order, and for a setting in a folder's three-dot menu that remembers whether the folder starts collapsed. Both are kept on the folder, so everyone in the project sees the same order and the same starting state, and whoever can edit the project can change them. A person can still open or close a folder for the moment. "Outside any folder" stays last and cannot be dragged. The folder menu also has Move up and Move down, so the order works without a mouse. Dragging a slide onto a folder keeps working.
+  Done when an API test saves the order and the collapsed setting and refuses someone who cannot edit the project, the migration only adds columns and puts existing folders in the order people see today, a browser spec on the fake API drags a folder, moves one with the menu, sets one to start collapsed and finds all three after a reload, and a slide can still be dragged into a folder.
+  Depends on PROTO-261. Size: M.
+
+- [ ] PROTO-263 · The project color can be changed in the project's Settings
+  On 2026-12-04 the owner asked, in a side chat, for a simple dropdown or selector of the project colors in the project settings, "so it is configurable if they need it". The API already takes a color from 0 to 11 (`updateProject`), and the Settings tab shows the color as a fixed square beside the name. The square becomes a picker of the 12 colors, each with a readable name for screen readers.
+  Done when a browser spec on the fake API picks another color in Settings, and the sidebar and the Settings tab show it, also after a reload.
+  Depends on PROTO-261. Size: S.
+
+- [ ] PROTO-264 · Every dropdown is the app's own, so its arrow keeps its distance from the border
+  On 2026-12-04 the owner saw the Folder dropdown in "Move to another folder" with its arrow pressed against the border and asked to fix it everywhere. Five dropdowns use the browser's own control instead of the app's: Folder in that dialog, Scope and Order in the run panel of the viewer, and the saved map and version lists of a painted map. They become the app's dropdown, and a lint rule keeps the browser's own one out of `apps/web/src`.
+  Done when no `select` element is left in `apps/web/src`, the lint rule fails on a new one, and the specs that use these five dropdowns pass.
+  Depends on PROTO-261. Size: S.
+
+- [ ] PROTO-265 · The tasks under a person on the Team page read as separate rows, and their links are easy to see
+  On 2026-12-04 the owner opened a person's tasks on the Team page and found that nothing separates them, so they look like a blob, and that the Slides, Evaluation and Disagreements links are not visible enough. Each task gets its own visible row, the due date, progress, status and buttons line up from row to row, also when a finished task has no Nudge and Reassign, and the links look like something to press.
+  Done when a browser spec on the fake API finds the due date, progress and status of every open task row at the same horizontal position, the rows are told apart by a visible edge or fill in both themes, the links have a visible border or fill at rest, and nothing overlaps at 1280 and 1024 pixels wide.
+  Depends on PROTO-258. Size: S.
+
+- [ ] PROTO-266 · A row of choices is only as wide as its choices
+  On 2026-12-04 the owner saw the row All, Projects, Folders, Slides on the Search page with a background that runs across the whole page, and asked to fix it everywhere. `SegmentedControl` in packages/ui stretches to the full width inside a stacked layout. It takes the width of its choices unless a screen asks for more.
+  Done when a browser spec finds the choices on the Search page end where the last choice ends, and the screens that ask for a full-width row still get one.
+  Depends on PROTO-011. Size: S.
+
+- [ ] PROTO-267 · Dropdown lists have room around their rows and show whole names
+  On 2026-12-04 the owner found some dropdown lists crammed (the sort order on the Team page) and one cut off (the result set filter on the project page), while the three-dot menu of a project looks right. The shared `Select` list gets the same inner spacing as that menu and grows to fit its longest row, up to the space on screen. The result set filter lists each result set name once instead of once per slide, and picking a name shows every slide that has it.
+  Done when a browser spec finds space around the rows of a dropdown list and no row cut off, also for a name longer than its button, and the result set filter on the project page has no repeated names and finds every slide with the picked one.
+  Depends on PROTO-261. Size: S.
 
 - [x] PROTO-259 · Every button that starts an action shows a spinner until it finishes
   On 2026-12-02 the owner asked that Submit and every other button in the app show a spinning loader while its action runs, and that every place be checked. The shared Button in packages/ui has no busy state today, and only Submit got one (PROTO-230, Submit shows a spinner). Button gets a busy prop that shows a spinner in place of its icon, keeps its width, sets aria-busy and blocks a second press. Every button in apps/web that waits on a request, such as Submit, Save, Send, Delete, Invite, Upload and Export, passes its mutation's pending state to it.
