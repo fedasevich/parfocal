@@ -7916,6 +7916,11 @@ The approved prototype moves from the two HTML artifacts into `apps/web` and `pa
   Done when an API test saves the order and the collapsed setting and refuses someone who cannot edit the project, the migration only adds columns and puts existing folders in the order people see today, a browser spec on the fake API drags a folder, moves one with the menu, sets one to start collapsed and finds all three after a reload, and a slide can still be dragged into a folder.
   Depends on PROTO-261. Size: M.
 
+- [ ] PROTO-263 · The project color can be changed in the project's Settings
+  On 2026-12-04 the owner asked, in a side chat, for a simple dropdown or selector of the project colors in the project settings, "so it is configurable if they need it". The API already takes a color from 0 to 11 (`updateProject`), and the Settings tab shows the color as a fixed square beside the name. The square becomes a picker of the 12 colors, each with a readable name for screen readers.
+  Done when a browser spec on the fake API picks another color in Settings, and the sidebar and the Settings tab show it, also after a reload.
+  Depends on PROTO-261. Size: S.
+
 - [x] PROTO-259 · Every button that starts an action shows a spinner until it finishes
   On 2026-12-02 the owner asked that Submit and every other button in the app show a spinning loader while its action runs, and that every place be checked. The shared Button in packages/ui has no busy state today, and only Submit got one (PROTO-230, Submit shows a spinner). Button gets a busy prop that shows a spinner in place of its icon, keeps its width, sets aria-busy and blocks a second press. Every button in apps/web that waits on a request, such as Submit, Save, Send, Delete, Invite, Upload and Export, passes its mutation's pending state to it.
   Done when a unit test shows a busy Button with a spinner, aria-busy and a blocked second click, a Storybook story shows it, a script or test lists every Button whose handler calls a mutation and finds none without busy, and a browser spec on the fake API with a delayed response sees the spinner on Submit, a dialog Save and a Delete.
