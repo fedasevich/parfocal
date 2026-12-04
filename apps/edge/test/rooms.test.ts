@@ -345,7 +345,7 @@ describe("joining a room", () => {
     assert.equal(await problemCode(other), "room-token-other-room");
     const plain = await edge.connect(SLIDE, `${ROOM_PROTOCOL}, ${await edge.token()}`, "");
     assert.equal(plain.status, 426);
-    assert.equal((await edge.connect("case:1", null)).status, 404);
+    assert.equal((await edge.connect("folder:1", null)).status, 404);
     assert.equal(edge.rooms.size, 0);
   });
 });
@@ -399,7 +399,7 @@ describe("fan-out", () => {
     const named = await edge.internal("publish", {
       tenant: TENANT,
       rooms: [SLIDE],
-      event: { kind: "case.renamed", ids: { patient: "Jana Nováková" } },
+      event: { kind: "folder.renamed", ids: { person: "Jana Nováková" } },
     });
     assert.equal(named.status, 400);
     const unsigned = await edge.internal(

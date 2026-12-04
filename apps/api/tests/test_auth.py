@@ -28,9 +28,9 @@ def set_cookie_header(response: httpx2.Response, name: str) -> str:
 
 
 def test_login_sets_a_strict_session_and_returns_to_the_deep_link(browser: Browser) -> None:
-    landed = browser.login("/cases/S26-0001?slide=2")
+    landed = browser.login("/projects/p07?slide=2")
     assert landed.status_code == 200
-    assert hop_target(landed) == "/cases/S26-0001?slide=2"
+    assert hop_target(landed) == "/projects/p07?slide=2"
     cookie = set_cookie_header(landed, SESSION_COOKIE).lower()
     for attribute in ("httponly", "secure", "samesite=strict", "path=/"):
         assert attribute in cookie

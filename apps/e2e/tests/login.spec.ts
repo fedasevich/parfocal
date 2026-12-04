@@ -8,7 +8,7 @@ function tokensDigest(subject: string): string {
 }
 
 test("login returns to the deep link the user started from", async ({ page }) => {
-  await signIn(page, "/cases/S26-0001?slide=2");
+  await signIn(page, "/projects/p07?slide=2");
   expect(new URL(page.url()).search).toBe("?slide=2");
   const session = await readSession(page);
   expect(session).toMatchObject({ email: username, operator: false });
@@ -21,7 +21,7 @@ test("login returns to the deep link the user started from", async ({ page }) =>
 test("an expired access token is refreshed on the server without the page noticing", async ({
   page,
 }) => {
-  await signIn(page, "/cases/S26-0002");
+  await signIn(page, "/projects/p07?tab=slides");
   const { subject } = await readSession(page);
   sql(
     `UPDATE sessions SET access_expires_at = now() - interval '1 minute' WHERE subject = '${subject}'`,
@@ -38,13 +38,13 @@ test("an expired access token is refreshed on the server without the page notici
 });
 
 test("logout ends the session here and at Zitadel", async ({ page }) => {
-  await signIn(page, "/cases/S26-0003");
+  await signIn(page, "/projects/p07?tab=tasks");
   await page.goto("/api/auth/logout");
   await expect.poll(() => new URL(page.url()).pathname, { timeout: 15_000 }).toBe("/sign-in");
   expect(new URL(page.url()).searchParams.get("return_to")).toBe("/");
   await expect(page.getByLabel("Work email")).toBeVisible();
   expect(await sessionStatus(page)).toBe(401);
-  await page.goto("/api/auth/login?return_to=/cases/S26-0003");
+  await page.goto("/api/auth/login?return_to=/projects/p07?tab=tasks");
   expect(new URL(page.url()).origin).toBe(new URL(zitadelIssuer).origin);
   await expect(page.getByRole("textbox").first()).toBeVisible();
   await expect(page.locator("input[type=password]")).toHaveCount(0);

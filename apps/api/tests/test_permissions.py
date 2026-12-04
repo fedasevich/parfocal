@@ -560,7 +560,7 @@ async def seed_matrix_extras(
     connection: AsyncConnection,
     tenant_id: uuid.UUID,
     project_id: uuid.UUID,
-    case_id: uuid.UUID,
+    folder_id: uuid.UUID,
     lead: uuid.UUID,
     deputy: uuid.UUID,
 ) -> None:
@@ -601,7 +601,7 @@ async def seed_matrix_extras(
             id=named("move-slide"),
             tenant_id=tenant_id,
             project_id=project_id,
-            folder_id=case_id,
+            folder_id=folder_id,
             label="Matrix move slide",
         )
     )
@@ -616,7 +616,7 @@ async def seed_matrix_extras(
             id=named("copy-slide"),
             tenant_id=tenant_id,
             project_id=project_id,
-            folder_id=case_id,
+            folder_id=folder_id,
             label="Matrix copy slide",
             original_key=f"t/{tenant_id}/s/{named('copy-slide')}/original.svs",
             file_bytes=10,
@@ -2566,7 +2566,7 @@ async def seed(database: str, lead: Seat = RESEARCHER, presets_for: Seat = RESEA
                 ],
             )
             await seed_matrix_extras(
-                connection, tenant_id, case.project_id, case.case_id, people[lead], deputy
+                connection, tenant_id, case.project_id, case.folder_id, people[lead], deputy
             )
             await connection.execute(
                 insert(workspace_access_requests).values(
@@ -2803,7 +2803,7 @@ async def seed(database: str, lead: Seat = RESEARCHER, presets_for: Seat = RESEA
             token,
             spare_account,
             ids,
-            case.case_id,
+            case.folder_id,
             case.project_id,
             spare_project,
             sample_project,

@@ -148,15 +148,15 @@ def make_slide(
     tenant_id: uuid.UUID,
     project_id: uuid.UUID,
     label: str,
-    case_id: uuid.UUID | None = None,
+    folder_id: uuid.UUID | None = None,
 ) -> uuid.UUID:
-    case = f"'{case_id}'" if case_id else "NULL"
+    folder = f"'{folder_id}'" if folder_id else "NULL"
     return uuid.UUID(
         str(
             owner(
                 database,
                 "INSERT INTO slides (tenant_id, project_id, folder_id, label) "
-                f"VALUES ('{tenant_id}', '{project_id}', {case}, '{label}') RETURNING id",
+                f"VALUES ('{tenant_id}', '{project_id}', {folder}, '{label}') RETURNING id",
             )[0][0]
         )
     )

@@ -218,16 +218,16 @@ def test_concurrent_writers_keep_one_unbroken_chain(api: ApiAs, database: str) -
     assert chain_breaks(events) == []
 
 
-def test_the_export_lists_a_case_history_in_order(api: ApiAs, database: str) -> None:
+def test_the_export_lists_a_folder_history_in_order(api: ApiAs, database: str) -> None:
     tenant_id = make_tenant(api)
     admin = admin_of(api, database, tenant_id)
-    case_id, other_case = uuid.uuid4(), uuid.uuid4()
+    folder_id, other_folder = uuid.uuid4(), uuid.uuid4()
     scope = DatabaseScope(tenant_id=uuid.UUID(tenant_id))
     steps = [
-        (case_id, AuditAction.FOLDER_CREATED),
-        (other_case, AuditAction.FOLDER_CREATED),
-        (case_id, AuditAction.FOLDER_SLIDE_MOVED),
-        (case_id, AuditAction.FOLDER_SLIDES_REORDERED),
+        (folder_id, AuditAction.FOLDER_CREATED),
+        (other_folder, AuditAction.FOLDER_CREATED),
+        (folder_id, AuditAction.FOLDER_SLIDE_MOVED),
+        (folder_id, AuditAction.FOLDER_SLIDES_REORDERED),
     ]
 
     async def write(connection: AsyncConnection) -> None:
@@ -242,13 +242,13 @@ def test_the_export_lists_a_case_history_in_order(api: ApiAs, database: str) -> 
             )
 
     asyncio.run(in_scope(database, scope, write))
-    history = trail(api, admin, target_type="folder", target_id=str(case_id))
+    history = trail(api, admin, target_type="folder", target_id=str(folder_id))
     assert [event.action for event in history] == [
         AuditAction.FOLDER_CREATED,
         AuditAction.FOLDER_SLIDE_MOVED,
         AuditAction.FOLDER_SLIDES_REORDERED,
     ]
-    assert {event.target_id for event in history} == {case_id}
+    assert {event.target_id for event in history} == {folder_id}
     assert [event.seq for event in history] == sorted(event.seq for event in history)
     assert chain_breaks(trail(api, admin)) == []
 

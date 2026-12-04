@@ -66,7 +66,7 @@ def test_an_owner_changes_stain_and_label(api: ApiAs, database: str) -> None:
     body = response.json()
     assert set(body) == {"id", "label", "barcode", "stain"}
     assert (body["stain"], body["label"]) == ("PAS", "B1-3")
-    detail = api(who).get(f"/api/projects/{case.project_id}/folders/{case.case_id}").json()
+    detail = api(who).get(f"/api/projects/{case.project_id}/folders/{case.folder_id}").json()
     assert [(s["label"], s["stain"]) for s in detail["slides"]] == [
         ("A1", "H&E"),
         ("B1-3", "PAS"),
@@ -129,7 +129,7 @@ def test_viewers_and_reviewers_change_nothing(api: ApiAs, database: str) -> None
         assert (
             api(who)
             .put(
-                f"/api/projects/{case.project_id}/folders/{case.case_id}/slide-order",
+                f"/api/projects/{case.project_id}/folders/{case.folder_id}/slide-order",
                 json={"slide_ids": []},
             )
             .status_code
@@ -169,7 +169,7 @@ def test_an_owner_reorders_the_slides_of_a_case(api: ApiAs, database: str) -> No
     who = project_person(database, case, tenant, "owner")
     first, second = case.slide_ids
     response = api(who).put(
-        f"/api/projects/{case.project_id}/folders/{case.case_id}/slide-order",
+        f"/api/projects/{case.project_id}/folders/{case.folder_id}/slide-order",
         json={"slide_ids": [str(second), str(first)]},
     )
     assert response.status_code == 200, response.text
@@ -177,18 +177,18 @@ def test_an_owner_reorders_the_slides_of_a_case(api: ApiAs, database: str) -> No
     assert [
         s["label"]
         for s in api(who)
-        .get(f"/api/projects/{case.project_id}/folders/{case.case_id}")
+        .get(f"/api/projects/{case.project_id}/folders/{case.folder_id}")
         .json()["slides"]
     ] == [
         "A2",
         "A1",
     ]
     partial = api(who).put(
-        f"/api/projects/{case.project_id}/folders/{case.case_id}/slide-order",
+        f"/api/projects/{case.project_id}/folders/{case.folder_id}/slide-order",
         json={"slide_ids": [str(first)]},
     )
     assert [s["label"] for s in partial.json()["slides"]] == ["A1", "A2"]
-    assert audit_of(database, case.case_id) == [
+    assert audit_of(database, case.folder_id) == [
         ("folder.slides-reordered", '{"moved":2,"slides":2}'),
         ("folder.slides-reordered", '{"moved":2,"slides":2}'),
     ]
@@ -207,7 +207,7 @@ def test_an_order_with_slides_outside_the_case_is_refused(
         "unknown": [uuid.uuid4()],
     }[which]
     response = api(who).put(
-        f"/api/projects/{case.project_id}/folders/{case.case_id}/slide-order",
+        f"/api/projects/{case.project_id}/folders/{case.folder_id}/slide-order",
         json={"slide_ids": [str(i) for i in ids]},
     )
     assert response.status_code == 400
@@ -226,7 +226,7 @@ def test_another_workspace_neither_edits_nor_reorders(api: ApiAs, database: str)
     assert (
         api(outsider)
         .put(
-            f"/api/projects/{case.project_id}/folders/{case.case_id}/slide-order",
+            f"/api/projects/{case.project_id}/folders/{case.folder_id}/slide-order",
             json={"slide_ids": []},
         )
         .status_code

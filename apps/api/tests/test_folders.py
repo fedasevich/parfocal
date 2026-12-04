@@ -66,7 +66,7 @@ def member(tenant_id: uuid.UUID, role: Role = Role.REVIEWER) -> MemberPrincipal:
 def test_a_member_reads_the_whole_folder(api: ApiAs, database: str) -> None:
     tenant = make_tenant(database)
     case = seeded(database, tenant)
-    path = f"/api/projects/{case.project_id}/folders/{case.case_id}"
+    path = f"/api/projects/{case.project_id}/folders/{case.folder_id}"
     response = api(reader(database, tenant, case)).get(path)
     assert response.status_code == 200, response.text
     body = response.json()
@@ -106,14 +106,14 @@ def test_folders_list_by_project(api: ApiAs, database: str) -> None:
     listed = api(both).get(f"/api/projects/{first.project_id}/folders")
     assert [row["name"] for row in listed.json()] == [first.label]
     other = api(both).get(f"/api/projects/{second.project_id}/folders")
-    assert [row["id"] for row in other.json()] == [str(second.case_id)]
+    assert [row["id"] for row in other.json()] == [str(second.folder_id)]
 
 
 def test_a_folder_is_not_found_under_another_project(api: ApiAs, database: str) -> None:
     tenant = make_tenant(database)
     first, second = seeded(database, tenant), seeded(database, tenant)
     both = reader(database, tenant, first, second)
-    crossed = api(both).get(f"/api/projects/{second.project_id}/folders/{first.case_id}")
+    crossed = api(both).get(f"/api/projects/{second.project_id}/folders/{first.folder_id}")
     assert (crossed.status_code, crossed.json()["code"]) == (404, "folder-not-found")
 
 
@@ -141,7 +141,7 @@ def test_slide_labels_are_unique_per_folder_and_among_loose_slides(database: str
         f"SELECT label FROM slides WHERE id = '{case.loose_slide_id}'",
     )[0][0]
     attempts: list[dict[str, Any]] = [
-        {"folder_id": case.case_id, "label": "A1"},
+        {"folder_id": case.folder_id, "label": "A1"},
         {"folder_id": None, "label": loose},
     ]
     for values in attempts:
@@ -175,7 +175,7 @@ def test_a_slide_stays_in_its_folders_project(database: str) -> None:
                 insert(slides).values(
                     tenant_id=tenant,
                     project_id=second.project_id,
-                    folder_id=first.case_id,
+                    folder_id=first.folder_id,
                     label="X1",
                 )
             ),
@@ -229,7 +229,7 @@ def test_records_cannot_point_into_another_workspace(database: str) -> None:
 def test_other_workspaces_admins_and_deleted_folders_get_nothing(api: ApiAs, database: str) -> None:
     mine, theirs = make_tenant(database), make_tenant(database)
     case = seeded(database, mine)
-    path = f"/api/projects/{case.project_id}/folders/{case.case_id}"
+    path = f"/api/projects/{case.project_id}/folders/{case.folder_id}"
     viewer = reader(database, mine, case)
     assert api(viewer).get(path).status_code == 200
     assert api(member(theirs)).get(path).status_code == 404
@@ -237,7 +237,7 @@ def test_other_workspaces_admins_and_deleted_folders_get_nothing(api: ApiAs, dat
     assert api(admin).get(path).status_code == 404
     query(
         with_database(OWNER_URL, database),
-        f"UPDATE folders SET deleted_at = now() WHERE id = '{case.case_id}'",
+        f"UPDATE folders SET deleted_at = now() WHERE id = '{case.folder_id}'",
     )
     assert api(viewer).get(path).status_code == 404
     assert (

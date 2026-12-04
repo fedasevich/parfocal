@@ -27,7 +27,7 @@ test("only /api and what lies under it is an API path", () => {
 
 test("an API request goes to the API origin with its path, query, method and headers", async () => {
   const { send, sent } = recorder(new Response("ok"));
-  const request = new Request("https://app.parfocal.test/api/cases?page=2", {
+  const request = new Request("https://app.parfocal.test/api/folders?page=2", {
     method: "POST",
     headers: { Origin: "https://app.parfocal.test", Cookie: "session=1" },
     body: "{}",
@@ -36,7 +36,7 @@ test("an API request goes to the API origin with its path, query, method and hea
   assert.equal(await response.text(), "ok");
   const [call] = sent;
   assert.ok(call);
-  assert.equal(call.url, `${API_ORIGIN}/api/cases?page=2`);
+  assert.equal(call.url, `${API_ORIGIN}/api/folders?page=2`);
   assert.equal(call.init.method, "POST");
   assert.equal(call.init.redirect, "manual");
   const headers = new Headers(call.init.headers);

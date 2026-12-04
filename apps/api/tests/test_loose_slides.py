@@ -23,10 +23,10 @@ DROP = [
 
 
 def upload_slide_into(
-    api: ApiAs, lab: Lab, name: str, case_id: uuid.UUID | None = None
+    api: ApiAs, lab: Lab, name: str, folder_id: uuid.UUID | None = None
 ) -> dict[str, Any]:
     data = fixture_path(SLIDE).read_bytes()
-    meta = {"folder_id": str(case_id)} if case_id is not None else {}
+    meta = {"folder_id": str(folder_id)} if folder_id is not None else {}
     upload = start_upload(api, lab.lead, lab.project, name, len(data), **meta)
     send_file(api, lab.lead, upload, data)
     return upload
@@ -48,9 +48,9 @@ def case_of(database: str, slide_id: str) -> Any:
     return owner(database, f"SELECT folder_id FROM slides WHERE id = '{slide_id}'")[0][0]
 
 
-def move(api: ApiAs, lab: Lab, slide_id: str, case_id: uuid.UUID) -> Any:
+def move(api: ApiAs, lab: Lab, slide_id: str, folder_id: uuid.UUID) -> Any:
     return api(lab.lead).post(
-        f"/api/slides/{slide_id}/move", json={"folder_id": str(case_id), "reason": REASON}
+        f"/api/slides/{slide_id}/move", json={"folder_id": str(folder_id), "reason": REASON}
     )
 
 
@@ -90,14 +90,14 @@ def test_a_loose_slide_is_filed_into_a_folder_later_with_its_results(
     choose_and_import(api, database, lab, result, tmp_path / "work")
     set_id = status_of(api, lab.lead, result)["result_set_id"]
 
-    case_id = make_folder(database, lab.tenant_id, lab.project, "S26-07002")
-    filed = move(api, lab, slide_id, case_id)
+    folder_id = make_folder(database, lab.tenant_id, lab.project, "S26-07002")
+    filed = move(api, lab, slide_id, folder_id)
     assert filed.status_code == 200, filed.text
     assert (filed.json()["from_folder_id"], filed.json()["result_set_ids"]) == (None, [set_id])
 
-    assert case_of(database, slide_id) == case_id
+    assert case_of(database, slide_id) == folder_id
     assert listed(api, lab)[slide_id] == ("Slide 1", "S26-07002")
-    detail = api(lab.colleague).get(f"/api/projects/{lab.project}/folders/{case_id}")
+    detail = api(lab.colleague).get(f"/api/projects/{lab.project}/folders/{folder_id}")
     assert [slide["id"] for slide in detail.json()["slides"]] == [slide_id]
     sets = api(lab.colleague).get(f"/api/slides/{slide_id}/result-sets").json()
     assert [item["id"] for item in sets] == [set_id]
@@ -107,7 +107,7 @@ def test_a_loose_slide_is_filed_into_a_folder_later_with_its_results(
         f"WHERE action = 'folder.slide-moved' AND tenant_id = '{lab.tenant_id}'",
     )
     assert len(logged) == 1
-    assert logged[0][0] == case_id
+    assert logged[0][0] == folder_id
     details = json.loads(str(logged[0][1]))
     assert (details["from_folder_id"], details["direction"], details["result_sets"]) == (
         None,
@@ -125,7 +125,7 @@ def test_an_upload_with_project_level_and_unmatched_files_leaves_its_other_files
     assert applied.status_code == 200, applied.text
     body = applied.json()
     places = {item["path"]: (item["outcome"], item["folder"]) for item in body["slides"]}
-    case_id = uuid.UUID(places["intake/S26-07001/A1_HE.tiff"][1]["folder_id"])
+    folder_id = uuid.UUID(places["intake/S26-07001/A1_HE.tiff"][1]["folder_id"])
     assert places["intake/tumor_031.tiff"] == ("in-project", None)
     outcomes = {item["path"]: item["outcome"] for item in body["results"]}
     assert outcomes == {
@@ -133,7 +133,7 @@ def test_an_upload_with_project_level_and_unmatched_files_leaves_its_other_files
         "intake/stray_overlay.geojson": "unmatched",
     }
 
-    cased = upload_slide_into(api, lab, "A1_HE.tiff", case_id)
+    cased = upload_slide_into(api, lab, "A1_HE.tiff", folder_id)
     loose = upload_slide_into(api, lab, "tumor_031.tiff")
     paired = upload_result(
         api,
@@ -149,7 +149,7 @@ def test_an_upload_with_project_level_and_unmatched_files_leaves_its_other_files
     choose_and_import(api, database, lab, paired, tmp_path / "work")
 
     cased_slide, loose_slide = slide_of(api, lab, cased), slide_of(api, lab, loose)
-    assert case_of(database, cased_slide) == case_id
+    assert case_of(database, cased_slide) == folder_id
     assert case_of(database, loose_slide) is None
     done = status_of(api, lab.lead, paired)
     assert (done["status"], done["slide_id"]) == ("ready", cased_slide)

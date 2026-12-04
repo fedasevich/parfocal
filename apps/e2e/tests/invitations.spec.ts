@@ -68,7 +68,7 @@ function actions(tenantId: string): string[] {
 }
 
 test("an invited researcher accepts and lands in the new workspace", async ({ page }) => {
-  await signIn(page, "/cases/S26-0101");
+  await signIn(page, "/projects/p07?invite=1");
   const { subject } = await readSession(page);
   const home: unknown = Reflect.get(
     (await call(page, "GET", "/api/me", undefined)).json ?? {},
@@ -88,7 +88,7 @@ test("an invited researcher accepts and lands in the new workspace", async ({ pa
 });
 
 test("an expired invitation is refused and the refusal is audited", async ({ page }) => {
-  await signIn(page, "/cases/S26-0102");
+  await signIn(page, "/projects/p07?invite=2");
   const { subject } = await readSession(page);
   const tenantId = newWorkspace("diagnostic");
   const token = await inviteAsOperator(page, subject, tenantId);

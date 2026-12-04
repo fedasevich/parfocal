@@ -16,7 +16,7 @@ TEST_KEYRING = MasterKeyring.from_setting(TEST_MASTER_KEYS)
 @dataclass(frozen=True)
 class SeededFolder:
     project_id: uuid.UUID
-    case_id: uuid.UUID
+    folder_id: uuid.UUID
     label: str
     slide_ids: list[uuid.UUID]
     loose_slide_id: uuid.UUID
@@ -47,11 +47,11 @@ async def seed_project(
 
 async def seed_folder(connection: AsyncConnection, tenant_id: uuid.UUID) -> SeededFolder:
     project_id = await seed_project(connection, tenant_id)
-    case_id = uuid.uuid4()
+    folder_id = uuid.uuid4()
     label = f"S26-{uuid.uuid4().hex[:6].upper()}"
     await connection.execute(
         insert(folders).values(
-            id=case_id,
+            id=folder_id,
             tenant_id=tenant_id,
             project_id=project_id,
             name=label,
@@ -66,7 +66,7 @@ async def seed_folder(connection: AsyncConnection, tenant_id: uuid.UUID) -> Seed
                 "id": slide_ids[0],
                 "tenant_id": tenant_id,
                 "project_id": project_id,
-                "folder_id": case_id,
+                "folder_id": folder_id,
                 "label": "A1",
                 "barcode": f"{label}-A1",
                 "original_key": None,
@@ -76,7 +76,7 @@ async def seed_folder(connection: AsyncConnection, tenant_id: uuid.UUID) -> Seed
                 "id": slide_ids[1],
                 "tenant_id": tenant_id,
                 "project_id": project_id,
-                "folder_id": case_id,
+                "folder_id": folder_id,
                 "label": "A2",
                 "barcode": None,
                 "original_key": None,
@@ -94,4 +94,4 @@ async def seed_folder(connection: AsyncConnection, tenant_id: uuid.UUID) -> Seed
             },
         ],
     )
-    return SeededFolder(project_id, case_id, label, slide_ids, loose_slide_id)
+    return SeededFolder(project_id, folder_id, label, slide_ids, loose_slide_id)

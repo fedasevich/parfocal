@@ -115,13 +115,13 @@ def test_unlocking_asks_for_the_password_and_replaces_the_locked_session(
     browser.login()
     shift(browser, "active_at", 30)
     started = browser.client.get(
-        "/api/auth/login", params={"return_to": "/cases/S26-0009?x=1", "reauth": "true"}
+        "/api/auth/login", params={"return_to": "/projects/p07?x=1", "reauth": "true"}
     )
     assert parse_qs(urlparse(started.headers["location"]).query)["prompt"] == ["login"]
     plain = browser.client.get("/api/auth/login", params={"return_to": "/"})
     assert "prompt" not in parse_qs(urlparse(plain.headers["location"]).query)
-    hop = browser.login("/cases/S26-0009?x=1")
-    assert "/cases/S26-0009?x=1" in hop.text
+    hop = browser.login("/projects/p07?x=1")
+    assert "/projects/p07?x=1" in hop.text
     assert session_code(browser)[0] == 200
     count = browser.sql(f"SELECT count(*) FROM sessions WHERE subject = '{browser.idp.subject}'")
     assert count == [(1,)]
@@ -134,7 +134,7 @@ def test_a_passkey_login_names_the_user_only_to_the_identity_provider(
     caplog.set_level(logging.DEBUG)
     started = browser.client.post(
         "/api/auth/login",
-        json={"return_to": "/cases/S26-0009?z=2", "login_hint": f" {email} ", "reauth": True},
+        json={"return_to": "/projects/p07?z=2", "login_hint": f" {email} ", "reauth": True},
     )
     assert started.status_code == 200
     assert email not in str(started.request.url)
@@ -145,8 +145,8 @@ def test_a_passkey_login_names_the_user_only_to_the_identity_provider(
     assert query["prompt"] == ["login"]
     assert "parfocal_login" in started.headers["set-cookie"]
     assert email not in caplog.text
-    hop = browser.login("/cases/S26-0009?z=2")
-    assert "/cases/S26-0009?z=2" in hop.text
+    hop = browser.login("/projects/p07?z=2")
+    assert "/projects/p07?z=2" in hop.text
     assert email not in caplog.text
     plain = browser.client.post("/api/auth/login", json={"login_hint": " "})
     assert "login_hint" not in parse_qs(urlparse(str(plain.json()["location"])).query)

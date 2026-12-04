@@ -148,7 +148,7 @@ class Browser:
     idp: FakeIdp
     owner_url: str
 
-    def login(self, return_to: str = "/cases/S26-0001", reauth: bool = False) -> httpx2.Response:
+    def login(self, return_to: str = "/projects/p07", reauth: bool = False) -> httpx2.Response:
         params: dict[str, str] = {"return_to": return_to}
         if reauth:
             params["reauth"] = "true"

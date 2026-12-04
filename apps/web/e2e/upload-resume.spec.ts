@@ -9,8 +9,8 @@ import { expect, type Page, test } from "./a11y.ts";
 const MIB = 1024 * 1024;
 const PART_BYTES = 16 * MIB;
 const p07 = "00000000-0000-4000-8003-000000000007";
-const caseId = "00000000-0000-4000-8004-000000000001";
-const uploadPage = `/projects/${p07}/cases/${caseId}/upload`;
+const folderId = "00000000-0000-4000-8004-000000000001";
+const uploadPage = `/projects/${p07}/folders/${folderId}/upload`;
 
 const stackPorts = { apiPort: 9161, s3Port: 9162, minioPort: 9163 };
 

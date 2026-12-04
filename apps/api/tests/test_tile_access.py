@@ -77,9 +77,9 @@ def stored_slide(
     tenant_id: uuid.UUID,
     project: uuid.UUID,
     label: str,
-    case_id: uuid.UUID | None = None,
+    folder_id: uuid.UUID | None = None,
 ) -> uuid.UUID:
-    slide = make_slide(database, tenant_id, project, label, case_id)
+    slide = make_slide(database, tenant_id, project, label, folder_id)
     key = original_key(tenant_id, slide, "upload.svs")
     owner(
         database,

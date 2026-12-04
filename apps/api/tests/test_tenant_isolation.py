@@ -457,7 +457,7 @@ async def seed_notifications(connection: AsyncConnection, seeded: Seeded) -> Non
 
 async def seed_folders(connection: AsyncConnection, seeded: Seeded) -> None:
     case = await seed_folder(connection, seeded.tenant_id)
-    seeded.ids["case"] = case.case_id
+    seeded.ids["case"] = case.folder_id
     seeded.ids["case_slide_0"] = case.slide_ids[0]
     seeded.ids["project"] = case.project_id
     job_id = await connection.scalar(
@@ -540,7 +540,7 @@ async def seed_folders(connection: AsyncConnection, seeded: Seeded) -> None:
     )
     assert isinstance(notification_id, uuid.UUID)
     seeded.ids["notification"] = notification_id
-    seeded.markers.update({case.label, str(case.case_id), str(case.project_id)})
+    seeded.markers.update({case.label, str(case.folder_id), str(case.project_id)})
     annotation_id = await connection.scalar(
         insert(annotations)
         .values(
