@@ -42,7 +42,8 @@ test("submitting a review task offers the survey when surveys are on", async ({ 
   await turnSurveysOn(page);
   await page.goto(`/tasks/${rt14}/guided?slide=${a1}&scene=done`);
   await expect(survey(page)).toBeHidden();
-  await page.getByRole("button", { name: /Submit and open slide 9/ }).click();
+  await page.getByTestId("guided-ready-submit").click();
+  await page.getByTestId("submit-dialog").getByTestId("dialog-submit").click();
   await expect(page).toHaveURL(/\/submitted\?/);
   await expect(survey(page)).toBeVisible({ timeout: 10_000 });
 });
@@ -50,7 +51,8 @@ test("submitting a review task offers the survey when surveys are on", async ({ 
 test("submitting a review task offers no survey when surveys are off", async ({ page }) => {
   test.slow();
   await page.goto(`/tasks/${rt14}/guided?slide=${a1}&scene=done`);
-  await page.getByRole("button", { name: /Submit and open slide 9/ }).click();
+  await page.getByTestId("guided-ready-submit").click();
+  await page.getByTestId("submit-dialog").getByTestId("dialog-submit").click();
   await expect(page).toHaveURL(/\/submitted\?/);
   await page.waitForTimeout(2000);
   await expect(survey(page)).toBeHidden();

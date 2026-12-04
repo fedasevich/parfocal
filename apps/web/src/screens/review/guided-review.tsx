@@ -7,7 +7,6 @@ import {
   useReopenSlideReview,
   useSubmitSlideReview,
 } from "@parfocal/api-client";
-import { Banner } from "@parfocal/ui/components/banner";
 import { Button } from "@parfocal/ui/components/button";
 import { CellCluster, CellsLauncher } from "@parfocal/ui/components/cells-panel";
 import { DecisionButtons } from "@parfocal/ui/components/decision-buttons";
@@ -24,13 +23,13 @@ import {
   leadAreaId,
   pickCall,
   roleText,
+  unsureAreaIds,
 } from "@parfocal/ui/lib/area-call";
 import { useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { polygonToGeoJson } from "../../annotations/geojson.ts";
 import { closeDraft, type PolygonDraft } from "../../annotations/polygon-draft.ts";
 import { useConnection } from "../../shell/connection.ts";
-import { ConnectionBanner } from "../../shell/connection-banner.tsx";
 import { useLabDecisionCutoff, useResolvedSettings } from "../../shell/resolved-settings.ts";
 import { showUndoToast } from "../../shell/undo-toasts.tsx";
 import { useCellTiming, useTaskRun } from "../../telemetry/use-task-timing.ts";
@@ -59,12 +58,12 @@ import {
 } from "./decision-style.ts";
 import { disagreeOptions, reasonDraft } from "./disagree-reasons.ts";
 import { type DisplayLock, DisplayTab, displaySettings, withOverrides } from "./display-tab.tsx";
-import { opinionQuestions } from "./guided-blockers.ts";
+import { openBlockers, opinionQuestions, unsureBlockers } from "./guided-blockers.ts";
 import { coachShown, useGuidedCoach } from "./guided-coach.ts";
 import { orderObjects, zoomedCamera } from "./guided-drive.ts";
 import { GuidedFormBack } from "./guided-form-back.tsx";
 import { GuidedGate } from "./guided-gate.tsx";
-import { CameraBar, CanvasIssue, CoachTip, IssueCard } from "./guided-parts.tsx";
+import { CameraBar, CanvasIssue, CoachTip, GuidedBanner, IssueCard } from "./guided-parts.tsx";
 import { nextOpenIndex } from "./guided-progress.ts";
 import {
   finishingAnswers,
@@ -100,7 +99,7 @@ import type { ReviewSession } from "./review-data.ts";
 import { type Answer, type Answers, answerOf, baseAnswers, countAnswers } from "./review-state.ts";
 import { ReviewTop } from "./review-top.tsx";
 import { type Camera, homeCamera, SlideStill, type StillView } from "./slide-still.tsx";
-import { ThreadsTab } from "./threads-tab.tsx";
+import { ThreadsTab, useOpenThreadsWarning } from "./threads-tab.tsx";
 import { useDecisionSaves, withoutAnswers } from "./use-decision-saves.ts";
 import { useDisplayChoice, useShiftPresetKeys } from "./use-display-choice.ts";
 import { useOpinionDraft } from "./use-opinion-draft.ts";
@@ -156,6 +155,7 @@ function GuidedBody({
   const reopenReview = useReopenSlideReview();
   const [reopened, setReopened] = useState(false);
   const submitted = submittedAtOpen && !reopened;
+  const threadsWarning = useOpenThreadsWarning(session.taskId, session.slideId);
   const style = setup.style ? { ...session.style, kind: setup.style } : session.style;
   const decisions = useDecisionSaves(session, style);
   const extraLocks: DisplayLock[] = setup.confidenceLock
@@ -668,6 +668,14 @@ function GuidedBody({
           other: "# objects are still open.",
         })
       : undefined;
+  const openRegions = regions.filter((region) => !answer(region.object));
+  const blockers = openBlockers(openRegions, openCells.length, jump);
+  const unsureAreas = session.nodeStaging
+    ? unsureBlockers(unsureAreaIds(regionAreas), (target) => {
+        setSubmitDialogOpen(false);
+        jump(target);
+      })
+    : [];
   const questions = opinionQuestions(session, opinion, setup.dropAnswers);
   const lockedReason = behind
     ? "Submitted. Your review can be changed until sign-off."
@@ -790,6 +798,9 @@ function GuidedBody({
       <StageGuidedReadyCard
         session={session}
         counts={{ ...counts, added: session.added.length }}
+        blockers={blockers}
+        unsure={unsureAreas}
+        lockedReason={lockedReason}
         onOpenSubmit={lockedReason ? undefined : openSubmitDialog}
         submitted={submitted}
         sending={submitReview.isPending}
@@ -903,38 +914,18 @@ function GuidedBody({
       />
     );
 
-  const banner = setup.connLost ? (
-    <ConnectionBanner pinned />
-  ) : setup.readOnly ? (
-    <Banner
-      tone="info"
-      icon="lock"
-      actions={
-        <Button size="sm">
-          {researcherFirstName === undefined ? (
-            <Trans>Ask the researcher to amend</Trans>
-          ) : (
-            <Trans>Ask {researcherFirstName} to amend</Trans>
-          )}
-        </Button>
-      }
-    >
-      <Trans>
-        <b>Signed off.</b> Changes need an amendment.
-      </Trans>
-    </Banner>
-  ) : submitted && !behind ? (
-    <Banner
-      tone="info"
-      actions={
-        <Button size="sm" busy={reopenReview.isPending} onClick={reopen}>
-          <Trans>Reopen my review</Trans>
-        </Button>
-      }
-    >
-      <Trans>You submitted this slide. Changes are saved and {otherReviewer} is told.</Trans>
-    </Banner>
-  ) : null;
+  const banner = (
+    <GuidedBanner
+      connLost={setup.connLost}
+      readOnly={setup.readOnly}
+      submitted={submitted}
+      behind={behind}
+      researcherFirstName={researcherFirstName}
+      otherReviewer={otherReviewer}
+      reopening={reopenReview.isPending}
+      onReopen={reopen}
+    />
+  );
 
   const canvasIssue = (
     <CanvasIssue
@@ -964,7 +955,9 @@ function GuidedBody({
         counts={counts}
         onWholeSlide={() => setWhole(true)}
         nothingToDecide={noResults}
-        submitReason={noResults ? "Nothing to decide on this slide" : submitReason}
+        submitReason={
+          noResults ? "Nothing to decide on this slide" : (lockedReason ?? submitReason)
+        }
         submitBusy={submitReview.isPending && !submitDialogOpen}
         onSubmit={openSubmitDialog}
       />
@@ -1175,6 +1168,8 @@ function GuidedBody({
         questions={questions}
         answers={opinion}
         onAnswerChange={changeOpinion}
+        unsure={unsureAreas}
+        warning={threadsWarning}
         busy={submitReview.isPending}
         failed={failed}
         onSubmit={submit}

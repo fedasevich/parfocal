@@ -508,6 +508,7 @@ export function useViewerPanels(
       questions={questions}
       answers={opinion}
       onAnswerChange={changeOpinion}
+      warning={model.threadsWarning}
       busy={submitReview.isPending}
       failed={failed}
       onSubmit={submit}

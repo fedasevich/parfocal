@@ -23,13 +23,13 @@ const guided: { scene: string; shows: string | RegExp; slide?: string }[] = [
   { scene: "display", shows: "Only for you, on RT-14." },
   { scene: "locked", shows: "Locked by RT-14: confidence hidden this round" },
   { scene: "preset", shows: "Dots, no IDs" },
-  { scene: "done", shows: "Slide 8 is done" },
+  { scene: "done", shows: "Slide 8 is ready to submit" },
   { scene: "skipped", shows: "6 cells in the sample are still open" },
   {
     scene: "required",
-    shows: "Required, not answered: Is the AI result acceptable for this slide?",
+    shows: "Is the AI result acceptable for this slide?",
   },
-  { scene: "submitfail", shows: "The review could not be submitted." },
+  { scene: "submitfail", shows: "The slide was not submitted. Nothing was lost." },
   { scene: "connlost", shows: "Not saved yet. It saves when the connection is back." },
   { scene: "slidefail", shows: "A1 could not be read at 20x and 40x." },
   { scene: "noresults", shows: "Nothing to decide here yet.", slide: tumor052 },
@@ -66,14 +66,16 @@ test("the mention scene offers only people who may see the comment", async ({ pa
   );
 });
 
-test("answering moves on, and the Slide done card gates the submit", async ({ page }) => {
+test("answering moves on, and the Submit dialog gates the submit", async ({ page }) => {
   await page.goto(`/tasks/${rt14}/guided?slide=${a1}&scene=region`);
   await review(page).getByRole("button", { name: /Agree/ }).first().click();
   await expect(page.getByText("The AI says this is a tumor cell, only 54% sure.")).toBeVisible();
   await page.goto(`/tasks/${rt14}/guided?slide=${a1}&scene=required`);
-  const submit = page.getByRole("button", { name: /Submit and open slide 9/ });
+  const dialog = page.getByTestId("submit-dialog");
+  await expect(dialog).toBeVisible();
+  const submit = dialog.getByTestId("dialog-submit");
   await expect(submit).toBeDisabled();
-  await page
+  await dialog
     .getByRole("radiogroup", { name: "Is the AI result acceptable for this slide?" })
     .getByRole("radio", { name: "4" })
     .click();
@@ -84,9 +86,12 @@ test("answering moves on, and the Slide done card gates the submit", async ({ pa
 
 test("submitting with open threads warns and still goes through", async ({ page }) => {
   await page.goto(`/tasks/${rt14}/guided?slide=${a1}&scene=done`);
-  const warning = page.locator('[data-slot="submit-warning"]');
+  await page.getByTestId("guided-ready-submit").click();
+  const dialog = page.getByTestId("submit-dialog");
+  await expect(dialog).toBeVisible();
+  const warning = dialog.locator('[data-slot="submit-warning"]');
   await expect(warning).toContainText("3 open threads on this slide. You can still submit.");
-  const submit = page.getByRole("button", { name: /Submit and open slide 9/ });
+  const submit = dialog.getByTestId("dialog-submit");
   await expect(submit).toBeEnabled();
   await submit.click();
   await expect(page).toHaveURL(/\/submitted\?/);
@@ -94,25 +99,25 @@ test("submitting with open threads warns and still goes through", async ({ page 
 
 test("a reviewer submits, reopens, submits again and the next slide opens", async ({ page }) => {
   await page.goto(`/tasks/${rt14}/guided?slide=${a1}&scene=done`);
-  await page.getByRole("button", { name: /Submit and open slide 9/ }).click();
+  await page.getByTestId("guided-ready-submit").click();
+  await page.getByTestId("submit-dialog").getByTestId("dialog-submit").click();
   await expect(page).toHaveURL(/\/submitted\?/);
   await expect(page.getByRole("dialog", { name: "Slide 8 submitted" })).toBeVisible();
-  const behind = page.locator('[data-slot="slide-done-card"]').getByRole("button", {
-    name: /Submit and open slide 9/,
-  });
+  const behind = page.getByTestId("guided-ready-card").getByTestId("guided-ready-submit");
   await expect(behind).toBeDisabled();
   await expect(behind).toHaveAccessibleDescription(
     "Submitted. Your review can be changed until sign-off.",
   );
   await page.goto(`/tasks/${rt14}/guided?slide=${a1}&scene=done&submitted=true`);
-  const submit = page.getByRole("button", { name: /Submit and open slide 9/ });
-  await expect(submit).toBeDisabled();
-  await expect(submit).toHaveAccessibleDescription(
+  const readySubmit = page.getByTestId("guided-ready-submit");
+  await expect(readySubmit).toBeDisabled();
+  await expect(readySubmit).toHaveAccessibleDescription(
     "You submitted this slide. Reopen your review to change it.",
   );
   await page.getByRole("button", { name: "Reopen my review" }).click();
-  await expect(submit).toBeEnabled();
-  await submit.click();
+  await expect(readySubmit).toBeEnabled();
+  await readySubmit.click();
+  await page.getByTestId("submit-dialog").getByTestId("dialog-submit").click();
   await expect(page).toHaveURL(/\/submitted\?/);
   const card = page.getByRole("dialog", { name: "Slide 8 submitted" });
   await card.getByRole("button", { name: "Open slide 9" }).click();
@@ -121,15 +126,22 @@ test("a reviewer submits, reopens, submits again and the next slide opens", asyn
 
 test("a failed submit says every decision is saved and Try again submits", async ({ page }) => {
   await page.goto(`/tasks/${rt14}/guided?slide=${a1}&scene=submitfail`);
-  await expect(page.getByText("Nothing was lost, every decision is saved.")).toBeVisible();
-  await page.getByRole("button", { name: /Try again/ }).click();
+  const dialog = page.getByTestId("submit-dialog");
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByTestId("submit-dialog-error")).toContainText(
+    "The slide was not submitted. Nothing was lost.",
+  );
+  await dialog.getByRole("button", { name: /Try again/ }).click();
   await expect(page).toHaveURL(/\/submitted\?/);
 });
 
 test("a slide with no open threads shows no submit warning", async ({ page }) => {
   await page.goto(`/tasks/${rt14}/guided?slide=${a2}&scene=done`);
-  await expect(page.getByText("is done").first()).toBeVisible();
-  await expect(page.locator('[data-slot="submit-warning"]')).toHaveCount(0);
+  await expect(page.getByText("is ready to submit").first()).toBeVisible();
+  await page.getByTestId("guided-ready-submit").click();
+  const dialog = page.getByTestId("submit-dialog");
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator('[data-slot="submit-warning"]')).toHaveCount(0);
 });
 
 const undoHost = (page: Page) => page.locator('[data-slot="undo-toast-host"]');
@@ -172,16 +184,16 @@ test("Undo on the last object of a slide opens the slide again at that object", 
   }
   const lastObject = await position.innerText();
   await agree.click();
-  await expect(page.getByText("Slide 8 is done")).toBeVisible();
+  await expect(page.getByText("Slide 8 is ready to submit")).toBeVisible();
   const toast = undoHost(page).locator('[data-slot="toast"]');
   await expect(toast).toContainText("agree");
   await page.clock.fastForward(1500);
   await toast.getByRole("button", { name: "Undo" }).click();
-  await expect(page.getByText("Slide 8 is done")).toHaveCount(0);
+  await expect(page.getByText("Slide 8 is ready to submit")).toHaveCount(0);
   await expect(position).toHaveText(lastObject);
   await expect(page.getByRole("img", { name: /, 1 open$/ })).toBeVisible();
   await agree.click();
-  await expect(page.getByText("Slide 8 is done")).toBeVisible();
+  await expect(page.getByText("Slide 8 is ready to submit")).toBeVisible();
 });
 
 test("the decision toast is gone after 4 seconds and the decision stays", async ({ page }) => {
@@ -302,7 +314,7 @@ test("a slide is reviewed with the mouse alone, and each answer moves on by itse
     await expect(position).not.toHaveText(at);
   }
   await review(page).getByRole("button", { name: /Agree/ }).first().click();
-  await expect(page.getByText("Slide 8 is done")).toBeVisible();
+  await expect(page.getByText("Slide 8 is ready to submit")).toBeVisible();
   await expect(page.getByRole("link", { name: /My work/ }).first()).toBeVisible();
 });
 
@@ -319,6 +331,6 @@ test("a slide is reviewed with the keyboard alone", async ({ page }) => {
   await expect(position).toHaveText(before);
   await page.keyboard.press("u");
   for (let cell = 0; cell < 5; cell += 1) await page.keyboard.press("k");
-  await expect(page.getByText("Slide 8 is done")).toBeVisible();
+  await expect(page.getByText("Slide 8 is ready to submit")).toBeVisible();
   await expect(page.getByRole("img", { name: /, 0 open$/ })).toBeVisible();
 });
