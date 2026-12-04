@@ -455,7 +455,7 @@ async def seed_notifications(connection: AsyncConnection, seeded: Seeded) -> Non
     seeded.markers.add(str(target))
 
 
-async def seed_cases(connection: AsyncConnection, seeded: Seeded) -> None:
+async def seed_folders(connection: AsyncConnection, seeded: Seeded) -> None:
     case = await seed_folder(connection, seeded.tenant_id)
     seeded.ids["case"] = case.case_id
     seeded.ids["case_slide_0"] = case.slide_ids[0]
@@ -1800,7 +1800,7 @@ SEEDERS: dict[str, Seeder] = {
     "announcements": seed_announcements,
     "retention_policies": seed_retention_policies,
     "legal_holds": seed_legal_holds,
-    "cases": seed_cases,
+    "folders": seed_folders,
     "session_policies": seed_session_policies,
     "sso_connections": seed_sso_connections,
     "linked_subjects": seed_linked_subjects,
