@@ -452,7 +452,7 @@ def test_dropped_files_pair_with_slides_in_the_drop_and_in_the_case(
     ]
     response = api(lab.lead).post(
         "/api/uploads/pairings",
-        json={"project_id": str(lab.project), "case_id": str(case), "files": files},
+        json={"project_id": str(lab.project), "folder_id": str(case), "files": files},
     )
     assert response.status_code == 200, response.text
     body = response.json()

@@ -63,9 +63,9 @@ class SourceResult(BaseModel):
     detail: str
 
 
-class SourceCase(BaseModel):
-    label: str
-    case_id: uuid.UUID | None
+class SourceFolder(BaseModel):
+    name: str
+    folder_id: uuid.UUID | None
 
 
 class SourceFile(BaseModel):
@@ -74,7 +74,7 @@ class SourceFile(BaseModel):
     size_gb: float
     size_bytes: int | None
     in_project: bool
-    case: SourceCase | None
+    folder: SourceFolder | None
     refused: LinkRefusal | None
     message: str | None
     result: SourceResult | None
@@ -115,7 +115,7 @@ class LinkImport(BaseModel):
 class Planned:
     file: LinkedFile
     kind: UploadKind
-    case_id: uuid.UUID | None = None
+    folder_id: uuid.UUID | None = None
     paired_with: str | None = None
     certainty: Certainty | None = None
     rule: str | None = None
@@ -234,8 +234,8 @@ def source_files(look: Look, settings: Settings) -> list[SourceFile]:
                 size_gb=max(file.size or 1, 1) / GIB,
                 size_bytes=file.size,
                 in_project=entry.outcome is SlideOutcome.LEFT_OUT,
-                case=SourceCase(label=entry.case.label, case_id=entry.case.case_id)
-                if entry.case is not None
+                folder=SourceFolder(name=entry.folder.name, folder_id=entry.folder.folder_id)
+                if entry.folder is not None
                 else None,
                 refused=refused,
                 message=LINK_FAILURES[refused] if refused is not None else None,
@@ -281,8 +281,8 @@ def planned_files(look: Look, settings: Settings, names: set[str]) -> list[Plann
             continue
         if refusal_of(file, settings) is not None:
             continue
-        case_id = entry.case.case_id if entry.case is not None else None
-        planned.append(Planned(file, UploadKind.SLIDE, case_id))
+        folder_id = entry.folder.folder_id if entry.folder is not None else None
+        planned.append(Planned(file, UploadKind.SLIDE, folder_id))
         for pairing in paired.get(entry.path, []):
             result = by_name[pairing.path]
             if refusal_of(result, settings) is None:
@@ -290,7 +290,7 @@ def planned_files(look: Look, settings: Settings, names: set[str]) -> list[Plann
                     Planned(
                         result,
                         UploadKind.RESULT,
-                        case_id,
+                        folder_id,
                         entry.path,
                         pairing.certainty,
                         pairing.rule,
@@ -308,7 +308,7 @@ def late_results(
     for entry in look.draft.slides:
         if entry.path not in imported:
             continue
-        case_id = entry.case.case_id if entry.case is not None else None
+        folder_id = entry.folder.folder_id if entry.folder is not None else None
         for pairing in paired.get(entry.path, []):
             result = by_name[pairing.path]
             if pairing.path in seen or refusal_of(result, settings) is not None:
@@ -317,7 +317,7 @@ def late_results(
                 Planned(
                     result,
                     UploadKind.RESULT,
-                    case_id,
+                    folder_id,
                     entry.path,
                     pairing.certainty,
                     pairing.rule,
@@ -366,7 +366,7 @@ async def start_file(
                 id=upload_id,
                 tenant_id=tenant_id,
                 project_id=project_id,
-                folder_id=planned.case_id,
+                folder_id=planned.folder_id,
                 file_name=file.name,
                 size_bytes=size,
                 object_key=key,

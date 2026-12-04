@@ -7,11 +7,11 @@ import uuid
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from enum import StrEnum
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, Literal, cast
 
 import httpx2
 from fastapi import APIRouter, Header, Path, Request
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 from sqlalchemy import delete, func, insert, select, update
 from sqlalchemy.engine import Row
 from sqlalchemy.ext.asyncio import AsyncConnection
@@ -110,9 +110,9 @@ class WebhookProjectClosedError(NotFoundError):
     title = "This project no longer takes slides"
 
 
-class WebhookCaseNotFoundError(NotFoundError):
-    code = "webhook-case-not-found"
-    title = "No case with this ID is in the project"
+class WebhookFolderNotFoundError(NotFoundError):
+    code = "webhook-folder-not-found"
+    title = "No folder with this ID is in the project"
 
 
 class WebhookOwnerGoneError(ConflictError):
@@ -138,7 +138,7 @@ class WebhookCall(BaseModel):
 
     slide: Address
     results: Annotated[list[Address], Field(max_length=MAX_RESULTS)] = []
-    case_id: uuid.UUID
+    folder_id: uuid.UUID | None = None
     task_id: uuid.UUID | None = None
 
 
@@ -160,10 +160,20 @@ class TaskOutcome(BaseModel):
 class WebhookAnswer(BaseModel):
     call_id: uuid.UUID
     project_id: uuid.UUID
-    case_id: uuid.UUID
+    folder_id: uuid.UUID | None
     task: TaskOutcome | None
     repeated: bool
     links: list[LinkOutcome]
+
+    @model_validator(mode="before")
+    @classmethod
+    def read_old_answers(cls, stored: Any) -> Any:
+        if not isinstance(stored, dict):
+            return stored
+        answer = cast(dict[str, Any], stored)
+        if "case_id" in answer and "folder_id" not in answer:
+            return {**answer, "folder_id": answer["case_id"]}
+        return answer
 
 
 class ProjectWebhook(BaseModel):
@@ -376,9 +386,9 @@ async def started_links(
 ) -> list[LinkOutcome]:
     slide = await one_file(settings, call.slide, UploadKind.SLIDE)
     if not isinstance(slide, str) and await duplicates(
-        connection, hook.project_id, {slide.name: call.case_id}, {slide.name: slide.size}
+        connection, hook.project_id, {slide.name: call.folder_id}, {slide.name: slide.size}
     ):
-        slide = "This slide is already in the case, so it was left out."
+        slide = "This slide is already there, so it was left out."
     if isinstance(slide, str):
         skipped = "The slide was not imported, so its results were not either."
         return [
@@ -387,7 +397,7 @@ async def started_links(
         ]
     slide_uploads: dict[str, uuid.UUID] = {}
     planned: list[tuple[str, Planned]] = [
-        (call.slide, Planned(slide, UploadKind.SLIDE, call.case_id))
+        (call.slide, Planned(slide, UploadKind.SLIDE, call.folder_id))
     ]
     outcomes: dict[str, LinkOutcome] = {}
     for link in call.results:
@@ -401,7 +411,7 @@ async def started_links(
                 Planned(
                     result,
                     UploadKind.RESULT,
-                    call.case_id,
+                    call.folder_id,
                     slide.name,
                     Certainty.SURE,
                     Rule.PICKED,
@@ -482,8 +492,10 @@ async def handled(
     ).one()
     if project.deleted_at is not None or project.archived_at is not None:
         return Handled("project-closed", problem=WebhookProjectClosedError())
-    if not await in_project(connection, folders, call.case_id, hook.project_id):
-        return Handled("case-not-found", problem=WebhookCaseNotFoundError())
+    if call.folder_id is not None and not await in_project(
+        connection, folders, call.folder_id, hook.project_id
+    ):
+        return Handled("folder-not-found", problem=WebhookFolderNotFoundError())
     if hook.created_by_user_id is None:
         return Handled("owner-gone", problem=WebhookOwnerGoneError())
     if call.task_id is not None and not await in_project(
@@ -498,7 +510,7 @@ async def handled(
     answer = WebhookAnswer(
         call_id=uuid.uuid4(),
         project_id=hook.project_id,
-        case_id=call.case_id,
+        folder_id=call.folder_id,
         task=task,
         repeated=False,
         links=links,

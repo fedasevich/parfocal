@@ -283,12 +283,12 @@ async def insert_remote_slide(
     connection: AsyncConnection,
     values: dict[str, Any],
     project_id: uuid.UUID,
-    case_id: uuid.UUID | None,
+    folder_id: uuid.UUID | None,
     _file_name: str,
 ) -> bool:
     stem = NEUTRAL_LABEL
     for _ in range(LABEL_ATTEMPTS):
-        label = free_label(stem, await taken_labels(connection, project_id, case_id, stem))
+        label = free_label(stem, await taken_labels(connection, project_id, folder_id, stem))
         try:
             async with connection.begin_nested():
                 await connection.execute(insert(slides).values(label=label, **values))
@@ -345,7 +345,7 @@ async def read_in_place(
             "id": slide_id,
             "tenant_id": tenant_id,
             "project_id": project_id,
-            "folder_id": item.case_id,
+            "folder_id": item.folder_id,
             "storage": SlideStorage.REMOTE,
             "source_id": source.id,
             "remote_path": path,
@@ -353,7 +353,7 @@ async def read_in_place(
             "file_bytes": pinned.size,
             "remote_read_at": now,
         }
-        if not await insert_remote_slide(connection, values, project_id, item.case_id, path):
+        if not await insert_remote_slide(connection, values, project_id, item.folder_id, path):
             continue
         job_id = await enqueue_remote_inspect(connection, tenant_id, project_id, slide_id)
         await record(

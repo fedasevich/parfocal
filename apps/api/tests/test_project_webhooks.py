@@ -24,7 +24,7 @@ from workspace_support import (
 
 from parfocal_api.app import create_app
 from parfocal_api.principals import MemberPrincipal
-from parfocal_api.project_webhooks import Check, signature_check, signature_of
+from parfocal_api.project_webhooks import Check, WebhookAnswer, signature_check, signature_of
 from parfocal_api.tables import Role
 from parfocal_api.webhook_tasks import attach_waiting_tasks
 from parfocal_common.db import DatabaseScope, async_database_url, scoped_transaction
@@ -91,7 +91,7 @@ def body_of(site: Site, team: Team, **change: Any) -> bytes:
         {
             "slide": site.url(SLIDE),
             "results": [site.url(RESULT)],
-            "case_id": str(team.case),
+            "folder_id": str(team.case),
             **change,
         }
     ).encode()
@@ -158,7 +158,7 @@ def test_only_admins_create_a_secret_and_it_is_shown_once(
     assert hook["secret"] not in stored
 
 
-def test_a_signed_call_imports_the_slide_and_results_into_the_case_and_is_logged(
+def test_a_signed_call_imports_the_slide_and_results_into_the_folder_and_is_logged(
     hooked: ApiAs, team: Team, site: Site, database: str
 ) -> None:
     hook = new_secret(hooked, team)
@@ -166,7 +166,7 @@ def test_a_signed_call_imports_the_slide_and_results_into_the_case_and_is_logged
     response = call(hooked, hook, body_of(site, team))
     assert response.status_code == 202, response.text
     answer = response.json()
-    assert answer["case_id"] == str(team.case)
+    assert answer["folder_id"] == str(team.case)
     assert answer["repeated"] is False
     assert answer["task"] is None
     assert [(link["kind"], link["outcome"]) for link in answer["links"]] == [
@@ -195,6 +195,33 @@ def test_a_signed_call_imports_the_slide_and_results_into_the_case_and_is_logged
     unknown_task = call(hooked, hook, body_of(site, team, task_id=str(task)))
     assert unknown_task.status_code == 404
     assert unknown_task.json()["code"] == "webhook-task-not-found"
+
+
+def test_a_call_without_a_folder_places_the_slide_directly_in_the_project(
+    hooked: ApiAs, team: Team, site: Site, database: str
+) -> None:
+    hook = new_secret(hooked, team)
+    body = json.dumps({"slide": site.url(SLIDE), "results": [site.url(RESULT)]}).encode()
+    response = call(hooked, hook, body)
+    assert response.status_code == 202, response.text
+    assert response.json()["folder_id"] is None
+    assert uploads_of(database, team) == [
+        ("result", None, "scan.geojson"),
+        ("slide", None, "scan.svs"),
+    ]
+
+
+def test_a_stored_answer_with_the_old_case_name_is_still_read() -> None:
+    stored: dict[str, Any] = {
+        "call_id": str(uuid.uuid4()),
+        "project_id": str(uuid.uuid4()),
+        "case_id": str(uuid.uuid4()),
+        "task": None,
+        "repeated": False,
+        "links": [],
+    }
+    answer = WebhookAnswer.model_validate(stored)
+    assert str(answer.folder_id) == stored["case_id"]
 
 
 def test_a_bad_or_old_signature_is_refused_with_one_answer_and_logged(
@@ -269,19 +296,19 @@ def test_a_repeated_idempotency_key_answers_the_first_call_and_imports_once(
     assert [item["outcome"] for item in calls_logged(database, team)] == ["accepted", "repeated"]
 
 
-def test_a_case_outside_the_project_and_a_bad_body_are_refused_and_logged(
+def test_a_folder_outside_the_project_and_a_bad_body_are_refused_and_logged(
     hooked: ApiAs, team: Team, site: Site, database: str
 ) -> None:
     hook = new_secret(hooked, team)
     elsewhere = make_project(database, team.tenant_id)
     other_case = make_folder(database, team.tenant_id, elsewhere, "Case 8")
-    outside = call(hooked, hook, body_of(site, team, case_id=str(other_case)))
+    outside = call(hooked, hook, body_of(site, team, folder_id=str(other_case)))
     assert outside.status_code == 404
-    assert outside.json()["code"] == "webhook-case-not-found"
+    assert outside.json()["code"] == "webhook-folder-not-found"
     broken = call(hooked, hook, b"{not json")
     assert broken.status_code == 400
     assert [item["outcome"] for item in calls_logged(database, team)] == [
-        "case-not-found",
+        "folder-not-found",
         "invalid",
     ]
     assert uploads_of(database, team) == []
@@ -317,13 +344,13 @@ def test_a_signature_checks_only_inside_the_clock_skew() -> None:
         assert signature_check(["old", "secret"], timestamp, signature, body, now) is expected
 
 
-def test_an_archived_project_or_a_deleted_case_takes_no_slides(
+def test_an_archived_project_or_a_deleted_folder_takes_no_slides(
     hooked: ApiAs, team: Team, site: Site, database: str
 ) -> None:
     hook = new_secret(hooked, team)
     owner(database, f"UPDATE folders SET deleted_at = now() WHERE id = '{team.case}'")
     deleted_case = call(hooked, hook, body_of(site, team))
-    assert deleted_case.json()["code"] == "webhook-case-not-found"
+    assert deleted_case.json()["code"] == "webhook-folder-not-found"
     owner(database, f"UPDATE projects SET archived_at = now() WHERE id = '{team.project}'")
     archived = call(hooked, hook, body_of(site, team))
     assert archived.status_code == 404
@@ -331,7 +358,7 @@ def test_an_archived_project_or_a_deleted_case_takes_no_slides(
     assert uploads_of(database, team) == []
 
 
-def test_a_slide_already_in_the_case_is_left_out_with_its_results(
+def test_a_slide_already_there_is_left_out_with_its_results(
     hooked: ApiAs, team: Team, site: Site, database: str
 ) -> None:
     hook = new_secret(hooked, team)
@@ -341,7 +368,7 @@ def test_a_slide_already_in_the_case_is_left_out_with_its_results(
         ("slide", "refused"),
         ("result", "refused"),
     ]
-    assert "already in the case" in answer["links"][0]["message"]
+    assert "already there" in answer["links"][0]["message"]
     assert uploads_of(database, team) == []
 
 

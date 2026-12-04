@@ -45,9 +45,9 @@ from parfocal_common.pairing import (
     kind_of,
     pair_results,
 )
-from parfocal_common.sorting import CaseGuess, CaseRule, CasesFrom, sort_slides
+from parfocal_common.sorting import FolderGuess, FolderRule, FoldersFrom, sort_slides
 
-type CaseLabel = Annotated[
+type FolderName = Annotated[
     str,
     StringConstraints(strip_whitespace=True, min_length=1, max_length=100),
     AfterValidator(not_the_loose_marker),
@@ -60,14 +60,14 @@ class SortedFile(DroppedFile):
 
 class SlideDecision(BaseModel):
     path: str
-    case: CaseLabel | None = None
-    loose: bool = False
+    folder_name: FolderName | None = None
+    in_project: bool = False
     keep: bool | None = None
 
     @model_validator(mode="after")
-    def case_or_loose(self) -> SlideDecision:
-        if self.case is not None and self.loose:
-            raise ValueError("A slide goes to a case or stays loose, not both")
+    def folder_or_project(self) -> SlideDecision:
+        if self.folder_name is not None and self.in_project:
+            raise ValueError("A slide goes to a folder or stays in the project, not both")
         return self
 
 
@@ -85,7 +85,7 @@ class ResultDecision(BaseModel):
 
 class SortingRequest(BaseModel):
     project_id: uuid.UUID
-    cases: CasesFrom = CasesFrom.NAMES
+    folders: FoldersFrom = FoldersFrom.NAMES
     by: PairBy = PairBy.AUTO
     files: Annotated[list[SortedFile], Field(min_length=1, max_length=MAX_FILES)]
     slide_decisions: Annotated[list[SlideDecision], Field(max_length=MAX_FILES)] = []
@@ -93,21 +93,21 @@ class SortingRequest(BaseModel):
 
 
 class SlideOutcome(StrEnum):
-    IN_CASE = "in-case"
-    LOOSE = "loose"
+    IN_FOLDER = "in-folder"
+    IN_PROJECT = "in-project"
     LEFT_OUT = "left-out"
 
 
-class SortedCase(BaseModel):
-    label: str
-    case_id: uuid.UUID | None
+class SortedFolder(BaseModel):
+    name: str
+    folder_id: uuid.UUID | None
 
 
 class SortedSlide(BaseModel):
     path: str
     outcome: SlideOutcome
-    case: SortedCase | None
-    rule: CaseRule | None
+    folder: SortedFolder | None
+    rule: FolderRule | None
     duplicate_of: uuid.UUID | None
 
 
@@ -115,7 +115,7 @@ class Sorting(BaseModel):
     slides: list[SortedSlide]
     results: list[ResultPairing]
     others: list[str]
-    new_cases: list[str]
+    new_folders: list[str]
     room: ProjectRoom
 
 
@@ -144,25 +144,25 @@ router = APIRouter(prefix="/api/uploads", tags=["uploads"])
 
 def guesses_of(
     request: SortingRequest, slide_paths: list[str], all_paths: list[str]
-) -> dict[str, CaseGuess | None]:
-    guesses = sort_slides(slide_paths, all_paths, request.cases)
+) -> dict[str, FolderGuess | None]:
+    guesses = sort_slides(slide_paths, all_paths, request.folders)
     for decision in request.slide_decisions:
-        if decision.case is not None:
-            guesses[decision.path] = CaseGuess(decision.case, CaseRule.PICKED)
-        elif decision.loose:
+        if decision.folder_name is not None:
+            guesses[decision.path] = FolderGuess(decision.folder_name, FolderRule.PICKED)
+        elif decision.in_project:
             guesses[decision.path] = None
     return guesses
 
 
-async def case_ids(
-    connection: AsyncConnection, project_id: uuid.UUID, labels: set[str]
+async def folder_ids(
+    connection: AsyncConnection, project_id: uuid.UUID, names: set[str]
 ) -> dict[str, uuid.UUID]:
-    if not labels:
+    if not names:
         return {}
     rows = await connection.execute(
         select(folders.c.name, folders.c.id).where(
             folders.c.project_id == project_id,
-            folders.c.name.in_(labels),
+            folders.c.name.in_(names),
             folders.c.deleted_at.is_(None),
         )
     )
@@ -191,8 +191,8 @@ async def duplicates(
     )
     held = {(row.folder_id, name): row for row in rows if (name := pairing_name(row)) in labels}
     found: dict[str, uuid.UUID] = {}
-    for path, case_id in places.items():
-        row = held.get((case_id, label_of(path)))
+    for path, folder_id in places.items():
+        row = held.get((folder_id, label_of(path)))
         if row is None:
             continue
         size = sizes.get(path)
@@ -203,13 +203,13 @@ async def duplicates(
 
 
 def sorted_slide(
-    path: str, guess: CaseGuess | None, known: dict[str, uuid.UUID], copy: uuid.UUID | None
+    path: str, guess: FolderGuess | None, known: dict[str, uuid.UUID], copy: uuid.UUID | None
 ) -> SortedSlide:
-    case = SortedCase(label=guess.label, case_id=known.get(guess.label)) if guess else None
+    folder = SortedFolder(name=guess.name, folder_id=known.get(guess.name)) if guess else None
     return SortedSlide(
         path=path,
-        outcome=SlideOutcome.IN_CASE if guess else SlideOutcome.LOOSE,
-        case=case,
+        outcome=SlideOutcome.IN_FOLDER if guess else SlideOutcome.IN_PROJECT,
+        folder=folder,
         rule=guess.rule if guess else None,
         duplicate_of=copy,
     )
@@ -228,13 +228,13 @@ async def draft_of(
     if not named <= kinds.keys():
         raise NotADroppedFileError
     guesses = guesses_of(request, slide_paths, list(kinds))
-    known = await case_ids(
-        connection, project.id, {guess.label for guess in guesses.values() if guess is not None}
+    known = await folder_ids(
+        connection, project.id, {guess.name for guess in guesses.values() if guess is not None}
     )
     places = {
-        path: known.get(guess.label) if guess is not None else None
+        path: known.get(guess.name) if guess is not None else None
         for path, guess in guesses.items()
-        if guess is None or guess.label in known
+        if guess is None or guess.name in known
     }
     sizes = {item.path: item.size for item in request.files}
     copies = await duplicates(connection, project.id, places, sizes)
@@ -315,13 +315,13 @@ async def decide_results(
     return decided
 
 
-def missing_cases(draft: Draft) -> list[str]:
+def missing_folders(draft: Draft) -> list[str]:
     return sorted(
         {
-            entry.case.label
+            entry.folder.name
             for entry in draft.slides
-            if entry.case is not None
-            and entry.case.case_id is None
+            if entry.folder is not None
+            and entry.folder.folder_id is None
             and entry.outcome is not SlideOutcome.LEFT_OUT
         }
     )
@@ -341,42 +341,42 @@ async def sorting_of(
         slides=draft.slides,
         results=results,
         others=draft.others,
-        new_cases=missing_cases(draft),
+        new_folders=missing_folders(draft),
         room=await room_of(connection, draft.project_id, needed_bytes(draft, results), allowance),
     )
 
 
-async def create_cases(
-    connection: AsyncConnection, principal: Principal, draft: Draft, labels: list[str]
+async def create_folders(
+    connection: AsyncConnection, principal: Principal, draft: Draft, names: list[str]
 ) -> dict[str, uuid.UUID]:
     author = principal.user_id if isinstance(principal, MemberPrincipal) else None
     await require_owner(connection, principal, draft.project_id)
     await require_open_project(connection, draft.project_id)
-    created = {label: uuid.uuid4() for label in labels}
+    created = {name: uuid.uuid4() for name in names}
     try:
         async with connection.begin_nested():
             await connection.execute(
                 insert(folders),
                 [
                     {
-                        "id": case_id,
+                        "id": folder_id,
                         "tenant_id": draft.tenant_id,
                         "project_id": draft.project_id,
-                        "name": label,
+                        "name": name,
                         "created_by_user_id": author,
                     }
-                    for label, case_id in created.items()
+                    for name, folder_id in created.items()
                 ],
             )
     except IntegrityError as error:
         raise FolderNameTakenError from error
-    for case_id in created.values():
+    for folder_id in created.values():
         await record(
             connection,
             actor_of(principal),
             AuditAction.FOLDER_CREATED,
             AuditTarget.FOLDER,
-            case_id,
+            folder_id,
             tenant_id=draft.tenant_id,
         )
     return created
@@ -384,8 +384,8 @@ async def create_cases(
 
 def placed(draft: Draft, created: dict[str, uuid.UUID]) -> None:
     for entry in draft.slides:
-        if entry.case is not None and entry.case.case_id is None:
-            entry.case.case_id = created.get(entry.case.label)
+        if entry.folder is not None and entry.folder.folder_id is None:
+            entry.folder.folder_id = created.get(entry.folder.name)
 
 
 @router.post(
@@ -415,10 +415,10 @@ async def apply_dropped_files(
     settings: Settings,
 ) -> Sorting:
     draft = await draft_of(connection, principal, request)
-    labels = missing_cases(draft)
+    names = missing_folders(draft)
     created: dict[str, uuid.UUID] = (
-        await create_cases(connection, principal, draft, labels) if labels else {}
+        await create_folders(connection, principal, draft, names) if names else {}
     )
     placed(draft, created)
     sorting = await sorting_of(connection, draft, request, settings.project_storage_allowance_bytes)
-    return sorting.model_copy(update={"new_cases": labels})
+    return sorting.model_copy(update={"new_folders": names})

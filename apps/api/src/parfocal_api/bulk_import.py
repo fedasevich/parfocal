@@ -20,6 +20,7 @@ STUCK = {"needs-slide", "slide-refused", "needs-choices"}
 ON_ITS_WAY = {"processing", "waiting", "ready"}
 SLIDE_TARGETS = ("slide_id", "slide_upload_id")
 DROP_LIMIT = 5000
+PROJECT_ROOT = "the project"
 
 
 class Outcome(StrEnum):
@@ -27,7 +28,7 @@ class Outcome(StrEnum):
     UPLOADED = "uploaded"
     RESUMED = "resumed"
     ALREADY_SENT = "already-sent"
-    ALREADY_IN_CASE = "already-in-case"
+    ALREADY_THERE = "already-there"
     ALREADY_IMPORTED = "already-imported"
     FAILED = "failed"
 
@@ -43,7 +44,7 @@ class ImportProblem:
 class FileResult:
     row: int
     file: str
-    case: str
+    folder: str
     outcome: Outcome
     upload_id: str | None = None
     status: str | None = None
@@ -54,8 +55,8 @@ class FileResult:
 
 @dataclass
 class ImportReport:
-    cases_created: int = 0
-    cases_existing: int = 0
+    folders_created: int = 0
+    folders_existing: int = 0
     files: list[FileResult] = field(default_factory=list[FileResult])
     problems: list[ImportProblem] = field(default_factory=list[ImportProblem])
 
@@ -126,7 +127,7 @@ def already_sent(
     path: Path,
     size: int,
     modified: int,
-    case_id: str | None,
+    folder_id: str | None,
     target: dict[str, str],
 ) -> str | None:
     found = answer(
@@ -145,7 +146,7 @@ def already_sent(
         if (
             state["status"] in ON_ITS_WAY
             and state["kind"] == kind
-            and state["case_id"] == case_id
+            and state["folder_id"] == folder_id
             and all(state.get(name) == value for name, value in target.items())
         ):
             return str(state["upload_id"])
@@ -153,9 +154,9 @@ def already_sent(
 
 
 def resumable(
-    api: httpx2.Client, upload: dict[str, Any] | None, case_id: str | None, target: dict[str, str]
+    api: httpx2.Client, upload: dict[str, Any] | None, folder_id: str | None, target: dict[str, str]
 ) -> bool:
-    if upload is None or upload["case_id"] != case_id:
+    if upload is None or upload["folder_id"] != folder_id:
         return False
     if not target:
         return True
@@ -170,20 +171,20 @@ def send(
     storage: httpx2.Client,
     project_id: uuid.UUID,
     path: Path,
-    case_id: str | None,
+    folder_id: str | None,
     sleep: Callable[[float], None],
     result: dict[str, str] | None = None,
 ) -> tuple[Outcome, str]:
     size = path.stat().st_size
     modified = int(path.stat().st_mtime * 1000)
     target = {name: value for name, value in (result or {}).items() if name in SLIDE_TARGETS}
-    known = already_sent(api, project_id, path, size, modified, case_id, target)
+    known = already_sent(api, project_id, path, size, modified, folder_id, target)
     if known is not None:
         return Outcome.ALREADY_SENT, known
     upload = open_upload(api, project_id, path, size, modified)
     stored: dict[int, str] = {}
     outcome = Outcome.UPLOADED
-    if upload is not None and resumable(api, upload, case_id, target):
+    if upload is not None and resumable(api, upload, folder_id, target):
         outcome = Outcome.RESUMED
         query = {"key": upload["key"]}
         parts = answer(api.get(f"/api/uploads/s3/multipart/{upload['uploadId']}", params=query))
@@ -191,7 +192,7 @@ def send(
     else:
         metadata: dict[str, Any] = {
             "project_id": str(project_id),
-            "case_id": case_id,
+            "folder_id": folder_id,
             "size": size,
             "last_modified": modified,
             **({"kind": "result", **result} if result is not None else {}),
@@ -286,15 +287,11 @@ def drop_of(project_id: uuid.UUID, folder: Path, files: list[Path]) -> dict[str,
         if kind_of(name) is FileKind.RESULT:
             entry["head"] = head_of(path)
         entries.append(entry)
-    return {"project_id": str(project_id), "cases": "names", "files": entries}
+    return {"project_id": str(project_id), "folders": "names", "files": entries}
 
 
 def unplaced(sorting: dict[str, Any]) -> list[ImportProblem]:
-    problems = [
-        ImportProblem(0, item["path"], "No case number in its folder or file name")
-        for item in sorting["slides"]
-        if item["outcome"] == "loose"
-    ]
+    problems: list[ImportProblem] = []
     for item in sorting["results"]:
         if item["outcome"] == "tie":
             problems.append(ImportProblem(0, item["path"], "The result matches several slides"))
@@ -314,8 +311,12 @@ def imported_sources(api: httpx2.Client, project_id: uuid.UUID) -> set[tuple[str
 def planned(sorting: dict[str, Any]) -> list[FileResult]:
     files: list[FileResult] = []
     for item in sorting["slides"]:
-        outcome = Outcome.ALREADY_IN_CASE if item["outcome"] == "left-out" else Outcome.PLANNED
-        files.append(FileResult(0, item["path"], item["case"]["label"], outcome))
+        outcome = Outcome.ALREADY_THERE if item["outcome"] == "left-out" else Outcome.PLANNED
+        files.append(
+            FileResult(
+                0, item["path"], item["folder"]["name"] if item["folder"] else PROJECT_ROOT, outcome
+            )
+        )
     for item in sorting["results"]:
         slide = item["slide"]
         files.append(
@@ -345,9 +346,9 @@ def import_named(
         return report
     drop = drop_of(project_id, folder, files)
     checked = answer(api.post("/api/uploads/sorting", json=drop))
-    labels = {item["case"]["label"] for item in checked["slides"] if item["case"]}
-    report.cases_created = len(checked["new_cases"])
-    report.cases_existing = len(labels) - report.cases_created
+    names = {item["folder"]["name"] for item in checked["slides"] if item["folder"]}
+    report.folders_created = len(checked["new_folders"])
+    report.folders_existing = len(names) - report.folders_created
     report.problems = unplaced(checked)
     if report.problems:
         return report
@@ -358,11 +359,19 @@ def import_named(
     paths = {dropped_path(folder, path): path for path in files}
     sent: dict[str, str] = {}
     for item in applied["slides"]:
-        result = FileResult(0, item["path"], item["case"]["label"], Outcome.ALREADY_IN_CASE)
+        placed = item["folder"]
+        result = FileResult(
+            0, item["path"], placed["name"] if placed else PROJECT_ROOT, Outcome.ALREADY_THERE
+        )
         if item["outcome"] != "left-out":
             try:
                 result.outcome, result.upload_id = send(
-                    api, storage, project_id, paths[item["path"]], item["case"]["case_id"], sleep
+                    api,
+                    storage,
+                    project_id,
+                    paths[item["path"]],
+                    placed["folder_id"] if placed else None,
+                    sleep,
                 )
                 sent[item["path"]] = result.upload_id
             except (ImportStoppedError, httpx2.TransportError) as error:
@@ -410,9 +419,9 @@ def printed(report: ImportReport) -> str:
         status = f" {item.status}" if item.status else ""
         status += f" {item.reason}" if item.status == "waiting" and item.reason else ""
         message = f" {item.message}" if item.message else ""
-        lines.append(f"{item.file} -> {item.case}: {item.outcome}{status}{message}")
+        lines.append(f"{item.file} -> {item.folder}: {item.outcome}{status}{message}")
     lines.append(
-        f"{report.cases_created} new cases, {report.cases_existing} existing, "
+        f"{report.folders_created} new folders, {report.folders_existing} existing, "
         f"{sum(item.outcome in (Outcome.UPLOADED, Outcome.RESUMED) for item in report.files)} "
         f"files sent, {sum(item.outcome is Outcome.FAILED for item in report.files)} failed"
     )
@@ -431,13 +440,13 @@ def shown(item: FileResult) -> None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="python -m parfocal_api.bulk_import",
-        description="Upload a folder of slides and AI results into cases",
+        description="Upload a folder of slides and AI results into folders",
     )
     parser.add_argument("folder", type=Path)
     parser.add_argument(
-        "--cases-from-names",
+        "--folders-from-names",
         action="store_true",
-        help="take cases from folder and file names, and pair AI results with their slides",
+        help="take folders from folder names, and pair AI results with their slides",
     )
     parser.add_argument("--project", type=uuid.UUID, required=True)
     parser.add_argument(

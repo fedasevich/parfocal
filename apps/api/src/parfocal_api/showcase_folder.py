@@ -164,7 +164,7 @@ async def upload_into(
         UploadDraft(
             filename=file,
             metadata=UploadMetadata(
-                project_id=project_id, case_id=case_id, size=int(facts["file_bytes"])
+                project_id=project_id, folder_id=case_id, size=int(facts["file_bytes"])
             ),
         ),
         creator,

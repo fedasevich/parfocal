@@ -57,11 +57,11 @@ def label_of(file_name: str) -> str:
 
 
 async def taken_labels(
-    connection: AsyncConnection, project_id: uuid.UUID, case_id: uuid.UUID | None, stem: str
+    connection: AsyncConnection, project_id: uuid.UUID, folder_id: uuid.UUID | None, stem: str
 ) -> set[str]:
     place = (
-        slides.c.folder_id == case_id
-        if case_id is not None
+        slides.c.folder_id == folder_id
+        if folder_id is not None
         else (slides.c.project_id == project_id) & slides.c.folder_id.is_(None)
     )
     rows = await connection.scalars(
@@ -148,7 +148,7 @@ async def publish_slide(connection: AsyncConnection, upload: Any, facts: SlideFa
         details={
             "upload_id": str(upload.id),
             "project_id": str(upload.project_id),
-            "case_id": str(upload.folder_id) if upload.folder_id else None,
+            "folder_id": str(upload.folder_id) if upload.folder_id else None,
             "format": facts.format,
             "file_bytes": facts.file_bytes,
             "sha256": facts.sha256,

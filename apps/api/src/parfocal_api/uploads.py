@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.audit import Actor, AuditAction, AuditTarget, actor_of, record
 from parfocal_api.context import CurrentPrincipal, Store, TenantConnection
+from parfocal_api.folders import FolderNotFoundError
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import MemberPrincipal, Principal, ServicePrincipal
 from parfocal_api.problems import BadRequestError, ConflictError, NotFoundError
@@ -75,7 +76,7 @@ type UploadId = Annotated[uuid.UUID, Path()]
 
 class UploadMetadata(BaseModel):
     project_id: uuid.UUID
-    case_id: uuid.UUID | None = None
+    folder_id: uuid.UUID | None = None
     size: Annotated[int, Field(ge=1)]
     last_modified: Annotated[int, Field(ge=0)] | None = None
     kind: UploadKind = UploadKind.SLIDE
@@ -122,7 +123,7 @@ class CreatedUpload(BaseModel):
 
 class OpenUpload(CreatedUpload):
     project_id: uuid.UUID
-    case_id: uuid.UUID | None
+    folder_id: uuid.UUID | None
     size: int
     created_at: datetime
 
@@ -179,7 +180,7 @@ class IngestNotice(BaseModel):
 class UploadState(BaseModel):
     upload_id: uuid.UUID
     project_id: uuid.UUID
-    case_id: uuid.UUID | None
+    folder_id: uuid.UUID | None
     kind: UploadKind
     status: IngestStatus
     upload_status: UploadStatus
@@ -210,11 +211,6 @@ class PartOutOfRangeError(BadRequestError):
 class UploadNotFoundError(NotFoundError):
     code = "upload-not-found"
     title = "Upload not found"
-
-
-class CaseNotFoundError(NotFoundError):
-    code = "case-not-found"
-    title = "Case not found in this project"
 
 
 class UploadNotOpenError(ConflictError):
@@ -375,7 +371,7 @@ async def audit_by(
         tenant_id=row.tenant_id,
         details={
             "project_id": str(row.project_id),
-            "case_id": str(row.folder_id) if row.folder_id else None,
+            "folder_id": str(row.folder_id) if row.folder_id else None,
             "size_bytes": row.size_bytes,
             "part_count": row.part_count,
         },
@@ -474,16 +470,16 @@ async def create_upload(
         raise UploadTooLargeError(f"The largest upload is {settings.upload_max_bytes} bytes")
     project = await visible(connection, principal, meta.project_id)
     await require_uploading(connection, principal, project.id, project.archived_at is not None)
-    if meta.case_id is not None:
+    if meta.folder_id is not None:
         found = await connection.scalar(
             select(folders.c.id).where(
-                folders.c.id == meta.case_id,
+                folders.c.id == meta.folder_id,
                 folders.c.project_id == project.id,
                 folders.c.deleted_at.is_(None),
             )
         )
         if found is None:
-            raise CaseNotFoundError
+            raise FolderNotFoundError
     paired = await result_values(connection, principal, project.id, meta, draft.filename)
     await require_room(connection, project.id, meta.size, settings.project_storage_allowance_bytes)
     plan = plan_parts(meta.size, part_size_for(meta.size, settings.upload_part_bytes))
@@ -495,7 +491,7 @@ async def create_upload(
             id=upload_id,
             tenant_id=project.tenant_id,
             project_id=project.id,
-            folder_id=meta.case_id,
+            folder_id=meta.folder_id,
             file_name=draft.filename,
             size_bytes=meta.size,
             last_modified_ms=meta.last_modified,
@@ -546,7 +542,7 @@ async def find_open_upload(
     return OpenUpload(
         **plan_of(row).model_dump(),
         project_id=row.project_id,
-        case_id=row.folder_id,
+        folder_id=row.folder_id,
         size=row.size_bytes,
         created_at=row.created_at,
     )
@@ -735,7 +731,7 @@ def base_state(row: Any) -> dict[str, Any]:
     return {
         "upload_id": row.id,
         "project_id": row.project_id,
-        "case_id": row.folder_id,
+        "folder_id": row.folder_id,
         "kind": UploadKind(row.kind),
         "upload_status": UploadStatus(row.status),
         "job_id": row.job_id,

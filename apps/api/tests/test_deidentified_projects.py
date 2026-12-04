@@ -206,7 +206,7 @@ def test_a_copy_between_any_two_projects_names_the_folder_like_the_source_case(
         study.lead,
         study.first,
         tmp_path / "work",
-        case_id=str(case),
+        folder_id=str(case),
     )
     second = uploaded(
         api,
@@ -215,7 +215,7 @@ def test_a_copy_between_any_two_projects_names_the_folder_like_the_source_case(
         study.lead,
         study.first,
         tmp_path / "work",
-        case_id=str(other),
+        folder_id=str(other),
     )
     owner(database, f"UPDATE slides SET barcode = 'BC-99812' WHERE id = '{source}'")
 

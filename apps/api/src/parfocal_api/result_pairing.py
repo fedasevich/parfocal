@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record
 from parfocal_api.context import CurrentPrincipal, TenantConnection
+from parfocal_api.folders import FolderNotFoundError
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import Principal
 from parfocal_api.problems import ConflictError
@@ -24,7 +25,6 @@ from parfocal_api.tables import (
     uploads,
 )
 from parfocal_api.uploads import (
-    CaseNotFoundError,
     UploadId,
     UploadNotFoundError,
     UploadNotOpenError,
@@ -65,7 +65,7 @@ class DroppedFile(BaseModel):
 
 class PairingRequest(BaseModel):
     project_id: uuid.UUID
-    case_id: uuid.UUID | None = None
+    folder_id: uuid.UUID | None = None
     by: PairBy = PairBy.AUTO
     files: Annotated[list[DroppedFile], Field(min_length=1, max_length=MAX_FILES)]
 
@@ -131,20 +131,22 @@ def slide_of(key: str) -> PairedSlide:
 
 
 async def existing_slides(
-    connection: AsyncConnection, project_id: uuid.UUID, case_id: uuid.UUID | None
+    connection: AsyncConnection, project_id: uuid.UUID, folder_id: uuid.UUID | None
 ) -> list[SlideCandidate]:
-    if case_id is not None:
+    if folder_id is not None:
         found = await connection.scalar(
             select(folders.c.id).where(
-                folders.c.id == case_id,
+                folders.c.id == folder_id,
                 folders.c.project_id == project_id,
                 folders.c.deleted_at.is_(None),
             )
         )
         if found is None:
-            raise CaseNotFoundError
+            raise FolderNotFoundError
     place = (
-        slides.c.folder_id == case_id if case_id is not None else slides.c.project_id == project_id
+        slides.c.folder_id == folder_id
+        if folder_id is not None
+        else slides.c.project_id == project_id
     )
     rows = await connection.execute(
         select(slides.c.id, slides.c.label, uploads.c.file_name)
@@ -177,7 +179,7 @@ async def pair_result_files(
         for path, kind in kinds.items()
         if kind is FileKind.SLIDE
     ]
-    candidates = [*dropped, *await existing_slides(connection, project.id, request.case_id)]
+    candidates = [*dropped, *await existing_slides(connection, project.id, request.folder_id)]
     results = [
         ResultFile(item.path, embedded_hint(item.head, item.path) if item.head else None)
         for item in request.files

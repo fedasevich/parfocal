@@ -26,7 +26,7 @@ def upload_slide_into(
     api: ApiAs, lab: Lab, name: str, case_id: uuid.UUID | None = None
 ) -> dict[str, Any]:
     data = fixture_path(SLIDE).read_bytes()
-    meta = {"case_id": str(case_id)} if case_id is not None else {}
+    meta = {"folder_id": str(case_id)} if case_id is not None else {}
     upload = start_upload(api, lab.lead, lab.project, name, len(data), **meta)
     send_file(api, lab.lead, upload, data)
     return upload
@@ -41,7 +41,7 @@ def slide_of(api: ApiAs, lab: Lab, upload: dict[str, Any]) -> str:
 def listed(api: ApiAs, lab: Lab) -> dict[str, tuple[Any, Any]]:
     response = api(lab.colleague).get("/api/me/slides", params={"project_id": str(lab.project)})
     assert response.status_code == 200, response.text
-    return {row["id"]: (row["label"], row["case_label"]) for row in response.json()["slides"]}
+    return {row["id"]: (row["label"], row["folder_name"]) for row in response.json()["slides"]}
 
 
 def case_of(database: str, slide_id: str) -> Any:
@@ -54,7 +54,7 @@ def move(api: ApiAs, lab: Lab, slide_id: str, case_id: uuid.UUID) -> Any:
     )
 
 
-def test_a_slide_whose_name_names_no_case_stays_loose_in_the_project(
+def test_a_slide_dropped_outside_any_folder_lands_in_the_project(
     api: ApiAs, database: str, lab: Lab, tmp_path: Path
 ) -> None:
     sorting = api(lab.lead).post(
@@ -62,10 +62,10 @@ def test_a_slide_whose_name_names_no_case_stays_loose_in_the_project(
         json={"project_id": str(lab.project), "files": [{"path": "tumor_031.tiff", "size": 9}]},
     )
     assert sorting.status_code == 200, sorting.text
-    assert [(item["outcome"], item["case"]) for item in sorting.json()["slides"]] == [
-        ("loose", None)
+    assert [(item["outcome"], item["folder"]) for item in sorting.json()["slides"]] == [
+        ("in-project", None)
     ]
-    assert sorting.json()["new_cases"] == []
+    assert sorting.json()["new_folders"] == []
 
     first = upload_slide_into(api, lab, "tumor_031.tiff")
     second = upload_slide_into(api, lab, "tumor_031.tiff")
@@ -79,7 +79,7 @@ def test_a_slide_whose_name_names_no_case_stays_loose_in_the_project(
     assert folders.json() == []
 
 
-def test_a_loose_slide_is_filed_into_a_case_later_with_its_results(
+def test_a_loose_slide_is_filed_into_a_folder_later_with_its_results(
     api: ApiAs, database: str, lab: Lab, tmp_path: Path
 ) -> None:
     upload = upload_slide_into(api, lab, "tumor_031.tiff")
@@ -116,7 +116,7 @@ def test_a_loose_slide_is_filed_into_a_case_later_with_its_results(
     )
 
 
-def test_an_upload_with_loose_and_unmatched_files_leaves_its_other_files_alone(
+def test_an_upload_with_project_level_and_unmatched_files_leaves_its_other_files_alone(
     api: ApiAs, database: str, lab: Lab, tmp_path: Path
 ) -> None:
     applied = api(lab.lead).post(
@@ -124,9 +124,9 @@ def test_an_upload_with_loose_and_unmatched_files_leaves_its_other_files_alone(
     )
     assert applied.status_code == 200, applied.text
     body = applied.json()
-    places = {item["path"]: (item["outcome"], item["case"]) for item in body["slides"]}
-    case_id = uuid.UUID(places["intake/S26-07001/A1_HE.tiff"][1]["case_id"])
-    assert places["intake/tumor_031.tiff"] == ("loose", None)
+    places = {item["path"]: (item["outcome"], item["folder"]) for item in body["slides"]}
+    case_id = uuid.UUID(places["intake/S26-07001/A1_HE.tiff"][1]["folder_id"])
+    assert places["intake/tumor_031.tiff"] == ("in-project", None)
     outcomes = {item["path"]: item["outcome"] for item in body["results"]}
     assert outcomes == {
         "intake/S26-07001/A1_HE.geojson": "paired",

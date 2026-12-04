@@ -93,7 +93,7 @@ def test_an_uploaded_slide_goes_from_uploading_to_processing_to_ready(
     data = fixture_path("CMU-1-Small-Region.svs").read_bytes()
     case = make_folder(database, lab.tenant_id, lab.project, "S26-100")
     upload = start_upload(
-        api, lab.lead, lab.project, "CMU-1-Small-Region.svs", len(data), case_id=str(case)
+        api, lab.lead, lab.project, "CMU-1-Small-Region.svs", len(data), folder_id=str(case)
     )
     seen = [status_of(api, lab.lead, upload)]
     assert (seen[0]["status"], seen[0]["slide_id"], seen[0]["job_id"]) == ("uploading", None, None)

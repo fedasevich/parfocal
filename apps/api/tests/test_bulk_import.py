@@ -35,8 +35,9 @@ def pilot_folder(root: Path) -> Path:
     (folder / "S26-301").mkdir(parents=True)
     shutil.copy(source, folder / "S26-301" / "A1_HE.tiff")
     shutil.copy(REGIONS, folder / "S26-301" / "A1_HE.geojson")
-    shutil.copy(source, folder / "S26-302_B1.tiff")
-    shutil.copy(REGIONS, folder / "S26-302_B1.geojson")
+    (folder / "S26-302").mkdir()
+    shutil.copy(source, folder / "S26-302" / "B1.tiff")
+    shutil.copy(REGIONS, folder / "S26-302" / "B1.geojson")
     (folder / ".DS_Store").write_bytes(b"x")
     return folder
 
@@ -58,14 +59,14 @@ def test_hidden_files_are_not_dropped(tmp_path: Path) -> None:
     assert [path.relative_to(folder).as_posix() for path in dropped_files(folder)] == [
         "S26-301/A1_HE.geojson",
         "S26-301/A1_HE.tiff",
-        "S26-302_B1.geojson",
-        "S26-302_B1.tiff",
+        "S26-302/B1.geojson",
+        "S26-302/B1.tiff",
     ]
 
 
 @pytest.mark.db
 @pytest.mark.usefixtures("storage")
-def test_a_file_without_a_case_or_a_slide_stops_the_named_import(
+def test_a_result_without_a_slide_or_a_file_of_another_kind_stops_the_named_import(
     api: ApiAs, database: str, lab: Lab, tmp_path: Path
 ) -> None:
     folder = pilot_folder(tmp_path)
@@ -77,7 +78,6 @@ def test_a_file_without_a_case_or_a_slide_stops_the_named_import(
     assert not report.ok
     assert sorted((item.column, item.message) for item in report.problems) == [
         ("pilot/notes.txt", "Neither a slide nor a result"),
-        ("pilot/overview.tiff", "No case number in its folder or file name"),
         ("pilot/stray.geojson", "The result matches no slide"),
     ]
     assert owner(database, f"SELECT count(*) FROM folders WHERE project_id = '{lab.project}'") == [
@@ -87,18 +87,18 @@ def test_a_file_without_a_case_or_a_slide_stops_the_named_import(
 
 @pytest.mark.db
 @pytest.mark.usefixtures("storage")
-def test_slides_and_results_land_in_cases_named_by_their_folders_and_files(
+def test_slides_and_results_land_in_the_folders_they_sit_in(
     api: ApiAs, database: str, lab: Lab, tmp_path: Path
 ) -> None:
     folder = pilot_folder(tmp_path)
     with httpx2.Client(timeout=30) as storage:
         checked = import_named(api(lab.lead), storage, lab.project, folder, dry_run=True)
-        assert (checked.ok, checked.cases_created, checked.cases_existing) == (True, 2, 0)
-        assert sorted((item.file, item.case, item.outcome) for item in checked.files) == [
+        assert (checked.ok, checked.folders_created, checked.folders_existing) == (True, 2, 0)
+        assert sorted((item.file, item.folder, item.outcome) for item in checked.files) == [
             ("pilot/S26-301/A1_HE.geojson", "pilot/S26-301/A1_HE.tiff", Outcome.PLANNED),
             ("pilot/S26-301/A1_HE.tiff", "S26-301", Outcome.PLANNED),
-            ("pilot/S26-302_B1.geojson", "pilot/S26-302_B1.tiff", Outcome.PLANNED),
-            ("pilot/S26-302_B1.tiff", "S26-302", Outcome.PLANNED),
+            ("pilot/S26-302/B1.geojson", "pilot/S26-302/B1.tiff", Outcome.PLANNED),
+            ("pilot/S26-302/B1.tiff", "S26-302", Outcome.PLANNED),
         ]
         assert owner(
             database, f"SELECT count(*) FROM folders WHERE project_id = '{lab.project}'"
@@ -121,7 +121,7 @@ def test_slides_and_results_land_in_cases_named_by_their_folders_and_files(
         wait_for(api(lab.lead), report.files, 0, lambda _: None, lambda: 0, import_as_is=True)
         importing = import_named(api(lab.lead), storage, lab.project, folder)
         assert sorted(item.outcome for item in importing.files) == sorted(
-            [Outcome.ALREADY_IN_CASE] * 2 + [Outcome.ALREADY_SENT] * 2
+            [Outcome.ALREADY_THERE] * 2 + [Outcome.ALREADY_SENT] * 2
         )
         assert uploads_in(database, lab.project) == 4
 
@@ -141,9 +141,9 @@ def test_slides_and_results_land_in_cases_named_by_their_folders_and_files(
         assert placed == [("S26-301", "Slide 1", 1), ("S26-302", "Slide 1", 1)]
 
         again = import_named(api(lab.lead), storage, lab.project, folder)
-    assert (again.ok, again.cases_created, again.cases_existing) == (True, 0, 2)
+    assert (again.ok, again.folders_created, again.folders_existing) == (True, 0, 2)
     assert sorted(item.outcome for item in again.files) == sorted(
-        [Outcome.ALREADY_IN_CASE] * 2 + [Outcome.ALREADY_IMPORTED] * 2
+        [Outcome.ALREADY_THERE] * 2 + [Outcome.ALREADY_IMPORTED] * 2
     )
     assert uploads_in(database, lab.project) == 4
 
@@ -162,8 +162,8 @@ def test_slides_and_results_land_in_cases_named_by_their_folders_and_files(
         deleted = import_named(api(lab.lead), storage, lab.project, folder)
     assert sorted((item.file, item.outcome) for item in deleted.files) == [
         ("pilot/S26-301/A1_HE.geojson", Outcome.UPLOADED),
-        ("pilot/S26-301/A1_HE.tiff", Outcome.ALREADY_IN_CASE),
-        ("pilot/S26-302_B1.geojson", Outcome.UPLOADED),
-        ("pilot/S26-302_B1.tiff", Outcome.UPLOADED),
+        ("pilot/S26-301/A1_HE.tiff", Outcome.ALREADY_THERE),
+        ("pilot/S26-302/B1.geojson", Outcome.UPLOADED),
+        ("pilot/S26-302/B1.tiff", Outcome.UPLOADED),
     ]
     assert uploads_in(database, lab.project) == 7

@@ -111,7 +111,7 @@ class UploadBatchSlide(BaseModel):
     name: str
     format: str
     size_gb: float = Field(gt=0)
-    case_label: str | None
+    folder_name: str | None
     steps: list[BatchStep]
     steps_done: int = Field(ge=0)
     running: RunningStep | None
@@ -192,7 +192,7 @@ class BatchDone(BaseModel):
 
 class ResultPreview(BaseModel):
     slide_label: str
-    case_label: str
+    folder_name: str
     beside: str
     file: str
     detail: str
@@ -360,7 +360,7 @@ async def get_upload_batch(
                 uploads.c.pairing_certainty,
                 slides.c.format,
                 slides.c.published_at,
-                folders.c.name.label("case_label"),
+                folders.c.name.label("folder_name"),
             )
             .outerjoin(slides, slides.c.upload_id == uploads.c.id)
             .outerjoin(folders, folders.c.id == uploads.c.folder_id)
@@ -385,7 +385,7 @@ async def get_upload_batch(
                 name=row.file_name,
                 format=format_of(row),
                 size_gb=max(MIN_SIZE_GB, round(row.size_bytes / BYTES_PER_GB, 3)),
-                case_label=row.case_label,
+                folder_name=row.folder_name,
                 steps=[],
                 steps_done=0,
                 running=None,
@@ -428,7 +428,7 @@ async def get_upload_batch(
         done=BatchDone(minutes=0, first_ids=""),
         result_preview=ResultPreview(
             slide_label="",
-            case_label="",
+            folder_name="",
             beside="",
             file="",
             detail="",

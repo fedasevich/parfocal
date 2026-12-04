@@ -13,9 +13,9 @@ from parfocal_api.tables import Role
 pytestmark = pytest.mark.db
 
 DROP = [
-    {"path": "P07-upload/S26-04812/A1_HE.svs", "size": 100},
-    {"path": "P07-upload/S26-04812/A1_HE.geojson"},
-    {"path": "P07-upload/S26-04813_B1_HE.svs", "size": 100},
+    {"path": "P07-upload/Liver/A1_HE.svs", "size": 100},
+    {"path": "P07-upload/Liver/A1_HE.geojson"},
+    {"path": "P07-upload/Kidney/B1_HE.svs", "size": 100},
     {"path": "P07-upload/tumor_031.tif", "size": 100},
     {"path": "P07-upload/results/tumor_031_prob.png"},
     {"path": "P07-upload/readme.txt"},
@@ -38,7 +38,7 @@ def slides_of(body: dict[str, Any]) -> dict[str, tuple[Any, ...]]:
     return {
         item["path"].removeprefix("P07-upload/"): (
             item["outcome"],
-            item["case"]["label"] if item["case"] else None,
+            item["folder"]["name"] if item["folder"] else None,
             item["rule"],
         )
         for item in body["slides"]
@@ -52,33 +52,33 @@ def results_of(body: dict[str, Any]) -> dict[str, tuple[Any, ...]]:
     }
 
 
-def case_rows(database: str, lab: Lab) -> list[tuple[Any, ...]]:
+def folder_rows(database: str, lab: Lab) -> list[tuple[Any, ...]]:
     return owner(
         database,
         f"SELECT name FROM folders WHERE project_id = '{lab.project}' ORDER BY name",
     )
 
 
-def test_each_slide_gets_a_case_from_its_folder_or_name_or_stays_loose(
+def test_each_slide_goes_to_the_folder_it_sits_in_or_to_the_project(
     api: ApiAs, database: str, lab: Lab
 ) -> None:
-    existing = make_folder(database, lab.tenant_id, lab.project, "S26-04813")
+    existing = make_folder(database, lab.tenant_id, lab.project, "Kidney")
     body = sorted_ok(api, lab)
     assert slides_of(body) == {
-        "S26-04812/A1_HE.svs": ("in-case", "S26-04812", "folder"),
-        "S26-04813_B1_HE.svs": ("in-case", "S26-04813", "file-name"),
-        "tumor_031.tif": ("loose", None, None),
+        "Liver/A1_HE.svs": ("in-folder", "Liver", "folder"),
+        "Kidney/B1_HE.svs": ("in-folder", "Kidney", "folder"),
+        "tumor_031.tif": ("in-project", None, None),
     }
-    assert [item["case"]["case_id"] for item in body["slides"] if item["case"]] == [
+    assert [item["folder"]["folder_id"] for item in body["slides"] if item["folder"]] == [
         None,
         str(existing),
     ]
-    assert body["new_cases"] == ["S26-04812"]
+    assert body["new_folders"] == ["Liver"]
     assert body["others"] == ["P07-upload/readme.txt"]
     assert results_of(body) == {
-        "S26-04812/A1_HE.geojson": (
+        "Liver/A1_HE.geojson": (
             "paired",
-            {"path": "P07-upload/S26-04812/A1_HE.svs", "slide_id": None},
+            {"path": "P07-upload/Liver/A1_HE.svs", "slide_id": None},
             "next-to-slide",
         ),
         "results/tumor_031_prob.png": (
@@ -87,13 +87,13 @@ def test_each_slide_gets_a_case_from_its_folder_or_name_or_stays_loose(
             "file-name",
         ),
     }
-    assert case_rows(database, lab) == [("S26-04813",)]
+    assert folder_rows(database, lab) == [("Kidney",)]
 
 
-def test_keeping_all_loose_puts_no_slide_in_a_case(api: ApiAs, lab: Lab) -> None:
-    body = sorted_ok(api, lab, cases="loose")
-    assert {outcome for outcome, _, _ in slides_of(body).values()} == {"loose"}
-    assert body["new_cases"] == []
+def test_choosing_no_folders_puts_every_slide_in_the_project(api: ApiAs, lab: Lab) -> None:
+    body = sorted_ok(api, lab, folders="none")
+    assert {outcome for outcome, _, _ in slides_of(body).values()} == {"in-project"}
+    assert body["new_folders"] == []
 
 
 def test_every_decision_can_be_changed_before_applying(api: ApiAs, database: str, lab: Lab) -> None:
@@ -102,23 +102,23 @@ def test_every_decision_can_be_changed_before_applying(api: ApiAs, database: str
         api,
         lab,
         slide_decisions=[
-            {"path": "P07-upload/S26-04812/A1_HE.svs", "loose": True},
-            {"path": "P07-upload/tumor_031.tif", "case": "S26-09999"},
-            {"path": "P07-upload/S26-04813_B1_HE.svs", "keep": False},
+            {"path": "P07-upload/Liver/A1_HE.svs", "in_project": True},
+            {"path": "P07-upload/tumor_031.tif", "folder_name": "Spleen"},
+            {"path": "P07-upload/Kidney/B1_HE.svs", "keep": False},
         ],
         result_decisions=[
-            {"path": "P07-upload/S26-04812/A1_HE.geojson", "slide_id": str(project_slide)},
+            {"path": "P07-upload/Liver/A1_HE.geojson", "slide_id": str(project_slide)},
             {"path": "P07-upload/results/tumor_031_prob.png"},
         ],
     )
     assert slides_of(body) == {
-        "S26-04812/A1_HE.svs": ("loose", None, None),
-        "S26-04813_B1_HE.svs": ("left-out", "S26-04813", "file-name"),
-        "tumor_031.tif": ("in-case", "S26-09999", "picked"),
+        "Liver/A1_HE.svs": ("in-project", None, None),
+        "Kidney/B1_HE.svs": ("left-out", "Kidney", "folder"),
+        "tumor_031.tif": ("in-folder", "Spleen", "picked"),
     }
-    assert body["new_cases"] == ["S26-09999"]
+    assert body["new_folders"] == ["Spleen"]
     assert results_of(body) == {
-        "S26-04812/A1_HE.geojson": (
+        "Liver/A1_HE.geojson": (
             "paired",
             {"path": None, "slide_id": str(project_slide)},
             "picked",
@@ -130,27 +130,27 @@ def test_every_decision_can_be_changed_before_applying(api: ApiAs, database: str
 def test_a_slide_the_project_already_has_is_left_out_and_its_results_go_to_it(
     api: ApiAs, database: str, lab: Lab
 ) -> None:
-    case = make_folder(database, lab.tenant_id, lab.project, "S26-04812")
-    held = make_slide(database, lab.tenant_id, lab.project, "A1_HE", case)
+    folder = make_folder(database, lab.tenant_id, lab.project, "Liver")
+    held = make_slide(database, lab.tenant_id, lab.project, "A1_HE", folder)
     owner(database, f"UPDATE slides SET file_bytes = 100 WHERE id = '{held}'")
-    make_slide(database, lab.tenant_id, lab.project, "tumor_031", case)
+    make_slide(database, lab.tenant_id, lab.project, "tumor_031", folder)
     body = sorted_ok(api, lab)
     duplicate = body["slides"][0]
     assert (duplicate["outcome"], duplicate["duplicate_of"]) == ("left-out", str(held))
-    assert slides_of(body)["tumor_031.tif"] == ("loose", None, None)
-    assert results_of(body)["S26-04812/A1_HE.geojson"] == (
+    assert slides_of(body)["tumor_031.tif"] == ("in-project", None, None)
+    assert results_of(body)["Liver/A1_HE.geojson"] == (
         "paired",
         {"path": None, "slide_id": str(held)},
         "file-name",
     )
     kept = sorted_ok(
-        api, lab, slide_decisions=[{"path": "P07-upload/S26-04812/A1_HE.svs", "keep": True}]
+        api, lab, slide_decisions=[{"path": "P07-upload/Liver/A1_HE.svs", "keep": True}]
     )
-    assert kept["slides"][0]["outcome"] == "in-case"
+    assert kept["slides"][0]["outcome"] == "in-folder"
     owner(database, f"UPDATE slides SET file_bytes = 999 WHERE id = '{held}'")
     other_size = sorted_ok(api, lab)
     assert (other_size["slides"][0]["outcome"], other_size["slides"][0]["duplicate_of"]) == (
-        "in-case",
+        "in-folder",
         None,
     )
 
@@ -159,9 +159,9 @@ def test_a_de_identified_slide_is_found_again_by_its_uploaded_file_name(
     api: ApiAs, database: str, lab: Lab
 ) -> None:
     ensure_bucket()
-    case = make_folder(database, lab.tenant_id, lab.project, "S26-04812")
+    folder = make_folder(database, lab.tenant_id, lab.project, "Liver")
     upload = start_upload(api, lab.lead, lab.project, "A1_HE.svs", 100)
-    held = make_slide(database, lab.tenant_id, lab.project, "Slide 1", case)
+    held = make_slide(database, lab.tenant_id, lab.project, "Slide 1", folder)
     owner(
         database,
         "UPDATE slides SET file_bytes = 100, original_key = 'k', "
@@ -171,23 +171,25 @@ def test_a_de_identified_slide_is_found_again_by_its_uploaded_file_name(
     body = sorted_ok(api, lab)
     duplicate = body["slides"][0]
     assert (duplicate["outcome"], duplicate["duplicate_of"]) == ("left-out", str(held))
-    assert slides_of(body)["tumor_031.tif"] == ("loose", None, None)
+    assert slides_of(body)["tumor_031.tif"] == ("in-project", None, None)
 
 
-def test_applying_creates_the_cases_once_and_answers_their_ids(
+def test_applying_creates_the_folders_once_and_answers_their_ids(
     api: ApiAs, database: str, lab: Lab
 ) -> None:
     applied = sorted_ok(api, lab, "sorting/apply")
-    assert applied["new_cases"] == ["S26-04812", "S26-04813"]
-    assert case_rows(database, lab) == [("S26-04812",), ("S26-04813",)]
+    assert applied["new_folders"] == ["Kidney", "Liver"]
+    assert folder_rows(database, lab) == [("Kidney",), ("Liver",)]
     ids = {
-        str(label): str(case_id)
-        for label, case_id in owner(
+        str(name): str(folder_id)
+        for name, folder_id in owner(
             database, f"SELECT name, id::text FROM folders WHERE project_id = '{lab.project}'"
         )
     }
     assert {
-        item["case"]["label"]: item["case"]["case_id"] for item in applied["slides"] if item["case"]
+        item["folder"]["name"]: item["folder"]["folder_id"]
+        for item in applied["slides"]
+        if item["folder"]
     } == ids
     audited = owner(
         database,
@@ -196,17 +198,17 @@ def test_applying_creates_the_cases_once_and_answers_their_ids(
     )
     assert audited == [(2,)]
     again = sorted_ok(api, lab, "sorting/apply")
-    assert again["new_cases"] == []
-    assert len(case_rows(database, lab)) == 2
+    assert again["new_folders"] == []
+    assert len(folder_rows(database, lab)) == 2
 
 
-def test_a_failed_apply_leaves_no_case_behind(api: ApiAs, database: str, lab: Lab) -> None:
+def test_a_failed_apply_leaves_no_folder_behind(api: ApiAs, database: str, lab: Lab) -> None:
     refused = sort(
         api,
         lab,
         "sorting/apply",
         result_decisions=[
-            {"path": "P07-upload/S26-04812/A1_HE.geojson", "slide_id": str(uuid.uuid4())}
+            {"path": "P07-upload/Liver/A1_HE.geojson", "slide_id": str(uuid.uuid4())}
         ],
     )
     assert refused.status_code == 404, refused.text
@@ -226,7 +228,7 @@ def test_a_failed_apply_leaves_no_case_behind(api: ApiAs, database: str, lab: La
         400,
         "not-a-dropped-slide",
     )
-    assert case_rows(database, lab) == []
+    assert folder_rows(database, lab) == []
     assert owner(
         database,
         f"SELECT count(*) FROM audit_events WHERE tenant_id = '{lab.tenant_id}' "
@@ -234,25 +236,29 @@ def test_a_failed_apply_leaves_no_case_behind(api: ApiAs, database: str, lab: La
     ) == [(0,)]
 
 
-def test_decisions_must_name_dropped_files_and_real_cases(api: ApiAs, lab: Lab) -> None:
-    unknown = sort(api, lab, slide_decisions=[{"path": "nowhere.svs", "loose": True}])
+def test_decisions_must_name_dropped_files_and_real_folders(api: ApiAs, lab: Lab) -> None:
+    unknown = sort(api, lab, slide_decisions=[{"path": "nowhere.svs", "in_project": True}])
     assert (unknown.status_code, unknown.json()["code"]) == (400, "not-a-dropped-file")
-    loose_mark = sort(api, lab, slide_decisions=[{"path": DROP[0]["path"], "case": "~"}])
+    loose_mark = sort(api, lab, slide_decisions=[{"path": DROP[0]["path"], "folder_name": "~"}])
     assert loose_mark.status_code == 422
-    both = sort(api, lab, slide_decisions=[{"path": DROP[0]["path"], "case": "X", "loose": True}])
+    both = sort(
+        api,
+        lab,
+        slide_decisions=[{"path": DROP[0]["path"], "folder_name": "X", "in_project": True}],
+    )
     assert both.status_code == 422
 
 
-def test_only_project_owners_create_cases_by_sorting(api: ApiAs, database: str, lab: Lab) -> None:
+def test_only_project_owners_create_folders_by_sorting(api: ApiAs, database: str, lab: Lab) -> None:
     viewer = person(database, lab.tenant_id, "viewer", Role.RESEARCHER)
     join_project(database, lab.project, viewer, "viewer")
     body = {"project_id": str(lab.project), "files": DROP}
     refused = api(viewer).post("/api/uploads/sorting/apply", json=body)
     assert (refused.status_code, refused.json()["code"]) == (403, "uploading-not-allowed")
-    assert case_rows(database, lab) == []
+    assert folder_rows(database, lab) == []
 
 
-def test_a_service_account_creates_cases_by_sorting_with_no_author(
+def test_a_service_account_creates_folders_by_sorting_with_no_author(
     api: ApiAs, database: str, lab: Lab
 ) -> None:
     scopes = frozenset({"edit-projects", "upload-slides"})
@@ -266,7 +272,7 @@ def test_a_service_account_creates_cases_by_sorting_with_no_author(
     body = {"project_id": str(lab.project), "files": DROP}
     applied = api(service).post("/api/uploads/sorting/apply", json=body)
     assert applied.status_code == 200, applied.text
-    assert applied.json()["new_cases"] == ["S26-04812", "S26-04813"]
+    assert applied.json()["new_folders"] == ["Kidney", "Liver"]
     assert owner(
         database,
         "SELECT count(*) FROM folders "
@@ -281,8 +287,8 @@ def allow(api: ApiAs, allowance: int | None) -> None:
 
 
 def test_sorting_answers_the_room_the_kept_files_need(api: ApiAs, database: str, lab: Lab) -> None:
-    case = make_folder(database, lab.tenant_id, lab.project, "S26-04812")
-    held = make_slide(database, lab.tenant_id, lab.project, "old", case)
+    folder = make_folder(database, lab.tenant_id, lab.project, "Liver")
+    held = make_slide(database, lab.tenant_id, lab.project, "old", folder)
     owner(database, f"UPDATE slides SET file_bytes = 250 WHERE id = '{held}'")
     assert sorted_ok(api, lab)["room"] == {
         "used_bytes": 250,
@@ -311,3 +317,26 @@ def test_an_upload_past_the_allowance_is_refused_as_storage_full(api: ApiAs, lab
     start_upload(api, lab.lead, lab.project, "small.svs", 50)
     overview = api(lab.lead).get(f"/api/projects/{lab.project}/overview").json()
     assert overview["storage"]["allowance_gb"] == 150 / 1_000_000_000
+
+
+def test_a_flat_drop_of_one_folder_makes_that_folder_and_rootless_files_make_none(
+    api: ApiAs, lab: Lab
+) -> None:
+    flat = api(lab.lead).post(
+        "/api/uploads/sorting",
+        json={
+            "project_id": str(lab.project),
+            "files": [{"path": "Spleen/A1.svs", "size": 5}, {"path": "Spleen/A2.svs", "size": 5}],
+        },
+    )
+    assert flat.status_code == 200, flat.text
+    assert [item["folder"]["name"] for item in flat.json()["slides"]] == ["Spleen", "Spleen"]
+    assert flat.json()["new_folders"] == ["Spleen"]
+    rootless = api(lab.lead).post(
+        "/api/uploads/sorting",
+        json={"project_id": str(lab.project), "files": [{"path": "A1.svs", "size": 5}]},
+    )
+    assert [(item["outcome"], item["folder"]) for item in rootless.json()["slides"]] == [
+        ("in-project", None)
+    ]
+    assert rootless.json()["new_folders"] == []

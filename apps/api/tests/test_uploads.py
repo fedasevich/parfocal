@@ -302,15 +302,15 @@ def test_an_upload_can_belong_to_a_case_of_its_project(
     api: ApiAs, database: str, team: Team
 ) -> None:
     case = make_folder(database, team.tenant_id, team.project, f"C-{uuid.uuid4().hex[:6]}")
-    upload = create(api, team.lead, team.project, 10, case_id=str(case))
+    upload = create(api, team.lead, team.project, 10, folder_id=str(case))
     stored = owner(database, f"SELECT folder_id FROM uploads WHERE id = '{upload['uploadId']}'")
     assert stored == [(case,)]
     other_project = make_project(database, team.tenant_id)
     other_case = make_folder(database, team.tenant_id, other_project, "Elsewhere")
     elsewhere = api(team.lead).post(
-        "/api/uploads/s3/multipart", json=draft(team.project, 10, case_id=str(other_case))
+        "/api/uploads/s3/multipart", json=draft(team.project, 10, folder_id=str(other_case))
     )
-    assert (elsewhere.status_code, elsewhere.json()["code"]) == (404, "case-not-found")
+    assert (elsewhere.status_code, elsewhere.json()["code"]) == (404, "folder-not-found")
 
 
 def test_an_archived_project_takes_no_uploads(api: ApiAs, database: str, team: Team) -> None:

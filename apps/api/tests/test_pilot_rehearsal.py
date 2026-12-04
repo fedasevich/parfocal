@@ -35,8 +35,8 @@ REGIONS = (
 SAMPLE = {
     "S26-0901/S26-0901_A1_HE.svs": "CMU-1-Small-Region.svs",
     "S26-0901/S26-0901_A1_HE.geojson": None,
-    "S26-0902_B1_HE.svs": "CMU-1.svs",
-    "S26-0902_B1_HE.geojson": None,
+    "S26-0902/S26-0902_B1_HE.svs": "CMU-1.svs",
+    "S26-0902/S26-0902_B1_HE.geojson": None,
     "S26-0903/S26-0903_C1_HE.ndpi": "CMU-1.ndpi",
     "S26-0903/S26-0903_C1_HE.geojson": None,
     "S26-0903/S26-0903_C2_HE.tif": "Huron-1-40x.tif",
@@ -112,14 +112,14 @@ def test_the_pilot_sample_imports_through_the_command_with_a_service_token(
 ) -> None:
     folder = sample_folder(tmp_path)
     monkeypatch.setenv("PARFOCAL_API_TOKEN", service_token(api, database, lab))
-    base = [str(folder), "--project", str(lab.project), "--api", served, "--cases-from-names"]
+    base = [str(folder), "--project", str(lab.project), "--api", served, "--folders-from-names"]
     stop = threading.Event()
     worker = threading.Thread(
         target=worker_loop, args=(database, lab.tenant_id, tmp_path / "work", stop)
     )
     try:
         assert bulk_import.main([*base, "--dry-run"]) == 0
-        assert "3 new cases, 0 existing, 0 files sent, 0 failed" in capsys.readouterr().out
+        assert "3 new folders, 0 existing, 0 files sent, 0 failed" in capsys.readouterr().out
         assert owner(
             database, f"SELECT count(*) FROM folders WHERE project_id = '{lab.project}'"
         ) == [(0,)]
@@ -127,11 +127,11 @@ def test_the_pilot_sample_imports_through_the_command_with_a_service_token(
         started = time.monotonic()
         assert bulk_import.main([*base, "--wait", "900", "--import-as-is"]) == 0
         took = time.monotonic() - started
-        assert "3 new cases, 0 existing, 7 files sent, 0 failed" in capsys.readouterr().out
+        assert "3 new folders, 0 existing, 7 files sent, 0 failed" in capsys.readouterr().out
         with capsys.disabled():
             print(f"\nimport and processing took {took:.1f} s")
         assert bulk_import.main([*base, "--wait", "60"]) == 0
-        assert "0 new cases, 3 existing, 0 files sent, 0 failed" in capsys.readouterr().out
+        assert "0 new folders, 3 existing, 0 files sent, 0 failed" in capsys.readouterr().out
     finally:
         stop.set()
         if worker.is_alive():
