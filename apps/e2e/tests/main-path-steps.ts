@@ -13,13 +13,13 @@ const jumpTarget = { x: (ownWidth ?? 1024) / 2, y: (ownHeight ?? 768) / 2, magni
 
 function slideColumns(): string {
   if (ownSlide === undefined) {
-    return `original_key = 'e2e/' || id || '/slide.tiff', file_bytes = ${statSync(fixture).size}`;
+    return `original_key = 'e2e/' || id || '/slide.tiff', file_bytes = ${statSync(fixture).size}, published_at = now()`;
   }
   const bytes = Number(process.env["PARFOCAL_MAIN_PATH_SLIDE_BYTES"]);
   const format = process.env["PARFOCAL_MAIN_PATH_SLIDE_FORMAT"] ?? "";
   return (
     `original_key = '${ownSlide}', file_bytes = ${bytes}, format = '${format}', ` +
-    `width = ${ownWidth}, height = ${ownHeight}`
+    `width = ${ownWidth}, height = ${ownHeight}, published_at = now()`
   );
 }
 

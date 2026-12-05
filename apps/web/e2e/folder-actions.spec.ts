@@ -1,6 +1,6 @@
 import { expect as baseExpect, test as baseTest } from "@playwright/test";
 import { expect, test } from "./a11y.ts";
-import { area, ok, onRealApi, realTags, signIn } from "./real.ts";
+import { area, ok, onRealApi, realTags, signIn, viewableTask } from "./real.ts";
 
 const p07 = "00000000-0000-4000-8003-000000000007";
 
@@ -122,18 +122,12 @@ baseTest(
         template: "none",
       });
       projectId = created.id;
-      const sample = await ok<{ id: string }>(page, "POST", "/api/projects/sample");
-      const sampleSlides = await ok<{ id: string }[]>(
-        page,
-        "GET",
-        `/api/projects/${sample.id}/slides`,
-      );
-      baseExpect(sampleSlides.length).toBeGreaterThan(0);
+      const ready = await viewableTask(page, "annotate");
       const copied = await ok<{ copies: { slide_id: string }[] }>(
         page,
         "POST",
         `/api/projects/${projectId}/slide-copies`,
-        { slide_ids: [sampleSlides[0]?.id] },
+        { slide_ids: [ready.slide] },
       );
       const slideId = copied.copies[0]?.slide_id;
       baseExpect(slideId).toBeTruthy();
