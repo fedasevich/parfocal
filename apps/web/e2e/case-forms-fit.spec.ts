@@ -116,7 +116,8 @@ for (const size of sizes) {
       await fits(page, file, [file.getByRole("button", { name: /File slide/ })]);
       await file.getByRole("button", { name: /File slide/ }).click();
       await fits(page, file, [file.getByRole("button", { name: /File slide/ })]);
-      await file.getByRole("combobox", { name: "Folder" }).selectOption({ label: "S26-92001" });
+      await file.getByRole("combobox", { name: "Folder" }).click();
+      await page.getByRole("option", { name: "S26-92001" }).click();
       await file.getByLabel("Reason").fill("Belongs to the new folder");
       await file.getByRole("button", { name: /File slide/ }).click();
       await expect(file).toBeHidden();
@@ -135,9 +136,8 @@ for (const size of sizes) {
       await chooseFromSlideMenu(slideRow(page, "tumor_031"), "Move to another folder");
       const move = page.getByRole("dialog", { name: "Move to another folder" });
       await fits(page, move, [move.getByRole("button", { name: /Move slide/ })]);
-      await move
-        .getByRole("combobox", { name: "Folder" })
-        .selectOption({ label: "Outside any folder" });
+      await move.getByRole("combobox", { name: "Folder" }).click();
+      await page.getByRole("option", { name: "Outside any folder" }).click();
       await move.getByLabel("Reason").fill("Filed into the wrong folder");
       await move.getByRole("button", { name: /Move slide/ }).click();
       await expect(move).toBeHidden();

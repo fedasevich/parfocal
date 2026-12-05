@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript"],
-  "jsPlugins": ["./scripts/lint/raw-jsx-strings.js"],
+  "jsPlugins": ["./scripts/lint/raw-jsx-strings.js", "./scripts/lint/no-native-select.js"],
   "categories": {
     "correctness": "off"
   },
@@ -58,6 +58,10 @@
     "typescript/use-unknown-in-catch-callback-variable": "error"
   },
   "overrides": [
+    {
+      "files": ["apps/web/src/**/*.tsx"],
+      "rules": { "parfocal-ui/no-native-select": "error" }
+    },
     {
       "files": ["apps/web/src/**/*.tsx", "packages/ui/src/**/*.tsx"],
       "rules": { "parfocal-i18n/no-raw-jsx-strings": "error" }

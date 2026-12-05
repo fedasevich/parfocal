@@ -20,7 +20,8 @@ test("a loose slide is filed, a filed slide is moved with a reason, and a signed
   await dialog.getByRole("button", { name: "File slide" }).click();
   await expect(dialog).toContainText("Pick the folder.");
   await expect(dialog).toContainText("Give a reason of at least 10 characters.");
-  await dialog.getByRole("combobox").selectOption({ label: "S26-04769" });
+  await dialog.getByRole("combobox", { name: "Folder" }).click();
+  await page.getByRole("option", { name: "S26-04769" }).click();
   await dialog.getByRole("textbox").fill(reason);
   await dialog.getByRole("button", { name: "File slide" }).click();
   await expect(dialog).toHaveCount(0);
@@ -36,8 +37,9 @@ test("a loose slide is filed, a filed slide is moved with a reason, and a signed
 
   await chooseFromSlideMenu(filed, "Move to another folder");
   const moveDialog = page.getByRole("dialog", { name: "Move to another folder" });
-  await expect(moveDialog.getByRole("combobox")).not.toContainText("S26-04769");
-  await moveDialog.getByRole("combobox").selectOption({ label: "S26-04777" });
+  await moveDialog.getByRole("combobox", { name: "Folder" }).click();
+  await expect(page.getByRole("option", { name: "S26-04769" })).toHaveCount(0);
+  await page.getByRole("option", { name: "S26-04777" }).click();
   await moveDialog.getByRole("textbox").fill("Belongs with the right axilla");
   await moveDialog.getByRole("button", { name: "Move slide" }).click();
   await expect(moveDialog).toHaveCount(0);
@@ -46,7 +48,8 @@ test("a loose slide is filed, a filed slide is moved with a reason, and a signed
   const held = page.getByTestId("slide-row").filter({ hasText: "S26-04812_A1" });
   await chooseFromSlideMenu(held, "Move to another folder");
   const refused = page.getByRole("dialog", { name: "Move to another folder" });
-  await refused.getByRole("combobox").selectOption({ label: "S26-04769" });
+  await refused.getByRole("combobox", { name: "Folder" }).click();
+  await page.getByRole("option", { name: "S26-04769" }).click();
   await refused.getByRole("textbox").fill(reason);
   await refused.getByRole("button", { name: "Move slide" }).click();
   await expect(refused.getByRole("alert")).toContainText("signed off");

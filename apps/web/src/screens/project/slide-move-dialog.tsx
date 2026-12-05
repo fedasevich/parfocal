@@ -1,5 +1,12 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useListFolders } from "@parfocal/api-client";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@parfocal/ui/components/select";
 import { SmallModal } from "@parfocal/ui/components/small-modal";
 import { Textarea } from "@parfocal/ui/components/textarea";
 import { useState } from "react";
@@ -13,9 +20,6 @@ import {
   outsideTarget,
   targetChoices,
 } from "./slide-move-model.ts";
-
-const fieldClass =
-  "h-7 w-full min-w-0 rounded-ctl border border-line-strong bg-surf-field px-2 text-body-sm text-fg";
 
 export function SlideMoveDialog({
   projectId,
@@ -37,6 +41,11 @@ export function SlideMoveDialog({
   const move = useSlideMove(toast);
   const folders = okData(useListFolders(projectId).data) ?? [];
   const choices = targetChoices(folders, folder?.id ?? null);
+  const folderItems = [
+    { value: "", label: t`Pick a folder` },
+    ...choices.map((item) => ({ value: item.id, label: item.name })),
+    ...(folder === null ? [] : [{ value: outsideTarget, label: t`Outside any folder` }]),
+  ];
   const [folderId, setFolderId] = useState("");
   const [reason, setReason] = useState("");
   const [tried, setTried] = useState(false);
@@ -99,26 +108,27 @@ export function SlideMoveDialog({
       onPrimary={() => void save()}
     >
       <div className="grid gap-3">
-        <label className="grid gap-1 text-body-sm text-fg-dim">
-          <Trans>Folder</Trans>
-          <select
+        <div className="grid gap-1 text-body-sm text-fg-dim">
+          <span>
+            <Trans>Folder</Trans>
+          </span>
+          <Select
             value={folderId}
-            className={fieldClass}
-            onChange={(event) => setFolderId(event.target.value)}
+            onValueChange={(next) => setFolderId(String(next ?? ""))}
+            items={folderItems}
           >
-            <option value="">
-              <Trans>Pick a folder</Trans>
-            </option>
-            {choices.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.name}
-              </option>
-            ))}
-            {folder === null ? null : (
-              <option value={outsideTarget}>{t`Outside any folder`}</option>
-            )}
-          </select>
-        </label>
+            <SelectTrigger size="sm" aria-label={t`Folder`} className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {folderItems.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
         <div className="grid gap-1 text-body-sm text-fg-dim">
           <label htmlFor="slide-move-reason">
             <Trans>Reason</Trans>

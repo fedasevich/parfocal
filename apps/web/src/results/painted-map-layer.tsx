@@ -1,5 +1,12 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@parfocal/ui/components/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@parfocal/ui/components/select";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { brushDefaultSize, brushModeOf, stepBrushSize } from "../annotations/brush.ts";
 import { strokeSamples } from "../annotations/freehand.ts";
@@ -174,6 +181,17 @@ function PaintedMapPanel({ engine, stage, session }: PanelProps) {
       if (file !== null) download(file.fileName, file.bytes);
     });
   };
+  const mapItems = [
+    { value: "", label: t`Choose a saved map` },
+    ...state.maps.map((item) => ({
+      value: item.id,
+      label: t`${item.name} (v${item.version})`,
+    })),
+  ];
+  const versionItems = state.versions.map((item) => ({
+    value: String(item.version),
+    label: t`Version ${item.version}`,
+  }));
 
   return (
     <>
@@ -298,50 +316,69 @@ function PaintedMapPanel({ engine, stage, session }: PanelProps) {
                   <Trans>Export</Trans>
                 </Button>
               </div>
-              <label className="flex items-center gap-2">
+              <div className="flex items-center gap-2">
                 <span>
                   <Trans>Open</Trans>
                 </span>
-                <select
-                  data-testid="painted-map-list"
+                <Select
                   value={state.current?.id ?? ""}
                   disabled={working || state.maps.length === 0}
-                  onChange={(event) => {
-                    if (event.target.value !== "") void session.open(event.target.value);
+                  onValueChange={(next) => {
+                    const id = String(next ?? "");
+                    if (id !== "") void session.open(id);
                   }}
-                  className="min-w-0 flex-1 rounded-sm border border-line bg-canvas px-2 py-1"
+                  items={mapItems}
                 >
-                  <option value="">{t`Choose a saved map`}</option>
-                  {state.maps.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {t`${item.name} (v${item.version})`}
-                    </option>
-                  ))}
-                </select>
-              </label>
+                  <SelectTrigger
+                    size="sm"
+                    aria-label={t`Open`}
+                    data-testid="painted-map-list"
+                    className="min-w-0 flex-1"
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {mapItems.map((item) => (
+                      <SelectItem key={item.value} value={item.value}>
+                        {item.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
               {state.current === null ? null : (
-                <label className="flex items-center gap-2">
+                <div className="flex items-center gap-2">
                   <span>
                     <Trans>Version</Trans>
                   </span>
-                  <select
-                    data-testid="painted-map-versions"
-                    value={state.opened ?? ""}
+                  <Select
+                    value={state.opened === null ? "" : String(state.opened)}
                     disabled={working}
-                    onChange={(event) => {
-                      if (state.current !== null) {
-                        void session.open(state.current.id, Number(event.target.value));
+                    onValueChange={(next) => {
+                      const version = String(next ?? "");
+                      if (state.current !== null && version !== "") {
+                        void session.open(state.current.id, Number(version));
                       }
                     }}
-                    className="min-w-0 flex-1 rounded-sm border border-line bg-canvas px-2 py-1"
+                    items={versionItems}
                   >
-                    {state.versions.map((item) => (
-                      <option key={item.version} value={item.version}>
-                        {t`Version ${item.version}`}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                    <SelectTrigger
+                      size="sm"
+                      aria-label={t`Version`}
+                      data-testid="painted-map-versions"
+                      className="min-w-0 flex-1"
+                    >
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {versionItems.map((item) => (
+                        <SelectItem key={item.value} value={item.value}>
+                          {item.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
               )}
             </>
           ) : null}

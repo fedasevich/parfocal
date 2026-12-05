@@ -49,8 +49,10 @@ test("a painted map is painted, saved, reloaded and opened again", async ({ page
   await page.getByTestId("stage-inspector").getByRole("tab", { name: "Display" }).click();
   await page.getByTestId("painted-map-toggle").click();
   const list = page.getByTestId("painted-map-list");
-  await expect(list.locator("option")).toHaveCount(2);
-  await list.selectOption({ label: "Tumor edge (v1)" });
+  await expect(list).toBeEnabled();
+  await list.click();
+  await expect(page.getByRole("option")).toHaveCount(2);
+  await page.getByRole("option", { name: "Tumor edge (v1)" }).click();
   await expect(panel).toHaveAttribute("data-version", "1");
   await expect.poll(() => paintedOf(panel)).toBe(painted);
 });

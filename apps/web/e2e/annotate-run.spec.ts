@@ -47,7 +47,8 @@ test("a model run on a drawn selection streams onto the slide, joins the task an
   await page.mouse.click(box.x + 640, box.y + 360);
 
   await page.getByTestId("start-run-options").click();
-  await page.getByTestId("start-run-scope").selectOption("selection");
+  await page.getByTestId("start-run-scope").click();
+  await page.getByRole("option", { name: "The selected shapes" }).click();
   const posted = runPosted(page);
   await page.getByTestId("start-run-find").click();
   const draft = (await posted).postDataJSON() as {
@@ -91,7 +92,8 @@ test("the cells of an added run are confirmed, deleted and undone and the counte
   test.setTimeout(90_000);
   await openByHandSlide(page);
   await page.getByTestId("start-run-options").click();
-  await page.getByTestId("start-run-scope").selectOption("view");
+  await page.getByTestId("start-run-scope").click();
+  await page.getByRole("option", { name: "What I see now" }).click();
   await page.getByTestId("start-run-find").click();
   const joined = page.getByTestId("annotate-run");
   await expect(joined).toHaveAttribute("data-phase", "joined", { timeout: 30_000 });
@@ -132,7 +134,8 @@ test("the cells of an added run are confirmed, deleted and undone and the counte
 test("a model run on the current view sends the view scope with the task", async ({ page }) => {
   await openByHandSlide(page);
   await page.getByTestId("start-run-options").click();
-  await page.getByTestId("start-run-scope").selectOption("view");
+  await page.getByTestId("start-run-scope").click();
+  await page.getByRole("option", { name: "What I see now" }).click();
   const posted = runPosted(page);
   await page.getByTestId("start-run-find").click();
   const draft = (await posted).postDataJSON() as {

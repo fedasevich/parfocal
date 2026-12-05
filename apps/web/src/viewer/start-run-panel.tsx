@@ -8,6 +8,13 @@ import {
   useListProjectSlides,
 } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@parfocal/ui/components/select";
 import { useBusy } from "@parfocal/ui/hooks/use-busy";
 import { useState } from "react";
 import { now } from "../clock.ts";
@@ -123,6 +130,16 @@ export function StartRunPanel(props: StartRunPanelProps) {
     setNotice((await props.onLoadLast()) ? "none" : "no-run");
   };
 
+  const scopeItems = [
+    { value: "slide", label: t`Whole slide` },
+    { value: "view", label: t`What I see now` },
+    ...(props.taskId ? [{ value: "selection", label: t`The selected shapes` }] : []),
+  ];
+  const orderingItems = [
+    { value: "raster", label: t`Left to right` },
+    { value: "tumor-first", label: t`Tumor first` },
+  ];
+
   return (
     <section
       aria-label={t`Find nuclei`}
@@ -188,48 +205,62 @@ export function StartRunPanel(props: StartRunPanelProps) {
       ) : null}
       {props.canTune && open ? (
         <div className="flex flex-col gap-2" data-testid="start-run-options-body">
-          <label className="flex items-center justify-between gap-2">
-            <Trans>Scope</Trans>
-            <select
-              data-testid="start-run-scope"
+          <div className="flex items-center justify-between gap-2">
+            <span>
+              <Trans>Scope</Trans>
+            </span>
+            <Select
               value={used.scope}
-              onChange={(event) =>
-                setOptions({ ...options, scope: event.target.value as RunScopeChoice })
+              onValueChange={(next) =>
+                setOptions({ ...options, scope: String(next) as RunScopeChoice })
               }
+              items={scopeItems}
             >
-              <option value="slide">
-                <Trans>Whole slide</Trans>
-              </option>
-              <option value="view">
-                <Trans>What I see now</Trans>
-              </option>
-              {props.taskId ? (
-                <option value="selection" disabled={props.selection === null}>
-                  <Trans>The selected shapes</Trans>
-                </option>
-              ) : null}
-            </select>
-          </label>
-          <label className="flex items-center justify-between gap-2">
-            <Trans>Order</Trans>
-            <select
-              data-testid="start-run-ordering"
+              <SelectTrigger size="sm" aria-label={t`Scope`} data-testid="start-run-scope">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="slide">
+                  <Trans>Whole slide</Trans>
+                </SelectItem>
+                <SelectItem value="view">
+                  <Trans>What I see now</Trans>
+                </SelectItem>
+                {props.taskId ? (
+                  <SelectItem value="selection" disabled={props.selection === null}>
+                    <Trans>The selected shapes</Trans>
+                  </SelectItem>
+                ) : null}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <span>
+              <Trans>Order</Trans>
+            </span>
+            <Select
               value={options.ordering}
-              onChange={(event) =>
+              onValueChange={(next) =>
                 setOptions({
                   ...options,
-                  ordering: event.target.value === "tumor-first" ? "tumor-first" : "raster",
+                  ordering: next === "tumor-first" ? "tumor-first" : "raster",
                 })
               }
+              items={orderingItems}
             >
-              <option value="raster">
-                <Trans>Left to right</Trans>
-              </option>
-              <option value="tumor-first">
-                <Trans>Tumor first</Trans>
-              </option>
-            </select>
-          </label>
+              <SelectTrigger size="sm" aria-label={t`Order`} data-testid="start-run-ordering">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="raster">
+                  <Trans>Left to right</Trans>
+                </SelectItem>
+                <SelectItem value="tumor-first">
+                  <Trans>Tumor first</Trans>
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
         </div>
       ) : null}
       <span role="status" data-testid="start-run-notice">
