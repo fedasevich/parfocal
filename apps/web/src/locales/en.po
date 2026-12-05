@@ -4037,6 +4037,10 @@ msgstr "Answered"
 msgid "Answered in"
 msgstr "Answered in"
 
+#: src/screens/project/slides-tab.tsx
+msgid "Any result set"
+msgstr "Any result set"
+
 #: src/screens/admin/audit.tsx
 msgid "Any time"
 msgstr "Any time"

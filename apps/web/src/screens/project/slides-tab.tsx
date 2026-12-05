@@ -69,6 +69,7 @@ import {
   matchesFilters,
   noFilters,
   noMatchOf,
+  resultSetChoices,
   type SlideFilters,
 } from "./slide-filter-model.ts";
 import { type SlideToast, useSlideMove } from "./slide-move-action.ts";
@@ -329,7 +330,12 @@ export function SlidesTab({
   };
   const [filters, setFilters] = useState<SlideFilters>(noFilters);
   const filtering = isFiltering(filters);
-  const shown = slides.filter((slide) => matchesFilters(slide, filters));
+  const resultSetOptions = resultSetChoices(sets, setName);
+  const matchingSetIds =
+    filters.resultSet === "any"
+      ? undefined
+      : new Set(resultSetOptions.find((choice) => choice.name === filters.resultSet)?.ids ?? []);
+  const shown = slides.filter((slide) => matchesFilters(slide, filters, matchingSetIds));
   const groups = groupSlides(shown, overview)
     .map((group) =>
       filtering
@@ -365,7 +371,6 @@ export function SlidesTab({
       on ? [...new Set([...chosen, ...shownIds])] : chosen.filter((id) => !shownIds.includes(id)),
     );
   const noSlides = !loading && slides.length === 0;
-  const pickedSet = sets.find((set) => set.id === filters.resultSetId);
   const noMatch = !loading && !noSlides && filtering && groups.length === 0;
   const isOpen = (group: Group) => {
     if (filtering) return true;
@@ -392,21 +397,23 @@ export function SlidesTab({
           />
         </div>
         <Select
-          value={filters.resultSetId}
-          onValueChange={(value) => setFilters({ ...filters, resultSetId: String(value) })}
+          value={filters.resultSet}
+          onValueChange={(value) => setFilters({ ...filters, resultSet: String(value) })}
           items={[
-            { value: "any", label: "Any result set" },
-            ...sets.map((set) => ({ value: set.id, label: setName(set) })),
+            { value: "any", label: t`Any result set` },
+            ...resultSetOptions.map((choice) => ({ value: choice.name, label: choice.name })),
           ]}
         >
           <SelectTrigger size="sm" aria-label={t`Result set`} className="w-40">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="any">Any result set</SelectItem>
-            {sets.map((set) => (
-              <SelectItem key={set.id} value={set.id}>
-                {setName(set)}
+            <SelectItem value="any">
+              <Trans>Any result set</Trans>
+            </SelectItem>
+            {resultSetOptions.map((choice) => (
+              <SelectItem key={choice.name} value={choice.name}>
+                {choice.name}
               </SelectItem>
             ))}
           </SelectContent>
@@ -516,10 +523,7 @@ export function SlidesTab({
             {loading ? <SkeletonTableRows label={t`Loading slides`} rows={6} columns={4} /> : null}
             {noSlides ? <ProjectSlidesEmpty project={project} /> : null}
             {noMatch ? (
-              <SlidesNoMatch
-                match={noMatchOf(filters, pickedSet ? setName(pickedSet) : undefined)}
-                onClear={() => setFilters(noFilters)}
-              />
+              <SlidesNoMatch match={noMatchOf(filters)} onClear={() => setFilters(noFilters)} />
             ) : null}
             {(loading ? [] : groups).map((group) => {
               const expanded = isOpen(group);
