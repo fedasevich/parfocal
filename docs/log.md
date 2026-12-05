@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-05
 
+- ADAPT-034 ticked: the ci runs on main 47452358078 (bda0ee9b, green after one rerun of the end-to-end job for a page that loaded just after a 5 second limit) and 47458664635 (cc0d0f45, green the first time) passed, the UI kit visual check included. With it every ADAPT task is done and cases are plain folders everywhere.
 - ADAPT-034 The first full CI run on main after the last sweep had two failures, both in tests. The cross-workspace alert test looped over every workspace other tests had left in the shared database and hit its 600 second limit, so it has its own database now. The real API folder test copied a sample slide that had no processed file, so it picks one that has. It passes against a separate local stack, which is removed again. There the logout test in login.spec.ts fails with net::ERR_ABORTED while the dev server still loads the page, but it passes in CI. TODO find out why if it ever fails in CI.
 
 ## 2026-12-04
