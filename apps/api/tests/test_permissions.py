@@ -1450,6 +1450,14 @@ GUARDED_CALLS: dict[str, Callable[[Workspace], Call]] = {
     "deleteFolder": lambda w: Call(
         "DELETE", f"/api/projects/{w.project}/folders/{seeded(w, 'doomed-folder')}"
     ),
+    "orderFolders": lambda w: Call(
+        "PUT", f"/api/projects/{w.project}/folders/order", {"folder_ids": []}
+    ),
+    "setFolderStart": lambda w: Call(
+        "PUT",
+        f"/api/projects/{w.project}/folders/{w.case}/start",
+        {"starts_collapsed": True},
+    ),
     "changeSlideDetails": lambda w: Call("PATCH", f"/api/slides/{w.slide}", {"stain": "PAS"}),
     "moveSlide": lambda w: Call(
         "POST",

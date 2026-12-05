@@ -15,7 +15,7 @@ Generated from the table models in `apps/api/src/parfocal_api/tables/` by `pnpm 
 | `phi` | 27 |
 | `personal` | 105 |
 | `secret` | 16 |
-| `operational` | 884 |
+| `operational` | 886 |
 | `public` | 0 |
 
 ## adjudication_objects
@@ -328,6 +328,8 @@ Generated from the table models in `apps/api/src/parfocal_api/tables/` by `pnpm 
 | `project_id` | operational |
 | `name` | phi |
 | `name_lower` | phi |
+| `position` | operational |
+| `starts_collapsed` | operational |
 | `created_by_user_id` | personal |
 | `created_at` | operational |
 | `updated_at` | operational |
