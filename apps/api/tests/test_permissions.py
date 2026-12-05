@@ -1451,16 +1451,7 @@ GUARDED_CALLS: dict[str, Callable[[Workspace], Call]] = {
         "DELETE", f"/api/projects/{w.project}/folders/{seeded(w, 'doomed-folder')}"
     ),
     "orderFolders": lambda w: Call(
-        "PUT",
-        f"/api/projects/{w.project}/folders/order",
-        {
-            "folder_ids": [
-                str(w.case),
-                str(seeded(w, "report-fresh")),
-                str(seeded(w, "rename-folder")),
-                str(seeded(w, "doomed-folder")),
-            ]
-        },
+        "PUT", f"/api/projects/{w.project}/folders/order", {"folder_ids": []}
     ),
     "setFolderStart": lambda w: Call(
         "PUT",
@@ -3041,6 +3032,12 @@ def principal_for(workspace: Workspace, seat: Seat) -> Principal:
     )
 
 
+def with_live_folders(api: ApiAs, principal: Principal, call: Call) -> Call:
+    listed = api(principal).get(call.path.removesuffix("/order"))
+    folder_ids = [folder["id"] for folder in listed.json()] if listed.status_code == 200 else []
+    return Call(call.method, call.path, {"folder_ids": folder_ids})
+
+
 def send(api: ApiAs, principal: Principal, call: Call) -> int:
     response = api(principal).request(call.method, call.path, json=call.body)
     return response.status_code
@@ -3068,7 +3065,11 @@ def test_every_guarded_endpoint_follows_the_matrix_for_every_role(
         fake_study_seed(api, monkeypatch)
     permission = guarded_operations()[operation]
     workspace = workspaces[seat]
-    status = send(api, principal_for(workspace, seat), GUARDED_CALLS[operation](workspace))
+    principal = principal_for(workspace, seat)
+    call = GUARDED_CALLS[operation](workspace)
+    if operation == "orderFolders":
+        call = with_live_folders(api, principal, call)
+    status = send(api, principal, call)
     grant = grant_for(seat.role, permission, admin_rights=seat.admin_rights)
     if (
         (grant is Grant.ASSIGNED and operation in NEEDS_A_TASK)
