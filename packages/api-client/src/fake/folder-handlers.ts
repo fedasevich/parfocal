@@ -3,7 +3,10 @@ import type {
   FolderDeleted,
   FolderDetail,
   FolderDraft,
+  FolderOrder,
   FolderRename,
+  FolderStart,
+  FolderStartState,
   SlideDetail,
   SlideDetailsChange,
   SlideMove,
@@ -21,6 +24,60 @@ const movedFrom = new Map<string, string | null>();
 const renamedFrom = new Map<string, string>();
 const deletedFolders = new Set<string>();
 const folderCountsBefore = new Map<string, number>();
+
+const layoutStorageKey = "parfocal.fake.folder-layout";
+
+type FolderLayoutStore = {
+  orders: Record<string, string[]>;
+  collapsed: Record<string, boolean>;
+};
+
+let layoutMemory: FolderLayoutStore = { orders: {}, collapsed: {} };
+
+const layoutDevice = (): Storage | null =>
+  typeof localStorage === "undefined" ? null : localStorage;
+
+const readFolderLayout = (): FolderLayoutStore => {
+  try {
+    const kept = layoutDevice()?.getItem(layoutStorageKey);
+    if (kept === null || kept === undefined) return layoutMemory;
+    const parsed = JSON.parse(kept) as Partial<FolderLayoutStore>;
+    return {
+      orders: parsed.orders ?? {},
+      collapsed: parsed.collapsed ?? {},
+    };
+  } catch {
+    return layoutMemory;
+  }
+};
+
+const writeFolderLayout = (next: FolderLayoutStore): void => {
+  layoutMemory = next;
+  try {
+    layoutDevice()?.setItem(layoutStorageKey, JSON.stringify(next));
+  } catch {
+    return;
+  }
+};
+
+export const folderStartsCollapsed = (folderId: string): boolean =>
+  readFolderLayout().collapsed[folderId] ?? false;
+
+export const orderProjectFolders = <T extends { id: string }>(
+  projectId: string,
+  items: T[],
+): T[] => {
+  const saved = readFolderLayout().orders[projectId];
+  if (saved === undefined || saved.length === 0) return items;
+  const rank = (item: T, index: number) => {
+    const at = saved.indexOf(item.id);
+    return at === -1 ? saved.length + index : at;
+  };
+  return items
+    .map((item, index) => ({ item, rank: rank(item, index) }))
+    .sort((first, second) => first.rank - second.rank)
+    .map(({ item }) => item);
+};
 
 const labelLength = 200;
 
@@ -43,6 +100,12 @@ export const resetSlideEdits = () => {
     if (project !== undefined) project.counts.folders = count;
   }
   folderCountsBefore.clear();
+  layoutMemory = { orders: {}, collapsed: {} };
+  try {
+    layoutDevice()?.removeItem(layoutStorageKey);
+  } catch {
+    return;
+  }
 };
 
 export const isFolderDeleted = (folderId: string): boolean => deletedFolders.has(folderId);
@@ -136,14 +199,75 @@ const folderOfSlide = (slide: ScenarioSlide) =>
 
 export const folderHandlers = (): RequestHandler[] => [
   http.get<{ projectId: string }>("*/api/projects/:projectId/folders", ({ params }) => {
+    const projectId = projectIdOf(params.projectId);
     const summaries = folders.flatMap((item) => {
       if (deletedFolders.has(item.id)) return [];
       const project = projects.find((candidate) => candidate.code === item.project);
-      if (project === undefined || project.id !== projectIdOf(params.projectId)) return [];
+      if (project === undefined || project.id !== projectId) return [];
       return [{ id: item.id, project_id: project.id, name: item.label, created_at: scenarioNow }];
     });
-    return HttpResponse.json(summaries);
+    return HttpResponse.json(orderProjectFolders(projectId, summaries));
   }),
+  http.put<{ projectId: string }>(
+    "*/api/projects/:projectId/folders/order",
+    async ({ params, request }) => {
+      const project = projects.find(
+        (candidate) => candidate.id === params.projectId || candidate.code === params.projectId,
+      );
+      if (project === undefined) return problem(404, "Project not found", "not-found");
+      const order = (await request.json()) as FolderOrder;
+      const live = new Set(
+        folders
+          .filter((item) => !deletedFolders.has(item.id) && item.project === project.code)
+          .map((item) => item.id),
+      );
+      const unique = new Set(order.folder_ids);
+      if (
+        order.folder_ids.length !== live.size ||
+        unique.size !== live.size ||
+        order.folder_ids.some((id) => !live.has(id))
+      ) {
+        return problem(
+          409,
+          "The folders changed. Reload the page and drag again",
+          "folder-order-stale",
+        );
+      }
+      const layout = readFolderLayout();
+      writeFolderLayout({
+        ...layout,
+        orders: { ...layout.orders, [project.id]: order.folder_ids },
+      });
+      return HttpResponse.json(order);
+    },
+  ),
+  http.put<{ projectId: string; folderId: string }>(
+    "*/api/projects/:projectId/folders/:folderId/start",
+    async ({ params, request }) => {
+      const project = projects.find(
+        (candidate) => candidate.id === params.projectId || candidate.code === params.projectId,
+      );
+      if (project === undefined) return problem(404, "Project not found", "not-found");
+      const folder = folders.find(
+        (item) =>
+          !deletedFolders.has(item.id) &&
+          item.id === params.folderId &&
+          item.project === project.code,
+      );
+      if (folder === undefined) return problem(404, "Folder not found", "folder-not-found");
+      const start = (await request.json()) as FolderStart;
+      const layout = readFolderLayout();
+      writeFolderLayout({
+        ...layout,
+        collapsed: { ...layout.collapsed, [folder.id]: start.starts_collapsed },
+      });
+      const result: FolderStartState = {
+        id: folder.id,
+        starts_collapsed: start.starts_collapsed,
+      };
+      return HttpResponse.json(result);
+    },
+  ),
   http.get<{ projectId: string; folderId: string }>(
     "*/api/projects/:projectId/folders/:folderId",
     ({ params }) => {

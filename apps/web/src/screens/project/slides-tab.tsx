@@ -1,6 +1,9 @@
 import { t } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
+  getGetProjectOverviewQueryKey,
+  getListFoldersQueryKey,
+  type getProjectOverviewResponse,
   type Project,
   type ProjectOverview,
   type ResultSet,
@@ -10,6 +13,8 @@ import {
   useListProjectResultSets,
   useListProjectSlides,
   useListSlideResultSets,
+  useOrderFolders,
+  useSetFolderStart,
 } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
 import { Checkbox } from "@parfocal/ui/components/checkbox";
@@ -34,6 +39,7 @@ import {
 } from "@parfocal/ui/components/table";
 import { FilterChip } from "@parfocal/ui/components/tag";
 import { cn } from "@parfocal/ui/lib/utils";
+import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type ComponentProps, Fragment, type ReactNode, useEffect, useRef, useState } from "react";
 import { useFormat } from "../../format.ts";
@@ -48,6 +54,7 @@ import { SlideThumb } from "../slide-thumb.tsx";
 import { compareTarget, folderSlidesOf } from "./compare-setup.ts";
 import { CompareSetupDialog } from "./compare-setup-dialog.tsx";
 import { FolderDeleteDialog } from "./folder-delete-dialog.tsx";
+import { moveFolderTo, stepFolderOrder } from "./folder-order-model.ts";
 import { FolderRenameDialog } from "./folder-rename-dialog.tsx";
 import { FolderRowMenu } from "./folder-row-menu.tsx";
 import { FolderSlidesEditor } from "./folder-slides-editor.tsx";
@@ -55,7 +62,7 @@ import { failureText } from "./new-forms-model.ts";
 import { usePeople } from "./people.ts";
 import { ResultSetDeleteDialog } from "./result-set-delete-dialog.tsx";
 import { summaryOf } from "./result-set-summary.ts";
-import { useSlideDraggable, useSlideDropTarget } from "./slide-drag.ts";
+import { useFolderDraggable, useSlideDraggable, useSlideDropTarget } from "./slide-drag.ts";
 import { SlideEditDialog } from "./slide-edit-dialog.tsx";
 import {
   isFiltering,
@@ -82,6 +89,7 @@ type ProjectSlide = SlideRowData & {
 
 type Group = {
   folder: SlideFolder | null;
+  startsCollapsed: boolean;
   label: ReactNode;
   sub: string;
   count: number;
@@ -140,6 +148,7 @@ function groupSlides(slides: ProjectSlide[], overview: ProjectOverview | undefin
   const known = overview?.folder_groups ?? [];
   const groups: Group[] = known.map((item) => ({
     folder: { id: item.id, name: item.name },
+    startsCollapsed: item.starts_collapsed,
     label: (
       <>
         <Trans>
@@ -155,6 +164,7 @@ function groupSlides(slides: ProjectSlide[], overview: ProjectOverview | undefin
   if (outside.length > 0) {
     groups.push({
       folder: null,
+      startsCollapsed: false,
       label: t`Outside any folder`,
       sub: t`${outside.length} slide${outside.length === 1 ? "" : "s"}`,
       count: outside.length,
@@ -202,6 +212,9 @@ export function SlidesTab({
   const viewersOf = useProjectViewers(project.id);
   const overview = okData(useGetProjectOverview(project.id).data);
   const sets = okData(useListProjectResultSets(project.id).data) ?? [];
+  const queryClient = useQueryClient();
+  const orderFolders = useOrderFolders();
+  const setFolderStart = useSetFolderStart();
   const navigate = useNavigate();
   const [shut, setShut] = useState<Record<string, boolean>>({});
   const [editing, setEditing] = useState<SlideFolder | undefined>();
@@ -216,11 +229,87 @@ export function SlidesTab({
   const move = useSlideMove(toast);
   const [dragged, setDragged] = useState<ProjectSlide | undefined>();
   const [over, setOver] = useState<string | undefined>();
+  const [draggedFolder, setDraggedFolder] = useState<string | undefined>();
+  const [folderOver, setFolderOver] = useState<string | undefined>();
+  const folderIds = (overview?.folder_groups ?? []).map((item) => item.id);
+  const saveFolderOrder = (nextIds: string[] | null) => {
+    if (nextIds === null) return;
+    const overviewKey = getGetProjectOverviewQueryKey(project.id);
+    const previous = queryClient.getQueryData<getProjectOverviewResponse>(overviewKey);
+    queryClient.setQueryData<getProjectOverviewResponse>(overviewKey, (current) => {
+      if (current?.status !== 200) return current;
+      const byId = new Map(current.data.folder_groups.map((item) => [item.id, item]));
+      const reordered = nextIds
+        .map((id) => byId.get(id))
+        .filter((item): item is ProjectOverview["folder_groups"][number] => item !== undefined);
+      return { ...current, data: { ...current.data, folder_groups: reordered } };
+    });
+    orderFolders.mutate(
+      { projectId: project.id, data: { folder_ids: nextIds } },
+      {
+        onSuccess: (response) => {
+          if (response.status !== 200) {
+            if (previous !== undefined) queryClient.setQueryData(overviewKey, previous);
+            toast(t`The folders changed. Reload the page and drag again.`);
+            return;
+          }
+          void queryClient.invalidateQueries({ queryKey: overviewKey });
+          void queryClient.invalidateQueries({ queryKey: getListFoldersQueryKey(project.id) });
+        },
+        onError: (error) => {
+          if (previous !== undefined) queryClient.setQueryData(overviewKey, previous);
+          toast(failureText(error).failure);
+        },
+      },
+    );
+  };
+  const saveFolderStart = (folderId: string, startsCollapsed: boolean) => {
+    const overviewKey = getGetProjectOverviewQueryKey(project.id);
+    const previous = queryClient.getQueryData<getProjectOverviewResponse>(overviewKey);
+    setShut((current) => {
+      const next = { ...current };
+      delete next[folderId];
+      return next;
+    });
+    queryClient.setQueryData<getProjectOverviewResponse>(overviewKey, (current) => {
+      if (current?.status !== 200) return current;
+      return {
+        ...current,
+        data: {
+          ...current.data,
+          folder_groups: current.data.folder_groups.map((item) =>
+            item.id === folderId ? { ...item, starts_collapsed: startsCollapsed } : item,
+          ),
+        },
+      };
+    });
+    setFolderStart.mutate(
+      { projectId: project.id, folderId, data: { starts_collapsed: startsCollapsed } },
+      {
+        onSuccess: (response) => {
+          if (response.status !== 200) {
+            if (previous !== undefined) queryClient.setQueryData(overviewKey, previous);
+            toast(t`The folder setting was not saved. Try again.`);
+            return;
+          }
+          void queryClient.invalidateQueries({ queryKey: overviewKey });
+        },
+        onError: (error) => {
+          if (previous !== undefined) queryClient.setQueryData(overviewKey, previous);
+          toast(failureText(error).failure);
+        },
+      },
+    );
+  };
   const takes = (group: Group) =>
     dragged !== undefined && canDrop(dragged.folder?.id ?? null, group.folder?.id ?? null);
   const endDrag = () => {
     setDragged(undefined);
     setOver(undefined);
+  };
+  const endFolderDrag = () => {
+    setDraggedFolder(undefined);
+    setFolderOver(undefined);
   };
   const dropOn = (group: Group) => {
     const slide = dragged;
@@ -255,6 +344,7 @@ export function SlidesTab({
   if (dragged !== undefined && !groups.some((group) => group.folder === null)) {
     groups.push({
       folder: null,
+      startsCollapsed: false,
       label: t`Outside any folder`,
       sub: t`Drop here to take a slide out of its folder`,
       count: 0,
@@ -277,11 +367,11 @@ export function SlidesTab({
   const noSlides = !loading && slides.length === 0;
   const pickedSet = sets.find((set) => set.id === filters.resultSetId);
   const noMatch = !loading && !noSlides && filtering && groups.length === 0;
-  const isOpen = (group: Group, index: number) => {
+  const isOpen = (group: Group) => {
     if (filtering) return true;
     if (shut[groupKey(group)] === undefined) {
       if (folder !== undefined) return group.folder === null || group.folder.id === folder;
-      return index === 0 || group.folder === null;
+      return group.folder === null || !group.startsCollapsed;
     }
     return !shut[groupKey(group)];
   };
@@ -431,8 +521,10 @@ export function SlidesTab({
                 onClear={() => setFilters(noFilters)}
               />
             ) : null}
-            {(loading ? [] : groups).map((group, index) => {
-              const expanded = isOpen(group, index);
+            {(loading ? [] : groups).map((group) => {
+              const expanded = isOpen(group);
+              const folderIndex = group.folder === null ? -1 : folderIds.indexOf(group.folder.id);
+              const canDragFolder = owner && !filtering && group.folder !== null;
               return (
                 <Fragment key={groupKey(group)}>
                   <FolderDropRow
@@ -441,7 +533,23 @@ export function SlidesTab({
                     data-group={group.folder?.name ?? ""}
                     data-outside={group.folder === null ? "" : undefined}
                     data-drop={dragged === undefined ? undefined : takes(group) ? "ready" : "off"}
-                    className="cursor-pointer"
+                    folderId={canDragFolder ? group.folder?.id : undefined}
+                    onFolderDragStart={
+                      canDragFolder && group.folder !== null
+                        ? () => {
+                            const id = group.folder?.id;
+                            if (id !== undefined) setDraggedFolder(id);
+                          }
+                        : undefined
+                    }
+                    onFolderDragEnd={endFolderDrag}
+                    className={cn(
+                      "cursor-pointer",
+                      canDragFolder && "cursor-grab",
+                      draggedFolder !== undefined &&
+                        draggedFolder === group.folder?.id &&
+                        "opacity-50",
+                    )}
                     onClick={() => setShut({ ...shut, [groupKey(group)]: expanded })}
                     accepts={() => takes(group)}
                     onEnter={() => setOver(groupKey(group))}
@@ -449,6 +557,25 @@ export function SlidesTab({
                       setOver((current) => (current === groupKey(group) ? undefined : current))
                     }
                     onDropSlide={() => dropOn(group)}
+                    acceptsFolder={(fromId) =>
+                      canDragFolder && group.folder !== null && fromId !== group.folder.id
+                    }
+                    onFolderEnter={() => {
+                      if (group.folder !== null) setFolderOver(group.folder.id);
+                    }}
+                    onFolderLeave={() => {
+                      if (group.folder !== null) {
+                        setFolderOver((current) =>
+                          current === group.folder?.id ? undefined : current,
+                        );
+                      }
+                    }}
+                    onDropFolder={(fromId) => {
+                      endFolderDrag();
+                      if (group.folder !== null) {
+                        saveFolderOrder(moveFolderTo(folderIds, fromId, group.folder.id));
+                      }
+                    }}
                   >
                     <TableCell
                       colSpan={4}
@@ -460,7 +587,8 @@ export function SlidesTab({
                         dragged !== undefined &&
                           takes(group) &&
                           "outline-1 -outline-offset-1 outline-dashed outline-line-strong",
-                        over === groupKey(group) &&
+                        (over === groupKey(group) ||
+                          (group.folder !== null && folderOver === group.folder.id)) &&
                           "bg-surf-hl outline-2 outline-solid outline-accent",
                       )}
                     >
@@ -486,6 +614,11 @@ export function SlidesTab({
                           <span className="ml-auto flex items-center gap-1">
                             <FolderRowMenu
                               folderName={group.folder.name}
+                              canMoveUp={!filtering && folderIndex > 0}
+                              canMoveDown={
+                                !filtering && folderIndex >= 0 && folderIndex < folderIds.length - 1
+                              }
+                              startsCollapsed={group.startsCollapsed}
                               onUpload={() => {
                                 if (group.folder !== null) {
                                   void navigate({
@@ -496,6 +629,21 @@ export function SlidesTab({
                               }}
                               onEditSlides={() => {
                                 if (group.folder !== null) setEditing(group.folder);
+                              }}
+                              onMoveUp={() => {
+                                if (group.folder !== null) {
+                                  saveFolderOrder(stepFolderOrder(folderIds, group.folder.id, -1));
+                                }
+                              }}
+                              onMoveDown={() => {
+                                if (group.folder !== null) {
+                                  saveFolderOrder(stepFolderOrder(folderIds, group.folder.id, 1));
+                                }
+                              }}
+                              onStartsCollapsedChange={(collapsed) => {
+                                if (group.folder !== null) {
+                                  saveFolderStart(group.folder.id, collapsed);
+                                }
                               }}
                               onRename={() => {
                                 if (group.folder !== null) setRenaming(group.folder);
@@ -602,6 +750,13 @@ function FolderDropRow({
   onEnter,
   onLeave,
   onDropSlide,
+  folderId,
+  onFolderDragStart,
+  onFolderDragEnd,
+  acceptsFolder,
+  onFolderEnter,
+  onFolderLeave,
+  onDropFolder,
   focused,
   ...props
 }: ComponentProps<typeof TableRow> & {
@@ -610,9 +765,30 @@ function FolderDropRow({
   onEnter: () => void;
   onLeave: () => void;
   onDropSlide: () => void;
+  folderId: string | undefined;
+  onFolderDragStart: (() => void) | undefined;
+  onFolderDragEnd: () => void;
+  acceptsFolder: (fromId: string) => boolean;
+  onFolderEnter: () => void;
+  onFolderLeave: () => void;
+  onDropFolder: (fromId: string) => void;
 }) {
   const ref = useRef<HTMLTableRowElement>(null);
-  useSlideDropTarget(ref, { accepts, onEnter, onLeave, onDrop: onDropSlide });
+  useFolderDraggable(
+    ref,
+    folderId,
+    onFolderDragStart ? { onStart: onFolderDragStart, onEnd: onFolderDragEnd } : undefined,
+  );
+  useSlideDropTarget(ref, {
+    accepts,
+    onEnter,
+    onLeave,
+    onDrop: onDropSlide,
+    acceptsFolder,
+    onFolderEnter,
+    onFolderLeave,
+    onDropFolder,
+  });
   useEffect(() => {
     if (focused) ref.current?.scrollIntoView({ block: "start" });
   }, [focused]);

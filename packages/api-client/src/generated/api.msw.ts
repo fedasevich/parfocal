@@ -63,6 +63,8 @@ import type {
   FirstRead,
   FolderDeleted,
   FolderDetail,
+  FolderOrder,
+  FolderStartState,
   FolderSummary,
   FormVersion,
   GetResultsSchema200,
@@ -876,6 +878,7 @@ export const getGetProjectOverviewResponseMock = (
       id: faker.string.uuid(),
       name: faker.string.alpha({ length: { min: 10, max: 20 } }),
       slide_count: faker.number.int({ min: 0 }),
+      starts_collapsed: faker.datatype.boolean(),
     }),
   ),
   slide_files: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
@@ -4098,6 +4101,23 @@ export const getCreateFolderResponseMock = (
       stain: faker.string.alpha({ length: { min: 10, max: 20 } }),
     }),
   ),
+  ...overrideResponse,
+});
+
+export const getOrderFoldersResponseMock = (
+  overrideResponse: Partial<Extract<FolderOrder, object>> = {},
+): FolderOrder => ({
+  folder_ids: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => faker.string.uuid(),
+  ),
+  ...overrideResponse,
+});
+
+export const getSetFolderStartResponseMock = (
+  overrideResponse: Partial<Extract<FolderStartState, object>> = {},
+): FolderStartState => ({
+  id: faker.string.uuid(),
+  starts_collapsed: faker.datatype.boolean(),
   ...overrideResponse,
 });
 
@@ -20967,6 +20987,52 @@ export const getCreateFolderMockHandler = (
   );
 };
 
+export const getOrderFoldersMockHandler = (
+  overrideResponse?:
+    | FolderOrder
+    | ((info: Parameters<Parameters<typeof http.put>[1]>[0]) => Promise<FolderOrder> | FolderOrder),
+  options?: RequestHandlerOptions,
+) => {
+  return http.put(
+    "*/api/projects/:projectId/folders/order",
+    async (info: Parameters<Parameters<typeof http.put>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getOrderFoldersResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getSetFolderStartMockHandler = (
+  overrideResponse?:
+    | FolderStartState
+    | ((
+        info: Parameters<Parameters<typeof http.put>[1]>[0],
+      ) => Promise<FolderStartState> | FolderStartState),
+  options?: RequestHandlerOptions,
+) => {
+  return http.put(
+    "*/api/projects/:projectId/folders/:folderId/start",
+    async (info: Parameters<Parameters<typeof http.put>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getSetFolderStartResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
 export const getChangeSlideDetailsMockHandler = (
   overrideResponse?:
     | SlideDetail
@@ -28916,6 +28982,8 @@ export const getParfocalAPIMock = () => [
   getDeleteFolderMockHandler(),
   getListFoldersMockHandler(),
   getCreateFolderMockHandler(),
+  getOrderFoldersMockHandler(),
+  getSetFolderStartMockHandler(),
   getChangeSlideDetailsMockHandler(),
   getReorderFolderSlidesMockHandler(),
   getMoveSlideMockHandler(),

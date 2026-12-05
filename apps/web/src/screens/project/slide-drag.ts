@@ -7,9 +7,14 @@ import { type RefObject, useEffect, useRef } from "react";
 import { slideDragType } from "./slide-move-model.ts";
 
 type SlideDragData = { type: typeof slideDragType; slideId: string };
+const folderDragType = "parfocal-folder";
+type FolderDragData = { type: typeof folderDragType; folderId: string };
 
 const isSlideDrag = (data: Record<string | symbol, unknown>): data is SlideDragData =>
   data.type === slideDragType && typeof data.slideId === "string";
+
+const isFolderDrag = (data: Record<string | symbol, unknown>): data is FolderDragData =>
+  data.type === folderDragType && typeof data.folderId === "string";
 
 const previewTableClass =
   "border-separate border-spacing-0 overflow-hidden rounded-ctl border border-line-strong bg-surf-panel text-body text-fg shadow-lg";
@@ -69,9 +74,46 @@ export function useSlideDraggable(
   }, [ref, enabled, latest]);
 }
 
+export function useFolderDraggable(
+  ref: RefObject<HTMLElement | null>,
+  folderId: string | undefined,
+  handlers: { onStart: () => void; onEnd: () => void } | undefined,
+) {
+  const latest = useLatest({ folderId, handlers });
+  const enabled = folderId !== undefined && handlers !== undefined;
+  useEffect(() => {
+    const element = ref.current;
+    if (element === null || !enabled) return;
+    return draggable({
+      element,
+      getInitialData: () => ({ type: folderDragType, folderId: latest.current.folderId ?? "" }),
+      onGenerateDragPreview: ({ nativeSetDragImage, location }) => {
+        const box = element.getBoundingClientRect();
+        const { clientX, clientY } = location.current.input;
+        setCustomNativeDragPreview({
+          nativeSetDragImage,
+          getOffset: () => ({ x: clientX - box.left, y: clientY - box.top }),
+          render: ({ container }) => renderSlideDragPreview(container, element),
+        });
+      },
+      onDragStart: () => latest.current.handlers?.onStart(),
+      onDrop: () => latest.current.handlers?.onEnd(),
+    });
+  }, [ref, enabled, latest]);
+}
+
 export function useSlideDropTarget(
   ref: RefObject<HTMLElement | null>,
-  target: { accepts: () => boolean; onEnter: () => void; onLeave: () => void; onDrop: () => void },
+  target: {
+    accepts: () => boolean;
+    onEnter: () => void;
+    onLeave: () => void;
+    onDrop: () => void;
+    acceptsFolder?: (folderId: string) => boolean;
+    onFolderEnter?: () => void;
+    onFolderLeave?: () => void;
+    onDropFolder?: (folderId: string) => void;
+  },
 ) {
   const latest = useLatest(target);
   useEffect(() => {
@@ -79,11 +121,23 @@ export function useSlideDropTarget(
     if (element === null) return;
     return dropTargetForElements({
       element,
-      canDrop: ({ source }) => isSlideDrag(source.data) && latest.current.accepts(),
+      canDrop: ({ source }) =>
+        (isSlideDrag(source.data) && latest.current.accepts()) ||
+        (isFolderDrag(source.data) &&
+          (latest.current.acceptsFolder?.(source.data.folderId) ?? false)),
       getDropEffect: () => "move",
-      onDragEnter: () => latest.current.onEnter(),
-      onDragLeave: () => latest.current.onLeave(),
-      onDrop: () => latest.current.onDrop(),
+      onDragEnter: ({ source }) => {
+        if (isSlideDrag(source.data)) latest.current.onEnter();
+        else if (isFolderDrag(source.data)) latest.current.onFolderEnter?.();
+      },
+      onDragLeave: ({ source }) => {
+        if (isSlideDrag(source.data)) latest.current.onLeave();
+        else if (isFolderDrag(source.data)) latest.current.onFolderLeave?.();
+      },
+      onDrop: ({ source }) => {
+        if (isSlideDrag(source.data)) latest.current.onDrop();
+        else if (isFolderDrag(source.data)) latest.current.onDropFolder?.(source.data.folderId);
+      },
     });
   }, [ref, latest]);
 }

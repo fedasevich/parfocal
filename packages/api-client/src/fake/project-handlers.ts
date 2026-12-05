@@ -34,7 +34,12 @@ import { annotateBlindFirst } from "./annotate-task-listing.ts";
 import { countsAsChangesFor, decisionSettingsFor } from "./decision-settings.ts";
 import { withoutDeleted } from "./deleted-result-sets.ts";
 import { taskDisplayFor } from "./display-settings.ts";
-import { editedSlideStain, isFolderDeleted } from "./folder-handlers.ts";
+import {
+  editedSlideStain,
+  folderStartsCollapsed,
+  isFolderDeleted,
+  orderProjectFolders,
+} from "./folder-handlers.ts";
 import { hidesRt17Sets, rt17SetId } from "./review-decisions.ts";
 import {
   folders,
@@ -131,18 +136,22 @@ export const toProjectOverview = (idOrCode: string): ProjectOverview => {
     reviewed_slides: Math.round((project.counts.reviewedPercent / 100) * project.counts.slides),
     needs_review: seed.needsReview,
     no_results: seed.noResults,
-    folder_groups: folders
-      .filter((item) => item.project === project.code && !isFolderDeleted(item.id))
-      .map((item) => ({
-        id: item.id,
-        name: item.label,
-        slide_count: Math.max(
-          caseSlideCounts[item.label] ?? 0,
-          slides.filter(
-            (slide) => slide.project === project.code && slide.folderName === item.label,
-          ).length,
-        ),
-      })),
+    folder_groups: orderProjectFolders(
+      project.id,
+      folders
+        .filter((item) => item.project === project.code && !isFolderDeleted(item.id))
+        .map((item) => ({
+          id: item.id,
+          name: item.label,
+          slide_count: Math.max(
+            caseSlideCounts[item.label] ?? 0,
+            slides.filter(
+              (slide) => slide.project === project.code && slide.folderName === item.label,
+            ).length,
+          ),
+          starts_collapsed: folderStartsCollapsed(item.id),
+        })),
+    ),
     slide_files: slides
       .filter((slide) => slide.project === project.code)
       .map((slide) => ({

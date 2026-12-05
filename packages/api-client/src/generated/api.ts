@@ -3108,6 +3108,7 @@ export interface FolderGroup {
   name: string;
   /** @minimum 0 */
   slide_count: number;
+  starts_collapsed: boolean;
 }
 
 /**
@@ -3115,6 +3116,10 @@ export interface FolderGroup {
  * @maxLength 100
  */
 export type FolderName = string;
+
+export interface FolderOrder {
+  folder_ids: string[];
+}
 
 export interface FolderRename {
   /**
@@ -3130,6 +3135,15 @@ export const FolderRule = {
   folder: "folder",
   picked: "picked",
 } as const;
+
+export interface FolderStart {
+  starts_collapsed: boolean;
+}
+
+export interface FolderStartState {
+  id: string;
+  starts_collapsed: boolean;
+}
 
 export interface FolderSummary {
   id: string;
@@ -26486,6 +26500,341 @@ export const useCreateFolder = <TError = Problem, TContext = unknown>(
   TContext
 > => {
   return useMutation(getCreateFolderMutationOptions(options), queryClient);
+};
+
+export type orderFoldersResponse200 = {
+  data: FolderOrder;
+  status: 200;
+};
+
+export type orderFoldersResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type orderFoldersResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type orderFoldersResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type orderFoldersResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type orderFoldersResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type orderFoldersResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type orderFoldersResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type orderFoldersResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type orderFoldersResponseSuccess = orderFoldersResponse200 & {
+  headers: Headers;
+};
+export type orderFoldersResponseError = (
+  | orderFoldersResponse400
+  | orderFoldersResponse401
+  | orderFoldersResponse403
+  | orderFoldersResponse404
+  | orderFoldersResponse409
+  | orderFoldersResponse422
+  | orderFoldersResponse429
+  | orderFoldersResponse500
+) & {
+  headers: Headers;
+};
+
+export type orderFoldersResponse = orderFoldersResponseSuccess | orderFoldersResponseError;
+
+export const getOrderFoldersUrl = (projectId: string) => {
+  return `/api/projects/${projectId}/folders/order`;
+};
+
+/**
+ * @summary Order Folders
+ */
+export const orderFolders = async (
+  projectId: string,
+  folderOrder: FolderOrder,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<orderFoldersResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return apiFetch<orderFoldersResponse>(getOrderFoldersUrl(projectId), {
+    ...options,
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    body: JSON.stringify(folderOrder),
+  });
+};
+
+export const getOrderFoldersMutationKey = () => ["orderFolders"] as const;
+
+export const getOrderFoldersMutationOptions = <TError = Problem, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof orderFolders>>,
+    TError,
+    OrderFoldersMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof orderFolders>>,
+  TError,
+  OrderFoldersMutationVariables,
+  TContext
+> => {
+  const mutationKey = getOrderFoldersMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof orderFolders>>,
+    OrderFoldersMutationVariables
+  > = (props) => {
+    const { projectId, data } = props ?? {};
+
+    return orderFolders(projectId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type OrderFoldersMutationResult = NonNullable<Awaited<ReturnType<typeof orderFolders>>>;
+export type OrderFoldersMutationBody = FolderOrder;
+export type OrderFoldersMutationError = Problem;
+export type OrderFoldersMutationVariables = { projectId: string; data: FolderOrder };
+
+/**
+ * @summary Order Folders
+ */
+export const useOrderFolders = <TError = Problem, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof orderFolders>>,
+      TError,
+      OrderFoldersMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof orderFolders>>,
+  TError,
+  OrderFoldersMutationVariables,
+  TContext
+> => {
+  return useMutation(getOrderFoldersMutationOptions(options), queryClient);
+};
+
+export type setFolderStartResponse200 = {
+  data: FolderStartState;
+  status: 200;
+};
+
+export type setFolderStartResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type setFolderStartResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type setFolderStartResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type setFolderStartResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type setFolderStartResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type setFolderStartResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type setFolderStartResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type setFolderStartResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type setFolderStartResponseSuccess = setFolderStartResponse200 & {
+  headers: Headers;
+};
+export type setFolderStartResponseError = (
+  | setFolderStartResponse400
+  | setFolderStartResponse401
+  | setFolderStartResponse403
+  | setFolderStartResponse404
+  | setFolderStartResponse409
+  | setFolderStartResponse422
+  | setFolderStartResponse429
+  | setFolderStartResponse500
+) & {
+  headers: Headers;
+};
+
+export type setFolderStartResponse = setFolderStartResponseSuccess | setFolderStartResponseError;
+
+export const getSetFolderStartUrl = (projectId: string, folderId: string) => {
+  return `/api/projects/${projectId}/folders/${folderId}/start`;
+};
+
+/**
+ * @summary Set Folder Start
+ */
+export const setFolderStart = async (
+  projectId: string,
+  folderId: string,
+  folderStart: FolderStart,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<setFolderStartResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return apiFetch<setFolderStartResponse>(getSetFolderStartUrl(projectId, folderId), {
+    ...options,
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    body: JSON.stringify(folderStart),
+  });
+};
+
+export const getSetFolderStartMutationKey = () => ["setFolderStart"] as const;
+
+export const getSetFolderStartMutationOptions = <TError = Problem, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof setFolderStart>>,
+    TError,
+    SetFolderStartMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof setFolderStart>>,
+  TError,
+  SetFolderStartMutationVariables,
+  TContext
+> => {
+  const mutationKey = getSetFolderStartMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof setFolderStart>>,
+    SetFolderStartMutationVariables
+  > = (props) => {
+    const { projectId, folderId, data } = props ?? {};
+
+    return setFolderStart(projectId, folderId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SetFolderStartMutationResult = NonNullable<Awaited<ReturnType<typeof setFolderStart>>>;
+export type SetFolderStartMutationBody = FolderStart;
+export type SetFolderStartMutationError = Problem;
+export type SetFolderStartMutationVariables = {
+  projectId: string;
+  folderId: string;
+  data: FolderStart;
+};
+
+/**
+ * @summary Set Folder Start
+ */
+export const useSetFolderStart = <TError = Problem, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof setFolderStart>>,
+      TError,
+      SetFolderStartMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof setFolderStart>>,
+  TError,
+  SetFolderStartMutationVariables,
+  TContext
+> => {
+  return useMutation(getSetFolderStartMutationOptions(options), queryClient);
 };
 
 export type changeSlideDetailsResponse200 = {

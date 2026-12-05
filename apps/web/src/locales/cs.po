@@ -10821,6 +10821,7 @@ msgid "Move both together"
 msgstr ""
 
 #: ../../packages/ui/src/components/report-editor-pages.tsx
+#: src/screens/project/folder-row-menu.tsx
 msgid "Move down"
 msgstr ""
 
@@ -10858,6 +10859,7 @@ msgid "Move to"
 msgstr ""
 
 #: ../../packages/ui/src/components/report-editor-pages.tsx
+#: src/screens/project/folder-row-menu.tsx
 msgid "Move up"
 msgstr ""
 
@@ -17148,6 +17150,10 @@ msgstr ""
 msgid "Start a thread on the slide and mention a colleague with @. They are told, and the thread stays where the question arose."
 msgstr ""
 
+#: src/screens/project/folder-row-menu.tsx
+msgid "Start collapsed"
+msgstr ""
+
 #: src/screens/my-work/to-review-tab.tsx
 msgid "Start deciding"
 msgstr ""
@@ -18258,6 +18264,14 @@ msgstr ""
 
 #: src/routes/prototype.tsx
 msgid "the first object"
+msgstr ""
+
+#: src/screens/project/slides-tab.tsx
+msgid "The folder setting was not saved. Try again."
+msgstr ""
+
+#: src/screens/project/slides-tab.tsx
+msgid "The folders changed. Reload the page and drag again."
 msgstr ""
 
 #: src/screens/new-task/send-step.tsx

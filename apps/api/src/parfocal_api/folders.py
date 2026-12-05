@@ -247,7 +247,9 @@ async def list_folders(
         folders.c.project_id == project_id,
         or_(readable(principal, folders.c.project_id), with_task_slides),
     )
-    rows = await connection.execute(statement.order_by(folders.c.created_at))
+    rows = await connection.execute(
+        statement.order_by(folders.c.position, folders.c.name_lower, folders.c.id)
+    )
     return [
         FolderSummary(
             id=row.id, project_id=row.project_id, name=row.name, created_at=row.created_at

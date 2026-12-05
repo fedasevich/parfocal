@@ -6,11 +6,13 @@ from db_support import OWNER_URL, ApiAs, alembic_config, with_database
 from test_folder_changes import add_folder, make_lab
 from workspace_support import owner
 
+from parfocal_api.principals import MemberPrincipal
+
 pytestmark = pytest.mark.db
 
 
-def groups(api: ApiAs, lab_owner: object, project: uuid.UUID) -> list[dict[str, object]]:
-    response = api(lab_owner).get(f"/api/projects/{project}/overview")  # type: ignore[arg-type]
+def groups(api: ApiAs, lab_owner: MemberPrincipal, project: uuid.UUID) -> list[dict[str, object]]:
+    response = api(lab_owner).get(f"/api/projects/{project}/overview")
     assert response.status_code == 200, response.text
     return response.json()["folder_groups"]
 

@@ -26,9 +26,12 @@ test("a loose slide is filed, a filed slide is moved with a reason, and a signed
   await expect(dialog).toHaveCount(0);
   expect(moves).toHaveLength(1);
   expect(moves[0]).toMatchObject({ reason });
-  await expect(page.getByTestId("slide-row").filter({ hasText: "tumor_031" })).toHaveCount(0);
-  await page.getByRole("button", { name: /Folder S26-04769/ }).click();
-  const filed = page.getByTestId("slide-row").filter({ hasText: "tumor_031" });
+  await expect(
+    page.locator('[data-testid="slide-row"][data-filed="false"]').filter({ hasText: "tumor_031" }),
+  ).toHaveCount(0);
+  const filed = page
+    .locator('[data-testid="slide-row"][data-filed="true"]')
+    .filter({ hasText: "tumor_031" });
   await expect(filed).toBeVisible();
 
   await chooseFromSlideMenu(filed, "Move to another folder");

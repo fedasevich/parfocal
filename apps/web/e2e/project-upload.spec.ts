@@ -65,8 +65,10 @@ test("the slides tab folds a folder open and shows a slide's result sets", async
   await expect(page).toHaveURL(/sets=/);
   await expect(page.getByTestId("result-sets")).toContainText("PathoSAM + HoVer-NeXt");
   const caseRow = page.getByRole("row", { name: /Folder S26-04769/ });
-  const toggle = caseRow.getByRole("button", { expanded: false });
+  const toggle = caseRow.getByRole("button", { expanded: true });
   await expect(toggle).toBeVisible();
+  await caseRow.click();
+  await expect(caseRow.getByRole("button", { expanded: false })).toBeVisible();
   await caseRow.click();
   await expect(caseRow.getByRole("button", { expanded: true })).toBeVisible();
 });
