@@ -231,3 +231,80 @@ test("the old Done tab and done scene land on My work", async ({ page }) => {
   await page.goto("/team?scene=done");
   await expect(page).toHaveURL(/\/my-work$/);
 });
+
+for (const width of [1280, 1024]) {
+  for (const theme of ["light", "dark"] as const) {
+    test(`task rows under a person line up and stand apart at ${width} px in ${theme}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.emulateMedia({ colorScheme: theme });
+      await page.goto("/team?scene=overdue");
+      await openAll(page);
+      const rows = page.locator('[data-slot="person-task-line"]');
+      await expect(rows.first()).toBeVisible();
+      await expect(rows.first().getByTestId("task-viewer-links").first()).toBeVisible();
+      const measured = await rows.evaluateAll((items) =>
+        items.map((item) => {
+          const cells = [...(item.firstElementChild?.children ?? [])];
+          const box = item.getBoundingClientRect();
+          const style = getComputedStyle(item);
+          const link = item.querySelector('[data-testid="task-viewer-links"] a');
+          const linkStyle = link ? getComputedStyle(link) : null;
+          const overlaps = cells.some((cell, index) =>
+            cells.slice(index + 1).some((other) => {
+              const a = cell.getBoundingClientRect();
+              const b = other.getBoundingClientRect();
+              return (
+                a.left < b.right - 1 &&
+                b.left < a.right - 1 &&
+                a.top < b.bottom - 1 &&
+                b.top < a.bottom - 1
+              );
+            }),
+          );
+          const grids = [
+            item.firstElementChild,
+            item.closest('[data-slot="person-block"]')?.firstElementChild,
+          ];
+          const spills = grids.some((grid) =>
+            [...(grid?.children ?? [])].some((cell) => {
+              const limit = cell.getBoundingClientRect().right + 1;
+              return [...cell.querySelectorAll("*")].some(
+                (node) => node.getBoundingClientRect().right > limit,
+              );
+            }),
+          );
+          return {
+            title: cells[0]?.getBoundingClientRect().width,
+            spills,
+            due: cells[1]?.getBoundingClientRect().left,
+            progress: cells[2]?.getBoundingClientRect().left,
+            status: cells[3]?.getBoundingClientRect().left,
+            right: Math.round(box.right),
+            edge:
+              parseFloat(style.borderTopWidth) > 0 && style.borderTopColor !== "rgba(0, 0, 0, 0)",
+            linkEdge: linkStyle
+              ? parseFloat(linkStyle.borderTopWidth) > 0 &&
+                linkStyle.borderTopColor !== "rgba(0, 0, 0, 0)"
+              : true,
+            overlaps,
+            wide: document.documentElement.scrollWidth > window.innerWidth,
+          };
+        }),
+      );
+      expect(measured.length).toBeGreaterThan(2);
+      for (const m of measured) {
+        expect(m.edge).toBe(true);
+        expect(m.linkEdge).toBe(true);
+        expect(m.overlaps).toBe(false);
+        expect(m.spills).toBe(false);
+        expect(m.title).toBeGreaterThan(150);
+        expect(m.wide).toBe(false);
+        expect(m.due).toBe(measured[0]?.due);
+        expect(m.progress).toBe(measured[0]?.progress);
+        expect(m.status).toBe(measured[0]?.status);
+      }
+    });
+  }
+}

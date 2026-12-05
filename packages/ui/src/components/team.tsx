@@ -140,14 +140,21 @@ function DueText({
   due,
   dueIn,
   overdue,
+  className,
 }: {
   due: string | undefined;
   dueIn: string | undefined;
   overdue: boolean;
+  className?: string;
 }) {
   if (due === undefined) {
     return (
-      <span className="inline-flex items-center gap-1.5 text-body-sm whitespace-nowrap text-fg-dim">
+      <span
+        className={cn(
+          "inline-flex items-center gap-1.5 text-body-sm whitespace-nowrap text-fg-dim",
+          className,
+        )}
+      >
         <Icon name="calendar" />
         <Trans>No due date</Trans>
       </span>
@@ -158,11 +165,14 @@ function DueText({
       className={cn(
         "inline-flex items-center gap-1.5 text-body-sm whitespace-nowrap",
         overdue ? "font-semibold text-bad" : "text-fg-dim",
+        className,
       )}
     >
-      <Icon name={overdue ? "warn" : "calendar"} />
-      <Trans>Due {due}</Trans>
-      {dueIn ? ` · ${dueIn}` : null}
+      <Icon name={overdue ? "warn" : "calendar"} className="shrink-0" />
+      <span>
+        <Trans>Due {due}</Trans>
+        {dueIn ? ` · ${dueIn}` : null}
+      </span>
     </span>
   );
 }
@@ -253,13 +263,13 @@ function PersonBlock({
       data-status={status}
       data-highlight={highlight || undefined}
       className={cn(
-        "grid min-w-0 content-start gap-2.5 rounded-zone border border-surf-edge bg-surf-section p-(--pad-zone)",
+        "@container grid min-w-0 content-start gap-2.5 rounded-zone border border-surf-edge bg-surf-section p-(--pad-zone)",
         highlight && "border-[color-mix(in_srgb,var(--accent)_45%,transparent)] bg-surf-hl",
         className,
       )}
       {...props}
     >
-      <div className="grid min-h-[calc(24px+2*var(--density-cell-y))] grid-cols-[minmax(0,210px)_140px_max-content_minmax(0,1fr)_auto] items-center gap-4 text-body-sm">
+      <div className="grid min-h-[calc(24px+2*var(--density-cell-y))] grid-cols-[minmax(0,1fr)_minmax(3rem,7rem)_max-content_max-content_auto] items-center gap-3 @min-[52rem]:grid-cols-[minmax(0,210px)_140px_max-content_minmax(0,1fr)_auto] @min-[52rem]:gap-4 text-body-sm">
         <Person person={person} you={you} />
         <ProgressBar
           value={of === 0 ? 0 : (done / of) * 100}
@@ -273,7 +283,7 @@ function PersonBlock({
         </span>
         <span className="flex min-w-0 items-center gap-2.5 text-fg-dim">
           <StatusTag tone={statusTones[status]}>{statusWords[status]}</StatusTag>
-          <span className="min-w-0 truncate">{detail}</span>
+          <span className="hidden min-w-0 truncate @min-[52rem]:inline">{detail}</span>
         </span>
         <span className="flex items-center justify-end gap-1.5">
           {onNudge ? (
@@ -300,7 +310,7 @@ function PersonBlock({
         </span>
       </div>
       {expanded ? (
-        <div className="grid gap-1 border-t border-surf-edge pt-2.5">{children}</div>
+        <div className="grid gap-2 border-t border-surf-edge pt-2.5">{children}</div>
       ) : null}
     </section>
   );
@@ -354,31 +364,36 @@ function PersonTaskLine({
       data-status={status}
       data-highlight={highlight || undefined}
       className={cn(
-        "grid gap-1.5 rounded-lg px-2.5 py-2 text-body-sm",
-        highlight && "shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--accent)_45%,transparent)]",
+        "@container grid gap-1.5 rounded-lg border border-line-strong bg-surf-panel px-3 py-2.5 text-body-sm",
+        highlight && "border-[color-mix(in_srgb,var(--accent)_55%,transparent)] bg-surf-hl",
         className,
       )}
       {...props}
     >
-      <div className="grid grid-cols-[minmax(0,1fr)_max-content_max-content_minmax(0,14rem)_auto] items-center gap-4">
-        <span className="min-w-0">
+      <div className="grid grid-cols-[10.5rem_4.5rem_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 @min-[52rem]:grid-cols-[minmax(0,1fr)_10.5rem_4.5rem_minmax(0,13rem)_10.5rem]">
+        <span className="col-span-full min-w-0 @min-[52rem]:col-span-1">
           <b className="text-body font-semibold">
             <span className="font-mono tabular-nums">{code}</span> · {title}
           </b>
-          <small className="mt-0.5 flex flex-wrap items-center gap-x-3 text-body-sm text-fg-dim">
+          <small className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-body-sm text-fg-dim">
             <span>{project}</span>
             {links}
           </small>
         </span>
-        <DueText due={due} dueIn={dueIn} overdue={overdue} />
-        <span className="min-w-16 font-mono whitespace-nowrap text-fg tabular-nums">
+        <DueText
+          due={due}
+          dueIn={dueIn}
+          overdue={overdue}
+          className="items-start whitespace-normal"
+        />
+        <span className="font-mono whitespace-nowrap text-fg tabular-nums">
           <Trans>
             {done} of {of}
           </Trans>
         </span>
-        <span className="flex min-w-0 items-center gap-2.5 text-fg-dim">
+        <span className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 text-fg-dim">
           <StatusTag tone={statusTones[status]}>{statusWords[status]}</StatusTag>
-          <span className="min-w-0 truncate">
+          <span className="min-w-0">
             {last}
             {nudged ? t` · nudged just now` : ""}
           </span>

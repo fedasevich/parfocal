@@ -52,3 +52,26 @@ export const Closed: Story = {
 export const Open: Story = {
   render: () => <Example open />,
 };
+
+const resultSets = [
+  { label: "Any result set", value: "any" },
+  { label: "Tumour MONAI tumour detection 0.6.4, ONNX", value: "monai" },
+  { label: "Cell InstanSeg v0.1.1, HoVer-NeXt PanNuke typer", value: "instanseg" },
+];
+
+export const LongNames: Story = {
+  render: () => (
+    <Select items={resultSets} defaultValue="any" defaultOpen>
+      <SelectTrigger className="w-40" aria-label="Result set">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent align="start" alignItemWithTrigger={false}>
+        {resultSets.map((item) => (
+          <SelectItem key={item.value} value={item.value}>
+            {item.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  ),
+};
