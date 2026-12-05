@@ -94,6 +94,7 @@ export function FolderRowMenu({
         </DropdownMenuItem>
         <DropdownMenuCheckboxItem
           checked={startsCollapsed}
+          inset
           closeOnClick
           onClick={(event) => event.stopPropagation()}
           onCheckedChange={(checked) => onStartsCollapsedChange(Boolean(checked))}
