@@ -2,6 +2,63 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.111.0 (2026-12-05)
+
+### Features
+
+- PROTO-261: Move row actions into three-dot menus and mark Outside any folder
+- PROTO-262: Drag folders into order and set folders to start collapsed
+- PROTO-263: Pick the project color in Settings
+- PROTO-264: Replace native select elements with Select and forbid them in oxlint
+- PROTO-267: Deduplicate result set filter names on the Slides tab
+- PROTO-265: Separate the Team page task rows and make their links visible
+
+### Fixes
+
+- PROTO-266: A row of choices is only as wide as its choices
+- PROTO-262: Line up Start collapsed with the other menu rows
+
+### Refactoring
+
+- ADAPT-034: Remove the label and macro extraction nothing calls
+
+### Docs
+
+- PROTO-225: Log the live run numbers and tick the task
+- ADAPT-034: Log the v0.110.0 deploy and the owner's coming list
+- PROTO-261: Write down the owner's four points about the folder table
+- PROTO-261: Add the sidebar's New project entry
+- ADAPT-035: Describe a research tool with folders and no patient data
+- PROTO-263: Write down the project color picker
+- PROTO-264: Write down the dropdown arrow fix
+- PROTO-265: Write down the Team page rows
+- PROTO-266: Write down the row of choices that is too wide
+- PROTO-267: Write down the crammed dropdown lists
+- PROTO-261: Log that the UI requests wait for the removal of cases
+- ADAPT-035: Log after merge
+- ADAPT-034: Log the two CI failures
+- ADAPT-034: Tick the last task of the cases removal
+- ADAPT-034: Log the reset of the live app
+- PROTO-261: Log after merge
+- PROTO-262: Tick the owner's folder and dropdown requests
+
+### Tests
+
+- ADAPT-034: Sign in to a project link that names its tab
+- ADAPT-034: Approve UI kit baselines captured on CI
+- ADAPT-034: Give the security alert test its own database and copy a processed slide
+- ADAPT-034: Wait longer for the adjudications on a cold page
+- PROTO-267: Approve UI kit baselines captured on CI
+
+### Other
+
+- PROTO-262: Update data map and permission guard list for folder order
+
+### wip
+
+- PROTO-262: Folder order and starting collapsed, API half done
+- PROTO-267: Dropdown lists get padding and grow to their longest row, test not run
+
 ## v0.110.0 (2026-12-04)
 
 ### Features
