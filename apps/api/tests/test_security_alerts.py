@@ -1,9 +1,9 @@
 import asyncio
 import uuid
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Iterator
 
 import pytest
-from db_support import APP_URL, ApiAs, with_database
+from db_support import APP_URL, ApiAs, migrated_database, with_database
 from sqlalchemy import delete
 from workspace_support import (
     give_security_contact,
@@ -27,6 +27,12 @@ from parfocal_common.clients import MemoryEmailSender
 from parfocal_common.db import async_database_url, create_engine, tenant_transaction
 
 PAGES = "pages@example.test"
+
+
+@pytest.fixture(scope="module")
+def database() -> Iterator[str]:
+    with migrated_database() as name:
+        yield name
 
 
 def test_every_audit_target_is_checked_or_exempt_with_a_reason() -> None:

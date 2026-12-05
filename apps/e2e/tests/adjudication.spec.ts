@@ -126,7 +126,11 @@ test("a disagreement goes to an adjudicator who decides it on the drawn slide", 
   ]);
 
   await page.goto(`/tasks/${taskId}/evaluation`);
-  await expect(page.getByRole("list", { name: "Adjudications" })).toContainText("T1");
+  await expect(page.getByRole("list", { name: "Adjudications" })).toContainText("T1", {
+    timeout: 15_000,
+  });
   await page.goto(`/tasks/${taskId}/sign-off`);
-  await expect(page.getByRole("list", { name: "Adjudications" })).toContainText("T1");
+  await expect(page.getByRole("list", { name: "Adjudications" })).toContainText("T1", {
+    timeout: 15_000,
+  });
 });

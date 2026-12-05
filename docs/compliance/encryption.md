@@ -20,7 +20,7 @@ Dev, test and preview keep plain HTTP to local MinIO and Postgres, because both 
 | --- | --- | --- |
 | R2 buckets `parfocal-dev`, `parfocal-prod` | Slides, derived tiles, uploads | AES-256-GCM on every object and its metadata, always on, keys held by Cloudflare ([R2 data security](https://developers.cloudflare.com/r2/reference/data-security/)) |
 | R2 bucket `parfocal-tfstate` | OpenTofu state | R2 encryption as above, plus client-side state and plan encryption that every root must enforce (`static.rego`) |
-| Neon Postgres, including its point-in-time history and branches used by the restore check | Tenants, annotations, decisions, audit log | XTS-AES-256 on the NVMe volumes ([Neon security overview](https://neon.com/docs/security/security-overview)). Patient identifiers are also sealed per tenant key by SEC-004 (field encryption) |
+| Neon Postgres, including its point-in-time history and branches used by the restore check | Tenants, annotations, decisions, audit log | XTS-AES-256 on the NVMe volumes ([Neon security overview](https://neon.com/docs/security/security-overview)). Secrets the app stores are also sealed per tenant key by SEC-004 (field encryption) |
 | Durable Objects for realtime rooms | Room presence only | AES-256 with LUKS ([Durable Objects data security](https://developers.cloudflare.com/durable-objects/reference/data-security/)) |
 | Modal containers | Ingest work files while a job runs | No Modal volume is used, files live only in the container's temporary disk. TODO: cite Modal's statement on disk encryption |
 

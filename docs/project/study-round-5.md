@@ -331,3 +331,18 @@ Round 4 and round 1 numbers are quoted from the round 4 deck, "Viewer Usability 
 - Raw traces and answers are kept until the thesis is defended and backed up to R2 meanwhile, then the traces are deleted and only the anonymous tables and notes stay (decision 180, option A with a backup, built by EXP-022, study recordings are backed up to R2 and deleted after the defence).
 - TODO: the session length, from the pilot.
 - The server marks dry runs. The console's Dry run tick sets `dry_run` on a session, the results page leaves those out, and the EXP-018 dry run sessions were marked so on 2026-11-24.
+
+## What changed for the thesis text (THESIS-047)
+
+THESIS-047 (the text follows folders and no clinical mode) lives in the private thesis repository. This is the list it works from, taken from [ADR 0450](../adr/0450-cases-become-plain-folders-and-everything-clinical-is-removed.md) (cases become plain folders and everything clinical is removed) and the code on 2026-12-04.
+
+- The data model is project, optional folder, slide, result set. A folder has only a name, is one level deep and is unique by name in its project. A slide may sit directly in a project. Any figure or table that shows a case with a patient, specimens, blocks, a requester or a clinical note changes to a folder with a name. The two figures that show cases are the ones to redraw.
+- The two privacy modes are gone. Every project behaves as a de-identified one: neutral slide names, no stored label or macro image, identifying text and barcodes blanked in the ranges the viewer reads, and a person outside a project gets not found. The thesis must not say a clinical mode, emergency access or a privacy mode exists.
+- The app has no field for patient data. A researcher could still upload a file whose name or metadata holds some, so the text says the app lowers that risk and does not remove it.
+- Removed with nothing in their place: patients, the patient export and erasure, the clinical report with sign-out, co-sign and the Can sign out right, the report template of a project, emergency access, label and macro images with the `see-labels` permission, the case CSV import and the manifest mode of the bulk import. Review task sign-off and the evaluation report stay.
+- Uploads sort by one rule. The nearest folder below the dropped root names the folder, and other files land in the project. The rules that read a case number from a name are gone. Owners rename and delete folders, and deleting one moves its slides and running uploads into the project.
+- Object paths keep four segments, `project/folder/slide/object`, with `~` for a slide outside a folder, so the export format and its version do not change.
+- The API and the app use `folder_id` and `/projects/$projectId/folders/...`. The permission and service scope `create-cases` is `edit-projects`. Old audit rows keep their action names.
+- The study keeps round 4's task names `open-case` and `patient-details` as history. Round 5 has no task for patient details and asks for a slide in a project or folder, as the table above says.
+- The compliance documents now describe a research tool with no patient fields: the DPIA, the records of processing, the DPA template, the control matrix, the incident runbook, the tabletop exercise, the cookie and storage list, the subprocessor list and the threat model. The HIPAA map stays as a map only, and the HIPAA pack task is on hold.
+- A chapter that cites the clinical report per case (ADR 0134, clinical report per case with sign-out and co-sign) or labels shown to whole-project readers (ADR 0124, labels and macros only for whole-project readers in clinical projects) cites a superseded decision.

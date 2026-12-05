@@ -37,8 +37,8 @@ Task format:
 2. Tests at the right level are added and green. That means unit tests for logic, API tests for endpoints, component tests for UI, E2E tests for user flows, golden-image tests for rendering and perf/memory budget tests for the viewer hot path (CPU-side in CI, GPU-side as manual result files, [ADR 0011](adr/0011-hosted-ci-only.md)). The "Done when" line names which ones. A UI task that adds a screen adds at least one `@real` spec for it, which runs on the fake until its area switches to the real API ([ADR 0295](adr/0295-ui-first-on-fakes-then-switch-each-area-to-the-real-api.md), UI first on fakes, then each area switches).
 3. User-facing UI passes axe accessibility checks and has keyboard paths. New strings go through the i18n layer.
 4. Tenant isolation is preserved. Any new table, bucket path, cache key or queue message carries the tenant and is covered by an isolation test.
-5. Any PHI access or state change that matters clinically is written to the audit log.
-6. Observability is added where it helps: structured logs without PHI, traces on new endpoints and metrics on new jobs.
+5. Any access or state change that matters for security or for a sign-off is written to the audit log. The app has no field for patient data ([ADR 0450](adr/0450-cases-become-plain-folders-and-everything-clinical-is-removed.md) (cases become plain folders and everything clinical is removed)), so a task that adds a field for one needs a new ADR first.
+6. Observability is added where it helps: structured logs without personal data, traces on new endpoints and metrics on new jobs.
 7. Docs are updated where behaviour changed. That means OpenAPI descriptions, the relevant ADR or runbook, and the user-facing help text.
 
 ## Decisions already made
@@ -46,17 +46,17 @@ Task format:
 | Topic | Decision |
 | --- | --- |
 | Release bar | Research and pilot grade, production-quality code, no regulatory claims in v1. IVDR, FDA and CE marking are later epics |
-| Deployment | Cloud SaaS, multi-tenant. Region is a tenant attribute. No residency pinning during the pilot, and EU pinning is a trigger before the first tenant with real PHI ([ADR 0003](adr/0003-pilot-platform-architecture.md)) |
+| Deployment | Cloud SaaS, multi-tenant. Region is a tenant attribute. No residency pinning during the pilot, and EU pinning is a trigger before the first tenant whose slides may hold personal data ([ADR 0003](adr/0003-pilot-platform-architecture.md)) |
 | Product direction | AI results review: researchers import or run AI and evaluate it, doctors review, fix, comment and give an opinion. The viewer stays. The hospital sign-out workflow is kept as ideas ([ADR 0053](adr/0053-ai-results-review-direction.md)) |
 | Roles | Researcher and reviewer in a workspace, with admin rights as a switch on a researcher that opens the admin page and adds no data access. Owner, reviewer and viewer in a project. They replace the six hospital roles of [ADR 0026](adr/0026-roles-and-permission-matrix.md) and the admin role of [ADR 0061](adr/0061-researcher-reviewer-and-admin-roles.md) (IAM-022, IAM-024, [ADR 0096](adr/0096-researcher-and-reviewer-with-admin-rights.md), researcher and reviewer with admin rights) |
-| Data model | Project, then an optional case, then slide, then result sets. Loose slides sit directly in a project. Every import or model run is a result set with its model, version, date and source, and reviewer edits form a separate reviewed layer ([ADR 0053](adr/0053-ai-results-review-direction.md)) |
-| Privacy | Each project is de-identified (the default, no patient fields, names stripped on upload) or clinical (patient fields optional, names can be hidden, access logged) ([ADR 0053](adr/0053-ai-results-review-direction.md)) |
+| Data model | Project, then an optional plain folder of one level with only a name, then slide, then result sets. Slides may sit directly in a project ([ADR 0450](adr/0450-cases-become-plain-folders-and-everything-clinical-is-removed.md) (cases become plain folders and everything clinical is removed)). Every import or model run is a result set with its model, version, date and source, and reviewer edits form a separate reviewed layer ([ADR 0053](adr/0053-ai-results-review-direction.md)) |
+| Privacy | The app has no field for patient data. Every project behaves as a de-identified one: neutral slide names, no stored label or macro image, identifying text scrubbed from files, and a person outside a project gets not found. The clinical privacy mode and emergency access are removed ([ADR 0450](adr/0450-cases-become-plain-folders-and-everything-clinical-is-removed.md) (cases become plain folders and everything clinical is removed)) |
 | Object IDs | Short IDs per slide (T2, T2·C145, C3021, R4, Z1, M1), a full path for links and exports (`P07/S26-04812/A1/T2·C145`), carried across result sets by overlap ([ADR 0053](adr/0053-ai-results-review-direction.md)) |
 | Reports | The evaluation report is an ordered list of blocks from a fixed catalogue. Study templates (detection, segmentation, cell typing, reader study, sentinel node) preset a review task and its report, live in the admin page's library, and one task's report can be rearranged ([ADR 0097](adr/0097-report-templates-built-from-blocks.md)) |
 | Review | Review tasks with slides, a result set, reviewers, a split, a scope, a decision style, an opinion form, blinding and a due date. Reviewers answer each object in the task's decision style, in guided review or the full viewer, and each decision keeps the raw answer and counts as Agree, Disagree or Not sure through the template's mapping. A slide is submitted only when everything in scope is decided ([ADR 0131](adr/0131-decision-styles-raw-answers-and-submit-gating.md), decision styles, raw answers and submit gating). Disagreements go to a queue, and sign-off is a soft lock ([ADR 0053](adr/0053-ai-results-review-direction.md)) |
 | Interaction | A control responds only when clicking it changes something in the flow. Auto-advancing and far-reaching actions show an Undo. The bell is the only place for mentions, replies, tasks and jobs (doc 41, [ADR 0053](adr/0053-ai-results-review-direction.md)) |
-| Pilot data | Public slide datasets and their AI results in de-identified projects. Clinical projects use seeded fake patient identities. No real PHI until the triggers in [ADR 0003](adr/0003-pilot-platform-architecture.md) are met |
-| Compliance | GDPR, HIPAA and ISO 27001 readiness in v1: audit log, encryption, residency, retention and erasure, BAA-ready logging, pen test |
+| Pilot data | Public slide datasets and their AI results. No slide that may hold personal data until the triggers in [ADR 0003](adr/0003-pilot-platform-architecture.md) are met |
+| Compliance | GDPR and ISO 27001 readiness in v1 for a research tool that stores no patient data by design: audit log, encryption, residency, retention and erasure, pen test. The HIPAA pack is on hold until a tenant that is a covered entity needs it |
 | Repository | Monorepo `/Users/yuriifedas/WebstormProjects/parfocal` (GitHub `fedasevich/parfocal`) with `apps/web`, `apps/api`, `workers/*`, `packages/*` |
 | Frontend | React with TypeScript. Every other library is a STACK decision |
 | UI components | shadcn/ui on Base UI with Tailwind CSS v4, components copied into `packages/ui` and styled by the kit's tokens ([ADR 0130](adr/0130-shadcn-ui-on-base-ui-with-tailwind-v4.md)) |
@@ -145,8 +145,8 @@ Task format:
 | 16 | MEAS | Measurements | M3 |
 | 17 | COLLAB | Comments and realtime | M5 |
 | 18 | CMP | Compare slides | M5 |
-| 19 | REPORT | Clinical reports and sign-out | Idea, except the four planned clinical report tasks without the `Idea:` prefix |
-| 20 | CASES | Cases and patients | M3 to M5 |
+| 19 | REPORT | Clinical reports and sign-out | Idea only, a new ADR must undo ADR 0450 first |
+| 20 | CASES | Cases and patients | Idea only, a new ADR must undo ADR 0450 first |
 | 21 | AIP | AI platform, registry, jobs, GPU pool | M4 |
 | 22 | AISEG | Interactive segmentation | M4 |
 | 23 | AINUC | Whole-slide nuclei, typing, confidence | M4 |
@@ -929,11 +929,11 @@ The thinnest end-to-end slice. Every piece is minimal and later epics deepen it.
   Size: S.
 
 - [ ] SEC-030 · Legal review of the GDPR documents before the first real tenant (on hold)
-  The SEC-021 (GDPR documentation) drafts in `docs/compliance/` use generic defaults the owner accepted on 2026-11-04: the owner as the legal entity, no DPO, retention of 30 days for unaccepted invitations and ended sessions, 90 days for read notifications and 1 year for operator records, analytics without device storage treated as needing no consent ([ADR 0171](adr/0171-analytics-without-device-storage.md)), and no clinical use claimed, so no medical device assessment. Before the first tenant with real patient data, counsel reads the records of processing, the DPIA, the DPA template, the subprocessor list, the cookie and storage policy and the incident response runbook, and the owner fills every TODO they leave: the registered entity and address, whether a DPO is needed, the supervisory authority and national CSIRT, counsel's contact, the DPA notice hours and the consent reading in the first tenants' countries.
+  The SEC-021 (GDPR documentation) drafts in `docs/compliance/` use generic defaults the owner accepted on 2026-11-04: the owner as the legal entity, no DPO, retention of 30 days for unaccepted invitations and ended sessions, 90 days for read notifications and 1 year for operator records, analytics without device storage treated as needing no consent ([ADR 0171](adr/0171-analytics-without-device-storage.md)), and no clinical use claimed, so no medical device assessment. The documents describe a research tool that has no fields for patient data ([ADR 0450](adr/0450-cases-become-plain-folders-and-everything-clinical-is-removed.md) (cases become plain folders and everything clinical is removed)), and counsel reads them with that scope. Before the first tenant with real patient data, counsel reads the records of processing, the DPIA, the DPA template, the subprocessor list, the cookie and storage policy and the incident response runbook, and the owner fills every TODO they leave: the registered entity and address, whether a DPO is needed, the supervisory authority and national CSIRT, counsel's contact, the DPA notice hours and the consent reading in the first tenants' countries.
   Done when counsel's comments are applied, no TODO about the entity, DPO, authority or counsel remains in `docs/compliance/`, and the log records the review date.
   Depends on SEC-021.
   Needs: owner.
-  On hold since 2026-11-04. The owner parked compliance, legal, email and pilot paperwork as not worth the time yet. Resume when the owner asks or before the first tenant with real patient data.
+  On hold since 2026-11-04. The owner parked compliance, legal, email and pilot paperwork as not worth the time yet. Resume when the owner asks or before the first tenant whose slides may hold personal data.
   Size: M.
 
 - [x] SEC-009 · Slide label and macro image handling
@@ -980,7 +980,7 @@ The thinnest end-to-end slice. Every piece is minimal and later epics deepen it.
 - [ ] SEC-017 · Access reviews and least privilege for staff (on hold)
   Break-glass access for support with justification and audit, quarterly access review export.
   Done when tests cover break-glass flow and its audit entries.
-  On hold since 2026-11-04. The owner parked compliance, legal, email and pilot paperwork as not worth the time yet. Resume when the owner asks or before the first tenant with real patient data.
+  On hold since 2026-11-04. The owner parked compliance, legal, email and pilot paperwork as not worth the time yet. Resume when the owner asks or before the first tenant whose slides may hold personal data.
   Size: M.
 
 - [x] SEC-018 · Incident response and breach notification runbook
@@ -990,13 +990,13 @@ The thinnest end-to-end slice. Every piece is minimal and later epics deepen it.
 - [ ] SEC-019 · Policies for ISO 27001 readiness (on hold)
   Information security policy, access control, supplier management, change management, business continuity, asset inventory.
   Done when the documents exist in `docs/compliance/` and each references the technical controls implementing it.
-  On hold since 2026-11-04. The owner parked compliance, legal, email and pilot paperwork as not worth the time yet. Resume when the owner asks or before the first tenant with real patient data.
+  On hold since 2026-11-04. The owner parked compliance, legal, email and pilot paperwork as not worth the time yet. Resume when the owner asks or before the first tenant whose slides may hold personal data.
   Size: M.
 
 - [ ] SEC-020 · HIPAA readiness pack (on hold)
-  BAA template, list of subprocessors with BAAs, risk analysis, workforce training record.
+  For a tenant that is a covered entity and uploads files that hold protected health information, which the app has no fields for: BAA template, list of subprocessors with BAAs, risk analysis, workforce training record.
   Done when the pack exists and every subprocessor in the infrastructure has a BAA status recorded.
-  On hold since 2026-11-04. The owner parked compliance, legal, email and pilot paperwork as not worth the time yet. Resume when the owner asks or before the first tenant with real patient data.
+  On hold since 2026-11-04. The owner parked compliance, legal, email and pilot paperwork as not worth the time yet. Resume when the owner asks or before the first tenant whose slides may hold personal data.
   Size: M.
 
 - [x] SEC-021 · GDPR documentation
@@ -1005,9 +1005,9 @@ The thinnest end-to-end slice. Every piece is minimal and later epics deepen it.
   Size: M.
 
 - [ ] SEC-022 · External penetration test (on hold)
-  Done when an external test covers web, API, guest links and tile access, and every high finding is fixed and retested.
+  Done when an external test covers web, API and tile access, and every high finding is fixed and retested.
   Depends on M5.
-  On hold since 2026-11-04. The owner parked compliance, legal, email and pilot paperwork as not worth the time yet. Resume when the owner asks or before the first tenant with real patient data.
+  On hold since 2026-11-04. The owner parked compliance, legal, email and pilot paperwork as not worth the time yet. Resume when the owner asks or before the first tenant whose slides may hold personal data.
   Size: L.
 
 - [ ] SEC-023 · Idea: Electronic signature record for sign-out
@@ -2549,7 +2549,7 @@ My work replaces the worklist ([ADR 0053](adr/0053-ai-results-review-direction.m
 
 ## 12 CASE · Slide view
 
-The case view becomes the slide view ([ADR 0053](adr/0053-ai-results-review-direction.md)). The inspector has Objects, Layers, Comments and Opinion tabs (CASE-014). Sentinel-node staging is a project analysis template (PROJ-005), so the staging tasks here and in REVIEW apply only in projects that turn it on.
+The ID CASE in this epic means the slide view and has nothing to do with the removed cases. The case view became the slide view ([ADR 0053](adr/0053-ai-results-review-direction.md)). The inspector has Objects, Layers, Comments and Opinion tabs (CASE-014). Sentinel-node staging is a project analysis template (PROJ-005), so the staging tasks here and in REVIEW apply only in projects that turn it on.
 
 - [x] CASE-000 · Research check
   Done when the case view state model (slide, workspace, inspector tab, area, review position) is captured in an ADR.
@@ -3420,7 +3420,7 @@ Cell findings and node staging run in the Objects tab of the slide view (CASE-01
 
 ## 20 CASES · Cases and patients
 
-Cases are optional groups of slides inside a project (PROJ-001). Patient fields exist only in clinical projects (PROJ-002). The built case model and case creation are reworked for projects, and accession numbers, folders, routing and the case state machine are reverted, by the ADAPT epic. LIS, FHIR and the hospital case handling are ideas ([ADR 0053](adr/0053-ai-results-review-direction.md)).
+Cases, patients and the clinical privacy mode no longer exist. The ADAPT epic replaced cases by plain folders of one level that have only a name and removed everything clinical ([ADR 0450](adr/0450-cases-become-plain-folders-and-everything-clinical-is-removed.md) (cases become plain folders and everything clinical is removed)). The tasks below that are done are history. Their open ideas, and every task here that needs a case or a patient, cannot be picked without a new ADR that undoes ADR 0450. LIS, FHIR and the hospital case handling are ideas ([ADR 0053](adr/0053-ai-results-review-direction.md)).
 
 - [x] CASES-000 · Research check
   Done when STACK-040 is confirmed and the case data model is written as an ADR.
@@ -4078,7 +4078,7 @@ Models run on demand as model runs that create result sets (JOBS) and nothing ru
 - [ ] AILEARN-000 · Research check and data-use policy (on hold)
   Decide whether one tenant's corrections may improve shared models (default: no, per-tenant only, unless a tenant opts in by contract). Re-check the CellViT++ frozen-backbone recipe.
   Done when an ADR records the policy and the method.
-  On hold since 2026-11-04. The owner parked compliance, legal, email and pilot paperwork as not worth the time yet. Resume when the owner asks or before the first tenant with real patient data.
+  On hold since 2026-11-04. The owner parked compliance, legal, email and pilot paperwork as not worth the time yet. Resume when the owner asks or before the first tenant whose slides may hold personal data.
   Size: M.
 
 - [x] AILEARN-001 · Correction capture
@@ -4635,12 +4635,12 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Turn on Cloudflare Email Routing for the `parfocal.eu` zone and forward `support@parfocal.eu` (the Contact support link of INGEST-018, ingest failure UX) and `security@parfocal.eu` (the security contact of the [incident response runbook](compliance/incident-response.md)) to the owner's inbox. Email Routing is free. Adding its MX and SPF records and the two rules is an additive production write under [ADR 0151](adr/0151-standing-approval-for-production-within-30-dollars.md) (standing approval within $30 a month). Check first that the zone has no MX record of its own, and stop and ask if it does, because replacing one is not additive. The owner verifies the destination address once by opening Cloudflare's verification email, and that step alone needs the owner. Add a `SECURITY.md` that names `security@parfocal.eu`, a row in `knowledge/platform.md`, and log the production change.
   Done when a test email to each address reaches the owner's inbox and the log records the records and rules added.
   Needs: owner.
-  On hold since 2026-11-04. The owner parked compliance, legal, email and pilot paperwork as not worth the time yet. Resume when the owner asks or before the first tenant with real patient data.
+  On hold since 2026-11-04. The owner parked compliance, legal, email and pilot paperwork as not worth the time yet. Resume when the owner asks or before the first tenant whose slides may hold personal data.
   Size: S.
 
 - [ ] OPS-014 · Prepare production for the first real user
   There is no staging environment, now or later ([ADR 0331](adr/0331-no-staging-environment.md), no staging environment). The environments are local development and production. What staging was to guard is done in production itself before the first real user's data enters it, where the first real user is the first pilot user other than the owner. No account is made for such a user until this is ticked.
-  Set `PARFOCAL_GPU_REGION=eu` in the deploy environment so GPU pools are pinned to the EU again before any real patient slide is uploaded ([ADR 0407](adr/0407-gpu-pools-run-in-any-region-until-real-data-arrives.md), GPU pools run in any region until real data arrives).
+  Set `PARFOCAL_GPU_REGION=eu` in the deploy environment so GPU pools are pinned to the EU again before any slide that may hold personal data is uploaded ([ADR 0407](adr/0407-gpu-pools-run-in-any-region-until-real-data-arrives.md), GPU pools run in any region until real data arrives).
   Delete the six role test accounts of [ADR 0434](adr/0434-role-test-accounts-are-created-by-script.md) (role test accounts are created by script) from Zitadel and remove the `SEED_ROLE_EMAILS` variable, with the owner's yes for each delete.
   Set `lock_tenant_objects = true` in the OpenTofu environment module so the seven day lock on `t/` is back before real data arrives ([ADR 0429](adr/0429-the-tenant-object-lock-is-off-until-a-real-user.md), the tenant object lock is off until a real user).
   Move production's slides from the shared bucket `parfocal-dev` to `parfocal-prod`. Take the E2E account with its shared password out of production's user directory. Empty production of fixture and test data. Deploy production only from a tag with approval ([ADR 0050](adr/0050-deploy-pipeline-and-previews.md), deploy pipeline and previews). End the standing yes to reset production in `AGENTS.md`. Remove the unused `staging` OpenTofu root, asking the owner before anything in the cloud is deleted. Set `app.parfocal.eu` to `production` in `infra/app-environments.json`, drop `SEED_AGENT_EMAILS` and delete the agent test account `agent-walk@parfocal.eu` ([ADR 0397](adr/0397-agents-sign-in-to-the-dev-app-as-a-seeded-test-account-by-script.md), agents sign in to the dev app as a seeded test account by script).
@@ -4696,7 +4696,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Done when the owner gets an inbox entry for a request, an API test covers sending and adding, and asking twice still makes one request.
   Depends on OPS-023. Size: S.
 - [ ] OPS-020 · Pin storage, database and Modal functions per region
-  SEC-005 (data residency enforcement) makes every job claim respect the tenant region once `PARFOCAL_RESIDENCY=enforced` is set ([ADR 0345](adr/0345-job-claims-respect-the-tenant-region.md), job claims respect the tenant region behind one switch). Before the switch goes on, deploy the ingest function and the GPU pools with a Modal `region` per tenant region, give EU tenants an R2 bucket in the EU jurisdiction with their objects copied, move or add a Neon project in an EU region, and pin Durable Objects to the EU jurisdiction. Each step raises spend or replaces production resources, so each is asked of the owner. This is the PHI trigger of [ADR 0003](adr/0003-pilot-platform-architecture.md) (pilot platform architecture).
+  SEC-005 (data residency enforcement) makes every job claim respect the tenant region once `PARFOCAL_RESIDENCY=enforced` is set ([ADR 0345](adr/0345-job-claims-respect-the-tenant-region.md), job claims respect the tenant region behind one switch). Before the switch goes on, deploy the ingest function and the GPU pools with a Modal `region` per tenant region, give EU tenants an R2 bucket in the EU jurisdiction with their objects copied, move or add a Neon project in an EU region, and pin Durable Objects to the EU jurisdiction. Each step raises spend or replaces production resources, so each is asked of the owner. This is the personal data trigger of [ADR 0003](adr/0003-pilot-platform-architecture.md) (pilot platform architecture).
   Done when production runs with the switch on, a worker in each region logs its `MODAL_REGION`, and an EU tenant's slide, rows and GPU work stay in the EU as checked from each provider's console.
   Depends on SEC-005. Size: L.
 - [x] OPS-028 · The API answers its first call after idle in under 3 s
@@ -5041,7 +5041,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Done when a seed test finds each part, the case page, report, co-sign and shared report open on the fake API and after the next reset on the deployed app, and TEST-053 (the seed gives audits a task, a case, a finished job and a broken slide) takes its case from this one.
   Depends on PROTO-089, TEST-054. Size: M.
 - [ ] TEST-056 · A walkthrough artifact of the whole deployed app
-  On 2026-11-20 the owner asked for a full walkthrough of everything as an artifact, to see whether the app works as expected. Agents walk app.parfocal.eu after a release and reseed, signed in as each seeded role (researcher, reviewer, adjudicator, viewer, admin), through every route and flow: sign in and home, upload and import of external results, a model run, the viewer with each tab and tool, drawing, grouping, typing and cells, review, disagreements and adjudication, export, cases and reports, jobs, notifications, settings, and each thesis assignment case. Each step records the URL, the account, what should happen, what did happen, a screenshot and works or broken. The result is published as one private artifact page for the owner, with a summary of broken steps at the top, and every broken step becomes a backlog task. It feeds PILOT-008 (owner walkthrough of the whole app).
+  On 2026-11-20 the owner asked for a full walkthrough of everything as an artifact, to see whether the app works as expected. Agents walk app.parfocal.eu after a release and reseed, signed in as each seeded role (researcher, reviewer, adjudicator, viewer, admin), through every route and flow: sign in and home, upload and import of external results, a model run, the viewer with each tab and tool, drawing, grouping, typing and cells, review, disagreements and adjudication, export, folders and reports, jobs, notifications, settings, and each thesis assignment case. Each step records the URL, the account, what should happen, what did happen, a screenshot and works or broken. The result is published as one private artifact page for the owner, with a summary of broken steps at the top, and every broken step becomes a backlog task. It feeds PILOT-008 (owner walkthrough of the whole app).
   Done when the artifact covers every route in the web router and every thesis case with a screenshot and a works or broken mark, the walkthrough script is kept in the repo so it can run again after each release, and the broken steps are backlog tasks.
   Depends on TEST-053, TEST-054, PROTO-079. Size: M.
 - [x] TEST-057 · The seed shows every review outcome from queue to frozen dataset
@@ -5088,7 +5088,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
 
 - [ ] PILOT-000 · Research check (on hold)
   Done when the pilot scope (sites, users, slide volume, specimens) is written down with the lab.
-  On hold since 2026-11-04. The owner parked compliance, legal, email and pilot paperwork as not worth the time yet. Resume when the owner asks or before the first tenant with real patient data.
+  On hold since 2026-11-04. The owner parked compliance, legal, email and pilot paperwork as not worth the time yet. Resume when the owner asks or before the first tenant whose slides may hold personal data.
   Size: S.
 
 - [x] PILOT-001 · User help and onboarding
@@ -5100,17 +5100,17 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
 - [ ] PILOT-002 · Admin documentation (on hold)
   Tenant setup, users, roles, templates, tiers, validation, retention.
   Done when the docs exist and a new admin sets up a test tenant from them alone.
-  On hold since 2026-11-04. The owner parked compliance, legal, email and pilot paperwork as not worth the time yet. Resume when the owner asks or before the first tenant with real patient data.
+  On hold since 2026-11-04. The owner parked compliance, legal, email and pilot paperwork as not worth the time yet. Resume when the owner asks or before the first tenant whose slides may hold personal data.
   Size: M.
 
 - [ ] PILOT-003 · Operations runbooks (on hold)
   Deploy, rollback, restore, incident, GPU capacity, stuck jobs, ingest failures.
   Done when each runbook is exercised once in local dev or a drill environment.
-  On hold since 2026-11-04. The owner parked compliance, legal, email and pilot paperwork as not worth the time yet. Resume when the owner asks or before the first tenant with real patient data.
+  On hold since 2026-11-04. The owner parked compliance, legal, email and pilot paperwork as not worth the time yet. Resume when the owner asks or before the first tenant whose slides may hold personal data.
   Size: L.
 
 - [ ] PILOT-004 · Pilot data onboarding
-  Import the pilot's slides and their AI results into projects with the bulk import tool, with cases from file names.
+  Import the pilot's slides and their AI results into projects with the bulk import tool, with folders from folder names.
   Done when a dry run in a drill environment imports the pilot sample.
   Size: M.
 
@@ -5122,7 +5122,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
 - [ ] PILOT-006 · Release checklist (on hold)
   Security sign-off, pen test closed, backups verified, SLOs green for two weeks, compliance packs complete.
   Done when every item is ticked for the pilot release.
-  On hold since 2026-11-04. The owner parked compliance, legal, email and pilot paperwork as not worth the time yet. Resume when the owner asks or before the first tenant with real patient data.
+  On hold since 2026-11-04. The owner parked compliance, legal, email and pilot paperwork as not worth the time yet. Resume when the owner asks or before the first tenant whose slides may hold personal data.
   Size: L.
 
 - [x] PILOT-007 · Feedback channel
@@ -6426,13 +6426,13 @@ Since [ADR 0450](adr/0450-cases-become-plain-folders-and-everything-clinical-is-
   Depends on ADAPT-027 (rename and delete a folder), ADAPT-028 (uploads sort into folders), ADAPT-029 (the viewer names the folder).
   Size: M.
 
-- [ ] ADAPT-034 · Last sweep and a guard against the removed words
+- [x] ADAPT-034 · Last sweep and a guard against the removed words
   Names that say case but mean the slide view or a list are settled one by one, and the log lists each with what happened to it: the scene key `case` and `newcase` in `screens/scenes.ts` and the flow map, the telemetry property `case_id`, which carries a slide or task ID, and the unused `navigation_case_opened` in `telemetry/events.ts`, the `TimedArea` value `cases` in `task_timing.py`, the allowed log field `case_id` in `parfocal_common.scrubbing`, the fake case ID `00000000-0000-4000-8004-000000000006` and the label `S26-04812` that about 50 specs and several UI kit stories use as sample text, the sample paths in `apps/edge/test`, the return path `/cases/S26-0001` in `apps/api/tests/idp_support.py` and `apps/e2e/tests`, and `tumorShareResultForCase` in `packages/ui/src/lib/tumor-share.ts`. A name stored in analytics history is renamed only with a data migration or kept with its reason. Then a guard test fails when the OpenAPI file holds a path, operation, schema or property with `case`, `patient`, `clinical`, `specimen`, `cosign`, `emergency` or `privacy_mode`, when `en.po` holds a message about a case, a patient or a clinical project outside a short allowlist, or when a table or column of the models carries one of those words.
   Done when the guard test runs in `pnpm -s verify` and in CI and passes, a grep for `case_id`, `caseId`, `case_label` and `CaseDetail` over `apps`, `packages`, `workers` and `scripts` finds only the kept names the log lists, the catalogs of all three locales are regenerated with `i18n:extract`, the UI kit visual check passes, and two `ci` runs on `main` are green.
   Depends on ADAPT-027 (rename and delete a folder), ADAPT-028 (uploads sort into folders), ADAPT-029 (the viewer names the folder), ADAPT-030 (My work, Home, search and notifications), ADAPT-031 (object paths and exports), ADAPT-032 (the permission becomes edit-projects), ADAPT-033 (seeds, guides and the study).
   Size: M.
 
-- [ ] ADAPT-035 · Docs after the folders change
+- [x] ADAPT-035 · Docs after the folders change
   Rewrite what the docs say about cases and clinical projects: the first line of the root `README.md`, which still describes reporting and sign-out, `docs/project/overview.md`, `roadmap.md` and `risks.md`, the knowledge files `api.md`, `uploads.md`, `pilot-onboarding.md`, `database.md` and `frontend-ui.md`, and the compliance and security documents (`dpia-ai-results-review.md`, `records-of-processing.md`, `dpa-template.md`, `controls.md`, `incident-response.md`, `tabletop-exercise.md`, `cookies-and-storage.md`, `subprocessors.md`, `threat-model.md`), which become the documents of a research tool that stores no patient data by design. Check every ADR that [ADR 0450](adr/0450-cases-become-plain-folders-and-everything-clinical-is-removed.md) names as superseded carries that status and the index row. In this file, give the CASES and REPORT epics a line that says their open ideas need a new ADR, say under epic 12 that its ID CASE means the slide view, reword the on-hold tasks whose text assumes patient data (SEC-020, SEC-030, SEC-017, SEC-019, SEC-022, PILOT-004 and the others the inventory listed), and update the Definition of Done's line on PHI.
   Done when a grep for "clinical project", "patient" and "case" over `docs/project`, `docs/knowledge`, `docs/compliance`, `docs/security` and the READMEs finds only history and the allowlisted uses the log names, `board.py check` and the docs checks pass, and the thesis task THESIS-047 (the text follows folders and no clinical mode) has the list of what changed.
   Depends on ADAPT-034 (last sweep and the guard).
@@ -6448,7 +6448,7 @@ Kept from the hospital direction ([ADR 0053](adr/0053-ai-results-review-directio
 
 ## 19 REPORT · Clinical reports and sign-out
 
-Idea for consideration since [ADR 0053](adr/0053-ai-results-review-direction.md), apart from four planned tasks. The evaluation report (EVAL) is the v1 output. A project in Clinical privacy mode also has a clinical report per case, which REPORT-024 (clinical report model and API), REPORT-025 (clinical report flow page), REPORT-008 (sign-out of a clinical report) and REPORT-019 (co-sign of a clinical report) build ([ADR 0134](adr/0134-clinical-report-per-case-with-sign-out-and-co-sign.md), clinical report per case with sign-out and co-sign). They have no `Idea:` prefix and depend on no idea. Every other task here starts with `Idea:` and keeps its ID.
+Idea for consideration since [ADR 0053](adr/0053-ai-results-review-direction.md). The evaluation report (EVAL) is the v1 output. The clinical report per case with sign-out and co-sign was built and then removed with the clinical mode ([ADR 0450](adr/0450-cases-become-plain-folders-and-everything-clinical-is-removed.md) (cases become plain folders and everything clinical is removed)), so every open task here needs a new ADR that undoes ADR 0450 before it can be picked. Every other task here starts with `Idea:` and keeps its ID.
 
 - [ ] REPORT-000 · Idea: Research check
   Check ICCR and CAP datasets for sentinel lymph node reporting and IHE PaLM APSR structure, and confirm the template engine and PDF choice (STACK-035). Start from [ADR 0022](adr/0022-sign-out-report-standards-and-pdf-preview.md), re-read CAP Breast Invasive Resection 4.11.0.0 (the ADR read the element text from 4.9.0.0), and settle with the supervisor which template, report language and registry coding (ICD-O-3, SNOMED) a Czech laboratory uses. TODO.
@@ -6603,7 +6603,7 @@ Idea for consideration since [ADR 0053](adr/0053-ai-results-review-direction.md)
 
 ## 37 BOARD · Status board, tickets and lab work
 
-Idea for consideration since [ADR 0053](adr/0053-ai-results-review-direction.md). Not planned. Every task here starts with `Idea:` and keeps its ID.
+Idea for consideration since [ADR 0053](adr/0053-ai-results-review-direction.md). Not planned, and it needs a new ADR that undoes ADR 0450 first because cases are gone. Every task here starts with `Idea:` and keeps its ID.
 
 A page of its own next to the worklist ([ADR 0021](adr/0021-chosen-home-worklist-status-board-and-account-menu.md)). Cases are tickets, and the lab work hanging off them (recuts, IHC stains, rescans, second opinions) are sub-tasks with their own owner, so hand-offs between pathologists and with the lab are visible. Layout follows the current prototype (mock 3, kit Status board page, kit W16 and W34).
 
@@ -6750,7 +6750,7 @@ How a lead controls who works on what: absences and back-ups, each person's capa
 
 ## 39 TB · Tumor boards
 
-Idea for consideration since [ADR 0053](adr/0053-ai-results-review-direction.md). Not planned. Every task here starts with `Idea:` and keeps its ID.
+Idea for consideration since [ADR 0053](adr/0053-ai-results-review-direction.md). Not planned, and it needs a new ADR that undoes ADR 0450 first because cases are gone. Every task here starts with `Idea:` and keeps its ID.
 
 Preparing a multidisciplinary tumor board, presenting at it and bringing its outcome back into the case. Backend first ([ADR 0023](adr/0023-gap-review-backend-first.md)). The session and present-mode screens (kit W58, W59) get their UI tasks when the prototype settles.
 
@@ -7915,6 +7915,31 @@ The approved prototype moves from the two HTML artifacts into `apps/web` and `pa
   On 2026-12-04 the owner asked to drag folders on a project page into any order, and for a setting in a folder's three-dot menu that remembers whether the folder starts collapsed. Both are kept on the folder, so everyone in the project sees the same order and the same starting state, and whoever can edit the project can change them. A person can still open or close a folder for the moment. "Outside any folder" stays last and cannot be dragged. The folder menu also has Move up and Move down, so the order works without a mouse. Dragging a slide onto a folder keeps working.
   Done when an API test saves the order and the collapsed setting and refuses someone who cannot edit the project, the migration only adds columns and puts existing folders in the order people see today, a browser spec on the fake API drags a folder, moves one with the menu, sets one to start collapsed and finds all three after a reload, and a slide can still be dragged into a folder.
   Depends on PROTO-261. Size: M.
+
+- [ ] PROTO-263 · The project color can be changed in the project's Settings
+  On 2026-12-04 the owner asked, in a side chat, for a simple dropdown or selector of the project colors in the project settings, "so it is configurable if they need it". The API already takes a color from 0 to 11 (`updateProject`), and the Settings tab shows the color as a fixed square beside the name. The square becomes a picker of the 12 colors, each with a readable name for screen readers.
+  Done when a browser spec on the fake API picks another color in Settings, and the sidebar and the Settings tab show it, also after a reload.
+  Depends on PROTO-261. Size: S.
+
+- [ ] PROTO-264 · Every dropdown is the app's own, so its arrow keeps its distance from the border
+  On 2026-12-04 the owner saw the Folder dropdown in "Move to another folder" with its arrow pressed against the border and asked to fix it everywhere. Five dropdowns use the browser's own control instead of the app's: Folder in that dialog, Scope and Order in the run panel of the viewer, and the saved map and version lists of a painted map. They become the app's dropdown, and a lint rule keeps the browser's own one out of `apps/web/src`.
+  Done when no `select` element is left in `apps/web/src`, the lint rule fails on a new one, and the specs that use these five dropdowns pass.
+  Depends on PROTO-261. Size: S.
+
+- [ ] PROTO-265 · The tasks under a person on the Team page read as separate rows, and their links are easy to see
+  On 2026-12-04 the owner opened a person's tasks on the Team page and found that nothing separates them, so they look like a blob, and that the Slides, Evaluation and Disagreements links are not visible enough. Each task gets its own visible row, the due date, progress, status and buttons line up from row to row, also when a finished task has no Nudge and Reassign, and the links look like something to press.
+  Done when a browser spec on the fake API finds the due date, progress and status of every open task row at the same horizontal position, the rows are told apart by a visible edge or fill in both themes, the links have a visible border or fill at rest, and nothing overlaps at 1280 and 1024 pixels wide.
+  Depends on PROTO-258. Size: S.
+
+- [ ] PROTO-266 · A row of choices is only as wide as its choices
+  On 2026-12-04 the owner saw the row All, Projects, Folders, Slides on the Search page with a background that runs across the whole page, and asked to fix it everywhere. `SegmentedControl` in packages/ui stretches to the full width inside a stacked layout. It takes the width of its choices unless a screen asks for more.
+  Done when a browser spec finds the choices on the Search page end where the last choice ends, and the screens that ask for a full-width row still get one.
+  Depends on PROTO-011. Size: S.
+
+- [ ] PROTO-267 · Dropdown lists have room around their rows and show whole names
+  On 2026-12-04 the owner found some dropdown lists crammed (the sort order on the Team page) and one cut off (the result set filter on the project page), while the three-dot menu of a project looks right. The shared `Select` list gets the same inner spacing as that menu and grows to fit its longest row, up to the space on screen. The result set filter lists each result set name once instead of once per slide, and picking a name shows every slide that has it.
+  Done when a browser spec finds space around the rows of a dropdown list and no row cut off, also for a name longer than its button, and the result set filter on the project page has no repeated names and finds every slide with the picked one.
+  Depends on PROTO-261. Size: S.
 
 - [x] PROTO-259 · Every button that starts an action shows a spinner until it finishes
   On 2026-12-02 the owner asked that Submit and every other button in the app show a spinning loader while its action runs, and that every place be checked. The shared Button in packages/ui has no busy state today, and only Submit got one (PROTO-230, Submit shows a spinner). Button gets a busy prop that shows a spinner in place of its icon, keeps its width, sets aria-busy and blocks a second press. Every button in apps/web that waits on a request, such as Submit, Save, Send, Delete, Invite, Upload and Export, passes its mutation's pending state to it.

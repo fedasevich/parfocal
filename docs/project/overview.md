@@ -13,17 +13,17 @@ Researchers upload slides and AI results, run models, create review tasks, resol
 ## Scope of v1
 
 - Whole-slide viewing with Viv as the primary renderer, reading every POC-supported format natively.
-- Projects with a de-identified or clinical privacy mode, optional cases, a class taxonomy and analysis templates such as sentinel node staging.
+- Projects that hold slides directly or in plain folders of one level, where a folder has only a name, a class taxonomy and analysis templates such as sentinel node staging. Every project is private to its members and behaves as a de-identified one ([ADR 0450](../adr/0450-cases-become-plain-folders-and-everything-clinical-is-removed.md), cases become plain folders and everything clinical is removed).
 - Upload of slides together with their AI results (Parfocal JSON, GeoJSON and QuPath, CSV, masks and heatmaps), result sets per slide, object IDs carried across sets, and model runs on demand with a jobs tray.
 - Review tasks with scope, blinding and an opinion form, guided review and the full viewer with Agree, Disagree and Not sure, a disagreement queue, sign-off as a soft lock and an evaluation report with exports.
 - Layers, heatmaps, diff and agreement views and an object table, plus interactive segmentation and learning from corrections.
 - Threads pinned to object IDs with mentions and blinding, presence, notifications behind one bell and slide comparison.
 - Remote sources read in place, link import, webhooks in and events out.
 - Sign-up, setup with a sample project, and an admin page.
-- GDPR, HIPAA and ISO 27001 readiness. The pilot itself holds only public slides with seeded fake identities.
+- GDPR and ISO 27001 readiness, and a HIPAA map kept for later. The app has no fields for patient data, and the pilot holds only public slides with seeded fake identities.
 - Mouse, keyboard, trackpad, tablet with pen, gamepad and SpaceMouse.
 
-Ideas kept from the hospital direction, not planned: the status board, tumor boards, team rota, clinical sign-out reports, co-sign, second opinions from outside, LIS and FHIR intake and the department dashboard.
+Ideas kept from the hospital direction, not planned: the status board, tumor boards, team rota, second opinions from outside, LIS and FHIR intake and the department dashboard. The clinical sign-out report, co-sign, patients, cases and the clinical privacy mode were removed in December 2026 and need a new ADR that undoes ADR 0450 before anyone builds them again.
 
 The full scope and the "Later epics" list are in [BACKLOG.md](../BACKLOG.md). The decisions behind this scope are in [ADR 0002](../adr/0002-planning-baseline.md).
 

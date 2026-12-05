@@ -4,7 +4,6 @@ from pathlib import Path
 import pytest
 import tifffile
 from fixture_support import fixture_path
-from test_associated import PRESENT
 
 from parfocal_ingest.pyramid import main_series
 from parfocal_ingest.restricted_ranges import (
@@ -15,6 +14,31 @@ from parfocal_ingest.restricted_ranges import (
     restricted_ranges,
 )
 
+PRESENT: dict[str, list[tuple[int, int]]] = {
+    "CMU-1-Small-Region.svs": [(387, 463), (1280, 431)],
+    "CMU-1.svs": [(387, 463), (1280, 431)],
+    "CMU-2.svs": [(387, 463), (1280, 431)],
+    "JP2K-33003-1.svs": [(415, 422), (1280, 421)],
+    "JP2K-33003-2.svs": [(415, 422), (1280, 421)],
+    "CMU-1-JP2K-33005.svs": [(387, 463), (1280, 431)],
+    "CMU-1.ndpi": [(1191, 408)],
+    "OS-1.ndpi": [(1160, 396)],
+    "Leica-1.scn": [(1616, 4668)],
+    "OS-1.bif": [(1008, 3008)],
+    "Huron-1-40x.tif": [(250, 230), (273, 530)],
+    "Huron-1-Uncompressed.tif": [(250, 230), (273, 530)],
+    "Argos-1.avs": [(1489, 508)],
+    "Philips-3.tiff": [(387, 403), (791, 403)],
+    "Philips-4.tiff": [(1816, 821)],
+    "tumor_009.tif": [(3629, 1577)],
+    "CMU-1-Saved-1_16.zip": [(615, 462), (563, 1128)],
+    "CMU-1-JP2K-33005-v2.zip": [(387, 463), (1280, 431)],
+    "Leica-4.zip": [(608, 547), (1491, 605)],
+    "CMU-1.tiff": [],
+    "test_001.tif": [],
+    "synthetic-jpeg.tiff": [],
+    "synthetic-zlib.ome.tiff": [],
+}
 ARCHIVES = {name for name in PRESENT if name.endswith(".zip")}
 MOST_RANGES = 8
 
@@ -36,7 +60,7 @@ def test_label_and_macro_pages_are_closed_and_the_pyramid_stays_open(name: str) 
         pyramid = main_series(tiff)
         assert pyramid is not None
         assert not any(overlaps(span, ranges) for span in data_ranges(pyramid))
-        for width, height in PRESENT[name].values():
+        for width, height in PRESENT[name]:
             (image,) = [series for series in tiff.series if series.shape[:2] == (height, width)]
             assert all(covered(span, ranges) for span in data_ranges(image))
     if not PRESENT[name]:

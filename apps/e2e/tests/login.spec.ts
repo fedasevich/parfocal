@@ -8,8 +8,8 @@ function tokensDigest(subject: string): string {
 }
 
 test("login returns to the deep link the user started from", async ({ page }) => {
-  await signIn(page, "/projects/p07?slide=2");
-  expect(new URL(page.url()).search).toBe("?slide=2");
+  await signIn(page, "/projects/p07?tab=tasks");
+  expect(new URL(page.url()).search).toBe("?tab=tasks");
   const session = await readSession(page);
   expect(session).toMatchObject({ email: username, operator: false });
   const cookies = await page.context().cookies();

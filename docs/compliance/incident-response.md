@@ -4,7 +4,7 @@ This runbook says what to do when something goes wrong with security or with per
 
 Simulated check, no such person took part. Agents wrote this page where counsel or a privacy professional would write or review it ([agent-stand-in-records.md](../project/agent-stand-in-records.md)).
 
-The pilot holds only public slide datasets with seeded fake patients ([ADR 0003](../adr/0003-pilot-platform-architecture.md), pilot platform architecture). The runbook still applies in full, because accounts, emails and sign-in events of real users are personal data today. This is a draft until counsel reads it. TODO: counsel review before the first tenant with real patient data.
+The pilot holds only public slide datasets with seeded fake people ([ADR 0003](../adr/0003-pilot-platform-architecture.md), pilot platform architecture). The runbook still applies in full, because accounts, emails and sign-in events of real users are personal data today. This is a draft until counsel reads it. The app has no fields for patient data, but a file name or metadata could still hold some. TODO: counsel review before the first tenant whose slides may hold personal data.
 
 ## Who is who in an incident
 
@@ -12,10 +12,10 @@ Parfocal has two roles under GDPR, as [records-of-processing.md](records-of-proc
 
 | Data affected | Parfocal's role | Who tells the supervisory authority and the people affected | Parfocal's duty |
 |---|---|---|---|
-| Anything a workspace stores: slides, results, review work, patients, cases, the workspace's audit log | Processor | The workspace, which is the controller | Tell every affected workspace without undue delay and within the hours the [DPA](dpa-template.md) sets (clause 4.6, 24 hours in the draft), then help it (Art. 33(2)) |
+| Anything a workspace stores: slides, results, review work, folders, the workspace's audit log | Processor | The workspace, which is the controller | Tell every affected workspace without undue delay and within the hours the [DPA](dpa-template.md) sets (clause 4.6, 24 hours in the draft), then help it (Art. 33(2)) |
 | Parfocal's own processing: sign-in and sessions, platform operators, rate limit counters, telemetry, analytics, email delivery | Controller | Parfocal | Tell the supervisory authority within 72 hours (Art. 33) and the people affected when the risk is high (Art. 34) |
 
-One incident can hit both, for example a stolen database copy that holds `users` and `patients`. Then both columns apply.
+One incident can hit both, for example a stolen database copy that holds `users` and `slides`. Then both columns apply.
 
 ## Roles
 
@@ -32,7 +32,7 @@ There is one person behind Parfocal today, so most roles fall on the owner. The 
 
 | Level | Meaning | Examples | First response |
 |---|---|---|---|
-| SEV1 | Personal data of another tenant or patient data is exposed or lost, or an attacker holds production access | A request returns another workspace's rows, a production secret is public, the master key leaks, an R2 object of `parfocal-prod` is public | Start the clock now. Contain within the hour. Assume notification is needed until the assessment says otherwise |
+| SEV1 | Personal data of another tenant, or slides that hold personal data, are exposed or lost, or an attacker holds production access | A request returns another workspace's rows, a production secret is public, the master key leaks, an R2 object of `parfocal-prod` is public | Start the clock now. Contain within the hour. Assume notification is needed until the assessment says otherwise |
 | SEV2 | Personal data of Parfocal's own users is exposed, or a control failed with no proof of access | A user's email shows in a Sentry event, a bug skipped row level security on one route that nobody called, a staff account was phished but MFA held | Contain the same day. Run the breach assessment |
 | SEV3 | A security event with no personal data reached | A blocked attack, a leaked token for `parfocal-dev` only, an unexpected charge, a resource nobody created | Log it in the register and fix it in a backlog task |
 
@@ -47,14 +47,14 @@ The 72 hours of Art. 33 run from the moment Parfocal becomes aware of a breach, 
 | Hour 0 | Open a register entry. Preserve evidence | Same |
 | Within 24 hours, as DPA clause 4.6 says | | Tell every affected workspace with what is known, even if incomplete |
 | Within 72 hours | Notify the supervisory authority unless the breach is unlikely to result in a risk to people. If facts are missing, notify anyway and send the rest in phases (Art. 33(4)). If late, give the reasons for the delay | Answer the workspace's questions so it can meet its own 72 hours |
-| Without undue delay | Tell the people affected when the risk to them is high (Art. 34), unless Art. 34(3) applies | Help the workspace tell its patients if it asks |
+| Without undue delay | Tell the people affected when the risk to them is high (Art. 34), unless Art. 34(3) applies | Help the workspace tell the people concerned if it asks |
 | Always | Record the breach, its effects and the action taken, even when nobody is notified (Art. 33(5)) | Record it the same way |
 
 ## Steps
 
 ### 1. Detect and report
 
-Anyone who notices something wrong reports it at once, even if unsure. Sources today are listed under [alert channels](#alert-channels-and-contacts). A report gets a register entry with a new ID such as `INC-2026-001` in [incident-register.md](incident-register.md). Never write PHI, patient names, file names that may name a patient, or secrets into the register, a ticket, a chat or a commit. Describe them by kind and count.
+Anyone who notices something wrong reports it at once, even if unsure. Sources today are listed under [alert channels](#alert-channels-and-contacts). A report gets a register entry with a new ID such as `INC-2026-001` in [incident-register.md](incident-register.md). Never write PHI, personal names, file names that may name a person, or secrets into the register, a ticket, a chat or a commit. Describe them by kind and count.
 
 ### 2. Triage
 
@@ -73,7 +73,7 @@ Stop the damage first, keep evidence second, fix third. Each action below is a p
 | Leaked or suspected master key | Add a new key, rewrap every tenant's data keys, remove the old key ([ADR 0033](../adr/0033-envelope-encryption-with-tenant-data-keys.md)) (ask) |
 | Cross-tenant read or write | Turn the route off or deploy a fix that refuses the request. Keep the logs |
 | Public or misconfigured R2 object | Turn public access off on the bucket (ask if it changes an existing setting) |
-| Compromised user or staff account | End the account's sessions, deactivate it in Zitadel (ask), check its audit trail and any emergency access it opened ([ADR 0066](../adr/0066-emergency-access-per-clinical-project.md)) |
+| Compromised user or staff account | End the account's sessions, deactivate it in Zitadel (ask), check its audit trail |
 | PHI found in logs or telemetry | Stop the sender, delete the events at Sentry or Grafana (ask), fix the scrubber allow-list ([ADR 0040](../adr/0040-observability-and-phi-scrubbing.md)) |
 | Abuse or denial of service | Tighten the edge rate limits ([ADR 0088](../adr/0088-rate-limits-in-postgres-and-at-the-edge.md)) |
 | Unexpected charge or resource nobody created | Stop and tell the owner, as AGENTS.md says. Do not delete it before the owner looks |
@@ -94,11 +94,11 @@ Judge the risk to people, not to Parfocal. Write the answer and the reasons in t
 
 | Factor | Lowers the risk | Raises the risk |
 |---|---|---|
-| Data class | Operational data, pseudonymous ids | Health data, patient identifiers, free text notes, credentials |
+| Data class | Operational data, pseudonymous ids | Personal data in file names or notes, credentials |
 | Protection | Sealed by tenant keys that were not exposed ([ADR 0033](../adr/0033-envelope-encryption-with-tenant-data-keys.md)) | Clear text, or the keys went with the data |
 | Who got it | A trusted recipient who confirms deletion | Unknown party, public internet |
 | Scale | One record, one person | Many people, many workspaces |
-| People | Staff with a work account | Patients, which is special category data under Art. 9 |
+| People | Staff with a work account | People whose health data a file holds, which is special category data under Art. 9 |
 
 Outcomes:
 
@@ -156,7 +156,7 @@ SEC-018 asks that contacts be configured for alerting. That needs the owner's ac
 | SLO burn alerts in `parfocal_common.alerting` (OPS-007, alerting and on-call) | Availability, tile latency, ingest time or pre-read time burning its error budget | Email to `ALERT_PAGE_EMAIL` for pages and `ALERT_TICKET_EMAIL` for tickets, both `security@parfocal.eu` | Built and tested against fakes. Nothing runs them in production until OPS-006 emits the SLI events and schedules the check |
 | Cross-workspace audit watch in `parfocal_api.security_alerts` (OPS-007, alerting and on-call) | An audit event by anyone but a platform operator whose target is not in the actor's workspace | Page email to `ALERT_PAGE_EMAIL` | Same as above, it needs a scheduled run |
 
-The policy is [ADR 0340](../adr/0340-slos-and-alerts-as-code-routed-by-email.md) (SLOs and alerts as code, routed by email). Apart from the cross-workspace watch, no channel alerts on a security event in production, such as a burst of failed sign-ins, an emergency access grant or an audit chain break.
+The policy is [ADR 0340](../adr/0340-slos-and-alerts-as-code-routed-by-email.md) (SLOs and alerts as code, routed by email). Apart from the cross-workspace watch, no channel alerts on a security event in production, such as a burst of failed sign-ins, or an audit chain break.
 
 ### Finding audit events that crossed workspaces
 
@@ -167,16 +167,14 @@ SELECT e.occurred_at, e.tenant_id AS actor_workspace, t.tenant_id AS target_work
        e.seq, e.action, e.target_type, e.target_id
 FROM audit_events e
 JOIN (
-  SELECT 'case' AS kind, id, tenant_id FROM cases
+  SELECT 'folder' AS kind, id, tenant_id FROM folders
   UNION ALL SELECT 'slide', id, tenant_id FROM slides
   UNION ALL SELECT 'project', id, tenant_id FROM projects
-  UNION ALL SELECT 'patient', id, tenant_id FROM patients
   UNION ALL SELECT 'result-set', id, tenant_id FROM result_sets
   UNION ALL SELECT 'upload', id, tenant_id FROM uploads
   UNION ALL SELECT 'review-task', id, tenant_id FROM review_tasks
   UNION ALL SELECT 'annotation', id, tenant_id FROM annotations
   UNION ALL SELECT 'thread', id, tenant_id FROM threads
-  UNION ALL SELECT 'clinical-report', id, tenant_id FROM clinical_reports
 ) t ON t.kind = e.target_type AND t.id = e.target_id
 WHERE e.actor_kind <> 'operator'
   AND e.tenant_id IS DISTINCT FROM t.tenant_id
@@ -184,7 +182,7 @@ WHERE e.actor_kind <> 'operator'
 ORDER BY e.occurred_at;
 ```
 
-The result holds ids only. Write counts, not ids of patients, into the register.
+The result holds ids only. Write counts, not names, into the register.
 
 ### Owner checklist
 
@@ -226,4 +224,4 @@ Parfocal does not serve covered entities in the United States today, so HIPAA do
 
 ## Keeping this runbook current
 
-Read it again after every SEV1 or SEV2, after each tabletop exercise, when a subprocessor is added and on the day the first tenant with real patient data arrives.
+Read it again after every SEV1 or SEV2, after each tabletop exercise, when a subprocessor is added and on the day the first tenant whose slides may hold personal data arrives.

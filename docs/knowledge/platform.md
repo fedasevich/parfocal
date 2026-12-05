@@ -40,7 +40,7 @@ Estimated on 2026-11-18 for OPS-020 (pin storage, database and Modal functions p
 | Neon `still-field-25034761` | Frankfurt | none | $0, free plan |
 | R2 `parfocal-dev-eu` | EU jurisdiction | none | $0, same $0.015 per GB |
 
-A 2 tile run waited 18 minutes for an L4 on 2026-11-23, and another waited 29.6 minutes for an L4 on 2026-11-24, which is why the GPU pools now take any card in any region until the first real patient data arrives. The US counterparts are not built because no US tenant exists.
+A 2 tile run waited 18 minutes for an L4 on 2026-11-23, and another waited 29.6 minutes for an L4 on 2026-11-24, which is why the GPU pools now take any card in any region until the first real slides with personal data arrive. The US counterparts are not built because no US tenant exists.
 
 ## The Workers free plan runs out on tile traffic
 

@@ -2051,42 +2051,32 @@
       "bytes": 41915
     },
     {
-      "file": "components-new-project-and-case--new-case-deidentified--dark--comfortable.png",
-      "sha256": "7e3e2ebaf69c721a5a696b68e9efc302af9e858cf97d73f72e1a2d3f62cff647",
-      "bytes": 34588
+      "file": "components-new-project-and-folder--new-folder--dark--comfortable.png",
+      "sha256": "5a490e1d40e2fd326629bdbea237a269651265f50296f00777eb31eb0f3de3a0",
+      "bytes": 31755
     },
     {
-      "file": "components-new-project-and-case--new-case-deidentified--dark--compact.png",
-      "sha256": "2bdb1cec3680c77a25057138fc9e44bbb98ffb34ed176217de3b1eeea3bc4ef4",
-      "bytes": 34584
+      "file": "components-new-project-and-folder--new-folder--light--comfortable.png",
+      "sha256": "a5f90446cc6773ceadf3aa9eb4f000301dce864731680f7c4b045fe2c78ce9b4",
+      "bytes": 34167
     },
     {
-      "file": "components-new-project-and-case--new-case-deidentified--light--comfortable.png",
-      "sha256": "c3632be773916e613c84ee1a8cf284320826cc64dba4d0a3cfe31f039bb8a311",
-      "bytes": 35329
-    },
-    {
-      "file": "components-new-project-and-case--new-case-deidentified--light--compact.png",
-      "sha256": "206ec2474fd99ac19d23a140f1d1008f5044cec58dc52559565440655af062c6",
-      "bytes": 35291
-    },
-    {
-      "file": "components-new-project-and-case--new-project--dark--comfortable.png",
+      "file": "components-new-project-and-folder--new-project--dark--comfortable.png",
       "sha256": "3298bca4827ab08793ccbce38623b7c8b2264e1c3e68a9d68a198a53201482ae",
       "bytes": 70108
     },
     {
-      "file": "components-new-project-and-case--new-project--dark--compact.png",
+      "file": "components-new-project-and-folder--new-project--dark--compact.png",
       "sha256": "fa79374f0d7b7705c6dfe40a06b73782a004045bcc58577d9bd6dc7213e05820",
       "bytes": 70017
     },
     {
-      "file": "components-new-project-and-case--new-project--light--comfortable.png",
+      "file": "components-new-project-and-folder--new-project--light--comfortable.png",
       "sha256": "4092c97580fd6a9c5bf46d08d3795c552139ce09a4e20c31ca99982101ea2c69",
       "bytes": 71691
     },
     {
-      "file": "components-new-project-and-case--new-project--light--compact.png",
+      "file": "components-new-project-and-folder--new-project--light--compact.png",
       "sha256": "bfff155feb7e5b2a7869dbbce2d3b7a34d890b7a7884eb070bc3a5047c08b360",
       "bytes": 71608
     },
@@ -2751,34 +2741,44 @@
       "bytes": 53829
     },
     {
-      "file": "components-review-popovers--slides-in-case--dark--comfortable.png",
-      "sha256": "64e825ccd8ef1ad00d73b7ef482908e2529701bf93ccf99ea24dc66c77a0f1fa",
-      "bytes": 60071
+      "file": "components-review-popovers--slides-in-folder--dark--comfortable.png",
+      "sha256": "77bd87acae86ef3b1cd2b1fa13e04b3a6162c0484592b62bfd359506ab7742ee",
+      "bytes": 61617
     },
     {
-      "file": "components-review-popovers--slides-in-case--light--comfortable.png",
-      "sha256": "fc732082ecbb9a8895b83dd7b76dff61afcc1a62c3d336566dcdff9f6f8d7b2e",
-      "bytes": 63949
+      "file": "components-review-popovers--slides-in-folder--light--comfortable.png",
+      "sha256": "8e34567c5c69c60dd9d7cc92a436029c640a304c8fdd688f6c14bd6ede0c943d",
+      "bytes": 65081
     },
     {
       "file": "components-review-popovers--slides-many-with-long-names--dark--comfortable.png",
-      "sha256": "d276c50346dcf342b11b3314c541b314bc022599e30889680bc818a669a18fa1",
-      "bytes": 104867
+      "sha256": "bc1420ca6dc7f429f9f3d4d13ebaeeff9dca2d01d5d5989f194100dfd17dd8f9",
+      "bytes": 104975
     },
     {
       "file": "components-review-popovers--slides-many-with-long-names--light--comfortable.png",
-      "sha256": "6a2d951f17ccfa1f7a251a4947ad565acd54080382ed3c9b340fc6a655255e7c",
-      "bytes": 108513
+      "sha256": "fc0c11c30dfca5e398d520602f0faffadf8698b581c640bf2ccf4cc4daf10709",
+      "bytes": 108596
     },
     {
-      "file": "components-review-popovers--slides-one-slide-no-loose--dark--comfortable.png",
-      "sha256": "1c26ff30a86827171cab2b5abf7a85c1798a51823a659bbd69abc2fd463a8360",
-      "bytes": 38310
+      "file": "components-review-popovers--slides-one-slide-only--dark--comfortable.png",
+      "sha256": "dbb9fb0215cc214c9eb4abcd4a84ded9012328547ffa5550bb9984d30e8b6731",
+      "bytes": 38409
     },
     {
-      "file": "components-review-popovers--slides-one-slide-no-loose--light--comfortable.png",
-      "sha256": "ecc4513416dd430fc0c5b5ac78faeaa16fbde410dca67cbe3c3aa43adc0437b5",
-      "bytes": 41078
+      "file": "components-review-popovers--slides-one-slide-only--light--comfortable.png",
+      "sha256": "76d254cb0a3a38934d794d5e29b33138584e06d8f4ed7552f398db5239dbd73c",
+      "bytes": 41137
+    },
+    {
+      "file": "components-review-popovers--slides-outside-folder--dark--comfortable.png",
+      "sha256": "5b46d8dc64e9643a0aa0a3ecbf46846c9b661f97a053a0f8c3681ffd958629c3",
+      "bytes": 45487
+    },
+    {
+      "file": "components-review-popovers--slides-outside-folder--light--comfortable.png",
+      "sha256": "8fb298eeb8e8133420adec4b1239a173edf07832bea048715bc3b9a40e023a90",
+      "bytes": 49105
     },
     {
       "file": "components-review-popovers--top-bar-ring-empty--dark--comfortable.png",

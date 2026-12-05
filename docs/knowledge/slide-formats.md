@@ -36,9 +36,9 @@ The `formats` job in `.github/workflows/ci.yml` fetches the `small` and `formats
 
 Goldens live in `workers/ingest/tests/golden/overviews` at 128 px. After a deliberate change, rewrite them with `PARFOCAL_UPDATE_GOLDEN=1 uv run pytest workers/ingest/tests/test_thumbnail.py` and look at every changed image before committing.
 
-## Labels and macros are extracted, never shown by default
+## Labels and macros are no longer stored
 
-`parfocal_ingest.associated.associated_images(path, pyramid)` returns the label as PNG (lossless, so a barcode stays readable) and the macro as JPEG at quality 90, flattened onto white. They come from OpenSlide's associated images, wsidicom's label and overview, or OME series named `label` and `macro`. Labels and macros can carry names and barcodes, so they are stored apart from the slide and served only as [ADR 0124](../adr/0124-labels-and-macros-only-for-whole-project-readers-in-clinical-projects.md) (labels and macros only for whole-project readers in clinical projects) allows. Never log them or commit them as goldens. The tests check sizes, format and that the image is not blank. Which files carry what: SVS, Huron, MIRAX, Philips-3 and the DICOM sets have both, NDPI, Leica SCN, BIF, Argos, Philips-4 and the CAMELYON tumour slide have only a macro, and generic TIFF and the CAMELYON test slide have neither. The Leica SCN macro is the 1616×4668 image that the level table skips, and the BIF macro is the `Overview` series of the whole glass.
+Labels and macros can carry names and barcodes, so since [ADR 0450](../adr/0450-cases-become-plain-folders-and-everything-clinical-is-removed.md) (cases become plain folders and everything clinical is removed) the app neither extracts nor serves them. Never log such images or commit them as goldens. The original file still holds them, which the next section covers. Which files carry what: SVS, Huron, MIRAX, Philips-3 and the DICOM sets have both, NDPI, Leica SCN, BIF, Argos, Philips-4 and the CAMELYON tumour slide have only a macro, and generic TIFF and the CAMELYON test slide have neither. The Leica SCN macro is the 1616×4668 image that the level table skips, and the BIF macro is the `Overview` series of the whole glass. `test_restricted_ranges.py` holds their sizes.
 
 ## The macro often shows the label area, the overview never does
 
