@@ -2,6 +2,10 @@
 
 Newest entries on top. One line per piece of work, naming the backlog ID where there is one and linking the result. This file is append-only.
 
+## 2026-12-05
+
+- ADAPT-034 The first full CI run on main after the last sweep had two failures, both in tests. The cross-workspace alert test looped over every workspace other tests had left in the shared database and hit its 600 second limit, so it has its own database now. The real API folder test copied a sample slide that had no processed file, so it picks one that has. It passes against a separate local stack, which is removed again. There the logout test in login.spec.ts fails with net::ERR_ABORTED while the dev server still loads the page, but it passes in CI. TODO find out why if it ever fails in CI.
+
 ## 2026-12-04
 
 - ADAPT-035 The docs describe a research tool with plain folders and no patient data: the README, the overview, the knowledge files, the compliance and security documents and the notes on the CASES and REPORT epics. The list for THESIS-047 (the thesis text follows folders and no clinical mode) is at the end of docs/project/study-round-5.md. Uses of the old words that stay: ADR titles and links, task IDs and dated records (history), the English word case as in letter case, worst case and test case, the sentence that the app has no field for patient data, and the round 4 study task names open-case and patient-details. Analytics events keep the property case_id, so old and new numbers compare, and the webhook reader still accepts case_id from stored answers. With it landed the last pieces of ADAPT-034 (last sweep): the dead label and macro extraction is gone, the sign-in test follows the project page, and 14 UI baselines are approved, of which 12 are for renamed stories.
