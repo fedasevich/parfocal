@@ -4441,14 +4441,24 @@
       "bytes": 7239
     },
     {
+      "file": "controls-select--long-names--dark--comfortable.png",
+      "sha256": "1f1c4c3beaf29590e0c35d9637b695bf56c0a5e43ab68b8724136b00c867896c",
+      "bytes": 24060
+    },
+    {
+      "file": "controls-select--long-names--light--comfortable.png",
+      "sha256": "d08ec9f80d82da65d4d253f9fd3b17e845ec54d72a926f8de7f1f11ca980b3ce",
+      "bytes": 27051
+    },
+    {
       "file": "controls-select--open--dark--comfortable.png",
-      "sha256": "315eea93bd004e400e049b79cd21b7b65a5f1d68ab5b71c567d3c74005e6e958",
-      "bytes": 14647
+      "sha256": "c70c67b4aab8a5d89d28d2f274c586cafac1a7af05a58163cdea358a5505f716",
+      "bytes": 14659
     },
     {
       "file": "controls-select--open--light--comfortable.png",
-      "sha256": "ffe1a39840f382626ff2b58f9621b938cb2a1ae1d09d3457318ea16e5176e236",
-      "bytes": 17227
+      "sha256": "2ab4a3fcce336e911a68568f2eef288076dd9fec0df743a697eb1bfd69626303",
+      "bytes": 17245
     },
     {
       "file": "controls-slider--default--dark--comfortable.png",
