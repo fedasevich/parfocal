@@ -13742,7 +13742,7 @@ msgid "Press any key to see what it does…"
 msgstr ""
 
 #: src/screens/project/settings-zones.tsx
-msgid "Press Enter to save. The colour stays when you rename."
+msgid "Press Enter to save."
 msgstr ""
 
 #: src/screens/hotkeys-spike/hotkeys-spike.tsx
@@ -13863,6 +13863,10 @@ msgstr ""
 #. placeholder {0}: project.code
 #: src/routes/prototype.tsx
 msgid "Project · {0}"
+msgstr ""
+
+#: src/screens/project/settings-zones.tsx
+msgid "Project color"
 msgstr ""
 
 #: src/screens/project/settings-zones.tsx

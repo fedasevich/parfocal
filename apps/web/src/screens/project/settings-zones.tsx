@@ -7,10 +7,17 @@ import {
 } from "@parfocal/api-client";
 import { Input } from "@parfocal/ui/components/input";
 import { NumberStepper } from "@parfocal/ui/components/number-stepper";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@parfocal/ui/components/select";
 import { Hint, Zone } from "@parfocal/ui/components/zone";
 import { useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
-import { projectColour } from "../palette.ts";
+import { projectColour, projectPalette } from "../palette.ts";
 import { matchLimits } from "./settings-model.ts";
 
 type Toast = (message: ReactNode, onUndo?: () => void) => void;
@@ -19,6 +26,7 @@ type Defaults = Partial<
   Pick<
     Project,
     | "name"
+    | "colour"
     | "blinded"
     | "ai_hidden_first_read"
     | "study_template_id"
@@ -46,8 +54,10 @@ export function useProjectChange(project: Project, toast: Toast) {
             return;
           }
           queryClient.setQueryData(getGetProjectQueryKey(project.id), response);
-          if (next.name !== undefined) {
+          if (next.name !== undefined || next.colour !== undefined) {
             void queryClient.invalidateQueries({ queryKey: getListProjectsQueryKey() });
+          }
+          if (next.name !== undefined) {
             toast(t`Project renamed.`);
           }
         },
@@ -106,13 +116,15 @@ export function IdMatchingZone({
 }
 
 export function NameZone({
-  project,
+  colour,
   name,
   onRename,
+  onColourChange,
 }: {
-  project: Project;
+  colour: number;
   name: string;
   onRename: (name: string) => void;
+  onColourChange: (colour: number) => void;
 }) {
   const { t } = useLingui();
   const [draft, setDraft] = useState(name);
@@ -127,15 +139,46 @@ export function NameZone({
   };
   return (
     <Zone title={t`Name`}>
-      <div className="relative">
-        <span
-          aria-hidden
-          className="pointer-events-none absolute top-1/2 left-2.5 size-2.5 -translate-y-1/2 rounded-[3px]"
-          style={{ background: projectColour(project.colour) }}
-        />
+      <div className="flex items-center gap-2">
+        <Select
+          value={String(colour)}
+          onValueChange={(next) => {
+            if (next !== null) onColourChange(Number(next));
+          }}
+          items={projectPalette.map((item) => ({ value: String(item.index), label: item.name }))}
+        >
+          <SelectTrigger
+            size="sm"
+            aria-label={t`Project color`}
+            data-testid="project-colour-picker"
+            className="w-auto shrink-0"
+          >
+            <span
+              aria-hidden
+              data-testid="project-colour-swatch"
+              className="size-2.5 shrink-0 rounded-[3px]"
+              style={{ background: projectColour(colour) }}
+            />
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {projectPalette.map((item) => (
+              <SelectItem key={item.index} value={String(item.index)}>
+                <span className="inline-flex items-center gap-2">
+                  <span
+                    aria-hidden
+                    className="size-2.5 shrink-0 rounded-[3px]"
+                    style={{ background: item.colour }}
+                  />
+                  {item.name}
+                </span>
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
         <Input
           aria-label={t`Project name`}
-          className="pl-7 font-medium"
+          className="font-medium"
           maxLength={120}
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
@@ -147,7 +190,7 @@ export function NameZone({
         />
       </div>
       <Hint className="mt-1.5">
-        <Trans>Press Enter to save. The colour stays when you rename.</Trans>
+        <Trans>Press Enter to save.</Trans>
       </Hint>
     </Zone>
   );

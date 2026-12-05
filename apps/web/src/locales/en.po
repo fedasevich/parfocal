@@ -13751,8 +13751,8 @@ msgid "Press any key to see what it does…"
 msgstr "Press any key to see what it does…"
 
 #: src/screens/project/settings-zones.tsx
-msgid "Press Enter to save. The colour stays when you rename."
-msgstr "Press Enter to save. The colour stays when you rename."
+msgid "Press Enter to save."
+msgstr "Press Enter to save."
 
 #: src/screens/hotkeys-spike/hotkeys-spike.tsx
 msgid "Press G then 2. Tap Z to open the whole slide, press it again to close, or hold it to peek."
@@ -13873,6 +13873,10 @@ msgstr "Project"
 #: src/routes/prototype.tsx
 msgid "Project · {0}"
 msgstr "Project · {0}"
+
+#: src/screens/project/settings-zones.tsx
+msgid "Project color"
+msgstr "Project color"
 
 #: src/screens/project/settings-zones.tsx
 msgid "Project name"

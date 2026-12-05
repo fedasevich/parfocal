@@ -113,7 +113,6 @@ export const toProject = (project: ScenarioProject): Project => ({
   number: Number(project.code.slice(1)),
   name: project.name,
   sample: false,
-  colour: project.colour,
   template: project.template,
   viewer_parts: viewerPartsOf(project.template),
   ...projectDefaultsOf(project),

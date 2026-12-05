@@ -142,9 +142,10 @@ export function SettingsTab({
       <Zones>
         <NameZone
           key={value.name}
-          project={project}
+          colour={value.colour}
           name={value.name}
           onRename={(name) => change({ name })}
+          onColourChange={(colour) => change({ colour })}
         />
         <Zone
           title={t`Review defaults`}
