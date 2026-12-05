@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-05
 
+- PROTO-262 Main CI run 47529440039 is green after the v0.111.0 test fixes. Cleanup done: only the main checkout and the main branch remain, and the local containers are stopped.
 - PROTO-262 Main CI run 47525259799 still failed on two orderFolders matrix cases (409), because earlier folder calls in the same workspace create and delete folders. The matrix now lists the live folders right before it orders them. The folder cases pass locally in CI order.
 - PROTO-262 Fixed the CI failures v0.111.0 left on main: the permission matrix now orders the project's live folders, the isolation suite covers orderFolders and setFolderStart, and five browser specs match the folder menus and the removed sidebar New project entry. Test changes only.
 - PROTO-262 Branch cleanup for the owner: deleted 123 merged local branches and 9 merged remote ones. Also deleted six stale unmerged branches whose tasks are done: the OPS-030 home speed branch (e1570164, local copy and origin/ops-030-home-speed), a PROTO-134 sign-in branch (ea863281), the PROTO-125 map marker branch (94723334, which landed as PROTO-129), the TEST-061 temporary bench workflow (origin/ci-repair-3-bench-10, 3db9793a) and origin/main-kml5t7 (bf79fef9, a dropped FOUND-018 stack dump). Only main and fix-111 remain.
