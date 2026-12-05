@@ -103,7 +103,7 @@ for (const target of targets) {
     await expect(dialog).toBeHidden();
     expect(bodies[0]).toEqual({ name: target.label });
 
-    const group = page.getByRole("row", { name: new RegExp(target.label) });
+    const group = page.getByTestId("folder-group").filter({ hasText: target.label });
     await expect(group).toBeVisible();
     await chooseFromFolderMenu(group, "Upload slides");
     await expect(page).toHaveURL(new RegExp(`/folders/${folderId}/upload`));

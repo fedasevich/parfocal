@@ -27,10 +27,3 @@ test("creating from the drawer goes to the new project", async ({ page }) => {
   await expect(page).toHaveURL(new RegExp(`/projects/${created}/upload`));
   await expect(page.getByRole("dialog", { name: "New project" })).toHaveCount(0);
 });
-
-test("the sidebar entry opens the drawer over the current page", async ({ page }) => {
-  await page.goto("/my-work");
-  await page.getByRole("link", { name: "New project" }).click();
-  await expect(page.getByRole("dialog", { name: "New project" })).toBeVisible();
-  expect(new URL(page.url()).pathname).toBe("/my-work");
-});

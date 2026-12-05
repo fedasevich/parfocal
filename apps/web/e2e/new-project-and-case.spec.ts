@@ -85,7 +85,7 @@ test("a folder in an existing project is created", async ({ page }) => {
   await dialog.getByLabel("Name").fill("S26-90002");
   await dialog.getByRole("button", { name: "Create folder" }).click();
   await expect(dialog).toBeHidden();
-  await expect(page.getByRole("row", { name: /S26-90002/ })).toBeVisible();
+  await expect(page.getByTestId("folder-group").filter({ hasText: "S26-90002" })).toBeVisible();
   expect(bodies.at(-1)).toEqual({ name: "S26-90002" });
   expect(errors).toEqual([]);
 });

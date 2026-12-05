@@ -65,7 +65,7 @@ test("a joined participant seat shows no New project and no Admin anywhere", asy
   await page.getByRole("textbox", { name: "Code to prepare" }).fill("p-seat");
   await page.getByRole("button", { name: "Make a join link" }).click();
   await expect(page.getByTestId("study-prepare-status")).toContainText("Study P-SEAT is ready.");
-  await expect(page.getByRole("link", { name: "New project" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "New project" }).first()).toBeVisible();
   const url = await page.getByTestId("study-join-link").inputValue();
 
   const remote = await browser.newContext({ viewport: { width: 1440, height: 900 } });

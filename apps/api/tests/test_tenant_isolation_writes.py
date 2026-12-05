@@ -606,6 +606,8 @@ WRITE_ROUTES: dict[str, Write] = {
     "createFolder": Write(body=constant({"name": "C-2"})),
     "renameFolder": Write(body=constant({"name": "Renamed folder"})),
     "deleteFolder": Write(),
+    "orderFolders": Write(body=lambda a: {"folder_ids": [str(a.ids["case"])]}),
+    "setFolderStart": Write(body=constant({"starts_collapsed": True})),
     "connectLabModel": Write(body=lab_model, admin_rights=True, refused=400, linked=True),
     "createStudyTemplate": Write(
         body=template_naming, admin_rights=True, refused=201, accepted_because=STORED_AS_TEXT

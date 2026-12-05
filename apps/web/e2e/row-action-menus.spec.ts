@@ -48,6 +48,7 @@ test("the slide menu reaches Edit and the move action with the keyboard", async 
   await expect(page.getByRole("dialog", { name: "Edit slide" })).toBeHidden();
   await loose.getByTestId("slide-row-menu").focus();
   await page.keyboard.press("Enter");
+  await expect(page.getByRole("menuitem", { name: "Edit" })).toBeFocused();
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
   await expect(page.getByRole("dialog", { name: "File into a folder" })).toBeVisible();
