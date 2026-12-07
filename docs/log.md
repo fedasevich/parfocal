@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-07
 
+- PILOT-010 Owner 2026-12-07: build the study findings in parallel with three agents, PILOT-017, PILOT-018, PILOT-019, PILOT-020 and PILOT-021, then deploy them with PILOT-015. Skip PILOT-016 (click a cell to decide), the owner is not sure about it. Do not get blocked long by CI or tests.
 - PILOT-021 Owner 2026-12-07: the study replay should draw lines for the pointer movement to show how the mouse moved. Written down only, not built yet.
 - PILOT-020 Owner 2026-12-07 pointed out the replay was already asked to be fixed. It was, on 2026-12-02 under PILOT-010 (v0.85.0), from a cause read from the code only and never checked on a real deployed recording.
 - PILOT-020 Owner 2026-12-07: the P-TEST replay again captured nothing useful, only an unstyled first page and the pointer. Written down with the likely causes, not built yet.
