@@ -3,6 +3,7 @@ import {
   getListStudySessionsQueryKey,
   getStudyTrace,
   useDeleteStudyRecording,
+  useDeleteStudySession,
   useListStudyLinks,
   useListStudySessions,
   useMarkStudyDryRun,
@@ -141,6 +142,16 @@ export function ConsoleParticipants() {
       },
     },
   });
+  const deletingSession = useDeleteStudySession({
+    mutation: {
+      onSuccess: async (_done, { sessionKey }) => {
+        setReplay((open) => (open?.key === sessionKey ? null : open));
+        setAskingSession(null);
+        await queryClient.invalidateQueries({ queryKey: getListStudySessionsQueryKey() });
+      },
+    },
+  });
+  const [askingSession, setAskingSession] = useState<ConsoleRow | null>(null);
   const [removed, setRemoved] = useState<ReadonlySet<string>>(new Set());
   const [asking, setAsking] = useState<ConsoleRow | null>(null);
   const [replay, setReplay] = useState<Replay | null>(null);
@@ -275,6 +286,17 @@ export function ConsoleParticipants() {
                             <Trans>Delete recording</Trans>
                           </Button>
                         )}
+                        <Button
+                          size="sm"
+                          variant="destructive"
+                          busy={
+                            deletingSession.isPending &&
+                            deletingSession.variables.sessionKey === row.sessionKey
+                          }
+                          onClick={() => setAskingSession(row)}
+                        >
+                          <Trans>Delete session</Trans>
+                        </Button>
                       </div>
                     )}
                   </td>
@@ -302,6 +324,26 @@ export function ConsoleParticipants() {
           deleting.mutate({ sessionKey: asking.sessionKey });
         }}
         onCancel={() => setAsking(null)}
+      />
+      <SmallModal
+        open={askingSession !== null}
+        onOpenChange={(open) => {
+          if (!open && !deletingSession.isPending) setAskingSession(null);
+        }}
+        title={<Trans>Delete the session of {askingSession?.code}?</Trans>}
+        subtitle={
+          <Trans>
+            The whole session goes away for good: the task results, timings, questionnaire answers
+            and the recording.
+          </Trans>
+        }
+        primaryLabel={<Trans>Delete session</Trans>}
+        primaryBusy={deletingSession.isPending}
+        onPrimary={() => {
+          if (askingSession?.sessionKey === undefined) return;
+          deletingSession.mutate({ sessionKey: askingSession.sessionKey });
+        }}
+        onCancel={() => setAskingSession(null)}
       />
       {replay === null ? null : (
         <section

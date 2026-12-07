@@ -705,6 +705,7 @@ UNAIMED_WRITES: dict[str, str] = {
     "saveStudyTracePart": "stores a trace part under a key in the caller's workspace",
     "markStudyDryRun": "marks a session by its key, and row security hides other workspaces' keys",
     "deleteStudyRecording": "deletes by session key, and row security hides other workspaces' keys",
+    "deleteStudySession": "deletes by session key, and row security hides other workspaces' keys",
     "endOtherSessions": "ends the caller's own other sessions",
     "returnFromTourRole": "restores the caller's own session to the account it started from",
     **dict.fromkeys(

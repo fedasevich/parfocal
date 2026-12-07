@@ -1109,6 +1109,7 @@ GUARDED_CALLS: dict[str, Callable[[Workspace], Call]] = {
     "deleteStudyRecording": lambda _: Call(
         "DELETE", "/api/tenant/study-sessions/matrix-session/trace"
     ),
+    "deleteStudySession": lambda _: Call("DELETE", "/api/tenant/study-sessions/matrix-session"),
     "prepareStudyParticipant": lambda _: Call("POST", "/api/tenant/study-participants/P-MX"),
     "removeStudyParticipant": lambda _: Call("DELETE", "/api/tenant/study-participants/P-MX"),
     "prepareStudyLink": lambda _: Call("POST", "/api/tenant/study-participants/P-MX/link"),

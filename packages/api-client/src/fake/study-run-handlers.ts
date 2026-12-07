@@ -1,6 +1,7 @@
 import type { RequestHandler } from "msw";
 import {
   getDeleteStudyRecordingMockHandler,
+  getDeleteStudySessionMockHandler,
   getGetStudyTraceMockHandler,
   getListStudySessionsMockHandler,
   getMarkStudyDryRunMockHandler,
@@ -140,6 +141,17 @@ export function studyRunHandlers(): RequestHandler[] {
       const deleted = store.parts[sessionKey]?.length ?? 0;
       const { [sessionKey]: _removed, ...kept } = store.parts;
       writeStore({ ...store, parts: kept });
+      return { deleted_parts: deleted };
+    }),
+    getDeleteStudySessionMockHandler(({ params }) => {
+      const sessionKey = keyOf(params);
+      const store = readStore();
+      const deleted = store.parts[sessionKey]?.length ?? 0;
+      const { [sessionKey]: _removed, ...kept } = store.parts;
+      writeStore({
+        sessions: store.sessions.filter((row) => row.session_key !== sessionKey),
+        parts: kept,
+      });
       return { deleted_parts: deleted };
     }),
     getMarkStudyDryRunMockHandler(async ({ request, params }) => {

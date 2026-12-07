@@ -2001,6 +2001,10 @@ msgstr "{duplicate} is skipped. The other {0} slides upload."
 msgid "{duplicate} replaces the slide in {projectCode}. Its reviews stay."
 msgstr "{duplicate} replaces the slide in {projectCode}. Its reviews stay."
 
+#: src/screens/disagreements/optimistic-saves.tsx
+msgid "{failed} changes were not saved and are back as they were."
+msgstr "{failed} changes were not saved and are back as they were."
+
 #: ../../packages/ui/src/components/auth.tsx
 msgid "{first}'s work is saved."
 msgstr "{first}'s work is saved."
@@ -2667,6 +2671,10 @@ msgstr "0 is the sharpest level. Each level up halves the size."
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "1 change"
 msgstr "1 change"
+
+#: src/screens/disagreements/optimistic-saves.tsx
+msgid "1 change was not saved and is back as it was."
+msgstr "1 change was not saved and is back as it was."
 
 #: src/screens/upload/upload-page.tsx
 msgid "1 file waits for a slide. Without one it stays out."
@@ -6628,6 +6636,10 @@ msgstr "Delete recording"
 msgid "Delete result set"
 msgstr "Delete result set"
 
+#: src/study/console-participants.tsx
+msgid "Delete session"
+msgstr "Delete session"
+
 #: src/viewer/slide-stage.tsx
 msgid "Delete shape"
 msgstr "Delete shape"
@@ -6636,6 +6648,11 @@ msgstr "Delete shape"
 #: src/study/console-participants.tsx
 msgid "Delete the recording of {0}?"
 msgstr "Delete the recording of {0}?"
+
+#. placeholder {0}: askingSession?.code
+#: src/study/console-participants.tsx
+msgid "Delete the session of {0}?"
+msgstr "Delete the session of {0}?"
 
 #: ../../packages/ui/src/components/annotate-task.tsx
 #: ../../packages/ui/src/components/report-editor-pages.tsx
@@ -6799,6 +6816,7 @@ msgstr "Disliked"
 
 #: ../../packages/ui/src/components/error-toast.tsx
 #: ../../packages/ui/src/components/viewer-notices.tsx
+#: src/screens/disagreements/optimistic-saves.tsx
 msgid "Dismiss"
 msgstr "Dismiss"
 
@@ -19058,6 +19076,10 @@ msgstr "The walkthrough follows the map from upload to the signed evaluation rep
 msgid "The watched folder could not be changed."
 msgstr "The watched folder could not be changed."
 
+#: src/study/console-participants.tsx
+msgid "The whole session goes away for good: the task results, timings, questionnaire answers and the recording."
+msgstr "The whole session goes away for good: the task results, timings, questionnaire answers and the recording."
+
 #: src/screens/review/slide-still.tsx
 msgid "The whole slide"
 msgstr "The whole slide"
@@ -19754,6 +19776,7 @@ msgstr "True positives"
 #: ../../packages/ui/src/components/slide-done-card.tsx
 #: ../../packages/ui/src/components/viewer-notices.tsx
 #: src/feedback/feedback-dialog.tsx
+#: src/screens/disagreements/optimistic-saves.tsx
 #: src/screens/evaluation/evaluation-screen.tsx
 #: src/screens/home/announcements.tsx
 #: src/screens/home/home-screen.tsx
@@ -21015,6 +21038,10 @@ msgstr "Whole slide key"
 #: ../../packages/ui/src/components/review-popovers.tsx
 msgid "Whole task"
 msgstr "Whole task"
+
+#: src/study/trace/replay-panel.tsx
+msgid "Whole task path"
+msgstr "Whole task path"
 
 #: src/screens/upload/formats-drawer.tsx
 msgid "Whole-slide images as the scanner writes them, up to 20 GB each: Aperio SVS, Hamamatsu NDPI, 3DHISTECH MRXS, pyramidal TIFF and OME-TIFF, Zeiss CZI, Philips iSyntax and DICOM WSI."

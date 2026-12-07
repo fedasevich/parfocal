@@ -279,3 +279,43 @@ async def delete_study_recording(
         details={"session_key": session_key, "parts": deleted},
     )
     return StudyRecordingDeleted(deleted_parts=deleted)
+
+
+class StudySessionDeleted(BaseModel):
+    deleted_parts: int
+
+
+@tenant_router.delete(
+    "/{session_key}",
+    operation_id="deleteStudySession",
+    **require(Permission.EDIT_PROJECTS, write=True),
+)
+async def delete_study_session(
+    session_key: SessionKey, principal: CurrentPrincipal, connection: TenantConnection
+) -> StudySessionDeleted:
+    refuse_study_seats(principal)
+    known = await connection.scalar(
+        select(study_sessions.c.session_key).where(study_sessions.c.session_key == session_key)
+    )
+    if known is None:
+        raise StudySessionNotFoundError
+    removed = await connection.execute(
+        delete(study_trace_parts)
+        .where(study_trace_parts.c.session_key == session_key)
+        .returning(study_trace_parts.c.seq)
+    )
+    deleted = len(removed.all())
+    await connection.execute(
+        delete(study_sessions).where(study_sessions.c.session_key == session_key)
+    )
+    tenant_id = database_scope(principal).tenant_id
+    await record(
+        connection,
+        actor_of(principal),
+        AuditAction.STUDY_SESSION_DELETED,
+        AuditTarget.TENANT,
+        tenant_id,
+        tenant_id=tenant_id,
+        details={"session_key": session_key, "parts": deleted},
+    )
+    return StudySessionDeleted(deleted_parts=deleted)
