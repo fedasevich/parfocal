@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-07
 
+- PILOT-019 Merged. The polygon close radius went from 8 to 24 screen pixels (an own pick, the POC has no tuned value), with an 8 pixel guard so a click on the previous vertex adds no point. The study check already accepted rectangle, ellipse, freehand and polygon, since all save as polygon-shape. polygon-draft unit tests and annotate-area-tools.spec.ts cover it. Deployed dry run still to do.
 - PILOT-010 Owner 2026-12-07 correction after a rewind: build PILOT-016 (click a cell to decide), PILOT-018, PILOT-019, PILOT-020 and PILOT-021 with three agents at a time, then deploy with PILOT-015. Skip PILOT-017 (add scans from the project page), the owner is not sure about it. The earlier entry had the two swapped. For PILOT-016 the lead builds the obvious: a click on a cell selects it and opens its decision controls.
 - PILOT-010 Owner 2026-12-07: build the study findings in parallel with three agents, PILOT-017, PILOT-018, PILOT-019, PILOT-020 and PILOT-021, then deploy them with PILOT-015. Skip PILOT-016 (click a cell to decide), the owner is not sure about it. Do not get blocked long by CI or tests.
 - PILOT-021 Owner 2026-12-07: the study replay should draw lines for the pointer movement to show how the mouse moved. Written down only, not built yet.
