@@ -2,6 +2,12 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.112.2 (2026-12-07)
+
+### Fixes
+
+- PILOT-023: Count idle time from the last action so an open tab does not stretch the replay
+
 ## v0.112.1 (2026-12-07)
 
 ### Fixes
