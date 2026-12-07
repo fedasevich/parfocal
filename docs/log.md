@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-07
 
+- PILOT-017 Owner 2026-12-07: study task 7 (add new scans) should start on the project page so the participant presses the upload button in the right folder. Written down only, not built yet.
 - PILOT-015 RadioGroupItem now renders its children in place of the dot, so the study's seven point and SUS scales show their numbers in the boxes. Storybook story NumberedScale and a Playwright spec in choice-controls cover it. Not deployed yet.
 - PILOT-016 Owner 2026-12-07: in study task 3 (answer four unsure cells) clicking a cell should make the decision about it. Written down only, owner said not to build it yet.
 - PILOT-015 Owner 2026-12-07: new study findings become tasks of their own. First one, the task difficulty scale should show just the numbers 1 to 7 in its boxes.
