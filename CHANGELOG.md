@@ -2,6 +2,55 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.112.0 (2026-12-07)
+
+### Features
+
+- PILOT-019: Close an outline within 24 pixels of its start
+- PILOT-021: Draw the pointer trail and inline recorded links in the replay
+- PILOT-016: A click on a cell on the slide selects it and opens its decision controls
+
+### Fixes
+
+- PILOT-015: Show the numbers in the study rating scale boxes
+- PILOT-020: Inline recorded CSS so a sandboxed replay frame stays styled
+
+### Performance
+
+- PILOT-018: Make disagreement presses optimistic and cut review press render cost
+
+### Docs
+
+- PROTO-261: Log the v0.111.0 deploy
+- PROTO-262: Log the CI failures and the cleanup request
+- PROTO-262: Log the worktree and Docker cleanup [skip ci]
+- PROTO-262: Log the branch cleanup [skip ci]
+- PROTO-262: Log after merge
+- PROTO-262: Log the matrix fix
+- PROTO-262: Log green CI after v0.111.0 [skip ci]
+- PILOT-017: Add the project page start for the add scans study task
+- PILOT-018: Add the slow decision and disagreement presses task
+- PILOT-019: Add the forgiving outline study task
+- PILOT-020: Add the unstyled study replay task
+- PILOT-020: Note the earlier replay fix
+- PILOT-021: Add the pointer trail in the study replay
+- PILOT-010: Log the parallel build of the study findings
+- PILOT-019: Log the merge
+- PILOT-020: Log the replay merges
+- PILOT-018: Log the merge
+- PILOT-016: Log the merge
+
+### Tests
+
+- PROTO-262: Fix the matrix, isolation and browser specs for the folder menus
+- PROTO-262: Order the folders the project holds when the matrix call runs
+
+### Other
+
+- PILOT-017: Claim PILOT-017 PILOT-018 PILOT-019 PILOT-020 PILOT-021 for the parallel run
+- PILOT-016: Claim PILOT-016 and release PILOT-017
+- PILOT-016: Claim PILOT-016 and release PILOT-017
+
 ## v0.111.0 (2026-12-05)
 
 ### Features
