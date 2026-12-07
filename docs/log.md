@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-08
 
+- PILOT-024 Deployed in v0.113.0. The lead deleted all 15 test sessions in cvut-study through deleteStudySession as agent-walk (P-Y3G2, P-FHJ3, P-TEST, P-XQU6, P-Q96W x4, P-MQ95 x3, P-2LY3 x2, P-APPZ, P-LZUT), every call 200, the console list is now empty. Active workspace set back to cvut-biomedical. Cost TODO.
 - PILOT-029 Owner 2026-12-08: the Layers panel could show a small shape of each cell's outline. Written down only.
 - PILOT-028 Owner 2026-12-08: review tasks cannot really be edited or deleted, which is strange, we should be able to. Written down only.
 - PILOT-027 Owner 2026-12-08: move all the task row buttons (Slides, Evaluation, Disagreements, Reassign) into the three dots menu. Written down only.
