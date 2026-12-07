@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-08
 
+- PILOT-024 Merged. deleteStudySession (DELETE /api/tenant/study-sessions/{session_key}) removes the session row and its trace parts in one transaction, refuses study seats, audits study-session.deleted and answers 404 across workspaces. Each console row has a Delete session button with a confirm. No migration. API tests, the permission matrix, the isolation write list and study-delete-session.spec.ts pass.
 - PILOT-026 Owner 2026-12-08: My work should have a part for finished tasks, maybe below under a dropdown that shows only some of them. Written down only, not built yet.
 - PILOT-025 Owner 2026-12-08: redesign the review card's disagree form, it is hard to understand what is going on and it has almost no splitting of areas. Written down only, not built yet.
 - PILOT-024 Owner 2026-12-08: delete all the test sessions too, not just the empty ones. On 2026-12-08 the console holds 15 sessions, all test runs: P-Y3G2, P-FHJ3, P-TEST, P-XQU6, P-Q96W (4 rows), P-MQ95 (3), P-2LY3 (2), P-APPZ and P-LZUT. The lead deletes all of them after the deploy.
