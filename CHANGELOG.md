@@ -2,6 +2,24 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.112.1 (2026-12-07)
+
+### Fixes
+
+- PILOT-022: End the settle a disagreement task on any settled queue row
+- PILOT-023: Resume the participant's open session and stop recording after done
+
+### Docs
+
+- PILOT-010: Log the v0.112.0 deploy
+- PILOT-010: Log the v0.112.0 study walk and tick its tasks
+- PILOT-022: Log the merge
+- PILOT-023: Log the merge
+
+### Other
+
+- PILOT-022: Claim PILOT-022 and PILOT-023
+
 ## v0.112.0 (2026-12-07)
 
 ### Features
