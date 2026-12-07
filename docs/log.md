@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-07
 
+- PILOT-019 Owner 2026-12-07: study task 10 (outline a tumor area) is not reliable, it should be more forgiving of what can be drawn and selected. Written down only, not built yet.
 - PILOT-018 Owner 2026-12-07: decisions, cell type changes and disagreements still feel slow. PROTO-260 already made decisions and retypes optimistic, so their delay needs a trace. The disagreement queue and adjudicator view were never optimistic, they wait for each mutation and refetch the queue. Written down only, not built yet.
 - PILOT-017 Owner 2026-12-07: study task 7 (add new scans) should start on the project page so the participant presses the upload button in the right folder. Written down only, not built yet.
 - PILOT-015 RadioGroupItem now renders its children in place of the dot, so the study's seven point and SUS scales show their numbers in the boxes. Storybook story NumberedScale and a Playwright spec in choice-controls cover it. Not deployed yet.
