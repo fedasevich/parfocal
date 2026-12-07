@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-07
 
+- PILOT-020 Owner 2026-12-07 pointed out the replay was already asked to be fixed. It was, on 2026-12-02 under PILOT-010 (v0.85.0), from a cause read from the code only and never checked on a real deployed recording.
 - PILOT-020 Owner 2026-12-07: the P-TEST replay again captured nothing useful, only an unstyled first page and the pointer. Written down with the likely causes, not built yet.
 - PILOT-019 Owner 2026-12-07: study task 10 (outline a tumor area) is not reliable, it should be more forgiving of what can be drawn and selected. Written down only, not built yet.
 - PILOT-018 Owner 2026-12-07: decisions, cell type changes and disagreements still feel slow. PROTO-260 already made decisions and retypes optimistic, so their delay needs a trace. The disagreement queue and adjudicator view were never optimistic, they wait for each mutation and refetch the queue. Written down only, not built yet.
