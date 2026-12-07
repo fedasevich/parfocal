@@ -174,14 +174,42 @@ test("batches merge back in order", () => {
 });
 
 test("a long idle gap between two page loads is capped in the merged timeline", () => {
+  const load = (t: number): TraceEvent => ({
+    t,
+    k: "load",
+    path: "/study",
+    reload: true,
+    w: 1280,
+    h: 800,
+    head: [],
+  });
   const merged = mergeBatches([
-    { sessionId: "s", index: 0, events: [{ t: 1_000, k: "mutation" }] },
-    { sessionId: "s", index: 1, events: [{ t: 1_000 + 3 * 3_600_000, k: "mutation" }] },
+    { sessionId: "s", index: 0, events: [load(1_000)] },
+    { sessionId: "s", index: 1, events: [load(1_000 + 3 * 3_600_000)] },
     { sessionId: "s", index: 2, events: [{ t: 1_000 + 3 * 3_600_000 + 500, k: "mutation" }] },
   ]);
   assert.deepEqual(
     merged.map((event) => event.t),
     [1_000, 121_000, 121_500],
+  );
+});
+
+test("page changes alone in an open tab with nobody at it do not stretch the replay", () => {
+  const minute = 60_000;
+  const quiet = Array.from({ length: 150 }, (_, index) => ({
+    sessionId: "s",
+    index: index + 1,
+    events: [{ t: 10_000 + (index + 1) * minute, k: "mutation" as const }],
+  }));
+  const merged = mergeBatches([
+    { sessionId: "s", index: 0, events: [{ t: 10_000, k: "move", x: 1, y: 1 }] },
+    ...quiet,
+  ]);
+  const last = merged[merged.length - 1]?.t ?? 0;
+  assert.ok(last - 10_000 <= 120_000);
+  assert.deepEqual(
+    merged.map((event) => event.t),
+    [...merged.map((event) => event.t)].sort((a, b) => a - b),
   );
 });
 

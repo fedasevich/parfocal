@@ -87,17 +87,21 @@ export function loggedKey(key: string, inTextField: boolean): string {
 
 export const idleGapCapMs = 120_000;
 
+const passiveKinds = new Set<TraceEvent["k"]>(["mutation", "frame", "head", "camera"]);
+
 export function mergeBatches(batches: TraceBatch[]): TraceEvent[] {
   const sorted = [...batches]
     .sort((a, b) => a.index - b.index)
     .flatMap((batch) => batch.events)
     .sort((a, b) => a.t - b.t);
-  let removed = 0;
-  let previous = sorted[0]?.t ?? 0;
+  let anchor = sorted[0]?.t ?? 0;
+  let removedAtAnchor = 0;
   return sorted.map((event) => {
-    const gap = event.t - previous;
-    previous = event.t;
-    if (gap > idleGapCapMs) removed += gap - idleGapCapMs;
+    const removed = removedAtAnchor + Math.max(0, event.t - anchor - idleGapCapMs);
+    if (!passiveKinds.has(event.k)) {
+      anchor = event.t;
+      removedAtAnchor = removed;
+    }
     return removed === 0 ? event : { ...event, t: event.t - removed };
   });
 }
