@@ -75,6 +75,7 @@ class AuditAction(StrEnum):
     STUDY_TEMPLATE_RETIRED = "study-template.retired"
     STUDY_TEMPLATE_RESTORED = "study-template.restored"
     STUDY_RECORDING_DELETED = "study-session.recording-deleted"
+    STUDY_SESSION_DELETED = "study-session.deleted"
     TEMPLATE_OFFERED = "template-offer.offered"
     TEMPLATE_OFFER_ACCEPTED = "template-offer.accepted"
     TEMPLATE_OFFER_DECLINED = "template-offer.declined"

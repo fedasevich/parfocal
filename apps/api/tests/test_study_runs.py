@@ -171,3 +171,41 @@ def test_another_workspace_and_a_reviewer_cannot_delete_a_recording(
 
     [row] = api(people["moderator"]).get("/api/tenant/study-sessions").json()["sessions"]
     assert row["trace_parts"] == 1
+
+
+def test_deleting_a_session_removes_the_row_and_its_parts_and_audits_it(
+    api: ApiAs, database: str, people: dict[str, MemberPrincipal]
+) -> None:
+    seat, moderator = people["seat"], people["moderator"]
+    assert save(api, seat, ANSWERS).status_code == 200
+    assert save_part(api, seat, 1, EVENTS[:1]).status_code == 200
+    assert save_part(api, seat, 2, EVENTS[1:]).status_code == 200
+
+    gone = api(moderator).delete(f"/api/tenant/study-sessions/{SESSION}")
+    assert (gone.status_code, gone.json()) == (200, {"deleted_parts": 2})
+
+    assert api(moderator).get("/api/tenant/study-sessions").json() == {"sessions": []}
+    assert api(moderator).get(f"/api/tenant/study-sessions/{SESSION}/trace").json() == {"parts": []}
+    assert api(moderator).delete(f"/api/tenant/study-sessions/{SESSION}").status_code == 404
+    audited = owner(
+        database,
+        "SELECT action, details FROM audit_events WHERE action = 'study-session.deleted'",
+    )
+    assert [(action, json.loads(str(details))) for action, details in audited] == [
+        ("study-session.deleted", {"session_key": SESSION, "parts": 2})
+    ]
+
+
+def test_another_workspace_and_a_reviewer_cannot_delete_a_session(
+    api: ApiAs, database: str, people: dict[str, MemberPrincipal]
+) -> None:
+    assert save(api, people["seat"], ANSWERS).status_code == 200
+    assert save_part(api, people["seat"], 1, EVENTS).status_code == 200
+    stranger = make_workspace(database, {"moderator": Role.RESEARCHER}).people["moderator"]
+
+    assert api(stranger).delete(f"/api/tenant/study-sessions/{SESSION}").status_code == 404
+    assert api(people["reader"]).delete(f"/api/tenant/study-sessions/{SESSION}").status_code == 403
+    assert api(people["seat"]).delete(f"/api/tenant/study-sessions/{SESSION}").status_code == 403
+
+    [row] = api(people["moderator"]).get("/api/tenant/study-sessions").json()["sessions"]
+    assert row["trace_parts"] == 1

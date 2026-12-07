@@ -231,6 +231,7 @@ import type {
   StudyLinkJoined,
   StudyLinks,
   StudyRecordingDeleted,
+  StudySessionDeleted,
   StudySessions,
   StudyTemplate,
   StudyTemplateReviewDefaults,
@@ -16225,6 +16226,10 @@ export const getMarkStudyDryRunResponseMock = (
   overrideResponse: Partial<Extract<StudyDryRun, object>> = {},
 ): StudyDryRun => ({ dry_run: faker.datatype.boolean(), ...overrideResponse });
 
+export const getDeleteStudySessionResponseMock = (
+  overrideResponse: Partial<Extract<StudySessionDeleted, object>> = {},
+): StudySessionDeleted => ({ deleted_parts: faker.number.int(), ...overrideResponse });
+
 export const getPrepareStudyParticipantResponseMock = (
   overrideResponse: Partial<Extract<PreparedStudyParticipant, object>> = {},
 ): PreparedStudyParticipant => ({
@@ -26998,6 +27003,30 @@ export const getMarkStudyDryRunMockHandler = (
   );
 };
 
+export const getDeleteStudySessionMockHandler = (
+  overrideResponse?:
+    | StudySessionDeleted
+    | ((
+        info: Parameters<Parameters<typeof http.delete>[1]>[0],
+      ) => Promise<StudySessionDeleted> | StudySessionDeleted),
+  options?: RequestHandlerOptions,
+) => {
+  return http.delete(
+    "*/api/tenant/study-sessions/:sessionKey",
+    async (info: Parameters<Parameters<typeof http.delete>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getDeleteStudySessionResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
 export const getPrepareStudyParticipantMockHandler = (
   overrideResponse?:
     | PreparedStudyParticipant
@@ -29244,6 +29273,7 @@ export const getParfocalAPIMock = () => [
   getGetStudyTraceMockHandler(),
   getDeleteStudyRecordingMockHandler(),
   getMarkStudyDryRunMockHandler(),
+  getDeleteStudySessionMockHandler(),
   getPrepareStudyParticipantMockHandler(),
   getRemoveStudyParticipantMockHandler(),
   getPrepareStudyLinkMockHandler(),

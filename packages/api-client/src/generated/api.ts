@@ -7411,6 +7411,10 @@ export interface StudyRecordingDeleted {
   deleted_parts: number;
 }
 
+export interface StudySessionDeleted {
+  deleted_parts: number;
+}
+
 export type StudySessionRowAnswers = { [key: string]: unknown };
 
 export interface StudySessionRow {
@@ -74304,6 +74308,156 @@ export const useMarkStudyDryRun = <TError = Problem, TContext = unknown>(
   TContext
 > => {
   return useMutation(getMarkStudyDryRunMutationOptions(options), queryClient);
+};
+
+export type deleteStudySessionResponse200 = {
+  data: StudySessionDeleted;
+  status: 200;
+};
+
+export type deleteStudySessionResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type deleteStudySessionResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type deleteStudySessionResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type deleteStudySessionResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type deleteStudySessionResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type deleteStudySessionResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type deleteStudySessionResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type deleteStudySessionResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type deleteStudySessionResponseSuccess = deleteStudySessionResponse200 & {
+  headers: Headers;
+};
+export type deleteStudySessionResponseError = (
+  | deleteStudySessionResponse400
+  | deleteStudySessionResponse401
+  | deleteStudySessionResponse403
+  | deleteStudySessionResponse404
+  | deleteStudySessionResponse409
+  | deleteStudySessionResponse422
+  | deleteStudySessionResponse429
+  | deleteStudySessionResponse500
+) & {
+  headers: Headers;
+};
+
+export type deleteStudySessionResponse =
+  | deleteStudySessionResponseSuccess
+  | deleteStudySessionResponseError;
+
+export const getDeleteStudySessionUrl = (sessionKey: string) => {
+  return `/api/tenant/study-sessions/${sessionKey}`;
+};
+
+/**
+ * @summary Delete Study Session
+ */
+export const deleteStudySession = async (
+  sessionKey: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<deleteStudySessionResponse> => {
+  return apiFetch<deleteStudySessionResponse>(getDeleteStudySessionUrl(sessionKey), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteStudySessionMutationKey = () => ["deleteStudySession"] as const;
+
+export const getDeleteStudySessionMutationOptions = <
+  TError = Problem,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteStudySession>>,
+    TError,
+    DeleteStudySessionMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteStudySession>>,
+  TError,
+  DeleteStudySessionMutationVariables,
+  TContext
+> => {
+  const mutationKey = getDeleteStudySessionMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteStudySession>>,
+    DeleteStudySessionMutationVariables
+  > = (props) => {
+    const { sessionKey } = props ?? {};
+
+    return deleteStudySession(sessionKey, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteStudySessionMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteStudySession>>
+>;
+
+export type DeleteStudySessionMutationError = Problem;
+export type DeleteStudySessionMutationVariables = { sessionKey: string };
+
+/**
+ * @summary Delete Study Session
+ */
+export const useDeleteStudySession = <TError = Problem, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof deleteStudySession>>,
+      TError,
+      DeleteStudySessionMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof deleteStudySession>>,
+  TError,
+  DeleteStudySessionMutationVariables,
+  TContext
+> => {
+  return useMutation(getDeleteStudySessionMutationOptions(options), queryClient);
 };
 
 export type prepareStudyParticipantResponse200 = {
