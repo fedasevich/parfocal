@@ -5178,7 +5178,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Owner 2026-12-07 from the study: the seven boxes of "how difficult or easy was this task" are empty, with only a dot in the chosen one, and should just show the numbers 1 to 7. RatingScale passes the number as a child of RadioGroupItem, which drops its children and draws only the dot indicator. The same fix covers the SUS scale on the final page.
   Done when RadioGroupItem renders its children in place of the dot, a spec asserts each scale box shows its number, and the deployed study shows them.
   Depends on EXP-014. Size: S.
-- [ ] PILOT-016 · In the unsure cells study task a click on a cell makes the decision about it
+- [x] PILOT-016 · In the unsure cells study task a click on a cell makes the decision about it
   Owner 2026-12-07 from the study: in round 5 task 3 (check-cells, answer four unsure cells) the participant should be able to click a cell on the slide to make a decision about it, instead of only working through the list. Settle with the owner whether the click opens the decision controls for that cell or cycles agree, disagree and unsure, then build it for the review viewer, not only the study.
   Done when a click on an unsure cell in the review viewer opens or makes its decision, a Playwright spec on the fake API answers four cells by clicking them, and the check-cells task's success check fires from clicks.
   Depends on EXP-017. Size: M.
