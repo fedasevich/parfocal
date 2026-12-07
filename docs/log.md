@@ -4,6 +4,9 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-08
 
+- PILOT-029 Owner 2026-12-08: the Layers panel could show a small shape of each cell's outline. Written down only.
+- PILOT-028 Owner 2026-12-08: review tasks cannot really be edited or deleted, which is strange, we should be able to. Written down only.
+- PILOT-027 Owner 2026-12-08: move all the task row buttons (Slides, Evaluation, Disagreements, Reassign) into the three dots menu. Written down only.
 - PILOT-024 Merged. deleteStudySession (DELETE /api/tenant/study-sessions/{session_key}) removes the session row and its trace parts in one transaction, refuses study seats, audits study-session.deleted and answers 404 across workspaces. Each console row has a Delete session button with a confirm. No migration. API tests, the permission matrix, the isolation write list and study-delete-session.spec.ts pass.
 - PILOT-026 Owner 2026-12-08: My work should have a part for finished tasks, maybe below under a dropdown that shows only some of them. Written down only, not built yet.
 - PILOT-025 Owner 2026-12-08: redesign the review card's disagree form, it is hard to understand what is going on and it has almost no splitting of areas. Written down only, not built yet.
