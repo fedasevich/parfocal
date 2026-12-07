@@ -89,7 +89,7 @@ const isConsolePath = (pathname: string): boolean => /^\/study\/console(\/|$)/.t
 export default function ParticipantHost() {
   const run = useParticipantRun();
   const onConsole = useRouterState({ select: (state) => isConsolePath(state.location.pathname) });
-  const sessionId = onConsole ? undefined : run?.sessionId;
+  const sessionId = onConsole || run?.phase === "done" ? undefined : run?.sessionId;
   const recorder = useRef<Recorder | null>(null);
 
   useEffect(() => startStudyUpload(), []);

@@ -85,11 +85,21 @@ export function loggedKey(key: string, inTextField: boolean): string {
   return key === " " ? "Space" : key;
 }
 
+export const idleGapCapMs = 120_000;
+
 export function mergeBatches(batches: TraceBatch[]): TraceEvent[] {
-  return [...batches]
+  const sorted = [...batches]
     .sort((a, b) => a.index - b.index)
     .flatMap((batch) => batch.events)
     .sort((a, b) => a.t - b.t);
+  let removed = 0;
+  let previous = sorted[0]?.t ?? 0;
+  return sorted.map((event) => {
+    const gap = event.t - previous;
+    previous = event.t;
+    if (gap > idleGapCapMs) removed += gap - idleGapCapMs;
+    return removed === 0 ? event : { ...event, t: event.t - removed };
+  });
 }
 
 export const startOf = (events: TraceEvent[]): number => events[0]?.t ?? 0;

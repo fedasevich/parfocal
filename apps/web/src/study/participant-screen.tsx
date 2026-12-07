@@ -6,6 +6,7 @@ import { useRouter } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useId, useState } from "react";
 import { freshRun, type ParticipantRun, useParticipantRun, writeRun } from "./participant-run.ts";
 import { RatingScale } from "./rating-scale.tsx";
+import { openSessionFor, resumedRun } from "./resume-session.ts";
 import { useParticipantLookup, useStudyContext } from "./study-context.ts";
 import {
   finalQuestions,
@@ -71,6 +72,13 @@ export function ParticipantScreen() {
   useEffect(() => {
     if (run === undefined) writeRun(freshRun());
   }, [run]);
+
+  const known = run === undefined ? undefined : state.sessions.find((e) => e.id === run.sessionId);
+  const open =
+    run === undefined || known !== undefined ? undefined : openSessionFor(state, run.code);
+  useEffect(() => {
+    if (run !== undefined && open !== undefined) writeRun(resumedRun(state, open, run));
+  }, [run, open, state]);
 
   if (run === undefined) return null;
   if (studyWorkspace.outside) {
