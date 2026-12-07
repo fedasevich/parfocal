@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-08
 
+- PILOT-024 Owner 2026-12-08: delete all the test sessions too, not just the empty ones. On 2026-12-08 the console holds 15 sessions, all test runs: P-Y3G2, P-FHJ3, P-TEST, P-XQU6, P-Q96W (4 rows), P-MQ95 (3), P-2LY3 (2), P-APPZ and P-LZUT. The lead deletes all of them after the deploy.
 - PILOT-024 Owner 2026-12-08: remove the empty sessions from the study console, the owner does not see why they are needed. They are not seeded but left by test runs, so the lead adds a whole session delete and removes the empty ones on app.parfocal.eu.
 - PILOT-023 Owner 2026-12-08: kill the P-TEST run. The lead deleted the recording of session s-mxddae7a-p-test (0 trace parts left) and marked it dry run through the study console API as agent-walk. The session row stays, since the API has no session delete, and its results are out of the counts. Active workspace set back to cvut-biomedical. So P-TEST's shorter replay under v0.112.2 can no longer be checked; the unit test covers it.
 
