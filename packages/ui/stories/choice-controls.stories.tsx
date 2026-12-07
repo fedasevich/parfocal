@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { ControlRow } from "../src/components/control-row.tsx";
 import { NumberStepper } from "../src/components/number-stepper.tsx";
-import { RadioGroup, RadioRow } from "../src/components/radio-group.tsx";
+import { RadioGroup, RadioGroupItem, RadioRow } from "../src/components/radio-group.tsx";
 import { SegmentedControl } from "../src/components/segmented-control.tsx";
 import { Slider } from "../src/components/slider.tsx";
 import { Switch } from "../src/components/switch.tsx";
@@ -97,6 +97,23 @@ export const RadioRows: Story = {
       <RadioRow value="even" title="Split evenly" text="About 4 slides each" />
       <RadioRow value="per" title="Per slide" />
       <RadioRow value="later" title="Decide later" text="Needs at least one reviewer" disabled />
+    </RadioGroup>
+  ),
+};
+
+export const NumberedScale: Story = {
+  render: () => (
+    <RadioGroup defaultValue="7" aria-label="Ease" className="flex w-96 justify-between gap-2">
+      {["1", "2", "3", "4", "5", "6", "7"].map((option) => (
+        <RadioGroupItem
+          key={option}
+          value={option}
+          aria-label={option}
+          className="aspect-auto h-10 w-auto flex-1 items-center justify-center rounded-ctl text-body font-medium text-fg data-checked:text-on-accent"
+        >
+          {option}
+        </RadioGroupItem>
+      ))}
     </RadioGroup>
   ),
 };

@@ -113,3 +113,11 @@ test("a locked control reads as dim text with a lock and its reason, and takes n
   await page.keyboard.press("Tab");
   await expect(page.locator("#storybook-root :focus")).toHaveCount(0);
 });
+
+test("a numbered scale shows each number in its box, the chosen one included", async ({ page }) => {
+  await page.goto(story("numbered-scale"));
+  for (const option of ["1", "2", "3", "4", "5", "6", "7"]) {
+    await expect(page.getByRole("radio", { name: option })).toHaveText(option);
+  }
+  await expect(page.locator("[data-slot=radio-group-indicator]")).toHaveCount(0);
+});
