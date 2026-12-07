@@ -5206,7 +5206,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Found by the v0.112.0 deployed walk on 2026-12-07 (docs/results/2026-12-07-v0-112-study-walk.md): round 5 task 9 says to open the first disagreement, but it only ends when "Study queue 1" is decided, the row the page selects by default. Deciding the top row, "Study queue 2", did not end it. Check the queue's initial order, then make the task's success check fire for whichever queued row the participant settles, or make the seeded first row the one the instruction names.
   Done when a Playwright spec on the fake API settles the top row and the task ends, and a deployed dry run of task 9 passes.
   Depends on EXP-017. Size: S.
-- [ ] PILOT-023 · A study participant keeps one session across page loads
+- [x] PILOT-023 · A study participant keeps one session across page loads
   Found by the v0.112.0 deployed walk on 2026-12-07: every page load of the same participant adds a new session row in the study console, so one participant's replay splits in two, and P-TEST's replay lasts 10397 s against about 393 s of tasks. Resume the participant's open session on reload instead of starting one, and find why P-TEST's replay is that long, such as idle time or a second tab counted in.
   Done when a Playwright spec reloads a participant mid-task and the console shows one session whose replay covers both loads, and the cause of P-TEST's length is written in the log.
   Depends on EXP-015. Size: S.
