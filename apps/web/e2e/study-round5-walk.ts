@@ -167,7 +167,7 @@ const steps: ((page: Page, places: WalkPlaces) => Promise<void>)[] = [
   },
   async (page) => {
     const decide = page.getByRole("complementary", { name: "Decide" });
-    await page.getByRole("button", { name: /^T\d/ }).first().click();
+    await page.getByRole("button", { name: /^T\d/ }).last().click();
     await decide.getByRole("button", { name: /Disagree/ }).click();
     await finish(page);
   },

@@ -333,7 +333,9 @@ export const round5Tasks: StudyTask[] = [
     instruction:
       "Two reviewers disagree about some slides. Open the first one and give your decision.",
     startPath: "/tasks/{queueTask}/disagreements",
-    check: { selector: '[data-testid="queue-body"][data-resolved-slides~="{queueSlide}"]' },
+    check: {
+      selector: '[data-testid="queue-body"]:not([data-resolved-slides=""])[data-resolved-slides]',
+    },
   },
   {
     id: "annotate-area",

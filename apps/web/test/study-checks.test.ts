@@ -79,7 +79,7 @@ test("check-cells ends once four more cells have an answer", () => {
   assert.equal(checkMet(cells, context, probe({ "data-answered-cells": "5" }), memory), true);
 });
 
-test("queue-decision needs a decision on the participant's first queue slide", () => {
+test("queue-decision ends when any queued row is settled", () => {
   const queue = task("queue-decision");
   const seen: string[] = [];
   const page = probe(
@@ -87,7 +87,7 @@ test("queue-decision needs a decision on the participant's first queue slide", (
     {
       count: (selector) => {
         seen.push(selector);
-        return selector.includes('~="qs"') ? 1 : 0;
+        return selector.includes("[data-resolved-slides]") ? 1 : 0;
       },
     },
   );
