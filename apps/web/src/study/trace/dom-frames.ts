@@ -104,4 +104,4 @@ export function captureFrame(doc: DomDocumentLike): Frame | undefined {
   };
 }
 
-export { captureHead } from "./head-capture.ts";
+export { captureHead, headKey } from "./head-capture.ts";

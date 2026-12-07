@@ -101,6 +101,7 @@ export function StudyScreen() {
         frameTools.current = {
           captureFrame: (doc) => module.captureFrame(doc),
           captureHead: (doc) => module.captureHead(doc),
+          headKey: (doc) => module.headKey(doc),
         };
         setRecorderState("ready");
       },

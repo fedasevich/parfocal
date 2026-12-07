@@ -12,6 +12,9 @@ import type { ServerSession } from "../src/study/study-results.ts";
 import {
   documentHtml,
   type Frame,
+  inlineHead,
+  linkHrefs,
+  pointerTrail,
   screenAt,
   spanAt,
   type TraceEvent,
@@ -207,13 +210,74 @@ test("the recorder sends the head with the first frame when the frame tools load
   recorder.attach(win as unknown as Window);
   const load = pushed.find((event) => event.k === "load");
   assert.deepEqual(load?.k === "load" ? load.head : undefined, []);
+  let key = "a.css:0";
   tools = {
     captureFrame: () => frame,
-    captureHead: () => ["<style>.app{}</style>"],
+    captureHead: () => [`<style>${key}</style>`],
+    headKey: () => key,
   };
   for (const run of timers) run();
   const kinds = pushed.map((event) => event.k);
   assert.deepEqual(kinds, ["load", "head", "frame"]);
+  recorder.mark("t1", "end");
+  assert.equal(pushed.filter((event) => event.k === "head").length, 1);
+  key = "a.css:1|b.css:1";
+  recorder.mark("t2", "end");
+  const heads = pushed.flatMap((event) => (event.k === "head" ? [event.head] : []));
+  assert.deepEqual(heads.at(-1), ["<style>a.css:1|b.css:1</style>"]);
+  assert.equal(heads.length, 2);
   await recorder.stop();
   Reflect.deleteProperty(globalThis, "window");
+});
+
+test("a recorded stylesheet link is inlined from the viewer CSS, else from its own CSS", () => {
+  const events: TraceEvent[] = [
+    { t: 0, k: "load", path: "/study", reload: false, w: 1280, h: 800, head: [] },
+    {
+      t: 10,
+      k: "head",
+      head: [
+        "<style>.boot{}</style>",
+        '<link rel="stylesheet" href="https://app.test/assets/index-old.css">',
+        '<link rel="stylesheet" href="https://app.test/assets/index-new.css">',
+      ],
+    },
+  ];
+  assert.deepEqual(linkHrefs(events), [
+    "https://app.test/assets/index-old.css",
+    "https://app.test/assets/index-new.css",
+  ]);
+  const head = events[1]?.k === "head" ? events[1].head : [];
+  const styles = new Map([["https://app.test/assets/index-new.css", ".new{}"]]);
+  assert.deepEqual(inlineHead(head, styles, ".own{}"), [
+    "<style>.boot{}</style>",
+    '<style data-href="https://app.test/assets/index-old.css">.own{}</style>',
+    '<style data-href="https://app.test/assets/index-new.css">.new{}</style>',
+  ]);
+});
+
+test("the pointer trail keeps the moves and clicks inside its window", () => {
+  const events: TraceEvent[] = [
+    { t: 1000, k: "load", path: "/study", reload: false, w: 1280, h: 800, head: [] },
+    { t: 1100, k: "move", x: 1, y: 1 },
+    { t: 2000, k: "move", x: 2, y: 2 },
+    { t: 2500, k: "mutation" },
+    {
+      t: 3000,
+      k: "click",
+      x: 3,
+      y: 3,
+      target: "button",
+      interactive: true,
+    },
+    { t: 6000, k: "move", x: 4, y: 4 },
+  ];
+  assert.deepEqual(
+    pointerTrail(events, 500, 2000).map((point) => [point.x, point.click]),
+    [
+      [2, false],
+      [3, true],
+    ],
+  );
+  assert.equal(pointerTrail(events, 0, 5000).length, 4);
 });

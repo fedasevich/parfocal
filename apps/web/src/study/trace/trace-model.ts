@@ -281,3 +281,48 @@ export function documentHtml(
     .join("");
   return `<!doctype html><html${rootAttrs}><head><base href="${escapeHtml(origin)}/">${head}</head>${body}</html>`;
 }
+
+const linkPart = /^<link rel="stylesheet" href="([^"]*)">$/;
+
+const linkHref = (part: string): string | undefined => linkPart.exec(part)?.[1];
+
+export function linkHrefs(events: TraceEvent[]): string[] {
+  const hrefs = new Set<string>();
+  for (const event of events) {
+    if (event.k !== "load" && event.k !== "head") continue;
+    for (const part of event.head) {
+      const href = linkHref(part);
+      if (href !== undefined) hrefs.add(href);
+    }
+  }
+  return [...hrefs];
+}
+
+export function inlineHead(
+  head: readonly string[],
+  styles: ReadonlyMap<string, string>,
+  fallbackCss: string,
+): string[] {
+  return head.map((part) => {
+    const href = linkHref(part);
+    if (href === undefined) return part;
+    const css = (styles.get(href) ?? fallbackCss).replace(/<\/style/gi, "");
+    return `<style data-href="${href}">${css}</style>`;
+  });
+}
+
+export type TrailPoint = { x: number; y: number; at: number; click: boolean };
+
+export const trailMs = 3000;
+
+export function pointerTrail(events: TraceEvent[], from: number, to: number): TrailPoint[] {
+  const origin = startOf(events);
+  const points: TrailPoint[] = [];
+  for (const event of events) {
+    const at = event.t - origin;
+    if (at > to) break;
+    if (at < from || (event.k !== "move" && event.k !== "click")) continue;
+    points.push({ x: event.x, y: event.y, at, click: event.k === "click" });
+  }
+  return points;
+}
