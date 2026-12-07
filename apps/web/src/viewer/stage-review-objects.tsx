@@ -1,9 +1,10 @@
 import { useLingui } from "@lingui/react/macro";
 import { ApiError, type ReviewObject } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { geometryOf, inRing, type Ring } from "../annotations/ai-edit.ts";
 import { loadClipper } from "../annotations/brush.ts";
+import { clickSlopScreenPixels } from "../annotations/click-press.ts";
 import { polygonToGeoJson } from "../annotations/geojson.ts";
 import { closeDraft, type PolygonDraft } from "../annotations/polygon-draft.ts";
 import { crossingEdges } from "../annotations/reshape.ts";
@@ -62,6 +63,7 @@ import { studyMarks, useSampledPlaces } from "./sampled-places.ts";
 import { StageAiReading } from "./stage-ai-reading.tsx";
 import { StageCellTypeBar } from "./stage-cell-type-bar.tsx";
 import { StageCellsGrid } from "./stage-cells-grid.tsx";
+import { clickPickReachScreenPixels, objectAtPoint } from "./stage-click-pick.ts";
 import { StageCoachAnswerTip, StageCoachOnSlide, StageCoachStepTip } from "./stage-coach.tsx";
 import { StageFocusCard } from "./stage-focus.tsx";
 import {
@@ -550,6 +552,44 @@ export function StageReviewObjects({
       page.removeEventListener("dblclick", doubleClick, true);
     };
   }, [shapeEntry, stage, current, currentRing, engine]);
+  const clickPicks = ready && !busy && !done && focus === null && stage !== null;
+  const pickAtClick = useEffectEvent((id: string) => {
+    if (id === current) return;
+    if (objects.find((item) => item.object === id)?.kind === "cell") stepTo(id);
+    else pick(id);
+  });
+  useEffect(() => {
+    const area = stage?.closest<HTMLElement>('[data-testid="slide-stage"]') ?? null;
+    if (!clickPicks || stage === null || area === null) return;
+    let down: { x: number; y: number } | null = null;
+    const onDown = (event: PointerEvent) => {
+      down = event.button === 0 ? { x: event.clientX, y: event.clientY } : null;
+    };
+    const onUp = (event: PointerEvent) => {
+      const start = down;
+      down = null;
+      if (start === null || event.button !== 0) return;
+      if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > clickSlopScreenPixels)
+        return;
+      if (area.dataset.tool !== "select") return;
+      if (stage.dataset.pointerClaims !== undefined) return;
+      if (!(event.target instanceof Element) || onControl(event.target)) return;
+      if (event.target.closest('[role="toolbar"], [data-testid="context-bar"]')) return;
+      const hit = objectAtPoint(
+        objects,
+        slideAt(engine, stage, event),
+        clickPickReachScreenPixels / 2 ** engine.getCamera().zoom,
+        (id) => fixes.fates.has(id) || fixes.fixed.get(id)?.deleted === true,
+      );
+      if (hit !== null) pickAtClick(hit);
+    };
+    area.addEventListener("pointerdown", onDown, true);
+    area.addEventListener("pointerup", onUp, true);
+    return () => {
+      area.removeEventListener("pointerdown", onDown, true);
+      area.removeEventListener("pointerup", onUp, true);
+    };
+  }, [clickPicks, stage, engine, objects, fixes.fates, fixes.fixed]);
   const typedCell =
     currentItem?.kind === "cell" &&
     typesCells(session.style) &&
