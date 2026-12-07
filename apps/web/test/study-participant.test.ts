@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { makeCode } from "../src/study/participant-run.ts";
+import { openSessionFor, resumedRun } from "../src/study/resume-session.ts";
 import {
   answerFinal,
   answerTask,
@@ -147,4 +148,36 @@ test("the anonymous code is P- and four letters from nur's alphabet", () => {
     makeCode(() => 0),
     "P-AAAA",
   );
+});
+
+test("a reopened participant resumes the open session at the next unanswered task", () => {
+  const started = startParticipantSession(initialState(), "P-ABCD", "s-1", 10);
+  const first = { ...record("t1", true), seq: 5 };
+  const second = { ...record("t2", true), seq: null };
+  const run = { code: "P-ABCD", phase: "consent", index: 0, finalStep: 0 } as const;
+  const one = recordTask(started, "s-1", first, 20);
+  const open = openSessionFor(one, "P-ABCD");
+  assert.ok(open);
+  assert.equal(open.id, "s-1");
+  assert.deepEqual(resumedRun(one, open, run), {
+    code: "P-ABCD",
+    sessionId: "s-1",
+    finalStep: 0,
+    phase: "intro",
+    index: 1,
+  });
+  const two = recordTask(one, "s-1", second, 30);
+  const pending = two.sessions[0];
+  assert.ok(pending);
+  assert.equal(resumedRun(two, pending, run).phase, "seq");
+  assert.equal(openSessionFor(two, "P-OTHER"), undefined);
+});
+
+test("a finished session is not resumed", () => {
+  const finished = finishFinal(
+    startParticipantSession(initialState(), "P-ABCD", "s-1", 10),
+    "s-1",
+    99,
+  );
+  assert.equal(openSessionFor(finished, "P-ABCD"), undefined);
 });

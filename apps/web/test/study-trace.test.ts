@@ -173,6 +173,18 @@ test("batches merge back in order", () => {
   );
 });
 
+test("a long idle gap between two page loads is capped in the merged timeline", () => {
+  const merged = mergeBatches([
+    { sessionId: "s", index: 0, events: [{ t: 1_000, k: "mutation" }] },
+    { sessionId: "s", index: 1, events: [{ t: 1_000 + 3 * 3_600_000, k: "mutation" }] },
+    { sessionId: "s", index: 2, events: [{ t: 1_000 + 3 * 3_600_000 + 500, k: "mutation" }] },
+  ]);
+  assert.deepEqual(
+    merged.map((event) => event.t),
+    [1_000, 121_000, 121_500],
+  );
+});
+
 test("the batcher uploads at flushes and on the minute, never per event", async () => {
   const sink = memorySink();
   let tick: () => void = () => undefined;
