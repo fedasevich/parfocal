@@ -1,11 +1,16 @@
 import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
+  clearQueuedOutline,
+  type DisagreementQueue,
   getGetDisagreementQueueQueryKey,
   type OutlineDraft,
+  type QueuedObjectUpdate,
   type QueueRow,
   type SettledOutline,
-  useClearQueuedOutline,
+  sendToAdjudicator,
+  settleQueuedOutline,
+  updateQueuedObject,
   useGetDisagreementQueue,
   useGetMe,
   useGetProject,
@@ -13,9 +18,6 @@ import {
   useGetSignOffSummary,
   useListProjectClasses,
   useNudgeReviewer,
-  useSendToAdjudicator,
-  useSettleQueuedOutline,
-  useUpdateQueuedObject,
 } from "@parfocal/api-client";
 import type { LinkRenderer } from "@parfocal/ui/components/app-shell";
 import { Button } from "@parfocal/ui/components/button";
@@ -36,7 +38,6 @@ import { SegmentedControl } from "@parfocal/ui/components/segmented-control";
 import { ObjectIdTag, StatusTag } from "@parfocal/ui/components/tag";
 import { NudgeModal } from "@parfocal/ui/components/team";
 import { Textarea } from "@parfocal/ui/components/textarea";
-import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { polygonToGeoJson } from "../../annotations/geojson.ts";
@@ -50,8 +51,10 @@ import { answersOf } from "../review/decision-style.ts";
 import { fromMentionTokens } from "../review/mention-picking.ts";
 import { ViewerLink } from "../viewer-links.tsx";
 import { DisagreementStage } from "./disagreement-stage.tsx";
+import { NotSavedBanner, useOptimisticQueue } from "./optimistic-saves.tsx";
 import { useOutlineDrawing } from "./outline-drawing.ts";
 import { OutlineSettle } from "./outline-settle.tsx";
+import { queuedCleared, queuedSent, queuedSettled, queuedUpdate } from "./queue-patches.ts";
 import { reviewerOutlines, settledStageOutline } from "./reviewer-outlines.ts";
 import { SendToAdjudicatorModal } from "./send-modal.tsx";
 import {
@@ -105,7 +108,6 @@ export function QueueScreen({ taskId }: { taskId: string }) {
   const renderLink = useRouterLink();
   const me = okData(useGetMe().data);
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const toast = useScreenToast();
   const [filter, setFilter] = useState<QueueFilter>("all");
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
@@ -115,13 +117,33 @@ export function QueueScreen({ taskId }: { taskId: string }) {
   const [send, setSend] = useState<SendDraft | null>(null);
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [nudging, setNudging] = useState<{ userId: string; message: string } | null>(null);
-  const refresh = () =>
-    queryClient.invalidateQueries({ queryKey: getGetDisagreementQueueQueryKey(taskId) });
-  const update = useUpdateQueuedObject({ mutation: { onSuccess: () => void refresh() } });
-  const sendTo = useSendToAdjudicator({ mutation: { onSuccess: () => void refresh() } });
+  const { queue: saves, status: saveStatus } = useOptimisticQueue<DisagreementQueue>(
+    getGetDisagreementQueueQueryKey(taskId),
+  );
   const nudge = useNudgeReviewer();
-  const settleOutline = useSettleQueuedOutline({ mutation: { onSuccess: () => void refresh() } });
-  const clearOutline = useClearQueuedOutline({ mutation: { onSuccess: () => void refresh() } });
+  const by = me?.user_id ?? "";
+  const update = (slideId: string, object: string, data: QueuedObjectUpdate) => {
+    const at = new Date().toISOString();
+    void saves.push({
+      patch: (queue) => queuedUpdate(queue, { slideId, object }, data, by, at),
+      send: () => updateQueuedObject(taskId, slideId, object, data),
+    });
+  };
+  const settleSave = (target: QueueRow, data: OutlineDraft) => {
+    const at = new Date().toISOString();
+    const where = { slideId: target.slide_id, object: target.object };
+    void saves.push({
+      patch: (queue) => queuedSettled(queue, where, data, by, at),
+      send: () => settleQueuedOutline(taskId, target.slide_id, target.object, data),
+    });
+  };
+  const clearSave = (target: QueueRow) => {
+    const where = { slideId: target.slide_id, object: target.object };
+    void saves.push({
+      patch: (queue) => queuedCleared(queue, where),
+      send: () => clearQueuedOutline(taskId, target.slide_id, target.object),
+    });
+  };
   const drawing = useOutlineDrawing();
   const rows = queue?.rows ?? [];
   const drawnOnly = queue?.ai_result === false;
@@ -149,31 +171,23 @@ export function QueueScreen({ taskId }: { taskId: string }) {
     drawing.stop();
   };
 
-  const objectOf = (target: QueueRow) => ({
-    taskId,
-    slideId: target.slide_id,
-    objectId: target.object,
-  });
-
   const restoreOutline = (target: QueueRow, before: SettledOutline | null | undefined) => {
     if (!before) {
-      clearOutline.mutate(objectOf(target));
+      clearSave(target);
       return;
     }
-    settleOutline.mutate({
-      ...objectOf(target),
-      data: before.from_user_id
+    settleSave(
+      target,
+      before.from_user_id
         ? { from_user_id: before.from_user_id }
         : { geometry: polygonToGeoJson(Float32Array.from(before.outline)) },
-    });
+    );
   };
 
   const settle = (target: QueueRow, data: OutlineDraft, message: string) => {
     const before = target.settled_outline;
-    settleOutline.mutate(
-      { ...objectOf(target), data },
-      { onSuccess: () => toast.show(message, () => restoreOutline(target, before)) },
-    );
+    settleSave(target, data);
+    toast.show(message, () => restoreOutline(target, before));
   };
 
   const settleDrawn = (target: QueueRow) => (points: Float32Array) =>
@@ -185,16 +199,11 @@ export function QueueScreen({ taskId }: { taskId: string }) {
 
   const decide = (target: QueueRow, raw: string) => {
     const note = notes[target.key]?.trim() || null;
-    update.mutate({
-      taskId,
-      slideId: target.slide_id,
-      objectId: target.object,
-      data: {
-        action: "decide",
-        raw,
-        counts_as: countOf(style, raw, target.ai.class_name),
-        note,
-      },
+    update(target.slide_id, target.object, {
+      action: "decide",
+      raw,
+      counts_as: countOf(style, raw, target.ai.class_name),
+      note,
     });
     const next = nextOpen(rows, target);
     if (next) select(next.key);
@@ -249,30 +258,32 @@ export function QueueScreen({ taskId }: { taskId: string }) {
 
   const sendObjects = (keys: string[], adjudicatorId: string, note: string | null) => {
     const picked = rows.filter((item) => keys.includes(item.key));
-    sendTo.mutate(
-      {
-        taskId,
-        data: {
-          adjudicator_user_id: adjudicatorId,
+    const draft = {
+      adjudicator_user_id: adjudicatorId,
+      note,
+      objects: picked.map((item) => ({ slide_id: item.slide_id, object: item.object })),
+    };
+    void saves.push({
+      patch: (queue) =>
+        queuedSent(
+          queue,
+          picked.map((item) => ({ slideId: item.slide_id, object: item.object })),
+          adjudicatorId,
           note,
-          objects: picked.map((item) => ({ slide_id: item.slide_id, object: item.object })),
-        },
-      },
-      {
-        onSuccess: () => {
-          setChecked([]);
-          setPicking(false);
-          setSend(null);
-          toast.show(
-            t`${picked.length} object${picked.length === 1 ? "" : "s"} sent to ${nameOf(adjudicatorId) ?? "the adjudicator"}`,
-          );
-        },
-      },
+        ),
+      send: () => sendToAdjudicator(taskId, draft),
+    });
+    setChecked([]);
+    setPicking(false);
+    setSend(null);
+    toast.show(
+      t`${picked.length} object${picked.length === 1 ? "" : "s"} sent to ${nameOf(adjudicatorId) ?? "the adjudicator"}`,
     );
   };
 
   return (
     <main className="flex min-h-0 flex-1 flex-col gap-(--density-flow-gap) overflow-auto px-7 pt-5 pb-5">
+      <NotSavedBanner failed={saveStatus.failed} onRetry={saves.retry} onDismiss={saves.discard} />
       <header className="flex items-end justify-between gap-4">
         <div className="grid gap-1">
           <Breadcrumbs
@@ -507,7 +518,7 @@ export function QueueScreen({ taskId }: { taskId: string }) {
                   }
                   drawing={drawing.drawingKey === row.key}
                   canFinish={drawing.canFinish}
-                  busy={settleOutline.isPending || clearOutline.isPending}
+                  busy={false}
                   onPick={(userId) =>
                     settle(
                       row,
@@ -616,15 +627,10 @@ export function QueueScreen({ taskId }: { taskId: string }) {
                 onNote={(text) => setNotes((now) => ({ ...now, [row.key]: text }))}
                 onDecide={(raw) => decide(row, raw)}
                 onKeepType={(className) => {
-                  update.mutate({
-                    taskId,
-                    slideId: row.slide_id,
-                    objectId: row.object,
-                    data: {
-                      action: "keep-type",
-                      raw: className,
-                      note: notes[row.key]?.trim() || null,
-                    },
+                  update(row.slide_id, row.object, {
+                    action: "keep-type",
+                    raw: className,
+                    note: notes[row.key]?.trim() || null,
                   });
                   const next = nextOpen(rows, row);
                   if (next) select(next.key);
@@ -632,41 +638,27 @@ export function QueueScreen({ taskId }: { taskId: string }) {
                 }}
                 drawing={drawing.drawingKey === row.key}
                 onLeaveOpen={() => {
-                  update.mutate({
-                    taskId,
-                    slideId: row.slide_id,
-                    objectId: row.object,
-                    data: { action: "leave-open", note: notes[row.key]?.trim() || null },
+                  update(row.slide_id, row.object, {
+                    action: "leave-open",
+                    note: notes[row.key]?.trim() || null,
                   });
                   toast.show(t`${rowLabel(row)} is left open. Sign-off counts it on purpose.`);
                 }}
                 onSend={(keys, excluded) => setSend({ keys, excluded })}
                 onEdit={
-                  outlineSettles && drawing.drawingKey !== row.key && !settleOutline.isPending
+                  outlineSettles && drawing.drawingKey !== row.key
                     ? () => drawing.start(row.key)
                     : null
                 }
                 onLookAgain={() => {
-                  update.mutate({
-                    taskId,
-                    slideId: row.slide_id,
-                    objectId: row.object,
-                    data: { action: "look-again" },
-                  });
+                  update(row.slide_id, row.object, { action: "look-again" });
                   toast.show(
                     alone
                       ? t`The reviewer has ${row.object} open again`
                       : t`Both reviewers have ${row.object} open again`,
                   );
                 }}
-                onKeep={() =>
-                  update.mutate({
-                    taskId,
-                    slideId: row.slide_id,
-                    objectId: row.object,
-                    data: { action: "keep-decisions" },
-                  })
-                }
+                onKeep={() => update(row.slide_id, row.object, { action: "keep-decisions" })}
                 reviewerIds={reviewerIds}
               />
             </aside>
@@ -717,7 +709,7 @@ export function QueueScreen({ taskId }: { taskId: string }) {
           taskCode={taskCode}
           excluded={[...reviewerIds, ...send.excluded]}
           onClose={() => setSend(null)}
-          sending={sendTo.isPending}
+          sending={false}
           onSend={(adjudicatorId, note) => sendObjects(send.keys, adjudicatorId, note)}
         />
       ) : null}

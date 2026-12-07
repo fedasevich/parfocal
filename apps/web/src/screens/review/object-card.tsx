@@ -11,7 +11,7 @@ import { Person, type PersonInfo } from "@parfocal/ui/components/person";
 import { FilterChip, ObjectIdTag } from "@parfocal/ui/components/tag";
 import type { AreaCall } from "@parfocal/ui/lib/area-call";
 import { cn } from "@parfocal/ui/lib/utils";
-import { type KeyboardEvent, type ReactNode, useEffect, useRef } from "react";
+import { type KeyboardEvent, memo, type ReactNode, useCallback, useEffect, useRef } from "react";
 import { ConfidenceByColour } from "./confidence-chip.tsx";
 import {
   type CardText,
@@ -46,6 +46,54 @@ type DotsProps = {
   onJump: (object: string) => void;
 };
 
+const RegionDot = memo(function RegionDot({
+  region,
+  value,
+  skip,
+  isLead,
+  isCurrent,
+  onJump,
+}: {
+  region: ReviewObject;
+  value: Count | undefined;
+  skip: boolean;
+  isLead: boolean;
+  isCurrent: boolean;
+  onJump: (object: string) => void;
+}) {
+  const { t } = useLingui();
+  const glyph = dotGlyphOf(value);
+  return (
+    <button
+      type="button"
+      onClick={() => onJump(region.object)}
+      title={
+        isLead
+          ? t`${shownCode(region)}, ${dotStateWord(value, skip)}, sets the category`
+          : t`${shownCode(region)}, ${dotStateWord(value, skip)}`
+      }
+      data-lead={isLead || undefined}
+      aria-label={shownCode(region)}
+      aria-current={isCurrent ? "true" : undefined}
+      className={cn(
+        "grid size-5.5 cursor-pointer place-items-center rounded-full border-0 p-0 text-label font-bold",
+        value ? dotTone[value] : "bg-transparent shadow-[inset_0_0_0_1.5px_var(--fg-dim)]",
+        skip && "shadow-[inset_0_0_0_1.5px_var(--warn)]",
+        isCurrent &&
+          "shadow-[0_0_0_2px_var(--chrome),0_0_0_4px_color-mix(in_srgb,var(--accent)_75%,white)]",
+      )}
+    >
+      {glyph === "check" ? (
+        <Icon name="check" size="xs" />
+      ) : glyph === "cross" ? (
+        <Icon name="close" size="xs" />
+      ) : glyph === "question" ? (
+        "?"
+      ) : null}
+    </button>
+  );
+});
+
 export function ObjectDots({
   regions,
   cells,
@@ -58,6 +106,10 @@ export function ObjectDots({
   const { t } = useLingui();
   const cellsDone = cells.filter((cell) => answer(cell.object)).length;
   const onCell = cells.some((cell) => cell.object === current);
+  const skippedSet = new Set(skipped);
+  const latestJump = useRef(onJump);
+  latestJump.current = onJump;
+  const jump = useCallback((object: string) => latestJump.current(object), []);
   return (
     <fieldset
       aria-label={t`Objects`}
@@ -65,37 +117,16 @@ export function ObjectDots({
     >
       {regions.map((region) => {
         const value = answer(region.object)?.value;
-        const skip = skipped.includes(region.object) && !value;
-        const glyph = dotGlyphOf(value);
         return (
-          <button
+          <RegionDot
             key={region.object}
-            type="button"
-            onClick={() => onJump(region.object)}
-            title={
-              region.object === lead
-                ? t`${shownCode(region)}, ${dotStateWord(value, skip)}, sets the category`
-                : t`${shownCode(region)}, ${dotStateWord(value, skip)}`
-            }
-            data-lead={region.object === lead || undefined}
-            aria-label={shownCode(region)}
-            aria-current={region.object === current ? "true" : undefined}
-            className={cn(
-              "grid size-5.5 cursor-pointer place-items-center rounded-full border-0 p-0 text-label font-bold",
-              value ? dotTone[value] : "bg-transparent shadow-[inset_0_0_0_1.5px_var(--fg-dim)]",
-              skip && "shadow-[inset_0_0_0_1.5px_var(--warn)]",
-              region.object === current &&
-                "shadow-[0_0_0_2px_var(--chrome),0_0_0_4px_color-mix(in_srgb,var(--accent)_75%,white)]",
-            )}
-          >
-            {glyph === "check" ? (
-              <Icon name="check" size="xs" />
-            ) : glyph === "cross" ? (
-              <Icon name="close" size="xs" />
-            ) : glyph === "question" ? (
-              "?"
-            ) : null}
-          </button>
+            region={region}
+            value={value}
+            skip={skippedSet.has(region.object) && !value}
+            isLead={region.object === lead}
+            isCurrent={region.object === current}
+            onJump={jump}
+          />
         );
       })}
       {cells.length ? (

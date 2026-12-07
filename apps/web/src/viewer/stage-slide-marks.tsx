@@ -1,6 +1,6 @@
 import type { ReviewObject } from "@parfocal/api-client";
 import { CellCluster } from "@parfocal/ui/components/cells-panel";
-import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { smallestJudgedPx } from "./calm-camera.ts";
 import { outlineArea } from "./stage-geometry.ts";
 import type { ViewerEngine } from "./viewer-engine.ts";
@@ -83,6 +83,51 @@ function useWholeSlideShown(engine: ViewerEngine, size: React.RefObject<Size>) {
   return useSyncExternalStore(engine.subscribeCamera, zoomedIn);
 }
 
+const RegionTag = memo(function RegionTag({
+  id,
+  label,
+  register,
+}: {
+  id: string;
+  label: string;
+  register: (id: string, node: HTMLElement | null) => void;
+}) {
+  const attach = useCallback((node: HTMLSpanElement | null) => register(id, node), [id, register]);
+  return (
+    <span
+      ref={attach}
+      data-testid="region-tag"
+      data-object={id}
+      className="absolute top-0 left-0 inline-flex h-5 items-center rounded-full border-[1.5px] border-accent bg-[#1d1d1d] px-[7px] font-mono text-caption font-semibold whitespace-nowrap text-white"
+    >
+      {label}
+    </span>
+  );
+});
+
+const RegionTags = memo(function RegionTags({
+  regions,
+  showScore,
+  register,
+}: {
+  regions: readonly { id: string; score: number | null }[];
+  showScore: boolean;
+  register: (id: string, node: HTMLElement | null) => void;
+}) {
+  return regions.map((region) => (
+    <RegionTag
+      key={region.id}
+      id={region.id}
+      label={
+        showScore && region.score !== null
+          ? `${region.id} ${Math.round(region.score * 100)}%`
+          : region.id
+      }
+      register={register}
+    />
+  ));
+});
+
 export function StageSlideMarks({
   engine,
   objects,
@@ -123,6 +168,10 @@ export function StageSlideMarks({
     ],
     [objects, added],
   );
+  const register = useCallback((id: string, node: HTMLElement | null) => {
+    if (node === null) tags.current.delete(id);
+    else tags.current.set(id, node);
+  }, []);
   const place = useCallback(() => {
     const camera = engine.getCamera();
     const scale = 2 ** camera.zoom;
@@ -187,26 +236,7 @@ export function StageSlideMarks({
       data-collapsed={collapsed}
       data-ids={ids}
     >
-      {(ids ? regions : []).map((region) => {
-        const label =
-          showScore && region.score !== null
-            ? `${region.id} ${Math.round(region.score * 100)}%`
-            : region.id;
-        return (
-          <span
-            key={region.id}
-            ref={(node) => {
-              if (node === null) tags.current.delete(region.id);
-              else tags.current.set(region.id, node);
-            }}
-            data-testid="region-tag"
-            data-object={region.id}
-            className="absolute top-0 left-0 inline-flex h-5 items-center rounded-full border-[1.5px] border-accent bg-[#1d1d1d] px-[7px] font-mono text-caption font-semibold whitespace-nowrap text-white"
-          >
-            {label}
-          </span>
-        );
-      })}
+      {ids ? <RegionTags regions={regions} showScore={showScore} register={register} /> : null}
       {sample !== null && collapsed ? (
         <CellCluster
           ref={(node) => {
