@@ -2,6 +2,22 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.113.0 (2026-12-07)
+
+### Features
+
+- PILOT-024: Delete a whole study session from the console
+
+### Docs
+
+- PILOT-022: Tick after the deployed check
+- PILOT-023: Log the P-TEST run removal and tick
+- PILOT-024: Add the whole session delete in the study console
+- PILOT-024: Delete every test session, not only the empty ones
+- PILOT-025: Add the review card disagree form redesign
+- PILOT-026: Add the finished tasks part of My work
+- PILOT-024: Log the merge
+
 ## v0.112.2 (2026-12-07)
 
 ### Fixes
