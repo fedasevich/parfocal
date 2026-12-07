@@ -32,6 +32,17 @@ const triangle = [
 ];
 
 describe("drawing a polygon", () => {
+  test("a click that lands near but not on the first vertex closes the outline", () => {
+    const step = clicks([...triangle, { x: 10 + 18, y: 10 + 12 }]);
+    assert.equal(step.kind, "closed");
+    if (step.kind === "closed") assert.deepEqual([...step.points], [10, 10, 110, 10, 60, 90]);
+  });
+
+  test("a click well away from the first vertex adds a vertex", () => {
+    const step = clicks([...triangle, { x: 10 + 40, y: 10 + 30 }]);
+    assert.equal(draftOf(step).length, 4);
+  });
+
   test("each click adds a vertex until the first vertex is clicked again", () => {
     const step = clicks([...triangle, { x: 12, y: 13 }]);
     assert.equal(step.kind, "closed");
