@@ -6,6 +6,7 @@ import type { Batcher } from "./trace-store.ts";
 export type FrameTools = {
   captureFrame: (doc: Document) => Frame | undefined;
   captureHead: (doc: Document) => string[];
+  headKey?: (doc: Document) => string;
 };
 
 export type Recorder = {
@@ -62,7 +63,7 @@ export function createRecorder(options: {
   let lastFrame = 0;
   let dirty = false;
   let frameCount = 0;
-  let headSent = false;
+  let sentHeadKey: string | undefined;
   let observer: MutationObserver | undefined;
   let settleTimer: number | undefined;
   const lastCameras = new Map<string, CameraSample>();
@@ -78,10 +79,13 @@ export function createRecorder(options: {
     if (frame === undefined) return;
     frameCount += 1;
     lastFrame = now();
-    if (!headSent) {
+    const key = frames.headKey?.(current) ?? "";
+    if (sentHeadKey !== key) {
       const head = frames.captureHead(current);
-      headSent = head.length > 0;
-      if (headSent) emit({ t: lastFrame, k: "head", head });
+      if (head.length > 0) {
+        sentHeadKey = key;
+        emit({ t: lastFrame, k: "head", head });
+      }
     }
     dirty = false;
     emit({ t: lastFrame, k: "frame", frame });
@@ -94,8 +98,9 @@ export function createRecorder(options: {
     const navigation = win.performance.getEntriesByType("navigation")[0] as
       | PerformanceNavigationTiming
       | undefined;
-    const head = options.frames()?.captureHead(win.document) ?? [];
-    headSent = head.length > 0;
+    const tools = options.frames();
+    const head = tools?.captureHead(win.document) ?? [];
+    sentHeadKey = head.length > 0 ? (tools?.headKey?.(win.document) ?? "") : undefined;
     emit({
       t: now(),
       k: "load",

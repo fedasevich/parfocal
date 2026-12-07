@@ -3,7 +3,7 @@ import { Button } from "@parfocal/ui/components/button";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { replayTasks } from "../console-model.ts";
 import type { StudySession, StudyTask } from "../study-model.ts";
-import { captureHead } from "./head-capture.ts";
+import { captureHead, ownStyles } from "./head-capture.ts";
 import {
   type CameraSample,
   cameraAt,
@@ -12,13 +12,17 @@ import {
   documentHtml,
   durationOf,
   hasFrames,
+  inlineHead,
+  linkHrefs,
+  pointerTrail,
   recentClick,
   reloads,
   screenAt,
   silentControlClicks,
   spanAt,
-  styledHead,
   type TraceEvent,
+  type TrailPoint,
+  trailMs,
   viewBoxOf,
   wireframeAt,
 } from "./trace-model.ts";
@@ -54,6 +58,96 @@ function CameraMap({ camera }: { camera: CameraSample }) {
   );
 }
 
+function PointerTrail(props: {
+  points: TrailPoint[];
+  time: number;
+  whole: boolean;
+  width: number;
+  height: number;
+  scale: number;
+}) {
+  const { points, time, whole, width, height, scale } = props;
+  const unit = 1 / Math.max(scale, 0.1);
+  const fade = (at: number) => (whole ? 0.85 : Math.max(0.1, 1 - (time - at) / trailMs));
+  return (
+    <svg
+      className="pointer-events-none absolute inset-0"
+      width={width * scale}
+      height={height * scale}
+      viewBox={`0 0 ${width} ${height}`}
+      data-testid="replay-trail"
+      data-mode={whole ? "task" : "recent"}
+      data-count={points.length}
+      data-points={points.map((point) => `${point.x},${point.y}`).join(" ")}
+      aria-hidden="true"
+    >
+      {points.slice(1).map((point, index) => {
+        const previous = points[index] as TrailPoint;
+        return (
+          <line
+            key={`${point.at}-${point.click}-${point.x}-${point.y}`}
+            x1={previous.x}
+            y1={previous.y}
+            x2={point.x}
+            y2={point.y}
+            stroke="var(--accent)"
+            strokeWidth={3 * unit}
+            strokeLinecap="round"
+            strokeOpacity={fade(point.at)}
+          />
+        );
+      })}
+      {points
+        .filter((point) => point.click)
+        .map((point) => (
+          <circle
+            key={`click-${point.at}-${point.x}-${point.y}`}
+            cx={point.x}
+            cy={point.y}
+            r={7 * unit}
+            fill="none"
+            stroke="var(--accent)"
+            strokeWidth={2 * unit}
+            strokeOpacity={fade(point.at)}
+            data-testid="replay-trail-click"
+          />
+        ))}
+    </svg>
+  );
+}
+
+const sameOrigin = (href: string) =>
+  URL.canParse(href) && new URL(href).origin === window.location.origin;
+
+async function fetchCss(href: string): Promise<[string, string] | undefined> {
+  try {
+    const response = await fetch(href, { credentials: "same-origin" });
+    const css = response.headers.get("content-type")?.includes("text/css") ?? false;
+    return response.ok && css ? [href, await response.text()] : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function useStyles(events: TraceEvent[]) {
+  const own = useMemo(() => ownStyles(document), []);
+  const ownCss = useMemo(() => [...own.values()].join("\n"), [own]);
+  const [fetched, setFetched] = useState<ReadonlyMap<string, string>>(new Map());
+  useEffect(() => {
+    const missing = linkHrefs(events).filter((href) => !own.has(href) && sameOrigin(href));
+    if (missing.length === 0) return;
+    let cancelled = false;
+    void Promise.all(missing.map(fetchCss)).then((entries) => {
+      if (!cancelled) setFetched(new Map(entries.filter((entry) => entry !== undefined)));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [events, own]);
+  const styles = useMemo(() => new Map([...own, ...fetched]), [own, fetched]);
+  return [styles, ownCss] as const;
+}
+
 function useWidth(fallback: number) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [width, setWidth] = useState(fallback);
@@ -84,6 +178,8 @@ export function ReplayPanel(props: {
   const [playing, setPlaying] = useState(false);
   const [stageRef, stageWidth] = useWidth(800);
   const ownHead = useMemo(() => captureHead(document), []);
+  const [styles, ownCss] = useStyles(events);
+  const [wholePath, setWholePath] = useState(false);
 
   useEffect(() => {
     if (!playing) return;
@@ -104,15 +200,26 @@ export function ReplayPanel(props: {
   const silent = useMemo(() => silentControlClicks(events), [events]);
   const reloaded = useMemo(() => reloads(events), [events]);
   const screen = useMemo(() => screenAt(events, time), [events, time]);
-  const head = styledHead(screen, ownHead);
-  const styled = head.length > 0;
+  const screenHead = screen.head;
+  const head = useMemo(
+    () => inlineHead(screenHead.length > 0 ? screenHead : ownHead, styles, ownCss),
+    [screenHead, ownHead, styles, ownCss],
+  );
+  const styled = head.some((part) => part.startsWith("<style data-href="));
   const wireframe = wireframeAt(events, time);
   const viewportWidth = screen.load?.w ?? wireframe.width;
   const viewportHeight = screen.load?.h ?? wireframe.height;
   const scale = stageWidth / viewportWidth;
+  const screenFrame = screen.frame;
   const html = useMemo(
-    () => (pointerOnly ? "" : documentHtml(screen, window.location.origin, ownHead)),
-    [pointerOnly, screen, ownHead],
+    () =>
+      pointerOnly
+        ? ""
+        : documentHtml(
+            { load: undefined, path: "", frame: screenFrame, head },
+            window.location.origin,
+          ),
+    [pointerOnly, screenFrame, head],
   );
   const atSeconds = Math.round(time / 1000);
   const totalSeconds = Math.round(total / 1000);
@@ -125,6 +232,14 @@ export function ReplayPanel(props: {
     time,
   );
   const current = steps[currentIndex];
+  const wholeTask = wholePath && current !== undefined;
+  const trail = useMemo(
+    () =>
+      wholeTask && current !== undefined
+        ? pointerTrail(events, current.span.from, current.span.to)
+        : pointerTrail(events, Math.max(0, time - trailMs), time),
+    [events, wholeTask, current, time],
+  );
   const taskCount = tasks.length;
   const jump = (index: number) => {
     const step = steps[index];
@@ -250,6 +365,16 @@ export function ReplayPanel(props: {
             {pointerOnly ? <Trans>Show screen</Trans> : <Trans>Pointer only</Trans>}
           </Button>
         ) : null}
+        <Button
+          size="sm"
+          variant={wholeTask ? "selected" : "secondary"}
+          aria-pressed={wholeTask}
+          disabled={current === undefined}
+          data-testid="replay-whole-path"
+          onClick={() => setWholePath((value) => !value)}
+        >
+          <Trans>Whole task path</Trans>
+        </Button>
       </div>
 
       <div className="grid gap-3 lg:grid-cols-[1fr_auto]">
@@ -261,6 +386,7 @@ export function ReplayPanel(props: {
             data-mode={pointerOnly ? "pointer-only" : "screen"}
             data-styled={styled}
             data-path={screen.path}
+            data-frame={screen.frame === undefined ? "none" : "shown"}
           >
             {pointerOnly ? (
               <div
@@ -292,6 +418,14 @@ export function ReplayPanel(props: {
                 }}
               />
             )}
+            <PointerTrail
+              points={trail}
+              time={time}
+              whole={wholeTask}
+              width={viewportWidth}
+              height={viewportHeight}
+              scale={scale}
+            />
             {cursor === undefined ? null : (
               <span
                 className="absolute size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-surf-panel bg-accent shadow-pop"

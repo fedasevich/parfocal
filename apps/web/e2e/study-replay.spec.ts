@@ -145,3 +145,105 @@ test("a blocked recorder warns on the start screen and the replay falls back to 
   await expect(page.getByTestId("replay-cursor")).toBeVisible();
   await expect(page.getByTestId("replay-stage")).toHaveAttribute("data-path", /.+/);
 });
+
+type StoredEvent = { t: number; k: string; x?: number; y?: number; taskId?: string; edge?: string };
+
+const storedEvents = async (page: Page): Promise<StoredEvent[]> =>
+  (JSON.parse(await storedTrace(page)) as { events: StoredEvent[] }[])
+    .flatMap((batch) => batch.events)
+    .sort((a, b) => a.t - b.t);
+
+const pointsBetween = (events: StoredEvent[], from: number, to: number) => {
+  const origin = events[0]?.t ?? 0;
+  return events
+    .filter((event) => event.k === "move" || event.k === "click")
+    .filter((event) => event.t - origin >= from && event.t - origin <= to)
+    .map((event) => `${event.x},${event.y}`)
+    .join(" ");
+};
+
+const replayFont = (page: Page) =>
+  page
+    .frameLocator('iframe[title="Replay screen"]')
+    .locator("body")
+    .evaluate((body) => getComputedStyle(body).fontFamily);
+
+test("a replay stays styled after the CSS asset is renamed and draws the pointer trail", async ({
+  page,
+}) => {
+  test.setTimeout(180_000);
+  test.info().annotations.push({
+    type: "skip-axe",
+    description: "axe cannot enter the sandboxed replay frame",
+  });
+  await page.goto("/study/console");
+  await page.getByLabel("Task set JSON").fill(JSON.stringify(pilotTasks));
+  await page.getByRole("button", { name: "Save tasks" }).click();
+  await startSessionFor(page, "P2");
+  const task = await openFirstTaskSlide(page);
+  await startTask(page);
+  await stageReady(task);
+  for (const [x, y] of [
+    [200, 200],
+    [400, 260],
+    [600, 320],
+    [700, 420],
+  ] as const) {
+    await task.mouse.move(x, y, { steps: 4 });
+    await task.waitForTimeout(120);
+  }
+  await task.waitForTimeout(2500);
+  await task.keyboard.press("g");
+  await task.keyboard.press("2");
+  await expect(page.getByTestId("study-task-card")).toContainText("3/10", { timeout: 30_000 });
+
+  const events = await storedEvents(page);
+  const cssLinks = await page.evaluate(() =>
+    Array.from(
+      document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]'),
+      (link) => link.href,
+    ),
+  );
+  for (const href of cssLinks) await page.route(href, (route) => route.fulfill({ status: 404 }));
+  await page.evaluate(() => {
+    const policy = document.createElement("meta");
+    policy.httpEquiv = "Content-Security-Policy";
+    policy.content = "style-src 'self' 'unsafe-inline'; base-uri 'none'";
+    document.head.append(policy);
+  });
+
+  await page.locator('[data-testid^="study-replay-"]').first().click();
+  const stage = page.getByTestId("replay-stage");
+  await expect(stage).toHaveAttribute("data-mode", "screen");
+  await expect(stage).toHaveAttribute("data-styled", "true");
+  const srcdoc = (await page.getByTitle("Replay screen").getAttribute("srcdoc")) ?? "";
+  expect(srcdoc).toContain("<style data-href=");
+  expect(srcdoc).not.toContain('rel="stylesheet"');
+
+  for (const chip of ["replay-chip-t1", "replay-chip-t2"]) {
+    await page.getByTestId(chip).click();
+    const position = page.getByLabel("Replay position");
+    await position.fill(String(Number(await position.inputValue()) + 1500));
+    await expect(stage).toHaveAttribute("data-frame", "shown");
+    expect(await replayFont(page)).toContain("Plex");
+  }
+
+  const origin = events[0]?.t ?? 0;
+  const lastMove = events.filter((event) => event.k === "move").at(-1);
+  const at = (lastMove?.t ?? origin) - origin;
+  await page.getByLabel("Replay position").fill(String(at));
+  const trail = page.getByTestId("replay-trail");
+  await expect(trail).toHaveAttribute("data-mode", "recent");
+  await expect(trail).toHaveAttribute("data-points", pointsBetween(events, at - 3000, at));
+  expect(Number(await trail.getAttribute("data-count"))).toBeGreaterThan(3);
+
+  const edge = (name: string) =>
+    (events.find((event) => event.k === "task" && event.taskId === "t2" && event.edge === name)
+      ?.t ?? origin) - origin;
+  await page.getByTestId("replay-whole-path").click();
+  await expect(trail).toHaveAttribute("data-mode", "task");
+  await expect(trail).toHaveAttribute(
+    "data-points",
+    pointsBetween(events, edge("start"), edge("end")),
+  );
+});

@@ -101,7 +101,11 @@ export default function ParticipantHost() {
     import("./trace/dom-frames.ts").then(
       (module) => {
         if (cancelled) return;
-        frames = { captureFrame: module.captureFrame, captureHead: module.captureHead };
+        frames = {
+          captureFrame: module.captureFrame,
+          captureHead: module.captureHead,
+          headKey: module.headKey,
+        };
       },
       () => undefined,
     );
