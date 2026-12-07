@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-08
 
+- PILOT-031 Owner 2026-12-08: when creating a task we should be able to add a description so the reviewer has more info about the task or what to look for. Written down only.
 - PILOT-030 Owner 2026-12-08: the review task list should show the task's change date and more about what is happening with it, maybe a button that opens a drawer. Written down only.
 - PILOT-024 Deployed in v0.113.0. The lead deleted all 15 test sessions in cvut-study through deleteStudySession as agent-walk (P-Y3G2, P-FHJ3, P-TEST, P-XQU6, P-Q96W x4, P-MQ95 x3, P-2LY3 x2, P-APPZ, P-LZUT), every call 200, the console list is now empty. Active workspace set back to cvut-biomedical. Cost TODO.
 - PILOT-029 Owner 2026-12-08: the Layers panel could show a small shape of each cell's outline. Written down only.
