@@ -3,7 +3,7 @@ import type { ReviewObject } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
 import { Icon } from "@parfocal/ui/components/icon";
 import { Keycap } from "@parfocal/ui/components/keycap";
-import type { ReactNode } from "react";
+import { type ReactNode, useMemo } from "react";
 import { reviewConfidence } from "../screens/review/ai-wording.ts";
 import { cardText } from "../screens/review/decision-style.ts";
 import { noteAction } from "../screens/review/note-key.ts";
@@ -77,16 +77,12 @@ export function StageGuidedCard({
   const wording = useResolvedSettings()?.confidence_wording ?? "numbers";
   const confidence = reviewConfidence(session.display, null, [], wording);
   const objects = session.objects;
+  const objectById = useMemo(() => new Map(objects.map((item) => [item.object, item])), [objects]);
   const answer = (id: string) => {
     const decision = session.decisions.get(id);
     return decision === undefined
       ? undefined
-      : answerFromDecision(
-          decision,
-          session.style,
-          objects.find((item) => item.object === id),
-          session.classes,
-        );
+      : answerFromDecision(decision, session.style, objectById.get(id), session.classes);
   };
   const kept = answer(object.object);
   const history = useObjectEditHistory(session.taskId, session.slideId, object.object);

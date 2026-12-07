@@ -3,16 +3,17 @@ import {
   type AdjudicationObject,
   type AdjudicatorOutlineDraft,
   type AnonymousSettledOutline,
+  clearAdjudicationOutline,
+  decideAdjudication,
   getGetMyAdjudicationQueryKey,
+  type MyAdjudicationTask,
   resolveSetting,
-  useClearAdjudicationOutline,
-  useDecideAdjudication,
+  settleAdjudicationOutline,
   useGetMe,
   useGetMyAdjudication,
   useGetMySettingLayers,
   useGetReviewTask,
   useListProjectClasses,
-  useSettleAdjudicationOutline,
 } from "@parfocal/api-client";
 import { Button, buttonVariants } from "@parfocal/ui/components/button";
 import { KeyValueList } from "@parfocal/ui/components/connect-model";
@@ -29,7 +30,6 @@ import { ReviewTopBar } from "@parfocal/ui/components/review-top-bar";
 import { SidePanel } from "@parfocal/ui/components/side-panel";
 import { ObjectIdTag, StatusTag } from "@parfocal/ui/components/tag";
 import { Textarea } from "@parfocal/ui/components/textarea";
-import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { polygonToGeoJson } from "../../annotations/geojson.ts";
@@ -56,8 +56,10 @@ import {
   sentNoteLine,
 } from "./adjudicator-card.ts";
 import { DisagreementStage } from "./disagreement-stage.tsx";
+import { NotSavedBanner, useOptimisticQueue } from "./optimistic-saves.tsx";
 import { useOutlineDrawing } from "./outline-drawing.ts";
 import { OutlineSettle } from "./outline-settle.tsx";
+import { adjudicationCleared, adjudicationDecided, adjudicationSettled } from "./queue-patches.ts";
 import { type LetterOutline, letterOutlines, settledStageOutline } from "./reviewer-outlines.ts";
 import { countOf } from "./text.ts";
 
@@ -104,48 +106,48 @@ export function AdjudicatorView({ taskId }: { taskId: string }) {
   const person = usePeople();
   const renderLink = useRouterLink();
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const [index, setIndex] = useState(0);
   const [tab, setTab] = useState("review");
   const [notes, setNotes] = useState<Record<string, string>>({});
-  const decideMutation = useDecideAdjudication({
-    mutation: {
-      onSuccess: () =>
-        void queryClient.invalidateQueries({ queryKey: getGetMyAdjudicationQueryKey(taskId) }),
-    },
-  });
   const toast = useScreenToast();
-  const refreshMine = () =>
-    void queryClient.invalidateQueries({ queryKey: getGetMyAdjudicationQueryKey(taskId) });
-  const settleOutline = useSettleAdjudicationOutline({ mutation: { onSuccess: refreshMine } });
-  const clearOutline = useClearAdjudicationOutline({ mutation: { onSuccess: refreshMine } });
+  const { queue: saves, status: saveStatus } = useOptimisticQueue<MyAdjudicationTask>(
+    getGetMyAdjudicationQueryKey(taskId),
+  );
+  const settleSave = (target: AdjudicationObject, data: AdjudicatorOutlineDraft) => {
+    const at = new Date().toISOString();
+    const where = { slideId: target.slide_id, object: target.object };
+    void saves.push({
+      patch: (task) => adjudicationSettled(task, where, data, at),
+      send: () => settleAdjudicationOutline(taskId, target.slide_id, target.object, data),
+    });
+  };
+  const clearSave = (target: AdjudicationObject) => {
+    const where = { slideId: target.slide_id, object: target.object };
+    void saves.push({
+      patch: (task) => adjudicationCleared(task, where),
+      send: () => clearAdjudicationOutline(taskId, target.slide_id, target.object),
+    });
+  };
   const drawing = useOutlineDrawing();
-  const objectOf = (target: AdjudicationObject) => ({
-    taskId,
-    slideId: target.slide_id,
-    objectId: target.object,
-  });
   const restoreOutline = (
     target: AdjudicationObject,
     before: AnonymousSettledOutline | null | undefined,
   ) => {
     if (!before) {
-      clearOutline.mutate(objectOf(target));
+      clearSave(target);
       return;
     }
-    settleOutline.mutate({
-      ...objectOf(target),
-      data: before.from_reviewer
+    settleSave(
+      target,
+      before.from_reviewer
         ? { reviewer: before.from_reviewer }
         : { geometry: polygonToGeoJson(Float32Array.from(before.outline)) },
-    });
+    );
   };
   const settle = (target: AdjudicationObject, data: AdjudicatorOutlineDraft, message: string) => {
     const before = target.settled_outline;
-    settleOutline.mutate(
-      { ...objectOf(target), data },
-      { onSuccess: () => toast.show(message, () => restoreOutline(target, before)) },
-    );
+    settleSave(target, data);
+    toast.show(message, () => restoreOutline(target, before));
   };
   const settleDrawn = (target: AdjudicationObject) => (points: Float32Array) =>
     settle(
@@ -176,11 +178,11 @@ export function AdjudicatorView({ taskId }: { taskId: string }) {
   );
   const decide = (raw: string) => {
     if (!current) return;
-    decideMutation.mutate({
-      taskId,
-      slideId: current.slide_id,
-      objectId: current.object,
-      data: { raw, note: notes[current.key]?.trim() || null },
+    const note = notes[current.key]?.trim() || null;
+    const where = { slideId: current.slide_id, object: current.object };
+    void saves.push({
+      patch: (task) => adjudicationDecided(task, where, raw, note),
+      send: () => decideAdjudication(taskId, current.slide_id, current.object, { raw, note }),
     });
     const at = objects.indexOf(current);
     const next = [...objects.slice(at + 1), ...objects.slice(0, at)].find(
@@ -291,7 +293,7 @@ export function AdjudicatorView({ taskId }: { taskId: string }) {
           }
           drawing={drawing.drawingKey === current.key}
           canFinish={drawing.canFinish}
-          busy={settleOutline.isPending || clearOutline.isPending}
+          busy={false}
           onPick={(letter) =>
             settle(
               current,
@@ -358,6 +360,15 @@ export function AdjudicatorView({ taskId }: { taskId: string }) {
   return (
     <div className="grid h-dvh grid-rows-[auto_minmax(0,1fr)] bg-page">
       {toast.node}
+      {saveStatus.failed > 0 ? (
+        <div className="fixed inset-x-0 top-16 z-60 flex justify-center px-4">
+          <NotSavedBanner
+            failed={saveStatus.failed}
+            onRetry={saves.retry}
+            onDismiss={saves.discard}
+          />
+        </div>
+      ) : null}
       <ReviewTopBar
         mode="adjudicate"
         taskName={t`Adjudication · ${task?.code ?? ""}`}
