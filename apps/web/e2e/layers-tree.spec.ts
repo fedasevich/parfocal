@@ -258,3 +258,33 @@ test("each object row shows its own outline as a small shape and the group keeps
   await expect(classRow(page).getByTestId("layers-row-outline")).toHaveCount(0);
   await page.getByTestId("layers-tree").screenshot({ path: "test-results/layers-outline.png" });
 });
+
+test("outline and dot rows share one fixed 20px mark column so names align", async ({ page }) => {
+  const { box, stage } = await openSlide(page);
+  await drawRectangle(page, box, [200, 200], [320, 260]);
+  await page.locator('button[data-tool="marker"]').click();
+  await expect(stage).toHaveAttribute("data-tool", "marker");
+  await page.mouse.click(box.x + 380, box.y + 220);
+
+  await classRow(page)
+    .getByRole("button", { name: /^Expand / })
+    .click();
+  await expect(shapeRows(page)).toHaveCount(2);
+
+  const outlineRow = shapeRows(page).filter({ has: page.getByTestId("layers-row-outline") });
+  const dotRow = shapeRows(page).filter({ hasNot: page.getByTestId("layers-row-outline") });
+  await expect(outlineRow).toHaveCount(1);
+  await expect(dotRow).toHaveCount(1);
+
+  const outlineMark = await outlineRow.getByTestId("layers-row-mark").boundingBox();
+  const dotMark = await dotRow.getByTestId("layers-row-mark").boundingBox();
+  expect(Math.round(outlineMark?.width ?? 0)).toBe(20);
+  expect(Math.round(outlineMark?.height ?? 0)).toBe(20);
+  expect(Math.round(dotMark?.width ?? 0)).toBe(20);
+  expect(Math.round(dotMark?.height ?? 0)).toBe(20);
+  expect(Math.round(dotMark?.x ?? 0)).toBe(Math.round(outlineMark?.x ?? 0));
+
+  const outlineName = await outlineRow.getByTestId("layers-row-name").boundingBox();
+  const dotName = await dotRow.getByTestId("layers-row-name").boundingBox();
+  expect(Math.round(dotName?.x ?? 0)).toBe(Math.round(outlineName?.x ?? 0));
+});
