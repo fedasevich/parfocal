@@ -12,9 +12,16 @@ from parfocal_api.my_work import MyStatus, list_tasks_assigned_by_me, my_review_
 from parfocal_api.permissions import Grant, Permission, grant_for
 from parfocal_api.principals import MemberPrincipal
 from parfocal_api.showcase import WORKSPACES, seed
+from parfocal_api.showcase_comments import (
+    BORDER_TITLE,
+    FOCUS_TITLE,
+    SECOND_TITLE,
+    SEEDED_THREAD_TITLES,
+)
 from parfocal_api.showcase_roles import (
     ROLE_ANNOTATE,
     ROLE_REVIEW,
+    ROLE_REVIEW_DESCRIPTION,
     RoleEmail,
     UnknownRoleError,
     account_of,
@@ -179,3 +186,35 @@ async def test_the_viewer_only_reads_and_every_role_sits_in_every_workspace(seed
         assert sorted(str(row[0]) for row in held) == sorted(w.slug for w in WORKSPACES)
     viewer = await seat_of(seeded, WORKSPACES[0].slug, "role-viewer@example.test")
     assert await open_tasks(seeded, viewer) == {}
+
+
+@pytest.mark.parametrize("slug", [workspace.slug for workspace in WORKSPACES])
+async def test_the_role_review_has_comment_threads_and_a_description(
+    seeded: str, slug: str
+) -> None:
+    rows = await run_sql(
+        seeded,
+        "SELECT t.id, t.description FROM review_tasks t JOIN tenants n ON n.id = t.tenant_id "
+        f"WHERE t.name = '{ROLE_REVIEW}' AND n.slug = '{slug}'",
+    )
+    task_id, description = rows[0]
+    assert description == ROLE_REVIEW_DESCRIPTION
+    found = await run_sql(
+        seeded,
+        "SELECT t.title, t.anchor_kind, t.resolved_at IS NOT NULL, "
+        "(SELECT count(*) FROM thread_messages m WHERE m.thread_id = t.id), "
+        "(SELECT count(*) FROM thread_messages m WHERE m.thread_id = t.id AND m.body LIKE '@[%') "
+        f"FROM threads t WHERE t.task_id = '{task_id}'",
+    )
+    by_title = {str(row[0]): row for row in found}
+    assert set(by_title) == set(SEEDED_THREAD_TITLES)
+    assert by_title[BORDER_TITLE][3] == 2
+    assert by_title[BORDER_TITLE][4] == 1
+    assert by_title[FOCUS_TITLE][2] is True
+    assert by_title[SECOND_TITLE][2] is False
+    authors = await run_sql(
+        seeded,
+        "SELECT count(DISTINCT m.user_id) FROM thread_messages m JOIN threads t "
+        f"ON t.id = m.thread_id WHERE t.task_id = '{task_id}'",
+    )
+    assert int(str(authors[0][0])) >= 3

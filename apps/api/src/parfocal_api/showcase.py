@@ -45,6 +45,7 @@ from parfocal_api.showcase_annotation import (
     seed_checked_example,
     sign_off_example,
 )
+from parfocal_api.showcase_comments import seed_comments
 from parfocal_api.showcase_demo import (
     DemoSets,
     add_demo_sets,
@@ -1162,6 +1163,7 @@ async def seed_example(
             await role_seeds.seed_role_work(
                 connection, creator, results, workspace.gallery, seats_by_role
             )
+            await seed_comments(connection, creator, results, workspace.gallery, seats_by_role)
         with Timed(f"{workspace.slug} showcase folder"):
             made = (
                 None
