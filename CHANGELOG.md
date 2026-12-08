@@ -2,6 +2,39 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.115.0 (2026-12-08)
+
+### Features
+
+- PILOT-034: Render finished rows as task cards and fix their links and fold
+- PILOT-033: Rebuild the edit task screen like the new task wizard
+- PILOT-035: Seed comment threads and a description on the review tasks
+- PILOT-036: One Edit task screen with rules and a task type switch
+
+### Fixes
+
+- PILOT-036: Type the slide reset values
+
+### Docs
+
+- PILOT-010: Log the v0.114.0 state
+- PILOT-033: Add the edit task screen rebuild
+- PILOT-034: Add finished rows like the open task cards
+- PILOT-035: Add seeded comments on review tasks
+- PILOT-033: Log the owner's merge and task type question
+- PILOT-010: Log the v0.114.0 walk and tick what passed
+- PILOT-033: Ask about one edit place and changing task type
+- PILOT-036: Add one edit screen with task type switching
+- PILOT-034: Log the finished row cards
+- PILOT-033: Log the edit screen rebuild and permission tests
+- PILOT-036: Claim one edit screen
+- PILOT-035: Log the comment seed
+- PILOT-036: Log the one edit screen
+
+### Tests
+
+- PILOT-028: Cover the task edit, delete and finished-task operations in the matrix
+
 ## v0.114.0 (2026-12-08)
 
 ### Features
