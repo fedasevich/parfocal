@@ -2,6 +2,12 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.119.1 (2026-12-08)
+
+### Fixes
+
+- PILOT-046: Import the table metadata from where it lives
+
 ## v0.119.0 (2026-12-08)
 
 ### Features
