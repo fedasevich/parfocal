@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-08
 
+- PILOT-044 Owner 2026-12-08: build PILOT-044, PILOT-045 and PILOT-046 after PILOT-042 and PILOT-043, with the rules as written.
 - PILOT-044 Owner 2026-12-08: delete uploaded slides (PILOT-044), rename slides inside folders (PILOT-045), maybe move slides between projects (PILOT-046). Tasks added with the lead's recommended rules: soft delete with Undo and 30-day restore, refusal when a task has decisions on the slide, move within one workspace carrying results, objects and comments.
 - PILOT-043 Owner 2026-12-08: option A, with better activity history that is paginated so it is not endlessly long.
 - PILOT-043 Owner 2026-12-08: the task Details drawer looks disgusting and makes no UI or UX sense, make it good with the frontend-design skill. Task added, options shown in chat.
