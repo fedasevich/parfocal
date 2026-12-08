@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-08
 
+- PILOT-033 Owner 2026-12-08: edit task and task settings may not make sense as separate screens, and it should probably be possible to change the task type. Consult Gemini 4 Carbon through agy about these and the latest decisions (PILOT-025 to PILOT-035) before building further.
 - PILOT-035 Owner 2026-12-08: add some seed for the comments on the tasks too. Queued after PILOT-034.
 - PILOT-034 Owner 2026-12-08: finished tasks should also show the colour and not look so different from the regular tasks. Starts when an agent slot frees.
 - PILOT-033 Owner 2026-12-08: the edit task UI is terrible, the footer is cut halfway up the page, slides should be visible and editable there, and reviewer selection should be the usual GitLab style picker from task creation.
