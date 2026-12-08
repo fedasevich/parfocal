@@ -2,6 +2,10 @@
 
 Every decision the owner has answered, newest first. Open ones are in [decisions.md](decisions.md).
 
+### One edit place and changing the task type (2026-12-08)
+
+Gemini 4 Carbon and the lead both recommended merging Task settings into the rebuilt Edit task screen of PILOT-033 (the edit task screen built from the wizard steps), with jumpable tabs and Save on every tab and a read only Details drawer, and letting the task type switch between Review AI results and Annotate only while no work exists on the task. Owner said yes to both (2026-12-08). Built as PILOT-036.
+
 ### Four design choices from the study findings (2026-12-08)
 
 The lead showed three variants of each in chat. The parts with no design choice (row menu, task edit and delete, task description, the finished tasks data) are being built meanwhile.
