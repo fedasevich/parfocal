@@ -75,7 +75,9 @@ async def switch_kind(
         .returning(review_tasks.c.id)
         .cte("changed_task")
     )
-    reslotted = {"kind": target} | ({"run_set_ids": []} if target is TaskKind.REVIEW else {})
+    reslotted: dict[str, Any] = {"kind": target}
+    if target is TaskKind.REVIEW:
+        reslotted["run_set_ids"] = []
     await connection.execute(
         update(review_task_slides)
         .where(review_task_slides.c.task_id == row.id)
