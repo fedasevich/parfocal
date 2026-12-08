@@ -6327,6 +6327,10 @@ export const getRemoveTaskReviewerResponseMock = (
   number: faker.number.int(),
   code: faker.string.alpha({ length: { min: 10, max: 20 } }),
   name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  description: faker.helpers.arrayElement([
+    faker.string.alpha({ length: { min: 10, max: 20 } }),
+    null,
+  ]),
   kind: faker.helpers.arrayElement(Object.values(TaskKind)),
   classes: faker.helpers.arrayElement([
     Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
@@ -6477,6 +6481,10 @@ export const getAddTaskSlidesResponseMock = (
   number: faker.number.int(),
   code: faker.string.alpha({ length: { min: 10, max: 20 } }),
   name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  description: faker.helpers.arrayElement([
+    faker.string.alpha({ length: { min: 10, max: 20 } }),
+    null,
+  ]),
   kind: faker.helpers.arrayElement(Object.values(TaskKind)),
   classes: faker.helpers.arrayElement([
     Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({

@@ -1214,6 +1214,11 @@ msgstr "{0} of {total, plural, one {# object} other {# objects}} decided"
 msgid "{0} of {total}"
 msgstr "{0} of {total}"
 
+#. placeholder {0}: draft.description.length
+#: src/screens/new-task/steps.tsx
+msgid "{0} of 2000"
+msgstr "{0} of 2000"
+
 #. placeholder {0}: note.length
 #: ../../packages/ui/src/components/team.tsx
 #: src/screens/disagreements/send-modal.tsx
@@ -3205,6 +3210,10 @@ msgstr "About {toCheck} objects to check, roughly {0} per expert"
 #: src/viewer/slide-notice-list.tsx
 msgid "About this slide"
 msgstr "About this slide"
+
+#: src/screens/review/about-task.tsx
+msgid "About this task"
+msgstr "About this task"
 
 #: src/screens/home/home-screen.tsx
 msgid "above"
@@ -6717,6 +6726,11 @@ msgstr "Deleting hides the project from every list and link. Nothing is erased, 
 #: src/shell/palette-labels.tsx
 msgid "Density"
 msgstr "Density"
+
+#: src/screens/my-work/parts.tsx
+#: src/screens/new-task/steps.tsx
+msgid "Description"
+msgstr "Description"
 
 #: src/screens/new-task/task-edit-screen.tsx
 msgid "Details"
@@ -15071,6 +15085,10 @@ msgstr "Reviewers mark the slide on their own first, then the AI result is shown
 msgid "Reviewers mark the slide on their own first, then the drawn outlines are shown."
 msgstr "Reviewers mark the slide on their own first, then the drawn outlines are shown."
 
+#: src/screens/new-task/steps.tsx
+msgid "Reviewers read this on their task card and at the top of the review."
+msgstr "Reviewers read this on their task card and at the top of the review."
+
 #: src/screens/project/settings-tab.tsx
 msgid "Reviewers see each other only after they submit."
 msgstr "Reviewers see each other only after they submit."
@@ -20948,6 +20966,10 @@ msgstr "What the experts do"
 #: src/screens/new-task/how-step.tsx
 msgid "What the layers show"
 msgstr "What the layers show"
+
+#: src/screens/new-task/steps.tsx
+msgid "What the reviewer should know and look for. Optional."
+msgstr "What the reviewer should know and look for. Optional."
 
 #: src/screens/jobs/job-window-screen.tsx
 msgid "What the run kept and what it cost"

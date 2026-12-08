@@ -1212,6 +1212,11 @@ msgstr ""
 msgid "{0} of {total}"
 msgstr ""
 
+#. placeholder {0}: draft.description.length
+#: src/screens/new-task/steps.tsx
+msgid "{0} of 2000"
+msgstr ""
+
 #. placeholder {0}: note.length
 #: ../../packages/ui/src/components/team.tsx
 #: src/screens/disagreements/send-modal.tsx
@@ -3202,6 +3207,10 @@ msgstr ""
 
 #: src/viewer/slide-notice-list.tsx
 msgid "About this slide"
+msgstr ""
+
+#: src/screens/review/about-task.tsx
+msgid "About this task"
 msgstr ""
 
 #: src/screens/home/home-screen.tsx
@@ -6711,6 +6720,11 @@ msgstr ""
 #: src/screens/settings/settings-screen.tsx
 #: src/shell/palette-labels.tsx
 msgid "Density"
+msgstr ""
+
+#: src/screens/my-work/parts.tsx
+#: src/screens/new-task/steps.tsx
+msgid "Description"
 msgstr ""
 
 #: src/screens/new-task/task-edit-screen.tsx
@@ -15062,6 +15076,10 @@ msgstr ""
 msgid "Reviewers mark the slide on their own first, then the drawn outlines are shown."
 msgstr ""
 
+#: src/screens/new-task/steps.tsx
+msgid "Reviewers read this on their task card and at the top of the review."
+msgstr ""
+
 #: src/screens/project/settings-tab.tsx
 msgid "Reviewers see each other only after they submit."
 msgstr ""
@@ -20938,6 +20956,10 @@ msgstr ""
 #: ../../packages/ui/src/components/display-panel.tsx
 #: src/screens/new-task/how-step.tsx
 msgid "What the layers show"
+msgstr ""
+
+#: src/screens/new-task/steps.tsx
+msgid "What the reviewer should know and look for. Optional."
 msgstr ""
 
 #: src/screens/jobs/job-window-screen.tsx
