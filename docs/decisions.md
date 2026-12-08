@@ -18,6 +18,8 @@ To answer a question, write your letter after "Your choice:", or leave it empty 
 
 ## Open questions
 
+- **One edit place and changing the task type (2026-12-08).** Gemini 4 Carbon and the lead agree on two changes. First, merge Task settings into the rebuilt Edit task screen of PILOT-033 (the edit task screen built from the wizard steps), where every step is a tab you can jump to and Save changes works on every tab, and keep the Details drawer of PILOT-030 (the task details drawer) read only with one Edit task button. Second, let a researcher switch between Review AI results and Annotate in Edit task only while nobody has done any work on the task, and refuse it once any decision, drawn shape or sign-off exists, because converting finished review decisions into annotations would mix study data. Answer yes to both, or say which one to change.
+
 ## The review column, what each task waits for
 
 Last checked 2026-11-28, against `python3 scripts/board.py brief`.
