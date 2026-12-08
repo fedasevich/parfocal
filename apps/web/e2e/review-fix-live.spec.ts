@@ -90,7 +90,10 @@ test("a reviewer redraws a region from the live card, sees it over the AI one an
   await expect(outlines).toHaveAttribute("data-reviewed", object);
   await expect(outlines).toHaveAttribute("data-dimmed", object);
   await expect(panel.getByTestId("redraw-panel")).toHaveCount(0);
-  await panel.getByRole("button", { name: "Back to the answers" }).click();
+  await panel
+    .getByTestId("decision-row")
+    .getByRole("button", { name: "Change", exact: true })
+    .click();
   await expect(panel.getByTestId("object-edit-history").getByRole("listitem")).toHaveCount(2);
 
   const cleared = editRequest(page, "DELETE", object);

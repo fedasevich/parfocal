@@ -4456,10 +4456,6 @@ msgstr ""
 msgid "Back to the AI original"
 msgstr ""
 
-#: src/screens/review/object-card.tsx
-msgid "Back to the answers"
-msgstr ""
-
 #: src/flow-map/prototype-bar.tsx
 msgid "Back to the chapter"
 msgstr ""
@@ -5078,6 +5074,7 @@ msgstr ""
 #: src/results/add-result-set.tsx
 #: src/screens/evaluation/report-pages.tsx
 #: src/screens/new-task/send-step.tsx
+#: src/screens/review/object-card.tsx
 #: src/screens/upload/files-step.tsx
 #: src/screens/upload/live-wizard.tsx
 msgid "Change"
@@ -8117,6 +8114,10 @@ msgstr ""
 
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "Fix AI on selected areas"
+msgstr ""
+
+#: src/screens/review/object-card.tsx
+msgid "Fix it yourself, optional"
 msgstr ""
 
 #: src/viewer/stage-shape-edit.tsx
@@ -20730,10 +20731,6 @@ msgstr ""
 msgid "Walkthrough, eight chapters"
 msgstr ""
 
-#: src/screens/review/object-card.tsx
-msgid "Want to fix it yourself? Optional."
-msgstr ""
-
 #: ../../packages/ui/src/components/icon.tsx
 msgid "Warning"
 msgstr ""
@@ -21169,6 +21166,10 @@ msgstr ""
 msgid "Whole-slide run"
 msgstr ""
 
+#: src/screens/review/object-card.tsx
+msgid "Why"
+msgstr ""
+
 #: ../../packages/ui/src/components/lockable-row.tsx
 msgid "Why it is locked"
 msgstr ""
@@ -21548,6 +21549,7 @@ msgstr ""
 msgid "Your decided slides are kept and show in the report."
 msgstr ""
 
+#: src/screens/review/object-card.tsx
 #: src/screens/viewer/viewer-canvas-parts.tsx
 msgid "Your decision"
 msgstr ""

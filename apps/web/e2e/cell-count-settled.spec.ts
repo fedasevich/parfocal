@@ -21,7 +21,10 @@ test("the tumor cell count settles after two disagrees and the toast says to sto
   await expect(chip(page)).toHaveAttribute("data-phase", "open");
   await expect(chip(page)).toHaveText("About 198 to 201 tumor cells, could be either side of 200");
   await expect(page.getByText("You can stop here")).toHaveCount(0);
-  await page.getByRole("button", { name: "Back to the answers" }).click();
+  await page
+    .getByTestId("decision-row")
+    .getByRole("button", { name: "Change", exact: true })
+    .click();
   await page.getByRole("button", { name: /^T5·C531 tumor 57%/ }).click();
   await disagree(page).click();
   await expect(chip(page)).toHaveAttribute("data-phase", "settled");

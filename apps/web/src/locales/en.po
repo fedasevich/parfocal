@@ -4458,10 +4458,6 @@ msgstr "Back to sign in"
 msgid "Back to the AI original"
 msgstr "Back to the AI original"
 
-#: src/screens/review/object-card.tsx
-msgid "Back to the answers"
-msgstr "Back to the answers"
-
 #: src/flow-map/prototype-bar.tsx
 msgid "Back to the chapter"
 msgstr "Back to the chapter"
@@ -5080,6 +5076,7 @@ msgstr "Center {object} again"
 #: src/results/add-result-set.tsx
 #: src/screens/evaluation/report-pages.tsx
 #: src/screens/new-task/send-step.tsx
+#: src/screens/review/object-card.tsx
 #: src/screens/upload/files-step.tsx
 #: src/screens/upload/live-wizard.tsx
 msgid "Change"
@@ -8123,6 +8120,10 @@ msgstr "Fit to screen"
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "Fix AI on selected areas"
 msgstr "Fix AI on selected areas"
+
+#: src/screens/review/object-card.tsx
+msgid "Fix it yourself, optional"
+msgstr "Fix it yourself, optional"
 
 #: src/viewer/stage-shape-edit.tsx
 msgid "Fix the outline"
@@ -20739,10 +20740,6 @@ msgstr "Walkthrough"
 msgid "Walkthrough, eight chapters"
 msgstr "Walkthrough, eight chapters"
 
-#: src/screens/review/object-card.tsx
-msgid "Want to fix it yourself? Optional."
-msgstr "Want to fix it yourself? Optional."
-
 #: ../../packages/ui/src/components/icon.tsx
 msgid "Warning"
 msgstr "Warning"
@@ -21178,6 +21175,10 @@ msgstr "Whole-slide job"
 msgid "Whole-slide run"
 msgstr "Whole-slide run"
 
+#: src/screens/review/object-card.tsx
+msgid "Why"
+msgstr "Why"
+
 #: ../../packages/ui/src/components/lockable-row.tsx
 msgid "Why it is locked"
 msgstr "Why it is locked"
@@ -21557,6 +21558,7 @@ msgstr "Your code is <0>{0}</0>"
 msgid "Your decided slides are kept and show in the report."
 msgstr "Your decided slides are kept and show in the report."
 
+#: src/screens/review/object-card.tsx
 #: src/screens/viewer/viewer-canvas-parts.tsx
 msgid "Your decision"
 msgstr "Your decision"

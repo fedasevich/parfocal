@@ -7,7 +7,7 @@ import { type ReactNode, useMemo } from "react";
 import { reviewConfidence } from "../screens/review/ai-wording.ts";
 import { cardText } from "../screens/review/decision-style.ts";
 import { noteAction } from "../screens/review/note-key.ts";
-import { ObjectCard, ObjectDots } from "../screens/review/object-card.tsx";
+import { CardPart, ObjectCard, ObjectDots } from "../screens/review/object-card.tsx";
 import { ObjectEditHistory, useObjectEditHistory } from "../screens/review/object-edit-history.tsx";
 import { nextObjectAction, previousObjectAction } from "../screens/review/object-keys.ts";
 import type { ReviewSession } from "../screens/review/review-data.ts";
@@ -130,7 +130,7 @@ export function StageGuidedCard({
       data-object={object.object}
       data-decision={kept?.value ?? ""}
       data-current="true"
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-4"
     >
       <ObjectCard
         position={position}
@@ -174,9 +174,9 @@ export function StageGuidedCard({
         addingMissed={addingMissed}
       />
       {stepTip}
-      <div className="flex items-center justify-between pt-2">
+      <CardPart part="moving" className="flex items-center justify-between">
         <Button
-          variant="secondary"
+          variant="ghost"
           disabled={position <= 1}
           title={position <= 1 ? t`This is the first object` : undefined}
           onClick={onPrevious}
@@ -185,12 +185,12 @@ export function StageGuidedCard({
           <Trans>Previous</Trans>
           <Keycap action={previousObjectAction} size="sm" />
         </Button>
-        <Button variant="secondary" onClick={onSkip}>
+        <Button variant="primary" onClick={onSkip}>
           {kept ? t`Next` : t`Skip for now`}
           <Keycap action={nextObjectAction} size="sm" />
           <Icon name="next" />
         </Button>
-      </div>
+      </CardPart>
     </div>
   );
 }

@@ -59,17 +59,11 @@ test("a decision made in one mode is there in the other and both count one revie
 
   await page.getByRole("radio", { name: "Guided" }).click();
   await expect(page).toHaveURL(/\/guided\?.*object=T3/);
-  await expect(answers(page, "T3").getByRole("button", { name: /Not sure/ })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
+  await expect(page.getByTestId("decision-row")).toHaveAttribute("data-decision", "unsure");
   await expect(progress(page).getByRole("img")).toHaveAttribute("aria-label", inFull);
   await page.getByRole("button", { name: "Next" }).click();
   await page.getByRole("button", { name: "Next" }).click();
-  await expect(answers(page, "T5").getByRole("button", { name: /Disagree/ })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
+  await expect(page.getByTestId("decision-row")).toHaveAttribute("data-decision", "disagree");
 
   await page.keyboard.press("k");
   await expect(page.getByText("T5: agree").first()).toBeVisible();
