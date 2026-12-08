@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-08
 
+- PILOT-010 Owner 2026-12-08: check Carbon's two unconfirmed points in the running app, the disagree card hiding the AI claim and repeating reasons (PILOT-025) and the Details drawer for reviewers and edit actors (PILOT-030). Added to the v0.116.0 walk.
 - PILOT-010 Owner 2026-12-08: check v0.116.0 (PILOT-037, PILOT-038, PILOT-039) on the deployed app after the 5-hour reset at 20:10 UTC.
 - PILOT-010 Released and deployed v0.116.0 with PILOT-037, PILOT-038 and PILOT-039 (deploy run 48126717966, no reseed, cost TODO). Deployed check not run yet to save the 5-hour limit, the three stay in review.
 - PILOT-039 Built by Gemini 4 Hydrogen through agy (about 226k Gemini tokens): Nudge in the project row menu sends nudgeReviewer to the reviewers who are behind (from team workload, else the furthest behind) with a toast, and the Team page uses the shared TaskRowMenu with Details, Edit task and Delete for managers plus Reassign. team-task-menu.tsx deleted. task-row-menu.spec.ts and task-menu-nudge-and-team.spec.ts 6 pass, verify-changed OK per agy. Lead reviewed the nudge diff.
