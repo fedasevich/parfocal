@@ -24,6 +24,7 @@ import { usePeople } from "../people.ts";
 import { okData } from "../placeholder.tsx";
 import { useSlideProgress } from "../slide-progress.ts";
 import { SlideThumb } from "../slide-thumb.tsx";
+import { FinishedSection } from "./finished-section.tsx";
 import {
   Callout,
   PreviewPanel,
@@ -414,6 +415,7 @@ export function ToReviewTab({
             })}
           </ul>
         )}
+        <FinishedSection />
       </div>
       {preview ?? <SideColumn hasAdjudications={adjudications.length > 0} />}
     </div>

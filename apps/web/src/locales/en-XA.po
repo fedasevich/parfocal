@@ -326,6 +326,11 @@ msgstr ""
 msgid "{0, plural, one {# reviewer} other {# reviewers}}"
 msgstr ""
 
+#. placeholder {0}: task.slides
+#: src/screens/my-work/finished-section.tsx
+msgid "{0, plural, one {# slide} other {# slides}}"
+msgstr ""
+
 #. placeholder {0}: report.slides
 #. placeholder {1}: report.objects
 #: src/screens/evaluation/report-pages.tsx
@@ -8071,7 +8076,12 @@ msgid "Finish the walkthrough"
 msgstr ""
 
 #: ../../packages/ui/src/components/jobs.tsx
+#: src/screens/my-work/finished-section.tsx
 msgid "Finished"
+msgstr ""
+
+#: src/screens/my-work/finished-section.tsx
+msgid "Finished tasks"
 msgstr ""
 
 #: src/viewer/run-tiles-map.tsx
@@ -16291,6 +16301,10 @@ msgstr ""
 msgid "Show again"
 msgstr ""
 
+#: src/screens/my-work/finished-section.tsx
+msgid "Show all"
+msgstr ""
+
 #: src/screens/settings/settings-screen.tsx
 #: src/shell/palette-labels.tsx
 msgid "Show all hints again"
@@ -16673,6 +16687,7 @@ msgid "Signed in as"
 msgstr ""
 
 #: ../../packages/ui/src/components/annotate-task.tsx
+#: src/screens/my-work/finished-section.tsx
 msgid "Signed off"
 msgstr ""
 
@@ -17635,6 +17650,7 @@ msgid "Submit your opinion form"
 msgstr ""
 
 #: src/routes/issue-states.tsx
+#: src/screens/my-work/finished-section.tsx
 #: src/shell/page-title-names.ts
 #: src/viewer/stage-opinion.tsx
 msgid "Submitted"
