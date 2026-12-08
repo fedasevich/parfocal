@@ -2,6 +2,19 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.119.2 (2026-12-08)
+
+### Fixes
+
+- PILOT-047: Record only the fields a task edit changed
+- PILOT-048: Keep the AI claim on the disagree card and show each reason once
+- PILOT-049: Show reviewers their own activity and only the task actions they may do
+
+### Docs
+
+- PILOT-046: Log the failed deploy and its fix
+- PILOT-047: Log the v0.117.0 walk fixes
+
 ## v0.119.1 (2026-12-08)
 
 ### Fixes
