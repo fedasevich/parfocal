@@ -338,6 +338,11 @@ class Workspace:
     scheduled_leaver: uuid.UUID = field(default_factory=uuid.uuid4)
     declined_offer: uuid.UUID = field(default_factory=uuid.uuid4)
     painted_map: uuid.UUID = field(default_factory=uuid.uuid4)
+    doomed_task: uuid.UUID = field(default_factory=uuid.uuid4)
+    remove_reviewer_task: uuid.UUID = field(default_factory=uuid.uuid4)
+    add_slides_task: uuid.UUID = field(default_factory=uuid.uuid4)
+    added_slide: uuid.UUID = field(default_factory=uuid.uuid4)
+    added_result_set: uuid.UUID = field(default_factory=uuid.uuid4)
 
     @property
     def slide_threads(self) -> str:
@@ -1104,7 +1109,7 @@ GUARDED_CALLS: dict[str, Callable[[Workspace], Call]] = {
     "listStudySessions": lambda _: Call("GET", "/api/tenant/study-sessions"),
     "getStudyTrace": lambda _: Call("GET", "/api/tenant/study-sessions/matrix-session/trace"),
     "markStudyDryRun": lambda _: Call(
-        "PUT", "/api/tenant/study-sessions/matrix-session/dry-run", {"dry_run": True}
+        "PUT", "/api/tenant/study-sessions/matrix-dry-run/dry-run", {"dry_run": True}
     ),
     "deleteStudyRecording": lambda _: Call(
         "DELETE", "/api/tenant/study-sessions/matrix-session/trace"
@@ -1422,6 +1427,22 @@ GUARDED_CALLS: dict[str, Callable[[Workspace], Call]] = {
     "addTaskReviewer": lambda w: Call(
         "POST", f"/api/review-tasks/{w.add_task}/reviewers", {"user_id": str(w.lead)}
     ),
+    "getReviewTaskDeletion": lambda w: Call("GET", f"/api/review-tasks/{w.task}/deletion"),
+    "deleteReviewTask": lambda w: Call("DELETE", f"/api/review-tasks/{w.doomed_task}"),
+    "removeTaskReviewer": lambda w: Call(
+        "DELETE", f"/api/review-tasks/{w.remove_reviewer_task}/reviewers/{w.colleague}"
+    ),
+    "addTaskSlides": lambda w: Call(
+        "POST",
+        f"/api/review-tasks/{w.add_slides_task}/slides",
+        {
+            "slide_ids": [str(w.added_slide)],
+            "result_sets": [
+                {"slide_id": str(w.added_slide), "result_set_id": str(w.added_result_set)}
+            ],
+        },
+    ),
+    "listMyFinishedTasks": lambda w: Call("GET", "/api/me/finished-tasks"),
     "inviteTaskReviewer": lambda w: Call(
         "POST",
         f"/api/review-tasks/{w.add_task}/invitations",
@@ -2121,13 +2142,20 @@ async def seed(database: str, lead: Seat = RESEARCHER, presets_for: Seat = RESEA
                 connection, tenant_id, f"{slug}-adjudicator", Role.REVIEWER
             )
             await connection.execute(
-                insert(study_sessions).values(
-                    tenant_id=tenant_id,
-                    session_key="matrix-session",
-                    participant="P-MTRX",
-                    round=1,
-                    answers={},
-                )
+                insert(study_sessions),
+                [
+                    {
+                        "tenant_id": tenant_id,
+                        "session_key": key,
+                        "participant": participant,
+                        "round": 1,
+                        "answers": {},
+                    }
+                    for key, participant in (
+                        ("matrix-session", "P-MTRX"),
+                        ("matrix-dry-run", "P-DRY"),
+                    )
+                ],
             )
             account, spare_account = [
                 await connection.scalar(
@@ -2401,6 +2429,42 @@ async def seed(database: str, lead: Seat = RESEARCHER, presets_for: Seat = RESEA
                 )
                 .returning(task_reassignments.c.id)
             )
+            doomed_task, remove_reviewer_task, add_slides_task = [
+                await seed_task(
+                    connection,
+                    tenant_id,
+                    case.project_id,
+                    case.loose_slide_id,
+                    result_set,
+                    people[lead],
+                    number,
+                    signed=False,
+                    submitted=False,
+                )
+                for number in (12, 13, 14)
+            ]
+            await connection.execute(
+                insert(review_assignments).values(
+                    tenant_id=tenant_id,
+                    task_id=remove_reviewer_task,
+                    slide_id=case.loose_slide_id,
+                    user_id=colleague,
+                )
+            )
+            added_slide = case.slide_ids[0]
+            added_result_set = await connection.scalar(
+                insert(result_sets)
+                .values(
+                    tenant_id=tenant_id,
+                    project_id=case.project_id,
+                    slide_id=added_slide,
+                    name="Added set",
+                    source="import",
+                    status="ready",
+                )
+                .returning(result_sets.c.id)
+            )
+            assert isinstance(added_result_set, uuid.UUID)
             nudge = await connection.scalar(
                 insert(task_nudges)
                 .values(tenant_id=tenant_id, task_id=task, user_id=people[lead])
@@ -2869,6 +2933,11 @@ async def seed(database: str, lead: Seat = RESEARCHER, presets_for: Seat = RESEA
             patch_job=patch_job,
             layer_object=layer_object,
             doomed_layer_object=doomed_layer_object,
+            doomed_task=doomed_task,
+            remove_reviewer_task=remove_reviewer_task,
+            add_slides_task=add_slides_task,
+            added_slide=added_slide,
+            added_result_set=added_result_set,
         )
     finally:
         await engine.dispose()
