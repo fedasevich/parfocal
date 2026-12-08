@@ -2,6 +2,31 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.117.0 (2026-12-08)
+
+### Features
+
+- PILOT-042: Make Edit task one settings page with a save bar
+- PILOT-043: Lead the task Details drawer with what needs attention
+
+### Docs
+
+- PILOT-010: Log the v0.116.0 deploy
+- PILOT-010: Queue the v0.116.0 check after the reset
+- PILOT-010: Queue the two Carbon checks
+- PILOT-040: Add the flow page heading fix
+- PILOT-041: Add slide order in task create and edit
+- PILOT-042: Add edit task as one settings page
+- PILOT-042: Record layout A and claim the edit page work
+- PILOT-042: Layout A is for the edit page only
+- PILOT-043: Add the Details drawer redesign
+- PILOT-043: Record option A for the Details drawer
+- PILOT-044: Add slide delete, folder rename and move between projects
+- PILOT-044: Queue the slide tasks after the running ones
+- PILOT-042: Log edit task as one page
+- PILOT-044: Claim slide delete
+- PILOT-043: Log the Details drawer redesign
+
 ## v0.116.0 (2026-12-08)
 
 ### Features
