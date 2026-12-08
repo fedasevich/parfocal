@@ -26,34 +26,41 @@ export function TaskRowMenu({
   projectId,
   firstSlide,
   nudgeTitle,
+  onNudge,
+  onReassign,
   notify,
   onDetails,
   onEdit,
   onDelete,
+  testId = "task-row-menu",
 }: {
   projectId: string;
   firstSlide: string | undefined;
-  nudgeTitle: string | undefined;
+  nudgeTitle?: string | undefined;
+  onNudge?: (() => void) | undefined;
+  onReassign?: (() => void) | undefined;
   taskId: string;
   code: string;
   review: boolean;
   signedOff: boolean;
-  notify: (message: ReactNode) => void;
+  notify?: ((message: ReactNode) => void) | undefined;
   onDetails: () => void;
   onEdit?: (() => void) | undefined;
   onDelete?: (() => void) | undefined;
+  testId?: string;
 }) {
   const { t } = useLingui();
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const save = async (formats: string[]) => {
     setBusy(true);
-    await saveExports(taskId, formats, notify);
+    await saveExports(taskId, formats, notify ?? (() => {}));
     setBusy(false);
   };
   const outputs = review && signedOff;
   const hasDataset = !review || signedOff;
   const count = dataFiles.length;
+  const hasTeamActions = onNudge !== undefined || onReassign !== undefined;
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -62,7 +69,7 @@ export function TaskRowMenu({
             size="icon-sm"
             aria-label={t`More actions for ${code}`}
             title={t`More`}
-            data-testid="task-row-menu"
+            data-testid={testId}
           >
             <Icon name="more" />
           </Button>
@@ -111,15 +118,26 @@ export function TaskRowMenu({
               <Trans>Dataset</Trans>
             </DropdownMenuItem>
           ) : null}
-          {nudgeTitle !== undefined ? (
-            <DropdownMenuItem
-              onClick={() => void navigate({ to: "/team", search: { scene: "nudge" } })}
-            >
-              <Icon name="bell" />
-              {nudgeTitle}
-            </DropdownMenuItem>
-          ) : null}
         </DropdownMenuGroup>
+        {hasTeamActions ? (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuGroup>
+              {onNudge ? (
+                <DropdownMenuItem onClick={onNudge}>
+                  <Icon name="bell" />
+                  {nudgeTitle ?? <Trans>Nudge</Trans>}
+                </DropdownMenuItem>
+              ) : null}
+              {onReassign ? (
+                <DropdownMenuItem onClick={onReassign}>
+                  <Icon name="users" />
+                  <Trans>Reassign</Trans>
+                </DropdownMenuItem>
+              ) : null}
+            </DropdownMenuGroup>
+          </>
+        ) : null}
         {outputs ? (
           <>
             <DropdownMenuSeparator />
@@ -162,7 +180,7 @@ export function TaskRowMenu({
             </DropdownMenuGroup>
           </>
         ) : null}
-        <DropdownMenuSeparator />
+        {onEdit || onDelete ? <DropdownMenuSeparator /> : null}
         {onEdit ? (
           <DropdownMenuItem onClick={onEdit}>
             <Icon name="text" />
@@ -171,7 +189,7 @@ export function TaskRowMenu({
         ) : null}
         {onDelete ? (
           <>
-            <DropdownMenuSeparator />
+            {onEdit ? <DropdownMenuSeparator /> : null}
             <DropdownMenuItem variant="destructive" onClick={onDelete}>
               <Icon name="close" />
               <Trans>Delete task</Trans>

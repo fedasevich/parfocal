@@ -56,7 +56,12 @@ export function reviewerDetail(row: TeamReviewer, asOf: string): string {
 
 export const firstName = (name: string) => name.split(" ")[0] ?? name;
 
-export function nudgeMessage(name: string, task: TeamTask, row: TeamReviewer, asOf: string) {
+export function nudgeMessage(
+  name: string,
+  task: Pick<TeamTask, "code" | "due_on">,
+  row: Pick<TeamReviewer, "slides_done" | "slides_assigned">,
+  asOf: string,
+) {
   const left = row.slides_assigned - row.slides_done;
   if (task.due_on === null) {
     return `Hi ${firstName(name)}, ${task.code} has ${plural(left, "slide")} left. Could you fit some in this week?`;

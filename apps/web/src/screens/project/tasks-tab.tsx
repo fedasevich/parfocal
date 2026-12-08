@@ -1,12 +1,17 @@
 import { plural as plurals, t } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
+  getGetReviewTaskActivityQueryKey,
   getGetReviewTaskStatesQueryOptions,
+  getListTeamWorkloadQueryKey,
+  nudgeReviewer,
   type Project,
   type ReviewTask,
+  type TeamWorkload,
   useGetReviewTask,
   useGetReviewTaskStates,
   useListProjectResultSets,
+  useListTeamWorkload,
 } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
 import { Icon } from "@parfocal/ui/components/icon";
@@ -31,13 +36,14 @@ import {
   TableRow,
 } from "@parfocal/ui/components/table";
 import { FilterChip, StatusTag } from "@parfocal/ui/components/tag";
-import { useQueries } from "@tanstack/react-query";
+import { useQueries, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 import { now } from "../../clock.ts";
 import { useCanStartTask } from "../../viewer/start-task-with-slide.tsx";
-import { formatDue, plural, relativeTime } from "../format.ts";
+import { andJoin, formatDue, plural, relativeTime } from "../format.ts";
 import { okData } from "../placeholder.tsx";
+import { behindRows, nudgeMessage } from "../team/team-text.ts";
 import { DeleteTaskModal } from "./delete-task-modal.tsx";
 import { reviewerProgress, taskStatus } from "./model.ts";
 import { usePeople } from "./people.ts";
@@ -64,6 +70,7 @@ export function TasksTab({
   const [detailsOf, setDetailsOf] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<ReviewTask | null>(null);
   const mayStart = useCanStartTask(project.id, false);
+  const team = okData(useListTeamWorkload().data);
   const detailed = tasks.find((task) => task.id === detailsOf);
   const people = usePeople();
   const [query, setQuery] = useState("");
@@ -259,6 +266,7 @@ export function TasksTab({
                 key={task.id}
                 project={project}
                 task={task}
+                team={team}
                 notify={toast}
                 mayManage={mayStart}
                 onDelete={() => setDeleting(task)}
@@ -297,6 +305,7 @@ export function TasksTab({
 function TaskRow({
   project,
   task,
+  team,
   notify,
   onDetails,
   onDelete,
@@ -306,11 +315,13 @@ function TaskRow({
   onDelete: () => void;
   project: Project;
   task: ReviewTask;
+  team: TeamWorkload | undefined;
   notify: (message: ReactNode) => void;
   onDetails: () => void;
 }) {
   const { t } = useLingui();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   const states = okData(useGetReviewTaskStates(task.id).data);
   const detail = okData(useGetReviewTask(task.id).data);
@@ -325,7 +336,65 @@ function TaskRow({
     `${plural(task.slide_count, "slide")}${task.split === "even" ? t`, split evenly` : ""}`,
     task.blinded ? "blind" : null,
   ].filter(Boolean);
-  const behind = [...progress].sort((a, b) => b.total - b.done - (a.total - a.done))[0];
+  const teamTask = team?.open.find((item) => item.id === task.id);
+  const behindTeamRows = teamTask ? behindRows([teamTask]) : [];
+  const fallbackBehind =
+    teamTask === undefined
+      ? [...progress]
+          .filter((row) => row.total > row.done)
+          .sort((a, b) => b.total - b.done - (a.total - a.done))[0]
+      : undefined;
+  const targets =
+    behindTeamRows.length > 0
+      ? behindTeamRows.map(({ row }) => ({
+          userId: row.user_id,
+          done: row.slides_done,
+          total: row.slides_assigned,
+          asOf: team?.as_of ?? now().toISOString(),
+        }))
+      : fallbackBehind
+        ? [
+            {
+              userId: fallbackBehind.userId,
+              done: fallbackBehind.done,
+              total: fallbackBehind.total,
+              asOf: now().toISOString(),
+            },
+          ]
+        : [];
+  const [nudged, setNudged] = useState(false);
+  const canNudge =
+    !nudged &&
+    status.label !== "Signed off" &&
+    status.label !== "Ready to sign off" &&
+    targets.length > 0;
+  const nudgeNames = targets.map((item) => people.byId(item.userId).name);
+  const sendNudge = async () => {
+    if (targets.length === 0) return;
+    const sent = await Promise.all(
+      targets.map(async (item) => {
+        const res = await nudgeReviewer(task.id, {
+          user_id: item.userId,
+          message: nudgeMessage(
+            people.byId(item.userId).name,
+            { code: task.code, due_on: task.due_on },
+            { slides_done: item.done, slides_assigned: item.total },
+            item.asOf,
+          ),
+        });
+        return res.status === 201 ? item.userId : null;
+      }),
+    );
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: getListTeamWorkloadQueryKey() }),
+      queryClient.invalidateQueries({ queryKey: getGetReviewTaskActivityQueryKey(task.id) }),
+    ]);
+    const nudgedIds = sent.filter((id): id is string => id !== null);
+    if (nudgedIds.length === 0) return;
+    setNudged(true);
+    const names = nudgedIds.map((id) => people.byId(id).name);
+    notify(t`Nudge sent to ${andJoin(names)}`);
+  };
   return (
     <TableRow
       data-testid="task-row"
@@ -402,13 +471,8 @@ function TaskRow({
             review={detail?.kind !== "annotate"}
             signedOff={status.label === "Signed off"}
             firstSlide={firstSlide}
-            nudgeTitle={
-              status.label === "Signed off" || status.label === "Ready to sign off"
-                ? undefined
-                : behind
-                  ? t`Nudge ${people.byId(behind.userId).name}`
-                  : t`Nudge`
-            }
+            nudgeTitle={canNudge ? t`Nudge ${andJoin(nudgeNames)}` : undefined}
+            onNudge={canNudge ? () => void sendNudge() : undefined}
             notify={notify}
             onDetails={onDetails}
             onEdit={

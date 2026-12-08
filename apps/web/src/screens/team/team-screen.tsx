@@ -10,6 +10,7 @@ import {
   type TeamWorkload,
   undoReassignment,
   useGetMe,
+  useGetReviewTask,
   useListAvailability,
   useListReviewerWorkload,
   useListTeamWorkload,
@@ -44,14 +45,18 @@ import { UndoToast } from "@parfocal/ui/components/undo-toast";
 import { Zones } from "@parfocal/ui/components/zone";
 import { useBusy } from "@parfocal/ui/hooks/use-busy";
 import { useQueryClient } from "@tanstack/react-query";
-import { Navigate } from "@tanstack/react-router";
+import { Navigate, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useState } from "react";
+import { showUndoToast } from "../../shell/undo-toasts.tsx";
+import { useCanStartTask } from "../../viewer/start-task-with-slide.tsx";
 import { andJoin, formatDayMonth, parseDay } from "../format.ts";
 import { TaskTimingPanel } from "../kpi/task-timing-panel.tsx";
 import { usePeople } from "../people.ts";
 import { okData } from "../placeholder.tsx";
+import { type DeletableTask, DeleteTaskModal } from "../project/delete-task-modal.tsx";
+import { TaskDetailsDrawer } from "../project/task-details-drawer.tsx";
+import { TaskRowMenu } from "../project/task-row-menu.tsx";
 import { type TeamSearch, type TeamSort, type TeamState, teamState } from "./scenes.ts";
-import { TeamTaskMenu } from "./team-task-menu.tsx";
 import {
   behindRows,
   dueText,
@@ -115,6 +120,8 @@ export function TeamScreen({
   const [nudging, runNudge] = useBusy();
   const [reassigning, runReassign] = useBusy();
   const [shown, setShown] = useState<Shown | null>(null);
+  const [detailsOf, setDetailsOf] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState<DeletableTask | null>(null);
   const [seeded, setSeeded] = useState<string | null>(null);
   const [query, setQuery] = useState("");
 
@@ -477,6 +484,8 @@ export function TeamScreen({
                       note: "",
                     })
                   }
+                  onDetails={(taskId) => setDetailsOf(taskId)}
+                  onDelete={(deletable) => setDeleting(deletable)}
                 />
               ))
             )}
@@ -525,6 +534,20 @@ export function TeamScreen({
           onReassign={() => void runReassign(onReassign)}
         />
       ) : null}
+      {deleting ? (
+        <DeleteTaskModal
+          task={deleting}
+          onClose={() => setDeleting(null)}
+          onDeleted={(gone) => {
+            setDeleting(null);
+            void refresh();
+            showUndoToast({ message: t`${gone.code} was deleted` });
+          }}
+        />
+      ) : null}
+      {detailsOf ? (
+        <TeamTaskDetailsDrawer taskId={detailsOf} onClose={() => setDetailsOf(null)} />
+      ) : null}
       {shown ? (
         <div className="pointer-events-none fixed inset-x-0 top-14.5 z-60 flex justify-center">
           <div className="pointer-events-auto">
@@ -549,6 +572,8 @@ function PersonLoadBlock({
   person,
   onNudge,
   onReassign,
+  onDetails,
+  onDelete,
 }: {
   load: PersonLoad;
   team: TeamWorkload;
@@ -557,6 +582,8 @@ function PersonLoadBlock({
   person: (userId: string) => PersonInfo;
   onNudge: (task: TeamTask, row: TeamReviewer) => void;
   onReassign: (task: TeamTask, row: TeamReviewer) => void;
+  onDetails: (taskId: string) => void;
+  onDelete: (deletable: DeletableTask) => void;
 }) {
   const { t } = useLingui();
 
@@ -604,16 +631,16 @@ function PersonLoadBlock({
             nudged={row.nudged_at !== null}
             highlight={state.task === task.id && (state.focus === undefined || focused)}
             menu={
-              <TeamTaskMenu
-                taskId={task.id}
-                projectId={task.project.id}
-                code={task.code}
+              <TeamTaskLineMenu
+                task={task}
                 onNudge={
                   row.status !== "done" && row.status !== "away" && row.nudged_at === null && !you
                     ? () => onNudge(task, row)
                     : undefined
                 }
                 onReassign={row.status === "done" ? undefined : () => onReassign(task, row)}
+                onDetails={() => onDetails(task.id)}
+                onDelete={onDelete}
               />
             }
             hint={
@@ -627,6 +654,63 @@ function PersonLoadBlock({
       })}
     </PersonBlock>
   );
+}
+
+function TeamTaskLineMenu({
+  task,
+  onNudge,
+  onReassign,
+  onDetails,
+  onDelete,
+}: {
+  task: TeamTask;
+  onNudge: (() => void) | undefined;
+  onReassign: (() => void) | undefined;
+  onDetails: () => void;
+  onDelete: (deletable: DeletableTask) => void;
+}) {
+  const navigate = useNavigate();
+  const detail = okData(useGetReviewTask(task.id).data);
+  const mayManage = useCanStartTask(task.project.id, false);
+  const firstSlide = detail?.slides[0]?.slide_id;
+  const review = detail?.kind !== "annotate";
+  return (
+    <TaskRowMenu
+      taskId={task.id}
+      projectId={task.project.id}
+      code={task.code}
+      review={review}
+      signedOff={false}
+      firstSlide={firstSlide}
+      testId="team-task-menu"
+      onDetails={onDetails}
+      onNudge={onNudge}
+      onReassign={onReassign}
+      onEdit={
+        mayManage
+          ? () => void navigate({ to: "/tasks/$taskId/edit", params: { taskId: task.id } })
+          : undefined
+      }
+      onDelete={
+        mayManage
+          ? () =>
+              onDelete({
+                id: task.id,
+                code: task.code,
+                name: task.name,
+                projectId: task.project.id,
+              })
+          : undefined
+      }
+    />
+  );
+}
+
+function TeamTaskDetailsDrawer({ taskId, onClose }: { taskId: string; onClose: () => void }) {
+  const detail = okData(useGetReviewTask(taskId).data);
+  const mayManage = useCanStartTask(detail?.project_id ?? "", false);
+  if (!detail) return null;
+  return <TaskDetailsDrawer task={detail} mayManage={mayManage} onClose={onClose} />;
 }
 
 const allValue = "all";

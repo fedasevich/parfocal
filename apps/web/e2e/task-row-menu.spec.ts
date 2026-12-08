@@ -37,7 +37,7 @@ test("the former row buttons open from the three dots menu", async ({ page }) =>
   }
   await more.click();
   await page.getByRole("menuitem", { name: /^Nudge/ }).click();
-  await expect(page).toHaveURL(/\/team\?.*scene=nudge/);
+  await expect(page.locator('[data-slot="toast"]')).toContainText("Nudge sent to Simona Marková");
 });
 
 test("the menu opens from the keyboard and its items are reached with the arrow keys", async ({
