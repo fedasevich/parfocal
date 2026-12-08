@@ -102,7 +102,7 @@ def test_a_slide_in_a_task_with_decisions_is_refused_with_a_plain_reason(
             409,
             "slide-in-task-with-decisions",
         )
-        assert "Remove it from that task first" in refused.json()["detail"]
+        assert "delete the task first if the slide must go" in refused.json()["detail"]
     assert str(s.slides[1]) in listed(api, s)
     assert kept(api, s) == []
     assert logged(database, s.slides[0], "slide.deleted") == []

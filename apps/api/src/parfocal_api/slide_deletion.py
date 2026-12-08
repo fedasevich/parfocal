@@ -160,7 +160,7 @@ async def plan_deletion(
         if await slide_worked_on(connection, holding.id, holding.slide_id):
             raise SlideHasWorkError(
                 f"{label} already has decisions in task {code}, so it cannot be deleted. "
-                "Remove it from that task first."
+                "Its decisions keep it there, so delete the task first if the slide must go."
             )
         tasks[holding.id] = holding
         held[holding.id].append(holding.slide_id)

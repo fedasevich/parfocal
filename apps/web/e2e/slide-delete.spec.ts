@@ -55,7 +55,9 @@ test("a slide in a task with decisions is refused with a plain reason", async ({
   await page.goto(`/projects/${p07}?tab=slides&as=DH`);
   await chooseFromSlideMenu(rowOf(page, "tumor_052"), "Delete slide");
   const dialog = page.getByRole("dialog", { name: /^Delete slide tumor_052/ });
-  await expect(dialog.getByRole("alert")).toContainText("Remove it from that task first");
+  await expect(dialog.getByRole("alert")).toContainText(
+    "delete the task first if the slide must go",
+  );
   await expect(dialog.getByRole("button", { name: "Delete slide" })).toBeDisabled();
   await dialog.getByRole("button", { name: "Cancel" }).click();
   await expect(rowOf(page, "tumor_052")).toBeVisible();

@@ -57,7 +57,7 @@ const refusalOf = (held: Held[]) => {
     409,
     "slide-in-task-with-decisions",
     "This slide is in a task with decisions, so it cannot be deleted",
-    `${label} already has decisions in task ${blocked.task.code}, so it cannot be deleted. Remove it from that task first.`,
+    `${label} already has decisions in task ${blocked.task.code}, so it cannot be deleted. Its decisions keep it there, so delete the task first if the slide must go.`,
   );
 };
 
