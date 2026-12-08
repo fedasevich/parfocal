@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-08
 
+- PILOT-010 Owner 2026-12-08: build PILOT-025 to PILOT-031 in parallel and deploy. For UI, show rendered design options here with the reasons for each and stop for the owner to pick. PILOT-017 (owner unsure) and PILOT-032 (the owner's own walk) are left out. The lead starts the parts with no design choice first: PILOT-027 and PILOT-028 together (both change the task row menu), PILOT-031 (task description), and the finished tasks API of PILOT-026.
 - PILOT-032 Owner 2026-12-08: remember a task for the owner to go over the app from different roles. Written down as an owner task.
 - PILOT-031 Owner 2026-12-08: when creating a task we should be able to add a description so the reviewer has more info about the task or what to look for. Written down only.
 - PILOT-030 Owner 2026-12-08: the review task list should show the task's change date and more about what is happening with it, maybe a button that opens a drawer. Written down only.
