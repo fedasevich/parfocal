@@ -2,6 +2,24 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.118.0 (2026-12-08)
+
+### Features
+
+- PILOT-044: Delete and restore slides with a 30-day list
+- PILOT-045: Edit and delete slides from every row, in folders too
+
+### Fixes
+
+- PILOT-044: Point the decisions refusal at a step that works
+
+### Docs
+
+- PILOT-044: Log slide delete and folder rename
+- PILOT-046: Claim moving slides between projects
+- PILOT-010: Add the v0.117.0 walk
+- PILOT-010: Tick the v0.117.0 walk and add its findings
+
 ## v0.117.0 (2026-12-08)
 
 ### Features
