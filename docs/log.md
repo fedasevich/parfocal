@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-08
 
+- PILOT-042 Owner 2026-12-08: layout A, taken as A for PILOT-040, PILOT-041 and PILOT-042. One agent builds them in order PILOT-042, PILOT-041, PILOT-040, one commit each.
 - PILOT-042 Owner 2026-12-08: edit task shouldn't be a stepper form. Task added, layout options shown in chat, lead recommends one page of sections with a side list and one save bar.
 - PILOT-041 Owner 2026-12-08: add rearranging of slides in Edit task and in the New task wizard. review_task_slides.position already exists. Task added, layout options shown in chat.
 - PILOT-040 Owner 2026-12-08: what is wrong with the size of the Edit RT-1 heading line. Cause: FlowPage puts the large page title inline with the small breadcrumbs and Edit task repeats RT-1 as the subtitle. Task added, layout options shown in chat.
