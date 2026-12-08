@@ -60,6 +60,7 @@ import {
   treeRows,
   unionBounds,
 } from "./layers-tree.ts";
+import { thumbPathOf } from "./outline-thumb.ts";
 import type { Extent, GroupId, Shape, ShapeId } from "./shapes.ts";
 
 const dragThresholdPx = 4;
@@ -153,9 +154,11 @@ const Row = memo(function Row({
   drop,
   measure,
   comments,
+  outline,
   actions,
 }: {
   row: TreeRow;
+  outline: string | null;
   comments: number;
   measure: string | null;
   top: number;
@@ -215,7 +218,10 @@ const Row = memo(function Row({
         }
       }}
       className={cn(
-        "absolute inset-x-0 grid grid-cols-[16px_10px_minmax(64px,1fr)_minmax(0,max-content)_24px_24px_24px] items-center gap-1.5 rounded-md pr-1 text-body-sm text-fg-dim select-none",
+        "absolute inset-x-0 grid items-center gap-1.5 rounded-md pr-1 text-body-sm text-fg-dim select-none",
+        outline === null
+          ? "grid-cols-[16px_10px_minmax(64px,1fr)_minmax(0,max-content)_24px_24px_24px]"
+          : "grid-cols-[16px_20px_minmax(64px,1fr)_minmax(0,max-content)_24px_24px_24px]",
         (selected || picked) && "bg-accent-soft text-fg",
         holds && !selected && !picked && "bg-accent-soft/50 text-fg",
         aimed && "ring-1 ring-accent ring-inset",
@@ -254,6 +260,22 @@ const Row = memo(function Row({
             className="absolute inset-0 size-full cursor-pointer opacity-0"
           />
         </label>
+      ) : outline !== null ? (
+        <svg
+          aria-hidden="true"
+          data-testid="layers-row-outline"
+          viewBox="0 0 20 20"
+          className="size-5"
+        >
+          <path
+            d={outline}
+            fill={row.colour}
+            fillOpacity={0.28}
+            stroke={row.colour}
+            strokeWidth={1.25}
+            strokeLinejoin="round"
+          />
+        </svg>
       ) : (
         <i
           aria-hidden="true"
@@ -414,6 +436,11 @@ export function LayersTree({
     const shape = doc.shapes.get(row.shapeId);
     const found = shape === undefined ? null : measureShape(shape, micronsPerPixel);
     return found === null ? null : `${formatArea(found, units)} · ${formatPerimeter(found, units)}`;
+  };
+  const outlineOf = (row: TreeRow): string | null => {
+    if (row.kind !== "shape") return null;
+    const shape = doc.shapes.get(row.shapeId);
+    return shape === undefined ? null : thumbPathOf(shape);
   };
   const [open, setOpen] = useState<ReadonlySet<string>>(() => readOpen(storageKey));
   const [anchor, setAnchor] = useState<string | null>(null);
@@ -777,6 +804,7 @@ export function LayersTree({
                 renaming={row.key === renaming}
                 drop={drop?.key === row.key ? drop.place : null}
                 measure={measureOf(row)}
+                outline={outlineOf(row)}
                 comments={commentCounts.get(row.key) ?? 0}
                 actions={actions}
               />
