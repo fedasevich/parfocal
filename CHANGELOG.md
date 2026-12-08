@@ -2,6 +2,52 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.114.0 (2026-12-08)
+
+### Features
+
+- PILOT-026: Add the My work finished tasks endpoint and fake data
+- PILOT-027: Move task row actions into the three dots menu
+- PILOT-028: Edit and delete a review task from its menu and its page
+- PILOT-031: Add a review task description the reviewer reads
+- PILOT-029: Show each object's outline as a small shape in its Layers row
+- PILOT-025: Split the guided review card into labelled parts with a decision row
+- PILOT-026: Add a folded Finished section to My work
+- PILOT-030: Add a task details drawer with dates, reviewers and activity
+- PILOT-031: Edit the task description in the edit flow
+
+### Fixes
+
+- PILOT-028: Say the task leaves every list and extract the new strings
+
+### Docs
+
+- PILOT-027: Add the row menu, task edit and layer outline tasks
+- PILOT-024: Log the test session cleanup and tick
+- PILOT-030: Add the task details drawer
+- PILOT-031: Add the review task description
+- PILOT-032: Add the owner's walk of the app per role
+- PILOT-025: Ask the owner to pick the four study design variants
+- PILOT-026: Log the data part merge
+- PILOT-025: Record the owner's A picks for the four designs
+- PILOT-010: Log the frontend design rules for the UI tasks
+- PILOT-027: Log the row menu and task edit merges
+- PILOT-010: Log the parallel run state
+- PILOT-031: Log the merge
+- PILOT-029: Log the merge
+- PILOT-025: Log the merge
+- PILOT-026: Log the screen merge
+- PILOT-030: Log the merge
+
+### Tests
+
+- PILOT-028: List the task edit route as a product route
+
+### Other
+
+- PILOT-025: Claim PILOT-025 to PILOT-031 for the parallel run
+- PILOT-031: Regenerate the client mocks and extract strings after the merge
+
 ## v0.113.0 (2026-12-07)
 
 ### Features
