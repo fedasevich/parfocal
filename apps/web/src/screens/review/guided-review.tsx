@@ -84,6 +84,7 @@ import {
 } from "./note-model.ts";
 import {
   answerLabel,
+  CardPart,
   type LockLine,
   NoteEditor,
   noteReasonsFor,
@@ -857,7 +858,7 @@ function GuidedBody({
         onAddMissed={missed.on ? drafts.startMissed : undefined}
       />
       <AddedList added={session.added.map((item) => item.object)} />
-      <div className="mt-auto flex items-center justify-between pt-2">
+      <CardPart part="moving" className="mt-auto flex items-center justify-between">
         <Button
           variant="ghost"
           disabled={index === 0}
@@ -868,12 +869,12 @@ function GuidedBody({
           <Trans>Previous</Trans>
           <Keycap action={previousObjectAction} size="sm" />
         </Button>
-        <Button variant="ghost" onClick={stepForward}>
+        <Button variant="primary" onClick={stepForward}>
           {kept ? t`Next` : t`Skip for now`}
           <Keycap action={nextObjectAction} size="sm" />
           <Icon name="next" />
         </Button>
-      </div>
+      </CardPart>
     </div>
   ) : null;
 

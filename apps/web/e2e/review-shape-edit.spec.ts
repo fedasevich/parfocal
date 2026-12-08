@@ -98,7 +98,10 @@ test("a reviewer moves a point and saves it on Done, then paints, erases and res
   await expect(outlines).toHaveAttribute("data-reviewed", object);
   await expect(page.getByTestId("outline-editor")).toHaveCount(0);
 
-  await panel.getByRole("button", { name: "Back to the answers" }).click();
+  await panel
+    .getByTestId("decision-row")
+    .getByRole("button", { name: "Change", exact: true })
+    .click();
   await blur(page);
   await page.keyboard.press("Enter");
   await expect(bar).toHaveAttribute("data-tool", "handles");
@@ -165,7 +168,10 @@ test("a double click opens the handles, Esc closes them, and a move keeps the ch
     .click();
   const type = (await typed).postDataJSON() as Body;
   expect(type.class_id).not.toBeNull();
-  await panel.getByRole("button", { name: "Back to the answers" }).click();
+  await panel
+    .getByTestId("decision-row")
+    .getByRole("button", { name: "Change", exact: true })
+    .click();
   await blur(page);
   await page.keyboard.press("Enter");
   const first = (await handleBoxes(page))[0] ?? { x: 0, y: 0 };

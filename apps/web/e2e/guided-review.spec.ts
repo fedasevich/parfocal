@@ -306,6 +306,10 @@ test("a slide is reviewed with the mouse alone, and each answer moves on by itse
   await page.getByRole("button", { name: "Whole slide" }).click();
   await dot(page, "T5").click();
   await expect(page.getByText("The AI says T5 is tumor, 52% sure.")).toBeVisible();
+  await review(page)
+    .getByTestId("decision-row")
+    .getByRole("button", { name: "Change", exact: true })
+    .click();
   await review(page).getByRole("button", { name: /Agree/ }).first().click();
   const position = page.getByText(/^Object \d+ of 55 on this slide$/);
   for (let cell = 0; cell < 5; cell += 1) {

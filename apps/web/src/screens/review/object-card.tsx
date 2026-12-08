@@ -11,7 +11,15 @@ import { Person, type PersonInfo } from "@parfocal/ui/components/person";
 import { FilterChip, ObjectIdTag } from "@parfocal/ui/components/tag";
 import type { AreaCall } from "@parfocal/ui/lib/area-call";
 import { cn } from "@parfocal/ui/lib/utils";
-import { type KeyboardEvent, memo, type ReactNode, useCallback, useEffect, useRef } from "react";
+import {
+  type KeyboardEvent,
+  memo,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { ConfidenceByColour } from "./confidence-chip.tsx";
 import {
   type CardText,
@@ -366,6 +374,7 @@ export function ObjectCard({
   addingMissed = false,
 }: ObjectCardProps) {
   const { t } = useLingui();
+  const [changingFor, setChangingFor] = useState<string | null>(null);
   const head = (
     <div className="flex items-center justify-between gap-3">
       <span className="text-body text-fg-dim">
@@ -418,23 +427,40 @@ export function ObjectCard({
       </div>
     );
   }
+  const changeKey = `${object.object}:${answer?.raw ?? ""}`;
+  const changing = changingFor === changeKey;
+  const where = (
+    <CardPart part="where">
+      {head}
+      {dots}
+    </CardPart>
+  );
   if (disagreeOpen) {
     return (
-      <div className="grid gap-5">
-        {head}
-        {dots}
-        <small className="text-body-sm font-semibold text-fg-dim">
-          {object.drawn ? (
-            <Trans>You disagree with the drawn outline {shownCode(object)}</Trans>
-          ) : (
-            <Trans>You disagree with the AI on {object.object}</Trans>
-          )}
-        </small>
-        <div className="grid gap-2.5">
-          <span className="text-body-sm font-semibold">
-            <Trans>What is wrong</Trans>
-          </span>
-          <div className="flex flex-wrap gap-2">
+      <div className="grid gap-4">
+        {where}
+        <CardPart part="decision" label={t`Your decision`}>
+          <DecisionRow
+            value="disagree"
+            label={answer ? answerLabel(style, answer, classes) : countWord.disagree}
+            detail={
+              object.drawn ? (
+                <Trans>You disagree with the drawn outline {shownCode(object)}</Trans>
+              ) : (
+                <Trans>You disagree with the AI on {object.object}</Trans>
+              )
+            }
+            onChange={() => {
+              setChangingFor(changeKey);
+              onBackToAnswers();
+            }}
+          />
+        </CardPart>
+        <CardPart part="why" label={t`Why`}>
+          <fieldset
+            aria-label={t`What is wrong`}
+            className="m-0 flex min-w-0 flex-wrap gap-2 border-0 p-0"
+          >
             {disagreeOptions(object.kind, object.class_name, classes).map(({ label: reason }) => (
               <FilterChip
                 key={reason}
@@ -445,16 +471,13 @@ export function ObjectCard({
                 {reason}
               </FilterChip>
             ))}
-          </div>
+          </fieldset>
           {note}
-        </div>
-        {readOnly
-          ? null
-          : (typePicker ?? (
+        </CardPart>
+        {readOnly ? null : (
+          <CardPart part="fix" label={t`Fix it yourself, optional`}>
+            {typePicker ?? (
               <div className="flex flex-wrap items-center gap-2">
-                <span className="w-full text-body-sm text-fg-dim">
-                  <Trans>Want to fix it yourself? Optional.</Trans>
-                </span>
                 <Button onClick={() => onFix("outline")}>
                   <Icon name="pen" />
                   <Trans>Redraw the outline</Trans>
@@ -466,88 +489,194 @@ export function ObjectCard({
                   </Button>
                 ) : null}
               </div>
-            ))}
-        <Button variant="ghost" className="w-fit px-0" onClick={onBackToAnswers}>
-          <Icon name="back" />
-          <Trans>Back to the answers</Trans>
-        </Button>
+            )}
+          </CardPart>
+        )}
       </div>
     );
   }
   const shown = pending ?? answer?.value;
   const selected = pending ? (pending === "unsure" ? "unsure" : undefined) : answer?.raw;
+  const canChange = !readOnly && !answersElsewhere && !disabled;
+  const rowShown = shown !== undefined && !areaCall && !(changing && canChange);
+  const addMissed =
+    readOnly || onAddMissed === undefined ? null : (
+      <Button
+        className="w-fit"
+        variant={addingMissed ? "selected" : "secondary"}
+        aria-pressed={addingMissed}
+        disabled={disabled}
+        onClick={onAddMissed}
+      >
+        <Icon name="poly" />
+        <AddMissedLabel object={object} />
+      </Button>
+    );
   return (
-    <div className="grid gap-5">
-      {head}
-      {dots}
-      <div className="grid gap-1.5">
-        {text.hiddenNote ? (
-          <small className="inline-flex items-center gap-2 text-body-sm font-semibold text-fg-dim">
-            <Icon name="eye-off" />
-            {text.hiddenNote}
-          </small>
-        ) : null}
-        {text.above ? (
-          <>
-            <small className="text-body-sm font-semibold text-fg-dim">
-              {object.drawn ? <Trans>Drawn outline</Trans> : <Trans>AI says</Trans>}
+    <div className="grid gap-4">
+      {where}
+      <CardPart part="decision" label={t`Your decision`}>
+        <div className="grid gap-1.5">
+          {text.hiddenNote ? (
+            <small className="inline-flex items-center gap-2 text-body-sm font-semibold text-fg-dim">
+              <Icon name="eye-off" />
+              {text.hiddenNote}
             </small>
-            <p className="m-0 text-lead text-fg">{text.above}</p>
-          </>
-        ) : null}
-        <ConfidenceByColour chip={text.chip} />
-        <h2 className="m-0 text-title font-semibold leading-snug text-fg">{text.question}</h2>
-        {text.context ? <p className="m-0 text-body text-fg-dim">{text.context}</p> : null}
-      </div>
-      {areaCall ? (
-        <div className="grid gap-2">
-          <small className="text-body-sm font-semibold text-fg-dim">{areaCall.role}</small>
-          <AreaCallButtons
-            area={object.object}
-            value={areaCall.value}
-            onCall={areaCall.onCall}
-            disabled={disabled}
-          />
+          ) : null}
+          {text.above ? (
+            <>
+              <small className="text-body-sm font-semibold text-fg-dim">
+                {object.drawn ? <Trans>Drawn outline</Trans> : <Trans>AI says</Trans>}
+              </small>
+              <p className="m-0 text-lead text-fg">{text.above}</p>
+            </>
+          ) : null}
+          <ConfidenceByColour chip={text.chip} />
+          <h2 className="m-0 text-title font-semibold leading-snug text-fg">{text.question}</h2>
+          {text.context ? <p className="m-0 text-body text-fg-dim">{text.context}</p> : null}
         </div>
-      ) : answersElsewhere ? null : (
-        <DecisionButtons
-          decisionStyle={style.kind}
-          value={selected}
-          onValueChange={onAnswer}
-          classes={classes}
-          aiClass={object.class_name}
-          range={{ agreeFrom: style.agreeFrom, disagreeTo: style.disagreeTo }}
-          disabled={disabled}
-          label={t`Your answer on ${object.object}`}
-        />
-      )}
-      {pending ? (
-        <span className="inline-flex items-center gap-2 text-body-sm text-warn">
-          <Icon name="clock" />
-          <Trans>Not saved yet. It saves when the connection is back.</Trans>
-        </span>
-      ) : lockLine ? (
-        <span className="inline-flex items-center gap-2 text-body-sm text-warn">
-          <Icon name={lockLine.icon} />
-          {lockLine.text}
-        </span>
+        {areaCall ? (
+          <div className="grid gap-2">
+            <small className="text-body-sm font-semibold text-fg-dim">{areaCall.role}</small>
+            <AreaCallButtons
+              area={object.object}
+              value={areaCall.value}
+              onCall={areaCall.onCall}
+              disabled={disabled}
+            />
+          </div>
+        ) : rowShown ? (
+          <DecisionRow
+            value={shown}
+            label={
+              pending || answer === undefined
+                ? countWord[shown]
+                : answerLabel(style, answer, classes)
+            }
+            onChange={canChange ? () => setChangingFor(changeKey) : undefined}
+          />
+        ) : answersElsewhere ? null : (
+          <div
+            className={cn(
+              changing &&
+                "motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-2",
+            )}
+          >
+            <DecisionButtons
+              decisionStyle={style.kind}
+              value={selected}
+              onValueChange={onAnswer}
+              classes={classes}
+              aiClass={object.class_name}
+              range={{ agreeFrom: style.agreeFrom, disagreeTo: style.disagreeTo }}
+              disabled={disabled}
+              label={t`Your answer on ${object.object}`}
+            />
+          </div>
+        )}
+        {pending ? (
+          <span className="inline-flex items-center gap-2 text-body-sm text-warn">
+            <Icon name="clock" />
+            <Trans>Not saved yet. It saves when the connection is back.</Trans>
+          </span>
+        ) : lockLine ? (
+          <span className="inline-flex items-center gap-2 text-body-sm text-warn">
+            <Icon name={lockLine.icon} />
+            {lockLine.text}
+          </span>
+        ) : null}
+        {coach}
+      </CardPart>
+      {shown && note ? (
+        <CardPart part="why" label={answer?.note || answer?.reasons.length ? t`Why` : undefined}>
+          {note}
+        </CardPart>
       ) : null}
-      {shown ? note : null}
-      {fixRow}
-      {coach}
+      {fixRow || addMissed ? (
+        <CardPart part="fix" label={t`Fix it yourself, optional`}>
+          {fixRow}
+          {addMissed}
+        </CardPart>
+      ) : null}
       {history}
-      {readOnly || onAddMissed === undefined ? null : (
-        <Button
-          className="w-fit"
-          variant={addingMissed ? "selected" : "secondary"}
-          aria-pressed={addingMissed}
-          disabled={disabled}
-          onClick={onAddMissed}
-        >
-          <Icon name="poly" />
-          <AddMissedLabel object={object} />
-        </Button>
+    </div>
+  );
+}
+
+export function CardPart({
+  part,
+  label,
+  className,
+  children,
+}: {
+  part: string;
+  label?: string | undefined;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <section
+      data-part={part}
+      aria-label={label}
+      className={cn("grid gap-3 border-t border-line pt-4 first:border-t-0 first:pt-0", className)}
+    >
+      {label ? <span className="text-caption font-semibold text-fg-dim">{label}</span> : null}
+      {children}
+    </section>
+  );
+}
+
+const rowEdge: Record<Count, string> = {
+  agree: "border-decision-agree",
+  disagree: "border-decision-disagree",
+  unsure: "border-decision-unsure",
+};
+
+function DecisionRow({
+  value,
+  label,
+  detail,
+  onChange,
+}: {
+  value: Count;
+  label: string;
+  detail?: ReactNode;
+  onChange?: (() => void) | undefined;
+}) {
+  const glyph = dotGlyphOf(value);
+  return (
+    <div
+      data-testid="decision-row"
+      data-decision={value}
+      className={cn(
+        "flex items-center gap-3 rounded-ctl border-l-3 bg-surf-section py-2 pr-2 pl-3",
+        rowEdge[value],
       )}
+    >
+      <span
+        aria-hidden="true"
+        className={cn(
+          "grid size-6 shrink-0 place-items-center rounded-full text-label font-bold",
+          dotTone[value],
+        )}
+      >
+        {glyph === "check" ? (
+          <Icon name="check" size="xs" />
+        ) : glyph === "cross" ? (
+          <Icon name="close" size="xs" />
+        ) : (
+          "?"
+        )}
+      </span>
+      <span className="grid min-w-0 flex-1 gap-0.5">
+        <b className="text-body font-semibold text-fg">{label}</b>
+        {detail ? <span className="text-body-sm text-fg-dim">{detail}</span> : null}
+      </span>
+      {onChange ? (
+        <Button variant="ghost" size="sm" onClick={onChange}>
+          <Trans>Change</Trans>
+        </Button>
+      ) : null}
     </div>
   );
 }

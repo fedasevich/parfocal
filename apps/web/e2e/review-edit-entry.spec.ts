@@ -95,7 +95,10 @@ test("a decided disagree keeps its fixes and its reason when Disagree is pressed
   const reason = panel.getByRole("button", { name: "Boundary is off" });
   await reason.click();
   await expect(reason).toHaveAttribute("aria-pressed", "true");
-  await panel.getByRole("button", { name: "Back to the answers" }).click();
+  await panel
+    .getByTestId("decision-row")
+    .getByRole("button", { name: "Change", exact: true })
+    .click();
   const fixRow = panel.getByTestId("object-fix-row");
   await expect(fixRow.getByRole("button", { name: "Redraw the outline" })).toBeVisible();
   await expect(fixRow.getByRole("button", { name: "Change the type" })).toBeVisible();
