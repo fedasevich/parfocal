@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-08
 
+- PILOT-043 Owner 2026-12-08: option A, with better activity history that is paginated so it is not endlessly long.
 - PILOT-043 Owner 2026-12-08: the task Details drawer looks disgusting and makes no UI or UX sense, make it good with the frontend-design skill. Task added, options shown in chat.
 - PILOT-042 Correction 2026-12-08: the owner's 'layout A edit page' chooses A only for PILOT-042 (one page of sections with a side list and one save bar). PILOT-040 (heading) and PILOT-041 (slide order) are still open and released. Building PILOT-042 now without slide ordering.
 - PILOT-042 Owner 2026-12-08: layout A, taken as A for PILOT-040, PILOT-041 and PILOT-042. One agent builds them in order PILOT-042, PILOT-041, PILOT-040, one commit each.
