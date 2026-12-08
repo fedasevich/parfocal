@@ -56,6 +56,7 @@ export const destinations = {
   dataset: (taskId: string) => `/tasks/${taskId}/dataset`,
   adjudicate: (taskId: string) => `/tasks/${taskId}/adjudicate`,
   signOff: (taskId: string) => `/tasks/${taskId}/sign-off`,
+  submitted: (taskId: string) => `/tasks/${taskId}/submitted`,
   evaluation: (taskId: string) => `/tasks/${taskId}/evaluation`,
   team: (link: { scene?: string; task?: string; focus?: string | undefined } = {}) =>
     `/team${query({ scene: link.scene, task: link.task, focus: link.focus })}`,
