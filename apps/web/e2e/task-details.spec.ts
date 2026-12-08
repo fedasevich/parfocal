@@ -41,8 +41,6 @@ test("a task description is edited and shows in the details drawer and the activ
   const flow = page.getByTestId("task-edit");
   await flow.getByRole("textbox", { name: "Description" }).fill("Look at the tumour margins.");
   await page.getByTestId("task-edit-save").click();
-  await page.getByTestId("task-edit-save").click();
-  await page.getByTestId("task-edit-save").click();
   await expect(page).toHaveURL(/tab=tasks/);
   await page.getByTestId("task-row").filter({ hasText: "RT-14" }).getByTestId("task-title").click();
   const drawer = page.getByTestId("task-details");

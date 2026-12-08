@@ -239,6 +239,7 @@ class TaskSlide(BaseModel):
     result_set_id: uuid.UUID | None
     run_set_ids: list[uuid.UUID] = []
     reviewer_ids: list[uuid.UUID]
+    decision_count: int = 0
 
 
 class ReviewTask(BaseModel):
@@ -397,12 +398,22 @@ async def task_slides_of(
         .order_by(review_assignments.c.assigned_at, review_assignments.c.user_id)
     ):
         reviewers.setdefault(slide_id, []).append(user_id)
+    decided = dict(
+        (
+            await connection.execute(
+                select(review_decisions.c.slide_id, func.count())
+                .where(review_decisions.c.task_id == row.id)
+                .group_by(review_decisions.c.slide_id)
+            )
+        ).all()
+    )
     return [
         TaskSlide(
             slide_id=slide.slide_id,
             result_set_id=slide.result_set_id,
             run_set_ids=list(slide.run_set_ids),
             reviewer_ids=reviewers.get(slide.slide_id, []),
+            decision_count=int(decided.get(slide.slide_id, 0)),
         )
         for slide in slide_rows
     ]

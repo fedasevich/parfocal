@@ -1,6 +1,7 @@
 import { HttpResponse, http, type RequestHandler } from "msw";
 import type { TaskDeletion, TaskSlidesAdd } from "../generated/api.ts";
 import { type PersonKey, people, reviewTasks } from "./scenario.ts";
+import { slideEditsOf } from "./task-slide-edits.ts";
 import { toReviewTaskDetail } from "./work-handlers.ts";
 
 const problem = (status: number, code: string, title: string) =>
@@ -65,8 +66,39 @@ const addSlides = http.post<{ taskId: string }, TaskSlidesAdd>(
     if (task === undefined) return undefined;
     if (task.status === "signed") return problem(409, "task-signed-off", "This task is signed off");
     const body = await request.json();
+    const changed = slideEditsOf(task.id);
+    for (const id of body.slide_ids) {
+      changed.removed.delete(id);
+      changed.added.push(id);
+    }
     task.slides += body.slide_ids.length;
     return HttpResponse.json(toReviewTaskDetail(task), { status: 201 });
+  },
+);
+
+const removeSlide = http.delete<{ taskId: string; slideId: string }>(
+  "*/api/review-tasks/:taskId/slides/:slideId",
+  ({ params }) => {
+    const task = taskOf(params.taskId);
+    if (task === undefined) return undefined;
+    if (task.status === "signed") return problem(409, "task-signed-off", "This task is signed off");
+    const detail = toReviewTaskDetail(task);
+    const slide = detail.slides.find((candidate) => candidate.slide_id === params.slideId);
+    if (slide === undefined)
+      return problem(400, "unknown-task-slide", "Every slide must belong to this task");
+    if (detail.slides.length === 1)
+      return problem(409, "last-slide", "A task keeps at least one slide");
+    if ((slide.decision_count ?? 0) > 0)
+      return problem(
+        409,
+        "slide-has-decisions",
+        "This slide already has decisions, so it stays in the task",
+      );
+    const changed = slideEditsOf(task.id);
+    changed.added = changed.added.filter((id) => id !== params.slideId);
+    changed.removed.add(params.slideId);
+    task.slides -= 1;
+    return HttpResponse.json(toReviewTaskDetail(task));
   },
 );
 
@@ -75,4 +107,5 @@ export const taskEditHandlers = (): RequestHandler[] => [
   remove,
   removeReviewer,
   addSlides,
+  removeSlide,
 ];

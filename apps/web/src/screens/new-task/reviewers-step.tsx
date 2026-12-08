@@ -23,7 +23,7 @@ import {
 import { CheckRow, FieldNote, fieldId, RadioRows, RowText, Warn } from "./parts.tsx";
 import { type StepProps, TextLink } from "./steps.tsx";
 
-function personItems(draft: Draft, data: TaskData): TokenItem[] {
+export function personItems(draft: Draft, data: TaskData): TokenItem[] {
   return [
     ...data.people.map((person) => ({
       id: person.id,

@@ -8,12 +8,15 @@ import {
   useChangeReviewTask,
   useGetReviewTask,
   useRemoveTaskReviewer,
+  useRemoveTaskSlide,
 } from "@parfocal/api-client";
 import { Button, buttonVariants } from "@parfocal/ui/components/button";
 import { FlowBar, FlowPage, type FlowStep } from "@parfocal/ui/components/flow-page";
+import { Icon } from "@parfocal/ui/components/icon";
 import { Input } from "@parfocal/ui/components/input";
 import { SkeletonZone } from "@parfocal/ui/components/skeleton-layouts";
 import { Textarea } from "@parfocal/ui/components/textarea";
+import { TokenField } from "@parfocal/ui/components/token-field";
 import { Zone } from "@parfocal/ui/components/zone";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
@@ -23,8 +26,9 @@ import { FlowQueryState } from "../flow-query-state.tsx";
 import { okData } from "../placeholder.tsx";
 import { AddSlidesModal } from "./modals.tsx";
 import { initialDraft, plural, type TaskData } from "./model.ts";
-import { CheckRow, RowText } from "./parts.tsx";
+import { FieldNote, RowText, SlideThumb } from "./parts.tsx";
 import { drawnSource, isDrawn } from "./result-sets.ts";
+import { personItems } from "./reviewers-step.tsx";
 import { useTaskData } from "./use-task-data.ts";
 
 const pages = ["details", "slides", "reviewers"] as const;
@@ -69,12 +73,14 @@ function TaskEditFlow({ task, data }: { task: ReviewTaskDetail; data: TaskData }
   const addSlides = useAddTaskSlides();
   const addReviewer = useAddTaskReviewer();
   const removeReviewer = useRemoveTaskReviewer();
+  const removeSlide = useRemoveTaskSlide();
   const keptReviewers = reviewersOf(task);
   const [page, setPage] = useState<EditPage>("details");
   const [name, setName] = useState(task.name);
   const [due, setDue] = useState(task.due_on ?? "");
   const [description, setDescription] = useState(task.description ?? "");
   const [added, setAdded] = useState<string[]>([]);
+  const [removed, setRemoved] = useState<string[]>([]);
   const [reviewers, setReviewers] = useState<string[]>(keptReviewers);
   const [adding, setAdding] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -89,7 +95,7 @@ function TaskEditFlow({ task, data }: { task: ReviewTaskDetail; data: TaskData }
   const draft = {
     ...initialDraft(data),
     name: task.name,
-    slideIds: [...current, ...added],
+    slideIds: [...current.filter((id) => !removed.includes(id)), ...added],
     resultSetId,
   };
   const slideName = (id: string) => data.slides.find((slide) => slide.id === id)?.name ?? id;
@@ -101,12 +107,16 @@ function TaskEditFlow({ task, data }: { task: ReviewTaskDetail; data: TaskData }
     ...(reviewers.length === 0
       ? [{ id: "reviewers", text: t`Keep at least one reviewer`, goTo: t`Go to` }]
       : []),
+    ...(current.length - removed.length + added.length === 0
+      ? [{ id: "slides", text: t`Keep at least one slide`, goTo: t`Go to` }]
+      : []),
   ];
   const changes = [
     trimmed !== task.name ? "name" : null,
     due !== (task.due_on ?? "") ? "due" : null,
     description.trim() !== (task.description ?? "") ? "description" : null,
     added.length ? "slides" : null,
+    removed.length ? "slidesRemoved" : null,
     reviewers.some((id) => !keptReviewers.includes(id)) ? "added" : null,
     keptReviewers.some((id) => !reviewers.includes(id)) ? "removed" : null,
   ].filter((item) => item !== null);
@@ -134,6 +144,9 @@ function TaskEditFlow({ task, data }: { task: ReviewTaskDetail; data: TaskData }
       }
       for (const id of keptReviewers.filter((who) => !reviewers.includes(who))) {
         await removeReviewer.mutateAsync({ taskId: task.id, userId: id });
+      }
+      for (const id of removed) {
+        await removeSlide.mutateAsync({ taskId: task.id, slideId: id });
       }
       if (
         trimmed !== task.name ||
@@ -178,13 +191,17 @@ function TaskEditFlow({ task, data }: { task: ReviewTaskDetail; data: TaskData }
   const index = pages.indexOf(page);
   const steps: FlowStep[] = [t`Details`, t`Slides`, t`Reviewers`].map((label, at) => ({
     label,
-    state: at === index ? "current" : at < index ? "done" : "todo",
+    state: at === index ? "current" : "done",
     why: t`Go to ${label}`,
   }));
-  const last = page === "reviewers";
   const projectHref = `/projects/${task.project_id}?tab=tasks`;
   const before = pages[index - 1];
   const after = pages[index + 1];
+  const decisionsOf = (id: string) =>
+    task.slides.find((slide) => slide.slide_id === id)?.decision_count ?? 0;
+  const remaining = current.filter((id) => !removed.includes(id));
+  const blockerTarget = (id: string | undefined): EditPage =>
+    id === "name" ? "details" : id === "slides" ? "slides" : "reviewers";
 
   return (
     <>
@@ -225,61 +242,59 @@ function TaskEditFlow({ task, data }: { task: ReviewTaskDetail; data: TaskData }
               <span className={failure ? "text-destructive" : undefined}>
                 {failure ??
                   blockers[0]?.text ??
-                  (last
-                    ? changes.length
-                      ? t`Reviewers who started stay, and nobody can be left without slides.`
-                      : t`Nothing changed yet.`
-                    : t`Slides and reviewers are added or removed, never rewritten.`)}
+                  (changes.length
+                    ? t`Reviewers who started stay, and slides with decisions stay.`
+                    : t`Nothing changed yet.`)}
               </span>
             }
             next={
-              <Button
-                variant="primary"
-                aria-disabled={blockers.length > 0 || (last && changes.length === 0)}
-                busy={saving}
-                data-testid="task-edit-save"
-                onClick={() => {
-                  if (blockers.length > 0) {
-                    setPage(blockers[0]?.id === "name" ? "details" : "reviewers");
-                    return;
-                  }
-                  if (after) setPage(after);
-                  else if (changes.length > 0) void save();
-                }}
-              >
-                {last ? t`Save changes` : t`Next`}
-              </Button>
+              <span className="flex gap-3">
+                {after ? (
+                  <Button onClick={() => setPage(after)}>
+                    <Trans>Next</Trans>
+                  </Button>
+                ) : null}
+                <Button
+                  variant="primary"
+                  aria-disabled={blockers.length > 0 || changes.length === 0}
+                  busy={saving}
+                  data-testid="task-edit-save"
+                  onClick={() => {
+                    if (blockers.length > 0) {
+                      setPage(blockerTarget(blockers[0]?.id));
+                      return;
+                    }
+                    if (changes.length > 0) void save();
+                  }}
+                >
+                  <Trans>Save</Trans>
+                </Button>
+              </span>
             }
           />
         }
       >
         {page === "details" ? (
-          <Zone title={t`Details`}>
-            <div className="grid gap-1.5 text-body-sm">
-              <span className="font-medium text-fg">
-                <Trans>Task name</Trans>
-              </span>
+          <>
+            <Zone title={t`Task name`}>
               <Input
                 aria-label={t`Task name`}
                 value={name}
+                maxLength={80}
+                aria-invalid={trimmed === "" ? true : undefined}
                 onChange={(event) => setName(event.target.value)}
               />
-            </div>
-            <div className="grid gap-1.5 text-body-sm">
-              <span className="font-medium text-fg">
-                <Trans>Due date</Trans>
-              </span>
+              <FieldNote count={t`${name.length} of 80`} />
+            </Zone>
+            <Zone title={t`Due date`}>
               <Input
                 type="date"
                 aria-label={t`Due date`}
                 value={due}
                 onChange={(event) => setDue(event.target.value)}
               />
-            </div>
-            <div className="grid gap-1.5 text-body-sm">
-              <span className="font-medium text-fg">
-                <Trans>Description</Trans>
-              </span>
+            </Zone>
+            <Zone title={t`Description`}>
               <Textarea
                 aria-label={t`Description`}
                 value={description}
@@ -288,72 +303,92 @@ function TaskEditFlow({ task, data }: { task: ReviewTaskDetail; data: TaskData }
                 placeholder={t`What the reviewer should know and look for. Optional.`}
                 onChange={(event) => setDescription(event.target.value)}
               />
-              <small className="text-caption text-fg-faint">
-                {t`${description.length} of 2000`}
-              </small>
-            </div>
-          </Zone>
+              <FieldNote
+                help={t`Reviewers read this on their task card and at the top of the review.`}
+                count={t`${description.length} of 2000`}
+              />
+            </Zone>
+          </>
         ) : null}
         {page === "slides" ? (
-          <Zone title={t`Slides`}>
-            <p className="m-0 text-body-sm text-fg-dim">
-              <Trans>
-                {plural(current.length, "slide")} are in the task and stay. Added slides go to every
-                reviewer.
-              </Trans>
-            </p>
-            <div className="grid gap-1" data-testid="task-edit-slides">
-              {current.map((id) => (
-                <span key={id} className="text-body-sm text-fg">
-                  {slideName(id)}
-                </span>
-              ))}
-              {added.map((id) => (
-                <span key={id} className="flex items-center gap-2 text-body-sm text-accent">
-                  {slideName(id)}
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    aria-label={t`Take ${slideName(id)} out again`}
-                    onClick={() => setAdded((now) => now.filter((item) => item !== id))}
+          <Zone
+            title={t`Slides`}
+            sub={t`${plural(remaining.length + added.length, "slide")} in the task. Added slides go to every reviewer.`}
+          >
+            <div className="grid gap-0.5" data-testid="task-edit-slides">
+              {[...remaining, ...added].map((id) => {
+                const isNew = added.includes(id);
+                const decisions = isNew ? 0 : decisionsOf(id);
+                return (
+                  <div
+                    key={id}
+                    data-testid="task-edit-slide"
+                    className="grid min-h-11 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3"
                   >
-                    <Trans>Remove</Trans>
-                  </Button>
-                </span>
-              ))}
+                    <span className="flex min-w-0 items-center gap-2.5">
+                      <SlideThumb slideId={id} file={slideName(id)} />
+                      <RowText
+                        title={slideName(id)}
+                        sub={isNew ? t`Added, not saved yet` : undefined}
+                      />
+                    </span>
+                    {decisions > 0 ? (
+                      <span className="text-body-sm text-fg-dim">
+                        <Trans>Has decisions, so it stays in the task</Trans>
+                      </span>
+                    ) : (
+                      <span />
+                    )}
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={t`Remove ${slideName(id)}`}
+                      disabled={decisions > 0}
+                      onClick={() =>
+                        isNew
+                          ? setAdded((now) => now.filter((item) => item !== id))
+                          : setRemoved((now) => [...now, id])
+                      }
+                    >
+                      <Icon name="close" />
+                    </Button>
+                  </div>
+                );
+              })}
             </div>
-            <div>
-              <Button onClick={() => setAdding(true)}>
+            <div className="flex gap-2">
+              <Button size="sm" onClick={() => setAdding(true)}>
+                <Icon name="slides" />
                 <Trans>Add slides</Trans>
               </Button>
+              {removed.length ? (
+                <Button size="sm" variant="ghost" onClick={() => setRemoved([])}>
+                  <Trans>Undo removals</Trans>
+                </Button>
+              ) : null}
             </div>
           </Zone>
         ) : null}
         {page === "reviewers" ? (
-          <Zone title={t`Reviewers`}>
-            <div className="grid gap-0.5">
-              {data.people.map((person) => (
-                <CheckRow
-                  key={person.id}
-                  label={person.name}
-                  checked={reviewers.includes(person.id)}
-                  onChange={(checked) =>
-                    setReviewers((now) =>
-                      checked ? [...now, person.id] : now.filter((id) => id !== person.id),
-                    )
-                  }
-                >
-                  <RowText title={person.name} sub={person.title} />
-                </CheckRow>
-              ))}
-              {reviewers
-                .filter((id) => personOf(id) === undefined)
-                .map((id) => (
-                  <span key={id} className="text-body-sm text-fg-dim">
-                    {id}
-                  </span>
-                ))}
-            </div>
+          <Zone
+            title={t`Who reviews`}
+            end={
+              <span className="text-body-sm text-fg-dim">
+                <Trans>{reviewers.length} picked</Trans>
+              </span>
+            }
+          >
+            <TokenField
+              label={t`Who reviews`}
+              items={personItems(draft, data)}
+              picked={reviewers}
+              invalid={reviewers.length === 0}
+              onPickedChange={setReviewers}
+            />
+            <FieldNote
+              error={reviewers.length === 0 ? t`Keep at least one reviewer` : undefined}
+              help={t`Reviewers who started stay, and nobody can be left without slides.`}
+            />
           </Zone>
         ) : null}
       </FlowPage>
@@ -363,7 +398,8 @@ function TaskEditFlow({ task, data }: { task: ReviewTaskDetail; data: TaskData }
           data={data}
           onClose={() => setAdding(false)}
           onAdd={(ids) => {
-            setAdded((now) => [...new Set([...now, ...ids])]);
+            setRemoved((now) => now.filter((id) => !ids.includes(id)));
+            setAdded((now) => [...new Set([...now, ...ids.filter((id) => !current.includes(id))])]);
             setAdding(false);
           }}
         />

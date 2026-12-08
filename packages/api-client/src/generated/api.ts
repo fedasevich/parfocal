@@ -6482,6 +6482,7 @@ export interface TaskSlide {
   result_set_id: string | null;
   run_set_ids?: string[];
   reviewer_ids: string[];
+  decision_count?: number;
 }
 
 export interface ReviewTaskDetail {
@@ -42109,6 +42110,152 @@ export const useAddTaskSlides = <TError = Problem, TContext = unknown>(
   TContext
 > => {
   return useMutation(getAddTaskSlidesMutationOptions(options), queryClient);
+};
+
+export type removeTaskSlideResponse200 = {
+  data: ReviewTaskDetail;
+  status: 200;
+};
+
+export type removeTaskSlideResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type removeTaskSlideResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type removeTaskSlideResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type removeTaskSlideResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type removeTaskSlideResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type removeTaskSlideResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type removeTaskSlideResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type removeTaskSlideResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type removeTaskSlideResponseSuccess = removeTaskSlideResponse200 & {
+  headers: Headers;
+};
+export type removeTaskSlideResponseError = (
+  | removeTaskSlideResponse400
+  | removeTaskSlideResponse401
+  | removeTaskSlideResponse403
+  | removeTaskSlideResponse404
+  | removeTaskSlideResponse409
+  | removeTaskSlideResponse422
+  | removeTaskSlideResponse429
+  | removeTaskSlideResponse500
+) & {
+  headers: Headers;
+};
+
+export type removeTaskSlideResponse = removeTaskSlideResponseSuccess | removeTaskSlideResponseError;
+
+export const getRemoveTaskSlideUrl = (taskId: string, slideId: string) => {
+  return `/api/review-tasks/${taskId}/slides/${slideId}`;
+};
+
+/**
+ * @summary Remove Task Slide
+ */
+export const removeTaskSlide = async (
+  taskId: string,
+  slideId: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<removeTaskSlideResponse> => {
+  return apiFetch<removeTaskSlideResponse>(getRemoveTaskSlideUrl(taskId, slideId), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getRemoveTaskSlideMutationKey = () => ["removeTaskSlide"] as const;
+
+export const getRemoveTaskSlideMutationOptions = <TError = Problem, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof removeTaskSlide>>,
+    TError,
+    RemoveTaskSlideMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof removeTaskSlide>>,
+  TError,
+  RemoveTaskSlideMutationVariables,
+  TContext
+> => {
+  const mutationKey = getRemoveTaskSlideMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof removeTaskSlide>>,
+    RemoveTaskSlideMutationVariables
+  > = (props) => {
+    const { taskId, slideId } = props ?? {};
+
+    return removeTaskSlide(taskId, slideId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RemoveTaskSlideMutationResult = NonNullable<
+  Awaited<ReturnType<typeof removeTaskSlide>>
+>;
+
+export type RemoveTaskSlideMutationError = Problem;
+export type RemoveTaskSlideMutationVariables = { taskId: string; slideId: string };
+
+/**
+ * @summary Remove Task Slide
+ */
+export const useRemoveTaskSlide = <TError = Problem, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof removeTaskSlide>>,
+      TError,
+      RemoveTaskSlideMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof removeTaskSlide>>,
+  TError,
+  RemoveTaskSlideMutationVariables,
+  TContext
+> => {
+  return useMutation(getRemoveTaskSlideMutationOptions(options), queryClient);
 };
 
 export type withdrawReviewTaskResponse200 = {

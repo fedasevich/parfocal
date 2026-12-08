@@ -599,11 +599,6 @@ msgstr "{0} and {1}"
 msgid "{0} and Reviewed"
 msgstr "{0} and Reviewed"
 
-#. placeholder {0}: plural(current.length, "slide")
-#: src/screens/new-task/task-edit-screen.tsx
-msgid "{0} are in the task and stay. Added slides go to every reviewer."
-msgstr "{0} are in the task and stay. Added slides go to every reviewer."
-
 #. placeholder {0}: resume.task_code
 #. placeholder {1}: resume.object_id ?? t`the first object`
 #: src/routes/prototype.tsx
@@ -828,6 +823,11 @@ msgstr "{0} in the project"
 #: src/screens/upload/progress-step.tsx
 msgid "{0} in the project."
 msgstr "{0} in the project."
+
+#. placeholder {0}: plural(remaining.length + added.length, "slide")
+#: src/screens/new-task/task-edit-screen.tsx
+msgid "{0} in the task. Added slides go to every reviewer."
+msgstr "{0} in the task. Added slides go to every reviewer."
 
 #. placeholder {0}: plural(sum.ns, "slide")
 #: src/screens/new-task/reviewers-step.tsx
@@ -1251,7 +1251,9 @@ msgid "{0} of 500"
 msgstr "{0} of 500"
 
 #. placeholder {0}: draft.name.length
+#. placeholder {0}: name.length
 #: src/screens/new-task/steps.tsx
+#: src/screens/new-task/task-edit-screen.tsx
 msgid "{0} of 80"
 msgstr "{0} of 80"
 
@@ -1312,9 +1314,11 @@ msgid "{0} per slide"
 msgstr "{0} per slide"
 
 #. placeholder {0}: checkedRows.length
+#. placeholder {0}: reviewers.length
 #. placeholder {0}: sum.n
 #: src/screens/disagreements/queue-screen.tsx
 #: src/screens/new-task/reviewers-step.tsx
+#: src/screens/new-task/task-edit-screen.tsx
 msgid "{0} picked"
 msgstr "{0} picked"
 
@@ -3557,6 +3561,10 @@ msgstr "Added to the email the reviewers get."
 #: ../../packages/ui/src/components/review-popovers.tsx
 msgid "Added, {0}"
 msgstr "Added, {0}"
+
+#: src/screens/new-task/task-edit-screen.tsx
+msgid "Added, not saved yet"
+msgstr "Added, not saved yet"
 
 #: src/viewer/run-stream-layer.tsx
 msgid "Adding the run to the task"
@@ -8821,6 +8829,10 @@ msgstr "Hand slides to reviewers as a review task"
 msgid "Has a note"
 msgstr "Has a note"
 
+#: src/screens/new-task/task-edit-screen.tsx
+msgid "Has decisions, so it stays in the task"
+msgstr "Has decisions, so it stays in the task"
+
 #: src/screens/team/team-screen.tsx
 msgid "Has these slides now"
 msgstr "Has these slides now"
@@ -9725,6 +9737,10 @@ msgstr "Keep as {className}"
 #: src/screens/new-task/task-edit-screen.tsx
 msgid "Keep at least one reviewer"
 msgstr "Keep at least one reviewer"
+
+#: src/screens/new-task/task-edit-screen.tsx
+msgid "Keep at least one slide"
+msgstr "Keep at least one slide"
 
 #: src/screens/admin/retention.tsx
 msgid "Keep audit events for"
@@ -14499,7 +14515,6 @@ msgstr "remote"
 #: ../../packages/ui/src/components/report-editor-pages.tsx
 #: src/measure/measurement-list.tsx
 #: src/screens/admin/workspace-settings.tsx
-#: src/screens/new-task/task-edit-screen.tsx
 #: src/screens/settings/settings-screen.tsx
 msgid "Remove"
 msgstr "Remove"
@@ -14511,6 +14526,7 @@ msgstr "Remove"
 #: src/measure/measurement-list.tsx
 #: src/screens/admin/people-menu.tsx
 #: src/screens/new-task/slide-picker.tsx
+#: src/screens/new-task/task-edit-screen.tsx
 #: src/screens/upload/folder-upload-drawer.tsx
 msgid "Remove {0}"
 msgstr "Remove {0}"
@@ -15184,6 +15200,7 @@ msgid "Reviewers mark the slide on their own first, then the drawn outlines are 
 msgstr "Reviewers mark the slide on their own first, then the drawn outlines are shown."
 
 #: src/screens/new-task/steps.tsx
+#: src/screens/new-task/task-edit-screen.tsx
 msgid "Reviewers read this on their task card and at the top of the review."
 msgstr "Reviewers read this on their task card and at the top of the review."
 
@@ -15231,6 +15248,10 @@ msgstr "Reviewers submit each slide without a form, and the report leaves the op
 #: src/screens/new-task/task-edit-screen.tsx
 msgid "Reviewers who started stay, and nobody can be left without slides."
 msgstr "Reviewers who started stay, and nobody can be left without slides."
+
+#: src/screens/new-task/task-edit-screen.tsx
+msgid "Reviewers who started stay, and slides with decisions stay."
+msgstr "Reviewers who started stay, and slides with decisions stay."
 
 #: src/app-tour/tour-chapters.ts
 msgid "Reviewers. Choose who reviews, whether they work blind and who adjudicates a disagreement."
@@ -15624,6 +15645,7 @@ msgstr "Sampled cells"
 #: src/results/add-result-set.tsx
 #: src/results/painted-map-layer.tsx
 #: src/screens/admin/workspace-settings.tsx
+#: src/screens/new-task/task-edit-screen.tsx
 #: src/screens/review/object-card.tsx
 #: src/screens/viewer/save-preset-modal.tsx
 msgid "Save"
@@ -15656,10 +15678,6 @@ msgstr "Save as template"
 #: src/screens/admin/template-editor.tsx
 msgid "Save as v{version}"
 msgstr "Save as v{version}"
-
-#: src/screens/new-task/task-edit-screen.tsx
-msgid "Save changes"
-msgstr "Save changes"
 
 #: src/screens/project/task-settings-drawer.tsx
 msgid "Save Counts as"
@@ -17035,10 +17053,6 @@ msgstr "Slides and results can arrive from a webhook, the API or a watched folde
 msgid "Slides and results that arrive in {projectCode} without anyone uploading them"
 msgstr "Slides and results that arrive in {projectCode} without anyone uploading them"
 
-#: src/screens/new-task/task-edit-screen.tsx
-msgid "Slides and reviewers are added or removed, never rewritten."
-msgstr "Slides and reviewers are added or removed, never rewritten."
-
 #: src/app-tour/tour-chapters.ts
 msgid "Slides and the AI result. Pick the slides and the result set the reviewers will judge."
 msgstr "Slides and the AI result. Pick the slides and the result set the reviewers will judge."
@@ -17871,11 +17885,6 @@ msgstr "T2 on A1 · {name}"
 #: src/screens/onboarding/setup-screen.tsx
 msgid "Tablet and pen"
 msgstr "Tablet and pen"
-
-#. placeholder {0}: slideName(id)
-#: src/screens/new-task/task-edit-screen.tsx
-msgid "Take {0} out again"
-msgstr "Take {0} out again"
 
 #: ../../packages/ui/src/components/slide-submitted-dialog.tsx
 msgid "Take a break"
@@ -20348,6 +20357,10 @@ msgstr "Undo"
 msgid "Undo all"
 msgstr "Undo all"
 
+#: src/screens/new-task/task-edit-screen.tsx
+msgid "Undo removals"
+msgstr "Undo removals"
+
 #: src/viewer/stage-review-objects.tsx
 msgid "Undo the merge"
 msgstr "Undo the merge"
@@ -21253,6 +21266,7 @@ msgid "Who is told"
 msgstr "Who is told"
 
 #: src/screens/new-task/reviewers-step.tsx
+#: src/screens/new-task/task-edit-screen.tsx
 msgid "Who reviews"
 msgstr "Who reviews"
 
