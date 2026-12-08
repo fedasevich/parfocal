@@ -9342,8 +9342,13 @@ export const getGetReviewTaskActivityResponseMock = (
         faker.string.alpha({ length: { min: 10, max: 20 } }),
         null,
       ]),
+      slide_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
     }),
   ),
+  next_before: faker.helpers.arrayElement([
+    faker.date.past().toISOString().slice(0, 19) + "Z",
+    null,
+  ]),
   ...overrideResponse,
 });
 

@@ -91,11 +91,6 @@ msgstr " {matched} results matched"
 msgid " and stay out: {0}"
 msgstr " and stay out: {0}"
 
-#. placeholder {0}: name(task.created_by_user_id)
-#: src/screens/project/task-details-drawer.tsx
-msgid " by {0}"
-msgstr " by {0}"
-
 #. placeholder {0}: disagreeing.length === 2 ? "both reviewers" : disagreeing[0]
 #. placeholder {1}: row.object
 #: src/screens/disagreements/queue-screen.tsx
@@ -287,6 +282,17 @@ msgstr "{0, plural, one {# blind reviewer} other {# blind reviewers}}, {1, plura
 msgid "{0, plural, one {# disagreement resolved} other {# disagreements resolved}}"
 msgstr "{0, plural, one {# disagreement resolved} other {# disagreements resolved}}"
 
+#. placeholder {0}: attention.open
+#: src/screens/project/task-details-drawer.tsx
+msgid "{0, plural, one {# disagreement} other {# disagreements}} open"
+msgstr "{0, plural, one {# disagreement} other {# disagreements}} open"
+
+#. placeholder {0}: attention.open
+#. placeholder {1}: andJoin(names)
+#: src/screens/project/task-details-drawer.tsx
+msgid "{0, plural, one {# disagreement} other {# disagreements}} open between {1}"
+msgstr "{0, plural, one {# disagreement} other {# disagreements}} open between {1}"
+
 #. placeholder {0}: learnerView.examples
 #: src/screens/viewer/use-viewer-panels.tsx
 msgid "{0, plural, one {# example} other {# examples}}"
@@ -335,8 +341,10 @@ msgstr "{0, plural, one {# required question is not answered.} other {# required
 msgid "{0, plural, one {# reviewer} other {# reviewers}}"
 msgstr "{0, plural, one {# reviewer} other {# reviewers}}"
 
+#. placeholder {0}: line.count
 #. placeholder {0}: task.slides
 #: src/screens/my-work/finished-section.tsx
+#: src/screens/project/task-details-drawer.tsx
 msgid "{0, plural, one {# slide} other {# slides}}"
 msgstr "{0, plural, one {# slide} other {# slides}}"
 
@@ -977,11 +985,6 @@ msgstr "{0} left on slide {slideNumber}"
 msgid "{0} left open"
 msgstr "{0} left open"
 
-#. placeholder {0}: name(event.user_id)
-#: src/screens/project/task-details-drawer.tsx
-msgid "{0} made a decision"
-msgstr "{0} made a decision"
-
 #. placeholder {0}: item.domain
 #. placeholder {1}: item.members
 #. placeholder {2}: item.projects
@@ -1095,7 +1098,6 @@ msgstr "{0} of {1, plural, one {# slide} other {# slides}}"
 #. placeholder {1}: plural(files.length, "slide")
 #: ../../packages/ui/src/components/review-popovers.tsx
 #: src/screens/admin/sections.tsx
-#: src/screens/project/task-details-drawer.tsx
 #: src/screens/project/tasks-tab.tsx
 #: src/screens/review/viewer-frame.tsx
 #: src/screens/upload/files-step.tsx
@@ -1459,11 +1461,6 @@ msgstr "{0} stays in the workspace."
 msgid "{0} still open"
 msgstr "{0} still open"
 
-#. placeholder {0}: name(event.user_id)
-#: src/screens/project/task-details-drawer.tsx
-msgid "{0} submitted a slide"
-msgstr "{0} submitted a slide"
-
 #. placeholder {0}: groups.length
 #: src/screens/my-work/slide-reviewers.tsx
 msgid "{0} tasks"
@@ -1569,13 +1566,9 @@ msgstr "{0} was declined and is not in the library"
 
 #. placeholder {0}: gone.code
 #: src/screens/project/tasks-tab.tsx
+#: src/screens/team/team-screen.tsx
 msgid "{0} was deleted"
 msgstr "{0} was deleted"
-
-#. placeholder {0}: name(event.user_id)
-#: src/screens/project/task-details-drawer.tsx
-msgid "{0} was nudged"
-msgstr "{0} was nudged"
 
 #. placeholder {0}: row.object
 #. placeholder {1}: nameOf(row.edited.by_user_id)
@@ -1658,7 +1651,7 @@ msgstr "{0}, {1}"
 msgid "{0}, {1} of {2, plural, one {# slide} other {# slides}}"
 msgstr "{0}, {1} of {2, plural, one {# slide} other {# slides}}"
 
-#. placeholder {0}: name(row.userId)
+#. placeholder {0}: first(row.userId)
 #. placeholder {1}: row.done
 #. placeholder {2}: row.total
 #: src/screens/project/task-details-drawer.tsx
@@ -2135,6 +2128,65 @@ msgstr "{more, plural, one {# more conflict follows this one.} other {# more con
 #: src/results/stage-result-adding.tsx
 msgid "{name} added"
 msgstr "{name} added"
+
+#: src/screens/project/task-details-drawer.tsx
+msgid "{names} changed {changes}"
+msgstr "{names} changed {changes}"
+
+#: src/screens/project/task-details-drawer.tsx
+msgid "{names} commented"
+msgstr "{names} commented"
+
+#: src/screens/project/task-details-drawer.tsx
+msgid "{names} commented on slide {only}"
+msgstr "{names} commented on slide {only}"
+
+#: src/screens/project/task-details-drawer.tsx
+msgid "{names} created the task"
+msgstr "{names} created the task"
+
+#. placeholder {0}: line.count
+#: src/screens/project/task-details-drawer.tsx
+msgid "{names} left {0} comments"
+msgstr "{names} left {0} comments"
+
+#. placeholder {0}: line.count
+#: src/screens/project/task-details-drawer.tsx
+msgid "{names} left {0} comments on slide {only}"
+msgstr "{names} left {0} comments on slide {only}"
+
+#. placeholder {0}: line.count
+#: src/screens/project/task-details-drawer.tsx
+msgid "{names} made {0} decisions"
+msgstr "{names} made {0} decisions"
+
+#: src/screens/project/task-details-drawer.tsx
+msgid "{names} made a decision"
+msgstr "{names} made a decision"
+
+#: src/screens/project/task-details-drawer.tsx
+msgid "{names} signed off the task"
+msgstr "{names} signed off the task"
+
+#: src/screens/project/task-details-drawer.tsx
+msgid "{names} submitted {slides}"
+msgstr "{names} submitted {slides}"
+
+#: src/screens/project/task-details-drawer.tsx
+msgid "{names} was assigned"
+msgstr "{names} was assigned"
+
+#: src/screens/project/task-details-drawer.tsx
+msgid "{names} was nudged"
+msgstr "{names} was nudged"
+
+#: src/screens/project/task-details-drawer.tsx
+msgid "{names} were assigned"
+msgstr "{names} were assigned"
+
+#: src/screens/project/task-details-drawer.tsx
+msgid "{names} were nudged"
+msgstr "{names} were nudged"
 
 #. placeholder {0}: fate.into
 #: src/viewer/stage-review-objects.tsx
@@ -3321,7 +3373,13 @@ msgstr "Actions"
 msgid "Active"
 msgstr "Active"
 
+#. placeholder {0}: ago(last)
+#: src/screens/project/task-details-drawer.tsx
+msgid "active {0}"
+msgstr "active {0}"
+
 #: src/screens/home/activity-card.tsx
+#: src/screens/project/task-details-drawer.tsx
 msgid "Activity"
 msgstr "Activity"
 
@@ -4350,11 +4408,6 @@ msgstr "Asks someone with admin rights to let you in"
 msgid "Asks you to type the project name first."
 msgstr "Asks you to type the project name first."
 
-#. placeholder {0}: name(event.user_id)
-#: src/screens/project/task-details-drawer.tsx
-msgid "Assigned to {0}"
-msgstr "Assigned to {0}"
-
 #. placeholder {0}: timeOf(row.updatedAt)
 #: src/study/console-participants.tsx
 msgid "at {0}"
@@ -5197,9 +5250,7 @@ msgstr "Change type"
 msgid "Changed"
 msgstr "Changed"
 
-#. placeholder {0}: ago(task.last_changed_at)
 #. placeholder {0}: relativeTime(new Date(task.last_changed_at), now())
-#: src/screens/project/task-details-drawer.tsx
 #: src/screens/project/tasks-tab.tsx
 msgid "Changed {0}"
 msgstr "Changed {0}"
@@ -6361,15 +6412,6 @@ msgstr "Create your first project"
 msgid "Create your Parfocal account"
 msgstr "Create your Parfocal account"
 
-#: src/screens/project/task-details-drawer.tsx
-msgid "Created"
-msgstr "Created"
-
-#. placeholder {0}: name(event.user_id)
-#: src/screens/project/task-details-drawer.tsx
-msgid "Created by {0}"
-msgstr "Created by {0}"
-
 #: ../../packages/ui/src/components/evaluation-report.tsx
 msgid "Crop"
 msgstr "Crop"
@@ -6498,10 +6540,6 @@ msgstr "Dataset page"
 #: ../../packages/ui/src/components/icon.tsx
 msgid "Date"
 msgstr "Date"
-
-#: src/screens/project/task-details-drawer.tsx
-msgid "Dates"
-msgstr "Dates"
 
 #: src/study/study-results-panel.tsx
 msgid "Dead clicks"
@@ -6881,9 +6919,7 @@ msgstr "Disagreed"
 #: src/routes/issue-states.tsx
 #: src/screens/disagreements/queue-screen.tsx
 #: src/screens/evaluation/report-pages.tsx
-#: src/screens/project/task-details-drawer.tsx
 #: src/screens/project/task-row-menu.tsx
-#: src/screens/team/team-task-menu.tsx
 #: src/shell/page-title-names.ts
 #: src/viewer/live-top-bar.tsx
 msgid "Disagreements"
@@ -6896,10 +6932,6 @@ msgstr "Disagreements in {taskCode}"
 #: src/screens/home/home-screen.tsx
 msgid "disagreements open"
 msgstr "disagreements open"
-
-#: src/screens/project/task-details-drawer.tsx
-msgid "Disagreements, {open} open"
-msgstr "Disagreements, {open} open"
 
 #: ../../packages/ui/src/components/small-modal.tsx
 #: src/annotations/context-bar.tsx
@@ -7280,10 +7312,14 @@ msgstr "Dry run"
 #: ../../packages/ui/src/components/review-popovers.tsx
 #: src/screens/new-task/how-step.tsx
 #: src/screens/onboarding/invite-screen.tsx
-#: src/screens/project/task-details-drawer.tsx
 #: src/screens/project/tasks-tab.tsx
 msgid "Due"
 msgstr "Due"
+
+#. placeholder {0}: formatDue(task.due_on)
+#: src/screens/project/task-details-drawer.tsx
+msgid "Due {0}"
+msgstr "Due {0}"
 
 #: ../../packages/ui/src/components/team.tsx
 msgid "Due {due}"
@@ -7561,7 +7597,6 @@ msgstr "Estimate"
 #: src/screens/home/home-screen.tsx
 #: src/screens/project/task-details-drawer.tsx
 #: src/screens/project/task-row-menu.tsx
-#: src/screens/team/team-task-menu.tsx
 #: src/viewer/live-top-bar.tsx
 msgid "Evaluation"
 msgstr "Evaluation"
@@ -7754,6 +7789,10 @@ msgstr "Every slide across projects"
 #: src/screens/project/slides-empty.tsx
 msgid "Every slide has results"
 msgstr "Every slide has results"
+
+#: src/screens/project/task-details-drawer.tsx
+msgid "Every slide is reviewed and ready to sign off"
+msgstr "Every slide is reviewed and ready to sign off"
 
 #: src/screens/new-task/task-edit-type.tsx
 msgid "Every slide needs an AI result set or drawn source first."
@@ -9942,15 +9981,6 @@ msgstr "Last arrivals"
 msgid "Last call {0}"
 msgstr "Last call {0}"
 
-#: src/screens/project/task-details-drawer.tsx
-msgid "Last change"
-msgstr "Last change"
-
-#. placeholder {0}: ago(last)
-#: src/screens/project/task-details-drawer.tsx
-msgid "Last decision {0}"
-msgstr "Last decision {0}"
-
 #: src/study/participant-screen.tsx
 msgid "Last questions"
 msgstr "Last questions"
@@ -10920,7 +10950,6 @@ msgstr "MONAI server"
 #: src/screens/project/slide-row-menu.tsx
 #: src/screens/project/task-page-menu.tsx
 #: src/screens/project/task-row-menu.tsx
-#: src/screens/team/team-task-menu.tsx
 msgid "More"
 msgstr "More"
 
@@ -10930,7 +10959,6 @@ msgid "More actions for {0}"
 msgstr "More actions for {0}"
 
 #: src/screens/project/task-row-menu.tsx
-#: src/screens/team/team-task-menu.tsx
 msgid "More actions for {code}"
 msgstr "More actions for {code}"
 
@@ -11510,10 +11538,6 @@ msgstr "no connection"
 msgid "No decisions were given yet, so nothing but the task itself goes away."
 msgstr "No decisions were given yet, so nothing but the task itself goes away."
 
-#: src/screens/project/task-details-drawer.tsx
-msgid "No decisions yet"
-msgstr "No decisions yet"
-
 #: src/screens/shared-report/shared-report-screen.tsx
 msgid "No decisions yet."
 msgstr "No decisions yet."
@@ -12054,6 +12078,10 @@ msgstr "Not set"
 msgid "Not signed yet."
 msgstr "Not signed yet."
 
+#: src/screens/project/task-details-drawer.tsx
+msgid "not started"
+msgstr "not started"
+
 #: ../../packages/ui/src/components/team.tsx
 #: src/screens/upload/server-check.tsx
 msgid "Not started"
@@ -12364,13 +12392,12 @@ msgid "nuclei · 0.25 µm"
 msgstr "nuclei · 0.25 µm"
 
 #: ../../packages/ui/src/components/team.tsx
-#: src/screens/project/tasks-tab.tsx
-#: src/screens/team/team-task-menu.tsx
+#: src/screens/project/task-row-menu.tsx
 msgid "Nudge"
 msgstr "Nudge"
 
+#. placeholder {0}: andJoin(nudgeNames)
 #. placeholder {0}: lockedName.split(" ")[0]
-#. placeholder {0}: people.byId(behind.userId).name
 #: src/screens/disagreements/queue-screen.tsx
 #: src/screens/project/tasks-tab.tsx
 msgid "Nudge {0}"
@@ -12384,6 +12411,7 @@ msgstr "Nudge all behind"
 #. placeholder {0}: nameOf(nudging.userId) ?? "the reviewer"
 #. placeholder {0}: person(modal.userId).name
 #: src/screens/disagreements/queue-screen.tsx
+#: src/screens/project/tasks-tab.tsx
 #: src/screens/team/team-screen.tsx
 msgid "Nudge sent to {0}"
 msgstr "Nudge sent to {0}"
@@ -12853,6 +12881,10 @@ msgstr "Open Settings"
 #: src/screens/review/next-slide-card.tsx
 msgid "Open slide {0}"
 msgstr "Open slide {0}"
+
+#: src/screens/project/task-details-drawer.tsx
+msgid "Open slides"
+msgstr "Open slides"
 
 #: src/study/study-screen.tsx
 msgid "Open start screen"
@@ -13467,6 +13499,11 @@ msgstr "Password for {email}"
 msgid "Password strength"
 msgstr "Password strength"
 
+#. placeholder {0}: andJoin(attention.names)
+#: src/screens/project/task-details-drawer.tsx
+msgid "Past the due date, {0} not finished"
+msgstr "Past the due date, {0} not finished"
+
 #: src/screens/dataset/dataset-screen.tsx
 msgid "Patch exports"
 msgstr "Patch exports"
@@ -14025,6 +14062,7 @@ msgstr "Problems also show in notifications"
 msgid "Profile and signature"
 msgstr "Profile and signature"
 
+#: src/screens/project/task-details-drawer.tsx
 #: src/study/console-participants.tsx
 msgid "Progress"
 msgstr "Progress"
@@ -14037,6 +14075,12 @@ msgstr "Progress on this slide and in the list"
 #: src/viewer/live-progress.tsx
 msgid "Progress on this slide and in the whole task"
 msgstr "Progress on this slide and in the whole task"
+
+#. placeholder {0}: slidesTotal.done
+#. placeholder {1}: slidesTotal.total
+#: src/screens/project/task-details-drawer.tsx
+msgid "Progress, {0} of {1} slides"
+msgstr "Progress, {0} of {1} slides"
 
 #: src/routes/issue-states.tsx
 #: src/screens/admin/api-section.tsx
@@ -14321,7 +14365,7 @@ msgid "Reason"
 msgstr "Reason"
 
 #: ../../packages/ui/src/components/team.tsx
-#: src/screens/team/team-task-menu.tsx
+#: src/screens/project/task-row-menu.tsx
 msgid "Reassign"
 msgstr "Reassign"
 
@@ -14334,7 +14378,6 @@ msgid "Reassign slides"
 msgstr "Reassign slides"
 
 #: src/screens/admin/overview.tsx
-#: src/screens/project/task-details-drawer.tsx
 msgid "Recent activity"
 msgstr "Recent activity"
 
@@ -14802,6 +14845,7 @@ msgid "Resize the side panel"
 msgstr "Resize the side panel"
 
 #: ../../packages/ui/src/components/thread-popover.tsx
+#: src/screens/project/task-details-drawer.tsx
 msgid "Resolve"
 msgstr "Resolve"
 
@@ -15118,7 +15162,6 @@ msgstr "Reviewer, reviews and annotates"
 #: src/screens/evaluation/report-pages.tsx
 #: src/screens/new-task/send-step.tsx
 #: src/screens/new-task/task-edit-screen.tsx
-#: src/screens/project/task-details-drawer.tsx
 #: src/screens/project/tasks-tab.tsx
 msgid "Reviewers"
 msgstr "Reviewers"
@@ -16440,6 +16483,7 @@ msgid "Show next to {0} after adding"
 msgstr "Show next to {0} after adding"
 
 #: src/screens/notifications/notifications-screen.tsx
+#: src/screens/project/task-details-drawer.tsx
 msgid "Show older"
 msgstr "Show older"
 
@@ -16660,6 +16704,7 @@ msgid "Sign in without a password next time"
 msgstr "Sign in without a password next time"
 
 #: ../../packages/ui/src/components/annotate-task.tsx
+#: src/screens/project/task-details-drawer.tsx
 #: src/screens/project/tasks-tab.tsx
 #: src/shell/page-title-names.ts
 msgid "Sign off"
@@ -16779,18 +16824,12 @@ msgstr "Signed in as"
 
 #: ../../packages/ui/src/components/annotate-task.tsx
 #: src/screens/my-work/finished-section.tsx
-#: src/screens/project/task-details-drawer.tsx
 msgid "Signed off"
 msgstr "Signed off"
 
 #: ../../packages/ui/src/components/team.tsx
 msgid "Signed off {signedOn}"
 msgstr "Signed off {signedOn}"
-
-#. placeholder {0}: name(event.user_id)
-#: src/screens/project/task-details-drawer.tsx
-msgid "Signed off by {0}"
-msgstr "Signed off by {0}"
 
 #: ../../packages/ui/src/components/report-editor-pages.tsx
 msgid "Signed off by: ____________  Date: ________"
@@ -17008,9 +17047,7 @@ msgstr "slides"
 #: src/screens/new-task/task-edit-screen.tsx
 #: src/screens/onboarding/invite-screen.tsx
 #: src/screens/project/project-page.tsx
-#: src/screens/project/task-details-drawer.tsx
 #: src/screens/project/task-row-menu.tsx
-#: src/screens/team/team-task-menu.tsx
 #: src/screens/upload/check-step.tsx
 #: src/screens/upload/formats-drawer.tsx
 #: src/screens/upload/live-wizard.tsx
@@ -17211,6 +17248,7 @@ msgid "someone"
 msgstr "someone"
 
 #: src/screens/my-work/to-review-tab.tsx
+#: src/screens/project/task-details-drawer.tsx
 msgid "Someone"
 msgstr "Someone"
 
@@ -17980,10 +18018,6 @@ msgstr "Task name"
 #: src/screens/project/tasks-tab.tsx
 msgid "Task number"
 msgstr "Task number"
-
-#: src/screens/project/task-details-drawer.tsx
-msgid "Task pages"
-msgstr "Task pages"
 
 #: ../../packages/ui/src/components/report-editor.tsx
 msgid "Task presets"
@@ -19114,6 +19148,7 @@ msgid "The style cannot change once a decision exists."
 msgstr "The style cannot change once a decision exists."
 
 #: src/screens/new-task/task-edit-screen.tsx
+#: src/screens/project/task-details-drawer.tsx
 #: src/screens/review/guided-review.tsx
 #: src/screens/viewer/use-viewer-panels.tsx
 msgid "the task"
@@ -19149,10 +19184,6 @@ msgstr "The task type is changing, so these rules reset when you save."
 #: src/screens/new-task/task-edit-rules.tsx
 msgid "The task type is changing, so this setting resets when you save."
 msgstr "The task type is changing, so this setting resets when you save."
-
-#: src/screens/project/task-details-drawer.tsx
-msgid "The task was edited"
-msgstr "The task was edited"
 
 #: src/screens/review/review-order-state.tsx
 msgid "The task was made {minutes} minutes ago."
@@ -19898,6 +19929,7 @@ msgid "To this slide"
 msgstr "To this slide"
 
 #: src/screens/admin/api-section.tsx
+#: src/screens/project/task-details-drawer.tsx
 msgid "Today"
 msgstr "Today"
 
@@ -21476,6 +21508,10 @@ msgstr "yes or no"
 #: src/screens/admin/decision-preset.tsx
 msgid "Yes or no"
 msgstr "Yes or no"
+
+#: src/screens/project/task-details-drawer.tsx
+msgid "Yesterday"
+msgstr "Yesterday"
 
 #: src/screens/review/missed-draw.tsx
 msgid "You added {codes}"

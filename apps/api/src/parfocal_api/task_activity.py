@@ -2,9 +2,9 @@ import json
 import uuid
 from datetime import datetime
 from enum import StrEnum
-from typing import Any, cast
+from typing import Annotated, Any, cast
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Query
 from pydantic import BaseModel
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncConnection
@@ -17,16 +17,18 @@ from parfocal_api.review_tasks import readable_task
 from parfocal_api.tables import (
     TaskKind,
     audit_events,
+    audit_people,
     review_assignments,
     review_decisions,
     task_nudges,
     thread_messages,
     threads,
+    users,
 )
 from parfocal_api.task_last_change import EDIT_ACTIONS, last_changes
 
-SHOWN_EVENTS = 20
-SHOWN_SUBMISSIONS = 10
+PAGE_LINES = 10
+MAX_PAGE_LINES = 50
 
 
 class ActivityKind(StrEnum):
@@ -45,6 +47,7 @@ class ActivityEvent(BaseModel):
     at: datetime
     user_id: uuid.UUID | None
     detail: str | None = None
+    slide_id: uuid.UUID | None = None
 
 
 class ReviewerActivity(BaseModel):
@@ -62,6 +65,7 @@ class TaskActivity(BaseModel):
     open_disagreements: int
     reviewers: list[ReviewerActivity]
     events: list[ActivityEvent]
+    next_before: datetime | None
 
 
 router = APIRouter(prefix="/api/review-tasks/{task_id}", tags=["review-tasks"])
@@ -74,56 +78,81 @@ def edit_detail(details: str) -> str | None:
     return None
 
 
-async def events_of(connection: AsyncConnection, row: Any) -> list[ActivityEvent]:
-    events = [
-        ActivityEvent(kind=ActivityKind.CREATED, at=row.created_at, user_id=row.created_by_user_id)
-    ]
+async def events_of(
+    connection: AsyncConnection, row: Any, before: datetime | None
+) -> list[ActivityEvent]:
+    def older(column: Any) -> list[Any]:
+        return [] if before is None else [column < before]
+
+    events: list[ActivityEvent] = []
+    if before is None or row.created_at < before:
+        events.append(
+            ActivityEvent(
+                kind=ActivityKind.CREATED, at=row.created_at, user_id=row.created_by_user_id
+            )
+        )
+    assigned_at = func.min(review_assignments.c.assigned_at)
     for user_id, moment in await connection.execute(
-        select(review_assignments.c.user_id, func.min(review_assignments.c.assigned_at))
+        select(review_assignments.c.user_id, assigned_at)
         .where(review_assignments.c.task_id == row.id)
         .group_by(review_assignments.c.user_id)
+        .having(*older(assigned_at))
     ):
         events.append(ActivityEvent(kind=ActivityKind.ASSIGNED, at=moment, user_id=user_id))
     for user_id, moment in await connection.execute(
-        select(review_assignments.c.user_id, review_assignments.c.submitted_at)
-        .where(
-            review_assignments.c.task_id == row.id, review_assignments.c.submitted_at.is_not(None)
+        select(review_assignments.c.user_id, review_assignments.c.submitted_at).where(
+            review_assignments.c.task_id == row.id,
+            review_assignments.c.submitted_at.is_not(None),
+            *older(review_assignments.c.submitted_at),
         )
-        .order_by(review_assignments.c.submitted_at.desc())
-        .limit(SHOWN_SUBMISSIONS)
     ):
         events.append(ActivityEvent(kind=ActivityKind.SUBMITTED, at=moment, user_id=user_id))
     for user_id, moment in await connection.execute(
-        select(task_nudges.c.user_id, task_nudges.c.sent_at)
-        .where(task_nudges.c.task_id == row.id)
-        .order_by(task_nudges.c.sent_at.desc())
-        .limit(SHOWN_SUBMISSIONS)
+        select(review_decisions.c.user_id, review_decisions.c.updated_at).where(
+            review_decisions.c.task_id == row.id, *older(review_decisions.c.updated_at)
+        )
+    ):
+        events.append(ActivityEvent(kind=ActivityKind.DECIDED, at=moment, user_id=user_id))
+    for user_id, moment in await connection.execute(
+        select(task_nudges.c.user_id, task_nudges.c.sent_at).where(
+            task_nudges.c.task_id == row.id, *older(task_nudges.c.sent_at)
+        )
     ):
         events.append(ActivityEvent(kind=ActivityKind.NUDGED, at=moment, user_id=user_id))
-    for user_id, moment in await connection.execute(
-        select(thread_messages.c.user_id, thread_messages.c.created_at)
+    for user_id, moment, slide_id in await connection.execute(
+        select(thread_messages.c.user_id, thread_messages.c.created_at, threads.c.slide_id)
         .join(threads, threads.c.id == thread_messages.c.thread_id)
-        .where(threads.c.task_id == row.id)
-        .order_by(thread_messages.c.created_at.desc())
-        .limit(SHOWN_SUBMISSIONS)
+        .where(threads.c.task_id == row.id, *older(thread_messages.c.created_at))
     ):
-        events.append(ActivityEvent(kind=ActivityKind.COMMENTED, at=moment, user_id=user_id))
-    for moment, details in await connection.execute(
-        select(audit_events.c.occurred_at, audit_events.c.details)
+        events.append(
+            ActivityEvent(
+                kind=ActivityKind.COMMENTED, at=moment, user_id=user_id, slide_id=slide_id
+            )
+        )
+    for moment, actor_id, details in await connection.execute(
+        select(
+            audit_events.c.occurred_at,
+            users.c.id,
+            audit_events.c.details,
+        )
+        .outerjoin(audit_people, audit_people.c.id == audit_events.c.actor_id)
+        .outerjoin(users, users.c.subject == audit_people.c.subject)
         .where(
             audit_events.c.target_type == AuditTarget.REVIEW_TASK,
             audit_events.c.target_id == row.id,
             audit_events.c.action.in_(EDIT_ACTIONS),
+            *older(audit_events.c.occurred_at),
         )
-        .order_by(audit_events.c.occurred_at.desc())
-        .limit(SHOWN_SUBMISSIONS)
     ):
         events.append(
             ActivityEvent(
-                kind=ActivityKind.EDITED, at=moment, user_id=None, detail=edit_detail(details)
+                kind=ActivityKind.EDITED,
+                at=moment,
+                user_id=actor_id,
+                detail=edit_detail(details),
             )
         )
-    if row.signed_off_at is not None:
+    if row.signed_off_at is not None and (before is None or row.signed_off_at < before):
         events.append(
             ActivityEvent(
                 kind=ActivityKind.SIGNED_OFF,
@@ -134,14 +163,30 @@ async def events_of(connection: AsyncConnection, row: Any) -> list[ActivityEvent
     return events
 
 
+def page_of(events: list[ActivityEvent], limit: int) -> tuple[list[ActivityEvent], datetime | None]:
+    events.sort(key=lambda event: event.at, reverse=True)
+    if len(events) <= limit:
+        return events, None
+    cut = limit
+    while cut < len(events) and events[cut].at == events[cut - 1].at:
+        cut += 1
+    if cut >= len(events):
+        return events, None
+    return events[:cut], events[cut - 1].at
+
+
 @router.get("/activity", operation_id="getReviewTaskActivity", **require(Permission.SEE_SLIDES))
 async def get_review_task_activity(
-    task_id: uuid.UUID, principal: CurrentPrincipal, connection: TenantConnection
+    task_id: uuid.UUID,
+    principal: CurrentPrincipal,
+    connection: TenantConnection,
+    before: datetime | None = None,
+    limit: Annotated[int, Query(ge=1, le=MAX_PAGE_LINES)] = PAGE_LINES,
 ) -> TaskActivity:
     row, whole = await readable_task(connection, principal, task_id)
     if not whole:
         raise QueueHiddenError
-    events = await events_of(connection, row)
+    events = await events_of(connection, row, before)
     reviewers = [
         ReviewerActivity(user_id=user_id, last_decision_at=moment)
         for user_id, moment in await connection.execute(
@@ -161,12 +206,7 @@ async def get_review_task_activity(
             .order_by(review_assignments.c.user_id)
         )
     ]
-    events += [
-        ActivityEvent(kind=ActivityKind.DECIDED, at=item.last_decision_at, user_id=item.user_id)
-        for item in reviewers
-        if item.last_decision_at is not None
-    ]
-    events.sort(key=lambda event: event.at, reverse=True)
+    shown, next_before = page_of(events, limit)
     last = (await last_changes(connection, [task_id])).get(task_id, row.created_at)
     disagreements = (
         open_count(await queue_of(connection, task_id)) if row.kind == TaskKind.REVIEW else 0
@@ -180,5 +220,6 @@ async def get_review_task_activity(
         signed_off_by_user_id=row.signed_off_by_user_id,
         open_disagreements=disagreements,
         reviewers=reviewers,
-        events=events[:SHOWN_EVENTS],
+        events=shown,
+        next_before=next_before,
     )
