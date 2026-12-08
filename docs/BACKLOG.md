@@ -5258,15 +5258,15 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Owner 2026-12-08 said yes to both parts (docs/decisions-answered.md, one edit place and changing the task type). Fold everything the Task settings drawer changes (scope, Counts as, Outline overlap, Blind first, blinding, display locks, due date and reminders) into the Edit task screen of PILOT-033 as more steps, make every step a tab the researcher can jump to, put Save changes on every tab, lock a field inline with a plain reason once work or sign-off locks it, and remove the Task settings drawer and its menu entries. The Details drawer of PILOT-030 stays read only with one Edit task button for managers. Add a task type switch between Review AI results and Annotate, including annotate presets and decision styles: the API refuses it once any decision, drawn shape, opinion answer, slide submission or sign-off exists, refuses Review until every slide has an AI result set or drawn source, and the screen warns before saving that type-specific rules reset. Audit the switch.
   Done when an API test covers the switch and each refusal, a Playwright spec on the fake API changes a setting from each former drawer section and switches the type on an untouched task, the settings drawer is gone, and the deployed screen works for a researcher.
   Depends on PILOT-033. Size: M.
-- [ ] PILOT-037 · Layers rows keep names aligned whether a row shows an outline or a dot
+- [x] PILOT-037 · Layers rows keep names aligned whether a row shows an outline or a dot
   Found 2026-12-08 checking Gemini 4 Carbon's review of PILOT-029 (outline shapes in the Layers panel): apps/web/src/annotations/layers-tree.tsx draws a closed shape's outline at size-5 and a point, ruler or text row's dot at size-2.5, so names and IDs shift sideways between rows. Give the mark one fixed 20px column and centre the dot in it.
   Done when a unit or Playwright check sees the same name offset on an outline row and a dot row.
   Depends on PILOT-029. Size: XS.
-- [ ] PILOT-038 · About this task opens again when the description changes
+- [x] PILOT-038 · About this task opens again when the description changes
   Found 2026-12-08 checking Gemini 4 Carbon's review of PILOT-031 (a task description the reviewer reads): apps/web/src/screens/review/about-task.tsx remembers a task as seen by its ID alone in parfocal.task-about-seen, so after a researcher edits the description the reviewer never sees it open again. Remember the task ID with the description text, or a hash of it, so a changed description opens once more.
   Done when a test edits a description and sees About this task open again for a reviewer who had closed it.
   Depends on PILOT-031. Size: XS.
-- [ ] PILOT-039 · Nudge sends a real reminder and project and team rows share one task menu
+- [x] PILOT-039 · Nudge sends a real reminder and project and team rows share one task menu
   Found 2026-12-08 checking Gemini 4 Carbon's review of PILOT-027 (the three dots task menu): Nudge in apps/web/src/screens/project/task-row-menu.tsx navigates to /team with the prototype scene=nudge instead of sending anything, and the Team page uses its own team-task-menu.tsx without Details, Edit task or Delete. Make Nudge send the reminder the Team page sends (with a confirm toast), and use one task menu on both pages.
   Done when a Playwright spec on the fake API nudges from a project row and sees the reminder recorded, and the Team page row menu shows Details, Edit task and Delete for a manager.
   Depends on PILOT-027. Size: S.
@@ -5278,11 +5278,11 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Owner 2026-12-08 on v0.116.0, with a screenshot of the Edit task Slides step (seven slides with thumbnails and remove buttons, Add slides below): add rearranging of the slides there, and the New task wizard needs the same for the slides that go into the task. review_task_slides already has a position column, so expose it: the wizard sends the chosen order, Edit task reorders with an audited API change, and the order reviewers walk follows position. Reordering is allowed after work starts, since it changes no decision. Keyboard reordering must work as well as the pointer, in the layout the owner picks.
   Done when an API test covers the reorder and its audit, a Playwright spec on the fake API reorders slides in the wizard and in Edit task and sees the new order in the reviewer's slide list, and the deployed screens work.
   Depends on PILOT-036. Size: S.
-- [ ] PILOT-042 · Edit task is one settings page, not a stepper
+- [x] PILOT-042 · Edit task is one settings page, not a stepper
   Owner 2026-12-08 on v0.116.0: edit task shouldn't be a stepper form, maybe it doesn't make sense. Editing jumps to one setting and saves, so the stepper, Back and step numbers of PILOT-036 (one Edit task screen) only add clicks. Rebuild Edit task as one page of sections (Details, Slides, Reviewers, Rules, Task type) in the layout the owner picks, with one save for the whole page that names what changed, inline locks with their reasons kept, and the slide ordering of PILOT-041 inside the Slides section. The New task wizard keeps its stepper.
   Done when Edit task has no stepper, a Playwright spec on the fake API changes a field in each section and saves once, and the deployed screen works.
   Depends on PILOT-036. Size: S.
-- [ ] PILOT-043 · The task Details drawer leads with what needs attention
+- [x] PILOT-043 · The task Details drawer leads with what needs attention
   Owner 2026-12-08 on v0.116.0, with a screenshot of the RT-1 Details drawer (status chip and Changed 17:40, a Dates table with Created, Last change and Due, two reviewer rows with bars and 2 of 6 in mono, eight Recent activity lines all at 17:40, links Slides, Evaluation and Disagreements, 1 open, and a blue Edit task button): this looks disgusting and doesn't make UI or UX sense, make it good, using the frontend-design skill. Faults: the change time shows three times, the open disagreement hides in a small link at the bottom while Edit task is the loudest button, eight identical activity lines carry no information, the reviewer counts are mono and float away from the names, and the links have no hierarchy. Redesign it in the layout the owner picks from the options shown in chat, in packages/ui and apps/web, keeping the drawer read only with Edit task.
   Done when the drawer follows the chosen layout, a Playwright spec on the fake API sees the attention line, grouped activity and the actions, and the deployed drawer matches.
   Depends on PILOT-030. Size: S.
@@ -5298,6 +5298,18 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Owner 2026-12-08: maybe we should also add moving slides between projects. Add Move to project for one slide or a selection, picking any project of the same workspace the person manages. A slide moves with its AI results, drawn objects and comments. Refuse with a plain reason for a slide in a task of the old project with decisions, and remove it from tasks without work, saying so in the confirm. The moved slides land outside folders in the target project. Audit the move in both projects.
   Done when an API test covers the move, the refusal and that results and objects follow, and a Playwright spec on the fake API moves a selection and sees it in the other project.
   Depends on PILOT-044. Size: S.
+- [ ] PILOT-047 · Task edits record only the fields that changed
+  Found 2026-12-08 in the v0.117.0 walk (docs/results/2026-12-08-v0-117-walk.md): saving Edit task after changing only the name writes "description, due_on, name" to the activity, because every save sends every field. Send only changed fields from the one-page Edit task of PILOT-042, and make the API compare against stored values so an unchanged field never counts as an edit.
+  Done when an API test saves an unchanged due date and sees no due date edit, and a Playwright spec renames a task and sees only the name in the Details drawer activity.
+  Depends on PILOT-042. Size: XS.
+- [ ] PILOT-048 · The disagree card keeps the AI claim and does not repeat reasons
+  Found 2026-12-08 in the v0.117.0 walk, confirming Gemini 4 Carbon's review of PILOT-025 (the five-part review card): once Disagree is chosen the AI claim line leaves the card, so the reviewer picks reasons without seeing what they disagree with, and saved reasons with a note appear twice in the Comments tab. Keep the claim and confidence visible in the disagree state and show the reasons once.
+  Done when a Playwright spec on the fake API opens Disagree, sees the claim and confidence, saves two reasons and a note, and sees each reason once in the Comments tab.
+  Depends on PILOT-025. Size: XS.
+- [ ] PILOT-049 · Reviewers see only what they may do in the task menu and Details drawer
+  Found 2026-12-08 in the v0.117.0 walk: as an assigned reviewer the Details drawer's activity is empty with no message, because GET /api/review-tasks/{id}/activity answers 403, the reviewer's task row menu offers Nudge, Edit task and Delete task, and /api/projects/ID/overview answers 404. Give a reviewer their own activity (their own work and comments, keeping blinding) or say plainly that activity is for managers, hide the manager items in the shared menu of PILOT-039 from people who cannot do them, and stop the reviewer's overview request or handle it.
+  Done when a Playwright spec on the fake API as a reviewer sees no manager items, the drawer shows the reviewer's activity or the plain line, and the console has no 403 or 404.
+  Depends on PILOT-043. Size: S.
 - [ ] PILOT-032 · The owner goes over the deployed app as each role
   Owner 2026-12-08: a task for the owner to go over app.parfocal.eu from the different roles: researcher, reviewer, adjudicator, annotator, viewer, workspace admin and study participant. Use the role accounts of TEST-059 (every role has a seeded sign-in test account) and the numbered walkthrough of PILOT-011 (a walkthrough page of the whole deployed app, per role) as the route. Collect findings first and fix later, each finding becoming its own PILOT task as the owner asked on 2026-12-07.
   Done when the owner has walked every role and each finding is written down as a task.
