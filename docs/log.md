@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-08
 
+- PILOT-047 Owner 2026-12-08: build PILOT-047, PILOT-048 and PILOT-049. One agent, one commit each, alongside PILOT-046.
 - PILOT-010 v0.117.0 deployed walk (docs/results/2026-12-08-v0-117-walk.md): PILOT-037, PILOT-038, PILOT-039, PILOT-042 and PILOT-043 pass. New tasks from it: PILOT-047 edits record unchanged fields, PILOT-048 disagree card hides the AI claim and repeats reasons (Carbon confirmed), PILOT-049 reviewers get a silent 403 activity, manager items in the menu and a 404 overview. Walk left a nudge to Annotator on RT-10.
 - PILOT-045 Every slide row has the edit dialog wherever it sits, folder editor rows have a delete button. slide-edit-in-folder.spec.ts renames in a folder and sees it in a task.
 - PILOT-044 Soft delete with previewSlideDeletion, deleteSlides, restoreSlides and listDeletedSlides on slides.deleted_at, owner only, audited, 30-day restore, Undo toast and a Deleted slides list. Refusals for decisions, signed-off tasks and tasks left empty, slides in untouched tasks leave them automatically. test_slide_deletion.py and slide-delete.spec.ts pass. Lead reworded the decisions refusal, since removeTaskSlide also refuses slides with decisions, to say delete the task first if the slide must go. Undo does not put the slide back into tasks it left. slides-tab-selection.spec.ts has an axe contrast failure on viewer avatar chips, not checked whether it predates this.
