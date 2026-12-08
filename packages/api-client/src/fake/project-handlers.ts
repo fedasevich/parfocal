@@ -38,6 +38,8 @@ import {
   editedSlideStain,
   folderStartsCollapsed,
   isFolderDeleted,
+  isSlideDeleted,
+  liveSlides,
   orderProjectFolders,
 } from "./folder-handlers.ts";
 import { hidesRt17Sets, rt17SetId } from "./review-decisions.ts";
@@ -130,7 +132,9 @@ export const toProjectOverview = (idOrCode: string): ProjectOverview => {
   return {
     project_id: project.id,
     folders: project.counts.folders,
-    slides: project.counts.slides,
+    slides:
+      project.counts.slides -
+      slides.filter((slide) => isSlideDeleted(slide.id) && slide.project === project.code).length,
     result_sets: project.counts.resultSets,
     objects: seed.objects ?? project.counts.slides * objectsPerSlide,
     reviewed_percent: project.counts.reviewedPercent,
@@ -145,15 +149,24 @@ export const toProjectOverview = (idOrCode: string): ProjectOverview => {
           id: item.id,
           name: item.label,
           slide_count: Math.max(
-            caseSlideCounts[item.label] ?? 0,
-            slides.filter(
-              (slide) => slide.project === project.code && slide.folderName === item.label,
-            ).length,
+            0,
+            Math.max(
+              caseSlideCounts[item.label] ?? 0,
+              slides.filter(
+                (slide) => slide.project === project.code && slide.folderName === item.label,
+              ).length,
+            ) -
+              slides.filter(
+                (slide) =>
+                  isSlideDeleted(slide.id) &&
+                  slide.project === project.code &&
+                  slide.folderName === item.label,
+              ).length,
           ),
           starts_collapsed: folderStartsCollapsed(item.id),
         })),
     ),
-    slide_files: slides
+    slide_files: liveSlides()
       .filter((slide) => slide.project === project.code)
       .map((slide) => ({
         slide_id: slide.id,
@@ -485,7 +498,7 @@ export const toOpinionForm = (idOrCode: string): OpinionForm => {
 
 export const projectSlideRows = (idOrCode: string) => {
   const project = projectOf(idOrCode);
-  return slides
+  return liveSlides()
     .filter((slide) => slide.project === project.code)
     .map((slide) => toSlideRow(slide.id));
 };

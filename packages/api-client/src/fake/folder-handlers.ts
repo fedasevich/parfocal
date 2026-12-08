@@ -23,6 +23,7 @@ const folderOrders = new Map<string, string[]>();
 const movedFrom = new Map<string, string | null>();
 const renamedFrom = new Map<string, string>();
 const deletedFolders = new Set<string>();
+const deletedSlides = new Map<string, string>();
 const folderCountsBefore = new Map<string, number>();
 
 const layoutStorageKey = "parfocal.fake.folder-layout";
@@ -95,6 +96,7 @@ export const resetSlideEdits = () => {
   }
   movedFrom.clear();
   deletedFolders.clear();
+  deletedSlides.clear();
   for (const [code, count] of folderCountsBefore) {
     const project = projects.find((item) => item.code === code);
     if (project !== undefined) project.counts.folders = count;
@@ -107,6 +109,21 @@ export const resetSlideEdits = () => {
     return;
   }
 };
+
+export const isSlideDeleted = (slideId: string): boolean => deletedSlides.has(slideId);
+
+export const deletedSlideEntries = (): [string, string][] => [...deletedSlides];
+
+export const markSlideDeleted = (slideId: string): void => {
+  deletedSlides.set(slideId, new Date().toISOString());
+};
+
+export const unmarkSlideDeleted = (slideId: string): void => {
+  deletedSlides.delete(slideId);
+};
+
+export const liveSlides = (): ScenarioSlide[] =>
+  slides.filter((slide) => !isSlideDeleted(slide.id));
 
 export const isFolderDeleted = (folderId: string): boolean => deletedFolders.has(folderId);
 
@@ -162,7 +179,7 @@ const slidesOfFolder = (folderId: string): ScenarioSlide[] => {
   const overlay = folderOverlayOf(folderId);
   const borrowed =
     overlay !== undefined && found.project === groupedProject && overlay.label !== found.label;
-  const inFolder = slides.filter((slide) =>
+  const inFolder = liveSlides().filter((slide) =>
     borrowed
       ? slide.folderName === overlay.label && slide.project === "P07"
       : slide.folderName === found.label && slide.project === found.project,

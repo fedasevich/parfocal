@@ -43,7 +43,7 @@ import {
 import { countsAsChangesFor, decisionSettingsFor } from "./decision-settings.ts";
 import { withoutDeleted } from "./deleted-result-sets.ts";
 import { taskDisplayFor } from "./display-settings.ts";
-import { editedSlideLabel, isFolderDeleted } from "./folder-handlers.ts";
+import { editedSlideLabel, isFolderDeleted, isSlideDeleted } from "./folder-handlers.ts";
 import { drawnPage } from "./page-flags.ts";
 import { queueTaskView } from "./queue-scene.ts";
 import {
@@ -702,7 +702,7 @@ export function workHandlers(): RequestHandler[] {
       const resultSet = params.get("result_set");
       const reviewer = params.get("reviewer_id");
       const storage = params.get("storage");
-      const scenarioRows = myWorkSlideIds.map(toSlideRow);
+      const scenarioRows = myWorkSlideIds.filter((id) => !isSlideDeleted(id)).map(toSlideRow);
       const rows = withParticipantSlides(
         [...scenarioRows, ...bulkSlideRows(scenarioRows, bulkSlideCount)],
         toSlideRow,

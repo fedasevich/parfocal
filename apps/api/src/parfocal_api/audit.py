@@ -103,6 +103,8 @@ class AuditAction(StrEnum):
     SLIDE_COPIED_IN = "slide.copied-in"
     SLIDE_COPIED = "slide.copied"
     SLIDE_DETAILS_CHANGED = "slide.details-changed"
+    SLIDE_DELETED = "slide.deleted"
+    SLIDE_RESTORED = "slide.restored"
     FOLDER_SLIDES_REORDERED = "folder.slides-reordered"
     FOLDER_SLIDE_MOVED = "folder.slide-moved"
     TASK_CREATED = "task.created"

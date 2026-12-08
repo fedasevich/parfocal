@@ -106,6 +106,7 @@ from parfocal_api import (
     slide_areas,
     slide_copies,
     slide_coverage,
+    slide_deletion,
     slide_details,
     slide_embeddings,
     slide_moves,
@@ -287,6 +288,7 @@ def create_app(
     app.include_router(taxonomy.templates_router)
     app.include_router(folders.router)
     app.include_router(slide_details.router)
+    app.include_router(slide_deletion.router)
     app.include_router(slide_moves.router)
     app.include_router(slide_copies.router)
     app.include_router(annotations.router)
