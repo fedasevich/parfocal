@@ -14,16 +14,24 @@ export function SlideRowMenu({
   filed,
   onEdit,
   onMove,
+  onMoveToProject,
   onDelete,
 }: {
   slideTitle: string;
   filed: boolean;
   onEdit: (() => void) | undefined;
   onMove: (() => void) | undefined;
+  onMoveToProject: (() => void) | undefined;
   onDelete: (() => void) | undefined;
 }) {
   const { t } = useLingui();
-  if (onEdit === undefined && onMove === undefined && onDelete === undefined) return null;
+  if (
+    onEdit === undefined &&
+    onMove === undefined &&
+    onMoveToProject === undefined &&
+    onDelete === undefined
+  )
+    return null;
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -62,6 +70,17 @@ export function SlideRowMenu({
           >
             <Icon name="folder" />
             {moveTitle(filed)}
+          </DropdownMenuItem>
+        ) : null}
+        {onMoveToProject ? (
+          <DropdownMenuItem
+            onClick={(event) => {
+              event.stopPropagation();
+              onMoveToProject();
+            }}
+          >
+            <Icon name="folder" />
+            {t`Move to project`}
           </DropdownMenuItem>
         ) : null}
         {onDelete ? (

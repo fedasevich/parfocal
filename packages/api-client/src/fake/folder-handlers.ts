@@ -21,6 +21,7 @@ type SlideEdit = Partial<Pick<SlideDetail, "label" | "stain">>;
 const slideEdits = new Map<string, SlideEdit>();
 const folderOrders = new Map<string, string[]>();
 const movedFrom = new Map<string, string | null>();
+const movedFromProject = new Map<string, ScenarioSlide["project"]>();
 const renamedFrom = new Map<string, string>();
 const deletedFolders = new Set<string>();
 const deletedSlides = new Map<string, string>();
@@ -95,6 +96,11 @@ export const resetSlideEdits = () => {
     if (slide !== undefined) slide.folderName = label;
   }
   movedFrom.clear();
+  for (const [id, code] of movedFromProject) {
+    const slide = slides.find((item) => item.id === id);
+    if (slide !== undefined) slide.project = code;
+  }
+  movedFromProject.clear();
   deletedFolders.clear();
   deletedSlides.clear();
   for (const [code, count] of folderCountsBefore) {
@@ -120,6 +126,13 @@ export const markSlideDeleted = (slideId: string): void => {
 
 export const unmarkSlideDeleted = (slideId: string): void => {
   deletedSlides.delete(slideId);
+};
+
+export const moveSlideToProject = (slide: ScenarioSlide, code: ScenarioSlide["project"]): void => {
+  if (!movedFrom.has(slide.id)) movedFrom.set(slide.id, slide.folderName);
+  if (!movedFromProject.has(slide.id)) movedFromProject.set(slide.id, slide.project);
+  slide.project = code;
+  slide.folderName = null;
 };
 
 export const liveSlides = (): ScenarioSlide[] =>

@@ -219,10 +219,12 @@ import type {
   SlideEstimate,
   SlideFigure,
   SlideMoved,
+  SlideMovePreview,
   SlidePage,
   SlideResultStats,
   SlideScope,
   SlidesDeleted,
+  SlidesMoved,
   SlidesRestored,
   SlideTable,
   SlideThread,
@@ -4209,6 +4211,43 @@ export const getListDeletedSlidesResponseMock = (): DeletedSlide[] =>
     ]),
     deleted_at: faker.date.past().toISOString().slice(0, 19) + "Z",
   }));
+
+export const getPreviewSlideMoveResponseMock = (
+  overrideResponse: Partial<Extract<SlideMovePreview, object>> = {},
+): SlideMovePreview => ({
+  slides: faker.number.int(),
+  tasks: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+    id: faker.string.uuid(),
+    code: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  })),
+  result_sets: faker.number.int(),
+  drawn_objects: faker.number.int(),
+  comments: faker.number.int(),
+  classes_without_match: Array.from(
+    { length: faker.number.int({ min: 1, max: 10 }) },
+    (_, i) => i + 1,
+  ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
+  ...overrideResponse,
+});
+
+export const getMoveSlidesResponseMock = (
+  overrideResponse: Partial<Extract<SlidesMoved, object>> = {},
+): SlidesMoved => ({
+  slide_ids: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => faker.string.uuid(),
+  ),
+  target_project_id: faker.string.uuid(),
+  removed_from_tasks: Array.from(
+    { length: faker.number.int({ min: 1, max: 10 }) },
+    (_, i) => i + 1,
+  ).map(() => ({
+    id: faker.string.uuid(),
+    code: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  })),
+  ...overrideResponse,
+});
 
 export const getMoveSlideResponseMock = (
   overrideResponse: Partial<Extract<SlideMoved, object>> = {},
@@ -21831,6 +21870,54 @@ export const getListDeletedSlidesMockHandler = (
   );
 };
 
+export const getPreviewSlideMoveMockHandler = (
+  overrideResponse?:
+    | SlideMovePreview
+    | ((
+        info: Parameters<Parameters<typeof http.post>[1]>[0],
+      ) => Promise<SlideMovePreview> | SlideMovePreview),
+  options?: RequestHandlerOptions,
+) => {
+  return http.post(
+    "*/api/projects/:projectId/slides/move-check",
+    async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getPreviewSlideMoveResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getMoveSlidesMockHandler = (
+  overrideResponse?:
+    | SlidesMoved
+    | ((
+        info: Parameters<Parameters<typeof http.post>[1]>[0],
+      ) => Promise<SlidesMoved> | SlidesMoved),
+  options?: RequestHandlerOptions,
+) => {
+  return http.post(
+    "*/api/projects/:projectId/slides/move",
+    async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getMoveSlidesResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
 export const getMoveSlideMockHandler = (
   overrideResponse?:
     | SlideMoved
@@ -29927,6 +30014,8 @@ export const getParfocalAPIMock = () => [
   getDeleteSlidesMockHandler(),
   getRestoreSlidesMockHandler(),
   getListDeletedSlidesMockHandler(),
+  getPreviewSlideMoveMockHandler(),
+  getMoveSlidesMockHandler(),
   getMoveSlideMockHandler(),
   getCopySlidesMockHandler(),
   getListAnnotationsMockHandler(),

@@ -41,7 +41,7 @@ import { FilterChip } from "@parfocal/ui/components/tag";
 import { cn } from "@parfocal/ui/lib/utils";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { type ComponentProps, Fragment, type ReactNode, useEffect, useRef, useState } from "react";
+import { Fragment, type ReactNode, useRef, useState } from "react";
 import { useFormat } from "../../format.ts";
 import { SlideViewers, useProjectViewers } from "../../presence/viewing-now.tsx";
 import { ResultSetDownloadMenu } from "../../results/result-set-download.tsx";
@@ -55,6 +55,7 @@ import { compareTarget, folderSlidesOf } from "./compare-setup.ts";
 import { CompareSetupDialog } from "./compare-setup-dialog.tsx";
 import { DeletedSlidesButton, DeletedSlidesDialog } from "./deleted-slides-dialog.tsx";
 import { FolderDeleteDialog } from "./folder-delete-dialog.tsx";
+import { FolderDropRow } from "./folder-drop-row.tsx";
 import { moveFolderTo, stepFolderOrder } from "./folder-order-model.ts";
 import { FolderRenameDialog } from "./folder-rename-dialog.tsx";
 import { FolderRowMenu } from "./folder-row-menu.tsx";
@@ -64,7 +65,7 @@ import { usePeople } from "./people.ts";
 import { ResultSetDeleteDialog } from "./result-set-delete-dialog.tsx";
 import { summaryOf } from "./result-set-summary.ts";
 import { SlideDeleteDialog } from "./slide-delete-dialog.tsx";
-import { useFolderDraggable, useSlideDraggable, useSlideDropTarget } from "./slide-drag.ts";
+import { useSlideDraggable } from "./slide-drag.ts";
 import { SlideEditDialog } from "./slide-edit-dialog.tsx";
 import {
   isFiltering,
@@ -77,6 +78,7 @@ import {
 import { type SlideToast, useSlideMove } from "./slide-move-action.ts";
 import { SlideMoveDialog } from "./slide-move-dialog.tsx";
 import { canDrop, dragReason } from "./slide-move-model.ts";
+import { SlideProjectMoveDialog } from "./slide-project-move-dialog.tsx";
 import { reviewersOf } from "./slide-reviews.ts";
 import { SlideRowMenu } from "./slide-row-menu.tsx";
 import { FolderSlidesEmpty, ProjectSlidesEmpty, SlidesNoMatch } from "./slides-empty.tsx";
@@ -227,6 +229,7 @@ export function SlidesTab({
   const [moving, setMoving] = useState<ProjectSlide | undefined>();
   const [deletingSlides, setDeletingSlides] = useState<ProjectSlide[] | undefined>();
   const [showDeleted, setShowDeleted] = useState(false);
+  const [movingSlides, setMovingSlides] = useState<ProjectSlide[] | undefined>();
   const owner = project.my_role === "owner";
   const folderSlideCount = (folderId: string) =>
     overview?.folder_groups.find((item) => item.id === folderId)?.slide_count ??
@@ -457,6 +460,14 @@ export function SlidesTab({
             <Trans>Clear</Trans>
           </Button>
           <span className="flex-1" />
+          {owner ? (
+            <Button
+              size="sm"
+              onClick={() => setMovingSlides(slides.filter((slide) => chosen.includes(slide.id)))}
+            >
+              <Trans>Move to project</Trans>
+            </Button>
+          ) : null}
           {owner ? (
             <Button
               size="sm"
@@ -698,6 +709,7 @@ export function SlidesTab({
                           onEdit={owner ? () => setEditingSlide(slide) : undefined}
                           onDelete={owner ? () => setDeletingSlides([slide]) : undefined}
                           onMove={owner ? () => setMoving(slide) : undefined}
+                          onMoveToProject={owner ? () => setMovingSlides([slide]) : undefined}
                           onDragStart={owner ? () => setDragged(slide) : undefined}
                           moving={dragged?.id === slide.id}
                           onDragEnd={endDrag}
@@ -774,6 +786,16 @@ export function SlidesTab({
           onClose={() => setDeletingSlides(undefined)}
         />
       ) : null}
+      {movingSlides ? (
+        <SlideProjectMoveDialog
+          key={movingSlides.map((slide) => slide.id).join(",")}
+          projectId={project.id}
+          slides={movingSlides.map((slide) => ({ id: slide.id, title: slideTitle(slide) }))}
+          toast={toast}
+          onMoved={(ids) => setSelected(chosen.filter((id) => !ids.includes(id)))}
+          onClose={() => setMovingSlides(undefined)}
+        />
+      ) : null}
       {showDeleted ? (
         <DeletedSlidesDialog
           projectId={project.id}
@@ -783,56 +805,6 @@ export function SlidesTab({
       ) : null}
     </>
   );
-}
-
-function FolderDropRow({
-  accepts,
-  onEnter,
-  onLeave,
-  onDropSlide,
-  folderId,
-  onFolderDragStart,
-  onFolderDragEnd,
-  acceptsFolder,
-  onFolderEnter,
-  onFolderLeave,
-  onDropFolder,
-  focused,
-  ...props
-}: ComponentProps<typeof TableRow> & {
-  focused: boolean;
-  accepts: () => boolean;
-  onEnter: () => void;
-  onLeave: () => void;
-  onDropSlide: () => void;
-  folderId: string | undefined;
-  onFolderDragStart: (() => void) | undefined;
-  onFolderDragEnd: () => void;
-  acceptsFolder: (fromId: string) => boolean;
-  onFolderEnter: () => void;
-  onFolderLeave: () => void;
-  onDropFolder: (fromId: string) => void;
-}) {
-  const ref = useRef<HTMLTableRowElement>(null);
-  useFolderDraggable(
-    ref,
-    folderId,
-    onFolderDragStart ? { onStart: onFolderDragStart, onEnd: onFolderDragEnd } : undefined,
-  );
-  useSlideDropTarget(ref, {
-    accepts,
-    onEnter,
-    onLeave,
-    onDrop: onDropSlide,
-    acceptsFolder,
-    onFolderEnter,
-    onFolderLeave,
-    onDropFolder,
-  });
-  useEffect(() => {
-    if (focused) ref.current?.scrollIntoView({ block: "start" });
-  }, [focused]);
-  return <TableRow ref={ref} {...props} />;
 }
 
 function SlideRow({
@@ -845,6 +817,7 @@ function SlideRow({
   expanded,
   onEdit,
   onMove,
+  onMoveToProject,
   onDelete,
   onDragStart,
   onDragEnd,
@@ -859,6 +832,7 @@ function SlideRow({
   expanded: boolean;
   onEdit: (() => void) | undefined;
   onMove: (() => void) | undefined;
+  onMoveToProject: (() => void) | undefined;
   onDelete: (() => void) | undefined;
   onDragStart: (() => void) | undefined;
   onDragEnd: () => void;
@@ -1029,6 +1003,7 @@ function SlideRow({
               filed={slide.folder !== null}
               onEdit={onEdit}
               onMove={onMove}
+              onMoveToProject={onMoveToProject}
               onDelete={onDelete}
             />
             <Button

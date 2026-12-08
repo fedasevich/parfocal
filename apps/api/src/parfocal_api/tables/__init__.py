@@ -19,3 +19,28 @@ from .clinical import *
 from .events import *
 from .timing import *
 from .study_runs import *
+
+from .base import metadata
+
+MOVABLE_WITH_A_SLIDE = {
+    ("slides", "uploads"),
+    ("uploads", "uploads"),
+    ("uploads", "result_sets"),
+    ("uploads", "slides"),
+    ("result_sets", "slides"),
+    ("result_set_classes", "result_sets"),
+    ("result_set_classes", "project_classes"),
+    ("annotations", "slides"),
+    ("annotations", "project_classes"),
+    ("painted_maps", "slides"),
+    ("model_runs", "slides"),
+}
+
+for _table in metadata.tables.values():
+    for _constraint in _table.foreign_key_constraints:
+        _targets = {element.column.table.name for element in _constraint.elements}
+        if "project_id" in _constraint.column_keys and any(
+            (_table.name, _target) in MOVABLE_WITH_A_SLIDE for _target in _targets
+        ):
+            _constraint.deferrable = True
+            _constraint.initially = "IMMEDIATE"

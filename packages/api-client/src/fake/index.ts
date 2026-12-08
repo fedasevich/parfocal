@@ -31,6 +31,7 @@ import { settingsHandlers } from "./settings-handlers.ts";
 import { sharedLayerHandlers } from "./shared-layer-handlers.ts";
 import { signUpHandlers } from "./sign-up-handlers.ts";
 import { slideDeleteHandlers } from "./slide-delete-handlers.ts";
+import { slideProjectMoveHandlers } from "./slide-project-move-handlers.ts";
 import { statusHandlers } from "./status-handlers.ts";
 import { studyLinkHandlers } from "./study-link-handlers.ts";
 import { studyRunHandlers } from "./study-run-handlers.ts";
@@ -81,6 +82,7 @@ export function fakeApiHandlers(scope: FakeApiScope): RequestHandler[] {
     ...reportPreviewHandlers(),
     ...folderHandlers(),
     ...slideDeleteHandlers(),
+    ...slideProjectMoveHandlers(),
     ...createdRecordHandlers(),
     ...uploadHandlers(),
     ...deletedResultSetHandlers(),

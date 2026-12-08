@@ -73,6 +73,7 @@ from parfocal_api import (
     personal_data,
     project_jobs,
     project_overview,
+    project_slide_moves,
     project_uploads,
     project_webhooks,
     projects,
@@ -289,6 +290,7 @@ def create_app(
     app.include_router(folders.router)
     app.include_router(slide_details.router)
     app.include_router(slide_deletion.router)
+    app.include_router(project_slide_moves.router)
     app.include_router(slide_moves.router)
     app.include_router(slide_copies.router)
     app.include_router(annotations.router)

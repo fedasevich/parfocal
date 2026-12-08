@@ -7108,6 +7108,24 @@ export interface SlideMove {
   reason: string;
 }
 
+export interface SlideMovePreview {
+  slides: number;
+  tasks: TaskRef[];
+  result_sets: number;
+  drawn_objects: number;
+  comments: number;
+  classes_without_match: string[];
+}
+
+export interface SlideMoveRequest {
+  /**
+   * @minItems 1
+   * @maxItems 500
+   */
+  slide_ids: string[];
+  target_project_id: string;
+}
+
 export interface SlideMoved {
   slide_id: string;
   from_folder_id: string | null;
@@ -7231,6 +7249,12 @@ export interface SlideTissue {
 
 export interface SlidesDeleted {
   slide_ids: string[];
+  removed_from_tasks: TaskRef[];
+}
+
+export interface SlidesMoved {
+  slide_ids: string[];
+  target_project_id: string;
   removed_from_tasks: TaskRef[];
 }
 
@@ -28032,6 +28056,340 @@ export function useListDeletedSlides<
 
   return withQueryKey(query, queryOptions.queryKey);
 }
+
+export type previewSlideMoveResponse200 = {
+  data: SlideMovePreview;
+  status: 200;
+};
+
+export type previewSlideMoveResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type previewSlideMoveResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type previewSlideMoveResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type previewSlideMoveResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type previewSlideMoveResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type previewSlideMoveResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type previewSlideMoveResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type previewSlideMoveResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type previewSlideMoveResponseSuccess = previewSlideMoveResponse200 & {
+  headers: Headers;
+};
+export type previewSlideMoveResponseError = (
+  | previewSlideMoveResponse400
+  | previewSlideMoveResponse401
+  | previewSlideMoveResponse403
+  | previewSlideMoveResponse404
+  | previewSlideMoveResponse409
+  | previewSlideMoveResponse422
+  | previewSlideMoveResponse429
+  | previewSlideMoveResponse500
+) & {
+  headers: Headers;
+};
+
+export type previewSlideMoveResponse =
+  | previewSlideMoveResponseSuccess
+  | previewSlideMoveResponseError;
+
+export const getPreviewSlideMoveUrl = (projectId: string) => {
+  return `/api/projects/${projectId}/slides/move-check`;
+};
+
+/**
+ * @summary Preview Slide Move
+ */
+export const previewSlideMove = async (
+  projectId: string,
+  slideMoveRequest: SlideMoveRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<previewSlideMoveResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return apiFetch<previewSlideMoveResponse>(getPreviewSlideMoveUrl(projectId), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    body: JSON.stringify(slideMoveRequest),
+  });
+};
+
+export const getPreviewSlideMoveMutationKey = () => ["previewSlideMove"] as const;
+
+export const getPreviewSlideMoveMutationOptions = <TError = Problem, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof previewSlideMove>>,
+    TError,
+    PreviewSlideMoveMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof previewSlideMove>>,
+  TError,
+  PreviewSlideMoveMutationVariables,
+  TContext
+> => {
+  const mutationKey = getPreviewSlideMoveMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof previewSlideMove>>,
+    PreviewSlideMoveMutationVariables
+  > = (props) => {
+    const { projectId, data } = props ?? {};
+
+    return previewSlideMove(projectId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type PreviewSlideMoveMutationResult = NonNullable<
+  Awaited<ReturnType<typeof previewSlideMove>>
+>;
+export type PreviewSlideMoveMutationBody = SlideMoveRequest;
+export type PreviewSlideMoveMutationError = Problem;
+export type PreviewSlideMoveMutationVariables = { projectId: string; data: SlideMoveRequest };
+
+/**
+ * @summary Preview Slide Move
+ */
+export const usePreviewSlideMove = <TError = Problem, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof previewSlideMove>>,
+      TError,
+      PreviewSlideMoveMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof previewSlideMove>>,
+  TError,
+  PreviewSlideMoveMutationVariables,
+  TContext
+> => {
+  return useMutation(getPreviewSlideMoveMutationOptions(options), queryClient);
+};
+
+export type moveSlidesResponse200 = {
+  data: SlidesMoved;
+  status: 200;
+};
+
+export type moveSlidesResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type moveSlidesResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type moveSlidesResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type moveSlidesResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type moveSlidesResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type moveSlidesResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type moveSlidesResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type moveSlidesResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type moveSlidesResponseSuccess = moveSlidesResponse200 & {
+  headers: Headers;
+};
+export type moveSlidesResponseError = (
+  | moveSlidesResponse400
+  | moveSlidesResponse401
+  | moveSlidesResponse403
+  | moveSlidesResponse404
+  | moveSlidesResponse409
+  | moveSlidesResponse422
+  | moveSlidesResponse429
+  | moveSlidesResponse500
+) & {
+  headers: Headers;
+};
+
+export type moveSlidesResponse = moveSlidesResponseSuccess | moveSlidesResponseError;
+
+export const getMoveSlidesUrl = (projectId: string) => {
+  return `/api/projects/${projectId}/slides/move`;
+};
+
+/**
+ * @summary Move Slides
+ */
+export const moveSlides = async (
+  projectId: string,
+  slideMoveRequest: SlideMoveRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<moveSlidesResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return apiFetch<moveSlidesResponse>(getMoveSlidesUrl(projectId), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    body: JSON.stringify(slideMoveRequest),
+  });
+};
+
+export const getMoveSlidesMutationKey = () => ["moveSlides"] as const;
+
+export const getMoveSlidesMutationOptions = <TError = Problem, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof moveSlides>>,
+    TError,
+    MoveSlidesMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof moveSlides>>,
+  TError,
+  MoveSlidesMutationVariables,
+  TContext
+> => {
+  const mutationKey = getMoveSlidesMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof moveSlides>>,
+    MoveSlidesMutationVariables
+  > = (props) => {
+    const { projectId, data } = props ?? {};
+
+    return moveSlides(projectId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type MoveSlidesMutationResult = NonNullable<Awaited<ReturnType<typeof moveSlides>>>;
+export type MoveSlidesMutationBody = SlideMoveRequest;
+export type MoveSlidesMutationError = Problem;
+export type MoveSlidesMutationVariables = { projectId: string; data: SlideMoveRequest };
+
+/**
+ * @summary Move Slides
+ */
+export const useMoveSlides = <TError = Problem, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof moveSlides>>,
+      TError,
+      MoveSlidesMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof moveSlides>>,
+  TError,
+  MoveSlidesMutationVariables,
+  TContext
+> => {
+  return useMutation(getMoveSlidesMutationOptions(options), queryClient);
+};
 
 export type moveSlideResponse200 = {
   data: SlideMoved;

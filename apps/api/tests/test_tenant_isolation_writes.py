@@ -312,6 +312,20 @@ WRITE_ROUTES: dict[str, Write] = {
         body=lambda a: {"slide_ids": [str(a.ids["slide"])]}, owner=CONFLICT
     ),
     "deleteSlides": Write(body=lambda a: {"slide_ids": [str(a.ids["slide"])]}, owner=CONFLICT),
+    "previewSlideMove": Write(
+        body=lambda a: {
+            "slide_ids": [str(a.ids["slide"])],
+            "target_project_id": str(a.ids["project"]),
+        },
+        owner=BAD_REQUEST,
+    ),
+    "moveSlides": Write(
+        body=lambda a: {
+            "slide_ids": [str(a.ids["slide"])],
+            "target_project_id": str(a.ids["project"]),
+        },
+        owner=BAD_REQUEST,
+    ),
     "restoreSlides": Write(body=lambda a: {"slide_ids": [str(a.ids["slide"])]}),
     "moveSlide": Write(
         body=lambda a: {"folder_id": str(a.ids["case"]), "reason": "Filed under the wrong folder"},

@@ -627,6 +627,16 @@ async def seed_matrix_extras(
             tenant_id=tenant_id, project_id=copy_target, user_id=lead, role="owner"
         )
     )
+    for name in ("project-move-slide", "project-move-check-slide"):
+        await connection.execute(
+            insert(slides).values(
+                id=named(name),
+                tenant_id=tenant_id,
+                project_id=project_id,
+                folder_id=folder_id,
+                label=f"Matrix {name}",
+            )
+        )
     await connection.execute(
         insert(slides).values(
             id=named("copy-slide"),
@@ -1505,6 +1515,22 @@ GUARDED_CALLS: dict[str, Callable[[Workspace], Call]] = {
         "POST",
         f"/api/projects/{w.project}/slides/delete",
         {"slide_ids": [str(seeded(w, "delete-slide"))]},
+    ),
+    "previewSlideMove": lambda w: Call(
+        "POST",
+        f"/api/projects/{w.project}/slides/move-check",
+        {
+            "slide_ids": [str(seeded(w, "project-move-check-slide"))],
+            "target_project_id": str(seeded(w, "copy-target")),
+        },
+    ),
+    "moveSlides": lambda w: Call(
+        "POST",
+        f"/api/projects/{w.project}/slides/move",
+        {
+            "slide_ids": [str(seeded(w, "project-move-slide"))],
+            "target_project_id": str(seeded(w, "copy-target")),
+        },
     ),
     "restoreSlides": lambda w: Call(
         "POST", f"/api/projects/{w.project}/slides/restore", {"slide_ids": [str(w.slide)]}

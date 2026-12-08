@@ -19,18 +19,22 @@ import { projects, reviewTasks, slides } from "./scenario.ts";
 import { slideEditsOf } from "./task-slide-edits.ts";
 import { toReviewTaskDetail } from "./work-handlers.ts";
 
-const problem = (status: number, code: string, title: string, detail?: string) =>
+export const problem = (status: number, code: string, title: string, detail?: string) =>
   HttpResponse.json(
     { type: "about:blank", title, status, code, ...(detail === undefined ? {} : { detail }) },
     { status, headers: { "content-type": "application/problem+json" } },
   );
 
-const projectOf = (idOrCode: string) =>
+export const projectOf = (idOrCode: string) =>
   projects.find((item) => item.id === idOrCode || item.code === idOrCode);
 
-type Held = { task: (typeof reviewTasks)[number]; slideIds: string[]; worked: string | undefined };
+export type Held = {
+  task: (typeof reviewTasks)[number];
+  slideIds: string[];
+  worked: string | undefined;
+};
 
-const holdings = (projectCode: string, ids: readonly string[]): Held[] =>
+export const holdings = (projectCode: string, ids: readonly string[]): Held[] =>
   reviewTasks
     .filter((task) => task.project === projectCode && task.status !== "signed")
     .map((task) => {
@@ -46,9 +50,13 @@ const holdings = (projectCode: string, ids: readonly string[]): Held[] =>
     })
     .filter((held) => held.slideIds.length > 0);
 
-const refTo = (task: Held["task"]): TaskRef => ({ id: task.id, code: task.code, name: task.name });
+export const refTo = (task: Held["task"]): TaskRef => ({
+  id: task.id,
+  code: task.code,
+  name: task.name,
+});
 
-const refusalOf = (held: Held[]) => {
+export const refusalOf = (held: Held[], verb = "deleted") => {
   const blocked = held.find((item) => item.worked !== undefined);
   if (blocked === undefined) return undefined;
   const slide = slides.find((item) => item.id === blocked.worked);
@@ -56,12 +64,12 @@ const refusalOf = (held: Held[]) => {
   return problem(
     409,
     "slide-in-task-with-decisions",
-    "This slide is in a task with decisions, so it cannot be deleted",
-    `${label} already has decisions in task ${blocked.task.code}, so it cannot be deleted. Its decisions keep it there, so delete the task first if the slide must go.`,
+    "This slide is in a task with decisions",
+    `${label} already has decisions in task ${blocked.task.code}, so it cannot be ${verb}. Its decisions keep it there, so delete the task first if the slide must ${verb === "moved" ? "move" : "go"}.`,
   );
 };
 
-const selectionOf = (projectId: string, ids: readonly string[], deleted: boolean) => {
+export const selectionOf = (projectId: string, ids: readonly string[], deleted: boolean) => {
   const project = projectOf(projectId);
   if (project === undefined) return undefined;
   const found = ids.map((id) => slides.find((slide) => slide.id === id));
