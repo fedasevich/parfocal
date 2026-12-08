@@ -158,7 +158,7 @@ export function TaskDetailsDrawer({
               <Trans>Open slides</Trans>
             </Link>
           ) : null}
-          {review && activity ? (
+          {review && mayManage && activity ? (
             <Link
               className={buttonVariants({ variant: "secondary" })}
               to="/tasks/$taskId/evaluation"

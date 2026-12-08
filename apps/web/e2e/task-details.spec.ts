@@ -5,7 +5,7 @@ const p07 = "00000000-0000-4000-8003-000000000007";
 test("a task row shows when it changed and opens a details drawer from its title", async ({
   page,
 }) => {
-  await page.goto(`/projects/${p07}?tab=tasks`);
+  await page.goto(`/projects/${p07}?tab=tasks&as=DH`);
   const row = page.getByTestId("task-row").filter({ hasText: "RT-14" });
   await expect(row.getByTestId("task-changed")).toContainText("Changed");
   await row.getByTestId("task-title").click();
@@ -23,7 +23,7 @@ test("a task row shows when it changed and opens a details drawer from its title
 });
 
 test("the Details item of the row menu opens the same drawer", async ({ page }) => {
-  await page.goto(`/projects/${p07}?tab=tasks`);
+  await page.goto(`/projects/${p07}?tab=tasks&as=DH`);
   const row = page.getByTestId("task-row").filter({ hasText: "RT-14" });
   await row.getByRole("button", { name: "More actions for RT-14" }).click();
   await page.getByRole("menuitem", { name: "Details" }).click();
@@ -33,7 +33,7 @@ test("the Details item of the row menu opens the same drawer", async ({ page }) 
 test("a task description is edited and shows in the details drawer and the activity", async ({
   page,
 }) => {
-  await page.goto(`/projects/${p07}?tab=tasks`);
+  await page.goto(`/projects/${p07}?tab=tasks&as=DH`);
   const row = page.getByTestId("task-row").filter({ hasText: "RT-14" });
   await row.getByRole("button", { name: "More actions for RT-14" }).click();
   await page.getByRole("menuitem", { name: "Edit task" }).click();
@@ -50,7 +50,7 @@ test("a task description is edited and shows in the details drawer and the activ
 test("the drawer leads with what waits, folds the activity by day and pages older lines", async ({
   page,
 }) => {
-  await page.goto(`/projects/${p07}?tab=tasks`);
+  await page.goto(`/projects/${p07}?tab=tasks&as=DH`);
   await page.getByTestId("task-row").filter({ hasText: "RT-14" }).getByTestId("task-title").click();
   const drawer = page.getByTestId("task-details");
   const attention = drawer.getByTestId("details-attention");

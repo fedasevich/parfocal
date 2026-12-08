@@ -364,6 +364,7 @@ function TaskRow({
         : [];
   const [nudged, setNudged] = useState(false);
   const canNudge =
+    mayManage &&
     !nudged &&
     status.label !== "Signed off" &&
     status.label !== "Ready to sign off" &&

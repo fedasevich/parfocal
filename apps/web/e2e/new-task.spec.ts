@@ -185,7 +185,7 @@ test("each decision style shows its Counts as line under the picked row", async 
 });
 
 test("the project page starts a task on the Kind step", async ({ page }) => {
-  await page.goto(`/projects/${projectId}`);
+  await page.goto(`/projects/${projectId}?as=DH`);
   await expect(page.getByTestId("project-page")).toBeVisible();
   await page.locator('a[href$="/tasks/new"]').first().click();
   await expect(flow(page).locator('[aria-current="step"]')).toHaveText(/Kind/);

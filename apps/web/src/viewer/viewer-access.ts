@@ -32,6 +32,27 @@ export function holdsReviewRight(role: WorkspaceRole): boolean {
   return grant === "y" || grant === "o";
 }
 
+export function holdsEditProjectsRight(role: WorkspaceRole): boolean {
+  return permissionMatrix.find((row) => row.key === "edit-projects")?.[matrixKeyOf(role)] === "y";
+}
+
+export function readsWholeProject(
+  role: WorkspaceRole | undefined,
+  projectRole: ProjectRole | undefined,
+): boolean {
+  if (projectRole !== undefined) return projectRole !== "reviewer";
+  if (role === undefined) return false;
+  return permissionMatrix.find((row) => row.key === "see-slides")?.[matrixKeyOf(role)] === "y";
+}
+
+export function mayManageTasks(
+  role: WorkspaceRole | undefined,
+  projectRole: ProjectRole | undefined,
+): boolean {
+  if (projectRole !== undefined) return projectRole === "owner";
+  return role !== undefined && holdsEditProjectsRight(role);
+}
+
 export function workspaceRoleOf(me: Me | undefined): WorkspaceRole | undefined {
   return me?.workspaces.find((item) => item.tenant_id === me.active_tenant_id)?.role;
 }

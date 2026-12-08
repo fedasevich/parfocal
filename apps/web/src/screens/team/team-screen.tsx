@@ -684,8 +684,8 @@ function TeamTaskLineMenu({
       firstSlide={firstSlide}
       testId="team-task-menu"
       onDetails={onDetails}
-      onNudge={onNudge}
-      onReassign={onReassign}
+      onNudge={mayManage ? onNudge : undefined}
+      onReassign={mayManage ? onReassign : undefined}
       onEdit={
         mayManage
           ? () => void navigate({ to: "/tasks/$taskId/edit", params: { taskId: task.id } })

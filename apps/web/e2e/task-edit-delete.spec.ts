@@ -4,7 +4,7 @@ import { expect, test } from "./a11y.ts";
 const p07 = "00000000-0000-4000-8003-000000000007";
 
 test("a task's title and due date are edited from its menu", async ({ page }) => {
-  await page.goto(`/projects/${p07}?tab=tasks`);
+  await page.goto(`/projects/${p07}?tab=tasks&as=DH`);
   const row = page.getByTestId("task-row").filter({ hasText: "RT-14" });
   await row.getByRole("button", { name: "More actions for RT-14" }).click();
   await page.getByRole("menuitem", { name: "Edit task" }).click();
@@ -20,7 +20,7 @@ test("a task's title and due date are edited from its menu", async ({ page }) =>
 });
 
 test("a task is deleted from its menu after the confirm shows its decisions", async ({ page }) => {
-  await page.goto(`/projects/${p07}?tab=tasks`);
+  await page.goto(`/projects/${p07}?tab=tasks&as=DH`);
   const row = page.getByTestId("task-row").filter({ hasText: "RT-14" });
   await row.getByRole("button", { name: "More actions for RT-14" }).click();
   await page.getByRole("menuitem", { name: "Delete task" }).click();
@@ -32,7 +32,7 @@ test("a task is deleted from its menu after the confirm shows its decisions", as
 });
 
 const openEdit = async (page: Page) => {
-  await page.goto(`/projects/${p07}?tab=tasks`);
+  await page.goto(`/projects/${p07}?tab=tasks&as=DH`);
   const row = page.getByTestId("task-row").filter({ hasText: "RT-14" });
   await row.getByRole("button", { name: "More actions for RT-14" }).click();
   await page.getByRole("menuitem", { name: "Edit task" }).click();
@@ -98,7 +98,7 @@ test("reviewers are added and removed through the picker, and one who started st
 });
 
 test("the task page offers Edit task and Delete task", async ({ page }) => {
-  await page.goto(`/projects/${p07}?tab=tasks`);
+  await page.goto(`/projects/${p07}?tab=tasks&as=DH`);
   const row = page.getByTestId("task-row").filter({ hasText: "RT-14" });
   await row.getByRole("button", { name: "More actions for RT-14" }).click();
   await page.getByRole("menuitem", { name: "Evaluation", exact: true }).click();
