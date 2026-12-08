@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-08
 
+- PILOT-041 Owner 2026-12-08: add rearranging of slides in Edit task and in the New task wizard. review_task_slides.position already exists. Task added, layout options shown in chat.
 - PILOT-040 Owner 2026-12-08: what is wrong with the size of the Edit RT-1 heading line. Cause: FlowPage puts the large page title inline with the small breadcrumbs and Edit task repeats RT-1 as the subtitle. Task added, layout options shown in chat.
 - PILOT-010 Owner 2026-12-08: check Carbon's two unconfirmed points in the running app, the disagree card hiding the AI claim and repeating reasons (PILOT-025) and the Details drawer for reviewers and edit actors (PILOT-030). Added to the v0.116.0 walk.
 - PILOT-010 Owner 2026-12-08: check v0.116.0 (PILOT-037, PILOT-038, PILOT-039) on the deployed app after the 5-hour reset at 20:10 UTC.
