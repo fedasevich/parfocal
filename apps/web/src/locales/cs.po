@@ -585,6 +585,11 @@ msgstr ""
 msgid "{0} and Reviewed"
 msgstr ""
 
+#. placeholder {0}: plural(current.length, "slide")
+#: src/screens/new-task/task-edit-screen.tsx
+msgid "{0} are in the task and stay. Added slides go to every reviewer."
+msgstr ""
+
 #. placeholder {0}: resume.task_code
 #. placeholder {1}: resume.object_id ?? t`the first object`
 #: src/routes/prototype.tsx
@@ -1524,6 +1529,11 @@ msgstr ""
 #. placeholder {0}: offer.name
 #: src/screens/admin/template-offers.tsx
 msgid "{0} was declined and is not in the library"
+msgstr ""
+
+#. placeholder {0}: gone.code
+#: src/screens/project/tasks-tab.tsx
+msgid "{0} was deleted"
 msgstr ""
 
 #. placeholder {0}: row.object
@@ -3417,6 +3427,7 @@ msgstr ""
 #: ../../packages/ui/src/components/review-popovers.tsx
 #: src/screens/new-task/modals.tsx
 #: src/screens/new-task/steps.tsx
+#: src/screens/new-task/task-edit-screen.tsx
 msgid "Add slides"
 msgstr ""
 
@@ -4363,6 +4374,7 @@ msgstr ""
 #: src/screens/admin/connect-model.tsx
 #: src/screens/annotate-task/new-annotate-task.tsx
 #: src/screens/new-task/new-task-screen.tsx
+#: src/screens/new-task/task-edit-screen.tsx
 #: src/screens/onboarding/setup-screen.tsx
 #: src/screens/onboarding/sign-in-forms.tsx
 #: src/screens/upload/live-wizard.tsx
@@ -4884,6 +4896,7 @@ msgstr ""
 #: src/screens/disagreements/queue-screen.tsx
 #: src/screens/input-traces/input-traces.tsx
 #: src/screens/new-task/new-task-screen.tsx
+#: src/screens/new-task/task-edit-screen.tsx
 #: src/screens/review/first-read.tsx
 #: src/screens/review/object-card.tsx
 #: src/screens/review/pinned-thread.tsx
@@ -6189,6 +6202,10 @@ msgstr ""
 msgid "Counting the dataset"
 msgstr ""
 
+#: src/screens/project/delete-task-modal.tsx
+msgid "Counting the decisions of this task."
+msgstr ""
+
 #: src/annotations/count-panel.tsx
 msgid "Counts"
 msgstr ""
@@ -6588,6 +6605,8 @@ msgid "Delete {0}"
 msgstr ""
 
 #. placeholder {0}: set.name
+#. placeholder {0}: task.code
+#: src/screens/project/delete-task-modal.tsx
 #: src/screens/project/result-set-delete-dialog.tsx
 msgid "Delete {0}?"
 msgstr ""
@@ -6639,6 +6658,12 @@ msgstr ""
 msgid "Delete shape"
 msgstr ""
 
+#: src/screens/project/delete-task-modal.tsx
+#: src/screens/project/task-page-menu.tsx
+#: src/screens/project/task-row-menu.tsx
+msgid "Delete task"
+msgstr ""
+
 #. placeholder {0}: asking?.code
 #: src/study/console-participants.tsx
 msgid "Delete the recording of {0}?"
@@ -6686,6 +6711,10 @@ msgstr ""
 #: src/screens/settings/settings-screen.tsx
 #: src/shell/palette-labels.tsx
 msgid "Density"
+msgstr ""
+
+#: src/screens/new-task/task-edit-screen.tsx
+msgid "Details"
 msgstr ""
 
 #: src/screens/settings/settings-screen.tsx
@@ -6777,7 +6806,7 @@ msgstr ""
 #: src/screens/disagreements/queue-screen.tsx
 #: src/screens/evaluation/report-pages.tsx
 #: src/screens/project/task-row-menu.tsx
-#: src/screens/viewer-links.tsx
+#: src/screens/team/team-task-menu.tsx
 #: src/shell/page-title-names.ts
 #: src/viewer/live-top-bar.tsx
 msgid "Disagreements"
@@ -7180,6 +7209,7 @@ msgstr ""
 
 #: src/routes/issue-pages.$kind.tsx
 #: src/screens/annotate-task/new-annotate-task.tsx
+#: src/screens/new-task/task-edit-screen.tsx
 msgid "Due date"
 msgstr ""
 
@@ -7276,6 +7306,11 @@ msgstr ""
 msgid "Edit"
 msgstr ""
 
+#. placeholder {0}: task.code
+#: src/screens/new-task/task-edit-screen.tsx
+msgid "Edit {0}"
+msgstr ""
+
 #: src/screens/review/object-edit-history.tsx
 msgid "Edit history"
 msgstr ""
@@ -7295,6 +7330,11 @@ msgstr ""
 #: src/screens/project/folder-row-menu.tsx
 #: src/screens/project/folder-slides-editor.tsx
 msgid "Edit slides"
+msgstr ""
+
+#: src/screens/project/task-page-menu.tsx
+#: src/screens/project/task-row-menu.tsx
+msgid "Edit task"
 msgstr ""
 
 #: src/screens/project/settings-tab.tsx
@@ -7441,7 +7481,7 @@ msgstr ""
 
 #: src/screens/home/home-screen.tsx
 #: src/screens/project/task-row-menu.tsx
-#: src/screens/viewer-links.tsx
+#: src/screens/team/team-task-menu.tsx
 #: src/viewer/live-top-bar.tsx
 msgid "Evaluation"
 msgstr ""
@@ -8481,6 +8521,10 @@ msgstr ""
 msgid "Give the stain."
 msgstr ""
 
+#: src/screens/new-task/task-edit-screen.tsx
+msgid "Give the task a name"
+msgstr ""
+
 #: src/routes/developer.tsx
 #: src/shell/issue-pages.tsx
 msgid "Go home"
@@ -8494,6 +8538,7 @@ msgstr ""
 #: ../../packages/ui/src/components/team.tsx
 #: src/screens/annotate-task/new-annotate-task.tsx
 #: src/screens/new-task/new-task-screen.tsx
+#: src/screens/new-task/task-edit-screen.tsx
 #: src/screens/sign-off/sign-off-screen.tsx
 msgid "Go to"
 msgstr ""
@@ -8516,6 +8561,7 @@ msgstr ""
 msgid "Go to {firstOpen}, the first open object"
 msgstr ""
 
+#: src/screens/new-task/task-edit-screen.tsx
 #: src/screens/upload/live-wizard.tsx
 #: src/screens/upload/upload-page.tsx
 msgid "Go to {label}"
@@ -9573,6 +9619,10 @@ msgstr ""
 
 #: src/screens/disagreements/queue-screen.tsx
 msgid "Keep as {className}"
+msgstr ""
+
+#: src/screens/new-task/task-edit-screen.tsx
+msgid "Keep at least one reviewer"
 msgstr ""
 
 #: src/screens/admin/retention.tsx
@@ -10757,7 +10807,9 @@ msgstr ""
 #: src/screens/project/folder-row-menu.tsx
 #: src/screens/project/project-page.tsx
 #: src/screens/project/slide-row-menu.tsx
+#: src/screens/project/task-page-menu.tsx
 #: src/screens/project/task-row-menu.tsx
+#: src/screens/team/team-task-menu.tsx
 msgid "More"
 msgstr ""
 
@@ -10767,6 +10819,7 @@ msgid "More actions for {0}"
 msgstr ""
 
 #: src/screens/project/task-row-menu.tsx
+#: src/screens/team/team-task-menu.tsx
 msgid "More actions for {code}"
 msgstr ""
 
@@ -11187,6 +11240,7 @@ msgstr ""
 #: src/screens/annotate-task/new-annotate-task.tsx
 #: src/screens/disagreements/adjudicator-view.tsx
 #: src/screens/new-task/new-task-screen.tsx
+#: src/screens/new-task/task-edit-screen.tsx
 #: src/screens/review/guided-review.tsx
 #: src/screens/upload/live-wizard.tsx
 #: src/screens/upload/upload-page.tsx
@@ -11339,6 +11393,10 @@ msgstr ""
 
 #: ../../packages/ui/src/components/viewer-notices.tsx
 msgid "no connection"
+msgstr ""
+
+#: src/screens/project/delete-task-modal.tsx
+msgid "No decisions were given yet, so nothing but the task itself goes away."
 msgstr ""
 
 #: src/screens/shared-report/shared-report-screen.tsx
@@ -11957,6 +12015,10 @@ msgstr ""
 msgid "Nothing changed after sign-off."
 msgstr ""
 
+#: src/screens/new-task/task-edit-screen.tsx
+msgid "Nothing changed yet."
+msgstr ""
+
 #: src/screens/project/settings-tab.tsx
 msgid "Nothing connected"
 msgstr ""
@@ -12187,6 +12249,7 @@ msgstr ""
 
 #: ../../packages/ui/src/components/team.tsx
 #: src/screens/project/tasks-tab.tsx
+#: src/screens/team/team-task-menu.tsx
 msgid "Nudge"
 msgstr ""
 
@@ -12740,11 +12803,6 @@ msgstr ""
 
 #: src/screens/evaluation/report-pages.tsx
 msgid "Open the slide in the full viewer"
-msgstr ""
-
-#: src/screens/project/tasks-tab.tsx
-#: src/screens/viewer-links.tsx
-msgid "Open the slides of this task in the full viewer"
 msgstr ""
 
 #: src/screens/annotate-task/new-annotate-task.tsx
@@ -14148,6 +14206,7 @@ msgid "Reason"
 msgstr ""
 
 #: ../../packages/ui/src/components/team.tsx
+#: src/screens/team/team-task-menu.tsx
 msgid "Reassign"
 msgstr ""
 
@@ -14320,6 +14379,7 @@ msgstr ""
 #: ../../packages/ui/src/components/report-editor-pages.tsx
 #: src/measure/measurement-list.tsx
 #: src/screens/admin/workspace-settings.tsx
+#: src/screens/new-task/task-edit-screen.tsx
 #: src/screens/settings/settings-screen.tsx
 msgid "Remove"
 msgstr ""
@@ -14836,6 +14896,7 @@ msgstr ""
 
 #: src/screens/evaluation/evaluation-screen.tsx
 #: src/screens/new-task/new-task-screen.tsx
+#: src/screens/new-task/task-edit-screen.tsx
 #: src/screens/project/project-page.tsx
 msgid "Review tasks"
 msgstr ""
@@ -14939,6 +15000,7 @@ msgstr ""
 #: src/screens/admin/people.tsx
 #: src/screens/evaluation/report-pages.tsx
 #: src/screens/new-task/send-step.tsx
+#: src/screens/new-task/task-edit-screen.tsx
 #: src/screens/project/tasks-tab.tsx
 msgid "Reviewers"
 msgstr ""
@@ -14982,6 +15044,10 @@ msgstr ""
 
 #: src/screens/project/settings-tab.tsx
 msgid "Reviewers first"
+msgstr ""
+
+#: src/screens/project/delete-task-modal.tsx
+msgid "Reviewers lose the task from their work. The deletion is written to the audit log."
 msgstr ""
 
 #: src/screens/project/settings-tab.tsx
@@ -15035,6 +15101,10 @@ msgstr ""
 
 #: src/screens/new-task/check-step.tsx
 msgid "Reviewers submit each slide without a form, and the report leaves the opinion block out."
+msgstr ""
+
+#: src/screens/new-task/task-edit-screen.tsx
+msgid "Reviewers who started stay, and nobody can be left without slides."
 msgstr ""
 
 #: src/app-tour/tour-chapters.ts
@@ -15460,6 +15530,10 @@ msgstr ""
 
 #: src/screens/admin/template-editor.tsx
 msgid "Save as v{version}"
+msgstr ""
+
+#: src/screens/new-task/task-edit-screen.tsx
+msgid "Save changes"
 msgstr ""
 
 #: src/screens/project/task-settings-drawer.tsx
@@ -16801,13 +16875,14 @@ msgstr ""
 #: src/screens/jobs/run-model-window.tsx
 #: src/screens/new-task/send-step.tsx
 #: src/screens/new-task/steps.tsx
+#: src/screens/new-task/task-edit-screen.tsx
 #: src/screens/onboarding/invite-screen.tsx
 #: src/screens/project/project-page.tsx
-#: src/screens/project/tasks-tab.tsx
+#: src/screens/project/task-row-menu.tsx
+#: src/screens/team/team-task-menu.tsx
 #: src/screens/upload/check-step.tsx
 #: src/screens/upload/formats-drawer.tsx
 #: src/screens/upload/live-wizard.tsx
-#: src/screens/viewer-links.tsx
 msgid "Slides"
 msgstr ""
 
@@ -16821,6 +16896,10 @@ msgstr ""
 
 #: src/screens/upload/overlays.tsx
 msgid "Slides and results that arrive in {projectCode} without anyone uploading them"
+msgstr ""
+
+#: src/screens/new-task/task-edit-screen.tsx
+msgid "Slides and reviewers are added or removed, never rewritten."
 msgstr ""
 
 #: src/app-tour/tour-chapters.ts
@@ -17655,6 +17734,11 @@ msgstr ""
 msgid "Tablet and pen"
 msgstr ""
 
+#. placeholder {0}: slideName(id)
+#: src/screens/new-task/task-edit-screen.tsx
+msgid "Take {0} out again"
+msgstr ""
+
 #: ../../packages/ui/src/components/slide-submitted-dialog.tsx
 msgid "Take a break"
 msgstr ""
@@ -17735,6 +17819,11 @@ msgstr ""
 msgid "Task {taskCode}"
 msgstr ""
 
+#. placeholder {0}: task.code
+#: src/screens/project/task-page-menu.tsx
+msgid "Task actions for {0}"
+msgstr ""
+
 #: src/study/participant-host.tsx
 msgid "Task closed"
 msgstr ""
@@ -17756,6 +17845,7 @@ msgstr ""
 #: src/screens/annotate-task/new-annotate-task.tsx
 #: src/screens/new-task/send-step.tsx
 #: src/screens/new-task/steps.tsx
+#: src/screens/new-task/task-edit-screen.tsx
 msgid "Task name"
 msgstr ""
 
@@ -18146,6 +18236,10 @@ msgstr ""
 
 #: src/screens/project/task-settings-drawer.tsx
 msgid "The change was not saved. Try again."
+msgstr ""
+
+#: src/screens/new-task/task-edit-screen.tsx
+msgid "The changes were not saved."
 msgstr ""
 
 #: src/screens/review/object-comments.tsx
@@ -18899,6 +18993,7 @@ msgstr ""
 msgid "The style cannot change once a decision exists."
 msgstr ""
 
+#: src/screens/new-task/task-edit-screen.tsx
 #: src/screens/review/guided-review.tsx
 #: src/screens/viewer/use-viewer-panels.tsx
 msgid "the task"
@@ -19287,6 +19382,12 @@ msgstr ""
 
 #: src/screens/annotate-task/new-annotate-task.tsx
 msgid "This project has no slides yet. Upload some first."
+msgstr ""
+
+#. placeholder {0}: removal.reviewers
+#. placeholder {1}: removal.slides
+#: src/screens/project/delete-task-modal.tsx
+msgid "This removes {decisions, plural, one {# decision} other {# decisions}} given by {0, plural, one {# reviewer} other {# reviewers}} on {1, plural, one {# slide} other {# slides}} from every list."
 msgstr ""
 
 #: src/screens/upload/live-wizard.tsx

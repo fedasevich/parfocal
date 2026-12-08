@@ -65,7 +65,7 @@ export function DeleteTaskModal({
         ) : decisions === 0 ? (
           <Trans>No decisions were given yet, so nothing but the task itself goes away.</Trans>
         ) : (
-          t`This removes ${plurals(decisions, { one: "# decision", other: "# decisions" })} given by ${plurals(removal.reviewers, { one: "# reviewer", other: "# reviewers" })} on ${plurals(removal.slides, { one: "# slide", other: "# slides" })}.`
+          t`This removes ${plurals(decisions, { one: "# decision", other: "# decisions" })} given by ${plurals(removal.reviewers, { one: "# reviewer", other: "# reviewers" })} on ${plurals(removal.slides, { one: "# slide", other: "# slides" })} from every list.`
         )}
       </p>
       <p className="m-0 text-body-sm text-fg-dim">
