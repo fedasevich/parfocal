@@ -64,6 +64,7 @@ const productRoutes: Record<string, readonly string[]> = {
   "tasks.$taskId.comments.tsx": [],
   "tasks.$taskId.dataset.tsx": [],
   "tasks.$taskId.disagreements.tsx": [],
+  "tasks.$taskId.edit.tsx": [],
   "tasks.$taskId.evaluation.tsx": ["report", "arrange"],
   "tasks.$taskId.guided.tsx": [],
   "tasks.$taskId.index.tsx": [],
