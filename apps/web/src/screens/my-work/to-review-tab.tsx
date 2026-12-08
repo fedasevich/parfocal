@@ -34,6 +34,7 @@ import {
   useOpenThreads,
 } from "./parts.tsx";
 import { minutesLeft, slidePosition } from "./review-progress.ts";
+import { TaskCard } from "./task-card.tsx";
 import {
   activeTasks,
   continuePath,
@@ -92,70 +93,6 @@ function ContinueHero({ task, resume }: { task: MyTask; resume: ResumeTarget }) 
         </Trans>
       </Button>
     </div>
-  );
-}
-
-type RowProps = {
-  selected: boolean;
-  colour: string;
-  title: string;
-  sub: string;
-  description?: string | undefined;
-  progress: { value: number; label: string };
-  tags: React.ReactNode;
-  action: { label: string; primary: boolean; run: () => void };
-  onSelect: () => void;
-};
-
-function TaskRow({
-  selected,
-  colour,
-  title,
-  sub,
-  description,
-  progress,
-  tags,
-  action,
-  onSelect,
-}: RowProps) {
-  return (
-    <li
-      className={`m-0 grid list-none grid-cols-[6px_1fr_auto_auto] items-center gap-3.5 rounded-xl border px-3.5 py-(--density-list-row-y) ${selected ? "border-accent bg-accent-soft" : "border-line bg-chrome hover:border-line-strong"}`}
-    >
-      <button
-        type="button"
-        aria-pressed={selected}
-        data-list-row=""
-        data-tour="my-work-task"
-        data-vt-source=""
-        onClick={onSelect}
-        className="col-span-3 grid cursor-pointer grid-cols-subgrid items-center gap-3.5 border-0 bg-transparent p-0 text-left font-[inherit] text-[inherit]"
-      >
-        <span aria-hidden="true" className="h-10 rounded-[3px]" style={{ background: colour }} />
-        <div className="min-w-0">
-          <b className="text-body font-semibold text-fg">{title}</b>
-          <small className="mt-0.5 mb-1.5 block text-caption text-fg-faint">{sub}</small>
-          {description ? (
-            <p
-              data-phi=""
-              className="m-0 mb-1.5 line-clamp-2 text-body-sm whitespace-pre-line text-fg-dim"
-            >
-              {description}
-            </p>
-          ) : null}
-          <ProgressBar
-            className="max-w-85"
-            value={progress.value}
-            label={progress.label}
-            valueText={`${progress.value}%`}
-          />
-        </div>
-        <span className="flex items-center gap-2">{tags}</span>
-      </button>
-      <Button variant={action.primary ? "primary" : "secondary"} onClick={action.run}>
-        {action.label}
-      </Button>
-    </li>
   );
 }
 
@@ -360,7 +297,7 @@ export function ToReviewTab({
               const total = item.objects.length;
               const allDone = item.decided >= total;
               return (
-                <TaskRow
+                <TaskCard
                   key={item.id}
                   selected={selected === adjudicationKey(item)}
                   colour={colourOf(item.project.id)}
@@ -391,7 +328,7 @@ export function ToReviewTab({
               const row = reviewRow(task, people(task.created_by_user_id)?.name, resume);
               if (!row) return null;
               return (
-                <TaskRow
+                <TaskCard
                   key={task.id}
                   selected={selected === task.id}
                   colour={colourOf(task.project.id)}

@@ -1,46 +1,61 @@
 import { plural, t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { type FinishedTask, useListMyFinishedTasks } from "@parfocal/api-client";
+import {
+  type FinishedTask,
+  type ProjectRole,
+  useListMyFinishedTasks,
+  useListProjects,
+} from "@parfocal/api-client";
 import { Icon } from "@parfocal/ui/components/icon";
+import { StatusTag } from "@parfocal/ui/components/tag";
 import { useState } from "react";
 import { useFinishedFold } from "../../devices/finished-fold.ts";
 import { destinations } from "../../shell/destinations.ts";
 import { useGoTo } from "../../shell/router-link.tsx";
 import { formatDue } from "../format.ts";
+import { projectColour } from "../palette.ts";
 import { okData } from "../placeholder.tsx";
+import { TaskCard } from "./task-card.tsx";
 
 const firstPage = 5;
 const restPage = 200;
 
-function FinishedRow({ task }: { task: FinishedTask }) {
+export function finishedPath(task: FinishedTask, role: ProjectRole | null | undefined): string {
+  return role === "owner" && task.signed_off
+    ? destinations.evaluation(task.id)
+    : destinations.submitted(task.id);
+}
+
+function FinishedRow({
+  task,
+  colour,
+  role,
+}: {
+  task: FinishedTask;
+  colour: string;
+  role: ProjectRole | null | undefined;
+}) {
   const goTo = useGoTo();
   return (
-    <li className="m-0 list-none">
-      <button
-        type="button"
-        onClick={() => void goTo(destinations.evaluation(task.id))}
-        className="grid w-full cursor-pointer grid-cols-[1fr_auto_auto] items-center gap-4 rounded-md border border-line bg-transparent px-3 py-2 text-left font-[inherit] hover:border-line-strong focus-visible:outline-2 focus-visible:outline-accent"
-      >
-        <span className="min-w-0">
-          <b className="block truncate text-body-sm font-semibold text-fg">{task.name}</b>
-          <small className="block text-caption text-fg-faint">
-            {task.project.name} · {plural(task.slides, { one: "# slide", other: "# slides" })}
-          </small>
-        </span>
-        <span className="text-caption text-fg-faint">
-          {formatDue(task.finished_at.slice(0, 10))}
-        </span>
-        <span className={`text-caption ${task.signed_off ? "text-ok" : "text-fg-faint"}`}>
+    <TaskCard
+      quiet
+      colour={colour}
+      title={task.name}
+      sub={`${task.project.name} · ${plural(task.slides, { one: "# slide", other: "# slides" })} · ${formatDue(task.finished_at.slice(0, 10))}`}
+      tags={
+        <StatusTag tone={task.signed_off ? "ok" : "neutral"}>
           {task.signed_off ? t`Signed off` : t`Submitted`}
-        </span>
-      </button>
-    </li>
+        </StatusTag>
+      }
+      onSelect={() => void goTo(finishedPath(task, role))}
+    />
   );
 }
 
 export function FinishedSection() {
   const [open, setOpen] = useFinishedFold();
   const [all, setAll] = useState(false);
+  const projects = okData(useListProjects().data) ?? [];
   const first = okData(useListMyFinishedTasks({ limit: firstPage }).data);
   const cursor = first?.next_cursor ?? null;
   const rest = okData(
@@ -57,7 +72,7 @@ export function FinishedSection() {
       <button
         type="button"
         aria-expanded={open}
-        aria-controls="finished-tasks"
+        aria-controls={open ? "finished-tasks" : undefined}
         onClick={() => setOpen(!open)}
         className="flex w-fit cursor-pointer items-center gap-1.5 rounded-md border-0 bg-transparent p-0 font-[inherit] text-caption font-semibold text-fg-dim focus-visible:outline-2 focus-visible:outline-accent"
       >
@@ -65,15 +80,20 @@ export function FinishedSection() {
         <Trans>Finished</Trans>
         <span className="font-normal text-fg-faint">{first.total}</span>
       </button>
-      <div
-        id="finished-tasks"
-        className={`grid transition-[grid-template-rows] duration-(--motion-slow) motion-reduce:transition-none ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
-      >
-        <div className="min-h-0 overflow-hidden" inert={!open}>
-          <ul aria-label={t`Finished tasks`} className="m-0 flex list-none flex-col gap-1.5 p-0">
-            {tasks.map((task) => (
-              <FinishedRow key={task.id} task={task} />
-            ))}
+      {open ? (
+        <div id="finished-tasks">
+          <ul aria-label={t`Finished tasks`} className="m-0 flex list-none flex-col gap-3 p-0">
+            {tasks.map((task) => {
+              const project = projects.find((candidate) => candidate.id === task.project.id);
+              return (
+                <FinishedRow
+                  key={task.id}
+                  task={task}
+                  colour={projectColour(project?.colour ?? 0)}
+                  role={project?.my_role}
+                />
+              );
+            })}
           </ul>
           {hasMore ? (
             <button
@@ -85,7 +105,7 @@ export function FinishedSection() {
             </button>
           ) : null}
         </div>
-      </div>
+      ) : null}
     </section>
   );
 }
