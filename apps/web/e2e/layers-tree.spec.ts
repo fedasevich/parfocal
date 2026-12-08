@@ -236,3 +236,25 @@ for (const width of [340, 280]) {
     await expect(stage).toHaveAttribute("data-tool", "select");
   });
 }
+
+test("each object row shows its own outline as a small shape and the group keeps its square", async ({
+  page,
+}) => {
+  const { box } = await openSlide(page);
+  await drawRectangle(page, box, [200, 200], [320, 260]);
+  await drawRectangle(page, box, [400, 200], [440, 330]);
+  await expect(page.getByTestId("polygon-shape")).toHaveCount(2);
+  await classRow(page)
+    .getByRole("button", { name: /^Expand / })
+    .click();
+  await expect(shapeRows(page)).toHaveCount(2);
+  for (const index of [0, 1]) {
+    const outline = shapeRows(page).nth(index).getByTestId("layers-row-outline");
+    await expect(outline).toHaveCount(1);
+    expect(await outline.locator("path").getAttribute("d")).toMatch(/^M[\d. LM-]+Z$/);
+    const size = await outline.boundingBox();
+    expect(Math.round(size?.width ?? 0)).toBe(20);
+  }
+  await expect(classRow(page).getByTestId("layers-row-outline")).toHaveCount(0);
+  await page.getByTestId("layers-tree").screenshot({ path: "test-results/layers-outline.png" });
+});
