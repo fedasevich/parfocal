@@ -45,6 +45,10 @@ ROLE_ANNOTATE = "Role account annotation"
 ROLE_TASK_SLIDES = 2
 ADJUDICATED_TASKS = (QUEUE_TASK, DRAWN_TASK)
 GALLERY_TOUR = "Format gallery tour"
+ROLE_REVIEW_DESCRIPTION = (
+    "Check each region the AI drew on the two gallery slides. Agree when the outline "
+    "follows the tissue and disagree when it does not. Ask in the comments if a slide is unclear."
+)
 
 
 class UnknownRoleError(ValueError):
@@ -146,6 +150,7 @@ async def role_task(
     name: str,
     people: list[uuid.UUID],
     kind: TaskKind,
+    description: str | None = None,
 ) -> None:
     if not people or await task_named(connection, project_id, name) is not None:
         return
@@ -163,6 +168,7 @@ async def role_task(
         people,
         DecisionStyle.AGREE if reviewing else DecisionStyle.CERTAINTY,
         kind,
+        description=description,
     )
 
 
@@ -233,6 +239,7 @@ async def seed_role_work(
             ROLE_REVIEW,
             seats.get(REVIEWER, []),
             TaskKind.REVIEW,
+            ROLE_REVIEW_DESCRIPTION,
         )
         await role_task(
             connection,

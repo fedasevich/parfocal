@@ -20,6 +20,8 @@ from parfocal_api.tables import (
     review_assignments,
     review_decisions,
     task_nudges,
+    thread_messages,
+    threads,
 )
 from parfocal_api.task_last_change import EDIT_ACTIONS, last_changes
 
@@ -35,6 +37,7 @@ class ActivityKind(StrEnum):
     NUDGED = "nudged"
     EDITED = "edited"
     SIGNED_OFF = "signed-off"
+    COMMENTED = "commented"
 
 
 class ActivityEvent(BaseModel):
@@ -97,6 +100,14 @@ async def events_of(connection: AsyncConnection, row: Any) -> list[ActivityEvent
         .limit(SHOWN_SUBMISSIONS)
     ):
         events.append(ActivityEvent(kind=ActivityKind.NUDGED, at=moment, user_id=user_id))
+    for user_id, moment in await connection.execute(
+        select(thread_messages.c.user_id, thread_messages.c.created_at)
+        .join(threads, threads.c.id == thread_messages.c.thread_id)
+        .where(threads.c.task_id == row.id)
+        .order_by(thread_messages.c.created_at.desc())
+        .limit(SHOWN_SUBMISSIONS)
+    ):
+        events.append(ActivityEvent(kind=ActivityKind.COMMENTED, at=moment, user_id=user_id))
     for moment, details in await connection.execute(
         select(audit_events.c.occurred_at, audit_events.c.details)
         .where(

@@ -76,6 +76,8 @@ export function TaskDetailsDrawer({ task, onClose }: { task: ReviewTask; onClose
         return t`${name(event.user_id)} was nudged`;
       case "edited":
         return t`The task was edited`;
+      case "commented":
+        return t`${name(event.user_id)} commented`;
       case "signed-off":
         return t`Signed off by ${name(event.user_id)}`;
     }

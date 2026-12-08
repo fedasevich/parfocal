@@ -878,6 +878,30 @@ export const threads = [
     replies: 0,
     open: false,
   },
+  {
+    id: uuid(15, 5),
+    task: "RT-15",
+    slide: 2,
+    anchor: "T7",
+    title: "Is this unsure zone worth a second look?",
+    by: "DH" as PersonKey,
+    at: "2026-10-14T13:10:00+02:00",
+    last: "2026-10-14T14:02:00+02:00",
+    replies: 1,
+    open: true,
+  },
+  {
+    id: uuid(15, 6),
+    task: "RT-15",
+    slide: 2,
+    anchor: "R3⁺",
+    title: "The rim here is out of focus",
+    by: "AK" as PersonKey,
+    at: "2026-10-15T08:20:00+02:00",
+    last: "2026-10-15T09:05:00+02:00",
+    replies: 1,
+    open: false,
+  },
 ];
 
 export const slideDecisions = [

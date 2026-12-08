@@ -59908,7 +59908,8 @@
           "submitted",
           "nudged",
           "edited",
-          "signed-off"
+          "signed-off",
+          "commented"
         ],
         "title": "ActivityKind"
       },

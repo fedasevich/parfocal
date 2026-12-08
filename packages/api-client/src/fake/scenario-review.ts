@@ -290,6 +290,30 @@ export const comments: ScenarioComment[] = [
   ),
   comment(7, "R2⁺", "LM", "2026-10-15T10:44:00+02:00", "Check this rim on the CK slide."),
   comment(8, "T4", "SM", "2026-10-16T15:30:00+02:00", "Reactive sinus histiocytes, no atypia."),
+  comment(
+    9,
+    "T7",
+    "DH",
+    "2026-10-14T13:10:00+02:00",
+    `@[${uuid(1, 2)}] please look again at this unsure zone before you decide.`,
+  ),
+  comment(
+    10,
+    "T7",
+    "AK",
+    "2026-10-14T14:02:00+02:00",
+    "It is worth it, the cells at the edge are crowded.",
+    9,
+  ),
+  comment(11, "R3⁺", "AK", "2026-10-15T08:20:00+02:00", "The rim is out of focus, I skipped it."),
+  comment(
+    12,
+    "R3⁺",
+    "DH",
+    "2026-10-15T09:05:00+02:00",
+    "Fine, the scan is blurred there. Closing this.",
+    11,
+  ),
 ];
 
 export const visibleComments = (viewer: PersonKey, blind: boolean, researcher: PersonKey) =>

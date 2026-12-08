@@ -69,3 +69,23 @@ def test_a_task_description_is_changed_and_cleared(api: ApiAs, database: str) ->
     assert cleared.json()["description"] is None
     too_long = as_owner(api, s).patch(url, json={"description": "x" * 2001})
     assert too_long.status_code == 422
+
+
+def test_comments_on_the_task_show_in_its_activity(api: ApiAs, database: str) -> None:
+    s = study(database)
+    task = made(api, s)
+    url = f"/api/review-tasks/{task['id']}"
+    point = {"kind": "point", "geometry": {"type": "Point", "coordinates": [40, 20]}}
+    started = api(s.people["first"]).post(
+        f"{url}/slides/{s.slides[0]}/threads",
+        json={"title": "Margin", "body": "Is this clear?", "anchor": point},
+    )
+    assert started.status_code == 201, started.text
+    reply = as_owner(api, s).post(
+        f"{url}/slides/{s.slides[0]}/threads/{started.json()['id']}/messages",
+        json={"body": "Yes."},
+    )
+    assert reply.status_code == 201, reply.text
+    events = as_owner(api, s).get(f"{url}/activity").json()["events"]
+    commented = [event["user_id"] for event in events if event["kind"] == "commented"]
+    assert sorted(commented) == sorted([s.user("first"), s.user("owner")])

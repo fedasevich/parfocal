@@ -108,6 +108,7 @@ export const ActivityKind = {
   nudged: "nudged",
   edited: "edited",
   "signed-off": "signed-off",
+  commented: "commented",
 } as const;
 
 export interface ActivityEvent {

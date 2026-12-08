@@ -6,8 +6,9 @@ import {
   projectByCode,
   reviewTasks,
   type ScenarioReviewTask,
+  threads,
 } from "./scenario.ts";
-import { rt13, rt18 } from "./scenario-review.ts";
+import { comments, rt13, rt18 } from "./scenario-review.ts";
 
 const hour = 3_600_000;
 const edits = new Map<string, number>();
@@ -42,11 +43,19 @@ export const activityOf = (task: ScenarioReviewTask): TaskActivity => {
     task.status === "signed" ? new Date(Date.parse(created) + 5 * 24 * hour).toISOString() : null;
   if (signed) events.push({ kind: "signed-off", at: signed, user_id: owner });
   events.sort((a, b) => b.at.localeCompare(a.at));
+  const changedAt = events[0]?.at ?? created;
+  const anchors = new Set(
+    threads.filter((thread) => thread.task === task.code).map((thread) => thread.anchor),
+  );
+  for (const item of comments)
+    if (anchors.has(item.anchor))
+      events.push({ kind: "commented", at: item.at, user_id: people[item.by].id });
+  events.sort((a, b) => b.at.localeCompare(a.at));
   return {
     task_id: task.id,
     created_at: created,
     created_by_user_id: owner,
-    last_changed_at: events[0]?.at ?? created,
+    last_changed_at: changedAt,
     signed_off_at: signed,
     signed_off_by_user_id: signed ? owner : null,
     open_disagreements: task.status === "review" ? 2 : 0,

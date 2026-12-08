@@ -113,10 +113,12 @@ async def review_task(
     kind: TaskKind = TaskKind.REVIEW,
     template_id: uuid.UUID | None = None,
     scope: Scope | None = None,
+    description: str | None = None,
 ) -> uuid.UUID:
     reviewing = kind is TaskKind.REVIEW
     draft = TaskDraft(
         name=name,
+        description=description,
         kind=kind,
         slide_ids=list(sets),
         result_sets=[
