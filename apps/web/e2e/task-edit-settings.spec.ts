@@ -25,7 +25,7 @@ const edit = (page: Page) => page.getByTestId("task-edit");
 
 const openTab = async (flow: Locator, name: string) => {
   await flow
-    .getByRole("list", { name: "Steps" })
+    .getByRole("navigation", { name: "Sections" })
     .getByRole("button", { name: new RegExp(name) })
     .click();
 };

@@ -53,10 +53,6 @@ test("slides are removed and added, a slide with decisions is refused, and Save 
 }) => {
   await openEdit(page);
   const flow = page.getByTestId("task-edit");
-  await flow
-    .getByRole("tab", { name: /Slides/ })
-    .or(flow.getByText("Slides").first())
-    .click();
   const rows = flow.getByTestId("task-edit-slide");
   const before = await rows.count();
   await expect(flow.getByText("Has decisions, so it stays in the task").first()).toBeVisible();
@@ -80,20 +76,20 @@ test("reviewers are added and removed through the picker, and one who started st
 }) => {
   await openEdit(page);
   const flow = page.getByTestId("task-edit");
-  await flow.getByText("Reviewers", { exact: true }).first().click();
+  const section = flow.getByRole("region", { name: "Reviewers" });
   const picker = flow.getByRole("combobox", { name: "Who reviews" });
   await picker.click();
   const options = page.getByRole("option");
   await expect(options.first()).toBeVisible();
-  const countBefore = await flow.getByRole("button", { name: /^Remove / }).count();
+  const countBefore = await section.getByRole("button", { name: /^Remove / }).count();
   await options.last().click();
-  await expect(flow.getByRole("button", { name: /^Remove / })).toHaveCount(countBefore + 1);
-  await flow
+  await expect(section.getByRole("button", { name: /^Remove / })).toHaveCount(countBefore + 1);
+  await section
     .getByRole("button", { name: /^Remove / })
     .last()
     .click();
-  await expect(flow.getByRole("button", { name: /^Remove / })).toHaveCount(countBefore);
-  await flow
+  await expect(section.getByRole("button", { name: /^Remove / })).toHaveCount(countBefore);
+  await section
     .getByRole("button", { name: /^Remove / })
     .first()
     .click();
