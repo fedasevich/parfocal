@@ -14,6 +14,7 @@ import { createdRecordHandlers } from "./create-handlers.ts";
 import { datasetHandlers } from "./dataset-handlers.ts";
 import { deletedResultSetHandlers } from "./deleted-result-sets.ts";
 import { checklistHandlers, draftHandlers } from "./draft-handlers.ts";
+import { finishedTaskHandlers } from "./finished-tasks.ts";
 import { folderHandlers } from "./folder-handlers.ts";
 import { jobHandlers } from "./job-handlers.ts";
 import { paintedMapHandlers } from "./painted-map-handlers.ts";
@@ -61,6 +62,7 @@ export function fakeApiHandlers(scope: FakeApiScope): RequestHandler[] {
     ...signUpHandlers(),
     ...passwordSignInHandlers(),
     ...tourSwitchHandlers(),
+    ...finishedTaskHandlers(),
     ...scenarioHandlers(),
     ...reviewHandlers(),
     ...projectHandlers(),

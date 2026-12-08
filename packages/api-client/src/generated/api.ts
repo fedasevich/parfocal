@@ -1856,15 +1856,6 @@ export interface DecisionClearBatch {
   objects: string[];
 }
 
-export type DecisionCountsAnswers = { [key: string]: number };
-
-export interface DecisionCounts {
-  style: DecisionStyle;
-  counts_as: DecisionValue[];
-  counted: Partial<Record<DecisionValue, number>>;
-  answers: DecisionCountsAnswers;
-}
-
 export type DecisionKind = (typeof DecisionKind)[keyof typeof DecisionKind];
 
 export const DecisionKind = {
@@ -2371,6 +2362,15 @@ export const EstimateGap = {
 
 export type EvaluationDice = { [key: string]: RateOut };
 
+export type ParfocalApiEvaluationDecisionCountsAnswers = { [key: string]: number };
+
+export interface ParfocalApiEvaluationDecisionCounts {
+  style: DecisionStyle;
+  counts_as: DecisionValue[];
+  counted: Partial<Record<DecisionValue, number>>;
+  answers: ParfocalApiEvaluationDecisionCountsAnswers;
+}
+
 export interface KappaOut {
   first: string;
   second: string;
@@ -2421,7 +2421,7 @@ export interface Evaluation {
   task_id: string;
   sample: boolean;
   ai_result?: boolean;
-  decisions: DecisionCounts;
+  decisions: ParfocalApiEvaluationDecisionCounts;
   classes: ClassMetrics[];
   overall: ClassMetrics[];
   dice: EvaluationDice;
@@ -3059,6 +3059,29 @@ export interface FieldError {
  * @maxLength 255
  */
 export type FileName = string;
+
+export interface ParfocalApiMyWorkDecisionCounts {
+  agree: number;
+  disagree: number;
+  unsure: number;
+}
+
+export interface FinishedTask {
+  id: string;
+  code: string;
+  name: string;
+  project: ProjectRef;
+  slides: number;
+  finished_at: string;
+  signed_off: boolean;
+  decisions: ParfocalApiMyWorkDecisionCounts;
+}
+
+export interface FinishedTaskPage {
+  tasks: FinishedTask[];
+  total: number;
+  next_cursor: string | null;
+}
 
 export type FirstReadAnswers = { [key: string]: unknown };
 
@@ -6815,7 +6838,7 @@ export interface SharedOpinion {
 
 export interface SharedEvaluation {
   sample: boolean;
-  decisions: DecisionCounts;
+  decisions: ParfocalApiEvaluationDecisionCounts;
   classes: ClassMetrics[];
   overall: ClassMetrics[];
   dice: SharedEvaluationDice;
@@ -8648,6 +8671,15 @@ export type ListMySlidesParams = {
   reviewer_id?: string | null;
   storage?: SlideStorage | null;
   q?: string | null;
+  cursor?: string | null;
+  /**
+   * @minimum 1
+   * @maximum 200
+   */
+  limit?: number;
+};
+
+export type ListMyFinishedTasksParams = {
   cursor?: string | null;
   /**
    * @minimum 1
@@ -76446,6 +76478,216 @@ export function useListMySlides<TData = Awaited<ReturnType<typeof listMySlides>>
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
   const queryOptions = getListMySlidesQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type listMyFinishedTasksResponse200 = {
+  data: FinishedTaskPage;
+  status: 200;
+};
+
+export type listMyFinishedTasksResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type listMyFinishedTasksResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type listMyFinishedTasksResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type listMyFinishedTasksResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type listMyFinishedTasksResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type listMyFinishedTasksResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type listMyFinishedTasksResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type listMyFinishedTasksResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type listMyFinishedTasksResponseSuccess = listMyFinishedTasksResponse200 & {
+  headers: Headers;
+};
+export type listMyFinishedTasksResponseError = (
+  | listMyFinishedTasksResponse400
+  | listMyFinishedTasksResponse401
+  | listMyFinishedTasksResponse403
+  | listMyFinishedTasksResponse404
+  | listMyFinishedTasksResponse409
+  | listMyFinishedTasksResponse422
+  | listMyFinishedTasksResponse429
+  | listMyFinishedTasksResponse500
+) & {
+  headers: Headers;
+};
+
+export type listMyFinishedTasksResponse =
+  | listMyFinishedTasksResponseSuccess
+  | listMyFinishedTasksResponseError;
+
+export const getListMyFinishedTasksUrl = (params?: ListMyFinishedTasksParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/me/finished-tasks?${stringifiedParams}`
+    : `/api/me/finished-tasks`;
+};
+
+/**
+ * @summary List My Finished Tasks
+ */
+export const listMyFinishedTasks = async (
+  params?: ListMyFinishedTasksParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<listMyFinishedTasksResponse> => {
+  return apiFetch<listMyFinishedTasksResponse>(getListMyFinishedTasksUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListMyFinishedTasksQueryKey = (params?: ListMyFinishedTasksParams) => {
+  return [`/api/me/finished-tasks`, ...(params ? [params] : [])] as const;
+};
+
+export const getListMyFinishedTasksQueryOptions = <
+  TData = Awaited<ReturnType<typeof listMyFinishedTasks>>,
+  TError = Problem,
+>(
+  params?: ListMyFinishedTasksParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listMyFinishedTasks>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListMyFinishedTasksQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listMyFinishedTasks>>> = ({ signal }) =>
+    listMyFinishedTasks(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listMyFinishedTasks>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListMyFinishedTasksQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listMyFinishedTasks>>
+>;
+export type ListMyFinishedTasksQueryError = Problem;
+
+export function useListMyFinishedTasks<
+  TData = Awaited<ReturnType<typeof listMyFinishedTasks>>,
+  TError = Problem,
+>(
+  params: undefined | ListMyFinishedTasksParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listMyFinishedTasks>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listMyFinishedTasks>>,
+          TError,
+          Awaited<ReturnType<typeof listMyFinishedTasks>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListMyFinishedTasks<
+  TData = Awaited<ReturnType<typeof listMyFinishedTasks>>,
+  TError = Problem,
+>(
+  params?: ListMyFinishedTasksParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listMyFinishedTasks>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listMyFinishedTasks>>,
+          TError,
+          Awaited<ReturnType<typeof listMyFinishedTasks>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListMyFinishedTasks<
+  TData = Awaited<ReturnType<typeof listMyFinishedTasks>>,
+  TError = Problem,
+>(
+  params?: ListMyFinishedTasksParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listMyFinishedTasks>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary List My Finished Tasks
+ */
+
+export function useListMyFinishedTasks<
+  TData = Awaited<ReturnType<typeof listMyFinishedTasks>>,
+  TError = Problem,
+>(
+  params?: ListMyFinishedTasksParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listMyFinishedTasks>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListMyFinishedTasksQueryOptions(params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>;

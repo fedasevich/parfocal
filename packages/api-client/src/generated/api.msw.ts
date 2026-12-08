@@ -60,6 +60,7 @@ import type {
   ExportReviewedLayer200,
   FeedbackSent,
   FinalLayerStatus,
+  FinishedTaskPage,
   FirstRead,
   FolderDeleted,
   FolderDetail,
@@ -17512,6 +17513,35 @@ export const getListMySlidesResponseMock = (
   ...overrideResponse,
 });
 
+export const getListMyFinishedTasksResponseMock = (
+  overrideResponse: Partial<Extract<FinishedTaskPage, object>> = {},
+): FinishedTaskPage => ({
+  tasks: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+    id: faker.string.uuid(),
+    code: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    project: {
+      id: faker.string.uuid(),
+      code: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    },
+    slides: faker.number.int(),
+    finished_at: faker.date.past().toISOString().slice(0, 19) + "Z",
+    signed_off: faker.datatype.boolean(),
+    decisions: {
+      agree: faker.number.int(),
+      disagree: faker.number.int(),
+      unsure: faker.number.int(),
+    },
+  })),
+  total: faker.number.int(),
+  next_cursor: faker.helpers.arrayElement([
+    faker.string.alpha({ length: { min: 10, max: 20 } }),
+    null,
+  ]),
+  ...overrideResponse,
+});
+
 export const getGetMyTrackRecordResponseMock = (
   overrideResponse: Partial<Extract<TrackRecord, object>> = {},
 ): TrackRecord => ({
@@ -27302,6 +27332,30 @@ export const getListMySlidesMockHandler = (
   );
 };
 
+export const getListMyFinishedTasksMockHandler = (
+  overrideResponse?:
+    | FinishedTaskPage
+    | ((
+        info: Parameters<Parameters<typeof http.get>[1]>[0],
+      ) => Promise<FinishedTaskPage> | FinishedTaskPage),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    "*/api/me/finished-tasks",
+    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getListMyFinishedTasksResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
 export const getGetMyTrackRecordMockHandler = (
   overrideResponse?:
     | TrackRecord
@@ -29286,6 +29340,7 @@ export const getParfocalAPIMock = () => [
   getListMyReviewTasksMockHandler(),
   getListTasksAssignedByMeMockHandler(),
   getListMySlidesMockHandler(),
+  getListMyFinishedTasksMockHandler(),
   getGetMyTrackRecordMockHandler(),
   getGetMyAvailabilityMockHandler(),
   getSetMyAvailabilityMockHandler(),
