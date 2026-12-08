@@ -13,8 +13,9 @@ import {
   DropdownMenuTrigger,
 } from "@parfocal/ui/components/dropdown-menu";
 import { Icon } from "@parfocal/ui/components/icon";
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
+import { slideLink } from "../../shell/slide-link.ts";
 import { dataFiles, dataFormats, saveExports } from "../evaluation/task-outputs.tsx";
 
 export function TaskRowMenu({
@@ -22,9 +23,15 @@ export function TaskRowMenu({
   code,
   review,
   signedOff,
+  projectId,
+  firstSlide,
+  nudgeTitle,
   notify,
   onSettings,
 }: {
+  projectId: string;
+  firstSlide: string | undefined;
+  nudgeTitle: string | undefined;
   taskId: string;
   code: string;
   review: boolean;
@@ -59,6 +66,15 @@ export function TaskRowMenu({
       />
       <DropdownMenuContent align="end" className="w-60">
         <DropdownMenuGroup>
+          {firstSlide ? (
+            <DropdownMenuItem
+              data-testid="task-slides"
+              render={<Link {...slideLink({ projectId, slideId: firstSlide, taskId })} />}
+            >
+              <Icon name="eye" />
+              <Trans>Slides</Trans>
+            </DropdownMenuItem>
+          ) : null}
           {review ? (
             <>
               <DropdownMenuItem
@@ -85,6 +101,14 @@ export function TaskRowMenu({
             >
               <Icon name="database" />
               <Trans>Dataset</Trans>
+            </DropdownMenuItem>
+          ) : null}
+          {nudgeTitle !== undefined ? (
+            <DropdownMenuItem
+              onClick={() => void navigate({ to: "/team", search: { scene: "nudge" } })}
+            >
+              <Icon name="bell" />
+              {nudgeTitle}
             </DropdownMenuItem>
           ) : null}
         </DropdownMenuGroup>

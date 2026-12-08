@@ -8,7 +8,7 @@ import {
   useGetReviewTaskStates,
   useListProjectResultSets,
 } from "@parfocal/api-client";
-import { Button, buttonVariants } from "@parfocal/ui/components/button";
+import { Button } from "@parfocal/ui/components/button";
 import { Icon } from "@parfocal/ui/components/icon";
 import { Input } from "@parfocal/ui/components/input";
 import { Person } from "@parfocal/ui/components/person";
@@ -34,7 +34,6 @@ import { FilterChip, StatusTag } from "@parfocal/ui/components/tag";
 import { useQueries } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
-import { slideLink } from "../../shell/slide-link.ts";
 import { useCanStartTask } from "../../viewer/start-task-with-slide.tsx";
 import { formatDue, plural } from "../format.ts";
 import { okData } from "../placeholder.tsx";
@@ -347,18 +346,7 @@ function TaskRow({
       </TableCell>
       <TableCell className="w-px text-right whitespace-nowrap">
         <span className="inline-flex items-center gap-2">
-          {firstSlide ? (
-            <Link
-              {...slideLink({ projectId: project.id, slideId: firstSlide, taskId: task.id })}
-              title={t`Open the slides of this task in the full viewer`}
-              data-testid="task-slides"
-              className={buttonVariants({ size: "sm" })}
-            >
-              <Icon name="eye" />
-              <Trans>Slides</Trans>
-            </Link>
-          ) : null}
-          {status.label === "Signed off" ? null : status.label === "Ready to sign off" ? (
+          {status.label === "Ready to sign off" ? (
             <Button
               size="sm"
               variant="primary"
@@ -367,22 +355,21 @@ function TaskRow({
             >
               <Trans>Sign off</Trans>
             </Button>
-          ) : (
-            <Button
-              size="sm"
-              title={behind ? t`Nudge ${people.byId(behind.userId).name}` : t`Nudge`}
-              nativeButton={false}
-              render={<Link to="/team" search={{ scene: "nudge" }} />}
-            >
-              <Icon name="bell" />
-              <Trans>Nudge</Trans>
-            </Button>
-          )}
+          ) : null}
           <TaskRowMenu
             taskId={task.id}
+            projectId={project.id}
             code={task.code}
             review={detail?.kind !== "annotate"}
             signedOff={status.label === "Signed off"}
+            firstSlide={firstSlide}
+            nudgeTitle={
+              status.label === "Signed off" || status.label === "Ready to sign off"
+                ? undefined
+                : behind
+                  ? t`Nudge ${people.byId(behind.userId).name}`
+                  : t`Nudge`
+            }
             notify={notify}
             onSettings={onSettings}
           />

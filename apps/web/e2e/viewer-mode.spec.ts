@@ -267,7 +267,8 @@ test("the report and the task Slides link open the task slide in the same Review
   expect((await panelOf(page)).first).toBe("objects");
 
   await page.goto(`/projects/${p07}?tab=tasks`);
-  const slides = page.getByTestId("task-row").first().getByTestId("task-slides");
+  await page.getByTestId("task-row").first().getByTestId("task-row-menu").click();
+  const slides = page.getByTestId("task-slides");
   await expect(slides).not.toHaveAttribute("href", /workspace=/);
 });
 

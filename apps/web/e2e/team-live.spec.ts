@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "./a11y.ts";
 import { area, ok, realTags, signIn } from "./real.ts";
+import { chooseFromMenu } from "./task-menu.ts";
 
 interface Progress {
   user_id: string;
@@ -115,7 +116,7 @@ test("a nudge and a reassign from Team are stored", realTags(area.team), async (
   const { task, row } = pick;
   await page.goto(`/team?project=${task.project.id}&task=${task.id}&focus=${row.user_id}`);
   const reviewerRow = page.getByRole("region", { name: `${task.code} · ${task.name}` });
-  await reviewerRow.getByRole("button", { name: "Nudge" }).click();
+  await chooseFromMenu(page, reviewerRow, "Nudge");
   const nudge = page.getByRole("dialog", { name: "Nudge" });
   const sent = posted(page, new RegExp(`/api/review-tasks/${task.id}/nudges$`), "POST");
   await nudge.getByRole("button", { name: /Send/ }).click();
@@ -138,7 +139,7 @@ test("a nudge and a reassign from Team are stored", realTags(area.team), async (
   const name = members.find((member) => member.user_id === target?.user_id)?.display_name;
   test.skip(target === undefined || name === undefined, "Nobody else reviews in this project");
   if (target === undefined || name === undefined) return;
-  await reviewerRow.getByRole("button", { name: "Reassign" }).click();
+  await chooseFromMenu(page, reviewerRow, "Reassign");
   const reassign = page.getByRole("dialog", { name: "Reassign slides" });
   await reassign.getByRole("combobox", { name: "To" }).fill(name.split(" ")[0] ?? name);
   await page
