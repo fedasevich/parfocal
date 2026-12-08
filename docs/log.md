@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-08
 
+- PILOT-035 Owner 2026-12-08: add some seed for the comments on the tasks too. Queued after PILOT-034.
 - PILOT-034 Owner 2026-12-08: finished tasks should also show the colour and not look so different from the regular tasks. Starts when an agent slot frees.
 - PILOT-033 Owner 2026-12-08: the edit task UI is terrible, the footer is cut halfway up the page, slides should be visible and editable there, and reviewer selection should be the usual GitLab style picker from task creation.
 - PILOT-010 Lead 2026-12-08: all of PILOT-025 to PILOT-031 merged and released as v0.114.0, deploy running. Left: confirm the deploy, reseed the deployed app (PILOT-031 seeds a task description), a deployed check of the seven tasks (reviewer can open the evaluation from Finished, layer shapes in dark theme, drawer, edit with description, delete), and merging the agent fixing test_permissions.py for deleteReviewTask, getReviewTaskDeletion, removeTaskReviewer, addTaskSlides and listMyFinishedTasks, which fails on main since the PILOT-028 merge. Cost TODO.
