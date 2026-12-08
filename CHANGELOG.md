@@ -2,6 +2,29 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.116.0 (2026-12-08)
+
+### Features
+
+- PILOT-039: Send real nudges and share one task menu
+
+### Fixes
+
+- PILOT-038: Open About this task again after the description changes
+- PILOT-037: Align layer names on one mark column
+
+### Docs
+
+- PILOT-036: Keep the app English only
+- PILOT-010: Add the v0.115.0 walk
+- PILOT-010: Tick what the v0.115.0 walk passed
+- PILOT-010: Add tasks for the confirmed review gaps
+- PILOT-037: Queue the review gap fixes after the reset
+- PILOT-037: Claim the review gap fixes for Hydrogen
+- PILOT-038: Log the About this task reopen
+- PILOT-037: Log the layer name alignment
+- PILOT-039: Log real nudges and one task menu
+
 ## v0.115.0 (2026-12-08)
 
 ### Features
