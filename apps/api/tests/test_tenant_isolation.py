@@ -200,6 +200,7 @@ class Route:
     admin_rights: bool = False
     linked: bool = False
     counts_only: bool = False
+    counted: str = "people"
 
 
 LINK_SITE = Site()
@@ -2416,6 +2417,16 @@ GET_ROUTES = {
         Exposure.TENANT, lambda a: f"/api/review-tasks/{a.ids['task']}/my-display"
     ),
     "listDisplayPresets": Route(Exposure.TENANT, lambda _: "/api/display-presets"),
+    "getReviewTaskActivity": Route(
+        Exposure.TENANT, lambda a: f"/api/review-tasks/{a.ids['task']}/activity"
+    ),
+    "getReviewTaskDeletion": Route(
+        Exposure.TENANT,
+        lambda a: f"/api/review-tasks/{a.ids['task']}/deletion",
+        counts_only=True,
+        counted="slides",
+    ),
+    "listMyFinishedTasks": Route(Exposure.TENANT, lambda _: "/api/me/finished-tasks"),
     "listAdjudicatorCandidates": Route(
         Exposure.TENANT,
         lambda a: f"/api/review-tasks/{a.ids['task']}/disagreements/adjudicators",
@@ -2537,7 +2548,7 @@ def test_tenant_routes_show_a_member_their_own_data(
     response = prepared(api, route, monkeypatch)(a.member(route.admin_rights)).get(route.path(a))
     assert response.status_code == 200, response.text
     if route.counts_only:
-        assert response.json()["people"] >= 1
+        assert response.json()[route.counted] >= 1
     else:
         assert any(marker in text_of(response) for marker in a.markers)
 
