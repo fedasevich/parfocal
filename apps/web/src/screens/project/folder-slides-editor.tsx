@@ -26,16 +26,28 @@ export function FolderSlidesEditor({
   projectId,
   folderId,
   onClose,
+  onDeleteSlide,
 }: {
   projectId: string;
   folderId: string;
   onClose: () => void;
+  onDeleteSlide: (slideId: string) => void;
 }) {
   const detail = okData(useGetFolder(projectId, folderId).data);
-  return detail === undefined ? null : <EditorBody detail={detail} onClose={onClose} />;
+  return detail === undefined ? null : (
+    <EditorBody detail={detail} onClose={onClose} onDeleteSlide={onDeleteSlide} />
+  );
 }
 
-function EditorBody({ detail, onClose }: { detail: FolderDetail; onClose: () => void }) {
+function EditorBody({
+  detail,
+  onClose,
+  onDeleteSlide,
+}: {
+  detail: FolderDetail;
+  onClose: () => void;
+  onDeleteSlide: (slideId: string) => void;
+}) {
   const { t } = useLingui();
 
   const queryClient = useQueryClient();
@@ -96,7 +108,7 @@ function EditorBody({ detail, onClose }: { detail: FolderDetail; onClose: () => 
           <li
             key={draft.id}
             data-testid="slide-edit-row"
-            className="grid grid-cols-[auto_minmax(0,1.3fr)_minmax(0,1fr)] items-center gap-2"
+            className="grid grid-cols-[auto_minmax(0,1.3fr)_minmax(0,1fr)_auto] items-center gap-2"
           >
             <span className="flex gap-0.5">
               <Button
@@ -132,6 +144,17 @@ function EditorBody({ detail, onClose }: { detail: FolderDetail; onClose: () => 
               className="h-7 text-body-sm"
               onChange={(event) => edit(draft.id, { stain: event.target.value })}
             />
+            <Button
+              size="icon-xs"
+              variant="ghost"
+              aria-label={t`Delete slide ${draft.label}`}
+              onClick={() => {
+                onClose();
+                onDeleteSlide(draft.id);
+              }}
+            >
+              <Icon name="close" />
+            </Button>
           </li>
         ))}
       </ol>

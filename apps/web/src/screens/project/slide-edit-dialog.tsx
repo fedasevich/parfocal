@@ -17,10 +17,12 @@ export type EditableLooseSlide = {
 export function SlideEditDialog({
   slide,
   otherLabels,
+  folderName,
   onClose,
 }: {
   slide: EditableLooseSlide;
   otherLabels: readonly string[];
+  folderName: string | null;
   onClose: () => void;
 }) {
   const { t } = useLingui();
@@ -84,7 +86,11 @@ export function SlideEditDialog({
         if (!next) onClose();
       }}
       title={t`Edit slide`}
-      subtitle={t`Outside any folder. Label and stain.`}
+      subtitle={
+        folderName === null
+          ? t`Outside any folder. Label and stain.`
+          : t`Folder ${folderName}. Label and stain.`
+      }
       hint={
         failure ? (
           <span role="alert" className="text-bad">

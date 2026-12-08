@@ -695,11 +695,7 @@ export function SlidesTab({
                           sets={sets}
                           viewers={viewersOf(slide.id)}
                           expanded={open === slide.id}
-                          onEdit={
-                            owner && slide.folder === null
-                              ? () => setEditingSlide(slide)
-                              : undefined
-                          }
+                          onEdit={owner ? () => setEditingSlide(slide) : undefined}
                           onDelete={owner ? () => setDeletingSlides([slide]) : undefined}
                           onMove={owner ? () => setMoving(slide) : undefined}
                           onDragStart={owner ? () => setDragged(slide) : undefined}
@@ -730,6 +726,10 @@ export function SlidesTab({
           projectId={project.id}
           folderId={editing.id}
           onClose={() => setEditing(undefined)}
+          onDeleteSlide={(id) => {
+            const slide = slides.find((item) => item.id === id);
+            if (slide !== undefined) setDeletingSlides([slide]);
+          }}
         />
       ) : null}
       {renaming ? (
@@ -756,8 +756,11 @@ export function SlidesTab({
           key={editingSlide.id}
           slide={editingSlide}
           otherLabels={slides
-            .filter((item) => item.folder === null && item.id !== editingSlide.id)
+            .filter(
+              (item) => item.folder?.id === editingSlide.folder?.id && item.id !== editingSlide.id,
+            )
             .map((item) => item.label)}
+          folderName={editingSlide.folder?.name ?? null}
           onClose={() => setEditingSlide(undefined)}
         />
       ) : null}
