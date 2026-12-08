@@ -39,14 +39,17 @@ from parfocal_api.tables import (
     TaskSplit,
     review_assignments,
     review_decisions,
+    review_order,
     review_task_slides,
     review_tasks,
 )
 from parfocal_api.task_changes import (
     NotOnTaskError,
+    UnknownTaskSlideError,
     changeable_task,
     live_rows,
     person_of,
+    slide_worked_on,
     started_slides,
 )
 from parfocal_api.task_notices import iso, told
@@ -81,6 +84,16 @@ class ReviewerStartedError(ConflictError):
 class SlidesNeedReviewerError(ConflictError):
     code = "slides-need-reviewer"
     title = "Removing this reviewer would leave slides with nobody. Reassign them first"
+
+
+class SlideHasDecisionsError(ConflictError):
+    code = "slide-has-decisions"
+    title = "This slide already has decisions, so it stays in the task"
+
+
+class LastSlideError(ConflictError):
+    code = "last-slide"
+    title = "A task keeps at least one slide"
 
 
 class LastReviewerError(ConflictError):
@@ -378,4 +391,57 @@ async def add_task_slides(
     announce_worklist(
         background, live, row.tenant_id, await task_people(connection, task_id), task=task_id
     )
+    return await detail_of(connection, principal, await task_row(connection, task_id), True)
+
+
+@router.delete(
+    "/{task_id}/slides/{slide_id}",
+    operation_id="removeTaskSlide",
+    **require(Permission.EDIT_PROJECTS, write=True),
+)
+async def remove_task_slide(
+    task_id: uuid.UUID,
+    slide_id: uuid.UUID,
+    principal: CurrentPrincipal,
+    connection: TenantConnection,
+    background: BackgroundTasks,
+    live: RealtimeClient,
+) -> ReviewTaskDetail:
+    row = await changeable_task(connection, principal, task_id)
+    present = list(
+        await connection.scalars(
+            select(review_task_slides.c.slide_id).where(review_task_slides.c.task_id == task_id)
+        )
+    )
+    if slide_id not in present:
+        raise UnknownTaskSlideError
+    if len(present) == 1:
+        raise LastSlideError
+    if await slide_worked_on(connection, task_id, slide_id):
+        raise SlideHasDecisionsError
+    people = await task_people(connection, task_id)
+    await connection.execute(
+        delete(review_assignments).where(
+            review_assignments.c.task_id == task_id, review_assignments.c.slide_id == slide_id
+        )
+    )
+    await connection.execute(
+        delete(review_order).where(
+            review_order.c.task_id == task_id, review_order.c.slide_id == slide_id
+        )
+    )
+    await connection.execute(
+        delete(review_task_slides).where(
+            review_task_slides.c.task_id == task_id, review_task_slides.c.slide_id == slide_id
+        )
+    )
+    await audit(
+        connection,
+        principal,
+        AuditAction.TASK_SLIDE_REMOVED,
+        row.tenant_id,
+        task_id,
+        {"slides": 1},
+    )
+    announce_worklist(background, live, row.tenant_id, people, task=task_id)
     return await detail_of(connection, principal, await task_row(connection, task_id), True)

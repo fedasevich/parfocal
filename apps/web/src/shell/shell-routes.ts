@@ -12,6 +12,7 @@ export const shellRouteIds: ReadonlySet<string> = new Set([
   "/projects/$projectId/upload",
   "/team",
   "/settings/$section",
+  "/tasks/$taskId/edit",
   "/tasks/$taskId/disagreements",
   "/tasks/$taskId/sign-off",
   "/tasks/$taskId/evaluation",
@@ -24,6 +25,7 @@ export const shellRouteIds: ReadonlySet<string> = new Set([
 export const foldedShellRouteIds: ReadonlySet<string> = new Set<string>([
   "/projects/$projectId/tasks/new",
   "/projects/$projectId/upload",
+  "/tasks/$taskId/edit",
   "/tasks/$taskId/evaluation",
 ]);
 

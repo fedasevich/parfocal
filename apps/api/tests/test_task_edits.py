@@ -86,6 +86,23 @@ def test_a_reviewer_who_has_not_started_is_removed_and_one_who_has_stays(
     assert gone.status_code == 404
 
 
+def test_a_slide_without_decisions_is_removed_and_one_with_decisions_stays(
+    api: ApiAs, database: str
+) -> None:
+    s = study(database)
+    task = made(api, s)
+    url = f"/api/review-tasks/{task['id']}/slides"
+    give_decision(database, s, task["id"], s.slides[0], "first")
+    kept = as_owner(api, s).delete(f"{url}/{s.slides[0]}")
+    assert (kept.status_code, kept.json()["code"]) == (409, "slide-has-decisions")
+    removed = as_owner(api, s).delete(f"{url}/{s.slides[1]}")
+    assert removed.status_code == 200, removed.text
+    assert removed.json()["slide_count"] == 3
+    assert audited(database, task["id"], "task.slide-removed") == [{"slides": 1}]
+    again = as_owner(api, s).delete(f"{url}/{s.slides[1]}")
+    assert again.status_code == 400
+
+
 def test_removing_the_only_holder_of_a_slide_is_refused(api: ApiAs, database: str) -> None:
     s = study(database)
     task = made(api, s, split="even")

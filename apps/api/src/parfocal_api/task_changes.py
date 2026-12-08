@@ -196,6 +196,40 @@ async def started_slides(
     return set(await connection.scalars(select(worked.subquery().c.slide_id)))
 
 
+async def slide_worked_on(
+    connection: AsyncConnection, task_id: uuid.UUID, slide_id: uuid.UUID
+) -> bool:
+    seen = [
+        select(review_decisions.c.slide_id).where(
+            review_decisions.c.task_id == task_id, review_decisions.c.slide_id == slide_id
+        ),
+        select(review_edits.c.slide_id).where(
+            review_edits.c.task_id == task_id, review_edits.c.slide_id == slide_id
+        ),
+        select(review_edit_versions.c.slide_id).where(
+            review_edit_versions.c.task_id == task_id, review_edit_versions.c.slide_id == slide_id
+        ),
+        select(review_skips.c.slide_id).where(
+            review_skips.c.task_id == task_id, review_skips.c.slide_id == slide_id
+        ),
+        select(opinions.c.slide_id).where(
+            opinions.c.task_id == task_id, opinions.c.slide_id == slide_id
+        ),
+        select(annotations.c.slide_id).where(
+            annotations.c.task_id == task_id, annotations.c.slide_id == slide_id
+        ),
+        select(review_assignments.c.slide_id).where(
+            review_assignments.c.task_id == task_id,
+            review_assignments.c.slide_id == slide_id,
+            or_(
+                review_assignments.c.submitted_at.is_not(None),
+                review_assignments.c.first_read_at.is_not(None),
+            ),
+        ),
+    ]
+    return any([await connection.scalar(query.limit(1)) is not None for query in seen])
+
+
 async def place(
     connection: AsyncConnection,
     row: Any,

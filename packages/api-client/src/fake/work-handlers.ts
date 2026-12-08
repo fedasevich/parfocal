@@ -75,6 +75,7 @@ import { type SentTask, sentTasks } from "./sent-tasks.ts";
 import { participantScopes, withParticipantSlides } from "./study-participant.ts";
 import { lastChangeOf } from "./task-activity-handlers.ts";
 import { outlineOverlapOf } from "./task-outline-overlap.ts";
+import { slideEditsOf } from "./task-slide-edits.ts";
 import { fakeView } from "./view.ts";
 
 const taskByCode = (code: string): ScenarioReviewTask => {
@@ -310,7 +311,14 @@ export const toReviewTaskDetail = (task: ScenarioReviewTask): ReviewTaskDetail =
     ...projectSlides.slice(0, 2),
     ...(looseTaskSlides[task.code] ?? []).map(slideByIndex),
   ];
-  const own = [...lead, ...projectSlides.filter((slide) => !lead.includes(slide))];
+  const base = [...lead, ...projectSlides.filter((slide) => !lead.includes(slide))];
+  const changed = slideEditsOf(task.id);
+  const decided = Math.max(0, ...Object.values(task.progress).map((done) => done ?? 0));
+  const decidedIds = new Set(base.slice(0, decided).map((slide) => slide.id));
+  const own = [
+    ...base.filter((slide) => !changed.removed.has(slide.id)),
+    ...changed.added.flatMap((id) => slides.filter((slide) => slide.id === id)),
+  ];
   return {
     id: task.id,
     project_id: project.id,
@@ -345,6 +353,7 @@ export const toReviewTaskDetail = (task: ScenarioReviewTask): ReviewTaskDetail =
       slide_id: slide.id,
       result_set_id: resultSetOf(task.resultSet).id,
       reviewer_ids: task.reviewers.map((key) => people[key].id),
+      decision_count: decidedIds.has(slide.id) ? 1 : 0,
     })),
   };
 };

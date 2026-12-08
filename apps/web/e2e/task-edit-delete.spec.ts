@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import { expect, test } from "./a11y.ts";
 
 const p07 = "00000000-0000-4000-8003-000000000007";
@@ -11,8 +12,6 @@ test("a task's title and due date are edited from its menu", async ({ page }) =>
   const flow = page.getByTestId("task-edit");
   await flow.getByRole("textbox", { name: "Task name" }).fill("Renamed in the edit flow");
   await flow.getByLabel("Due date").fill("2026-12-30");
-  await page.getByTestId("task-edit-save").click();
-  await page.getByTestId("task-edit-save").click();
   await page.getByTestId("task-edit-save").click();
   await expect(page).toHaveURL(/tab=tasks/);
   const edited = page.getByTestId("task-row").filter({ hasText: "RT-14" });
@@ -32,15 +31,72 @@ test("a task is deleted from its menu after the confirm shows its decisions", as
   await expect(page.getByTestId("task-row").filter({ hasText: "RT-14" })).toHaveCount(0);
 });
 
-test("a reviewer who has started cannot be removed in the edit flow", async ({ page }) => {
+const openEdit = async (page: Page) => {
   await page.goto(`/projects/${p07}?tab=tasks`);
   const row = page.getByTestId("task-row").filter({ hasText: "RT-14" });
   await row.getByRole("button", { name: "More actions for RT-14" }).click();
   await page.getByRole("menuitem", { name: "Edit task" }).click();
+  await expect(page.getByTestId("task-edit")).toBeVisible();
+};
+
+test("the edit footer is pinned to the bottom of the viewport", async ({ page }) => {
+  await openEdit(page);
+  const bar = page.getByTestId("task-edit").getByRole("button", { name: "Save" });
+  const box = await bar.boundingBox();
+  const height = page.viewportSize()?.height ?? 0;
+  expect(box).not.toBeNull();
+  expect(height - ((box?.y ?? 0) + (box?.height ?? 0))).toBeLessThan(60);
+});
+
+test("slides are removed and added, a slide with decisions is refused, and Save keeps them", async ({
+  page,
+}) => {
+  await openEdit(page);
+  const flow = page.getByTestId("task-edit");
+  await flow
+    .getByRole("tab", { name: /Slides/ })
+    .or(flow.getByText("Slides").first())
+    .click();
+  const rows = flow.getByTestId("task-edit-slide");
+  const before = await rows.count();
+  await expect(flow.getByText("Has decisions, so it stays in the task").first()).toBeVisible();
+  await expect(rows.first().getByRole("button", { name: /^Remove / })).toBeDisabled();
+  await rows
+    .last()
+    .getByRole("button", { name: /^Remove / })
+    .click();
+  await expect(rows).toHaveCount(before - 1);
+  await flow.getByRole("button", { name: "Add slides" }).click();
+  const dialog = page.getByRole("dialog", { name: "Add slides" });
+  await dialog.getByRole("checkbox").first().check();
+  await dialog.getByRole("button", { name: /^Add 1 slide/ }).click();
+  await expect(rows).toHaveCount(before);
   await page.getByTestId("task-edit-save").click();
-  await page.getByTestId("task-edit-save").click();
-  const boxes = page.getByTestId("task-edit").getByRole("checkbox", { checked: true });
-  await boxes.first().click();
+  await expect(page).toHaveURL(/tab=tasks/);
+});
+
+test("reviewers are added and removed through the picker, and one who started stays", async ({
+  page,
+}) => {
+  await openEdit(page);
+  const flow = page.getByTestId("task-edit");
+  await flow.getByText("Reviewers", { exact: true }).first().click();
+  const picker = flow.getByRole("combobox", { name: "Who reviews" });
+  await picker.click();
+  const options = page.getByRole("option");
+  await expect(options.first()).toBeVisible();
+  const countBefore = await flow.getByRole("button", { name: /^Remove / }).count();
+  await options.last().click();
+  await expect(flow.getByRole("button", { name: /^Remove / })).toHaveCount(countBefore + 1);
+  await flow
+    .getByRole("button", { name: /^Remove / })
+    .last()
+    .click();
+  await expect(flow.getByRole("button", { name: /^Remove / })).toHaveCount(countBefore);
+  await flow
+    .getByRole("button", { name: /^Remove / })
+    .first()
+    .click();
   await page.getByTestId("task-edit-save").click();
   await expect(page.getByTestId("task-edit")).toContainText(/started|at least one reviewer/);
 });
