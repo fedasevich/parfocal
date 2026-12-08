@@ -120,6 +120,7 @@ from parfocal_api import (
     study_runs,
     study_templates,
     task_changes,
+    task_edits,
     task_report_layout,
     task_runs,
     task_timing,
@@ -312,6 +313,7 @@ def create_app(
     app.include_router(review_tasks.project_router)
     app.include_router(review_tasks.router)
     app.include_router(task_changes.router)
+    app.include_router(task_edits.router)
     app.include_router(task_withdrawal.router)
     app.include_router(reviewed_layer.router)
     app.include_router(annotate_layer.router)

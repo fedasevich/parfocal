@@ -28,6 +28,8 @@ export function TaskRowMenu({
   nudgeTitle,
   notify,
   onSettings,
+  onEdit,
+  onDelete,
 }: {
   projectId: string;
   firstSlide: string | undefined;
@@ -38,6 +40,8 @@ export function TaskRowMenu({
   signedOff: boolean;
   notify: (message: ReactNode) => void;
   onSettings: () => void;
+  onEdit?: (() => void) | undefined;
+  onDelete?: (() => void) | undefined;
 }) {
   const { t } = useLingui();
   const navigate = useNavigate();
@@ -159,6 +163,21 @@ export function TaskRowMenu({
           <Icon name="gear" />
           <Trans>Task settings</Trans>
         </DropdownMenuItem>
+        {onEdit ? (
+          <DropdownMenuItem onClick={onEdit}>
+            <Icon name="text" />
+            <Trans>Edit task</Trans>
+          </DropdownMenuItem>
+        ) : null}
+        {onDelete ? (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem variant="destructive" onClick={onDelete}>
+              <Icon name="close" />
+              <Trans>Delete task</Trans>
+            </DropdownMenuItem>
+          </>
+        ) : null}
       </DropdownMenuContent>
     </DropdownMenu>
   );

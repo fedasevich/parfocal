@@ -7582,6 +7582,12 @@ export interface TaskChange {
   outline_overlap?: OutlineOverlap | null;
 }
 
+export interface TaskDeletion {
+  decisions: number;
+  reviewers: number;
+  slides: number;
+}
+
 export type TaskPresetSettings = { [key: string]: SettingValue };
 
 export interface TaskPreset {
@@ -7666,6 +7672,19 @@ export interface TaskReportLayoutDraft {
 export interface TaskReviewerCreate {
   user_id: string;
   slide_ids?: string[] | null;
+}
+
+export interface TaskSlidesAdd {
+  /**
+   * @minItems 1
+   * @maxItems 500
+   */
+  slide_ids: string[];
+  /** @maxItems 500 */
+  result_sets?: SlideSet[];
+  model_name?: string | null;
+  /** @maxItems 500 */
+  drawn_slide_ids?: string[];
 }
 
 export interface TaskStates {
@@ -40559,6 +40578,153 @@ export const useChangeReviewTask = <TError = Problem, TContext = unknown>(
   return useMutation(getChangeReviewTaskMutationOptions(options), queryClient);
 };
 
+export type deleteReviewTaskResponse204 = {
+  data: void;
+  status: 204;
+};
+
+export type deleteReviewTaskResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type deleteReviewTaskResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type deleteReviewTaskResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type deleteReviewTaskResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type deleteReviewTaskResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type deleteReviewTaskResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type deleteReviewTaskResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type deleteReviewTaskResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type deleteReviewTaskResponseSuccess = deleteReviewTaskResponse204 & {
+  headers: Headers;
+};
+export type deleteReviewTaskResponseError = (
+  | deleteReviewTaskResponse400
+  | deleteReviewTaskResponse401
+  | deleteReviewTaskResponse403
+  | deleteReviewTaskResponse404
+  | deleteReviewTaskResponse409
+  | deleteReviewTaskResponse422
+  | deleteReviewTaskResponse429
+  | deleteReviewTaskResponse500
+) & {
+  headers: Headers;
+};
+
+export type deleteReviewTaskResponse =
+  | deleteReviewTaskResponseSuccess
+  | deleteReviewTaskResponseError;
+
+export const getDeleteReviewTaskUrl = (taskId: string) => {
+  return `/api/review-tasks/${taskId}`;
+};
+
+/**
+ * @summary Delete Review Task
+ */
+export const deleteReviewTask = async (
+  taskId: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<deleteReviewTaskResponse> => {
+  return apiFetch<deleteReviewTaskResponse>(getDeleteReviewTaskUrl(taskId), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteReviewTaskMutationKey = () => ["deleteReviewTask"] as const;
+
+export const getDeleteReviewTaskMutationOptions = <TError = Problem, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteReviewTask>>,
+    TError,
+    DeleteReviewTaskMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteReviewTask>>,
+  TError,
+  DeleteReviewTaskMutationVariables,
+  TContext
+> => {
+  const mutationKey = getDeleteReviewTaskMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteReviewTask>>,
+    DeleteReviewTaskMutationVariables
+  > = (props) => {
+    const { taskId } = props ?? {};
+
+    return deleteReviewTask(taskId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteReviewTaskMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteReviewTask>>
+>;
+
+export type DeleteReviewTaskMutationError = Problem;
+export type DeleteReviewTaskMutationVariables = { taskId: string };
+
+/**
+ * @summary Delete Review Task
+ */
+export const useDeleteReviewTask = <TError = Problem, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof deleteReviewTask>>,
+      TError,
+      DeleteReviewTaskMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof deleteReviewTask>>,
+  TError,
+  DeleteReviewTaskMutationVariables,
+  TContext
+> => {
+  return useMutation(getDeleteReviewTaskMutationOptions(options), queryClient);
+};
+
 export type nudgeReviewerResponse201 = {
   data: Nudge;
   status: 201;
@@ -41346,6 +41512,523 @@ export const useAddTaskReviewer = <TError = Problem, TContext = unknown>(
   TContext
 > => {
   return useMutation(getAddTaskReviewerMutationOptions(options), queryClient);
+};
+
+export type getReviewTaskDeletionResponse200 = {
+  data: TaskDeletion;
+  status: 200;
+};
+
+export type getReviewTaskDeletionResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type getReviewTaskDeletionResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type getReviewTaskDeletionResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type getReviewTaskDeletionResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type getReviewTaskDeletionResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type getReviewTaskDeletionResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type getReviewTaskDeletionResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type getReviewTaskDeletionResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type getReviewTaskDeletionResponseSuccess = getReviewTaskDeletionResponse200 & {
+  headers: Headers;
+};
+export type getReviewTaskDeletionResponseError = (
+  | getReviewTaskDeletionResponse400
+  | getReviewTaskDeletionResponse401
+  | getReviewTaskDeletionResponse403
+  | getReviewTaskDeletionResponse404
+  | getReviewTaskDeletionResponse409
+  | getReviewTaskDeletionResponse422
+  | getReviewTaskDeletionResponse429
+  | getReviewTaskDeletionResponse500
+) & {
+  headers: Headers;
+};
+
+export type getReviewTaskDeletionResponse =
+  | getReviewTaskDeletionResponseSuccess
+  | getReviewTaskDeletionResponseError;
+
+export const getGetReviewTaskDeletionUrl = (taskId: string) => {
+  return `/api/review-tasks/${taskId}/deletion`;
+};
+
+/**
+ * @summary Get Review Task Deletion
+ */
+export const getReviewTaskDeletion = async (
+  taskId: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<getReviewTaskDeletionResponse> => {
+  return apiFetch<getReviewTaskDeletionResponse>(getGetReviewTaskDeletionUrl(taskId), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetReviewTaskDeletionQueryKey = (taskId: string) => {
+  return [`/api/review-tasks/${taskId}/deletion`] as const;
+};
+
+export const getGetReviewTaskDeletionQueryOptions = <
+  TData = Awaited<ReturnType<typeof getReviewTaskDeletion>>,
+  TError = Problem,
+>(
+  taskId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getReviewTaskDeletion>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetReviewTaskDeletionQueryKey(taskId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getReviewTaskDeletion>>> = ({ signal }) =>
+    getReviewTaskDeletion(taskId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: taskId !== null && taskId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getReviewTaskDeletion>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type GetReviewTaskDeletionQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getReviewTaskDeletion>>
+>;
+export type GetReviewTaskDeletionQueryError = Problem;
+
+export function useGetReviewTaskDeletion<
+  TData = Awaited<ReturnType<typeof getReviewTaskDeletion>>,
+  TError = Problem,
+>(
+  taskId: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getReviewTaskDeletion>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getReviewTaskDeletion>>,
+          TError,
+          Awaited<ReturnType<typeof getReviewTaskDeletion>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetReviewTaskDeletion<
+  TData = Awaited<ReturnType<typeof getReviewTaskDeletion>>,
+  TError = Problem,
+>(
+  taskId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getReviewTaskDeletion>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getReviewTaskDeletion>>,
+          TError,
+          Awaited<ReturnType<typeof getReviewTaskDeletion>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetReviewTaskDeletion<
+  TData = Awaited<ReturnType<typeof getReviewTaskDeletion>>,
+  TError = Problem,
+>(
+  taskId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getReviewTaskDeletion>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Get Review Task Deletion
+ */
+
+export function useGetReviewTaskDeletion<
+  TData = Awaited<ReturnType<typeof getReviewTaskDeletion>>,
+  TError = Problem,
+>(
+  taskId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getReviewTaskDeletion>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetReviewTaskDeletionQueryOptions(taskId, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type removeTaskReviewerResponse200 = {
+  data: ReviewTaskDetail;
+  status: 200;
+};
+
+export type removeTaskReviewerResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type removeTaskReviewerResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type removeTaskReviewerResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type removeTaskReviewerResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type removeTaskReviewerResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type removeTaskReviewerResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type removeTaskReviewerResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type removeTaskReviewerResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type removeTaskReviewerResponseSuccess = removeTaskReviewerResponse200 & {
+  headers: Headers;
+};
+export type removeTaskReviewerResponseError = (
+  | removeTaskReviewerResponse400
+  | removeTaskReviewerResponse401
+  | removeTaskReviewerResponse403
+  | removeTaskReviewerResponse404
+  | removeTaskReviewerResponse409
+  | removeTaskReviewerResponse422
+  | removeTaskReviewerResponse429
+  | removeTaskReviewerResponse500
+) & {
+  headers: Headers;
+};
+
+export type removeTaskReviewerResponse =
+  | removeTaskReviewerResponseSuccess
+  | removeTaskReviewerResponseError;
+
+export const getRemoveTaskReviewerUrl = (taskId: string, userId: string) => {
+  return `/api/review-tasks/${taskId}/reviewers/${userId}`;
+};
+
+/**
+ * @summary Remove Task Reviewer
+ */
+export const removeTaskReviewer = async (
+  taskId: string,
+  userId: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<removeTaskReviewerResponse> => {
+  return apiFetch<removeTaskReviewerResponse>(getRemoveTaskReviewerUrl(taskId, userId), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getRemoveTaskReviewerMutationKey = () => ["removeTaskReviewer"] as const;
+
+export const getRemoveTaskReviewerMutationOptions = <
+  TError = Problem,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof removeTaskReviewer>>,
+    TError,
+    RemoveTaskReviewerMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof removeTaskReviewer>>,
+  TError,
+  RemoveTaskReviewerMutationVariables,
+  TContext
+> => {
+  const mutationKey = getRemoveTaskReviewerMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof removeTaskReviewer>>,
+    RemoveTaskReviewerMutationVariables
+  > = (props) => {
+    const { taskId, userId } = props ?? {};
+
+    return removeTaskReviewer(taskId, userId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RemoveTaskReviewerMutationResult = NonNullable<
+  Awaited<ReturnType<typeof removeTaskReviewer>>
+>;
+
+export type RemoveTaskReviewerMutationError = Problem;
+export type RemoveTaskReviewerMutationVariables = { taskId: string; userId: string };
+
+/**
+ * @summary Remove Task Reviewer
+ */
+export const useRemoveTaskReviewer = <TError = Problem, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof removeTaskReviewer>>,
+      TError,
+      RemoveTaskReviewerMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof removeTaskReviewer>>,
+  TError,
+  RemoveTaskReviewerMutationVariables,
+  TContext
+> => {
+  return useMutation(getRemoveTaskReviewerMutationOptions(options), queryClient);
+};
+
+export type addTaskSlidesResponse201 = {
+  data: ReviewTaskDetail;
+  status: 201;
+};
+
+export type addTaskSlidesResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type addTaskSlidesResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type addTaskSlidesResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type addTaskSlidesResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type addTaskSlidesResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type addTaskSlidesResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type addTaskSlidesResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type addTaskSlidesResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type addTaskSlidesResponseSuccess = addTaskSlidesResponse201 & {
+  headers: Headers;
+};
+export type addTaskSlidesResponseError = (
+  | addTaskSlidesResponse400
+  | addTaskSlidesResponse401
+  | addTaskSlidesResponse403
+  | addTaskSlidesResponse404
+  | addTaskSlidesResponse409
+  | addTaskSlidesResponse422
+  | addTaskSlidesResponse429
+  | addTaskSlidesResponse500
+) & {
+  headers: Headers;
+};
+
+export type addTaskSlidesResponse = addTaskSlidesResponseSuccess | addTaskSlidesResponseError;
+
+export const getAddTaskSlidesUrl = (taskId: string) => {
+  return `/api/review-tasks/${taskId}/slides`;
+};
+
+/**
+ * @summary Add Task Slides
+ */
+export const addTaskSlides = async (
+  taskId: string,
+  taskSlidesAdd: TaskSlidesAdd,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<addTaskSlidesResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return apiFetch<addTaskSlidesResponse>(getAddTaskSlidesUrl(taskId), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    body: JSON.stringify(taskSlidesAdd),
+  });
+};
+
+export const getAddTaskSlidesMutationKey = () => ["addTaskSlides"] as const;
+
+export const getAddTaskSlidesMutationOptions = <TError = Problem, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof addTaskSlides>>,
+    TError,
+    AddTaskSlidesMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof addTaskSlides>>,
+  TError,
+  AddTaskSlidesMutationVariables,
+  TContext
+> => {
+  const mutationKey = getAddTaskSlidesMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof addTaskSlides>>,
+    AddTaskSlidesMutationVariables
+  > = (props) => {
+    const { taskId, data } = props ?? {};
+
+    return addTaskSlides(taskId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AddTaskSlidesMutationResult = NonNullable<Awaited<ReturnType<typeof addTaskSlides>>>;
+export type AddTaskSlidesMutationBody = TaskSlidesAdd;
+export type AddTaskSlidesMutationError = Problem;
+export type AddTaskSlidesMutationVariables = { taskId: string; data: TaskSlidesAdd };
+
+/**
+ * @summary Add Task Slides
+ */
+export const useAddTaskSlides = <TError = Problem, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof addTaskSlides>>,
+      TError,
+      AddTaskSlidesMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof addTaskSlides>>,
+  TError,
+  AddTaskSlidesMutationVariables,
+  TContext
+> => {
+  return useMutation(getAddTaskSlidesMutationOptions(options), queryClient);
 };
 
 export type withdrawReviewTaskResponse200 = {
