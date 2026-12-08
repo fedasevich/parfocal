@@ -13,6 +13,7 @@ import { Button, buttonVariants } from "@parfocal/ui/components/button";
 import { FlowBar, FlowPage, type FlowStep } from "@parfocal/ui/components/flow-page";
 import { Input } from "@parfocal/ui/components/input";
 import { SkeletonZone } from "@parfocal/ui/components/skeleton-layouts";
+import { Textarea } from "@parfocal/ui/components/textarea";
 import { Zone } from "@parfocal/ui/components/zone";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
@@ -72,6 +73,7 @@ function TaskEditFlow({ task, data }: { task: ReviewTaskDetail; data: TaskData }
   const [page, setPage] = useState<EditPage>("details");
   const [name, setName] = useState(task.name);
   const [due, setDue] = useState(task.due_on ?? "");
+  const [description, setDescription] = useState(task.description ?? "");
   const [added, setAdded] = useState<string[]>([]);
   const [reviewers, setReviewers] = useState<string[]>(keptReviewers);
   const [adding, setAdding] = useState(false);
@@ -103,6 +105,7 @@ function TaskEditFlow({ task, data }: { task: ReviewTaskDetail; data: TaskData }
   const changes = [
     trimmed !== task.name ? "name" : null,
     due !== (task.due_on ?? "") ? "due" : null,
+    description.trim() !== (task.description ?? "") ? "description" : null,
     added.length ? "slides" : null,
     reviewers.some((id) => !keptReviewers.includes(id)) ? "added" : null,
     keptReviewers.some((id) => !reviewers.includes(id)) ? "removed" : null,
@@ -132,10 +135,18 @@ function TaskEditFlow({ task, data }: { task: ReviewTaskDetail; data: TaskData }
       for (const id of keptReviewers.filter((who) => !reviewers.includes(who))) {
         await removeReviewer.mutateAsync({ taskId: task.id, userId: id });
       }
-      if (trimmed !== task.name || due !== (task.due_on ?? "")) {
+      if (
+        trimmed !== task.name ||
+        due !== (task.due_on ?? "") ||
+        description.trim() !== (task.description ?? "")
+      ) {
         await change.mutateAsync({
           taskId: task.id,
-          data: { name: trimmed, due_on: due === "" ? null : due },
+          data: {
+            name: trimmed,
+            due_on: due === "" ? null : due,
+            description: description.trim() === "" ? null : description.trim(),
+          },
         });
       }
     } catch (error) {
@@ -264,6 +275,22 @@ function TaskEditFlow({ task, data }: { task: ReviewTaskDetail; data: TaskData }
                 value={due}
                 onChange={(event) => setDue(event.target.value)}
               />
+            </div>
+            <div className="grid gap-1.5 text-body-sm">
+              <span className="font-medium text-fg">
+                <Trans>Description</Trans>
+              </span>
+              <Textarea
+                aria-label={t`Description`}
+                value={description}
+                maxLength={2000}
+                rows={4}
+                placeholder={t`What the reviewer should know and look for. Optional.`}
+                onChange={(event) => setDescription(event.target.value)}
+              />
+              <small className="text-caption text-fg-faint">
+                {t`${description.length} of 2000`}
+              </small>
             </div>
           </Zone>
         ) : null}

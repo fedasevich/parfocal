@@ -60,6 +60,7 @@ import {
 } from "./scenario-task.ts";
 import { recordSentTask } from "./sent-tasks.ts";
 import { mergedStudyTemplates, studyTemplateHandlers } from "./study-template-store.ts";
+import { noteTaskEdit } from "./task-activity-handlers.ts";
 import { taskEditHandlers } from "./task-edit-handlers.ts";
 import { setOutlineOverlap } from "./task-outline-overlap.ts";
 import { toReviewTaskDetail } from "./work-handlers.ts";
@@ -307,6 +308,7 @@ export const toCreatedTask = (projectId: string, draft: TaskDraft): ReviewTaskDe
   },
   created_by_user_id: people.DH.id,
   created_at: `${newTask.sentOn}T14:30:00+02:00`,
+  last_changed_at: `${newTask.sentOn}T14:30:00+02:00`,
   slide_count:
     draft.slide_ids?.length ||
     (draft.result_sets?.length ?? 0) + (draft.drawn_slide_ids?.length ?? 0),
@@ -340,6 +342,8 @@ const changeTask = http.patch<{ taskId: string }>(
     if (task.status === "signed" && body.due_on != null)
       return problem(409, "task-signed-off", "This task is signed off");
     if (body.name != null) task.name = body.name;
+    if (body.description !== undefined) task.description = body.description ?? "";
+    noteTaskEdit(task.id, Date.now());
     if (body.due_on != null) task.dueOn = body.due_on;
     if (body.display?.add_missed != null) setAddMissed(task.code, body.display.add_missed);
     if (body.outline_overlap != null) {

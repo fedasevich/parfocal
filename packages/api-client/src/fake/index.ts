@@ -33,6 +33,7 @@ import { signUpHandlers } from "./sign-up-handlers.ts";
 import { statusHandlers } from "./status-handlers.ts";
 import { studyLinkHandlers } from "./study-link-handlers.ts";
 import { studyRunHandlers } from "./study-run-handlers.ts";
+import { taskActivityHandlers } from "./task-activity-handlers.ts";
 import { taskExportHandlers } from "./task-export-handlers.ts";
 import { taskHandlers } from "./task-handlers.ts";
 import { teamActionHandlers } from "./team-handlers.ts";
@@ -68,6 +69,7 @@ export function fakeApiHandlers(scope: FakeApiScope): RequestHandler[] {
     ...projectHandlers(),
     ...workHandlers(),
     ...checklistHandlers(),
+    ...taskActivityHandlers(),
     ...taskHandlers(),
     ...jobHandlers(),
     ...adminHandlers(),

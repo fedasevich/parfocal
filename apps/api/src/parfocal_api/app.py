@@ -119,6 +119,7 @@ from parfocal_api import (
     study_participants,
     study_runs,
     study_templates,
+    task_activity,
     task_changes,
     task_edits,
     task_report_layout,
@@ -347,6 +348,7 @@ def create_app(
     app.include_router(notifications.schedule_router)
     app.include_router(search.router)
     app.include_router(review_states.router)
+    app.include_router(task_activity.router)
     app.include_router(review_decisions.router)
     app.include_router(review_decision_batches.router)
     app.include_router(decision_notes.router)

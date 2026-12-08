@@ -34,12 +34,14 @@ import { FilterChip, StatusTag } from "@parfocal/ui/components/tag";
 import { useQueries } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
+import { now } from "../../clock.ts";
 import { useCanStartTask } from "../../viewer/start-task-with-slide.tsx";
-import { formatDue, plural } from "../format.ts";
+import { formatDue, plural, relativeTime } from "../format.ts";
 import { okData } from "../placeholder.tsx";
 import { DeleteTaskModal } from "./delete-task-modal.tsx";
 import { reviewerProgress, taskStatus } from "./model.ts";
 import { usePeople } from "./people.ts";
+import { TaskDetailsDrawer } from "./task-details-drawer.tsx";
 import { type TaskSort, taskListView, taskStatusLabels } from "./task-list-view.ts";
 import { TaskRowMenu } from "./task-row-menu.tsx";
 import { TaskSettingsDrawer } from "./task-settings-drawer.tsx";
@@ -61,9 +63,11 @@ export function TasksTab({
 }) {
   const { t } = useLingui();
   const [settingsOf, setSettingsOf] = useState<string | null>(null);
+  const [detailsOf, setDetailsOf] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<ReviewTask | null>(null);
   const mayStart = useCanStartTask(project.id, false);
   const opened = tasks.find((task) => task.id === settingsOf);
+  const detailed = tasks.find((task) => task.id === detailsOf);
   const people = usePeople();
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<string | undefined>(undefined);
@@ -262,6 +266,7 @@ export function TasksTab({
                 mayManage={mayStart}
                 onDelete={() => setDeleting(task)}
                 onSettings={() => setSettingsOf(task.id)}
+                onDetails={() => setDetailsOf(task.id)}
               />
             ))}
           </TableBody>
@@ -282,6 +287,7 @@ export function TasksTab({
           }}
         />
       ) : null}
+      {detailed ? <TaskDetailsDrawer task={detailed} onClose={() => setDetailsOf(null)} /> : null}
       {opened ? (
         <TaskSettingsDrawer task={opened} onClose={() => setSettingsOf(null)} toast={toast} />
       ) : null}
@@ -294,6 +300,7 @@ function TaskRow({
   task,
   notify,
   onSettings,
+  onDetails,
   onDelete,
   mayManage,
 }: {
@@ -303,6 +310,7 @@ function TaskRow({
   task: ReviewTask;
   notify: (message: ReactNode) => void;
   onSettings: () => void;
+  onDetails: () => void;
 }) {
   const { t } = useLingui();
   const navigate = useNavigate();
@@ -328,9 +336,14 @@ function TaskRow({
     >
       <TableCell>
         <span className="grid min-w-0 gap-0.5">
-          <b className="font-semibold text-fg">
+          <button
+            type="button"
+            data-testid="task-title"
+            onClick={onDetails}
+            className="m-0 cursor-pointer rounded-sm border-0 bg-transparent p-0 text-left font-semibold text-fg hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
             <span className="font-mono">{task.code}</span> · {task.name}
-          </b>
+          </button>
           <small className="max-w-85 truncate text-caption text-fg-faint">
             {facts.join(" · ")}
           </small>
@@ -366,7 +379,12 @@ function TaskRow({
       </TableCell>
       <TableCell className="whitespace-nowrap!">{dueText(task.due_on)}</TableCell>
       <TableCell>
-        <StatusTag tone={status.tone}>{status.label}</StatusTag>
+        <span className="grid justify-items-start gap-0.5">
+          <StatusTag tone={status.tone}>{status.label}</StatusTag>
+          <small className="text-caption text-fg-faint" data-testid="task-changed">
+            <Trans>Changed {relativeTime(new Date(task.last_changed_at), now())}</Trans>
+          </small>
+        </span>
       </TableCell>
       <TableCell className="w-px text-right whitespace-nowrap">
         <span className="inline-flex items-center gap-2">
@@ -396,6 +414,7 @@ function TaskRow({
             }
             notify={notify}
             onSettings={onSettings}
+            onDetails={onDetails}
             onEdit={
               mayManage
                 ? () => void navigate({ to: "/tasks/$taskId/edit", params: { taskId: task.id } })

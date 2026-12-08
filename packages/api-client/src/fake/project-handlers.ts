@@ -82,6 +82,7 @@ import { annotateStubTaskId, rt13, rt18 } from "./scenario-review.ts";
 import { opinionForms, studyTemplates, taskSlides } from "./scenario-task.ts";
 import { annotateTaskClasses, annotateTaskSlides } from "./shared-layer-handlers.ts";
 import { withParticipantTasks } from "./study-participant.ts";
+import { lastChangeOf } from "./task-activity-handlers.ts";
 import { outlineOverlapOf } from "./task-outline-overlap.ts";
 import { addedResultSets } from "./upload-handlers.ts";
 import { toSlideRow } from "./work-handlers.ts";
@@ -209,6 +210,7 @@ export const toReviewTask = (task: ScenarioReviewTask): ReviewTask => {
     display: taskDisplayFor(task.code),
     created_by_user_id: people[project.owner].id,
     created_at: `${task.sentOn}T09:00:00+02:00`,
+    last_changed_at: lastChangeOf(task),
     slide_count: task.slides,
     reviewer_count: task.reviewers.length,
   };

@@ -98,6 +98,25 @@ export interface AccountCodeSent {
  */
 export type AccountName = string;
 
+export type ActivityKind = (typeof ActivityKind)[keyof typeof ActivityKind];
+
+export const ActivityKind = {
+  created: "created",
+  assigned: "assigned",
+  decided: "decided",
+  submitted: "submitted",
+  nudged: "nudged",
+  edited: "edited",
+  "signed-off": "signed-off",
+} as const;
+
+export interface ActivityEvent {
+  kind: ActivityKind;
+  at: string;
+  user_id: string | null;
+  detail?: string | null;
+}
+
 export type ActorKind = (typeof ActorKind)[keyof typeof ActorKind];
 
 export const ActorKind = {
@@ -6433,6 +6452,7 @@ export interface ReviewTask {
   counts_as_changes: CountsAsChange[];
   created_by_user_id: string | null;
   created_at: string;
+  last_changed_at: string;
   withdrawn_at?: string | null;
   withdrawn_by_user_id?: string | null;
   slide_count: number;
@@ -6493,6 +6513,7 @@ export interface ReviewTaskDetail {
   counts_as_changes: CountsAsChange[];
   created_by_user_id: string | null;
   created_at: string;
+  last_changed_at: string;
   withdrawn_at?: string | null;
   withdrawn_by_user_id?: string | null;
   slide_count: number;
@@ -6510,6 +6531,11 @@ export interface ReviewedLayer {
   added: Annotation[];
   marks?: Annotation[];
   summary: LayerSummary;
+}
+
+export interface ReviewerActivity {
+  user_id: string;
+  last_decision_at: string | null;
 }
 
 export interface ReviewerLeft {
@@ -7574,6 +7600,18 @@ export interface Target {
   origin: Origin;
 }
 
+export interface TaskActivity {
+  task_id: string;
+  created_at: string;
+  created_by_user_id: string | null;
+  last_changed_at: string;
+  signed_off_at: string | null;
+  signed_off_by_user_id: string | null;
+  open_disagreements: number;
+  reviewers: ReviewerActivity[];
+  events: ActivityEvent[];
+}
+
 export interface TaskAdjudication {
   adjudication_id: string;
   slide_id: string;
@@ -7592,8 +7630,14 @@ export interface TaskAdjudication {
  */
 export type TaskName = string;
 
+/**
+ * @maxLength 2000
+ */
+export type TaskDescription = string;
+
 export interface TaskChange {
   name?: TaskName | null;
+  description?: TaskDescription | null;
   scope?: Scope | null;
   extra_scopes?: ExtraScopes | null;
   blinded?: boolean | null;
@@ -7613,11 +7657,6 @@ export interface TaskDeletion {
   reviewers: number;
   slides: number;
 }
-
-/**
- * @maxLength 2000
- */
-export type TaskDescription = string;
 
 export type TaskPresetSettings = { [key: string]: SettingValue };
 
@@ -56645,6 +56684,207 @@ export const useReopenReviewTask = <TError = Problem, TContext = unknown>(
 > => {
   return useMutation(getReopenReviewTaskMutationOptions(options), queryClient);
 };
+
+export type getReviewTaskActivityResponse200 = {
+  data: TaskActivity;
+  status: 200;
+};
+
+export type getReviewTaskActivityResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type getReviewTaskActivityResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type getReviewTaskActivityResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type getReviewTaskActivityResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type getReviewTaskActivityResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type getReviewTaskActivityResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type getReviewTaskActivityResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type getReviewTaskActivityResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type getReviewTaskActivityResponseSuccess = getReviewTaskActivityResponse200 & {
+  headers: Headers;
+};
+export type getReviewTaskActivityResponseError = (
+  | getReviewTaskActivityResponse400
+  | getReviewTaskActivityResponse401
+  | getReviewTaskActivityResponse403
+  | getReviewTaskActivityResponse404
+  | getReviewTaskActivityResponse409
+  | getReviewTaskActivityResponse422
+  | getReviewTaskActivityResponse429
+  | getReviewTaskActivityResponse500
+) & {
+  headers: Headers;
+};
+
+export type getReviewTaskActivityResponse =
+  | getReviewTaskActivityResponseSuccess
+  | getReviewTaskActivityResponseError;
+
+export const getGetReviewTaskActivityUrl = (taskId: string) => {
+  return `/api/review-tasks/${taskId}/activity`;
+};
+
+/**
+ * @summary Get Review Task Activity
+ */
+export const getReviewTaskActivity = async (
+  taskId: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<getReviewTaskActivityResponse> => {
+  return apiFetch<getReviewTaskActivityResponse>(getGetReviewTaskActivityUrl(taskId), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetReviewTaskActivityQueryKey = (taskId: string) => {
+  return [`/api/review-tasks/${taskId}/activity`] as const;
+};
+
+export const getGetReviewTaskActivityQueryOptions = <
+  TData = Awaited<ReturnType<typeof getReviewTaskActivity>>,
+  TError = Problem,
+>(
+  taskId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getReviewTaskActivity>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetReviewTaskActivityQueryKey(taskId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getReviewTaskActivity>>> = ({ signal }) =>
+    getReviewTaskActivity(taskId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: taskId !== null && taskId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getReviewTaskActivity>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type GetReviewTaskActivityQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getReviewTaskActivity>>
+>;
+export type GetReviewTaskActivityQueryError = Problem;
+
+export function useGetReviewTaskActivity<
+  TData = Awaited<ReturnType<typeof getReviewTaskActivity>>,
+  TError = Problem,
+>(
+  taskId: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getReviewTaskActivity>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getReviewTaskActivity>>,
+          TError,
+          Awaited<ReturnType<typeof getReviewTaskActivity>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetReviewTaskActivity<
+  TData = Awaited<ReturnType<typeof getReviewTaskActivity>>,
+  TError = Problem,
+>(
+  taskId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getReviewTaskActivity>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getReviewTaskActivity>>,
+          TError,
+          Awaited<ReturnType<typeof getReviewTaskActivity>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetReviewTaskActivity<
+  TData = Awaited<ReturnType<typeof getReviewTaskActivity>>,
+  TError = Problem,
+>(
+  taskId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getReviewTaskActivity>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Get Review Task Activity
+ */
+
+export function useGetReviewTaskActivity<
+  TData = Awaited<ReturnType<typeof getReviewTaskActivity>>,
+  TError = Problem,
+>(
+  taskId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getReviewTaskActivity>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetReviewTaskActivityQueryOptions(taskId, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
 
 export type saveDecisionResponse200 = {
   data: ReviewDecision;
