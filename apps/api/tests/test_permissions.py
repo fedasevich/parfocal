@@ -341,6 +341,8 @@ class Workspace:
     doomed_task: uuid.UUID = field(default_factory=uuid.uuid4)
     remove_reviewer_task: uuid.UUID = field(default_factory=uuid.uuid4)
     add_slides_task: uuid.UUID = field(default_factory=uuid.uuid4)
+    remove_slide_task: uuid.UUID = field(default_factory=uuid.uuid4)
+    removable_slide: uuid.UUID = field(default_factory=uuid.uuid4)
     added_slide: uuid.UUID = field(default_factory=uuid.uuid4)
     added_result_set: uuid.UUID = field(default_factory=uuid.uuid4)
 
@@ -1442,6 +1444,9 @@ GUARDED_CALLS: dict[str, Callable[[Workspace], Call]] = {
             ],
         },
     ),
+    "removeTaskSlide": lambda w: Call(
+        "DELETE", f"/api/review-tasks/{w.remove_slide_task}/slides/{w.removable_slide}"
+    ),
     "listMyFinishedTasks": lambda w: Call("GET", "/api/me/finished-tasks"),
     "inviteTaskReviewer": lambda w: Call(
         "POST",
@@ -2451,6 +2456,44 @@ async def seed(database: str, lead: Seat = RESEARCHER, presets_for: Seat = RESEA
                     user_id=colleague,
                 )
             )
+            remove_slide_task = await seed_task(
+                connection,
+                tenant_id,
+                case.project_id,
+                case.loose_slide_id,
+                result_set,
+                people[lead],
+                15,
+                signed=False,
+                submitted=False,
+            )
+            removable_slide = uuid.uuid5(tenant_id, "removable-slide")
+            await connection.execute(
+                insert(slides).values(
+                    id=removable_slide,
+                    tenant_id=tenant_id,
+                    project_id=case.project_id,
+                    label="Matrix removable slide",
+                )
+            )
+            await connection.execute(
+                insert(review_task_slides).values(
+                    tenant_id=tenant_id,
+                    project_id=case.project_id,
+                    task_id=remove_slide_task,
+                    slide_id=removable_slide,
+                    position=1,
+                    result_set_id=result_set,
+                )
+            )
+            await connection.execute(
+                insert(review_assignments).values(
+                    tenant_id=tenant_id,
+                    task_id=remove_slide_task,
+                    slide_id=removable_slide,
+                    user_id=people[lead],
+                )
+            )
             added_slide = case.slide_ids[0]
             added_result_set = await connection.scalar(
                 insert(result_sets)
@@ -2936,6 +2979,8 @@ async def seed(database: str, lead: Seat = RESEARCHER, presets_for: Seat = RESEA
             doomed_task=doomed_task,
             remove_reviewer_task=remove_reviewer_task,
             add_slides_task=add_slides_task,
+            remove_slide_task=remove_slide_task,
+            removable_slide=removable_slide,
             added_slide=added_slide,
             added_result_set=added_result_set,
         )

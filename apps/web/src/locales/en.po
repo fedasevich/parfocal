@@ -3057,6 +3057,10 @@ msgstr "A review task hands slides to the people who check the AI results."
 msgid "A review task made from this template starts with these. The researcher can change each one in the task, and the report keeps the template."
 msgstr "A review task made from this template starts with these. The researcher can change each one in the task, and the report keeps the template."
 
+#: src/screens/new-task/task-edit-type.tsx
+msgid "A reviewer already submitted a slide, so the type is fixed."
+msgstr "A reviewer already submitted a slide, so the type is fixed."
+
 #: src/app-tour/tour-steps.ts
 msgid "A reviewer finds all their work in My work. To review lists the tasks and All slides every slide they can see."
 msgstr "A reviewer finds all their work in My work. To review lists the tasks and All slides every slide they can see."
@@ -3134,6 +3138,10 @@ msgstr "A slide, a folder or an ID like T2·C145"
 #: src/shell/palette-labels.tsx
 msgid "A STAT task is given to me"
 msgstr "A STAT task is given to me"
+
+#: src/screens/new-task/task-edit-type.tsx
+msgid "A suggestion only. It fills in how the experts check the AI."
+msgstr "A suggestion only. It fills in how the experts check the AI."
 
 #: src/screens/annotate-task/new-annotate-task.tsx
 #: src/screens/new-task/steps.tsx
@@ -4001,6 +4009,7 @@ msgstr "Anna Kopecká with three objects to adjudicate on RT-14"
 #: src/screens/annotate-task/new-annotate-task.tsx
 #: src/screens/new-task/send-step.tsx
 #: src/screens/new-task/steps.tsx
+#: src/screens/new-task/task-edit-type.tsx
 #: src/screens/project/tasks-tab.tsx
 #: src/viewer/live-top-bar.tsx
 #: src/viewer/slide-notice-list.tsx
@@ -4676,16 +4685,6 @@ msgstr "Blind"
 msgid "Blind first"
 msgstr "Blind first"
 
-#. placeholder {0}: task.code
-#: src/screens/project/task-settings-drawer.tsx
-msgid "Blind first is off for {0}. Every expert's objects are shown."
-msgstr "Blind first is off for {0}. Every expert's objects are shown."
-
-#. placeholder {0}: task.code
-#: src/screens/project/task-settings-drawer.tsx
-msgid "Blind first is on for {0}. Objects already shown stay shown."
-msgstr "Blind first is on for {0}. Objects already shown stay shown."
-
 #: src/screens/admin/template-editor.tsx
 #: src/screens/new-task/how-step.tsx
 #: src/screens/project/settings-tab.tsx
@@ -5137,12 +5136,8 @@ msgstr "Change"
 msgid "Change {0}"
 msgstr "Change {0}"
 
-#: src/screens/project/task-settings-drawer.tsx
-msgid "Change Counts as"
-msgstr "Change Counts as"
-
 #. placeholder {0}: task.code
-#: src/screens/project/task-settings-drawer.tsx
+#: src/screens/new-task/task-edit-screen.tsx
 msgid "Change Counts as on {0}?"
 msgstr "Change Counts as on {0}?"
 
@@ -5188,6 +5183,11 @@ msgstr "Change the slide on this side"
 #: src/viewer/stage-guided-card.tsx
 msgid "Change the type"
 msgstr "Change the type"
+
+#. placeholder {0}: task.code
+#: src/screens/new-task/task-edit-screen.tsx
+msgid "Change the type of {0}?"
+msgstr "Change the type of {0}?"
 
 #: src/viewer/use-selection-class.ts
 msgid "Change type"
@@ -5665,7 +5665,6 @@ msgstr "close"
 #: src/screens/admin/connect-model.tsx
 #: src/screens/evaluation/share-links.tsx
 #: src/screens/jobs/job-window-screen.tsx
-#: src/screens/project/task-settings-drawer.tsx
 #: src/screens/review/cells-on-slide.tsx
 #: src/screens/upload/live-wizard.tsx
 #: src/screens/upload/overlays.tsx
@@ -6275,7 +6274,7 @@ msgstr "Counting the decisions of this task."
 msgid "Counts"
 msgstr "Counts"
 
-#: src/screens/project/task-settings-drawer.tsx
+#: src/screens/new-task/task-edit-rules.tsx
 msgid "Counts as"
 msgstr "Counts as"
 
@@ -6287,23 +6286,6 @@ msgstr "Counts as <0>{0}</0>"
 #: ../../packages/ui/src/components/counts-as.tsx
 msgid "Counts as agree from"
 msgstr "Counts as agree from"
-
-#: src/screens/project/task-settings-drawer.tsx
-msgid "Counts as cannot change after sign-off."
-msgstr "Counts as cannot change after sign-off."
-
-#. placeholder {0}: task.code
-#: src/screens/project/task-settings-drawer.tsx
-msgid "Counts as changed on {0}"
-msgstr "Counts as changed on {0}"
-
-#: src/screens/project/task-settings-drawer.tsx
-msgid "Counts as is fixed by the style."
-msgstr "Counts as is fixed by the style."
-
-#: src/screens/project/task-settings-drawer.tsx
-msgid "Counts as is locked at sign-off."
-msgstr "Counts as is locked at sign-off."
 
 #: src/screens/admin/workspace-settings.tsx
 msgid "Counts of what is used, never names or slide content. The lab's choice wins over what a person chose."
@@ -6590,7 +6572,8 @@ msgstr "Decision notes on {object}"
 msgid "Decision question"
 msgstr "Decision question"
 
-#: src/screens/project/task-settings-drawer.tsx
+#: src/screens/new-task/task-edit-rules.tsx
+#: src/screens/new-task/task-edit-type.tsx
 msgid "Decision style"
 msgstr "Decision style"
 
@@ -7375,10 +7358,6 @@ msgstr "Each reviewer's outline is drawn over the original one."
 msgid "Each slide saves as you go. Nothing is lost if you close the tab or get called away."
 msgstr "Each slide saves as you go. Nothing is lost if you close the tab or get called away."
 
-#: src/screens/project/task-settings-drawer.tsx
-msgid "Each switch is written to the audit log."
-msgstr "Each switch is written to the audit log."
-
 #: src/screens/project/settings-tab.tsx
 msgid "each task can change them"
 msgstr "each task can change them"
@@ -7431,6 +7410,7 @@ msgstr "Edit slide"
 msgid "Edit slides"
 msgstr "Edit slides"
 
+#: src/screens/project/task-details-drawer.tsx
 #: src/screens/project/task-page-menu.tsx
 #: src/screens/project/task-row-menu.tsx
 msgid "Edit task"
@@ -7775,11 +7755,15 @@ msgstr "Every slide across projects"
 msgid "Every slide has results"
 msgstr "Every slide has results"
 
+#: src/screens/new-task/task-edit-type.tsx
+msgid "Every slide needs an AI result set or drawn source first."
+msgstr "Every slide needs an AI result set or drawn source first."
+
 #: src/screens/new-task/modals.tsx
 msgid "Every slide of the project is in the task."
 msgstr "Every slide of the project is in the task."
 
-#: src/screens/project/task-settings-drawer.tsx
+#: src/screens/new-task/task-edit-screen.tsx
 msgid "Every stored decision is counted again from the raw answers. The report's Methods block says that Counts as changed, who changed it and when."
 msgstr "Every stored decision is counted again from the raw answers. The report's Methods block says that Counts as changed, who changed it and when."
 
@@ -7894,6 +7878,7 @@ msgstr "Experts decide whether each AI result is right, and can redraw an outlin
 
 #: src/screens/annotate-task/new-annotate-task.tsx
 #: src/screens/new-task/steps.tsx
+#: src/screens/new-task/task-edit-type.tsx
 msgid "Experts draw cells and fix what the AI found. The output is training data."
 msgstr "Experts draw cells and fix what the AI found. The output is training data."
 
@@ -9068,7 +9053,7 @@ msgstr "How a review works"
 msgid "How do you move around a slide?"
 msgstr "How do you move around a slide?"
 
-#: src/screens/project/task-settings-drawer.tsx
+#: src/screens/new-task/task-edit-rules.tsx
 msgid "How each answer counts toward agree, not sure and disagree in the evaluation."
 msgstr "How each answer counts toward agree, not sure and disagree in the evaluation."
 
@@ -9078,7 +9063,7 @@ msgstr "How guided review works"
 
 #: src/screens/annotate-task/new-annotate-task.tsx
 #: src/screens/new-task/how-step.tsx
-#: src/screens/project/task-settings-drawer.tsx
+#: src/screens/new-task/task-edit-rules.tsx
 msgid "How it runs"
 msgstr "How it runs"
 
@@ -13182,7 +13167,7 @@ msgstr "Outline of reviewer {0}"
 msgid "Outline of reviewer {letter} settled for {0}"
 msgstr "Outline of reviewer {letter} settled for {0}"
 
-#: src/screens/project/task-settings-drawer.tsx
+#: src/screens/new-task/task-edit-rules.tsx
 msgid "Outline overlap"
 msgstr "Outline overlap"
 
@@ -13193,11 +13178,6 @@ msgstr "outline-2 outline-solid outline-offset-2 outline-accent"
 #: src/screens/project/settings-tab.tsx
 msgid "Outlines"
 msgstr "Outlines"
-
-#. placeholder {0}: task.code
-#: src/screens/project/task-settings-drawer.tsx
-msgid "Outlines now differ below {overlap}% overlap on {0}."
-msgstr "Outlines now differ below {overlap}% overlap on {0}."
 
 #. placeholder {0}: rowLabel(row)
 #: src/screens/disagreements/queue-screen.tsx
@@ -13782,7 +13762,7 @@ msgstr "Pinned at {pinX}, {pinY} on the slide. Click the slide again to move the
 msgid "Pinned slide strip"
 msgstr "Pinned slide strip"
 
-#: src/screens/project/task-settings-drawer.tsx
+#: src/screens/new-task/task-edit-rules.tsx
 msgid "Pinned when the task was sent."
 msgstr "Pinned when the task was sent."
 
@@ -14184,7 +14164,7 @@ msgstr "QR code for signing in with a phone"
 msgid "Quality"
 msgstr "Quality"
 
-#: src/screens/project/task-settings-drawer.tsx
+#: src/screens/new-task/task-edit-rules.tsx
 msgid "Question"
 msgstr "Question"
 
@@ -14998,6 +14978,7 @@ msgstr "Review"
 
 #: src/screens/annotate-task/new-annotate-task.tsx
 #: src/screens/new-task/steps.tsx
+#: src/screens/new-task/task-edit-type.tsx
 #: src/screens/onboarding/sign-up-screen.tsx
 msgid "Review AI results"
 msgstr "Review AI results"
@@ -15142,6 +15123,10 @@ msgstr "Reviewer, reviews and annotates"
 msgid "Reviewers"
 msgstr "Reviewers"
 
+#: src/screens/new-task/task-edit-type.tsx
+msgid "Reviewers already made decisions, so the type is fixed."
+msgstr "Reviewers already made decisions, so the type is fixed."
+
 #: src/screens/sign-off/sign-off-screen.tsx
 msgid "Reviewers are told once signed."
 msgstr "Reviewers are told once signed."
@@ -15171,6 +15156,7 @@ msgid "Reviewers can add a region the outlines missed"
 msgstr "Reviewers can add a region the outlines missed"
 
 #: src/screens/new-task/steps.tsx
+#: src/screens/new-task/task-edit-type.tsx
 msgid "Reviewers decide whether each AI result is right, and can redraw an outline that is wrong."
 msgstr "Reviewers decide whether each AI result is right, and can redraw an outline that is wrong."
 
@@ -15256,10 +15242,6 @@ msgstr "Reviewers who started stay, and slides with decisions stay."
 #: src/app-tour/tour-chapters.ts
 msgid "Reviewers. Choose who reviews, whether they work blind and who adjudicates a disagreement."
 msgstr "Reviewers. Choose who reviews, whether they work blind and who adjudicates a disagreement."
-
-#: src/screens/project/task-settings-drawer.tsx
-msgid "Reviewers' raw answers never change."
-msgstr "Reviewers' raw answers never change."
 
 #: src/screens/my-work/all-slides-tab.tsx
 #: src/screens/project/slides-tab.tsx
@@ -15432,6 +15414,10 @@ msgstr "ruler, across {0}"
 #: src/measure/measurement-list.tsx
 msgid "Rulers"
 msgstr "Rulers"
+
+#: src/screens/new-task/task-edit-screen.tsx
+msgid "Rules"
+msgstr "Rules"
 
 #: src/screens/admin/storage.tsx
 msgid "Rules for sources"
@@ -15645,7 +15631,6 @@ msgstr "Sampled cells"
 #: src/results/add-result-set.tsx
 #: src/results/painted-map-layer.tsx
 #: src/screens/admin/workspace-settings.tsx
-#: src/screens/new-task/task-edit-screen.tsx
 #: src/screens/review/object-card.tsx
 #: src/screens/viewer/save-preset-modal.tsx
 msgid "Save"
@@ -15679,9 +15664,9 @@ msgstr "Save as template"
 msgid "Save as v{version}"
 msgstr "Save as v{version}"
 
-#: src/screens/project/task-settings-drawer.tsx
-msgid "Save Counts as"
-msgstr "Save Counts as"
+#: src/screens/new-task/task-edit-screen.tsx
+msgid "Save changes"
+msgstr "Save changes"
 
 #: src/screens/evaluation/arrange-editor.tsx
 msgid "Save for this task"
@@ -15694,10 +15679,6 @@ msgstr "Save JSON"
 #: src/screens/admin/storage.tsx
 msgid "Save one when you import slides from a link or a bucket."
 msgstr "Save one when you import slides from a link or a bucket."
-
-#: src/screens/project/task-settings-drawer.tsx
-msgid "Save Outline overlap"
-msgstr "Save Outline overlap"
 
 #: src/screens/project/slide-edit-dialog.tsx
 msgid "Save slide"
@@ -15768,6 +15749,10 @@ msgstr "Saves exactly these objects once, with a number and a checksum, so you c
 #: src/screens/input-traces/input-traces.tsx
 msgid "Saving"
 msgstr "Saving"
+
+#: src/screens/new-task/task-edit-type.tsx
+msgid "Saving resets the rules tied to the type: Counts as, outline overlap, blind first, the check options and the scope."
+msgstr "Saving resets the rules tied to the type: Counts as, outline overlap, blind first, the check options and the scope."
 
 #: src/study/participant-screen.tsx
 msgid "Say what you look for and what you expect to happen."
@@ -15959,10 +15944,6 @@ msgstr "See projects, folders and slides"
 #: src/screens/project/project-page.tsx
 msgid "See the fix"
 msgstr "See the fix"
-
-#: src/screens/project/task-settings-drawer.tsx
-msgid "See the Methods block"
-msgstr "See the Methods block"
 
 #: src/screens/review/guided-parts.tsx
 #: src/viewer/stage-guided-view.tsx
@@ -16264,11 +16245,6 @@ msgstr "Settings can change later"
 #: src/screens/new-task/new-task-screen.tsx
 msgid "Settings can change until the first review starts."
 msgstr "Settings can change until the first review starts."
-
-#. placeholder {0}: task.code
-#: src/screens/project/task-settings-drawer.tsx
-msgid "Settings for {0}"
-msgstr "Settings for {0}"
 
 #: src/app-tour/tour-chapters.ts
 msgid "Settings holds the classes, the people with their roles, the result sets and the danger zone for archiving or deleting the project."
@@ -17510,6 +17486,7 @@ msgstr "Starting a run uses the GPU. It can wait for a free EU GPU, and the wait
 #: src/screens/annotate-task/new-annotate-task.tsx
 #: src/screens/new-task/send-step.tsx
 #: src/screens/new-task/steps.tsx
+#: src/screens/new-task/task-edit-type.tsx
 msgid "Starting point"
 msgstr "Starting point"
 
@@ -17737,6 +17714,10 @@ msgstr "Study templates"
 #: src/screens/admin/admin-shell.tsx
 msgid "Study templates build the evaluation report from blocks and fill in a new review task"
 msgstr "Study templates build the evaluation report from blocks and fill in a new review task"
+
+#: src/screens/new-task/task-edit-rules.tsx
+msgid "Style"
+msgstr "Style"
 
 #: ../../packages/ui/src/components/analysis-cards.tsx
 #: ../../packages/ui/src/components/review-top-bar.tsx
@@ -18016,11 +17997,6 @@ msgstr "Task set"
 msgid "Task set JSON"
 msgstr "Task set JSON"
 
-#: src/screens/project/task-row-menu.tsx
-#: src/screens/project/task-settings-drawer.tsx
-msgid "Task settings"
-msgstr "Task settings"
-
 #: src/screens/kpi/task-timing-panel.tsx
 msgid "task timing"
 msgstr "task timing"
@@ -18032,6 +18008,11 @@ msgstr "Task timing"
 #: src/app-tour/tour-chapters.ts
 msgid "Task timing shows how long reviews take, per task and per reviewer, so the next task can be sized."
 msgstr "Task timing shows how long reviews take, per task and per reviewer, so the next task can be sized."
+
+#: src/screens/new-task/task-edit-screen.tsx
+#: src/screens/new-task/task-edit-type.tsx
+msgid "Task type"
+msgstr "Task type"
 
 #: src/screens/admin/templates.tsx
 #: src/screens/annotate-task/new-annotate-task.tsx
@@ -18381,14 +18362,6 @@ msgstr "The cells the AI was least sure of"
 msgid "The change is listed with the evaluation."
 msgstr "The change is listed with the evaluation."
 
-#: src/screens/project/task-settings-drawer.tsx
-msgid "The change was not saved. Check the mapping and try again."
-msgstr "The change was not saved. Check the mapping and try again."
-
-#: src/screens/project/task-settings-drawer.tsx
-msgid "The change was not saved. Try again."
-msgstr "The change was not saved. Try again."
-
 #: src/screens/new-task/task-edit-screen.tsx
 msgid "The changes were not saved."
 msgstr "The changes were not saved."
@@ -18723,10 +18696,6 @@ msgstr "The outline of {objectId} was not saved. {detail}"
 #: src/screens/admin/connect-model.tsx
 msgid "The outlines your server sends back show here, on the sample tile"
 msgstr "The outlines your server sends back show here, on the sample tile"
-
-#: src/screens/project/task-settings-drawer.tsx
-msgid "The overlap cannot change after sign-off."
-msgstr "The overlap cannot change after sign-off."
 
 #: src/screens/project/project-no-access.tsx
 msgid "the owner"
@@ -19140,7 +19109,7 @@ msgstr "The study could not open. Open the link again or ask the moderator."
 msgid "The study records only in {0}, and you are in another workspace. Switch to it to start or go on."
 msgstr "The study records only in {0}, and you are in another workspace. Switch to it to start or go on."
 
-#: src/screens/project/task-settings-drawer.tsx
+#: src/screens/new-task/task-edit-rules.tsx
 msgid "The style cannot change once a decision exists."
 msgstr "The style cannot change once a decision exists."
 
@@ -19172,6 +19141,14 @@ msgstr "The task is signed off. An owner can reopen it."
 #: src/screens/refusals.ts
 msgid "The task needs every AI object checked before sign-off."
 msgstr "The task needs every AI object checked before sign-off."
+
+#: src/screens/new-task/task-edit-rules.tsx
+msgid "The task type is changing, so these rules reset when you save."
+msgstr "The task type is changing, so these rules reset when you save."
+
+#: src/screens/new-task/task-edit-rules.tsx
+msgid "The task type is changing, so this setting resets when you save."
+msgstr "The task type is changing, so this setting resets when you save."
 
 #: src/screens/project/task-details-drawer.tsx
 msgid "The task was edited"
@@ -19253,6 +19230,10 @@ msgstr "The tumor share result is shown."
 #: src/screens/admin/sections.tsx
 msgid "The two factor setting did not save. Try again."
 msgstr "The two factor setting did not save. Try again."
+
+#: src/screens/new-task/task-edit-type.tsx
+msgid "The type can change only before any work starts on the task."
+msgstr "The type can change only before any work starts on the task."
 
 #: src/viewer/picked-cell-retype.tsx
 msgid "The type was not saved and is back as it was."
@@ -19646,7 +19627,7 @@ msgstr "This slide, {slideName}"
 msgid "This step uses the GPU. Press Next to skip it."
 msgstr "This step uses the GPU. Press Next to skip it."
 
-#: src/screens/project/task-settings-drawer.tsx
+#: src/screens/new-task/task-edit-rules.tsx
 msgid "This style counts each answer by its own rule, so there is nothing to map."
 msgstr "This style counts each answer by its own rule, so there is nothing to map."
 
@@ -19668,6 +19649,14 @@ msgstr "This task asks for your own read of the slide before the AI result appea
 msgid "This task asks for your own read of the slide before the drawn outlines appear. Record it in guided review."
 msgstr "This task asks for your own read of the slide before the drawn outlines appear. Record it in guided review."
 
+#: src/screens/new-task/task-edit-screen.tsx
+msgid "This task becomes a review task. The rules tied to the type reset: the check options and blind first are removed, and Counts as and the outline overlap go back to their defaults."
+msgstr "This task becomes a review task. The rules tied to the type reset: the check options and blind first are removed, and Counts as and the outline overlap go back to their defaults."
+
+#: src/screens/new-task/task-edit-screen.tsx
+msgid "This task becomes an annotate task. The rules tied to the type reset: the scope becomes the whole slide, Counts as and the outline overlap go back to their defaults, and the check options come from the preset you picked."
+msgstr "This task becomes an annotate task. The rules tied to the type reset: the scope becomes the whole slide, Counts as and the outline overlap go back to their defaults, and the check options come from the preset you picked."
+
 #: src/viewer/task-slide-check.tsx
 msgid "This task cannot be opened"
 msgstr "This task cannot be opened"
@@ -19680,11 +19669,15 @@ msgstr "This task has no cells, so there are no cell types to compare."
 msgid "This task has no regions to measure."
 msgstr "This task has no regions to measure."
 
-#: src/screens/project/task-settings-drawer.tsx
+#: src/screens/new-task/task-edit-type.tsx
+msgid "This task is signed off, so its type is fixed."
+msgstr "This task is signed off, so its type is fixed."
+
+#: src/screens/new-task/task-edit-rules.tsx
 msgid "This task is signed off, so the mapping is locked."
 msgstr "This task is signed off, so the mapping is locked."
 
-#: src/screens/project/task-settings-drawer.tsx
+#: src/screens/new-task/task-edit-rules.tsx
 msgid "This task is signed off, so the overlap is locked."
 msgstr "This task is signed off, so the overlap is locked."
 
@@ -20199,11 +20192,11 @@ msgstr "Two jobs and two new result sets on each slide"
 msgid "Two other devices are signed in: {names}."
 msgstr "Two other devices are signed in: {names}."
 
-#: src/screens/project/task-settings-drawer.tsx
+#: src/screens/new-task/task-edit-rules.tsx
 msgid "Two outlines of one object differ below this share of overlap. A redraw is compared with the AI outline when the other reviewer kept it."
 msgstr "Two outlines of one object differ below this share of overlap. A redraw is compared with the AI outline when the other reviewer kept it."
 
-#: src/screens/project/task-settings-drawer.tsx
+#: src/screens/new-task/task-edit-rules.tsx
 msgid "Two outlines of one object differ below this share of overlap. A redraw is compared with the drawn outline when the other reviewer kept it."
 msgstr "Two outlines of one object differ below this share of overlap. A redraw is compared with the drawn outline when the other reviewer kept it."
 
@@ -21072,6 +21065,10 @@ msgstr "What Parfocal sends to your server and what it expects back"
 msgid "What reviewers answer for each object. Every answer keeps its raw value, so counts can be worked out again later."
 msgstr "What reviewers answer for each object. Every answer keeps its raw value, so counts can be worked out again later."
 
+#: src/screens/new-task/task-edit-type.tsx
+msgid "What reviewers answer for each object. Every answer keeps its raw value."
+msgstr "What reviewers answer for each object. Every answer keeps its raw value."
+
 #: src/screens/admin/workspace-settings.tsx
 msgid "What should everyone know?"
 msgstr "What should everyone know?"
@@ -21087,6 +21084,7 @@ msgstr "What the AI shows"
 
 #: src/screens/annotate-task/new-annotate-task.tsx
 #: src/screens/new-task/steps.tsx
+#: src/screens/new-task/task-edit-type.tsx
 msgid "What the experts do"
 msgstr "What the experts do"
 
@@ -21450,7 +21448,7 @@ msgstr "Write a reply"
 msgid "Write what happened or what you would like"
 msgstr "Write what happened or what you would like"
 
-#: src/screens/project/task-settings-drawer.tsx
+#: src/screens/new-task/task-edit-screen.tsx
 msgid "Written to the audit log and the task's log with your name."
 msgstr "Written to the audit log and the task's log with your name."
 
@@ -21531,10 +21529,6 @@ msgstr "You are running {appVersion}"
 #: src/screens/project/add-person-dialog.tsx
 msgid "You can change their role later in the project settings."
 msgstr "You can change their role later in the project settings."
-
-#: src/screens/project/task-settings-drawer.tsx
-msgid "You can change this at any time."
-msgstr "You can change this at any time."
 
 #: src/screens/jobs/run-model-window.tsx
 msgid "You can close this window. Jobs in the top bar shows how far it is."

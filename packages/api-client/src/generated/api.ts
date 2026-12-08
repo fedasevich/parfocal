@@ -7637,6 +7637,8 @@ export type TaskName = string;
 export type TaskDescription = string;
 
 export interface TaskChange {
+  kind?: TaskKind | null;
+  preset?: CheckPreset | null;
   name?: TaskName | null;
   description?: TaskDescription | null;
   scope?: Scope | null;

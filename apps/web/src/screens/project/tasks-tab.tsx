@@ -44,7 +44,6 @@ import { usePeople } from "./people.ts";
 import { TaskDetailsDrawer } from "./task-details-drawer.tsx";
 import { type TaskSort, taskListView, taskStatusLabels } from "./task-list-view.ts";
 import { TaskRowMenu } from "./task-row-menu.tsx";
-import { TaskSettingsDrawer } from "./task-settings-drawer.tsx";
 
 const dueText = (iso: string | null) => (iso ? formatDue(iso) : t`No due date`);
 
@@ -62,11 +61,9 @@ export function TasksTab({
   toast: (message: ReactNode) => void;
 }) {
   const { t } = useLingui();
-  const [settingsOf, setSettingsOf] = useState<string | null>(null);
   const [detailsOf, setDetailsOf] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<ReviewTask | null>(null);
   const mayStart = useCanStartTask(project.id, false);
-  const opened = tasks.find((task) => task.id === settingsOf);
   const detailed = tasks.find((task) => task.id === detailsOf);
   const people = usePeople();
   const [query, setQuery] = useState("");
@@ -265,7 +262,6 @@ export function TasksTab({
                 notify={toast}
                 mayManage={mayStart}
                 onDelete={() => setDeleting(task)}
-                onSettings={() => setSettingsOf(task.id)}
                 onDetails={() => setDetailsOf(task.id)}
               />
             ))}
@@ -287,9 +283,12 @@ export function TasksTab({
           }}
         />
       ) : null}
-      {detailed ? <TaskDetailsDrawer task={detailed} onClose={() => setDetailsOf(null)} /> : null}
-      {opened ? (
-        <TaskSettingsDrawer task={opened} onClose={() => setSettingsOf(null)} toast={toast} />
+      {detailed ? (
+        <TaskDetailsDrawer
+          task={detailed}
+          mayManage={mayStart}
+          onClose={() => setDetailsOf(null)}
+        />
       ) : null}
     </>
   );
@@ -299,7 +298,6 @@ function TaskRow({
   project,
   task,
   notify,
-  onSettings,
   onDetails,
   onDelete,
   mayManage,
@@ -309,7 +307,6 @@ function TaskRow({
   project: Project;
   task: ReviewTask;
   notify: (message: ReactNode) => void;
-  onSettings: () => void;
   onDetails: () => void;
 }) {
   const { t } = useLingui();
@@ -413,7 +410,6 @@ function TaskRow({
                   : t`Nudge`
             }
             notify={notify}
-            onSettings={onSettings}
             onDetails={onDetails}
             onEdit={
               mayManage

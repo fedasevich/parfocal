@@ -30,6 +30,7 @@ from parfocal_api.display_settings import (
     DisplaySettings,
     TaskDisplaySettings,
     display_of,
+    lock_details,
     stored_display,
 )
 from parfocal_api.drawn_sources import drawn_sets, not_drawn
@@ -212,6 +213,8 @@ class TaskDraft(BaseModel):
 
 
 class TaskChange(BaseModel):
+    kind: TaskKind | None = None
+    preset: CheckPreset | None = None
     name: TaskName | None = None
     description: TaskDescription | None = None
     scope: Scope | None = None
@@ -231,6 +234,8 @@ class TaskChange(BaseModel):
     def has_change(self) -> TaskChange:
         if not self.model_fields_set:
             raise ValueError("Change at least one thing")
+        if self.preset is not None and self.kind is not TaskKind.ANNOTATE:
+            raise ValueError("A preset comes only with a switch to an annotate task")
         return self
 
 
@@ -706,19 +711,6 @@ async def check_sets(
         raise UnknownResultSetError("Show only result sets of this project")
 
 
-def lock_details(old: TaskDisplaySettings, after: TaskDisplaySettings) -> dict[str, Any]:
-    changed = [
-        key
-        for key in DisplaySettings.model_fields
-        if getattr(old.defaults, key) != getattr(after.defaults, key)
-    ]
-    return {
-        "defaults_changed": sorted(changed),
-        "locked": sorted(after.locks),
-        "unlocked": sorted(set(old.locks) - set(after.locks)),
-    }
-
-
 def decision_values(decision: DecisionSettings) -> dict[str, Any]:
     return {
         "decision_style": decision.style,
@@ -1057,6 +1049,12 @@ async def change_review_task(
     project = await owned(connection, principal, row.project_id)
     if project.archived_at is not None:
         raise ProjectArchivedError
+    kind_switched = change.kind is not None and change.kind is not TaskKind(row.kind)
+    if kind_switched:
+        from parfocal_api.task_kind_switch import switch_kind
+
+        await switch_kind(connection, principal, row, change)
+        row = await task_row(connection, task_id)
     values: dict[str, Any] = {}
     for field in ("name", "description", "blinded", "ai_hidden_first_read", "start_mode", "due_on"):
         if field in change.model_fields_set:
@@ -1095,9 +1093,11 @@ async def change_review_task(
         distinct_kinds(first, extra)
     except ValueError as error:
         raise ScopeKindsRepeatedError(str(error)) from error
-    rescoped = (change.scope is not None or change.extra_scopes is not None) and [
-        (part.kind, part.count, part.score) for part in [first, *extra]
-    ] != [(part.kind, part.count, part.score) for part in scopes_of(row)]
+    rescoped = kind_switched or (
+        (change.scope is not None or change.extra_scopes is not None)
+        and [(part.kind, part.count, part.score) for part in [first, *extra]]
+        != [(part.kind, part.count, part.score) for part in scopes_of(row)]
+    )
     if change.check is not None:
         if TaskKind(row.kind) is not TaskKind.ANNOTATE:
             raise CheckNotForKindError

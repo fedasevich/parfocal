@@ -7,6 +7,7 @@ import {
   useGetReviewTaskActivity,
   useGetReviewTaskStates,
 } from "@parfocal/api-client";
+import { buttonVariants } from "@parfocal/ui/components/button";
 import { DrawerPanel } from "@parfocal/ui/components/drawer-panel";
 import { Person } from "@parfocal/ui/components/person";
 import { ProgressBar } from "@parfocal/ui/components/progress-meter";
@@ -48,7 +49,15 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-export function TaskDetailsDrawer({ task, onClose }: { task: ReviewTask; onClose: () => void }) {
+export function TaskDetailsDrawer({
+  task,
+  mayManage = false,
+  onClose,
+}: {
+  task: ReviewTask;
+  mayManage?: boolean;
+  onClose: () => void;
+}) {
   const { t } = useLingui();
   const people = usePeople();
   const states = okData(useGetReviewTaskStates(task.id).data);
@@ -89,6 +98,20 @@ export function TaskDetailsDrawer({ task, onClose }: { task: ReviewTask; onClose
       width={480}
       testId="task-details"
       onClose={onClose}
+      footer={
+        mayManage ? (
+          <>
+            <span className="flex-1" />
+            <Link
+              to="/tasks/$taskId/edit"
+              params={{ taskId: task.id }}
+              className={buttonVariants({ variant: "primary" })}
+            >
+              <Trans>Edit task</Trans>
+            </Link>
+          </>
+        ) : undefined
+      }
     >
       <div className="grid gap-2">
         <div className="flex flex-wrap items-center gap-2.5">

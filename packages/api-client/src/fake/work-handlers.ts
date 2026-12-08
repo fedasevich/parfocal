@@ -33,6 +33,7 @@ import type {
   TaskStates,
   TaskStatus,
 } from "../generated/api.ts";
+import { annotateBlindFirst } from "./annotate-task-listing.ts";
 import {
   currentAnnouncements,
   endAnnouncement,
@@ -70,10 +71,12 @@ import {
   slides,
 } from "./scenario.ts";
 import { assignedTo, toAnnouncement, toProjectRef } from "./scenario-handlers.ts";
-import { annotateStubTaskId, rt18 } from "./scenario-review.ts";
+import { annotateStubTaskId, rt13, rt18 } from "./scenario-review.ts";
 import { type SentTask, sentTasks } from "./sent-tasks.ts";
+import { annotateTaskClasses } from "./shared-layer-handlers.ts";
 import { participantScopes, withParticipantSlides } from "./study-participant.ts";
 import { lastChangeOf } from "./task-activity-handlers.ts";
+import { checkOptionsOf, kindSwitchOf } from "./task-kind.ts";
 import { outlineOverlapOf } from "./task-outline-overlap.ts";
 import { slideEditsOf } from "./task-slide-edits.ts";
 import { fakeView } from "./view.ts";
@@ -319,6 +322,9 @@ export const toReviewTaskDetail = (task: ScenarioReviewTask): ReviewTaskDetail =
     ...base.filter((slide) => !changed.removed.has(slide.id)),
     ...changed.added.flatMap((id) => slides.filter((slide) => slide.id === id)),
   ];
+  const swapped = kindSwitchOf(task.id);
+  const annotating = swapped?.kind === "annotate";
+  const whole = { kind: "whole-slide", count: null, score: null } as const;
   return {
     id: task.id,
     project_id: project.id,
@@ -326,11 +332,11 @@ export const toReviewTaskDetail = (task: ScenarioReviewTask): ReviewTaskDetail =
     code: task.code,
     name: task.name,
     description: task.description ?? null,
-    kind: "review",
-    classes: null,
+    kind: swapped?.kind ?? "review",
+    classes: annotating ? annotateTaskClasses : null,
     split: task.split === "even" ? "even" : "everyone",
-    scope: scopeOf(task),
-    scopes: participantScopes(task.id, [scopeOf(task)]),
+    scope: annotating ? whole : scopeOf(task),
+    scopes: annotating ? [whole] : participantScopes(task.id, [scopeOf(task)]),
     opinion_form_version: 1,
     blinded: task.blinded,
     ai_hidden_first_read: task.aiHiddenFirstRead ?? false,
@@ -340,7 +346,7 @@ export const toReviewTaskDetail = (task: ScenarioReviewTask): ReviewTaskDetail =
     study_template_id: null,
     study_template_version: null,
     analysis_template: task.analysisTemplate ?? "none",
-    decision: decisionSettingsFor(task.code),
+    decision: swapped?.decision ?? decisionSettingsFor(task.code),
     outline_overlap: outlineOverlapOf(task.id),
     counts_as_changes: countsAsChangesFor(task.code),
     display: taskDisplayFor(task.code),
@@ -349,6 +355,9 @@ export const toReviewTaskDetail = (task: ScenarioReviewTask): ReviewTaskDetail =
     last_changed_at: lastChangeOf(task),
     slide_count: task.slides,
     reviewer_count: task.reviewers.length,
+    ...(annotating
+      ? { check: checkOptionsOf(swapped.preset), blind_first: swapped.blindFirst }
+      : {}),
     slides: own.map((slide) => ({
       slide_id: slide.id,
       result_set_id: resultSetOf(task.resultSet).id,
@@ -362,6 +371,20 @@ const taskSlideId = (task: ScenarioReviewTask, index: number, own: string[]) =>
   own[index] ?? `${task.id.slice(0, 24)}${String(900000000000 + index).slice(-12)}`;
 
 export const reviewTaskDetailOf = (taskId: string): ReviewTaskDetail => {
+  if (taskId === annotateStubTaskId) {
+    return {
+      ...toReviewTaskDetail(rt13),
+      id: annotateStubTaskId,
+      code: "AT-21",
+      number: 21,
+      name: "Expert annotation round",
+      kind: "annotate",
+      classes: annotateTaskClasses,
+      scope: { kind: "whole-slide", count: null, score: null },
+      scopes: [{ kind: "whole-slide", count: null, score: null }],
+      blind_first: annotateBlindFirst(),
+    };
+  }
   const task = [...reviewTasks, rt18].find((candidate) => candidate.id === taskId);
   return toReviewTaskDetail(task ?? taskByCode("RT-14"));
 };

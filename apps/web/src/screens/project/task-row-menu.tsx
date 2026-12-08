@@ -27,7 +27,6 @@ export function TaskRowMenu({
   firstSlide,
   nudgeTitle,
   notify,
-  onSettings,
   onDetails,
   onEdit,
   onDelete,
@@ -40,7 +39,6 @@ export function TaskRowMenu({
   review: boolean;
   signedOff: boolean;
   notify: (message: ReactNode) => void;
-  onSettings: () => void;
   onDetails: () => void;
   onEdit?: (() => void) | undefined;
   onDelete?: (() => void) | undefined;
@@ -165,10 +163,6 @@ export function TaskRowMenu({
           </>
         ) : null}
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={onSettings}>
-          <Icon name="gear" />
-          <Trans>Task settings</Trans>
-        </DropdownMenuItem>
         {onEdit ? (
           <DropdownMenuItem onClick={onEdit}>
             <Icon name="text" />

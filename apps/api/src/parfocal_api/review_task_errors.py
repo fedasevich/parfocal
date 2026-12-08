@@ -79,3 +79,13 @@ class BlindFirstNotForKindError(BadRequestError):
 class StudyTemplateRetiredError(ConflictError):
     code = "study-template-retired"
     title = "This study template is retired"
+
+
+class TaskTypeLockedError(ConflictError):
+    code = "task-type-locked"
+    title = "The task type cannot change once work or a sign-off exists"
+
+
+class TaskTypeNeedsResultsError(ConflictError):
+    code = "task-type-needs-results"
+    title = "A review task needs an AI result set or drawn source on every slide"

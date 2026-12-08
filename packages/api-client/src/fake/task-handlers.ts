@@ -62,6 +62,7 @@ import { recordSentTask } from "./sent-tasks.ts";
 import { mergedStudyTemplates, studyTemplateHandlers } from "./study-template-store.ts";
 import { noteTaskEdit } from "./task-activity-handlers.ts";
 import { taskEditHandlers } from "./task-edit-handlers.ts";
+import { kindSwitchOf, setKindSwitch } from "./task-kind.ts";
 import { setOutlineOverlap } from "./task-outline-overlap.ts";
 import { toReviewTaskDetail } from "./work-handlers.ts";
 
@@ -341,6 +342,19 @@ const changeTask = http.patch<{ taskId: string }>(
     const body = (await request.json()) as TaskChange;
     if (task.status === "signed" && body.due_on != null)
       return problem(409, "task-signed-off", "This task is signed off");
+    if (body.kind != null && body.kind !== (kindSwitchOf(task.id)?.kind ?? "review")) {
+      const worked =
+        task.status === "signed" || Object.values(task.progress).some((done) => (done ?? 0) > 0);
+      if (worked)
+        return problem(409, "task-type-locked", "The task type cannot change once work exists");
+      setKindSwitch(task.id, {
+        kind: body.kind,
+        preset: body.preset ?? null,
+        decision: body.decision ?? null,
+        blindFirst: body.blind_first ?? false,
+      });
+      return HttpResponse.json(toReviewTaskDetail(task));
+    }
     if (body.name != null) task.name = body.name;
     if (body.description !== undefined) task.description = body.description ?? "";
     noteTaskEdit(task.id, Date.now());
