@@ -20,7 +20,7 @@ from .events import *
 from .timing import *
 from .study_runs import *
 
-from .base import metadata
+from parfocal_common.db import metadata
 
 MOVABLE_WITH_A_SLIDE = {
     ("slides", "uploads"),
