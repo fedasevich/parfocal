@@ -116,6 +116,7 @@ export interface ActivityEvent {
   at: string;
   user_id: string | null;
   detail?: string | null;
+  slide_id?: string | null;
 }
 
 export type ActorKind = (typeof ActorKind)[keyof typeof ActorKind];
@@ -7612,6 +7613,7 @@ export interface TaskActivity {
   open_disagreements: number;
   reviewers: ReviewerActivity[];
   events: ActivityEvent[];
+  next_before: string | null;
 }
 
 export interface TaskAdjudication {
@@ -8641,6 +8643,15 @@ export type SearchParams = {
   project_id?: string | null;
   slide_id?: string | null;
   task_id?: string | null;
+};
+
+export type GetReviewTaskActivityParams = {
+  before?: string | null;
+  /**
+   * @minimum 1
+   * @maximum 50
+   */
+  limit?: number;
 };
 
 export type ListDecisionsParams = {
@@ -56900,8 +56911,23 @@ export type getReviewTaskActivityResponse =
   | getReviewTaskActivityResponseSuccess
   | getReviewTaskActivityResponseError;
 
-export const getGetReviewTaskActivityUrl = (taskId: string) => {
-  return `/api/review-tasks/${taskId}/activity`;
+export const getGetReviewTaskActivityUrl = (
+  taskId: string,
+  params?: GetReviewTaskActivityParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/review-tasks/${taskId}/activity?${stringifiedParams}`
+    : `/api/review-tasks/${taskId}/activity`;
 };
 
 /**
@@ -56909,16 +56935,20 @@ export const getGetReviewTaskActivityUrl = (taskId: string) => {
  */
 export const getReviewTaskActivity = async (
   taskId: string,
+  params?: GetReviewTaskActivityParams,
   options?: Parameters<typeof apiFetch>[1],
 ): Promise<getReviewTaskActivityResponse> => {
-  return apiFetch<getReviewTaskActivityResponse>(getGetReviewTaskActivityUrl(taskId), {
+  return apiFetch<getReviewTaskActivityResponse>(getGetReviewTaskActivityUrl(taskId, params), {
     ...options,
     method: "GET",
   });
 };
 
-export const getGetReviewTaskActivityQueryKey = (taskId: string) => {
-  return [`/api/review-tasks/${taskId}/activity`] as const;
+export const getGetReviewTaskActivityQueryKey = (
+  taskId: string,
+  params?: GetReviewTaskActivityParams,
+) => {
+  return [`/api/review-tasks/${taskId}/activity`, ...(params ? [params] : [])] as const;
 };
 
 export const getGetReviewTaskActivityQueryOptions = <
@@ -56926,6 +56956,7 @@ export const getGetReviewTaskActivityQueryOptions = <
   TError = Problem,
 >(
   taskId: string,
+  params?: GetReviewTaskActivityParams,
   options?: {
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof getReviewTaskActivity>>, TError, TData>
@@ -56935,10 +56966,10 @@ export const getGetReviewTaskActivityQueryOptions = <
 ) => {
   const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getGetReviewTaskActivityQueryKey(taskId);
+  const queryKey = queryOptions?.queryKey ?? getGetReviewTaskActivityQueryKey(taskId, params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof getReviewTaskActivity>>> = ({ signal }) =>
-    getReviewTaskActivity(taskId, { signal, ...requestOptions });
+    getReviewTaskActivity(taskId, params, { signal, ...requestOptions });
 
   return {
     queryKey,
@@ -56960,6 +56991,7 @@ export function useGetReviewTaskActivity<
   TError = Problem,
 >(
   taskId: string,
+  params: undefined | GetReviewTaskActivityParams,
   options: {
     query: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof getReviewTaskActivity>>, TError, TData>
@@ -56981,6 +57013,7 @@ export function useGetReviewTaskActivity<
   TError = Problem,
 >(
   taskId: string,
+  params?: GetReviewTaskActivityParams,
   options?: {
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof getReviewTaskActivity>>, TError, TData>
@@ -57002,6 +57035,7 @@ export function useGetReviewTaskActivity<
   TError = Problem,
 >(
   taskId: string,
+  params?: GetReviewTaskActivityParams,
   options?: {
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof getReviewTaskActivity>>, TError, TData>
@@ -57019,6 +57053,7 @@ export function useGetReviewTaskActivity<
   TError = Problem,
 >(
   taskId: string,
+  params?: GetReviewTaskActivityParams,
   options?: {
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof getReviewTaskActivity>>, TError, TData>
@@ -57027,7 +57062,7 @@ export function useGetReviewTaskActivity<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getGetReviewTaskActivityQueryOptions(taskId, options);
+  const queryOptions = getGetReviewTaskActivityQueryOptions(taskId, params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>;

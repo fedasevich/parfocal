@@ -89,3 +89,28 @@ def test_comments_on_the_task_show_in_its_activity(api: ApiAs, database: str) ->
     events = as_owner(api, s).get(f"{url}/activity").json()["events"]
     commented = [event["user_id"] for event in events if event["kind"] == "commented"]
     assert sorted(commented) == sorted([s.user("first"), s.user("owner")])
+
+
+def test_the_activity_is_read_in_pages_with_a_cursor(api: ApiAs, database: str) -> None:
+    s = study(database)
+    task = made(api, s, split="even")
+    url = f"/api/review-tasks/{task['id']}"
+    for name in ["One", "Two", "Three", "Four"]:
+        assert as_owner(api, s).patch(url, json={"name": name}).status_code == 200
+    everything = as_owner(api, s).get(f"{url}/activity?limit=50").json()
+    assert everything["next_before"] is None
+    first = as_owner(api, s).get(f"{url}/activity?limit=3").json()
+    assert len(first["events"]) >= 3
+    assert first["next_before"] == first["events"][-1]["at"]
+    seen = list(first["events"])
+    cursor = first["next_before"]
+    while cursor is not None:
+        page = as_owner(api, s).get(f"{url}/activity", params={"limit": 3, "before": cursor}).json()
+        assert all(event["at"] < cursor for event in page["events"])
+        seen += page["events"]
+        cursor = page["next_before"]
+    assert seen == everything["events"]
+    edits = [event for event in seen if event["kind"] == "edited"]
+    assert len(edits) == 4
+    assert {event["user_id"] for event in edits} == {s.user("owner")}
+    assert as_owner(api, s).get(f"{url}/activity?limit=0").status_code == 422

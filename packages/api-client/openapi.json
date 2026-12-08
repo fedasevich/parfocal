@@ -35534,6 +35534,35 @@
               "format": "uuid",
               "title": "Task Id"
             }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Before"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 10,
+              "title": "Limit"
+            }
           }
         ],
         "responses": {
@@ -59889,6 +59918,18 @@
               }
             ],
             "title": "Detail"
+          },
+          "slide_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slide Id"
           }
         },
         "type": "object",
@@ -85896,6 +85937,18 @@
             },
             "type": "array",
             "title": "Events"
+          },
+          "next_before": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Before"
           }
         },
         "type": "object",
@@ -85908,7 +85961,8 @@
           "signed_off_by_user_id",
           "open_disagreements",
           "reviewers",
-          "events"
+          "events",
+          "next_before"
         ],
         "title": "TaskActivity"
       },

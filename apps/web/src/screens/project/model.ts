@@ -23,7 +23,7 @@ export function classErrors(
 
 type ReviewerProgress = { userId: string; done: number; total: number };
 
-const doneStates = new Set(["submitted", "disagreement-queue", "signed-off", "exported"]);
+export const doneStates = new Set(["submitted", "disagreement-queue", "signed-off", "exported"]);
 
 export function reviewerProgress(states: TaskStates | undefined): ReviewerProgress[] {
   const tally = new Map<string, ReviewerProgress>();

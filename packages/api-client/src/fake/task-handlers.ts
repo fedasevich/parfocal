@@ -355,9 +355,16 @@ const changeTask = http.patch<{ taskId: string }>(
       });
       return HttpResponse.json(toReviewTaskDetail(task));
     }
+    const changed = [
+      body.name != null && body.name !== task.name ? "name" : null,
+      body.description !== undefined && (body.description ?? "") !== (task.description ?? "")
+        ? "description"
+        : null,
+      body.due_on != null && body.due_on !== task.dueOn ? "due_on" : null,
+    ].filter((field) => field !== null);
     if (body.name != null) task.name = body.name;
     if (body.description !== undefined) task.description = body.description ?? "";
-    noteTaskEdit(task.id, Date.now());
+    noteTaskEdit(task.id, Date.now(), changed.join(","));
     if (body.due_on != null) task.dueOn = body.due_on;
     if (body.display?.add_missed != null) setAddMissed(task.code, body.display.add_missed);
     if (body.outline_overlap != null) {

@@ -11,13 +11,12 @@ test("a task row shows when it changed and opens a details drawer from its title
   await row.getByTestId("task-title").click();
   const drawer = page.getByTestId("task-details");
   await expect(drawer).toContainText("RT-14");
-  await expect(drawer.getByRole("heading", { name: "Dates" })).toBeVisible();
-  await expect(drawer).toContainText("Created");
-  await expect(drawer).toContainText("Last change");
-  await expect(drawer.getByTestId("details-reviewer").first()).toContainText(/\d+ of \d+/);
-  await expect(drawer.getByTestId("details-activity")).toContainText("made a decision");
+  await expect(
+    drawer.getByRole("heading", { name: /^Progress, \d+ of \d+ slides$/ }),
+  ).toBeVisible();
+  await expect(drawer.getByTestId("details-reviewer").first()).toContainText(/\d+\/\d+/);
+  await expect(drawer.getByTestId("details-activity")).toContainText("made");
   await expect(drawer.getByRole("link", { name: "Evaluation" })).toBeVisible();
-  await expect(drawer.getByRole("link", { name: /Disagreements/ })).toBeVisible();
   await page.screenshot({ path: "test-results/task-details.png" });
   await page.keyboard.press("Escape");
   await expect(drawer).toHaveCount(0);
@@ -45,5 +44,34 @@ test("a task description is edited and shows in the details drawer and the activ
   await page.getByTestId("task-row").filter({ hasText: "RT-14" }).getByTestId("task-title").click();
   const drawer = page.getByTestId("task-details");
   await expect(drawer).toContainText("Look at the tumour margins.");
-  await expect(drawer.getByTestId("details-activity")).toContainText("The task was edited");
+  await expect(drawer.getByTestId("details-activity")).toContainText("changed the description");
+});
+
+test("the drawer leads with what waits, folds the activity by day and pages older lines", async ({
+  page,
+}) => {
+  await page.goto(`/projects/${p07}?tab=tasks`);
+  await page.getByTestId("task-row").filter({ hasText: "RT-14" }).getByTestId("task-title").click();
+  const drawer = page.getByTestId("task-details");
+  const attention = drawer.getByTestId("details-attention");
+  await expect(attention).toContainText("disagreements open");
+  await expect(attention.getByText("Resolve")).toBeVisible();
+  await expect(drawer).not.toContainText("Dates");
+  const activity = drawer.getByTestId("details-activity");
+  await expect(activity.getByTestId("details-day").first()).toBeVisible();
+  await expect(activity).toContainText(/made \d+ decisions/);
+  const before = await activity.getByTestId("details-line").count();
+  const older = drawer.getByRole("button", { name: "Show older" });
+  await older.click();
+  await expect
+    .poll(async () => activity.getByTestId("details-line").count())
+    .toBeGreaterThan(before);
+  while ((await older.count()) > 0) await older.click({ timeout: 1500 }).catch(() => undefined);
+  await expect(activity).toContainText("were assigned");
+  expect(await activity.getByTestId("details-line").count()).toBeGreaterThan(before);
+  await expect(drawer.getByRole("link", { name: "Open slides" })).toBeVisible();
+  await expect(drawer.getByRole("link", { name: "Evaluation" })).toBeVisible();
+  await expect(drawer.getByRole("link", { name: "Edit task" })).toBeVisible();
+  await drawer.locator("[data-slot=drawer-body]").evaluate((node) => node.scrollTo(0, 0));
+  await page.screenshot({ path: "test-results/task-details-option-a.png" });
 });
