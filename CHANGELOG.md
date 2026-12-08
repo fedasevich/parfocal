@@ -2,6 +2,17 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.119.0 (2026-12-08)
+
+### Features
+
+- PILOT-046: Move slides between projects of the same workspace
+
+### Docs
+
+- PILOT-047: Claim the v0.117.0 walk fixes
+- PILOT-046: Log moving slides between projects
+
 ## v0.118.0 (2026-12-08)
 
 ### Features
