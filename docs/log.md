@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-08
 
+- PILOT-038 Built by Gemini 4 Hydrogen through agy (about 63k Gemini tokens): about-task-seen.ts stores task ID plus an FNV-1a hash of the description, so a changed description opens About this task again and old plain-ID entries count as unseen. about-task.test.ts 2 of 2, verify-changed OK per agy. Lead reviewed the diff.
 - PILOT-037 Owner 2026-12-08: build PILOT-037, PILOT-038 and PILOT-039 now with Gemini 4 Hydrogen subagents through agy, one worktree each.
 - PILOT-037 Owner 2026-12-08: build PILOT-037, PILOT-038 and PILOT-039 after the 5-hour limit resets at 20:10 UTC.
 - PILOT-010 Checked Gemini 4 Carbon's seven gaps in source. Already fixed: Finished rows routing (PILOT-034), Task settings for reviewers (drawer removed in PILOT-036), About this task also renders in the full viewer (engine-viewer.tsx), seeded threads respect blinding (PILOT-035). Confirmed and made tasks: PILOT-037 Layers mark column widths, PILOT-038 About this task stays folded after a description edit, PILOT-039 Nudge goes to a prototype scene and the Team page has its own menu. Not confirmed: the disagree card hiding the AI claim and duplicating reasons, and the Details activity failing for reviewers (activity requires SEE_SLIDES, which reviewers hold) or omitting the edit actor; these need a look in the running app.
