@@ -3,7 +3,7 @@ import { expect, test } from "./a11y.ts";
 const p07 = "00000000-0000-4000-8003-000000000007";
 
 test("a task row keeps at most one action button beside its menu", async ({ page }) => {
-  await page.goto(`/projects/${p07}?tab=tasks`);
+  await page.goto(`/projects/${p07}?tab=tasks&as=DH`);
   const rows = page.getByTestId("task-row");
   await expect(rows.first()).toBeVisible();
   const counts = await rows.evaluateAll((items) =>
@@ -20,7 +20,7 @@ test("a task row keeps at most one action button beside its menu", async ({ page
 });
 
 test("the former row buttons open from the three dots menu", async ({ page }) => {
-  await page.goto(`/projects/${p07}?tab=tasks`);
+  await page.goto(`/projects/${p07}?tab=tasks&as=DH`);
   const row = page.getByTestId("task-row").filter({ hasText: "RT-14" });
   const more = row.getByRole("button", { name: "More actions for RT-14" });
   await more.click();
@@ -43,7 +43,7 @@ test("the former row buttons open from the three dots menu", async ({ page }) =>
 test("the menu opens from the keyboard and its items are reached with the arrow keys", async ({
   page,
 }) => {
-  await page.goto(`/projects/${p07}?tab=tasks`);
+  await page.goto(`/projects/${p07}?tab=tasks&as=DH`);
   const more = page
     .getByTestId("task-row")
     .filter({ hasText: "RT-14" })

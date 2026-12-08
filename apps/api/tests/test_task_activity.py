@@ -52,11 +52,30 @@ def test_the_task_and_its_list_row_carry_the_last_change(api: ApiAs, database: s
     assert one["last_changed_at"] == row["last_changed_at"]
 
 
-def test_a_reviewer_does_not_read_the_task_activity(api: ApiAs, database: str) -> None:
+def test_a_reviewer_reads_only_their_own_work_in_the_task_activity(
+    api: ApiAs, database: str
+) -> None:
     s = study(database)
     task = made(api, s)
-    refused = api(s.people["first"]).get(f"/api/review-tasks/{task['id']}/activity")
-    assert refused.status_code == 403
+    url = f"/api/review-tasks/{task['id']}"
+    nudge = {"user_id": s.user("second"), "message": "Could you fit it in this week?"}
+    assert as_owner(api, s).post(f"{url}/nudges", json=nudge).status_code == 201
+    give_decision(database, s, task["id"], s.slides[0], "first")
+    give_decision(database, s, task["id"], s.slides[1], "second")
+    assert as_owner(api, s).patch(url, json={"name": "Renamed round"}).status_code == 200
+
+    seen = api(s.people["first"]).get(f"{url}/activity")
+    assert seen.status_code == 200, seen.text
+    body = seen.json()
+    mine = s.user("first")
+    assert body["open_disagreements"] == 0
+    assert [item["user_id"] for item in body["reviewers"]] == [mine]
+    kinds = {event["kind"] for event in body["events"]}
+    assert {"created", "assigned", "decided", "edited"} <= kinds
+    assert "nudged" not in kinds
+    for event in body["events"]:
+        if event["kind"] not in {"created", "edited", "signed-off"}:
+            assert event["user_id"] == mine
 
 
 def test_a_task_description_is_changed_and_cleared(api: ApiAs, database: str) -> None:

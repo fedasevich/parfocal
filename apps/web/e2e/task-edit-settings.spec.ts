@@ -1,7 +1,7 @@
 import { expect, type Locator, type Page, test } from "./a11y.ts";
 
 const p07 = "00000000-0000-4000-8003-000000000007";
-const tasks = `/projects/${p07}?tab=tasks`;
+const tasks = `/projects/${p07}?tab=tasks&as=DH`;
 const rt09 = "00000000-0000-4000-8007-000000000009";
 const rt13 = "00000000-0000-4000-8007-000000000013";
 const rt14 = "00000000-0000-4000-8007-000000000014";

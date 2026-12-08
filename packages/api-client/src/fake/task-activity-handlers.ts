@@ -10,6 +10,7 @@ import {
   threads,
 } from "./scenario.ts";
 import { comments, rt13, rt18 } from "./scenario-review.ts";
+import { fakeView } from "./view.ts";
 
 const hour = 3_600_000;
 const minute = 60_000;
@@ -84,7 +85,19 @@ export const activityOf = (
         slide_id: slides.find((slide) => slide.project === task.project)?.id ?? null,
       });
   events.sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
-  const { shown, nextBefore } = pageOf(events, before, limit);
+  const viewer = fakeView().viewer;
+  const whole = projectByCode(task.project).owner === viewer;
+  const mine = people[viewer].id;
+  const visible = whole
+    ? events
+    : events.filter(
+        (event) =>
+          event.kind === "created" ||
+          event.kind === "edited" ||
+          event.kind === "signed-off" ||
+          event.user_id === mine,
+      );
+  const { shown, nextBefore } = pageOf(visible, before, limit);
   return {
     task_id: task.id,
     created_at: created,
@@ -92,8 +105,8 @@ export const activityOf = (
     last_changed_at: changedAt,
     signed_off_at: signed,
     signed_off_by_user_id: signed ? owner : null,
-    open_disagreements: task.status === "review" ? 2 : 0,
-    reviewers,
+    open_disagreements: whole && task.status === "review" ? 2 : 0,
+    reviewers: whole ? reviewers : reviewers.filter((row) => row.user_id === mine),
     events: shown,
     next_before: nextBefore,
   };

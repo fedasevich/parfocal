@@ -3,7 +3,7 @@ import { expect, test } from "./a11y.ts";
 const p07 = "00000000-0000-4000-8003-000000000007";
 
 test("nudging from a project row sends a real reminder and records it", async ({ page }) => {
-  await page.goto(`/projects/${p07}?tab=tasks`);
+  await page.goto(`/projects/${p07}?tab=tasks&as=DH`);
   const row = page.getByTestId("task-row").filter({ hasText: "RT-14" });
   const more = row.getByRole("button", { name: "More actions for RT-14" });
   await more.click();

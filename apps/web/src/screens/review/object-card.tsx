@@ -435,11 +435,18 @@ export function ObjectCard({
       {dots}
     </CardPart>
   );
+  const claim = text.above ?? (style.kind === "agree" ? text.question : null);
   if (disagreeOpen) {
     return (
       <div className="grid gap-4">
         {where}
         <CardPart part="decision" label={t`Your decision`}>
+          {claim ? (
+            <div className="grid gap-1.5" data-testid="disagree-claim">
+              <p className="m-0 text-lead text-fg">{claim}</p>
+              <ConfidenceByColour chip={text.chip} />
+            </div>
+          ) : null}
           <DecisionRow
             value="disagree"
             label={answer ? answerLabel(style, answer, classes) : countWord.disagree}

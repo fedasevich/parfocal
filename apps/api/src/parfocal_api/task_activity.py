@@ -11,9 +11,10 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.audit import AuditTarget
 from parfocal_api.context import CurrentPrincipal, TenantConnection
-from parfocal_api.disagreements import QueueHiddenError, open_count, queue_of
+from parfocal_api.disagreements import open_count, queue_of
 from parfocal_api.permissions import Permission, require
-from parfocal_api.review_tasks import readable_task
+from parfocal_api.principals import MemberPrincipal, Principal
+from parfocal_api.review_tasks import own_assignments, readable_task
 from parfocal_api.tables import (
     TaskKind,
     audit_events,
@@ -69,6 +70,14 @@ class TaskActivity(BaseModel):
 
 
 router = APIRouter(prefix="/api/review-tasks/{task_id}", tags=["review-tasks"])
+
+
+SHARED_KINDS = {ActivityKind.CREATED, ActivityKind.EDITED, ActivityKind.SIGNED_OFF}
+
+
+def own_or_shared(event: ActivityEvent, principal: Principal) -> bool:
+    mine = principal.user_id if isinstance(principal, MemberPrincipal) else None
+    return event.kind in SHARED_KINDS or (mine is not None and event.user_id == mine)
 
 
 def edit_detail(details: str) -> str | None:
@@ -184,9 +193,9 @@ async def get_review_task_activity(
     limit: Annotated[int, Query(ge=1, le=MAX_PAGE_LINES)] = PAGE_LINES,
 ) -> TaskActivity:
     row, whole = await readable_task(connection, principal, task_id)
-    if not whole:
-        raise QueueHiddenError
     events = await events_of(connection, row, before)
+    if not whole:
+        events = [event for event in events if own_or_shared(event, principal)]
     reviewers = [
         ReviewerActivity(user_id=user_id, last_decision_at=moment)
         for user_id, moment in await connection.execute(
@@ -200,7 +209,9 @@ async def get_review_task_activity(
                 .scalar_subquery(),
             )
             .where(
-                review_assignments.c.task_id == task_id, review_assignments.c.released_at.is_(None)
+                review_assignments.c.task_id == task_id,
+                review_assignments.c.released_at.is_(None),
+                *([] if whole else [own_assignments(principal)]),
             )
             .group_by(review_assignments.c.user_id)
             .order_by(review_assignments.c.user_id)
@@ -209,7 +220,9 @@ async def get_review_task_activity(
     shown, next_before = page_of(events, limit)
     last = (await last_changes(connection, [task_id])).get(task_id, row.created_at)
     disagreements = (
-        open_count(await queue_of(connection, task_id)) if row.kind == TaskKind.REVIEW else 0
+        open_count(await queue_of(connection, task_id))
+        if whole and row.kind == TaskKind.REVIEW
+        else 0
     )
     return TaskActivity(
         task_id=task_id,

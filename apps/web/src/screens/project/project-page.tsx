@@ -29,7 +29,7 @@ import { useFormat } from "../../format.ts";
 import { usePageTitleDetail } from "../../shell/page-title.ts";
 import { readDropped } from "../../upload/drop.ts";
 import { dropStore } from "../../upload/drop-store.ts";
-import { useCanStartTask } from "../../viewer/start-task-with-slide.tsx";
+import { useCanStartTask, useReadsWholeProject } from "../../viewer/start-task-with-slide.tsx";
 import { markTried } from "../home/getting-started.ts";
 import { okData } from "../placeholder.tsx";
 import { NewFolderDialog } from "./drawers.tsx";
@@ -77,7 +77,10 @@ export function ProjectPage({
     if (isSample) markTried("open-sample");
   }, [isSample]);
   const format = useFormat();
-  const overview = okData(useGetProjectOverview(projectId, { query: { staleTime: 0 } }).data);
+  const wholeProject = useReadsWholeProject(projectId);
+  const overview = okData(
+    useGetProjectOverview(projectId, { query: { staleTime: 0, enabled: wholeProject } }).data,
+  );
   const share = overview ? reviewedShare(overview) : null;
   const tasksQuery = useListReviewTasks(projectId);
   const tasks = okData(tasksQuery.data) ?? [];

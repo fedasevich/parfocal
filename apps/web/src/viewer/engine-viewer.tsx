@@ -570,6 +570,7 @@ function GuardedViewer({
           <ReviewStageComments
             {...commentsProps}
             reviewTaskId={reviewTask}
+            openObject={noteObject}
             onSelectNote={(id) => {
               setNoteRequest(null);
               setNoteObject(id);

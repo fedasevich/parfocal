@@ -50,8 +50,13 @@ export function useDecisionNoteCards(taskId: string, slideId: string): DecisionN
   });
 }
 
-export function ReviewStageComments(props: StageCommentsProps & { reviewTaskId: string }) {
-  const notes = useDecisionNoteCards(props.reviewTaskId, props.slideId);
+export function ReviewStageComments({
+  openObject = null,
+  ...props
+}: StageCommentsProps & { reviewTaskId: string; openObject?: string | null }) {
+  const notes = useDecisionNoteCards(props.reviewTaskId, props.slideId).filter(
+    (note) => note.id !== openObject,
+  );
   return <StageComments {...props} notes={notes} />;
 }
 
