@@ -1,6 +1,6 @@
 # Decisions waiting for the owner
 
-Last updated: 2026-12-03
+Last updated: 2026-12-08
 
 This file holds only what is open. Everything you have answered is in [decisions-answered.md](decisions-answered.md), newest first.
 
@@ -17,6 +17,15 @@ To answer a question, write your letter after "Your choice:", or leave it empty 
 - **Production for the first real user.** Say when, and the lead books the deploy session.
 
 ## Open questions
+
+### Four design choices from the study findings (2026-12-08)
+
+The lead showed three variants of each in chat. The parts with no design choice (row menu, task edit and delete, task description, the finished tasks data) are being built meanwhile.
+
+- **PILOT-025, the review card's disagree form.** A: five labelled sections (where you are, your decision with Change, why, optional fix, move on). B: numbered steps 1 to 4. C: a coloured decision header with the rest below. Recommended A, because each part answers one question and your decision has its own row with a way to change it. Your choice:
+- **PILOT-026, finished tasks on My work.** A: a folded Finished section below the open tasks, latest five and Show all. B: a compact table with agree, disagree and unsure counts. C: a third tab next to To review and All slides. Recommended A, the owner's own idea, out of the way until opened. Your choice:
+- **PILOT-029, outline shapes in the Layers panel.** A: the shape, filled in the layer colour, replaces the dot. B: the dot stays and a grey outline sits beside it. C: a larger tile with shapes at one shared scale. Recommended A, one mark carries colour and form and the row does not widen. Your choice:
+- **PILOT-030, the task details view.** A: a side drawer with Dates, Reviewers, Recent activity and links. B: a side drawer led by the activity timeline. C: the row expands in place with four facts. Recommended A, it answers when it changed, who is behind and what happened, in that order. Your choice:
 
 
 ## The review column, what each task waits for
