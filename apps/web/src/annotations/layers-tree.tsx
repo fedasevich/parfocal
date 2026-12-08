@@ -218,10 +218,7 @@ const Row = memo(function Row({
         }
       }}
       className={cn(
-        "absolute inset-x-0 grid items-center gap-1.5 rounded-md pr-1 text-body-sm text-fg-dim select-none",
-        outline === null
-          ? "grid-cols-[16px_10px_minmax(64px,1fr)_minmax(0,max-content)_24px_24px_24px]"
-          : "grid-cols-[16px_20px_minmax(64px,1fr)_minmax(0,max-content)_24px_24px_24px]",
+        "absolute inset-x-0 grid grid-cols-[16px_20px_minmax(64px,1fr)_minmax(0,max-content)_24px_24px_24px] items-center gap-1.5 rounded-md pr-1 text-body-sm text-fg-dim select-none",
         (selected || picked) && "bg-accent-soft text-fg",
         holds && !selected && !picked && "bg-accent-soft/50 text-fg",
         aimed && "ring-1 ring-accent ring-inset",
@@ -245,44 +242,46 @@ const Row = memo(function Row({
       ) : (
         <span />
       )}
-      {saved ? (
-        <label className="relative grid size-2.5 cursor-pointer place-items-center">
+      <span data-testid="layers-row-mark" className="grid size-5 shrink-0 place-items-center">
+        {saved ? (
+          <label className="relative grid size-2.5 cursor-pointer place-items-center">
+            <i
+              aria-hidden="true"
+              className="size-2.5 rounded-[3px]"
+              style={{ background: row.colour }}
+            />
+            <input
+              type="color"
+              aria-label={t`Colour of ${name}`}
+              value={row.kind === "group" ? row.hex : "#888888"}
+              onChange={(event) => actions.colour(row, event.target.value)}
+              className="absolute inset-0 size-full cursor-pointer opacity-0"
+            />
+          </label>
+        ) : outline !== null ? (
+          <svg
+            aria-hidden="true"
+            data-testid="layers-row-outline"
+            viewBox="0 0 20 20"
+            className="size-5"
+          >
+            <path
+              d={outline}
+              fill={row.colour}
+              fillOpacity={0.28}
+              stroke={row.colour}
+              strokeWidth={1.25}
+              strokeLinejoin="round"
+            />
+          </svg>
+        ) : (
           <i
             aria-hidden="true"
-            className="size-2.5 rounded-[3px]"
+            className={cn("size-2.5", group ? "rounded-[3px]" : "rounded-full")}
             style={{ background: row.colour }}
           />
-          <input
-            type="color"
-            aria-label={t`Colour of ${name}`}
-            value={row.kind === "group" ? row.hex : "#888888"}
-            onChange={(event) => actions.colour(row, event.target.value)}
-            className="absolute inset-0 size-full cursor-pointer opacity-0"
-          />
-        </label>
-      ) : outline !== null ? (
-        <svg
-          aria-hidden="true"
-          data-testid="layers-row-outline"
-          viewBox="0 0 20 20"
-          className="size-5"
-        >
-          <path
-            d={outline}
-            fill={row.colour}
-            fillOpacity={0.28}
-            stroke={row.colour}
-            strokeWidth={1.25}
-            strokeLinejoin="round"
-          />
-        </svg>
-      ) : (
-        <i
-          aria-hidden="true"
-          className={cn("size-2.5", group ? "rounded-[3px]" : "rounded-full")}
-          style={{ background: row.colour }}
-        />
-      )}
+        )}
+      </span>
       {renaming ? (
         <input
           type="text"
