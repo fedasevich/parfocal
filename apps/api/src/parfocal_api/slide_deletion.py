@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.permissions import Permission, require
-from parfocal_api.principals import database_scope
+from parfocal_api.principals import Principal, database_scope
 from parfocal_api.problems import ConflictError, NotFoundError
 from parfocal_api.projects import require_open_project, require_owner
 from parfocal_api.realtime import RealtimeClient
@@ -26,6 +26,7 @@ from parfocal_api.tables import (
     review_task_slides,
     review_tasks,
     slides,
+    threads,
 )
 from parfocal_api.task_changes import slide_worked_on
 from parfocal_api.worklist_events import announce_worklist, task_people
@@ -70,17 +71,17 @@ class DeletedSlide(BaseModel):
 
 class SlideHasWorkError(ConflictError):
     code = "slide-in-task-with-decisions"
-    title = "This slide is in a task with decisions, so it cannot be deleted"
+    title = "This slide is in a task with decisions"
 
 
 class TaskWouldBeEmptyError(ConflictError):
     code = "task-would-be-empty"
-    title = "Deleting these slides would leave a task with no slides"
+    title = "This would leave a task with no slides"
 
 
 class SignedOffTaskHoldsSlideError(ConflictError):
     code = "task-signed-off"
-    title = "A signed-off task holds this slide, so it cannot be deleted"
+    title = "A signed-off task holds this slide"
 
 
 class DeletedTooLongAgoError(ConflictError):
@@ -127,10 +128,23 @@ async def project_slides(
     return list(rows)
 
 
-async def plan_deletion(
-    connection: AsyncConnection, project_id: uuid.UUID, slide_ids: list[uuid.UUID]
+@dataclass(frozen=True)
+class Departure:
+    verb: str
+    remedy: str
+
+
+DELETING = Departure(
+    "deleted", "Its decisions keep it there, so delete the task first if the slide must go."
+)
+MOVING = Departure(
+    "moved", "Its decisions keep it there, so delete the task first if the slide must move."
+)
+
+
+async def plan_departures(
+    connection: AsyncConnection, rows: list[Any], departure: Departure
 ) -> Plan:
-    rows = await project_slides(connection, project_id, slide_ids, deleted=False)
     chosen = {row.id: row for row in rows}
     holdings = (
         await connection.execute(
@@ -154,13 +168,13 @@ async def plan_deletion(
         code = code_of(holding.number)
         if holding.signed_off_at is not None or holding.slide_signed_off_at is not None:
             raise SignedOffTaskHoldsSlideError(
-                f"{label} is in task {code}, which is signed off, so it cannot be deleted. "
-                "An owner can reopen the task first."
+                f"{label} is in task {code}, which is signed off, so it cannot be "
+                f"{departure.verb}. An owner can reopen the task first."
             )
         if await slide_worked_on(connection, holding.id, holding.slide_id):
             raise SlideHasWorkError(
-                f"{label} already has decisions in task {code}, so it cannot be deleted. "
-                "Its decisions keep it there, so delete the task first if the slide must go."
+                f"{label} already has decisions in task {code}, so it cannot be "
+                f"{departure.verb}. {departure.remedy}"
             )
         tasks[holding.id] = holding
         held[holding.id].append(holding.slide_id)
@@ -179,6 +193,45 @@ async def plan_deletion(
                 "Add another slide to it or delete the task first."
             )
     return Plan(rows, tasks, dict(held))
+
+
+async def plan_deletion(
+    connection: AsyncConnection, project_id: uuid.UUID, slide_ids: list[uuid.UUID]
+) -> Plan:
+    rows = await project_slides(connection, project_id, slide_ids, deleted=False)
+    return await plan_departures(connection, rows, DELETING)
+
+
+async def leave_tasks(
+    connection: AsyncConnection,
+    principal: Principal,
+    background: BackgroundTasks,
+    live: RealtimeClient,
+    plan: Plan,
+    because: str,
+) -> None:
+    tenant_id = database_scope(principal).tenant_id
+    for task_id, leaving in plan.held.items():
+        people = await task_people(connection, task_id)
+        await connection.execute(
+            update(threads)
+            .where(threads.c.task_id == task_id, threads.c.slide_id.in_(leaving))
+            .values(task_id=None)
+        )
+        for table in (review_assignments, review_order, review_task_slides):
+            await connection.execute(
+                delete(table).where(table.c.task_id == task_id, table.c.slide_id.in_(leaving))
+            )
+        if tenant_id is not None:
+            await audit_task(
+                connection,
+                principal,
+                AuditAction.TASK_SLIDE_REMOVED,
+                tenant_id,
+                task_id,
+                {"slides": len(leaving), "because": because},
+            )
+            announce_worklist(background, live, tenant_id, people, task=task_id)
 
 
 @router.post(
@@ -217,22 +270,7 @@ async def delete_slides(
     await require_owner(connection, principal, project_id)
     plan = await plan_deletion(connection, project_id, selection.slide_ids)
     tenant_id = database_scope(principal).tenant_id
-    for task_id, leaving in plan.held.items():
-        people = await task_people(connection, task_id)
-        for table in (review_assignments, review_order, review_task_slides):
-            await connection.execute(
-                delete(table).where(table.c.task_id == task_id, table.c.slide_id.in_(leaving))
-            )
-        if tenant_id is not None:
-            await audit_task(
-                connection,
-                principal,
-                AuditAction.TASK_SLIDE_REMOVED,
-                tenant_id,
-                task_id,
-                {"slides": len(leaving), "because": "slide-deleted"},
-            )
-            announce_worklist(background, live, tenant_id, people, task=task_id)
+    await leave_tasks(connection, principal, background, live, plan, "slide-deleted")
     ids = [row.id for row in plan.rows]
     await connection.execute(
         update(slides)
