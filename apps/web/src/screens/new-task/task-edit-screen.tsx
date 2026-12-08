@@ -1,12 +1,15 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
   getGetReviewTaskQueryKey,
+  getGetTaskEvaluationQueryKey,
   getListReviewTasksQueryKey,
   type ReviewTaskDetail,
+  type TaskChange,
   useAddTaskReviewer,
   useAddTaskSlides,
   useChangeReviewTask,
   useGetReviewTask,
+  useGetReviewTaskStates,
   useRemoveTaskReviewer,
   useRemoveTaskSlide,
 } from "@parfocal/api-client";
@@ -15,6 +18,7 @@ import { FlowBar, FlowPage, type FlowStep } from "@parfocal/ui/components/flow-p
 import { Icon } from "@parfocal/ui/components/icon";
 import { Input } from "@parfocal/ui/components/input";
 import { SkeletonZone } from "@parfocal/ui/components/skeleton-layouts";
+import { SmallModal } from "@parfocal/ui/components/small-modal";
 import { Textarea } from "@parfocal/ui/components/textarea";
 import { TokenField } from "@parfocal/ui/components/token-field";
 import { Zone } from "@parfocal/ui/components/zone";
@@ -24,14 +28,27 @@ import { useState } from "react";
 import { SidebarToggle } from "../../shell/sidebar-toggle.tsx";
 import { FlowQueryState } from "../flow-query-state.tsx";
 import { okData } from "../placeholder.tsx";
+import { recountText } from "../project/task-settings-model.ts";
+import { decisionSettings } from "../review/decision-style.ts";
+import { checkPresetOf } from "./annotate-draft.ts";
 import { AddSlidesModal } from "./modals.tsx";
-import { initialDraft, plural, type TaskData } from "./model.ts";
+import {
+  type AnnotatePresetKey,
+  type DecisionKindKey,
+  defaultAnnotatePreset,
+  initialDraft,
+  plural,
+  type TaskData,
+} from "./model.ts";
 import { FieldNote, RowText, SlideThumb } from "./parts.tsx";
 import { drawnSource, isDrawn } from "./result-sets.ts";
 import { personItems } from "./reviewers-step.tsx";
+import { styleOf } from "./steps.tsx";
+import { RulesTab, useRules } from "./task-edit-rules.tsx";
+import { styleKeyOf, TypeTab, typeLockOf } from "./task-edit-type.tsx";
 import { useTaskData } from "./use-task-data.ts";
 
-const pages = ["details", "slides", "reviewers"] as const;
+const pages = ["details", "slides", "reviewers", "rules", "type"] as const;
 type EditPage = (typeof pages)[number];
 
 export function TaskEditScreen({ taskId }: { taskId: string }) {
@@ -84,6 +101,14 @@ function TaskEditFlow({ task, data }: { task: ReviewTaskDetail; data: TaskData }
   const [reviewers, setReviewers] = useState<string[]>(keptReviewers);
   const [adding, setAdding] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [kind, setKind] = useState(task.kind);
+  const [preset, setPreset] = useState<AnnotatePresetKey>(defaultAnnotatePreset);
+  const [style, setStyle] = useState<DecisionKindKey>(styleKeyOf(task.decision.style));
+  const rules = useRules(task);
+  const states = okData(useGetReviewTaskStates(task.id).data);
+  const lock = typeLockOf(task, states);
+  const typeChanged = kind !== task.kind;
   const [failure, setFailure] = useState<string | null>(null);
 
   const firstSet = task.slides[0]?.result_set_id ?? null;
@@ -119,7 +144,12 @@ function TaskEditFlow({ task, data }: { task: ReviewTaskDetail; data: TaskData }
     removed.length ? "slidesRemoved" : null,
     reviewers.some((id) => !keptReviewers.includes(id)) ? "added" : null,
     keptReviewers.some((id) => !reviewers.includes(id)) ? "removed" : null,
+    !typeChanged && rules.rangeDirty ? "countsAs" : null,
+    !typeChanged && rules.overlapDirty ? "overlap" : null,
+    !typeChanged && rules.blindFirstDirty ? "blindFirst" : null,
+    typeChanged ? "type" : null,
   ].filter((item) => item !== null);
+  const needsConfirm = typeChanged || rules.rangeDirty;
 
   const save = async () => {
     setSaving(true);
@@ -148,17 +178,36 @@ function TaskEditFlow({ task, data }: { task: ReviewTaskDetail; data: TaskData }
       for (const id of removed) {
         await removeSlide.mutateAsync({ taskId: task.id, slideId: id });
       }
-      if (
+      const details: TaskChange =
         trimmed !== task.name ||
         due !== (task.due_on ?? "") ||
         description.trim() !== (task.description ?? "")
-      ) {
+          ? {
+              name: trimmed,
+              due_on: due === "" ? null : due,
+              description: description.trim() === "" ? null : description.trim(),
+            }
+          : {};
+      const ruleChanges: TaskChange = typeChanged
+        ? {}
+        : {
+            ...(rules.rangeDirty
+              ? { decision: decisionSettings(rules.kind, rules.range, rules.question) }
+              : {}),
+            ...(rules.overlapDirty ? { outline_overlap: rules.overlap } : {}),
+            ...(rules.blindFirstDirty ? { blind_first: rules.blindFirst } : {}),
+          };
+      const patch = { ...details, ...ruleChanges };
+      if (Object.keys(patch).length > 0) {
+        await change.mutateAsync({ taskId: task.id, data: patch });
+      }
+      if (typeChanged) {
         await change.mutateAsync({
           taskId: task.id,
           data: {
-            name: trimmed,
-            due_on: due === "" ? null : due,
-            description: description.trim() === "" ? null : description.trim(),
+            kind,
+            decision: decisionSettings(styleOf[style], { agreeFrom: 4, disagreeTo: 2 }),
+            ...(kind === "annotate" ? { preset: checkPresetOf[preset] } : {}),
           },
         });
       }
@@ -176,6 +225,7 @@ function TaskEditFlow({ task, data }: { task: ReviewTaskDetail; data: TaskData }
     }
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: getGetReviewTaskQueryKey(task.id) }),
+      queryClient.invalidateQueries({ queryKey: getGetTaskEvaluationQueryKey(task.id) }),
       queryClient.invalidateQueries({ queryKey: getListReviewTasksQueryKey(task.project_id) }),
       queryClient.invalidateQueries({
         predicate: (query) => String(query.queryKey[0]).startsWith("/api/me/"),
@@ -189,11 +239,13 @@ function TaskEditFlow({ task, data }: { task: ReviewTaskDetail; data: TaskData }
   };
 
   const index = pages.indexOf(page);
-  const steps: FlowStep[] = [t`Details`, t`Slides`, t`Reviewers`].map((label, at) => ({
-    label,
-    state: at === index ? "current" : "done",
-    why: t`Go to ${label}`,
-  }));
+  const steps: FlowStep[] = [t`Details`, t`Slides`, t`Reviewers`, t`Rules`, t`Task type`].map(
+    (label, at) => ({
+      label,
+      state: at === index ? "current" : "done",
+      why: t`Go to ${label}`,
+    }),
+  );
   const projectHref = `/projects/${task.project_id}?tab=tasks`;
   const before = pages[index - 1];
   const after = pages[index + 1];
@@ -264,10 +316,12 @@ function TaskEditFlow({ task, data }: { task: ReviewTaskDetail; data: TaskData }
                       setPage(blockerTarget(blockers[0]?.id));
                       return;
                     }
-                    if (changes.length > 0) void save();
+                    if (changes.length === 0) return;
+                    if (needsConfirm) setConfirming(true);
+                    else void save();
                   }}
                 >
-                  <Trans>Save</Trans>
+                  <Trans>Save changes</Trans>
                 </Button>
               </span>
             }
@@ -391,7 +445,57 @@ function TaskEditFlow({ task, data }: { task: ReviewTaskDetail; data: TaskData }
             />
           </Zone>
         ) : null}
+        {page === "rules" ? <RulesTab task={task} rules={rules} resetting={typeChanged} /> : null}
+        {page === "type" ? (
+          <TypeTab
+            task={task}
+            lock={lock}
+            kind={kind}
+            setKind={setKind}
+            preset={preset}
+            setPreset={setPreset}
+            style={style}
+            setStyle={setStyle}
+          />
+        ) : null}
       </FlowPage>
+      <SmallModal
+        open={confirming}
+        onOpenChange={(next) => {
+          if (!next) setConfirming(false);
+        }}
+        title={
+          typeChanged ? t`Change the type of ${task.code}?` : t`Change Counts as on ${task.code}?`
+        }
+        width={480}
+        hint={t`Written to the audit log and the task's log with your name.`}
+        primaryLabel={t`Save changes`}
+        primaryBusy={saving}
+        onPrimary={() => {
+          setConfirming(false);
+          void save();
+        }}
+      >
+        {typeChanged ? (
+          <p data-testid="type-warning" className="m-0 text-body text-fg">
+            {kind === "annotate"
+              ? t`This task becomes an annotate task. The rules tied to the type reset: the scope becomes the whole slide, Counts as and the outline overlap go back to their defaults, and the check options come from the preset you picked.`
+              : t`This task becomes a review task. The rules tied to the type reset: the check options and blind first are removed, and Counts as and the outline overlap go back to their defaults.`}
+          </p>
+        ) : (
+          <>
+            <p data-testid="recount" className="m-0 text-body font-semibold text-fg">
+              {recountText(rules.recount)}
+            </p>
+            <p className="m-0 text-body-sm leading-[1.45] text-fg-dim">
+              <Trans>
+                Every stored decision is counted again from the raw answers. The report's Methods
+                block says that Counts as changed, who changed it and when.
+              </Trans>
+            </p>
+          </>
+        )}
+      </SmallModal>
       {adding ? (
         <AddSlidesModal
           draft={draft}

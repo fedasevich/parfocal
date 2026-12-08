@@ -120,14 +120,13 @@ test("the evaluation report of a drawn review prints no model scores", async ({ 
 test("the task settings of a drawn review count answers against the drawn outline", async ({
   page,
 }) => {
-  await page.goto("/projects/00000000-0000-4000-8003-000000000007?tab=tasks&source=drawn");
+  await page.goto("/tasks/00000000-0000-4000-8007-000000000013/edit?source=drawn");
   await page
-    .getByTestId("task-row")
-    .filter({ hasText: "RT-13" })
-    .getByRole("button", { name: "More actions for RT-13" })
+    .getByTestId("task-edit")
+    .getByRole("list", { name: "Steps" })
+    .getByRole("button", { name: /Rules/ })
     .click();
-  await page.getByRole("menuitem", { name: "Task settings" }).click();
-  const drawer = page.getByRole("dialog", { name: "Settings for RT-13" });
+  const drawer = page.getByTestId("task-edit");
   await expect(drawer).toContainText("as agree with the drawn outline");
   await expect(drawer).not.toContainText("agree with the AI");
   await expect(drawer).toContainText(
@@ -145,14 +144,13 @@ test("an AI review keeps its AI wording in the wizard form, outline settle and s
   await expect(page.getByTestId("outline-settle")).toContainText(
     "Draw a new outline if the AI's is wrong.",
   );
-  await page.goto("/projects/00000000-0000-4000-8003-000000000007?tab=tasks");
+  await page.goto("/tasks/00000000-0000-4000-8007-000000000013/edit");
   await page
-    .getByTestId("task-row")
-    .filter({ hasText: "RT-13" })
-    .getByRole("button", { name: "More actions for RT-13" })
+    .getByTestId("task-edit")
+    .getByRole("list", { name: "Steps" })
+    .getByRole("button", { name: /Rules/ })
     .click();
-  await page.getByRole("menuitem", { name: "Task settings" }).click();
-  await expect(page.getByRole("dialog", { name: "Settings for RT-13" })).toContainText(
+  await expect(page.getByTestId("task-edit")).toContainText(
     "A redraw is compared with the AI outline when the other reviewer kept it.",
   );
 });

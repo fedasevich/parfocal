@@ -137,3 +137,16 @@ def require_unlocked(task: TaskDisplaySettings, settings: DisplaySettings) -> No
     if changed:
         named = ", ".join(changed)
         raise DisplaySettingLockedError(f"The task locks {named}: {task.locks[changed[0]]}")
+
+
+def lock_details(old: TaskDisplaySettings, after: TaskDisplaySettings) -> dict[str, Any]:
+    changed = [
+        key
+        for key in DisplaySettings.model_fields
+        if getattr(old.defaults, key) != getattr(after.defaults, key)
+    ]
+    return {
+        "defaults_changed": sorted(changed),
+        "locked": sorted(after.locks),
+        "unlocked": sorted(set(old.locks) - set(after.locks)),
+    }
