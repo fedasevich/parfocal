@@ -7,7 +7,7 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, Query
 from pydantic import BaseModel
-from sqlalchemy import Select, exists, func, or_, select, tuple_, union
+from sqlalchemy import Select, case, exists, func, or_, select, tuple_, union
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.context import CurrentPrincipal, TenantConnection
@@ -557,3 +557,106 @@ async def list_my_slides(
     page = found[:limit]
     next_cursor = encode_cursor(page[-1].created_at, page[-1].id) if len(found) > limit else None
     return SlidePage(slides=page, next_cursor=next_cursor)
+
+
+class DecisionCounts(BaseModel):
+    agree: int
+    disagree: int
+    unsure: int
+
+
+class FinishedTask(BaseModel):
+    id: uuid.UUID
+    code: str
+    name: str
+    project: ProjectRef
+    slides: int
+    finished_at: datetime
+    signed_off: bool
+    decisions: DecisionCounts
+
+
+class FinishedTaskPage(BaseModel):
+    tasks: list[FinishedTask]
+    total: int
+    next_cursor: str | None
+
+
+FINISHED_PAGE = 5
+
+
+def finished_statement(me: uuid.UUID) -> Select[*tuple[Any, ...]]:
+    mine = (
+        select(
+            review_assignments.c.task_id,
+            func.count().label("assigned"),
+            func.count(review_assignments.c.submitted_at).label("done"),
+            func.max(review_assignments.c.submitted_at).label("last_submitted"),
+        )
+        .where(review_assignments.c.user_id == me, review_assignments.c.released_at.is_(None))
+        .group_by(review_assignments.c.task_id)
+        .subquery()
+    )
+    finished_at = case(
+        (mine.c.done == mine.c.assigned, mine.c.last_submitted),
+        else_=review_tasks.c.signed_off_at,
+    ).label("finished_at")
+    return (
+        select(*TASK_COLUMNS, mine.c.assigned, finished_at)
+        .join(mine, mine.c.task_id == review_tasks.c.id)
+        .join(projects, projects.c.id == review_tasks.c.project_id)
+        .where(
+            review_tasks.c.archived_at.is_(None),
+            projects.c.deleted_at.is_(None),
+            or_(mine.c.done == mine.c.assigned, review_tasks.c.signed_off_at.is_not(None)),
+        )
+    )
+
+
+@router.get("/finished-tasks", operation_id="listMyFinishedTasks", **require(Permission.SEE_SLIDES))
+async def list_my_finished_tasks(
+    principal: CurrentPrincipal,
+    connection: TenantConnection,
+    cursor: str | None = None,
+    limit: Annotated[int, Query(ge=1, le=MAX_PAGE)] = FINISHED_PAGE,
+) -> FinishedTaskPage:
+    me = member_of(principal).user_id
+    finished = finished_statement(me).subquery()
+    total = (await connection.execute(select(func.count()).select_from(finished))).scalar_one()
+    statement = select(finished).order_by(finished.c.finished_at.desc(), finished.c.id.desc())
+    if cursor:
+        statement = statement.where(
+            tuple_(finished.c.finished_at, finished.c.id) < tuple_(*decode_cursor(cursor))
+        )
+    rows = (await connection.execute(statement.limit(limit + 1))).all()
+    page = rows[:limit]
+    counts: dict[uuid.UUID, dict[str, int]] = {}
+    if page:
+        for item in await connection.execute(
+            select(review_decisions.c.task_id, review_decisions.c.value, func.count().label("n"))
+            .where(
+                review_decisions.c.user_id == me,
+                review_decisions.c.task_id.in_([row.id for row in page]),
+            )
+            .group_by(review_decisions.c.task_id, review_decisions.c.value)
+        ):
+            counts.setdefault(item.task_id, {})[item.value] = item.n
+    tasks = [
+        FinishedTask(
+            id=row.id,
+            code=task_code(row.number),
+            name=row.name,
+            project=project_ref(row),
+            slides=row.assigned,
+            finished_at=row.finished_at,
+            signed_off=row.signed_off_at is not None,
+            decisions=DecisionCounts(
+                agree=counts.get(row.id, {}).get("agree", 0),
+                disagree=counts.get(row.id, {}).get("disagree", 0),
+                unsure=counts.get(row.id, {}).get("unsure", 0),
+            ),
+        )
+        for row in page
+    ]
+    next_cursor = encode_cursor(page[-1].finished_at, page[-1].id) if len(rows) > limit else None
+    return FinishedTaskPage(tasks=tasks, total=total, next_cursor=next_cursor)
