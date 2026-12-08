@@ -27,8 +27,10 @@ test("a project task row opens its slides, evaluation and disagreements, and dat
 }) => {
   await page.goto(`/projects/${p07}?tab=tasks`);
   const row = page.getByTestId("task-row").filter({ hasText: "RT-14" });
-  await expect(row.getByRole("link", { name: "Slides" })).toHaveAttribute("href", /task=/);
   const more = row.getByRole("button", { name: "More actions for RT-14" });
+  await more.click();
+  await expect(page.getByRole("menuitem", { name: "Slides" })).toHaveAttribute("href", /task=/);
+  await page.keyboard.press("Escape");
   for (const [item, path] of [
     ["Evaluation", /\/evaluation$/],
     ["Disagreements", /\/disagreements/],
@@ -53,7 +55,8 @@ test("a project task row opens its slides, evaluation and disagreements, and dat
 test("Team links each task to its slides", async ({ page }) => {
   await page.goto("/team?task=" + rt14);
   const team = page.getByRole("region", { name: /^RT-14 · / }).first();
-  await expect(team.getByRole("link", { name: "Slides" })).toHaveAttribute(
+  await team.getByRole("button", { name: /^More actions for / }).click();
+  await expect(page.getByRole("menuitem", { name: "Slides" })).toHaveAttribute(
     "href",
     new RegExp(`task=${rt14}`),
   );

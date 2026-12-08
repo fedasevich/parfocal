@@ -8,7 +8,7 @@ import {
   useGetReviewTaskStates,
   useListProjectResultSets,
 } from "@parfocal/api-client";
-import { Button, buttonVariants } from "@parfocal/ui/components/button";
+import { Button } from "@parfocal/ui/components/button";
 import { Icon } from "@parfocal/ui/components/icon";
 import { Input } from "@parfocal/ui/components/input";
 import { Person } from "@parfocal/ui/components/person";
@@ -32,12 +32,12 @@ import {
 } from "@parfocal/ui/components/table";
 import { FilterChip, StatusTag } from "@parfocal/ui/components/tag";
 import { useQueries } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
-import { slideLink } from "../../shell/slide-link.ts";
 import { useCanStartTask } from "../../viewer/start-task-with-slide.tsx";
 import { formatDue, plural } from "../format.ts";
 import { okData } from "../placeholder.tsx";
+import { DeleteTaskModal } from "./delete-task-modal.tsx";
 import { reviewerProgress, taskStatus } from "./model.ts";
 import { usePeople } from "./people.ts";
 import { type TaskSort, taskListView, taskStatusLabels } from "./task-list-view.ts";
@@ -61,6 +61,7 @@ export function TasksTab({
 }) {
   const { t } = useLingui();
   const [settingsOf, setSettingsOf] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState<ReviewTask | null>(null);
   const mayStart = useCanStartTask(project.id, false);
   const opened = tasks.find((task) => task.id === settingsOf);
   const people = usePeople();
@@ -258,12 +259,29 @@ export function TasksTab({
                 project={project}
                 task={task}
                 notify={toast}
+                mayManage={mayStart}
+                onDelete={() => setDeleting(task)}
                 onSettings={() => setSettingsOf(task.id)}
               />
             ))}
           </TableBody>
         </Table>
       </div>
+      {deleting ? (
+        <DeleteTaskModal
+          task={{
+            id: deleting.id,
+            code: deleting.code,
+            name: deleting.name,
+            projectId: deleting.project_id,
+          }}
+          onClose={() => setDeleting(null)}
+          onDeleted={(gone) => {
+            setDeleting(null);
+            toast(t`${gone.code} was deleted`);
+          }}
+        />
+      ) : null}
       {opened ? (
         <TaskSettingsDrawer task={opened} onClose={() => setSettingsOf(null)} toast={toast} />
       ) : null}
@@ -276,13 +294,18 @@ function TaskRow({
   task,
   notify,
   onSettings,
+  onDelete,
+  mayManage,
 }: {
+  mayManage: boolean;
+  onDelete: () => void;
   project: Project;
   task: ReviewTask;
   notify: (message: ReactNode) => void;
   onSettings: () => void;
 }) {
   const { t } = useLingui();
+  const navigate = useNavigate();
 
   const states = okData(useGetReviewTaskStates(task.id).data);
   const detail = okData(useGetReviewTask(task.id).data);
@@ -347,18 +370,7 @@ function TaskRow({
       </TableCell>
       <TableCell className="w-px text-right whitespace-nowrap">
         <span className="inline-flex items-center gap-2">
-          {firstSlide ? (
-            <Link
-              {...slideLink({ projectId: project.id, slideId: firstSlide, taskId: task.id })}
-              title={t`Open the slides of this task in the full viewer`}
-              data-testid="task-slides"
-              className={buttonVariants({ size: "sm" })}
-            >
-              <Icon name="eye" />
-              <Trans>Slides</Trans>
-            </Link>
-          ) : null}
-          {status.label === "Signed off" ? null : status.label === "Ready to sign off" ? (
+          {status.label === "Ready to sign off" ? (
             <Button
               size="sm"
               variant="primary"
@@ -367,24 +379,29 @@ function TaskRow({
             >
               <Trans>Sign off</Trans>
             </Button>
-          ) : (
-            <Button
-              size="sm"
-              title={behind ? t`Nudge ${people.byId(behind.userId).name}` : t`Nudge`}
-              nativeButton={false}
-              render={<Link to="/team" search={{ scene: "nudge" }} />}
-            >
-              <Icon name="bell" />
-              <Trans>Nudge</Trans>
-            </Button>
-          )}
+          ) : null}
           <TaskRowMenu
             taskId={task.id}
+            projectId={project.id}
             code={task.code}
             review={detail?.kind !== "annotate"}
             signedOff={status.label === "Signed off"}
+            firstSlide={firstSlide}
+            nudgeTitle={
+              status.label === "Signed off" || status.label === "Ready to sign off"
+                ? undefined
+                : behind
+                  ? t`Nudge ${people.byId(behind.userId).name}`
+                  : t`Nudge`
+            }
             notify={notify}
             onSettings={onSettings}
+            onEdit={
+              mayManage
+                ? () => void navigate({ to: "/tasks/$taskId/edit", params: { taskId: task.id } })
+                : undefined
+            }
+            onDelete={mayManage ? onDelete : undefined}
           />
         </span>
       </TableCell>

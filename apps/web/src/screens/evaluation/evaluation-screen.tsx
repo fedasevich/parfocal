@@ -35,6 +35,7 @@ import { AdjudicationRows, useTaskAdjudications } from "../disagreements/adjudic
 import { usePeople } from "../people.ts";
 import { okData } from "../placeholder.tsx";
 import { useScreenToast } from "../project/screen-toast.tsx";
+import { TaskPageMenu } from "../project/task-page-menu.tsx";
 import { toReviewStyle } from "../review/decision-mapping.ts";
 import { ArrangeEditor } from "./arrange-editor.tsx";
 import { downloadExport } from "./download-export.ts";
@@ -292,6 +293,7 @@ function EvaluationBody({
                 <Trans>Arranging · {blocks.length} blocks</Trans>
               </span>
             ) : null}
+            <TaskPageMenu taskId={taskId} />
           </div>
         </div>
       </header>

@@ -13,8 +13,9 @@ import {
   DropdownMenuTrigger,
 } from "@parfocal/ui/components/dropdown-menu";
 import { Icon } from "@parfocal/ui/components/icon";
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
+import { slideLink } from "../../shell/slide-link.ts";
 import { dataFiles, dataFormats, saveExports } from "../evaluation/task-outputs.tsx";
 
 export function TaskRowMenu({
@@ -22,15 +23,25 @@ export function TaskRowMenu({
   code,
   review,
   signedOff,
+  projectId,
+  firstSlide,
+  nudgeTitle,
   notify,
   onSettings,
+  onEdit,
+  onDelete,
 }: {
+  projectId: string;
+  firstSlide: string | undefined;
+  nudgeTitle: string | undefined;
   taskId: string;
   code: string;
   review: boolean;
   signedOff: boolean;
   notify: (message: ReactNode) => void;
   onSettings: () => void;
+  onEdit?: (() => void) | undefined;
+  onDelete?: (() => void) | undefined;
 }) {
   const { t } = useLingui();
   const navigate = useNavigate();
@@ -59,6 +70,15 @@ export function TaskRowMenu({
       />
       <DropdownMenuContent align="end" className="w-60">
         <DropdownMenuGroup>
+          {firstSlide ? (
+            <DropdownMenuItem
+              data-testid="task-slides"
+              render={<Link {...slideLink({ projectId, slideId: firstSlide, taskId })} />}
+            >
+              <Icon name="eye" />
+              <Trans>Slides</Trans>
+            </DropdownMenuItem>
+          ) : null}
           {review ? (
             <>
               <DropdownMenuItem
@@ -85,6 +105,14 @@ export function TaskRowMenu({
             >
               <Icon name="database" />
               <Trans>Dataset</Trans>
+            </DropdownMenuItem>
+          ) : null}
+          {nudgeTitle !== undefined ? (
+            <DropdownMenuItem
+              onClick={() => void navigate({ to: "/team", search: { scene: "nudge" } })}
+            >
+              <Icon name="bell" />
+              {nudgeTitle}
             </DropdownMenuItem>
           ) : null}
         </DropdownMenuGroup>
@@ -135,6 +163,21 @@ export function TaskRowMenu({
           <Icon name="gear" />
           <Trans>Task settings</Trans>
         </DropdownMenuItem>
+        {onEdit ? (
+          <DropdownMenuItem onClick={onEdit}>
+            <Icon name="text" />
+            <Trans>Edit task</Trans>
+          </DropdownMenuItem>
+        ) : null}
+        {onDelete ? (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem variant="destructive" onClick={onDelete}>
+              <Icon name="close" />
+              <Trans>Delete task</Trans>
+            </DropdownMenuItem>
+          </>
+        ) : null}
       </DropdownMenuContent>
     </DropdownMenu>
   );

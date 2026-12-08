@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "./a11y.ts";
+import { chooseFromMenu, menuHas } from "./task-menu.ts";
 
 const person = (page: Page, name: string) => page.getByRole("region", { name, exact: true });
 
@@ -65,7 +66,7 @@ test("the scenes set their state like the mock", async ({ page }) => {
   await openAll(page);
   const anna = row(page, "RT-15", "Anna Kopecká");
   await expect(anna).toContainText("until Mon 19 Oct");
-  await expect(anna.getByRole("button", { name: "Nudge" })).toHaveCount(0);
+  expect(await menuHas(page, anna, "Nudge")).toBe(false);
 
   await page.goto("/team?scene=partial");
   const dialog = page.getByRole("dialog", { name: "Reassign slides" });
@@ -90,7 +91,7 @@ test("the person blocks show every status word", async ({ page }) => {
   }
   await page.goto("/team");
   await openTasks(page, "Simona Marková");
-  await row(page, "RT-14", "Simona Marková").getByRole("button", { name: "Reassign" }).click();
+  await chooseFromMenu(page, row(page, "RT-14", "Simona Marková"), "Reassign");
   const dialog = page.getByRole("dialog", { name: "Reassign slides" });
   await dialog.getByRole("combobox", { name: "To" }).fill("Jan");
   await dialog.getByRole("option", { name: /Jan Růžička/ }).click();
@@ -120,7 +121,7 @@ test("Nudge sends, marks the row and Undo takes it back", async ({ page }) => {
   await page.goto("/team");
   await openTasks(page, "Simona Marková");
   const simona = row(page, "RT-14", "Simona Marková");
-  await simona.getByRole("button", { name: "Nudge" }).click();
+  await chooseFromMenu(page, simona, "Nudge");
   const dialog = page.getByRole("dialog", { name: "Nudge" });
   await expect(dialog.getByRole("textbox", { name: "Message" })).toHaveValue(
     "Hi Simona, RT-14 is due Fri 23 Oct and 8 slides are left. Could you fit some in this week?",
@@ -129,10 +130,10 @@ test("Nudge sends, marks the row and Undo takes it back", async ({ page }) => {
   await expect(dialog).toHaveCount(0);
   await expect(toast(page)).toContainText("Nudge sent to Simona Marková");
   await expect(simona).toContainText("nudged just now");
-  await expect(simona.getByRole("button", { name: "Nudge" })).toHaveCount(0);
+  expect(await menuHas(page, simona, "Nudge")).toBe(false);
   await toast(page).getByRole("button", { name: "Undo" }).click();
   await expect(simona).not.toContainText("nudged just now");
-  await expect(simona.getByRole("button", { name: "Nudge" })).toBeVisible();
+  expect(await menuHas(page, simona, "Nudge")).toBe(true);
 });
 
 test("an empty nudge cannot be sent", async ({ page }) => {
@@ -148,7 +149,7 @@ test("Reassign moves the slides not started to a new row and Undo puts them back
 }) => {
   await page.goto("/team");
   await openTasks(page, "Simona Marková");
-  await row(page, "RT-14", "Simona Marková").getByRole("button", { name: "Reassign" }).click();
+  await chooseFromMenu(page, row(page, "RT-14", "Simona Marková"), "Reassign");
   const dialog = page.getByRole("dialog", { name: "Reassign slides" });
   await expect(dialog.getByText("Pick who takes the slides.")).toBeVisible();
   await dialog.getByRole("combobox", { name: "To" }).fill("Jan");
@@ -243,13 +244,13 @@ for (const width of [1280, 1024]) {
       await openAll(page);
       const rows = page.locator('[data-slot="person-task-line"]');
       await expect(rows.first()).toBeVisible();
-      await expect(rows.first().getByTestId("task-viewer-links").first()).toBeVisible();
+      await expect(rows.first().getByTestId("team-task-menu")).toBeVisible();
       const measured = await rows.evaluateAll((items) =>
         items.map((item) => {
           const cells = [...(item.firstElementChild?.children ?? [])];
           const box = item.getBoundingClientRect();
           const style = getComputedStyle(item);
-          const link = item.querySelector('[data-testid="task-viewer-links"] a');
+          const link = item.querySelector('[data-testid="team-task-menu"]');
           const linkStyle = link ? getComputedStyle(link) : null;
           const overlaps = cells.some((cell, index) =>
             cells.slice(index + 1).some((other) => {

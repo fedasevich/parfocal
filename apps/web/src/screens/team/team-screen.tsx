@@ -50,8 +50,8 @@ import { andJoin, formatDayMonth, parseDay } from "../format.ts";
 import { TaskTimingPanel } from "../kpi/task-timing-panel.tsx";
 import { usePeople } from "../people.ts";
 import { okData } from "../placeholder.tsx";
-import { TaskViewerLinks } from "../viewer-links.tsx";
 import { type TeamSearch, type TeamSort, type TeamState, teamState } from "./scenes.ts";
+import { TeamTaskMenu } from "./team-task-menu.tsx";
 import {
   behindRows,
   dueText,
@@ -601,18 +601,27 @@ function PersonLoadBlock({
             of={row.slides_assigned}
             last={reviewerDetail(row, team.as_of)}
             status={row.status}
-            you={you}
             nudged={row.nudged_at !== null}
             highlight={state.task === task.id && (state.focus === undefined || focused)}
-            links={<TaskViewerLinks taskId={task.id} projectId={task.project.id} />}
+            menu={
+              <TeamTaskMenu
+                taskId={task.id}
+                projectId={task.project.id}
+                code={task.code}
+                onNudge={
+                  row.status !== "done" && row.status !== "away" && row.nudged_at === null && !you
+                    ? () => onNudge(task, row)
+                    : undefined
+                }
+                onReassign={row.status === "done" ? undefined : () => onReassign(task, row)}
+              />
+            }
             hint={
               row.status === "away"
                 ? t`${task.code} waits for ${firstName(info.name)}. Reassign if it cannot.`
                 : undefined
             }
             aria-label={`${task.code} · ${task.name}`}
-            onNudge={() => onNudge(task, row)}
-            onReassign={() => onReassign(task, row)}
           />
         );
       })}

@@ -60,6 +60,7 @@ import {
 } from "./scenario-task.ts";
 import { recordSentTask } from "./sent-tasks.ts";
 import { mergedStudyTemplates, studyTemplateHandlers } from "./study-template-store.ts";
+import { taskEditHandlers } from "./task-edit-handlers.ts";
 import { setOutlineOverlap } from "./task-outline-overlap.ts";
 import { toReviewTaskDetail } from "./work-handlers.ts";
 
@@ -337,6 +338,7 @@ const changeTask = http.patch<{ taskId: string }>(
     const body = (await request.json()) as TaskChange;
     if (task.status === "signed" && body.due_on != null)
       return problem(409, "task-signed-off", "This task is signed off");
+    if (body.name != null) task.name = body.name;
     if (body.due_on != null) task.dueOn = body.due_on;
     if (body.display?.add_missed != null) setAddMissed(task.code, body.display.add_missed);
     if (body.outline_overlap != null) {
@@ -389,6 +391,7 @@ export function taskHandlers(): RequestHandler[] {
     getListReviewerWorkloadMockHandler(() => toReviewerWorkload()),
     changeTask,
     addReviewer,
+    ...taskEditHandlers(),
     getListStudyTemplatesMockHandler(() => listedStudyTemplates()),
     getListStudyTemplateReviewDefaultsMockHandler(() => toStudyTemplateReviewDefaults()),
     ...studyTemplateHandlers(toStudyTemplates),

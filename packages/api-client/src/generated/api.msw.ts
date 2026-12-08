@@ -242,6 +242,7 @@ import type {
   StudyUploadSaved,
   Target,
   TaskAdjudication,
+  TaskDeletion,
   TaskDisplay,
   TaskReportLayout,
   TaskSlide,
@@ -6140,6 +6141,315 @@ export const getReassignSlidesResponseMock = (
 });
 
 export const getAddTaskReviewerResponseMock = (
+  overrideResponse: Partial<Extract<ReviewTaskDetail, object>> = {},
+): ReviewTaskDetail => ({
+  id: faker.string.uuid(),
+  project_id: faker.string.uuid(),
+  number: faker.number.int(),
+  code: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  kind: faker.helpers.arrayElement(Object.values(TaskKind)),
+  classes: faker.helpers.arrayElement([
+    Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+      id: faker.string.uuid(),
+      key: faker.number.int(),
+      name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      colour: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    })),
+    null,
+  ]),
+  split: faker.helpers.arrayElement(Object.values(TaskSplit)),
+  scope: {
+    kind: faker.helpers.arrayElement(Object.values(TaskScope)),
+    count: faker.helpers.arrayElement([faker.number.int({ min: 1, max: 10000 }), null]),
+    score: faker.helpers.arrayElement([
+      faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+      null,
+    ]),
+  },
+  scopes: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      kind: faker.helpers.arrayElement(Object.values(TaskScope)),
+      count: faker.helpers.arrayElement([faker.number.int({ min: 1, max: 10000 }), null]),
+      score: faker.helpers.arrayElement([
+        faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+        null,
+      ]),
+    }),
+  ),
+  opinion_form_version: faker.number.int(),
+  blinded: faker.datatype.boolean(),
+  ai_hidden_first_read: faker.datatype.boolean(),
+  start_mode: faker.helpers.arrayElement(Object.values(StartMode)),
+  due_on: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 10), null]),
+  reminder_days: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => faker.number.int(),
+  ),
+  study_template_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+  study_template_version: faker.helpers.arrayElement([faker.number.int(), null]),
+  analysis_template: faker.helpers.arrayElement(Object.values(AnalysisTemplate)),
+  decision: {
+    style: faker.helpers.arrayElement(Object.values(DecisionStyle)),
+    counts_as: faker.helpers.arrayElements(Object.values(DecisionValue)),
+    question: faker.helpers.arrayElement([
+      faker.string.alpha({ length: { min: 2, max: 200 } }),
+      null,
+    ]),
+  },
+  display: {
+    defaults: {
+      draw_as: faker.helpers.arrayElement(Object.values(DrawAs)),
+      width: faker.number.int({ min: 1, max: 3 }),
+      opacity: faker.number.int({ min: 0, max: 100, multipleOf: 10 }),
+      colour_by: faker.helpers.arrayElement(Object.values(ColourBy)),
+      id_labels: faker.datatype.boolean(),
+      confidence: faker.helpers.arrayElement(Object.values(ConfidenceShown)),
+      heatmap: faker.number.int({ min: 0, max: 100, multipleOf: 10 }),
+      score_cutoff: faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+      other_sets: {
+        reviewed_layer: faker.datatype.boolean(),
+        result_set_ids: Array.from(
+          { length: faker.number.int({ min: 1, max: 20 }) },
+          (_, i) => i + 1,
+        ).map(() => faker.string.uuid()),
+      },
+      order: faker.helpers.arrayElement(Object.values(ObjectOrder)),
+      zoom: faker.helpers.arrayElement(Object.values(ZoomAround)),
+      move_on: faker.datatype.boolean(),
+      keep_zoom: faker.datatype.boolean(),
+      buttons: faker.helpers.arrayElement(Object.values(ButtonPlace)),
+    },
+    locks: {
+      [faker.string.alphanumeric(5)]: faker.string.alpha({ length: { min: 5, max: 120 } }),
+    },
+    add_missed: faker.datatype.boolean(),
+  },
+  check: faker.helpers.arrayElement([
+    {
+      preset: faker.helpers.arrayElement([
+        faker.helpers.arrayElement(Object.values(CheckPreset)),
+        null,
+      ]),
+      scope: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+        () => ({
+          kind: faker.helpers.arrayElement(Object.values(CheckKind)),
+          count: faker.helpers.arrayElement([faker.number.int({ min: 1, max: 10000 }), null]),
+          score: faker.helpers.arrayElement([
+            faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+            null,
+          ]),
+        }),
+      ),
+      order: faker.helpers.arrayElement(Object.values(CheckOrder)),
+      sign_off: faker.helpers.arrayElement(Object.values(SignOffRule)),
+      unchecked_export: faker.helpers.arrayElement(Object.values(UncheckedExport)),
+    },
+    null,
+  ]),
+  blind_first: faker.datatype.boolean(),
+  outline_overlap: faker.number.int(),
+  counts_as_changes: Array.from(
+    { length: faker.number.int({ min: 1, max: 10 }) },
+    (_, i) => i + 1,
+  ).map(() => ({
+    changed_at: faker.date.past().toISOString().slice(0, 19) + "Z",
+    changed_by_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    before: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+      faker.string.alpha({ length: { min: 10, max: 20 } }),
+    ),
+    after: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+      faker.string.alpha({ length: { min: 10, max: 20 } }),
+    ),
+    recounted: faker.number.int(),
+    reasons_dropped: faker.number.int(),
+  })),
+  created_by_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+  created_at: faker.date.past().toISOString().slice(0, 19) + "Z",
+  withdrawn_at: faker.helpers.arrayElement([
+    faker.date.past().toISOString().slice(0, 19) + "Z",
+    null,
+  ]),
+  withdrawn_by_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+  slide_count: faker.number.int(),
+  reviewer_count: faker.number.int(),
+  slides: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      slide_id: faker.string.uuid(),
+      result_set_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+      run_set_ids: Array.from(
+        { length: faker.number.int({ min: 1, max: 10 }) },
+        (_, i) => i + 1,
+      ).map(() => faker.string.uuid()),
+      reviewer_ids: Array.from(
+        { length: faker.number.int({ min: 1, max: 10 }) },
+        (_, i) => i + 1,
+      ).map(() => faker.string.uuid()),
+    }),
+  ),
+  drawn: faker.datatype.boolean(),
+  ...overrideResponse,
+});
+
+export const getGetReviewTaskDeletionResponseMock = (
+  overrideResponse: Partial<Extract<TaskDeletion, object>> = {},
+): TaskDeletion => ({
+  decisions: faker.number.int(),
+  reviewers: faker.number.int(),
+  slides: faker.number.int(),
+  ...overrideResponse,
+});
+
+export const getRemoveTaskReviewerResponseMock = (
+  overrideResponse: Partial<Extract<ReviewTaskDetail, object>> = {},
+): ReviewTaskDetail => ({
+  id: faker.string.uuid(),
+  project_id: faker.string.uuid(),
+  number: faker.number.int(),
+  code: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  kind: faker.helpers.arrayElement(Object.values(TaskKind)),
+  classes: faker.helpers.arrayElement([
+    Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+      id: faker.string.uuid(),
+      key: faker.number.int(),
+      name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      colour: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    })),
+    null,
+  ]),
+  split: faker.helpers.arrayElement(Object.values(TaskSplit)),
+  scope: {
+    kind: faker.helpers.arrayElement(Object.values(TaskScope)),
+    count: faker.helpers.arrayElement([faker.number.int({ min: 1, max: 10000 }), null]),
+    score: faker.helpers.arrayElement([
+      faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+      null,
+    ]),
+  },
+  scopes: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      kind: faker.helpers.arrayElement(Object.values(TaskScope)),
+      count: faker.helpers.arrayElement([faker.number.int({ min: 1, max: 10000 }), null]),
+      score: faker.helpers.arrayElement([
+        faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+        null,
+      ]),
+    }),
+  ),
+  opinion_form_version: faker.number.int(),
+  blinded: faker.datatype.boolean(),
+  ai_hidden_first_read: faker.datatype.boolean(),
+  start_mode: faker.helpers.arrayElement(Object.values(StartMode)),
+  due_on: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 10), null]),
+  reminder_days: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => faker.number.int(),
+  ),
+  study_template_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+  study_template_version: faker.helpers.arrayElement([faker.number.int(), null]),
+  analysis_template: faker.helpers.arrayElement(Object.values(AnalysisTemplate)),
+  decision: {
+    style: faker.helpers.arrayElement(Object.values(DecisionStyle)),
+    counts_as: faker.helpers.arrayElements(Object.values(DecisionValue)),
+    question: faker.helpers.arrayElement([
+      faker.string.alpha({ length: { min: 2, max: 200 } }),
+      null,
+    ]),
+  },
+  display: {
+    defaults: {
+      draw_as: faker.helpers.arrayElement(Object.values(DrawAs)),
+      width: faker.number.int({ min: 1, max: 3 }),
+      opacity: faker.number.int({ min: 0, max: 100, multipleOf: 10 }),
+      colour_by: faker.helpers.arrayElement(Object.values(ColourBy)),
+      id_labels: faker.datatype.boolean(),
+      confidence: faker.helpers.arrayElement(Object.values(ConfidenceShown)),
+      heatmap: faker.number.int({ min: 0, max: 100, multipleOf: 10 }),
+      score_cutoff: faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+      other_sets: {
+        reviewed_layer: faker.datatype.boolean(),
+        result_set_ids: Array.from(
+          { length: faker.number.int({ min: 1, max: 20 }) },
+          (_, i) => i + 1,
+        ).map(() => faker.string.uuid()),
+      },
+      order: faker.helpers.arrayElement(Object.values(ObjectOrder)),
+      zoom: faker.helpers.arrayElement(Object.values(ZoomAround)),
+      move_on: faker.datatype.boolean(),
+      keep_zoom: faker.datatype.boolean(),
+      buttons: faker.helpers.arrayElement(Object.values(ButtonPlace)),
+    },
+    locks: {
+      [faker.string.alphanumeric(5)]: faker.string.alpha({ length: { min: 5, max: 120 } }),
+    },
+    add_missed: faker.datatype.boolean(),
+  },
+  check: faker.helpers.arrayElement([
+    {
+      preset: faker.helpers.arrayElement([
+        faker.helpers.arrayElement(Object.values(CheckPreset)),
+        null,
+      ]),
+      scope: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+        () => ({
+          kind: faker.helpers.arrayElement(Object.values(CheckKind)),
+          count: faker.helpers.arrayElement([faker.number.int({ min: 1, max: 10000 }), null]),
+          score: faker.helpers.arrayElement([
+            faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+            null,
+          ]),
+        }),
+      ),
+      order: faker.helpers.arrayElement(Object.values(CheckOrder)),
+      sign_off: faker.helpers.arrayElement(Object.values(SignOffRule)),
+      unchecked_export: faker.helpers.arrayElement(Object.values(UncheckedExport)),
+    },
+    null,
+  ]),
+  blind_first: faker.datatype.boolean(),
+  outline_overlap: faker.number.int(),
+  counts_as_changes: Array.from(
+    { length: faker.number.int({ min: 1, max: 10 }) },
+    (_, i) => i + 1,
+  ).map(() => ({
+    changed_at: faker.date.past().toISOString().slice(0, 19) + "Z",
+    changed_by_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    before: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+      faker.string.alpha({ length: { min: 10, max: 20 } }),
+    ),
+    after: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+      faker.string.alpha({ length: { min: 10, max: 20 } }),
+    ),
+    recounted: faker.number.int(),
+    reasons_dropped: faker.number.int(),
+  })),
+  created_by_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+  created_at: faker.date.past().toISOString().slice(0, 19) + "Z",
+  withdrawn_at: faker.helpers.arrayElement([
+    faker.date.past().toISOString().slice(0, 19) + "Z",
+    null,
+  ]),
+  withdrawn_by_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+  slide_count: faker.number.int(),
+  reviewer_count: faker.number.int(),
+  slides: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      slide_id: faker.string.uuid(),
+      result_set_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+      run_set_ids: Array.from(
+        { length: faker.number.int({ min: 1, max: 10 }) },
+        (_, i) => i + 1,
+      ).map(() => faker.string.uuid()),
+      reviewer_ids: Array.from(
+        { length: faker.number.int({ min: 1, max: 10 }) },
+        (_, i) => i + 1,
+      ).map(() => faker.string.uuid()),
+    }),
+  ),
+  drawn: faker.datatype.boolean(),
+  ...overrideResponse,
+});
+
+export const getAddTaskSlidesResponseMock = (
   overrideResponse: Partial<Extract<ReviewTaskDetail, object>> = {},
 ): ReviewTaskDetail => ({
   id: faker.string.uuid(),
@@ -22813,6 +23123,25 @@ export const getChangeReviewTaskMockHandler = (
   );
 };
 
+export const getDeleteReviewTaskMockHandler = (
+  overrideResponse?:
+    | void
+    | ((info: Parameters<Parameters<typeof http.delete>[1]>[0]) => Promise<void> | void),
+  options?: RequestHandlerOptions,
+) => {
+  return http.delete(
+    "*/api/review-tasks/:taskId",
+    async (info: Parameters<Parameters<typeof http.delete>[1]>[0]) => {
+      if (typeof overrideResponse === "function") {
+        await overrideResponse(info);
+      }
+
+      return new HttpResponse(null, { status: 204 });
+    },
+    options,
+  );
+};
+
 export const getNudgeReviewerMockHandler = (
   overrideResponse?:
     | Nudge
@@ -22914,6 +23243,78 @@ export const getAddTaskReviewerMockHandler = (
             ? await overrideResponse(info)
             : overrideResponse
           : getAddTaskReviewerResponseMock(),
+        { status: 201 },
+      );
+    },
+    options,
+  );
+};
+
+export const getGetReviewTaskDeletionMockHandler = (
+  overrideResponse?:
+    | TaskDeletion
+    | ((
+        info: Parameters<Parameters<typeof http.get>[1]>[0],
+      ) => Promise<TaskDeletion> | TaskDeletion),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    "*/api/review-tasks/:taskId/deletion",
+    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getGetReviewTaskDeletionResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getRemoveTaskReviewerMockHandler = (
+  overrideResponse?:
+    | ReviewTaskDetail
+    | ((
+        info: Parameters<Parameters<typeof http.delete>[1]>[0],
+      ) => Promise<ReviewTaskDetail> | ReviewTaskDetail),
+  options?: RequestHandlerOptions,
+) => {
+  return http.delete(
+    "*/api/review-tasks/:taskId/reviewers/:userId",
+    async (info: Parameters<Parameters<typeof http.delete>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getRemoveTaskReviewerResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getAddTaskSlidesMockHandler = (
+  overrideResponse?:
+    | ReviewTaskDetail
+    | ((
+        info: Parameters<Parameters<typeof http.post>[1]>[0],
+      ) => Promise<ReviewTaskDetail> | ReviewTaskDetail),
+  options?: RequestHandlerOptions,
+) => {
+  return http.post(
+    "*/api/review-tasks/:taskId/slides",
+    async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getAddTaskSlidesResponseMock(),
         { status: 201 },
       );
     },
@@ -29143,11 +29544,15 @@ export const getParfocalAPIMock = () => [
   getListReviewTasksMockHandler(),
   getGetReviewTaskMockHandler(),
   getChangeReviewTaskMockHandler(),
+  getDeleteReviewTaskMockHandler(),
   getNudgeReviewerMockHandler(),
   getCancelNudgeMockHandler(),
   getReassignSlidesMockHandler(),
   getUndoReassignmentMockHandler(),
   getAddTaskReviewerMockHandler(),
+  getGetReviewTaskDeletionMockHandler(),
+  getRemoveTaskReviewerMockHandler(),
+  getAddTaskSlidesMockHandler(),
   getWithdrawReviewTaskMockHandler(),
   getSaveReviewEditMockHandler(),
   getClearReviewEditMockHandler(),

@@ -50,6 +50,7 @@ import { Route as TasksTaskIdCellsRouteImport } from "./routes/tasks.$taskId.cel
 import { Route as TasksTaskIdCommentsRouteImport } from "./routes/tasks.$taskId.comments.tsx";
 import { Route as TasksTaskIdDatasetRouteImport } from "./routes/tasks.$taskId.dataset.tsx";
 import { Route as TasksTaskIdDisagreementsRouteImport } from "./routes/tasks.$taskId.disagreements.tsx";
+import { Route as TasksTaskIdEditRouteImport } from "./routes/tasks.$taskId.edit.tsx";
 import { Route as TasksTaskIdEvaluationRouteImport } from "./routes/tasks.$taskId.evaluation.tsx";
 import { Route as TasksTaskIdGuidedRouteImport } from "./routes/tasks.$taskId.guided.tsx";
 import { Route as TasksTaskIdSignOffRouteImport } from "./routes/tasks.$taskId.sign-off.tsx";
@@ -271,6 +272,11 @@ const TasksTaskIdDisagreementsRoute =
     path: "/tasks/$taskId/disagreements",
     getParentRoute: () => rootRouteImport,
   } as any);
+const TasksTaskIdEditRoute = TasksTaskIdEditRouteImport.update({
+  id: "/tasks/$taskId/edit",
+  path: "/tasks/$taskId/edit",
+  getParentRoute: () => rootRouteImport,
+} as any);
 const TasksTaskIdEvaluationRoute = TasksTaskIdEvaluationRouteImport.update({
   id: "/tasks/$taskId/evaluation",
   path: "/tasks/$taskId/evaluation",
@@ -379,6 +385,7 @@ export interface FileRoutesByFullPath {
   "/tasks/$taskId/comments": typeof TasksTaskIdCommentsRoute;
   "/tasks/$taskId/dataset": typeof TasksTaskIdDatasetRoute;
   "/tasks/$taskId/disagreements": typeof TasksTaskIdDisagreementsRoute;
+  "/tasks/$taskId/edit": typeof TasksTaskIdEditRoute;
   "/tasks/$taskId/evaluation": typeof TasksTaskIdEvaluationRoute;
   "/tasks/$taskId/guided": typeof TasksTaskIdGuidedRoute;
   "/tasks/$taskId/sign-off": typeof TasksTaskIdSignOffRoute;
@@ -434,6 +441,7 @@ export interface FileRoutesByTo {
   "/tasks/$taskId/comments": typeof TasksTaskIdCommentsRoute;
   "/tasks/$taskId/dataset": typeof TasksTaskIdDatasetRoute;
   "/tasks/$taskId/disagreements": typeof TasksTaskIdDisagreementsRoute;
+  "/tasks/$taskId/edit": typeof TasksTaskIdEditRoute;
   "/tasks/$taskId/evaluation": typeof TasksTaskIdEvaluationRoute;
   "/tasks/$taskId/guided": typeof TasksTaskIdGuidedRoute;
   "/tasks/$taskId/sign-off": typeof TasksTaskIdSignOffRoute;
@@ -490,6 +498,7 @@ export interface FileRoutesById {
   "/tasks/$taskId/comments": typeof TasksTaskIdCommentsRoute;
   "/tasks/$taskId/dataset": typeof TasksTaskIdDatasetRoute;
   "/tasks/$taskId/disagreements": typeof TasksTaskIdDisagreementsRoute;
+  "/tasks/$taskId/edit": typeof TasksTaskIdEditRoute;
   "/tasks/$taskId/evaluation": typeof TasksTaskIdEvaluationRoute;
   "/tasks/$taskId/guided": typeof TasksTaskIdGuidedRoute;
   "/tasks/$taskId/sign-off": typeof TasksTaskIdSignOffRoute;
@@ -547,6 +556,7 @@ export interface FileRouteTypes {
     | "/tasks/$taskId/comments"
     | "/tasks/$taskId/dataset"
     | "/tasks/$taskId/disagreements"
+    | "/tasks/$taskId/edit"
     | "/tasks/$taskId/evaluation"
     | "/tasks/$taskId/guided"
     | "/tasks/$taskId/sign-off"
@@ -602,6 +612,7 @@ export interface FileRouteTypes {
     | "/tasks/$taskId/comments"
     | "/tasks/$taskId/dataset"
     | "/tasks/$taskId/disagreements"
+    | "/tasks/$taskId/edit"
     | "/tasks/$taskId/evaluation"
     | "/tasks/$taskId/guided"
     | "/tasks/$taskId/sign-off"
@@ -657,6 +668,7 @@ export interface FileRouteTypes {
     | "/tasks/$taskId/comments"
     | "/tasks/$taskId/dataset"
     | "/tasks/$taskId/disagreements"
+    | "/tasks/$taskId/edit"
     | "/tasks/$taskId/evaluation"
     | "/tasks/$taskId/guided"
     | "/tasks/$taskId/sign-off"
@@ -713,6 +725,7 @@ export interface RootRouteChildren {
   TasksTaskIdCommentsRoute: typeof TasksTaskIdCommentsRoute;
   TasksTaskIdDatasetRoute: typeof TasksTaskIdDatasetRoute;
   TasksTaskIdDisagreementsRoute: typeof TasksTaskIdDisagreementsRoute;
+  TasksTaskIdEditRoute: typeof TasksTaskIdEditRoute;
   TasksTaskIdEvaluationRoute: typeof TasksTaskIdEvaluationRoute;
   TasksTaskIdGuidedRoute: typeof TasksTaskIdGuidedRoute;
   TasksTaskIdSignOffRoute: typeof TasksTaskIdSignOffRoute;
@@ -1019,6 +1032,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof TasksTaskIdDisagreementsRouteImport;
       parentRoute: typeof rootRouteImport;
     };
+    "/tasks/$taskId/edit": {
+      id: "/tasks/$taskId/edit";
+      path: "/tasks/$taskId/edit";
+      fullPath: "/tasks/$taskId/edit";
+      preLoaderRoute: typeof TasksTaskIdEditRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
     "/tasks/$taskId/evaluation": {
       id: "/tasks/$taskId/evaluation";
       path: "/tasks/$taskId/evaluation";
@@ -1145,6 +1165,7 @@ const rootRouteChildren: RootRouteChildren = {
   TasksTaskIdCommentsRoute: TasksTaskIdCommentsRoute,
   TasksTaskIdDatasetRoute: TasksTaskIdDatasetRoute,
   TasksTaskIdDisagreementsRoute: TasksTaskIdDisagreementsRoute,
+  TasksTaskIdEditRoute: TasksTaskIdEditRoute,
   TasksTaskIdEvaluationRoute: TasksTaskIdEvaluationRoute,
   TasksTaskIdGuidedRoute: TasksTaskIdGuidedRoute,
   TasksTaskIdSignOffRoute: TasksTaskIdSignOffRoute,

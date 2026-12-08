@@ -328,12 +328,9 @@ type PersonTaskLineProps = Omit<React.ComponentProps<"section">, "title"> & {
   last: string;
   status: ReviewerStatus;
   nudged?: boolean;
-  you?: boolean;
   highlight?: boolean;
   hint?: React.ReactNode;
-  links?: React.ReactNode;
-  onNudge?: () => void;
-  onReassign?: () => void;
+  menu?: React.ReactNode;
 };
 
 function PersonTaskLine({
@@ -348,16 +345,12 @@ function PersonTaskLine({
   last,
   status,
   nudged = false,
-  you = false,
   highlight = false,
   hint,
-  links,
-  onNudge,
-  onReassign,
+  menu,
   className,
   ...props
 }: PersonTaskLineProps) {
-  const canNudge = status !== "done" && status !== "away" && !nudged && !you;
   return (
     <section
       data-slot="person-task-line"
@@ -377,7 +370,6 @@ function PersonTaskLine({
           </b>
           <small className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-body-sm text-fg-dim">
             <span>{project}</span>
-            {links}
           </small>
         </span>
         <DueText
@@ -398,23 +390,7 @@ function PersonTaskLine({
             {nudged ? t` · nudged just now` : ""}
           </span>
         </span>
-        <span className="flex justify-end gap-1.5">
-          {canNudge ? (
-            <Button size="sm" onClick={onNudge}>
-              <Icon name="bell" />
-              <Trans>Nudge</Trans>
-            </Button>
-          ) : null}
-          {status === "done" ? null : (
-            <Button
-              size="sm"
-              variant={status === "away" ? "primary" : "secondary"}
-              onClick={onReassign}
-            >
-              <Trans>Reassign</Trans>
-            </Button>
-          )}
-        </span>
+        <span className="flex justify-end gap-1.5">{menu}</span>
       </div>
       {hint ? (
         <div className="flex items-center gap-2 rounded-lg bg-warn-soft px-2.5 py-2 text-fg">
