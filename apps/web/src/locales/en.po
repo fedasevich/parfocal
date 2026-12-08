@@ -328,6 +328,11 @@ msgstr "{0, plural, one {# required question is not answered.} other {# required
 msgid "{0, plural, one {# reviewer} other {# reviewers}}"
 msgstr "{0, plural, one {# reviewer} other {# reviewers}}"
 
+#. placeholder {0}: task.slides
+#: src/screens/my-work/finished-section.tsx
+msgid "{0, plural, one {# slide} other {# slides}}"
+msgstr "{0, plural, one {# slide} other {# slides}}"
+
 #. placeholder {0}: report.slides
 #. placeholder {1}: report.objects
 #: src/screens/evaluation/report-pages.tsx
@@ -8073,8 +8078,13 @@ msgid "Finish the walkthrough"
 msgstr "Finish the walkthrough"
 
 #: ../../packages/ui/src/components/jobs.tsx
+#: src/screens/my-work/finished-section.tsx
 msgid "Finished"
 msgstr "Finished"
+
+#: src/screens/my-work/finished-section.tsx
+msgid "Finished tasks"
+msgstr "Finished tasks"
 
 #: src/viewer/run-tiles-map.tsx
 msgid "Finished tiles"
@@ -16301,6 +16311,10 @@ msgstr "Show after adding"
 msgid "Show again"
 msgstr "Show again"
 
+#: src/screens/my-work/finished-section.tsx
+msgid "Show all"
+msgstr "Show all"
+
 #: src/screens/settings/settings-screen.tsx
 #: src/shell/palette-labels.tsx
 msgid "Show all hints again"
@@ -16683,6 +16697,7 @@ msgid "Signed in as"
 msgstr "Signed in as"
 
 #: ../../packages/ui/src/components/annotate-task.tsx
+#: src/screens/my-work/finished-section.tsx
 msgid "Signed off"
 msgstr "Signed off"
 
@@ -17645,6 +17660,7 @@ msgid "Submit your opinion form"
 msgstr "Submit your opinion form"
 
 #: src/routes/issue-states.tsx
+#: src/screens/my-work/finished-section.tsx
 #: src/shell/page-title-names.ts
 #: src/viewer/stage-opinion.tsx
 msgid "Submitted"
