@@ -43,6 +43,7 @@ import type {
   Deactivation,
   DecisionNote,
   DeletedProject,
+  DeletedSlide,
   DisagreementQueue,
   DisagreementReasons,
   DisplayPreset,
@@ -212,6 +213,7 @@ import type {
   SlideArea,
   SlideCopies,
   SlideCoverage,
+  SlideDeletionPreview,
   SlideDetail,
   SlideEmbeddings,
   SlideEstimate,
@@ -220,6 +222,8 @@ import type {
   SlidePage,
   SlideResultStats,
   SlideScope,
+  SlidesDeleted,
+  SlidesRestored,
   SlideTable,
   SlideThread,
   SlideTissue,
@@ -4155,6 +4159,56 @@ export const getReorderFolderSlidesResponseMock = (
   ),
   ...overrideResponse,
 });
+
+export const getPreviewSlideDeletionResponseMock = (
+  overrideResponse: Partial<Extract<SlideDeletionPreview, object>> = {},
+): SlideDeletionPreview => ({
+  slides: faker.number.int(),
+  tasks: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+    id: faker.string.uuid(),
+    code: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  })),
+  ...overrideResponse,
+});
+
+export const getDeleteSlidesResponseMock = (
+  overrideResponse: Partial<Extract<SlidesDeleted, object>> = {},
+): SlidesDeleted => ({
+  slide_ids: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => faker.string.uuid(),
+  ),
+  removed_from_tasks: Array.from(
+    { length: faker.number.int({ min: 1, max: 10 }) },
+    (_, i) => i + 1,
+  ).map(() => ({
+    id: faker.string.uuid(),
+    code: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  })),
+  ...overrideResponse,
+});
+
+export const getRestoreSlidesResponseMock = (
+  overrideResponse: Partial<Extract<SlidesRestored, object>> = {},
+): SlidesRestored => ({
+  slide_ids: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => faker.string.uuid(),
+  ),
+  ...overrideResponse,
+});
+
+export const getListDeletedSlidesResponseMock = (): DeletedSlide[] =>
+  Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+    id: faker.string.uuid(),
+    label: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    stain: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    folder_name: faker.helpers.arrayElement([
+      faker.string.alpha({ length: { min: 10, max: 20 } }),
+      null,
+    ]),
+    deleted_at: faker.date.past().toISOString().slice(0, 19) + "Z",
+  }));
 
 export const getMoveSlideResponseMock = (
   overrideResponse: Partial<Extract<SlideMoved, object>> = {},
@@ -21676,6 +21730,102 @@ export const getReorderFolderSlidesMockHandler = (
   );
 };
 
+export const getPreviewSlideDeletionMockHandler = (
+  overrideResponse?:
+    | SlideDeletionPreview
+    | ((
+        info: Parameters<Parameters<typeof http.post>[1]>[0],
+      ) => Promise<SlideDeletionPreview> | SlideDeletionPreview),
+  options?: RequestHandlerOptions,
+) => {
+  return http.post(
+    "*/api/projects/:projectId/slides/deletion-check",
+    async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getPreviewSlideDeletionResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getDeleteSlidesMockHandler = (
+  overrideResponse?:
+    | SlidesDeleted
+    | ((
+        info: Parameters<Parameters<typeof http.post>[1]>[0],
+      ) => Promise<SlidesDeleted> | SlidesDeleted),
+  options?: RequestHandlerOptions,
+) => {
+  return http.post(
+    "*/api/projects/:projectId/slides/delete",
+    async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getDeleteSlidesResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getRestoreSlidesMockHandler = (
+  overrideResponse?:
+    | SlidesRestored
+    | ((
+        info: Parameters<Parameters<typeof http.post>[1]>[0],
+      ) => Promise<SlidesRestored> | SlidesRestored),
+  options?: RequestHandlerOptions,
+) => {
+  return http.post(
+    "*/api/projects/:projectId/slides/restore",
+    async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getRestoreSlidesResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getListDeletedSlidesMockHandler = (
+  overrideResponse?:
+    | DeletedSlide[]
+    | ((
+        info: Parameters<Parameters<typeof http.get>[1]>[0],
+      ) => Promise<DeletedSlide[]> | DeletedSlide[]),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    "*/api/projects/:projectId/slides/deleted",
+    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getListDeletedSlidesResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
 export const getMoveSlideMockHandler = (
   overrideResponse?:
     | SlideMoved
@@ -29768,6 +29918,10 @@ export const getParfocalAPIMock = () => [
   getSetFolderStartMockHandler(),
   getChangeSlideDetailsMockHandler(),
   getReorderFolderSlidesMockHandler(),
+  getPreviewSlideDeletionMockHandler(),
+  getDeleteSlidesMockHandler(),
+  getRestoreSlidesMockHandler(),
+  getListDeletedSlidesMockHandler(),
   getMoveSlideMockHandler(),
   getCopySlidesMockHandler(),
   getListAnnotationsMockHandler(),

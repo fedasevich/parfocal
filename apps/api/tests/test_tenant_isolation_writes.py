@@ -308,6 +308,11 @@ WRITE_ROUTES: dict[str, Write] = {
     "recordSlideCoverage": Write(
         body=constant({"grid": {"cell": 64, "columns": 64, "rows": 32}, "cells": [0, 1]})
     ),
+    "previewSlideDeletion": Write(
+        body=lambda a: {"slide_ids": [str(a.ids["slide"])]}, owner=CONFLICT
+    ),
+    "deleteSlides": Write(body=lambda a: {"slide_ids": [str(a.ids["slide"])]}, owner=CONFLICT),
+    "restoreSlides": Write(body=lambda a: {"slide_ids": [str(a.ids["slide"])]}),
     "moveSlide": Write(
         body=lambda a: {"folder_id": str(a.ids["case"]), "reason": "Filed under the wrong folder"},
         owner=CONFLICT,

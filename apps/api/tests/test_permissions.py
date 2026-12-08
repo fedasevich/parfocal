@@ -612,6 +612,15 @@ async def seed_matrix_extras(
             label="Matrix move slide",
         )
     )
+    await connection.execute(
+        insert(slides).values(
+            id=named("delete-slide"),
+            tenant_id=tenant_id,
+            project_id=project_id,
+            folder_id=folder_id,
+            label="Matrix delete slide",
+        )
+    )
     copy_target = await seed_project(connection, tenant_id, named("copy-target"))
     await connection.execute(
         insert(project_members).values(
@@ -1487,6 +1496,20 @@ GUARDED_CALLS: dict[str, Callable[[Workspace], Call]] = {
         {"starts_collapsed": True},
     ),
     "changeSlideDetails": lambda w: Call("PATCH", f"/api/slides/{w.slide}", {"stain": "PAS"}),
+    "previewSlideDeletion": lambda w: Call(
+        "POST",
+        f"/api/projects/{w.project}/slides/deletion-check",
+        {"slide_ids": [str(seeded(w, "move-slide"))]},
+    ),
+    "deleteSlides": lambda w: Call(
+        "POST",
+        f"/api/projects/{w.project}/slides/delete",
+        {"slide_ids": [str(seeded(w, "delete-slide"))]},
+    ),
+    "restoreSlides": lambda w: Call(
+        "POST", f"/api/projects/{w.project}/slides/restore", {"slide_ids": [str(w.slide)]}
+    ),
+    "listDeletedSlides": lambda w: Call("GET", f"/api/projects/{w.project}/slides/deleted"),
     "moveSlide": lambda w: Call(
         "POST",
         f"/api/slides/{seeded(w, 'move-slide')}/move",

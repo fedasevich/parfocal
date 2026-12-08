@@ -32,7 +32,12 @@ import {
   toDecisionSettings,
 } from "./decision-settings.ts";
 import { setAddMissed, taskDisplayFor } from "./display-settings.ts";
-import { editedSlideLabel, editedSlideStain, isFolderDeleted } from "./folder-handlers.ts";
+import {
+  editedSlideLabel,
+  editedSlideStain,
+  isFolderDeleted,
+  liveSlides,
+} from "./folder-handlers.ts";
 import { toAnnotateReviewTask } from "./project-handlers.ts";
 import {
   folders,
@@ -105,7 +110,7 @@ const liveStainOf = (slide: { id: string; stain: string }) => {
 
 export const toProjectSlides = (projectId: string): ProjectSlide[] => {
   const code = projects.find((item) => item.id === projectId || item.code === projectId)?.code;
-  const own = slides.filter((slide) => slide.project === code);
+  const own = liveSlides().filter((slide) => slide.project === code);
   if (!isTaskProject(projectId))
     return own.map(
       (slide): ProjectSlide => ({

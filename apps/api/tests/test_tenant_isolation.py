@@ -525,6 +525,7 @@ async def seed_folders(connection: AsyncConnection, seeded: Seeded) -> None:
         )
     )
     await seed_deleted_projects(connection, seeded)
+    await seed_deleted_slide(connection, seeded)
     notification_id = await connection.scalar(
         insert(notifications)
         .values(
@@ -1296,6 +1297,19 @@ async def seed_deleted_projects(connection: AsyncConnection, seeded: Seeded) -> 
         )
     )
     seeded.markers.add(name)
+
+
+async def seed_deleted_slide(connection: AsyncConnection, seeded: Seeded) -> None:
+    label = f"Deleted slide {uuid.uuid4().hex[:8]}"
+    await connection.execute(
+        insert(slides).values(
+            tenant_id=seeded.tenant_id,
+            project_id=seeded.ids["project"],
+            label=label,
+            deleted_at=func.now(),
+        )
+    )
+    seeded.markers.add(label)
 
 
 async def seed_model_runs(connection: AsyncConnection, seeded: Seeded) -> None:
@@ -2190,6 +2204,9 @@ GET_ROUTES = {
     ),
     "listProjectSlides": Route(
         Exposure.TENANT, lambda a: f"/api/projects/{a.ids['project']}/slides"
+    ),
+    "listDeletedSlides": Route(
+        Exposure.TENANT, lambda a: f"/api/projects/{a.ids['project']}/slides/deleted"
     ),
     "getProjectScopeOptions": Route(
         Exposure.TENANT, lambda a: f"/api/projects/{a.ids['project']}/scope-options"

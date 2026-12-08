@@ -1946,6 +1946,14 @@ export interface DeletedProject {
   deleted_at: string;
 }
 
+export interface DeletedSlide {
+  id: string;
+  label: string;
+  stain: string;
+  folder_name: string | null;
+  deleted_at: string;
+}
+
 export type Device = (typeof Device)[keyof typeof Device];
 
 export const Device = {
@@ -7049,6 +7057,17 @@ export interface SlideDecision {
   keep?: boolean | null;
 }
 
+export interface TaskRef {
+  id: string;
+  code: string;
+  name: string;
+}
+
+export interface SlideDeletionPreview {
+  slides: number;
+  tasks: TaskRef[];
+}
+
 export interface SlideDetailsChange {
   stain?: string | null;
   label?: string | null;
@@ -7160,6 +7179,14 @@ export interface SlideResultStats {
   reviewers: SlideReviewers;
 }
 
+export interface SlideSelection {
+  /**
+   * @minItems 1
+   * @maxItems 500
+   */
+  slide_ids: string[];
+}
+
 export interface SlideSet {
   slide_id: string;
   result_set_id: string;
@@ -7199,6 +7226,15 @@ export interface SlideTissue {
   grid: CoverageGrid;
   tissue: string | null;
   tissue_cells: number;
+}
+
+export interface SlidesDeleted {
+  slide_ids: string[];
+  removed_from_tasks: TaskRef[];
+}
+
+export interface SlidesRestored {
+  slide_ids: string[];
 }
 
 export interface SortedFile {
@@ -27292,6 +27328,699 @@ export const useReorderFolderSlides = <TError = Problem, TContext = unknown>(
 > => {
   return useMutation(getReorderFolderSlidesMutationOptions(options), queryClient);
 };
+
+export type previewSlideDeletionResponse200 = {
+  data: SlideDeletionPreview;
+  status: 200;
+};
+
+export type previewSlideDeletionResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type previewSlideDeletionResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type previewSlideDeletionResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type previewSlideDeletionResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type previewSlideDeletionResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type previewSlideDeletionResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type previewSlideDeletionResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type previewSlideDeletionResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type previewSlideDeletionResponseSuccess = previewSlideDeletionResponse200 & {
+  headers: Headers;
+};
+export type previewSlideDeletionResponseError = (
+  | previewSlideDeletionResponse400
+  | previewSlideDeletionResponse401
+  | previewSlideDeletionResponse403
+  | previewSlideDeletionResponse404
+  | previewSlideDeletionResponse409
+  | previewSlideDeletionResponse422
+  | previewSlideDeletionResponse429
+  | previewSlideDeletionResponse500
+) & {
+  headers: Headers;
+};
+
+export type previewSlideDeletionResponse =
+  | previewSlideDeletionResponseSuccess
+  | previewSlideDeletionResponseError;
+
+export const getPreviewSlideDeletionUrl = (projectId: string) => {
+  return `/api/projects/${projectId}/slides/deletion-check`;
+};
+
+/**
+ * @summary Preview Slide Deletion
+ */
+export const previewSlideDeletion = async (
+  projectId: string,
+  slideSelection: SlideSelection,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<previewSlideDeletionResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return apiFetch<previewSlideDeletionResponse>(getPreviewSlideDeletionUrl(projectId), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    body: JSON.stringify(slideSelection),
+  });
+};
+
+export const getPreviewSlideDeletionMutationKey = () => ["previewSlideDeletion"] as const;
+
+export const getPreviewSlideDeletionMutationOptions = <
+  TError = Problem,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof previewSlideDeletion>>,
+    TError,
+    PreviewSlideDeletionMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof previewSlideDeletion>>,
+  TError,
+  PreviewSlideDeletionMutationVariables,
+  TContext
+> => {
+  const mutationKey = getPreviewSlideDeletionMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof previewSlideDeletion>>,
+    PreviewSlideDeletionMutationVariables
+  > = (props) => {
+    const { projectId, data } = props ?? {};
+
+    return previewSlideDeletion(projectId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type PreviewSlideDeletionMutationResult = NonNullable<
+  Awaited<ReturnType<typeof previewSlideDeletion>>
+>;
+export type PreviewSlideDeletionMutationBody = SlideSelection;
+export type PreviewSlideDeletionMutationError = Problem;
+export type PreviewSlideDeletionMutationVariables = { projectId: string; data: SlideSelection };
+
+/**
+ * @summary Preview Slide Deletion
+ */
+export const usePreviewSlideDeletion = <TError = Problem, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof previewSlideDeletion>>,
+      TError,
+      PreviewSlideDeletionMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof previewSlideDeletion>>,
+  TError,
+  PreviewSlideDeletionMutationVariables,
+  TContext
+> => {
+  return useMutation(getPreviewSlideDeletionMutationOptions(options), queryClient);
+};
+
+export type deleteSlidesResponse200 = {
+  data: SlidesDeleted;
+  status: 200;
+};
+
+export type deleteSlidesResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type deleteSlidesResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type deleteSlidesResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type deleteSlidesResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type deleteSlidesResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type deleteSlidesResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type deleteSlidesResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type deleteSlidesResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type deleteSlidesResponseSuccess = deleteSlidesResponse200 & {
+  headers: Headers;
+};
+export type deleteSlidesResponseError = (
+  | deleteSlidesResponse400
+  | deleteSlidesResponse401
+  | deleteSlidesResponse403
+  | deleteSlidesResponse404
+  | deleteSlidesResponse409
+  | deleteSlidesResponse422
+  | deleteSlidesResponse429
+  | deleteSlidesResponse500
+) & {
+  headers: Headers;
+};
+
+export type deleteSlidesResponse = deleteSlidesResponseSuccess | deleteSlidesResponseError;
+
+export const getDeleteSlidesUrl = (projectId: string) => {
+  return `/api/projects/${projectId}/slides/delete`;
+};
+
+/**
+ * @summary Delete Slides
+ */
+export const deleteSlides = async (
+  projectId: string,
+  slideSelection: SlideSelection,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<deleteSlidesResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return apiFetch<deleteSlidesResponse>(getDeleteSlidesUrl(projectId), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    body: JSON.stringify(slideSelection),
+  });
+};
+
+export const getDeleteSlidesMutationKey = () => ["deleteSlides"] as const;
+
+export const getDeleteSlidesMutationOptions = <TError = Problem, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteSlides>>,
+    TError,
+    DeleteSlidesMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteSlides>>,
+  TError,
+  DeleteSlidesMutationVariables,
+  TContext
+> => {
+  const mutationKey = getDeleteSlidesMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteSlides>>,
+    DeleteSlidesMutationVariables
+  > = (props) => {
+    const { projectId, data } = props ?? {};
+
+    return deleteSlides(projectId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteSlidesMutationResult = NonNullable<Awaited<ReturnType<typeof deleteSlides>>>;
+export type DeleteSlidesMutationBody = SlideSelection;
+export type DeleteSlidesMutationError = Problem;
+export type DeleteSlidesMutationVariables = { projectId: string; data: SlideSelection };
+
+/**
+ * @summary Delete Slides
+ */
+export const useDeleteSlides = <TError = Problem, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof deleteSlides>>,
+      TError,
+      DeleteSlidesMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof deleteSlides>>,
+  TError,
+  DeleteSlidesMutationVariables,
+  TContext
+> => {
+  return useMutation(getDeleteSlidesMutationOptions(options), queryClient);
+};
+
+export type restoreSlidesResponse200 = {
+  data: SlidesRestored;
+  status: 200;
+};
+
+export type restoreSlidesResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type restoreSlidesResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type restoreSlidesResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type restoreSlidesResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type restoreSlidesResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type restoreSlidesResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type restoreSlidesResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type restoreSlidesResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type restoreSlidesResponseSuccess = restoreSlidesResponse200 & {
+  headers: Headers;
+};
+export type restoreSlidesResponseError = (
+  | restoreSlidesResponse400
+  | restoreSlidesResponse401
+  | restoreSlidesResponse403
+  | restoreSlidesResponse404
+  | restoreSlidesResponse409
+  | restoreSlidesResponse422
+  | restoreSlidesResponse429
+  | restoreSlidesResponse500
+) & {
+  headers: Headers;
+};
+
+export type restoreSlidesResponse = restoreSlidesResponseSuccess | restoreSlidesResponseError;
+
+export const getRestoreSlidesUrl = (projectId: string) => {
+  return `/api/projects/${projectId}/slides/restore`;
+};
+
+/**
+ * @summary Restore Slides
+ */
+export const restoreSlides = async (
+  projectId: string,
+  slideSelection: SlideSelection,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<restoreSlidesResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return apiFetch<restoreSlidesResponse>(getRestoreSlidesUrl(projectId), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    body: JSON.stringify(slideSelection),
+  });
+};
+
+export const getRestoreSlidesMutationKey = () => ["restoreSlides"] as const;
+
+export const getRestoreSlidesMutationOptions = <TError = Problem, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof restoreSlides>>,
+    TError,
+    RestoreSlidesMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof restoreSlides>>,
+  TError,
+  RestoreSlidesMutationVariables,
+  TContext
+> => {
+  const mutationKey = getRestoreSlidesMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof restoreSlides>>,
+    RestoreSlidesMutationVariables
+  > = (props) => {
+    const { projectId, data } = props ?? {};
+
+    return restoreSlides(projectId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RestoreSlidesMutationResult = NonNullable<Awaited<ReturnType<typeof restoreSlides>>>;
+export type RestoreSlidesMutationBody = SlideSelection;
+export type RestoreSlidesMutationError = Problem;
+export type RestoreSlidesMutationVariables = { projectId: string; data: SlideSelection };
+
+/**
+ * @summary Restore Slides
+ */
+export const useRestoreSlides = <TError = Problem, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof restoreSlides>>,
+      TError,
+      RestoreSlidesMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof restoreSlides>>,
+  TError,
+  RestoreSlidesMutationVariables,
+  TContext
+> => {
+  return useMutation(getRestoreSlidesMutationOptions(options), queryClient);
+};
+
+export type listDeletedSlidesResponse200 = {
+  data: DeletedSlide[];
+  status: 200;
+};
+
+export type listDeletedSlidesResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type listDeletedSlidesResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type listDeletedSlidesResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type listDeletedSlidesResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type listDeletedSlidesResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type listDeletedSlidesResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type listDeletedSlidesResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type listDeletedSlidesResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type listDeletedSlidesResponseSuccess = listDeletedSlidesResponse200 & {
+  headers: Headers;
+};
+export type listDeletedSlidesResponseError = (
+  | listDeletedSlidesResponse400
+  | listDeletedSlidesResponse401
+  | listDeletedSlidesResponse403
+  | listDeletedSlidesResponse404
+  | listDeletedSlidesResponse409
+  | listDeletedSlidesResponse422
+  | listDeletedSlidesResponse429
+  | listDeletedSlidesResponse500
+) & {
+  headers: Headers;
+};
+
+export type listDeletedSlidesResponse =
+  | listDeletedSlidesResponseSuccess
+  | listDeletedSlidesResponseError;
+
+export const getListDeletedSlidesUrl = (projectId: string) => {
+  return `/api/projects/${projectId}/slides/deleted`;
+};
+
+/**
+ * @summary List Deleted Slides
+ */
+export const listDeletedSlides = async (
+  projectId: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<listDeletedSlidesResponse> => {
+  return apiFetch<listDeletedSlidesResponse>(getListDeletedSlidesUrl(projectId), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListDeletedSlidesQueryKey = (projectId: string) => {
+  return [`/api/projects/${projectId}/slides/deleted`] as const;
+};
+
+export const getListDeletedSlidesQueryOptions = <
+  TData = Awaited<ReturnType<typeof listDeletedSlides>>,
+  TError = Problem,
+>(
+  projectId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listDeletedSlides>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListDeletedSlidesQueryKey(projectId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listDeletedSlides>>> = ({ signal }) =>
+    listDeletedSlides(projectId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: projectId !== null && projectId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof listDeletedSlides>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type ListDeletedSlidesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listDeletedSlides>>
+>;
+export type ListDeletedSlidesQueryError = Problem;
+
+export function useListDeletedSlides<
+  TData = Awaited<ReturnType<typeof listDeletedSlides>>,
+  TError = Problem,
+>(
+  projectId: string,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listDeletedSlides>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listDeletedSlides>>,
+          TError,
+          Awaited<ReturnType<typeof listDeletedSlides>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListDeletedSlides<
+  TData = Awaited<ReturnType<typeof listDeletedSlides>>,
+  TError = Problem,
+>(
+  projectId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listDeletedSlides>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listDeletedSlides>>,
+          TError,
+          Awaited<ReturnType<typeof listDeletedSlides>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListDeletedSlides<
+  TData = Awaited<ReturnType<typeof listDeletedSlides>>,
+  TError = Problem,
+>(
+  projectId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listDeletedSlides>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary List Deleted Slides
+ */
+
+export function useListDeletedSlides<
+  TData = Awaited<ReturnType<typeof listDeletedSlides>>,
+  TError = Problem,
+>(
+  projectId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listDeletedSlides>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListDeletedSlidesQueryOptions(projectId, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
 
 export type moveSlideResponse200 = {
   data: SlideMoved;

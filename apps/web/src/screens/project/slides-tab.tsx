@@ -53,6 +53,7 @@ import { okData } from "../placeholder.tsx";
 import { SlideThumb } from "../slide-thumb.tsx";
 import { compareTarget, folderSlidesOf } from "./compare-setup.ts";
 import { CompareSetupDialog } from "./compare-setup-dialog.tsx";
+import { DeletedSlidesButton, DeletedSlidesDialog } from "./deleted-slides-dialog.tsx";
 import { FolderDeleteDialog } from "./folder-delete-dialog.tsx";
 import { moveFolderTo, stepFolderOrder } from "./folder-order-model.ts";
 import { FolderRenameDialog } from "./folder-rename-dialog.tsx";
@@ -62,6 +63,7 @@ import { failureText } from "./new-forms-model.ts";
 import { usePeople } from "./people.ts";
 import { ResultSetDeleteDialog } from "./result-set-delete-dialog.tsx";
 import { summaryOf } from "./result-set-summary.ts";
+import { SlideDeleteDialog } from "./slide-delete-dialog.tsx";
 import { useFolderDraggable, useSlideDraggable, useSlideDropTarget } from "./slide-drag.ts";
 import { SlideEditDialog } from "./slide-edit-dialog.tsx";
 import {
@@ -223,6 +225,8 @@ export function SlidesTab({
   const [deleting, setDeleting] = useState<(SlideFolder & { slideCount: number }) | undefined>();
   const [editingSlide, setEditingSlide] = useState<ProjectSlide | undefined>();
   const [moving, setMoving] = useState<ProjectSlide | undefined>();
+  const [deletingSlides, setDeletingSlides] = useState<ProjectSlide[] | undefined>();
+  const [showDeleted, setShowDeleted] = useState(false);
   const owner = project.my_role === "owner";
   const folderSlideCount = (folderId: string) =>
     overview?.folder_groups.find((item) => item.id === folderId)?.slide_count ??
@@ -432,6 +436,9 @@ export function SlidesTab({
           <Trans>No results</Trans> <span className="font-mono">{overview?.no_results ?? 0}</span>
         </FilterChip>
         <span className="flex-1" />
+        {owner ? (
+          <DeletedSlidesButton projectId={project.id} onOpen={() => setShowDeleted(true)} />
+        ) : null}
         <span className="inline-flex min-w-0 items-center gap-1.5 text-body-sm text-fg-dim">
           <Icon name="upload" />
           <Trans>Drop files anywhere here to upload into {project.code}</Trans>
@@ -450,6 +457,14 @@ export function SlidesTab({
             <Trans>Clear</Trans>
           </Button>
           <span className="flex-1" />
+          {owner ? (
+            <Button
+              size="sm"
+              onClick={() => setDeletingSlides(slides.filter((slide) => chosen.includes(slide.id)))}
+            >
+              <Trans>Delete slides</Trans>
+            </Button>
+          ) : null}
           {mayStart ? (
             <>
               <Button
@@ -685,6 +700,7 @@ export function SlidesTab({
                               ? () => setEditingSlide(slide)
                               : undefined
                           }
+                          onDelete={owner ? () => setDeletingSlides([slide]) : undefined}
                           onMove={owner ? () => setMoving(slide) : undefined}
                           onDragStart={owner ? () => setDragged(slide) : undefined}
                           moving={dragged?.id === slide.id}
@@ -743,6 +759,23 @@ export function SlidesTab({
             .filter((item) => item.folder === null && item.id !== editingSlide.id)
             .map((item) => item.label)}
           onClose={() => setEditingSlide(undefined)}
+        />
+      ) : null}
+      {deletingSlides ? (
+        <SlideDeleteDialog
+          key={deletingSlides.map((slide) => slide.id).join(",")}
+          projectId={project.id}
+          slides={deletingSlides.map((slide) => ({ id: slide.id, title: slideTitle(slide) }))}
+          toast={toast}
+          onDeleted={(ids) => setSelected(chosen.filter((id) => !ids.includes(id)))}
+          onClose={() => setDeletingSlides(undefined)}
+        />
+      ) : null}
+      {showDeleted ? (
+        <DeletedSlidesDialog
+          projectId={project.id}
+          toast={toast}
+          onClose={() => setShowDeleted(false)}
         />
       ) : null}
     </>
@@ -809,6 +842,7 @@ function SlideRow({
   expanded,
   onEdit,
   onMove,
+  onDelete,
   onDragStart,
   onDragEnd,
   moving,
@@ -822,6 +856,7 @@ function SlideRow({
   expanded: boolean;
   onEdit: (() => void) | undefined;
   onMove: (() => void) | undefined;
+  onDelete: (() => void) | undefined;
   onDragStart: (() => void) | undefined;
   onDragEnd: () => void;
   moving: boolean;
@@ -991,6 +1026,7 @@ function SlideRow({
               filed={slide.folder !== null}
               onEdit={onEdit}
               onMove={onMove}
+              onDelete={onDelete}
             />
             <Button
               size="sm"
