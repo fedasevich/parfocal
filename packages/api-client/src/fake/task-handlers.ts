@@ -279,6 +279,7 @@ export const toCreatedTask = (projectId: string, draft: TaskDraft): ReviewTaskDe
   number: Number(newTask.code.slice(3)),
   code: newTask.code,
   name: draft.name,
+  description: draft.description ?? null,
   kind: draft.kind ?? "review",
   classes: draft.kind === "annotate" ? [] : null,
   split: draft.split,

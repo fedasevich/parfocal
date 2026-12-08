@@ -383,3 +383,29 @@ def test_a_new_task_takes_the_project_defaults_unless_it_names_its_own(
         False,
         None,
     )
+
+
+def test_a_description_is_saved_returned_and_shown_to_the_reviewer(
+    api: ApiAs, database: str
+) -> None:
+    s = study(database)
+    text = "Check the margins first.\nIgnore the pen marks."
+    response = create(api, s, description=f"  {text}  ")
+    assert response.status_code == 201, response.text
+    task = response.json()
+    assert task["description"] == text
+    fetched = api(s.people["owner"]).get(f"/api/review-tasks/{task['id']}").json()
+    assert fetched["description"] == text
+    mine = api(s.people["first"]).get("/api/me/review-tasks").json()
+    assert [item["description"] for item in mine] == [text]
+
+
+def test_a_task_without_a_description_returns_none_and_a_long_one_is_refused(
+    api: ApiAs, database: str
+) -> None:
+    s = study(database)
+    plain = create(api, s)
+    assert plain.status_code == 201
+    assert plain.json()["description"] is None
+    assert create(api, s, description="x" * 2000).status_code == 201
+    assert create(api, s, description="x" * 2001).status_code == 422

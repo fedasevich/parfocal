@@ -169,6 +169,7 @@ function toTaskDraft(draft: Draft, data: TaskData): TaskDraft {
   const template = data.templates.find((candidate) => candidate.id === draft.templateId);
   return {
     name: draft.name.trim(),
+    ...(draft.description.trim() ? { description: draft.description.trim() } : {}),
     reviewer_ids: draft.reviewers,
     split: draft.split === "all" ? "everyone" : draft.split === "even" ? "even" : "chosen",
     ...(draft.split === "per"

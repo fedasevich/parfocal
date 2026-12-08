@@ -97,6 +97,7 @@ REVIEWING_ROLES = frozenset({ProjectRole.OWNER, ProjectRole.REVIEWER})
 type TaskName = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)
 ]
+type TaskDescription = Annotated[str, StringConstraints(strip_whitespace=True, max_length=2000)]
 type Reminders = Annotated[list[Annotated[int, Field(ge=0, le=60)]], Field(max_length=3)]
 type OutlineOverlap = Annotated[int, Field(ge=1, le=99)]
 
@@ -149,6 +150,7 @@ class Pair(BaseModel):
 
 class TaskDraft(BaseModel):
     name: TaskName
+    description: TaskDescription | None = None
     kind: TaskKind = TaskKind.REVIEW
     slide_ids: Annotated[list[uuid.UUID], Field(max_length=MAX_SLIDES)] = []
     folder_ids: Annotated[list[uuid.UUID], Field(max_length=MAX_SLIDES)] = []
@@ -243,6 +245,7 @@ class ReviewTask(BaseModel):
     number: int
     code: str
     name: str
+    description: str | None = None
     kind: TaskKind
     classes: list[ProjectClass] | None
     split: TaskSplit
@@ -417,6 +420,7 @@ def task_of(row: Any, slide_count: int, reviewer_count: int) -> ReviewTask:
         number=row.number,
         code=code_of(row.number),
         name=row.name,
+        description=row.description,
         kind=TaskKind(row.kind),
         classes=(
             None
@@ -867,6 +871,7 @@ async def create_review_task(
             project_id=project_id,
             number=number.scalar_subquery(),
             name=draft.name,
+            description=draft.description or None,
             kind=draft.kind,
             class_snapshot=snapshot,
             split=draft.split,

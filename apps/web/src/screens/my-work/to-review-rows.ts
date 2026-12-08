@@ -17,6 +17,7 @@ export type ReviewTag = { label: string; tone: "neutral" | "accent" | "warn" };
 export type ReviewRowView = {
   title: string;
   sub: string;
+  description?: string;
   progress: { value: number; label: string };
   tags: ReviewTag[];
   action: { label: "Continue" | "Start"; primary: boolean; path: string };
@@ -72,6 +73,7 @@ export function reviewRow(
   return {
     title: task.name,
     sub,
+    ...(task.description ? { description: task.description } : {}),
     progress: {
       value: percent(task.slides_submitted, task.slides_assigned),
       label: `${task.slides_submitted} of ${slidesText(task.slides_assigned)}`,

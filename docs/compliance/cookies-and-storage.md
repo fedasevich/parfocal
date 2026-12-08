@@ -54,6 +54,7 @@ All are set by the web app for features the user uses, hold no name or contact d
 | `parfocal.prototype.origin` | sessionStorage | Where a prototype flow started, with the ids of its demo project, task and slides | Returns to the flow map in the prototype screens |
 | `parfocal.signature-sign-in` | sessionStorage | The address to return to and the time a sign-off asked for a fresh sign-in | Finishes the sign-off after the person signs in again within 5 minutes. No name or personal data, removed when the sign-off finishes. [ADR 0410](../adr/0410-a-signature-needs-a-sign-in-within-five-minutes.md) |
 | `parfocal.setting-notes-read` | localStorage | The ids of the settings notes already shown on this device | Stops Preferences from writing to the server just because a section was opened. Shared by everyone on the device, no name or personal data |
+| `parfocal.task-about-seen` | localStorage | The ids of the review tasks whose About this task note was already shown on this device | Opens the note on the first visit to a task and keeps it closed after. Shared by everyone on the device, no name or personal data |
 
 ## Third parties
 

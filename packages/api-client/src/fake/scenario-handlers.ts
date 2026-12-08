@@ -45,6 +45,7 @@ import {
   type workspaces,
 } from "./scenario.ts";
 import { adminRightsHolders, workspaceBrands } from "./scenario-admin.ts";
+import { sentTasks } from "./sent-tasks.ts";
 import { withParticipantProjectName } from "./study-participant.ts";
 import { fakeStudySeat } from "./study-seat.ts";
 import { submittedThisSession } from "./submitted-slides.ts";
@@ -178,6 +179,7 @@ export const toMyTask = (task: ScenarioReviewTask, viewer = fakeView().viewer): 
     id: task.id,
     code: task.code,
     name: task.name,
+    description: task.description ?? null,
     project: toProjectRef(project),
     scope: task.scope,
     due_on: task.dueOn,
@@ -207,11 +209,30 @@ const arrivedTasks = (viewer: PersonKey): MyTask[] => {
   if (template === undefined) return [];
   return Array.from({ length: arrivedTaskCount }, (_, index) => ({
     ...toMyTask(template, viewer),
+    description: null,
     id: `00000000-0000-4000-8007-0000000009${String(index).padStart(2, "0")}`,
     code: `RT-${90 + index}`,
     name: "Task that arrived live",
     status: "not-started" as const,
   }));
+};
+
+const sentToViewer = (viewer: PersonKey): MyTask[] => {
+  const template = reviewTasks.find((task) => task.reviewers.includes(viewer));
+  if (template === undefined) return [];
+  return sentTasks
+    .filter((sent) => sent.reviewerIds.includes(people[viewer].id))
+    .map((sent) => ({
+      ...toMyTask(template, viewer),
+      id: sent.id,
+      code: sent.code,
+      name: sent.name,
+      description: sent.description,
+      due_on: sent.dueOn,
+      slides_submitted: 0,
+      decisions: 0,
+      status: "not-started" as const,
+    }));
 };
 
 export const myTasks = () => {
@@ -222,6 +243,7 @@ export const myTasks = () => {
       .filter((task) => task.reviewers.includes(viewer))
       .map((task) => toMyTask(task, viewer)),
     ...arrivedTasks(viewer),
+    ...sentToViewer(viewer),
   ];
 };
 

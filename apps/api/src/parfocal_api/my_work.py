@@ -75,6 +75,7 @@ class MyTask(BaseModel):
     id: uuid.UUID
     code: str
     name: str
+    description: str | None = None
     project: ProjectRef
     scope: TaskScope
     due_on: date | None
@@ -275,6 +276,7 @@ async def my_review_tasks_with_slides(
                 id=row.id,
                 code=task_code(row.number),
                 name=row.name,
+                description=row.description,
                 project=project_ref(row),
                 scope=TaskScope(row.scope),
                 due_on=row.due_on,

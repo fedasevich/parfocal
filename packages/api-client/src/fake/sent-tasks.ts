@@ -5,6 +5,7 @@ export type SentTask = {
   id: string;
   code: string;
   name: string;
+  description: string | null;
   projectId: string;
   dueOn: string | null;
   reviewerIds: string[];
@@ -22,6 +23,7 @@ export function recordSentTask(
   sentTasks.push({
     ...task,
     name: draft.name,
+    description: draft.description ?? null,
     dueOn: draft.due_on ?? null,
     reviewerIds: draft.reviewer_ids,
   });

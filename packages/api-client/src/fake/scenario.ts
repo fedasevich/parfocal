@@ -85,6 +85,7 @@ export type ScenarioReviewTask = {
   code: string;
   id: string;
   name: string;
+  description?: string;
   project: ProjectCode;
   resultSet: ResultSetKey;
   reviewers: PersonKey[];
@@ -352,6 +353,8 @@ export const reviewTasks: ScenarioReviewTask[] = [
     code: "RT-14",
     id: uuid(7, 14),
     name: "Round 2 · CAMELYON v1.0",
+    description:
+      "Check the tumor margins first, then the cell counts.\nIgnore the pen marks near the slide edge.\nMark a region unsure when stain quality is the problem.",
     project: "P07",
     resultSet: "cam",
     reviewers: ["LM", "SM"],

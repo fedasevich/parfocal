@@ -19,6 +19,7 @@ from sqlalchemy import (
     SmallInteger,
     String,
     Table,
+    Text,
     UniqueConstraint,
     Uuid,
     func,
@@ -75,6 +76,7 @@ review_tasks = Table(
     Column("project_id", Uuid[uuid.UUID](), nullable=False, index=True, info=OPERATIONAL),
     Column("number", Integer, nullable=False, info=OPERATIONAL),
     Column("name", String(120), nullable=False, info=OPERATIONAL),
+    Column("description", Text, nullable=True, info=OPERATIONAL),
     Column(
         "kind", String(10), nullable=False, server_default=TaskKind.REVIEW.value, info=OPERATIONAL
     ),

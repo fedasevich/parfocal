@@ -71069,6 +71069,17 @@
             "type": "string",
             "title": "Name"
           },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
           "project": {
             "$ref": "#/components/schemas/ProjectRef"
           },
@@ -78238,6 +78249,17 @@
             "type": "string",
             "title": "Name"
           },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
           "kind": {
             "$ref": "#/components/schemas/TaskKind"
           },
@@ -78540,6 +78562,17 @@
           "name": {
             "type": "string",
             "title": "Name"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
           },
           "kind": {
             "$ref": "#/components/schemas/TaskKind"
@@ -84962,6 +84995,10 @@
         "type": "object",
         "title": "TaskChange"
       },
+      "TaskDescription": {
+        "type": "string",
+        "maxLength": 2000
+      },
       "TaskDisplay": {
         "properties": {
           "task_id": {
@@ -85046,6 +85083,16 @@
         "properties": {
           "name": {
             "$ref": "#/components/schemas/TaskName"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TaskDescription"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "kind": {
             "$ref": "#/components/schemas/TaskKind",

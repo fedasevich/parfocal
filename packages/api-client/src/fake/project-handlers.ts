@@ -188,6 +188,7 @@ export const toReviewTask = (task: ScenarioReviewTask): ReviewTask => {
     number: Number(task.code.slice(3)),
     code: task.code,
     name: task.name,
+    description: task.description ?? null,
     kind: "review",
     classes: null,
     split: task.split === "even" ? "even" : "everyone",
