@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-08
 
+- PILOT-039 Built by Gemini 4 Hydrogen through agy (about 226k Gemini tokens): Nudge in the project row menu sends nudgeReviewer to the reviewers who are behind (from team workload, else the furthest behind) with a toast, and the Team page uses the shared TaskRowMenu with Details, Edit task and Delete for managers plus Reassign. team-task-menu.tsx deleted. task-row-menu.spec.ts and task-menu-nudge-and-team.spec.ts 6 pass, verify-changed OK per agy. Lead reviewed the nudge diff.
 - PILOT-037 Built by Gemini 4 Hydrogen through agy (about 114k Gemini tokens): every Layers row puts its mark (colour picker, outline or dot) in one fixed 20px column, so names align. layers-tree.spec.ts gained an alignment test, 6 pass, verify-changed OK per agy.
 - PILOT-038 Built by Gemini 4 Hydrogen through agy (about 63k Gemini tokens): about-task-seen.ts stores task ID plus an FNV-1a hash of the description, so a changed description opens About this task again and old plain-ID entries count as unseen. about-task.test.ts 2 of 2, verify-changed OK per agy. Lead reviewed the diff.
 - PILOT-037 Owner 2026-12-08: build PILOT-037, PILOT-038 and PILOT-039 now with Gemini 4 Hydrogen subagents through agy, one worktree each.
