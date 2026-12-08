@@ -241,6 +241,7 @@ import type {
   StudyTrace,
   StudyUploadSaved,
   Target,
+  TaskActivity,
   TaskAdjudication,
   TaskDeletion,
   TaskDisplay,
@@ -277,6 +278,7 @@ import type {
 } from "./api.ts";
 import {
   AccessRequestStatus,
+  ActivityKind,
   ActorKind,
   AgreementPart,
   AnalysisTemplate,
@@ -5655,6 +5657,7 @@ export const getCreateReviewTaskResponseMock = (
   })),
   created_by_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
   created_at: faker.date.past().toISOString().slice(0, 19) + "Z",
+  last_changed_at: faker.date.past().toISOString().slice(0, 19) + "Z",
   withdrawn_at: faker.helpers.arrayElement([
     faker.date.past().toISOString().slice(0, 19) + "Z",
     null,
@@ -5809,6 +5812,7 @@ export const getListReviewTasksResponseMock = (): ReviewTask[] =>
     })),
     created_by_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
     created_at: faker.date.past().toISOString().slice(0, 19) + "Z",
+    last_changed_at: faker.date.past().toISOString().slice(0, 19) + "Z",
     withdrawn_at: faker.helpers.arrayElement([
       faker.date.past().toISOString().slice(0, 19) + "Z",
       null,
@@ -5947,6 +5951,7 @@ export const getGetReviewTaskResponseMock = (
   })),
   created_by_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
   created_at: faker.date.past().toISOString().slice(0, 19) + "Z",
+  last_changed_at: faker.date.past().toISOString().slice(0, 19) + "Z",
   withdrawn_at: faker.helpers.arrayElement([
     faker.date.past().toISOString().slice(0, 19) + "Z",
     null,
@@ -6101,6 +6106,7 @@ export const getChangeReviewTaskResponseMock = (
   })),
   created_by_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
   created_at: faker.date.past().toISOString().slice(0, 19) + "Z",
+  last_changed_at: faker.date.past().toISOString().slice(0, 19) + "Z",
   withdrawn_at: faker.helpers.arrayElement([
     faker.date.past().toISOString().slice(0, 19) + "Z",
     null,
@@ -6285,6 +6291,7 @@ export const getAddTaskReviewerResponseMock = (
   })),
   created_by_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
   created_at: faker.date.past().toISOString().slice(0, 19) + "Z",
+  last_changed_at: faker.date.past().toISOString().slice(0, 19) + "Z",
   withdrawn_at: faker.helpers.arrayElement([
     faker.date.past().toISOString().slice(0, 19) + "Z",
     null,
@@ -6448,6 +6455,7 @@ export const getRemoveTaskReviewerResponseMock = (
   })),
   created_by_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
   created_at: faker.date.past().toISOString().slice(0, 19) + "Z",
+  last_changed_at: faker.date.past().toISOString().slice(0, 19) + "Z",
   withdrawn_at: faker.helpers.arrayElement([
     faker.date.past().toISOString().slice(0, 19) + "Z",
     null,
@@ -6602,6 +6610,7 @@ export const getAddTaskSlidesResponseMock = (
   })),
   created_by_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
   created_at: faker.date.past().toISOString().slice(0, 19) + "Z",
+  last_changed_at: faker.date.past().toISOString().slice(0, 19) + "Z",
   withdrawn_at: faker.helpers.arrayElement([
     faker.date.past().toISOString().slice(0, 19) + "Z",
     null,
@@ -6756,6 +6765,7 @@ export const getWithdrawReviewTaskResponseMock = (
   })),
   created_by_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
   created_at: faker.date.past().toISOString().slice(0, 19) + "Z",
+  last_changed_at: faker.date.past().toISOString().slice(0, 19) + "Z",
   withdrawn_at: faker.helpers.arrayElement([
     faker.date.past().toISOString().slice(0, 19) + "Z",
     null,
@@ -9134,6 +9144,42 @@ export const getReopenReviewTaskResponseMock = (
     }),
   ),
   left_open: faker.number.int(),
+  ...overrideResponse,
+});
+
+export const getGetReviewTaskActivityResponseMock = (
+  overrideResponse: Partial<Extract<TaskActivity, object>> = {},
+): TaskActivity => ({
+  task_id: faker.string.uuid(),
+  created_at: faker.date.past().toISOString().slice(0, 19) + "Z",
+  created_by_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+  last_changed_at: faker.date.past().toISOString().slice(0, 19) + "Z",
+  signed_off_at: faker.helpers.arrayElement([
+    faker.date.past().toISOString().slice(0, 19) + "Z",
+    null,
+  ]),
+  signed_off_by_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+  open_disagreements: faker.number.int(),
+  reviewers: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      user_id: faker.string.uuid(),
+      last_decision_at: faker.helpers.arrayElement([
+        faker.date.past().toISOString().slice(0, 19) + "Z",
+        null,
+      ]),
+    }),
+  ),
+  events: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      kind: faker.helpers.arrayElement(Object.values(ActivityKind)),
+      at: faker.date.past().toISOString().slice(0, 19) + "Z",
+      user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+      detail: faker.helpers.arrayElement([
+        faker.string.alpha({ length: { min: 10, max: 20 } }),
+        null,
+      ]),
+    }),
+  ),
   ...overrideResponse,
 });
 
@@ -25172,6 +25218,30 @@ export const getReopenReviewTaskMockHandler = (
   );
 };
 
+export const getGetReviewTaskActivityMockHandler = (
+  overrideResponse?:
+    | TaskActivity
+    | ((
+        info: Parameters<Parameters<typeof http.get>[1]>[0],
+      ) => Promise<TaskActivity> | TaskActivity),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    "*/api/review-tasks/:taskId/activity",
+    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getGetReviewTaskActivityResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
 export const getSaveDecisionMockHandler = (
   overrideResponse?:
     | ReviewDecision
@@ -29672,6 +29742,7 @@ export const getParfocalAPIMock = () => [
   getReopenSlideReviewMockHandler(),
   getSignOffReviewTaskMockHandler(),
   getReopenReviewTaskMockHandler(),
+  getGetReviewTaskActivityMockHandler(),
   getSaveDecisionMockHandler(),
   getClearDecisionMockHandler(),
   getListDecisionsMockHandler(),

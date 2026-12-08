@@ -73,6 +73,7 @@ import { assignedTo, toAnnouncement, toProjectRef } from "./scenario-handlers.ts
 import { annotateStubTaskId, rt18 } from "./scenario-review.ts";
 import { type SentTask, sentTasks } from "./sent-tasks.ts";
 import { participantScopes, withParticipantSlides } from "./study-participant.ts";
+import { lastChangeOf } from "./task-activity-handlers.ts";
 import { outlineOverlapOf } from "./task-outline-overlap.ts";
 import { fakeView } from "./view.ts";
 
@@ -337,6 +338,7 @@ export const toReviewTaskDetail = (task: ScenarioReviewTask): ReviewTaskDetail =
     display: taskDisplayFor(task.code),
     created_by_user_id: people[project.owner].id,
     created_at: `${task.sentOn}T09:00:00+02:00`,
+    last_changed_at: lastChangeOf(task),
     slide_count: task.slides,
     reviewer_count: task.reviewers.length,
     slides: own.map((slide) => ({

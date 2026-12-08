@@ -83,6 +83,7 @@ from parfocal_api.tables import (
     study_template_versions,
     study_templates,
 )
+from parfocal_api.task_last_change import last_changes, list_counts
 from parfocal_api.task_notices import tell_assigned, tell_due_changed
 from parfocal_api.taxonomy import ProjectClass, classes_of
 from parfocal_api.worklist_events import announce_worklist, task_people
@@ -212,6 +213,7 @@ class TaskDraft(BaseModel):
 
 class TaskChange(BaseModel):
     name: TaskName | None = None
+    description: TaskDescription | None = None
     scope: Scope | None = None
     extra_scopes: ExtraScopes | None = None
     blinded: bool | None = None
@@ -268,6 +270,7 @@ class ReviewTask(BaseModel):
     counts_as_changes: list[CountsAsChange]
     created_by_user_id: uuid.UUID | None
     created_at: datetime
+    last_changed_at: datetime
     withdrawn_at: datetime | None = None
     withdrawn_by_user_id: uuid.UUID | None = None
     slide_count: int
@@ -447,6 +450,7 @@ def task_of(row: Any, slide_count: int, reviewer_count: int) -> ReviewTask:
         counts_as_changes=[CountsAsChange.model_validate(item) for item in row.counts_as_changes],
         created_by_user_id=row.created_by_user_id,
         created_at=row.created_at,
+        last_changed_at=row.updated_at,
         withdrawn_at=row.withdrawn_at,
         withdrawn_by_user_id=row.withdrawn_by_user_id,
         slide_count=slide_count,
@@ -459,8 +463,11 @@ async def detail_of(
 ) -> ReviewTaskDetail:
     task_slides = await task_slides_of(connection, principal, row, whole)
     people = {user for slide in task_slides for user in slide.reviewer_ids}
+    changed = (await last_changes(connection, [row.id])).get(row.id, row.updated_at)
     return ReviewTaskDetail(
-        **task_of(row, len(task_slides), len(people)).model_dump(),
+        **task_of(row, len(task_slides), len(people))
+        .model_copy(update={"last_changed_at": max(changed, row.updated_at)})
+        .model_dump(),
         slides=task_slides,
         drawn=await drawn_only(connection, row.id),
     )
@@ -1004,39 +1011,14 @@ async def list_review_tasks(
         statement = statement.where(review_tasks.c.id.in_(mine))
     rows = (await connection.execute(statement.order_by(review_tasks.c.number))).all()
     task_ids = [row.id for row in rows]
-    slide_counts = dict(
-        (
-            await connection.execute(
-                select(review_task_slides.c.task_id, func.count())
-                .where(review_task_slides.c.task_id.in_(task_ids))
-                .group_by(review_task_slides.c.task_id)
-            )
+    counts = await list_counts(connection, task_ids)
+    changed = await last_changes(connection, task_ids)
+    return [
+        task_of(row, *counts.get(row.id, (0, 0))).model_copy(
+            update={"last_changed_at": max(changed.get(row.id, row.updated_at), row.updated_at)}
         )
-        .tuples()
-        .all()
-    )
-    people_counts = dict(
-        (
-            await connection.execute(
-                select(
-                    review_assignments.c.task_id,
-                    func.count(func.distinct(review_assignments.c.user_id)),
-                )
-                .where(
-                    review_assignments.c.task_id.in_(task_ids),
-                    review_assignments.c.released_at.is_(None),
-                )
-                .group_by(review_assignments.c.task_id)
-            )
-        )
-        .tuples()
-        .all()
-    )
-    counts = {
-        task_id: (slide_counts.get(task_id, 0), people_counts.get(task_id, 0))
-        for task_id in task_ids
-    }
-    return [task_of(row, *counts.get(row.id, (0, 0))) for row in rows]
+        for row in rows
+    ]
 
 
 @router.get("/{task_id}", operation_id="getReviewTask", **require(Permission.SEE_SLIDES))
@@ -1065,10 +1047,12 @@ async def change_review_task(
     if project.archived_at is not None:
         raise ProjectArchivedError
     values: dict[str, Any] = {}
-    for field in ("name", "blinded", "ai_hidden_first_read", "start_mode", "due_on"):
+    for field in ("name", "description", "blinded", "ai_hidden_first_read", "start_mode", "due_on"):
         if field in change.model_fields_set:
             value = getattr(change, field)
-            if value is None and field != "due_on":
+            if field == "description":
+                value = (value or "").strip() or None
+            elif value is None and field != "due_on":
                 raise BadRequestError(f"{field} cannot be empty")
             values[field] = value
     switching = values.get("ai_hidden_first_read", row.ai_hidden_first_read)
