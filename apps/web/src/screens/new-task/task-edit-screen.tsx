@@ -219,16 +219,13 @@ function TaskEditFlow({
       for (const id of removed) {
         await removeSlide.mutateAsync({ taskId: task.id, slideId: id });
       }
-      const details: TaskChange =
-        trimmed !== task.name ||
-        due !== (task.due_on ?? "") ||
-        description.trim() !== (task.description ?? "")
-          ? {
-              name: trimmed,
-              due_on: due === "" ? null : due,
-              description: description.trim() === "" ? null : description.trim(),
-            }
-          : {};
+      const details: TaskChange = {
+        ...(trimmed !== task.name ? { name: trimmed } : {}),
+        ...(due !== (task.due_on ?? "") ? { due_on: due === "" ? null : due } : {}),
+        ...(description.trim() !== (task.description ?? "")
+          ? { description: description.trim() === "" ? null : description.trim() }
+          : {}),
+      };
       const ruleChanges: TaskChange = typeChanged
         ? {}
         : {

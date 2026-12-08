@@ -144,3 +144,16 @@ def test_a_workspace_admin_may_delete_and_a_reviewer_may_not(api: ApiAs, databas
     assert by_admin.status_code == 204, by_admin.text
     kept = owner(database, f"SELECT count(*) FROM review_tasks WHERE id = '{task['id']}'")
     assert kept[0][0] == 1
+
+
+def test_saving_an_unchanged_field_is_not_recorded_as_an_edit(api: ApiAs, database: str) -> None:
+    s = study(database)
+    task = made(api, s)
+    url = f"/api/review-tasks/{task['id']}"
+    dated = as_owner(api, s).patch(url, json={"due_on": "2026-12-20"})
+    assert dated.status_code == 200, dated.text
+    again = as_owner(api, s).patch(url, json={"name": "Only the name", "due_on": "2026-12-20"})
+    assert again.status_code == 200, again.text
+    assert again.json()["due_on"] == "2026-12-20"
+    entries = audited(database, task["id"], "task.changed")
+    assert entries[-1]["fields"] == ["name"]

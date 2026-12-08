@@ -1056,6 +1056,7 @@ async def change_review_task(
         await switch_kind(connection, principal, row, change)
         row = await task_row(connection, task_id)
     values: dict[str, Any] = {}
+    unchanged: set[str] = set()
     for field in ("name", "description", "blinded", "ai_hidden_first_read", "start_mode", "due_on"):
         if field in change.model_fields_set:
             value = getattr(change, field)
@@ -1063,6 +1064,9 @@ async def change_review_task(
                 value = (value or "").strip() or None
             elif value is None and field != "due_on":
                 raise BadRequestError(f"{field} cannot be empty")
+            if value == getattr(row, field):
+                unchanged.add(field)
+                continue
             values[field] = value
     switching = values.get("ai_hidden_first_read", row.ai_hidden_first_read)
     if switching != row.ai_hidden_first_read and await task_started(connection, task_id):
@@ -1164,7 +1168,7 @@ async def change_review_task(
         AuditAction.TASK_CHANGED,
         row.tenant_id,
         task_id,
-        {"fields": sorted(change.model_fields_set)},
+        {"fields": sorted(change.model_fields_set - unchanged)},
     )
     if display_change is not None:
         await audit(

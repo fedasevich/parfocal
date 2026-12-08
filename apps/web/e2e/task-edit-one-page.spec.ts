@@ -98,3 +98,16 @@ test("leaving with unsaved changes asks first", async ({ page }) => {
   await expect.poll(() => asked.length).toBe(1);
   await expect(page).toHaveURL(/\/edit$/);
 });
+
+test("renaming a task records only the name in the Details drawer activity", async ({ page }) => {
+  await page.goto(`/tasks/${rt15}/edit`);
+  const edit = page.getByTestId("task-edit");
+  await edit.getByRole("textbox", { name: "Task name" }).fill("Renamed alone");
+  await page.getByTestId("task-edit-save").click();
+  await expect(page).toHaveURL(/tab=tasks/);
+  await page.getByTestId("task-row").filter({ hasText: "RT-15" }).getByTestId("task-title").click();
+  const lines = page.getByTestId("task-details").getByTestId("details-line");
+  await expect(lines.filter({ hasText: "changed the name" })).toHaveCount(1);
+  await expect(lines.filter({ hasText: "due" })).toHaveCount(0);
+  await expect(lines.filter({ hasText: "description" })).toHaveCount(0);
+});
