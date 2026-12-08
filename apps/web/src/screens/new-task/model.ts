@@ -249,6 +249,7 @@ export type Draft = {
   resultSetId: string;
   name: string;
   nameSet: boolean;
+  description: string;
   reviewers: string[];
   invites: string[];
   split: SplitKey;
@@ -387,6 +388,7 @@ export function initialDraft(data: TaskData): Draft {
     resultSetId: data.defaults.resultSetId,
     name: data.names[data.defaults.resultSetId] ?? "",
     nameSet: false,
+    description: "",
     reviewers: [...data.defaults.reviewerIds],
     invites: [],
     split: "all",

@@ -41,6 +41,7 @@ import { useRememberResume } from "../home/remember-resume.ts";
 import { usePeople } from "../people.ts";
 import { okData } from "../placeholder.tsx";
 import { SavePresetModal } from "../viewer/save-preset-modal.tsx";
+import { AboutTask } from "./about-task.tsx";
 import { type ReviewConfidence, reviewConfidence } from "./ai-wording.ts";
 import { useAnswerKeys } from "./answer-keys.ts";
 import { CellCountChip, useCellCount } from "./cell-count-chip.tsx";
@@ -1112,7 +1113,18 @@ function GuidedBody({
           value={tabNow}
           onValueChange={(next) => onTabChange(next as GuidedTab)}
           tabs={[
-            { value: "review", label: "Review", body: reviewBody },
+            {
+              value: "review",
+              label: "Review",
+              body: session.task?.description ? (
+                <div className="flex min-h-full flex-col gap-4">
+                  <AboutTask taskId={session.task.id} description={session.task.description} />
+                  <div className="flex min-h-0 flex-1 flex-col">{reviewBody}</div>
+                </div>
+              ) : (
+                reviewBody
+              ),
+            },
             {
               value: "comments",
               label: "Comments",

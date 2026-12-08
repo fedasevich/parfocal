@@ -24,6 +24,7 @@ type StageInspectorProps = {
   panning: boolean;
   counts: StageTabCounts;
   comments: ReactNode;
+  about?: ReactNode;
   onSlot: (section: InspectorSection, node: HTMLElement | null) => void;
 };
 
@@ -34,6 +35,7 @@ export type StageInspectorLink = {
   readonly onTab: (tab: ViewerTab) => void;
   readonly counts?: StageTabCounts;
   readonly comments: ReactNode;
+  readonly about?: ReactNode;
   readonly focus?: ThreadFocusRequest | null;
   readonly extras?: (session: StageSession) => ReactNode;
 };
@@ -66,6 +68,7 @@ export function StageInspector({
   panning,
   counts,
   comments,
+  about,
   onSlot,
 }: StageInspectorProps) {
   const { t } = useLingui();
@@ -91,7 +94,12 @@ export function StageInspector({
     value: "objects",
     label: labels.objects,
     ...(counts.objects && !guided ? { count: counts.objects } : {}),
-    body: <div ref={objectsRef} data-testid="inspector-objects" className={slotClass} />,
+    body: (
+      <>
+        {guided && about ? <div className="mb-3">{about}</div> : null}
+        <div ref={objectsRef} data-testid="inspector-objects" className={slotClass} />
+      </>
+    ),
     foot: <div ref={footRef} data-foot-slot="" data-testid="inspector-objects-foot" />,
   };
   const displayTab = {

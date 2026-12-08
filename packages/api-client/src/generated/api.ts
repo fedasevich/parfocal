@@ -3407,6 +3407,7 @@ export interface MyTask {
   id: string;
   code: string;
   name: string;
+  description?: string | null;
   project: ProjectRef;
   scope: TaskScope;
   due_on: string | null;
@@ -6409,6 +6410,7 @@ export interface ReviewTask {
   number: number;
   code: string;
   name: string;
+  description?: string | null;
   kind: TaskKind;
   classes: ProjectClass[] | null;
   split: TaskSplit;
@@ -6468,6 +6470,7 @@ export interface ReviewTaskDetail {
   number: number;
   code: string;
   name: string;
+  description?: string | null;
   kind: TaskKind;
   classes: ProjectClass[] | null;
   split: TaskSplit;
@@ -7611,6 +7614,11 @@ export interface TaskDeletion {
   slides: number;
 }
 
+/**
+ * @maxLength 2000
+ */
+export type TaskDescription = string;
+
 export type TaskPresetSettings = { [key: string]: SettingValue };
 
 export interface TaskPreset {
@@ -7628,6 +7636,7 @@ export interface TaskDisplay {
 
 export interface TaskDraft {
   name: TaskName;
+  description?: TaskDescription | null;
   kind?: TaskKind;
   /** @maxItems 500 */
   slide_ids?: string[];

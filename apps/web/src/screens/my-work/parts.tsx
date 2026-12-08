@@ -141,6 +141,7 @@ type PreviewProps = {
   subtitle?: string | undefined;
   progress?: SlideProgress | undefined;
   facts: ComponentProps<typeof FactList>["rows"];
+  about?: string | undefined;
   main: { label: string; run: () => void };
   full?: (() => void) | undefined;
   onClose: () => void;
@@ -152,6 +153,7 @@ export function PreviewPanel({
   subtitle,
   progress,
   facts,
+  about,
   main,
   full,
   onClose,
@@ -187,6 +189,14 @@ export function PreviewPanel({
       </div>
       {progress ? <ProgressSummary progress={progress} /> : null}
       <FactList tight rows={facts} className="grid-cols-[124px_minmax(0,1fr)] gap-x-3 gap-y-2" />
+      {about ? (
+        <div className="grid gap-1.5">
+          <SectionLabel>
+            <Trans>Description</Trans>
+          </SectionLabel>
+          <p className="m-0 text-body-sm leading-[1.45] whitespace-pre-line text-fg-dim">{about}</p>
+        </div>
+      ) : null}
       <div className="grid gap-2">
         <Button variant="primary" block data-tour="preview-main" onClick={main.run}>
           {main.label} <Keycap keys="↵" />

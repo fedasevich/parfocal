@@ -99,13 +99,24 @@ type RowProps = {
   colour: string;
   title: string;
   sub: string;
+  description?: string | undefined;
   progress: { value: number; label: string };
   tags: React.ReactNode;
   action: { label: string; primary: boolean; run: () => void };
   onSelect: () => void;
 };
 
-function TaskRow({ selected, colour, title, sub, progress, tags, action, onSelect }: RowProps) {
+function TaskRow({
+  selected,
+  colour,
+  title,
+  sub,
+  description,
+  progress,
+  tags,
+  action,
+  onSelect,
+}: RowProps) {
   return (
     <li
       className={`m-0 grid list-none grid-cols-[6px_1fr_auto_auto] items-center gap-3.5 rounded-xl border px-3.5 py-(--density-list-row-y) ${selected ? "border-accent bg-accent-soft" : "border-line bg-chrome hover:border-line-strong"}`}
@@ -123,6 +134,14 @@ function TaskRow({ selected, colour, title, sub, progress, tags, action, onSelec
         <div className="min-w-0">
           <b className="text-body font-semibold text-fg">{title}</b>
           <small className="mt-0.5 mb-1.5 block text-caption text-fg-faint">{sub}</small>
+          {description ? (
+            <p
+              data-phi=""
+              className="m-0 mb-1.5 line-clamp-2 text-body-sm whitespace-pre-line text-fg-dim"
+            >
+              {description}
+            </p>
+          ) : null}
           <ProgressBar
             className="max-w-85"
             value={progress.value}
@@ -254,6 +273,7 @@ function TaskPreview({
           value: <ThreadsValue anchors={threads.map((thread) => thread.anchor)} />,
         },
       ]}
+      about={task.description ?? undefined}
       main={{
         label: task.slides_submitted > 0 ? t`Continue in guided review` : t`Start in guided review`,
         run: guided,
@@ -376,6 +396,7 @@ export function ToReviewTab({
                   colour={colourOf(task.project.id)}
                   title={row.title}
                   sub={row.sub}
+                  description={row.description}
                   progress={row.progress}
                   tags={row.tags.map((tag) => (
                     <StatusTag key={tag.label} tone={tag.tone}>

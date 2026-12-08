@@ -19,6 +19,7 @@ import { useRememberResume } from "../screens/home/remember-resume.ts";
 import { usePeople } from "../screens/people.ts";
 import { okData } from "../screens/placeholder.tsx";
 import { useRefusals } from "../screens/refusals.ts";
+import { AboutTask } from "../screens/review/about-task.tsx";
 import { useInspectorLayout } from "../screens/review/inspector-layout.ts";
 import { NextSlideCard } from "../screens/review/next-slide-card.tsx";
 import { useReviewSession } from "../screens/review/review-data.ts";
@@ -545,6 +546,10 @@ function GuardedViewer({
     tabs: panel.tabs,
     onTab,
     counts: tabCounts,
+    about:
+      taskDetail?.kind === "review" && taskDetail.description ? (
+        <AboutTask taskId={taskDetail.id} description={taskDetail.description} />
+      ) : null,
     focus: threadFocus?.slideId === slideId ? threadFocus.request : null,
     extras,
     comments: (

@@ -13,6 +13,7 @@ import {
   SelectValue,
 } from "@parfocal/ui/components/select";
 import { StatusTag } from "@parfocal/ui/components/tag";
+import { Textarea } from "@parfocal/ui/components/textarea";
 import { Zone } from "@parfocal/ui/components/zone";
 import { type ReactNode, useState } from "react";
 import { LazySavedTemplatePdf } from "../evaluation/pdf-overlay-lazy.tsx";
@@ -313,6 +314,26 @@ export function SlidesStep({ draft, data, update, errors, onTemplate, openModal 
             error={errors.get("name")}
             help={t`Reviewers see this name in My work and in the email.`}
             count={t`${draft.name.length} of 80`}
+          />
+        </div>
+      </Zone>
+      <Zone title={t`Description`}>
+        <div className="grid gap-1.5">
+          <Textarea
+            id={fieldId("description")}
+            aria-label={t`Description`}
+            value={draft.description}
+            maxLength={2000}
+            rows={4}
+            placeholder={t`What the reviewer should know and look for. Optional.`}
+            onChange={(event) => {
+              const description = event.target.value;
+              update((current) => ({ ...current, description }));
+            }}
+          />
+          <FieldNote
+            help={t`Reviewers read this on their task card and at the top of the review.`}
+            count={t`${draft.description.length} of 2000`}
           />
         </div>
       </Zone>
