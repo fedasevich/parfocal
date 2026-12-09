@@ -338,6 +338,7 @@ class Workspace:
     scheduled_leaver: uuid.UUID = field(default_factory=uuid.uuid4)
     declined_offer: uuid.UUID = field(default_factory=uuid.uuid4)
     painted_map: uuid.UUID = field(default_factory=uuid.uuid4)
+    doomed_painted_map: uuid.UUID = field(default_factory=uuid.uuid4)
     doomed_task: uuid.UUID = field(default_factory=uuid.uuid4)
     remove_reviewer_task: uuid.UUID = field(default_factory=uuid.uuid4)
     add_slides_task: uuid.UUID = field(default_factory=uuid.uuid4)
@@ -379,6 +380,7 @@ NEEDS_A_TASK = frozenset(
         "createAnnotations",
         "createPaintedMap",
         "savePaintedMap",
+        "deletePaintedMap",
         "changeAnnotation",
         "setLayerGroups",
         "deleteAnnotation",
@@ -993,6 +995,7 @@ GUARDED_CALLS: dict[str, Callable[[Workspace], Call]] = {
     "savePaintedMap": lambda w: Call(
         "PUT", f"{w.painted_maps}/{w.painted_map}", {"version": 1, "content": EMPTY_PAINTED_MAP}
     ),
+    "deletePaintedMap": lambda w: Call("DELETE", f"{w.painted_maps}/{w.doomed_painted_map}"),
     "listSlideResultSets": lambda w: Call("GET", f"/api/slides/{w.slide}/result-sets"),
     "listSlideAreas": lambda w: Call("GET", f"/api/slides/{w.slide}/areas"),
     "listProjectResultSets": lambda w: Call("GET", f"/api/projects/{w.project}/result-sets"),
@@ -2874,6 +2877,19 @@ async def seed(database: str, lead: Seat = RESEARCHER, presets_for: Seat = RESEA
                     painted_cells=0,
                 )
             )
+            doomed_painted_map = uuid.uuid5(tenant_id, "doomed-painted-map")
+            await connection.execute(
+                insert(painted_maps).values(
+                    id=doomed_painted_map,
+                    tenant_id=tenant_id,
+                    project_id=case.project_id,
+                    slide_id=case.loose_slide_id,
+                    name="Matrix doomed map",
+                    cell=256,
+                    tile_cells=16,
+                    painted_cells=0,
+                )
+            )
             async with httpx2.AsyncClient(timeout=30) as http:
                 store = ObjectStore(TEST_STORAGE, http)
                 await write_cells(ObjectResultStore(store), matrix_cells)
@@ -3008,6 +3024,7 @@ async def seed(database: str, lead: Seat = RESEARCHER, presets_for: Seat = RESEA
             *uploads_made,
             display_preset=kept_preset,
             painted_map=painted_map,
+            doomed_painted_map=doomed_painted_map,
             accepted_offer=accepted_offer,
             declined_offer=declined_offer,
             doomed_preset=doomed_preset,
