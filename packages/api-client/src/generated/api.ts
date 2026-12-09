@@ -6905,6 +6905,16 @@ export interface SharedLayer {
   objects: LayerObject[];
 }
 
+export interface SharedLayerGroups {
+  /** @maxItems 500 */
+  groups?: LayerGroup[];
+  /** @maxItems 20000 */
+  members?: LayerMember[];
+  /** @maxItems 20000 */
+  items?: LayerItem[];
+  version?: string | null;
+}
+
 export interface SharedReport {
   project_name: string;
   task_name: string;
@@ -30564,7 +30574,7 @@ export const useSetLayerGroups = <TError = Problem, TContext = unknown>(
 };
 
 export type getSharedLayerGroupsResponse200 = {
-  data: LayerGroups;
+  data: SharedLayerGroups;
   status: 200;
 };
 
@@ -30771,7 +30781,7 @@ export function useGetSharedLayerGroups<
 }
 
 export type setSharedLayerGroupsResponse200 = {
-  data: LayerGroups;
+  data: SharedLayerGroups;
   status: 200;
 };
 
@@ -30861,7 +30871,7 @@ export const getSetSharedLayerGroupsUrl = (
 export const setSharedLayerGroups = async (
   taskId: string,
   slideId: string,
-  layerGroups: LayerGroups,
+  sharedLayerGroups: SharedLayerGroups,
   params?: SetSharedLayerGroupsParams,
   options?: Parameters<typeof apiFetch>[1],
 ): Promise<setSharedLayerGroupsResponse> => {
@@ -30890,7 +30900,7 @@ export const setSharedLayerGroups = async (
       ...options,
       method: "PUT",
       headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
-      body: JSON.stringify(layerGroups),
+      body: JSON.stringify(sharedLayerGroups),
     },
   );
 };
@@ -30936,12 +30946,12 @@ export const getSetSharedLayerGroupsMutationOptions = <
 export type SetSharedLayerGroupsMutationResult = NonNullable<
   Awaited<ReturnType<typeof setSharedLayerGroups>>
 >;
-export type SetSharedLayerGroupsMutationBody = LayerGroups;
+export type SetSharedLayerGroupsMutationBody = SharedLayerGroups;
 export type SetSharedLayerGroupsMutationError = Problem;
 export type SetSharedLayerGroupsMutationVariables = {
   taskId: string;
   slideId: string;
-  data: LayerGroups;
+  data: SharedLayerGroups;
   params?: SetSharedLayerGroupsParams;
 };
 

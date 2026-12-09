@@ -15,6 +15,7 @@ import type {
   SharedAiObject,
   SharedAiObjects,
   SharedLayer,
+  SharedLayerGroups,
 } from "../generated/api.ts";
 import { fakeRefusal } from "./refusal-scene.ts";
 import { type FakeRunCell, fakeRunCells } from "./run-stream-handlers.ts";
@@ -185,6 +186,15 @@ const signedOff = () => problem(409, "slide-signed-off", "This slide is signed o
 const refusedWrite = () => {
   const refused = fakeRefusal();
   return refused === null ? null : problem(refused.status, refused.code, refused.title);
+};
+
+const sharedGroupsOf = (store: Store, params: Params): SharedLayerGroups => {
+  const groups = store.groups[keyOf(params.taskId, params.slideId)] ?? {
+    groups: [],
+    members: [],
+    items: [],
+  };
+  return { ...groups, version: JSON.stringify(groups) };
 };
 
 const layerOf = (store: Store, key: string) => store.layers[key] ?? [];
@@ -414,23 +424,25 @@ const layerHandlers = (): RequestHandler[] => [
     });
   }),
   http.get<Params>(`${base}/shared-layer/groups`, ({ params }) =>
-    HttpResponse.json(
-      readStore().groups[keyOf(params.taskId, params.slideId)] ?? {
-        groups: [],
-        members: [],
-        items: [],
-      },
-    ),
+    HttpResponse.json(sharedGroupsOf(readStore(), params)),
   ),
   http.put<Params>(`${base}/shared-layer/groups`, async ({ params, request }) => {
     if (isSignedOff(params)) return signedOff();
-    const body = (await request.json()) as LayerGroups;
+    const body = (await request.json()) as SharedLayerGroups;
     const store = readStore();
+    if (body.version != null && body.version !== sharedGroupsOf(store, params).version) {
+      return problem(
+        409,
+        "layer-groups-changed",
+        "The groups changed since you loaded them. Reload to see the latest",
+      );
+    }
+    const { version: _sent, ...groups } = body;
     writeStore({
       ...store,
-      groups: { ...store.groups, [keyOf(params.taskId, params.slideId)]: body },
+      groups: { ...store.groups, [keyOf(params.taskId, params.slideId)]: groups },
     });
-    return HttpResponse.json(body);
+    return HttpResponse.json(sharedGroupsOf(readStore(), params));
   }),
   http.get<Params>(`${base}/shared-layer`, ({ params }) => {
     if (params.taskId !== annotateStubTaskId) return undefined;

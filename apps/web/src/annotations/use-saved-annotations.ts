@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import {
   type AnnotationDraft,
   getGetReviewedLayerQueryKey,
@@ -18,6 +19,7 @@ import {
 } from "react";
 import { useRoomEvents } from "../presence/use-room-presence.ts";
 import { okData } from "../screens/placeholder.tsx";
+import { showUndoToast } from "../shell/undo-toasts.tsx";
 import { readSharedLayer } from "./annotate-task-api.ts";
 import { adoptTheirs } from "./conflicts.ts";
 import { deleteMarker, dropMarker } from "./count-markers.ts";
@@ -59,6 +61,7 @@ import {
 import {
   layerGroupsOf,
   readLayerGroups,
+  versionOfGroups,
   withSavedGroups,
   writeLayerGroups,
 } from "./saved-groups.ts";
@@ -190,7 +193,9 @@ export function useSavedAnnotations(
     setTargetState(id);
     setSkipped(null);
   }, []);
+  const { t } = useLingui();
   const savedGroups = useRef<string | null>(null);
+  const groupsVersion = useRef<string | null>(null);
   const [history, setHistoryState] = useState(createHistory);
   const current = useRef(document);
   const log = useRef(history);
@@ -386,6 +391,7 @@ export function useSavedAnnotations(
         void readLayerGroups(slideId, sharedTaskId).then(
           (response) => {
             if (response.status !== 200) return finish(next, null);
+            groupsVersion.current = versionOfGroups(response.data);
             const grouped = withSavedGroups(next, response.data, remotes.current);
             finish(grouped, JSON.stringify(layerGroupsOf(grouped, remotes.current)));
           },
@@ -409,23 +415,41 @@ export function useSavedAnnotations(
     let stale = false;
     let timer: number | undefined;
     const push = () => {
-      void writeLayerGroups(slideId, sharedTaskId, body).then(
+      void writeLayerGroups(slideId, sharedTaskId, body, groupsVersion.current).then(
         (response) => {
           if (stale) return;
-          if (response.status < 500) savedGroups.current = text;
-          else timer = window.setTimeout(push, groupRetryMs);
+          if (response.status === 409) {
+            reloadGroups();
+            return;
+          }
+          if (response.status < 500) {
+            savedGroups.current = text;
+            if (response.status === 200) groupsVersion.current = versionOfGroups(response.data);
+          } else timer = window.setTimeout(push, groupRetryMs);
         },
         () => {
           if (!stale) timer = window.setTimeout(push, groupRetryMs);
         },
       );
     };
+    const reloadGroups = () => {
+      void readLayerGroups(slideId, sharedTaskId).then((fresh) => {
+        if (stale || fresh.status !== 200) return;
+        groupsVersion.current = versionOfGroups(fresh.data);
+        const grouped = withSavedGroups(current.current, fresh.data, remotes.current);
+        savedGroups.current = JSON.stringify(layerGroupsOf(grouped, remotes.current));
+        setDocument(grouped);
+        showUndoToast({
+          message: t`Someone else changed the groups, so they were reloaded. Your last group edit was not saved.`,
+        });
+      });
+    };
     timer = window.setTimeout(push, groupSaveDelayMs);
     return () => {
       stale = true;
       window.clearTimeout(timer);
     };
-  }, [document, enabled, loaded, sharedTaskId, slideId, status.waiting]);
+  }, [document, enabled, loaded, setDocument, sharedTaskId, slideId, status.waiting, t]);
 
   const recordEdit = useCallback(
     (before: AnnotationDocument, after: AnnotationDocument, label: string) => {

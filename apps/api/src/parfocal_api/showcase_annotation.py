@@ -30,7 +30,12 @@ from parfocal_api.annotate_sign_off import (
 from parfocal_api.annotations import AnnotationDraft, AnnotationEdit, Geometry
 from parfocal_api.check_options import CheckPreset
 from parfocal_api.evaluation import class_names
-from parfocal_api.layer_groups import LayerGroup, LayerGroups, LayerMember, set_shared_layer_groups
+from parfocal_api.layer_groups import (
+    LayerGroup,
+    LayerMember,
+    SharedLayerGroups,
+    set_shared_layer_groups,
+)
 from parfocal_api.principals import MemberPrincipal
 from parfocal_api.realtime import NoRealtime
 from parfocal_api.review_tasks import SlideSet, TaskDraft, create_review_task
@@ -272,7 +277,7 @@ async def work_ai_cells(layer: Layer, classes: Sequence[uuid.UUID], drawn: Drawn
 
 
 async def save_groups(layer: Layer, drawn: Drawn) -> None:
-    body = LayerGroups(
+    body = SharedLayerGroups(
         groups=[
             LayerGroup(id=1, name=OUTLINES_GROUP, color=[230, 120, 40]),
             LayerGroup(id=2, name=CELLS_GROUP, color=[60, 140, 220]),

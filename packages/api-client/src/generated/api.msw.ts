@@ -201,6 +201,7 @@ import type {
   SetRegions,
   SharedAiObjects,
   SharedLayer,
+  SharedLayerGroups,
   SharedReport,
   SignedPart,
   SignInLanding,
@@ -4487,8 +4488,8 @@ export const getSetLayerGroupsResponseMock = (
 });
 
 export const getGetSharedLayerGroupsResponseMock = (
-  overrideResponse: Partial<Extract<LayerGroups, object>> = {},
-): LayerGroups => ({
+  overrideResponse: Partial<Extract<SharedLayerGroups, object>> = {},
+): SharedLayerGroups => ({
   groups: Array.from({ length: faker.number.int({ min: 1, max: 500 }) }, (_, i) => i + 1).map(
     () => ({
       id: faker.number.int({ min: 1 }),
@@ -4517,12 +4518,13 @@ export const getGetSharedLayerGroupsResponseMock = (
       rank: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
     }),
   ),
+  version: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 64 } }), null]),
   ...overrideResponse,
 });
 
 export const getSetSharedLayerGroupsResponseMock = (
-  overrideResponse: Partial<Extract<LayerGroups, object>> = {},
-): LayerGroups => ({
+  overrideResponse: Partial<Extract<SharedLayerGroups, object>> = {},
+): SharedLayerGroups => ({
   groups: Array.from({ length: faker.number.int({ min: 1, max: 500 }) }, (_, i) => i + 1).map(
     () => ({
       id: faker.number.int({ min: 1 }),
@@ -4551,6 +4553,7 @@ export const getSetSharedLayerGroupsResponseMock = (
       rank: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
     }),
   ),
+  version: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 64 } }), null]),
   ...overrideResponse,
 });
 
@@ -22383,8 +22386,10 @@ export const getSetLayerGroupsMockHandler = (
 
 export const getGetSharedLayerGroupsMockHandler = (
   overrideResponse?:
-    | LayerGroups
-    | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<LayerGroups> | LayerGroups),
+    | SharedLayerGroups
+    | ((
+        info: Parameters<Parameters<typeof http.get>[1]>[0],
+      ) => Promise<SharedLayerGroups> | SharedLayerGroups),
   options?: RequestHandlerOptions,
 ) => {
   return http.get(
@@ -22405,8 +22410,10 @@ export const getGetSharedLayerGroupsMockHandler = (
 
 export const getSetSharedLayerGroupsMockHandler = (
   overrideResponse?:
-    | LayerGroups
-    | ((info: Parameters<Parameters<typeof http.put>[1]>[0]) => Promise<LayerGroups> | LayerGroups),
+    | SharedLayerGroups
+    | ((
+        info: Parameters<Parameters<typeof http.put>[1]>[0],
+      ) => Promise<SharedLayerGroups> | SharedLayerGroups),
   options?: RequestHandlerOptions,
 ) => {
   return http.put(

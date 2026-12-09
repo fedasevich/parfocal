@@ -17429,6 +17429,10 @@ msgstr "Someone"
 msgid "Someone changed this first. Reload to see the latest version, then try again."
 msgstr "Someone changed this first. Reload to see the latest version, then try again."
 
+#: src/annotations/use-saved-annotations.ts
+msgid "Someone else changed the groups, so they were reloaded. Your last group edit was not saved."
+msgstr "Someone else changed the groups, so they were reloaded. Your last group edit was not saved."
+
 #: src/screens/settings/settings-screen.tsx
 #: src/shell/palette-labels.tsx
 msgid "Someone mentions me"

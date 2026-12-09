@@ -1,3 +1,5 @@
+import hashlib
+import json
 import uuid
 from collections.abc import Sequence
 from typing import Annotated, Any
@@ -9,10 +11,13 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.annotate_layer import editable_layer, readable_layer
 from parfocal_api.annotations import drawable_slide, slide_row
+from parfocal_api.blind_first import hidden_from as blind_hidden
+from parfocal_api.blind_first import viewer_of
 from parfocal_api.blinding import sees_reviewer
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import Principal
+from parfocal_api.problems import ConflictError
 from parfocal_api.tables import annotations, review_task_slides, slides
 
 MAX_GROUPS = 500
@@ -162,6 +167,20 @@ async def set_layer_groups(
     )
 
 
+class SharedLayerGroups(LayerGroups):
+    version: Annotated[str | None, Field(max_length=64)] = None
+
+
+class StaleLayerGroupsError(ConflictError):
+    code = "layer-groups-changed"
+    title = "The groups changed since you loaded them. Reload to see the latest"
+
+
+def version_of(groups: LayerGroups) -> str:
+    text = json.dumps(groups.model_dump(mode="json"), sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(text.encode()).hexdigest()[:16]
+
+
 shared_router = APIRouter(
     prefix="/api/review-tasks/{task_id}/slides/{slide_id}/shared-layer/groups",
     tags=["review-tasks"],
@@ -172,18 +191,58 @@ def on_task_slide(task_id: uuid.UUID, slide_id: uuid.UUID) -> list[Any]:
     return [review_task_slides.c.task_id == task_id, review_task_slides.c.slide_id == slide_id]
 
 
+async def unseen_in_layer(
+    connection: AsyncConnection,
+    principal: Principal,
+    row: Any,
+    task_id: uuid.UUID,
+    slide_id: uuid.UUID,
+    entries: Sequence[LayerMember | LayerItem],
+) -> set[uuid.UUID]:
+    if not row.blind_first or not entries:
+        return set()
+    rows = await connection.execute(
+        select(annotations.c.id).where(
+            annotations.c.task_id == task_id,
+            annotations.c.slide_id == slide_id,
+            annotations.c.id.in_({entry.annotation_id for entry in entries}),
+            blind_hidden(viewer_of(principal)),
+        )
+    )
+    return {item.id for item in rows}
+
+
+def seen_groups(saved: LayerGroups, unseen: set[uuid.UUID]) -> LayerGroups:
+    return LayerGroups(
+        groups=saved.groups,
+        members=[member for member in saved.members if member.annotation_id not in unseen],
+        items=[item for item in saved.items if item.annotation_id not in unseen],
+    )
+
+
+async def stored_shared_groups(
+    connection: AsyncConnection, task_id: uuid.UUID, slide_id: uuid.UUID
+) -> LayerGroups:
+    stored = await connection.scalar(
+        select(review_task_slides.c.layer_groups).where(*on_task_slide(task_id, slide_id))
+    )
+    return LayerGroups.model_validate(stored or {})
+
+
 @shared_router.get("", operation_id="getSharedLayerGroups", **require(Permission.SEE_SLIDES))
 async def get_shared_layer_groups(
     task_id: uuid.UUID,
     slide_id: uuid.UUID,
     principal: CurrentPrincipal,
     connection: TenantConnection,
-) -> LayerGroups:
-    await readable_layer(connection, principal, task_id, slide_id)
-    stored = await connection.scalar(
-        select(review_task_slides.c.layer_groups).where(*on_task_slide(task_id, slide_id))
+) -> SharedLayerGroups:
+    row = await readable_layer(connection, principal, task_id, slide_id)
+    saved = await stored_shared_groups(connection, task_id, slide_id)
+    unseen = await unseen_in_layer(
+        connection, principal, row, task_id, slide_id, [*saved.members, *saved.items]
     )
-    return LayerGroups.model_validate(stored or {})
+    seen = seen_groups(saved, unseen)
+    return SharedLayerGroups(**seen.model_dump(), version=version_of(seen))
 
 
 @shared_router.put(
@@ -192,15 +251,41 @@ async def get_shared_layer_groups(
 async def set_shared_layer_groups(
     task_id: uuid.UUID,
     slide_id: uuid.UUID,
-    body: LayerGroups,
+    body: SharedLayerGroups,
     principal: CurrentPrincipal,
     connection: TenantConnection,
     reason: Annotated[str | None, Query(max_length=500)] = None,
-) -> LayerGroups:
-    await editable_layer(connection, principal, task_id, slide_id, reason)
+) -> SharedLayerGroups:
+    row = await editable_layer(connection, principal, task_id, slide_id, reason)
+    saved = await stored_shared_groups(connection, task_id, slide_id)
+    unseen = await unseen_in_layer(
+        connection,
+        principal,
+        row,
+        task_id,
+        slide_id,
+        [*saved.members, *body.members, *saved.items, *body.items],
+    )
+    if body.version is not None and body.version != version_of(seen_groups(saved, unseen)):
+        raise StaleLayerGroupsError
+    kept = {group.id for group in body.groups}
+    items = [
+        *(item for item in body.items if item.annotation_id not in unseen),
+        *(item for item in saved.items if item.annotation_id in unseen),
+    ]
+    members = [
+        *(member for member in body.members if member.annotation_id not in unseen),
+        *(
+            member
+            for member in saved.members
+            if member.annotation_id in unseen and member.group_id in kept
+        ),
+    ]
+    stored = LayerGroups(groups=body.groups, members=members, items=items)
     await connection.execute(
         update(review_task_slides)
         .where(*on_task_slide(task_id, slide_id))
-        .values(layer_groups=body.model_dump(mode="json"))
+        .values(layer_groups=stored.model_dump(mode="json"))
     )
-    return body
+    seen = seen_groups(stored, unseen)
+    return SharedLayerGroups(**seen.model_dump(), version=version_of(seen))

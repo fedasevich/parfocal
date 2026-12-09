@@ -20,8 +20,18 @@ const triple = (channels: readonly number[] | null | undefined): Group["color"] 
 export const readLayerGroups = (slideId: string, taskId: string | null) =>
   taskId === null ? getLayerGroups(slideId) : getSharedLayerGroups(taskId, slideId);
 
-export const writeLayerGroups = (slideId: string, taskId: string | null, body: LayerGroups) =>
-  taskId === null ? setLayerGroups(slideId, body) : setSharedLayerGroups(taskId, slideId, body);
+export const writeLayerGroups = (
+  slideId: string,
+  taskId: string | null,
+  body: LayerGroups,
+  version: string | null,
+) =>
+  taskId === null
+    ? setLayerGroups(slideId, body)
+    : setSharedLayerGroups(taskId, slideId, { ...body, version });
+
+export const versionOfGroups = (data: LayerGroups): string | null =>
+  "version" in data && typeof data.version === "string" ? data.version : null;
 
 export function layerGroupsOf(doc: AnnotationDocument, remotes: SavedRemotes): LayerGroups {
   const groups = [...doc.groups.values()]

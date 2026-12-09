@@ -225,3 +225,37 @@ def test_only_the_task_owner_can_switch_and_only_on_an_annotate_task(
     listed = api(o.people["owner"]).get(f"/api/projects/{o.project}/review-tasks").json()
     review = next(item for item in listed if item["kind"] == "review")
     assert switch(api, o, "owner", review["id"], True).status_code == 400
+
+
+def test_shared_groups_hide_an_unseen_object_and_refuse_a_stale_write(
+    api: ApiAs, database: str
+) -> None:
+    o = ordered(database, api)
+    task = two_slides(api, o, blind_first=True)
+    slide = on_slide(o, task, 0)
+    made = drawn(api, o, "first", slide)
+    path = f"{slide}/shared-layer/groups"
+    item = {"annotation_id": made["id"], "name": "Mine", "hidden": False, "locked": False}
+    body = {
+        "groups": [{"id": 1, "name": "Mine"}],
+        "members": [{"annotation_id": made["id"], "group_id": 1}],
+        "items": [{**item, "rank": None}],
+    }
+    saved = api(o.people["first"]).put(path, json=body)
+    assert saved.status_code == 200, saved.text
+    assert len(saved.json()["members"]) == 1
+    seen = api(o.people["second"]).get(path).json()
+    assert (seen["members"], seen["items"]) == ([], [])
+    assert len(api(o.people["first"]).get(path).json()["members"]) == 1
+    other = api(o.people["second"]).put(
+        path, json={"groups": [{"id": 1, "name": "Theirs"}], "members": []}
+    )
+    assert other.status_code == 200, other.text
+    mine = api(o.people["first"]).get(path).json()
+    assert len(mine["members"]) == 1
+    assert mine["groups"][0]["name"] == "Theirs"
+    stale = api(o.people["first"]).put(path, json={**body, "version": saved.json()["version"]})
+    assert stale.status_code == 409
+    assert stale.json()["code"] == "layer-groups-changed"
+    current = api(o.people["first"]).put(path, json={**body, "version": mine["version"]})
+    assert current.status_code == 200, current.text
