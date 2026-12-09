@@ -63,8 +63,60 @@ const runObjectOf = (cell: FakeRunCell): SharedAiObject => ({
   check: "unchecked",
 });
 
+let bigAiCount = 0;
+let bigCells: SharedAiObject[] = [];
+const bigOpenTail = 5;
+
+export function setFakeBigAiResult(count: number): void {
+  bigAiCount = count > aiCells.length ? Math.floor(count) : 0;
+  bigCells =
+    bigAiCount === 0
+      ? []
+      : Array.from({ length: bigAiCount }, (_, index) => {
+          const cell = aiCells[index];
+          if (cell !== undefined) return cell;
+          const column = index % 40;
+          const row = Math.floor(index / 40);
+          return {
+            ...(aiCells[0] as SharedAiObject),
+            object: `C${index + 1}`,
+            number: index + 1,
+            score: 0.5,
+            geometry: square(100 + column * 60, 100 + row * 60, 40),
+          };
+        });
+  bigLayer = [];
+}
+
+let bigLayer: LayerObject[] = [];
+
+function bigSeededLayer(key: string): LayerObject[] {
+  if (bigAiCount === 0 || !key.endsWith(`/${annotateTaskSlides.withResults}`)) return [];
+  if (bigLayer.length > 0) return bigLayer;
+  const now = stamp();
+  bigLayer = bigCells.slice(0, bigAiCount - bigOpenTail).map((cell) => ({
+    id: `seed-${cell.object}`,
+    slide_id: annotateTaskSlides.withResults,
+    kind: "cell",
+    number: cell.number,
+    code: cell.object,
+    origin: "ai-confirmed",
+    source: cell.object,
+    geometry: { ...cell.geometry },
+    class_id: null,
+    text: null,
+    version: 1,
+    created_by_user_id: viewerId(),
+    changed_by_user_id: viewerId(),
+    created_at: now,
+    updated_at: now,
+    deleted_at: null,
+  }));
+  return bigLayer;
+}
+
 function aiObjectsOf(taskId: string, slideId: string): SharedAiObject[] {
-  if (builtInSetOf(slideId) !== null) return aiCells;
+  if (builtInSetOf(slideId) !== null) return bigAiCount === 0 ? aiCells : bigCells;
   const setId = resultSetOf(taskId, slideId);
   if (setId === null) return [];
   return (fakeRunCells(setId) ?? []).map(runObjectOf);
@@ -120,8 +172,8 @@ const scopedScoreBelow = 0.9;
 
 export const annotateStoredOrder = (taskId: string, slideId: string): OrderedObject[] | null =>
   taskId === annotateStubTaskId && builtInSetOf(slideId) !== null
-    ? aiCells
-        .filter((cell) => (cell.score ?? 1) < scopedScoreBelow)
+    ? (bigAiCount === 0 ? aiCells : bigCells)
+        .filter((cell) => bigAiCount > 0 || (cell.score ?? 1) < scopedScoreBelow)
         .map(({ object, kind, number }) => ({ object, kind, number }))
     : null;
 
@@ -187,7 +239,7 @@ const refusedWrite = () => {
   return refused === null ? null : problem(refused.status, refused.code, refused.title);
 };
 
-const layerOf = (store: Store, key: string) => store.layers[key] ?? [];
+const layerOf = (store: Store, key: string) => store.layers[key] ?? bigSeededLayer(key);
 
 const live = (objects: readonly LayerObject[]) =>
   objects.filter((item) => item.deleted_at === null);
@@ -341,6 +393,12 @@ export const signedOffSlidesOf = (taskId: string): string[] =>
 const isSignedOff = (params: Params) =>
   readStore().signOffs[keyOf(params.taskId, params.slideId)] !== undefined;
 
+const lockedWrite = (params: Params, request: Request) => {
+  if (!isSignedOff(params)) return null;
+  const reason = new URL(request.url).searchParams.get("reason");
+  return reason !== null && reason.trim().length >= 10 ? null : signedOff();
+};
+
 function aiCopy(
   params: Params,
   objectId: string,
@@ -446,7 +504,8 @@ const layerHandlers = (): RequestHandler[] => [
     return HttpResponse.json(layer);
   }),
   http.post<Params>(`${base}/shared-layer/objects`, async ({ params, request }) => {
-    if (isSignedOff(params)) return signedOff();
+    const locked = lockedWrite(params, request);
+    if (locked !== null) return locked;
     const draft = (await request.json()) as AnnotationDraft;
     const store = readStore();
     const made = newObject(params.slideId, layerOf(store, keyOf(params.taskId, params.slideId)), {
@@ -463,7 +522,8 @@ const layerHandlers = (): RequestHandler[] => [
   http.patch<Params & { annotationId: string }>(
     `${base}/shared-layer/objects/:annotationId`,
     async ({ params, request }) => {
-      if (isSignedOff(params)) return signedOff();
+      const locked = lockedWrite(params, request);
+      if (locked !== null) return locked;
       const edit = (await request.json()) as AnnotationEdit;
       const found = layerOf(readStore(), keyOf(params.taskId, params.slideId)).find(
         (item) => item.id === params.annotationId,
@@ -486,8 +546,9 @@ const layerHandlers = (): RequestHandler[] => [
   ),
   http.delete<Params & { annotationId: string }>(
     `${base}/shared-layer/objects/:annotationId`,
-    ({ params }) => {
-      if (isSignedOff(params)) return signedOff();
+    ({ params, request }) => {
+      const locked = lockedWrite(params, request);
+      if (locked !== null) return locked;
       writeLayer(params, (objects) => objects.filter((item) => item.id !== params.annotationId));
       return new HttpResponse(null, { status: 204 });
     },
@@ -495,7 +556,8 @@ const layerHandlers = (): RequestHandler[] => [
   http.put<Params & { objectId: string }>(
     `${base}/shared-layer/ai/:objectId`,
     async ({ params, request }) => {
-      if (isSignedOff(params)) return signedOff();
+      const locked = lockedWrite(params, request);
+      if (locked !== null) return locked;
       const edit = (await request.json()) as AiObjectEdit;
       const source =
         aiObjectsOf(params.taskId, params.slideId).find(
@@ -523,7 +585,8 @@ const layerHandlers = (): RequestHandler[] => [
     },
   ),
   http.post<Params>(`${base}/shared-layer/ai-changes`, async ({ params, request }) => {
-    if (isSignedOff(params)) return signedOff();
+    const locked = lockedWrite(params, request);
+    if (locked !== null) return locked;
     const refusedChange = refusedWrite();
     if (refusedChange !== null) return refusedChange;
     const { changes, added = [], removed = [] } = (await request.json()) as AiObjectChanges;
@@ -590,8 +653,9 @@ const layerHandlers = (): RequestHandler[] => [
   }),
   http.post<Params & { objectId: string }>(
     `${base}/shared-layer/ai/:objectId/confirm`,
-    ({ params }) => {
-      if (isSignedOff(params)) return signedOff();
+    ({ params, request }) => {
+      const locked = lockedWrite(params, request);
+      if (locked !== null) return locked;
       const refusedConfirm = refusedWrite();
       if (refusedConfirm !== null) return refusedConfirm;
       const source = aiObjectsOf(params.taskId, params.slideId).find(
@@ -620,8 +684,9 @@ const layerHandlers = (): RequestHandler[] => [
   ),
   http.delete<Params & { objectId: string }>(
     `${base}/shared-layer/ai/:objectId/confirm`,
-    ({ params }) => {
-      if (isSignedOff(params)) return signedOff();
+    ({ params, request }) => {
+      const locked = lockedWrite(params, request);
+      if (locked !== null) return locked;
       writeLayer(params, (objects) => objects.filter((item) => item.source !== params.objectId));
       return new HttpResponse(null, { status: 204 });
     },

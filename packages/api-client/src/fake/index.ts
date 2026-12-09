@@ -225,6 +225,7 @@ export {
   annotateTaskClasses,
   annotateTaskSlides,
   resetFakeSharedLayer,
+  setFakeBigAiResult,
   setFakeSharedAiDelay,
   toAnnotateSlideStatus,
   toSharedAiObjects,

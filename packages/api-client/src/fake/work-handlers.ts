@@ -780,9 +780,15 @@ export function workHandlers(): RequestHandler[] {
       if (ended === undefined) throw new Error(`No announcement ${id}`);
       return toAnnouncement(ended);
     }),
-    getGetReviewOrderMockHandler(({ params }) =>
-      reviewOrderOf(String(params.taskId), String(params.slideId)),
-    ),
+    getGetReviewOrderMockHandler(({ params, request }) => {
+      const query = new URL(request.url).searchParams;
+      return reviewOrderOf(
+        String(params.taskId),
+        String(params.slideId),
+        Number(query.get("offset") ?? 0),
+        Number(query.get("limit") ?? 1000),
+      );
+    }),
     getListDecisionsMockHandler(({ params }) =>
       decisionsOf(String(params.taskId), String(params.slideId)),
     ),
