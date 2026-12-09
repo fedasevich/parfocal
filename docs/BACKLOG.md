@@ -5322,7 +5322,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Owner 2026-12-09, from the researcher CRUD map: a model comparison or a washout re-read needs the same slides and the same slide to reviewer pairs, which a study template of TASK-009 (study template in a new review task) does not carry. Add Duplicate to the task menu, opening the new task stepper filled with the old task's settings, slides, reviewers and pairs, and let the researcher swap the result set before creating it. No decisions, comments or edits are copied.
   Done when an API test creates a duplicate and asserts the same slides, reviewers and pairs with no work copied, and a Playwright spec on the fake API duplicates a task with another result set.
   Depends on TASK-009. Size: S.
-- [ ] PILOT-052 · A painted map can be deleted
+- [x] PILOT-052 · A painted map can be deleted
   Owner 2026-12-09, from the researcher CRUD map: a painted map of AITUM-005 (painted maps) fixes its cell size, so changing resolution means a new map, and scratch maps stay in the layers for good. Add Delete for a painted map as a soft delete with an audit row, for its author or a project manager, refused while a signed task uses it, with its comment threads closed and kept.
   Done when API tests cover the delete, the audit row, the refusal after sign-off and the kept threads, and a Playwright spec on the fake API deletes a scratch map from the layers.
   Depends on AITUM-005. Size: XS.
