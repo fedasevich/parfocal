@@ -47,7 +47,7 @@ export function refusalText(code: string | null): string {
     return t`This works only in an annotate task.`;
   }
   if (code === "final-layer-missing") {
-    return t`The final layer of this review task is missing or older than its sign off. Build the final layer, then export again.`;
+    return t`The final layer of this review task is missing or older than its sign off or a later edit. Build the final layer, then export again.`;
   }
   if (code === "task-not-signed-off") {
     return t`Sign off the review task first. Its final layer is built from the signed off decisions.`;

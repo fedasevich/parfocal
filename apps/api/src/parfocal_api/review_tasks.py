@@ -60,6 +60,7 @@ from parfocal_api.review_task_errors import (
     OutlineOverlapSignedOffError,
     ScopeKindsRepeatedError,
     ScopeNotForKindError,
+    ScopeSignedOffError,
     StudyTemplateRetiredError,
     StyleLockedError,
     TaskNeedsSlidesError,
@@ -1019,6 +1020,8 @@ async def change_review_task(
     if project.archived_at is not None:
         raise ProjectArchivedError
     kind_switched = change.kind is not None and change.kind is not TaskKind(row.kind)
+    if kind_switched and row.signed_off_at is not None:
+        raise ScopeSignedOffError
     if kind_switched:
         from parfocal_api.task_kind_switch import switch_kind
 
@@ -1071,6 +1074,8 @@ async def change_review_task(
         and [(part.kind, part.count, part.score) for part in [first, *extra]]
         != [(part.kind, part.count, part.score) for part in scopes_of(row)]
     )
+    if rescoped and row.signed_off_at is not None:
+        raise ScopeSignedOffError
     if change.check is not None:
         if TaskKind(row.kind) is not TaskKind.ANNOTATE:
             raise CheckNotForKindError

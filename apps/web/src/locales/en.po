@@ -3204,6 +3204,10 @@ msgstr "A signed off task is locked. Its layer shows as it was frozen, and an ow
 msgid "A signed task shows its numbers, who signed and when. Sign off freezes the review and builds the final layer."
 msgstr "A signed task shows its numbers, who signed and when. Sign off freezes the review and builds the final layer."
 
+#: src/screens/refusals.ts
+msgid "A signed-off task keeps its scope. Reopen the task with a reason to change it."
+msgstr "A signed-off task keeps its scope. Reopen the task with a reason to change it."
+
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "a slide can finish with some left unchecked"
 msgstr "a slide can finish with some left unchecked"
@@ -18711,8 +18715,8 @@ msgid "The file is not valid JSON. The line shows where reading stopped."
 msgstr "The file is not valid JSON. The line shows where reading stopped."
 
 #: src/annotations/task-export.ts
-msgid "The final layer of this review task is missing or older than its sign off. Build the final layer, then export again."
-msgstr "The final layer of this review task is missing or older than its sign off. Build the final layer, then export again."
+msgid "The final layer of this review task is missing or older than its sign off or a later edit. Build the final layer, then export again."
+msgstr "The final layer of this review task is missing or older than its sign off or a later edit. Build the final layer, then export again."
 
 #: src/routes/prototype.tsx
 msgid "the first object"

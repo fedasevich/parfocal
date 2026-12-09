@@ -347,6 +347,12 @@ const changeTask = http.patch<{ taskId: string }>(
     const body = (await request.json()) as TaskChange;
     if (task.status === "signed" && body.due_on != null)
       return problem(409, "task-signed-off", "This task is signed off");
+    if (task.status === "signed" && (body.scope != null || body.extra_scopes != null))
+      return problem(
+        409,
+        "scope-signed-off",
+        "A signed-off task keeps its scope. Reopen it with a reason to change it",
+      );
     if (body.kind != null && body.kind !== (kindSwitchOf(task.id)?.kind ?? "review")) {
       const worked =
         task.status === "signed" || Object.values(task.progress).some((done) => (done ?? 0) > 0);

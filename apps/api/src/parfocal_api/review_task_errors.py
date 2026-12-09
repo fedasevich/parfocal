@@ -66,6 +66,11 @@ class OutlineOverlapSignedOffError(ConflictError):
     title = "The outline overlap cannot change after sign-off"
 
 
+class ScopeSignedOffError(ConflictError):
+    code = "scope-signed-off"
+    title = "A signed-off task keeps its scope. Reopen it with a reason to change it"
+
+
 class CheckNotForKindError(BadRequestError):
     code = "check-not-for-task-kind"
     title = "Only an annotate task has check options"
