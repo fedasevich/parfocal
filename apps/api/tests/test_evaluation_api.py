@@ -3,7 +3,7 @@ from typing import Any
 import pytest
 from db_support import ApiAs
 from submit_support import submitted as finished_submit
-from test_decision_styles import answer, task_of
+from test_decision_styles import ai_says_tumor, answer, task_of
 from test_reviewed_layer import Review, review
 
 pytestmark = pytest.mark.db
@@ -129,3 +129,20 @@ def test_a_certainty_task_counts_three_ways_and_keeps_the_raw_spread(
     }
     regions = next(item for item in found["overall"] if item["kind"] == "region")
     assert (regions["true_positives"], regions["unsure"], regions["undecided"]) == (1, 0, 1)
+
+
+def test_a_class_answer_retypes_the_object_and_undecided_objects_still_count(
+    api: ApiAs, database: str
+) -> None:
+    r = review(api, database)
+    stroma = ai_says_tumor(database, r)
+    task = task_of(api, r, {"style": "blind"})
+    saved = answer(api, r, task, "T1", {"answer": "class", "answer_class_id": str(stroma)})
+    assert saved.status_code == 200, saved.text
+    found = api(r.people["owner"]).get(f"/api/review-tasks/{task}/evaluation").json()
+    by_class = {(item["kind"], item["class_name"]): item for item in found["classes"]}
+    assert by_class[("region", "Tumor")]["false_positives"] == 1
+    assert by_class[("region", "Stroma")]["false_negatives"] == 1
+    assert by_class[("region", "unclassified")]["undecided"] == 1
+    regions = next(item for item in found["overall"] if item["kind"] == "region")
+    assert (regions["false_positives"], regions["undecided"]) == (1, 1)

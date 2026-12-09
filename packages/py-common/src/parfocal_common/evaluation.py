@@ -129,8 +129,8 @@ def retyped_to(item: AiObject) -> str | None:
     if consensus(item) is not Consensus.DISAGREE:
         return None
     disagreeing = [v for v in item.decisions.values() if v.value == DISAGREE]
-    classes = {v.reason_class for v in disagreeing if WRONG_CLASS in v.reasons}
-    if disagreeing and len(classes) == 1 and all(WRONG_CLASS in v.reasons for v in disagreeing):
+    classes = {v.reason_class for v in disagreeing}
+    if disagreeing and len(classes) == 1 and None not in classes:
         return classes.pop()
     return None
 
