@@ -11,7 +11,13 @@ from alembic.config import Config
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import create_async_engine
-from storage_support import TEST_MAX_BYTES, TEST_PAGE_SIZE, TEST_PART_BYTES, TEST_STORAGE
+from storage_support import (
+    TEST_MAX_BYTES,
+    TEST_PAGE_SIZE,
+    TEST_PART_BYTES,
+    TEST_STORAGE,
+    discard_tenant_objects,
+)
 
 from parfocal_api.app import ParfocalApi, create_app
 from parfocal_api.auth import authenticate, signed_in_at
@@ -129,8 +135,13 @@ class ApiAs:
 @contextmanager
 def migrated_database() -> Generator[str]:
     with fresh_database() as name:
-        command.upgrade(alembic_config(with_database(OWNER_URL, name)), "head")
-        yield name
+        owner = with_database(OWNER_URL, name)
+        command.upgrade(alembic_config(owner), "head")
+        try:
+            yield name
+        finally:
+            tenants = query(owner, "SELECT id::text FROM tenants")
+            discard_tenant_objects([str(tenant_id) for (tenant_id,) in tenants])
 
 
 @contextmanager

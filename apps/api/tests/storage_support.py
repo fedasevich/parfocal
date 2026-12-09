@@ -30,6 +30,27 @@ def with_store[T](work: Callable[[ObjectStore], Awaitable[T]]) -> T:
     return asyncio.run(go())
 
 
+async def discard_prefixes(store: ObjectStore, prefixes: list[str]) -> int:
+    limit = asyncio.Semaphore(16)
+
+    async def discard(key: str) -> bool:
+        async with limit:
+            return await store.discard_object(key)
+
+    keys = [key for prefix in prefixes for key in await store.list_keys(prefix)]
+    return sum(await asyncio.gather(*(discard(key) for key in keys)))
+
+
+def discard_tenant_objects(tenant_ids: list[str]) -> int:
+    if not tenant_ids:
+        return 0
+    prefixes = [f"t/{tenant_id}/" for tenant_id in tenant_ids]
+    try:
+        return with_store(lambda store: discard_prefixes(store, prefixes))
+    except httpx2.ConnectError:
+        return 0
+
+
 def ensure_bucket() -> None:
     with_store(lambda store: store.create_bucket())
 

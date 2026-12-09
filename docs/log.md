@@ -2,6 +2,11 @@
 
 Newest entries on top. One line per piece of work, naming the backlog ID where there is one and linking the result. This file is append-only.
 
+## 2026-12-09
+
+- OPS-041 (merged agent worktrees are pruned): owner asked to free disk space. Removed 53 GB of leftover per-tenant objects from the local parfocal-test bucket, agent test volumes and unused images, the data disk went from 93% to 80%. The API test database fixture now deletes every t/<tenant>/ object of its tenants before it drops the database, so the bucket no longer grows.
+- PILOT-010 (owner changes after going over the study): owner asked for an analysis of the app from a researcher's standpoint, every CRUD and convenience a researcher needs (tasks, documentation, results and so on), drawn as a temporary diagram of all actions and the main workflow to see that it hangs together.
+
 ## 2026-12-08
 
 - PILOT-049 Reviewers get their own activity (task events plus their own assignment, decisions, submissions, comments and nudges, no other reviewer's work). useCanStartTask tested the review right, which reviewers hold, so it now follows the project owner role and hides Nudge, Edit task, Delete task, Reassign and the drawer Evaluation link from reviewers. The reviewer's overview request is no longer sent. reviewer-task-menu.spec.ts passes, older specs now open p07 as the owner.
