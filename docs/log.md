@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-09
 
+- PILOT-059 (AI runs page): owner wants it in the researcher sidebar and to review the designs before it is built.
 - PILOT-059 (one page with every AI run, filters and honest cost) added after asking Gemini 4 Carbon. Its advice shaped it: cost by recorded GPU type with a snapshotted rate, External for lab models instead of a price we cannot know, Imported file for uploads. Checked: model_catalogue.py prices all runs at one L4 rate that disagrees with gpu_pool.py.
 - PILOT-010 (owner changes after going over the study): owner asked for a page listing every AI run with filters by project, slide and more, with pricing where it makes sense, noting that cost cannot only come from Modal GPU time since researchers also bring their own models. Ask Gemini 4 Carbon for a smart pricing approach, then add a task.
 - PILOT-010 (owner changes after going over the study): the researcher CRUD map, reviewed with Gemini 4 Carbon, added PILOT-050 (project protocol and result set rename) through PILOT-058 (slide level dataset split). Carbon's advice changed the list: slide tags dropped since cases are gone and folders group slides, deleting a model run and editing one comment dropped, and five gaps it found added after checking them in the code. Comparing two tasks already exists as a report block, so that gap was wrong. Left out: audit filter by project omitting child records.
