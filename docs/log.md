@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-09
 
+- PILOT-078 (writes cannot double or overwrite): a submitted slide refuses every decision write with 409 already-submitted until reopened, in the API and the fake. startModelRuns takes an Idempotency-Key that becomes the batch id, so a repeat queues no second GPU run. An opinion carries a version hash and a stale save gets 409 opinion-changed, shown as a toast. Error classes moved to model_run_errors.py for the length guard. Gaps: replayed runs come back in database order, reopen stays reviewer-only, the opinion conflict is a toast and not inline.
 - FOUND-002 (agent guide and docs memory): Owner says Fable is no longer available, so every Fable mention leaves the agent guide, the subagent files and the knowledge docs.
 - FOUND-002 (agent guide and docs memory): Owner asked to apply the prompt audit of the agent config: drop fixed line caps on replies, narrow the task-runner trigger to backlog tasks the lead picked, drop incident history from AGENTS.md, and make the model rules agree, with Opus for design-heavy UI work too and Fable only as the second opinion when agy is out of quota.
 - TEST-063 Owner asked on 2026-12-09 to continue with the next tasks after the 5-hour reset. Main push run 48377988418 for 300911c1 still failed dependency-scan, db, browser ui and browser web 1/3, goldens dispatch 48391054099 running.

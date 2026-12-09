@@ -5380,7 +5380,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Found 2026-12-09 by Gemini 4 Carbon attacking the app from every direction, confirmed in the code by a Sonnet check: after sign-off change_review_task in review_tasks.py still accepts a new scope and rewrites the review order, and status_of in final_layers.py marks the final layer current from the task version only, so a dataset freeze after a logged post sign-off edit of ADR 0069 (soft lock after sign-off) uses a layer built before the edit. Refuse scope changes after sign-off and mark the final layer stale on any later edit so a freeze rebuilds it.
   Done when API tests refuse a scope change after sign-off and freeze a dataset after a late edit that contains the edit.
   Depends on PROTO-115, EVAL-002. Size: S.
-- [ ] PILOT-078 · Writes cannot double or overwrite: a submitted slide, a model run, an opinion
+- [x] PILOT-078 · Writes cannot double or overwrite: a submitted slide, a model run, an opinion
   Found 2026-12-09 by Gemini 4 Carbon attacking the app from every direction, confirmed in the code by a Sonnet check: assigned_slide and save_decision do not check submitted_at, so a reviewer can submit, read the others' answers as sees_reviewer allows, then change their own. start_model_runs in model_runs.py has no idempotency key, so a double submit queues a second GPU run. save_opinion in opinions.py overwrites with no version check. Refuse decision writes on a submitted slide unless the researcher reopens it, take an idempotency key for model runs, and refuse a stale opinion save.
   Done when API tests refuse a decision after submit, start one run for two requests with the same key, and refuse a stale opinion save.
   Depends on TASK-001. Size: S.
