@@ -176,3 +176,6 @@ export function queueTaskView(task: ScenarioReviewTask): ScenarioReviewTask {
     ? { ...task, progress, status: "signed", signedOn: "2026-10-15" }
     : { ...task, progress };
 }
+
+export const isSentBack = (slideLabel: string, objectId: string): boolean =>
+  liveRow(queueKey({ slideLabel, object: objectId })).state === "look-again";

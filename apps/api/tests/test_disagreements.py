@@ -338,10 +338,7 @@ def test_an_object_redrawn_after_decisions_is_kept_or_sent_back(api: ApiAs, data
     refused = api(researcher).post(f"{task}/sign-off")
     assert (refused.status_code, refused.json()["code"]) == (409, "disagreements-open")
     for who, given in (("first", {"value": "agree"}), ("second", {"value": "disagree"})):
-        assert api(r.people[who]).post(f"{r.base}/reopen").status_code == 200
         assert api(r.people[who]).put(f"{r.base}/decisions/T1", json=given).status_code == 200
-    for who in ("first", "second"):
-        assert finished_submit(api(r.people[who]), f"{r.base}").status_code == 200
     settled = api(researcher).get(f"{task}/disagreements").json()[0]
     assert (settled["looking_again"], settled["edited_after_decisions"]) == (False, False)
     actions = owner(
@@ -350,6 +347,26 @@ def test_an_object_redrawn_after_decisions_is_kept_or_sent_back(api: ApiAs, data
     named = [str(row[0]) for row in actions]
     assert named.count("review.look-again-asked") == 1
     assert named.count("review.decisions-kept") == 1
+
+
+def test_only_the_sent_back_object_takes_a_decision_on_a_submitted_slide(
+    api: ApiAs, database: str
+) -> None:
+    r, task = queued_review(api, database)
+    decide = f"{task}/disagreements/{r.slide}"
+    api(r.people["owner"]).put(f"{decide}/T1", json={"answer": "agree"})
+    api(r.people["owner"]).put(f"{decide}/T2", json={"answer": "agree"})
+    before = api(r.people["first"]).put(f"{r.base}/decisions/T1", json={"value": "agree"})
+    assert (before.status_code, before.json()["code"]) == (409, "already-submitted")
+    redraw(api, database, r, 40)
+    sent = api(r.people["owner"]).post(f"{decide}/T1/look-again", json={"note": "Again"})
+    assert sent.status_code == 200, sent.text
+    other = api(r.people["first"]).put(f"{r.base}/decisions/T2", json={"value": "agree"})
+    assert (other.status_code, other.json()["code"]) == (409, "already-submitted")
+    taken = api(r.people["first"]).put(f"{r.base}/decisions/T1", json={"value": "agree"})
+    assert taken.status_code == 200, taken.text
+    again = api(r.people["first"]).put(f"{r.base}/decisions/T1", json={"value": "agree"})
+    assert (again.status_code, again.json()["code"]) == (409, "already-submitted")
 
 
 def test_another_workspace_cannot_touch_the_queue(api: ApiAs, database: str) -> None:

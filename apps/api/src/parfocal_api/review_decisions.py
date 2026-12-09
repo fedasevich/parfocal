@@ -473,9 +473,11 @@ async def save_decision(
     results: Results,
 ) -> ReviewDecision:
     row = await assigned_slide(connection, principal, task_id, slide_id)
-    await require_judging_allowed(connection, principal, row.project_id, task_id, slide_id)
     found = ai_object(object_id)
     kind = KINDS[found.letter]
+    await require_judging_allowed(
+        connection, principal, row.project_id, task_id, slide_id, (kind, found.number)
+    )
     await lock_object(connection, task_id, slide_id, user_of(principal), kind, found.number)
     style = DecisionStyle(row.decision_style)
     answer = draft.pressed

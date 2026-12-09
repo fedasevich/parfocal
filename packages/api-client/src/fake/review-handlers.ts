@@ -78,6 +78,7 @@ import { displayChoiceHandlers, presetInForce } from "./display-choices.ts";
 import { drawnPage, pageHas } from "./page-flags.ts";
 import { pagedCellSource } from "./paged-cell-source.ts";
 import { toResultSetDetail } from "./project-handlers.ts";
+import { isSentBack, liveRow } from "./queue-scene.ts";
 import {
   decisionsFor,
   editHistoryFor,
@@ -104,6 +105,7 @@ import {
   slides,
   threads,
 } from "./scenario.ts";
+import { queueKey } from "./scenario-adjudication.ts";
 import {
   addedByLenka,
   agreementWithSimona,
@@ -888,10 +890,10 @@ export function reviewHandlers(): RequestHandler[] {
     ),
     getListProjectClassesMockHandler(({ params }) => toProjectClasses(String(params["projectId"]))),
     getGetSlideNeighboursMockHandler(({ params }) => toNeighbours(String(params["slideId"]))),
-    http.put<{ taskId: string; slideId: string }>(
+    http.put<{ taskId: string; slideId: string; objectId: string }>(
       "*/api/review-tasks/:taskId/slides/:slideId/decisions/:objectId",
       ({ params }) =>
-        slideLocked(params.taskId, params.slideId) ??
+        slideLockedForObject(params.taskId, params.slideId, params.objectId) ??
         (firstReadOpen(params.taskId, params.slideId)
           ? problem(409, "first-read-open", "Record your first read before you judge the AI")
           : undefined),
@@ -902,6 +904,10 @@ export function reviewHandlers(): RequestHandler[] {
       const taskId = String(params["taskId"]);
       const slideId = String(params["slideId"]);
       const saved = fakeDecision(taskId, String(params["objectId"]), body);
+      const label = slides.find((candidate) => candidate.id === slideId)?.label;
+      if (label !== undefined && isSentBack(label, saved.object)) {
+        liveRow(queueKey({ slideLabel: label, object: saved.object })).state = "open";
+      }
       rememberDecision(taskId, slideId, saved.object, saved);
       return saved;
     }),
@@ -1024,6 +1030,13 @@ const slideLocked = (taskId: string, slideId: string) =>
         "This slide is submitted. Reopen it to change your decisions",
       )
     : undefined;
+
+const slideLockedForObject = (taskId: string, slideId: string, objectId: string) => {
+  const label = slides.find((candidate) => candidate.id === slideId)?.label;
+  return label !== undefined && isSentBack(label, objectId)
+    ? undefined
+    : slideLocked(taskId, slideId);
+};
 
 type SlideParams = { taskId: string; slideId: string };
 
