@@ -5384,7 +5384,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Found 2026-12-09 by Gemini 4 Carbon attacking the app from every direction, confirmed in the code by a Sonnet check: assigned_slide and save_decision do not check submitted_at, so a reviewer can submit, read the others' answers as sees_reviewer allows, then change their own. start_model_runs in model_runs.py has no idempotency key, so a double submit queues a second GPU run. save_opinion in opinions.py overwrites with no version check. Refuse decision writes on a submitted slide unless the researcher reopens it, take an idempotency key for model runs, and refuse a stale opinion save.
   Done when API tests refuse a decision after submit, start one run for two requests with the same key, and refuse a stale opinion save.
   Depends on TASK-001. Size: S.
-- [ ] PILOT-079 · The evaluation counts every AI object and reads class answers
+- [x] PILOT-079 · The evaluation counts every AI object and reads class answers
   Found 2026-12-09 by Gemini 4 Carbon attacking the app from every direction, confirmed in the code by a Sonnet check: ai_objects in evaluation.py walks review_decisions only, so AI objects no reviewer decided drop out of the numbers instead of counting as unchecked, and retyped_to in the shared evaluation engine builds a wrong class only from reason_class_id, ignoring class style answers. Count every AI object of the task scope, reported as unchecked where no one decided, and read the class from either answer form.
   Done when engine tests on a fixed sample count unchecked objects and a class style answer in the confusion matrix.
   Depends on EVAL-002. Size: S.
