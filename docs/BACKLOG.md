@@ -5352,55 +5352,55 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Done when API tests price a T4 and an L40S run at their own rates, keep a snapshotted rate after a rate change, show External and Imported file rows, and hide a run on a slide the person cannot read, and a Playwright spec on the fake API filters by project and GPU and exports the CSV.
   Depends on EVAL-002. Size: M.
   Needs: owner.
-- [ ] PILOT-059 · A reviewer who is removed, demoted or deactivated hands on their slides and never blocks sign-off
+- [ ] PILOT-072 · A reviewer who is removed, demoted or deactivated hands on their slides and never blocks sign-off
   Found 2026-12-09 by Gemini 4 Carbon attacking the app from every direction, confirmed in the code by a Sonnet check: remove_project_member and set_project_member in projects.py never set review_assignments.released_at, so assignment_rows_of in review_states.py still counts the person and sign-off and annotate sign-off fail with slides unsubmitted. On deactivation, a successor who already reviews a slide makes place raise, the fallback remove in task_changes.py drops assignments without the coverage check remove_task_reviewer has, and deactivation.py notifies nobody. Release a leaver's open assignments, show them in the task as slides to reassign, hand them over with the same coverage check as removing a reviewer, and notify the successor.
   Done when API tests remove, demote and deactivate a reviewer mid-task and then sign off after reassignment, a successor who already reviews a slide is handled without lost work, and the successor gets a notification.
   Depends on IAM-020, TASK-006. Size: M.
-- [ ] PILOT-060 · An adjudicator keeps access only while a project member, sees their tasks, and gets each object once
+- [ ] PILOT-073 · An adjudicator keeps access only while a project member, sees their tasks, and gets each object once
   Found 2026-12-09 by Gemini 4 Carbon attacking the app from every direction, confirmed in the code by a Sonnet check: adjudication endpoints in adjudications.py and disagreement_queue.py check only workspace review rights and the adjudicator row, so a member removed from the project keeps reading reviewer answers and notes. An adjudicator with the project reviewer role cannot find the task, because list_review_tasks filters on own assignments and readable_slide in project_access.py leaves out adjudicated slides. chosen in adjudications.py does not check with_adjudicator, so the same object can be sent twice.
   Done when API tests refuse a removed adjudicator, list the task and its slides for a reviewer role adjudicator, and refuse a second send of the same object.
   Depends on ADJ-008. Size: S.
-- [ ] PILOT-061 · Blinded reviewers see no one else's name, progress or decision count
+- [ ] PILOT-074 · Blinded reviewers see no one else's name, progress or decision count
   Found 2026-12-09 by Gemini 4 Carbon attacking the app from every direction, confirmed in the code by a Sonnet check: on a blinded task get_review_task_states in review_states.py returns every reviewer's id, state and submit time, and task_slides_of in review_tasks.py returns all reviewer ids and a decision count summed over reviewers, which the task row and Details drawer show. Decision content does not leak. Until a reviewer has submitted, as the sees_reviewer rule in blinding.py allows, return only their own row and count.
   Done when an API test on a blinded task as a reviewer sees only their own state and count before submitting and the others after.
   Depends on TASK-004. Size: S.
-- [ ] PILOT-062 · Project, task and home controls show only what the person may do
+- [ ] PILOT-075 · Project, task and home controls show only what the person may do
   Found 2026-12-09 by Gemini 4 Carbon attacking the app from every direction, confirmed in the code by a Sonnet check: the task row and Details drawer offer Sign off and Resolve, and the task row menu offers Disagreements, to roles the API refuses. The project header offers Upload, file drop and New folder to viewers and reviewers. Home quick actions offer Upload, Run a model and New review task to everyone and fall back to the first project. A study participant can add workspace members to their project because set_project_member in projects.py lacks the study participant refusal, against their duties. Extends PILOT-049 (reviewers see only what they may do in the task menu and Details drawer) to these controls.
   Done when Playwright specs on the fake API as a viewer, a reviewer and a study participant see none of these controls, and an API test refuses a participant adding a member.
   Depends on PILOT-049. Size: S.
-- [ ] PILOT-063 · A withdrawn task stops everywhere
+- [ ] PILOT-076 · A withdrawn task stops everywhere
   Found 2026-12-09 by Gemini 4 Carbon attacking the app from every direction, confirmed in the code by a Sonnet check: decisions and edits are refused on a withdrawn task, but withdrawn_at is never read in review_states.py, task_changes.py, dataset_versions.py or report_links.py, so a withdrawn task can still be submitted, signed off, frozen as a dataset and read through a shared report link, and there is no way to bring it back. Refuse those actions with a plain reason, close its shared links, and add Restore for the researcher.
   Done when API tests refuse submit, sign-off, freeze and a shared link on a withdrawn task and restore it, and a Playwright spec on the fake API restores one.
   Depends on PROTO-051, EVAL-012. Size: S.
-- [ ] PILOT-064 · A signed-off task keeps its scope, and late edits rebuild the final layer before a freeze
+- [ ] PILOT-077 · A signed-off task keeps its scope, and late edits rebuild the final layer before a freeze
   Found 2026-12-09 by Gemini 4 Carbon attacking the app from every direction, confirmed in the code by a Sonnet check: after sign-off change_review_task in review_tasks.py still accepts a new scope and rewrites the review order, and status_of in final_layers.py marks the final layer current from the task version only, so a dataset freeze after a logged post sign-off edit of ADR 0069 (soft lock after sign-off) uses a layer built before the edit. Refuse scope changes after sign-off and mark the final layer stale on any later edit so a freeze rebuilds it.
   Done when API tests refuse a scope change after sign-off and freeze a dataset after a late edit that contains the edit.
   Depends on PROTO-115, EVAL-002. Size: S.
-- [ ] PILOT-065 · Writes cannot double or overwrite: a submitted slide, a model run, an opinion
+- [ ] PILOT-078 · Writes cannot double or overwrite: a submitted slide, a model run, an opinion
   Found 2026-12-09 by Gemini 4 Carbon attacking the app from every direction, confirmed in the code by a Sonnet check: assigned_slide and save_decision do not check submitted_at, so a reviewer can submit, read the others' answers as sees_reviewer allows, then change their own. start_model_runs in model_runs.py has no idempotency key, so a double submit queues a second GPU run. save_opinion in opinions.py overwrites with no version check. Refuse decision writes on a submitted slide unless the researcher reopens it, take an idempotency key for model runs, and refuse a stale opinion save.
   Done when API tests refuse a decision after submit, start one run for two requests with the same key, and refuse a stale opinion save.
   Depends on TASK-001. Size: S.
-- [ ] PILOT-066 · The evaluation counts every AI object and reads class answers
+- [ ] PILOT-079 · The evaluation counts every AI object and reads class answers
   Found 2026-12-09 by Gemini 4 Carbon attacking the app from every direction, confirmed in the code by a Sonnet check: ai_objects in evaluation.py walks review_decisions only, so AI objects no reviewer decided drop out of the numbers instead of counting as unchecked, and retyped_to in the shared evaluation engine builds a wrong class only from reason_class_id, ignoring class style answers. Count every AI object of the task scope, reported as unchecked where no one decided, and read the class from either answer form.
   Done when engine tests on a fixed sample count unchecked objects and a class style answer in the confusion matrix.
   Depends on EVAL-002. Size: S.
-- [ ] PILOT-067 · Annotate exports keep every class, shape and scale
+- [ ] PILOT-080 · Annotate exports keep every class, shape and scale
   Found 2026-12-09 by Gemini 4 Carbon attacking the app from every direction, confirmed in the code by a Sonnet check: layer writes accept the live project classes but training_exports.py exports with the task's class snapshot, so a class added mid-task exports with no class. labelled_of in patch_export.py skips Point cells without counting them and ROI is not a drawn kind, so they vanish silently. The patch manifest has no microns per pixel, level or tile size and edge tiles shrink. Export with the classes in use, include or count every shape, and write scale and tile size into the manifest.
   Done when API tests export a task with a class added mid-task, Point cells and an ROI and find them all, and the manifest carries microns per pixel and tile size.
   Depends on EVAL-015, ANN-031. Size: S.
-- [ ] PILOT-068 · Shared layer groups are filtered and do not overwrite a co-annotator
+- [ ] PILOT-081 · Shared layer groups are filtered and do not overwrite a co-annotator
   Found 2026-12-09 by Gemini 4 Carbon attacking the app from every direction, confirmed in the code by a Sonnet check: get_shared_layer_groups in layer_groups.py returns the stored groups unfiltered, and set_shared_layer_groups overwrites the whole value with no version check, so one annotator can wipe another's groups. Filter items the person may not see, as the per-slide groups do, and refuse a stale write.
   Done when API tests filter an unseen item and refuse a stale write.
   Depends on PROTO-066, ANN-030. Size: XS.
-- [ ] PILOT-069 · A signed-off annotate slide can be corrected, and guided check reaches every object
+- [ ] PILOT-082 · A signed-off annotate slide can be corrected, and guided check reaches every object
   Found 2026-12-09 by Gemini 4 Carbon attacking the app from every direction, confirmed in the code by a Sonnet check: the annotate panel locks every edit once a slide is signed off, although the API accepts an owner edit with a reason and has no reopen. Guided check asks for the order with limit 1000 and no offset, so it stops at 1000 objects. The new annotate task wizard sends the first result set but sums cells over every set. Let the owner edit a signed-off slide with a reason, page the order, and count cells of the chosen set only.
   Done when Playwright specs on the fake API correct a signed-off slide with a reason and step past object 1000 in guided check, and a component test counts one set.
   Depends on TASK-019, GUIDE-020. Size: S.
-- [ ] PILOT-070 · Scheduled deactivations, digest emails and due date reminders run on their own
+- [ ] PILOT-083 · Scheduled deactivations, digest emails and due date reminders run on their own
   Found 2026-12-09 by Gemini 4 Carbon attacking the app from every direction, confirmed in the code by a Sonnet check: finish_due_deactivations runs only from its own run_once and tests, as ADR 0396 (scheduled deactivation) notes, so a leaver keeps access past the end date. deliver_pending_emails runs only after an HTTP request, so quiet hours and digest emails wait for the next notification. reminder_days is stored and TASK_DUE_SOON is in the catalogue but nothing emits it. Run the three from the scheduled worker in modal_app.py within the $30 budget.
   Done when worker tests run each sweep on a fake clock and a deployed run is logged with its cost.
   Depends on IAM-020, NOTIF-005. Size: S.
-- [ ] PILOT-071 · People search, resent invitations and workload time tell the truth
+- [ ] PILOT-084 · People search, resent invitations and workload time tell the truth
   Found 2026-12-09 by Gemini 4 Carbon attacking the app from every direction, confirmed in the code by a Sonnet check: person_hits in search.py needs only slide rights, not the right to see people, and finds deactivated people. resend_invitation in invitations.py drops task_id, so a resent task invitation joins the workspace but not the task. Workload time in team_workload.py is the last decision minus the assignment time, counting idle days. Gate people search on seeing people, keep the task on resend, and use the recorded timing events for time spent.
   Done when API tests cover each of the three.
   Depends on TASK-006, TEAM-007. Size: S.
