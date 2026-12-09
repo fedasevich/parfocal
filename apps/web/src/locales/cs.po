@@ -586,6 +586,11 @@ msgstr ""
 msgid "{0} agreed"
 msgstr ""
 
+#. placeholder {0}: preview.result_sets
+#: src/screens/project/slide-project-move-dialog.tsx
+msgid "{0} AI result sets"
+msgstr ""
+
 #. placeholder {0}: pair.first
 #. placeholder {0}: plural(model.slides.length, "slide")
 #. placeholder {0}: plural(model.uploadSlides.length, "slide")
@@ -687,6 +692,11 @@ msgstr ""
 msgid "{0} checked by you · {1} sure · {2} unsure of {3}"
 msgstr ""
 
+#. placeholder {0}: preview.comments
+#: src/screens/project/slide-project-move-dialog.tsx
+msgid "{0} comments"
+msgstr ""
+
 #. placeholder {0}: counts.confirmed
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "{0} confirmed"
@@ -731,6 +741,11 @@ msgstr ""
 #. placeholder {1}: state.findKey
 #: src/screens/settings/shortcuts-section.tsx
 msgid "{0} does nothing yet. Click any action below, then press {1} to give it that key."
+msgstr ""
+
+#. placeholder {0}: preview.drawn_objects
+#: src/screens/project/slide-project-move-dialog.tsx
+msgid "{0} drawn objects"
 msgstr ""
 
 #. placeholder {0}: shortName(home.resume)
@@ -1790,6 +1805,12 @@ msgstr ""
 msgid "{0}, the reviewers of {taskCode}"
 msgstr ""
 
+#. placeholder {0}: plural(changeKeys.length, "change")
+#. placeholder {1}: changeKeys.map((key) => labels[key]).join(", ")
+#: src/screens/new-task/task-edit-screen.tsx
+msgid "{0}: {1}"
+msgstr ""
+
 #. placeholder {0}: row.name
 #. placeholder {1}: row.sure
 #. placeholder {2}: row.unsure
@@ -1981,6 +2002,10 @@ msgstr ""
 msgid "{count} slides in {0} have no {short} and are left out. <0>Run a model</0> to include them."
 msgstr ""
 
+#: src/screens/project/slide-delete-dialog.tsx
+msgid "{count} slides leave the project. You can restore them for 30 days."
+msgstr ""
+
 #. placeholder {0}: counts.total
 #: ../../packages/ui/src/components/slide-done-card.tsx
 msgid "{decided} of {0}"
@@ -2050,6 +2075,10 @@ msgstr ""
 
 #: src/screens/disagreements/optimistic-saves.tsx
 msgid "{failed} changes were not saved and are back as they were."
+msgstr ""
+
+#: src/screens/project/slide-delete-dialog.tsx
+msgid "{first} leaves the project. You can restore it for 30 days."
 msgstr ""
 
 #: ../../packages/ui/src/components/auth.tsx
@@ -2925,6 +2954,10 @@ msgstr ""
 #. placeholder {0}: round.tasks.length
 #: src/study/study-screen.tsx
 msgid "A custom task set of {0} tasks."
+msgstr ""
+
+#: src/screens/project/deleted-slides-dialog.tsx
+msgid "A deleted slide is kept for 30 days. Restoring it puts it back in its folder."
 msgstr ""
 
 #: src/study/participant-screen.tsx
@@ -4495,7 +4528,6 @@ msgstr ""
 #: src/screens/admin/connect-model.tsx
 #: src/screens/annotate-task/new-annotate-task.tsx
 #: src/screens/new-task/new-task-screen.tsx
-#: src/screens/new-task/task-edit-screen.tsx
 #: src/screens/onboarding/setup-screen.tsx
 #: src/screens/onboarding/sign-in-forms.tsx
 #: src/screens/upload/live-wizard.tsx
@@ -4728,6 +4760,10 @@ msgstr ""
 
 #: src/screens/home/home-screen.tsx
 msgid "Blind"
+msgstr ""
+
+#: src/screens/new-task/task-edit-screen.tsx
+msgid "blind first"
 msgstr ""
 
 #: ../../packages/ui/src/components/annotate-task.tsx
@@ -5003,7 +5039,6 @@ msgstr ""
 #: src/screens/disagreements/queue-screen.tsx
 #: src/screens/input-traces/input-traces.tsx
 #: src/screens/new-task/new-task-screen.tsx
-#: src/screens/new-task/task-edit-screen.tsx
 #: src/screens/review/first-read.tsx
 #: src/screens/review/object-card.tsx
 #: src/screens/review/pinned-thread.tsx
@@ -5714,6 +5749,7 @@ msgstr ""
 #: src/screens/admin/connect-model.tsx
 #: src/screens/evaluation/share-links.tsx
 #: src/screens/jobs/job-window-screen.tsx
+#: src/screens/project/deleted-slides-dialog.tsx
 #: src/screens/review/cells-on-slide.tsx
 #: src/screens/upload/live-wizard.tsx
 #: src/screens/upload/overlays.tsx
@@ -6323,6 +6359,10 @@ msgstr ""
 msgid "Counts"
 msgstr ""
 
+#: src/screens/new-task/task-edit-screen.tsx
+msgid "counts as"
+msgstr ""
+
 #: src/screens/new-task/task-edit-rules.tsx
 msgid "Counts as"
 msgstr ""
@@ -6708,6 +6748,10 @@ msgstr ""
 msgid "Delete {0}?"
 msgstr ""
 
+#: src/screens/project/slide-delete-dialog.tsx
+msgid "Delete {count} slides?"
+msgstr ""
+
 #: src/viewer/stage-measurement-card.tsx
 msgid "Delete all {count} shapes on this slide?"
 msgstr ""
@@ -6755,6 +6799,25 @@ msgstr ""
 msgid "Delete shape"
 msgstr ""
 
+#: src/screens/project/slide-delete-dialog.tsx
+#: src/screens/project/slide-row-menu.tsx
+msgid "Delete slide"
+msgstr ""
+
+#. placeholder {0}: draft.label
+#: src/screens/project/folder-slides-editor.tsx
+msgid "Delete slide {0}"
+msgstr ""
+
+#: src/screens/project/slide-delete-dialog.tsx
+msgid "Delete slide {first}?"
+msgstr ""
+
+#: src/screens/project/slide-delete-dialog.tsx
+#: src/screens/project/slides-tab.tsx
+msgid "Delete slides"
+msgstr ""
+
 #: src/screens/project/delete-task-modal.tsx
 #: src/screens/project/task-page-menu.tsx
 #: src/screens/project/task-row-menu.tsx
@@ -6778,6 +6841,19 @@ msgstr ""
 msgid "Deleted"
 msgstr ""
 
+#. placeholder {0}: format.dateShort(new Date(slide.deleted_at))
+#: src/screens/project/deleted-slides-dialog.tsx
+msgid "Deleted {0}"
+msgstr ""
+
+#: src/screens/project/slide-delete-dialog.tsx
+msgid "Deleted {count} slides."
+msgstr ""
+
+#: src/screens/project/slide-delete-dialog.tsx
+msgid "Deleted {first}."
+msgstr ""
+
 #. placeholder {0}: folder.name
 #: src/screens/project/folder-delete-dialog.tsx
 msgid "Deleted folder {0}."
@@ -6797,6 +6873,10 @@ msgstr ""
 msgid "Deleted projects"
 msgstr ""
 
+#: src/screens/project/deleted-slides-dialog.tsx
+msgid "Deleted slides"
+msgstr ""
+
 #: src/screens/admin/retention.tsx
 msgid "Deleted slides, annotations and results. Legal holds and review tasks keep them."
 msgstr ""
@@ -6808,6 +6888,10 @@ msgstr ""
 #: src/screens/settings/settings-screen.tsx
 #: src/shell/palette-labels.tsx
 msgid "Density"
+msgstr ""
+
+#: src/screens/new-task/task-edit-screen.tsx
+msgid "description"
 msgstr ""
 
 #: src/screens/my-work/parts.tsx
@@ -6930,6 +7014,7 @@ msgstr ""
 
 #: ../../packages/ui/src/components/small-modal.tsx
 #: src/annotations/context-bar.tsx
+#: src/screens/new-task/task-edit-screen.tsx
 #: src/screens/viewer-tools/annotate-view.tsx
 msgid "Discard"
 msgstr ""
@@ -7320,6 +7405,10 @@ msgstr ""
 msgid "Due {due}"
 msgstr ""
 
+#: src/screens/new-task/task-edit-screen.tsx
+msgid "due date"
+msgstr ""
+
 #: src/routes/issue-pages.$kind.tsx
 #: src/screens/annotate-task/new-annotate-task.tsx
 #: src/screens/new-task/task-edit-screen.tsx
@@ -7415,11 +7504,6 @@ msgstr ""
 msgid "Edit"
 msgstr ""
 
-#. placeholder {0}: task.code
-#: src/screens/new-task/task-edit-screen.tsx
-msgid "Edit {0}"
-msgstr ""
-
 #: src/screens/review/object-edit-history.tsx
 msgid "Edit history"
 msgstr ""
@@ -7441,6 +7525,7 @@ msgstr ""
 msgid "Edit slides"
 msgstr ""
 
+#: src/screens/new-task/task-edit-screen.tsx
 #: src/screens/project/task-details-drawer.tsx
 #: src/screens/project/task-page-menu.tsx
 #: src/screens/project/task-row-menu.tsx
@@ -8295,6 +8380,12 @@ msgstr ""
 msgid "Folder {0}"
 msgstr ""
 
+#. placeholder {0}: slide.folder_name
+#. placeholder {1}: format.dateShort(new Date(slide.deleted_at))
+#: src/screens/project/deleted-slides-dialog.tsx
+msgid "Folder {0}. Deleted {1}"
+msgstr ""
+
 #. placeholder {0}: detail.name
 #: src/screens/project/folder-slides-editor.tsx
 msgid "Folder {0}. Labels, stains and the order of the slides."
@@ -8309,6 +8400,10 @@ msgstr ""
 #. placeholder {1}: inProject ? t`, the other ${plural(inProject, "slide is", "slides are")} in the project` : ""
 #: src/screens/upload/progress-step.tsx
 msgid "Folder {folderName} holds {0}{1}."
+msgstr ""
+
+#: src/screens/project/slide-edit-dialog.tsx
+msgid "Folder {folderName}. Label and stain."
 msgstr ""
 
 #: src/screens/review/review-top-popovers.tsx
@@ -8689,7 +8784,6 @@ msgstr ""
 msgid "Go to {firstOpen}, the first open object"
 msgstr ""
 
-#: src/screens/new-task/task-edit-screen.tsx
 #: src/screens/upload/live-wizard.tsx
 #: src/screens/upload/upload-page.tsx
 msgid "Go to {label}"
@@ -9592,6 +9686,11 @@ msgstr ""
 msgid "It goes on the left. Choose what goes on the right."
 msgstr ""
 
+#: src/screens/project/slide-delete-dialog.tsx
+#: src/screens/project/slide-project-move-dialog.tsx
+msgid "It has no decisions yet, so it is also removed from {names}."
+msgstr ""
+
 #: src/screens/admin/api-section.tsx
 msgid "It is shown once. Parfocal keeps only a fingerprint of it."
 msgstr ""
@@ -10082,6 +10181,10 @@ msgstr ""
 #: src/screens/upload/result-problems.tsx
 #: src/screens/upload/upload-page.tsx
 msgid "Leave them out"
+msgstr ""
+
+#: src/screens/new-task/task-edit-screen.tsx
+msgid "Leave without saving? Your changes to this task will be lost."
 msgstr ""
 
 #: src/screens/admin/people.tsx
@@ -11021,6 +11124,10 @@ msgstr ""
 msgid "Move {0} up"
 msgstr ""
 
+#: src/screens/project/slide-project-move-dialog.tsx
+msgid "Move {count} slides to a project"
+msgstr ""
+
 #: src/screens/admin/role-permissions.tsx
 msgid "Move a slide between folders"
 msgstr ""
@@ -11051,6 +11158,14 @@ msgstr ""
 msgid "Move slide"
 msgstr ""
 
+#: src/screens/project/slide-project-move-dialog.tsx
+msgid "Move slide {first} to a project"
+msgstr ""
+
+#: src/screens/project/slide-project-move-dialog.tsx
+msgid "Move slides"
+msgstr ""
+
 #: ../../packages/ui/src/components/smart-minimap.tsx
 msgid "Move the minimap"
 msgstr ""
@@ -11067,9 +11182,22 @@ msgstr ""
 msgid "Move to"
 msgstr ""
 
+#: src/screens/project/slide-row-menu.tsx
+#: src/screens/project/slides-tab.tsx
+msgid "Move to project"
+msgstr ""
+
 #: ../../packages/ui/src/components/report-editor-pages.tsx
 #: src/screens/project/folder-row-menu.tsx
 msgid "Move up"
+msgstr ""
+
+#: src/screens/project/slide-project-move-dialog.tsx
+msgid "Moved {count} slides to {name}."
+msgstr ""
+
+#: src/screens/project/slide-project-move-dialog.tsx
+msgid "Moved {first} to {name}."
 msgstr ""
 
 #: src/screens/jobs/job-window-screen.tsx
@@ -11118,6 +11246,10 @@ msgstr ""
 
 #: src/routes/prototype.tsx
 msgid "My work · To review"
+msgstr ""
+
+#: src/screens/new-task/task-edit-screen.tsx
+msgid "name"
 msgstr ""
 
 #: ../../packages/ui/src/components/new-forms.tsx
@@ -11374,7 +11506,6 @@ msgstr ""
 #: src/screens/annotate-task/new-annotate-task.tsx
 #: src/screens/disagreements/adjudicator-view.tsx
 #: src/screens/new-task/new-task-screen.tsx
-#: src/screens/new-task/task-edit-screen.tsx
 #: src/screens/review/guided-review.tsx
 #: src/screens/upload/live-wizard.tsx
 #: src/screens/upload/upload-page.tsx
@@ -11539,6 +11670,10 @@ msgstr ""
 
 #: src/screens/admin/deleted-projects.tsx
 msgid "No deleted projects"
+msgstr ""
+
+#: src/screens/project/deleted-slides-dialog.tsx
+msgid "No deleted slides."
 msgstr ""
 
 #: ../../packages/ui/src/components/team.tsx
@@ -12152,10 +12287,6 @@ msgstr ""
 
 #: src/screens/evaluation/report-pages.tsx
 msgid "Nothing changed after sign-off."
-msgstr ""
-
-#: src/screens/new-task/task-edit-screen.tsx
-msgid "Nothing changed yet."
 msgstr ""
 
 #: src/screens/project/settings-tab.tsx
@@ -13194,6 +13325,10 @@ msgstr ""
 msgid "Outline of reviewer {letter} settled for {0}"
 msgstr ""
 
+#: src/screens/new-task/task-edit-screen.tsx
+msgid "outline overlap"
+msgstr ""
+
 #: src/screens/new-task/task-edit-rules.tsx
 msgid "Outline overlap"
 msgstr ""
@@ -13687,6 +13822,10 @@ msgstr ""
 msgid "Pick a model"
 msgstr ""
 
+#: src/screens/project/slide-project-move-dialog.tsx
+msgid "Pick a project"
+msgstr ""
+
 #: src/screens/evaluation/report-pages.tsx
 msgid "Pick a review task to compare with."
 msgstr ""
@@ -14083,6 +14222,7 @@ msgstr ""
 #: src/screens/disagreements/queue-screen.tsx
 #: src/screens/evaluation/report-pages.tsx
 #: src/screens/my-work/all-slides-tab.tsx
+#: src/screens/project/slide-project-move-dialog.tsx
 #: src/screens/team/team-screen.tsx
 #: src/screens/upload/live-wizard.tsx
 #: src/shell/page-title-names.ts
@@ -14858,17 +14998,32 @@ msgstr ""
 
 #: src/screens/admin/deleted-projects.tsx
 #: src/screens/admin/templates.tsx
+#: src/screens/project/deleted-slides-dialog.tsx
 msgid "Restore"
 msgstr ""
 
 #. placeholder {0}: project.name
+#. placeholder {0}: slide.label
 #: src/screens/admin/deleted-projects.tsx
+#: src/screens/project/deleted-slides-dialog.tsx
 msgid "Restore {0}"
 msgstr ""
 
 #: src/viewer/annotate-task-panel.tsx
 #: src/viewer/stage-shape-edit.tsx
 msgid "Restore the AI original"
+msgstr ""
+
+#: src/screens/project/slide-delete-dialog.tsx
+msgid "Restored {count} slides."
+msgstr ""
+
+#: src/screens/project/slide-delete-dialog.tsx
+msgid "Restored {first}."
+msgstr ""
+
+#: src/screens/project/deleted-slides-dialog.tsx
+msgid "Restored {label}."
 msgstr ""
 
 #: src/results/add-result-set.tsx
@@ -15148,6 +15303,10 @@ msgstr ""
 msgid "Reviewer, reviews and annotates"
 msgstr ""
 
+#: src/screens/new-task/task-edit-screen.tsx
+msgid "reviewers"
+msgstr ""
+
 #: src/screens/admin/overview.tsx
 #: src/screens/admin/people.tsx
 #: src/screens/evaluation/report-pages.tsx
@@ -15267,10 +15426,6 @@ msgstr ""
 
 #: src/screens/new-task/task-edit-screen.tsx
 msgid "Reviewers who started stay, and nobody can be left without slides."
-msgstr ""
-
-#: src/screens/new-task/task-edit-screen.tsx
-msgid "Reviewers who started stay, and slides with decisions stay."
 msgstr ""
 
 #: src/app-tour/tour-chapters.ts
@@ -15927,6 +16082,10 @@ msgstr ""
 
 #: src/popout/popout-screen.tsx
 msgid "Second monitor"
+msgstr ""
+
+#: src/screens/new-task/task-edit-screen.tsx
+msgid "Sections"
 msgstr ""
 
 #: ../../packages/ui/src/components/shortcut-editor.tsx
@@ -17026,6 +17185,7 @@ msgid "Slide opinion"
 msgstr ""
 
 #: src/screens/home/home-screen.tsx
+#: src/screens/new-task/task-edit-screen.tsx
 msgid "slides"
 msgstr ""
 
@@ -18035,6 +18195,10 @@ msgid "Task timing shows how long reviews take, per task and per reviewer, so th
 msgstr ""
 
 #: src/screens/new-task/task-edit-screen.tsx
+msgid "task type"
+msgstr ""
+
+#: src/screens/new-task/task-edit-screen.tsx
 #: src/screens/new-task/task-edit-type.tsx
 msgid "Task type"
 msgstr ""
@@ -18438,6 +18602,7 @@ msgstr ""
 
 #: src/screens/project/folder-delete-dialog.tsx
 #: src/screens/project/project-delete-dialog.tsx
+#: src/screens/project/slide-delete-dialog.tsx
 msgid "The delete is kept in the audit log."
 msgstr ""
 
@@ -18627,6 +18792,10 @@ msgstr ""
 
 #: src/screens/project/slide-move-dialog.tsx
 msgid "The move and the reason are kept in the audit log."
+msgstr ""
+
+#: src/screens/project/slide-project-move-dialog.tsx
+msgid "The move is kept in the audit log of both projects."
 msgstr ""
 
 #: src/screens/project/slide-move-action.ts
@@ -19097,6 +19266,10 @@ msgstr ""
 msgid "The slide, its objects and the decision panel do not fit on a phone screen."
 msgstr ""
 
+#: src/screens/project/slide-project-move-dialog.tsx
+msgid "The slides leave their folders and land outside any folder in the project you pick."
+msgstr ""
+
 #: src/app-tour/tour-chapters.ts
 msgid "The Slides tab groups the slides of a project by folder."
 msgstr ""
@@ -19136,6 +19309,11 @@ msgstr ""
 
 #: src/screens/new-task/task-edit-rules.tsx
 msgid "The style cannot change once a decision exists."
+msgstr ""
+
+#. placeholder {0}: unmatched.join(", ")
+#: src/screens/project/slide-project-move-dialog.tsx
+msgid "The target project has no class named {0}, so those objects lose their class."
 msgstr ""
 
 #: src/screens/new-task/task-edit-screen.tsx
@@ -19411,6 +19589,11 @@ msgstr ""
 msgid "They get a one-step sign-up."
 msgstr ""
 
+#: src/screens/project/slide-delete-dialog.tsx
+#: src/screens/project/slide-project-move-dialog.tsx
+msgid "They have no decisions yet, so they are also removed from {names}."
+msgstr ""
+
 #: src/screens/admin/people-menu.tsx
 msgid "They have no open work."
 msgstr ""
@@ -19429,6 +19612,10 @@ msgstr ""
 
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "They stay open after the sign-off."
+msgstr ""
+
+#: src/screens/project/slide-project-move-dialog.tsx
+msgid "They take their {carried} along."
 msgstr ""
 
 #: src/study/study-copy.ts

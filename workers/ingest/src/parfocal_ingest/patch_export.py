@@ -164,6 +164,12 @@ class PatchSlide(Strict):
     height: int
     tiles: int
     unclassed_left_out: int
+    points_left_out: int = 0
+    rois_left_out: int = 0
+    mpp_x: float | None = None
+    mpp_y: float | None = None
+    level_mpp_x: float | None = None
+    level_mpp_y: float | None = None
 
 
 class PatchSkipped(Strict):
@@ -179,6 +185,7 @@ class PatchManifest(Strict):
     coordinates: Literal["level-0-pixels"]
     level: int
     tile_size: int
+    edge_tiles: Literal["cropped"] = "cropped"
     mask: MaskRule
     classes: list[ManifestClass]
     slides: list[PatchSlide]
@@ -224,18 +231,31 @@ class SlideSource:
     geojson: bytes
 
 
-def labelled_of(features: Sequence[Mapping[str, Any]]) -> tuple[list[Labelled], int]:
+@dataclass
+class Uncut:
+    unclassed: int = 0
+    points: int = 0
+    rois: int = 0
+
+
+def labelled_of(features: Sequence[Mapping[str, Any]]) -> tuple[list[Labelled], Uncut]:
     ranked: list[tuple[int, float, Labelled]] = []
-    unclassed = 0
+    uncut = Uncut()
     for feature in features:
         parfocal = feature["properties"]["parfocal"]
+        if parfocal["kind"] == "roi":
+            uncut.rois += 1
+            continue
         if parfocal["kind"] not in DRAWN_KINDS:
             continue
         if parfocal["class_key"] is None:
-            unclassed += 1
+            uncut.unclassed += 1
             continue
         geometry = shape_of(feature["geometry"])
-        if geometry.is_empty or geometry.geom_type not in ("Polygon", "MultiPolygon"):
+        if geometry.is_empty:
+            continue
+        if geometry.geom_type not in ("Polygon", "MultiPolygon"):
+            uncut.points += 1
             continue
         shapely.prepare(geometry)
         ranked.append(
@@ -252,7 +272,7 @@ def labelled_of(features: Sequence[Mapping[str, Any]]) -> tuple[list[Labelled], 
             )
         )
     ranked.sort(key=lambda item: (item[0], item[1]))
-    return [item[2] for item in ranked], unclassed
+    return [item[2] for item in ranked], uncut
 
 
 def tiles_of(level: Level, size: int) -> list[Tile]:
@@ -451,7 +471,7 @@ def drawn(
     coco: bool = False,
 ) -> tuple[list[Row], PatchSlide, CocoSlide]:
     level = source.pyramid.levels[level_number]
-    shapes, unclassed = labelled_of(json.loads(source.geojson)["features"])
+    shapes, uncut = labelled_of(json.loads(source.geojson)["features"])
     painter = Painter(shapes, level.downsample)
     tiles = [tile for tile in tiles_of(level, tile_size) if painter.touches(tile)]
     rows: list[Row] = []
@@ -501,9 +521,19 @@ def drawn(
         width=level.width,
         height=level.height,
         tiles=len(tiles),
-        unclassed_left_out=unclassed,
+        unclassed_left_out=uncut.unclassed,
+        points_left_out=uncut.points,
+        rois_left_out=uncut.rois,
+        mpp_x=source.pyramid.scale.mpp_x,
+        mpp_y=source.pyramid.scale.mpp_y,
+        level_mpp_x=scaled(source.pyramid.scale.mpp_x, level.downsample),
+        level_mpp_y=scaled(source.pyramid.scale.mpp_y, level.downsample),
     )
     return rows, slide, cut
+
+
+def scaled(microns: float | None, downsample: int) -> float | None:
+    return None if microns is None else microns * downsample
 
 
 def geojson_name(slide_id: uuid.UUID) -> str:
