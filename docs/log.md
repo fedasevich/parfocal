@@ -2,6 +2,10 @@
 
 Newest entries on top. One line per piece of work, naming the backlog ID where there is one and linking the result. This file is append-only.
 
+## 2026-12-10
+
+- PILOT-054 Gemini 4 Carbon in agy started PILOT-054 on 2026-12-10 and stopped at the Gemini 5-hour quota. Its unverified partial work is a wip commit on local branch agy/pilot-054 in worktree .claude/worktrees/agy-pilot-054. Next window: finish it there (intervals, Word and HTML exporters, review time, result file), verify, merge with scripts/lead/merge.sh.
+
 ## 2026-12-09
 
 - PILOT-057 (agreement statistics are checked against a reference library), built in agy by Claude Opus 5.5 and finished by Gemini 4 Carbon: agreement.py in py-common adds Cohen kappa, linear and quadratic weighted kappa and nominal, ordinal and interval Krippendorff alpha, wired into the evaluation as krippendorff_alpha, weighted_kappa, mean_weighted_kappa, certainty_alpha and per-question opinion alpha. Reference libraries are dev dependencies only, and test_agreement.py matches them on fixed samples with missing ratings and ordered scales. Comparison in docs/results/2026-12-09-agreement-reference-check.md. Gaps: outline overlap agreement needs polygon pairing, and the web evaluation screen and shared report do not show the new fields.
