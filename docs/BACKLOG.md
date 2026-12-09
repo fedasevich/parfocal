@@ -5400,7 +5400,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Found 2026-12-09 by Gemini 4 Carbon attacking the app from every direction, confirmed in the code by a Sonnet check: finish_due_deactivations runs only from its own run_once and tests, as ADR 0396 (scheduled deactivation) notes, so a leaver keeps access past the end date. deliver_pending_emails runs only after an HTTP request, so quiet hours and digest emails wait for the next notification. reminder_days is stored and TASK_DUE_SOON is in the catalogue but nothing emits it. Run the three from the scheduled worker in modal_app.py within the $30 budget.
   Done when worker tests run each sweep on a fake clock and a deployed run is logged with its cost.
   Depends on IAM-020, NOTIF-005. Size: S.
-- [ ] PILOT-084 · People search, resent invitations and workload time tell the truth
+- [x] PILOT-084 · People search, resent invitations and workload time tell the truth
   Found 2026-12-09 by Gemini 4 Carbon attacking the app from every direction, confirmed in the code by a Sonnet check: person_hits in search.py needs only slide rights, not the right to see people, and finds deactivated people. resend_invitation in invitations.py drops task_id, so a resent task invitation joins the workspace but not the task. Workload time in team_workload.py is the last decision minus the assignment time, counting idle days. Gate people search on seeing people, keep the task on resend, and use the recorded timing events for time spent.
   Done when API tests cover each of the three.
   Depends on TASK-006, TEAM-007. Size: S.
