@@ -5360,7 +5360,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Found 2026-12-09 by Gemini 4 Carbon attacking the app from every direction, confirmed in the code by a Sonnet check: adjudication endpoints in adjudications.py and disagreement_queue.py check only workspace review rights and the adjudicator row, so a member removed from the project keeps reading reviewer answers and notes. An adjudicator with the project reviewer role cannot find the task, because list_review_tasks filters on own assignments and readable_slide in project_access.py leaves out adjudicated slides. chosen in adjudications.py does not check with_adjudicator, so the same object can be sent twice.
   Done when API tests refuse a removed adjudicator, list the task and its slides for a reviewer role adjudicator, and refuse a second send of the same object.
   Depends on ADJ-008. Size: S.
-- [ ] PILOT-074 · Blinded reviewers see no one else's name, progress or decision count
+- [x] PILOT-074 · Blinded reviewers see no one else's name, progress or decision count
   Found 2026-12-09 by Gemini 4 Carbon attacking the app from every direction, confirmed in the code by a Sonnet check: on a blinded task get_review_task_states in review_states.py returns every reviewer's id, state and submit time, and task_slides_of in review_tasks.py returns all reviewer ids and a decision count summed over reviewers, which the task row and Details drawer show. Decision content does not leak. Until a reviewer has submitted, as the sees_reviewer rule in blinding.py allows, return only their own row and count.
   Done when an API test on a blinded task as a reviewer sees only their own state and count before submitting and the others after.
   Depends on TASK-004. Size: S.
