@@ -125,7 +125,7 @@ import {
   fakeRunSetIds,
   toSharedAiObjects,
 } from "./shared-layer-handlers.ts";
-import { markSlideSubmitted } from "./submitted-slides.ts";
+import { isSlideSubmitted, markSlideReopened, markSlideSubmitted } from "./submitted-slides.ts";
 import { fakeView } from "./view.ts";
 import { fakeViewerIssue } from "./viewer-scene.ts";
 import { toReviewTaskDetail, toTaskStates } from "./work-handlers.ts";
@@ -891,10 +891,12 @@ export function reviewHandlers(): RequestHandler[] {
     http.put<{ taskId: string; slideId: string }>(
       "*/api/review-tasks/:taskId/slides/:slideId/decisions/:objectId",
       ({ params }) =>
-        firstReadOpen(params.taskId, params.slideId)
+        slideLocked(params.taskId, params.slideId) ??
+        (firstReadOpen(params.taskId, params.slideId)
           ? problem(409, "first-read-open", "Record your first read before you judge the AI")
-          : undefined,
+          : undefined),
     ),
+    ...lockedWrites(),
     getSaveDecisionMockHandler(async ({ request, params }) => {
       const body = (await request.json()) as ReviewDecisionDraft;
       const taskId = String(params["taskId"]);
@@ -906,9 +908,10 @@ export function reviewHandlers(): RequestHandler[] {
     http.post<{ taskId: string; slideId: string }>(
       "*/api/review-tasks/:taskId/slides/:slideId/decisions/batch",
       ({ params }) =>
-        firstReadOpen(params.taskId, params.slideId)
+        slideLocked(params.taskId, params.slideId) ??
+        (firstReadOpen(params.taskId, params.slideId)
           ? problem(409, "first-read-open", "Record your first read before you judge the AI")
-          : undefined,
+          : undefined),
     ),
     getSaveDecisionBatchMockHandler(async ({ request, params }) => {
       const batch = (await request.json()) as DecisionBatch;
@@ -1012,6 +1015,40 @@ export function reviewHandlers(): RequestHandler[] {
     }),
   ];
 }
+
+const slideLocked = (taskId: string, slideId: string) =>
+  isSlideSubmitted(taskId, slideId, fakeView().viewer)
+    ? problem(
+        409,
+        "already-submitted",
+        "This slide is submitted. Reopen it to change your decisions",
+      )
+    : undefined;
+
+type SlideParams = { taskId: string; slideId: string };
+
+const lockedWrites = () => [
+  http.delete<SlideParams>(
+    "*/api/review-tasks/:taskId/slides/:slideId/decisions/:objectId",
+    ({ params }) => slideLocked(params.taskId, params.slideId),
+  ),
+  http.post<SlideParams>(
+    "*/api/review-tasks/:taskId/slides/:slideId/decisions/batch-clear",
+    ({ params }) => slideLocked(params.taskId, params.slideId),
+  ),
+  http.put<SlideParams>(
+    "*/api/review-tasks/:taskId/slides/:slideId/skips/:objectId",
+    ({ params }) => slideLocked(params.taskId, params.slideId),
+  ),
+  http.delete<SlideParams>(
+    "*/api/review-tasks/:taskId/slides/:slideId/skips/:objectId",
+    ({ params }) => slideLocked(params.taskId, params.slideId),
+  ),
+  http.post<SlideParams>("*/api/review-tasks/:taskId/slides/:slideId/reopen", ({ params }) => {
+    markSlideReopened(params.taskId, params.slideId, fakeView().viewer);
+    return undefined;
+  }),
+];
 
 function fakeDecision(taskId: string, objectId: string, body: ReviewDecisionDraft): ReviewDecision {
   const index = reviewObjects.findIndex((item) => item.object === objectId);
