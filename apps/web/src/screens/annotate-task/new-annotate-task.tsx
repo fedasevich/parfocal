@@ -37,6 +37,7 @@ import { plural } from "../format.ts";
 import { checkChangeOf, checkPresetOf } from "../new-task/annotate-draft.ts";
 import { toPersonInfo } from "../people.ts";
 import { okData } from "../placeholder.tsx";
+import { cellsOfChosenSets, chosenSetOf } from "./chosen-cells.ts";
 import { type AnnotateStep, annotateStepKeys } from "./step-keys.ts";
 
 type NewAnnotateTaskProps = {
@@ -115,9 +116,7 @@ export function NewAnnotateTask({ projectId, step, preset, slides, onStep }: New
     (id) => (slideRows.find((row) => row.id === id)?.results.length ?? 0) > 0,
   );
   const slidesWithResult = withResult.length;
-  const cellsInScope = resultSets
-    .filter((set) => withResult.includes(set.slide_id))
-    .reduce((total, set) => total + set.cell_count, 0);
+  const cellsInScope = cellsOfChosenSets(slideRows, resultSets, withResult);
   const toCheck =
     options.scope === "none"
       ? 0
@@ -174,7 +173,7 @@ export function NewAnnotateTask({ projectId, step, preset, slides, onStep }: New
           slide_ids: picked,
           result_sets: options.hasResult
             ? withResult.flatMap((id) => {
-                const resultSetId = slideRows.find((row) => row.id === id)?.results[0]?.id;
+                const resultSetId = chosenSetOf(slideRows.find((row) => row.id === id));
                 return resultSetId ? [{ slide_id: id, result_set_id: resultSetId }] : [];
               })
             : [],

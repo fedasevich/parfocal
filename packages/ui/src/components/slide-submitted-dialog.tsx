@@ -3,7 +3,7 @@ import { Button } from "@parfocal/ui/components/button";
 import { Icon } from "@parfocal/ui/components/icon";
 import { Keycap } from "@parfocal/ui/components/keycap";
 import { SkeletonLine } from "@parfocal/ui/components/skeleton";
-import { useEffect } from "react";
+import { useLayoutEffect } from "react";
 
 type NextSlideInfo = {
   thumbUrl: string;
@@ -36,7 +36,7 @@ function SlideSubmittedDialog({
   onBreak,
   onClose,
 }: SlideSubmittedDialogProps) {
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!onClose) return;
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape" && !event.defaultPrevented) onClose();

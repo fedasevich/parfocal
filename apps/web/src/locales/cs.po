@@ -5348,6 +5348,10 @@ msgstr ""
 msgid "Changes to people, projects and settings show up here as they happen."
 msgstr ""
 
+#: src/viewer/annotate-task-panel.tsx
+msgid "Changes to this signed-off slide are listed with your reason."
+msgstr ""
+
 #: src/screens/developer/developer-screen.tsx
 msgid "Channels"
 msgstr ""
@@ -6290,6 +6294,14 @@ msgstr ""
 
 #: src/screens/developer/developer-screen.tsx
 msgid "Corner"
+msgstr ""
+
+#: src/viewer/annotate-task-panel.tsx
+msgid "Correct a signed-off slide"
+msgstr ""
+
+#: src/viewer/annotate-task-panel.tsx
+msgid "Correct this slide"
 msgstr ""
 
 #: src/screens/onboarding/sign-up-screen.tsx
@@ -7781,6 +7793,10 @@ msgstr ""
 msgid "Every change is kept in the audit log."
 msgstr ""
 
+#: src/viewer/annotate-task-panel.tsx
+msgid "Every change you make now is listed with the evaluation."
+msgstr ""
+
 #: src/screens/admin/connect-model.tsx
 msgid "Every class has a match."
 msgstr ""
@@ -8493,6 +8509,10 @@ msgstr ""
 
 #: src/screens/project/add-class-modal.tsx
 msgid "For example Necrosis"
+msgstr ""
+
+#: src/viewer/annotate-task-panel.tsx
+msgid "For example, a cell was marked on the wrong class"
 msgstr ""
 
 #: src/viewer/annotate-task-panel.tsx
@@ -17592,6 +17612,10 @@ msgstr ""
 msgid "Start collapsed"
 msgstr ""
 
+#: src/viewer/annotate-task-panel.tsx
+msgid "Start correcting"
+msgstr ""
+
 #: src/screens/my-work/to-review-tab.tsx
 msgid "Start deciding"
 msgstr ""
@@ -21791,6 +21815,10 @@ msgstr ""
 
 #: src/viewer/task-slide-check.tsx
 msgid "You can open the task, or look at the slide on its own. Nothing was changed."
+msgstr ""
+
+#: src/viewer/annotate-task-panel.tsx
+msgid "You change objects on the signed-off layer"
 msgstr ""
 
 #: ../../packages/ui/src/components/annotate-task.tsx

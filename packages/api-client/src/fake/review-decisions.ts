@@ -154,15 +154,20 @@ export const objectsOn = (taskId: string, slideId: string) => {
   return [];
 };
 
-export const reviewOrderFor = (taskId: string, slideId: string): ReviewOrder => {
+export const reviewOrderFor = (
+  taskId: string,
+  slideId: string,
+  offset = 0,
+  limit = 1000,
+): ReviewOrder => {
   const annotated = annotateStoredOrder(taskId, slideId);
   if (annotated !== null) {
     return {
       task_id: taskId,
       slide_id: slideId,
       total: annotated.length,
-      offset: 0,
-      objects: annotated,
+      offset,
+      objects: annotated.slice(offset, offset + limit),
     };
   }
   const objects = objectsOn(taskId, slideId);

@@ -6,14 +6,17 @@ import {
   apiFetch,
   type ChangedAiObjects,
   type CheckDraft,
+  getReviewOrder,
   type LayerObject,
   listSharedAiObjects,
+  type ReviewOrder,
   type SharedAiObject,
   type SharedAiObjects,
   type SharedLayer,
   type TaskSlide,
 } from "@parfocal/api-client";
 import { useQuery } from "@tanstack/react-query";
+import { withEditReason } from "./edit-reason.ts";
 
 export type { SharedAiObject };
 
@@ -26,7 +29,7 @@ const sharedLayerPath = (taskId: string, slideId: string) =>
 type Answer<T> = { readonly data: T; readonly status: 200; readonly headers: Headers };
 
 const send = <T>(url: string, method: string, body?: unknown) =>
-  apiFetch<Answer<T>>(url, {
+  apiFetch<Answer<T>>(method === "GET" ? url : withEditReason(url), {
     method,
     ...(body === undefined
       ? {}
@@ -116,5 +119,34 @@ export const useSharedAiObjects = (taskId: string, slideId: string, enabled: boo
   useQuery({
     queryKey: sharedAiObjectsKey(taskId, slideId),
     queryFn: () => readSharedAiObjects(taskId, slideId),
+    enabled,
+  });
+
+const ORDER_PAGE = 1000;
+
+async function orderPage(taskId: string, slideId: string, offset: number) {
+  const answer = await getReviewOrder(taskId, slideId, { offset, limit: ORDER_PAGE });
+  if (answer.status !== 200) throw new Error(answer.data.title);
+  return answer;
+}
+
+export async function readReviewOrder(
+  taskId: string,
+  slideId: string,
+): Promise<Answer<ReviewOrder>> {
+  const first = await orderPage(taskId, slideId, 0);
+  const objects = [...first.data.objects];
+  while (objects.length < first.data.total) {
+    const page = await orderPage(taskId, slideId, objects.length);
+    if (page.data.objects.length === 0) break;
+    objects.push(...page.data.objects);
+  }
+  return { ...first, data: { ...first.data, objects } };
+}
+
+export const useFullReviewOrder = (taskId: string, slideId: string, enabled: boolean) =>
+  useQuery({
+    queryKey: [`${slidePath(taskId, slideId)}/order`, "all"] as const,
+    queryFn: () => readReviewOrder(taskId, slideId),
     enabled,
   });

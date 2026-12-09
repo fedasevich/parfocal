@@ -7,7 +7,6 @@ import {
   type RemovedObject,
   type SharedLayer,
   useGetMe,
-  useGetReviewOrder,
   useListSlideResultSets,
 } from "@parfocal/api-client";
 import {
@@ -76,6 +75,7 @@ import {
   slideStatusKey,
   slideStatusQuery,
   uncheckSlide,
+  useFullReviewOrder,
   useSharedAiObjects,
   useSharedLayer,
 } from "../annotations/annotate-task-api.ts";
@@ -83,6 +83,7 @@ import { loadClipper, mapOf } from "../annotations/brush.ts";
 import { BrushLayer } from "../annotations/brush-layer.tsx";
 import { confirmAction, confirmActions, confirms } from "../annotations/check-state.ts";
 import { useClassKeys } from "../annotations/class-keys.ts";
+import { editReasonParams, setEditReason } from "../annotations/edit-reason.ts";
 import {
   guideAction,
   guidedAvailable,
@@ -93,7 +94,6 @@ import {
 } from "../annotations/guided-check.ts";
 import { keeperOf, mergeRings, partsOf, ringsOfGeometry } from "../annotations/split-merge.ts";
 import { interruptMotion } from "../annotations/stage-pointer.ts";
-
 import type { SaveState } from "../annotations/use-saved-annotations.ts";
 import { useBindings } from "../keys/personal-keys.ts";
 import type { Fired } from "../keys/registry.ts";
@@ -196,6 +196,10 @@ export function AnnotateTaskPanel({
   const [refusal, setRefusal] = useState<string | null>(null);
   const [guided, setGuided] = useState(false);
   const [addingRun, setAddingRun] = useState<string | null>(null);
+  const [correctedOn, setCorrectedOn] = useState<string | null>(null);
+  const slideKey = `${taskId}/${slideId}`;
+  const correcting = correctedOn === slideKey;
+  const [askingReason, setAskingReason] = useState(false);
   const [splitting, setSplitting] = useState<string | null>(null);
   const madeParts = useRef(new WeakMap<AiEntry, readonly RemovedObject[]>());
   const serverSide = useRef({ onAdopt, onDrop });
@@ -263,6 +267,11 @@ export function AnnotateTaskPanel({
     [refresh, refusalOf],
   );
 
+  useEffect(() => {
+    if (correctedOn !== slideKey) setEditReason(null);
+  }, [correctedOn, slideKey]);
+  useEffect(() => () => setEditReason(null), []);
+
   const resumedSignOff = useRef(false);
   const [signingOff, runSignOff] = useBusy();
   const signOff = useCallback(
@@ -297,13 +306,8 @@ export function AnnotateTaskPanel({
   const newRuns = runsToAddOf(okData(setsQuery.data) ?? [], task);
   const addingSet = newRuns.find((set) => set.id === addingRun);
 
-  const orderQuery = useGetReviewOrder(
-    taskId,
-    slideId,
-    { limit: 1000 },
-    { query: { enabled: guided && task.resultSetId !== null } },
-  );
-  const stored = okData(orderQuery.data);
+  const orderQuery = useFullReviewOrder(taskId, slideId, guided && task.resultSetId !== null);
+  const stored = orderQuery.data?.data;
   const storedOrder =
     stored === undefined || stored.objects.length === 0
       ? null
@@ -316,7 +320,8 @@ export function AnnotateTaskPanel({
   const cells = useMemo(() => cellsOf(shownAi, pending), [shownAi, pending]);
   const step = slideStepOf(status, me);
   const lookOnly = task.readOnly === true;
-  const locked = step === "signed-off" || lookOnly;
+  const canCorrect = step === "signed-off" && task.owner && !lookOnly;
+  const locked = lookOnly || (step === "signed-off" && !correcting);
   const counts = aiCheckCounts(ai);
   const classCounts = classCountsOf(classes, [
     ...drawn,
@@ -715,7 +720,7 @@ export function AnnotateTaskPanel({
   const guidedObjectWaits = () => !working.current && selectedAi?.check === "unchecked";
 
   const addRunNow = (resultSetId: string, reason?: string) =>
-    void run(() => addRun(taskId, slideId, resultSetId, reason));
+    void run(() => addRun(taskId, slideId, resultSetId, reason ?? editReasonParams()?.reason));
 
   const next = onOpenSlide === undefined ? null : nextSlideOf(task.slideIds, slideId, statuses, me);
   const summary = nothingToMark
@@ -807,6 +812,36 @@ export function AnnotateTaskPanel({
               }))}
               signingOff={signingOff}
               onSignOff={signOff}
+            />
+          ) : null}
+          {canCorrect && !correcting ? (
+            <Button size="sm" data-testid="correct-slide" onClick={() => setAskingReason(true)}>
+              <Trans>Correct this slide</Trans>
+            </Button>
+          ) : null}
+          {correcting ? (
+            <p className="m-0 text-body-sm text-fg-dim" data-testid="correcting-note">
+              <Trans>Changes to this signed-off slide are listed with your reason.</Trans>
+            </p>
+          ) : null}
+          {askingReason ? (
+            <ReasonModal
+              title={t`Correct a signed-off slide`}
+              subtitle={t`This slide is signed off`}
+              whatLabel={t`What changes`}
+              what={t`You change objects on the signed-off layer`}
+              label={t`Reason`}
+              placeholder={t`For example, a cell was marked on the wrong class`}
+              help={t`The reason goes into the history of the layer.`}
+              hint={t`Every change you make now is listed with the evaluation.`}
+              primary={t`Start correcting`}
+              tooShort={t`Give a reason of at least 10 characters.`}
+              onClose={() => setAskingReason(false)}
+              onSubmit={(reason) => {
+                setAskingReason(false);
+                setEditReason(reason);
+                setCorrectedOn(slideKey);
+              }}
             />
           ) : null}
           {step !== "open" ? (

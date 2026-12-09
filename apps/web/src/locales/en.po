@@ -5350,6 +5350,10 @@ msgstr "Changes belong to this task. The template itself stays as it is."
 msgid "Changes to people, projects and settings show up here as they happen."
 msgstr "Changes to people, projects and settings show up here as they happen."
 
+#: src/viewer/annotate-task-panel.tsx
+msgid "Changes to this signed-off slide are listed with your reason."
+msgstr "Changes to this signed-off slide are listed with your reason."
+
 #: src/screens/developer/developer-screen.tsx
 msgid "Channels"
 msgstr "Channels"
@@ -6293,6 +6297,14 @@ msgstr "Copying. The slide keeps its ID, reviews and annotations."
 #: src/screens/developer/developer-screen.tsx
 msgid "Corner"
 msgstr "Corner"
+
+#: src/viewer/annotate-task-panel.tsx
+msgid "Correct a signed-off slide"
+msgstr "Correct a signed-off slide"
+
+#: src/viewer/annotate-task-panel.tsx
+msgid "Correct this slide"
+msgstr "Correct this slide"
 
 #: src/screens/onboarding/sign-up-screen.tsx
 msgid "Could not check the code."
@@ -7786,6 +7798,10 @@ msgstr "Every assigned expert has to check the slide first."
 msgid "Every change is kept in the audit log."
 msgstr "Every change is kept in the audit log."
 
+#: src/viewer/annotate-task-panel.tsx
+msgid "Every change you make now is listed with the evaluation."
+msgstr "Every change you make now is listed with the evaluation."
+
 #: src/screens/admin/connect-model.tsx
 msgid "Every class has a match."
 msgstr "Every class has a match."
@@ -8499,6 +8515,10 @@ msgstr "For example an expert for the hard ones."
 #: src/screens/project/add-class-modal.tsx
 msgid "For example Necrosis"
 msgstr "For example Necrosis"
+
+#: src/viewer/annotate-task-panel.tsx
+msgid "For example, a cell was marked on the wrong class"
+msgstr "For example, a cell was marked on the wrong class"
 
 #: src/viewer/annotate-task-panel.tsx
 msgid "For example, a newer model run finished"
@@ -17601,6 +17621,10 @@ msgstr "Start a thread on the slide and mention a colleague with @. They are tol
 msgid "Start collapsed"
 msgstr "Start collapsed"
 
+#: src/viewer/annotate-task-panel.tsx
+msgid "Start correcting"
+msgstr "Start correcting"
+
 #: src/screens/my-work/to-review-tab.tsx
 msgid "Start deciding"
 msgstr "Start deciding"
@@ -21801,6 +21825,10 @@ msgstr "You can open the task to annotate its slides. Nothing was changed."
 #: src/viewer/task-slide-check.tsx
 msgid "You can open the task, or look at the slide on its own. Nothing was changed."
 msgstr "You can open the task, or look at the slide on its own. Nothing was changed."
+
+#: src/viewer/annotate-task-panel.tsx
+msgid "You change objects on the signed-off layer"
+msgstr "You change objects on the signed-off layer"
 
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "You checked this slide"

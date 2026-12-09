@@ -12,6 +12,7 @@ import {
   getAnnotation,
 } from "@parfocal/api-client";
 import { theirsFromCurrent, vanished } from "./conflicts.ts";
+import { editReasonParams } from "./edit-reason.ts";
 import { classifyStatus, type Outcome, type Transport } from "./save-queue.ts";
 
 const failure = (status: number): Outcome<never> => ({
@@ -128,7 +129,7 @@ export function sharedLayerTransport(taskId: string, slideId: string): Transport
   return {
     create: async (body) => {
       try {
-        const response = await createSharedObject(taskId, slideId, body);
+        const response = await createSharedObject(taskId, slideId, body, editReasonParams());
         if (response.status !== 201) return failure(response.status);
         return {
           kind: "done",
@@ -144,7 +145,13 @@ export function sharedLayerTransport(taskId: string, slideId: string): Transport
     },
     update: async (id, version, body) => {
       try {
-        const response = await changeSharedObject(taskId, slideId, id, editOf(version, body));
+        const response = await changeSharedObject(
+          taskId,
+          slideId,
+          id,
+          editOf(version, body),
+          editReasonParams(),
+        );
         if (response.status !== 200) return failure(response.status);
         return { kind: "done", value: { version: response.data.version } };
       } catch (error) {
@@ -153,7 +160,7 @@ export function sharedLayerTransport(taskId: string, slideId: string): Transport
     },
     remove: async (id, version) => {
       try {
-        await deleteSharedObject(taskId, slideId, id, { version });
+        await deleteSharedObject(taskId, slideId, id, { version, ...editReasonParams() });
         return { kind: "done", value: null };
       } catch (error) {
         if (isGone(error)) return { kind: "done", value: null };

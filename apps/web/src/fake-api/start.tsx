@@ -4,6 +4,7 @@ import {
   sessionLockHandlers,
   setFakeAiStreaming,
   setFakeBestScene,
+  setFakeBigAiResult,
   setFakeBulkSlides,
   setFakeConnectModelScene,
   setFakeJobsScene,
@@ -68,6 +69,7 @@ export async function startFakeApi(
   setFakeSampleDelay(Number(search["sampleDelay"] ?? 0) || 0);
   setFakeSearchDelay(Number(search["searchDelay"] ?? 0) || 0);
   setFakeSharedAiDelay(Number(search["aiDelay"] ?? 0) || 0);
+  setFakeBigAiResult(Number(search["bigAi"] ?? 0) || 0);
   const sessionLock = scope === "all" ? sessionLockHandlers() : [];
   await startFakeWorker([...sessionLock, ...fakeApiHandlers(scope)]);
   mountFakeDataBadge(scope, queryClient);

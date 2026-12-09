@@ -5396,7 +5396,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Found 2026-12-09 by Gemini 4 Carbon attacking the app from every direction, confirmed in the code by a Sonnet check: get_shared_layer_groups in layer_groups.py returns the stored groups unfiltered, and set_shared_layer_groups overwrites the whole value with no version check, so one annotator can wipe another's groups. Filter items the person may not see, as the per-slide groups do, and refuse a stale write.
   Done when API tests filter an unseen item and refuse a stale write.
   Depends on PROTO-066, ANN-030. Size: XS.
-- [ ] PILOT-082 · A signed-off annotate slide can be corrected, and guided check reaches every object
+- [x] PILOT-082 · A signed-off annotate slide can be corrected, and guided check reaches every object
   Found 2026-12-09 by Gemini 4 Carbon attacking the app from every direction, confirmed in the code by a Sonnet check: the annotate panel locks every edit once a slide is signed off, although the API accepts an owner edit with a reason and has no reopen. Guided check asks for the order with limit 1000 and no offset, so it stops at 1000 objects. The new annotate task wizard sends the first result set but sums cells over every set. Let the owner edit a signed-off slide with a reason, page the order, and count cells of the chosen set only.
   Done when Playwright specs on the fake API correct a signed-off slide with a reason and step past object 1000 in guided check, and a component test counts one set.
   Depends on TASK-019, GUIDE-020. Size: S.
