@@ -5376,7 +5376,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Found 2026-12-09 by Gemini 4 Carbon attacking the app from every direction, confirmed in the code by a Sonnet check: decisions and edits are refused on a withdrawn task, but withdrawn_at is never read in review_states.py, task_changes.py, dataset_versions.py or report_links.py, so a withdrawn task can still be submitted, signed off, frozen as a dataset and read through a shared report link, and there is no way to bring it back. Refuse those actions with a plain reason, close its shared links, and add Restore for the researcher.
   Done when API tests refuse submit, sign-off, freeze and a shared link on a withdrawn task and restore it, and a Playwright spec on the fake API restores one.
   Depends on PROTO-051, EVAL-012. Size: S.
-- [ ] PILOT-077 · A signed-off task keeps its scope, and late edits rebuild the final layer before a freeze
+- [x] PILOT-077 · A signed-off task keeps its scope, and late edits rebuild the final layer before a freeze
   Found 2026-12-09 by Gemini 4 Carbon attacking the app from every direction, confirmed in the code by a Sonnet check: after sign-off change_review_task in review_tasks.py still accepts a new scope and rewrites the review order, and status_of in final_layers.py marks the final layer current from the task version only, so a dataset freeze after a logged post sign-off edit of ADR 0069 (soft lock after sign-off) uses a layer built before the edit. Refuse scope changes after sign-off and mark the final layer stale on any later edit so a freeze rebuilds it.
   Done when API tests refuse a scope change after sign-off and freeze a dataset after a late edit that contains the edit.
   Depends on PROTO-115, EVAL-002. Size: S.
