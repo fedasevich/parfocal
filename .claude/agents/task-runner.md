@@ -1,6 +1,6 @@
 ---
 name: task-runner
-description: Does one backlog task end to end in its own context, then hands back. Use for any task. Pass model opus only for design-heavy backend work, security or tricky bugs.
+description: Does one backlog task end to end in its own context, then hands back. Use it to run one backlog task the lead has picked. Pass model opus only for design-heavy UI or backend work, security or tricky bugs.
 model: sonnet
 effort: medium
 ---
@@ -19,4 +19,4 @@ You do exactly one backlog task, named in your prompt, then stop.
 - Keep turns few by batching calls, because on the Pro plan one turn can cost about half a percent of the 5-hour limit. Finish the task in this agent. Do not split leftovers into new tasks. Hand back unfinished, with `board.py move ID in-progress --note "next step"`, only when something outside your reach blocks you.
 - Obey the usage hook. When it says the reading is old, call `mcp__ccd_session_mgmt__get_usage`, loading it first with ToolSearch `select:mcp__ccd_session_mgmt__get_usage` if it is deferred. When it says pause, commit your work in progress on your own branch and hand back with the first line `PAUSED for usage until HH:MM` and the exact next step. The lead resumes you with SendMessage after the reset, so the task goes on with your context.
 - Ask the lead only real product questions, one message with lettered options.
-- Your hand-back is at most 10 lines: done or not, commit, what is left, questions.
+- Your hand-back gives only: done or not, the commit, what is left, and questions, because the lead pays for every word it reads.

@@ -28,7 +28,7 @@ Every word written is paid for again by every later reader.
 |---|---|
 | Log entry | 1 to 3 sentences: what, where, anything surprising. Detail goes in the commit body or a knowledge file |
 | Claim note | One sentence |
-| Hand-back from a subagent | At most 10 lines: done or not, commit, what is left, questions |
+| Hand-back from a subagent | Only: done or not, commit, what is left, questions |
 | Chat report to the owner | At most 10 lines plus questions |
 | ADR | About one page. Options as a short table |
 | `docs/decisions.md` item | Two sentences of context, one line per option |
@@ -49,9 +49,9 @@ Name a group of tasks by its epic or purpose ("the PROTO screen tasks") instead 
 | Work | Model |
 |---|---|
 | Routine UI, routine backend, tests for existing code | Sonnet, medium effort, the task-runner default |
-| ADRs, research checks, backend design, security, tricky bugs | Opus |
+| ADRs, research checks, UI or backend design, security, tricky bugs | Opus |
 | Board moves, index rows, log lines, simple doc edits | Haiku |
-| Second opinion | Gemini 4 Carbon through agy, as the next section says. Fable only when agy is out of quota |
+| Second opinion | Gemini 4 Carbon through agy, as the next section says |
 
 ## Carbon as advisor
 
@@ -96,7 +96,7 @@ The owner's Claude plan is Pro since 2026-11-30, with a 5-hour and a weekly limi
 
 ## Picking the next task
 
-Advice from Fable on 2026-11-02, accepted by the owner. Since 2026-11-13 the production slice comes before everything else, with production as the only cloud environment until the first real user ([ADR 0293](../adr/0293-production-only-until-the-first-real-user.md), production only until the first real user): OPS-002 (deploy definitions), SKEL-001 (production environment exists), OPS-005 (continuous deployment) and SKEL-009 (CI deploys main to production). On 2026-11-14 the owner paused deploys until the app is more ready for production (decision 96, option B), so the production slice waits and the order below applies, with tasks that close an epic or a milestone first. Take the first ready task that passes, in this order:
+Advice the owner accepted on 2026-11-02. Since 2026-11-13 the production slice comes before everything else, with production as the only cloud environment until the first real user ([ADR 0293](../adr/0293-production-only-until-the-first-real-user.md), production only until the first real user): OPS-002 (deploy definitions), SKEL-001 (production environment exists), OPS-005 (continuous deployment) and SKEL-009 (CI deploys main to production). On 2026-11-14 the owner paused deploys until the app is more ready for production (decision 96, option B), so the production slice waits and the order below applies, with tasks that close an epic or a milestone first. Take the first ready task that passes, in this order:
 
 1. The annotation path (milestone MA), in the order [ADR 0237](../adr/0237-annotate-tasks-on-one-shared-layer.md) (annotate tasks on one shared layer) lists, with TASK-015 (check options) after TASK-013, PROTO-020 (annotate task screens over fake data) before SHELL-004 and ANN-032 (check state) and GUIDE-019 (guided check) after ANN-031 as [ADR 0238](../adr/0238-check-options-and-presets-on-annotate-tasks.md) adds, since 2026-11-04.
 2. The thesis slice: the SKEL walking skeleton tasks, EVAL-002 (evaluation report page), EVAL-003 (exports) and PILOT-004 (pilot data onboarding).
@@ -111,7 +111,7 @@ The way the owner runs a batch of tasks, used for the overnight run of 2026-11-0
 
 How many agents and which model:
 
-- Fable has its own limit, separate from the plan limits the status line shows, and the owner keeps it mostly for advising. Give a task to a Fable agent only when it is truly heavy and the choice of model makes a real difference, such as a new slide format reader, renderer or performance work, a security design or a red CI with no clear cause. On the Pro plan `get_usage` shows no separate Fable window, so check it before any Fable use and skip Fable if it would spend the shared limit. Routine frontend and backend tasks go to Sonnet, design-heavy backend tasks to Opus with medium effort, and small mechanical follow-ups, such as applying an answered decision to one file, go to Sonnet.
+- Routine frontend and backend tasks go to Sonnet, design-heavy UI or backend tasks to Opus with medium effort, and small mechanical follow-ups, such as applying an answered decision to one file, go to Sonnet.
 - One agent at a time on the Pro plan (owner, 2026-11-30). When the owner asks to use up a limit, run two at once until the window the owner names reaches 92%, and go back to one as soon as the 5-hour usage passes 60%. A run of tasks spans 5-hour windows by the pause in [Plan usage limits](#plan-usage-limits) rather than by more agents.
 - In such a run prefer tasks that close an epic or a milestone: run `board.py counts` and pick the last open tasks of the nearest complete epics.
 - Remove finished worktrees. A merged agent worktree is dead weight of 1 to 3 GB, and deleting many at once makes WebStorm and fseventsd use several cores, so prune after every push rather than in one big batch. Pause the agents' test runs while a large cleanup runs. Branches stay, so a removed worktree can be recreated with `git worktree add`.
