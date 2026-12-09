@@ -7,6 +7,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@parfocal/ui/components/select";
+import { SmallModal } from "@parfocal/ui/components/small-modal";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { brushDefaultSize, brushModeOf, stepBrushSize } from "../annotations/brush.ts";
 import { strokeSamples } from "../annotations/freehand.ts";
@@ -75,6 +76,7 @@ function PaintedMapPanel({ engine, stage, session }: PanelProps) {
   const camera = useSyncExternalStore(engine.subscribeCamera, engine.getCamera);
   const rect = useStageRect(stage);
   const [open, setOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [name, setName] = useState(defaultName);
   const [size, setSize] = useState(brushDefaultSize);
   const [stroke, setStroke] = useState<Stroke | null>(null);
@@ -258,6 +260,8 @@ function PaintedMapPanel({ engine, stage, session }: PanelProps) {
             <span role="status" data-testid="painted-map-status">
               {state.phase === "changed" ? (
                 <Trans>This map changed since you opened it, open it again</Trans>
+              ) : state.phase === "kept" ? (
+                <Trans>A signed-off task uses this slide, so its maps stay</Trans>
               ) : state.phase === "failed" ? (
                 <Trans>That did not work, try again</Trans>
               ) : state.dirty ? (
@@ -314,6 +318,15 @@ function PaintedMapPanel({ engine, stage, session }: PanelProps) {
                   onClick={exportMap}
                 >
                   <Trans>Export</Trans>
+                </Button>
+                <Button
+                  size="sm"
+                  data-testid="painted-map-delete"
+                  variant="secondary"
+                  disabled={working || state.current === null}
+                  onClick={() => setDeleting(true)}
+                >
+                  <Trans>Delete</Trans>
                 </Button>
               </div>
               <div className="flex items-center gap-2">
@@ -384,6 +397,21 @@ function PaintedMapPanel({ engine, stage, session }: PanelProps) {
           ) : null}
         </section>
       </DockCard>
+      {deleting && state.current !== null ? (
+        <SmallModal
+          open
+          onOpenChange={(next) => {
+            if (!next) setDeleting(false);
+          }}
+          title={t`Delete ${state.current.name}?`}
+          subtitle={t`It leaves the layers and its comments are closed and kept. The delete is kept in the audit log.`}
+          primaryLabel={t`Delete map`}
+          primaryBusy={working}
+          onPrimary={() => {
+            void session.remove().then(() => setDeleting(false));
+          }}
+        />
+      ) : null}
     </>
   );
 }

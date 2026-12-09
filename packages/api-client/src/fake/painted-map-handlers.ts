@@ -186,6 +186,19 @@ export const paintedMapHandlers = (): RequestHandler[] => [
       return HttpResponse.json(map);
     },
   ),
+  http.delete<{ slideId: string; mapId: string }>(
+    "*/api/slides/:slideId/painted-maps/:mapId",
+    ({ params }) => {
+      const store = readStore();
+      const existing = store[params.slideId] ?? [];
+      if (!existing.some((stored) => stored.map.id === params.mapId)) return notFound();
+      writeStore({
+        ...store,
+        [params.slideId]: existing.filter((stored) => stored.map.id !== params.mapId),
+      });
+      return new HttpResponse(null, { status: 204 });
+    },
+  ),
   http.get<{ slideId: string; mapId: string }>(
     "*/api/slides/:slideId/painted-maps/:mapId/versions",
     ({ params }) => {

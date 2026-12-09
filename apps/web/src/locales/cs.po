@@ -3211,6 +3211,10 @@ msgstr ""
 msgid "A signed-off task keeps its scope. Reopen the task with a reason to change it."
 msgstr ""
 
+#: src/results/painted-map-layer.tsx
+msgid "A signed-off task uses this slide, so its maps stay"
+msgstr ""
+
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "a slide can finish with some left unchecked"
 msgstr ""
@@ -6754,6 +6758,7 @@ msgid "Defaults that suit most cell models. The test reads the server's own valu
 msgstr ""
 
 #: src/annotations/pin-layer.tsx
+#: src/results/painted-map-layer.tsx
 #: src/screens/project/folder-row-menu.tsx
 #: src/screens/project/slides-tab.tsx
 #: src/viewer/guided-check.tsx
@@ -6768,7 +6773,9 @@ msgid "Delete {0}"
 msgstr ""
 
 #. placeholder {0}: set.name
+#. placeholder {0}: state.current.name
 #. placeholder {0}: task.code
+#: src/results/painted-map-layer.tsx
 #: src/screens/project/delete-task-modal.tsx
 #: src/screens/project/result-set-delete-dialog.tsx
 msgid "Delete {0}?"
@@ -6802,6 +6809,10 @@ msgstr ""
 #: ../../packages/ui/src/components/viewer-tools.tsx
 #: src/annotations/layers-tree.tsx
 msgid "Delete group"
+msgstr ""
+
+#: src/results/painted-map-layer.tsx
+msgid "Delete map"
 msgstr ""
 
 #: src/screens/project/project-delete-dialog.tsx
@@ -9731,6 +9742,10 @@ msgstr ""
 
 #: src/screens/admin/api-section.tsx
 msgid "It is shown once. Parfocal keeps only a fingerprint of it."
+msgstr ""
+
+#: src/results/painted-map-layer.tsx
+msgid "It leaves the layers and its comments are closed and kept. The delete is kept in the audit log."
 msgstr ""
 
 #: src/screens/project/result-set-delete-dialog.tsx

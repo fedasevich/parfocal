@@ -1,11 +1,15 @@
 import base64
+import json
 import math
 import struct
 import uuid
 from dataclasses import dataclass
+from typing import Any
 
 import pytest
 from db_support import ApiAs
+from test_review_tasks import Study, insert_id, study
+from test_task_changes import made
 from workspace_support import join_project, make_project, make_workspace, owner
 
 from parfocal_api.painted_maps import MEDIA_TYPE, PaintedMapFileError, read_painted_map
@@ -234,3 +238,96 @@ def test_only_drawers_paint_only_readers_see_and_other_workspaces_see_nothing(
     elsewhere = api(stranger.people["owner"])
     assert elsewhere.get(s.path).status_code == 404
     assert elsewhere.get(f"{stranger.path}/{created.json()['id']}/versions").status_code == 404
+
+
+def fixed_study(database: str) -> tuple[Study, uuid.UUID, str]:
+    s = study(database)
+    slide = s.slides[0]
+    owner(database, f"UPDATE slides SET width = {WIDTH}, height = {HEIGHT} WHERE id = '{slide}'")
+    return s, slide, f"/api/slides/{slide}/painted-maps"
+
+
+def make_map(client: Any, path: str, name: str = "Scratch") -> str:
+    created = client.post(path, json={"name": name, "content": encoded(painted_file({(0, 0): 9}))})
+    assert created.status_code == 201, created.text
+    return str(created.json()["id"])
+
+
+def open_thread(database: str, s: Study, slide: uuid.UUID, layer: str) -> uuid.UUID:
+    return insert_id(
+        database,
+        "INSERT INTO threads (tenant_id, project_id, slide_id, title, anchor_kind, layer, "
+        f"created_by_user_id) VALUES ('{s.tenant_id}', '{s.project}', '{slide}', 'Look', "
+        f"'layer', '{layer}', '{s.user('owner')}') RETURNING id",
+    )
+
+
+@pytest.mark.db
+def test_a_painted_map_is_deleted_softly_with_an_audit_row_and_its_threads_closed_and_kept(
+    api: ApiAs, database: str
+) -> None:
+    s, slide, path = fixed_study(database)
+    made(api, s)
+    author = api(s.people["first"])
+    doomed = make_map(author, path, "Scratch")
+    kept = make_map(author, path, "Keeper")
+    on_doomed = open_thread(database, s, slide, f"c:painted-map:{doomed}")
+    on_kept = open_thread(database, s, slide, f"c:painted-map:{kept}")
+
+    deleted = author.delete(f"{path}/{doomed}")
+    assert deleted.status_code == 204, deleted.text
+    assert [entry["id"] for entry in author.get(path).json()] == [kept]
+    assert author.get(f"{path}/{doomed}/versions").status_code == 404
+    assert author.delete(f"{path}/{doomed}").status_code == 404
+    stored = owner(
+        database, f"SELECT deleted_at IS NOT NULL FROM painted_maps WHERE id = '{doomed}'"
+    )
+    assert stored == [(True,)]
+    versions = owner(
+        database, f"SELECT count(*) FROM painted_map_versions WHERE painted_map_id = '{doomed}'"
+    )
+    assert versions == [(1,)]
+
+    audit = owner(
+        database,
+        "SELECT action, details FROM audit_events "
+        f"WHERE target_type = 'painted-map' AND target_id = '{doomed}'",
+    )
+    assert [row[0] for row in audit] == ["painted-map.deleted"]
+    details = json.loads(str(audit[0][1]))
+    assert (details["slide_id"], details["threads_closed"]) == (str(slide), 1)
+
+    closed = owner(
+        database, f"SELECT resolved_at IS NOT NULL FROM threads WHERE id = '{on_doomed}'"
+    )
+    assert closed == [(True,)]
+    open_one = owner(database, f"SELECT resolved_at IS NULL FROM threads WHERE id = '{on_kept}'")
+    assert open_one == [(True,)]
+
+
+@pytest.mark.db
+def test_a_project_owner_deletes_any_map_but_another_reviewer_does_not(
+    api: ApiAs, database: str
+) -> None:
+    s, _slide, path = fixed_study(database)
+    made(api, s)
+    first_map = make_map(api(s.people["first"]), path)
+    refused = api(s.people["second"]).delete(f"{path}/{first_map}")
+    assert (refused.status_code, refused.json()["code"]) == (403, "painted-map-not-yours")
+    assert api(s.people["viewer"]).delete(f"{path}/{first_map}").status_code == 403
+    assert api(s.people["outsider"]).delete(f"{path}/{first_map}").status_code == 404
+    assert api(s.people["owner"]).delete(f"{path}/{first_map}").status_code == 204
+
+
+@pytest.mark.db
+def test_a_map_stays_while_a_signed_off_task_uses_its_slide(api: ApiAs, database: str) -> None:
+    s, _slide, path = fixed_study(database)
+    task = made(api, s)
+    client = api(s.people["owner"])
+    map_id = make_map(client, path)
+    owner(database, f"UPDATE review_tasks SET signed_off_at = now() WHERE id = '{task['id']}'")
+    refused = client.delete(f"{path}/{map_id}")
+    assert (refused.status_code, refused.json()["code"]) == (409, "painted-map-in-signed-task")
+    assert [entry["id"] for entry in client.get(path).json()] == [map_id]
+    count = owner(database, f"SELECT count(*) FROM audit_events WHERE target_id = '{map_id}'")
+    assert count == [(0,)]

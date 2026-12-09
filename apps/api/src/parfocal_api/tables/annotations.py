@@ -186,6 +186,7 @@ painted_maps = Table(
         nullable=True,
         info=PERSONAL,
     ),
+    Column("deleted_at", DateTime(timezone=True), nullable=True, info=OPERATIONAL),
     *timestamps(),
     UniqueConstraint("id", "tenant_id"),
     ForeignKeyConstraint(["project_id", "tenant_id"], ["projects.id", "projects.tenant_id"]),
