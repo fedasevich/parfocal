@@ -148,12 +148,41 @@ async def first_read_open(
     return bool(await connection.scalar(select(mine.exists())))
 
 
+async def was_sent_back(
+    connection: AsyncConnection,
+    principal: Principal,
+    task_id: uuid.UUID,
+    slide_id: uuid.UUID,
+    sent_back: tuple[str, int] | None,
+) -> bool:
+    if sent_back is None:
+        return False
+    kind, number = sent_back
+    return bool(
+        await connection.scalar(
+            select(
+                select(review_decisions.c.number)
+                .where(
+                    review_decisions.c.task_id == task_id,
+                    review_decisions.c.slide_id == slide_id,
+                    review_decisions.c.user_id == user_of(principal),
+                    review_decisions.c.kind == kind,
+                    review_decisions.c.number == number,
+                    review_decisions.c.reopened_at.is_not(None),
+                )
+                .exists()
+            )
+        )
+    )
+
+
 async def require_judging_allowed(
     connection: AsyncConnection,
     principal: Principal,
     project_id: uuid.UUID,
     task_id: uuid.UUID,
     slide_id: uuid.UUID,
+    sent_back: tuple[str, int] | None = None,
 ) -> None:
     submitted = await connection.scalar(
         select(review_assignments.c.submitted_at).where(
@@ -162,7 +191,9 @@ async def require_judging_allowed(
             review_assignments.c.user_id == user_of(principal),
         )
     )
-    if submitted is not None:
+    if submitted is not None and not await was_sent_back(
+        connection, principal, task_id, slide_id, sent_back
+    ):
         raise SlideSubmittedError
     if await first_read_open(connection, principal, task_id, slide_id) or await ai_hidden_on(
         connection, principal, project_id, slide_id

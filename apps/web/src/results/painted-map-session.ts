@@ -1,6 +1,7 @@
 import {
   ApiError,
   createPaintedMap,
+  deletePaintedMap,
   getExportPaintedMapUrl,
   getPaintedMapVersion,
   listPaintedMaps,
@@ -22,7 +23,7 @@ import {
   viewMapLayout,
 } from "@parfocal/viewer-engine";
 
-export type PaintedMapPhase = "idle" | "working" | "changed" | "failed";
+export type PaintedMapPhase = "idle" | "working" | "changed" | "kept" | "failed";
 
 export interface PaintedMapState {
   readonly phase: PaintedMapPhase;
@@ -45,6 +46,7 @@ export interface PaintedMapStore {
     content: Uint8Array,
     name?: string,
   ) => Promise<PaintedMap>;
+  readonly remove: (id: string) => Promise<void>;
   readonly versions: (id: string) => Promise<PaintedMapVersion[]>;
   readonly read: (id: string, version: number) => Promise<Uint8Array>;
   readonly exportFile: (id: string, version: number) => Promise<Uint8Array>;
@@ -64,6 +66,7 @@ export interface PaintedMapSession {
   readonly saveAsNew: (name: string) => Promise<void>;
   readonly open: (id: string, version?: number) => Promise<void>;
   readonly startNew: () => void;
+  readonly remove: () => Promise<void>;
   readonly exportFile: () => Promise<PaintedMapExport | null>;
 }
 
@@ -96,6 +99,9 @@ const fromBase64 = (content: string): Uint8Array =>
 const isChanged = (error: unknown): boolean =>
   error instanceof ApiError && error.problem?.code === "painted-map-changed";
 
+const isKept = (error: unknown): boolean =>
+  error instanceof ApiError && error.problem?.code === "painted-map-in-signed-task";
+
 export function paintedMapStoreFor(slideId: string): PaintedMapStore {
   return {
     list: async () => dataOf(await listPaintedMaps(slideId)),
@@ -109,6 +115,9 @@ export function paintedMapStoreFor(slideId: string): PaintedMapStore {
           ...(name === undefined ? {} : { name }),
         }),
       ),
+    remove: async (id) => {
+      await deletePaintedMap(slideId, id);
+    },
     versions: async (id) => dataOf(await listPaintedMapVersions(slideId, id)),
     read: async (id, version) =>
       fromBase64(dataOf(await getPaintedMapVersion(slideId, id, version)).content),
@@ -153,7 +162,7 @@ export function createPaintedMapSession(options: PaintedMapSessionOptions): Pain
     try {
       await work();
     } catch (error) {
-      set({ phase: isChanged(error) ? "changed" : "failed" });
+      set({ phase: isChanged(error) ? "changed" : isKept(error) ? "kept" : "failed" });
     }
   };
   const settleSaved = async (saved: PaintedMap) => {
@@ -223,6 +232,21 @@ export function createPaintedMapSession(options: PaintedMapSessionOptions): Pain
         versions: [],
       });
     },
+    remove: () =>
+      guarded(async () => {
+        const current = state.current;
+        if (current === null) return;
+        await store.remove(current.id);
+        set({
+          phase: "idle",
+          ...withMap(blank),
+          current: null,
+          opened: null,
+          dirty: false,
+          versions: [],
+          maps: await store.list(),
+        });
+      }),
     exportFile: async () => {
       const { current, opened } = state;
       if (current === null || opened === null) return null;

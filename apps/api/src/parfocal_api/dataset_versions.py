@@ -34,6 +34,7 @@ from parfocal_api.training_exports import (
     signed_off_slides,
     zipped,
 )
+from parfocal_api.validation_split import SplitCounts, SplitSide
 
 NOTE_LENGTH = 500
 
@@ -57,6 +58,7 @@ class SlideCounts(BaseModel):
     unsure_left_out: int = 0
     open_left_out: int = 0
     filtered_out: int
+    split: SplitSide | None = None
 
 
 class DatasetSummary(BaseModel):
@@ -70,6 +72,7 @@ class DatasetSummary(BaseModel):
     filtered_out: int
     slides: list[SlideCounts]
     class_names: list[ManifestClass] | None = None
+    split: SplitCounts | None = None
     final_layer: FinalLayerStatus | None = None
 
 
@@ -128,6 +131,7 @@ async def summary_of(
         objects={origin: objects[origin] for origin in DatasetOrigin},
         classes=dict(sorted(classes.items())),
         class_names=manifest.classes,
+        split=manifest.split,
         unchecked_left_out=manifest.unchecked_left_out,
         unsure_left_out=manifest.unsure_left_out,
         open_left_out=manifest.open_left_out,
@@ -143,6 +147,7 @@ async def summary_of(
                 unsure_left_out=entry.unsure_left_out,
                 open_left_out=entry.open_left_out,
                 filtered_out=entry.filtered_out,
+                split=entry.split,
             )
             for entry in manifest.slides
         ],

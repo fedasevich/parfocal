@@ -47,6 +47,7 @@ from parfocal_api.training_exports import (
     NothingSignedOffError,
     dataset,
 )
+from parfocal_api.validation_split import SplitCounts, SplitSide, counted
 from parfocal_common.jobs import JobStoppedError, Step, StepFailedError, StepRun, Workflow
 from parfocal_common.object_store import ObjectStore
 from parfocal_common.result_store import ObjectResultStore
@@ -170,6 +171,7 @@ class PatchSlide(Strict):
     mpp_y: float | None = None
     level_mpp_x: float | None = None
     level_mpp_y: float | None = None
+    split: SplitSide | None = None
 
 
 class PatchSkipped(Strict):
@@ -193,6 +195,7 @@ class PatchManifest(Strict):
     tiles: int
     dataset_version: int | None = None
     annotations: str | None = None
+    split: SplitCounts | None = None
 
 
 MASK_RULE = MaskRule(
@@ -595,10 +598,13 @@ class PatchWriter:
         self.slides: list[PatchSlide] = []
         self.skipped: list[PatchSkipped] = []
 
+    def split_known(self) -> bool:
+        return any(slide.split is not None for slide in self.slides)
+
     def skip(self, slide_id: uuid.UUID, reason: SkipReason) -> None:
         self.skipped.append(PatchSkipped(slide_id=slide_id, reason=reason))
 
-    def add(self, source: SlideSource) -> None:
+    def add(self, source: SlideSource, split: SplitSide | None = None) -> None:
         if self.level >= len(source.pyramid.levels):
             self.skip(source.slide_id, "level-missing")
             return
@@ -606,7 +612,7 @@ class PatchWriter:
         self.archive.writestr(slide.geojson, source.geojson)
         self.add_coco(cut)
         self.rows += rows
-        self.slides.append(slide)
+        self.slides.append(slide.model_copy(update={"split": split}))
 
     def add_coco(self, cut: CocoSlide) -> None:
         if not self.coco:
@@ -620,7 +626,12 @@ class PatchWriter:
         ]
 
     def merge(
-        self, slide_id: uuid.UUID, geojson: bytes, facts: Mapping[str, Any], part: bytes
+        self,
+        slide_id: uuid.UUID,
+        geojson: bytes,
+        facts: Mapping[str, Any],
+        part: bytes,
+        split: SplitSide | None = None,
     ) -> None:
         reason = facts.get("skipped")
         if reason in ("level-missing", "unreadable"):
@@ -652,7 +663,7 @@ class PatchWriter:
         self.archive.writestr(slide.geojson, geojson)
         self.add_coco(cut)
         self.rows += rows
-        self.slides.append(slide)
+        self.slides.append(slide.model_copy(update={"split": split}))
 
     def finish(
         self,
@@ -703,6 +714,7 @@ class PatchWriter:
             tiles=len(self.rows),
             dataset_version=dataset_version,
             annotations=COCO if self.coco else None,
+            split=counted(slide.split for slide in self.slides) if self.split_known() else None,
         )
         self.archive.writestr(MANIFEST, manifest.model_dump_json(indent=2))
         self.archive.close()
@@ -866,7 +878,9 @@ async def export_patches(step: StepRun, resources: Resources) -> Mapping[str, An
                 facts, part = await isolated_slide(
                     step, resources, store, entry.slide_id, key, geojson
                 )
-                await asyncio.to_thread(writer.merge, entry.slide_id, geojson, facts, part)
+                await asyncio.to_thread(
+                    writer.merge, entry.slide_id, geojson, facts, part, entry.split
+                )
             manifest = writer.finish(made.task, made.classes, made.dataset_version)
         finally:
             shutil.rmtree(folder, ignore_errors=True)

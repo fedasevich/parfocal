@@ -83,6 +83,12 @@ function objectsLine(objects: number, slides: number): string {
   });
 }
 
+function splitLine(split: { training: number; validation: number }): string {
+  const training = plural(split.training, { one: "# slide", other: "# slides" });
+  const validation = plural(split.validation, { one: "# slide", other: "# slides" });
+  return `${training} for training, ${validation} for validation`;
+}
+
 function useOriginNames(): Record<DatasetOrigin, string> {
   const { t } = useLingui();
   return {
@@ -378,6 +384,11 @@ function Preview({ summary, classes }: { summary: DatasetSummary; classes: Proje
         >
           {objectsLine(total, summary.slides.length)}
         </p>
+        {summary.split ? (
+          <p className="m-0 text-body-sm text-fg-dim tabular-nums" data-testid="dataset-split">
+            {splitLine(summary.split)}
+          </p>
+        ) : null}
         <CompositionBar rows={originRows} total={total} />
       </div>
       <div className="grid divide-y divide-line border-t border-line md:grid-cols-3 md:divide-x md:divide-y-0">
@@ -540,6 +551,14 @@ function VersionRow({
             ? t`${objectsLine(total, version.counts.slides.length)}, frozen by a service on ${when}`
             : t`${objectsLine(total, version.counts.slides.length)}, frozen by ${version.created_by} on ${when}`}
         </p>
+        {version.counts.split ? (
+          <p
+            className="m-0 text-caption text-fg-dim tabular-nums"
+            data-testid={`dataset-version-${version.number}-split`}
+          >
+            {splitLine(version.counts.split)}
+          </p>
+        ) : null}
         <p className="m-0 text-caption text-fg-faint">
           <Trans>
             SHA-256 {shortChecksum(version.sha256)}, {sizeText(version.bytes)}

@@ -158,6 +158,23 @@ describe("saving, reopening and exporting a map", () => {
     assert.equal(state.current?.version, 1);
   });
 
+  test("deleting the open map drops it from the list and starts a blank map", async () => {
+    const session = sessionFor();
+    session.paint(dab(10_000, 10_000));
+    await session.save("Scratch");
+    await session.saveAsNew("Keeper");
+    await session.open(session.getState().maps[0]?.id ?? "");
+    await session.remove();
+    const state = session.getState();
+    assert.equal(state.phase, "idle");
+    assert.equal(state.current, null);
+    assert.equal(state.painted, 0);
+    assert.deepEqual(
+      state.maps.map((item) => item.name),
+      ["Keeper"],
+    );
+  });
+
   test("maps of another slide are not listed", async () => {
     const session = sessionFor();
     session.paint(dab(10_000, 10_000));

@@ -9,15 +9,25 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, Response
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
-from sqlalchemy import insert, select, update
+from sqlalchemy import func, insert, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.annotations import author_of, drawable_slide, slide_row
+from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import Principal, database_scope
-from parfocal_api.problems import BadRequestError, ConflictError, NotFoundError
-from parfocal_api.tables import painted_map_versions, painted_maps, slides
+from parfocal_api.problems import BadRequestError, ConflictError, ForbiddenError, NotFoundError
+from parfocal_api.project_access import role_in
+from parfocal_api.tables import (
+    ProjectRole,
+    painted_map_versions,
+    painted_maps,
+    review_task_slides,
+    review_tasks,
+    slides,
+    threads,
+)
 
 MAGIC = b"PFPM"
 FORMAT = 1
@@ -95,6 +105,16 @@ class PaintedMapChangedError(ConflictError):
 class PaintedMapGridChangedError(ConflictError):
     code = "painted-map-grid-changed"
     title = "A painted map keeps its cell size, save a new map instead"
+
+
+class PaintedMapNotYoursError(ForbiddenError):
+    code = "painted-map-not-yours"
+    title = "Only its author or a project owner deletes a painted map"
+
+
+class PaintedMapInSignedTaskError(ConflictError):
+    code = "painted-map-in-signed-task"
+    title = "A signed-off task uses this slide, so its painted maps stay"
 
 
 class SlideNotMeasuredError(ConflictError):
@@ -210,7 +230,9 @@ async def one_map(
     row = (
         await connection.execute(
             select(painted_maps).where(
-                painted_maps.c.id == map_id, painted_maps.c.slide_id == slide_id
+                painted_maps.c.id == map_id,
+                painted_maps.c.slide_id == slide_id,
+                painted_maps.c.deleted_at.is_(None),
             )
         )
     ).one_or_none()
@@ -246,7 +268,7 @@ async def list_painted_maps(
     await slide_row(connection, principal, slide_id)
     rows = await connection.execute(
         select(painted_maps)
-        .where(painted_maps.c.slide_id == slide_id)
+        .where(painted_maps.c.slide_id == slide_id, painted_maps.c.deleted_at.is_(None))
         .order_by(painted_maps.c.created_at, painted_maps.c.id)
     )
     return [painted_map_of(row) for row in rows]
@@ -314,6 +336,7 @@ async def save_painted_map(
             painted_maps.c.id == painted_map_id,
             painted_maps.c.slide_id == slide_id,
             painted_maps.c.version == save.version,
+            painted_maps.c.deleted_at.is_(None),
         )
         .values(**values)
         .returning(painted_maps.c.version)
@@ -424,3 +447,76 @@ async def export_painted_map(
         media_type=MEDIA_TYPE,
         headers={"Content-Disposition": f'attachment; filename="{file_name}"'},
     )
+
+
+def thread_layer(painted_map_id: uuid.UUID) -> str:
+    return f"c:painted-map:{painted_map_id}"
+
+
+async def in_signed_task(connection: AsyncConnection, slide_id: uuid.UUID) -> bool:
+    count = await connection.scalar(
+        select(func.count())
+        .select_from(review_task_slides)
+        .join(review_tasks, review_tasks.c.id == review_task_slides.c.task_id)
+        .where(
+            review_task_slides.c.slide_id == slide_id,
+            or_(
+                review_tasks.c.signed_off_at.is_not(None),
+                review_task_slides.c.signed_off_at.is_not(None),
+            ),
+        )
+    )
+    return bool(count)
+
+
+@router.delete(
+    "/{painted_map_id}",
+    operation_id="deletePaintedMap",
+    status_code=204,
+    **require(Permission.REVIEW, write=True),
+)
+async def delete_painted_map(
+    slide_id: uuid.UUID,
+    painted_map_id: uuid.UUID,
+    principal: CurrentPrincipal,
+    connection: TenantConnection,
+) -> Response:
+    slide = await drawable_slide(connection, principal, slide_id)
+    current = await one_map(connection, slide_id, painted_map_id)
+    manager = await role_in(connection, principal, slide.project_id) is ProjectRole.OWNER
+    if not manager and (
+        current.created_by_user_id is None or current.created_by_user_id != author_of(principal)
+    ):
+        raise PaintedMapNotYoursError
+    if await in_signed_task(connection, slide_id):
+        raise PaintedMapInSignedTaskError
+    await connection.execute(
+        update(painted_maps)
+        .where(painted_maps.c.id == painted_map_id)
+        .values(deleted_at=func.now())
+    )
+    closed = await connection.execute(
+        update(threads)
+        .where(
+            threads.c.slide_id == slide_id,
+            threads.c.anchor_kind == "layer",
+            threads.c.layer == thread_layer(painted_map_id),
+            threads.c.resolved_at.is_(None),
+        )
+        .values(resolved_at=func.now(), resolved_by_user_id=author_of(principal))
+    )
+    await record(
+        connection,
+        actor_of(principal),
+        AuditAction.PAINTED_MAP_DELETED,
+        AuditTarget.PAINTED_MAP,
+        painted_map_id,
+        tenant_id=database_scope(principal).tenant_id,
+        details={
+            "project_id": str(slide.project_id),
+            "slide_id": str(slide_id),
+            "version": current.version,
+            "threads_closed": closed.rowcount,
+        },
+    )
+    return Response(status_code=204)

@@ -1031,6 +1031,7 @@ export const AuditTarget = {
   announcement: "announcement",
   "site-validation": "site-validation",
   annotation: "annotation",
+  "painted-map": "painted-map",
   slide: "slide",
   "legal-hold": "legal-hold",
   thread: "thread",
@@ -1749,6 +1750,13 @@ export interface DatasetLicenceOut {
 
 export type DatasetSummaryClasses = { [key: string]: number };
 
+export type SplitSide = (typeof SplitSide)[keyof typeof SplitSide];
+
+export const SplitSide = {
+  training: "training",
+  validation: "validation",
+} as const;
+
 export type SlideCountsClasses = { [key: string]: number };
 
 export interface SlideCounts {
@@ -1760,6 +1768,7 @@ export interface SlideCounts {
   unsure_left_out?: number;
   open_left_out?: number;
   filtered_out: number;
+  split?: SplitSide | null;
 }
 
 export interface ManifestClass {
@@ -1767,6 +1776,12 @@ export interface ManifestClass {
   key: number;
   name: string;
   colour: string;
+}
+
+export interface SplitCounts {
+  training: number;
+  validation: number;
+  held_out_share?: number;
 }
 
 export interface FinalCounts {
@@ -1797,6 +1812,7 @@ export interface DatasetSummary {
   filtered_out: number;
   slides: SlideCounts[];
   class_names?: ManifestClass[] | null;
+  split?: SplitCounts | null;
   final_layer?: FinalLayerStatus | null;
 }
 
@@ -31507,6 +31523,154 @@ export const useSavePaintedMap = <TError = Problem, TContext = unknown>(
   TContext
 > => {
   return useMutation(getSavePaintedMapMutationOptions(options), queryClient);
+};
+
+export type deletePaintedMapResponse204 = {
+  data: void;
+  status: 204;
+};
+
+export type deletePaintedMapResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type deletePaintedMapResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type deletePaintedMapResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type deletePaintedMapResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type deletePaintedMapResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type deletePaintedMapResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type deletePaintedMapResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type deletePaintedMapResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type deletePaintedMapResponseSuccess = deletePaintedMapResponse204 & {
+  headers: Headers;
+};
+export type deletePaintedMapResponseError = (
+  | deletePaintedMapResponse400
+  | deletePaintedMapResponse401
+  | deletePaintedMapResponse403
+  | deletePaintedMapResponse404
+  | deletePaintedMapResponse409
+  | deletePaintedMapResponse422
+  | deletePaintedMapResponse429
+  | deletePaintedMapResponse500
+) & {
+  headers: Headers;
+};
+
+export type deletePaintedMapResponse =
+  | deletePaintedMapResponseSuccess
+  | deletePaintedMapResponseError;
+
+export const getDeletePaintedMapUrl = (slideId: string, paintedMapId: string) => {
+  return `/api/slides/${slideId}/painted-maps/${paintedMapId}`;
+};
+
+/**
+ * @summary Delete Painted Map
+ */
+export const deletePaintedMap = async (
+  slideId: string,
+  paintedMapId: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<deletePaintedMapResponse> => {
+  return apiFetch<deletePaintedMapResponse>(getDeletePaintedMapUrl(slideId, paintedMapId), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeletePaintedMapMutationKey = () => ["deletePaintedMap"] as const;
+
+export const getDeletePaintedMapMutationOptions = <TError = Problem, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deletePaintedMap>>,
+    TError,
+    DeletePaintedMapMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deletePaintedMap>>,
+  TError,
+  DeletePaintedMapMutationVariables,
+  TContext
+> => {
+  const mutationKey = getDeletePaintedMapMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deletePaintedMap>>,
+    DeletePaintedMapMutationVariables
+  > = (props) => {
+    const { slideId, paintedMapId } = props ?? {};
+
+    return deletePaintedMap(slideId, paintedMapId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeletePaintedMapMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deletePaintedMap>>
+>;
+
+export type DeletePaintedMapMutationError = Problem;
+export type DeletePaintedMapMutationVariables = { slideId: string; paintedMapId: string };
+
+/**
+ * @summary Delete Painted Map
+ */
+export const useDeletePaintedMap = <TError = Problem, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof deletePaintedMap>>,
+      TError,
+      DeletePaintedMapMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof deletePaintedMap>>,
+  TError,
+  DeletePaintedMapMutationVariables,
+  TContext
+> => {
+  return useMutation(getDeletePaintedMapMutationOptions(options), queryClient);
 };
 
 export type listPaintedMapVersionsResponse200 = {

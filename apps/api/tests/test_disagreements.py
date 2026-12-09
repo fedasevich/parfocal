@@ -280,12 +280,19 @@ def test_a_reviewer_asking_for_a_second_look_queues_the_object(api: ApiAs, datab
     assert [(item["object"], item["why"]) for item in queue] == [("T1", "second-look")]
 
 
-def redraw(api: ApiAs, r: Review, square: int) -> None:
+def redraw(api: ApiAs, database: str, r: Review, square: int) -> None:
     geometry = {
         "type": "Polygon",
         "coordinates": [[[0, 0], [square, 0], [square, square], [0, square], [0, 0]]],
     }
+    where = (
+        f"WHERE task_id = '{r.task}' AND slide_id = '{r.slide}' "
+        f"AND user_id = '{r.people['first'].user_id}'"
+    )
+    kept = owner(database, f"SELECT submitted_at::text FROM review_assignments {where}")[0][0]
+    owner(database, f"UPDATE review_assignments SET submitted_at = NULL {where}")
     saved = api(r.people["first"]).put(f"{r.base}/edits/T1", json={"geometry": geometry})
+    owner(database, f"UPDATE review_assignments SET submitted_at = '{kept}' {where}")
     assert saved.status_code == 200, saved.text
 
 
@@ -297,7 +304,7 @@ def test_an_object_redrawn_after_decisions_is_kept_or_sent_back(api: ApiAs, data
     assert (unedited.status_code, unedited.json()["code"]) == (409, "not-edited-after-decisions")
     api(researcher).put(f"{decide}/T1", json={"answer": "agree"})
     api(researcher).put(f"{decide}/T2", json={"answer": "agree"})
-    redraw(api, r, 40)
+    redraw(api, database, r, 40)
     tagged = api(researcher).get(f"{task}/disagreements").json()[0]
     assert (tagged["edited_after_decisions"], tagged["decision"]["value"]) == (True, "agree")
     kept = api(researcher).post(f"{decide}/T1/keep-decisions")
@@ -306,7 +313,7 @@ def test_an_object_redrawn_after_decisions_is_kept_or_sent_back(api: ApiAs, data
         False,
         "agree",
     )
-    redraw(api, r, 30)
+    redraw(api, database, r, 30)
     again = api(researcher).post(f"{decide}/T1/look-again", json={"note": "Outline changed"})
     assert again.status_code == 200, again.text
     body = again.json()
@@ -340,6 +347,26 @@ def test_an_object_redrawn_after_decisions_is_kept_or_sent_back(api: ApiAs, data
     named = [str(row[0]) for row in actions]
     assert named.count("review.look-again-asked") == 1
     assert named.count("review.decisions-kept") == 1
+
+
+def test_only_the_sent_back_object_takes_a_decision_on_a_submitted_slide(
+    api: ApiAs, database: str
+) -> None:
+    r, task = queued_review(api, database)
+    decide = f"{task}/disagreements/{r.slide}"
+    api(r.people["owner"]).put(f"{decide}/T1", json={"answer": "agree"})
+    api(r.people["owner"]).put(f"{decide}/T2", json={"answer": "agree"})
+    before = api(r.people["first"]).put(f"{r.base}/decisions/T1", json={"value": "agree"})
+    assert (before.status_code, before.json()["code"]) == (409, "already-submitted")
+    redraw(api, database, r, 40)
+    sent = api(r.people["owner"]).post(f"{decide}/T1/look-again", json={"note": "Again"})
+    assert sent.status_code == 200, sent.text
+    other = api(r.people["first"]).put(f"{r.base}/decisions/T2", json={"value": "agree"})
+    assert (other.status_code, other.json()["code"]) == (409, "already-submitted")
+    taken = api(r.people["first"]).put(f"{r.base}/decisions/T1", json={"value": "agree"})
+    assert taken.status_code == 200, taken.text
+    again = api(r.people["first"]).put(f"{r.base}/decisions/T1", json={"value": "agree"})
+    assert (again.status_code, again.json()["code"]) == (409, "already-submitted")
 
 
 def test_another_workspace_cannot_touch_the_queue(api: ApiAs, database: str) -> None:

@@ -151,6 +151,12 @@ def test_decisions_lock_at_sign_off_and_open_again_on_reopen(api: ApiAs, databas
     assert (late.status_code, late.json()["code"]) == (409, "task-signed-off")
     assert api(r.people["first"]).delete(f"{r.base}/decisions/T1").status_code == 409
     assert api(r.people["owner"]).post(f"{task}/reopen", json=REOPEN).status_code == 200
+    still_submitted = decision(api, r, "first", "T1", {"value": "unsure"})
+    assert (still_submitted.status_code, still_submitted.json()["code"]) == (
+        409,
+        "already-submitted",
+    )
+    assert api(r.people["first"]).post(f"{r.base}/reopen").status_code == 200
     assert decision(api, r, "first", "T1", {"value": "unsure"}).status_code == 200
 
 

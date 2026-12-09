@@ -5322,7 +5322,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Owner 2026-12-09, from the researcher CRUD map: a model comparison or a washout re-read needs the same slides and the same slide to reviewer pairs, which a study template of TASK-009 (study template in a new review task) does not carry. Add Duplicate to the task menu, opening the new task stepper filled with the old task's settings, slides, reviewers and pairs, and let the researcher swap the result set before creating it. No decisions, comments or edits are copied.
   Done when an API test creates a duplicate and asserts the same slides, reviewers and pairs with no work copied, and a Playwright spec on the fake API duplicates a task with another result set.
   Depends on TASK-009. Size: S.
-- [ ] PILOT-052 · A painted map can be deleted
+- [x] PILOT-052 · A painted map can be deleted
   Owner 2026-12-09, from the researcher CRUD map: a painted map of AITUM-005 (painted maps) fixes its cell size, so changing resolution means a new map, and scratch maps stay in the layers for good. Add Delete for a painted map as a soft delete with an audit row, for its author or a project manager, refused while a signed task uses it, with its comment threads closed and kept.
   Done when API tests cover the delete, the audit row, the refusal after sign-off and the kept threads, and a Playwright spec on the fake API deletes a scratch map from the layers.
   Depends on AITUM-005. Size: XS.
@@ -5346,7 +5346,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Gemini 4 Carbon said on 2026-12-09 that the agreement numbers drop objects only some reviewers rated, use unweighted kappa on ordered certainty answers and give no agreement for opinion forms or outline overlap. Not yet checked in the code. Compare Parfocal's agreement engine with a reference library on fixed samples, including missing ratings and ordered scales, fix what differs, add Krippendorff's alpha where ratings are missing and weighted kappa for ordered answers, and record the check.
   Done when engine tests match the reference values on the fixed samples and a result file records the comparison.
   Depends on ADJ-001. Size: M.
-- [ ] PILOT-058 · A frozen dataset carries a slide level training and validation split
+- [x] PILOT-058 · A frozen dataset carries a slide level training and validation split
   Found 2026-12-09 by Gemini 4 Carbon reviewing the researcher CRUD map, checked in the code: validation_split.py has a split helper that nothing calls, and a frozen dataset version of PROTO-115 (a dataset page with stored versions) exposes no split, so patches of one slide can land on both sides. Assign each slide of a frozen version to training or validation with a fixed seed, show the counts on the dataset page and write the split into the manifest and patch export.
   Done when an API test freezes a version and finds no slide on both sides with the same split on a second freeze, and a Playwright spec on the fake API sees the counts.
   Depends on PROTO-115. Size: S.

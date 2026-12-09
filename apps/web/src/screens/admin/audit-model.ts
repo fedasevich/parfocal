@@ -103,6 +103,7 @@ const auditLabels: Record<string, string> = {
   "annotation.deleted": "Deleted a drawn shape",
   "annotation.restored": "Restored a drawn shape",
   "annotation.imported": "Imported drawn shapes",
+  "painted-map.deleted": "Deleted a painted map",
   "audit.exported": "Exported the audit log",
   "result-set.downloaded": "Downloaded a result set",
   "service-account.created": "Created a service account",

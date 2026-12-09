@@ -342,7 +342,9 @@ msgid "{0, plural, one {# reviewer} other {# reviewers}}"
 msgstr "{0, plural, one {# reviewer} other {# reviewers}}"
 
 #. placeholder {0}: line.count
-#. placeholder {0}: task.slides
+#. placeholder {0}: split.training
+#. placeholder {0}: split.validation
+#: src/screens/dataset/dataset-screen.tsx
 #: src/screens/my-work/finished-section.tsx
 #: src/screens/project/task-details-drawer.tsx
 msgid "{0, plural, one {# slide} other {# slides}}"
@@ -3212,6 +3214,10 @@ msgstr "A signed task shows its numbers, who signed and when. Sign off freezes t
 #: src/screens/refusals.ts
 msgid "A signed-off task keeps its scope. Reopen the task with a reason to change it."
 msgstr "A signed-off task keeps its scope. Reopen the task with a reason to change it."
+
+#: src/results/painted-map-layer.tsx
+msgid "A signed-off task uses this slide, so its maps stay"
+msgstr "A signed-off task uses this slide, so its maps stay"
 
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "a slide can finish with some left unchecked"
@@ -6759,6 +6765,7 @@ msgid "Defaults that suit most cell models. The test reads the server's own valu
 msgstr "Defaults that suit most cell models. The test reads the server's own values when it has them."
 
 #: src/annotations/pin-layer.tsx
+#: src/results/painted-map-layer.tsx
 #: src/screens/project/folder-row-menu.tsx
 #: src/screens/project/slides-tab.tsx
 #: src/viewer/guided-check.tsx
@@ -6773,7 +6780,9 @@ msgid "Delete {0}"
 msgstr "Delete {0}"
 
 #. placeholder {0}: set.name
+#. placeholder {0}: state.current.name
 #. placeholder {0}: task.code
+#: src/results/painted-map-layer.tsx
 #: src/screens/project/delete-task-modal.tsx
 #: src/screens/project/result-set-delete-dialog.tsx
 msgid "Delete {0}?"
@@ -6808,6 +6817,10 @@ msgstr "Delete folder {0}?"
 #: src/annotations/layers-tree.tsx
 msgid "Delete group"
 msgstr "Delete group"
+
+#: src/results/painted-map-layer.tsx
+msgid "Delete map"
+msgstr "Delete map"
 
 #: src/screens/project/project-delete-dialog.tsx
 #: src/screens/project/settings-tab.tsx
@@ -9737,6 +9750,10 @@ msgstr "It has no decisions yet, so it is also removed from {names}."
 #: src/screens/admin/api-section.tsx
 msgid "It is shown once. Parfocal keeps only a fingerprint of it."
 msgstr "It is shown once. Parfocal keeps only a fingerprint of it."
+
+#: src/results/painted-map-layer.tsx
+msgid "It leaves the layers and its comments are closed and kept. The delete is kept in the audit log."
+msgstr "It leaves the layers and its comments are closed and kept. The delete is kept in the audit log."
 
 #: src/screens/project/result-set-delete-dialog.tsx
 msgid "It leaves this slide and the viewer. The delete is kept in the audit log."

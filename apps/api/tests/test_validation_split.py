@@ -7,7 +7,10 @@ from test_training_examples import learned
 from parfocal_api.training_examples import TrainingExample
 from parfocal_api.validation_split import (
     HELD_OUT_SHARE,
+    SplitSide,
+    counted,
     is_held_out,
+    side_of,
     slide_bucket,
     split_examples,
 )
@@ -92,3 +95,14 @@ def test_no_labels_give_two_empty_sides() -> None:
     split = split_examples([])
     assert split.training == ()
     assert split.validation == ()
+
+
+def test_a_slide_takes_one_side_and_keeps_it_and_the_counts_add_up() -> None:
+    sides = [side_of(TENANT, slide(index)) for index in range(200)]
+    assert sides == [side_of(TENANT, slide(index)) for index in range(200)]
+    assert [side is SplitSide.VALIDATION for side in sides] == [
+        is_held_out(TENANT, slide(index)) for index in range(200)
+    ]
+    counts = counted(sides)
+    assert counts.training + counts.validation == 200
+    assert 0 < counts.validation < 200

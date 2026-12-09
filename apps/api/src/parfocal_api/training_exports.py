@@ -46,6 +46,7 @@ from parfocal_api.tables import (
     slides,
 )
 from parfocal_api.taxonomy import ProjectClass, classes_of
+from parfocal_api.validation_split import SplitCounts, SplitSide, counted, side_of
 from parfocal_common.chunk_store import read_chunk
 from parfocal_common.model_runs import model_runs
 from parfocal_common.object_ids import Letter, ObjectId
@@ -213,6 +214,7 @@ class ManifestSlide(Strict):
     open_left_out: int = 0
     filtered_out: int = 0
     marks_left_out: int
+    split: SplitSide | None = None
 
 
 class ManifestTask(Strict):
@@ -238,6 +240,7 @@ class Manifest(Strict):
     filtered_out: int = 0
     filters: AppliedFilters
     dataset_version: int | None = None
+    split: SplitCounts | None = None
 
 
 @dataclass(frozen=True)
@@ -695,6 +698,7 @@ async def dataset(
                 open_left_out=found.undecided[FinalState.OPEN],
                 filtered_out=len(found.shapes) - len(shapes),
                 marks_left_out=found.marks,
+                split=side_of(task.tenant_id, slide.slide_id),
             )
         )
     manifest = Manifest(
@@ -717,6 +721,7 @@ async def dataset(
         open_left_out=sum(entry.open_left_out for entry in entries),
         filtered_out=sum(entry.filtered_out for entry in entries),
         filters=applied,
+        split=counted(entry.split for entry in entries),
     )
     return manifest, files
 
