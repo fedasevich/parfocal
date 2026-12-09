@@ -113,7 +113,7 @@ def test_the_type_is_refused_after_a_submission_or_a_sign_off(api: ApiAs, databa
     owner(database, f"UPDATE review_tasks SET signed_off_at = now() WHERE id = '{signed['id']}'")
     response = switch(api, s, signed["id"], kind="annotate")
     assert response.status_code == 409, response.text
-    assert code_of(response).endswith("task-type-locked")
+    assert code_of(response).endswith("scope-signed-off")
 
 
 def test_a_preset_needs_the_switch_to_annotate(api: ApiAs, database: str) -> None:
