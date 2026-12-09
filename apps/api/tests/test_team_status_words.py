@@ -48,8 +48,8 @@ def test_a_task_without_a_due_day_is_never_behind() -> None:
     assert reviewer_status(pace(1), late, SENT, None, True) is TeamReviewerStatus.AWAY
 
 
-def test_the_time_left_comes_from_the_pace_so_far() -> None:
-    assert minutes_left(pace(12)) == 0
-    assert minutes_left(pace(0)) is None
-    assert minutes_left(pace(4)) is None
-    assert minutes_left(pace(4, last=ASSIGNED + timedelta(minutes=80))) == 160
+def test_the_time_left_comes_from_recorded_slide_time_and_is_unknown_without_it() -> None:
+    assert minutes_left(pace(12), 30_000) == 0
+    assert minutes_left(pace(4), None) is None
+    assert minutes_left(pace(4, last=ASSIGNED + timedelta(days=30)), None) is None
+    assert minutes_left(pace(4), 60_000) == 8

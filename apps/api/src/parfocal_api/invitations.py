@@ -22,7 +22,7 @@ from parfocal_api.problems import (
     ProblemError,
     TenantSuspendedError,
 )
-from parfocal_api.review_tasks import audit
+from parfocal_api.review_tasks import audit, task_row
 from parfocal_api.tables import (
     ProjectRole,
     Role,
@@ -306,7 +306,12 @@ async def resend_invitation(
 ) -> Invitation:
     earlier = (
         await connection.execute(
-            select(invitations.c.email, invitations.c.role, invitations.c.admin_rights)
+            select(
+                invitations.c.email,
+                invitations.c.role,
+                invitations.c.admin_rights,
+                invitations.c.task_id,
+            )
             .where(
                 invitations.c.id == invitation_id,
                 invitations.c.tenant_id == literal_column(CURRENT_TENANT),
@@ -322,7 +327,12 @@ async def resend_invitation(
     draft = InvitationDraft(
         email=earlier.email, role=earlier.role, admin_rights=earlier.admin_rights
     )
-    resent = await invite(connection, request, principal, tenant_id, draft)
+    task = (
+        None
+        if earlier.task_id is None
+        else await task_email_of(connection, principal, await task_row(connection, earlier.task_id))
+    )
+    resent = await invite(connection, request, principal, tenant_id, draft, task)
     await record(
         connection,
         actor_of(principal),
@@ -350,6 +360,32 @@ async def invite_platform_member(
     return await invite(connection, request, principal, tenant_id, draft)
 
 
+async def task_email_of(
+    connection: AsyncConnection, principal: CurrentPrincipal, row: Any
+) -> TaskEmail:
+    project_name = await connection.scalar(
+        select(projects.c.name).where(projects.c.id == row.project_id)
+    )
+    slide_count = await connection.scalar(
+        select(func.count())
+        .select_from(review_task_slides)
+        .where(review_task_slides.c.task_id == row.id)
+    )
+    inviter = (
+        await connection.scalar(select(users.c.display_name).where(users.c.id == principal.user_id))
+        if isinstance(principal, MemberPrincipal)
+        else None
+    )
+    return TaskEmail(
+        task_id=row.id,
+        inviter_name=str(inviter or "A colleague"),
+        project_name=str(project_name),
+        task_name=row.name,
+        slide_count=int(slide_count or 0),
+        due_on=row.due_on,
+    )
+
+
 @task_router.post(
     "/{task_id}/invitations",
     operation_id="inviteTaskReviewer",
@@ -364,27 +400,7 @@ async def invite_task_reviewer(
     connection: TenantConnection,
 ) -> Invitation:
     row = await changeable_task(connection, principal, task_id)
-    project_name = await connection.scalar(
-        select(projects.c.name).where(projects.c.id == row.project_id)
-    )
-    slide_count = await connection.scalar(
-        select(func.count())
-        .select_from(review_task_slides)
-        .where(review_task_slides.c.task_id == task_id)
-    )
-    inviter = (
-        await connection.scalar(select(users.c.display_name).where(users.c.id == principal.user_id))
-        if isinstance(principal, MemberPrincipal)
-        else None
-    )
-    task = TaskEmail(
-        task_id=task_id,
-        inviter_name=str(inviter or "A colleague"),
-        project_name=str(project_name),
-        task_name=row.name,
-        slide_count=int(slide_count or 0),
-        due_on=row.due_on,
-    )
+    task = await task_email_of(connection, principal, row)
     return await invite(
         connection,
         request,

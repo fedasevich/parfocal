@@ -14,7 +14,7 @@ from parfocal_api.blinding import ai_hidden, user_of
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.my_work import ProjectRef
 from parfocal_api.origins import Origin, OriginRoute
-from parfocal_api.permissions import Permission, require
+from parfocal_api.permissions import Grant, Permission, grant_of, require
 from parfocal_api.principals import MemberPrincipal
 from parfocal_api.project_access import readable, readable_slide
 from parfocal_api.projects import code_of
@@ -441,11 +441,14 @@ async def person_hits(
 ) -> list[SearchHit]:
     if not isinstance(principal, MemberPrincipal):
         return []
+    if grant_of(principal, Permission.SEE_PEOPLE) is Grant.NONE:
+        return []
     rows = await connection.execute(
         select(users.c.id, users.c.display_name)
         .join(memberships, memberships.c.user_id == users.c.id)
         .where(
             memberships.c.tenant_id == principal.tenant_id,
+            memberships.c.deactivated_at.is_(None),
             users.c.display_name.ilike(pattern(term)),
         )
         .order_by(users.c.display_name)
