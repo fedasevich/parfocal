@@ -5070,6 +5070,10 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Done when two ci runs on main in a row pass every job, and every spec changed names its cause in the log.
   Depends on nothing. Size: M.
 
+- [ ] TEST-063 · Main CI passes again after the 2026-12-09 pilot runs
+  The ci run on main 48360573448 at 88537bd9 failed nearly every job after the pilot work of 2026-12-08 and 2026-12-09. The db job fails on a missing column description of review_tasks, so a model gained a column without a migration. The docs job lists tasks.$taskId.edit.tsx where it expects none. The dependency scan reports GHSA-gcqx-w48m-w2h4 and GHSA-mrhx-c7xc-m3w5. The test and browser jobs fail too, with causes to find. Find each cause, fix it rather than raising a limit, adding retries or ignoring an advisory without a reason, and note each cause in the hand-back.
+  Done when two ci runs on main in a row pass every job.
+  Depends on nothing. Size: M.
 - [x] TEST-040 · API container under the end-to-end suite
   The 6 real-API specs in `apps/e2e` run the API with `uv run uvicorn`, so the deploy image, migrations on start and production-like settings never run under a browser before a deploy. Run `apps/e2e` against the API container from FOUND-015 (container images) and the local Zitadel from TEST-039 (local Zitadel for the end-to-end suite), behind one `pnpm stack:up`, with the web app still on vite dev. Seed with the showcase seed and the small fixtures copied into MinIO. Confirm how an upload starts ingest, since `upload-into-project.spec.ts` now starts it by hand. Nothing in the stack reaches a cloud service. The edge Worker stays out until a tile, realtime or header bug escapes to production because it was missing, and then a new task adds it with a local S3 adapter for its `SLIDES` binding.
   Done when the 6 specs in `apps/e2e` pass against the API container locally and in one CI job with no secrets, and an upload is ingested with no manual ingest call.
