@@ -5342,7 +5342,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Found 2026-12-09 by Gemini 4 Carbon reviewing the researcher CRUD map: the blind first reads of TASK-004 (blinding and first read) and their opinion form answers load only per slide and reviewer, with no task export and no report of how answers changed once the AI was shown. Add a first read CSV per task and a report block comparing unaided and aided answers per reviewer and class, the core outcome of a reader study.
   Done when an API test exports first reads for a seeded blinded task, an engine test computes the change table, and a Playwright spec on the fake API adds the block to a report.
   Depends on TASK-004, GUIDE-016. Size: M.
-- [ ] PILOT-057 · Agreement statistics are checked against a reference library
+- [x] PILOT-057 · Agreement statistics are checked against a reference library
   Gemini 4 Carbon said on 2026-12-09 that the agreement numbers drop objects only some reviewers rated, use unweighted kappa on ordered certainty answers and give no agreement for opinion forms or outline overlap. Not yet checked in the code. Compare Parfocal's agreement engine with a reference library on fixed samples, including missing ratings and ordered scales, fix what differs, add Krippendorff's alpha where ratings are missing and weighted kappa for ordered answers, and record the check.
   Done when engine tests match the reference values on the fixed samples and a result file records the comparison.
   Depends on ADJ-001. Size: M.
