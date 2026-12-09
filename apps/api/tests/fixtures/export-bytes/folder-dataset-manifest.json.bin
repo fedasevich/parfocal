@@ -70,7 +70,8 @@
       "unsure_left_out": 0,
       "open_left_out": 0,
       "filtered_out": 0,
-      "marks_left_out": 0
+      "marks_left_out": 0,
+      "split": null
     }
   ],
   "unchecked_left_out": 0,
@@ -85,5 +86,6 @@
     "slide_ids": null,
     "include_unchecked": false
   },
-  "dataset_version": 3
+  "dataset_version": 3,
+  "split": null
 }
