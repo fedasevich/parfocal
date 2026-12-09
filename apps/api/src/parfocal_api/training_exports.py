@@ -45,7 +45,7 @@ from parfocal_api.tables import (
     review_task_slides,
     slides,
 )
-from parfocal_api.taxonomy import ProjectClass
+from parfocal_api.taxonomy import ProjectClass, classes_of
 from parfocal_common.chunk_store import read_chunk
 from parfocal_common.model_runs import model_runs
 from parfocal_common.object_ids import Letter, ObjectId
@@ -158,6 +158,22 @@ def applied_filters(filters: DatasetFilters | None, options: CheckOptions) -> Ap
         class_ids=None if chosen.class_ids is None else sorted(set(chosen.class_ids), key=str),
         slide_ids=None if chosen.slide_ids is None else sorted(set(chosen.slide_ids), key=str),
         include_unchecked=include,
+    )
+
+
+async def with_classes_in_use(
+    connection: AsyncConnection,
+    task: Any,
+    snapshot: list[ProjectClass],
+    used: set[uuid.UUID | None],
+) -> list[ProjectClass]:
+    known = {item.id for item in snapshot}
+    missing = {class_id for class_id in used if class_id is not None and class_id not in known}
+    if not missing:
+        return snapshot
+    live = await classes_of(connection, task.project_id)
+    return sorted(
+        [*snapshot, *(item for item in live if item.id in missing)], key=lambda item: item.key
     )
 
 
@@ -620,17 +636,23 @@ async def dataset(
         if task.kind == TaskKind.REVIEW
         else [ProjectClass.model_validate(item) for item in stored]
     )
-    classes = {item.id: item for item in snapshot}
     letters = Letters(await reviewers_of(connection, task.id))
-    files: dict[str, bytes] = {}
-    entries: list[ManifestSlide] = []
+    cut: list[tuple[Any, Any, list[Shape]]] = []
     for slide in chosen:
         if task.kind == TaskKind.REVIEW and slide.slide_id not in finals:
             continue
         found = await slide_objects(
             connection, store, slide, letters, unchecked, finals.get(slide.slide_id)
         )
-        shapes = [shape for shape in found.shapes if kept(shape, applied)]
+        cut.append((slide, found, [shape for shape in found.shapes if kept(shape, applied)]))
+    if task.kind != TaskKind.REVIEW:
+        snapshot = await with_classes_in_use(
+            connection, task, snapshot, {shape.class_id for _, _, shapes in cut for shape in shapes}
+        )
+    classes = {item.id: item for item in snapshot}
+    files: dict[str, bytes] = {}
+    entries: list[ManifestSlide] = []
+    for slide, found, shapes in cut:
         where = await path_parts(connection, slide.slide_id)
         content = encoded(
             {

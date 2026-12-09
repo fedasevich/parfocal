@@ -305,3 +305,44 @@ def test_letters_and_colours_are_plain() -> None:
         "BA",
     ]
     assert rgb_of("#c80a00") == [200, 10, 0]
+
+
+def test_a_class_added_mid_task_exports_with_its_shapes_and_the_class(
+    api: ApiAs, database: str
+) -> None:
+    o, class_id = classed(database, ordered(database, api))
+    task = made(api, o, slide=1, preset="mixed")
+    run_orders(database, o.tenant)
+    added = uuid.UUID(
+        str(
+            owner(
+                database,
+                "INSERT INTO project_classes (tenant_id, project_id, key, name, colour) "
+                f"VALUES ('{o.tenant}', '{o.project}', 2, 'Stroma', '#00c800') RETURNING id",
+            )[0][0]
+        )
+    )
+    slide = f"/api/review-tasks/{task}/slides/{o.slides[1]}"
+    layer = f"{slide}/shared-layer"
+    first = api(o.people["first"])
+    region = {"kind": "region", "geometry": HUMAN, "class_id": str(added)}
+    ok(first.post(f"{layer}/objects", json=region), 201)
+    cell = {"kind": "cell", "geometry": POINT, "class_id": str(class_id)}
+    ok(first.post(f"{layer}/objects", json=cell), 201)
+    roi = {"kind": "roi", "geometry": HUMAN}
+    ok(first.post(f"{layer}/objects", json=roi), 201)
+    sign_off(api, o, slide)
+    manifest, files = exported(api, o, task)
+    assert [item["name"] for item in manifest["classes"]] == ["Tumour", "Stroma"]
+    features = json.loads(files[f"slides/{o.slides[1]}.geojson"])["features"]
+    found = {
+        (
+            feature["properties"]["parfocal"]["kind"],
+            feature["properties"]["parfocal"]["class_key"],
+            feature["geometry"]["type"],
+        )
+        for feature in features
+    }
+    assert ("region", 2, "Polygon") in found
+    assert ("cell", 1, "Point") in found
+    assert ("roi", None, "Polygon") in found

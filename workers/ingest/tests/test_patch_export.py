@@ -5,6 +5,7 @@ import itertools
 import json
 import uuid
 import zipfile
+from dataclasses import replace
 from datetime import UTC, datetime
 from typing import Any
 
@@ -390,3 +391,36 @@ def test_features_of_a_class_snapshot_cut_labelled_masks_and_coco() -> None:
         name = image["file_name"].replace("tiles/", "masks/")
         painted += int((np.asarray(Image.open(io.BytesIO(archive.read(name)))) == 2).sum())
     assert painted > 0
+
+
+def test_points_and_regions_of_interest_are_counted_and_the_scale_is_written() -> None:
+    stroma = ProjectClass(id=uuid.UUID(int=12), key=2, name="Stroma", colour="#112233")
+    region = final_shape(1, stroma.id, [(500, 450), (780, 470), (760, 740), (520, 700)])
+    point = replace(
+        final_shape(2, stroma.id, [(0, 0)]),
+        kind=AnnotationKind.CELL,
+        object_id=ObjectId(Letter.CELL, 2),
+        geometry={"type": "Point", "coordinates": [510, 460]},
+    )
+    interest = replace(
+        final_shape(3, None, [(10, 10), (900, 10), (900, 900), (10, 900)]),
+        kind=AnnotationKind.ROI,
+        object_id=ObjectId(Letter.ROI, 3),
+    )
+    where = ("Project", None, "Slide")
+    features = [
+        qupath_feature(item, where, {stroma.id: stroma}) for item in [region, point, interest]
+    ]
+    geojson = json.dumps({"type": "FeatureCollection", "features": features}).encode()
+    source = source_of(uuid.UUID(int=7), fixture_path(SLIDE), geojson)
+    assert source is not None
+    target = io.BytesIO()
+    writer = PatchWriter(target, LEVEL, TILE)
+    writer.add(source)
+    manifest = writer.finish(TASK, [ManifestClass.model_validate(stroma.model_dump())])
+    (entry,) = manifest.slides
+    assert (entry.points_left_out, entry.rois_left_out, entry.unclassed_left_out) == (1, 1, 0)
+    assert manifest.tile_size == TILE
+    assert manifest.edge_tiles == "cropped"
+    assert entry.mpp_x == source.pyramid.scale.mpp_x
+    assert entry.level_mpp_x == (None if entry.mpp_x is None else entry.mpp_x * entry.downsample)
