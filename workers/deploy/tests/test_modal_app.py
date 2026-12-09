@@ -463,9 +463,10 @@ def test_the_hourly_event_run_also_sweeps_the_remote_tile_caches(
     )
     monkeypatch.setattr(modal_app, "sweep_remote_caches", lambda: calls.append("caches"))
     monkeypatch.setattr(modal_app, "back_up_study", lambda: calls.append("study"))
+    monkeypatch.setattr(modal_app, "run_scheduled_sweeps", lambda: calls.append("sweeps"))
     modal_app.run_events()
     modal_app.run_events(EVENTS_LINGER_MINUTES)
-    assert calls == ["events 0", "caches", "study", f"events {EVENTS_LINGER_MINUTES}"]
+    assert calls == ["events 0", "caches", "study", "sweeps", f"events {EVENTS_LINGER_MINUTES}"]
 
 
 def test_the_study_backup_runs_once_with_its_own_settings(
@@ -506,6 +507,30 @@ def test_the_cache_sweep_runs_one_pass_with_the_api_settings(
     monkeypatch.setattr(parfocal_common.settings, "load_settings", load)
     monkeypatch.setattr(parfocal_api.remote_cache_sweep, "run_once", run_once)
     modal_app.sweep_remote_caches()
+    assert passes == [settings]
+
+
+def test_the_scheduled_sweeps_run_one_pass_with_the_api_settings(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import parfocal_api.scheduled_sweeps
+    import parfocal_common.settings
+    from parfocal_api.settings import ApiSettings
+
+    settings = object()
+    passes: list[object] = []
+
+    async def run_once(given: object) -> dict[str, int]:
+        passes.append(given)
+        return {}
+
+    def load(kind: type) -> object:
+        assert kind is ApiSettings
+        return settings
+
+    monkeypatch.setattr(parfocal_common.settings, "load_settings", load)
+    monkeypatch.setattr(parfocal_api.scheduled_sweeps, "run_once", run_once)
+    modal_app.run_scheduled_sweeps()
     assert passes == [settings]
 
 

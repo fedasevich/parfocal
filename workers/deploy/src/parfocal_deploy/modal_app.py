@@ -319,6 +319,16 @@ def back_up_study() -> None:
     run_scheduled_backup()
 
 
+def run_scheduled_sweeps() -> None:
+    import asyncio
+
+    from parfocal_api.scheduled_sweeps import run_once
+    from parfocal_api.settings import ApiSettings
+    from parfocal_common.settings import load_settings
+
+    asyncio.run(run_once(load_settings(ApiSettings)))
+
+
 def run_events(linger_minutes: int = 0) -> None:
     from parfocal_api.event_delivery import main
 
@@ -326,6 +336,7 @@ def run_events(linger_minutes: int = 0) -> None:
     if linger_minutes == 0:
         sweep_remote_caches()
         back_up_study()
+        run_scheduled_sweeps()
 
 
 class EventSpawner:
