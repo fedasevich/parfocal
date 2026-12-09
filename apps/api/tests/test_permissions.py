@@ -616,6 +616,17 @@ async def seed_matrix_extras(
     )
     await connection.execute(
         insert(slides).values(
+            id=named("painted-delete-slide"),
+            tenant_id=tenant_id,
+            project_id=project_id,
+            folder_id=folder_id,
+            label="Matrix painted delete slide",
+            width=4096,
+            height=2048,
+        )
+    )
+    await connection.execute(
+        insert(slides).values(
             id=named("delete-slide"),
             tenant_id=tenant_id,
             project_id=project_id,
@@ -995,7 +1006,10 @@ GUARDED_CALLS: dict[str, Callable[[Workspace], Call]] = {
     "savePaintedMap": lambda w: Call(
         "PUT", f"{w.painted_maps}/{w.painted_map}", {"version": 1, "content": EMPTY_PAINTED_MAP}
     ),
-    "deletePaintedMap": lambda w: Call("DELETE", f"{w.painted_maps}/{w.doomed_painted_map}"),
+    "deletePaintedMap": lambda w: Call(
+        "DELETE",
+        f"/api/slides/{seeded(w, 'painted-delete-slide')}/painted-maps/{w.doomed_painted_map}",
+    ),
     "listSlideResultSets": lambda w: Call("GET", f"/api/slides/{w.slide}/result-sets"),
     "listSlideAreas": lambda w: Call("GET", f"/api/slides/{w.slide}/areas"),
     "listProjectResultSets": lambda w: Call("GET", f"/api/projects/{w.project}/result-sets"),
@@ -2883,7 +2897,7 @@ async def seed(database: str, lead: Seat = RESEARCHER, presets_for: Seat = RESEA
                     id=doomed_painted_map,
                     tenant_id=tenant_id,
                     project_id=case.project_id,
-                    slide_id=case.loose_slide_id,
+                    slide_id=uuid.uuid5(tenant_id, "painted-delete-slide"),
                     name="Matrix doomed map",
                     cell=256,
                     tile_cells=16,
