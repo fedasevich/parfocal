@@ -12,6 +12,7 @@ import {
   andJoin,
   type Draft,
   isAnnotate,
+  pairKey,
   perSlideOn,
   plural,
   type ScopeKind,
@@ -221,7 +222,7 @@ function PerSlideGrid({ draft, data, update }: Pick<StepProps, "draft" | "data" 
                 </tr>,
               );
             }
-            const none = !who.some((id) => perSlideOn(draft, `${index}|${id}`));
+            const none = !who.some((id) => perSlideOn(draft, slide.id, index, id));
             rows.push(
               <tr key={slide.id} className={cn("border-t border-line", none && "text-warn")}>
                 <td className="px-2 py-1.5">
@@ -236,8 +237,8 @@ function PerSlideGrid({ draft, data, update }: Pick<StepProps, "draft" | "data" 
                   </span>
                 </td>
                 {who.map((id) => {
-                  const key = `${index}|${id}`;
-                  const on = perSlideOn(draft, key);
+                  const key = pairKey(slide.id, id);
+                  const on = perSlideOn(draft, slide.id, index, id);
                   return (
                     <td key={id} className="px-2 py-1.5">
                       <input
@@ -248,7 +249,10 @@ function PerSlideGrid({ draft, data, update }: Pick<StepProps, "draft" | "data" 
                         onChange={() =>
                           update((current) => ({
                             ...current,
-                            per: { ...current.per, [key]: !perSlideOn(current, key) },
+                            per: {
+                              ...current.per,
+                              [key]: !perSlideOn(current, slide.id, index, id),
+                            },
                             touched: { ...current.touched, split: true },
                           }))
                         }

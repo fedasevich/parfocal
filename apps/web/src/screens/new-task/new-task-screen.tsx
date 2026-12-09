@@ -179,7 +179,9 @@ function toTaskDraft(draft: Draft, data: TaskData): TaskDraft {
       ? {
           pairs: slides.flatMap((slide, index) =>
             whoReviews(draft)
-              .filter((id) => draft.reviewers.includes(id) && perSlideOn(draft, `${index}|${id}`))
+              .filter(
+                (id) => draft.reviewers.includes(id) && perSlideOn(draft, slide.id, index, id),
+              )
               .map((user_id) => ({ slide_id: slide.id, user_id })),
           ),
         }

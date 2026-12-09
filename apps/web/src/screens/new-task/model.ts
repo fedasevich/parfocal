@@ -526,18 +526,19 @@ export const slidesWithResult = (draft: Draft, data: TaskData) =>
 
 export const whoReviews = (draft: Draft) => [...draft.reviewers, ...draft.invites];
 
-export function perSlideOn(draft: Draft, key: string) {
-  const set = draft.per[key];
+export const pairKey = (slideId: string, userId: string) => `${slideId}|${userId}`;
+
+export function perSlideOn(draft: Draft, slideId: string, index: number, userId: string) {
+  const set = draft.per[pairKey(slideId, userId)];
   if (set !== undefined) return set;
-  const [index, id] = key.split("|");
   const who = whoReviews(draft);
-  return Number(index) % Math.max(1, who.length) === who.indexOf(id ?? "");
+  return index % Math.max(1, who.length) === who.indexOf(userId);
 }
 
 export function slidesWithoutReviewer(draft: Draft, data: TaskData) {
   const who = whoReviews(draft);
   return slidesInTask(draft, data).filter(
-    (_, index) => !who.some((id) => perSlideOn(draft, `${index}|${id}`)),
+    (slide, index) => !who.some((id) => perSlideOn(draft, slide.id, index, id)),
   ).length;
 }
 
@@ -585,7 +586,7 @@ export function summary(draft: Draft, data: TaskData) {
       ? ns
       : split === "even"
         ? Math.ceil(ns / n)
-        : slides.filter((_, index) => perSlideOn(draft, `${index}|${id}`)).length,
+        : slides.filter((slide, index) => perSlideOn(draft, slide.id, index, id)).length,
   );
   const per = counts.length ? Math.max(...counts) : ns;
   const objects = objectsPerSlide(draft, data);

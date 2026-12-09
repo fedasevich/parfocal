@@ -2,15 +2,23 @@ import type { ReviewTaskDetail } from "@parfocal/api-client";
 import { toReviewStyle } from "../review/decision-style.ts";
 import {
   applyTemplate,
+  type DecisionKindKey,
   type Draft,
   drawnSource,
+  pairKey,
   type ReminderKey,
   reminderChoices,
   type ScopeKind,
   slidesInTask,
   type TaskData,
 } from "./model.ts";
-import { styleKeyOf } from "./task-edit-type.tsx";
+
+const styleKeys: Record<string, DecisionKindKey> = {
+  certainty: "certainty5",
+  agree: "agree",
+  "yes-no": "yesno",
+  blind: "blind",
+};
 
 const scopeFlags: Record<string, ScopeKind> = {
   "all-regions": "regions",
@@ -91,7 +99,7 @@ export function duplicatedDraft(
     split: "all",
     per: {},
     decision: {
-      kind: styleKeyOf(task.decision.style),
+      kind: styleKeys[task.decision.style ?? "certainty"] ?? "certainty5",
       agreeFrom: style.agreeFrom,
       disagreeTo: style.disagreeTo,
     },
@@ -112,8 +120,8 @@ export function duplicatedDraft(
     ...draft,
     split: "per",
     per: Object.fromEntries(
-      slides.flatMap((slide, index) =>
-        reviewers.map((id) => [`${index}|${id}`, pairs.get(slide.id)?.has(id) === true]),
+      slides.flatMap((slide) =>
+        reviewers.map((id) => [pairKey(slide.id, id), pairs.get(slide.id)?.has(id) === true]),
       ),
     ),
   };
