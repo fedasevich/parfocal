@@ -9,7 +9,7 @@ from pydantic import BaseModel, StringConstraints, model_validator
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
-from parfocal_api.adjudications import decide_as_adjudicator, me, reviewers_of
+from parfocal_api.adjudications import decide_as_adjudicator, me, reviewers_of, still_member
 from parfocal_api.annotations import Geometry, checked
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.decision_styles import ANSWERS
@@ -794,9 +794,9 @@ async def get_my_adjudication(
     results: Results,
 ) -> MyAdjudicationTask:
     user_id = me(principal)
-    return await adjudication_task(
-        connection, results, await task_row(connection, task_id), user_id
-    )
+    task = await task_row(connection, task_id)
+    await still_member(connection, principal, task)
+    return await adjudication_task(connection, results, task, user_id)
 
 
 @adjudication_router.post(
@@ -931,6 +931,7 @@ async def settle_adjudication_outline(
 ) -> AdjudicationObject:
     user_id = me(principal)
     task = await task_row(connection, task_id)
+    await still_member(connection, principal, task)
     item = await my_adjudicated(connection, task, slide_id, object_id, user_id)
     placed = positions_of(item, await letters_of(connection, task_id))
     by_letter = {position: person for person, position in placed.items()}
@@ -962,6 +963,7 @@ async def clear_adjudication_outline(
 ) -> AdjudicationObject:
     user_id = me(principal)
     task = await task_row(connection, task_id)
+    await still_member(connection, principal, task)
     item = await my_adjudicated(connection, task, slide_id, object_id, user_id)
     found = ai_object(object_id)
     await clear_outline(connection, principal, task, item, found, sent_details(item))

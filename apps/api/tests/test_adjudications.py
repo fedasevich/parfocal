@@ -89,12 +89,13 @@ def test_several_objects_go_to_one_adjudicator_who_sees_reviewers_only_as_letter
     )
     assert (taken.status_code, taken.json()["code"]) == (409, "with-adjudicator")
     again = send(api, r, task, "viewer", ["T1"])
-    assert again.status_code == 201, again.text
+    assert (again.status_code, again.json()["code"]) == (409, "already-with-adjudicator")
+    assert api(r.people["viewer"]).get("/api/adjudications/objects").json() == []
 
     seen = api(r.people["third"]).get("/api/adjudications/objects", params={"task_id": str(r.task)})
     assert seen.status_code == 200, seen.text
     items = by_object(seen.json())
-    assert list(items) == ["T2"]
+    assert list(items) == ["T1", "T2"]
     seen = api(r.people["viewer"]).get("/api/adjudications/objects").json()
     items = by_object(seen + api(r.people["third"]).get("/api/adjudications/objects").json())
     assert keys_of(seen) & PERSONAL_KEYS == set()
@@ -127,7 +128,7 @@ def test_several_objects_go_to_one_adjudicator_who_sees_reviewers_only_as_letter
     summary = api(r.people["third"]).get("/api/adjudications")
     assert summary.status_code == 200, summary.text
     [mine] = summary.json()
-    assert (mine["objects"], mine["decided"]) == (["T2"], 0)
+    assert (mine["objects"], mine["decided"]) == (["T1", "T2"], 0)
     assert mine["asked_by_user_id"] == str(r.people["owner"].user_id)
     assert mine["task_code"].startswith("RT-")
 
@@ -315,3 +316,56 @@ def test_the_adjudicator_gets_letters_reasons_and_notes_with_no_author_of_any_of
     for name, initials in identities:
         assert str(name) not in text
         assert f'"{initials}"' not in text
+
+
+def test_an_adjudicator_removed_from_the_project_loses_the_adjudication(
+    api: ApiAs, database: str
+) -> None:
+    r, task = queued(api, database)
+    assert send(api, r, task, "third", ["T1"]).status_code == 201
+    assert api(r.people["third"]).get(f"{r.base}/objects").status_code == 200
+    removed = api(r.people["owner"]).delete(
+        f"/api/projects/{r.project}/members/{r.people['third'].user_id}"
+    )
+    assert removed.status_code == 204, removed.text
+    assert api(r.people["third"]).get(f"{r.base}/objects").status_code == 404
+    assert api(r.people["third"]).get(f"/api/review-tasks/{r.task}/adjudication").status_code == 404
+    assert api(r.people["third"]).get("/api/adjudications/objects").json() == []
+    assert api(r.people["third"]).get("/api/adjudications").json() == []
+    decided = api(r.people["third"]).put(
+        f"/api/adjudications/{r.task}/{r.slide}/T1", json={"answer": "agree"}
+    )
+    assert decided.status_code == 404
+    answered = api(r.people["third"]).post(
+        f"/api/review-tasks/{r.task}/adjudication/{r.slide}/T1", json={"raw": "agree"}
+    )
+    assert answered.status_code == 404
+    assert api(r.people["third"]).get(f"/api/review-tasks/{r.task}").status_code == 404
+
+
+def test_a_reviewer_role_adjudicator_finds_the_task_and_its_slides(
+    api: ApiAs, database: str
+) -> None:
+    r, task = queued(api, database)
+    assert api(r.people["third"]).get(f"/api/projects/{r.project}/review-tasks").json() == []
+    assert send(api, r, task, "third", ["T1"]).status_code == 201
+    listed = api(r.people["third"]).get(f"/api/projects/{r.project}/review-tasks")
+    assert listed.status_code == 200, listed.text
+    assert [item["id"] for item in listed.json()] == [str(r.task)]
+    detail = api(r.people["third"]).get(f"/api/review-tasks/{r.task}")
+    assert detail.status_code == 200, detail.text
+    assert [item["slide_id"] for item in detail.json()["slides"]] == [str(r.slide)]
+
+
+def test_an_object_cannot_be_sent_twice_while_an_adjudicator_has_it(
+    api: ApiAs, database: str
+) -> None:
+    r, task = queued(api, database)
+    assert send(api, r, task, "third", ["T1"]).status_code == 201
+    again = send(api, r, task, "third", ["T1", "T2"])
+    assert again.status_code == 409, again.text
+    assert again.json()["code"] == "already-with-adjudicator"
+    counted = owner(
+        database, f"SELECT count(*) FROM adjudication_objects WHERE task_id = '{r.task}'"
+    )
+    assert counted == [(1,)]

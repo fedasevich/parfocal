@@ -2,12 +2,18 @@ import uuid
 from typing import Any
 
 from pydantic import BaseModel
-from sqlalchemy import ColumnElement, func, select
+from sqlalchemy import ColumnElement, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.blinding import sees_reviewer
 from parfocal_api.principals import MemberPrincipal, Principal
-from parfocal_api.tables import review_assignments, review_decisions, review_task_slides
+from parfocal_api.project_access import adjudicated_slides
+from parfocal_api.tables import (
+    adjudications,
+    review_assignments,
+    review_decisions,
+    review_task_slides,
+)
 
 
 class TaskSlide(BaseModel):
@@ -28,13 +34,19 @@ async def task_slides_of(
 ) -> list[TaskSlide]:
     statement = select(review_task_slides).where(review_task_slides.c.task_id == row.id)
     if not whole:
-        statement = statement.where(
-            review_task_slides.c.slide_id.in_(
-                select(review_assignments.c.slide_id).where(
-                    review_assignments.c.task_id == row.id, own_assignments(principal)
+        seen = select(review_assignments.c.slide_id).where(
+            review_assignments.c.task_id == row.id, own_assignments(principal)
+        )
+        if isinstance(principal, MemberPrincipal):
+            judged = adjudicated_slides(principal).where(adjudications.c.task_id == row.id)
+            statement = statement.where(
+                or_(
+                    review_task_slides.c.slide_id.in_(seen),
+                    review_task_slides.c.slide_id.in_(judged),
                 )
             )
-        )
+        else:
+            statement = statement.where(review_task_slides.c.slide_id.in_(seen))
     slide_rows = (await connection.execute(statement.order_by(review_task_slides.c.position))).all()
     reviewers: dict[uuid.UUID, list[uuid.UUID]] = {}
     for slide_id, user_id in await connection.execute(

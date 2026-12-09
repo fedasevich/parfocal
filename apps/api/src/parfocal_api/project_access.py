@@ -1,6 +1,6 @@
 import uuid
 
-from sqlalchemy import ColumnElement, Select, and_, exists, or_, select
+from sqlalchemy import ColumnElement, Select, and_, exists, false, or_, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.permissions import (
@@ -138,16 +138,34 @@ def assigned_slides(principal: Principal) -> Select[tuple[uuid.UUID]]:
     )
 
 
+def adjudicated_where(principal: MemberPrincipal) -> list[ColumnElement[bool]]:
+    return [
+        adjudications.c.adjudicator_user_id == principal.user_id,
+        adjudications.c.declined_at.is_(None),
+        review_tasks.c.archived_at.is_(None),
+        review_tasks.c.project_id.in_(LIVE_PROJECTS),
+        review_tasks.c.project_id.in_(
+            select(project_members.c.project_id).where(
+                project_members.c.user_id == principal.user_id
+            )
+        ),
+    ]
+
+
 def adjudicated_slides(principal: MemberPrincipal) -> Select[tuple[uuid.UUID]]:
     return (
         select(adjudication_objects.c.slide_id)
         .join(adjudications, adjudications.c.id == adjudication_objects.c.adjudication_id)
         .join(review_tasks, review_tasks.c.id == adjudications.c.task_id)
-        .where(
-            adjudications.c.adjudicator_user_id == principal.user_id,
-            adjudications.c.declined_at.is_(None),
-            review_tasks.c.archived_at.is_(None),
-        )
+        .where(*adjudicated_where(principal))
+    )
+
+
+def adjudicated_tasks(principal: MemberPrincipal) -> Select[tuple[uuid.UUID]]:
+    return (
+        select(adjudications.c.task_id)
+        .join(review_tasks, review_tasks.c.id == adjudications.c.task_id)
+        .where(*adjudicated_where(principal))
     )
 
 
@@ -200,9 +218,18 @@ def readable_slide(
 ) -> ColumnElement[bool]:
     if isinstance(principal, ServicePrincipal):
         return readable(principal, project_column)
+    judged = (
+        slide_column.in_(adjudicated_slides(principal))
+        if isinstance(principal, MemberPrincipal)
+        else false()
+    )
     return and_(
         project_column.in_(LIVE_PROJECTS),
-        or_(readable(principal, project_column), slide_column.in_(assigned_slides(principal))),
+        or_(
+            readable(principal, project_column),
+            slide_column.in_(assigned_slides(principal)),
+            judged,
+        ),
     )
 
 
