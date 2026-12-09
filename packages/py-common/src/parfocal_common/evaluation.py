@@ -1,9 +1,13 @@
+import math
 import statistics
 from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from enum import StrEnum
 from itertools import combinations
+
+from parfocal_common.agreement import Rating, Weights, alpha, weighted_cohen
+from parfocal_common.agreement import cohen as cohen
 
 AGREE = "agree"
 DISAGREE = "disagree"
@@ -13,6 +17,7 @@ KEEP_AI = "keep-ai"
 GO_WITH_REVIEWERS = "go-with-reviewers"
 LEFT_OPEN = "left-open"
 CATEGORIES = (AGREE, DISAGREE, UNSURE)
+CERTAINTY_SCALE = ("1", "2", "3", "4", "5")
 
 
 class Consensus(StrEnum):
@@ -27,6 +32,7 @@ class ReviewDecision:
     value: str
     reasons: tuple[str, ...] = ()
     reason_class: str | None = None
+    answer: str | None = None
 
 
 @dataclass(frozen=True)
@@ -190,16 +196,6 @@ def mean_dice(areas: Iterable[Areas]) -> dict[str, Ratio]:
     }
 
 
-def cohen(first: Sequence[str], second: Sequence[str]) -> float | None:
-    total = len(first)
-    if total == 0:
-        return None
-    observed = sum(a == b for a, b in zip(first, second, strict=True)) / total
-    left, right = Counter(first), Counter(second)
-    expected = sum(left[c] * right[c] for c in CATEGORIES) / total**2
-    return (observed - expected) / (1 - expected) if expected < 1 else None
-
-
 def pairwise_kappa(objects: Iterable[AiObject]) -> list[Kappa]:
     items = list(objects)
     reviewers = sorted({person for item in items for person in item.decisions})
@@ -212,6 +208,45 @@ def pairwise_kappa(objects: Iterable[AiObject]) -> list[Kappa]:
         )
         pairs.append(Kappa(first, second, value, len(shared)))
     return pairs
+
+
+def pairwise_weighted_kappa(
+    objects: Iterable[AiObject],
+    scale: Sequence[str] = CERTAINTY_SCALE,
+    weights: Weights = "quadratic",
+) -> list[Kappa]:
+    items = list(objects)
+    answered = [
+        {person: given.answer for person, given in item.decisions.items() if given.answer in scale}
+        for item in items
+    ]
+    reviewers = sorted({person for answers in answered for person in answers})
+    pairs: list[Kappa] = []
+    for first, second in combinations(reviewers, 2):
+        shared = [answers for answers in answered if first in answers and second in answers]
+        value = weighted_cohen(
+            [answers[first] for answers in shared],
+            [answers[second] for answers in shared],
+            scale,
+            weights,
+        )
+        pairs.append(Kappa(first, second, value, len(shared)))
+    return pairs
+
+
+def decision_alpha(objects: Iterable[AiObject]) -> float | None:
+    return alpha([[given.value for given in item.decisions.values()] for item in objects])
+
+
+def answer_alpha(
+    objects: Iterable[AiObject], scale: Sequence[str] = CERTAINTY_SCALE
+) -> float | None:
+    position = {answer: float(index) for index, answer in enumerate(scale)}
+    units = [
+        [position[given.answer] for given in item.decisions.values() if given.answer in position]
+        for item in objects
+    ]
+    return alpha(units, "ordinal")
 
 
 def fleiss(ratings: Sequence[Mapping[str, int]]) -> float | None:
@@ -276,3 +311,29 @@ def summarise(opinion: Opinion) -> OpinionSummary:
             return OpinionSummary(
                 opinion.key, len(answers), texts=[str(answer) for answer in answers]
             )
+
+
+def opinion_rating(kind: str, answer: object) -> Rating | None:
+    if answer is None or answer == "":
+        return None
+    if kind == "scale":
+        if (
+            isinstance(answer, bool)
+            or not isinstance(answer, int | float)
+            or not math.isfinite(answer)
+        ):
+            return None
+        return float(answer)
+    if kind == "yesno":
+        return "yes" if answer else "no"
+    return str(answer) if kind == "choice" else None
+
+
+def opinion_alpha(kind: str, slides: Iterable[Sequence[object]]) -> float | None:
+    if kind not in ("scale", "yesno", "choice"):
+        return None
+    units = [
+        [rating for answer in answers if (rating := opinion_rating(kind, answer)) is not None]
+        for answers in slides
+    ]
+    return alpha(units, "ordinal" if kind == "scale" else "nominal")

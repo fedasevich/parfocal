@@ -66452,6 +66452,47 @@
             ],
             "title": "Fleiss Kappa"
           },
+          "krippendorff_alpha": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Krippendorff Alpha"
+          },
+          "weighted_kappa": {
+            "items": {
+              "$ref": "#/components/schemas/KappaOut"
+            },
+            "type": "array",
+            "title": "Weighted Kappa",
+            "default": []
+          },
+          "mean_weighted_kappa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mean Weighted Kappa"
+          },
+          "certainty_alpha": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Certainty Alpha"
+          },
           "cell_agreement_with_ai": {
             "$ref": "#/components/schemas/RateOut"
           },
@@ -74138,6 +74179,17 @@
             },
             "type": "array",
             "title": "Texts"
+          },
+          "alpha": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alpha"
           }
         },
         "type": "object",

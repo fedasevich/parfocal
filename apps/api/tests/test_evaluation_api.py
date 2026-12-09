@@ -85,6 +85,9 @@ def test_the_evaluation_matches_the_hand_computed_task(api: ApiAs, database: str
     assert (pair["value"], pair["objects"]) == (pytest.approx(0.5), 4)
     assert body["mean_kappa"] == pytest.approx(0.5)
     assert body["fleiss_kappa"] is None
+    assert body["krippendorff_alpha"] == pytest.approx(8 / 15)
+    assert (body["weighted_kappa"], body["mean_weighted_kappa"]) == ([], None)
+    assert body["certainty_alpha"] is None
     assert body["cell_agreement_with_ai"] == {"value": 0.0, "numerator": 0, "denominator": 2}
     assert body["cell_agreement_between_reviewers"]["numerator"] == 1
     assert body["reasons"] == [
@@ -96,6 +99,7 @@ def test_the_evaluation_matches_the_hand_computed_task(api: ApiAs, database: str
     opinions = {item["key"]: item for item in body["opinions"]}
     assert (opinions["acceptable"]["mean"], opinions["acceptable"]["count"]) == (3.0, 2)
     assert opinions["main_error"]["counts"] == {"Boundaries": 1}
+    assert (opinions["acceptable"]["alpha"], opinions["main_error"]["alpha"]) == (0.0, None)
 
 
 def test_reviewers_and_other_workspaces_do_not_see_the_evaluation(
@@ -129,6 +133,10 @@ def test_a_certainty_task_counts_three_ways_and_keeps_the_raw_spread(
     }
     regions = next(item for item in found["overall"] if item["kind"] == "region")
     assert (regions["true_positives"], regions["unsure"], regions["undecided"]) == (1, 0, 1)
+    ((pair),) = found["weighted_kappa"]
+    assert (pair["value"], pair["objects"]) == (pytest.approx(2 / 3), 2)
+    assert found["mean_weighted_kappa"] == pytest.approx(2 / 3)
+    assert found["certainty_alpha"] == pytest.approx(0.7)
 
 
 def test_a_class_answer_retypes_the_object_and_undecided_objects_still_count(

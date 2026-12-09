@@ -527,6 +527,10 @@ const regionEvaluation = (taskId: string, drawn: boolean): Evaluation => {
     ],
     mean_kappa: numbers.kappa,
     fleiss_kappa: null,
+    krippendorff_alpha: numbers.kappa,
+    weighted_kappa: [],
+    mean_weighted_kappa: null,
+    certainty_alpha: null,
     cell_agreement_with_ai: numbers.cellsAgreed,
     cell_agreement_between_reviewers: numbers.cellsBetweenReviewers,
     reasons: reasonCounts,
@@ -538,6 +542,7 @@ const regionEvaluation = (taskId: string, drawn: boolean): Evaluation => {
         spread: null,
         counts: opinionCounts,
         texts: [],
+        alpha: null,
       },
     ],
   };
@@ -707,7 +712,7 @@ const updateQueuedObjectInScene = () =>
   );
 
 const ringOf = (geometry: OutlineDraft["geometry"]): number[] => {
-  if (!geometry || geometry.type !== "Polygon") return [];
+  if (geometry?.type !== "Polygon") return [];
   const [ring = []] = geometry.coordinates as number[][][];
   return ring.slice(0, -1).flatMap((point) => [point[0] ?? 0, point[1] ?? 0]);
 };

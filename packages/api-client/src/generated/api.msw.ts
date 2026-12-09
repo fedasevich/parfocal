@@ -12620,6 +12620,21 @@ export const getGetTaskEvaluationResponseMock = (
   })),
   mean_kappa: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
   fleiss_kappa: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+  krippendorff_alpha: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+  weighted_kappa: Array.from(
+    { length: faker.number.int({ min: 1, max: 10 }) },
+    (_, i) => i + 1,
+  ).map(() => ({
+    first: faker.string.uuid(),
+    second: faker.string.uuid(),
+    value: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+    objects: faker.number.int(),
+  })),
+  mean_weighted_kappa: faker.helpers.arrayElement([
+    faker.number.float({ fractionDigits: 2 }),
+    null,
+  ]),
+  certainty_alpha: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
   cell_agreement_with_ai: {
     value: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
     numerator: faker.number.int(),
@@ -12645,6 +12660,7 @@ export const getGetTaskEvaluationResponseMock = (
       texts: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
         () => faker.string.alpha({ length: { min: 10, max: 20 } }),
       ),
+      alpha: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
     }),
   ),
   display: {

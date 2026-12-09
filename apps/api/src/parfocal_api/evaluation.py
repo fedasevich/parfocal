@@ -75,6 +75,7 @@ class OpinionOut(BaseModel):
     spread: float | None
     counts: dict[str, int]
     texts: list[str]
+    alpha: float | None = None
 
 
 class DecisionCounts(BaseModel):
@@ -101,6 +102,10 @@ class Evaluation(BaseModel):
     kappa: list[KappaOut]
     mean_kappa: float | None
     fleiss_kappa: float | None
+    krippendorff_alpha: float | None = None
+    weighted_kappa: list[KappaOut] = []
+    mean_weighted_kappa: float | None = None
+    certainty_alpha: float | None = None
     cell_agreement_with_ai: RateOut
     cell_agreement_between_reviewers: RateOut
     reasons: list[tuple[str, int]]
@@ -267,6 +272,7 @@ async def ai_objects(
                 names.get(picked)
                 if (picked := row.reason_class_id or row.answer_class_id)
                 else None,
+                row.answer if row.style == DecisionStyle.CERTAINTY else None,
             )
         )
     in_task = await scoped_keys(connection, task_id)
@@ -420,14 +426,18 @@ async def region_areas(
 
 async def opinion_summaries(connection: AsyncConnection, task_id: uuid.UUID) -> list[OpinionOut]:
     _, questions = await form_of(connection, task_id)
-    stored = [
-        row.answers
-        for row in await connection.execute(
-            select(opinions.c.answers).where(opinions.c.task_id == task_id)
+    rows = (
+        await connection.execute(
+            select(opinions.c.slide_id, opinions.c.answers).where(opinions.c.task_id == task_id)
         )
-    ]
+    ).all()
+    stored = [row.answers for row in rows]
+    by_slide: dict[uuid.UUID, list[dict[str, Any]]] = {}
+    for row in rows:
+        by_slide.setdefault(row.slide_id, []).append(row.answers)
     out: list[OpinionOut] = []
     for question in questions:
+        slides = [[answers.get(question.key) for answers in given] for given in by_slide.values()]
         summary = engine.summarise(
             engine.Opinion(
                 question.key, question.kind, [answers.get(question.key) for answers in stored]
@@ -441,6 +451,7 @@ async def opinion_summaries(connection: AsyncConnection, task_id: uuid.UUID) -> 
                 spread=summary.spread,
                 counts=dict(summary.counts),
                 texts=list(summary.texts),
+                alpha=engine.opinion_alpha(question.kind, slides),
             )
         )
     return out
@@ -485,6 +496,23 @@ async def preset_uses(connection: AsyncConnection, task_id: uuid.UUID) -> list[P
     return sorted(found, key=lambda use: (str(use.user_id), use.preset or ""))
 
 
+def kappa_out(pairs: list[engine.Kappa]) -> list[KappaOut]:
+    return [
+        KappaOut(
+            first=uuid.UUID(pair.first),
+            second=uuid.UUID(pair.second),
+            value=pair.value,
+            objects=pair.objects,
+        )
+        for pair in pairs
+    ]
+
+
+def mean_of(pairs: list[engine.Kappa]) -> float | None:
+    known = [pair.value for pair in pairs if pair.value is not None]
+    return statistics.fmean(known) if known else None
+
+
 def fleiss_of(objects: list[engine.AiObject]) -> float | None:
     reviewers = {person for item in objects for person in item.decisions}
     if len(reviewers) < 3:
@@ -521,7 +549,7 @@ async def evaluate(connection: AsyncConnection, task: Any, store: ResultStore | 
     added, added_regions = await added_objects(connection, task_id, names)
     table = engine.confusion(objects, added)
     pairs = engine.pairwise_kappa(objects)
-    known = [pair.value for pair in pairs if pair.value is not None]
+    weighted = engine.pairwise_weighted_kappa(objects)
     with_ai, between = engine.cell_agreement(objects)
     areas = await region_areas(connection, task_id, objects, added_regions, names)
     sample = await connection.scalar(
@@ -535,17 +563,13 @@ async def evaluate(connection: AsyncConnection, task: Any, store: ResultStore | 
         classes=[metrics(kind, name, counts) for (kind, name), counts in sorted(table.items())],
         overall=[metrics(kind, "all", engine.overall(table, kind)) for kind in ("region", "cell")],
         dice={name: rate(found) for name, found in engine.mean_dice(areas).items()},
-        kappa=[
-            KappaOut(
-                first=uuid.UUID(pair.first),
-                second=uuid.UUID(pair.second),
-                value=pair.value,
-                objects=pair.objects,
-            )
-            for pair in pairs
-        ],
-        mean_kappa=statistics.fmean(known) if known else None,
+        kappa=kappa_out(pairs),
+        mean_kappa=mean_of(pairs),
         fleiss_kappa=fleiss_of(objects),
+        krippendorff_alpha=engine.decision_alpha(objects),
+        weighted_kappa=kappa_out(weighted),
+        mean_weighted_kappa=mean_of(weighted),
+        certainty_alpha=engine.answer_alpha(objects),
         cell_agreement_with_ai=rate(with_ai),
         cell_agreement_between_reviewers=rate(between),
         reasons=engine.reasons(objects),

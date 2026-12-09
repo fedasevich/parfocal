@@ -2416,6 +2416,7 @@ export interface OpinionOut {
   spread: number | null;
   counts: OpinionOutCounts;
   texts: string[];
+  alpha?: number | null;
 }
 
 export type Lockable = (typeof Lockable)[keyof typeof Lockable];
@@ -2457,6 +2458,10 @@ export interface Evaluation {
   kappa: KappaOut[];
   mean_kappa: number | null;
   fleiss_kappa: number | null;
+  krippendorff_alpha?: number | null;
+  weighted_kappa?: KappaOut[];
+  mean_weighted_kappa?: number | null;
+  certainty_alpha?: number | null;
   cell_agreement_with_ai: RateOut;
   cell_agreement_between_reviewers: RateOut;
   /**
