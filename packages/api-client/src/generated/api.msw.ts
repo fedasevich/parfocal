@@ -5774,6 +5774,10 @@ export const getCreateReviewTaskResponseMock = (
     }),
   ),
   drawn: faker.datatype.boolean(),
+  slides_to_reassign: Array.from(
+    { length: faker.number.int({ min: 1, max: 10 }) },
+    (_, i) => i + 1,
+  ).map(() => faker.string.uuid()),
   ...overrideResponse,
 });
 
@@ -6069,6 +6073,10 @@ export const getGetReviewTaskResponseMock = (
     }),
   ),
   drawn: faker.datatype.boolean(),
+  slides_to_reassign: Array.from(
+    { length: faker.number.int({ min: 1, max: 10 }) },
+    (_, i) => i + 1,
+  ).map(() => faker.string.uuid()),
   ...overrideResponse,
 });
 
@@ -6225,6 +6233,10 @@ export const getChangeReviewTaskResponseMock = (
     }),
   ),
   drawn: faker.datatype.boolean(),
+  slides_to_reassign: Array.from(
+    { length: faker.number.int({ min: 1, max: 10 }) },
+    (_, i) => i + 1,
+  ).map(() => faker.string.uuid()),
   ...overrideResponse,
 });
 
@@ -6411,6 +6423,10 @@ export const getAddTaskReviewerResponseMock = (
     }),
   ),
   drawn: faker.datatype.boolean(),
+  slides_to_reassign: Array.from(
+    { length: faker.number.int({ min: 1, max: 10 }) },
+    (_, i) => i + 1,
+  ).map(() => faker.string.uuid()),
   ...overrideResponse,
 });
 
@@ -6576,6 +6592,10 @@ export const getRemoveTaskReviewerResponseMock = (
     }),
   ),
   drawn: faker.datatype.boolean(),
+  slides_to_reassign: Array.from(
+    { length: faker.number.int({ min: 1, max: 10 }) },
+    (_, i) => i + 1,
+  ).map(() => faker.string.uuid()),
   ...overrideResponse,
 });
 
@@ -6732,6 +6752,10 @@ export const getAddTaskSlidesResponseMock = (
     }),
   ),
   drawn: faker.datatype.boolean(),
+  slides_to_reassign: Array.from(
+    { length: faker.number.int({ min: 1, max: 10 }) },
+    (_, i) => i + 1,
+  ).map(() => faker.string.uuid()),
   ...overrideResponse,
 });
 
@@ -6888,6 +6912,10 @@ export const getRemoveTaskSlideResponseMock = (
     }),
   ),
   drawn: faker.datatype.boolean(),
+  slides_to_reassign: Array.from(
+    { length: faker.number.int({ min: 1, max: 10 }) },
+    (_, i) => i + 1,
+  ).map(() => faker.string.uuid()),
   ...overrideResponse,
 });
 
@@ -7044,6 +7072,10 @@ export const getWithdrawReviewTaskResponseMock = (
     }),
   ),
   drawn: faker.datatype.boolean(),
+  slides_to_reassign: Array.from(
+    { length: faker.number.int({ min: 1, max: 10 }) },
+    (_, i) => i + 1,
+  ).map(() => faker.string.uuid()),
   ...overrideResponse,
 });
 
@@ -7200,6 +7232,10 @@ export const getRestoreReviewTaskResponseMock = (
     }),
   ),
   drawn: faker.datatype.boolean(),
+  slides_to_reassign: Array.from(
+    { length: faker.number.int({ min: 1, max: 10 }) },
+    (_, i) => i + 1,
+  ).map(() => faker.string.uuid()),
   ...overrideResponse,
 });
 

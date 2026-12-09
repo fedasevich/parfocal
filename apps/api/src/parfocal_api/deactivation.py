@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
 from parfocal_api.audit import Actor, AuditAction, AuditTarget, actor_of, record
 from parfocal_api.auth import AUTH_SCOPE, auth_state
 from parfocal_api.context import CurrentPrincipal, TenantConnection
+from parfocal_api.leaver_slides import release_slides
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import MemberPrincipal
 from parfocal_api.problems import BadRequestError, ConflictError, NotFoundError
@@ -21,6 +22,7 @@ from parfocal_api.review_tasks import check_reviewers, task_row
 from parfocal_api.sessions_api import revoke_all
 from parfocal_api.settings import ApiSettings
 from parfocal_api.tables import (
+    NotificationKind,
     ProjectRole,
     ReassignWhat,
     adjudication_objects,
@@ -36,7 +38,8 @@ from parfocal_api.tables import (
     threads,
     users,
 )
-from parfocal_api.task_changes import live_rows, place, remove, started_slides
+from parfocal_api.task_changes import live_rows, place, started_slides
+from parfocal_api.task_notices import told
 from parfocal_api.users import LastAdminError
 from parfocal_common.db import (
     CURRENT_TENANT,
@@ -270,34 +273,39 @@ async def hand_over_slides(
     row = await task_row(connection, handover.id)
     live = await live_rows(connection, row.id, leaver.user_id)
     pending = [slide.slide_id for slide in live if slide.submitted_at is None]
-    started = await started_slides(connection, row.id, leaver.user_id)
-    kept = [slide for slide in pending if slide in started]
-    untouched = [slide for slide in pending if slide not in started]
-    if handover.action is HandoverAction.REASSIGN:
+    if handover.action is HandoverAction.REASSIGN and pending:
         to_user_id = await successor(connection, leaver, handover, row.project_id)
-        await place(connection, row, to_user_id, pending)
-        await connection.execute(
-            insert(task_reassignments).values(
-                tenant_id=row.tenant_id,
-                task_id=row.id,
-                from_user_id=leaver.user_id,
-                to_user_id=to_user_id,
-                what=ReassignWhat.ALL,
-                slide_ids=pending,
-                kept_slide_ids=kept,
+        already = {slide.slide_id for slide in await live_rows(connection, row.id, to_user_id)}
+        moving = [slide for slide in pending if slide not in already]
+        if moving:
+            started = await started_slides(connection, row.id, leaver.user_id)
+            await place(connection, row, to_user_id, moving)
+            reassignment_id = await connection.scalar(
+                insert(task_reassignments)
+                .values(
+                    tenant_id=row.tenant_id,
+                    task_id=row.id,
+                    from_user_id=leaver.user_id,
+                    to_user_id=to_user_id,
+                    what=ReassignWhat.ALL,
+                    slide_ids=moving,
+                    kept_slide_ids=[slide for slide in moving if slide in started],
+                )
+                .returning(task_reassignments.c.id)
             )
-        )
-    if kept:
-        await connection.execute(
-            update(review_assignments)
-            .where(
-                review_assignments.c.task_id == row.id,
-                review_assignments.c.user_id == leaver.user_id,
-                review_assignments.c.slide_id.in_(kept),
+            await told(
+                connection,
+                row,
+                [to_user_id],
+                NotificationKind.TASK_REASSIGNED,
+                {
+                    "reassignment_id": str(reassignment_id),
+                    "slides": len(moving),
+                    "note": None,
+                    "direction": "to-you",
+                },
             )
-            .values(released_at=func.now())
-        )
-    await remove(connection, row, leaver.user_id, untouched)
+    await release_slides(connection, row.id, leaver.user_id, pending)
     return len(pending)
 
 

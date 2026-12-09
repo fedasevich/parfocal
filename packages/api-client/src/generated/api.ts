@@ -6531,6 +6531,7 @@ export interface ReviewTaskDetail {
   reviewer_count: number;
   slides: TaskSlide[];
   drawn?: boolean;
+  slides_to_reassign?: string[];
 }
 
 export interface ReviewedLayer {

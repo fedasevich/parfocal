@@ -35,6 +35,7 @@ from parfocal_api.display_settings import (
 )
 from parfocal_api.drawn_sources import drawn_sets, not_drawn
 from parfocal_api.drawn_wording import drawn_only
+from parfocal_api.leaver_slides import slides_without_reviewer
 from parfocal_api.notifications import deliver_after_commit
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import MemberPrincipal, Principal
@@ -284,6 +285,7 @@ class ReviewTask(BaseModel):
 class ReviewTaskDetail(ReviewTask):
     slides: list[TaskSlide]
     drawn: bool = False
+    slides_to_reassign: list[uuid.UUID] = []
 
 
 project_router = APIRouter(prefix="/api/projects/{project_id}/review-tasks", tags=["review-tasks"])
@@ -438,6 +440,11 @@ async def detail_of(
         .model_dump(),
         slides=task_slides,
         drawn=await drawn_only(connection, row.id),
+        slides_to_reassign=(
+            await slides_without_reviewer(connection, row.id)
+            if whole and row.signed_off_at is None and row.withdrawn_at is None
+            else []
+        ),
     )
 
 

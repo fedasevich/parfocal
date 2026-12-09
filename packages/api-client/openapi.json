@@ -80760,6 +80760,15 @@
             "type": "boolean",
             "title": "Drawn",
             "default": false
+          },
+          "slides_to_reassign": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Slides To Reassign",
+            "default": []
           }
         },
         "type": "object",

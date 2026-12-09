@@ -13,6 +13,7 @@ from parfocal_api.analysis_templates import ViewerPart, viewer_parts
 from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record
 from parfocal_api.class_templates import TaxonomyTemplate, insert_template
 from parfocal_api.context import CurrentPrincipal, TenantConnection
+from parfocal_api.leaver_slides import release_open_assignments
 from parfocal_api.opinion_questions import DEFAULT_QUESTIONS, publish
 from parfocal_api.permissions import Grant, Permission, require
 from parfocal_api.principals import MemberPrincipal, Principal, database_scope
@@ -636,6 +637,8 @@ async def set_project_member(
                 set_={"role": change.role},
             )
         )
+        if change.role is ProjectRole.VIEWER:
+            await release_open_assignments(connection, project_id, user_id)
         await record(
             connection,
             actor_of(principal),
@@ -677,6 +680,7 @@ async def remove_project_member(
             project_members.c.project_id == project_id, project_members.c.user_id == user_id
         )
     )
+    await release_open_assignments(connection, project_id, user_id)
     await record(
         connection,
         actor_of(principal),
