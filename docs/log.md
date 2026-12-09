@@ -4,6 +4,8 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-09
 
+- PILOT-010 (owner changes after going over the study): the researcher CRUD map, reviewed with Gemini 4 Carbon, added PILOT-050 (project protocol and result set rename) through PILOT-058 (slide level dataset split). Carbon's advice changed the list: slide tags dropped since cases are gone and folders group slides, deleting a model run and editing one comment dropped, and five gaps it found added after checking them in the code. Comparing two tasks already exists as a report block, so that gap was wrong. Left out: audit filter by project omitting child records.
+- PILOT-010 (owner changes after going over the study): owner asked to consult Gemini 4 Carbon on every gap from the researcher CRUD map and add backlog tasks for the ones that make sense. Cases no longer exist in the app, so no case metadata.
 - OPS-041 (merged agent worktrees are pruned): owner asked to free disk space. Removed 53 GB of leftover per-tenant objects from the local parfocal-test bucket, agent test volumes and unused images, the data disk went from 93% to 80%. The API test database fixture now deletes every t/<tenant>/ object of its tenants before it drops the database, so the bucket no longer grows.
 - PILOT-010 (owner changes after going over the study): owner asked for an analysis of the app from a researcher's standpoint, every CRUD and convenience a researcher needs (tasks, documentation, results and so on), drawn as a temporary diagram of all actions and the main workflow to see that it hangs together.
 
