@@ -6,11 +6,11 @@ from typing import Annotated, Any, cast
 
 from fastapi import APIRouter, BackgroundTasks, Request
 from pydantic import BaseModel, Field, StringConstraints, model_validator
-from sqlalchemy import ColumnElement, Select, func, insert, select, update
+from sqlalchemy import Select, func, insert, select, update
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record
-from parfocal_api.blinding import FirstReadStartedError, sees_reviewer, task_started
+from parfocal_api.blinding import FirstReadStartedError, task_started
 from parfocal_api.check_options import (
     CheckChange,
     CheckOptions,
@@ -86,6 +86,7 @@ from parfocal_api.tables import (
 )
 from parfocal_api.task_last_change import last_changes, list_counts
 from parfocal_api.task_notices import tell_assigned, tell_due_changed
+from parfocal_api.task_slide_listing import TaskSlide, own_assignments, task_slides_of
 from parfocal_api.taxonomy import ProjectClass, classes_of
 from parfocal_api.worklist_events import announce_worklist, task_people
 from parfocal_common.disagreements import OUTLINE_OVERLAP
@@ -239,14 +240,6 @@ class TaskChange(BaseModel):
         return self
 
 
-class TaskSlide(BaseModel):
-    slide_id: uuid.UUID
-    result_set_id: uuid.UUID | None
-    run_set_ids: list[uuid.UUID] = []
-    reviewer_ids: list[uuid.UUID]
-    decision_count: int = 0
-
-
 class ReviewTask(BaseModel):
     id: uuid.UUID
     project_id: uuid.UUID
@@ -290,11 +283,6 @@ class ReviewTaskDetail(ReviewTask):
 
 project_router = APIRouter(prefix="/api/projects/{project_id}/review-tasks", tags=["review-tasks"])
 router = APIRouter(prefix="/api/review-tasks", tags=["review-tasks"])
-
-
-def own_assignments(principal: Principal) -> ColumnElement[bool]:
-    user_id = principal.user_id if isinstance(principal, MemberPrincipal) else None
-    return (review_assignments.c.user_id == user_id) & review_assignments.c.released_at.is_(None)
 
 
 def code_of(number: int) -> str:
@@ -380,61 +368,6 @@ def scopes_of(row: Any) -> list[Scope]:
             )
             for part in row.extra_scopes
         ),
-    ]
-
-
-async def task_slides_of(
-    connection: AsyncConnection, principal: Principal, row: Any, whole: bool
-) -> list[TaskSlide]:
-    statement = select(review_task_slides).where(review_task_slides.c.task_id == row.id)
-    if not whole:
-        statement = statement.where(
-            review_task_slides.c.slide_id.in_(
-                select(review_assignments.c.slide_id).where(
-                    review_assignments.c.task_id == row.id, own_assignments(principal)
-                )
-            )
-        )
-    slide_rows = (await connection.execute(statement.order_by(review_task_slides.c.position))).all()
-    reviewers: dict[uuid.UUID, list[uuid.UUID]] = {}
-    for slide_id, user_id in await connection.execute(
-        select(review_assignments.c.slide_id, review_assignments.c.user_id)
-        .where(review_assignments.c.task_id == row.id, review_assignments.c.released_at.is_(None))
-        .order_by(review_assignments.c.assigned_at, review_assignments.c.user_id)
-    ):
-        reviewers.setdefault(slide_id, []).append(user_id)
-    decided: dict[uuid.UUID, dict[uuid.UUID, int]] = {}
-    for slide_id, user_id, total in await connection.execute(
-        select(review_decisions.c.slide_id, review_decisions.c.user_id, func.count())
-        .where(review_decisions.c.task_id == row.id)
-        .group_by(review_decisions.c.slide_id, review_decisions.c.user_id)
-    ):
-        decided.setdefault(slide_id, {})[user_id] = int(total)
-    shown: dict[uuid.UUID, list[uuid.UUID]] = {}
-    for slide in slide_rows:
-        ids = reviewers.get(slide.slide_id, [])
-        if not whole:
-            ids = [
-                user
-                for user in ids
-                if await sees_reviewer(
-                    connection, principal, row.project_id, row.id, slide.slide_id, user
-                )
-            ]
-        shown[slide.slide_id] = ids
-    return [
-        TaskSlide(
-            slide_id=slide.slide_id,
-            result_set_id=slide.result_set_id,
-            run_set_ids=list(slide.run_set_ids),
-            reviewer_ids=shown[slide.slide_id],
-            decision_count=sum(
-                total
-                for user, total in decided.get(slide.slide_id, {}).items()
-                if whole or user in shown[slide.slide_id]
-            ),
-        )
-        for slide in slide_rows
     ]
 
 

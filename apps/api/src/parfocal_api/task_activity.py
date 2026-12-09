@@ -14,7 +14,7 @@ from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.disagreements import open_count, queue_of
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import MemberPrincipal, Principal
-from parfocal_api.review_tasks import own_assignments, readable_task
+from parfocal_api.review_tasks import readable_task
 from parfocal_api.tables import (
     TaskKind,
     audit_events,
@@ -27,6 +27,7 @@ from parfocal_api.tables import (
     users,
 )
 from parfocal_api.task_last_change import EDIT_ACTIONS, last_changes
+from parfocal_api.task_slide_listing import own_assignments
 
 PAGE_LINES = 10
 MAX_PAGE_LINES = 50

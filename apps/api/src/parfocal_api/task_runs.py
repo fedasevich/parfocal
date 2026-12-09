@@ -14,7 +14,6 @@ from parfocal_api.permissions import Permission, require
 from parfocal_api.review_order import Results, store_order, stored_seeds
 from parfocal_api.review_task_errors import NoResultSetError
 from parfocal_api.review_tasks import (
-    TaskSlide,
     audit,
     by_least_sure,
     ordering_scopes,
@@ -26,6 +25,7 @@ from parfocal_api.tables import (
     review_assignments,
     review_task_slides,
 )
+from parfocal_api.task_slide_listing import TaskSlide
 
 
 class RunJoin(BaseModel):
