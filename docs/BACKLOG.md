@@ -5392,7 +5392,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Found 2026-12-09 by Gemini 4 Carbon attacking the app from every direction, confirmed in the code by a Sonnet check: layer writes accept the live project classes but training_exports.py exports with the task's class snapshot, so a class added mid-task exports with no class. labelled_of in patch_export.py skips Point cells without counting them and ROI is not a drawn kind, so they vanish silently. The patch manifest has no microns per pixel, level or tile size and edge tiles shrink. Export with the classes in use, include or count every shape, and write scale and tile size into the manifest.
   Done when API tests export a task with a class added mid-task, Point cells and an ROI and find them all, and the manifest carries microns per pixel and tile size.
   Depends on EVAL-015, ANN-031. Size: S.
-- [ ] PILOT-081 · Shared layer groups are filtered and do not overwrite a co-annotator
+- [x] PILOT-081 · Shared layer groups are filtered and do not overwrite a co-annotator
   Found 2026-12-09 by Gemini 4 Carbon attacking the app from every direction, confirmed in the code by a Sonnet check: get_shared_layer_groups in layer_groups.py returns the stored groups unfiltered, and set_shared_layer_groups overwrites the whole value with no version check, so one annotator can wipe another's groups. Filter items the person may not see, as the per-slide groups do, and refuse a stale write.
   Done when API tests filter an unseen item and refuse a stale write.
   Depends on PROTO-066, ANN-030. Size: XS.
