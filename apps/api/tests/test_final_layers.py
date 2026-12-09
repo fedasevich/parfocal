@@ -388,3 +388,27 @@ def test_the_queue_keeps_a_reviewers_new_type_in_the_training_data(
         assert same_shape(features["T1"]["geometry"], REDRAWN)
     counts = ok(as_owner.get(f"{task}/dataset")).json()["final_layer"]["counts"]
     assert (counts["edited"], counts["confirmed"]) == (1, 1)
+
+
+def test_a_signed_off_task_keeps_its_scope_and_a_late_edit_is_in_the_next_freeze(
+    api: ApiAs, database: str
+) -> None:
+    r = worked_review(api, database)
+    task = f"/api/review-tasks/{r.task}"
+    as_owner = api(r.people["owner"])
+    ok(as_owner.post(f"{task}/sign-off"))
+    ok(as_owner.post(f"{task}/final-layer"))
+    refused = as_owner.patch(task, json={"scope": {"kind": "unsure-zones"}})
+    assert (refused.status_code, refused.json()["code"]) == (409, "scope-signed-off")
+    extra = as_owner.patch(task, json={"extra_scopes": [{"kind": "inside-rois"}]})
+    assert (extra.status_code, extra.json()["code"]) == (409, "scope-signed-off")
+    assert ok(as_owner.get(f"{task}/dataset")).json()["final_layer"]["current"] is True
+    decide = f"{task}/disagreements/{r.slide}"
+    ok(as_owner.put(f"{decide}/C3", json={"answer": "agree", "reason": "Second look on level 3"}))
+    stale = as_owner.get(f"{task}/training-dataset")
+    assert (stale.status_code, stale.json()["code"]) == (409, "final-layer-missing")
+    ok(as_owner.post(f"{task}/dataset-versions", json={"note": "Late"}), 201)
+    after = ok(as_owner.get(f"{task}/dataset")).json()["final_layer"]
+    assert (after["build"], after["current"]) == (3, True)
+    _, features = exported(api, r)
+    assert "C3" in features

@@ -13,13 +13,13 @@ from sqlalchemy import func, insert, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.context import CurrentPrincipal, Store, TenantConnection
-from parfocal_api.final_layers import FinalLayerStatus, status_of
+from parfocal_api.final_layers import FinalLayerStatus, build_final_layer, status_of
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import MemberPrincipal, Principal
 from parfocal_api.problems import ConflictError, NotFoundError
 from parfocal_api.review_order import Results
 from parfocal_api.review_tasks import code_of, readable_task
-from parfocal_api.tables import dataset_versions, review_tasks, slides, users
+from parfocal_api.tables import TaskKind, dataset_versions, review_tasks, slides, users
 from parfocal_api.task_kinds import TaskWithdrawnError
 from parfocal_api.tenant_provisioning import storage_prefix
 from parfocal_api.training_exports import (
@@ -237,6 +237,10 @@ async def freeze_dataset_version(
     await connection.execute(
         select(review_tasks.c.id).where(review_tasks.c.id == task_id).with_for_update()
     )
+    if task.kind == TaskKind.REVIEW and task.signed_off_at is not None:
+        layer = await status_of(connection, task)
+        if layer is not None and not layer.current:
+            await build_final_layer(connection, task, principal)
     manifest, files, summary = await built(connection, task, results, body.filters)
     if not manifest.slides or sum(summary.objects.values()) == 0:
         raise NothingChosenError

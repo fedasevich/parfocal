@@ -17,6 +17,7 @@ const sentences: Record<string, MessageDescriptor> = {
   "unknown-object": msg`That object is no longer in this result, so nothing was changed. Reload the slide and try again.`,
   "project-owners-only": msg`Only an owner of this project can do that.`,
   "task-signed-off": msg`The task is signed off. An owner can reopen it.`,
+  "scope-signed-off": msg`A signed-off task keeps its scope. Reopen the task with a reason to change it.`,
   "task-withdrawn": msg`This task was withdrawn, so nothing can be changed. You can look at it read only.`,
   "no-review-right": msg`You can look at this slide but not change it.`,
   "already-submitted": msg`This slide is already submitted.`,

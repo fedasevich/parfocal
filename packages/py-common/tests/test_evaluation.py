@@ -101,6 +101,33 @@ def test_a_queue_decision_counts_as_its_mapped_value(
     assert consensus(item) is expected
 
 
+def test_a_class_style_answer_retypes_the_object_in_the_matrix() -> None:
+    picked = ReviewDecision("disagree", (), "Lymphocyte")
+    item = AiObject("s", "cell", 1, "Tumor", {"anna": picked, "ben": picked})
+    assert retyped_to(item) == "Lymphocyte"
+    table = confusion([item], [])
+    assert table[("cell", "Tumor")].false_positives == 1
+    assert table[("cell", "Lymphocyte")].false_negatives == 1
+
+
+def test_two_different_picked_classes_do_not_retype() -> None:
+    first = ReviewDecision("disagree", ("wrong_class",), "Lymphocyte")
+    second = ReviewDecision("disagree", (), "Stroma")
+    item = AiObject("s", "cell", 1, "Tumor", {"anna": first, "ben": second})
+    assert retyped_to(item) is None
+    assert retyped_to(AiObject("s", "cell", 1, "Tumor", {"a": ReviewDecision("disagree")})) is None
+
+
+def test_objects_no_reviewer_decided_count_as_unchecked() -> None:
+    sample = [
+        AiObject("s", "region", 1, "Tumor", {"anna": ReviewDecision("agree")}),
+        AiObject("s", "region", 2, "Tumor", {}),
+        AiObject("s", "region", 3, "Tumor", {}),
+    ]
+    counts = confusion(sample, [])[("region", "Tumor")]
+    assert (counts.true_positives, counts.undecided) == (1, 2)
+
+
 def test_kappa_between_the_two_reviewers_matches_the_hand_value() -> None:
     (pair,) = pairwise_kappa(objects())
     numerator, denominator, shared = EXPECTED["kappa"]

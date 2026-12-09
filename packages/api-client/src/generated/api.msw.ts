@@ -11614,6 +11614,7 @@ export const getSaveOpinionResponseMock = (
       ]),
   ),
   answers: {},
+  version: faker.string.alpha({ length: { min: 10, max: 20 } }),
   draft: faker.datatype.boolean(),
   read: faker.helpers.arrayElement(Object.values(Read)),
   updated_at: faker.helpers.arrayElement([
@@ -11714,6 +11715,7 @@ export const getGetOpinionResponseMock = (
       ]),
   ),
   answers: {},
+  version: faker.string.alpha({ length: { min: 10, max: 20 } }),
   draft: faker.datatype.boolean(),
   read: faker.helpers.arrayElement(Object.values(Read)),
   updated_at: faker.helpers.arrayElement([

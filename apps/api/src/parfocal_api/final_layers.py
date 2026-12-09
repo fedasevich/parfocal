@@ -9,7 +9,7 @@ from typing import Any
 
 from fastapi import APIRouter
 from pydantic import BaseModel
-from sqlalchemy import func, insert, select
+from sqlalchemy import exists, func, insert, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record
@@ -27,6 +27,7 @@ from parfocal_api.tables import (
     annotation_versions,
     annotations,
     disagreement_decisions,
+    evaluation_changes,
     final_layers,
     review_decisions,
     review_edit_versions,
@@ -510,6 +511,19 @@ async def latest_layers(connection: AsyncConnection, task_id: uuid.UUID) -> list
     )
 
 
+async def edited_since(connection: AsyncConnection, task_id: uuid.UUID, moment: datetime) -> bool:
+    return bool(
+        await connection.scalar(
+            select(
+                exists().where(
+                    evaluation_changes.c.task_id == task_id,
+                    evaluation_changes.c.changed_at > moment,
+                )
+            )
+        )
+    )
+
+
 async def status_of(connection: AsyncConnection, task: Any) -> FinalLayerStatus | None:
     if task.kind != TaskKind.REVIEW:
         return None
@@ -520,14 +534,17 @@ async def status_of(connection: AsyncConnection, task: Any) -> FinalLayerStatus 
     for layer in layers:
         totals.update(layer.counts)
     first = layers[0]
-    current = task.signed_off_at is not None and first.task_version == await signed_version(
-        connection, task.id
+    built_at = max(layer.built_at for layer in layers)
+    current = (
+        task.signed_off_at is not None
+        and first.task_version == await signed_version(connection, task.id)
+        and not await edited_since(connection, task.id, built_at)
     )
     return FinalLayerStatus(
         build=first.build,
         task_version=first.task_version,
         current=current,
-        built_at=max(layer.built_at for layer in layers),
+        built_at=built_at,
         counts=FinalCounts(**totals),
     )
 

@@ -36,7 +36,6 @@ import {
   getResolveThreadOnSlideMockHandler,
   getSaveDecisionBatchMockHandler,
   getSaveDecisionMockHandler,
-  getSaveOpinionMockHandler,
   getSaveReviewEditMockHandler,
   getSplitReviewObjectMockHandler,
   getSubmitFirstReadMockHandler,
@@ -126,7 +125,7 @@ import {
   fakeRunSetIds,
   toSharedAiObjects,
 } from "./shared-layer-handlers.ts";
-import { markSlideSubmitted } from "./submitted-slides.ts";
+import { isSlideSubmitted, markSlideReopened, markSlideSubmitted } from "./submitted-slides.ts";
 import { fakeView } from "./view.ts";
 import { fakeViewerIssue } from "./viewer-scene.ts";
 import { toReviewTaskDetail, toTaskStates } from "./work-handlers.ts";
@@ -550,6 +549,7 @@ export const toSlideAgreement = (taskId: string, slideId: string): SlideAgreemen
 });
 
 const savedOpinions = new Map<string, Record<string, unknown>>();
+const opinionVersions = new Map<string, number>();
 
 const firstReadQuestions: Opinion["questions"] = [
   {
@@ -599,6 +599,7 @@ export const toOpinion = (
       ...savedOpinions.get(`${taskId}/${slideId}`),
     }).filter(([, value]) => value !== null),
   ),
+  version: String(opinionVersions.get(`${taskId}/${slideId}`) ?? 0),
   draft: true,
   read: "single",
   updated_at: "2026-10-15T10:52:00+02:00",
@@ -791,16 +792,27 @@ export function reviewHandlers(): RequestHandler[] {
         blankFormPage(request),
       ),
     ),
-    getSaveOpinionMockHandler(async ({ request, params }) => {
-      const taskId = String(params["taskId"]);
-      const slideId = String(params["slideId"]);
-      const change = (await request.json()) as OpinionChange;
-      const key = `${taskId}/${slideId}`;
-      const kept = { ...savedOpinions.get(key) };
-      for (const [question, value] of Object.entries(change.answers)) kept[question] = value;
-      savedOpinions.set(key, kept);
-      return toOpinion(taskId, slideId);
-    }),
+    http.put<{ taskId: string; slideId: string }>(
+      "*/api/review-tasks/:taskId/slides/:slideId/opinion",
+      async ({ request, params }) => {
+        const { taskId, slideId } = params;
+        const change = (await request.json()) as OpinionChange;
+        const key = `${taskId}/${slideId}`;
+        const current = String(opinionVersions.get(key) ?? 0);
+        if (change.version != null && change.version !== current) {
+          return problem(
+            409,
+            "opinion-changed",
+            "The opinion changed since you loaded it. Reload to see the latest answers",
+          );
+        }
+        opinionVersions.set(key, Number(current) + 1);
+        const kept = { ...savedOpinions.get(key) };
+        for (const [question, value] of Object.entries(change.answers)) kept[question] = value;
+        savedOpinions.set(key, kept);
+        return HttpResponse.json(toOpinion(taskId, slideId));
+      },
+    ),
     http.get<{ taskId: string; slideId: string }>(
       "*/api/review-tasks/:taskId/slides/:slideId/first-read",
       ({ params }) => {
@@ -879,10 +891,12 @@ export function reviewHandlers(): RequestHandler[] {
     http.put<{ taskId: string; slideId: string }>(
       "*/api/review-tasks/:taskId/slides/:slideId/decisions/:objectId",
       ({ params }) =>
-        firstReadOpen(params.taskId, params.slideId)
+        slideLocked(params.taskId, params.slideId) ??
+        (firstReadOpen(params.taskId, params.slideId)
           ? problem(409, "first-read-open", "Record your first read before you judge the AI")
-          : undefined,
+          : undefined),
     ),
+    ...lockedWrites(),
     getSaveDecisionMockHandler(async ({ request, params }) => {
       const body = (await request.json()) as ReviewDecisionDraft;
       const taskId = String(params["taskId"]);
@@ -894,9 +908,10 @@ export function reviewHandlers(): RequestHandler[] {
     http.post<{ taskId: string; slideId: string }>(
       "*/api/review-tasks/:taskId/slides/:slideId/decisions/batch",
       ({ params }) =>
-        firstReadOpen(params.taskId, params.slideId)
+        slideLocked(params.taskId, params.slideId) ??
+        (firstReadOpen(params.taskId, params.slideId)
           ? problem(409, "first-read-open", "Record your first read before you judge the AI")
-          : undefined,
+          : undefined),
     ),
     getSaveDecisionBatchMockHandler(async ({ request, params }) => {
       const batch = (await request.json()) as DecisionBatch;
@@ -1000,6 +1015,40 @@ export function reviewHandlers(): RequestHandler[] {
     }),
   ];
 }
+
+const slideLocked = (taskId: string, slideId: string) =>
+  isSlideSubmitted(taskId, slideId, fakeView().viewer)
+    ? problem(
+        409,
+        "already-submitted",
+        "This slide is submitted. Reopen it to change your decisions",
+      )
+    : undefined;
+
+type SlideParams = { taskId: string; slideId: string };
+
+const lockedWrites = () => [
+  http.delete<SlideParams>(
+    "*/api/review-tasks/:taskId/slides/:slideId/decisions/:objectId",
+    ({ params }) => slideLocked(params.taskId, params.slideId),
+  ),
+  http.post<SlideParams>(
+    "*/api/review-tasks/:taskId/slides/:slideId/decisions/batch-clear",
+    ({ params }) => slideLocked(params.taskId, params.slideId),
+  ),
+  http.put<SlideParams>(
+    "*/api/review-tasks/:taskId/slides/:slideId/skips/:objectId",
+    ({ params }) => slideLocked(params.taskId, params.slideId),
+  ),
+  http.delete<SlideParams>(
+    "*/api/review-tasks/:taskId/slides/:slideId/skips/:objectId",
+    ({ params }) => slideLocked(params.taskId, params.slideId),
+  ),
+  http.post<SlideParams>("*/api/review-tasks/:taskId/slides/:slideId/reopen", ({ params }) => {
+    markSlideReopened(params.taskId, params.slideId, fakeView().viewer);
+    return undefined;
+  }),
+];
 
 function fakeDecision(taskId: string, objectId: string, body: ReviewDecisionDraft): ReviewDecision {
   const index = reviewObjects.findIndex((item) => item.object === objectId);

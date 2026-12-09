@@ -5020,6 +5020,7 @@ export interface Opinion {
   form_version: number;
   questions: Question[];
   answers: OpinionAnswersProperty;
+  version: string;
   draft: boolean;
   read: Read;
   updated_at: string | null;
@@ -5029,6 +5030,7 @@ export type OpinionChangeAnswers = { [key: string]: unknown };
 
 export interface OpinionChange {
   answers: OpinionChangeAnswers;
+  version?: string | null;
 }
 
 export interface OpinionForm {

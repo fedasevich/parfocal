@@ -3202,6 +3202,10 @@ msgstr ""
 msgid "A signed task shows its numbers, who signed and when. Sign off freezes the review and builds the final layer."
 msgstr ""
 
+#: src/screens/refusals.ts
+msgid "A signed-off task keeps its scope. Reopen the task with a reason to change it."
+msgstr ""
+
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "a slide can finish with some left unchecked"
 msgstr ""
@@ -18702,7 +18706,7 @@ msgid "The file is not valid JSON. The line shows where reading stopped."
 msgstr ""
 
 #: src/annotations/task-export.ts
-msgid "The final layer of this review task is missing or older than its sign off. Build the final layer, then export again."
+msgid "The final layer of this review task is missing or older than its sign off or a later edit. Build the final layer, then export again."
 msgstr ""
 
 #: src/routes/prototype.tsx
@@ -21980,6 +21984,10 @@ msgstr ""
 
 #: src/screens/onboarding/setup-screen.tsx
 msgid "your new workspace"
+msgstr ""
+
+#: src/screens/review/use-opinion-draft.ts
+msgid "Your opinion was changed somewhere else. The latest answers are loaded, so please check them."
 msgstr ""
 
 #: src/routes/go.$notificationId.tsx

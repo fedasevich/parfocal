@@ -4081,6 +4081,16 @@
       "bytes": 29774
     },
     {
+      "file": "controls-choice-controls--numbered-scale--dark--comfortable.png",
+      "sha256": "a9cb0e59132cad1e476bb9cfcc85f74cd7fa169b19acacd98300f4d89446db12",
+      "bytes": 10920
+    },
+    {
+      "file": "controls-choice-controls--numbered-scale--light--comfortable.png",
+      "sha256": "b1095a40521d2f56413d281b2dcf49e90b68427dfb3390dbf44b0c622dfe316d",
+      "bytes": 10980
+    },
+    {
       "file": "controls-choice-controls--radio-rows--dark--comfortable.png",
       "sha256": "4d2589bc0e20e57645363900980d80e7fdf75186a68396231606fd9e4bf45926",
       "bytes": 24722

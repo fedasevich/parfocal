@@ -17,7 +17,8 @@ from parfocal_api.model_catalogue import (
     CatalogueModel,
     throughput,
 )
-from parfocal_api.model_runs import ModelNotFoundError, SlideNotInProjectError, measured_seconds
+from parfocal_api.model_run_errors import ModelNotFoundError, SlideNotInProjectError
+from parfocal_api.model_runs import measured_seconds
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import Principal
 from parfocal_api.projects import visible

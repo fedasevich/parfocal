@@ -18,6 +18,7 @@ from parfocal_api.permissions import Permission, require
 from parfocal_api.problems import ForbiddenError
 from parfocal_api.review_order import Results, read_chunk
 from parfocal_api.review_tasks import readable_task
+from parfocal_api.reviewed_layer import KINDS
 from parfocal_api.tables import (
     DecisionStyle,
     DecisionValue,
@@ -30,11 +31,13 @@ from parfocal_api.tables import (
     result_objects,
     result_set_classes,
     review_decisions,
+    review_order,
     review_task_slides,
 )
 from parfocal_api.task_kinds import review_only
 from parfocal_common import evaluation as engine
 from parfocal_common.result_store import ResultStore
+from parfocal_common.review_order import unpack
 
 UNCLASSIFIED = "unclassified"
 CELL_PIXELS = 16.0
@@ -225,6 +228,21 @@ async def region_classes(
     }
 
 
+async def scoped_keys(
+    connection: AsyncConnection, task_id: uuid.UUID
+) -> set[tuple[uuid.UUID, str, int]]:
+    rows = await connection.execute(
+        select(review_order.c.slide_id, review_order.c.objects).where(
+            review_order.c.task_id == task_id
+        )
+    )
+    return {
+        (row.slide_id, KINDS[letter].value, number)
+        for row in rows
+        for letter, number in unpack(bytes(row.objects))
+    }
+
+
 async def ai_objects(
     connection: AsyncConnection,
     task_id: uuid.UUID,
@@ -246,12 +264,16 @@ async def ai_objects(
             engine.ReviewDecision(
                 row.value,
                 tuple(row.reasons),
-                names.get(row.reason_class_id) if row.reason_class_id else None,
+                names.get(picked)
+                if (picked := row.reason_class_id or row.answer_class_id)
+                else None,
             )
         )
+    in_task = await scoped_keys(connection, task_id)
     if store is not None:
-        judged_cells = {slide_id for slide_id, kind, _ in grouped if kind == "cell"}
-        classes |= await cell_classes(connection, store, task_id, names, judged_cells)
+        cell_slides = {slide_id for slide_id, kind, _ in in_task | set(grouped) if kind == "cell"}
+        classes |= await cell_classes(connection, store, task_id, names, cell_slides)
+    every = sorted(in_task | set(grouped), key=str)
     return [
         engine.AiObject(
             slide=str(slide_id),
@@ -261,9 +283,8 @@ async def ai_objects(
             decisions=given,
             decision=decisions.get((slide_id, kind, number)),
         )
-        for (slide_id, kind, number), given in sorted(
-            grouped.items(), key=lambda item: str(item[0])
-        )
+        for slide_id, kind, number in every
+        for given in [grouped.get((slide_id, kind, number), {})]
     ]
 
 

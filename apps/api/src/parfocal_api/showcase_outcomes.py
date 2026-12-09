@@ -213,6 +213,20 @@ async def submit_all(
     )
 
 
+async def reopen_for(
+    connection: AsyncConnection, task_id: uuid.UUID, slide_id: uuid.UUID, reviewer: MemberPrincipal
+) -> None:
+    await connection.execute(
+        update(review_assignments)
+        .where(
+            review_assignments.c.task_id == task_id,
+            review_assignments.c.slide_id == slide_id,
+            review_assignments.c.user_id == reviewer.user_id,
+        )
+        .values(submitted_at=None)
+    )
+
+
 async def new_task(
     connection: AsyncConnection,
     crew: Crew,
@@ -478,7 +492,6 @@ async def look_again(
     await answer(
         connection, results, crew.second, task_id, placed, disagree(DecisionReason.BOUNDARY_OFF)
     )
-    await submit_all(connection, task_id, placed.slide_id, earlier=True)
     left, top, right, bottom = await outline_of(connection, placed)
     await save_review_edit(
         task_id,
@@ -489,6 +502,7 @@ async def look_again(
         connection,
         seed_http(results),
     )
+    await submit_all(connection, task_id, placed.slide_id, earlier=True)
     await owner_says(
         connection,
         crew,
@@ -497,10 +511,13 @@ async def look_again(
         placed,
         QueuedObjectUpdate(action=QueueAction.LOOK_AGAIN, note=LOOK_AGAIN_NOTE),
     )
+    for reviewer in (crew.first, crew.second):
+        await reopen_for(connection, task_id, placed.slide_id, reviewer)
     await answer(connection, results, crew.first, task_id, placed, agree())
     await answer(
         connection, results, crew.second, task_id, placed, disagree(DecisionReason.BOUNDARY_OFF)
     )
+    await submit_all(connection, task_id, placed.slide_id, earlier=True)
     await owner_says(
         connection,
         crew,

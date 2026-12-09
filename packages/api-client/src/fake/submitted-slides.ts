@@ -9,5 +9,12 @@ export const markSlideSubmitted = (taskId: string, slideId: string, viewer: stri
   submitted.set(key, done);
 };
 
+export const isSlideSubmitted = (taskId: string, slideId: string, viewer: string) =>
+  submitted.get(keyOf(taskId, viewer))?.has(slideId) ?? false;
+
+export const markSlideReopened = (taskId: string, slideId: string, viewer: string) => {
+  submitted.get(keyOf(taskId, viewer))?.delete(slideId);
+};
+
 export const submittedThisSession = (taskId: string, viewer: string): ReadonlySet<string> =>
   submitted.get(keyOf(taskId, viewer)) ?? new Set<string>();

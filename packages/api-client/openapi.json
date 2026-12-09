@@ -7984,6 +7984,22 @@
               "format": "uuid",
               "title": "Project Id"
             }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
           }
         ],
         "requestBody": {
@@ -73867,6 +73883,10 @@
             "type": "object",
             "title": "Answers"
           },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
           "draft": {
             "type": "boolean",
             "title": "Draft"
@@ -73893,6 +73913,7 @@
           "form_version",
           "questions",
           "answers",
+          "version",
           "draft",
           "read",
           "updated_at"
@@ -73964,6 +73985,18 @@
             "type": "object",
             "maxProperties": 12,
             "title": "Answers"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
           }
         },
         "type": "object",

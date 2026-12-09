@@ -1,3 +1,5 @@
+import hashlib
+import json
 import uuid
 from collections.abc import Mapping, Sequence
 from datetime import datetime
@@ -33,6 +35,7 @@ MAX_ANSWERS = 12
 
 class OpinionChange(BaseModel):
     answers: Annotated[dict[str, Any], Field(max_length=MAX_ANSWERS)]
+    version: Annotated[str | None, Field(max_length=64)] = None
 
 
 class Opinion(BaseModel):
@@ -40,6 +43,7 @@ class Opinion(BaseModel):
     form_version: int
     questions: list[Question]
     answers: dict[str, Any]
+    version: str
     draft: bool
     read: Read
     updated_at: datetime | None
@@ -58,6 +62,16 @@ class QuestionNotInThisReadError(BadRequestError):
 class ReviewSubmittedError(ConflictError):
     code = "already-submitted"
     title = "This slide is submitted. Reopen it to change the opinion"
+
+
+class StaleOpinionError(ConflictError):
+    code = "opinion-changed"
+    title = "The opinion changed since you loaded it. Reload to see the latest answers"
+
+
+def version_of(answers: Mapping[str, Any]) -> str:
+    text = json.dumps(answers, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(text.encode()).hexdigest()[:16]
 
 
 router = APIRouter(
@@ -155,6 +169,7 @@ async def opinion_of(
         form_version=version,
         questions=questions,
         answers=dict(stored.answers) if stored else {},
+        version=version_of(stored.answers if stored else {}),
         draft=submitted_at is None,
         read=read,
         updated_at=stored.updated_at if stored else None,
@@ -175,6 +190,8 @@ async def save_opinion(
     current = await opinion_of(connection, task_id, slide_id, me)
     if not current.draft:
         raise ReviewSubmittedError
+    if change.version is not None and change.version != current.version:
+        raise StaleOpinionError
     checked_answers(current.questions, change.answers, current.read)
     merged = {
         key: value

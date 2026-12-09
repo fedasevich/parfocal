@@ -38,6 +38,11 @@ class DrawnFirstReadOpenError(FirstReadOpenError):
     title = "Record your first read before you judge the drawn outlines"
 
 
+class SlideSubmittedError(ConflictError):
+    code = "already-submitted"
+    title = "This slide is submitted. Reopen it to change your decisions"
+
+
 class FirstReadStartedError(ConflictError):
     code = "task-started"
     title = "Reviewers have started, so the first read can no longer be switched on or off"
@@ -150,6 +155,15 @@ async def require_judging_allowed(
     task_id: uuid.UUID,
     slide_id: uuid.UUID,
 ) -> None:
+    submitted = await connection.scalar(
+        select(review_assignments.c.submitted_at).where(
+            review_assignments.c.task_id == task_id,
+            review_assignments.c.slide_id == slide_id,
+            review_assignments.c.user_id == user_of(principal),
+        )
+    )
+    if submitted is not None:
+        raise SlideSubmittedError
     if await first_read_open(connection, principal, task_id, slide_id) or await ai_hidden_on(
         connection, principal, project_id, slide_id
     ):
