@@ -458,8 +458,8 @@ WRITE_ROUTES: dict[str, Write] = {
     "reportHighPowerFailure": Write(),
     "addReviewObject": Write(body=constant({"kind": "cell", "geometry": POINT})),
     "checkAnnotateSlide": Write(path=ON_ANNOTATE_TASK, body=constant({}), owner=FORBIDDEN),
-    "saveReviewEdit": Write(path=OBJECT, body=constant({"deleted": True})),
-    "clearReviewEdit": Write(path=OBJECT),
+    "saveReviewEdit": Write(path=OBJECT, body=constant({"deleted": True}), owner=CONFLICT),
+    "clearReviewEdit": Write(path=OBJECT, owner=CONFLICT),
     "splitReviewObject": Write(
         path=OBJECT,
         body=constant({"parts": [{"geometry": SQUARE}, {"geometry": SQUARE}]}),
@@ -524,7 +524,7 @@ WRITE_ROUTES: dict[str, Write] = {
     "startPatchExport": Write(path=ON_ANNOTATE_TASK, body=constant({})),
     "freezeDatasetVersion": Write(path=ON_ANNOTATE_TASK, body=constant({})),
     "skipObject": Write(path=OBJECT, body=constant({}), owner=CONFLICT),
-    "clearSkip": Write(path=OBJECT),
+    "clearSkip": Write(path=OBJECT, owner=CONFLICT),
     "submitSlideReview": Write(owner=CONFLICT),
     "createThread": Write(body=constant(THREAD)),
     "deleteThread": Write(),
@@ -533,8 +533,8 @@ WRITE_ROUTES: dict[str, Write] = {
     "reopenThread": Write(),
     "resolveThread": Write(),
     "uncheckAnnotateSlide": Write(path=ON_ANNOTATE_TASK, owner=FORBIDDEN),
-    "saveDecision": Write(path=OBJECT, body=constant({"answer": "1"})),
-    "clearDecision": Write(path=OBJECT),
+    "saveDecision": Write(path=OBJECT, body=constant({"answer": "1"}), owner=CONFLICT),
+    "clearDecision": Write(path=OBJECT, owner=CONFLICT),
     "declineAdjudication": Write(body=constant({})),
     "decideAsAdjudicator": Write(path=OBJECT, body=constant({"answer": "1"})),
     "endAnnouncement": Write(admin_rights=True),
@@ -668,8 +668,10 @@ WRITE_ROUTES: dict[str, Write] = {
         path=OBJECT, body=constant({"action": "leave-open"}), owner=CONFLICT
     ),
     "decideAdjudication": Write(path=OBJECT, body=constant({"raw": "1"})),
-    "saveDecisionBatch": Write(body=constant({"decisions": [{"object": "T1", "answer": "1"}]})),
-    "clearDecisionBatch": Write(body=constant({"objects": ["T1"]})),
+    "saveDecisionBatch": Write(
+        body=constant({"decisions": [{"object": "T1", "answer": "1"}]}), owner=CONFLICT
+    ),
+    "clearDecisionBatch": Write(body=constant({"objects": ["T1"]}), owner=CONFLICT),
     "settleQueuedOutline": Write(path=OBJECT, body=constant({"geometry": POINT}), owner=CONFLICT),
     "clearQueuedOutline": Write(path=OBJECT, owner=CONFLICT),
     "settleAdjudicationOutline": Write(
