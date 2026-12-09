@@ -71,7 +71,7 @@ class Block(BaseModel):
 class HeadlineNumbers(Block):
     kind: Literal["headline-numbers"]
     metrics: Annotated[list[Metric], Field(min_length=1, max_length=5)]
-    confidence_intervals: StrictBool = False
+    confidence_intervals: StrictBool = True
 
     @model_validator(mode="after")
     def unique(self) -> HeadlineNumbers:
