@@ -33,6 +33,9 @@ for (const kind of kinds) {
   test(`${kind} closes on Escape`, async ({ page }) => {
     await page.goto(story(kind));
     await expect(state(page)).toHaveText("open");
+    await expect(
+      page.locator('[role="dialog"], [data-slot="slide-submitted-scrim"]').first(),
+    ).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(state(page)).toHaveText("closed");
   });

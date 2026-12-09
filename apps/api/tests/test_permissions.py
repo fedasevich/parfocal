@@ -1452,7 +1452,7 @@ GUARDED_CALLS: dict[str, Callable[[Workspace], Call]] = {
     "getReviewTaskDeletion": lambda w: Call("GET", f"/api/review-tasks/{w.task}/deletion"),
     "deleteReviewTask": lambda w: Call("DELETE", f"/api/review-tasks/{w.doomed_task}"),
     "removeTaskReviewer": lambda w: Call(
-        "DELETE", f"/api/review-tasks/{w.remove_reviewer_task}/reviewers/{w.colleague}"
+        "DELETE", f"/api/review-tasks/{w.remove_reviewer_task}/reviewers/{w.deputy}"
     ),
     "addTaskSlides": lambda w: Call(
         "POST",
@@ -2503,7 +2503,7 @@ async def seed(database: str, lead: Seat = RESEARCHER, presets_for: Seat = RESEA
                     tenant_id=tenant_id,
                     task_id=remove_reviewer_task,
                     slide_id=case.loose_slide_id,
-                    user_id=colleague,
+                    user_id=deputy,
                 )
             )
             remove_slide_task = await seed_task(

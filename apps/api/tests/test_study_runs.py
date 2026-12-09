@@ -37,7 +37,13 @@ def unpacked(encoded: str) -> Any:
 @pytest.fixture
 def people(database: str) -> dict[str, MemberPrincipal]:
     return make_workspace(
-        database, {"moderator": Role.RESEARCHER, "seat": Role.RESEARCHER, "reader": Role.REVIEWER}
+        database,
+        {
+            "moderator": Role.RESEARCHER,
+            "seat": Role.RESEARCHER,
+            "reader": Role.REVIEWER,
+            "participant": Role.STUDY_PARTICIPANT,
+        },
     ).people
 
 
@@ -205,7 +211,10 @@ def test_another_workspace_and_a_reviewer_cannot_delete_a_session(
 
     assert api(stranger).delete(f"/api/tenant/study-sessions/{SESSION}").status_code == 404
     assert api(people["reader"]).delete(f"/api/tenant/study-sessions/{SESSION}").status_code == 403
-    assert api(people["seat"]).delete(f"/api/tenant/study-sessions/{SESSION}").status_code == 403
+    assert (
+        api(people["participant"]).delete(f"/api/tenant/study-sessions/{SESSION}").status_code
+        == 403
+    )
 
     [row] = api(people["moderator"]).get("/api/tenant/study-sessions").json()["sessions"]
     assert row["trace_parts"] == 1

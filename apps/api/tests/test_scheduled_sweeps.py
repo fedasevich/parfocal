@@ -4,7 +4,7 @@ from typing import Any
 
 import pytest
 from db_support import APP_URL, ApiAs, with_database
-from test_deactivation import deactivate, made, staffed
+from test_deactivation import deactivate, made, staffed, state_of
 from test_review_tasks import Study
 from workspace_support import owner
 
@@ -36,8 +36,19 @@ def sweep(database: str, sender: MemoryEmailSender, now: datetime) -> dict[str, 
     return asyncio.run(go())
 
 
-def reminders_for(sender: MemoryEmailSender) -> list[Any]:
-    return [m for m in sender.sent if m.template == "notification.task-due-soon"]
+def address(s: Study, who: str) -> str:
+    return f"{who}.{s.tenant_id.hex[:12]}@example.test"
+
+
+def reminders_for(sender: MemoryEmailSender, s: Study) -> list[Any]:
+    mine = {address(s, who) for who in ("first", "second", "third")}
+    return [m for m in sender.sent if m.template == "notification.task-due-soon" and m.to in mine]
+
+
+def swept(database: str, sender: MemoryEmailSender, now: datetime, s: Study) -> int:
+    before = stored_reminders(database, s)
+    sweep(database, sender, now)
+    return stored_reminders(database, s) - before
 
 
 def stored_reminders(database: str, s: Study) -> int:
@@ -75,7 +86,7 @@ def test_each_sweep_runs_on_a_fake_clock_and_a_reminder_goes_out_once_per_due_da
     for who in ("first", "second", "third"):
         owner(
             database,
-            f"UPDATE users SET email = '{who}@example.test', time_zone = 'UTC' "
+            f"UPDATE users SET email = '{address(s, who)}', time_zone = 'UTC' "
             f"WHERE id = '{s.user(who)}'",
         )
     owner(
@@ -85,31 +96,31 @@ def test_each_sweep_runs_on_a_fake_clock_and_a_reminder_goes_out_once_per_due_da
     )
     sender = MemoryEmailSender()
 
-    assert sweep(database, sender, at(26, 12))["reminded"] == 0
+    assert swept(database, sender, at(26, 12), s) == 0
     assert stored_reminders(database, s) == 0
 
-    assert sweep(database, sender, at(27, 12))["reminded"] == 3
-    assert sorted(m.to for m in reminders_for(sender)) == [
-        "second@example.test",
-        "third@example.test",
+    assert swept(database, sender, at(27, 12), s) == 3
+    assert sorted(m.to for m in reminders_for(sender, s)) == [
+        address(s, "second"),
+        address(s, "third"),
     ]
 
-    assert sweep(database, sender, at(27, 13))["reminded"] == 0
-    assert len(reminders_for(sender)) == 2
+    assert swept(database, sender, at(27, 13), s) == 0
+    assert len(reminders_for(sender, s)) == 2
 
     sweep(database, sender, at(27, 15))
-    assert sorted(m.to for m in reminders_for(sender)) == [
-        "first@example.test",
-        "second@example.test",
-        "third@example.test",
+    assert sorted(m.to for m in reminders_for(sender, s)) == [
+        address(s, "first"),
+        address(s, "second"),
+        address(s, "third"),
     ]
     assert stored_reminders(database, s) == 3
 
-    assert sweep(database, sender, at(28, 15))["reminded"] == 0
-    assert sweep(database, sender, at(29, 15))["reminded"] == 3
-    assert sweep(database, sender, at(30, 15))["reminded"] == 0
+    assert swept(database, sender, at(28, 15), s) == 0
+    assert swept(database, sender, at(29, 15), s) == 3
+    assert swept(database, sender, at(30, 15), s) == 0
     assert stored_reminders(database, s) == 6
-    assert len(reminders_for(sender)) == 6
+    assert len(reminders_for(sender, s)) == 6
 
 
 @pytest.mark.db
@@ -124,7 +135,7 @@ def test_a_finished_or_released_reviewer_gets_no_reminder(api: ApiAs, database: 
         database,
         f"UPDATE review_assignments SET released_at = now() WHERE user_id = '{s.user('second')}'",
     )
-    assert sweep(database, MemoryEmailSender(), at(27, 12))["reminded"] == 1
+    assert swept(database, MemoryEmailSender(), at(27, 12), s) == 1
 
 
 @pytest.mark.db
@@ -144,8 +155,10 @@ def test_the_sweep_ends_a_scheduled_deactivation_when_its_day_comes(
     scheduled = deactivate(api, s, "third", ends_on="2026-12-01", handovers=handover)
     assert scheduled.status_code == 200, scheduled.text
     sender = MemoryEmailSender()
-    assert sweep(database, sender, at(30, 12))["deactivated"] == 0
-    assert sweep(database, sender, datetime(2026, 12, 1, 6, tzinfo=UTC))["deactivated"] == 1
+    sweep(database, sender, at(30, 12))
+    assert state_of(database, s, "third")[1] is False
+    sweep(database, sender, datetime(2026, 12, 1, 6, tzinfo=UTC))
+    assert state_of(database, s, "third")[1] is True
     rows = owner(
         database,
         f"SELECT deactivated_at IS NOT NULL FROM memberships WHERE user_id = '{s.user('third')}'",

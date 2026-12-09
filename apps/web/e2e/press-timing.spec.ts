@@ -7,6 +7,8 @@ const a1 = "00000000-0000-4000-8005-000000000001";
 const cellsSlide = "00000000-0000-4000-8005-000000000008";
 const rounds = 5;
 const throttle = Number(process.env["PARFOCAL_PRESS_THROTTLE"] ?? 1);
+const softwareRenderingBudgetMs = 250;
+const budgetMs = process.env["CI"] ? softwareRenderingBudgetMs : 100;
 const extraObjects = Number(process.env["PARFOCAL_PRESS_EXTRA"] ?? 0);
 
 test.use({ viewport: { width: 1440, height: 900 } });
@@ -100,7 +102,7 @@ test("a decision press paints quickly @budget", async ({ page }) => {
   console.log(
     `PRESS extra ${extraObjects} decision paint ms ${times.join(",")} long tasks ms ${longTasks.join(",")}`,
   );
-  if (throttle === 1) expect(Math.min(...times)).toBeLessThan(100);
+  if (throttle === 1) expect(Math.min(...times)).toBeLessThan(budgetMs);
 });
 
 test("a cell retype press paints quickly @budget", async ({ page }) => {
