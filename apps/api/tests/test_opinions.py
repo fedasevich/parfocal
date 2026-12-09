@@ -94,3 +94,25 @@ def test_an_opinion_puts_the_reviewer_in_review(api: ApiAs, database: str) -> No
     slides = api(r.people["owner"]).get(f"/api/review-tasks/{r.task}/states").json()["slides"]
     by_user = {item["user_id"]: item["state"] for item in slides[0]["reviewers"]}
     assert by_user[str(r.people["second"].user_id)] == "in-review"
+
+
+def save_at(api: ApiAs, r: Review, version: str, answers: dict[str, Any]) -> Any:
+    return api(r.people["first"]).put(
+        f"{r.base}/opinion", json={"answers": answers, "version": version}
+    )
+
+
+def test_a_stale_opinion_save_is_refused_and_a_fresh_one_goes_through(
+    api: ApiAs, database: str
+) -> None:
+    r = review(api, database)
+    opened = save(api, r, "first", {"acceptable": 4}).json()
+    other_tab = save(api, r, "first", {"comment": "From another tab"})
+    assert other_tab.status_code == 200
+    stale = save_at(api, r, opened["version"], {"acceptable": 2})
+    assert (stale.status_code, stale.json()["code"]) == (409, "opinion-changed")
+    assert api(r.people["first"]).get(f"{r.base}/opinion").json()["answers"]["acceptable"] == 4
+    fresh = save_at(api, r, other_tab.json()["version"], {"acceptable": 2})
+    assert fresh.status_code == 200, fresh.text
+    assert fresh.json()["answers"] == {"acceptable": 2, "comment": "From another tab"}
+    assert fresh.json()["version"] != other_tab.json()["version"]

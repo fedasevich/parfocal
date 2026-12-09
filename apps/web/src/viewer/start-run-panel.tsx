@@ -16,7 +16,7 @@ import {
   SelectValue,
 } from "@parfocal/ui/components/select";
 import { useBusy } from "@parfocal/ui/hooks/use-busy";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { now } from "../clock.ts";
 import { runEstimate } from "../screens/jobs/model.ts";
 import { okData } from "../screens/placeholder.tsx";
@@ -65,6 +65,7 @@ export function StartRunPanel(props: StartRunPanelProps) {
   const [options, setOptions] = useState<RunOptions>(defaultRunOptions);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const attempt = useRef<string | null>(null);
   const [loading, runLoad] = useBusy();
   const [notice, setNotice] = useState<Notice>("none");
   const model = okData(useListProjectModels(props.projectId).data)?.find(
@@ -116,9 +117,14 @@ export function StartRunPanel(props: StartRunPanelProps) {
     setBusy(true);
     setNotice("none");
     try {
-      const response = await startModelRuns(props.projectId, draft);
-      if (response.status === 201) props.onStarted(response.data.map((run) => run.id));
-      else setNotice("failed");
+      attempt.current ??= crypto.randomUUID();
+      const response = await startModelRuns(props.projectId, draft, {
+        headers: { "Idempotency-Key": attempt.current },
+      });
+      if (response.status === 201) {
+        attempt.current = null;
+        props.onStarted(response.data.map((run) => run.id));
+      } else setNotice("failed");
     } catch {
       setNotice("failed");
     } finally {

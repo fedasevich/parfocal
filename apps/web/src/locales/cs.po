@@ -21982,6 +21982,10 @@ msgstr ""
 msgid "your new workspace"
 msgstr ""
 
+#: src/screens/review/use-opinion-draft.ts
+msgid "Your opinion was changed somewhere else. The latest answers are loaded, so please check them."
+msgstr ""
+
 #: src/routes/go.$notificationId.tsx
 msgid "Your other notifications and your work are not affected."
 msgstr ""

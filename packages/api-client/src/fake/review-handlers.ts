@@ -36,7 +36,6 @@ import {
   getResolveThreadOnSlideMockHandler,
   getSaveDecisionBatchMockHandler,
   getSaveDecisionMockHandler,
-  getSaveOpinionMockHandler,
   getSaveReviewEditMockHandler,
   getSplitReviewObjectMockHandler,
   getSubmitFirstReadMockHandler,
@@ -550,6 +549,7 @@ export const toSlideAgreement = (taskId: string, slideId: string): SlideAgreemen
 });
 
 const savedOpinions = new Map<string, Record<string, unknown>>();
+const opinionVersions = new Map<string, number>();
 
 const firstReadQuestions: Opinion["questions"] = [
   {
@@ -599,6 +599,7 @@ export const toOpinion = (
       ...savedOpinions.get(`${taskId}/${slideId}`),
     }).filter(([, value]) => value !== null),
   ),
+  version: String(opinionVersions.get(`${taskId}/${slideId}`) ?? 0),
   draft: true,
   read: "single",
   updated_at: "2026-10-15T10:52:00+02:00",
@@ -791,16 +792,27 @@ export function reviewHandlers(): RequestHandler[] {
         blankFormPage(request),
       ),
     ),
-    getSaveOpinionMockHandler(async ({ request, params }) => {
-      const taskId = String(params["taskId"]);
-      const slideId = String(params["slideId"]);
-      const change = (await request.json()) as OpinionChange;
-      const key = `${taskId}/${slideId}`;
-      const kept = { ...savedOpinions.get(key) };
-      for (const [question, value] of Object.entries(change.answers)) kept[question] = value;
-      savedOpinions.set(key, kept);
-      return toOpinion(taskId, slideId);
-    }),
+    http.put<{ taskId: string; slideId: string }>(
+      "*/api/review-tasks/:taskId/slides/:slideId/opinion",
+      async ({ request, params }) => {
+        const { taskId, slideId } = params;
+        const change = (await request.json()) as OpinionChange;
+        const key = `${taskId}/${slideId}`;
+        const current = String(opinionVersions.get(key) ?? 0);
+        if (change.version != null && change.version !== current) {
+          return problem(
+            409,
+            "opinion-changed",
+            "The opinion changed since you loaded it. Reload to see the latest answers",
+          );
+        }
+        opinionVersions.set(key, Number(current) + 1);
+        const kept = { ...savedOpinions.get(key) };
+        for (const [question, value] of Object.entries(change.answers)) kept[question] = value;
+        savedOpinions.set(key, kept);
+        return HttpResponse.json(toOpinion(taskId, slideId));
+      },
+    ),
     http.get<{ taskId: string; slideId: string }>(
       "*/api/review-tasks/:taskId/slides/:slideId/first-read",
       ({ params }) => {

@@ -13,8 +13,8 @@ from parfocal_api.blinding import ai_hidden_on
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.gpu_warm import gpu_pools_of
 from parfocal_api.hidden_models import refuse_hidden
+from parfocal_api.model_run_errors import ModelOfflineError
 from parfocal_api.model_runs import (
-    ModelOfflineError,
     require_controlling,
     slide_folder_in,
     started_by,

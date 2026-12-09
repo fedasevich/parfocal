@@ -7,7 +7,7 @@ from datetime import UTC, datetime
 from types import SimpleNamespace
 from typing import Annotated, Any, Literal, Self
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Header, Query
 from pydantic import (
     BaseModel,
     BeforeValidator,
@@ -46,14 +46,31 @@ from parfocal_api.model_catalogue import (
     throughput,
 )
 from parfocal_api.model_outputs import OutputEvidence, outputs_of
+from parfocal_api.model_run_errors import (
+    ModelNotFoundError,
+    ModelOfflineError,
+    ModelRunNotCancellableError,
+    ModelRunNotFoundError,
+    ModelRunNotResumableError,
+    ModelRunNotRetryableError,
+    RunningModelsNotAllowedError,
+    SelectionInvalidError,
+    SlideNotInProjectError,
+    SlideNotInTaskError,
+    TaskArchivedError,
+    TaskNotInProjectError,
+    TumorMapScopeError,
+    TumorMapTyperError,
+)
 from parfocal_api.model_tiers import TierPick, mapped
 from parfocal_api.permissions import Grant, Permission, require
 from parfocal_api.principals import MemberPrincipal, Principal
-from parfocal_api.problems import BadRequestError, ConflictError, ForbiddenError, NotFoundError
+from parfocal_api.problems import ConflictError
 from parfocal_api.project_access import project_grant, readable_slide, require_slide_reading
 from parfocal_api.projects import ProjectArchivedError, visible
 from parfocal_api.result_sets import ResultSetDraft, insert_result_set
 from parfocal_api.run_area import on_tumor_map, tumor_maps_for
+from parfocal_api.run_keys import batch_for, started_before
 from parfocal_api.tables import (
     ResultSource,
     ResultStatus,
@@ -296,76 +313,6 @@ class ProjectModel(BaseModel):
     latency_ms: int | None
     serving: Serving = Serving.READY
     outputs: list[OutputEvidence]
-
-
-class ModelNotFoundError(BadRequestError):
-    code = "model-not-found"
-    title = "No model has this name. Give its version or pick a listed model"
-
-
-class ModelOfflineError(ConflictError):
-    code = "model-offline"
-    title = "The worker for this model is offline. Try again when it is back"
-
-
-class SlideNotInProjectError(BadRequestError):
-    code = "slide-not-in-project"
-    title = "A slide is not in this project"
-
-
-class TaskNotInProjectError(BadRequestError):
-    code = "task-not-in-project"
-    title = "The review task is not in this project"
-
-
-class SlideNotInTaskError(BadRequestError):
-    code = "slide-not-in-task"
-    title = "A slide is not part of the review task"
-
-
-class SelectionInvalidError(BadRequestError):
-    code = "selection-invalid"
-    title = "The selected shape is not valid"
-
-
-class TumorMapScopeError(BadRequestError):
-    code = "tumor-map-whole-slide"
-    title = "A tumor map covers whole slides, not a view or a selection"
-
-
-class TumorMapTyperError(BadRequestError):
-    code = "tumor-map-no-typer"
-    title = "A tumor map types no cells, so it takes no typer"
-
-
-class TaskArchivedError(ConflictError):
-    code = "task-archived"
-    title = "The review task is archived"
-
-
-class ModelRunNotFoundError(NotFoundError):
-    code = "model-run-not-found"
-    title = "Model run not found"
-
-
-class RunningModelsNotAllowedError(ForbiddenError):
-    code = "running-models-not-allowed"
-    title = "Only an owner of this project runs models and controls their runs"
-
-
-class ModelRunNotCancellableError(ConflictError):
-    code = "model-run-not-cancellable"
-    title = "Only a queued, running or paused run can be cancelled"
-
-
-class ModelRunNotResumableError(ConflictError):
-    code = "model-run-not-resumable"
-    title = "Only a paused or cancelled run can be resumed"
-
-
-class ModelRunNotRetryableError(ConflictError):
-    code = "model-run-not-retryable"
-    title = "Only a failed run can be retried"
 
 
 REFUSALS: dict[JobControl, type[ConflictError]] = {
@@ -725,6 +672,18 @@ def wake_pool_for(detector: str) -> Callable[[Pools], bool]:
     return wake_nuclei_pool if latest_version(detector) is not None else wake_lab_model_pool
 
 
+async def runs_by_jobs(connection: AsyncConnection, job_ids: list[uuid.UUID]) -> list[ModelRun]:
+    rows = (
+        await connection.execute(
+            run_query()
+            .where(model_runs.c.job_id.in_(job_ids))
+            .order_by(model_runs.c.created_at, model_runs.c.job_id)
+        )
+    ).all()
+    by_id = {row.job_id: row for row in rows}
+    return await runs_of(connection, [by_id[job_id] for job_id in job_ids], True)
+
+
 def started_by(principal: Principal) -> uuid.UUID | None:
     return principal.user_id if isinstance(principal, MemberPrincipal) else None
 
@@ -743,9 +702,13 @@ async def start_model_runs(
     probe: Annotated[WorkerProbe, Depends(probe_of)],
     pools: Annotated[Pools, Depends(gpu_pools_of)],
     store: Store,
+    idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
 ) -> list[ModelRun]:
     project = await visible(connection, principal, project_id)
     await require_controlling(connection, principal, project_id, project.archived_at is not None)
+    batch_id = batch_for(principal, project_id, idempotency_key)
+    if earlier := await started_before(connection, batch_id, idempotency_key):
+        return await runs_by_jobs(connection, earlier)
     await check_slides(connection, project_id, draft)
     if isinstance(draft.scope, SelectionScope):
         await check_selection(connection, draft.scope)
@@ -765,7 +728,6 @@ async def start_model_runs(
     tumor_maps = await tumor_maps_for(
         connection, store, project.tenant_id, areas, draft.slide_ids, parameters.detector.name
     )
-    batch_id = uuid.uuid4()
     actor = actor_of(principal)
     lab_model = latest_version(parameters.detector.name) is None
     job_ids: list[uuid.UUID] = []
@@ -833,15 +795,7 @@ async def start_model_runs(
             },
         )
     await run_in_threadpool(wake_pool_for(parameters.detector.name), pools)
-    rows = (
-        await connection.execute(
-            run_query()
-            .where(model_runs.c.job_id.in_(job_ids))
-            .order_by(model_runs.c.created_at, model_runs.c.job_id)
-        )
-    ).all()
-    by_id = {row.job_id: row for row in rows}
-    return await runs_of(connection, [by_id[job_id] for job_id in job_ids], True)
+    return await runs_by_jobs(connection, job_ids)
 
 
 @router.get(

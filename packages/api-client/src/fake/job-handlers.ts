@@ -198,6 +198,8 @@ export const toModelRunDefaults = (): ModelRunDefaults => ({
 const modelKeyOf = (name: string): ModelKey =>
   models.find((model) => model.name === name)?.key ?? defaultRunModel;
 
+const keyedRuns = new Map<string, ModelRun[]>();
+
 export function startRuns(draft: ModelRunDraft): ModelRun[] {
   const slides = draft.slide_ids
     .map(toSlideRef)
@@ -268,9 +270,14 @@ export function jobHandlers(): RequestHandler[] {
       return found ? HttpResponse.json(toModelRun(found.batch, found.slide)) : notFound();
     }),
     getListProjectModelsMockHandler(() => toProjectModels()),
-    getStartModelRunsMockHandler(async ({ request }) =>
-      startRuns((await request.json()) as ModelRunDraft),
-    ),
+    getStartModelRunsMockHandler(async ({ request }) => {
+      const key = request.headers.get("Idempotency-Key");
+      const earlier = key === null ? undefined : keyedRuns.get(key);
+      if (earlier) return earlier;
+      const runs = startRuns((await request.json()) as ModelRunDraft);
+      if (key !== null) keyedRuns.set(key, runs);
+      return runs;
+    }),
     http.post<RunParams>("*/api/projects/:projectId/model-runs/:runId/cancel", ({ params }) => {
       const found = allRunsById(params.runId);
       if (found === undefined) return notFound();

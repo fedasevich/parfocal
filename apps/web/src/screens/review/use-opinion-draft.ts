@@ -1,4 +1,6 @@
+import { msg } from "@lingui/core/macro";
 import {
+  ApiError,
   getGetOpinionQueryKey,
   type getOpinionResponse,
   getSaveOpinionMutationKey,
@@ -6,6 +8,8 @@ import {
 } from "@parfocal/api-client";
 import { MutationObserver, type QueryClient, useQueryClient } from "@tanstack/react-query";
 import { useState, useSyncExternalStore } from "react";
+import { i18n } from "../../i18n/i18n.ts";
+import { showUndoToast } from "../../shell/undo-toasts.tsx";
 import { markTried } from "../home/getting-started.ts";
 import type { ReviewSession } from "./review-data.ts";
 
@@ -42,6 +46,24 @@ function createOpinionQueue(
   const failedAnswers = new Map<string, unknown>();
   const waiters: ((ok: boolean) => void)[] = [];
   let inFlight = false;
+  let version: string | undefined;
+
+  const currentVersion = () => {
+    const cached = queryClient.getQueryData<getOpinionResponse>(queryKey);
+    return version ?? (cached?.status === 200 ? cached.data.version : undefined);
+  };
+
+  const dropStaleEdits = () => {
+    pendingAnswers.clear();
+    failedAnswers.clear();
+    version = undefined;
+    showUndoToast({
+      message: i18n._(
+        msg`Your opinion was changed somewhere else. The latest answers are loaded, so please check them.`,
+      ),
+    });
+    void queryClient.invalidateQueries({ queryKey });
+  };
 
   const notify = () => {
     for (const listener of listeners) listener();
@@ -74,10 +96,12 @@ function createOpinionQueue(
       try {
         const response = await new MutationObserver(queryClient, {
           mutationKey: getSaveOpinionMutationKey(),
-          mutationFn: () => saveOpinion(taskId, slideId, { answers: batch }),
+          mutationFn: () =>
+            saveOpinion(taskId, slideId, { answers: batch, version: currentVersion() ?? null }),
           onError: () => undefined,
         }).mutate();
         if (response.status !== 200) throw new Error("The opinion was not saved");
+        version = response.data.version;
         for (const key of Object.keys(batch)) failedAnswers.delete(key);
         markTried("opinion");
         if (pendingAnswers.size === 0) {
@@ -85,7 +109,11 @@ function createOpinionQueue(
             old?.status === 200 ? { ...old, data: response.data } : old,
           );
         }
-      } catch {
+      } catch (error) {
+        if (error instanceof ApiError && error.problem?.code === "opinion-changed") {
+          dropStaleEdits();
+          break;
+        }
         for (const [key, value] of Object.entries(batch)) {
           if (!pendingAnswers.has(key)) failedAnswers.set(key, value);
         }

@@ -300,3 +300,18 @@ def test_toggling_an_area_call_off_clears_it_and_is_audited(api: ApiAs, database
     assert cleared.status_code in (200, 204), cleared.text
     assert "T1" not in decisions(api, c)
     assert audited(database, c)[-1] == "review.object-decision-cleared"
+
+
+def test_a_submitted_slide_refuses_every_decision_write_until_it_is_reopened(
+    api: ApiAs, database: str
+) -> None:
+    c = called(api, database)
+    assert decide(api, c, "T1", {"value": "agree"}).status_code == 200
+    assert finished_submit(api(c.r.people["first"]), c.r.base).status_code == 200
+    locked = decide(api, c, "T1", {"value": "agree", "note": "Changed my mind"})
+    assert (locked.status_code, locked.json()["code"]) == (409, "already-submitted")
+    cleared = api(c.r.people["first"]).delete(f"{c.r.base}/decisions/T1")
+    assert (cleared.status_code, cleared.json()["code"]) == (409, "already-submitted")
+    assert decisions(api, c)["T1"]["value"] == "agree"
+    assert api(c.r.people["first"]).post(f"{c.r.base}/reopen").status_code == 200
+    assert decide(api, c, "T1", {"value": "agree"}).status_code == 200

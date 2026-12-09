@@ -17,7 +17,7 @@ from parfocal_api.gpu_calls import (
     waiting_response,
 )
 from parfocal_api.hidden_models import refuse_hidden
-from parfocal_api.model_runs import ModelOfflineError
+from parfocal_api.model_run_errors import ModelOfflineError
 from parfocal_api.permissions import Permission, require
 from parfocal_api.problems import NotFoundError, ProblemError
 from parfocal_api.slide_coverage import readable_slide
