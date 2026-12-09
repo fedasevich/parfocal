@@ -307,6 +307,13 @@ const resultSetOf = (key: ResultSetKey) => {
 
 const looseTaskSlides: Record<string, number[]> = { "RT-14": [4, 5] };
 
+const peersHiddenFrom = (task: ScenarioReviewTask, position: number): boolean => {
+  const viewer = fakeView().viewer;
+  return (
+    task.blinded && task.reviewers.includes(viewer) && position >= (task.progress[viewer] ?? 0)
+  );
+};
+
 export const toReviewTaskDetail = (task: ScenarioReviewTask): ReviewTaskDetail => {
   const project = projectByCode(task.project);
   const projectSlides = slides.filter((slide) => slide.project === task.project);
@@ -354,14 +361,16 @@ export const toReviewTaskDetail = (task: ScenarioReviewTask): ReviewTaskDetail =
     created_at: `${task.sentOn}T09:00:00+02:00`,
     last_changed_at: lastChangeOf(task),
     slide_count: task.slides,
-    reviewer_count: task.reviewers.length,
+    reviewer_count: peersHiddenFrom(task, 0) ? 1 : task.reviewers.length,
     ...(annotating
       ? { check: checkOptionsOf(swapped.preset), blind_first: swapped.blindFirst }
       : {}),
-    slides: own.map((slide) => ({
+    slides: own.map((slide, position) => ({
       slide_id: slide.id,
       result_set_id: resultSetOf(task.resultSet).id,
-      reviewer_ids: task.reviewers.map((key) => people[key].id),
+      reviewer_ids: peersHiddenFrom(task, position)
+        ? [people[fakeView().viewer].id]
+        : task.reviewers.map((key) => people[key].id),
       decision_count: decidedIds.has(slide.id) ? 1 : 0,
     })),
   };
@@ -401,10 +410,12 @@ export const toTaskStates = (seeded: ScenarioReviewTask): TaskStates => {
     signed_off_at: signed ? `${task.signedOn ?? task.dueOn}T16:00:00+02:00` : null,
     left_open: 0,
     slides: Array.from({ length: task.slides }, (_, index) => {
+      const hidesPeers = peersHiddenFrom(task, index);
       const reviewers = reviewersOf(index).flatMap((key) => {
         if (key === undefined) return [];
         const position = seen.get(key) ?? 0;
         seen.set(key, position + 1);
+        if (hidesPeers && key !== fakeView().viewer) return [];
         const submitted = position < (task.progress[key] ?? 0);
         const reviewerState: State = signed ? "signed-off" : submitted ? "submitted" : "assigned";
         return [

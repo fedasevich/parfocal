@@ -10,7 +10,7 @@ from sqlalchemy import ColumnElement, Select, func, insert, select, update
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record
-from parfocal_api.blinding import FirstReadStartedError, task_started
+from parfocal_api.blinding import FirstReadStartedError, sees_reviewer, task_started
 from parfocal_api.check_options import (
     CheckChange,
     CheckOptions,
@@ -403,22 +403,36 @@ async def task_slides_of(
         .order_by(review_assignments.c.assigned_at, review_assignments.c.user_id)
     ):
         reviewers.setdefault(slide_id, []).append(user_id)
-    decided = dict(
-        (
-            await connection.execute(
-                select(review_decisions.c.slide_id, func.count())
-                .where(review_decisions.c.task_id == row.id)
-                .group_by(review_decisions.c.slide_id)
-            )
-        ).all()
-    )
+    decided: dict[uuid.UUID, dict[uuid.UUID, int]] = {}
+    for slide_id, user_id, total in await connection.execute(
+        select(review_decisions.c.slide_id, review_decisions.c.user_id, func.count())
+        .where(review_decisions.c.task_id == row.id)
+        .group_by(review_decisions.c.slide_id, review_decisions.c.user_id)
+    ):
+        decided.setdefault(slide_id, {})[user_id] = int(total)
+    shown: dict[uuid.UUID, list[uuid.UUID]] = {}
+    for slide in slide_rows:
+        ids = reviewers.get(slide.slide_id, [])
+        if not whole:
+            ids = [
+                user
+                for user in ids
+                if await sees_reviewer(
+                    connection, principal, row.project_id, row.id, slide.slide_id, user
+                )
+            ]
+        shown[slide.slide_id] = ids
     return [
         TaskSlide(
             slide_id=slide.slide_id,
             result_set_id=slide.result_set_id,
             run_set_ids=list(slide.run_set_ids),
-            reviewer_ids=reviewers.get(slide.slide_id, []),
-            decision_count=int(decided.get(slide.slide_id, 0)),
+            reviewer_ids=shown[slide.slide_id],
+            decision_count=sum(
+                total
+                for user, total in decided.get(slide.slide_id, {}).items()
+                if whole or user in shown[slide.slide_id]
+            ),
         )
         for slide in slide_rows
     ]
@@ -1015,6 +1029,11 @@ async def list_review_tasks(
     rows = (await connection.execute(statement.order_by(review_tasks.c.number))).all()
     task_ids = [row.id for row in rows]
     counts = await list_counts(connection, task_ids)
+    if not whole:
+        for row in rows:
+            seen = await task_slides_of(connection, principal, row, False)
+            people = {user for slide in seen for user in slide.reviewer_ids}
+            counts[row.id] = (counts.get(row.id, (0, 0))[0], len(people))
     changed = await last_changes(connection, task_ids)
     return [
         task_of(row, *counts.get(row.id, (0, 0))).model_copy(

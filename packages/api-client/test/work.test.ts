@@ -215,6 +215,7 @@ test("a task's states give each reviewer their submitted slides first", async ()
   const rt14 = scenario.reviewTasks.find((item) => item.code === "RT-14");
   const rt11 = scenario.reviewTasks.find((item) => item.code === "RT-11");
   assert.ok(rt14 && rt11);
+  setFakeView({ viewer: "DH", firstWeek: false });
   const states = body(await getReviewTaskStates(rt14.id));
   assert.equal(states.slides.length, 12);
   assert.equal(new Set(states.slides.map((slide) => slide.slide_id)).size, 12);
@@ -234,6 +235,25 @@ test("a task's states give each reviewer their submitted slides first", async ()
   assert.equal(even.slides.length, 40);
   assert.ok(even.slides.every((slide) => slide.reviewers.length === 1));
   assert.ok(even.slides.every((slide) => slide.state === "signed-off"));
+});
+
+test("a blinded reviewer's states list only their own row until they submit a slide", async () => {
+  const rt14 = scenario.reviewTasks.find((item) => item.code === "RT-14");
+  assert.ok(rt14?.blinded);
+  setFakeView({ viewer: "LM", firstWeek: false });
+  const states = body(await getReviewTaskStates(rt14.id));
+  const open = states.slides.filter((slide) =>
+    slide.reviewers.some(
+      (reviewer) => reviewer.user_id === scenario.people.LM.id && reviewer.state !== "submitted",
+    ),
+  );
+  assert.ok(open.length > 0);
+  assert.ok(
+    open.every(
+      (slide) =>
+        slide.reviewers.length === 1 && slide.reviewers[0]?.user_id === scenario.people.LM.id,
+    ),
+  );
 });
 
 async function post(draft: AnnouncementDraft) {
