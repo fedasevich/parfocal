@@ -43509,6 +43509,156 @@ export const useWithdrawReviewTask = <TError = Problem, TContext = unknown>(
   return useMutation(getWithdrawReviewTaskMutationOptions(options), queryClient);
 };
 
+export type restoreReviewTaskResponse200 = {
+  data: ReviewTaskDetail;
+  status: 200;
+};
+
+export type restoreReviewTaskResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type restoreReviewTaskResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type restoreReviewTaskResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type restoreReviewTaskResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type restoreReviewTaskResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type restoreReviewTaskResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type restoreReviewTaskResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type restoreReviewTaskResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type restoreReviewTaskResponseSuccess = restoreReviewTaskResponse200 & {
+  headers: Headers;
+};
+export type restoreReviewTaskResponseError = (
+  | restoreReviewTaskResponse400
+  | restoreReviewTaskResponse401
+  | restoreReviewTaskResponse403
+  | restoreReviewTaskResponse404
+  | restoreReviewTaskResponse409
+  | restoreReviewTaskResponse422
+  | restoreReviewTaskResponse429
+  | restoreReviewTaskResponse500
+) & {
+  headers: Headers;
+};
+
+export type restoreReviewTaskResponse =
+  | restoreReviewTaskResponseSuccess
+  | restoreReviewTaskResponseError;
+
+export const getRestoreReviewTaskUrl = (taskId: string) => {
+  return `/api/review-tasks/${taskId}/restore`;
+};
+
+/**
+ * @summary Restore Review Task
+ */
+export const restoreReviewTask = async (
+  taskId: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<restoreReviewTaskResponse> => {
+  return apiFetch<restoreReviewTaskResponse>(getRestoreReviewTaskUrl(taskId), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getRestoreReviewTaskMutationKey = () => ["restoreReviewTask"] as const;
+
+export const getRestoreReviewTaskMutationOptions = <
+  TError = Problem,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof restoreReviewTask>>,
+    TError,
+    RestoreReviewTaskMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof restoreReviewTask>>,
+  TError,
+  RestoreReviewTaskMutationVariables,
+  TContext
+> => {
+  const mutationKey = getRestoreReviewTaskMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof restoreReviewTask>>,
+    RestoreReviewTaskMutationVariables
+  > = (props) => {
+    const { taskId } = props ?? {};
+
+    return restoreReviewTask(taskId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RestoreReviewTaskMutationResult = NonNullable<
+  Awaited<ReturnType<typeof restoreReviewTask>>
+>;
+
+export type RestoreReviewTaskMutationError = Problem;
+export type RestoreReviewTaskMutationVariables = { taskId: string };
+
+/**
+ * @summary Restore Review Task
+ */
+export const useRestoreReviewTask = <TError = Problem, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof restoreReviewTask>>,
+      TError,
+      RestoreReviewTaskMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof restoreReviewTask>>,
+  TError,
+  RestoreReviewTaskMutationVariables,
+  TContext
+> => {
+  return useMutation(getRestoreReviewTaskMutationOptions(options), queryClient);
+};
+
 export type saveReviewEditResponse200 = {
   data: ReviewEdit;
   status: 200;

@@ -450,6 +450,7 @@ WRITE_ROUTES: dict[str, Write] = {
     "addTaskReviewer": Write(body=lambda a: {"user_id": str(a.ids["user"])}, owner=CONFLICT),
     "signOffReviewTask": Write(body=constant({})),
     "withdrawReviewTask": Write(),
+    "restoreReviewTask": Write(),
     "deleteReviewTask": Write(),
     "removeTaskReviewer": Write(owner=CONFLICT),
     "removeTaskSlide": Write(owner=CONFLICT),

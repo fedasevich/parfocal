@@ -104,6 +104,7 @@ class Refused(StrEnum):
     ALREADY_SIGNED_OFF = "already-signed-off"
     NOT_SIGNED_OFF = "not-signed-off"
     OBJECTS_UNCHECKED = "objects-unchecked"
+    TASK_WITHDRAWN = "task-withdrawn"
 
 
 REFUSALS: Mapping[Refused, tuple[type[ProblemError], str]] = {
@@ -120,6 +121,10 @@ REFUSALS: Mapping[Refused, tuple[type[ProblemError], str]] = {
     Refused.DISAGREEMENTS_OPEN: (ConflictError, "Some disagreements are not decided yet"),
     Refused.ALREADY_SIGNED_OFF: (ConflictError, "The task is already signed off"),
     Refused.NOT_SIGNED_OFF: (ConflictError, "The task is not signed off"),
+    Refused.TASK_WITHDRAWN: (
+        ConflictError,
+        "The task was withdrawn. A project owner can restore it",
+    ),
     Refused.OBJECTS_UNCHECKED: (
         ConflictError,
         "Some AI objects in the check scope are not checked yet",
@@ -148,6 +153,7 @@ class SlideFacts:
 class MoveFacts:
     actor: Actor
     signed_off: bool
+    withdrawn: bool = False
     submitted: bool = False
     first_read_open: bool = False
     all_submitted: bool = False
@@ -203,6 +209,8 @@ def slide_state(facts: SlideFacts) -> State:
 
 
 def check_move(move: Move, facts: MoveFacts) -> Refused | None:
+    if facts.withdrawn:
+        return Refused.TASK_WITHDRAWN
     match move:
         case Move.SUBMIT | Move.REOPEN_REVIEW:
             if facts.actor is not Actor.ASSIGNED_REVIEWER:
@@ -497,6 +505,7 @@ async def review_move(
     facts = MoveFacts(
         actor=await actor_for(connection, principal, task, slide_id),
         signed_off=task.signed_off_at is not None,
+        withdrawn=task.withdrawn_at is not None,
         submitted=submitted_at is not None,
         first_read_open=await first_read_open(connection, principal, task_id, slide_id),
     )
@@ -631,6 +640,7 @@ async def task_move(
     facts = MoveFacts(
         actor=await actor_for(connection, principal, task, None),
         signed_off=task.signed_off_at is not None,
+        withdrawn=task.withdrawn_at is not None,
         all_submitted=not unsubmitted,
         open_disagreements=open_count(await queue_of(connection, task_id)),
         unchecked_objects=(

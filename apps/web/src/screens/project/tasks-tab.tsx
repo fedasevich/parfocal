@@ -2,7 +2,9 @@ import { plural as plurals, t } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
   getGetReviewTaskActivityQueryKey,
+  getGetReviewTaskQueryKey,
   getGetReviewTaskStatesQueryOptions,
+  getListReviewTasksQueryKey,
   getListTeamWorkloadQueryKey,
   nudgeReviewer,
   type Project,
@@ -12,6 +14,7 @@ import {
   useGetReviewTaskStates,
   useListProjectResultSets,
   useListTeamWorkload,
+  useRestoreReviewTask,
 } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
 import { Icon } from "@parfocal/ui/components/icon";
@@ -326,6 +329,16 @@ function TaskRow({
   const states = okData(useGetReviewTaskStates(task.id).data);
   const detail = okData(useGetReviewTask(task.id).data);
   const sets = okData(useListProjectResultSets(project.id).data) ?? [];
+  const restoring = useRestoreReviewTask();
+  const restore = async () => {
+    const res = await restoring.mutateAsync({ taskId: task.id });
+    if (res.status !== 200) return;
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: getGetReviewTaskQueryKey(task.id) }),
+      queryClient.invalidateQueries({ queryKey: getListReviewTasksQueryKey(project.id) }),
+    ]);
+    notify(t`${task.code} restored`);
+  };
   const people = usePeople();
   const progress = reviewerProgress(states);
   const status = taskStatus(states, progress);
@@ -482,6 +495,7 @@ function TaskRow({
                 : undefined
             }
             onDelete={mayManage ? onDelete : undefined}
+            onRestore={mayManage && detail?.withdrawn_at ? () => void restore() : undefined}
           />
         </span>
       </TableCell>

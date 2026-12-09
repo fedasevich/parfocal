@@ -48,3 +48,32 @@ async def withdraw_review_task(
             background, live, row.tenant_id, await task_people(connection, task_id), task=task_id
         )
     return await detail_of(connection, principal, await task_row(connection, task_id), True)
+
+
+@router.post(
+    "/{task_id}/restore",
+    operation_id="restoreReviewTask",
+    **require(Permission.EDIT_PROJECTS, write=True),
+)
+async def restore_review_task(
+    task_id: uuid.UUID,
+    principal: CurrentPrincipal,
+    connection: TenantConnection,
+    background: BackgroundTasks,
+    live: RealtimeClient,
+) -> ReviewTaskDetail:
+    row = await task_row(connection, task_id)
+    project = await owned(connection, principal, row.project_id)
+    if project.archived_at is not None:
+        raise ProjectArchivedError
+    if row.withdrawn_at is not None:
+        await connection.execute(
+            update(review_tasks)
+            .where(review_tasks.c.id == task_id)
+            .values(withdrawn_at=None, withdrawn_by_user_id=None)
+        )
+        await audit(connection, principal, AuditAction.TASK_RESTORED, row.tenant_id, task_id, {})
+        announce_worklist(
+            background, live, row.tenant_id, await task_people(connection, task_id), task=task_id
+        )
+    return await detail_of(connection, principal, await task_row(connection, task_id), True)

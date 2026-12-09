@@ -39,7 +39,7 @@ from parfocal_api.tables import (
     task_reassignments,
     users,
 )
-from parfocal_api.task_kinds import TaskSignedOffError
+from parfocal_api.task_kinds import TaskSignedOffError, TaskWithdrawnError
 from parfocal_api.task_notices import iso, told
 from parfocal_api.worklist_events import announce_worklist, task_people
 
@@ -134,6 +134,8 @@ async def changeable_task(
     project = await owned(connection, principal, row.project_id)
     if project.archived_at is not None:
         raise ProjectArchivedError
+    if row.withdrawn_at is not None:
+        raise TaskWithdrawnError
     if row.signed_off_at is not None:
         raise TaskSignedOffError
     return row

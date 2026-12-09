@@ -18,6 +18,8 @@ const taskWithdrawn = () =>
     { status: 409 },
   );
 
+const restoredTasks = new Set<string>();
+
 const fakeReadyInSeconds = 20;
 
 const orderPreparing = (taskId: string, slideId: string) =>
@@ -33,6 +35,7 @@ export const viewerIssueHandlers = (): RequestHandler[] => [
     const issue = fakeViewerIssue();
     if (issue !== "noresults" && issue !== "withdrawn") return undefined;
     if (params.taskId === annotateStubTaskId) return undefined;
+    if (issue === "withdrawn" && restoredTasks.has(params.taskId)) return undefined;
     const detail = reviewTaskDetailOf(params.taskId);
     if (issue === "withdrawn") {
       return HttpResponse.json({
@@ -45,6 +48,10 @@ export const viewerIssueHandlers = (): RequestHandler[] => [
       ...detail,
       slides: detail.slides.map((slide) => ({ ...slide, result_set_id: null })),
     });
+  }),
+  http.post<{ taskId: string }>("*/api/review-tasks/:taskId/restore", ({ params }) => {
+    restoredTasks.add(params.taskId);
+    return HttpResponse.json(reviewTaskDetailOf(params.taskId));
   }),
   http.put("*/api/review-tasks/:taskId/slides/:slideId/decisions/:objectId", () =>
     fakeViewerIssue() === "withdrawn" ? taskWithdrawn() : undefined,

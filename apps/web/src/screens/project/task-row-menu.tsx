@@ -32,6 +32,7 @@ export function TaskRowMenu({
   onDetails,
   onEdit,
   onDelete,
+  onRestore,
   testId = "task-row-menu",
 }: {
   projectId: string;
@@ -47,6 +48,7 @@ export function TaskRowMenu({
   onDetails: () => void;
   onEdit?: (() => void) | undefined;
   onDelete?: (() => void) | undefined;
+  onRestore?: (() => void) | undefined;
   testId?: string;
 }) {
   const { t } = useLingui();
@@ -178,6 +180,15 @@ export function TaskRowMenu({
                 </DropdownMenuSubContent>
               </DropdownMenuSub>
             </DropdownMenuGroup>
+          </>
+        ) : null}
+        {onRestore ? (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem data-testid="task-restore-item" onClick={onRestore}>
+              <Icon name="undo" />
+              <Trans>Restore task</Trans>
+            </DropdownMenuItem>
           </>
         ) : null}
         {onEdit || onDelete ? <DropdownMenuSeparator /> : null}

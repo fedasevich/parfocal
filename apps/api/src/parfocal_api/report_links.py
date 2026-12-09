@@ -34,6 +34,7 @@ from parfocal_api.tables import (
     review_tasks,
     tenants,
 )
+from parfocal_api.task_kinds import TaskWithdrawnError
 from parfocal_common.db import DatabaseScope, scoped_transaction
 from parfocal_common.result_store import ResultStore
 
@@ -146,6 +147,8 @@ async def create_report_link(
     connection: TenantConnection,
 ) -> CreatedReportLink:
     task = await owned_task(connection, principal, task_id)
+    if task.withdrawn_at is not None:
+        raise TaskWithdrawnError
     token = secrets.token_urlsafe(32)
     row = (
         await connection.execute(
@@ -305,13 +308,20 @@ async def get_shared_report(token: str, request: Request) -> SharedReport:
         status = await connection.scalar(select(tenants.c.status).where(tenants.c.id == tenant_id))
         if status == TenantStatus.SUSPENDED:
             raise NotFoundError("Report link not found")
-        project_deleted_at = await connection.scalar(
-            select(projects.c.deleted_at)
-            .select_from(review_tasks)
-            .join(projects, projects.c.id == review_tasks.c.project_id)
-            .where(review_tasks.c.id == link.task_id)
+        gone_with = (
+            await connection.execute(
+                select(projects.c.deleted_at, review_tasks.c.withdrawn_at)
+                .select_from(review_tasks)
+                .join(projects, projects.c.id == review_tasks.c.project_id)
+                .where(review_tasks.c.id == link.task_id)
+            )
+        ).one()
+        gone = (
+            link.revoked_at is not None
+            or link.expired
+            or gone_with.deleted_at is not None
+            or gone_with.withdrawn_at is not None
         )
-        gone = link.revoked_at is not None or link.expired or project_deleted_at is not None
         shared = None if gone else await shared_report(connection, link, result_store(request))
         await record(
             connection,

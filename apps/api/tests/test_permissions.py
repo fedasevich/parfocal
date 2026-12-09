@@ -1442,6 +1442,7 @@ GUARDED_CALLS: dict[str, Callable[[Workspace], Call]] = {
     ),
     "changeReviewTask": lambda w: Call("PATCH", f"/api/review-tasks/{w.task}", {"name": "Renamed"}),
     "withdrawReviewTask": lambda w: Call("POST", f"/api/review-tasks/{w.signed_task}/withdraw"),
+    "restoreReviewTask": lambda w: Call("POST", f"/api/review-tasks/{w.signed_task}/restore"),
     "setTaskReportLayout": lambda w: Call(
         "PUT", f"/api/review-tasks/{w.task}/report-layout", {"blocks": []}
     ),

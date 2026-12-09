@@ -20,6 +20,7 @@ from parfocal_api.problems import ConflictError, NotFoundError
 from parfocal_api.review_order import Results
 from parfocal_api.review_tasks import code_of, readable_task
 from parfocal_api.tables import dataset_versions, review_tasks, slides, users
+from parfocal_api.task_kinds import TaskWithdrawnError
 from parfocal_api.tenant_provisioning import storage_prefix
 from parfocal_api.training_exports import (
     MANIFEST,
@@ -231,6 +232,8 @@ async def freeze_dataset_version(
     store: Store,
 ) -> DatasetVersion:
     task = await whole_task(connection, principal, task_id)
+    if task.withdrawn_at is not None:
+        raise TaskWithdrawnError
     await connection.execute(
         select(review_tasks.c.id).where(review_tasks.c.id == task_id).with_for_update()
     )

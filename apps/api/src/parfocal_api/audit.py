@@ -208,6 +208,7 @@ class AuditAction(StrEnum):
     TASK_BLIND_FIRST_CHANGED = "task.blind-first-changed"
     TASK_KIND_CHANGED = "task.kind-changed"
     TASK_WITHDRAWN = "task.withdrawn"
+    TASK_RESTORED = "task.restored"
     TASK_DELETED = "task.deleted"
     TASK_REVIEWER_REMOVED = "task.reviewer-removed"
     TASK_SLIDES_ADDED = "task.slides-added"
