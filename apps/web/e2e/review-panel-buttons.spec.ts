@@ -60,13 +60,16 @@ test("the map buttons say what they produce and the panel's quiet buttons read a
   await expect(page.getByTestId("painted-map-toggle")).toHaveAttribute("title", /name, save/);
 });
 
-test("the guided panel's quiet buttons have a visible border", async ({ page }) => {
+test("the guided panel's moving buttons are a filled Skip and a quiet Previous", async ({
+  page,
+}) => {
   await page.goto(`/projects/${p07}/slides/${slide}?task=${rt14}&mode=guided`);
   const objects = page.getByTestId("stage-review-objects");
   await expect(objects).toHaveAttribute("data-ready", "true", { timeout: 25_000 });
-  for (const name of [/Skip for now/, /Previous/]) {
-    const button = objects.getByRole("button", { name });
-    await expect(button).toHaveCSS("border-top-width", "1px");
-    await expect(button).not.toHaveCSS("border-top-color", "rgba(0, 0, 0, 0)");
-  }
+  const skip = objects.getByRole("button", { name: /Skip for now/ });
+  await expect(skip).toHaveCSS("border-top-width", "1px");
+  await expect(skip).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  const previous = objects.getByRole("button", { name: /Previous/ });
+  await expect(previous).toHaveAttribute("data-variant", "ghost");
+  await expect(previous).toBeVisible();
 });

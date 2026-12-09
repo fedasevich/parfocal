@@ -19,7 +19,7 @@ test("the Finished section is folded, opens to five rows, shows all and opens on
   await expect(rows).toHaveCount(7);
   await expect(page.getByRole("button", { name: "Show all" })).toHaveCount(0);
   await rows.nth(2).click();
-  await expect(page).toHaveURL(/\/tasks\/00000000-0000-4000-8009-000000000036\/evaluation/);
+  await expect(page).toHaveURL(/task=00000000-0000-4000-8009-000000000036&mode=review/);
 });
 
 test("the open state is kept on this device", async ({ page }) => {

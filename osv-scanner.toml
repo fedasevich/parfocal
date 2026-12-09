@@ -5,8 +5,8 @@ reason = "[medium] deepmerge 4.3.1 under the shadcn CLI, which runs only on a de
 
 [[IgnoredVulns]]
 id = "GHSA-mrhx-c7xc-m3w5"
-effectiveUntil = 2026-12-09T00:00:00Z
-reason = "[high] zod 3.25.76 under @vivjs/loaders 0.23.0, the newest Viv, which needs zod 3. The fix exists only in zod 4.6.6. The worst case is a memory spike in the user's own tab while Viv validates slide metadata. Re-check for a Viv release on zod 4 before expiry."
+effectiveUntil = 2027-01-08T00:00:00Z
+reason = "[high] zod 3.25.76 under @vivjs/loaders 0.23.0, the newest Viv, which needs zod 3. The fix exists only in zod 4.6.6. The worst case is a memory spike in the user's own tab while Viv validates slide metadata. Re-checked on 2026-12-09, @vivjs/loaders 0.23.0 is still the newest and still depends on zod ^3.22.4. Re-check for a Viv release on zod 4 before expiry."
 
 [[IgnoredVulns]]
 id = "GHSA-fc5q-39xc-vjpf"

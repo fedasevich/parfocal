@@ -96,6 +96,7 @@ def test_the_migration_gives_existing_folders_the_order_people_see_today(
         f"SELECT id, position, starts_collapsed FROM folders WHERE project_id = '{lab.project}' "
         "ORDER BY position",
     )
+    command.upgrade(config, "head")
     assert [row[0] for row in rows] == [ids["Alpha"], ids["bravo"], ids["charlie"]]
     assert [row[1] for row in rows] == [1, 2, 3]
     assert [row[2] for row in rows] == [False, False, False]

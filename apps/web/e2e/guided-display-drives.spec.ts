@@ -59,6 +59,7 @@ test("move on by itself decides whether an answer goes to the next object", asyn
   await page.getByRole("tab", { name: "Display" }).click();
   await toggle.click();
   await page.getByRole("tab", { name: "Review" }).click();
+  await panel(page).getByRole("button", { name: "Change", exact: true }).click();
   await answerGroup(page).getByRole("button").first().click();
   await expect(positionText(page)).not.toHaveText(before);
 });

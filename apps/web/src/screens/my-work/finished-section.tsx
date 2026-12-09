@@ -74,7 +74,7 @@ export function FinishedSection() {
         aria-expanded={open}
         aria-controls={open ? "finished-tasks" : undefined}
         onClick={() => setOpen(!open)}
-        className="flex w-fit cursor-pointer items-center gap-1.5 rounded-md border-0 bg-transparent p-0 font-[inherit] text-caption font-semibold text-fg-dim focus-visible:outline-2 focus-visible:outline-accent"
+        className="flex min-h-6 w-fit cursor-pointer items-center gap-1.5 rounded-md border-0 bg-transparent p-0 font-[inherit] text-caption font-semibold text-fg-dim focus-visible:outline-2 focus-visible:outline-accent"
       >
         <Icon name="caret" className={`size-3 ${open ? "rotate-90" : ""}`} />
         <Trans>Finished</Trans>

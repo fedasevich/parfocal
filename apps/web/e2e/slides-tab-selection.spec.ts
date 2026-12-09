@@ -6,7 +6,7 @@ const p03 = "00000000-0000-4000-8003-000000000003";
 test("three selected slides open the new task form and Run a model with the same three", async ({
   page,
 }) => {
-  await page.goto(`/projects/${p07}?tab=slides`);
+  await page.goto(`/projects/${p07}?tab=slides&as=DH`);
   const rows = page.getByTestId("slide-row");
   await expect(rows.nth(2)).toBeVisible();
   await expect(page.getByTestId("slide-selection-bar")).toHaveCount(0);
@@ -57,7 +57,7 @@ test("three selected slides open the new task form and Run a model with the same
 });
 
 test("Clear empties the selection and a row's own Open still opens the slide", async ({ page }) => {
-  await page.goto(`/projects/${p07}?tab=slides`);
+  await page.goto(`/projects/${p07}?tab=slides&as=DH`);
   const rows = page.getByTestId("slide-row");
   await rows.nth(0).getByRole("checkbox").click();
   const bar = page.getByTestId("slide-selection-bar");
@@ -76,7 +76,7 @@ test("Clear empties the selection and a row's own Open still opens the slide", a
 test("a click on the 24 px area around a checkbox selects without opening the slide", async ({
   page,
 }) => {
-  await page.goto(`/projects/${p07}?tab=slides`);
+  await page.goto(`/projects/${p07}?tab=slides&as=DH`);
   const rows = page.getByTestId("slide-row");
   const bar = page.getByTestId("slide-selection-bar");
   const rowHit = rows.nth(0).locator("label").first();

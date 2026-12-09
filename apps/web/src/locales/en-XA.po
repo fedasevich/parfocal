@@ -1359,6 +1359,11 @@ msgstr ""
 msgid "{0} rejected"
 msgstr ""
 
+#. placeholder {0}: task.code
+#: src/screens/project/tasks-tab.tsx
+msgid "{0} restored"
+msgstr ""
+
 #. placeholder {0}: row.resultSets
 #. placeholder {1}: row.resultSets === 1 ? "" : "s"
 #: ../../packages/ui/src/components/review-popovers.tsx
@@ -15007,6 +15012,10 @@ msgstr ""
 #: src/screens/admin/deleted-projects.tsx
 #: src/screens/project/deleted-slides-dialog.tsx
 msgid "Restore {0}"
+msgstr ""
+
+#: src/screens/project/task-row-menu.tsx
+msgid "Restore task"
 msgstr ""
 
 #: src/viewer/annotate-task-panel.tsx

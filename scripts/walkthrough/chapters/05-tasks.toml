@@ -75,3 +75,12 @@ click = "Open My work, then Assigned by me. Use Nudge, Change due date, Add revi
 expect = "Every task the researcher sent, with how far each reviewer is. A researcher who sent nothing sees You have not handed out any review tasks yet."
 why = "The researcher follows their tasks without opening each one."
 api = ["/api/me/assigned-tasks"]
+
+[[chapter.step]]
+role = "researcher"
+title = "Edit a task after it was sent"
+url = "/tasks/{task:Disagreement queue example}/edit"
+click = "From a task's row menu press Edit task. Change the name, description, due date, slides, reviewers, rules or type, then press Save changes."
+expect = "Edit task with five parts: details, slides, reviewers, rules and type. The type is locked once a decision exists."
+why = "A sent task often needs a new due date or one more reviewer, and editing it keeps the answers already given."
+api = ["/api/review-tasks/{task:Disagreement queue example}"]
