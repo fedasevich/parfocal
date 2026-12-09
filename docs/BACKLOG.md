@@ -5356,7 +5356,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Done when API tests price a T4 and an L40S run at their own rates, keep a snapshotted rate after a rate change, show External and Imported file rows, and hide a run on a slide the person cannot read, and a Playwright spec on the fake API filters by project and GPU and exports the CSV.
   Depends on EVAL-002. Size: M.
   Needs: owner.
-- [ ] PILOT-072 · A reviewer who is removed, demoted or deactivated hands on their slides and never blocks sign-off
+- [x] PILOT-072 · A reviewer who is removed, demoted or deactivated hands on their slides and never blocks sign-off
   Found 2026-12-09 by Gemini 4 Carbon attacking the app from every direction, confirmed in the code by a Sonnet check: remove_project_member and set_project_member in projects.py never set review_assignments.released_at, so assignment_rows_of in review_states.py still counts the person and sign-off and annotate sign-off fail with slides unsubmitted. On deactivation, a successor who already reviews a slide makes place raise, the fallback remove in task_changes.py drops assignments without the coverage check remove_task_reviewer has, and deactivation.py notifies nobody. Release a leaver's open assignments, show them in the task as slides to reassign, hand them over with the same coverage check as removing a reviewer, and notify the successor.
   Done when API tests remove, demote and deactivate a reviewer mid-task and then sign off after reassignment, a successor who already reviews a slide is handled without lost work, and the successor gets a notification.
   Depends on IAM-020, TASK-006. Size: M.
