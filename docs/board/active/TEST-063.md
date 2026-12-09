@@ -1,4 +1,4 @@
 status: review
 by: claude parallel run
 since: 2026-12-09
-note: Waits for the numbered-scale story baselines and two green ci runs on main.
+note: Waiting for two green main CI runs after the second repair.
