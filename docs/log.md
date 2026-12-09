@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-09
 
+- PILOT-073 (an adjudicator keeps access only while a project member, sees their tasks, and gets each object once): adjudication routes, task listing and slide reading require current project membership, adjudicators with the reviewer role see the tasks and slides sent to them, and an object already with an adjudicator is refused with 409 already-with-adjudicator, so moving it takes a decline first.
 - PILOT-083 (scheduled deactivations, digest emails and due date reminders run on their own): the hourly events worker now runs due deactivations, once-only due date reminders and pending email delivery for every workspace, with fake-clock tests and quiet hours respected, no new function and an estimated cost well under $1 a month.
 - PILOT-074 (blinded reviewers see no one else's name, progress or decision count): a blinded reviewer gets only their own row, decision count and reviewer count from the states, task and task-list routes until they submit, then the others, with matching fake handlers and tests. Task slide listing moved to task_slide_listing.py to keep review_tasks.py under 1200 lines.
 - PILOT-080 (annotate exports keep every class, shape and scale): annotate exports take the classes their shapes use, so a class added mid-task keeps its name, the patch manifest counts Point cells and ROIs left out per slide and writes microns per pixel, tile size and edge tile cropping. The lead regenerated the Czech catalogue, which main had left behind.
