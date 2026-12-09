@@ -707,6 +707,11 @@ msgstr ""
 msgid "{0} controls"
 msgstr ""
 
+#. placeholder {0}: original.name
+#: src/screens/new-task/new-task-screen.tsx
+msgid "{0} copy"
+msgstr ""
+
 #. placeholder {0}: item.corrections
 #. placeholder {1}: item.nuclei_reviewed
 #: src/screens/kpi/corrections-card.tsx
@@ -7447,6 +7452,10 @@ msgstr ""
 
 #: src/screens/upload/files-step.tsx
 msgid "Duplicate slide"
+msgstr ""
+
+#: src/screens/project/task-row-menu.tsx
+msgid "Duplicate task"
 msgstr ""
 
 #: ../../packages/ui/src/components/annotate-task.tsx

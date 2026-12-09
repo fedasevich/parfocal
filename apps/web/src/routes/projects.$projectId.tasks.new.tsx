@@ -31,6 +31,14 @@ function NewReviewTask() {
       }),
     [navigate],
   );
+  const onCopied = useCallback(
+    () =>
+      void navigate({
+        search: (previous) => ({ ...previous, copy: undefined }),
+        replace: true,
+      }),
+    [navigate],
+  );
   return (
     <NewTaskScreen
       projectId={params.projectId}
@@ -40,6 +48,8 @@ function NewReviewTask() {
       keep={search.scene === undefined}
       sentTask={search.task}
       prefill={prefill}
+      copyOf={search.copy}
+      onCopied={onCopied}
       onPrefilled={onPrefilled}
       onNavigate={(to) =>
         void navigate({

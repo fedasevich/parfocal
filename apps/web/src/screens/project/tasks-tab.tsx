@@ -494,6 +494,16 @@ function TaskRow({
                 ? () => void navigate({ to: "/tasks/$taskId/edit", params: { taskId: task.id } })
                 : undefined
             }
+            onDuplicate={
+              mayManage && !detail?.withdrawn_at
+                ? () =>
+                    void navigate({
+                      to: "/projects/$projectId/tasks/new",
+                      params: { projectId: project.id },
+                      search: { step: "kind", copy: task.id },
+                    })
+                : undefined
+            }
             onDelete={mayManage ? onDelete : undefined}
             onRestore={mayManage && detail?.withdrawn_at ? () => void restore() : undefined}
           />

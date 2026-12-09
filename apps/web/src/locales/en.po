@@ -709,6 +709,11 @@ msgstr "{0} confirmed"
 msgid "{0} controls"
 msgstr "{0} controls"
 
+#. placeholder {0}: original.name
+#: src/screens/new-task/new-task-screen.tsx
+msgid "{0} copy"
+msgstr "{0} copy"
+
 #. placeholder {0}: item.corrections
 #. placeholder {1}: item.nuclei_reviewed
 #: src/screens/kpi/corrections-card.tsx
@@ -7453,6 +7458,10 @@ msgstr "Duplicate"
 #: src/screens/upload/files-step.tsx
 msgid "Duplicate slide"
 msgstr "Duplicate slide"
+
+#: src/screens/project/task-row-menu.tsx
+msgid "Duplicate task"
+msgstr "Duplicate task"
 
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "Each cell is confirmed, fixed or deleted."

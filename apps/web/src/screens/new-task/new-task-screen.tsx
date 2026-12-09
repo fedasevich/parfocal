@@ -25,6 +25,7 @@ import { okData } from "../placeholder.tsx";
 import { decisionSettings } from "../review/decision-style.ts";
 import { checkChangeOf, checkPresetOf } from "./annotate-draft.ts";
 import { CheckStep } from "./check-step.tsx";
+import { duplicatedDraft } from "./duplicate.ts";
 import { HowStep } from "./how-step.tsx";
 import { AddSlidesModal, PreviewQuestionModal } from "./modals.tsx";
 import {
@@ -84,6 +85,8 @@ type NewTaskScreenProps = {
   sentTask?: string | undefined;
   prefill?: TaskPrefill | undefined;
   onPrefilled?: (() => void) | undefined;
+  copyOf?: string | undefined;
+  onCopied?: (() => void) | undefined;
 };
 
 const reveal: Partial<Record<TaskScene, string>> = {
@@ -216,6 +219,8 @@ function NewTaskFlow({
   sentTask,
   prefill,
   onPrefilled,
+  copyOf,
+  onCopied,
 }: NewTaskScreenProps & { data: TaskData; owner: string | undefined }) {
   const { t } = useLingui();
 
@@ -261,6 +266,17 @@ function NewTaskFlow({
   useEffect(() => {
     if (createdMissing) onNavigate({ step: "kind", task: undefined });
   }, [createdMissing, onNavigate]);
+
+  const original = okData(
+    useGetReviewTask(copyOf ?? "", { query: { enabled: copyOf !== undefined } }).data,
+  );
+
+  useEffect(() => {
+    if (original === undefined || owner === undefined) return;
+    const name = t`${original.name} copy`;
+    setDraft((current) => duplicatedDraft(current, data, original, name));
+    onCopied?.();
+  }, [original, owner, data, setDraft, onCopied, t]);
 
   useEffect(() => {
     if (prefill === undefined || owner === undefined) return;

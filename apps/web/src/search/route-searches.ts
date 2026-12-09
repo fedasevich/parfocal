@@ -155,6 +155,7 @@ export const newTaskSearch = lenientSearch({
   slide: z.string().optional(),
   slides: z.array(z.string()).optional(),
   resultSet: z.string().optional(),
+  copy: z.string().optional(),
 });
 
 export const uploadSearch = lenientSearch({

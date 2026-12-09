@@ -31,6 +31,7 @@ export function TaskRowMenu({
   notify,
   onDetails,
   onEdit,
+  onDuplicate,
   onDelete,
   onRestore,
   testId = "task-row-menu",
@@ -47,6 +48,7 @@ export function TaskRowMenu({
   notify?: ((message: ReactNode) => void) | undefined;
   onDetails: () => void;
   onEdit?: (() => void) | undefined;
+  onDuplicate?: (() => void) | undefined;
   onDelete?: (() => void) | undefined;
   onRestore?: (() => void) | undefined;
   testId?: string;
@@ -191,16 +193,22 @@ export function TaskRowMenu({
             </DropdownMenuItem>
           </>
         ) : null}
-        {onEdit || onDelete ? <DropdownMenuSeparator /> : null}
+        {onEdit || onDuplicate || onDelete ? <DropdownMenuSeparator /> : null}
         {onEdit ? (
           <DropdownMenuItem onClick={onEdit}>
             <Icon name="text" />
             <Trans>Edit task</Trans>
           </DropdownMenuItem>
         ) : null}
+        {onDuplicate ? (
+          <DropdownMenuItem data-testid="task-duplicate-item" onClick={onDuplicate}>
+            <Icon name="layers" />
+            <Trans>Duplicate task</Trans>
+          </DropdownMenuItem>
+        ) : null}
         {onDelete ? (
           <>
-            {onEdit ? <DropdownMenuSeparator /> : null}
+            {onEdit || onDuplicate ? <DropdownMenuSeparator /> : null}
             <DropdownMenuItem variant="destructive" onClick={onDelete}>
               <Icon name="close" />
               <Trans>Delete task</Trans>
