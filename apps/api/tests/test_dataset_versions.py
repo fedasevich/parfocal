@@ -179,3 +179,22 @@ def test_a_version_with_nothing_chosen_is_refused(api: ApiAs, database: str) -> 
         json={"filters": {"slide_ids": [str(o.slides[0])]}},
     )
     assert (response.status_code, response.json()["code"]) == (409, "nothing-chosen")
+
+
+def test_a_frozen_version_puts_every_slide_on_one_side_of_the_split(
+    api: ApiAs, database: str
+) -> None:
+    o, task, _, _ = worked_slide(api, database)
+    owner = api(o.people["owner"])
+    first = ok(owner.post(f"/api/review-tasks/{task}/dataset-versions", json={}), 201)
+    second = ok(owner.post(f"/api/review-tasks/{task}/dataset-versions", json={}), 201)
+    manifest, _ = frozen(owner.get(f"/api/review-tasks/{task}/dataset-versions/1"))
+    sides = [entry["split"] for entry in manifest["slides"]]
+    assert set(sides) <= {"training", "validation"}
+    for version in (first, second):
+        split = version["counts"]["split"]
+        assert split["training"] + split["validation"] == len(version["counts"]["slides"])
+        assert split["held_out_share"] == 0.2
+        assert [item["split"] for item in version["counts"]["slides"]] == sides
+    assert manifest["split"] == first["counts"]["split"]
+    assert second["counts"]["split"] == first["counts"]["split"]

@@ -1750,6 +1750,13 @@ export interface DatasetLicenceOut {
 
 export type DatasetSummaryClasses = { [key: string]: number };
 
+export type SplitSide = (typeof SplitSide)[keyof typeof SplitSide];
+
+export const SplitSide = {
+  training: "training",
+  validation: "validation",
+} as const;
+
 export type SlideCountsClasses = { [key: string]: number };
 
 export interface SlideCounts {
@@ -1761,6 +1768,7 @@ export interface SlideCounts {
   unsure_left_out?: number;
   open_left_out?: number;
   filtered_out: number;
+  split?: SplitSide | null;
 }
 
 export interface ManifestClass {
@@ -1768,6 +1776,12 @@ export interface ManifestClass {
   key: number;
   name: string;
   colour: string;
+}
+
+export interface SplitCounts {
+  training: number;
+  validation: number;
+  held_out_share?: number;
 }
 
 export interface FinalCounts {
@@ -1798,6 +1812,7 @@ export interface DatasetSummary {
   filtered_out: number;
   slides: SlideCounts[];
   class_names?: ManifestClass[] | null;
+  split?: SplitCounts | null;
   final_layer?: FinalLayerStatus | null;
 }
 

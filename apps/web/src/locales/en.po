@@ -342,7 +342,9 @@ msgid "{0, plural, one {# reviewer} other {# reviewers}}"
 msgstr "{0, plural, one {# reviewer} other {# reviewers}}"
 
 #. placeholder {0}: line.count
-#. placeholder {0}: task.slides
+#. placeholder {0}: split.training
+#. placeholder {0}: split.validation
+#: src/screens/dataset/dataset-screen.tsx
 #: src/screens/my-work/finished-section.tsx
 #: src/screens/project/task-details-drawer.tsx
 msgid "{0, plural, one {# slide} other {# slides}}"

@@ -7,6 +7,7 @@ import type {
   DatasetVersion,
   FreezeRequest,
   SlideCounts,
+  SplitCounts,
 } from "../generated/api.ts";
 import { slides } from "./scenario.ts";
 import { annotateStubTaskId } from "./scenario-review.ts";
@@ -52,6 +53,22 @@ const applied = (filters: DatasetFilters): AppliedFilters => ({
 const zeroOrigins = (): Record<DatasetOrigin, number> =>
   Object.fromEntries(allOrigins.map((origin) => [origin, 0])) as Record<DatasetOrigin, number>;
 
+const heldOutShare = 0.2;
+
+const splitOf = (slideId: string): "training" | "validation" => {
+  let hash = 0x811c9dc5;
+  for (const character of slideId) {
+    hash = Math.imul(hash ^ character.charCodeAt(0), 0x01000193) >>> 0;
+  }
+  return hash % 100 < heldOutShare * 100 ? "validation" : "training";
+};
+
+const splitCounts = (entries: readonly SlideCounts[]): SplitCounts => ({
+  training: entries.filter((entry) => entry.split === "training").length,
+  validation: entries.filter((entry) => entry.split === "validation").length,
+  held_out_share: heldOutShare,
+});
+
 const classKey = (classId: string | null) => classId ?? "none";
 
 function slideCounts(slideId: string, chosen: AppliedFilters): SlideCounts {
@@ -80,6 +97,7 @@ function slideCounts(slideId: string, chosen: AppliedFilters): SlideCounts {
     classes,
     unchecked_left_out: uncheckedLeftOut,
     filtered_out: filteredOut,
+    split: splitOf(slideId),
   };
 }
 
@@ -104,6 +122,7 @@ function summaryOf(taskId: string, filters: DatasetFilters): DatasetSummary {
     unchecked_left_out: perSlide.reduce((sum, entry) => sum + entry.unchecked_left_out, 0),
     filtered_out: perSlide.reduce((sum, entry) => sum + entry.filtered_out, 0),
     slides: perSlide,
+    split: splitCounts(perSlide),
   };
 }
 

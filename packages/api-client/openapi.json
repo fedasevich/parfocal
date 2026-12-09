@@ -65317,6 +65317,16 @@
             ],
             "title": "Class Names"
           },
+          "split": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SplitCounts"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "final_layer": {
             "anyOf": [
               {
@@ -84194,6 +84204,16 @@
           "filtered_out": {
             "type": "integer",
             "title": "Filtered Out"
+          },
+          "split": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SplitSide"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -86022,6 +86042,30 @@
         "maxLength": 60,
         "minLength": 1
       },
+      "SplitCounts": {
+        "properties": {
+          "training": {
+            "type": "integer",
+            "title": "Training"
+          },
+          "validation": {
+            "type": "integer",
+            "title": "Validation"
+          },
+          "held_out_share": {
+            "type": "number",
+            "title": "Held Out Share",
+            "default": 0.2
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "training",
+          "validation"
+        ],
+        "title": "SplitCounts"
+      },
       "SplitDraft": {
         "properties": {
           "parts": {
@@ -86063,6 +86107,14 @@
           "geometry"
         ],
         "title": "SplitPart"
+      },
+      "SplitSide": {
+        "type": "string",
+        "enum": [
+          "training",
+          "validation"
+        ],
+        "title": "SplitSide"
       },
       "StartMode": {
         "type": "string",

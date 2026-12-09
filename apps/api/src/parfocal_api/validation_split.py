@@ -1,12 +1,39 @@
 import hashlib
 import uuid
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
+from enum import StrEnum
+
+from pydantic import BaseModel, ConfigDict
 
 from parfocal_api.training_examples import TrainingExample
 
 HELD_OUT_SHARE = 0.2
 BUCKETS = 2**64
+
+
+class SplitSide(StrEnum):
+    TRAINING = "training"
+    VALIDATION = "validation"
+
+
+class SplitCounts(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    training: int
+    validation: int
+    held_out_share: float = HELD_OUT_SHARE
+
+
+def side_of(tenant_id: uuid.UUID, slide_id: uuid.UUID, share: float = HELD_OUT_SHARE) -> SplitSide:
+    return SplitSide.VALIDATION if is_held_out(tenant_id, slide_id, share) else SplitSide.TRAINING
+
+
+def counted(sides: Iterable[SplitSide | None]) -> SplitCounts:
+    listed = list(sides)
+    return SplitCounts(
+        training=listed.count(SplitSide.TRAINING), validation=listed.count(SplitSide.VALIDATION)
+    )
 
 
 @dataclass(frozen=True)

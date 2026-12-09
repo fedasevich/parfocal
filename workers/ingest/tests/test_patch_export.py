@@ -31,6 +31,7 @@ from parfocal_api.training_exports import (
     qupath_feature,
     zipped,
 )
+from parfocal_api.validation_split import SplitSide
 from parfocal_common.jobs import StepFailedError
 from parfocal_common.object_ids import Letter, ObjectId
 from parfocal_ingest.patch_export import (
@@ -184,6 +185,19 @@ def test_only_tiles_an_object_touches_are_cut(tmp_path: Any) -> None:
     archive = zipfile.ZipFile(target)
     rows = list(csv.DictReader(io.StringIO(archive.read("index.csv").decode())))
     assert [(row["x"], row["y"], row["classes"]) for row in rows] == [("400", "400", "3")]
+
+
+def test_the_split_of_each_slide_is_written_into_the_patch_manifest() -> None:
+    cell = feature("cell", 3, [[(450, 400), (482, 400), (482, 431), (450, 431)]])
+    geojson = json.dumps({"type": "FeatureCollection", "features": [cell]}).encode()
+    source = source_of(uuid.UUID(int=7), fixture_path(SLIDE), geojson)
+    assert source is not None
+    writer = PatchWriter(io.BytesIO(), LEVEL, TILE)
+    writer.add(source, SplitSide.VALIDATION)
+    manifest = writer.finish(TASK, CLASSES)
+    assert [slide.split for slide in manifest.slides] == [SplitSide.VALIDATION]
+    assert manifest.split is not None
+    assert (manifest.split.training, manifest.split.validation) == (0, 1)
 
 
 def test_a_crossed_outline_still_picks_its_tiles(tmp_path: Any) -> None:

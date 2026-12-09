@@ -386,6 +386,7 @@ import {
   SlideColumn,
   SlideOutcome,
   SlideStorage,
+  SplitSide,
   StartMode,
   State,
   StepKey,
@@ -13581,6 +13582,10 @@ export const getGetTaskDatasetResponseMock = (
       unsure_left_out: faker.number.int(),
       open_left_out: faker.number.int(),
       filtered_out: faker.number.int(),
+      split: faker.helpers.arrayElement([
+        faker.helpers.arrayElement(Object.values(SplitSide)),
+        null,
+      ]),
     }),
   ),
   class_names: faker.helpers.arrayElement([
@@ -13590,6 +13595,14 @@ export const getGetTaskDatasetResponseMock = (
       name: faker.string.alpha({ length: { min: 10, max: 20 } }),
       colour: faker.string.alpha({ length: { min: 10, max: 20 } }),
     })),
+    null,
+  ]),
+  split: faker.helpers.arrayElement([
+    {
+      training: faker.number.int(),
+      validation: faker.number.int(),
+      held_out_share: faker.number.float({ fractionDigits: 2 }),
+    },
     null,
   ]),
   final_layer: faker.helpers.arrayElement([
@@ -13675,6 +13688,10 @@ export const getListDatasetVersionsResponseMock = (): DatasetVersion[] =>
           unsure_left_out: faker.number.int(),
           open_left_out: faker.number.int(),
           filtered_out: faker.number.int(),
+          split: faker.helpers.arrayElement([
+            faker.helpers.arrayElement(Object.values(SplitSide)),
+            null,
+          ]),
         }),
       ),
       class_names: faker.helpers.arrayElement([
@@ -13684,6 +13701,14 @@ export const getListDatasetVersionsResponseMock = (): DatasetVersion[] =>
           name: faker.string.alpha({ length: { min: 10, max: 20 } }),
           colour: faker.string.alpha({ length: { min: 10, max: 20 } }),
         })),
+        null,
+      ]),
+      split: faker.helpers.arrayElement([
+        {
+          training: faker.number.int(),
+          validation: faker.number.int(),
+          held_out_share: faker.number.float({ fractionDigits: 2 }),
+        },
         null,
       ]),
       final_layer: faker.helpers.arrayElement([
@@ -13777,6 +13802,10 @@ export const getFreezeDatasetVersionResponseMock = (
         unsure_left_out: faker.number.int(),
         open_left_out: faker.number.int(),
         filtered_out: faker.number.int(),
+        split: faker.helpers.arrayElement([
+          faker.helpers.arrayElement(Object.values(SplitSide)),
+          null,
+        ]),
       }),
     ),
     class_names: faker.helpers.arrayElement([
@@ -13786,6 +13815,14 @@ export const getFreezeDatasetVersionResponseMock = (
         name: faker.string.alpha({ length: { min: 10, max: 20 } }),
         colour: faker.string.alpha({ length: { min: 10, max: 20 } }),
       })),
+      null,
+    ]),
+    split: faker.helpers.arrayElement([
+      {
+        training: faker.number.int(),
+        validation: faker.number.int(),
+        held_out_share: faker.number.float({ fractionDigits: 2 }),
+      },
       null,
     ]),
     final_layer: faker.helpers.arrayElement([
