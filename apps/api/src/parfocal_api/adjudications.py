@@ -27,7 +27,7 @@ from parfocal_api.notifications import deliver_after_commit, notify
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import MemberPrincipal, Principal
 from parfocal_api.problems import BadRequestError, ConflictError, NotFoundError
-from parfocal_api.project_access import role_in
+from parfocal_api.project_access import LIVE_PROJECTS, role_in
 from parfocal_api.projects import code_of as project_code
 from parfocal_api.review_order import Results
 from parfocal_api.review_tasks import code_of as task_code
@@ -154,6 +154,11 @@ class NotOpenError(ConflictError):
     title = "Only open queued objects go to an adjudicator"
 
 
+class AlreadyWithAdjudicatorError(ConflictError):
+    code = "already-with-adjudicator"
+    title = "This object is already with an adjudicator"
+
+
 class AlreadyDeclinedError(ConflictError):
     code = "adjudication-declined"
     title = "This adjudication was already declined"
@@ -237,6 +242,8 @@ async def chosen(
             raise NotFoundError("This object is not in the disagreement queue")
         if not is_open(item) or item.looking_again:
             raise NotOpenError
+        if item.with_adjudicator():
+            raise AlreadyWithAdjudicatorError
         picked[(item.slide_id, item.object)] = item
     return list(picked.values())
 
@@ -378,6 +385,11 @@ def me(principal: Principal) -> uuid.UUID:
     return principal.user_id
 
 
+async def still_member(connection: AsyncConnection, principal: Principal, task: Any) -> None:
+    if await role_in(connection, principal, task.project_id) is None:
+        raise NotFoundError("Adjudication not found")
+
+
 async def adjudicated(
     connection: AsyncConnection, task: Any, user_id: uuid.UUID
 ) -> list[AdjudicatedObject]:
@@ -445,8 +457,14 @@ async def list_adjudication_objects(
     user_id = me(principal)
     query = (
         select(adjudications.c.task_id)
+        .join(review_tasks, review_tasks.c.id == adjudications.c.task_id)
         .where(
-            adjudications.c.adjudicator_user_id == user_id, adjudications.c.declined_at.is_(None)
+            adjudications.c.adjudicator_user_id == user_id,
+            adjudications.c.declined_at.is_(None),
+            review_tasks.c.project_id.in_(
+                select(project_members.c.project_id).where(project_members.c.user_id == user_id)
+            ),
+            review_tasks.c.project_id.in_(LIVE_PROJECTS),
         )
         .group_by(adjudications.c.task_id)
         .order_by(func.min(adjudications.c.sent_at))
@@ -475,6 +493,7 @@ async def decide_as_adjudicator(
 ) -> AdjudicatedObject:
     user_id = me(principal)
     task = await task_row(connection, task_id)
+    await still_member(connection, principal, task)
     item = find(await queue_of(connection, task_id), slide_id, object_id)
     if (
         item is None
@@ -579,6 +598,9 @@ async def list_my_adjudications(
             adjudications.c.declined_at.is_(None),
             review_tasks.c.archived_at.is_(None),
             projects.c.deleted_at.is_(None),
+            projects.c.id.in_(
+                select(project_members.c.project_id).where(project_members.c.user_id == user_id)
+            ),
         )
         .order_by(adjudications.c.sent_at, adjudications.c.id)
     )

@@ -141,3 +141,32 @@ def test_a_reviewer_whose_slides_moved_leaves_the_task_and_their_load(
         item["user_id"]: item["open_tasks"] for item in ok(api(r.people["owner"]).get(WORKLOAD))
     }
     assert (load[str(first)], load[str(third)]) == (0, 1)
+
+
+def test_time_left_comes_from_recorded_timing_not_from_assignment_gaps(
+    api: ApiAs, database: str
+) -> None:
+    r = review(api, database)
+    tenant = r.people["owner"].tenant_id
+    owner(
+        database,
+        "UPDATE review_assignments SET assigned_at = now() - interval '30 days' "
+        f"WHERE task_id = '{r.task}'",
+    )
+    owner(
+        database,
+        "UPDATE review_assignments SET submitted_at = now() "
+        f"WHERE task_id = '{r.task}' AND user_id = '{r.people['first'].user_id}'",
+    )
+
+    def second_minutes() -> Any:
+        task = ok(api(r.people["owner"]).get(TEAM))["open"][0]
+        return reviewers_of(task, r)["second"]["minutes_left"]
+
+    assert second_minutes() is None
+    owner(
+        database,
+        "INSERT INTO timing_events (tenant_id, name, duration_ms) VALUES "
+        f"('{tenant}', 'cell_review_timed', 90000), ('{tenant}', 'cell_review_timed', 90000)",
+    )
+    assert second_minutes() == 2

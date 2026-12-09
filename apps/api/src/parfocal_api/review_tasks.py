@@ -6,7 +6,7 @@ from typing import Annotated, Any, cast
 
 from fastapi import APIRouter, BackgroundTasks, Request
 from pydantic import BaseModel, Field, StringConstraints, model_validator
-from sqlalchemy import Select, func, insert, select, update
+from sqlalchemy import Select, false, func, insert, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record
@@ -39,7 +39,12 @@ from parfocal_api.notifications import deliver_after_commit
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import MemberPrincipal, Principal
 from parfocal_api.problems import BadRequestError, NotFoundError
-from parfocal_api.project_access import adjudicated_slides, project_grant, reads_whole
+from parfocal_api.project_access import (
+    adjudicated_slides,
+    adjudicated_tasks,
+    project_grant,
+    reads_whole,
+)
 from parfocal_api.projects import ProjectArchivedError, owned, visible
 from parfocal_api.realtime import RealtimeClient
 from parfocal_api.review_decisions import recount
@@ -958,7 +963,12 @@ async def list_review_tasks(
     )
     if not whole:
         mine = select(review_assignments.c.task_id).where(own_assignments(principal))
-        statement = statement.where(review_tasks.c.id.in_(mine))
+        judged = (
+            review_tasks.c.id.in_(adjudicated_tasks(principal))
+            if isinstance(principal, MemberPrincipal)
+            else false()
+        )
+        statement = statement.where(or_(review_tasks.c.id.in_(mine), judged))
     rows = (await connection.execute(statement.order_by(review_tasks.c.number))).all()
     task_ids = [row.id for row in rows]
     counts = await list_counts(connection, task_ids)

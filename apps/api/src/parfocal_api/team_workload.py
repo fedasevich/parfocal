@@ -20,6 +20,7 @@ from parfocal_api.tables import (
     Availability,
     ProjectRole,
     TaskSplit,
+    TimingEventName,
     memberships,
     project_members,
     projects,
@@ -28,6 +29,7 @@ from parfocal_api.tables import (
     review_task_slides,
     review_tasks,
     task_nudges,
+    timing_events,
 )
 from parfocal_common.db import CURRENT_TENANT
 
@@ -112,14 +114,23 @@ def reviewer_status(
     return TeamReviewerStatus.ON_TRACK
 
 
-def minutes_left(pace: Pace) -> int | None:
+def minutes_left(pace: Pace, slide_ms: int | None) -> int | None:
     left = max(0, pace.assigned - pace.done)
     if left == 0:
         return 0
-    if pace.done == 0 or pace.last_decision_at is None:
+    if slide_ms is None:
         return None
-    spent = (pace.last_decision_at - pace.assigned_at).total_seconds() / 60
-    return max(1, round(spent / pace.done * left))
+    return max(1, round(left * slide_ms / 60000))
+
+
+async def typical_slide_ms(connection: AsyncConnection) -> int | None:
+    median = await connection.scalar(
+        select(func.percentile_cont(0.5).within_group(timing_events.c.duration_ms)).where(
+            timing_events.c.name == TimingEventName.CELL_REVIEW_TIMED.value,
+            timing_events.c.duration_ms.is_not(None),
+        )
+    )
+    return None if median is None else round(median)
 
 
 def away_until(availability: MemberAvailability | None) -> tuple[bool, date | None]:
@@ -232,6 +243,7 @@ async def list_team_workload(
     paces = await paces_of(connection, ids)
     nudges = await nudges_of(connection, ids)
     counts = await slide_counts(connection, ids)
+    slide_ms = await typical_slide_ms(connection)
     availability = {item.user_id: item for item in await team_availability(connection)}
     today = now.date()
 
@@ -247,7 +259,7 @@ async def list_team_workload(
                     slides_done=pace.done,
                     slides_assigned=pace.assigned,
                     status=reviewer_status(pace, today, sent_on, due_on, away),
-                    minutes_left=minutes_left(pace),
+                    minutes_left=minutes_left(pace, slide_ms),
                     away_until=until,
                     assigned_at=pace.assigned_at,
                     last_decision_at=pace.last_decision_at,

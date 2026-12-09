@@ -97,6 +97,11 @@ def test_parts_of_names_find_projects_cases_slides_and_people(api: ApiAs, databa
     assert ("project", project) in found(api, s, "owner", project[-6:])
     assert found(api, s, "owner", "secon", scope="people") == [("person", "second")]
     assert found(api, s, "outsider", "oose") == []
+    owner(
+        database,
+        f"UPDATE memberships SET deactivated_at = now() WHERE user_id = '{s.user('second')}'",
+    )
+    assert found(api, s, "owner", "secon", scope="people") == []
     assert found(api, s, "first", "oose", scope="slides") == []
     task(api, s, name="Round 1", folder_ids=[], reviewer_ids=[s.user("first")])
     assert found(api, s, "first", "oose", scope="slides") == [

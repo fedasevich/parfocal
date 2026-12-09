@@ -120,3 +120,22 @@ def test_a_signed_off_task_takes_no_invitations(api: ApiAs, database: str) -> No
     owner(database, f"UPDATE review_tasks SET signed_off_at = now() WHERE id = '{task['id']}'")
     refused = invite_to(api, s, task["id"], fresh_email())
     assert refused.status_code == 409, refused.text
+
+
+def test_a_resent_task_invitation_still_joins_the_task(
+    api: ApiAs, database: str, browser: Browser
+) -> None:
+    s = study(database)
+    task = task_of(api, s)
+    email = fresh_email()
+    first = invite_to(api, s, task["id"], email).json()
+    resent = api(s.people["admin"]).post(f"/api/tenant/invitations/{first['id']}/resend")
+    assert resent.status_code == 201, resent.text
+    assert resent.json()["task_id"] == task["id"]
+    message = outbox(api).sent[-1]
+    assert message.template == "task-invitation"
+    assert "Sentinel nodes round 1" in message.text
+    joined = accept(invitee(browser, email), token_of(api))
+    assert joined.status_code == 200, joined.text
+    assert joined.json()["landing"]["task_id"] == task["id"]
+    assert browser.client.get(f"/api/review-tasks/{task['id']}").status_code == 200
