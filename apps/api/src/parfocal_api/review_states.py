@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record
 from parfocal_api.auth import SignedInAt, require_fresh_sign_in
-from parfocal_api.blinding import first_read_open
+from parfocal_api.blinding import first_read_open, sees_reviewer
 from parfocal_api.check_options import requires_all_checked
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.decision_notes import tell_mentioned_on_slide
@@ -567,7 +567,21 @@ async def get_review_task_states(
     if whole:
         return states
     me = user_of(principal)
-    mine = [slide for slide in states.slides if any(r.user_id == me for r in slide.reviewers)]
+    mine: list[SlideState] = []
+    for slide in states.slides:
+        own = next((r for r in slide.reviewers if r.user_id == me), None)
+        if own is None:
+            continue
+        seen = [
+            r
+            for r in slide.reviewers
+            if await sees_reviewer(
+                connection, principal, task.project_id, task.id, slide.slide_id, r.user_id
+            )
+        ]
+        hidden = len(seen) < len(slide.reviewers)
+        state = own.state if hidden and own.submitted_at is None else slide.state
+        mine.append(SlideState(slide_id=slide.slide_id, state=state, reviewers=seen))
     return TaskStates(task_id=states.task_id, signed_off_at=states.signed_off_at, slides=mine)
 
 

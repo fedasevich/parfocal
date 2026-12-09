@@ -20,8 +20,9 @@ from parfocal_api.display_settings import (
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import Principal
 from parfocal_api.problems import BadRequestError, ConflictError, ForbiddenError, NotFoundError
-from parfocal_api.review_tasks import check_sets, own_assignments, readable_task
+from parfocal_api.review_tasks import check_sets, readable_task
 from parfocal_api.tables import display_choices, display_presets, review_assignments
+from parfocal_api.task_slide_listing import own_assignments
 from parfocal_common.db import CURRENT_TENANT
 
 TASK_DEFAULT = "Task default"

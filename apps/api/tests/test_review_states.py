@@ -180,5 +180,5 @@ def test_reviewers_submit_and_the_owner_signs_off_and_reopens(api: ApiAs, databa
 @pytest.mark.db
 def test_a_reviewer_sees_only_their_slides_states(api: ApiAs, database: str) -> None:
     r = review(api, database)
-    assert states(api, r, "first") == [("assigned", pair("assigned", "assigned"))]
+    assert states(api, r, "first") == [("assigned", {"first": "assigned"})]
     assert api(r.people["third"]).get(f"/api/review-tasks/{r.task}/states").status_code == 404

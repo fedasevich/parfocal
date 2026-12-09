@@ -512,3 +512,49 @@ def test_a_fresh_task_can_switch_the_first_read_on(api: ApiAs, database: str) ->
     ok(api(first).post(f"/api/review-tasks/{other['id']}/slides/{s.slide}/first-read"))
     assert ai_view(api, s, "first") == SHOWN
     ok(api(first).put(f"{s.base}/decisions/T1", json={"value": "agree"}))
+
+
+def roster_seen(api: ApiAs, s: Study, who: str) -> dict[str, Any]:
+    caller = api(s.people[who])
+    states = ok(caller.get(f"/api/review-tasks/{s.task}/states")).json()
+    detail = ok(caller.get(f"/api/review-tasks/{s.task}")).json()
+    listed = ok(caller.get(f"/api/projects/{s.project}/review-tasks")).json()
+    slide = detail["slides"][0]
+    return {
+        "state_reviewers": sorted(r["user_id"] for r in states["slides"][0]["reviewers"]),
+        "slide_state": states["slides"][0]["state"],
+        "detail_reviewers": sorted(slide["reviewer_ids"]),
+        "decision_count": slide["decision_count"],
+        "listed_count": listed[0]["reviewer_count"],
+        "detail_count": detail["reviewer_count"],
+    }
+
+
+def test_a_blinded_reviewer_sees_only_their_own_row_until_they_submit(
+    api: ApiAs, database: str
+) -> None:
+    s = study(api, database, blinded=True, hidden=False)
+    mine = s.user("first")
+    both = sorted([mine, s.user("second")])
+    before = roster_seen(api, s, "first")
+    assert before["state_reviewers"] == [mine]
+    assert before["detail_reviewers"] == [mine]
+    assert before["decision_count"] == 0
+    assert before["listed_count"] == before["detail_count"] == 1
+    assert before["slide_state"] == "assigned"
+    ok(finished_submit(api(s.people["first"]), f"{s.base}"))
+    after = roster_seen(api, s, "first")
+    assert after["state_reviewers"] == both
+    assert after["detail_reviewers"] == both
+    assert after["decision_count"] >= 1
+    assert after["listed_count"] == after["detail_count"] == 2
+    whole = roster_seen(api, s, "owner")
+    assert whole["state_reviewers"] == both
+    assert whole["listed_count"] == 2
+
+
+def test_an_unblinded_reviewer_sees_every_assigned_reviewer(api: ApiAs, database: str) -> None:
+    s = study(api, database, blinded=False, hidden=False)
+    seen = roster_seen(api, s, "first")
+    assert seen["state_reviewers"] == sorted([s.user("first"), s.user("second")])
+    assert seen["listed_count"] == 2
