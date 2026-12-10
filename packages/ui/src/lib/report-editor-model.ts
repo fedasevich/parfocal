@@ -239,6 +239,7 @@ export type BlockField =
 const metricOptions: FieldOption[] = [
   { value: "sensitivity", label: "Sensitivity" },
   { value: "precision", label: "Precision" },
+  { value: "f1", label: "F1" },
   { value: "dice", label: "Dice" },
   { value: "kappa", label: "Cohen's κ" },
   { value: "cell-agreement", label: "Cells agreed" },
@@ -257,7 +258,7 @@ export const blockFields: Record<BlockKind, BlockField[]> = {
       kind: "checks",
       key: "columns",
       label: "Columns",
-      options: metricOptions.slice(0, 3),
+      options: metricOptions.slice(0, 4),
       keepOne: true,
     },
     {
@@ -266,6 +267,7 @@ export const blockFields: Record<BlockKind, BlockField[]> = {
       label: "Order",
       options: [
         { value: "dice", label: "Lowest Dice first" },
+        { value: "f1", label: "Lowest F1 first" },
         { value: "sensitivity", label: "Lowest sensitivity first" },
         { value: "precision", label: "Lowest precision first" },
       ],
@@ -445,6 +447,7 @@ export const sampleNumbers = {
   objects: 660,
   sensitivity: 0.86,
   precision: 0.81,
+  f1: 0.83,
   dice: 0.77,
   kappa: 0.72,
   "cell-agreement": 0.83,

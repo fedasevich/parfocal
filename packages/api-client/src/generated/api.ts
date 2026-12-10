@@ -1472,10 +1472,16 @@ export interface ClassMatch {
   becomes: string | null;
 }
 
+export interface IntervalOut {
+  low: number;
+  high: number;
+}
+
 export interface RateOut {
   value: number | null;
   numerator: number;
   denominator: number;
+  interval?: IntervalOut | null;
 }
 
 export interface ClassMetrics {
@@ -1488,6 +1494,8 @@ export interface ClassMetrics {
   undecided: number;
   precision: RateOut;
   sensitivity: RateOut;
+  f1?: number | null;
+  f1_interval?: IntervalOut | null;
 }
 
 export interface ClassProbability {
@@ -1537,6 +1545,7 @@ export type Metric = (typeof Metric)[keyof typeof Metric];
 export const Metric = {
   sensitivity: "sensitivity",
   precision: "precision",
+  f1: "f1",
   dice: "dice",
   kappa: "kappa",
   "cell-agreement": "cell-agreement",
@@ -1551,7 +1560,7 @@ export interface Comparison {
   task_id?: string | null;
   /**
    * @minItems 1
-   * @maxItems 5
+   * @maxItems 6
    */
   metrics: Metric[];
 }
@@ -2421,6 +2430,7 @@ export interface KappaOut {
   second: string;
   value: number | null;
   objects: number;
+  interval?: IntervalOut | null;
 }
 
 export type OpinionOutCounts = { [key: string]: number };
@@ -2433,6 +2443,7 @@ export interface OpinionOut {
   counts: OpinionOutCounts;
   texts: string[];
   alpha?: number | null;
+  alpha_interval?: IntervalOut | null;
 }
 
 export type Lockable = (typeof Lockable)[keyof typeof Lockable];
@@ -2473,11 +2484,18 @@ export interface Evaluation {
   dice: EvaluationDice;
   kappa: KappaOut[];
   mean_kappa: number | null;
+  mean_kappa_interval?: IntervalOut | null;
   fleiss_kappa: number | null;
+  fleiss_kappa_interval?: IntervalOut | null;
   krippendorff_alpha?: number | null;
+  krippendorff_alpha_interval?: IntervalOut | null;
   weighted_kappa?: KappaOut[];
   mean_weighted_kappa?: number | null;
+  mean_weighted_kappa_interval?: IntervalOut | null;
   certainty_alpha?: number | null;
+  certainty_alpha_interval?: IntervalOut | null;
+  bootstrap_seed?: number;
+  bootstrap_resamples?: number;
   cell_agreement_with_ai: RateOut;
   cell_agreement_between_reviewers: RateOut;
   /**
@@ -2558,7 +2576,7 @@ export interface HeadlineNumbers {
   kind: HeadlineNumbersKind;
   /**
    * @minItems 1
-   * @maxItems 5
+   * @maxItems 6
    */
   metrics: Metric[];
   confidence_intervals?: boolean;
@@ -2582,6 +2600,7 @@ export type RegionColumn = (typeof RegionColumn)[keyof typeof RegionColumn];
 export const RegionColumn = {
   sensitivity: "sensitivity",
   precision: "precision",
+  f1: "f1",
   dice: "dice",
 } as const;
 
@@ -2599,7 +2618,7 @@ export interface RegionMetrics {
   kind: RegionMetricsKind;
   /**
    * @minItems 1
-   * @maxItems 3
+   * @maxItems 4
    */
   columns: RegionColumn[];
   sort_by?: RegionColumn;
@@ -2930,6 +2949,14 @@ export interface EvaluationReportWorst {
   answers: EvaluationReportAnswer[];
 }
 
+export interface EvaluationReportSlide {
+  slide_id: string;
+  label: string;
+  objects: number;
+  disagreements: number;
+  review_ms?: number | null;
+}
+
 export interface EvaluationReport {
   task_id: string;
   task_code: string;
@@ -2948,6 +2975,7 @@ export interface EvaluationReport {
   formats: EvaluationReportDownload[];
   confusion: EvaluationReportConfusion;
   worst: EvaluationReportWorst[];
+  slide_rows?: EvaluationReportSlide[];
   opinion_question: string;
   changes: EvaluationChange[];
 }
@@ -3037,6 +3065,8 @@ export type ExportKind = (typeof ExportKind)[keyof typeof ExportKind];
 
 export const ExportKind = {
   reportpdf: "report.pdf",
+  reportdocx: "report.docx",
+  reporthtml: "report.html",
   decisionscsv: "decisions.csv",
   objectscsv: "objects.csv",
   annotationsjson: "annotations.json",
@@ -6888,6 +6918,7 @@ export interface SharedKappa {
   second: string;
   value: number | null;
   objects: number;
+  interval?: IntervalOut | null;
 }
 
 export type SharedOpinionCounts = { [key: string]: number };
@@ -6898,6 +6929,8 @@ export interface SharedOpinion {
   mean: number | null;
   spread: number | null;
   counts: SharedOpinionCounts;
+  alpha?: number | null;
+  alpha_interval?: IntervalOut | null;
 }
 
 export interface SharedEvaluation {
@@ -6908,7 +6941,11 @@ export interface SharedEvaluation {
   dice: SharedEvaluationDice;
   kappa: SharedKappa[];
   mean_kappa: number | null;
+  mean_kappa_interval?: IntervalOut | null;
   fleiss_kappa: number | null;
+  fleiss_kappa_interval?: IntervalOut | null;
+  bootstrap_seed?: number;
+  bootstrap_resamples?: number;
   cell_agreement_with_ai: RateOut;
   cell_agreement_between_reviewers: RateOut;
   /**

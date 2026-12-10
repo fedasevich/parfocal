@@ -16,6 +16,7 @@ from parfocal_api.evaluation import (
     ClassMetrics,
     DecisionCounts,
     Evaluation,
+    IntervalOut,
     RateOut,
     evaluate,
 )
@@ -35,6 +36,7 @@ from parfocal_api.tables import (
     tenants,
 )
 from parfocal_api.task_kinds import TaskWithdrawnError
+from parfocal_common.agreement import BOOTSTRAP_RESAMPLES, BOOTSTRAP_SEED
 from parfocal_common.db import DatabaseScope, scoped_transaction
 from parfocal_common.result_store import ResultStore
 
@@ -65,6 +67,7 @@ class SharedKappa(BaseModel):
     second: str
     value: float | None
     objects: int
+    interval: IntervalOut | None = None
 
 
 class SharedOpinion(BaseModel):
@@ -73,6 +76,8 @@ class SharedOpinion(BaseModel):
     mean: float | None
     spread: float | None
     counts: dict[str, int]
+    alpha: float | None = None
+    alpha_interval: IntervalOut | None = None
 
 
 class SharedEvaluation(BaseModel):
@@ -83,7 +88,11 @@ class SharedEvaluation(BaseModel):
     dice: dict[str, RateOut]
     kappa: list[SharedKappa]
     mean_kappa: float | None
+    mean_kappa_interval: IntervalOut | None = None
     fleiss_kappa: float | None
+    fleiss_kappa_interval: IntervalOut | None = None
+    bootstrap_seed: int = BOOTSTRAP_SEED
+    bootstrap_resamples: int = BOOTSTRAP_RESAMPLES
     cell_agreement_with_ai: RateOut
     cell_agreement_between_reviewers: RateOut
     reasons: list[tuple[str, int]]
@@ -251,7 +260,11 @@ def shared_of(evaluation: Evaluation) -> SharedEvaluation:
         overall=evaluation.overall,
         dice=evaluation.dice,
         mean_kappa=evaluation.mean_kappa,
+        mean_kappa_interval=evaluation.mean_kappa_interval,
         fleiss_kappa=evaluation.fleiss_kappa,
+        fleiss_kappa_interval=evaluation.fleiss_kappa_interval,
+        bootstrap_seed=evaluation.bootstrap_seed,
+        bootstrap_resamples=evaluation.bootstrap_resamples,
         cell_agreement_with_ai=evaluation.cell_agreement_with_ai,
         cell_agreement_between_reviewers=evaluation.cell_agreement_between_reviewers,
         reasons=evaluation.reasons,
@@ -261,6 +274,7 @@ def shared_of(evaluation: Evaluation) -> SharedEvaluation:
                 second=named[pair.second],
                 value=pair.value,
                 objects=pair.objects,
+                interval=pair.interval,
             )
             for pair in evaluation.kappa
         ],
@@ -271,6 +285,8 @@ def shared_of(evaluation: Evaluation) -> SharedEvaluation:
                 mean=item.mean,
                 spread=item.spread,
                 counts=item.counts,
+                alpha=item.alpha,
+                alpha_interval=item.alpha_interval,
             )
             for item in evaluation.opinions
         ],

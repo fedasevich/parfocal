@@ -125,7 +125,8 @@ test("the Methods lines name the style, the counts and each Counts as change", (
   assert.match(lines[1] ?? "", /1 1, 2 1, 3 1, 4 2, 5 3/);
   assert.match(lines[2] ?? "", /Daniel Hruška changed Counts as on 3 November 2026/);
   assert.match(lines[2] ?? "", /8 recounted/);
-  assert.equal(methodsLines(evaluation, [], () => "").length, 2);
+  assert.match(lines[3] ?? "", /95% Wilson intervals/);
+  assert.equal(methodsLines(evaluation, [], () => "").length, 3);
 });
 
 test("a Counts as edit recounts only the answers whose value changes", () => {

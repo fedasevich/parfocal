@@ -256,12 +256,25 @@
           "precision": {
             "value": 0.88,
             "numerator": 46,
-            "denominator": 52
+            "denominator": 52,
+            "interval": {
+              "low": 0.7702833565508427,
+              "high": 0.9460303079690118
+            }
           },
           "sensitivity": {
             "value": 0.92,
             "numerator": 46,
-            "denominator": 50
+            "denominator": 50,
+            "interval": {
+              "low": 0.8116175308165717,
+              "high": 0.968450485911407
+            }
+          },
+          "f1": 0.9019607843137255,
+          "f1_interval": {
+            "low": 0.82,
+            "high": 0.96
           }
         }
       ],
@@ -277,12 +290,25 @@
           "precision": {
             "value": 0.88,
             "numerator": 46,
-            "denominator": 52
+            "denominator": 52,
+            "interval": {
+              "low": 0.7702833565508427,
+              "high": 0.9460303079690118
+            }
           },
           "sensitivity": {
             "value": 0.92,
             "numerator": 46,
-            "denominator": 50
+            "denominator": 50,
+            "interval": {
+              "low": 0.8116175308165717,
+              "high": 0.968450485911407
+            }
+          },
+          "f1": 0.9019607843137255,
+          "f1_interval": {
+            "low": 0.82,
+            "high": 0.96
           }
         }
       ],
@@ -290,7 +316,11 @@
         "Tumor": {
           "value": 0.86,
           "numerator": 43,
-          "denominator": 50
+          "denominator": 50,
+          "interval": {
+            "low": 0.78,
+            "high": 0.92
+          }
         }
       },
       "kappa": [
@@ -298,20 +328,38 @@
           "first": "00000000-0000-4000-8001-000000000001",
           "second": "00000000-0000-4000-8001-000000000003",
           "value": 0.71,
-          "objects": 660
+          "objects": 660,
+          "interval": {
+            "low": 0.61,
+            "high": 0.79
+          }
         }
       ],
       "mean_kappa": 0.71,
+      "mean_kappa_interval": {
+        "low": 0.61,
+        "high": 0.79
+      },
       "fleiss_kappa": null,
+      "bootstrap_seed": 42,
+      "bootstrap_resamples": 2000,
       "cell_agreement_with_ai": {
         "value": 0.91,
         "numerator": 1110,
-        "denominator": 1220
+        "denominator": 1220,
+        "interval": {
+          "low": 0.8924515506810483,
+          "high": 0.9246477498801518
+        }
       },
       "cell_agreement_between_reviewers": {
         "value": 0.94,
         "numerator": 1147,
-        "denominator": 1220
+        "denominator": 1220,
+        "interval": {
+          "low": 0.9254351979092045,
+          "high": 0.9521303923920569
+        }
       },
       "reasons": [
         ["wrong_class", 38],
@@ -735,14 +783,19 @@
       "Sentinel node AI evaluation v2",
       "Results",
       "0.92",
+      "0.81 to 0.97",
       "Sensitivity, regions",
       "0.88",
+      "0.77 to 0.95",
       "Precision, regions",
       "0.86",
+      "0.78 to 0.92",
       "Dice, regions",
       "0.71",
+      "0.61 to 0.79",
       "Cohen's κ, reviewers",
       "91%",
+      "89% to 92%",
       "Cells agreed",
       "Cell types, AI against the consensus",
       "The AI said",
@@ -833,6 +886,8 @@
       "Methods",
       "Reviewers answered in the Agree with the AI style. Each answer counts as it reads. Not sure stays not sure.",
       "The decisions count as 0 agree, 0 disagree, 2 not sure. The answers as given were Not sure 2.",
+      "Overall F1 is 0.90 (0.82 to 0.96) for regions.",
+      "Proportions carry 95% Wilson intervals. Kappa, F1 and Dice carry 95% percentile bootstrap intervals over slides (2000 resamples, seed 42).",
       "Changes after sign-off",
       "T4 on A1",
       "disagree changed to not sure",

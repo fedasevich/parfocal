@@ -5,10 +5,18 @@ import { downloadExport, exportUrl } from "../src/screens/evaluation/download-ex
 
 process.env.TZ = "Europe/Prague";
 
-test("the evaluation PDF link names the reader's time zone so the PDF prints the screen's dates", () => {
+test("the evaluation PDF, Word and HTML links name the reader's time zone so dates match the screen", () => {
   assert.equal(
     exportUrl("t1", ExportKind.reportpdf),
     "/api/review-tasks/t1/evaluation/exports/report.pdf?zone=Europe%2FPrague",
+  );
+  assert.equal(
+    exportUrl("t1", ExportKind.reportdocx),
+    "/api/review-tasks/t1/evaluation/exports/report.docx?zone=Europe%2FPrague",
+  );
+  assert.equal(
+    exportUrl("t1", ExportKind.reporthtml),
+    "/api/review-tasks/t1/evaluation/exports/report.html?zone=Europe%2FPrague",
   );
 });
 
@@ -28,8 +36,14 @@ test("the sign-off window's ticked PDF fetches the same report the preview downl
   }) as typeof fetch;
   try {
     assert.equal(await downloadExport("t1", "pdf"), null);
+    assert.equal(await downloadExport("t1", "docx"), null);
+    assert.equal(await downloadExport("t1", "html"), null);
   } finally {
     globalThis.fetch = real;
   }
-  assert.deepEqual(asked, [exportUrl("t1", ExportKind.reportpdf)]);
+  assert.deepEqual(asked, [
+    exportUrl("t1", ExportKind.reportpdf),
+    exportUrl("t1", ExportKind.reportdocx),
+    exportUrl("t1", ExportKind.reporthtml),
+  ]);
 });

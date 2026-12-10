@@ -10,10 +10,10 @@ import { lazyText } from "@parfocal/ui/lib/lazy-text";
 import type { ReactNode } from "react";
 import {
   answerSpread,
-  fixed,
   headlineTiles,
   opinionRows,
   reasonRows,
+  withInterval,
 } from "../evaluation/numbers.ts";
 import { okData } from "../placeholder.tsx";
 
@@ -162,6 +162,7 @@ function Report({ shared }: { shared: SharedReport }) {
             t`Not sure`,
             t`Precision`,
             t`Sensitivity`,
+            "F1",
           ]}
           rows={classes.map(({ key, label, row }) => ({
             key,
@@ -171,8 +172,9 @@ function Report({ shared }: { shared: SharedReport }) {
               row.false_positives,
               row.false_negatives,
               row.unsure,
-              fixed(row.precision.value),
-              fixed(row.sensitivity.value),
+              withInterval(row.precision.value, row.precision.interval),
+              withInterval(row.sensitivity.value, row.sensitivity.interval),
+              withInterval(row.f1, row.f1_interval),
             ],
           }))}
         />
@@ -183,14 +185,22 @@ function Report({ shared }: { shared: SharedReport }) {
           head={[t`Pair`, "Cohen's κ", t`Objects`]}
           rows={evaluation.kappa.map((pair) => ({
             key: `${pair.first}-${pair.second}`,
-            cells: [t`${pair.first} and ${pair.second}`, fixed(pair.value), pair.objects],
+            cells: [
+              t`${pair.first} and ${pair.second}`,
+              withInterval(pair.value, pair.interval),
+              pair.objects,
+            ],
           }))}
         />
         <p className="m-0 text-body-sm text-fg-dim">
           <Trans>
-            Mean κ {fixed(evaluation.mean_kappa)} · Fleiss κ {fixed(evaluation.fleiss_kappa)} ·
-            cells agreed between reviewers{" "}
-            {fixed(evaluation.cell_agreement_between_reviewers.value)}
+            Mean κ {withInterval(evaluation.mean_kappa, evaluation.mean_kappa_interval)} · Fleiss κ{" "}
+            {withInterval(evaluation.fleiss_kappa, evaluation.fleiss_kappa_interval)} · cells agreed
+            between reviewers{" "}
+            {withInterval(
+              evaluation.cell_agreement_between_reviewers.value,
+              evaluation.cell_agreement_between_reviewers.interval,
+            )}
           </Trans>
         </p>
       </Section>
@@ -201,7 +211,7 @@ function Report({ shared }: { shared: SharedReport }) {
             head={[t`Class`, t`Dice`]}
             rows={Object.entries(evaluation.dice).map(([name, rate]) => ({
               key: name,
-              cells: [name, fixed(rate.value)],
+              cells: [name, withInterval(rate.value, rate.interval)],
             }))}
           />
         </Section>

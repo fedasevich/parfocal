@@ -185,7 +185,7 @@ function ReportBlocks({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 type MetricTilesProps = React.ComponentProps<"div"> & {
-  tiles: { value: string; label: string }[];
+  tiles: { value: string; label: string; interval?: string | null | undefined }[];
   variant?: "paper" | "panel";
 };
 
@@ -217,6 +217,16 @@ function MetricTiles({ tiles, variant = "paper", className, ...props }: MetricTi
           >
             {tile.value}
           </b>
+          {tile.interval ? (
+            <span
+              className={cn(
+                "font-mono",
+                variant === "paper" ? "text-[7.5px] text-[#555]" : "text-caption text-fg-dim",
+              )}
+            >
+              {tile.interval}
+            </span>
+          ) : null}
           <small
             className={cn(
               variant === "paper" ? "text-[7.5px] text-[#555]" : "text-caption text-fg",

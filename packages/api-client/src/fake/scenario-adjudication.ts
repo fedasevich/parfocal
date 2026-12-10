@@ -201,22 +201,91 @@ export const changesAfterSignOff = [
 
 export const resultSetFacts = { name: "CAMELYON v1.0", objects: 660, added: 1 };
 
+const wilsonZ = 1.959963984540054;
+
+export function wilsonInterval(numerator: number, denominator: number) {
+  if (denominator <= 0 || numerator < 0 || numerator > denominator) return null;
+  const value = numerator / denominator;
+  const spread = (wilsonZ * wilsonZ) / denominator;
+  const centre = (value + spread / 2) / (1 + spread);
+  const margin =
+    (wilsonZ * Math.sqrt((value * (1 - value)) / denominator + spread / denominator / 4)) /
+    (1 + spread);
+  return { low: Math.max(0, centre - margin), high: Math.min(1, centre + margin) };
+}
+
 export const evaluationNumbers = {
-  sensitivity: { value: 0.92, numerator: 46, denominator: 50 },
-  precision: { value: 0.88, numerator: 46, denominator: 52 },
-  dice: { value: 0.86, numerator: 43, denominator: 50 },
+  sensitivity: {
+    value: 0.92,
+    numerator: 46,
+    denominator: 50,
+    interval: wilsonInterval(46, 50),
+  },
+  precision: {
+    value: 0.88,
+    numerator: 46,
+    denominator: 52,
+    interval: wilsonInterval(46, 52),
+  },
+  f1: 92 / 102,
+  f1Interval: { low: 0.82, high: 0.96 },
+  dice: {
+    value: 0.86,
+    numerator: 43,
+    denominator: 50,
+    interval: { low: 0.78, high: 0.92 },
+  },
   kappa: 0.71,
-  cellsAgreed: { value: 0.91, numerator: 1110, denominator: 1220 },
-  cellsBetweenReviewers: { value: 0.94, numerator: 1147, denominator: 1220 },
+  kappaInterval: { low: 0.61, high: 0.79 },
+  cellsAgreed: {
+    value: 0.91,
+    numerator: 1110,
+    denominator: 1220,
+    interval: wilsonInterval(1110, 1220),
+  },
+  cellsBetweenReviewers: {
+    value: 0.94,
+    numerator: 1147,
+    denominator: 1220,
+    interval: wilsonInterval(1147, 1220),
+  },
 };
 
 export const comparisonNumbers = {
-  sensitivity: { value: 0.84, numerator: 42, denominator: 50 },
-  precision: { value: 0.91, numerator: 42, denominator: 46 },
-  dice: { value: 0.88, numerator: 44, denominator: 50 },
+  sensitivity: {
+    value: 0.84,
+    numerator: 42,
+    denominator: 50,
+    interval: wilsonInterval(42, 50),
+  },
+  precision: {
+    value: 0.91,
+    numerator: 42,
+    denominator: 46,
+    interval: wilsonInterval(42, 46),
+  },
+  f1: 84 / 96,
+  f1Interval: { low: 0.78, high: 0.94 },
+  dice: {
+    value: 0.88,
+    numerator: 44,
+    denominator: 50,
+    interval: { low: 0.81, high: 0.93 },
+  },
   kappa: 0.66,
-  cellsAgreed: { value: 0.87, numerator: 1061, denominator: 1220 },
-  cellsBetweenReviewers: { value: 0.9, numerator: 1098, denominator: 1220 },
+  kappaInterval: { low: 0.55, high: 0.75 },
+  cellsAgreed: {
+    value: 0.87,
+    numerator: 1061,
+    denominator: 1220,
+    interval: wilsonInterval(1061, 1220),
+  },
+  cellsBetweenReviewers: {
+    value: 0.9,
+    numerator: 1098,
+    denominator: 1220,
+    interval: wilsonInterval(1098, 1220),
+  },
 };
 
 export const comparisonTask = { code: "RT-15", model: "PathoSAM v1.2" };
@@ -282,4 +351,16 @@ export const reportFormats = [
   { key: "decisions", label: "Decisions per object, CSV" },
   { key: "objects", label: "Objects with full IDs, CSV" },
   { key: "geojson", label: "Reviewed annotations, GeoJSON" },
+];
+
+export const reportSlideSeeds = [
+  { slide: 1, label: "A1", objects: 240, disagreements: 4, reviewMs: 840_000 },
+  {
+    slide: 4,
+    label: "CMU-1-Small-Region-tumor_031.svs",
+    objects: 215,
+    disagreements: 1,
+    reviewMs: 660_000,
+  },
+  { slide: 5, label: "tumor_044", objects: 205, disagreements: 1, reviewMs: 720_000 },
 ];

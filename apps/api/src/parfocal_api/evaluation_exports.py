@@ -28,6 +28,7 @@ from parfocal_api.evaluation import (
     evaluate,
     first_of_each_match,
 )
+from parfocal_api.evaluation_documents import docx_of, html_of
 from parfocal_api.evaluation_paper import Paper, paper_json, paper_of
 from parfocal_api.locales import DEFAULT_LOCALE, Locale
 from parfocal_api.permissions import Permission, require
@@ -120,6 +121,8 @@ OBJECT_COLUMNS = (
 
 class ExportKind(StrEnum):
     PDF = "report.pdf"
+    DOCX = "report.docx"
+    HTML = "report.html"
     DECISIONS = "decisions.csv"
     OBJECTS = "objects.csv"
     ANNOTATIONS_JSON = "annotations.json"
@@ -128,6 +131,8 @@ class ExportKind(StrEnum):
 
 MEDIA_TYPES = {
     ExportKind.PDF: "application/pdf",
+    ExportKind.DOCX: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ExportKind.HTML: "text/html; charset=utf-8",
     ExportKind.DECISIONS: "text/csv; charset=utf-8",
     ExportKind.OBJECTS: "text/csv; charset=utf-8",
     ExportKind.ANNOTATIONS_JSON: "application/json",
@@ -663,6 +668,18 @@ async def export_task_evaluation(
     version = await version_of(connection, task, evaluation)
     content: str | bytes
     match kind:
+        case ExportKind.DOCX | ExportKind.HTML:
+            from parfocal_api.evaluation_paper_inputs import paper_inputs
+
+            inputs = await paper_inputs(
+                connection, principal, task, results, evaluation, version.checksum, reader_zone
+            )
+            paper = paper_of(inputs)
+            content = (
+                docx_of(paper, inputs.format, version.signed_at)
+                if kind is ExportKind.DOCX
+                else html_of(paper, inputs.format)
+            )
         case ExportKind.DECISIONS:
             content = csv_text(
                 DECISION_COLUMNS, await decision_rows(connection, task, version, results)

@@ -36,6 +36,7 @@ from parfocal_api.tables import (
 )
 from parfocal_api.task_kinds import review_only
 from parfocal_common import evaluation as engine
+from parfocal_common.agreement import BOOTSTRAP_RESAMPLES, BOOTSTRAP_SEED, Interval
 from parfocal_common.result_store import ResultStore
 from parfocal_common.review_order import unpack
 
@@ -43,10 +44,16 @@ UNCLASSIFIED = "unclassified"
 CELL_PIXELS = 16.0
 
 
+class IntervalOut(BaseModel):
+    low: float
+    high: float
+
+
 class RateOut(BaseModel):
     value: float | None
     numerator: int
     denominator: int
+    interval: IntervalOut | None = None
 
 
 class ClassMetrics(BaseModel):
@@ -59,6 +66,8 @@ class ClassMetrics(BaseModel):
     undecided: int
     precision: RateOut
     sensitivity: RateOut
+    f1: float | None = None
+    f1_interval: IntervalOut | None = None
 
 
 class KappaOut(BaseModel):
@@ -66,6 +75,7 @@ class KappaOut(BaseModel):
     second: uuid.UUID
     value: float | None
     objects: int
+    interval: IntervalOut | None = None
 
 
 class OpinionOut(BaseModel):
@@ -76,6 +86,7 @@ class OpinionOut(BaseModel):
     counts: dict[str, int]
     texts: list[str]
     alpha: float | None = None
+    alpha_interval: IntervalOut | None = None
 
 
 class DecisionCounts(BaseModel):
@@ -101,11 +112,18 @@ class Evaluation(BaseModel):
     dice: dict[str, RateOut]
     kappa: list[KappaOut]
     mean_kappa: float | None
+    mean_kappa_interval: IntervalOut | None = None
     fleiss_kappa: float | None
+    fleiss_kappa_interval: IntervalOut | None = None
     krippendorff_alpha: float | None = None
+    krippendorff_alpha_interval: IntervalOut | None = None
     weighted_kappa: list[KappaOut] = []
     mean_weighted_kappa: float | None = None
+    mean_weighted_kappa_interval: IntervalOut | None = None
     certainty_alpha: float | None = None
+    certainty_alpha_interval: IntervalOut | None = None
+    bootstrap_seed: int = BOOTSTRAP_SEED
+    bootstrap_resamples: int = BOOTSTRAP_RESAMPLES
     cell_agreement_with_ai: RateOut
     cell_agreement_between_reviewers: RateOut
     reasons: list[tuple[str, int]]
@@ -122,11 +140,22 @@ class EvaluationHiddenError(ForbiddenError):
 router = APIRouter(prefix="/api/review-tasks/{task_id}/evaluation", tags=["review-tasks"])
 
 
+def interval_out(found: Interval | None) -> IntervalOut | None:
+    return None if found is None else IntervalOut(low=found.low, high=found.high)
+
+
 def rate(found: engine.Ratio) -> RateOut:
-    return RateOut(value=found.value, numerator=found.numerator, denominator=found.denominator)
+    return RateOut(
+        value=found.value,
+        numerator=found.numerator,
+        denominator=found.denominator,
+        interval=interval_out(found.interval),
+    )
 
 
-def metrics(kind: str, class_name: str, counts: engine.Counts) -> ClassMetrics:
+def metrics(
+    kind: str, class_name: str, counts: engine.Counts, f1_interval: Interval | None = None
+) -> ClassMetrics:
     return ClassMetrics(
         kind=kind,
         class_name=class_name,
@@ -137,6 +166,8 @@ def metrics(kind: str, class_name: str, counts: engine.Counts) -> ClassMetrics:
         undecided=counts.undecided,
         precision=rate(counts.precision),
         sensitivity=rate(counts.sensitivity),
+        f1=counts.f1,
+        f1_interval=interval_out(f1_interval),
     )
 
 
@@ -424,20 +455,25 @@ async def region_areas(
     return found
 
 
-async def opinion_summaries(connection: AsyncConnection, task_id: uuid.UUID) -> list[OpinionOut]:
+async def opinion_summaries(
+    connection: AsyncConnection, task_id: uuid.UUID, slide_ids: list[str]
+) -> list[OpinionOut]:
     _, questions = await form_of(connection, task_id)
     rows = (
         await connection.execute(
-            select(opinions.c.slide_id, opinions.c.answers).where(opinions.c.task_id == task_id)
+            select(opinions.c.slide_id, opinions.c.answers)
+            .where(opinions.c.task_id == task_id)
+            .order_by(opinions.c.slide_id, opinions.c.user_id)
         )
     ).all()
     stored = [row.answers for row in rows]
-    by_slide: dict[uuid.UUID, list[dict[str, Any]]] = {}
+    by_slide: dict[str, list[dict[str, Any]]] = {slide: [] for slide in slide_ids}
     for row in rows:
-        by_slide.setdefault(row.slide_id, []).append(row.answers)
+        by_slide.setdefault(str(row.slide_id), []).append(row.answers)
+    ordered = [by_slide[slide] for slide in sorted(by_slide)]
     out: list[OpinionOut] = []
     for question in questions:
-        slides = [[answers.get(question.key) for answers in given] for given in by_slide.values()]
+        slides = [[answers.get(question.key) for answers in given] for given in ordered]
         summary = engine.summarise(
             engine.Opinion(
                 question.key, question.kind, [answers.get(question.key) for answers in stored]
@@ -452,6 +488,7 @@ async def opinion_summaries(connection: AsyncConnection, task_id: uuid.UUID) -> 
                 counts=dict(summary.counts),
                 texts=list(summary.texts),
                 alpha=engine.opinion_alpha(question.kind, slides),
+                alpha_interval=interval_out(engine.opinion_alpha_interval(question.kind, slides)),
             )
         )
     return out
@@ -503,6 +540,7 @@ def kappa_out(pairs: list[engine.Kappa]) -> list[KappaOut]:
             second=uuid.UUID(pair.second),
             value=pair.value,
             objects=pair.objects,
+            interval=interval_out(pair.interval),
         )
         for pair in pairs
     ]
@@ -514,18 +552,7 @@ def mean_of(pairs: list[engine.Kappa]) -> float | None:
 
 
 def fleiss_of(objects: list[engine.AiObject]) -> float | None:
-    reviewers = {person for item in objects for person in item.decisions}
-    if len(reviewers) < 3:
-        return None
-    full = [item for item in objects if set(item.decisions) == reviewers]
-    ratings = [
-        {
-            category: sum(v.value == category for v in item.decisions.values())
-            for category in engine.CATEGORIES
-        }
-        for item in full
-    ]
-    return engine.fleiss(ratings)
+    return engine.decision_fleiss(objects)
 
 
 @router.get("", operation_id="getTaskEvaluation", **require(Permission.SEE_SLIDES))
@@ -544,12 +571,21 @@ async def get_task_evaluation(
 
 async def evaluate(connection: AsyncConnection, task: Any, store: ResultStore | None) -> Evaluation:
     task_id = task.id
+    slide_ids = [
+        str(slide_id)
+        for slide_id in await connection.scalars(
+            select(review_task_slides.c.slide_id)
+            .where(review_task_slides.c.task_id == task_id)
+            .order_by(review_task_slides.c.slide_id)
+        )
+    ]
     names = await class_names(connection, task.project_id)
     objects = await ai_objects(connection, task_id, names, store)
     added, added_regions = await added_objects(connection, task_id, names)
     table = engine.confusion(objects, added)
-    pairs = engine.pairwise_kappa(objects)
-    weighted = engine.pairwise_weighted_kappa(objects)
+    f1_by_class, f1_by_kind = engine.f1_intervals(objects, added, slides=slide_ids)
+    pairs = engine.pairwise_kappa(objects, slides=slide_ids)
+    weighted = engine.pairwise_weighted_kappa(objects, slides=slide_ids)
     with_ai, between = engine.cell_agreement(objects)
     areas = await region_areas(connection, task_id, objects, added_regions, names)
     sample = await connection.scalar(
@@ -560,20 +596,39 @@ async def evaluate(connection: AsyncConnection, task: Any, store: ResultStore | 
         sample=bool(sample),
         ai_result=await reviews_ai(connection, task_id),
         decisions=await decision_counts(connection, task, names),
-        classes=[metrics(kind, name, counts) for (kind, name), counts in sorted(table.items())],
-        overall=[metrics(kind, "all", engine.overall(table, kind)) for kind in ("region", "cell")],
+        classes=[
+            metrics(kind, name, counts, f1_by_class.get((kind, name)))
+            for (kind, name), counts in sorted(table.items())
+        ],
+        overall=[
+            metrics(kind, "all", engine.overall(table, kind), f1_by_kind.get(kind))
+            for kind in ("region", "cell")
+        ],
         dice={name: rate(found) for name, found in engine.mean_dice(areas).items()},
         kappa=kappa_out(pairs),
         mean_kappa=mean_of(pairs),
+        mean_kappa_interval=interval_out(engine.mean_kappa_interval(objects, slides=slide_ids)),
         fleiss_kappa=fleiss_of(objects),
+        fleiss_kappa_interval=interval_out(
+            engine.decision_fleiss_interval(objects, slides=slide_ids)
+        ),
         krippendorff_alpha=engine.decision_alpha(objects),
+        krippendorff_alpha_interval=interval_out(
+            engine.decision_alpha_interval(objects, slides=slide_ids)
+        ),
         weighted_kappa=kappa_out(weighted),
         mean_weighted_kappa=mean_of(weighted),
+        mean_weighted_kappa_interval=interval_out(
+            engine.mean_weighted_kappa_interval(objects, slides=slide_ids)
+        ),
         certainty_alpha=engine.answer_alpha(objects),
+        certainty_alpha_interval=interval_out(
+            engine.answer_alpha_interval(objects, slides=slide_ids)
+        ),
         cell_agreement_with_ai=rate(with_ai),
         cell_agreement_between_reviewers=rate(between),
         reasons=engine.reasons(objects),
-        opinions=await opinion_summaries(connection, task_id),
+        opinions=await opinion_summaries(connection, task_id, slide_ids),
         display=display_of(task.display),
         presets=await preset_uses(connection, task_id),
     )

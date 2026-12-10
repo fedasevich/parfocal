@@ -36,6 +36,7 @@ const metricLabel = (metric: string) =>
   ({
     sensitivity: t`Sensitivity`,
     precision: t`Precision`,
+    f1: "F1",
     dice: t`Dice`,
     kappa: "Cohen's κ",
     "cell-agreement": t`Cells agreed`,

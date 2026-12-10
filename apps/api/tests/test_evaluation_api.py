@@ -70,11 +70,23 @@ def test_the_evaluation_matches_the_hand_computed_task(api: ApiAs, database: str
         1,
         0,
     )
-    assert regions["precision"] == {"value": 0.5, "numerator": 1, "denominator": 2}
-    assert by_class[("region", "Tumor")]["sensitivity"] == {
-        "value": 0.0,
-        "numerator": 0,
-        "denominator": 1,
+    assert regions["precision"]["value"] == 0.5
+    assert (regions["precision"]["numerator"], regions["precision"]["denominator"]) == (1, 2)
+    assert regions["precision"]["interval"] == {
+        "low": pytest.approx(0.094531, abs=1e-6),
+        "high": pytest.approx(0.905469, abs=1e-6),
+    }
+    assert regions["f1"] == pytest.approx(2 / 3)
+    assert regions["f1_interval"] is None
+    tumor_sensitivity = by_class[("region", "Tumor")]["sensitivity"]
+    assert (
+        tumor_sensitivity["value"],
+        tumor_sensitivity["numerator"],
+        tumor_sensitivity["denominator"],
+    ) == (0.0, 0, 1)
+    assert tumor_sensitivity["interval"] == {
+        "low": pytest.approx(0.0, abs=1e-6),
+        "high": pytest.approx(0.793451, abs=1e-6),
     }
     cells = by_class[("cell", "unclassified")]
     assert (cells["false_positives"], cells["precision"]["value"]) == (2, 0.0)
@@ -88,7 +100,17 @@ def test_the_evaluation_matches_the_hand_computed_task(api: ApiAs, database: str
     assert body["krippendorff_alpha"] == pytest.approx(8 / 15)
     assert (body["weighted_kappa"], body["mean_weighted_kappa"]) == ([], None)
     assert body["certainty_alpha"] is None
-    assert body["cell_agreement_with_ai"] == {"value": 0.0, "numerator": 0, "denominator": 2}
+    assert (body["bootstrap_seed"], body["bootstrap_resamples"]) == (42, 2000)
+    assert (
+        body["cell_agreement_with_ai"]["value"],
+        body["cell_agreement_with_ai"]["numerator"],
+        body["cell_agreement_with_ai"]["denominator"],
+    ) == (0.0, 0, 2)
+    assert body["cell_agreement_with_ai"]["interval"] == {
+        "low": pytest.approx(0.0, abs=1e-6),
+        "high": pytest.approx(0.657620, abs=1e-6),
+    }
+    assert body["cell_agreement_between_reviewers"]["interval"] is not None
     assert body["cell_agreement_between_reviewers"]["numerator"] == 1
     assert body["reasons"] == [
         ["wrong_class", 2],

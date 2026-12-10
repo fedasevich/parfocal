@@ -27,7 +27,7 @@ from parfocal_common.report_blocks import (
 from parfocal_common.report_layout import ReportPage, report_pages
 
 DECISIONS = ("agree", "disagree", "unsure")
-METRICS = ("sensitivity", "precision", "dice", "kappa", "cell-agreement")
+METRICS = ("sensitivity", "precision", "f1", "dice", "kappa", "cell-agreement")
 PERSON_METRICS = ("kappa",)
 
 REPORT_MESSAGES: Mapping[str, str] = {
@@ -44,6 +44,7 @@ REPORT_MESSAGES: Mapping[str, str] = {
     "report.value": "Value",
     "report.metric.sensitivity": "Sensitivity",
     "report.metric.precision": "Precision",
+    "report.metric.f1": "F1",
     "report.metric.dice": "Dice",
     "report.metric.kappa": "Cohen kappa",
     "report.metric.cell-agreement": "Cell agreement with the AI",
@@ -132,6 +133,7 @@ LABELS: Mapping[str, Mapping[str, str]] = {
         "report.value": "Hodnota",
         "report.metric.sensitivity": "Senzitivita",
         "report.metric.precision": "Přesnost",
+        "report.metric.f1": "F1",
         "report.metric.dice": "Dice",
         "report.metric.kappa": "Cohenova kappa",
         "report.metric.cell-agreement": "Shoda buněk s AI",
@@ -168,6 +170,7 @@ LABELS: Mapping[str, Mapping[str, str]] = {
         "report.value": "Wert",
         "report.metric.sensitivity": "Sensitivität",
         "report.metric.precision": "Präzision",
+        "report.metric.f1": "F1",
         "report.metric.dice": "Dice",
         "report.metric.kappa": "Cohens Kappa",
         "report.metric.cell-agreement": "Zellübereinstimmung mit der KI",
@@ -202,6 +205,7 @@ class ReportClass:
     name: str
     sensitivity: float | None
     precision: float | None
+    f1: float | None = None
     dice: float | None = None
 
 
@@ -267,8 +271,14 @@ class ReportCompared:
 
 
 EVERY_BLOCK: tuple[ReportBlock, ...] = (
-    HeadlineNumbers(kind="headline-numbers", title="Headline", metrics=list(METRICS)),
-    RegionMetrics(kind="region-metrics", title="Regions", columns=["sensitivity", "precision"]),
+    HeadlineNumbers(
+        kind="headline-numbers",
+        title="Headline",
+        metrics=["sensitivity", "precision", "dice", "kappa", "cell-agreement"],
+    ),
+    RegionMetrics(
+        kind="region-metrics", title="Regions", columns=["sensitivity", "precision", "f1"]
+    ),
     ConfusionMatrix(kind="confusion-matrix", title="Cells"),
     ReviewerAgreement(kind="reviewer-agreement", title="Agreement", parts=["regions", "cells"]),
     DisagreementReasons(kind="disagreement-reasons", title="Reasons"),
@@ -306,6 +316,7 @@ class ReportData:
     signed_by: str = ""
     changes: tuple[ReportChange, ...] = ()
     ai_changes: ReportAiChanges | None = None
+    slide_times: Mapping[str, str] = field(default_factory=dict[str, str])
     review: bool = True
     ai_result: bool = True
 
@@ -325,6 +336,7 @@ def headline_of(evaluation: Evaluation) -> dict[str, float | None]:
     return {
         "sensitivity": regions.sensitivity.value if regions else None,
         "precision": regions.precision.value if regions else None,
+        "f1": regions.f1 if regions else None,
         "dice": statistics.fmean(dice) if dice else None,
         "kappa": evaluation.mean_kappa,
         "cell-agreement": evaluation.cell_agreement_with_ai.value,
@@ -354,6 +366,7 @@ def report_data(
                 name=found.class_name,
                 sensitivity=found.sensitivity.value,
                 precision=found.precision.value,
+                f1=found.f1,
                 dice=evaluation.dice[found.class_name].value
                 if found.kind == "region" and found.class_name in evaluation.dice
                 else None,
@@ -591,7 +604,7 @@ def render_report(data: ReportData, locale: Locale = DEFAULT_LOCALE) -> Rendered
 
         def cell(label: str, column: str) -> str:
             if column == "time":
-                return messages["report.not_recorded"]
+                return data.slide_times.get(label, messages["report.not_recorded"])
             return str(counts[label][0 if column == "objects" else 1])
 
         return table(

@@ -1,3 +1,4 @@
+import statistics
 import uuid
 from datetime import date, datetime
 from typing import Any
@@ -35,8 +36,15 @@ from parfocal_api.tables import (
     BuiltInTemplate,
     DecisionValue,
     adjudications,
+    annotations,
+    opinions,
     projects,
+    review_assignments,
+    review_decisions,
+    review_edits,
+    review_skips,
     review_task_slides,
+    slides,
     tenants,
 )
 from parfocal_api.task_kinds import review_only
@@ -93,6 +101,14 @@ class EvaluationReportWorst(BaseModel):
     answers: list[EvaluationReportAnswer]
 
 
+class EvaluationReportSlide(BaseModel):
+    slide_id: uuid.UUID
+    label: str
+    objects: int
+    disagreements: int
+    review_ms: int | None = None
+
+
 class EvaluationReport(BaseModel):
     task_id: uuid.UUID
     task_code: str
@@ -111,6 +127,7 @@ class EvaluationReport(BaseModel):
     formats: list[EvaluationReportDownload]
     confusion: EvaluationReportConfusion
     worst: list[EvaluationReportWorst]
+    slide_rows: list[EvaluationReportSlide] = []
     opinion_question: str
     changes: list[EvaluationChange]
 
@@ -194,6 +211,131 @@ async def opinion_question_of(connection: AsyncConnection, task: Any) -> str:
     return drawn_text(label) if await drawn_only(connection, task.id) else label
 
 
+async def slide_durations_of(
+    connection: AsyncConnection, task_id: uuid.UUID
+) -> dict[uuid.UUID, int]:
+    work = (
+        select(
+            review_decisions.c.slide_id,
+            review_decisions.c.user_id,
+            review_decisions.c.created_at,
+            review_decisions.c.updated_at,
+        )
+        .where(review_decisions.c.task_id == task_id)
+        .union_all(
+            select(
+                review_edits.c.slide_id,
+                review_edits.c.user_id,
+                review_edits.c.created_at,
+                review_edits.c.updated_at,
+            ).where(review_edits.c.task_id == task_id),
+            select(
+                review_skips.c.slide_id,
+                review_skips.c.user_id,
+                review_skips.c.created_at,
+                review_skips.c.updated_at,
+            ).where(review_skips.c.task_id == task_id),
+            select(
+                annotations.c.slide_id,
+                annotations.c.created_by_user_id.label("user_id"),
+                annotations.c.created_at,
+                annotations.c.updated_at,
+            ).where(
+                annotations.c.task_id == task_id,
+                annotations.c.deleted_at.is_(None),
+                annotations.c.created_by_user_id.is_not(None),
+            ),
+            select(
+                opinions.c.slide_id,
+                opinions.c.user_id,
+                opinions.c.created_at,
+                opinions.c.updated_at,
+            ).where(opinions.c.task_id == task_id),
+        )
+        .subquery()
+    )
+    spans = {
+        (row.slide_id, row.user_id): (row.first_at, row.last_at)
+        for row in await connection.execute(
+            select(
+                work.c.slide_id,
+                work.c.user_id,
+                func.min(work.c.created_at).label("first_at"),
+                func.max(work.c.updated_at).label("last_at"),
+            ).group_by(work.c.slide_id, work.c.user_id)
+        )
+    }
+    by_slide: dict[uuid.UUID, list[int]] = {}
+    for row in await connection.execute(
+        select(
+            review_assignments.c.slide_id,
+            review_assignments.c.user_id,
+            review_assignments.c.assigned_at,
+            review_assignments.c.first_read_at,
+            review_assignments.c.submitted_at,
+        ).where(
+            review_assignments.c.task_id == task_id,
+            review_assignments.c.released_at.is_(None),
+        )
+    ):
+        moments: list[datetime] = []
+        if (span := spans.get((row.slide_id, row.user_id))) is not None:
+            moments.extend([span[0], span[1]])
+        if row.first_read_at is not None:
+            moments.append(row.first_read_at)
+        if row.submitted_at is not None:
+            moments.append(row.submitted_at)
+        if len(moments) >= 2 and max(moments) > min(moments):
+            elapsed = round((max(moments) - min(moments)).total_seconds() * 1000)
+            by_slide.setdefault(row.slide_id, []).append(elapsed)
+        elif (
+            row.submitted_at is not None
+            and row.assigned_at is not None
+            and row.submitted_at > row.assigned_at
+        ):
+            elapsed = round((row.submitted_at - row.assigned_at).total_seconds() * 1000)
+            by_slide.setdefault(row.slide_id, []).append(elapsed)
+    return {
+        slide_id: round(statistics.fmean(values)) for slide_id, values in by_slide.items() if values
+    }
+
+
+async def slide_summaries_of(
+    connection: AsyncConnection, task_id: uuid.UUID, objects: list[engine.AiObject]
+) -> list[EvaluationReportSlide]:
+    task_slides = (
+        await connection.execute(
+            select(review_task_slides.c.slide_id, slides.c.label)
+            .join(slides, slides.c.id == review_task_slides.c.slide_id)
+            .where(review_task_slides.c.task_id == task_id)
+            .order_by(review_task_slides.c.position, review_task_slides.c.slide_id)
+        )
+    ).all()
+    durations = await slide_durations_of(connection, task_id)
+    by_slide: dict[str, list[engine.AiObject]] = {}
+    for item in objects:
+        by_slide.setdefault(item.slide, []).append(item)
+    rows: list[EvaluationReportSlide] = []
+    for row in task_slides:
+        found = by_slide.get(str(row.slide_id), [])
+        disagreements = sum(
+            1
+            for item in found
+            if any(given.value == engine.DISAGREE for given in item.decisions.values())
+            or len({given.value for given in item.decisions.values()}) > 1
+        )
+        rows.append(
+            EvaluationReportSlide(
+                slide_id=row.slide_id,
+                label=row.label or str(row.slide_id),
+                objects=len(found),
+                disagreements=disagreements,
+                review_ms=durations.get(row.slide_id),
+            )
+        )
+    return rows
+
+
 @router.get(
     "/api/review-tasks/{task_id}/evaluation-report",
     operation_id="getEvaluationReport",
@@ -264,6 +406,7 @@ async def get_evaluation_report(
         ],
         confusion=confusion_of(objects),
         worst=worst_of(objects),
+        slide_rows=await slide_summaries_of(connection, task_id, objects),
         opinion_question=await opinion_question_of(connection, task),
         changes=[as_change(row, labels) for row in changes],
     )

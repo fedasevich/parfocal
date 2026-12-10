@@ -64543,6 +64543,27 @@
           },
           "sensitivity": {
             "$ref": "#/components/schemas/RateOut"
+          },
+          "f1": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "F1"
+          },
+          "f1_interval": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IntervalOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -64666,7 +64687,7 @@
               "$ref": "#/components/schemas/Metric"
             },
             "type": "array",
-            "maxItems": 5,
+            "maxItems": 6,
             "minItems": 1,
             "title": "Metrics"
           }
@@ -66576,6 +66597,16 @@
             ],
             "title": "Mean Kappa"
           },
+          "mean_kappa_interval": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IntervalOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "fleiss_kappa": {
             "anyOf": [
               {
@@ -66587,6 +66618,16 @@
             ],
             "title": "Fleiss Kappa"
           },
+          "fleiss_kappa_interval": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IntervalOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "krippendorff_alpha": {
             "anyOf": [
               {
@@ -66597,6 +66638,16 @@
               }
             ],
             "title": "Krippendorff Alpha"
+          },
+          "krippendorff_alpha_interval": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IntervalOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "weighted_kappa": {
             "items": {
@@ -66617,6 +66668,16 @@
             ],
             "title": "Mean Weighted Kappa"
           },
+          "mean_weighted_kappa_interval": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IntervalOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "certainty_alpha": {
             "anyOf": [
               {
@@ -66627,6 +66688,26 @@
               }
             ],
             "title": "Certainty Alpha"
+          },
+          "certainty_alpha_interval": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IntervalOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "bootstrap_seed": {
+            "type": "integer",
+            "title": "Bootstrap Seed",
+            "default": 42
+          },
+          "bootstrap_resamples": {
+            "type": "integer",
+            "title": "Bootstrap Resamples",
+            "default": 2000
           },
           "cell_agreement_with_ai": {
             "$ref": "#/components/schemas/RateOut"
@@ -66901,6 +66982,14 @@
             "type": "array",
             "title": "Worst"
           },
+          "slide_rows": {
+            "items": {
+              "$ref": "#/components/schemas/EvaluationReportSlide"
+            },
+            "type": "array",
+            "title": "Slide Rows",
+            "default": []
+          },
           "opinion_question": {
             "type": "string",
             "title": "Opinion Question"
@@ -67017,6 +67106,46 @@
           "short"
         ],
         "title": "EvaluationReportLab"
+      },
+      "EvaluationReportSlide": {
+        "properties": {
+          "slide_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Slide Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "objects": {
+            "type": "integer",
+            "title": "Objects"
+          },
+          "disagreements": {
+            "type": "integer",
+            "title": "Disagreements"
+          },
+          "review_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Ms"
+          }
+        },
+        "type": "object",
+        "required": [
+          "slide_id",
+          "label",
+          "objects",
+          "disagreements"
+        ],
+        "title": "EvaluationReportSlide"
       },
       "EvaluationReportTemplate": {
         "properties": {
@@ -67479,6 +67608,8 @@
         "type": "string",
         "enum": [
           "report.pdf",
+          "report.docx",
+          "report.html",
           "decisions.csv",
           "objects.csv",
           "annotations.json",
@@ -68569,14 +68700,14 @@
               "$ref": "#/components/schemas/Metric"
             },
             "type": "array",
-            "maxItems": 5,
+            "maxItems": 6,
             "minItems": 1,
             "title": "Metrics"
           },
           "confidence_intervals": {
             "type": "boolean",
             "title": "Confidence Intervals",
-            "default": false
+            "default": true
           }
         },
         "additionalProperties": false,
@@ -69378,6 +69509,24 @@
         "type": "string",
         "pattern": "^[A-Z]{1,3}$"
       },
+      "IntervalOut": {
+        "properties": {
+          "low": {
+            "type": "number",
+            "title": "Low"
+          },
+          "high": {
+            "type": "number",
+            "title": "High"
+          }
+        },
+        "type": "object",
+        "required": [
+          "low",
+          "high"
+        ],
+        "title": "IntervalOut"
+      },
       "Invitation": {
         "properties": {
           "id": {
@@ -70145,6 +70294,16 @@
           "objects": {
             "type": "integer",
             "title": "Objects"
+          },
+          "interval": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IntervalOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -72319,6 +72478,7 @@
         "enum": [
           "sensitivity",
           "precision",
+          "f1",
           "dice",
           "kappa",
           "cell-agreement"
@@ -74325,6 +74485,16 @@
               }
             ],
             "title": "Alpha"
+          },
+          "alpha_interval": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IntervalOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -77848,6 +78018,16 @@
           "denominator": {
             "type": "integer",
             "title": "Denominator"
+          },
+          "interval": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IntervalOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -78113,6 +78293,7 @@
         "enum": [
           "sensitivity",
           "precision",
+          "f1",
           "dice"
         ]
       },
@@ -78150,7 +78331,7 @@
               "$ref": "#/components/schemas/RegionColumn"
             },
             "type": "array",
-            "maxItems": 3,
+            "maxItems": 4,
             "minItems": 1,
             "title": "Columns"
           },
@@ -83295,6 +83476,16 @@
             ],
             "title": "Mean Kappa"
           },
+          "mean_kappa_interval": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IntervalOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "fleiss_kappa": {
             "anyOf": [
               {
@@ -83305,6 +83496,26 @@
               }
             ],
             "title": "Fleiss Kappa"
+          },
+          "fleiss_kappa_interval": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IntervalOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "bootstrap_seed": {
+            "type": "integer",
+            "title": "Bootstrap Seed",
+            "default": 42
+          },
+          "bootstrap_resamples": {
+            "type": "integer",
+            "title": "Bootstrap Resamples",
+            "default": 2000
           },
           "cell_agreement_with_ai": {
             "$ref": "#/components/schemas/RateOut"
@@ -83378,6 +83589,16 @@
           "objects": {
             "type": "integer",
             "title": "Objects"
+          },
+          "interval": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IntervalOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -83513,6 +83734,27 @@
             },
             "type": "object",
             "title": "Counts"
+          },
+          "alpha": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alpha"
+          },
+          "alpha_interval": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IntervalOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",

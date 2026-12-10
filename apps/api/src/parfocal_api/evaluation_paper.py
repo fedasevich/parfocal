@@ -30,14 +30,19 @@ from parfocal_common.report_layout import ReportPage, report_pages
 
 if TYPE_CHECKING:
     from parfocal_api.disagreement_queue import QueueRow
-    from parfocal_api.evaluation import ClassMetrics, Evaluation
+    from parfocal_api.evaluation import ClassMetrics, Evaluation, IntervalOut
     from parfocal_api.evaluation_report import EvaluationReport
     from parfocal_api.evaluation_versions import EvaluationChange
 
 StyleKind = Literal["agree", "yesno", "certainty", "blind"]
-HEADLINE_METRICS = ("sensitivity", "precision", "dice", "kappa", "cell-agreement")
+HEADLINE_METRICS = ("sensitivity", "precision", "f1", "dice", "kappa", "cell-agreement")
 PERSON_METRICS = ("kappa",)
-METRIC_NAMES = {"sensitivity": "Sensitivity", "precision": "Precision", "dice": "Dice"}
+METRIC_NAMES = {
+    "sensitivity": "Sensitivity",
+    "precision": "Precision",
+    "f1": "F1",
+    "dice": "Dice",
+}
 REASON_LABELS = {
     "wrong_class": "Wrong cell type",
     "boundary_off": "Boundary is off",
@@ -99,7 +104,7 @@ class ReviewStyle:
 
 @dataclass(frozen=True)
 class Tiles:
-    tiles: tuple[tuple[str, str], ...]
+    tiles: tuple[tuple[str, str, str | None], ...]
 
 
 @dataclass(frozen=True)
@@ -230,6 +235,46 @@ def percent(value: float | None) -> str:
     return "n/a" if value is None else f"{rounded(value * 100)}%"
 
 
+def interval_range(interval: IntervalOut | None, decimals: int = 2) -> str | None:
+    if interval is None:
+        return None
+    return f"{fixed(interval.low, decimals)} to {fixed(interval.high, decimals)}"
+
+
+def percent_range(interval: IntervalOut | None) -> str | None:
+    if interval is None:
+        return None
+    return f"{percent(interval.low)} to {percent(interval.high)}"
+
+
+def with_interval(value: float | None, interval: IntervalOut | None, decimals: int = 2) -> str:
+    if value is None:
+        return "n/a"
+    shown = fixed(value, decimals)
+    span = interval_range(interval, decimals)
+    return shown if span is None else f"{shown} ({span})"
+
+
+def duration_text(milliseconds: int | None) -> str:
+    if milliseconds is None:
+        return "Not recorded"
+    clamped = max(0, milliseconds)
+    if clamped < 1000:
+        return f"{rounded(clamped)} ms"
+    if clamped < 60_000:
+        tenths = rounded(clamped / 100)
+        if tenths % 10 == 0:
+            return f"{tenths // 10} s"
+        return f"{tenths / 10:.1f} s"
+    total_seconds = rounded(clamped / 1000)
+    hours = total_seconds // 3600
+    minutes = (total_seconds % 3600) // 60
+    seconds = total_seconds % 60
+    if hours > 0:
+        return f"{hours} h {minutes} min" if minutes > 0 else f"{hours} h"
+    return f"{minutes} min {seconds} s" if seconds > 0 else f"{minutes} min"
+
+
 def counted(count: int, one: str, other: str) -> str:
     return f"{count} {one if count == 1 else other}"
 
@@ -297,24 +342,72 @@ def counts_as_rule(style: ReviewStyle, source: str) -> str:
 
 
 def headline_tiles(
-    evaluation: Evaluation, metrics: Sequence[str], decimals: int
-) -> tuple[tuple[str, str], ...]:
+    evaluation: Evaluation,
+    metrics: Sequence[str],
+    decimals: int,
+    confidence_intervals: bool = True,
+) -> tuple[tuple[str, str, str | None], ...]:
     region = next((row for row in evaluation.overall if row.kind == "region"), None) or (
         evaluation.overall[0] if evaluation.overall else None
     )
     dice = next(iter(evaluation.dice.values()), None)
+
+    def shown(text: str | None) -> str | None:
+        return text if confidence_intervals else None
+
     tiles = {
         "sensitivity": (
             fixed(region.sensitivity.value if region else None, decimals),
             "Sensitivity, regions",
+            shown(
+                interval_range(region.sensitivity.interval, decimals)
+                if region and region.sensitivity.value is not None
+                else None
+            ),
         ),
         "precision": (
             fixed(region.precision.value if region else None, decimals),
             "Precision, regions",
+            shown(
+                interval_range(region.precision.interval, decimals)
+                if region and region.precision.value is not None
+                else None
+            ),
         ),
-        "dice": (fixed(dice.value if dice else None, decimals), "Dice, regions"),
-        "kappa": (fixed(evaluation.mean_kappa, decimals), "Cohen's κ, reviewers"),
-        "cell-agreement": (percent(evaluation.cell_agreement_with_ai.value), "Cells agreed"),
+        "f1": (
+            fixed(region.f1 if region else None, decimals),
+            "F1, regions",
+            shown(
+                interval_range(region.f1_interval, decimals)
+                if region and region.f1 is not None
+                else None
+            ),
+        ),
+        "dice": (
+            fixed(dice.value if dice else None, decimals),
+            "Dice, regions",
+            shown(
+                interval_range(dice.interval, decimals) if dice and dice.value is not None else None
+            ),
+        ),
+        "kappa": (
+            fixed(evaluation.mean_kappa, decimals),
+            "Cohen's κ, reviewers",
+            shown(
+                interval_range(evaluation.mean_kappa_interval, decimals)
+                if evaluation.mean_kappa is not None
+                else None
+            ),
+        ),
+        "cell-agreement": (
+            percent(evaluation.cell_agreement_with_ai.value),
+            "Cells agreed",
+            shown(
+                percent_range(evaluation.cell_agreement_with_ai.interval)
+                if evaluation.cell_agreement_with_ai.value is not None
+                else None
+            ),
+        ),
     }
     return tuple(tiles[metric] for metric in metrics if metric in tiles)
 
@@ -359,7 +452,9 @@ class Clock:
         return self.local(at).strftime("%H:%M")
 
 
-def methods_lines(inputs: PaperInputs, evaluation: Evaluation, clock: Clock) -> tuple[str, ...]:
+def methods_lines(
+    inputs: PaperInputs, evaluation: Evaluation, clock: Clock, decimals: int = 2
+) -> tuple[str, ...]:
     decisions = evaluation.decisions
     style = style_of(DecisionSettings(style=decisions.style, counts_as=decisions.counts_as))
     drawn = evaluation.ai_result is False
@@ -383,6 +478,21 @@ def methods_lines(inputs: PaperInputs, evaluation: Evaluation, clock: Clock) -> 
             f"{who} changed Counts as on {clock.long_day(change.changed_at)}. Every stored "
             f"decision was counted again from the raw answers ({change.recounted} recounted)."
         )
+    if not drawn:
+        region = next((row for row in evaluation.overall if row.kind == "region"), None)
+        cell = next((row for row in evaluation.overall if row.kind == "cell"), None)
+        parts: list[str] = []
+        if region is not None and region.f1 is not None:
+            parts.append(f"{with_interval(region.f1, region.f1_interval, decimals)} for regions")
+        if cell is not None and cell.f1 is not None:
+            parts.append(f"{with_interval(cell.f1, cell.f1_interval, decimals)} for cells")
+        if parts:
+            lines.append(f"Overall F1 is {' and '.join(parts)}.")
+    lines.append(
+        "Proportions carry 95% Wilson intervals. "
+        "Kappa, F1 and Dice carry 95% percentile bootstrap intervals over slides "
+        f"({evaluation.bootstrap_resamples} resamples, seed {evaluation.bootstrap_seed})."
+    )
     return tuple(lines)
 
 
@@ -403,11 +513,13 @@ def points(left: float | None, right: float | None) -> str:
 
 
 def comparison_rows(left: Evaluation, right: Evaluation, decimals: int) -> list[tuple[str, ...]]:
-    def region(evaluation: Evaluation) -> tuple[float | None, float | None]:
+    def region(evaluation: Evaluation) -> tuple[float | None, float | None, float | None]:
         found = next((row for row in evaluation.overall if row.kind == "region"), None) or (
             evaluation.overall[0] if evaluation.overall else None
         )
-        return (found.sensitivity.value, found.precision.value) if found else (None, None)
+        if not found:
+            return (None, None, None)
+        return (found.sensitivity.value, found.precision.value, found.f1)
 
     def dice(evaluation: Evaluation) -> float | None:
         found = next(iter(evaluation.dice.values()), None)
@@ -416,6 +528,7 @@ def comparison_rows(left: Evaluation, right: Evaluation, decimals: int) -> list[
     numeric = [
         ("Sensitivity, regions", region(left)[0], region(right)[0]),
         ("Precision, regions", region(left)[1], region(right)[1]),
+        ("F1, regions", region(left)[2], region(right)[2]),
         ("Dice, regions", dice(left), dice(right)),
         ("Cohen's κ, reviewers", left.mean_kappa, right.mean_kappa),
     ]
@@ -440,6 +553,14 @@ def comparison_rows(left: Evaluation, right: Evaluation, decimals: int) -> list[
     return rows
 
 
+@dataclass(frozen=True)
+class SlideTableRow:
+    label: str
+    objects: int
+    disagreements: int
+    review_ms: int | None = None
+
+
 def slide_rows(queue: Sequence[QueueRow]) -> list[tuple[str, int, int]]:
     counts: dict[str, list[int]] = {}
     for row in queue:
@@ -448,6 +569,29 @@ def slide_rows(queue: Sequence[QueueRow]) -> list[tuple[str, int, int]]:
         if any(answer.raw == "disagree" for answer in row.answers):
             found[1] += 1
     return [(label, total, disagreeing) for label, (total, disagreeing) in counts.items()]
+
+
+def slide_table_rows(
+    report: EvaluationReport, queue: Sequence[QueueRow], sort_by: str
+) -> list[SlideTableRow]:
+    if report.slide_rows:
+        rows = [
+            SlideTableRow(row.label, row.objects, row.disagreements, row.review_ms)
+            for row in report.slide_rows
+            if row.objects > 0 or row.review_ms is not None
+        ]
+    else:
+        rows = [
+            SlideTableRow(label, total, disagreeing, None)
+            for label, total, disagreeing in slide_rows(queue)
+        ]
+    if sort_by == "objects":
+        return sorted(rows, key=lambda row: -row.objects)
+    if sort_by == "time":
+        return sorted(rows, key=lambda row: -(row.review_ms if row.review_ms is not None else -1))
+    if report.slide_rows:
+        return sorted(rows, key=lambda row: -row.disagreements)
+    return rows
 
 
 class Builder:
@@ -504,7 +648,11 @@ class Builder:
         metrics = scored(block.metrics or list(HEADLINE_METRICS))
         if evaluation is not None and evaluation.ai_result is False and not metrics:
             return (Empty(DRAWN_EMPTY),)
-        tiles = headline_tiles(evaluation, metrics, self.decimals) if evaluation else ()
+        tiles = (
+            headline_tiles(evaluation, metrics, self.decimals, block.confidence_intervals)
+            if evaluation
+            else ()
+        )
         return (Tiles(tiles),)
 
     def regions(self, block: RegionMetrics, drawn: bool) -> tuple[Part, ...]:
@@ -518,9 +666,15 @@ class Builder:
         def value(row: ClassMetrics, column: str) -> str:
             if column == "dice":
                 rate = evaluation.dice.get(row.class_name) if evaluation else None
-                return fixed(rate.value if rate else None, self.decimals)
+                return with_interval(
+                    rate.value if rate else None,
+                    rate.interval if rate else None,
+                    self.decimals,
+                )
+            if column == "f1":
+                return with_interval(row.f1, row.f1_interval, self.decimals)
             found = row.sensitivity if column == "sensitivity" else row.precision
-            return fixed(found.value, self.decimals)
+            return with_interval(found.value, found.interval, self.decimals)
 
         shown = found[: block.rows] if block.rows else found
         return (
@@ -550,19 +704,31 @@ class Builder:
     def agreement(self) -> tuple[Part, ...]:
         evaluation = self.inputs.evaluation
         values = [
-            ("Fleiss kappa", evaluation.fleiss_kappa if evaluation else None),
-            ("Cohen kappa", evaluation.mean_kappa if evaluation else None),
+            (
+                "Fleiss kappa",
+                evaluation.fleiss_kappa if evaluation else None,
+                evaluation.fleiss_kappa_interval if evaluation else None,
+            ),
+            (
+                "Cohen kappa",
+                evaluation.mean_kappa if evaluation else None,
+                evaluation.mean_kappa_interval if evaluation else None,
+            ),
             (
                 "Cell agreement between reviewers",
                 evaluation.cell_agreement_between_reviewers.value if evaluation else None,
+                evaluation.cell_agreement_between_reviewers.interval if evaluation else None,
             ),
         ]
-        if all(value is None for _, value in values):
+        if all(value is None for _, value, _ in values):
             return (Empty("Agreement needs two reviewers who answered the same objects."),)
         return (
             Table(
                 ("Measure", "Value"),
-                tuple((name, fixed(value, self.decimals)) for name, value in values),
+                tuple(
+                    (name, with_interval(value, interval, self.decimals))
+                    for name, value, interval in values
+                ),
             ),
         )
 
@@ -603,22 +769,21 @@ class Builder:
         )
 
     def slides(self, block: SlideTable) -> tuple[Part, ...]:
-        rows = slide_rows(self.inputs.queue)
+        rows = slide_table_rows(self.report, self.inputs.queue, block.sort_by)
         if not rows:
             return (Empty("No slide in this task has objects to review."),)
         names = {"objects": "Objects", "disagreements": "Disagreements", "time": "Review time"}
 
-        def cell(total: int, disagreeing: int, column: str) -> str:
+        def cell(row: SlideTableRow, column: str) -> str:
             if column == "time":
-                return "Not recorded"
-            return str(total if column == "objects" else disagreeing)
+                return duration_text(row.review_ms)
+            return str(row.objects if column == "objects" else row.disagreements)
 
         return (
             Table(
                 ("Slide", *(names.get(column, column) for column in block.columns)),
                 tuple(
-                    (label, *(cell(total, disagreeing, column) for column in block.columns))
-                    for label, total, disagreeing in rows
+                    (row.label, *(cell(row, column) for column in block.columns)) for row in rows
                 ),
             ),
         )
@@ -632,7 +797,9 @@ class Builder:
     def text(self, block: TextBlock) -> tuple[Part, ...]:
         evaluation = self.inputs.evaluation
         if block.title == "Methods" and not block.body and evaluation is not None:
-            return (Lines(methods_lines(self.inputs, evaluation, self.clock), gap=4),)
+            return (
+                Lines(methods_lines(self.inputs, evaluation, self.clock, self.decimals), gap=4),
+            )
         if not block.body:
             return (Empty("This text block is empty."),)
         return (Lines(tuple(block.body.split("\n"))),)
@@ -721,7 +888,11 @@ class Builder:
         evaluation = self.inputs.evaluation
         style = self.inputs.style
         if name == "methods":
-            lines = methods_lines(self.inputs, evaluation, self.clock) if evaluation else ()
+            lines = (
+                methods_lines(self.inputs, evaluation, self.clock, self.decimals)
+                if evaluation
+                else ()
+            )
             return Section("Appendix: methods", (Lines(lines, gap=4),))
         queue = self.inputs.queue
         if name == "decisions":
@@ -883,7 +1054,11 @@ def paper_json(paper: Paper) -> str:
 def part_texts(part: Part) -> list[str]:
     match part:
         case Tiles():
-            return [text for tile in part.tiles for text in tile]
+            return [
+                text
+                for value, label, *rest in part.tiles
+                for text in (value, *(item for item in rest if item), label)
+            ]
         case Table():
             return [*part.head, *(cell for row in part.rows for cell in row)]
         case ObjectsTable():

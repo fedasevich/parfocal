@@ -80,6 +80,7 @@
   ..part.tiles.map(found => block(width: 100%, stroke: 1 * px + rgb("#cccccc"), radius: 3 * px,
     outset: -0.5 * px, inset: (x: 9 * px, y: 7 * px), stacked(4, (
       sized(17, mono(found.at(0)), weight: "semibold"),
+      ..if found.len() > 2 and found.at(2) != none { (sized(7.5, mono(found.at(2)), fill: dim-ink),) } else { () },
       sized(7.5, found.at(1), fill: dim-ink),
     )))))
 

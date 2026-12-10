@@ -35,13 +35,14 @@ import { appendixWord, decisionCell, reviewerCells } from "./appendix.ts";
 import {
   comparisonRows,
   comparisonSlidesOf,
-  fixed,
+  durationText,
   headlineMetrics,
   headlineTiles,
   methodsLines,
   opinionRows,
   personMetrics,
   reasonRows,
+  withInterval,
 } from "./numbers.ts";
 
 export type PageBlock = EvaluationReportBlock & { id: string };
@@ -110,6 +111,7 @@ const time = (iso: string) =>
 const metricName: Record<string, string> = lazyText(() => ({
   sensitivity: t`Sensitivity`,
   precision: t`Precision`,
+  f1: "F1",
   dice: t`Dice`,
 }));
 
@@ -146,15 +148,45 @@ function PaperTable({ head, rows }: { head: string[]; rows: (string | number)[][
   );
 }
 
-function slideRows(queue: QueueRow[]) {
-  const counts = new Map<string, { objects: number; disagreements: number }>();
-  for (const row of queue) {
-    const found = counts.get(row.slide_label) ?? { objects: 0, disagreements: 0 };
-    found.objects += 1;
-    if (row.answers.some((answer) => answer.raw === "disagree")) found.disagreements += 1;
-    counts.set(row.slide_label, found);
+type SlideTableRow = {
+  label: string;
+  objects: number;
+  disagreements: number;
+  reviewMs: number | null;
+};
+
+function slideRows(report: EvaluationReport, queue: QueueRow[], sortBy = "disagreements") {
+  const fromReport = report.slide_rows ?? [];
+  let rows: SlideTableRow[];
+  if (fromReport.length > 0) {
+    rows = fromReport
+      .filter((row) => row.objects > 0 || row.review_ms != null)
+      .map((row) => ({
+        label: row.label,
+        objects: row.objects,
+        disagreements: row.disagreements,
+        reviewMs: row.review_ms ?? null,
+      }));
+  } else {
+    const counts = new Map<string, { objects: number; disagreements: number }>();
+    for (const row of queue) {
+      const found = counts.get(row.slide_label) ?? { objects: 0, disagreements: 0 };
+      found.objects += 1;
+      if (row.answers.some((answer) => answer.raw === "disagree")) found.disagreements += 1;
+      counts.set(row.slide_label, found);
+    }
+    rows = [...counts.entries()].map(([label, found]) => ({
+      label,
+      objects: found.objects,
+      disagreements: found.disagreements,
+      reviewMs: null,
+    }));
   }
-  return [...counts.entries()];
+  if (sortBy === "objects") return [...rows].sort((a, b) => b.objects - a.objects);
+  if (sortBy === "time")
+    return [...rows].sort((a, b) => (b.reviewMs ?? -1) - (a.reviewMs ?? -1));
+  if (fromReport.length > 0) return [...rows].sort((a, b) => b.disagreements - a.disagreements);
+  return rows;
 }
 
 function BlockBody({
@@ -191,7 +223,15 @@ function BlockBody({
             <Trans>This task reviews drawn outlines, so no AI result is scored.</Trans>
           </Empty>
         );
-      return <MetricTiles tiles={evaluation ? headlineTiles(evaluation, metrics, decimals) : []} />;
+      return (
+        <MetricTiles
+          tiles={
+            evaluation
+              ? headlineTiles(evaluation, metrics, decimals, block.confidence_intervals ?? true)
+              : []
+          }
+        />
+      );
     }
     case "region-metrics": {
       if (drawn)
@@ -208,10 +248,15 @@ function BlockBody({
             <Trans>This task has no regions to measure.</Trans>
           </Empty>
         );
-      const value = (row: (typeof regions)[number], column: string) =>
-        column === "dice"
-          ? fixed(evaluation?.dice[row.class_name]?.value, decimals)
-          : fixed(row[column as "sensitivity" | "precision"].value, decimals);
+      const value = (row: (typeof regions)[number], column: string) => {
+        if (column === "dice") {
+          const rate = evaluation?.dice[row.class_name];
+          return withInterval(rate?.value, rate?.interval, decimals);
+        }
+        if (column === "f1") return withInterval(row.f1, row.f1_interval, decimals);
+        const found = row[column as "sensitivity" | "precision"];
+        return withInterval(found.value, found.interval, decimals);
+      };
       return (
         <PaperTable
           head={[t`Class`, ...columns.map((column) => metricName[column] ?? column)]}
@@ -242,10 +287,18 @@ function BlockBody({
         />
       );
     case "reviewer-agreement": {
-      const values: [string, number | null | undefined][] = [
-        [t`Fleiss kappa`, evaluation?.fleiss_kappa],
-        [t`Cohen kappa`, evaluation?.mean_kappa],
-        [t`Cell agreement between reviewers`, evaluation?.cell_agreement_between_reviewers.value],
+      const values: [
+        string,
+        number | null | undefined,
+        { low: number; high: number } | null | undefined,
+      ][] = [
+        [t`Fleiss kappa`, evaluation?.fleiss_kappa, evaluation?.fleiss_kappa_interval],
+        [t`Cohen kappa`, evaluation?.mean_kappa, evaluation?.mean_kappa_interval],
+        [
+          t`Cell agreement between reviewers`,
+          evaluation?.cell_agreement_between_reviewers.value,
+          evaluation?.cell_agreement_between_reviewers.interval,
+        ],
       ];
       if (values.every(([, value]) => value == null))
         return (
@@ -256,7 +309,10 @@ function BlockBody({
       return (
         <PaperTable
           head={[t`Measure`, t`Value`]}
-          rows={values.map(([name, value]) => [name, fixed(value, decimals)])}
+          rows={values.map(([name, value, interval]) => [
+            name,
+            withInterval(value, interval, decimals),
+          ])}
         />
       );
     }
@@ -315,7 +371,7 @@ function BlockBody({
       );
     }
     case "slide-table": {
-      const rows = slideRows(queue);
+      const rows = slideRows(report, queue, block.sort_by ?? "disagreements");
       if (!rows.length)
         return (
           <Empty>
@@ -331,10 +387,12 @@ function BlockBody({
       return (
         <PaperTable
           head={[t`Slide`, ...columns.map((column) => names[column] ?? column)]}
-          rows={rows.map(([label, counts]) => [
-            label,
+          rows={rows.map((row) => [
+            row.label,
             ...columns.map((column) =>
-              column === "time" ? t`Not recorded` : counts[column as "objects" | "disagreements"],
+              column === "time"
+                ? (durationText(row.reviewMs) ?? t`Not recorded`)
+                : row[column as "objects" | "disagreements"],
             ),
           ])}
         />
@@ -371,7 +429,7 @@ function BlockBody({
       if (block.title === "Methods" && !block.body && evaluation) {
         return (
           <div className="grid gap-1" data-methods="">
-            {methodsLines(evaluation, countsAsChanges, nameOf).map((line) => (
+            {methodsLines(evaluation, countsAsChanges, nameOf, decimals).map((line) => (
               <p key={line} className="m-0">
                 {line}
               </p>
@@ -530,6 +588,7 @@ function Appendix({
   report,
   queue,
   evaluation,
+  format,
   nameOf,
   countsAsChanges = [],
   style = agreeWithTheAi,
@@ -541,11 +600,13 @@ function Appendix({
       <ReportBlock title={t`Appendix: methods`}>
         {evaluation ? (
           <div className="grid gap-1">
-            {methodsLines(evaluation, countsAsChanges, nameOf).map((line) => (
-              <p key={line} className="m-0">
-                {line}
-              </p>
-            ))}
+            {methodsLines(evaluation, countsAsChanges, nameOf, format.decimals).map(
+              (line) => (
+                <p key={line} className="m-0">
+                  {line}
+                </p>
+              ),
+            )}
           </div>
         ) : null}
       </ReportBlock>

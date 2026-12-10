@@ -6,7 +6,23 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from itertools import combinations
 
-from parfocal_common.agreement import Rating, Weights, alpha, weighted_cohen
+from parfocal_common.agreement import (
+    BOOTSTRAP_RESAMPLES,
+    BOOTSTRAP_SEED,
+    Interval,
+    Rating,
+    Weights,
+    alpha,
+    bootstrap,
+    bootstrap_alpha,
+    bootstrap_cohen,
+    bootstrap_weighted_cohen,
+    cohen_from_counts,
+    weighted_cohen,
+    weighted_cohen_from_counts,
+    weighted_pair_counts,
+    wilson,
+)
 from parfocal_common.agreement import cohen as cohen
 
 AGREE = "agree"
@@ -66,6 +82,12 @@ class Ratio:
     value: float | None
     numerator: int
     denominator: int
+    interval: Interval | None = None
+
+
+def f1_score(true_positives: int, false_positives: int, false_negatives: int) -> float | None:
+    denominator = 2 * true_positives + false_positives + false_negatives
+    return 2 * true_positives / denominator if denominator else None
 
 
 @dataclass
@@ -84,6 +106,10 @@ class Counts:
     def sensitivity(self) -> Ratio:
         return ratio(self.true_positives, self.true_positives + self.false_negatives)
 
+    @property
+    def f1(self) -> float | None:
+        return f1_score(self.true_positives, self.false_positives, self.false_negatives)
+
 
 @dataclass(frozen=True)
 class Kappa:
@@ -91,6 +117,7 @@ class Kappa:
     second: str
     value: float | None
     objects: int
+    interval: Interval | None = None
 
 
 @dataclass(frozen=True)
@@ -111,7 +138,19 @@ class OpinionSummary:
 
 
 def ratio(numerator: int, denominator: int) -> Ratio:
-    return Ratio(numerator / denominator if denominator else None, numerator, denominator)
+    if not denominator:
+        return Ratio(None, numerator, denominator)
+    return Ratio(numerator / denominator, numerator, denominator, wilson(numerator, denominator))
+
+
+def ordered_slides(
+    objects: Sequence[AiObject],
+    added: Sequence[Added] = (),
+    slides: Iterable[str] | None = None,
+) -> list[str]:
+    if slides is not None:
+        return sorted(set(slides))
+    return sorted({item.slide for item in objects} | {item.slide for item in added})
 
 
 def consensus(item: AiObject) -> Consensus:
@@ -179,25 +218,90 @@ def overall(table: Mapping[tuple[str, str], Counts], kind: str) -> Counts:
     return total
 
 
+def f1_from_counts(drawn: Sequence[Counts]) -> float | None:
+    return f1_score(
+        sum(item.true_positives for item in drawn),
+        sum(item.false_positives for item in drawn),
+        sum(item.false_negatives for item in drawn),
+    )
+
+
+def f1_intervals(
+    objects: Iterable[AiObject],
+    added: Iterable[Added],
+    slides: Iterable[str] | None = None,
+    resamples: int = BOOTSTRAP_RESAMPLES,
+    seed: int = BOOTSTRAP_SEED,
+) -> tuple[dict[tuple[str, str], Interval | None], dict[str, Interval | None]]:
+    items = list(objects)
+    extras = list(added)
+    slide_ids = ordered_slides(items, extras, slides)
+    objects_by_slide: dict[str, list[AiObject]] = {slide: [] for slide in slide_ids}
+    added_by_slide: dict[str, list[Added]] = {slide: [] for slide in slide_ids}
+    for item in items:
+        objects_by_slide.setdefault(item.slide, []).append(item)
+    for extra in extras:
+        added_by_slide.setdefault(extra.slide, []).append(extra)
+    slide_tables = {
+        slide: confusion(objects_by_slide.get(slide, ()), added_by_slide.get(slide, ()))
+        for slide in slide_ids
+    }
+    keys = sorted({key for table in slide_tables.values() for key in table})
+    by_class = {
+        key: bootstrap(
+            [slide_tables[slide].get(key, Counts()) for slide in slide_ids],
+            f1_from_counts,
+            resamples=resamples,
+            seed=seed,
+        )
+        for key in keys
+    }
+    by_kind = {
+        kind: bootstrap(
+            [overall(slide_tables[slide], kind) for slide in slide_ids],
+            f1_from_counts,
+            resamples=resamples,
+            seed=seed,
+        )
+        for kind in ("region", "cell")
+    }
+    return by_class, by_kind
+
+
 def dice(areas: Areas) -> float | None:
     both = areas.ai + areas.consensus
     return 2 * areas.overlap / both if both else None
 
 
-def mean_dice(areas: Iterable[Areas]) -> dict[str, Ratio]:
-    by_class: dict[str, list[float]] = {}
+def mean_dice(
+    areas: Iterable[Areas],
+    resamples: int = BOOTSTRAP_RESAMPLES,
+    seed: int = BOOTSTRAP_SEED,
+) -> dict[str, Ratio]:
+    by_class: dict[str, list[tuple[str, float]]] = {}
     for item in areas:
         value = dice(item)
         if value is not None:
-            by_class.setdefault(item.class_name, []).append(value)
-    return {
-        name: Ratio(statistics.fmean(values), len(values), len(values))
-        for name, values in by_class.items()
-    }
+            by_class.setdefault(item.class_name, []).append((item.slide, value))
+    out: dict[str, Ratio] = {}
+    for name, pairs in by_class.items():
+        values = [value for _, value in sorted(pairs, key=lambda pair: pair[0])]
+        interval = bootstrap(values, statistics.fmean, resamples=resamples, seed=seed)
+        out[name] = Ratio(statistics.fmean(values), len(values), len(values), interval)
+    return out
 
 
-def pairwise_kappa(objects: Iterable[AiObject]) -> list[Kappa]:
+def pairwise_kappa(
+    objects: Iterable[AiObject],
+    slides: Iterable[str] | None = None,
+    resamples: int = BOOTSTRAP_RESAMPLES,
+    seed: int = BOOTSTRAP_SEED,
+) -> list[Kappa]:
     items = list(objects)
+    slide_ids = ordered_slides(items, slides=slides)
+    by_slide: dict[str, list[AiObject]] = {slide: [] for slide in slide_ids}
+    for item in items:
+        by_slide.setdefault(item.slide, []).append(item)
     reviewers = sorted({person for item in items for person in item.decisions})
     pairs: list[Kappa] = []
     for first, second in combinations(reviewers, 2):
@@ -206,36 +310,206 @@ def pairwise_kappa(objects: Iterable[AiObject]) -> list[Kappa]:
             [item.decisions[first].value for item in shared],
             [item.decisions[second].value for item in shared],
         )
-        pairs.append(Kappa(first, second, value, len(shared)))
+        slide_pairs = [
+            (
+                [item.decisions[first].value for item in slide_shared],
+                [item.decisions[second].value for item in slide_shared],
+            )
+            for slide in slide_ids
+            for slide_shared in [
+                [
+                    item
+                    for item in by_slide.get(slide, ())
+                    if first in item.decisions and second in item.decisions
+                ]
+            ]
+        ]
+        interval = bootstrap_cohen(slide_pairs, resamples=resamples, seed=seed)
+        pairs.append(Kappa(first, second, value, len(shared), interval))
     return pairs
+
+
+def mean_kappa_interval(
+    objects: Iterable[AiObject],
+    slides: Iterable[str] | None = None,
+    resamples: int = BOOTSTRAP_RESAMPLES,
+    seed: int = BOOTSTRAP_SEED,
+) -> Interval | None:
+    items = list(objects)
+    slide_ids = ordered_slides(items, slides=slides)
+    reviewers = sorted({person for item in items for person in item.decisions})
+    reviewer_pairs = list(combinations(reviewers, 2))
+    if not reviewer_pairs:
+        return None
+    by_slide: dict[str, list[AiObject]] = {slide: [] for slide in slide_ids}
+    for item in items:
+        by_slide.setdefault(item.slide, []).append(item)
+    per_slide = [
+        [
+            Counter(
+                (item.decisions[first].value, item.decisions[second].value)
+                for item in by_slide.get(slide, ())
+                if first in item.decisions and second in item.decisions
+            )
+            for first, second in reviewer_pairs
+        ]
+        for slide in slide_ids
+    ]
+
+    def sample_mean(drawn: Sequence[list[Counter[tuple[str, str]]]]) -> float | None:
+        values: list[float] = []
+        for index in range(len(reviewer_pairs)):
+            combined: Counter[tuple[str, str]] = Counter()
+            for row in drawn:
+                combined.update(row[index])
+            found = cohen_from_counts(combined)
+            if found is not None:
+                values.append(found)
+        return statistics.fmean(values) if values else None
+
+    return bootstrap(per_slide, sample_mean, resamples=resamples, seed=seed)
 
 
 def pairwise_weighted_kappa(
     objects: Iterable[AiObject],
     scale: Sequence[str] = CERTAINTY_SCALE,
     weights: Weights = "quadratic",
+    slides: Iterable[str] | None = None,
+    resamples: int = BOOTSTRAP_RESAMPLES,
+    seed: int = BOOTSTRAP_SEED,
 ) -> list[Kappa]:
     items = list(objects)
+    slide_ids = ordered_slides(items, slides=slides)
     answered = [
-        {person: given.answer for person, given in item.decisions.items() if given.answer in scale}
+        (
+            item.slide,
+            {
+                person: given.answer
+                for person, given in item.decisions.items()
+                if given.answer is not None and given.answer in scale
+            },
+        )
         for item in items
     ]
-    reviewers = sorted({person for answers in answered for person in answers})
+    by_slide: dict[str, list[dict[str, str]]] = {slide: [] for slide in slide_ids}
+    for slide, answers in answered:
+        by_slide.setdefault(slide, []).append(answers)
+    reviewers = sorted({person for _, answers in answered for person in answers})
     pairs: list[Kappa] = []
     for first, second in combinations(reviewers, 2):
-        shared = [answers for answers in answered if first in answers and second in answers]
+        shared = [answers for _, answers in answered if first in answers and second in answers]
         value = weighted_cohen(
             [answers[first] for answers in shared],
             [answers[second] for answers in shared],
             scale,
             weights,
         )
-        pairs.append(Kappa(first, second, value, len(shared)))
+        slide_pairs = [
+            (
+                [answers[first] for answers in slide_shared],
+                [answers[second] for answers in slide_shared],
+            )
+            for slide in slide_ids
+            for slide_shared in [
+                [
+                    answers
+                    for answers in by_slide.get(slide, ())
+                    if first in answers and second in answers
+                ]
+            ]
+        ]
+        interval = bootstrap_weighted_cohen(
+            slide_pairs, scale, weights, resamples=resamples, seed=seed
+        )
+        pairs.append(Kappa(first, second, value, len(shared), interval))
     return pairs
+
+
+def mean_weighted_kappa_interval(
+    objects: Iterable[AiObject],
+    scale: Sequence[str] = CERTAINTY_SCALE,
+    weights: Weights = "quadratic",
+    slides: Iterable[str] | None = None,
+    resamples: int = BOOTSTRAP_RESAMPLES,
+    seed: int = BOOTSTRAP_SEED,
+) -> Interval | None:
+    items = list(objects)
+    slide_ids = ordered_slides(items, slides=slides)
+    answered = [
+        (
+            item.slide,
+            {
+                person: given.answer
+                for person, given in item.decisions.items()
+                if given.answer is not None and given.answer in scale
+            },
+        )
+        for item in items
+    ]
+    reviewers = sorted({person for _, answers in answered for person in answers})
+    reviewer_pairs = list(combinations(reviewers, 2))
+    if not reviewer_pairs:
+        return None
+    by_slide: dict[str, list[dict[str, str]]] = {slide: [] for slide in slide_ids}
+    for slide, answers in answered:
+        by_slide.setdefault(slide, []).append(answers)
+    per_slide = [
+        [
+            weighted_pair_counts(
+                [
+                    answers[first]
+                    for answers in by_slide.get(slide, ())
+                    if first in answers and second in answers
+                ],
+                [
+                    answers[second]
+                    for answers in by_slide.get(slide, ())
+                    if first in answers and second in answers
+                ],
+                scale,
+            )
+            for first, second in reviewer_pairs
+        ]
+        for slide in slide_ids
+    ]
+
+    def sample_mean(drawn: Sequence[list[Counter[tuple[int, int]]]]) -> float | None:
+        values: list[float] = []
+        for index in range(len(reviewer_pairs)):
+            combined: Counter[tuple[int, int]] = Counter()
+            for row in drawn:
+                combined.update(row[index])
+            found = weighted_cohen_from_counts(combined, weights)
+            if found is not None:
+                values.append(found)
+        return statistics.fmean(values) if values else None
+
+    return bootstrap(per_slide, sample_mean, resamples=resamples, seed=seed)
 
 
 def decision_alpha(objects: Iterable[AiObject]) -> float | None:
     return alpha([[given.value for given in item.decisions.values()] for item in objects])
+
+
+def decision_alpha_interval(
+    objects: Iterable[AiObject],
+    slides: Iterable[str] | None = None,
+    resamples: int = BOOTSTRAP_RESAMPLES,
+    seed: int = BOOTSTRAP_SEED,
+) -> Interval | None:
+    items = list(objects)
+    slide_ids = ordered_slides(items, slides=slides)
+    by_slide: dict[str, list[Sequence[Rating]]] = {slide: [] for slide in slide_ids}
+    for item in items:
+        by_slide.setdefault(item.slide, []).append(
+            [given.value for given in item.decisions.values()]
+        )
+    return bootstrap_alpha(
+        [by_slide.get(slide, []) for slide in slide_ids],
+        "nominal",
+        resamples=resamples,
+        seed=seed,
+    )
 
 
 def answer_alpha(
@@ -247,6 +521,33 @@ def answer_alpha(
         for item in objects
     ]
     return alpha(units, "ordinal")
+
+
+def answer_alpha_interval(
+    objects: Iterable[AiObject],
+    scale: Sequence[str] = CERTAINTY_SCALE,
+    slides: Iterable[str] | None = None,
+    resamples: int = BOOTSTRAP_RESAMPLES,
+    seed: int = BOOTSTRAP_SEED,
+) -> Interval | None:
+    items = list(objects)
+    slide_ids = ordered_slides(items, slides=slides)
+    position = {answer: float(index) for index, answer in enumerate(scale)}
+    by_slide: dict[str, list[Sequence[Rating]]] = {slide: [] for slide in slide_ids}
+    for item in items:
+        by_slide.setdefault(item.slide, []).append(
+            [
+                position[given.answer]
+                for given in item.decisions.values()
+                if given.answer in position
+            ]
+        )
+    return bootstrap_alpha(
+        [by_slide.get(slide, []) for slide in slide_ids],
+        "ordinal",
+        resamples=resamples,
+        seed=seed,
+    )
 
 
 def fleiss(ratings: Sequence[Mapping[str, int]]) -> float | None:
@@ -264,6 +565,88 @@ def fleiss(ratings: Sequence[Mapping[str, int]]) -> float | None:
     observed = statistics.fmean(agreement)
     expected = sum(share * share for share in shares)
     return (observed - expected) / (1 - expected) if expected < 1 else None
+
+
+def fleiss_interval(
+    slide_ratings: Sequence[Sequence[Mapping[str, int]]],
+    resamples: int = BOOTSTRAP_RESAMPLES,
+    seed: int = BOOTSTRAP_SEED,
+) -> Interval | None:
+    rows = [row for slide in slide_ratings for row in slide]
+    if not rows:
+        return None
+    raters = sum(rows[0].values())
+    if raters < 2 or any(sum(row.values()) != raters for row in rows):
+        return None
+    categories = sorted({c for row in rows for c in row})
+    summaries = [
+        (
+            len(slide),
+            sum(
+                (sum(n * n for n in row.values()) - raters) / (raters * (raters - 1))
+                for row in slide
+            ),
+            tuple(sum(row.get(c, 0) for row in slide) for c in categories),
+        )
+        for slide in slide_ratings
+    ]
+
+    def sample_fleiss(drawn: Sequence[tuple[int, float, tuple[int, ...]]]) -> float | None:
+        subjects = sum(item[0] for item in drawn)
+        if subjects == 0:
+            return None
+        observed = sum(item[1] for item in drawn) / subjects
+        expected = sum(
+            (sum(item[2][index] for item in drawn) / (subjects * raters)) ** 2
+            for index in range(len(categories))
+        )
+        return (observed - expected) / (1 - expected) if expected < 1 else None
+
+    return bootstrap(summaries, sample_fleiss, resamples=resamples, seed=seed)
+
+
+def full_rater_rows(objects: Iterable[AiObject]) -> tuple[list[str], list[AiObject]]:
+    items = list(objects)
+    reviewers = {person for item in items for person in item.decisions}
+    if len(reviewers) < 3:
+        return [], []
+    return sorted(reviewers), [item for item in items if set(item.decisions) == reviewers]
+
+
+def rater_counts(items: Iterable[AiObject]) -> list[dict[str, int]]:
+    return [
+        {
+            category: sum(given.value == category for given in item.decisions.values())
+            for category in CATEGORIES
+        }
+        for item in items
+    ]
+
+
+def decision_fleiss(objects: Iterable[AiObject]) -> float | None:
+    _, full = full_rater_rows(objects)
+    return fleiss(rater_counts(full)) if full else None
+
+
+def decision_fleiss_interval(
+    objects: Iterable[AiObject],
+    slides: Iterable[str] | None = None,
+    resamples: int = BOOTSTRAP_RESAMPLES,
+    seed: int = BOOTSTRAP_SEED,
+) -> Interval | None:
+    items = list(objects)
+    _, full = full_rater_rows(items)
+    if not full:
+        return None
+    slide_ids = ordered_slides(items, slides=slides)
+    by_slide: dict[str, list[AiObject]] = {slide: [] for slide in slide_ids}
+    for item in full:
+        by_slide.setdefault(item.slide, []).append(item)
+    return fleiss_interval(
+        [rater_counts(by_slide.get(slide, ())) for slide in slide_ids],
+        resamples=resamples,
+        seed=seed,
+    )
 
 
 def cell_agreement(objects: Iterable[AiObject]) -> tuple[Ratio, Ratio]:
@@ -337,3 +720,23 @@ def opinion_alpha(kind: str, slides: Iterable[Sequence[object]]) -> float | None
         for answers in slides
     ]
     return alpha(units, "ordinal" if kind == "scale" else "nominal")
+
+
+def opinion_alpha_interval(
+    kind: str,
+    slides: Iterable[Sequence[object]],
+    resamples: int = BOOTSTRAP_RESAMPLES,
+    seed: int = BOOTSTRAP_SEED,
+) -> Interval | None:
+    if kind not in ("scale", "yesno", "choice"):
+        return None
+    per_slide = [
+        [[rating for answer in answers if (rating := opinion_rating(kind, answer)) is not None]]
+        for answers in slides
+    ]
+    return bootstrap_alpha(
+        per_slide,
+        "ordinal" if kind == "scale" else "nominal",
+        resamples=resamples,
+        seed=seed,
+    )
