@@ -21,6 +21,7 @@ FILLS["{slides}"] = "12 slides"
 SAMPLE_NUMBERS = {
     "sensitivity": 0.86,
     "precision": 0.81,
+    "f1": 0.83,
     "dice": 0.77,
     "kappa": 0.72,
     "cell-agreement": 0.83,
@@ -28,6 +29,7 @@ SAMPLE_NUMBERS = {
 METRIC_LABELS = {
     "sensitivity": "Sensitivity",
     "precision": "Precision",
+    "f1": "F1",
     "dice": "Dice",
     "kappa": "Cohen's κ",
     "cell-agreement": "Cells agreed",

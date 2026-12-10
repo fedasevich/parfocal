@@ -4,6 +4,7 @@ from typing import Any
 
 import pytest
 
+from parfocal_common.agreement import Interval, wilson
 from parfocal_common.evaluation import (
     Added,
     AiObject,
@@ -15,8 +16,12 @@ from parfocal_common.evaluation import (
     cell_agreement,
     confusion,
     consensus,
+    decision_fleiss,
+    decision_fleiss_interval,
+    f1_intervals,
     fleiss,
     mean_dice,
+    mean_kappa_interval,
     overall,
     pairwise_kappa,
     reasons,
@@ -72,7 +77,8 @@ def test_precision_and_sensitivity_match_the_hand_counts(kind: str, class_name: 
 def test_the_overall_cell_counts_add_up_the_classes() -> None:
     total = overall(confusion(objects(), added()), "cell")
     assert (total.true_positives, total.false_positives, total.false_negatives) == (3, 2, 1)
-    assert total.precision == Ratio(0.6, 3, 5)
+    assert total.precision == Ratio(0.6, 3, 5, wilson(3, 5))
+    assert total.f1 == pytest.approx(2 * 3 / (2 * 3 + 2 + 1))
 
 
 def test_the_consensus_follows_unanimity_then_the_decision() -> None:
@@ -214,3 +220,20 @@ def test_empty_denominators_are_not_available() -> None:
     empty = confusion([], [])
     assert empty == {}
     assert overall(empty, "region").precision == Ratio(None, 0, 0)
+    assert overall(empty, "region").f1 is None
+
+
+def test_single_slide_bootstrap_intervals_are_none() -> None:
+    single = [
+        AiObject("s1", "region", 1, "tumor", {"a": ReviewDecision("agree"), "b": ReviewDecision("agree")}),
+        AiObject("s1", "region", 2, "tumor", {"a": ReviewDecision("disagree"), "b": ReviewDecision("agree")}),
+    ]
+    (pair,) = pairwise_kappa(single)
+    assert pair.interval is None
+    assert mean_kappa_interval(single) is None
+    by_class, by_kind = f1_intervals(single, [])
+    assert by_class[("region", "tumor")] is None
+    assert by_kind["region"] is None
+    assert decision_fleiss(single) is None
+    assert decision_fleiss_interval(single) is None
+    assert isinstance(overall(confusion(single, []), "region").precision.interval, Interval)

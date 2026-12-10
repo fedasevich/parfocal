@@ -22,7 +22,9 @@ export const reportBlockSchema = z.object({
   show_title: z.boolean().default(true),
   page_break: z.boolean().default(false),
   metrics: z.array(z.string()).optional(),
+  confidence_intervals: z.boolean().optional(),
   columns: z.array(z.string()).optional(),
+  sort_by: z.string().optional(),
   rows: z.number().int().nullable().optional(),
   top: z.number().int().nullable().optional(),
   body: z.string().optional(),
@@ -45,6 +47,9 @@ export const reportFormatSchema = z.object({
   label_language: z.enum(["en", "cs", "de"]).default("en"),
   decimals: z.number().int().min(0).max(4).default(2),
   appendices: z.array(z.enum(["objects", "decisions", "methods"])).default(["objects"]),
+  downloads: z
+    .array(z.enum(["pdf", "docx", "html", "decisions", "objects", "geojson", "json"]))
+    .default(["pdf", "docx", "decisions", "objects", "geojson"]),
 });
 
 export type EvaluationReportFormat = z.infer<typeof reportFormatSchema>;

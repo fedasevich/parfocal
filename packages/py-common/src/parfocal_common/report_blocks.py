@@ -31,8 +31,8 @@ class BlockKind(StrEnum):
     AI_CHANGES = "ai-changes"
 
 
-type Metric = Literal["sensitivity", "precision", "dice", "kappa", "cell-agreement"]
-type RegionColumn = Literal["sensitivity", "precision", "dice"]
+type Metric = Literal["sensitivity", "precision", "f1", "dice", "kappa", "cell-agreement"]
+type RegionColumn = Literal["sensitivity", "precision", "f1", "dice"]
 type AgreementPart = Literal["regions", "cells", "form"]
 type SlideColumn = Literal["objects", "disagreements", "time"]
 type ChangeGroup = Literal["class", "slide"]
@@ -70,7 +70,7 @@ class Block(BaseModel):
 
 class HeadlineNumbers(Block):
     kind: Literal["headline-numbers"]
-    metrics: Annotated[list[Metric], Field(min_length=1, max_length=5)]
+    metrics: Annotated[list[Metric], Field(min_length=1, max_length=6)]
     confidence_intervals: StrictBool = True
 
     @model_validator(mode="after")
@@ -81,7 +81,7 @@ class HeadlineNumbers(Block):
 
 class RegionMetrics(Block):
     kind: Literal["region-metrics"]
-    columns: Annotated[list[RegionColumn], Field(min_length=1, max_length=3)]
+    columns: Annotated[list[RegionColumn], Field(min_length=1, max_length=4)]
     sort_by: RegionColumn = "dice"
     rows: Rows | None = None
 
@@ -167,7 +167,7 @@ class TextBlock(Block):
 class Comparison(Block):
     kind: Literal["comparison"]
     task_id: uuid.UUID | None = None
-    metrics: Annotated[list[Metric], Field(min_length=1, max_length=5)]
+    metrics: Annotated[list[Metric], Field(min_length=1, max_length=6)]
 
     @model_validator(mode="after")
     def unique(self) -> Comparison:

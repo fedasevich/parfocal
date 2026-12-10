@@ -1,13 +1,39 @@
-import type { CountsAsChange, Evaluation } from "@parfocal/api-client";
+import type { CountsAsChange, Evaluation, IntervalOut } from "@parfocal/api-client";
 import { countsAsRule } from "@parfocal/ui/lib/counts-as-rule";
+import { createFormat } from "@parfocal/ui/lib/format";
 import { toReviewStyle } from "../review/decision-mapping.ts";
+
+const englishFormat = createFormat();
 
 export const fixed = (value: number | null | undefined, decimals = 2) =>
   value == null ? "n/a" : value.toFixed(decimals);
 
+export const intervalRange = (interval: IntervalOut | null | undefined, decimals = 2) =>
+  interval == null ? null : `${fixed(interval.low, decimals)} to ${fixed(interval.high, decimals)}`;
+
+export const percentRange = (interval: IntervalOut | null | undefined) =>
+  interval == null
+    ? null
+    : `${Math.round(interval.low * 100)}% to ${Math.round(interval.high * 100)}%`;
+
+export function withInterval(
+  value: number | null | undefined,
+  interval: IntervalOut | null | undefined,
+  decimals = 2,
+) {
+  if (value == null) return "n/a";
+  const shown = fixed(value, decimals);
+  const span = intervalRange(interval, decimals);
+  return span == null ? shown : `${shown} (${span})`;
+}
+
+export const durationText = (milliseconds: number | null | undefined) =>
+  milliseconds == null ? null : englishFormat.duration(milliseconds);
+
 export const headlineMetrics = [
   "sensitivity",
   "precision",
+  "f1",
   "dice",
   "kappa",
   "cell-agreement",
@@ -18,27 +44,62 @@ export const personMetrics = ["kappa"] as const;
 type HeadlineNumbers = Pick<
   Evaluation,
   "overall" | "dice" | "cell_agreement_with_ai" | "mean_kappa"
->;
+> & {
+  mean_kappa_interval?: IntervalOut | null | undefined;
+};
 
 export function headlineTiles(
   evaluation: HeadlineNumbers,
   metrics: readonly string[] = headlineMetrics,
   decimals = 2,
+  confidenceIntervals = true,
 ) {
   const region = evaluation.overall.find((row) => row.kind === "region") ?? evaluation.overall[0];
   const dice = Object.values(evaluation.dice)[0];
   const cells = evaluation.cell_agreement_with_ai.value;
-  const tiles: Record<string, { value: string; label: string }> = {
+  const shown = (text: string | null) => (confidenceIntervals ? text : null);
+  const tiles: Record<string, { value: string; label: string; interval: string | null }> = {
     sensitivity: {
       value: fixed(region?.sensitivity.value, decimals),
       label: "Sensitivity, regions",
+      interval: shown(
+        region?.sensitivity.value == null
+          ? null
+          : intervalRange(region.sensitivity.interval, decimals),
+      ),
     },
-    precision: { value: fixed(region?.precision.value, decimals), label: "Precision, regions" },
-    dice: { value: fixed(dice?.value, decimals), label: "Dice, regions" },
-    kappa: { value: fixed(evaluation.mean_kappa, decimals), label: "Cohen's κ, reviewers" },
+    precision: {
+      value: fixed(region?.precision.value, decimals),
+      label: "Precision, regions",
+      interval: shown(
+        region?.precision.value == null ? null : intervalRange(region.precision.interval, decimals),
+      ),
+    },
+    f1: {
+      value: fixed(region?.f1, decimals),
+      label: "F1, regions",
+      interval: shown(region?.f1 == null ? null : intervalRange(region.f1_interval, decimals)),
+    },
+    dice: {
+      value: fixed(dice?.value, decimals),
+      label: "Dice, regions",
+      interval: shown(dice?.value == null ? null : intervalRange(dice.interval, decimals)),
+    },
+    kappa: {
+      value: fixed(evaluation.mean_kappa, decimals),
+      label: "Cohen's κ, reviewers",
+      interval: shown(
+        evaluation.mean_kappa == null
+          ? null
+          : intervalRange(evaluation.mean_kappa_interval, decimals),
+      ),
+    },
     "cell-agreement": {
       value: cells == null ? "n/a" : `${Math.round(cells * 100)}%`,
       label: "Cells agreed",
+      interval: shown(
+        cells == null ? null : percentRange(evaluation.cell_agreement_with_ai.interval),
+      ),
     },
   };
   return metrics.flatMap((metric) => (tiles[metric] ? [tiles[metric]] : []));
@@ -107,11 +168,13 @@ export function methodsLines(
   evaluation: Evaluation,
   changes: CountsAsChange[],
   nameOf: (userId: string) => string,
+  decimals = 2,
 ): string[] {
   const { decisions } = evaluation;
+  const drawn = evaluation.ai_result === false;
   const style = toReviewStyle({ style: decisions.style, counts_as: decisions.counts_as });
   const lines = [
-    `Reviewers answered in the ${styleNameFor(style.kind, evaluation.ai_result === false)} style. ${countsAsRule(style.kind, style, evaluation.ai_result === false ? "drawn" : "ai")}`,
+    `Reviewers answered in the ${styleNameFor(style.kind, drawn)} style. ${countsAsRule(style.kind, style, drawn ? "drawn" : "ai")}`,
   ];
   const counted = Object.entries(decisions.counted)
     .map(([value, count]) => `${count} ${countWord[value] ?? value}`)
@@ -125,6 +188,22 @@ export function methodsLines(
       `${who} changed Counts as on ${longDay(change.changed_at)}. Every stored decision was counted again from the raw answers (${change.recounted} recounted).`,
     );
   }
+  if (!drawn) {
+    const overall = evaluation.overall ?? [];
+    const region = overall.find((row) => row.kind === "region");
+    const cell = overall.find((row) => row.kind === "cell");
+    const parts: string[] = [];
+    if (region?.f1 != null)
+      parts.push(`${withInterval(region.f1, region.f1_interval, decimals)} for regions`);
+    if (cell?.f1 != null)
+      parts.push(`${withInterval(cell.f1, cell.f1_interval, decimals)} for cells`);
+    if (parts.length) lines.push(`Overall F1 is ${parts.join(" and ")}.`);
+  }
+  const resamples = evaluation.bootstrap_resamples ?? 2000;
+  const seed = evaluation.bootstrap_seed ?? 42;
+  lines.push(
+    `Proportions carry 95% Wilson intervals. Kappa, F1 and Dice carry 95% percentile bootstrap intervals over slides (${resamples} resamples, seed ${seed}).`,
+  );
   return lines;
 }
 
@@ -158,6 +237,7 @@ export function comparisonRows(left: Evaluation, right: Evaluation, decimals = 2
   const numeric: [string, number | null | undefined, number | null | undefined][] = [
     ["Sensitivity, regions", region(left)?.sensitivity.value, region(right)?.sensitivity.value],
     ["Precision, regions", region(left)?.precision.value, region(right)?.precision.value],
+    ["F1, regions", region(left)?.f1, region(right)?.f1],
     ["Dice, regions", dice(left), dice(right)],
     ["Cohen's κ, reviewers", left.mean_kappa, right.mean_kappa],
   ];

@@ -4,14 +4,22 @@ import { zipStore } from "./zip.ts";
 
 const kindOfFormat: Record<string, ExportKind> = {
   pdf: ExportKind.reportpdf,
+  docx: ExportKind.reportdocx,
+  html: ExportKind.reporthtml,
   decisions: ExportKind.decisionscsv,
   objects: ExportKind.objectscsv,
   geojson: ExportKind.annotationsgeojson,
   json: ExportKind.annotationsjson,
 };
 
+const zonedKinds: ReadonlySet<ExportKind> = new Set([
+  ExportKind.reportpdf,
+  ExportKind.reportdocx,
+  ExportKind.reporthtml,
+]);
+
 export const exportUrl = (taskId: string, kind: ExportKind, zone: string = readerZone()) =>
-  getExportTaskEvaluationUrl(taskId, kind, kind === ExportKind.reportpdf ? { zone } : undefined);
+  getExportTaskEvaluationUrl(taskId, kind, zonedKinds.has(kind) ? { zone } : undefined);
 
 const fileNameOf = (response: Response, fallback: string) => {
   const header = response.headers.get("Content-Disposition") ?? "";

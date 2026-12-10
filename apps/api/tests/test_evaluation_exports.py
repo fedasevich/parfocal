@@ -5,6 +5,7 @@ from dataclasses import replace
 from datetime import UTC, datetime
 from typing import Any
 
+import docx
 import pytest
 from chunk_support import CellRow, chunk_bytes, put_chunk
 from db_support import ApiAs
@@ -28,11 +29,33 @@ from parfocal_common.result_imports import result_set_prefix
 
 KINDS = (
     "report.pdf",
+    "report.docx",
+    "report.html",
     "decisions.csv",
     "objects.csv",
     "annotations.json",
     "annotations.geojson",
 )
+EXPORT_OF_DOWNLOAD = {
+    "pdf": "report.pdf",
+    "docx": "report.docx",
+    "html": "report.html",
+    "decisions": "decisions.csv",
+    "objects": "objects.csv",
+    "geojson": "annotations.geojson",
+    "json": "annotations.json",
+}
+
+
+def docx_text_of(raw: bytes) -> str:
+    document = docx.Document(io.BytesIO(raw))
+    parts = [paragraph.text for paragraph in document.paragraphs]
+    for table in document.tables:
+        for row in table.rows:
+            parts.extend(cell.text for cell in row.cells)
+    for section in document.sections:
+        parts.extend(paragraph.text for paragraph in section.footer.paragraphs)
+    return " ".join(" ".join(parts).split())
 
 
 def text_of(pdf: bytes) -> str:
@@ -96,6 +119,8 @@ def test_every_export_carries_the_same_checksum(api: ApiAs, database: str) -> No
     geojson = json.loads(exported(api, r, "annotations.geojson").text)
     assert geojson["parfocal"]["evaluation"]["checksum"] == checksum
     assert checksum in text_of(exported(api, r, "report.pdf").content)
+    assert checksum in docx_text_of(exported(api, r, "report.docx").content)
+    assert checksum in exported(api, r, "report.html").text
 
 
 @pytest.mark.db
@@ -246,3 +271,77 @@ def test_the_evaluation_names_the_class_of_chunked_cells(api: ApiAs, database: s
     classes = {(row["kind"], row["class_name"]) for row in response.json()["classes"]}
     assert ("cell", "Stroma cell") in classes
     assert ("cell", "unclassified") not in classes
+
+
+@pytest.mark.db
+def test_every_listed_format_downloads_with_intervals_f1_and_recorded_review_time(
+    api: ApiAs, database: str
+) -> None:
+    r = scenario(api, database)
+    owner(
+        database,
+        f"UPDATE review_decisions SET created_at = submitted.submitted_at - interval '14 minutes' "
+        f"FROM (SELECT task_id, slide_id, user_id, submitted_at FROM review_assignments "
+        f"WHERE task_id = '{r.task}') AS submitted "
+        f"WHERE review_decisions.task_id = submitted.task_id "
+        f"AND review_decisions.slide_id = submitted.slide_id "
+        f"AND review_decisions.user_id = submitted.user_id",
+    )
+    layout = {
+        "blocks": [
+            {
+                "kind": "headline-numbers",
+                "title": "Results",
+                "metrics": ["sensitivity", "precision", "f1", "dice", "kappa", "cell-agreement"],
+                "confidence_intervals": True,
+            },
+            {
+                "kind": "region-metrics",
+                "title": "Regions",
+                "columns": ["sensitivity", "precision", "f1", "dice"],
+            },
+            {
+                "kind": "reviewer-agreement",
+                "title": "Agreement between reviewers",
+                "parts": ["regions", "cells"],
+            },
+            {
+                "kind": "slide-table",
+                "title": "Each slide",
+                "columns": ["objects", "disagreements", "time"],
+                "sort_by": "time",
+            },
+            {"kind": "text", "title": "Methods"},
+        ],
+        "format": {
+            "downloads": ["pdf", "docx", "html", "decisions", "objects", "geojson", "json"],
+        },
+    }
+    saved = api(r.people["owner"]).put(f"/api/review-tasks/{r.task}/report-layout", json=layout)
+    assert saved.status_code == 200, saved.text
+
+    report = api(r.people["owner"]).get(f"/api/review-tasks/{r.task}/evaluation-report").json()
+    listed_keys = [item["key"] for item in report["formats"]]
+    assert listed_keys == ["pdf", "docx", "html", "decisions", "objects", "geojson", "json"]
+    assert 840_000 <= report["slide_rows"][0]["review_ms"] < 845_000
+
+    responses = {
+        key: exported(api, r, EXPORT_OF_DOWNLOAD[key])
+        for key in listed_keys
+    }
+    assert responses["pdf"].headers["content-type"] == "application/pdf"
+    assert (
+        responses["docx"].headers["content-type"]
+        == "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    )
+    assert responses["html"].headers["content-type"].startswith("text/html")
+
+    pdf_text = text_of(responses["pdf"].content)
+    word_text = docx_text_of(responses["docx"].content)
+    html_text = responses["html"].text
+    for rendered in (pdf_text, word_text, html_text):
+        assert "14 min" in rendered
+        assert "Not recorded" not in rendered
+        assert "0.09 to 0.91" in rendered
+        assert "2000 resamples, seed 42" in rendered
+        assert "F1, regions" in rendered

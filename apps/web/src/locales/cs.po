@@ -7216,6 +7216,14 @@ msgstr ""
 msgid "Download trackpad fixture"
 msgstr ""
 
+#: src/screens/evaluation/evaluation-screen.tsx
+msgid "Download web page"
+msgstr ""
+
+#: src/screens/evaluation/evaluation-screen.tsx
+msgid "Download Word"
+msgstr ""
+
 #: src/screens/viewer/full-viewer.tsx
 msgid "Downloaded the table as CSV with full IDs"
 msgstr ""
@@ -10892,9 +10900,9 @@ msgstr ""
 msgid "Mean SUS"
 msgstr ""
 
-#. placeholder {0}: fixed(evaluation.mean_kappa)
-#. placeholder {1}: fixed(evaluation.fleiss_kappa)
-#. placeholder {2}: fixed(evaluation.cell_agreement_between_reviewers.value)
+#. placeholder {0}: withInterval(evaluation.mean_kappa, evaluation.mean_kappa_interval)
+#. placeholder {1}: withInterval(evaluation.fleiss_kappa, evaluation.fleiss_kappa_interval)
+#. placeholder {2}: withInterval( evaluation.cell_agreement_between_reviewers.value, evaluation.cell_agreement_between_reviewers.interval, )
 #: src/screens/shared-report/shared-report-screen.tsx
 msgid "Mean κ {0} · Fleiss κ {1} · cells agreed between reviewers {2}"
 msgstr ""

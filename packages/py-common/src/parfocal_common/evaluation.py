@@ -386,7 +386,7 @@ def pairwise_weighted_kappa(
             {
                 person: given.answer
                 for person, given in item.decisions.items()
-                if given.answer in scale
+                if given.answer is not None and given.answer in scale
             },
         )
         for item in items
@@ -441,7 +441,7 @@ def mean_weighted_kappa_interval(
             {
                 person: given.answer
                 for person, given in item.decisions.items()
-                if given.answer in scale
+                if given.answer is not None and given.answer in scale
             },
         )
         for item in items
@@ -605,6 +605,50 @@ def fleiss_interval(
     return bootstrap(summaries, sample_fleiss, resamples=resamples, seed=seed)
 
 
+def full_rater_rows(objects: Iterable[AiObject]) -> tuple[list[str], list[AiObject]]:
+    items = list(objects)
+    reviewers = {person for item in items for person in item.decisions}
+    if len(reviewers) < 3:
+        return [], []
+    return sorted(reviewers), [item for item in items if set(item.decisions) == reviewers]
+
+
+def rater_counts(items: Iterable[AiObject]) -> list[dict[str, int]]:
+    return [
+        {
+            category: sum(given.value == category for given in item.decisions.values())
+            for category in CATEGORIES
+        }
+        for item in items
+    ]
+
+
+def decision_fleiss(objects: Iterable[AiObject]) -> float | None:
+    _, full = full_rater_rows(objects)
+    return fleiss(rater_counts(full)) if full else None
+
+
+def decision_fleiss_interval(
+    objects: Iterable[AiObject],
+    slides: Iterable[str] | None = None,
+    resamples: int = BOOTSTRAP_RESAMPLES,
+    seed: int = BOOTSTRAP_SEED,
+) -> Interval | None:
+    items = list(objects)
+    _, full = full_rater_rows(items)
+    if not full:
+        return None
+    slide_ids = ordered_slides(items, slides=slides)
+    by_slide: dict[str, list[AiObject]] = {slide: [] for slide in slide_ids}
+    for item in full:
+        by_slide.setdefault(item.slide, []).append(item)
+    return fleiss_interval(
+        [rater_counts(by_slide.get(slide, ())) for slide in slide_ids],
+        resamples=resamples,
+        seed=seed,
+    )
+
+
 def cell_agreement(objects: Iterable[AiObject]) -> tuple[Ratio, Ratio]:
     cells = [item for item in objects if item.kind == "cell" and item.decisions]
     decided = [item for item in cells if consensus(item) is not Consensus.UNDECIDED]
@@ -676,3 +720,23 @@ def opinion_alpha(kind: str, slides: Iterable[Sequence[object]]) -> float | None
         for answers in slides
     ]
     return alpha(units, "ordinal" if kind == "scale" else "nominal")
+
+
+def opinion_alpha_interval(
+    kind: str,
+    slides: Iterable[Sequence[object]],
+    resamples: int = BOOTSTRAP_RESAMPLES,
+    seed: int = BOOTSTRAP_SEED,
+) -> Interval | None:
+    if kind not in ("scale", "yesno", "choice"):
+        return None
+    per_slide = [
+        [[rating for answer in answers if (rating := opinion_rating(kind, answer)) is not None]]
+        for answers in slides
+    ]
+    return bootstrap_alpha(
+        per_slide,
+        "ordinal" if kind == "scale" else "nominal",
+        resamples=resamples,
+        seed=seed,
+    )

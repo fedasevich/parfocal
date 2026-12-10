@@ -25,7 +25,7 @@ class Interval:
 def wilson(
     numerator: int, denominator: int, confidence: float = DEFAULT_CONFIDENCE
 ) -> Interval | None:
-    if denominator <= 0:
+    if denominator <= 0 or numerator < 0 or numerator > denominator:
         return None
     z = STANDARD_NORMAL.inv_cdf(0.5 + confidence / 2)
     value = numerator / denominator

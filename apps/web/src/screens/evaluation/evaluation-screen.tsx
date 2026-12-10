@@ -183,13 +183,16 @@ function EvaluationBody({
       setBlocks(blocks),
     );
   };
-  const downloadReport = async () => {
+  const offeredDownloads = new Set<string>(
+    format.downloads ?? report.formats.map((item) => item.key),
+  );
+  const downloadReport = async (reportFormat: "pdf" | "docx" | "html" = "pdf") => {
     if (failed || scene === "exportfail") {
       setFailed(true);
       return;
     }
     setSaving("report");
-    if (!(await saveExports(taskId, ["pdf"], toast.show))) setFailed(true);
+    if (!(await saveExports(taskId, [reportFormat], toast.show))) setFailed(true);
     setSaving(null);
   };
   const downloadData = async (formats: string[]) => {
@@ -416,11 +419,31 @@ function EvaluationBody({
               <Button
                 disabled={saving === "data"}
                 busy={saving === "report"}
-                onClick={() => void downloadReport()}
+                onClick={() => void downloadReport("pdf")}
               >
                 <Icon name="download" />
                 <Trans>Download the PDF</Trans>
               </Button>
+              {offeredDownloads.has("docx") ? (
+                <Button
+                  disabled={saving === "data"}
+                  busy={saving === "report"}
+                  onClick={() => void downloadReport("docx")}
+                >
+                  <Icon name="download" />
+                  <Trans>Download Word</Trans>
+                </Button>
+              ) : null}
+              {offeredDownloads.has("html") ? (
+                <Button
+                  disabled={saving === "data"}
+                  busy={saving === "report"}
+                  onClick={() => void downloadReport("html")}
+                >
+                  <Icon name="download" />
+                  <Trans>Download web page</Trans>
+                </Button>
+              ) : null}
               {failed ? (
                 <InlineError
                   actions={

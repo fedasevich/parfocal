@@ -79,6 +79,7 @@ import {
   queueTotalObjects,
   reasonCounts,
   reportFormats,
+  reportSlideSeeds,
   reportTemplate,
   researcher,
   resultSetFacts,
@@ -86,6 +87,7 @@ import {
   reviewerB,
   shownQueueRows,
   signature,
+  wilsonInterval,
   worstObjects,
 } from "./scenario-adjudication.ts";
 import { rt13, rt18 } from "./scenario-review.ts";
@@ -457,24 +459,38 @@ const ratio = (numerator: number, denominator: number) => ({
   value: denominator === 0 ? null : numerator / denominator,
   numerator,
   denominator,
+  interval: wilsonInterval(numerator, denominator),
 });
+
+const f1Of = (truePositives: number, falsePositives: number, falseNegatives: number) => {
+  const denominator = 2 * truePositives + falsePositives + falseNegatives;
+  return denominator === 0 ? null : (2 * truePositives) / denominator;
+};
 
 const cellClass = (
   className: string,
   truePositives: number,
   falsePositives: number,
   unsure: number,
-): Evaluation["classes"][number] => ({
-  kind: "cell",
-  class_name: className,
-  true_positives: truePositives,
-  false_positives: falsePositives,
-  false_negatives: 0,
-  unsure,
-  undecided: 0,
-  precision: ratio(truePositives, truePositives + falsePositives),
-  sensitivity: ratio(truePositives, truePositives),
-});
+): Evaluation["classes"][number] => {
+  const f1 = f1Of(truePositives, falsePositives, 0);
+  return {
+    kind: "cell",
+    class_name: className,
+    true_positives: truePositives,
+    false_positives: falsePositives,
+    false_negatives: 0,
+    unsure,
+    undecided: 0,
+    precision: ratio(truePositives, truePositives + falsePositives),
+    sensitivity: ratio(truePositives, truePositives),
+    f1,
+    f1_interval:
+      f1 === null
+        ? null
+        : { low: Math.max(0, f1 - 0.08), high: Math.min(1, f1 + 0.05) },
+  };
+};
 
 export const cellTaskClasses: readonly Evaluation["classes"][number][] = [
   cellClass("Immune", 22, 3, 1),
@@ -507,6 +523,8 @@ const regionEvaluation = (taskId: string, drawn: boolean): Evaluation => {
     undecided: 0,
     precision: numbers.precision,
     sensitivity: numbers.sensitivity,
+    f1: numbers.f1,
+    f1_interval: numbers.f1Interval,
   };
   const total = Object.values(opinionCounts).reduce((sum, value) => sum + value, 0);
   const mean =
@@ -523,14 +541,27 @@ const regionEvaluation = (taskId: string, drawn: boolean): Evaluation => {
     overall: [tumor],
     dice: { Tumor: numbers.dice },
     kappa: [
-      { first: idOf(reviewerB), second: idOf(reviewerA), value: numbers.kappa, objects: 660 },
+      {
+        first: idOf(reviewerB),
+        second: idOf(reviewerA),
+        value: numbers.kappa,
+        objects: 660,
+        interval: numbers.kappaInterval,
+      },
     ],
     mean_kappa: numbers.kappa,
+    mean_kappa_interval: numbers.kappaInterval,
     fleiss_kappa: null,
+    fleiss_kappa_interval: null,
     krippendorff_alpha: numbers.kappa,
+    krippendorff_alpha_interval: numbers.kappaInterval,
     weighted_kappa: [],
     mean_weighted_kappa: null,
+    mean_weighted_kappa_interval: null,
     certainty_alpha: null,
+    certainty_alpha_interval: null,
+    bootstrap_seed: 42,
+    bootstrap_resamples: 2000,
     cell_agreement_with_ai: numbers.cellsAgreed,
     cell_agreement_between_reviewers: numbers.cellsBetweenReviewers,
     reasons: reasonCounts,
@@ -543,6 +574,7 @@ const regionEvaluation = (taskId: string, drawn: boolean): Evaluation => {
         counts: opinionCounts,
         texts: [],
         alpha: null,
+        alpha_interval: null,
       },
     ],
   };
@@ -617,6 +649,13 @@ export const toEvaluationReport = (taskId: string): EvaluationReport => {
         user_id: idOf(current.reviewers[index] ?? reviewerB),
         raw,
       })),
+    })),
+    slide_rows: reportSlideSeeds.map((seed) => ({
+      slide_id: slideByIndex(seed.slide).id,
+      label: seed.label,
+      objects: seed.objects,
+      disagreements: seed.disagreements,
+      review_ms: seed.reviewMs,
     })),
     opinion_question: opinionQuestion.text,
     changes: loggedChanges(queueState().signed),

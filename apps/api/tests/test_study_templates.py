@@ -268,7 +268,7 @@ def test_the_workspace_default_cannot_be_retired(api: ApiAs, database: str) -> N
             ["body", "blocks", 0, "text", "show_title"],
         ),
         (
-            {"blocks": [{"kind": "headline-numbers", "title": "Results", "metrics": ["f1"]}]},
+            {"blocks": [{"kind": "headline-numbers", "title": "Results", "metrics": ["auc"]}]},
             ["body", "blocks", 0, "headline-numbers", "metrics", 0],
         ),
         (
