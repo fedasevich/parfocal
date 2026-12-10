@@ -4,6 +4,8 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-10
 
+- FOUND-002 Owner said on 2026-12-10: never use the Claude models in agy, their third-party limit is too small. Use only Gemini models (Carbon) through agy.
+- PILOT-054 Owner asked on 2026-12-10 to continue the agy orchestration of the unfinished tasks.
 - PILOT-054 Gemini 4 Carbon in agy started PILOT-054 on 2026-12-10 and stopped at the Gemini 5-hour quota. Its unverified partial work is a wip commit on local branch agy/pilot-054 in worktree .claude/worktrees/agy-pilot-054. Next window: finish it there (intervals, Word and HTML exporters, review time, result file), verify, merge with scripts/lead/merge.sh.
 
 ## 2026-12-09

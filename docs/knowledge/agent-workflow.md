@@ -79,7 +79,7 @@ AGY_PROMPT_EOF
 ) && agy -p "$PROMPT" --model gemini-4-carbon-high --mode plan --dangerously-skip-permissions --output-format text --print-timeout 600s
 ```
 
-Keep the first line of the prompt, because without it Carbon answers plan mode with a plan and a request for approval. Use `gemini-4-carbon-medium` for a narrower question. In Claude Code the `agy` subagent runs the same steps and checks the quota itself. Carbon's answer is advice, not a decision. When it changes what you do, say so in the task's log line.
+Keep the first line of the prompt, because without it Carbon answers plan mode with a plan and a request for approval. Use `gemini-4-carbon-medium` for a narrower question. Never pick a Claude model in agy, because its third-party limit is too small (owner, 2026-12-10). In Claude Code the `agy` subagent runs the same steps and checks the quota itself. Carbon's answer is advice, not a decision. When it changes what you do, say so in the task's log line.
 
 Google's Antigravity terms allow only the official `agy` command, run headless or called as a tool. Never reuse its sign-in token, never put it behind an API for another tool, and read the quota only with `agy usage`. Run one agy task at a time, because one user running several agents through agy was suspended in November 2026. Stop and tell the owner if agy ever shows a terms or account warning.
 
