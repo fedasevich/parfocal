@@ -5334,7 +5334,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Found 2026-12-09 by Gemini 4 Carbon reviewing the researcher CRUD map, checked in the code: the download list offers Word and a web page, but evaluation_exports.py has no exporter for either, and no report number carries a 95% interval. Add Wilson intervals to every proportion and bootstrap intervals over slides to kappa and F1, build the Word and HTML exporters or take them off the list, and check that slide review time prints a value when timings exist instead of Not recorded.
   Done when engine tests pin the intervals on a fixed sample against a reference computation, an API test downloads every listed format, and a result file records one exported report.
   Depends on EVAL-003. Size: M.
-- [ ] PILOT-055 · Earlier signed evaluation versions can be opened, and shared links stay on one version
+- [x] PILOT-055 · Earlier signed evaluation versions can be opened, and shared links stay on one version
   Found 2026-12-09 by Gemini 4 Carbon reviewing the researcher CRUD map, checked in the code: the API creates evaluation versions but cannot list or export an earlier one, and a shared report link of EVAL-012 (share a report link from the report page) recomputes the live report. List the versions of a task, open and export any of them, and pin a new share link to the version it was made from, saying so on the shared page.
   Done when API tests list versions, export an earlier one unchanged after new decisions, and open a pinned link that keeps old numbers, and a Playwright spec on the fake API opens an earlier version.
   Depends on EVAL-012. Size: M.
