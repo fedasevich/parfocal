@@ -32,6 +32,7 @@ type Defaults = Partial<
     | "study_template_id"
     | "match_iou"
     | "match_distance_um"
+    | "protocol"
   >
 >;
 

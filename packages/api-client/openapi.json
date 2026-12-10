@@ -17748,6 +17748,137 @@
         },
         "x-permission": "upload-slides",
         "x-permission-write": true
+      },
+      "patch": {
+        "tags": [
+          "result-sets"
+        ],
+        "summary": "Update Result Set",
+        "operationId": "updateResultSet",
+        "parameters": [
+          {
+            "name": "result_set_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Result Set Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResultSetChange"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultSet"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "The request is not valid"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Sign in to continue"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "You do not have access to this"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "This changed since you loaded it"
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Too many requests, try again shortly"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "The request is not valid"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "x-permission": "upload-slides",
+        "x-permission-write": true
       }
     },
     "/api/result-sets/{result_set_id}/cell-summary": {
@@ -18455,6 +18586,139 @@
           }
         },
         "x-permission": "see-slides"
+      }
+    },
+    "/api/projects/{project_id}/result-sets/rename": {
+      "post": {
+        "tags": [
+          "result-sets"
+        ],
+        "summary": "Rename Project Result Sets",
+        "operationId": "renameProjectResultSets",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectRename"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectRenamed"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "The request is not valid"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Sign in to continue"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "You do not have access to this"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "This changed since you loaded it"
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Too many requests, try again shortly"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "The request is not valid"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "x-permission": "upload-slides",
+        "x-permission-write": true
       }
     },
     "/api/result-sets/{result_set_id}/download": {
@@ -77088,6 +77352,10 @@
             "type": "number",
             "title": "Match Distance Um"
           },
+          "protocol": {
+            "type": "string",
+            "title": "Protocol"
+          },
           "archived_at": {
             "anyOf": [
               {
@@ -77141,6 +77409,7 @@
           "study_template_id",
           "match_iou",
           "match_distance_um",
+          "protocol",
           "archived_at",
           "created_at",
           "sample",
@@ -77300,6 +77569,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/MatchDistance"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "protocol": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Protocol"
               },
               {
                 "type": "null"
@@ -77731,6 +78010,45 @@
         ],
         "title": "ProjectRef"
       },
+      "ProjectRename": {
+        "properties": {
+          "from_name": {
+            "$ref": "#/components/schemas/parfocal_api__result_sets__Name"
+          },
+          "name": {
+            "$ref": "#/components/schemas/parfocal_api__result_sets__Name"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/parfocal_api__result_set_edits__Note"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "from_name",
+          "name"
+        ],
+        "title": "ProjectRename"
+      },
+      "ProjectRenamed": {
+        "properties": {
+          "renamed": {
+            "type": "integer",
+            "title": "Renamed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "renamed"
+        ],
+        "title": "ProjectRenamed"
+      },
       "ProjectRole": {
         "type": "string",
         "enum": [
@@ -77975,6 +78293,10 @@
           "high"
         ],
         "title": "Proportion"
+      },
+      "Protocol": {
+        "type": "string",
+        "maxLength": 20000
       },
       "Question": {
         "oneOf": [
@@ -79877,6 +80199,17 @@
             "type": "string",
             "title": "Name"
           },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
           "model_version": {
             "anyOf": [
               {
@@ -79964,6 +80297,7 @@
           "project_id",
           "slide_id",
           "name",
+          "note",
           "model_version",
           "source",
           "source_file",
@@ -79977,6 +80311,32 @@
           "created_at"
         ],
         "title": "ResultSet"
+      },
+      "ResultSetChange": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/parfocal_api__result_sets__Name"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "note": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/parfocal_api__result_set_edits__Note"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "title": "ResultSetChange"
       },
       "ResultSetClass": {
         "properties": {
@@ -80057,6 +80417,17 @@
           "name": {
             "type": "string",
             "title": "Name"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
           },
           "model_version": {
             "anyOf": [
@@ -80152,6 +80523,7 @@
           "project_id",
           "slide_id",
           "name",
+          "note",
           "model_version",
           "source",
           "source_file",
@@ -92748,6 +93120,10 @@
           "others"
         ],
         "title": "Pairings"
+      },
+      "parfocal_api__result_set_edits__Note": {
+        "type": "string",
+        "maxLength": 4000
       },
       "parfocal_api__result_sets__Name": {
         "type": "string",

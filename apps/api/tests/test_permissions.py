@@ -1030,6 +1030,14 @@ GUARDED_CALLS: dict[str, Callable[[Workspace], Call]] = {
         "POST", f"/api/slides/{w.slide}/result-sets", {"name": "Matrix model"}
     ),
     "deleteResultSet": lambda w: Call("DELETE", f"/api/result-sets/{w.doomed_result_set}"),
+    "updateResultSet": lambda w: Call(
+        "PATCH", f"/api/result-sets/{w.result_set}", {"note": "Checked"}
+    ),
+    "renameProjectResultSets": lambda w: Call(
+        "POST",
+        f"/api/projects/{w.project}/result-sets/rename",
+        {"from_name": "Matrix set", "name": "Matrix set", "note": "Checked"},
+    ),
     "listReviewTasks": lambda w: Call("GET", f"/api/projects/{w.project}/review-tasks"),
     "getReviewTask": lambda w: Call("GET", f"/api/review-tasks/{w.task}"),
     "createReviewTask": lambda w: Call(

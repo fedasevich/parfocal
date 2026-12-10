@@ -3955,6 +3955,10 @@ msgstr ""
 msgid "AI, not checked"
 msgstr ""
 
+#: src/screens/project/protocol-zone.tsx
+msgid "Aim, methods and the rules for each class"
+msgstr ""
+
 #: src/results/add-result-set.tsx
 #: src/screens/upload/viewer-flow.tsx
 msgid "Alignment"
@@ -7518,6 +7522,10 @@ msgstr ""
 msgid "Each cell is confirmed, fixed or deleted."
 msgstr ""
 
+#: src/screens/project/result-set-edit-dialog.tsx
+msgid "Each change is kept in the audit log."
+msgstr ""
+
 #. placeholder {0}: timing.countdownMs / 1000
 #. placeholder {1}: timing.recordMs / 1000
 #: src/screens/input-traces/input-traces.tsx
@@ -7586,8 +7594,15 @@ msgstr ""
 
 #: src/screens/admin/templates.tsx
 #: src/screens/project/slide-row-menu.tsx
+#: src/screens/project/slides-tab.tsx
 #: src/screens/review/object-card.tsx
 msgid "Edit"
+msgstr ""
+
+#. placeholder {0}: set.name
+#: src/screens/project/result-set-edit-dialog.tsx
+#: src/screens/project/slides-tab.tsx
+msgid "Edit {0}"
 msgstr ""
 
 #: src/screens/review/object-edit-history.tsx
@@ -11372,6 +11387,7 @@ msgstr ""
 #: src/screens/onboarding/setup-screen.tsx
 #: src/screens/project/add-class-modal.tsx
 #: src/screens/project/folder-rename-dialog.tsx
+#: src/screens/project/result-set-edit-dialog.tsx
 #: src/screens/project/settings-zones.tsx
 #: src/screens/settings/settings-screen.tsx
 #: src/screens/team/team-screen.tsx
@@ -12359,6 +12375,7 @@ msgstr ""
 
 #: ../../packages/ui/src/components/team.tsx
 #: src/screens/hotkeys-spike/hotkeys-spike.tsx
+#: src/screens/project/result-set-edit-dialog.tsx
 msgid "Note"
 msgstr ""
 
@@ -14420,6 +14437,10 @@ msgstr ""
 msgid "Proposes a starting offset and rotation from the overviews."
 msgstr ""
 
+#: src/screens/project/protocol-zone.tsx
+msgid "Protocol"
+msgstr ""
+
 #: src/flow-map/prototype-bar.tsx
 msgid "Prototype controls"
 msgstr ""
@@ -14877,6 +14898,11 @@ msgstr ""
 #: src/annotations/layers-tree.tsx
 #: src/screens/project/folder-row-menu.tsx
 msgid "Rename"
+msgstr ""
+
+#. placeholder {0}: set.name
+#: src/screens/project/result-set-edit-dialog.tsx
+msgid "Rename every result set in this project called {0}"
 msgstr ""
 
 #: src/screens/project/folder-rename-dialog.tsx
@@ -15996,6 +16022,14 @@ msgstr ""
 
 #: src/screens/admin/storage.tsx
 msgid "Save one when you import slides from a link or a bucket."
+msgstr ""
+
+#: src/screens/project/protocol-zone.tsx
+msgid "Save protocol"
+msgstr ""
+
+#: src/screens/project/result-set-edit-dialog.tsx
+msgid "Save result set"
 msgstr ""
 
 #: src/screens/project/slide-edit-dialog.tsx
@@ -18949,6 +18983,10 @@ msgstr ""
 msgid "The move was not undone"
 msgstr ""
 
+#: src/screens/project/result-set-edit-dialog.tsx
+msgid "The name prints as the model on the report. A report that is already signed keeps the name it was signed with."
+msgstr ""
+
 #: src/annotations/use-proposals.ts
 msgid "The network dropped while typing."
 msgstr ""
@@ -19048,6 +19086,10 @@ msgstr ""
 
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "The owner sees a warning and can still sign off."
+msgstr ""
+
+#: src/screens/project/protocol-zone.tsx
+msgid "The owners have not written a protocol yet."
 msgstr ""
 
 #: src/shell/issue-pages.tsx
@@ -19443,6 +19485,10 @@ msgstr ""
 
 #: src/annotations/task-export.ts
 msgid "The stored version no longer matches its checksum, so it was not sent."
+msgstr ""
+
+#: src/screens/project/protocol-zone.tsx
+msgid "The study aim, methods and class rules that every round of this project shares."
 msgstr ""
 
 #: src/study/study-join.tsx

@@ -16,6 +16,7 @@
       "study_template_id": null,
       "match_iou": 0.5,
       "match_distance_um": 4.0,
+      "protocol": "",
       "archived_at": null,
       "created_at": "2026-01-01T00:00:00Z",
       "sample": false,

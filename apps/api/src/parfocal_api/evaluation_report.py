@@ -367,6 +367,10 @@ async def get_evaluation_report(
     blocks, report_format = await signed_layout(connection, task)
     template_id, name, version, latest, retired = await template_facts(connection, task)
     facts = await result_set_of(connection, task)
+    if signed is not None and draft is None and signed.snapshot:
+        facts = facts.model_copy(
+            update={"name": signed.snapshot.get("result_set_name", facts.name)}
+        )
     changes = await changes_of(connection, task_id, signed.number) if signed else []
     labels = await labels_of(connection, {row.slide_id for row in changes})
     objects = await ai_objects(

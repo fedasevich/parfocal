@@ -155,6 +155,7 @@ import type {
   ProjectLabModel,
   ProjectModel,
   ProjectOverview,
+  ProjectRenamed,
   ProjectScopeOptions,
   ProjectSlide,
   ProjectWebhook,
@@ -612,6 +613,7 @@ export const getCreateProjectResponseMock = (
   study_template_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
   match_iou: faker.number.float({ fractionDigits: 2 }),
   match_distance_um: faker.number.float({ fractionDigits: 2 }),
+  protocol: faker.string.alpha({ length: { min: 10, max: 20 } }),
   archived_at: faker.helpers.arrayElement([
     faker.date.past().toISOString().slice(0, 19) + "Z",
     null,
@@ -645,6 +647,7 @@ export const getListProjectsResponseMock = (): Project[] =>
     study_template_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
     match_iou: faker.number.float({ fractionDigits: 2 }),
     match_distance_um: faker.number.float({ fractionDigits: 2 }),
+    protocol: faker.string.alpha({ length: { min: 10, max: 20 } }),
     archived_at: faker.helpers.arrayElement([
       faker.date.past().toISOString().slice(0, 19) + "Z",
       null,
@@ -687,6 +690,7 @@ export const getGetProjectResponseMock = (
   study_template_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
   match_iou: faker.number.float({ fractionDigits: 2 }),
   match_distance_um: faker.number.float({ fractionDigits: 2 }),
+  protocol: faker.string.alpha({ length: { min: 10, max: 20 } }),
   archived_at: faker.helpers.arrayElement([
     faker.date.past().toISOString().slice(0, 19) + "Z",
     null,
@@ -721,6 +725,7 @@ export const getUpdateProjectResponseMock = (
   study_template_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
   match_iou: faker.number.float({ fractionDigits: 2 }),
   match_distance_um: faker.number.float({ fractionDigits: 2 }),
+  protocol: faker.string.alpha({ length: { min: 10, max: 20 } }),
   archived_at: faker.helpers.arrayElement([
     faker.date.past().toISOString().slice(0, 19) + "Z",
     null,
@@ -755,6 +760,7 @@ export const getArchiveProjectResponseMock = (
   study_template_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
   match_iou: faker.number.float({ fractionDigits: 2 }),
   match_distance_um: faker.number.float({ fractionDigits: 2 }),
+  protocol: faker.string.alpha({ length: { min: 10, max: 20 } }),
   archived_at: faker.helpers.arrayElement([
     faker.date.past().toISOString().slice(0, 19) + "Z",
     null,
@@ -789,6 +795,7 @@ export const getRestoreProjectResponseMock = (
   study_template_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
   match_iou: faker.number.float({ fractionDigits: 2 }),
   match_distance_um: faker.number.float({ fractionDigits: 2 }),
+  protocol: faker.string.alpha({ length: { min: 10, max: 20 } }),
   archived_at: faker.helpers.arrayElement([
     faker.date.past().toISOString().slice(0, 19) + "Z",
     null,
@@ -823,6 +830,7 @@ export const getUndeleteProjectResponseMock = (
   study_template_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
   match_iou: faker.number.float({ fractionDigits: 2 }),
   match_distance_um: faker.number.float({ fractionDigits: 2 }),
+  protocol: faker.string.alpha({ length: { min: 10, max: 20 } }),
   archived_at: faker.helpers.arrayElement([
     faker.date.past().toISOString().slice(0, 19) + "Z",
     null,
@@ -857,6 +865,7 @@ export const getSetProjectMemberResponseMock = (
   study_template_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
   match_iou: faker.number.float({ fractionDigits: 2 }),
   match_distance_um: faker.number.float({ fractionDigits: 2 }),
+  protocol: faker.string.alpha({ length: { min: 10, max: 20 } }),
   archived_at: faker.helpers.arrayElement([
     faker.date.past().toISOString().slice(0, 19) + "Z",
     null,
@@ -1233,6 +1242,7 @@ export const getCreateSampleProjectResponseMock = (
   study_template_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
   match_iou: faker.number.float({ fractionDigits: 2 }),
   match_distance_um: faker.number.float({ fractionDigits: 2 }),
+  protocol: faker.string.alpha({ length: { min: 10, max: 20 } }),
   archived_at: faker.helpers.arrayElement([
     faker.date.past().toISOString().slice(0, 19) + "Z",
     null,
@@ -4636,6 +4646,7 @@ export const getCreateResultSetResponseMock = (
   project_id: faker.string.uuid(),
   slide_id: faker.string.uuid(),
   name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  note: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
   model_version: faker.helpers.arrayElement([
     faker.string.alpha({ length: { min: 10, max: 20 } }),
     null,
@@ -4677,6 +4688,7 @@ export const getListSlideResultSetsResponseMock = (): ResultSet[] =>
     project_id: faker.string.uuid(),
     slide_id: faker.string.uuid(),
     name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    note: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
     model_version: faker.helpers.arrayElement([
       faker.string.alpha({ length: { min: 10, max: 20 } }),
       null,
@@ -4708,6 +4720,7 @@ export const getListProjectResultSetsResponseMock = (): ResultSet[] =>
     project_id: faker.string.uuid(),
     slide_id: faker.string.uuid(),
     name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    note: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
     model_version: faker.helpers.arrayElement([
       faker.string.alpha({ length: { min: 10, max: 20 } }),
       null,
@@ -4740,6 +4753,7 @@ export const getGetResultSetResponseMock = (
   project_id: faker.string.uuid(),
   slide_id: faker.string.uuid(),
   name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  note: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
   model_version: faker.helpers.arrayElement([
     faker.string.alpha({ length: { min: 10, max: 20 } }),
     null,
@@ -4783,6 +4797,40 @@ export const getDeleteResultSetResponseMock = (
   ...overrideResponse,
 });
 
+export const getUpdateResultSetResponseMock = (
+  overrideResponse: Partial<Extract<ResultSet, object>> = {},
+): ResultSet => ({
+  id: faker.string.uuid(),
+  project_id: faker.string.uuid(),
+  slide_id: faker.string.uuid(),
+  name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  note: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+  model_version: faker.helpers.arrayElement([
+    faker.string.alpha({ length: { min: 10, max: 20 } }),
+    null,
+  ]),
+  source: faker.helpers.arrayElement(Object.values(ResultSource)),
+  source_file: faker.helpers.arrayElement([
+    faker.string.alpha({ length: { min: 10, max: 20 } }),
+    null,
+  ]),
+  produced_at: faker.helpers.arrayElement([
+    faker.date.past().toISOString().slice(0, 19) + "Z",
+    null,
+  ]),
+  status: faker.helpers.arrayElement(Object.values(ResultStatus)),
+  error_code: faker.helpers.arrayElement([
+    faker.string.alpha({ length: { min: 10, max: 20 } }),
+    null,
+  ]),
+  cell_count: faker.number.int(),
+  region_count: faker.number.int(),
+  zone_count: faker.number.int(),
+  created_by_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+  created_at: faker.date.past().toISOString().slice(0, 19) + "Z",
+  ...overrideResponse,
+});
+
 export const getGetCellSummaryResponseMock = (): Blob =>
   new Blob([new Uint8Array(faker.number.int({ min: 1, max: 64 }))]);
 
@@ -4822,6 +4870,10 @@ export const getGetHeatmapResponseMock = (): HeatmapFacts | null =>
 
 export const getGetHeatmapGridResponseMock = (): Blob =>
   new Blob([new Uint8Array(faker.number.int({ min: 1, max: 64 }))]);
+
+export const getRenameProjectResultSetsResponseMock = (
+  overrideResponse: Partial<Extract<ProjectRenamed, object>> = {},
+): ProjectRenamed => ({ renamed: faker.number.int(), ...overrideResponse });
 
 export const getDownloadResultSetResponseMock = (): Blob =>
   faker.helpers.arrayElement([
@@ -23585,6 +23637,28 @@ export const getDeleteResultSetMockHandler = (
   );
 };
 
+export const getUpdateResultSetMockHandler = (
+  overrideResponse?:
+    | ResultSet
+    | ((info: Parameters<Parameters<typeof http.patch>[1]>[0]) => Promise<ResultSet> | ResultSet),
+  options?: RequestHandlerOptions,
+) => {
+  return http.patch(
+    "*/api/result-sets/:resultSetId",
+    async (info: Parameters<Parameters<typeof http.patch>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getUpdateResultSetResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
 export const getGetCellSummaryMockHandler = (
   overrideResponse?:
     | Blob
@@ -23699,6 +23773,30 @@ export const getGetHeatmapGridMockHandler = (
         status: 200,
         headers: { "Content-Type": "application/octet-stream" },
       });
+    },
+    options,
+  );
+};
+
+export const getRenameProjectResultSetsMockHandler = (
+  overrideResponse?:
+    | ProjectRenamed
+    | ((
+        info: Parameters<Parameters<typeof http.post>[1]>[0],
+      ) => Promise<ProjectRenamed> | ProjectRenamed),
+  options?: RequestHandlerOptions,
+) => {
+  return http.post(
+    "*/api/projects/:projectId/result-sets/rename",
+    async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getRenameProjectResultSetsResponseMock(),
+        { status: 200 },
+      );
     },
     options,
   );
@@ -31229,11 +31327,13 @@ export const getParfocalAPIMock = () => [
   getListProjectResultSetsMockHandler(),
   getGetResultSetMockHandler(),
   getDeleteResultSetMockHandler(),
+  getUpdateResultSetMockHandler(),
   getGetCellSummaryMockHandler(),
   getGetCellChunkMockHandler(),
   getListResultSetRegionsMockHandler(),
   getGetHeatmapMockHandler(),
   getGetHeatmapGridMockHandler(),
+  getRenameProjectResultSetsMockHandler(),
   getDownloadResultSetMockHandler(),
   getGetResultsSchemaMockHandler(),
   getGetResultsTemplateMockHandler(),

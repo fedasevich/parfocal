@@ -9,6 +9,7 @@ const setOf = (id: string, slide: string, changes: Partial<ResultSet> = {}): Res
   project_id: "p",
   slide_id: slide,
   name: "Tumour detector v1",
+  note: null,
   model_version: "v1.0",
   source: "import",
   source_file: "tumour.geojson",

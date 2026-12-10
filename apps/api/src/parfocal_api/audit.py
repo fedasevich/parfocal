@@ -82,6 +82,7 @@ class AuditAction(StrEnum):
     TEMPLATE_OFFER_ACCEPTED = "template-offer.accepted"
     TEMPLATE_OFFER_DECLINED = "template-offer.declined"
     RESULT_SET_CREATED = "result-set.created"
+    RESULT_SET_CHANGED = "result-set.changed"
     RESULT_SET_DELETED = "result-set.deleted"
     RESULT_SET_DOWNLOADED = "result-set.downloaded"
     UPLOAD_COMPLETED = "upload.completed"

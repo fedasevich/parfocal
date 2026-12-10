@@ -16,6 +16,7 @@ async def snapshot_of(
     queue = await get_disagreement_queue(task.id, principal, connection, results)
     detail = task_of(await task_row(connection, task.id), 0, 0)
     return {
+        "result_set_name": report.model,
         "report": report.model_dump(mode="json"),
         "queue": [row.model_dump(mode="json") for row in queue.rows],
         "counts_as_changes": [
@@ -25,7 +26,8 @@ async def snapshot_of(
 
 
 def report_of(snapshot: dict[str, Any]) -> EvaluationReport:
-    return EvaluationReport.model_validate(snapshot["report"])
+    report = EvaluationReport.model_validate(snapshot["report"])
+    return report.model_copy(update={"model": snapshot.get("result_set_name", report.model)})
 
 
 def queue_of(snapshot: dict[str, Any]) -> list[QueueRow]:

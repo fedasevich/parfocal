@@ -5715,6 +5715,7 @@ export interface Project {
   study_template_id: string | null;
   match_iou: number;
   match_distance_um: number;
+  protocol: string;
   archived_at: string | null;
   created_at: string;
   sample: boolean;
@@ -5748,6 +5749,11 @@ export type ProjectName = string;
  */
 export type ParfocalApiProjectsColour = number;
 
+/**
+ * @maxLength 20000
+ */
+export type Protocol = string;
+
 export interface ProjectChange {
   name?: ProjectName | null;
   colour?: ParfocalApiProjectsColour | null;
@@ -5757,6 +5763,7 @@ export interface ProjectChange {
   study_template_id?: string | null;
   match_iou?: MatchIou | null;
   match_distance_um?: MatchDistance | null;
+  protocol?: Protocol | null;
 }
 
 export interface ProjectClass {
@@ -5874,6 +5881,27 @@ export interface ProjectOverview {
   study_template_id: string | null;
   storage: ParfocalApiProjectOverviewProjectStorage;
   import_failure: ImportFailure | null;
+}
+
+/**
+ * @minLength 1
+ * @maxLength 120
+ */
+export type ParfocalApiResultSetsName = string;
+
+/**
+ * @maxLength 4000
+ */
+export type ParfocalApiResultSetEditsNote = string;
+
+export interface ProjectRename {
+  from_name: ParfocalApiResultSetsName;
+  name: ParfocalApiResultSetsName;
+  note?: ParfocalApiResultSetEditsNote | null;
+}
+
+export interface ProjectRenamed {
+  renamed: number;
 }
 
 export interface ProjectRoom {
@@ -6281,6 +6309,7 @@ export interface ResultSet {
   project_id: string;
   slide_id: string;
   name: string;
+  note: string | null;
   model_version: string | null;
   source: ResultSource;
   source_file: string | null;
@@ -6292,6 +6321,11 @@ export interface ResultSet {
   zone_count: number;
   created_by_user_id: string | null;
   created_at: string;
+}
+
+export interface ResultSetChange {
+  name?: ParfocalApiResultSetsName | null;
+  note?: ParfocalApiResultSetEditsNote | null;
 }
 
 export interface ResultSetClass {
@@ -6312,6 +6346,7 @@ export interface ResultSetDetail {
   project_id: string;
   slide_id: string;
   name: string;
+  note: string | null;
   model_version: string | null;
   source: ResultSource;
   source_file: string | null;
@@ -6334,12 +6369,6 @@ export const ResultSetDownloadFormat = {
   csv: "csv",
   png: "png",
 } as const;
-
-/**
- * @minLength 1
- * @maxLength 120
- */
-export type ParfocalApiResultSetsName = string;
 
 export interface ResultSetDraft {
   name: ParfocalApiResultSetsName;
@@ -33355,6 +33384,173 @@ export const useDeleteResultSet = <TError = Problem, TContext = unknown>(
   return useMutation(getDeleteResultSetMutationOptions(options), queryClient);
 };
 
+export type updateResultSetResponse200 = {
+  data: ResultSet;
+  status: 200;
+};
+
+export type updateResultSetResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type updateResultSetResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type updateResultSetResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type updateResultSetResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type updateResultSetResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type updateResultSetResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type updateResultSetResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type updateResultSetResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type updateResultSetResponseSuccess = updateResultSetResponse200 & {
+  headers: Headers;
+};
+export type updateResultSetResponseError = (
+  | updateResultSetResponse400
+  | updateResultSetResponse401
+  | updateResultSetResponse403
+  | updateResultSetResponse404
+  | updateResultSetResponse409
+  | updateResultSetResponse422
+  | updateResultSetResponse429
+  | updateResultSetResponse500
+) & {
+  headers: Headers;
+};
+
+export type updateResultSetResponse = updateResultSetResponseSuccess | updateResultSetResponseError;
+
+export const getUpdateResultSetUrl = (resultSetId: string) => {
+  return `/api/result-sets/${resultSetId}`;
+};
+
+/**
+ * @summary Update Result Set
+ */
+export const updateResultSet = async (
+  resultSetId: string,
+  resultSetChange: ResultSetChange,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<updateResultSetResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return apiFetch<updateResultSetResponse>(getUpdateResultSetUrl(resultSetId), {
+    ...options,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    body: JSON.stringify(resultSetChange),
+  });
+};
+
+export const getUpdateResultSetMutationKey = () => ["updateResultSet"] as const;
+
+export const getUpdateResultSetMutationOptions = <TError = Problem, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateResultSet>>,
+    TError,
+    UpdateResultSetMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateResultSet>>,
+  TError,
+  UpdateResultSetMutationVariables,
+  TContext
+> => {
+  const mutationKey = getUpdateResultSetMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateResultSet>>,
+    UpdateResultSetMutationVariables
+  > = (props) => {
+    const { resultSetId, data } = props ?? {};
+
+    return updateResultSet(resultSetId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateResultSetMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateResultSet>>
+>;
+export type UpdateResultSetMutationBody = ResultSetChange;
+export type UpdateResultSetMutationError = Problem;
+export type UpdateResultSetMutationVariables = { resultSetId: string; data: ResultSetChange };
+
+/**
+ * @summary Update Result Set
+ */
+export const useUpdateResultSet = <TError = Problem, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof updateResultSet>>,
+      TError,
+      UpdateResultSetMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof updateResultSet>>,
+  TError,
+  UpdateResultSetMutationVariables,
+  TContext
+> => {
+  return useMutation(getUpdateResultSetMutationOptions(options), queryClient);
+};
+
 export type getCellSummaryResponse200 = {
   data: Blob;
   status: 200;
@@ -34310,6 +34506,178 @@ export function useGetHeatmapGrid<
 
   return withQueryKey(query, queryOptions.queryKey);
 }
+
+export type renameProjectResultSetsResponse200 = {
+  data: ProjectRenamed;
+  status: 200;
+};
+
+export type renameProjectResultSetsResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type renameProjectResultSetsResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type renameProjectResultSetsResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type renameProjectResultSetsResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type renameProjectResultSetsResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type renameProjectResultSetsResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type renameProjectResultSetsResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type renameProjectResultSetsResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type renameProjectResultSetsResponseSuccess = renameProjectResultSetsResponse200 & {
+  headers: Headers;
+};
+export type renameProjectResultSetsResponseError = (
+  | renameProjectResultSetsResponse400
+  | renameProjectResultSetsResponse401
+  | renameProjectResultSetsResponse403
+  | renameProjectResultSetsResponse404
+  | renameProjectResultSetsResponse409
+  | renameProjectResultSetsResponse422
+  | renameProjectResultSetsResponse429
+  | renameProjectResultSetsResponse500
+) & {
+  headers: Headers;
+};
+
+export type renameProjectResultSetsResponse =
+  | renameProjectResultSetsResponseSuccess
+  | renameProjectResultSetsResponseError;
+
+export const getRenameProjectResultSetsUrl = (projectId: string) => {
+  return `/api/projects/${projectId}/result-sets/rename`;
+};
+
+/**
+ * @summary Rename Project Result Sets
+ */
+export const renameProjectResultSets = async (
+  projectId: string,
+  projectRename: ProjectRename,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<renameProjectResultSetsResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return apiFetch<renameProjectResultSetsResponse>(getRenameProjectResultSetsUrl(projectId), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    body: JSON.stringify(projectRename),
+  });
+};
+
+export const getRenameProjectResultSetsMutationKey = () => ["renameProjectResultSets"] as const;
+
+export const getRenameProjectResultSetsMutationOptions = <
+  TError = Problem,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof renameProjectResultSets>>,
+    TError,
+    RenameProjectResultSetsMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof renameProjectResultSets>>,
+  TError,
+  RenameProjectResultSetsMutationVariables,
+  TContext
+> => {
+  const mutationKey = getRenameProjectResultSetsMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof renameProjectResultSets>>,
+    RenameProjectResultSetsMutationVariables
+  > = (props) => {
+    const { projectId, data } = props ?? {};
+
+    return renameProjectResultSets(projectId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RenameProjectResultSetsMutationResult = NonNullable<
+  Awaited<ReturnType<typeof renameProjectResultSets>>
+>;
+export type RenameProjectResultSetsMutationBody = ProjectRename;
+export type RenameProjectResultSetsMutationError = Problem;
+export type RenameProjectResultSetsMutationVariables = { projectId: string; data: ProjectRename };
+
+/**
+ * @summary Rename Project Result Sets
+ */
+export const useRenameProjectResultSets = <TError = Problem, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof renameProjectResultSets>>,
+      TError,
+      RenameProjectResultSetsMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof renameProjectResultSets>>,
+  TError,
+  RenameProjectResultSetsMutationVariables,
+  TContext
+> => {
+  return useMutation(getRenameProjectResultSetsMutationOptions(options), queryClient);
+};
 
 export type downloadResultSetResponse200ApplicationGeoJson = {
   data: Blob;

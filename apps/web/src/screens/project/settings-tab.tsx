@@ -27,6 +27,7 @@ import { AddPersonDialog } from "./add-person-dialog.tsx";
 import type { NewClass } from "./model.ts";
 import { usePeople } from "./people.ts";
 import { ProjectDeleteDialog } from "./project-delete-dialog.tsx";
+import { ProtocolZone } from "./protocol-zone.tsx";
 import { IdMatchingZone, NameZone, useProjectChange } from "./settings-zones.tsx";
 
 const kindText = lazyText(
@@ -146,6 +147,12 @@ export function SettingsTab({
           name={value.name}
           onRename={(name) => change({ name })}
           onColourChange={(colour) => change({ colour })}
+        />
+        <ProtocolZone
+          key={project.protocol}
+          protocol={value.protocol}
+          editable={project.my_role === "owner"}
+          onSave={(protocol) => change({ protocol })}
         />
         <Zone
           title={t`Review defaults`}

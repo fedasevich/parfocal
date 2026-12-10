@@ -3957,6 +3957,10 @@ msgstr "AI, edited"
 msgid "AI, not checked"
 msgstr "AI, not checked"
 
+#: src/screens/project/protocol-zone.tsx
+msgid "Aim, methods and the rules for each class"
+msgstr "Aim, methods and the rules for each class"
+
 #: src/results/add-result-set.tsx
 #: src/screens/upload/viewer-flow.tsx
 msgid "Alignment"
@@ -7523,6 +7527,10 @@ msgstr "Duplicate task"
 msgid "Each cell is confirmed, fixed or deleted."
 msgstr "Each cell is confirmed, fixed or deleted."
 
+#: src/screens/project/result-set-edit-dialog.tsx
+msgid "Each change is kept in the audit log."
+msgstr "Each change is kept in the audit log."
+
 #. placeholder {0}: timing.countdownMs / 1000
 #. placeholder {1}: timing.recordMs / 1000
 #: src/screens/input-traces/input-traces.tsx
@@ -7591,9 +7599,16 @@ msgstr "Earcut triangulation"
 
 #: src/screens/admin/templates.tsx
 #: src/screens/project/slide-row-menu.tsx
+#: src/screens/project/slides-tab.tsx
 #: src/screens/review/object-card.tsx
 msgid "Edit"
 msgstr "Edit"
+
+#. placeholder {0}: set.name
+#: src/screens/project/result-set-edit-dialog.tsx
+#: src/screens/project/slides-tab.tsx
+msgid "Edit {0}"
+msgstr "Edit {0}"
 
 #: src/screens/review/object-edit-history.tsx
 msgid "Edit history"
@@ -11377,6 +11392,7 @@ msgstr "name"
 #: src/screens/onboarding/setup-screen.tsx
 #: src/screens/project/add-class-modal.tsx
 #: src/screens/project/folder-rename-dialog.tsx
+#: src/screens/project/result-set-edit-dialog.tsx
 #: src/screens/project/settings-zones.tsx
 #: src/screens/settings/settings-screen.tsx
 #: src/screens/team/team-screen.tsx
@@ -12364,6 +12380,7 @@ msgstr "Not yet"
 
 #: ../../packages/ui/src/components/team.tsx
 #: src/screens/hotkeys-spike/hotkeys-spike.tsx
+#: src/screens/project/result-set-edit-dialog.tsx
 msgid "Note"
 msgstr "Note"
 
@@ -14429,6 +14446,10 @@ msgstr "Proposed from the overviews. Drag or rotate a pane to adjust."
 msgid "Proposes a starting offset and rotation from the overviews."
 msgstr "Proposes a starting offset and rotation from the overviews."
 
+#: src/screens/project/protocol-zone.tsx
+msgid "Protocol"
+msgstr "Protocol"
+
 #: src/flow-map/prototype-bar.tsx
 msgid "Prototype controls"
 msgstr "Prototype controls"
@@ -14887,6 +14908,11 @@ msgstr "Removing the project of {typed}."
 #: src/screens/project/folder-row-menu.tsx
 msgid "Rename"
 msgstr "Rename"
+
+#. placeholder {0}: set.name
+#: src/screens/project/result-set-edit-dialog.tsx
+msgid "Rename every result set in this project called {0}"
+msgstr "Rename every result set in this project called {0}"
 
 #: src/screens/project/folder-rename-dialog.tsx
 msgid "Rename folder"
@@ -16006,6 +16032,14 @@ msgstr "Save JSON"
 #: src/screens/admin/storage.tsx
 msgid "Save one when you import slides from a link or a bucket."
 msgstr "Save one when you import slides from a link or a bucket."
+
+#: src/screens/project/protocol-zone.tsx
+msgid "Save protocol"
+msgstr "Save protocol"
+
+#: src/screens/project/result-set-edit-dialog.tsx
+msgid "Save result set"
+msgstr "Save result set"
 
 #: src/screens/project/slide-edit-dialog.tsx
 msgid "Save slide"
@@ -18958,6 +18992,10 @@ msgstr "The move is kept in the audit log of both projects."
 msgid "The move was not undone"
 msgstr "The move was not undone"
 
+#: src/screens/project/result-set-edit-dialog.tsx
+msgid "The name prints as the model on the report. A report that is already signed keeps the name it was signed with."
+msgstr "The name prints as the model on the report. A report that is already signed keeps the name it was signed with."
+
 #: src/annotations/use-proposals.ts
 msgid "The network dropped while typing."
 msgstr "The network dropped while typing."
@@ -19058,6 +19096,10 @@ msgstr "The owner cannot sign a slide off while checks are missing."
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "The owner sees a warning and can still sign off."
 msgstr "The owner sees a warning and can still sign off."
+
+#: src/screens/project/protocol-zone.tsx
+msgid "The owners have not written a protocol yet."
+msgstr "The owners have not written a protocol yet."
 
 #: src/shell/issue-pages.tsx
 msgid "The page could not be shown."
@@ -19453,6 +19495,10 @@ msgstr "The stored count is lower than the kept count because a cell seen in two
 #: src/annotations/task-export.ts
 msgid "The stored version no longer matches its checksum, so it was not sent."
 msgstr "The stored version no longer matches its checksum, so it was not sent."
+
+#: src/screens/project/protocol-zone.tsx
+msgid "The study aim, methods and class rules that every round of this project shares."
+msgstr "The study aim, methods and class rules that every round of this project shares."
 
 #: src/study/study-join.tsx
 msgid "The study could not open. Open the link again or ask the moderator."

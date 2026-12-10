@@ -24,6 +24,7 @@ import { projectHandlers } from "./project-handlers.ts";
 import { reportLinkHandlers } from "./report-link-handlers.ts";
 import { reportPreviewHandlers } from "./report-preview-handlers.ts";
 import { resultSetDownloadHandlers } from "./result-set-downloads.ts";
+import { resultSetEditHandlers } from "./result-set-edit-handlers.ts";
 import { resumeHandlers } from "./resume-handlers.ts";
 import { reviewHandlers } from "./review-handlers.ts";
 import { runStreamHandlers } from "./run-stream-handlers.ts";
@@ -87,6 +88,7 @@ export function fakeApiHandlers(scope: FakeApiScope): RequestHandler[] {
     ...createdRecordHandlers(),
     ...uploadHandlers(),
     ...deletedResultSetHandlers(),
+    ...resultSetEditHandlers(),
     ...resultSetDownloadHandlers(),
     ...settingsHandlers(),
     ...correctionsHandlers(),

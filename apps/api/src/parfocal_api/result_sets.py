@@ -83,6 +83,7 @@ class ResultSet(BaseModel):
     project_id: uuid.UUID
     slide_id: uuid.UUID
     name: str
+    note: str | None
     model_version: str | None
     source: ResultSource
     source_file: str | None

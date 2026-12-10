@@ -141,6 +141,7 @@ projects = Table(
     ),
     Column("study_template_id", Uuid[uuid.UUID](), nullable=True, info=OPERATIONAL),
     tenant_foreign_key("study_template_id", "study_templates"),
+    Column("protocol", Text, nullable=True, info=OPERATIONAL),
     Column("match_iou", Float[float](), nullable=False, server_default="0.5", info=OPERATIONAL),
     Column(
         "match_distance_um", Float[float](), nullable=False, server_default="4", info=OPERATIONAL

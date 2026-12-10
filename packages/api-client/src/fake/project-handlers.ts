@@ -42,6 +42,7 @@ import {
   liveSlides,
   orderProjectFolders,
 } from "./folder-handlers.ts";
+import { withEdits } from "./result-set-edit-log.ts";
 import { hidesRt17Sets, rt17SetId } from "./review-decisions.ts";
 import {
   folders,
@@ -268,6 +269,7 @@ export const toSlideResultSets = (
         project_id: project.id,
         slide_id: slide.id,
         name: set.name,
+        note: null,
         model_version: set.version,
         source: set.source === "run" ? "run" : "import",
         source_file: set.source === "imported" ? `${fileBase}_camelyon.geojson` : null,
@@ -588,7 +590,7 @@ export function projectHandlers(): RequestHandler[] {
       const shown = hidesRt17Sets(request, String(params.slideId))
         ? sets.filter((set) => set.id !== rt17SetId())
         : sets;
-      return withoutDeleted([...shown, ...addedResultSets(slideId)]);
+      return withEdits(withoutDeleted([...shown, ...addedResultSets(slideId)]));
     }),
     getListSlideAreasMockHandler(({ params }) => toSlideAreas(String(params.slideId))),
     getListProjectClassesMockHandler(({ params }) => toProjectClasses(String(params.projectId))),

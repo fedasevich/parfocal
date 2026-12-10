@@ -45,6 +45,7 @@ def colour_of(name: str) -> int:
 
 type MatchIou = Annotated[float, Field(gt=0, le=1)]
 type MatchDistance = Annotated[float, Field(gt=0, le=50)]
+type Protocol = Annotated[str, StringConstraints(strip_whitespace=True, max_length=20000)]
 
 
 class ProjectDraft(BaseModel):
@@ -63,6 +64,7 @@ class ProjectChange(BaseModel):
     study_template_id: uuid.UUID | None = None
     match_iou: MatchIou | None = None
     match_distance_um: MatchDistance | None = None
+    protocol: Protocol | None = None
 
 
 class ProjectMember(BaseModel):
@@ -95,6 +97,7 @@ class Project(BaseModel):
     study_template_id: uuid.UUID | None
     match_iou: float
     match_distance_um: float
+    protocol: str
     archived_at: datetime | None
     created_at: datetime
     sample: bool
@@ -237,6 +240,7 @@ def project_from(principal: Principal, row: Any, member_rows: list[Any]) -> Proj
         study_template_id=row.study_template_id,
         match_iou=row.match_iou,
         match_distance_um=row.match_distance_um,
+        protocol=row.protocol or "",
         archived_at=row.archived_at,
         created_at=row.created_at,
         sample=row.sample,
@@ -469,7 +473,7 @@ async def update_project(
     values = {
         field: value
         for field, value in change.model_dump(exclude_none=True).items()
-        if getattr(row, field) != value
+        if (row.protocol or "" if field == "protocol" else getattr(row, field)) != value
     }
     if values:
         await connection.execute(

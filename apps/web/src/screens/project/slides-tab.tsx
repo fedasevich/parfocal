@@ -63,6 +63,7 @@ import { FolderSlidesEditor } from "./folder-slides-editor.tsx";
 import { failureText } from "./new-forms-model.ts";
 import { usePeople } from "./people.ts";
 import { ResultSetDeleteDialog } from "./result-set-delete-dialog.tsx";
+import { ResultSetEditDialog } from "./result-set-edit-dialog.tsx";
 import { summaryOf } from "./result-set-summary.ts";
 import { SlideDeleteDialog } from "./slide-delete-dialog.tsx";
 import { useSlideDraggable } from "./slide-drag.ts";
@@ -1063,6 +1064,7 @@ function ResultSetDetail({ project, slide }: { project: Project; slide: ProjectS
   const format = useFormat();
   const navigate = useNavigate();
   const [deleting, setDeleting] = useState<ResultSet | undefined>();
+  const [editing, setEditing] = useState<ResultSet | undefined>();
   const open = (target: Partial<SlideLinkTarget>) =>
     void navigate(slideLink({ projectId: project.id, slideId: slide.id, ...target }));
   const show = (set: ResultSet) => open({ setId: set.id });
@@ -1091,6 +1093,9 @@ function ResultSetDetail({ project, slide }: { project: Project; slide: ProjectS
                     ? t`Imported from ${set.source_file ?? "a file"}`
                     : t`Run here on the lab server`}
                 </small>
+                {set.note ? (
+                  <small className="block truncate text-caption text-fg-dim">{set.note}</small>
+                ) : null}
               </span>
               <ResultSetCounts set={set} />
               <Person
@@ -1108,6 +1113,14 @@ function ResultSetDetail({ project, slide }: { project: Project; slide: ProjectS
                   <Trans>Compare</Trans>
                 </Button>
                 <ResultSetDownloadMenu set={set} />
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  aria-label={t`Edit ${set.name}`}
+                  onClick={() => setEditing(set)}
+                >
+                  <Trans>Edit</Trans>
+                </Button>
                 <Button
                   size="sm"
                   variant="ghost"
@@ -1154,6 +1167,9 @@ function ResultSetDetail({ project, slide }: { project: Project; slide: ProjectS
         </div>
         {deleting ? (
           <ResultSetDeleteDialog set={deleting} onClose={() => setDeleting(undefined)} />
+        ) : null}
+        {editing ? (
+          <ResultSetEditDialog set={editing} onClose={() => setEditing(undefined)} />
         ) : null}
         {comparing ? (
           <CompareSetupDialog

@@ -46,6 +46,7 @@ import { taskDisplayFor } from "./display-settings.ts";
 import { editedSlideLabel, isFolderDeleted, isSlideDeleted } from "./folder-handlers.ts";
 import { drawnPage } from "./page-flags.ts";
 import { queueTaskView } from "./queue-scene.ts";
+import { withEdits } from "./result-set-edit-log.ts";
 import {
   decisionNotesOf,
   decisionsFor,
@@ -454,6 +455,7 @@ export const projectResultSets = (projectId: string): ResultSet[] => {
       project_id: project.id,
       slide_id: firstSlide?.id ?? "",
       name: set.name,
+      note: null,
       model_version: set.version,
       source: set.source === "run" ? "run" : "import",
       source_file: set.source === "imported" ? "tumor_009_camelyon.geojson" : null,
@@ -743,8 +745,10 @@ export function workHandlers(): RequestHandler[] {
     }),
     getListProjectResultSetsMockHandler(({ params, request }) => {
       const sets = projectResultSets(String(params.projectId));
-      return withoutDeleted(
-        hidesRt17SetsOnProject(request) ? sets.filter((set) => set.id !== rt17SetId()) : sets,
+      return withEdits(
+        withoutDeleted(
+          hidesRt17SetsOnProject(request) ? sets.filter((set) => set.id !== rt17SetId()) : sets,
+        ),
       );
     }),
     getListNotificationsMockHandler(({ request }) => inbox.list(new URL(request.url))),

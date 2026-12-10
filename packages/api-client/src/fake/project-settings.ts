@@ -10,6 +10,7 @@ export type ProjectDefaults = {
   study_template_id: string | null;
   match_iou: number;
   match_distance_um: number;
+  protocol: string;
 };
 
 const storageKey = "parfocal.fake.project-settings";
@@ -46,6 +47,7 @@ export const projectDefaultsOf = (project: ScenarioProject): ProjectDefaults => 
     studyTemplates.find((template) => template.name === project.studyTemplate)?.id ?? null,
   match_iou: 0.5,
   match_distance_um: 4,
+  protocol: "",
   ...readStored()[project.id],
 });
 
