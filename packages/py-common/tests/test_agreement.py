@@ -1,5 +1,6 @@
 import math
 import random
+from collections.abc import Callable
 from importlib import import_module
 from typing import Any
 
@@ -389,7 +390,10 @@ def multi_slide_objects() -> tuple[list[AiObject], list[Added]]:
 
 
 def reference_bootstrap_interval(
-    slides: list[str], fn: Any, resamples: int = BOOTSTRAP_RESAMPLES, seed: int = BOOTSTRAP_SEED
+    slides: list[str],
+    fn: Callable[[list[str]], float | None],
+    resamples: int = BOOTSTRAP_RESAMPLES,
+    seed: int = BOOTSTRAP_SEED,
 ) -> tuple[float, float]:
     rng = random.Random(seed)
     draws = [
@@ -433,9 +437,20 @@ def test_wilson_refuses_invalid_denominators_and_propagates_to_every_proportion(
     assert wilson(6, 5) is None
     items, extras = multi_slide_objects()
     cells = [
-        AiObject("s1", "cell", 1, "tumor", {"r0": ReviewDecision("agree"), "r1": ReviewDecision("agree")}),
-        AiObject("s2", "cell", 2, "tumor", {"r0": ReviewDecision("agree"), "r1": ReviewDecision("disagree")}, "disagree"),
-        AiObject("s3", "cell", 3, "tumor", {"r0": ReviewDecision("agree"), "r1": ReviewDecision("agree")}),
+        AiObject(
+            "s1", "cell", 1, "tumor", {"r0": ReviewDecision("agree"), "r1": ReviewDecision("agree")}
+        ),
+        AiObject(
+            "s2",
+            "cell",
+            2,
+            "tumor",
+            {"r0": ReviewDecision("agree"), "r1": ReviewDecision("disagree")},
+            "disagree",
+        ),
+        AiObject(
+            "s3", "cell", 3, "tumor", {"r0": ReviewDecision("agree"), "r1": ReviewDecision("agree")}
+        ),
     ]
     counts = overall(confusion(items, extras), "region")
     for ratio_out in (counts.precision, counts.sensitivity, *cell_agreement(cells)):
@@ -449,7 +464,9 @@ def test_wilson_refuses_invalid_denominators_and_propagates_to_every_proportion(
         )
 
 
-def test_bootstrap_intervals_over_slides_match_reference_for_kappa_fleiss_alpha_f1_and_dice() -> None:
+def test_bootstrap_intervals_over_slides_match_reference_for_kappa_fleiss_alpha_f1_and_dice() -> (
+    None
+):
     items, extras = multi_slide_objects()
     slides = sorted(SLIDE_DECISIONS)
 
@@ -523,9 +540,7 @@ def test_bootstrap_intervals_over_slides_match_reference_for_kappa_fleiss_alpha_
     assert alpha_ci is not None
 
     def ref_alpha(drawn: list[str]) -> float:
-        rows: list[list[str | None]] = [
-            list(row) for s in drawn for row in SLIDE_DECISIONS[s]
-        ]
+        rows: list[list[str | None]] = [list(row) for s in drawn for row in SLIDE_DECISIONS[s]]
         return float(krippendorff.alpha(reliability(rows), level_of_measurement="nominal"))
 
     ref_al_low, ref_al_high = reference_bootstrap_interval(slides, ref_alpha)
@@ -556,7 +571,9 @@ def test_bootstrap_intervals_over_slides_match_reference_for_kappa_fleiss_alpha_
         return float(sklearn_metrics.f1_score(y_true, y_pred))
 
     ref_f1_low, ref_f1_high = reference_bootstrap_interval(slides, ref_f1)
-    assert overall(confusion(items, extras), "region").f1 == pytest.approx(ref_f1(slides), abs=1e-12)
+    assert overall(confusion(items, extras), "region").f1 == pytest.approx(
+        ref_f1(slides), abs=1e-12
+    )
     assert (f1_ci.low, f1_ci.high) == (
         pytest.approx(ref_f1_low, abs=1e-12),
         pytest.approx(ref_f1_high, abs=1e-12),
@@ -622,7 +639,13 @@ def test_weighted_kappa_and_ordinal_alpha_bootstrap_intervals_match_reference() 
 
     ans_ci = answer_alpha_interval(items)
     assert ans_ci is not None
-    opinion_slides: list[list[object]] = [[5, 4, None], [2, 2, 1], [3, None, 3], [1, 2, 1], [None, 4, 5]]
+    opinion_slides: list[list[object]] = [
+        [5, 4, None],
+        [2, 2, 1],
+        [3, None, 3],
+        [1, 2, 1],
+        [None, 4, 5],
+    ]
     op_ci = opinion_alpha_interval("scale", opinion_slides)
     assert isinstance(op_ci, Interval)
     assert op_ci.low <= (opinion_alpha("scale", opinion_slides) or 0.0) <= op_ci.high

@@ -225,8 +225,16 @@ def test_empty_denominators_are_not_available() -> None:
 
 def test_single_slide_bootstrap_intervals_are_none() -> None:
     single = [
-        AiObject("s1", "region", 1, "tumor", {"a": ReviewDecision("agree"), "b": ReviewDecision("agree")}),
-        AiObject("s1", "region", 2, "tumor", {"a": ReviewDecision("disagree"), "b": ReviewDecision("agree")}),
+        AiObject(
+            "s1", "region", 1, "tumor", {"a": ReviewDecision("agree"), "b": ReviewDecision("agree")}
+        ),
+        AiObject(
+            "s1",
+            "region",
+            2,
+            "tumor",
+            {"a": ReviewDecision("disagree"), "b": ReviewDecision("agree")},
+        ),
     ]
     (pair,) = pairwise_kappa(single)
     assert pair.interval is None

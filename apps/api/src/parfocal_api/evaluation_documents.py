@@ -45,7 +45,7 @@ FONT_SANS = "IBM Plex Sans"
 FONT_MONO = "IBM Plex Mono"
 
 
-make_oxml: Any = getattr(oxml, "OxmlElement")
+make_oxml: Any = vars(oxml)["OxmlElement"]
 
 
 def shade_cell(cell: Any, fill_hex: str) -> None:

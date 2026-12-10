@@ -325,10 +325,7 @@ def test_every_listed_format_downloads_with_intervals_f1_and_recorded_review_tim
     assert listed_keys == ["pdf", "docx", "html", "decisions", "objects", "geojson", "json"]
     assert 840_000 <= report["slide_rows"][0]["review_ms"] < 845_000
 
-    responses = {
-        key: exported(api, r, EXPORT_OF_DOWNLOAD[key])
-        for key in listed_keys
-    }
+    responses = {key: exported(api, r, EXPORT_OF_DOWNLOAD[key]) for key in listed_keys}
     assert responses["pdf"].headers["content-type"] == "application/pdf"
     assert (
         responses["docx"].headers["content-type"]
