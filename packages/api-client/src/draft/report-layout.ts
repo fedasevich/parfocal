@@ -13,6 +13,7 @@ export const ReportBlockKind = {
   text: "text",
   comparison: "comparison",
   aiChanges: "ai-changes",
+  firstReadChanges: "first-read-changes",
 } as const;
 
 export const reportBlockSchema = z.object({
@@ -32,6 +33,7 @@ export const reportBlockSchema = z.object({
   slide_id: z.string().nullable().optional(),
   object_id: z.string().nullable().optional(),
   task_id: z.string().nullable().optional(),
+  questions: z.array(z.string()).nullable().optional(),
 });
 
 export type EvaluationReportBlock = z.infer<typeof reportBlockSchema>;
@@ -48,7 +50,9 @@ export const reportFormatSchema = z.object({
   decimals: z.number().int().min(0).max(4).default(2),
   appendices: z.array(z.enum(["objects", "decisions", "methods"])).default(["objects"]),
   downloads: z
-    .array(z.enum(["pdf", "docx", "html", "decisions", "objects", "geojson", "json"]))
+    .array(
+      z.enum(["pdf", "docx", "html", "decisions", "objects", "geojson", "json", "first-reads"]),
+    )
     .default(["pdf", "docx", "decisions", "objects", "geojson"]),
 });
 
@@ -95,6 +99,7 @@ export const blockUnits: Record<string, number> = {
   text: 3,
   comparison: 4,
   "ai-changes": 5,
+  "first-read-changes": 5,
 };
 
 const firstPageUnits = 5;

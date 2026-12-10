@@ -30,6 +30,7 @@ from parfocal_api.evaluation import (
 )
 from parfocal_api.evaluation_documents import docx_of, html_of
 from parfocal_api.evaluation_paper import Paper, paper_json, paper_of
+from parfocal_api.first_read_changes import FIRST_READ_COLUMNS, first_read_rows
 from parfocal_api.locales import DEFAULT_LOCALE, Locale
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import Principal
@@ -127,6 +128,7 @@ class ExportKind(StrEnum):
     OBJECTS = "objects.csv"
     ANNOTATIONS_JSON = "annotations.json"
     ANNOTATIONS_GEOJSON = "annotations.geojson"
+    FIRST_READS = "first-reads.csv"
 
 
 MEDIA_TYPES = {
@@ -137,6 +139,7 @@ MEDIA_TYPES = {
     ExportKind.OBJECTS: "text/csv; charset=utf-8",
     ExportKind.ANNOTATIONS_JSON: "application/json",
     ExportKind.ANNOTATIONS_GEOJSON: "application/geo+json",
+    ExportKind.FIRST_READS: "text/csv; charset=utf-8",
 }
 
 
@@ -687,6 +690,11 @@ async def export_task_evaluation(
         case ExportKind.OBJECTS:
             content = csv_text(
                 OBJECT_COLUMNS, await object_rows(connection, task, version, results)
+            )
+        case ExportKind.FIRST_READS:
+            content = csv_text(
+                FIRST_READ_COLUMNS,
+                await first_read_rows(connection, task.id, version.number, version.checksum),
             )
         case ExportKind.ANNOTATIONS_JSON:
             content = await annotations_json(connection, results, task, version)

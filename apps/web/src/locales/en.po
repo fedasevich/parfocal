@@ -1351,6 +1351,12 @@ msgstr "{0} picked"
 msgid "{0} points here"
 msgstr "{0} points here"
 
+#. placeholder {0}: row.raised
+#. placeholder {1}: row.lowered
+#: src/screens/evaluation/report-pages.tsx
+msgid "{0} raised, {1} lowered"
+msgstr "{0} raised, {1} lowered"
+
 #. placeholder {0}: session.profile.title
 #: src/screens/input-traces/input-traces.tsx
 msgid "{0} recorded"
@@ -1521,6 +1527,12 @@ msgstr "{0} then …"
 #: src/screens/sign-off/sign-off-screen.tsx
 msgid "{0} thing{1} to finish first."
 msgstr "{0} thing{1} to finish first."
+
+#. placeholder {0}: move.count
+#. placeholder {1}: move.to
+#: src/screens/evaluation/report-pages.tsx
+msgid "{0} to {1}"
+msgstr "{0} to {1}"
 
 #. placeholder {0}: Math.min(...counts)
 #. placeholder {1}: Math.max(...counts)
@@ -2833,6 +2845,10 @@ msgstr "1 file waits for a slide. Without one it stays out."
 msgid "1 folder, {inProject} in the project"
 msgstr "1 folder, {inProject} in the project"
 
+#: ../../packages/ui/src/components/report-editor-pages.tsx
+msgid "1 moved"
+msgstr "1 moved"
+
 #: ../../packages/ui/src/components/display-panel.tsx
 msgid "1 px"
 msgstr "1 px"
@@ -2891,6 +2907,10 @@ msgstr "2 of 3"
 #: ../../packages/ui/src/components/display-panel.tsx
 msgid "2 px"
 msgstr "2 px"
+
+#: ../../packages/ui/src/components/report-editor-pages.tsx
+msgid "2 raised, 1 lowered"
+msgstr "2 raised, 1 lowered"
 
 #: ../../packages/ui/src/components/smart-minimap.tsx
 msgid "2.5px solid #2563eb"
@@ -5305,6 +5325,8 @@ msgstr "Change the type of {0}?"
 msgid "Change type"
 msgstr "Change type"
 
+#: ../../packages/ui/src/components/report-editor-pages.tsx
+#: src/screens/evaluation/report-pages.tsx
 #: src/screens/review/object-edit-history.tsx
 msgid "Changed"
 msgstr "Changed"
@@ -5340,6 +5362,10 @@ msgstr "Changed cells"
 #: src/screens/new-task/check-step.tsx
 msgid "Changed from {0}. The report still uses the template."
 msgstr "Changed from {0}. The report still uses the template."
+
+#: src/screens/evaluation/report-pages.tsx
+msgid "Changed share"
+msgstr "Changed share"
 
 #: ../../packages/ui/src/components/display-panel.tsx
 msgid "Changed since you picked {current}. Save as keeps it as a preset."
@@ -7026,6 +7052,11 @@ msgstr "Digits cannot set a type and cells read as no type until the project has
 msgid "Dimmer"
 msgstr "Dimmer"
 
+#: ../../packages/ui/src/components/report-editor-pages.tsx
+#: src/screens/evaluation/report-pages.tsx
+msgid "Direction"
+msgstr "Direction"
+
 #: src/screens/settings/shortcuts-section.tsx
 msgid "Directions come as a set of four."
 msgstr "Directions come as a set of four."
@@ -8366,6 +8397,10 @@ msgstr "First read"
 #: src/screens/admin/template-editor.tsx
 msgid "First read without the AI"
 msgstr "First read without the AI"
+
+#: src/screens/evaluation/task-outputs.tsx
+msgid "First reads and aided answers"
+msgstr "First reads and aided answers"
 
 #: src/screens/onboarding/invite-screen.tsx
 msgid "First slide"
@@ -11952,6 +11987,10 @@ msgstr "No reviewer answered the opinion form."
 msgid "No reviewer gave a reason for disagreeing."
 msgstr "No reviewer gave a reason for disagreeing."
 
+#: src/screens/evaluation/report-pages.tsx
+msgid "No reviewer has a first read to compare yet."
+msgstr "No reviewer has a first read to compare yet."
+
 #: src/screens/admin/people.tsx
 msgid "No reviewers"
 msgstr "No reviewers"
@@ -12071,6 +12110,10 @@ msgstr "No tokens yet"
 msgid "No tumor flagged"
 msgstr "No tumor flagged"
 
+#: ../../packages/ui/src/components/report-editor-pages.tsx
+msgid "No tumour"
+msgstr "No tumour"
+
 #: src/screens/settings/shortcuts-section.tsx
 msgid "No two actions share a key."
 msgstr "No two actions share a key."
@@ -12103,6 +12146,7 @@ msgstr "Nobody is behind right now"
 msgid "Nobody yet"
 msgstr "Nobody yet"
 
+#: src/screens/evaluation/report-pages.tsx
 #: src/screens/my-work/all-slides-tab.tsx
 #: src/screens/worklist-spike/worklist-spike.tsx
 msgid "none"
@@ -12885,6 +12929,10 @@ msgstr "One line per object, with its AI class, the agree, disagree and unsure c
 #: src/screens/evaluation/task-outputs.tsx
 msgid "One line per reviewer answer, with the decision, the reasons and the consensus."
 msgstr "One line per reviewer answer, with the decision, the reasons and the consensus."
+
+#: src/screens/evaluation/task-outputs.tsx
+msgid "One line per unaided answer, next to the answer after the AI was shown."
+msgstr "One line per unaided answer, next to the answer after the AI was shown."
 
 #: src/screens/new-task/how-step.tsx
 msgid "One object at a time with big buttons. They can still zoom and pan."
@@ -14424,6 +14472,7 @@ msgstr "QR code for signing in with a phone"
 msgid "Quality"
 msgstr "Quality"
 
+#: src/screens/evaluation/report-pages.tsx
 #: src/screens/new-task/task-edit-rules.tsx
 msgid "Question"
 msgstr "Question"
@@ -17798,6 +17847,11 @@ msgstr "State"
 msgid "Status"
 msgstr "Status"
 
+#: ../../packages/ui/src/components/report-editor-pages.tsx
+#: src/screens/evaluation/report-pages.tsx
+msgid "Stayed"
+msgstr "Stayed"
+
 #: ../../packages/ui/src/components/display-panel.tsx
 msgid "stays after an answer"
 msgstr "stays after an answer"
@@ -20624,6 +20678,11 @@ msgstr "Typing on"
 #: src/annotations/use-proposals.ts
 msgid "Typing was cancelled."
 msgstr "Typing was cancelled."
+
+#: ../../packages/ui/src/components/report-editor-pages.tsx
+#: src/screens/evaluation/report-pages.tsx
+msgid "Unaided answer"
+msgstr "Unaided answer"
 
 #: ../../packages/ui/src/components/person.tsx
 msgid "Unassigned"

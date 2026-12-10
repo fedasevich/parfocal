@@ -23,6 +23,7 @@ from parfocal_api.evaluation_versions import (
     reviewers_of,
     versions_of,
 )
+from parfocal_api.first_read_changes import FirstReadChange, first_read_changes
 from parfocal_api.my_work import ProjectRef
 from parfocal_api.opinion_forms import form_of
 from parfocal_api.permissions import Permission, require
@@ -62,6 +63,7 @@ DOWNLOAD_LABELS = {
     "objects": "Objects with full IDs, CSV",
     "geojson": "Reviewed annotations, GeoJSON",
     "json": "Reviewed annotations, JSON",
+    "first-reads": "First reads and aided answers, CSV",
 }
 
 
@@ -130,6 +132,7 @@ class EvaluationReport(BaseModel):
     slide_rows: list[EvaluationReportSlide] = []
     opinion_question: str
     changes: list[EvaluationChange]
+    first_read_changes: list[FirstReadChange] = []
 
 
 router = APIRouter(tags=["review-tasks"])
@@ -409,4 +412,5 @@ async def get_evaluation_report(
         slide_rows=await slide_summaries_of(connection, task_id, objects),
         opinion_question=await opinion_question_of(connection, task),
         changes=[as_change(row, labels) for row in changes],
+        first_read_changes=await first_read_changes(connection, task_id),
     )

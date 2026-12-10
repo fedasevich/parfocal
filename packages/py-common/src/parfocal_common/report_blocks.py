@@ -29,6 +29,7 @@ class BlockKind(StrEnum):
     TEXT = "text"
     COMPARISON = "comparison"
     AI_CHANGES = "ai-changes"
+    FIRST_READ_CHANGES = "first-read-changes"
 
 
 type Metric = Literal["sensitivity", "precision", "f1", "dice", "kappa", "cell-agreement"]
@@ -38,7 +39,9 @@ type SlideColumn = Literal["objects", "disagreements", "time"]
 type ChangeGroup = Literal["class", "slide"]
 type ChartStyle = Literal["bars", "table"]
 type Layer = Literal["ai", "reviewed"]
-type Download = Literal["pdf", "docx", "html", "decisions", "objects", "geojson", "json"]
+type Download = Literal[
+    "pdf", "docx", "html", "decisions", "objects", "geojson", "json", "first-reads"
+]
 type Appendix = Literal["objects", "decisions", "methods"]
 
 type BlockTitle = Annotated[
@@ -175,6 +178,16 @@ class Comparison(Block):
         return self
 
 
+class FirstReadChanges(Block):
+    kind: Literal["first-read-changes"]
+    questions: Annotated[list[QuestionKey], Field(min_length=1, max_length=12)] | None = None
+
+    @model_validator(mode="after")
+    def unique(self) -> FirstReadChanges:
+        distinct(self.questions)
+        return self
+
+
 class ExpertChanges(Block):
     kind: Literal["ai-changes"]
     group_by: ChangeGroup = "class"
@@ -193,7 +206,8 @@ type ReportBlock = Annotated[
     | SlideFigure
     | TextBlock
     | Comparison
-    | ExpertChanges,
+    | ExpertChanges
+    | FirstReadChanges,
     Field(discriminator="kind"),
 ]
 type ReportBlocks = Annotated[list[ReportBlock], Field(max_length=MAX_BLOCKS)]
@@ -218,7 +232,7 @@ class ReportFormat(BaseModel):
     label_language: Literal["en", "cs", "de"] = "en"
     decimals: Annotated[StrictInt, Field(ge=0, le=4)] = 2
     appendices: Annotated[list[Appendix], Field(max_length=3)] = ["objects"]
-    downloads: Annotated[list[Download], Field(min_length=1, max_length=7)] = [
+    downloads: Annotated[list[Download], Field(min_length=1, max_length=8)] = [
         "pdf",
         "docx",
         "decisions",

@@ -199,6 +199,9 @@ def part_of(block: ReportBlock, decimals: int) -> SamplePart:
             for name in found["metrics"]
         )
         return SampleTable(("Metric", "RT-14", "RT-15"), rows)
+    if kind == "first-read-changes":
+        rows = (("Tumor", "9", "3", "2 raised, 1 lowered"), ("No tumour", "11", "1", "1 moved"))
+        return SampleTable(("Unaided answer", "Stayed", "Changed", "Direction"), rows)
     group = "Slide" if found["group_by"] == "slide" else "Class"
     rows = (("Tumor", "331", "52", "29"), ("Inflammatory", "204", "31", "26"))
     return SampleTable((group, "Kept", "Edited", "Deleted"), rows)

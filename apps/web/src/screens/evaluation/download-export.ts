@@ -15,6 +15,7 @@ const kindOfFormat: Record<string, ExportKind> = {
   objects: ExportKind.objectscsv,
   geojson: ExportKind.annotationsgeojson,
   json: ExportKind.annotationsjson,
+  "first-reads": ExportKind["first-readscsv"],
 };
 
 const zonedKinds: ReadonlySet<ExportKind> = new Set([

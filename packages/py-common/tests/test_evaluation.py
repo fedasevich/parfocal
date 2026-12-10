@@ -12,6 +12,7 @@ from parfocal_common.evaluation import (
     Consensus,
     Opinion,
     Ratio,
+    ReadPair,
     ReviewDecision,
     cell_agreement,
     confusion,
@@ -24,6 +25,7 @@ from parfocal_common.evaluation import (
     mean_kappa_interval,
     overall,
     pairwise_kappa,
+    read_changes,
     reasons,
     retyped_to,
     summarise,
@@ -245,3 +247,37 @@ def test_single_slide_bootstrap_intervals_are_none() -> None:
     assert decision_fleiss(single) is None
     assert decision_fleiss_interval(single) is None
     assert isinstance(overall(confusion(single, []), "region").precision.interval, Interval)
+
+
+def test_read_changes_count_stayed_changed_and_direction() -> None:
+    pairs = [
+        ReadPair("score", "scale", "a", "s1", 2, 4),
+        ReadPair("score", "scale", "a", "s2", 2, 2),
+        ReadPair("score", "scale", "a", "s3", 2, 1),
+        ReadPair("score", "scale", "a", "s4", 2, 5),
+        ReadPair("score", "scale", "b", "s1", 2, 2),
+        ReadPair("diagnosis", "choice", "a", "s1", "No tumour", "Macrometastasis"),
+        ReadPair("diagnosis", "choice", "a", "s2", "No tumour", "Macrometastasis"),
+        ReadPair("diagnosis", "choice", "a", "s3", "No tumour", "No tumour"),
+        ReadPair("flag", "yesno", "a", "s1", True, False),
+        ReadPair("score", "scale", "a", "s5", None, 3),
+        ReadPair("score", "scale", "a", "s6", 3, ""),
+        ReadPair("note", "text", "a", "s1", "x", "y"),
+    ]
+    rows = {(row.key, row.reviewer, row.answer): row for row in read_changes(pairs)}
+    assert len(rows) == 4
+    score = rows[("score", "a", "2")]
+    assert (score.stayed, score.changed, score.raised, score.lowered) == (1, 3, 2, 1)
+    assert score.moves == {"1": 1, "4": 1, "5": 1}
+    assert score.share.value == 0.75
+    assert score.share.interval == wilson(3, 4)
+    assert rows[("score", "b", "2")].changed == 0
+    diagnosis = rows[("diagnosis", "a", "No tumour")]
+    assert (diagnosis.stayed, diagnosis.changed, diagnosis.raised) == (1, 2, 0)
+    assert diagnosis.moves == {"Macrometastasis": 2}
+    flag = rows[("flag", "a", "yes")]
+    assert flag.moves == {"no": 1}
+
+
+def test_read_changes_empty_without_pairs() -> None:
+    assert read_changes([]) == []

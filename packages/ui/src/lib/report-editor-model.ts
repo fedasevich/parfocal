@@ -10,7 +10,8 @@ export type BlockKind =
   | "slide-figure"
   | "text"
   | "comparison"
-  | "ai-changes";
+  | "ai-changes"
+  | "first-read-changes";
 
 export type EditorBlock = {
   id: string;
@@ -36,7 +37,16 @@ export type FormatSettings = {
   label_language: "en" | "cs" | "de";
   decimals: number;
   appendices: ("objects" | "decisions" | "methods")[];
-  downloads: ("pdf" | "docx" | "html" | "decisions" | "objects" | "geojson" | "json")[];
+  downloads: (
+    | "pdf"
+    | "docx"
+    | "html"
+    | "decisions"
+    | "objects"
+    | "geojson"
+    | "json"
+    | "first-reads"
+  )[];
 };
 
 export const defaultFormat: FormatSettings = {
@@ -92,6 +102,10 @@ export const blockCopy: Record<BlockKind, BlockCopy> = {
     name: "How the experts changed the AI",
     shows: "Confirmed, edited, deleted, unchecked and added objects per class",
   },
+  "first-read-changes": {
+    name: "Unaided against aided answers",
+    shows: "How each reviewer's answers stayed or changed once the AI was shown",
+  },
 };
 
 export const blockKinds = Object.keys(blockCopy) as BlockKind[];
@@ -116,6 +130,7 @@ const blockDefaults: Record<BlockKind, Record<string, unknown>> = {
   text: { body: "" },
   comparison: { task_id: null, metrics: ["sensitivity", "precision", "dice"] },
   "ai-changes": { group_by: "class", people: true },
+  "first-read-changes": { questions: null },
 };
 
 let counter = 0;
@@ -404,6 +419,7 @@ export const blockFields: Record<BlockKind, BlockField[]> = {
     },
     { kind: "toggle", key: "people", label: "Split by person" },
   ],
+  "first-read-changes": [],
 };
 
 export const metricOrder = metricOptions.map((option) => option.value);

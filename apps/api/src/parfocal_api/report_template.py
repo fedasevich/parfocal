@@ -13,6 +13,7 @@ from parfocal_common.report_blocks import (
     ConfusionMatrix,
     DisagreementReasons,
     ExpertChanges,
+    FirstReadChanges,
     HeadlineNumbers,
     OpinionAnswers,
     RegionMetrics,
@@ -97,6 +98,7 @@ REPORT_MESSAGES: Mapping[str, str] = {
     "report.empty.text": "This text block is empty.",
     "report.empty.comparison": "Pick a review task to compare with.",
     "report.empty.ai-changes": "Only an annotate task counts how the experts changed the AI.",
+    "report.empty.first-read-changes": "No reviewer has a first read to compare yet.",
     "report.empty.compared-missing": "The review task to compare with is not available.",
     "report.sample": "This report covers a sample of the slides.",
     "report.ai-changes.slide": "Slide",
@@ -710,6 +712,8 @@ def render_report(data: ReportData, locale: Locale = DEFAULT_LOCALE) -> Rendered
                 return comparison(block)
             case ExpertChanges():
                 return ai_changes(block)
+            case FirstReadChanges():
+                return said("report.empty.first-read-changes")
 
     def block_lines(block: ReportBlock) -> list[str]:
         title = [section(block.title)] if block.show_title else []

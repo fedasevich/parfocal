@@ -37,6 +37,12 @@ export const dataFiles = lazyText(() => [
     title: t`Reviewed annotations, Parfocal JSON`,
     detail: t`The reviewed objects and their outlines in the Parfocal JSON format.`,
   },
+  {
+    format: "first-reads",
+    file: "first-reads.csv",
+    title: t`First reads and aided answers`,
+    detail: t`One line per unaided answer, next to the answer after the AI was shown.`,
+  },
 ]);
 
 export const dataFormats = (): string[] => dataFiles.map((item) => item.format);

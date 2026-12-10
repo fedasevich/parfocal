@@ -64,6 +64,7 @@ import type {
   FinalLayerStatus,
   FinishedTaskPage,
   FirstRead,
+  FirstReadChanges,
   FolderDeleted,
   FolderDetail,
   FolderOrder,
@@ -13023,6 +13024,25 @@ export const getGetEvaluationReportResponseExpertChangesMock = (
   ...overrideResponse,
 });
 
+export const getGetEvaluationReportResponseFirstReadChangesMock = (
+  overrideResponse: Partial<FirstReadChanges> = {},
+): FirstReadChanges => ({
+  ...{
+    title: faker.string.alpha({ length: { min: 1, max: 120 } }),
+    show_title: faker.datatype.boolean(),
+    width: faker.helpers.arrayElement(["full", "half"] as const),
+    page_break: faker.datatype.boolean(),
+    kind: faker.helpers.arrayElement(["first-read-changes"] as const),
+    questions: faker.helpers.arrayElement([
+      Array.from({ length: faker.number.int({ min: 1, max: 12 }) }, (_, i) => i + 1).map(() =>
+        faker.helpers.fromRegExp("^[a-z][a-z0-9_]{0,39}$"),
+      ),
+      null,
+    ]),
+  },
+  ...overrideResponse,
+});
+
 export const getGetEvaluationReportResponseMock = (
   overrideResponse: Partial<Extract<EvaluationReport, object>> = {},
 ): EvaluationReport => ({
@@ -13068,6 +13088,7 @@ export const getGetEvaluationReportResponseMock = (
         { ...getGetEvaluationReportResponseTextBlockMock() },
         { ...getGetEvaluationReportResponseComparisonMock() },
         { ...getGetEvaluationReportResponseExpertChangesMock() },
+        { ...getGetEvaluationReportResponseFirstReadChangesMock() },
       ]),
     ),
     format: {
@@ -13134,6 +13155,37 @@ export const getGetEvaluationReportResponseMock = (
       reason: faker.string.alpha({ length: { min: 10, max: 20 } }),
     }),
   ),
+  first_read_changes: Array.from(
+    { length: faker.number.int({ min: 1, max: 10 }) },
+    (_, i) => i + 1,
+  ).map(() => ({
+    question_key: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    question: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    reviewer_id: faker.string.uuid(),
+    answer: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    stayed: faker.number.int(),
+    changed: faker.number.int(),
+    raised: faker.number.int(),
+    lowered: faker.number.int(),
+    moves: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+      () => ({
+        to: faker.string.alpha({ length: { min: 10, max: 20 } }),
+        count: faker.number.int(),
+      }),
+    ),
+    share: {
+      value: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+      numerator: faker.number.int(),
+      denominator: faker.number.int(),
+      interval: faker.helpers.arrayElement([
+        {
+          low: faker.number.float({ fractionDigits: 2 }),
+          high: faker.number.float({ fractionDigits: 2 }),
+        },
+        null,
+      ]),
+    },
+  })),
   ...overrideResponse,
 });
 
@@ -13379,6 +13431,25 @@ export const getGetTaskReportLayoutResponseExpertChangesMock = (
   ...overrideResponse,
 });
 
+export const getGetTaskReportLayoutResponseFirstReadChangesMock = (
+  overrideResponse: Partial<FirstReadChanges> = {},
+): FirstReadChanges => ({
+  ...{
+    title: faker.string.alpha({ length: { min: 1, max: 120 } }),
+    show_title: faker.datatype.boolean(),
+    width: faker.helpers.arrayElement(["full", "half"] as const),
+    page_break: faker.datatype.boolean(),
+    kind: faker.helpers.arrayElement(["first-read-changes"] as const),
+    questions: faker.helpers.arrayElement([
+      Array.from({ length: faker.number.int({ min: 1, max: 12 }) }, (_, i) => i + 1).map(() =>
+        faker.helpers.fromRegExp("^[a-z][a-z0-9_]{0,39}$"),
+      ),
+      null,
+    ]),
+  },
+  ...overrideResponse,
+});
+
 export const getGetTaskReportLayoutResponseMock = (
   overrideResponse: Partial<Extract<TaskReportLayout, object>> = {},
 ): TaskReportLayout => ({
@@ -13396,6 +13467,7 @@ export const getGetTaskReportLayoutResponseMock = (
       { ...getGetTaskReportLayoutResponseTextBlockMock() },
       { ...getGetTaskReportLayoutResponseComparisonMock() },
       { ...getGetTaskReportLayoutResponseExpertChangesMock() },
+      { ...getGetTaskReportLayoutResponseFirstReadChangesMock() },
     ]),
   ),
   format: {
@@ -13612,6 +13684,25 @@ export const getSetTaskReportLayoutResponseExpertChangesMock = (
   ...overrideResponse,
 });
 
+export const getSetTaskReportLayoutResponseFirstReadChangesMock = (
+  overrideResponse: Partial<FirstReadChanges> = {},
+): FirstReadChanges => ({
+  ...{
+    title: faker.string.alpha({ length: { min: 1, max: 120 } }),
+    show_title: faker.datatype.boolean(),
+    width: faker.helpers.arrayElement(["full", "half"] as const),
+    page_break: faker.datatype.boolean(),
+    kind: faker.helpers.arrayElement(["first-read-changes"] as const),
+    questions: faker.helpers.arrayElement([
+      Array.from({ length: faker.number.int({ min: 1, max: 12 }) }, (_, i) => i + 1).map(() =>
+        faker.helpers.fromRegExp("^[a-z][a-z0-9_]{0,39}$"),
+      ),
+      null,
+    ]),
+  },
+  ...overrideResponse,
+});
+
 export const getSetTaskReportLayoutResponseMock = (
   overrideResponse: Partial<Extract<TaskReportLayout, object>> = {},
 ): TaskReportLayout => ({
@@ -13629,6 +13720,7 @@ export const getSetTaskReportLayoutResponseMock = (
       { ...getSetTaskReportLayoutResponseTextBlockMock() },
       { ...getSetTaskReportLayoutResponseComparisonMock() },
       { ...getSetTaskReportLayoutResponseExpertChangesMock() },
+      { ...getSetTaskReportLayoutResponseFirstReadChangesMock() },
     ]),
   ),
   format: {
@@ -15128,6 +15220,25 @@ export const getListStudyTemplatesResponseExpertChangesMock = (
   ...overrideResponse,
 });
 
+export const getListStudyTemplatesResponseFirstReadChangesMock = (
+  overrideResponse: Partial<FirstReadChanges> = {},
+): FirstReadChanges => ({
+  ...{
+    title: faker.string.alpha({ length: { min: 1, max: 120 } }),
+    show_title: faker.datatype.boolean(),
+    width: faker.helpers.arrayElement(["full", "half"] as const),
+    page_break: faker.datatype.boolean(),
+    kind: faker.helpers.arrayElement(["first-read-changes"] as const),
+    questions: faker.helpers.arrayElement([
+      Array.from({ length: faker.number.int({ min: 1, max: 12 }) }, (_, i) => i + 1).map(() =>
+        faker.helpers.fromRegExp("^[a-z][a-z0-9_]{0,39}$"),
+      ),
+      null,
+    ]),
+  },
+  ...overrideResponse,
+});
+
 export const getListStudyTemplatesResponseScaleQuestionMock = (
   overrideResponse: Partial<ScaleQuestion> = {},
 ): ScaleQuestion => ({
@@ -15222,6 +15333,7 @@ export const getListStudyTemplatesResponseMock = (): StudyTemplateSummary[] =>
         { ...getListStudyTemplatesResponseTextBlockMock() },
         { ...getListStudyTemplatesResponseComparisonMock() },
         { ...getListStudyTemplatesResponseExpertChangesMock() },
+        { ...getListStudyTemplatesResponseFirstReadChangesMock() },
       ]),
     ),
     format: {
@@ -15509,6 +15621,25 @@ export const getCreateStudyTemplateResponseExpertChangesMock = (
   ...overrideResponse,
 });
 
+export const getCreateStudyTemplateResponseFirstReadChangesMock = (
+  overrideResponse: Partial<FirstReadChanges> = {},
+): FirstReadChanges => ({
+  ...{
+    title: faker.string.alpha({ length: { min: 1, max: 120 } }),
+    show_title: faker.datatype.boolean(),
+    width: faker.helpers.arrayElement(["full", "half"] as const),
+    page_break: faker.datatype.boolean(),
+    kind: faker.helpers.arrayElement(["first-read-changes"] as const),
+    questions: faker.helpers.arrayElement([
+      Array.from({ length: faker.number.int({ min: 1, max: 12 }) }, (_, i) => i + 1).map(() =>
+        faker.helpers.fromRegExp("^[a-z][a-z0-9_]{0,39}$"),
+      ),
+      null,
+    ]),
+  },
+  ...overrideResponse,
+});
+
 export const getCreateStudyTemplateResponseScaleQuestionMock = (
   overrideResponse: Partial<ScaleQuestion> = {},
 ): ScaleQuestion => ({
@@ -15604,6 +15735,7 @@ export const getCreateStudyTemplateResponseMock = (
       { ...getCreateStudyTemplateResponseTextBlockMock() },
       { ...getCreateStudyTemplateResponseComparisonMock() },
       { ...getCreateStudyTemplateResponseExpertChangesMock() },
+      { ...getCreateStudyTemplateResponseFirstReadChangesMock() },
     ]),
   ),
   format: {
@@ -15891,6 +16023,25 @@ export const getGetStudyTemplateResponseExpertChangesMock = (
   ...overrideResponse,
 });
 
+export const getGetStudyTemplateResponseFirstReadChangesMock = (
+  overrideResponse: Partial<FirstReadChanges> = {},
+): FirstReadChanges => ({
+  ...{
+    title: faker.string.alpha({ length: { min: 1, max: 120 } }),
+    show_title: faker.datatype.boolean(),
+    width: faker.helpers.arrayElement(["full", "half"] as const),
+    page_break: faker.datatype.boolean(),
+    kind: faker.helpers.arrayElement(["first-read-changes"] as const),
+    questions: faker.helpers.arrayElement([
+      Array.from({ length: faker.number.int({ min: 1, max: 12 }) }, (_, i) => i + 1).map(() =>
+        faker.helpers.fromRegExp("^[a-z][a-z0-9_]{0,39}$"),
+      ),
+      null,
+    ]),
+  },
+  ...overrideResponse,
+});
+
 export const getGetStudyTemplateResponseScaleQuestionMock = (
   overrideResponse: Partial<ScaleQuestion> = {},
 ): ScaleQuestion => ({
@@ -15986,6 +16137,7 @@ export const getGetStudyTemplateResponseMock = (
       { ...getGetStudyTemplateResponseTextBlockMock() },
       { ...getGetStudyTemplateResponseComparisonMock() },
       { ...getGetStudyTemplateResponseExpertChangesMock() },
+      { ...getGetStudyTemplateResponseFirstReadChangesMock() },
     ]),
   ),
   format: {
@@ -16273,6 +16425,25 @@ export const getEditStudyTemplateResponseExpertChangesMock = (
   ...overrideResponse,
 });
 
+export const getEditStudyTemplateResponseFirstReadChangesMock = (
+  overrideResponse: Partial<FirstReadChanges> = {},
+): FirstReadChanges => ({
+  ...{
+    title: faker.string.alpha({ length: { min: 1, max: 120 } }),
+    show_title: faker.datatype.boolean(),
+    width: faker.helpers.arrayElement(["full", "half"] as const),
+    page_break: faker.datatype.boolean(),
+    kind: faker.helpers.arrayElement(["first-read-changes"] as const),
+    questions: faker.helpers.arrayElement([
+      Array.from({ length: faker.number.int({ min: 1, max: 12 }) }, (_, i) => i + 1).map(() =>
+        faker.helpers.fromRegExp("^[a-z][a-z0-9_]{0,39}$"),
+      ),
+      null,
+    ]),
+  },
+  ...overrideResponse,
+});
+
 export const getEditStudyTemplateResponseScaleQuestionMock = (
   overrideResponse: Partial<ScaleQuestion> = {},
 ): ScaleQuestion => ({
@@ -16368,6 +16539,7 @@ export const getEditStudyTemplateResponseMock = (
       { ...getEditStudyTemplateResponseTextBlockMock() },
       { ...getEditStudyTemplateResponseComparisonMock() },
       { ...getEditStudyTemplateResponseExpertChangesMock() },
+      { ...getEditStudyTemplateResponseFirstReadChangesMock() },
     ]),
   ),
   format: {
@@ -16663,6 +16835,25 @@ export const getGetStudyTemplateVersionResponseExpertChangesMock = (
   ...overrideResponse,
 });
 
+export const getGetStudyTemplateVersionResponseFirstReadChangesMock = (
+  overrideResponse: Partial<FirstReadChanges> = {},
+): FirstReadChanges => ({
+  ...{
+    title: faker.string.alpha({ length: { min: 1, max: 120 } }),
+    show_title: faker.datatype.boolean(),
+    width: faker.helpers.arrayElement(["full", "half"] as const),
+    page_break: faker.datatype.boolean(),
+    kind: faker.helpers.arrayElement(["first-read-changes"] as const),
+    questions: faker.helpers.arrayElement([
+      Array.from({ length: faker.number.int({ min: 1, max: 12 }) }, (_, i) => i + 1).map(() =>
+        faker.helpers.fromRegExp("^[a-z][a-z0-9_]{0,39}$"),
+      ),
+      null,
+    ]),
+  },
+  ...overrideResponse,
+});
+
 export const getGetStudyTemplateVersionResponseScaleQuestionMock = (
   overrideResponse: Partial<ScaleQuestion> = {},
 ): ScaleQuestion => ({
@@ -16758,6 +16949,7 @@ export const getGetStudyTemplateVersionResponseMock = (
       { ...getGetStudyTemplateVersionResponseTextBlockMock() },
       { ...getGetStudyTemplateVersionResponseComparisonMock() },
       { ...getGetStudyTemplateVersionResponseExpertChangesMock() },
+      { ...getGetStudyTemplateVersionResponseFirstReadChangesMock() },
     ]),
   ),
   format: {
@@ -17045,6 +17237,25 @@ export const getRetireStudyTemplateResponseExpertChangesMock = (
   ...overrideResponse,
 });
 
+export const getRetireStudyTemplateResponseFirstReadChangesMock = (
+  overrideResponse: Partial<FirstReadChanges> = {},
+): FirstReadChanges => ({
+  ...{
+    title: faker.string.alpha({ length: { min: 1, max: 120 } }),
+    show_title: faker.datatype.boolean(),
+    width: faker.helpers.arrayElement(["full", "half"] as const),
+    page_break: faker.datatype.boolean(),
+    kind: faker.helpers.arrayElement(["first-read-changes"] as const),
+    questions: faker.helpers.arrayElement([
+      Array.from({ length: faker.number.int({ min: 1, max: 12 }) }, (_, i) => i + 1).map(() =>
+        faker.helpers.fromRegExp("^[a-z][a-z0-9_]{0,39}$"),
+      ),
+      null,
+    ]),
+  },
+  ...overrideResponse,
+});
+
 export const getRetireStudyTemplateResponseScaleQuestionMock = (
   overrideResponse: Partial<ScaleQuestion> = {},
 ): ScaleQuestion => ({
@@ -17140,6 +17351,7 @@ export const getRetireStudyTemplateResponseMock = (
       { ...getRetireStudyTemplateResponseTextBlockMock() },
       { ...getRetireStudyTemplateResponseComparisonMock() },
       { ...getRetireStudyTemplateResponseExpertChangesMock() },
+      { ...getRetireStudyTemplateResponseFirstReadChangesMock() },
     ]),
   ),
   format: {
@@ -17427,6 +17639,25 @@ export const getRestoreStudyTemplateResponseExpertChangesMock = (
   ...overrideResponse,
 });
 
+export const getRestoreStudyTemplateResponseFirstReadChangesMock = (
+  overrideResponse: Partial<FirstReadChanges> = {},
+): FirstReadChanges => ({
+  ...{
+    title: faker.string.alpha({ length: { min: 1, max: 120 } }),
+    show_title: faker.datatype.boolean(),
+    width: faker.helpers.arrayElement(["full", "half"] as const),
+    page_break: faker.datatype.boolean(),
+    kind: faker.helpers.arrayElement(["first-read-changes"] as const),
+    questions: faker.helpers.arrayElement([
+      Array.from({ length: faker.number.int({ min: 1, max: 12 }) }, (_, i) => i + 1).map(() =>
+        faker.helpers.fromRegExp("^[a-z][a-z0-9_]{0,39}$"),
+      ),
+      null,
+    ]),
+  },
+  ...overrideResponse,
+});
+
 export const getRestoreStudyTemplateResponseScaleQuestionMock = (
   overrideResponse: Partial<ScaleQuestion> = {},
 ): ScaleQuestion => ({
@@ -17522,6 +17753,7 @@ export const getRestoreStudyTemplateResponseMock = (
       { ...getRestoreStudyTemplateResponseTextBlockMock() },
       { ...getRestoreStudyTemplateResponseComparisonMock() },
       { ...getRestoreStudyTemplateResponseExpertChangesMock() },
+      { ...getRestoreStudyTemplateResponseFirstReadChangesMock() },
     ]),
   ),
   format: {
@@ -17915,6 +18147,25 @@ export const getListTemplateOffersResponseExpertChangesMock = (
   ...overrideResponse,
 });
 
+export const getListTemplateOffersResponseFirstReadChangesMock = (
+  overrideResponse: Partial<FirstReadChanges> = {},
+): FirstReadChanges => ({
+  ...{
+    title: faker.string.alpha({ length: { min: 1, max: 120 } }),
+    show_title: faker.datatype.boolean(),
+    width: faker.helpers.arrayElement(["full", "half"] as const),
+    page_break: faker.datatype.boolean(),
+    kind: faker.helpers.arrayElement(["first-read-changes"] as const),
+    questions: faker.helpers.arrayElement([
+      Array.from({ length: faker.number.int({ min: 1, max: 12 }) }, (_, i) => i + 1).map(() =>
+        faker.helpers.fromRegExp("^[a-z][a-z0-9_]{0,39}$"),
+      ),
+      null,
+    ]),
+  },
+  ...overrideResponse,
+});
+
 export const getListTemplateOffersResponseScaleQuestionMock = (
   overrideResponse: Partial<ScaleQuestion> = {},
 ): ScaleQuestion => ({
@@ -18009,6 +18260,7 @@ export const getListTemplateOffersResponseMock = (): TemplateOffer[] =>
         { ...getListTemplateOffersResponseTextBlockMock() },
         { ...getListTemplateOffersResponseComparisonMock() },
         { ...getListTemplateOffersResponseExpertChangesMock() },
+        { ...getListTemplateOffersResponseFirstReadChangesMock() },
       ]),
     ),
     format: {
@@ -18292,6 +18544,25 @@ export const getOfferStudyTemplateResponseExpertChangesMock = (
   ...overrideResponse,
 });
 
+export const getOfferStudyTemplateResponseFirstReadChangesMock = (
+  overrideResponse: Partial<FirstReadChanges> = {},
+): FirstReadChanges => ({
+  ...{
+    title: faker.string.alpha({ length: { min: 1, max: 120 } }),
+    show_title: faker.datatype.boolean(),
+    width: faker.helpers.arrayElement(["full", "half"] as const),
+    page_break: faker.datatype.boolean(),
+    kind: faker.helpers.arrayElement(["first-read-changes"] as const),
+    questions: faker.helpers.arrayElement([
+      Array.from({ length: faker.number.int({ min: 1, max: 12 }) }, (_, i) => i + 1).map(() =>
+        faker.helpers.fromRegExp("^[a-z][a-z0-9_]{0,39}$"),
+      ),
+      null,
+    ]),
+  },
+  ...overrideResponse,
+});
+
 export const getOfferStudyTemplateResponseScaleQuestionMock = (
   overrideResponse: Partial<ScaleQuestion> = {},
 ): ScaleQuestion => ({
@@ -18387,6 +18658,7 @@ export const getOfferStudyTemplateResponseMock = (
       { ...getOfferStudyTemplateResponseTextBlockMock() },
       { ...getOfferStudyTemplateResponseComparisonMock() },
       { ...getOfferStudyTemplateResponseExpertChangesMock() },
+      { ...getOfferStudyTemplateResponseFirstReadChangesMock() },
     ]),
   ),
   format: {
@@ -18671,6 +18943,25 @@ export const getAcceptTemplateOfferResponseExpertChangesMock = (
   ...overrideResponse,
 });
 
+export const getAcceptTemplateOfferResponseFirstReadChangesMock = (
+  overrideResponse: Partial<FirstReadChanges> = {},
+): FirstReadChanges => ({
+  ...{
+    title: faker.string.alpha({ length: { min: 1, max: 120 } }),
+    show_title: faker.datatype.boolean(),
+    width: faker.helpers.arrayElement(["full", "half"] as const),
+    page_break: faker.datatype.boolean(),
+    kind: faker.helpers.arrayElement(["first-read-changes"] as const),
+    questions: faker.helpers.arrayElement([
+      Array.from({ length: faker.number.int({ min: 1, max: 12 }) }, (_, i) => i + 1).map(() =>
+        faker.helpers.fromRegExp("^[a-z][a-z0-9_]{0,39}$"),
+      ),
+      null,
+    ]),
+  },
+  ...overrideResponse,
+});
+
 export const getAcceptTemplateOfferResponseScaleQuestionMock = (
   overrideResponse: Partial<ScaleQuestion> = {},
 ): ScaleQuestion => ({
@@ -18766,6 +19057,7 @@ export const getAcceptTemplateOfferResponseMock = (
       { ...getAcceptTemplateOfferResponseTextBlockMock() },
       { ...getAcceptTemplateOfferResponseComparisonMock() },
       { ...getAcceptTemplateOfferResponseExpertChangesMock() },
+      { ...getAcceptTemplateOfferResponseFirstReadChangesMock() },
     ]),
   ),
   format: {

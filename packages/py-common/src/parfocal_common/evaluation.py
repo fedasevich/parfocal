@@ -740,3 +740,77 @@ def opinion_alpha_interval(
         resamples=resamples,
         seed=seed,
     )
+
+
+@dataclass(frozen=True)
+class ReadPair:
+    key: str
+    kind: str
+    reviewer: str
+    slide: str
+    unaided: object
+    aided: object
+
+
+@dataclass(frozen=True)
+class ReadChange:
+    key: str
+    reviewer: str
+    answer: str
+    stayed: int
+    changed: int
+    raised: int
+    lowered: int
+    moves: Mapping[str, int]
+    share: Ratio
+
+
+def answer_text(rating: Rating) -> str:
+    if isinstance(rating, float):
+        return str(int(rating)) if rating.is_integer() else str(rating)
+    return str(rating)
+
+
+def read_outcome(kind: str, unaided: object, aided: object) -> str | None:
+    first = opinion_rating(kind, unaided)
+    second = opinion_rating(kind, aided)
+    if first is None or second is None:
+        return None
+    if first == second:
+        return "stayed"
+    if isinstance(first, float) and isinstance(second, float):
+        return "raised" if second > first else "lowered"
+    return "changed"
+
+
+def read_changes(pairs: Iterable[ReadPair]) -> list[ReadChange]:
+    groups: dict[tuple[str, str, str], list[tuple[str, str]]] = {}
+    for pair in pairs:
+        outcome = read_outcome(pair.kind, pair.unaided, pair.aided)
+        first = opinion_rating(pair.kind, pair.unaided)
+        second = opinion_rating(pair.kind, pair.aided)
+        if outcome is None or first is None or second is None:
+            continue
+        groups.setdefault((pair.key, pair.reviewer, answer_text(first)), []).append(
+            (outcome, answer_text(second))
+        )
+    rows: list[ReadChange] = []
+    for (key, reviewer, answer), found in sorted(groups.items()):
+        outcomes = Counter(outcome for outcome, _ in found)
+        stayed = outcomes["stayed"]
+        changed = len(found) - stayed
+        moves = Counter(to for outcome, to in found if outcome != "stayed")
+        rows.append(
+            ReadChange(
+                key=key,
+                reviewer=reviewer,
+                answer=answer,
+                stayed=stayed,
+                changed=changed,
+                raised=outcomes["raised"],
+                lowered=outcomes["lowered"],
+                moves=dict(sorted(moves.items())),
+                share=ratio(changed, len(found)),
+            )
+        )
+    return rows

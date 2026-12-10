@@ -35,6 +35,7 @@ from parfocal_api.tables import DecisionStyle
 from parfocal_common.report_blocks import (
     Comparison,
     ExpertChanges,
+    FirstReadChanges,
     ReportFormat,
     SlideFigure,
     SlideTable,
@@ -88,6 +89,7 @@ FULL_BLOCKS = (
     Comparison(kind="comparison", title="Comparison", task_id=OTHER_TASK, metrics=["dice"]),
     ExpertChanges(kind="ai-changes", title="Changes"),
     ExpertChanges(kind="ai-changes", title="Changed slides", group_by="slide"),
+    FirstReadChanges(kind="first-read-changes", title="Unaided and aided"),
 )
 AI_CHANGE = ReportAiChange("CLASS-SENTINEL", 3, 1, 1, 0, 1, 1, "REVIEWER-SENTINEL")
 FULL_REPORT = replace(

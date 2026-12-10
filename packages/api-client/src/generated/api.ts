@@ -2299,6 +2299,7 @@ export const Download = {
   objects: "objects",
   geojson: "geojson",
   json: "json",
+  "first-reads": "first-reads",
 } as const;
 
 /**
@@ -2832,6 +2833,29 @@ export interface ExpertChanges {
   people?: boolean;
 }
 
+export type FirstReadChangesWidth =
+  (typeof FirstReadChangesWidth)[keyof typeof FirstReadChangesWidth];
+
+export const FirstReadChangesWidth = {
+  full: "full",
+  half: "half",
+} as const;
+
+export type FirstReadChangesKind = (typeof FirstReadChangesKind)[keyof typeof FirstReadChangesKind];
+
+export const FirstReadChangesKind = {
+  "first-read-changes": "first-read-changes",
+} as const;
+
+export interface FirstReadChanges {
+  title: BlockTitle;
+  show_title?: boolean;
+  width?: FirstReadChangesWidth;
+  page_break?: boolean;
+  kind: FirstReadChangesKind;
+  questions?: QuestionKey[] | null;
+}
+
 export type ReportBlock =
   | HeadlineNumbers
   | RegionMetrics
@@ -2844,7 +2868,8 @@ export type ReportBlock =
   | SlideFigure
   | TextBlock
   | Comparison
-  | ExpertChanges;
+  | ExpertChanges
+  | FirstReadChanges;
 
 /**
  * @maxItems 40
@@ -2914,7 +2939,7 @@ export interface ReportFormat {
   appendices?: Appendix[];
   /**
    * @minItems 1
-   * @maxItems 7
+   * @maxItems 8
    */
   downloads?: Download[];
 }
@@ -2958,6 +2983,24 @@ export interface EvaluationReportSlide {
   review_ms?: number | null;
 }
 
+export interface FirstReadMove {
+  to: string;
+  count: number;
+}
+
+export interface FirstReadChange {
+  question_key: string;
+  question: string;
+  reviewer_id: string;
+  answer: string;
+  stayed: number;
+  changed: number;
+  raised: number;
+  lowered: number;
+  moves: FirstReadMove[];
+  share: RateOut;
+}
+
 export interface EvaluationReport {
   task_id: string;
   task_code: string;
@@ -2979,6 +3022,7 @@ export interface EvaluationReport {
   slide_rows?: EvaluationReportSlide[];
   opinion_question: string;
   changes: EvaluationChange[];
+  first_read_changes?: FirstReadChange[];
 }
 
 export interface EvaluationVersionEntry {
@@ -3084,6 +3128,7 @@ export const ExportKind = {
   objectscsv: "objects.csv",
   annotationsjson: "annotations.json",
   annotationsgeojson: "annotations.geojson",
+  "first-readscsv": "first-reads.csv",
 } as const;
 
 export interface ExtraResult {

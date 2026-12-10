@@ -74,7 +74,7 @@ test("the side panel offers the template, the report and the data files apart", 
   await expect(side.getByRole("button", { name: "Report", exact: true })).toBeVisible();
   await expect(side.getByRole("button", { name: "Data files", exact: true })).toBeVisible();
   await expect(side.getByRole("button", { name: "Download the PDF" })).toBeVisible();
-  await expect(side.getByTestId("data-files").getByRole("listitem")).toHaveCount(4);
+  await expect(side.getByTestId("data-files").getByRole("listitem")).toHaveCount(5);
 });
 
 test("comparing with a second task puts its numbers next to this one", async ({ page }) => {
@@ -225,3 +225,20 @@ for (const scene of ["report", "arrange", "view=pdf", "retiredtpl", "exportfail"
     expect(await violationsOf(page)).toEqual([]);
   });
 }
+
+test("an unaided against aided block is added and counts how answers changed", async ({ page }) => {
+  await page.goto(url("arrange"));
+  await expect(page.getByRole("complementary", { name: "Block catalogue" })).toBeVisible();
+  await catalogueButton(page, "Unaided against aided answers").click();
+  await page.getByRole("button", { name: "Save for this task" }).click();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Arranged for this task" }),
+  ).toBeVisible();
+  const block = page.locator('[data-kind="first-read-changes"]');
+  await expect(block).toBeVisible();
+  await expect(block.getByRole("columnheader", { name: "Stayed" })).toBeVisible();
+  await expect(block.getByRole("columnheader", { name: "Changed share" })).toBeVisible();
+  await expect(block).toContainText("No tumour");
+  await expect(block).toContainText("2 raised, 1 lowered");
+  await expect(block).toContainText("2 to Macrometastasis");
+});

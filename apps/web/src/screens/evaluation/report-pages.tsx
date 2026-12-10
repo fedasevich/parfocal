@@ -464,6 +464,41 @@ function BlockBody({
           decimals={decimals}
         />
       );
+    case "first-read-changes": {
+      const rows = (report.first_read_changes ?? []).filter(
+        (row) => !block.questions || block.questions.includes(row.question_key),
+      );
+      if (!rows.length)
+        return (
+          <Empty>
+            <Trans>No reviewer has a first read to compare yet.</Trans>
+          </Empty>
+        );
+      return (
+        <PaperTable
+          head={[
+            t`Question`,
+            t`Reviewer`,
+            t`Unaided answer`,
+            t`Stayed`,
+            t`Changed`,
+            t`Direction`,
+            t`Changed share`,
+          ]}
+          rows={rows.map((row) => [
+            row.question,
+            nameOf(row.reviewer_id) || t`Reviewer`,
+            row.answer,
+            row.stayed,
+            row.changed,
+            row.raised || row.lowered
+              ? t`${row.raised} raised, ${row.lowered} lowered`
+              : row.moves.map((move) => t`${move.count} to ${move.to}`).join(", ") || t`none`,
+            withInterval(row.share.value, row.share.interval, decimals),
+          ])}
+        />
+      );
+    }
     case "ai-changes":
       return (
         <Empty>

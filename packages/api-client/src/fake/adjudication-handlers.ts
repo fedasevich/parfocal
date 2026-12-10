@@ -656,6 +656,40 @@ export const toEvaluationReport = (taskId: string): EvaluationReport => {
     })),
     opinion_question: opinionQuestion.text,
     changes: loggedChanges(queueState().signed),
+    first_read_changes: current.reviewers.slice(0, 2).flatMap((key, index) => [
+      {
+        question_key: "diagnosis",
+        question: "Your diagnosis for this slide",
+        reviewer_id: idOf(key),
+        answer: "No tumour",
+        stayed: 6 - index,
+        changed: 2 + index,
+        raised: 0,
+        lowered: 0,
+        moves: [{ to: "Macrometastasis", count: 2 + index }],
+        share: {
+          value: (2 + index) / 8,
+          numerator: 2 + index,
+          denominator: 8,
+          interval: { low: 0.07, high: 0.59 },
+        },
+      },
+      {
+        question_key: "certainty",
+        question: "How sure are you?",
+        reviewer_id: idOf(key),
+        answer: "3",
+        stayed: 4,
+        changed: 3,
+        raised: 2,
+        lowered: 1,
+        moves: [
+          { to: "2", count: 1 },
+          { to: "4", count: 2 },
+        ],
+        share: { value: 3 / 7, numerator: 3, denominator: 7, interval: { low: 0.16, high: 0.75 } },
+      },
+    ]),
   };
 };
 

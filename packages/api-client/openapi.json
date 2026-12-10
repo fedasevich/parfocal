@@ -66696,7 +66696,8 @@
           "decisions",
           "objects",
           "geojson",
-          "json"
+          "json",
+          "first-reads"
         ]
       },
       "DrawAs": {
@@ -67441,6 +67442,14 @@
             },
             "type": "array",
             "title": "Changes"
+          },
+          "first_read_changes": {
+            "items": {
+              "$ref": "#/components/schemas/FirstReadChange"
+            },
+            "type": "array",
+            "title": "First Read Changes",
+            "default": []
           }
         },
         "type": "object",
@@ -68139,7 +68148,8 @@
           "decisions.csv",
           "objects.csv",
           "annotations.json",
-          "annotations.geojson"
+          "annotations.geojson",
+          "first-reads.csv"
         ],
         "title": "ExportKind"
       },
@@ -68625,6 +68635,139 @@
           "added"
         ],
         "title": "FirstRead"
+      },
+      "FirstReadChange": {
+        "properties": {
+          "question_key": {
+            "type": "string",
+            "title": "Question Key"
+          },
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "reviewer_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Reviewer Id"
+          },
+          "answer": {
+            "type": "string",
+            "title": "Answer"
+          },
+          "stayed": {
+            "type": "integer",
+            "title": "Stayed"
+          },
+          "changed": {
+            "type": "integer",
+            "title": "Changed"
+          },
+          "raised": {
+            "type": "integer",
+            "title": "Raised"
+          },
+          "lowered": {
+            "type": "integer",
+            "title": "Lowered"
+          },
+          "moves": {
+            "items": {
+              "$ref": "#/components/schemas/FirstReadMove"
+            },
+            "type": "array",
+            "title": "Moves"
+          },
+          "share": {
+            "$ref": "#/components/schemas/RateOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "question_key",
+          "question",
+          "reviewer_id",
+          "answer",
+          "stayed",
+          "changed",
+          "raised",
+          "lowered",
+          "moves",
+          "share"
+        ],
+        "title": "FirstReadChange"
+      },
+      "FirstReadChanges": {
+        "properties": {
+          "title": {
+            "$ref": "#/components/schemas/BlockTitle"
+          },
+          "show_title": {
+            "type": "boolean",
+            "title": "Show Title",
+            "default": true
+          },
+          "width": {
+            "type": "string",
+            "enum": [
+              "full",
+              "half"
+            ],
+            "title": "Width",
+            "default": "full"
+          },
+          "page_break": {
+            "type": "boolean",
+            "title": "Page Break",
+            "default": false
+          },
+          "kind": {
+            "type": "string",
+            "const": "first-read-changes",
+            "title": "Kind"
+          },
+          "questions": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/QuestionKey"
+                },
+                "type": "array",
+                "maxItems": 12,
+                "minItems": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Questions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "title",
+          "kind"
+        ],
+        "title": "FirstReadChanges"
+      },
+      "FirstReadMove": {
+        "properties": {
+          "to": {
+            "type": "string",
+            "title": "To"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "to",
+          "count"
+        ],
+        "title": "FirstReadMove"
       },
       "FolderDeleted": {
         "properties": {
@@ -79189,6 +79332,9 @@
           },
           {
             "$ref": "#/components/schemas/ExpertChanges"
+          },
+          {
+            "$ref": "#/components/schemas/FirstReadChanges"
           }
         ],
         "discriminator": {
@@ -79198,6 +79344,7 @@
             "comparison": "#/components/schemas/Comparison",
             "confusion-matrix": "#/components/schemas/ConfusionMatrix",
             "disagreement-reasons": "#/components/schemas/DisagreementReasons",
+            "first-read-changes": "#/components/schemas/FirstReadChanges",
             "headline-numbers": "#/components/schemas/HeadlineNumbers",
             "opinion-answers": "#/components/schemas/OpinionAnswers",
             "region-metrics": "#/components/schemas/RegionMetrics",
@@ -79319,7 +79466,7 @@
               "$ref": "#/components/schemas/Download"
             },
             "type": "array",
-            "maxItems": 7,
+            "maxItems": 8,
             "minItems": 1,
             "title": "Downloads",
             "default": [

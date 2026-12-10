@@ -15,6 +15,7 @@ from parfocal_common.report_blocks import (
     ConfusionMatrix,
     DisagreementReasons,
     ExpertChanges,
+    FirstReadChanges,
     HeadlineNumbers,
     OpinionAnswers,
     RegionMetrics,
@@ -33,6 +34,7 @@ if TYPE_CHECKING:
     from parfocal_api.evaluation import ClassMetrics, Evaluation, IntervalOut
     from parfocal_api.evaluation_report import EvaluationReport
     from parfocal_api.evaluation_versions import EvaluationChange
+    from parfocal_api.first_read_changes import FirstReadChange
 
 StyleKind = Literal["agree", "yesno", "certainty", "blind"]
 HEADLINE_METRICS = ("sensitivity", "precision", "f1", "dice", "kappa", "cell-agreement")
@@ -638,6 +640,8 @@ class Builder:
                 return self.text(block)
             case Comparison():
                 return self.comparison(block, drawn)
+            case FirstReadChanges():
+                return self.first_read_changes(block)
             case ExpertChanges():
                 return (Empty("Only an annotate task counts how the experts changed the AI."),)
 
@@ -745,6 +749,49 @@ class Builder:
         if not rows:
             return (Empty("No reviewer answered the opinion form."),)
         return (Bars(self.report.opinion_question or None, tuple(rows)),)
+
+    def first_read_changes(self, block: FirstReadChanges) -> tuple[Part, ...]:
+        found = [
+            row
+            for row in self.report.first_read_changes
+            if block.questions is None or row.question_key in block.questions
+        ]
+        if not found:
+            return (Empty("No reviewer has a first read to compare yet."),)
+
+        def direction(row: FirstReadChange) -> str:
+            if row.raised or row.lowered:
+                return f"{row.raised} raised, {row.lowered} lowered"
+            return ", ".join(f"{move.count} to {move.to}" for move in row.moves) or "none"
+
+        def share(row: FirstReadChange) -> str:
+            return with_interval(row.share.value, row.share.interval, self.decimals)
+
+        return (
+            Table(
+                (
+                    "Question",
+                    "Reviewer",
+                    "Unaided answer",
+                    "Stayed",
+                    "Changed",
+                    "Direction",
+                    "Changed share",
+                ),
+                tuple(
+                    (
+                        row.question,
+                        self.name_of(row.reviewer_id) or "Reviewer",
+                        row.answer,
+                        str(row.stayed),
+                        str(row.changed),
+                        direction(row),
+                        share(row),
+                    )
+                    for row in found
+                ),
+            ),
+        )
 
     def worst(self, block: WorstObjects) -> tuple[Part, ...]:
         if not self.report.worst:

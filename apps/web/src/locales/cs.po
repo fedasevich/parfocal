@@ -1349,6 +1349,12 @@ msgstr ""
 msgid "{0} points here"
 msgstr ""
 
+#. placeholder {0}: row.raised
+#. placeholder {1}: row.lowered
+#: src/screens/evaluation/report-pages.tsx
+msgid "{0} raised, {1} lowered"
+msgstr ""
+
 #. placeholder {0}: session.profile.title
 #: src/screens/input-traces/input-traces.tsx
 msgid "{0} recorded"
@@ -1518,6 +1524,12 @@ msgstr ""
 #. placeholder {1}: blockers.length === 1 ? "" : "s"
 #: src/screens/sign-off/sign-off-screen.tsx
 msgid "{0} thing{1} to finish first."
+msgstr ""
+
+#. placeholder {0}: move.count
+#. placeholder {1}: move.to
+#: src/screens/evaluation/report-pages.tsx
+msgid "{0} to {1}"
 msgstr ""
 
 #. placeholder {0}: Math.min(...counts)
@@ -2831,6 +2843,10 @@ msgstr ""
 msgid "1 folder, {inProject} in the project"
 msgstr ""
 
+#: ../../packages/ui/src/components/report-editor-pages.tsx
+msgid "1 moved"
+msgstr ""
+
 #: ../../packages/ui/src/components/display-panel.tsx
 msgid "1 px"
 msgstr ""
@@ -2888,6 +2904,10 @@ msgstr ""
 
 #: ../../packages/ui/src/components/display-panel.tsx
 msgid "2 px"
+msgstr ""
+
+#: ../../packages/ui/src/components/report-editor-pages.tsx
+msgid "2 raised, 1 lowered"
 msgstr ""
 
 #: ../../packages/ui/src/components/smart-minimap.tsx
@@ -5303,6 +5323,8 @@ msgstr ""
 msgid "Change type"
 msgstr ""
 
+#: ../../packages/ui/src/components/report-editor-pages.tsx
+#: src/screens/evaluation/report-pages.tsx
 #: src/screens/review/object-edit-history.tsx
 msgid "Changed"
 msgstr ""
@@ -5337,6 +5359,10 @@ msgstr ""
 #. placeholder {0}: template.name
 #: src/screens/new-task/check-step.tsx
 msgid "Changed from {0}. The report still uses the template."
+msgstr ""
+
+#: src/screens/evaluation/report-pages.tsx
+msgid "Changed share"
 msgstr ""
 
 #: ../../packages/ui/src/components/display-panel.tsx
@@ -7021,6 +7047,11 @@ msgstr ""
 msgid "Dimmer"
 msgstr ""
 
+#: ../../packages/ui/src/components/report-editor-pages.tsx
+#: src/screens/evaluation/report-pages.tsx
+msgid "Direction"
+msgstr ""
+
 #: src/screens/settings/shortcuts-section.tsx
 msgid "Directions come as a set of four."
 msgstr ""
@@ -8360,6 +8391,10 @@ msgstr ""
 
 #: src/screens/admin/template-editor.tsx
 msgid "First read without the AI"
+msgstr ""
+
+#: src/screens/evaluation/task-outputs.tsx
+msgid "First reads and aided answers"
 msgstr ""
 
 #: src/screens/onboarding/invite-screen.tsx
@@ -11947,6 +11982,10 @@ msgstr ""
 msgid "No reviewer gave a reason for disagreeing."
 msgstr ""
 
+#: src/screens/evaluation/report-pages.tsx
+msgid "No reviewer has a first read to compare yet."
+msgstr ""
+
 #: src/screens/admin/people.tsx
 msgid "No reviewers"
 msgstr ""
@@ -12066,6 +12105,10 @@ msgstr ""
 msgid "No tumor flagged"
 msgstr ""
 
+#: ../../packages/ui/src/components/report-editor-pages.tsx
+msgid "No tumour"
+msgstr ""
+
 #: src/screens/settings/shortcuts-section.tsx
 msgid "No two actions share a key."
 msgstr ""
@@ -12098,6 +12141,7 @@ msgstr ""
 msgid "Nobody yet"
 msgstr ""
 
+#: src/screens/evaluation/report-pages.tsx
 #: src/screens/my-work/all-slides-tab.tsx
 #: src/screens/worklist-spike/worklist-spike.tsx
 msgid "none"
@@ -12879,6 +12923,10 @@ msgstr ""
 
 #: src/screens/evaluation/task-outputs.tsx
 msgid "One line per reviewer answer, with the decision, the reasons and the consensus."
+msgstr ""
+
+#: src/screens/evaluation/task-outputs.tsx
+msgid "One line per unaided answer, next to the answer after the AI was shown."
 msgstr ""
 
 #: src/screens/new-task/how-step.tsx
@@ -14415,6 +14463,7 @@ msgstr ""
 msgid "Quality"
 msgstr ""
 
+#: src/screens/evaluation/report-pages.tsx
 #: src/screens/new-task/task-edit-rules.tsx
 msgid "Question"
 msgstr ""
@@ -17789,6 +17838,11 @@ msgstr ""
 msgid "Status"
 msgstr ""
 
+#: ../../packages/ui/src/components/report-editor-pages.tsx
+#: src/screens/evaluation/report-pages.tsx
+msgid "Stayed"
+msgstr ""
+
 #: ../../packages/ui/src/components/display-panel.tsx
 msgid "stays after an answer"
 msgstr ""
@@ -20614,6 +20668,11 @@ msgstr ""
 
 #: src/annotations/use-proposals.ts
 msgid "Typing was cancelled."
+msgstr ""
+
+#: ../../packages/ui/src/components/report-editor-pages.tsx
+#: src/screens/evaluation/report-pages.tsx
+msgid "Unaided answer"
 msgstr ""
 
 #: ../../packages/ui/src/components/person.tsx

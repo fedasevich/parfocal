@@ -61,6 +61,7 @@ async def paper_inputs(
         *report.reviewer_ids,
         *([report.signed_by_user_id] if report.signed_by_user_id else []),
         *(change.by_user_id for change in report.changes if change.by_user_id),
+        *(row.reviewer_id for row in report.first_read_changes),
         *(answer.user_id for row in queue.rows for answer in row.answers),
         *(
             change.changed_by_user_id

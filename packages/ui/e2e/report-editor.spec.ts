@@ -44,6 +44,7 @@ const catalogueNames: Record<string, string> = {
   text: "Text",
   comparison: "Compare two result sets",
   "ai-changes": "How the experts changed the AI",
+  "first-read-changes": "Unaided against aided answers",
 };
 
 test("a block is dragged from the catalogue onto the page", async ({ page }) => {

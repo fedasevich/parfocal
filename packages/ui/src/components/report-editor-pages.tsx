@@ -257,6 +257,16 @@ function SampleBody({ block, decimals }: { block: EditorBlock; decimals: number 
           ]}
         />
       );
+    case "first-read-changes":
+      return (
+        <SampleTable
+          head={[t`Unaided answer`, t`Stayed`, t`Changed`, t`Direction`]}
+          rows={[
+            [t`Tumor`, "9", "3", t`2 raised, 1 lowered`],
+            [t`No tumour`, "11", "1", t`1 moved`],
+          ]}
+        />
+      );
   }
 }
 
