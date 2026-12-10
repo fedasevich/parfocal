@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-10
 
+- PILOT-054 Owner asked on 2026-12-10 to continue with Claude task agents instead of agy.
 - PILOT-054 Second agy run on 2026-12-10 (Gemini 4 Carbon) built the intervals, review time, Word and HTML exporters, client regeneration and tests, py-common tests passed (610), then stopped at the Gemini quota before the web, api-client and API db suites and the verify finished. Unverified work saved as a commit on local branch agy/pilot-054 in worktree .claude/worktrees/agy-pilot-054. Next: run the tests and the verify there, fix, write the result file if missing, merge with scripts/lead/merge.sh. Owner rule: agy only on Gemini.
 - PILOT-054 Owner asked on 2026-12-10 to stop the agy orchestration by 10:30 local time.
 - FOUND-002 Owner said on 2026-12-10: never use the Claude models in agy, their third-party limit is too small. Use only Gemini models (Carbon) through agy.
