@@ -30,6 +30,7 @@ from parfocal_api import (
     display,
     evaluation,
     evaluation_exports,
+    evaluation_past_versions,
     evaluation_report,
     evaluation_versions,
     events_out,
@@ -383,6 +384,7 @@ def create_app(
     app.include_router(task_timing.tenant_router)
     app.include_router(ai_usage.router)
     app.include_router(evaluation_versions.router)
+    app.include_router(evaluation_past_versions.router)
     app.include_router(report_links.router)
     app.include_router(report_links.public_router)
     app.include_router(template_review_defaults.router)

@@ -27,7 +27,15 @@ function stateOf(link: ReportLink) {
   return { tone: "ok", label: t`Active` } as const;
 }
 
-export function ShareLinks({ taskId, taskCode }: { taskId: string; taskCode: string }) {
+export function ShareLinks({
+  taskId,
+  taskCode,
+  version,
+}: {
+  taskId: string;
+  taskCode: string;
+  version: number | null;
+}) {
   const { t } = useLingui();
 
   const [open, setOpen] = useState(false);
@@ -41,7 +49,7 @@ export function ShareLinks({ taskId, taskCode }: { taskId: string; taskCode: str
   const make = () => {
     setFailed(false);
     create.mutate(
-      { taskId },
+      { taskId, data: version === null ? null : { version } },
       {
         onSuccess: (response) => {
           if (response.status === 201) setFresh(response.data);
@@ -76,7 +84,7 @@ export function ShareLinks({ taskId, taskCode }: { taskId: string; taskCode: str
       onOpenChange={setOpen}
       width={560}
       title={t`Share ${taskCode} read-only`}
-      subtitle={t`Anyone with the link sees the numbers of this report without signing in. No slides, no names and no free text. A link lasts 30 days.`}
+      subtitle={t`Anyone with the link sees the numbers of this report without signing in. No slides, no names and no free text. A link lasts 30 days and stays on the version it was made from.`}
       trigger={
         <Button>
           <Icon name="link" />
@@ -127,6 +135,9 @@ export function ShareLinks({ taskId, taskCode }: { taskId: string; taskCode: str
                   <span className="grid min-w-0 flex-1">
                     <span className="flex items-center gap-2 font-medium text-fg">
                       <Trans>Made {day(link.created_at)}</Trans>
+                      {link.version === null ? null : (
+                        <StatusTag tone="neutral">{t`Version ${link.version}`}</StatusTag>
+                      )}
                       <StatusTag tone={state.tone}>{state.label}</StatusTag>
                     </span>
                     <small className="text-caption text-fg-dim">

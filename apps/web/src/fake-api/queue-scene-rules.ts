@@ -47,7 +47,12 @@ export function fakeQueueSceneFor(
   if (page === "disagreements" || page === "adjudicate") return queueStageFor(page, search);
   const key = typeof search["scene"] === "string" ? search["scene"] : undefined;
   if (page === "evaluation") {
-    return scene({ stage: "resolved", signed: true, retired: key === "retiredtpl" });
+    return scene({
+      stage: "resolved",
+      signed: true,
+      retired: key === "retiredtpl",
+      versions: Number(search["versions"]) === 2 ? 2 : 1,
+    });
   }
   if (key === undefined) return null;
   return signOffScenes[key] ?? null;

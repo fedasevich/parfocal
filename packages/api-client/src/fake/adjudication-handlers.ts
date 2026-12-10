@@ -604,7 +604,7 @@ const loggedChanges = (signed: boolean): EvaluationChange[] =>
 
 export const toEvaluationChanges = (taskId: string): EvaluationChanges => ({
   task_id: taskId,
-  signed_version: queueState().signed ? 1 : null,
+  signed_version: queueState().signed ? Math.max(1, queueState().signedVersions) : null,
   checksum: queueState().signed ? signature.checksum : null,
   changes: loggedChanges(queueState().signed),
 });
@@ -625,7 +625,7 @@ export const toEvaluationReport = (taskId: string): EvaluationReport => {
     objects: queueTotalObjects,
     reviewer_ids: current.reviewers.map(idOf),
     adjudicators: 1,
-    version: 1,
+    version: Math.max(1, queueState().signedVersions),
     signed_at: queueState().signed ? signature.at : null,
     signed_by_user_id: queueState().signed ? idOf(signature.by) : null,
     template: {

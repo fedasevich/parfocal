@@ -101,8 +101,9 @@ export async function saveExports(
   taskId: string,
   formats: string[],
   notify: (message: ReactNode) => void,
+  version?: number,
 ): Promise<boolean> {
-  const fetched = await Promise.all(formats.map((format) => fetchExport(taskId, format)));
+  const fetched = await Promise.all(formats.map((format) => fetchExport(taskId, format, version)));
   const files = fetched.filter((file): file is FetchedExport => file !== null);
   const [first] = files;
   if (files.length === 1 && first !== undefined) saveBlob(first.name, first.blob);

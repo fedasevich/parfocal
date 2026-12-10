@@ -1676,6 +1676,7 @@ export interface CoverageBatch {
 export interface CreatedReportLink {
   id: string;
   task_id: string;
+  version?: number | null;
   created_by: string | null;
   created_at: string;
   expires_at: string;
@@ -2978,6 +2979,18 @@ export interface EvaluationReport {
   slide_rows?: EvaluationReportSlide[];
   opinion_question: string;
   changes: EvaluationChange[];
+}
+
+export interface EvaluationVersionEntry {
+  version: number;
+  reason: string;
+  started_at: string;
+  started_by_user_id: string | null;
+  signed_at: string | null;
+  signed_by_user_id: string | null;
+  checksum: string | null;
+  signed: boolean;
+  latest: boolean;
 }
 
 export interface EvaluationVersionStarted {
@@ -6113,6 +6126,7 @@ export interface RemovedStudyParticipant {
 export interface ReportLink {
   id: string;
   task_id: string;
+  version?: number | null;
   created_by: string | null;
   created_at: string;
   expires_at: string;
@@ -6120,6 +6134,10 @@ export interface ReportLink {
   expired: boolean;
   opened_count: number;
   last_opened_at: string | null;
+}
+
+export interface ReportLinkDraft {
+  version?: number | null;
 }
 
 export interface ReportPreview {
@@ -6977,6 +6995,9 @@ export interface SharedReport {
   project_name: string;
   task_name: string;
   expires_at: string;
+  pinned?: boolean;
+  version?: number | null;
+  signed_at?: string | null;
   evaluation: SharedEvaluation;
 }
 
@@ -8364,6 +8385,14 @@ export interface VersionDraft {
   reason: VersionReason;
 }
 
+export type VersionExportKind = (typeof VersionExportKind)[keyof typeof VersionExportKind];
+
+export const VersionExportKind = {
+  reportpdf: "report.pdf",
+  reportdocx: "report.docx",
+  reporthtml: "report.html",
+} as const;
+
 export interface ViewToEmbed {
   /**
    * @minimum 0
@@ -8875,6 +8904,11 @@ export type GetAiCorrectionsParams = {
 export type GetAiUsageParams = {
   since?: string | null;
   until?: string | null;
+};
+
+export type ExportEvaluationVersionParams = {
+  locale?: Locale;
+  zone?: string | null;
 };
 
 export type ListMySlidesParams = {
@@ -73200,6 +73234,207 @@ export const useStartEvaluationVersion = <TError = Problem, TContext = unknown>(
   return useMutation(getStartEvaluationVersionMutationOptions(options), queryClient);
 };
 
+export type listEvaluationVersionsResponse200 = {
+  data: EvaluationVersionEntry[];
+  status: 200;
+};
+
+export type listEvaluationVersionsResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type listEvaluationVersionsResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type listEvaluationVersionsResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type listEvaluationVersionsResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type listEvaluationVersionsResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type listEvaluationVersionsResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type listEvaluationVersionsResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type listEvaluationVersionsResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type listEvaluationVersionsResponseSuccess = listEvaluationVersionsResponse200 & {
+  headers: Headers;
+};
+export type listEvaluationVersionsResponseError = (
+  | listEvaluationVersionsResponse400
+  | listEvaluationVersionsResponse401
+  | listEvaluationVersionsResponse403
+  | listEvaluationVersionsResponse404
+  | listEvaluationVersionsResponse409
+  | listEvaluationVersionsResponse422
+  | listEvaluationVersionsResponse429
+  | listEvaluationVersionsResponse500
+) & {
+  headers: Headers;
+};
+
+export type listEvaluationVersionsResponse =
+  | listEvaluationVersionsResponseSuccess
+  | listEvaluationVersionsResponseError;
+
+export const getListEvaluationVersionsUrl = (taskId: string) => {
+  return `/api/review-tasks/${taskId}/evaluation-versions`;
+};
+
+/**
+ * @summary List Evaluation Versions
+ */
+export const listEvaluationVersions = async (
+  taskId: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<listEvaluationVersionsResponse> => {
+  return apiFetch<listEvaluationVersionsResponse>(getListEvaluationVersionsUrl(taskId), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListEvaluationVersionsQueryKey = (taskId: string) => {
+  return [`/api/review-tasks/${taskId}/evaluation-versions`] as const;
+};
+
+export const getListEvaluationVersionsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listEvaluationVersions>>,
+  TError = Problem,
+>(
+  taskId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listEvaluationVersions>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListEvaluationVersionsQueryKey(taskId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listEvaluationVersions>>> = ({ signal }) =>
+    listEvaluationVersions(taskId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: taskId !== null && taskId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof listEvaluationVersions>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type ListEvaluationVersionsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listEvaluationVersions>>
+>;
+export type ListEvaluationVersionsQueryError = Problem;
+
+export function useListEvaluationVersions<
+  TData = Awaited<ReturnType<typeof listEvaluationVersions>>,
+  TError = Problem,
+>(
+  taskId: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listEvaluationVersions>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listEvaluationVersions>>,
+          TError,
+          Awaited<ReturnType<typeof listEvaluationVersions>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListEvaluationVersions<
+  TData = Awaited<ReturnType<typeof listEvaluationVersions>>,
+  TError = Problem,
+>(
+  taskId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listEvaluationVersions>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listEvaluationVersions>>,
+          TError,
+          Awaited<ReturnType<typeof listEvaluationVersions>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListEvaluationVersions<
+  TData = Awaited<ReturnType<typeof listEvaluationVersions>>,
+  TError = Problem,
+>(
+  taskId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listEvaluationVersions>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary List Evaluation Versions
+ */
+
+export function useListEvaluationVersions<
+  TData = Awaited<ReturnType<typeof listEvaluationVersions>>,
+  TError = Problem,
+>(
+  taskId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listEvaluationVersions>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListEvaluationVersionsQueryOptions(taskId, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
 export type listEvaluationChangesResponse200 = {
   data: EvaluationChanges;
   status: 200;
@@ -73592,6 +73827,474 @@ export function useGetSignOffSummary<
   return withQueryKey(query, queryOptions.queryKey);
 }
 
+export type getEvaluationVersionResponse200 = {
+  data: Evaluation;
+  status: 200;
+};
+
+export type getEvaluationVersionResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type getEvaluationVersionResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type getEvaluationVersionResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type getEvaluationVersionResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type getEvaluationVersionResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type getEvaluationVersionResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type getEvaluationVersionResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type getEvaluationVersionResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type getEvaluationVersionResponseSuccess = getEvaluationVersionResponse200 & {
+  headers: Headers;
+};
+export type getEvaluationVersionResponseError = (
+  | getEvaluationVersionResponse400
+  | getEvaluationVersionResponse401
+  | getEvaluationVersionResponse403
+  | getEvaluationVersionResponse404
+  | getEvaluationVersionResponse409
+  | getEvaluationVersionResponse422
+  | getEvaluationVersionResponse429
+  | getEvaluationVersionResponse500
+) & {
+  headers: Headers;
+};
+
+export type getEvaluationVersionResponse =
+  | getEvaluationVersionResponseSuccess
+  | getEvaluationVersionResponseError;
+
+export const getGetEvaluationVersionUrl = (taskId: string, version: number) => {
+  return `/api/review-tasks/${taskId}/evaluation-versions/${version}`;
+};
+
+/**
+ * @summary Get Evaluation Version
+ */
+export const getEvaluationVersion = async (
+  taskId: string,
+  version: number,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<getEvaluationVersionResponse> => {
+  return apiFetch<getEvaluationVersionResponse>(getGetEvaluationVersionUrl(taskId, version), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetEvaluationVersionQueryKey = (taskId: string, version: number) => {
+  return [`/api/review-tasks/${taskId}/evaluation-versions/${version}`] as const;
+};
+
+export const getGetEvaluationVersionQueryOptions = <
+  TData = Awaited<ReturnType<typeof getEvaluationVersion>>,
+  TError = Problem,
+>(
+  taskId: string,
+  version: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getEvaluationVersion>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetEvaluationVersionQueryKey(taskId, version);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getEvaluationVersion>>> = ({ signal }) =>
+    getEvaluationVersion(taskId, version, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: taskId !== null && taskId !== undefined && version !== null && version !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getEvaluationVersion>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type GetEvaluationVersionQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getEvaluationVersion>>
+>;
+export type GetEvaluationVersionQueryError = Problem;
+
+export function useGetEvaluationVersion<
+  TData = Awaited<ReturnType<typeof getEvaluationVersion>>,
+  TError = Problem,
+>(
+  taskId: string,
+  version: number,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getEvaluationVersion>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getEvaluationVersion>>,
+          TError,
+          Awaited<ReturnType<typeof getEvaluationVersion>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetEvaluationVersion<
+  TData = Awaited<ReturnType<typeof getEvaluationVersion>>,
+  TError = Problem,
+>(
+  taskId: string,
+  version: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getEvaluationVersion>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getEvaluationVersion>>,
+          TError,
+          Awaited<ReturnType<typeof getEvaluationVersion>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetEvaluationVersion<
+  TData = Awaited<ReturnType<typeof getEvaluationVersion>>,
+  TError = Problem,
+>(
+  taskId: string,
+  version: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getEvaluationVersion>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Get Evaluation Version
+ */
+
+export function useGetEvaluationVersion<
+  TData = Awaited<ReturnType<typeof getEvaluationVersion>>,
+  TError = Problem,
+>(
+  taskId: string,
+  version: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getEvaluationVersion>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetEvaluationVersionQueryOptions(taskId, version, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type exportEvaluationVersionResponse200 = {
+  data: void;
+  status: 200;
+};
+
+export type exportEvaluationVersionResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type exportEvaluationVersionResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type exportEvaluationVersionResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type exportEvaluationVersionResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type exportEvaluationVersionResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type exportEvaluationVersionResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type exportEvaluationVersionResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type exportEvaluationVersionResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type exportEvaluationVersionResponseSuccess = exportEvaluationVersionResponse200 & {
+  headers: Headers;
+};
+export type exportEvaluationVersionResponseError = (
+  | exportEvaluationVersionResponse400
+  | exportEvaluationVersionResponse401
+  | exportEvaluationVersionResponse403
+  | exportEvaluationVersionResponse404
+  | exportEvaluationVersionResponse409
+  | exportEvaluationVersionResponse422
+  | exportEvaluationVersionResponse429
+  | exportEvaluationVersionResponse500
+) & {
+  headers: Headers;
+};
+
+export type exportEvaluationVersionResponse =
+  | exportEvaluationVersionResponseSuccess
+  | exportEvaluationVersionResponseError;
+
+export const getExportEvaluationVersionUrl = (
+  taskId: string,
+  version: number,
+  kind: VersionExportKind,
+  params?: ExportEvaluationVersionParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/review-tasks/${taskId}/evaluation-versions/${version}/exports/${kind}?${stringifiedParams}`
+    : `/api/review-tasks/${taskId}/evaluation-versions/${version}/exports/${kind}`;
+};
+
+/**
+ * @summary Export Evaluation Version
+ */
+export const exportEvaluationVersion = async (
+  taskId: string,
+  version: number,
+  kind: VersionExportKind,
+  params?: ExportEvaluationVersionParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<exportEvaluationVersionResponse> => {
+  return apiFetch<exportEvaluationVersionResponse>(
+    getExportEvaluationVersionUrl(taskId, version, kind, params),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getExportEvaluationVersionQueryKey = (
+  taskId: string,
+  version: number,
+  kind: VersionExportKind,
+  params?: ExportEvaluationVersionParams,
+) => {
+  return [
+    `/api/review-tasks/${taskId}/evaluation-versions/${version}/exports/${kind}`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getExportEvaluationVersionQueryOptions = <
+  TData = Awaited<ReturnType<typeof exportEvaluationVersion>>,
+  TError = Problem,
+>(
+  taskId: string,
+  version: number,
+  kind: VersionExportKind,
+  params?: ExportEvaluationVersionParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof exportEvaluationVersion>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getExportEvaluationVersionQueryKey(taskId, version, kind, params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof exportEvaluationVersion>>> = ({
+    signal,
+  }) => exportEvaluationVersion(taskId, version, kind, params, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled:
+      taskId !== null &&
+      taskId !== undefined &&
+      version !== null &&
+      version !== undefined &&
+      kind !== null &&
+      kind !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof exportEvaluationVersion>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type ExportEvaluationVersionQueryResult = NonNullable<
+  Awaited<ReturnType<typeof exportEvaluationVersion>>
+>;
+export type ExportEvaluationVersionQueryError = Problem;
+
+export function useExportEvaluationVersion<
+  TData = Awaited<ReturnType<typeof exportEvaluationVersion>>,
+  TError = Problem,
+>(
+  taskId: string,
+  version: number,
+  kind: VersionExportKind,
+  params: undefined | ExportEvaluationVersionParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof exportEvaluationVersion>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof exportEvaluationVersion>>,
+          TError,
+          Awaited<ReturnType<typeof exportEvaluationVersion>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useExportEvaluationVersion<
+  TData = Awaited<ReturnType<typeof exportEvaluationVersion>>,
+  TError = Problem,
+>(
+  taskId: string,
+  version: number,
+  kind: VersionExportKind,
+  params?: ExportEvaluationVersionParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof exportEvaluationVersion>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof exportEvaluationVersion>>,
+          TError,
+          Awaited<ReturnType<typeof exportEvaluationVersion>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useExportEvaluationVersion<
+  TData = Awaited<ReturnType<typeof exportEvaluationVersion>>,
+  TError = Problem,
+>(
+  taskId: string,
+  version: number,
+  kind: VersionExportKind,
+  params?: ExportEvaluationVersionParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof exportEvaluationVersion>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Export Evaluation Version
+ */
+
+export function useExportEvaluationVersion<
+  TData = Awaited<ReturnType<typeof exportEvaluationVersion>>,
+  TError = Problem,
+>(
+  taskId: string,
+  version: number,
+  kind: VersionExportKind,
+  params?: ExportEvaluationVersionParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof exportEvaluationVersion>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getExportEvaluationVersionQueryOptions(
+    taskId,
+    version,
+    kind,
+    params,
+    options,
+  );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
 export type createReportLinkResponse201 = {
   data: CreatedReportLink;
   status: 201;
@@ -73666,11 +74369,33 @@ export const getCreateReportLinkUrl = (taskId: string) => {
  */
 export const createReportLink = async (
   taskId: string,
+  reportLinkDraftNull?: ReportLinkDraft | null,
   options?: Parameters<typeof apiFetch>[1],
 ): Promise<createReportLinkResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
   return apiFetch<createReportLinkResponse>(getCreateReportLinkUrl(taskId), {
     ...options,
     method: "POST",
+    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    body: JSON.stringify(reportLinkDraftNull),
   });
 };
 
@@ -73701,9 +74426,9 @@ export const getCreateReportLinkMutationOptions = <TError = Problem, TContext = 
     Awaited<ReturnType<typeof createReportLink>>,
     CreateReportLinkMutationVariables
   > = (props) => {
-    const { taskId } = props ?? {};
+    const { taskId, data } = props ?? {};
 
-    return createReportLink(taskId, requestOptions);
+    return createReportLink(taskId, data, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -73712,9 +74437,9 @@ export const getCreateReportLinkMutationOptions = <TError = Problem, TContext = 
 export type CreateReportLinkMutationResult = NonNullable<
   Awaited<ReturnType<typeof createReportLink>>
 >;
-
+export type CreateReportLinkMutationBody = ReportLinkDraft | null | undefined;
 export type CreateReportLinkMutationError = Problem;
-export type CreateReportLinkMutationVariables = { taskId: string };
+export type CreateReportLinkMutationVariables = { taskId: string; data?: ReportLinkDraft | null };
 
 /**
  * @summary Create Report Link

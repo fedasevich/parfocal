@@ -214,6 +214,7 @@ report_links = Table(
     ),
     tenant_foreign_key("task_id", "review_tasks", ondelete="CASCADE"),
     Column("token_hash", LargeBinary, nullable=False, unique=True, info=SECRET),
+    Column("version", Integer, nullable=True, info=OPERATIONAL),
     Column(
         "created_by_user_id",
         Uuid[uuid.UUID](),

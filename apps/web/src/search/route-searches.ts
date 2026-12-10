@@ -250,6 +250,7 @@ export const worklistSearch = lenientSearch({
 export const evaluationSearch = lenientSearch({
   scene: sceneField(mockScenes.evaluation, ["report", "arrange"]),
   view: z.enum(["pdf"]).optional(),
+  versions: z.number().optional(),
 });
 
 export const submittedSearch = lenientSearch({

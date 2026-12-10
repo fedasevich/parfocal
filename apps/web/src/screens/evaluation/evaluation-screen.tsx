@@ -7,10 +7,12 @@ import {
   type TaskReportLayout,
   useGetDisagreementQueue,
   useGetEvaluationReport,
+  useGetEvaluationVersion,
   useGetReviewTask,
   useGetTaskEvaluation,
   useGetTaskReportLayout,
   useListEvaluationChanges,
+  useListEvaluationVersions,
   useListReviewTasks,
   useListStudyTemplates,
 } from "@parfocal/api-client";
@@ -43,6 +45,7 @@ import { LazyTaskPdf } from "./pdf-overlay-lazy.tsx";
 import { type PageBlock, planOf, ReportPage } from "./report-pages.tsx";
 import { ShareLinks } from "./share-links.tsx";
 import { DataFileList, saveExports } from "./task-outputs.tsx";
+import { EarlierVersionBanner, VersionPicker } from "./version-picker.tsx";
 
 export type EvaluationScene = "report" | "arrange" | "retiredtpl" | "exportfail";
 
@@ -86,7 +89,7 @@ export function EvaluationScreen({
 
 function EvaluationBody({
   taskId,
-  report,
+  report: liveReport,
   layout,
   scene,
   onScene,
@@ -103,7 +106,30 @@ function EvaluationBody({
 }) {
   const { t } = useLingui();
 
-  const evaluation = okData(useGetTaskEvaluation(taskId).data);
+  const liveEvaluation = okData(useGetTaskEvaluation(taskId).data);
+  const signedVersions = (okData(useListEvaluationVersions(taskId).data) ?? []).filter(
+    (entry) => entry.signed,
+  );
+  const latestVersion = signedVersions.find((entry) => entry.latest);
+  const [picked, setPicked] = useState<number | null>(null);
+  const earlier =
+    picked !== null && picked !== latestVersion?.version
+      ? signedVersions.find((entry) => entry.version === picked)
+      : undefined;
+  const storedEvaluation = okData(
+    useGetEvaluationVersion(taskId, earlier?.version ?? 0, {
+      query: { enabled: earlier !== undefined },
+    }).data,
+  );
+  const evaluation = earlier ? storedEvaluation : liveEvaluation;
+  const report = earlier
+    ? {
+        ...liveReport,
+        version: earlier.version,
+        signed_at: earlier.signed_at,
+        signed_by_user_id: earlier.signed_by_user_id,
+      }
+    : liveReport;
   const task = okData(useGetReviewTask(taskId).data);
   const countsAsChanges = task?.counts_as_changes;
   const style = toReviewStyle(task?.decision);
@@ -111,7 +137,7 @@ function EvaluationBody({
   const adjudicated = useTaskAdjudications(taskId);
   const logged = okData(useListEvaluationChanges(taskId).data);
   const changes = (logged?.changes ?? []).filter(
-    (change) => change.version === logged?.signed_version,
+    (change) => change.version === (earlier?.version ?? logged?.signed_version),
   );
   const templates = okData(useListStudyTemplates().data) ?? [];
   const others = (okData(useListReviewTasks(report.project.id).data) ?? []).filter(
@@ -192,7 +218,9 @@ function EvaluationBody({
       return;
     }
     setSaving("report");
-    if (!(await saveExports(taskId, [reportFormat], toast.show))) setFailed(true);
+    if (!(await saveExports(taskId, [reportFormat], toast.show, earlier?.version))) {
+      setFailed(true);
+    }
     setSaving(null);
   };
   const downloadData = async (formats: string[]) => {
@@ -296,9 +324,23 @@ function EvaluationBody({
                 <Trans>Arranging · {blocks.length} blocks</Trans>
               </span>
             ) : null}
+            {signedVersions.length > 1 ? (
+              <VersionPicker
+                versions={signedVersions}
+                shown={earlier?.version ?? latestVersion?.version ?? report.version}
+                onPick={setPicked}
+              />
+            ) : null}
             <TaskPageMenu taskId={taskId} />
           </div>
         </div>
+        {earlier && latestVersion ? (
+          <EarlierVersionBanner
+            shown={earlier.version}
+            latest={latestVersion.version}
+            onBack={() => setPicked(null)}
+          />
+        ) : null}
       </header>
       {arranging ? (
         <div className="min-h-0 flex-1 overflow-hidden rounded-zone">
@@ -403,7 +445,7 @@ function EvaluationBody({
                   {blocks.length} blocks on {pageCount} pages.
                 </Trans>
               </span>
-              <Button onClick={() => onScene("arrange")}>
+              <Button disabled={earlier !== undefined} onClick={() => onScene("arrange")}>
                 <Icon name="sliders" />
                 <Trans>Arrange blocks and format</Trans>
               </Button>
@@ -412,10 +454,12 @@ function EvaluationBody({
               <span className="text-body-sm text-fg-dim">
                 <Trans>The evaluation report as one PDF file.</Trans>
               </span>
-              <Button variant="primary" onClick={() => onPreview(true)}>
-                <Icon name="eye" />
-                <Trans>Preview the PDF</Trans>
-              </Button>
+              {earlier ? null : (
+                <Button variant="primary" onClick={() => onPreview(true)}>
+                  <Icon name="eye" />
+                  <Trans>Preview the PDF</Trans>
+                </Button>
+              )}
               <Button
                 disabled={saving === "data"}
                 busy={saving === "report"}
@@ -477,11 +521,20 @@ function EvaluationBody({
               ) : null}
             </FoldingZone>
             <FoldingZone title={t`Data files`} summary={t`CSV, GeoJSON and JSON`} defaultOpen>
-              <DataFileList
-                busy={saving === "data"}
-                blocked={saving === "report"}
-                onDownload={(formats) => void downloadData(formats)}
-              />
+              {earlier ? (
+                <span className="text-body-sm text-fg-dim">
+                  <Trans>
+                    The data files are made from the current decisions. Go back to version{" "}
+                    {latestVersion?.version} to download them.
+                  </Trans>
+                </span>
+              ) : (
+                <DataFileList
+                  busy={saving === "data"}
+                  blocked={saving === "report"}
+                  onDownload={(formats) => void downloadData(formats)}
+                />
+              )}
             </FoldingZone>
             <FoldingZone
               title={t`Compare and share`}
@@ -493,7 +546,11 @@ function EvaluationBody({
                   ? t`Compare with ${offered.code}, ${offered.name}`
                   : t`No other task to compare`}
               </Button>
-              <ShareLinks taskId={taskId} taskCode={report.task_code} />
+              <ShareLinks
+                taskId={taskId}
+                taskCode={report.task_code}
+                version={earlier ? earlier.version : null}
+              />
             </FoldingZone>
             {adjudicated.length ? (
               <FoldingZone

@@ -12,6 +12,7 @@ from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.disagreements import QueuedObject, is_open, queue_of
 from parfocal_api.evaluation import (
+    Evaluation,
     EvaluationHiddenError,
     added_objects,
     class_names,
@@ -22,7 +23,7 @@ from parfocal_api.notification_catalogue import TargetKind
 from parfocal_api.notifications import deliver_after_commit, notify
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import MemberPrincipal, Principal
-from parfocal_api.problems import ConflictError
+from parfocal_api.problems import ConflictError, NotFoundError
 from parfocal_api.projects import ProjectArchivedError, owned
 from parfocal_api.review_tasks import readable_task, task_row
 from parfocal_api.reviewer_progress import slides_left_by_reviewer
@@ -184,6 +185,31 @@ async def versions_of(connection: AsyncConnection, task_id: uuid.UUID) -> list[A
     )
 
 
+class EvaluationVersionUnavailableError(ConflictError):
+    code = "evaluation-version-unavailable"
+    title = "That evaluation version was not signed with its numbers stored"
+
+
+def stored_evaluation(row: Any) -> Evaluation:
+    if row.signed_at is None or row.evaluation is None:
+        raise EvaluationVersionUnavailableError
+    return Evaluation.model_validate(row.evaluation)
+
+
+async def version_row(connection: AsyncConnection, task_id: uuid.UUID, number: int) -> Any:
+    row = (
+        await connection.execute(
+            select(evaluation_versions).where(
+                evaluation_versions.c.task_id == task_id,
+                evaluation_versions.c.number == number,
+            )
+        )
+    ).one_or_none()
+    if row is None:
+        raise NotFoundError("Evaluation version not found")
+    return row
+
+
 def last_signed(versions: list[Any]) -> Any | None:
     signed = [row for row in versions if row.signed_at is not None]
     return signed[-1] if signed else None
@@ -214,6 +240,8 @@ async def record_signature(
 ) -> int:
     evaluation = await evaluate(connection, task, store)
     blocks, report_format = await task_layout(connection, task)
+    from parfocal_api.evaluation_snapshot import snapshot_of
+
     signed = {
         "signed_at": func.now(),
         "signed_by_user_id": user_of(principal),
@@ -222,6 +250,7 @@ async def record_signature(
         "evaluation": evaluation.model_dump(mode="json"),
         "blocks": [block.model_dump(mode="json") for block in blocks],
         "format": report_format.model_dump(mode="json"),
+        "snapshot": await snapshot_of(connection, principal, task, store),
     }
     versions = await versions_of(connection, task.id)
     draft = open_draft(versions)

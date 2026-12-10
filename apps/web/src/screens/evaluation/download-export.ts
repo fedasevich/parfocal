@@ -1,4 +1,9 @@
-import { ExportKind, getExportTaskEvaluationUrl } from "@parfocal/api-client";
+import {
+  ExportKind,
+  getExportEvaluationVersionUrl,
+  getExportTaskEvaluationUrl,
+  VersionExportKind,
+} from "@parfocal/api-client";
 import { readerZone } from "../../clock.ts";
 import { zipStore } from "./zip.ts";
 
@@ -18,8 +23,24 @@ const zonedKinds: ReadonlySet<ExportKind> = new Set([
   ExportKind.reporthtml,
 ]);
 
-export const exportUrl = (taskId: string, kind: ExportKind, zone: string = readerZone()) =>
-  getExportTaskEvaluationUrl(taskId, kind, zonedKinds.has(kind) ? { zone } : undefined);
+const versionKinds: Partial<Record<ExportKind, VersionExportKind>> = {
+  [ExportKind.reportpdf]: VersionExportKind.reportpdf,
+  [ExportKind.reportdocx]: VersionExportKind.reportdocx,
+  [ExportKind.reporthtml]: VersionExportKind.reporthtml,
+};
+
+export const exportUrl = (
+  taskId: string,
+  kind: ExportKind,
+  zone: string = readerZone(),
+  version?: number,
+) => {
+  const earlier = versionKinds[kind];
+  if (version !== undefined && earlier !== undefined) {
+    return getExportEvaluationVersionUrl(taskId, version, earlier, { zone });
+  }
+  return getExportTaskEvaluationUrl(taskId, kind, zonedKinds.has(kind) ? { zone } : undefined);
+};
 
 const fileNameOf = (response: Response, fallback: string) => {
   const header = response.headers.get("Content-Disposition") ?? "";
@@ -30,10 +51,14 @@ export const dataZipName = "evaluation-data-files.zip";
 
 export type FetchedExport = { name: string; blob: Blob };
 
-export async function fetchExport(taskId: string, format: string): Promise<FetchedExport | null> {
+export async function fetchExport(
+  taskId: string,
+  format: string,
+  version?: number,
+): Promise<FetchedExport | null> {
   const kind = kindOfFormat[format];
   if (kind === undefined) return null;
-  const response = await fetch(exportUrl(taskId, kind), {
+  const response = await fetch(exportUrl(taskId, kind, undefined, version), {
     credentials: "same-origin",
   });
   if (!response.ok) return null;

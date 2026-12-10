@@ -475,6 +475,7 @@ def link_site_serving() -> threading.Thread:
     return thread
 
 
+NEEDS_A_SIGNED_VERSION = frozenset({"getEvaluationVersion", "exportEvaluationVersion"})
 INTERACTIVE_OPERATIONS = frozenset({"scoreViewMapTile", "typeOutlines", "embedSlideView"})
 TOUR_OPERATIONS = frozenset({"switchToTourRole"})
 STUDY_SEED_OPERATIONS = frozenset(
@@ -1163,6 +1164,15 @@ GUARDED_CALLS: dict[str, Callable[[Workspace], Call]] = {
     "releaseLegalHold": lambda w: Call("POST", f"/api/tenant/legal-holds/{w.legal_hold}/release"),
     "getTaskEvaluation": lambda w: Call("GET", f"/api/review-tasks/{w.task}/evaluation"),
     "getEvaluationReport": lambda w: Call("GET", f"/api/review-tasks/{w.task}/evaluation-report"),
+    "listEvaluationVersions": lambda w: Call(
+        "GET", f"/api/review-tasks/{w.task}/evaluation-versions"
+    ),
+    "getEvaluationVersion": lambda w: Call(
+        "GET", f"/api/review-tasks/{w.task}/evaluation-versions/1"
+    ),
+    "exportEvaluationVersion": lambda w: Call(
+        "GET", f"/api/review-tasks/{w.task}/evaluation-versions/1/exports/report.html"
+    ),
     "getSignOffSummary": lambda w: Call("GET", f"/api/review-tasks/{w.task}/sign-off-summary"),
     "listEvaluationChanges": lambda w: Call(
         "GET", f"/api/review-tasks/{w.task}/evaluation-changes"
@@ -3274,6 +3284,8 @@ def test_every_guarded_endpoint_follows_the_matrix_for_every_role(
         or (operation in WRITES | ADMIN_READS and grant is Grant.VIEW_ONLY)
     ):
         assert status == 403
+    elif operation in NEEDS_A_SIGNED_VERSION:
+        assert status == 404
     else:
         assert 200 <= status < 300
 

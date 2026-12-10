@@ -53,6 +53,7 @@ import type {
   Evaluation,
   EvaluationChanges,
   EvaluationReport,
+  EvaluationVersionEntry,
   EvaluationVersionStarted,
   EventDeliveries,
   EventTarget,
@@ -14220,6 +14221,25 @@ export const getStartEvaluationVersionResponseMock = (
   ...overrideResponse,
 });
 
+export const getListEvaluationVersionsResponseMock = (): EvaluationVersionEntry[] =>
+  Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+    version: faker.number.int(),
+    reason: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    started_at: faker.date.past().toISOString().slice(0, 19) + "Z",
+    started_by_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    signed_at: faker.helpers.arrayElement([
+      faker.date.past().toISOString().slice(0, 19) + "Z",
+      null,
+    ]),
+    signed_by_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    checksum: faker.helpers.arrayElement([
+      faker.string.alpha({ length: { min: 10, max: 20 } }),
+      null,
+    ]),
+    signed: faker.datatype.boolean(),
+    latest: faker.datatype.boolean(),
+  }));
+
 export const getListEvaluationChangesResponseMock = (
   overrideResponse: Partial<Extract<EvaluationChanges, object>> = {},
 ): EvaluationChanges => ({
@@ -14325,11 +14345,292 @@ export const getGetSignOffSummaryResponseMock = (
   ...overrideResponse,
 });
 
+export const getGetEvaluationVersionResponseMock = (
+  overrideResponse: Partial<Extract<Evaluation, object>> = {},
+): Evaluation => ({
+  task_id: faker.string.uuid(),
+  sample: faker.datatype.boolean(),
+  ai_result: faker.datatype.boolean(),
+  decisions: {
+    style: faker.helpers.arrayElement(Object.values(DecisionStyle)),
+    counts_as: faker.helpers.arrayElements(Object.values(DecisionValue)),
+    counted: {
+      [faker.string.alphanumeric(5)]: faker.number.int(),
+    },
+    answers: {
+      [faker.string.alphanumeric(5)]: faker.number.int(),
+    },
+  },
+  classes: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      kind: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      class_name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      true_positives: faker.number.int(),
+      false_positives: faker.number.int(),
+      false_negatives: faker.number.int(),
+      unsure: faker.number.int(),
+      undecided: faker.number.int(),
+      precision: {
+        value: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+        numerator: faker.number.int(),
+        denominator: faker.number.int(),
+        interval: faker.helpers.arrayElement([
+          {
+            low: faker.number.float({ fractionDigits: 2 }),
+            high: faker.number.float({ fractionDigits: 2 }),
+          },
+          null,
+        ]),
+      },
+      sensitivity: {
+        value: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+        numerator: faker.number.int(),
+        denominator: faker.number.int(),
+        interval: faker.helpers.arrayElement([
+          {
+            low: faker.number.float({ fractionDigits: 2 }),
+            high: faker.number.float({ fractionDigits: 2 }),
+          },
+          null,
+        ]),
+      },
+      f1: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+      f1_interval: faker.helpers.arrayElement([
+        {
+          low: faker.number.float({ fractionDigits: 2 }),
+          high: faker.number.float({ fractionDigits: 2 }),
+        },
+        null,
+      ]),
+    }),
+  ),
+  overall: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      kind: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      class_name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      true_positives: faker.number.int(),
+      false_positives: faker.number.int(),
+      false_negatives: faker.number.int(),
+      unsure: faker.number.int(),
+      undecided: faker.number.int(),
+      precision: {
+        value: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+        numerator: faker.number.int(),
+        denominator: faker.number.int(),
+        interval: faker.helpers.arrayElement([
+          {
+            low: faker.number.float({ fractionDigits: 2 }),
+            high: faker.number.float({ fractionDigits: 2 }),
+          },
+          null,
+        ]),
+      },
+      sensitivity: {
+        value: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+        numerator: faker.number.int(),
+        denominator: faker.number.int(),
+        interval: faker.helpers.arrayElement([
+          {
+            low: faker.number.float({ fractionDigits: 2 }),
+            high: faker.number.float({ fractionDigits: 2 }),
+          },
+          null,
+        ]),
+      },
+      f1: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+      f1_interval: faker.helpers.arrayElement([
+        {
+          low: faker.number.float({ fractionDigits: 2 }),
+          high: faker.number.float({ fractionDigits: 2 }),
+        },
+        null,
+      ]),
+    }),
+  ),
+  dice: {
+    [faker.string.alphanumeric(5)]: {
+      value: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+      numerator: faker.number.int(),
+      denominator: faker.number.int(),
+      interval: faker.helpers.arrayElement([
+        {
+          low: faker.number.float({ fractionDigits: 2 }),
+          high: faker.number.float({ fractionDigits: 2 }),
+        },
+        null,
+      ]),
+    },
+  },
+  kappa: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+    first: faker.string.uuid(),
+    second: faker.string.uuid(),
+    value: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+    objects: faker.number.int(),
+    interval: faker.helpers.arrayElement([
+      {
+        low: faker.number.float({ fractionDigits: 2 }),
+        high: faker.number.float({ fractionDigits: 2 }),
+      },
+      null,
+    ]),
+  })),
+  mean_kappa: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+  mean_kappa_interval: faker.helpers.arrayElement([
+    {
+      low: faker.number.float({ fractionDigits: 2 }),
+      high: faker.number.float({ fractionDigits: 2 }),
+    },
+    null,
+  ]),
+  fleiss_kappa: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+  fleiss_kappa_interval: faker.helpers.arrayElement([
+    {
+      low: faker.number.float({ fractionDigits: 2 }),
+      high: faker.number.float({ fractionDigits: 2 }),
+    },
+    null,
+  ]),
+  krippendorff_alpha: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+  krippendorff_alpha_interval: faker.helpers.arrayElement([
+    {
+      low: faker.number.float({ fractionDigits: 2 }),
+      high: faker.number.float({ fractionDigits: 2 }),
+    },
+    null,
+  ]),
+  weighted_kappa: Array.from(
+    { length: faker.number.int({ min: 1, max: 10 }) },
+    (_, i) => i + 1,
+  ).map(() => ({
+    first: faker.string.uuid(),
+    second: faker.string.uuid(),
+    value: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+    objects: faker.number.int(),
+    interval: faker.helpers.arrayElement([
+      {
+        low: faker.number.float({ fractionDigits: 2 }),
+        high: faker.number.float({ fractionDigits: 2 }),
+      },
+      null,
+    ]),
+  })),
+  mean_weighted_kappa: faker.helpers.arrayElement([
+    faker.number.float({ fractionDigits: 2 }),
+    null,
+  ]),
+  mean_weighted_kappa_interval: faker.helpers.arrayElement([
+    {
+      low: faker.number.float({ fractionDigits: 2 }),
+      high: faker.number.float({ fractionDigits: 2 }),
+    },
+    null,
+  ]),
+  certainty_alpha: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+  certainty_alpha_interval: faker.helpers.arrayElement([
+    {
+      low: faker.number.float({ fractionDigits: 2 }),
+      high: faker.number.float({ fractionDigits: 2 }),
+    },
+    null,
+  ]),
+  bootstrap_seed: faker.number.int(),
+  bootstrap_resamples: faker.number.int(),
+  cell_agreement_with_ai: {
+    value: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+    numerator: faker.number.int(),
+    denominator: faker.number.int(),
+    interval: faker.helpers.arrayElement([
+      {
+        low: faker.number.float({ fractionDigits: 2 }),
+        high: faker.number.float({ fractionDigits: 2 }),
+      },
+      null,
+    ]),
+  },
+  cell_agreement_between_reviewers: {
+    value: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+    numerator: faker.number.int(),
+    denominator: faker.number.int(),
+    interval: faker.helpers.arrayElement([
+      {
+        low: faker.number.float({ fractionDigits: 2 }),
+        high: faker.number.float({ fractionDigits: 2 }),
+      },
+      null,
+    ]),
+  },
+  reasons: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => [faker.string.alpha({ length: { min: 10, max: 20 } }), faker.number.int()],
+  ),
+  opinions: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      key: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      count: faker.number.int(),
+      mean: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+      spread: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+      counts: {
+        [faker.string.alphanumeric(5)]: faker.number.int(),
+      },
+      texts: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+        () => faker.string.alpha({ length: { min: 10, max: 20 } }),
+      ),
+      alpha: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+      alpha_interval: faker.helpers.arrayElement([
+        {
+          low: faker.number.float({ fractionDigits: 2 }),
+          high: faker.number.float({ fractionDigits: 2 }),
+        },
+        null,
+      ]),
+    }),
+  ),
+  display: {
+    defaults: {
+      draw_as: faker.helpers.arrayElement(Object.values(DrawAs)),
+      width: faker.number.int({ min: 1, max: 3 }),
+      opacity: faker.number.int({ min: 0, max: 100, multipleOf: 10 }),
+      colour_by: faker.helpers.arrayElement(Object.values(ColourBy)),
+      id_labels: faker.datatype.boolean(),
+      confidence: faker.helpers.arrayElement(Object.values(ConfidenceShown)),
+      heatmap: faker.number.int({ min: 0, max: 100, multipleOf: 10 }),
+      score_cutoff: faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+      other_sets: {
+        reviewed_layer: faker.datatype.boolean(),
+        result_set_ids: Array.from(
+          { length: faker.number.int({ min: 1, max: 20 }) },
+          (_, i) => i + 1,
+        ).map(() => faker.string.uuid()),
+      },
+      order: faker.helpers.arrayElement(Object.values(ObjectOrder)),
+      zoom: faker.helpers.arrayElement(Object.values(ZoomAround)),
+      move_on: faker.datatype.boolean(),
+      keep_zoom: faker.datatype.boolean(),
+      buttons: faker.helpers.arrayElement(Object.values(ButtonPlace)),
+    },
+    locks: {
+      [faker.string.alphanumeric(5)]: faker.string.alpha({ length: { min: 5, max: 120 } }),
+    },
+    add_missed: faker.datatype.boolean(),
+  },
+  presets: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      user_id: faker.string.uuid(),
+      preset: faker.helpers.arrayElement([
+        faker.string.alpha({ length: { min: 10, max: 20 } }),
+        null,
+      ]),
+      objects: faker.number.int(),
+    }),
+  ),
+  ...overrideResponse,
+});
+
 export const getCreateReportLinkResponseMock = (
   overrideResponse: Partial<Extract<CreatedReportLink, object>> = {},
 ): CreatedReportLink => ({
   id: faker.string.uuid(),
   task_id: faker.string.uuid(),
+  version: faker.helpers.arrayElement([faker.number.int(), null]),
   created_by: faker.helpers.arrayElement([faker.string.uuid(), null]),
   created_at: faker.date.past().toISOString().slice(0, 19) + "Z",
   expires_at: faker.date.past().toISOString().slice(0, 19) + "Z",
@@ -14352,6 +14653,7 @@ export const getListReportLinksResponseMock = (): ReportLink[] =>
   Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
     id: faker.string.uuid(),
     task_id: faker.string.uuid(),
+    version: faker.helpers.arrayElement([faker.number.int(), null]),
     created_by: faker.helpers.arrayElement([faker.string.uuid(), null]),
     created_at: faker.date.past().toISOString().slice(0, 19) + "Z",
     expires_at: faker.date.past().toISOString().slice(0, 19) + "Z",
@@ -14373,6 +14675,9 @@ export const getGetSharedReportResponseMock = (
   project_name: faker.string.alpha({ length: { min: 10, max: 20 } }),
   task_name: faker.string.alpha({ length: { min: 10, max: 20 } }),
   expires_at: faker.date.past().toISOString().slice(0, 19) + "Z",
+  pinned: faker.datatype.boolean(),
+  version: faker.helpers.arrayElement([faker.number.int(), null]),
+  signed_at: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + "Z", null]),
   evaluation: {
     sample: faker.datatype.boolean(),
     decisions: {
@@ -28004,6 +28309,30 @@ export const getStartEvaluationVersionMockHandler = (
   );
 };
 
+export const getListEvaluationVersionsMockHandler = (
+  overrideResponse?:
+    | EvaluationVersionEntry[]
+    | ((
+        info: Parameters<Parameters<typeof http.get>[1]>[0],
+      ) => Promise<EvaluationVersionEntry[]> | EvaluationVersionEntry[]),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    "*/api/review-tasks/:taskId/evaluation-versions",
+    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getListEvaluationVersionsResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
 export const getListEvaluationChangesMockHandler = (
   overrideResponse?:
     | EvaluationChanges
@@ -28047,6 +28376,47 @@ export const getGetSignOffSummaryMockHandler = (
           : getGetSignOffSummaryResponseMock(),
         { status: 200 },
       );
+    },
+    options,
+  );
+};
+
+export const getGetEvaluationVersionMockHandler = (
+  overrideResponse?:
+    | Evaluation
+    | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<Evaluation> | Evaluation),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    "*/api/review-tasks/:taskId/evaluation-versions/:version",
+    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getGetEvaluationVersionResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getExportEvaluationVersionMockHandler = (
+  overrideResponse?:
+    | void
+    | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<void> | void),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    "*/api/review-tasks/:taskId/evaluation-versions/:version/exports/:kind",
+    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+      if (typeof overrideResponse === "function") {
+        await overrideResponse(info);
+      }
+
+      return new HttpResponse(null, { status: 200 });
     },
     options,
   );
@@ -30786,8 +31156,11 @@ export const getParfocalAPIMock = () => [
   getGetTaskTimingMockHandler(),
   getGetAiUsageMockHandler(),
   getStartEvaluationVersionMockHandler(),
+  getListEvaluationVersionsMockHandler(),
   getListEvaluationChangesMockHandler(),
   getGetSignOffSummaryMockHandler(),
+  getGetEvaluationVersionMockHandler(),
+  getExportEvaluationVersionMockHandler(),
   getCreateReportLinkMockHandler(),
   getListReportLinksMockHandler(),
   getRevokeReportLinkMockHandler(),

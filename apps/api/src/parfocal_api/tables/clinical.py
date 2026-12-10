@@ -53,6 +53,7 @@ evaluation_versions = Table(
     Column("evaluation", JSONB(none_as_null=True), nullable=True, info=OPERATIONAL),
     Column("blocks", JSONB(none_as_null=True), nullable=True, info=OPERATIONAL),
     Column("format", JSONB(none_as_null=True), nullable=True, info=OPERATIONAL),
+    Column("snapshot", JSONB(none_as_null=True), nullable=True, info=PHI),
     UniqueConstraint("task_id", "number"),
     CheckConstraint("number >= 1", name="number"),
     CheckConstraint(

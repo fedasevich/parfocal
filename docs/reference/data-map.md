@@ -12,10 +12,10 @@ Generated from the table models in `apps/api/src/parfocal_api/tables/` by `pnpm 
 
 | Class | Columns |
 |---|---|
-| `phi` | 27 |
+| `phi` | 28 |
 | `personal` | 107 |
 | `secret` | 17 |
-| `operational` | 893 |
+| `operational` | 894 |
 | `public` | 0 |
 
 ## adjudication_objects
@@ -255,6 +255,7 @@ Generated from the table models in `apps/api/src/parfocal_api/tables/` by `pnpm 
 | `evaluation` | operational |
 | `blocks` | operational |
 | `format` | operational |
+| `snapshot` | phi |
 
 ## event_attempts
 
@@ -796,6 +797,7 @@ Generated from the table models in `apps/api/src/parfocal_api/tables/` by `pnpm 
 | `tenant_id` | operational |
 | `task_id` | operational |
 | `token_hash` | secret |
+| `version` | operational |
 | `created_by_user_id` | personal |
 | `expires_at` | operational |
 | `revoked_at` | operational |

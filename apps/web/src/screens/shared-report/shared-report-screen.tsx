@@ -131,6 +131,11 @@ function Report({ shared }: { shared: SharedReport }) {
           <StatusTag>
             <Trans>Read-only</Trans>
           </StatusTag>
+          {shared.pinned && shared.version != null ? (
+            <StatusTag tone="accent">
+              <Trans>Evaluation v{shared.version}, as signed</Trans>
+            </StatusTag>
+          ) : null}
           {evaluation.sample ? (
             <StatusTag tone="warn">
               <Trans>Sample data</Trans>
@@ -144,6 +149,15 @@ function Report({ shared }: { shared: SharedReport }) {
             {longDay(shared.expires_at)}
           </Trans>
         </p>
+        {shared.pinned && shared.version != null ? (
+          <p className="m-0 text-body-sm text-fg-dim" data-testid="pinned-version">
+            <Trans>
+              This link shows evaluation version {shared.version}
+              {shared.signed_at ? ` signed ${longDay(shared.signed_at)}` : ""}. Its numbers do not
+              change when the report is changed or signed again.
+            </Trans>
+          </p>
+        ) : null}
       </header>
       <MetricTiles variant="panel" tiles={headlineTiles(evaluation)} />
       <Section title={t`Decisions`}>

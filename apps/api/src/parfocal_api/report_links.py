@@ -20,6 +20,12 @@ from parfocal_api.evaluation import (
     RateOut,
     evaluate,
 )
+from parfocal_api.evaluation_versions import (
+    last_signed,
+    stored_evaluation,
+    version_row,
+    versions_of,
+)
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import Principal
 from parfocal_api.problems import NotFoundError, ProblemError, TooManyRequestsError
@@ -45,9 +51,14 @@ SHARED_PATH = "/shared-reports"
 LINK_ACTOR = Actor(ActorKind.SYSTEM)
 
 
+class ReportLinkDraft(BaseModel):
+    version: int | None = None
+
+
 class ReportLink(BaseModel):
     id: uuid.UUID
     task_id: uuid.UUID
+    version: int | None = None
     created_by: uuid.UUID | None
     created_at: datetime
     expires_at: datetime
@@ -103,6 +114,9 @@ class SharedReport(BaseModel):
     project_name: str
     task_name: str
     expires_at: datetime
+    pinned: bool = False
+    version: int | None = None
+    signed_at: datetime | None = None
     evaluation: SharedEvaluation
 
 
@@ -122,6 +136,7 @@ def link_of(row: Any) -> ReportLink:
     return ReportLink(
         id=row.id,
         task_id=row.task_id,
+        version=row.version,
         created_by=row.created_by_user_id,
         created_at=row.created_at,
         expires_at=row.expires_at,
@@ -143,6 +158,16 @@ def user_of(principal: Principal) -> uuid.UUID | None:
     return user_id if isinstance(user_id, uuid.UUID) else None
 
 
+async def pinned_version(
+    connection: AsyncConnection, task_id: uuid.UUID, asked: int | None
+) -> int | None:
+    if asked is not None:
+        stored_evaluation(await version_row(connection, task_id, asked))
+        return asked
+    signed = last_signed(await versions_of(connection, task_id))
+    return signed.number if signed is not None and signed.evaluation is not None else None
+
+
 @router.post(
     "",
     operation_id="createReportLink",
@@ -154,10 +179,12 @@ async def create_report_link(
     request: Request,
     principal: CurrentPrincipal,
     connection: TenantConnection,
+    draft: ReportLinkDraft | None = None,
 ) -> CreatedReportLink:
     task = await owned_task(connection, principal, task_id)
     if task.withdrawn_at is not None:
         raise TaskWithdrawnError
+    pinned = await pinned_version(connection, task.id, draft.version if draft else None)
     token = secrets.token_urlsafe(32)
     row = (
         await connection.execute(
@@ -165,6 +192,7 @@ async def create_report_link(
             .values(
                 tenant_id=task.tenant_id,
                 task_id=task.id,
+                version=pinned,
                 token_hash=digest(token),
                 created_by_user_id=user_of(principal),
                 expires_at=func.now() + LINK_LIFETIME,
@@ -179,7 +207,11 @@ async def create_report_link(
         AuditTarget.REPORT_LINK,
         row.id,
         tenant_id=task.tenant_id,
-        details={"task_id": str(task.id), "expires_at": row.expires_at.isoformat()},
+        details={
+            "task_id": str(task.id),
+            "expires_at": row.expires_at.isoformat(),
+            "version": pinned,
+        },
     )
     url = f"{auth_state(request).public_origin}{SHARED_PATH}/{token}"
     return CreatedReportLink(**link_of(row).model_dump(), token=token, url=url)
@@ -362,7 +394,10 @@ async def shared_report(
     project_name = await connection.scalar(
         select(projects.c.name).where(projects.c.id == task.project_id)
     )
-    evaluation = await evaluate(connection, task, store)
+    pinned = None if link.version is None else await version_row(connection, task.id, link.version)
+    evaluation = (
+        await evaluate(connection, task, store) if pinned is None else stored_evaluation(pinned)
+    )
     await connection.execute(
         update(report_links)
         .where(report_links.c.id == link.id)
@@ -372,5 +407,8 @@ async def shared_report(
         project_name=str(project_name),
         task_name=task.name,
         expires_at=link.expires_at,
+        pinned=pinned is not None,
+        version=None if pinned is None else pinned.number,
+        signed_at=None if pinned is None else pinned.signed_at,
         evaluation=shared_of(evaluation),
     )

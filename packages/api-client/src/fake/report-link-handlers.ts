@@ -1,6 +1,12 @@
 import { HttpResponse, http, type RequestHandler } from "msw";
-import type { CreatedReportLink, ReportLink, SharedReport } from "../generated/api.ts";
+import type {
+  CreatedReportLink,
+  ReportLink,
+  ReportLinkDraft,
+  SharedReport,
+} from "../generated/api.ts";
 import { toTaskEvaluation } from "./adjudication-handlers.ts";
+import { signedAtOf, storedEvaluation, versionsOf } from "./evaluation-version-handlers.ts";
 import { people, projectByCode, reviewTasks } from "./scenario.ts";
 import { showcaseReportToken } from "./scenario-case-overlays.ts";
 
@@ -45,7 +51,7 @@ const listed = ({ token: _token, ...link }: StoredLink): ReportLink => ({
   expired: isExpired(link),
 });
 
-export function sharedReportOf(taskId: string): SharedReport | null {
+export function sharedReportOf(taskId: string, version: number | null = null): SharedReport | null {
   const task = reviewTasks.find((candidate) => candidate.id === taskId);
   if (task === undefined) return null;
   const {
@@ -53,13 +59,19 @@ export function sharedReportOf(taskId: string): SharedReport | null {
     presets: _presets,
     display: _display,
     ...rest
-  } = toTaskEvaluation(taskId);
+  } = version === null
+    ? toTaskEvaluation(taskId)
+    : (storedEvaluation(taskId, version) ?? toTaskEvaluation(taskId));
+  const pinned = version === null ? undefined : { version, signed_at: signedAtOf(version) };
   const reviewers = [...new Set(rest.kappa.flatMap((pair) => [pair.first, pair.second]))].sort();
   const letter = (id: string) => `Reviewer ${String.fromCharCode(65 + reviewers.indexOf(id))}`;
   return {
     project_name: projectByCode(task.project).name,
     task_name: task.name,
     expires_at: new Date(Date.now() + lifetimeDays * 86_400_000).toISOString(),
+    pinned: pinned !== undefined,
+    version: pinned?.version ?? null,
+    signed_at: pinned?.signed_at ?? null,
     evaluation: {
       ...rest,
       kappa: rest.kappa.map((pair) => ({
@@ -74,14 +86,20 @@ export function sharedReportOf(taskId: string): SharedReport | null {
 
 export function reportLinkHandlers(): RequestHandler[] {
   return [
-    http.post("*/api/review-tasks/:taskId/evaluation/links", ({ params, request }) => {
+    http.post("*/api/review-tasks/:taskId/evaluation/links", async ({ params, request }) => {
       const taskId = String(params.taskId);
       if (!reviewTasks.some((candidate) => candidate.id === taskId)) return notFound();
+      const draft = (await request.json().catch(() => null)) as ReportLinkDraft | null;
+      const signed = versionsOf(taskId).filter((entry) => entry.signed);
+      const asked = draft?.version ?? null;
+      if (asked !== null && !signed.some((entry) => entry.version === asked)) return notFound();
+      const pinned = asked ?? signed.find((entry) => entry.latest)?.version ?? null;
       const now = new Date();
       const token = crypto.randomUUID().replaceAll("-", "");
       const link: StoredLink = {
         id: crypto.randomUUID(),
         task_id: taskId,
+        version: pinned,
         created_by: people.DH.id,
         created_at: now.toISOString(),
         expires_at: new Date(now.getTime() + lifetimeDays * 86_400_000).toISOString(),
@@ -124,7 +142,7 @@ export function reportLinkHandlers(): RequestHandler[] {
       if (link === undefined) return notFound();
       if (link.revoked_at !== null || isExpired(link))
         return problem(410, "report-link-gone", "This report link was revoked or has expired");
-      const report = sharedReportOf(link.task_id);
+      const report = sharedReportOf(link.task_id, link.version ?? null);
       if (report === null) return notFound();
       link.opened_count += 1;
       link.last_opened_at = new Date().toISOString();

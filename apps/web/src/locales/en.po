@@ -4243,8 +4243,8 @@ msgid "Anyone else who opens the page finds nothing to adjudicate, and the page 
 msgstr "Anyone else who opens the page finds nothing to adjudicate, and the page says so."
 
 #: src/screens/evaluation/share-links.tsx
-msgid "Anyone with the link sees the numbers of this report without signing in. No slides, no names and no free text. A link lasts 30 days."
-msgstr "Anyone with the link sees the numbers of this report without signing in. No slides, no names and no free text. A link lasts 30 days."
+msgid "Anyone with the link sees the numbers of this report without signing in. No slides, no names and no free text. A link lasts 30 days and stays on the version it was made from."
+msgstr "Anyone with the link sees the numbers of this report without signing in. No slides, no names and no free text. A link lasts 30 days and stays on the version it was made from."
 
 #: src/screens/upload/files-step.tsx
 msgid "Anything else lands in Not matched yet, and you pick its slide."
@@ -4674,6 +4674,10 @@ msgstr "Back to the view"
 #: ../../packages/ui/src/components/smart-minimap.tsx
 msgid "Back to the view (Esc)"
 msgstr "Back to the view (Esc)"
+
+#: src/screens/evaluation/version-picker.tsx
+msgid "Back to version {latest}"
+msgstr "Back to version {latest}"
 
 #: src/screens/developer/developer-screen.tsx
 msgid "Back to Viv"
@@ -7766,6 +7770,11 @@ msgstr "Evaluation v{0} · signed "
 msgid "Evaluation v{0} · signed {1}"
 msgstr "Evaluation v{0} · signed {1}"
 
+#. placeholder {0}: shared.version
+#: src/screens/shared-report/shared-report-screen.tsx
+msgid "Evaluation v{0}, as signed"
+msgstr "Evaluation v{0}, as signed"
+
 #. placeholder {0}: report.version
 #: src/screens/evaluation/report-pages.tsx
 msgid "Evaluation v{0}{status}"
@@ -7778,6 +7787,10 @@ msgstr "Evaluation v{signingVersion} is signed. Reviewers are told."
 #: src/screens/sign-off/sign-off-screen.tsx
 msgid "Evaluation v2 started from v1. v1 stays as it was signed."
 msgstr "Evaluation v2 started from v1. v1 stays as it was signed."
+
+#: src/screens/evaluation/version-picker.tsx
+msgid "Evaluation version"
+msgstr "Evaluation version"
 
 #: src/screens/admin/api-section.tsx
 msgid "Event targets out"
@@ -18672,6 +18685,11 @@ msgstr "The cutoff is {value}%."
 msgid "The dashed orange outline is theirs. Yours is deleted."
 msgstr "The dashed orange outline is theirs. Yours is deleted."
 
+#. placeholder {0}: latestVersion?.version
+#: src/screens/evaluation/evaluation-screen.tsx
+msgid "The data files are made from the current decisions. Go back to version {0} to download them."
+msgstr "The data files are made from the current decisions. Go back to version {0} to download them."
+
 #: src/app-tour/tour-chapters.ts
 msgid "The dataset page holds the final layer and the frozen versions. A version never changes after it is frozen."
 msgstr "The dataset page holds the final layer and the frozen versions. A version never changes after it is frozen."
@@ -19772,6 +19790,12 @@ msgstr "This is usually temporary. Sending the file again often works."
 #: src/screens/shared-report/shared-report-screen.tsx
 msgid "This link does not lead to a report"
 msgstr "This link does not lead to a report"
+
+#. placeholder {0}: shared.version
+#. placeholder {1}: shared.signed_at ? ` signed ${longDay(shared.signed_at)}` : ""
+#: src/screens/shared-report/shared-report-screen.tsx
+msgid "This link shows evaluation version {0}{1}. Its numbers do not change when the report is changed or signed again."
+msgstr "This link shows evaluation version {0}{1}. Its numbers do not change when the report is changed or signed again."
 
 #: src/screens/shared-report/shared-report-screen.tsx
 msgid "This link was opened too often just now"
@@ -21003,10 +21027,13 @@ msgstr "Version"
 msgid "version {0}"
 msgstr "version {0}"
 
+#. placeholder {0}: entry.version
 #. placeholder {0}: item.version
-#. placeholder {0}: version.number
+#. placeholder {0}: link.version
 #: src/results/painted-map-layer.tsx
 #: src/screens/dataset/dataset-screen.tsx
+#: src/screens/evaluation/share-links.tsx
+#: src/screens/evaluation/version-picker.tsx
 msgid "Version {0}"
 msgstr "Version {0}"
 
@@ -21014,6 +21041,17 @@ msgstr "Version {0}"
 #: src/screens/dataset/dataset-screen.tsx
 msgid "Version {0} is frozen"
 msgstr "Version {0} is frozen"
+
+#. placeholder {0}: entry.version
+#. placeholder {1}: shortDay(entry.signed_at)
+#. placeholder {2}: entry.latest ? ", latest" : ""
+#: src/screens/evaluation/version-picker.tsx
+msgid "Version {0}, signed {1}{2}"
+msgstr "Version {0}, signed {1}{2}"
+
+#: src/screens/evaluation/version-picker.tsx
+msgid "Version {shown}"
+msgstr "Version {shown}"
 
 #: src/study/study-copy.ts
 msgid "Very difficult"
@@ -21799,6 +21837,10 @@ msgstr "You are {0}, {1}"
 #: ../../packages/ui/src/components/smart-minimap.tsx
 msgid "You are here"
 msgstr "You are here"
+
+#: src/screens/evaluation/version-picker.tsx
+msgid "You are looking at version {shown}, as it was signed. The numbers, signature and changes are the ones stored then. Version {latest} is the latest."
+msgstr "You are looking at version {shown}, as it was signed. The numbers, signature and changes are the ones stored then. Version {latest} is the latest."
 
 #: src/shell/issue-pages.tsx
 msgid "You are not a member of {projectName}. Its owner is {ownerName}."

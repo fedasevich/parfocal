@@ -22,6 +22,7 @@ export type FakeQueueScene = {
   signed: boolean;
   retired: boolean;
   certainty: boolean;
+  versions: 1 | 2;
 };
 
 export const defaultFakeQueueScene: FakeQueueScene = {
@@ -30,6 +31,7 @@ export const defaultFakeQueueScene: FakeQueueScene = {
   signed: false,
   retired: false,
   certainty: false,
+  versions: 1,
 };
 
 export type LiveRowState =
@@ -56,11 +58,15 @@ export type LiveRow = {
   settled: { ring: number[]; from: PersonKey | null; by: PersonKey; at: string } | null;
 };
 
+const secondVersionReason = "Measured again on deeper levels of A1";
+const secondVersionAt = "2026-10-19T09:00:00+02:00";
+
 export type NextVersion = { reason: string; at: string } | null;
 
 type QueueState = {
   rows: Map<string, LiveRow>;
   signed: boolean;
+  signedVersions: number;
   nextVersion: NextVersion;
 };
 
@@ -106,7 +112,12 @@ function freshState(scene: FakeQueueScene): QueueState {
     if (scene.edited && key === editedRow.key) row.edited = true;
     rows.set(key, row);
   }
-  return { rows, signed: scene.signed, nextVersion: null };
+  return {
+    rows,
+    signed: scene.signed,
+    signedVersions: scene.signed ? scene.versions : 0,
+    nextVersion: scene.versions === 2 ? { reason: secondVersionReason, at: secondVersionAt } : null,
+  };
 }
 
 let scene: FakeQueueScene = defaultFakeQueueScene;
@@ -133,7 +144,8 @@ export function setFakeQueueScene(next: FakeQueueScene): boolean {
     next.edited === scene.edited &&
     next.signed === scene.signed &&
     next.retired === scene.retired &&
-    next.certainty === scene.certainty
+    next.certainty === scene.certainty &&
+    next.versions === scene.versions
   ) {
     return false;
   }
@@ -151,6 +163,9 @@ export function liveRow(key: string): LiveRow {
 }
 
 export function signQueueTask(): void {
+  if (state.signedVersions === 0 || (state.nextVersion !== null && state.signedVersions === 1)) {
+    state.signedVersions += 1;
+  }
   state.signed = true;
 }
 
