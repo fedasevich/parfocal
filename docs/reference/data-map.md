@@ -12,10 +12,10 @@ Generated from the table models in `apps/api/src/parfocal_api/tables/` by `pnpm 
 
 | Class | Columns |
 |---|---|
-| `phi` | 28 |
-| `personal` | 107 |
+| `phi` | 29 |
+| `personal` | 108 |
 | `secret` | 17 |
-| `operational` | 896 |
+| `operational` | 913 |
 | `public` | 0 |
 
 ## adjudication_objects
@@ -236,6 +236,30 @@ Generated from the table models in `apps/api/src/parfocal_api/tables/` by `pnpm 
 | `reason` | phi |
 | `changed_by_user_id` | personal |
 | `changed_at` | operational |
+
+## evaluation_rescores
+
+| Column | Class |
+|---|---|
+| `id` | operational |
+| `tenant_id` | operational |
+| `project_id` | operational |
+| `task_id` | operational |
+| `number` | operational |
+| `note` | phi |
+| `result_set_ids` | operational |
+| `result_set_name` | operational |
+| `model_version` | operational |
+| `original_name` | operational |
+| `match_iou` | operational |
+| `match_distance_um` | operational |
+| `task_version` | operational |
+| `final_build` | operational |
+| `slides` | operational |
+| `scores` | operational |
+| `original` | operational |
+| `created_by_user_id` | personal |
+| `created_at` | operational |
 
 ## evaluation_versions
 

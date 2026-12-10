@@ -427,6 +427,7 @@ class SlideObjects:
     left_out: int
     marks: int
     undecided: Counter[str] = field(default_factory=Counter[str])
+    skipped: list[AiShape] = field(default_factory=list[AiShape])
 
 
 async def annotate_rows(connection: AsyncConnection, slide: Any) -> list[LayerRow]:
@@ -526,12 +527,18 @@ async def slide_objects(
             )
         )
     covered.update((AnnotationKind(kind), number) for kind, number in undecided)
+    skipped = [
+        ai[(AnnotationKind(kind), number)]
+        for kind, number in undecided
+        if (AnnotationKind(kind), number) in ai
+    ]
     left_out = 0
     for key, item in ai.items():
         if key in covered:
             continue
         if unchecked is UncheckedExport.LEAVE_OUT:
             left_out += 1
+            skipped.append(item)
             continue
         shapes.append(
             Shape(
@@ -549,7 +556,7 @@ async def slide_objects(
                 None,
             )
         )
-    return SlideObjects(shapes, left_out, marks, Counter(undecided.values()))
+    return SlideObjects(shapes, left_out, marks, Counter(undecided.values()), skipped)
 
 
 async def last_changers(

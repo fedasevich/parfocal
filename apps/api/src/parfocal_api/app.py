@@ -32,6 +32,7 @@ from parfocal_api import (
     evaluation_exports,
     evaluation_past_versions,
     evaluation_report,
+    evaluation_rescores,
     evaluation_versions,
     events_out,
     feedback,
@@ -380,6 +381,7 @@ def create_app(
     app.include_router(training_exports.router)
     app.include_router(patch_exports.router)
     app.include_router(dataset_versions.router)
+    app.include_router(evaluation_rescores.router)
     app.include_router(final_layers.router)
     app.include_router(ai_changes.router)
     app.include_router(ai_corrections.router)

@@ -3799,6 +3799,10 @@ msgstr ""
 msgid "After this the drawn outlines appear and you can give your decisions."
 msgstr ""
 
+#: src/screens/evaluation/evaluation-screen.tsx
+msgid "Against the final layer"
+msgstr ""
+
 #: ../../packages/ui/src/components/review-popovers.tsx
 msgid "Agree"
 msgstr ""
@@ -5560,6 +5564,10 @@ msgstr ""
 msgid "Choose a result file"
 msgstr ""
 
+#: src/screens/evaluation/rescore-panel.tsx
+msgid "Choose a result set"
+msgstr ""
+
 #: src/results/painted-map-layer.tsx
 msgid "Choose a saved map"
 msgstr ""
@@ -5631,6 +5639,7 @@ msgstr ""
 #: ../../packages/ui/src/components/report-editor-pages.tsx
 #: src/screens/dataset/dataset-screen.tsx
 #: src/screens/evaluation/report-pages.tsx
+#: src/screens/evaluation/rescore-panel.tsx
 #: src/screens/new-task/how-step.tsx
 #: src/screens/shared-report/shared-report-screen.tsx
 msgid "Class"
@@ -8183,6 +8192,10 @@ msgstr ""
 
 #: src/screens/annotate-task/new-annotate-task.tsx
 msgid "Exported marked as not checked"
+msgstr ""
+
+#: src/screens/evaluation/rescore-panel.tsx
+msgid "F1"
 msgstr ""
 
 #: src/screens/developer/developer-screen.tsx
@@ -11135,6 +11148,10 @@ msgstr ""
 
 #: src/screens/admin/workspace-settings.tsx
 msgid "Model tiers"
+msgstr ""
+
+#: src/screens/evaluation/rescore-panel.tsx
+msgid "Model to score"
 msgstr ""
 
 #: ../../packages/ui/src/components/model-warnings.tsx
@@ -14170,6 +14187,7 @@ msgstr ""
 
 #: ../../packages/ui/src/components/report-editor-pages.tsx
 #: src/screens/evaluation/report-pages.tsx
+#: src/screens/evaluation/rescore-panel.tsx
 #: src/screens/shared-report/shared-report-screen.tsx
 msgid "Precision"
 msgstr ""
@@ -14529,6 +14547,19 @@ msgstr ""
 msgid "Raster"
 msgstr ""
 
+#. placeholder {0}: rescore.number
+#: src/screens/evaluation/rescore-panel.tsx
+msgid "Re-score {0}"
+msgstr ""
+
+#. placeholder {0}: rescore.number
+#. placeholder {1}: rescore.result_set_name
+#. placeholder {2}: rescore.match_iou
+#. placeholder {3}: rescore.match_distance_um
+#: src/screens/evaluation/rescore-panel.tsx
+msgid "Re-score {0}, {1}, IoU {2}, distance {3} µm"
+msgstr ""
+
 #: src/study/participant-screen.tsx
 msgid "Reach each goal your own way. The moderator watches but does not help."
 msgstr ""
@@ -14652,6 +14683,10 @@ msgstr ""
 
 #: ../../packages/ui/src/components/team.tsx
 msgid "Reassign slides"
+msgstr ""
+
+#: src/screens/evaluation/rescore-panel.tsx
+msgid "Recall"
 msgstr ""
 
 #: src/screens/admin/overview.tsx
@@ -16147,6 +16182,18 @@ msgstr ""
 #: src/screens/viewer/viewer-canvas-parts.tsx
 #: src/viewer/stage-result-cells.tsx
 msgid "Score"
+msgstr ""
+
+#: src/screens/evaluation/rescore-panel.tsx
+msgid "Score against final layer"
+msgstr ""
+
+#: src/screens/evaluation/evaluation-screen.tsx
+msgid "Score another model"
+msgstr ""
+
+#: src/screens/evaluation/rescore-panel.tsx
+msgid "Score another model against the signed final layer, with this project's match thresholds. No new review is needed."
 msgstr ""
 
 #: ../../packages/ui/src/components/display-panel.tsx
@@ -19902,6 +19949,10 @@ msgstr ""
 
 #: src/results/painted-map-layer.tsx
 msgid "This map changed since you opened it, open it again"
+msgstr ""
+
+#: src/screens/evaluation/rescore-panel.tsx
+msgid "This model could not be scored. Check that every slide has a ready result set."
 msgstr ""
 
 #: src/screens/upload/live-wizard.tsx

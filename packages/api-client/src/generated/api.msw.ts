@@ -169,6 +169,7 @@ import type {
   RemovedStudyParticipant,
   ReportLink,
   ReportPreview,
+  Rescore,
   Resolved,
   ResultSet,
   ResultSetDeletion,
@@ -14148,6 +14149,328 @@ export const getFreezeDatasetVersionResponseMock = (
 
 export const getDownloadDatasetVersionResponseMock = (): Blob =>
   new Blob([new Uint8Array(faker.number.int({ min: 1, max: 64 }))]);
+
+export const getRescoreAgainstFinalLayerResponseMock = (
+  overrideResponse: Partial<Extract<Rescore, object>> = {},
+): Rescore => ({
+  number: faker.number.int(),
+  task_id: faker.string.uuid(),
+  note: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  result_set_name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  model_version: faker.helpers.arrayElement([
+    faker.string.alpha({ length: { min: 10, max: 20 } }),
+    null,
+  ]),
+  original_name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  match_iou: faker.number.float({ fractionDigits: 2 }),
+  match_distance_um: faker.number.float({ fractionDigits: 2 }),
+  task_version: faker.number.int(),
+  final_build: faker.number.int(),
+  slides: faker.number.int(),
+  scores: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      kind: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      class_name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      true_positives: faker.number.int(),
+      false_positives: faker.number.int(),
+      false_negatives: faker.number.int(),
+      precision: {
+        value: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+        numerator: faker.number.int(),
+        denominator: faker.number.int(),
+        interval: faker.helpers.arrayElement([
+          {
+            low: faker.number.float({ fractionDigits: 2 }),
+            high: faker.number.float({ fractionDigits: 2 }),
+          },
+          null,
+        ]),
+      },
+      recall: {
+        value: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+        numerator: faker.number.int(),
+        denominator: faker.number.int(),
+        interval: faker.helpers.arrayElement([
+          {
+            low: faker.number.float({ fractionDigits: 2 }),
+            high: faker.number.float({ fractionDigits: 2 }),
+          },
+          null,
+        ]),
+      },
+      f1: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+      f1_interval: faker.helpers.arrayElement([
+        {
+          low: faker.number.float({ fractionDigits: 2 }),
+          high: faker.number.float({ fractionDigits: 2 }),
+        },
+        null,
+      ]),
+    }),
+  ),
+  original: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      kind: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      class_name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      true_positives: faker.number.int(),
+      false_positives: faker.number.int(),
+      false_negatives: faker.number.int(),
+      unsure: faker.number.int(),
+      undecided: faker.number.int(),
+      precision: {
+        value: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+        numerator: faker.number.int(),
+        denominator: faker.number.int(),
+        interval: faker.helpers.arrayElement([
+          {
+            low: faker.number.float({ fractionDigits: 2 }),
+            high: faker.number.float({ fractionDigits: 2 }),
+          },
+          null,
+        ]),
+      },
+      sensitivity: {
+        value: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+        numerator: faker.number.int(),
+        denominator: faker.number.int(),
+        interval: faker.helpers.arrayElement([
+          {
+            low: faker.number.float({ fractionDigits: 2 }),
+            high: faker.number.float({ fractionDigits: 2 }),
+          },
+          null,
+        ]),
+      },
+      f1: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+      f1_interval: faker.helpers.arrayElement([
+        {
+          low: faker.number.float({ fractionDigits: 2 }),
+          high: faker.number.float({ fractionDigits: 2 }),
+        },
+        null,
+      ]),
+    }),
+  ),
+  created_by_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+  created_at: faker.date.past().toISOString().slice(0, 19) + "Z",
+  bootstrap_seed: faker.number.int(),
+  bootstrap_resamples: faker.number.int(),
+  ...overrideResponse,
+});
+
+export const getListRescoresResponseMock = (): Rescore[] =>
+  Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+    number: faker.number.int(),
+    task_id: faker.string.uuid(),
+    note: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    result_set_name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    model_version: faker.helpers.arrayElement([
+      faker.string.alpha({ length: { min: 10, max: 20 } }),
+      null,
+    ]),
+    original_name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    match_iou: faker.number.float({ fractionDigits: 2 }),
+    match_distance_um: faker.number.float({ fractionDigits: 2 }),
+    task_version: faker.number.int(),
+    final_build: faker.number.int(),
+    slides: faker.number.int(),
+    scores: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+      () => ({
+        kind: faker.string.alpha({ length: { min: 10, max: 20 } }),
+        class_name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+        true_positives: faker.number.int(),
+        false_positives: faker.number.int(),
+        false_negatives: faker.number.int(),
+        precision: {
+          value: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+          numerator: faker.number.int(),
+          denominator: faker.number.int(),
+          interval: faker.helpers.arrayElement([
+            {
+              low: faker.number.float({ fractionDigits: 2 }),
+              high: faker.number.float({ fractionDigits: 2 }),
+            },
+            null,
+          ]),
+        },
+        recall: {
+          value: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+          numerator: faker.number.int(),
+          denominator: faker.number.int(),
+          interval: faker.helpers.arrayElement([
+            {
+              low: faker.number.float({ fractionDigits: 2 }),
+              high: faker.number.float({ fractionDigits: 2 }),
+            },
+            null,
+          ]),
+        },
+        f1: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+        f1_interval: faker.helpers.arrayElement([
+          {
+            low: faker.number.float({ fractionDigits: 2 }),
+            high: faker.number.float({ fractionDigits: 2 }),
+          },
+          null,
+        ]),
+      }),
+    ),
+    original: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+      () => ({
+        kind: faker.string.alpha({ length: { min: 10, max: 20 } }),
+        class_name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+        true_positives: faker.number.int(),
+        false_positives: faker.number.int(),
+        false_negatives: faker.number.int(),
+        unsure: faker.number.int(),
+        undecided: faker.number.int(),
+        precision: {
+          value: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+          numerator: faker.number.int(),
+          denominator: faker.number.int(),
+          interval: faker.helpers.arrayElement([
+            {
+              low: faker.number.float({ fractionDigits: 2 }),
+              high: faker.number.float({ fractionDigits: 2 }),
+            },
+            null,
+          ]),
+        },
+        sensitivity: {
+          value: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+          numerator: faker.number.int(),
+          denominator: faker.number.int(),
+          interval: faker.helpers.arrayElement([
+            {
+              low: faker.number.float({ fractionDigits: 2 }),
+              high: faker.number.float({ fractionDigits: 2 }),
+            },
+            null,
+          ]),
+        },
+        f1: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+        f1_interval: faker.helpers.arrayElement([
+          {
+            low: faker.number.float({ fractionDigits: 2 }),
+            high: faker.number.float({ fractionDigits: 2 }),
+          },
+          null,
+        ]),
+      }),
+    ),
+    created_by_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    created_at: faker.date.past().toISOString().slice(0, 19) + "Z",
+    bootstrap_seed: faker.number.int(),
+    bootstrap_resamples: faker.number.int(),
+  }));
+
+export const getGetRescoreResponseMock = (
+  overrideResponse: Partial<Extract<Rescore, object>> = {},
+): Rescore => ({
+  number: faker.number.int(),
+  task_id: faker.string.uuid(),
+  note: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  result_set_name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  model_version: faker.helpers.arrayElement([
+    faker.string.alpha({ length: { min: 10, max: 20 } }),
+    null,
+  ]),
+  original_name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  match_iou: faker.number.float({ fractionDigits: 2 }),
+  match_distance_um: faker.number.float({ fractionDigits: 2 }),
+  task_version: faker.number.int(),
+  final_build: faker.number.int(),
+  slides: faker.number.int(),
+  scores: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      kind: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      class_name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      true_positives: faker.number.int(),
+      false_positives: faker.number.int(),
+      false_negatives: faker.number.int(),
+      precision: {
+        value: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+        numerator: faker.number.int(),
+        denominator: faker.number.int(),
+        interval: faker.helpers.arrayElement([
+          {
+            low: faker.number.float({ fractionDigits: 2 }),
+            high: faker.number.float({ fractionDigits: 2 }),
+          },
+          null,
+        ]),
+      },
+      recall: {
+        value: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+        numerator: faker.number.int(),
+        denominator: faker.number.int(),
+        interval: faker.helpers.arrayElement([
+          {
+            low: faker.number.float({ fractionDigits: 2 }),
+            high: faker.number.float({ fractionDigits: 2 }),
+          },
+          null,
+        ]),
+      },
+      f1: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+      f1_interval: faker.helpers.arrayElement([
+        {
+          low: faker.number.float({ fractionDigits: 2 }),
+          high: faker.number.float({ fractionDigits: 2 }),
+        },
+        null,
+      ]),
+    }),
+  ),
+  original: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      kind: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      class_name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      true_positives: faker.number.int(),
+      false_positives: faker.number.int(),
+      false_negatives: faker.number.int(),
+      unsure: faker.number.int(),
+      undecided: faker.number.int(),
+      precision: {
+        value: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+        numerator: faker.number.int(),
+        denominator: faker.number.int(),
+        interval: faker.helpers.arrayElement([
+          {
+            low: faker.number.float({ fractionDigits: 2 }),
+            high: faker.number.float({ fractionDigits: 2 }),
+          },
+          null,
+        ]),
+      },
+      sensitivity: {
+        value: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+        numerator: faker.number.int(),
+        denominator: faker.number.int(),
+        interval: faker.helpers.arrayElement([
+          {
+            low: faker.number.float({ fractionDigits: 2 }),
+            high: faker.number.float({ fractionDigits: 2 }),
+          },
+          null,
+        ]),
+      },
+      f1: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+      f1_interval: faker.helpers.arrayElement([
+        {
+          low: faker.number.float({ fractionDigits: 2 }),
+          high: faker.number.float({ fractionDigits: 2 }),
+        },
+        null,
+      ]),
+    }),
+  ),
+  created_by_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+  created_at: faker.date.past().toISOString().slice(0, 19) + "Z",
+  bootstrap_seed: faker.number.int(),
+  bootstrap_resamples: faker.number.int(),
+  ...overrideResponse,
+});
 
 export const getBuildFinalLayerResponseMock = (
   overrideResponse: Partial<Extract<FinalLayerStatus, object>> = {},
@@ -28537,6 +28860,72 @@ export const getDownloadDatasetVersionMockHandler = (
   );
 };
 
+export const getRescoreAgainstFinalLayerMockHandler = (
+  overrideResponse?:
+    | Rescore
+    | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<Rescore> | Rescore),
+  options?: RequestHandlerOptions,
+) => {
+  return http.post(
+    "*/api/review-tasks/:taskId/rescores",
+    async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getRescoreAgainstFinalLayerResponseMock(),
+        { status: 201 },
+      );
+    },
+    options,
+  );
+};
+
+export const getListRescoresMockHandler = (
+  overrideResponse?:
+    | Rescore[]
+    | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<Rescore[]> | Rescore[]),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    "*/api/review-tasks/:taskId/rescores",
+    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getListRescoresResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getGetRescoreMockHandler = (
+  overrideResponse?:
+    | Rescore
+    | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<Rescore> | Rescore),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    "*/api/review-tasks/:taskId/rescores/:number",
+    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getGetRescoreResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
 export const getBuildFinalLayerMockHandler = (
   overrideResponse?:
     | FinalLayerStatus
@@ -31541,6 +31930,9 @@ export const getParfocalAPIMock = () => [
   getListDatasetVersionsMockHandler(),
   getFreezeDatasetVersionMockHandler(),
   getDownloadDatasetVersionMockHandler(),
+  getRescoreAgainstFinalLayerMockHandler(),
+  getListRescoresMockHandler(),
+  getGetRescoreMockHandler(),
   getBuildFinalLayerMockHandler(),
   getGetTaskAiChangesMockHandler(),
   getGetAiCorrectionsMockHandler(),

@@ -23,6 +23,7 @@ import { peopleHandlers } from "./people-handlers.ts";
 import { projectHandlers } from "./project-handlers.ts";
 import { reportLinkHandlers } from "./report-link-handlers.ts";
 import { reportPreviewHandlers } from "./report-preview-handlers.ts";
+import { rescoreHandlers } from "./rescore-handlers.ts";
 import { resultSetDownloadHandlers } from "./result-set-downloads.ts";
 import { resultSetEditHandlers } from "./result-set-edit-handlers.ts";
 import { resumeHandlers } from "./resume-handlers.ts";
@@ -107,6 +108,7 @@ export function fakeApiHandlers(scope: FakeApiScope): RequestHandler[] {
     ...sharedLayerHandlers(),
     ...resumeHandlers(),
     ...evaluationVersionHandlers(),
+    ...rescoreHandlers(),
     ...reportLinkHandlers(),
     ...viewerHandlers(),
     ...viewerToolsHandlers(),

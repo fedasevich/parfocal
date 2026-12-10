@@ -3801,6 +3801,10 @@ msgstr "After this the AI result appears and you can give your decisions."
 msgid "After this the drawn outlines appear and you can give your decisions."
 msgstr "After this the drawn outlines appear and you can give your decisions."
 
+#: src/screens/evaluation/evaluation-screen.tsx
+msgid "Against the final layer"
+msgstr "Against the final layer"
+
 #: ../../packages/ui/src/components/review-popovers.tsx
 msgid "Agree"
 msgstr "Agree"
@@ -5562,6 +5566,10 @@ msgstr "Choose a new password"
 msgid "Choose a result file"
 msgstr "Choose a result file"
 
+#: src/screens/evaluation/rescore-panel.tsx
+msgid "Choose a result set"
+msgstr "Choose a result set"
+
 #: src/results/painted-map-layer.tsx
 msgid "Choose a saved map"
 msgstr "Choose a saved map"
@@ -5633,6 +5641,7 @@ msgstr "Choose what you are told about, and by which way, in the notification se
 #: ../../packages/ui/src/components/report-editor-pages.tsx
 #: src/screens/dataset/dataset-screen.tsx
 #: src/screens/evaluation/report-pages.tsx
+#: src/screens/evaluation/rescore-panel.tsx
 #: src/screens/new-task/how-step.tsx
 #: src/screens/shared-report/shared-report-screen.tsx
 msgid "Class"
@@ -8189,6 +8198,10 @@ msgstr "Exported {0}, signed with {1}."
 #: src/screens/annotate-task/new-annotate-task.tsx
 msgid "Exported marked as not checked"
 msgstr "Exported marked as not checked"
+
+#: src/screens/evaluation/rescore-panel.tsx
+msgid "F1"
+msgstr "F1"
 
 #: src/screens/developer/developer-screen.tsx
 msgid "Fade"
@@ -11141,6 +11154,10 @@ msgstr "Model for outlining nuclei"
 #: src/screens/admin/workspace-settings.tsx
 msgid "Model tiers"
 msgstr "Model tiers"
+
+#: src/screens/evaluation/rescore-panel.tsx
+msgid "Model to score"
+msgstr "Model to score"
 
 #: ../../packages/ui/src/components/model-warnings.tsx
 #: src/screens/settings/settings-screen.tsx
@@ -14179,6 +14196,7 @@ msgstr "Precise"
 
 #: ../../packages/ui/src/components/report-editor-pages.tsx
 #: src/screens/evaluation/report-pages.tsx
+#: src/screens/evaluation/rescore-panel.tsx
 #: src/screens/shared-report/shared-report-screen.tsx
 msgid "Precision"
 msgstr "Precision"
@@ -14538,6 +14556,19 @@ msgstr "Random"
 msgid "Raster"
 msgstr "Raster"
 
+#. placeholder {0}: rescore.number
+#: src/screens/evaluation/rescore-panel.tsx
+msgid "Re-score {0}"
+msgstr "Re-score {0}"
+
+#. placeholder {0}: rescore.number
+#. placeholder {1}: rescore.result_set_name
+#. placeholder {2}: rescore.match_iou
+#. placeholder {3}: rescore.match_distance_um
+#: src/screens/evaluation/rescore-panel.tsx
+msgid "Re-score {0}, {1}, IoU {2}, distance {3} µm"
+msgstr "Re-score {0}, {1}, IoU {2}, distance {3} µm"
+
 #: src/study/participant-screen.tsx
 msgid "Reach each goal your own way. The moderator watches but does not help."
 msgstr "Reach each goal your own way. The moderator watches but does not help."
@@ -14662,6 +14693,10 @@ msgstr "Reassign {count} slides"
 #: ../../packages/ui/src/components/team.tsx
 msgid "Reassign slides"
 msgstr "Reassign slides"
+
+#: src/screens/evaluation/rescore-panel.tsx
+msgid "Recall"
+msgstr "Recall"
 
 #: src/screens/admin/overview.tsx
 msgid "Recent activity"
@@ -16157,6 +16192,18 @@ msgstr "Scope narrows the list to slides, folders, tasks or people."
 #: src/viewer/stage-result-cells.tsx
 msgid "Score"
 msgstr "Score"
+
+#: src/screens/evaluation/rescore-panel.tsx
+msgid "Score against final layer"
+msgstr "Score against final layer"
+
+#: src/screens/evaluation/evaluation-screen.tsx
+msgid "Score another model"
+msgstr "Score another model"
+
+#: src/screens/evaluation/rescore-panel.tsx
+msgid "Score another model against the signed final layer, with this project's match thresholds. No new review is needed."
+msgstr "Score another model against the signed final layer, with this project's match thresholds. No new review is needed."
 
 #: ../../packages/ui/src/components/display-panel.tsx
 #: src/screens/new-task/how-step.tsx
@@ -19912,6 +19959,10 @@ msgstr "This link was used already or has expired. Ask the moderator for a new o
 #: src/results/painted-map-layer.tsx
 msgid "This map changed since you opened it, open it again"
 msgstr "This map changed since you opened it, open it again"
+
+#: src/screens/evaluation/rescore-panel.tsx
+msgid "This model could not be scored. Check that every slide has a ready result set."
+msgstr "This model could not be scored. Check that every slide has a ready result set."
 
 #: src/screens/upload/live-wizard.tsx
 msgid "This MRXS slide has no data folder"

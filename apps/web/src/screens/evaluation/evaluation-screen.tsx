@@ -43,6 +43,7 @@ import { ArrangeEditor } from "./arrange-editor.tsx";
 import { downloadExport } from "./download-export.ts";
 import { LazyTaskPdf } from "./pdf-overlay-lazy.tsx";
 import { type PageBlock, planOf, ReportPage } from "./report-pages.tsx";
+import { RescorePanel } from "./rescore-panel.tsx";
 import { ShareLinks } from "./share-links.tsx";
 import { DataFileList, saveExports } from "./task-outputs.tsx";
 import { EarlierVersionBanner, VersionPicker } from "./version-picker.tsx";
@@ -552,6 +553,11 @@ function EvaluationBody({
                 version={earlier ? earlier.version : null}
               />
             </FoldingZone>
+            {task && !earlier ? (
+              <FoldingZone title={t`Score another model`} summary={t`Against the final layer`}>
+                <RescorePanel taskId={taskId} projectId={task.project_id} />
+              </FoldingZone>
+            ) : null}
             {adjudicated.length ? (
               <FoldingZone
                 title={t`Adjudications`}

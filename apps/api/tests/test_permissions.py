@@ -475,7 +475,10 @@ def link_site_serving() -> threading.Thread:
     return thread
 
 
-NEEDS_A_SIGNED_VERSION = frozenset({"getEvaluationVersion", "exportEvaluationVersion"})
+NEEDS_A_SIGNED_VERSION = frozenset(
+    {"getEvaluationVersion", "exportEvaluationVersion", "getRescore"}
+)
+NEEDS_A_RESULT_SET = frozenset({"rescoreAgainstFinalLayer"})
 INTERACTIVE_OPERATIONS = frozenset({"scoreViewMapTile", "typeOutlines", "embedSlideView"})
 TOUR_OPERATIONS = frozenset({"switchToTourRole"})
 STUDY_SEED_OPERATIONS = frozenset(
@@ -1470,6 +1473,13 @@ GUARDED_CALLS: dict[str, Callable[[Workspace], Call]] = {
         "POST", f"/api/review-tasks/{w.signed_task}/reopen", {"reason": "Measured again on A1"}
     ),
     "buildFinalLayer": lambda w: Call("POST", f"/api/review-tasks/{w.signed_task}/final-layer"),
+    "rescoreAgainstFinalLayer": lambda w: Call(
+        "POST",
+        f"/api/review-tasks/{w.signed_task}/rescores",
+        {"result_set_ids": ["00000000-0000-4000-8000-000000000001"]},
+    ),
+    "listRescores": lambda w: Call("GET", f"/api/review-tasks/{w.signed_task}/rescores"),
+    "getRescore": lambda w: Call("GET", f"/api/review-tasks/{w.signed_task}/rescores/1"),
     "startEvaluationVersion": lambda w: Call(
         "POST",
         f"/api/review-tasks/{w.versioned_task}/evaluation-versions",
@@ -3294,6 +3304,8 @@ def test_every_guarded_endpoint_follows_the_matrix_for_every_role(
         assert status == 403
     elif operation in NEEDS_A_SIGNED_VERSION:
         assert status == 404
+    elif operation in NEEDS_A_RESULT_SET:
+        assert status == 409
     else:
         assert 200 <= status < 300
 

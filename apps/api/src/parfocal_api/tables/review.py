@@ -1053,6 +1053,48 @@ dataset_versions = Table(
     CheckConstraint("bytes > 0", name="bytes"),
 )
 
+evaluation_rescores = Table(
+    "evaluation_rescores",
+    metadata,
+    *owned_ids(),
+    Column("project_id", Uuid[uuid.UUID](), nullable=False, info=OPERATIONAL),
+    Column("task_id", Uuid[uuid.UUID](), nullable=False, info=OPERATIONAL),
+    Column("number", Integer, nullable=False, info=OPERATIONAL),
+    Column("note", String(500), nullable=False, server_default=text("''"), info=PHI),
+    Column("result_set_ids", ARRAY(Uuid[uuid.UUID]()), nullable=False, info=OPERATIONAL),
+    Column("result_set_name", String(200), nullable=False, info=OPERATIONAL),
+    Column("model_version", String(60), nullable=True, info=OPERATIONAL),
+    Column("original_name", String(200), nullable=False, info=OPERATIONAL),
+    Column("match_iou", Float[float](), nullable=False, info=OPERATIONAL),
+    Column("match_distance_um", Float[float](), nullable=False, info=OPERATIONAL),
+    Column("task_version", Integer, nullable=False, info=OPERATIONAL),
+    Column("final_build", Integer, nullable=False, info=OPERATIONAL),
+    Column("slides", Integer, nullable=False, info=OPERATIONAL),
+    Column("scores", JSONB, nullable=False, info=OPERATIONAL),
+    Column("original", JSONB, nullable=False, info=OPERATIONAL),
+    Column(
+        "created_by_user_id",
+        Uuid[uuid.UUID](),
+        ForeignKey("users.id"),
+        nullable=True,
+        info=PERSONAL,
+    ),
+    Column(
+        "created_at",
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+        info=OPERATIONAL,
+    ),
+    UniqueConstraint("task_id", "number"),
+    ForeignKeyConstraint(
+        ["task_id", "project_id", "tenant_id"],
+        ["review_tasks.id", "review_tasks.project_id", "review_tasks.tenant_id"],
+    ),
+    CheckConstraint("number > 0", name="number"),
+    CheckConstraint("slides > 0", name="slides"),
+)
+
 final_layers = Table(
     "final_layers",
     metadata,

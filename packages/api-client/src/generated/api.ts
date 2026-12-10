@@ -6224,6 +6224,52 @@ export interface ReportPreview {
   pages: string[];
 }
 
+export interface RescoreClass {
+  kind: string;
+  class_name: string;
+  true_positives: number;
+  false_positives: number;
+  false_negatives: number;
+  precision: RateOut;
+  recall: RateOut;
+  f1?: number | null;
+  f1_interval?: IntervalOut | null;
+}
+
+export interface Rescore {
+  number: number;
+  task_id: string;
+  note: string;
+  result_set_name: string;
+  model_version: string | null;
+  original_name: string;
+  match_iou: number;
+  match_distance_um: number;
+  task_version: number;
+  final_build: number;
+  slides: number;
+  scores: RescoreClass[];
+  original: ClassMetrics[];
+  created_by_user_id: string | null;
+  created_at: string;
+  bootstrap_seed?: number;
+  bootstrap_resamples?: number;
+}
+
+/**
+ * @maxLength 500
+ */
+export type RescoreNote = string;
+
+export interface RescoreDraft {
+  /**
+   * @minItems 1
+   * @maxItems 500
+   */
+  result_set_ids: string[];
+  note?: RescoreNote;
+}
+
 export interface Resolved {
   source_name: string;
   class_id: string | null;
@@ -72404,6 +72450,534 @@ export function useDownloadDatasetVersion<
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
   const queryOptions = getDownloadDatasetVersionQueryOptions(taskId, number, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type rescoreAgainstFinalLayerResponse201 = {
+  data: Rescore;
+  status: 201;
+};
+
+export type rescoreAgainstFinalLayerResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type rescoreAgainstFinalLayerResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type rescoreAgainstFinalLayerResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type rescoreAgainstFinalLayerResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type rescoreAgainstFinalLayerResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type rescoreAgainstFinalLayerResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type rescoreAgainstFinalLayerResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type rescoreAgainstFinalLayerResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type rescoreAgainstFinalLayerResponseSuccess = rescoreAgainstFinalLayerResponse201 & {
+  headers: Headers;
+};
+export type rescoreAgainstFinalLayerResponseError = (
+  | rescoreAgainstFinalLayerResponse400
+  | rescoreAgainstFinalLayerResponse401
+  | rescoreAgainstFinalLayerResponse403
+  | rescoreAgainstFinalLayerResponse404
+  | rescoreAgainstFinalLayerResponse409
+  | rescoreAgainstFinalLayerResponse422
+  | rescoreAgainstFinalLayerResponse429
+  | rescoreAgainstFinalLayerResponse500
+) & {
+  headers: Headers;
+};
+
+export type rescoreAgainstFinalLayerResponse =
+  | rescoreAgainstFinalLayerResponseSuccess
+  | rescoreAgainstFinalLayerResponseError;
+
+export const getRescoreAgainstFinalLayerUrl = (taskId: string) => {
+  return `/api/review-tasks/${taskId}/rescores`;
+};
+
+/**
+ * @summary Rescore Against Final Layer
+ */
+export const rescoreAgainstFinalLayer = async (
+  taskId: string,
+  rescoreDraft: RescoreDraft,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<rescoreAgainstFinalLayerResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return apiFetch<rescoreAgainstFinalLayerResponse>(getRescoreAgainstFinalLayerUrl(taskId), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    body: JSON.stringify(rescoreDraft),
+  });
+};
+
+export const getRescoreAgainstFinalLayerMutationKey = () => ["rescoreAgainstFinalLayer"] as const;
+
+export const getRescoreAgainstFinalLayerMutationOptions = <
+  TError = Problem,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof rescoreAgainstFinalLayer>>,
+    TError,
+    RescoreAgainstFinalLayerMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof rescoreAgainstFinalLayer>>,
+  TError,
+  RescoreAgainstFinalLayerMutationVariables,
+  TContext
+> => {
+  const mutationKey = getRescoreAgainstFinalLayerMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof rescoreAgainstFinalLayer>>,
+    RescoreAgainstFinalLayerMutationVariables
+  > = (props) => {
+    const { taskId, data } = props ?? {};
+
+    return rescoreAgainstFinalLayer(taskId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RescoreAgainstFinalLayerMutationResult = NonNullable<
+  Awaited<ReturnType<typeof rescoreAgainstFinalLayer>>
+>;
+export type RescoreAgainstFinalLayerMutationBody = RescoreDraft;
+export type RescoreAgainstFinalLayerMutationError = Problem;
+export type RescoreAgainstFinalLayerMutationVariables = { taskId: string; data: RescoreDraft };
+
+/**
+ * @summary Rescore Against Final Layer
+ */
+export const useRescoreAgainstFinalLayer = <TError = Problem, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof rescoreAgainstFinalLayer>>,
+      TError,
+      RescoreAgainstFinalLayerMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof rescoreAgainstFinalLayer>>,
+  TError,
+  RescoreAgainstFinalLayerMutationVariables,
+  TContext
+> => {
+  return useMutation(getRescoreAgainstFinalLayerMutationOptions(options), queryClient);
+};
+
+export type listRescoresResponse200 = {
+  data: Rescore[];
+  status: 200;
+};
+
+export type listRescoresResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type listRescoresResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type listRescoresResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type listRescoresResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type listRescoresResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type listRescoresResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type listRescoresResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type listRescoresResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type listRescoresResponseSuccess = listRescoresResponse200 & {
+  headers: Headers;
+};
+export type listRescoresResponseError = (
+  | listRescoresResponse400
+  | listRescoresResponse401
+  | listRescoresResponse403
+  | listRescoresResponse404
+  | listRescoresResponse409
+  | listRescoresResponse422
+  | listRescoresResponse429
+  | listRescoresResponse500
+) & {
+  headers: Headers;
+};
+
+export type listRescoresResponse = listRescoresResponseSuccess | listRescoresResponseError;
+
+export const getListRescoresUrl = (taskId: string) => {
+  return `/api/review-tasks/${taskId}/rescores`;
+};
+
+/**
+ * @summary List Rescores
+ */
+export const listRescores = async (
+  taskId: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<listRescoresResponse> => {
+  return apiFetch<listRescoresResponse>(getListRescoresUrl(taskId), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListRescoresQueryKey = (taskId: string) => {
+  return [`/api/review-tasks/${taskId}/rescores`] as const;
+};
+
+export const getListRescoresQueryOptions = <
+  TData = Awaited<ReturnType<typeof listRescores>>,
+  TError = Problem,
+>(
+  taskId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listRescores>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListRescoresQueryKey(taskId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listRescores>>> = ({ signal }) =>
+    listRescores(taskId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: taskId !== null && taskId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof listRescores>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type ListRescoresQueryResult = NonNullable<Awaited<ReturnType<typeof listRescores>>>;
+export type ListRescoresQueryError = Problem;
+
+export function useListRescores<TData = Awaited<ReturnType<typeof listRescores>>, TError = Problem>(
+  taskId: string,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listRescores>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listRescores>>,
+          TError,
+          Awaited<ReturnType<typeof listRescores>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListRescores<TData = Awaited<ReturnType<typeof listRescores>>, TError = Problem>(
+  taskId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listRescores>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listRescores>>,
+          TError,
+          Awaited<ReturnType<typeof listRescores>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListRescores<TData = Awaited<ReturnType<typeof listRescores>>, TError = Problem>(
+  taskId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listRescores>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary List Rescores
+ */
+
+export function useListRescores<TData = Awaited<ReturnType<typeof listRescores>>, TError = Problem>(
+  taskId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listRescores>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListRescoresQueryOptions(taskId, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type getRescoreResponse200 = {
+  data: Rescore;
+  status: 200;
+};
+
+export type getRescoreResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type getRescoreResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type getRescoreResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type getRescoreResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type getRescoreResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type getRescoreResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type getRescoreResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type getRescoreResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type getRescoreResponseSuccess = getRescoreResponse200 & {
+  headers: Headers;
+};
+export type getRescoreResponseError = (
+  | getRescoreResponse400
+  | getRescoreResponse401
+  | getRescoreResponse403
+  | getRescoreResponse404
+  | getRescoreResponse409
+  | getRescoreResponse422
+  | getRescoreResponse429
+  | getRescoreResponse500
+) & {
+  headers: Headers;
+};
+
+export type getRescoreResponse = getRescoreResponseSuccess | getRescoreResponseError;
+
+export const getGetRescoreUrl = (taskId: string, number: number) => {
+  return `/api/review-tasks/${taskId}/rescores/${number}`;
+};
+
+/**
+ * @summary Get Rescore
+ */
+export const getRescore = async (
+  taskId: string,
+  number: number,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<getRescoreResponse> => {
+  return apiFetch<getRescoreResponse>(getGetRescoreUrl(taskId, number), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetRescoreQueryKey = (taskId: string, number: number) => {
+  return [`/api/review-tasks/${taskId}/rescores/${number}`] as const;
+};
+
+export const getGetRescoreQueryOptions = <
+  TData = Awaited<ReturnType<typeof getRescore>>,
+  TError = Problem,
+>(
+  taskId: string,
+  number: number,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getRescore>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetRescoreQueryKey(taskId, number);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getRescore>>> = ({ signal }) =>
+    getRescore(taskId, number, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: taskId !== null && taskId !== undefined && number !== null && number !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getRescore>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type GetRescoreQueryResult = NonNullable<Awaited<ReturnType<typeof getRescore>>>;
+export type GetRescoreQueryError = Problem;
+
+export function useGetRescore<TData = Awaited<ReturnType<typeof getRescore>>, TError = Problem>(
+  taskId: string,
+  number: number,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getRescore>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getRescore>>,
+          TError,
+          Awaited<ReturnType<typeof getRescore>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetRescore<TData = Awaited<ReturnType<typeof getRescore>>, TError = Problem>(
+  taskId: string,
+  number: number,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getRescore>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getRescore>>,
+          TError,
+          Awaited<ReturnType<typeof getRescore>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetRescore<TData = Awaited<ReturnType<typeof getRescore>>, TError = Problem>(
+  taskId: string,
+  number: number,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getRescore>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Get Rescore
+ */
+
+export function useGetRescore<TData = Awaited<ReturnType<typeof getRescore>>, TError = Problem>(
+  taskId: string,
+  number: number,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getRescore>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetRescoreQueryOptions(taskId, number, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>;

@@ -51,6 +51,7 @@ from parfocal_api.tables import (
     display_choices,
     display_presets,
     evaluation_changes,
+    evaluation_rescores,
     evaluation_versions,
     event_attempts,
     event_outbox,
@@ -252,6 +253,7 @@ CASE_TABLES = {
     "review_edit_versions",
     "review_ai_outlines",
     "dataset_versions",
+    "evaluation_rescores",
     "final_layers",
     "review_order",
     "review_tasks",
@@ -848,6 +850,24 @@ async def seed_folders(connection: AsyncConnection, seeded: Seeded) -> None:
             task_version=1,
             objects=[],
             counts={},
+        )
+    )
+    await connection.execute(
+        insert(evaluation_rescores).values(
+            tenant_id=seeded.tenant_id,
+            project_id=case.project_id,
+            task_id=task_id,
+            number=1,
+            result_set_ids=[],
+            result_set_name="Second model",
+            original_name="First model",
+            match_iou=0.5,
+            match_distance_um=4,
+            task_version=1,
+            final_build=1,
+            slides=1,
+            scores=[],
+            original=[],
         )
     )
     decision_note = f"Decision note {uuid.uuid4().hex[:8]}"
@@ -2091,6 +2111,8 @@ GET_ROUTES = {
     "listEvaluationChanges": Route(
         Exposure.TENANT, lambda a: f"/api/review-tasks/{a.ids['task']}/evaluation-changes"
     ),
+    "listRescores": Route(Exposure.TENANT, lambda a: f"/api/review-tasks/{a.ids['task']}/rescores"),
+    "getRescore": Route(Exposure.TENANT, lambda a: f"/api/review-tasks/{a.ids['task']}/rescores/1"),
     "previewSavedStudyTemplate": Route(
         Exposure.TENANT, lambda a: f"/api/study-templates/{a.ids['study_template']}/preview"
     ),
