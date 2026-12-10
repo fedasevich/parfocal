@@ -5330,7 +5330,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Found 2026-12-09 by Gemini 4 Carbon reviewing the researcher CRUD map, checked in the code: projects store match_iou and match_distance_um, yet nothing reads them, and no route scores a new result set against a signed final layer or a frozen dataset, so every model update needs a full human review again. Add a re-score action that matches a result set's objects to the signed final layer of a task with the project's thresholds and reports precision, recall and F1 per class next to the original numbers, as a new evaluation version.
   Done when an engine test matches objects at the stored IoU and distance, an API test re-scores a seeded signed task against a second result set, and a Playwright spec on the fake API shows both models side by side.
   Depends on EVAL-002, PILOT-050. Size: L.
-- [ ] PILOT-054 · The evaluation report is ready for a paper
+- [x] PILOT-054 · The evaluation report is ready for a paper
   Found 2026-12-09 by Gemini 4 Carbon reviewing the researcher CRUD map, checked in the code: the download list offers Word and a web page, but evaluation_exports.py has no exporter for either, and no report number carries a 95% interval. Add Wilson intervals to every proportion and bootstrap intervals over slides to kappa and F1, build the Word and HTML exporters or take them off the list, and check that slide review time prints a value when timings exist instead of Not recorded.
   Done when engine tests pin the intervals on a fixed sample against a reference computation, an API test downloads every listed format, and a result file records one exported report.
   Depends on EVAL-003. Size: M.
