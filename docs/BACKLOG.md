@@ -5338,7 +5338,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Found 2026-12-09 by Gemini 4 Carbon reviewing the researcher CRUD map, checked in the code: the API creates evaluation versions but cannot list or export an earlier one, and a shared report link of EVAL-012 (share a report link from the report page) recomputes the live report. List the versions of a task, open and export any of them, and pin a new share link to the version it was made from, saying so on the shared page.
   Done when API tests list versions, export an earlier one unchanged after new decisions, and open a pinned link that keeps old numbers, and a Playwright spec on the fake API opens an earlier version.
   Depends on EVAL-012. Size: M.
-- [ ] PILOT-056 · Unaided and aided reads are exported and compared
+- [x] PILOT-056 · Unaided and aided reads are exported and compared
   Found 2026-12-09 by Gemini 4 Carbon reviewing the researcher CRUD map: the blind first reads of TASK-004 (blinding and first read) and their opinion form answers load only per slide and reviewer, with no task export and no report of how answers changed once the AI was shown. Add a first read CSV per task and a report block comparing unaided and aided answers per reviewer and class, the core outcome of a reader study.
   Done when an API test exports first reads for a seeded blinded task, an engine test computes the change table, and a Playwright spec on the fake API adds the block to a report.
   Depends on TASK-004, GUIDE-016. Size: M.
