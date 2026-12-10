@@ -5326,7 +5326,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Owner 2026-12-09, from the researcher CRUD map: a painted map of AITUM-005 (painted maps) fixes its cell size, so changing resolution means a new map, and scratch maps stay in the layers for good. Add Delete for a painted map as a soft delete with an audit row, for its author or a project manager, refused while a signed task uses it, with its comment threads closed and kept.
   Done when API tests cover the delete, the audit row, the refusal after sign-off and the kept threads, and a Playwright spec on the fake API deletes a scratch map from the layers.
   Depends on AITUM-005. Size: XS.
-- [ ] PILOT-053 · A new model version is scored against a signed final layer without a new review
+- [x] PILOT-053 · A new model version is scored against a signed final layer without a new review
   Found 2026-12-09 by Gemini 4 Carbon reviewing the researcher CRUD map, checked in the code: projects store match_iou and match_distance_um, yet nothing reads them, and no route scores a new result set against a signed final layer or a frozen dataset, so every model update needs a full human review again. Add a re-score action that matches a result set's objects to the signed final layer of a task with the project's thresholds and reports precision, recall and F1 per class next to the original numbers, as a new evaluation version.
   Done when an engine test matches objects at the stored IoU and distance, an API test re-scores a seeded signed task against a second result set, and a Playwright spec on the fake API shows both models side by side.
   Depends on EVAL-002, PILOT-050. Size: L.
