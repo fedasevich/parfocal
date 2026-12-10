@@ -27,7 +27,8 @@ from sqlalchemy.ext.asyncio import AsyncConnection, create_async_engine
 from storage_support import TEST_PART_BYTES, TEST_STORAGE
 
 from parfocal_api.dataset_versions import dataset_version_key
-from parfocal_api.display_settings import DisplaySettings
+from parfocal_api.display_settings import DisplaySettings, TaskDisplaySettings
+from parfocal_api.evaluation import DecisionCounts, Evaluation, RateOut
 from parfocal_api.identifiers import ensure_keys, seal_field
 from parfocal_api.openapi import openapi_schema
 from parfocal_api.patch_exports import PATCH_KIND, patch_export_key
@@ -36,6 +37,7 @@ from parfocal_api.slide_thumbnail import THUMBNAIL_FILE
 from parfocal_api.slide_tissue import TISSUE_FILE
 from parfocal_api.study_templates import BUILT_INS, content, seed_built_ins
 from parfocal_api.tables import (
+    DecisionStyle,
     Role,
     adjudication_objects,
     adjudications,
@@ -1806,6 +1808,25 @@ async def seed_evaluation_versions(connection: AsyncConnection, seeded: Seeded) 
             number=7,
             signed_at=func.now(),
             checksum=checksum,
+            evaluation=Evaluation(
+                task_id=seeded.ids["task"],
+                sample=False,
+                decisions=DecisionCounts(
+                    style=DecisionStyle.AGREE, counts_as=[], counted={}, answers={}
+                ),
+                classes=[],
+                overall=[],
+                dice={},
+                kappa=[],
+                mean_kappa=None,
+                fleiss_kappa=None,
+                cell_agreement_with_ai=RateOut(value=None, numerator=0, denominator=0),
+                cell_agreement_between_reviewers=RateOut(value=None, numerator=0, denominator=0),
+                reasons=[],
+                opinions=[],
+                display=TaskDisplaySettings(),
+                presets=[],
+            ).model_dump(mode="json"),
         )
     )
     seeded.markers.add(checksum)
@@ -2110,6 +2131,16 @@ GET_ROUTES = {
     ),
     "listEvaluationChanges": Route(
         Exposure.TENANT, lambda a: f"/api/review-tasks/{a.ids['task']}/evaluation-changes"
+    ),
+    "listEvaluationVersions": Route(
+        Exposure.TENANT, lambda a: f"/api/review-tasks/{a.ids['task']}/evaluation-versions"
+    ),
+    "getEvaluationVersion": Route(
+        Exposure.TENANT, lambda a: f"/api/review-tasks/{a.ids['task']}/evaluation-versions/7"
+    ),
+    "exportEvaluationVersion": Route(
+        Exposure.TENANT,
+        lambda a: f"/api/review-tasks/{a.ids['task']}/evaluation-versions/7/exports/report.html",
     ),
     "listRescores": Route(Exposure.TENANT, lambda a: f"/api/review-tasks/{a.ids['task']}/rescores"),
     "getRescore": Route(Exposure.TENANT, lambda a: f"/api/review-tasks/{a.ids['task']}/rescores/1"),
@@ -3122,7 +3153,7 @@ def test_a_row_cannot_name_a_parent_pair_in_another_workspace(
     scope = DatabaseScope(tenant_id=b.tenant_id, user_id=b.ids["user"])
     assert asyncio.run(seen_as_the_app(owner, scope, a.tenant_id)) == ("parfocal_app", 0)
     keys = composite_keys(owner)
-    assert len(keys) == 46
+    assert len(keys) == 47
     accepted: list[str] = []
     for key in keys:
         refusal = asyncio.run(
