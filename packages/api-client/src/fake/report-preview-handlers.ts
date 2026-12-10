@@ -150,8 +150,7 @@ export function reportPreviewHandlers(): RequestHandler[] {
     http.get("*/api/review-tasks/:taskId/evaluation/exports/report.docx", () =>
       HttpResponse.text("PK fake evaluation report docx", {
         headers: {
-          "content-type":
-            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          "content-type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         },
       }),
     ),

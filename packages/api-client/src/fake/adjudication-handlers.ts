@@ -485,10 +485,7 @@ const cellClass = (
     precision: ratio(truePositives, truePositives + falsePositives),
     sensitivity: ratio(truePositives, truePositives),
     f1,
-    f1_interval:
-      f1 === null
-        ? null
-        : { low: Math.max(0, f1 - 0.08), high: Math.min(1, f1 + 0.05) },
+    f1_interval: f1 === null ? null : { low: Math.max(0, f1 - 0.08), high: Math.min(1, f1 + 0.05) },
   };
 };
 

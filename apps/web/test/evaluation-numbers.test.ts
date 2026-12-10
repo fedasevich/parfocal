@@ -56,7 +56,12 @@ const withNumbers = (sensitivity: number, cells: number, disagree: number, f1 = 
     mean_kappa: 0.7,
     mean_kappa_interval: { low: 0.56, high: 0.81 },
     cell_agreement_with_ai: { value: cells, interval: { low: 0.89, high: 0.92 } },
-    decisions: { style: "agree", counts_as: null, answers: { agree: 40, disagree }, counted: { agree: 40, disagree } },
+    decisions: {
+      style: "agree",
+      counts_as: null,
+      answers: { agree: 40, disagree },
+      counted: { agree: 40, disagree },
+    },
     bootstrap_seed: 42,
     bootstrap_resamples: 2000,
   }) as unknown as Evaluation;

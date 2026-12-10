@@ -183,8 +183,7 @@ function slideRows(report: EvaluationReport, queue: QueueRow[], sortBy = "disagr
     }));
   }
   if (sortBy === "objects") return [...rows].sort((a, b) => b.objects - a.objects);
-  if (sortBy === "time")
-    return [...rows].sort((a, b) => (b.reviewMs ?? -1) - (a.reviewMs ?? -1));
+  if (sortBy === "time") return [...rows].sort((a, b) => (b.reviewMs ?? -1) - (a.reviewMs ?? -1));
   if (fromReport.length > 0) return [...rows].sort((a, b) => b.disagreements - a.disagreements);
   return rows;
 }
@@ -600,13 +599,11 @@ function Appendix({
       <ReportBlock title={t`Appendix: methods`}>
         {evaluation ? (
           <div className="grid gap-1">
-            {methodsLines(evaluation, countsAsChanges, nameOf, format.decimals).map(
-              (line) => (
-                <p key={line} className="m-0">
-                  {line}
-                </p>
-              ),
-            )}
+            {methodsLines(evaluation, countsAsChanges, nameOf, format.decimals).map((line) => (
+              <p key={line} className="m-0">
+                {line}
+              </p>
+            ))}
           </div>
         ) : null}
       </ReportBlock>
