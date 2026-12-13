@@ -293,7 +293,7 @@ function TaskFlow({
           { label: "Review tasks" },
           { label: "New review task" },
         ]}
-        title="Sentinel node metastasis, second read"
+        title="New review task"
         subtitle="Ask reviewers to check one result set on the slides you pick."
         steps={taskSteps}
         current={flow.current}

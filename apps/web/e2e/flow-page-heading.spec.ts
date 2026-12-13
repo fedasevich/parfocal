@@ -22,6 +22,9 @@ test("Edit task shows small breadcrumbs, the task name as the title below, and t
   await expect(title).toBeVisible();
   await expect(title).not.toHaveText("Edit task");
   await expect(crumbs).toContainText("Edit RT-15");
+  const name = (await title.textContent()) ?? "";
+  expect(name.length).toBeGreaterThan(0);
+  await expect(crumbs).not.toContainText(name);
   expect(await fontSize(title)).toBeGreaterThan(await fontSize(crumbs));
   expect((await box(title)).y).toBeGreaterThanOrEqual(
     (await box(crumbs)).y + (await box(crumbs)).height - 1,
@@ -38,5 +41,8 @@ test("New task shows small breadcrumbs with the title on its own line below", as
   expect(await fontSize(title)).toBeGreaterThan(await fontSize(crumbs));
   const crumbBox = await box(crumbs);
   expect((await box(title)).y).toBeGreaterThanOrEqual(crumbBox.y + crumbBox.height - 1);
-  await expect(crumbs.getByRole("link", { name: "Review tasks" })).toBeVisible();
+  const last = crumbs.getByRole("link", { name: "Review tasks" });
+  await expect(last).toBeVisible();
+  await expect(crumbs).not.toContainText((await title.textContent()) ?? "");
+  await expect(crumbs.locator("a, span[aria-current]").last()).toHaveText("Review tasks");
 });
