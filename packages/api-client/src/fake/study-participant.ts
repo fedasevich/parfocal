@@ -76,7 +76,7 @@ export function fakeParticipantActive(): boolean {
 export const withParticipantProjectName = (project: Project): Project => {
   const code = activeCode();
   return code !== undefined && project.id === studyProjectId
-    ? { ...project, name: `Study ${code}` }
+    ? { ...project, name: `Study ${code}`, my_role: "owner" }
     : project;
 };
 

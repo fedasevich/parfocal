@@ -26,12 +26,13 @@ export type ParticipantProject = {
   annotateSlide: string;
   cellTask: string;
   cellSlide: string;
+  studyFolder?: string | undefined;
 };
 
 export type ParticipantListing = {
   projects: { id: string; name: string }[];
   tasks: { id: string; name: string; projectId: string }[];
-  slides: { id: string; label: string; project: { id: string } }[];
+  slides: { id: string; label: string; project: { id: string }; folder_id?: string | null }[];
 };
 
 export const participantProjectName = (code: string): string =>
@@ -48,6 +49,8 @@ export function participantProjectOf(
     listing.tasks.find((row) => row.projectId === project.id && row.name === taskName)?.id;
   const slide = (label: string) =>
     listing.slides.find((row) => row.project.id === project.id && row.label === label)?.id;
+  const folderOf = (slideId: string) =>
+    listing.slides.find((row) => row.id === slideId)?.folder_id ?? undefined;
   const reviewTask = task(studyTaskNames.review);
   const reviewSlide = slide(studySlideLabels.review);
   const queueTask = task(studyTaskNames.queue);
@@ -79,6 +82,7 @@ export function participantProjectOf(
     annotateSlide,
     cellTask,
     cellSlide,
+    studyFolder: folderOf(reviewSlide),
   };
 }
 
@@ -98,4 +102,5 @@ export const participantTokens = (
         annotateSlide: participant.annotateSlide,
         cellTask: participant.cellTask,
         cellSlide: participant.cellSlide,
+        studyFolder: participant.studyFolder,
       };

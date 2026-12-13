@@ -24,12 +24,14 @@ function Breadcrumbs({
   renderLink = anchorLink,
   start,
   trailingSeparator = false,
+  linkLast = false,
 }: {
   items: Crumb[];
   className?: string | undefined;
   renderLink?: LinkRenderer | undefined;
   start?: React.ReactNode;
   trailingSeparator?: boolean;
+  linkLast?: boolean;
 }) {
   const { t } = useLingui();
 
@@ -43,7 +45,7 @@ function Breadcrumbs({
     >
       {start}
       {items.map((item, index) =>
-        index === items.length - 1 && !trailingSeparator ? (
+        index === items.length - 1 && !trailingSeparator && !linkLast ? (
           <span key={item.label} aria-current="page" className="text-fg">
             {item.label}
           </span>
@@ -55,7 +57,7 @@ function Breadcrumbs({
                 "inline-flex min-h-6 items-center text-fg-dim no-underline hover:text-fg hover:underline",
               children: item.label,
             })}
-            <span aria-hidden="true">/</span>
+            {index === items.length - 1 && linkLast ? null : <span aria-hidden="true">/</span>}
           </span>
         ),
       )}
@@ -350,18 +352,16 @@ function FlowPage({
   return (
     <div data-slot="flow-page" className={cn(flowPageClass, className)} {...props}>
       <FlowHeader>
-        <div data-slot="flow-heading" className="flex flex-wrap items-center gap-x-1.5">
+        <div data-slot="flow-heading" className="grid gap-0.5">
           {crumbs.length > 1 || crumbStart ? (
             <Breadcrumbs
               items={crumbs.slice(0, -1)}
               renderLink={renderLink}
               start={crumbStart}
-              trailingSeparator
+              linkLast
             />
           ) : null}
-          <h2 aria-current="page" className={cn("m-0 min-w-0 font-semibold", flowTitleClass)}>
-            {title}
-          </h2>
+          <h2 className={cn("m-0 min-w-0 font-semibold", flowTitleClass)}>{title}</h2>
         </div>
         {subtitle || status ? (
           <div
@@ -420,7 +420,7 @@ function FlowPageSkeleton({
     >
       <span className="sr-only">{label}</span>
       <FlowHeader aria-hidden="true">
-        <div data-slot="flow-heading" className="flex flex-wrap items-center gap-x-1.5">
+        <div data-slot="flow-heading" className="grid gap-0.5">
           <SkeletonLine width="10rem" className="text-body-sm" />
           <SkeletonLine width="12rem" className={flowTitleClass} />
         </div>

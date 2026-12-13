@@ -317,8 +317,8 @@ export const round5Tasks: StudyTask[] = [
     id: "add-scans",
     title: "Add new scans",
     instruction: "New scans have just arrived on your computer. Start adding them to this folder.",
-    startPath: reviewOnStudySlide,
-    check: { path: "/upload(\\?|$)" },
+    startPath: "/projects/{studyProject}?tab=slides",
+    check: { path: "/projects/{studyProject}/folders/{studyFolder}/upload(\\?|$)" },
   },
   {
     id: "sign-out",

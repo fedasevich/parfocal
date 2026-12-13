@@ -9,7 +9,7 @@ test("Edit task is one page with no stepper, and one save writes a change from f
   const edit = page.getByTestId("task-edit");
   await expect(edit).toBeVisible();
   await expect(edit.getByRole("list", { name: "Steps" })).toHaveCount(0);
-  await expect(edit.getByRole("heading", { level: 1, name: "Edit task" })).toBeVisible();
+  await expect(edit.getByRole("heading", { level: 1 })).toBeVisible();
   for (const name of ["Details", "Slides", "Reviewers", "Rules", "Task type"]) {
     await expect(edit.getByRole("heading", { level: 2, name })).toBeVisible();
   }

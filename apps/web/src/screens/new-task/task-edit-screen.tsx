@@ -337,14 +337,10 @@ function TaskEditFlow({
                 items={[
                   { label: data.projectName, href: `/projects/${task.project_id}?tab=slides` },
                   { label: t`Review tasks`, href: projectHref },
+                  { label: t`Edit ${task.code}` },
                 ]}
               />
-              <h1 className="m-0 text-page-title leading-[1.25] font-semibold">
-                <Trans>Edit task</Trans>
-              </h1>
-              <p className="m-0 text-body-sm text-fg-dim">
-                {task.name} <span className="font-mono">{task.code}</span>
-              </p>
+              <h1 className="m-0 text-page-title leading-[1.25] font-semibold">{task.name}</h1>
             </header>
             <nav aria-label={t`Sections`} className="hidden lg:block">
               <ul className="sticky top-4 m-0 grid list-none gap-0.5 p-0">

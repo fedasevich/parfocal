@@ -108,7 +108,7 @@ export const toSession = (): Session => ({
 const roleIn = (project: ScenarioProject, key: PersonKey) =>
   project.owner === key ? "owner" : project.members.includes(key) ? "reviewer" : null;
 
-export const toProject = (project: ScenarioProject): Project => ({
+const plainProject = (project: ScenarioProject): Project => ({
   id: project.id,
   code: project.code,
   number: Number(project.code.slice(1)),
@@ -125,6 +125,9 @@ export const toProject = (project: ScenarioProject): Project => ({
     return { user_id: people[key].id, role };
   }),
 });
+
+export const toProject = (project: ScenarioProject): Project =>
+  withParticipantProjectName(plainProject(project));
 
 const deletedProjects = new Set<string>();
 const archivedProjects = new Set<string>();
@@ -447,7 +450,6 @@ export function scenarioHandlers(): RequestHandler[] {
                   !deletedProjects.has(project.id) && archivedProjects.has(project.id) === archived,
               )
               .map(toProject)
-              .map(withParticipantProjectName)
           : [],
       );
     }),
