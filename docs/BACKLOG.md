@@ -878,7 +878,7 @@ The thinnest end-to-end slice. Every piece is minimal and later epics deepen it.
   Done when a CI check fails if a new column lacks a classification.
   Classes and where they are declared are in [ADR 0028](adr/0028-data-classes-on-columns.md).
 
-- [ ] SEC-002 · Encryption in transit and at rest
+- [x] SEC-002 · Encryption in transit and at rest
   TLS 1.2+ everywhere including internal traffic, encrypted volumes, buckets and backups, HSTS.
   Done when an automated config test (for example tfsec or checkov rules) passes and a TLS scan scores A.
   Size: L.
@@ -1436,7 +1436,7 @@ Conversion policy: the original is never altered. A conversion to OME-Zarr is pr
   Depends on TILES-011.
   Size: M.
 
-- [ ] TILES-002 · CDN in front of slide storage
+- [x] TILES-002 · CDN in front of slide storage
   HTTP/2 or HTTP/3, Range requests through the Worker gateway, and a Cache API layer keyed per object and byte range without the token if STACK-025 shows it is needed.
   Done when the latency test shows warm tile fetch p95 under 60 ms in the same region.
   Size: L.

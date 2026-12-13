@@ -18,6 +18,7 @@ jobs:
         working-directory: infra/tofu
     env:
       CONFTEST_VERSION: 0.71.1
+      TRIVY_VERSION: 0.77.0
     steps:
       - uses: actions/checkout@v7
       - uses: opentofu/setup-opentofu@v2
@@ -37,3 +38,12 @@ jobs:
           echo "${RUNNER_TEMP}" >> "${GITHUB_PATH}"
       - run: conftest fmt --check policy
       - run: ./policy.sh static
+      - name: Install trivy
+        run: |
+          curl -fsSL "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz" \
+            | tar -xz -C "${RUNNER_TEMP}" trivy
+      - name: Scan every root for misconfigurations
+        run: |
+          for root in global dev staging prod; do
+            "${RUNNER_TEMP}/trivy" config --exit-code 1 --severity LOW,MEDIUM,HIGH,CRITICAL "${root}"
+          done
