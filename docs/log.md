@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-13
 
+- PROTO-215 Deployed check on v0.120.0 after Reset production run 49168525912: test_001 is in all three ČVUT workspaces with a ready imported set of 1,224,058 cells, drawn densely at 6.8x and 19x on two tissue lobes, no skip or memory line. At whole-slide zoom only a small cluster drew after 15 s with 77 chunks fetched, which became PROTO-269.
 - PROTO-215 Lead dispatched Reset production run 49168525912 on v0.120.0 and approved its production review on 2026-12-13 under ADR 0390 (the deployed app is dev) and the owner's order that day to do every doable task, to check the test_001 seed import. An earlier reset run 49166840848 was cancelled by a check agent without approval.
 - PILOT-041 Deployed check on v0.120.0 passed on 2026-12-13: arrow keys and handle drag reorder slides in the wizard and Edit task, Reviewer A's list and next slide follow the saved order, test task RT-13 deleted. PILOT-040 headings fine (13 px crumbs above a 24 px title, code once). One wizard drag onto the row just above did not move, possibly only the automated drag.
 - TEST-010 On 2026-12-13 an agent found the load token answers 401 on /api/me, /api/projects and tile-access because the service account load-test-read vanished in a reseed, no code fault. decisions.md now asks the owner to let an agent recreate it and to reset PARFOCAL_LOAD_TOKEN and PARFOCAL_LOAD_SLIDES in the production environment.
