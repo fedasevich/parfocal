@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-13
 
+- PILOT-040 (flow page headings keep the breadcrumb row small): FlowPage shows small breadcrumbs above a title line and drops the last crumb so the title never repeats, Edit task shows the task name with the code once, layout A as the owner chose on 2026-12-13, with the flow-page-heading spec.
 - PILOT-017 (the add new scans study task starts on the project page): add-scans now starts on the project page and succeeds only on the upload page of the participant's own folder, with a Playwright spec on the fake API proving a wrong folder does not count.
 - PILOT-041 Owner chose control A on 2026-12-13: a drag handle on each slide row that the arrow keys also move.
 - PILOT-040 Owner chose layout A on 2026-12-13: breadcrumbs on their own small row, the title on its own line, the task code once.
