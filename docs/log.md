@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-13
 
+- TEST-063 third repair: annotate sign-off fixed (no evaluation snapshot for annotate tasks), docx zip entries stamped with the signed time, the write suite and policies fixture cover the pilot routes, the finished set test follows the PILOT-050 renames, showcase statement ceiling 2550 to 2700 for the sign-off snapshot (measured, no N+1), three web specs fixed for the fifth data file, the session lock race and the study upload race.
 - PILOT-040 (flow page headings keep the breadcrumb row small): FlowPage shows small breadcrumbs above a title line and drops the last crumb so the title never repeats, Edit task shows the task name with the code once, layout A as the owner chose on 2026-12-13, with the flow-page-heading spec.
 - PILOT-017 (the add new scans study task starts on the project page): add-scans now starts on the project page and succeeds only on the upload page of the participant's own folder, with a Playwright spec on the fake API proving a wrong folder does not count.
 - PILOT-041 Owner chose control A on 2026-12-13: a drag handle on each slide row that the arrow keys also move.
