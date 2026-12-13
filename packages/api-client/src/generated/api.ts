@@ -8023,6 +8023,14 @@ export interface TaskReviewerCreate {
   slide_ids?: string[] | null;
 }
 
+export interface TaskSlideOrder {
+  /**
+   * @minItems 1
+   * @maxItems 500
+   */
+  slide_ids: string[];
+}
+
 export interface TaskSlidesAdd {
   /**
    * @minItems 1
@@ -44069,6 +44077,178 @@ export const useRemoveTaskSlide = <TError = Problem, TContext = unknown>(
   TContext
 > => {
   return useMutation(getRemoveTaskSlideMutationOptions(options), queryClient);
+};
+
+export type reorderTaskSlidesResponse200 = {
+  data: ReviewTaskDetail;
+  status: 200;
+};
+
+export type reorderTaskSlidesResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type reorderTaskSlidesResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type reorderTaskSlidesResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type reorderTaskSlidesResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type reorderTaskSlidesResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type reorderTaskSlidesResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type reorderTaskSlidesResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type reorderTaskSlidesResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type reorderTaskSlidesResponseSuccess = reorderTaskSlidesResponse200 & {
+  headers: Headers;
+};
+export type reorderTaskSlidesResponseError = (
+  | reorderTaskSlidesResponse400
+  | reorderTaskSlidesResponse401
+  | reorderTaskSlidesResponse403
+  | reorderTaskSlidesResponse404
+  | reorderTaskSlidesResponse409
+  | reorderTaskSlidesResponse422
+  | reorderTaskSlidesResponse429
+  | reorderTaskSlidesResponse500
+) & {
+  headers: Headers;
+};
+
+export type reorderTaskSlidesResponse =
+  | reorderTaskSlidesResponseSuccess
+  | reorderTaskSlidesResponseError;
+
+export const getReorderTaskSlidesUrl = (taskId: string) => {
+  return `/api/review-tasks/${taskId}/slide-order`;
+};
+
+/**
+ * @summary Reorder Task Slides
+ */
+export const reorderTaskSlides = async (
+  taskId: string,
+  taskSlideOrder: TaskSlideOrder,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<reorderTaskSlidesResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return apiFetch<reorderTaskSlidesResponse>(getReorderTaskSlidesUrl(taskId), {
+    ...options,
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    body: JSON.stringify(taskSlideOrder),
+  });
+};
+
+export const getReorderTaskSlidesMutationKey = () => ["reorderTaskSlides"] as const;
+
+export const getReorderTaskSlidesMutationOptions = <
+  TError = Problem,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof reorderTaskSlides>>,
+    TError,
+    ReorderTaskSlidesMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof reorderTaskSlides>>,
+  TError,
+  ReorderTaskSlidesMutationVariables,
+  TContext
+> => {
+  const mutationKey = getReorderTaskSlidesMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof reorderTaskSlides>>,
+    ReorderTaskSlidesMutationVariables
+  > = (props) => {
+    const { taskId, data } = props ?? {};
+
+    return reorderTaskSlides(taskId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ReorderTaskSlidesMutationResult = NonNullable<
+  Awaited<ReturnType<typeof reorderTaskSlides>>
+>;
+export type ReorderTaskSlidesMutationBody = TaskSlideOrder;
+export type ReorderTaskSlidesMutationError = Problem;
+export type ReorderTaskSlidesMutationVariables = { taskId: string; data: TaskSlideOrder };
+
+/**
+ * @summary Reorder Task Slides
+ */
+export const useReorderTaskSlides = <TError = Problem, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof reorderTaskSlides>>,
+      TError,
+      ReorderTaskSlidesMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof reorderTaskSlides>>,
+  TError,
+  ReorderTaskSlidesMutationVariables,
+  TContext
+> => {
+  return useMutation(getReorderTaskSlidesMutationOptions(options), queryClient);
 };
 
 export type withdrawReviewTaskResponse200 = {

@@ -326,10 +326,17 @@ export const toReviewTaskDetail = (task: ScenarioReviewTask): ReviewTaskDetail =
   const changed = slideEditsOf(task.id);
   const decided = Math.max(0, ...Object.values(task.progress).map((done) => done ?? 0));
   const decidedIds = new Set(base.slice(0, decided).map((slide) => slide.id));
-  const own = [
+  const unordered = [
     ...base.filter((slide) => !changed.removed.has(slide.id)),
     ...changed.added.flatMap((id) => slides.filter((slide) => slide.id === id)),
   ];
+  const rank = (id: string) => {
+    const found = changed.order.indexOf(id);
+    return found === -1 ? Number.MAX_SAFE_INTEGER : found;
+  };
+  const own = changed.order.length
+    ? [...unordered].sort((a, b) => rank(a.id) - rank(b.id))
+    : unordered;
   const swapped = kindSwitchOf(task.id);
   const annotating = swapped?.kind === "annotate";
   const whole = { kind: "whole-slide", count: null, score: null } as const;

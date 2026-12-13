@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-13
 
+- PILOT-041 (the researcher sets the order of a task's slides): PUT review-tasks slide-order (reorderTaskSlides) writes position, audited as task.slides-reordered and allowed after work starts, a shared slide-order-list with a drag handle that arrow keys also move and a live region, in the wizard and Edit task, control A as the owner chose on 2026-12-13, with API, isolation and Playwright tests on the sent order and the reviewer's Open slides link.
 - SKEL-002 (log in through the IdP): smoke spec sign-in-role.spec.ts signs the reviewer-a role account in through the real sign-in screens on app.parfocal.eu and sees the name in the top bar, passed once on 2026-12-13, skips without the PARFOCAL_ROLE_REVIEWER_A variables.
 - TEST-063 third repair: annotate sign-off fixed (no evaluation snapshot for annotate tasks), docx zip entries stamped with the signed time, the write suite and policies fixture cover the pilot routes, the finished set test follows the PILOT-050 renames, showcase statement ceiling 2550 to 2700 for the sign-off snapshot (measured, no N+1), three web specs fixed for the fifth data file, the session lock race and the study upload race.
 - PILOT-040 (flow page headings keep the breadcrumb row small): FlowPage shows small breadcrumbs above a title line and drops the last crumb so the title never repeats, Edit task shows the task name with the code once, layout A as the owner chose on 2026-12-13, with the flow-page-heading spec.

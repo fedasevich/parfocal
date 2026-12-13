@@ -466,6 +466,9 @@ WRITE_ROUTES: dict[str, Write] = {
     "deleteReviewTask": Write(),
     "removeTaskReviewer": Write(owner=CONFLICT),
     "removeTaskSlide": Write(owner=CONFLICT),
+    "reorderTaskSlides": Write(
+        body=lambda a: {"slide_ids": [str(a.ids["slide"])]}, owner=BAD_REQUEST
+    ),
     "addTaskSlides": Write(body=lambda a: {"slide_ids": [str(a.ids["slide"])]}, owner=BAD_REQUEST),
     "reportHighPowerFailure": Write(),
     "addReviewObject": Write(body=constant({"kind": "cell", "geometry": POINT})),

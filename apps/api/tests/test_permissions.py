@@ -1512,6 +1512,9 @@ GUARDED_CALLS: dict[str, Callable[[Workspace], Call]] = {
     "removeTaskSlide": lambda w: Call(
         "DELETE", f"/api/review-tasks/{w.remove_slide_task}/slides/{w.removable_slide}"
     ),
+    "reorderTaskSlides": lambda w: Call(
+        "PUT", f"/api/review-tasks/{w.remove_slide_task}/slide-order", {"slide_ids": []}
+    ),
     "listMyFinishedTasks": lambda w: Call("GET", "/api/me/finished-tasks"),
     "inviteTaskReviewer": lambda w: Call(
         "POST",
