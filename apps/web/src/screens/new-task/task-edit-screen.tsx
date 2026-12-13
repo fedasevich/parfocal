@@ -12,6 +12,7 @@ import {
   useGetReviewTaskStates,
   useRemoveTaskReviewer,
   useRemoveTaskSlide,
+  useReorderTaskSlides,
 } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
 import { Breadcrumbs } from "@parfocal/ui/components/flow-page";
@@ -44,6 +45,7 @@ import {
 import { FieldNote, RowText, SlideThumb } from "./parts.tsx";
 import { drawnSource, isDrawn } from "./result-sets.ts";
 import { personItems } from "./reviewers-step.tsx";
+import { SlideOrderList } from "./slide-order-list.tsx";
 import { styleOf } from "./steps.tsx";
 import { RulesTab, useRules } from "./task-edit-rules.tsx";
 import { styleKeyOf, TypeTab, typeLockOf } from "./task-edit-type.tsx";
@@ -123,6 +125,7 @@ function TaskEditFlow({
   const addReviewer = useAddTaskReviewer();
   const removeReviewer = useRemoveTaskReviewer();
   const removeSlide = useRemoveTaskSlide();
+  const reorderSlides = useReorderTaskSlides();
   const keptReviewers = reviewersOf(task);
   const [active, setActive] = useState<EditPage>("details");
   const leaving = useRef(false);
@@ -131,6 +134,7 @@ function TaskEditFlow({
   const [description, setDescription] = useState(task.description ?? "");
   const [added, setAdded] = useState<string[]>([]);
   const [removed, setRemoved] = useState<string[]>([]);
+  const [order, setOrder] = useState<string[]>([]);
   const [reviewers, setReviewers] = useState<string[]>(keptReviewers);
   const [adding, setAdding] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -150,10 +154,19 @@ function TaskEditFlow({
   );
   const resultSetId = firstSet === null ? drawnSource : (group?.id ?? data.defaults.resultSetId);
   const current = task.slides.map((slide) => slide.slide_id);
+  const natural = [...current.filter((id) => !removed.includes(id)), ...added];
+  const listed = [...natural].sort((a, b) => {
+    const rank = (id: string) => {
+      const found = order.indexOf(id);
+      return found === -1 ? Number.MAX_SAFE_INTEGER : found;
+    };
+    return rank(a) - rank(b);
+  });
+  const reordered = listed.some((id, index) => id !== natural[index]);
   const draft = {
     ...initialDraft(data),
     name: task.name,
-    slideIds: [...current.filter((id) => !removed.includes(id)), ...added],
+    slideIds: natural,
     resultSetId,
   };
   const slideName = (id: string) => data.slides.find((slide) => slide.id === id)?.name ?? id;
@@ -172,7 +185,7 @@ function TaskEditFlow({
     trimmed !== task.name ? "name" : null,
     due !== (task.due_on ?? "") ? "due" : null,
     description.trim() !== (task.description ?? "") ? "description" : null,
-    added.length || removed.length ? "slides" : null,
+    added.length || removed.length || reordered ? "slides" : null,
     reviewers.some((id) => !keptReviewers.includes(id)) ||
     keptReviewers.some((id) => !reviewers.includes(id))
       ? "reviewers"
@@ -218,6 +231,9 @@ function TaskEditFlow({
       }
       for (const id of removed) {
         await removeSlide.mutateAsync({ taskId: task.id, slideId: id });
+      }
+      if (reordered) {
+        await reorderSlides.mutateAsync({ taskId: task.id, data: { slide_ids: listed } });
       }
       const details: TaskChange = {
         ...(trimmed !== task.name ? { name: trimmed } : {}),
@@ -400,16 +416,17 @@ function TaskEditFlow({
                 <Zone
                   sub={t`${plural(remaining.length + added.length, "slide")} in the task. Added slides go to every reviewer.`}
                 >
-                  <div className="grid gap-0.5" data-testid="task-edit-slides">
-                    {[...remaining, ...added].map((id) => {
+                  <SlideOrderList
+                    ids={listed}
+                    name={slideName}
+                    onReorder={setOrder}
+                    testId="task-edit-slides"
+                    rowTestId="task-edit-slide"
+                    renderRow={(id) => {
                       const isNew = added.includes(id);
                       const decisions = isNew ? 0 : decisionsOf(id);
                       return (
-                        <div
-                          key={id}
-                          data-testid="task-edit-slide"
-                          className="grid min-h-11 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3"
-                        >
+                        <>
                           <span className="flex min-w-0 items-center gap-2.5">
                             <SlideThumb slideId={id} file={slideName(id)} />
                             <RowText
@@ -437,10 +454,10 @@ function TaskEditFlow({
                           >
                             <Icon name="close" />
                           </Button>
-                        </div>
+                        </>
                       );
-                    })}
-                  </div>
+                    }}
+                  />
                   <div className="flex gap-2">
                     <Button size="sm" onClick={() => setAdding(true)}>
                       <Icon name="slides" />

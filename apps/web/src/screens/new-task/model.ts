@@ -474,7 +474,10 @@ export function pickedSlides(draft: Draft, data: TaskData) {
   for (const slide of data.slides) {
     take(slide.id, slide.folderName ? `Folder ${slide.folderName}` : "Outside any folder");
   }
-  return listed.map(({ slide, group }) => ({ ...slide, group }));
+  const rank = new Map(draft.slideIds.map((id, index) => [id, index]));
+  return listed
+    .map(({ slide, group }) => ({ ...slide, group }))
+    .sort((a, b) => (rank.get(a.id) ?? 0) - (rank.get(b.id) ?? 0));
 }
 
 export type GroupState = "all" | "some" | "none";

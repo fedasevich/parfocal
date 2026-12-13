@@ -3,7 +3,7 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, BackgroundTasks, Request, Response
 from pydantic import BaseModel, Field, ValidationError
-from sqlalchemy import delete, func, insert, select, update
+from sqlalchemy import case, delete, func, insert, select, update
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.audit import AuditAction
@@ -63,6 +63,10 @@ class TaskSlidesAdd(BaseModel):
     result_sets: Annotated[list[SlideSet], Field(max_length=MAX_SLIDES)] = []
     model_name: str | None = None
     drawn_slide_ids: Annotated[list[uuid.UUID], Field(max_length=MAX_SLIDES)] = []
+
+
+class TaskSlideOrder(BaseModel):
+    slide_ids: Annotated[list[uuid.UUID], Field(min_length=1, max_length=MAX_SLIDES)]
 
 
 class TaskDeletion(BaseModel):
@@ -444,4 +448,57 @@ async def remove_task_slide(
         {"slides": 1},
     )
     announce_worklist(background, live, row.tenant_id, people, task=task_id)
+    return await detail_of(connection, principal, await task_row(connection, task_id), True)
+
+
+@router.put(
+    "/{task_id}/slide-order",
+    operation_id="reorderTaskSlides",
+    **require(Permission.EDIT_PROJECTS, write=True),
+)
+async def reorder_task_slides(
+    task_id: uuid.UUID,
+    order: TaskSlideOrder,
+    principal: CurrentPrincipal,
+    connection: TenantConnection,
+    background: BackgroundTasks,
+    live: RealtimeClient,
+) -> ReviewTaskDetail:
+    row = await changeable_task(connection, principal, task_id)
+    present = list(
+        await connection.scalars(
+            select(review_task_slides.c.slide_id)
+            .where(review_task_slides.c.task_id == task_id)
+            .order_by(review_task_slides.c.position)
+        )
+    )
+    if len(set(order.slide_ids)) != len(order.slide_ids) or set(order.slide_ids) != set(present):
+        raise BadRequestError("The order must list every slide of the task exactly once")
+    if order.slide_ids != present:
+        await connection.execute(
+            update(review_task_slides)
+            .where(review_task_slides.c.task_id == task_id)
+            .values(position=-review_task_slides.c.position - 1)
+        )
+        await connection.execute(
+            update(review_task_slides)
+            .where(review_task_slides.c.task_id == task_id)
+            .values(
+                position=case(
+                    {slide: index for index, slide in enumerate(order.slide_ids)},
+                    value=review_task_slides.c.slide_id,
+                )
+            )
+        )
+        await audit(
+            connection,
+            principal,
+            AuditAction.TASK_SLIDES_REORDERED,
+            row.tenant_id,
+            task_id,
+            {"slides": len(order.slide_ids)},
+        )
+        announce_worklist(
+            background, live, row.tenant_id, await task_people(connection, task_id), task=task_id
+        )
     return await detail_of(connection, principal, await task_row(connection, task_id), True)

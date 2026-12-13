@@ -1027,6 +1027,13 @@ msgstr "{0} matching slide{1}"
 msgid "{0} mm"
 msgstr "{0} mm"
 
+#. placeholder {0}: name(id)
+#. placeholder {1}: to + 1
+#. placeholder {2}: ids.length
+#: src/screens/new-task/slide-order-list.tsx
+msgid "{0} moved to position {1} of {2}"
+msgstr "{0} moved to position {1} of {2}"
+
 #. placeholder {0}: plural(toFix, "file")
 #. placeholder {1}: toFix === 1 ? "s" : ""
 #: src/screens/upload/live-wizard.tsx
@@ -7614,6 +7621,8 @@ msgid "Edit"
 msgstr "Edit"
 
 #. placeholder {0}: set.name
+#. placeholder {0}: task.code
+#: src/screens/new-task/task-edit-screen.tsx
 #: src/screens/project/result-set-edit-dialog.tsx
 #: src/screens/project/slides-tab.tsx
 msgid "Edit {0}"
@@ -7640,7 +7649,6 @@ msgstr "Edit slide"
 msgid "Edit slides"
 msgstr "Edit slides"
 
-#: src/screens/new-task/task-edit-screen.tsx
 #: src/screens/project/task-details-drawer.tsx
 #: src/screens/project/task-page-menu.tsx
 #: src/screens/project/task-row-menu.tsx
@@ -11272,6 +11280,13 @@ msgstr "Move {0} down"
 msgid "Move {0} up"
 msgstr "Move {0} up"
 
+#. placeholder {0}: name(id)
+#. placeholder {1}: index + 1
+#. placeholder {2}: ids.length
+#: src/screens/new-task/slide-order-list.tsx
+msgid "Move {0}. Position {1} of {2}. Arrow up and down change it."
+msgstr "Move {0}. Position {1} of {2}. Arrow up and down change it."
+
 #: src/screens/project/slide-project-move-dialog.tsx
 msgid "Move {count} slides to a project"
 msgstr "Move {count} slides to a project"
@@ -13398,6 +13413,10 @@ msgstr "Or plug in your security key and touch it."
 #: src/viewer/start-run-panel.tsx
 msgid "Order"
 msgstr "Order"
+
+#: src/screens/new-task/steps.tsx
+msgid "Order of the slides"
+msgstr "Order of the slides"
 
 #: ../../packages/ui/src/components/report-editor.tsx
 msgid "Orientation"
@@ -15623,6 +15642,10 @@ msgstr "Reviewers stay anonymous. The adjudicator sees Reviewer A and Reviewer B
 msgid "Reviewers submit each slide without a form, and the report leaves the opinion block out."
 msgstr "Reviewers submit each slide without a form, and the report leaves the opinion block out."
 
+#: src/screens/new-task/steps.tsx
+msgid "Reviewers walk the slides in this order. Drag a handle, or focus it and press the arrow keys."
+msgstr "Reviewers walk the slides in this order. Drag a handle, or focus it and press the arrow keys."
+
 #: src/screens/new-task/task-edit-screen.tsx
 msgid "Reviewers who started stay, and nobody can be left without slides."
 msgstr "Reviewers who started stay, and nobody can be left without slides."
@@ -17456,6 +17479,10 @@ msgstr "Slides go back to the pool, tasks to the project owners, adjudications t
 #: src/screens/project/folder-slides-editor.tsx
 msgid "Slides in order"
 msgstr "Slides in order"
+
+#: src/screens/new-task/slide-order-list.tsx
+msgid "Slides in review order"
+msgstr "Slides in review order"
 
 #: ../../packages/ui/src/components/review-popovers.tsx
 #: src/screens/review/review-top-popovers.tsx
