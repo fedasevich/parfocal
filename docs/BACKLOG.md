@@ -5186,7 +5186,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Owner 2026-12-07 from the study: in round 5 task 3 (check-cells, answer four unsure cells) the participant should be able to click a cell on the slide to make a decision about it, instead of only working through the list. Settle with the owner whether the click opens the decision controls for that cell or cycles agree, disagree and unsure, then build it for the review viewer, not only the study.
   Done when a click on an unsure cell in the review viewer opens or makes its decision, a Playwright spec on the fake API answers four cells by clicking them, and the check-cells task's success check fires from clicks.
   Depends on EXP-017. Size: M.
-- [ ] PILOT-017 · The add new scans study task starts on the project page and ends at its upload button
+- [x] PILOT-017 · The add new scans study task starts on the project page and ends at its upload button
   Owner 2026-12-07 from the study: round 5 task 7 (add-scans, "start adding them to this folder") starts on the review viewer of the study slide, so the participant has no folder in front of them. It should start on the project page, where they press the upload button inside the right folder. Change its startPath to the project page, and its success check to the upload page opened with that folder as its target.
   Done when the task starts on the project page, a Playwright spec on the fake API presses the upload button in the named folder and the success check fires, and a wrong folder does not count.
   Depends on EXP-017. Size: S.

@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-13
 
+- PILOT-017 (the add new scans study task starts on the project page): add-scans now starts on the project page and succeeds only on the upload page of the participant's own folder, with a Playwright spec on the fake API proving a wrong folder does not count.
 - PILOT-041 Owner chose control A on 2026-12-13: a drag handle on each slide row that the arrow keys also move.
 - PILOT-040 Owner chose layout A on 2026-12-13: breadcrumbs on their own small row, the title on its own line, the task code once.
 - TEST-063 Owner asked on 2026-12-13 to do every doable task without stopping and to use all limits, so a parallel run of two agents starts with this CI repair and goes on through PILOT-017, PILOT-040, PILOT-041, SKEL-002, PROTO-215, PROTO-217, PROTO-218, SEC-002 and TILES-002.
