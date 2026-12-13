@@ -345,6 +345,8 @@ class Workspace:
     remove_slide_task: uuid.UUID = field(default_factory=uuid.uuid4)
     removable_slide: uuid.UUID = field(default_factory=uuid.uuid4)
     remove_task_first_slide: uuid.UUID = field(default_factory=uuid.uuid4)
+    reorder_task: uuid.UUID = field(default_factory=uuid.uuid4)
+    reorder_second_slide: uuid.UUID = field(default_factory=uuid.uuid4)
     added_slide: uuid.UUID = field(default_factory=uuid.uuid4)
     added_result_set: uuid.UUID = field(default_factory=uuid.uuid4)
 
@@ -1515,8 +1517,8 @@ GUARDED_CALLS: dict[str, Callable[[Workspace], Call]] = {
     ),
     "reorderTaskSlides": lambda w: Call(
         "PUT",
-        f"/api/review-tasks/{w.remove_slide_task}/slide-order",
-        {"slide_ids": [str(w.removable_slide), str(w.remove_task_first_slide)]},
+        f"/api/review-tasks/{w.reorder_task}/slide-order",
+        {"slide_ids": [str(w.reorder_second_slide), str(w.remove_task_first_slide)]},
     ),
     "listMyFinishedTasks": lambda w: Call("GET", "/api/me/finished-tasks"),
     "inviteTaskReviewer": lambda w: Call(
@@ -2595,6 +2597,36 @@ async def seed(database: str, lead: Seat = RESEARCHER, presets_for: Seat = RESEA
                     user_id=people[lead],
                 )
             )
+            reorder_task = await seed_task(
+                connection,
+                tenant_id,
+                case.project_id,
+                case.loose_slide_id,
+                result_set,
+                people[lead],
+                16,
+                signed=False,
+                submitted=False,
+            )
+            reorder_second_slide = uuid.uuid5(tenant_id, "reorder-second-slide")
+            await connection.execute(
+                insert(slides).values(
+                    id=reorder_second_slide,
+                    tenant_id=tenant_id,
+                    project_id=case.project_id,
+                    label="Matrix reorder slide",
+                )
+            )
+            await connection.execute(
+                insert(review_task_slides).values(
+                    tenant_id=tenant_id,
+                    project_id=case.project_id,
+                    task_id=reorder_task,
+                    slide_id=reorder_second_slide,
+                    position=1,
+                    result_set_id=result_set,
+                )
+            )
             added_slide = case.slide_ids[0]
             added_result_set = await connection.scalar(
                 insert(result_sets)
@@ -3097,6 +3129,8 @@ async def seed(database: str, lead: Seat = RESEARCHER, presets_for: Seat = RESEA
             remove_slide_task=remove_slide_task,
             remove_task_first_slide=case.loose_slide_id,
             removable_slide=removable_slide,
+            reorder_task=reorder_task,
+            reorder_second_slide=reorder_second_slide,
             added_slide=added_slide,
             added_result_set=added_result_set,
         )
