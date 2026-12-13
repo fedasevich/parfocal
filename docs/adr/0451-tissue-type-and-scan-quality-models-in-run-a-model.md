@@ -1,7 +1,7 @@
-# XXXX. Run a model adds GrandQC for scan quality and the Kather ResNet18 head for colorectal tissue type, and leaves the BCSS breast head out
+# 0451. Run a model adds GrandQC for scan quality and the Kather ResNet18 head for colorectal tissue type, and leaves the BCSS breast head out
 
 - Date: 2026-12-13
-- Status: Proposed
+- Status: Accepted
 - Deciders: Yurii Fedas (owner), proposed by the agent doing PROTO-217 (research check on tissue type and scan quality models)
 - Backlog: PROTO-217. Builds on [ADR 0202](0202-v1-model-line-up-per-tier.md) (the v1 model line-up) and decision 183 (non-commercial weights are accepted while Parfocal has no paying customer)
 
