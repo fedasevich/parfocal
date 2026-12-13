@@ -189,3 +189,64 @@ test("a token with the stored ETag is cached under that ETag", async () => {
     ["aaaa-2"],
   );
 });
+
+async function tokenFor(overrides: { slide?: string; expires?: number }, secret = SECRET) {
+  return signCapability(
+    {
+      tenant: TENANT,
+      slide: overrides.slide ?? SLIDE,
+      original: "original.svs",
+      size: SIZE,
+      restricted: [],
+      expires: overrides.expires ?? Math.floor(Date.now() / 1000) + 600,
+    },
+    await signingKey(secret),
+  );
+}
+
+function rangeRequest(authorization: string | null): Request {
+  const headers = new Headers({ Range: "bytes=1000-1999" });
+  if (authorization !== null) headers.set("Authorization", authorization);
+  return new Request(`https://parfocal.test/tiles/${SLIDE}/original.svs`, { headers });
+}
+
+test("a request without a valid token gets nothing from a warm edge cache", async () => {
+  const cache = new MemoryCache();
+  let lookups = 0;
+  const counted = {
+    match: (request: Request) => {
+      lookups += 1;
+      return cache.match(request);
+    },
+    put: (request: Request, response: Response) => cache.put(request, response),
+  };
+  holder.caches = { default: counted };
+  const reads: string[] = [];
+  const pending: Promise<unknown>[] = [];
+  const env = edgeEnv(bucket(reads));
+  const warm = await worker.fetch(await tileRequest(), env, context(pending));
+  await warm.arrayBuffer();
+  await Promise.all(pending);
+  assert.equal(cache.entries.size, 1);
+  const token = await tokenFor({});
+  assert.ok([...cache.entries.keys()].every((url) => !url.includes(token)));
+  const warmLookups = lookups;
+  const refused = [
+    rangeRequest(null),
+    rangeRequest("Bearer "),
+    rangeRequest("Bearer not-a-token"),
+    rangeRequest(`Bearer ${await tokenFor({}, btoa("x".repeat(32)))}`),
+    rangeRequest(`Bearer ${await tokenFor({ expires: Math.floor(Date.now() / 1000) - 1 })}`),
+    rangeRequest(`Bearer ${await tokenFor({ slide: "44444444-4444-4444-8444-444444444444" })}`),
+  ];
+  for (const request of refused) {
+    const response = await worker.fetch(request, env, context(pending));
+    const body = new Uint8Array(await response.arrayBuffer());
+    assert.ok(response.status === 401 || response.status === 403, String(response.status));
+    assert.equal(response.headers.get("Content-Range"), null);
+    assert.doesNotMatch(response.headers.get("Server-Timing") ?? "", /cache;desc=hit/);
+    assert.notDeepEqual(body.slice(0, 1000), BYTES.slice(1000, 2000));
+  }
+  assert.equal(lookups, warmLookups);
+  assert.equal(reads.length, 1);
+});
