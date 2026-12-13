@@ -43,6 +43,7 @@ export interface ShowReport {
   readonly loaded: number;
   readonly evicted: number;
   readonly superseded: boolean;
+  readonly overview: boolean;
 }
 
 export interface PagedStats {
@@ -156,30 +157,57 @@ export class PagedCells {
     this.pending.clear();
   }
 
+  fits(view: Rect): boolean {
+    return this.areaFor(view) !== null;
+  }
+
   async show(view: Rect): Promise<ShowReport> {
-    const area = this.paged ? padded(view, this.options.pad ?? VIEW_PAD) : EVERYWHERE;
-    const inArea = this.summary.chunks.filter(
-      (entry) => entry.count > 0 && overlaps(entry.tile, area),
-    );
+    const generation = ++this.generation;
+    const area = this.areaFor(view);
+    if (area === null) {
+      this.keep = new Set();
+      return { wanted: 0, loaded: 0, evicted: 0, superseded: false, overview: true };
+    }
+    const inArea = this.chunksIn(area);
     this.keep = new Set(inArea.map((entry) => entry.chunk));
     for (const entry of inArea) this.cache.touch(entry.chunk);
     const wanted = inArea
       .filter((entry) => !this.cache.has(entry.chunk))
       .sort((a, b) => distanceToView(a, view) - distanceToView(b, view));
-    const generation = ++this.generation;
     const batch = this.options.batch ?? FETCH_BATCH;
     let loaded = 0;
     let evicted = 0;
     for (let start = 0; start < wanted.length; start += batch) {
       if (generation !== this.generation)
-        return { wanted: wanted.length, loaded, evicted, superseded: true };
+        return { wanted: wanted.length, loaded, evicted, superseded: true, overview: false };
       const group = wanted.slice(start, start + batch);
       await Promise.all(group.map((entry) => this.load(entry.chunk)));
       loaded += group.length;
       evicted += this.cache.evict(this.keep);
       this.options.onChange?.();
     }
-    return { wanted: wanted.length, loaded, evicted, superseded: generation !== this.generation };
+    return {
+      wanted: wanted.length,
+      loaded,
+      evicted,
+      superseded: generation !== this.generation,
+      overview: false,
+    };
+  }
+
+  private chunksIn(area: Rect): ChunkEntry[] {
+    return this.summary.chunks.filter((entry) => entry.count > 0 && overlaps(entry.tile, area));
+  }
+
+  private areaFor(view: Rect): Rect | null {
+    if (!this.paged) return EVERYWHERE;
+    const budget = this.cache.vertexBudget;
+    for (const area of [padded(view, this.options.pad ?? VIEW_PAD), view]) {
+      let vertices = 0;
+      for (const entry of this.chunksIn(area)) vertices += entry.vertices;
+      if (vertices <= budget) return area;
+    }
+    return null;
   }
 
   async cell(cellNumber: number): Promise<LoadedCell | null> {

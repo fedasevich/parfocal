@@ -226,7 +226,7 @@ describe("PagedCells", () => {
 
   it("stops an older view when a newer one arrives and evicts for the newer", async () => {
     const source = fixtureSource();
-    const cells = await PagedCells.open(source, { pagedAbove: 0, batch: 1, vertexBudget: 8 });
+    const cells = await PagedCells.open(source, { pagedAbove: 0, batch: 1, vertexBudget: 16 });
     const first = cells.show([1800, 1000, 2000, 1200]);
     const second = cells.show([100, 1900, 200, 2100]);
     const [older, newer] = await Promise.all([first, second]);
@@ -261,5 +261,118 @@ describe("PagedCells", () => {
     const inView = ((4 * 2048 * 2048) / (30 * 30)) * 12;
     assert.ok(worst <= budget + inView, `${worst} vertices resident`);
     assert.ok(cells.stats().residentChunks < slide.chunks);
+  });
+});
+
+describe("a whole slide view of a set with the deployed 1,224,058 cell chunk layout", () => {
+  const layout = JSON.parse(
+    readFileSync(new URL("./fixtures/large-set-layout.json", import.meta.url), "utf8"),
+  ) as {
+    grid: number;
+    cells: number;
+    tiles: [x: number, y: number, count: number, vertices: number][];
+  };
+
+  function layoutSource(): Recorded {
+    const { grid, tiles } = layout;
+    const rows = tiles.length;
+    const summary = encodePfc(
+      {
+        version: 1,
+        kind: "cell-summary",
+        count: rows,
+        classes: 0,
+        grid,
+        chunks: tiles.map(([x, y, count, vertices], chunk) => ({
+          chunk,
+          tile: [x, y, grid, grid],
+          count,
+          vertices,
+          numbers: [chunk + 1, chunk + 1],
+        })),
+      },
+      [
+        { name: "x", type: "f4", data: new Float32Array(tiles.map(([x]) => x + grid / 2)) },
+        { name: "y", type: "f4", data: new Float32Array(tiles.map(([, y]) => y + grid / 2)) },
+        { name: "diagonal", type: "u2", data: new Uint16Array(rows).fill(20) },
+        { name: "class", type: "u1", data: new Uint8Array(rows) },
+        { name: "score", type: "u1", data: new Uint8Array(rows) },
+        { name: "flags", type: "u1", data: new Uint8Array(rows) },
+        { name: "chunk", type: "u2", data: new Uint16Array(tiles.map((_, chunk) => chunk)) },
+        { name: "index", type: "u2", data: new Uint16Array(rows) },
+      ],
+    );
+    return recorded((index) => {
+      const [x = 0, y = 0, , vertices = 0] = tiles[index] ?? [];
+      const points = new Float32Array(vertices * 2);
+      for (let point = 0; point < vertices; point++) {
+        points[point * 2] = x + layout.grid / 2;
+        points[point * 2 + 1] = y + layout.grid / 2;
+      }
+      return new Uint8Array(
+        encodePfc({ version: 1, kind: "cells", count: 1, classes: 0, chunk: index }, [
+          { name: "number", type: "u4", data: new Uint32Array([index + 1]) },
+          { name: "offsets", type: "u4", data: new Uint32Array([0, vertices]) },
+          { name: "points", type: "f4", data: points },
+          { name: "class", type: "u1", data: new Uint8Array(1) },
+          { name: "score", type: "u1", data: new Uint8Array(1) },
+          { name: "flags", type: "u1", data: new Uint8Array(1) },
+        ]),
+      );
+    }, new Uint8Array(summary));
+  }
+
+  function chunksOver(view: readonly number[]): number[] {
+    const [left = 0, top = 0, right = 0, bottom = 0] = view;
+    return layout.tiles.flatMap(([x, y], chunk) =>
+      x < right && x + layout.grid > left && y < bottom && y + layout.grid > top ? [chunk] : [],
+    );
+  }
+
+  it("is the layout the deployed set has", () => {
+    assert.equal(layout.cells, 1_224_058);
+    assert.equal(layout.tiles.length, 916);
+    const vertices = layout.tiles.reduce((sum, [, , , count]) => sum + count, 0);
+    assert.ok(vertices > 5 * 4_000_000, `${vertices} vertices`);
+  });
+
+  it("fetches no chunk at whole slide zoom and says to draw the overview", async () => {
+    const source = layoutSource();
+    const cells = await PagedCells.open(source, { pagedAbove: 0 });
+    const whole = [0, 0, 92_160, 92_160] as const;
+    assert.equal(cells.fits(whole), false);
+    const report = await cells.show(whole);
+    assert.equal(report.overview, true);
+    assert.equal(report.wanted, 0);
+    assert.deepEqual(source.requested, []);
+    assert.equal(cells.stats().residentChunks, 0);
+  });
+
+  it("pages every chunk under a 6.8x view and keeps them within the vertex budget", async () => {
+    const source = layoutSource();
+    const cells = await PagedCells.open(source, { pagedAbove: 0 });
+    const view = [40_000, 40_000, 47_500, 44_200] as const;
+    assert.equal(cells.fits(view), true);
+    const report = await cells.show(view);
+    assert.equal(report.overview, false);
+    for (const chunk of chunksOver(view)) assert.ok(cells.cache.has(chunk), `chunk ${chunk}`);
+    assert.ok(cells.stats().residentVertices <= cells.stats().vertexBudget);
+  });
+
+  it("never holds more than the budget from whole slide down to cell zoom and back", async () => {
+    const source = layoutSource();
+    const cells = await PagedCells.open(source, { pagedAbove: 0 });
+    for (const width of [92_160, 60_000, 40_000, 25_000, 15_000, 7_500, 2_000, 15_000, 60_000]) {
+      const left = 46_000 - width / 2;
+      const top = 46_000 - (width * 9) / 32;
+      const view = [left, top, left + width, top + (width * 9) / 16] as const;
+      const report = await cells.show(view);
+      const { residentVertices, vertexBudget } = cells.stats();
+      assert.ok(residentVertices <= vertexBudget, `${residentVertices} vertices at ${width}`);
+      assert.equal(report.overview, !cells.fits(view));
+      if (!report.overview) {
+        for (const chunk of chunksOver(view)) assert.ok(cells.cache.has(chunk), `chunk ${chunk}`);
+      }
+    }
   });
 });
