@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-13
 
+- TEST-063 fifth repair: the reorderTaskSlides permission matrix sends a full valid order and the isolation suite expects 200 for the owner. Lead regenerated and published 8 loading state baselines to parfocal-dev-eu (additive) after the two-row header.
 - PROTO-215 (one full whole slide nucleus run measured on an L4): PathoSAM + HoVer-NeXt on all 1,149 tiles of test_001 in Modal env dev, wall 10,308 s (2.86 h, also the GPU seconds), 8.95 s per tile, 1,224,058 typed cells (Immune 71.0%, Stroma 15.7%, Tumor 10.2%, Other 3.2%, a lymph node mix). Cost 2.86 dollars from Modal billing (L4 2.12, CPU 0.54, memory 0.18, egress 0.015), 0.46 above the approved 2.40. The cells tar (105.8 MB) lives at fixtures/model-results/test_001-nuclei-run.tar in parfocal-dev-eu, and the showcase seed adds a test_001 slide (original uploaded additively to samples/camelyon16/test_001/, 1.06 GiB) and imports the run as a finished result set, skipping when the object is absent, tested with a 250 cell tar.
 - TEST-063 Lead regenerated the FlowPage Storybook baselines on CI run 49137382512 (update_goldens on a temporary branch, deleted after) and published 29 changed images to parfocal-dev-eu with the EU app key, an additive production write under ADR 0151, cost nothing measurable.
 - PROTO-217 Lead added PROTO-268 (Run a model offers GrandQC and the Kather tissue head) to carry out the ADR 0451 recommendation.
