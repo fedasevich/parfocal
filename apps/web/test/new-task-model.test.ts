@@ -533,15 +533,15 @@ test("withSlides adds without repeating and removes only the named slides", () =
   assert.deepEqual(withSlides(["a1", "a2", "t088"], ["a1", "a2"], false), ["t088"]);
 });
 
-test("a slide outside every group counts once and carries its own label", () => {
+test("a slide outside every group counts once, follows the draft order and carries its own label", () => {
   const draft = { ...initialDraft(data), slideIds: ["t088", "t088", "a1"] };
   const picked = pickedSlides(draft, data);
   assert.deepEqual(
     picked.map((slide) => slide.id),
-    ["a1", "t088"],
+    ["t088", "a1"],
   );
-  assert.equal(picked[0]?.group, "Case S26-04812");
-  assert.equal(picked[1]?.group, "Outside any folder");
+  assert.equal(picked[1]?.group, "Case S26-04812");
+  assert.equal(picked[0]?.group, "Outside any folder");
 });
 
 test("an old kept draft with groups and extra slides is read into one picked set", () => {

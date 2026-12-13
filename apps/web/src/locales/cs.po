@@ -1025,6 +1025,13 @@ msgstr ""
 msgid "{0} mm"
 msgstr ""
 
+#. placeholder {0}: name(id)
+#. placeholder {1}: to + 1
+#. placeholder {2}: ids.length
+#: src/screens/new-task/slide-order-list.tsx
+msgid "{0} moved to position {1} of {2}"
+msgstr ""
+
 #. placeholder {0}: plural(toFix, "file")
 #. placeholder {1}: toFix === 1 ? "s" : ""
 #: src/screens/upload/live-wizard.tsx
@@ -7609,6 +7616,8 @@ msgid "Edit"
 msgstr ""
 
 #. placeholder {0}: set.name
+#. placeholder {0}: task.code
+#: src/screens/new-task/task-edit-screen.tsx
 #: src/screens/project/result-set-edit-dialog.tsx
 #: src/screens/project/slides-tab.tsx
 msgid "Edit {0}"
@@ -7635,7 +7644,6 @@ msgstr ""
 msgid "Edit slides"
 msgstr ""
 
-#: src/screens/new-task/task-edit-screen.tsx
 #: src/screens/project/task-details-drawer.tsx
 #: src/screens/project/task-page-menu.tsx
 #: src/screens/project/task-row-menu.tsx
@@ -11267,6 +11275,13 @@ msgstr ""
 msgid "Move {0} up"
 msgstr ""
 
+#. placeholder {0}: name(id)
+#. placeholder {1}: index + 1
+#. placeholder {2}: ids.length
+#: src/screens/new-task/slide-order-list.tsx
+msgid "Move {0}. Position {1} of {2}. Arrow up and down change it."
+msgstr ""
+
 #: src/screens/project/slide-project-move-dialog.tsx
 msgid "Move {count} slides to a project"
 msgstr ""
@@ -13392,6 +13407,10 @@ msgstr ""
 #: src/screens/new-task/how-step.tsx
 #: src/viewer/start-run-panel.tsx
 msgid "Order"
+msgstr ""
+
+#: src/screens/new-task/steps.tsx
+msgid "Order of the slides"
 msgstr ""
 
 #: ../../packages/ui/src/components/report-editor.tsx
@@ -15614,6 +15633,10 @@ msgstr ""
 msgid "Reviewers submit each slide without a form, and the report leaves the opinion block out."
 msgstr ""
 
+#: src/screens/new-task/steps.tsx
+msgid "Reviewers walk the slides in this order. Drag a handle, or focus it and press the arrow keys."
+msgstr ""
+
 #: src/screens/new-task/task-edit-screen.tsx
 msgid "Reviewers who started stay, and nobody can be left without slides."
 msgstr ""
@@ -17446,6 +17469,10 @@ msgstr ""
 
 #: src/screens/project/folder-slides-editor.tsx
 msgid "Slides in order"
+msgstr ""
+
+#: src/screens/new-task/slide-order-list.tsx
+msgid "Slides in review order"
 msgstr ""
 
 #: ../../packages/ui/src/components/review-popovers.tsx
