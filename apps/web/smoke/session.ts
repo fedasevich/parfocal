@@ -13,17 +13,23 @@ export async function readJson<T>(page: Page, path: string): Promise<T> {
   return (await response.json()) as T;
 }
 
-export async function signIn(page: Page, origin: string) {
+export type Credentials = { email: string; password: string };
+
+export async function signIn(
+  page: Page,
+  origin: string,
+  credentials: Credentials = { email, password },
+) {
   await page.goto("/sign-in");
   await expect(appSignIn(page).or(hostedLoginName(page)).first()).toBeVisible();
   if (await appSignIn(page).isVisible()) {
-    await page.getByRole("textbox", { name: "Work email" }).fill(email);
-    await page.getByLabel("Password", { exact: true }).fill(password);
+    await page.getByRole("textbox", { name: "Work email" }).fill(credentials.email);
+    await page.getByLabel("Password", { exact: true }).fill(credentials.password);
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
   } else {
-    await hostedLoginName(page).fill(email);
+    await hostedLoginName(page).fill(credentials.email);
     await page.locator("button[type='submit']").first().click();
-    await page.locator("input[type='password']").fill(password);
+    await page.locator("input[type='password']").fill(credentials.password);
     await page.locator("button[type='submit']").first().click();
   }
   const app = new URL(origin).origin;
