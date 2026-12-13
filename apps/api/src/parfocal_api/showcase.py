@@ -54,6 +54,7 @@ from parfocal_api.showcase_demo import (
     order_now,
 )
 from parfocal_api.showcase_folder import FOLDER_FILES, agent_principals, seed_showcase_folder
+from parfocal_api.showcase_nuclei import NUCLEI_SLIDE, add_nuclei_run, nuclei_slide_facts
 from parfocal_api.showcase_results import REGIONS_MODEL, gallery_label, model_regions
 from parfocal_api.showcase_reviews import (
     DRAWN_TASK,
@@ -791,6 +792,9 @@ async def seed_gallery_tour(
     demo = DemoSets({}, {})
     for slide_id in [sample_id, *gallery_ids]:
         await add_demo_sets(connection, principal, results, slide_id, demo)
+    facts = nuclei_slide_facts(manifest)
+    nuclei = await add_slide(connection, seeded, project_id, NUCLEI_SLIDE, facts)
+    await add_nuclei_run(connection, principal, results, store, nuclei)
     regions_of = demo.regions
     owner = [seeded.owner]
     detection = templates[BuiltInTemplate.DETECTION]
