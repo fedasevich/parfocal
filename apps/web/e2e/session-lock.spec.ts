@@ -166,8 +166,10 @@ test("input during the warning keeps the page open", async ({ page }) => {
   const warning = page.getByRole("alert").filter({ hasText: warningText });
   await page.clock.fastForward("13:30");
   await expect(warning).toBeVisible();
+  const recorded = page.waitForResponse((answer) => answer.url().endsWith("/api/auth/activity"));
   await page.keyboard.press("Shift");
   await expect(warning).toHaveCount(0);
+  await recorded;
   await page.clock.fastForward("03:00");
   await expect(page.getByRole("region", { name: "Locked" })).toHaveCount(0);
   await expect(still).toBeVisible();

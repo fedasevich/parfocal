@@ -18,14 +18,18 @@ test("a participant who opens the study again resumes one session and the consol
   });
   await presetRun(page, code);
   await page.goto("/study");
+  const sessionSaved = page.waitForResponse(
+    (answer) => answer.ok() && /\/api\/me\/study-sessions\/[^/]+$/.test(answer.url()),
+  );
   await page.getByRole("button", { name: "I agree and start" }).click();
   const start = page.getByRole("button", { name: "Start task", exact: true });
   await expect(start).toBeEnabled({ timeout: 15_000 });
+  const partSaved = page.waitForResponse(
+    (answer) => answer.ok() && /\/api\/me\/study-sessions\/[^/]+\/trace\/\d+$/.test(answer.url()),
+  );
   await start.click();
   await expect(page.getByTestId("study-goal")).toHaveText(first?.instruction ?? "");
-  await expect(page.getByTestId("study-participant")).toHaveAttribute("data-upload", "synced", {
-    timeout: 30_000,
-  });
+  await Promise.all([sessionSaved, partSaved]);
 
   const second = await context.newPage();
   await presetRun(second, code);

@@ -288,6 +288,10 @@ ANCHOR = {"kind": "point", "geometry": POINT}
 THREAD = {"title": "A question", "body": "What is this?", "anchor": ANCHOR}
 
 
+def cells_set_name(a: Seeded) -> str:
+    return next(marker for marker in a.markers if marker.startswith("Cells "))
+
+
 def import_source(_: Seeded) -> object:
     return {"name": "Second source", "kind": "https", "address": LINK_SITE.url(SHARED_FOLDER)}
 
@@ -305,6 +309,7 @@ WRITE_ROUTES: dict[str, Write] = {
     "setLayerGroups": Write(body=constant({"groups": [], "members": []})),
     "createPaintedMap": Write(body=constant({"name": "Painted", "content": EMPTY_PAINTED_MAP})),
     "savePaintedMap": Write(body=constant({"version": 1, "content": EMPTY_PAINTED_MAP})),
+    "deletePaintedMap": Write(owner=CONFLICT),
     "recordSlideCoverage": Write(
         body=constant({"grid": {"cell": 64, "columns": 64, "rows": 32}, "cells": [0, 1]})
     ),
@@ -336,6 +341,10 @@ WRITE_ROUTES: dict[str, Write] = {
         owner=BAD_REQUEST,
     ),
     "createResultSet": Write(body=constant({"name": "Second run"})),
+    "updateResultSet": Write(body=constant({"name": "Renamed run", "note": REASON})),
+    "renameProjectResultSets": Write(
+        body=lambda a: {"from_name": cells_set_name(a), "name": "Renamed run"}
+    ),
     "pairResultFiles": Write(body=dropped),
     "createUpload": Write(
         body=lambda a: {
@@ -429,6 +438,9 @@ WRITE_ROUTES: dict[str, Write] = {
         owner=CONFLICT,
     ),
     "askReviewersToLookAgain": Write(path=OBJECT, body=constant({}), owner=CONFLICT),
+    "rescoreAgainstFinalLayer": Write(
+        body=lambda a: {"result_set_ids": [str(a.ids["result_set"])]}, owner=CONFLICT
+    ),
     "startEvaluationVersion": Write(
         body=constant({"reason": "A corrected class list"}), owner=CONFLICT
     ),

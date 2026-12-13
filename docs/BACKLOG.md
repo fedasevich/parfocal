@@ -624,7 +624,7 @@ The thinnest end-to-end slice. Every piece is minimal and later epics deepen it.
   Depends on OPS-001, OPS-002.
   Size: L.
 
-- [ ] SKEL-002 · Log in through the IdP
+- [x] SKEL-002 · Log in through the IdP
   Done when a Playwright test logs in a seeded pathologist on production and sees their name in the top bar.
   Depends on IAM-001, IAM-002.
   Size: M.

@@ -1,5 +1,6 @@
 import html
 import io
+import zipfile
 from datetime import UTC, datetime
 from typing import Any
 
@@ -364,7 +365,23 @@ def docx_of(paper: Paper, report_format: ReportFormat, signed_at: datetime | Non
 
     buffer = io.BytesIO()
     document.save(buffer)
-    return buffer.getvalue()
+    return stamped_zip(buffer.getvalue(), stamp)
+
+
+def stamped_zip(content: bytes, stamp: datetime) -> bytes:
+    moment = stamp.timetuple()[:6]
+    out = io.BytesIO()
+    with (
+        zipfile.ZipFile(io.BytesIO(content)) as source,
+        zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as target,
+    ):
+        for entry in source.infolist():
+            target.writestr(
+                zipfile.ZipInfo(entry.filename, date_time=moment),
+                source.read(entry.filename),
+                compress_type=zipfile.ZIP_DEFLATED,
+            )
+    return out.getvalue()
 
 
 HTML_STYLE = """

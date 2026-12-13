@@ -13,6 +13,7 @@
     "display_choices",
     "display_presets",
     "evaluation_changes",
+    "evaluation_rescores",
     "evaluation_versions",
     "event_attempts",
     "event_outbox",
