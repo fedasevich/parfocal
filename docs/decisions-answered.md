@@ -8,7 +8,7 @@ The lead showed three options in chat for PILOT-043 (the task Details drawer lea
 
 ### Heading, slide order and the edit page layout (2026-12-08)
 
-The lead showed options in chat. PILOT-040 (flow page heading): A, breadcrumbs on their own small row and the title on its own line with the code once, or B, everything crumb sized in one row. PILOT-041 (slide order): A, a drag handle that arrow keys also move, B, up and down buttons, or C, a sort menu plus drag. PILOT-042 (Edit task without a stepper): A, one page of sections with a side section list and one save bar naming the changes, B, plain tabs that each save, or C, sections that open in place. Lead recommended A for each. Owner chose layout A for the edit page, PILOT-042 (2026-12-08). PILOT-040 and PILOT-041 are still open.
+The lead showed options in chat. PILOT-040 (flow page heading): A, breadcrumbs on their own small row and the title on its own line with the code once, or B, everything crumb sized in one row. PILOT-041 (slide order): A, a drag handle that arrow keys also move, B, up and down buttons, or C, a sort menu plus drag. PILOT-042 (Edit task without a stepper): A, one page of sections with a side section list and one save bar naming the changes, B, plain tabs that each save, or C, sections that open in place. Lead recommended A for each. Owner chose layout A for the edit page, PILOT-042 (2026-12-08). Owner chose A for PILOT-040 (flow page heading) and A for PILOT-041 (slide order) on 2026-12-13.
 
 ### One edit place and changing the task type (2026-12-08)
 
