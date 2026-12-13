@@ -192,7 +192,7 @@ function SetCells({
 }) {
   const { paged, version } = usePagedCells(set.id);
   const bigEnough = useCellsBigEnough(engine, paged, zoomGated);
-  const outlines = outlinesWanted || (zoomGated && bigEnough);
+  const outlinesShown = outlinesWanted || (zoomGated && bigEnough);
   const { frame, size } = useStageSize();
   const camera = useSyncExternalStore(engine.subscribeCamera, engine.getCamera);
   const drawing = useMemo(
@@ -201,8 +201,13 @@ function SetCells({
   );
   useEffect(() => () => drawing.clear(), [drawing]);
   const [left, top, width, height] = viewportRect(camera, size);
+  const outlines =
+    outlinesShown &&
+    paged !== null &&
+    width > 0 &&
+    paged.fits([left, top, left + width, top + height]);
   useEffect(() => {
-    if (paged === null || !outlines || width <= 0) return;
+    if (paged === null || !outlines) return;
     paged
       .show([left, top, left + width, top + height])
       .catch((error: unknown) => console.error("result set cells did not page in", error));
