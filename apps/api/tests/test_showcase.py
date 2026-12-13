@@ -168,6 +168,9 @@ class EmptyStore:
             raise StorageError(412, "PreconditionFailed")
         self.written[key] = body
 
+    async def download(self, key: str, target: Path) -> None:
+        raise StorageError(404, "NoSuchKey")
+
 
 class PublishedStore(EmptyStore):
     def __init__(self) -> None:
