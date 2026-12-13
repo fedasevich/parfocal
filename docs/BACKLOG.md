@@ -1436,7 +1436,7 @@ Conversion policy: the original is never altered. A conversion to OME-Zarr is pr
   Depends on TILES-011.
   Size: M.
 
-- [ ] TILES-002 · CDN in front of slide storage
+- [x] TILES-002 · CDN in front of slide storage
   HTTP/2 or HTTP/3, Range requests through the Worker gateway, and a Cache API layer keyed per object and byte range without the token if STACK-025 shows it is needed.
   Done when the latency test shows warm tile fetch p95 under 60 ms in the same region.
   Size: L.
