@@ -1,6 +1,6 @@
 # Decisions waiting for the owner
 
-Last updated: 2026-12-08
+Last updated: 2026-12-13
 
 This file holds only what is open. Everything you have answered is in [decisions-answered.md](decisions-answered.md), newest first.
 
@@ -17,6 +17,16 @@ To answer a question, write your letter after "Your choice:", or leave it empty 
 - **Production for the first real user.** Say when, and the lead books the deploy session.
 
 ## Open questions
+
+### Decision 198. What parfocal.eu and www.parfocal.eu should do (2026-12-13)
+
+SEC-002 (encryption in transit and at rest) found that the bare domain and www answer every request with a Cloudflare 526 error, because both point at the registrar's server and the zone's strict TLS refuses its certificate. Nothing links there yet.
+
+- A, recommended. Redirect both to app.parfocal.eu with a Cloudflare redirect rule, an additive change that costs nothing.
+- B. Serve a small landing page for the thesis and the pilot from the web app.
+- C. Delete the registrar's records so the names do not resolve. A delete, so it waits for your yes.
+
+Your choice:
 
 
 ## The review column, what each task waits for
