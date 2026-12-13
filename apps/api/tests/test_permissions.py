@@ -344,6 +344,7 @@ class Workspace:
     add_slides_task: uuid.UUID = field(default_factory=uuid.uuid4)
     remove_slide_task: uuid.UUID = field(default_factory=uuid.uuid4)
     removable_slide: uuid.UUID = field(default_factory=uuid.uuid4)
+    remove_task_first_slide: uuid.UUID = field(default_factory=uuid.uuid4)
     added_slide: uuid.UUID = field(default_factory=uuid.uuid4)
     added_result_set: uuid.UUID = field(default_factory=uuid.uuid4)
 
@@ -1513,7 +1514,9 @@ GUARDED_CALLS: dict[str, Callable[[Workspace], Call]] = {
         "DELETE", f"/api/review-tasks/{w.remove_slide_task}/slides/{w.removable_slide}"
     ),
     "reorderTaskSlides": lambda w: Call(
-        "PUT", f"/api/review-tasks/{w.remove_slide_task}/slide-order", {"slide_ids": []}
+        "PUT",
+        f"/api/review-tasks/{w.remove_slide_task}/slide-order",
+        {"slide_ids": [str(w.removable_slide), str(w.remove_task_first_slide)]},
     ),
     "listMyFinishedTasks": lambda w: Call("GET", "/api/me/finished-tasks"),
     "inviteTaskReviewer": lambda w: Call(
@@ -3092,6 +3095,7 @@ async def seed(database: str, lead: Seat = RESEARCHER, presets_for: Seat = RESEA
             remove_reviewer_task=remove_reviewer_task,
             add_slides_task=add_slides_task,
             remove_slide_task=remove_slide_task,
+            remove_task_first_slide=case.loose_slide_id,
             removable_slide=removable_slide,
             added_slide=added_slide,
             added_result_set=added_result_set,
