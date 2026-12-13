@@ -7980,7 +7980,7 @@ The approved prototype moves from the two HTML artifacts into `apps/web` and `pa
   From Fable's 2026-11-28 model line-up for the owner's request that every best model be available in Run a model and chosen by output. The repo has no model for tissue type regions (stroma, necrosis and so on) or for a scan quality map. Read the licences of candidates with published heads, such as GrandQC and the TIAToolbox BCSS breast model, and score them on the Mac on held out data, with no cloud run.
   Done when a result file and an ADR record the scores and licences and a recommendation. Needs the owner's answer in decisions.md on non-commercial weights.
   Depends on nothing. Size: M.
-- [ ] PROTO-218 · Research check on a second cell typer
+- [x] PROTO-218 · Research check on a second cell typer
   From Fable's 2026-11-28 model line-up for the owner's request that every best model be available in Run a model and chosen by output. HoVer-NeXt with PanNuke weights is 83.0 percent right on PanNuke fold 3 and lung is not validated. Score HoVer-NeXt Lizard weights and CellViT++ on a set held out for them, on the Mac, and read their licences (CC BY-NC-SA and the Commons Clause).
   Done when a result file records the scores and licences and a recommendation. Needs the owner's answer in decisions.md on non-commercial weights.
   Depends on nothing. Size: M.
