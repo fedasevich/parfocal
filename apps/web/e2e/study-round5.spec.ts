@@ -15,5 +15,6 @@ test("every round 5 task starts in the participant project and reaches its succe
     code,
     reviewSlideLink: (on) => on.locator(`a[href$="/slides/${reviewSlide}"]`),
     secondSlide: /^A2/,
+    studyFolder: "S26-04812",
   });
 });

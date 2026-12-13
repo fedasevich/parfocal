@@ -7,7 +7,13 @@ import {
   studySlideLabels,
   studyTaskNames,
 } from "../src/study/participant-project.ts";
-import { resolveStartPath, type StudyContext, type StudyTask } from "../src/study/study-model.ts";
+import {
+  checkMet,
+  resolveStartPath,
+  round5Tasks,
+  type StudyContext,
+  type StudyTask,
+} from "../src/study/study-model.ts";
 
 const listing: ParticipantListing = {
   projects: [
@@ -29,6 +35,7 @@ const listing: ParticipantListing = {
       id: `${project}-${label}`,
       label,
       project: { id: project },
+      folder_id: label === studySlideLabels.review ? `f-${project}` : null,
     })),
   ),
 };
@@ -67,6 +74,21 @@ test("a study task's start path resolves inside the participant's project", () =
     startPath: "/projects/{studyProject}/slides/{cellSlide}?task={cellTask}",
   };
   assert.equal(resolveStartPath(cells, context), "/projects/p-2/slides/p-2-Study cells?task=c-2");
+});
+
+test("the add scans check only accepts the upload page of the participant's own folder", () => {
+  const participant = participantProjectOf("p2", listing);
+  assert.ok(participant);
+  const context: StudyContext = { slides: listing.slides, resume: null, participant };
+  const addScans = round5Tasks.find((task) => task.id === "add-scans");
+  assert.ok(addScans);
+  assert.equal(resolveStartPath(addScans, context), "/projects/p-2?tab=slides");
+  const at = (url: string) => checkMet(addScans, context, { url, count: () => 0, text: () => "" });
+  assert.equal(at("https://x.test/projects/p-2/folders/f-p-2/upload"), true);
+  assert.equal(at("https://x.test/projects/p-2/folders/f-p-2/upload?x=1"), true);
+  assert.equal(at("https://x.test/projects/p-2/folders/other/upload"), false);
+  assert.equal(at("https://x.test/projects/p-1/folders/f-p-1/upload"), false);
+  assert.equal(at("https://x.test/projects/p-2/upload"), false);
 });
 
 test("a participant start path waits until the project is seeded", () => {

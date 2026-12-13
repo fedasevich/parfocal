@@ -1,10 +1,12 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { round5Tasks } from "../src/study/study-model.ts";
+import { chooseFromFolderMenu } from "./row-menus.ts";
 
 export type WalkPlaces = {
   code: string;
   reviewSlideLink: (page: Page) => Locator;
   secondSlide: RegExp;
+  studyFolder: string;
 };
 
 const seqQuestion = "Overall, how difficult or easy was this task to complete?";
@@ -19,7 +21,7 @@ export const presetRun = (page: Page, code: string) =>
     }
   }, code);
 
-async function startTask(page: Page, index: number) {
+export async function startTask(page: Page, index: number) {
   const task = round5Tasks[index];
   await expect(page.getByTestId("study-goal-big")).toHaveText(task?.instruction ?? "", {
     timeout: 15_000,
@@ -35,7 +37,7 @@ const stageReady = (page: Page) =>
     timeout: 45_000,
   });
 
-async function finish(page: Page) {
+export async function finish(page: Page) {
   await expect(page.getByTestId("study-task-done")).toBeVisible({ timeout: 15_000 });
   await expect(page.getByTestId("study-review-head")).toHaveText("Task complete", {
     timeout: 15_000,
@@ -154,10 +156,16 @@ const steps: ((page: Page, places: WalkPlaces) => Promise<void>)[] = [
       .click();
     await finish(page);
   },
-  async (page) => {
-    await stageReady(page);
-    await picker(page).click();
-    await page.getByRole("button", { name: "Add slides" }).click();
+  async (page, places) => {
+    await page
+      .getByTestId("folder-group")
+      .filter({ hasText: places.studyFolder })
+      .first()
+      .waitFor();
+    await chooseFromFolderMenu(
+      page.getByTestId("folder-group").filter({ hasText: places.studyFolder }).first(),
+      "Upload slides",
+    );
     await finish(page);
   },
   async (page) => {

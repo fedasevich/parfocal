@@ -24,6 +24,7 @@ test("the console counts a participant's tasks and replays their own styled roun
       code,
       reviewSlideLink: (on) => on.locator(`a[href$="/slides/${reviewSlide}"]`),
       secondSlide: /^A2/,
+      studyFolder: "S26-04812",
     },
     2,
   );

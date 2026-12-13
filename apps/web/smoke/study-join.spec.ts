@@ -49,6 +49,7 @@ test("one join link goes from the console to the thank you page in a fresh brows
     code,
     reviewSlideLink: (on) => on.getByRole("link", { name: /^Study review 1\b/ }),
     secondSlide: /^Study review 2\b/,
+    studyFolder: "Study folder",
   });
   await test.step("thank you", () => answerLastQuestions(participant));
 

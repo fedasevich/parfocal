@@ -18,5 +18,6 @@ test("a seeded participant reaches every round 5 task's success on the deployed 
     code: code.toUpperCase(),
     reviewSlideLink: (on) => on.getByRole("link", { name: /^Study review 1\b/ }),
     secondSlide: /^Study review 2\b/,
+    studyFolder: "Study folder",
   });
 });
