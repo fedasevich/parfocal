@@ -18,7 +18,7 @@ from pydantic import (
     TypeAdapter,
     model_validator,
 )
-from sqlalchemy import ColumnElement, Integer, cast, func, select, text, update
+from sqlalchemy import ColumnElement, Integer, cast, false, func, select, text, update
 from sqlalchemy.ext.asyncio import AsyncConnection
 from starlette.concurrency import run_in_threadpool
 
@@ -104,6 +104,7 @@ from parfocal_common.model_runs import (
 )
 from parfocal_common.object_ids import Letter, ObjectIdError, parse
 from parfocal_common.outline_types import TYPER_CLASSES
+from parfocal_common.region_maps import REGION_MAPS, region_map_of
 from parfocal_common.tumor_maps import KIND as TUMOR_MAP
 from parfocal_common.tumor_maps import MODEL as TUMOR_MODEL
 from parfocal_common.tumor_maps import MODEL_VERSION as TUMOR_VERSION
@@ -116,7 +117,8 @@ MAX_OBJECTS = 10_000
 MAX_PIXELS = 10_000_000
 MAX_LISTED = 200
 SELECTABLE = frozenset({Letter.REGION, Letter.CELL, Letter.ROI, Letter.ZONE})
-SERVED_DETECTORS = NUCLEI_DETECTORS | {TUMOR_MODEL}
+MAP_MODELS = frozenset({TUMOR_MODEL, *REGION_MAPS})
+SERVED_DETECTORS = NUCLEI_DETECTORS | MAP_MODELS
 
 type PixelOffset = Annotated[StrictInt, Field(ge=0, le=MAX_PIXELS)]
 type PixelLength = Annotated[StrictInt, Field(ge=1, le=MAX_PIXELS)]
@@ -313,6 +315,8 @@ class ProjectModel(BaseModel):
     latency_ms: int | None
     serving: Serving = Serving.READY
     outputs: list[OutputEvidence]
+    licence: str | None = None
+    tissue: str | None = None
 
 
 REFUSALS: dict[JobControl, type[ConflictError]] = {
@@ -634,10 +638,12 @@ def result_set_draft(parameters: RunParameters) -> ResultSetDraft:
     )
 
 
-def tumor_map_draft() -> ResultSetDraft:
-    title = BY_NAME[TUMOR_MODEL].title
-    name = f"{title} {TUMOR_VERSION} map"
-    return ResultSetDraft(name=name, model_version=TUMOR_VERSION, classes=[TUMOR_REGION])
+def tumor_map_draft(model: str = TUMOR_MODEL) -> ResultSetDraft:
+    entry = BY_NAME[model]
+    name = f"{entry.title} {entry.version} map"
+    region = region_map_of(model)
+    classes = list(region.classes) if region is not None else [TUMOR_REGION]
+    return ResultSetDraft(name=name, model_version=entry.version, classes=classes)
 
 
 async def slide_folder_in(
@@ -658,8 +664,10 @@ async def slide_folder_in(
 
 
 def check_tumor_run(draft: ModelRunDraft, parameters: RunParameters) -> None:
-    if parameters.detector.version != TUMOR_VERSION:
-        raise ModelNotFoundError(f"{TUMOR_MODEL} runs only {TUMOR_VERSION}")
+    name = parameters.detector.name
+    version = TUMOR_VERSION if name == TUMOR_MODEL else REGION_MAPS[name].version
+    if parameters.detector.version != version:
+        raise ModelNotFoundError(f"{name} runs only {version}")
     if draft.scope.kind != "slide":
         raise TumorMapScopeError
     if parameters.typer is not None:
@@ -667,7 +675,7 @@ def check_tumor_run(draft: ModelRunDraft, parameters: RunParameters) -> None:
 
 
 def wake_pool_for(detector: str) -> Callable[[Pools], bool]:
-    if detector == TUMOR_MODEL:
+    if detector in MAP_MODELS:
         return wake_tumor_map_pool
     return wake_nuclei_pool if latest_version(detector) is not None else wake_lab_model_pool
 
@@ -720,7 +728,7 @@ async def start_model_runs(
     for chosen in (parameters.detector, parameters.typer):
         if chosen is not None and serving_of(probe, chosen.name) is Serving.OFFLINE:
             raise ModelOfflineError(f"{chosen.name} has no worker answering right now")
-    tumor = parameters.detector.name == TUMOR_MODEL
+    tumor = parameters.detector.name in MAP_MODELS
     if tumor:
         check_tumor_run(draft, parameters)
     settings = settings_from(draft, parameters)
@@ -736,7 +744,10 @@ async def start_model_runs(
         if set_id is not None:
             folder = await slide_folder_in(connection, project_id, slide_id)
             job_id = await enqueue_tumor_map(
-                connection, project.tenant_id, project_id, TumorMapInput(slide_id, set_id, folder)
+                connection,
+                project.tenant_id,
+                project_id,
+                TumorMapInput(slide_id, set_id, folder, parameters.detector.name),
             )
             await record_model_run(
                 connection,
@@ -765,7 +776,7 @@ async def start_model_runs(
             connection,
             project.tenant_id,
             SimpleNamespace(id=slide_id, project_id=project_id),
-            tumor_map_draft() if tumor else result_set_draft(parameters),
+            tumor_map_draft(parameters.detector.name) if tumor else result_set_draft(parameters),
             ResultSource.RUN,
             actor,
             started_by(principal),
@@ -903,7 +914,7 @@ async def reopen_failed_set(connection: AsyncConnection, principal: Principal, r
         started_by(principal),
         row.job_id,
     )
-    if row.detector == TUMOR_MODEL:
+    if row.detector in MAP_MODELS:
         await connection.execute(
             update(jobs)
             .where(jobs.c.id == row.job_id)
@@ -1045,6 +1056,8 @@ def first_start() -> Any:
 def samples_of(model: CatalogueModel) -> ColumnElement[bool]:
     if model.name == TUMOR_MODEL:
         return stage_throughput.c.kind == TUMOR_MAP
+    if model.name in REGION_MAPS:
+        return false()
     whole_slides = select(model_runs.c.job_id).where(model_runs.c.scope_kind == RunScopeKind.SLIDE)
     return (
         (stage_throughput.c.kind == MODEL_RUN)
@@ -1148,6 +1161,8 @@ async def list_project_models(
             if model.name in SERVED_DETECTORS
             else Serving.NOT_SERVED,
             outputs=outputs_of(model.name),
+            licence=model.licence,
+            tissue=model.tissue,
         )
         for model in CATALOGUE
         if model.name not in hidden

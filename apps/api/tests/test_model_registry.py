@@ -29,6 +29,7 @@ from parfocal_api.model_registry import (
 )
 from parfocal_api.model_tiers import DEFAULTS, NEEDS
 from parfocal_api.tables import TenantKind
+from parfocal_common.region_maps import KATHER
 
 OPEN = Licence(
     weights="Apache-2.0",
@@ -139,7 +140,8 @@ def test_the_licence_policy_opens_only_for_permitted_weights_and_data() -> None:
     assert licence_policy_kinds(OPEN) == tuple(TenantKind)
     unconfirmed = DatasetLicence("CAMELYON16", "unclear", LicenceClass.UNCONFIRMED)
     assert licence_policy_kinds(replace(OPEN, data=(unconfirmed,))) == ()
-    assert all(licence_policy_kinds(model.licence) == () for model in BUILT_INS)
+    open_models = {model.name for model in BUILT_INS if licence_policy_kinds(model.licence)}
+    assert open_models == {KATHER}
 
 
 LINE_UP_PARTS = {

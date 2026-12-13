@@ -4646,6 +4646,8 @@ export const ModelOutput = {
   "tumor-regions": "tumor-regions",
   "cell-outlines": "cell-outlines",
   "cell-types": "cell-types",
+  "tissue-types": "tissue-types",
+  "scan-quality": "scan-quality",
 } as const;
 
 export interface ModelRef {
@@ -4855,6 +4857,8 @@ export const ModelTask = {
   typer: "typer",
   "interactive-encoder": "interactive-encoder",
   decoder: "decoder",
+  "tissue-types": "tissue-types",
+  "scan-quality": "scan-quality",
 } as const;
 
 /**
@@ -5840,6 +5844,8 @@ export interface ProjectModel {
   latency_ms: number | null;
   serving?: Serving;
   outputs: OutputEvidence[];
+  licence?: string | null;
+  tissue?: string | null;
 }
 
 export interface SlideFile {
@@ -6145,7 +6151,7 @@ export interface RegistrationDraft {
   title: ModelText;
   /**
    * @minItems 1
-   * @maxItems 5
+   * @maxItems 7
    */
   tasks: ModelTask[];
   /** @maxItems 3 */

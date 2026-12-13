@@ -10438,6 +10438,12 @@ msgstr "Level 2, ×4 · 97% on tissue"
 msgid "Level of detail"
 msgstr "Level of detail"
 
+#. placeholder {0}: model.title
+#. placeholder {1}: model.licence
+#: src/screens/jobs/run-outputs-zone.tsx
+msgid "Licence of {0}: {1}"
+msgstr "Licence of {0}: {1}"
+
 #: ../../packages/ui/src/components/account-menu.tsx
 #: src/screens/onboarding/setup-screen.tsx
 #: src/screens/settings/settings-screen.tsx
@@ -16192,6 +16198,10 @@ msgstr "Scaled by {0}"
 msgid "Scaled by {0}, {share}"
 msgstr "Scaled by {0}, {share}"
 
+#: src/screens/jobs/run-outputs-zone.tsx
+msgid "Scan quality"
+msgstr "Scan quality"
+
 #: ../../packages/ui/src/components/auth.tsx
 msgid "Scan this with the phone or tablet that has your passkey for parfocal.eu."
 msgstr "Scan this with the phone or tablet that has your passkey for parfocal.eu."
@@ -19538,6 +19548,10 @@ msgstr "The slide you were reading"
 msgid "The slide, its objects and the decision panel do not fit on a phone screen."
 msgstr "The slide, its objects and the decision panel do not fit on a phone screen."
 
+#: src/screens/jobs/run-outputs-zone.tsx
+msgid "The slides are colon tissue"
+msgstr "The slides are colon tissue"
+
 #: src/screens/project/slide-project-move-dialog.tsx
 msgid "The slides leave their folders and land outside any folder in the project you pick."
 msgstr "The slides leave their folders and land outside any folder in the project you pick."
@@ -20322,6 +20336,10 @@ msgstr "Tissue"
 msgid "Tissue scanned"
 msgstr "Tissue scanned"
 
+#: src/screens/jobs/run-outputs-zone.tsx
+msgid "Tissue types"
+msgstr "Tissue types"
+
 #: ../../packages/ui/src/components/report-editor.tsx
 #: ../../packages/ui/src/components/report-templates.tsx
 #: src/screens/admin/join-requests.tsx
@@ -20761,6 +20779,11 @@ msgstr "Type for {object}"
 #: src/study/prepare-participant.tsx
 msgid "Type or accept the code the participant page shows. Preparing seeds a fresh project for that code, with you as its seat, and replaces an earlier one. If you are new to the study workspace, you join it as an admin, so you can remove the project from there."
 msgstr "Type or accept the code the participant page shows. Preparing seeds a fresh project for that code, with you as its seat, and replaces an earlier one. If you are new to the study workspace, you join it as an admin, so you can remove the project from there."
+
+#. placeholder {0}: typer.title
+#: src/screens/jobs/run-outputs-zone.tsx
+msgid "Typed by {0}, which is more accurate on colon and worse elsewhere"
+msgstr "Typed by {0}, which is more accurate on colon and worse elsewhere"
 
 #. placeholder {0}: cell.title
 #: src/screens/jobs/run-outputs-zone.tsx

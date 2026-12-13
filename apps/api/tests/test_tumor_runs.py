@@ -7,6 +7,7 @@ from test_model_runs import Lab, control, make_lab, ok, problem, read, start
 from test_tumor_maps import work
 from workspace_support import owner
 
+from parfocal_common.region_maps import COLON_TYPER, GRANDQC, KATHER, REGION_MAPS
 from parfocal_common.tumor_maps import KIND, STEPS
 
 pytestmark = [pytest.mark.db, pytest.mark.usefixtures("storage")]
@@ -162,3 +163,53 @@ def test_the_tumor_model_reads_as_served_and_counts_its_maps(api: ApiAs, lab: La
         "CAMELYON tumor model v1.0",
         "tile",
     )
+
+
+@pytest.mark.parametrize(
+    ("model", "title", "classes"),
+    [
+        (KATHER, "Kather colorectal tissue types v1.0 map", REGION_MAPS[KATHER].classes),
+        (GRANDQC, "GrandQC v1.0 map", REGION_MAPS[GRANDQC].classes),
+    ],
+)
+def test_a_tissue_type_or_scan_quality_run_starts_a_map_job_that_names_its_model(
+    api: ApiAs, database: str, lab: Lab, model: str, title: str, classes: tuple[str, ...]
+) -> None:
+    response = start(api, lab, lab.slides[:1], parameters={"detector": {"name": model}})
+    assert response.status_code == 201, response.text
+    (run,) = response.json()
+    assert run["parameters"]["detector"] == {"name": model, "version": "v1.0"}
+    found = owner(database, f"SELECT kind, input->>'model' FROM jobs WHERE id = '{run['id']}'")
+    assert found == [(KIND, model)]
+    mine = set_of(api, lab, run)
+    assert mine["name"] == title
+    named = owner(
+        database,
+        "SELECT source_name FROM result_set_classes "
+        f"WHERE result_set_id = '{run['result_set_id']}' ORDER BY position",
+    )
+    assert [name for (name,) in named] == list(classes)
+
+
+def test_the_new_models_list_with_their_outputs_licences_and_tissue(api: ApiAs, lab: Lab) -> None:
+    listed = ok(api(lab.people["owner"]).get(f"/api/projects/{lab.project}/models"))
+    by_name = {item["name"]: item for item in listed}
+    assert [item["output"] for item in by_name[GRANDQC]["outputs"]] == ["scan-quality"]
+    assert [item["output"] for item in by_name[KATHER]["outputs"]] == ["tissue-types"]
+    assert [item["output"] for item in by_name[COLON_TYPER]["outputs"]] == ["cell-types"]
+    assert by_name[GRANDQC]["licence"] == "CC BY-NC-SA 4.0, non-commercial use only"
+    assert by_name[KATHER]["licence"] == "CC BY 4.0, credit the authors"
+    assert by_name[COLON_TYPER]["tissue"] == "colon"
+    assert by_name["camelyon-tumor"]["licence"] is None
+
+
+def test_a_colon_cell_run_types_with_the_colon_typer(api: ApiAs, lab: Lab) -> None:
+    response = start(
+        api,
+        lab,
+        lab.slides[:1],
+        parameters={"detector": {"name": "pathosam-hovernext"}, "typer": {"name": COLON_TYPER}},
+    )
+    assert response.status_code == 201, response.text
+    (run,) = response.json()
+    assert run["parameters"]["typer"] == {"name": COLON_TYPER, "version": "v1.0"}

@@ -8,13 +8,27 @@ import { useId, useState } from "react";
 import { modelGroups } from "./run-model-parts.ts";
 import {
   cellModels,
+  colonTypers,
   type OutputChoice,
   type OutputPicks,
+  qualityModels,
   suitsText,
+  tissueModels,
   toggled,
   tumorModels,
   typesCells,
 } from "./run-outputs.ts";
+
+function LicenceLine({ model, output }: { model: ProjectModel | undefined; output: ModelOutput }) {
+  if (!model?.licence) return null;
+  return (
+    <small className="text-caption text-fg-dim" data-testid={`licence-${output}`}>
+      <Trans>
+        Licence of {model.title}: {model.licence}
+      </Trans>
+    </small>
+  );
+}
 
 type ModelLineProps = {
   candidates: ProjectModel[];
@@ -87,6 +101,7 @@ function OutputRow({
             {suitsText(model, output)}
           </small>
         )}
+        {output === "cell-types" ? null : <LicenceLine model={model} output={output} />}
       </div>
     </div>
   );
@@ -100,8 +115,46 @@ type RunOutputsZoneProps = {
   onTumorId: (id: string) => void;
   cellId: string | null;
   onCellId: (id: string) => void;
+  tissueId: string | null;
+  onTissueId: (id: string) => void;
+  qualityId: string | null;
+  onQualityId: (id: string) => void;
+  colon: boolean;
+  onColon: (colon: boolean) => void;
   menuOpen: boolean;
 };
+
+function ColonChoice({
+  typer,
+  colon,
+  onColon,
+}: {
+  typer: ProjectModel;
+  colon: boolean;
+  onColon: (colon: boolean) => void;
+}) {
+  const id = useId();
+  return (
+    <div className="grid gap-1">
+      <div className="flex items-center gap-2">
+        <Checkbox id={id} checked={colon} onCheckedChange={onColon} />
+        <label htmlFor={id} className="text-body-sm text-fg">
+          <Trans>The slides are colon tissue</Trans>
+        </label>
+      </div>
+      {colon ? (
+        <>
+          <small className="text-caption text-fg-dim" data-testid="colon-typer">
+            <Trans>
+              Typed by {typer.title}, which is more accurate on colon and worse elsewhere
+            </Trans>
+          </small>
+          <LicenceLine model={typer} output="cell-types" />
+        </>
+      ) : null}
+    </div>
+  );
+}
 
 export function RunOutputsZone({
   models,
@@ -111,14 +164,25 @@ export function RunOutputsZone({
   onTumorId,
   cellId,
   onCellId,
+  tissueId,
+  onTissueId,
+  qualityId,
+  onQualityId,
+  colon,
+  onColon,
   menuOpen,
 }: RunOutputsZoneProps) {
   const { t } = useLingui();
   const tumors = tumorModels(models);
   const cells = cellModels(models);
+  const tissues = tissueModels(models);
+  const qualities = qualityModels(models);
   const tumor = tumors.find((model) => model.id === tumorId);
   const cell = cells.find((model) => model.id === cellId);
+  const tissue = tissues.find((model) => model.id === tissueId);
+  const quality = qualities.find((model) => model.id === qualityId);
   const typing = typesCells(cell);
+  const colonTyper = colonTypers(models)[0];
   return (
     <div className="grid gap-3.5">
       <OutputRow
@@ -179,6 +243,41 @@ export function RunOutputsZone({
             <Trans>The model for cells gives no types</Trans>
           )}
         </span>
+        {typing && colonTyper ? (
+          <ColonChoice typer={colonTyper} colon={colon} onColon={onColon} />
+        ) : null}
+      </OutputRow>
+      <OutputRow
+        choice="tissue"
+        output="tissue-types"
+        title={t`Tissue types`}
+        picks={picks}
+        onPicks={onPicks}
+        model={tissue}
+        disabled={tissues.length === 0}
+      >
+        <ModelLine
+          candidates={tissues}
+          value={tissueId}
+          onValueChange={onTissueId}
+          initiallyOpen={false}
+        />
+      </OutputRow>
+      <OutputRow
+        choice="quality"
+        output="scan-quality"
+        title={t`Scan quality`}
+        picks={picks}
+        onPicks={onPicks}
+        model={quality}
+        disabled={qualities.length === 0}
+      >
+        <ModelLine
+          candidates={qualities}
+          value={qualityId}
+          onValueChange={onQualityId}
+          initiallyOpen={false}
+        />
       </OutputRow>
       <small className="text-caption text-fg-dim">
         {picks.outlines && !picks.types && typing ? (

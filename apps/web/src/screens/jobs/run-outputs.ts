@@ -9,7 +9,21 @@ import type {
 import type { Blocker } from "@parfocal/ui/components/before-you-list";
 import { runBlockers, servedModels } from "./run-model-parts.ts";
 
-export type OutputPicks = { tumor: boolean; outlines: boolean; types: boolean };
+export type OutputPicks = {
+  tumor: boolean;
+  outlines: boolean;
+  types: boolean;
+  tissue: boolean;
+  quality: boolean;
+};
+
+export type MapModels = {
+  tissue?: ProjectModel | undefined;
+  quality?: ProjectModel | undefined;
+  colonTyper?: ProjectModel | undefined;
+};
+
+export const colonTissue = "colon";
 
 export type OutputChoice = keyof OutputPicks;
 
@@ -42,16 +56,27 @@ export const tumorModels = (models: ProjectModel[]) => making(models, "tumor-reg
 
 export const cellModels = (models: ProjectModel[]) => making(models, "cell-outlines");
 
+export const tissueModels = (models: ProjectModel[]) => making(models, "tissue-types");
+
+export const qualityModels = (models: ProjectModel[]) => making(models, "scan-quality");
+
+export const colonTypers = (models: ProjectModel[]) =>
+  making(models, "cell-types").filter((model) => model.tissue === colonTissue);
+
 export const typesCells = (model: ProjectModel | undefined) =>
   model !== undefined && outputsOf(model).includes("cell-types");
 
 export function startingPicks(model: ProjectModel | undefined): OutputPicks {
-  if (model === undefined) return { tumor: false, outlines: true, types: true };
+  if (model === undefined) {
+    return { tumor: false, outlines: true, types: true, tissue: false, quality: false };
+  }
   const outputs = outputsOf(model);
   return {
     tumor: outputs.includes("tumor-regions"),
     outlines: outputs.includes("cell-outlines"),
     types: outputs.includes("cell-types"),
+    tissue: outputs.includes("tissue-types"),
+    quality: outputs.includes("scan-quality"),
   };
 }
 
@@ -66,7 +91,7 @@ export function startingFor(
 export function toggled(picks: OutputPicks, choice: OutputChoice, on: boolean): OutputPicks {
   if (choice === "types") return { ...picks, types: on, outlines: on || picks.outlines };
   if (choice === "outlines") return { ...picks, outlines: on, types: on && picks.types };
-  return { ...picks, tumor: on };
+  return { ...picks, [choice]: on };
 }
 
 const suitsLines: Record<string, Partial<Record<ModelOutput, string>>> = {
@@ -81,6 +106,12 @@ const suitsLines: Record<string, Partial<Record<ModelOutput, string>>> = {
   },
   hovernet: {
     "cell-outlines": "Outlines and types cells, not tried on our slides yet",
+  },
+  "grandqc-artefacts": {
+    "scan-quality": "Finds folds and blur well, bubbles less so, dark spots are hidden",
+  },
+  "kather-resnet18": {
+    "tissue-types": "Colorectal slides only, right about 88 percent of the time",
   },
 };
 
@@ -103,6 +134,7 @@ export function plannedRuns(
   tumor: ProjectModel | undefined,
   cells: ProjectModel | undefined,
   area: CellArea = "slide",
+  maps: MapModels = {},
 ): PlannedRun[] {
   const draft = (
     parameters: ModelRunDraft["parameters"],
@@ -113,6 +145,9 @@ export function plannedRuns(
     parameters,
   });
   const typed = picks.types && typesCells(cells);
+  const typer = maps.colonTyper ?? cells;
+  const mapRun = (model: ProjectModel | undefined, on: boolean, what: string) =>
+    on && model ? [{ model, what, draft: draft({ detector: reference(model) }) }] : [];
   return [
     ...(picks.tumor && tumor
       ? [{ model: tumor, what: "Tumor regions", draft: draft({ detector: reference(tumor) }) }]
@@ -125,13 +160,15 @@ export function plannedRuns(
             draft: draft(
               {
                 detector: reference(cells),
-                typer: typed ? reference(cells) : null,
+                typer: typed && typer ? reference(typer) : null,
               },
               cellScope(takesTumorAreas(cells) ? area : "slide"),
             ),
           },
         ]
       : []),
+    ...mapRun(maps.tissue, picks.tissue, "Tissue types"),
+    ...mapRun(maps.quality, picks.quality, "Scan quality"),
   ];
 }
 
@@ -140,14 +177,20 @@ export function outputBlockers(
   picks: OutputPicks,
   tumor: ProjectModel | undefined,
   cells: ProjectModel | undefined,
+  maps: MapModels = {},
 ): Blocker[] {
-  if (!picks.tumor && !picks.outlines) {
+  if (!picks.tumor && !picks.outlines && !picks.tissue && !picks.quality) {
     return [
       ...runBlockers(pickedCount, cells ?? tumor).filter((item) => item.id === "slides"),
       { id: "outputs", text: "Pick what to make.", goTo: "What to make" },
     ];
   }
-  const chosen = [...(picks.tumor ? [tumor] : []), ...(picks.outlines ? [cells] : [])];
+  const chosen = [
+    ...(picks.tumor ? [tumor] : []),
+    ...(picks.outlines ? [cells] : []),
+    ...(picks.tissue ? [maps.tissue] : []),
+    ...(picks.quality ? [maps.quality] : []),
+  ];
   const seen = new Set<string>();
   return chosen
     .flatMap((model) => runBlockers(pickedCount, model))

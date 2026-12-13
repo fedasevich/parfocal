@@ -6,12 +6,15 @@ from pydantic import BaseModel
 from parfocal_api.model_catalogue import CALIBRATIONS, NUCLEI_SECONDS_PER_MM2
 from parfocal_common.model_runs import INSTANSEG_DETECTOR
 from parfocal_common.outline_types import SINGLE_VIEW
+from parfocal_common.region_maps import COLON_TYPER, GRANDQC, KATHER
 
 
 class ModelOutput(StrEnum):
     TUMOR_REGIONS = "tumor-regions"
     CELL_OUTLINES = "cell-outlines"
     CELL_TYPES = "cell-types"
+    TISSUE_TYPES = "tissue-types"
+    SCAN_QUALITY = "scan-quality"
 
 
 class OutputEvidence(BaseModel):
@@ -62,6 +65,33 @@ TYPE_EVIDENCE = OutputEvidence(
 )
 
 
+TISSUE_RESULT = "docs/results/2026-12-13-tissue-type-and-scan-quality-models.md"
+SCAN_QUALITY_EVIDENCE = OutputEvidence(
+    output=ModelOutput.SCAN_QUALITY,
+    measured=(
+        "Fold Dice 0.882, out of focus 0.819, edge or air bubble 0.576. "
+        "Dark spots are hidden, pen marks not measured"
+    ),
+    data="GrandQC external test set, 22,469 tiles from four organs",
+    result=TISSUE_RESULT,
+)
+TISSUE_TYPE_EVIDENCE = OutputEvidence(
+    output=ModelOutput.TISSUE_TYPES,
+    measured="88.2% of patches typed right over eight tissue classes, colorectal only",
+    data="CRC-VAL-HE-7K, 50 patients outside its training set",
+    result=TISSUE_RESULT,
+)
+COLON_TYPE_EVIDENCE = OutputEvidence(
+    output=ModelOutput.CELL_TYPES,
+    measured=(
+        "94.6% of colon nuclei typed right against 80.4% for the PanNuke typer, "
+        "71% outside the colon"
+    ),
+    data="GlaS images in Lizard split 1, 30,249 nuclei",
+    result="docs/results/2026-12-13-second-cell-typer-check.md",
+)
+
+
 def not_measured(output: ModelOutput) -> OutputEvidence:
     return OutputEvidence(output=output, measured=None, data=None, result=None)
 
@@ -71,6 +101,9 @@ OUTPUTS: Mapping[str, tuple[OutputEvidence, ...]] = {
     "pathosam-hovernext": (OUTLINE_EVIDENCE, TYPE_EVIDENCE),
     INSTANSEG_DETECTOR: (INSTANSEG_OUTLINE_EVIDENCE,),
     "hovernet": (not_measured(ModelOutput.CELL_OUTLINES), not_measured(ModelOutput.CELL_TYPES)),
+    GRANDQC: (SCAN_QUALITY_EVIDENCE,),
+    KATHER: (TISSUE_TYPE_EVIDENCE,),
+    COLON_TYPER: (COLON_TYPE_EVIDENCE,),
 }
 
 

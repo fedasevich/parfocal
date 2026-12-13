@@ -30,6 +30,31 @@ const types: OutputEvidence = {
   result: "docs/results/2026-11-04-typer-calibration-registry.md",
 };
 
+const tissueResult = "docs/results/2026-12-13-tissue-type-and-scan-quality-models.md";
+
+const scanQuality: OutputEvidence = {
+  output: "scan-quality",
+  measured:
+    "Fold Dice 0.882, out of focus 0.819, edge or air bubble 0.576. Dark spots are hidden, pen marks not measured",
+  data: "GrandQC external test set, 22,469 tiles from four organs",
+  result: tissueResult,
+};
+
+const tissueTypes: OutputEvidence = {
+  output: "tissue-types",
+  measured: "88.2% of patches typed right over eight tissue classes, colorectal only",
+  data: "CRC-VAL-HE-7K, 50 patients outside its training set",
+  result: tissueResult,
+};
+
+const colonTypes: OutputEvidence = {
+  output: "cell-types",
+  measured:
+    "94.6% of colon nuclei typed right against 80.4% for the PanNuke typer, 71% outside the colon",
+  data: "GlaS images in Lizard split 1, 30,249 nuclei",
+  result: "docs/results/2026-12-13-second-cell-typer-check.md",
+};
+
 const notMeasured = (output: OutputEvidence["output"]): OutputEvidence => ({
   output,
   measured: null,
@@ -42,6 +67,9 @@ const outputs: Record<string, OutputEvidence[]> = {
   "pathosam-hovernext": [outlines, types],
   instanseg: [instansegOutlines],
   hovernet: [notMeasured("cell-outlines"), notMeasured("cell-types")],
+  "grandqc-artefacts": [scanQuality],
+  "kather-resnet18": [tissueTypes],
+  "hovernext-lizard": [colonTypes],
 };
 
 export const fakeOutputsOf = (name: string): OutputEvidence[] => outputs[name] ?? [];

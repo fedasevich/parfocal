@@ -3210,6 +3210,14 @@ export const getListProjectModelsResponseMock = (): ProjectModel[] =>
         ]),
       }),
     ),
+    licence: faker.helpers.arrayElement([
+      faker.string.alpha({ length: { min: 10, max: 20 } }),
+      null,
+    ]),
+    tissue: faker.helpers.arrayElement([
+      faker.string.alpha({ length: { min: 10, max: 20 } }),
+      null,
+    ]),
   }));
 
 export const getEstimateModelRunResponseMock = (): SlideEstimate[] =>

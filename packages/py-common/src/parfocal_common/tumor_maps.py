@@ -37,11 +37,14 @@ class TumorMapInput:
     slide_id: uuid.UUID
     result_set_id: uuid.UUID
     folder: str | None = None
+    model: str = MODEL
 
     def described(self) -> dict[str, str]:
         described = {"slide_id": str(self.slide_id), "result_set_id": str(self.result_set_id)}
         if self.folder is not None:
             described["folder"] = self.folder
+        if self.model != MODEL:
+            described["model"] = self.model
         return described
 
 
@@ -50,6 +53,7 @@ def input_of(values: Mapping[str, Any]) -> TumorMapInput:
         uuid.UUID(values["slide_id"]),
         uuid.UUID(values["result_set_id"]),
         slide_folder_in(values.get("folder")),
+        str(values.get("model") or MODEL),
     )
 
 

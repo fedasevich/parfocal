@@ -38,8 +38,10 @@ from parfocal_common.model_runs import (
 )
 from parfocal_common.object_store import ObjectStore
 from parfocal_common.outline_types import SINGLE_VIEW, TYPER_CLASSES, TYPER_TEMPERATURES
+from parfocal_common.region_maps import COLON_TYPER
 from parfocal_common.result_store import ObjectResultStore, ResultStore
 from parfocal_common.settings import StorageSettings, load_settings
+from parfocal_ml.colon_typer import fetched_colon_typer
 from parfocal_ml.instanseg_detector import WEIGHTS_FILES as INSTANSEG_FILES
 from parfocal_ml.instanseg_detector import CellSegmenter, InstanSegDetector, OnnxInstanSeg
 from parfocal_ml.lab_model_worker import STORAGE_TIMEOUT_SECONDS, ScaledReader, passed
@@ -187,6 +189,14 @@ class MeteredProgress:
         self.reported_until = now
 
 
+def chosen_typer(
+    settings: RunSettings, typer: TyperModel | None, colon_typer: TyperModel | None
+) -> TyperModel | None:
+    if settings.typer is None:
+        return None
+    return colon_typer if settings.typer == COLON_TYPER else typer
+
+
 def cell_detector(
     settings: RunSettings,
     reader: ScaledReader,
@@ -208,6 +218,7 @@ def nuclei_running(
     gpu: str | None = None,
     typer: TyperModel | None = None,
     instanseg: CellSegmenter | None = None,
+    colon_typer: TyperModel | None = None,
 ) -> StepFunction:
     async def run(step: StepRun) -> Mapping[str, Any]:
         slide_id = uuid.UUID(str(step.input["slide_id"]))
@@ -234,7 +245,7 @@ def nuclei_running(
         plan = plan_tiles(whole, bounds, core, halo, tissue if area is None else tissue & area)
         if area is not None and not plan.tiles:
             raise StepFailedError(NO_AREA)
-        typing = typer if settings.typer is not None else None
+        typing = chosen_typer(settings, typer, colon_typer)
         reader = ScaledReader(image.reader, image.mpp)
         found = cell_detector(settings, reader, tissue, model, instanseg)
         inside = inside_of(scope, area, TISSUE_CELL)
@@ -264,9 +275,10 @@ def nuclei_run_workflow(
     gpu: str | None = None,
     typer: TyperModel | None = None,
     instanseg: CellSegmenter | None = None,
+    colon_typer: TyperModel | None = None,
 ) -> Workflow:
     stages: dict[str, StepFunction] = dict.fromkeys(STAGES, passed)
-    stages[MODEL_STAGE] = nuclei_running(slide_of, model, store, gpu, typer, instanseg)
+    stages[MODEL_STAGE] = nuclei_running(slide_of, model, store, gpu, typer, instanseg, colon_typer)
     stages.update(result_set_stages(store))
     return workflow(stages)
 
@@ -309,6 +321,14 @@ async def loaded_typer(storage: ObjectStore, folder: Path) -> TyperModel | None:
         return None
 
 
+async def loaded_colon_typer(storage: ObjectStore, folder: Path) -> TyperModel | None:
+    try:
+        return await fetched_colon_typer(storage, folder)
+    except Exception as error:
+        logger.warning("Colon runs stay untyped, because the colon typer did not load: %s", error)
+        return None
+
+
 async def loaded_instanseg(storage: ObjectStore, folder: Path) -> OnnxInstanSeg | None:
     target = folder / INSTANSEG_FAMILY
     target.mkdir(parents=True, exist_ok=True)
@@ -333,13 +353,16 @@ async def drained_from_environment(call: Mapping[str, object], gpu: str | None) 
                 model = await asyncio.to_thread(OnnxPathoSam, weights)
                 refuse_cpu_on_a_gpu(tuple(model.encoder.get_providers()), gpu)
                 typer = await loaded_typer(storage, Path(folder))
+                colon_typer = await loaded_colon_typer(storage, Path(folder))
                 instanseg = await loaded_instanseg(storage, Path(folder))
                 if instanseg is not None:
                     refuse_cpu_on_a_gpu(instanseg.providers(), gpu)
                 slides = StoredSlides(storage, Path(folder))
                 try:
                     results = ObjectResultStore(storage)
-                    plan = nuclei_run_workflow(slides.open, model, results, gpu, typer, instanseg)
+                    plan = nuclei_run_workflow(
+                        slides.open, model, results, gpu, typer, instanseg, colon_typer
+                    )
                     return await drain_nuclei_runs(engine, plan, worker_name(), drain_of(call))
                 finally:
                     slides.close()

@@ -109,7 +109,7 @@ test("What to make gives one short line per model and the cell model list fits i
   await expect(dialog.getByTestId("suits-cell-outlines")).toHaveText(
     "Best quality, outlines and types every nucleus",
   );
-  await expect(dialog.locator('[data-testid^="suits-"]')).toHaveCount(2);
+  await expect(dialog.locator('[data-testid^="suits-"]')).toHaveCount(4);
   const list = page.getByRole("listbox", { name: "Models" });
   const options = list.getByRole("option");
   await expect(options).toHaveCount(4);
@@ -357,4 +357,45 @@ test("the upload's end runs a model on the slides without results", async ({ pag
   await expect(runModel(page)).toBeHidden();
   await expect(tray(page)).toContainText("Starting");
   expect(errors).toEqual([]);
+});
+
+test("tissue types and scan quality appear under their outputs with their licences and start map runs", async ({
+  page,
+}) => {
+  const sent = watchStarts(page);
+  await page.goto(`/projects/${p07}/run-model?scene=pick`);
+  const dialog = runModel(page);
+  await expect(dialog.getByTestId("suits-tissue-types")).toHaveText(
+    "Colorectal slides only, right about 88 percent of the time",
+  );
+  await expect(dialog.getByTestId("licence-tissue-types")).toHaveText(
+    "Licence of Kather colorectal tissue types: CC BY 4.0, credit the authors",
+  );
+  await expect(dialog.getByTestId("suits-scan-quality")).toHaveText(
+    "Finds folds and blur well, bubbles less so, dark spots are hidden",
+  );
+  await expect(dialog.getByTestId("licence-scan-quality")).toHaveText(
+    "Licence of GrandQC: CC BY-NC-SA 4.0, non-commercial use only",
+  );
+  await dialog.getByRole("checkbox", { name: "Cell outlines" }).click();
+  await expect(dialog.getByTestId("colon-typer")).toBeHidden();
+  await dialog.getByRole("checkbox", { name: "Cell types" }).click();
+  await dialog.getByRole("checkbox", { name: "The slides are colon tissue" }).click();
+  await expect(dialog.getByTestId("colon-typer")).toContainText("HoVer-NeXt colon typer");
+  await expect(dialog.getByTestId("licence-cell-types")).toHaveText(
+    "Licence of HoVer-NeXt colon typer: CC BY-NC-SA 4.0, non-commercial use only",
+  );
+  await dialog.getByRole("checkbox", { name: "Tissue types" }).click();
+  await dialog.getByRole("checkbox", { name: "Scan quality" }).click();
+  await dialog.getByTestId("area-slide").click();
+  await dialog.getByRole("button", { name: /Run on 2 slides/ }).click();
+  await expect(dialog).toBeHidden();
+  expect(sent.map((body) => body.parameters)).toEqual([
+    {
+      detector: { name: "pathosam-hovernext", version: "v1.2" },
+      typer: { name: "hovernext-lizard", version: "v1.0" },
+    },
+    { detector: { name: "kather-resnet18", version: "v1.0" } },
+    { detector: { name: "grandqc-artefacts", version: "v1.0" } },
+  ]);
 });

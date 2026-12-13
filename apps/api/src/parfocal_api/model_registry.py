@@ -28,6 +28,15 @@ from parfocal_api.problems import BadRequestError, ConflictError, NotFoundError
 from parfocal_api.tables import TenantKind, registered_models
 from parfocal_common.model_runs import INSTANSEG_DETECTOR, INSTANSEG_VERSION
 from parfocal_common.promotion_gate import gate_model, passed
+from parfocal_common.region_maps import (
+    COLON_TYPER,
+    COLON_TYPER_VERSION,
+    GRANDQC,
+    GRANDQC_VERSION,
+    KATHER,
+    KATHER_VERSION,
+    REGION_MAPS,
+)
 
 LICENCE_ENFORCED = False
 PATHOSAM_MPP = 0.25
@@ -36,6 +45,9 @@ ADR_0202 = "docs/adr/0202-v1-model-line-up-per-tier.md"
 TYPER_CALIBRATION = "docs/results/2026-11-04-typer-calibration-registry.md"
 INSTANSEG_REPORT = "docs/results/2026-11-28-instanseg-server-detector.md"
 INSTANSEG_MPP = 0.5
+ADR_0451 = "docs/adr/0451-tissue-type-and-scan-quality-models-in-run-a-model.md"
+TISSUE_REPORT = "docs/results/2026-12-13-tissue-type-and-scan-quality-models.md"
+COLON_REPORT = "docs/results/2026-12-13-second-cell-typer-check.md"
 
 type LicenceText = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=400)
@@ -159,6 +171,16 @@ IMAGENET = DatasetLicence(
     "ImageNet start weights", "For non-commercial use", LicenceClass.RESTRICTED
 )
 CONSEP = DatasetLicence("CoNSeP", "TODO", LicenceClass.UNCONFIRMED)
+GRANDQC_DATA = (
+    DatasetLicence(
+        "TCGA, University Hospital Cologne and PAI-WSIT slides",
+        "Per the GrandQC paper, the weights are CC BY-NC-SA 4.0 on Zenodo 14041538",
+        LicenceClass.RESTRICTED,
+    ),
+)
+NCT_CRC_HE_100K = DatasetLicence(
+    "NCT-CRC-HE-100K", "CC BY 4.0, Zenodo 1214456", LicenceClass.PERMITTED
+)
 
 INSTANSEG_README = "the InstanSeg brightfield_nuclei README"
 INSTANSEG_DATA = (
@@ -278,6 +300,75 @@ MODELS: tuple[RegisteredModel, ...] = (
         allowed_tenant_kinds=EVERY_KIND,
         input_mpp=None,
         status=ModelStatus.RETIRED,
+    ),
+    RegisteredModel(
+        name=GRANDQC,
+        family=GRANDQC,
+        version=GRANDQC_VERSION,
+        title="GrandQC",
+        tasks=(ModelTask.SCAN_QUALITY,),
+        makes=(ModelMakes.REGIONS, ModelMakes.HEATMAP),
+        host=ModelHost.PARFOCAL,
+        licence=Licence(
+            weights=(
+                "GrandQC_MPP15.pth CC BY-NC-SA 4.0, Zenodo 14041538, "
+                "for academic research and non-commercial use only"
+            ),
+            weights_class=LicenceClass.RESTRICTED,
+            code="GrandQC CC BY-NC-SA 4.0 and no code copied, the network is rebuilt",
+            data=GRANDQC_DATA,
+            source=ADR_0451,
+            read_on=date(2026, 12, 13),
+        ),
+        allowed_tenant_kinds=EVERY_KIND,
+        input_mpp=REGION_MAPS[GRANDQC].mpp,
+        status=ModelStatus.CANDIDATE,
+        evaluation_report=TISSUE_REPORT,
+    ),
+    RegisteredModel(
+        name=KATHER,
+        family=KATHER,
+        version=KATHER_VERSION,
+        title="Kather colorectal tissue types",
+        tasks=(ModelTask.TISSUE_TYPES,),
+        makes=(ModelMakes.REGIONS, ModelMakes.HEATMAP),
+        host=ModelHost.PARFOCAL,
+        licence=Licence(
+            weights=(
+                "TIAToolbox resnet18-kather100k CC BY 4.0, "
+                "Hugging Face TIACentre/TIAToolbox_pretrained_weights"
+            ),
+            weights_class=LicenceClass.PERMITTED,
+            code="TIAToolbox BSD-3-Clause and no code copied",
+            data=(NCT_CRC_HE_100K,),
+            source=ADR_0451,
+            read_on=date(2026, 12, 13),
+        ),
+        allowed_tenant_kinds=EVERY_KIND,
+        input_mpp=REGION_MAPS[KATHER].mpp,
+        status=ModelStatus.CANDIDATE,
+        evaluation_report=TISSUE_REPORT,
+    ),
+    RegisteredModel(
+        name=COLON_TYPER,
+        family=COLON_TYPER,
+        version=COLON_TYPER_VERSION,
+        title="HoVer-NeXt colon typer",
+        tasks=(ModelTask.TYPER,),
+        makes=(ModelMakes.CELLS,),
+        host=ModelHost.PARFOCAL,
+        licence=Licence(
+            weights="HoVer-NeXt lizard_convnextv2_tiny CC BY-NC-SA 4.0, Zenodo 10635618",
+            weights_class=LicenceClass.RESTRICTED,
+            code="HoVer-NeXt GPL-3.0 and no code copied",
+            data=(LIZARD,),
+            source=COLON_REPORT,
+            read_on=date(2026, 12, 13),
+        ),
+        allowed_tenant_kinds=EVERY_KIND,
+        input_mpp=0.5,
+        status=ModelStatus.CANDIDATE,
+        evaluation_report=COLON_REPORT,
     ),
 )
 

@@ -9,6 +9,15 @@ from pydantic import StringConstraints
 
 from parfocal_common.model_runs import INSTANSEG_DETECTOR, INSTANSEG_VERSION
 from parfocal_common.outline_types import SINGLE_VIEW, TYPER_TEMPERATURES
+from parfocal_common.region_maps import (
+    COLON_TISSUE,
+    COLON_TYPER,
+    COLON_TYPER_VERSION,
+    GRANDQC,
+    GRANDQC_VERSION,
+    KATHER,
+    KATHER_VERSION,
+)
 
 
 class ModelMakes(StrEnum):
@@ -28,6 +37,8 @@ class ModelTask(StrEnum):
     TYPER = "typer"
     INTERACTIVE_ENCODER = "interactive-encoder"
     DECODER = "decoder"
+    TISSUE_TYPES = "tissue-types"
+    SCAN_QUALITY = "scan-quality"
 
 
 class ModelStatus(StrEnum):
@@ -66,6 +77,8 @@ class CatalogueModel:
     makes: tuple[ModelMakes, ...]
     nominal_minutes: int
     projected_seconds_per_mm2: float | None = None
+    licence: str | None = None
+    tissue: str | None = None
 
 
 L4_RUN_SECONDS = 94.9
@@ -79,6 +92,7 @@ def cost_of(seconds: float) -> float | None:
 
 NUCLEI_SECONDS_PER_MM2 = 9198 / 61.27
 PATHOSAM_NOMINAL_MINUTES = 17
+NON_COMMERCIAL = "CC BY-NC-SA 4.0, non-commercial use only"
 
 
 CATALOGUE: tuple[CatalogueModel, ...] = (
@@ -114,6 +128,34 @@ CATALOGUE: tuple[CatalogueModel, ...] = (
         "Every cell with a type, no regions",
         (ModelMakes.CELLS,),
         9,
+    ),
+    CatalogueModel(
+        GRANDQC,
+        GRANDQC_VERSION,
+        "GrandQC",
+        "Folds, blur, bubbles and pen marks",
+        (ModelMakes.REGIONS, ModelMakes.HEATMAP),
+        4,
+        licence=NON_COMMERCIAL,
+    ),
+    CatalogueModel(
+        KATHER,
+        KATHER_VERSION,
+        "Kather colorectal tissue types",
+        "Tumor, stroma, mucosa and six more colorectal tissue types",
+        (ModelMakes.REGIONS, ModelMakes.HEATMAP),
+        4,
+        licence="CC BY 4.0, credit the authors",
+    ),
+    CatalogueModel(
+        COLON_TYPER,
+        COLON_TYPER_VERSION,
+        "HoVer-NeXt colon typer",
+        "Types colon nuclei, trained on Lizard",
+        (ModelMakes.CELLS,),
+        PATHOSAM_NOMINAL_MINUTES,
+        licence=NON_COMMERCIAL,
+        tissue=COLON_TISSUE,
     ),
 )
 BY_NAME: Mapping[str, CatalogueModel] = {model.name: model for model in CATALOGUE}

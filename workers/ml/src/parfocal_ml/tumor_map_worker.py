@@ -20,6 +20,8 @@ from parfocal_common.object_store import ObjectStore
 from parfocal_common.result_store import ObjectResultStore, ResultStore
 from parfocal_common.settings import StorageSettings, load_settings
 from parfocal_common.tumor_maps import MODEL, MODEL_VERSION
+from parfocal_ml.region_maps import ClassScorer
+from parfocal_ml.region_scorers import fetched_region_scorers
 from parfocal_ml.sam_contract import onnx_dir
 from parfocal_ml.stored_slides import StoredSlides
 from parfocal_ml.tumor_map import Rgb, Scorer
@@ -92,8 +94,9 @@ async def drain_tumor_maps(
     worker: str,
     drain: Drain,
     gpu: str | None = None,
+    region_scorers: Mapping[str, ClassScorer] | None = None,
 ) -> int:
-    plan = tumor_map_workflow(slides.open, scorer, store, gpu=gpu)
+    plan = tumor_map_workflow(slides.open, scorer, store, gpu=gpu, region_scorers=region_scorers)
     try:
         return await work(
             engine, [plan], worker, drain.idle_exit_seconds, drain.poll_seconds, drain.tenant_id
@@ -112,12 +115,13 @@ async def drained_from_storage(
     scorer: Scorer,
     call: Mapping[str, object],
     gpu: str | None = None,
+    region_scorers: Mapping[str, ClassScorer] | None = None,
 ) -> int:
     with tempfile.TemporaryDirectory() as folder:
         slides = StoredSlides(storage, Path(folder))
         store = ObjectResultStore(storage)
         return await drain_tumor_maps(
-            engine, slides, scorer, store, worker_name(), drain_of(call), gpu
+            engine, slides, scorer, store, worker_name(), drain_of(call), gpu, region_scorers
         )
 
 
@@ -137,7 +141,8 @@ async def drained_from_environment(call: Mapping[str, object], gpu: str | None) 
             storage = ObjectStore(location, http)
             with tempfile.TemporaryDirectory() as folder:
                 scorer = await fetched_scorer(storage, Path(folder), gpu)
-                return await drained_from_storage(engine, storage, scorer, call, gpu)
+                regions = await fetched_region_scorers(storage, Path(folder), gpu)
+                return await drained_from_storage(engine, storage, scorer, call, gpu, regions)
     finally:
         await engine.dispose()
 

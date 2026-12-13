@@ -183,6 +183,8 @@ export const toProjectModels = (): ProjectModel[] =>
       latency_ms: isWorkerOffline(model.name) ? null : model.latencyMs,
       serving: servingOf(model.name),
       outputs: fakeOutputsOf(model.name),
+      licence: model.licence ?? null,
+      tissue: model.tissue ?? null,
     }),
   );
 

@@ -74079,7 +74079,9 @@
         "enum": [
           "tumor-regions",
           "cell-outlines",
-          "cell-types"
+          "cell-types",
+          "tissue-types",
+          "scan-quality"
         ],
         "title": "ModelOutput"
       },
@@ -74410,7 +74412,9 @@
           "detector",
           "typer",
           "interactive-encoder",
-          "decoder"
+          "decoder",
+          "tissue-types",
+          "scan-quality"
         ],
         "title": "ModelTask"
       },
@@ -78373,6 +78377,28 @@
             },
             "type": "array",
             "title": "Outputs"
+          },
+          "licence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Licence"
+          },
+          "tissue": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tissue"
           }
         },
         "type": "object",
@@ -78754,7 +78780,7 @@
               "$ref": "#/components/schemas/ModelTask"
             },
             "type": "object",
-            "maxProperties": 5,
+            "maxProperties": 7,
             "title": "Measured"
           },
           "reference": {
@@ -78767,7 +78793,7 @@
                   "$ref": "#/components/schemas/ModelTask"
                 },
                 "type": "object",
-                "maxProperties": 5
+                "maxProperties": 7
               },
               {
                 "type": "null"
@@ -79890,7 +79916,7 @@
               "$ref": "#/components/schemas/ModelTask"
             },
             "type": "array",
-            "maxItems": 5,
+            "maxItems": 7,
             "minItems": 1,
             "title": "Tasks"
           },

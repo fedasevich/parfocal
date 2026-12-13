@@ -94,7 +94,16 @@ test("the defaults pick tumor_052 and tumor_060 with PathoSAM", async () => {
   );
   assert.deepEqual(
     models.map((model) => `${model.host} ${model.minutes_per_slide}`),
-    ["parfocal 4", "parfocal 17", "parfocal 17", "parfocal 9", "lab 6"],
+    [
+      "parfocal 4",
+      "parfocal 17",
+      "parfocal 17",
+      "parfocal 9",
+      "lab 6",
+      "parfocal 4",
+      "parfocal 4",
+      "parfocal 17",
+    ],
   );
 });
 
@@ -187,6 +196,9 @@ test("a hidden Parfocal model leaves Run a model and the admin list, and showing
     "instanseg",
     "hovernet",
     "lab-hovernet-fork",
+    "grandqc-artefacts",
+    "kather-resnet18",
+    "hovernext-lizard",
   ]);
   const hidden = await hideModel("camelyon-tumor");
   assert.deepEqual(hidden.data, {
@@ -200,6 +212,9 @@ test("a hidden Parfocal model leaves Run a model and the admin list, and showing
     "instanseg",
     "hovernet",
     "lab-hovernet-fork",
+    "grandqc-artefacts",
+    "kather-resnet18",
+    "hovernext-lizard",
   ]);
   const defaults = await defaultsFor(p07);
   assert.notEqual(defaults.model_id, scenarioJobs.modelByKey("cam").id);
@@ -209,6 +224,6 @@ test("a hidden Parfocal model leaves Run a model and the admin list, and showing
   assert.equal(admin?.shown, false);
   assert.equal(admin?.status, "hidden");
   await showModel("camelyon-tumor");
-  assert.equal((await names()).length, 5);
+  assert.equal((await names()).length, 8);
   await assert.rejects(hideModel("not-a-model"), /bad-request/);
 });

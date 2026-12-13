@@ -98,7 +98,7 @@ class Backbone(nn.Module):
 
 
 class HoverNext(nn.Module):
-    def __init__(self) -> None:
+    def __init__(self, class_channels: int = CLASS_CHANNELS) -> None:
         super().__init__()
         self.encoder = Backbone()
         width = DECODER_WIDTHS[-1] // 2
@@ -106,7 +106,7 @@ class HoverNext(nn.Module):
         self.heads = nn.ModuleList(
             [
                 nn.Sequential(nn.Conv2d(width, INSTANCE_CHANNELS, 1)),
-                nn.Sequential(nn.Conv2d(width, CLASS_CHANNELS, 1)),
+                nn.Sequential(nn.Conv2d(width, class_channels, 1)),
             ]
         )
 
@@ -128,8 +128,8 @@ class PixelTyper(nn.Module):
         return logits[:, :, :height, :width].softmax(1)
 
 
-def loaded_typer(checkpoint: Path) -> PixelTyper:
-    network = HoverNext()
+def loaded_typer(checkpoint: Path, class_channels: int = CLASS_CHANNELS) -> PixelTyper:
+    network = HoverNext(class_channels)
     stored = torch.load(checkpoint, map_location="cpu", weights_only=True)
     state = {
         key.removeprefix("module."): value for key, value in stored["model_state_dict"].items()

@@ -11,7 +11,7 @@ import { taskSlides } from "./scenario-task.ts";
 const uuid = (group: number, index: number) =>
   `00000000-0000-4000-8${String(group).padStart(3, "0")}-${String(index).padStart(12, "0")}`;
 
-export type ModelKey = "cam" | "sam" | "ins" | "hov" | "lab";
+export type ModelKey = "cam" | "sam" | "ins" | "hov" | "lab" | "gqc" | "kat" | "liz";
 
 export type ScenarioModel = {
   key: ModelKey;
@@ -27,7 +27,11 @@ export type ScenarioModel = {
   runsAhead: number;
   queueMinutes: number;
   latencyMs: number | null;
+  licence?: string;
+  tissue?: string;
 };
+
+const nonCommercial = "CC BY-NC-SA 4.0, non-commercial use only";
 
 const parfocalGpu = "Parfocal GPU";
 export const labServer = "ml.cuailab.cz";
@@ -107,6 +111,55 @@ export const models: ScenarioModel[] = [
     runsAhead: 0,
     queueMinutes: 0,
     latencyMs: 210,
+  },
+  {
+    key: "gqc",
+    id: uuid(80, 6),
+    name: "grandqc-artefacts",
+    version: "v1.0",
+    title: "GrandQC",
+    description: "Folds, blur, bubbles and pen marks",
+    makes: ["regions", "heatmap"],
+    minutesPerSlide: 4,
+    host: "parfocal",
+    server: parfocalGpu,
+    runsAhead: 0,
+    queueMinutes: 0,
+    latencyMs: null,
+    licence: nonCommercial,
+  },
+  {
+    key: "kat",
+    id: uuid(80, 7),
+    name: "kather-resnet18",
+    version: "v1.0",
+    title: "Kather colorectal tissue types",
+    description: "Tumor, stroma, mucosa and six more colorectal tissue types",
+    makes: ["regions", "heatmap"],
+    minutesPerSlide: 4,
+    host: "parfocal",
+    server: parfocalGpu,
+    runsAhead: 0,
+    queueMinutes: 0,
+    latencyMs: null,
+    licence: "CC BY 4.0, credit the authors",
+  },
+  {
+    key: "liz",
+    id: uuid(80, 8),
+    name: "hovernext-lizard",
+    version: "v1.0",
+    title: "HoVer-NeXt colon typer",
+    description: "Types colon nuclei, trained on Lizard",
+    makes: ["cells"],
+    minutesPerSlide: 17,
+    host: "parfocal",
+    server: parfocalGpu,
+    runsAhead: 0,
+    queueMinutes: 0,
+    latencyMs: null,
+    licence: nonCommercial,
+    tissue: "colon",
   },
 ];
 

@@ -29,12 +29,15 @@ import {
   areaBlockers,
   type CellArea,
   cellModels,
+  colonTypers,
   outputBlockers,
   type PlannedRun,
   plannedRuns,
+  qualityModels,
   startingFor,
   startingPicks,
   takesTumorAreas,
+  tissueModels,
   tumorModels,
 } from "./run-outputs.ts";
 import { RunOutputsZone } from "./run-outputs-zone.tsx";
@@ -205,11 +208,21 @@ function RunModelForm({
   const [picks, setPicks] = useState(() => startingPicks(initial));
   const [tumorId, setTumorId] = useState(() => startingFor(tumorModels(models), initial));
   const [cellId, setCellId] = useState(() => startingFor(cellModels(models), initial));
+  const [tissueId, setTissueId] = useState(() => startingFor(tissueModels(models), initial));
+  const [qualityId, setQualityId] = useState(() => startingFor(qualityModels(models), initial));
+  const [colon, setColon] = useState(false);
   const [chosenArea, setArea] = useState<CellArea>("tumor-areas");
   const queryClient = useQueryClient();
   const start = useStartModelRuns();
   const tumor = tumorModels(models).find((item) => item.id === tumorId);
   const cells = cellModels(models).find((item) => item.id === cellId);
+  const maps = {
+    tissue: tissueModels(models).find((item) => item.id === tissueId),
+    quality: qualityModels(models).find((item) => item.id === qualityId),
+    colonTyper: colon ? colonTypers(models)[0] : undefined,
+  };
+  const tissueEstimate = useRunEstimate(projectId, maps.tissue, slides, picked, picks.tissue);
+  const qualityEstimate = useRunEstimate(projectId, maps.quality, slides, picked, picks.quality);
   const primary = picks.outlines ? cells : picks.tumor ? tumor : undefined;
   const items = slideItems(slides, setNames, primary);
   const again = picked.some((id) => items.find((item) => item.id === id)?.end);
@@ -227,11 +240,18 @@ function RunModelForm({
   const wholeEstimate = useRunEstimate(projectId, cells, slides, picked, picks.outlines).estimate;
   const cellEstimate = area === "tumor-areas" ? tumorAreas.estimate : wholeEstimate;
   const blockers = [
-    ...outputBlockers(picked.length, picks, tumor, cells),
+    ...outputBlockers(picked.length, picks, tumor, cells, maps),
     ...areaBlockers(area, picks, tumorAreas.gaps),
   ];
-  const planned = plannedRuns(picked, picks, tumor, cells, area);
-  const estimateOf = (run: PlannedRun) => (run.model === tumor ? tumorEstimate : cellEstimate);
+  const planned = plannedRuns(picked, picks, tumor, cells, area, maps);
+  const estimateOf = (run: PlannedRun) =>
+    run.model === tumor
+      ? tumorEstimate
+      : run.model === cells
+        ? cellEstimate
+        : run.model === maps.tissue
+          ? tissueEstimate.estimate
+          : qualityEstimate.estimate;
   const run = async () => {
     if (blockers.length > 0 || planned.length === 0) return;
     for (const item of planned) {
@@ -297,6 +317,12 @@ function RunModelForm({
           onTumorId={setTumorId}
           cellId={cellId}
           onCellId={setCellId}
+          tissueId={tissueId}
+          onTissueId={setTissueId}
+          qualityId={qualityId}
+          onQualityId={setQualityId}
+          colon={colon}
+          onColon={setColon}
           menuOpen={menuOpen}
         />
       </SmallModalZone>

@@ -10433,6 +10433,12 @@ msgstr ""
 msgid "Level of detail"
 msgstr ""
 
+#. placeholder {0}: model.title
+#. placeholder {1}: model.licence
+#: src/screens/jobs/run-outputs-zone.tsx
+msgid "Licence of {0}: {1}"
+msgstr ""
+
 #: ../../packages/ui/src/components/account-menu.tsx
 #: src/screens/onboarding/setup-screen.tsx
 #: src/screens/settings/settings-screen.tsx
@@ -16183,6 +16189,10 @@ msgstr ""
 msgid "Scaled by {0}, {share}"
 msgstr ""
 
+#: src/screens/jobs/run-outputs-zone.tsx
+msgid "Scan quality"
+msgstr ""
+
 #: ../../packages/ui/src/components/auth.tsx
 msgid "Scan this with the phone or tablet that has your passkey for parfocal.eu."
 msgstr ""
@@ -19529,6 +19539,10 @@ msgstr ""
 msgid "The slide, its objects and the decision panel do not fit on a phone screen."
 msgstr ""
 
+#: src/screens/jobs/run-outputs-zone.tsx
+msgid "The slides are colon tissue"
+msgstr ""
+
 #: src/screens/project/slide-project-move-dialog.tsx
 msgid "The slides leave their folders and land outside any folder in the project you pick."
 msgstr ""
@@ -20313,6 +20327,10 @@ msgstr ""
 msgid "Tissue scanned"
 msgstr ""
 
+#: src/screens/jobs/run-outputs-zone.tsx
+msgid "Tissue types"
+msgstr ""
+
 #: ../../packages/ui/src/components/report-editor.tsx
 #: ../../packages/ui/src/components/report-templates.tsx
 #: src/screens/admin/join-requests.tsx
@@ -20751,6 +20769,11 @@ msgstr ""
 
 #: src/study/prepare-participant.tsx
 msgid "Type or accept the code the participant page shows. Preparing seeds a fresh project for that code, with you as its seat, and replaces an earlier one. If you are new to the study workspace, you join it as an admin, so you can remove the project from there."
+msgstr ""
+
+#. placeholder {0}: typer.title
+#: src/screens/jobs/run-outputs-zone.tsx
+msgid "Typed by {0}, which is more accurate on colon and worse elsewhere"
 msgstr ""
 
 #. placeholder {0}: cell.title

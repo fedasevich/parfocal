@@ -11,10 +11,12 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 from parfocal_common.gpu_usage import report_gpu_seconds
 from parfocal_common.jobs import JobStoppedError, StepFailedError, StepRun, Workflow
 from parfocal_common.model_runs import PIN_CLASS, SEAL_RESULT
+from parfocal_common.region_maps import region_map_of
 from parfocal_common.result_imports import result_set_prefix
 from parfocal_common.result_store import ResultStore
 from parfocal_common.tumor_maps import (
     MAX_TILES,
+    MODEL,
     SCORED,
     STORED,
     TUMOR_CLASS,
@@ -24,6 +26,14 @@ from parfocal_common.tumor_maps import (
     workflow,
 )
 from parfocal_ml.gpu_pool import Family
+from parfocal_ml.region_maps import (
+    ClassScorer,
+    assembled_classes,
+    class_regions,
+    heat_map,
+    score_region_tiles,
+    store_class_regions,
+)
 from parfocal_ml.tumor_map import (
     CELL,
     Mask,
@@ -45,6 +55,7 @@ from parfocal_ml.tumor_regions import TUMOR_CLASS_INDEX, TumorRegion, tumor_regi
 
 POOL_FAMILY = Family.DETECTOR_GOOD
 TOO_LARGE = "tumor-map-too-large"
+NOT_SERVED = "model-not-served"
 ADD_TUMOR_REGION = text(
     "INSERT INTO result_objects "
     "(tenant_id, result_set_id, kind, number, geometry, class_index, score) "
@@ -176,6 +187,13 @@ async def store_tumor_regions(
     return stored
 
 
+def region_scorer(job_model: str, scorers: Mapping[str, ClassScorer]) -> ClassScorer:
+    scorer = scorers.get(job_model)
+    if scorer is None:
+        raise StepFailedError(NOT_SERVED)
+    return scorer
+
+
 def tumor_map_workflow(
     open_slide: SlideOpener,
     scorer: Scorer,
@@ -183,13 +201,23 @@ def tumor_map_workflow(
     *,
     gpu: str | None = None,
     max_tiles: int = MAX_TILES,
+    region_scorers: Mapping[str, ClassScorer] | None = None,
 ) -> Workflow:
+    regions_by_model = region_scorers or {}
+
     async def scored(step: StepRun) -> Mapping[str, Any]:
         job = claimed_input(step)
         slide = await open_slide(step.tenant_id, job.slide_id, job.folder)
         prefix = tiles_prefix(step.tenant_id, job.slide_id, step.job_id)
+        progress = StepProgress(step)
         started = time.perf_counter()
-        ran = await score_tiles(slide, scorer, store, prefix, StepProgress(step), max_tiles)
+        if job.model == MODEL:
+            ran = await score_tiles(slide, scorer, store, prefix, progress, max_tiles)
+        else:
+            chosen = region_scorer(job.model, regions_by_model)
+            ran = await score_region_tiles(
+                slide.reader, slide.tissue(), slide.mpp, chosen, store, prefix, progress, max_tiles
+            )
         await report_gpu_seconds(step, time.perf_counter() - started, gpu)
         return {"ran": ran}
 
@@ -197,14 +225,32 @@ def tumor_map_workflow(
         job = claimed_input(step)
         slide = await open_slide(step.tenant_id, job.slide_id, job.folder)
         tiles = tiles_prefix(step.tenant_id, job.slide_id, step.job_id)
-        tumor_map = await assembled(slide, store, tiles)
         prefix = result_set_prefix(step.tenant_id, job.slide_id, job.result_set_id)
-        keys = await store_tumor_map(store, tumor_map, prefix, slide.mpp, slide.level_count)
-        regions = tumor_regions(tumor_map.probability, tumor_map.cell, slide.width, slide.height)
-        async with step.transaction() as connection:
-            placed = await store_tumor_regions(
-                connection, step.tenant_id, job.result_set_id, regions
+        model = region_map_of(job.model)
+        if model is None:
+            tumor_map = await assembled(slide, store, tiles)
+            regions = tumor_regions(
+                tumor_map.probability, tumor_map.cell, slide.width, slide.height
             )
+
+            async def place(connection: AsyncConnection) -> int:
+                return await store_tumor_regions(
+                    connection, step.tenant_id, job.result_set_id, regions
+                )
+        else:
+            tissue = slide.tissue()
+            values = await assembled_classes(tissue, model, store, tiles)
+            tumor_map = heat_map(values, tissue, model)
+            by_class = class_regions(values, tissue, model, slide.width, slide.height)
+
+            async def place(connection: AsyncConnection) -> int:
+                return await store_class_regions(
+                    connection, step.tenant_id, job.result_set_id, model, by_class
+                )
+
+        keys = await store_tumor_map(store, tumor_map, prefix, slide.mpp, slide.level_count)
+        async with step.transaction() as connection:
+            placed = await place(connection)
             await connection.execute(SEAL_RESULT, {"job_id": step.job_id})
         return {"objects": len(keys), "tiles": tumor_map.tiles, "regions": placed}
 
