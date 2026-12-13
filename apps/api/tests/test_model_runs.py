@@ -761,6 +761,9 @@ def test_the_estimate_is_nominal_until_runs_are_measured(
         "pathosam-hovernext": False,
         "instanseg": False,
         "hovernet": False,
+        "grandqc-artefacts": False,
+        "kather-resnet18": False,
+        "hovernext-lizard": False,
     }
     assert empty["hovernet"]["minutes_per_slide"] == 9
     assert (empty["hovernet"]["runs_ahead"], empty["hovernet"]["queue_minutes"]) == (0, 0)
@@ -843,6 +846,9 @@ def test_only_a_model_with_a_worker_reads_as_served(api: ApiAs, lab: Lab) -> Non
         "pathosam-hovernext": "ready",
         "instanseg": "ready",
         "hovernet": "not-served",
+        "grandqc-artefacts": "ready",
+        "kather-resnet18": "ready",
+        "hovernext-lizard": "ready",
     }
 
 
@@ -982,6 +988,9 @@ def test_each_model_says_what_it_makes_and_what_was_measured_on_which_data(
         "pathosam-hovernext": [("cell-outlines", True), ("cell-types", True)],
         "instanseg": [("cell-outlines", True)],
         "hovernet": [("cell-outlines", False), ("cell-types", False)],
+        "grandqc-artefacts": [("scan-quality", True)],
+        "kather-resnet18": [("tissue-types", True)],
+        "hovernext-lizard": [("cell-types", True)],
     }
     run = one_run(api, lab, parameters={"detector": {"name": "instanseg"}, "typer": None})
     assert run["parameters"]["detector"] == {"name": "instanseg", "version": "v0.1.1"}

@@ -104,7 +104,7 @@ from parfocal_common.model_runs import (
 )
 from parfocal_common.object_ids import Letter, ObjectIdError, parse
 from parfocal_common.outline_types import TYPER_CLASSES
-from parfocal_common.region_maps import REGION_MAPS, region_map_of
+from parfocal_common.region_maps import COLON_TYPER, REGION_MAPS, region_map_of
 from parfocal_common.tumor_maps import KIND as TUMOR_MAP
 from parfocal_common.tumor_maps import MODEL as TUMOR_MODEL
 from parfocal_common.tumor_maps import MODEL_VERSION as TUMOR_VERSION
@@ -118,7 +118,7 @@ MAX_PIXELS = 10_000_000
 MAX_LISTED = 200
 SELECTABLE = frozenset({Letter.REGION, Letter.CELL, Letter.ROI, Letter.ZONE})
 MAP_MODELS = frozenset({TUMOR_MODEL, *REGION_MAPS})
-SERVED_DETECTORS = NUCLEI_DETECTORS | MAP_MODELS
+SERVED_DETECTORS = NUCLEI_DETECTORS | MAP_MODELS | {COLON_TYPER}
 
 type PixelOffset = Annotated[StrictInt, Field(ge=0, le=MAX_PIXELS)]
 type PixelLength = Annotated[StrictInt, Field(ge=1, le=MAX_PIXELS)]
