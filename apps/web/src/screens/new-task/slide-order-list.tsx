@@ -61,6 +61,7 @@ export function SlideOrderList({
           <li
             key={id}
             data-testid={rowTestId}
+            data-slide-id={id}
             draggable={ids.length > 1}
             onDragStart={(event) => {
               event.dataTransfer.effectAllowed = "move";
