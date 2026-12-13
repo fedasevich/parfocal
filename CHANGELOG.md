@@ -2,6 +2,22 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.120.1 (2026-12-13)
+
+### Fixes
+
+- PROTO-269: Draw summary dots when a view's chunks exceed the vertex budget
+- TEST-063: Register the three new models and read the colon typer as served
+
+### Docs
+
+- TEST-010: Ask to reissue the load token after the reseed
+- PILOT-041: Tick after the deployed check
+- PROTO-269: Tick PROTO-215 and add the whole slide cell view task
+- PROTO-269: Log and tick after merge
+- FOUND-002: Consolidate the docs
+- TEST-063: Log and tick after merge
+
 ## v0.120.0 (2026-12-13)
 
 ### Features
