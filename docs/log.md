@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-13
 
+- PROTO-217 Lead added PROTO-268 (Run a model offers GrandQC and the Kather tissue head) to carry out the ADR 0451 recommendation.
 - PROTO-217 (research check on tissue type and scan quality models): scored on the Mac GrandQC (CC BY-NC-SA 4.0, fold Dice 0.882, out of focus 0.819 on its external test set of 22,469 tiles), the TIAToolbox Kather ResNet18 head (CC BY 4.0, 0.882 on CRC-VAL-HE-7K) and the BCSS breast head (CC0, tumour Dice 0.565 on TIGER RUMC and JB against 0.825 on TCGA, does not transfer). The ADR recommends adding the first two to Run a model. L4 time per slide and pen marking are TODO.
 - TEST-063 fourth repair after PILOT-040: flow header crumb row 16 px with tighter padding brings content start to the 108 px compact budget and the skeleton matches the page exactly. guided-check, engine-viewer and press-timing (297 and 286 ms against 250 on a loaded runner) pass alone locally, a load flake. The two FlowPage Storybook goldens are regenerated on CI by the lead.
 - PILOT-041 (the researcher sets the order of a task's slides): PUT review-tasks slide-order (reorderTaskSlides) writes position, audited as task.slides-reordered and allowed after work starts, a shared slide-order-list with a drag handle that arrow keys also move and a live region, in the wizard and Edit task, control A as the owner chose on 2026-12-13, with API, isolation and Playwright tests on the sent order and the reviewer's Open slides link.
