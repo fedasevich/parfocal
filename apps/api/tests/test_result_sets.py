@@ -156,7 +156,7 @@ def test_a_finished_set_cannot_be_edited(api: ApiAs, database: str) -> None:
         f"DELETE FROM result_objects WHERE {of_set}": denied,
         f"UPDATE result_chunks SET cell_count = 1 WHERE {of_set}": denied,
         f"DELETE FROM result_sets WHERE id = '{set_id}'": denied,
-        f"UPDATE result_sets SET name = 'Edited' WHERE id = '{set_id}'": "only deleting",
+        f"UPDATE result_sets SET model_version = 'v9' WHERE id = '{set_id}'": "only deleting",
         f"UPDATE result_sets SET status = 'importing' WHERE id = '{set_id}'": "only deleting",
         f"UPDATE result_set_classes SET source_name = 'x' WHERE {of_set}": "keeps",
         (
@@ -169,8 +169,10 @@ def test_a_finished_set_cannot_be_edited(api: ApiAs, database: str) -> None:
             query_in(database, lb.tenant_id, statement)
     remapped = f"UPDATE result_set_classes SET class_id = NULL WHERE result_set_id = '{set_id}'"
     query_in(database, lb.tenant_id, remapped)
+    renamed = f"UPDATE result_sets SET name = 'Edited', note = 'Kept' WHERE id = '{set_id}'"
+    query_in(database, lb.tenant_id, renamed)
     response = api(lb.people["owner"]).patch(f"/api/result-sets/{set_id}", json={"name": "x"})
-    assert response.status_code == 405
+    assert (response.status_code, response.json()["name"]) == (200, "x")
 
 
 def query_in(database: str, tenant_id: uuid.UUID, statement: str) -> None:

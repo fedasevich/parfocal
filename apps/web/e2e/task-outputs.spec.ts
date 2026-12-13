@@ -4,7 +4,13 @@ import { expect, type Page, test } from "./a11y.ts";
 const p07 = "00000000-0000-4000-8003-000000000007";
 const rt09 = "00000000-0000-4000-8007-000000000009";
 
-const dataFileNames = ["annotations.geojson", "annotations.json", "decisions.csv", "objects.csv"];
+const dataFileNames = [
+  "annotations.geojson",
+  "annotations.json",
+  "decisions.csv",
+  "first-reads.csv",
+  "objects.csv",
+];
 
 const savedAs = async (page: Page, click: () => Promise<void>) => {
   const download = page.waitForEvent("download");
@@ -52,10 +58,10 @@ test("a signed off task row menu offers the report and the data files beside Eva
   await page.getByRole("menuitem", { name: "Data files" }).click();
   expect(
     await zippedNames(page, () =>
-      page.getByRole("menuitem", { name: "Download all 4 files" }).click(),
+      page.getByRole("menuitem", { name: "Download all 5 files" }).click(),
     ),
   ).toEqual(dataFileNames);
-  await expect(page.getByText("4 files saved to Downloads")).toBeVisible();
+  await expect(page.getByText("5 files saved to Downloads")).toBeVisible();
 });
 
 test("a task that is still in review has no dataset, report or data files in its row menu", async ({
@@ -89,7 +95,7 @@ test("Evaluation keeps the report apart from the data files and downloads each",
   }
   expect(
     await zippedNames(page, () =>
-      side.getByRole("button", { name: "Download all 4 files" }).click(),
+      side.getByRole("button", { name: "Download all 5 files" }).click(),
     ),
   ).toEqual(dataFileNames);
 });
