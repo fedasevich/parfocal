@@ -2,6 +2,172 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.120.0 (2026-12-13)
+
+### Features
+
+- PILOT-078: Refuse decision writes after submit, key model runs, version opinion saves
+- PILOT-078: Fake API refuses decision writes on a submitted slide until reopened
+- PILOT-079: Count every AI object in the evaluation and read class answers
+- PILOT-077: Signed-off task keeps its scope and a late edit rebuilds the final layer
+- PILOT-081: Shared layer groups hide unseen items and refuse a stale write
+- PILOT-082: Correct a signed-off annotate slide, page the guided order, count one set
+- PILOT-051: Duplicate a review task with its slides, reviewers and pairs
+- PILOT-057: Check agreement statistics against a reference library
+- PILOT-052: Delete a painted map softly with an audit row and closed threads
+- PILOT-058: Give a frozen dataset a slide level training and validation split
+- PILOT-055: Open and export earlier signed evaluation versions, pin share links to one
+- PILOT-056: Export first reads and compare unaided and aided answers in the report
+- PILOT-050: Hold the protocol on a project and rename or note result sets
+- PILOT-053: Score a new result set against a signed final layer beside the original
+- PILOT-017: Start add scans on the project page and end at the folder upload
+- PILOT-040: Put flow page breadcrumbs on a small row above the title
+- PILOT-040: Never repeat the page title as the last crumb
+- PROTO-217: Score GrandQC and TIAToolbox tissue type heads on held-out data
+- PILOT-041: Let the researcher set the order of a task's slides
+- PILOT-041: Assert the sent and the reviewer's slide order in the spec
+- PROTO-215: Measure one full nucleus run on test_001 on an L4
+- PROTO-215: Seed test_001 with its stored whole slide nucleus run
+- PROTO-268: Offer GrandQC scan quality, Kather tissue types and a colon typer in Run a model
+- TILES-002: Measure warm tile p95 on the deployed gateway and test token-less cache misses
+- SEC-002: Scan OpenTofu roots with trivy in CI and record the TLS rescan
+
+### Fixes
+
+- PILOT-080: Export annotate classes in use, count points and ROIs, write scale
+- PILOT-083: Run deactivations, due reminders and pending emails from the hourly worker
+- PILOT-074: Show a blinded reviewer only their own row and count until they submit
+- PILOT-074: Expect only the reviewer's own row in the blinded states test
+- PILOT-076: A withdrawn task refuses submit, sign-off, freeze and links, and can be restored
+- PILOT-073: Keep adjudication to project members, list its tasks, send an object once
+- PILOT-084: Hide deactivated people from search, keep the task on resend, time from recordings
+- TEST-063: Repair the db, docs, scan, i18n and browser failures of main CI
+- PILOT-072: Release a leaver's open slides, list them to reassign and notify the successor
+- PILOT-078: Showcase seed edits before it submits and reopens explicitly
+- TEST-063: Repair the remaining main CI failures after the leaver and study changes
+- PILOT-078: Matrix expects 409 for decision writes on the seeded submitted slide
+- PILOT-051: Key slide to reviewer pairs by slide id so a swap never shifts them
+- PILOT-052: Register the painted map delete in the registries
+- PILOT-052: Give the permission matrix an unsigned slide for the map delete
+- PILOT-078: Reopen a submitted slide before the tests write decisions and edits
+- PILOT-078: Let a sent-back object take a decision on a submitted slide
+- PILOT-054: Pass typecheck and lint on the agy work, add the result file
+- PILOT-055: Cover the evaluation version routes in the tenant isolation map
+- TEST-063: Sign off annotate tasks, stamp docx zips and catch tests up with the pilot routes
+- TEST-063: Fit the two-row flow header in the compact budget and match its skeleton
+- TEST-063: Approve the FlowPage baselines after the two-row header
+- TEST-063: Give reorderTaskSlides a full valid order in the matrix and accept the owner
+- TEST-063: Approve the loading state baselines after the two-row header
+- TEST-063: Give the reorder matrix its own task so removeTaskSlide cannot change it
+
+### Refactoring
+
+- PILOT-074: Move the task slide listing out of review_tasks.py
+
+### Docs
+
+- PILOT-010: Add researcher gap tasks from the CRUD map
+- PILOT-059: Add the AI runs page task with honest cost
+- PILOT-059: Ask for a design review and a sidebar entry
+- PILOT-010: Add tasks from the Carbon review of roles, flows and data
+- PILOT-010: Renumber the Carbon review tasks after an ID clash
+- PILOT-010: Log the owner's use of the 5-hour limit
+- PILOT-080: Log and tick after merge
+- PILOT-074: Log and tick after merge
+- PILOT-083: Log and tick after merge
+- PILOT-073: Log and tick after merge
+- PILOT-084: Log and tick after merge
+- PILOT-076: Log and tick after merge
+- TEST-063: Add the main CI repair task
+- TEST-063: Log and tick after merge
+- PILOT-072: Log and tick after merge
+- FOUND-002: Apply the agent config prompt audit and drop Fable
+- PILOT-078: Log and tick after merge
+- PILOT-079: Log and tick after merge
+- PILOT-077: Log and tick after merge
+- TEST-063: Log and tick after merge
+- PILOT-082: Log and tick after merge
+- PILOT-081: Log and tick after merge
+- PILOT-051: Log and tick after merge
+- PILOT-052: Log and tick after merge
+- PILOT-058: Log and tick after merge
+- PILOT-057: Note the lead plan for the next window
+- PILOT-057: Log and tick after merge
+- PILOT-054: Note the partial agy run
+- FOUND-002: Use only Gemini models through agy
+- PILOT-054: Note the second partial agy run
+- PILOT-054: Note the switch to Claude agents
+- PILOT-054: Log and tick after merge
+- PILOT-055: Log and tick after merge
+- PILOT-056: Log and tick after merge
+- PILOT-050: Log and tick after merge
+- PILOT-053: Log and tick after merge
+- TEST-063: Note the open main CI failures
+- TEST-063: Log the owner's request for a full parallel run
+- PILOT-040: Record the heading and slide order choices
+- PILOT-017: Log and tick after merge
+- PILOT-040: Log and tick after merge
+- TEST-063: Log and tick after merge
+- SKEL-002: Log and tick after merge
+- PILOT-041: Log and tick after merge
+- TEST-063: Log and tick after merge
+- PROTO-217: Number the ADR from the merge
+- PROTO-217: Log and tick after merge
+- PROTO-218: Score HoVer-NeXt Lizard weights and CellViT++ on held-out nuclei
+- PROTO-268: Add the task to offer the two recommended models
+- TEST-063: Log the baseline publish
+- PROTO-215: Log and tick after merge
+- TEST-063: Log and tick after merge
+- PROTO-218: Log and tick after merge
+- PROTO-268: Add the colon cell typer from PROTO-218
+- SEC-002: Log the HSTS apply and ask about the bare domain
+- SEC-002: Log and tick after merge
+- TILES-002: Log and tick after merge
+- TEST-010: Note the load token answers 401
+- PROTO-268: Log and tick after merge
+
+### Tests
+
+- OPS-041: Delete each test session's tenant objects from the test bucket
+- TEST-063: Add the numbered-scale story baselines
+- PILOT-058: Refresh the dataset manifest byte fixtures for the split field
+- SKEL-002: Sign in a seeded reviewer through the IdP on the deployed app
+
+### Other
+
+- PILOT-074: Claim PILOT-074 for the parallel run
+- PILOT-080: Claim PILOT-080 for the parallel run
+- PILOT-080: Regenerate the web locale catalogue
+- PILOT-073: Claim PILOT-073 PILOT-083 for the parallel run
+- PILOT-074: Merge main
+- PILOT-074: Merge main
+- PILOT-083: Merge main
+- PILOT-076: Claim PILOT-076 for the parallel run
+- PILOT-073: Merge main
+- PILOT-084: Claim PILOT-084 for the parallel run
+- PILOT-076: Merge main
+- TEST-063: Claim TEST-063 for the parallel run
+- PILOT-072: Claim PILOT-072 for the parallel run
+- PILOT-078: Merge main
+- TEST-063: Merge main
+- PILOT-081: Merge main
+- PILOT-057: Merge main
+- PILOT-054: Save the partial paper-ready report from agy, stopped at the Gemini quota
+- PILOT-054: Merge main
+- PILOT-054: Save the second partial agy run with intervals, Word and HTML exporters
+- PILOT-054: Take the agy work
+- PILOT-054: Format the report pages and fake handlers
+- PILOT-017: Claim PILOT-017 for the parallel run
+- PILOT-040: Claim PILOT-040 for the parallel run
+- PILOT-041: Claim PILOT-041 for the parallel run
+- SKEL-002: Claim SKEL-002 for the parallel run
+- PROTO-215: Claim PROTO-215 for the parallel run
+- PROTO-217: Claim PROTO-217 for the parallel run
+- PROTO-218: Claim PROTO-218 for the parallel run
+- SEC-002: Claim SEC-002 for the parallel run
+- PROTO-268: Claim PROTO-268 for the parallel run
+- TILES-002: Claim TILES-002 for the parallel run
+
 ## v0.119.2 (2026-12-08)
 
 ### Fixes
