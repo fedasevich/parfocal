@@ -2,6 +2,10 @@
 
 Newest entries on top. One line per piece of work, naming the backlog ID where there is one and linking the result. This file is append-only.
 
+## 2026-12-13
+
+- TEST-063 Owner asked on 2026-12-13 to do every doable task without stopping and to use all limits, so a parallel run of two agents starts with this CI repair and goes on through PILOT-017, PILOT-040, PILOT-041, SKEL-002, PROTO-215, PROTO-217, PROTO-218, SEC-002 and TILES-002.
+
 ## 2026-12-10
 
 - TEST-063 Owner stopped the session on 2026-12-10 to save battery. Main CI for 805c7e69 failed five db tests: the tenant isolation GET and write suites miss the newest routes, test_check_options sign-off gets not-a-review-task, the earlier version DOCX is not byte identical on CI, and the showcase project phase ran 7980/3 statements against a ceiling of 2550. A repair agent was stopped before it reported. Next: repair these, then PILOT-075 once PILOT-049 leaves review.
