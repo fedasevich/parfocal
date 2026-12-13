@@ -53,6 +53,42 @@ def test_adding_slides_hands_them_to_every_reviewer_and_audits(api: ApiAs, datab
     assert audited(database, task["id"], "task.slides-added") == [{"slides": 1, "reviewers": 3}]
 
 
+def test_reordering_slides_follows_position_and_audits(api: ApiAs, database: str) -> None:
+    s = study(database)
+    task = made(api, s)
+    url = f"/api/review-tasks/{task['id']}"
+    current = [row["slide_id"] for row in task["slides"]]
+    wanted = [current[2], current[0], current[3], current[1]]
+    moved = as_owner(api, s).put(f"{url}/slide-order", json={"slide_ids": wanted})
+    assert moved.status_code == 200, moved.text
+    assert [row["slide_id"] for row in moved.json()["slides"]] == wanted
+    again = as_owner(api, s).get(url)
+    assert [row["slide_id"] for row in again.json()["slides"]] == wanted
+    assert audited(database, task["id"], "task.slides-reordered") == [{"slides": 4}]
+    same = as_owner(api, s).put(f"{url}/slide-order", json={"slide_ids": wanted})
+    assert same.status_code == 200
+    assert len(audited(database, task["id"], "task.slides-reordered")) == 1
+
+
+def test_reordering_needs_every_slide_once_and_works_after_decisions(
+    api: ApiAs, database: str
+) -> None:
+    s = study(database)
+    task = made(api, s)
+    url = f"/api/review-tasks/{task['id']}/slide-order"
+    current = [row["slide_id"] for row in task["slides"]]
+    short = as_owner(api, s).put(url, json={"slide_ids": current[:3]})
+    assert short.status_code == 400
+    doubled = as_owner(api, s).put(url, json={"slide_ids": [current[0]] * 4})
+    assert doubled.status_code == 400
+    foreign = as_owner(api, s).put(url, json={"slide_ids": [*current[:3], str(uuid.uuid4())]})
+    assert foreign.status_code == 400
+    give_decision(database, s, task["id"], uuid.UUID(current[0]), "first")
+    flipped = as_owner(api, s).put(url, json={"slide_ids": list(reversed(current))})
+    assert flipped.status_code == 200, flipped.text
+    assert [row["slide_id"] for row in flipped.json()["slides"]] == list(reversed(current))
+
+
 def test_adding_a_slide_twice_or_without_a_result_set_is_refused(api: ApiAs, database: str) -> None:
     s = study(database)
     task = made(api, s)

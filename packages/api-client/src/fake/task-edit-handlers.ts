@@ -1,5 +1,5 @@
 import { HttpResponse, http, type RequestHandler } from "msw";
-import type { TaskDeletion, TaskSlidesAdd } from "../generated/api.ts";
+import type { TaskDeletion, TaskSlideOrder, TaskSlidesAdd } from "../generated/api.ts";
 import { type PersonKey, people, reviewTasks } from "./scenario.ts";
 import { slideEditsOf } from "./task-slide-edits.ts";
 import { toReviewTaskDetail } from "./work-handlers.ts";
@@ -102,10 +102,34 @@ const removeSlide = http.delete<{ taskId: string; slideId: string }>(
   },
 );
 
+const reorderSlides = http.put<{ taskId: string }, TaskSlideOrder>(
+  "*/api/review-tasks/:taskId/slide-order",
+  async ({ params, request }) => {
+    const task = taskOf(params.taskId);
+    if (task === undefined) return undefined;
+    if (task.status === "signed") return problem(409, "task-signed-off", "This task is signed off");
+    const body = await request.json();
+    const present = toReviewTaskDetail(task).slides.map((slide) => slide.slide_id);
+    if (
+      new Set(body.slide_ids).size !== body.slide_ids.length ||
+      body.slide_ids.length !== present.length ||
+      !body.slide_ids.every((id) => present.includes(id))
+    )
+      return problem(
+        400,
+        "bad-request",
+        "The order must list every slide of the task exactly once",
+      );
+    slideEditsOf(task.id).order = [...body.slide_ids];
+    return HttpResponse.json(toReviewTaskDetail(task));
+  },
+);
+
 export const taskEditHandlers = (): RequestHandler[] => [
   deletion,
   remove,
   removeReviewer,
   addSlides,
   removeSlide,
+  reorderSlides,
 ];

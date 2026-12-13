@@ -33,8 +33,9 @@ import {
   type TaskData,
   type TemplateChoice,
 } from "./model.ts";
-import { FieldNote, fieldId, RadioRows, Warn } from "./parts.tsx";
+import { FieldNote, fieldId, RadioRows, RowText, SlideThumb, Warn } from "./parts.tsx";
 import { isDrawn, templateFor } from "./result-sets.ts";
+import { SlideOrderList } from "./slide-order-list.tsx";
 import { SlidePicker } from "./slide-picker.tsx";
 
 export type StepProps = {
@@ -219,6 +220,30 @@ export function SlidesStep({ draft, data, update, errors, onTemplate, openModal 
         </div>
         <FieldNote error={errors.get("groups")} />
       </Zone>
+      {all.length > 1 ? (
+        <Zone
+          title={t`Order of the slides`}
+          sub={t`Reviewers walk the slides in this order. Drag a handle, or focus it and press the arrow keys.`}
+        >
+          <SlideOrderList
+            ids={all.map((slide) => slide.id)}
+            name={(id) => byId.get(id)?.name ?? id}
+            onReorder={(ids) => update((current) => ({ ...current, slideIds: ids }))}
+            testId="task-slide-order"
+            rowTestId="task-slide-order-row"
+            renderRow={(id) => (
+              <>
+                <span className="flex min-w-0 items-center gap-2.5">
+                  <SlideThumb slideId={id} file={byId.get(id)?.name ?? id} />
+                  <RowText title={byId.get(id)?.name ?? id} />
+                </span>
+                <span />
+                <span />
+              </>
+            )}
+          />
+        </Zone>
+      ) : null}
       {annotate && !draft.check.hasResult ? null : (
         <Zone title={annotate ? t`AI result to start from` : checkLabel}>
           <div className="grid gap-1.5">

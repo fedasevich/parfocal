@@ -1622,8 +1622,8 @@
     },
     {
       "file": "components-modals-and-flow-pages--blocker-list--dark--comfortable.png",
-      "sha256": "0b4b14caf7c9a2776d94fd05cef2ee3a5472aac00eb36f7c8fda0aa19474d3ec",
-      "bytes": 45165
+      "sha256": "27c33ba0987cfdc1cac6c7b61df39bc491afdb9c596d0918af9912326e711bd5",
+      "bytes": 45166
     },
     {
       "file": "components-modals-and-flow-pages--blocker-list--light--comfortable.png",
@@ -1662,83 +1662,83 @@
     },
     {
       "file": "components-modals-and-flow-pages--flow-comfortable--dark--comfortable.png",
-      "sha256": "4d8c177d7abef032fb8d3bb6890fd440debcbbbc1a83a667ebdd193ffa918bca",
-      "bytes": 49462
+      "sha256": "ab07a88203f58010b6f5aff8807529b12b3e0586885ae0748517aa923b0a4a6e",
+      "bytes": 49122
     },
     {
       "file": "components-modals-and-flow-pages--flow-comfortable--light--comfortable.png",
-      "sha256": "0a4ded1d3b15554598b4563c9505f9762761a0af35f2fccd6d38f1d96e023047",
-      "bytes": 49028
+      "sha256": "cf59f07bbeb3a7dcd49d660238122aa0d8e505c83b25a6245e5f374857457143",
+      "bytes": 48688
     },
     {
       "file": "components-modals-and-flow-pages--flow-compact--dark--comfortable.png",
-      "sha256": "a71b6929246e8b405192d5ade570b1d62f777e1335261b3343f12f089798087f",
-      "bytes": 49446
+      "sha256": "22d51a13592724e84bcc77e0c5b71a6401c3635c14fb67d7788346c3573da0ec",
+      "bytes": 49107
     },
     {
       "file": "components-modals-and-flow-pages--flow-compact--light--comfortable.png",
-      "sha256": "81bfa1185216a02bf234d109c76fb8f11a4ed343c3983b4760906139ca351946",
-      "bytes": 49013
+      "sha256": "e1dcd35a2e3e19976036e73016d7801d823ad3dda9dc4d25f21cb12e7aa06fb0",
+      "bytes": 48671
     },
     {
       "file": "components-modals-and-flow-pages--flow-first-step--dark--comfortable.png",
-      "sha256": "8b631b515ed805dc7e3616124fc906f1087aaac65bf07aed5e75bb90ecb9c39b",
-      "bytes": 47190
+      "sha256": "b38670ab5933b605ed53a20a99c0b0577c21f4a39ea0d87571ff99bca30baf1d",
+      "bytes": 46845
     },
     {
       "file": "components-modals-and-flow-pages--flow-first-step--light--comfortable.png",
-      "sha256": "f57218495317244d69fb891975712dd40d5dfaa89826972040abe7b42f557419",
-      "bytes": 46374
+      "sha256": "a8b1e97206299d9386e37fdb91d461087368c18278b1c070e9aa3666ba60b54c",
+      "bytes": 46067
     },
     {
       "file": "components-modals-and-flow-pages--flow-last-step--dark--comfortable.png",
-      "sha256": "7a695a2143a3403adf6e788f7230d31c06a1b3688e4fc27dfccc492584c4c2b7",
-      "bytes": 64201
+      "sha256": "844618c44d6f6dc9b1cc0386acb7f5b531927c06bafb5048cf85434120ad6f48",
+      "bytes": 63805
     },
     {
       "file": "components-modals-and-flow-pages--flow-last-step--light--comfortable.png",
-      "sha256": "87c84f14d427012001d9122c0494cbf7aa8cb5e9104e7a8073814d9514e33d3b",
-      "bytes": 64310
+      "sha256": "3fa7a024b5bf80faca1680f53c9af8c5a9d5cd197f31c6ac8db4bca542fb9e98",
+      "bytes": 63940
     },
     {
       "file": "components-modals-and-flow-pages--flow-long-step--dark--comfortable.png",
-      "sha256": "28eab842a24ca929575b1d9e6291b62dbdb7905d7f6dd11d4e884be24846f666",
-      "bytes": 91000
+      "sha256": "30616db0c75de65a7d5a35da33ff182605fceaa73daf31ac609efabd5d1af385",
+      "bytes": 90594
     },
     {
       "file": "components-modals-and-flow-pages--flow-long-step--light--comfortable.png",
-      "sha256": "9ff526175530bebbd8dd8a5ce3a8323b8490e96266fddbc8c443c777340b5b28",
-      "bytes": 91335
+      "sha256": "5317b1f06dd58e41ac7f8a2e3c32860268ac98ff9ba22a00323b9744681168cc",
+      "bytes": 91055
     },
     {
       "file": "components-modals-and-flow-pages--flow-middle-step--dark--comfortable.png",
-      "sha256": "4d8c177d7abef032fb8d3bb6890fd440debcbbbc1a83a667ebdd193ffa918bca",
-      "bytes": 49462
+      "sha256": "ab07a88203f58010b6f5aff8807529b12b3e0586885ae0748517aa923b0a4a6e",
+      "bytes": 49122
     },
     {
       "file": "components-modals-and-flow-pages--flow-middle-step--light--comfortable.png",
-      "sha256": "0a4ded1d3b15554598b4563c9505f9762761a0af35f2fccd6d38f1d96e023047",
-      "bytes": 49028
+      "sha256": "cf59f07bbeb3a7dcd49d660238122aa0d8e505c83b25a6245e5f374857457143",
+      "bytes": 48688
     },
     {
       "file": "components-modals-and-flow-pages--flow-middle-step-revisited--dark--comfortable.png",
-      "sha256": "aa61adff0ab7dc80c500894cfd076be9f4d1f185f76f7ab3ecd7dda02971d03e",
-      "bytes": 49076
+      "sha256": "c0212ef3a291e5e233667a5957547f6213efccc0508103675792c2107eb247b1",
+      "bytes": 48727
     },
     {
       "file": "components-modals-and-flow-pages--flow-middle-step-revisited--light--comfortable.png",
-      "sha256": "212850d550b9ed975659b0b7e3f90a9a3335512a26f9e719c0ed00ae759ab11b",
-      "bytes": 48815
+      "sha256": "4bb462c6526ff945b2c97068dcf72b72fbab8b0fc8c9ef509b30efb36bb841ac",
+      "bytes": 48478
     },
     {
       "file": "components-modals-and-flow-pages--flow-next-blocked--dark--comfortable.png",
-      "sha256": "828e5f8f7bf24cbf83b228e6850bad1a152c8a9d6e3c3a3f63aee058395ff25a",
-      "bytes": 49623
+      "sha256": "9c8881aca670d72a6b6d3de3ef6a920be200709fb47b3683aee6f34bcb882639",
+      "bytes": 49276
     },
     {
       "file": "components-modals-and-flow-pages--flow-next-blocked--light--comfortable.png",
-      "sha256": "efdd25c9b8caf70ba4f0432b9e2fc8769023660983635177ebc72e17c4e6b793",
-      "bytes": 49048
+      "sha256": "db0982a0b7aba9433bc3a8a4b9bf5b2b14941cae9b44d0f0b357cb58c282e576",
+      "bytes": 48711
     },
     {
       "file": "components-modals-and-flow-pages--long-content--dark--comfortable.png",
@@ -1772,13 +1772,13 @@
     },
     {
       "file": "components-modals-and-flow-pages--reassign-560--dark--comfortable.png",
-      "sha256": "4559844805129cde1597ae9f3eaf3d8265dca02af8b7bf0b727bd00833cdd096",
-      "bytes": 37390
+      "sha256": "1b76d2ab9b7b9611880d9848513ee2aface75077ed7363376377491682a1139e",
+      "bytes": 37417
     },
     {
       "file": "components-modals-and-flow-pages--reassign-560--light--comfortable.png",
-      "sha256": "1281979e5ce785be22a300f028d28db3e85f99eab37db810e96c87949358f42c",
-      "bytes": 39183
+      "sha256": "12be67fb6e4516566b95363b20cf9ab9f37d142d64748a777a7448e3c00c003d",
+      "bytes": 39202
     },
     {
       "file": "components-modals-and-flow-pages--stepper-locked-after-start--dark--comfortable.png",
@@ -1802,13 +1802,13 @@
     },
     {
       "file": "components-modals-and-flow-pages--token-field-first--dark--comfortable.png",
-      "sha256": "8c618a4306b339a2c08df19eef326d645f37990390a2f66791e32585944b1698",
+      "sha256": "f753bb1429a9819e8559d7798e2a2fd7e516ff0b5b2317627d12de0e6840eceb",
       "bytes": 25069
     },
     {
       "file": "components-modals-and-flow-pages--token-field-first--light--comfortable.png",
-      "sha256": "4ddb630f38c68f3db3ec48a17271155a2857fbd7f2e9522de4f4d598fb856546",
-      "bytes": 27115
+      "sha256": "2c0088fb9e20d2c26df1f5dacb87744bd122a60549be2e38c34f40d3f7f9db8a",
+      "bytes": 27116
     },
     {
       "file": "components-modals-and-flow-pages--type-to-enable-480--dark--comfortable.png",
@@ -5042,23 +5042,23 @@
     },
     {
       "file": "kit-pages--flow-page-header--dark--comfortable.png",
-      "sha256": "b6f1aedb8da1bcc50a79f74bd07d9f8411cfae42ab018d11d7fa5a5a04fd6b79",
-      "bytes": 96011
+      "sha256": "677edd3b1c08a60fb0ccdfc47f858632a1e70d46dd8ff0c85160be12ddc56037",
+      "bytes": 95643
     },
     {
       "file": "kit-pages--flow-page-header--dark--compact.png",
-      "sha256": "c2813eb94e4eda963891a9b192e4a896a43bcd9860c3f7a50dab4a6cba729006",
-      "bytes": 96008
+      "sha256": "afaac96b5aab60253b2f04d940dae62a51d7115ca637813d00da2e8e7ecf2a69",
+      "bytes": 95644
     },
     {
       "file": "kit-pages--flow-page-header--light--comfortable.png",
-      "sha256": "22c55e0556cba8d2314d0b6766426be19cbcdfe6140a162331312662790ce399",
-      "bytes": 95654
+      "sha256": "4a8e1e6daa877d6c0840f6e5a2bf67b319614901c23b472acda5706cabb33ed9",
+      "bytes": 95162
     },
     {
       "file": "kit-pages--flow-page-header--light--compact.png",
-      "sha256": "56646505a50b81a75aac20f670c67dbf0a1caa28141622fdeff746d25898ca31",
-      "bytes": 95654
+      "sha256": "cb8ccfeda98ecd6cce3cd7a21ab56436dd377ef313efbc11319d3ee7129def99",
+      "bytes": 95160
     },
     {
       "file": "kit-pages--how-a-review-works--dark--comfortable.png",
@@ -5072,23 +5072,23 @@
     },
     {
       "file": "kit-pages--small-modals-and-flow-pages--dark--comfortable.png",
-      "sha256": "92e126ba00f9c486a4c4546be09b613da8cf43ee0e4963587b964a9f62cfbbe6",
-      "bytes": 119282
+      "sha256": "efd4a95e8eea17703dc5660d2c04e69fb99d596b86c88d238ce61bff0dc6e9bb",
+      "bytes": 119021
     },
     {
       "file": "kit-pages--small-modals-and-flow-pages--dark--compact.png",
-      "sha256": "96299511f66460eb4cf05ded9b15e31f74e6c0472100c1e6040a60b390b8f3b6",
-      "bytes": 119273
+      "sha256": "27bb8e300654be9b30793e9d1d3741b384d9fc1e9b46120875db386ffa5df0c9",
+      "bytes": 119013
     },
     {
       "file": "kit-pages--small-modals-and-flow-pages--light--comfortable.png",
-      "sha256": "7b6284b33ef763bff468871e78904c97d33eb1ccbeb7825b9fb629c33263d169",
-      "bytes": 120070
+      "sha256": "8f32ce2a23cc763e81d5e99f83aa40c9144e44e311daa56a378c437d061e82a9",
+      "bytes": 119809
     },
     {
       "file": "kit-pages--small-modals-and-flow-pages--light--compact.png",
-      "sha256": "371520a173316dc1ce12cbf93fbd85ea21b8728757e85ec650ac2948cc4327ad",
-      "bytes": 120062
+      "sha256": "20bbca5502b12ef4a61b20b5ffdd0b2f64ea627c634674cec94ac61b5cc6b76b",
+      "bytes": 119796
     },
     {
       "file": "kit-pages--study-templates--dark--comfortable.png",

@@ -216,6 +216,7 @@ class AuditAction(StrEnum):
     TASK_REVIEWER_REMOVED = "task.reviewer-removed"
     TASK_SLIDES_ADDED = "task.slides-added"
     TASK_SLIDE_REMOVED = "task.slide-removed"
+    TASK_SLIDES_REORDERED = "task.slides-reordered"
     DISPLAY_PRESET_SAVED = "display-preset.saved"
     DISPLAY_PRESET_CHANGED = "display-preset.changed"
     DISPLAY_PRESET_DELETED = "display-preset.deleted"

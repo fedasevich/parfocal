@@ -272,12 +272,13 @@ function useScrollState() {
 
 const flowPageClass = "grid min-h-0 grid-rows-[auto_minmax(0,1fr)_auto] bg-surf-page text-fg";
 const flowTitleClass = "text-page-title leading-[1.25]";
+const flowCrumbRowClass = "h-4 min-h-4 flex-nowrap gap-y-0 leading-4";
 const flowSubtitleClass = "text-body-sm leading-[1.45] text-fg-dim";
 const flowBodyClass = "min-h-0 overflow-auto";
 
 function FlowHeader({ children, ...props }: React.ComponentProps<"header">) {
   return (
-    <header className="border-b border-line py-2.5" {...props}>
+    <header className="border-b border-line py-1.5" {...props}>
       <div className="mx-auto w-full max-w-208 px-9">{children}</div>
     </header>
   );
@@ -352,28 +353,27 @@ function FlowPage({
   return (
     <div data-slot="flow-page" className={cn(flowPageClass, className)} {...props}>
       <FlowHeader>
-        <div data-slot="flow-heading" className="grid gap-0.5">
+        <div data-slot="flow-heading" className="grid">
           {crumbs.length > 1 || crumbStart ? (
             <Breadcrumbs
               items={crumbs.slice(0, -1)}
               renderLink={renderLink}
               start={crumbStart}
+              className={flowCrumbRowClass}
               linkLast
             />
           ) : null}
           <h2 className={cn("m-0 min-w-0 font-semibold", flowTitleClass)}>{title}</h2>
         </div>
         {subtitle || status ? (
-          <div
-            className={cn("mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1", flowSubtitleClass)}
-          >
+          <div className={cn("flex flex-wrap items-center gap-x-3 gap-y-1", flowSubtitleClass)}>
             {subtitle ? <p className="m-0">{subtitle}</p> : null}
             {status}
           </div>
         ) : null}
         {status ? null : (
           <Stepper
-            className="mt-2"
+            className="mt-1.5"
             steps={steps}
             current={current}
             {...(reached === undefined ? {} : { reached })}
@@ -420,15 +420,17 @@ function FlowPageSkeleton({
     >
       <span className="sr-only">{label}</span>
       <FlowHeader aria-hidden="true">
-        <div data-slot="flow-heading" className="grid gap-0.5">
-          <SkeletonLine width="10rem" className="text-body-sm" />
+        <div data-slot="flow-heading" className="grid">
+          <div className={cn("flex items-center text-body-sm", flowCrumbRowClass)}>
+            <SkeletonLine width="10rem" className="leading-4" />
+          </div>
           <SkeletonLine width="12rem" className={flowTitleClass} />
         </div>
-        <div className={cn("mt-0.5 flex items-center", flowSubtitleClass)}>
+        <div className={cn("flex items-center", flowSubtitleClass)}>
           <SkeletonLine width="22rem" />
         </div>
         {steps > 0 ? (
-          <div data-slot="flow-stepper" className="mt-2 flex h-6 items-center gap-2.5">
+          <div data-slot="flow-stepper" className="mt-1.5 flex h-6 items-center gap-2.5">
             {Array.from({ length: steps }, (_, step) => (
               <span key={step} className="inline-flex items-center gap-2.5 text-body-sm">
                 {step > 0 ? <em aria-hidden="true" className="h-px w-7 bg-line-strong" /> : null}
