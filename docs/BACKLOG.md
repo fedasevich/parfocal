@@ -7976,7 +7976,7 @@ The approved prototype moves from the two HTML artifacts into `apps/web` and `pa
   From Fable's 2026-11-28 model line-up for the owner's request that every best model be available in Run a model and chosen by output. InstanSeg scored PQ 0.439 on CryoNuSeg on the Mac (docs/results/2026-11-16-newer-nucleus-models-on-the-mac.md) and is much faster than PathoSAM, so it is the change model choice for Cell outlines when speed matters. Its rdf.yaml says Apache-2.0, but ADR 0202 (the v1 model line-up) marks its weights TODO, so re-read the licence first.
   Done when a worker test matches the Mac scores, one 11 tile L4 run records its seconds, and Run a model offers it under Cell outlines.
   Depends on PROTO-212. Size: M.
-- [ ] PROTO-217 · Research check on tissue type and scan quality models
+- [x] PROTO-217 · Research check on tissue type and scan quality models
   From Fable's 2026-11-28 model line-up for the owner's request that every best model be available in Run a model and chosen by output. The repo has no model for tissue type regions (stroma, necrosis and so on) or for a scan quality map. Read the licences of candidates with published heads, such as GrandQC and the TIAToolbox BCSS breast model, and score them on the Mac on held out data, with no cloud run.
   Done when a result file and an ADR record the scores and licences and a recommendation. Needs the owner's answer in decisions.md on non-commercial weights.
   Depends on nothing. Size: M.
