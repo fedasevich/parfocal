@@ -11,6 +11,7 @@ import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -607,32 +608,34 @@ export function AiRunsScreen({
               }
             />
             <DropdownMenuContent align="end" className="w-72">
-              <DropdownMenuLabel>
-                <Trans>Show columns</Trans>
-              </DropdownMenuLabel>
-              <DropdownMenuCheckboxItem
-                checked={shownColumns.sourceAndGpu}
-                onCheckedChange={(on) => setColumns({ ...shownColumns, sourceAndGpu: on })}
-              >
-                <Trans>Source and GPU</Trans>
-              </DropdownMenuCheckboxItem>
-              <DropdownMenuCheckboxItem
-                checked={shownColumns.compute}
-                onCheckedChange={(on) => setColumns({ ...shownColumns, compute: on })}
-              >
-                <Trans>Compute</Trans>
-              </DropdownMenuCheckboxItem>
-              <DropdownMenuCheckboxItem
-                checked={shownColumns.cost}
-                onCheckedChange={(on) => setColumns({ ...shownColumns, cost: on })}
-              >
-                <span className="grid gap-0.5">
-                  <Trans>Cost</Trans>
-                  <span className="text-caption text-fg-dim">
-                    <Trans>Parfocal GPU cost. Off until you turn it on.</Trans>
+              <DropdownMenuGroup>
+                <DropdownMenuLabel>
+                  <Trans>Show columns</Trans>
+                </DropdownMenuLabel>
+                <DropdownMenuCheckboxItem
+                  checked={shownColumns.sourceAndGpu}
+                  onCheckedChange={(on) => setColumns({ ...shownColumns, sourceAndGpu: on })}
+                >
+                  <Trans>Source and GPU</Trans>
+                </DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem
+                  checked={shownColumns.compute}
+                  onCheckedChange={(on) => setColumns({ ...shownColumns, compute: on })}
+                >
+                  <Trans>Compute</Trans>
+                </DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem
+                  checked={shownColumns.cost}
+                  onCheckedChange={(on) => setColumns({ ...shownColumns, cost: on })}
+                >
+                  <span className="grid gap-0.5">
+                    <Trans>Cost</Trans>
+                    <span className="text-caption text-fg-dim">
+                      <Trans>Parfocal GPU cost. Off until you turn it on.</Trans>
+                    </span>
                   </span>
-                </span>
-              </DropdownMenuCheckboxItem>
+                </DropdownMenuCheckboxItem>
+              </DropdownMenuGroup>
               <DropdownMenuSeparator />
               <DropdownMenuCheckboxItem
                 checked={shownColumns.grouped}

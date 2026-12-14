@@ -13,6 +13,14 @@ test("AI runs filter by project and GPU, open a launch in place and in the drawe
     "only from the projects you can see",
   );
 
+  await page.getByRole("button", { name: "View", exact: true }).click();
+  const cost = page.getByRole("menuitemcheckbox", { name: /Cost/ });
+  await expect(cost).toHaveAttribute("aria-checked", "false");
+  await expect(page.getByRole("columnheader", { name: "Cost" })).toHaveCount(0);
+  await cost.click();
+  await expect(page.getByRole("columnheader", { name: "Cost" })).toHaveCount(1);
+  await page.keyboard.press("Escape");
+
   await page.getByRole("button", { name: /^Project/ }).click();
   await page.getByRole("option", { name: "Lymph nodes 2026" }).click();
   await expect(rows).toHaveCount(3);
