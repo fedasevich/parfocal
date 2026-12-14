@@ -4,6 +4,9 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-14
 
+- PILOT-059 Owner approved the design 2026-12-14. Checked against the code: runs are per slide grouped by batch_id, each run lists its allowed actions (cancel, resume of a paused run, retry, move), so the design drops retry on another GPU and compare two runs. Jobs tray gets an All AI runs link, the job window stays for live progress. Build handed to one Opus task agent.
+- PROTO-270 Owner order 2026-12-14: drop the yellow summary dots everywhere, every result set draws the summary density heatmap when its outlines are not drawn, in the stage and in the compare pane.
+- PILOT-059 Owner 2026-12-14: verify the design makes sense for the app, gives value and fits the workflows, then build it.
 - PILOT-059 Owner 2026-12-14: items in the three dots menu need icons, as menus have everywhere in the app. Owner likes the direction.
 - PILOT-085 Owner 2026-12-14 asked to show the PILOT-029 outline shape (the small outline of an object in its layers row) in more places. Added PILOT-085 for the places that name an object with no cell crop, keeping crops where they exist.
 - PROTO-270 Cause on v0.121.0 (CPU profile of drag pans on the deployed test_001): every batch of eight chunks bumped the version and SetCells rebuilt all resident cells, about 161,000, through one ObjectDrawing, which spent about 200 ms per batch in drawObjectOverlays and the deck layer update (two long tasks of 199 and 215 ms in one 2x pan). Fix: a paged set gives each resident chunk its own drawing, built once when it arrives and cleared on eviction (ChunkDrawings in apps/web/src/viewer/chunk-drawings.ts), rebuilt only when edits or class paints change, and below 2 screen px per cell (the deck's density tier) it pages nothing and draws the summary density. Unit test covers the per-chunk rebuild, eviction, edit rebuild and the picked ring.
