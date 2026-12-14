@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-14
 
+- PROTO-270 Deployed check on v0.121.1 (deploy run of tag v0.121.1, agent-walk, test_001): drag pans at whole slide, 2x, 5x, 14x and 38x held a 16.7 ms median frame with no long task, and long pans at 5x, 10x and 19x that loaded new chunks logged no long task either. Before, on v0.121.0, a 2x pan had four long tasks totalling 796 ms. At 9.6x the cells draw over the whole view with no seams at chunk edges. Result in docs/results/2026-12-14-large-cell-set-pan-frames.md. 2 screenshots.
 - PILOT-059 Owner approved the design 2026-12-14. Checked against the code: runs are per slide grouped by batch_id, each run lists its allowed actions (cancel, resume of a paused run, retry, move), so the design drops retry on another GPU and compare two runs. Jobs tray gets an All AI runs link, the job window stays for live progress. Build handed to one Opus task agent.
 - PROTO-270 Owner order 2026-12-14: drop the yellow summary dots everywhere, every result set draws the summary density heatmap when its outlines are not drawn, in the stage and in the compare pane.
 - PILOT-059 Owner 2026-12-14: verify the design makes sense for the app, gives value and fits the workflows, then build it.
