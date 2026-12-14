@@ -377,5 +377,9 @@ export function aiRunsHandlers(): RequestHandler[] {
       }),
     ),
     http.get("*/api/ai-runs", ({ request }) => HttpResponse.json(pageOf(new URL(request.url)))),
+    http.put("*/api/tenant/models/:modelId/estimate", async ({ params, request }) => {
+      const body = (await request.json()) as { usd_per_slide: number | null };
+      return HttpResponse.json({ id: params.modelId, estimate_usd_per_slide: body.usd_per_slide });
+    }),
   ];
 }

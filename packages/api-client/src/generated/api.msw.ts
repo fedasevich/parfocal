@@ -1696,6 +1696,10 @@ export const getListAiModelsResponseMock = (
         "hidden",
       ] as const),
       latency_ms: faker.helpers.arrayElement([faker.number.int(), null]),
+      estimate_usd_per_slide: faker.helpers.arrayElement([
+        faker.number.float({ fractionDigits: 2 }),
+        null,
+      ]),
     }),
   ),
   running: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
@@ -1763,6 +1767,10 @@ export const getConnectLabModelResponseMock = (
       source: faker.string.alpha({ length: { min: 1, max: 400 } }),
       read_on: faker.date.past().toISOString().slice(0, 10),
     },
+    null,
+  ]),
+  estimate_usd_per_slide: faker.helpers.arrayElement([
+    faker.number.float({ fractionDigits: 2 }),
     null,
   ]),
   created_at: faker.date.past().toISOString().slice(0, 19) + "Z",
@@ -3635,6 +3643,64 @@ export const getPromoteRegisteredModelResponseMock = (
   ...overrideResponse,
 });
 
+export const getSetLabModelEstimateResponseMock = (
+  overrideResponse: Partial<Extract<LabModel, object>> = {},
+): LabModel => ({
+  id: faker.string.uuid(),
+  name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  version: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  address: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  host: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  sign_in: faker.helpers.arrayElement(Object.values(LabModelSignIn)),
+  header_name: faker.helpers.arrayElement([
+    faker.string.alpha({ length: { min: 10, max: 20 } }),
+    null,
+  ]),
+  last_four: faker.helpers.arrayElement([
+    faker.string.alpha({ length: { min: 10, max: 20 } }),
+    null,
+  ]),
+  tile_size: faker.number.int(),
+  magnification: faker.number.int(),
+  taxonomy: faker.helpers.arrayElement(Object.values(TaxonomyTemplate)),
+  class_map: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      sent: faker.string.alpha({ length: { min: 1, max: 80 } }),
+      becomes: faker.helpers.arrayElement([
+        faker.string.alpha({ length: { min: 10, max: 20 } }),
+        null,
+      ]),
+    }),
+  ),
+  who_can_run: faker.helpers.arrayElement(Object.values(LabModelRunners)),
+  project_ids: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => faker.string.uuid(),
+  ),
+  licence: faker.helpers.arrayElement([
+    {
+      weights: faker.string.alpha({ length: { min: 1, max: 400 } }),
+      weights_class: faker.helpers.arrayElement(Object.values(LicenceClass)),
+      code: faker.string.alpha({ length: { min: 1, max: 400 } }),
+      data: Array.from({ length: faker.number.int({ min: 1, max: 20 }) }, (_, i) => i + 1).map(
+        () => ({
+          dataset: faker.string.alpha({ length: { min: 1, max: 400 } }),
+          licence: faker.string.alpha({ length: { min: 1, max: 400 } }),
+          licence_class: faker.helpers.arrayElement(Object.values(LicenceClass)),
+        }),
+      ),
+      source: faker.string.alpha({ length: { min: 1, max: 400 } }),
+      read_on: faker.date.past().toISOString().slice(0, 10),
+    },
+    null,
+  ]),
+  estimate_usd_per_slide: faker.helpers.arrayElement([
+    faker.number.float({ fractionDigits: 2 }),
+    null,
+  ]),
+  created_at: faker.date.past().toISOString().slice(0, 19) + "Z",
+  ...overrideResponse,
+});
+
 export const getTestLabModelResponseMock = (
   overrideResponse: Partial<Extract<LabModelTest, object>> = {},
 ): LabModelTest => ({
@@ -3743,6 +3809,10 @@ export const getGetLabModelResponseMock = (
       source: faker.string.alpha({ length: { min: 1, max: 400 } }),
       read_on: faker.date.past().toISOString().slice(0, 10),
     },
+    null,
+  ]),
+  estimate_usd_per_slide: faker.helpers.arrayElement([
+    faker.number.float({ fractionDigits: 2 }),
     null,
   ]),
   created_at: faker.date.past().toISOString().slice(0, 19) + "Z",
@@ -3859,6 +3929,10 @@ export const getAddLabModelProjectResponseMock = (
     },
     null,
   ]),
+  estimate_usd_per_slide: faker.helpers.arrayElement([
+    faker.number.float({ fractionDigits: 2 }),
+    null,
+  ]),
   created_at: faker.date.past().toISOString().slice(0, 19) + "Z",
   ...overrideResponse,
 });
@@ -3911,6 +3985,10 @@ export const getRemoveLabModelProjectResponseMock = (
       source: faker.string.alpha({ length: { min: 1, max: 400 } }),
       read_on: faker.date.past().toISOString().slice(0, 10),
     },
+    null,
+  ]),
+  estimate_usd_per_slide: faker.helpers.arrayElement([
+    faker.number.float({ fractionDigits: 2 }),
     null,
   ]),
   created_at: faker.date.past().toISOString().slice(0, 19) + "Z",
@@ -23048,6 +23126,28 @@ export const getPromoteRegisteredModelMockHandler = (
   );
 };
 
+export const getSetLabModelEstimateMockHandler = (
+  overrideResponse?:
+    | LabModel
+    | ((info: Parameters<Parameters<typeof http.put>[1]>[0]) => Promise<LabModel> | LabModel),
+  options?: RequestHandlerOptions,
+) => {
+  return http.put(
+    "*/api/tenant/models/:modelId/estimate",
+    async (info: Parameters<Parameters<typeof http.put>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getSetLabModelEstimateResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
 export const getTestLabModelMockHandler = (
   overrideResponse?:
     | LabModelTest
@@ -32046,6 +32146,7 @@ export const getParfocalAPIMock = () => [
   getGetRegisteredModelMockHandler(),
   getRegisterModelMockHandler(),
   getPromoteRegisteredModelMockHandler(),
+  getSetLabModelEstimateMockHandler(),
   getTestLabModelMockHandler(),
   getGetLabModelMockHandler(),
   getTestConnectedLabModelMockHandler(),

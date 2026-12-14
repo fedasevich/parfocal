@@ -676,6 +676,7 @@ export interface AiModel {
   shown: boolean;
   status: AiModelStatus;
   latency_ms: number | null;
+  estimate_usd_per_slide?: number | null;
 }
 
 export interface ProjectRef {
@@ -4248,6 +4249,7 @@ export interface LabModel {
   who_can_run: LabModelRunners;
   project_ids: string[];
   licence: LicenceIn | null;
+  estimate_usd_per_slide?: number | null;
   created_at: string;
 }
 
@@ -4332,6 +4334,10 @@ export interface LabModelDraft {
   /** @maxItems 200 */
   project_ids: string[];
   licence?: LicenceIn | null;
+}
+
+export interface LabModelEstimate {
+  usd_per_slide?: number | null;
 }
 
 export type LabModelTestOutcome = (typeof LabModelTestOutcome)[keyof typeof LabModelTestOutcome];
@@ -24072,6 +24078,178 @@ export const usePromoteRegisteredModel = <TError = Problem, TContext = unknown>(
   TContext
 > => {
   return useMutation(getPromoteRegisteredModelMutationOptions(options), queryClient);
+};
+
+export type setLabModelEstimateResponse200 = {
+  data: LabModel;
+  status: 200;
+};
+
+export type setLabModelEstimateResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type setLabModelEstimateResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type setLabModelEstimateResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type setLabModelEstimateResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type setLabModelEstimateResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type setLabModelEstimateResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type setLabModelEstimateResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type setLabModelEstimateResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type setLabModelEstimateResponseSuccess = setLabModelEstimateResponse200 & {
+  headers: Headers;
+};
+export type setLabModelEstimateResponseError = (
+  | setLabModelEstimateResponse400
+  | setLabModelEstimateResponse401
+  | setLabModelEstimateResponse403
+  | setLabModelEstimateResponse404
+  | setLabModelEstimateResponse409
+  | setLabModelEstimateResponse422
+  | setLabModelEstimateResponse429
+  | setLabModelEstimateResponse500
+) & {
+  headers: Headers;
+};
+
+export type setLabModelEstimateResponse =
+  | setLabModelEstimateResponseSuccess
+  | setLabModelEstimateResponseError;
+
+export const getSetLabModelEstimateUrl = (modelId: string) => {
+  return `/api/tenant/models/${modelId}/estimate`;
+};
+
+/**
+ * @summary Set Lab Model Estimate
+ */
+export const setLabModelEstimate = async (
+  modelId: string,
+  labModelEstimate: LabModelEstimate,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<setLabModelEstimateResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return apiFetch<setLabModelEstimateResponse>(getSetLabModelEstimateUrl(modelId), {
+    ...options,
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    body: JSON.stringify(labModelEstimate),
+  });
+};
+
+export const getSetLabModelEstimateMutationKey = () => ["setLabModelEstimate"] as const;
+
+export const getSetLabModelEstimateMutationOptions = <
+  TError = Problem,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof setLabModelEstimate>>,
+    TError,
+    SetLabModelEstimateMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof setLabModelEstimate>>,
+  TError,
+  SetLabModelEstimateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getSetLabModelEstimateMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof setLabModelEstimate>>,
+    SetLabModelEstimateMutationVariables
+  > = (props) => {
+    const { modelId, data } = props ?? {};
+
+    return setLabModelEstimate(modelId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SetLabModelEstimateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof setLabModelEstimate>>
+>;
+export type SetLabModelEstimateMutationBody = LabModelEstimate;
+export type SetLabModelEstimateMutationError = Problem;
+export type SetLabModelEstimateMutationVariables = { modelId: string; data: LabModelEstimate };
+
+/**
+ * @summary Set Lab Model Estimate
+ */
+export const useSetLabModelEstimate = <TError = Problem, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof setLabModelEstimate>>,
+      TError,
+      SetLabModelEstimateMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof setLabModelEstimate>>,
+  TError,
+  SetLabModelEstimateMutationVariables,
+  TContext
+> => {
+  return useMutation(getSetLabModelEstimateMutationOptions(options), queryClient);
 };
 
 export type testLabModelResponse200 = {

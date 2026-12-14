@@ -933,6 +933,9 @@ GUARDED_CALLS: dict[str, Callable[[Workspace], Call]] = {
         f"/api/projects/{w.project}/event-targets/{seeded(w, 'event-target')}"
         f"/events/{seeded(w, 'failed-event')}/replay",
     ),
+    "setLabModelEstimate": lambda w: Call(
+        "PUT", f"/api/tenant/models/{seeded(w, 'lab-model')}/estimate", {"usd_per_slide": 0.25}
+    ),
     "addLabModelProject": lambda w: Call(
         "PUT", f"/api/tenant/models/{seeded(w, 'lab-model')}/projects/{w.spare_project}"
     ),

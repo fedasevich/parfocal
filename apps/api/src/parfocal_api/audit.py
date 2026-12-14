@@ -180,6 +180,7 @@ class AuditAction(StrEnum):
     LAB_MODEL_CONNECTED = "lab-model.connected"
     LAB_MODEL_PROJECT_ADDED = "lab-model.project-added"
     LAB_MODEL_PROJECT_REMOVED = "lab-model.project-removed"
+    LAB_MODEL_ESTIMATE_SET = "lab-model.estimate-set"
     IMPORT_SOURCE_SAVED = "import-source.saved"
     IMPORT_SOURCE_CHANGED = "import-source.changed"
     IMPORT_SOURCE_DELETED = "import-source.deleted"

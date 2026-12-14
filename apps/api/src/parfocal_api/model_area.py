@@ -49,6 +49,7 @@ class AiModel(BaseModel):
     shown: bool
     status: Literal["active", "answering", "offline", "imports-only", "hidden"]
     latency_ms: int | None
+    estimate_usd_per_slide: float | None = None
 
 
 class ProjectRef(BaseModel):
@@ -231,6 +232,7 @@ async def list_ai_models(connection: TenantConnection) -> AiModels:
             shown=True,
             status="active",
             latency_ms=None,
+            estimate_usd_per_slide=row.estimate_usd_per_slide,
         )
         for row in rows
     ]

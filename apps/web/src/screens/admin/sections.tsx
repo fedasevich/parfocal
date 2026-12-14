@@ -51,6 +51,7 @@ import { usePeople } from "../people.ts";
 import { okData } from "../placeholder.tsx";
 import { InfoLine, ModelStatus, type Notify, tableClass } from "./common.tsx";
 import { DeletedProjectsZone } from "./deleted-projects.tsx";
+import { LabEstimateField } from "./lab-estimate-field.tsx";
 import {
   archiveActionLabel,
   archiveDoneNotice,
@@ -445,6 +446,9 @@ export function ModelsSection({ notify, onConnect }: { notify: Notify; onConnect
                 <Trans>Result sets</Trans>
               </TableHead>
               <TableHead>
+                <Trans>Cost per slide</Trans>
+              </TableHead>
+              <TableHead>
                 <Trans>Status</Trans>
               </TableHead>
               <TableHead />
@@ -464,6 +468,14 @@ export function ModelsSection({ notify, onConnect }: { notify: Notify; onConnect
                 <TableCell>{model.runs_on}</TableCell>
                 <TableCell>{model.who_can_run}</TableCell>
                 <TableCell className={cn(right, "font-mono")}>{model.result_sets}</TableCell>
+                <TableCell>
+                  <LabEstimateField
+                    modelId={model.id}
+                    name={model.name}
+                    saved={model.estimate_usd_per_slide}
+                    notify={notify}
+                  />
+                </TableCell>
                 <TableCell>
                   <ModelStatus model={model} />
                 </TableCell>
@@ -487,7 +499,7 @@ export function ModelsSection({ notify, onConnect }: { notify: Notify; onConnect
             ))}
             {lab.length === 0 ? (
               <TableEmpty
-                colSpan={6}
+                colSpan={7}
                 data-testid="lab-models-empty"
                 title={t`Your lab has no model connected`}
                 action={

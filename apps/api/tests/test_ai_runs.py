@@ -145,3 +145,34 @@ def test_filters_page_and_export_follow_the_same_rows(api: ApiAs, database: str,
     assert [row["launch_id"] for row in rows] == [first["batch_id"]]
     assert rows[0]["gpu"] == "T4"
     assert rows[0]["cost_usd"] == "0.5900"
+
+
+def test_a_workspace_admin_sets_the_lab_estimate_and_others_cannot(
+    api: ApiAs, database: str
+) -> None:
+    lab = make_lab(api, database, admins=("owner",))
+    model = owner(
+        database,
+        "INSERT INTO lab_models (tenant_id, name, version, address, sign_in, tile_size, "
+        "magnification, taxonomy, class_map, who_can_run) VALUES "
+        f"('{lab.tenant}', '{DETECTOR['name']}', '{DETECTOR['version']}', "
+        "'https://lab.example/run', 'none', 512, 40, 'sentinel-node', '[]', 'researchers') RETURNING id",
+    )[0][0]
+    path = f"/api/tenant/models/{model}/estimate"
+    refused = api(lab.people["viewer"]).put(path, json={"usd_per_slide": 1.0})
+    assert refused.status_code == 403
+    assert api(lab.people["owner"]).put(path, json={"usd_per_slide": -1}).status_code == 422
+    saved = ok(api(lab.people["owner"]).put(path, json={"usd_per_slide": 0.3}))
+    assert saved["estimate_usd_per_slide"] == 0.3
+    listed = ok(api(lab.people["owner"]).get("/api/tenant/models"))
+    assert [m["estimate_usd_per_slide"] for m in listed["models"] if m["id"] == str(model)] == [0.3]
+    run = run_on(api, database, lab, 1, "L4")
+    page = runs(api, lab)
+    launch = by_id(page)[run["batch_id"]]
+    assert launch["external_estimate_dollars"] == 0.3
+    assert launch["cost_dollars"] is None
+    assert page["totals"]["external_estimate_dollars"] == 0.3
+    parfocal_only = runs(api, lab, query="?source=parfocal")["totals"]
+    assert parfocal_only["external_estimate_dollars"] is None
+    cleared = ok(api(lab.people["owner"]).put(path, json={"usd_per_slide": None}))
+    assert cleared["estimate_usd_per_slide"] is None

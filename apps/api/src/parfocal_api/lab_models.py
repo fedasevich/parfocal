@@ -7,7 +7,7 @@ from typing import Annotated, Any, Literal
 import httpx2
 from fastapi import APIRouter, Path, Request
 from pydantic import BaseModel, Field, StringConstraints, model_validator
-from sqlalchemy import delete, func, insert, select
+from sqlalchemy import delete, func, insert, select, update
 from sqlalchemy.dialects.postgresql import insert as upsert
 from sqlalchemy.engine import Row
 from sqlalchemy.exc import IntegrityError
@@ -228,7 +228,12 @@ class LabModel(BaseModel):
     who_can_run: LabModelRunners
     project_ids: list[uuid.UUID]
     licence: LicenceIn | None
+    estimate_usd_per_slide: float | None = None
     created_at: datetime
+
+
+class LabModelEstimate(BaseModel):
+    usd_per_slide: float | None = Field(default=None, ge=0, le=1000)
 
 
 def host_of(address: str) -> str:
@@ -475,8 +480,36 @@ async def lab_model_of(connection: AsyncConnection, row: Row[Any]) -> LabModel:
         who_can_run=LabModelRunners(row.who_can_run),
         project_ids=chosen,
         licence=licence_in_of(licence) if (licence := licence_of(row)) else None,
+        estimate_usd_per_slide=row.estimate_usd_per_slide,
         created_at=row.created_at,
     )
+
+
+@router.put(
+    "/{model_id}/estimate",
+    operation_id="setLabModelEstimate",
+    **require(Permission.INTEGRATIONS, write=True),
+)
+async def set_lab_model_estimate(
+    model_id: ModelId,
+    estimate: LabModelEstimate,
+    principal: CurrentPrincipal,
+    connection: TenantConnection,
+) -> LabModel:
+    row = await model_row(connection, model_id)
+    await connection.execute(
+        update(lab_models)
+        .where(lab_models.c.id == model_id)
+        .values(estimate_usd_per_slide=estimate.usd_per_slide)
+    )
+    await audited(
+        connection,
+        principal,
+        AuditAction.LAB_MODEL_ESTIMATE_SET,
+        model_id,
+        {"host": host_of(row.address), "usd_per_slide": estimate.usd_per_slide},
+    )
+    return await lab_model_of(connection, await model_row(connection, model_id))
 
 
 @router.post(
