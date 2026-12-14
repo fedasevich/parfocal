@@ -2,6 +2,21 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.121.1 (2026-12-14)
+
+### Fixes
+
+- PROTO-270: Build each resident chunk's cells once instead of all cells per batch
+
+### Docs
+
+- PILOT-059: Publish the AI runs page designs for review
+- PILOT-059: Publish the second round of AI runs page designs
+- PROTO-269: Log the density overview deployed check
+- PILOT-059: Log the slides table choice for the run page
+- PILOT-059: Fold the run page into the expanded list row
+- PILOT-059: Publish the run details drawer and icon actions
+
 ## v0.121.0 (2026-12-14)
 
 ### Features
