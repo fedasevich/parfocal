@@ -305,7 +305,7 @@ async def model_run_rows(
         .outerjoin(
             lab_models,
             (lab_models.c.name == model_runs.c.detector)
-            & (lab_models.c.version == model_runs.c.detector_version)
+            & (lab_models.c.version == model_runs.c.detector_version),
         )
         .where(
             visible_slide(principal, model_runs.c.project_id, model_runs.c.slide_id),
