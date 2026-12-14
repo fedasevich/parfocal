@@ -8,7 +8,6 @@ To answer a question, write your letter after "Your choice:", or leave it empty 
 
 ## Your steps today
 
-- **Let the Cloudflare token edit redirect rules** (SEC-054, the bare domain and www redirect to the app). Your decision 198 answer A is built in `infra/tofu/global/redirect.tf`, and `tofu plan` adds only that ruleset, but the token `CLOUDFLARE_API_TOKEN` in `.env` gets 403 on rulesets. In the Cloudflare dashboard, Manage Account, Account API Tokens, edit the token with id ac93ba771a6922be7478e335ed3174a6 and add the permission Zone, Single Redirect, Edit for the zone parfocal.eu. It costs nothing. Say done and an agent applies it and checks both names answer 301.
 - **Delete the empty lifecycle drill bucket**. OPS-009 (storage lifecycle and cost controls) is ticked and waits for nothing, but the bucket is still there. You said yes on 2026-11-26. An agent deleted its two test objects, but the hook against destructive agent actions refuses bucket deletes, so run this yourself from `apps/edge`: `pnpm exec wrangler r2 bucket delete parfocal-drill-lifecycle --jurisdiction eu`. It is free, cannot be undone, and an empty bucket costs nothing meanwhile.
 - **Make an R2 key for the study backup** (EXP-022, study recordings backed up to R2). In the Cloudflare dashboard, R2, Manage API tokens, create a token with Object Read and Write on the bucket `parfocal-prod` only, then put `STUDY_BACKUP_ACCESS_KEY_ID`, `STUDY_BACKUP_SECRET_ACCESS_KEY`, `STUDY_BACKUP_BUCKET=parfocal-prod` and `STUDY_BACKUP_ENDPOINT=https://<account>.r2.cloudflarestorage.com` in the Modal secret `parfocal-api-keys` (not `parfocal-api-config`, which bootstrap rewrites). It costs nothing until a backup writes, then a few cents a month, and must leave `parfocal-dev-eu` and its key alone. An agent then runs the first backup and logs its size.
 
@@ -24,7 +23,6 @@ Last checked 2026-11-28, against `python3 scripts/board.py brief`.
 
 Waits for you:
 
-- SEC-054 (the bare domain and www redirect to the app). The redirect rule permission on the Cloudflare token, in your steps above.
 - EXP-022 (study recordings backed up to R2). The R2 key in your steps above, then an agent runs the first backup.
 - VIEW-021 (wheel, trackpad and pinch) and DEV-013 (two-finger click and Safari pinch). Record input traces on your trackpad at `/spikes/input-traces` in the local dev app, about two minutes.
 - VIEW-052 (hidden tab check in headed Chrome). Keep the Mac unlocked and awake for about five minutes while an agent runs the check.
