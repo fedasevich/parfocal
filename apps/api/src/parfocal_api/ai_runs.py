@@ -352,8 +352,8 @@ async def other_job_rows(
     connection: AsyncConnection, principal: Principal, filters: Filters
 ) -> list[Row]:
     seconds, cost, gpu = usage_of(jobs.c.id)
-    slide_id = cast(jobs.c.input["slide_id"].astext, Uuid)
-    result_set_id = cast(jobs.c.input["result_set_id"].astext, Uuid)
+    slide_id = cast(jobs.c.input["slide_id"].astext, Uuid[uuid.UUID]())
+    result_set_id = cast(jobs.c.input["result_set_id"].astext, Uuid[uuid.UUID]())
     has_run = select(model_runs.c.job_id).where(model_runs.c.job_id == jobs.c.id).exists()
     query = (
         select(
@@ -618,7 +618,7 @@ def launch_of(
     finished = [row.finished_at for row in rows if row.finished_at is not None]
     lab = first.source is RunSource.LAB
     tiles = [row.tiles for row in rows if row.tiles is not None]
-    slides_out = []
+    slides_out: list[AiRunSlide] = []
     for position, row in enumerate(rows, start=1):
         hidden = (row.project_id, row.slide_id) in blinded
         status = row.status
