@@ -4,6 +4,8 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-14
 
+- PILOT-059 Second design round published on the same canvas: list matches the app shell and Table component, cost off by default and turned on from a View menu, three dots menu per run, run page as idea A (side drawer) or idea B (full page with Slides, Results, Settings and Activity tabs). Waits for the owner's pick.
+- PILOT-059 Owner 2026-12-14 on the drafts: cost should be optional to show, not flashed. Match the app's real designs and layouts. Keep the runs table but make it cleaner, show clearly what is clickable, add a three dots menu for extra actions. Offer better ideas for the page of one run.
 - PILOT-059 Design drafts published as a private canvas, https://claude.ai/artifact/7uELvgUAu792VzV4Rb6yGA: list page with the AI runs sidebar entry, one launch opened, and the cost cases. Sample figures only. Waits for the owner's go.
 - PROTO-269 The overview fallback handed all 1,224,058 summary rows to the dots drawer as JavaScript objects, each a fixed-size marker with a near-black casing, so whole slide zoom drew black blobs and rebuilt a million objects per redraw. A paged set whose view is over the vertex budget now draws one density raster built from the summary columns with score colours (about 200 ms once per set, cached on PagedCells), and small sets keep their dots. Viewer-engine test checks the raster has weight over every tile of the deployed layout.
 - PILOT-059 Owner 2026-12-14 asked for the page designs to review. Drafts go out as a private artifact before any code.
