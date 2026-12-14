@@ -2,6 +2,18 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.121.2 (2026-12-14)
+
+### Fixes
+
+- PROTO-270: Draw the density heatmap instead of summary dots for every result set
+
+### Docs
+
+- PILOT-085: Add the outline shape wherever an object has no picture
+- PILOT-059: Log icons in the run menu
+- PILOT-059: Record design approval and the checks against the API
+
 ## v0.121.1 (2026-12-14)
 
 ### Fixes
