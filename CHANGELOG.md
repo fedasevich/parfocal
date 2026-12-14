@@ -2,6 +2,12 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.123.1 (2026-12-14)
+
+### Fixes
+
+- PILOT-059: Put the View menu label in a group so the menu opens
+
 ## v0.123.0 (2026-12-14)
 
 ### Features
