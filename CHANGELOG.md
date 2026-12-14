@@ -2,6 +2,36 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.123.0 (2026-12-14)
+
+### Features
+
+- PILOT-059: List AI runs across projects with per GPU pricing
+- PILOT-059: Add the AI runs page, run drawer and fake data
+- PILOT-059: Log the AI runs page and tidy its imports
+- PILOT-059: Let a workspace admin set a lab model's cost per slide
+
+### Fixes
+
+- PILOT-059: Type the AI runs job casts
+- PILOT-059: Mark AI runs buttons busy, list the route and rebaseline the bundle
+
+### Docs
+
+- PILOT-059: Write down the next steps after the pause
+- PILOT-059: Log the owner's go to finish after the reset
+- PILOT-059: Ask the owner to confirm three AI runs page choices
+
+### Tests
+
+- PILOT-059: Cover the AI runs page with a browser spec and model tests
+- PILOT-059: Declare the AI runs routes in the permission tests
+- PILOT-059: Wrap a long line in the AI runs tests
+
+### Other
+
+- PILOT-059: Format the AI runs query
+
 ## v0.122.0 (2026-12-14)
 
 ### Features
