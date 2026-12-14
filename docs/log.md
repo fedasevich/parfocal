@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-14
 
+- PILOT-085 Owner 2026-12-14 asked to show the PILOT-029 outline shape (the small outline of an object in its layers row) in more places. Added PILOT-085 for the places that name an object with no cell crop, keeping crops where they exist.
 - PROTO-270 Cause on v0.121.0 (CPU profile of drag pans on the deployed test_001): every batch of eight chunks bumped the version and SetCells rebuilt all resident cells, about 161,000, through one ObjectDrawing, which spent about 200 ms per batch in drawObjectOverlays and the deck layer update (two long tasks of 199 and 215 ms in one 2x pan). Fix: a paged set gives each resident chunk its own drawing, built once when it arrives and cleared on eviction (ChunkDrawings in apps/web/src/viewer/chunk-drawings.ts), rebuilt only when edits or class paints change, and below 2 screen px per cell (the deck's density tier) it pages nothing and draws the summary density. Unit test covers the per-chunk rebuild, eviction, edit rebuild and the picked ring.
 - PILOT-059 Fourth design round: icon actions on every row from the app icon set (popout, download, more), a details drawer for a run with slides with small images, results by class, run settings, compute with cost behind Show, and activity. New icons proposed: resume and retry.
 - PILOT-059 Owner 2026-12-14: bring back a drawer with more information about a run, and use icon buttons for actions as elsewhere in the app.
