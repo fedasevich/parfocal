@@ -544,6 +544,106 @@ export interface AiCorrections {
   months: CorrectionsMonth[];
 }
 
+export type LaunchKind = (typeof LaunchKind)[keyof typeof LaunchKind];
+
+export const LaunchKind = {
+  "model-run": "model-run",
+  "tumor-map": "tumor-map",
+  "view-embedding": "view-embedding",
+  imported: "imported",
+} as const;
+
+export type RunSource = (typeof RunSource)[keyof typeof RunSource];
+
+export const RunSource = {
+  parfocal: "parfocal",
+  lab: "lab",
+  imported: "imported",
+} as const;
+
+export type LaunchStatus = (typeof LaunchStatus)[keyof typeof LaunchStatus];
+
+export const LaunchStatus = {
+  queued: "queued",
+  running: "running",
+  paused: "paused",
+  failed: "failed",
+  cancelled: "cancelled",
+  done: "done",
+  imported: "imported",
+} as const;
+
+export interface AiRunClass {
+  name: string;
+  count: number;
+}
+
+export interface AiRunTask {
+  id: string;
+  name: string;
+}
+
+export type JobControl = (typeof JobControl)[keyof typeof JobControl];
+
+export const JobControl = {
+  cancel: "cancel",
+  resume: "resume",
+  retry: "retry",
+} as const;
+
+export interface AiRunSlide {
+  run_id: string | null;
+  slide_id: string;
+  name: string | null;
+  folder: string | null;
+  blinded: boolean;
+  position: number;
+  status: string;
+  error_code: string | null;
+  pause_reason: string | null;
+  cells: number | null;
+  regions: number | null;
+  finished_at: string | null;
+  gpu: string | null;
+  gpu_seconds: number;
+  tiles: number | null;
+  cost_dollars: number | null;
+  result_set_id: string | null;
+  actions: JobControl[];
+}
+
+export interface AiLaunch {
+  id: string;
+  kind: LaunchKind;
+  source: RunSource;
+  project_id: string;
+  project_name: string;
+  model: string;
+  model_title: string;
+  model_version: string | null;
+  gpus: string[];
+  status: LaunchStatus;
+  done: number;
+  failed: number;
+  running: number;
+  started_at: string;
+  started_by_user_id: string | null;
+  started_by_name: string | null;
+  on_upload: boolean;
+  finished_at: string | null;
+  gpu_seconds: number;
+  tiles: number | null;
+  cost_dollars: number | null;
+  external_estimate_dollars: number | null;
+  cells: number;
+  regions: number;
+  file_name: string | null;
+  result_set_ids: string[];
+  classes: AiRunClass[];
+  tasks: AiRunTask[];
+  slides: AiRunSlide[];
+}
+
 export type AiModelSource = (typeof AiModelSource)[keyof typeof AiModelSource];
 
 export const AiModelSource = {
@@ -646,6 +746,34 @@ export interface AiObjectEdit {
 }
 
 export type AiOutline = PolygonGeometry | MultiPolygonGeometry;
+
+export interface AiRunPerson {
+  id: string;
+  name: string;
+}
+
+export interface AiRunOptions {
+  models: string[];
+  gpus: string[];
+  people: AiRunPerson[];
+  folders: string[];
+}
+
+export interface AiRunTotals {
+  launches: number;
+  slides: number;
+  gpu_seconds: number;
+  cost_dollars: number | null;
+  external_estimate_dollars: number | null;
+}
+
+export interface AiRunsPage {
+  launches: AiLaunch[];
+  totals: AiRunTotals;
+  options: AiRunOptions;
+  next_offset: number | null;
+  visible_projects_only: boolean;
+}
 
 export type StepKey = (typeof StepKey)[keyof typeof StepKey];
 
@@ -3928,14 +4056,6 @@ export interface Job {
   finished_at: string | null;
   steps: JobStep[];
 }
-
-export type JobControl = (typeof JobControl)[keyof typeof JobControl];
-
-export const JobControl = {
-  cancel: "cancel",
-  resume: "resume",
-  retry: "retry",
-} as const;
 
 export type JobPauseReason = (typeof JobPauseReason)[keyof typeof JobPauseReason];
 
@@ -9033,6 +9153,43 @@ export type GetTaskDatasetParams = {
 export type GetAiCorrectionsParams = {
   since?: string | null;
   until?: string | null;
+};
+
+export type ListAiRunsParams = {
+  project_id?: string[] | null;
+  model?: string[] | null;
+  status?: LaunchStatus[] | null;
+  started_by?: string[] | null;
+  source?: RunSource[] | null;
+  gpu?: string[] | null;
+  folder?: string | null;
+  slide_id?: string | null;
+  since?: string | null;
+  until?: string | null;
+  q?: string | null;
+  /**
+   * @minimum 0
+   */
+  offset?: number;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+};
+
+export type ExportAiRunsParams = {
+  project_id?: string[] | null;
+  model?: string[] | null;
+  status?: LaunchStatus[] | null;
+  started_by?: string[] | null;
+  source?: RunSource[] | null;
+  gpu?: string[] | null;
+  folder?: string | null;
+  slide_id?: string | null;
+  since?: string | null;
+  until?: string | null;
+  q?: string | null;
 };
 
 export type GetAiUsageParams = {
@@ -74043,6 +74200,390 @@ export function useGetTaskTiming<
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
   const queryOptions = getGetTaskTimingQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type listAiRunsResponse200 = {
+  data: AiRunsPage;
+  status: 200;
+};
+
+export type listAiRunsResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type listAiRunsResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type listAiRunsResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type listAiRunsResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type listAiRunsResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type listAiRunsResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type listAiRunsResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type listAiRunsResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type listAiRunsResponseSuccess = listAiRunsResponse200 & {
+  headers: Headers;
+};
+export type listAiRunsResponseError = (
+  | listAiRunsResponse400
+  | listAiRunsResponse401
+  | listAiRunsResponse403
+  | listAiRunsResponse404
+  | listAiRunsResponse409
+  | listAiRunsResponse422
+  | listAiRunsResponse429
+  | listAiRunsResponse500
+) & {
+  headers: Headers;
+};
+
+export type listAiRunsResponse = listAiRunsResponseSuccess | listAiRunsResponseError;
+
+export const getListAiRunsUrl = (params?: ListAiRunsParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    const explodeParameters = ["project_id", "model", "status", "started_by", "source", "gpu"];
+
+    if (Array.isArray(value) && explodeParameters.includes(key)) {
+      value.forEach((v) => {
+        normalizedParams.append(key, v === null ? "null" : String(v));
+      });
+      return;
+    }
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/ai-runs?${stringifiedParams}` : `/api/ai-runs`;
+};
+
+/**
+ * @summary List Ai Runs
+ */
+export const listAiRuns = async (
+  params?: ListAiRunsParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<listAiRunsResponse> => {
+  return apiFetch<listAiRunsResponse>(getListAiRunsUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListAiRunsQueryKey = (params?: ListAiRunsParams) => {
+  return [`/api/ai-runs`, ...(params ? [params] : [])] as const;
+};
+
+export const getListAiRunsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listAiRuns>>,
+  TError = Problem,
+>(
+  params?: ListAiRunsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listAiRuns>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListAiRunsQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listAiRuns>>> = ({ signal }) =>
+    listAiRuns(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listAiRuns>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListAiRunsQueryResult = NonNullable<Awaited<ReturnType<typeof listAiRuns>>>;
+export type ListAiRunsQueryError = Problem;
+
+export function useListAiRuns<TData = Awaited<ReturnType<typeof listAiRuns>>, TError = Problem>(
+  params: undefined | ListAiRunsParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listAiRuns>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listAiRuns>>,
+          TError,
+          Awaited<ReturnType<typeof listAiRuns>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListAiRuns<TData = Awaited<ReturnType<typeof listAiRuns>>, TError = Problem>(
+  params?: ListAiRunsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listAiRuns>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listAiRuns>>,
+          TError,
+          Awaited<ReturnType<typeof listAiRuns>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListAiRuns<TData = Awaited<ReturnType<typeof listAiRuns>>, TError = Problem>(
+  params?: ListAiRunsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listAiRuns>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary List Ai Runs
+ */
+
+export function useListAiRuns<TData = Awaited<ReturnType<typeof listAiRuns>>, TError = Problem>(
+  params?: ListAiRunsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listAiRuns>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListAiRunsQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type exportAiRunsResponse200 = {
+  data: string;
+  status: 200;
+};
+
+export type exportAiRunsResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type exportAiRunsResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type exportAiRunsResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type exportAiRunsResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type exportAiRunsResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type exportAiRunsResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type exportAiRunsResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type exportAiRunsResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type exportAiRunsResponseSuccess = exportAiRunsResponse200 & {
+  headers: Headers;
+};
+export type exportAiRunsResponseError = (
+  | exportAiRunsResponse400
+  | exportAiRunsResponse401
+  | exportAiRunsResponse403
+  | exportAiRunsResponse404
+  | exportAiRunsResponse409
+  | exportAiRunsResponse422
+  | exportAiRunsResponse429
+  | exportAiRunsResponse500
+) & {
+  headers: Headers;
+};
+
+export type exportAiRunsResponse = exportAiRunsResponseSuccess | exportAiRunsResponseError;
+
+export const getExportAiRunsUrl = (params?: ExportAiRunsParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    const explodeParameters = ["project_id", "model", "status", "started_by", "source", "gpu"];
+
+    if (Array.isArray(value) && explodeParameters.includes(key)) {
+      value.forEach((v) => {
+        normalizedParams.append(key, v === null ? "null" : String(v));
+      });
+      return;
+    }
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/ai-runs/export?${stringifiedParams}`
+    : `/api/ai-runs/export`;
+};
+
+/**
+ * @summary Export Ai Runs
+ */
+export const exportAiRuns = async (
+  params?: ExportAiRunsParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<exportAiRunsResponse> => {
+  return apiFetch<exportAiRunsResponse>(getExportAiRunsUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getExportAiRunsQueryKey = (params?: ExportAiRunsParams) => {
+  return [`/api/ai-runs/export`, ...(params ? [params] : [])] as const;
+};
+
+export const getExportAiRunsQueryOptions = <
+  TData = Awaited<ReturnType<typeof exportAiRuns>>,
+  TError = Problem,
+>(
+  params?: ExportAiRunsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof exportAiRuns>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getExportAiRunsQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof exportAiRuns>>> = ({ signal }) =>
+    exportAiRuns(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof exportAiRuns>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ExportAiRunsQueryResult = NonNullable<Awaited<ReturnType<typeof exportAiRuns>>>;
+export type ExportAiRunsQueryError = Problem;
+
+export function useExportAiRuns<TData = Awaited<ReturnType<typeof exportAiRuns>>, TError = Problem>(
+  params: undefined | ExportAiRunsParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof exportAiRuns>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof exportAiRuns>>,
+          TError,
+          Awaited<ReturnType<typeof exportAiRuns>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useExportAiRuns<TData = Awaited<ReturnType<typeof exportAiRuns>>, TError = Problem>(
+  params?: ExportAiRunsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof exportAiRuns>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof exportAiRuns>>,
+          TError,
+          Awaited<ReturnType<typeof exportAiRuns>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useExportAiRuns<TData = Awaited<ReturnType<typeof exportAiRuns>>, TError = Problem>(
+  params?: ExportAiRunsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof exportAiRuns>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Export Ai Runs
+ */
+
+export function useExportAiRuns<TData = Awaited<ReturnType<typeof exportAiRuns>>, TError = Problem>(
+  params?: ExportAiRunsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof exportAiRuns>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getExportAiRunsQueryOptions(params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>;

@@ -18,6 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_common.data_classes import OPERATIONAL
 from parfocal_common.db import metadata, tenant_foreign_key
+from parfocal_common.gpu_rates import hourly_rate_of
 from parfocal_common.jobs import StepRun, jobs
 from parfocal_common.model_runs import model_runs
 
@@ -36,6 +37,7 @@ gpu_usage = Table(
     Column("gpu", String(40), nullable=True, info=OPERATIONAL),
     Column("worker", String(80), nullable=False, info=OPERATIONAL),
     Column("seconds", Float[float](), nullable=False, info=OPERATIONAL),
+    Column("usd_per_hour", Float[float](), nullable=True, info=OPERATIONAL),
     Column(
         "recorded_at",
         DateTime(timezone=True),
@@ -81,6 +83,7 @@ async def record_gpu_seconds(
             gpu=gpu,
             worker=step.worker,
             seconds=reported,
+            usd_per_hour=hourly_rate_of(gpu),
         )
     )
 

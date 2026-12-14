@@ -7,6 +7,7 @@ from typing import Annotated
 
 from pydantic import StringConstraints
 
+from parfocal_common.gpu_rates import ESTIMATE_GPU, dollars_per_second
 from parfocal_common.model_runs import INSTANSEG_DETECTOR, INSTANSEG_VERSION
 from parfocal_common.outline_types import SINGLE_VIEW, TYPER_TEMPERATURES
 from parfocal_common.region_maps import (
@@ -81,13 +82,7 @@ class CatalogueModel:
     tissue: str | None = None
 
 
-L4_RUN_SECONDS = 94.9
-L4_RUN_DOLLARS = 0.0178
-L4_DOLLARS_PER_SECOND = L4_RUN_DOLLARS / L4_RUN_SECONDS
-
-
-def cost_of(seconds: float) -> float | None:
-    return round(seconds * L4_DOLLARS_PER_SECOND, 4) if seconds > 0 else None
+ESTIMATE_DOLLARS_PER_SECOND = dollars_per_second(ESTIMATE_GPU)
 
 
 NUCLEI_SECONDS_PER_MM2 = 9198 / 61.27

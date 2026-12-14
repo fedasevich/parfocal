@@ -13,7 +13,7 @@ from db_support import ApiAs, api_as
 from storage_support import TEST_STORAGE
 from workspace_support import join_project, make_project, make_slide, make_workspace, owner
 
-from parfocal_api.model_catalogue import BY_NAME, L4_DOLLARS_PER_SECOND, ModelMakes
+from parfocal_api.model_catalogue import BY_NAME, ESTIMATE_DOLLARS_PER_SECOND, ModelMakes
 from parfocal_api.model_estimates import Box, core_px, estimate_of, planned_tiles
 from parfocal_api.slide_tissue import MaskImage
 from parfocal_api.tables import Role
@@ -187,7 +187,7 @@ def test_an_area_estimate_takes_the_whole_slide_time_per_planned_tile() -> None:
     assert planned_tiles(mask, core, lambda column, row: column < 4 and row < 4) == 1
     seconds = rate * (whole.tissue_mm2 or 0) / 25
     assert corner.minutes == max(1, math.ceil(seconds / 60))
-    assert corner.dollars == pytest.approx(seconds * L4_DOLLARS_PER_SECOND, abs=1e-4)
+    assert corner.dollars == pytest.approx(seconds * ESTIMATE_DOLLARS_PER_SECOND, abs=1e-4)
     assert (corner.dollars or 0) * 25 == pytest.approx(whole.dollars or 0, rel=0.01)
     assert corner.projected is True
 

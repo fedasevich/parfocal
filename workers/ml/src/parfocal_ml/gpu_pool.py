@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import NotRequired, TypedDict
 
+from parfocal_common.gpu_rates import GPU_HOURLY_USD as HOURLY_USD
 from parfocal_common.residency import home_of
 
 MIB_PER_GIB = 1024
@@ -44,15 +45,7 @@ GPU_MEMORY_MIB: dict[Gpu, int] = {
     Gpu.H100: 80 * MIB_PER_GIB,
 }
 
-GPU_HOURLY_USD: dict[Gpu, float] = {
-    Gpu.T4: 0.59,
-    Gpu.L4: 0.80,
-    Gpu.A10: 1.10,
-    Gpu.L40S: 1.95,
-    Gpu.A100_40GB: 2.10,
-    Gpu.A100_80GB: 2.50,
-    Gpu.H100: 3.95,
-}
+GPU_HOURLY_USD: dict[Gpu, float] = {gpu: HOURLY_USD[gpu.value] for gpu in Gpu}
 
 CARD_NAME_MARKS: tuple[tuple[str, Gpu], ...] = (
     ("A100", Gpu.A100_40GB),

@@ -10,6 +10,7 @@ from parfocal_api import (
     admin_console,
     ai_changes,
     ai_corrections,
+    ai_runs,
     ai_usage,
     annotate_import,
     annotate_layer,
@@ -387,6 +388,7 @@ def create_app(
     app.include_router(ai_corrections.router)
     app.include_router(task_timing.me_router)
     app.include_router(task_timing.tenant_router)
+    app.include_router(ai_runs.router)
     app.include_router(ai_usage.router)
     app.include_router(evaluation_versions.router)
     app.include_router(evaluation_past_versions.router)

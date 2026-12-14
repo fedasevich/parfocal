@@ -172,6 +172,7 @@ lab_models = Table(
     Column("taxonomy", String(40), nullable=False, info=OPERATIONAL),
     Column("class_map", JSONB, nullable=False, info=OPERATIONAL),
     Column("who_can_run", String(20), nullable=False, info=OPERATIONAL),
+    Column("estimate_usd_per_slide", Float[float](), nullable=True, info=OPERATIONAL),
     Column(
         "created_by_user_id",
         Uuid[uuid.UUID](),

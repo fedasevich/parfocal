@@ -40,7 +40,6 @@ from parfocal_api.model_catalogue import (
     ModelName,
     ModelVersion,
     QueuedRun,
-    cost_of,
     latest_version,
     queue_minutes,
     throughput,
@@ -88,6 +87,7 @@ from parfocal_api.tables import (
     stage_throughput,
 )
 from parfocal_api.worker_serving import Serving, WorkerProbe, probe_of, serving_of
+from parfocal_common.gpu_rates import SECONDS_PER_HOUR
 from parfocal_common.ingest import folder_of
 from parfocal_common.jobs import ALLOWED_FROM, JobControl, JobStatus, StepStatus, move
 from parfocal_common.model_runs import KIND as MODEL_RUN
@@ -493,6 +493,19 @@ def gpu_seconds_of() -> Any:
     )
 
 
+def gpu_cost_of() -> Any:
+    return (
+        select(func.sum(gpu_usage.c.seconds * gpu_usage.c.usd_per_hour) / SECONDS_PER_HOUR)
+        .where(gpu_usage.c.job_id == model_runs.c.job_id)
+        .correlate(model_runs)
+        .scalar_subquery()
+    )
+
+
+def dollars_of(cost: Any) -> float | None:
+    return round(float(cost), 4) if cost is not None and cost > 0 else None
+
+
 def run_query() -> Any:
     return (
         select(
@@ -504,6 +517,7 @@ def run_query() -> Any:
             jobs.c.finished_at,
             result_sets.c.id.label("result_set_id"),
             gpu_seconds_of().label("gpu_seconds"),
+            gpu_cost_of().label("gpu_cost"),
         )
         .join(jobs, jobs.c.id == model_runs.c.job_id)
         .outerjoin(
@@ -545,7 +559,7 @@ async def runs_of(
             created_at=row.created_at,
             finished_at=row.finished_at,
             gpu_seconds=round(float(row.gpu_seconds), 1),
-            cost_dollars=cost_of(float(row.gpu_seconds)),
+            cost_dollars=dollars_of(row.gpu_cost),
             stages=mark_waiting(stages[row.job_id], row.pause_reason),
             actions=actions_for(JobStatus(row.status), controls),
         )

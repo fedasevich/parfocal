@@ -15,7 +15,7 @@ Generated from the table models in `apps/api/src/parfocal_api/tables/` by `pnpm 
 | `phi` | 29 |
 | `personal` | 108 |
 | `secret` | 17 |
-| `operational` | 913 |
+| `operational` | 915 |
 | `public` | 0 |
 
 ## adjudication_objects
@@ -374,6 +374,7 @@ Generated from the table models in `apps/api/src/parfocal_api/tables/` by `pnpm 
 | `gpu` | operational |
 | `worker` | operational |
 | `seconds` | operational |
+| `usd_per_hour` | operational |
 | `recorded_at` | operational |
 
 ## hidden_models
@@ -499,6 +500,7 @@ Generated from the table models in `apps/api/src/parfocal_api/tables/` by `pnpm 
 | `taxonomy` | operational |
 | `class_map` | operational |
 | `who_can_run` | operational |
+| `estimate_usd_per_slide` | operational |
 | `created_by_user_id` | personal |
 | `created_at` | operational |
 | `updated_at` | operational |

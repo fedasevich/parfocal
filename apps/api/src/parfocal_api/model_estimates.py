@@ -13,7 +13,7 @@ from parfocal_api.blinding import ai_hidden_on
 from parfocal_api.context import CurrentPrincipal, Store, TenantConnection
 from parfocal_api.model_catalogue import (
     BY_NAME,
-    L4_DOLLARS_PER_SECOND,
+    ESTIMATE_DOLLARS_PER_SECOND,
     CatalogueModel,
     throughput,
 )
@@ -180,7 +180,7 @@ def estimate_of(
         slide_id=slide_id,
         tissue_mm2=round(area, 2),
         minutes=max(1, math.ceil(seconds / 60)),
-        dollars=round(seconds * L4_DOLLARS_PER_SECOND, 4),
+        dollars=round(seconds * ESTIMATE_DOLLARS_PER_SECOND, 4),
         projected=measured_minutes is None or inside is not None,
     )
 

@@ -11,7 +11,7 @@ from test_annotations import make_class
 from test_blinding import make_result_set
 from workspace_support import join_project, make_project, make_slide, make_workspace, owner
 
-from parfocal_api.model_catalogue import L4_DOLLARS_PER_SECOND, calibration_of
+from parfocal_api.model_catalogue import calibration_of
 from parfocal_api.model_runs import SHARED_QUEUE_MINUTES
 from parfocal_api.principals import MemberPrincipal
 from parfocal_api.tables import Role
@@ -860,14 +860,14 @@ def test_a_run_reads_the_gpu_seconds_its_workers_recorded(
     assert ok(read(api, lab, run))["cost_dollars"] is None
     owner(
         database,
-        "INSERT INTO gpu_usage (tenant_id, job_id, kind, worker, seconds) VALUES "
-        f"('{lab.tenant}', '{run['id']}', 'model-run', 'w', 40.25), "
-        f"('{lab.tenant}', '{run['id']}', 'model-run', 'w', 18.4)",
+        "INSERT INTO gpu_usage (tenant_id, job_id, kind, worker, seconds, gpu, usd_per_hour) "
+        f"VALUES ('{lab.tenant}', '{run['id']}', 'model-run', 'w', 40.25, 'L4', 0.8), "
+        f"('{lab.tenant}', '{run['id']}', 'model-run', 'w', 18.4, 'L4', 0.8)",
     )
     assert ok(read(api, lab, run))["gpu_seconds"] == 58.6
     listed = ok(api(lab.people["owner"]).get(lab.runs))
     assert [item["gpu_seconds"] for item in listed if item["id"] == run["id"]] == [58.6]
-    assert ok(read(api, lab, run))["cost_dollars"] == round(58.65 * L4_DOLLARS_PER_SECOND, 4)
+    assert ok(read(api, lab, run))["cost_dollars"] == round(58.65 * 0.8 / 3600, 4)
 
 
 def test_a_finished_area_run_reads_its_kept_and_dropped_cells_from_the_model_step(
