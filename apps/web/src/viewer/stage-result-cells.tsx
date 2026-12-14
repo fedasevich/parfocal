@@ -30,6 +30,7 @@ import { useMyDisplay } from "../screens/review/use-my-display.ts";
 import { useDisplayDefaults } from "../shell/display-defaults.ts";
 import { smallestJudgedPx } from "./calm-camera.ts";
 import { type CellComments, useCellCommentObjects } from "./cell-comment-objects.ts";
+import { ChunkDrawings } from "./chunk-drawings.ts";
 import { type ClassPaint, classPaints } from "./class-paint.ts";
 import { cellNumberOf } from "./focus-object.ts";
 import { DockCard, dockedCard, useDocked } from "./inspector-slots.tsx";
@@ -54,7 +55,13 @@ import {
   viewportRect,
 } from "./stage-geometry.ts";
 import { StartTaskWithSlide } from "./start-task-with-slide.tsx";
-import { httpCellSource, PagedCells, type ViewerEngine } from "./viewer-engine.ts";
+import {
+  type CellChunk,
+  httpCellSource,
+  lodDensityBelowPx,
+  PagedCells,
+  type ViewerEngine,
+} from "./viewer-engine.ts";
 
 const sameOrigin: typeof fetch = (input, init) =>
   fetch(input, { ...init, credentials: "same-origin" });
@@ -116,15 +123,20 @@ function usePagedCells(setId: string) {
   return { paged, version };
 }
 
-function useCellsBigEnough(engine: ViewerEngine, paged: PagedCells | null, gated: boolean) {
+function useCellsBigEnough(
+  engine: ViewerEngine,
+  paged: PagedCells | null,
+  gated: boolean,
+  px: number = smallestJudgedPx,
+) {
   const cellSize = useMemo(() => {
     if (paged === null || !gated) return 0;
     const sizes = Array.from(paged.summary.diagonal).sort((a, b) => a - b);
     return (sizes[Math.floor(sizes.length / 2)] ?? 0) / Math.SQRT2;
   }, [paged, gated]);
   const big = useCallback(
-    () => cellSize > 0 && cellSize * 2 ** engine.getCamera().zoom >= smallestJudgedPx,
-    [engine, cellSize],
+    () => cellSize > 0 && cellSize * 2 ** engine.getCamera().zoom >= px,
+    [engine, cellSize, px],
   );
   return useSyncExternalStore(engine.subscribeCamera, big);
 }
@@ -192,6 +204,7 @@ function SetCells({
 }) {
   const { paged, version } = usePagedCells(set.id);
   const bigEnough = useCellsBigEnough(engine, paged, zoomGated);
+  const pagedVisible = useCellsBigEnough(engine, paged, paged?.paged ?? false, lodDensityBelowPx);
   const outlinesShown = outlinesWanted || (zoomGated && bigEnough);
   const { frame, size } = useStageSize();
   const camera = useSyncExternalStore(engine.subscribeCamera, engine.getCamera);
@@ -205,7 +218,7 @@ function SetCells({
     outlinesShown &&
     paged !== null &&
     width > 0 &&
-    paged.fits([left, top, left + width, top + height]);
+    (!paged.paged || (pagedVisible && paged.fits([left, top, left + width, top + height])));
   useEffect(() => {
     if (paged === null || !outlines) return;
     paged
@@ -240,27 +253,74 @@ function SetCells({
   }, [paged, focus, set.id, paints, engine]);
   const density = useMemo(() => module.createOverlayController(engine), [module, engine]);
   useEffect(() => () => density.clear(), [density]);
+  const chunkDrawings = useMemo(
+    () =>
+      new ChunkDrawings<CellChunk>((index) =>
+        module.createObjectDrawing({ id: `result-cells-${set.id}-chunk-${index}`, host: engine }),
+      ),
+    [module, engine, set.id],
+  );
+  useEffect(() => () => chunkDrawings.clear(), [chunkDrawings]);
+  const paintsKey = useMemo(() => JSON.stringify(paints), [paints]);
   useEffect(() => {
     if (paged === null || version < 0) return;
+    if (paged.paged) {
+      const chunkedCells = outlines
+        ? chunkDrawings.sync(
+            paged.cache.chunks(),
+            (chunk) =>
+              chunkCells(
+                set.id,
+                { forEachLive: (visit) => paged.forEachLiveIn(chunk, visit) },
+                paints,
+              ),
+            `${paged.edits.version}|${paintsKey}`,
+          )
+        : 0;
+      if (!outlines) chunkDrawings.clear();
+      const raster = chunkedCells > 0 ? null : paged.density();
+      if (raster === null) density.clear();
+      else
+        density.set(
+          module.createRasterOverlay({ id: `result-density-${set.id}`, kind: "heatmap", raster }),
+        );
+      drawing.setObjects([]);
+      setDrawn(
+        raster === null
+          ? { cells: chunkedCells, as: "outlines" }
+          : { cells: paged.summary.count, as: "density" },
+      );
+      return;
+    }
     const loaded = outlines ? chunkCells(set.id, paged, paints) : [];
     const outlined = loaded.length > 0;
-    const raster = outlined || !paged.paged ? null : paged.density();
-    if (raster === null) density.clear();
-    else
-      density.set(
-        module.createRasterOverlay({ id: `result-density-${set.id}`, kind: "heatmap", raster }),
-      );
-    const cells = outlined ? loaded : raster === null ? summaryCells(set.id, paged.summary) : [];
+    const cells = outlined ? loaded : summaryCells(set.id, paged.summary);
     drawing.setChoices(
       outlined ? { draw: "outline", colorBy: "class" } : { draw: "dots", colorBy: "score" },
     );
     drawing.setObjects(cells);
-    drawing.setCurrent(picked?.id ?? null);
-    setDrawn({
-      cells: outlined || raster === null ? cells.length : paged.summary.count,
-      as: outlined ? "outlines" : raster === null ? "dots" : "density",
-    });
-  }, [drawing, density, module, paged, version, outlines, set.id, paints, picked]);
+    setDrawn({ cells: cells.length, as: outlined ? "outlines" : "dots" });
+  }, [
+    drawing,
+    density,
+    chunkDrawings,
+    module,
+    paged,
+    version,
+    outlines,
+    set.id,
+    paints,
+    paintsKey,
+  ]);
+  useEffect(() => {
+    if (paged === null) return;
+    if (!paged.paged) {
+      drawing.setCurrent(picked?.id ?? null);
+      return;
+    }
+    const chunk = picked === null ? null : paged.chunkOfCell(picked.number);
+    chunkDrawings.setCurrent(picked === null || chunk === null ? null : { chunk, id: picked.id });
+  }, [drawing, chunkDrawings, paged, picked]);
   useStageClick(frame, engine, paged !== null && outlines, (at) => {
     if (paged === null) return;
     const reach = pickSlopScreenPixels / 2 ** engine.getCamera().zoom;

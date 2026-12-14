@@ -228,13 +228,23 @@ export class PagedCells {
   }
 
   forEachLive(visit: (chunk: CellChunk, local: number, classIndex: number) => void): void {
-    for (const chunk of this.cache.chunks()) {
-      for (let local = 0; local < chunk.count; local++) {
-        const cellNumber = chunk.number[local] ?? 0;
-        if (this.edits.isRemoved(cellNumber)) continue;
-        visit(chunk, local, this.edits.classOf(cellNumber, chunk.classIndex[local] ?? 0));
-      }
+    for (const chunk of this.cache.chunks()) this.forEachLiveIn(chunk, visit);
+  }
+
+  forEachLiveIn(
+    chunk: CellChunk,
+    visit: (chunk: CellChunk, local: number, classIndex: number) => void,
+  ): void {
+    for (let local = 0; local < chunk.count; local++) {
+      const cellNumber = chunk.number[local] ?? 0;
+      if (this.edits.isRemoved(cellNumber)) continue;
+      visit(chunk, local, this.edits.classOf(cellNumber, chunk.classIndex[local] ?? 0));
     }
+  }
+
+  chunkOfCell(cellNumber: number): number | null {
+    const row = rowOfNumber(this.summary, cellNumber);
+    return row < 0 ? null : (this.summary.chunk[row] ?? null);
   }
 
   get temperature(): number {
