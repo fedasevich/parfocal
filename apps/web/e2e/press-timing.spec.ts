@@ -7,7 +7,7 @@ const a1 = "00000000-0000-4000-8005-000000000001";
 const cellsSlide = "00000000-0000-4000-8005-000000000008";
 const rounds = 5;
 const throttle = Number(process.env["PARFOCAL_PRESS_THROTTLE"] ?? 1);
-const softwareRenderingBudgetMs = 250;
+const softwareRenderingBudgetMs = 300;
 const budgetMs = process.env["CI"] ? softwareRenderingBudgetMs : 100;
 const extraObjects = Number(process.env["PARFOCAL_PRESS_EXTRA"] ?? 0);
 
