@@ -7,6 +7,7 @@ export const routeTitleMessages: Readonly<Record<string, MessageDescriptor>> = {
   "/notifications": msg`Notifications`,
   "/search": msg`Search`,
   "/team": msg`Team`,
+  "/ai-runs": msg`AI runs`,
   "/admin": msg`Admin`,
   "/developer": msg`Developer`,
   "/kpi": msg`Task timing`,

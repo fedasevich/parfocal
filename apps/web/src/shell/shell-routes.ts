@@ -11,6 +11,7 @@ export const shellRouteIds: ReadonlySet<string> = new Set([
   "/projects/$projectId/tasks/new",
   "/projects/$projectId/upload",
   "/team",
+  "/ai-runs",
   "/settings/$section",
   "/tasks/$taskId/edit",
   "/tasks/$taskId/disagreements",

@@ -1,0 +1,124 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import type { AiLaunch, AiRunSlide } from "@parfocal/api-client";
+import {
+  computeText,
+  costText,
+  defaultColumns,
+  exportQuery,
+  formatCompute,
+  launchStatusLook,
+  paramsOf,
+  readColumns,
+  runName,
+  saveColumns,
+  slideName,
+} from "../src/screens/ai-runs/ai-runs-model.ts";
+
+const slide = (changes: Partial<AiRunSlide> = {}): AiRunSlide => ({
+  run_id: "r1",
+  slide_id: "s1",
+  name: "CA-0412",
+  folder: "Batch 3",
+  blinded: false,
+  position: 1,
+  status: "done",
+  error_code: null,
+  pause_reason: null,
+  cells: 10,
+  regions: null,
+  finished_at: null,
+  gpu: "L4",
+  gpu_seconds: 600,
+  tiles: 10,
+  cost_dollars: 0.13,
+  result_set_id: null,
+  actions: [],
+  ...changes,
+});
+
+const launch = (changes: Partial<AiLaunch> = {}): AiLaunch => ({
+  id: "l1",
+  kind: "model-run",
+  source: "parfocal",
+  project_id: "p1",
+  project_name: "Colon",
+  model: "colon-typer",
+  model_title: "Colon cell typer",
+  model_version: "v1.0",
+  gpus: ["L40S"],
+  status: "done",
+  done: 2,
+  failed: 0,
+  running: 0,
+  started_at: "2026-12-12T14:40:00Z",
+  started_by_user_id: null,
+  started_by_name: null,
+  on_upload: false,
+  finished_at: null,
+  gpu_seconds: 4320,
+  tiles: 38400,
+  cost_dollars: 2.34,
+  external_estimate_dollars: null,
+  cells: 0,
+  regions: 0,
+  file_name: null,
+  result_set_ids: [],
+  classes: [],
+  tasks: [],
+  slides: [slide(), slide({ position: 2 })],
+  ...changes,
+});
+
+test("compute reads as minutes and hours, a lab model as tiles and an import as not run here", () => {
+  assert.equal(formatCompute(4320), "1 h 12 min");
+  assert.equal(formatCompute(30), "1 min");
+  assert.equal(computeText(launch()), "1 h 12 min");
+  assert.equal(computeText(launch({ source: "lab", tiles: 4820 })), "4,820 tiles");
+  assert.equal(computeText(launch({ source: "imported", kind: "imported" })), "Not run here");
+});
+
+test("cost is blank for an import, external for a lab model and dollars for Parfocal GPUs", () => {
+  assert.equal(costText(launch()), "$2.34");
+  assert.equal(costText(launch({ source: "imported", cost_dollars: null })), "");
+  assert.equal(costText(launch({ source: "lab" })), "External");
+  assert.equal(
+    costText(launch({ source: "lab", external_estimate_dollars: 2.4 })),
+    "External, about $2.40",
+  );
+});
+
+test("a blinded slide is named by its place and never by its name", () => {
+  assert.equal(slideName(slide({ blinded: true, name: null, position: 4 }), 12), "Slide 4 of 12");
+  assert.equal(slideName(slide(), 12), "CA-0412");
+  assert.equal(runName(launch()), "Colon cell typer · 2 slides");
+});
+
+test("a failed launch counts its failed slides and a running one its progress", () => {
+  assert.deepEqual(launchStatusLook(launch({ status: "failed", failed: 1 })), {
+    text: "1 slide failed",
+    tone: "failed",
+  });
+  assert.equal(launchStatusLook(launch({ status: "running", done: 1 })).text, "Running, 1 of 2");
+});
+
+test("filters become list parameters and the export query repeats them", () => {
+  const params = paramsOf({ project: "p1", gpu: "T4", days: 30 }, new Date("2026-12-14T00:00:00Z"));
+  assert.deepEqual(params.project_id, ["p1"]);
+  assert.deepEqual(params.gpu, ["T4"]);
+  assert.equal(params.since, "2026-11-14T00:00:00.000Z");
+  assert.equal(exportQuery({ gpu: ["T4", "L4"] }), "?gpu=T4&gpu=L4");
+  assert.equal(paramsOf({ days: 0 }, new Date()).since, undefined);
+});
+
+test("column choices are remembered per person and cost starts off", () => {
+  const items = new Map<string, string>();
+  const store = {
+    getItem: (key: string) => items.get(key) ?? null,
+    setItem: (key: string, value: string) => void items.set(key, value),
+  };
+  assert.equal(readColumns(store, "u1").cost, false);
+  saveColumns(store, "u1", { ...defaultColumns, cost: true });
+  assert.equal(readColumns(store, "u1").cost, true);
+  assert.equal(readColumns(store, "u2").cost, false);
+});
