@@ -34,9 +34,7 @@ def run_on(api: ApiAs, database: str, lab: Lab, slide: int, gpu: str) -> dict[st
     return run
 
 
-def test_each_run_is_priced_at_the_rate_of_its_own_gpu(
-    api: ApiAs, database: str, lab: Lab
-) -> None:
+def test_each_run_is_priced_at_the_rate_of_its_own_gpu(api: ApiAs, database: str, lab: Lab) -> None:
     t4 = run_on(api, database, lab, 0, "T4")
     l40s = run_on(api, database, lab, 1, "L40S")
     launches = by_id(runs(api, lab))
@@ -103,14 +101,14 @@ def test_a_view_embedding_without_a_model_run_row_is_listed_on_upload(
         database,
         "INSERT INTO jobs (tenant_id, project_id, kind, status, input) VALUES "
         f"('{lab.tenant}', '{lab.project}', 'view-embedding', 'done', "
-        f"'{{\"slide_id\": \"{lab.slides[2]}\"}}') RETURNING id",
+        f'\'{{"slide_id": "{lab.slides[2]}"}}\') RETURNING id',
     )[0][0]
     owner(
         database,
         "INSERT INTO gpu_usage (tenant_id, job_id, kind, worker, seconds, gpu, usd_per_hour) "
         f"VALUES ('{lab.tenant}', '{job}', 'view-embedding', 'api', 7200, 'L4', 0.8)",
     )
-    embedded = [l for l in runs(api, lab)["launches"] if l["kind"] == "view-embedding"]
+    embedded = [item for item in runs(api, lab)["launches"] if item["kind"] == "view-embedding"]
     assert len(embedded) == 1
     assert embedded[0]["on_upload"] is True
     assert embedded[0]["cost_dollars"] == 1.6

@@ -1,10 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
   type AiLaunch,
-  type AiRunSlide,
   getExportAiRunsUrl,
-  getListAiRunsQueryKey,
-  retryModelRun,
   useGetMe,
   useListAiRuns,
   useListProjects,
@@ -30,14 +27,10 @@ import {
   TableRow,
 } from "@parfocal/ui/components/table";
 import { cn } from "@parfocal/ui/lib/utils";
-import { useQueryClient } from "@tanstack/react-query";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { Fragment, useMemo, useState } from "react";
 import { saveResponse } from "../../annotations/slide-export.ts";
 import { now } from "../../clock.ts";
-import { downloadResultSet } from "../../results/result-set-download.tsx";
-import { destinations } from "../../shell/destinations.ts";
-import { showUndoToast } from "../../shell/undo-toasts.tsx";
 import { formatClock, formatDayMonth } from "../format.ts";
 import { okData } from "../placeholder.tsx";
 import { SlideThumb } from "../slide-thumb.tsx";
