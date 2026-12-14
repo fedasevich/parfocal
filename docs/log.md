@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-14
 
+- PROTO-269 Deployed check on v0.120.1 (agent-walk, cvut-imaging, test_001 with its 1,224,058-cell set): at whole slide zoom (0.42x) cells and density draw over all four tissue lobes and their edges, not one corner or a band. At 10x (nearest I took to 6.8x) the dense cells draw over the whole view, with the overview marker box on the first lobe. 2 screenshots.
 - TEST-063 Rerun of main CI on v0.120.1 failed only the decision press budget at 253 and 254 ms against 250 on the software rendering runner. Raised the CI budget to 300 ms per the flaky-tests lesson, the local 100 ms budget is unchanged.
 
 ## 2026-12-13
