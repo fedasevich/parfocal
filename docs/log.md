@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-14
 
+- PILOT-059 Owner 2026-12-14: the run page's slides should be a table like the first draft, not a grid of slide cards.
 - PROTO-269 Deployed check on v0.121.0 (deploy run 49395228366, agent-walk, test_001 with its 1,224,058-cell set): at whole slide zoom (0.42x) the set draws as one translucent density raster over all four tissue lobes with the tissue visible through it, data-drawn density, no chunks resident, and a drag pan held a 16.7 ms median and p95 frame in headless Chromium. 1 screenshot.
 - PILOT-059 Second design round published on the same canvas: list matches the app shell and Table component, cost off by default and turned on from a View menu, three dots menu per run, run page as idea A (side drawer) or idea B (full page with Slides, Results, Settings and Activity tabs). Waits for the owner's pick.
 - PILOT-059 Owner 2026-12-14 on the drafts: cost should be optional to show, not flashed. Match the app's real designs and layouts. Keep the runs table but make it cleaner, show clearly what is clickable, add a three dots menu for extra actions. Offer better ideas for the page of one run.
