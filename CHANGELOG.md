@@ -2,6 +2,27 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.121.0 (2026-12-14)
+
+### Features
+
+- SEC-054: Redirect the bare domain and www to the app
+
+### Fixes
+
+- PROTO-269: Draw a density raster instead of a million dots at whole slide zoom
+
+### Docs
+
+- PROTO-269: Tick after the deployed check
+- SEC-054: Point the owner step at the account token
+- SEC-054: Log the apply and tick
+- TEST-063: Tick after two green main CI runs
+
+### Tests
+
+- TEST-063: Give the CI decision press budget headroom for a slower runner
+
 ## v0.120.1 (2026-12-13)
 
 ### Fixes
