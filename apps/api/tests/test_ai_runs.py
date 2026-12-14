@@ -156,7 +156,8 @@ def test_a_workspace_admin_sets_the_lab_estimate_and_others_cannot(
         "INSERT INTO lab_models (tenant_id, name, version, address, sign_in, tile_size, "
         "magnification, taxonomy, class_map, who_can_run) VALUES "
         f"('{lab.tenant}', '{DETECTOR['name']}', '{DETECTOR['version']}', "
-        "'https://lab.example/run', 'none', 512, 40, 'sentinel-node', '[]', 'researchers') RETURNING id",
+        "'https://lab.example/run', 'none', 512, 40, 'sentinel-node', '[]', 'researchers') "
+        "RETURNING id",
     )[0][0]
     path = f"/api/tenant/models/{model}/estimate"
     refused = api(lab.people["viewer"]).put(path, json={"usd_per_slide": 1.0})
