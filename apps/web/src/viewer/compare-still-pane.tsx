@@ -13,6 +13,7 @@ import type { PaneBox } from "./compare-home.tsx";
 import { PaneTurn } from "./pane-turn.tsx";
 import { type StillDrawChoices, StillEngine, type StillObject } from "./still-engine.tsx";
 import type { StillFrame } from "./still-frame.ts";
+import type { RasterData } from "./viewer-engine.ts";
 import { useWebglAvailable } from "./webgl.ts";
 
 const plainSlide: StillDrawChoices = {
@@ -37,7 +38,7 @@ export function CompareStillPane({
   setChooser = null,
   header = true,
   objects,
-  draw = "outline",
+  density = null,
   picking,
   pickerSlides,
   onPicking,
@@ -58,7 +59,7 @@ export function CompareStillPane({
   setChooser?: ReactNode;
   header?: boolean;
   objects: readonly StillObject[] | null;
-  draw?: "outline" | "dots";
+  density?: RasterData | null;
   picking: boolean;
   pickerSlides: Parameters<typeof PanePicker>[0]["slides"];
   onPicking: (open: boolean) => void;
@@ -110,7 +111,8 @@ export function CompareStillPane({
                       slideId={slide.id}
                       camera={drawn}
                       objects={objects}
-                      choices={draw === "dots" ? { ...plainSlide, draw } : plainSlide}
+                      density={density}
+                      choices={plainSlide}
                       hiddenClasses={noClasses}
                       onReady={(ready) => {
                         onReady(ready);

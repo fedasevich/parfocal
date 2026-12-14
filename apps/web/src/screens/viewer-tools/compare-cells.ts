@@ -1,8 +1,8 @@
 import { getGetCellChunkUrl, getGetCellSummaryUrl, useGetResultSet } from "@parfocal/api-client";
 import { useEffect, useState } from "react";
-import { chunkCells, summaryCells } from "../../viewer/stage-geometry.ts";
+import { chunkCells } from "../../viewer/stage-geometry.ts";
 import type { StillObject } from "../../viewer/still-engine.tsx";
-import { httpCellSource, PagedCells } from "../../viewer/viewer-engine.ts";
+import { httpCellSource, PagedCells, type RasterData } from "../../viewer/viewer-engine.ts";
 import { okData } from "../placeholder.tsx";
 
 const sameOrigin: typeof fetch = (input, init) =>
@@ -12,7 +12,7 @@ const wholeSlide: [number, number, number, number] = [-1e9, -1e9, 1e9, 1e9];
 
 export type SetCells = {
   readonly objects: readonly StillObject[];
-  readonly draw: "outline" | "dots";
+  readonly density: RasterData | null;
 };
 
 function stillCellsOf(
@@ -57,10 +57,7 @@ export function useSetCells(setId: string | undefined): SetCells | null {
         if (paged.paged) {
           setLoaded({
             setId,
-            cells: {
-              objects: stillCellsOf(summaryCells(setId, paged.summary)),
-              draw: "dots",
-            },
+            cells: { objects: [], density: paged.density() },
           });
           return;
         }
@@ -68,7 +65,7 @@ export function useSetCells(setId: string | undefined): SetCells | null {
         if (aborter.signal.aborted) return;
         setLoaded({
           setId,
-          cells: { objects: stillCellsOf(chunkCells(setId, paged, [])), draw: "outline" },
+          cells: { objects: stillCellsOf(chunkCells(setId, paged, [])), density: null },
         });
       },
       (error: unknown) => {

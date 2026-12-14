@@ -467,7 +467,7 @@ export function useCompare(input: CompareInput | null): StageCompare | null {
         rotation={homeRotation}
         together={together}
         setId={setOn(homeSide)}
-        draw={leftSet.draw}
+        density={leftSet.density}
         objects={leftSet.objects}
         notice={
           <div
@@ -628,7 +628,7 @@ export function useCompare(input: CompareInput | null): StageCompare | null {
             rotation={rotationOfView(link.views[side])}
             together={together}
             setId={setOn(side)}
-            draw={drawing.draw}
+            density={drawing.density}
             objects={drawing.objects ?? (outline?.available === true ? outline.objects : null)}
             setChooser={setChooserOn(side)}
             picking={picking === side}

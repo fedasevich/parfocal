@@ -20,6 +20,8 @@ export type StillModule = Pick<
   | "mountSlideViewport"
   | "signedOpenRequest"
   | "createObjectDrawing"
+  | "createOverlayController"
+  | "createRasterOverlay"
   | "clampCamera"
   | "objectColour"
 >;

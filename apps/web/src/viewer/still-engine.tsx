@@ -3,6 +3,7 @@ import { loadViewerEngine } from "./load-engine.ts";
 import { engineCameraOf, engineRing, type StillCamera } from "./still-frame.ts";
 import { runStillEngine, type StillLink, type StillOpened } from "./still-lifecycle.ts";
 import { grantFor } from "./tile-grant.ts";
+import type { RasterData } from "./viewer-engine.ts";
 
 export type { StillLink };
 
@@ -37,6 +38,7 @@ export function StillEngine({
   slideId,
   camera,
   objects,
+  density = null,
   choices,
   hiddenClasses,
   onReady,
@@ -45,6 +47,7 @@ export function StillEngine({
   slideId: string;
   camera: StillCamera;
   objects: readonly StillObject[] | null;
+  density?: RasterData | null;
   choices: StillDrawChoices;
   hiddenClasses: ReadonlySet<string>;
   onReady: (link: StillLink | null) => void;
@@ -124,6 +127,15 @@ export function StillEngine({
     const now = live.engine.getCamera();
     setEngineCamera(`${now.x.toFixed(2)},${now.y.toFixed(2)},${now.zoom.toFixed(4)}`);
   }, [live, cameraX, cameraY, cameraScale]);
+
+  useEffect(() => {
+    if (live === null || density === null) return;
+    const overlays = live.module.createOverlayController(live.engine);
+    overlays.set(
+      live.module.createRasterOverlay({ id: "still-density", kind: "heatmap", raster: density }),
+    );
+    return () => overlays.clear();
+  }, [live, density]);
 
   const placed = useMemo(
     () =>
