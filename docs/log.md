@@ -2,6 +2,10 @@
 
 Newest entries on top. One line per piece of work, naming the backlog ID where there is one and linking the result. This file is append-only.
 
+## 2026-12-15
+
+- PILOT-059 (AI runs page) Finished: a workspace admin sets a lab model's cost per slide (PUT /api/tenant/models/{id}/estimate, a Cost per slide field in Admin, Models, kept out of Parfocal totals), the View menu label now sits in a group because base-ui threw without one and the menu never opened, and the bundle budget is rebaselined to 3,826,221 bytes. Released v0.123.0 and v0.123.1 and deployed both (runs 49421267253 and 49423269731, migration 0182 is additive under ADR 0151), cost TODO. Deployed check as agent-walk: /ai-runs lists 7 runs and 52 slides, all seeded imported files showing Imported file and Not run here, View has Cost off and no Cost column, a launch opens its 3 slides in place, the drawer shows slides, results by class, run facts and activity, and the sidebar and jobs tray both link to the page.
+
 ## 2026-12-14
 
 - PILOT-059 Owner 2026-12-14: finish it after the 5-hour reset (merge pilot-059, release, deploy, check on app.parfocal.eu).
