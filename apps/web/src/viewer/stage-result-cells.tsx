@@ -21,6 +21,8 @@ import {
   useSyncExternalStore,
 } from "react";
 import { clickSlopScreenPixels } from "../annotations/click-press.ts";
+import { OutlineShape } from "../annotations/outline-shape.tsx";
+import { thumbPathOfRing } from "../annotations/outline-thumb.ts";
 import { slideAt } from "../annotations/stage-pointer.ts";
 import { ResultSetDownloadMenu } from "../results/result-set-download.tsx";
 import { okData } from "../screens/placeholder.tsx";
@@ -360,6 +362,12 @@ export type PickPlace = {
   readonly inTask: boolean;
 };
 
+function PickedShape({ ring, testId }: { ring: readonly number[]; testId: string }) {
+  const shape = thumbPathOfRing(ring);
+  if (shape === null) return null;
+  return <OutlineShape path={shape} className="size-6 text-fg-dim" testId={testId} />;
+}
+
 function InTaskNote({ set, where }: { set: ResultSet; where: PickPlace }) {
   return (
     <div className="grid gap-2" data-testid="picked-in-task-note">
@@ -388,8 +396,11 @@ function PickedRegionCard({
   const { t } = useLingui();
   const card = (
     <section className={dockedCard} data-testid="picked-region" data-region={region.id}>
-      <h3 className="truncate font-medium text-fg">
-        <Trans>Region {region.number}</Trans>
+      <h3 className="flex items-center gap-2 font-medium text-fg">
+        <PickedShape ring={region.ring} testId="picked-region-outline" />
+        <span className="truncate">
+          <Trans>Region {region.number}</Trans>
+        </span>
       </h3>
       <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-fg-dim">
         <dt>
@@ -452,8 +463,11 @@ function PickedCellCard({
   const shown = typed === null ? cell : { ...cell, typeName: typed };
   const card = (
     <section className={dockedCard} data-testid="picked-cell" data-cell={cell.id}>
-      <h3 className="truncate font-medium text-fg">
-        <Trans>Cell {cell.number}</Trans>
+      <h3 className="flex items-center gap-2 font-medium text-fg">
+        <PickedShape ring={cell.ring} testId="picked-cell-outline" />
+        <span className="truncate">
+          <Trans>Cell {cell.number}</Trans>
+        </span>
       </h3>
       <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-fg-dim">
         <dt>
