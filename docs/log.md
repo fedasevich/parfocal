@@ -4,6 +4,8 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-14
 
+- PILOT-059 Fourth design round: icon actions on every row from the app icon set (popout, download, more), a details drawer for a run with slides with small images, results by class, run settings, compute with cost behind Show, and activity. New icons proposed: resume and retry.
+- PILOT-059 Owner 2026-12-14: bring back a drawer with more information about a run, and use icon buttons for actions as elsewhere in the app.
 - PILOT-059 Third design round: the run page is set aside. Expanding a run in the list shows its slides with small images, failures with Resume and Retry, results, the tasks using them and Run again. Drawer and tabbed page kept on the canvas as set aside.
 - PILOT-059 Owner 2026-12-14: maybe no run page at all. Fit everything into the expanded row of a run in the list, with small slide images.
 - PROTO-270 (panning a large cell set keeps a steady frame rate): owner request 2026-12-14 on v0.121.0, huge frame drops while moving around test_001 with its 1,224,058-cell set. Added as a new task, investigating now.
