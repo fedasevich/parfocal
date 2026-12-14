@@ -2,6 +2,16 @@
 
 Every decision the owner has answered, newest first. Open ones are in [decisions.md](decisions.md).
 
+### Decision 198. What parfocal.eu and www.parfocal.eu should do (2026-12-13)
+
+SEC-002 (encryption in transit and at rest) found that the bare domain and www answer every request with a Cloudflare 526 error, because both point at the registrar's server and the zone's strict TLS refuses its certificate. Nothing links there yet.
+
+- A, recommended. Redirect both to app.parfocal.eu with a Cloudflare redirect rule, an additive change that costs nothing.
+- B. Serve a small landing page for the thesis and the pilot from the web app.
+- C. Delete the registrar's records so the names do not resolve. A delete, so it waits for your yes.
+
+Your choice:
+
 ### The task Details drawer redesign (2026-12-08)
 
 The lead showed three options in chat for PILOT-043 (the task Details drawer leads with what needs attention). A: attention first, the open disagreement under the title with Resolve as the one main button, one progress line with aligned bars per reviewer, folded activity, quiet Open slides, Evaluation and Edit task at the bottom. B: a timeline. C: tabs. Lead recommended A. Owner chose A with better activity history, paginated so it is never endlessly long (2026-12-08).

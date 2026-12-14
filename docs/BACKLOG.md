@@ -1071,6 +1071,10 @@ The thinnest end-to-end slice. Every piece is minimal and later epics deepen it.
   On 2026-11-23 the deployed walk found that Cloudflare cached GET /api/review-tasks/ID/evaluation/exports/objects.csv for 4 hours (max-age 14400, CF-Cache-Status HIT), so a request with no cookie read 3 rows a researcher had fetched, and decisions.csv stayed stale after 30 new decisions. The API set no Cache-Control and Cloudflare caches .csv and .pdf by extension. The Worker now fetches the API with cache no-store and marks any API answer without its own rule private, no-store, and the API adds the same default in a middleware.
   Done when the edge and API tests prove the default, and on the deployed app a signed-out request for a fresh export URL answers 401 and the response carries private, no-store with CF-Cache-Status not HIT.
   Depends on nothing. Size: S.
+- [ ] SEC-054 · The bare domain and www redirect to the app
+  SEC-002 found that parfocal.eu and www.parfocal.eu answer every request with a Cloudflare 526, because both point at the registrar's server and strict TLS refuses its certificate. The owner chose decision 198 option A on 2026-12-14, a Cloudflare redirect rule in the global stack that sends both names to app.parfocal.eu with the path and query kept.
+  Done when `tofu plan` adds only the ruleset, the apply is logged, and curl on https://parfocal.eu/x?y=1 and https://www.parfocal.eu/ answers 301 to app.parfocal.eu with the path and query kept.
+  Depends on SEC-002. Size: S.
 - [x] SEC-027 · Edge limits per IP
   The edge Worker limits login, upload and tile requests per client address with Cloudflare's rate limiting binding, and adds bot protection to login ([threat model](security/threat-model.md) X3 and T4).
   Done when a local test shows a login flood from one address answered with 429 while another address signs in, and an on-demand check against production, a tiny login burst from one address that stops at the first 429 (there is no staging, [ADR 0331](adr/0331-no-staging-environment.md)), ends with a 429.
