@@ -1,6 +1,6 @@
 # Decisions waiting for the owner
 
-Last updated: 2026-12-14
+Last updated: 2026-12-15
 
 This file holds only what is open. Everything you have answered is in [decisions-answered.md](decisions-answered.md), newest first.
 
@@ -17,6 +17,11 @@ To answer a question, write your letter after "Your choice:", or leave it empty 
 - **Production for the first real user.** Say when, and the lead books the deploy session.
 
 ## Open questions
+
+- **AI runs page, three choices to confirm** (PILOT-059, the page that lists every AI run). Each is built with the recommended option, so an empty answer keeps it.
+  1. A run whose GPU was never recorded, such as view embeddings today, shows a blank cost. A: keep it blank (recommended, honest). B: price it at the L4 rate and mark it as an estimate. Your choice:
+  2. Tumor maps and view embeddings have no launch of their own, so the page groups them per project per day. A: per project per day (recommended). B: one row per slide. C: per project per hour. Your choice:
+  3. The run drawer's Activity list is built from the run times (started, each failed slide, finished), not from the audit log, so it does not name who pressed Retry or Cancel. A: keep run times (recommended, cheap). B: read the audit events too, which names who retried or canceled. Your choice:
 
 ## The review column, what each task waits for
 
