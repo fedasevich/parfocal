@@ -5074,7 +5074,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Done when two ci runs on main in a row pass every job, and every spec changed names its cause in the log.
   Depends on nothing. Size: M.
 
-- [ ] TEST-063 · Main CI passes again after the 2026-12-09 pilot runs
+- [x] TEST-063 · Main CI passes again after the 2026-12-09 pilot runs
   The ci run on main 48360573448 at 88537bd9 failed nearly every job after the pilot work of 2026-12-08 and 2026-12-09. The db job fails on a missing column description of review_tasks, so a model gained a column without a migration. The docs job lists tasks.$taskId.edit.tsx where it expects none. The dependency scan reports GHSA-gcqx-w48m-w2h4 and GHSA-mrhx-c7xc-m3w5. The test and browser jobs fail too, with causes to find. Find each cause, fix it rather than raising a limit, adding retries or ignoring an advisory without a reason, and note each cause in the hand-back.
   Done when two ci runs on main in a row pass every job.
   Depends on nothing. Size: M.

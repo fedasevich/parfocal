@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-14
 
+- TEST-063 Main CI green twice in a row after the press budget fix: run 49192940062 on 793d2311 and run 49200359093 on 495d6dac. The red run between them, 49193581721, was only a leftover PROTO-269 board file, fixed in 85ff8f07.
 - SEC-054 Owner added Dynamic URL Redirects Write on parfocal.eu to the parfocal-tofu account token on 2026-12-14. Applied the global stack, 1 added, 0 changed, 0 destroyed, no cost. curl: https://parfocal.eu/x?y=1, https://www.parfocal.eu/ and http://parfocal.eu/a all answer 301 to app.parfocal.eu with path and query kept.
 - SEC-054 Owner 2026-12-14: added Zone Single Redirect Edit to the Cloudflare token and said apply it.
 - SEC-054 Added infra/tofu/global/redirect.tf, a 301 dynamic redirect of parfocal.eu and www to app.parfocal.eu keeping path and query. tofu plan on global: 1 to add, 0 to change, 0 to destroy, nothing applied. The dry run answered 403 because CLOUDFLARE_API_TOKEN lacks the ruleset permission, an owner step in decisions.md.
