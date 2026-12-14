@@ -138,7 +138,7 @@ export function launchStatusLook(launch: AiLaunch): StatusLook {
       return { text: "Canceled", tone: "muted" };
     case "imported":
       return { text: "Imported", tone: "muted" };
-    default:
+    case "done":
       return { text: "Done", tone: "done" };
   }
 }
