@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from "./routes/__root.tsx";
 import { Route as IndexRouteImport } from "./routes/index.tsx";
 import { Route as AdminRouteImport } from "./routes/admin.tsx";
+import { Route as AiRunsRouteImport } from "./routes/ai-runs.tsx";
 import { Route as DeveloperRouteImport } from "./routes/developer.tsx";
 import { Route as InviteRouteImport } from "./routes/invite.tsx";
 import { Route as IssueStatesRouteImport } from "./routes/issue-states.tsx";
@@ -72,6 +73,11 @@ const IndexRoute = IndexRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: "/admin",
   path: "/admin",
+  getParentRoute: () => rootRouteImport,
+} as any);
+const AiRunsRoute = AiRunsRouteImport.update({
+  id: "/ai-runs",
+  path: "/ai-runs",
   getParentRoute: () => rootRouteImport,
 } as any);
 const DeveloperRoute = DeveloperRouteImport.update({
@@ -349,6 +355,7 @@ const ProjectsProjectIdSlidesSlideIdLiveRoute =
 export interface FileRoutesByFullPath {
   "/": typeof IndexRoute;
   "/admin": typeof AdminRoute;
+  "/ai-runs": typeof AiRunsRoute;
   "/developer": typeof DeveloperRoute;
   "/invite": typeof InviteRoute;
   "/issue-states": typeof IssueStatesRoute;
@@ -405,6 +412,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   "/": typeof IndexRoute;
   "/admin": typeof AdminRoute;
+  "/ai-runs": typeof AiRunsRoute;
   "/developer": typeof DeveloperRoute;
   "/invite": typeof InviteRoute;
   "/issue-states": typeof IssueStatesRoute;
@@ -462,6 +470,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport;
   "/": typeof IndexRoute;
   "/admin": typeof AdminRoute;
+  "/ai-runs": typeof AiRunsRoute;
   "/developer": typeof DeveloperRoute;
   "/invite": typeof InviteRoute;
   "/issue-states": typeof IssueStatesRoute;
@@ -520,6 +529,7 @@ export interface FileRouteTypes {
   fullPaths:
     | "/"
     | "/admin"
+    | "/ai-runs"
     | "/developer"
     | "/invite"
     | "/issue-states"
@@ -576,6 +586,7 @@ export interface FileRouteTypes {
   to:
     | "/"
     | "/admin"
+    | "/ai-runs"
     | "/developer"
     | "/invite"
     | "/issue-states"
@@ -632,6 +643,7 @@ export interface FileRouteTypes {
     | "__root__"
     | "/"
     | "/admin"
+    | "/ai-runs"
     | "/developer"
     | "/invite"
     | "/issue-states"
@@ -689,6 +701,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute;
   AdminRoute: typeof AdminRoute;
+  AiRunsRoute: typeof AiRunsRoute;
   DeveloperRoute: typeof DeveloperRoute;
   InviteRoute: typeof InviteRoute;
   IssueStatesRoute: typeof IssueStatesRoute;
@@ -757,6 +770,13 @@ declare module "@tanstack/react-router" {
       path: "/admin";
       fullPath: "/admin";
       preLoaderRoute: typeof AdminRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/ai-runs": {
+      id: "/ai-runs";
+      path: "/ai-runs";
+      fullPath: "/ai-runs";
+      preLoaderRoute: typeof AiRunsRouteImport;
       parentRoute: typeof rootRouteImport;
     };
     "/developer": {
@@ -1129,6 +1149,7 @@ declare module "@tanstack/react-router" {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
+  AiRunsRoute: AiRunsRoute,
   DeveloperRoute: DeveloperRoute,
   InviteRoute: InviteRoute,
   IssueStatesRoute: IssueStatesRoute,

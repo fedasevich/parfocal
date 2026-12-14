@@ -24,6 +24,7 @@ function RunAModel() {
           projectId={projectId}
           scene={scene}
           slideIds={search.slides}
+          modelName={search.model}
           onClose={() => void toProject()}
           onStarted={() => {
             void toProject().then(() => tray.setOpen(true));

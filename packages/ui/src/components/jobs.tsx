@@ -186,9 +186,10 @@ function JobRowLink({ className, ...props }: React.ComponentProps<"button">) {
 type JobsTrayProps = React.ComponentProps<"div"> & {
   running: React.ReactNode[];
   finished: React.ReactNode[];
+  allRuns?: React.ReactNode;
 };
 
-function JobsTray({ running, finished, className, ...props }: JobsTrayProps) {
+function JobsTray({ running, finished, allRuns, className, ...props }: JobsTrayProps) {
   return (
     <div data-slot="jobs-tray" className={cn("grid w-95 pt-1.5", className)} {...props}>
       <div className="flex items-baseline gap-2.5 px-4 pt-2.5 pb-1.5">
@@ -198,6 +199,7 @@ function JobsTray({ running, finished, className, ...props }: JobsTrayProps) {
         <span className="text-body-sm text-fg-dim">
           <Trans>Uploads and model runs · click a model run for its steps</Trans>
         </span>
+        {allRuns ? <span className="ml-auto flex-none text-body-sm">{allRuns}</span> : null}
       </div>
       <section className="grid gap-0.5 px-4 pt-2 pb-2.5">
         <span className="pt-1 pb-1.5 text-caption font-semibold text-fg-dim">

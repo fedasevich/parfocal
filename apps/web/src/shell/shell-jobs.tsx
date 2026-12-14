@@ -19,6 +19,7 @@ import {
 } from "../screens/jobs/model.ts";
 import { formatBytes, type UploadEntry } from "../upload/entries.ts";
 import { useUploads } from "../upload/use-uploads.ts";
+import { destinations } from "./destinations.ts";
 import { resumedMessage, useJobsTray, useResumeJob } from "./jobs-tray.tsx";
 import { slideLink } from "./slide-link.ts";
 import { useMyJobs } from "./use-my-jobs.ts";
@@ -164,6 +165,20 @@ export function ShellJobs() {
         <JobsTray
           running={[...uploadsRunning.map(uploadRow), ...running.map(row)]}
           finished={[...uploadsDone.map(uploadRow), ...finished.map(row)]}
+          allRuns={
+            <a
+              href={destinations.aiRuns()}
+              onClick={(event) => {
+                if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+                event.preventDefault();
+                tray.setOpen(false);
+                void navigate({ to: "/ai-runs" });
+              }}
+              className="font-medium text-accent no-underline hover:underline"
+            >
+              {t`All AI runs`}
+            </a>
+          }
         />
       </PopoverContent>
     </Popover>

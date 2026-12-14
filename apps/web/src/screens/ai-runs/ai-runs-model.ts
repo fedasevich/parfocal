@@ -1,0 +1,240 @@
+import type { AiLaunch, AiRunSlide, ListAiRunsParams } from "@parfocal/api-client";
+
+export type AiRunFilters = {
+  q?: string | undefined;
+  project?: string | undefined;
+  model?: string | undefined;
+  status?: string | undefined;
+  by?: string | undefined;
+  folder?: string | undefined;
+  source?: string | undefined;
+  gpu?: string | undefined;
+  days?: number | undefined;
+};
+
+export type AiRunColumns = {
+  sourceAndGpu: boolean;
+  compute: boolean;
+  cost: boolean;
+  grouped: boolean;
+};
+
+export const defaultColumns: AiRunColumns = {
+  sourceAndGpu: true,
+  compute: true,
+  cost: false,
+  grouped: true,
+};
+
+export const DEFAULT_DAYS = 30;
+const DAY_MS = 86_400_000;
+
+export function paramsOf(filters: AiRunFilters, now: Date): ListAiRunsParams {
+  const days = filters.days ?? DEFAULT_DAYS;
+  const params: ListAiRunsParams = {};
+  if (days > 0) params.since = new Date(now.getTime() - days * DAY_MS).toISOString();
+  if (filters.q?.trim()) params.q = filters.q.trim();
+  if (filters.project) params.project_id = [filters.project];
+  if (filters.model) params.model = [filters.model];
+  if (filters.status)
+    params.status = [filters.status as NonNullable<ListAiRunsParams["status"]>[0]];
+  if (filters.by) params.started_by = [filters.by];
+  if (filters.folder) params.folder = filters.folder;
+  if (filters.source)
+    params.source = [filters.source as NonNullable<ListAiRunsParams["source"]>[0]];
+  if (filters.gpu) params.gpu = [filters.gpu];
+  return params;
+}
+
+export function exportQuery(params: ListAiRunsParams): string {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value === undefined || value === null) continue;
+    for (const item of Array.isArray(value) ? value : [value]) search.append(key, String(item));
+  }
+  const text = search.toString();
+  return text ? `?${text}` : "";
+}
+
+export function formatCompute(seconds: number): string {
+  if (seconds <= 0) return "0 min";
+  const minutes = Math.max(1, Math.round(seconds / 60));
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (hours === 0) return `${minutes} min`;
+  return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`;
+}
+
+export function formatDollars(value: number | null): string {
+  if (value === null) return "";
+  return value < 0.01 ? "<$0.01" : `$${value.toFixed(2)}`;
+}
+
+export const formatCount = (value: number) => value.toLocaleString("en-GB");
+
+export function computeText(launch: AiLaunch): string {
+  if (launch.source === "imported") return "Not run here";
+  if (launch.source === "lab")
+    return launch.tiles === null ? "External" : `${formatCount(launch.tiles)} tiles`;
+  return formatCompute(launch.gpu_seconds);
+}
+
+export function costText(launch: AiLaunch): string {
+  if (launch.source === "imported") return "";
+  if (launch.source === "lab")
+    return launch.external_estimate_dollars === null
+      ? "External"
+      : `External, about ${formatDollars(launch.external_estimate_dollars)}`;
+  return formatDollars(launch.cost_dollars);
+}
+
+export function sourceText(launch: AiLaunch): string {
+  if (launch.source === "imported") return "Imported file";
+  if (launch.source === "lab") return "Lab model";
+  return "Parfocal GPU";
+}
+
+export function runLine(launch: AiLaunch): string {
+  const head =
+    launch.kind === "view-embedding"
+      ? "for search and similar slides"
+      : launch.kind === "tumor-map"
+        ? "CAMELYON tumor model"
+        : launch.model_version;
+  if (launch.source === "imported") return "Imported file";
+  return [head, sourceText(launch), ...launch.gpus].filter(Boolean).join(" · ");
+}
+
+export function runName(launch: AiLaunch): string {
+  if (launch.source === "imported") return launch.file_name ?? launch.model_title;
+  const count = launch.slides.length;
+  if (count === 1 && launch.kind === "model-run") {
+    const only = launch.slides[0];
+    return `${launch.model_title} · ${only ? slideName(only, 1) : ""}`;
+  }
+  return `${launch.model_title} · ${count} ${count === 1 ? "slide" : "slides"}`;
+}
+
+export function slideName(slide: AiRunSlide, total: number): string {
+  return slide.blinded || slide.name === null ? `Slide ${slide.position} of ${total}` : slide.name;
+}
+
+export type StatusLook = { text: string; tone: "running" | "done" | "failed" | "muted" };
+
+export function launchStatusLook(launch: AiLaunch): StatusLook {
+  const total = launch.slides.length;
+  switch (launch.status) {
+    case "running":
+    case "queued":
+      return { text: `Running, ${launch.done} of ${total}`, tone: "running" };
+    case "paused":
+      return { text: "Paused", tone: "muted" };
+    case "failed":
+      return {
+        text: `${launch.failed} ${launch.failed === 1 ? "slide" : "slides"} failed`,
+        tone: "failed",
+      };
+    case "cancelled":
+      return { text: "Canceled", tone: "muted" };
+    case "imported":
+      return { text: "Imported", tone: "muted" };
+    default:
+      return { text: "Done", tone: "done" };
+  }
+}
+
+export function foundText(cells: number | null, regions: number | null): string {
+  if (cells) return `${formatCount(cells)} cells`;
+  if (regions) return `${formatCount(regions)} regions`;
+  return "";
+}
+
+const errorTexts: Record<string, string> = {
+  "gpu-out-of-memory": "Out of GPU memory",
+  "worker-lost": "The worker stopped three times",
+  "slide-unreadable": "The slide could not be read",
+};
+
+export function failureText(slide: AiRunSlide): string {
+  if (slide.status === "paused") return "Paused";
+  if (slide.status !== "failed") return "";
+  return errorTexts[slide.error_code ?? ""] ?? "Failed";
+}
+
+export function slideStatusLook(slide: AiRunSlide): StatusLook {
+  if (slide.status === "failed") return { text: failureText(slide), tone: "failed" };
+  if (slide.status === "running" || slide.status === "queued")
+    return { text: slide.status === "running" ? "Running" : "Queued", tone: "running" };
+  if (slide.status === "done") return { text: "Done", tone: "done" };
+  if (slide.status === "imported") return { text: "Imported", tone: "muted" };
+  if (slide.status === "cancelled") return { text: "Canceled", tone: "muted" };
+  return { text: slide.status === "paused" ? "Paused" : slide.status, tone: "muted" };
+}
+
+export const retryable = (launch: AiLaunch) =>
+  launch.slides.filter((slide) => slide.actions.includes("retry") && slide.run_id !== null);
+
+export const canRunAgain = (launch: AiLaunch) =>
+  launch.kind === "model-run" && launch.source !== "imported";
+
+export function metaLine(
+  totals: { launches: number; slides: number; gpu_seconds: number },
+  days: number,
+) {
+  const period = days > 0 ? `in the last ${days} days` : "in all time";
+  return `${totals.launches} ${totals.launches === 1 ? "run" : "runs"} · ${totals.slides} ${
+    totals.slides === 1 ? "slide" : "slides"
+  } · ${formatCompute(totals.gpu_seconds)} of compute ${period}`;
+}
+
+export type ColumnStore = Pick<Storage, "getItem" | "setItem">;
+
+export const columnsKey = (userId: string) => `parfocal.ai-runs.columns.${userId}`;
+
+export function readColumns(store: ColumnStore | undefined, userId: string): AiRunColumns {
+  try {
+    const saved = store?.getItem(columnsKey(userId));
+    if (!saved) return defaultColumns;
+    const parsed = JSON.parse(saved) as Partial<AiRunColumns>;
+    return {
+      sourceAndGpu: parsed.sourceAndGpu ?? defaultColumns.sourceAndGpu,
+      compute: parsed.compute ?? defaultColumns.compute,
+      cost: parsed.cost ?? defaultColumns.cost,
+      grouped: parsed.grouped ?? defaultColumns.grouped,
+    };
+  } catch {
+    return defaultColumns;
+  }
+}
+
+export function saveColumns(store: ColumnStore | undefined, userId: string, columns: AiRunColumns) {
+  try {
+    store?.setItem(columnsKey(userId), JSON.stringify(columns));
+  } catch {
+    return;
+  }
+}
+
+export function activityOf(launch: AiLaunch): { at: string; text: string }[] {
+  const total = launch.slides.length;
+  const who = launch.on_upload ? "On upload, Parfocal" : (launch.started_by_name ?? "Someone");
+  const lines = [
+    {
+      at: launch.started_at,
+      text: `${who} started the run on ${total} ${total === 1 ? "slide" : "slides"}`,
+    },
+  ];
+  for (const slide of launch.slides) {
+    if (slide.status === "failed" && slide.finished_at)
+      lines.push({
+        at: slide.finished_at,
+        text: `${slideName(slide, total)} stopped, ${failureText(slide).toLowerCase()}`,
+      });
+  }
+  if (launch.finished_at && launch.done > 0)
+    lines.push({
+      at: launch.finished_at,
+      text: `${launch.done} ${launch.done === 1 ? "slide" : "slides"} finished`,
+    });
+  return lines.sort((a, b) => a.at.localeCompare(b.at));
+}

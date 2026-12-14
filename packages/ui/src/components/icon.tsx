@@ -47,6 +47,7 @@ const iconLabels = {
   minus: msg`Remove`,
   pause: msg`Pause`,
   undo: msg`Undo`,
+  retry: msg`Retry`,
   target: msg`Target`,
   key: msg`Key`,
   lock: msg`Locked`,

@@ -23,7 +23,7 @@ import { destinations, uploadProjectId } from "./destinations.ts";
 import { JobsTrayProvider } from "./jobs-tray.tsx";
 import { MaintenanceBanner } from "./maintenance-banner.tsx";
 import { useOverlay } from "./overlays.ts";
-import { canCreateProjects } from "./project-creation.ts";
+import { canCreateProjects, seesAiRuns } from "./project-creation.ts";
 import { useRoutePending } from "./route-progress.tsx";
 import { useGoTo, useRouterLink } from "./router-link.tsx";
 import { foldedShellRouteIds } from "./shell-routes.ts";
@@ -58,6 +58,7 @@ function useActiveItem(): string | undefined {
   if (ids.includes("/")) return "home";
   if (ids.includes("/my-work")) return "my-work";
   if (ids.includes("/team")) return "team";
+  if (ids.includes("/ai-runs")) return "ai-runs";
   if (ids.includes("/search")) return "search";
   return params.projectId;
 }
@@ -117,6 +118,16 @@ export function GlobalShell({ children }: { children: ReactNode }) {
       title: t`Workspace`,
       items: [
         { id: "team", href: destinations.team(), label: t`Team`, icon: "users" },
+        ...(seesAiRuns(me, projects.length)
+          ? [
+              {
+                id: "ai-runs",
+                href: destinations.aiRuns(),
+                label: t`AI runs`,
+                icon: "flask" as const,
+              },
+            ]
+          : []),
         ...(canOpenAdmin(me)
           ? [{ id: "admin", href: destinations.admin(), label: t`Admin`, icon: "sliders" as const }]
           : []),

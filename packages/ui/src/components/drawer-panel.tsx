@@ -12,6 +12,7 @@ type DrawerPanelProps = {
   width: number;
   onClose: () => void;
   footer?: ReactNode;
+  actions?: ReactNode;
   scrim?: boolean;
   children: ReactNode;
   testId?: string;
@@ -24,6 +25,7 @@ function DrawerPanel({
   width,
   onClose,
   footer,
+  actions,
   scrim = true,
   children,
   testId,
@@ -41,6 +43,12 @@ function DrawerPanel({
         <b className={cn("min-w-0 truncate", scrim ? "text-title-sm" : "text-body")}>{title}</b>
         {hint ? <span className="min-w-0 truncate text-body-sm text-fg-dim">{hint}</span> : null}
         <span className="flex-1" />
+        {actions ? (
+          <>
+            <span className="flex flex-none items-center gap-0.5">{actions}</span>
+            <span aria-hidden="true" className="mx-0.5 h-5 w-px bg-line" />
+          </>
+        ) : null}
         <Button size="icon" variant="ghost" aria-label={t`Close`} onClick={onClose}>
           <Icon name="close" />
         </Button>

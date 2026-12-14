@@ -48,6 +48,7 @@ type RunModelWindowProps = {
   projectId: string;
   scene: RunModelScene;
   slideIds?: string[] | undefined;
+  modelName?: string | undefined;
   onClose: () => void;
   onStarted: () => void;
 };
@@ -56,6 +57,7 @@ export function RunModelWindow({
   projectId,
   scene,
   slideIds,
+  modelName,
   onClose,
   onStarted,
 }: RunModelWindowProps) {
@@ -80,7 +82,9 @@ export function RunModelWindow({
       slidesChosen={(slideIds?.length ?? 0) > 0}
       initialModel={startingModel(
         models,
-        scene === "lab" && labModel ? labModel.id : defaults.model_id,
+        scene === "lab" && labModel
+          ? labModel.id
+          : (models.find((model) => model.name === modelName)?.id ?? defaults.model_id),
       )}
       menuOpen={scene === "menu"}
       onClose={onClose}

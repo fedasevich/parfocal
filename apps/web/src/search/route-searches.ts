@@ -86,6 +86,11 @@ export const popoutSearch = lenientSearch({
 export const runModelSearch = lenientSearch({
   scene: sceneField(mockScenes.runmodel),
   slides: z.array(z.string()).optional(),
+  model: z.string().optional(),
+});
+
+export const aiRunsSearch = lenientSearch({
+  run: z.string().optional(),
 });
 
 export const slideSearch = lenientSearch({

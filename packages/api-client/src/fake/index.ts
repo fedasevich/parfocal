@@ -3,6 +3,7 @@ import type { RequestHandler } from "msw";
 import { getParfocalAPIMock } from "../generated/api.msw.ts";
 import { adjudicationHandlers } from "./adjudication-handlers.ts";
 import { adminHandlers } from "./admin-handlers.ts";
+import { aiRunsHandlers } from "./ai-runs-handlers.ts";
 import { annotationHandlers } from "./annotation-handlers.ts";
 import { passwordSignInHandlers } from "./auth-handlers.ts";
 import { bestEmbeddingHandlers } from "./best-embedding-handlers.ts";
@@ -61,6 +62,7 @@ export function fakeApiHandlers(scope: FakeApiScope): RequestHandler[] {
   faker.seed(fakeDataSeed);
   return [
     ...statusHandlers(),
+    ...aiRunsHandlers(),
     ...bestEmbeddingHandlers(),
     ...runStreamHandlers(),
     ...viewerIssueHandlers(),

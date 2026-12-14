@@ -60,6 +60,7 @@ export const destinations = {
   evaluation: (taskId: string) => `/tasks/${taskId}/evaluation`,
   team: (link: { scene?: string; task?: string; focus?: string | undefined } = {}) =>
     `/team${query({ scene: link.scene, task: link.task, focus: link.focus })}`,
+  aiRuns: (run?: string) => `/ai-runs${query({ run })}`,
   settings: (section: SettingsSection) => `/settings/${section}`,
   admin: () => "/admin",
   developer: (section?: string) => `/developer${query({ section })}`,
