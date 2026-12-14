@@ -66,10 +66,16 @@ export function AiRunDrawer({
   const failedPart = Math.round((100 * launch.failed) / Math.max(1, total));
   const largest = Math.max(1, ...launch.classes.map((item) => item.count));
   const who = launch.on_upload ? t`on upload` : t`started by ${launch.started_by_name ?? ""}`;
+  const [controlling, setControlling] = useState<string | null>(null);
   const control = async (kind: "resume" | "cancel", runId: string) => {
-    if (kind === "resume") await resumeModelRun(launch.project_id, runId);
-    else await cancelModelRun(launch.project_id, runId);
-    await actions.refresh();
+    setControlling(`${kind}:${runId}`);
+    try {
+      if (kind === "resume") await resumeModelRun(launch.project_id, runId);
+      else await cancelModelRun(launch.project_id, runId);
+      await actions.refresh();
+    } finally {
+      setControlling(null);
+    }
   };
   return (
     <DrawerPanel
@@ -108,6 +114,7 @@ export function AiRunDrawer({
               variant="ghost"
               aria-label={t`Download results`}
               title={t`Download results`}
+              busy={actions.downloading(launch)}
               onClick={() => void actions.download(launch)}
             >
               <Icon name="download" />
@@ -118,6 +125,7 @@ export function AiRunDrawer({
             variant="ghost"
             aria-label={t`Copy link`}
             title={t`Copy link`}
+            busy={actions.copying(launch)}
             onClick={() => void actions.copyLink(launch)}
           >
             <Icon name="link" />
@@ -132,7 +140,11 @@ export function AiRunDrawer({
             </Button>
           ) : null}
           {failed.length > 0 ? (
-            <Button variant="primary" onClick={() => void actions.retry(launch.project_id, failed)}>
+            <Button
+              variant="primary"
+              busy={actions.retrying(failed)}
+              onClick={() => void actions.retry(launch.project_id, failed)}
+            >
               {failed.length === 1
                 ? t`Retry the failed slide`
                 : t`Retry ${failed.length} failed slides`}
@@ -207,6 +219,7 @@ export function AiRunDrawer({
                       variant="ghost"
                       aria-label={t`Retry ${name}`}
                       title={t`Retry`}
+                      busy={actions.retrying([slide])}
                       onClick={() => void actions.retry(launch.project_id, [slide])}
                     >
                       <Icon name="retry" />
@@ -218,6 +231,7 @@ export function AiRunDrawer({
                       variant="ghost"
                       aria-label={t`Resume ${name}`}
                       title={t`Resume`}
+                      busy={controlling === `resume:${slide.run_id}`}
                       onClick={() => void control("resume", slide.run_id ?? "")}
                     >
                       <Icon name="next" />
@@ -229,6 +243,7 @@ export function AiRunDrawer({
                       variant="ghost"
                       aria-label={t`Cancel ${name}`}
                       title={t`Cancel`}
+                      busy={controlling === `cancel:${slide.run_id}`}
                       onClick={() => void control("cancel", slide.run_id ?? "")}
                     >
                       <Icon name="x-circle" />

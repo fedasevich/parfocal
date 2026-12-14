@@ -68,6 +68,16 @@ const skippedHandlers: [string, RegExp, string][] = [
   ["apps/web/src/screens/viewer/full-viewer.tsx", /pick\(undefined\)/, "it only moves the view"],
   ["apps/web/src/screens/viewer/object-table.tsx", /onCsv/, "the CSV is built in the browser"],
   ["apps/web/src/annotations/layers-panel.tsx", /./, annotationEdits],
+  [
+    "apps/web/src/screens/ai-runs/ai-run-drawer.tsx",
+    /runAgain/,
+    "Run again only opens Run a model",
+  ],
+  [
+    "apps/web/src/screens/ai-runs/ai-runs-screen.tsx",
+    /runAgain/,
+    "Run again only opens Run a model",
+  ],
   ["apps/web/src/viewer/slide-stage.tsx", /StageMeasurementCard\.onApply/, annotationEdits],
   ["packages/ui/src/components/cells-panel.tsx", /./, decisions],
   ["packages/ui/src/components/notifications-panel.tsx", /onOpen/, "it opens the page at once"],

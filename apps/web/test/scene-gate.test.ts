@@ -71,6 +71,7 @@ const productRoutes: Record<string, readonly string[]> = {
   "tasks.$taskId.sign-off.tsx": [],
   "tasks.$taskId.submitted.tsx": [],
   "team.tsx": ["nudge", "reassign", "signoff"],
+  "ai-runs.tsx": [],
 };
 
 const devToolsOnly = [

@@ -80,12 +80,14 @@ function IconAction({
   title,
   onClick,
   href,
+  busy = false,
 }: {
   icon: "popout" | "download" | "retry" | "more" | "x-circle" | "next";
   label: string;
   title: string;
   onClick?: () => void;
   href?: string;
+  busy?: boolean;
 }) {
   if (href !== undefined)
     return (
@@ -101,7 +103,14 @@ function IconAction({
       </Button>
     );
   return (
-    <Button size="icon-sm" variant="ghost" aria-label={label} title={title} onClick={onClick}>
+    <Button
+      size="icon-sm"
+      variant="ghost"
+      aria-label={label}
+      title={title}
+      onClick={onClick}
+      busy={busy}
+    >
       <Icon name={icon} />
     </Button>
   );
@@ -182,6 +191,7 @@ function LaunchStatus({ launch }: { launch: AiLaunch }) {
       {failed.length > 0 ? (
         <Button
           size="xs"
+          busy={actions.retrying(failed)}
           onClick={() => void actions.retry(launch.project_id, failed)}
           aria-label={t`Retry the failed slides of ${launch.model_title}`}
         >
@@ -425,6 +435,7 @@ function LaunchRow({
                 label={t`Download results of ${launch.model_title}`}
                 title={t`Download results`}
                 onClick={() => void actions.download(launch)}
+                busy={actions.downloading(launch)}
               />
             ) : null}
             <RunMenu launch={launch} onDetails={onDetails} />
@@ -478,6 +489,7 @@ export function AiRunsScreen({
   };
   const [filters, setFilters] = useState<AiRunFilters>({ days: DEFAULT_DAYS });
   const [moreOpen, setMoreOpen] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [limit, setLimit] = useState(25);
   const params = useMemo(() => paramsOf(filters, now()), [filters]);
@@ -489,10 +501,12 @@ export function AiRunsScreen({
   const drawerLaunch = page?.launches.find((launch) => launch.id === openRun);
   const options = page?.options;
   const exportCsv = async () => {
+    setExporting(true);
     const response = await fetch(`${getExportAiRunsUrl()}${exportQuery(params)}`, {
       credentials: "same-origin",
     });
     if (response.ok) await saveResponse(response, "ai-runs.csv");
+    setExporting(false);
   };
   const toggle = (id: string) =>
     setExpanded((before) => {
@@ -515,7 +529,7 @@ export function AiRunsScreen({
             {page ? metaLine(page.totals, days) : " "}
           </p>
         </div>
-        <Button onClick={() => void exportCsv()}>
+        <Button busy={exporting} onClick={() => void exportCsv()}>
           <Trans>Export CSV</Trans>
         </Button>
       </header>
