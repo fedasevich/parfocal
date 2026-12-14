@@ -2,6 +2,25 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.122.0 (2026-12-14)
+
+### Features
+
+- PILOT-085: Show an object's outline shape wherever it has no picture
+
+### Fixes
+
+- PROTO-270: Take back unfinished PILOT-085 lines that rode along in the dots commit
+
+### Docs
+
+- PROTO-270: Record pan frames before and after and tick
+- PILOT-085: Release the board claim
+
+### Other
+
+- PROTO-270: Restore the PILOT-085 outline shape lines in the result cells stage
+
 ## v0.121.2 (2026-12-14)
 
 ### Fixes
