@@ -238,18 +238,29 @@ function SetCells({
       current = false;
     };
   }, [paged, focus, set.id, paints, engine]);
+  const density = useMemo(() => module.createOverlayController(engine), [module, engine]);
+  useEffect(() => () => density.clear(), [density]);
   useEffect(() => {
     if (paged === null || version < 0) return;
     const loaded = outlines ? chunkCells(set.id, paged, paints) : [];
     const outlined = loaded.length > 0;
-    const cells = outlined ? loaded : summaryCells(set.id, paged.summary);
+    const raster = outlined || !paged.paged ? null : paged.density();
+    if (raster === null) density.clear();
+    else
+      density.set(
+        module.createRasterOverlay({ id: `result-density-${set.id}`, kind: "heatmap", raster }),
+      );
+    const cells = outlined ? loaded : raster === null ? summaryCells(set.id, paged.summary) : [];
     drawing.setChoices(
       outlined ? { draw: "outline", colorBy: "class" } : { draw: "dots", colorBy: "score" },
     );
     drawing.setObjects(cells);
     drawing.setCurrent(picked?.id ?? null);
-    setDrawn({ cells: cells.length, as: outlined ? "outlines" : "dots" });
-  }, [drawing, paged, version, outlines, set.id, paints, picked]);
+    setDrawn({
+      cells: outlined || raster === null ? cells.length : paged.summary.count,
+      as: outlined ? "outlines" : raster === null ? "dots" : "density",
+    });
+  }, [drawing, density, module, paged, version, outlines, set.id, paints, picked]);
   useStageClick(frame, engine, paged !== null && outlines, (at) => {
     if (paged === null) return;
     const reach = pickSlopScreenPixels / 2 ** engine.getCamera().zoom;

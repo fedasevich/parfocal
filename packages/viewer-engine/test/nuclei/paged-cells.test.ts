@@ -348,6 +348,23 @@ describe("a whole slide view of a set with the deployed 1,224,058 cell chunk lay
     assert.equal(cells.stats().residentChunks, 0);
   });
 
+  it("draws the overview as one density raster with weight over every tile that has cells", async () => {
+    const cells = await PagedCells.open(layoutSource(), { pagedAbove: 0 });
+    const raster = cells.density();
+    assert.ok(raster !== null);
+    assert.equal(cells.density(), raster);
+    assert.ok(raster.width * raster.height <= 1026 * 1026);
+    const { area, width, height, rgba } = raster;
+    const step = area.width / width;
+    for (const [x, y, count] of layout.tiles) {
+      if (count === 0) continue;
+      const column = Math.floor((x + layout.grid / 2 - area.x) / step);
+      const row = Math.floor((y + layout.grid / 2 - area.y) / step);
+      assert.ok(column >= 0 && column < width && row >= 0 && row < height);
+      assert.ok((rgba[(row * width + column) * 4 + 3] ?? 0) > 0, `tile ${x},${y}`);
+    }
+  });
+
   it("pages every chunk under a 6.8x view and keeps them within the vertex budget", async () => {
     const source = layoutSource();
     const cells = await PagedCells.open(source, { pagedAbove: 0 });

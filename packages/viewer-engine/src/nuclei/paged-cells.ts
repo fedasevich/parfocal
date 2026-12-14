@@ -1,5 +1,6 @@
 import type { TypedOutline } from "../overlay/outline-modes.ts";
 import type { ClassName } from "../overlay/outline-style.ts";
+import type { RasterData } from "../overlay/types.ts";
 import { type CellChunk, readCellChunk } from "./cell-chunk.ts";
 import {
   type CellConfidence,
@@ -18,6 +19,7 @@ import {
 } from "./cell-summary.ts";
 import { ChunkCache, DEFAULT_VERTEX_BUDGET } from "./chunk-cache.ts";
 import { decodePfc } from "./pfc.ts";
+import { summaryDensity } from "./summary-density.ts";
 
 export const PAGED_ABOVE = 200_000;
 export const VIEW_PAD = 0.25;
@@ -124,6 +126,7 @@ export class PagedCells {
   private readonly aborter = new AbortController();
   private keep: ReadonlySet<number> = new Set();
   private generation = 0;
+  private densityRaster: RasterData | null | undefined;
 
   readonly summary: CellSummary;
   readonly paged: boolean;
@@ -155,6 +158,11 @@ export class PagedCells {
     this.aborter.abort();
     this.cache.clear();
     this.pending.clear();
+  }
+
+  density(): RasterData | null {
+    if (this.densityRaster === undefined) this.densityRaster = summaryDensity(this.summary);
+    return this.densityRaster;
   }
 
   fits(view: Rect): boolean {
