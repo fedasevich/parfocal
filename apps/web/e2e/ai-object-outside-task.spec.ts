@@ -29,6 +29,11 @@ async function clickUntilPicked(page: Page, stage: Locator, marker: Locator) {
   return picked;
 }
 
+async function expectShape(outline: Locator) {
+  await expect(outline).toBeVisible();
+  expect(await outline.locator("path").getAttribute("d")).toMatch(/^M[\d. LM-]+Z$/);
+}
+
 async function expectTaskNote(card: Locator) {
   await expect(card).toBeVisible();
   const note = card.getByTestId("picked-in-task-note");
@@ -52,6 +57,7 @@ test("picking an AI cell outside a task shows its facts, the sentence and the bu
   const card = page.getByTestId("picked-cell");
   await expect(page.getByTestId("picked-cell-id")).toHaveText(picked);
   await expect(page.getByTestId("picked-cell-type")).not.toHaveText("");
+  await expectShape(card.getByTestId("picked-cell-outline"));
   await expectTaskNote(card);
 });
 
@@ -92,6 +98,7 @@ test("picking an AI region outside a task shows its facts, the sentence and the 
     .locator(`[data-testid="picked-region"][data-region^="${samSet}"]`);
   await expect(card).toBeVisible();
   await expect(card.getByTestId("picked-region-type")).not.toHaveText("");
+  await expectShape(card.getByTestId("picked-region-outline"));
   await expectTaskNote(card);
 });
 

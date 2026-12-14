@@ -7,7 +7,7 @@ const rt14 = "00000000-0000-4000-8007-000000000014";
 test.describe.configure({ timeout: 90_000 });
 test.use({ viewport: { width: 1440, height: 900 } });
 
-test("a cell whose crop answers 404 shows a quiet placeholder and is not asked for again", async ({
+test("a cell whose crop answers 404 shows its outline shape and is not asked for again", async ({
   page,
 }) => {
   await page.addInitScript(
@@ -38,7 +38,13 @@ test("a cell whose crop answers 404 shows a quiet placeholder and is not asked f
   const card = page.getByTestId("object-foot");
   await expect(card).toHaveAttribute("data-object", "C2");
   await expect(card.getByTestId("object-foot-crop-missing")).toBeVisible();
-  await expect(card.getByRole("img", { name: "No image of cell C2" })).toBeVisible();
+  await expect(card.getByRole("img", { name: "Outline of cell C2" })).toBeVisible();
+  const outline = card.getByTestId("object-foot-outline");
+  await expect(outline).toBeVisible();
+  expect(await outline.locator("path").getAttribute("d")).toMatch(/^M[\d. LM-]+Z$/);
+  await card.getByTestId("object-foot-crop-missing").screenshot({
+    path: "test-results/object-foot-outline.png",
+  });
   await expect(card.getByTestId("object-foot-crop")).toHaveCount(0);
   await expect(page.locator('img[src*="/cell-crops/"]')).toHaveCount(0);
   expect(answered.get(number)).toBe(404);

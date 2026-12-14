@@ -13498,6 +13498,11 @@ msgstr ""
 msgid "Outline of {0} settled for {1}"
 msgstr ""
 
+#. placeholder {0}: cell.object
+#: src/viewer/stage-objects-panel.tsx
+msgid "Outline of cell {0}"
+msgstr ""
+
 #. placeholder {0}: entry.letter
 #: src/screens/disagreements/adjudicator-view.tsx
 msgid "Outline of reviewer {0}"

@@ -4,6 +4,7 @@ import { at, isClosedKind, outlineOf, type Shape } from "./shapes.ts";
 export const thumbBoxPx = 20;
 export const thumbPaddingPx = 1.5;
 export const thumbPointLimit = 24;
+export const thumbSampleLimit = 256;
 
 export function fitRing(ring: Ring, box = thumbBoxPx, padding = thumbPaddingPx): Ring {
   if (ring.length === 0) return [];
@@ -54,5 +55,28 @@ export function thumbPathOf(shape: Shape): string | null {
   }
   const path = thumbPath(ring);
   cache.set(shape.points, path);
+  return path === "" ? null : path;
+}
+
+export function sampledRing(flat: ArrayLike<number>, limit = thumbSampleLimit): Ring {
+  const count = Math.floor(flat.length / 2);
+  const step = Math.max(1, count / limit);
+  const ring: [number, number][] = [];
+  for (let position = 0; position < count; position += step) {
+    const index = Math.floor(position) * 2;
+    ring.push([flat[index] ?? 0, flat[index + 1] ?? 0]);
+  }
+  return ring;
+}
+
+const flatCache = new WeakMap<object, string>();
+
+export function thumbPathOfRing(flat: ArrayLike<number> | null | undefined): string | null {
+  if (!flat || flat.length < 6) return null;
+  const key = flat as object;
+  const cached = flatCache.get(key);
+  if (cached !== undefined) return cached === "" ? null : cached;
+  const path = thumbPath(sampledRing(flat));
+  flatCache.set(key, path);
   return path === "" ? null : path;
 }

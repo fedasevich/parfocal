@@ -60,6 +60,7 @@ import {
   treeRows,
   unionBounds,
 } from "./layers-tree.ts";
+import { OutlineShape } from "./outline-shape.tsx";
 import { thumbPathOf } from "./outline-thumb.ts";
 import type { Extent, GroupId, Shape, ShapeId } from "./shapes.ts";
 
@@ -259,21 +260,7 @@ const Row = memo(function Row({
             />
           </label>
         ) : outline !== null ? (
-          <svg
-            aria-hidden="true"
-            data-testid="layers-row-outline"
-            viewBox="0 0 20 20"
-            className="size-5"
-          >
-            <path
-              d={outline}
-              fill={row.colour}
-              fillOpacity={0.28}
-              stroke={row.colour}
-              strokeWidth={1.25}
-              strokeLinejoin="round"
-            />
-          </svg>
+          <OutlineShape path={outline} colour={row.colour} testId="layers-row-outline" />
         ) : (
           <i
             aria-hidden="true"

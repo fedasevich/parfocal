@@ -3,6 +3,8 @@ import type { ReviewObject } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
 import { UnsureZoneList } from "@parfocal/ui/components/findings-panel";
 import { useState } from "react";
+import { OutlineShape } from "../annotations/outline-shape.tsx";
+import { thumbPathOfRing } from "../annotations/outline-thumb.ts";
 import { cellCropUrl, cropMissing, markCropMissing } from "../screens/cell-crop-url.ts";
 import { usePeople } from "../screens/people.ts";
 import type { ReviewConfidence } from "../screens/review/ai-wording.ts";
@@ -51,13 +53,20 @@ function CellCrop({ slideId, cell }: { slideId: string; cell: ReviewObject }) {
   const url = cellCropUrl(slideId, cell.number);
   const [missed, setMissed] = useState<string | null>(null);
   if (missed === url || cropMissing(url)) {
+    const shape = thumbPathOfRing(cell.outline);
     return (
       <span
         data-testid="object-foot-crop-missing"
         role="img"
-        aria-label={t`No image of cell ${cell.object}`}
-        className="block size-20 rounded-ctl border border-dashed border-line bg-chrome-2"
-      />
+        aria-label={
+          shape === null ? t`No image of cell ${cell.object}` : t`Outline of cell ${cell.object}`
+        }
+        className="grid size-20 place-items-center rounded-ctl border border-dashed border-line bg-chrome-2 text-fg-dim"
+      >
+        {shape === null ? null : (
+          <OutlineShape path={shape} className="size-14" testId="object-foot-outline" />
+        )}
+      </span>
     );
   }
   return (

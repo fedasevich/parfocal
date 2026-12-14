@@ -12,6 +12,8 @@ import { ToolRail, ToolRailButton, ToolRailGroup } from "@parfocal/ui/components
 import { Zone } from "@parfocal/ui/components/zone";
 import { cn } from "@parfocal/ui/lib/utils";
 import { type ReactNode, useEffect, useState } from "react";
+import { OutlineShape } from "../../annotations/outline-shape.tsx";
+import { thumbPathOfRing } from "../../annotations/outline-thumb.ts";
 import { useBindings } from "../../keys/personal-keys.ts";
 import { useHotkeys } from "../../keys/use-hotkeys.ts";
 import { formatMillimetres, useLengthUnits } from "../../measure/length-units.ts";
@@ -408,6 +410,12 @@ type ObjectListProps = {
   measurements?: MeasurementRow[];
 };
 
+function RegionShape({ outline }: { outline: readonly number[] | null | undefined }) {
+  const shape = thumbPathOfRing(outline);
+  if (shape === null) return null;
+  return <OutlineShape path={shape} className="size-4 text-fg-dim" testId="object-row-outline" />;
+}
+
 export function ObjectList({
   objects,
   counts,
@@ -482,7 +490,8 @@ export function ObjectList({
               >
                 <ObjectIdTag>{item.object}</ObjectIdTag>
                 <span className="grid">
-                  <span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <RegionShape outline={item.outline} />
                     <Trans>Tumor region</Trans>
                   </span>
                   <small className="inline-flex items-center gap-1.5 text-caption text-fg-dim">

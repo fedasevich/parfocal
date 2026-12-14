@@ -13503,6 +13503,11 @@ msgstr "Outline models"
 msgid "Outline of {0} settled for {1}"
 msgstr "Outline of {0} settled for {1}"
 
+#. placeholder {0}: cell.object
+#: src/viewer/stage-objects-panel.tsx
+msgid "Outline of cell {0}"
+msgstr "Outline of cell {0}"
+
 #. placeholder {0}: entry.letter
 #: src/screens/disagreements/adjudicator-view.tsx
 msgid "Outline of reviewer {0}"

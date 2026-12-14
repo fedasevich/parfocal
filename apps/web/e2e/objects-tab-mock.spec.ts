@@ -57,11 +57,19 @@ test("the Objects tab shows the summary, filters to open rows and decides T5 fro
   await expect(panel.getByText("49 of 55")).toBeVisible();
 });
 
-test("a row with an outline flies the camera to its object and docks its card", async ({
+test("a row with an outline shows its shape, flies the camera to its object and docks its card", async ({
   page,
 }) => {
   const objects = await openLive(page, `${outlined}?task=${rt14}`);
   const before = await centre(page);
+  const shape = objects
+    .locator('[data-testid="object-row"][data-object="R2"]')
+    .getByTestId("object-row-outline");
+  await expect(shape).toBeVisible();
+  expect(await shape.locator("path").getAttribute("d")).toMatch(/^M[\d. LM-]+Z$/);
+  await objects
+    .getByTestId("object-list")
+    .screenshot({ path: "test-results/object-row-outline.png" });
   await objects.locator('[data-testid="object-row"][data-object="R2"] button').click();
   await expect.poll(() => centre(page), { timeout: 10_000 }).not.toBe(before);
   await expect(page.getByTestId("object-foot")).toHaveAttribute("data-object", "R2");

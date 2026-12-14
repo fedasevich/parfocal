@@ -2,10 +2,13 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   fitRing,
+  sampledRing,
   thumbBoxPx,
   thumbPath,
   thumbPathOf,
+  thumbPathOfRing,
   thumbPointLimit,
+  thumbSampleLimit,
 } from "../src/annotations/outline-thumb.ts";
 import type { Shape } from "../src/annotations/shapes.ts";
 
@@ -79,4 +82,36 @@ test("points and markers have no outline and a rectangle gets one", () => {
   const path = thumbPathOf(rectangle);
   assert.ok(path?.startsWith("M"));
   assert.equal(thumbPathOf(rectangle), path);
+});
+
+test("a flat outline becomes a closed path that fits the box", () => {
+  const path = thumbPathOfRing([100, 500, 500, 500, 500, 600, 100, 600]);
+  assert.ok(path?.startsWith("M"));
+  assert.ok(path?.endsWith("Z"));
+  const numbers = (path ?? "").match(/[\d.]+/g)?.map(Number) ?? [];
+  assert.ok(numbers.every((value) => value >= 0 && value <= thumbBoxPx));
+});
+
+test("a flat outline with fewer than three points has no shape", () => {
+  assert.equal(thumbPathOfRing([1, 2, 3, 4]), null);
+  assert.equal(thumbPathOfRing(null), null);
+  assert.equal(thumbPathOfRing(undefined), null);
+});
+
+test("a long flat outline is sampled down before it is simplified", () => {
+  const flat: number[] = [];
+  for (let index = 0; index < 20_000; index += 1) {
+    const angle = (index / 20_000) * Math.PI * 2;
+    flat.push(1000 + Math.cos(angle) * 400, 1000 + Math.sin(angle) * 400);
+  }
+  assert.equal(sampledRing(flat).length, thumbSampleLimit);
+  const started = performance.now();
+  const path = thumbPathOfRing(flat);
+  assert.ok(performance.now() - started < 200);
+  assert.equal((path ?? "").split("L").length, thumbPointLimit);
+});
+
+test("the same flat outline gives the same path from the cache", () => {
+  const flat = [0, 0, 10, 0, 10, 10, 0, 10];
+  assert.equal(thumbPathOfRing(flat), thumbPathOfRing(flat));
 });
