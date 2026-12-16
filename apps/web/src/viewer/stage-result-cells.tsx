@@ -10,6 +10,7 @@ import {
   useListResultSetRegions,
   useListSlideResultSets,
 } from "@parfocal/api-client";
+import { Slider } from "@parfocal/ui/components/slider";
 import { Switch } from "@parfocal/ui/components/switch";
 import {
   type RefObject,
@@ -46,6 +47,7 @@ import {
   regionAt,
 } from "./result-cell-pick.ts";
 import { chosenAmong, shownByDefault } from "./result-set-state.ts";
+import { chooseSetOpacity, setOpacityRange, useSetOpacity } from "./set-opacity.ts";
 import {
   chunkCells,
   mergeRegions,
@@ -204,6 +206,7 @@ function SetCells({
   where: PickPlace;
 }) {
   const { paged, version } = usePagedCells(set.id);
+  const opacity = useSetOpacity(set.id);
   const bigEnough = useCellsBigEnough(engine, paged, zoomGated);
   const pagedVisible = useCellsBigEnough(engine, paged, paged?.paged ?? false, lodDensityBelowPx);
   const outlinesShown = outlinesWanted || (zoomGated && bigEnough);
@@ -262,6 +265,11 @@ function SetCells({
     [module, engine, set.id],
   );
   useEffect(() => () => chunkDrawings.clear(), [chunkDrawings]);
+  useEffect(() => {
+    const choices = { draw: "outline", colorBy: "class", opacity };
+    drawing.setChoices(choices);
+    chunkDrawings.setChoices(choices);
+  }, [drawing, chunkDrawings, opacity]);
   const paintsKey = useMemo(() => JSON.stringify(paints), [paints]);
   useEffect(() => {
     if (paged === null || version < 0) return;
@@ -283,7 +291,12 @@ function SetCells({
       if (raster === null) density.clear();
       else
         density.set(
-          module.createRasterOverlay({ id: `result-density-${set.id}`, kind: "heatmap", raster }),
+          module.createRasterOverlay({
+            id: `result-density-${set.id}`,
+            kind: "heatmap",
+            raster,
+            opacity: opacity / 100,
+          }),
         );
       drawing.setObjects([]);
       setDrawn(
@@ -299,9 +312,13 @@ function SetCells({
     if (raster === null) density.clear();
     else
       density.set(
-        module.createRasterOverlay({ id: `result-density-${set.id}`, kind: "heatmap", raster }),
+        module.createRasterOverlay({
+          id: `result-density-${set.id}`,
+          kind: "heatmap",
+          raster,
+          opacity: opacity / 100,
+        }),
       );
-    drawing.setChoices({ draw: "outline", colorBy: "class" });
     drawing.setObjects(loaded);
     setDrawn(
       outlined
@@ -319,6 +336,7 @@ function SetCells({
     set.id,
     paints,
     paintsKey,
+    opacity,
   ]);
   useEffect(() => {
     if (paged === null) return;
@@ -351,6 +369,7 @@ function SetCells({
         drawn={drawn}
         resident={paged?.cache.size ?? 0}
         picked={picked}
+        opacity={opacity}
       />
     </>
   );
@@ -529,12 +548,14 @@ function SetCellsMarker({
   drawn,
   resident,
   picked,
+  opacity,
 }: {
   frame: RefObject<HTMLDivElement | null>;
   set: ResultSet;
   drawn: { cells: number; as: string };
   resident: number;
   picked: PickedCell | null;
+  opacity: number;
 }) {
   return (
     <div
@@ -547,6 +568,7 @@ function SetCellsMarker({
       data-cells={drawn.cells}
       data-drawn={drawn.as}
       data-resident={resident}
+      data-opacity={opacity}
     />
   );
 }
@@ -585,10 +607,11 @@ function SetRegions({
     () => setRegions(set.id, [...kept.values()], paints),
     [kept, set.id, paints],
   );
+  const opacity = useSetOpacity(set.id);
   useEffect(() => {
-    drawing.setChoices({ draw: "outline", colorBy: "class" });
+    drawing.setChoices({ draw: "outline", colorBy: "class", opacity });
     drawing.setObjects(regions);
-  }, [drawing, regions]);
+  }, [drawing, regions, opacity]);
   const [picked, setPicked] = useState<PickedRegion | null>(null);
   useStageClick(frame, engine, kept.size > 0, (at) =>
     setPicked(regionAt(set.id, [...kept.values()], paints, at)),
@@ -606,6 +629,7 @@ function SetRegions({
         box={params === undefined ? "" : `${box.left},${box.top},${box.right},${box.bottom}`}
         truncated={page?.truncated ?? false}
         picked={picked?.id ?? ""}
+        opacity={opacity}
       />
     </>
   );
@@ -619,6 +643,7 @@ function SetRegionsMarker({
   box,
   truncated,
   picked,
+  opacity,
 }: {
   frame: RefObject<HTMLDivElement | null>;
   set: ResultSet;
@@ -627,6 +652,7 @@ function SetRegionsMarker({
   box: string;
   truncated: boolean;
   picked: string;
+  opacity: number;
 }) {
   return (
     <div
@@ -638,6 +664,7 @@ function SetRegionsMarker({
       data-regions={regions}
       data-paged={paged}
       data-box={box}
+      data-opacity={opacity}
       data-truncated={truncated}
     />
   );
@@ -656,33 +683,60 @@ function useSetPaints(setId: string) {
   );
 }
 
-function ClassLegend({ set, paints }: { set: ResultSet; paints: readonly ClassPaint[] }) {
-  const rows = paints.filter((paint): paint is ClassPaint => paint !== undefined);
+function ClassLegend({ set }: { set: ResultSet }) {
+  const { t } = useLingui();
+  const rows = useSetPaints(set.id).filter((paint): paint is ClassPaint => paint !== undefined);
   if (rows.length === 0) return null;
   return (
-    <DockCard section="display" order={2}>
-      <section className={dockedCard} data-testid="class-legend" data-set={set.id}>
-        <h3 className="truncate font-medium text-fg">{set.name}</h3>
-        <ul className="grid gap-1">
-          {rows.map((paint) => (
-            <li
-              key={paint.name}
-              className="flex items-center gap-2 text-fg-dim"
-              data-testid="class-legend-row"
-              data-class={paint.name}
-              data-colour={paint.hex}
-            >
-              <span
-                aria-hidden
-                className="size-3 shrink-0 rounded-[3px]"
-                style={{ background: paint.hex }}
-              />
-              <span className="truncate">{paint.name}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
-    </DockCard>
+    <ul
+      className="m-0 grid list-none gap-1 p-0"
+      aria-label={t`Colours in ${set.name}`}
+      data-testid="class-legend"
+      data-set={set.id}
+    >
+      {rows.map((paint) => (
+        <li
+          key={paint.name}
+          className="flex items-center gap-2 text-caption text-fg-dim"
+          data-testid="class-legend-row"
+          data-class={paint.name}
+          data-colour={paint.hex}
+        >
+          <span
+            aria-hidden
+            className="size-3 shrink-0 rounded-[3px]"
+            style={{ background: paint.hex }}
+          />
+          <span className="truncate">{paint.name}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function SetOpacity({ set }: { set: ResultSet }) {
+  const { t } = useLingui();
+  const opacity = useSetOpacity(set.id);
+  return (
+    <div className="flex items-center gap-3 text-caption text-fg-dim">
+      <span className="shrink-0">
+        <Trans>Opacity</Trans>
+      </span>
+      <Slider
+        className="min-w-0 flex-1"
+        value={opacity}
+        min={setOpacityRange.min}
+        max={setOpacityRange.max}
+        step={setOpacityRange.step}
+        getAriaLabel={() => t`Opacity of ${set.name}`}
+        onValueChange={(next: number | readonly number[]) =>
+          chooseSetOpacity(set.id, typeof next === "number" ? next : (next[0] ?? opacity))
+        }
+      />
+      <span className="w-10 shrink-0 text-right font-mono" data-testid="result-set-opacity">
+        {opacity}%
+      </span>
+    </div>
   );
 }
 
@@ -729,7 +783,6 @@ function ResultSetLayer({
       {!inTask && (set.region_count ?? 0) > 0 ? (
         <SetRegions engine={engine} module={module} set={set} paints={paints} where={where} />
       ) : null}
-      {inTask ? null : <ClassLegend set={set} paints={paints} />}
     </>
   );
 }
@@ -748,17 +801,66 @@ type SetsProps = {
 
 type CellFocus = { readonly number: number; readonly claim: () => boolean };
 
+function SetCard({
+  set,
+  on,
+  locked,
+  downloadable,
+  legend,
+  onToggle,
+}: {
+  set: ResultSet;
+  on: boolean;
+  locked: string | undefined;
+  downloadable: boolean;
+  legend: boolean;
+  onToggle: () => void;
+}) {
+  const { t } = useLingui();
+  return (
+    <section
+      className="grid gap-2 rounded-md bg-surf-panel px-3 py-2"
+      aria-label={set.name}
+      data-testid="result-set-card"
+      data-set={set.id}
+    >
+      <div className="flex min-w-0 items-center gap-2">
+        <label
+          data-testid="result-set-toggle"
+          data-shown={on || undefined}
+          title={locked ?? set.name}
+          className="flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-2 bg-surf-panel py-1 pr-3.5 text-caption font-medium text-fg has-disabled:cursor-not-allowed has-disabled:text-fg-dim"
+        >
+          <span className="min-w-0 truncate">{set.name}</span>
+          <Switch
+            size="sm"
+            checked={on}
+            disabled={locked !== undefined}
+            aria-label={t`Show ${set.name}`}
+            onCheckedChange={onToggle}
+          />
+        </label>
+        {downloadable ? <ResultSetDownloadMenu set={set} compact /> : null}
+      </div>
+      {on ? <SetOpacity set={set} /> : null}
+      {on && legend ? <ClassLegend set={set} /> : null}
+    </section>
+  );
+}
+
 function SetToggles({
   sets,
   shown,
   locked,
   downloadable = false,
+  legends = true,
   onToggle,
 }: {
   sets: readonly ResultSet[];
   shown: (id: string) => boolean;
   locked?: string | undefined;
   downloadable?: boolean;
+  legends?: boolean;
   onToggle: (id: string) => void;
 }) {
   const { t } = useLingui();
@@ -770,34 +872,17 @@ function SetToggles({
         aria-label={t`Result sets`}
         data-testid="result-set-toggles"
       >
-        {sets.map((set) => {
-          const on = shown(set.id);
-          const toggle = (
-            <label
-              key={set.id}
-              data-testid="result-set-toggle"
-              data-shown={on || undefined}
-              title={locked ?? set.name}
-              className="flex w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-md bg-surf-panel py-1.5 pr-3.5 pl-2 text-caption text-fg has-disabled:cursor-not-allowed has-disabled:text-fg-dim"
-            >
-              <span className="min-w-0 truncate">{set.name}</span>
-              <Switch
-                size="sm"
-                checked={on}
-                disabled={locked !== undefined}
-                aria-label={t`Show ${set.name}`}
-                onCheckedChange={() => onToggle(set.id)}
-              />
-            </label>
-          );
-          if (!downloadable) return toggle;
-          return (
-            <div key={set.id} className="flex min-w-0 items-center gap-1">
-              {toggle}
-              <ResultSetDownloadMenu set={set} compact />
-            </div>
-          );
-        })}
+        {sets.map((set) => (
+          <SetCard
+            key={set.id}
+            set={set}
+            on={shown(set.id)}
+            locked={locked}
+            downloadable={downloadable}
+            legend={legends}
+            onToggle={() => onToggle(set.id)}
+          />
+        ))}
         {locked === undefined ? null : (
           <small className="text-caption text-fg-dim" data-testid="result-sets-locked">
             {locked}
@@ -873,7 +958,13 @@ function SlideResultSets({
           where={{ projectId, slideId, inTask }}
         />
       ))}
-      <SetToggles sets={drawable} shown={isShown} downloadable={!inTask} onToggle={toggle} />
+      <SetToggles
+        sets={drawable}
+        shown={isShown}
+        downloadable={!inTask}
+        legends={!inTask}
+        onToggle={toggle}
+      />
     </>
   );
 }

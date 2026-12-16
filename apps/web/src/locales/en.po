@@ -752,6 +752,12 @@ msgstr "{0} deleted"
 msgid "{0} does nothing yet. Click any action below, then press {1} to give it that key."
 msgstr "{0} does nothing yet. Click any action below, then press {1} to give it that key."
 
+#. placeholder {0}: launch.done
+#. placeholder {1}: launch.failed
+#: src/screens/ai-runs/ai-run-drawer.tsx
+msgid "{0} done, {1} failed"
+msgstr "{0} done, {1} failed"
+
 #. placeholder {0}: preview.drawn_objects
 #: src/screens/project/slide-project-move-dialog.tsx
 msgid "{0} drawn objects"
@@ -1263,6 +1269,11 @@ msgstr "{0} of {total, plural, one {# object} other {# objects}} decided"
 msgid "{0} of {total}"
 msgstr "{0} of {total}"
 
+#. placeholder {0}: launch.done
+#: src/screens/ai-runs/ai-run-drawer.tsx
+msgid "{0} of {total} done"
+msgstr "{0} of {total} done"
+
 #. placeholder {0}: description.length
 #. placeholder {0}: draft.description.length
 #: src/screens/new-task/steps.tsx
@@ -1418,10 +1429,21 @@ msgstr "{0} rows, {mode}. J and K move, Home and End jump."
 msgid "{0} run cancelled. Slides already done keep their results."
 msgstr "{0} run cancelled. Slides already done keep their results."
 
+#. placeholder {0}: launch.model_title
+#: src/screens/ai-runs/ai-run-drawer.tsx
+msgid "{0} run details"
+msgstr "{0} run details"
+
 #. placeholder {0}: overview.runs_now
 #: src/screens/admin/overview.tsx
 msgid "{0} runs going now"
 msgstr "{0} runs going now"
+
+#. placeholder {0}: page.totals.launches
+#. placeholder {1}: page.totals.slides
+#: src/screens/ai-runs/ai-runs-screen.tsx
+msgid "{0} runs, {1} slides, only from the projects you can see"
+msgstr "{0} runs, {1} slides, only from the projects you can see"
 
 #. placeholder {0}: item.object
 #: src/viewer/stage-review-objects.tsx
@@ -2189,6 +2211,15 @@ msgstr "{more, plural, one {# more conflict follows this one.} other {# more con
 msgid "{name} added"
 msgstr "{name} added"
 
+#: src/screens/admin/lab-estimate-field.tsx
+msgid "{name} has no cost estimate"
+msgstr "{name} has no cost estimate"
+
+#. placeholder {0}: value.toFixed(2)
+#: src/screens/admin/lab-estimate-field.tsx
+msgid "{name} is estimated at ${0} a slide, kept out of Parfocal totals"
+msgstr "{name} is estimated at ${0} a slide, kept out of Parfocal totals"
+
 #: src/screens/project/task-details-drawer.tsx
 msgid "{names} changed {changes}"
 msgstr "{names} changed {changes}"
@@ -2828,6 +2859,10 @@ msgstr "⌥{0}"
 msgid "⌥1 to ⌥6"
 msgstr "⌥1 to ⌥6"
 
+#: src/screens/admin/lab-estimate-field.tsx
+msgid "$ per slide"
+msgstr "$ per slide"
+
 #: ../../packages/ui/src/components/viewer-tools.tsx
 msgid "0 0 0 1.5px #ffffff"
 msgstr "0 0 0 1.5px #ffffff"
@@ -3442,6 +3477,7 @@ msgid "Action"
 msgstr "Action"
 
 #: ../../packages/ui/src/components/command-palette.tsx
+#: src/screens/ai-runs/ai-runs-screen.tsx
 #: src/screens/search/search-screen.tsx
 #: src/study/console-participants.tsx
 msgid "Actions"
@@ -3458,6 +3494,7 @@ msgstr "Active"
 msgid "active {0}"
 msgstr "active {0}"
 
+#: src/screens/ai-runs/ai-run-drawer.tsx
 #: src/screens/home/activity-card.tsx
 #: src/screens/project/task-details-drawer.tsx
 msgid "Activity"
@@ -3934,6 +3971,16 @@ msgstr "AI result to start from"
 msgid "AI results <0>optional</0>"
 msgstr "AI results <0>optional</0>"
 
+#: src/viewer/stage-display.tsx
+msgid "AI results on this slide. Switch one on to draw it."
+msgstr "AI results on this slide. Switch one on to draw it."
+
+#: src/screens/ai-runs/ai-runs-screen.tsx
+#: src/shell/global-shell.tsx
+#: src/shell/page-title-names.ts
+msgid "AI runs"
+msgstr "AI runs"
+
 #: src/screens/review/object-card.tsx
 #: src/screens/review/viewer-frame.tsx
 msgid "AI says"
@@ -3998,6 +4045,10 @@ msgstr "All {of} slides, including {done} with decisions"
 #: src/screens/admin/audit.tsx
 msgid "All actions"
 msgstr "All actions"
+
+#: src/shell/shell-jobs.tsx
+msgid "All AI runs"
+msgstr "All AI runs"
 
 #: src/flow-map/walk-bar.tsx
 msgid "All chapters"
@@ -4855,6 +4906,14 @@ msgstr "Blind until they submit"
 msgid "Blind. You see other reviewers after you submit."
 msgstr "Blind. You see other reviewers after you submit."
 
+#: src/screens/ai-runs/ai-run-drawer.tsx
+msgid "Blinded"
+msgstr "Blinded"
+
+#: src/screens/ai-runs/ai-runs-screen.tsx
+msgid "Blinded, no name or image"
+msgstr "Blinded, no name or image"
+
 #: src/screens/new-task/how-step.tsx
 #: src/screens/new-task/send-step.tsx
 msgid "Blinding"
@@ -5096,6 +5155,7 @@ msgstr "cancel"
 #: src/screens/admin/api-section.tsx
 #: src/screens/admin/connect-model.tsx
 #: src/screens/admin/sections.tsx
+#: src/screens/ai-runs/ai-run-drawer.tsx
 #: src/screens/developer/developer-screen.tsx
 #: src/screens/disagreements/queue-screen.tsx
 #: src/screens/input-traces/input-traces.tsx
@@ -5117,6 +5177,10 @@ msgstr "Cancel"
 #: src/screens/admin/sections.tsx
 msgid "Cancel {0} run"
 msgstr "Cancel {0} run"
+
+#: src/screens/ai-runs/ai-run-drawer.tsx
+msgid "Cancel {name}"
+msgstr "Cancel {name}"
 
 #: ../../packages/ui/src/components/cells-panel.tsx
 msgid "Cancel <0/>"
@@ -5142,6 +5206,10 @@ msgstr "Cancel the scheduled removal"
 #: src/viewer/annotate-task-panel.tsx
 msgid "Cancel the split"
 msgstr "Cancel the split"
+
+#: src/screens/ai-runs/ai-runs-screen.tsx
+msgid "Canceled"
+msgstr "Canceled"
 
 #: src/viewer/run-stream-layer.tsx
 msgid "Cancelled. Kept {drawn} objects from {done} finished tiles"
@@ -5655,6 +5723,7 @@ msgid "Class"
 msgstr "Class"
 
 #: src/screens/settings/settings-screen.tsx
+#: src/viewer/stage-display.tsx
 msgid "Class colors"
 msgstr "Class colors"
 
@@ -5948,6 +6017,7 @@ msgid "Color by"
 msgstr "Color by"
 
 #: src/screens/settings/settings-screen.tsx
+#: src/viewer/stage-display.tsx
 msgid "Color-blind safe"
 msgstr "Color-blind safe"
 
@@ -5973,9 +6043,18 @@ msgstr "Colour of {0}"
 msgid "Colour of {name}"
 msgstr "Colour of {name}"
 
+#: src/viewer/stage-display.tsx
+msgid "Colour the tissue by AI score, or paint your own map."
+msgstr "Colour the tissue by AI score, or paint your own map."
+
 #: src/results/view-map-layer.tsx
 msgid "Colour tumor in this view"
 msgstr "Colour tumor in this view"
+
+#. placeholder {0}: set.name
+#: src/viewer/stage-result-cells.tsx
+msgid "Colours in {0}"
+msgstr "Colours in {0}"
 
 #: src/results/view-map-layer.tsx
 msgid "Colours the tissue in view by how likely the AI thinks it is tumor"
@@ -6128,6 +6207,11 @@ msgstr "Comparing the two overviews"
 #: src/screens/evaluation/evaluation-screen.tsx
 msgid "Comparison"
 msgstr "Comparison"
+
+#: src/screens/ai-runs/ai-run-drawer.tsx
+#: src/screens/ai-runs/ai-runs-screen.tsx
+msgid "Compute"
+msgstr "Compute"
 
 #: ../../packages/ui/src/components/display-panel.tsx
 #: src/screens/developer/developer-screen.tsx
@@ -6335,6 +6419,11 @@ msgstr "Copy into Parfocal"
 msgid "Copy it now. Parfocal keeps only a fingerprint and cannot show it again."
 msgstr "Copy it now. Parfocal keeps only a fingerprint and cannot show it again."
 
+#: src/screens/ai-runs/ai-run-drawer.tsx
+#: src/screens/ai-runs/ai-runs-screen.tsx
+msgid "Copy link"
+msgstr "Copy link"
+
 #: src/viewer/remote-slide-notice.tsx
 msgid "Copy the file once into Parfocal storage."
 msgstr "Copy the file once into Parfocal storage."
@@ -6366,6 +6455,15 @@ msgstr "Correct a signed-off slide"
 #: src/viewer/annotate-task-panel.tsx
 msgid "Correct this slide"
 msgstr "Correct this slide"
+
+#: src/screens/ai-runs/ai-run-drawer.tsx
+#: src/screens/ai-runs/ai-runs-screen.tsx
+msgid "Cost"
+msgstr "Cost"
+
+#: src/screens/admin/sections.tsx
+msgid "Cost per slide"
+msgstr "Cost per slide"
 
 #: src/screens/onboarding/sign-up-screen.tsx
 msgid "Could not check the code."
@@ -7168,6 +7266,7 @@ msgstr "Does not line up"
 #: src/feedback/feedback-dialog.tsx
 #: src/help/tour-host.tsx
 #: src/screens/admin/api-section.tsx
+#: src/screens/ai-runs/ai-runs-screen.tsx
 #: src/screens/new-task/modals.tsx
 #: src/screens/onboarding/setup-screen.tsx
 #: src/screens/upload/files-step.tsx
@@ -7260,9 +7359,16 @@ msgstr "Download JSON"
 msgid "Download or cut patches"
 msgstr "Download or cut patches"
 
+#: src/screens/ai-runs/ai-run-drawer.tsx
+#: src/screens/ai-runs/ai-runs-screen.tsx
 #: src/study/study-screen.tsx
 msgid "Download results"
 msgstr "Download results"
+
+#. placeholder {0}: launch.model_title
+#: src/screens/ai-runs/ai-runs-screen.tsx
+msgid "Download results of {0}"
+msgstr "Download results of {0}"
 
 #: src/screens/evaluation/evaluation-screen.tsx
 msgid "Download the PDF"
@@ -7797,6 +7903,10 @@ msgstr "Escape"
 msgid "Estimate"
 msgstr "Estimate"
 
+#: src/screens/admin/lab-estimate-field.tsx
+msgid "Estimated cost per slide for {name}, in dollars"
+msgstr "Estimated cost per slide for {name}, in dollars"
+
 #: src/screens/home/home-screen.tsx
 #: src/screens/project/task-details-drawer.tsx
 #: src/screens/project/task-row-menu.tsx
@@ -8083,6 +8193,7 @@ msgid "Example: {0}"
 msgstr "Example: {0}"
 
 #: ../../packages/ui/src/components/icon.tsx
+#: src/screens/ai-runs/ai-runs-screen.tsx
 #: src/screens/disagreements/queue-screen.tsx
 msgid "Expand"
 msgstr "Expand"
@@ -8177,6 +8288,7 @@ msgstr "Export"
 msgid "Export {0}"
 msgstr "Export {0}"
 
+#: src/screens/ai-runs/ai-runs-screen.tsx
 #: src/study/study-results-panel.tsx
 msgid "Export CSV"
 msgstr "Export CSV"
@@ -8207,6 +8319,10 @@ msgstr "Exported {0}, signed with {1}."
 msgid "Exported marked as not checked"
 msgstr "Exported marked as not checked"
 
+#: src/screens/ai-runs/ai-run-drawer.tsx
+msgid "External"
+msgstr "External"
+
 #: src/screens/evaluation/rescore-panel.tsx
 msgid "F1"
 msgstr "F1"
@@ -8215,6 +8331,7 @@ msgstr "F1"
 msgid "Fade"
 msgstr "Fade"
 
+#: src/screens/ai-runs/ai-runs-screen.tsx
 #: src/screens/dataset/dataset-screen.tsx
 msgid "Failed"
 msgstr "Failed"
@@ -8353,6 +8470,10 @@ msgstr "Final outline"
 msgid "Find a {0}"
 msgstr "Find a {0}"
 
+#: src/screens/ai-runs/ai-runs-screen.tsx
+msgid "Find a run or slide"
+msgstr "Find a run or slide"
+
 #: src/screens/new-task/slide-picker.tsx
 msgid "Find a slide in the task"
 msgstr "Find a slide in the task"
@@ -8399,6 +8520,10 @@ msgstr "Finish outline"
 #: src/flow-map/prototype-bar.tsx
 msgid "Finish the walkthrough"
 msgstr "Finish the walkthrough"
+
+#: src/screens/ai-runs/ai-run-drawer.tsx
+msgid "finished"
+msgstr "finished"
 
 #: ../../packages/ui/src/components/jobs.tsx
 #: src/screens/my-work/finished-section.tsx
@@ -8499,6 +8624,7 @@ msgid "Fold to one line"
 msgstr "Fold to one line"
 
 #: ../../packages/ui/src/components/icon.tsx
+#: src/screens/ai-runs/ai-runs-screen.tsx
 #: src/screens/my-work/all-slides-tab.tsx
 #: src/screens/project/slide-move-dialog.tsx
 #: src/screens/upload/watched-folder.tsx
@@ -9025,6 +9151,11 @@ msgstr "Good"
 msgid "Got it, start"
 msgstr "Got it, start"
 
+#: src/screens/ai-runs/ai-run-drawer.tsx
+#: src/screens/ai-runs/ai-runs-screen.tsx
+msgid "GPU"
+msgstr "GPU"
+
 #: src/screens/developer/developer-screen.tsx
 msgid "Grid"
 msgstr "Grid"
@@ -9033,6 +9164,10 @@ msgstr "Grid"
 #: src/screens/viewer-tools/annotate-view.tsx
 msgid "Group by"
 msgstr "Group by"
+
+#: src/screens/ai-runs/ai-runs-screen.tsx
+msgid "Group slides by launch"
+msgstr "Group slides by launch"
 
 #: src/screens/upload/files-step.tsx
 #: src/screens/upload/live-wizard.tsx
@@ -9113,6 +9248,7 @@ msgid "Heatmap"
 msgstr "Heatmap"
 
 #: src/screens/settings/settings-screen.tsx
+#: src/viewer/stage-display.tsx
 msgid "Heatmap colors"
 msgstr "Heatmap colors"
 
@@ -9121,6 +9257,7 @@ msgid "Heatmap not kept"
 msgstr "Heatmap not kept"
 
 #: src/screens/settings/settings-screen.tsx
+#: src/viewer/stage-display.tsx
 msgid "Heatmap opacity"
 msgstr "Heatmap opacity"
 
@@ -9180,6 +9317,10 @@ msgstr "Hide"
 #: src/annotations/layers-tree.tsx
 msgid "Hide {name}"
 msgstr "Hide {name}"
+
+#: src/screens/ai-runs/ai-runs-screen.tsx
+msgid "Hide {total} slides"
+msgstr "Hide {total} slides"
 
 #: src/annotations/layers-panel.tsx
 msgid "Hide overlays"
@@ -9385,6 +9526,10 @@ msgstr "How the slides come in"
 msgid "How the work is split"
 msgstr "How the work is split"
 
+#: src/viewer/stage-display.tsx
+msgid "How things look"
+msgstr "How things look"
+
 #: ../../packages/ui/src/components/review-top-bar.tsx
 msgid "How to review"
 msgstr "How to review"
@@ -9540,9 +9685,14 @@ msgstr "Import results from any model, or run one here"
 msgid "Import shortcuts file"
 msgstr "Import shortcuts file"
 
+#: src/screens/ai-runs/ai-runs-screen.tsx
 #: src/screens/viewer/viewer-result-sets.tsx
 msgid "Imported"
 msgstr "Imported"
+
+#: src/screens/ai-runs/ai-runs-screen.tsx
+msgid "Imported file"
+msgstr "Imported file"
 
 #. placeholder {0}: set.source_file ?? "a file"
 #: src/screens/project/slides-tab.tsx
@@ -9663,6 +9813,7 @@ msgstr "Incoming webhook"
 
 #: src/screens/developer/developer-screen.tsx
 #: src/screens/settings/settings-screen.tsx
+#: src/viewer/stage-display.tsx
 msgid "Inferno"
 msgstr "Inferno"
 
@@ -10162,6 +10313,14 @@ msgstr "Kind: review"
 #: ../../packages/ui/src/components/command-palette.tsx
 msgid "Lab"
 msgstr "Lab"
+
+#: src/screens/ai-runs/ai-run-drawer.tsx
+msgid "Lab hardware"
+msgstr "Lab hardware"
+
+#: src/screens/ai-runs/ai-runs-screen.tsx
+msgid "Lab model"
+msgstr "Lab model"
 
 #: src/screens/onboarding/setup-screen.tsx
 msgid "Lab or group name"
@@ -10899,6 +11058,10 @@ msgstr "Manage"
 msgid "Mapping this view"
 msgstr "Mapping this view"
 
+#: src/viewer/stage-display.tsx
+msgid "Maps on this view"
+msgstr "Maps on this view"
+
 #: ../../packages/ui/src/components/connect-model.tsx
 msgid "Maps to"
 msgstr "Maps to"
@@ -11150,6 +11313,8 @@ msgid "Mode"
 msgstr "Mode"
 
 #: src/screens/admin/sections.tsx
+#: src/screens/ai-runs/ai-run-drawer.tsx
+#: src/screens/ai-runs/ai-runs-screen.tsx
 #: src/screens/developer/developer-screen.tsx
 #: src/screens/evaluation/report-pages.tsx
 #: src/screens/upload/viewer-flow.tsx
@@ -11204,6 +11369,7 @@ msgstr "MONAI server"
 #: ../../packages/ui/src/components/review-top-bar.tsx
 #: ../../packages/ui/src/components/viewer-tools.tsx
 #: src/annotations/layers-tree.tsx
+#: src/screens/ai-runs/ai-runs-screen.tsx
 #: src/screens/new-task/reviewers-step.tsx
 #: src/screens/project/folder-row-menu.tsx
 #: src/screens/project/project-page.tsx
@@ -11213,8 +11379,10 @@ msgstr "MONAI server"
 msgid "More"
 msgstr "More"
 
+#. placeholder {0}: launch.model_title
 #. placeholder {0}: row.name
 #: ../../packages/ui/src/components/viewer-tools.tsx
+#: src/screens/ai-runs/ai-runs-screen.tsx
 msgid "More actions for {0}"
 msgstr "More actions for {0}"
 
@@ -11233,6 +11401,10 @@ msgstr "More actions for folder {folderName}"
 #: src/screens/project/slide-row-menu.tsx
 msgid "More actions for slide {slideTitle}"
 msgstr "More actions for slide {slideTitle}"
+
+#: src/screens/ai-runs/ai-runs-screen.tsx
+msgid "More filters"
+msgstr "More filters"
 
 #. placeholder {0}: invitation.email
 #. placeholder {0}: member.display_name
@@ -11783,6 +11955,10 @@ msgstr "No AI results found next to it. Fine, you can run a model later."
 #: src/screens/upload/live-wizard.tsx
 msgid "No AI results yet. Fine, you can run a model later."
 msgstr "No AI results yet. Fine, you can run a model later."
+
+#: src/screens/ai-runs/ai-runs-screen.tsx
+msgid "No AI runs match these filters"
+msgstr "No AI runs match these filters"
 
 #: src/screens/admin/workspace-settings.tsx
 msgid "No announcements are showing."
@@ -12371,6 +12547,7 @@ msgstr "Not reached yet. Use Next: classes and access."
 msgid "Not reached yet. Use Next."
 msgstr "Not reached yet. Use Next."
 
+#: src/screens/ai-runs/ai-run-drawer.tsx
 #: src/screens/evaluation/report-pages.tsx
 msgid "Not recorded"
 msgstr "Not recorded"
@@ -12758,6 +12935,7 @@ msgid "Object added to your first read."
 msgstr "Object added to your first read."
 
 #: src/screens/settings/settings-screen.tsx
+#: src/viewer/stage-display.tsx
 msgid "Object opacity"
 msgstr "Object opacity"
 
@@ -12937,6 +13115,14 @@ msgstr "On this slide"
 msgid "On track"
 msgstr "On track"
 
+#: src/screens/ai-runs/ai-run-drawer.tsx
+msgid "on upload"
+msgstr "on upload"
+
+#: src/screens/ai-runs/ai-runs-screen.tsx
+msgid "On upload"
+msgstr "On upload"
+
 #: src/screens/onboarding/setup-screen.tsx
 msgid "on your home"
 msgstr "on your home"
@@ -13090,8 +13276,14 @@ msgstr "only while held"
 #: ../../packages/ui/src/components/display-panel.tsx
 #: src/screens/developer/developer-screen.tsx
 #: src/screens/new-task/how-step.tsx
+#: src/viewer/stage-result-cells.tsx
 msgid "Opacity"
 msgstr "Opacity"
+
+#. placeholder {0}: set.name
+#: src/viewer/stage-result-cells.tsx
+msgid "Opacity of {0}"
+msgstr "Opacity of {0}"
 
 #: src/screens/dataset/dataset-screen.tsx
 #: src/screens/hotkeys-spike/hotkeys-spike.tsx
@@ -13123,10 +13315,20 @@ msgstr "Open"
 msgid "Open {0} in the full viewer"
 msgstr "Open {0} in the full viewer"
 
+#. placeholder {0}: launch.model_title
+#: src/screens/ai-runs/ai-runs-screen.tsx
+msgid "Open {0} in the viewer"
+msgstr "Open {0} in the viewer"
+
 #. placeholder {0}: shown.object
 #: src/screens/disagreements/adjudicator-view.tsx
 msgid "Open {0} on the whole slide in Review"
 msgstr "Open {0} on the whole slide in Review"
+
+#: src/screens/ai-runs/ai-run-drawer.tsx
+#: src/screens/ai-runs/ai-runs-screen.tsx
+msgid "Open {name} in the viewer"
+msgstr "Open {name} in the viewer"
 
 #: src/screens/evaluation/report-pages.tsx
 msgid "Open {object} in the full viewer"
@@ -13153,6 +13355,10 @@ msgstr "open again"
 msgid "Open comments"
 msgstr "Open comments"
 
+#: src/screens/ai-runs/ai-runs-screen.tsx
+msgid "Open details"
+msgstr "Open details"
+
 #: src/shell/palette-labels.tsx
 msgid "Open Home"
 msgstr "Open Home"
@@ -13169,6 +13375,11 @@ msgstr "Open in Review"
 #: src/screens/my-work/parts.tsx
 msgid "Open in the full viewer"
 msgstr "Open in the full viewer"
+
+#: src/screens/ai-runs/ai-run-drawer.tsx
+#: src/screens/ai-runs/ai-runs-screen.tsx
+msgid "Open in the viewer"
+msgstr "Open in the viewer"
 
 #: src/shell/palette-labels.tsx
 msgid "Open My work"
@@ -13732,6 +13943,14 @@ msgstr "Parfocal checks the server every {0} minutes. If it stops answering, run
 msgid "Parfocal could not read this link."
 msgstr "Parfocal could not read this link."
 
+#: src/screens/ai-runs/ai-runs-screen.tsx
+msgid "Parfocal GPU"
+msgstr "Parfocal GPU"
+
+#: src/screens/ai-runs/ai-runs-screen.tsx
+msgid "Parfocal GPU cost. Off until you turn it on."
+msgstr "Parfocal GPU cost. Off until you turn it on."
+
 #: ../../packages/ui/src/components/app-shell.tsx
 #: src/shell/account-menu.tsx
 msgid "Parfocal home"
@@ -13879,6 +14098,7 @@ msgid "Pause models while moving"
 msgstr "Pause models while moving"
 
 #: src/screens/admin/api-section.tsx
+#: src/screens/ai-runs/ai-runs-screen.tsx
 msgid "Paused"
 msgstr "Paused"
 
@@ -13978,6 +14198,10 @@ msgstr "Performance HUD"
 #: src/measure/measurement-list.tsx
 msgid "perimeter {0}"
 msgstr "perimeter {0}"
+
+#: src/screens/ai-runs/ai-runs-screen.tsx
+msgid "Period"
+msgstr "Period"
 
 #: ../../packages/ui/src/components/icon.tsx
 #: src/screens/admin/audit.tsx
@@ -14415,6 +14639,7 @@ msgstr "Progress, {0} of {1} slides"
 #: src/screens/admin/audit.tsx
 #: src/screens/admin/deleted-projects.tsx
 #: src/screens/admin/sections.tsx
+#: src/screens/ai-runs/ai-runs-screen.tsx
 #: src/screens/annotate-task/new-annotate-task.tsx
 #: src/screens/dataset/dataset-screen.tsx
 #: src/screens/disagreements/queue-screen.tsx
@@ -15263,6 +15488,7 @@ msgstr "Result file"
 msgid "Result files"
 msgstr "Result files"
 
+#: src/screens/ai-runs/ai-run-drawer.tsx
 #: src/screens/my-work/all-slides-tab.tsx
 #: src/screens/project/slides-tab.tsx
 #: src/viewer/stage-result-cells.tsx
@@ -15282,6 +15508,7 @@ msgstr "Result set in the {name} pane"
 #: src/screens/admin/sections.tsx
 #: src/screens/my-work/all-slides-tab.tsx
 #: src/screens/project/slides-tab.tsx
+#: src/viewer/stage-display.tsx
 #: src/viewer/stage-result-cells.tsx
 msgid "Result sets"
 msgstr "Result sets"
@@ -15295,6 +15522,8 @@ msgstr "Result sets of {0}"
 msgid "Result sets of {slideLabel}"
 msgstr "Result sets of {slideLabel}"
 
+#: src/screens/ai-runs/ai-run-drawer.tsx
+#: src/screens/ai-runs/ai-runs-screen.tsx
 #: src/screens/project/project-page.tsx
 #: src/screens/sign-off/sign-off-screen.tsx
 msgid "Results"
@@ -15312,10 +15541,15 @@ msgstr "Results sent"
 msgid "Results waiting to send"
 msgstr "Results waiting to send"
 
+#: src/screens/ai-runs/ai-run-drawer.tsx
 #: src/screens/upload/folder-upload-drawer.tsx
 #: src/shell/shell-jobs.tsx
 msgid "Resume"
 msgstr "Resume"
+
+#: src/screens/ai-runs/ai-run-drawer.tsx
+msgid "Resume {name}"
+msgstr "Resume {name}"
 
 #: src/screens/jobs/job-window-screen.tsx
 msgid "Resume now"
@@ -15354,6 +15588,9 @@ msgstr "Retire"
 msgid "Retired"
 msgstr "Retired"
 
+#: ../../packages/ui/src/components/icon.tsx
+#: src/screens/ai-runs/ai-run-drawer.tsx
+#: src/screens/ai-runs/ai-runs-screen.tsx
 #: src/screens/review/guided-parts.tsx
 #: src/screens/upload/folder-upload-drawer.tsx
 #: src/screens/viewer/viewer-notices.tsx
@@ -15362,11 +15599,29 @@ msgstr "Retired"
 msgid "Retry"
 msgstr "Retry"
 
+#. placeholder {0}: failed.length
+#: src/screens/ai-runs/ai-run-drawer.tsx
+msgid "Retry {0} failed slides"
+msgstr "Retry {0} failed slides"
+
+#: src/screens/ai-runs/ai-run-drawer.tsx
+msgid "Retry {name}"
+msgstr "Retry {name}"
+
 #: src/routes/issue-pages.$kind.tsx
 #: src/screens/upload/progress-step.tsx
 #: src/shell/connection-banner.tsx
 msgid "Retry now"
 msgstr "Retry now"
+
+#: src/screens/ai-runs/ai-run-drawer.tsx
+msgid "Retry the failed slide"
+msgstr "Retry the failed slide"
+
+#. placeholder {0}: launch.model_title
+#: src/screens/ai-runs/ai-runs-screen.tsx
+msgid "Retry the failed slides of {0}"
+msgstr "Retry the failed slides of {0}"
 
 #: src/screens/upload/progress-step.tsx
 msgid "Retrying by itself every 30 s"
@@ -15845,6 +16100,8 @@ msgstr "Rules"
 msgid "Rules for sources"
 msgstr "Rules for sources"
 
+#: src/screens/ai-runs/ai-run-drawer.tsx
+#: src/screens/ai-runs/ai-runs-screen.tsx
 #: src/screens/jobs/run-model-window.tsx
 msgid "Run"
 msgstr "Run"
@@ -15885,9 +16142,15 @@ msgstr "Run a session"
 msgid "Run a session in this browser"
 msgstr "Run a session in this browser"
 
+#: src/screens/ai-runs/ai-run-drawer.tsx
+#: src/screens/ai-runs/ai-runs-screen.tsx
 #: src/screens/viewer/viewer-result-sets.tsx
 msgid "Run again"
 msgstr "Run again"
+
+#: src/screens/ai-runs/ai-runs-screen.tsx
+msgid "Run again with these settings"
+msgstr "Run again with these settings"
 
 #: src/screens/admin/role-permissions.tsx
 msgid "Run AI models on slides, cancel, resume and retry the runs"
@@ -15917,6 +16180,10 @@ msgstr "Run here"
 msgid "Run here on the lab server"
 msgstr "Run here on the lab server"
 
+#: src/screens/ai-runs/ai-run-drawer.tsx
+msgid "Run ID"
+msgstr "Run ID"
+
 #. placeholder {0}: picked.length
 #. placeholder {1}: picked.length === 1 ? "" : "s"
 #: src/screens/jobs/run-model-window.tsx
@@ -15930,6 +16197,10 @@ msgstr "Run pan sweep"
 #: src/screens/onboarding/setup-screen.tsx
 msgid "Run your own evaluations and review for others"
 msgstr "Run your own evaluations and review for others"
+
+#: src/screens/ai-runs/ai-runs-screen.tsx
+msgid "Running"
+msgstr "Running"
 
 #. placeholder {0}: running.length
 #: ../../packages/ui/src/components/jobs.tsx
@@ -16158,6 +16429,10 @@ msgstr "Saved as you go"
 #: ../../packages/ui/src/components/slide-done-card.tsx
 msgid "Saved as you go. You can change it until the researcher signs off."
 msgstr "Saved as you go. You can change it until the researcher signs off."
+
+#: src/viewer/stage-display.tsx
+msgid "Saved for you on this device. A task can set its own."
+msgstr "Saved for you on this device. A task can set its own."
 
 #: src/screens/upload/link-import.tsx
 msgid "Saved sources"
@@ -16809,6 +17084,7 @@ msgstr "Shoulder buttons"
 #: ../../packages/ui/src/components/viewer-tools.tsx
 #: src/routes/issue-states.tsx
 #: src/screens/admin/people.tsx
+#: src/screens/ai-runs/ai-run-drawer.tsx
 #: src/screens/disagreements/queue-screen.tsx
 #: src/screens/project/slides-tab.tsx
 #: src/screens/review/viewer-frame.tsx
@@ -16826,9 +17102,17 @@ msgstr "Show"
 msgid "Show {0}"
 msgstr "Show {0}"
 
+#: src/screens/ai-runs/ai-runs-screen.tsx
+msgid "Show {more} more slides"
+msgstr "Show {more} more slides"
+
 #: src/annotations/layers-tree.tsx
 msgid "Show {name}"
 msgstr "Show {name}"
+
+#: src/screens/ai-runs/ai-runs-screen.tsx
+msgid "Show {total} slides"
+msgstr "Show {total} slides"
 
 #: src/screens/home/activity-card.tsx
 msgid "Show activity"
@@ -16859,6 +17143,10 @@ msgstr "Show an example call"
 msgid "Show changes"
 msgstr "Show changes"
 
+#: src/screens/ai-runs/ai-runs-screen.tsx
+msgid "Show columns"
+msgstr "Show columns"
+
 #: ../../packages/ui/src/components/jobs.tsx
 msgid "Show every step"
 msgstr "Show every step"
@@ -16883,6 +17171,10 @@ msgstr "Show heatmap {0}"
 #: src/devices/device-legend.tsx
 msgid "Show input help"
 msgstr "Show input help"
+
+#: src/screens/ai-runs/ai-runs-screen.tsx
+msgid "Show more runs"
+msgstr "Show more runs"
 
 #. placeholder {0}: preview.beside
 #: src/screens/upload/viewer-flow.tsx
@@ -17328,6 +17620,10 @@ msgstr "Skipped, already here"
 msgid "Skipped, already in this project."
 msgstr "Skipped, already in this project."
 
+#: src/screens/ai-runs/ai-run-drawer.tsx
+msgid "slide"
+msgstr "slide"
+
 #: ../../packages/ui/src/components/report-editor-pages.tsx
 #: src/screens/developer/developer-screen.tsx
 #: src/screens/evaluation/report-pages.tsx
@@ -17441,12 +17737,14 @@ msgstr "Slide notes, shared with the project. These files are not a signed off d
 msgid "Slide opinion"
 msgstr "Slide opinion"
 
+#: src/screens/ai-runs/ai-run-drawer.tsx
 #: src/screens/home/home-screen.tsx
 #: src/screens/new-task/task-edit-screen.tsx
 msgid "slides"
 msgstr "slides"
 
 #: ../../packages/ui/src/components/icon.tsx
+#: src/screens/ai-runs/ai-run-drawer.tsx
 #: src/screens/annotate-task/new-annotate-task.tsx
 #: src/screens/evaluation/report-pages.tsx
 #: src/screens/jobs/run-model-window.tsx
@@ -17724,10 +18022,16 @@ msgid "Sound for STAT tasks"
 msgstr "Sound for STAT tasks"
 
 #: src/screens/admin/storage.tsx
+#: src/screens/ai-runs/ai-run-drawer.tsx
+#: src/screens/ai-runs/ai-runs-screen.tsx
 #: src/screens/developer/developer-screen.tsx
 #: src/screens/upload/files-step.tsx
 msgid "Source"
 msgstr "Source"
+
+#: src/screens/ai-runs/ai-runs-screen.tsx
+msgid "Source and GPU"
+msgstr "Source and GPU"
 
 #: src/screens/viewer/viewer-notices.tsx
 #: src/viewer/tile-loading.tsx
@@ -17809,6 +18113,7 @@ msgid "Stain of slide {0}"
 msgstr "Stain of slide {0}"
 
 #: src/screens/settings/settings-screen.tsx
+#: src/viewer/stage-display.tsx
 msgid "Standard"
 msgstr "Standard"
 
@@ -17937,6 +18242,20 @@ msgstr "Start with area {0}"
 msgid "Start with Upload. The same button sits in the top bar on every page. Press it."
 msgstr "Start with Upload. The same button sits in the top bar on every page. Press it."
 
+#: src/screens/ai-runs/ai-run-drawer.tsx
+#: src/screens/ai-runs/ai-runs-screen.tsx
+msgid "Started"
+msgstr "Started"
+
+#: src/screens/ai-runs/ai-runs-screen.tsx
+msgid "Started by"
+msgstr "Started by"
+
+#. placeholder {0}: launch.started_by_name ?? ""
+#: src/screens/ai-runs/ai-run-drawer.tsx
+msgid "started by {0}"
+msgstr "started by {0}"
+
 #: src/app-tour/tour-chapters.ts
 msgid "Starting a run uses the GPU. It can wait for a free EU GPU, and the wait is shown, not an error. Skip this step if you only look."
 msgstr "Starting a run uses the GPU. It can wait for a free EU GPU, and the wait is shown, not an error. Skip this step if you only look."
@@ -17965,6 +18284,7 @@ msgstr "State"
 
 #: src/screens/admin/people.tsx
 #: src/screens/admin/sections.tsx
+#: src/screens/ai-runs/ai-runs-screen.tsx
 #: src/screens/my-work/all-slides-tab.tsx
 #: src/screens/project/tasks-tab.tsx
 msgid "Status"
@@ -20287,6 +20607,7 @@ msgid "Tile size in pixels"
 msgstr "Tile size in pixels"
 
 #: src/screens/admin/connect-model.tsx
+#: src/screens/ai-runs/ai-run-drawer.tsx
 msgid "Tiles"
 msgstr "Tiles"
 
@@ -20310,6 +20631,7 @@ msgstr "Tilt the cap"
 
 #: ../../packages/ui/src/components/icon.tsx
 #: src/screens/admin/audit.tsx
+#: src/screens/ai-runs/ai-run-drawer.tsx
 msgid "Time"
 msgstr "Time"
 
@@ -20656,6 +20978,7 @@ msgstr "Tumor share result"
 
 #: src/screens/developer/developer-screen.tsx
 #: src/screens/settings/settings-screen.tsx
+#: src/viewer/stage-display.tsx
 msgid "Turbo"
 msgstr "Turbo"
 
@@ -21202,6 +21525,11 @@ msgstr "Use your passkey for parfocal.eu"
 msgid "used"
 msgstr "used"
 
+#: src/screens/ai-runs/ai-run-drawer.tsx
+#: src/screens/ai-runs/ai-runs-screen.tsx
+msgid "Used by"
+msgstr "Used by"
+
 #: src/screens/onboarding/setup-screen.tsx
 msgid "used to suggest you for review tasks"
 msgstr "used to suggest you for review tasks"
@@ -21272,6 +21600,7 @@ msgstr "Very difficult"
 msgid "Very easy"
 msgstr "Very easy"
 
+#: src/screens/ai-runs/ai-runs-screen.tsx
 #: src/screens/developer/developer-screen.tsx
 #: src/screens/viewer/use-viewer-panels.tsx
 msgid "View"
@@ -21317,6 +21646,7 @@ msgstr "Views"
 
 #: src/screens/developer/developer-screen.tsx
 #: src/screens/settings/settings-screen.tsx
+#: src/viewer/stage-display.tsx
 msgid "Viridis"
 msgstr "Viridis"
 
@@ -21987,6 +22317,10 @@ msgstr "Write a message to send."
 msgid "Write a reply"
 msgstr "Write a reply"
 
+#: src/screens/admin/lab-estimate-field.tsx
+msgid "Write the estimate in dollars per slide, from 0 to 1000"
+msgstr "Write the estimate in dollars per slide, from 0 to 1000"
+
 #: src/feedback/feedback-dialog.tsx
 msgid "Write what happened or what you would like"
 msgstr "Write what happened or what you would like"
@@ -22023,6 +22357,10 @@ msgstr "Yes or no"
 #: src/screens/project/task-details-drawer.tsx
 msgid "Yesterday"
 msgstr "Yesterday"
+
+#: src/screens/ai-runs/ai-runs-screen.tsx
+msgid "You"
+msgstr "You"
 
 #: src/screens/review/missed-draw.tsx
 msgid "You added {codes}"

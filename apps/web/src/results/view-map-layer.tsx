@@ -92,11 +92,11 @@ function ViewMapPanel({ engine, stage, session }: ViewMapPanelProps) {
           data-tiles={state.map.tiles.size}
           className={
             docked
-              ? "flex items-center gap-2 rounded-zone border border-surf-edge bg-surf-section px-3 py-2 text-caption"
+              ? "flex flex-wrap items-center gap-2 text-caption"
               : "pointer-events-auto absolute right-3 bottom-3 z-10 flex items-center gap-2 rounded-md border border-line bg-chrome px-3 py-2 text-caption shadow-sm"
           }
         >
-          <span role="status" data-testid="view-map-status">
+          <span role="status" data-testid="view-map-status" className="empty:hidden">
             <PhaseText phase={state.phase} />
           </span>
           <Button

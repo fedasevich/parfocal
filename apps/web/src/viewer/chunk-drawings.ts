@@ -12,6 +12,10 @@ interface Drawn {
 export class ChunkDrawings<Chunk extends { readonly index: number }> {
   private readonly drawn = new Map<number, Drawn>();
   private current: { chunk: number; id: string } | null = null;
+  private choices: Parameters<ObjectDrawing["setChoices"]>[0] = {
+    draw: "outline",
+    colorBy: "class",
+  };
   private readonly create: (index: number) => ChunkDrawing;
 
   constructor(create: (index: number) => ChunkDrawing) {
@@ -30,7 +34,7 @@ export class ChunkDrawings<Chunk extends { readonly index: number }> {
       let entry = this.drawn.get(chunk.index);
       if (entry === undefined) {
         const drawing = this.create(chunk.index);
-        drawing.setChoices({ draw: "outline", colorBy: "class" });
+        drawing.setChoices(this.choices);
         entry = { drawing, key: "", cells: 0 };
         this.drawn.set(chunk.index, entry);
       }
@@ -49,6 +53,11 @@ export class ChunkDrawings<Chunk extends { readonly index: number }> {
       this.drawn.delete(index);
     }
     return cells;
+  }
+
+  setChoices(choices: Parameters<ObjectDrawing["setChoices"]>[0]): void {
+    this.choices = choices;
+    for (const entry of this.drawn.values()) entry.drawing.setChoices(choices);
   }
 
   setCurrent(next: { chunk: number; id: string } | null): void {

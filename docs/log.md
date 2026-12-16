@@ -2,6 +2,11 @@
 
 Newest entries on top. One line per piece of work, naming the backlog ID where there is one and linking the result. This file is append-only.
 
+## 2026-12-16
+
+- PILOT-087 Built. How things look sets object opacity, heatmap opacity, heatmap colours and class colours from the person's display defaults, and each result set has its own opacity kept per device (apps/web/src/viewer/set-opacity.ts) that fades its cells, regions and density map. Review movement settings stay hidden without a task. Outline width and colour by were left out since they are task draw choices with no personal default; a follow-up can add them. Spec sets 30% on a set, 40% object and 50% heatmap, reloads, and reads a drawn Annotate rectangle at 0.4.
+- PILOT-086 Built. The slide viewer's Display tab without a task now has three headed groups: Result sets (one card per set with its switch, download, opacity and legend), Maps on this view (colour tumor and brush your own map, no doubled boxes, no empty status gap), and How things look. Spec apps/web/e2e/display-without-task.spec.ts reads every heading; result-set-toggles, view-map, painted-map, engine-viewer and stage-display specs still pass.
+
 ## 2026-12-15
 
 - PILOT-059 (AI runs page) Finished: a workspace admin sets a lab model's cost per slide (PUT /api/tenant/models/{id}/estimate, a Cost per slide field in Admin, Models, kept out of Parfocal totals), the View menu label now sits in a group because base-ui threw without one and the menu never opened, and the bundle budget is rebaselined to 3,826,221 bytes. Released v0.123.0 and v0.123.1 and deployed both (runs 49421267253 and 49423269731, migration 0182 is additive under ADR 0151), cost TODO. Deployed check as agent-walk: /ai-runs lists 7 runs and 52 slides, all seeded imported files showing Imported file and Not run here, View has Cost off and no Cost column, a launch opens its 3 slides in place, the drawer shows slides, results by class, run facts and activity, and the sidebar and jobs tray both link to the page.
