@@ -2,6 +2,18 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.124.0 (2026-12-16)
+
+### Features
+
+- PILOT-086: Give the Display tab without a task headed groups and look settings
+
+### Docs
+
+- PILOT-059: Log the deploy and the check on the dev app
+- PILOT-086: Add the labelled Display tab with look settings outside a task
+- PILOT-086: Split the Display tab cleanup from the look settings without a task
+
 ## v0.123.1 (2026-12-14)
 
 ### Fixes
