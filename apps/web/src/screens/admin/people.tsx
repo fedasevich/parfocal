@@ -16,10 +16,11 @@ import {
   useSetMemberAdminRights,
 } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
+import { FilterChip as FilterPicker } from "@parfocal/ui/components/filter-chip";
 import { FormField, TextFieldInput } from "@parfocal/ui/components/form-field";
 import { Icon } from "@parfocal/ui/components/icon";
-import { Input } from "@parfocal/ui/components/input";
 import { AvatarStack, Person } from "@parfocal/ui/components/person";
+import { SearchField } from "@parfocal/ui/components/search-field";
 import { SegmentedControl } from "@parfocal/ui/components/segmented-control";
 import {
   Select,
@@ -28,6 +29,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@parfocal/ui/components/select";
+import { SkeletonTableRows } from "@parfocal/ui/components/skeleton-layouts";
 import { SmallModal } from "@parfocal/ui/components/small-modal";
 import { Switch } from "@parfocal/ui/components/switch";
 import {
@@ -39,15 +41,15 @@ import {
   TableHeader,
   TableRow,
 } from "@parfocal/ui/components/table";
+import { TableCard } from "@parfocal/ui/components/table-card";
 import { StatusTag } from "@parfocal/ui/components/tag";
 import { TokenField } from "@parfocal/ui/components/token-field";
-import { Zone } from "@parfocal/ui/components/zone";
 import { lazyText } from "@parfocal/ui/lib/lazy-text";
 import { useState } from "react";
 import { formatDue } from "../format.ts";
 import { toPersonInfo } from "../people.ts";
 import { okData } from "../placeholder.tsx";
-import { lastActive, type Notify, tableClass } from "./common.tsx";
+import { lastActive, type Notify } from "./common.tsx";
 import { JoinRequestsZone } from "./join-requests.tsx";
 import { InviteMenu, MemberMenu, problemText } from "./people-menu.tsx";
 import {
@@ -243,38 +245,39 @@ export function PeopleSection({
   return (
     <>
       <JoinRequestsZone notify={notify} opened={request} />
-      <Zone
+      <TableCard
         title={t`People`}
         end={
           <span className="text-body-sm text-fg-dim">
             <Trans>{waiting} invites waiting</Trans>
           </span>
         }
-      >
-        <div className="flex flex-wrap items-center gap-2.5">
-          <span className="relative flex w-72 items-center">
-            <Icon name="search" className="absolute left-2.5 text-fg-faint" />
-            <Input
-              aria-label={t`Find by name or email`}
-              placeholder={t`Find by name or email`}
-              value={find}
-              onChange={(event) => setFind(event.target.value)}
-              className="pl-8"
+        toolbar={
+          <div className="flex flex-wrap items-center gap-2.5">
+            <SearchField label={t`Find by name or email`} value={find} onValueChange={setFind} />
+            <FilterPicker
+              label={t`Role`}
+              anyLabel={t`all ${overview?.people ?? members.length}`}
+              options={[
+                { value: "res", label: t`Researchers` },
+                { value: "rev", label: t`Reviewers` },
+                { value: "adm", label: t`With admin rights` },
+              ]}
+              value={filter === "all" ? undefined : filter}
+              onValueChange={(value) => setFilter((value ?? "all") as Filter)}
             />
+          </div>
+        }
+        footer={
+          <span className="text-body-sm text-fg-dim">
+            <Trans>
+              {rows.length} of {overview?.people ?? members.length} shown. At least one researcher
+              keeps admin rights, and giving or removing them is in the audit log.
+            </Trans>
           </span>
-          <SegmentedControl
-            aria-label={t`Show`}
-            value={filter}
-            onValueChange={(value) => setFilter(value as Filter)}
-            options={[
-              { value: "all", label: `All ${overview?.people ?? members.length}` },
-              { value: "res", label: t`Researchers` },
-              { value: "rev", label: t`Reviewers` },
-              { value: "adm", label: t`With admin rights` },
-            ]}
-          />
-        </div>
-        <Table className={tableClass}>
+        }
+      >
+        <Table>
           <TableHeader>
             <TableRow>
               <TableHead>
@@ -299,6 +302,9 @@ export function PeopleSection({
             </TableRow>
           </TableHeader>
           <TableBody>
+            {memberList === undefined ? (
+              <SkeletonTableRows label={t`Loading people`} rows={4} columns={7} />
+            ) : null}
             {rows.map((member) => {
               const row = activityOf(member);
               const role = roleOf(member);
@@ -465,18 +471,12 @@ export function PeopleSection({
             ) : null}
           </TableBody>
         </Table>
-        <span className="text-body-sm text-fg-dim">
-          <Trans>
-            {rows.length} of {overview?.people ?? members.length} shown. At least one researcher
-            keeps admin rights, and giving or removing them is in the audit log.
-          </Trans>
-        </span>
-      </Zone>
-      <Zone
+      </TableCard>
+      <TableCard
         title={t`What each role is responsible for`}
         sub={t`Two roles apply in the whole workspace. Admin rights are a switch on a researcher, not a third role, and add no access to project data. Inside a project people are also owner, reviewer or viewer. The server enforces all of it, the screens only hide what someone cannot use.`}
       >
-        <Table className={tableClass}>
+        <Table>
           <TableHeader>
             <TableRow>
               <TableHead>
@@ -515,7 +515,7 @@ export function PeopleSection({
             ))}
           </TableBody>
         </Table>
-      </Zone>
+      </TableCard>
       <RolePermissionsZone />
       <InvitePeopleModal
         open={inviting}

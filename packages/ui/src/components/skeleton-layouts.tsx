@@ -188,8 +188,50 @@ function SkeletonTableRows({ label, rows = 5, columns }: SkeletonTableRowsProps)
   );
 }
 
+type SkeletonGroupProps = React.ComponentProps<"div"> & { label: string };
+
+function SkeletonGroup({ label, children, ...props }: SkeletonGroupProps) {
+  return (
+    <div role="status" {...props}>
+      <span className="sr-only">{label}</span>
+      {children}
+    </div>
+  );
+}
+
+type SkeletonSettingRowsProps = {
+  label: string;
+  rows?: number;
+};
+
+function SkeletonSettingRows({ label, rows = 3 }: SkeletonSettingRowsProps) {
+  return (
+    <div role="status" data-slot="skeleton-setting-rows">
+      <span className="sr-only">{label}</span>
+      {Array.from({ length: rows }, (_, row) => (
+        <div
+          key={row}
+          aria-hidden="true"
+          className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 py-(--density-list-row-y) text-body-sm first:pt-0.5 [&+&]:border-t [&+&]:border-line"
+        >
+          <span className="grid gap-0.5">
+            <SkeletonLine width="38%" className="text-body-sm" />
+            <SkeletonLine
+              width={columnWidths[row % columnWidths.length] ?? "60%"}
+              className="text-body-sm"
+            />
+          </span>
+          <Skeleton className="h-4 w-7 rounded-full" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export type {
   SkeletonFormZoneProps,
+  SkeletonGroupProps,
+  SkeletonSettingRowsProps,
   SkeletonTableRowsProps,
   SkeletonZoneProps,
   SkeletonZonesProps,
@@ -197,6 +239,8 @@ export type {
 export {
   SkeletonBanner,
   SkeletonFormZone,
+  SkeletonGroup,
+  SkeletonSettingRows,
   SkeletonSheet,
   SkeletonTableRows,
   SkeletonZone,

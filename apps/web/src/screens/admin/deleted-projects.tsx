@@ -2,6 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { undeleteProject, useListDeletedProjects } from "@parfocal/api-client";
 import { NameCell } from "@parfocal/ui/components/admin";
 import { Button } from "@parfocal/ui/components/button";
+import { SkeletonTableRows } from "@parfocal/ui/components/skeleton-layouts";
 import {
   Table,
   TableBody,
@@ -11,14 +12,14 @@ import {
   TableHeader,
   TableRow,
 } from "@parfocal/ui/components/table";
-import { Zone } from "@parfocal/ui/components/zone";
+import { TableCard } from "@parfocal/ui/components/table-card";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { relativeDay } from "../format.ts";
 import { projectColour } from "../palette.ts";
 import { okData } from "../placeholder.tsx";
 import { failureText } from "../project/new-forms-model.ts";
-import { type Notify, tableClass } from "./common.tsx";
+import type { Notify } from "./common.tsx";
 
 export function DeletedProjectsZone({ notify }: { notify: Notify }) {
   const { t } = useLingui();
@@ -40,7 +41,7 @@ export function DeletedProjectsZone({ notify }: { notify: Notify }) {
     }
   };
   return (
-    <Zone
+    <TableCard
       title={t`Deleted projects`}
       end={
         <span className="text-body-sm text-fg-dim">
@@ -48,7 +49,7 @@ export function DeletedProjectsZone({ notify }: { notify: Notify }) {
         </span>
       }
     >
-      <Table className={tableClass} data-testid="deleted-projects">
+      <Table data-testid="deleted-projects">
         <TableHeader>
           <TableRow>
             <TableHead>
@@ -61,6 +62,9 @@ export function DeletedProjectsZone({ notify }: { notify: Notify }) {
           </TableRow>
         </TableHeader>
         <TableBody>
+          {deletedList === undefined ? (
+            <SkeletonTableRows label={t`Loading deleted projects`} rows={4} columns={3} />
+          ) : null}
           {deleted.map((project) => (
             <TableRow key={project.id}>
               <TableCell>
@@ -104,6 +108,6 @@ export function DeletedProjectsZone({ notify }: { notify: Notify }) {
           ) : null}
         </TableBody>
       </Table>
-    </Zone>
+    </TableCard>
   );
 }

@@ -6,6 +6,7 @@ import { Icon } from "@parfocal/ui/components/icon";
 import { AvatarStack, Person, type PersonInfo } from "@parfocal/ui/components/person";
 import { ProgressBar } from "@parfocal/ui/components/progress-meter";
 import { RadioGroup, RadioGroupItem } from "@parfocal/ui/components/radio-group";
+import { Skeleton, SkeletonLine } from "@parfocal/ui/components/skeleton";
 import { SmallModal } from "@parfocal/ui/components/small-modal";
 import { StatusTag, type StatusTone } from "@parfocal/ui/components/tag";
 import { TokenField, type TokenItem } from "@parfocal/ui/components/token-field";
@@ -717,6 +718,30 @@ function ReassignModal({
   );
 }
 
+function PersonBlockSkeleton() {
+  return (
+    <section
+      data-slot="person-block-skeleton"
+      aria-hidden="true"
+      className="@container grid min-w-0 content-start gap-2.5 rounded-zone border border-surf-edge bg-surf-section p-(--pad-zone)"
+    >
+      <div className="grid min-h-[calc(24px+2*var(--density-cell-y))] grid-cols-[minmax(0,1fr)_minmax(3rem,7rem)_max-content_max-content_auto] items-center gap-3 @min-[52rem]:grid-cols-[minmax(0,210px)_140px_max-content_minmax(0,1fr)_auto] @min-[52rem]:gap-4 text-body-sm">
+        <span className="flex items-center gap-2.5">
+          <Skeleton className="size-6 flex-none rounded-full" />
+          <SkeletonLine width="60%" />
+        </span>
+        <Skeleton className="h-1 w-full rounded-full" />
+        <SkeletonLine width="3.5rem" />
+        <SkeletonLine width="40%" />
+        <span className="flex justify-end gap-1.5">
+          <Skeleton className="h-6 w-14" />
+          <Skeleton className="h-6 w-16" />
+        </span>
+      </div>
+    </section>
+  );
+}
+
 export {
   ConfirmInButton,
   type ConfirmInButtonProps,
@@ -726,6 +751,7 @@ export {
   type NudgeModalProps,
   PersonBlock,
   type PersonBlockProps,
+  PersonBlockSkeleton,
   PersonTaskLine,
   type PersonTaskLineProps,
   ReassignModal,

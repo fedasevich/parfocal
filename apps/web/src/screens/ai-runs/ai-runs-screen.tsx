@@ -19,6 +19,7 @@ import {
 } from "@parfocal/ui/components/dropdown-menu";
 import { FilterChip } from "@parfocal/ui/components/filter-chip";
 import { Icon } from "@parfocal/ui/components/icon";
+import { SearchField } from "@parfocal/ui/components/search-field";
 import { SkeletonTableRows } from "@parfocal/ui/components/skeleton-layouts";
 import {
   Table,
@@ -29,6 +30,7 @@ import {
   TableHeader,
   TableRow,
 } from "@parfocal/ui/components/table";
+import { TableCard } from "@parfocal/ui/components/table-card";
 import { cn } from "@parfocal/ui/lib/utils";
 import { keepPreviousData } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -527,7 +529,7 @@ export function AiRunsScreen({
       return next;
     });
   return (
-    <main className="flex min-h-0 flex-1 flex-col gap-(--density-flow-gap) overflow-auto px-8 pt-5.5 pb-4.5 pl-7">
+    <main className="flex min-h-0 flex-1 flex-col gap-(--density-flow-gap) overflow-hidden px-8 pt-5.5 pb-4.5 pl-7">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="m-0 text-page-title font-semibold tracking-[-0.01em] text-fg">
@@ -544,148 +546,183 @@ export function AiRunsScreen({
           <Trans>Export CSV</Trans>
         </Button>
       </header>
-      <section className="rounded-zone border border-line bg-chrome">
-        <div className="flex flex-wrap items-center gap-2 px-3 pt-3 pb-2.5">
-          <label className="flex h-7 w-55 items-center gap-2 rounded-lg border border-line-strong px-2.5 text-body-sm text-fg-faint focus-within:border-accent">
-            <Icon name="search" />
-            <input
-              aria-label={t`Find a run or slide`}
-              placeholder={t`Find a run or slide`}
+      <TableCard
+        fill
+        toolbar={
+          <>
+            <SearchField
+              label={t`Find a run or slide`}
               value={filters.q ?? ""}
-              onChange={(event) => change({ q: event.target.value })}
-              className="min-w-0 flex-1 border-0 bg-transparent text-fg outline-none placeholder:text-fg-faint"
+              onValueChange={(q) => change({ q })}
             />
-          </label>
-          <FilterChip
-            label={t`Project`}
-            anyLabel="all"
-            options={projects.map((project) => ({ value: project.id, label: project.name }))}
-            value={filters.project}
-            onValueChange={(project) => change({ project })}
-          />
-          <FilterChip
-            label={t`Model`}
-            anyLabel="all"
-            options={(options?.models ?? []).map((model) => ({ value: model, label: model }))}
-            value={filters.model}
-            onValueChange={(model) => change({ model })}
-          />
-          <FilterChip
-            label={t`Status`}
-            anyLabel="all"
-            options={[
-              { value: "running", label: t`Running` },
-              { value: "done", label: t`Done` },
-              { value: "failed", label: t`Failed` },
-              { value: "paused", label: t`Paused` },
-              { value: "cancelled", label: t`Canceled` },
-              { value: "imported", label: t`Imported` },
-            ]}
-            value={filters.status}
-            onValueChange={(status) => change({ status })}
-          />
-          <FilterChip
-            label={t`Started by`}
-            anyLabel="anyone"
-            options={(options?.people ?? []).map((person) => ({
-              value: person.id,
-              label: person.id === userId ? t`You` : person.name,
-            }))}
-            value={filters.by}
-            onValueChange={(by) => change({ by })}
-          />
-          <Button
-            size="sm"
-            variant="outline"
-            aria-expanded={moreOpen}
-            onClick={() => setMoreOpen((open) => !open)}
-          >
-            <Trans>More filters</Trans>
-          </Button>
-          <span className="flex-1" />
-          <FilterChip
-            label={t`Period`}
-            options={periods}
-            value={String(days)}
-            onValueChange={(value) => change({ days: Number(value ?? DEFAULT_DAYS) })}
-          />
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              render={
-                <Button size="sm" variant="outline">
-                  <Trans>View</Trans>
-                </Button>
-              }
-            />
-            <DropdownMenuContent align="end" className="w-72">
-              <DropdownMenuGroup>
-                <DropdownMenuLabel>
-                  <Trans>Show columns</Trans>
-                </DropdownMenuLabel>
-                <DropdownMenuCheckboxItem
-                  checked={shownColumns.sourceAndGpu}
-                  onCheckedChange={(on) => setColumns({ ...shownColumns, sourceAndGpu: on })}
-                >
-                  <Trans>Source and GPU</Trans>
-                </DropdownMenuCheckboxItem>
-                <DropdownMenuCheckboxItem
-                  checked={shownColumns.compute}
-                  onCheckedChange={(on) => setColumns({ ...shownColumns, compute: on })}
-                >
-                  <Trans>Compute</Trans>
-                </DropdownMenuCheckboxItem>
-                <DropdownMenuCheckboxItem
-                  checked={shownColumns.cost}
-                  onCheckedChange={(on) => setColumns({ ...shownColumns, cost: on })}
-                >
-                  <span className="grid gap-0.5">
-                    <Trans>Cost</Trans>
-                    <span className="text-caption text-fg-dim">
-                      <Trans>Parfocal GPU cost. Off until you turn it on.</Trans>
-                    </span>
-                  </span>
-                </DropdownMenuCheckboxItem>
-              </DropdownMenuGroup>
-              <DropdownMenuSeparator />
-              <DropdownMenuCheckboxItem
-                checked={shownColumns.grouped}
-                onCheckedChange={(on) => setColumns({ ...shownColumns, grouped: on })}
-              >
-                <Trans>Group slides by launch</Trans>
-              </DropdownMenuCheckboxItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-        {moreOpen ? (
-          <div className="flex flex-wrap items-center gap-2 px-3 pb-2.5" data-testid="more-filters">
             <FilterChip
-              label={t`Folder`}
+              label={t`Project`}
               anyLabel="all"
-              options={(options?.folders ?? []).map((folder) => ({ value: folder, label: folder }))}
-              value={filters.folder}
-              onValueChange={(folder) => change({ folder })}
+              options={projects.map((project) => ({ value: project.id, label: project.name }))}
+              value={filters.project}
+              onValueChange={(project) => change({ project })}
             />
             <FilterChip
-              label={t`Source`}
+              label={t`Model`}
+              anyLabel="all"
+              options={(options?.models ?? []).map((model) => ({ value: model, label: model }))}
+              value={filters.model}
+              onValueChange={(model) => change({ model })}
+            />
+            <FilterChip
+              label={t`Status`}
               anyLabel="all"
               options={[
-                { value: "parfocal", label: t`Parfocal GPU` },
-                { value: "lab", label: t`Lab model` },
-                { value: "imported", label: t`Imported file` },
+                { value: "running", label: t`Running` },
+                { value: "done", label: t`Done` },
+                { value: "failed", label: t`Failed` },
+                { value: "paused", label: t`Paused` },
+                { value: "cancelled", label: t`Canceled` },
+                { value: "imported", label: t`Imported` },
               ]}
-              value={filters.source}
-              onValueChange={(source) => change({ source })}
+              value={filters.status}
+              onValueChange={(status) => change({ status })}
             />
             <FilterChip
-              label={t`GPU`}
-              anyLabel="all"
-              options={(options?.gpus ?? []).map((gpu) => ({ value: gpu, label: gpu }))}
-              value={filters.gpu}
-              onValueChange={(gpu) => change({ gpu })}
+              label={t`Started by`}
+              anyLabel="anyone"
+              options={(options?.people ?? []).map((person) => ({
+                value: person.id,
+                label: person.id === userId ? t`You` : person.name,
+              }))}
+              value={filters.by}
+              onValueChange={(by) => change({ by })}
             />
-          </div>
-        ) : null}
-        <Table aria-label={t`AI runs`} containerClassName="overflow-x-auto">
+            <Button
+              size="sm"
+              variant="outline"
+              aria-expanded={moreOpen}
+              onClick={() => setMoreOpen((open) => !open)}
+            >
+              <Trans>More filters</Trans>
+            </Button>
+            {filtered ? (
+              <Button size="sm" variant="ghost" onClick={() => setFilters({ days })}>
+                <Trans>Clear filters</Trans>
+              </Button>
+            ) : null}
+            <span className="flex-1" />
+            <FilterChip
+              label={t`Period`}
+              options={periods}
+              value={String(days)}
+              onValueChange={(value) => change({ days: Number(value ?? DEFAULT_DAYS) })}
+            />
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                render={
+                  <Button size="sm" variant="outline">
+                    <Trans>View</Trans>
+                  </Button>
+                }
+              />
+              <DropdownMenuContent align="end" className="w-72">
+                <DropdownMenuGroup>
+                  <DropdownMenuLabel>
+                    <Trans>Show columns</Trans>
+                  </DropdownMenuLabel>
+                  <DropdownMenuCheckboxItem
+                    checked={shownColumns.sourceAndGpu}
+                    onCheckedChange={(on) => setColumns({ ...shownColumns, sourceAndGpu: on })}
+                  >
+                    <Trans>Source and GPU</Trans>
+                  </DropdownMenuCheckboxItem>
+                  <DropdownMenuCheckboxItem
+                    checked={shownColumns.compute}
+                    onCheckedChange={(on) => setColumns({ ...shownColumns, compute: on })}
+                  >
+                    <Trans>Compute</Trans>
+                  </DropdownMenuCheckboxItem>
+                  <DropdownMenuCheckboxItem
+                    checked={shownColumns.cost}
+                    onCheckedChange={(on) => setColumns({ ...shownColumns, cost: on })}
+                  >
+                    <span className="grid gap-0.5">
+                      <Trans>Cost</Trans>
+                      <span className="text-caption text-fg-dim">
+                        <Trans>Parfocal GPU cost. Off until you turn it on.</Trans>
+                      </span>
+                    </span>
+                  </DropdownMenuCheckboxItem>
+                </DropdownMenuGroup>
+                <DropdownMenuSeparator />
+                <DropdownMenuCheckboxItem
+                  checked={shownColumns.grouped}
+                  onCheckedChange={(on) => setColumns({ ...shownColumns, grouped: on })}
+                >
+                  <Trans>Group slides by launch</Trans>
+                </DropdownMenuCheckboxItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+            {moreOpen ? (
+              <div
+                className="flex basis-full flex-wrap items-center gap-2"
+                data-testid="more-filters"
+              >
+                <FilterChip
+                  label={t`Folder`}
+                  anyLabel="all"
+                  options={(options?.folders ?? []).map((folder) => ({
+                    value: folder,
+                    label: folder,
+                  }))}
+                  value={filters.folder}
+                  onValueChange={(folder) => change({ folder })}
+                />
+                <FilterChip
+                  label={t`Source`}
+                  anyLabel="all"
+                  options={[
+                    { value: "parfocal", label: t`Parfocal GPU` },
+                    { value: "lab", label: t`Lab model` },
+                    { value: "imported", label: t`Imported file` },
+                  ]}
+                  value={filters.source}
+                  onValueChange={(source) => change({ source })}
+                />
+                <FilterChip
+                  label={t`GPU`}
+                  anyLabel="all"
+                  options={(options?.gpus ?? []).map((gpu) => ({ value: gpu, label: gpu }))}
+                  value={filters.gpu}
+                  onValueChange={(gpu) => change({ gpu })}
+                />
+              </div>
+            ) : null}
+          </>
+        }
+        footer={
+          <span
+            className="flex flex-1 flex-wrap items-center justify-between gap-2"
+            data-testid="ai-runs-totals"
+          >
+            <span>
+              {page
+                ? t`${page.totals.launches} runs, ${page.totals.slides} slides, only from the projects you can see`
+                : null}
+            </span>
+            <span className="flex items-center gap-3">
+              {page?.next_offset ? (
+                <Button size="xs" variant="ghost" onClick={() => setLimit((before) => before + 25)}>
+                  <Trans>Show more runs</Trans>
+                </Button>
+              ) : null}
+              <span className="font-mono tabular-nums">
+                {page ? formatCompute(page.totals.gpu_seconds) : null}
+                {page && shownColumns.cost && page.totals.cost_dollars !== null
+                  ? ` · ${formatDollars(page.totals.cost_dollars)}`
+                  : null}
+              </span>
+            </span>
+          </span>
+        }
+      >
+        <Table aria-label={t`AI runs`}>
           <TableHeader>
             <TableRow>
               <TableHead className="w-10">
@@ -775,30 +812,7 @@ export function AiRunsScreen({
             ) : null}
           </TableBody>
         </Table>
-        {page?.next_offset ? (
-          <div className="flex justify-center border-t border-line py-2">
-            <Button size="sm" variant="ghost" onClick={() => setLimit((before) => before + 25)}>
-              <Trans>Show more runs</Trans>
-            </Button>
-          </div>
-        ) : null}
-        <div
-          className="flex flex-wrap justify-between gap-2 border-t border-line px-3 py-2.5 text-caption text-fg-dim"
-          data-testid="ai-runs-totals"
-        >
-          <span>
-            {page
-              ? t`${page.totals.launches} runs, ${page.totals.slides} slides, only from the projects you can see`
-              : null}
-          </span>
-          <span className="font-mono tabular-nums">
-            {page ? formatCompute(page.totals.gpu_seconds) : null}
-            {page && shownColumns.cost && page.totals.cost_dollars !== null
-              ? ` · ${formatDollars(page.totals.cost_dollars)}`
-              : null}
-          </span>
-        </div>
-      </section>
+      </TableCard>
       {drawerLaunch ? (
         <AiRunDrawer
           launch={drawerLaunch}

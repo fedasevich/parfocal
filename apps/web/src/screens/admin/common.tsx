@@ -53,7 +53,4 @@ export function TextLink({
   );
 }
 
-export const tableClass =
-  "[&_td]:h-11.5 [&_td:first-child]:pl-0 [&_th:first-child]:pl-0 [&_td:last-child]:pr-0 [&_th:last-child]:pr-0";
-
 export type Notify = (message: React.ReactNode, undo?: () => void) => void;

@@ -20,14 +20,14 @@ import {
   useSetWorkspaceSettings,
   useShowModel,
 } from "@parfocal/api-client";
-
 import { NameCell, SettingRow } from "@parfocal/ui/components/admin";
 import { Button } from "@parfocal/ui/components/button";
 import { Icon } from "@parfocal/ui/components/icon";
 import { AvatarStack, Person } from "@parfocal/ui/components/person";
 import { ProgressBar } from "@parfocal/ui/components/progress-meter";
 import { SegmentedControl } from "@parfocal/ui/components/segmented-control";
-import { SkeletonZones } from "@parfocal/ui/components/skeleton-layouts";
+import { SkeletonLine } from "@parfocal/ui/components/skeleton";
+import { SkeletonSettingRows, SkeletonTableRows } from "@parfocal/ui/components/skeleton-layouts";
 import { Switch } from "@parfocal/ui/components/switch";
 import {
   Table,
@@ -38,6 +38,7 @@ import {
   TableHeader,
   TableRow,
 } from "@parfocal/ui/components/table";
+import { TableCard } from "@parfocal/ui/components/table-card";
 import { CategoryTag, StatusTag } from "@parfocal/ui/components/tag";
 import { Zone } from "@parfocal/ui/components/zone";
 import { cn } from "@parfocal/ui/lib/utils";
@@ -49,7 +50,7 @@ import { percent } from "../format.ts";
 import { projectColour } from "../palette.ts";
 import { usePeople } from "../people.ts";
 import { okData } from "../placeholder.tsx";
-import { InfoLine, ModelStatus, type Notify, tableClass } from "./common.tsx";
+import { InfoLine, ModelStatus, type Notify } from "./common.tsx";
 import { DeletedProjectsZone } from "./deleted-projects.tsx";
 import { LabEstimateField } from "./lab-estimate-field.tsx";
 import {
@@ -102,7 +103,7 @@ export function ProjectsSection({ notify }: { notify: Notify }) {
   const spaceOf = (id: string) => usage?.by_project.find((row) => row.project.id === id);
   return (
     <>
-      <Zone
+      <TableCard
         title={t`Projects`}
         end={
           <span className="flex items-center gap-3">
@@ -121,7 +122,7 @@ export function ProjectsSection({ notify }: { notify: Notify }) {
           </span>
         }
       >
-        <Table className={tableClass}>
+        <Table>
           <TableHeader>
             <TableRow>
               <TableHead>
@@ -143,6 +144,9 @@ export function ProjectsSection({ notify }: { notify: Notify }) {
             </TableRow>
           </TableHeader>
           <TableBody>
+            {projectList === undefined ? (
+              <SkeletonTableRows label={t`Loading projects`} rows={4} columns={6} />
+            ) : null}
             {projects.map((project) => {
               const owner = project.members.find((member) => member.role === "owner");
               const ownerPerson = personOf(owner?.user_id);
@@ -233,7 +237,7 @@ export function ProjectsSection({ notify }: { notify: Notify }) {
             ) : null}
           </TableBody>
         </Table>
-      </Zone>
+      </TableCard>
       <DeletedProjectsZone notify={notify} />
       <Zone title={t`New projects`}>
         <div className="grid grid-cols-[180px_minmax(0,1fr)] items-start gap-x-4 gap-y-4 text-body-sm">
@@ -348,19 +352,17 @@ export function ModelsSection({ notify, onConnect }: { notify: Notify; onConnect
   const personOf = usePeople();
   const visibility = useModelVisibility(notify);
   const { cancelled, start } = useRunCancellation(notify);
-  if (data === undefined) {
-    return <SkeletonZones label={t`Loading models`} count={2} columns={1} />;
-  }
-  const parfocal = data.models.filter((model) => model.source === "parfocal");
-  const lab = data.models.filter((model) => model.source === "lab");
-  const running = data.running.filter((run) => !cancelled.includes(run.id));
+  const loading = data === undefined;
+  const parfocal = (data?.models ?? []).filter((model) => model.source === "parfocal");
+  const lab = (data?.models ?? []).filter((model) => model.source === "lab");
+  const running = (data?.running ?? []).filter((run) => !cancelled.includes(run.id));
   return (
     <>
-      <Zone
+      <TableCard
         title={t`Parfocal models`}
         sub={t`Kept up to date by Parfocal. They run on the Parfocal GPU in Prague, so slides stay in the EU. Hide one to take it out of every model list.`}
       >
-        <Table className={tableClass}>
+        <Table>
           <TableHeader>
             <TableRow>
               <TableHead>
@@ -381,6 +383,9 @@ export function ModelsSection({ notify, onConnect }: { notify: Notify; onConnect
             </TableRow>
           </TableHeader>
           <TableBody>
+            {loading ? (
+              <SkeletonTableRows label={t`Loading Parfocal models`} rows={3} columns={5} />
+            ) : null}
             {parfocal.map((model) => {
               const on = visibility.shownOf(model);
               return (
@@ -414,7 +419,7 @@ export function ModelsSection({ notify, onConnect }: { notify: Notify; onConnect
                 </TableRow>
               );
             })}
-            {parfocal.length === 0 ? (
+            {!loading && parfocal.length === 0 ? (
               <TableEmpty
                 colSpan={5}
                 data-testid="parfocal-models-empty"
@@ -425,12 +430,12 @@ export function ModelsSection({ notify, onConnect }: { notify: Notify; onConnect
             ) : null}
           </TableBody>
         </Table>
-      </Zone>
-      <Zone
+      </TableCard>
+      <TableCard
         title={t`Your lab's models`}
         sub={t`Models your lab runs on its own server. They show in every model list next to Parfocal's.`}
       >
-        <Table className={tableClass}>
+        <Table>
           <TableHeader>
             <TableRow>
               <TableHead>
@@ -455,6 +460,9 @@ export function ModelsSection({ notify, onConnect }: { notify: Notify; onConnect
             </TableRow>
           </TableHeader>
           <TableBody>
+            {loading ? (
+              <SkeletonTableRows label={t`Loading your lab's models`} rows={3} columns={7} />
+            ) : null}
             {lab.map((model) => (
               <TableRow key={model.id}>
                 <TableCell>
@@ -497,7 +505,7 @@ export function ModelsSection({ notify, onConnect }: { notify: Notify; onConnect
                 </TableCell>
               </TableRow>
             ))}
-            {lab.length === 0 ? (
+            {!loading && lab.length === 0 ? (
               <TableEmpty
                 colSpan={7}
                 data-testid="lab-models-empty"
@@ -516,10 +524,12 @@ export function ModelsSection({ notify, onConnect }: { notify: Notify; onConnect
             ) : null}
           </TableBody>
         </Table>
-      </Zone>
+      </TableCard>
       <Zone title={t`Running now`}>
         <div>
-          {running.length === 0 ? (
+          {loading ? (
+            <SkeletonLine width="12rem" className="text-body-sm" />
+          ) : running.length === 0 ? (
             <span className="text-body-sm text-fg-dim">
               <Trans>Nothing is running.</Trans>
             </span>
@@ -593,7 +603,6 @@ export function SecuritySection({ notify }: { notify: Notify }) {
   const settings = okData(useGetSecuritySettings().data);
   const lab = okData(useGetMySettingLayers().data)?.lab;
   const save = useSetWorkspaceSettings();
-  if (settings === undefined && lab === undefined) return null;
   const saveTwoFactor = (current: LabSettings, on: boolean) =>
     save.mutate(
       { data: twoFactorChange(current, on) },
@@ -624,7 +633,11 @@ export function SecuritySection({ notify }: { notify: Notify }) {
   return (
     <div className="grid grid-cols-2 gap-(--space-zone)">
       <Zone title={t`Sign-in`}>
-        <div>{signInRows(settings?.sign_in, lab).map(row)}</div>
+        {settings === undefined ? (
+          <SkeletonSettingRows label={t`Loading sign-in settings`} rows={4} />
+        ) : (
+          <div>{signInRows(settings.sign_in, lab).map(row)}</div>
+        )}
         {settings?.two_factor ? (
           <ProgressBar
             value={percent(settings.two_factor.people, settings.two_factor.of)}

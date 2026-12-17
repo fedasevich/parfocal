@@ -14,6 +14,7 @@ import { Button } from "@parfocal/ui/components/button";
 import { Checkbox } from "@parfocal/ui/components/checkbox";
 import { FormField, TextFieldInput } from "@parfocal/ui/components/form-field";
 import { Icon } from "@parfocal/ui/components/icon";
+import { SkeletonTableRows } from "@parfocal/ui/components/skeleton-layouts";
 import { SmallModal, SmallModalZone } from "@parfocal/ui/components/small-modal";
 import {
   Table,
@@ -24,15 +25,15 @@ import {
   TableHeader,
   TableRow,
 } from "@parfocal/ui/components/table";
+import { TableCard } from "@parfocal/ui/components/table-card";
 import { StatusTag } from "@parfocal/ui/components/tag";
-import { Zone } from "@parfocal/ui/components/zone";
 import { cn } from "@parfocal/ui/lib/utils";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { now } from "../../clock.ts";
 import { formatDue } from "../format.ts";
 import { okData } from "../placeholder.tsx";
-import { InfoLine, lastActive, type Notify, tableClass } from "./common.tsx";
+import { InfoLine, lastActive, type Notify } from "./common.tsx";
 import { failure } from "./shared-settings.tsx";
 import { liveTokens, SCOPES, scopeNames, TOKEN_DAYS, tokenDraftError } from "./tokens-model.ts";
 
@@ -166,7 +167,7 @@ function TokensZone({ notify }: { notify: Notify }) {
   const [creating, setCreating] = useState(false);
   const rows = liveTokens(accounts, now());
   return (
-    <Zone
+    <TableCard
       title={t`Tokens`}
       end={
         <Button size="sm" onClick={() => setCreating(true)}>
@@ -175,7 +176,7 @@ function TokensZone({ notify }: { notify: Notify }) {
       }
     >
       {creating ? <NewTokenModal notify={notify} onClose={() => setCreating(false)} /> : null}
-      <Table className={tableClass}>
+      <Table>
         <TableHeader>
           <TableRow>
             <TableHead>
@@ -191,6 +192,9 @@ function TokensZone({ notify }: { notify: Notify }) {
           </TableRow>
         </TableHeader>
         <TableBody>
+          {accountList === undefined ? (
+            <SkeletonTableRows label={t`Loading tokens`} rows={4} columns={4} />
+          ) : null}
           {rows.map(({ account, token }) => (
             <TableRow key={token.id}>
               <TableCell>
@@ -249,7 +253,7 @@ function TokensZone({ notify }: { notify: Notify }) {
           ) : null}
         </TableBody>
       </Table>
-    </Zone>
+    </TableCard>
   );
 }
 
@@ -284,8 +288,8 @@ function WebhooksZone({ direction }: { direction: Webhook["direction"] }) {
   const hooks = (hookList ?? []).filter((hook) => hook.direction === direction);
   const incoming = direction === "incoming";
   return (
-    <Zone title={incoming ? t`Webhooks in` : t`Event targets out`}>
-      <Table className={tableClass}>
+    <TableCard title={incoming ? t`Webhooks in` : t`Event targets out`}>
+      <Table>
         <TableHeader>
           <TableRow>
             <TableHead>{incoming ? <Trans>Webhook</Trans> : <Trans>Target</Trans>}</TableHead>
@@ -304,6 +308,9 @@ function WebhooksZone({ direction }: { direction: Webhook["direction"] }) {
           </TableRow>
         </TableHeader>
         <TableBody>
+          {hookList === undefined ? (
+            <SkeletonTableRows label={t`Loading webhooks`} rows={4} columns={5} />
+          ) : null}
           {hooks.map((hook) => (
             <TableRow key={hook.id}>
               <TableCell>
@@ -336,7 +343,7 @@ function WebhooksZone({ direction }: { direction: Webhook["direction"] }) {
           ) : null}
         </TableBody>
       </Table>
-    </Zone>
+    </TableCard>
   );
 }
 

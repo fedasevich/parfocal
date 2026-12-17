@@ -63,7 +63,7 @@ test("the result set filter lists each name once and shows every slide carrying 
   const total = await rows.count();
   expect(total).toBeGreaterThan(2);
 
-  await page.getByRole("combobox", { name: "Result set" }).click();
+  await page.getByRole("button", { name: /^Result set:/ }).click();
   const labels = await page.getByRole("option").allInnerTexts();
   expect(new Set(labels).size).toBe(labels.length);
   await expect(page.getByRole("option", { name: "SharedModel v2.0" })).toHaveCount(1);

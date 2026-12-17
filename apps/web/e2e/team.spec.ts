@@ -185,7 +185,7 @@ test("Nudge all behind asks in the button, then nudges everyone behind", async (
 
 test("the filters narrow the people and clear", async ({ page }) => {
   await page.goto("/team");
-  await page.getByRole("combobox", { name: "Person" }).click();
+  await page.getByRole("button", { name: /^Person:/ }).click();
   await page.getByRole("option", { name: "Anna Kopecká" }).click();
   await expect(person(page, "Simona Marková")).toHaveCount(0);
   await expect(person(page, "Anna Kopecká")).toBeVisible();

@@ -40,13 +40,14 @@ import {
   TableHeader,
   TableRow,
 } from "@parfocal/ui/components/table";
+import { TableCard } from "@parfocal/ui/components/table-card";
 import { CategoryTag } from "@parfocal/ui/components/tag";
 import { Zone } from "@parfocal/ui/components/zone";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { now } from "../../clock.ts";
 import { okData } from "../placeholder.tsx";
-import { type Notify, tableClass } from "./common.tsx";
+import type { Notify } from "./common.tsx";
 import { JoinSettingsZone } from "./join-settings.tsx";
 import {
   ClassListChoice,
@@ -513,11 +514,11 @@ function Tiers({ notify }: { notify: Notify }) {
     );
   };
   return (
-    <Zone
+    <TableCard
       title={t`Model tiers`}
       sub={t`The model behind Best, Good and Fast when someone asks for an outline, tumor regions or cell types.`}
     >
-      <Table className={tableClass}>
+      <Table>
         <TableHeader>
           <TableRow>
             <TableHead>
@@ -563,7 +564,7 @@ function Tiers({ notify }: { notify: Notify }) {
           ))}
         </TableBody>
       </Table>
-    </Zone>
+    </TableCard>
   );
 }
 

@@ -18,11 +18,11 @@ import {
   TableHeader,
   TableRow,
 } from "@parfocal/ui/components/table";
-import { Zone } from "@parfocal/ui/components/zone";
+import { TableCard } from "@parfocal/ui/components/table-card";
 import { useQueryClient } from "@tanstack/react-query";
 import { usePeople } from "../people.ts";
 import { okData } from "../placeholder.tsx";
-import { type Notify, tableClass } from "./common.tsx";
+import type { Notify } from "./common.tsx";
 import { kindLabel, problemTitle } from "./template-model.ts";
 
 export function TemplateOffers({ notify }: { notify: Notify }) {
@@ -60,11 +60,11 @@ export function TemplateOffers({ notify }: { notify: Notify }) {
     );
   };
   return (
-    <Zone
+    <TableCard
       title={t`Offered by researchers`}
       sub={t`A researcher arranged a report and offered the layout to the library. Accept adds it as a template, decline leaves the library as it is.`}
     >
-      <Table className={tableClass} aria-label={t`Offered report layouts`}>
+      <Table aria-label={t`Offered report layouts`}>
         <TableHeader>
           <TableRow>
             <TableHead>
@@ -111,6 +111,6 @@ export function TemplateOffers({ notify }: { notify: Notify }) {
           ))}
         </TableBody>
       </Table>
-    </Zone>
+    </TableCard>
   );
 }

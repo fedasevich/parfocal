@@ -29,6 +29,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@parfocal/ui/components/select";
+import { SkeletonTableRows } from "@parfocal/ui/components/skeleton-layouts";
 import { SmallModal } from "@parfocal/ui/components/small-modal";
 import {
   Table,
@@ -39,14 +40,14 @@ import {
   TableHeader,
   TableRow,
 } from "@parfocal/ui/components/table";
+import { TableCard } from "@parfocal/ui/components/table-card";
 import { CategoryTag, StatusTag } from "@parfocal/ui/components/tag";
-import { Zone } from "@parfocal/ui/components/zone";
 import { blockCopy } from "@parfocal/ui/lib/report-editor-model";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { LazySavedTemplatePdf } from "../evaluation/pdf-overlay-lazy.tsx";
 import { okData } from "../placeholder.tsx";
-import { InfoLine, type Notify, tableClass } from "./common.tsx";
+import { InfoLine, type Notify } from "./common.tsx";
 import {
   keyedBlocks,
   kindLabel,
@@ -95,7 +96,7 @@ export function TemplatesSection({
   const restore = useRestoreStudyTemplate();
   const setting = useSetWorkspaceSettings();
   const [preview, setPreview] = useState<StudyTemplateSummary | null>(null);
-  const stored = lab.values["default_study_template"];
+  const stored = lab.values.default_study_template;
   const defaultId = typeof stored === "string" ? stored : null;
   const builtIn = templates.filter((template) => template.built_in !== null).length;
   const refresh = () =>
@@ -162,7 +163,7 @@ export function TemplatesSection({
   return (
     <>
       <TemplateOffers notify={notify} />
-      <Zone
+      <TableCard
         title={t`Study templates`}
         sub={t`A template lays out the evaluation report as blocks on pages and fills in what a new review task checks, its opinion form and how it runs. Researchers pick one when they create a task, and can still arrange one task's report on its own.`}
         end={
@@ -173,7 +174,7 @@ export function TemplatesSection({
           </span>
         }
       >
-        <Table className={tableClass}>
+        <Table>
           <TableHeader>
             <TableRow>
               <TableHead>
@@ -192,6 +193,9 @@ export function TemplatesSection({
             </TableRow>
           </TableHeader>
           <TableBody>
+            {templateList === undefined ? (
+              <SkeletonTableRows label={t`Loading templates`} rows={4} columns={5} />
+            ) : null}
             {templates.map((template) => {
               const off = template.retired_at !== null;
               const own = template.built_in === null;
@@ -300,7 +304,7 @@ export function TemplatesSection({
             ) : null}
           </TableBody>
         </Table>
-      </Zone>
+      </TableCard>
       <InfoLine>
         <Trans>
           Templates that come with Parfocal stay as they are. Duplicate one to change it. A task

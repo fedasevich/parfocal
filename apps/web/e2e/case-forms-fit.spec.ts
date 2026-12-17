@@ -47,7 +47,7 @@ async function fits(page: Page, panel: Locator, actions: Locator[]) {
 }
 
 async function tableFitsItsWidth(page: Page) {
-  const scroller = page.getByTestId("slides-table");
+  const scroller = page.getByTestId("slides-table").locator('[data-slot="table-container"]');
   const sizes = await scroller.evaluate((element) => ({
     scroll: element.scrollWidth,
     client: element.clientWidth,

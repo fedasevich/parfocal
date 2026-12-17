@@ -9,8 +9,7 @@ import {
   TableHeader,
   TableRow,
 } from "@parfocal/ui/components/table";
-import { Zone } from "@parfocal/ui/components/zone";
-import { tableClass } from "./common.tsx";
+import { TableCard } from "@parfocal/ui/components/table-card";
 import {
   type GrantCode,
   type PermissionKey,
@@ -45,11 +44,11 @@ const grantNames: Record<GrantCode, MessageDescriptor> = {
 export function RolePermissionsZone() {
   const { t } = useLingui();
   return (
-    <Zone
+    <TableCard
       title={t`What each role may do`}
       sub={t`Read from the permission matrix the server enforces. Reviewers are the doctors who review and annotate, so annotating sits under Reviewer. A researcher with admin rights gets the researcher's column and yes wherever the admin rights column says yes.`}
     >
-      <Table className={tableClass} aria-label={t`What each role may do`}>
+      <Table aria-label={t`What each role may do`}>
         <TableHeader>
           <TableRow>
             <TableHead>
@@ -82,6 +81,6 @@ export function RolePermissionsZone() {
           ))}
         </TableBody>
       </Table>
-    </Zone>
+    </TableCard>
   );
 }

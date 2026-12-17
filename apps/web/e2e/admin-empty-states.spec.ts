@@ -31,7 +31,7 @@ test("the lab models table lists the models when there are some", async ({ page 
 test("a people search with no match says so and clears", async ({ page }) => {
   await page.goto("/admin?section=people");
   await expect(page.getByTestId("people-empty")).toHaveCount(0);
-  await page.getByRole("textbox", { name: "Find by name or email" }).fill("zzzz-nobody");
+  await page.getByRole("searchbox", { name: "Find by name or email" }).fill("zzzz-nobody");
   const empty = page.getByTestId("people-empty");
   await expect(empty).toContainText("No one matches this search");
   await empty.getByRole("button", { name: "Clear the search" }).click();

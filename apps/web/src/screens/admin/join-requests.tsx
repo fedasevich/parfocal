@@ -18,12 +18,12 @@ import {
   TableHeader,
   TableRow,
 } from "@parfocal/ui/components/table";
-import { Zone } from "@parfocal/ui/components/zone";
+import { TableCard } from "@parfocal/ui/components/table-card";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { toPersonInfo } from "../people.ts";
 import { okData } from "../placeholder.tsx";
-import { lastActive, type Notify, tableClass } from "./common.tsx";
+import { lastActive, type Notify } from "./common.tsx";
 
 const askedText = (ask: PendingAccessRequest) =>
   t`${ask.email ?? ""} · asked ${lastActive(ask.asked_at).toLowerCase()}`;
@@ -70,7 +70,7 @@ export function JoinRequestsZone({
       answered(t`You declined ${ask.display_name}'s ask to join.`),
     );
   return (
-    <Zone
+    <TableCard
       title={t`Join requests`}
       sub={t`People from your email domain who asked to join. They join as reviewers, and you can raise their role later.`}
       end={
@@ -80,11 +80,11 @@ export function JoinRequestsZone({
       }
     >
       {asks.length === 0 ? (
-        <p className="m-0 text-body-sm text-fg-dim">
+        <p className="m-0 px-3.5 py-3 text-body-sm text-fg-dim">
           <Trans>This ask is already answered. No one else is waiting.</Trans>
         </p>
       ) : (
-        <Table className={tableClass} aria-label={t`Join requests`}>
+        <Table aria-label={t`Join requests`}>
           <TableHeader>
             <TableRow>
               <TableHead>
@@ -144,6 +144,6 @@ export function JoinRequestsZone({
           </TableBody>
         </Table>
       )}
-    </Zone>
+    </TableCard>
   );
 }

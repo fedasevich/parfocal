@@ -63,12 +63,12 @@ test("AI runs show an empty state when nothing matches and clear the filters", a
   await page.goto("/ai-runs");
   const rows = page.getByTestId("ai-run-row");
   await expect(rows).toHaveCount(7, { timeout: 20_000 });
-  await page.getByRole("textbox", { name: "Find a run or slide" }).fill("no such run anywhere");
+  await page.getByRole("searchbox", { name: "Find a run or slide" }).fill("no such run anywhere");
   await expect(page.getByTestId("ai-runs-no-match")).toContainText(
     "No AI runs match these filters",
   );
   await expect(rows).toHaveCount(0);
-  await page.getByRole("button", { name: "Clear filters" }).click();
+  await page.getByTestId("ai-runs-no-match").getByRole("button", { name: "Clear filters" }).click();
   await expect(rows).toHaveCount(7);
-  await expect(page.getByRole("textbox", { name: "Find a run or slide" })).toHaveValue("");
+  await expect(page.getByRole("searchbox", { name: "Find a run or slide" })).toHaveValue("");
 });

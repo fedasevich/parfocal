@@ -20,7 +20,7 @@ test("the remote tumor_090 title keeps a readable width and its row stays inside
   const badge = await row.getByText("remote", { exact: true }).boundingBox();
   if (!badge) throw new Error("no badge");
   expect(badge.x + badge.width).toBeLessThanOrEqual(frame.x + frame.width + 0.5);
-  const scroller = page.getByTestId("slides-table");
+  const scroller = page.getByTestId("slides-table").locator('[data-slot="table-container"]');
   const sizes = await scroller.evaluate((element) => ({
     scroll: element.scrollWidth,
     client: element.clientWidth,

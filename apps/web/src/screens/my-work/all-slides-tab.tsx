@@ -3,6 +3,7 @@ import { type MyTask, type SlideRow, useGetMe } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
 import { FilterChip } from "@parfocal/ui/components/filter-chip";
 import { Icon } from "@parfocal/ui/components/icon";
+import { SearchField } from "@parfocal/ui/components/search-field";
 import {
   Table,
   TableBody,
@@ -12,6 +13,7 @@ import {
   TableHeader,
   TableRow,
 } from "@parfocal/ui/components/table";
+import { TableCard } from "@parfocal/ui/components/table-card";
 import { StatusTag } from "@parfocal/ui/components/tag";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -385,73 +387,71 @@ export function AllSlidesTab({
   const choices = filterChoices(everyRow, (userId) => people(userId)?.name ?? t`Reviewer`);
   const active = activeFilterCount(filters);
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex items-center gap-3">
-        <label className="flex h-7.5 w-65 items-center gap-2 rounded-lg border border-line-strong px-2.5 text-body-sm text-fg-faint focus-within:border-accent">
-          <Icon name="search" />
-          <input
-            aria-label={t`Find a slide, folder or ID`}
-            placeholder={t`Find a slide, folder or ID`}
-            value={query}
-            onChange={(event) => onQuery(event.target.value)}
-            className="min-w-0 flex-1 border-0 bg-transparent text-fg outline-none placeholder:text-fg-faint"
-          />
-        </label>
-        <FilterChip
-          label={t`Project`}
-          anyLabel="all"
-          options={choices.projects}
-          value={filters.project}
-          onValueChange={(value) => onFilters(withFilter(filters, "project", value))}
-        />
-        <FilterChip
-          label={t`Status`}
-          options={statusChoices}
-          value={filters.status}
-          onValueChange={(value) =>
-            onFilters(
-              withFilter(
-                filters,
-                "status",
-                statusChoices.find((choice) => choice.value === value)?.value,
-              ),
-            )
-          }
-        />
-        <FilterChip
-          label={t`Result set`}
-          options={choices.sets}
-          value={filters.set}
-          onValueChange={(value) => onFilters(withFilter(filters, "set", value))}
-        />
-        <FilterChip
-          label={t`Reviewer`}
-          options={choices.reviewers}
-          value={filters.reviewer}
-          onValueChange={(value) => onFilters(withFilter(filters, "reviewer", value))}
-        />
-        <FilterChip
-          label={t`Storage`}
-          options={storageChoices}
-          value={filters.storage}
-          onValueChange={(value) =>
-            onFilters(
-              withFilter(
-                filters,
-                "storage",
-                storageChoices.find((choice) => choice.value === value)?.value,
-              ),
-            )
-          }
-        />
-        {active > 0 ? (
-          <Button size="sm" variant="ghost" onClick={() => onFilters(noSlideFilters)}>
-            <Trans>Clear filters</Trans>
-          </Button>
-        ) : null}
-      </div>
-      <div
-        className={`mt-1 grid items-start gap-5 ${preview ? "grid-cols-[minmax(0,1fr)_360px]" : "grid-cols-[minmax(0,1fr)]"}`}
+    <div
+      className={`grid items-start gap-5 ${preview ? "grid-cols-[minmax(0,1fr)_360px]" : "grid-cols-[minmax(0,1fr)]"}`}
+    >
+      <TableCard
+        toolbar={
+          <>
+            <SearchField
+              label={t`Find a slide, folder or ID`}
+              value={query}
+              onValueChange={onQuery}
+            />
+            <FilterChip
+              label={t`Project`}
+              anyLabel="all"
+              options={choices.projects}
+              value={filters.project}
+              onValueChange={(value) => onFilters(withFilter(filters, "project", value))}
+            />
+            <FilterChip
+              label={t`Status`}
+              options={statusChoices}
+              value={filters.status}
+              onValueChange={(value) =>
+                onFilters(
+                  withFilter(
+                    filters,
+                    "status",
+                    statusChoices.find((choice) => choice.value === value)?.value,
+                  ),
+                )
+              }
+            />
+            <FilterChip
+              label={t`Result set`}
+              options={choices.sets}
+              value={filters.set}
+              onValueChange={(value) => onFilters(withFilter(filters, "set", value))}
+            />
+            <FilterChip
+              label={t`Reviewer`}
+              options={choices.reviewers}
+              value={filters.reviewer}
+              onValueChange={(value) => onFilters(withFilter(filters, "reviewer", value))}
+            />
+            <FilterChip
+              label={t`Storage`}
+              options={storageChoices}
+              value={filters.storage}
+              onValueChange={(value) =>
+                onFilters(
+                  withFilter(
+                    filters,
+                    "storage",
+                    storageChoices.find((choice) => choice.value === value)?.value,
+                  ),
+                )
+              }
+            />
+            {active > 0 ? (
+              <Button size="sm" variant="ghost" onClick={() => onFilters(noSlideFilters)}>
+                <Trans>Clear filters</Trans>
+              </Button>
+            ) : null}
+          </>
+        }
       >
         <SlideTable
           rows={rows}
@@ -500,10 +500,10 @@ export function AllSlidesTab({
             )
           }
         />
-        {preview ? (
-          <SlidePreview row={preview} tasks={tasks} onClose={() => onSelect(undefined)} />
-        ) : null}
-      </div>
+      </TableCard>
+      {preview ? (
+        <SlidePreview row={preview} tasks={tasks} onClose={() => onSelect(undefined)} />
+      ) : null}
     </div>
   );
 }

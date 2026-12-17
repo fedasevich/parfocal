@@ -15,9 +15,11 @@ import {
   useListReviewerWorkload,
   useListTeamWorkload,
 } from "@parfocal/api-client";
+import { Button } from "@parfocal/ui/components/button";
+import { FilterChip as FilterPicker } from "@parfocal/ui/components/filter-chip";
 import { Icon } from "@parfocal/ui/components/icon";
-import { Input } from "@parfocal/ui/components/input";
 import type { PersonInfo } from "@parfocal/ui/components/person";
+import { SearchField } from "@parfocal/ui/components/search-field";
 import {
   Select,
   SelectContent,
@@ -26,13 +28,14 @@ import {
   SelectValue,
 } from "@parfocal/ui/components/select";
 import { Skeleton, SkeletonLine } from "@parfocal/ui/components/skeleton";
-import { SkeletonZones } from "@parfocal/ui/components/skeleton-layouts";
+import { SkeletonGroup } from "@parfocal/ui/components/skeleton-layouts";
 import { TabCount, Tabs, TabsList, TabsTrigger } from "@parfocal/ui/components/tabs";
 import { FilterChip } from "@parfocal/ui/components/tag";
 import {
   ConfirmInButton,
   NudgeModal,
   PersonBlock,
+  PersonBlockSkeleton,
   PersonTaskLine,
   ReassignModal,
   type ReassignWhat,
@@ -201,7 +204,15 @@ export function TeamScreen({
             <Skeleton className="h-7 w-24" />
           </div>
         </div>
-        <SkeletonZones label={t`Loading Team`} count={2} columns={1} fields={2} />
+        <SkeletonGroup
+          label={t`Loading Team`}
+          data-slot="team-skeleton"
+          className="grid gap-(--space-zone)"
+        >
+          {[0, 1, 2].map((row) => (
+            <PersonBlockSkeleton key={row} />
+          ))}
+        </SkeletonGroup>
       </main>
     );
   }
@@ -394,35 +405,31 @@ export function TeamScreen({
         <>
           <div className="grid flex-none gap-2.5" data-testid="team-toolbar">
             <div className="flex flex-wrap items-center gap-2">
-              <div className="relative w-72 max-w-full">
-                <Icon
-                  name="search"
-                  className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-fg-faint"
-                />
-                <Input
-                  type="search"
-                  aria-label={t`Search people, tasks or projects`}
-                  placeholder={t`Search people, tasks or projects`}
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                  className="h-7 pl-8 text-caption"
-                />
-              </div>
-              <FilterSelect
+              <SearchField
+                label={t`Search people, tasks or projects`}
+                value={query}
+                onValueChange={setQuery}
+              />
+              <FilterPicker
                 label={t`Project`}
                 value={state.project}
                 options={projects.map((project) => ({ value: project.id, label: project.name }))}
-                onChange={(project) => change({ project })}
+                onValueChange={(project) => change({ project })}
               />
-              <FilterSelect
+              <FilterPicker
                 label={t`Person`}
                 value={state.reviewer}
                 options={reviewerIds.map((userId) => ({
                   value: userId,
                   label: person(userId).name,
                 }))}
-                onChange={(reviewer) => change({ reviewer })}
+                onValueChange={(reviewer) => change({ reviewer })}
               />
+              {filtered ? (
+                <Button size="sm" variant="ghost" onClick={clear}>
+                  <Trans>Clear filters</Trans>
+                </Button>
+              ) : null}
               <span className="flex-1" />
               <SortSelect value={state.sort} onChange={(sort) => change({ sort })} />
             </div>
@@ -450,15 +457,6 @@ export function TeamScreen({
                   <Trans>{allLoads.length} people</Trans>
                 )}
               </span>
-              {filtered ? (
-                <button
-                  type="button"
-                  onClick={clear}
-                  className="cursor-pointer border-0 bg-transparent p-0 text-body-sm font-medium whitespace-nowrap text-accent hover:underline"
-                >
-                  <Trans>Clear filters</Trans>
-                </button>
-              ) : null}
             </div>
           </div>
           <Zones className="min-h-0 flex-1 overflow-auto pb-2">
@@ -713,43 +711,7 @@ function TeamTaskDetailsDrawer({ taskId, onClose }: { taskId: string; onClose: (
   return <TaskDetailsDrawer task={detail} mayManage={mayManage} onClose={onClose} />;
 }
 
-const allValue = "all";
-
-function FilterSelect({
-  label,
-  value,
-  options,
-  onChange,
-}: {
-  label: string;
-  value: string | undefined;
-  options: { value: string; label: string }[];
-  onChange: (value: string | undefined) => void;
-}) {
-  const current = options.find((option) => option.value === value);
-  return (
-    <Select
-      value={value ?? allValue}
-      onValueChange={(next) =>
-        onChange(next === allValue || next === null ? undefined : String(next))
-      }
-    >
-      <SelectTrigger size="sm" aria-label={label}>
-        <SelectValue>
-          {label}: {current?.label ?? "all"}
-        </SelectValue>
-      </SelectTrigger>
-      <SelectContent align="start" alignItemWithTrigger={false}>
-        <SelectItem value={allValue}>all</SelectItem>
-        {options.map((option) => (
-          <SelectItem key={option.value} value={option.value}>
-            {option.label}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
-  );
-}
+const _allValue = "all";
 
 const sortChoices = lazySortLabels();
 

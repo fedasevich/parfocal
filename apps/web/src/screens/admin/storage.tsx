@@ -2,7 +2,12 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { type StorageUsage, useGetStorageUsage } from "@parfocal/api-client";
 import { NameCell, SettingRow, StorageBar, type StoragePart } from "@parfocal/ui/components/admin";
 import { Icon } from "@parfocal/ui/components/icon";
-import { SkeletonZones } from "@parfocal/ui/components/skeleton-layouts";
+import { Skeleton, SkeletonLine } from "@parfocal/ui/components/skeleton";
+import {
+  SkeletonGroup,
+  SkeletonSettingRows,
+  SkeletonTableRows,
+} from "@parfocal/ui/components/skeleton-layouts";
 import {
   Table,
   TableBody,
@@ -12,12 +17,13 @@ import {
   TableHeader,
   TableRow,
 } from "@parfocal/ui/components/table";
+import { TableCard } from "@parfocal/ui/components/table-card";
 import { StatusTag } from "@parfocal/ui/components/tag";
 import { Zone } from "@parfocal/ui/components/zone";
 import { useState } from "react";
 import { projectColour } from "../palette.ts";
 import { okData } from "../placeholder.tsx";
-import { type Notify, tableClass } from "./common.tsx";
+import type { Notify } from "./common.tsx";
 import { RetentionZone } from "./retention.tsx";
 import {
   barTotalTb,
@@ -51,14 +57,58 @@ function SpaceNote({ usage }: { usage: StorageUsage }) {
   return null;
 }
 
+function StorageSkeleton({ notify }: { notify: Notify }) {
+  const { t } = useLingui();
+  return (
+    <>
+      <SkeletonGroup label={t`Loading storage`} className="grid grid-cols-2 gap-(--space-zone)">
+        <Zone title={t`Space`} aria-hidden="true">
+          <SkeletonLine width="40%" className="text-page-title" />
+          <Skeleton className="h-2 w-full rounded-full" />
+          <SkeletonLine width="80%" className="text-caption" />
+          <SkeletonLine width="20%" className="mt-2 text-caption" />
+          {[0, 1, 2, 3].map((row) => (
+            <SkeletonLine key={row} width="100%" className="text-body-sm" />
+          ))}
+        </Zone>
+        <Zone title={t`Rules for sources`}>
+          <SkeletonSettingRows label={t`Loading rules for sources`} rows={3} />
+        </Zone>
+      </SkeletonGroup>
+      <RetentionZone notify={notify} />
+      <TableCard title={t`Sources`}>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>
+                <Trans>Source</Trans>
+              </TableHead>
+              <TableHead>
+                <Trans>Address</Trans>
+              </TableHead>
+              <TableHead>
+                <Trans>New slides</Trans>
+              </TableHead>
+              <TableHead>
+                <Trans>State</Trans>
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <SkeletonTableRows label={t`Loading sources`} rows={3} columns={4} />
+          </TableBody>
+        </Table>
+      </TableCard>
+    </>
+  );
+}
+
 export function StorageSection({ notify }: { notify: Notify }) {
   const { t } = useLingui();
 
   const usage = okData(useGetStorageUsage().data);
   const [rules, setRules] = useState<Record<string, boolean>>({});
-  if (usage === undefined) {
-    return <SkeletonZones label={t`Loading storage`} count={2} />;
-  }
+  if (usage === undefined) return <StorageSkeleton notify={notify} />;
   return (
     <>
       <div className="grid grid-cols-2 gap-(--space-zone)">
@@ -126,7 +176,7 @@ export function StorageSection({ notify }: { notify: Notify }) {
         </Zone>
       </div>
       <RetentionZone notify={notify} />
-      <Zone
+      <TableCard
         title={t`Sources`}
         end={
           <span className="text-body-sm text-fg-dim">
@@ -134,7 +184,7 @@ export function StorageSection({ notify }: { notify: Notify }) {
           </span>
         }
       >
-        <Table className={tableClass}>
+        <Table>
           <TableHeader>
             <TableRow>
               <TableHead>
@@ -180,7 +230,7 @@ export function StorageSection({ notify }: { notify: Notify }) {
             ) : null}
           </TableBody>
         </Table>
-      </Zone>
+      </TableCard>
     </>
   );
 }

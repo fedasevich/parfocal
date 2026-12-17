@@ -18,16 +18,10 @@ import {
 } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
 import { Checkbox } from "@parfocal/ui/components/checkbox";
+import { FilterChip as FilterPicker } from "@parfocal/ui/components/filter-chip";
 import { Icon } from "@parfocal/ui/components/icon";
-import { Input } from "@parfocal/ui/components/input";
 import { Person } from "@parfocal/ui/components/person";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@parfocal/ui/components/select";
+import { SearchField } from "@parfocal/ui/components/search-field";
 import { SkeletonTableRows } from "@parfocal/ui/components/skeleton-layouts";
 import {
   Table,
@@ -37,6 +31,7 @@ import {
   TableHeader,
   TableRow,
 } from "@parfocal/ui/components/table";
+import { TableCard } from "@parfocal/ui/components/table-card";
 import { FilterChip } from "@parfocal/ui/components/tag";
 import { cn } from "@parfocal/ui/lib/utils";
 import { useQueryClient } from "@tanstack/react-query";
@@ -390,132 +385,118 @@ export function SlidesTab({
   };
   return (
     <>
-      <div className="flex flex-none flex-wrap items-center gap-2.5">
-        <div className="relative w-70 max-w-full">
-          <Icon
-            name="search"
-            className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-fg-faint"
-          />
-          <Input
-            aria-label={t`Filter by slide, file or folder`}
-            placeholder={t`Filter by slide, file or folder`}
-            value={filters.query}
-            onChange={(event) => setFilters({ ...filters, query: event.target.value })}
-            className="h-7 pl-8 text-caption"
-          />
-        </div>
-        <Select
-          value={filters.resultSet}
-          onValueChange={(value) => setFilters({ ...filters, resultSet: String(value) })}
-          items={[
-            { value: "any", label: t`Any result set` },
-            ...resultSetOptions.map((choice) => ({ value: choice.name, label: choice.name })),
-          ]}
-        >
-          <SelectTrigger size="sm" aria-label={t`Result set`} className="w-40">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="any">
-              <Trans>Any result set</Trans>
-            </SelectItem>
-            {resultSetOptions.map((choice) => (
-              <SelectItem key={choice.name} value={choice.name}>
-                {choice.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <FilterChip
-          pressed={filters.needsReview}
-          onPressedChange={(needsReview) => setFilters({ ...filters, needsReview })}
-        >
-          <Trans>Needs review</Trans>{" "}
-          <span className="font-mono">{overview?.needs_review ?? 0}</span>
-        </FilterChip>
-        <FilterChip
-          pressed={filters.noResults}
-          onPressedChange={(noResults) => setFilters({ ...filters, noResults })}
-        >
-          <Trans>No results</Trans> <span className="font-mono">{overview?.no_results ?? 0}</span>
-        </FilterChip>
-        <span className="flex-1" />
-        {owner ? (
-          <DeletedSlidesButton projectId={project.id} onOpen={() => setShowDeleted(true)} />
-        ) : null}
-        <span className="inline-flex min-w-0 items-center gap-1.5 text-body-sm text-fg-dim">
-          <Icon name="upload" />
-          <Trans>Drop files anywhere here to upload into {project.code}</Trans>
-        </span>
-      </div>
-      {chosen.length > 0 ? (
-        <section
-          data-testid="slide-selection-bar"
-          aria-label={t`Selected slides`}
-          className="flex flex-none flex-wrap items-center gap-2.5 rounded-zone border border-line bg-surf-hl px-3 py-1.5"
-        >
-          <b data-testid="slide-selection-count" className="text-body-sm font-semibold text-fg">
-            {chosen.length === 1 ? t`1 slide selected` : t`${chosen.length} slides selected`}
-          </b>
-          <Button size="sm" variant="ghost" onClick={() => setSelected([])}>
-            <Trans>Clear</Trans>
-          </Button>
-          <span className="flex-1" />
-          {owner ? (
-            <Button
-              size="sm"
-              onClick={() => setMovingSlides(slides.filter((slide) => chosen.includes(slide.id)))}
-            >
-              <Trans>Move to project</Trans>
-            </Button>
-          ) : null}
-          {owner ? (
-            <Button
-              size="sm"
-              onClick={() => setDeletingSlides(slides.filter((slide) => chosen.includes(slide.id)))}
-            >
-              <Trans>Delete slides</Trans>
-            </Button>
-          ) : null}
-          {mayStart ? (
-            <>
-              <Button
-                size="sm"
-                nativeButton={false}
-                render={
-                  <Link
-                    to="/projects/$projectId/tasks/new"
-                    params={{ projectId: project.id }}
-                    search={{ slides: chosen }}
-                  />
-                }
-              >
-                <Icon name="users" />
-                <Trans>Start a review task</Trans>
-              </Button>
-              <Button
-                size="sm"
-                nativeButton={false}
-                render={
-                  <Link
-                    to="/projects/$projectId/run-model"
-                    params={{ projectId: project.id }}
-                    search={{ slides: chosen }}
-                  />
-                }
-              >
-                <Icon name="smart" />
-                <Trans>Run a model</Trans>
-              </Button>
-            </>
-          ) : null}
-        </section>
-      ) : null}
-      <div
+      <TableCard
+        id="slides-table"
         data-testid="slides-table"
-        className="min-h-0 flex-1 overflow-auto rounded-zone border border-line bg-surf-panel"
+        fill
+        toolbar={
+          <>
+            <SearchField
+              label={t`Filter by slide, file or folder`}
+              value={filters.query}
+              onValueChange={(query) => setFilters({ ...filters, query })}
+            />
+            <FilterPicker
+              label={t`Result set`}
+              anyLabel={t`any`}
+              options={resultSetOptions.map((choice) => ({
+                value: choice.name,
+                label: choice.name,
+              }))}
+              value={filters.resultSet === "any" ? undefined : filters.resultSet}
+              onValueChange={(value) => setFilters({ ...filters, resultSet: value ?? "any" })}
+            />
+            <FilterChip
+              pressed={filters.needsReview}
+              onPressedChange={(needsReview) => setFilters({ ...filters, needsReview })}
+            >
+              <Trans>Needs review</Trans>{" "}
+              <span className="font-mono">{overview?.needs_review ?? 0}</span>
+            </FilterChip>
+            <FilterChip
+              pressed={filters.noResults}
+              onPressedChange={(noResults) => setFilters({ ...filters, noResults })}
+            >
+              <Trans>No results</Trans>{" "}
+              <span className="font-mono">{overview?.no_results ?? 0}</span>
+            </FilterChip>
+            <span className="flex-1" />
+            {owner ? (
+              <DeletedSlidesButton projectId={project.id} onOpen={() => setShowDeleted(true)} />
+            ) : null}
+            <span className="inline-flex min-w-0 items-center gap-1.5 text-body-sm text-fg-dim">
+              <Icon name="upload" />
+              <Trans>Drop files anywhere here to upload into {project.code}</Trans>
+            </span>
+          </>
+        }
       >
-        <Table containerClassName="overflow-visible">
+        {chosen.length > 0 ? (
+          <section
+            data-testid="slide-selection-bar"
+            aria-label={t`Selected slides`}
+            className="flex flex-none flex-wrap items-center gap-2.5 border-b border-line bg-surf-hl px-3.5 py-1.5"
+          >
+            <b data-testid="slide-selection-count" className="text-body-sm font-semibold text-fg">
+              {chosen.length === 1 ? t`1 slide selected` : t`${chosen.length} slides selected`}
+            </b>
+            <Button size="sm" variant="ghost" onClick={() => setSelected([])}>
+              <Trans>Clear</Trans>
+            </Button>
+            <span className="flex-1" />
+            {owner ? (
+              <Button
+                size="sm"
+                onClick={() => setMovingSlides(slides.filter((slide) => chosen.includes(slide.id)))}
+              >
+                <Trans>Move to project</Trans>
+              </Button>
+            ) : null}
+            {owner ? (
+              <Button
+                size="sm"
+                onClick={() =>
+                  setDeletingSlides(slides.filter((slide) => chosen.includes(slide.id)))
+                }
+              >
+                <Trans>Delete slides</Trans>
+              </Button>
+            ) : null}
+            {mayStart ? (
+              <>
+                <Button
+                  size="sm"
+                  nativeButton={false}
+                  render={
+                    <Link
+                      to="/projects/$projectId/tasks/new"
+                      params={{ projectId: project.id }}
+                      search={{ slides: chosen }}
+                    />
+                  }
+                >
+                  <Icon name="users" />
+                  <Trans>Start a review task</Trans>
+                </Button>
+                <Button
+                  size="sm"
+                  nativeButton={false}
+                  render={
+                    <Link
+                      to="/projects/$projectId/run-model"
+                      params={{ projectId: project.id }}
+                      search={{ slides: chosen }}
+                    />
+                  }
+                >
+                  <Icon name="smart" />
+                  <Trans>Run a model</Trans>
+                </Button>
+              </>
+            ) : null}
+          </section>
+        ) : null}
+        <Table>
           <TableHeader>
             <TableRow className={headRow}>
               <TableHead className={cn(headCell, "w-[27%]")}>
@@ -722,7 +703,7 @@ export function SlidesTab({
             })}
           </TableBody>
         </Table>
-      </div>
+      </TableCard>
       {moving ? (
         <SlideMoveDialog
           key={moving.id}

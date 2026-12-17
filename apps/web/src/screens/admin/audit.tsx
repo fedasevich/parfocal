@@ -13,6 +13,7 @@ import { Button } from "@parfocal/ui/components/button";
 import { FilterChip } from "@parfocal/ui/components/filter-chip";
 import { Icon } from "@parfocal/ui/components/icon";
 import { Person } from "@parfocal/ui/components/person";
+import { SkeletonTableRows } from "@parfocal/ui/components/skeleton-layouts";
 import {
   Table,
   TableBody,
@@ -22,8 +23,8 @@ import {
   TableHeader,
   TableRow,
 } from "@parfocal/ui/components/table";
+import { TableCard } from "@parfocal/ui/components/table-card";
 import { StatusTag } from "@parfocal/ui/components/tag";
-import { Zone } from "@parfocal/ui/components/zone";
 import { useState } from "react";
 import { now } from "../../clock.ts";
 import { daysBetween, formatClock, formatDayMonth, plural } from "../format.ts";
@@ -40,7 +41,7 @@ import {
   auditSlideRef,
   periodTitle,
 } from "./audit-model.ts";
-import { type Notify, tableClass } from "./common.tsx";
+import type { Notify } from "./common.tsx";
 import { SystemActor } from "./overview.tsx";
 
 const auditFlags: Record<string, { text: MessageDescriptor; tone: "warn" | "bad" }> = {
@@ -92,47 +93,57 @@ export function AuditSection({ filter, onFilter }: FilterProps) {
   const projects = okData(useListProjects().data) ?? [];
   const codeOf = new Map(projects.map((project) => [project.id, project.code]));
   return (
-    <Zone
+    <TableCard
       title={periodTitle(filter.period)}
       end={<span className="text-body-sm text-fg-dim">{plural(events.length, "event")}</span>}
+      toolbar={
+        <div className="flex flex-wrap gap-2.5">
+          <FilterChip
+            label={t`Person`}
+            anyLabel={t`Everyone`}
+            options={members.map((member) => ({
+              value: member.user_id,
+              label: member.display_name,
+            }))}
+            value={filter.person}
+            onValueChange={(person) => onFilter({ ...filter, person })}
+          />
+          <FilterChip
+            label={t`Project`}
+            anyLabel={t`All projects`}
+            options={projects.map((project) => ({
+              value: project.id,
+              label: project.name,
+              hint: project.code,
+            }))}
+            value={filter.project}
+            onValueChange={(project) => onFilter({ ...filter, project })}
+          />
+          <FilterChip
+            label={t`Time`}
+            anyLabel={t`Any time`}
+            options={auditPeriods.map(({ value, label }) => ({ value, label }))}
+            value={filter.period}
+            onValueChange={(period) =>
+              onFilter({ ...filter, period: period as AuditPeriod | undefined })
+            }
+          />
+          <FilterChip
+            label={t`Action`}
+            anyLabel={t`All actions`}
+            options={auditGroups}
+            value={filter.group}
+            onValueChange={(group) => onFilter({ ...filter, group })}
+          />
+          {filtered ? (
+            <Button size="sm" variant="ghost" onClick={() => onFilter({})}>
+              <Trans>Clear filters</Trans>
+            </Button>
+          ) : null}
+        </div>
+      }
     >
-      <div className="flex flex-wrap gap-2.5">
-        <FilterChip
-          label={t`Person`}
-          anyLabel={t`Everyone`}
-          options={members.map((member) => ({ value: member.user_id, label: member.display_name }))}
-          value={filter.person}
-          onValueChange={(person) => onFilter({ ...filter, person })}
-        />
-        <FilterChip
-          label={t`Project`}
-          anyLabel={t`All projects`}
-          options={projects.map((project) => ({
-            value: project.id,
-            label: project.name,
-            hint: project.code,
-          }))}
-          value={filter.project}
-          onValueChange={(project) => onFilter({ ...filter, project })}
-        />
-        <FilterChip
-          label={t`Time`}
-          anyLabel={t`Any time`}
-          options={auditPeriods.map(({ value, label }) => ({ value, label }))}
-          value={filter.period}
-          onValueChange={(period) =>
-            onFilter({ ...filter, period: period as AuditPeriod | undefined })
-          }
-        />
-        <FilterChip
-          label={t`Action`}
-          anyLabel={t`All actions`}
-          options={auditGroups}
-          value={filter.group}
-          onValueChange={(group) => onFilter({ ...filter, group })}
-        />
-      </div>
-      <Table className={tableClass}>
+      <Table>
         <TableHeader>
           <TableRow>
             <TableHead>
@@ -151,6 +162,9 @@ export function AuditSection({ filter, onFilter }: FilterProps) {
           </TableRow>
         </TableHeader>
         <TableBody>
+          {eventList === undefined ? (
+            <SkeletonTableRows label={t`Loading events`} rows={4} columns={5} />
+          ) : null}
           {events.map((event) => {
             const flag = auditFlags[event.action];
             const slideRef = auditSlideRef(event);
@@ -206,7 +220,7 @@ export function AuditSection({ filter, onFilter }: FilterProps) {
           ) : null}
         </TableBody>
       </Table>
-    </Zone>
+    </TableCard>
   );
 }
 
