@@ -94,9 +94,16 @@ const shapes: Shape[] = [
     name: "the admin storage section",
     path: "/admin?section=storage",
     hold: "/api/tenant/storage",
-    waiting: '[data-slot="skeleton-zones"]',
-    settled: '[data-slot="zone"]:has(h3:text-is("Space"))',
-    parts: [firstZoneOfMain("main [data-slot='zone']", ["left", "top", "width"])],
+    waiting: '[data-slot="skeleton-setting-rows"]',
+    settled: '[data-slot="setting-row"]',
+    parts: [
+      {
+        name: "space zone",
+        skeleton: "main [data-slot='zone']",
+        loaded: "main [data-slot='zone']",
+        edges: ["left", "top", "width"],
+      },
+    ],
   },
   {
     name: "the retention form",
@@ -126,14 +133,22 @@ const shapes: Shape[] = [
     name: "the admin models section",
     path: "/admin?section=models",
     hold: "/api/tenant/models",
-    waiting: '[data-slot="skeleton-zones"]',
-    settled: '[data-slot="zone"]:has(h3:text-is("Parfocal models"))',
-    parts: [firstZoneOfMain("main [data-slot='zone']", ["left", "top", "width"])],
+    waiting: '[data-slot="skeleton-rows"]',
+    settled:
+      '[data-slot="table-card"]:has(h3:text-is("Parfocal models")) tbody tr:not([data-slot^="skeleton"])',
+    parts: [
+      {
+        name: "Parfocal models card",
+        skeleton: "main [data-slot='table-card']",
+        loaded: "main [data-slot='table-card']",
+        edges: ["left", "top", "width"],
+      },
+    ],
   },
   {
     name: "the team page",
     path: "/team",
-    waiting: '[data-slot="skeleton-zones"]',
+    waiting: '[data-slot="person-block-skeleton"]',
     settled: '[data-slot="person-block"]',
     parts: [
       {
@@ -142,7 +157,13 @@ const shapes: Shape[] = [
         loaded: 'main [data-slot="tabs-list"]',
         edges: ["left", "top", "width", "height"],
       },
-      firstZoneOfMain('[data-slot="person-block"]', ["left", "top", "width"]),
+      {
+        name: "first person row",
+        skeleton: '[data-slot="person-block-skeleton"]',
+        loaded: '[data-slot="person-block"]',
+        edges: ["left", "top", "width", "height"],
+        tolerance: 4,
+      },
     ],
   },
   {

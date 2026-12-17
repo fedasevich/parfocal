@@ -22,7 +22,7 @@ import { Icon, type IconName } from "@parfocal/ui/components/icon";
 import { Keycap } from "@parfocal/ui/components/keycap";
 import { AvatarStack } from "@parfocal/ui/components/person";
 import { ProgressBar } from "@parfocal/ui/components/progress-meter";
-import { SkeletonLine, SkeletonRows } from "@parfocal/ui/components/skeleton";
+import { Skeleton, SkeletonLine } from "@parfocal/ui/components/skeleton";
 import { StatusTag } from "@parfocal/ui/components/tag";
 import { useQueryClient } from "@tanstack/react-query";
 import { Fragment, type ReactNode } from "react";
@@ -472,17 +472,66 @@ function ComingUp({ tasks, projects }: { tasks: MyTask[]; projects: HomeProject[
   );
 }
 
+function SkeletonSideCard({ widths }: { widths: string[] }) {
+  return (
+    <div className="grid gap-3 rounded-xl border border-line bg-chrome p-4">
+      <SkeletonLine width="45%" className="text-body" />
+      {widths.map((width) => (
+        <SkeletonLine key={width} width={width} className="text-body-sm" />
+      ))}
+    </div>
+  );
+}
+
 function HomeSkeletonBody({ label }: { label: string }) {
   return (
     <div
       data-testid="home-skeleton"
+      role="status"
       className="grid grid-cols-[minmax(0,1fr)_320px] items-start gap-6"
     >
-      <div className="rounded-xl border border-line bg-chrome">
-        <SkeletonRows label={label} rows={4} columns={2} />
+      <span className="sr-only">{label}</span>
+      <div aria-hidden="true" className="grid gap-3">
+        <SkeletonLine width="10rem" className="text-caption" />
+        <div className="grid grid-cols-[220px_minmax(0,1fr)] overflow-hidden rounded-[14px] border border-line bg-chrome">
+          <Skeleton className="min-h-[150px] rounded-none" />
+          <div className="grid content-center gap-2 px-5 py-4.5">
+            <SkeletonLine width="50%" className="text-body" />
+            <SkeletonLine width="70%" className="text-body-sm" />
+            <Skeleton className="mt-1 h-7 w-40" />
+          </div>
+        </div>
+        <SkeletonLine width="7rem" className="mt-3 text-caption" />
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-2.5">
+          {[0, 1, 2, 3, 4].map((tile) => (
+            <div key={tile} className="grid gap-1 rounded-xl border border-line bg-chrome p-3.5">
+              <Skeleton className="size-4" />
+              <SkeletonLine width="60%" className="text-body-sm" />
+              <SkeletonLine width="85%" className="text-caption" />
+            </div>
+          ))}
+        </div>
+        <SkeletonLine width="5rem" className="mt-3 text-caption" />
+        <div className="grid grid-cols-2 gap-3">
+          {[0, 1].map((card) => (
+            <div key={card} className="overflow-hidden rounded-xl border border-line bg-chrome">
+              <div className="grid grid-cols-5 gap-1.5 px-2.5 pt-2.5">
+                {[0, 1, 2, 3, 4].map((thumb) => (
+                  <Skeleton key={thumb} className="aspect-square rounded-lg" />
+                ))}
+              </div>
+              <div className="grid gap-1.5 p-3">
+                <SkeletonLine width="55%" className="text-body-sm" />
+                <SkeletonLine width="40%" className="text-caption" />
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
-      <div aria-hidden="true" className="rounded-xl border border-line bg-chrome">
-        <SkeletonRows label={label} rows={3} columns={1} />
+      <div aria-hidden="true" className="grid gap-3">
+        <SkeletonSideCard widths={["90%", "70%"]} />
+        <SkeletonSideCard widths={["86%", "64%"]} />
+        <SkeletonSideCard widths={["90%", "70%", "82%", "64%", "76%"]} />
       </div>
     </div>
   );

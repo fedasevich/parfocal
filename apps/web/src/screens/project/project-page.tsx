@@ -20,7 +20,10 @@ import {
 } from "@parfocal/ui/components/dropdown-menu";
 import { Icon } from "@parfocal/ui/components/icon";
 import { AvatarStack } from "@parfocal/ui/components/person";
-import { Skeleton, SkeletonLine, SkeletonRows } from "@parfocal/ui/components/skeleton";
+import { Skeleton, SkeletonLine } from "@parfocal/ui/components/skeleton";
+import { SkeletonTableRows } from "@parfocal/ui/components/skeleton-layouts";
+import { Table, TableBody } from "@parfocal/ui/components/table";
+import { TableCard } from "@parfocal/ui/components/table-card";
 import { TabCount, Tabs, TabsList, TabsTrigger } from "@parfocal/ui/components/tabs";
 import { cn } from "@parfocal/ui/lib/utils";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -131,8 +134,36 @@ export function ProjectPage({
               <Skeleton className="h-8 w-40" />
             </div>
           </header>
-          <div className="rounded-zone border border-line bg-surf-panel">
-            <SkeletonRows label={t`Loading the project`} rows={6} columns={4} />
+          <Tabs value="slides">
+            <TabsList variant="page">
+              <TabsTrigger value="slides" disabled>
+                <Trans>Slides</Trans>
+              </TabsTrigger>
+              <TabsTrigger value="tasks" disabled>
+                <Trans>Review tasks</Trans>
+              </TabsTrigger>
+              <TabsTrigger value="settings" disabled>
+                <Trans>Settings</Trans>
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
+          <div className="flex min-h-0 flex-1 flex-col pt-5">
+            <TableCard
+              fill
+              toolbar={
+                <span aria-hidden="true" className="flex items-center gap-2">
+                  <Skeleton className="h-7 w-64" />
+                  <Skeleton className="h-7 w-32" />
+                  <Skeleton className="h-7 w-28" />
+                </span>
+              }
+            >
+              <Table>
+                <TableBody>
+                  <SkeletonTableRows label={t`Loading the project`} rows={8} columns={4} />
+                </TableBody>
+              </Table>
+            </TableCard>
           </div>
         </div>
       </main>

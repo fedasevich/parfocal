@@ -255,3 +255,11 @@ The feedback screenshot of PILOT-007 (in-app feedback with a blurred screenshot)
 ## In-app drags go through Pragmatic drag and drop with a custom preview
 
 A native `draggable` table row makes Chrome snapshot the row's box with the header and sidebar painted over it, so the drag picture shows half the page. Use `@atlaskit/pragmatic-drag-and-drop` as ADR 0149 (command palette, drag and drop and hotkey registry) says, and draw a small preview with `setCustomNativeDragPreview`, as `apps/web/src/screens/project/slide-drag.ts` does. Playwright's `dragTo` still works with it. Source: PROTO-248.
+
+## Every list table sits in a TableCard
+
+`TableCard` in `packages/ui/src/components/table-card.tsx` is the one frame for list tables, as Gemini 4 Carbon advised and the AI runs page already looked. One bordered `bg-surf-panel` card holds an optional title row (`title`, `sub`, `end`), the toolbar (`toolbar`, inside the card above a keyline), the edge to edge table with 14 px outer cell padding, and one footer (`footer`) with counts on the left and totals or Show more on the right. Loading is `SkeletonTableRows` and empty is `TableEmpty`, both inside `TableBody` so the header stays. `fill` makes the card take the rest of the page and scroll its rows under a sticky header, so tests that measure the scroller read `[data-slot="table-container"]` inside it. Stacked admin tables use the titled card, and `Zone` stays for forms, settings and stats. The card clips with `overflow-clip`, not `overflow-hidden`, so a virtualised table still finds the page as its scroll parent. Source: PILOT-088.
+
+## Typecheck apps/web with npm run typecheck
+
+`apps/web/tsconfig.json` holds only project references and an empty `files` list, so `tsc --noEmit -p .` passes without reading a single source file. A missing import shipped past it once and crashed the admin Security section while it loaded. Run `npm run typecheck`, which checks `tsconfig.src.json`, `tsconfig.test.json` and `tsconfig.node.json`. Source: PILOT-089.

@@ -3,7 +3,8 @@ import { expect, test } from "./telemetry-capture.ts";
 
 const p07 = "00000000-0000-4000-8003-000000000007";
 
-const rowsOrZones = '[data-slot="skeleton-rows"], [data-slot="skeleton-zones"]';
+const rowsOrZones =
+  '[data-slot="skeleton-rows"], [data-slot="skeleton-zones"], [data-testid="home-skeleton"], [data-slot="team-skeleton"]';
 
 const screens = [
   {
