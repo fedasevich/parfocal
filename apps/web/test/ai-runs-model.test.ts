@@ -7,6 +7,7 @@ import {
   defaultColumns,
   exportQuery,
   formatCompute,
+  hasFilters,
   launchStatusLook,
   paramsOf,
   readColumns,
@@ -121,4 +122,11 @@ test("column choices are remembered per person and cost starts off", () => {
   saveColumns(store, "u1", { ...defaultColumns, cost: true });
   assert.equal(readColumns(store, "u1").cost, true);
   assert.equal(readColumns(store, "u2").cost, false);
+});
+
+test("only filters other than the period count as filtering", () => {
+  assert.equal(hasFilters({ days: 30 }), false);
+  assert.equal(hasFilters({ days: 0, q: "" }), false);
+  assert.equal(hasFilters({ days: 30, gpu: "L4" }), true);
+  assert.equal(hasFilters({ q: "colon" }), true);
 });

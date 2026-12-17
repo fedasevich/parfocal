@@ -58,3 +58,17 @@ test("AI runs filter by project and GPU, open a launch in place and in the drawe
   expect(text).toContain("Colon cell typer");
   expect(text).not.toContain("Kather");
 });
+
+test("AI runs show an empty state when nothing matches and clear the filters", async ({ page }) => {
+  await page.goto("/ai-runs");
+  const rows = page.getByTestId("ai-run-row");
+  await expect(rows).toHaveCount(7, { timeout: 20_000 });
+  await page.getByRole("textbox", { name: "Find a run or slide" }).fill("no such run anywhere");
+  await expect(page.getByTestId("ai-runs-no-match")).toContainText(
+    "No AI runs match these filters",
+  );
+  await expect(rows).toHaveCount(0);
+  await page.getByRole("button", { name: "Clear filters" }).click();
+  await expect(rows).toHaveCount(7);
+  await expect(page.getByRole("textbox", { name: "Find a run or slide" })).toHaveValue("");
+});

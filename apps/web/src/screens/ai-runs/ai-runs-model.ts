@@ -12,6 +12,11 @@ export type AiRunFilters = {
   days?: number | undefined;
 };
 
+export const hasFilters = (filters: AiRunFilters): boolean =>
+  Object.entries(filters).some(
+    ([key, value]) => key !== "days" && value !== undefined && value !== "",
+  );
+
 export type AiRunColumns = {
   sourceAndGpu: boolean;
   compute: boolean;

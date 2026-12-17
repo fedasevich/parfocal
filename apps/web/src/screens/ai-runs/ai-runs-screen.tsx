@@ -19,15 +19,18 @@ import {
 } from "@parfocal/ui/components/dropdown-menu";
 import { FilterChip } from "@parfocal/ui/components/filter-chip";
 import { Icon } from "@parfocal/ui/components/icon";
+import { SkeletonTableRows } from "@parfocal/ui/components/skeleton-layouts";
 import {
   Table,
   TableBody,
   TableCell,
+  TableEmpty,
   TableHead,
   TableHeader,
   TableRow,
 } from "@parfocal/ui/components/table";
 import { cn } from "@parfocal/ui/lib/utils";
+import { keepPreviousData } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Fragment, useMemo, useState } from "react";
 import { saveResponse } from "../../annotations/slide-export.ts";
@@ -47,6 +50,7 @@ import {
   formatCompute,
   formatDollars,
   foundText,
+  hasFilters,
   launchStatusLook,
   metaLine,
   paramsOf,
@@ -494,10 +498,16 @@ export function AiRunsScreen({
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [limit, setLimit] = useState(25);
   const params = useMemo(() => paramsOf(filters, now()), [filters]);
-  const page = okData(useListAiRuns({ ...params, limit }).data);
+  const runs = useListAiRuns(
+    { ...params, limit },
+    { query: { placeholderData: keepPreviousData } },
+  );
+  const page = okData(runs.data);
+  const loading = runs.isPending;
   const change = (next: Partial<AiRunFilters>) => setFilters((before) => ({ ...before, ...next }));
   const launches = page ? (shownColumns.grouped ? page.launches : ungroup(page.launches)) : [];
   const days = filters.days ?? DEFAULT_DAYS;
+  const filtered = hasFilters(filters);
   const span = 6 + (shownColumns.compute ? 1 : 0) + (shownColumns.cost ? 1 : 0);
   const drawerLaunch = page?.launches.find((launch) => launch.id === openRun);
   const options = page?.options;
@@ -729,12 +739,39 @@ export function AiRunsScreen({
                 />
               );
             })}
-            {page && launches.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={span} className="py-6 text-center text-fg-dim">
-                  <Trans>No AI runs match these filters</Trans>
-                </TableCell>
-              </TableRow>
+            {loading ? (
+              <SkeletonTableRows label={t`Loading AI runs`} rows={5} columns={span} />
+            ) : null}
+            {page && launches.length === 0 && filtered ? (
+              <TableEmpty
+                colSpan={span}
+                data-testid="ai-runs-no-match"
+                title={t`No AI runs match these filters`}
+                action={
+                  <Button size="sm" onClick={() => setFilters({ days })}>
+                    <Trans>Clear filters</Trans>
+                  </Button>
+                }
+              />
+            ) : null}
+            {page && launches.length === 0 && !filtered ? (
+              <TableEmpty
+                colSpan={span}
+                data-testid="ai-runs-empty"
+                title={days === 0 ? t`No AI runs yet` : t`No AI runs in this period`}
+                action={
+                  days === 0 ? undefined : (
+                    <Button size="sm" onClick={() => change({ days: 0 })}>
+                      <Trans>Show all time</Trans>
+                    </Button>
+                  )
+                }
+              >
+                <Trans>
+                  Runs appear here when you run a model on slides or import AI results into a
+                  project you can see.
+                </Trans>
+              </TableEmpty>
             ) : null}
           </TableBody>
         </Table>

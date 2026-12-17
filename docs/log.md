@@ -2,6 +2,11 @@
 
 Newest entries on top. One line per piece of work, naming the backlog ID where there is one and linking the result. This file is append-only.
 
+## 2026-12-17
+
+- PILOT-059 AI runs page shows SkeletonTableRows on first load, keeps the previous rows while filters change, and uses TableEmpty for no runs in the period (Show all time) and for no match (Clear filters). Unit test for hasFilters and a Playwright spec for the no-match state pass.
+- PILOT-059 Owner 2026-12-17: the AI runs page gets the shared table skeleton while loading and a proper empty state, like the other tables.
+
 ## 2026-12-16
 
 - PILOT-086 Production touch: release v0.124.0 (PILOT-086 and PILOT-087, the Display tab without a task) deployed by run 49778364927, cost within the Modal included compute. Deployed check as role-researcher on a slide of the seeded Tumour detector v1 result set: the Display tab shows the Result sets, Maps on this view and How things look headings, one set card with switch, download, opacity and legend, and two slider steps redraw the set at 80% (set back to 100% after).
