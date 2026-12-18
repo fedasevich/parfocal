@@ -43,7 +43,11 @@ export function ObjectDrawLayer({
     drawing.setObjects(objects);
     drawing.setChoices(drawChoicesOf(settings));
     const result = drawing.result();
-    setDrawn({ overlays: result?.overlays.length ?? 0, below: result?.belowCutoff.length ?? 0 });
+    const overlays = result?.overlays.length ?? 0;
+    const below = result?.belowCutoff.length ?? 0;
+    setDrawn((now) =>
+      now.overlays === overlays && now.below === below ? now : { overlays, below },
+    );
   }, [drawing, objects, settings]);
   return (
     <div
