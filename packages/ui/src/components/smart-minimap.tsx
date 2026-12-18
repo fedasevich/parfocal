@@ -227,6 +227,10 @@ type MinimapMove = {
 
 const dragStartPx = 4;
 
+const viewClickSlopPx = 3;
+
+type ViewGrab = { x: number; y: number; offset: MapPoint; moved: boolean };
+
 function GripGlyph({ pinned }: { pinned: boolean }) {
   return pinned ? (
     <svg aria-hidden="true" viewBox="0 0 10 10" className="size-2.5" data-glyph="pin">
@@ -333,7 +337,9 @@ function SmartMinimap({
         onPointerDown: (event: React.PointerEvent<HTMLElement>) => startGrab(event, false),
       }
     : {};
-  const drag = useRef<{ moved: boolean } | null>(null);
+  const drag = useRef<ViewGrab | null>(null);
+  const dragged = useRef(false);
+  const [grip, setGrip] = useState<"over" | "held" | null>(null);
   const box: MapRect = extent ?? [0, 0, image.width, image.height];
   const sizes = minimapBox(size, box);
   const scale = box[2] / sizes.mapWidth;
@@ -374,7 +380,7 @@ function SmartMinimap({
     <div
       data-slot="smart-minimap"
       data-size={size}
-      data-faded={carried ? undefined : faded || pointer || undefined}
+      data-faded={carried || pointer || grip === "held" ? undefined : faded || undefined}
       data-carried={carried ? true : undefined}
       data-pinned={move?.pinned || undefined}
       className={cn(
@@ -429,27 +435,61 @@ function SmartMinimap({
             aria-label={t`Open the whole slide`}
             title={t`Click to open the whole slide (or hold Z)`}
             onClick={() => {
-              const dragged = drag.current?.moved === true;
-              drag.current = null;
-              if (!dragged) onOpen();
+              const moved = dragged.current;
+              dragged.current = false;
+              if (!moved) onOpen();
             }}
             onPointerDown={(event) => {
-              if (!onMoveView || !onViewport(mapPoint(event))) return;
-              drag.current = { moved: false };
+              dragged.current = false;
+              if (!onMoveView || !viewport || event.button !== 0) return;
+              const point = mapPoint(event);
+              if (!onViewport(point)) return;
+              drag.current = {
+                x: event.clientX,
+                y: event.clientY,
+                offset: [
+                  viewport[0] + viewport[2] / 2 - point[0],
+                  viewport[1] + viewport[3] / 2 - point[1],
+                ],
+                moved: false,
+              };
               event.currentTarget.setPointerCapture(event.pointerId);
+              setGrip("held");
             }}
             onPointerMove={(event) => {
-              if (!drag.current) return;
-              drag.current.moved = true;
-              onMoveView?.(mapPoint(event));
+              const grab = drag.current;
+              if (!grab) {
+                setGrip(onMoveView && onViewport(mapPoint(event)) ? "over" : null);
+                return;
+              }
+              if (
+                !grab.moved &&
+                Math.hypot(event.clientX - grab.x, event.clientY - grab.y) <= viewClickSlopPx
+              ) {
+                return;
+              }
+              grab.moved = true;
+              const point = mapPoint(event);
+              onMoveView?.([point[0] + grab.offset[0], point[1] + grab.offset[1]]);
             }}
             onPointerUp={(event) => {
               if (event.currentTarget.hasPointerCapture(event.pointerId)) {
                 event.currentTarget.releasePointerCapture(event.pointerId);
               }
+              dragged.current = drag.current?.moved === true;
+              drag.current = null;
+              setGrip(onViewport(mapPoint(event)) ? "over" : null);
+            }}
+            onPointerCancel={() => {
+              drag.current = null;
+              setGrip(null);
+            }}
+            onPointerLeave={() => {
+              if (!drag.current) setGrip(null);
             }}
             data-draggable={onMoveView ? "true" : undefined}
-            className="absolute inset-0 cursor-zoom-in rounded-[5px] border-0 bg-transparent p-0 outline-none hover:shadow-[0_0_0_2px_var(--accent)] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-accent"
+            data-grip={grip ?? undefined}
+            className="absolute inset-0 cursor-zoom-in rounded-[5px] data-[grip=held]:cursor-grabbing data-[grip=over]:cursor-grab border-0 bg-transparent p-0 outline-none hover:shadow-[0_0_0_2px_var(--accent)] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             {size === "pip" ? null : (
               <span className="pointer-events-none absolute top-1.25 right-1.25 inline-flex h-5.5 items-center gap-1 rounded-md bg-[rgb(17_17_17/0.78)] px-1.5 text-caption font-medium text-white">
@@ -631,17 +671,13 @@ function WholeSlidePeek({
           <span className="inline-flex items-center gap-1">
             <Trans>Click a place to go there ·</Trans>{" "}
             {held ? (
-              <>
-                <Trans>
-                  release <Keycap keys="Z" size="sm" />
-                </Trans>
-              </>
+              <Trans>
+                release <Keycap keys="Z" size="sm" />
+              </Trans>
             ) : (
-              <>
-                <Trans>
-                  press <Keycap keys="Z" size="sm" /> or <Keycap keys="Esc" size="sm" />
-                </Trans>
-              </>
+              <Trans>
+                press <Keycap keys="Z" size="sm" /> or <Keycap keys="Esc" size="sm" />
+              </Trans>
             )}{" "}
             <Trans>to return</Trans>
           </span>
