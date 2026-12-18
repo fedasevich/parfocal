@@ -102,6 +102,29 @@ test("comparing with a second task puts its numbers next to this one", async ({ 
   await expect(block).toContainText("Change is RT-15 minus RT-14.");
 });
 
+test("every side panel fold fits the panel, long compare names wrap", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 800 });
+  await page.goto(url("report"));
+  const side = page.getByRole("complementary");
+  for (const title of ["Compare and share", "Score another model"]) {
+    await side.getByRole("button", { name: new RegExp(title) }).click();
+  }
+  await expect(side.getByRole("button", { name: /Compare with RT-15/ })).toBeVisible();
+  const spill = await side.evaluate((aside) => {
+    const box = aside.getBoundingClientRect();
+    const out = [...aside.querySelectorAll("button, a, input, [role=combobox]")]
+      .map((node) => ({ node, rect: node.getBoundingClientRect() }))
+      .filter(({ rect }) => rect.width > 1 && rect.height > 1)
+      .filter(({ rect }) => rect.left < box.left - 0.5 || rect.right > box.right + 0.5)
+      .map(
+        ({ node, rect }) =>
+          `${node.tagName} ${node.textContent?.slice(0, 30)} ${Math.round(rect.left - box.left)} ${Math.round(rect.right - box.right)}`,
+      );
+    return { scroll: aside.scrollWidth - aside.clientWidth, out };
+  });
+  expect(spill).toEqual({ scroll: 0, out: [] });
+});
+
 const titlesOn = (page: Page, name: string) =>
   page
     .getByRole("article", { name })

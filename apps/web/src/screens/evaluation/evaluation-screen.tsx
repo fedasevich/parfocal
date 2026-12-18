@@ -371,7 +371,7 @@ function EvaluationBody({
           >
             {pages}
           </section>
-          <aside className="grid content-start gap-3 overflow-auto">
+          <aside className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-3 overflow-y-auto overflow-x-hidden">
             <FoldingZone title={t`Layout`} summary={`${templateName} v${version}`} defaultOpen>
               <span className="text-body-sm font-semibold">
                 <Trans>Template</Trans>
@@ -541,11 +541,17 @@ function EvaluationBody({
               title={t`Compare and share`}
               summary={offered ? t`${offered.code} or a read-only link` : t`A read-only link`}
             >
-              <Button onClick={compare} disabled={!offered}>
+              <Button
+                onClick={compare}
+                disabled={!offered}
+                className="h-auto min-h-8 py-1.5 whitespace-normal"
+              >
                 <Icon name="slides" />
-                {offered
-                  ? t`Compare with ${offered.code}, ${offered.name}`
-                  : t`No other task to compare`}
+                <span className="min-w-0 text-left">
+                  {offered
+                    ? t`Compare with ${offered.code}, ${offered.name}`
+                    : t`No other task to compare`}
+                </span>
               </Button>
               <ShareLinks
                 taskId={taskId}

@@ -111,7 +111,7 @@ function FoldingZone({ title, summary, className, children, ...props }: FoldingZ
           className="text-fg-dim transition-transform group-data-closed/fold:-rotate-90"
         />
       </CollapsiblePrimitive.Trigger>
-      <CollapsiblePrimitive.Panel className="grid gap-(--space-in) px-(--pad-zone) pb-(--pad-zone)">
+      <CollapsiblePrimitive.Panel className="grid grid-cols-[minmax(0,1fr)] gap-(--space-in) px-(--pad-zone) pb-(--pad-zone)">
         {children}
       </CollapsiblePrimitive.Panel>
     </CollapsiblePrimitive.Root>
