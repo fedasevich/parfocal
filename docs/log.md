@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-18
 
+- PILOT-087 Fixed the 0% bug: result set cell and region outlines used only the per set opacity and ignored Object opacity, so the How things look slider changed nothing on them. They now draw at set opacity times Object opacity (useDrawnSetOpacity in set-opacity.ts), so 0% hides them and the set slider still shows its own value. display-without-task spec reads 12 for 30% times 40% and 0 at 0%.
 - PILOT-089 Production touch: release v0.125.0 (PILOT-088 table cards and filters, PILOT-089 skeletons) deployed by run 50330534715, cost within the Modal included compute. The served bundle carries the TableCard slot.
 - PILOT-087 Owner bug 2026-12-18: Display tab Object opacity at 0% still leaves every object outline fully visible on the slide. Fix so the outlines follow object opacity and add a fake API browser spec.
 - PILOT-089 Workspace settings skeleton fixed: SkeletonFormZone takes the zone's real title, Lock times shows a skeleton instead of nothing, and the four zones that read the lab settings wait behind titled skeletons instead of drawing default values first. skeleton-frames spec checks every title while the API is held.

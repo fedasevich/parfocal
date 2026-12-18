@@ -47,7 +47,12 @@ import {
   regionAt,
 } from "./result-cell-pick.ts";
 import { chosenAmong, shownByDefault } from "./result-set-state.ts";
-import { chooseSetOpacity, setOpacityRange, useSetOpacity } from "./set-opacity.ts";
+import {
+  chooseSetOpacity,
+  setOpacityRange,
+  useDrawnSetOpacity,
+  useSetOpacity,
+} from "./set-opacity.ts";
 import {
   chunkCells,
   mergeRegions,
@@ -206,7 +211,7 @@ function SetCells({
   where: PickPlace;
 }) {
   const { paged, version } = usePagedCells(set.id);
-  const opacity = useSetOpacity(set.id);
+  const opacity = useDrawnSetOpacity(set.id);
   const bigEnough = useCellsBigEnough(engine, paged, zoomGated);
   const pagedVisible = useCellsBigEnough(engine, paged, paged?.paged ?? false, lodDensityBelowPx);
   const outlinesShown = outlinesWanted || (zoomGated && bigEnough);
@@ -607,7 +612,7 @@ function SetRegions({
     () => setRegions(set.id, [...kept.values()], paints),
     [kept, set.id, paints],
   );
-  const opacity = useSetOpacity(set.id);
+  const opacity = useDrawnSetOpacity(set.id);
   useEffect(() => {
     drawing.setChoices({ draw: "outline", colorBy: "class", opacity });
     drawing.setObjects(regions);

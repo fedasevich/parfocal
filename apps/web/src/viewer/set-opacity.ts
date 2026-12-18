@@ -4,6 +4,7 @@ import {
   readDeviceSettings,
   writeDeviceSetting,
 } from "../shell/device-settings.ts";
+import { useDisplayDefaults } from "../shell/display-defaults.ts";
 
 export const setOpacityRange = { min: 0, max: 100, step: 10 } as const;
 export const fullSetOpacity = 100;
@@ -56,4 +57,14 @@ export function chooseSetOpacity(setId: string, opacity: number): void {
 export function useSetOpacity(setId: string): number {
   const all = useSyncExternalStore(subscribe, snapshot, (): SetOpacities => ({}));
   return all[setId] ?? fullSetOpacity;
+}
+
+export function drawnSetOpacity(setOpacity: number, objectOpacity: number): number {
+  return Math.round((setOpacity * objectOpacity) / 100);
+}
+
+export function useDrawnSetOpacity(setId: string): number {
+  const setOpacity = useSetOpacity(setId);
+  const { fillOpacity } = useDisplayDefaults();
+  return drawnSetOpacity(setOpacity, fillOpacity);
 }

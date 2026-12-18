@@ -57,6 +57,8 @@ test("object and result set opacity change the drawing without a task and stay a
 
   await slideTo(page, "Object opacity", 40);
   await expect(page.getByTestId("look-object-opacity")).toHaveText("40%");
+  await expect(cells).toHaveAttribute("data-opacity", "12");
+  await expect(regions).toHaveAttribute("data-opacity", "12");
 
   await slideTo(page, "Heatmap opacity", 50);
   await expect(page.getByTestId("look-heatmap-opacity")).toHaveText("50%");
@@ -66,7 +68,10 @@ test("object and result set opacity change the drawing without a task and stay a
     timeout: 30_000,
   });
   await page.getByTestId("stage-inspector").getByRole("tab", { name: "Display" }).click();
-  await expect(cells).toHaveAttribute("data-opacity", "30", { timeout: 15_000 });
+  await expect(cells).toHaveAttribute("data-opacity", "12", { timeout: 15_000 });
+  await expect(
+    page.locator(`[data-testid="result-set-card"]${sam}`).getByTestId("result-set-opacity"),
+  ).toHaveText("30%");
   await expect(page.getByTestId("look-object-opacity")).toHaveText("40%");
   await expect(page.getByTestId("look-heatmap-opacity")).toHaveText("50%");
 
@@ -82,4 +87,20 @@ test("object and result set opacity change the drawing without a task and stay a
   const drawn = page.getByTestId("polygon-shape");
   await expect(drawn).toHaveCount(1);
   await expect(drawn).toHaveAttribute("data-opacity", "0.4");
+});
+
+test("object opacity at 0% hides the result set outlines without a task", async ({ page }) => {
+  test.setTimeout(90_000);
+  await openDisplay(page);
+  const cells = page.locator(`[data-testid="result-set-cells"]${sam}`);
+  const regions = page.locator(`[data-testid="result-set-regions"]${sam}`);
+  await expect(cells).toHaveAttribute("data-opacity", "100", { timeout: 15_000 });
+
+  await slideTo(page, "Object opacity", 0);
+  await expect(page.getByTestId("look-object-opacity")).toHaveText("0%");
+  await expect(cells).toHaveAttribute("data-opacity", "0");
+  await expect(regions).toHaveAttribute("data-opacity", "0");
+
+  await slideTo(page, "Object opacity", 50);
+  await expect(cells).toHaveAttribute("data-opacity", "50");
 });
