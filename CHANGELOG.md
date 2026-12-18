@@ -2,6 +2,27 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.126.0 (2026-12-18)
+
+### Features
+
+- PILOT-090: Drag the minimap's view box to pan the slide
+- PILOT-088: Lay Edit task out as one flow column without the section rail
+
+### Fixes
+
+- PILOT-087: Fade result set outlines with object opacity so 0% hides them
+- PILOT-088: Keep the report side panel inside its column and wrap long compare names
+- PILOT-090: Stop the object draw layer's update loop in the viewer
+
+### Docs
+
+- PILOT-089: Log the v0.125.0 deploy
+
+### Other
+
+- PILOT-088: Drop the coloured side stripes on decision rows, error toasts and ingest notices
+
 ## v0.125.0 (2026-12-18)
 
 ### Features
