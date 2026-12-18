@@ -2,6 +2,12 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.126.1 (2026-12-18)
+
+### Fixes
+
+- PILOT-091: Keep sign-out and signature sign-in in the app, answer 503 on a full database
+
 ## v0.126.0 (2026-12-18)
 
 ### Features
