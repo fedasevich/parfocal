@@ -165,6 +165,7 @@ OPEN_OPERATIONS = {
     "removePasskey": "signed-in",
     "getSession": "signed-in",
     "lockSession": "signed-in",
+    "confirmFreshSignIn": "signed-in",
     "reportViewerFrames": "signed-in",
     "getMe": "signed-in",
     "updateMe": "signed-in",

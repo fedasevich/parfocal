@@ -2,19 +2,29 @@ import json
 import secrets
 from collections.abc import Iterator
 from dataclasses import dataclass, field
-from typing import Any
+from datetime import UTC, datetime, timedelta
+from typing import Any, cast
 from urllib.parse import parse_qs, urlencode, urlparse
 
 import httpx2
 import pytest
 from db_support import api_settings
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from idp_support import CLIENT_ID, CLIENT_SECRET, ISSUER, ORIGIN, FakeIdp, Grant
+from idp_support import (
+    CLIENT_ID,
+    CLIENT_SECRET,
+    ISSUER,
+    ORIGIN,
+    FakeIdp,
+    Grant,
+    signed_in_browser,
+)
 from pydantic import SecretStr
 
 from parfocal_api import password_login
 from parfocal_api.app import create_app
-from parfocal_api.auth import SESSION_COOKIE
+from parfocal_api.auth import SESSION_COOKIE, SignedInAt
 from parfocal_api.oidc import OidcClient
 from parfocal_api.password_login import SIGN_UP_COOKIE
 
@@ -44,6 +54,7 @@ class FakeZitadel:
     resets_sent: list[str] = field(default_factory=list[str])
     reset_templates: list[str] = field(default_factory=list[str])
     unseen_checks: int = 0
+    ended: int = 0
 
     def add_user(self, email: str, password: str, *, verified: bool) -> str:
         user_id = f"user-{secrets.token_hex(4)}"
@@ -83,6 +94,8 @@ class FakeZitadel:
                 return self.read(user_id)
             case ["v2", "sessions"]:
                 return self.check(body)
+            case ["v2", "sessions", session_id] if request.method == "DELETE":
+                return self.end(session_id, body)
             case ["v2", "oidc", "auth_requests", request_id]:
                 return self.finalize(request_id, body)
             case _:
@@ -155,6 +168,16 @@ class FakeZitadel:
         token = secrets.token_urlsafe(12)
         self.sessions[session_id] = (token, user_id)
         return httpx2.Response(201, json={"sessionId": session_id, "sessionToken": token})
+
+    def end(self, session_id: str, body: dict[str, Any]) -> httpx2.Response:
+        session = self.sessions.get(session_id)
+        if session is None:
+            return httpx2.Response(404, json={"code": 5, "message": "not found"})
+        if session[0] != body.get("sessionToken"):
+            return httpx2.Response(403, json={"code": 7, "message": "token invalid"})
+        del self.sessions[session_id]
+        self.ended += 1
+        return httpx2.Response(200, json={})
 
     def finalize(self, request_id: str, body: dict[str, Any]) -> httpx2.Response:
         url = self.auth_requests.pop(request_id, None)
@@ -375,6 +398,75 @@ def test_sign_in_with_a_password_opens_a_session(visitor: Visitor) -> None:
     assert landed.status_code == 200, landed.text
     assert landed.json() == {"return_to": "/cases"}
     assert signed_in_subject(visitor) == user_id
+
+
+def test_sign_in_ends_the_identity_provider_session_it_made(visitor: Visitor) -> None:
+    visitor.zitadel.add_user("known@example.test", PASSWORD, verified=True)
+    assert visitor.sign_in("known@example.test").status_code == 200
+    assert visitor.zitadel.sessions == {}
+    assert visitor.zitadel.ended == 1
+
+
+def test_signing_out_of_an_app_sign_in_stays_in_the_app(visitor: Visitor) -> None:
+    visitor.zitadel.add_user("known@example.test", PASSWORD, verified=True)
+    assert visitor.sign_in("known@example.test").status_code == 200
+    left = visitor.client.get("/api/auth/logout")
+    assert left.status_code == 302
+    assert left.headers["location"] == f"{ORIGIN}/sign-in"
+    assert len(visitor.zitadel.idp.revoked) == 1
+    assert visitor.client.get("/api/auth/session").status_code == 401
+
+
+def signed_in_at(visitor: Visitor) -> float | None:
+    app = cast("FastAPI", visitor.client.app)
+    if not any(getattr(route, "path", "") == "/api/test/signed-in-at" for route in app.routes):
+
+        @app.get("/api/test/signed-in-at")
+        async def read_signed_in_at(at: SignedInAt) -> float | None:
+            return None if at is None else at.timestamp()
+
+    return cast("float | None", visitor.client.get("/api/test/signed-in-at").json())
+
+
+def test_the_password_renews_the_sign_in_time_in_the_same_session(
+    visitor: Visitor, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    user_id = visitor.zitadel.add_user("known@example.test", PASSWORD, verified=True)
+    assert visitor.sign_in("known@example.test").status_code == 200
+    cookie = visitor.client.cookies.get(SESSION_COOKIE)
+    later = datetime.now(UTC) + timedelta(minutes=20)
+    monkeypatch.setattr(password_login, "now", lambda: later)
+    confirmed = visitor.client.post("/api/auth/fresh-sign-in", json={"password": PASSWORD})
+    assert confirmed.status_code == 204, confirmed.text
+    assert visitor.client.cookies.get(SESSION_COOKIE) == cookie
+    assert signed_in_at(visitor) == int(later.timestamp())
+    assert signed_in_subject(visitor) == user_id
+    assert visitor.zitadel.sessions == {}
+
+
+def test_a_wrong_password_leaves_the_sign_in_time(visitor: Visitor) -> None:
+    visitor.zitadel.add_user("known@example.test", PASSWORD, verified=True)
+    assert visitor.sign_in("known@example.test").status_code == 200
+    before = signed_in_at(visitor)
+    refused = visitor.client.post("/api/auth/fresh-sign-in", json={"password": PASSWORD[::-1]})
+    assert refused.status_code == 401
+    assert refused.json()["code"] == "invalid-credentials"
+    assert signed_in_at(visitor) == before
+
+
+def test_the_sign_in_step_needs_a_session(visitor: Visitor) -> None:
+    refused = visitor.client.post("/api/auth/fresh-sign-in", json={"password": PASSWORD})
+    assert refused.status_code == 401
+
+
+def test_a_hosted_sign_in_confirms_through_the_organisation(database: str) -> None:
+    with signed_in_browser(
+        database, zitadel_login_client_id=LOGIN_CLIENT, zitadel_login_token=SecretStr(LOGIN_TOKEN)
+    ) as browser:
+        assert browser.login().status_code == 200
+        refused = browser.client.post("/api/auth/fresh-sign-in", json={"password": PASSWORD})
+        assert refused.status_code == 409
+        assert refused.json()["code"] == "sign-in-with-organisation"
 
 
 def test_a_wrong_password_and_an_unknown_email_look_the_same(visitor: Visitor) -> None:

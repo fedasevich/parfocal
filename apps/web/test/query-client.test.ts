@@ -12,6 +12,7 @@ import {
   createQueryClient,
   retryDelay,
   shouldRetry,
+  shouldRetryWrite,
   toastsMutationError,
 } from "../src/query-client.ts";
 
@@ -22,6 +23,20 @@ test("only network and server failures retry, at most three times", () => {
   assert.equal(shouldRetry(0, new ApiError("not-found", 404)), false);
   assert.equal(shouldRetry(0, new ApiError("unauthenticated", 401)), false);
   assert.equal(shouldRetry(0, new Error("boom")), false);
+});
+
+test("a write retries twice only when the database is busy", () => {
+  const busy = new ApiError("server", 503, {
+    type: "https://parfocal.eu/problems/database-busy",
+    title: "The database is busy, try again shortly",
+    status: 503,
+    code: "database-busy",
+  });
+  assert.equal(shouldRetryWrite(0, busy), true);
+  assert.equal(shouldRetryWrite(1, busy), true);
+  assert.equal(shouldRetryWrite(2, busy), false);
+  assert.equal(shouldRetryWrite(0, new ApiError("server", 500)), false);
+  assert.equal(shouldRetryWrite(0, new ApiError("network", 0)), false);
 });
 
 test("retry delays start at 250 ms and double up to 4 s", () => {

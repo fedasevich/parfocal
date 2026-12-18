@@ -2,6 +2,7 @@ import base64
 import hashlib
 import html
 import json
+import logging
 import secrets
 import uuid
 from dataclasses import dataclass, field
@@ -72,6 +73,8 @@ from parfocal_api.tables import (
 from parfocal_api.token_keys import decoded_key, listed_keys
 from parfocal_api.zitadel_login import ZitadelLogin
 from parfocal_common.db import DatabaseScope, scoped_transaction
+
+logger = logging.getLogger("parfocal.api.auth")
 
 SESSION_COOKIE = "__Host-parfocal_session"
 LOGIN_COOKIE = "__Host-parfocal_login"
@@ -187,6 +190,9 @@ def auth_time_of(claims: dict[str, Any]) -> int | None:
     return value
 
 
+APP_SIGN_IN = "app_sign_in"
+
+
 def sealed_tokens(
     tokens: TokenSet, claims: dict[str, Any], earlier: dict[str, Any] | None = None
 ) -> dict[str, Any]:
@@ -199,6 +205,8 @@ def sealed_tokens(
         "amr": factors_of(claims) or factors_of(before),
         "auth_time": auth_time_of(claims) if earlier is None else auth_time_of(before),
     }
+    if APP_SIGN_IN in before:
+        sealed[APP_SIGN_IN] = before[APP_SIGN_IN]
     if TOUR_ORIGIN in before:
         sealed |= {
             "name": before.get("name"),
@@ -707,8 +715,13 @@ async def open_session(
     response: Response,
     tokens: TokenSet,
     claims: dict[str, Any],
+    *,
+    app_sign_in: bool = False,
 ) -> None:
     session_id = secrets.token_urlsafe(32)
+    sealed = sealed_tokens(tokens, claims)
+    if app_sign_in:
+        sealed[APP_SIGN_IN] = True
     previous = request.cookies.get(SESSION_COOKIE)
     async with scoped_transaction(auth.engine, AUTH_SCOPE) as connection:
         signed_in = await sign_in_user(connection, claims)
@@ -725,7 +738,7 @@ async def open_session(
             insert(sessions).values(
                 id_hash=digest(session_id),
                 subject=signed_in.subject,
-                tokens=auth.cipher.seal(sealed_tokens(tokens, claims)),
+                tokens=auth.cipher.seal(sealed),
                 access_expires_at=now() + timedelta(seconds=tokens.expires_in),
                 expires_at=now() + limits.lifetime,
                 active_tenant_id=active_tenant_id,
@@ -868,6 +881,35 @@ async def complete_login(
     return response
 
 
+async def end_app_sign_in(auth: AuthState, tokens: dict[str, Any]) -> None:
+    if "refresh_token" not in tokens:
+        return
+    try:
+        await auth.identity.revoke(str(tokens["refresh_token"]))
+    except IdentityError:
+        logger.warning("refresh token revocation failed at sign-out")
+
+
+async def renew_sign_in_time(auth: AuthState, session_id: str, at: datetime) -> bool:
+    async with scoped_transaction(auth.engine, AUTH_SCOPE) as connection:
+        loaded = await load_session(connection, auth, session_id, for_update=True)
+        if loaded is None or not loaded["tokens"].get(APP_SIGN_IN):
+            return False
+        renewed = loaded["tokens"] | {"auth_time": int(at.timestamp())}
+        await connection.execute(
+            update(sessions)
+            .where(sessions.c.id_hash == digest(session_id))
+            .values(tokens=auth.cipher.seal(renewed))
+        )
+    return True
+
+
+async def signed_in_through_app(auth: AuthState, session_id: str) -> bool:
+    async with scoped_transaction(auth.engine, AUTH_SCOPE) as connection:
+        loaded = await load_session(connection, auth, session_id)
+    return loaded is not None and bool(loaded["tokens"].get(APP_SIGN_IN))
+
+
 @router.get("/logout", include_in_schema=False)
 async def logout(request: Request) -> RedirectResponse:
     auth = auth_state(request)
@@ -898,7 +940,10 @@ async def logout(request: Request) -> RedirectResponse:
             except InvalidTag:
                 tokens = None
     target = home
-    if tokens is not None and "refresh_token" in tokens and "id_token" in tokens:
+    if tokens is not None and APP_SIGN_IN in tokens:
+        await end_app_sign_in(auth, tokens)
+        target = f"{auth.public_origin}/sign-in"
+    elif tokens is not None and "refresh_token" in tokens and "id_token" in tokens:
         try:
             await auth.identity.revoke(str(tokens["refresh_token"]))
             target = await auth.identity.end_session_url(str(tokens["id_token"]), home)

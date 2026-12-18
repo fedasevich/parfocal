@@ -4,6 +4,8 @@ import pytest
 from fastapi import Query
 from fastapi.testclient import TestClient
 from pydantic import BaseModel
+from sqlalchemy.exc import DBAPIError
+from sqlalchemy.exc import TimeoutError as PoolTimeoutError
 
 from parfocal_api.app import create_app
 from parfocal_api.problems import (
@@ -131,6 +133,61 @@ def test_unexpected_errors_hide_details_and_are_reported() -> None:
     assert_problem(response.json(), 500, "internal")
     assert PATIENT_NAME not in response.text
     assert "Traceback" not in response.text
+    assert len(errors.captured) == 1
+
+
+class DriverError(Exception):
+    def __init__(self, sqlstate: str, message: str) -> None:
+        super().__init__(message)
+        self.sqlstate = sqlstate
+
+
+def database_failure(cause: BaseException) -> DBAPIError:
+    try:
+        raise cause
+    except BaseException as raised:
+        try:
+            raise DBAPIError("SELECT 1", None, raised) from raised
+        except DBAPIError as wrapped:
+            return wrapped
+
+
+@pytest.mark.parametrize(
+    "cause",
+    [
+        DriverError("53200", "out of memory"),
+        DriverError("08P01", "could not fork new process for connection: Cannot allocate memory"),
+        DriverError("53300", "too many connections"),
+        PoolTimeoutError("QueuePool limit of size 5 overflow 3 reached"),
+    ],
+)
+def test_a_database_out_of_capacity_answers_503_to_retry(cause: BaseException) -> None:
+    errors = RecordingErrors()
+    settings = SETTINGS.model_copy(update={"error_backend": "sentry"})
+    app = create_app(settings, ProductionFactories(errors=lambda _: errors))
+
+    @app.get("/api/test/busy")
+    async def busy() -> None:
+        raise database_failure(cause)
+
+    response = TestClient(app, raise_server_exceptions=False).get("/api/test/busy")
+    assert response.status_code == 503
+    assert response.headers["retry-after"] == "2"
+    assert_problem(response.json(), 503, "database-busy")
+    assert errors.captured == []
+
+
+def test_other_database_errors_stay_500() -> None:
+    errors = RecordingErrors()
+    settings = SETTINGS.model_copy(update={"error_backend": "sentry"})
+    app = create_app(settings, ProductionFactories(errors=lambda _: errors))
+
+    @app.get("/api/test/broken")
+    async def broken() -> None:
+        raise database_failure(DriverError("42703", "no such column"))
+
+    response = TestClient(app, raise_server_exceptions=False).get("/api/test/broken")
+    assert response.status_code == 500
     assert len(errors.captured) == 1
 
 

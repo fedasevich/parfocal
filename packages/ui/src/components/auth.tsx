@@ -8,6 +8,7 @@ import { StatusTag } from "@parfocal/ui/components/tag";
 import { lazyText } from "@parfocal/ui/lib/lazy-text";
 import { cn } from "@parfocal/ui/lib/utils";
 import type * as React from "react";
+import { useState } from "react";
 
 type AuthWorkspace = { name: string; logo: string; colour: string; note?: string };
 
@@ -700,9 +701,11 @@ type LockCardProps = {
   person: PersonInfo;
   minutes: number;
   reason?: "idle" | "manual";
-  onUnlock: () => void;
+  onUnlock: (password: string) => void;
   onPasskey: () => void;
   passkeyBusy?: boolean;
+  unlockBusy?: boolean;
+  unlockError?: string | undefined;
   onLogOut: () => void;
 };
 
@@ -713,9 +716,12 @@ function LockCard({
   onUnlock,
   onPasskey,
   passkeyBusy = false,
+  unlockBusy = false,
+  unlockError,
   onLogOut,
 }: LockCardProps) {
   const { t } = useLingui();
+  const [password, setPassword] = useState("");
 
   const first = person.name.split(" ")[0] ?? person.name;
   return (
@@ -742,7 +748,7 @@ function LockCard({
           className="grid w-full gap-2"
           onSubmit={(event) => {
             event.preventDefault();
-            onUnlock();
+            onUnlock(password);
           }}
         >
           <label className="sr-only" htmlFor="lock-password">
@@ -754,10 +760,20 @@ function LockCard({
               id="lock-password"
               type="password"
               placeholder={t`Password`}
+              autoComplete="current-password"
+              value={password}
+              aria-invalid={unlockError ? true : undefined}
+              aria-describedby={unlockError ? "lock-password-error" : undefined}
+              onChange={(event) => setPassword(event.target.value)}
               className="min-w-0 flex-1 border-0 bg-transparent text-body-sm text-fg outline-none"
             />
           </span>
-          <Button type="submit" variant="primary" className="w-full">
+          {unlockError ? (
+            <span id="lock-password-error" role="alert" className="text-body-sm text-bad">
+              {unlockError}
+            </span>
+          ) : null}
+          <Button type="submit" variant="primary" className="w-full" busy={unlockBusy}>
             <Trans>Unlock</Trans>
           </Button>
           <Button type="button" className="w-full" busy={passkeyBusy} onClick={onPasskey}>

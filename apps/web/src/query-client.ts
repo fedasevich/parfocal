@@ -25,6 +25,23 @@ export function shouldRetry(failureCount: number, error: unknown): boolean {
   return error instanceof ApiError && (error.kind === "network" || error.kind === "server");
 }
 
+const maxBusyWriteRetries = 2;
+const busyRetryDelayMs = 2000;
+
+export function isDatabaseBusy(error: unknown): boolean {
+  return (
+    error instanceof ApiError && error.status === 503 && error.problem?.code === "database-busy"
+  );
+}
+
+export function shouldRetryWrite(failureCount: number, error: unknown): boolean {
+  return failureCount < maxBusyWriteRetries && isDatabaseBusy(error);
+}
+
+export function writeRetryDelay(): number {
+  return busyRetryDelayMs;
+}
+
 export function retryDelay(attempt: number): number {
   return Math.min(firstRetryDelayMs * 2 ** attempt, maxRetryDelayMs);
 }
@@ -69,6 +86,10 @@ export function createQueryClient(
         refetchOnWindowFocus: true,
         retry: shouldRetry,
         retryDelay,
+      },
+      mutations: {
+        retry: shouldRetryWrite,
+        retryDelay: writeRetryDelay,
       },
     },
   });

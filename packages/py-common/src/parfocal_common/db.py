@@ -125,7 +125,8 @@ def async_database_url(url: str) -> str:
 
 
 POOL_SIZE = 10
-POOL_OVERFLOW = 30
+POOL_OVERFLOW = 6
+POOL_TIMEOUT_SECONDS = 20
 PING_AFTER_IDLE_SECONDS = 30.0
 LAST_USED = "parfocal_last_used"
 
@@ -153,6 +154,7 @@ def create_engine(url: str) -> AsyncEngine:
         async_database_url(url),
         pool_size=POOL_SIZE,
         max_overflow=POOL_OVERFLOW,
+        pool_timeout=POOL_TIMEOUT_SECONDS,
     )
     pool = engine.sync_engine.pool
     event.listen(pool, "connect", mark_used)

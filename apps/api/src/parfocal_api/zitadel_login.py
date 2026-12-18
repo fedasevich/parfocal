@@ -226,6 +226,13 @@ class ZitadelLogin:
         payload = response.json()
         return CheckedSession(str(payload["sessionId"]), str(payload["sessionToken"]))
 
+    async def end_session(self, session: CheckedSession) -> None:
+        response = await self.call(
+            "DELETE", f"/v2/sessions/{session.session_id}", {"sessionToken": session.session_token}
+        )
+        if response.status_code >= 300 and response.status_code != 404:
+            raise LoginClientError(f"ending a session answered {response.status_code}")
+
     async def start_passkey_registration(self, user_id: str) -> PasskeyRegistration:
         link = await self.ok(
             "POST", f"/v2/users/{user_id}/passkeys/registration_link", {"returnCode": {}}

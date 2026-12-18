@@ -59,6 +59,10 @@ const signedOutProblem = {
   status: 401,
 };
 
+function signsInAgain(pathname: string): boolean {
+  return pathname === "/api/auth/sign-in" || pathname.startsWith("/api/auth/passkey-sign-in");
+}
+
 function answersSignedOut(pathname: string): boolean {
   return !pathname.startsWith("/api/auth/") && pathname !== "/api/status";
 }
@@ -95,7 +99,8 @@ export function sessionLockHandlers() {
       resetFakeSessionLock();
       return redirectTo("/sign-in");
     }),
-    http.all("*/api/*", () => {
+    http.all("*/api/*", ({ request }) => {
+      if (signsInAgain(new URL(request.url).pathname)) return undefined;
       if (!fakeSessionLocked()) return undefined;
       return HttpResponse.json(lockedProblem, {
         status: 401,

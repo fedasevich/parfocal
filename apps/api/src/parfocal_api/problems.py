@@ -5,6 +5,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
+from sqlalchemy.exc import TimeoutError as PoolTimeoutError
 from starlette.exceptions import HTTPException
 
 from parfocal_common.clients import ErrorReporter
@@ -88,6 +89,38 @@ class TooManyRequestsError(ProblemError):
         self.headers = {"Retry-After": str(retry_after)}
 
 
+class DatabaseBusyError(ProblemError):
+    status = 503
+    code = "database-busy"
+    title = "The database is busy, try again shortly"
+    retry_after_seconds = 2
+
+
+OUT_OF_RESOURCES_STATES = ("53", "57P03")
+OUT_OF_MEMORY_WORDS = ("Cannot allocate memory", "could not fork", "out of memory")
+
+
+def causes_of(error: BaseException) -> list[BaseException]:
+    chain: list[BaseException] = []
+    current: BaseException | None = error
+    while current is not None and current not in chain:
+        chain.append(current)
+        current = current.__cause__ or current.__context__
+    return chain
+
+
+def is_database_busy(error: BaseException) -> bool:
+    for cause in causes_of(error):
+        if isinstance(cause, PoolTimeoutError):
+            return True
+        state = str(getattr(cause, "sqlstate", "") or "")
+        if state.startswith(OUT_OF_RESOURCES_STATES):
+            return True
+        if state and any(word in str(cause) for word in OUT_OF_MEMORY_WORDS):
+            return True
+    return False
+
+
 STATUS_CODES: dict[int, type[ProblemError]] = {
     problem.status: problem
     for problem in (
@@ -162,6 +195,13 @@ def install_problem_handlers(app: FastAPI, errors: ErrorReporter) -> None:
         return problem_response(error.status_code, f"http-{error.status_code}", "Request failed")
 
     async def unexpected(_: Request, error: Exception) -> JSONResponse:
+        if is_database_busy(error):
+            logger.warning("database busy: %s", type(error).__name__)
+            response = problem_response(
+                DatabaseBusyError.status, DatabaseBusyError.code, DatabaseBusyError.title
+            )
+            response.headers["Retry-After"] = str(DatabaseBusyError.retry_after_seconds)
+            return response
         errors.capture(error)
         return problem_response(ProblemError.status, ProblemError.code, ProblemError.title)
 

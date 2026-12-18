@@ -28,6 +28,10 @@ Login creates the `users` row on first sign-in and later only refreshes its emai
 
 `SESSION_KEY` is 32 random bytes in URL-safe base64, or a comma-separated list of them, newest first. The first seals and any opens, so prepending a new key signs nobody out, and removing the old one signs out only sessions not refreshed since ([knowledge/secrets.md](secrets.md#session-and-token-key-overlap)).
 
+## Signing out and the sign-in step stay in the app
+
+[ADR 0452](../adr/0452-sign-out-and-the-sign-in-step-before-a-signature-stay-in-the-app.md) has the design. The app's own sign-in (password or passkey) ends the Zitadel session it made right after the code exchange and marks the sealed tokens with `app_sign_in`. Sign-out of a marked session revokes the refresh token and redirects to `/sign-in` without `end_session`. `POST /api/auth/fresh-sign-in` checks the password of the session's own user and rewrites only `auth_time`, so the workspace, factors and lifetime stay, and an unmarked session from the hosted login answers 409 `sign-in-with-organisation`.
+
 ## Running the login end to end
 
 `pnpm test:e2e` starts the API on port 8000 (`pnpm api:dev`) and Vite on 5173, which proxies `/api`, unless they are already running. It needs `pnpm db:up`, `pnpm db:migrate` and the Zitadel values in `.env`, and it uses the installed Google Chrome, so no Playwright browser download is needed. The `e2e` CI job runs the same tests. It writes `.env` from the repository secrets `ZITADEL_DEV_CLIENT_ID`, `ZITADEL_DEV_CLIENT_SECRET`, `ZITADEL_TEST_USERNAME` and `ZITADEL_TEST_PASSWORD` with a fresh `SESSION_KEY`, and uses the runner's Google Chrome. Playwright traces record typed values, including the password, so CI keeps traces off and uploads no artifacts. Pull requests from forks get no secrets, so their `e2e` job fails.

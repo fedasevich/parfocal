@@ -10,6 +10,10 @@ Neon's pooled endpoint runs PgBouncer in transaction mode, so one server connect
 
 asyncpg caches prepared statements per connection, which used to break with PgBouncer in transaction mode. Newer PgBouncer versions support protocol-level prepared statements. Confirm the behaviour on Neon in the STACK-020 spike and set `statement_cache_size=0` if it fails. Source: ADR 0003.
 
+## The 0.25 compute unit runs out of memory near 100 connections
+
+On 2026-12-18 three web containers with pools of 40 behind the pooler opened about 100 server connections, and Postgres failed with `out of memory` and `could not fork new process for connection` for a minute. Per connection memory was about 2 MB and the data 29 MB, so the count was the cause, not the queries. The web function now holds at most 32 connections (`DATABASE_CONNECTION_BUDGET` in `workers/deploy`), and such errors answer 503 `database-busy`. Source: PILOT-091 log entry.
+
 ## Neon computes scale to zero
 
 An idle Neon compute suspends and the first query after that waits for it to start. Keep autosuspend off for production and accept it for previews. Source: ADR 0003.

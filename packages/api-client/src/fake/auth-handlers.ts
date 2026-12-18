@@ -57,6 +57,19 @@ const passwordSignInHandler = () =>
     return HttpResponse.json(landing(parsed.data.return_to ?? null));
   });
 
+const freshSignInSchema = z.object({ password: z.string() });
+
+const freshSignInHandler = () =>
+  http.post("*/api/auth/fresh-sign-in", async ({ request }) => {
+    const parsed = freshSignInSchema.safeParse(await request.json());
+    if (!parsed.success) return unreadable();
+    if (parsed.data.password !== signInSecrets.password) {
+      return problem(401, "The email or password is wrong", "invalid-credentials");
+    }
+    markFakeSignIn();
+    return new HttpResponse(null, { status: 204 });
+  });
+
 const randomChallenge = () => {
   const bytes = crypto.getRandomValues(new Uint8Array(32));
   return btoa(String.fromCharCode(...bytes))
@@ -142,5 +155,6 @@ const passkeyHandlers = (): RequestHandler[] => [
 
 export const passwordSignInHandlers = (): RequestHandler[] => [
   passwordSignInHandler(),
+  freshSignInHandler(),
   ...passkeyHandlers(),
 ];

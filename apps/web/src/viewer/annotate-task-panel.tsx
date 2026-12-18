@@ -102,13 +102,8 @@ import { usePeople } from "../screens/people.ts";
 import { okData } from "../screens/placeholder.tsx";
 import { useRefusals } from "../screens/refusals.ts";
 import { ReasonModal } from "../screens/small-modals.tsx";
-import { startNamedLogin } from "../session/sign-in-redirect.ts";
-import {
-  currentPath,
-  needsFreshSignIn,
-  rememberSigning,
-  takePendingSigning,
-} from "../session/signature-sign-in.ts";
+import { FreshSignInModal } from "../session/fresh-sign-in-modal.tsx";
+import { currentPath, needsFreshSignIn, takePendingSigning } from "../session/signature-sign-in.ts";
 import { GuidedCheck } from "./guided-check.tsx";
 import { DockCard, dockedCard, useDocked } from "./inspector-slots.tsx";
 import { useStageDisplay } from "./stage-display.tsx";
@@ -273,6 +268,7 @@ export function AnnotateTaskPanel({
   useEffect(() => () => setEditReason(null), []);
 
   const resumedSignOff = useRef(false);
+  const [confirmingSignOff, setConfirmingSignOff] = useState(false);
   const [signingOff, runSignOff] = useBusy();
   const signOff = useCallback(
     () =>
@@ -282,17 +278,11 @@ export function AnnotateTaskPanel({
             await signOffSlide(taskId, slideId);
           } catch (error) {
             if (!needsFreshSignIn(error) || resumedSignOff.current) throw error;
-            const path = currentPath();
-            rememberSigning(path);
-            await startNamedLogin({
-              returnTo: path,
-              loginHint: signedIn?.email ?? "",
-              reauth: true,
-            });
+            setConfirmingSignOff(true);
           }
         }),
       ),
-    [run, runSignOff, taskId, slideId, signedIn?.email],
+    [run, runSignOff, taskId, slideId],
   );
   const resumeSignOff = useRef(signOff);
   resumeSignOff.current = signOff;
@@ -812,6 +802,17 @@ export function AnnotateTaskPanel({
               }))}
               signingOff={signingOff}
               onSignOff={signOff}
+            />
+          ) : null}
+          {confirmingSignOff ? (
+            <FreshSignInModal
+              email={signedIn?.email ?? ""}
+              onClose={() => setConfirmingSignOff(false)}
+              onConfirmed={() => {
+                setConfirmingSignOff(false);
+                resumedSignOff.current = true;
+                resumeSignOff.current();
+              }}
             />
           ) : null}
           {canCorrect && !correcting ? (

@@ -3582,6 +3582,14 @@ export interface FreezeRequest {
   filters?: DatasetFilters;
 }
 
+export interface FreshSignIn {
+  /**
+   * @minLength 1
+   * @maxLength 200
+   */
+  password: string;
+}
+
 export interface GpuWaiting {
   state?: "waiting";
   call: string;
@@ -11240,6 +11248,177 @@ export const useSignInWithPassword = <TError = Problem, TContext = unknown>(
   TContext
 > => {
   return useMutation(getSignInWithPasswordMutationOptions(options), queryClient);
+};
+
+export type confirmFreshSignInResponse204 = {
+  data: void;
+  status: 204;
+};
+
+export type confirmFreshSignInResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type confirmFreshSignInResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type confirmFreshSignInResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type confirmFreshSignInResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type confirmFreshSignInResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type confirmFreshSignInResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type confirmFreshSignInResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type confirmFreshSignInResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type confirmFreshSignInResponseSuccess = confirmFreshSignInResponse204 & {
+  headers: Headers;
+};
+export type confirmFreshSignInResponseError = (
+  | confirmFreshSignInResponse400
+  | confirmFreshSignInResponse401
+  | confirmFreshSignInResponse403
+  | confirmFreshSignInResponse404
+  | confirmFreshSignInResponse409
+  | confirmFreshSignInResponse422
+  | confirmFreshSignInResponse429
+  | confirmFreshSignInResponse500
+) & {
+  headers: Headers;
+};
+
+export type confirmFreshSignInResponse =
+  | confirmFreshSignInResponseSuccess
+  | confirmFreshSignInResponseError;
+
+export const getConfirmFreshSignInUrl = () => {
+  return `/api/auth/fresh-sign-in`;
+};
+
+/**
+ * @summary Confirm Fresh Sign In
+ */
+export const confirmFreshSignIn = async (
+  freshSignIn: FreshSignIn,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<confirmFreshSignInResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return apiFetch<confirmFreshSignInResponse>(getConfirmFreshSignInUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    body: JSON.stringify(freshSignIn),
+  });
+};
+
+export const getConfirmFreshSignInMutationKey = () => ["confirmFreshSignIn"] as const;
+
+export const getConfirmFreshSignInMutationOptions = <
+  TError = Problem,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof confirmFreshSignIn>>,
+    TError,
+    ConfirmFreshSignInMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof confirmFreshSignIn>>,
+  TError,
+  ConfirmFreshSignInMutationVariables,
+  TContext
+> => {
+  const mutationKey = getConfirmFreshSignInMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof confirmFreshSignIn>>,
+    ConfirmFreshSignInMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return confirmFreshSignIn(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ConfirmFreshSignInMutationResult = NonNullable<
+  Awaited<ReturnType<typeof confirmFreshSignIn>>
+>;
+export type ConfirmFreshSignInMutationBody = FreshSignIn;
+export type ConfirmFreshSignInMutationError = Problem;
+export type ConfirmFreshSignInMutationVariables = { data: FreshSignIn };
+
+/**
+ * @summary Confirm Fresh Sign In
+ */
+export const useConfirmFreshSignIn = <TError = Problem, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof confirmFreshSignIn>>,
+      TError,
+      ConfirmFreshSignInMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof confirmFreshSignIn>>,
+  TError,
+  ConfirmFreshSignInMutationVariables,
+  TContext
+> => {
+  return useMutation(getConfirmFreshSignInMutationOptions(options), queryClient);
 };
 
 export type requestPasswordResetResponse200 = {

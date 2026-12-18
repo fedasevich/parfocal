@@ -1,29 +1,37 @@
 import asyncio
 import base64
+import logging
 import re
 import secrets
 from typing import Annotated, Literal
 
 from cryptography.exceptions import InvalidTag
-from fastapi import APIRouter, Request, Response
+from fastapi import APIRouter, Depends, Request, Response
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, StringConstraints
 
 from parfocal_api.auth import (
     AUTH_SCOPE,
+    SESSION_COOKIE,
     AuthState,
     LoginFailedError,
     auth_state,
+    authenticate,
     clear_cookie,
     code_challenge,
     digest,
+    now,
     open_session,
+    renew_sign_in_time,
     safe_return_path,
     set_cookie,
+    signed_in_through_app,
 )
 from parfocal_api.oidc import IdentityError
+from parfocal_api.principals import Principal, ServicePrincipal
 from parfocal_api.problems import (
     FieldError,
+    ForbiddenError,
     NotFoundError,
     ProblemError,
     TooManyRequestsError,
@@ -41,6 +49,8 @@ from parfocal_api.zitadel_login import (
     ZitadelLogin,
 )
 from parfocal_common.db import scoped_transaction
+
+logger = logging.getLogger("parfocal.api.auth")
 
 SIGN_UP_COOKIE = "__Host-parfocal_signup"
 SIGN_UP_MINUTES = 30
@@ -236,6 +246,13 @@ def pending_sign_up(request: Request, auth: AuthState, email: str) -> dict[str, 
     return {name: str(item) for name, item in pending.items()}
 
 
+async def end_quietly(login: ZitadelLogin, session: CheckedSession) -> None:
+    try:
+        await login.end_session(session)
+    except LoginClientError:
+        logger.warning("the identity provider session stayed open after sign-in")
+
+
 async def finish_login(
     request: Request,
     auth: AuthState,
@@ -256,7 +273,8 @@ async def finish_login(
         claims = await auth.identity.verify_id_token(tokens.id_token, nonce)
     except (IdentityError, LoginClientError) as error:
         raise LoginFailedError from error
-    await open_session(request, auth, response, tokens, claims)
+    await end_quietly(login, session)
+    await open_session(request, auth, response, tokens, claims, app_sign_in=True)
 
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
@@ -367,6 +385,41 @@ async def sign_in_with_password(
         raise EmailUnverifiedError
     await finish_login(request, auth, login, session, response)
     return SignInLanding(return_to=safe_return_path(attempt.return_to or "/"))
+
+
+class FreshSignIn(BaseModel):
+    password: Annotated[str, StringConstraints(min_length=1, max_length=200)]
+
+
+class OrganisationSignInNeededError(ProblemError):
+    status = 409
+    code = "sign-in-with-organisation"
+    title = "Confirm it is you through your organisation's sign-in"
+
+
+@router.post("/fresh-sign-in", operation_id="confirmFreshSignIn", status_code=204)
+async def confirm_fresh_sign_in(
+    attempt: FreshSignIn,
+    request: Request,
+    principal: Annotated[Principal, Depends(authenticate)],
+) -> None:
+    if isinstance(principal, ServicePrincipal):
+        raise ForbiddenError
+    auth = auth_state(request)
+    login = login_of(auth)
+    session_id = request.cookies.get(SESSION_COOKIE, "")
+    if not await signed_in_through_app(auth, session_id):
+        raise OrganisationSignInNeededError
+    await throttle(auth, "fresh-sign-in", principal.subject)
+    try:
+        checked = await login.check_password(principal.subject, attempt.password)
+    except (WrongPasswordError, UserNotFoundError) as error:
+        raise InvalidCredentialsError from error
+    except LoginClientError as error:
+        raise IdentityUnavailableError from error
+    await end_quietly(login, checked)
+    if not await renew_sign_in_time(auth, session_id, now()):
+        raise OrganisationSignInNeededError
 
 
 @router.post("/password-reset", operation_id="requestPasswordReset")

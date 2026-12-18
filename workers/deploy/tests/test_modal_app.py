@@ -20,6 +20,7 @@ from parfocal_deploy.modal_app import (
     APP_NAME,
     BACKFILL_FUNCTION,
     CROPS_BACKFILL_FUNCTION,
+    DATABASE_CONNECTION_BUDGET,
     EVENTS_FUNCTION,
     EVENTS_LINGER_MINUTES,
     EVENTS_OPTIONS,
@@ -371,6 +372,7 @@ def test_one_web_container_serves_parallel_requests_within_its_database_pool(
     assert WEB_CONCURRENCY["target_inputs"] <= WEB_CONCURRENCY["max_inputs"]
     assert WEB_CONCURRENCY["max_inputs"] > 1
     assert 2 * WEB_CONCURRENCY["max_inputs"] <= POOL_SIZE + POOL_OVERFLOW
+    assert WEB_OPTIONS["max_containers"] * (POOL_SIZE + POOL_OVERFLOW) <= DATABASE_CONNECTION_BUDGET
 
 
 def test_the_app_module_loads_from_the_shallow_path_modal_copies_it_to(

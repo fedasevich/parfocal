@@ -11,7 +11,7 @@ from parfocal_api import auth
 pytestmark = pytest.mark.db
 
 DATABASE_ROUND_TRIPS = 0.5
-CALLS = 20
+CALLS = 8
 
 
 @pytest.fixture

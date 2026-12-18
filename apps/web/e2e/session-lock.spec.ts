@@ -1,6 +1,8 @@
 import { expect, type Locator, type Page, test } from "./a11y.ts";
 import { addVirtualAuthenticator } from "./virtual-authenticator.ts";
 
+const unlockPhrase = "correct-horse-staple";
+
 async function objectsTabHref(page: Page) {
   await page.goto("/prototype");
   const link = page
@@ -54,6 +56,7 @@ test("a locked slide unlocks to the same camera position", async ({ page }) => {
   await expect(lock).toBeVisible();
   await expect(lock).toContainText("Locked after 15 minutes without input");
 
+  await lock.getByPlaceholder("Password").fill(unlockPhrase);
   await lock.getByRole("button", { name: "Unlock", exact: true }).click();
   await expect(lock).toBeHidden();
   await expect(page).toHaveURL(lockedAt);
@@ -86,10 +89,36 @@ test("locking from the account menu unlocks to the same camera position", async 
   await expect(lock).toBeVisible();
   await expect(lock).toContainText("You locked the screen");
 
+  await lock.getByPlaceholder("Password").fill(unlockPhrase);
   await lock.getByRole("button", { name: "Unlock", exact: true }).click();
   await expect(lock).toBeHidden();
   await expect(page).toHaveURL(lockedAt);
   await expectSameCamera(page, still, before);
+});
+
+test("the lock screen checks the typed password in the app", async ({ page }) => {
+  const left: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes("/api/auth/login")) left.push(request.url());
+  });
+  const href = await objectsTabHref(page);
+  await page.goto(href);
+  await page.getByRole("button", { name: "Account menu" }).click();
+  await page.getByRole("menuitem", { name: /^Lock the screen/ }).click();
+  const lock = page.getByRole("region", { name: "Locked" });
+  await expect(lock).toBeVisible();
+
+  await lock.getByRole("button", { name: "Unlock", exact: true }).click();
+  await expect(lock.getByRole("alert")).toHaveText("Enter your password.");
+  await lock.getByPlaceholder("Password").fill("not the password");
+  await lock.getByRole("button", { name: "Unlock", exact: true }).click();
+  await expect(lock.getByRole("alert")).toHaveText("That password did not work.");
+  await expect(lock).toBeVisible();
+
+  await lock.getByPlaceholder("Password").fill(unlockPhrase);
+  await lock.getByRole("button", { name: "Unlock", exact: true }).click();
+  await expect(lock).toBeHidden();
+  expect(left).toEqual([]);
 });
 
 test("a passkey unlocks a locked slide to the same camera position", async ({ page }) => {

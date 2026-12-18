@@ -1,6 +1,6 @@
 import { t } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { signInWithPassword, useGetMe } from "@parfocal/api-client";
+import { ApiError, confirmFreshSignIn, useGetMe } from "@parfocal/api-client";
 import { InlineError } from "@parfocal/ui/components/banner";
 import { Input } from "@parfocal/ui/components/input";
 import { SmallModal, SmallModalZone } from "@parfocal/ui/components/small-modal";
@@ -33,6 +33,12 @@ const signLabel = lazyText(() => ({
 
 export type SignDone = (ok: boolean, error?: unknown) => void;
 
+type SignatureState = "idle" | "busy" | "fail" | "refused";
+
+export function needsOrganisationSignIn(error: unknown): boolean {
+  return error instanceof ApiError && error.problem?.code === "sign-in-with-organisation";
+}
+
 export function useSignature({
   failed,
   email,
@@ -45,10 +51,9 @@ export function useSignature({
   const { t } = useLingui();
 
   const me = okData(useGetMe().data);
-  const [state, setState] = useState<"idle" | "busy" | "fail" | "refused">(
-    failed ? "fail" : "idle",
-  );
+  const [state, setState] = useState<SignatureState>(failed ? "fail" : "idle");
   const [password, setPassword] = useState<string | null>(null);
+  const [stepUp, setStepUp] = useState(false);
   const [tried, setTried] = useState(false);
   const resumed = useRef(false);
   const signerEmail = me?.email || email;
@@ -59,17 +64,22 @@ export function useSignature({
       : state === "refused"
         ? t`That password did not work. Nothing was signed.`
         : undefined;
+  const askInPlace = () => {
+    setStepUp(true);
+    setPassword("");
+    setTried(false);
+    setState("idle");
+  };
   const sign = (method: "sso" | "password") =>
     onSign(method, (ok, error) => {
       if (ok) {
         resumed.current = false;
+        setStepUp(false);
         setState("idle");
         return;
       }
-      if (method === "sso" && !resumed.current && needsFreshSignIn(error)) {
-        const path = currentPath();
-        rememberSigning(path);
-        void startNamedLogin({ returnTo: path, loginHint: signerEmail, reauth: true });
+      if (needsFreshSignIn(error) && !resumed.current) {
+        askInPlace();
         return;
       }
       setState("fail");
@@ -82,6 +92,11 @@ export function useSignature({
     setState("busy");
     resume.current("sso");
   }, []);
+  const signWithOrganisation = () => {
+    const path = currentPath();
+    rememberSigning(path);
+    void startNamedLogin({ returnTo: path, loginHint: signerEmail, reauth: true });
+  };
   const run = () => {
     if (withPassword && !password) {
       setTried(true);
@@ -92,18 +107,20 @@ export function useSignature({
       sign("sso");
       return;
     }
-    signInWithPassword({
-      email: signerEmail,
-      password: password ?? "",
-      return_to: currentPath(),
-    }).then(
+    confirmFreshSignIn({ password: password ?? "" }).then(
       () => sign("password"),
-      () => setState("refused"),
+      (error: unknown) => {
+        if (needsOrganisationSignIn(error)) {
+          signWithOrganisation();
+          return;
+        }
+        setState("refused");
+      },
     );
   };
   const busy = state === "busy";
   const zone = busy ? null : withPassword ? (
-    <SmallModalZone title={t`Sign with your password`}>
+    <SmallModalZone title={stepUp ? t`Confirm it is you` : t`Sign with your password`}>
       <div className="grid gap-1.5">
         <label htmlFor={fieldId("pass")} className="text-body-sm font-semibold">
           <Trans>Password for {email}</Trans>
@@ -119,7 +136,19 @@ export function useSignature({
             if (state === "refused") setState("idle");
           }}
         />
-        <FieldNote error={passwordError} help={t`Your password`} />
+        <FieldNote
+          error={passwordError}
+          help={
+            stepUp
+              ? t`A signature needs a sign-in from the last 5 minutes. Nothing is signed until it is checked.`
+              : t`Your password`
+          }
+        />
+        {stepUp ? (
+          <button type="button" className={linkButton} onClick={signWithOrganisation}>
+            <Trans>Sign in with your organisation instead</Trans>
+          </button>
+        ) : null}
       </div>
     </SmallModalZone>
   ) : state === "fail" ? (
@@ -150,7 +179,7 @@ export function useSignature({
     run,
     zone,
     label: signLabel[withPassword ? "typed" : "sso"],
-    busyHint: withPassword ? t`Checking your password…` : t`Waiting for single sign-on…`,
+    busyHint: withPassword ? t`Checking your password…` : t`Signing…`,
   };
 }
 

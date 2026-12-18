@@ -21406,6 +21406,25 @@ export const getSignInWithPasswordMockHandler = (
   );
 };
 
+export const getConfirmFreshSignInMockHandler = (
+  overrideResponse?:
+    | void
+    | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<void> | void),
+  options?: RequestHandlerOptions,
+) => {
+  return http.post(
+    "*/api/auth/fresh-sign-in",
+    async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
+      if (typeof overrideResponse === "function") {
+        await overrideResponse(info);
+      }
+
+      return new HttpResponse(null, { status: 204 });
+    },
+    options,
+  );
+};
+
 export const getRequestPasswordResetMockHandler = (
   overrideResponse?:
     | AccountCodeSent
@@ -32071,6 +32090,7 @@ export const getParfocalAPIMock = () => [
   getConfirmEmailMockHandler(),
   getResendEmailCodeMockHandler(),
   getSignInWithPasswordMockHandler(),
+  getConfirmFreshSignInMockHandler(),
   getRequestPasswordResetMockHandler(),
   getResetPasswordMockHandler(),
   getListPasskeysMockHandler(),

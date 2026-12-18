@@ -69,14 +69,16 @@ WEB_PRELOAD = (
 STARTUP_LOGGER = "parfocal.api.startup"
 
 WEB_ENDPOINT: dict[str, Any] = {"requires_proxy_auth": True}
-WEB_CONCURRENCY: dict[str, int] = {"max_inputs": 20, "target_inputs": 16}
+WEB_CONCURRENCY: dict[str, int] = {"max_inputs": 8, "target_inputs": 6}
+WEB_MAX_CONTAINERS = 2
+DATABASE_CONNECTION_BUDGET = 32
 WEB_OPTIONS: dict[str, Any] = {
     "name": WEB_FUNCTION,
     "region": WEB_REGION,
     "routing_region": WEB_ROUTING_REGION,
     "memory": (512, 2048),
     "min_containers": 0,
-    "max_containers": 4,
+    "max_containers": WEB_MAX_CONTAINERS,
     "scaledown_window": 300,
     "timeout": 300,
     "enable_memory_snapshot": True,
