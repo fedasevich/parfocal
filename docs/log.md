@@ -2,6 +2,11 @@
 
 Newest entries on top. One line per piece of work, naming the backlog ID where there is one and linking the result. This file is append-only.
 
+## 2026-12-18
+
+- PILOT-089 Workspace settings skeleton fixed: SkeletonFormZone takes the zone's real title, Lock times shows a skeleton instead of nothing, and the four zones that read the lab settings wait behind titled skeletons instead of drawing default values first. skeleton-frames spec checks every title while the API is held.
+- PILOT-089 Owner 2026-12-18: fix the Workspace settings skeleton (the last page with the old big boxes) and release.
+
 ## 2026-12-17
 
 - PILOT-089 Built. Audit with the API held on 18 pages: AI runs, My work and Search matched. People, Projects, Templates, API, Audit and Security showed an empty table or nothing, Models, Storage, Team and Home showed boxes that did not match, and the project page lost its tabs. Fixed with SkeletonTableRows inside each admin TableCard, a Storage skeleton built from its real zones, SkeletonSettingRows for switch rows, PersonBlockSkeleton for Team, a Home skeleton with the continue card, start tiles, project cards and side cards, and tabs plus a table card on the project page skeleton. Workspace settings still uses the older SkeletonFormZone boxes. Lesson: tsc -p . in apps/web checks nothing because tsconfig.json only has references, use npm run typecheck.

@@ -94,3 +94,25 @@ test("the project page skeleton shows its tabs and the slides card", async ({ pa
       .filter({ hasText: "Loading the project" }),
   ).toBeAttached();
 });
+
+test("the workspace settings skeleton names each zone it stands in for", async ({ page }) => {
+  await holdApi(page);
+  await page.goto("/admin?section=settings");
+  const titles = [
+    "Logo and joining",
+    "Lock times",
+    "Security contact",
+    "Defaults for new work",
+    "Decision cutoff",
+    "Usage statistics",
+  ];
+  const skeletons = page.locator('[data-slot="skeleton-form-zone"]');
+  for (const title of titles) {
+    await expect(skeletons.getByText(title, { exact: true })).toBeVisible();
+  }
+  await releaseApi(page);
+  await expect(skeletons).toHaveCount(0);
+  for (const title of titles) {
+    await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
+  }
+});

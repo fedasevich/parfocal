@@ -184,7 +184,10 @@ export function JoinSettingsZone({
   const { t } = useLingui();
 
   const saved = okData(useGetJoinSettings().data);
-  if (saved === undefined) return <SkeletonFormZone label={t`Loading join settings`} rows={3} />;
+  if (saved === undefined)
+    return (
+      <SkeletonFormZone label={t`Loading join settings`} title={t`Logo and joining`} rows={3} />
+    );
   return (
     <Zone
       title={t`Logo and joining`}

@@ -91,8 +91,6 @@ import {
 
 const rows = "grid grid-cols-[200px_minmax(0,1fr)] items-start gap-x-4 gap-y-4 text-body-sm";
 
-const emptyLab: LabSettings = { values: {}, locked: [] };
-
 function Labelled({
   label,
   help,
@@ -191,7 +189,13 @@ function SecurityContactZone({ notify }: { notify: Notify }) {
   const queryClient = useQueryClient();
   const update = useSetSecurityContact();
   if (contact === undefined)
-    return <SkeletonFormZone label={t`Loading the security contact`} rows={1} />;
+    return (
+      <SkeletonFormZone
+        label={t`Loading the security contact`}
+        title={t`Security contact`}
+        rows={1}
+      />
+    );
   const send: SendContact = (email, message, undo) =>
     update.mutate(
       { data: { email } },
@@ -226,7 +230,8 @@ function LockTimes({ notify }: { notify: Notify }) {
   const { t } = useLingui();
 
   const { policy, save } = useSessionPolicy(notify);
-  if (policy === undefined) return null;
+  if (policy === undefined)
+    return <SkeletonFormZone label={t`Loading lock times`} title={t`Lock times`} rows={2} />;
   const hoursText = (hours: number) => (hours === 1 ? "1 hour" : `${hours} hours`);
   return (
     <Zone title={t`Lock times`} sub={t`When a screen locks and how long a sign-in lasts.`}>
@@ -702,16 +707,44 @@ export function WorkspaceSettingsSection({
   notify: Notify;
   workspaceName: string;
 }) {
-  const lab = okData(useGetMySettingLayers().data)?.lab ?? emptyLab;
+  const { t } = useLingui();
+  const lab = okData(useGetMySettingLayers().data)?.lab;
   return (
     <>
       <JoinSettingsZone workspaceName={workspaceName} notify={notify} />
       <LockTimes notify={notify} />
       <SecurityContactZone notify={notify} />
-      <Defaults lab={lab} notify={notify} />
-      <DecisionCutoffZone lab={lab} notify={notify} />
-      <TumorShare lab={lab} notify={notify} />
-      <AnalyticsZone lab={lab} notify={notify} />
+      {lab === undefined ? (
+        <>
+          <SkeletonFormZone
+            label={t`Loading the defaults for new work`}
+            title={t`Defaults for new work`}
+            rows={2}
+          />
+          <SkeletonFormZone
+            label={t`Loading the decision cutoff`}
+            title={t`Decision cutoff`}
+            rows={1}
+          />
+          <SkeletonFormZone
+            label={t`Loading the tumor share result`}
+            title={t`Tumor share result`}
+            rows={2}
+          />
+          <SkeletonFormZone
+            label={t`Loading usage statistics`}
+            title={t`Usage statistics`}
+            rows={1}
+          />
+        </>
+      ) : (
+        <>
+          <Defaults lab={lab} notify={notify} />
+          <DecisionCutoffZone lab={lab} notify={notify} />
+          <TumorShare lab={lab} notify={notify} />
+          <AnalyticsZone lab={lab} notify={notify} />
+        </>
+      )}
       <Tiers notify={notify} />
       <Announcements notify={notify} />
     </>

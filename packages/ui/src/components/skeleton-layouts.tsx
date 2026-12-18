@@ -65,18 +65,23 @@ function SkeletonSheet({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-type SkeletonFormZoneProps = React.ComponentProps<"div"> & {
+type SkeletonFormZoneProps = Omit<React.ComponentProps<"div">, "title"> & {
   label: string;
   rows?: number;
+  title?: React.ReactNode;
 };
 
-function SkeletonFormZone({ label, rows = 3, className, ...props }: SkeletonFormZoneProps) {
+function SkeletonFormZone({ label, rows = 3, title, className, ...props }: SkeletonFormZoneProps) {
   return (
     <div role="status" data-slot="skeleton-form-zone" className={cn("grid", className)} {...props}>
       <span className="sr-only">{label}</span>
       <Zone aria-hidden="true">
         <div className="grid gap-0.5">
-          <SkeletonLine width="22%" className="text-body" />
+          {title ? (
+            <h3 className="m-0 text-body font-semibold text-fg">{title}</h3>
+          ) : (
+            <SkeletonLine width="22%" className="text-body" />
+          )}
           <SkeletonLine width="62%" className="text-body-sm" />
         </div>
         <div className="grid grid-cols-[200px_minmax(0,1fr)] items-start gap-x-4 gap-y-4 text-body-sm">

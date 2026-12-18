@@ -82,7 +82,9 @@ export function RetentionZone({ notify }: { notify: Notify }) {
   const queryClient = useQueryClient();
   const update = useSetRetentionPolicy();
   if (policy === undefined)
-    return <SkeletonFormZone label={t`Loading retention`} rows={rows.length} />;
+    return (
+      <SkeletonFormZone label={t`Loading retention`} title={t`Retention`} rows={rows.length} />
+    );
   const send = (change: RetentionPolicy, message: string, undo?: () => void) =>
     update.mutate(
       { data: change },
