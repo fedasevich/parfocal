@@ -9,9 +9,9 @@ test("Edit task is one page with no stepper, and one save writes a change from f
   const edit = page.getByTestId("task-edit");
   await expect(edit).toBeVisible();
   await expect(edit.getByRole("list", { name: "Steps" })).toHaveCount(0);
-  await expect(edit.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(edit.getByRole("heading", { level: 2 }).first()).toBeVisible();
   for (const name of ["Details", "Slides", "Reviewers", "Rules", "Task type"]) {
-    await expect(edit.getByRole("heading", { level: 2, name })).toBeVisible();
+    await expect(edit.getByRole("region", { name, exact: true })).toBeVisible();
   }
   await expect(page.getByTestId("task-edit-save")).toHaveAttribute("aria-disabled", "true");
   await expect(edit.getByRole("button", { name: "Discard" })).toHaveCount(0);
@@ -65,7 +65,9 @@ test("the task type section changes the type in the same save bar after a warnin
   await expect(page).toHaveURL(/tab=tasks/);
 });
 
-test("Discard drops every change and the section list scrolls to a section", async ({ page }) => {
+test("Discard drops every change and every section sits in one column without a rail", async ({
+  page,
+}) => {
   await page.goto(`/tasks/${rt15}/edit`);
   const edit = page.getByTestId("task-edit");
   const name = edit.getByRole("textbox", { name: "Task name" });
@@ -76,13 +78,14 @@ test("Discard drops every change and the section list scrolls to a section", asy
   await expect(name).toHaveValue(original);
   await expect(edit.getByRole("button", { name: "Discard" })).toHaveCount(0);
 
-  await edit
-    .getByRole("navigation", { name: "Sections" })
-    .getByRole("button", { name: "Rules" })
-    .click();
-  await expect(
-    edit.getByRole("navigation", { name: "Sections" }).getByRole("button", { name: "Rules" }),
-  ).toHaveAttribute("aria-current", "location");
+  await expect(edit.getByRole("navigation", { name: "Sections" })).toHaveCount(0);
+  const lefts = await edit
+    .locator('[data-slot="flow-main"] > *')
+    .evaluateAll((zones) => [
+      ...new Set(zones.map((zone) => Math.round(zone.getBoundingClientRect().left))),
+    ]);
+  expect(lefts).toHaveLength(1);
+  await expect(edit.getByText("Outline overlap", { exact: true })).toBeVisible();
 });
 
 test("leaving with unsaved changes asks first", async ({ page }) => {

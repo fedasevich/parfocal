@@ -121,11 +121,6 @@ test("the task settings of a drawn review count answers against the drawn outlin
   page,
 }) => {
   await page.goto("/tasks/00000000-0000-4000-8007-000000000013/edit?source=drawn");
-  await page
-    .getByTestId("task-edit")
-    .getByRole("navigation", { name: "Sections" })
-    .getByRole("button", { name: /Rules/ })
-    .click();
   const drawer = page.getByTestId("task-edit");
   await expect(drawer).toContainText("as agree with the drawn outline");
   await expect(drawer).not.toContainText("agree with the AI");
@@ -145,11 +140,6 @@ test("an AI review keeps its AI wording in the wizard form, outline settle and s
     "Draw a new outline if the AI's is wrong.",
   );
   await page.goto("/tasks/00000000-0000-4000-8007-000000000013/edit");
-  await page
-    .getByTestId("task-edit")
-    .getByRole("navigation", { name: "Sections" })
-    .getByRole("button", { name: /Rules/ })
-    .click();
   await expect(page.getByTestId("task-edit")).toContainText(
     "A redraw is compared with the AI outline when the other reviewer kept it.",
   );

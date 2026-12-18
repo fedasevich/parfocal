@@ -15,7 +15,7 @@ import {
   useReorderTaskSlides,
 } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
-import { Breadcrumbs } from "@parfocal/ui/components/flow-page";
+import { FlowBar, FlowPage } from "@parfocal/ui/components/flow-page";
 import { Icon } from "@parfocal/ui/components/icon";
 import { Input } from "@parfocal/ui/components/input";
 import { SkeletonZone } from "@parfocal/ui/components/skeleton-layouts";
@@ -26,7 +26,8 @@ import { Zone } from "@parfocal/ui/components/zone";
 import { cn } from "@parfocal/ui/lib/utils";
 import { useQueryClient } from "@tanstack/react-query";
 import { useBlocker, useNavigate } from "@tanstack/react-router";
-import { type ReactNode, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { useRouterLink } from "../../shell/router-link.tsx";
 import { SidebarToggle } from "../../shell/sidebar-toggle.tsx";
 import { FlowQueryState } from "../flow-query-state.tsx";
 import { okData } from "../placeholder.tsx";
@@ -51,15 +52,16 @@ import { RulesTab, useRules } from "./task-edit-rules.tsx";
 import { styleKeyOf, TypeTab, typeLockOf } from "./task-edit-type.tsx";
 import { useTaskData } from "./use-task-data.ts";
 
-const pages = ["details", "slides", "reviewers", "rules", "type"] as const;
-type EditPage = (typeof pages)[number];
+type EditPage = "details" | "slides" | "reviewers";
+
+const sectionClass = "grid scroll-mt-4 gap-(--density-flow-page-gap)";
 
 export function TaskEditScreen({ taskId }: { taskId: string }) {
   const { t } = useLingui();
   const detail = okData(useGetReviewTask(taskId).data);
   if (!detail) {
     return (
-      <FlowQueryState label={t`the task`} pending steps={3}>
+      <FlowQueryState label={t`the task`} pending>
         <SkeletonZone fields={2} />
       </FlowQueryState>
     );
@@ -73,7 +75,7 @@ function TaskEditLoaded({ task }: { task: ReviewTaskDetail }) {
   const [round, setRound] = useState(0);
   if (!data) {
     return (
-      <FlowQueryState label={t`the task`} pending={pending} steps={3}>
+      <FlowQueryState label={t`the task`} pending={pending}>
         <SkeletonZone fields={2} />
         <SkeletonZone fields={3} />
       </FlowQueryState>
@@ -88,26 +90,6 @@ const reviewersOf = (task: ReviewTaskDetail) => [
   ...new Set(task.slides.flatMap((slide) => slide.reviewer_ids)),
 ];
 
-function EditSection({
-  id,
-  title,
-  children,
-}: {
-  id: EditPage;
-  title: string;
-  children: ReactNode;
-}) {
-  const heading = `task-edit-${id}-title`;
-  return (
-    <section id={`task-edit-${id}`} aria-labelledby={heading} className="grid scroll-mt-4 gap-3">
-      <h2 id={heading} className="m-0 text-title-sm font-semibold text-fg">
-        {title}
-      </h2>
-      <div className="grid gap-(--space-zone)">{children}</div>
-    </section>
-  );
-}
-
 function TaskEditFlow({
   task,
   data,
@@ -120,6 +102,7 @@ function TaskEditFlow({
   const { t } = useLingui();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const renderLink = useRouterLink();
   const change = useChangeReviewTask();
   const addSlides = useAddTaskSlides();
   const addReviewer = useAddTaskReviewer();
@@ -127,7 +110,6 @@ function TaskEditFlow({
   const removeSlide = useRemoveTaskSlide();
   const reorderSlides = useReorderTaskSlides();
   const keptReviewers = reviewersOf(task);
-  const [active, setActive] = useState<EditPage>("details");
   const leaving = useRef(false);
   const [name, setName] = useState(task.name);
   const [due, setDue] = useState(task.due_on ?? "");
@@ -314,13 +296,6 @@ function TaskEditFlow({
   const summary = changeKeys.length
     ? t`${plural(changeKeys.length, "change")}: ${changeKeys.map((key) => labels[key]).join(", ")}`
     : "";
-  const sections: Record<EditPage, string> = {
-    details: t`Details`,
-    slides: t`Slides`,
-    reviewers: t`Reviewers`,
-    rules: t`Rules`,
-    type: t`Task type`,
-  };
   const goTo = (target: EditPage) =>
     document
       .getElementById(`task-edit-${target}`)
@@ -328,225 +303,194 @@ function TaskEditFlow({
 
   return (
     <>
-      <div
+      <FlowPage
         data-testid="task-edit"
-        className="grid h-full min-h-0 grid-rows-[minmax(0,1fr)_auto] bg-surf-page text-fg"
+        className="h-full"
+        renderLink={renderLink}
+        crumbStart={<SidebarToggle />}
+        crumbs={[
+          { label: data.projectName, href: `/projects/${task.project_id}?tab=slides` },
+          { label: t`Review tasks`, href: projectHref },
+          { label: t`Edit ${task.code}` },
+        ]}
+        title={task.name}
+        subtitle={<span className="font-mono">{task.code}</span>}
+        bar={
+          <FlowBar
+            hint={
+              <span role="status" className={cn(failure && "text-bad")}>
+                {failure ?? blockers[0]?.text ?? summary}
+              </span>
+            }
+            back={
+              <Button onClick={() => void navigate({ href: projectHref })}>
+                <Trans>Cancel</Trans>
+              </Button>
+            }
+            next={
+              <div className="flex items-center gap-2">
+                {changes.length > 0 ? (
+                  <Button onClick={onDiscard} disabled={saving}>
+                    <Trans>Discard</Trans>
+                  </Button>
+                ) : null}
+                <Button
+                  variant="primary"
+                  aria-disabled={blockers.length > 0 || changes.length === 0}
+                  busy={saving}
+                  data-testid="task-edit-save"
+                  onClick={() => {
+                    if (blockers.length > 0) {
+                      goTo(blockerTarget(blockers[0]?.id));
+                      return;
+                    }
+                    if (changes.length === 0) return;
+                    if (needsConfirm) setConfirming(true);
+                    else void save();
+                  }}
+                >
+                  <Trans>Save changes</Trans>
+                </Button>
+              </div>
+            }
+          />
+        }
       >
-        <div
-          className="min-h-0 overflow-auto"
-          onScroll={(event) => {
-            const top = event.currentTarget.getBoundingClientRect().top;
-            const reached = pages.filter(
-              (key) =>
-                (document.getElementById(`task-edit-${key}`)?.getBoundingClientRect().top ?? 0) -
-                  top <=
-                120,
-            );
-            setActive(reached[reached.length - 1] ?? "details");
-          }}
+        <section id="task-edit-details" aria-label={t`Details`} className={sectionClass}>
+          <Zone title={t`Task name`}>
+            <Input
+              aria-label={t`Task name`}
+              value={name}
+              maxLength={80}
+              aria-invalid={trimmed === "" ? true : undefined}
+              onChange={(event) => setName(event.target.value)}
+            />
+            <FieldNote count={t`${name.length} of 80`} />
+          </Zone>
+          <Zone title={t`Due date`}>
+            <Input
+              type="date"
+              aria-label={t`Due date`}
+              className="w-48"
+              value={due}
+              onChange={(event) => setDue(event.target.value)}
+            />
+          </Zone>
+          <Zone title={t`Description`}>
+            <Textarea
+              aria-label={t`Description`}
+              value={description}
+              maxLength={2000}
+              rows={4}
+              placeholder={t`What the reviewer should know and look for. Optional.`}
+              onChange={(event) => setDescription(event.target.value)}
+            />
+            <FieldNote
+              help={t`Reviewers read this on their task card and at the top of the review.`}
+              count={t`${description.length} of 2000`}
+            />
+          </Zone>
+        </section>
+        <Zone
+          id="task-edit-slides"
+          aria-label={t`Slides`}
+          className="scroll-mt-4"
+          title={t`Slides`}
+          sub={t`${plural(remaining.length + added.length, "slide")} in the task. Added slides go to every reviewer.`}
         >
-          <div className="mx-auto grid w-full max-w-240 gap-6 px-9 pt-4 pb-10 lg:grid-cols-[168px_minmax(0,1fr)] lg:gap-x-12">
-            <header className="grid gap-1 lg:col-span-2">
-              <Breadcrumbs
-                start={<SidebarToggle />}
-                trailingSeparator
-                items={[
-                  { label: data.projectName, href: `/projects/${task.project_id}?tab=slides` },
-                  { label: t`Review tasks`, href: projectHref },
-                  { label: t`Edit ${task.code}` },
-                ]}
-              />
-              <h1 className="m-0 text-page-title leading-[1.25] font-semibold">{task.name}</h1>
-            </header>
-            <nav aria-label={t`Sections`} className="hidden lg:block">
-              <ul className="sticky top-4 m-0 grid list-none gap-0.5 p-0">
-                {pages.map((key) => (
-                  <li key={key}>
-                    <button
-                      type="button"
-                      aria-current={active === key ? "location" : undefined}
-                      className={cn(
-                        "min-h-8 w-full cursor-pointer rounded-sm border-0 bg-transparent px-2.5 text-left text-body-sm text-fg-dim hover:text-fg focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-accent",
-                        active === key && "bg-chrome-3 font-semibold text-fg",
-                      )}
-                      onClick={() => goTo(key)}
-                    >
-                      {sections[key]}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-            <div className="grid min-w-0 gap-10">
-              <EditSection id="details" title={sections.details}>
-                <Zone title={t`Task name`}>
-                  <Input
-                    aria-label={t`Task name`}
-                    value={name}
-                    maxLength={80}
-                    aria-invalid={trimmed === "" ? true : undefined}
-                    onChange={(event) => setName(event.target.value)}
-                  />
-                  <FieldNote count={t`${name.length} of 80`} />
-                </Zone>
-                <Zone title={t`Due date`}>
-                  <Input
-                    type="date"
-                    aria-label={t`Due date`}
-                    value={due}
-                    onChange={(event) => setDue(event.target.value)}
-                  />
-                </Zone>
-                <Zone title={t`Description`}>
-                  <Textarea
-                    aria-label={t`Description`}
-                    value={description}
-                    maxLength={2000}
-                    rows={4}
-                    placeholder={t`What the reviewer should know and look for. Optional.`}
-                    onChange={(event) => setDescription(event.target.value)}
-                  />
-                  <FieldNote
-                    help={t`Reviewers read this on their task card and at the top of the review.`}
-                    count={t`${description.length} of 2000`}
-                  />
-                </Zone>
-              </EditSection>
-              <EditSection id="slides" title={sections.slides}>
-                <Zone
-                  sub={t`${plural(remaining.length + added.length, "slide")} in the task. Added slides go to every reviewer.`}
-                >
-                  <SlideOrderList
-                    ids={listed}
-                    name={slideName}
-                    onReorder={setOrder}
-                    testId="task-edit-slides"
-                    rowTestId="task-edit-slide"
-                    renderRow={(id) => {
-                      const isNew = added.includes(id);
-                      const decisions = isNew ? 0 : decisionsOf(id);
-                      return (
-                        <>
-                          <span className="flex min-w-0 items-center gap-2.5">
-                            <SlideThumb slideId={id} file={slideName(id)} />
-                            <RowText
-                              title={slideName(id)}
-                              sub={isNew ? t`Added, not saved yet` : undefined}
-                            />
-                          </span>
-                          {decisions > 0 ? (
-                            <span className="text-body-sm text-fg-dim">
-                              <Trans>Has decisions, so it stays in the task</Trans>
-                            </span>
-                          ) : (
-                            <span />
-                          )}
-                          <Button
-                            variant="ghost"
-                            size="icon-sm"
-                            aria-label={t`Remove ${slideName(id)}`}
-                            disabled={decisions > 0}
-                            onClick={() =>
-                              isNew
-                                ? setAdded((now) => now.filter((item) => item !== id))
-                                : setRemoved((now) => [...now, id])
-                            }
-                          >
-                            <Icon name="close" />
-                          </Button>
-                        </>
-                      );
-                    }}
-                  />
-                  <div className="flex gap-2">
-                    <Button size="sm" onClick={() => setAdding(true)}>
-                      <Icon name="slides" />
-                      <Trans>Add slides</Trans>
-                    </Button>
-                    {removed.length ? (
-                      <Button size="sm" variant="ghost" onClick={() => setRemoved([])}>
-                        <Trans>Undo removals</Trans>
-                      </Button>
-                    ) : null}
-                  </div>
-                </Zone>
-              </EditSection>
-              <EditSection id="reviewers" title={sections.reviewers}>
-                <Zone
-                  title={t`Who reviews`}
-                  end={
+          <SlideOrderList
+            ids={listed}
+            name={slideName}
+            onReorder={setOrder}
+            testId="task-edit-slides"
+            rowTestId="task-edit-slide"
+            renderRow={(id) => {
+              const isNew = added.includes(id);
+              const decisions = isNew ? 0 : decisionsOf(id);
+              return (
+                <>
+                  <span className="flex min-w-0 items-center gap-2.5">
+                    <SlideThumb slideId={id} file={slideName(id)} />
+                    <RowText
+                      title={slideName(id)}
+                      sub={isNew ? t`Added, not saved yet` : undefined}
+                    />
+                  </span>
+                  {decisions > 0 ? (
                     <span className="text-body-sm text-fg-dim">
-                      <Trans>{reviewers.length} picked</Trans>
+                      <Trans>Has decisions, so it stays in the task</Trans>
                     </span>
-                  }
-                >
-                  <TokenField
-                    label={t`Who reviews`}
-                    items={personItems(draft, data)}
-                    picked={reviewers}
-                    invalid={reviewers.length === 0}
-                    onPickedChange={setReviewers}
-                  />
-                  <FieldNote
-                    error={reviewers.length === 0 ? t`Keep at least one reviewer` : undefined}
-                    help={t`Reviewers who started stay, and nobody can be left without slides.`}
-                  />
-                </Zone>
-              </EditSection>
-              <EditSection id="rules" title={sections.rules}>
-                <RulesTab task={task} rules={rules} resetting={typeChanged} />
-              </EditSection>
-              <EditSection id="type" title={sections.type}>
-                <TypeTab
-                  task={task}
-                  lock={lock}
-                  kind={kind}
-                  setKind={setKind}
-                  preset={preset}
-                  setPreset={setPreset}
-                  style={style}
-                  setStyle={setStyle}
-                />
-              </EditSection>
-            </div>
-          </div>
-        </div>
-        <div className="border-t border-line bg-surf-panel">
-          <div className="mx-auto flex w-full max-w-240 items-center gap-3 px-9 py-3">
-            <span
-              role="status"
-              className={cn(
-                "min-w-0 flex-1 text-body-sm",
-                failure ? "text-destructive" : "text-fg-dim",
-              )}
-            >
-              {failure ?? blockers[0]?.text ?? summary}
-            </span>
-            {changes.length > 0 ? (
-              <Button onClick={onDiscard} disabled={saving}>
-                <Trans>Discard</Trans>
+                  ) : (
+                    <span />
+                  )}
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label={t`Remove ${slideName(id)}`}
+                    disabled={decisions > 0}
+                    onClick={() =>
+                      isNew
+                        ? setAdded((now) => now.filter((item) => item !== id))
+                        : setRemoved((now) => [...now, id])
+                    }
+                  >
+                    <Icon name="close" />
+                  </Button>
+                </>
+              );
+            }}
+          />
+          <div className="flex gap-2">
+            <Button size="sm" onClick={() => setAdding(true)}>
+              <Icon name="slides" />
+              <Trans>Add slides</Trans>
+            </Button>
+            {removed.length ? (
+              <Button size="sm" variant="ghost" onClick={() => setRemoved([])}>
+                <Trans>Undo removals</Trans>
               </Button>
             ) : null}
-            <Button
-              variant="primary"
-              aria-disabled={blockers.length > 0 || changes.length === 0}
-              busy={saving}
-              data-testid="task-edit-save"
-              onClick={() => {
-                if (blockers.length > 0) {
-                  goTo(blockerTarget(blockers[0]?.id));
-                  return;
-                }
-                if (changes.length === 0) return;
-                if (needsConfirm) setConfirming(true);
-                else void save();
-              }}
-            >
-              <Trans>Save changes</Trans>
-            </Button>
           </div>
-        </div>
-      </div>
+        </Zone>
+        <Zone
+          id="task-edit-reviewers"
+          aria-label={t`Reviewers`}
+          className="scroll-mt-4"
+          title={t`Who reviews`}
+          end={
+            <span className="text-body-sm text-fg-dim">
+              <Trans>{reviewers.length} picked</Trans>
+            </span>
+          }
+        >
+          <TokenField
+            label={t`Who reviews`}
+            items={personItems(draft, data)}
+            picked={reviewers}
+            invalid={reviewers.length === 0}
+            onPickedChange={setReviewers}
+          />
+          <FieldNote
+            error={reviewers.length === 0 ? t`Keep at least one reviewer` : undefined}
+            help={t`Reviewers who started stay, and nobody can be left without slides.`}
+          />
+        </Zone>
+        <section aria-label={t`Rules`} className={sectionClass}>
+          <RulesTab task={task} rules={rules} resetting={typeChanged} />
+        </section>
+        <section aria-label={t`Task type`} className={sectionClass}>
+          <TypeTab
+            task={task}
+            lock={lock}
+            kind={kind}
+            setKind={setKind}
+            preset={preset}
+            setPreset={setPreset}
+            style={style}
+            setStyle={setStyle}
+          />
+        </section>
+      </FlowPage>
       <SmallModal
         open={confirming}
         onOpenChange={(next) => {

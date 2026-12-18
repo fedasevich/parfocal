@@ -318,8 +318,8 @@ type FlowPageProps = Omit<React.ComponentProps<"div">, "title"> & {
   crumbs: Crumb[];
   title: React.ReactNode;
   subtitle?: React.ReactNode;
-  steps: FlowStep[];
-  current: number;
+  steps?: FlowStep[];
+  current?: number;
   reached?: number;
   onStepSelect?: (index: number) => void;
   bar: React.ReactNode;
@@ -371,11 +371,11 @@ function FlowPage({
             {status}
           </div>
         ) : null}
-        {status ? null : (
+        {status || !steps?.length ? null : (
           <Stepper
             className="mt-1.5"
             steps={steps}
-            current={current}
+            current={current ?? 0}
             {...(reached === undefined ? {} : { reached })}
             {...(onStepSelect ? { onStepSelect } : {})}
           />

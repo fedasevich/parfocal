@@ -18,10 +18,10 @@ test("Edit task shows small breadcrumbs, the task name as the title below, and t
   await page.goto(`/tasks/${rt15}/edit`);
   const edit = page.getByTestId("task-edit");
   const crumbs = edit.getByRole("navigation", { name: "Breadcrumb" });
-  const title = edit.getByRole("heading", { level: 1 });
+  const title = edit.getByRole("heading", { level: 2 }).first();
   await expect(title).toBeVisible();
   await expect(title).not.toHaveText("Edit task");
-  await expect(crumbs).toContainText("Edit RT-15");
+  await expect(crumbs).toContainText("Review tasks");
   const name = (await title.textContent()) ?? "";
   expect(name.length).toBeGreaterThan(0);
   await expect(crumbs).not.toContainText(name);

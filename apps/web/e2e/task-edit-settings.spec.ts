@@ -23,13 +23,6 @@ const reopen = async (page: Page, taskId: string) => {
 
 const edit = (page: Page) => page.getByTestId("task-edit");
 
-const openTab = async (flow: Locator, name: string) => {
-  await flow
-    .getByRole("navigation", { name: "Sections" })
-    .getByRole("button", { name: new RegExp(name) })
-    .click();
-};
-
 const save = async (page: Page) => {
   const button = page.getByTestId("task-edit-save");
   await button.focus();
@@ -41,7 +34,6 @@ test("Counts as changes from the Rules tab after a confirm that says what it rec
 }) => {
   await page.goto(`/tasks/${rt13}/edit`);
   const flow = edit(page);
-  await openTab(flow, "Rules");
   await expect(flow.getByText("5-point certainty")).toBeVisible();
   await expect(flow.getByText("4 and 5 count as agree with the AI")).toBeVisible();
   await expect(flow.getByText("17 agree · 5 not sure · 6 disagree")).toBeVisible();
@@ -69,7 +61,6 @@ test("Counts as changes from the Rules tab after a confirm that says what it rec
 test("Cancel in the confirm keeps the mapping", async ({ page }) => {
   await page.goto(`/tasks/${rt13}/edit`);
   const flow = edit(page);
-  await openTab(flow, "Rules");
   await flow.getByRole("button", { name: "Lower Disagree ends at" }).click();
   await save(page);
   const confirm = page.getByRole("dialog", { name: "Change Counts as on RT-13?" });
@@ -77,18 +68,15 @@ test("Cancel in the confirm keeps the mapping", async ({ page }) => {
   await confirm.getByRole("button", { name: /Cancel/ }).click();
   await expect(confirm).toBeHidden();
   await reopen(page, rt13);
-  await openTab(edit(page), "Rules");
   await expect(edit(page).getByText("4 and 5 count as agree")).toBeVisible();
 });
 
 test("a signed-off task keeps its rules visible and locked with the reason", async ({ page }) => {
   await page.goto(`/tasks/${rt09}/edit`);
   const flow = edit(page);
-  await openTab(flow, "Rules");
   await expect(flow.getByText("This task is signed off, so the mapping is locked.")).toBeVisible();
   await expect(flow.getByText("This task is signed off, so the overlap is locked.")).toBeVisible();
   await expect(flow.getByRole("textbox", { name: "Outline overlap" })).toBeDisabled();
-  await openTab(flow, "Task type");
   await expect(flow.getByTestId("type-locked")).toContainText("This task is signed off");
   await expect(flow.getByRole("radio", { name: /Annotate/ })).toBeDisabled();
 });
@@ -97,7 +85,6 @@ test("blind first is switched off and on again from the Rules tab of an annotate
   page,
 }) => {
   await page.goto(`/tasks/${at21}/edit`);
-  await openTab(edit(page), "Rules");
   const blindFirst = edit(page).getByRole("switch", { name: "Blind first" });
   await expect(blindFirst).toBeChecked();
   await blindFirst.click();
@@ -106,14 +93,12 @@ test("blind first is switched off and on again from the Rules tab of an annotate
   await expect(page).toHaveURL(/tab=tasks/);
 
   await reopen(page, at21);
-  await openTab(edit(page), "Rules");
   await expect(edit(page).getByRole("switch", { name: "Blind first" })).not.toBeChecked();
   await edit(page).getByRole("switch", { name: "Blind first" }).click();
   await save(page);
   await expect(page).toHaveURL(/tab=tasks/);
 
   await reopen(page, at21);
-  await openTab(edit(page), "Rules");
   await expect(edit(page).getByRole("switch", { name: "Blind first" })).toBeChecked();
 });
 
@@ -126,7 +111,6 @@ test("a stricter outline overlap from the Rules tab adds a redraw against the AI
 
   await reopen(page, rt14);
   const flow = edit(page);
-  await openTab(flow, "Rules");
   const overlap = flow.getByRole("textbox", { name: "Outline overlap" });
   await expect(overlap).toHaveValue("60");
   for (let step = 0; step < 3; step += 1) {
@@ -152,7 +136,6 @@ test("the due date from the Details tab is saved with Save changes", async ({ pa
 test("the type of an untouched task switches to annotate after a warning", async ({ page }) => {
   await page.goto(`/tasks/${rt15}/edit`);
   const flow = edit(page);
-  await openTab(flow, "Task type");
   await expect(flow.getByRole("radio", { name: /Review AI results/ })).toBeChecked();
   await flow.getByRole("radio", { name: /Annotate/ }).click();
   await expect(flow.getByText(/Saving resets the rules tied to the type/)).toBeVisible();
@@ -165,16 +148,13 @@ test("the type of an untouched task switches to annotate after a warning", async
   await expect(page).toHaveURL(/tab=tasks/);
 
   await reopen(page, rt15);
-  await openTab(edit(page), "Task type");
   await expect(edit(page).getByRole("radio", { name: /Annotate/ })).toBeChecked();
-  await openTab(edit(page), "Rules");
   await expect(edit(page).getByRole("switch", { name: "Blind first" })).toBeVisible();
 });
 
 test("a task with decisions keeps its type visible and locked", async ({ page }) => {
   await page.goto(`/tasks/${rt13}/edit`);
   const flow = edit(page);
-  await openTab(flow, "Task type");
   await expect(flow.getByTestId("type-locked")).toContainText("Reviewers already made decisions");
   await expect(flow.getByRole("radio", { name: /Review AI results/ })).toBeDisabled();
 });
