@@ -48,7 +48,7 @@ function IngestFailure({
       data-failure-class={failureClass}
       role="alert"
       className={cn(
-        "flex items-start gap-3 rounded-zone border border-l-4 bg-chrome px-3.5 py-3 text-body-sm text-fg",
+        "flex items-start gap-3 rounded-zone border bg-chrome px-3.5 py-3 text-body-sm text-fg",
         failureClass === "transient"
           ? "border-warn [&>svg]:text-warn"
           : "border-bad [&>svg]:text-bad",

@@ -18,7 +18,7 @@ function IngestSkipped({
       data-slot="ingest-skipped"
       role="status"
       className={cn(
-        "flex items-center gap-3 rounded-zone border border-l-4 border-line-strong bg-chrome px-3.5 py-3 text-body-sm text-fg-dim",
+        "flex items-center gap-3 rounded-zone border border-line-strong bg-chrome px-3.5 py-3 text-body-sm text-fg-dim",
         className,
       )}
       {...props}

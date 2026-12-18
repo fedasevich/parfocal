@@ -633,12 +633,6 @@ export function CardPart({
   );
 }
 
-const rowEdge: Record<Count, string> = {
-  agree: "border-decision-agree",
-  disagree: "border-decision-disagree",
-  unsure: "border-decision-unsure",
-};
-
 function DecisionRow({
   value,
   label,
@@ -655,10 +649,7 @@ function DecisionRow({
     <div
       data-testid="decision-row"
       data-decision={value}
-      className={cn(
-        "flex items-center gap-3 rounded-ctl border-l-3 bg-surf-section py-2 pr-2 pl-3",
-        rowEdge[value],
-      )}
+      className="flex items-center gap-3 rounded-ctl border border-line bg-surf-section py-2 pr-2 pl-3"
     >
       <span
         aria-hidden="true"

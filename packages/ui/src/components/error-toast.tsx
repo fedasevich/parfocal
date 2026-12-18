@@ -32,7 +32,7 @@ function ErrorToast({ notice, onAction, onDismiss, className, ...props }: ErrorT
       data-tone={notice.tone}
       role="alert"
       className={cn(
-        "flex w-[min(420px,calc(100vw-32px))] items-start gap-3 rounded-ctl border border-l-4 bg-chrome px-3.5 py-3 text-body-sm text-fg shadow-pop",
+        "flex w-[min(420px,calc(100vw-32px))] items-start gap-3 rounded-ctl border bg-chrome px-3.5 py-3 text-body-sm text-fg shadow-pop",
         toneClasses[notice.tone],
         className,
       )}
