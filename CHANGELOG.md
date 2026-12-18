@@ -2,6 +2,22 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.125.0 (2026-12-18)
+
+### Features
+
+- PILOT-059: Give the AI runs page the table skeleton and empty states
+- PILOT-088: Frame every list table in one TableCard and unify the filters
+- PILOT-089: Match the home, team, project and admin skeletons to their pages
+
+### Fixes
+
+- PILOT-089: Give the workspace settings skeleton its zone titles and hold lab zones until loaded
+
+### Docs
+
+- PILOT-086: Log the v0.124.0 deploy and the check on the dev app
+
 ## v0.124.0 (2026-12-16)
 
 ### Features
