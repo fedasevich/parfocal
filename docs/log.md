@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-20
 
+- PILOT-091 production touch 2026-12-20: released and deployed v0.126.2, Modal now runs one events schedule every 6 hours that spawns ingest, ingest has no schedule, events linger 5 minutes with a 4 minute spawn gap. Cost: lowers Modal and Neon use.
 - Owner 2026-12-20: approved cutting the Neon wake-ups: one Modal schedule every 6 hours for events and ingest instead of two hourly ones, and the events linger cut from 35 to 5 minutes. PILOT-091.
 - Owner 2026-12-20: asked what wakes the Neon database (153 awake hours in December, far more than real use) and which automated jobs run on Modal. Investigating under PILOT-091.
 - PILOT-091 production touch 2026-12-20: Neon endpoint ep-spring-truth-b9rev4ox (project still-field-25034761, main branch) autoscaling set from fixed 0.25 to 0.25-1 CU on owner's choice, suspend stays at the free plan default of 5 idle minutes. Cost $0 on the free plan, uses up the 100 CU-hours faster only while busy. Dec 1-20 used about 39 CU-hours.
