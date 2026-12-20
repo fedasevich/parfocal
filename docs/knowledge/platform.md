@@ -141,7 +141,7 @@ The function `events` in `workers/deploy/src/parfocal_deploy/modal_app.py` runs 
 
 Modal uses the web container's 0.125 core and 0.5 GiB, which is $0.00000275 per second. The hourly runs are 730 a month of about 10 seconds, so $0.02. A spawned run that delivers at once lasts about 30 seconds, and 24 of them a day are 21,600 seconds a month, so $0.06. A run that waits for retries lasts about 31 minutes, so if every wake does that it costs about $4.20, which is the ceiling. Modal Starter counts the schedule as one of the five allowed crons.
 
-Neon suspends after 5 idle minutes, so a short wake keeps the 0.25 CU compute awake for about 6 minutes. 24 short wakes a day and 24 hourly runs use about 34 CU-hours a month of the 100 on the free plan. If every wake waits for retries, each keeps it awake about 36 minutes and the total passes the plan. TODO: measure Neon CU-hours after the first deployed week.
+Since 2026-12-20 the production compute autoscales from 0.25 to 1 CU while busy and still suspends after 5 idle minutes. From 1 to 20 December it was awake about 153 hours and used about 39 CU-hours. Neon suspends after 5 idle minutes, so a short wake keeps the 0.25 CU compute awake for about 6 minutes. 24 short wakes a day and 24 hourly runs use about 34 CU-hours a month of the 100 on the free plan. If every wake waits for retries, each keeps it awake about 36 minutes and the total passes the plan. TODO: measure Neon CU-hours after the first deployed week.
 
 ## A queued job starts the ingest worker, about $0.35 a month in Modal
 
