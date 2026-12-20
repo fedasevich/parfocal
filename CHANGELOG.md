@@ -2,6 +2,16 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.126.2 (2026-12-20)
+
+### Fixes
+
+- PILOT-091: Wake Neon once every 6 hours instead of twice an hour, and linger 5 minutes
+
+### Docs
+
+- PILOT-091: Record the Neon autoscale choice and the production change
+
 ## v0.126.1 (2026-12-18)
 
 ### Fixes
