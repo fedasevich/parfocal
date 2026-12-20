@@ -32,7 +32,6 @@ from parfocal_deploy.modal_app import (
     INGEST_FUNCTION,
     INGEST_IDLE_EXIT_SECONDS,
     INGEST_OPTIONS,
-    INGEST_PERIOD_MINUTES,
     INGEST_SPAWN_GAP_SECONDS,
     LEVELS_BACKFILL_FUNCTION,
     MAX_DEPLOYED_CRONS,
@@ -235,17 +234,18 @@ def test_secrets_are_attached_per_function_and_not_to_the_app(
     assert all("secrets" not in options for options in built)
 
 
-def test_the_app_deploys_hourly_schedules_for_the_event_sweep_and_the_job_drain() -> None:
+def test_the_app_deploys_one_six_hourly_schedule_that_also_drains_the_jobs() -> None:
     scheduled = [
         options
         for options in (WEB_OPTIONS, INGEST_OPTIONS, EVENTS_OPTIONS)
         if "schedule" in options
     ]
-    assert scheduled == [INGEST_OPTIONS, EVENTS_OPTIONS]
+    assert scheduled == [EVENTS_OPTIONS]
     assert len(scheduled) <= MAX_DEPLOYED_CRONS == 5
-    assert EVENTS_PERIOD_MINUTES == INGEST_PERIOD_MINUTES == 60
+    assert EVENTS_PERIOD_MINUTES == 360
     assert isinstance(EVENTS_OPTIONS["schedule"], modal.Period)
-    assert isinstance(INGEST_OPTIONS["schedule"], modal.Period)
+    assert "schedule" not in INGEST_OPTIONS
+    assert EVENTS_SPAWN_GAP_SECONDS < EVENTS_LINGER_MINUTES * 60
     assert EVENTS_OPTIONS["max_containers"] == 1
     assert INGEST_OPTIONS["min_containers"] == 0
 
@@ -463,12 +463,20 @@ def test_the_hourly_event_run_also_sweeps_the_remote_tile_caches(
     monkeypatch.setattr(
         parfocal_api.event_delivery, "main", lambda argv: calls.append(f"events {argv[-1]}")
     )
+    monkeypatch.setattr(modal_app, "drain_ingest", lambda: calls.append("ingest"))
     monkeypatch.setattr(modal_app, "sweep_remote_caches", lambda: calls.append("caches"))
     monkeypatch.setattr(modal_app, "back_up_study", lambda: calls.append("study"))
     monkeypatch.setattr(modal_app, "run_scheduled_sweeps", lambda: calls.append("sweeps"))
     modal_app.run_events()
     modal_app.run_events(EVENTS_LINGER_MINUTES)
-    assert calls == ["events 0", "caches", "study", "sweeps", f"events {EVENTS_LINGER_MINUTES}"]
+    assert calls == [
+        "events 0",
+        "ingest",
+        "caches",
+        "study",
+        "sweeps",
+        f"events {EVENTS_LINGER_MINUTES}",
+    ]
 
 
 def test_the_study_backup_runs_once_with_its_own_settings(

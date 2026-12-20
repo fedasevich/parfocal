@@ -4,6 +4,8 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-20
 
+- Owner 2026-12-20: approved cutting the Neon wake-ups: one Modal schedule every 6 hours for events and ingest instead of two hourly ones, and the events linger cut from 35 to 5 minutes. PILOT-091.
+- Owner 2026-12-20: asked what wakes the Neon database (153 awake hours in December, far more than real use) and which automated jobs run on Modal. Investigating under PILOT-091.
 - PILOT-091 production touch 2026-12-20: Neon endpoint ep-spring-truth-b9rev4ox (project still-field-25034761, main branch) autoscaling set from fixed 0.25 to 0.25-1 CU on owner's choice, suspend stays at the free plan default of 5 idle minutes. Cost $0 on the free plan, uses up the 100 CU-hours faster only while busy. Dec 1-20 used about 39 CU-hours.
 - Owner 2026-12-20: chose option C for Neon (autoscale from 0.25 when busy) and asked that it still suspend fully when idle and scale higher for a while under load. PILOT-091.
 - Owner 2026-12-20: asked about Neon compute options for the PILOT-091 database size question, including a fixed 0.5 CU, and how each affects the app and performance.

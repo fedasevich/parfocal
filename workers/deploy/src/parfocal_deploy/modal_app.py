@@ -83,7 +83,6 @@ WEB_OPTIONS: dict[str, Any] = {
     "timeout": 300,
     "enable_memory_snapshot": True,
 }
-INGEST_PERIOD_MINUTES = 60
 INGEST_SPAWN_GAP_SECONDS = 15.0
 INGEST_DRAINED_KINDS = frozenset(
     {
@@ -101,15 +100,14 @@ INGEST_OPTIONS: dict[str, Any] = {
     "name": INGEST_FUNCTION,
     "region": WORKER_REGION,
     "memory": (INGEST_MEMORY_MIB, INGEST_MEMORY_LIMIT_MIB),
-    "schedule": modal.Period(minutes=INGEST_PERIOD_MINUTES),
     "min_containers": 0,
     "max_containers": 2,
     "scaledown_window": 60,
     "timeout": 3600,
 }
-EVENTS_PERIOD_MINUTES = 60
-EVENTS_LINGER_MINUTES = 35
-EVENTS_SPAWN_GAP_SECONDS = 600.0
+EVENTS_PERIOD_MINUTES = 360
+EVENTS_LINGER_MINUTES = 5
+EVENTS_SPAWN_GAP_SECONDS = 240.0
 EVENTS_OPTIONS: dict[str, Any] = {
     "name": EVENTS_FUNCTION,
     "region": WORKER_REGION,
@@ -305,6 +303,10 @@ def run_level_directories_backfill() -> dict[str, int]:
     return main()
 
 
+def drain_ingest() -> None:
+    modal.Function.from_name(APP_NAME, INGEST_FUNCTION).spawn()
+
+
 def sweep_remote_caches() -> None:
     import asyncio
 
@@ -336,6 +338,7 @@ def run_events(linger_minutes: int = 0) -> None:
 
     main(["--linger-minutes", str(linger_minutes)])
     if linger_minutes == 0:
+        drain_ingest()
         sweep_remote_caches()
         back_up_study()
         run_scheduled_sweeps()
