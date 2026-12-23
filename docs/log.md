@@ -2,6 +2,10 @@
 
 Newest entries on top. One line per piece of work, naming the backlog ID where there is one and linking the result. This file is append-only.
 
+## 2026-12-23
+
+- FOUND-002 (consolidate the docs memory) Owner 2026-12-23: compare the agent prompts with the Claude prompting guides and past sessions, and fix only what the owner confirms. Confirmed and applied: finished work deploys to the dev app without asking and migrations that drop data there need no question (AGENTS.md now matches ADR 0390, the deployed app is dev), agents open one final image of every changed screen and check it against a new list of rejected UI patterns in frontend-ui.md, and stale or conflicting rules in agent-workflow.md and task-runner.md are corrected. The owner's own agy agent file outside the repo is Gemini only now.
+
 ## 2026-12-20
 
 - PILOT-091 production touch 2026-12-20: released and deployed v0.126.2, Modal now runs one events schedule every 6 hours that spawns ingest, ingest has no schedule, events linger 5 minutes with a 4 minute spawn gap. Cost: lowers Modal and Neon use.

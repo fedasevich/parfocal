@@ -41,7 +41,7 @@ Name a group of tasks by its epic or purpose ("the PROTO screen tasks") instead 
 
 - One task per fresh subagent, using `.claude/agents/task-runner.md`. Pass a different model when the table below says so. Never fork the main session for task work, because a fork carries its whole context.
 - One task agent alive at a time since the owner moved to the Pro plan (2026-11-30). Short read-only Haiku reviews may run two at once.
-- Keep turns few by batching, and let the agent finish its task, across a 5-hour reset if needed. The owner prefers one agent finishing over leftovers split into new tasks (2026-11-24). An agent hands back unfinished, with a claim `note:` naming the next step, only when something outside its reach blocks it.
+- Keep turns few by batching, and let the agent finish its task, across a 5-hour reset if needed. The owner prefers one agent finishing over leftovers split into new tasks (2026-11-24). An agent hands back unfinished, naming the next step in the hand-back, only when something outside its reach blocks it.
 - An agent sends independent reads and searches as several tool calls in one message. In the sessions of 2026-11-19 to 2026-11-23, 85% of subagent turns made a single call, and every turn re-reads the whole context.
 - Keep absolute paths out of a brief. An agent that copies one into `cd path && ...` is refused by the worktree guard, which happened 126 times in those sessions.
 - The main session only picks tasks, spawns, relays questions and merges. End it after one epic or about three tasks and start fresh.
@@ -96,12 +96,13 @@ The owner's Claude plan is Pro since 2026-11-30, with a 5-hour and a weekly limi
 
 ## Picking the next task
 
-Advice the owner accepted on 2026-11-02. Since 2026-11-13 the production slice comes before everything else, with production as the only cloud environment until the first real user ([ADR 0293](../adr/0293-production-only-until-the-first-real-user.md), production only until the first real user): OPS-002 (deploy definitions), SKEL-001 (production environment exists), OPS-005 (continuous deployment) and SKEL-009 (CI deploys main to production). On 2026-11-14 the owner paused deploys until the app is more ready for production (decision 96, option B), so the production slice waits and the order below applies, with tasks that close an epic or a milestone first. Take the first ready task that passes, in this order:
+Take the first ready task that passes, in this order:
 
-1. The annotation path (milestone MA), in the order [ADR 0237](../adr/0237-annotate-tasks-on-one-shared-layer.md) (annotate tasks on one shared layer) lists, with TASK-015 (check options) after TASK-013, PROTO-020 (annotate task screens over fake data) before SHELL-004 and ANN-032 (check state) and GUIDE-019 (guided check) after ANN-031 as [ADR 0238](../adr/0238-check-options-and-presets-on-annotate-tasks.md) adds, since 2026-11-04.
-2. The thesis slice: the SKEL walking skeleton tasks, EVAL-002 (evaluation report page), EVAL-003 (exports) and PILOT-004 (pilot data onboarding).
-3. An open task that a path or slice task depends on.
-4. Else the highest "unblocks" count from `board.py ready --agent-only`, the smaller `Size` winning a tie.
+1. A task that closes an epic or a milestone.
+2. An open task that such a task depends on.
+3. Else the highest "unblocks" count from `board.py ready --agent-only`, the smaller `Size` winning a tie.
+
+The annotation path and the evaluation tasks that used to come first are done. OPS-005 (continuous deployment), SKEL-009 (CI deploys main to production) and PILOT-004 (pilot data onboarding) are on hold until the owner resumes them. Releases are still tagged and deployed by hand, which needs no question.
 
 `Idea:` tasks and tasks marked `(moved)` or `(dropped)` stay in the backlog but are filtered out: `board.py counts`, `brief` and `ready` leave them out of every total, `ready --ideas` lists them, and the board shows them only with "Show ideas" ticked. The owner picks an idea before an agent builds it. At most one task that adds a migration runs at a time.
 
@@ -139,12 +140,12 @@ The agent prompt always says:
 
 - Read the task with `board.py show ID` and only the docs it lists. Grep for what already exists and build on it.
 - Run `pnpm install` first, and `uv sync` when Python is touched.
-- Build the tests that the "Done when" line names, and compare screens by number.
+- Build the tests that the "Done when" line names, compare screens by number, and open one final image of every screen you changed.
 - Name new ADRs `docs/adr/XXXX-short-title.md`, with a `# XXXX. Title` line and the `- Date:`, `- Status:`, `- Deciders:` and `- Backlog:` lines.
 - Do not edit `docs/BACKLOG.md`, `docs/log.md`, `docs/decisions.md`, `docs/board/` or READMEs (except the results index). Do not claim, note, tick or push.
 - Never use the word "verdict", and write no code comments.
 - Use a distinct `PARFOCAL_E2E_PORT` from 5190 to 5199 and stop the dev server before finishing.
-- Run `bash scripts/verify-changed.sh 2>&1 | tail -40` until it passes, and also run the browser specs the task touched. The lead's merge and CI run the full `pnpm -s verify`.
+- Run `bash scripts/verify-changed.sh 2>&1 | tail -40` at most three times, fixing the cause between runs, and also run the browser specs the task touched. Hand back a run that still fails with its output. The lead's merge and CI run the full `pnpm -s verify`.
 - Commit as `feat(ID): ...` and hand back in at most 10 lines with a log line.
 
 What the lead does with a hand-back:
@@ -190,20 +191,21 @@ Review is for what only the owner can give. A task "waiting for a green CI run o
 - In a worktree agent, use one plain command per Bash call and never start it with `cd`, because the shell already starts in the worktree. Put anything with a heredoc, loop, `$(...)`, `;` chain or `sed -i` in a scratchpad script and run it as `bash path`, and change files with Write or Edit, because the harness refuses compound commands there.
 - To wait for background work, use a Bash `until` loop or load Monitor with ToolSearch first. Never `sleep`. The tool name is `Bash`, capitalised.
 - Commit headers are at most 100 characters, or commitlint fails the commit. `lefthook.yml` prints only failures, so a clean commit is quiet.
-- `.claude/settings.json` sets `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` to 25, so a session compacts at about 250k of its 1M window. A long lead run keeps its state in the run plan and heartbeat, so compaction loses nothing.
+- The owner's user settings set `autoCompactWindow` to 500000, so a session compacts as it nears 500k tokens. A long lead run keeps its state in the run plan and heartbeat, so compaction loses nothing.
 - The app is English only for now, by owner order on 2026-12-08. Run `pnpm -s i18n:extract` so the catalogs stay in step, but never write Czech or other translations and never list untranslated strings as open work.
 - Pipe long output through `tail`, `head -50` or `grep`. Never print whole generated files, lockfiles or full diffs. Use `git diff --stat` first.
 - Before ticking a task that changes `workers/ml` or a model graph, the lead runs `pnpm --filter @parfocal/ml test:accuracy` on the owner's Mac, one such run at a time because of the Mac's memory. It runs every `workers/ml` test, the `weights` ones included, with `PARFOCAL_REQUIRE_WEIGHTS=1`, so a missing weight, ONNX graph, dataset or POC cache fails instead of skipping. CI has none of these files, so this run is the only check of the accuracy numbers. Source: TEST-028 (model accuracy tests that cannot be skipped unseen).
 
 ## Screenshots
 
-An image costs a lot and stays in context for every later turn. Take few screenshots and open fewer.
+An image costs a lot and stays in context for every later turn, so take few screenshots. Still look at the finished screen once. In December 2026, 37 of 43 agents that edited screens opened no image, and the owner then found cut-off footers, crammed dropdowns and skeletons that did not match the page.
 
 - Read the code and the Storybook stories to know what a screen should show. Don't screenshot to find out.
 - Compare by number: `pnpm --filter @parfocal/web shot APP_URL out.png --against URL_OR_PNG` shoots the app at 720 by 450 and compares it with another page or an earlier image, such as the same screen on `main` or a shot taken before the change. It prints the share of pixels that differ and writes a diff image. `--theme dark` shoots the dark theme. Without `--against` it only writes the screenshot.
-- Look at a screen only when its number is far above what the change explains or jumps after a change.
+- While working, look at a screen only when its number is far above what the change explains or jumps after a change.
+- Before handing back, open one final image of every screen you changed and check it against [the UI patterns the owner has rejected](frontend-ui.md#ui-patterns-the-owner-has-rejected).
 - A hook in `.claude/settings.json` lets each agent open at most 5 images. After that it refuses, and the owner can raise `PARFOCAL_IMAGE_LIMIT` for a session.
-- Leave pixel nits to the owner's review.
+- Leave differences of a pixel or two to the owner's review, but fix anything cut off, overlapping, crammed or unlike the same element on other screens.
 
 ## Starting and finishing a task
 

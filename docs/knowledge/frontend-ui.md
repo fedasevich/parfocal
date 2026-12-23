@@ -256,6 +256,21 @@ The feedback screenshot of PILOT-007 (in-app feedback with a blurred screenshot)
 
 A native `draggable` table row makes Chrome snapshot the row's box with the header and sidebar painted over it, so the drag picture shows half the page. Use `@atlaskit/pragmatic-drag-and-drop` as ADR 0149 (command palette, drag and drop and hotkey registry) says, and draw a small preview with `setCustomNativeDragPreview`, as `apps/web/src/screens/project/slide-drag.ts` does. Playwright's `dragTo` still works with it. Source: PROTO-248.
 
+## UI patterns the owner has rejected
+
+Check a new or changed screen against this list before you hand it back, and add to it when the owner rejects something new.
+
+- No coloured stripe on the side of a card, row or panel.
+- No table, toolbar or filter styled for one page. Use `TableCard` and the shared filter controls.
+- No skeleton whose size or shape differs from the content that replaces it, and no page that loads with an empty table or nothing.
+- No footer that sits in the middle of the page, and no text, list or button that is cut off or overlaps.
+- No crammed dropdown rows, and no arrow pressed against the border of a select.
+- No long row of action buttons on a table row. Keep the main one and put the rest in a three-dot menu.
+- No button that waits silently for the server. Show the result at once and save in the background, or show a spinner.
+- No layout invented for one screen when a similar screen already has one, such as a vertical step rail in Edit task.
+
+Source: the owner's reviews from 2026-12-02 to 2026-12-18.
+
 ## Every list table sits in a TableCard
 
 `TableCard` in `packages/ui/src/components/table-card.tsx` is the one frame for list tables, as Gemini 4 Carbon advised and the AI runs page already looked. One bordered `bg-surf-panel` card holds an optional title row (`title`, `sub`, `end`), the toolbar (`toolbar`, inside the card above a keyline), the edge to edge table with 14 px outer cell padding, and one footer (`footer`) with counts on the left and totals or Show more on the right. Loading is `SkeletonTableRows` and empty is `TableEmpty`, both inside `TableBody` so the header stays. `fill` makes the card take the rest of the page and scroll its rows under a sticky header, so tests that measure the scroller read `[data-slot="table-container"]` inside it. Stacked admin tables use the titled card, and `Zone` stays for forms, settings and stats. The card clips with `overflow-clip`, not `overflow-hidden`, so a virtualised table still finds the page as its scroll parent. Source: PILOT-088.
