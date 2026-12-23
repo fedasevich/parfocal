@@ -243,13 +243,12 @@ test("a real tab switch with a real context loss and restore completes the view 
     await pause(hiddenBeforeLossMs);
     const lost = await tab.evaluate<boolean>(`(() => {
       const { gl, extension } = ${canvasExpression};
+      window.hiddenTabExtension = extension;
       extension.loseContext();
       return gl.isContextLost();
     })()`);
     await pause(lostMs);
-    await tab.evaluate(
-      `(() => { ${canvasExpression}.extension.restoreContext(); return true; })()`,
-    );
+    await tab.evaluate("(() => { window.hiddenTabExtension.restoreContext(); return true; })()");
     await pause(hiddenAfterRestoreMs);
     const beforeReturn = await tab.evaluate<LifecycleState>("window.lifecycleHarness.state()");
     expect(await tab.evaluate<string>("document.visibilityState")).toBe("hidden");
