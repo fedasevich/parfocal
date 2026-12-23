@@ -370,32 +370,41 @@ export function useSavedAnnotations(
     void savedRecords(slideId, sharedTaskId, reviewTaskId).then(
       (records) => {
         if (cancelled || records === null) return;
-        let next = createDocument();
-        for (const annotation of records) {
-          const input = shapeOf(annotation);
-          if (input === null) continue;
-          const added = addShape(next, input);
-          next = added.document;
-          remotes.current.set(added.shape.id, {
-            id: annotation.id,
-            version: annotation.version,
-            code: annotation.code ?? null,
-          });
-        }
+        const mergeRecords = () => {
+          const drawnWhileLoading = new Set([...remotes.current.values()].map(({ id }) => id));
+          let next = current.current;
+          for (const annotation of records) {
+            if (drawnWhileLoading.has(annotation.id) || deletedHere.current.has(annotation.id))
+              continue;
+            const input = shapeOf(annotation);
+            if (input === null) continue;
+            const added = addShape(next, input);
+            next = added.document;
+            remotes.current.set(added.shape.id, {
+              id: annotation.id,
+              version: annotation.version,
+              code: annotation.code ?? null,
+            });
+          }
+          return next;
+        };
         const finish = (grouped: AnnotationDocument, remembered: string | null) => {
-          if (cancelled) return;
           savedGroups.current = remembered;
           setDocument(grouped);
           setLoaded(true);
         };
         void readLayerGroups(slideId, sharedTaskId).then(
           (response) => {
+            if (cancelled) return;
+            const next = mergeRecords();
             if (response.status !== 200) return finish(next, null);
             groupsVersion.current = versionOfGroups(response.data);
             const grouped = withSavedGroups(next, response.data, remotes.current);
             finish(grouped, JSON.stringify(layerGroupsOf(grouped, remotes.current)));
           },
-          () => finish(next, null),
+          () => {
+            if (!cancelled) finish(mergeRecords(), null);
+          },
         );
       },
       () => undefined,
