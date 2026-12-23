@@ -5444,7 +5444,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Owner 2026-12-18: many 500 errors when signing off something, and it redirected to Zitadel's pages for no reason. Keep all auth inside the app: sign-in, sign-out, the fresh sign-in a signature needs and session refresh should not bounce people to the hosted login. Find the 500s in the deployed API and edge logs and fix them.
   Done when the 500s are fixed with a regression test, sign-out and the sign-in step before a signature no longer leave the app, an ADR records the choice, and the existing auth specs pass.
   Depends on IAM-027, PROTO-134. Size: M.
-- [ ] PILOT-092 · An outline drawn before the saved annotations load stays on the slide
+- [x] PILOT-092 · An outline drawn before the saved annotations load stays on the slide
   Found 2026-12-23 in the study join dry run on v0.126.2: a shape drawn while the slide's saved annotations are still loading is saved, but it leaves the screen when the load ends and only a reload brings it back, so the last study task (annotate-area) never ends. The load replaced the document instead of adding to it.
   Done when a browser spec on the fake API holds the load, draws, releases it and still finds the shape and its undo, and the deployed study dry run ends the annotate-area task.
   Depends on EXP-020. Size: S.
@@ -8304,7 +8304,7 @@ The approved prototype moves from the two HTML artifacts into `apps/web` and `pa
   Done when a test writes a backup of a fake session and reads it back, a test of the delete step on a past date leaves only the anonymous tables, and the first real backup to R2 is listed in the log with its size and cost.
   Depends on EXP-015. Size: S.
 
-- [ ] EXP-023 · A remote study participant holds a study only role
+- [x] EXP-023 · A remote study participant holds a study only role
   EXP-020 (a prepared participant joins a remote moderated session by one link) seats each remote participant as a researcher in the study workspace, so the participant could create a project there, and its ADR leaves a narrower role as a TODO. Add a study participant role that reaches only that participant's own prepared project and the study page, with no project creation, no other project and no console, and seat join link participants with it.
   Done when an API test seats a participant by a join link and is refused creating a project, listing other projects and the console, a browser spec on the fake API finds no New project or Admin for that seat, and the deployed join dry run still reaches the thank-you page.
   Depends on EXP-020. Size: S.

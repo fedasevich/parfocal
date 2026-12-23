@@ -55,9 +55,9 @@ test("one join link goes from the console to the thank you page in a fresh brows
 
   await test.step("the console follows", async () => {
     await page.goto("/study/console");
-    await expect(
-      page.locator(`[data-testid="study-remote-progress"][data-code="${code}"]`),
-    ).toHaveAttribute("data-kind", "finished", { timeout: 60_000 });
+    await expect(page.getByRole("row", { name: new RegExp(`^${code} Done`) })).toBeVisible({
+      timeout: 60_000,
+    });
   });
   await test.step("the link is spent", async () => {
     const again = await remote.newPage();
@@ -68,10 +68,10 @@ test("one join link goes from the console to the thank you page in a fresh brows
   });
   await remote.close();
   await test.step("dry run", async () => {
-    const session = page.getByTestId(`study-result-${code}`);
+    const session = page.locator(`[data-testid="study-participant-row"][data-code="${code}"]`);
     await expect(session).toBeVisible({ timeout: 60_000 });
     await session.getByRole("checkbox", { name: "Dry run" }).click();
-    await expect(session).toHaveAttribute("data-dry-run", "true");
+    await expect(session.getByRole("checkbox", { name: "Dry run" })).toBeChecked();
   });
   await test.step("remove", async () => {
     await page.getByRole("textbox", { name: "Code to prepare" }).fill(code);
