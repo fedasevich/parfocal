@@ -1,6 +1,6 @@
 # Decisions waiting for the owner
 
-Last updated: 2026-12-15
+Last updated: 2026-12-23
 
 This file holds only what is open. Everything you have answered is in [decisions-answered.md](decisions-answered.md), newest first.
 
@@ -27,19 +27,17 @@ To answer a question, write your letter after "Your choice:", or leave it empty 
 
 ## The review column, what each task waits for
 
-Last checked 2026-11-28, against `python3 scripts/board.py brief`.
+Last checked 2026-12-23, against `python3 scripts/board.py brief` and a walk of the deployed app ([walk of v0.126.2](results/2026-12-23-walk-v0.126.2.md)).
 
 Waits for you:
 
 - EXP-022 (study recordings backed up to R2). The R2 key in your steps above, then an agent runs the first backup.
-- VIEW-021 (wheel, trackpad and pinch) and DEV-013 (two-finger click and Safari pinch). Record input traces on your trackpad at `/spikes/input-traces` in the local dev app, about two minutes.
-- VIEW-052 (hidden tab check in headed Chrome). Keep the Mac unlocked and awake for about five minutes while an agent runs the check.
+- VIEW-021 (wheel, trackpad and pinch) and DEV-013 (two-finger click and Safari pinch). Record input traces on your trackpad at `/spikes/input-traces` in the local dev app, in Chrome and in Safari, about two minutes each. Both tasks also name a mouse and a Windows touchpad. If you have no Windows laptop at hand, say so and that part is dropped.
+- IAM-027 (real sign-up and sign-in). Create one account at `app.parfocal.eu/sign-up` with an address you can read, because agents may not create accounts there. About two minutes.
+- PILOT-010 (your changes to the study). Go over `/study` once more with a newly prepared participant.
 
 Waits for an agent, nothing from you:
 
-- TEST-056 (a walkthrough artifact of the whole deployed app), which walks each release.
-- PROTO-168 (a queued whole slide run starts within its promised time). It waits for a deployed check of OPS-042 (GPU pools take any GPU big enough in any region), which is built.
-- PROTO-171 (the downloaded report PDF matches the on-screen report), PROTO-184 (drawn objects in a layers tree), PROTO-197 (object opacity follows the person), PROTO-198 (comments on cells and AI objects in the plain viewer) and PROTO-199 (the top bar's progress ring on narrow windows). Each waits for a deployed check.
-- IAM-027 (real sign-up and sign-in), INGEST-033 (uploaded MIRAX and DICOM zips), OPS-036 (view maps and tumor maps open a seeded slide), ONB-012 (the sample is a short review) and ONB-013 (setup's Done step after a skipped workspace), and EXP-023 (a study only role for a remote participant). Each waits for a deployed check.
+- PILOT-091 (signing out and signing off stay inside the app). Its end-to-end sign-in spec was brought in line with ADR 0452 (sign-out stays in the app) and waits for a green run on CI.
 
 On hold by your answers: OPS-005 (continuous deployment) and SKEL-009 (CI deploys main) by decision 150, OPS-006 (observability) and OPS-007 (alerting) by decision 149, OPS-008 (backups) and SEC-014 (backup restore tests) by decision 152, OPS-014 (production for the first real user) and PILOT-004 (pilot data onboarding) until you have a real pilot sample.

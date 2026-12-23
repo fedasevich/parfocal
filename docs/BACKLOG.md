@@ -1393,7 +1393,7 @@ Conversion policy: the original is never altered. A conversion to OME-Zarr is pr
   Depends on INGEST-010.
   Size: M.
 
-- [ ] INGEST-033 · Uploaded MIRAX and DICOM zips open in the viewer
+- [x] INGEST-033 · Uploaded MIRAX and DICOM zips open in the viewer
   Found while writing thesis section 3.7 (implementation). ADR 0408 (MIRAX and DICOM slides are served as a lossless pyramid TIFF made at ingest) converts only the seeded gallery zips, and its consequences say an uploaded zip is still published as the archive and does not open, while FR1 (slides open from the uploaded file) counts DICOM. The ingest workflow runs the same converter on an uploaded MIRAX or DICOM zip, publishes `original.tiff` with its derived files as the slide's original, keeps the format `mirax` or `dicom` with the variant `pyramid-tiff`, and refuses a zip the converter cannot read with a clear reason.
   Done when an ingest test uploads both gallery zips through the upload workflow and gets a slide whose original is a pyramid TIFF, a browser test opens and draws an uploaded MIRAX zip, and the deployed app opens a freshly uploaded DICOM zip.
   Depends on VIEW-081.
@@ -1793,7 +1793,7 @@ The viewer lives in `packages/viewer-engine`, a framework-free package that owns
   Done when a test shows the longest main-thread task while a 1M polygon batch is prepared stays under 50 ms and the pixels match the main-thread batch.
   Depends on VIEW-026. Refs [ADR 0108](adr/0108-overlay-layers-as-typed-data-over-deck-gl.md), [result](results/2026-10-25-overlay-polygon-indices.md).
   Size: M.
-- [ ] VIEW-052 · Hidden tab check in headed Chrome
+- [x] VIEW-052 · Hidden tab check in headed Chrome
   Run the hidden-tab loading test by hand in headed Chrome on the owner's Mac, with a real tab switch, and record how long the view takes to complete after the tab returns.
   Done when a result file records the run, including a real context loss and restore while the tab is hidden and a run on a hardware GPU, with the Chrome version, the slide, the RTT and the times, next to the emulated numbers.
   Depends on VIEW-033. Refs [ADR 0109](adr/0109-idle-means-zero-frames-and-hidden-tabs-keep-loading.md), [result](results/2026-10-25-idle-and-hidden-tab.md).
@@ -4687,7 +4687,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   OPS-025 (the viewer typing tool on a GPU typer runner) built the `outline-types` runner, but no HoVer-NeXt `typer.onnx` export exists in model storage, so the route answers 503 `typer-offline` in production. Export the typer head to ONNX on the Mac, check it against the PyTorch output on a small fixture, and publish it with its checksum where the embedder pool loads models, through the same path as the other published artifacts.
   Done when a parity test passes within the tolerance the other exports use, the artifact and checksum are published, and the deployed route types one outline on a seeded slide.
   Depends on OPS-025. Size: M.
-- [ ] OPS-036 · View maps and tumor maps open a seeded slide from the folder beside its original
+- [x] OPS-036 · View maps and tumor maps open a seeded slide from the folder beside its original
   Seeded showcase slides keep their original and `levels.json` in a shared sample folder (`samples/camelyon16/<label>/`), but the view map runner and the tumor map job open slides only from `t/{tenant}/s/{slide}/`, so both fail on them with `tumor-map-slide-missing`. Carry the folder beside the slide's `original_key` in the view map call and in the tumor map job input, the way OPS-026 (export and publish the HoVer-NeXt typer) did for the typer, and open the slide from it.
   Done when ML tests map a view tile and run a tumor map on a slide stored in a sample folder, API tests show the folder sent in the view map call and the tumor map job input, and a view map and a tumor map run on a seeded slide on app.parfocal.eu after a deploy.
   Depends on OPS-026. Size: S.
@@ -5044,7 +5044,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   On 2026-11-19 the owner asked for a seeded showcase of all case features. Seed a case in a clinical style project with slides from the gallery, AI results, a drafted and a signed clinical report, a co-sign request, a case comment thread, an upload into the case and a shared report link, made through the app's own route functions, and reachable by the owner and agent accounts.
   Done when a seed test finds each part, the case page, report, co-sign and shared report open on the fake API and after the next reset on the deployed app, and TEST-053 (the seed gives audits a task, a case, a finished job and a broken slide) takes its case from this one.
   Depends on PROTO-089, TEST-054. Size: M.
-- [ ] TEST-056 · A walkthrough artifact of the whole deployed app
+- [x] TEST-056 · A walkthrough artifact of the whole deployed app
   On 2026-11-20 the owner asked for a full walkthrough of everything as an artifact, to see whether the app works as expected. Agents walk app.parfocal.eu after a release and reseed, signed in as each seeded role (researcher, reviewer, adjudicator, viewer, admin), through every route and flow: sign in and home, upload and import of external results, a model run, the viewer with each tab and tool, drawing, grouping, typing and cells, review, disagreements and adjudication, export, folders and reports, jobs, notifications, settings, and each thesis assignment case. Each step records the URL, the account, what should happen, what did happen, a screenshot and works or broken. The result is published as one private artifact page for the owner, with a summary of broken steps at the top, and every broken step becomes a backlog task. It feeds PILOT-008 (owner walkthrough of the whole app).
   Done when the artifact covers every route in the web router and every thesis case with a screenshot and a works or broken mark, the walkthrough script is kept in the repo so it can run again after each release, and the broken steps are backlog tasks.
   Depends on TEST-053, TEST-054, PROTO-079. Size: M.
@@ -5076,6 +5076,10 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
 
 - [x] TEST-063 · Main CI passes again after the 2026-12-09 pilot runs
   The ci run on main 48360573448 at 88537bd9 failed nearly every job after the pilot work of 2026-12-08 and 2026-12-09. The db job fails on a missing column description of review_tasks, so a model gained a column without a migration. The docs job lists tasks.$taskId.edit.tsx where it expects none. The dependency scan reports GHSA-gcqx-w48m-w2h4 and GHSA-mrhx-c7xc-m3w5. The test and browser jobs fail too, with causes to find. Find each cause, fix it rather than raising a limit, adding retries or ignoring an advisory without a reason, and note each cause in the hand-back.
+  Done when two ci runs on main in a row pass every job.
+  Depends on nothing. Size: M.
+- [ ] TEST-064 · Main CI passes again after the 2026-12-18 releases
+  Every finished ci run on main since 2026-12-18 fails. Run 50678666664 of 2026-12-20 fails on: the docs job (ai-runs.tsx is a screen its list does not know), the db job (the tenant isolation GET and write suites miss the newest operations), the dependency scan (GHSA-p4f5-76q4-ffq7 critical in vite 8.3.3, fixed in 8.3.7, GHSA-rfgr-cjwv-66j6 in semver, and the expired exceptions GHSA-fc5q-39xc-vjpf and GHSA-gcqx-w48m-w2h4), browser web 2/3 (the cursor check of minimap-drag-pan.spec.ts), browser web 1/3 and 3/3 (causes not read yet), and browser ui (the visual goldens of the error toasts and ingest failures). The e2e job's login spec is fixed under PILOT-091. Fix each cause, renew an exception only with a reason, and name each cause in the log.
   Done when two ci runs on main in a row pass every job.
   Depends on nothing. Size: M.
 - [x] TEST-040 · API container under the end-to-end suite
@@ -5294,27 +5298,27 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Owner 2026-12-08 on v0.116.0, with a screenshot of the RT-1 Details drawer (status chip and Changed 17:40, a Dates table with Created, Last change and Due, two reviewer rows with bars and 2 of 6 in mono, eight Recent activity lines all at 17:40, links Slides, Evaluation and Disagreements, 1 open, and a blue Edit task button): this looks disgusting and doesn't make UI or UX sense, make it good, using the frontend-design skill. Faults: the change time shows three times, the open disagreement hides in a small link at the bottom while Edit task is the loudest button, eight identical activity lines carry no information, the reviewer counts are mono and float away from the names, and the links have no hierarchy. Redesign it in the layout the owner picks from the options shown in chat, in packages/ui and apps/web, keeping the drawer read only with Edit task.
   Done when the drawer follows the chosen layout, a Playwright spec on the fake API sees the attention line, grouped activity and the actions, and the deployed drawer matches.
   Depends on PILOT-030. Size: S.
-- [ ] PILOT-044 · A researcher can delete uploaded slides
+- [x] PILOT-044 · A researcher can delete uploaded slides
   Owner 2026-12-08: we should be able to delete uploaded slides, we currently can't. The API has no slide delete (moveSlide, changeSlideDetails and removeTaskSlide exist). Add delete for one slide and for a selection on the project Slides tab, in the row menu and the selection bar. Delete is a soft delete with Undo in the toast and a restore list for 30 days, like project archive, and storage objects are purged only after that by a later job. Refuse with a plain reason when a slide sits in a task with decisions, pointing to removing it from the task first, and remove it from tasks without work automatically, saying so in the confirm. Audit both delete and restore.
   Done when an API test covers delete, restore and the refusal, a Playwright spec on the fake API deletes a slide, undoes it and deletes a selection, and the deployed Slides tab works.
   Depends on PILOT-028. Size: S.
-- [ ] PILOT-045 · Slides inside folders can be renamed and edited like the others
+- [x] PILOT-045 · Slides inside folders can be renamed and edited like the others
   Owner 2026-12-08: slides that are in folders can't even be renamed. The Slides tab offers the slide edit dialog (slide-edit-dialog.tsx, changeSlideDetails) only to slides outside folders. Give every slide row the same row menu and edit dialog wherever it sits, folder or not, including the folder slides editor.
   Done when a Playwright spec on the fake API renames a slide inside a folder and sees the new name in the folder and in tasks.
   Depends on PILOT-028. Size: XS.
-- [ ] PILOT-046 · Slides move between projects of the same workspace
+- [x] PILOT-046 · Slides move between projects of the same workspace
   Owner 2026-12-08: maybe we should also add moving slides between projects. Add Move to project for one slide or a selection, picking any project of the same workspace the person manages. A slide moves with its AI results, drawn objects and comments. Refuse with a plain reason for a slide in a task of the old project with decisions, and remove it from tasks without work, saying so in the confirm. The moved slides land outside folders in the target project. Audit the move in both projects.
   Done when an API test covers the move, the refusal and that results and objects follow, and a Playwright spec on the fake API moves a selection and sees it in the other project.
   Depends on PILOT-044. Size: S.
-- [ ] PILOT-047 · Task edits record only the fields that changed
+- [x] PILOT-047 · Task edits record only the fields that changed
   Found 2026-12-08 in the v0.117.0 walk (docs/results/2026-12-08-v0-117-walk.md): saving Edit task after changing only the name writes "description, due_on, name" to the activity, because every save sends every field. Send only changed fields from the one-page Edit task of PILOT-042, and make the API compare against stored values so an unchanged field never counts as an edit.
   Done when an API test saves an unchanged due date and sees no due date edit, and a Playwright spec renames a task and sees only the name in the Details drawer activity.
   Depends on PILOT-042. Size: XS.
-- [ ] PILOT-048 · The disagree card keeps the AI claim and does not repeat reasons
+- [x] PILOT-048 · The disagree card keeps the AI claim and does not repeat reasons
   Found 2026-12-08 in the v0.117.0 walk, confirming Gemini 4 Carbon's review of PILOT-025 (the five-part review card): once Disagree is chosen the AI claim line leaves the card, so the reviewer picks reasons without seeing what they disagree with, and saved reasons with a note appear twice in the Comments tab. Keep the claim and confidence visible in the disagree state and show the reasons once.
   Done when a Playwright spec on the fake API opens Disagree, sees the claim and confidence, saves two reasons and a note, and sees each reason once in the Comments tab.
   Depends on PILOT-025. Size: XS.
-- [ ] PILOT-049 · Reviewers see only what they may do in the task menu and Details drawer
+- [x] PILOT-049 · Reviewers see only what they may do in the task menu and Details drawer
   Found 2026-12-08 in the v0.117.0 walk: as an assigned reviewer the Details drawer's activity is empty with no message, because GET /api/review-tasks/{id}/activity answers 403, the reviewer's task row menu offers Nudge, Edit task and Delete task, and /api/projects/ID/overview answers 404. Give a reviewer their own activity (their own work and comments, keeping blinding) or say plainly that activity is for managers, hide the manager items in the shared menu of PILOT-039 from people who cannot do them, and stop the reviewer's overview request or handle it.
   Done when a Playwright spec on the fake API as a reviewer sees no manager items, the drawer shows the reviewer's activity or the plain line, and the console has no 403 or 404.
   Depends on PILOT-043. Size: S.
@@ -5404,7 +5408,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Found 2026-12-09 by Gemini 4 Carbon attacking the app from every direction, confirmed in the code by a Sonnet check: the annotate panel locks every edit once a slide is signed off, although the API accepts an owner edit with a reason and has no reopen. Guided check asks for the order with limit 1000 and no offset, so it stops at 1000 objects. The new annotate task wizard sends the first result set but sums cells over every set. Let the owner edit a signed-off slide with a reason, page the order, and count cells of the chosen set only.
   Done when Playwright specs on the fake API correct a signed-off slide with a reason and step past object 1000 in guided check, and a component test counts one set.
   Depends on TASK-019, GUIDE-020. Size: S.
-- [ ] PILOT-083 · Scheduled deactivations, digest emails and due date reminders run on their own
+- [x] PILOT-083 · Scheduled deactivations, digest emails and due date reminders run on their own
   Found 2026-12-09 by Gemini 4 Carbon attacking the app from every direction, confirmed in the code by a Sonnet check: finish_due_deactivations runs only from its own run_once and tests, as ADR 0396 (scheduled deactivation) notes, so a leaver keeps access past the end date. deliver_pending_emails runs only after an HTTP request, so quiet hours and digest emails wait for the next notification. reminder_days is stored and TASK_DUE_SOON is in the catalogue but nothing emits it. Run the three from the scheduled worker in modal_app.py within the $30 budget.
   Done when worker tests run each sweep on a fake clock and a deployed run is logged with its cost.
   Depends on IAM-020, NOTIF-005. Size: S.
@@ -5440,6 +5444,14 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Owner 2026-12-18: many 500 errors when signing off something, and it redirected to Zitadel's pages for no reason. Keep all auth inside the app: sign-in, sign-out, the fresh sign-in a signature needs and session refresh should not bounce people to the hosted login. Find the 500s in the deployed API and edge logs and fix them.
   Done when the 500s are fixed with a regression test, sign-out and the sign-in step before a signature no longer leave the app, an ADR records the choice, and the existing auth specs pass.
   Depends on IAM-027, PROTO-134. Size: M.
+- [ ] PILOT-092 · An outline drawn before the saved annotations load stays on the slide
+  Found 2026-12-23 in the study join dry run on v0.126.2: a shape drawn while the slide's saved annotations are still loading is saved, but it leaves the screen when the load ends and only a reload brings it back, so the last study task (annotate-area) never ends. The load replaced the document instead of adding to it.
+  Done when a browser spec on the fake API holds the load, draws, releases it and still finds the shape and its undo, and the deployed study dry run ends the annotate-area task.
+  Depends on EXP-020. Size: S.
+- [ ] PILOT-093 · Two uploads at the same time get different slide labels
+  Found 2026-12-23 while walking uploads on v0.126.2: a DICOM zip and a folder of two slides sent at the same moment by one person into one project gave two slides labelled Slide 1, although renaming refuses a label that is already taken. Pick the next free number when the slide is published.
+  Done when an API test publishes two uploads at the same time and finds two different labels.
+  Depends on nothing. Size: S.
 - [ ] PILOT-032 · The owner goes over the deployed app as each role
   Owner 2026-12-08: a task for the owner to go over app.parfocal.eu from the different roles: researcher, reviewer, adjudicator, annotator, viewer, workspace admin and study participant. Use the role accounts of TEST-059 (every role has a seeded sign-in test account) and the numbered walkthrough of PILOT-011 (a walkthrough page of the whole deployed app, per role) as the route. Collect findings first and fix later, each finding becoming its own PILOT task as the owner asked on 2026-12-07.
   Done when the owner has walked every role and each finding is written down as a task.
@@ -6292,13 +6304,13 @@ The research output of a review task ([ADR 0053](adr/0053-ai-results-review-dire
   Depends on ONB-005, TILES-001.
   Size: M.
 
-- [ ] ONB-012 · The sample is a short review with cells, a slide to run a model on, and its real size in setup
+- [x] ONB-012 · The sample is a short review with cells, a slide to run a model on, and its real size in setup
   The owner likes trying a review on the sample project from workspace setup, but asked on 2026-11-25 whether it is really 12 steps. It is. apps/api/src/parfocal_api/sample_project.py seeds every slide in sample_results.json, which is 12 slides (one CAMELYON16 slide and 11 format samples such as CMU-1.ndpi and OS-1.bif) with one result set each and 56 regions, and the review task covers all of them. The setup screen (apps/web/src/screens/onboarding/setup-screen.tsx) promises "4 CAMELYON16 slides with two AI result sets" and its Done step says "Sample project ready: 4 slides, 2 result sets", and ONB-005 (sample project) describes the same 4 slides, so all three are out of date. Make the sample review a short tour of at most 4 slides that show the review best, keep the other format samples in the project outside it, and let setup and Done state the counts the seed returns instead of fixed text. The sample today holds only tumor regions, so the owner asked on 2026-11-25 for one slide with a cell review too: seed a small set of typed cells (a few dozen nuclei with classes such as Tumor, Lymphocyte and Stroma) on one sample slide and give it a cell review task, or a cell part of the same task if a task can hold both, so a new user tries deciding on cells as well as on regions. The owner also asked on 2026-11-25 for one small slide with no results at all, so a new user can start a whole slide run and watch it find cells. The point is that it is cheap but shows the models really work, so pick a real tissue slide of only a few tiles with plenty of nuclei, such as CMU-1-Small-Region.svs, never a synthetic slide whose found cells look like nothing, so a run stays quick and costs little and its cells look right on the tissue, point the sample's first step or the setup Done step at Run a model on it, and leave it out of the review so the review counts stay true. A run starts only when the user asks for it, never at seed time, and PROTO-168 (a queued whole slide run starts within its promised time) covers the wait seen on such runs.
   Done when an API test seeds the sample project and finds a review of at most 4 slides with the rest of the slides in the project and one slide whose review is of typed cells and one small slide with no result set, a browser spec on the fake API shows setup and Done counts that match the seed, and on the deployed app a new workspace's sample review ends within those slides and lets the agent account decide on a cell, and a whole slide run on the empty small slide finds cells, recorded with its time and cost.
   Depends on nothing.
   Size: M.
 
-- [ ] ONB-013 · Setup's Done step says nothing about a workspace when that step was skipped
+- [x] ONB-013 · Setup's Done step says nothing about a workspace when that step was skipped
   The second walkthrough skipped the workspace step in setup and found that Done still lists a bare Joined line with no workspace name, although nothing was joined. Leave the line out when no workspace was joined or asked for.
   Done when a unit test of the Done list covers joined, asked and skipped, a browser spec skips the step and finds no Joined line, and the deployed setup does the same.
   Depends on ONB-012. Size: S.
@@ -7778,7 +7790,7 @@ The approved prototype moves from the two HTML artifacts into `apps/web` and `pa
   From docs/results/2026-11-23-deployed-walk-v0.46.0.md. After the GPU answered Best at 26 s, the Smart select chip read only "Outlining" for 35 s with no wait or progress, so say what it is doing or make the step faster. RT-11's evaluation JSON lists its 30 cells under one class "unclassified" while its decisions and objects CSVs name Immune and Stroma, so the evaluation must use the cell classes too. Privacy and session reads "1 other devices are signed in", so make the count plural only when it is not one.
   Done when each slip has a test, and a deployed check shows the Outlining step, the evaluation classes of a cell task and the singular device line.
   Depends on nothing. Size: S.
-- [ ] PROTO-168 · A queued whole slide run starts within its promised time
+- [x] PROTO-168 · A queued whole slide run starts within its promised time
   The deployed walk of v0.46.0 started a 2 tile PathoSAM + HoVer-NeXt run on synthetic-zlib.ome.tiff at 22:09:37 UTC with the dialog promising About 2 min and 0 runs ahead. /api/me/jobs read queued with 0 units until about 22:28, then the run finished both tiles in about 30 s. Modal main showed parfocal-gpu-pool with 1 task the whole time, and the v0.47.0 deploy ran from about 22:11 to 22:27, so the wait may come from the deploy replacing the dispatcher or the pool. Find the cause from the run's timestamps and the Modal logs, make a queued run start when the pool is free (including after a deploy), and make the dialog's estimate and the job's state say why it waits.
   Done when a test reproduces the cause, and a deployed run of a small slide starts within the dialog's estimate, recorded with its cost.
   Depends on nothing. Size: M.
@@ -7856,7 +7868,7 @@ The approved prototype moves from the two HTML artifacts into `apps/web` and `pa
   Done when a unit or browser test measures the tooltip text contrast at 4.5 to 1 or more in dark and light themes, a Storybook story shows the rail tooltip, and the deployed viewer shows a readable Select tooltip.
   Depends on nothing. Size: S.
 
-- [ ] PROTO-184 · Drawn objects live in a Figma style layers tree
+- [x] PROTO-184 · Drawn objects live in a Figma style layers tree
   The owner found on 2026-11-25 that the cells drawn in Annotate show as one long flat list whose rows cannot be clicked, and that the list shows a disclosure arrow but does not behave like layers. ANN-015 (layers tab), ANN-016 (grouping rules) and PROTO-066 (layer groups are saved and can be renamed, deleted and filled) built the pieces in apps/web/src/annotations/layers-panel.tsx, layers.ts, grouping-rules.ts and saved-groups.ts, where objects move to a layer only through buttons. Merge the object list and the layers into one tree that works like the layers panel in Figma or Photoshop: click a row to select and fly to its object, Shift and Cmd click to select many, expand and collapse groups, drag rows to reorder them or move them into and out of groups, Cmd+G to group the selection and Shift+Cmd+G to ungroup, rename by double click, show and hide and lock per row and per group, and keep a long list fast with virtual scrolling and groups collapsed by class. Consult Fable on the design before building, and record Fable's advice and the choices made in the log or an ADR if it sets a rule for later tasks: how drawn and AI objects and the class grouping fit one tree, what a group means for export and review, and how the tree behaves with thousands of cells.
   Done when a browser spec on the fake API clicks a row and sees its object selected on the slide, drags two cells into a new group made with Cmd+G, collapses and renames it, reloads and finds the tree kept, scrolls a list of 5000 cells without a long frame, and the deployed Annotate does the same.
   Depends on nothing. Size: L.
@@ -7921,17 +7933,17 @@ The approved prototype moves from the two HTML artifacts into `apps/web` and `pa
   Done when an API test runs the store step on a slide with seeded cells and no counter row and keeps every cell with numbers above the old ones, the seed writes the counter, the error is logged, and a deployed rerun on CMU-1-Small-Region.svs in P03 stores its cells, recorded with its time and cost.
   Depends on PROTO-195. Size: S.
 
-- [ ] PROTO-197 · Object opacity follows the person into every view
+- [x] PROTO-197 · Object opacity follows the person into every view
   The walkthrough of 2026-11-26 (docs/results/2026-11-26-walkthrough-of-the-2026-11-25-fixes.md, finding 3) set object opacity to 10% in a review task's Display tab and found a drawn rectangle in the plain viewer of the same slide still at full opacity. PROTO-194 (object opacity fades the outlines too) keeps the setting per task display. Make one object opacity per person apply in the plain viewer, review, guided review and Annotate, with a task's own display only overriding it when the task owner set one.
   Done when a browser spec on the fake API sets 10% in a review task, opens the plain viewer and Annotate of the same slide and reads the drawn and AI outlines at 10%, and the deployed app does the same.
   Depends on PROTO-194. Size: S.
 
-- [ ] PROTO-198 · Comment on annotate task AI objects and cells in the plain viewer, with stable region names
+- [x] PROTO-198 · Comment on annotate task AI objects and cells in the plain viewer, with stable region names
   PROTO-189 (comment on objects, selections, regions and layers) left three gaps: AI objects in an annotate task and a cell clicked in the plain viewer cannot be commented on, and #Region names in a comment are numbered from the threads the reader can see, so in a blind task the same text can point at another region for the researcher. Extend the object anchors to those two places and store a mentioned region, selection or slide as a saved token in the comment body, as @ mentions are, so every reader reaches the same thing. Notification links are unit tested only, so add a browser check for them.
   Done when a browser spec on the fake API comments on an annotate task AI object and on a plain viewer cell and finds each thread under the object's ID, a blind reader and the researcher follow the same #Region mention to the same region, a notification link opens its object, and the deployed viewer does the same.
   Depends on PROTO-189. Size: M.
 
-- [ ] PROTO-199 · The top bar's slide progress ring leaves the slide picker free on narrow windows
+- [x] PROTO-199 · The top bar's slide progress ring leaves the slide picker free on narrow windows
   PROTO-190 (the viewer's slide switcher fits its popover) found that at 640 px wide the slide progress ring in the viewer's top bar covers the slide picker, so the switcher cannot be opened there. Let the top bar give the picker room first at narrow widths, folding the ring into the picker or hiding it below a width.
   Done when a browser spec opens the slide switcher at 640 and 768 px and every top bar control stays clickable, and the deployed viewer does the same.
   Depends on PROTO-190. Size: S.
@@ -8037,7 +8049,7 @@ The approved prototype moves from the two HTML artifacts into `apps/web` and `pa
   The walk of v0.66.0 (docs/results/2026-11-28-walk-v0.66.0.md, finding 3) found that in "Disagreement queue example" row T5 of "Case queue 2" was sent to an adjudicator on 2026-11-23 and its adjudicator_user_id is the signed in Agent Tester, yet for her the Decide panel in the queue and in the Expand view holds no button or input and reads "Agent Tester decides T5. Her decision shows here next to the reviewers' answers." The adjudicator is told she decides but cannot decide there. Find whether she is meant to decide from her own adjudication task. If so, the panel links to that task with one click. If not, the panel gives her the decision controls.
   Done when a browser spec on the fake API signs in as the row's adjudicator, reaches the decision from the queue row in one click and decides, and the deployed T5 row of Case queue 2 does the same.
   Depends on nothing. Size: S.
-- [ ] PROTO-221 · A slide with no stated scale gets one read from its pyramid or objective before the typer and Smart select assume 0.25
+- [x] PROTO-221 · A slide with no stated scale gets one read from its pyramid or objective before the typer and Smart select assume 0.25
   The walk of v0.66.0 (docs/results/2026-11-28-walk-v0.66.0.md, finding 2) found that on CMU-1.tiff, which states no microns per pixel, the typer's foreground share of two accepted outlines was 0.033 and 0.044 against 0.545 and 0.845 on test_065, and both cells were typed stroma. PROTO-182 made the typer assume 0.25 micrometres per pixel as Smart select does in prompt-pass.ts, while the same scan as CMU-1.svs states about 0.499. Before assuming, read a scale the file implies, such as an objective power or magnification tag, a resolution tag, or a twin slide with the same pixels, and say which source was used. Measure the foreground share on CMU-1.tiff before and after.
   Done when a test finds a scale for a fixture that states only an objective or a resolution tag, the typer and Smart select use it and say where it came from, and the deployed CMU-1.tiff typer call shows a foreground share in the range test_065 shows, recorded in a result file.
   Depends on PROTO-182. Size: S.
