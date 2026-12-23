@@ -105,6 +105,7 @@ import { ThreadsTab, useOpenThreadsWarning } from "./threads-tab.tsx";
 import { useDecisionSaves, withoutAnswers } from "./use-decision-saves.ts";
 import { useDisplayChoice, useShiftPresetKeys } from "./use-display-choice.ts";
 import { useOpinionDraft } from "./use-opinion-draft.ts";
+import { useStartIndex } from "./use-start-index.ts";
 
 type GuidedReviewProps = {
   taskId: string;
@@ -214,7 +215,9 @@ function GuidedBody({
     const at = objects.findIndex((item) => item.kind === "cell" && !answer(item.object));
     return at < 0 ? regions.length : at;
   };
-  const [index, setIndex] = useState(() => {
+  const objectIds = objects.map((item) => item.object);
+  const settled = session.display !== undefined && session.decisionsReady === true;
+  const [index, setIndex] = useStartIndex(objectIds, settled, () => {
     const asked = objectId ? objects.findIndex((item) => item.object === objectId) : -1;
     if (asked >= 0) return asked;
     if (setup.focus === "first-open-cell") return firstOpenCell();
