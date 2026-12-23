@@ -12,12 +12,16 @@ minimumReleaseAgeExclude:
   - rollup-plugin-visualizer@7.1.2
 overrides:
   cross-spawn@7: ^7.1.0
+  es-toolkit@1: ^1.53.1
   fast-uri@3: ^3.1.9
   fast-xml-parser@5: ^5.12.0
   fflate@0.7: ^0.7.5
   glob@13: ^14.0.7
   image-size@0.7: ^2.0.3
   minimatch@10: ^11.0.10
+  postcss-selector-parser@7: ^7.1.8
+  semver@6: ^6.3.2
+  semver@7: ^7.8.6
   undici@7: ^7.30.1
   ws@8: ^8.23.0
   zod@4: ^4.6.7

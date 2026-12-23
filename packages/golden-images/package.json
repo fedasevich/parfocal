@@ -26,7 +26,7 @@
     "@parfocal/viewer-engine": "workspace:*",
     "@playwright/test": "1.65.1",
     "@types/pngjs": "6.0.5",
-    "vite": "8.3.3"
+    "vite": "8.3.7"
   },
   "coverage": {
     "lines": 94
