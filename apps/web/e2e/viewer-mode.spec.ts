@@ -254,6 +254,24 @@ test("one slide lands in Look from the project row, search and My work", async (
   await expect(page).toHaveURL(/\/my-work\?tab=all(&|$)/);
 });
 
+test("a double click opens the slide that was pressed first", async ({ page }) => {
+  await page.goto("/my-work?tab=all");
+  const rows = page.locator("tbody tr[data-index]");
+  await expect(rows.first()).toBeVisible();
+  for (const [index, cell] of [
+    [0, "first"],
+    [1, "last"],
+    [2, "first"],
+  ] as const) {
+    await page.goto("/my-work?tab=all");
+    const row = rows.nth(index);
+    const href = await row.getByTestId("slide-link").getAttribute("href");
+    const cells = row.getByRole("cell");
+    await (cell === "first" ? cells.first() : cells.last()).dblclick();
+    await expect(page).toHaveURL((url) => url.pathname === href?.split("?")[0]);
+  }
+});
+
 test("the report and the task Slides link open the task slide in the same Review mode", async ({
   page,
 }) => {

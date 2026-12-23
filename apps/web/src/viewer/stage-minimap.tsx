@@ -436,7 +436,12 @@ const PlacedMinimap = memo(function PlacedMinimap({
   const scored = boxSize === preferred ? wanted : placeMinimap(size, sized, avoid, blocks);
   const place = useHeldCorner(chosenPlacement(scored, chosen), camera);
   const [dragging, setDragging] = useState(false);
-  const shown = measured && (route !== null || minimap.size !== null) && fitsCanvas(size, scored);
+  const [held, setHeld] = useState<{ size: MinimapSize; place: typeof place } | null>(null);
+  const drawnSize = held?.size ?? boxSize;
+  const drawnPlace = held?.place ?? place;
+  const shown =
+    held !== null ||
+    (measured && (route !== null || minimap.size !== null) && fitsCanvas(size, scored));
   useMainPopoutSync({
     viewport,
     magnification,
@@ -469,12 +474,12 @@ const PlacedMinimap = memo(function PlacedMinimap({
           ref={drawn}
           data-testid="stage-minimap"
           data-source={image.source}
-          data-corner={place.corner}
+          data-corner={drawnPlace.corner}
           data-placed={chosen === null ? "auto" : "pinned"}
           data-mode={minimap.mode}
           data-target={route?.object}
           className="pointer-events-auto"
-          size={boxSize}
+          size={drawnSize}
           image={{ src: image.src ?? "", width: slide.width, height: slide.height }}
           title={
             route ? (
@@ -494,6 +499,7 @@ const PlacedMinimap = memo(function PlacedMinimap({
           viewport={viewport}
           onOpen={onOpen}
           onMoveView={moveView}
+          onHoldView={(holding) => setHeld(holding ? { size: drawnSize, place: drawnPlace } : null)}
           onPopOut={() => void openPopout("minimap")}
           move={{
             pinned: chosen !== null,
@@ -513,7 +519,7 @@ const PlacedMinimap = memo(function PlacedMinimap({
               ),
             onAuto: () => setChoice("auto"),
           }}
-          style={{ left: place.x, top: place.y }}
+          style={{ left: drawnPlace.x, top: drawnPlace.y }}
         >
           {route?.content.route ? (
             <MapRoute from={route.content.route.from} to={route.content.route.to} />

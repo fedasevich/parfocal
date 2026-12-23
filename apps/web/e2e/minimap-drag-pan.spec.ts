@@ -23,15 +23,11 @@ async function zoomedIn(page: Page) {
 }
 
 async function settledBox(locator: Locator) {
-  let previous = JSON.stringify(await locator.boundingBox());
-  await expect
-    .poll(async () => {
-      const now = JSON.stringify(await locator.boundingBox());
-      const same = now === previous;
-      previous = now;
-      return same;
-    })
-    .toBe(true);
+  await expect(async () => {
+    const before = await locator.boundingBox();
+    await locator.page().waitForTimeout(1_000);
+    expect(await locator.boundingBox()).toEqual(before);
+  }).toPass();
   const box = await locator.boundingBox();
   if (box === null) throw new Error("no box");
   return box;
@@ -61,13 +57,18 @@ test("dragging the minimap's view box pans the main view live with grab cursors 
   await expect(minimap).not.toHaveAttribute("data-faded", "true");
   await expect(minimap).toHaveCSS("opacity", "1");
 
+  const held = await minimap.boundingBox();
   await page.mouse.down();
   await page.mouse.move(x + 12, y + 8, { steps: 4 });
   await expect(open).toHaveCSS("cursor", "grabbing");
   await expect.poll(async () => (await centreOf(page)).x).toBeGreaterThan(before.x);
   const midway = await centreOf(page);
+  await page.waitForTimeout(1_200);
+  expect(await minimap.boundingBox()).toEqual(held);
+  expect(await centreOf(page)).toEqual(midway);
   await page.mouse.move(x + 24, y + 16, { steps: 4 });
   await expect.poll(async () => (await centreOf(page)).x).toBeGreaterThan(midway.x);
+  expect((await centreOf(page)).x - before.x).toBeCloseTo((midway.x - before.x) * 2, 0);
   await expect(minimap).toHaveCSS("opacity", "1");
   await page.mouse.up();
 

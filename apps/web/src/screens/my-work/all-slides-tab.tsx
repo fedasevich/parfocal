@@ -16,7 +16,14 @@ import {
 import { TableCard } from "@parfocal/ui/components/table-card";
 import { StatusTag } from "@parfocal/ui/components/tag";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  type ReactNode,
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { destinations } from "../../shell/destinations.ts";
 import { canCreateProjects } from "../../shell/project-creation.ts";
 import { useGoTo } from "../../shell/router-link.tsx";
@@ -175,8 +182,7 @@ function SlideLine({
   showProject,
   look,
   measure,
-  onSelect,
-  onOpen,
+  onPress,
   href,
 }: {
   row: SlideRow;
@@ -185,8 +191,7 @@ function SlideLine({
   showProject: boolean;
   look: Look;
   measure: (element: HTMLTableRowElement | null) => void;
-  onSelect: (key: string) => void;
-  onOpen: (row: SlideRow) => void;
+  onPress: (row: SlideRow, clicks: number) => void;
   href: string;
 }) {
   const { t } = useLingui();
@@ -198,8 +203,7 @@ function SlideLine({
       aria-rowindex={index + 2}
       aria-selected={on}
       data-vt-source=""
-      onClick={() => onSelect(row.id)}
-      onDoubleClick={() => onOpen(row)}
+      onClick={(event) => onPress(row, event.detail)}
       className="cursor-pointer"
     >
       <TableCell className="whitespace-normal">
@@ -258,8 +262,7 @@ function SlideTable({
   selected,
   showProject,
   look,
-  onSelect,
-  onOpen,
+  onPress,
   hrefOf,
   empty,
 }: {
@@ -267,8 +270,7 @@ function SlideTable({
   selected: string | undefined;
   showProject: boolean;
   look: Look;
-  onSelect: (key: string) => void;
-  onOpen: (row: SlideRow) => void;
+  onPress: (row: SlideRow, clicks: number) => void;
   hrefOf: (row: SlideRow) => string;
   empty: (colSpan: number) => ReactNode;
 }) {
@@ -340,8 +342,7 @@ function SlideTable({
               showProject={showProject}
               look={look}
               measure={virtualizer.measureElement}
-              onSelect={onSelect}
-              onOpen={onOpen}
+              onPress={onPress}
               href={hrefOf(row)}
             />
           );
@@ -384,10 +385,35 @@ export function AllSlidesTab({
   const me = okData(useGetMe().data);
   const look = useSetLook(rows[0]?.project.id);
   const preview = rows.find((row) => row.id === selected);
+  const pressed = useRef<SlideRow | null>(null);
+  const press = (row: SlideRow, clicks: number) => {
+    if (clicks > 1) return;
+    pressed.current = row;
+    onSelect(row.id);
+  };
+  const area = useRef<HTMLDivElement>(null);
+  const openPressed = useEffectEvent(() => {
+    if (pressed.current) void goTo(slideOpenPath(pressed.current, me?.user_id));
+  });
+  useEffect(() => {
+    const node = area.current;
+    if (!node) return;
+    const forget = (event: MouseEvent) => {
+      if (event.detail <= 1) pressed.current = null;
+    };
+    const open = () => openPressed();
+    node.addEventListener("click", forget, true);
+    node.addEventListener("dblclick", open);
+    return () => {
+      node.removeEventListener("click", forget, true);
+      node.removeEventListener("dblclick", open);
+    };
+  }, []);
   const choices = filterChoices(everyRow, (userId) => people(userId)?.name ?? t`Reviewer`);
   const active = activeFilterCount(filters);
   return (
     <div
+      ref={area}
       className={`grid items-start gap-5 ${preview ? "grid-cols-[minmax(0,1fr)_360px]" : "grid-cols-[minmax(0,1fr)]"}`}
     >
       <TableCard
@@ -458,8 +484,7 @@ export function AllSlidesTab({
           selected={selected}
           showProject={!preview}
           look={look}
-          onSelect={onSelect}
-          onOpen={(row) => void goTo(slideOpenPath(row, me?.user_id))}
+          onPress={press}
           hrefOf={(row) => slideOpenPath(row, me?.user_id)}
           empty={(colSpan) =>
             active > 0 || query ? (

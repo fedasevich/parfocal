@@ -229,7 +229,7 @@ const dragStartPx = 4;
 
 const viewClickSlopPx = 3;
 
-type ViewGrab = { x: number; y: number; offset: MapPoint; moved: boolean };
+type ViewGrab = { x: number; y: number; centre: MapPoint; perPixel: MapPoint; moved: boolean };
 
 function GripGlyph({ pinned }: { pinned: boolean }) {
   return pinned ? (
@@ -264,6 +264,7 @@ type SmartMinimapProps = Omit<React.ComponentProps<"div">, "title"> & {
   onPopOut?: (() => void) | undefined;
   viewport?: MapRect | undefined;
   onMoveView?: ((centre: MapPoint) => void) | undefined;
+  onHoldView?: ((holding: boolean) => void) | undefined;
   move?: MinimapMove | undefined;
   children?: React.ReactNode;
 };
@@ -280,6 +281,7 @@ function SmartMinimap({
   onPopOut,
   viewport,
   onMoveView,
+  onHoldView,
   move,
   children,
   className,
@@ -444,15 +446,15 @@ function SmartMinimap({
               if (!onMoveView || !viewport || event.button !== 0) return;
               const point = mapPoint(event);
               if (!onViewport(point)) return;
+              const bounds = event.currentTarget.getBoundingClientRect();
               drag.current = {
                 x: event.clientX,
                 y: event.clientY,
-                offset: [
-                  viewport[0] + viewport[2] / 2 - point[0],
-                  viewport[1] + viewport[3] / 2 - point[1],
-                ],
+                centre: [viewport[0] + viewport[2] / 2, viewport[1] + viewport[3] / 2],
+                perPixel: [box[2] / bounds.width, box[3] / bounds.height],
                 moved: false,
               };
+              onHoldView?.(true);
               event.currentTarget.setPointerCapture(event.pointerId);
               setGrip("held");
             }}
@@ -469,18 +471,22 @@ function SmartMinimap({
                 return;
               }
               grab.moved = true;
-              const point = mapPoint(event);
-              onMoveView?.([point[0] + grab.offset[0], point[1] + grab.offset[1]]);
+              onMoveView?.([
+                grab.centre[0] + (event.clientX - grab.x) * grab.perPixel[0],
+                grab.centre[1] + (event.clientY - grab.y) * grab.perPixel[1],
+              ]);
             }}
             onPointerUp={(event) => {
               if (event.currentTarget.hasPointerCapture(event.pointerId)) {
                 event.currentTarget.releasePointerCapture(event.pointerId);
               }
               dragged.current = drag.current?.moved === true;
+              if (drag.current) onHoldView?.(false);
               drag.current = null;
               setGrip(onViewport(mapPoint(event)) ? "over" : null);
             }}
             onPointerCancel={() => {
+              if (drag.current) onHoldView?.(false);
               drag.current = null;
               setGrip(null);
             }}
