@@ -1968,6 +1968,8 @@ GET_ROUTES = {
     "exportAuditEvents": Route(
         Exposure.TENANT, lambda _: "/api/tenant/audit-events/export", admin_rights=True
     ),
+    "listAiRuns": Route(Exposure.TENANT, lambda _: "/api/ai-runs"),
+    "exportAiRuns": Route(Exposure.TENANT, lambda _: "/api/ai-runs/export"),
     "listAuditSigningKeys": Route(
         Exposure.TENANT, lambda _: "/api/tenant/audit-events/signing-keys", admin_rights=True
     ),

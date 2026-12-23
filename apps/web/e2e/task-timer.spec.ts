@@ -1,3 +1,4 @@
+import { scenarioAdmin } from "@parfocal/api-client/fake";
 import { expect, type Page, test } from "./a11y.ts";
 
 const p07 = "00000000-0000-4000-8003-000000000007";
@@ -52,6 +53,10 @@ test("reviewing a slide and signing it out sends slide, area and cell times", as
 
   await page.goto(`/tasks/${rt14}/sign-off?scene=ready`);
   await page.getByRole("button", { name: /^Sign with single sign-on/ }).click();
+  await page
+    .getByRole("textbox", { name: /^Password for/ })
+    .fill(scenarioAdmin.signInSecrets.password);
+  await page.getByRole("button", { name: /^Sign with password/ }).click();
   await expect
     .poll(async () => named(await logged(page), "task_finished").length, { timeout: 15_000 })
     .toBe(2);

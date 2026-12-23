@@ -53,6 +53,15 @@ gpu = true
 
 [[chapter.step]]
 role = "researcher"
+title = "AI runs"
+url = "/ai-runs"
+click = "Open AI runs in the sidebar. Filter by project, model or status, open one run, then export the list."
+expect = "Every model run on the projects you can see, with its slides, status, compute time and cost. Opening a run shows its details at the side."
+why = "The researcher sees what ran, what failed and what it cost without opening each project."
+api = ["/api/ai-runs"]
+
+[[chapter.step]]
+role = "researcher"
 title = "Task timing"
 url = "/kpi"
 click = "Open the link."

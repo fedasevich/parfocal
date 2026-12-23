@@ -263,6 +263,7 @@ for (const table of tables) {
     await page.goto(table.path);
     const rows = page.locator('tbody tr[data-slot="skeleton-rows"]');
     await expect(rows).toBeVisible();
+    await expect(page.locator("thead th").first()).toBeVisible();
     const columns = await page.evaluate(() => {
       const head = Array.from(document.querySelectorAll("thead th")).map((cell) => {
         const box = cell.getBoundingClientRect();

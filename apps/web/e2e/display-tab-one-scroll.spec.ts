@@ -1,3 +1,4 @@
+import type { Locator } from "@playwright/test";
 import type {} from "../src/debug-handle.ts";
 import { expect, type Page, test } from "./a11y.ts";
 import { switchToAnnotate } from "./annotate-switch.ts";
@@ -83,6 +84,13 @@ async function openDisplay(page: Page, withRegion = false) {
 const tree = (page: Page) => page.getByTestId("layers-tree");
 const group = (page: Page, name: string) =>
   tree(page).locator('li[data-kind="group"]', { hasText: name });
+const wheelTo = async (page: Page, target: Locator) => {
+  await tree(page).hover();
+  await expect(async () => {
+    await page.mouse.wheel(0, 200);
+    await expect(target).toBeInViewport({ timeout: 500 });
+  }).toPass({ timeout: 15_000 });
+};
 const caret = (page: Page, name: string, state: "Collapse" | "Expand") =>
   group(page, name).getByRole("button", { name: new RegExp(`^${state} `) });
 
@@ -122,6 +130,7 @@ test("one scroll, collapse keeps the selection, the slide reveals, Alt folds a l
   const opened = tree(page).locator('li[data-kind="group"][data-expanded="true"]');
   await caret(page, "Immune", "Expand").click({ modifiers: ["Alt"] });
   await expect(groups.and(page.locator('[data-expanded="false"]'))).toHaveCount(0);
+  await wheelTo(page, caret(page, "Immune", "Collapse"));
   await caret(page, "Immune", "Collapse").click({ modifiers: ["Alt"] });
   await expect(opened).toHaveCount(0);
 
@@ -153,6 +162,7 @@ test("the cell list is tall and its rows show the size without truncation", asyn
   const list = await tree(page).boundingBox();
   expect(list?.height ?? 0).toBeGreaterThan((inspector?.height ?? 0) / 2);
   const measure = rows.getByTestId("layers-row-measure").filter({ hasText: "·" });
+  await wheelTo(page, measure);
   await expect(measure).toHaveCount(1);
   const text = (await measure.textContent()) ?? "";
   expect(text.replace(/\D/g, "").length).toBeGreaterThan(6);

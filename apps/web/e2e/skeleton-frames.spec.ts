@@ -1,5 +1,17 @@
+import type { Locator } from "@playwright/test";
 import { holdApi, releaseApi } from "./hold-api.ts";
 import { expect, test } from "./telemetry-capture.ts";
+
+const measured = async (locator: Locator) => {
+  let box = await locator.boundingBox();
+  await expect
+    .poll(async () => {
+      box = await locator.boundingBox();
+      return box;
+    })
+    .not.toBeNull();
+  return box;
+};
 
 const adminTables = [
   { section: "people", loading: "Loading people" },
@@ -72,12 +84,12 @@ test("the home skeleton holds the continue card, the start tiles and the side ca
   const skeleton = page.getByTestId("home-skeleton");
   await expect(skeleton).toBeVisible();
   const continueCard = skeleton.locator("div.grid-cols-\\[220px_minmax\\(0\\,1fr\\)\\]");
-  const before = await continueCard.boundingBox();
+  const before = await measured(continueCard);
   await releaseApi(page);
   await expect(skeleton).toHaveCount(0);
   const loaded = page.locator("main div.grid-cols-\\[220px_minmax\\(0\\,1fr\\)\\]").first();
   await expect(loaded).toBeVisible();
-  const after = await loaded.boundingBox();
+  const after = await measured(loaded);
   if (!before || !after) throw new Error("no continue card to measure");
   expect(Math.abs(before.x - after.x)).toBeLessThanOrEqual(1);
   expect(Math.abs(before.width - after.width)).toBeLessThanOrEqual(1);

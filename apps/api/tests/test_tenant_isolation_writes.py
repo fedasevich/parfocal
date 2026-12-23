@@ -663,6 +663,7 @@ WRITE_ROUTES: dict[str, Write] = {
         owner=None,
         accepted_because=DRAWN_ON_SAMPLE_DATA,
     ),
+    "setLabModelEstimate": Write(body=constant({"usd_per_slide": 0.25}), admin_rights=True),
     "addLabModelProject": Write(admin_rights=True),
     "removeLabModelProject": Write(admin_rights=True),
     "saveImportSource": Write(
@@ -731,6 +732,7 @@ UNAIMED_WRITES: dict[str, str] = {
         ("startPasskeyRegistration", "savePasskey"),
         "adds a passkey to the caller's own identity and names no other row",
     ),
+    "confirmFreshSignIn": "checks the caller's own password and stamps the caller's own session",
     "recordActivity": "stamps the caller's own session",
     "lockSession": "locks the caller's own session",
     **dict.fromkeys(

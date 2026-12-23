@@ -1,3 +1,4 @@
+import { scenarioAdmin } from "@parfocal/api-client/fake";
 import { expect, type Page, test } from "./a11y.ts";
 
 const rt14 = "00000000-0000-4000-8007-000000000014";
@@ -495,6 +496,10 @@ test("signing with single sign-on shows the signed version, and v2 needs a reaso
   await page.goto(`${base}/sign-off?scene=ssofail`);
   const modal = page.getByRole("dialog", { name: "Sign off RT-14" });
   await modal.getByRole("button", { name: "Try again" }).click();
+  await modal
+    .getByRole("textbox", { name: /^Password for/ })
+    .fill(scenarioAdmin.signInSecrets.password);
+  await modal.getByRole("button", { name: /^Sign with password/ }).click();
   await expect(modal.getByText("Evaluation v1 · signed")).toBeVisible();
   await modal.getByRole("button", { name: "Start v2" }).click();
   const amend = page.getByRole("dialog", { name: "Start Evaluation v2" });

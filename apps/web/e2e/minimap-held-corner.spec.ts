@@ -30,7 +30,7 @@ async function zoomIntoStage(page: Page) {
 async function settledBox(page: Page) {
   let last = await minimap(page).boundingBox();
   for (let tries = 0; tries < 20; tries += 1) {
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(1_000);
     const next = await minimap(page).boundingBox();
     if (JSON.stringify(next) === JSON.stringify(last)) return next;
     last = next;
