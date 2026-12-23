@@ -2,6 +2,23 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.126.3 (2026-12-23)
+
+### Fixes
+
+- PILOT-092: Keep an outline drawn before the saved annotations load
+
+### Docs
+
+- PILOT-091: Log the v0.126.2 deploy
+- FOUND-002: Fix agent rules on deploys, screen checks and stale steps
+- TEST-056: Close 19 review tasks after a walk of v0.126.2
+
+### Tests
+
+- VIEW-052: Record the hidden tab check in headed Chrome
+- PILOT-091: Match the login spec to sign-out that stays in the app
+
 ## v0.126.2 (2026-12-20)
 
 ### Fixes
