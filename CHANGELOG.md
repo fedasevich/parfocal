@@ -2,6 +2,22 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.126.4 (2026-12-23)
+
+### Fixes
+
+- TEST-064: Open the slide that was pressed first and hold the minimap during a drag
+- TEST-064: Open guided review on an undecided cell when decisions load late
+
+### Tests
+
+- EXP-023: Read the redesigned study console in the dry runs and tick the role
+- TEST-064: Bring stale specs, API lists and UI baselines up to date
+
+### Build and CI
+
+- TEST-064: Upgrade packages with published advisories
+
 ## v0.126.3 (2026-12-23)
 
 ### Fixes
