@@ -8,7 +8,7 @@ export type LiveSlideRow = {
   readonly result_sets: readonly { readonly name: string }[];
   readonly reviews?: readonly {
     readonly task_id: string;
-    readonly user_id: string;
+    readonly user_id?: string | undefined;
     readonly state: string;
   }[];
 };
