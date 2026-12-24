@@ -13,7 +13,6 @@ import {
   AiResultToggle,
   CheckedCard,
   CheckProgress,
-  CheckStateTag,
   OriginMark,
   SignOffCard,
 } from "@parfocal/ui/components/annotate-task";
@@ -63,6 +62,7 @@ import {
   aiCheckCounts,
   aiResultViewOf,
   aiWithChecks,
+  type CheckedAiObject,
   classCountsOf,
   nextSlideOf,
   originMarkOf,
@@ -110,6 +110,7 @@ import { useRefusals } from "../screens/refusals.ts";
 import { ReasonModal } from "../screens/small-modals.tsx";
 import { FreshSignInModal } from "../session/fresh-sign-in-modal.tsx";
 import { currentPath, needsFreshSignIn, takePendingSigning } from "../session/signature-sign-in.ts";
+import { AiObjectRow } from "./ai-object-row.tsx";
 import { GuidedCheck } from "./guided-check.tsx";
 import { DockCard, useDocked } from "./inspector-slots.tsx";
 import { useStageDisplay } from "./stage-display.tsx";
@@ -140,6 +141,8 @@ type AnnotateTaskPanelProps = {
 };
 
 const noSelection: readonly string[] = [];
+const noLayer: readonly LayerObject[] = [];
+const noAi: readonly CheckedAiObject[] = [];
 
 const kindOfObject = (object: string) => (object.startsWith("T") ? "region" : "cell");
 const noPending: ReadonlyMap<string, AiState> = new Map();
@@ -172,7 +175,7 @@ export function AnnotateTaskPanel({
   const me = signedIn?.user_id ?? null;
   const personOf = usePeople();
   const layerQuery = useSharedLayer(taskId, slideId);
-  const layer = okData(layerQuery.data)?.objects ?? [];
+  const layer = okData(layerQuery.data)?.objects ?? noLayer;
   const aiQuery = useSharedAiObjects(taskId, slideId, task.resultSetId !== null);
   const aiList = okData(aiQuery.data);
   const loaded = layerQuery.isSuccess && (task.resultSetId === null || aiQuery.isSuccess);
@@ -321,8 +324,10 @@ export function AnnotateTaskPanel({
       ? null
       : stored.objects.map((item) => item.object);
   const view = aiResultViewOf(task.resultSetId, aiList?.result_name ?? null, aiHidden);
-  const ai = aiWithChecks(aiList?.objects ?? [], layer);
-  const shownAi = view.shown ? ai : [];
+  const aiObjects = aiList?.objects;
+  const ai = useMemo(() => aiWithChecks(aiObjects ?? [], layer), [aiObjects, layer]);
+  const aiChecks = useMemo(() => new Map(ai.map((item) => [item.object, item.check])), [ai]);
+  const shownAi = view.shown ? ai : noAi;
   const drawn = layer.filter((item) => item.source === null && item.deleted_at === null);
   const selectedAi = shownAi.find((object) => object.object === selected);
   const cells = useMemo(() => cellsOf(shownAi, pending), [shownAi, pending]);
@@ -726,11 +731,18 @@ export function AnnotateTaskPanel({
             : (personOf(originMarkOf(selectedAi.copy).authorId)?.initials ?? null),
           scoreHidden,
         );
-  const checkOf = (object: string) => {
-    const waiting = pending.get(object);
-    if (waiting !== undefined) return waiting.deleted ? "deleted" : "edited";
-    return ai.find((item) => item.object === object)?.check ?? "unchecked";
-  };
+  const pickRow = useCallback(
+    (object: string) => setSelected((now) => selectionAfterRowClick(guided, now, object)),
+    [guided, setSelected],
+  );
+  const checkOf = useCallback(
+    (object: string) => {
+      const waiting = pending.get(object);
+      if (waiting !== undefined) return waiting.deleted ? "deleted" : "edited";
+      return aiChecks.get(object) ?? "unchecked";
+    },
+    [pending, aiChecks],
+  );
 
   const reclassSelected = () => {
     if (soleCell === undefined) return;
@@ -926,31 +938,17 @@ export function AnnotateTaskPanel({
             className="m-0 grid max-h-64 list-none gap-0.5 overflow-auto p-0"
           >
             {shownAi.map((object) => (
-              <li key={object.object}>
-                <Button
-                  variant="ghost"
-                  size="text"
-                  block
-                  aria-pressed={object.object === selected}
-                  data-testid="task-object"
-                  data-origin={object.origin}
-                  onClick={() =>
-                    setSelected((now) => selectionAfterRowClick(guided, now, object.object))
-                  }
-                  className="justify-start gap-2 px-1.5 py-1 text-body-sm font-normal text-fg aria-pressed:bg-accent-soft"
-                >
-                  <span className="w-9 shrink-0 font-mono">{object.object}</span>
-                  <OriginMark
-                    origin={object.origin}
-                    author={
-                      object.copy === undefined
-                        ? undefined
-                        : personOf(originMarkOf(object.copy).authorId)
-                    }
-                  />
-                  <CheckStateTag state={object.check} className="ml-auto" />
-                </Button>
-              </li>
+              <AiObjectRow
+                key={object.object}
+                object={object}
+                pressed={object.object === selected}
+                author={
+                  object.copy === undefined
+                    ? undefined
+                    : personOf(originMarkOf(object.copy).authorId)
+                }
+                onPick={pickRow}
+              />
             ))}
             {drawn.map((object) => (
               <li
