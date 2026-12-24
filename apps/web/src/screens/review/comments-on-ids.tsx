@@ -6,6 +6,7 @@ import { Loader } from "@parfocal/ui/components/loader";
 import { MagnificationBar } from "@parfocal/ui/components/magnification-bar";
 import { Person, PersonAvatar } from "@parfocal/ui/components/person";
 import { ObjectIdTag } from "@parfocal/ui/components/tag";
+import { StageCard } from "@parfocal/ui/components/viewer-tools";
 import { Zone } from "@parfocal/ui/components/zone";
 import { useState } from "react";
 import { usePeople } from "../people.ts";
@@ -157,9 +158,9 @@ function CommentsBody({
             {anchor}
           </span>
         </span>
-        <section
+        <StageCard
           aria-label={t`Thread on ${anchor}`}
-          className="absolute top-[37%] left-[calc(42%+48px)] grid w-82 gap-3 rounded-zone border border-line bg-chrome p-3.5 text-fg shadow-pop"
+          className="absolute top-[37%] left-[calc(42%+48px)] grid w-82 gap-3 p-3.5"
         >
           <div className="flex items-center gap-2.5">
             <ObjectIdTag>{anchor}</ObjectIdTag>
@@ -183,8 +184,8 @@ function CommentsBody({
             blind={session.task?.blinded ?? false}
             blindReviewers={blindReviewers}
           />
-        </section>
-        <div className="absolute right-4 bottom-4 grid w-50 gap-1.5 rounded-zone border border-line bg-chrome p-2 shadow-pop">
+        </StageCard>
+        <StageCard className="absolute right-4 bottom-4 grid w-50 gap-1.5 p-2">
           <span className="flex items-center justify-between text-caption text-fg-dim">
             <span>
               <Trans>
@@ -206,7 +207,7 @@ function CommentsBody({
               </Trans>
             </span>
           </span>
-        </div>
+        </StageCard>
         <div className="pointer-events-none absolute inset-x-4 bottom-4">
           <MagnificationBar
             magnification={10}

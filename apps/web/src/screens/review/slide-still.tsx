@@ -1,4 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { StageCard } from "@parfocal/ui/components/viewer-tools";
 import { cn } from "@parfocal/ui/lib/utils";
 import {
   type PointerEvent,
@@ -498,7 +499,8 @@ export function SlideStill({
           role="status"
           data-testid="still-tile-failures"
           data-failed={failedTiles}
-          className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-black/70 px-3 py-1.5 text-body-sm font-medium text-white"
+          data-theme="dark"
+          className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-chrome px-3 py-1.5 text-body-sm font-medium text-fg"
         >
           <Trans>Some tiles did not load. Parts of the slide may look blank.</Trans>
         </span>
@@ -545,7 +547,10 @@ export function SlideStill({
         </span>
       ) : null}
       {hint && !moved && view.kind !== "whole" ? (
-        <span className="pointer-events-none absolute top-4 left-4 inline-flex items-center gap-2 rounded-full bg-black/60 px-3 py-1.5 text-body-sm font-medium text-white">
+        <span
+          data-theme="dark"
+          className="pointer-events-none absolute top-4 left-4 inline-flex items-center gap-2 rounded-full bg-chrome px-3 py-1.5 text-body-sm font-medium text-fg"
+        >
           <Trans>Drag to move, scroll to zoom</Trans>
         </span>
       ) : null}
@@ -602,7 +607,7 @@ function Minimap({
           height: 12,
         };
   return (
-    <div className="absolute top-4 right-4 grid gap-1 rounded-zone border border-line bg-chrome p-1.5 shadow-pop">
+    <StageCard className="absolute top-4 right-4 grid gap-1 p-1.5">
       <div
         className="relative overflow-hidden rounded-md bg-white bg-cover"
         style={{ width, height, backgroundImage: `url(${picture})` }}
@@ -647,6 +652,6 @@ function Minimap({
       <span className="flex justify-between gap-2 px-0.5 text-caption text-fg-dim">
         <span data-phi="">{slideName}</span>
       </span>
-    </div>
+    </StageCard>
   );
 }

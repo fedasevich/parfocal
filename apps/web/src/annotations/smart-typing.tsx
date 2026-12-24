@@ -184,7 +184,8 @@ export function CellTypeTag({
       data-shape={shape.id}
       data-from={hovered === null ? "selection" : "hover"}
       data-type={typed?.type ?? ""}
-      className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-ctl border border-line bg-chrome px-1.5 py-0.5 font-mono text-caption shadow-sm"
+      data-theme="dark"
+      className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-ctl border border-line bg-chrome px-1.5 py-0.5 text-fg font-mono text-caption shadow-sm"
       style={{ left: top.x, top: top.y - 6 }}
     >
       <span className="font-semibold capitalize">{text.name}</span>

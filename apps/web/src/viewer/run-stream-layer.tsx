@@ -97,6 +97,7 @@ function RunStreamPanel({
   return (
     <section
       aria-label={t`Whole-slide run`}
+      data-theme={docked ? undefined : "dark"}
       data-testid="run-stream"
       data-phase={controls.phase}
       data-status={controls.progress?.status ?? "queued"}
@@ -105,7 +106,7 @@ function RunStreamPanel({
       className={
         docked
           ? "flex items-center gap-2 rounded-zone border border-surf-edge bg-surf-section px-3 py-2 text-caption"
-          : "pointer-events-auto absolute bottom-3 left-3 z-10 flex items-center gap-2 rounded-md border border-line bg-chrome px-3 py-2 text-caption shadow-sm"
+          : "pointer-events-auto absolute bottom-3 left-3 z-10 flex items-center gap-2 rounded-md border border-line bg-chrome px-3 py-2 text-caption text-fg shadow-sm"
       }
     >
       <RunTilesMap tiles={controls.tiles} slide={slide} />
@@ -188,6 +189,7 @@ function TaskRunStatus({ join, streamed }: { join: TaskRunJoin; streamed: number
   return (
     <p
       role="status"
+      data-theme={docked ? undefined : "dark"}
       data-testid="annotate-run"
       data-phase={join.phase}
       data-run={join.runId ?? ""}

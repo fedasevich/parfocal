@@ -1,6 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { Thread } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
+import { StageCard } from "@parfocal/ui/components/viewer-tools";
 import type { SlideArea } from "@parfocal/viewer-engine";
 import { useEffect, useState } from "react";
 import { slideToScreen } from "../viewer/viewer-engine.ts";
@@ -140,10 +141,10 @@ export function SelectionComment({
         </Button>
       </ContextExtra>
       {menu === null ? null : (
-        <div
+        <StageCard
           role="menu"
           data-testid="stage-menu"
-          className="pointer-events-auto absolute z-20 grid min-w-48 rounded-ctl border border-line bg-chrome p-1 shadow-pop"
+          className="pointer-events-auto absolute z-20 grid min-w-48 p-1"
           style={{ left: menu.x, top: menu.y }}
         >
           <Button
@@ -158,7 +159,7 @@ export function SelectionComment({
           >
             {words}
           </Button>
-        </div>
+        </StageCard>
       )}
     </>
   );

@@ -56,7 +56,8 @@ export function StageDockTools(given: StageRailProps) {
   return (
     <div
       data-slot="stage-tools"
-      className="absolute bottom-3.5 left-1/2 z-6 flex -translate-x-1/2 items-center gap-0.5 rounded-zone border border-line bg-chrome p-1.25 shadow-pop"
+      data-theme="dark"
+      className="absolute bottom-3.5 left-1/2 z-6 flex -translate-x-1/2 items-center gap-0.5 rounded-zone border border-line bg-chrome p-1.25 text-fg shadow-pop"
     >
       {props.rail.map((group) => (
         <div

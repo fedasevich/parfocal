@@ -35,6 +35,7 @@ export function CellHoverCard({
     <div
       role="tooltip"
       data-slot="cell-hover-card"
+      data-theme="dark"
       data-cell={cell.id}
       data-type={cell.type?.name}
       className={cn(

@@ -381,12 +381,13 @@ function SmartMinimap({
   return (
     <div
       data-slot="smart-minimap"
+      data-theme="dark"
       data-size={size}
       data-faded={carried || pointer || grip === "held" ? undefined : faded || undefined}
       data-carried={carried ? true : undefined}
       data-pinned={move?.pinned || undefined}
       className={cn(
-        "absolute z-3 rounded-zone border border-line bg-chrome p-1.5 shadow-pop transition-[left,top,opacity] duration-(--motion-slow) data-carried:cursor-grabbing data-carried:transition-none data-faded:opacity-28 motion-reduce:transition-none",
+        "absolute z-3 rounded-zone border border-line bg-chrome p-1.5 text-fg shadow-pop transition-[left,top,opacity] duration-(--motion-slow) data-carried:cursor-grabbing data-carried:transition-none data-faded:opacity-28 motion-reduce:transition-none",
         className,
       )}
       style={{
@@ -625,7 +626,8 @@ function WholeSlidePeek({
       <div
         role="dialog"
         aria-label={t`Whole slide`}
-        className="relative flex max-h-full flex-col gap-2.5 rounded-[14px] border border-line bg-chrome px-3.5 py-3 shadow-pop motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-95"
+        data-theme="dark"
+        className="relative flex max-h-full flex-col gap-2.5 rounded-[14px] border border-line bg-chrome px-3.5 py-3 text-fg shadow-pop motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-95"
       >
         <div className="flex items-center justify-between gap-4">
           <div className="grid">

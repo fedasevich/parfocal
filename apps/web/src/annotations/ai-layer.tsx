@@ -544,6 +544,7 @@ export function AiLayer({
       {tagAt ? (
         <span
           data-testid="ai-tag"
+          data-theme="dark"
           className="pointer-events-none absolute -translate-y-full whitespace-nowrap rounded-md border border-line bg-chrome px-1.5 py-0.5 text-body-sm text-fg"
           style={{ left: tagAt.x, top: tagAt.y - 6 }}
         >

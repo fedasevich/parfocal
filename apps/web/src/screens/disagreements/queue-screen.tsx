@@ -456,6 +456,7 @@ export function QueueScreen({ taskId }: { taskId: string }) {
                 className={`relative flex overflow-hidden rounded-zone bg-canvas ${bigView ? "h-[max(420px,70vh)] shrink-0" : "h-[360px]"}`}
               >
                 <Button
+                  data-theme="dark"
                   size="sm"
                   data-testid="queue-expand"
                   aria-pressed={bigView}

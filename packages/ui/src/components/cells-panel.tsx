@@ -57,6 +57,7 @@ function CellsPanel({
   return (
     <section
       data-slot="cells-panel"
+      data-theme="dark"
       data-folded={fold || undefined}
       aria-label={t`Cells in your sample`}
       className={cn(
@@ -186,6 +187,7 @@ function CellsLauncher({ decided, total, className, ...props }: CellsLauncherPro
     <button
       type="button"
       data-slot="cells-launcher"
+      data-theme="dark"
       title={t`Show the cells panel`}
       className={cn(
         "inline-flex cursor-pointer items-center gap-2 rounded-zone border border-line bg-chrome px-3 py-2 text-fg shadow-pop",
@@ -217,6 +219,7 @@ function CellCluster({ split, className, ...props }: CellClusterProps) {
     <button
       type="button"
       data-slot="cell-cluster"
+      data-theme="dark"
       title={t`The ${total} sampled cells sit close together here. Click to zoom to them`}
       className={cn(
         "inline-flex cursor-pointer items-center gap-2.5 rounded-full border border-line bg-[color-mix(in_srgb,var(--chrome)_92%,transparent)] py-1 pr-4 pl-1 text-left text-fg shadow-pop",

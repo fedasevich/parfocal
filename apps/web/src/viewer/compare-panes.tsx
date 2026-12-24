@@ -10,6 +10,7 @@ import {
   type PaneSide,
   type PaneSlide,
   SlidesOnScreenPanel,
+  StageCard,
 } from "@parfocal/ui/components/viewer-tools";
 import {
   alignViews,
@@ -471,10 +472,10 @@ export function useCompare(input: CompareInput | null): StageCompare | null {
         density={leftSet.density}
         objects={leftSet.objects}
         notice={
-          <div
+          <StageCard
             role="status"
             data-testid="turned-home-notice"
-            className="absolute top-21 left-3 z-4 flex items-center gap-2 rounded-[10px] border border-line bg-chrome px-3 py-1.5 text-caption shadow-pop"
+            className="absolute top-21 left-3 z-4 flex items-center gap-2 px-3 py-1.5 text-caption"
           >
             <span>
               <Trans>Turned {homeRotation}°. Drawing and editing work at 0°.</Trans>
@@ -482,7 +483,7 @@ export function useCompare(input: CompareInput | null): StageCompare | null {
             <Button size="xs" onClick={() => turn(homeSide, homeShown(), { to: 0 })}>
               <Trans>Back to 0°</Trans>
             </Button>
-          </div>
+          </StageCard>
         }
         picking={false}
         pickerSlides={[]}
@@ -532,9 +533,9 @@ export function useCompare(input: CompareInput | null): StageCompare | null {
     homeFrame !== null &&
     stillSides.every((side) => slideOn(side) === undefined || frames[side] !== undefined);
   const controls = (
-    <section
+    <StageCard
       aria-label={t`Compare options`}
-      className="absolute top-3 right-3 z-20 grid max-h-[calc(100%-1.5rem)] w-80 gap-3 overflow-y-auto rounded-zone border border-line bg-chrome p-3 shadow-pop"
+      className="absolute top-3 right-3 z-20 grid max-h-[calc(100%-1.5rem)] w-80 gap-3 overflow-y-auto p-3"
     >
       <SlidesOnScreenPanel slots={slots} onChange={openPicker} onSwap={swap} />
       <PanelSection title={t`Views`}>
@@ -602,7 +603,7 @@ export function useCompare(input: CompareInput | null): StageCompare | null {
           </p>
         </div>
       </PanelSection>
-    </section>
+    </StageCard>
   );
   const panes = (
     <>
@@ -640,9 +641,9 @@ export function useCompare(input: CompareInput | null): StageCompare | null {
         );
       })}
       {options ? controls : null}
-      <div
+      <StageCard
         data-slot="floating-pill"
-        className={`absolute ${docked ? "bottom-[4.75rem]" : "bottom-4"} left-1/2 z-20 flex min-h-8 -translate-x-1/2 items-center gap-3 rounded-[10px] border border-line bg-chrome px-3 py-1.25 text-caption whitespace-nowrap shadow-pop`}
+        className={`absolute ${docked ? "bottom-[4.75rem]" : "bottom-4"} left-1/2 z-20 flex min-h-8 -translate-x-1/2 items-center gap-3 px-3 py-1.25 text-caption whitespace-nowrap`}
         onPointerLeave={() => sender.leave()}
       >
         <span>
@@ -693,7 +694,7 @@ export function useCompare(input: CompareInput | null): StageCompare | null {
         <Button size="xs" variant="ghost" onClick={input.onClose}>
           <Trans>Close compare</Trans>
         </Button>
-      </div>
+      </StageCard>
     </>
   );
   return {

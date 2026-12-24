@@ -79,13 +79,15 @@ export function StageGuidedView({
         <span
           data-testid="stage-pan-hint"
           data-minimap-block
-          className="pointer-events-none absolute top-4 left-4 z-3 inline-flex h-8 items-center gap-2 rounded-full bg-[rgb(17_17_17/0.72)] px-3 text-body-sm font-medium text-white"
+          data-theme="dark"
+          className="pointer-events-none absolute top-4 left-4 z-3 inline-flex h-8 items-center gap-2 rounded-full bg-chrome px-3 text-body-sm font-medium text-fg"
         >
           <Icon name="hand" />
           {t`Hold Space and drag to move, scroll to zoom`}
         </span>
       )}
       <div
+        data-theme="dark"
         data-testid="stage-guided-view"
         data-minimap-block
         data-moved={moved}

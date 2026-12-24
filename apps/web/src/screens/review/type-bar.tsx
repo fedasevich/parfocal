@@ -70,7 +70,8 @@ export function TypeBar({
       data-testid="cell-type-bar"
       data-chosen={chosen ?? ""}
       title={disabledReason}
-      className="pointer-events-auto absolute z-4 flex items-center gap-1 rounded-zone border border-line bg-chrome p-1 shadow-pop"
+      data-theme="dark"
+      className="pointer-events-auto absolute z-4 flex items-center gap-1 rounded-zone border border-line bg-chrome p-1 text-fg shadow-pop"
       style={{ left: box.left, top: box.top, width: box.width, height: box.height }}
     >
       {typeOptions.map((option) => (

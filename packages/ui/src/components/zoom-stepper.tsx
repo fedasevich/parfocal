@@ -24,7 +24,7 @@ function ZoomStepper({
       data-slot="zoom-stepper"
       aria-label={t`Zoom`}
       className={cn(
-        "m-0 flex h-10 min-w-0 items-center gap-1 rounded-ctl border border-line-strong bg-chrome px-1 py-0",
+        "m-0 flex h-10 min-w-0 items-center gap-1 rounded-ctl border border-line-strong bg-chrome px-1 py-0 text-fg",
         className,
       )}
       {...props}

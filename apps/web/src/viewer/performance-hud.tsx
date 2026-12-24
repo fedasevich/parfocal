@@ -61,6 +61,7 @@ export default function PerformanceHud({
 
   return (
     <div
+      data-theme="dark"
       data-testid="lab-hud"
       data-corner={corner}
       className={`absolute ${cornerClasses[corner]} flex items-start gap-2 rounded-ctl border border-line bg-chrome px-2 py-1 font-mono text-caption text-fg`}

@@ -31,7 +31,7 @@ export function CameraBar({
 }) {
   const { t } = useLingui();
   return (
-    <div className="absolute bottom-4 left-4 flex items-center gap-2">
+    <div data-theme="dark" className="absolute bottom-4 left-4 flex items-center gap-2">
       {showDone ? null : (
         <Button
           size="lg"
