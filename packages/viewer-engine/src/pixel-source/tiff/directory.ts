@@ -189,6 +189,20 @@ export async function loadTag(image: GeoTIFFImage, tag: TagName): Promise<unknow
   return image.fileDirectory.loadValue(tag);
 }
 
+export async function loadTileOffsets(image: GeoTIFFImage): Promise<boolean> {
+  try {
+    await loadTag(image, "TileOffsets");
+    return true;
+  } catch {
+    const offsets = image.fileDirectory.deferredArrays.get(tileOffsetsTag);
+    if (offsets !== undefined) {
+      offsets.fullFetchPromise = null;
+      offsets.fetchIndexPromises.clear();
+    }
+    return false;
+  }
+}
+
 export async function loadByteCounts(image: GeoTIFFImage): Promise<ArrayLike<number> | null> {
   const counts: unknown = await loadTag(image, "TileByteCounts");
   if (

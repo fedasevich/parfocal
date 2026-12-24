@@ -57,7 +57,7 @@ interface Call {
   readonly end: number;
 }
 
-async function openRecorded() {
+async function openRecorded(refuses: (from: number) => boolean = () => false) {
   const file = manyTileTiff();
   const calls: Call[] = [];
   const t0 = performance.now();
@@ -68,6 +68,7 @@ async function openRecorded() {
     calls.push({ range, start, end: performance.now() - t0 });
     const match = /^bytes=(\d+)-(\d+)$/.exec(range ?? "");
     const from = match ? Number(match[1]) : 0;
+    if (refuses(from)) throw new TypeError("Failed to fetch");
     const to = match ? Math.min(Number(match[2]) + 1, file.length) : file.length;
     if (from >= file.length) {
       return new Response(null, {
@@ -155,5 +156,19 @@ describe("the byte requests of one tile", () => {
     } finally {
       source.close();
     }
+  });
+
+  it("ask for the tile offsets again after a read of them failed", async () => {
+    let offline = true;
+    const offsetsFrom = manyTileTiff().length - columns * rows * 4;
+    const { source } = await openRecorded(
+      (from) => offline && from >= Math.floor(offsetsFrom / blockSize) * blockSize,
+    );
+    await assert.rejects(readTile(source, 0, 0));
+    await assert.rejects(readTile(source, 0, 0));
+    offline = false;
+    await readTile(source, 0, 0);
+    await readTile(source, 1, 0);
+    source.close();
   });
 });

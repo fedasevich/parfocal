@@ -29,6 +29,7 @@ import {
   listPages,
   loadByteCounts,
   loadTag,
+  loadTileOffsets,
   openTiff,
   type TiffPage,
 } from "./directory.ts";
@@ -392,10 +393,9 @@ export async function openTiffSource(request: OpenRequest): Promise<PixelSource>
       [level.image, ...level.siblings].map((image) => {
         let load = offsetLoads.get(image);
         if (load === undefined) {
-          load = loadTag(image, "TileOffsets").then(
-            () => undefined,
-            () => undefined,
-          );
+          load = loadTileOffsets(image).then((loaded) => {
+            if (!loaded) offsetLoads.delete(image);
+          });
           offsetLoads.set(image, load);
         }
         return load;
