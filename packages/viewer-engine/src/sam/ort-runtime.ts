@@ -2,7 +2,7 @@ import * as ort from "onnxruntime-web/webgpu";
 import { wasmMjsUrl, wasmUrl } from "./ort-wasm-urls.js";
 import type { SamRuntime, SamSession, SamTensor } from "./runtime.ts";
 import type { SamProvider } from "./variants.ts";
-import { loadWasmBinary } from "./wasm-binary.ts";
+import { createWasmBinary } from "./wasm-binary.ts";
 
 interface LosableDevice {
   readonly lost: Promise<{ readonly message: string }>;
@@ -42,11 +42,10 @@ export function createOrtRuntime(hardwareConcurrency: number): SamRuntime {
   ort.env.wasm.wasmPaths = { mjs: wasmMjsUrl };
   ort.env.wasm.numThreads = hardwareConcurrency;
   ort.env.logLevel = "error";
-  let wasmBinary: Promise<ArrayBuffer> | undefined;
+  const wasmBinary = createWasmBinary(wasmUrl);
   return {
     async createSession(bytes: Uint8Array, provider: SamProvider) {
-      wasmBinary ??= loadWasmBinary(wasmUrl);
-      ort.env.wasm.wasmBinary = await wasmBinary;
+      ort.env.wasm.wasmBinary = await wasmBinary();
       const session = await ort.InferenceSession.create(bytes, {
         executionProviders: [provider],
         logSeverityLevel: 3,
