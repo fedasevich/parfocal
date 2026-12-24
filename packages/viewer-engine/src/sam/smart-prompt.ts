@@ -80,26 +80,46 @@ export function samPixels(rgb: Uint8Array, frame: SamFrame): Float32Array<ArrayB
   const columnWeights = new Float32Array(fittedWidth);
   for (let x = 0; x < fittedWidth; x++) {
     const [low, high, weight] = sourceIndex(x, ratioX, patch.width);
-    columns[x * 2] = low;
-    columns[x * 2 + 1] = high;
+    columns[x * 2] = low * 3;
+    columns[x * 2 + 1] = high * 3;
     columnWeights[x] = weight;
   }
+  const stretchRow = (row: number, into: Float64Array) => {
+    const start = row * patch.width * 3;
+    for (let x = 0; x < fittedWidth; x++) {
+      const low = start + (columns[x * 2] ?? 0);
+      const high = start + (columns[x * 2 + 1] ?? 0);
+      const weight = columnWeights[x] ?? 0;
+      for (let channel = 0; channel < 3; channel++) {
+        into[channel * fittedWidth + x] =
+          (rgb[low + channel] ?? 0) * (1 - weight) + (rgb[high + channel] ?? 0) * weight;
+      }
+    }
+  };
+  let top = new Float64Array(fittedWidth * 3);
+  let bottom = new Float64Array(fittedWidth * 3);
+  let topRow = -1;
+  let bottomRow = -1;
   for (let y = 0; y < fittedHeight; y++) {
     const [lowRow, highRow, rowWeight] = sourceIndex(y, ratioY, patch.height);
-    for (let x = 0; x < fittedWidth; x++) {
-      const lowColumn = columns[x * 2] ?? 0;
-      const highColumn = columns[x * 2 + 1] ?? 0;
-      const columnWeight = columnWeights[x] ?? 0;
-      for (let channel = 0; channel < 3; channel++) {
-        const at = (row: number, column: number) =>
-          rgb[(row * patch.width + column) * 3 + channel] ?? 0;
-        const top =
-          at(lowRow, lowColumn) * (1 - columnWeight) + at(lowRow, highColumn) * columnWeight;
-        const bottom =
-          at(highRow, lowColumn) * (1 - columnWeight) + at(highRow, highColumn) * columnWeight;
-        const value = top * (1 - rowWeight) + bottom * rowWeight;
-        out[channel * plane + y * samImageSize + x] =
-          (value - (samPixelMean[channel] ?? 0)) / (samPixelStd[channel] ?? 1);
+    if (topRow !== lowRow) {
+      [top, bottom] = [bottom, top];
+      [topRow, bottomRow] = [bottomRow, topRow];
+      if (topRow !== lowRow) stretchRow(lowRow, top);
+      topRow = lowRow;
+    }
+    if (bottomRow !== highRow) {
+      stretchRow(highRow, bottom);
+      bottomRow = highRow;
+    }
+    for (let channel = 0; channel < 3; channel++) {
+      const mean = samPixelMean[channel] ?? 0;
+      const std = samPixelStd[channel] ?? 1;
+      const from = channel * fittedWidth;
+      const to = channel * plane + y * samImageSize;
+      for (let x = 0; x < fittedWidth; x++) {
+        const value = (top[from + x] ?? 0) * (1 - rowWeight) + (bottom[from + x] ?? 0) * rowWeight;
+        out[to + x] = (value - mean) / std;
       }
     }
   }
