@@ -21,6 +21,7 @@ import {
   layerNames,
   onLayerComment,
   onRowThread,
+  publishLayerNames,
   publishThreadCounts,
   useLayerNames,
 } from "./comment-bus.ts";
@@ -507,7 +508,13 @@ export function PinLayer({
     () => publishWantedResults(slideId, wantedIds === "" ? [] : wantedIds.split(",")),
     [slideId, wantedIds],
   );
-  useEffect(() => () => publishWantedResults(slideId, []), [slideId]);
+  useEffect(
+    () => () => {
+      publishWantedResults(slideId, []);
+      publishLayerNames([]);
+    },
+    [slideId],
+  );
   const referenceSource = `pins:${slideId}`;
   const drawn = useMemo(() => drawnReferences(doc, codes), [doc, codes]);
   useEffect(() => publishReferences(referenceSource, [...drawn, ...anchorReferences(threads)]));
