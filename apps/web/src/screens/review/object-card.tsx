@@ -322,6 +322,7 @@ type ObjectCardProps = {
   answersElsewhere?: boolean;
   readOnly?: boolean;
   disagreeOpen: boolean;
+  editing?: boolean;
   note: ReactNode;
   coach?: ReactNode;
   history?: ReactNode;
@@ -373,6 +374,7 @@ export function ObjectCard({
   drawingMissed = false,
   onAddMissed,
   addingMissed = false,
+  editing = false,
 }: ObjectCardProps) {
   const { t } = useLingui();
   const [changingFor, setChangingFor] = useState<string | null>(null);
@@ -484,7 +486,7 @@ export function ObjectCard({
           </fieldset>
           {note}
         </CardPart>
-        {readOnly ? null : (
+        {readOnly || editing ? null : (
           <CardPart part="fix" label={t`Fix it yourself, optional`}>
             {typePicker ?? (
               <div className="flex flex-wrap items-center gap-2">
@@ -493,11 +495,12 @@ export function ObjectCard({
                     <Icon name="poly" />
                     <Trans>Edit shape</Trans>
                   </Button>
-                ) : null}
-                <Button onClick={() => onFix("outline")}>
-                  <Icon name="pen" />
-                  <Trans>Redraw the outline</Trans>
-                </Button>
+                ) : (
+                  <Button onClick={() => onFix("outline")}>
+                    <Icon name="pen" />
+                    <Trans>Redraw the outline</Trans>
+                  </Button>
+                )}
                 {fixes.includes("type") ? (
                   <Button onClick={() => onFix("type")}>
                     <Icon name="pen" />

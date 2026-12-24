@@ -83,8 +83,8 @@ export function OutlineSettle({
               </Trans>
             ) : (
               <Trans>
-                Drag a point, or the dot on an edge to add one. Select a point and press Backspace
-                to remove it. Done settles the outline, and decision keys wait until then.
+                Drag a point, or a small dot between two points to add one. Select a point and press
+                Backspace to remove it. Done settles the outline, and decision keys wait until then.
               </Trans>
             )}
           </small>
@@ -109,23 +109,23 @@ export function OutlineSettle({
             {settled === "drawn" ? (
               <Trans>A new outline is settled.</Trans>
             ) : settled !== "none" ? null : choices.length === 0 && drawn ? (
-              <Trans>Draw a new outline if the drawn one is wrong.</Trans>
+              <Trans>Adjust the drawn outline if it is wrong.</Trans>
             ) : choices.length === 0 ? (
-              <Trans>Draw a new outline if the AI's is wrong.</Trans>
+              <Trans>Adjust the AI's outline if it is wrong.</Trans>
+            ) : canCopy ? (
+              <Trans>Pick one outline, or adjust it yourself.</Trans>
             ) : (
               <Trans>Pick one outline or draw a new one.</Trans>
             )}
           </small>
-          <span className="flex flex-wrap justify-end gap-2">
-            {canCopy ? (
-              <Button size="xs" variant="secondary" disabled={busy} onClick={() => onDraw("copy")}>
-                <Trans>Adjust the outline</Trans>
-              </Button>
-            ) : null}
-            <Button size="xs" variant="secondary" disabled={busy} onClick={() => onDraw("scratch")}>
-              <Trans>Draw a new outline</Trans>
-            </Button>
-          </span>
+          <Button
+            size="xs"
+            variant="secondary"
+            disabled={busy}
+            onClick={() => onDraw(canCopy ? "copy" : "scratch")}
+          >
+            {canCopy ? <Trans>Adjust the outline</Trans> : <Trans>Draw a new outline</Trans>}
+          </Button>
         </span>
       )}
     </section>

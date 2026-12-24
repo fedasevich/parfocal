@@ -144,7 +144,7 @@ test("a disagreed object shows the decision, the reasons, the optional fix and m
   await expect(why.getByRole("button", { name: /Decision notes|Add a note/ })).toBeVisible();
   const fix = part(page, "fix");
   await expect(fix.getByText("Fix it yourself, optional")).toBeVisible();
-  await expect(fix.getByRole("button", { name: "Redraw the outline" })).toBeVisible();
+  await expect(fix.getByRole("button", { name: "Edit shape" })).toBeVisible();
   await expect(fix.getByRole("button", { name: "Change the type" })).toBeVisible();
   await expectMovingOn(page);
   await row.getByRole("button", { name: "Change", exact: true }).click();

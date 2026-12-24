@@ -72,7 +72,7 @@ test("a reviewer redraws a region from the live card, sees it over the AI one an
   await reason.click();
   await expect(reason).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByTestId("outline-editor")).toHaveAttribute("data-editing", object);
-  await panel.getByRole("button", { name: "Redraw the outline" }).click();
+  await panel.getByRole("button", { name: "Draw from scratch" }).click();
   const redraw = panel.getByTestId("shape-edit-bar");
   await expect(redraw).toContainText(`Click around ${object}`);
   await expect(redraw.getByRole("button", { name: "Finish outline" })).toBeDisabled();
@@ -127,7 +127,8 @@ test("a reviewer changes the type of a cell from the live card and keeps its out
   await zoomOntoCells(page);
   await expect(page.getByTestId("review-object-outlines")).toHaveAttribute("data-reviewed", object);
 
-  await panel.getByRole("button", { name: "Redraw the outline" }).click();
+  await panel.getByRole("button", { name: "Edit shape" }).click();
+  await panel.getByRole("button", { name: "Draw from scratch" }).click();
   const again = editRequest(page, "PUT", object);
   await drawSquare(page);
   await page.keyboard.press("Enter");
@@ -156,14 +157,14 @@ test("a task at the default certainty style opens the reasons and the fix button
 }) => {
   const panel = await openGuided(page, "", rt16);
   await disagreeOnCurrent(page, panel);
-  await expect(panel.getByRole("button", { name: "Redraw the outline" })).toBeVisible();
+  await expect(panel.getByRole("button", { name: "Edit shape" })).toBeVisible();
   await expect(panel.getByRole("button", { name: "Change the type" })).toBeVisible();
 });
 
 test("a read only reviewer sees no fix buttons on the live card", async ({ page }) => {
   const panel = await openGuided(page, "&as=DH");
   await expect(panel.getByRole("button", { name: /Disagree/ })).toHaveCount(0);
-  await expect(panel.getByRole("button", { name: "Redraw the outline" })).toHaveCount(0);
+  await expect(panel.getByRole("button", { name: "Edit shape" })).toHaveCount(0);
   await expect(panel.getByRole("button", { name: "Change the type" })).toHaveCount(0);
 });
 
@@ -181,7 +182,8 @@ test(
     if (await start.isVisible()) await start.click();
     const object = (await panel.getAttribute("data-current")) ?? "";
     await disagreeOnCurrent(page, panel);
-    await panel.getByRole("button", { name: "Redraw the outline" }).click();
+    await panel.getByRole("button", { name: "Edit shape" }).click();
+    await panel.getByRole("button", { name: "Draw from scratch" }).click();
     await drawSquare(page);
     await panel.getByRole("button", { name: "Finish outline" }).click();
     await panel.getByTestId("shape-edit-bar").getByRole("button", { name: "Done" }).click();

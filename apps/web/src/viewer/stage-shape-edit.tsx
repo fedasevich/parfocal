@@ -230,24 +230,19 @@ export function StageShapeEditBar({
   onDiscard?: () => void;
 }) {
   const { t } = useLingui();
-  const bar = useRef<HTMLFieldSetElement>(null);
   const drawing = tool === "handles" && work?.sketch != null;
-  useEffect(() => {
-    bar.current?.scrollIntoView({ block: "nearest" });
-  }, []);
   const hints: Record<ShapeTool, string> = {
-    handles: t`Drag a point or the outline of ${object}. Drag the dot on an edge to add a point, Alt+click a point or select it and press Backspace to remove it. Done saves the outline once, Esc discards it.`,
+    handles: t`Drag a point or the outline of ${object}. Drag a small dot between two points to add one. Alt+click a point, or select it and press Backspace, to remove it. Done saves the outline.`,
     brush: t`Paint to add to ${object}, hold Shift to erase. The [ and ] keys change the size.`,
     cut: t`Draw a line across ${object} to split it into parts.`,
     merge: t`Click the regions to merge with ${object}, then press Merge.`,
   };
   return (
     <fieldset
-      ref={bar}
       data-testid="shape-edit-bar"
       data-tool={tool}
       aria-label={t`Edit the outline of ${object}`}
-      className="m-0 flex min-w-0 flex-col gap-2 rounded-ctl border border-line p-3"
+      className="sticky top-0 bottom-0 z-20 m-0 flex min-w-0 flex-col gap-2 rounded-ctl border border-line bg-chrome p-3 shadow-pop"
     >
       <p className="m-0 text-body-sm text-fg">
         {drawing

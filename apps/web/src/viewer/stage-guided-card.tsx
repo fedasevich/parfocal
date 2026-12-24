@@ -16,6 +16,7 @@ import { useResolvedSettings } from "../shell/resolved-settings.ts";
 
 export type GuidedFix = {
   readonly open: boolean;
+  readonly editing: boolean;
   readonly offered: boolean;
   readonly shapeable: boolean;
   readonly onEditShape: (() => void) | null;
@@ -27,6 +28,7 @@ export type GuidedFix = {
 
 const noFix: GuidedFix = {
   open: false,
+  editing: false,
   offered: false,
   shapeable: false,
   onEditShape: null,
@@ -94,7 +96,7 @@ export function StageGuidedCard({
     </button>
   ) : null;
   const fixesShown = !readOnly && answersOff === undefined;
-  const redoOffered = fixesShown && fix.offered && kept?.value === "disagree";
+  const redoOffered = fixesShown && !fix.editing && fix.offered && kept?.value === "disagree";
   const editShape = fixesShown ? fix.onEditShape : null;
   const fixRow =
     redoOffered || editShape !== null ? (
@@ -108,10 +110,12 @@ export function StageGuidedCard({
         )}
         {redoOffered ? (
           <>
-            <Button onClick={() => fix.onFix("outline")}>
-              <Icon name="pen" />
-              <Trans>Redraw the outline</Trans>
-            </Button>
+            {editShape === null ? (
+              <Button onClick={() => fix.onFix("outline")}>
+                <Icon name="pen" />
+                <Trans>Redraw the outline</Trans>
+              </Button>
+            ) : null}
             <Button onClick={() => fix.onFix("type")}>
               <Icon name="pen" />
               <Trans>Change the type</Trans>
@@ -154,6 +158,7 @@ export function StageGuidedCard({
         answersElsewhere={readOnly}
         readOnly={readOnly}
         disagreeOpen={fix.open && !readOnly}
+        editing={fix.editing}
         note={note}
         coach={coach}
         history={<ObjectEditHistory versions={history} classes={session.classes} />}
@@ -171,23 +176,25 @@ export function StageGuidedCard({
         addingMissed={addingMissed}
       />
       {stepTip}
-      <CardPart part="moving" className="flex items-center justify-between">
-        <Button
-          variant="ghost"
-          disabled={position <= 1}
-          title={position <= 1 ? t`This is the first object` : undefined}
-          onClick={onPrevious}
-        >
-          <Icon name="back" />
-          <Trans>Previous</Trans>
-          <Keycap action={previousObjectAction} size="sm" />
-        </Button>
-        <Button variant="primary" onClick={onSkip}>
-          {kept ? t`Next` : t`Skip for now`}
-          <Keycap action={nextObjectAction} size="sm" />
-          <Icon name="next" />
-        </Button>
-      </CardPart>
+      {fix.editing ? null : (
+        <CardPart part="moving" className="flex items-center justify-between">
+          <Button
+            variant="ghost"
+            disabled={position <= 1}
+            title={position <= 1 ? t`This is the first object` : undefined}
+            onClick={onPrevious}
+          >
+            <Icon name="back" />
+            <Trans>Previous</Trans>
+            <Keycap action={previousObjectAction} size="sm" />
+          </Button>
+          <Button variant="primary" onClick={onSkip}>
+            {kept ? t`Next` : t`Skip for now`}
+            <Keycap action={nextObjectAction} size="sm" />
+            <Icon name="next" />
+          </Button>
+        </CardPart>
+      )}
     </div>
   );
 }

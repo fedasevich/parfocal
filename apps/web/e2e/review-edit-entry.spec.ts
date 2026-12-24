@@ -48,7 +48,7 @@ test("on a 5-point cell the number keys answer how sure, and a low answer offers
   expect(body.answer).toBe("1");
   expect(body.reasons ?? []).toEqual([]);
   await expect(panel.getByText("You disagree with the AI on C2")).toBeVisible();
-  await expect(panel.getByRole("button", { name: "Redraw the outline" })).toBeVisible();
+  await expect(panel.getByRole("button", { name: "Edit shape" })).toBeVisible();
   await expect(panel.getByRole("button", { name: "Change the type" })).toBeVisible();
 });
 
@@ -100,7 +100,7 @@ test("a decided disagree keeps its fixes and its reason when Disagree is pressed
     .getByRole("button", { name: "Change", exact: true })
     .click();
   const fixRow = panel.getByTestId("object-fix-row");
-  await expect(fixRow.getByRole("button", { name: "Redraw the outline" })).toBeVisible();
+  await expect(fixRow.getByRole("button", { name: /Edit shape/ })).toBeVisible();
   await expect(fixRow.getByRole("button", { name: "Change the type" })).toBeVisible();
   let saves = 0;
   page.on("request", (request) => {
