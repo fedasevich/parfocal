@@ -2,6 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Banner, InlineState } from "@parfocal/ui/components/banner";
 import { Button } from "@parfocal/ui/components/button";
 import { Icon } from "@parfocal/ui/components/icon";
+import { ZoomStepper } from "@parfocal/ui/components/zoom-stepper";
 import { cn } from "@parfocal/ui/lib/utils";
 import type { ReactNode } from "react";
 import { ConnectionBanner } from "../../shell/connection-banner.tsx";
@@ -30,7 +31,7 @@ export function CameraBar({
 }) {
   const { t } = useLingui();
   return (
-    <div className="absolute bottom-4 left-4 flex items-center gap-2">
+    <div data-theme="dark" className="absolute bottom-4 left-4 flex items-center gap-2">
       {showDone ? null : (
         <Button
           size="lg"
@@ -42,35 +43,12 @@ export function CameraBar({
           <Trans>Back to {currentId}</Trans>
         </Button>
       )}
-      <fieldset
-        aria-label={t`Zoom`}
-        className="m-0 inline-flex h-10 min-w-0 items-center rounded-ctl border border-line-strong bg-btn-bg p-0"
-      >
-        <Button
-          variant="ghost"
-          size="icon-lg"
-          aria-label={t`Zoom out`}
-          title={t`Zoom out (−)`}
-          onClick={() => onCamera({ ...shown, scale: shown.scale / 1.4 })}
-        >
-          <Icon name="minus" />
-        </Button>
-        <span
-          className="min-w-14 text-center font-mono text-body-sm font-semibold"
-          title={t`Magnification on screen`}
-        >
-          {readout(view, shown)}
-        </span>
-        <Button
-          variant="ghost"
-          size="icon-lg"
-          aria-label={t`Zoom in`}
-          title={t`Zoom in (+)`}
-          onClick={() => onCamera({ ...shown, scale: shown.scale * 1.4 })}
-        >
-          <Icon name="plus" />
-        </Button>
-      </fieldset>
+      <ZoomStepper
+        readout={readout(view, shown)}
+        readoutProps={{ title: t`Magnification on screen` }}
+        onZoomOut={() => onCamera({ ...shown, scale: shown.scale / 1.4 })}
+        onZoomIn={() => onCamera({ ...shown, scale: shown.scale * 1.4 })}
+      />
       <Button
         size="lg"
         className={

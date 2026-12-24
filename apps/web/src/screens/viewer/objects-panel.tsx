@@ -200,15 +200,16 @@ export function NoteBlock({
     );
   } else if (answer) {
     noteBlock = (
-      <button
-        type="button"
+      <Button
+        variant="ghost"
+        size="text"
         onClick={() => onNote({ open: true, reasons: answer.reasons, text: "" })}
-        className="inline-flex w-fit cursor-pointer items-center gap-1.5 border-0 bg-transparent p-0 text-body-sm font-medium text-fg-dim hover:text-fg"
+        className="w-fit text-body-sm"
       >
         <Icon name="comment" />
         <Trans>Add a note</Trans>
         <Keycap action={noteAction} size="sm" />
-      </button>
+      </Button>
     );
   }
   return noteBlock;

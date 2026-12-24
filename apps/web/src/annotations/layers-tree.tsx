@@ -1,5 +1,6 @@
 import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
+import { Button } from "@parfocal/ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -7,6 +8,8 @@ import {
   DropdownMenuTrigger,
 } from "@parfocal/ui/components/dropdown-menu";
 import { Icon } from "@parfocal/ui/components/icon";
+import { IconButton } from "@parfocal/ui/components/icon-button";
+import { Input } from "@parfocal/ui/components/input";
 import { ClassSwatch } from "@parfocal/ui/components/marks";
 import { ObjectIdTag } from "@parfocal/ui/components/tag";
 import { cn } from "@parfocal/ui/lib/utils";
@@ -142,9 +145,6 @@ const kindWords: Record<Shape["kind"], string> = {
   text: "Text",
 };
 
-const iconButton =
-  "grid size-6 cursor-pointer place-items-center rounded-md border-0 bg-transparent text-fg-faint hover:bg-chrome-2 hover:text-fg";
-
 const Row = memo(function Row({
   row,
   top,
@@ -263,8 +263,7 @@ const Row = memo(function Row({
         )}
       </span>
       {renaming ? (
-        <input
-          type="text"
+        <Input
           aria-label={t`Name of ${name}`}
           value={draft}
           maxLength={itemNameLimit}
@@ -277,7 +276,7 @@ const Row = memo(function Row({
             if (event.key === "Enter") actions.finishRename(row, draft);
             if (event.key === "Escape") actions.finishRename(row, null);
           }}
-          className="min-w-0 rounded-sm border border-line bg-chrome px-1 text-body-sm text-fg"
+          className="h-6 px-1 text-fg md:text-body-sm"
         />
       ) : (
         <div className={cn("grid min-w-0", wideName && "col-span-2")}>
@@ -312,55 +311,50 @@ const Row = memo(function Row({
       {wideName ? null : (
         <span className="flex min-w-0 items-center justify-end gap-1">
           {comments > 0 ? (
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="xs"
               data-testid="layers-row-comments"
               aria-label={plural(comments, { one: "# comment on it", other: "# comments on it" })}
               title={t`Open the comments on it`}
               onPointerDown={(event) => event.stopPropagation()}
               onClick={() => requestRowThread(row.key)}
-              className="inline-flex h-6 min-w-6 shrink-0 cursor-pointer items-center justify-center gap-0.5 rounded-full border-0 bg-accent-soft px-1.5 font-mono text-caption text-accent"
+              className="gap-0.5 rounded-full bg-accent-soft px-1.5 font-mono text-accent"
             >
               <Icon name="comment" size="xs" />
               {comments}
-            </button>
+            </Button>
           ) : null}
           {group ? <span className="font-mono text-caption text-fg-faint">{row.count}</span> : null}
         </span>
       )}
-      <button
-        type="button"
+      <IconButton
+        icon={off ? "eye-off" : "eye"}
+        label={off ? t`Show ${name}` : t`Hide ${name}`}
+        size="xs"
         aria-pressed={!off}
-        aria-label={off ? t`Show ${name}` : t`Hide ${name}`}
         onPointerDown={(event) => event.stopPropagation()}
         onClick={() => actions.hide(row)}
-        className={iconButton}
-      >
-        <Icon name={off ? "eye-off" : "eye"} />
-      </button>
-      <button
-        type="button"
+      />
+      <IconButton
+        icon={row.locked ? "lock" : "unlock"}
+        label={row.locked ? t`Unlock ${name}` : t`Lock ${name}`}
+        size="xs"
         aria-pressed={row.locked}
-        aria-label={row.locked ? t`Unlock ${name}` : t`Lock ${name}`}
         onPointerDown={(event) => event.stopPropagation()}
         onClick={() => actions.lock(row)}
-        className={iconButton}
-      >
-        <Icon name={row.locked ? "lock" : "unlock"} />
-      </button>
+      />
       {group ? (
         <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
           <DropdownMenuTrigger
             render={
-              <button
-                type="button"
-                aria-label={t`More actions for ${name}`}
+              <IconButton
+                icon="more"
+                label={t`More actions for ${name}`}
+                size="xs"
                 title={t`More`}
                 onPointerDown={(event) => event.stopPropagation()}
-                className={iconButton}
-              >
-                <Icon name="more" />
-              </button>
+              />
             }
           />
           <DropdownMenuContent align="end" className="w-48">

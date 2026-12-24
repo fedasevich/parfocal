@@ -2,7 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import type { SlideResultStats } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
 import { Icon } from "@parfocal/ui/components/icon";
-import { Input } from "@parfocal/ui/components/input";
+import { SearchField } from "@parfocal/ui/components/search-field";
 import {
   Table,
   TableBody,
@@ -68,13 +68,7 @@ export function ObjectTablePanel({
             ? t`${stats.object_count.toLocaleString("en-US")} in all · showing the regions, your added region and the cells with a note or a disagreement`
             : t`showing the regions, your added region and the cells with a note or a disagreement`}
         </span>
-        <Input
-          className="h-8 w-52"
-          value={find}
-          onChange={(event) => setFind(event.target.value)}
-          placeholder={t`Find an ID`}
-          aria-label={t`Find an ID`}
-        />
+        <SearchField className="w-52" label={t`Find an ID`} value={find} onValueChange={setFind} />
         <Button size="sm" onClick={onCsv}>
           <Icon name="download" />
           <Trans>CSV</Trans>

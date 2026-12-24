@@ -86,10 +86,11 @@ function ThreadPopover({
   return (
     <section
       data-slot="thread-popover"
+      data-theme="dark"
       data-resolved={resolved}
       aria-label={t`Thread: ${title}`}
       className={cn(
-        "grid w-80 gap-3 rounded-zone border border-line-strong bg-chrome p-3 shadow-pop",
+        "grid w-80 gap-3 rounded-zone border border-line-strong bg-chrome p-3 text-fg shadow-pop",
         className,
       )}
       {...props}

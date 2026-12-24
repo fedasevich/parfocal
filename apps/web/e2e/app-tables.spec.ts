@@ -32,7 +32,7 @@ test("an object table row takes focus by Tab and opens with Enter", async ({ pag
   const panel = page.getByRole("region", { name: "Objects on A1" });
   const rows = panel.locator("tbody tr");
   await expect(rows.first()).toBeVisible({ timeout: 25_000 });
-  const find = panel.getByRole("textbox", { name: "Find an ID" });
+  const find = panel.getByRole("searchbox", { name: "Find an ID" });
   await find.fill("T2");
   const row = rows.first();
   await expect(row).toContainText("T2");

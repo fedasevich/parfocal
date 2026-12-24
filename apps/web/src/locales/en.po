@@ -1145,9 +1145,9 @@ msgstr "{0} of {1, plural, one {# review} other {# reviews}} submitted, {2, plur
 msgid "{0} of {1, plural, one {# slide} other {# slides}}"
 msgstr "{0} of {1, plural, one {# slide} other {# slides}}"
 
-#. placeholder {0}: Math.min(slide.steps_done, slide.steps.length)
 #. placeholder {0}: chosen.length
 #. placeholder {0}: counts.decided
+#. placeholder {0}: formatBytes(upload.sent)
 #. placeholder {1}: counts.total
 #. placeholder {1}: formatBytes(upload.total)
 #. placeholder {1}: plural(files.length, "slide")
@@ -1157,8 +1157,6 @@ msgstr "{0} of {1, plural, one {# slide} other {# slides}}"
 #: src/screens/review/viewer-frame.tsx
 #: src/screens/upload/files-step.tsx
 #: src/screens/upload/link-import.tsx
-#: src/screens/upload/live-wizard.tsx
-#: src/screens/upload/progress-step.tsx
 #: src/shell/shell-jobs.tsx
 #: src/viewer/stage-minimap.tsx
 msgid "{0} of {1}"
@@ -1540,8 +1538,7 @@ msgid "{0} The preset filled these in, change any of them."
 msgstr "{0} The preset filled these in, change any of them."
 
 #. placeholder {0}: open ? "Hide" : "Show"
-#: src/screens/upload/live-wizard.tsx
-#: src/screens/upload/progress-step.tsx
+#: src/screens/upload/parts.tsx
 msgid "{0} the processing steps"
 msgstr "{0} the processing steps"
 
@@ -2115,6 +2112,10 @@ msgstr "{done} of {of}"
 #: ../../packages/ui/src/components/team.tsx
 msgid "{done} of {of} slides done"
 msgstr "{done} of {of} slides done"
+
+#: src/screens/upload/parts.tsx
+msgid "{done} of {total}"
+msgstr "{done} of {total}"
 
 #: src/viewer/run-stream-layer.tsx
 msgid "{done} of {total} tiles, {drawn} objects"
@@ -6674,6 +6675,10 @@ msgstr "Counts of what is used, never names or slide content. The lab's choice w
 #: src/viewer/annotate-task-panel.tsx
 msgid "Counts per class"
 msgstr "Counts per class"
+
+#: src/screens/onboarding/setup-screen.tsx
+msgid "Create {ownName}"
+msgstr "Create {ownName}"
 
 #: src/screens/onboarding/setup-screen.tsx
 msgid "Create a new workspace"
@@ -12249,6 +12254,7 @@ msgid "No deleted slides."
 msgstr "No deleted slides."
 
 #: ../../packages/ui/src/components/team.tsx
+#: src/screens/new-task/task-edit-screen.tsx
 #: src/screens/onboarding/invite-screen.tsx
 #: src/screens/project/task-details-drawer.tsx
 #: src/screens/project/tasks-tab.tsx
@@ -13496,6 +13502,10 @@ msgstr "Only people who see the whole task can export its training data."
 #: src/viewer/stage-review-objects.tsx
 msgid "Only regions that touch or overlap can be merged."
 msgstr "Only regions that touch or overlap can be merged."
+
+#: src/screens/onboarding/setup-screen.tsx
+msgid "Only researchers can open the sample project in this workspace. Go to your home, and they will add you to their projects."
+msgstr "Only researchers can open the sample project in this workspace. Go to your home, and they will add you to their projects."
 
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "Only the cells inside those areas."
@@ -22278,7 +22288,7 @@ msgstr "What experts check"
 #: src/screens/upload/check-step.tsx
 #: src/screens/upload/files-step.tsx
 #: src/screens/upload/formats-drawer.tsx
-#: src/screens/upload/live-wizard.tsx
+#: src/screens/upload/parts.tsx
 msgid "What files work?"
 msgstr "What files work?"
 
@@ -22654,6 +22664,10 @@ msgstr "With admin rights"
 msgid "With graph"
 msgstr "With graph"
 
+#: src/screens/onboarding/setup-screen.tsx
+msgid "with the button below"
+msgstr "with the button below"
+
 #: ../../packages/ui/src/components/findings-panel.tsx
 msgid "Within the AI's likely range, {low} to {high}."
 msgstr "Within the AI's likely range, {low} to {high}."
@@ -22831,6 +22845,10 @@ msgstr "You are not assigned to this task, so you can look but not change anythi
 #: src/screens/home/home-screen.tsx
 msgid "You are not in a workspace yet"
 msgstr "You are not in a workspace yet"
+
+#: src/screens/onboarding/setup-screen.tsx
+msgid "You are not in a workspace yet, so setup creates “{ownName}” for you when it ends."
+msgstr "You are not in a workspace yet, so setup creates “{ownName}” for you when it ends."
 
 #: src/screens/refusals.ts
 msgid "You are offline, so nothing was saved. Try again when the connection is back."
@@ -23190,12 +23208,11 @@ msgid "Zones where the AI is unsure"
 msgstr "Zones where the AI is unsure"
 
 #: ../../packages/ui/src/components/report-templates.tsx
+#: ../../packages/ui/src/components/zoom-stepper.tsx
 #: src/screens/developer/bench-section.tsx
 #: src/screens/developer/developer-screen.tsx
 #: src/screens/onboarding/setup-screen.tsx
-#: src/screens/review/guided-parts.tsx
 #: src/screens/settings/settings-screen.tsx
-#: src/viewer/stage-guided-view.tsx
 msgid "Zoom"
 msgstr "Zoom"
 
@@ -23214,13 +23231,11 @@ msgid "Zoom around the object"
 msgstr "Zoom around the object"
 
 #: ../../packages/ui/src/components/report-templates.tsx
-#: src/screens/review/guided-parts.tsx
-#: src/viewer/stage-guided-view.tsx
+#: ../../packages/ui/src/components/zoom-stepper.tsx
 msgid "Zoom in"
 msgstr "Zoom in"
 
-#: src/screens/review/guided-parts.tsx
-#: src/viewer/stage-guided-view.tsx
+#: ../../packages/ui/src/components/zoom-stepper.tsx
 msgid "Zoom in (+)"
 msgstr "Zoom in (+)"
 
@@ -23233,13 +23248,11 @@ msgid "Zoom in to map this view"
 msgstr "Zoom in to map this view"
 
 #: ../../packages/ui/src/components/report-templates.tsx
-#: src/screens/review/guided-parts.tsx
-#: src/viewer/stage-guided-view.tsx
+#: ../../packages/ui/src/components/zoom-stepper.tsx
 msgid "Zoom out"
 msgstr "Zoom out"
 
-#: src/screens/review/guided-parts.tsx
-#: src/viewer/stage-guided-view.tsx
+#: ../../packages/ui/src/components/zoom-stepper.tsx
 msgid "Zoom out (−)"
 msgstr "Zoom out (−)"
 

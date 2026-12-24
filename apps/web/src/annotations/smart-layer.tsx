@@ -31,7 +31,7 @@ import { fingerPans } from "../devices/pen-touch.ts";
 import { useEscRegistry } from "../keys/esc-owner.tsx";
 import type { ViewerEngine } from "../viewer/viewer-engine.ts";
 import { screenToSlide, slideToScreen } from "../viewer/viewer-engine.ts";
-import { ContextExtra, contextChip } from "./context-extras.tsx";
+import { ContextChip, ContextExtra, ContextToggle } from "./context-extras.tsx";
 import { type AnnotationDocument, openPieces, removeRun } from "./document.ts";
 import { useElapsedSeconds } from "./elapsed-seconds.ts";
 import { ModelTierChoice } from "./model-tier-choice.tsx";
@@ -741,51 +741,40 @@ export function SmartLayer({
       {active && onTierChange ? <ModelTierChoice tier={tier} onTierChange={onTierChange} /> : null}
       {active ? (
         <ContextExtra>
-          <button
-            type="button"
+          <ContextToggle
             data-testid="smart-hover-toggle"
-            aria-pressed={hoverOn}
+            pressed={hoverOn}
             title={t`Hover preview`}
             onClick={() => setHoverOn(!hoverOn)}
-            className={`${contextChip} cursor-pointer aria-pressed:border-accent`}
           >
             {hoverOn ? t`Hover on` : t`Hover off`}
-          </button>
+          </ContextToggle>
           {live?.ring ? null : (
-            <span data-testid="smart-hint" className={contextChip}>
-              {t`Shift adds, right click cuts`}
-            </span>
+            <ContextChip data-testid="smart-hint">{t`Shift adds, right click cuts`}</ContextChip>
           )}
           {shownFallback !== null ? (
-            <span
+            <ContextChip
               data-testid="smart-encoder-fallback"
               data-bar-state=""
               data-reason={shownFallback}
               role="status"
-              className={contextChip}
             >
               {fallbackWords[shownFallback]}
-            </span>
+            </ContextChip>
           ) : null}
           {takenBack === null ? null : (
-            <span
-              data-testid="smart-undone"
-              data-bar-state=""
-              role="status"
-              className={contextChip}
-            >
+            <ContextChip data-testid="smart-undone" data-bar-state="" role="status">
               {takenBack === "undo" ? t`Took back the last click` : t`Put the click back`}
-            </span>
+            </ContextChip>
           )}
           {(status !== null && status !== "found") || queuedCount > 0 ? (
-            <span
+            <ContextChip
               data-testid="smart-status"
               data-bar-state=""
               data-status={status === null || status === "found" ? "queued" : status}
               data-step={status === "outlining" ? step : undefined}
               data-queued={queuedCount}
               role="status"
-              className={contextChip}
             >
               {statusText}
               {canStartModel(snapshot.message) ? (
@@ -798,7 +787,7 @@ export function SmartLayer({
                   {t`Start the model`}
                 </TextLink>
               ) : null}
-            </span>
+            </ContextChip>
           ) : null}
         </ContextExtra>
       ) : null}

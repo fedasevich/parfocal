@@ -88,8 +88,9 @@ export function PaneSetChooser({
       <SelectTrigger
         size="sm"
         aria-label={t`Result set in the ${name} pane`}
+        data-theme="dark"
         data-testid={`pane-set-${side}`}
-        className="max-w-64 border-0 bg-[rgb(17_17_17/0.72)] text-label text-white"
+        className="max-w-64 border-0 bg-chrome text-label text-fg"
         onPointerDown={(event) => event.stopPropagation()}
       >
         <Icon name="layers" size="xs" />

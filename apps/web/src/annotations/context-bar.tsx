@@ -42,22 +42,23 @@ export function ClassStrip({
       className="m-0 flex min-w-0 gap-1 overflow-x-auto border-0 p-0 [scrollbar-width:none]"
     >
       {classes.slice(0, maxClassKeys).map((item, index) => (
-        <button
+        <Button
           key={item.id}
-          type="button"
+          size="xs"
+          variant={activeClass === item.id ? "selected" : "secondary"}
           data-testid="class-swatch"
           data-class={item.id}
           title={item.name}
           aria-label={t`${item.name}, key ${index + 1}`}
           aria-pressed={activeClass === item.id}
           onClick={() => onPick(item.id)}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-line px-1.5 py-0.75 aria-pressed:border-accent aria-pressed:bg-accent/15"
+          className="px-1.5"
         >
           <ClassSwatch color={item.colour} />
           {compact && activeClass !== item.id ? null : (
             <Keycap size="sm" keys={String(index + 1)} />
           )}
-        </button>
+        </Button>
       ))}
     </fieldset>
   );
@@ -189,16 +190,16 @@ export function ContextBarView({
   ));
   const closeHints =
     model.hints.length > 0 && onCloseHints ? (
-      <button
-        type="button"
+      <Button
+        size="xs"
+        variant="ghost"
         data-testid="hint-close"
         title={t`Close the hint`}
         onClick={onCloseHints}
-        className="inline-flex cursor-pointer items-center gap-1.5 rounded-ctl border border-line px-1.5 py-0.5 text-fg-dim hover:text-fg"
       >
         <Trans>Close</Trans>
         <Keycap size="sm" keys="⇧I" />
-      </button>
+      </Button>
     ) : null;
   if (model.hintsBelow) {
     return (

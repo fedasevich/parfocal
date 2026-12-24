@@ -1,4 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
+import { Button } from "@parfocal/ui/components/button";
 import type { PaneSide } from "@parfocal/ui/components/viewer-tools";
 import { type KeyboardEvent, useRef, useState } from "react";
 import { paneName } from "../screens/viewer-tools/compare-layout.ts";
@@ -64,18 +65,20 @@ export function PaneTurn({
   return (
     <fieldset
       aria-label={t`Rotate ${name} pane`}
+      data-theme="dark"
       data-together={together ? "on" : "off"}
-      className="m-0 flex min-w-0 items-center gap-1 rounded-full border-0 bg-black/60 px-1.5 py-1 text-body-sm text-white"
+      className="m-0 flex min-w-0 items-center gap-1 rounded-full border-0 bg-chrome px-1.5 py-1 text-body-sm text-fg"
       onPointerDown={(event) => event.stopPropagation()}
     >
-      <button
-        type="button"
+      <Button
         aria-label={t`Rotate ${name} pane left`}
-        className="min-h-6 min-w-6 rounded-full px-2 py-0.5 hover:bg-white/15"
+        size="icon-xs"
+        variant="ghost"
+        className="rounded-full text-fg"
         onClick={() => onTurn({ by: -rotationStep })}
       >
         ↺
-      </button>
+      </Button>
       <span className="flex items-center rounded-md bg-white/10 pr-1.5 font-mono focus-within:ring-1 focus-within:ring-white/60">
         <input
           data-testid={`rotation-${side}`}
@@ -98,22 +101,24 @@ export function PaneTurn({
         />
         <span aria-hidden="true">°</span>
       </span>
-      <button
-        type="button"
+      <Button
         aria-label={t`Rotate ${name} pane right`}
-        className="min-h-6 min-w-6 rounded-full px-2 py-0.5 hover:bg-white/15"
+        size="icon-xs"
+        variant="ghost"
+        className="rounded-full text-fg"
         onClick={() => onTurn({ by: rotationStep })}
       >
         ↻
-      </button>
-      <button
-        type="button"
+      </Button>
+      <Button
         aria-label={t`Reset ${name} pane rotation to 0°`}
-        className="min-h-6 min-w-6 rounded-full px-2 py-0.5 hover:bg-white/15"
+        size="icon-xs"
+        variant="ghost"
+        className="rounded-full text-fg"
         onClick={() => onTurn({ to: 0 })}
       >
         0°
-      </button>
+      </Button>
     </fieldset>
   );
 }

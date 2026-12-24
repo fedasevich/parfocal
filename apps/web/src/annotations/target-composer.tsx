@@ -42,7 +42,8 @@ export function TargetComposer({
       aria-label={point ? t`New pinned thread` : t`New thread on ${label}`}
       data-testid="pin-composer"
       data-target={target.kind}
-      className="pointer-events-auto absolute z-10 grid w-72 gap-2 rounded-ctl border border-line bg-chrome p-3 shadow-pop"
+      data-theme="dark"
+      className="pointer-events-auto absolute z-10 grid w-72 gap-2 rounded-ctl border border-line bg-chrome p-3 text-fg shadow-pop"
       style={{ left: at.x + 12, top: at.y + 12 }}
       onKeyDown={(event) => {
         if (event.key !== "Escape") return;

@@ -36,24 +36,9 @@ export const drawnByHand: Record<string, readonly [TagCounts, string]> = {
 };
 
 export const stillToReplace: Record<string, TagCounts> = {
-  "annotations/comment-anchors.tsx": { button: 2 },
-  "annotations/context-bar.tsx": { button: 2 },
-  "annotations/layers-tree.tsx": { button: 4, input: 1 },
-  "annotations/smart-layer.tsx": { button: 1 },
-  "annotations/smart-typing.tsx": { button: 1 },
   "devices/device-legend.tsx": { button: 3 },
   "fake-api/annotate-task/annotate-task-view.tsx": { button: 1 },
   "results/painted-map-layer.tsx": { input: 1 },
   "screens/project/slides-tab.tsx": { button: 1 },
-  "screens/review/about-task.tsx": { button: 1 },
-  "screens/review/viewer-frame.tsx": { button: 3 },
-  "screens/viewer-tools/cell-focus.tsx": { button: 1 },
-  "screens/viewer/objects-panel.tsx": { button: 1 },
   "study/trace/replay-panel.tsx": { button: 1 },
-  "viewer/annotate-task-panel.tsx": { button: 2 },
-  "viewer/compare-panes.tsx": { button: 5 },
-  "viewer/pane-turn.tsx": { button: 3 },
-  "viewer/performance-hud.tsx": { button: 1 },
-  "viewer/picked-cell-retype.tsx": { button: 1 },
-  "viewer/stage-focus.tsx": { button: 1 },
 };

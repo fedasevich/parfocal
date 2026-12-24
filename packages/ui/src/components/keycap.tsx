@@ -1,3 +1,4 @@
+import { Button, type ButtonProps } from "@parfocal/ui/components/button";
 import { cn } from "@parfocal/ui/lib/utils";
 import { cva, type VariantProps } from "class-variance-authority";
 import * as React from "react";
@@ -53,4 +54,40 @@ function Keycap({ keys, action, size, className, ...props }: KeycapProps) {
   );
 }
 
-export { Keycap, KeycapBindings, type KeycapProps, type KeyLabel, keycapVariants, useKeyLabel };
+type KeycapButtonProps = Omit<ButtonProps, "children" | "size" | "aria-label"> &
+  Pick<KeycapProps, "action" | "keys"> & { label: string };
+
+function KeycapButton({
+  label,
+  action,
+  keys,
+  variant = "ghost",
+  className,
+  ...props
+}: KeycapButtonProps) {
+  const shown = useKeyLabel(action, keys);
+  return (
+    <Button
+      data-keycap-button=""
+      variant={variant}
+      size="text"
+      aria-label={label}
+      title={label}
+      className={cn("text-caption", className)}
+      {...props}
+    >
+      {shown === null ? label : <Keycap action={action} keys={shown} size="sm" />}
+    </Button>
+  );
+}
+
+export {
+  Keycap,
+  KeycapBindings,
+  KeycapButton,
+  type KeycapButtonProps,
+  type KeycapProps,
+  type KeyLabel,
+  keycapVariants,
+  useKeyLabel,
+};

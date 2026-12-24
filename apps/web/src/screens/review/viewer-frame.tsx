@@ -13,7 +13,6 @@ import { FilterChip, ObjectIdTag } from "@parfocal/ui/components/tag";
 import { ToolRail, ToolRailButton, ToolRailGroup } from "@parfocal/ui/components/tool-rail-button";
 import { Zone } from "@parfocal/ui/components/zone";
 import { isLowCertainty } from "@parfocal/ui/lib/ai-call";
-import { cn } from "@parfocal/ui/lib/utils";
 import { type ReactNode, useEffect, useState } from "react";
 import { OutlineShape } from "../../annotations/outline-shape.tsx";
 import { thumbPathOfRing } from "../../annotations/outline-thumb.ts";
@@ -462,7 +461,7 @@ export function ObjectList({
   const cellWord = shown === "all" ? `${cells.length} sampled` : `${cellsHit} ${filterWord[shown]}`;
   const empty = regions.length === 0 && addedShown.length === 0 && !(onOpenCells && cellsHit);
   const row =
-    "grid w-full cursor-pointer grid-cols-[44px_1fr_auto_auto] items-start gap-2 rounded-ctl border-0 bg-transparent px-1 py-2 text-left text-body-sm text-fg hover:bg-chrome-2 aria-[current=true]:bg-surf-hl";
+    "grid w-full grid-cols-[44px_1fr_auto_auto] items-start justify-stretch gap-2 px-1 py-2 text-left text-body-sm font-normal whitespace-normal text-fg aria-[current=true]:bg-surf-hl";
   return (
     <div data-testid="object-list" className="grid gap-3">
       <fieldset aria-label={t`Show`} className="m-0 flex min-w-0 flex-wrap gap-1.5 border-0 p-0">
@@ -497,8 +496,9 @@ export function ObjectList({
               data-object={item.object}
               data-decision={decided?.value ?? ""}
             >
-              <button
-                type="button"
+              <Button
+                variant="ghost"
+                size="text"
                 aria-current={item.object === current ? "true" : undefined}
                 onClick={() => onPick(item.object)}
                 className={row}
@@ -528,7 +528,7 @@ export function ObjectList({
                 <span className="font-mono text-fg-dim">
                   {item.size_mm == null ? "" : formatMillimetres(item.size_mm)}
                 </span>
-              </button>
+              </Button>
             </li>
           );
         })}
@@ -557,8 +557,9 @@ export function ObjectList({
         ) : null}
         {addedShown.map((item) => (
           <li key={item.object}>
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="text"
               aria-current={item.object === current ? "true" : undefined}
               onClick={() => onPick(item.object)}
               className={row}
@@ -575,13 +576,14 @@ export function ObjectList({
               </span>
               <span />
               <span className="font-mono text-fg-dim">{item.size}</span>
-            </button>
+            </Button>
           </li>
         ))}
         {(shown === "all" ? measurements : []).map((item) => (
           <li key={item.object} data-testid="object-row" data-object={item.object}>
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="text"
               aria-current={item.object === current ? "true" : undefined}
               onClick={() => onPick(item.object)}
               className={row}
@@ -600,7 +602,7 @@ export function ObjectList({
               <span className="font-mono text-fg-dim">
                 {item.length ?? formatMillimetres(item.mm, 2)}
               </span>
-            </button>
+            </Button>
           </li>
         ))}
       </ul>

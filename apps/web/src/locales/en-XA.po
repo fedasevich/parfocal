@@ -1143,9 +1143,9 @@ msgstr ""
 msgid "{0} of {1, plural, one {# slide} other {# slides}}"
 msgstr ""
 
-#. placeholder {0}: Math.min(slide.steps_done, slide.steps.length)
 #. placeholder {0}: chosen.length
 #. placeholder {0}: counts.decided
+#. placeholder {0}: formatBytes(upload.sent)
 #. placeholder {1}: counts.total
 #. placeholder {1}: formatBytes(upload.total)
 #. placeholder {1}: plural(files.length, "slide")
@@ -1155,8 +1155,6 @@ msgstr ""
 #: src/screens/review/viewer-frame.tsx
 #: src/screens/upload/files-step.tsx
 #: src/screens/upload/link-import.tsx
-#: src/screens/upload/live-wizard.tsx
-#: src/screens/upload/progress-step.tsx
 #: src/shell/shell-jobs.tsx
 #: src/viewer/stage-minimap.tsx
 msgid "{0} of {1}"
@@ -1538,8 +1536,7 @@ msgid "{0} The preset filled these in, change any of them."
 msgstr ""
 
 #. placeholder {0}: open ? "Hide" : "Show"
-#: src/screens/upload/live-wizard.tsx
-#: src/screens/upload/progress-step.tsx
+#: src/screens/upload/parts.tsx
 msgid "{0} the processing steps"
 msgstr ""
 
@@ -2112,6 +2109,10 @@ msgstr ""
 
 #: ../../packages/ui/src/components/team.tsx
 msgid "{done} of {of} slides done"
+msgstr ""
+
+#: src/screens/upload/parts.tsx
+msgid "{done} of {total}"
 msgstr ""
 
 #: src/viewer/run-stream-layer.tsx
@@ -6671,6 +6672,10 @@ msgstr ""
 
 #: src/viewer/annotate-task-panel.tsx
 msgid "Counts per class"
+msgstr ""
+
+#: src/screens/onboarding/setup-screen.tsx
+msgid "Create {ownName}"
 msgstr ""
 
 #: src/screens/onboarding/setup-screen.tsx
@@ -12244,6 +12249,7 @@ msgid "No deleted slides."
 msgstr ""
 
 #: ../../packages/ui/src/components/team.tsx
+#: src/screens/new-task/task-edit-screen.tsx
 #: src/screens/onboarding/invite-screen.tsx
 #: src/screens/project/task-details-drawer.tsx
 #: src/screens/project/tasks-tab.tsx
@@ -13490,6 +13496,10 @@ msgstr ""
 
 #: src/viewer/stage-review-objects.tsx
 msgid "Only regions that touch or overlap can be merged."
+msgstr ""
+
+#: src/screens/onboarding/setup-screen.tsx
+msgid "Only researchers can open the sample project in this workspace. Go to your home, and they will add you to their projects."
 msgstr ""
 
 #: ../../packages/ui/src/components/annotate-task.tsx
@@ -22269,7 +22279,7 @@ msgstr ""
 #: src/screens/upload/check-step.tsx
 #: src/screens/upload/files-step.tsx
 #: src/screens/upload/formats-drawer.tsx
-#: src/screens/upload/live-wizard.tsx
+#: src/screens/upload/parts.tsx
 msgid "What files work?"
 msgstr ""
 
@@ -22645,6 +22655,10 @@ msgstr ""
 msgid "With graph"
 msgstr ""
 
+#: src/screens/onboarding/setup-screen.tsx
+msgid "with the button below"
+msgstr ""
+
 #: ../../packages/ui/src/components/findings-panel.tsx
 msgid "Within the AI's likely range, {low} to {high}."
 msgstr ""
@@ -22821,6 +22835,10 @@ msgstr ""
 
 #: src/screens/home/home-screen.tsx
 msgid "You are not in a workspace yet"
+msgstr ""
+
+#: src/screens/onboarding/setup-screen.tsx
+msgid "You are not in a workspace yet, so setup creates “{ownName}” for you when it ends."
 msgstr ""
 
 #: src/screens/refusals.ts
@@ -23181,12 +23199,11 @@ msgid "Zones where the AI is unsure"
 msgstr ""
 
 #: ../../packages/ui/src/components/report-templates.tsx
+#: ../../packages/ui/src/components/zoom-stepper.tsx
 #: src/screens/developer/bench-section.tsx
 #: src/screens/developer/developer-screen.tsx
 #: src/screens/onboarding/setup-screen.tsx
-#: src/screens/review/guided-parts.tsx
 #: src/screens/settings/settings-screen.tsx
-#: src/viewer/stage-guided-view.tsx
 msgid "Zoom"
 msgstr ""
 
@@ -23205,13 +23222,11 @@ msgid "Zoom around the object"
 msgstr ""
 
 #: ../../packages/ui/src/components/report-templates.tsx
-#: src/screens/review/guided-parts.tsx
-#: src/viewer/stage-guided-view.tsx
+#: ../../packages/ui/src/components/zoom-stepper.tsx
 msgid "Zoom in"
 msgstr ""
 
-#: src/screens/review/guided-parts.tsx
-#: src/viewer/stage-guided-view.tsx
+#: ../../packages/ui/src/components/zoom-stepper.tsx
 msgid "Zoom in (+)"
 msgstr ""
 
@@ -23224,13 +23239,11 @@ msgid "Zoom in to map this view"
 msgstr ""
 
 #: ../../packages/ui/src/components/report-templates.tsx
-#: src/screens/review/guided-parts.tsx
-#: src/viewer/stage-guided-view.tsx
+#: ../../packages/ui/src/components/zoom-stepper.tsx
 msgid "Zoom out"
 msgstr ""
 
-#: src/screens/review/guided-parts.tsx
-#: src/viewer/stage-guided-view.tsx
+#: ../../packages/ui/src/components/zoom-stepper.tsx
 msgid "Zoom out (−)"
 msgstr ""
 

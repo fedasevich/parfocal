@@ -15,7 +15,7 @@ import { cn } from "@parfocal/ui/lib/utils";
 import type * as React from "react";
 import { useCallback, useState } from "react";
 
-const floatSurface = "rounded-[10px] border border-line bg-chrome shadow-pop";
+const floatSurface = "rounded-[10px] border border-line bg-chrome text-fg shadow-pop";
 
 type DistanceCueProps = Omit<React.ComponentProps<"button">, "children"> & {
   label: string;
@@ -36,6 +36,7 @@ function DistanceCue({
     <button
       type="button"
       data-slot="distance-cue"
+      data-theme="dark"
       data-active={active || undefined}
       className={cn(
         "absolute z-2 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-line-strong bg-chrome py-1.25 pr-2.25 pl-1.75 text-caption text-fg whitespace-nowrap shadow-pop transition-[opacity,border-color] duration-(--motion-fast) ease-standard starting:opacity-0 hover:border-accent focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-accent data-active:border-accent [&_svg]:text-c-tumor",
@@ -143,6 +144,7 @@ function ContextBar({
     <IntoTopStack order="bar">
       <div
         data-slot="context-bar"
+        data-theme="dark"
         role="toolbar"
         aria-label={t`${label} options`}
         className={cn(
@@ -265,6 +267,7 @@ function TierPicker({
   return (
     <div
       data-slot="tier-picker"
+      data-theme="dark"
       role="dialog"
       aria-label={t`Choose a model`}
       className={cn("absolute z-20 grid w-105 gap-0.5 p-2", floatSurface, className)}
@@ -649,9 +652,10 @@ function PaneHeader({
   return (
     <div
       data-slot="pane-header"
+      data-theme="dark"
       className={cn("absolute top-3 left-3 z-4 flex items-center gap-2", className)}
     >
-      <span className="rounded-[5px] bg-[rgb(17_17_17/0.72)] px-1.75 py-1 text-label font-bold text-white">
+      <span className="rounded-[5px] bg-chrome px-1.75 py-1 text-label font-bold text-fg">
         {sideWord[side]}
       </span>
       <button
@@ -689,6 +693,7 @@ function PanePicker({
   return (
     <div
       data-slot="pane-picker"
+      data-theme="dark"
       role="listbox"
       aria-label={t`Slide for the ${sideName[side]} side`}
       className={cn(
@@ -878,12 +883,24 @@ function Crosshair({ x, y }: { x: number | string; y: number | string }) {
   );
 }
 
+function StageCard({ className, ...props }: React.ComponentProps<"section">) {
+  return (
+    <section
+      data-slot="stage-card"
+      data-theme="dark"
+      className={cn(floatSurface, className)}
+      {...props}
+    />
+  );
+}
+
 function FloatingPill({ className, ...props }: React.ComponentProps<"div">) {
   const stacked = useTopStacked();
   return (
     <IntoTopStack order="bar">
       <div
         data-slot="floating-pill"
+        data-theme="dark"
         className={cn(
           "flex items-center gap-3 px-3 py-1.25 text-caption whitespace-nowrap [&>input]:absolute",
           stacked ? "relative" : "absolute top-3 left-1/2 z-4 -translate-x-1/2",
@@ -935,6 +952,7 @@ function FocusCard({
   return (
     <section
       data-slot="focus-card"
+      data-theme="dark"
       aria-label={t`The object in focus`}
       className={cn("absolute z-4 flex w-79 flex-col gap-2 p-3", floatSurface, className)}
     >
@@ -964,6 +982,7 @@ function CellHud({
   return (
     <section
       data-slot="cell-hud"
+      data-theme="dark"
       aria-label={t`The cell under review`}
       className={cn(
         "absolute bottom-18 left-1/2 z-4 flex w-140 -translate-x-1/2 flex-col gap-2.5 px-3.5 py-3",
@@ -1005,6 +1024,7 @@ export {
   SideToggles,
   SlideSlot,
   SlidesOnScreenPanel,
+  StageCard,
   type Tier,
   TierPicker,
   TierPill,

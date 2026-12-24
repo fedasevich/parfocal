@@ -1,5 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { type ProjectSlide, useGetMe, useListProjectSlides } from "@parfocal/api-client";
+import { Button } from "@parfocal/ui/components/button";
 import { Keycap } from "@parfocal/ui/components/keycap";
 import { SegmentedControl } from "@parfocal/ui/components/segmented-control";
 import { Switch } from "@parfocal/ui/components/switch";
@@ -9,6 +10,7 @@ import {
   type PaneSide,
   type PaneSlide,
   SlidesOnScreenPanel,
+  StageCard,
 } from "@parfocal/ui/components/viewer-tools";
 import {
   alignViews,
@@ -470,22 +472,18 @@ export function useCompare(input: CompareInput | null): StageCompare | null {
         density={leftSet.density}
         objects={leftSet.objects}
         notice={
-          <div
+          <StageCard
             role="status"
             data-testid="turned-home-notice"
-            className="absolute top-21 left-3 z-4 flex items-center gap-2 rounded-[10px] border border-line bg-chrome px-3 py-1.5 text-caption shadow-pop"
+            className="absolute top-21 left-3 z-4 flex items-center gap-2 px-3 py-1.5 text-caption"
           >
             <span>
               <Trans>Turned {homeRotation}°. Drawing and editing work at 0°.</Trans>
             </span>
-            <button
-              type="button"
-              className="min-h-6 rounded-full bg-white/10 px-2 py-0.5 hover:bg-white/15"
-              onClick={() => turn(homeSide, homeShown(), { to: 0 })}
-            >
+            <Button size="xs" onClick={() => turn(homeSide, homeShown(), { to: 0 })}>
               <Trans>Back to 0°</Trans>
-            </button>
-          </div>
+            </Button>
+          </StageCard>
         }
         picking={false}
         pickerSlides={[]}
@@ -535,9 +533,9 @@ export function useCompare(input: CompareInput | null): StageCompare | null {
     homeFrame !== null &&
     stillSides.every((side) => slideOn(side) === undefined || frames[side] !== undefined);
   const controls = (
-    <section
+    <StageCard
       aria-label={t`Compare options`}
-      className="absolute top-3 right-3 z-20 grid max-h-[calc(100%-1.5rem)] w-80 gap-3 overflow-y-auto rounded-zone border border-line bg-chrome p-3 shadow-pop"
+      className="absolute top-3 right-3 z-20 grid max-h-[calc(100%-1.5rem)] w-80 gap-3 overflow-y-auto p-3"
     >
       <SlidesOnScreenPanel slots={slots} onChange={openPicker} onSwap={swap} />
       <PanelSection title={t`Views`}>
@@ -575,24 +573,19 @@ export function useCompare(input: CompareInput | null): StageCompare | null {
         </div>
         <div className="grid gap-1.5 rounded-zone bg-chrome-2 p-3">
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              className="rounded-full bg-white/10 px-3 py-1 text-body-sm hover:bg-white/15 disabled:opacity-50"
+            <Button
+              size="sm"
               disabled={
                 alignment === "working" || layout === "one" || slideOn("right") === undefined
               }
               onClick={() => void lineUp()}
             >
               <Trans>Line up automatically</Trans>
-            </button>
+            </Button>
             {alignment === "done" || aligned ? (
-              <button
-                type="button"
-                className="rounded-full px-3 py-1 text-body-sm text-fg-dim hover:bg-white/10"
-                onClick={clearAlignment}
-              >
+              <Button size="sm" variant="ghost" onClick={clearAlignment}>
                 <Trans>Clear</Trans>
-              </button>
+              </Button>
             ) : null}
           </div>
           <p role="status" data-testid="alignment-status" className="m-0 text-caption text-fg-dim">
@@ -610,7 +603,7 @@ export function useCompare(input: CompareInput | null): StageCompare | null {
           </p>
         </div>
       </PanelSection>
-    </section>
+    </StageCard>
   );
   const panes = (
     <>
@@ -648,9 +641,9 @@ export function useCompare(input: CompareInput | null): StageCompare | null {
         );
       })}
       {options ? controls : null}
-      <div
+      <StageCard
         data-slot="floating-pill"
-        className={`absolute ${docked ? "bottom-[4.75rem]" : "bottom-4"} left-1/2 z-20 flex min-h-8 -translate-x-1/2 items-center gap-3 rounded-[10px] border border-line bg-chrome px-3 py-1.25 text-caption whitespace-nowrap shadow-pop`}
+        className={`absolute ${docked ? "bottom-[4.75rem]" : "bottom-4"} left-1/2 z-20 flex min-h-8 -translate-x-1/2 items-center gap-3 px-3 py-1.25 text-caption whitespace-nowrap`}
         onPointerLeave={() => sender.leave()}
       >
         <span>
@@ -690,22 +683,18 @@ export function useCompare(input: CompareInput | null): StageCompare | null {
             />
           </>
         )}
-        <button
-          type="button"
+        <Button
           aria-expanded={options}
-          className="min-h-6 rounded-full px-2 py-0.5 hover:bg-white/10"
+          size="xs"
+          variant="ghost"
           onClick={() => setOptions((open) => !open)}
         >
           <Trans>Compare options</Trans>
-        </button>
-        <button
-          type="button"
-          className="min-h-6 rounded-full px-2 py-0.5 hover:bg-white/10"
-          onClick={input.onClose}
-        >
+        </Button>
+        <Button size="xs" variant="ghost" onClick={input.onClose}>
           <Trans>Close compare</Trans>
-        </button>
-      </div>
+        </Button>
+      </StageCard>
     </>
   );
   return {

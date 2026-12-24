@@ -2,7 +2,6 @@ import { useLingui } from "@lingui/react/macro";
 import { useGetReviewTask } from "@parfocal/api-client";
 import type { DisplaySettings } from "@parfocal/ui/components/display-panel";
 import { SegmentedControl } from "@parfocal/ui/components/segmented-control";
-import { Slider } from "@parfocal/ui/components/slider";
 import { Zone, Zones } from "@parfocal/ui/components/zone";
 import { useCallback, useMemo, useState } from "react";
 import { okData } from "../screens/placeholder.tsx";
@@ -24,6 +23,7 @@ import { useLabDecisionCutoff } from "../shell/resolved-settings.ts";
 import { showUndoToast } from "../shell/undo-toasts.tsx";
 import { DockCard, type InspectorSection } from "./inspector-slots.tsx";
 import { type OutlineModeChoice, outlineModeChoices, outlineModeLabels } from "./outline-mode.ts";
+import { PercentSlider } from "./percent-slider.tsx";
 
 type SlotPlacer = (section: InspectorSection, node: HTMLElement | null) => void;
 
@@ -124,20 +124,13 @@ function LookSlider({
     <div className="grid gap-1">
       <span className="text-caption font-semibold text-fg-dim">{label}</span>
       <div className="flex items-center gap-3">
-        <Slider
-          className="min-w-0 flex-1"
+        <PercentSlider
+          label={label}
           value={value}
-          min={range.min}
-          max={range.max}
-          step={range.step}
-          getAriaLabel={() => label}
-          onValueChange={(next: number | readonly number[]) =>
-            onChange(typeof next === "number" ? next : (next[0] ?? value))
-          }
+          range={range}
+          testId={testId}
+          onChange={onChange}
         />
-        <span className="w-10 shrink-0 text-right font-mono text-body-sm" data-testid={testId}>
-          {value}%
-        </span>
       </div>
     </div>
   );

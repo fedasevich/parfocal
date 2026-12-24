@@ -149,11 +149,12 @@ export function StartRunPanel(props: StartRunPanelProps) {
   return (
     <section
       aria-label={t`Find nuclei`}
+      data-theme={docked ? undefined : "dark"}
       data-testid="start-run"
       className={
         docked
           ? "flex flex-col gap-2 rounded-zone border border-surf-edge bg-surf-section px-3 py-2 text-caption"
-          : "pointer-events-auto absolute bottom-14 left-3 z-10 flex flex-col gap-2 rounded-md border border-line bg-chrome px-3 py-2 text-caption shadow-sm"
+          : "pointer-events-auto absolute bottom-14 left-3 z-10 flex flex-col gap-2 rounded-md border border-line bg-chrome px-3 py-2 text-caption text-fg shadow-sm"
       }
     >
       <div className="flex items-center gap-2">

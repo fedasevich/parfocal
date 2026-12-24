@@ -143,6 +143,7 @@ function MagnificationBar({
     >
       <div
         data-slot="magnification-bar"
+        data-theme="dark"
         data-open={shown || undefined}
         role="toolbar"
         tabIndex={tabIndex}

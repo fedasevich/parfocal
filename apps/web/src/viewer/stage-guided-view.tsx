@@ -1,6 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
 import { Button } from "@parfocal/ui/components/button";
 import { Icon } from "@parfocal/ui/components/icon";
+import { ZoomStepper } from "@parfocal/ui/components/zoom-stepper";
 import { useCallback, useState, useSyncExternalStore } from "react";
 import type { ViewerModule } from "./magnification-control.tsx";
 import { guidedZoomLimit, type StageArea } from "./stage-geometry.ts";
@@ -78,13 +79,15 @@ export function StageGuidedView({
         <span
           data-testid="stage-pan-hint"
           data-minimap-block
-          className="pointer-events-none absolute top-4 left-4 z-3 inline-flex h-8 items-center gap-2 rounded-full bg-[rgb(17_17_17/0.72)] px-3 text-body-sm font-medium text-white"
+          data-theme="dark"
+          className="pointer-events-none absolute top-4 left-4 z-3 inline-flex h-8 items-center gap-2 rounded-full bg-chrome px-3 text-body-sm font-medium text-fg"
         >
           <Icon name="hand" />
           {t`Hold Space and drag to move, scroll to zoom`}
         </span>
       )}
       <div
+        data-theme="dark"
         data-testid="stage-guided-view"
         data-minimap-block
         data-moved={moved}
@@ -101,41 +104,18 @@ export function StageGuidedView({
             {t`Back to ${object}`}
           </Button>
         )}
-        <fieldset
-          aria-label={t`Zoom`}
-          className="m-0 flex h-10 items-center gap-1 rounded-ctl border border-line-strong bg-chrome px-1"
-        >
-          <Button
-            size="icon-sm"
-            variant="ghost"
-            aria-label={t`Zoom out`}
-            title={t`Zoom out (−)`}
-            onClick={() => engine.zoomBy(-zoomStepOctaves)}
-          >
-            <Icon name="minus" />
-          </Button>
-          <span
-            data-testid="stage-guided-readout"
-            data-calibrated={calibrated}
-            title={
-              calibrated
-                ? t`Magnification on screen`
-                : t`This slide has no pixel size, so this is screen pixels per slide pixel`
-            }
-            className="min-w-10 text-center text-body-sm font-medium tabular-nums"
-          >
-            {readout}
-          </span>
-          <Button
-            size="icon-sm"
-            variant="ghost"
-            aria-label={t`Zoom in`}
-            title={t`Zoom in (+)`}
-            onClick={() => engine.zoomBy(zoomStepOctaves)}
-          >
-            <Icon name="plus" />
-          </Button>
-        </fieldset>
+        <ZoomStepper
+          readout={readout}
+          readoutProps={{
+            "data-testid": "stage-guided-readout",
+            "data-calibrated": calibrated,
+            title: calibrated
+              ? t`Magnification on screen`
+              : t`This slide has no pixel size, so this is screen pixels per slide pixel`,
+          }}
+          onZoomOut={() => engine.zoomBy(-zoomStepOctaves)}
+          onZoomIn={() => engine.zoomBy(zoomStepOctaves)}
+        />
         <WholeSlideButton
           pressed={whole}
           title={whole ? t`Back to ${object}` : t`See the whole slide`}

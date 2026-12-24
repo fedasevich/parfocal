@@ -1,10 +1,12 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { Thread } from "@parfocal/api-client";
+import { Button } from "@parfocal/ui/components/button";
+import { StageCard } from "@parfocal/ui/components/viewer-tools";
 import type { SlideArea } from "@parfocal/viewer-engine";
 import { useEffect, useState } from "react";
 import { slideToScreen } from "../viewer/viewer-engine.ts";
 import { anchorWords } from "./anchor-words.ts";
-import { ContextExtra, contextChip } from "./context-extras.tsx";
+import { ContextExtra } from "./context-extras.tsx";
 import { spacedMarks } from "./mark-spacing.ts";
 import type { Point } from "./polygon-draft.ts";
 import type { StageRect } from "./stage-size.ts";
@@ -134,34 +136,30 @@ export function SelectionComment({
   return (
     <>
       <ContextExtra>
-        <button
-          type="button"
-          data-testid="context-comment"
-          onClick={onComment}
-          className={`${contextChip} cursor-pointer gap-1 font-sans text-fg hover:bg-chrome-2`}
-        >
+        <Button size="xs" data-testid="context-comment" onClick={onComment}>
           <Trans>Comment</Trans>
-        </button>
+        </Button>
       </ContextExtra>
       {menu === null ? null : (
-        <div
+        <StageCard
           role="menu"
           data-testid="stage-menu"
-          className="pointer-events-auto absolute z-20 grid min-w-48 rounded-ctl border border-line bg-chrome p-1 shadow-pop"
+          className="pointer-events-auto absolute z-20 grid min-w-48 p-1"
           style={{ left: menu.x, top: menu.y }}
         >
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            size="sm"
             role="menuitem"
             onClick={() => {
               setMenu(null);
               onComment();
             }}
-            className="cursor-pointer rounded-md border-0 bg-transparent px-2 py-1.5 text-left text-body-sm text-fg hover:bg-chrome-2"
+            className="justify-start text-body-sm font-normal text-fg"
           >
             {words}
-          </button>
-        </div>
+          </Button>
+        </StageCard>
       )}
     </>
   );

@@ -1,4 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
+import { IconButton } from "@parfocal/ui/components/icon-button";
 import { useEffect, useRef } from "react";
 import { createFrameMeter, hudLines, hudRefreshMs } from "../lab/hud-meter.ts";
 import { type LabSettings, setLabSetting } from "../lab/lab-settings.ts";
@@ -60,19 +61,18 @@ export default function PerformanceHud({
 
   return (
     <div
+      data-theme="dark"
       data-testid="lab-hud"
       data-corner={corner}
       className={`absolute ${cornerClasses[corner]} flex items-start gap-2 rounded-ctl border border-line bg-chrome px-2 py-1 font-mono text-caption text-fg`}
     >
       <pre ref={text} data-testid="lab-hud-text" className="m-0 font-mono" />
-      <button
-        type="button"
-        aria-label={t`Hide the HUD`}
-        className="cursor-pointer border-0 bg-transparent p-0 text-fg-dim"
+      <IconButton
+        icon="close"
+        size="xs"
+        label={t`Hide the HUD`}
         onClick={() => setLabSetting("hud", false)}
-      >
-        {"×"}
-      </button>
+      />
     </div>
   );
 }
