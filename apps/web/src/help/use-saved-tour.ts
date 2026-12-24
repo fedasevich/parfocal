@@ -8,12 +8,21 @@ import { useQueryClient } from "@tanstack/react-query";
 import { okData } from "../screens/placeholder.tsx";
 import { progressOf } from "./tour-progress.ts";
 
+const mutationKey = ["save-tour-place"];
+
 export function useSavedTour() {
   const queryClient = useQueryClient();
   const queryKey = getGetMySettingLayersQueryKey();
   const layers = okData(useGetMySettingLayers().data);
   const save = useSetMySettingLayers({
-    mutation: { onSettled: () => void queryClient.invalidateQueries({ queryKey }) },
+    mutation: {
+      mutationKey,
+      scope: { id: "tour-place" },
+      onSettled: () => {
+        if (queryClient.isMutating({ mutationKey }) === 1)
+          void queryClient.invalidateQueries({ queryKey });
+      },
+    },
   });
   const progress = progressOf(layers?.personal.tour_progress);
   return {
@@ -21,6 +30,7 @@ export function useSavedTour() {
     progress,
     saveProgress: (next: number) => {
       if (next === progress) return;
+      void queryClient.cancelQueries({ queryKey });
       queryClient.setQueryData<getMySettingLayersResponse>(queryKey, (previous) =>
         previous?.status === 200
           ? {

@@ -216,3 +216,37 @@ test("the tour stays in reach beside the sign off window", async ({ page }) => {
   await expect(bubble).toContainText(/Step \d+ of/);
   await expect(bubble.getByTestId("tour-switch")).toBeVisible();
 });
+
+test("a slow save of an earlier step does not undo a finished tour", async ({ page }) => {
+  test.slow();
+  await page.goto("/");
+  await page.evaluate((late) => {
+    const send = window.fetch;
+    const landed: number[] = [];
+    Object.assign(window, { landedPlaces: landed });
+    window.fetch = async (input, init) => {
+      const request = new Request(input, init);
+      if (request.method !== "PUT" || !request.url.includes("/api/me/setting-layers"))
+        return send(input, init);
+      const body = (await request.clone().json()) as { values: { tour_progress: number } };
+      const place = body.values.tour_progress;
+      if (place === late) await new Promise((resolve) => setTimeout(resolve, 6000));
+      const response = await send(request);
+      landed.push(place);
+      return response;
+    };
+  }, ownSteps.length - 1);
+  await offerOf(page).getByRole("button", { name: "Take the tour" }).click();
+  await walk(page, ownSteps);
+  await expect
+    .poll(
+      () => page.evaluate(() => (window as unknown as { landedPlaces: number[] }).landedPlaces),
+      {
+        timeout: 20_000,
+      },
+    )
+    .toEqual([...Array(ownSteps.length - 1).keys()].map((index) => index + 1).concat(10));
+  await expect((await openHelp(page)).getByRole("button", { name: "Take the tour" })).toBeVisible();
+  await page.reload();
+  await expect((await openHelp(page)).getByRole("button", { name: "Take the tour" })).toBeVisible();
+});
