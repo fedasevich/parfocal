@@ -193,9 +193,13 @@ export class FakeRuntime implements SamRuntime {
 
 export class FakeModelCache implements ModelCache {
   readonly urls: string[] = [];
+  readonly failures: { readonly graph: string; readonly error: Error }[] = [];
 
   load(url: string) {
     this.urls.push(url);
+    const failing = this.failures.findIndex((failure) => url.endsWith(failure.graph));
+    const [failure] = failing < 0 ? [] : this.failures.splice(failing, 1);
+    if (failure !== undefined) return Promise.reject(failure.error);
     const graph = url.slice(url.lastIndexOf("/") + 1);
     return Promise.resolve({
       bytes: new TextEncoder().encode(graph),

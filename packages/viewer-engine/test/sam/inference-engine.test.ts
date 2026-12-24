@@ -4,6 +4,7 @@ import {
   createInferenceEngine,
   EngineNotReadyError,
   type InferenceEngine,
+  ModelDownloadError,
   OtherEncoderEmbeddingError,
   samGraphs,
   UnknownEmbeddingError,
@@ -36,6 +37,7 @@ function build(
     cache,
     modelsUrl: "/models",
     hasGpuAdapter: () => Promise.resolve(options.adapter ?? true),
+    downloadRetryMs: 1,
     ...(options.capacity === undefined ? {} : { embeddingCapacity: options.capacity }),
     ...(options.warm === undefined ? {} : { warm: options.warm }),
     ...(options.windowDecoder === undefined ? {} : { windowDecoder: options.windowDecoder }),
@@ -88,6 +90,34 @@ describe("inference engine provider choice", () => {
       runtime.created.map((entry) => entry.provider),
       ["wasm", "wasm"],
     );
+  });
+
+  it("stays on WebGPU when one download of its encoder fails", async () => {
+    for (const error of [
+      new TypeError("Failed to fetch"),
+      new ModelDownloadError("/models/x", "truncated", "got 1 of 2 bytes"),
+      new ModelDownloadError("/models/x", "http", "status 503", 503),
+    ]) {
+      const { cache, engine } = build({ adapter: true });
+      cache.failures.push({ graph: samGraphs.encoderQ4, error });
+      const ready = await engine.init();
+      assert.equal(ready.provider, "webgpu");
+      assert.equal(ready.fellBack, false);
+      assert.deepEqual(cache.urls, [
+        `/models/${samGraphs.decoder}`,
+        `/models/${samGraphs.encoderQ4}`,
+        `/models/${samGraphs.encoderQ4}`,
+      ]);
+    }
+  });
+
+  it("falls back at once when the WebGPU encoder is not published", async () => {
+    const { cache, engine } = build({ adapter: true });
+    const error = new ModelDownloadError("/models/x", "http", "status 404", 404);
+    cache.failures.push({ graph: samGraphs.encoderQ4, error });
+    const ready = await engine.init();
+    assert.equal(ready.provider, "wasm");
+    assert.equal(cache.urls.filter((url) => url.endsWith(samGraphs.encoderQ4)).length, 1);
   });
 
   it("fails when WebAssembly itself cannot create a session", async () => {
