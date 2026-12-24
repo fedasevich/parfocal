@@ -5544,7 +5544,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Left out of the walk of every setting (PILOT-106, every setting looks right and does what it says), because its accounts could not open Admin. Use an agents' own admin test account on the deployed app, note each value first and put it back. Settings that would lock accounts out or send mail to real people are checked in local dev.
   Done when the result file has one line per workspace setting with what was changed, what was seen and pass or fail, and every fault is fixed or has its own task.
   Depends on PILOT-106. Size: S.
-- [ ] PILOT-112 · Study recordings are stored in R2 and not in the main database
+- [x] PILOT-112 · Study recordings are stored in R2 and not in the main database
   Found 2026-12-24 while building PILOT-098 (a clearer study replay): recordings now hold the slide's picture and share the 1 GB of the free Neon plan, and the database stops when it is full. About 33 sessions at the size limit would fill it (calculated, not measured). The owner agreed on 2026-12-24 to move them before the new replay goes live.
   Store the parts in the app's own R2 bucket under a `study-recordings/` prefix through the API, with the same access rules, limits and deletion as today, and keep the rows in the database as an index. Parts already in the database stay readable. The hourly backup and the delete after the defence (EXP-022, study recordings are backed up to R2 and deleted after the defence) must cover both places.
   Also check strictly that nothing typed in a private field reaches a stored part, image data included, because one test run once found a typed name and its cause was never shown.
