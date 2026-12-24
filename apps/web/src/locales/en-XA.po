@@ -3832,6 +3832,8 @@ msgid "Adjust the drawn outline if it is wrong."
 msgstr ""
 
 #: src/screens/disagreements/outline-settle.tsx
+#: src/screens/review/object-card.tsx
+#: src/viewer/stage-guided-card.tsx
 msgid "Adjust the outline"
 msgstr ""
 
@@ -5266,6 +5268,10 @@ msgstr ""
 
 #: src/viewer/stage-outline-tools.tsx
 msgid "Cancel drawing"
+msgstr ""
+
+#: src/viewer/stage-shape-edit.tsx
+msgid "Cancel drops only this outline change. Your decision and its reasons stay saved."
 msgstr ""
 
 #: ../../packages/ui/src/components/annotate-task.tsx
@@ -7526,11 +7532,11 @@ msgid "DRAFT watermark until signed off"
 msgstr ""
 
 #: src/viewer/stage-shape-edit.tsx
-msgid "Drag a point or the outline of {object}. Drag a small dot between two points to add one. Alt+click a point, or select it and press Backspace, to remove it. Done saves the outline."
+msgid "Drag a point or the outline of {object}. Drag a small dot between two points to add one. To remove a point, select it and use Remove point or Backspace. Done saves the outline."
 msgstr ""
 
 #: src/screens/disagreements/outline-settle.tsx
-msgid "Drag a point, or a small dot between two points to add one. Select a point and press Backspace to remove it. Done settles the outline, and decision keys wait until then."
+msgid "Drag a point, or a small dot between two points to add one. To remove a point, select it and use Remove point or Backspace. Done settles the outline, and decision keys wait until then."
 msgstr ""
 
 #: ../../packages/ui/src/components/report-editor.tsx
@@ -8986,6 +8992,10 @@ msgstr ""
 
 #: src/screens/dataset/dataset-screen.tsx
 msgid "Freeze a version"
+msgstr ""
+
+#: src/screens/dataset/dataset-screen.tsx
+msgid "Freeze one above to download it or cut patches."
 msgstr ""
 
 #: src/screens/developer/developer-screen.tsx
@@ -12575,7 +12585,7 @@ msgid "No type"
 msgstr ""
 
 #: src/screens/dataset/dataset-screen.tsx
-msgid "No version is frozen yet. Freeze one above to download it or cut patches."
+msgid "No version is frozen yet"
 msgstr ""
 
 #: src/screens/onboarding/setup-screen.tsx
@@ -15445,6 +15455,10 @@ msgstr ""
 
 #: src/screens/admin/people-menu.tsx
 msgid "Remove on, optional"
+msgstr ""
+
+#: src/viewer/stage-outline-tools.tsx
+msgid "Remove point"
 msgstr ""
 
 #: src/screens/upload/check-step.tsx

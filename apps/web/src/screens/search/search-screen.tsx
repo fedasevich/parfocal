@@ -1,6 +1,8 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { type SearchHit, useListProjects, useSearch } from "@parfocal/api-client";
+import { EmptyLine } from "@parfocal/ui/components/banner";
 import { Icon } from "@parfocal/ui/components/icon";
+import { PageHeader } from "@parfocal/ui/components/page-header";
 import { SegmentedControl } from "@parfocal/ui/components/segmented-control";
 import { SkeletonRows } from "@parfocal/ui/components/skeleton";
 import { type ReactNode, useEffect, useState } from "react";
@@ -111,14 +113,10 @@ export function SearchScreen({
   const total = groups.reduce((sum, group) => sum + group.hits.length, 0) + sortedActions.length;
   return (
     <main className="flex min-h-0 flex-col gap-(--density-flow-gap) overflow-auto px-8 pt-5.5 pb-4.5 pl-7">
-      <header>
-        <h1 className="m-0 text-page-title font-semibold tracking-[-0.01em] text-fg">
-          <Trans>Search</Trans>
-        </h1>
-        <p className="mt-0.75 mb-0 text-body-sm leading-[1.45] text-fg-dim">
-          <Trans>Projects, folders, slides, object IDs like T2·C145, people and actions</Trans>
-        </p>
-      </header>
+      <PageHeader
+        title={<Trans>Search</Trans>}
+        lead={<Trans>Projects, folders, slides, object IDs like T2·C145, people and actions</Trans>}
+      />
       <search
         data-tour="search-input"
         className="flex max-w-[640px] items-center gap-2.5 rounded-lg border border-line-strong bg-chrome px-3.5 py-2.5 text-lead focus-within:border-accent"
@@ -145,15 +143,15 @@ export function SearchScreen({
       />
       <div aria-live="polite" className="grid max-w-[760px] gap-2" data-phi="">
         {!ready ? (
-          <p className="m-0 text-body-sm text-fg-dim">
+          <EmptyLine>
             <Trans>Type at least two letters to search.</Trans>
-          </p>
+          </EmptyLine>
         ) : found.isPending && !onlyActions ? (
           <SkeletonRows label={t`Searching`} rows={4} columns={2} />
         ) : total === 0 ? (
-          <p className="m-0 text-body-sm text-fg-dim">
+          <EmptyLine>
             <Trans>Nothing matches "{trimmed}".</Trans>
-          </p>
+          </EmptyLine>
         ) : (
           <p className="m-0 text-body-sm text-fg-dim">{plural(total, "result")}</p>
         )}

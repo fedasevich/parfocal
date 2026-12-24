@@ -17,13 +17,21 @@ import {
   useListProjects,
   useSetMySettingLayers,
 } from "@parfocal/api-client";
+import { InlineState } from "@parfocal/ui/components/banner";
 import { Button } from "@parfocal/ui/components/button";
 import { Icon, type IconName } from "@parfocal/ui/components/icon";
 import { Keycap } from "@parfocal/ui/components/keycap";
+import {
+  PageHeader,
+  PageHeaderSkeleton,
+  SectionHeading,
+} from "@parfocal/ui/components/page-header";
 import { AvatarStack } from "@parfocal/ui/components/person";
 import { ProgressBar } from "@parfocal/ui/components/progress-meter";
 import { Skeleton, SkeletonLine } from "@parfocal/ui/components/skeleton";
 import { StatusTag } from "@parfocal/ui/components/tag";
+import { TextLink } from "@parfocal/ui/components/text-link";
+import { Zone } from "@parfocal/ui/components/zone";
 import { useQueryClient } from "@tanstack/react-query";
 import { Fragment, type ReactNode } from "react";
 import { now } from "../../clock.ts";
@@ -64,10 +72,6 @@ import {
   sideBlocks,
 } from "./home-layout.ts";
 
-const Section = ({ children }: { children: ReactNode }) => (
-  <span className="text-caption font-semibold text-fg-dim">{children}</span>
-);
-
 const shortName = (task: { task_name?: string; name?: string }) =>
   (task.task_name ?? task.name ?? "").split(" · ")[0] ?? "";
 
@@ -98,20 +102,16 @@ function ResumeHero({ resume }: { resume: ResumeTarget }) {
             {resume.slides_assigned}
           </Trans>
           {progress ? (
-            <>
-              <Trans>
-                <span className="text-fg-faint">·</span>
-                {progress.decided} of {progress.total} objects decided
-              </Trans>
-            </>
+            <Trans>
+              <span className="text-fg-faint">·</span>
+              {progress.decided} of {progress.total} objects decided
+            </Trans>
           ) : null}
           {resume.due_on ? (
-            <>
-              <Trans>
-                <span className="text-fg-faint">·</span>
-                due {formatDue(resume.due_on)}
-              </Trans>
-            </>
+            <Trans>
+              <span className="text-fg-faint">·</span>
+              due {formatDue(resume.due_on)}
+            </Trans>
           ) : null}
           {resume.blinded ? (
             <StatusTag tone="accent">
@@ -322,20 +322,19 @@ function ChecklistCard({
   const goTo = useGoTo();
   const done = steps.filter((step) => step.done).length;
   return (
-    <section
+    <Zone
+      highlight
       aria-label={t`Getting started`}
-      className="grid gap-2 rounded-xl border border-accent bg-accent-soft p-3.5"
-    >
-      <div className="flex items-center justify-between">
-        <b className="text-body font-semibold text-fg">
-          <Trans>Getting started</Trans>
-        </b>
+      className="gap-2"
+      title={<Trans>Getting started</Trans>}
+      end={
         <span className="font-mono text-caption text-fg-dim">
           <Trans>
             {done} of {steps.length}
           </Trans>
         </span>
-      </div>
+      }
+    >
       <ProgressBar value={percent(done, steps.length)} aria-label={t`Getting started`} />
       {steps.map((step) =>
         step.done ? (
@@ -365,10 +364,10 @@ function ChecklistCard({
           </button>
         ),
       )}
-      <Button variant="link" className="justify-self-start" busy={hiding} onClick={onHide}>
+      <TextLink className="justify-self-start" busy={hiding} onClick={onHide}>
         <Trans>Hide the checklist</Trans>
-      </Button>
-    </section>
+      </TextLink>
+    </Zone>
   );
 }
 
@@ -381,14 +380,13 @@ function ThisWeek({ week }: { week: Home["week"] }) {
       title={t`This week in your projects`}
       end={
         week.checked_task_id ? (
-          <Button
-            variant="link"
+          <TextLink
             onClick={() =>
               week.checked_task_id && void goTo(destinations.evaluation(week.checked_task_id))
             }
           >
             <Trans>Evaluation</Trans>
-          </Button>
+          </TextLink>
         ) : null
       }
     >
@@ -402,7 +400,7 @@ function ThisWeek({ week }: { week: Home["week"] }) {
           </small>
         </div>
         <div>
-          <b className="block font-mono text-page-title leading-[1.1] font-semibold text-decision-agree">
+          <b className="block font-mono text-page-title leading-[1.1] font-semibold text-ok">
             {Math.round((week.agree_share ?? 0) * 100)}%
           </b>
           <small className="mt-1 block text-caption leading-[1.3] text-fg-dim">
@@ -449,9 +447,9 @@ function ComingUp({ tasks, projects }: { tasks: MyTask[]; projects: HomeProject[
     <SideCard
       title={t`Coming up`}
       end={
-        <Button variant="link" onClick={() => void goTo(destinations.myWork())}>
+        <TextLink onClick={() => void goTo(destinations.myWork())}>
           <Trans>My work</Trans>
-        </Button>
+        </TextLink>
       }
     >
       {active.map((task) => {
@@ -558,48 +556,49 @@ function HomeWithoutData({
   const kind = error instanceof ApiError ? error.kind : undefined;
   return (
     <main className="grid content-start gap-(--density-page-gap) px-8 pt-5.5 pb-4.5 pl-7">
-      <header>
-        <h1 className="m-0 text-page-title font-semibold text-fg">
-          {greeting(now())}, {firstName}
-        </h1>
-        <p className="mt-1 mb-0 text-body-sm leading-[1.45] text-fg-dim">{formatLongDay(now())}</p>
-      </header>
+      <PageHeader
+        title={
+          <>
+            {greeting(now())}, {firstName}
+          </>
+        }
+        lead={formatLongDay(now())}
+      />
       {error === null ? (
         <HomeSkeletonBody label={t`Loading your home`} />
       ) : kind === "forbidden" ? (
-        <section
+        <InlineState
           aria-label={t`No workspace yet`}
-          className="grid max-w-xl gap-3 rounded-xl border border-line bg-chrome p-4"
+          role="region"
+          icon="info"
+          className="max-w-2xl"
+          title={<Trans>You are not in a workspace yet</Trans>}
+          action={
+            <Button onClick={() => void goTo("/setup")}>
+              <Trans>Set up a workspace</Trans>
+            </Button>
+          }
         >
-          <b className="text-body font-semibold text-fg">
-            <Trans>You are not in a workspace yet</Trans>
-          </b>
-          <span className="text-body-sm text-fg-dim">
-            <Trans>
-              Your projects, tasks and slides show here once you join one. Open the invitation from
-              your email, or set up a workspace of your own.
-            </Trans>
-          </span>
-          <Button className="justify-self-start" onClick={() => void goTo("/setup")}>
-            <Trans>Set up a workspace</Trans>
-          </Button>
-        </section>
+          <Trans>
+            Your projects, tasks and slides show here once you join one. Open the invitation from
+            your email, or set up a workspace of your own.
+          </Trans>
+        </InlineState>
       ) : (
-        <section
+        <InlineState
           aria-label={t`Home did not load`}
           role="alert"
-          className="grid max-w-xl gap-3 rounded-xl border border-line bg-chrome p-4"
+          icon="warn"
+          className="max-w-2xl"
+          title={<Trans>Your home could not load</Trans>}
+          action={
+            <Button onClick={retry}>
+              <Trans>Try again</Trans>
+            </Button>
+          }
         >
-          <b className="text-body font-semibold text-fg">
-            <Trans>Your home could not load</Trans>
-          </b>
-          <span className="text-body-sm text-fg-dim">
-            <Trans>Nothing is lost. Try again, or open My work from the sidebar.</Trans>
-          </span>
-          <Button className="justify-self-start" onClick={retry}>
-            <Trans>Try again</Trans>
-          </Button>
-        </section>
+          <Trans>Nothing is lost. Try again, or open My work from the sidebar.</Trans>
+        </InlineState>
       )}
     </main>
   );
@@ -629,10 +628,7 @@ export function HomeScreen() {
   if (me === undefined || layersQuery.isPending) {
     return (
       <main className="grid content-start gap-(--density-page-gap) px-8 pt-5.5 pb-4.5 pl-7">
-        <div className="grid gap-2">
-          <SkeletonLine width="18rem" className="text-page-title" />
-          <SkeletonLine width="12rem" className="text-body-sm" />
-        </div>
+        <PageHeaderSkeleton />
         <HomeSkeletonBody label={t`Loading your home`} />
       </main>
     );
@@ -687,7 +683,9 @@ export function HomeScreen() {
   const main: Record<HomeBlock, ReactNode> = {
     continue: (
       <>
-        <Section>{firstWeek ? t`Start here` : t`Continue where you left off`}</Section>
+        <SectionHeading>
+          {firstWeek ? t`Start here` : t`Continue where you left off`}
+        </SectionHeading>
         {home.resume ? (
           <ResumeHero resume={home.resume} />
         ) : firstWeek && checklist?.sample_project ? (
@@ -705,9 +703,9 @@ export function HomeScreen() {
     ),
     start: (
       <>
-        <Section>
+        <SectionHeading>
           <Trans>Start something</Trans>
-        </Section>
+        </SectionHeading>
         <QuickActions
           slidesWithoutResults={home.slides_without_results}
           projectId={firstProjectId}
@@ -717,13 +715,13 @@ export function HomeScreen() {
     projects: (
       <>
         <div className="flex items-center justify-between">
-          <Section>
+          <SectionHeading>
             <Trans>Projects</Trans>
-          </Section>
+          </SectionHeading>
           {canCreateProjects(me) ? (
-            <Button variant="link" onClick={() => void goTo(destinations.newProject())}>
+            <TextLink onClick={() => void goTo(destinations.newProject())}>
               <Trans>New project</Trans>
-            </Button>
+            </TextLink>
           ) : null}
         </div>
         <div className="grid grid-cols-2 gap-3">
@@ -740,14 +738,16 @@ export function HomeScreen() {
   };
   return (
     <main className="grid content-start gap-(--density-page-gap) px-8 pt-5.5 pb-4.5 pl-7">
-      <header>
-        <h1 className="m-0 text-page-title font-semibold text-fg">
-          {firstWeek ? t`Welcome to Parfocal, ${firstName}` : `${greeting(today)}, ${firstName}`}
-        </h1>
-        <p className="mt-1 mb-0 text-body-sm leading-[1.45] text-fg-dim">
-          {formatLongDay(today)} · {summary}
-        </p>
-      </header>
+      <PageHeader
+        title={
+          firstWeek ? t`Welcome to Parfocal, ${firstName}` : `${greeting(today)}, ${firstName}`
+        }
+        lead={
+          <>
+            {formatLongDay(today)} · {summary}
+          </>
+        }
+      />
       <div ref={setTourOfferSlot} className="empty:hidden" />
       <div className="grid grid-cols-[minmax(0,1fr)_320px] items-start gap-6">
         <div className="grid gap-3">

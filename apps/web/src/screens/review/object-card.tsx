@@ -2,6 +2,7 @@ import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { ReviewObject } from "@parfocal/api-client";
 import { AreaCallButtons } from "@parfocal/ui/components/area-call";
+import { InlineError } from "@parfocal/ui/components/banner";
 import { Button } from "@parfocal/ui/components/button";
 import { MentionField, MentionText, type PickerKey } from "@parfocal/ui/components/comment-thread";
 import { DecisionButtons, type ProjectClass } from "@parfocal/ui/components/decision-buttons";
@@ -9,6 +10,7 @@ import { Icon, type IconName } from "@parfocal/ui/components/icon";
 import { Keycap } from "@parfocal/ui/components/keycap";
 import { Person, type PersonInfo } from "@parfocal/ui/components/person";
 import { FilterChip, ObjectIdTag } from "@parfocal/ui/components/tag";
+import { Zone } from "@parfocal/ui/components/zone";
 import type { AreaCall } from "@parfocal/ui/lib/area-call";
 import { cn } from "@parfocal/ui/lib/utils";
 import {
@@ -223,10 +225,7 @@ export function NoteEditor({
     else if (saveable) onSave();
   };
   return (
-    <div
-      data-slot="note-editor"
-      className="grid gap-2.5 rounded-zone border border-line bg-surf-section p-2.5"
-    >
+    <Zone data-slot="note-editor" className="gap-2.5 p-2.5">
       {reasons.length ? (
         <fieldset
           aria-label={t`Quick reasons, optional`}
@@ -268,7 +267,7 @@ export function NoteEditor({
           <Trans>Save</Trans> <Keycap keys="↵" size="sm" />
         </Button>
       </div>
-    </div>
+    </Zone>
   );
 }
 
@@ -440,6 +439,11 @@ export function ObjectCard({
   );
   const claimLine = text.above !== null ? "above" : style.kind === "agree" ? "question" : null;
   if (disagreeOpen) {
+    const options = disagreeOptions(object.kind, object.class_name, classes);
+    const boundary = options.find((option) => option.code === "boundary_off")?.label;
+    const boundaryOff = boundary !== undefined && (answer?.reasons.includes(boundary) ?? false);
+    const adjustable = boundaryOff && !readOnly && !editing;
+    const outlineFix = fixes.includes("shape") ? "shape" : "outline";
     return (
       <div className="grid gap-4">
         {where}
@@ -473,7 +477,7 @@ export function ObjectCard({
             aria-label={t`What is wrong`}
             className="m-0 flex min-w-0 flex-wrap gap-2 border-0 p-0"
           >
-            {disagreeOptions(object.kind, object.class_name, classes).map(({ label: reason }) => (
+            {options.map(({ label: reason }) => (
               <FilterChip
                 key={reason}
                 pressed={answer?.reasons.includes(reason) ?? false}
@@ -484,13 +488,19 @@ export function ObjectCard({
               </FilterChip>
             ))}
           </fieldset>
+          {adjustable ? (
+            <Button className="w-fit" onClick={() => onFix(outlineFix)}>
+              <Icon name="poly" />
+              <Trans>Adjust the outline</Trans>
+            </Button>
+          ) : null}
           {note}
         </CardPart>
         {readOnly || editing ? null : (
           <CardPart part="fix" label={t`Fix it yourself, optional`}>
             {typePicker ?? (
               <div className="flex flex-wrap items-center gap-2">
-                {fixes.includes("shape") ? (
+                {adjustable ? null : fixes.includes("shape") ? (
                   <Button onClick={() => onFix("shape")}>
                     <Icon name="poly" />
                     <Trans>Edit shape</Trans>
@@ -598,15 +608,13 @@ export function ObjectCard({
           </div>
         )}
         {pending ? (
-          <span className="inline-flex items-center gap-2 text-body-sm text-warn">
-            <Icon name="clock" />
+          <InlineError tone="warn" icon="clock" role="status">
             <Trans>Not saved yet. It saves when the connection is back.</Trans>
-          </span>
+          </InlineError>
         ) : lockLine ? (
-          <span className="inline-flex items-center gap-2 text-body-sm text-warn">
-            <Icon name={lockLine.icon} />
+          <InlineError tone="warn" icon={lockLine.icon} role="status">
             {lockLine.text}
-          </span>
+          </InlineError>
         ) : null}
         {coach}
       </CardPart>

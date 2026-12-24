@@ -6,6 +6,7 @@ import {
   useListMyReviewTasks,
   useListMySlides,
 } from "@parfocal/api-client";
+import { PageHeader } from "@parfocal/ui/components/page-header";
 import { SkeletonRows } from "@parfocal/ui/components/skeleton";
 import { SkeletonZone } from "@parfocal/ui/components/skeleton-layouts";
 import { TabCount, Tabs, TabsList, TabsTrigger } from "@parfocal/ui/components/tabs";
@@ -117,12 +118,7 @@ export function MyWorkScreen({
   );
   return (
     <main className="flex min-h-0 flex-col gap-(--density-flow-gap) px-8 pt-5.5 pb-4.5 pl-7">
-      <header>
-        <h1 className="m-0 text-page-title font-semibold tracking-[-0.01em] text-fg">
-          <Trans>My work</Trans>
-        </h1>
-        <p className="mt-0.75 mb-0 text-body-sm leading-[1.45] text-fg-dim">{subtitle}</p>
-      </header>
+      <PageHeader title={<Trans>My work</Trans>} lead={subtitle} />
       <Tabs
         value={state.tab}
         onValueChange={(value) =>

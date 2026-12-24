@@ -49,13 +49,7 @@ export function DeletedSlidesDialog({
       title={t`Deleted slides`}
       subtitle={t`A deleted slide is kept for 30 days. Restoring it puts it back in its folder.`}
       width={560}
-      hint={
-        failure ? (
-          <span role="alert" className="text-bad">
-            {failure}
-          </span>
-        ) : undefined
-      }
+      error={failure}
       primaryLabel={t`Close`}
       showCancel={false}
       onPrimary={onClose}

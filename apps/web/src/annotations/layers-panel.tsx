@@ -1,6 +1,7 @@
 import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { ProjectClass } from "@parfocal/api-client";
+import { InlineError } from "@parfocal/ui/components/banner";
 import { Button } from "@parfocal/ui/components/button";
 import {
   DropdownMenu,
@@ -11,6 +12,7 @@ import {
 import { Icon } from "@parfocal/ui/components/icon";
 import { Keycap } from "@parfocal/ui/components/keycap";
 import { SegmentedControl } from "@parfocal/ui/components/segmented-control";
+import { Zone } from "@parfocal/ui/components/zone";
 import { type ReactNode, useCallback, useMemo, useState } from "react";
 import { useBindings } from "../keys/personal-keys.ts";
 import { useHotkeys } from "../keys/use-hotkeys.ts";
@@ -113,12 +115,12 @@ export function LayersPanel({
   );
 
   return (
-    <section
+    <Zone
       aria-label={t`Layers`}
       data-testid="layers-panel"
       data-overlays={off ? "hidden" : "shown"}
       data-target={effective ?? ""}
-      className="grid gap-2 rounded-ctl border border-line bg-chrome p-2"
+      className="gap-2 p-3"
     >
       {resultSets ? (
         <div data-testid="layers-result-sets" className="grid gap-1.5">
@@ -184,11 +186,11 @@ export function LayersPanel({
         </span>
       </div>
       {skipped ? (
-        <p role="status" data-testid="layers-skipped" className="m-0 text-body-sm text-warn">
+        <InlineError tone="warn" role="status" data-testid="layers-skipped">
           {skipped.reason === "locked"
             ? t`${skipped.name} is locked, so the new shape went to its class group.`
             : t`${skipped.name} is hidden, so the new shape went to its class group.`}
-        </p>
+        </InlineError>
       ) : null}
       {slideNotes ? (
         <p
@@ -261,6 +263,6 @@ export function LayersPanel({
           ) : null}
         </div>
       </div>
-    </section>
+    </Zone>
   );
 }

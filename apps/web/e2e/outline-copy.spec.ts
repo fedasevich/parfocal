@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from "./a11y.ts";
+import { keepDecisions } from "./keep-decisions.ts";
 import { slidePoint } from "./slide-point.ts";
 
 const p07 = "00000000-0000-4000-8003-000000000007";
@@ -263,6 +264,37 @@ test("Esc leaves the drawing for the copy, then the copy, with nothing stored", 
   expect(edits).toEqual([]);
 });
 
+test("a saved Boundary is off reason still offers the outline after a reload, and Cancel keeps it", async ({
+  page,
+}) => {
+  await keepDecisions(page);
+  for (const wanted of ["T5", "T4"]) {
+    const panel = await openGuided(page, wanted);
+    await boundaryIsOff(page, panel);
+    await expect(page.getByTestId("outline-cancel-note")).toContainText("reasons stay saved");
+    await button(page, "Cancel").click();
+    await expect(editor(page)).toHaveCount(0);
+    const chip = panel.getByRole("button", { name: "Boundary is off" });
+    await expect(chip).toHaveAttribute("aria-pressed", "true");
+    await panel.getByRole("button", { name: "Adjust the outline" }).click();
+    await expect(editor(page)).toHaveAttribute("data-editing", wanted);
+    await expect(chip).toHaveAttribute("aria-pressed", "true");
+    await button(page, "Cancel").click();
+
+    await page.reload();
+    await openGuided(page, wanted);
+    await expect(panel.getByTestId("stage-review-object")).toHaveAttribute(
+      "data-decision",
+      "disagree",
+    );
+    await panel.getByRole("button", { name: "Adjust the outline" }).click();
+    await expect(editor(page)).toHaveAttribute("data-editing", wanted);
+    await button(page, "Cancel").click();
+    await expect(editor(page)).toHaveCount(0);
+    await expect(panel.getByRole("button", { name: "Adjust the outline" })).toBeVisible();
+  }
+});
+
 test("a long outline opens thinned, and the thinning alone is not a change", async ({ page }) => {
   const panel = await openGuided(page);
   const object = (await panel.getAttribute("data-current")) ?? "";
@@ -300,6 +332,36 @@ test("a long outline opens thinned, and the thinning alone is not a change", asy
   await expect(editor(page)).toHaveCount(0);
   expect(edits).toEqual([]);
   expect(await storedRing(page, object)).toHaveLength(60);
+});
+
+test.describe("with a finger", () => {
+  test.use({ hasTouch: true, viewport: { width: 1024, height: 768 } });
+
+  test("a tapped point is removed with a button, down to the last three", async ({ page }) => {
+    const panel = await openGuided(page);
+    await boundaryIsOff(page, panel);
+    await expect(editor(page)).toHaveAttribute("data-points", "4");
+    const remove = button(page, "Remove point");
+    await expect(remove).toBeDisabled();
+    const first = at(await handles(page), 0);
+    await page.touchscreen.tap(first.x - 12, first.y - 12);
+    await expect(page.getByTestId("outline-point").first()).toHaveAttribute(
+      "data-selected",
+      "true",
+    );
+    await remove.tap();
+    await expect(editor(page)).toHaveAttribute("data-points", "3");
+    await expect(remove).toBeDisabled();
+    const left = at(await handles(page), 0);
+    await page.touchscreen.tap(left.x, left.y);
+    await expect(page.getByTestId("outline-point").first()).toHaveAttribute(
+      "data-selected",
+      "true",
+    );
+    await expect(remove).toBeDisabled();
+    await button(page, "Undo").tap();
+    await expect(editor(page)).toHaveAttribute("data-points", "4");
+  });
 });
 
 const settling = [
@@ -402,7 +464,11 @@ for (const { who, path, route } of settling) {
 
     await button(page, "Draw from scratch").click();
     const layer = page.getByTestId("redraw-layer");
-    for (const spot of spots.slice(0, 3)) await page.mouse.click(spot.x, spot.y);
+    await stage.scrollIntoViewIfNeeded();
+    for (const [x, y] of ring.slice(0, 3)) {
+      const spot = await slidePoint(page, { x, y });
+      await page.mouse.click(spot.x, spot.y);
+    }
     await expect(layer).toHaveAttribute("data-points", "3");
     await button(page, "Undo").click();
     await expect(layer).toHaveAttribute("data-points", "2");

@@ -47,15 +47,8 @@ export function ResultSetEditDialog({ set, onClose }: { set: ResultSet; onClose:
       }}
       title={t`Edit ${set.name}`}
       subtitle={t`The name prints as the model on the report. A report that is already signed keeps the name it was signed with.`}
-      hint={
-        failure ? (
-          <span role="alert" className="text-bad">
-            {failure}
-          </span>
-        ) : (
-          t`Each change is kept in the audit log.`
-        )
-      }
+      error={failure}
+      hint={t`Each change is kept in the audit log.`}
       primaryLabel={t`Save result set`}
       primaryDisabled={!changed || name.trim() === ""}
       primaryBusy={busy}

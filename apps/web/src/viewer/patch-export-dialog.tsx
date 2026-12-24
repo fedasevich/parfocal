@@ -90,11 +90,9 @@ export function PatchExportDialog({
           ? t`Cuts image tiles and class masks from the signed off slides. It runs as a job and downloads when it is done.`
           : t`Cuts image tiles and class masks from the stored GeoJSON of this frozen version. It runs as a job and downloads when it is done.`
       }
-      hint={
+      error={
         phase.state === "stopped" ? (
-          <span role="alert" data-testid="patch-export-refusal" className="text-bad">
-            {phase.message}
-          </span>
+          <span data-testid="patch-export-refusal">{phase.message}</span>
         ) : undefined
       }
       primaryLabel={phase.state === "saved" ? t`Done` : t`Cut the patches`}

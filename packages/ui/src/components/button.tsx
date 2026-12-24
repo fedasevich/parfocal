@@ -22,7 +22,7 @@ const buttonVariants = cva(
         selected: "border-accent bg-accent-soft text-fg [&_svg]:text-accent",
         destructive:
           "border-line-strong bg-btn-bg text-bad hover:not-disabled:not-aria-disabled:border-bad disabled:opacity-45",
-        link: "h-auto border-transparent bg-transparent px-0 text-accent underline-offset-4 hover:underline",
+        link: "border-transparent bg-transparent text-accent underline-offset-2 hover:underline disabled:opacity-45 aria-disabled:opacity-45",
       },
       size: {
         default: "h-8 px-3 text-body-sm",
@@ -30,6 +30,7 @@ const buttonVariants = cva(
         xs: "h-6 gap-1 px-2 text-caption [&_svg:not([class*='size-'])]:size-3",
         sm: "h-7 gap-1 px-2.5 text-caption",
         lg: "h-10 gap-2 px-4 text-body",
+        text: "border-0 p-0 leading-[inherit]",
         icon: "size-8 p-0",
         "icon-xs": "size-6 p-0 [&_svg:not([class*='size-'])]:size-3",
         "icon-sm": "size-7 p-0",

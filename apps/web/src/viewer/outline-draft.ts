@@ -1,5 +1,6 @@
 import { aiHistoryLimit, type Ring, simplifyRing } from "../annotations/ai-edit.ts";
 import type { PolygonDraft } from "../annotations/polygon-draft.ts";
+import { minRingPoints, removeRingPoints } from "../annotations/reshape.ts";
 
 export type OutlineDraft = {
   readonly object: string;
@@ -7,6 +8,7 @@ export type OutlineDraft = {
   readonly original: Ring;
   readonly steps: readonly Ring[];
   readonly cursor: number;
+  readonly selected: number | null;
 };
 
 const sameRing = (left: Ring, right: Ring) =>
@@ -19,6 +21,7 @@ export const startOutline = (object: string, ring: Ring, original: Ring = ring):
   original,
   steps: [ring],
   cursor: 0,
+  selected: null,
 });
 
 export const outlineRing = (draft: OutlineDraft): Ring => draft.steps[draft.cursor] ?? draft.base;
@@ -32,11 +35,29 @@ export function pushOutline(draft: OutlineDraft, ring: Ring): OutlineDraft {
   return { ...draft, steps, cursor: steps.length - 1 };
 }
 
+const atStep = (draft: OutlineDraft, cursor: number): OutlineDraft => {
+  const moved = { ...draft, cursor };
+  return outlineRing(moved).length === outlineRing(draft).length
+    ? moved
+    : { ...moved, selected: null };
+};
+
 export const undoOutline = (draft: OutlineDraft): OutlineDraft =>
-  draft.cursor > 0 ? { ...draft, cursor: draft.cursor - 1 } : draft;
+  draft.cursor > 0 ? atStep(draft, draft.cursor - 1) : draft;
 
 export const redoOutline = (draft: OutlineDraft): OutlineDraft =>
-  draft.cursor < draft.steps.length - 1 ? { ...draft, cursor: draft.cursor + 1 } : draft;
+  draft.cursor < draft.steps.length - 1 ? atStep(draft, draft.cursor + 1) : draft;
+
+export const selectOutlinePoint = (draft: OutlineDraft, selected: number | null): OutlineDraft =>
+  draft.selected === selected ? draft : { ...draft, selected };
+
+export const canRemoveOutlinePoint = (draft: OutlineDraft): boolean =>
+  draft.selected !== null && outlineRing(draft).length > minRingPoints;
+
+export function removeOutlinePoint(draft: OutlineDraft, index = draft.selected): OutlineDraft {
+  const next = index === null ? null : removeRingPoints(outlineRing(draft), [index]);
+  return selectOutlinePoint(next === null ? draft : pushOutline(draft, next), null);
+}
 
 export const copyOutline = (object: string, ring: Ring, original: Ring = ring): OutlineDraft =>
   startOutline(object, simplifyRing(ring), simplifyRing(original));
@@ -45,7 +66,7 @@ export const outlineIsOriginal = (draft: OutlineDraft): boolean =>
   sameRing(outlineRing(draft), draft.original);
 
 export const resetOutline = (draft: OutlineDraft): OutlineDraft =>
-  pushOutline(draft, draft.original);
+  selectOutlinePoint(pushOutline(draft, draft.original), null);
 
 export const canUndoOutline = (draft: OutlineDraft): boolean => draft.cursor > 0;
 

@@ -5,27 +5,15 @@ import { Button } from "@parfocal/ui/components/button";
 import { Icon } from "@parfocal/ui/components/icon";
 import { FactList } from "@parfocal/ui/components/inspector";
 import { Keycap } from "@parfocal/ui/components/keycap";
+import { SectionHeading } from "@parfocal/ui/components/page-header";
 import { ProgressRing } from "@parfocal/ui/components/progress-meter";
 import { ObjectIdTag, ResultSetTag } from "@parfocal/ui/components/tag";
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps } from "react";
 import { okData } from "../placeholder.tsx";
 import type { SlideProgress } from "../slide-progress.ts";
 import { SlideThumb } from "../slide-thumb.tsx";
 
 export { scopeWords } from "./to-review-rows.ts";
-
-export const SectionLabel = ({ children }: { children: ReactNode }) => (
-  <span className="text-caption font-semibold text-fg-dim">{children}</span>
-);
-
-export function Callout({ children }: { children: ReactNode }) {
-  return (
-    <div className="flex items-start gap-2.25 rounded-lg border border-line bg-chrome-2 px-3 py-2.5 text-body-sm text-fg-dim">
-      <Icon name="info" className="mt-0.5 shrink-0" />
-      <span>{children}</span>
-    </div>
-  );
-}
 
 export function RowThumb({
   slideId,
@@ -117,12 +105,7 @@ export function useOpenThreads(slideId: string | undefined) {
 export function ThreadsValue({ anchors }: { anchors: string[] }) {
   const { t } = useLingui();
 
-  if (anchors.length === 0)
-    return (
-      <>
-        <Trans>None</Trans>
-      </>
-    );
+  if (anchors.length === 0) return <Trans>None</Trans>;
   return (
     <>
       {anchors.length} {anchors.length === 1 ? t`thread` : t`threads`}
@@ -167,9 +150,9 @@ export function PreviewPanel({
       className="flex flex-col gap-3.5 rounded-[14px] border border-line bg-chrome px-4 pt-3.5 pb-4"
     >
       <div className="-mb-1.5 flex items-center justify-between">
-        <SectionLabel>
+        <SectionHeading>
           <Trans>Preview</Trans>
-        </SectionLabel>
+        </SectionHeading>
         <Button variant="ghost" size="icon-sm" aria-label={t`Close the preview`} onClick={onClose}>
           <Icon name="close" />
         </Button>
@@ -191,9 +174,9 @@ export function PreviewPanel({
       <FactList tight rows={facts} className="grid-cols-[124px_minmax(0,1fr)] gap-x-3 gap-y-2" />
       {about ? (
         <div className="grid gap-1.5">
-          <SectionLabel>
+          <SectionHeading>
             <Trans>Description</Trans>
-          </SectionLabel>
+          </SectionHeading>
           <p className="m-0 text-body-sm leading-[1.45] whitespace-pre-line text-fg-dim">{about}</p>
         </div>
       ) : null}

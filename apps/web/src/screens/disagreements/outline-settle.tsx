@@ -83,8 +83,9 @@ export function OutlineSettle({
               </Trans>
             ) : (
               <Trans>
-                Drag a point, or a small dot between two points to add one. Select a point and press
-                Backspace to remove it. Done settles the outline, and decision keys wait until then.
+                Drag a point, or a small dot between two points to add one. To remove a point,
+                select it and use Remove point or Backspace. Done settles the outline, and decision
+                keys wait until then.
               </Trans>
             )}
           </small>

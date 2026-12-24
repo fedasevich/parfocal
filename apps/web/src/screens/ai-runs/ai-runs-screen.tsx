@@ -14,6 +14,7 @@ import {
 } from "@parfocal/ui/components/dropdown-menu";
 import { FilterChip } from "@parfocal/ui/components/filter-chip";
 import { Icon } from "@parfocal/ui/components/icon";
+import { PageHeader } from "@parfocal/ui/components/page-header";
 import { SearchField } from "@parfocal/ui/components/search-field";
 import { SkeletonTableRows } from "@parfocal/ui/components/skeleton-layouts";
 import { Table, TableBody, TableEmpty, TableHeader } from "@parfocal/ui/components/table";
@@ -115,44 +116,38 @@ export function AiRunsScreen({
     });
   return (
     <main className="flex min-h-0 flex-1 flex-col gap-(--density-flow-gap) overflow-hidden px-8 pt-5.5 pb-4.5 pl-7">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="m-0 text-page-title font-semibold tracking-[-0.01em] text-fg">
-            <Trans>AI runs</Trans>
-          </h1>
-          <p
-            className="mt-0.75 mb-0 text-body-sm leading-[1.45] text-fg-dim"
-            data-testid="ai-runs-meta"
-          >
-            {page ? metaLine(page.totals, days) : " "}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <Button
-                  variant="ghost"
-                  busy={exporting}
-                  disabled={listed === 0}
-                  onClick={() => void exportCsv()}
-                />
-              }
-            >
-              <Icon name="download" />
-              <Trans>Download run list</Trans>
-            </TooltipTrigger>
-            <TooltipContent side="bottom" align="end">
-              {plural(listed, {
-                one: "The # run shown here, one line per slide, as a CSV file. Results are not included.",
-                other:
-                  "The # runs shown here, one line per slide, as a CSV file. Results are not included.",
-              })}
-            </TooltipContent>
-          </Tooltip>
-          <RunModelButton projects={projects} picked={filters.project} />
-        </div>
-      </header>
+      <PageHeader
+        title={<Trans>AI runs</Trans>}
+        leadTestId="ai-runs-meta"
+        lead={page ? metaLine(page.totals, days) : " "}
+        actions={
+          <>
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    variant="ghost"
+                    busy={exporting}
+                    disabled={listed === 0}
+                    onClick={() => void exportCsv()}
+                  />
+                }
+              >
+                <Icon name="download" />
+                <Trans>Download run list</Trans>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" align="end">
+                {plural(listed, {
+                  one: "The # run shown here, one line per slide, as a CSV file. Results are not included.",
+                  other:
+                    "The # runs shown here, one line per slide, as a CSV file. Results are not included.",
+                })}
+              </TooltipContent>
+            </Tooltip>
+            <RunModelButton projects={projects} picked={filters.project} />
+          </>
+        }
+      />
       {exportFailed ? (
         <Banner
           tone="bad"

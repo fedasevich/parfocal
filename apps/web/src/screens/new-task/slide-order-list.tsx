@@ -85,7 +85,7 @@ export function SlideOrderList({
             }}
             className={cn(
               "grid min-h-11 grid-cols-[auto_minmax(0,1fr)] items-center gap-2 rounded-sm",
-              over === index && dragging !== index && "bg-surface-2",
+              over === index && dragging !== index && "bg-surf-hl",
               dragging === index && "opacity-60",
             )}
           >

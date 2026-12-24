@@ -7,6 +7,7 @@ import {
   useListImportSources,
   useListSourceFiles,
 } from "@parfocal/api-client";
+import { InlineError } from "@parfocal/ui/components/banner";
 import { Button } from "@parfocal/ui/components/button";
 import { Checkbox } from "@parfocal/ui/components/checkbox";
 import { Input } from "@parfocal/ui/components/input";
@@ -153,11 +154,7 @@ export function LinkImport({ projectId, projectCode }: { projectId: string; proj
             your connection and closing the tab stops nothing.
           </Trans>
         </Hint>
-        {refusal ? (
-          <div role="alert" className="text-body-sm text-danger">
-            {refusal}
-          </div>
-        ) : null}
+        {refusal ? <InlineError>{refusal}</InlineError> : null}
       </Zone>
       {listing ? (
         <Zone
@@ -217,11 +214,7 @@ export function LinkImport({ projectId, projectCode }: { projectId: string; proj
                 </Trans>
               </span>
             ) : null}
-            {startError ? (
-              <span role="alert" className="text-body-sm text-danger">
-                {startError}
-              </span>
-            ) : null}
+            {startError ? <InlineError>{startError}</InlineError> : null}
           </div>
         </Zone>
       ) : null}

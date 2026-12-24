@@ -1,10 +1,11 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { ObjectIdTag } from "@parfocal/ui/components/tag";
+import { TextLink } from "@parfocal/ui/components/text-link";
+import { Zone } from "@parfocal/ui/components/zone";
 import { useMemo, useRef } from "react";
 import type { AnnotationDocument } from "../annotations/document.ts";
 import { useSavedCodes } from "../annotations/drawn-object-ids.ts";
 import type { ShapeId } from "../annotations/shapes.ts";
-import { useDocked } from "../viewer/inspector-slots.tsx";
 import { useRulersClaimed } from "../viewer/stage-measurements.tsx";
 import { useLengthUnits } from "./length-units.ts";
 import {
@@ -39,7 +40,6 @@ export function MeasurementList({
     if (group.name === noClass) return t`No class`;
     return group.name === unknownClass ? t`Unknown class` : group.name;
   };
-  const docked = useDocked();
 
   const times = useRef<ReadonlyMap<ShapeId, number>>(new Map());
   times.current = noteDrawnTimes(times.current, doc, Date.now());
@@ -57,14 +57,10 @@ export function MeasurementList({
   const shapes = holdsDrawnShapes(rows);
 
   return (
-    <section
+    <Zone
       aria-label={shapes ? t`Drawn shapes and measurements` : t`Measurements`}
       data-testid="measurement-list"
-      className={
-        docked
-          ? "grid gap-1.5 rounded-zone border border-surf-edge bg-surf-section p-3"
-          : "grid gap-1.5 rounded-ctl border border-line bg-chrome p-2"
-      }
+      className="gap-1.5 p-3"
     >
       <h2 className="m-0 text-body-sm font-semibold">
         {shapes ? (
@@ -129,14 +125,13 @@ export function MeasurementList({
                         {formatDrawnTime(row.drawnAt)}
                       </time>
                       {onRemove === undefined ? null : (
-                        <button
-                          type="button"
+                        <TextLink
+                          tone="quiet"
                           aria-label={t`Remove ${row.label}`}
-                          className="text-fg-dim hover:text-fg"
                           onClick={() => onRemove(row.shapeId)}
                         >
                           <Trans>Remove</Trans>
-                        </button>
+                        </TextLink>
                       )}
                     </li>
                   ))}
@@ -146,6 +141,6 @@ export function MeasurementList({
           })}
         </div>
       )}
-    </section>
+    </Zone>
   );
 }

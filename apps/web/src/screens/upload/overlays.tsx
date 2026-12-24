@@ -8,6 +8,7 @@ import { SegmentedControl } from "@parfocal/ui/components/segmented-control";
 import { Switch } from "@parfocal/ui/components/switch";
 import { TableEmpty } from "@parfocal/ui/components/table";
 import { StatusTag } from "@parfocal/ui/components/tag";
+import { TextLink } from "@parfocal/ui/components/text-link";
 import { Hint, Zone } from "@parfocal/ui/components/zone";
 import { scrollRegionProps } from "@parfocal/ui/lib/scroll-region";
 import { useState } from "react";
@@ -90,13 +91,9 @@ function ImportsBody({
   "results": [{ "url": "s3://…/tumor_090.geojson", "model": "lab-model", "version": "3.0" }] }`}
           </pre>
         ) : null}
-        <button
-          type="button"
-          onClick={() => setExample(!example)}
-          className="cursor-pointer justify-self-start border-0 bg-transparent p-0 text-body-sm font-medium text-accent hover:underline"
-        >
+        <TextLink className="justify-self-start" onClick={() => setExample(!example)}>
           {example ? t`Hide the example call` : t`Show an example call`}
-        </button>
+        </TextLink>
       </Zone>
     );
   }

@@ -20,6 +20,7 @@ import { Banner, InlineError } from "@parfocal/ui/components/banner";
 import { Button } from "@parfocal/ui/components/button";
 import { Breadcrumbs } from "@parfocal/ui/components/flow-page";
 import { Icon } from "@parfocal/ui/components/icon";
+import { PageTitle } from "@parfocal/ui/components/page-header";
 import {
   Select,
   SelectContent,
@@ -28,6 +29,7 @@ import {
   SelectValue,
 } from "@parfocal/ui/components/select";
 import { StatusTag } from "@parfocal/ui/components/tag";
+import { TextLink } from "@parfocal/ui/components/text-link";
 import { FoldingZone } from "@parfocal/ui/components/zone";
 import { useState } from "react";
 import { destinations } from "../../shell/destinations.ts";
@@ -288,9 +290,9 @@ function EvaluationBody({
         <Breadcrumbs start={<SidebarToggle />} renderLink={renderLink} items={crumbs} />
         <div className="flex items-end justify-between gap-4">
           <div className="grid gap-1">
-            <h1 className="m-0 text-title font-semibold text-fg">
+            <PageTitle>
               {report.round_name} · {report.model}
-            </h1>
+            </PageTitle>
             <p className="m-0 text-body-sm text-fg-dim">
               {report.project.name} (
               <Trans>
@@ -493,9 +495,7 @@ function EvaluationBody({
                 <InlineError
                   actions={
                     <>
-                      <button
-                        type="button"
-                        className="cursor-pointer border-0 bg-transparent p-0 text-body-sm text-accent hover:underline"
+                      <TextLink
                         onClick={() => {
                           setFailed(false);
                           void saveExports(taskId, ["pdf"], toast.show).then((saved) => {
@@ -504,14 +504,10 @@ function EvaluationBody({
                         }}
                       >
                         <Trans>Try again</Trans>
-                      </button>
-                      <button
-                        type="button"
-                        className="cursor-pointer border-0 bg-transparent p-0 text-body-sm text-accent hover:underline"
-                        onClick={() => void downloadCsv()}
-                      >
+                      </TextLink>
+                      <TextLink onClick={() => void downloadCsv()}>
                         <Trans>Download CSV only</Trans>
-                      </button>
+                      </TextLink>
                     </>
                   }
                 >

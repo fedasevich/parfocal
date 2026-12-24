@@ -1,4 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
+import { TextLink } from "@parfocal/ui/components/text-link";
 import { isTwoFingerClick, secondaryButton } from "@parfocal/viewer-engine";
 import {
   type RefObject,
@@ -788,14 +789,14 @@ export function SmartLayer({
             >
               {statusText}
               {canStartModel(snapshot.message) ? (
-                <button
-                  type="button"
+                <TextLink
+                  inline
+                  className="ml-2"
                   data-testid="smart-start-model"
                   onClick={startModel}
-                  className="ml-2 cursor-pointer text-accent underline"
                 >
                   {t`Start the model`}
-                </button>
+                </TextLink>
               ) : null}
             </span>
           ) : null}

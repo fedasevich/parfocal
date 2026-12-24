@@ -6,6 +6,7 @@ import {
   useWatchSource,
   type WatchedFolder as WatchedFolderState,
 } from "@parfocal/api-client";
+import { InlineError } from "@parfocal/ui/components/banner";
 import {
   Select,
   SelectContent,
@@ -15,7 +16,7 @@ import {
 } from "@parfocal/ui/components/select";
 import { Switch } from "@parfocal/ui/components/switch";
 import { StatusTag } from "@parfocal/ui/components/tag";
-import { Hint, Zone } from "@parfocal/ui/components/zone";
+import { Zone } from "@parfocal/ui/components/zone";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { okData } from "../placeholder.tsx";
@@ -110,11 +111,7 @@ export function WatchedFolder({
           </Select>
         </Field>
       )}
-      {refusal ? (
-        <Hint>
-          <span role="alert">{refusal}</span>
-        </Hint>
-      ) : null}
+      {refusal ? <InlineError>{refusal}</InlineError> : null}
     </Zone>
   );
 }

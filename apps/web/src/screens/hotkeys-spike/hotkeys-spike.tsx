@@ -46,7 +46,7 @@ export function HotkeysSpike() {
       <h1 className="text-title-sm font-semibold">
         <Trans>Hotkeys spike</Trans>
       </h1>
-      <p className="text-fg-2">
+      <p className="text-fg-dim">
         <Trans>
           Press G then 2. Tap Z to open the whole slide, press it again to close, or hold it to
           peek.

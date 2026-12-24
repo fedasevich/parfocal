@@ -1,3 +1,4 @@
+import { Zone } from "@parfocal/ui/components/zone";
 import type { ReactNode } from "react";
 
 export function TimingPanel({
@@ -12,16 +13,9 @@ export function TimingPanel({
   testId?: string;
 }) {
   return (
-    <section
-      className="grid content-start gap-3 rounded-zone border border-line bg-surf-panel p-4"
-      data-testid={testId}
-    >
-      <header className="grid gap-0.5">
-        <h2 className="m-0 text-title-sm font-semibold text-fg">{title}</h2>
-        {lead ? <p className="m-0 text-body-sm text-fg-dim">{lead}</p> : null}
-      </header>
+    <Zone title={title} sub={lead} data-testid={testId}>
       {children}
-    </section>
+    </Zone>
   );
 }
 

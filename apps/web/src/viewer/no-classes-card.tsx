@@ -1,5 +1,6 @@
 import { Trans } from "@lingui/react/macro";
 import { useGetProject } from "@parfocal/api-client";
+import { TextLink } from "@parfocal/ui/components/text-link";
 import { Link } from "@tanstack/react-router";
 import { okData } from "../screens/placeholder.tsx";
 import { DockCard, dockedCard } from "./inspector-slots.tsx";
@@ -28,15 +29,18 @@ export function NoClassesCard({
           </Trans>
         </p>
         {ownsOpenProject(project) ? (
-          <Link
-            to="/projects/$projectId"
-            params={{ projectId }}
-            search={{ tab: "settings", modal: "addcls" }}
-            data-testid="no-classes-link"
-            className="text-accent underline"
+          <TextLink
+            render={
+              <Link
+                to="/projects/$projectId"
+                params={{ projectId }}
+                search={{ tab: "settings", modal: "addcls" }}
+                data-testid="no-classes-link"
+              />
+            }
           >
             <Trans>Add classes in the project settings</Trans>
-          </Link>
+          </TextLink>
         ) : (
           <p className="text-fg-dim">
             <Trans>A project owner can add classes in the project settings.</Trans>

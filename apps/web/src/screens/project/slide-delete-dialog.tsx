@@ -90,15 +90,8 @@ export function SlideDeleteDialog({
       }}
       title={count === 1 ? t`Delete slide ${first}?` : t`Delete ${count} slides?`}
       subtitle={subtitle}
-      hint={
-        problem ? (
-          <span role="alert" className="text-bad">
-            {problem}
-          </span>
-        ) : (
-          t`The delete is kept in the audit log.`
-        )
-      }
+      error={problem}
+      hint={t`The delete is kept in the audit log.`}
       primaryLabel={count === 1 ? t`Delete slide` : t`Delete slides`}
       primaryBusy={busy}
       primaryDisabled={refusal !== undefined || preview === undefined}

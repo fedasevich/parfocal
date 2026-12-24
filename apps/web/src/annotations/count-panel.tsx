@@ -1,5 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { ProjectClass } from "@parfocal/api-client";
+import { Zone } from "@parfocal/ui/components/zone";
 import { countByClass, unclassedKey } from "./count-markers.ts";
 import type { AnnotationDocument } from "./document.ts";
 
@@ -18,11 +19,11 @@ export function CountPanel({ document: doc, classes, activeClass, onPick }: Coun
     (row) => row.classKey !== unclassedKey || row.count > 0 || classes.length === 0,
   );
   return (
-    <section
+    <Zone
       aria-label={t`Counts`}
       data-testid="count-panel"
       data-total={total}
-      className="grid gap-1.5 rounded-ctl border border-line bg-chrome p-2"
+      className="gap-1.5 p-3"
     >
       <h2 className="m-0 text-body-sm font-semibold">
         <Trans>Counts</Trans> <span className="font-mono text-fg-dim">{total}</span>
@@ -60,6 +61,6 @@ export function CountPanel({ document: doc, classes, activeClass, onPick }: Coun
       <p className="m-0 text-body-sm text-fg-dim">
         <Trans>Click to drop a marker. Shift-click removes one.</Trans>
       </p>
-    </section>
+    </Zone>
   );
 }

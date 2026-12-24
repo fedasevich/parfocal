@@ -6,6 +6,7 @@ import { NotificationsSkeleton, popoverRows } from "@parfocal/ui/components/noti
 import { SegmentedControl } from "@parfocal/ui/components/segmented-control";
 import { Switch } from "@parfocal/ui/components/switch";
 import { CountBadge, ObjectIdTag } from "@parfocal/ui/components/tag";
+import { TextLink } from "@parfocal/ui/components/text-link";
 import { type CommentLinker, CommentLinksProvider } from "@parfocal/ui/lib/comment-links";
 import { useState } from "react";
 
@@ -101,6 +102,15 @@ function NotificationRow({
   );
 }
 
+function NotificationsEmpty({ children }: { children: React.ReactNode }) {
+  return (
+    <li className="flex items-center gap-2 px-4 py-6 text-body-sm text-fg-dim">
+      <Icon name="check" />
+      {children}
+    </li>
+  );
+}
+
 function NotificationsPanel({
   items,
   onOpen,
@@ -164,26 +174,25 @@ function NotificationsPanel({
         {shown.length > 0 ? (
           shown.map((item) => <NotificationRow key={item.id} item={item} onOpen={onOpen} />)
         ) : (
-          <li className="flex items-center gap-2 px-4 py-6 text-body-sm text-fg-dim">
-            <Icon name="check" />
+          <NotificationsEmpty>
             {unreadOnly ? t`Nothing unread here` : t`Nothing here yet`}
-          </li>
+          </NotificationsEmpty>
         )}
       </ul>
       <div className="flex items-center justify-between px-4 py-3">
         {anyUnread ? (
-          <Button variant="link" onClick={onMarkAllRead}>
+          <TextLink onClick={onMarkAllRead}>
             <Trans>Mark all read</Trans>
-          </Button>
+          </TextLink>
         ) : (
           <span className="text-caption text-fg-dim">
             <Trans>All read</Trans>
           </span>
         )}
-        <Button variant="link" className="text-fg-dim" onClick={onSeeAll}>
+        <TextLink className="text-fg-dim" onClick={onSeeAll}>
           <Trans>See all</Trans>
           <Icon name="next" />
-        </Button>
+        </TextLink>
       </div>
     </div>
   );
@@ -193,6 +202,7 @@ export {
   type NotificationGroup,
   type NotificationItem,
   NotificationRow,
+  NotificationsEmpty,
   NotificationsPanel,
   type NotificationsPanelProps,
 };

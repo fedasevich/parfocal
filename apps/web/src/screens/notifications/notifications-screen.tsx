@@ -1,9 +1,9 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useListNotifications, useMarkNotificationsRead } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
-import { Icon } from "@parfocal/ui/components/icon";
-import { NotificationRow } from "@parfocal/ui/components/notifications-panel";
+import { NotificationRow, NotificationsEmpty } from "@parfocal/ui/components/notifications-panel";
 import { NotificationSkeletonRow } from "@parfocal/ui/components/notifications-skeleton";
+import { PageHeader } from "@parfocal/ui/components/page-header";
 import { useBusy } from "@parfocal/ui/hooks/use-busy";
 import { useState } from "react";
 import { toNotification, useInboxRefresh } from "../../shell/bell.tsx";
@@ -79,24 +79,20 @@ export function NotificationsScreen({ size }: { size: number }) {
   };
   return (
     <main className="flex min-h-0 flex-col gap-(--density-flow-gap) overflow-auto px-8 pt-5.5 pb-4.5 pl-7">
-      <header className="flex items-start justify-between gap-4">
-        <div>
-          <h1 className="m-0 text-page-title font-semibold tracking-[-0.01em] text-fg">
-            <Trans>Notifications</Trans>
-          </h1>
-          <p className="mt-0.75 mb-0 text-body-sm leading-[1.45] text-fg-dim">
-            <Trans>Every notification, read and unread, newest first</Trans>
-          </p>
-        </div>
-        <Button
-          data-tour="notifications-mark-all"
-          onClick={() => void runMarkAll(markAll)}
-          disabled={markRead.isPending && !markingAll}
-          busy={markingAll}
-        >
-          <Trans>Mark all read</Trans>
-        </Button>
-      </header>
+      <PageHeader
+        title={<Trans>Notifications</Trans>}
+        lead={<Trans>Every notification, read and unread, newest first</Trans>}
+        actions={
+          <Button
+            data-tour="notifications-mark-all"
+            onClick={() => void runMarkAll(markAll)}
+            disabled={markRead.isPending && !markingAll}
+            busy={markingAll}
+          >
+            <Trans>Mark all read</Trans>
+          </Button>
+        }
+      />
       <ul
         data-tour="notifications-list"
         aria-label={t`All notifications`}
@@ -109,10 +105,9 @@ export function NotificationsScreen({ size }: { size: number }) {
           onOpen={(id, link, read) => void open(id, link, read)}
         />
         {empty ? (
-          <li className="flex items-center gap-2 px-4 py-6 text-body-sm text-fg-dim">
-            <Icon name="check" />
+          <NotificationsEmpty>
             <Trans>Nothing here yet</Trans>
-          </li>
+          </NotificationsEmpty>
         ) : null}
       </ul>
     </main>

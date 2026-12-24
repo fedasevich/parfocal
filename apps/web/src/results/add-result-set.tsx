@@ -7,16 +7,18 @@ import {
   useLeaveResultOut,
   useListProjectSlides,
 } from "@parfocal/api-client";
+import { InlineError } from "@parfocal/ui/components/banner";
 import { Button } from "@parfocal/ui/components/button";
 import { Icon } from "@parfocal/ui/components/icon";
 import { Input } from "@parfocal/ui/components/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@parfocal/ui/components/popover";
 import { Progress } from "@parfocal/ui/components/progress";
+import { TextLink } from "@parfocal/ui/components/text-link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { okData } from "../screens/placeholder.tsx";
-import { FileDropZone, FileList, FileRow, TextLink } from "../screens/upload/parts.tsx";
+import { FileDropZone, FileList, FileRow } from "../screens/upload/parts.tsx";
 import { resultFormatRows } from "../screens/upload/result-format-rows.ts";
 import { resultAccept, resultFileKindOf } from "../screens/upload/result-formats.ts";
 import { ResultProblems } from "../screens/upload/result-problems.tsx";
@@ -317,9 +319,9 @@ export function AddResultSet({
           </FileList>
           {failed ? (
             <div className="grid gap-2" data-testid="add-result-failed">
-              <p role="alert" className="m-0 text-body-sm text-danger">
+              <InlineError>
                 {state.message ?? <Trans>The file could not be added.</Trans>}
-              </p>
+              </InlineError>
               <Button size="sm" onClick={again}>
                 <Trans>Choose another file</Trans>
               </Button>
@@ -361,11 +363,7 @@ export function AddResultSet({
             onFiles={(items) => void take(items)}
           />
           {refusal === null ? null : (
-            <p
-              role="alert"
-              className="m-0 text-body-sm text-danger"
-              data-testid="add-result-refused"
-            >
+            <InlineError data-testid="add-result-refused">
               {refusal === "several" ? (
                 <Trans>Add one result file at a time here.</Trans>
               ) : refusal === "slide" ? (
@@ -376,7 +374,7 @@ export function AddResultSet({
               <TextLink onClick={toUpload}>
                 <Trans>Use the full upload</Trans>
               </TextLink>
-            </p>
+            </InlineError>
           )}
         </div>
       ) : (

@@ -1,9 +1,9 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { AiLaunch, AiRunSlide } from "@parfocal/api-client";
-import { Button } from "@parfocal/ui/components/button";
 import { Icon } from "@parfocal/ui/components/icon";
 import { ProgressBar } from "@parfocal/ui/components/progress-meter";
 import { StatusTag } from "@parfocal/ui/components/tag";
+import { TextLink } from "@parfocal/ui/components/text-link";
 import { cn } from "@parfocal/ui/lib/utils";
 import { Link } from "@tanstack/react-router";
 import { Fragment } from "react";
@@ -83,22 +83,11 @@ export function UsedIn({ launch }: { launch: AiLaunch }) {
       {launch.tasks.map((task, index) => (
         <Fragment key={task.id}>
           {index > 0 ? ", " : null}
-          <Link to="/tasks/$taskId" params={{ taskId: task.id }} className="text-accent">
+          <TextLink inline render={<Link to="/tasks/$taskId" params={{ taskId: task.id }} />}>
             {task.name}
-          </Link>
+          </TextLink>
         </Fragment>
       ))}
     </span>
-  );
-}
-
-export function TextButton({ className, ...props }: React.ComponentProps<typeof Button>) {
-  return (
-    <Button
-      variant="link"
-      size="xs"
-      className={cn("h-auto w-fit justify-start px-0", className)}
-      {...props}
-    />
   );
 }

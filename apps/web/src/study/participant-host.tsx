@@ -350,7 +350,7 @@ function TaskDoneOverlay({ title, success }: { title: string; success: boolean }
   return (
     <div
       {...{ [studyUiAttribute]: "" }}
-      className="fixed inset-0 z-[70] grid place-items-center bg-surf-app/40 p-6 backdrop-blur-md motion-safe:animate-[pf-fade-in_var(--motion-slow)_ease-out]"
+      className="fixed inset-0 z-[70] grid place-items-center bg-surf-page/40 p-6 backdrop-blur-md motion-safe:animate-[pf-fade-in_var(--motion-slow)_ease-out]"
     >
       <div
         role="status"
@@ -359,7 +359,7 @@ function TaskDoneOverlay({ title, success }: { title: string; success: boolean }
       >
         <span
           aria-hidden="true"
-          className={`grid size-14 place-items-center rounded-full border-2 ${success ? "border-good text-good" : "border-line text-fg-dim"} motion-safe:animate-[pf-pop_var(--motion-slower)_ease-out]`}
+          className={`grid size-14 place-items-center rounded-full border-2 ${success ? "border-ok text-ok" : "border-line text-fg-dim"} motion-safe:animate-[pf-pop_var(--motion-slower)_ease-out]`}
         >
           <Icon name={success ? "check" : "info"} />
         </span>

@@ -1,5 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { SmallModal } from "@parfocal/ui/components/small-modal";
+import { TextLink } from "@parfocal/ui/components/text-link";
 import { useShortTour } from "../app-tour/use-short-tour.ts";
 import { destinations } from "../shell/destinations.ts";
 import { useGoTo } from "../shell/router-link.tsx";
@@ -32,16 +33,14 @@ export function HelpDialog() {
       cancelLabel={t`Close`}
       onCancel={closeHelp}
       secondaryAction={
-        <button
-          type="button"
-          className="text-body-sm text-accent underline"
+        <TextLink
           onClick={() => {
             closeHelp();
             void goTo(destinations.settings("shortcuts"));
           }}
         >
           <Trans>Open the shortcut sheet</Trans>
-        </button>
+        </TextLink>
       }
     >
       <div className="grid gap-4">

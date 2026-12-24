@@ -3,6 +3,7 @@ import type { ModelOutput, ProjectModel } from "@parfocal/api-client";
 import { Checkbox } from "@parfocal/ui/components/checkbox";
 import { Icon } from "@parfocal/ui/components/icon";
 import { ModelPicker } from "@parfocal/ui/components/model-picker";
+import { TextLink } from "@parfocal/ui/components/text-link";
 import { Link } from "@tanstack/react-router";
 import { useId, useState } from "react";
 import { modelGroups } from "./run-model-parts.ts";
@@ -216,14 +217,13 @@ export function RunOutputsZone({
           onValueChange={onCellId}
           initiallyOpen={menuOpen}
           footer={
-            <Link
-              to="/admin"
-              search={{ scene: "addmodel" }}
-              className="flex items-center gap-2 p-2.5 text-accent no-underline hover:underline"
+            <TextLink
+              className="flex w-full p-2.5"
+              render={<Link to="/admin" search={{ scene: "addmodel" }} />}
             >
               <Icon name="plus" />
               <Trans>Connect your own model</Trans>
-            </Link>
+            </TextLink>
           }
         />
       </OutputRow>

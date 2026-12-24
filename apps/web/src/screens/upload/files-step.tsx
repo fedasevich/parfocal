@@ -15,11 +15,12 @@ import {
   SelectValue,
 } from "@parfocal/ui/components/select";
 import { StatusTag } from "@parfocal/ui/components/tag";
+import { TextLink } from "@parfocal/ui/components/text-link";
 import { Hint, Zone } from "@parfocal/ui/components/zone";
 import { lazyText } from "@parfocal/ui/lib/lazy-text";
 import type { ReactNode } from "react";
 import { okData } from "../placeholder.tsx";
-import { FileIcon, FileList, FileName, FileRow, TextLink, Thumb } from "./parts.tsx";
+import { FileIcon, FileList, FileName, FileRow, Thumb } from "./parts.tsx";
 import {
   gb,
   type PairRule,

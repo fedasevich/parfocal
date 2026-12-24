@@ -49,6 +49,9 @@ export const test = base.extend<{ accessible: undefined }>({
       if (page.isClosed()) return;
       const route = routeOf(page.url());
       if (route === null) return;
+      await page
+        .locator('[data-slot="app-shell"] [data-pending]')
+        .waitFor({ state: "detached", timeout: 30_000 });
       await page.mouse.move(0, 0);
       await page.evaluate(async () => {
         const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
@@ -117,6 +120,6 @@ export const test = base.extend<{ accessible: undefined }>({
         );
       }
     },
-    { auto: true, timeout: 30_000 },
+    { auto: true, timeout: 60_000 },
   ],
 });

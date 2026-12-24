@@ -3,8 +3,10 @@ import { useGetMe, useListStudyTemplates } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
 import { Breadcrumbs } from "@parfocal/ui/components/flow-page";
 import { Icon } from "@parfocal/ui/components/icon";
+import { PageTitle } from "@parfocal/ui/components/page-header";
 import { SkeletonLine } from "@parfocal/ui/components/skeleton";
 import { SkeletonZones } from "@parfocal/ui/components/skeleton-layouts";
+import { textLinkClass } from "@parfocal/ui/components/text-link";
 import { useState } from "react";
 import { destinations } from "../../shell/destinations.ts";
 import { useGoTo, useRouterLink } from "../../shell/router-link.tsx";
@@ -114,7 +116,7 @@ export function AdminScreen({ section, scene, modal, request, change }: Props) {
               ]}
               renderLink={renderLink}
             />
-            <h1 className="m-0 text-title-sm font-semibold text-fg">{head.title}</h1>
+            <PageTitle>{head.title}</PageTitle>
             <p className="m-0 text-body-sm text-fg-dim">{head.sub}</p>
           </header>
           <TemplateEditor
@@ -194,9 +196,7 @@ export function AdminScreen({ section, scene, modal, request, change }: Props) {
       <main className="flex min-h-full flex-col gap-(--space-zone) bg-surf-panel px-(--pad-modal) pb-(--pad-modal)">
         <header className="sticky top-0 z-2 flex items-center justify-between gap-4 bg-surf-panel pt-5 pb-1">
           <div>
-            <h1 className="m-0 text-title-sm font-semibold text-fg">
-              {info ? t(info.label) : null}
-            </h1>
+            <PageTitle>{info ? t(info.label) : null}</PageTitle>
             <p className="mt-0.75 mb-0 text-body-sm text-fg-dim">
               {section === "overview" ? t`${workspaceName} at a glance` : info ? t(info.sub) : null}
             </p>
@@ -220,16 +220,14 @@ export function AdminRefusal({ access }: { access: Exclude<AdminAccess, "granted
       aria-labelledby="admin-refusal-title"
       className="mx-auto flex max-w-xl flex-col gap-3 px-(--pad-modal) py-16"
     >
-      <h1 id="admin-refusal-title" className="m-0 text-title-sm font-semibold text-fg">
-        {refusal.title}
-      </h1>
+      <PageTitle id="admin-refusal-title">{refusal.title}</PageTitle>
       <p role="alert" className="m-0 text-body text-fg-dim">
         {refusal.body}
       </p>
       <div>
         {renderLink({
           href: destinations.home(),
-          className: "text-body-sm font-medium text-accent hover:underline",
+          className: textLinkClass(),
           children: t`Back to Parfocal`,
         })}
       </div>

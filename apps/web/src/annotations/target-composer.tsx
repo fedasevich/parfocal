@@ -1,6 +1,8 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { InlineError } from "@parfocal/ui/components/banner";
 import { CommentComposer } from "@parfocal/ui/components/comment-thread";
 import { ObjectIdTag } from "@parfocal/ui/components/tag";
+import { TextLink } from "@parfocal/ui/components/text-link";
 import { useEffect, useRef, useState } from "react";
 import { useCommentPicking } from "./comment-picking.tsx";
 import { type CommentTarget, targetLabel } from "./comment-target.ts";
@@ -60,13 +62,9 @@ export function TargetComposer({
             )}
           </span>
           {onPinInstead ? (
-            <button
-              type="button"
-              onClick={onPinInstead}
-              className="shrink-0 cursor-pointer border-0 bg-transparent p-0 text-caption font-medium text-accent hover:underline"
-            >
+            <TextLink size="caption" className="shrink-0" onClick={onPinInstead}>
               <Trans>Pin the point instead</Trans>
-            </button>
+            </TextLink>
           ) : null}
         </div>
       )}
@@ -84,9 +82,9 @@ export function TargetComposer({
         mentionNames={picking.mentionNames}
       />
       {failed ? (
-        <p role="alert" className="m-0 text-body-sm text-bad">
+        <InlineError>
           <Trans>The thread did not save. Try again.</Trans>
-        </p>
+        </InlineError>
       ) : null}
     </section>
   );

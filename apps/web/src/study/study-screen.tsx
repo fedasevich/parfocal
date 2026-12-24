@@ -1,6 +1,8 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { Banner, InlineError } from "@parfocal/ui/components/banner";
 import { Button, buttonVariants } from "@parfocal/ui/components/button";
 import { Input } from "@parfocal/ui/components/input";
+import { PageTitle } from "@parfocal/ui/components/page-header";
 import { Textarea } from "@parfocal/ui/components/textarea";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useRef, useState } from "react";
@@ -65,7 +67,7 @@ const probeOf = (target: Window | null): PageProbe | undefined => {
     return {
       url: `${location.pathname}${location.search}`,
       count: (selector) => page.querySelectorAll(selector).length,
-      text: () => page.body?.innerText ?? "",
+      text: () => page.body?.textContent ?? "",
     };
   } catch {
     return undefined;
@@ -287,9 +289,9 @@ export function StudyScreen() {
         <header className="grid gap-4">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div className="grid gap-1">
-              <h1 className="font-semibold text-page-title text-fg">
+              <PageTitle>
                 <Trans>Study console</Trans>
-              </h1>
+              </PageTitle>
               <p className="text-body text-fg-dim" data-testid="study-round" data-frozen={frozen}>
                 {roundFive ? (
                   <Trans>Round 5 task set, {round.tasks.length} tasks.</Trans>
@@ -321,21 +323,21 @@ export function StudyScreen() {
             </span>
           </div>
           {roundFive ? null : (
-            <div
-              role="alert"
-              className="flex flex-wrap items-center gap-3 rounded-ctl border border-warn bg-warn-soft px-4 py-3 text-body-sm text-fg"
+            <Banner
+              tone="warn"
+              inline
               data-testid="study-not-round5"
+              actions={
+                <Button size="sm" onClick={useRoundFive}>
+                  <Trans>Use the round 5 tasks</Trans>
+                </Button>
+              }
             >
-              <span className="grow">
-                <Trans>
-                  This browser holds an older task set, not the {round5Tasks.length} round 5 tasks.
-                  A participant who starts in this browser gets these tasks.
-                </Trans>
-              </span>
-              <Button size="sm" onClick={useRoundFive}>
-                <Trans>Use the round 5 tasks</Trans>
-              </Button>
-            </div>
+              <Trans>
+                This browser holds an older task set, not the {round5Tasks.length} round 5 tasks. A
+                participant who starts in this browser gets these tasks.
+              </Trans>
+            </Banner>
           )}
           <ol
             className="grid gap-x-4 gap-y-1.5 sm:grid-cols-2 lg:grid-cols-3"
@@ -405,12 +407,12 @@ export function StudyScreen() {
         >
           <div className="grid gap-4 px-5 py-4">
             {recorderState === "blocked" ? (
-              <p role="alert" className="text-bad" data-testid="study-recorder-warning">
+              <InlineError data-testid="study-recorder-warning">
                 <Trans>
                   The screen recorder did not load. An ad blocker may be blocking it. Sessions will
                   record the pointer and keys only, without the screen.
                 </Trans>
-              </p>
+              </InlineError>
             ) : null}
             {current === undefined || active === undefined ? (
               <div className="flex flex-wrap items-center gap-2">
@@ -587,11 +589,7 @@ export function StudyScreen() {
               readOnly={frozen}
               onChange={(event) => setDraft(event.target.value)}
             />
-            {error === null ? null : (
-              <p role="alert" className="text-bad" data-testid="study-error">
-                {error}
-              </p>
-            )}
+            {error === null ? null : <InlineError data-testid="study-error">{error}</InlineError>}
             <div className="flex gap-2">
               <Button onClick={saveTasks}>
                 <Trans>Save tasks</Trans>

@@ -2,6 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import type { MyJob } from "@parfocal/api-client";
 import { JobRow, JobRowLink, JobsButton, JobsTray } from "@parfocal/ui/components/jobs";
 import { Popover, PopoverContent, PopoverTrigger } from "@parfocal/ui/components/popover";
+import { TextLink } from "@parfocal/ui/components/text-link";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { now } from "../clock.ts";
@@ -166,18 +167,21 @@ export function ShellJobs() {
           running={[...uploadsRunning.map(uploadRow), ...running.map(row)]}
           finished={[...uploadsDone.map(uploadRow), ...finished.map(row)]}
           allRuns={
-            <a
-              href={destinations.aiRuns()}
-              onClick={(event) => {
-                if (event.metaKey || event.ctrlKey || event.shiftKey) return;
-                event.preventDefault();
-                tray.setOpen(false);
-                void navigate({ to: "/ai-runs" });
-              }}
-              className="font-medium text-accent no-underline hover:underline"
+            <TextLink
+              render={
+                <a
+                  href={destinations.aiRuns()}
+                  onClick={(event) => {
+                    if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+                    event.preventDefault();
+                    tray.setOpen(false);
+                    void navigate({ to: "/ai-runs" });
+                  }}
+                />
+              }
             >
               {t`All AI runs`}
-            </a>
+            </TextLink>
           }
         />
       </PopoverContent>

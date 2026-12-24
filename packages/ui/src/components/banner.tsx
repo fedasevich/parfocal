@@ -49,19 +49,29 @@ function Banner({
 type InlineErrorProps = React.ComponentProps<"div"> & {
   actions?: React.ReactNode;
   tone?: "bad" | "warn";
+  icon?: IconName;
+  live?: boolean;
 };
 
-function InlineError({ actions, tone = "bad", className, children, ...props }: InlineErrorProps) {
+function InlineError({
+  actions,
+  tone = "bad",
+  icon = "warn",
+  live = true,
+  className,
+  children,
+  ...props
+}: InlineErrorProps) {
   return (
     <div
       data-slot="inline-error"
-      role="alert"
+      role={live ? "alert" : undefined}
       className={cn("grid gap-1 text-body-sm leading-[1.45]", className)}
       {...props}
     >
       <p className={cn("m-0 flex gap-1.5", tone === "bad" ? "text-bad" : "text-warn")}>
-        <Icon name="warn" className="mt-0.5" />
-        <span>{children}</span>
+        <Icon name={icon} className="mt-0.5 shrink-0" />
+        <span className="min-w-0">{children}</span>
       </p>
       {actions ? <div className="flex flex-wrap gap-4 pl-5.5">{actions}</div> : null}
     </div>
@@ -103,10 +113,21 @@ function InlineState({
   );
 }
 
+function EmptyLine({ className, ...props }: React.ComponentProps<"p">) {
+  return (
+    <p
+      data-slot="empty-line"
+      className={cn("m-0 text-body-sm text-fg-dim", className)}
+      {...props}
+    />
+  );
+}
+
 export {
   Banner,
   type BannerProps,
   type BannerTone,
+  EmptyLine,
   InlineError,
   type InlineErrorProps,
   InlineState,

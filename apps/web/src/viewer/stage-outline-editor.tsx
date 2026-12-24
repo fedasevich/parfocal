@@ -7,7 +7,6 @@ import {
   minRingPoints,
   moveRingPoint,
   type RingMidpoint,
-  removeRingPoints,
   ringMidpoints,
 } from "../annotations/reshape.ts";
 import { fastNudgeStepPx, nudgeStepPx } from "../annotations/select-tool.ts";
@@ -24,6 +23,7 @@ import { screenScale, slideToScreen, type ViewerEngine } from "./viewer-engine.t
 
 const pointHitPx = 10;
 const edgeHitPx = 8;
+const touchReach = 2.2;
 const dotEdgePx = 30;
 
 const nudges: Record<string, [number, number]> = {
@@ -96,6 +96,9 @@ export function StageOutlineEditor({
   object,
   ring,
   original,
+  selected,
+  onSelect,
+  onRemove,
   onChange,
   onUndo,
   onRedo,
@@ -108,6 +111,9 @@ export function StageOutlineEditor({
   object: string;
   ring: Ring;
   original: Ring;
+  selected: number | null;
+  onSelect: (index: number) => void;
+  onRemove: (index: number) => void;
   onChange: (ring: Ring) => void;
   onUndo: () => void;
   onRedo: () => void;
@@ -119,10 +125,31 @@ export function StageOutlineEditor({
   const rect = useStageRect(stage);
   const escRegistry = useEscRegistry();
   const [live, setLive] = useState<Ring | null>(null);
-  const [selected, setSelected] = useState<number | null>(null);
   const [hover, setHover] = useState<RingMidpoint | null>(null);
-  const latest = useRef({ ring, selected, onChange, onUndo, onRedo, onCommit, onDiscard, onStep });
-  latest.current = { ring, selected, onChange, onUndo, onRedo, onCommit, onDiscard, onStep };
+  const latest = useRef({
+    ring,
+    selected,
+    onSelect,
+    onRemove,
+    onChange,
+    onUndo,
+    onRedo,
+    onCommit,
+    onDiscard,
+    onStep,
+  });
+  latest.current = {
+    ring,
+    selected,
+    onSelect,
+    onRemove,
+    onChange,
+    onUndo,
+    onRedo,
+    onCommit,
+    onDiscard,
+    onStep,
+  };
 
   useEffect(() => {
     const page = stage.ownerDocument;
@@ -143,11 +170,8 @@ export function StageOutlineEditor({
       event.preventDefault();
     };
     const scale = () => screenScale(engine.getCamera());
-    const remove = (index: number) => {
-      const next = removeRingPoints(latest.current.ring, [index]);
-      setSelected(null);
-      if (next !== null) latest.current.onChange(next);
-    };
+    const reachOf = (event: PointerEvent) =>
+      (event.pointerType === "touch" ? touchReach : 1) / scale();
 
     const down = (event: PointerEvent) => {
       if (event.button !== 0 || gesture !== null) return;
@@ -160,23 +184,23 @@ export function StageOutlineEditor({
         consume(event);
         capturePointer(stage, event.pointerId);
       };
-      const index = nearestPoint(ring, at, pointHitPx / scale());
+      const index = nearestPoint(ring, at, pointHitPx * reachOf(event));
       if (index >= 0) {
         consume(event);
         if (event.altKey) {
-          remove(index);
+          latest.current.onRemove(index);
           return;
         }
-        setSelected(index);
+        latest.current.onSelect(index);
         gesture = { kind: "point", base: ring, index, added: false };
         capturePointer(stage, event.pointerId);
         return;
       }
-      const edge = hoveredEdge(ring, at, edgeHitPx / scale());
+      const edge = hoveredEdge(ring, at, edgeHitPx * reachOf(event));
       if (edge !== null) {
         const base = insertRingPoint(ring, edge.from, edge.at);
         gesture = { kind: "point", base, index: edge.from + 1, added: true };
-        setSelected(edge.from + 1);
+        latest.current.onSelect(edge.from + 1);
         hoverOn(null);
         show(base);
         grab();
@@ -192,8 +216,8 @@ export function StageOutlineEditor({
       const at = slideAt(engine, stage, event);
       if (gesture === null) {
         const ring = latest.current.ring;
-        const onPoint = nearestPoint(ring, at, pointHitPx / scale()) >= 0;
-        hoverOn(onPoint ? null : hoveredEdge(ring, at, edgeHitPx / scale()));
+        const onPoint = nearestPoint(ring, at, pointHitPx * reachOf(event)) >= 0;
+        hoverOn(onPoint ? null : hoveredEdge(ring, at, edgeHitPx * reachOf(event)));
         return;
       }
       consume(event);
@@ -245,7 +269,7 @@ export function StageOutlineEditor({
       }
       if (event.key === "Backspace" || event.key === "Delete") {
         take();
-        if (now.selected !== null) remove(now.selected);
+        if (now.selected !== null) now.onRemove(now.selected);
         return;
       }
       const step = nudges[event.key];

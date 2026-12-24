@@ -33,6 +33,7 @@ import {
 } from "@parfocal/ui/components/table";
 import { TableCard } from "@parfocal/ui/components/table-card";
 import { FilterChip } from "@parfocal/ui/components/tag";
+import { TextLink } from "@parfocal/ui/components/text-link";
 import { cn } from "@parfocal/ui/lib/utils";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -940,15 +941,19 @@ function SlideRow({
                 <Trans>No results yet</Trans>
               </span>
               {mayRun ? (
-                <Link
-                  to="/projects/$projectId/run-model"
-                  params={{ projectId: project.id }}
-                  search={{ slides: [slide.id] }}
-                  onClick={(event) => event.stopPropagation()}
-                  className="inline-flex min-h-6 items-center font-medium text-accent hover:underline"
+                <TextLink
+                  className="min-h-6"
+                  render={
+                    <Link
+                      to="/projects/$projectId/run-model"
+                      params={{ projectId: project.id }}
+                      search={{ slides: [slide.id] }}
+                      onClick={(event) => event.stopPropagation()}
+                    />
+                  }
                 >
                   <Trans>Run a model</Trans>
-                </Link>
+                </TextLink>
               ) : null}
             </span>
           )}
@@ -1032,7 +1037,7 @@ function ResultSetCounts({ set }: { set: ResultSet }) {
   })();
   return (
     <span
-      className={cn("text-body-sm", summary.kind === "failed" ? "text-danger" : "text-fg-dim")}
+      className={cn("text-body-sm", summary.kind === "failed" ? "text-bad" : "text-fg-dim")}
       data-testid="result-set-counts"
     >
       {text}

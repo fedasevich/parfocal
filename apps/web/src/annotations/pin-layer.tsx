@@ -1,5 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { type Thread, useListThreads, useListThreadsOnSlide } from "@parfocal/api-client";
+import { InlineError } from "@parfocal/ui/components/banner";
 import { SmallModal } from "@parfocal/ui/components/small-modal";
 import { sameObjectId } from "@parfocal/ui/lib/object-id";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -641,12 +642,12 @@ export function PinLayer({
         onCancel={() => setRemoval(null)}
       >
         {removalFailed ? (
-          <p role="alert" className="m-0 text-body-sm text-bad">
+          <InlineError>
             <Trans>
               Some threads could not be deleted. Only the person who started a thread or a project
               owner deletes it.
             </Trans>
-          </p>
+          </InlineError>
         ) : null}
       </SmallModal>
       {draft && draftAt ? (

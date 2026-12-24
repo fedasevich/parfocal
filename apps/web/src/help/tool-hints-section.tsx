@@ -1,4 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { TextLink } from "@parfocal/ui/components/text-link";
 import { useHintsSeen } from "../hints/hints-seen.ts";
 import { toolHintList } from "./tool-hint-list.ts";
 
@@ -35,15 +36,14 @@ export function ToolHintsSection() {
                 {entry.lines.join(" · ")}
               </span>
               {closed ? (
-                <button
-                  type="button"
+                <TextLink
+                  className="shrink-0"
                   data-testid="help-show-hint"
                   aria-label={t`Show the ${entry.label} hint again`}
-                  className="shrink-0 text-accent underline"
                   onClick={() => showAgain([entry.id])}
                 >
                   <Trans>Show again</Trans>
-                </button>
+                </TextLink>
               ) : (
                 <span className="shrink-0 text-fg-faint">
                   <Trans>Will show</Trans>

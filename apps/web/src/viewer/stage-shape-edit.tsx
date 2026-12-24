@@ -1,5 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import type { EditDraft } from "@parfocal/api-client";
+import { InlineError } from "@parfocal/ui/components/banner";
 import { Button } from "@parfocal/ui/components/button";
 import { useEffect, useMemo, useRef } from "react";
 import {
@@ -202,6 +203,7 @@ export function StageShapeEditBar({
   asking = false,
   work = null,
   drawn = false,
+  answered = false,
   onTool,
   onRestore,
   onMerge,
@@ -220,6 +222,7 @@ export function StageShapeEditBar({
   asking?: boolean;
   work?: OutlineWork | null;
   drawn?: boolean;
+  answered?: boolean;
   onTool: (tool: ShapeTool) => void;
   onRestore: () => void;
   onMerge?: () => void;
@@ -232,7 +235,7 @@ export function StageShapeEditBar({
   const { t } = useLingui();
   const drawing = tool === "handles" && work?.sketch != null;
   const hints: Record<ShapeTool, string> = {
-    handles: t`Drag a point or the outline of ${object}. Drag a small dot between two points to add one. Alt+click a point, or select it and press Backspace, to remove it. Done saves the outline.`,
+    handles: t`Drag a point or the outline of ${object}. Drag a small dot between two points to add one. To remove a point, select it and use Remove point or Backspace. Done saves the outline.`,
     brush: t`Paint to add to ${object}, hold Shift to erase. The [ and ] keys change the size.`,
     cut: t`Draw a line across ${object} to split it into parts.`,
     merge: t`Click the regions to merge with ${object}, then press Merge.`,
@@ -250,9 +253,9 @@ export function StageShapeEditBar({
           : hints[tool]}
       </p>
       {tool === "handles" && crossing ? (
-        <p data-testid="outline-crossing" role="status" className="m-0 text-body-sm text-bad">
+        <InlineError data-testid="outline-crossing" role="status">
           {t`Outline crosses itself`}
-        </p>
+        </InlineError>
       ) : null}
       {tool === "handles" && asking ? (
         <div data-testid="outline-leave" className="flex flex-col gap-2">
@@ -280,6 +283,11 @@ export function StageShapeEditBar({
           onCommit={onDone}
           onDiscard={onCancel}
         />
+      ) : null}
+      {tool === "handles" && answered ? (
+        <p data-testid="outline-cancel-note" className="m-0 text-caption text-fg-dim">
+          {t`Cancel drops only this outline change. Your decision and its reasons stay saved.`}
+        </p>
       ) : null}
       <div className={drawing ? "hidden" : "flex flex-wrap gap-2"}>
         <Button

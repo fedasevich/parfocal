@@ -1,4 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { InlineError } from "@parfocal/ui/components/banner";
 import { FlowPageSkeleton } from "@parfocal/ui/components/flow-page";
 import type { ReactNode } from "react";
 
@@ -21,9 +22,9 @@ export function FlowQueryState({ label, pending, steps = 0, children }: FlowQuer
   }
   return (
     <main className="p-8">
-      <p role="alert" className="text-bad text-body">
+      <InlineError>
         <Trans>Could not load {label}.</Trans>
-      </p>
+      </InlineError>
     </main>
   );
 }

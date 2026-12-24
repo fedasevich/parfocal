@@ -32,13 +32,7 @@ export function ResultSetDeleteDialog({ set, onClose }: { set: ResultSet; onClos
       }}
       title={t`Delete ${set.name}?`}
       subtitle={t`It leaves this slide and the viewer. The delete is kept in the audit log.`}
-      hint={
-        failure ? (
-          <span role="alert" className="text-bad">
-            {failure.text}
-          </span>
-        ) : undefined
-      }
+      error={failure?.text}
       primaryLabel={confirmed ? t`Delete anyway` : t`Delete result set`}
       primaryBusy={busy}
       onPrimary={() => void remove()}

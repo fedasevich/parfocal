@@ -2,6 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { annotatePresets, checkSummary } from "@parfocal/ui/components/annotate-task";
 import { Icon, type IconName } from "@parfocal/ui/components/icon";
 import { Person } from "@parfocal/ui/components/person";
+import { TextLink } from "@parfocal/ui/components/text-link";
 import { Textarea } from "@parfocal/ui/components/textarea";
 import { Zone } from "@parfocal/ui/components/zone";
 import type { ReactNode } from "react";
@@ -28,7 +29,7 @@ import {
 } from "./model.ts";
 import { FieldNote, GroupTitle } from "./parts.tsx";
 import { isDrawn } from "./result-sets.ts";
-import { type StepProps, TextLink } from "./steps.tsx";
+import type { StepProps } from "./steps.tsx";
 
 type ReviewRow = [IconName, string, ReactNode];
 
@@ -266,7 +267,7 @@ export function SentPanel({
     return person ? [person] : [];
   });
   return (
-    <section className="grid justify-items-center gap-2.5 rounded-zone border border-surf-edge bg-surf-section px-10 py-15 text-center">
+    <Zone className="justify-items-center gap-2.5 px-10 py-15 text-center">
       <Icon name="check" size="xl" className="text-ok" />
       <h2 className="m-0 text-page-title font-semibold">
         <Trans>{code} is out</Trans>
@@ -300,6 +301,6 @@ export function SentPanel({
           </span>
         </p>
       ) : null}
-    </section>
+    </Zone>
   );
 }

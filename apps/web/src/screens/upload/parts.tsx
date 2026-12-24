@@ -1,5 +1,6 @@
 import type { LinkRenderer } from "@parfocal/ui/components/app-shell";
 import { Icon } from "@parfocal/ui/components/icon";
+import { TextLink } from "@parfocal/ui/components/text-link";
 import { cn } from "@parfocal/ui/lib/utils";
 import { useRouter } from "@tanstack/react-router";
 import { type ReactNode, type RefObject, useRef, useState } from "react";
@@ -79,29 +80,6 @@ export function FileList({ className, children }: { className?: string; children
     >
       {children}
     </div>
-  );
-}
-
-export function TextLink({
-  onClick,
-  children,
-  className,
-}: {
-  onClick: () => void;
-  children: ReactNode;
-  className?: string;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={cn(
-        "cursor-pointer border-0 bg-transparent p-0 text-body-sm font-medium text-accent hover:underline",
-        className,
-      )}
-    >
-      {children}
-    </button>
   );
 }
 

@@ -170,7 +170,7 @@ export function WorklistSpike({ data, mode }: { data: WorklistRow[]; mode: Workl
           data-active-index={active}
           className="grid w-full"
         >
-          <thead className="sticky top-0 z-10 grid bg-chrome-1">
+          <thead className="sticky top-0 z-10 grid bg-chrome">
             <tr
               aria-rowindex={1}
               style={{ height: headerHeight }}

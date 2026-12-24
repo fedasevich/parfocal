@@ -9,6 +9,7 @@ import {
   ringMidpoints,
 } from "../src/annotations/reshape.ts";
 import {
+  canRemoveOutlinePoint,
   copyOutline,
   outlineChanged,
   outlineIsOriginal,
@@ -17,8 +18,10 @@ import {
   pushSketch,
   redoOutline,
   redoSketch,
+  removeOutlinePoint,
   resetOutline,
   ringOfPoints,
+  selectOutlinePoint,
   sketchPoints,
   startOutline,
   startSketch,
@@ -123,4 +126,20 @@ test("a sketch steps back and forth, and a new point drops what was undone", () 
     [1, 2],
     [3, 4],
   ]);
+});
+
+test("the selected point is removed with one undo step, and a triangle keeps its points", () => {
+  const picked = selectOutlinePoint(startOutline("T1", square), 1);
+  assert.equal(outlineChanged(picked), false);
+  assert.equal(canRemoveOutlinePoint(startOutline("T1", square)), false);
+  assert.equal(canRemoveOutlinePoint(picked), true);
+  const removed = removeOutlinePoint(picked);
+  assert.deepEqual(outlineRing(removed), [square[0], square[2], square[3]]);
+  assert.equal(removed.selected, null);
+  const triangle = selectOutlinePoint(removed, 0);
+  assert.equal(canRemoveOutlinePoint(triangle), false);
+  assert.equal(outlineRing(removeOutlinePoint(triangle)).length, 3);
+  const back = undoOutline(triangle);
+  assert.deepEqual(outlineRing(back), square);
+  assert.equal(back.selected, null);
 });

@@ -233,7 +233,7 @@ function RangeBar({
       {number != null ? (
         <span
           data-part="point-number"
-          className="absolute top-4 grid size-4 -translate-x-1/2 place-items-center rounded-full bg-c-tumor font-mono text-label font-semibold text-bg"
+          className="absolute top-4 grid size-4 -translate-x-1/2 place-items-center rounded-full bg-c-tumor font-mono text-label font-semibold text-black"
           style={{ left: `${geometry.point}%` }}
         >
           {number}
@@ -497,7 +497,12 @@ function NumberLine({ classes, result, className, ...props }: NumberLineProps) {
           aria-label={numberLineLabel(totals)}
           className="flex h-2 overflow-hidden rounded-full bg-track"
         >
-          <Segment part="checked" count={totals.checked} max={grand} className="bg-agree" />
+          <Segment
+            part="checked"
+            count={totals.checked}
+            max={grand}
+            className="bg-decision-agree"
+          />
           <Segment part="sure" count={totals.sure} max={grand} className="bg-accent-fill" />
           <Segment part="unsure" count={totals.unsure} max={grand} className={unsureFill} />
         </span>

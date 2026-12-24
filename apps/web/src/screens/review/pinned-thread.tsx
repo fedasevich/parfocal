@@ -1,5 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { getListThreadsQueryKey, useCreateThread } from "@parfocal/api-client";
+import { InlineError } from "@parfocal/ui/components/banner";
 import { Button } from "@parfocal/ui/components/button";
 import { CommentComposer } from "@parfocal/ui/components/comment-thread";
 import { Icon } from "@parfocal/ui/components/icon";
@@ -100,9 +101,9 @@ export function PinnedThread({
         mentionNames={mentioning.mentionNames}
       />
       {create.isError ? (
-        <p role="alert" className="m-0 text-body-sm text-bad">
+        <InlineError>
           <Trans>The thread did not save. Try again.</Trans>
-        </p>
+        </InlineError>
       ) : null}
     </section>
   );

@@ -177,7 +177,10 @@ function ViewerBody(props: BodyProps) {
   } = useViewerModel(props);
   if (panelOnly) {
     return (
-      <main className="flex h-screen min-h-0 bg-bg [&>aside]:w-full!" data-testid="popout-panel">
+      <main
+        className="flex h-screen min-h-0 bg-surf-page [&>aside]:w-full!"
+        data-testid="popout-panel"
+      >
         {inspector}
       </main>
     );

@@ -36,6 +36,7 @@ import {
 } from "@parfocal/ui/components/select";
 import { SmallModal, SmallModalZone } from "@parfocal/ui/components/small-modal";
 import { StatusTag } from "@parfocal/ui/components/tag";
+import { TextLink } from "@parfocal/ui/components/text-link";
 import { Hint, Zone } from "@parfocal/ui/components/zone";
 import { lazyText } from "@parfocal/ui/lib/lazy-text";
 import { type ReactNode, useEffect, useRef, useState } from "react";
@@ -45,7 +46,7 @@ import type { ConnectModelScene } from "../onboarding/scenes.ts";
 import { projectColour } from "../palette.ts";
 import { okData } from "../placeholder.tsx";
 import { adminHref } from "./admin-shell.tsx";
-import { InfoLine, type Notify, TextLink } from "./common.tsx";
+import { InfoLine, type Notify } from "./common.tsx";
 
 type SignIn = LabModelConnection["sign_in"];
 type WhoCanRun = LabModelConnection["who_can_run"];

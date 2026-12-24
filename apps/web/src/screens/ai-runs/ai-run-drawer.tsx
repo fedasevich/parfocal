@@ -9,6 +9,7 @@ import { Button } from "@parfocal/ui/components/button";
 import { DrawerPanel } from "@parfocal/ui/components/drawer-panel";
 import { Icon } from "@parfocal/ui/components/icon";
 import { ObjectIdTag } from "@parfocal/ui/components/tag";
+import { TextLink } from "@parfocal/ui/components/text-link";
 import { FoldingZone, Zone, Zones } from "@parfocal/ui/components/zone";
 import { cn } from "@parfocal/ui/lib/utils";
 import { Link } from "@tanstack/react-router";
@@ -33,15 +34,7 @@ import {
   sourceText,
   titleOf,
 } from "./ai-runs-model.ts";
-import {
-  RunProgress,
-  RunStatus,
-  SlideLink,
-  SlideStatus,
-  TextButton,
-  Thumb,
-  UsedIn,
-} from "./run-parts.tsx";
+import { RunProgress, RunStatus, SlideLink, SlideStatus, Thumb, UsedIn } from "./run-parts.tsx";
 
 const SHOWN_SLIDES = 5;
 
@@ -58,13 +51,12 @@ function Heading({ launch }: { launch: AiLaunch }) {
       </h2>
       <p className="m-0 text-body-sm text-fg-dim">{aboutText(launch, true)}</p>
       <p className="m-0 text-body-sm text-fg-dim wrap-anywhere">
-        <Link
-          to="/projects/$projectId"
-          params={{ projectId: launch.project_id }}
-          className="text-fg underline underline-offset-2"
+        <TextLink
+          inline
+          render={<Link to="/projects/$projectId" params={{ projectId: launch.project_id }} />}
         >
           {launch.project_name}
-        </Link>
+        </TextLink>
         {" · "}
         {who ? `${who}, ` : null}
         {dayOf(launch.started_at)} {clockOf(launch.started_at)}
@@ -95,13 +87,9 @@ function Figures({ launch, costShown }: { launch: AiLaunch; costShown: boolean }
     items.push([
       isGoing(launch) ? t`${word} so far` : word,
       hasResults(launch) ? (
-        <a
-          key="found"
-          href={actions.viewerHref(launch)}
-          className="text-accent no-underline hover:underline"
-        >
+        <TextLink key="found" inline render={<a href={actions.viewerHref(launch)} />}>
           {count}
-        </a>
+        </TextLink>
       ) : (
         count
       ),
@@ -117,9 +105,9 @@ function Figures({ launch, costShown }: { launch: AiLaunch; costShown: boolean }
       costOpen ? (
         cost
       ) : (
-        <TextButton key="cost" onClick={() => setCostOpen(true)}>
+        <TextLink size="caption" key="cost" onClick={() => setCostOpen(true)}>
           <Trans>Show</Trans>
-        </TextButton>
+        </TextLink>
       ),
     ]);
   return (
@@ -241,9 +229,9 @@ function SlideList({ launch, slides }: { launch: AiLaunch; slides: AiRunSlide[] 
       })}
       {more > 0 ? (
         <span className="pt-2.5 pl-13.5">
-          <TextButton onClick={() => setShown(slides.length)}>
+          <TextLink size="caption" onClick={() => setShown(slides.length)}>
             {more === 1 ? t`Show 1 more slide` : t`Show ${moreText} more slides`}
-          </TextButton>
+          </TextLink>
         </span>
       ) : null}
     </div>

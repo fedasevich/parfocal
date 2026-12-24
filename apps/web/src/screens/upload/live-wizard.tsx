@@ -15,6 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@parfocal/ui/components/select";
+import { TextLink } from "@parfocal/ui/components/text-link";
 import { Hint, Zone } from "@parfocal/ui/components/zone";
 import { lazyText } from "@parfocal/ui/lib/lazy-text";
 import { cn } from "@parfocal/ui/lib/utils";
@@ -42,7 +43,7 @@ import { DoneRow, ProblemZone } from "./check-step.tsx";
 import { FolderShape, GroupHead, RemoveButton, ResultRow, SlideBlock } from "./files-step.tsx";
 import { LinkImport } from "./link-import.tsx";
 import { createLiveModel, freshLiveState, type LiveModel, type LiveState } from "./live-model.ts";
-import { FileIcon, FileList, FileRow, TextLink, Thumb, useCrumbLink } from "./parts.tsx";
+import { FileIcon, FileList, FileRow, Thumb, useCrumbLink } from "./parts.tsx";
 import { StepList } from "./progress-step.tsx";
 import { ResultProblems } from "./result-problems.tsx";
 import type { ResultUpload } from "./result-problems-model.ts";

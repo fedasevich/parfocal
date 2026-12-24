@@ -8,10 +8,10 @@ import {
   useCreateAnnouncement,
   useEndAnnouncement,
 } from "@parfocal/api-client";
-import { Button } from "@parfocal/ui/components/button";
 import { FormField, TextFieldInput } from "@parfocal/ui/components/form-field";
 import { SegmentedControl } from "@parfocal/ui/components/segmented-control";
 import { SmallModal } from "@parfocal/ui/components/small-modal";
+import { TextLink } from "@parfocal/ui/components/text-link";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { now } from "../../clock.ts";
@@ -168,8 +168,7 @@ function AnnouncementRow({
     <div className="flex items-start justify-between gap-2">
       <DotRow colour={firstWeek ? "var(--accent)" : look.colour} title={item.text} sub={sub} />
       {canPost ? (
-        <Button
-          variant="link"
+        <TextLink
           aria-label={t`End announcement: ${item.text}`}
           busy={end.isPending}
           onClick={() =>
@@ -177,7 +176,7 @@ function AnnouncementRow({
           }
         >
           <Trans>End</Trans>
-        </Button>
+        </TextLink>
       ) : null}
     </div>
   );
@@ -200,9 +199,9 @@ export function Announcements({
       title={t`Announcements`}
       end={
         canPost ? (
-          <Button variant="link" onClick={() => setPosting(true)}>
+          <TextLink onClick={() => setPosting(true)}>
             <Trans>Post</Trans>
-          </Button>
+          </TextLink>
         ) : null
       }
     >

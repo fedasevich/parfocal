@@ -92,15 +92,8 @@ export function SlideMoveDialog({
           ? t`${slideTitle} is not in a folder yet.`
           : t`${slideTitle} sits in folder ${folder.name}.`
       }
-      hint={
-        failure ? (
-          <span role="alert" className="text-bad">
-            {failure}
-          </span>
-        ) : (
-          t`The move and the reason are kept in the audit log.`
-        )
-      }
+      error={failure}
+      hint={t`The move and the reason are kept in the audit log.`}
       primaryLabel={folder === null ? t`File slide` : t`Move slide`}
       primaryBusy={busy}
       blockers={tried ? blockers : []}

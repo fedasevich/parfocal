@@ -64,15 +64,8 @@ export function FolderDeleteDialog({
       }}
       title={t`Delete folder ${folder.name}?`}
       subtitle={subtitle}
-      hint={
-        failure ? (
-          <span role="alert" className="text-bad">
-            {failure}
-          </span>
-        ) : (
-          t`The delete is kept in the audit log.`
-        )
-      }
+      error={failure}
+      hint={t`The delete is kept in the audit log.`}
       primaryLabel={t`Delete folder`}
       primaryBusy={busy}
       onPrimary={() => void remove()}

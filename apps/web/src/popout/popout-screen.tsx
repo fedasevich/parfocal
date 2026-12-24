@@ -60,8 +60,8 @@ export function PopoutScreen({
     );
   }
   return (
-    <main className="relative min-h-screen bg-bg p-4 text-fg" data-testid="popout-window">
-      <h1 className="font-semibold text-section-title">
+    <main className="relative min-h-screen bg-surf-page p-4 text-fg" data-testid="popout-window">
+      <h1 className="font-semibold text-title-sm">
         <Trans>Second monitor</Trans>
       </h1>
       <p

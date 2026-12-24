@@ -19,7 +19,7 @@ import {
   QuestionControl,
   type SlideDoneCounts,
 } from "@parfocal/ui/components/slide-done-card";
-import { cn } from "@parfocal/ui/lib/utils";
+import { Zone } from "@parfocal/ui/components/zone";
 import { useQueryClient } from "@tanstack/react-query";
 import { type KeyboardEvent, useId, useRef, useState } from "react";
 import type { Count } from "../screens/review/decision-style.ts";
@@ -120,7 +120,7 @@ function scaleTargetFor(
   answers: Record<string, string>,
   target: HTMLElement | null,
 ): OpinionQuestion | undefined {
-  const hostId = target?.closest<HTMLElement>("[data-question]")?.dataset["question"];
+  const hostId = target?.closest<HTMLElement>("[data-question]")?.dataset.question;
   if (hostId !== undefined) {
     const inside = questions.find((item) => item.id === hostId && item.kind === "scale");
     if (inside !== undefined) return inside;
@@ -489,17 +489,12 @@ export function RecordedOpinion({
   const questions = opinionQuestions(session, saved, []);
   if (questions.length === 0) return null;
   return (
-    <div
+    <Zone
       data-testid="recorded-opinion"
       data-read-only=""
-      className={cn(
-        "grid gap-4 rounded-zone border border-line bg-surf-section p-3.5 text-fg",
-        className,
-      )}
+      className={className}
+      title={<Trans>Slide opinion</Trans>}
     >
-      <h3 className="m-0 text-body-sm font-semibold">
-        <Trans>Slide opinion</Trans>
-      </h3>
       <div className="grid gap-3">
         {questions.map((question) => (
           <div key={question.id} data-question={question.id} className="grid gap-1">
@@ -513,6 +508,6 @@ export function RecordedOpinion({
       <p data-slot="read-only-reason" className="m-0 text-caption text-fg-dim">
         {readOnly}
       </p>
-    </div>
+    </Zone>
   );
 }

@@ -19,6 +19,7 @@ import {
   useListDatasetVersions,
   useListPatchExports,
 } from "@parfocal/api-client";
+import { Banner, InlineState } from "@parfocal/ui/components/banner";
 import { Button } from "@parfocal/ui/components/button";
 import { Checkbox } from "@parfocal/ui/components/checkbox";
 import { Breadcrumbs } from "@parfocal/ui/components/flow-page";
@@ -26,6 +27,7 @@ import { Icon } from "@parfocal/ui/components/icon";
 import type { IconName } from "@parfocal/ui/components/icon-set";
 import { Input } from "@parfocal/ui/components/input";
 import { Loader } from "@parfocal/ui/components/loader";
+import { PageLead, PageTitle } from "@parfocal/ui/components/page-header";
 import { StatusTag } from "@parfocal/ui/components/tag";
 import { cn } from "@parfocal/ui/lib/utils";
 import { keepPreviousData, useQueryClient } from "@tanstack/react-query";
@@ -806,11 +808,11 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
           ]}
         />
         <div className="grid gap-1">
-          <h1 className="m-0 flex items-center gap-2.5 text-page-title font-semibold tracking-[-0.01em] text-fg">
+          <PageTitle className="flex items-center gap-2.5">
             <Icon name="database" size="md" className="text-fg-dim" />
             <Trans>Dataset of {code}</Trans>
-          </h1>
-          <p className="m-0 max-w-[72ch] text-body text-fg-dim">
+          </PageTitle>
+          <PageLead className="max-w-[72ch]">
             {review ? (
               <Trans>
                 Turns the checked answers of this task into training data. Choose which objects go
@@ -823,19 +825,14 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
                 into image patches.
               </Trans>
             )}
-          </p>
+          </PageLead>
         </div>
         {refusal === null ? <StepStrip steps={strip} /> : null}
       </header>
       {refusal !== null ? (
-        <p
-          role="alert"
-          className="m-0 flex items-start gap-2 rounded-lg border border-line bg-surface p-4 text-body text-bad"
-          data-testid="dataset-refusal"
-        >
-          <Icon name="info" className="mt-0.5 shrink-0" />
-          <span>{refusal}</span>
-        </p>
+        <Banner tone="bad" icon="info" inline data-testid="dataset-refusal">
+          {refusal}
+        </Banner>
       ) : null}
       {review && !unsignedReview ? (
         <FinalLayer status={base?.final_layer} building={rebuild.isPending} onBuild={buildNow} />
@@ -856,7 +853,7 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
               </Trans>
             }
           >
-            <div className="overflow-hidden rounded-lg border border-line bg-surface">
+            <div className="overflow-hidden rounded-lg border border-line bg-surf-panel">
               <Filters filters={filters} setFilters={setFilters} classes={classes} base={base} />
               <div className="border-t border-line bg-surf-panel">
                 <Preview summary={summary} classes={classes} />
@@ -875,7 +872,7 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
               </Trans>
             }
           >
-            <div className="flex flex-wrap items-center gap-3 rounded-lg border border-line bg-surface p-3">
+            <div className="flex flex-wrap items-center gap-3 rounded-lg border border-line bg-surf-panel p-3">
               <Input
                 id="dataset-note"
                 data-testid="dataset-note"
@@ -917,17 +914,12 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
                 <Trans>Frozen versions</Trans>
               </h3>
               {versions.length === 0 ? (
-                <p
-                  className="m-0 rounded-lg border border-dashed border-line p-4 text-body-sm text-fg-dim"
-                  data-testid="dataset-no-versions"
-                >
-                  <Trans>
-                    No version is frozen yet. Freeze one above to download it or cut patches.
-                  </Trans>
-                </p>
+                <InlineState title={t`No version is frozen yet`} data-testid="dataset-no-versions">
+                  <Trans>Freeze one above to download it or cut patches.</Trans>
+                </InlineState>
               ) : (
                 <ul
-                  className="m-0 list-none rounded-lg border border-line bg-surface p-0"
+                  className="m-0 list-none rounded-lg border border-line bg-surf-panel p-0"
                   data-testid="dataset-versions"
                 >
                   {versions.map((version) => (
@@ -955,7 +947,7 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
                 </p>
               ) : (
                 <ul
-                  className="m-0 list-none rounded-lg border border-line bg-surface p-0"
+                  className="m-0 list-none rounded-lg border border-line bg-surf-panel p-0"
                   data-testid="dataset-patch-exports"
                 >
                   {patchExports.map((entry) => (

@@ -20,6 +20,7 @@ import {
   useNudgeReviewer,
 } from "@parfocal/api-client";
 import type { LinkRenderer } from "@parfocal/ui/components/app-shell";
+import { Banner, InlineState } from "@parfocal/ui/components/banner";
 import { Button } from "@parfocal/ui/components/button";
 import { KeyValueList } from "@parfocal/ui/components/connect-model";
 import type { ProjectClass } from "@parfocal/ui/components/decision-buttons";
@@ -33,11 +34,14 @@ import {
 } from "@parfocal/ui/components/disagreements";
 import { Breadcrumbs } from "@parfocal/ui/components/flow-page";
 import { Icon } from "@parfocal/ui/components/icon";
+import { PageTitle } from "@parfocal/ui/components/page-header";
 import { Person } from "@parfocal/ui/components/person";
 import { SegmentedControl } from "@parfocal/ui/components/segmented-control";
 import { ObjectIdTag, StatusTag } from "@parfocal/ui/components/tag";
 import { NudgeModal } from "@parfocal/ui/components/team";
+import { TextLink, textLinkClass } from "@parfocal/ui/components/text-link";
 import { Textarea } from "@parfocal/ui/components/textarea";
+import { Zone } from "@parfocal/ui/components/zone";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { polygonToGeoJson } from "../../annotations/geojson.ts";
@@ -304,9 +308,9 @@ export function QueueScreen({ taskId }: { taskId: string }) {
               { label: t`Disagreements` },
             ]}
           />
-          <h1 className="m-0 text-page-title font-semibold tracking-[-0.01em] text-fg">
+          <PageTitle>
             <Trans>Disagreements in {taskCode}</Trans>
-          </h1>
+          </PageTitle>
           <p className="m-0 flex items-center gap-1.5 text-body-sm text-fg-dim">
             {locked ? <Icon name="lock" /> : null}
             {sub}
@@ -426,19 +430,17 @@ export function QueueScreen({ taskId }: { taskId: string }) {
         </section>
         {locked ? (
           <section className="col-span-2 grid min-h-60 place-items-center rounded-zone bg-surf-panel p-8 text-center">
-            <div className="grid justify-items-center gap-2 text-body-sm text-fg-dim">
-              <Icon name="lock" size="md" />
-              <b className="text-fg">
-                <Trans>Nothing to decide yet</Trans>
-              </b>
-              <span>
-                {alone ? (
-                  <Trans>Decisions open here once the review is in.</Trans>
-                ) : (
-                  <Trans>Decisions open here once both reviews are in.</Trans>
-                )}
-              </span>
-            </div>
+            <InlineState
+              icon="lock"
+              className="text-left"
+              title={<Trans>Nothing to decide yet</Trans>}
+            >
+              {alone ? (
+                <Trans>Decisions open here once the review is in.</Trans>
+              ) : (
+                <Trans>Decisions open here once both reviews are in.</Trans>
+              )}
+            </InlineState>
           </section>
         ) : row ? (
           <>
@@ -478,10 +480,10 @@ export function QueueScreen({ taskId }: { taskId: string }) {
                 />
               </div>
               {row.outline_differs ? (
-                <section
+                <Zone
                   aria-label={t`Outlines of ${rowLabel(row)}`}
                   data-testid="outline-legend"
-                  className="grid gap-1.5 rounded-zone bg-surf-panel px-3 py-2 text-body-sm"
+                  className="gap-1.5 px-3 py-2 text-body-sm"
                 >
                   <b className="flex items-center gap-2 font-semibold">
                     <StatusTag tone="warn">
@@ -510,7 +512,7 @@ export function QueueScreen({ taskId }: { taskId: string }) {
                       <Trans>Each reviewer's outline is drawn over the AI one.</Trans>
                     )}
                   </small>
-                </section>
+                </Zone>
               ) : null}
               {outlineSettles ? (
                 <OutlineSettle
@@ -772,9 +774,6 @@ type DecidePanelProps = {
   onKeep: () => void;
 };
 
-const linkClass =
-  "inline-flex min-h-6 cursor-pointer items-center gap-2 border-0 bg-transparent p-0 text-body-sm text-accent hover:underline";
-
 function FittedObjectTag({ label }: { label: string }) {
   return (
     <ObjectIdTag title={label} className="min-w-0 shrink" data-phi="">
@@ -847,7 +846,7 @@ function DecidePanel({
         {adjudicateHref
           ? renderLink({
               href: adjudicateHref,
-              className: linkClass,
+              className: textLinkClass(),
               children: (
                 <>
                   <Icon name="check" />
@@ -905,9 +904,8 @@ function DecidePanel({
     <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
       {head}
       {row.edited ? (
-        <div className="grid gap-2.5 rounded-zone bg-[color-mix(in_srgb,var(--warn)_14%,transparent)] p-3 text-body-sm text-fg">
-          <Icon name="warn" className="text-warn" />
-          <span>
+        <Banner tone="warn" inline role="status" className="items-start [&>svg]:mt-0.5">
+          <span className="block">
             <Trans>
               {row.object} was redrawn by {nameOf(row.edited.by_user_id)} on{" "}
             </Trans>
@@ -923,7 +921,7 @@ function DecidePanel({
               </Trans>
             )}
           </span>
-          <div className="flex flex-wrap gap-2">
+          <span className="mt-2.5 flex flex-wrap gap-2">
             <Button onClick={onLookAgain}>
               {look.reviewers === 1 ? (
                 <Trans>Ask the reviewer to look again</Trans>
@@ -934,8 +932,8 @@ function DecidePanel({
             <Button variant="ghost" onClick={onKeep}>
               <Trans>Keep the decisions</Trans>
             </Button>
-          </div>
-        </div>
+          </span>
+        </Banner>
       ) : null}
       <DecisionButtons
         decisionStyle={look.style.kind}
@@ -1014,10 +1012,10 @@ function DecidePanel({
       ) : null}
       <div className="grid justify-items-start gap-2">
         {row.state === "decided" || row.state === "left-open" ? null : (
-          <button type="button" className={linkClass} onClick={onLeaveOpen}>
+          <TextLink onClick={onLeaveOpen}>
             <Icon name="clock" />
             <Trans>Leave open</Trans>
-          </button>
+          </TextLink>
         )}
       </div>
       <div className="grid gap-1.5">
