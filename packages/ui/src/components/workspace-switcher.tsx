@@ -8,6 +8,7 @@ import {
   DropdownMenuTrigger,
 } from "@parfocal/ui/components/dropdown-menu";
 import { Icon } from "@parfocal/ui/components/icon";
+import { readableOn } from "@parfocal/ui/lib/avatar-colours";
 import type * as React from "react";
 
 type WorkspaceBrand = {
@@ -26,8 +27,8 @@ function WorkspaceLogo({ workspace }: { workspace: WorkspaceBrand }) {
   return (
     <span
       aria-hidden="true"
-      className="grid size-6.5 shrink-0 place-items-center rounded-md text-caption font-bold text-white"
-      style={{ background: workspace.color }}
+      className="grid size-6.5 shrink-0 place-items-center rounded-md text-caption font-bold"
+      style={{ background: workspace.color, color: readableOn(workspace.color) }}
     >
       {workspace.logo}
     </span>

@@ -72,7 +72,7 @@ function KeycapButton({
       data-keycap-button=""
       variant={variant}
       size="text"
-      aria-label={label}
+      aria-label={shown === null || label.includes(shown) ? label : `${label} (${shown})`}
       title={label}
       className={cn("text-caption", className)}
       {...props}

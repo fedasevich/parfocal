@@ -129,8 +129,10 @@ test("a reviewer changes the type of a cell from the live card and keeps its out
 
   await panel.getByRole("button", { name: "Edit shape" }).click();
   await panel.getByRole("button", { name: "Draw from scratch" }).click();
+  await expect(panel.getByTestId("shape-edit-bar")).toContainText(`Click around ${object}`);
   const again = editRequest(page, "PUT", object);
   await drawSquare(page);
+  await expect(page.getByTestId("redraw-vertex")).toHaveCount(4);
   await page.keyboard.press("Enter");
   await expect(page.getByTestId("outline-editor")).toHaveAttribute("data-points", "4");
   await page.keyboard.press("Enter");
