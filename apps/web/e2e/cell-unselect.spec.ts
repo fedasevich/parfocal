@@ -115,6 +115,19 @@ test("empty tissue, a second click and Esc each unselect, and a pan does not", a
   await expect(grid(page)).toBeVisible();
 });
 
+test("the first click on a cell the app had selected keeps it, the next one unselects it", async ({
+  page,
+}) => {
+  await openCells(page);
+  await page.keyboard.press("ArrowRight");
+  await selected(page, "C1");
+  await clickSlide(page, cells.C1);
+  await page.waitForTimeout(500);
+  await selected(page, "C1");
+  await clickSlide(page, cells.C1);
+  await nothingSelected(page);
+});
+
 test("a double click on a cell leaves it selected", async ({ page }) => {
   await openCells(page);
   const spot = await onScreen(page, cells.C1);

@@ -1,12 +1,6 @@
 import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
-import {
-  type AiLaunch,
-  getExportAiRunsUrl,
-  useGetMe,
-  useListAiRuns,
-  useListProjects,
-} from "@parfocal/api-client";
+import { getExportAiRunsUrl, useGetMe, useListAiRuns, useListProjects } from "@parfocal/api-client";
 import { Banner } from "@parfocal/ui/components/banner";
 import { Button } from "@parfocal/ui/components/button";
 import {
@@ -14,7 +8,6 @@ import {
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuGroup,
-  DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
@@ -23,455 +16,32 @@ import { FilterChip } from "@parfocal/ui/components/filter-chip";
 import { Icon } from "@parfocal/ui/components/icon";
 import { SearchField } from "@parfocal/ui/components/search-field";
 import { SkeletonTableRows } from "@parfocal/ui/components/skeleton-layouts";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableEmpty,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@parfocal/ui/components/table";
+import { Table, TableBody, TableEmpty, TableHeader } from "@parfocal/ui/components/table";
 import { TableCard } from "@parfocal/ui/components/table-card";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@parfocal/ui/components/tooltip";
-import { cn } from "@parfocal/ui/lib/utils";
 import { keepPreviousData } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
-import { Fragment, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { saveResponse } from "../../annotations/slide-export.ts";
 import { now } from "../../clock.ts";
-import { formatClock, formatDayMonth } from "../format.ts";
 import { okData } from "../placeholder.tsx";
-import { SlideThumb } from "../slide-thumb.tsx";
-import { useAiRunActions } from "./ai-run-actions.ts";
 import { AiRunDrawer } from "./ai-run-drawer.tsx";
 import {
   type AiRunColumns,
   type AiRunFilters,
-  computeText,
-  costText,
   DEFAULT_DAYS,
   exportQuery,
   formatCompute,
   formatDollars,
-  foundText,
   hasFilters,
-  launchStatusLook,
   metaLine,
   paramsOf,
   readColumns,
-  retryable,
-  runLine,
-  runName,
-  type StatusLook,
   saveColumns,
-  slideName,
-  slideStatusLook,
+  ungroup,
 } from "./ai-runs-model.ts";
+import { useColumnsThatFit } from "./columns-that-fit.ts";
+import { columnCount, LaunchRows, RunsHead } from "./launch-rows.tsx";
 import { RunModelButton } from "./run-model-button.tsx";
-
-const SHOWN_SLIDES = 5;
-
-const toneClass: Record<StatusLook["tone"], string> = {
-  running: "text-accent",
-  done: "text-ok",
-  failed: "text-warn",
-  muted: "text-fg-dim",
-};
-
-export function startedText(iso: string, at: Date): string {
-  const when = new Date(iso);
-  const sameDay = when.toDateString() === at.toDateString();
-  return sameDay ? `Today ${formatClock(when)}` : `${formatDayMonth(when)} ${formatClock(when)}`;
-}
-
-function IconAction({
-  icon,
-  label,
-  title,
-  onClick,
-  href,
-  busy = false,
-}: {
-  icon: "popout" | "download" | "retry" | "more" | "x-circle" | "next";
-  label: string;
-  title: string;
-  onClick?: () => void;
-  href?: string;
-  busy?: boolean;
-}) {
-  if (href !== undefined)
-    return (
-      <Button
-        size="icon-sm"
-        variant="ghost"
-        aria-label={label}
-        title={title}
-        render={<a href={href} />}
-        nativeButton={false}
-      >
-        <Icon name={icon} />
-      </Button>
-    );
-  return (
-    <Button
-      size="icon-sm"
-      variant="ghost"
-      aria-label={label}
-      title={title}
-      onClick={onClick}
-      busy={busy}
-    >
-      <Icon name={icon} />
-    </Button>
-  );
-}
-
-function RunMenu({ launch, onDetails }: { launch: AiLaunch; onDetails: () => void }) {
-  const { t } = useLingui();
-  const actions = useAiRunActions();
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        render={
-          <Button
-            size="icon-sm"
-            variant="ghost"
-            aria-label={t`More actions for ${launch.model_title}`}
-            title={t`More`}
-          >
-            <Icon name="more" />
-          </Button>
-        }
-      />
-      <DropdownMenuContent align="end" className="w-64">
-        <DropdownMenuItem onClick={onDetails}>
-          <Icon name="info" />
-          <Trans>Open details</Trans>
-        </DropdownMenuItem>
-        {launch.kind === "model-run" && launch.source !== "imported" ? (
-          <DropdownMenuItem onClick={() => actions.runAgain(launch)}>
-            <Icon name="retry" />
-            <Trans>Run again with these settings</Trans>
-          </DropdownMenuItem>
-        ) : null}
-        {launch.result_set_ids.length > 0 ? (
-          <DropdownMenuItem onClick={() => void actions.download(launch)}>
-            <Icon name="download" />
-            <Trans>Download results</Trans>
-          </DropdownMenuItem>
-        ) : null}
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => void actions.copyLink(launch)}>
-          <Icon name="link" />
-          <Trans>Copy link</Trans>
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-}
-
-function Status({ look }: { look: StatusLook }) {
-  return <span className={toneClass[look.tone]}>{look.text}</span>;
-}
-
-function LaunchStatus({ launch }: { launch: AiLaunch }) {
-  const { t } = useLingui();
-  const actions = useAiRunActions();
-  const look = launchStatusLook(launch);
-  const failed = retryable(launch);
-  if (look.tone === "running") {
-    const total = launch.slides.length;
-    return (
-      <span className="grid w-40 gap-1.25">
-        <Status look={look} />
-        <span className="block h-1 rounded-sm bg-chrome-3">
-          <span
-            className="block h-1 rounded-sm bg-accent"
-            style={{ width: `${Math.round((100 * launch.done) / Math.max(1, total))}%` }}
-          />
-        </span>
-      </span>
-    );
-  }
-  const found = foundText(launch.cells || null, launch.regions || null);
-  return (
-    <span className="flex items-center gap-2.5">
-      <Status look={look} />
-      {look.tone !== "failed" && found ? <span className="text-fg-dim">· {found}</span> : null}
-      {failed.length > 0 ? (
-        <Button
-          size="xs"
-          busy={actions.retrying(failed)}
-          onClick={() => void actions.retry(launch.project_id, failed)}
-          aria-label={t`Retry the failed slides of ${launch.model_title}`}
-        >
-          <Trans>Retry</Trans>
-        </Button>
-      ) : null}
-    </span>
-  );
-}
-
-function SlideRows({
-  launch,
-  columns,
-  span,
-}: {
-  launch: AiLaunch;
-  columns: AiRunColumns;
-  span: number;
-}) {
-  const { t } = useLingui();
-  const actions = useAiRunActions();
-  const [shown, setShown] = useState(SHOWN_SLIDES);
-  const total = launch.slides.length;
-  const more = total - shown;
-  return (
-    <>
-      {launch.slides.slice(0, shown).map((slide) => {
-        const name = slideName(slide, total);
-        return (
-          <TableRow
-            key={slide.run_id ?? slide.slide_id}
-            className="bg-surf-section"
-            data-testid="ai-run-slide"
-          >
-            <TableCell />
-            <TableCell className="pl-5">
-              <a
-                href={actions.viewerHref(launch, slide)}
-                className="flex items-center gap-2.5 text-fg no-underline hover:underline"
-              >
-                {slide.blinded ? (
-                  <span aria-hidden="true" className="h-7.5 w-11 flex-none rounded bg-chrome-3" />
-                ) : (
-                  <SlideThumb
-                    slideId={slide.slide_id}
-                    file={slide.name ?? ""}
-                    className={cn(
-                      "h-7.5 w-11 flex-none rounded object-cover",
-                      slide.status === "failed" && "outline-2 outline-warn",
-                    )}
-                  />
-                )}
-                <span className="grid gap-0.5">
-                  <span className="font-medium">{name}</span>
-                  <span className="text-caption text-fg-dim">
-                    {slide.blinded ? t`Blinded, no name or image` : (slide.folder ?? "")}
-                  </span>
-                </span>
-              </a>
-            </TableCell>
-            <TableCell className="text-fg-dim">{foundText(slide.cells, slide.regions)}</TableCell>
-            <TableCell>
-              <span className="grid gap-1">
-                <Status look={slideStatusLook(slide)} />
-                {slide.actions.includes("retry") ? (
-                  <button
-                    type="button"
-                    className="w-fit cursor-pointer border-0 bg-transparent p-0 text-caption text-accent hover:underline"
-                    onClick={() => void actions.retry(launch.project_id, [slide])}
-                  >
-                    <Trans>Retry</Trans>
-                  </button>
-                ) : null}
-              </span>
-            </TableCell>
-            <TableCell className="text-fg-dim">
-              {slide.finished_at ? formatClock(new Date(slide.finished_at)) : ""}
-            </TableCell>
-            {columns.compute ? (
-              <TableCell className="text-right font-mono tabular-nums">
-                {launch.source === "parfocal" ? formatCompute(slide.gpu_seconds) : ""}
-              </TableCell>
-            ) : null}
-            {columns.cost ? (
-              <TableCell className="text-right font-mono tabular-nums">
-                {formatDollars(slide.cost_dollars)}
-              </TableCell>
-            ) : null}
-            <TableCell>
-              <span className="flex justify-end gap-0.5">
-                <IconAction
-                  icon="popout"
-                  label={t`Open ${name} in the viewer`}
-                  title={t`Open in the viewer`}
-                  href={actions.viewerHref(launch, slide)}
-                />
-              </span>
-            </TableCell>
-          </TableRow>
-        );
-      })}
-      <TableRow className="bg-surf-section">
-        <TableCell colSpan={span} className="pl-5">
-          <span className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-caption">
-            {more > 0 ? (
-              <button
-                type="button"
-                className="cursor-pointer border-0 bg-transparent p-0 text-accent hover:underline"
-                onClick={() => setShown(total)}
-              >
-                {t`Show ${more} more slides`}
-              </button>
-            ) : null}
-            {launch.result_set_ids.length > 0 ? (
-              <a
-                href={actions.viewerHref(launch)}
-                className="text-accent no-underline hover:underline"
-              >
-                {t`Results`} ·{" "}
-                {foundText(launch.cells || null, launch.regions || null) ||
-                  launch.result_set_ids.length}
-              </a>
-            ) : null}
-            {launch.tasks.length > 0 ? (
-              <span className="text-fg-dim">
-                <Trans>Used by</Trans>{" "}
-                {launch.tasks.map((task, index) => (
-                  <Fragment key={task.id}>
-                    {index > 0 ? ", " : null}
-                    <Link to="/tasks/$taskId" params={{ taskId: task.id }} className="text-fg">
-                      {task.name}
-                    </Link>
-                  </Fragment>
-                ))}
-              </span>
-            ) : null}
-            {launch.kind === "model-run" && launch.source !== "imported" ? (
-              <Button size="xs" onClick={() => actions.runAgain(launch)}>
-                <Trans>Run again</Trans>
-              </Button>
-            ) : null}
-          </span>
-        </TableCell>
-      </TableRow>
-    </>
-  );
-}
-
-function LaunchRow({
-  launch,
-  columns,
-  open,
-  onToggle,
-  onDetails,
-  span,
-}: {
-  launch: AiLaunch;
-  columns: AiRunColumns;
-  open: boolean;
-  onToggle: () => void;
-  onDetails: () => void;
-  span: number;
-}) {
-  const { t } = useLingui();
-  const actions = useAiRunActions();
-  const total = launch.slides.length;
-  const expandable = launch.kind !== "imported" || total > 1;
-  const started = launch.on_upload ? t`On upload` : (launch.started_by_name ?? "");
-  return (
-    <>
-      <TableRow data-testid="ai-run-row" data-launch={launch.id}>
-        <TableCell className="w-10">
-          {expandable ? (
-            <Button
-              size="icon-sm"
-              variant="ghost"
-              aria-expanded={open}
-              aria-label={open ? t`Hide ${total} slides` : t`Show ${total} slides`}
-              onClick={onToggle}
-            >
-              <Icon name={open ? "down" : "next"} />
-            </Button>
-          ) : null}
-        </TableCell>
-        <TableCell className="whitespace-normal">
-          <span className="grid gap-0.5">
-            <button
-              type="button"
-              onClick={onDetails}
-              className="w-fit cursor-pointer border-0 bg-transparent p-0 text-left font-medium text-fg hover:underline"
-            >
-              {runName(launch)}
-            </button>
-            {columns.sourceAndGpu ? (
-              <span className="text-caption text-fg-dim">{runLine(launch)}</span>
-            ) : null}
-          </span>
-        </TableCell>
-        <TableCell>
-          <Link
-            to="/projects/$projectId"
-            params={{ projectId: launch.project_id }}
-            className="text-fg"
-          >
-            {launch.project_name}
-          </Link>
-        </TableCell>
-        <TableCell>
-          <LaunchStatus launch={launch} />
-        </TableCell>
-        <TableCell>
-          <span className="grid gap-0.5">
-            <span>{startedText(launch.started_at, now())}</span>
-            <span className="text-caption text-fg-dim">{started}</span>
-          </span>
-        </TableCell>
-        {columns.compute ? (
-          <TableCell
-            className={cn(
-              "text-right",
-              launch.source === "imported" ? "text-fg-dim" : "font-mono tabular-nums",
-            )}
-          >
-            {computeText(launch)}
-          </TableCell>
-        ) : null}
-        {columns.cost ? (
-          <TableCell className="text-right font-mono tabular-nums">{costText(launch)}</TableCell>
-        ) : null}
-        <TableCell>
-          <span className="flex justify-end gap-0.5">
-            <IconAction
-              icon="popout"
-              label={t`Open ${launch.model_title} in the viewer`}
-              title={t`Open in the viewer`}
-              href={actions.viewerHref(launch)}
-            />
-            {launch.result_set_ids.length > 0 ? (
-              <IconAction
-                icon="download"
-                label={t`Download results of ${launch.model_title}`}
-                title={t`Download results`}
-                onClick={() => void actions.download(launch)}
-                busy={actions.downloading(launch)}
-              />
-            ) : null}
-            <RunMenu launch={launch} onDetails={onDetails} />
-          </span>
-        </TableCell>
-      </TableRow>
-      {open ? <SlideRows launch={launch} columns={columns} span={span} /> : null}
-    </>
-  );
-}
-
-const ungroup = (launches: AiLaunch[]): AiLaunch[] =>
-  launches.flatMap((launch) =>
-    launch.slides.length <= 1
-      ? [launch]
-      : launch.slides.map((slide) => ({
-          ...launch,
-          slides: [{ ...slide, position: 1 }],
-          done: slide.status === "done" ? 1 : 0,
-          failed: slide.status === "failed" ? 1 : 0,
-          gpu_seconds: slide.gpu_seconds,
-          cost_dollars: slide.cost_dollars,
-          result_set_ids: slide.result_set_id ? [slide.result_set_id] : [],
-        })),
-  );
 
 const periods = [
   { value: "7", label: "Last 7 days" },
@@ -492,8 +62,8 @@ export function AiRunsScreen({
   const projects = okData(useListProjects().data) ?? [];
   const userId = me?.user_id ?? "";
   const store = globalThis.localStorage as Storage | undefined;
-  const [columns, setColumnsState] = useState<AiRunColumns | null>(null);
-  const shownColumns = columns ?? readColumns(store, userId);
+  const [chosen, setColumnsState] = useState<AiRunColumns | null>(null);
+  const shownColumns = chosen ?? readColumns(store, userId);
   const setColumns = (next: AiRunColumns) => {
     setColumnsState(next);
     saveColumns(store, userId, next);
@@ -515,7 +85,9 @@ export function AiRunsScreen({
   const launches = page ? (shownColumns.grouped ? page.launches : ungroup(page.launches)) : [];
   const days = filters.days ?? DEFAULT_DAYS;
   const filtered = hasFilters(filters);
-  const span = 6 + (shownColumns.compute ? 1 : 0) + (shownColumns.cost ? 1 : 0);
+  const fit = useColumnsThatFit();
+  const columns = { ...shownColumns, fit };
+  const span = columnCount(columns);
   const drawerLaunch = page?.launches.find((launch) => launch.id === openRun);
   const options = page?.options;
   const exportCsv = async () => {
@@ -773,40 +345,7 @@ export function AiRunsScreen({
       >
         <Table aria-label={t`AI runs`}>
           <TableHeader>
-            <TableRow>
-              <TableHead className="w-10">
-                <span className="sr-only">
-                  <Trans>Expand</Trans>
-                </span>
-              </TableHead>
-              <TableHead>
-                <Trans>Run</Trans>
-              </TableHead>
-              <TableHead>
-                <Trans>Project</Trans>
-              </TableHead>
-              <TableHead>
-                <Trans>Status</Trans>
-              </TableHead>
-              <TableHead>
-                <Trans>Started</Trans>
-              </TableHead>
-              {shownColumns.compute ? (
-                <TableHead className="text-right">
-                  <Trans>Compute</Trans>
-                </TableHead>
-              ) : null}
-              {shownColumns.cost ? (
-                <TableHead className="text-right">
-                  <Trans>Cost</Trans>
-                </TableHead>
-              ) : null}
-              <TableHead>
-                <span className="sr-only">
-                  <Trans>Actions</Trans>
-                </span>
-              </TableHead>
-            </TableRow>
+            <RunsHead columns={columns} />
           </TableHeader>
           <TableBody>
             {launches.map((launch, index) => {
@@ -814,14 +353,14 @@ export function AiRunsScreen({
                 ? launch.id
                 : `${launch.id}:${launch.slides[0]?.run_id ?? index}`;
               return (
-                <LaunchRow
+                <LaunchRows
                   key={key}
                   launch={launch}
-                  columns={shownColumns}
+                  columns={columns}
                   open={expanded.has(key)}
+                  selected={launch.id === openRun}
                   onToggle={() => toggle(key)}
                   onDetails={() => onOpenRun(launch.id)}
-                  span={span}
                 />
               );
             })}
@@ -871,6 +410,7 @@ export function AiRunsScreen({
       </TableCard>
       {drawerLaunch ? (
         <AiRunDrawer
+          key={drawerLaunch.id}
           launch={drawerLaunch}
           costShown={shownColumns.cost}
           onClose={() => onOpenRun(undefined)}

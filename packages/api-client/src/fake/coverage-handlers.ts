@@ -202,12 +202,15 @@ export const tissueHandlers = (): RequestHandler[] => [
         } satisfies SlideTissue)
       : HttpResponse.json(toSlideTissue(params.slideId)),
   ),
-  http.get<{ slideId: string }>("*/api/slides/:slideId/thumbnail", ({ params }) =>
-    thumbless(params.slideId)
-      ? new HttpResponse(null, { status: 204 })
-      : HttpResponse.text(thumbnailSvg(params.slideId), {
-          headers: { "Content-Type": "image/svg+xml" },
-        }),
+  ...["*/api/slides/:slideId/thumbnail", "*/api/tenant/study-slides/:slideId/thumbnail"].map(
+    (path) =>
+      http.get<{ slideId: string }>(path, ({ params }) =>
+        thumbless(params.slideId)
+          ? new HttpResponse(null, { status: 204 })
+          : HttpResponse.text(thumbnailSvg(params.slideId), {
+              headers: { "Content-Type": "image/svg+xml" },
+            }),
+      ),
   ),
   http.get<{ slideId: string; number: string }>(
     "*/api/slides/:slideId/cell-crops/:number",

@@ -137,7 +137,9 @@ export function ObjectTablePanel({
                     )}
                   </TableCell>
                   {presetUsed ? <TableCell className="text-fg-dim">{row.preset}</TableCell> : null}
-                  <TableCell className="text-fg-dim">{row.note}</TableCell>
+                  <TableCell className="text-fg-dim">
+                    <span data-private="">{row.note}</span>
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>

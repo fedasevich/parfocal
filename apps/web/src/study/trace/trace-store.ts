@@ -7,6 +7,11 @@ export type TraceSink = {
 
 export const uploadIntervalMs = 60_000;
 
+export const partCharacters = 1_000_000;
+
+const charactersOf = (event: TraceEvent): number =>
+  event.k === "screen" ? JSON.stringify(event).length : 200;
+
 export function memorySink(): TraceSink & { batches: TraceBatch[] } {
   const batches: TraceBatch[] = [];
   return {
@@ -38,6 +43,23 @@ const finished = (transaction: IDBTransaction): Promise<void> =>
     transaction.onerror = () => reject(transaction.error ?? new Error("The trace store failed"));
     transaction.onabort = () => reject(transaction.error ?? new Error("The trace store aborted"));
   });
+
+export async function readStoredBatch(
+  sessionId: string,
+  index: number,
+): Promise<TraceBatch | undefined> {
+  const database = await openDatabase();
+  const request = database
+    .transaction(storeName, "readonly")
+    .objectStore(storeName)
+    .get([sessionId, index]);
+  const batch = await new Promise<TraceBatch | undefined>((resolve, reject) => {
+    request.onsuccess = () => resolve(request.result as TraceBatch | undefined);
+    request.onerror = () => reject(request.error ?? new Error("The trace store failed"));
+  });
+  database.close();
+  return batch;
+}
 
 export const indexedDbSink = (): TraceSink => ({
   put: async (batch) => {
@@ -83,6 +105,7 @@ export function createBatcher(
   startIndex = 0,
 ): Batcher {
   let pending: TraceEvent[] = [];
+  let characters = 0;
   let index = startIndex;
   let queue: Promise<void> = Promise.resolve();
 
@@ -91,6 +114,7 @@ export function createBatcher(
     const batch: TraceBatch = { sessionId, index, events: pending };
     index += 1;
     pending = [];
+    characters = 0;
     queue = queue.then(() => sink.put(batch)).catch(() => undefined);
     return queue;
   };
@@ -99,7 +123,10 @@ export function createBatcher(
 
   return {
     push: (event) => {
+      const added = charactersOf(event);
+      if (characters + added > partCharacters) void flush();
       pending.push(event);
+      characters += added;
     },
     flush,
     stop: () => {

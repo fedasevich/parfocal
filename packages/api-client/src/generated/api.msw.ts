@@ -18674,6 +18674,9 @@ export const getDeleteStudySessionResponseMock = (
   overrideResponse: Partial<Extract<StudySessionDeleted, object>> = {},
 ): StudySessionDeleted => ({ deleted_parts: faker.number.int(), ...overrideResponse });
 
+export const getGetStudySlideThumbnailResponseMock = (): Blob =>
+  new Blob([new Uint8Array(faker.number.int({ min: 1, max: 64 }))]);
+
 export const getPrepareStudyParticipantResponseMock = (
   overrideResponse: Partial<Extract<PreparedStudyParticipant, object>> = {},
 ): PreparedStudyParticipant => ({
@@ -30181,6 +30184,30 @@ export const getDeleteStudySessionMockHandler = (
   );
 };
 
+export const getGetStudySlideThumbnailMockHandler = (
+  overrideResponse?:
+    | Blob
+    | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<Blob> | Blob),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    "*/api/tenant/study-slides/:slideId/thumbnail",
+    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+      const binaryBody =
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getGetStudySlideThumbnailResponseMock();
+      return new HttpResponse(binaryBody, {
+        status: 200,
+        headers: { "Content-Type": "image/jpeg" },
+      });
+    },
+    options,
+  );
+};
+
 export const getPrepareStudyParticipantMockHandler = (
   overrideResponse?:
     | PreparedStudyParticipant
@@ -32479,6 +32506,7 @@ export const getParfocalAPIMock = () => [
   getDeleteStudyRecordingMockHandler(),
   getMarkStudyDryRunMockHandler(),
   getDeleteStudySessionMockHandler(),
+  getGetStudySlideThumbnailMockHandler(),
   getPrepareStudyParticipantMockHandler(),
   getRemoveStudyParticipantMockHandler(),
   getPrepareStudyLinkMockHandler(),

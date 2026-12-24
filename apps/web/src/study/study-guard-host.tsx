@@ -3,9 +3,20 @@ import { useEffect, useState } from "react";
 import { now } from "../clock.ts";
 import { isBlocked } from "./study-model.ts";
 import { appendBlock, readGuard } from "./study-storage.ts";
+import { insideTaskWindow } from "./study-window.ts";
+import { captureScreen, relayCameras, sendScreen } from "./trace/screen-relay.ts";
+import { readStageCameras } from "./trace/stage-cameras.ts";
 
 export default function StudyGuardHost() {
   const [message, setMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!insideTaskWindow()) return;
+    const stops = [captureScreen(sendScreen), relayCameras(readStageCameras)];
+    return () => {
+      for (const stop of stops) stop();
+    };
+  }, []);
 
   useBlocker({
     enableBeforeUnload: false,

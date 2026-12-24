@@ -240,7 +240,7 @@ Status is one of `Proposed`, `Accepted`, `Rejected` or `Superseded by NNNN`.
 | [0274](0274-analytics-event-taxonomy-and-posthog-confirmation.md) | Analytics events are a closed, ids-only list, and PostHog Cloud stays the vendor | Accepted | 2026-11-09 |
 | [0275](0275-decline-a-workspace-ask-and-set-the-join-domain.md) | Decline a workspace ask by removing it, and set the join domain in Admin | Accepted | 2026-11-09 |
 | [0276](0276-model-artifacts-are-write-once-objects-with-a-manifest.md) | Model artifacts are write-once objects under a per-version manifest in object storage | Accepted | 2026-11-09 |
-| [0277](0277-guided-tour-and-help.md) | The guided tour is ten steps from the mock's chapters and its progress is one personal setting | Accepted | 2026-11-09 |
+| [0277](0277-guided-tour-and-help.md) | The guided tour is ten steps from the mock's chapters and its progress is one personal setting | Superseded by 0453 | 2026-11-09 |
 | [0278](0278-blind-first-on-annotate-tasks.md) | Blind first on annotate tasks | Accepted | 2026-11-09 |
 | [0279](0279-pdf-preview-as-svg-pages-from-the-typst-worker.md) | The PDF preview shows the SVG pages the Typst worker makes, and the template preview fills a sample project's numbers on the server | Accepted | 2026-11-09 |
 | [0280](0280-security-scans-in-ci-run-on-osv-scanner-and-zap.md) | Security scans in CI run on osv-scanner and a ZAP baseline | Accepted | 2026-11-09 |
@@ -336,7 +336,7 @@ Status is one of `Proposed`, `Accepted`, `Rejected` or `Superseded by NNNN`.
 | [0369](0369-the-local-stack-is-the-drill-environment-for-tenant-provisioning.md) | The local stack is the drill environment for tenant provisioning | Accepted | 2026-11-17 |
 | [0370](0370-the-project-owner-confirms-tile-sharing-with-a-lab-model.md) | The project owner confirms tile sharing before a lab model runs on a clinical project | Accepted | 2026-11-17 |
 | [0371](0371-a-lab-model-run-pins-the-model-from-its-first-answer.md) | A lab model run pins the model and version from its first answer | Accepted | 2026-11-17 |
-| [0376](0376-study-replay-is-a-first-party-recorder-without-a-library.md) | Study session replay is a first-party recorder with no recording library | Accepted | 2026-11-17 |
+| [0376](0376-study-replay-is-a-first-party-recorder-without-a-library.md) | Study session replay is a first-party recorder with no recording library | Superseded by 0454 | 2026-11-17 |
 | [0377](0377-the-viewer-typer-runs-in-the-interactive-pool.md) | The viewer typer runs in the interactive pool behind the warm gate | Accepted | 2026-11-17 |
 | [0378](0378-saved-import-sources-keep-credentials-on-the-server.md) | Saved import sources keep their credentials on the server | Accepted | 2026-11-17 |
 | [0379](0379-remote-sources-read-in-place-signed-webhooks-and-at-least-once-events.md) | Remote sources are read in place through a tile cache, webhooks are signed with HMAC and events are delivered at least once | Accepted | 2026-11-17 |
@@ -406,3 +406,5 @@ Status is one of `Proposed`, `Accepted`, `Rejected` or `Superseded by NNNN`.
 | [0451](0451-tissue-type-and-scan-quality-models-in-run-a-model.md) | Run a model adds GrandQC for scan quality and the Kather ResNet18 head for colorectal tissue type, and leaves the BCSS breast head out | Accepted | 2026-12-13 |
 | [0452](0452-sign-out-and-the-sign-in-step-before-a-signature-stay-in-the-app.md) | Sign-out and the sign-in step before a signature stay in the app | Accepted | 2026-12-18 |
 | [0453](0453-one-tour-with-a-short-version-per-role.md) | One tour, with a short version that follows the person's role | Accepted | 2026-12-23 |
+| [0454](0454-rrweb-records-and-replays-study-sessions.md) | rrweb records and replays study sessions | Accepted | 2026-12-24 |
+| [0455](0455-study-recordings-live-in-the-object-store.md) | Study recordings live in the object store, with their rows as an index | Accepted | 2026-12-24 |

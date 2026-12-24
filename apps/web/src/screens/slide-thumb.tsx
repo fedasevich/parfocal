@@ -1,3 +1,4 @@
+import { Icon } from "@parfocal/ui/components/icon";
 import { useState } from "react";
 import { formatNameOf } from "./format-name.ts";
 import { slideThumbUrl } from "./slide-thumb-url.ts";
@@ -30,34 +31,38 @@ export function SlideThumb({
   slideId,
   file,
   className,
+  src = slideThumbUrl(slideId),
 }: {
   slideId: string;
   file: string;
   className?: string;
+  src?: string;
 }) {
+  const seen = src === slideThumbUrl(slideId) ? slideId : src;
   const [failed, setFailed] = useState<string | null>(null);
-  if (failed === slideId || missingThumbs.has(slideId)) {
+  if (failed === seen || missingThumbs.has(seen)) {
     return (
       <span
         aria-hidden="true"
         data-testid="slide-thumb-fallback"
         className={`grid place-content-center bg-surf-section font-mono text-caption text-fg-faint ${className ?? ""}`}
       >
-        {formatNameOf(file)}
+        {formatNameOf(file) || <Icon name="slides" />}
       </span>
     );
   }
   return (
     <img
+      key={seen}
       alt=""
       aria-hidden="true"
       data-testid="slide-thumb"
-      src={slideThumbUrl(slideId)}
+      src={src}
       loading="lazy"
       draggable={false}
       onError={() => {
-        remember(slideId);
-        setFailed(slideId);
+        remember(seen);
+        setFailed(seen);
       }}
       className={`object-cover ${className ?? ""}`}
     />

@@ -156,7 +156,8 @@ def test_deleting_a_recording_removes_its_parts_and_keeps_the_results(
     assert trace.json() == {"parts": []}
     audited = owner(
         database,
-        "SELECT action, details FROM audit_events WHERE action = 'study-session.recording-deleted'",
+        "SELECT action, details FROM audit_events WHERE action = 'study-session.recording-deleted' "
+        f"AND tenant_id = '{seat.tenant_id}'",
     )
     assert [(action, json.loads(str(details))) for action, details in audited] == [
         ("study-session.recording-deleted", {"session_key": SESSION, "parts": 2})
@@ -195,7 +196,8 @@ def test_deleting_a_session_removes_the_row_and_its_parts_and_audits_it(
     assert api(moderator).delete(f"/api/tenant/study-sessions/{SESSION}").status_code == 404
     audited = owner(
         database,
-        "SELECT action, details FROM audit_events WHERE action = 'study-session.deleted'",
+        "SELECT action, details FROM audit_events WHERE action = 'study-session.deleted' "
+        f"AND tenant_id = '{seat.tenant_id}'",
     )
     assert [(action, json.loads(str(details))) for action, details in audited] == [
         ("study-session.deleted", {"session_key": SESSION, "parts": 2})

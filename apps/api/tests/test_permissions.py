@@ -962,6 +962,9 @@ GUARDED_CALLS: dict[str, Callable[[Workspace], Call]] = {
     "getTileAccess": lambda w: Call("GET", f"/api/slides/{w.slide}/tile-access"),
     "getSlideCoverage": lambda w: Call("GET", f"/api/slides/{w.slide}/coverage"),
     "getSlideTissue": lambda w: Call("GET", f"/api/slides/{w.slide}/tissue"),
+    "getStudySlideThumbnail": lambda w: Call(
+        "GET", f"/api/tenant/study-slides/{w.slide}/thumbnail"
+    ),
     "getSlideThumbnail": lambda w: Call("GET", f"/api/slides/{w.slide}/thumbnail"),
     "getCellCrop": lambda w: Call("GET", f"/api/slides/{w.slide}/cell-crops/1"),
     "getSlideEmbeddings": lambda w: Call("GET", f"/api/slides/{w.slide}/embeddings"),

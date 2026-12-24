@@ -36,14 +36,6 @@ export function captureHead(doc: Document): string[] {
   return parts;
 }
 
-export function headKey(doc: Document): string {
-  return Array.from(doc.head.querySelectorAll(styleSelector), (element) =>
-    element.tagName === "LINK"
-      ? `${hrefOf(element)}:${(element as HTMLLinkElement).sheet ? 1 : 0}`
-      : `style:${element.textContent?.length ?? 0}`,
-  ).join("|");
-}
-
 export function ownStyles(doc: Document): Map<string, string> {
   const styles = new Map<string, string>();
   for (const element of Array.from(doc.head.querySelectorAll('link[rel="stylesheet"]'))) {
