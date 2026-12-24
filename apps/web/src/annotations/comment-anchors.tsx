@@ -4,12 +4,22 @@ import { Button } from "@parfocal/ui/components/button";
 import { StageCard } from "@parfocal/ui/components/viewer-tools";
 import type { SlideArea } from "@parfocal/viewer-engine";
 import { useEffect, useState } from "react";
+import { useEscRegistry } from "../keys/esc-owner.tsx";
 import { slideToScreen } from "../viewer/viewer-engine.ts";
 import { anchorWords } from "./anchor-words.ts";
 import { ContextExtra } from "./context-extras.tsx";
 import { spacedMarks } from "./mark-spacing.ts";
 import type { Point } from "./polygon-draft.ts";
 import type { StageRect } from "./stage-size.ts";
+
+const menuRoom = { width: 260, height: 56 };
+
+type MenuPlace = {
+  readonly left?: number;
+  readonly right?: number;
+  readonly top?: number;
+  readonly bottom?: number;
+};
 
 type Camera = Parameters<typeof slideToScreen>[0];
 
@@ -105,7 +115,8 @@ export function SelectionComment({
   onComment: () => void;
 }) {
   const { t } = useLingui();
-  const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
+  const [menu, setMenu] = useState<MenuPlace | null>(null);
+  const escRegistry = useEscRegistry();
   useEffect(() => {
     if (count === 0) {
       setMenu(null);
@@ -114,11 +125,21 @@ export function SelectionComment({
     const open = (event: MouseEvent) => {
       event.preventDefault();
       const box = stage.getBoundingClientRect();
-      setMenu({ x: event.clientX - box.left, y: event.clientY - box.top });
+      const x = event.clientX - box.left;
+      const y = event.clientY - box.top;
+      setMenu({
+        ...(x + menuRoom.width > box.width ? { right: box.width - x } : { left: x }),
+        ...(y + menuRoom.height > box.height ? { bottom: box.height - y } : { top: y }),
+      });
     };
     stage.addEventListener("contextmenu", open);
     return () => stage.removeEventListener("contextmenu", open);
   }, [stage, count]);
+  const menuOpen = menu !== null;
+  useEffect(() => {
+    if (!menuOpen) return;
+    return escRegistry?.add("overlay", { open: () => true, peel: () => setMenu(null) });
+  }, [escRegistry, menuOpen]);
   useEffect(() => {
     if (menu === null) return;
     const away = (event: PointerEvent) => {
@@ -145,7 +166,7 @@ export function SelectionComment({
           role="menu"
           data-testid="stage-menu"
           className="pointer-events-auto absolute z-20 grid min-w-48 p-1"
-          style={{ left: menu.x, top: menu.y }}
+          style={menu}
         >
           <Button
             variant="ghost"
