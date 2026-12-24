@@ -2,6 +2,21 @@
 
 Every decision the owner has answered, newest first. Open ones are in [decisions.md](decisions.md).
 
+### Eight choices from the tasks of 2026-12-23 (2026-12-24)
+
+The lead asked these in chat with a recommended answer each. The owner answered "i give you yes for all stuff finish all things", which takes every recommendation.
+
+- PILOT-101 and PILOT-102 (the opened AI run and its details drawer): design A of three.
+- PILOT-093 (two uploads at once get different slide labels): slide numbers stay per folder.
+- PILOT-100 (sorts and filters on the Review tasks tab): the default sort stays on the task number.
+- PILOT-095 (a selected cell can be unselected): no unselecting in Guided mode.
+- PILOT-105 (one-off UI replaced by shared components): one look for page titles, dots for decisions and squares for classes, one card look, underlined links inside sentences, dark controls over the slide.
+- PILOT-109 (settings that do nothing): remove "Signature block" and "Initials while sharing" until something uses them.
+- PILOT-098 (a clearer study replay): rrweb, with the slide recorded once a second.
+- PILOT-112 (study recordings stored in R2): move them before the new replay goes live.
+
+The owner also said that the plan limits are doubled for now and that every task written on 2026-12-23 should be finished.
+
 ### Decision 198. What parfocal.eu and www.parfocal.eu should do (2026-12-13)
 
 SEC-002 (encryption in transit and at rest) found that the bare domain and www answer every request with a Cloudflare 526 error, because both point at the registrar's server and the zone's strict TLS refuses its certificate. Nothing links there yet.
