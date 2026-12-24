@@ -1,6 +1,6 @@
 # Decisions waiting for the owner
 
-Last updated: 2026-12-23
+Last updated: 2026-12-24
 
 This file holds only what is open. Everything you have answered is in [decisions-answered.md](decisions-answered.md), newest first.
 
@@ -8,9 +8,7 @@ To answer a question, write your letter after "Your choice:", or leave it empty 
 
 ## Your steps today
 
-- **Delete the empty lifecycle drill bucket**. OPS-009 (storage lifecycle and cost controls) is ticked and waits for nothing, but the bucket is still there. You said yes on 2026-11-26. An agent deleted its two test objects, but the hook against destructive agent actions refuses bucket deletes, so run this yourself from `apps/edge`: `pnpm exec wrangler r2 bucket delete parfocal-drill-lifecycle --jurisdiction eu`. It is free, cannot be undone, and an empty bucket costs nothing meanwhile.
-- **Make an R2 key for the study backup** (EXP-022, study recordings backed up to R2). In the Cloudflare dashboard, R2, Manage API tokens, create a token with Object Read and Write on the bucket `parfocal-prod` only, then put `STUDY_BACKUP_ACCESS_KEY_ID`, `STUDY_BACKUP_SECRET_ACCESS_KEY`, `STUDY_BACKUP_BUCKET=parfocal-prod` and `STUDY_BACKUP_ENDPOINT=https://<account>.r2.cloudflarestorage.com` in the Modal secret `parfocal-api-keys` (not `parfocal-api-config`, which bootstrap rewrites). It costs nothing until a backup writes, then a few cents a month, and must leave `parfocal-dev-eu` and its key alone. An agent then runs the first backup and logs its size.
-
+Nothing blocks the work today. The three short steps that wait for you are in "Waits for you" at the end of this file.
 
 ## Later
 
@@ -31,7 +29,6 @@ Last checked 2026-12-23, against `python3 scripts/board.py brief` and a walk of 
 
 Waits for you:
 
-- EXP-022 (study recordings backed up to R2). The R2 key in your steps above, then an agent runs the first backup.
 - VIEW-021 (wheel, trackpad and pinch) and DEV-013 (two-finger click and Safari pinch). Record input traces on your trackpad at `/spikes/input-traces` in the local dev app, in Chrome and in Safari, about two minutes each. Both tasks also name a mouse and a Windows touchpad. If you have no Windows laptop at hand, say so and that part is dropped.
 - IAM-027 (real sign-up and sign-in). Create one account at `app.parfocal.eu/sign-up` with an address you can read, because agents may not create accounts there. About two minutes.
 - PILOT-010 (your changes to the study). Go over `/study` once more with a newly prepared participant.

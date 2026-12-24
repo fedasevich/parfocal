@@ -8407,7 +8407,7 @@ The approved prototype moves from the two HTML artifacts into `apps/web` and `pa
   Done when an API test prepares a participant as a moderator new to the study workspace, finds the seat an admin, and removes the project from that workspace, and the deployed dry run removes it from the console.
   Depends on EXP-018. Size: S.
 
-- [ ] EXP-022 · Study recordings are backed up to R2 and deleted after the defence
+- [x] EXP-022 · Study recordings are backed up to R2 and deleted after the defence
   Decision 180 (how long study recordings are kept), option A with a backup, answered on 2026-11-25 as "a, back up them somewhere, r2 maybe". EXP-015 (study sessions and traces reach the server) keeps each participant's raw traces and answers in the database. Back them up as an export to a `study/` prefix of the R2 bucket `parfocal-prod` after each session and nightly, with no PHI and no names, and add a delete step that, on a date set in config, removes the raw traces from the database and from R2 and keeps only the anonymous tables and notes that went into the thesis. The defence date is TODO until the owner sets it. Log the bucket writes as production touches with their cost.
   Done when a test writes a backup of a fake session and reads it back, a test of the delete step on a past date leaves only the anonymous tables, and the first real backup to R2 is listed in the log with its size and cost.
   Depends on EXP-015. Size: S.
