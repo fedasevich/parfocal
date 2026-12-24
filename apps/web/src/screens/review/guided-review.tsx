@@ -13,6 +13,7 @@ import { DecisionButtons } from "@parfocal/ui/components/decision-buttons";
 import { Icon } from "@parfocal/ui/components/icon";
 import { Keycap } from "@parfocal/ui/components/keycap";
 import { SidePanel } from "@parfocal/ui/components/side-panel";
+import { TextLink } from "@parfocal/ui/components/text-link";
 import {
   type AreaCall,
   type AreaCount,
@@ -729,15 +730,11 @@ function GuidedBody({
         onEdit={openNote}
       />
     ) : kept || setup.pending ? (
-      <button
-        type="button"
-        onClick={openNote}
-        className="inline-flex w-fit cursor-pointer items-center gap-1.5 border-0 bg-transparent p-0 text-body-sm font-medium text-fg-dim hover:text-fg"
-      >
+      <TextLink tone="quiet" onClick={openNote}>
         <Icon name="comment" />
         <Trans>Add a note</Trans>
         <Keycap action={noteAction} size="sm" />
-      </button>
+      </TextLink>
     ) : null;
 
   const coachTips = coachOn ? (

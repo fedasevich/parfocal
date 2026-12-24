@@ -24,6 +24,7 @@ import {
 } from "@parfocal/ui/components/select";
 import { Slider } from "@parfocal/ui/components/slider";
 import { StatusTag } from "@parfocal/ui/components/tag";
+import { TextLink } from "@parfocal/ui/components/text-link";
 import { cn } from "@parfocal/ui/lib/utils";
 import { type ReactNode, useState } from "react";
 import { debugHandleName } from "../../debug-handle.ts";
@@ -283,9 +284,9 @@ export function DeveloperPanel({
                 <Trans>Default</Trans>
               </StatusTag>
             ) : (
-              <Button variant="link" size="xs" onClick={() => onRenderer("viv")}>
+              <TextLink size="caption" onClick={() => onRenderer("viv")}>
                 <Trans>Back to Viv</Trans>
-              </Button>
+              </TextLink>
             )
           }
         >
@@ -1031,13 +1032,12 @@ export function DeveloperScreen(props: DeveloperScreenProps) {
           <ul data-testid="developer-projects" className="grid gap-1">
             {projects.map((project) => (
               <li key={project.id}>
-                <Button
-                  variant="link"
-                  size="sm"
+                <TextLink
+                  size="caption"
                   onClick={() => void goTo(destinations.project(project.id))}
                 >
                   {project.code} · {project.name}
-                </Button>
+                </TextLink>
               </li>
             ))}
           </ul>

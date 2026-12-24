@@ -3,12 +3,10 @@ import { Trans } from "@lingui/react/macro";
 import { ApiError, confirmFreshSignIn } from "@parfocal/api-client";
 import { Input } from "@parfocal/ui/components/input";
 import { SmallModal, SmallModalZone } from "@parfocal/ui/components/small-modal";
+import { TextLink } from "@parfocal/ui/components/text-link";
 import { useState } from "react";
 import { startNamedLogin } from "./sign-in-redirect.ts";
 import { currentPath, rememberSigning } from "./signature-sign-in.ts";
-
-const linkButton =
-  "cursor-pointer border-0 bg-transparent p-0 text-body-sm font-medium text-accent hover:underline focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-accent";
 
 type Problem = "empty" | "wrong" | null;
 
@@ -102,9 +100,9 @@ export function FreshSignInModal({
           >
             {error ?? <Trans>Nothing is signed until it is checked.</Trans>}
           </p>
-          <button type="button" className={linkButton} onClick={signInThroughOrganisation}>
+          <TextLink onClick={signInThroughOrganisation}>
             <Trans>Sign in with your organisation instead</Trans>
-          </button>
+          </TextLink>
         </form>
       </SmallModalZone>
     </SmallModal>

@@ -35,22 +35,4 @@ export function InfoLine({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function TextLink({
-  children,
-  onClick,
-}: {
-  children: React.ReactNode;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="cursor-pointer border-0 bg-transparent p-0 text-body-sm font-medium text-accent hover:underline"
-    >
-      {children}
-    </button>
-  );
-}
-
 export type Notify = (message: React.ReactNode, undo?: () => void) => void;

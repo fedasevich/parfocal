@@ -1,5 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Loader } from "@parfocal/ui/components/loader";
+import { TextLink } from "@parfocal/ui/components/text-link";
 
 const productName = "Parfocal";
 
@@ -19,9 +20,9 @@ export function SignInPrompt({ href }: { href: string }) {
       data-testid="sign-in-needed"
     >
       <span>{productName}</span>
-      <a href={href} className="text-body-sm text-accent underline">
+      <TextLink render={<a href={href} />}>
         <Trans>Sign in to go on</Trans>
-      </a>
+      </TextLink>
     </div>
   );
 }

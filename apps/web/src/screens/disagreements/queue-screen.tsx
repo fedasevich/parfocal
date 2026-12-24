@@ -37,6 +37,7 @@ import { Person } from "@parfocal/ui/components/person";
 import { SegmentedControl } from "@parfocal/ui/components/segmented-control";
 import { ObjectIdTag, StatusTag } from "@parfocal/ui/components/tag";
 import { NudgeModal } from "@parfocal/ui/components/team";
+import { TextLink, textLinkClass } from "@parfocal/ui/components/text-link";
 import { Textarea } from "@parfocal/ui/components/textarea";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
@@ -770,9 +771,6 @@ type DecidePanelProps = {
   onKeep: () => void;
 };
 
-const linkClass =
-  "inline-flex min-h-6 cursor-pointer items-center gap-2 border-0 bg-transparent p-0 text-body-sm text-accent hover:underline";
-
 function FittedObjectTag({ label }: { label: string }) {
   return (
     <ObjectIdTag title={label} className="min-w-0 shrink" data-phi="">
@@ -845,7 +843,7 @@ function DecidePanel({
         {adjudicateHref
           ? renderLink({
               href: adjudicateHref,
-              className: linkClass,
+              className: textLinkClass(),
               children: (
                 <>
                   <Icon name="check" />
@@ -1012,10 +1010,10 @@ function DecidePanel({
       ) : null}
       <div className="grid justify-items-start gap-2">
         {row.state === "decided" || row.state === "left-open" ? null : (
-          <button type="button" className={linkClass} onClick={onLeaveOpen}>
+          <TextLink onClick={onLeaveOpen}>
             <Icon name="clock" />
             <Trans>Leave open</Trans>
-          </button>
+          </TextLink>
         )}
       </div>
       <div className="grid gap-1.5">

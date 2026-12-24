@@ -4,6 +4,7 @@ import { ApiError, confirmFreshSignIn, useGetMe } from "@parfocal/api-client";
 import { InlineError } from "@parfocal/ui/components/banner";
 import { Input } from "@parfocal/ui/components/input";
 import { SmallModal, SmallModalZone } from "@parfocal/ui/components/small-modal";
+import { TextLink } from "@parfocal/ui/components/text-link";
 import { Textarea } from "@parfocal/ui/components/textarea";
 import { lazyText } from "@parfocal/ui/lib/lazy-text";
 import { useEffect, useRef, useState } from "react";
@@ -18,9 +19,6 @@ import { FieldNote } from "./new-task/parts.tsx";
 import { okData } from "./placeholder.tsx";
 
 export const fieldId = (field: string) => `report-field-${field.replace(/\./g, "-")}`;
-
-export const linkButton =
-  "cursor-pointer border-0 bg-transparent p-0 text-body-sm font-medium text-accent hover:underline focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-accent";
 
 export const closeOn = (onClose: () => void) => (open: boolean) => {
   if (!open) onClose();
@@ -145,9 +143,9 @@ export function useSignature({
           }
         />
         {stepUp ? (
-          <button type="button" className={linkButton} onClick={signWithOrganisation}>
+          <TextLink onClick={signWithOrganisation}>
             <Trans>Sign in with your organisation instead</Trans>
-          </button>
+          </TextLink>
         ) : null}
       </div>
     </SmallModalZone>
@@ -155,19 +153,17 @@ export function useSignature({
     <InlineError
       actions={
         <>
-          <button type="button" className={linkButton} onClick={run}>
+          <TextLink onClick={run}>
             <Trans>Try again</Trans>
-          </button>
-          <button
-            type="button"
-            className={linkButton}
+          </TextLink>
+          <TextLink
             onClick={() => {
               setState("idle");
               setPassword("");
             }}
           >
             <Trans>Use my password instead</Trans>
-          </button>
+          </TextLink>
         </>
       }
     >

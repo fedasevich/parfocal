@@ -5,6 +5,7 @@ import { Breadcrumbs } from "@parfocal/ui/components/flow-page";
 import { Icon } from "@parfocal/ui/components/icon";
 import { SkeletonLine } from "@parfocal/ui/components/skeleton";
 import { SkeletonZones } from "@parfocal/ui/components/skeleton-layouts";
+import { textLinkClass } from "@parfocal/ui/components/text-link";
 import { useState } from "react";
 import { destinations } from "../../shell/destinations.ts";
 import { useGoTo, useRouterLink } from "../../shell/router-link.tsx";
@@ -229,7 +230,7 @@ export function AdminRefusal({ access }: { access: Exclude<AdminAccess, "granted
       <div>
         {renderLink({
           href: destinations.home(),
-          className: "text-body-sm font-medium text-accent hover:underline",
+          className: textLinkClass(),
           children: t`Back to Parfocal`,
         })}
       </div>

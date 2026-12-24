@@ -1,5 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { ObjectIdTag } from "@parfocal/ui/components/tag";
+import { TextLink } from "@parfocal/ui/components/text-link";
 import { useMemo, useRef } from "react";
 import type { AnnotationDocument } from "../annotations/document.ts";
 import { useSavedCodes } from "../annotations/drawn-object-ids.ts";
@@ -129,14 +130,13 @@ export function MeasurementList({
                         {formatDrawnTime(row.drawnAt)}
                       </time>
                       {onRemove === undefined ? null : (
-                        <button
-                          type="button"
+                        <TextLink
+                          tone="quiet"
                           aria-label={t`Remove ${row.label}`}
-                          className="text-fg-dim hover:text-fg"
                           onClick={() => onRemove(row.shapeId)}
                         >
                           <Trans>Remove</Trans>
-                        </button>
+                        </TextLink>
                       )}
                     </li>
                   ))}

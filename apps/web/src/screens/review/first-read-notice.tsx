@@ -1,6 +1,7 @@
 import { Trans } from "@lingui/react/macro";
 import { useGetReviewTask } from "@parfocal/api-client";
 import { Icon } from "@parfocal/ui/components/icon";
+import { TextLink } from "@parfocal/ui/components/text-link";
 import { Link } from "@tanstack/react-router";
 import { okData } from "../placeholder.tsx";
 
@@ -29,15 +30,18 @@ export function FirstReadNotice({ taskId, slideId }: { taskId: string; slideId: 
           </Trans>
         )}
       </p>
-      <Link
-        to="/tasks/$taskId/guided"
-        params={{ taskId }}
-        search={{ slide: slideId }}
-        className="text-body-sm font-semibold text-accent underline"
-        data-testid="first-read-link"
+      <TextLink
+        render={
+          <Link
+            to="/tasks/$taskId/guided"
+            params={{ taskId }}
+            search={{ slide: slideId }}
+            data-testid="first-read-link"
+          />
+        }
       >
         <Trans>Record my first read</Trans>
-      </Link>
+      </TextLink>
     </div>
   );
 }

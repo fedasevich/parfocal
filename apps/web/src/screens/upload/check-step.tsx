@@ -14,6 +14,7 @@ import {
   SelectValue,
 } from "@parfocal/ui/components/select";
 import { StatusTag } from "@parfocal/ui/components/tag";
+import { TextLink } from "@parfocal/ui/components/text-link";
 import { Hint, Zone } from "@parfocal/ui/components/zone";
 import { lazyText } from "@parfocal/ui/lib/lazy-text";
 import { cn } from "@parfocal/ui/lib/utils";
@@ -402,9 +403,9 @@ export function CheckStep({
           inline
           actions={
             <>
-              <Link to="/admin" className="text-body-sm font-medium text-accent hover:underline">
+              <TextLink render={<Link to="/admin" />}>
                 <Trans>Storage and sources</Trans>
-              </Link>
+              </TextLink>
               <Button size="sm" onClick={() => set({ trimmed: true })}>
                 <Trans>Remove the 4 largest slides from this upload</Trans>
               </Button>

@@ -24,6 +24,7 @@ import { AvatarStack } from "@parfocal/ui/components/person";
 import { ProgressBar } from "@parfocal/ui/components/progress-meter";
 import { Skeleton, SkeletonLine } from "@parfocal/ui/components/skeleton";
 import { StatusTag } from "@parfocal/ui/components/tag";
+import { TextLink } from "@parfocal/ui/components/text-link";
 import { useQueryClient } from "@tanstack/react-query";
 import { Fragment, type ReactNode } from "react";
 import { now } from "../../clock.ts";
@@ -97,20 +98,16 @@ function ResumeHero({ resume }: { resume: ResumeTarget }) {
             {resume.slides_assigned}
           </Trans>
           {progress ? (
-            <>
-              <Trans>
-                <span className="text-fg-faint">·</span>
-                {progress.decided} of {progress.total} objects decided
-              </Trans>
-            </>
+            <Trans>
+              <span className="text-fg-faint">·</span>
+              {progress.decided} of {progress.total} objects decided
+            </Trans>
           ) : null}
           {resume.due_on ? (
-            <>
-              <Trans>
-                <span className="text-fg-faint">·</span>
-                due {formatDue(resume.due_on)}
-              </Trans>
-            </>
+            <Trans>
+              <span className="text-fg-faint">·</span>
+              due {formatDue(resume.due_on)}
+            </Trans>
           ) : null}
           {resume.blinded ? (
             <StatusTag tone="accent">
@@ -359,9 +356,9 @@ function ChecklistCard({
           </button>
         ),
       )}
-      <Button variant="link" className="justify-self-start" busy={hiding} onClick={onHide}>
+      <TextLink className="justify-self-start" busy={hiding} onClick={onHide}>
         <Trans>Hide the checklist</Trans>
-      </Button>
+      </TextLink>
     </section>
   );
 }
@@ -375,14 +372,13 @@ function ThisWeek({ week }: { week: Home["week"] }) {
       title={t`This week in your projects`}
       end={
         week.checked_task_id ? (
-          <Button
-            variant="link"
+          <TextLink
             onClick={() =>
               week.checked_task_id && void goTo(destinations.evaluation(week.checked_task_id))
             }
           >
             <Trans>Evaluation</Trans>
-          </Button>
+          </TextLink>
         ) : null
       }
     >
@@ -443,9 +439,9 @@ function ComingUp({ tasks, projects }: { tasks: MyTask[]; projects: HomeProject[
     <SideCard
       title={t`Coming up`}
       end={
-        <Button variant="link" onClick={() => void goTo(destinations.myWork())}>
+        <TextLink onClick={() => void goTo(destinations.myWork())}>
           <Trans>My work</Trans>
-        </Button>
+        </TextLink>
       }
     >
       {active.map((task) => {
@@ -715,9 +711,9 @@ export function HomeScreen() {
             <Trans>Projects</Trans>
           </Section>
           {canCreateProjects(me) ? (
-            <Button variant="link" onClick={() => void goTo(destinations.newProject())}>
+            <TextLink onClick={() => void goTo(destinations.newProject())}>
               <Trans>New project</Trans>
-            </Button>
+            </TextLink>
           ) : null}
         </div>
         <div className="grid grid-cols-2 gap-3">

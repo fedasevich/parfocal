@@ -8,6 +8,7 @@ import {
 } from "@parfocal/api-client";
 import { Icon } from "@parfocal/ui/components/icon";
 import { StatusTag } from "@parfocal/ui/components/tag";
+import { TextLink } from "@parfocal/ui/components/text-link";
 import { useState } from "react";
 import { useFinishedFold } from "../../devices/finished-fold.ts";
 import { destinations } from "../../shell/destinations.ts";
@@ -96,13 +97,9 @@ export function FinishedSection() {
             })}
           </ul>
           {hasMore ? (
-            <button
-              type="button"
-              onClick={() => setAll(true)}
-              className="mt-2 cursor-pointer border-0 bg-transparent p-0 font-[inherit] text-caption text-accent hover:underline focus-visible:outline-2 focus-visible:outline-accent"
-            >
+            <TextLink size="caption" className="mt-2" onClick={() => setAll(true)}>
               <Trans>Show all</Trans>
-            </button>
+            </TextLink>
           ) : null}
         </div>
       ) : null}

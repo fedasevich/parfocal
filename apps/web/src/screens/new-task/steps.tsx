@@ -13,9 +13,10 @@ import {
   SelectValue,
 } from "@parfocal/ui/components/select";
 import { StatusTag } from "@parfocal/ui/components/tag";
+import { TextLink } from "@parfocal/ui/components/text-link";
 import { Textarea } from "@parfocal/ui/components/textarea";
 import { Zone } from "@parfocal/ui/components/zone";
-import { type ReactNode, useState } from "react";
+import { useState } from "react";
 import { LazySavedTemplatePdf } from "../evaluation/pdf-overlay-lazy.tsx";
 import {
   annotateSlideLine,
@@ -59,18 +60,6 @@ export const setColours = { cam: "var(--c-tumor)", sam: "#a3e635", rev: "#38bdf8
 
 export const rsShort = (data: TaskData, id: string) =>
   data.resultSets.find((set) => set.id === id)?.short ?? t`this result set`;
-
-export function TextLink({ children, onClick }: { children: ReactNode; onClick?: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="cursor-pointer border-0 bg-transparent p-0 text-body-sm font-medium text-accent hover:underline focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-accent"
-    >
-      {children}
-    </button>
-  );
-}
 
 export function KindStep({ draft, update }: StepProps) {
   const { t } = useLingui();

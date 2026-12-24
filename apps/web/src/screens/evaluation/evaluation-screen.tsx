@@ -28,6 +28,7 @@ import {
   SelectValue,
 } from "@parfocal/ui/components/select";
 import { StatusTag } from "@parfocal/ui/components/tag";
+import { TextLink } from "@parfocal/ui/components/text-link";
 import { FoldingZone } from "@parfocal/ui/components/zone";
 import { useState } from "react";
 import { destinations } from "../../shell/destinations.ts";
@@ -493,9 +494,7 @@ function EvaluationBody({
                 <InlineError
                   actions={
                     <>
-                      <button
-                        type="button"
-                        className="cursor-pointer border-0 bg-transparent p-0 text-body-sm text-accent hover:underline"
+                      <TextLink
                         onClick={() => {
                           setFailed(false);
                           void saveExports(taskId, ["pdf"], toast.show).then((saved) => {
@@ -504,14 +503,10 @@ function EvaluationBody({
                         }}
                       >
                         <Trans>Try again</Trans>
-                      </button>
-                      <button
-                        type="button"
-                        className="cursor-pointer border-0 bg-transparent p-0 text-body-sm text-accent hover:underline"
-                        onClick={() => void downloadCsv()}
-                      >
+                      </TextLink>
+                      <TextLink onClick={() => void downloadCsv()}>
                         <Trans>Download CSV only</Trans>
-                      </button>
+                      </TextLink>
                     </>
                   }
                 >

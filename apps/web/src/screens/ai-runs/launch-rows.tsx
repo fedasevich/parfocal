@@ -10,6 +10,7 @@ import {
 } from "@parfocal/ui/components/dropdown-menu";
 import { Icon } from "@parfocal/ui/components/icon";
 import { TableCell, TableHead, TableRow } from "@parfocal/ui/components/table";
+import { TextLink } from "@parfocal/ui/components/text-link";
 import { cn } from "@parfocal/ui/lib/utils";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
@@ -34,15 +35,7 @@ import {
   startedText,
   titleOf,
 } from "./ai-runs-model.ts";
-import {
-  RunProgress,
-  RunStatus,
-  SlideLink,
-  SlideStatus,
-  TextButton,
-  Thumb,
-  UsedIn,
-} from "./run-parts.tsx";
+import { RunProgress, RunStatus, SlideLink, SlideStatus, Thumb, UsedIn } from "./run-parts.tsx";
 
 const SHOWN_SLIDES = 5;
 
@@ -185,13 +178,12 @@ function ResultsLink({ launch }: { launch: AiLaunch }) {
   const found = launchFound(launch);
   if (!hasResults(launch)) return found ? <span className="tabular-nums">{found}</span> : null;
   return (
-    <a
-      href={actions.viewerHref(launch)}
-      title={t`Open the results in the viewer`}
-      className="text-accent tabular-nums no-underline hover:underline"
+    <TextLink
+      className="tabular-nums"
+      render={<a href={actions.viewerHref(launch)} title={t`Open the results in the viewer`} />}
     >
       {found || t`Open results`}
-    </a>
+    </TextLink>
   );
 }
 
@@ -278,9 +270,9 @@ function SlideRows({ launch, columns }: { launch: AiLaunch; columns: RunColumns 
           <TableCell colSpan={columnCount(columns) - 1} className="pt-1 pb-3 whitespace-normal">
             <span className="flex flex-wrap items-center gap-x-5 gap-y-1 pl-13.5">
               {more > 0 ? (
-                <TextButton onClick={() => setShown(total)}>
+                <TextLink size="caption" onClick={() => setShown(total)}>
                   {more === 1 ? t`Show 1 more slide` : t`Show ${moreText} more slides`}
-                </TextButton>
+                </TextLink>
               ) : null}
               {launch.tasks.length > 0 ? <UsedIn launch={launch} /> : null}
             </span>
@@ -304,13 +296,14 @@ function RunCell({
   const about = aboutText(launch, columns.sourceAndGpu);
   return (
     <span className="grid gap-0.5">
-      <TextButton
+      <TextLink
+        size="caption"
         data-phi
         onClick={onDetails}
         className="text-left text-body-sm font-medium whitespace-normal text-fg wrap-anywhere"
       >
         {titleOf(launch)}
-      </TextButton>
+      </TextLink>
       <span className="text-caption text-fg-dim">
         {only ? (
           <SlideLink launch={launch} slide={only} className="underline underline-offset-2" />

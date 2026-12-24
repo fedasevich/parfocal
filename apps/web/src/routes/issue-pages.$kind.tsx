@@ -1,6 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Banner, InlineError } from "@parfocal/ui/components/banner";
 import { Button } from "@parfocal/ui/components/button";
+import { TextLink } from "@parfocal/ui/components/text-link";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useState } from "react";
 import {
@@ -70,9 +71,9 @@ function IssuePagePreview() {
         <InlineError
           id="due-error"
           actions={
-            <Button variant="link">
+            <TextLink>
               <Trans>Pick a later date</Trans>
-            </Button>
+            </TextLink>
           }
         >
           <Trans>The due date is in the past.</Trans>

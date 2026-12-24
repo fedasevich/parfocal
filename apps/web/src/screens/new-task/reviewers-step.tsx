@@ -4,6 +4,7 @@ import { Button } from "@parfocal/ui/components/button";
 import { Icon } from "@parfocal/ui/components/icon";
 import { Input } from "@parfocal/ui/components/input";
 import { Person } from "@parfocal/ui/components/person";
+import { TextLink } from "@parfocal/ui/components/text-link";
 import { TokenField, type TokenItem } from "@parfocal/ui/components/token-field";
 import { Zone } from "@parfocal/ui/components/zone";
 import { cn } from "@parfocal/ui/lib/utils";
@@ -22,7 +23,7 @@ import {
   whoReviews,
 } from "./model.ts";
 import { CheckRow, FieldNote, fieldId, RadioRows, RowText, Warn } from "./parts.tsx";
-import { type StepProps, TextLink } from "./steps.tsx";
+import type { StepProps } from "./steps.tsx";
 
 export function personItems(draft: Draft, data: TaskData): TokenItem[] {
   return [

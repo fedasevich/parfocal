@@ -71,6 +71,11 @@ const nameOf = (value: unknown) => {
   return typeof name === "string" ? name : "";
 };
 
+const plainProperty = (key: unknown) => {
+  const quoted = isTree(key) && typeof key["value"] === "string" ? key["value"] : nameOf(key);
+  return quoted === "defaultVariants" || quoted.startsWith("data-");
+};
+
 function literalsOf(source: string, path: string) {
   const found: { text: string; at: number; inClass: boolean }[] = [];
   const walk = (node: unknown, inClass: boolean) => {
@@ -89,7 +94,7 @@ function literalsOf(source: string, path: string) {
       found.push({ text: value.cooked ?? "", at, inClass });
       return;
     }
-    if (node.type === "Property" && nameOf(node["key"]) === "defaultVariants") return;
+    if (node.type === "Property" && plainProperty(node["key"])) return;
     if (node.type === "JSXAttribute" && plainAttribute.test(nameOf(node["name"]))) return;
     const own =
       (node.type === "JSXAttribute" && /class(Name)?$/i.test(nameOf(node["name"]))) ||

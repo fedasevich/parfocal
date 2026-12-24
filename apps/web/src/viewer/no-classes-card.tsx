@@ -1,4 +1,5 @@
 import { Trans } from "@lingui/react/macro";
+import { TextLink } from "@parfocal/ui/components/text-link";
 import { Link } from "@tanstack/react-router";
 import { DockCard, dockedCard } from "./inspector-slots.tsx";
 
@@ -21,15 +22,18 @@ export function NoClassesCard({
             Digits cannot set a type and cells read as no type until the project has classes.
           </Trans>
         </p>
-        <Link
-          to="/projects/$projectId"
-          params={{ projectId }}
-          search={{ tab: "settings", modal: "addcls" }}
-          data-testid="no-classes-link"
-          className="text-accent underline"
+        <TextLink
+          render={
+            <Link
+              to="/projects/$projectId"
+              params={{ projectId }}
+              search={{ tab: "settings", modal: "addcls" }}
+              data-testid="no-classes-link"
+            />
+          }
         >
           <Trans>Add classes in the project settings</Trans>
-        </Link>
+        </TextLink>
       </section>
     </DockCard>
   );
