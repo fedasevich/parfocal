@@ -16,6 +16,7 @@ import { destinations } from "../../shell/destinations.ts";
 import { useGoTo } from "../../shell/router-link.tsx";
 import { useWorklistLive } from "../../worklist-live/use-worklist-live.ts";
 import { formatLongDay, plural } from "../format.ts";
+import { failedToLoad, LoadFailed } from "../load-failed.tsx";
 import { okData } from "../placeholder.tsx";
 import { AllSlidesTab } from "./all-slides-tab.tsx";
 import { ignoresListKeys, listMove, onListRow, slideOpenPath } from "./list-keys.ts";
@@ -53,6 +54,8 @@ export function MyWorkScreen({
       ? tasksQuery.isPending || adjudicationsQuery.isPending
       : everySlideQuery.isPending;
   const active = activeTasks(tasks);
+  const needed = state.tab === "review" ? [tasksQuery, adjudicationsQuery] : [everySlideQuery];
+  const failed = !loading && needed.some(failedToLoad);
   const resume = okData(useGetMyHome().data)?.resume ?? null;
   const hero = state.tab === "review" ? heroPath(active, resume) : undefined;
   const toReview = active.length + adjudications.length;
@@ -152,7 +155,10 @@ export function MyWorkScreen({
             ) : null}
           </div>
         ) : null}
-        {loading ? null : state.tab === "review" ? (
+        {failed ? (
+          <LoadFailed title={<Trans>Your work could not load</Trans>} queries={needed} />
+        ) : null}
+        {loading || failed ? null : state.tab === "review" ? (
           <ToReviewTab
             tasks={tasks}
             adjudications={adjudications}
@@ -160,7 +166,7 @@ export function MyWorkScreen({
             onSelect={(sel) => change({ sel })}
           />
         ) : null}
-        {!loading && state.tab === "all" ? (
+        {!loading && !failed && state.tab === "all" ? (
           <AllSlidesTab
             rows={slides}
             everyRow={everySlide}

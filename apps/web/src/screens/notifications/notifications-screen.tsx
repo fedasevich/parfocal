@@ -8,6 +8,7 @@ import { useBusy } from "@parfocal/ui/hooks/use-busy";
 import { useState } from "react";
 import { toNotification, useInboxRefresh } from "../../shell/bell.tsx";
 import { useGoTo } from "../../shell/router-link.tsx";
+import { failedToLoad, LoadFailed } from "../load-failed.tsx";
 import { okData } from "../placeholder.tsx";
 
 export const defaultPageSize = 25;
@@ -26,6 +27,13 @@ function NotificationsPage({
   const [more, setMore] = useState(false);
   const query = useListNotifications({ limit: size, ...(cursor ? { cursor } : {}) });
   const page = okData(query.data);
+  if (failedToLoad(query)) {
+    return (
+      <li className="list-none">
+        <LoadFailed title={<Trans>Notifications could not load</Trans>} queries={[query]} />
+      </li>
+    );
+  }
   if (page === undefined) {
     return (
       <li role="status" aria-label={t`Loading notifications`} className="list-none">

@@ -4046,6 +4046,10 @@ msgstr "AI results on this slide. Switch one on to draw it."
 msgid "AI runs"
 msgstr "AI runs"
 
+#: src/screens/ai-runs/ai-runs-screen.tsx
+msgid "AI runs could not load"
+msgstr "AI runs could not load"
+
 #: src/screens/review/object-card.tsx
 #: src/screens/review/viewer-frame.tsx
 msgid "AI says"
@@ -12930,6 +12934,10 @@ msgstr "Nothing in progress. Start something"
 msgid "Nothing is fetched until you start the upload."
 msgstr "Nothing is fetched until you start the upload."
 
+#: src/screens/load-failed.tsx
+msgid "Nothing is lost. Try again, or come back in a moment."
+msgstr "Nothing is lost. Try again, or come back in a moment."
+
 #: src/screens/home/home-screen.tsx
 msgid "Nothing is lost. Try again, or open My work from the sidebar."
 msgstr "Nothing is lost. Try again, or open My work from the sidebar."
@@ -13085,6 +13093,10 @@ msgstr "Notifications"
 #: src/app-tour/tour-chapters.ts
 msgid "Notifications and comments"
 msgstr "Notifications and comments"
+
+#: src/screens/notifications/notifications-screen.tsx
+msgid "Notifications could not load"
+msgstr "Notifications could not load"
 
 #: ../../packages/ui/src/components/app-shell.tsx
 #: src/shell/bell.tsx
@@ -19162,6 +19174,10 @@ msgstr "Team"
 msgid "Team and settings"
 msgstr "Team and settings"
 
+#: src/screens/team/team-screen.tsx
+msgid "Team could not load"
+msgstr "Team could not load"
+
 #: src/app-tour/tour-chapters.ts
 msgid "Team lists each person with the open slides they hold across tasks. Open a person's tasks to nudge or reassign one."
 msgstr "Team lists each person with the open slides they hold across tasks. Open a person's tasks to nudge or reassign one."
@@ -19596,6 +19612,10 @@ msgstr "The due date is in the past."
 #: src/routes/prototype.tsx
 msgid "The eight chapters from upload to the signed evaluation report"
 msgstr "The eight chapters from upload to the signed evaluation report"
+
+#: src/screens/evaluation/evaluation-screen.tsx
+msgid "The evaluation could not load"
+msgstr "The evaluation could not load"
 
 #: src/screens/evaluation/evaluation-screen.tsx
 msgid "The evaluation report as one PDF file."
@@ -21251,6 +21271,7 @@ msgstr "True positives"
 #: src/screens/evaluation/evaluation-screen.tsx
 #: src/screens/home/announcements.tsx
 #: src/screens/home/home-screen.tsx
+#: src/screens/load-failed.tsx
 #: src/screens/review/guided-gate.tsx
 #: src/screens/review/review-order-state.tsx
 #: src/screens/small-modals.tsx
@@ -23152,6 +23173,10 @@ msgstr "Your text appears here."
 #: src/screens/viewer/ai-record-blocks.tsx
 msgid "Your track record"
 msgstr "Your track record"
+
+#: src/screens/my-work/my-work-screen.tsx
+msgid "Your work could not load"
+msgstr "Your work could not load"
 
 #: src/screens/onboarding/setup-screen.tsx
 msgid "Your workspace"

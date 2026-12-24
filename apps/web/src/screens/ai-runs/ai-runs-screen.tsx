@@ -17,13 +17,21 @@ import { Icon } from "@parfocal/ui/components/icon";
 import { PageHeader } from "@parfocal/ui/components/page-header";
 import { SearchField } from "@parfocal/ui/components/search-field";
 import { SkeletonTableRows } from "@parfocal/ui/components/skeleton-layouts";
-import { Table, TableBody, TableEmpty, TableHeader } from "@parfocal/ui/components/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableEmpty,
+  TableHeader,
+  TableRow,
+} from "@parfocal/ui/components/table";
 import { TableCard } from "@parfocal/ui/components/table-card";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@parfocal/ui/components/tooltip";
 import { keepPreviousData } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { saveResponse } from "../../annotations/slide-export.ts";
 import { now } from "../../clock.ts";
+import { failedToLoad, LoadFailed } from "../load-failed.tsx";
 import { okData } from "../placeholder.tsx";
 import { AiRunDrawer } from "./ai-run-drawer.tsx";
 import {
@@ -361,6 +369,13 @@ export function AiRunsScreen({
             })}
             {loading ? (
               <SkeletonTableRows label={t`Loading AI runs`} rows={5} columns={span} />
+            ) : null}
+            {failedToLoad(runs) ? (
+              <TableRow>
+                <TableCell colSpan={span}>
+                  <LoadFailed title={<Trans>AI runs could not load</Trans>} queries={[runs]} />
+                </TableCell>
+              </TableRow>
             ) : null}
             {page && launches.length === 0 && filtered ? (
               <TableEmpty

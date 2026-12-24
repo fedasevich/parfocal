@@ -36,6 +36,7 @@ import { destinations } from "../../shell/destinations.ts";
 import { useRouterLink } from "../../shell/router-link.tsx";
 import { SidebarToggle } from "../../shell/sidebar-toggle.tsx";
 import { AdjudicationRows, useTaskAdjudications } from "../disagreements/adjudication-rows.tsx";
+import { failedToLoad, LoadFailed } from "../load-failed.tsx";
 import { usePeople } from "../people.ts";
 import { okData } from "../placeholder.tsx";
 import { useScreenToast } from "../project/screen-toast.tsx";
@@ -74,8 +75,20 @@ export function EvaluationScreen({
   previewing?: boolean;
   onPreview?: (open: boolean) => void;
 }) {
-  const report = okData(useGetEvaluationReport(taskId).data);
-  const layout = okData(useGetTaskReportLayout(taskId).data);
+  const reportQuery = useGetEvaluationReport(taskId);
+  const layoutQuery = useGetTaskReportLayout(taskId);
+  const report = okData(reportQuery.data);
+  const layout = okData(layoutQuery.data);
+  if (failedToLoad(reportQuery) || failedToLoad(layoutQuery)) {
+    return (
+      <main className="p-8">
+        <LoadFailed
+          title={<Trans>The evaluation could not load</Trans>}
+          queries={[reportQuery, layoutQuery]}
+        />
+      </main>
+    );
+  }
   if (!report || !layout) return null;
   return (
     <EvaluationBody
