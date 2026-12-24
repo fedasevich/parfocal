@@ -816,7 +816,11 @@ export function LayersTree({
     const groupKeys = keyText("⌘G");
     return (
       <p className="m-0 text-body-sm text-fg-dim">
-        <Trans>Nothing drawn yet. Select shapes and press {groupKeys} to group them.</Trans>
+        {readOnly ? (
+          <Trans>Nothing drawn yet.</Trans>
+        ) : (
+          <Trans>Nothing drawn yet. Select shapes and press {groupKeys} to group them.</Trans>
+        )}
       </p>
     );
   }

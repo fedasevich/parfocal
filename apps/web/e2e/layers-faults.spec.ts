@@ -128,6 +128,7 @@ test("someone who may only look gets no layer controls that do nothing", async (
   await expect(panel.getByTestId("layers-overlays")).toHaveCount(0);
   await expect(panel.getByRole("group", { name: "Group by" })).toHaveCount(0);
   await expect(panel.getByTestId("layers-target")).toHaveCount(0);
+  await expect(panel.getByText("Nothing drawn yet.", { exact: true })).toBeVisible();
 });
 
 test("the menu of a selected shape stays on the slide and Escape closes only it", async ({

@@ -12891,6 +12891,10 @@ msgid "Nothing connected"
 msgstr ""
 
 #: src/annotations/layers-tree.tsx
+msgid "Nothing drawn yet."
+msgstr ""
+
+#: src/annotations/layers-tree.tsx
 msgid "Nothing drawn yet. Select shapes and press {groupKeys} to group them."
 msgstr ""
 
