@@ -1,6 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@parfocal/ui/components/button";
 import { Kbd } from "@parfocal/ui/components/kbd";
+import { Loader } from "@parfocal/ui/components/loader";
 import { SegmentedControl } from "@parfocal/ui/components/segmented-control";
 import { Switch } from "@parfocal/ui/components/switch";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -399,15 +400,21 @@ export function ReplayPanel(props: {
                   )}
                 </p>
               ) : null}
-              {pictures === "shown" || pointerOnly || player === null ? null : (
+              {pictures === "loading" && !pointerOnly && player !== null ? (
+                <div
+                  className="absolute top-3 left-1/2 -translate-x-1/2 rounded-ctl bg-surf-panel p-2 shadow-pop"
+                  data-testid="replay-pictures"
+                >
+                  <Loader label={t`Loading the slide picture`} size="block" />
+                </div>
+              ) : null}
+              {(pictures === "missing" || pictures === "stopped") && !pointerOnly ? (
                 <p
                   className="absolute top-3 left-1/2 -translate-x-1/2 rounded-ctl bg-surf-panel px-3 py-1.5 text-body-sm text-fg shadow-pop"
                   role="status"
                   data-testid="replay-pictures"
                 >
-                  {pictures === "loading" ? (
-                    <Trans>Loading the slide picture</Trans>
-                  ) : pictures === "missing" ? (
+                  {pictures === "missing" ? (
                     <Trans>This slide picture did not load</Trans>
                   ) : (
                     <Trans>
@@ -416,7 +423,7 @@ export function ReplayPanel(props: {
                     </Trans>
                   )}
                 </p>
-              )}
+              ) : null}
               {pointerOnly ? (
                 <div
                   className="absolute inset-0 grid content-start gap-1 p-3"
