@@ -79,4 +79,19 @@ describe("the per-slide type learner", () => {
     if (last !== undefined) learner.teach(last.key, last.feature, last.label);
     assert.equal(learner.train(), 25);
   });
+
+  it("stops answering from corrections that were taken back", () => {
+    const learner = createTypeLearner(2, 2);
+    for (let i = 0; i < 10; i++) learner.teach(`${i}`, Float32Array.of(i % 2, 1), i % 2);
+    learner.train();
+    const before = learner.predict(Float32Array.of(1, 1));
+    assert.ok(before !== null);
+    for (let i = 0; i < 10; i++) learner.forget(`${i}`);
+    learner.train();
+    assert.equal(learner.trained, false);
+    assert.equal(learner.predict(Float32Array.of(1, 1)), null);
+    for (let i = 0; i < 10; i++) learner.teach(`${i}`, Float32Array.of(i % 2, 1), i % 2);
+    learner.train();
+    assert.deepEqual(learner.predict(Float32Array.of(1, 1)), before);
+  });
 });

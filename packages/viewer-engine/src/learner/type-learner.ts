@@ -131,8 +131,17 @@ export function createTypeLearner(
     }
   }
 
+  function reset() {
+    for (const state of [weights, bias, moment, velocity, biasMoment, biasVelocity]) state.fill(0);
+    steps = 0;
+    trainedOn = 0;
+  }
+
   function train(iterations?: number): number {
-    if (!isReady()) return 0;
+    if (!isReady()) {
+      reset();
+      return 0;
+    }
     const rows = [...examples.values()];
     const n = rows.length;
     const fresh = trainedOn === 0;
