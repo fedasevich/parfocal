@@ -5579,6 +5579,13 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Show the owner Storybook pictures of the first two ideas at 100, 98, 61 and 30%, in words and in both themes, before building the chosen one.
   Done when the owner has picked a design from those pictures, a browser spec shows that 98 and 100% are told apart from hidden certainty and that a blind task shows none of it, contrast passes in both themes, and the three places use the same component.
   Depends on nothing. Size: M.
+- [ ] PILOT-117 · Shortcuts are written with the keys of the person's own system
+  Owner 2026-12-24, with a screenshot of ⌘K in the top bar: on Windows I see Mac key bindings, this is bizarre and must be fixed.
+  Ctrl already works in place of ⌘ (`apps/web/src/screens/settings/shortcuts.ts`), so only the written keys are wrong. Nothing in the app asks which system it runs on. The symbols are written in `Keycap`, `useKeyLabel`, `account-menu.tsx`, `keymap.ts` and the texts of the Shortcuts settings.
+  Keep one stored form of each key and turn it into text in one place in `packages/ui`: ⌘K, ⇧⌘G, ⌥1 and ⌫ on a Mac, and Ctrl+K, Ctrl+Shift+G, Alt+1 and Backspace on Windows and Linux. Use it for keycaps, tooltips, the command palette, the shortcut sheet, help, the tour, the key editor and its messages.
+  Check the shortcuts that Windows or its browsers keep for themselves. Locking the screen is Ctrl and ⌘ and Q, which becomes Ctrl+Windows+Q there and belongs to Windows, so it needs another key. Alt with an arrow is back and forward in the browser.
+  Done when a browser spec opens the app as Windows, Linux and Mac and finds no Mac symbol on the first two in the top bar, account menu, command palette, viewer tools and Shortcuts settings, each shown shortcut works there as written, and longer names fit their keycaps.
+  Depends on nothing. Size: M.
 - [ ] PILOT-032 · The owner goes over the deployed app as each role
   Owner 2026-12-08: a task for the owner to go over app.parfocal.eu from the different roles: researcher, reviewer, adjudicator, annotator, viewer, workspace admin and study participant. Use the role accounts of TEST-059 (every role has a seeded sign-in test account) and the numbered walkthrough of PILOT-011 (a walkthrough page of the whole deployed app, per role) as the route. Collect findings first and fix later, each finding becoming its own PILOT task as the owner asked on 2026-12-07.
   Done when the owner has walked every role and each finding is written down as a task.
