@@ -4,6 +4,9 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-24
 
+- EXP-022 (study recordings backed up to R2): the owner ran the prepared command and all 35 old study sessions (582 objects) left parfocal-prod under study/. A second listing on 2026-12-24 shows 0 objects. Production touch, about ten short Modal runs, cost TODO.
+- PILOT-105 (one kit instead of one-off UI), first parts merged: resume cards, preview panel, set cards, drawer parts and refusals, then in the viewer round decision dots and badges and square class marks from marks.tsx. Buttons, inputs and the dark controls over the slide are still being built.
+- PILOT-104 (name and rename an AI run): optional name at the start, rename from the menu and drawer, search, CSV and audit. Migration 0184 adds ai_run_names and result_sets.original_name, so an import's run keeps its link when its result set is renamed. Every row shows the model version first on its second line. A run with no result shows a dash. Limits: one start with several runs gives all the same name, and an import or automatic run whose slides move to another project loses its name.
 - Production touch: release v0.132.2 with the trackpad scroll fix of VIEW-021 (wheel, trackpad and pinch handling) deployed by run 51619425502, cost 0.
 - PILOT-010 (the owner's changes to the study after going over it): the owner went over the study again on app.parfocal.eu and wrote 'study ok' on 2026-12-24, with no new changes. Ticked.
 - Owner 2026-12-24: delete the old study sessions, they are the owner's useless tests. The live app has none of them after the reset. The backup in parfocal-prod under study/ holds 35 sessions in 582 objects (9.1 MB) from 2026-11-24 to 2026-12-23, listed read-only, all tests by the owner or agents and none named in the thesis. The guard against destructive agent actions covers that bucket, so the owner runs the prepared command. Two short Modal runs, cost TODO.
