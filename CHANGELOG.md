@@ -2,6 +2,12 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.133.2 (2026-12-24)
+
+### Fixes
+
+- VIEW-021: Pan a Windows touchpad scroll from its first event
+
 ## v0.133.1 (2026-12-24)
 
 ### Fixes
