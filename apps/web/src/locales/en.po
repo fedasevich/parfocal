@@ -3809,6 +3809,14 @@ msgid "adjudicator"
 msgstr "adjudicator"
 
 #: src/screens/disagreements/outline-settle.tsx
+msgid "Adjust the AI's outline if it is wrong."
+msgstr "Adjust the AI's outline if it is wrong."
+
+#: src/screens/disagreements/outline-settle.tsx
+msgid "Adjust the drawn outline if it is wrong."
+msgstr "Adjust the drawn outline if it is wrong."
+
+#: src/screens/disagreements/outline-settle.tsx
 msgid "Adjust the outline"
 msgstr "Adjust the outline"
 
@@ -7506,12 +7514,12 @@ msgid "DRAFT watermark until signed off"
 msgstr "DRAFT watermark until signed off"
 
 #: src/viewer/stage-shape-edit.tsx
-msgid "Drag a point or the outline of {object}. Drag the dot on an edge to add a point, Alt+click a point or select it and press Backspace to remove it. Done saves the outline once, Esc discards it."
-msgstr "Drag a point or the outline of {object}. Drag the dot on an edge to add a point, Alt+click a point or select it and press Backspace to remove it. Done saves the outline once, Esc discards it."
+msgid "Drag a point or the outline of {object}. Drag a small dot between two points to add one. To remove a point, select it and use Remove point or Backspace. Done saves the outline."
+msgstr "Drag a point or the outline of {object}. Drag a small dot between two points to add one. To remove a point, select it and use Remove point or Backspace. Done saves the outline."
 
 #: src/screens/disagreements/outline-settle.tsx
-msgid "Drag a point, or the dot on an edge to add one. Select a point and press Backspace to remove it. Done settles the outline, and decision keys wait until then."
-msgstr "Drag a point, or the dot on an edge to add one. Select a point and press Backspace to remove it. Done settles the outline, and decision keys wait until then."
+msgid "Drag a point, or a small dot between two points to add one. To remove a point, select it and use Remove point or Backspace. Done settles the outline, and decision keys wait until then."
+msgstr "Drag a point, or a small dot between two points to add one. To remove a point, select it and use Remove point or Backspace. Done settles the outline, and decision keys wait until then."
 
 #: ../../packages/ui/src/components/report-editor.tsx
 msgid "Drag one onto the page, or click it to add it after the selected block."
@@ -7560,14 +7568,6 @@ msgstr "Draw a line across {splitting} to split it into parts."
 #: src/screens/disagreements/outline-settle.tsx
 msgid "Draw a new outline"
 msgstr "Draw a new outline"
-
-#: src/screens/disagreements/outline-settle.tsx
-msgid "Draw a new outline if the AI's is wrong."
-msgstr "Draw a new outline if the AI's is wrong."
-
-#: src/screens/disagreements/outline-settle.tsx
-msgid "Draw a new outline if the drawn one is wrong."
-msgstr "Draw a new outline if the drawn one is wrong."
 
 #: src/app-tour/tour-chapters.ts
 msgid "Draw an outline or place a cell on the slide, pick its class, and edit any imported or AI object. Every change saves at once."
@@ -14518,6 +14518,10 @@ msgstr "Pick it from the presets menu."
 msgid "Pick one outline or draw a new one."
 msgstr "Pick one outline or draw a new one."
 
+#: src/screens/disagreements/outline-settle.tsx
+msgid "Pick one outline, or adjust it yourself."
+msgstr "Pick one outline, or adjust it yourself."
+
 #: src/screens/new-task/reviewers-step.tsx
 msgid "Pick someone else"
 msgstr "Pick someone else"
@@ -15247,11 +15251,6 @@ msgstr "Rectangle"
 msgid "Redo"
 msgstr "Redo"
 
-#. placeholder {0}: row.object
-#: src/screens/disagreements/queue-screen.tsx
-msgid "Redraw {0} myself"
-msgstr "Redraw {0} myself"
-
 #: src/screens/review/object-card.tsx
 #: src/viewer/stage-guided-card.tsx
 msgid "Redraw the outline"
@@ -15416,6 +15415,10 @@ msgstr "Remove on"
 #: src/screens/admin/people-menu.tsx
 msgid "Remove on, optional"
 msgstr "Remove on, optional"
+
+#: src/viewer/stage-outline-tools.tsx
+msgid "Remove point"
+msgstr "Remove point"
 
 #: src/screens/upload/check-step.tsx
 msgid "Remove the 4 largest slides from this upload"

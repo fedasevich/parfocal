@@ -302,6 +302,36 @@ test("a long outline opens thinned, and the thinning alone is not a change", asy
   expect(await storedRing(page, object)).toHaveLength(60);
 });
 
+test.describe("with a finger", () => {
+  test.use({ hasTouch: true, viewport: { width: 1024, height: 768 } });
+
+  test("a tapped point is removed with a button, down to the last three", async ({ page }) => {
+    const panel = await openGuided(page);
+    await boundaryIsOff(page, panel);
+    await expect(editor(page)).toHaveAttribute("data-points", "4");
+    const remove = button(page, "Remove point");
+    await expect(remove).toBeDisabled();
+    const first = at(await handles(page), 0);
+    await page.touchscreen.tap(first.x - 12, first.y - 12);
+    await expect(page.getByTestId("outline-point").first()).toHaveAttribute(
+      "data-selected",
+      "true",
+    );
+    await remove.tap();
+    await expect(editor(page)).toHaveAttribute("data-points", "3");
+    await expect(remove).toBeDisabled();
+    const left = at(await handles(page), 0);
+    await page.touchscreen.tap(left.x, left.y);
+    await expect(page.getByTestId("outline-point").first()).toHaveAttribute(
+      "data-selected",
+      "true",
+    );
+    await expect(remove).toBeDisabled();
+    await button(page, "Undo").tap();
+    await expect(editor(page)).toHaveAttribute("data-points", "4");
+  });
+});
+
 const settling = [
   { who: "the owner in the queue", path: "disagreements?stage=open", route: "disagreement-queue" },
   { who: "the adjudicator", path: "adjudicate?stage=sent", route: "adjudication" },
@@ -402,7 +432,11 @@ for (const { who, path, route } of settling) {
 
     await button(page, "Draw from scratch").click();
     const layer = page.getByTestId("redraw-layer");
-    for (const spot of spots.slice(0, 3)) await page.mouse.click(spot.x, spot.y);
+    await stage.scrollIntoViewIfNeeded();
+    for (const [x, y] of ring.slice(0, 3)) {
+      const spot = await slidePoint(page, { x, y });
+      await page.mouse.click(spot.x, spot.y);
+    }
     await expect(layer).toHaveAttribute("data-points", "3");
     await button(page, "Undo").click();
     await expect(layer).toHaveAttribute("data-points", "2");

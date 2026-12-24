@@ -4,6 +4,7 @@ import { Icon } from "@parfocal/ui/components/icon";
 import { closeDraft, minimumVertices } from "../annotations/polygon-draft.ts";
 import {
   canRedoOutline,
+  canRemoveOutlinePoint,
   canUndoOutline,
   type OutlineDraft,
   outlineIsOriginal,
@@ -12,9 +13,11 @@ import {
   pushSketch,
   redoOutline,
   redoSketch,
+  removeOutlinePoint,
   resetOutline,
   ringOfPoints,
   type Sketch,
+  selectOutlinePoint,
   sketchPoints,
   startSketch,
   undoOutline,
@@ -78,6 +81,9 @@ export function StageOutlineTools({
       object={outline.object}
       ring={outlineRing(outline)}
       original={outline.original}
+      selected={outline.selected}
+      onSelect={(index) => changeTo(selectOutlinePoint(outline, index))}
+      onRemove={(index) => changeTo(removeOutlinePoint(outline, index))}
       onChange={(ring) => changeTo(pushOutline(outline, ring))}
       onUndo={() => changeTo(undoOutline(outline))}
       onRedo={() => changeTo(redoOutline(outline))}
@@ -170,6 +176,14 @@ export function OutlineToolButtons({
         change(undoOutline),
         change(redoOutline),
       )}
+      <Button
+        size={size}
+        variant="ghost"
+        disabled={outline === null || !canRemoveOutlinePoint(outline)}
+        onClick={change((draft) => removeOutlinePoint(draft))}
+      >
+        <Trans>Remove point</Trans>
+      </Button>
       {outline !== null && outline.original.length < minimumVertices ? null : (
         <Button
           size={size}

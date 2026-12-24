@@ -232,7 +232,7 @@ export function StageShapeEditBar({
   const { t } = useLingui();
   const drawing = tool === "handles" && work?.sketch != null;
   const hints: Record<ShapeTool, string> = {
-    handles: t`Drag a point or the outline of ${object}. Drag a small dot between two points to add one. Alt+click a point, or select it and press Backspace, to remove it. Done saves the outline.`,
+    handles: t`Drag a point or the outline of ${object}. Drag a small dot between two points to add one. To remove a point, select it and use Remove point or Backspace. Done saves the outline.`,
     brush: t`Paint to add to ${object}, hold Shift to erase. The [ and ] keys change the size.`,
     cut: t`Draw a line across ${object} to split it into parts.`,
     merge: t`Click the regions to merge with ${object}, then press Merge.`,
