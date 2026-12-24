@@ -102,13 +102,16 @@ export function adoptTheirs(doc: AnnotationDocument, id: ShapeId | null, theirs:
           text: theirs.text ?? null,
         });
   if (saved !== null) {
-    if (!present) {
-      const added = addShape(doc, saved);
+    if (!present || doc.shapes.get(id)?.kind !== saved.kind) {
+      const added = addShape(present ? removeShape(doc, id) : doc, saved);
       return { document: added.document, shapeId: added.shape.id };
     }
     const changed = updateShape(doc, id, {
-      geometry: singleRing(saved.points),
-      ...(saved.kind === "point" ? { classKey: saved.classKey ?? null } : {}),
+      geometry: {
+        points: saved.points,
+        ringStarts: saved.ringStarts ?? singleRing(saved.points).ringStarts,
+      },
+      ...(saved.classKey === undefined ? {} : { classKey: saved.classKey }),
       ...(saved.kind === "text" ? { text: saved.text ?? null } : {}),
     });
     return { document: changed.document, shapeId: id };
