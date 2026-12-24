@@ -28,7 +28,7 @@ function WorkspaceLogo({ workspace }: { workspace: WorkspaceBrand }) {
     <span
       aria-hidden="true"
       className="grid size-6.5 shrink-0 place-items-center rounded-md text-caption font-bold"
-      style={{ background: workspace.color, color: readableOn(workspace.color) }}
+      style={{ background: workspace.color, color: readableOn(workspace.color ?? "#000000") }}
     >
       {workspace.logo}
     </span>

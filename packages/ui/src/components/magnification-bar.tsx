@@ -189,7 +189,7 @@ function MagnificationBar({
           inert={!shown}
           className={cn(
             slide,
-            "@max-[200px]:hidden",
+            brightnessChanged ? "@max-[300px]:hidden" : "@max-[200px]:hidden",
             shown ? "max-w-[340px] opacity-100" : "max-w-0 opacity-0",
           )}
         >
