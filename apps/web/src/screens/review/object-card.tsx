@@ -20,6 +20,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { CardLine } from "./ai-claim.tsx";
 import { ConfidenceByColour } from "./confidence-chip.tsx";
 import {
   type CardText,
@@ -435,15 +436,17 @@ export function ObjectCard({
       {dots}
     </CardPart>
   );
-  const claim = text.above ?? (style.kind === "agree" ? text.question : null);
+  const claimLine = text.above !== null ? "above" : style.kind === "agree" ? "question" : null;
   if (disagreeOpen) {
     return (
       <div className="grid gap-4">
         {where}
         <CardPart part="decision" label={t`Your decision`}>
-          {claim ? (
+          {claimLine ? (
             <div className="grid gap-1.5" data-testid="disagree-claim">
-              <p className="m-0 text-lead text-fg">{claim}</p>
+              <p className="m-0 text-lead text-fg">
+                <CardLine text={text} line={claimLine} classes={classes} />
+              </p>
               <ConfidenceByColour chip={text.chip} />
             </div>
           ) : null}
@@ -535,11 +538,15 @@ export function ObjectCard({
               <small className="text-body-sm font-semibold text-fg-dim">
                 {object.drawn ? <Trans>Drawn outline</Trans> : <Trans>AI says</Trans>}
               </small>
-              <p className="m-0 text-lead text-fg">{text.above}</p>
+              <p className="m-0 text-lead text-fg">
+                <CardLine text={text} line="above" classes={classes} />
+              </p>
             </>
           ) : null}
           <ConfidenceByColour chip={text.chip} />
-          <h2 className="m-0 text-title font-semibold leading-snug text-fg">{text.question}</h2>
+          <h2 className="m-0 text-title font-semibold leading-snug text-fg">
+            <CardLine text={text} line="question" classes={classes} />
+          </h2>
           {text.context ? <p className="m-0 text-body text-fg-dim">{text.context}</p> : null}
         </div>
         {areaCall ? (

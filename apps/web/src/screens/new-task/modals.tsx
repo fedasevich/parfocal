@@ -1,10 +1,12 @@
 import { t } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
+import { AiCall } from "@parfocal/ui/components/ai-call";
 import { DecisionButtons } from "@parfocal/ui/components/decision-buttons";
 import { Icon } from "@parfocal/ui/components/icon";
 import { Input } from "@parfocal/ui/components/input";
 import { SmallModal, SmallModalZone } from "@parfocal/ui/components/small-modal";
 import { FilterChip, ObjectIdTag } from "@parfocal/ui/components/tag";
+import { aiCallText } from "@parfocal/ui/lib/ai-call";
 import { lazyText } from "@parfocal/ui/lib/lazy-text";
 import { useState } from "react";
 import { type Draft, decisionKindsFor, isAnnotate, mapping, type TaskData } from "./model.ts";
@@ -149,6 +151,14 @@ const projectClasses = [
   { name: "Other", color: "var(--c-other)" },
 ];
 
+const previewClaim = {
+  before: "The AI says T2 is ",
+  type: "tumor",
+  after: "",
+  sure: "91% sure",
+  end: ".",
+};
+
 export function PreviewQuestionModal({ draft, onClose }: ModalProps) {
   const { t } = useLingui();
 
@@ -168,7 +178,7 @@ export function PreviewQuestionModal({ draft, onClose }: ModalProps) {
       : kind === "agree" && drawn
         ? t`A person drew ${code} as tumor.`
         : kind === "agree"
-          ? t`The AI says T2 is tumor, 91% sure.`
+          ? aiCallText(previewClaim)
           : kind === "yesno"
             ? t`Is this tumor?`
             : t`What is ${code}?`;
@@ -212,7 +222,13 @@ export function PreviewQuestionModal({ draft, onClose }: ModalProps) {
               </span>
             )}
           </div>
-          <p className="m-0 text-lead leading-[1.35] font-semibold text-fg">{question}</p>
+          <p className="m-0 text-lead leading-[1.35] font-semibold text-fg">
+            {kind === "agree" && !drawn ? (
+              <AiCall parts={previewClaim} colour="var(--c-tumor)" band="confident" share={0.91} />
+            ) : (
+              question
+            )}
+          </p>
           <DecisionButtons
             label={t`Answer in the preview`}
             decisionStyle={styleOf[kind]}

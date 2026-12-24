@@ -8,6 +8,7 @@
     "./tokens.css": "./src/tokens.css",
     "./theme.css": "./src/theme.css",
     "./fonts.css": "./src/fonts.css",
+    "./colour-check": "./src/colour-check.ts",
     "./type-scale-lint": "./src/type-scale-lint.ts"
   },
   "scripts": {

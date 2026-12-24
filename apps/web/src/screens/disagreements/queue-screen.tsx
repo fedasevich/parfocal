@@ -46,6 +46,7 @@ import { useRouterLink } from "../../shell/router-link.tsx";
 import { personProp, usePeople } from "../people.ts";
 import { okData } from "../placeholder.tsx";
 import { useScreenToast } from "../project/screen-toast.tsx";
+import { AiClaimText } from "../review/ai-claim.tsx";
 import { type ReviewStyle, toReviewStyle } from "../review/decision-mapping.ts";
 import { answersOf } from "../review/decision-style.ts";
 import { fromMentionTokens } from "../review/mention-picking.ts";
@@ -61,7 +62,7 @@ import {
   allClosed,
   answerTone,
   canSend,
-  claimText,
+  claimOf,
   countOf,
   drawerOf,
   drawnText,
@@ -534,14 +535,17 @@ export function QueueScreen({ taskId }: { taskId: string }) {
               <EvidenceList>
                 {row.drawn ? (
                   <EvidenceRow icon="pen" title={drawnText(row, nameOf)}>
-                    {row.ai.class_name}
+                    <AiClaimText
+                      claim={claimOf({ class_name: row.ai.class_name })}
+                      classes={classes}
+                    />
                   </EvidenceRow>
                 ) : (
                   <EvidenceRow
                     icon="smart"
                     title={summary?.result_set.name ? t`AI · ${summary.result_set.name}` : t`AI`}
                   >
-                    {claimText(row.ai)}
+                    <AiClaimText claim={claimOf(row.ai)} classes={classes} />
                   </EvidenceRow>
                 )}
                 {row.answers.map((answer) => (
