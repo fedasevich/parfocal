@@ -127,7 +127,10 @@ test("a reviewer changes the type of a cell from the live card and keeps its out
   await zoomOntoCells(page);
   await expect(page.getByTestId("review-object-outlines")).toHaveAttribute("data-reviewed", object);
 
+  const cells = page.getByTestId("stage-cells-grid");
+  await expect(cells).toBeVisible();
   await panel.getByRole("button", { name: "Edit shape" }).click();
+  await expect(cells).toHaveCount(0);
   await panel.getByRole("button", { name: "Draw from scratch" }).click();
   await expect(panel.getByTestId("shape-edit-bar")).toContainText(`Click around ${object}`);
   const again = editRequest(page, "PUT", object);
@@ -139,6 +142,7 @@ test("a reviewer changes the type of a cell from the live card and keeps its out
   const merged = (await again).postDataJSON() as { class_id: string | null; geometry: unknown };
   expect(merged.class_id).toBe(body.class_id);
   expect(merged.geometry).not.toBeNull();
+  await expect(cells).toBeVisible();
 
   const restored = editRequest(page, "PUT", object);
   await page.getByRole("button", { name: "Undo" }).last().click();

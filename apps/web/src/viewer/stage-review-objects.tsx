@@ -903,7 +903,7 @@ export function StageReviewObjects({
           readOnly={readOnly}
         />
       )}
-      {gridOpen && hasCells && ready && focus === null ? (
+      {gridOpen && hasCells && ready && focus === null && shapeTool === null ? (
         <StageCellsGrid
           engine={engine}
           session={session}
