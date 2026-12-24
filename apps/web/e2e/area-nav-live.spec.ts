@@ -13,6 +13,27 @@ async function openSlide(page: Page, size = { width: 480, height: 640 }) {
   return page.getByTestId("area-nav");
 }
 
+type HeldFrames = { holdFrames?: (hold: boolean) => void };
+
+const frameSwitch = (page: Page) =>
+  page.addInitScript(() => {
+    const real = window.requestAnimationFrame.bind(window);
+    const waiting: FrameRequestCallback[] = [];
+    let held = false;
+    window.requestAnimationFrame = (callback) => {
+      if (!held) return real(callback);
+      waiting.push(callback);
+      return 0;
+    };
+    (window as unknown as HeldFrames).holdFrames = (hold) => {
+      held = hold;
+      if (!hold) for (const callback of waiting.splice(0)) real(callback);
+    };
+  });
+
+const holdFrames = (page: Page, hold: boolean) =>
+  page.evaluate((on) => (window as unknown as HeldFrames).holdFrames?.(on), hold);
+
 const magnification = async (page: Page) => {
   const label = (await page.getByTestId("magnification-bar").getAttribute("aria-label")) ?? "";
   return Number(/(\d+(?:\.\d+)?)/.exec(label)?.[1] ?? Number.NaN);
@@ -76,24 +97,30 @@ test("the area list picks an area, ] steps on from it and the rows mark visits",
 test("] starts a flight with a route line, a key press cancels it where it is and a second ] skips to the area", async ({
   page,
 }) => {
+  await frameSwitch(page);
   const nav = await openSlide(page, { width: 1280, height: 800 });
   const travel = page.locator(`[data-testid="stage-minimap"][data-target]`);
   await page.keyboard.press("]");
   await expect(nav).toHaveAttribute("data-current", "T1");
+  await expect(travel).toHaveCount(0);
+  await holdFrames(page, true);
   await page.keyboard.press("]");
   await expect(travel).toBeVisible();
   await expect(travel).toHaveAttribute("data-target", "T2");
   await expect(travel.locator('[data-slot="map-route"]')).toBeVisible();
   await page.keyboard.press("ArrowLeft");
   await expect(travel).toHaveCount(0);
+  await holdFrames(page, false);
   const stopped = await magnification(page);
   await page.waitForTimeout(800);
   expect(await magnification(page)).toBeCloseTo(stopped, 1);
 
+  await holdFrames(page, true);
   await page.keyboard.press("]");
   await expect(travel).toHaveAttribute("data-target", "T3");
   await page.keyboard.press("]");
   await expect(travel).toHaveCount(0);
+  await holdFrames(page, false);
   await expect(nav).toHaveAttribute("data-current", "T3");
   await expect(nav).toHaveAttribute("data-visited", /T3/);
 });
