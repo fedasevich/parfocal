@@ -1,5 +1,5 @@
 import { BaseDecoder } from "geotiff";
-import { decodeCodestream } from "./openjpeg-runtime.ts";
+import { decodeCodestream, loadOpenJpeg } from "./openjpeg-runtime.ts";
 
 export const damagedTileGrey = 160;
 
@@ -54,6 +54,7 @@ export default class Jpeg2000Decoder extends BaseDecoder {
     };
     const encoded = new Uint8Array(buffer);
     if (!hasCodestreamHeader(encoded)) return damaged();
+    await loadOpenJpeg();
     let decoded: Awaited<ReturnType<typeof decodeCodestream>>;
     try {
       decoded = await decodeCodestream(encoded);
