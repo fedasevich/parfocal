@@ -4,6 +4,8 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-24
 
+- PILOT-094 (sample strip circles in the cell's current type colour), PILOT-095 (a selected cell can be unselected), PILOT-100 (sorts and filters on the Review tasks tab), PILOT-103 (start a run from the AI runs page) and PILOT-093 (two uploads at once get different slide labels, by a lock on the project while the number is picked) merged after a full pnpm verify, 31 of 31 tasks. PILOT-107 (Take the tour, ADR 0453, one tour with a short version per role) and the first ten fixes of PILOT-106 (every setting does what it says) are in the same batch.
+- Owner 2026-12-24: the PILOT-097 (type badge and certainty) design is approved to ship. Asked that every preview works and shows the correct thing, which goes into PILOT-096, PILOT-097, PILOT-099, PILOT-101, PILOT-102 and the setting previews of PILOT-106.
 - TEST-064 (main CI passes again): Homebrew moved betterleaks to 2.0.3 on 2026-12-23, which cannot read our config, so every commit was refused. scripts/betterleaks.sh now runs only 1.9.0, unpacked from its GitHub release with the checksum checked. A planted secret is still refused.
 - Owner 2026-12-24: yes to every open choice of the tasks written on 2026-12-23, plan limits are doubled for now, finish them all. The answers are in decisions-answered.md. PILOT-108 to PILOT-112 were added as one task each: a class that is not saved, settings that do nothing, read-only project settings, the Admin settings walk and study recordings in R2.
 
