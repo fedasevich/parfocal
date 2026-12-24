@@ -12,7 +12,7 @@ const dotTones: Record<DecisionMark, string> = {
   disagree: "bg-decision-disagree",
   unsure: "bg-decision-unsure",
   open: "bg-transparent shadow-[inset_0_0_0_1.5px_var(--line-strong)]",
-  added: "bg-accent",
+  added: "bg-(--accent)",
 };
 
 type DecisionDotProps = Omit<React.ComponentProps<"i">, "children"> & {
