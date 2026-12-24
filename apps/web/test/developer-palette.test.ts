@@ -13,6 +13,7 @@ const contextOf = (
   developerMode,
   developerAllowed,
   canCreateProjects: true,
+  runProjectId: "p1",
   openDeveloper: (section) => {
     opened.push(section);
   },

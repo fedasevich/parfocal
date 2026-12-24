@@ -19,6 +19,7 @@ import {
 import { useCanCreateProjects } from "../../shell/use-can-create-projects.ts";
 import { plural } from "../format.ts";
 import { okData } from "../placeholder.tsx";
+import { useRunnableProjects } from "../use-runnable-projects.ts";
 
 type PaletteEntries = typeof import("../../shell/palette-commands.ts")["paletteEntries"];
 
@@ -73,6 +74,7 @@ export function SearchScreen({
   const trimmed = state.q.trim();
   const ready = trimmed.length >= 2;
   const onlyActions = state.scope === "actions";
+  const runnable = useRunnableProjects();
   const found = useSearch(
     { q: trimmed, scope: state.scope === "actions" ? "all" : state.scope },
     { query: { enabled: ready && !onlyActions } },
@@ -82,6 +84,7 @@ export function SearchScreen({
     ready && paletteEntries && (onlyActions || state.scope === "all")
       ? paletteEntries({
           projectId: projects[0]?.id ?? "",
+          runProjectId: runnable.pick(undefined),
           onSlide: false,
           developerMode,
           developerAllowed: false,

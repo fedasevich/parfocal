@@ -1,4 +1,5 @@
 import { expect, test } from "./a11y.ts";
+import { withResearcherRole } from "./persona.ts";
 
 const rt14 = "00000000-0000-4000-8007-000000000014";
 const a1 = "00000000-0000-4000-8005-000000000001";
@@ -37,6 +38,7 @@ test("Open in the full viewer lands on the same slide in the same task", async (
 });
 
 test("Start something has the five tiles with one line each", async ({ page }) => {
+  await withResearcherRole(page);
   await page.goto("/");
   const tiles: [string, string][] = [
     ["Upload", "Slides and their AI results"],
@@ -54,6 +56,7 @@ test("Start something has the five tiles with one line each", async ({ page }) =
 });
 
 test("each Start something tile goes where its line says", async ({ page }) => {
+  await withResearcherRole(page);
   const goes: [string, RegExp][] = [
     ["Upload", /\/projects\/[0-9a-f-]+\/upload$/],
     ["Run a model", /\/projects\/[0-9a-f-]+\/run-model$/],

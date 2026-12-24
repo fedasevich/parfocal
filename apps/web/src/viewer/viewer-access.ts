@@ -1,5 +1,6 @@
-import type { Me, ProjectRole, Role, TaskKind } from "@parfocal/api-client";
+import type { Me, Project, ProjectRole, Role, TaskKind } from "@parfocal/api-client";
 import { permissionMatrix } from "../screens/admin/permission-matrix.generated.ts";
+import { canRunModels } from "./run-options.ts";
 
 export type WorkspaceRole = Role;
 
@@ -51,6 +52,19 @@ export function mayManageTasks(
 ): boolean {
   if (projectRole !== undefined) return projectRole === "owner";
   return role !== undefined && holdsEditProjectsRight(role);
+}
+
+type OpenProject = Pick<Project, "my_role" | "archived_at">;
+
+export function ownsOpenProject(project: OpenProject | undefined): boolean {
+  return project?.my_role === "owner" && project.archived_at === null;
+}
+
+export function mayRunModels(me: Me | undefined, project: OpenProject | undefined): boolean {
+  return (
+    ownsOpenProject(project) &&
+    canRunModels({ tenantRole: workspaceRoleOf(me), projectRole: project?.my_role })
+  );
 }
 
 export function workspaceRoleOf(me: Me | undefined): WorkspaceRole | undefined {

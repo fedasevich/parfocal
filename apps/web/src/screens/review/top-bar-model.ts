@@ -8,6 +8,7 @@ export type TopBarMoreContext = {
   slideId: string;
   taskId: string | undefined;
   go: (href: string) => void;
+  mayRun: boolean;
 };
 
 export function slidePickerSummary(input: {
@@ -30,6 +31,7 @@ export function topBarMoreItems({
   projectId,
   slideId,
   taskId,
+  mayRun,
   go,
 }: TopBarMoreContext): MoreItem[] {
   const hasProject = projectId !== "";
@@ -39,7 +41,15 @@ export function topBarMoreItems({
   const items: MoreItem[] = [
     { icon: "share", label: "Share this view", title: "Sharing a view is not built yet" },
     { icon: "upload", label: "Add a result set", onSelect: open(destinations.upload(projectId)) },
-    { icon: "flask", label: "Run a model", onSelect: open(destinations.runModel(projectId)) },
+    ...(mayRun
+      ? [
+          {
+            icon: "flask" as const,
+            label: "Run a model",
+            onSelect: open(destinations.runModel(projectId)),
+          },
+        ]
+      : []),
     {
       icon: "layers",
       label: "Compare with another slide",

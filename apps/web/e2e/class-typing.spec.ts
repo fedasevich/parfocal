@@ -32,16 +32,24 @@ async function drawSquare(page: Page, box: { x: number; y: number }) {
   await page.mouse.click(box.x + corners[0][0] + 2, box.y + corners[0][1] + 1);
 }
 
-test("a project without classes says so and links to where classes are added", async ({ page }) => {
-  await page.goto(`/projects/${p11}/slides/${noClassesSlide}?as=DH`);
+test("a project without classes links its owner to where classes are added", async ({ page }) => {
+  await page.goto(`/projects/${p11}/slides/${noClassesSlide}?as=JR`);
   await ready(page);
   const notice = page.getByTestId("no-classes");
-  await expect(notice).toBeVisible();
   await expect(notice).toContainText("This project has no classes");
   await expect(page.getByTestId("no-classes-link")).toHaveAttribute(
     "href",
     new RegExp(`/projects/${p11}\\?.*modal=addcls`),
   );
+});
+
+test("a project without classes offers no link to someone who may not add one", async ({
+  page,
+}) => {
+  await page.goto(`/projects/${p11}/slides/${noClassesSlide}?as=DH`);
+  await ready(page);
+  await expect(page.getByTestId("no-classes")).toContainText("A project owner can add classes");
+  await expect(page.getByTestId("no-classes-link")).toHaveCount(0);
 });
 
 test("a digit re-classes the selected outline, saves it and keeps it after a reload", async ({

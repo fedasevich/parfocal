@@ -49,7 +49,6 @@ test("every control in the slide top bar is reachable and works from the keyboar
   for (const name of [
     /Share this view/,
     /Add a result set/,
-    /Run a model/,
     /Compare with another slide/,
     /Focus mode/,
     /Keyboard shortcuts/,
@@ -57,6 +56,7 @@ test("every control in the slide top bar is reachable and works from the keyboar
   ]) {
     await expect(page.getByRole("menuitem", { name })).toBeVisible();
   }
+  await expect(page.getByRole("menuitem", { name: /Run a model/ })).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(page.getByRole("menuitem", { name: /Settings/ })).toBeHidden();
 

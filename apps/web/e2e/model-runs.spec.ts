@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "./a11y.ts";
+import { signInAs } from "./persona.ts";
 
 const p07 = "00000000-0000-4000-8003-000000000007";
 
@@ -346,6 +347,7 @@ test("the ring in the top bar opens the tray from home", async ({ page }) => {
 });
 
 test("the upload's end runs a model on the slides without results", async ({ page }) => {
+  await signInAs(page, "DH");
   const errors = watchErrors(page);
   await page.goto(`/projects/${p07}/upload?scene=done`);
   const zone = page.getByTestId("no-results-zone");

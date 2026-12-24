@@ -25,6 +25,7 @@ import { useGoTo } from "../../shell/router-link.tsx";
 import { formatDue } from "../format.ts";
 import { okData } from "../placeholder.tsx";
 import { slideThumbUrl } from "../slide-thumb-url.ts";
+import { useRunnableProjects } from "../use-runnable-projects.ts";
 import type { ReviewSession } from "./review-data.ts";
 import type { SlideCounts } from "./review-top.tsx";
 import { timeLeft } from "./review-top.tsx";
@@ -63,6 +64,7 @@ export function useReviewTopPopovers({
   const task = session.task;
   const projectId = task?.project_id ?? "";
   const enabled = projectId !== "";
+  const mayRun = useRunnableProjects().has(projectId);
   const project = okData(useListProjects().data)?.find((item) => item.id === projectId);
   const resultSets = okData(useListProjectResultSets(projectId, { query: { enabled } }).data);
   const mySlides =
@@ -300,6 +302,7 @@ export function useReviewTopPopovers({
       ? undefined
       : [
           ...topBarMoreItems({
+            mayRun,
             mode,
             projectId,
             slideId: session.slideId,

@@ -6,6 +6,7 @@ import { downloadResultSet } from "../../results/result-set-download.tsx";
 import { destinations } from "../../shell/destinations.ts";
 import { showUndoToast } from "../../shell/undo-toasts.tsx";
 import { formatDayMonth } from "../format.ts";
+import { useRunnableProjects } from "../use-runnable-projects.ts";
 import { setColours } from "./layer-views.tsx";
 import { resultSetName } from "./result-set-name.ts";
 
@@ -32,6 +33,7 @@ export function ViewerResultSets({
   onToggle: (key: string, on: boolean) => void;
   goView: (next: string) => void;
 }) {
+  const mayRun = useRunnableProjects().has(projectId);
   const { t } = useLingui();
   const navigate = useNavigate();
   const router = useRouter();
@@ -78,14 +80,18 @@ export function ViewerResultSets({
                 label: t`Download as CSV`,
                 onSelect: (): void => void saveSet(set.id, ResultSetDownloadFormat.csv),
               },
-              {
-                icon: "smart" as const,
-                label: set.source === "run" ? t`Run again` : t`Run a model on this slide`,
-                onSelect: (): void =>
-                  void router.navigate({
-                    href: `${destinations.runModel(projectId)}?slides=${encodeURIComponent(JSON.stringify([slideId]))}`,
-                  }),
-              },
+              ...(mayRun
+                ? [
+                    {
+                      icon: "smart" as const,
+                      label: set.source === "run" ? t`Run again` : t`Run a model on this slide`,
+                      onSelect: (): void =>
+                        void router.navigate({
+                          href: `${destinations.runModel(projectId)}?slides=${encodeURIComponent(JSON.stringify([slideId]))}`,
+                        }),
+                    },
+                  ]
+                : []),
               {
                 icon: "upload" as const,
                 label: t`Add another result set`,

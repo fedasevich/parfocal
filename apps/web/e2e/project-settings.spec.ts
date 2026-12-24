@@ -1,9 +1,10 @@
 import { expect, test } from "./a11y.ts";
+import { signInAs } from "./persona.ts";
 
 const p07 = "00000000-0000-4000-8003-000000000007";
 
 test("review defaults, study template and ID matching save on the project", async ({ page }) => {
-  await page.goto(`/projects/${p07}?tab=settings`);
+  await page.goto(`/projects/${p07}?tab=settings&as=DH`);
   const settings = page.getByTestId("project-settings");
   await expect(settings.getByRole("region", { name: "Privacy" })).toHaveCount(0);
   await expect(settings.getByRole("region", { name: "Lab models" })).toHaveCount(0);
@@ -38,7 +39,7 @@ test("review defaults, study template and ID matching save on the project", asyn
 });
 
 test("an owner renames the project, Escape keeps the old name", async ({ page }) => {
-  await page.goto(`/projects/${p07}?tab=settings`);
+  await page.goto(`/projects/${p07}?tab=settings&as=DH`);
   const name = page.getByTestId("project-settings").getByRole("textbox", { name: "Project name" });
   const before = await name.inputValue();
   const changes: Record<string, unknown>[] = [];
@@ -57,6 +58,7 @@ test("an owner renames the project, Escape keeps the old name", async ({ page })
 });
 
 test("an access request link opens a prefilled confirm that adds the person", async ({ page }) => {
+  await signInAs(page, "DH");
   const asker = "00000000-0000-4000-8001-000000000005";
   await page.goto(`/projects/${p07}?tab=people&add=${asker}`);
   const dialog = page.getByRole("dialog");
@@ -67,6 +69,7 @@ test("an access request link opens a prefilled confirm that adds the person", as
 });
 
 test("an owner deletes a project only after typing its name", async ({ page }) => {
+  await signInAs(page, "DH");
   const deletions: Record<string, unknown>[] = [];
   page.on("request", (request) => {
     if (request.method() === "DELETE" && request.url().endsWith(`/api/projects/${p07}`))
@@ -74,7 +77,8 @@ test("an owner deletes a project only after typing its name", async ({ page }) =
   });
   await page.goto(`/projects/${p07}?tab=settings&as=SM`);
   const settings = page.getByTestId("project-settings");
-  await expect(settings.getByRole("switch", { name: "Blind review" })).toBeVisible();
+  await expect(settings.getByTestId("settings-read-only")).toContainText("Daniel Hruška");
+  await expect(settings.getByRole("switch", { name: "Blind review" })).toHaveCount(0);
   await expect(settings.getByRole("button", { name: "Delete project" })).toHaveCount(0);
 
   await page.goto(`/projects/${p07}?tab=settings&as=DH`);
@@ -137,6 +141,6 @@ test("an owner finds a deleted project in Deleted projects and restores it", asy
 });
 
 test("the last arrival reads as a day and a time", async ({ page }) => {
-  await page.goto(`/projects/${p07}?tab=settings`);
+  await page.goto(`/projects/${p07}?tab=settings&as=DH`);
   await expect(page.getByTestId("project-settings")).toContainText(/Last arrival 12 Oct \d\d:42,/);
 });

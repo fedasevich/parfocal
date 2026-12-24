@@ -14,6 +14,7 @@ import { cn } from "@parfocal/ui/lib/utils";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 import { formatClock, formatDayMonth } from "../format.ts";
+import { useRunnableProjects } from "../use-runnable-projects.ts";
 import { useAiRunActions } from "./ai-run-actions.ts";
 import {
   aboutText,
@@ -139,6 +140,7 @@ function SlideActions({ launch, slide }: { launch: AiLaunch; slide: AiRunSlide }
   const actions = useAiRunActions();
   const [controlling, setControlling] = useState<"resume" | "cancel" | null>(null);
   const name = slideName(slide, launch.slides.length);
+  const runnable = useRunnableProjects();
   const control = async (kind: "resume" | "cancel", runId: string) => {
     setControlling(kind);
     try {
@@ -150,6 +152,7 @@ function SlideActions({ launch, slide }: { launch: AiLaunch; slide: AiRunSlide }
     }
   };
   const runId = slide.run_id;
+  if (!runnable.has(launch.project_id)) return null;
   return (
     <>
       {slide.actions.includes("retry") ? (
@@ -325,8 +328,9 @@ export function AiRunDrawer({
   const { t } = useLingui();
   const actions = useAiRunActions();
   const title = titleOf(launch);
-  const retry = retryable(launch);
-  const again = canRunAgain(launch);
+  const mayRun = useRunnableProjects().has(launch.project_id);
+  const retry = mayRun ? retryable(launch) : [];
+  const again = mayRun && canRunAgain(launch);
   const failed = launch.slides.filter((slide) => slide.status === "failed");
   const rest = launch.slides.filter((slide) => slide.status !== "failed");
   const failedCount = failed.length;

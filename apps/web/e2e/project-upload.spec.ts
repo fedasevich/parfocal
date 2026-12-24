@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "./a11y.ts";
+import { signInAs } from "./persona.ts";
 
 const p07 = "00000000-0000-4000-8003-000000000007";
 const p03 = "00000000-0000-4000-8003-000000000003";
@@ -74,7 +75,8 @@ test("the slides tab folds a folder open and shows a slide's result sets", async
 });
 
 test("Add a class checks the name and key and adds the class", async ({ page }) => {
-  await page.goto(`/projects/${p07}?tab=settings&modal=addcls`);
+  await signInAs(page, "DH");
+  await page.goto(`/projects/${p07}?tab=settings&modal=addcls&as=DH`);
   const dialog = page.getByRole("dialog", { name: "Add a class" });
   await expect(dialog).toBeVisible();
   await dialog.getByRole("button", { name: /Add class/ }).click();
@@ -93,7 +95,7 @@ test("new project opens as a drawer and New folder as a dialog over the project"
   await page.goto("/projects/new");
   await expect(page.getByRole("dialog", { name: "New project" })).toContainText("P12 when created");
   for (const project of [p07, p03]) {
-    await page.goto(`/projects/${project}`);
+    await page.goto(`/projects/${project}${project === p07 ? "?as=DH" : ""}`);
     await page.getByRole("button", { name: "New folder" }).click();
     await expect(page.getByRole("dialog", { name: "New folder" })).toBeVisible();
   }
@@ -196,6 +198,7 @@ test("a row opens its slide", async ({ page }) => {
 });
 
 test("dropping files on the project page opens the upload", async ({ page }) => {
+  await signInAs(page, "DH");
   await page.goto(`/projects/${p07}`);
   const transfer = await page.evaluateHandle(() => {
     const data = new DataTransfer();

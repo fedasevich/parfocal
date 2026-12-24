@@ -80,10 +80,12 @@ export function useProjectChange(project: Project, toast: Toast) {
 export function IdMatchingZone({
   iou,
   distance,
+  editable,
   onChange,
 }: {
   iou: number;
   distance: number;
+  editable: boolean;
   onChange: (change: Defaults) => void;
 }) {
   const { t } = useLingui();
@@ -98,23 +100,31 @@ export function IdMatchingZone({
           <span>
             <Trans>Regions match at an overlap (IoU) of at least</Trans>
           </span>
-          <NumberStepper
-            label={t`Region overlap`}
-            value={iou}
-            {...matchLimits.iou}
-            onValueChange={(next) => next !== null && onChange({ match_iou: next })}
-          />
+          {editable ? (
+            <NumberStepper
+              label={t`Region overlap`}
+              value={iou}
+              {...matchLimits.iou}
+              onValueChange={(next) => next !== null && onChange({ match_iou: next })}
+            />
+          ) : (
+            <b className="tabular-nums">{iou}</b>
+          )}
         </div>
         <div className="flex items-center justify-between gap-4">
           <span>
             <Trans>Cells match when their centres are at most this many µm apart</Trans>
           </span>
-          <NumberStepper
-            label={t`Cell distance`}
-            value={distance}
-            {...matchLimits.distance}
-            onValueChange={(next) => next !== null && onChange({ match_distance_um: next })}
-          />
+          {editable ? (
+            <NumberStepper
+              label={t`Cell distance`}
+              value={distance}
+              {...matchLimits.distance}
+              onValueChange={(next) => next !== null && onChange({ match_distance_um: next })}
+            />
+          ) : (
+            <b className="tabular-nums">{distance}</b>
+          )}
         </div>
       </div>
     </Zone>
@@ -124,11 +134,13 @@ export function IdMatchingZone({
 export function NameZone({
   colour,
   name,
+  editable,
   onRename,
   onColourChange,
 }: {
   colour: number;
   name: string;
+  editable: boolean;
   onRename: (name: string) => void;
   onColourChange: (colour: number) => void;
 }) {
@@ -143,6 +155,20 @@ export function NameZone({
     setDraft(next);
     onRename(next);
   };
+  if (!editable) {
+    return (
+      <Zone title={t`Name`}>
+        <p className="m-0 flex items-center gap-2 text-body-sm font-medium text-fg wrap-anywhere">
+          <span
+            aria-hidden
+            className="size-2.5 shrink-0 rounded-[3px]"
+            style={{ background: projectColour(colour) }}
+          />
+          {name}
+        </p>
+      </Zone>
+    );
+  }
   return (
     <Zone title={t`Name`}>
       <div className="flex items-center gap-2">

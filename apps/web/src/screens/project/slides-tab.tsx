@@ -42,6 +42,7 @@ import { SlideViewers, useProjectViewers } from "../../presence/viewing-now.tsx"
 import { ResultSetDownloadMenu } from "../../results/result-set-download.tsx";
 import { type SlideLinkTarget, slideLink } from "../../shell/slide-link.ts";
 import { useCanRunModels, useCanStartTask } from "../../viewer/start-task-with-slide.tsx";
+import { ownsOpenProject } from "../../viewer/viewer-access.ts";
 import { dotJoin } from "../format.ts";
 import { failureText as runFailureText } from "../jobs/model.ts";
 import { okData } from "../placeholder.tsx";
@@ -226,7 +227,7 @@ export function SlidesTab({
   const [deletingSlides, setDeletingSlides] = useState<ProjectSlide[] | undefined>();
   const [showDeleted, setShowDeleted] = useState(false);
   const [movingSlides, setMovingSlides] = useState<ProjectSlide[] | undefined>();
-  const owner = project.my_role === "owner";
+  const owner = ownsOpenProject(project);
   const folderSlideCount = (folderId: string) =>
     overview?.folder_groups.find((item) => item.id === folderId)?.slide_count ??
     slides.filter((slide) => slide.folder?.id === folderId).length;

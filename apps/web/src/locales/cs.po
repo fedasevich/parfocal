@@ -639,6 +639,11 @@ msgstr ""
 msgid "{0} came without AI results. Run a model on {them} now, or leave {them} and add results later."
 msgstr ""
 
+#. placeholder {0}: joinAnd(bare)
+#: src/screens/upload/progress-step.tsx
+msgid "{0} came without AI results. You can add results later."
+msgstr ""
+
 #. placeholder {0}: openCells.length
 #. placeholder {1}: openCells.length === 1 ? "" : "s"
 #. placeholder {2}: openCells.length === 1 ? "is" : "are"
@@ -1584,7 +1589,9 @@ msgstr ""
 msgid "{0} uses {1} as a set or a chord, so one of its keys would stop working. Change {2} first, or pick another key."
 msgstr ""
 
+#. placeholder {0}: chosenTemplate.name
 #. placeholder {0}: item.name
+#. placeholder {1}: chosenTemplate.version
 #. placeholder {1}: item.version
 #: src/screens/project/settings-tab.tsx
 msgid "{0} v{1}"
@@ -3166,6 +3173,10 @@ msgstr ""
 
 #: src/app-tour/short-tour-steps.ts
 msgid "A project keeps its slides, its review tasks and its settings in these three tabs."
+msgstr ""
+
+#: src/viewer/no-classes-card.tsx
+msgid "A project owner can add classes in the project settings."
 msgstr ""
 
 #: src/app-tour/tour-chapters.ts
@@ -12531,6 +12542,7 @@ msgstr ""
 #: src/screens/developer/developer-screen.tsx
 #: src/screens/my-work/parts.tsx
 #: src/screens/new-task/send-step.tsx
+#: src/screens/project/settings-tab.tsx
 #: src/screens/review/viewer-frame.tsx
 msgid "None"
 msgstr ""
@@ -13170,6 +13182,7 @@ msgstr ""
 
 #: src/screens/annotate-task/new-annotate-task.tsx
 #: src/screens/new-task/send-step.tsx
+#: src/screens/project/settings-tab.tsx
 msgid "Off"
 msgstr ""
 
@@ -13234,6 +13247,7 @@ msgstr ""
 
 #: src/screens/annotate-task/new-annotate-task.tsx
 #: src/screens/new-task/send-step.tsx
+#: src/screens/project/settings-tab.tsx
 msgid "On"
 msgstr ""
 
@@ -13351,6 +13365,10 @@ msgstr ""
 msgid "One unsure"
 msgstr ""
 
+#: src/screens/project/settings-tab.tsx
+msgid "Only a project owner can change these settings."
+msgstr ""
+
 #: src/study/prepare-participant.tsx
 msgid "Only a workspace admin can prepare or remove a participant."
 msgstr ""
@@ -13397,6 +13415,10 @@ msgstr ""
 
 #: src/screens/refusals.ts
 msgid "Only the people assigned to this task can do that. You can look at it read only."
+msgstr ""
+
+#: src/screens/project/settings-tab.tsx
+msgid "Only the project owners can change these settings: {owners}."
 msgstr ""
 
 #: src/screens/settings/settings-screen.tsx
@@ -20562,6 +20584,10 @@ msgstr ""
 msgid "This project has no slides yet. Upload some first."
 msgstr ""
 
+#: src/screens/project/settings-tab.tsx
+msgid "This project is archived. Restore it to change its settings."
+msgstr ""
+
 #. placeholder {0}: removal.reviewers
 #. placeholder {1}: removal.slides
 #: src/screens/project/delete-task-modal.tsx
@@ -22511,6 +22537,10 @@ msgstr ""
 msgid "Workspace"
 msgstr ""
 
+#: src/screens/project/settings-tab.tsx
+msgid "Workspace admins connect sources."
+msgstr ""
+
 #: ../../packages/ui/src/components/report-editor.tsx
 msgid "Workspace logo"
 msgstr ""
@@ -22640,6 +22670,10 @@ msgstr ""
 
 #: src/help/help-dialog.tsx
 msgid "You are running {appVersion}"
+msgstr ""
+
+#: src/screens/upload/live-wizard.tsx
+msgid "You can add results later."
 msgstr ""
 
 #: src/screens/project/add-person-dialog.tsx

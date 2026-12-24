@@ -8,6 +8,7 @@ import { useHintsSeen } from "../hints/hints-seen.ts";
 import { isSlidePath, openDeveloperDrawer } from "../lab/developer-drawer-state.ts";
 import { useDeveloperAllowed } from "../lab/use-developer-allowed.ts";
 import { okData } from "../screens/placeholder.tsx";
+import { useRunnableProjects } from "../screens/use-runnable-projects.ts";
 import { destinations } from "./destinations.ts";
 import { setDeveloperMode, useDeveloperMode } from "./developer-mode.ts";
 import { useOverlay } from "./overlays.ts";
@@ -155,8 +156,10 @@ function PaletteBody({ initial, close }: { initial: string; close: () => void })
         }
       : null;
   const { rows: places, searching } = usePlaces(trimmed, close, openSlide);
+  const runnable = useRunnableProjects();
   const entries = paletteEntries({
     projectId: params.projectId ?? projects[0]?.id ?? "",
+    runProjectId: runnable.pick(params.projectId),
     onSlide: /^\/projects\/[^/]+\/slides\/[^/]+$/.test(pathname),
     developerMode,
     developerAllowed,
