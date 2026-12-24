@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Keycap, KeycapButton } from "@parfocal/ui/components/keycap";
+import { KeycapButton } from "@parfocal/ui/components/keycap";
 import { MagnificationBar } from "@parfocal/ui/components/magnification-bar";
 import { MapViewport, SmartMinimap } from "@parfocal/ui/components/smart-minimap";
 import { FloatingPill } from "@parfocal/ui/components/viewer-tools";

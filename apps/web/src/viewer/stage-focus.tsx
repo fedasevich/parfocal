@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import type { ReviewObject } from "@parfocal/api-client";
-import { Keycap, KeycapButton } from "@parfocal/ui/components/keycap";
+import { KeycapButton } from "@parfocal/ui/components/keycap";
 import { StatusTag } from "@parfocal/ui/components/tag";
 import { FloatingPill, FocusCard } from "@parfocal/ui/components/viewer-tools";
 import { useCallback, useRef } from "react";

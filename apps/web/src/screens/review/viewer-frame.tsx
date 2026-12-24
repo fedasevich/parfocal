@@ -13,7 +13,6 @@ import { FilterChip, ObjectIdTag } from "@parfocal/ui/components/tag";
 import { ToolRail, ToolRailButton, ToolRailGroup } from "@parfocal/ui/components/tool-rail-button";
 import { Zone } from "@parfocal/ui/components/zone";
 import { isLowCertainty } from "@parfocal/ui/lib/ai-call";
-import { cn } from "@parfocal/ui/lib/utils";
 import { type ReactNode, useEffect, useState } from "react";
 import { OutlineShape } from "../../annotations/outline-shape.tsx";
 import { thumbPathOfRing } from "../../annotations/outline-thumb.ts";
