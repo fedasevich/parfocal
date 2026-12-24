@@ -2,6 +2,55 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.130.0 (2026-12-24)
+
+### Features
+
+- PILOT-097: Show the AI's type as a coloured badge and its certainty as a bar
+- PILOT-096: Show a cell's ID, type and probabilities beside it on hover
+- PILOT-099: Open the AI's outline as an editable copy when the boundary is off
+- PILOT-098: Keep the slide for 90 minutes and load a replay around the play position
+
+### Fixes
+
+- PILOT-098: Show slide pictures in a replay to a moderator outside the study project
+- PILOT-106: Show the confidence wording example as a review says it
+- PILOT-109: Remove settings that do nothing and apply your default preset
+- PILOT-106: Keep scores out of a task's review when confidence is set to hidden
+- PILOT-109: Show the pinned slide strip in the live viewer of a task
+- PILOT-112: Let the recordings migration be undone when recordings are in the store
+- PILOT-097: Keep the AI's sentence one unit with its number beside the bar
+- PILOT-096: Place the strip's hover card off the strip and mark doubtful cells in amber
+- PILOT-099: Keep the outline tools in view with one main button and one way to redraw
+- PILOT-110: Show project settings as text and offer no start the API refuses
+- PILOT-108: Save a class added in a project's settings and say when it fails
+- PILOT-096: Place the hover card right beside its cell on the slide
+- PILOT-108: Show the Add class button as busy while it saves
+- PILOT-098: Centre the time labels and keep the view box inside the slide map
+- PILOT-106: Follow one confidence rule wherever a score can be seen
+
+### Docs
+
+- PILOT-107: Tick the tour after the walk on the deployed app
+- PILOT-098: Log the deployed replay check
+- PILOT-097: Number the ADR from the merge
+- PILOT-097: Log the visual review
+- PILOT-106: Record the effect of every setting on the deployed app
+- PILOT-106: Log the settings walk and the CI findings
+- PILOT-098: Record the 90 minute replay and use the shared loader
+- PILOT-097: Log and tick the cell tools batch
+
+### Tests
+
+- TEST-064: Nudge and reassign on the task the Team spec made itself
+- PILOT-106: Check that hidden confidence also clears the review list
+- TEST-064: Give a cell retype the software rendering budget now that it recolours the outline
+- PILOT-106: Check the remaining settings and record their results
+
+### Build and CI
+
+- PILOT-109: Regenerate the API client after removing four settings
+
 ## v0.129.0 (2026-12-24)
 
 ### Features
