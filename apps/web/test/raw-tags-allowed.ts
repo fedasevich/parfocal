@@ -12,14 +12,10 @@ export const drawnByHand: Record<string, readonly [TagCounts, string]> = {
   "routes/flow-map.walkthrough.index.tsx": [{ table: 1 }, "prototype walkthrough"],
   "screens/evaluation/report-pages.tsx": [{ table: 3 }, "print sheet at paper point sizes"],
   "screens/home/cards.tsx": [{ button: 1 }, "card body as a button"],
-  "screens/home/home-screen.tsx": [
-    { button: 4 },
-    "tiles, checklist row and figure that are buttons",
-  ],
+  "screens/home/home-screen.tsx": [{ button: 2 }, "checklist row and figure that are buttons"],
   "screens/hotkeys-spike/hotkeys-spike.tsx": [{ input: 1 }, "developer spike"],
   "screens/input-traces/input-traces.tsx": [{ button: 7, input: 1 }, "developer recording tool"],
   "screens/my-work/task-card.tsx": [{ button: 1 }, "subgrid task row"],
-  "screens/my-work/to-review-tab.tsx": [{ button: 1 }, "activity card as a button"],
   "screens/onboarding/auth-inputs.tsx": [
     { input: 1 },
     "hidden one time code field over the display boxes",

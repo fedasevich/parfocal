@@ -9160,7 +9160,6 @@ msgstr "Give the stain."
 msgid "Give the task a name"
 msgstr "Give the task a name"
 
-#: src/routes/developer.tsx
 #: src/shell/issue-pages.tsx
 msgid "Go home"
 msgstr "Go home"

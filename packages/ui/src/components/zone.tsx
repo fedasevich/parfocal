@@ -45,7 +45,11 @@ type ZoneProps = Omit<React.ComponentProps<"section">, "title"> & {
   end?: React.ReactNode;
   highlight?: boolean | "warn";
   plain?: boolean;
+  dense?: boolean;
+  as?: "section" | "aside";
 };
+
+const zoneSurface = "rounded-zone border border-surf-edge bg-surf-section";
 
 function ZoneHeading({ title, sub, end }: Pick<ZoneProps, "title" | "sub" | "end">) {
   if (!title && !end) return null;
@@ -62,14 +66,26 @@ function ZoneHeading({ title, sub, end }: Pick<ZoneProps, "title" | "sub" | "end
   );
 }
 
-function Zone({ title, sub, end, highlight, plain, className, children, ...props }: ZoneProps) {
+function Zone({
+  title,
+  sub,
+  end,
+  highlight,
+  plain,
+  dense,
+  as: Tag = "section",
+  className,
+  children,
+  ...props
+}: ZoneProps) {
   return (
-    <section
+    <Tag
       data-slot="zone"
       data-highlight={highlight || undefined}
       className={cn(
         "grid min-w-0 content-start gap-(--space-in)",
-        plain ? "" : "rounded-zone border border-surf-edge bg-surf-section p-(--pad-zone)",
+        plain ? "" : cn(zoneSurface, "p-(--pad-zone)"),
+        dense && "gap-2 p-3 text-caption",
         highlight === true &&
           "border-[color-mix(in_srgb,var(--accent)_45%,transparent)] bg-surf-hl",
         highlight === "warn" &&
@@ -80,7 +96,86 @@ function Zone({ title, sub, end, highlight, plain, className, children, ...props
     >
       <ZoneHeading title={title} sub={sub} end={end} />
       {children}
+    </Tag>
+  );
+}
+
+function ZoneButton({ className, ...props }: React.ComponentProps<"button">) {
+  return (
+    <button
+      type="button"
+      data-slot="zone-button"
+      className={cn(
+        zoneSurface,
+        "cursor-pointer text-left text-fg outline-none hover:border-accent focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-accent",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+type ZonePartProps = React.ComponentProps<"section"> & {
+  label?: string | undefined;
+  divided?: boolean;
+  heading?: boolean;
+};
+
+function ZonePart({
+  label,
+  divided = false,
+  heading = false,
+  className,
+  children,
+  ...props
+}: ZonePartProps) {
+  const Label = heading ? "h3" : "span";
+  return (
+    <section
+      data-slot="zone-part"
+      aria-label={label}
+      className={cn(
+        "grid gap-3",
+        divided && "border-t border-line pt-4 first:border-t-0 first:pt-0",
+        className,
+      )}
+      {...props}
+    >
+      {label ? <Label className="m-0 text-caption font-semibold text-fg-dim">{label}</Label> : null}
+      {children}
     </section>
+  );
+}
+
+type ZoneHeroProps = Omit<React.ComponentProps<"div">, "title"> & {
+  media?: React.ReactNode;
+  title: React.ReactNode;
+  start?: React.ReactNode;
+  actions: React.ReactNode;
+};
+
+function ZoneHero({ media, title, start, actions, className, children, ...props }: ZoneHeroProps) {
+  return (
+    <div
+      data-slot="zone-hero"
+      className={cn(
+        zoneSurface,
+        "grid overflow-hidden text-body-sm text-fg-dim",
+        media ? "grid-cols-[220px_minmax(0,1fr)]" : "",
+        className,
+      )}
+      {...props}
+    >
+      {media}
+      <div className="grid content-center gap-2 px-5 py-4.5">
+        <div className="flex items-center gap-2.5">
+          {start}
+          <h3 className="m-0 text-title-sm font-semibold text-fg">{title}</h3>
+        </div>
+        {children}
+        <div className="mt-1.5 flex flex-wrap gap-2">{actions}</div>
+      </div>
+    </div>
   );
 }
 
@@ -150,6 +245,11 @@ export {
   type SurfaceProps,
   surfaceVariants,
   Zone,
+  ZoneButton,
+  ZoneHero,
+  type ZoneHeroProps,
+  ZonePart,
+  type ZonePartProps,
   type ZoneProps,
   Zones,
 };

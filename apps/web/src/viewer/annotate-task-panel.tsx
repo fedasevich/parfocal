@@ -21,6 +21,7 @@ import { InlineError } from "@parfocal/ui/components/banner";
 import { Button } from "@parfocal/ui/components/button";
 import { Keycap } from "@parfocal/ui/components/keycap";
 import { Loader } from "@parfocal/ui/components/loader";
+import { Zone } from "@parfocal/ui/components/zone";
 import { useBusy } from "@parfocal/ui/hooks/use-busy";
 import { useQueries, useQueryClient } from "@tanstack/react-query";
 import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -106,7 +107,7 @@ import { ReasonModal } from "../screens/small-modals.tsx";
 import { FreshSignInModal } from "../session/fresh-sign-in-modal.tsx";
 import { currentPath, needsFreshSignIn, takePendingSigning } from "../session/signature-sign-in.ts";
 import { GuidedCheck } from "./guided-check.tsx";
-import { DockCard, dockedCard, useDocked } from "./inspector-slots.tsx";
+import { DockCard, useDocked } from "./inspector-slots.tsx";
 import { useStageDisplay } from "./stage-display.tsx";
 import { guidedZoomLimit, outlineArea, reviewMinSide } from "./stage-geometry.ts";
 import { useFinishSlot } from "./stage-notices.tsx";
@@ -776,15 +777,14 @@ export function AnnotateTaskPanel({
         />
       ) : null}
       <DockCard section="objects" order={0}>
-        <section
+        <Zone
+          dense
           aria-label={t`Annotate task`}
           data-testid="annotate-task-panel"
           data-step={step}
           data-ai={view.shown ? "shown" : view.available ? "hidden" : "none"}
           className={
-            docked
-              ? dockedCard
-              : "absolute top-4 left-16 grid max-h-[calc(100%-48px)] w-80 gap-2 overflow-auto rounded-ctl border border-line bg-chrome p-3"
+            docked ? undefined : "absolute top-4 left-16 max-h-[calc(100%-48px)] w-80 overflow-auto"
           }
         >
           <p className="m-0 text-body-sm text-fg-dim" data-testid="task-progress">
@@ -1102,7 +1102,7 @@ export function AnnotateTaskPanel({
           ) : null}
           {refusal ? <InlineError>{refusal}</InlineError> : null}
           {finishSlot === null ? markChecked : null}
-        </section>
+        </Zone>
       </DockCard>
     </>
   );

@@ -9155,7 +9155,6 @@ msgstr ""
 msgid "Give the task a name"
 msgstr ""
 
-#: src/routes/developer.tsx
 #: src/shell/issue-pages.tsx
 msgid "Go home"
 msgstr ""
