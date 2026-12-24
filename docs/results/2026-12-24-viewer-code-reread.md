@@ -21,16 +21,21 @@
 | 8 | medium | `pixel-source/tiff/tiff-source.ts`, `loadOffsets`, and the `DeferredArray` of geotiff | On a TIFF without tile offsets in the index, a tile whose offset could not be read never loads again. Fail the offset table and the single offset, then recover and read the tile again. | Every later read of the tile fails | The next read asks again and succeeds | Fixed in `loadTileOffsets`, with a test in `test/decode/tile-requests.test.ts`. |
 | 9 | small | `pixel-source/tiff/tiff-source.ts`, `probeFile` | A network fault during the JPEG probe keeps the slower script decoder until the slide is closed. The picture is right, only slower. | Script decoder for good | The next read probes again, at most three probes in all | Fixed, with two tests in `test/pixel-source/native-jpeg.test.ts`. A decoder error still keeps the script decoder, as ADR 0110 (native JPEG decode and tissue fit) says. |
 | 10 | medium | `decode/worker-runtime.ts` | A decode worker whose open failed once fails every later tile it is given, and it is free again first. Two workers, one failed open, ten reads. | 9 of 10 reads fail | 0 of 10 fail | Fixed. The worker opens the slide again for its next read. The test is in `test/decode/worker-failure.test.ts`. |
+| 11 | medium | `input/dom-input.ts`, `bindViewerInput` | After the compare view closes, the page keeps `overscroll-behavior: none`, so the browser's swipe to go back and pull to refresh stay off in the rest of the app until a reload. Bind two panes and dispose them in the order they were made. | `none` left on the page | The page's own value is back | Fixed. The page style is held until the last pane is gone, as ADR 0107 (viewer input binding) says. `test/input/page-style.test.ts` fails without it. |
+| 12 | medium | `pixel-source/ndpi/ndpi-source.ts`, `ndpiUnitCacheBytes` | Each of the six decode workers keeps up to 96 MiB of decoded NDPI pixels. Pan about 45,000 px over `CMU-1.ndpi` at 20x and measure the workers. | 425 to 458 MiB in four runs, 470 to 476 MiB after some jumps | 133 to 137 MiB in three runs, 151 MiB after the same jumps | Fixed with a limit of 16 MiB a worker. `browser/ndpi-memory.spec.ts` fails without it. See the section on NDPI memory. |
+| 13 | medium | `pixel-source/zarr/ome-zarr-source.ts`, `compose` | A window over several chunks reads them one after another when one of them is absent. Read a window of 16 chunks with one absent and 40 ms added to each answer. | 15 round trips one after another, 651 and 658 ms. 16 when the index does not list the absent chunk, 754 and 772 ms | All together, 62 to 86 ms. 94 to 104 ms without the index | Fixed. `test/pixel-source/zarr-window-waves.test.ts` fails without it. |
+| 14 | small | `decode/range-cache.ts`, `fetchSegment` | A server or proxy that ignores `Range` and answers 200 sends the whole slide before the read fails. Our own edge always answers 206. | The whole body is read, 16,000 of 16,000 bytes in the test | 0 bytes read and the body is cancelled | Fixed, with a test in `test/decode/range-cache.test.ts`. |
+| 15 | small | `decode/worker-reader.ts`, `postMessage` | Opening a slide copies the whole tile index once for each of the six workers on the main thread. | 7.4, 45.0 and 69.9 ms for `CMU-1.ndpi`, `OS-1.ndpi` and `Hamamatsu-1.ndpi` | 1.4, 9.2 and 12.9 ms | Fixed. The index goes over as one JSON text. `test/decode/worker-index.test.ts` fails without it. |
 
-The times in rows 5 and 6 come from Node on the same Mac, not from the browser. They are means of 40 runs and the median of 3 runs.
+The times in rows 5 and 6 come from Node on the same Mac, not from the browser. They are means of 40 runs and the median of 3 runs. Row 13 is also from Node, against a local server. Row 15 is from headless Chrome, the median of 9 posts to 6 workers with indexes of 0.97, 5.56 and 8.46 MB of JSON. Reading the message in a worker took 1.7, 8.7 and 13.7 ms before, and parsing the text takes 1.0, 6.1 and 9.1 ms, measured on the page.
 
 ## Parts
 
 | Part | Scope | State |
 | --- | --- | --- |
 | 1 | Drawing core: `viv`, `engine`, `camera`, `memory`, `workers` | read, this file |
-| 2 | Input | read, suspicion 5 not tested yet |
-| 3 | Pixel sources and decoding | read, suspicions 1, 2, 3 and 4 shown and fixed (findings 7, 8, 9 and 10), 6, 7, 8, 9 and 10 not tested yet |
+| 2 | Input | done, suspicion 5 shown and fixed (finding 11) |
+| 3 | Pixel sources and decoding | done, eight of nine suspicions shown and fixed (findings 7, 8, 9, 10, 12, 13, 14 and 15), one looked at and not a fault |
 | 4 | Overlays, nuclei, patches and seen area | not started |
 | 5 | Models in the browser: instanseg, learner, sam, access | not started |
 | 6 | `apps/web/src/viewer`, first part | not started |
@@ -77,13 +82,29 @@ Headless frame timing does not show GPU time. A machine without a GPU was not me
 
 To repeat it, run `node frame-bench/tile-fade-build.ts before` on the old source and `node frame-bench/tile-fade-build.ts after` on the new one in `packages/viewer-engine`, then `FRAME_BENCH_HEADLESS=1 pnpm exec playwright test -c playwright.frame.config.ts tile-fade-cost`.
 
+## NDPI memory
+
+The page `browser/page/pan.html` in a production build, `CMU-1.ndpi` served from this Mac, six workers. The pan was three rows of 13,200 px at 20x with 2,400 px between them, then the same way back, then jumps between 5x, 10x and 20x. Each worker's memory comes from `performance.measureUserAgentSpecificMemory`. Two runs for each limit, the load of the Mac was 7.5 to 12.9.
+
+| Limit a worker | All workers after the pan | After the way back and the jumps | Tiles decoded | Fetches | Settle after the pan |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 96 MiB | 458 and 449 MiB | 473 and 476 MiB | 717 and 708 | 185 | 249 and 250 ms |
+| 16 MiB | 133 and 133 MiB | 151 and 151 MiB | 717 and 717 | 185 | 250 and 250 ms |
+| 8 MiB | 99 and 100 MiB | 103 and 103 MiB | 712 and 717 | 185 | 250 and 248 ms |
+
+The larger limit made nothing faster, because Viv keeps the drawn tiles itself and the page keeps the downloaded bytes. 16 MiB holds 21 pieces of 512 by 512 px. A level without restart markers is decoded as one piece, and the newest piece is always kept, whatever its size. In the three public slides only the 800 by 596 px level of `CMU-1.ndpi` is like that.
+
 ## Golden images
 
 The full golden run gave 127 passed, 2 skipped and 3 failed. The same three fail with the same pixel counts on the untouched source of `a4824899` on this Mac, so these fixes did not cause them. No golden was approved or changed.
 
 | Golden | Pixels that differ |
 | --- | --- |
-| `viv-cmu-1-small-region-converted-zstd-zarr-fit`, `viv-overlay-id-labels` and `viv-huron-1-uncompressed-tif-fit` | 517 (0.108%), 1,200 (0.250%) and 2,148 (1.790%). The log lines were not matched to the names. |
+| `viv-cmu-1-small-region-converted-zstd-zarr-fit` | 517 (0.108%) |
+| `viv-overlay-id-labels` | 2,148 (1.790%) |
+| `viv-huron-1-uncompressed-tif-fit` | 1,200 (0.250%) |
+
+The run was repeated with all nine fixes of parts 2 and 3 in place. It gave the same 127 passed, 2 skipped and 3 failed, with the same three names and pixel counts.
 
 Whether they also fail on Linux CI is `TODO`.
 
@@ -164,18 +185,11 @@ Whether they also fail on Linux CI is `TODO`.
 
 ## Parts 2 and 3: input, pixel sources and decoding
 
-Both parts were read whole on 2026-12-24. The first four suspicions, about one short network fault, were then shown by tests and fixed. They are findings 7, 8, 9 and 10 at the top. The six below keep their numbers and are not tested yet, so they are not findings. The next one to test is number 5, the page style left behind by the compare view.
+Both parts were read whole on 2026-12-24. Of the ten suspicions, nine were shown by a test or a measurement and fixed. They are findings 7 to 15 at the top. The tenth is below.
 
-### Suspected, not shown
+### Looked at and not a fault
 
-The order is the order in which to test them.
-
-5. Leaving the compare view may leave `overscroll-behavior: none` on the page. Two bindings in `dom-input.ts` each save and restore the style of the root element, so disposing them in the order they were made restores the value the first one set. Two bindings on one document, disposed in that order, would show it.
-6. The NDPI reader may hold up to 576 MiB of decoded pixels, because each of the six workers has its own cache of 96 MiB. That is the sum of the limits, not a measurement. The heap of each worker after a long pan on a large NDPI slide would show it.
-7. `compose` in `ome-zarr-source.ts` reads the chunks of a window one after another when one of them is absent. A window of four chunks through a store with a fixed delay would show whether it takes three or four round trips instead of one.
-8. `download` in `range-cache.ts` reads the whole body before it looks at the status, so a server that ignores `Range` and answers 200 would send the whole slide. A fetch that answers 200 with a counted stream would show it.
-9. A block refused once with status 403 stays in `refused` until the slide is closed, and later reads in it are not cached. It matters only if the gateway can answer 403 for a reason that passes.
-10. `worker.postMessage` clones the whole tile index once for each worker on the main thread. A trace of opening a slide with a large index would show the cost.
+- A block refused with status 403 stays uncached until the slide is closed, in `refused` of `range-cache.ts`. The edge answers 403 on a tile only for a token of another slide and for bytes that hold a label or macro image (`apps/edge/src/tiles.ts`), and neither changes while a slide is open. An expired token is a 401 and is not remembered. The refused reads still work through exact ranges, and `test/decode/range-cache.test.ts` already covers that. No code or test was added.
 
 ### Looks right from the code
 
