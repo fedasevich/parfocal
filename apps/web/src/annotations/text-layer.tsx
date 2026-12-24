@@ -184,6 +184,7 @@ export function TextLayer({
             <span
               key={shape.id}
               data-testid="text-shape"
+              data-private
               className="absolute whitespace-pre rounded-sm border border-black/40 bg-white/85 px-1.5 py-0.5 font-semibold text-body-sm text-[#111]"
               style={{ left: at.x, top: at.y, transform: "translateY(-50%)" }}
             >

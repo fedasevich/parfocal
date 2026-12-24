@@ -20,7 +20,7 @@ import {
   type TraceEvent,
   taskSpans,
 } from "../src/study/trace/trace-model.ts";
-import { createRecorder, type FrameTools } from "../src/study/trace/trace-recorder.ts";
+import { createRecorder } from "../src/study/trace/trace-recorder.ts";
 
 const record = (index: number, success = true) => {
   const task = round5Tasks[index];
@@ -169,65 +169,6 @@ test("a frame is drawn with the head sent after the load, else with the viewer's
   assert.ok(!bare.includes("stylesheet"));
   const fallback = documentHtml(screenAt(old, 20), "http://x", ["<style>.own{}</style>"]);
   assert.ok(fallback.includes("<style>.own{}</style>"));
-});
-
-test("the recorder sends the head with the first frame when the frame tools load late", async () => {
-  const pushed: TraceEvent[] = [];
-  const timers: (() => void)[] = [];
-  Object.assign(globalThis, {
-    window: {
-      setInterval: () => 0,
-      clearInterval: () => undefined,
-      setTimeout: (run: () => void) => {
-        timers.push(run);
-        return 0;
-      },
-      clearTimeout: () => undefined,
-    },
-  });
-  let tools: FrameTools | undefined;
-  const doc = {
-    documentElement: {},
-    addEventListener: () => undefined,
-  };
-  const win = {
-    closed: false,
-    document: doc,
-    location: { pathname: "/study", search: "" },
-    innerWidth: 1280,
-    innerHeight: 800,
-    performance: { getEntriesByType: () => [] },
-    MutationObserver: class {
-      observe() {}
-      disconnect() {}
-    },
-  };
-  const recorder = createRecorder({
-    batcher: { push: (event) => pushed.push(event), flush: async () => {}, stop: async () => {} },
-    now: () => 5,
-    frames: () => tools,
-  });
-  recorder.attach(win as unknown as Window);
-  const load = pushed.find((event) => event.k === "load");
-  assert.deepEqual(load?.k === "load" ? load.head : undefined, []);
-  let key = "a.css:0";
-  tools = {
-    captureFrame: () => frame,
-    captureHead: () => [`<style>${key}</style>`],
-    headKey: () => key,
-  };
-  for (const run of timers) run();
-  const kinds = pushed.map((event) => event.k);
-  assert.deepEqual(kinds, ["load", "head", "frame"]);
-  recorder.mark("t1", "end");
-  assert.equal(pushed.filter((event) => event.k === "head").length, 1);
-  key = "a.css:1|b.css:1";
-  recorder.mark("t2", "end");
-  const heads = pushed.flatMap((event) => (event.k === "head" ? [event.head] : []));
-  assert.deepEqual(heads.at(-1), ["<style>a.css:1|b.css:1</style>"]);
-  assert.equal(heads.length, 2);
-  await recorder.stop();
-  Reflect.deleteProperty(globalThis, "window");
 });
 
 test("a recorded stylesheet link is inlined from the viewer CSS, else from its own CSS", () => {

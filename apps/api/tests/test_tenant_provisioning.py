@@ -11,6 +11,7 @@ from storage_support import TEST_STORAGE
 from test_identifiers import KEYRING
 
 from parfocal_api.identifiers import load_keys
+from parfocal_api.study_recordings import save_part, workspace_recordings
 from parfocal_api.tables import Region, TenantKind
 from parfocal_api.tenant_provisioning import (
     PLATFORM,
@@ -21,7 +22,7 @@ from parfocal_api.tenant_provisioning import (
     provision,
     storage_prefix,
 )
-from parfocal_common.db import create_engine, scoped_transaction
+from parfocal_common.db import create_engine, scoped_transaction, tenant_transaction
 from parfocal_common.envelope import DataKeyUnavailableError
 from parfocal_common.object_store import ObjectStore
 
@@ -79,6 +80,8 @@ def provisioned(database: str, directory: FakeDirectory, slug: str) -> Provision
         await store.put_object(
             f"{created.storage_prefix}s/x/original.svs", b"slide", "application/octet-stream"
         )
+        async with tenant_transaction(engine, created.tenant_id) as connection:
+            await save_part(connection, store, created.tenant_id, "s1", 1, b"part")
         return created
 
     return against(database, work)
@@ -93,6 +96,13 @@ def removed(database: str, directory: FakeDirectory, tenant_id: uuid.UUID) -> De
 
 def stored(database: str, tenant_id: uuid.UUID) -> list[str]:
     return against(database, lambda store, _: store.list_keys(storage_prefix(tenant_id)))
+
+
+def recordings(database: str, tenant_id: uuid.UUID) -> tuple[int, list[tuple[object, ...]]]:
+    prefix = workspace_recordings(tenant_id)
+    keys = against(database, lambda store, _: store.list_keys(prefix))
+    counted = f"SELECT count(*) FROM study_trace_parts WHERE tenant_id = '{tenant_id}'"
+    return len(keys), owner_rows(database, counted)
 
 
 def keys_load(database: str, tenant_id: uuid.UUID) -> bool:
@@ -129,9 +139,11 @@ def test_a_tenant_is_provisioned_and_deprovisioned_in_one_call_each(drill: str) 
     assert set(directory.organisations) == {f"parfocal-{slug}", f"parfocal-{kept_slug}"}
     assert stored(drill, tenant.tenant_id) == [f"{tenant.storage_prefix}s/x/original.svs"]
 
+    assert recordings(drill, tenant.tenant_id) == (1, [(1,)])
+
     first = removed(drill, directory, tenant.tenant_id)
     assert (first.objects_removed, first.keys_shredded, first.idp_organisation_removed) == (
-        1,
+        2,
         2,
         True,
     )
@@ -140,6 +152,8 @@ def test_a_tenant_is_provisioned_and_deprovisioned_in_one_call_each(drill: str) 
     ]
     assert not keys_load(drill, tenant.tenant_id)
     assert stored(drill, tenant.tenant_id) == []
+    assert recordings(drill, tenant.tenant_id) == (0, [(0,)])
+    assert recordings(drill, kept.tenant_id) == (1, [(1,)])
     assert set(directory.organisations) == {f"parfocal-{kept_slug}"}
     assert owner_rows(
         drill,

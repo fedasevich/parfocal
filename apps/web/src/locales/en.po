@@ -1833,6 +1833,13 @@ msgstr "{0}, outside any folder"
 msgid "{0}, size unknown"
 msgstr "{0}, size unknown"
 
+#. placeholder {0}: resultOf(step.span.outcome)
+#. placeholder {1}: clockText(step.span.from)
+#. placeholder {2}: clockText(step.span.to - step.span.from)
+#: src/study/trace/replay-panel.tsx
+msgid "{0}, starts {1}, takes {2}"
+msgstr "{0}, starts {1}, takes {2}"
+
 #. placeholder {0}: chapter.title
 #. placeholder {0}: session.profile.title
 #. placeholder {1}: at.step + 1
@@ -1922,10 +1929,6 @@ msgstr "{added} added."
 #: src/screens/disagreements/adjudicator-view.tsx
 msgid "{asker} asked you to decide"
 msgstr "{asker} asked you to decide"
-
-#: src/study/trace/replay-panel.tsx
-msgid "{atSeconds}s / {totalSeconds}s"
-msgstr "{atSeconds}s / {totalSeconds}s"
 
 #. placeholder {0}: templates.length - builtIn
 #: src/screens/admin/templates.tsx
@@ -3861,6 +3864,10 @@ msgstr "After sign off the evaluation compares the AI with the final answers. Sh
 msgid "After sign-off"
 msgstr "After sign-off"
 
+#: src/study/trace/replay-panel.tsx
+msgid "After the last task"
+msgstr "After the last task"
+
 #: src/screens/admin/workspace-settings.tsx
 msgid "After this long people sign in again."
 msgstr "After this long people sign in again."
@@ -4911,6 +4918,12 @@ msgstr "Best cannot outline this view, Good outlined it"
 msgid "Best's GPU is not answering, Good outlined this view. Click again to ask Best again"
 msgstr "Best's GPU is not answering, Good outlined this view. Click again to ask Best again"
 
+#. placeholder {0}: before.number
+#. placeholder {1}: after.number
+#: src/study/trace/replay-panel.tsx
+msgid "Between task {0} and task {1}"
+msgstr "Between task {0} and task {1}"
+
 #: src/screens/developer/developer-screen.tsx
 msgid "Big slides"
 msgstr "Big slides"
@@ -5879,6 +5892,10 @@ msgstr "Clear the key"
 msgid "Clear the search"
 msgstr "Clear the search"
 
+#: src/study/trace/replay-timeline.tsx
+msgid "Click"
+msgstr "Click"
+
 #: ../../packages/ui/src/components/report-editor.tsx
 msgid "Click a block on the page to set its title, width and fields."
 msgstr "Click a block on the page to set its title, width and fields."
@@ -6741,6 +6758,10 @@ msgstr "curl -X POST $PARFOCAL/api/v1/projects/{projectCode}/result-sets \\\n"
 msgid "Current page"
 msgstr "Current page"
 
+#: src/study/trace/replay-timeline.tsx
+msgid "Current task"
+msgstr "Current task"
+
 #: src/screens/settings/settings-screen.tsx
 msgid "Cursor"
 msgstr "Cursor"
@@ -6821,6 +6842,10 @@ msgstr "Dataset page"
 #: ../../packages/ui/src/components/icon.tsx
 msgid "Date"
 msgstr "Date"
+
+#: src/study/trace/replay-timeline.tsx
+msgid "Dead click"
+msgstr "Dead click"
 
 #: src/study/study-results-panel.tsx
 msgid "Dead clicks"
@@ -7336,6 +7361,7 @@ msgstr "Does not line up"
 #: src/screens/upload/upload-page.tsx
 #: src/study/console-participants.tsx
 #: src/study/study-screen.tsx
+#: src/study/trace/replay-panel.tsx
 #: src/viewer/patch-export-dialog.tsx
 #: src/viewer/stage-shape-edit.tsx
 msgid "Done"
@@ -9012,6 +9038,8 @@ msgid "Gamepad"
 msgstr "Gamepad"
 
 #: src/study/study-screen.tsx
+#: src/study/trace/replay-panel.tsx
+#: src/study/trace/replay-timeline.tsx
 msgid "Gave up"
 msgstr "Gave up"
 
@@ -9705,6 +9733,10 @@ msgstr "ID labels"
 #: src/screens/project/settings-zones.tsx
 msgid "ID matching"
 msgstr "ID matching"
+
+#: src/study/trace/replay-timeline.tsx
+msgid "Idle"
+msgstr "Idle"
 
 #: src/screens/upload/formats-drawer.tsx
 msgid "If a Parfocal JSON file is rejected"
@@ -12041,6 +12073,11 @@ msgstr "Next version"
 msgid "next, after this"
 msgstr "next, after this"
 
+#. placeholder {0}: segment.after.title
+#: src/study/trace/replay-panel.tsx
+msgid "Next: {0}"
+msgstr "Next: {0}"
+
 #: src/screens/admin/connect-model.tsx
 msgid "Next: classes and access"
 msgstr "Next: classes and access"
@@ -12324,6 +12361,10 @@ msgstr "No ready result sets"
 #: src/screens/admin/people.tsx
 msgid "No researchers"
 msgstr "No researchers"
+
+#: src/study/trace/replay-panel.tsx
+msgid "No result"
+msgstr "No result"
 
 #: src/screens/annotate-task/new-annotate-task.tsx
 #: src/viewer/pane-set-chooser.tsx
@@ -13685,6 +13726,10 @@ msgstr "Opening the notification"
 msgid "Opening the objects of this slide"
 msgstr "Opening the objects of this slide"
 
+#: src/study/trace/replay-panel.tsx
+msgid "Opening the recording"
+msgstr "Opening the recording"
+
 #: src/viewer/slide-address-check.tsx
 msgid "Opening the slide"
 msgstr "Opening the slide"
@@ -14554,6 +14599,10 @@ msgstr "Play all"
 msgid "Play all, from upload to the signed report"
 msgstr "Play all, from upload to the signed report"
 
+#: src/study/trace/replay-panel.tsx
+msgid "Playback speed"
+msgstr "Playback speed"
+
 #. placeholder {0}: unanswered.join(", ")
 #: src/study/participant-screen.tsx
 msgid "Please answer statement {0}."
@@ -15267,6 +15316,7 @@ msgid "release <0/>"
 msgstr "release <0/>"
 
 #: ../../packages/ui/src/components/error-toast.tsx
+#: src/study/trace/replay-timeline.tsx
 msgid "Reload"
 msgstr "Reload"
 
@@ -15417,7 +15467,7 @@ msgstr "Replay"
 msgid "Replay of {0}"
 msgstr "Replay of {0}"
 
-#: src/study/trace/replay-panel.tsx
+#: src/study/trace/replay-timeline.tsx
 msgid "Replay position"
 msgstr "Replay position"
 
@@ -17798,6 +17848,10 @@ msgstr "Skip chapter"
 msgid "Skip for now"
 msgstr "Skip for now"
 
+#: src/study/trace/replay-panel.tsx
+msgid "Skip idle time"
+msgstr "Skip idle time"
+
 #: src/screens/upload/server-check.tsx
 msgid "Skip it"
 msgstr "Skip it"
@@ -17830,6 +17884,7 @@ msgstr "Skipped, already in this project."
 #: src/screens/new-task/reviewers-step.tsx
 #: src/screens/project/slides-tab.tsx
 #: src/shell/page-title-names.ts
+#: src/study/trace/slide-map.tsx
 #: src/viewer/live-progress.tsx
 #: src/viewer/live-slides-popover.tsx
 #: src/viewer/live-top-bar.tsx
@@ -17857,14 +17912,6 @@ msgstr "Slide {0} of {1}"
 #: src/screens/my-work/to-review-tab.tsx
 msgid "Slide {0} of {1}, folder {2}"
 msgstr "Slide {0} of {1}, folder {2}"
-
-#. placeholder {0}: camera.slide
-#. placeholder {1}: camera.x
-#. placeholder {2}: camera.y
-#. placeholder {3}: camera.zoom
-#: src/study/trace/replay-panel.tsx
-msgid "Slide {0}, centre {1}, {2}, zoom {3}"
-msgstr "Slide {0}, centre {1}, {2}, zoom {3}"
 
 #. placeholder {0}: list.total
 #: src/viewer/live-progress.tsx
@@ -18902,6 +18949,7 @@ msgstr "Target {0} or less"
 #: src/screens/project/tasks-tab.tsx
 #: src/study/study-results-panel.tsx
 #: src/study/study-screen.tsx
+#: src/study/trace/replay-timeline.tsx
 msgid "Task"
 msgstr "Task"
 
@@ -18920,6 +18968,12 @@ msgstr "Task {0} of {taskCount}"
 #: src/study/participant-screen.tsx
 msgid "Task {0} of {total}"
 msgstr "Task {0} of {total}"
+
+#. placeholder {0}: task.number
+#. placeholder {1}: task.title
+#: src/study/trace/replay-panel.tsx
+msgid "Task {0}: {1}"
+msgstr "Task {0}: {1}"
 
 #: ../../packages/ui/src/components/review-popovers.tsx
 msgid "Task {taskCode}"
@@ -19814,6 +19868,10 @@ msgstr "The reason goes into the report."
 #: src/screens/review/use-decision-saves.ts
 msgid "The reasons for {objectId} were not saved. They are back as they were."
 msgstr "The reasons for {objectId} were not saved. They are back as they were."
+
+#: src/study/trace/replay-panel.tsx
+msgid "The recording did not open. Reload the page to try again."
+msgstr "The recording did not open. Reload the page to try again."
 
 #: src/screens/project/folder-rename-dialog.tsx
 msgid "The rename is kept in the audit log."
@@ -21847,10 +21905,6 @@ msgstr "viewer"
 msgid "Viewer"
 msgstr "Viewer"
 
-#: src/study/trace/replay-panel.tsx
-msgid "Viewer camera on the slide"
-msgstr "Viewer camera on the slide"
-
 #: src/screens/onboarding/setup-screen.tsx
 msgid "Viewer you are used to"
 msgstr "Viewer you are used to"
@@ -22309,6 +22363,10 @@ msgstr "Where the files come from"
 #: src/screens/upload/live-wizard.tsx
 msgid "Where the files go"
 msgstr "Where the files go"
+
+#: src/study/trace/slide-map.tsx
+msgid "Where the participant was on the slide"
+msgstr "Where the participant was on the slide"
 
 #: src/screens/jobs/run-model-window.tsx
 msgid "Where to find cells"

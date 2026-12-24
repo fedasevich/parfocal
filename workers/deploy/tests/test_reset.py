@@ -44,7 +44,11 @@ KEPT_KEYS = (
     "samples/camelyon16/tumor/tumor_001.tif",
     "tenants/t/not-a-tenant.txt",
 )
-TENANT_KEYS = ("t/one/slides/two/original.svs", "t/three/results/four.geojson")
+TENANT_KEYS = (
+    "t/one/slides/two/original.svs",
+    "t/three/results/four.geojson",
+    "study-recordings/one/session-a/1.json.gz",
+)
 UNSEEDED_FORMATS: set[Format] = set()
 
 

@@ -69,7 +69,7 @@ function CommentItem({ message, reply = false, onReply, className, ...props }: C
           ) : null}
           <span className="text-caption text-fg-dim">{message.at}</span>
         </div>
-        <p className="m-0 text-body-sm leading-[1.45] text-fg">
+        <p className="m-0 text-body-sm leading-[1.45] text-fg" data-private="">
           <MentionText text={message.text} />
         </p>
         {!reply && onReply ? (

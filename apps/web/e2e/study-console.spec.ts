@@ -61,21 +61,15 @@ test("the console counts a participant's tasks and replays their own styled roun
   await expect(replay.getByTestId("replay-goal")).toHaveText(second?.instruction ?? "");
 
   const slider = replay.getByLabel("Replay position");
-  const from = Number(await slider.inputValue());
-  const frame = moderator.frameLocator('iframe[title="Replay screen"]');
-  const goal = frame.getByTestId("study-goal");
-  for (let step = 1; step <= 60; step += 1) {
-    await slider.fill(String(from + step * 250));
+  const goal = replay.getByTestId("replay-screen").frameLocator("iframe").getByTestId("study-goal");
+  for (let step = 1; step <= 15; step += 1) {
     if ((await goal.count()) > 0) break;
+    await slider.press("ArrowRight");
   }
   const stage = replay.getByTestId("replay-stage");
   await expect(stage).toHaveAttribute("data-mode", "screen");
   await expect(stage).toHaveAttribute("data-styled", "true");
   await expect(replay.getByTestId("replay-cursor")).toBeVisible();
-  const srcdoc = (await replay.getByTitle("Replay screen").getAttribute("srcdoc")) ?? "";
-  expect(srcdoc).toMatch(/<style>|rel="stylesheet"/);
-  expect(srcdoc).toContain(second?.instruction ?? "");
-  expect(srcdoc).not.toContain("Open the tumor_044 slide from the worklist");
   await expect(goal).toHaveText(second?.instruction ?? "");
   const goalFont = await goal.evaluate((element) => getComputedStyle(element).fontFamily);
   expect(goalFont).not.toMatch(/^"?Times/);

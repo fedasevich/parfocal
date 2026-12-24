@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { expect, type Page, test } from "./a11y.ts";
+import { inspectRecording } from "./recorded-text.ts";
 
 test.use({ viewport: { width: 1280, height: 900 } });
 
@@ -59,7 +60,7 @@ async function finishFinalBlock(page: Page) {
   await expect(page.getByRole("heading", { name: "Thank you!" })).toBeVisible();
 }
 
-const uploadedTraceText = (page: Page) =>
+const uploadedParts = (page: Page) =>
   page.evaluate(async (key) => {
     const store = JSON.parse(localStorage.getItem(key) ?? "{}") as {
       parts?: Record<string, { events_gz: string }[]>;
@@ -73,7 +74,7 @@ const uploadedTraceText = (page: Page) =>
           return new Response(stream).text();
         }),
     );
-    return texts.join("\n");
+    return texts;
   }, fakeStoreKey);
 
 async function downloadedCsv(page: Page): Promise<string[]> {
@@ -137,10 +138,15 @@ test("a session recorded in one browser uploads and replays with camera moves in
     timeout: 30_000,
   });
 
-  const traceText = await uploadedTraceText(page);
-  expect(traceText).toContain('"k":"camera"');
-  expect(traceText).not.toContain("Jane");
-  expect(traceText).not.toContain("1970");
+  const parts = await uploadedParts(page);
+  expect(parts.join("\n")).toContain('"k":"camera"');
+  const report = inspectRecording(
+    parts.flatMap((part) => JSON.parse(part) as unknown[]),
+    ["Jane", "Doe", "1970-01"],
+  );
+  expect(report.leaks).toEqual([]);
+  expect(report.strayImages).toEqual([]);
+  expect(report.images.length).toBeGreaterThan(1);
   const uploaded = await page.evaluate((key) => localStorage.getItem(key), fakeStoreKey);
   expect(uploaded).toBeTruthy();
 
@@ -177,13 +183,22 @@ test("a session recorded in one browser uploads and replays with camera moves in
   await result.getByRole("button", { name: "Replay" }).click();
   await expect(moderator.getByTestId("replay-panel")).toBeVisible();
   const slider = moderator.getByLabel("Replay position");
-  const end = Number(await slider.getAttribute("max"));
+  const end = Number(await slider.getAttribute("aria-valuemax"));
   const cameras = new Set<string>();
-  for (let step = 0; step <= 40; step += 1) {
-    await slider.fill(String(Math.round((end * step) / 40)));
+  const slideFrames = new Set<string>();
+  await slider.press("Home");
+  for (let at = 0; at <= end; at += 1000) {
     const camera = moderator.getByTestId("replay-camera");
-    if ((await camera.count()) > 0) cameras.add((await camera.getAttribute("data-camera")) ?? "");
+    if ((await camera.count()) > 0) {
+      cameras.add((await camera.getAttribute("data-camera")) ?? "");
+      slideFrames.add(
+        (await moderator.getByTestId("replay-screen").getAttribute("data-slide-frame")) ?? "",
+      );
+    }
+    if (cameras.size > 1 && slideFrames.size > 2) break;
+    await slider.press("ArrowRight");
   }
+  expect(slideFrames.size).toBeGreaterThan(1);
   expect(cameras.size).toBeGreaterThanOrEqual(2);
   await expect(moderator.getByTestId("replay-camera-box")).toBeVisible();
 

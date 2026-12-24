@@ -10,6 +10,7 @@ from typing import Protocol
 
 import httpx2
 
+from parfocal_api.study_recordings import RECORDINGS_ROOT
 from parfocal_api.tables import slides
 from parfocal_common.object_store import (
     ListedObject,
@@ -86,7 +87,8 @@ async def empty_tenant_objects(location: StorageLocation, now: datetime | None =
             if item.key.startswith(TENANT_PREFIX)
         ]
         keys = past_the_lock(listed, now or datetime.now(UTC))
-        return await remove_unlocked(store, keys)
+        recordings = await store.list_keys(RECORDINGS_ROOT)
+        return await remove_unlocked(store, [*keys, *recordings])
 
 
 def past_the_lock(objects: Sequence[ListedObject], now: datetime) -> list[str]:
