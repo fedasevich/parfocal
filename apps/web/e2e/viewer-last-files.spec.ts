@@ -217,7 +217,7 @@ test("a click on a stage button does not leave its tip on the slide", async ({ p
   await probe.hover();
   await expect(tip).toHaveText("First tip");
   await probe.evaluate((node) => {
-    node.title = "Second tip";
+    node.setAttribute("title", "Second tip");
   });
   await expect(tip).toHaveText("Second tip");
   await expect(probe).toHaveAccessibleName("Second tip");
