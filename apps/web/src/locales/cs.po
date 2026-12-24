@@ -3159,6 +3159,10 @@ msgstr ""
 msgid "A project holds slides, AI results and review tasks. Folders are optional."
 msgstr ""
 
+#: src/app-tour/short-tour-steps.ts
+msgid "A project keeps its slides, its review tasks and its settings in these three tabs."
+msgstr ""
+
 #: src/app-tour/tour-chapters.ts
 msgid "A project page has three tabs, Slides, Review tasks and Settings. The numbers on the tabs count what is inside."
 msgstr ""
@@ -3266,8 +3270,8 @@ msgstr ""
 msgid "A short note everyone in the workspace sees on Home until it ends."
 msgstr ""
 
-#: src/help/tour-host.tsx
-msgid "A short tour walks through the ten steps from upload to the signed report."
+#: src/help/help-host.tsx
+msgid "A short tour opens the pages you use and rings the control to press on each."
 msgstr ""
 
 #: src/session/fresh-sign-in-modal.tsx
@@ -3840,6 +3844,10 @@ msgstr ""
 
 #: src/screens/upload/viewer-flow.tsx
 msgid "After adding"
+msgstr ""
+
+#: src/app-tour/short-tour-steps.ts
+msgid "After sign off the evaluation compares the AI with the final answers. Share it by link or export a PDF."
 msgstr ""
 
 #: src/screens/admin/audit.tsx
@@ -4663,7 +4671,6 @@ msgstr ""
 #: ../../packages/ui/src/components/auth.tsx
 #: ../../packages/ui/src/components/icon.tsx
 #: src/app-tour/tour-host.tsx
-#: src/help/tour-host.tsx
 #: src/screens/admin/connect-model.tsx
 #: src/screens/annotate-task/new-annotate-task.tsx
 #: src/screens/new-task/new-task-screen.tsx
@@ -7308,7 +7315,6 @@ msgstr ""
 #: ../../packages/ui/src/components/team.tsx
 #: src/app-tour/tour-host.tsx
 #: src/feedback/feedback-dialog.tsx
-#: src/help/tour-host.tsx
 #: src/screens/admin/api-section.tsx
 #: src/screens/ai-runs/ai-runs-screen.tsx
 #: src/screens/new-task/modals.tsx
@@ -7631,6 +7637,10 @@ msgstr ""
 
 #: src/app-tour/tour-steps.ts
 msgid "Drop slides, AI results or a whole folder here, or press Choose files. The app pairs each result with its slide before anything is uploaded."
+msgstr ""
+
+#: src/app-tour/short-tour-steps.ts
+msgid "Drop slides, AI results or a whole folder here. The app pairs each result with its slide before anything is uploaded."
 msgstr ""
 
 #: src/screens/upload/files-step.tsx
@@ -9253,8 +9263,8 @@ msgstr ""
 msgid "Guided review shows one object at a time. Agree, Disagree or Not sure saves at once and moves to the next object. The keys are K, X and U."
 msgstr ""
 
-#: src/help/tour-host.tsx
-msgid "Guided tour"
+#: src/app-tour/short-tour-steps.ts
+msgid "Guided review shows one object of your task at a time. Agree, Disagree or Not sure saves at once and moves to the next object."
 msgstr ""
 
 #: ../../packages/ui/src/components/report-editor.tsx
@@ -9771,6 +9781,10 @@ msgstr ""
 
 #: src/screens/settings/shortcuts-section.tsx
 msgid "in a review. The answer keys follow the task's decision style"
+msgstr ""
+
+#: src/app-tour/short-tour-steps.ts
+msgid "In an annotate task you draw and correct objects on the slide. This panel says what is asked and how far you are."
 msgstr ""
 
 #: src/screens/upload/viewer-flow.tsx
@@ -11840,7 +11854,7 @@ msgstr ""
 msgid "New from {0}"
 msgstr ""
 
-#: src/help/tour-host.tsx
+#: src/help/help-host.tsx
 msgid "New here?"
 msgstr ""
 
@@ -11910,6 +11924,10 @@ msgstr ""
 msgid "New review task"
 msgstr ""
 
+#: src/app-tour/short-tour-steps.ts
+msgid "New review task hands slides to reviewers. Pick the slides, the people and what to check, then send it."
+msgstr ""
+
 #: ../../packages/ui/src/components/viewer-tools.tsx
 #: src/annotations/layers-tree.tsx
 msgid "New shapes go here"
@@ -11965,7 +11983,6 @@ msgstr ""
 
 #: ../../packages/ui/src/components/icon.tsx
 #: src/app-tour/tour-host.tsx
-#: src/help/tour-host.tsx
 #: src/screens/annotate-task/new-annotate-task.tsx
 #: src/screens/disagreements/adjudicator-view.tsx
 #: src/screens/new-task/new-task-screen.tsx
@@ -12621,7 +12638,7 @@ msgstr ""
 msgid "Not measured yet"
 msgstr ""
 
-#: src/help/tour-host.tsx
+#: src/help/help-host.tsx
 #: src/screens/onboarding/sign-in-forms.tsx
 #: src/shell/survey-prompt.tsx
 msgid "Not now"
@@ -14935,6 +14952,10 @@ msgstr ""
 msgid "Quick survey"
 msgstr ""
 
+#: src/app-tour/tour-host.tsx
+msgid "Quick tour"
+msgstr ""
+
 #: src/screens/settings/settings-screen.tsx
 msgid "Quiet"
 msgstr ""
@@ -15985,6 +16006,10 @@ msgstr ""
 msgid "Reviewers differ {0}"
 msgstr ""
 
+#: src/app-tour/short-tour-steps.ts
+msgid "Reviewers disagreed on these objects and you were asked to settle them. Your decision goes back to the person who asked."
+msgstr ""
+
 #: src/screens/project/settings-tab.tsx
 msgid "Reviewers first"
 msgstr ""
@@ -16722,6 +16747,10 @@ msgstr ""
 
 #: src/screens/search/search-screen.tsx
 msgid "Search everything"
+msgstr ""
+
+#: src/app-tour/short-tour-steps.ts
+msgid "Search finds slides, folders, tasks and people from any page."
 msgstr ""
 
 #: src/screens/team/team-screen.tsx
@@ -18472,14 +18501,8 @@ msgid "Stays put"
 msgstr ""
 
 #. placeholder {0}: step.number
-#. placeholder {1}: tourSteps.length
 #: src/app-tour/tour-host.tsx
-msgid "Step {0} of {1}"
-msgstr ""
-
-#. placeholder {0}: index + 1
-#: src/help/tour-host.tsx
-msgid "Step {0} of {tourLength}"
+msgid "Step {0} of {total}"
 msgstr ""
 
 #: ../../packages/ui/src/components/flow-page.tsx
@@ -18549,10 +18572,6 @@ msgstr ""
 
 #: src/annotations/layers-tree.tsx
 msgid "Stop sending new shapes here"
-msgstr ""
-
-#: src/help/tour-host.tsx
-msgid "Stop tour"
 msgstr ""
 
 #. placeholder {0}: formatBytes(entry.bytesUploaded)
@@ -18823,7 +18842,7 @@ msgid "Take a filter off to see more slides."
 msgstr ""
 
 #: src/help/help-dialog.tsx
-#: src/help/tour-host.tsx
+#: src/help/help-host.tsx
 msgid "Take the tour"
 msgstr ""
 
@@ -20200,7 +20219,7 @@ msgid "The top bar names the slide and carries the mode switch, the slide picker
 msgstr ""
 
 #: src/help/help-dialog.tsx
-msgid "The tour has {tourLength} steps and you can stop at any time."
+msgid "The tour is short, follows your role and keeps your place when you stop. Tour of the app in the account menu shows every screen, chapter by chapter."
 msgstr ""
 
 #: ../../packages/ui/src/components/annotate-task.tsx
@@ -20455,8 +20474,16 @@ msgstr ""
 msgid "This invite link does not work"
 msgstr ""
 
+#: src/app-tour/short-tour-steps.ts
+msgid "This is a slide. Drag to move, scroll to zoom, or pick a magnification here."
+msgstr ""
+
 #: src/screens/sign-off/sign-off-screen.tsx
 msgid "This is an annotate task. Each slide is signed off on its own in the viewer, under Objects, once its experts have checked it."
+msgstr ""
+
+#: src/app-tour/short-tour-steps.ts
+msgid "This is Home, and this list opens every other page. The ring shows the control each step is about. Press Next to go on."
 msgstr ""
 
 #: src/app-tour/tour-chapters.ts
@@ -20991,7 +21018,7 @@ msgstr ""
 msgid "Tour of the app"
 msgstr ""
 
-#: src/help/tour-host.tsx
+#: src/help/help-host.tsx
 msgid "Tour offer"
 msgstr ""
 
@@ -22210,6 +22237,10 @@ msgstr ""
 msgid "When nothing matches, the page says so and offers to clear the search."
 msgstr ""
 
+#: src/app-tour/short-tour-steps.ts
+msgid "When reviewers differ, each object they disagree on gets a row here. Decide it yourself or ask an adjudicator."
+msgstr ""
+
 #: src/screens/onboarding/setup-screen.tsx
 msgid "When setup ends, New project opens with the name and the class list to fill in."
 msgstr ""
@@ -22451,6 +22482,10 @@ msgstr ""
 msgid "Work email"
 msgstr ""
 
+#: src/app-tour/short-tour-steps.ts
+msgid "Work that others hand to you waits in My work. To review lists your open tasks and All slides every slide you can see."
+msgstr ""
+
 #: src/screens/admin/api-section.tsx
 #: src/screens/upload/live-wizard.tsx
 msgid "Working"
@@ -22567,6 +22602,10 @@ msgstr ""
 
 #: ../../packages/ui/src/components/smart-minimap.tsx
 msgid "You are here"
+msgstr ""
+
+#: src/app-tour/short-tour-steps.ts
+msgid "You are in no project yet. New project makes one for your own slides, or a colleague adds you to theirs and it shows in the list on the left."
 msgstr ""
 
 #: src/screens/evaluation/version-picker.tsx
@@ -22716,6 +22755,10 @@ msgstr ""
 
 #: src/screens/onboarding/invite-screen.tsx
 msgid "Your account"
+msgstr ""
+
+#: src/app-tour/short-tour-steps.ts
+msgid "Your account menu holds Settings and Help, where you can take this tour again. Tour of the app shows every screen, chapter by chapter."
 msgstr ""
 
 #: src/viewer/compare-panes.tsx
