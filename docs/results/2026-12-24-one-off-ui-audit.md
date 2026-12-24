@@ -48,7 +48,7 @@ The kit counts use the same commands on `packages/ui/src` with `-g '!*.stories.t
 | `border-[1.5px]` | 12 | 9 |
 | `text-[Npx]` | 7 | 36 |
 
-The raw tag counts after the fixes are `TODO`. If every accepted finding is fixed and the three developer spike pages stay, about 26 buttons, 6 inputs and 7 tables remain (the allowed list below).
+After the fixes, 26 buttons, 8 inputs and 5 tables remain in 25 files, counted on 2026-12-24 with `apps/web/test/raw-tags-allowed.ts`. Each one has its reason in that list, and the list of tags still to replace is empty.
 
 ### Leads checked
 
@@ -153,7 +153,7 @@ The leads were worth checking, since about three in four stand. Most of the drif
 
 ## Follow-ups
 
-The fix tasks above are proposals for the lead, and no backlog task, decision entry or code was changed here. `TODO`: the raw tag counts after the fixes, the owner's answers to the five questions, and a picture comparison of page headers, toolbars and drawers once the unmerged screens are in.
+The fix tasks above are proposals for the lead, and no backlog task, decision entry or code was changed here. `TODO`: the owner's answers to the five questions, and a picture comparison of page headers, toolbars and drawers once the unmerged screens are in.
 
 ## Every checked finding
 
