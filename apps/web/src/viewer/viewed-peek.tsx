@@ -6,10 +6,16 @@ import { createPortal } from "react-dom";
 import { okData } from "../screens/placeholder.tsx";
 import { usePictureWidth, useSharpPicture, wantedPictureWidth } from "./peek-picture.ts";
 import { runCells, seenRuns } from "./seen-runs.ts";
+import { useCoverageVersion } from "./slide-coverage.ts";
 import { outlineArea, viewportRect } from "./stage-geometry.ts";
 import type { StageSession } from "./stage-inspector.tsx";
 import { useMinimapImage } from "./stage-minimap.tsx";
-import type { CoverageRaster, TissueRaster, ViewerEngine } from "./viewer-engine.ts";
+import type {
+  CoverageRaster,
+  CoverageTracker,
+  TissueRaster,
+  ViewerEngine,
+} from "./viewer-engine.ts";
 
 const jumpCells = 12;
 const blankSlide = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E";
@@ -99,7 +105,7 @@ export function ViewedPeek({
   overview,
   stage,
   host,
-  raster,
+  tracker,
   tissue,
   percent,
   onClose,
@@ -110,14 +116,19 @@ export function ViewedPeek({
   overview: StageSession["overview"];
   stage: HTMLElement | null;
   host: HTMLElement | null;
-  raster: CoverageRaster;
+  tracker: CoverageTracker;
   tissue: TissueRaster | null;
   percent: number;
   onClose: () => void;
 }) {
   const { t } = useLingui();
+  const raster = tracker.raster();
+  const version = useCoverageVersion(tracker);
   const { cell, columns, rows } = raster.grid;
-  const runs = useMemo(() => seenRuns(raster, tissue), [raster, tissue]);
+  const runs = useMemo(
+    () => (version < 0 ? [] : seenRuns(raster, tissue)),
+    [raster, tissue, version],
+  );
   const basis = useMemo(() => tissueCells(raster, tissue), [raster, tissue]);
   const small = useMinimapImage(slideId, overview);
   const [node, setNode] = useState<HTMLElement | null>(null);
