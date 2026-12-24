@@ -178,10 +178,14 @@ test("undo skips a change that the server refused and takes back the one before 
   await page.evaluate(() => {
     const original = window.fetch.bind(window);
     let left = 1;
+    const seen = new Promise<void>((resolve) => {
+      Object.assign(window, { refuseNow: resolve });
+    });
     window.fetch = async (input, init) => {
       const url = typeof input === "string" ? input : input instanceof Request ? input.url : "";
       if (left > 0 && url.includes("/ai-changes")) {
         left -= 1;
+        await seen;
         return new Response(JSON.stringify({ title: "Not now", status: 503 }), {
           status: 503,
           headers: { "Content-Type": "application/problem+json" },
@@ -192,6 +196,7 @@ test("undo skips a change that the server refused and takes back the one before 
   });
   await page.keyboard.press("2");
   await expect(cell(page, "C1")).toHaveAttribute("data-class", lymphocyte);
+  await page.evaluate(() => (window as unknown as { refuseNow: () => void }).refuseNow());
   await expect(cell(page, "C1")).toHaveAttribute("data-class", mitosis);
   await page.keyboard.press("ControlOrMeta+z");
   await expect(cell(page, "C1")).toHaveAttribute("data-class", tumor);
