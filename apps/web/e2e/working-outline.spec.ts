@@ -39,11 +39,41 @@ const animationOf = (page: Page, testId: string) =>
 const working = (page: Page) => page.getByTestId("auto-working");
 const outline = (page: Page) => page.getByTestId("auto-outline");
 
+type Seen = { done: number; tiles: number; outline: string | null };
+
+const recordProgress = (page: Page) =>
+  page.evaluate(() => {
+    const seen: Seen[] = [];
+    Object.assign(window, { seenProgress: seen });
+    const read = () => {
+      const area = document.querySelector('[data-testid="auto-working"]');
+      if (area === null) return;
+      seen.push({
+        done: Number(area.getAttribute("data-tiles-done") ?? 0),
+        tiles: document.querySelectorAll('[data-testid="auto-tile"][data-done="true"]').length,
+        outline:
+          document.querySelector('[data-testid="auto-outline"]')?.getAttribute("data-state") ??
+          null,
+      });
+    };
+    new MutationObserver(read).observe(document.body, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+    });
+  });
+
+const doneSteps = (page: Page) =>
+  page.evaluate(() =>
+    (window as unknown as { seenProgress: Seen[] }).seenProgress.filter((step) => step.done > 0),
+  );
+
 test("the region picked for Auto region stays outlined and animated while its tiles are done", async ({
   page,
 }) => {
   test.slow();
   const centre = await openSlowBest(page, "u", "auto");
+  await recordProgress(page);
   await dragBox(page, centre, 280);
 
   await expect(outline(page)).toBeVisible();
@@ -54,17 +84,11 @@ test("the region picked for Auto region stays outlined and animated while its ti
     .toBeGreaterThanOrEqual(2);
   expect(Number(await working(page).getAttribute("data-tiles"))).toBeGreaterThanOrEqual(2);
 
-  await expect
-    .poll(async () => Number((await working(page).getAttribute("data-tiles-done")) ?? 0), {
-      timeout: 30_000,
-    })
-    .toBeGreaterThan(0);
-  await expect(
-    page.getByTestId("auto-tile").and(page.locator('[data-done="true"]')).first(),
-  ).toBeVisible();
-  await expect(outline(page)).toHaveAttribute("data-state", "working");
-
   await expect(page.getByTestId("proposal-layer")).toBeVisible({ timeout: 60_000 });
+  const steps = await doneSteps(page);
+  expect(steps.length).toBeGreaterThan(0);
+  expect(steps.some((step) => step.tiles > 0)).toBe(true);
+  expect(steps.every((step) => step.outline === "working")).toBe(true);
   await expect(page.getByTestId("auto-layer")).toHaveAttribute("data-running", "false");
   await expect(working(page)).toHaveCount(0);
   await expect(outline(page)).toHaveCount(0);
