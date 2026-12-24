@@ -11,7 +11,7 @@
 
 | No. | Severity | Place | What is wrong and how to repeat it | Before | After | What was done |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | medium | `viv/viv-route.ts`, `settled` | A new tile is drawn once at zero opacity and once at the end of its 200 ms fade, so it pops in 200 ms late instead of fading. Open CMU-1 at 10x and list the times of the WebGL draw calls. | 1 frame drawn in the last 200 ms | 11 and 7 frames in two runs | Fixed. The loop redraws while a fade runs. `browser/tile-fade.spec.ts` fails without it. |
+| 1 | medium | `viv/viv-route.ts`, `settled` | A new tile is drawn once at zero opacity and once at the end of its 200 ms fade, so it pops in 200 ms late instead of fading. Open CMU-1 at 10x and list the times of the WebGL draw calls. | 1 frame drawn in the last 200 ms | 7 to 11 frames in three runs | Fixed. The loop redraws while a fade runs. `browser/tile-fade.spec.ts` fails without it. |
 | 2 | small | `viv/viv-route.ts`, `viv/tile-fade.ts` | The tile fade ignores reduced motion, while ADR 0187 (motion tokens and a global reduced motion) makes every transition a cut. | 200 ms | 0 ms | Fixed, with a unit test in `test/viv/tile-fade.test.ts`. The setting is read when the route is created. |
 | 3 | small | `engine/engine.ts` | The zoom range is cached and only a resize drops it. Move the window to a screen with another pixel ratio and the old maximum zoom stays. | Maximum zoom 4 after moving from ratio 1 to 2 | 3, as ADR 0106 (camera bounds) says | Fixed, with a test in `test/engine.test.ts`. |
 | 4 | small | `viv/pixel-slide.ts` | A `tissue.json` request that never answers keeps the slide from opening at all. The web app passes no `tissueUrl` today, so nobody can meet this yet. | Not open after 3 s | Opens fitted to the whole scan after at most 1 s of extra waiting | Fixed, with a test in `test/viv/tissue-delivery.test.ts`. |
@@ -38,7 +38,40 @@ The times in rows 5 and 6 come from Node on the same Mac, not from the browser. 
 
 ## Method
 
-Every file below was read whole. Each suspicion was then checked against the decision records and the knowledge files, and against a test, a browser run or a timing. The method of [the large cell set result](2026-12-14-large-cell-set-pan-frames.md) (four drag pans, frame times and long tasks) was not run, because no fix here changes the work of a pan inside loaded tiles. The cost of the extra fade frames during a pan that loads tiles is `TODO`, and that method on the deployed app would measure it.
+Every file below was read whole. Each suspicion was then checked against the decision records and the knowledge files, and against a test, a browser run or a timing. The cost of the tile fade was measured on its own, see the next section.
+
+## What the tile fade costs
+
+Measured after part 1 was merged, with the method of [the large cell set result](2026-12-14-large-cell-set-pan-frames.md): drag pans of 60 mouse moves sent by Playwright, `requestAnimationFrame` times and a `longtask` observer.
+
+- "Before" is the source of `a4824899` and "after" is `978989b5`, both built by Vite in production mode. Three rounds, with the order of the builds swapped each round and a new page for every run.
+- Slide `test_001.tif` (1.14 GB), served from this Mac. Headless Chrome on Metal (Apple M4), 1440 by 900, 60 Hz. The load was 3.57 at the start.
+- The cells are 38 chunks with 41,952 generated outlines of 14 corners, because the deployed app holds 38 chunks and 41,942 cells at 5x to 38x. They are not the real cell set, and chunks do not load during the pan.
+- A pan row is four drags (1,100 px across, 700 px down, and back). The zoom row is 36 wheel notches in, out and in again from 5x.
+- Frame times are in ms. "Over 16.7" counts frames above 16.75 ms, since a normal 60 Hz frame reads as 16.7. "CPU a draw" is the main thread time of one Deck draw.
+
+| Case | Build | Median | p95 | Slowest | Over 16.7 | Draws | CPU a draw | Long tasks |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Slide, pan at 5x | before | 16.7 | 16.7 | 16.7 | 0 of 730 | 739 | 1.17 | 0 |
+| Slide, pan at 5x | after | 16.7 | 16.7 | 16.7 | 0 of 729 | 746 | 0.96 | 0 |
+| Slide, pan at 20x | before | 16.7 | 16.7 | 16.7 | 0 of 729 | 739 | 1.16 | 0 |
+| Slide, pan at 20x | after | 16.7 | 16.7 | 16.7 | 0 of 729 | 739 | 1.09 | 0 |
+| Slide, zoom | before | 16.7 | 16.7 | 16.7 | 0 of 501 | 618 | 1.15 | 0 |
+| Slide, zoom | after | 16.7 | 16.7 | 16.7 | 0 of 571 | 803 | 1.29 | 0 |
+| Cells, pan at 5x | before | 16.7 | 16.7 | 16.7 | 0 of 730 | 741 | 1.73 | 0 |
+| Cells, pan at 5x | after | 16.7 | 16.7 | 16.7 | 0 of 729 | 748 | 1.80 | 0 |
+| Cells, pan at 20x | before | 16.7 | 16.7 | 16.7 | 0 of 737 | 740 | 2.65 | 0 |
+| Cells, pan at 20x | after | 16.7 | 16.7 | 16.7 | 0 of 733 | 740 | 2.76 | 0 |
+| Cells, zoom | before | 16.7 | 16.7 | 66.7 | 8 of 605 | 721 | 2.32 | 386 |
+| Cells, zoom | after | 16.7 | 16.7 | 66.7 | 7 of 604 | 820 | 2.17 | 378 |
+
+A jump to 10x that then settles drew 13 frames in three runs before and 48 after on the slide alone, and 13 before and 42 after with cells. That is about 12 and 10 extra draws for one settled view. After that the loop sleeps as before.
+
+A pan already draws on every mouse move, so the fade adds almost nothing to it. The p95 is the same everywhere and no case drops more frames, so the fade stays as it is.
+
+Headless frame timing does not show GPU time. A machine without a GPU was not measured, and there each extra draw costs more: ADR 0402 (the Viv route draws the slide once per change) gives 57 ms for a draw on software GL, before its fixes.
+
+To repeat it, run `node frame-bench/tile-fade-build.ts before` on the old source and `node frame-bench/tile-fade-build.ts after` on the new one in `packages/viewer-engine`, then `FRAME_BENCH_HEADLESS=1 pnpm exec playwright test -c playwright.frame.config.ts tile-fade-cost`.
 
 ## Golden images
 
