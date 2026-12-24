@@ -2,6 +2,47 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.133.7 (2026-12-24)
+
+### Fixes
+
+- TEST-064: Hide the cells panel while a shape is drawn or edited
+- PILOT-115: Start a new model when the shared one failed or its worker stopped
+- PILOT-115: Encode a smart select area again after another tool evicted it
+- PILOT-115: Let a smart select click go before views still waiting to be encoded
+- PILOT-115: Notice a lost GPU in the model worker and offer to start again
+- PILOT-115: Settle the model client's ready when it is closed during its start
+- PILOT-115: Download a model when the browser refuses its cache
+- PILOT-115: Ask again for a WebAssembly file that failed to load
+- PILOT-115: Keep WebGPU when one model download fails
+- PILOT-115: Drop a waiting prewarm once a click asked for the same area
+- PILOT-115: Keep quick edits of AI cells in an annotate task in order
+- PILOT-115: Drop the open note and object when the slide changes
+- PILOT-115: Drop an automatic line up when another slide was picked
+- PILOT-115: Take the shared cursor back when it leaves the compare panes
+- PILOT-115: Keep waiting for the patches when one answer is lost
+- PILOT-115: Count and show my own submitted slides in the task
+- PILOT-115: Let a slide row list a review without its reader
+- PILOT-115: Never show the review state of another reader as mine
+
+### Performance
+
+- PILOT-115: Draw only the panes when the pointer or camera moves in compare
+- PILOT-115: Draw only the changed rows of the AI object list
+
+### Docs
+
+- TEST-064: Log v0.133.6 and the panel over the drawing
+- PILOT-115: Move the eight suspicions of part 5 to findings
+- PILOT-115: Record part 6 as far as it was read
+- PILOT-115: Log the first block of part 6
+- PILOT-115: Record part 6, the first part of the viewer screen
+- PILOT-115: Log part 6
+
+### Tests
+
+- PILOT-115: Record every state of the Auto region outline
+
 ## v0.133.6 (2026-12-24)
 
 ### Fixes
