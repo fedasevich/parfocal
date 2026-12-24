@@ -133,7 +133,7 @@ A per-request CSP nonce needs the Worker to rewrite `index.html`, and module wor
 
 ## Old Modal containers can keep serving after a deploy
 
-On 2026-11-13 the deploy of v0.2.0 finished, but four `parfocal-api` containers started during the deploy kept answering with the previous code for at least ten minutes, because steady traffic from an open tab kept them warm. New routes returned 404 with `"route": "unmatched"` in the request log. `modal container list -e main` shows them and `modal container stop -y <id>` replaced them with current ones. After a deploy that adds routes, check one new route and stop leftover containers if it 404s. Source: IAM-027 log entry.
+On 2026-11-13 the deploy of v0.2.0 finished, but four `parfocal-api` containers started during the deploy kept answering with the previous code for at least ten minutes, because steady traffic from an open tab kept them warm. New routes returned 404 with `"route": "unmatched"` in the request log. `modal container list -e main` shows them and `modal container stop -y <id>` replaced them with current ones. The command takes no `-e`, and since SEC-031 (hard stops for destructive agent actions) only the owner can run it, so give it to them. After a deploy that adds routes, check one new route and stop leftover containers if it 404s. Source: IAM-027 log entry.
 
 ## The event sweep wakes on an event and costs about $0.10 a month in Modal
 
