@@ -800,6 +800,7 @@ function OpenedSlide({
                         stage={hostNode}
                         active={tool === "ruler"}
                         document={annotations}
+                        latestDocument={saved.latest}
                         onApply={saved.apply}
                       />
                       <PolygonLayer
@@ -855,6 +856,7 @@ function OpenedSlide({
                         stage={hostNode}
                         active={tool === "arrow"}
                         document={annotations}
+                        latestDocument={saved.latest}
                         onApply={saved.apply}
                       />
                       <TextLayer
@@ -912,7 +914,7 @@ function OpenedSlide({
                         engine={session.engine}
                         stage={hostNode}
                         active={tool === "auto"}
-                        document={annotations}
+                        latestDocument={saved.latest}
                         activeClass={activeClass}
                         loader={sharedServices}
                         openRequest={session.open}
