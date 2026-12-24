@@ -2,6 +2,16 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.132.0 (2026-12-24)
+
+### Features
+
+- PILOT-114: Say when a page could not load and offer Try again
+
+### Docs
+
+- PILOT-114: Log the clear load errors
+
 ## v0.131.0 (2026-12-24)
 
 ### Features
