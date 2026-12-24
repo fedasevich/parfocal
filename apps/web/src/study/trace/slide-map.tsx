@@ -1,6 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { magnificationAtZoom } from "@parfocal/viewer-engine";
 import { SlideThumb } from "../../screens/slide-thumb.tsx";
+import { studySlideThumbUrl } from "../../screens/slide-thumb-url.ts";
 import { type CameraSample, viewBoxOf } from "./trace-model.ts";
 
 export function SlideMap({ camera }: { camera: CameraSample }) {
@@ -44,6 +45,7 @@ export function SlideMap({ camera }: { camera: CameraSample }) {
       >
         <SlideThumb
           slideId={camera.slide}
+          src={studySlideThumbUrl(camera.slide)}
           file={camera.name ?? ""}
           className="absolute inset-0 size-full object-fill"
         />

@@ -31,13 +31,16 @@ export function SlideThumb({
   slideId,
   file,
   className,
+  src = slideThumbUrl(slideId),
 }: {
   slideId: string;
   file: string;
   className?: string;
+  src?: string;
 }) {
+  const seen = src === slideThumbUrl(slideId) ? slideId : src;
   const [failed, setFailed] = useState<string | null>(null);
-  if (failed === slideId || missingThumbs.has(slideId)) {
+  if (failed === seen || missingThumbs.has(seen)) {
     return (
       <span
         aria-hidden="true"
@@ -50,16 +53,16 @@ export function SlideThumb({
   }
   return (
     <img
-      key={slideId}
+      key={seen}
       alt=""
       aria-hidden="true"
       data-testid="slide-thumb"
-      src={slideThumbUrl(slideId)}
+      src={src}
       loading="lazy"
       draggable={false}
       onError={() => {
-        remember(slideId);
-        setFailed(slideId);
+        remember(seen);
+        setFailed(seen);
       }}
       className={`object-cover ${className ?? ""}`}
     />

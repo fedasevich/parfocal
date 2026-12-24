@@ -156,6 +156,11 @@ test("a recorded session replays the slide and the screen of the moment under th
   const map = page.getByTestId("replay-camera");
   await clickStrip(page, (at("load", true) + 4500) / total);
   await expect(map.getByTestId("slide-thumb")).toBeVisible();
+  const overview = map.getByTestId("slide-thumb");
+  await expect(overview).toHaveAttribute("src", /\/api\/tenant\/study-slides\//);
+  await expect
+    .poll(() => overview.evaluate((image: HTMLImageElement) => image.naturalWidth))
+    .toBeGreaterThan(0);
   await expect(page.getByTestId("replay-slide-name")).toContainText("tumor_044");
   await expect(page.getByTestId("replay-magnification")).toHaveText(/^[\d.]+×$/);
   await expect.poll(() => paintedShare(page)).toBeGreaterThan(0.5);

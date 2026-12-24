@@ -1,5 +1,6 @@
 import { type eventWithTime, Replayer } from "rrweb";
 import "rrweb/dist/style.css";
+import { withStudyThumbs } from "./replay-thumbs.ts";
 import { framesAt, isSlideEvent, type SlideFrame, slideFrames } from "./slide-frames.ts";
 import { durationOf, startOf, type TraceEvent } from "./trace-model.ts";
 
@@ -39,7 +40,9 @@ export function createScreenPlayer(
   const frames = slideFrames(events);
   const loads = events.flatMap((event) => (event.k === "load" ? [event.t - origin] : []));
   const page = events.flatMap((event) =>
-    event.k === "screen" && !isSlideEvent(event) ? [{ ...event.event, timestamp: event.t }] : [],
+    event.k === "screen" && !isSlideEvent(event)
+      ? [{ ...withStudyThumbs(event.event), timestamp: event.t }]
+      : [],
   );
   const replayer = new Replayer(
     [marker(origin), ...page, marker(origin + total)] as eventWithTime[],
