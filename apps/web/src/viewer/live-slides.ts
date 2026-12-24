@@ -95,7 +95,8 @@ export function reviewStateOf(
   me: string | undefined,
 ): string | undefined {
   const inTask = slide?.reviews?.filter((review) => review.task_id === taskId) ?? [];
-  return (inTask.find((review) => review.user_id === me) ?? inTask[0])?.state;
+  const mine = inTask.find((review) => review.user_id === me);
+  return (mine ?? inTask.find((review) => review.user_id === undefined))?.state;
 }
 
 export const submittedIn = (
