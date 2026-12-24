@@ -5,8 +5,8 @@ import { inspectRecording } from "./recorded-text.ts";
 
 test.use({ viewport: { width: 1280, height: 900 } });
 
-const secret = "Jane Doe 1970-01-01";
-const secretWords = ["Jane", "Doe", "1970-01"];
+const secret = "Janetta Dobrovska 1970-01-01";
+const secretWords = ["Janetta", "Dobrovska", "1970-01"];
 
 const startTask = (page: Page) => page.getByRole("button", { name: "Start task" }).click();
 
@@ -233,9 +233,9 @@ test("a name typed anywhere and pictures from other places never reach a stored 
   const search = await task.evaluate(() => `${location.origin}/search`);
   await task.goto(search);
   const field = task.getByLabel("Search everything");
-  await field.fill("Jane Doe");
+  await field.fill("Janetta Dobrovska");
   await expect(task).toHaveURL(/q=Jane/);
-  await expect(task.getByText('Nothing matches "Jane Doe"')).toBeVisible();
+  await expect(task.getByText('Nothing matches "Janetta Dobrovska"')).toBeVisible();
   await task.waitForTimeout(2500);
   await task.reload();
   await task.waitForTimeout(2500);

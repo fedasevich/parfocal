@@ -5,7 +5,7 @@ import { inspectRecording } from "./recorded-text.ts";
 test.use({ viewport: { width: 1280, height: 900 } });
 
 const fakeStoreKey = "parfocal.fake.study-runs";
-const secret = "Jane Doe 1970-01-01";
+const secret = "Janetta Dobrovska 1970-01-01";
 const seqQuestion = "Overall, how difficult or easy was this task to complete?";
 
 const tasks = [
@@ -142,7 +142,7 @@ test("a session recorded in one browser uploads and replays with camera moves in
   expect(parts.join("\n")).toContain('"k":"camera"');
   const report = inspectRecording(
     parts.flatMap((part) => JSON.parse(part) as { t: number }[]).sort((a, b) => a.t - b.t),
-    ["Jane", "Doe", "1970-01"],
+    ["Janetta", "Dobrovska", "1970-01"],
   );
   expect(report.leaks).toEqual([]);
   expect(report.strayImages).toEqual([]);
