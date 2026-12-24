@@ -135,6 +135,18 @@ export function virtualLadder(levels: readonly PixelLevel[], tileSize: number): 
   }
 }
 
+function interleave(
+  planes: readonly PixelArray[],
+  out: Uint8Array<ArrayBuffer>,
+): Uint8Array<ArrayBuffer> {
+  for (let channel = 0; channel < 3; channel++) {
+    const plane = planes[channel];
+    if (plane === undefined) throw new UnsupportedVivSourceError(`plane ${channel} is missing`);
+    for (let from = 0, to = channel; to < out.length; from++, to += 3) out[to] = plane[from] ?? 0;
+  }
+  return out;
+}
+
 export function boxDownsampleToInterleaved(
   planes: readonly PixelArray[],
   sourceWidth: number,
@@ -144,6 +156,9 @@ export function boxDownsampleToInterleaved(
   height: number,
 ): Uint8Array<ArrayBuffer> {
   const out = new Uint8Array(width * height * 3);
+  if (residual === 1 && sourceWidth === width && sourceHeight === height) {
+    return interleave(planes, out);
+  }
   for (let channel = 0; channel < 3; channel++) {
     const plane = planes[channel];
     if (plane === undefined) throw new UnsupportedVivSourceError(`plane ${channel} is missing`);

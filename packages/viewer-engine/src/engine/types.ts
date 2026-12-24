@@ -124,6 +124,7 @@ export interface ViewerEngineOptions<Slide extends EngineSlide = EngineSlide> {
   readonly devicePixelRatio?: () => number;
   readonly cameraProfile?: CameraProfile;
   readonly observeResize?: ResizeObserve;
+  readonly observePixelRatio?: (onChange: () => void) => Unsubscribe;
   readonly interaction?: InteractionSignal;
 }
 

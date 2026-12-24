@@ -2,6 +2,10 @@ export const tileFadeProp = "tileFade";
 
 export const defaultTileFadeMs = 200;
 
+export function tileFadeDuration(chosen: number | undefined, reducedMotion: boolean): number {
+  return chosen ?? (reducedMotion ? 0 : defaultTileFadeMs);
+}
+
 export interface TileFade {
   readonly durationMs: number;
   readonly opacityOf: (content: object) => number;
