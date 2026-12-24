@@ -29,6 +29,7 @@ function Failure({ message }: { message: string | undefined }) {
 type NewProjectFormProps = {
   code: string;
   taxonomies: TaxonomyOption[];
+  workspaceTaxonomy?: string | undefined;
   pending?: boolean;
   failure?: string;
   onCreate: (values: NewProjectValues) => void;
@@ -38,6 +39,7 @@ type NewProjectFormProps = {
 function NewProjectForm({
   code,
   taxonomies,
+  workspaceTaxonomy,
   pending = false,
   failure,
   onCreate,
@@ -49,7 +51,7 @@ function NewProjectForm({
   const [template, setTemplate] = useState<AnalysisChoice>("sentinel-node");
   const [pickedTaxonomy, setPickedTaxonomy] = useState<string | undefined>(undefined);
   const [tried, setTried] = useState(false);
-  const taxonomyId = pickedTaxonomy ?? defaultTaxonomyFor(template);
+  const taxonomyId = pickedTaxonomy ?? workspaceTaxonomy ?? defaultTaxonomyFor(template);
   const taxonomy = taxonomies.find((option) => option.id === taxonomyId) ?? taxonomies[0];
   const values: NewProjectValues = { name: name.trim(), template, taxonomy: taxonomyId };
   const problem = tried ? projectProblem(values) : null;

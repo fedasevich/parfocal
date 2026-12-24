@@ -4,7 +4,6 @@ import type { Target } from "@parfocal/api-client";
 import { targetHref } from "../src/shell/notification-target.ts";
 import { pageTitleOf, routeTitleOf } from "../src/shell/page-title-parts.ts";
 import { reloadForStaleChunk } from "../src/shell/stale-chunks.ts";
-import { initialsOf } from "../src/shell/workspace-initials.ts";
 import { cellSampleOf, correctedMode, viewerModeOf } from "../src/viewer/viewer-mode.ts";
 
 const origin = { route: "home" as const };
@@ -141,10 +140,4 @@ test("a chunk that fails to load without a connection never reloads the page", (
   online = true;
   assert.equal(reloadForStaleChunk(place), true);
   assert.equal(reloads, 1);
-});
-
-test("workspaces of one organisation get initials from their own name", () => {
-  assert.equal(initialsOf("ČVUT · Medical Imaging Group"), "MI");
-  assert.equal(initialsOf("ČVUT · Machine Learning Lab"), "ML");
-  assert.equal(initialsOf("Brno Pathology"), "BP");
 });

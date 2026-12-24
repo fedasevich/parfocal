@@ -2,6 +2,7 @@ import {
   type Project,
   useCreateFolder,
   useCreateProject,
+  useGetMySettingLayers,
   useListProjects,
   useListTaxonomyTemplates,
 } from "@parfocal/api-client";
@@ -26,11 +27,13 @@ export function NewProjectDrawer({
   const queryClient = useQueryClient();
   const projects = okData(useListProjects().data) ?? [];
   const taxonomies = taxonomyOptions(okData(useListTaxonomyTemplates().data) ?? []);
+  const labClasses = okData(useGetMySettingLayers().data)?.lab.values.default_classes;
   const create = useCreateProject();
   return (
     <NewProjectForm
       code={nextCode(projects)}
       taxonomies={taxonomies}
+      workspaceTaxonomy={taxonomies.find((option) => option.id === labClasses)?.id}
       pending={create.isPending}
       {...failureText(create.error)}
       onClose={onClose}

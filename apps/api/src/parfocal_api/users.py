@@ -1,4 +1,5 @@
 import re
+import unicodedata
 import uuid
 from datetime import date, datetime
 from typing import Annotated, Any, Self
@@ -68,7 +69,8 @@ LOGO_COLOURS = (
 
 
 def logo_mark_of(name: str) -> str:
-    words = [word for word in re.split(r"[^A-Za-z0-9]+", name) if word]
+    plain = unicodedata.normalize("NFKD", name.rsplit(" · ", 1)[-1]).encode("ascii", "ignore")
+    words = [word for word in re.split(r"[^A-Za-z0-9]+", plain.decode()) if word]
     letters = "".join(word[0] for word in words[:2]).upper()
     return letters or "W"
 

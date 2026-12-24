@@ -3278,10 +3278,6 @@ msgstr ""
 msgid "A run finished on this slide. Load last run shows it."
 msgstr ""
 
-#: src/screens/admin/workspace-settings.tsx
-msgid "A sentinel node is staged by the size of its largest deposit, so this stays hidden unless you ask for it."
-msgstr ""
-
 #: src/screens/admin/connect-model.tsx
 msgid "A server your lab runs, next to Parfocal's models"
 msgstr ""
@@ -5347,10 +5343,6 @@ msgstr ""
 
 #: src/screens/jobs/run-outputs-zone.tsx
 msgid "Cell outlines"
-msgstr ""
-
-#: src/screens/admin/workspace-settings.tsx
-msgid "Cell slides"
 msgstr ""
 
 #: src/annotations/smart-typing.tsx
@@ -8871,10 +8863,6 @@ msgstr ""
 msgid "For each statement, pick how much you agree. Go with your first reaction."
 msgstr ""
 
-#: src/screens/admin/workspace-settings.tsx
-msgid "For example a block chosen for molecular testing."
-msgstr ""
-
 #: src/screens/new-task/reviewers-step.tsx
 msgid "For example an expert for the hard ones."
 msgstr ""
@@ -8930,10 +8918,6 @@ msgstr ""
 
 #: src/screens/upload/overlays.tsx
 msgid "For scripts. Add slides and result sets to {projectCode} with one call."
-msgstr ""
-
-#: src/screens/admin/workspace-settings.tsx
-msgid "For slides where the lab asks for tumor cellularity, the number line says whether the tumor share is above or below a cutoff whatever the unsure cells are."
 msgstr ""
 
 #: src/screens/upload/files-step.tsx
@@ -9430,7 +9414,6 @@ msgstr ""
 
 #: ../../packages/ui/src/components/display-panel.tsx
 #: ../../packages/ui/src/components/visualize.tsx
-#: src/screens/admin/workspace-settings.tsx
 #: src/screens/new-task/how-step.tsx
 #: src/screens/settings/settings-screen.tsx
 msgid "Hidden"
@@ -10981,10 +10964,6 @@ msgstr ""
 
 #: src/study/trace/replay-panel.tsx
 msgid "Loading the slide picture"
-msgstr ""
-
-#: src/screens/admin/workspace-settings.tsx
-msgid "Loading the tumor share result"
 msgstr ""
 
 #: src/screens/upload/live-page.tsx
@@ -17180,10 +17159,6 @@ msgstr ""
 msgid "Sentinel node"
 msgstr ""
 
-#: src/screens/admin/workspace-settings.tsx
-msgid "Sentinel nodes"
-msgstr ""
-
 #: ../../packages/ui/src/components/new-forms.tsx
 msgid "Sentinel nodes, model B validation"
 msgstr ""
@@ -17637,7 +17612,6 @@ msgstr ""
 
 #: ../../packages/ui/src/components/visualize.tsx
 #: src/screens/admin/sections.tsx
-#: src/screens/admin/workspace-settings.tsx
 msgid "Shown"
 msgstr ""
 
@@ -19515,10 +19489,6 @@ msgstr ""
 msgid "the current data"
 msgstr ""
 
-#: src/screens/admin/workspace-settings.tsx
-msgid "The cutoff is {value}%."
-msgstr ""
-
 #: ../../packages/ui/src/components/viewer-notices.tsx
 msgid "The dashed orange outline is theirs. Yours is deleted."
 msgstr ""
@@ -20403,14 +20373,6 @@ msgstr ""
 
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "The training data holds only cells a person checked or drew."
-msgstr ""
-
-#: src/screens/admin/workspace-settings.tsx
-msgid "The tumor share result is hidden."
-msgstr ""
-
-#: src/screens/admin/workspace-settings.tsx
-msgid "The tumor share result is shown."
 msgstr ""
 
 #: src/screens/admin/sections.tsx
@@ -21314,10 +21276,6 @@ msgstr ""
 msgid "Tumor areas"
 msgstr ""
 
-#: src/screens/admin/workspace-settings.tsx
-msgid "Tumor cells as a share of the cells typed."
-msgstr ""
-
 #: ../../packages/ui/src/components/inspector.tsx
 msgid "Tumor cells not counted yet"
 msgstr ""
@@ -21367,14 +21325,6 @@ msgstr ""
 
 #: src/screens/jobs/run-outputs-zone.tsx
 msgid "Tumor regions and heatmap"
-msgstr ""
-
-#: src/screens/admin/workspace-settings.tsx
-msgid "Tumor share cutoff"
-msgstr ""
-
-#: src/screens/admin/workspace-settings.tsx
-msgid "Tumor share result"
 msgstr ""
 
 #: src/screens/developer/developer-screen.tsx

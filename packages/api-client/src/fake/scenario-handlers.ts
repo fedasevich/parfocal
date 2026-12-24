@@ -51,6 +51,7 @@ import { fakeStudySeat } from "./study-seat.ts";
 import { submittedThisSession } from "./submitted-slides.ts";
 import { fakeView } from "./view.ts";
 import { toReviewTaskDetail } from "./work-handlers.ts";
+import { savedLogo } from "./workspace-join-handlers.ts";
 import {
   activeFakeWorkspace,
   fakeWorkspaces,
@@ -59,6 +60,8 @@ import {
 } from "./workspace-scene.ts";
 
 const me = () => people[fakeView().viewer];
+
+const brandAt = (index: number) => (index === 0 ? savedLogo() : workspaceBrands[index]);
 
 const toWorkspace = (workspace: (typeof workspaces)[number], index: number): Workspace => ({
   tenant_id: workspace.id,
@@ -69,8 +72,8 @@ const toWorkspace = (workspace: (typeof workspaces)[number], index: number): Wor
   kind: workspace.kind,
   status: "active",
   organisation_name: workspace.organisation,
-  logo: workspaceBrands[index]?.logo ?? workspace.name.slice(0, 2).toUpperCase(),
-  logo_colour: workspaceBrands[index]?.colour ?? "#2f6fdf",
+  logo: brandAt(index)?.logo ?? workspace.name.slice(0, 2).toUpperCase(),
+  logo_colour: brandAt(index)?.colour ?? "#2f6fdf",
 });
 
 const scenarioMe = (): Me => ({
