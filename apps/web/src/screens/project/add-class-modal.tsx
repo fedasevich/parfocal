@@ -65,6 +65,7 @@ export function AddClassModal({
       width={480}
       hint={t`Classes from imports can map to it later.`}
       primaryLabel={saving ? t`Saving` : t`Add class`}
+      primaryBusy={saving}
       blockers={tried ? blockers : []}
       blockersTitle={t`Before you can add the class`}
       onPrimary={() => {
