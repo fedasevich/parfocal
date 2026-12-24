@@ -131,5 +131,5 @@ test("a cell retype press paints quickly @budget", async ({ page }) => {
   console.log(
     `PRESS extra ${extraObjects} retype paint ms ${times.join(",")} long tasks ms ${longTasks.join(",")}`,
   );
-  if (throttle === 1) expect(Math.min(...times)).toBeLessThan(100);
+  if (throttle === 1) expect(Math.min(...times)).toBeLessThan(budgetMs);
 });
