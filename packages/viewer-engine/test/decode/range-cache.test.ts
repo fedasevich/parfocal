@@ -203,6 +203,34 @@ describe("the shared range cache", () => {
     assert.equal(server.seen.length, 1);
   });
 
+  it("stops reading when a server ignores the range and sends the whole slide", async () => {
+    let sent = 0;
+    let stopped = false;
+    const whole = (() =>
+      Promise.resolve(
+        new Response(
+          new ReadableStream<Uint8Array>(
+            {
+              pull(controller) {
+                sent += blockSize;
+                controller.enqueue(new Uint8Array(blockSize));
+                if (sent >= blockSize * 1000) controller.close();
+              },
+              cancel() {
+                stopped = true;
+              },
+            },
+            { highWaterMark: 0 },
+          ),
+          { status: 200 },
+        ),
+      )) as typeof globalThis.fetch;
+    const cache = createRangeCache({ blockSize, fetch: whole });
+    await assert.rejects(cache.get(url, "bytes=0-10"), /status 200/);
+    assert.equal(sent, 0);
+    assert.ok(stopped);
+  });
+
   it("asks for the exact range when a block would reach into bytes the edge refuses", async () => {
     const file = fileOf(100);
     const server = fakeServer(file, { restricted: [[40, 60]] });
