@@ -408,3 +408,4 @@ Status is one of `Proposed`, `Accepted`, `Rejected` or `Superseded by NNNN`.
 | [0453](0453-one-tour-with-a-short-version-per-role.md) | One tour, with a short version that follows the person's role | Accepted | 2026-12-23 |
 | [0454](0454-rrweb-records-and-replays-study-sessions.md) | rrweb records and replays study sessions | Accepted | 2026-12-24 |
 | [0455](0455-study-recordings-live-in-the-object-store.md) | Study recordings live in the object store, with their rows as an index | Accepted | 2026-12-24 |
+| [0456](0456-hue-means-type-and-amber-means-low-certainty.md) | Hue means the type, and amber means low certainty | Accepted | 2026-12-24 |

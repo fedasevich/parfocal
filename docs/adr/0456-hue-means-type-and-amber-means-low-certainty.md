@@ -1,4 +1,4 @@
-# XXXX. Hue means the type, and amber means low certainty
+# 0456. Hue means the type, and amber means low certainty
 
 - Date: 2026-12-24
 - Status: Accepted
