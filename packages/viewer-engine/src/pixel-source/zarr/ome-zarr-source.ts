@@ -367,11 +367,16 @@ async function openStore(
     const planes = Array.from({ length: channelCount }, () => allocate(dtype, width * height));
     let anyPresent = false;
     const columns = tileColumns(level);
-    for (const number of tilesIn(level, window)) {
-      const tile = tileWindow(level, number % columns, Math.floor(number / columns));
-      const result = isAbsentTile(level.absentTiles, number)
-        ? ({ absent: true, width: tile[2] - tile[0], height: tile[3] - tile[1] } as const)
-        : await readWindow(level, tile, signal);
+    const parts = await Promise.all(
+      tilesIn(level, window).map(async (number) => {
+        const tile = tileWindow(level, number % columns, Math.floor(number / columns));
+        const result = isAbsentTile(level.absentTiles, number)
+          ? absentOver(tile)
+          : await readWindow(level, tile, signal);
+        return { tile, result };
+      }),
+    );
+    for (const { tile, result } of parts) {
       const left = Math.max(x0, tile[0]);
       const top = Math.max(y0, tile[1]);
       const right = Math.min(x1, tile[2]);
