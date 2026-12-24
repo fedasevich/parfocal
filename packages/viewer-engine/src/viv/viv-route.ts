@@ -13,7 +13,7 @@ import {
   type WorkerRegionReader,
 } from "../decode/worker-reader.ts";
 import { slideTint } from "../engine/brightness.ts";
-import { animationFrames, systemClock } from "../engine/environment.ts";
+import { animationFrames, prefersReducedMotion, systemClock } from "../engine/environment.ts";
 import { createGuardedFrames } from "../engine/guarded-frames.ts";
 import {
   defaultWatchdogMs,
@@ -47,7 +47,7 @@ import {
 import type { PixelSlide } from "./pixel-slide.ts";
 import { createPrefetcher, type Prefetcher } from "./prefetch.ts";
 import { SlideImageLayer } from "./slide-image-layer.ts";
-import { createTileFade, installTileFade, tileFadeProp } from "./tile-fade.ts";
+import { createTileFade, installTileFade, tileFadeDuration, tileFadeProp } from "./tile-fade.ts";
 import type { TileLoadState } from "./tile-wait.ts";
 import {
   type ChannelDisplay,
@@ -78,6 +78,8 @@ function stableChannelInputs(levels: VivChannelLevels, selections: readonly obje
 }
 
 const idleFramesRequired = 2;
+
+const fadeStepMs = 8;
 
 const unpickable: object = { pickable: false };
 
@@ -193,7 +195,10 @@ export function createVivRoute(
   installTileInterpolation(BitmapLayer);
   installTileFade(DeckBitmapLayer);
   const fadeClock = options.tileFade?.now ?? systemClock;
-  const tileFade = createTileFade(fadeClock, options.tileFade?.durationMs);
+  const tileFade = createTileFade(
+    fadeClock,
+    tileFadeDuration(options.tileFade?.durationMs, prefersReducedMotion()),
+  );
   const interpolationRule = options.interpolation ?? defaultInterpolationRule;
   const reportError =
     options.onError ??
@@ -485,7 +490,10 @@ export function createVivRoute(
   const settled = (): boolean => {
     if (failure !== null) return true;
     if (!gpuUsable() || movingDetail) return false;
-    if (tileFade.active()) return false;
+    if (tileFade.active()) {
+      if (fadeClock() - drawStartedAt >= fadeStepMs) deck.redraw("parfocal tile fade");
+      return false;
+    }
     if (tileFade.endsAt() > drawStartedAt) {
       changes++;
       deck.redraw("parfocal tile fade end");
