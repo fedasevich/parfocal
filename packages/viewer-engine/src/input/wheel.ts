@@ -15,6 +15,7 @@ export interface WheelDelta {
 export interface WheelClassifier {
   readonly device: WheelDevice;
   readonly mouseEvidence: number;
+  readonly lastNotch: number;
 }
 
 export type WheelIntent =
@@ -26,13 +27,17 @@ export const wheelPagePixels = 400;
 export const macMouseWheelStep = 4.000244140625;
 export const mouseNotchMinimum = 50;
 export const trackpadDeltaMaximum = 4;
-export const mouseEvidenceNeeded = 2;
+export const mouseEvidenceNeeded = 3;
 export const pinchDeltaMaximum = 40;
 
 const pixelMode = 0;
 const lineMode = 1;
 
-export const freshWheelClassifier: WheelClassifier = { device: "mouse", mouseEvidence: 0 };
+export const freshWheelClassifier: WheelClassifier = {
+  device: "mouse",
+  mouseEvidence: 0,
+  lastNotch: 0,
+};
 
 export function wheelPixels(deltaMode: number): number {
   if (deltaMode === lineMode) return wheelLinePixels;
@@ -70,14 +75,22 @@ function looksLikeMouse(input: WheelDelta): boolean {
   return Number.isInteger(delta) && Math.abs(delta) >= mouseNotchMinimum;
 }
 
+function repeatsNotch(last: number, step: number): boolean {
+  if (last === 0) return false;
+  return Math.max(last, step) % Math.min(last, step) === 0;
+}
+
 export function classifyWheel(state: WheelClassifier, input: WheelDelta): WheelClassifier {
   if (input.ctrlKey || input.metaKey) return state;
-  if (looksLikeTrackpad(input)) return { device: "trackpad", mouseEvidence: 0 };
-  if (!looksLikeMouse(input)) return state;
-  const definite = input.deltaMode !== pixelMode || isMacMouseStep(mainDelta(input));
-  const mouseEvidence = state.mouseEvidence + 1;
+  if (looksLikeTrackpad(input)) {
+    return { device: "trackpad", mouseEvidence: 0, lastNotch: 0 };
+  }
+  if (!looksLikeMouse(input)) return { ...state, mouseEvidence: 0, lastNotch: 0 };
+  const lastNotch = Math.abs(mainDelta(input));
+  const definite = input.deltaMode !== pixelMode || isMacMouseStep(lastNotch);
+  const mouseEvidence = repeatsNotch(state.lastNotch, lastNotch) ? state.mouseEvidence + 1 : 1;
   const device = definite || mouseEvidence >= mouseEvidenceNeeded ? "mouse" : state.device;
-  return { device, mouseEvidence };
+  return { device, mouseEvidence, lastNotch };
 }
 
 export function wheelEventOctaves(

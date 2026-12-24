@@ -41,5 +41,5 @@ The listeners and their intents work for dispatched events. Whether a real Mac t
 
 ## Follow-ups
 
-- TODO: record the Mac trackpad in Safari and Chrome, and the Windows precision touchpad, with the recorder above. Until then the four fixtures stay synthetic and the DEV-013 hardware part stays open.
-- TODO: confirm on a real Mac that a two-finger click in Chrome fires `pointerdown` with button 2, and in Safari with Ctrl and button 0.
+- The Mac trackpad was recorded in Safari and Chrome on 2026-12-24 ([result](2026-12-24-mac-trackpad-recordings.md)). A two-finger click fires `pointerdown` with button 2 and no Ctrl in both browsers.
+- TODO: record the Windows precision touchpad, or drop it if the owner has no Windows laptop.

@@ -1,4 +1,4 @@
 status: review
 by: claude
 since: 2026-10-23
-note: Waits for the owner to record input traces at /spikes/input-traces, or to drop the Windows part.
+note: Mac trackpad traces recorded and in the tests since 2026-12-24. Waits for the owner to record a mouse, and a Windows touchpad or drop it
