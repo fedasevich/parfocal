@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import type { ReviewTaskDetail } from "@parfocal/api-client";
+import { type ReviewTaskDetail, useGetMe } from "@parfocal/api-client";
 import { Icon } from "@parfocal/ui/components/icon";
 import { Popover, PopoverContent, PopoverTrigger } from "@parfocal/ui/components/popover";
 import { ProgressRing } from "@parfocal/ui/components/progress-meter";
@@ -8,11 +8,13 @@ import { ViewedRing } from "@parfocal/ui/components/viewed-ring";
 import { useBindings } from "../keys/personal-keys.ts";
 import { useHotkeys } from "../keys/use-hotkeys.ts";
 import { formatDue } from "../screens/format.ts";
+import { okData } from "../screens/placeholder.tsx";
 import type { LiveReview } from "./live-review.ts";
 import {
   type LiveSlideList,
   liveDecisionSplit,
   stepLiveSlide,
+  submittedIn,
   timeLeftText,
 } from "./live-slides.ts";
 import type { SlideLoad } from "./slide-load.ts";
@@ -59,6 +61,7 @@ export function LiveProgress({
   onOpenSlide,
 }: LiveProgressProps) {
   const { t } = useLingui();
+  const me = okData(useGetMe().data)?.user_id;
   const position = list.position;
   const timeLeft = timeLeftText(position, list.total);
   const inTask = task !== undefined && load?.task != null && position > 0;
@@ -120,7 +123,7 @@ export function LiveProgress({
             onWholeSlide={onPeek}
             position={position}
             slideTotal={list.total}
-            submittedCount={position - 1}
+            submittedCount={submittedIn(list.slides, task.id, me)}
             dueText={task.due_on ? formatDue(task.due_on) : t`No due date`}
             timeLeft={timeLeft ?? t`Last slide`}
             onPrevious={previous === undefined ? undefined : () => onOpenSlide(previous)}

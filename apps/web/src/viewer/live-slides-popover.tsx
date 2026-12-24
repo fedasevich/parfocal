@@ -3,6 +3,7 @@ import {
   getGetSlideAiProgressQueryOptions,
   type ReviewTaskDetail,
   useGetFolder,
+  useGetMe,
 } from "@parfocal/api-client";
 import { type SlideRowData, SlidesPopover } from "@parfocal/ui/components/review-popovers";
 import { useQueries } from "@tanstack/react-query";
@@ -45,6 +46,7 @@ export function LiveSlidesPopover({
 }: LiveSlidesPopoverProps) {
   const { t } = useLingui();
   const goTo = useGoTo();
+  const me = okData(useGetMe().data)?.user_id;
   const scopeHeading: Record<LiveSlideScope, string> = {
     task: t`Slides in this task`,
     folder: t`Slides in this folder`,
@@ -69,6 +71,7 @@ export function LiveSlidesPopover({
       task === undefined
         ? undefined
         : { id: task.id, slideIds: task.slides.map((slide) => slide.slide_id) },
+    me,
     currentSetNames: load?.resultSets.map((set) => set.name),
   });
   const building = [...groups.folderRows, ...groups.outsideRows]

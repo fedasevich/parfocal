@@ -6,7 +6,11 @@ export type LiveSlideRow = {
   readonly folder: { readonly id: string; readonly name: string } | null;
   readonly status: string;
   readonly result_sets: readonly { readonly name: string }[];
-  readonly reviews?: readonly { readonly task_id: string; readonly state: string }[];
+  readonly reviews?: readonly {
+    readonly task_id: string;
+    readonly user_id: string;
+    readonly state: string;
+  }[];
 };
 
 export type LiveSlideScope = "task" | "folder" | "project";
@@ -85,6 +89,22 @@ export function liveDecisionSplit(
   return { agree, disagree, unsure, open: total - decided, decided, total };
 }
 
+export function reviewStateOf(
+  slide: LiveSlideRow | undefined,
+  taskId: string | undefined,
+  me: string | undefined,
+): string | undefined {
+  const inTask = slide?.reviews?.filter((review) => review.task_id === taskId) ?? [];
+  return (inTask.find((review) => review.user_id === me) ?? inTask[0])?.state;
+}
+
+export const submittedIn = (
+  slides: readonly LiveSlideRow[],
+  taskId: string,
+  me: string | undefined,
+): number =>
+  slides.filter((slide) => submittedStates.has(reviewStateOf(slide, taskId, me) ?? "")).length;
+
 const minutesPerSlide = 20;
 
 export function timeLeftText(position: number, total: number): string | null {
@@ -148,6 +168,7 @@ export function liveSlideGroups(input: {
     | undefined;
   readonly task: { readonly id: string; readonly slideIds: readonly string[] } | undefined;
   readonly currentSetNames?: readonly string[] | undefined;
+  readonly me?: string | undefined;
 }): LiveSlideGroups {
   const byId = new Map(
     [...input.list.slides, ...input.slides].map((slide): [string, LiveSlideRow] => [
@@ -164,7 +185,7 @@ export function liveSlideGroups(input: {
       current && input.currentSetNames !== undefined
         ? input.currentSetNames
         : (known?.result_sets ?? []).map((set) => set.name);
-    const mine = known?.reviews?.find((review) => review.task_id === input.task?.id)?.state;
+    const mine = reviewStateOf(known, input.task?.id, input.me);
     const status: LivePopoverRow["status"] = current
       ? { label: input.task ? "In review" : "Open", tone: "accent" }
       : building
