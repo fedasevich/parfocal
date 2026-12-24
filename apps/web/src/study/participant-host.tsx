@@ -3,6 +3,7 @@ import { Button } from "@parfocal/ui/components/button";
 import { Icon } from "@parfocal/ui/components/icon";
 import { RadioGroup, RadioRow } from "@parfocal/ui/components/radio-group";
 import { SmallModal } from "@parfocal/ui/components/small-modal";
+import { Zone } from "@parfocal/ui/components/zone";
 import { useRouter, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -56,7 +57,7 @@ const appProbe = (): PageProbe => ({
     [...document.body.children]
       .filter((element): element is HTMLElement => element instanceof HTMLElement)
       .filter(outsideStudy)
-      .map((element) => element.innerText)
+      .map((element) => element.textContent)
       .join("\n"),
   attribute: (selector, name) =>
     [...document.querySelectorAll(selector)].find(outsideStudy)?.getAttribute(name) ?? null,
@@ -280,7 +281,7 @@ function TaskBar({
         >
           <section
             aria-label={t`Study task`}
-            className="pointer-events-auto flex max-w-3xl items-center gap-3 rounded-[14px] border border-line bg-surf-panel px-4 py-2.5 shadow-pop"
+            className="pointer-events-auto flex max-w-3xl items-center gap-3 rounded-zone border border-line bg-surf-panel px-4 py-2.5 shadow-pop"
             data-testid="study-task-bar"
             ref={bar}
           >
@@ -352,10 +353,10 @@ function TaskDoneOverlay({ title, success }: { title: string; success: boolean }
       {...{ [studyUiAttribute]: "" }}
       className="fixed inset-0 z-[70] grid place-items-center bg-surf-page/40 p-6 backdrop-blur-md motion-safe:animate-[pf-fade-in_var(--motion-slow)_ease-out]"
     >
-      <div
+      <Zone
         role="status"
         data-testid="study-task-done"
-        className="grid w-full max-w-xl justify-items-center gap-3 rounded-[14px] border border-line bg-surf-panel p-8 text-center shadow-pop"
+        className="w-full max-w-xl justify-items-center gap-3 p-8 text-center shadow-pop"
       >
         <span
           aria-hidden="true"
@@ -367,7 +368,7 @@ function TaskDoneOverlay({ title, success }: { title: string; success: boolean }
           {success ? <Trans>Task done</Trans> : <Trans>Task closed</Trans>}
         </p>
         <p className="text-title font-semibold">{title}</p>
-      </div>
+      </Zone>
     </div>
   );
 }

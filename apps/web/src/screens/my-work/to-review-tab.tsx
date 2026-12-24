@@ -58,6 +58,7 @@ function ContinueHero({ task, resume }: { task: MyTask; resume: ResumeTarget }) 
   const minutes = minutesLeft(task.slides_submitted, task.slides_assigned);
   return (
     <ZoneHero
+      highlight
       data-vt-source=""
       media={
         <SlideThumb
@@ -127,7 +128,7 @@ function MentionRow({ item }: { item: InboxItem }) {
           </>
         ) : null}
         {said ? <>: {said}</> : null}
-        <small className="mt-0.75 block text-caption text-fg-faint">
+        <small className="mt-0.75 block text-caption text-fg-dim">
           {relativeTime(new Date(item.created_at), now())}
         </small>
       </div>

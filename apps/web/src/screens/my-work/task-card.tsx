@@ -1,5 +1,7 @@
 import { Button } from "@parfocal/ui/components/button";
 import { ProgressBar } from "@parfocal/ui/components/progress-meter";
+import { Zone } from "@parfocal/ui/components/zone";
+import { cn } from "@parfocal/ui/lib/utils";
 
 export type TaskCardProps = {
   selected?: boolean;
@@ -27,9 +29,15 @@ export function TaskCard({
   onSelect,
 }: TaskCardProps) {
   return (
-    <li
+    <Zone
+      as="li"
+      highlight={selected}
       data-task-card=""
-      className={`m-0 grid list-none items-center gap-3.5 rounded-xl border px-3.5 py-(--density-list-row-y) ${action ? "grid-cols-[6px_1fr_auto_auto]" : "grid-cols-[6px_1fr_auto]"} ${selected ? "border-accent bg-accent-soft" : "border-line bg-chrome hover:border-line-strong"}`}
+      className={cn(
+        "m-0 list-none items-center gap-3.5 px-3.5 py-(--density-list-row-y)",
+        action ? "grid-cols-[6px_1fr_auto_auto]" : "grid-cols-[6px_1fr_auto]",
+        !selected && "hover:border-line-strong",
+      )}
     >
       <button
         type="button"
@@ -52,7 +60,7 @@ export function TaskCard({
             {title}
           </b>
           <small
-            className={`mt-0.5 block text-caption text-fg-faint ${progress || description ? "mb-1.5" : ""}`}
+            className={`mt-0.5 block text-caption text-fg-dim ${progress || description ? "mb-1.5" : ""}`}
           >
             {sub}
           </small>
@@ -80,6 +88,6 @@ export function TaskCard({
           {action.label}
         </Button>
       ) : null}
-    </li>
+    </Zone>
   );
 }

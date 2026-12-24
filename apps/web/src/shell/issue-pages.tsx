@@ -18,9 +18,8 @@ type IssuePageProps = {
 export function IssuePage({ icon, title, happened, stillWorks, actions, testId }: IssuePageProps) {
   return (
     <main data-testid={testId} className="mx-auto flex max-w-xl flex-col gap-4 px-6 py-16 text-fg">
-      <Icon name={icon} size="lg" className="text-fg-dim" />
       <PageTitle>{title}</PageTitle>
-      <Banner inline tone="info" icon={icon}>
+      <Banner inline tone={icon === "warn" ? "warn" : "info"} icon={icon}>
         {happened}
       </Banner>
       {stillWorks ? <p className="m-0 text-body text-fg-dim">{stillWorks}</p> : null}
