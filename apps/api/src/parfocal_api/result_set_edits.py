@@ -63,7 +63,10 @@ async def apply(
 ) -> None:
     if not values:
         return
-    await connection.execute(update(result_sets).where(result_sets.c.id == row.id).values(**values))
+    kept = {"original_name": row.original_name or row.name} if "name" in values else {}
+    await connection.execute(
+        update(result_sets).where(result_sets.c.id == row.id).values(**values, **kept)
+    )
     details: dict[str, Any] = {
         "slide_id": str(row.slide_id),
         "fields": sorted(values),

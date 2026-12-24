@@ -12,10 +12,10 @@ Generated from the table models in `apps/api/src/parfocal_api/tables/` by `pnpm 
 
 | Class | Columns |
 |---|---|
-| `phi` | 29 |
-| `personal` | 108 |
+| `phi` | 30 |
+| `personal` | 109 |
 | `secret` | 17 |
-| `operational` | 916 |
+| `operational` | 923 |
 | `public` | 0 |
 
 ## adjudication_objects
@@ -42,6 +42,19 @@ Generated from the table models in `apps/api/src/parfocal_api/tables/` by `pnpm 
 | `sent_at` | operational |
 | `declined_at` | operational |
 | `declined_note` | phi |
+
+## ai_run_names
+
+| Column | Class |
+|---|---|
+| `id` | operational |
+| `tenant_id` | operational |
+| `launch_id` | operational |
+| `project_id` | operational |
+| `name` | phi |
+| `named_by_user_id` | personal |
+| `created_at` | operational |
+| `updated_at` | operational |
 
 ## annotation_versions
 
@@ -884,6 +897,7 @@ Generated from the table models in `apps/api/src/parfocal_api/tables/` by `pnpm 
 | `project_id` | operational |
 | `slide_id` | operational |
 | `name` | operational |
+| `original_name` | operational |
 | `note` | operational |
 | `model_version` | operational |
 | `source` | operational |

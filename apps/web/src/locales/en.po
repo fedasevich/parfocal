@@ -7779,6 +7779,7 @@ msgstr "Duplicate task"
 msgid "Each cell is confirmed, fixed or deleted."
 msgstr "Each cell is confirmed, fixed or deleted."
 
+#: src/screens/ai-runs/run-name-dialog.tsx
 #: src/screens/project/result-set-edit-dialog.tsx
 msgid "Each change is kept in the audit log."
 msgstr "Each change is kept in the audit log."
@@ -8231,6 +8232,10 @@ msgstr "Every result set"
 #: src/screens/upload/upload-page.tsx
 msgid "Every result set records its file, model and version."
 msgstr "Every result set records its file, model and version."
+
+#: src/screens/jobs/run-model-window.tsx
+msgid "Every run you start here gets this name in AI runs. Result sets keep the model's name."
+msgstr "Every run you start here gets this name in AI runs. Result sets keep the model's name."
 
 #: src/routes/prototype.tsx
 msgid "Every screen of the app, opened with the scenario's data. Only the dev build has this page."
@@ -10587,6 +10592,10 @@ msgstr "Leave a comment on an object ID"
 msgid "Leave a row open, or ask the reviewers to look again. Ask an adjudicator hands this row to one person, and Send several picks more rows to send together."
 msgstr "Leave a row open, or ask the reviewers to look again. Ask an adjudicator hands this row to one person, and Send several picks more rows to send together."
 
+#: src/screens/ai-runs/run-name-dialog.tsx
+msgid "Leave it empty to show {title} instead."
+msgstr "Leave it empty to show {title} instead."
+
 #: src/screens/upload/check-step.tsx
 #: src/screens/upload/live-wizard.tsx
 #: src/screens/upload/result-problems.tsx
@@ -11799,6 +11808,8 @@ msgstr "name"
 #: src/screens/admin/connect-model.tsx
 #: src/screens/admin/template-editor.tsx
 #: src/screens/admin/templates.tsx
+#: src/screens/ai-runs/run-name-dialog.tsx
+#: src/screens/jobs/run-model-window.tsx
 #: src/screens/onboarding/setup-screen.tsx
 #: src/screens/project/add-class-modal.tsx
 #: src/screens/project/folder-rename-dialog.tsx
@@ -12412,6 +12423,11 @@ msgstr "no result sets"
 msgid "No results"
 msgstr "No results"
 
+#: src/screens/ai-runs/launch-rows.tsx
+msgid "No results to show"
+msgstr "No results to show"
+
+#: src/screens/ai-runs/launch-rows.tsx
 #: src/screens/project/slides-tab.tsx
 msgid "No results yet"
 msgstr "No results yet"
@@ -15483,9 +15499,19 @@ msgstr "Removing the project of {typed}."
 
 #: ../../packages/ui/src/components/viewer-tools.tsx
 #: src/annotations/layers-tree.tsx
+#: src/screens/ai-runs/ai-run-drawer.tsx
+#: src/screens/ai-runs/launch-rows.tsx
 #: src/screens/project/folder-row-menu.tsx
 msgid "Rename"
 msgstr "Rename"
+
+#: src/screens/ai-runs/ai-run-drawer.tsx
+msgid "Rename {title}"
+msgstr "Rename {title}"
+
+#: src/screens/ai-runs/run-name-dialog.tsx
+msgid "Rename AI run"
+msgstr "Rename AI run"
 
 #. placeholder {0}: set.name
 #: src/screens/project/result-set-edit-dialog.tsx
@@ -15495,6 +15521,10 @@ msgstr "Rename every result set in this project called {0}"
 #: src/screens/project/folder-rename-dialog.tsx
 msgid "Rename folder"
 msgstr "Rename folder"
+
+#: src/screens/ai-runs/run-name-dialog.tsx
+msgid "Rename the result set"
+msgstr "Rename the result set"
 
 #: src/screens/project/folder-rename-dialog.tsx
 msgid "Renamed folder to {trimmed}."
@@ -16674,6 +16704,10 @@ msgstr "Save for this task"
 msgid "Save JSON"
 msgstr "Save JSON"
 
+#: src/screens/ai-runs/run-name-dialog.tsx
+msgid "Save name"
+msgstr "Save name"
+
 #: src/screens/admin/storage.tsx
 msgid "Save one when you import slides from a link or a bucket."
 msgstr "Save one when you import slides from a link or a bucket."
@@ -17623,6 +17657,10 @@ msgstr "showing the regions, your added region and the cells with a note or a di
 #: src/screens/admin/sections.tsx
 msgid "Shown"
 msgstr "Shown"
+
+#: src/screens/jobs/run-model-window.tsx
+msgid "Shown in AI runs, where you can change it later. Result sets keep the model's name."
+msgstr "Shown in AI runs, where you can change it later. Result sets keep the model's name."
 
 #: ../../packages/ui/src/components/viewer-notices.tsx
 msgid "Shown next: {list}."
@@ -20687,6 +20725,10 @@ msgstr "This model could not be scored. Check that every slide has a ready resul
 #: src/screens/upload/live-wizard.tsx
 msgid "This MRXS slide has no data folder"
 msgstr "This MRXS slide has no data folder"
+
+#: src/screens/ai-runs/run-name-dialog.tsx
+msgid "This names only the run. Its result sets keep their own name, which prints as the model on the report."
+msgstr "This names only the run. Its result sets keep their own name, which prints as the model on the report."
 
 #: src/routes/go.$notificationId.tsx
 msgid "This notification cannot be opened"

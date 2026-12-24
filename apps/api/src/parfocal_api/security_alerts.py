@@ -70,6 +70,7 @@ UNCHECKED_TARGETS: Mapping[AuditTarget, str] = {
     AuditTarget.REGISTERED_MODEL: "registered models are platform rows",
     AuditTarget.MAINTENANCE: "maintenance windows are platform rows",
     AuditTarget.ANNOUNCEMENT: "site validations also record announcements under this target",
+    AuditTarget.AI_RUN: "a run is a group of jobs or result sets and has no row of its own",
     AuditTarget.FEEDBACK: "feedback is sent on to the platform and has no workspace row to check",
 }
 

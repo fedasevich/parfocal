@@ -14,13 +14,22 @@ from pydantic import BaseModel
 from sqlalchemy import ColumnElement, Uuid, and_, cast, func, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
+from parfocal_api.ai_run_names import (
+    RenamingRunNotAllowedError,
+    RunName,
+    names_of,
+    save_name,
+)
 from parfocal_api.blinding import ai_hidden, sees_whole, user_of
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.model_catalogue import BY_NAME
 from parfocal_api.model_runs import actions_for, may_control
-from parfocal_api.permissions import Permission, require
-from parfocal_api.principals import Principal
+from parfocal_api.permissions import Grant, Permission, grant_of, require
+from parfocal_api.principals import Principal, database_scope
+from parfocal_api.problems import NotFoundError
 from parfocal_api.project_access import readable_slide
+from parfocal_api.projects import require_open_project
+from parfocal_api.result_set_downloads import cell_safe
 from parfocal_api.slide_embeddings import VIEW_EMBEDDING_KIND
 from parfocal_api.tables import (
     ResultSource,
@@ -48,6 +57,8 @@ from parfocal_common.tumor_maps import MODEL_VERSION as TUMOR_VERSION
 MAX_ROWS = 5000
 MAX_PAGE = 100
 IMPORTED = "imported"
+VIEW_EMBEDDING_MODEL = "view-embeddings"
+VIEW_EMBEDDING_TITLE = "Similar slides index"
 JOB_STATUSES = frozenset(status.value for status in JobStatus)
 LAUNCH_SPACE = uuid.UUID("6f1d2c8a-4b7e-4f3a-9c55-0d6a1e2b7c90")
 
@@ -108,6 +119,8 @@ class AiRunClass(BaseModel):
 
 class AiLaunch(BaseModel):
     id: uuid.UUID
+    name: str | None
+    may_rename: bool
     kind: LaunchKind
     source: RunSource
     project_id: uuid.UUID
@@ -166,6 +179,10 @@ class AiRunsPage(BaseModel):
     visible_projects_only: bool
 
 
+class AiRunNaming(BaseModel):
+    name: RunName | None
+
+
 @dataclass
 class Filters:
     project_ids: list[uuid.UUID] | None = None
@@ -179,6 +196,7 @@ class Filters:
     since: datetime | None = None
     until: datetime | None = None
     q: str | None = None
+    launch_id: uuid.UUID | None = None
 
 
 @dataclass
@@ -256,6 +274,8 @@ def period(column: Any, filters: Filters) -> list[ColumnElement[bool]]:
 
 
 def model_title(name: str) -> str:
+    if name == VIEW_EMBEDDING_MODEL:
+        return VIEW_EMBEDDING_TITLE
     model = BY_NAME.get(name)
     return model.title if model is not None else name
 
@@ -310,6 +330,7 @@ async def model_run_rows(
         .where(
             visible_slide(principal, model_runs.c.project_id, model_runs.c.slide_id),
             *period(model_runs.c.created_at, filters),
+            *([model_runs.c.batch_id == filters.launch_id] if filters.launch_id else []),
         )
         .order_by(model_runs.c.created_at.desc())
         .limit(MAX_ROWS)
@@ -404,7 +425,7 @@ async def other_job_rows(
                 source=RunSource.PARFOCAL,
                 project_id=row.project_id,
                 project_name=row.project_name,
-                model=(row.model or TUMOR_MODEL) if tumor else "view-embeddings",
+                model=(row.model or TUMOR_MODEL) if tumor else VIEW_EMBEDDING_MODEL,
                 model_version=TUMOR_VERSION if tumor else None,
                 run_id=row.id,
                 slide_id=row.slide_id,
@@ -440,6 +461,7 @@ async def imported_rows(
             result_sets.c.project_id,
             result_sets.c.slide_id,
             result_sets.c.name,
+            result_sets.c.original_name,
             result_sets.c.model_version,
             result_sets.c.created_at,
             result_sets.c.created_by_user_id,
@@ -471,7 +493,7 @@ async def imported_rows(
             key=(
                 LaunchKind.IMPORTED,
                 row.project_id,
-                row.name,
+                row.original_name or row.name,
                 row.created_at.replace(second=0, microsecond=0),
             ),
             kind=LaunchKind.IMPORTED,
@@ -648,6 +670,8 @@ def launch_of(
         )
     return AiLaunch(
         id=launch_id(first.key),
+        name=None,
+        may_rename=False,
         kind=first.kind,
         source=first.source,
         project_id=first.project_id,
@@ -701,25 +725,34 @@ def matches(launch: AiLaunch, filters: Filters) -> bool:
         not filters.sources or launch.source in filters.sources,
         not filters.gpus or any(gpu in filters.gpus for gpu in launch.gpus),
         not filters.folder or any(slide.folder == filters.folder for slide in launch.slides),
+        filters.launch_id is None or launch.id == filters.launch_id,
         filters.slide_id is None or any(s.slide_id == filters.slide_id for s in launch.slides),
     ]
     if filters.q:
         needle = filters.q.lower()
-        haystack = [launch.model, launch.model_title, launch.project_name] + [
-            slide.name or "" for slide in launch.slides
+        haystack = [
+            launch.name or "",
+            launch.model,
+            launch.model_title,
+            launch.project_name,
+            *(slide.name or "" for slide in launch.slides),
         ]
         checks.append(any(needle in text.lower() for text in haystack))
     return all(checks)
 
 
+def started_by_them(launch: AiLaunch, principal: Principal) -> bool:
+    user = user_of(principal)
+    return user is not None and launch.started_by_user_id == user
+
+
 async def launches_for(
     connection: AsyncConnection, principal: Principal, filters: Filters
 ) -> tuple[list[AiLaunch], AiRunOptions]:
-    rows = [
-        *await model_run_rows(connection, principal, filters),
-        *await other_job_rows(connection, principal, filters),
-        *await imported_rows(connection, principal, filters),
-    ]
+    rows = await model_run_rows(connection, principal, filters)
+    if filters.launch_id is None or not rows:
+        rows += await other_job_rows(connection, principal, filters)
+        rows += await imported_rows(connection, principal, filters)
     grouped: dict[tuple[Any, ...], list[Row]] = defaultdict(list)
     for row in rows:
         grouped[row.key].append(row)
@@ -741,6 +774,15 @@ async def launches_for(
     tasks = await tasks_using(connection, principal, result_set_ids)
     classes = await classes_of(connection, result_set_ids)
     every = [launch_of(group, blinded, controls, tasks, classes) for group in grouped.values()]
+    names = await names_of(connection, [launch.id for launch in every])
+    runs_models = grant_of(principal, Permission.RUN_MODELS) is Grant.ALL
+    for launch in every:
+        launch.name = names.get(launch.id)
+        launch.may_rename = (
+            runs_models
+            and launch.project_id not in archived
+            and (launch.project_id in controls or started_by_them(launch, principal))
+        )
     every.sort(key=lambda launch: launch.started_at, reverse=True)
     people = {
         launch.started_by_user_id: launch.started_by_name
@@ -831,8 +873,32 @@ async def list_ai_runs(
     )
 
 
+@router.put(
+    "/ai-runs/{launch_id}/name",
+    operation_id="renameAiRun",
+    **require(Permission.RUN_MODELS, write=True, study_participants=False),
+)
+async def rename_ai_run(
+    launch_id: uuid.UUID,
+    naming: AiRunNaming,
+    principal: CurrentPrincipal,
+    connection: TenantConnection,
+) -> AiLaunch:
+    found, _ = await launches_for(connection, principal, Filters(launch_id=launch_id))
+    tenant_id = database_scope(principal).tenant_id
+    if not found or tenant_id is None:
+        raise NotFoundError("AI run not found")
+    launch = found[0]
+    if not launch.may_rename:
+        await require_open_project(connection, launch.project_id)
+        raise RenamingRunNotAllowedError
+    await save_name(connection, principal, tenant_id, launch.project_id, launch.id, naming.name)
+    return launch.model_copy(update={"name": naming.name})
+
+
 CSV_HEADER = (
     "launch_id",
+    "name",
     "project",
     "model",
     "version",
@@ -862,6 +928,7 @@ def csv_of(launches: list[AiLaunch]) -> str:
             writer.writerow(
                 (
                     launch.id,
+                    cell_safe(launch.name or ""),
                     launch.project_name,
                     launch.model_title,
                     launch.model_version or "",

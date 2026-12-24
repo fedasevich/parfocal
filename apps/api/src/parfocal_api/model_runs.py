@@ -22,6 +22,7 @@ from sqlalchemy import ColumnElement, Integer, cast, false, func, select, text, 
 from sqlalchemy.ext.asyncio import AsyncConnection
 from starlette.concurrency import run_in_threadpool
 
+from parfocal_api.ai_run_names import RunName, save_name
 from parfocal_api.annotations import MultiPolygonGeometry, PolygonGeometry, checked
 from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record
 from parfocal_api.blinding import ai_hidden, ai_hidden_on
@@ -240,6 +241,7 @@ SCOPES: TypeAdapter[SlideScope | ViewScope | SelectionScope] = TypeAdapter(RunSc
 class ModelRunDraft(Closed):
     slide_ids: Annotated[list[uuid.UUID], Field(min_length=1, max_length=MAX_SLIDES)]
     task_id: uuid.UUID | None = None
+    name: RunName | None = None
     scope: RunScope
     parameters: RunChoices
 
@@ -819,6 +821,8 @@ async def start_model_runs(
                 "tier": settings.tier.value if settings.tier else None,
             },
         )
+    if draft.name is not None:
+        await save_name(connection, principal, project.tenant_id, project_id, batch_id, draft.name)
     await run_in_threadpool(wake_pool_for(parameters.detector.name), pools)
     return await runs_by_jobs(connection, job_ids)
 

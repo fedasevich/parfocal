@@ -29,11 +29,13 @@ import {
   hasResults,
   isGoing,
   launchFound,
+  modelText,
   retryable,
   slideName,
   sourceText,
   titleOf,
 } from "./ai-runs-model.ts";
+import { RunNameDialog } from "./run-name-dialog.tsx";
 import { RunProgress, RunStatus, SlideLink, SlideStatus, Thumb, UsedIn } from "./run-parts.tsx";
 
 const SHOWN_SLIDES = 5;
@@ -43,13 +45,39 @@ const clockOf = (iso: string) => formatClock(new Date(iso));
 
 function Heading({ launch }: { launch: AiLaunch }) {
   const { t } = useLingui();
+  const [renaming, setRenaming] = useState(false);
   const who = launch.on_upload ? t`started on upload` : launch.started_by_name;
+  const title = titleOf(launch);
   return (
     <div className="grid gap-1">
-      <h2 data-phi className="m-0 text-title-sm font-semibold text-fg wrap-anywhere">
-        {titleOf(launch)}
-      </h2>
-      <p className="m-0 text-body-sm text-fg-dim">{aboutText(launch, true)}</p>
+      <div className="flex items-start gap-1.5">
+        <h2 data-phi className="m-0 text-title-sm font-semibold text-fg wrap-anywhere">
+          {title}
+        </h2>
+        {launch.may_rename ? (
+          <Button
+            size="icon-xs"
+            variant="ghost"
+            aria-label={t`Rename ${title}`}
+            title={t`Rename`}
+            onClick={() => setRenaming(true)}
+          >
+            <Icon name="pen" />
+          </Button>
+        ) : null}
+      </div>
+      {renaming ? <RunNameDialog launch={launch} onClose={() => setRenaming(false)} /> : null}
+      <p className="m-0 text-body-sm text-fg-dim">
+        {launch.name === null ? null : (
+          <>
+            <span data-phi className="wrap-anywhere">
+              {modelText(launch)}
+            </span>
+            {" · "}
+          </>
+        )}
+        {aboutText(launch, true)}
+      </p>
       <p className="m-0 text-body-sm text-fg-dim wrap-anywhere">
         <TextLink
           inline

@@ -1166,6 +1166,11 @@ GUARDED_CALLS: dict[str, Callable[[Workspace], Call]] = {
     "getAiUsage": lambda _: Call("GET", "/api/tenant/ai-usage"),
     "listAiRuns": lambda _: Call("GET", "/api/ai-runs"),
     "exportAiRuns": lambda _: Call("GET", "/api/ai-runs/export"),
+    "renameAiRun": lambda w: Call(
+        "PUT",
+        f"/api/ai-runs/{uuid.uuid5(w.tenant_id, 'movable-launch')}/name",
+        {"name": "Matrix run"},
+    ),
     "getAiCorrections": lambda _: Call("GET", "/api/tenant/ai-corrections"),
     "getTaskTiming": lambda _: Call("GET", "/api/tenant/task-timing"),
     "listStudySessions": lambda _: Call("GET", "/api/tenant/study-sessions"),
@@ -1859,6 +1864,7 @@ STUDY_PARTICIPANT_CLOSED = {
     "inviteTaskReviewer",
     "listAiRuns",
     "exportAiRuns",
+    "renameAiRun",
     "acceptInvitation",
     "joinWorkspace",
     "askToJoinWorkspace",
@@ -3239,7 +3245,12 @@ async def seed_runs(
         update(jobs).where(jobs.c.id == runs[2]).values(status="failed", error_code="matrix")
     )
     movable = await enqueue_model_run(
-        connection, tenant_id, project_id, slide_id, settings, batch_id=uuid.uuid4()
+        connection,
+        tenant_id,
+        project_id,
+        slide_id,
+        settings,
+        batch_id=uuid.uuid5(tenant_id, "movable-launch"),
     )
     await connection.execute(
         update(jobs).where(jobs.c.id == movable).values(status="paused", pause_reason="matrix")

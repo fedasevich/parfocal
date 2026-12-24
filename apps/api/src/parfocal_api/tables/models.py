@@ -74,6 +74,26 @@ hidden_models = Table(
 )
 
 
+ai_run_names = Table(
+    "ai_run_names",
+    metadata,
+    *owned_ids(),
+    Column("launch_id", Uuid[uuid.UUID](), nullable=False, info=OPERATIONAL),
+    Column("project_id", Uuid[uuid.UUID](), nullable=False, index=True, info=OPERATIONAL),
+    Column("name", String(120), nullable=False, info=PHI),
+    Column(
+        "named_by_user_id",
+        Uuid[uuid.UUID](),
+        ForeignKey("users.id"),
+        nullable=True,
+        info=PERSONAL,
+    ),
+    *timestamps(),
+    UniqueConstraint("tenant_id", "launch_id"),
+    tenant_foreign_key("project_id", "projects", ondelete="CASCADE"),
+)
+
+
 class LabModelSignIn(StrEnum):
     NONE = "none"
     TOKEN = "token"

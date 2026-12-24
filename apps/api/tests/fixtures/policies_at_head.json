@@ -2,6 +2,7 @@
   "standard": [
     "adjudication_objects",
     "adjudications",
+    "ai_run_names",
     "annotation_versions",
     "annotations",
     "announcements",

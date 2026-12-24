@@ -31,11 +31,13 @@ import {
   hasResults,
   isGoing,
   launchFound,
+  modelText,
   retryable,
   slidesText,
   startedText,
   titleOf,
 } from "./ai-runs-model.ts";
+import { RunNameDialog } from "./run-name-dialog.tsx";
 import { RunProgress, RunStatus, SlideLink, SlideStatus, Thumb, UsedIn } from "./run-parts.tsx";
 
 const SHOWN_SLIDES = 5;
@@ -101,6 +103,7 @@ function RunActions({ launch, onDetails }: { launch: AiLaunch; onDetails: () => 
   const { t } = useLingui();
   const actions = useAiRunActions();
   const runnable = useRunnableProjects();
+  const [renaming, setRenaming] = useState(false);
   const title = titleOf(launch);
   return (
     <span className="flex justify-end gap-0.5">
@@ -133,6 +136,12 @@ function RunActions({ launch, onDetails }: { launch: AiLaunch; onDetails: () => 
             <Icon name="info" />
             <Trans>Open details</Trans>
           </DropdownMenuItem>
+          {launch.may_rename ? (
+            <DropdownMenuItem onClick={() => setRenaming(true)}>
+              <Icon name="pen" />
+              <Trans>Rename</Trans>
+            </DropdownMenuItem>
+          ) : null}
           {canRunAgain(launch) && runnable.has(launch.project_id) ? (
             <DropdownMenuItem onClick={() => actions.runAgain(launch)}>
               <Icon name="retry" />
@@ -152,6 +161,7 @@ function RunActions({ launch, onDetails }: { launch: AiLaunch; onDetails: () => 
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+      {renaming ? <RunNameDialog launch={launch} onClose={() => setRenaming(false)} /> : null}
     </span>
   );
 }
@@ -179,7 +189,17 @@ function ResultsLink({ launch }: { launch: AiLaunch }) {
   const { t } = useLingui();
   const actions = useAiRunActions();
   const found = launchFound(launch);
-  if (!hasResults(launch)) return found ? <span className="tabular-nums">{found}</span> : null;
+  if (!hasResults(launch))
+    return found ? (
+      <span className="tabular-nums">{found}</span>
+    ) : (
+      <span className="text-fg-dim">
+        <span aria-hidden="true">-</span>
+        <span className="sr-only">
+          {isGoing(launch) ? t`No results yet` : t`No results to show`}
+        </span>
+      </span>
+    );
   return (
     <TextLink
       className="whitespace-nowrap tabular-nums"
@@ -308,6 +328,14 @@ function RunCell({
         {titleOf(launch)}
       </TextLink>
       <span className="text-caption text-fg-dim">
+        {launch.name === null ? null : (
+          <>
+            <span data-phi className="wrap-anywhere">
+              {modelText(launch)}
+            </span>
+            {" · "}
+          </>
+        )}
         {only ? (
           <SlideLink launch={launch} slide={only} className="underline underline-offset-2" />
         ) : (
