@@ -639,11 +639,6 @@ msgstr ""
 msgid "{0} came without AI results. Run a model on {them} now, or leave {them} and add results later."
 msgstr ""
 
-#. placeholder {0}: cell.class_name.toLowerCase()
-#: src/screens/review/cells-grid.tsx
-msgid "{0} cell"
-msgstr ""
-
 #. placeholder {0}: openCells.length
 #. placeholder {1}: openCells.length === 1 ? "" : "s"
 #. placeholder {2}: openCells.length === 1 ? "is" : "are"
@@ -723,6 +718,11 @@ msgstr ""
 #. placeholder {0}: cutoff.toFixed(2)
 #: ../../packages/ui/src/components/visualize.tsx
 msgid "{0} cutoff"
+msgstr ""
+
+#. placeholder {0}: keyList(answerKeys, t`or`)
+#: ../../packages/ui/src/components/cells-panel.tsx
+msgid "{0} decide · <0/> note"
 msgstr ""
 
 #. placeholder {0}: total - split.open
@@ -2648,6 +2648,10 @@ msgstr ""
 msgid "{trimmed} is already a member here."
 msgstr ""
 
+#: src/screens/review/cells-grid.tsx
+msgid "{typeName} cell"
+msgstr ""
+
 #: ../../packages/ui/src/components/viewer-notices.tsx
 msgid "{unsaved, plural, one {Not connected, # edit waiting to save} other {Not connected, # edits waiting to save}}"
 msgstr ""
@@ -2722,9 +2726,8 @@ msgstr ""
 msgid "<0/><1/> next row <2/> close"
 msgstr ""
 
-#. placeholder {0}: keyList(answerKeys, t`or`)
 #: ../../packages/ui/src/components/cells-panel.tsx
-msgid "<0/><1/><2/><3/> pick a cell · {0} decide · <4/> note"
+msgid "<0/><1/><2/><3/> pick a cell"
 msgstr ""
 
 #. placeholder {0}: progress.decided
@@ -4335,8 +4338,21 @@ msgstr ""
 msgid "any"
 msgstr ""
 
+#: src/screens/project/tasks-tab.tsx
+msgid "Any due date"
+msgstr ""
+
+#: src/screens/project/tasks-tab.tsx
+msgid "any time"
+msgstr ""
+
 #: src/screens/admin/audit.tsx
+#: src/screens/project/tasks-tab.tsx
 msgid "Any time"
+msgstr ""
+
+#: src/screens/project/tasks-tab.tsx
+msgid "anyone"
 msgstr ""
 
 #: src/app-tour/tour-chapters.ts
@@ -5239,6 +5255,10 @@ msgstr ""
 msgid "Cannot change the category"
 msgstr ""
 
+#: src/screens/review/cells-grid.tsx
+msgid "cell"
+msgstr ""
+
 #. placeholder {0}: cell.number
 #. placeholder {0}: cell.object
 #. placeholder {0}: selection.id
@@ -5426,6 +5446,7 @@ msgstr ""
 
 #: ../../packages/ui/src/components/report-editor-pages.tsx
 #: src/screens/evaluation/report-pages.tsx
+#: src/screens/project/tasks-tab.tsx
 #: src/screens/review/object-edit-history.tsx
 msgid "Changed"
 msgstr ""
@@ -10383,6 +10404,14 @@ msgstr ""
 msgid "Largest first"
 msgstr ""
 
+#: src/screens/project/tasks-tab.tsx
+msgid "Last 30 days"
+msgstr ""
+
+#: src/screens/project/tasks-tab.tsx
+msgid "Last 7 days"
+msgstr ""
+
 #: src/screens/admin/people.tsx
 msgid "Last active"
 msgstr ""
@@ -10400,6 +10429,10 @@ msgstr ""
 #. placeholder {0}: out.last_call
 #: src/screens/upload/overlays.tsx
 msgid "Last call {0}"
+msgstr ""
+
+#: src/screens/project/tasks-tab.tsx
+msgid "Last changed"
 msgstr ""
 
 #: src/study/participant-screen.tsx
@@ -10454,6 +10487,10 @@ msgstr ""
 
 #: src/screens/viewer/use-viewer-panels.tsx
 msgid "Learned on this slide"
+msgstr ""
+
+#: src/screens/project/tasks-tab.tsx
+msgid "Least finished"
 msgstr ""
 
 #: ../../packages/ui/src/components/annotate-task.tsx
@@ -11939,6 +11976,10 @@ msgstr ""
 #: src/study/participant-screen.tsx
 #: src/viewer/stage-guided-card.tsx
 msgid "Next"
+msgstr ""
+
+#: src/screens/project/tasks-tab.tsx
+msgid "Next 7 days"
 msgstr ""
 
 #: src/screens/onboarding/setup-screen.tsx
@@ -13873,6 +13914,10 @@ msgstr ""
 
 #: src/study/study-copy.ts
 msgid "Overall, how difficult or easy was this task to complete?"
+msgstr ""
+
+#: src/screens/project/tasks-tab.tsx
+msgid "Overdue"
 msgstr ""
 
 #: src/screens/admin/admin-shell.tsx
@@ -15841,6 +15886,7 @@ msgstr ""
 #: src/screens/my-work/all-slides-tab.tsx
 #: src/screens/onboarding/setup-screen.tsx
 #: src/screens/project/settings-tab.tsx
+#: src/screens/project/tasks-tab.tsx
 msgid "Reviewer"
 msgstr ""
 
@@ -20866,6 +20912,7 @@ msgstr ""
 
 #: src/screens/admin/api-section.tsx
 #: src/screens/project/task-details-drawer.tsx
+#: src/screens/project/tasks-tab.tsx
 msgid "Today"
 msgstr ""
 
@@ -21390,6 +21437,10 @@ msgstr ""
 msgid "Unsaved changes"
 msgstr ""
 
+#: ../../packages/ui/src/components/cells-panel.tsx
+msgid "unselect"
+msgstr ""
+
 #: ../../packages/ui/src/components/evaluation-report.tsx
 #: src/screens/dataset/dataset-screen.tsx
 msgid "unsure"
@@ -21825,6 +21876,10 @@ msgstr ""
 
 #: src/screens/onboarding/setup-screen.tsx
 msgid "waiting for its admin"
+msgstr ""
+
+#: src/screens/project/tasks-tab.tsx
+msgid "Waiting for me"
 msgstr ""
 
 #: src/screens/sign-off/sign-off-screen.tsx

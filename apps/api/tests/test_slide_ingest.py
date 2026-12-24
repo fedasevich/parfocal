@@ -1,3 +1,4 @@
+import asyncio
 import gzip
 import hashlib
 import io
@@ -36,7 +37,9 @@ from workspace_support import (
 )
 
 from parfocal_api.principals import MemberPrincipal
+from parfocal_api.slide_ingest import SlideFacts, publish_slide, upload_of
 from parfocal_api.tables import Role
+from parfocal_common.db import async_database_url, create_engine, tenant_transaction
 from parfocal_common.ingest import (
     STEP_NAMES,
     restricted_prefix,
@@ -347,6 +350,52 @@ def test_a_second_slide_with_the_same_name_gets_its_own_label(
     assert single(database, f"SELECT label FROM slides WHERE id = '{state['slide_id']}'") == (
         "Slide 1",
     )
+
+
+def facts_of(slide_id: uuid.UUID) -> SlideFacts:
+    return SlideFacts(
+        slide_id=slide_id,
+        format="generic-tiff",
+        variant=None,
+        reader="openslide",
+        width=1024,
+        height=1024,
+        level_count=1,
+        mpp_x=None,
+        mpp_y=None,
+        objective_power=None,
+        notices=(),
+        file_bytes=1,
+        sha256="0" * 64,
+        original_key=f"original/{slide_id}",
+    )
+
+
+def test_uploads_published_at_once_get_different_labels(
+    api: ApiAs, database: str, lab: Lab
+) -> None:
+    ids = [
+        uuid.UUID(start_upload(api, lab.lead, lab.project, f"{n}.tiff", 1024)["uploadId"])
+        for n in range(8)
+    ]
+
+    async def publish_all() -> None:
+        engine = create_engine(async_database_url(with_database(APP_URL, database)))
+
+        async def publish(upload_id: uuid.UUID) -> None:
+            async with tenant_transaction(engine, lab.tenant_id) as connection:
+                upload = await upload_of(connection, upload_id)
+                assert await publish_slide(connection, upload, facts_of(uuid.uuid4()))
+                await asyncio.sleep(0.2)
+
+        try:
+            await asyncio.gather(*map(publish, ids))
+        finally:
+            await engine.dispose()
+
+    asyncio.run(publish_all())
+    labels = owner(database, f"SELECT label FROM slides WHERE project_id = '{lab.project}'")
+    assert sorted(labels) == [(f"Slide {n}",) for n in range(1, 9)]
 
 
 def test_an_aborted_upload_reads_as_failed(api: ApiAs, lab: Lab) -> None:

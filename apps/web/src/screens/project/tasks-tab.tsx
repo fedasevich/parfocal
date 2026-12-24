@@ -10,6 +10,7 @@ import {
   type Project,
   type ReviewTask,
   type TeamWorkload,
+  useGetMe,
   useGetReviewTask,
   useGetReviewTaskStates,
   useListProjectResultSets,
@@ -42,9 +43,10 @@ import {
 import { TableCard } from "@parfocal/ui/components/table-card";
 import { FilterChip, StatusTag } from "@parfocal/ui/components/tag";
 import { useQueries, useQueryClient } from "@tanstack/react-query";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 import { now } from "../../clock.ts";
+import type { ProjectSearch } from "../../search/route-searches.ts";
 import { useCanStartTask } from "../../viewer/start-task-with-slide.tsx";
 import { andJoin, formatDue, plural, relativeTime } from "../format.ts";
 import { okData } from "../placeholder.tsx";
@@ -53,7 +55,18 @@ import { DeleteTaskModal } from "./delete-task-modal.tsx";
 import { reviewerProgress, taskStatus } from "./model.ts";
 import { usePeople } from "./people.ts";
 import { TaskDetailsDrawer } from "./task-details-drawer.tsx";
-import { type TaskSort, taskListView, taskStatusLabels } from "./task-list-view.ts";
+import {
+  type TaskChanged,
+  type TaskDue,
+  type TaskListFilters,
+  type TaskLookup,
+  type TaskSort,
+  taskFilterChoices,
+  taskListView,
+  taskSorts,
+  taskStatusByKey,
+  taskStatusKeys,
+} from "./task-list-view.ts";
 import { TaskRowMenu } from "./task-row-menu.tsx";
 
 const dueText = (iso: string | null) => (iso ? formatDue(iso) : t`No due date`);
@@ -78,34 +91,110 @@ export function TasksTab({
   const team = okData(useListTeamWorkload().data);
   const detailed = tasks.find((task) => task.id === detailsOf);
   const people = usePeople();
-  const [query, setQuery] = useState("");
-  const [status, setStatus] = useState<string | undefined>(undefined);
-  const [kind, setKind] = useState<ReviewTask["kind"] | undefined>(undefined);
-  const [sort, setSort] = useState<TaskSort>("code");
+  const me = okData(useGetMe().data);
+  const navigate = useNavigate();
+  const search: Partial<ProjectSearch> =
+    useSearch({ from: "/projects/$projectId/", shouldThrow: false }) ?? {};
+  const [query, setQuery] = useState(search.taskq ?? "");
+  const keep = (patch: Partial<ProjectSearch>) =>
+    void navigate({
+      to: "/projects/$projectId",
+      params: { projectId: project.id },
+      search: { ...search, tab: "tasks", ...patch },
+      replace: true,
+      resetScroll: false,
+    });
   const states = useQueries({
     queries: tasks.map((task) => getGetReviewTaskStatesQueryOptions(task.id)),
   });
-  const looks = new Map(
+  const looks: TaskLookup = new Map(
     tasks.map((task, index) => {
       const data = okData(states[index]?.data);
       const progress = reviewerProgress(data);
+      const status = taskStatus(data, progress).label;
+      const mine = progress.find((row) => row.userId === me?.user_id);
       return [
         task.id,
         {
-          status: taskStatus(data, progress).label,
-          reviewers: progress.map((row) => people.byId(row.userId).name),
+          status,
+          people: progress.map((row) => ({
+            id: row.userId,
+            name: people.byId(row.userId).name,
+          })),
+          done: progress.reduce((sum, row) => sum + row.done, 0),
+          total: progress.reduce((sum, row) => sum + row.total, 0),
+          waiting:
+            !task.withdrawn_at &&
+            status !== taskStatusByKey.signed &&
+            ((mine !== undefined && mine.done < mine.total) ||
+              (mayStart && status === taskStatusByKey.ready)),
         },
       ];
     }),
   );
-  const view = taskListView(tasks, looks, { query, status, kind, sort });
-  const kinds = new Set(tasks.map((task) => task.kind));
-  const filtered = Boolean(query.trim() || status || kind);
+  const filters: TaskListFilters = {
+    query,
+    status: search.state,
+    kind: search.kind,
+    reviewer: search.reviewer,
+    due: search.due,
+    changed: search.changed,
+    waiting: search.waiting === true,
+    sort: search.sort ?? "code",
+  };
+  const view = taskListView(tasks, looks, filters, now());
+  const choices = taskFilterChoices(tasks, looks, now());
+  const filtered = Boolean(
+    query.trim() ||
+      filters.status ||
+      filters.kind ||
+      filters.reviewer ||
+      filters.due ||
+      filters.changed ||
+      filters.waiting,
+  );
+  const stillReading =
+    loading ||
+    ((filtered || filters.sort === "finished") && states.some((state) => state.isPending));
   const clear = () => {
     setQuery("");
-    setStatus(undefined);
-    setKind(undefined);
+    keep({
+      taskq: undefined,
+      state: undefined,
+      kind: undefined,
+      reviewer: undefined,
+      due: undefined,
+      changed: undefined,
+      waiting: undefined,
+    });
   };
+  const sortNames: Record<TaskSort, string> = {
+    code: t`Task number`,
+    changed: t`Last changed`,
+    finished: t`Least finished`,
+    due: t`Due soonest`,
+    newest: t`Newest first`,
+  };
+  const kindNames = { review: t`Review`, annotate: t`Annotate` };
+  const dueNames: Record<TaskDue, string> = {
+    overdue: t`Overdue`,
+    week: t`Next 7 days`,
+    none: t`No due date`,
+  };
+  const changedNames: Record<TaskChanged, string> = {
+    today: t`Today`,
+    week: t`Last 7 days`,
+    month: t`Last 30 days`,
+  };
+  const offered = <Value extends string>(found: Value[], picked: Value | undefined) =>
+    picked === undefined || found.includes(picked) ? found : [...found, picked];
+  const kinds = offered(choices.kinds, filters.kind);
+  const dues = offered(choices.due, filters.due);
+  const changes = offered(choices.changed, filters.changed);
+  const reviewers =
+    filters.reviewer && !choices.reviewers.some((person) => person.id === filters.reviewer)
+      ? [...choices.reviewers, { id: filters.reviewer, name: people.byId(filters.reviewer).name }]
+      : choices.reviewers;
   return (
     <>
       <TableCard
@@ -116,18 +205,46 @@ export function TasksTab({
                 <SearchField
                   label={t`Search tasks or reviewers`}
                   value={query}
-                  onValueChange={setQuery}
+                  onValueChange={(next) => {
+                    setQuery(next);
+                    keep({ taskq: next || undefined });
+                  }}
                 />
-                {kinds.size > 1 ? (
+                {kinds.length > 0 ? (
                   <FilterPicker
                     label={t`Kind`}
                     anyLabel={t`all`}
-                    options={[
-                      { value: "review", label: t`Review` },
-                      { value: "annotate", label: t`Annotate` },
-                    ]}
-                    value={kind}
-                    onValueChange={(next) => setKind(next as ReviewTask["kind"] | undefined)}
+                    options={kinds.map((value) => ({ value, label: kindNames[value] }))}
+                    value={filters.kind}
+                    onValueChange={(next) => keep({ kind: next as ProjectSearch["kind"] })}
+                  />
+                ) : null}
+                {reviewers.length > 0 ? (
+                  <FilterPicker
+                    label={t`Reviewer`}
+                    anyLabel={t`anyone`}
+                    options={reviewers.map((person) => ({ value: person.id, label: person.name }))}
+                    value={filters.reviewer}
+                    onValueChange={(next) => keep({ reviewer: next })}
+                  />
+                ) : null}
+                {dues.length > 0 ? (
+                  <FilterPicker
+                    label={t`Due`}
+                    anyOption={t`Any due date`}
+                    options={dues.map((value) => ({ value, label: dueNames[value] }))}
+                    value={filters.due}
+                    onValueChange={(next) => keep({ due: next as TaskDue | undefined })}
+                  />
+                ) : null}
+                {changes.length > 0 ? (
+                  <FilterPicker
+                    label={t`Changed`}
+                    anyLabel={t`any time`}
+                    anyOption={t`Any time`}
+                    options={changes.map((value) => ({ value, label: changedNames[value] }))}
+                    value={filters.changed}
+                    onValueChange={(next) => keep({ changed: next as TaskChanged | undefined })}
                   />
                 ) : null}
                 {filtered ? (
@@ -136,32 +253,43 @@ export function TasksTab({
                   </Button>
                 ) : null}
                 <span className="flex-1" />
-                <Select value={sort} onValueChange={(next) => setSort(next ?? "code")}>
+                <Select
+                  value={filters.sort}
+                  onValueChange={(next) =>
+                    keep({ sort: next && next !== "code" ? next : undefined })
+                  }
+                >
                   <SelectTrigger size="sm" aria-label={t`Sort tasks`}>
-                    <SelectValue>
-                      {sort === "due"
-                        ? t`Due soonest`
-                        : sort === "newest"
-                          ? t`Newest first`
-                          : t`Task number`}
-                    </SelectValue>
+                    <SelectValue>{sortNames[filters.sort]}</SelectValue>
                   </SelectTrigger>
                   <SelectContent align="end" alignItemWithTrigger={false}>
-                    <SelectItem value="code">{t`Task number`}</SelectItem>
-                    <SelectItem value="due">{t`Due soonest`}</SelectItem>
-                    <SelectItem value="newest">{t`Newest first`}</SelectItem>
+                    {taskSorts.map((value) => (
+                      <SelectItem key={value} value={value}>
+                        {sortNames[value]}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>
               <div className="flex flex-wrap items-center gap-1.5">
-                {taskStatusLabels.map((label) => {
+                {view.waitingCount > 0 || filters.waiting ? (
+                  <FilterChip
+                    pressed={filters.waiting}
+                    onPressedChange={(on) => keep({ waiting: on || undefined })}
+                  >
+                    <Trans>Waiting for me</Trans>{" "}
+                    <span className="font-mono tabular-nums">{view.waitingCount}</span>
+                  </FilterChip>
+                ) : null}
+                {taskStatusKeys.map((key) => {
+                  const label = taskStatusByKey[key];
                   const count = view.counts.get(label) ?? 0;
-                  if (count === 0 && status !== label) return null;
+                  if (count === 0 && filters.status !== key) return null;
                   return (
                     <FilterChip
-                      key={label}
-                      pressed={status === label}
-                      onPressedChange={(on) => setStatus(on ? label : undefined)}
+                      key={key}
+                      pressed={filters.status === key}
+                      onPressedChange={(on) => keep({ state: on ? key : undefined })}
                     >
                       {label} <span className="font-mono tabular-nums">{count}</span>
                     </FilterChip>
@@ -210,8 +338,10 @@ export function TasksTab({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {loading ? <SkeletonTableRows label={t`Loading tasks`} rows={4} columns={5} /> : null}
-            {!loading && tasks.length === 0 ? (
+            {stillReading ? (
+              <SkeletonTableRows label={t`Loading tasks`} rows={4} columns={5} />
+            ) : null}
+            {!stillReading && tasks.length === 0 ? (
               <TableEmpty
                 colSpan={5}
                 data-testid="tasks-empty"
@@ -237,7 +367,7 @@ export function TasksTab({
                 <Trans>A review task hands slides to the people who check the AI results.</Trans>
               </TableEmpty>
             ) : null}
-            {!loading && tasks.length > 0 && view.tasks.length === 0 ? (
+            {!stillReading && tasks.length > 0 && view.tasks.length === 0 ? (
               <TableEmpty
                 colSpan={5}
                 data-testid="tasks-no-match"
@@ -249,7 +379,7 @@ export function TasksTab({
                 }
               />
             ) : null}
-            {view.tasks.map((task) => (
+            {(stillReading ? [] : view.tasks).map((task) => (
               <TaskRow
                 key={task.id}
                 project={project}
