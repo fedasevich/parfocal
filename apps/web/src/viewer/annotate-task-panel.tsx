@@ -575,10 +575,21 @@ export function AnnotateTaskPanel({
     [send, sentenceOf],
   );
 
+  const merging = useRef(false);
   const mergeSelected = useCallback(async () => {
+    if (merging.current) return;
+    merging.current = true;
     const picked = pickedRegions();
     const keeper = keeperOf(picked.map((cell) => cell.object));
-    await loadClipper();
+    const clipped = await loadClipper().then(
+      () => true,
+      () => false,
+    );
+    merging.current = false;
+    if (!clipped) {
+      setRefusal("The objects could not be merged. Nothing was changed.");
+      return;
+    }
     const ring = picked.length < 2 ? null : mergeRings(picked.map((cell) => cell.ring));
     if (ring === null || keeper === null) {
       setRefusal("Only objects of one kind that touch or overlap can be merged.");

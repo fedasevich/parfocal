@@ -91,10 +91,7 @@ test("an expert splits an AI cell along a drawn line in one batch and undo bring
     .toBeGreaterThan(before.width * 0.95);
 });
 
-test("an expert merges two touching AI cells in one batch and undo brings both back", async ({
-  page,
-}) => {
-  test.setTimeout(120_000);
+async function readyToMerge(page: Page) {
   const first = await openTaskSlide(page);
   await clickCell(page, "C1");
   await page.keyboard.press("Enter");
@@ -117,8 +114,16 @@ test("an expert merges two touching AI cells in one batch and undo brings both b
 
   await clickCell(page, "C1");
   await clickCell(page, "C2", true);
+  return page.getByTestId("split-merge").getByRole("button", { name: "Merge 2 objects" });
+}
+
+test("an expert merges two touching AI cells in one batch and undo brings both back", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  const merge = await readyToMerge(page);
   const merged = batch(page);
-  await page.getByTestId("split-merge").getByRole("button", { name: "Merge 2 objects" }).click();
+  await merge.click();
   const sent = (await merged).postDataJSON() as Batch;
   const byObject = new Map(sent.changes.map((change) => [change.object, change]));
   expect(byObject.get("C1")?.geometry).toBeTruthy();
@@ -132,4 +137,17 @@ test("an expert merges two touching AI cells in one batch and undo brings both b
   expect(new Map(back.changes.map((change) => [change.object, change.deleted])).get("C2")).toBe(
     false,
   );
+});
+
+test("two quick presses on the merge button of an expert make one merge", async ({ page }) => {
+  test.setTimeout(120_000);
+  const merge = await readyToMerge(page);
+  let sent = 0;
+  page.on("request", (request) => {
+    if (request.method() === "POST" && request.url().endsWith("/ai-changes")) sent += 1;
+  });
+  await merge.dblclick();
+  await expect(page.getByTestId("ai-notice")).toContainText("2 objects merged into C1");
+  await page.waitForTimeout(1500);
+  expect(sent).toBe(1);
 });

@@ -473,6 +473,14 @@ export function StageReviewObjects({
       undo: () => unsplit(keeper),
     });
   };
+  const mergeRunning = useRef(false);
+  const mergeOnce = () => {
+    if (mergeRunning.current) return;
+    mergeRunning.current = true;
+    void mergeCurrent().finally(() => {
+      mergeRunning.current = false;
+    });
+  };
   const shapeTool =
     fixStep !== "type" &&
     shaping?.object === current &&
@@ -1030,7 +1038,7 @@ export function StageReviewObjects({
               }}
               onWork={changeWork}
               onCancel={discardOutline}
-              onMerge={() => void mergeCurrent()}
+              onMerge={mergeOnce}
               onDone={shapeTool === "handles" ? finishOutline : () => setShaping(null)}
               onKeepEditing={() => setLeaving(null)}
               onDiscard={() => {
