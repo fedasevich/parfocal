@@ -1,9 +1,8 @@
-import { useGetMyDisplay } from "@parfocal/api-client";
 import { useLocation } from "@tanstack/react-router";
-import { okData } from "../screens/placeholder.tsx";
 import type { ReviewConfidence } from "../screens/review/ai-wording.ts";
 import { taskDisplayView } from "../screens/review/display-model.ts";
 import { myDisplaySettings } from "../screens/review/display-tab.tsx";
+import { useMyDisplay } from "../screens/review/use-my-display.ts";
 import { personalPanelValues, useDisplayDefaults } from "../shell/display-defaults.ts";
 import { useResolvedSettings } from "../shell/resolved-settings.ts";
 
@@ -14,7 +13,7 @@ export function useReviewConfidence(): ReviewConfidence {
     select: (at) =>
       (at.search as { task?: string }).task ?? taskInAddress.exec(at.pathname)?.[1] ?? "",
   });
-  const my = okData(useGetMyDisplay(taskId, { query: { enabled: taskId !== "" } }).data);
+  const my = useMyDisplay(taskId === "" ? undefined : taskId);
   const defaults = useDisplayDefaults();
   const wording = useResolvedSettings()?.confidence_wording;
   const locked = taskDisplayView(my, "").locks.find((lock) => lock.setting === "confidence");

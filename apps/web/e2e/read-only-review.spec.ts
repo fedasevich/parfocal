@@ -78,6 +78,28 @@ test("guided review read only never asks for display settings it may not have", 
   expect(asked).toEqual([]);
 });
 
+test("a person who only looks sees no score when the task hides them", async ({ page }) => {
+  await page.addInitScript((task) => {
+    const real = window.fetch.bind(window);
+    window.fetch = async (input, init) => {
+      const answer = await real(input, init);
+      const url = input instanceof Request ? input.url : String(input);
+      if (!url.endsWith(`/review-tasks/${task}`) || !answer.ok) return answer;
+      const body = (await answer.json()) as {
+        display: { defaults: object; locks: object };
+      };
+      body.display.defaults = { ...body.display.defaults, confidence: "hidden" };
+      body.display.locks = { ...body.display.locks, confidence: "Scores stay hidden here" };
+      return new Response(JSON.stringify(body), { status: 200, headers: answer.headers });
+    };
+  }, rt14);
+  await page.goto(`/tasks/${rt14}/guided?as=DH`);
+  await ready(page);
+  await expect(page.getByTestId("stage-review-object")).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByTestId("read-only-notice")).toBeVisible();
+  await expect(page.locator("body")).not.toContainText(/\b0\.\d\d\b(?! ?(µm|mm))|\d+% sure/);
+});
+
 for (const [code, sentence] of [
   [
     "not-assigned",
