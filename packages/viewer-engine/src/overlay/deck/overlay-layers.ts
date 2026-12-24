@@ -111,12 +111,15 @@ interface CullParts {
   shapes: VectorParts | null;
 }
 
+interface DensityParts extends RasterParts {
+  readonly bounds: readonly [number, number, number, number];
+}
+
 interface LodParts {
   readonly stats: LodStats;
   readonly dots: DotParts;
   readonly cull: CullParts;
-  readonly density: RasterParts | null;
-  readonly densityBounds: readonly [number, number, number, number] | null;
+  readonly density: DensityParts | null;
   readonly large: VectorParts | null;
 }
 
@@ -237,12 +240,19 @@ function windowShapes(cull: CullParts): VectorParts | null {
   return cull.shapes;
 }
 
-function lodParts(polygons: ShapeData["polygons"]): LodParts | null {
+function densityParts(centres: PointBatch, nucleusSize: number): DensityParts | null {
+  const raster = densityRaster(centres, nucleusSize);
+  if (raster === null) return null;
+  const { x, y, width, height } = raster.area;
+  return { image: clampedImage(raster), bounds: [x, y + height, x + width, y] };
+}
+
+function lodParts({ polygons, detail }: ShapeData): LodParts | null {
   if (!polygons || polygons.count === 0) return null;
-  const stats = lodStats(polygons);
+  const stats = lodStats(polygons, detail);
   if (!stats.engaged) return null;
   const centres = smallShapeCentres(polygons, stats);
-  const raster = densityRaster(centres, stats.nucleusSize);
+  const density = once(() => densityParts(centres, stats.nucleusSize));
   const large = largeShapes(polygons, stats);
   const dots = once(() => dotParts(centres));
   return {
@@ -261,13 +271,9 @@ function lodParts(polygons: ShapeData["polygons"]): LodParts | null {
       dots: null,
       shapes: null,
     },
-    density: raster && { image: clampedImage(raster) },
-    densityBounds: raster && [
-      raster.area.x,
-      raster.area.y + raster.area.height,
-      raster.area.x + raster.area.width,
-      raster.area.y,
-    ],
+    get density() {
+      return density();
+    },
     large: large && vectorParts({ polygons: large }, false),
   };
 }
@@ -298,7 +304,7 @@ function vectorParts(shapes: ShapeData, withLod = true): VectorParts {
     pathGeometry: lines && withoutColors(lines),
     pointGeometry: dots && withoutColors(dots),
     casingTints: new Map(),
-    lod: withLod ? lodParts(polygons) : null,
+    lod: withLod ? lodParts(shapes) : null,
   };
 }
 
@@ -368,12 +374,12 @@ function lodLayers(
 ): Layer[] {
   const { visible, opacity, style } = overlay;
   const layers: Layer[] = [];
-  if (choice.tier === "density" && lod.density && lod.densityBounds) {
+  if (choice.tier === "density" && lod.density) {
     layers.push(
       construct(BitmapLayer, {
         id: `overlay:${overlay.id}:density${suffix}`,
         image: lod.density.image,
-        bounds: lod.densityBounds,
+        bounds: lod.density.bounds,
         opacity,
         visible,
         textureParameters: { minFilter: "linear", magFilter: "linear", mipmapFilter: "none" },

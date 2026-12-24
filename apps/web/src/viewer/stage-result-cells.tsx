@@ -145,8 +145,7 @@ function useCellsBigEnough(
 ) {
   const cellSize = useMemo(() => {
     if (paged === null || !gated) return 0;
-    const sizes = Array.from(paged.summary.diagonal).sort((a, b) => a - b);
-    return (sizes[Math.floor(sizes.length / 2)] ?? 0) / Math.SQRT2;
+    return paged.detail().size / Math.SQRT2;
   }, [paged, gated]);
   const big = useCallback(
     () => cellSize > 0 && cellSize * 2 ** engine.getCamera().zoom >= px,
@@ -225,9 +224,15 @@ function SetCells({
   const outlinesShown = outlinesWanted || (zoomGated && bigEnough);
   const { frame, size } = useStageSize();
   const camera = useSyncExternalStore(engine.subscribeCamera, engine.getCamera);
+  const detail = useMemo(() => paged?.detail(), [paged]);
   const drawing = useMemo(
-    () => module.createObjectDrawing({ id: `result-cells-${set.id}`, host: engine }),
-    [module, engine, set.id],
+    () =>
+      module.createObjectDrawing({
+        id: `result-cells-${set.id}`,
+        host: engine,
+        ...(detail ? { detail } : {}),
+      }),
+    [module, engine, set.id, detail],
   );
   useEffect(() => () => drawing.clear(), [drawing]);
   const [left, top, width, height] = viewportRect(camera, size);
@@ -273,9 +278,13 @@ function SetCells({
   const chunkDrawings = useMemo(
     () =>
       new ChunkDrawings<CellChunk>((index) =>
-        module.createObjectDrawing({ id: `result-cells-${set.id}-chunk-${index}`, host: engine }),
+        module.createObjectDrawing({
+          id: `result-cells-${set.id}-chunk-${index}`,
+          host: engine,
+          ...(detail ? { detail } : {}),
+        }),
       ),
-    [module, engine, set.id],
+    [module, engine, set.id, detail],
   );
   useEffect(() => () => chunkDrawings.clear(), [chunkDrawings]);
   useEffect(() => {

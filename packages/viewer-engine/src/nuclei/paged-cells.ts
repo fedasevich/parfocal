@@ -1,6 +1,6 @@
 import type { TypedOutline } from "../overlay/outline-modes.ts";
 import type { ClassName } from "../overlay/outline-style.ts";
-import type { RasterData } from "../overlay/types.ts";
+import type { DetailSize, RasterData } from "../overlay/types.ts";
 import { type CellChunk, readCellChunk } from "./cell-chunk.ts";
 import {
   type CellConfidence,
@@ -19,7 +19,7 @@ import {
 } from "./cell-summary.ts";
 import { ChunkCache, DEFAULT_VERTEX_BUDGET } from "./chunk-cache.ts";
 import { decodePfc } from "./pfc.ts";
-import { summaryDensity } from "./summary-density.ts";
+import { summaryDensity, summaryDetail } from "./summary-density.ts";
 
 export const PAGED_ABOVE = 200_000;
 export const VIEW_PAD = 0.25;
@@ -127,6 +127,7 @@ export class PagedCells {
   private keep: ReadonlySet<number> = new Set();
   private generation = 0;
   private densityRaster: RasterData | null | undefined;
+  private detailSize: DetailSize | undefined;
 
   readonly summary: CellSummary;
   readonly paged: boolean;
@@ -165,6 +166,11 @@ export class PagedCells {
     return this.densityRaster;
   }
 
+  detail(): DetailSize {
+    this.detailSize ??= summaryDetail(this.summary);
+    return this.detailSize;
+  }
+
   fits(view: Rect): boolean {
     return this.areaFor(view) !== null;
   }
@@ -185,15 +191,20 @@ export class PagedCells {
     const batch = this.options.batch ?? FETCH_BATCH;
     let loaded = 0;
     let evicted = 0;
+    const failures: unknown[] = [];
     for (let start = 0; start < wanted.length; start += batch) {
-      if (generation !== this.generation)
+      if (this.aborter.signal.aborted || generation !== this.generation)
         return { wanted: wanted.length, loaded, evicted, superseded: true, overview: false };
       const group = wanted.slice(start, start + batch);
-      await Promise.all(group.map((entry) => this.load(entry.chunk)));
-      loaded += group.length;
+      const results = await Promise.allSettled(group.map((entry) => this.load(entry.chunk)));
+      for (const result of results) {
+        if (result.status === "fulfilled") loaded++;
+        else failures.push(result.reason);
+      }
       evicted += this.cache.evict(this.keep);
       this.options.onChange?.();
     }
+    if (failures.length > 0 && !this.aborter.signal.aborted) throw failures[0];
     return {
       wanted: wanted.length,
       loaded,

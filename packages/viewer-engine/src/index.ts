@@ -713,6 +713,7 @@ export {
   type TriangulationWorker,
 } from "./overlay/triangulation-worker.ts";
 export type {
+  DetailSize,
   HeatmapColormap,
   HeatmapData,
   HeatmapGrid,

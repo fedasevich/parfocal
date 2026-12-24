@@ -1,6 +1,6 @@
 import type { PointBatch, PolygonBatch } from "./batch-types.ts";
 import { createPolygonBatch } from "./batches.ts";
-import type { RasterData } from "./types.ts";
+import type { DetailSize, RasterData } from "./types.ts";
 
 export type LodTier = "density" | "dots" | "outlines";
 
@@ -62,10 +62,14 @@ export function shapeDiagonals(batch: PolygonBatch): Float32Array {
   return diagonals;
 }
 
-export function lodStats(batch: PolygonBatch): LodStats {
-  const diagonals = shapeDiagonals(batch);
+function medianOf(diagonals: Float32Array): number {
   const sorted = diagonals.slice().sort();
-  const nucleusSize = sorted[sorted.length >> 1] ?? 0;
+  return sorted[sorted.length >> 1] ?? 0;
+}
+
+export function lodStats(batch: PolygonBatch, detail?: DetailSize): LodStats {
+  const diagonals = shapeDiagonals(batch);
+  const nucleusSize = detail?.size ?? medianOf(diagonals);
   const limit = nucleusSize * lodLargeFactor;
   const large: number[] = [];
   for (let shape = 0; shape < batch.count; shape++) {
@@ -76,7 +80,7 @@ export function lodStats(batch: PolygonBatch): LodStats {
     nucleusSize,
     smallCount,
     large: Uint32Array.from(large),
-    engaged: smallCount >= lodMinShapes && nucleusSize > 0,
+    engaged: smallCount > 0 && (detail?.count ?? smallCount) >= lodMinShapes && nucleusSize > 0,
   };
 }
 
@@ -131,8 +135,7 @@ export function smallShapeCentres(batch: PolygonBatch, stats: LodStats): PointBa
     const vertices = Math.max(1, to - from);
     positions[cursor * 2] = sumX / vertices;
     positions[cursor * 2 + 1] = sumY / vertices;
-    colors.set(batch.colors.subarray(shape * 4, shape * 4 + 3), cursor * 4);
-    colors[cursor * 4 + 3] = 255;
+    colors.set(batch.colors.subarray(shape * 4, shape * 4 + 4), cursor * 4);
     cursor++;
   }
   return { count: stats.smallCount, positions, colors };
@@ -182,28 +185,43 @@ function gaussianKernel(sigma: number): Float32Array {
   return kernel.map((weight) => weight / sum);
 }
 
+function addScaled(
+  sums: Float64Array,
+  field: Float32Array,
+  from: number,
+  first: number,
+  last: number,
+  weight: number,
+): void {
+  for (let x = first; x < last; x++) sums[x] = (sums[x] ?? 0) + (field[from + x] ?? 0) * weight;
+}
+
 function blur(field: Float32Array, width: number, height: number, kernel: Float32Array): void {
   const radius = kernel.length >> 1;
   const scratch = new Float32Array(field.length);
+  const sums = new Float64Array(width);
   for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      let sum = 0;
-      for (let offset = -radius; offset <= radius; offset++) {
-        const column = Math.min(width - 1, Math.max(0, x + offset));
-        sum += (field[y * width + column] ?? 0) * (kernel[offset + radius] ?? 0);
-      }
-      scratch[y * width + x] = sum;
+    const start = y * width;
+    sums.fill(0);
+    for (let offset = -radius; offset <= radius; offset++) {
+      const weight = kernel[offset + radius] ?? 0;
+      const first = Math.min(width, Math.max(0, -offset));
+      const last = Math.max(first, Math.min(width, width - offset));
+      const leftEdge = (field[start] ?? 0) * weight;
+      const rightEdge = (field[start + width - 1] ?? 0) * weight;
+      for (let x = 0; x < first; x++) sums[x] = (sums[x] ?? 0) + leftEdge;
+      addScaled(sums, field, start + offset, first, last, weight);
+      for (let x = last; x < width; x++) sums[x] = (sums[x] ?? 0) + rightEdge;
     }
+    scratch.set(sums, start);
   }
   for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      let sum = 0;
-      for (let offset = -radius; offset <= radius; offset++) {
-        const row = Math.min(height - 1, Math.max(0, y + offset));
-        sum += (scratch[row * width + x] ?? 0) * (kernel[offset + radius] ?? 0);
-      }
-      field[y * width + x] = sum;
+    sums.fill(0);
+    for (let offset = -radius; offset <= radius; offset++) {
+      const row = Math.min(height - 1, Math.max(0, y + offset));
+      addScaled(sums, scratch, row * width, 0, width, kernel[offset + radius] ?? 0);
     }
+    field.set(sums, y * width);
   }
 }
 

@@ -3,6 +3,7 @@ import {
   clampOpacity,
   colourModes,
   confidenceTint,
+  createObjectGrouping,
   type DrawnObject,
   type DrawnOverlays,
   type DrawSettings,
@@ -12,7 +13,7 @@ import {
   drawWidths,
 } from "./draw-style.ts";
 import type { ClassName } from "./outline-style.ts";
-import type { Rgba, VectorKind } from "./types.ts";
+import type { DetailSize, Rgba, VectorKind } from "./types.ts";
 
 export interface DisplayDrawChoices {
   readonly draw?: string;
@@ -37,6 +38,7 @@ export interface ObjectDrawingOptions {
   readonly id: string;
   readonly host: OverlayHost;
   readonly kind?: VectorKind;
+  readonly detail?: DetailSize;
 }
 
 export function drawSettingsFromChoices(
@@ -64,6 +66,7 @@ function sameChoices(a: DisplayDrawChoices, b: DisplayDrawChoices): boolean {
 
 export function createObjectDrawing(options: ObjectDrawingOptions): ObjectDrawing {
   const controller = createOverlayController(options.host);
+  const groupsOf = createObjectGrouping();
   let objects: readonly DrawnObject[] = [];
   let choices: DisplayDrawChoices = {};
   let hidden: ReadonlySet<ClassName> = new Set();
@@ -82,13 +85,17 @@ export function createObjectDrawing(options: ObjectDrawingOptions): ObjectDrawin
   });
 
   const apply = () => {
-    const drawn = drawObjectOverlays({
-      id: options.id,
-      objects,
-      settings: settings(),
-      current: currentId === null ? null : { id: currentId, tint: tintFor(currentId) },
-      ...(options.kind ? { kind: options.kind } : {}),
-    });
+    const drawn = drawObjectOverlays(
+      {
+        id: options.id,
+        objects,
+        settings: settings(),
+        current: currentId === null ? null : { id: currentId, tint: tintFor(currentId) },
+        ...(options.kind ? { kind: options.kind } : {}),
+        ...(options.detail ? { detail: options.detail } : {}),
+      },
+      groupsOf,
+    );
     const keep = new Set(drawn.overlays.map((overlay) => overlay.id));
     for (const stale of controller.list()) if (!keep.has(stale.id)) controller.remove(stale.id);
     for (const overlay of drawn.overlays) controller.set(overlay);

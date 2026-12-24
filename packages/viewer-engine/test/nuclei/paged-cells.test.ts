@@ -235,6 +235,34 @@ describe("PagedCells", () => {
     assert.equal(cells.cache.has(2), true);
   });
 
+  it("loads the other chunks when one fails and asks for the failed one again", async () => {
+    const source = fixtureSource();
+    let broken = true;
+    let changes = 0;
+    const flaky: CellSource = {
+      summary: () => source.summary(),
+      chunk: (index) =>
+        broken && index === 0 ? Promise.reject(new Error("offline")) : source.chunk(index),
+    };
+    const cells = await PagedCells.open(flaky, { batch: 1, onChange: () => changes++ });
+    await assert.rejects(cells.show([0, 0, 10, 10]), /offline/);
+    assert.deepEqual(
+      [cells.cache.has(0), cells.cache.has(1), cells.cache.has(2)],
+      [false, true, true],
+    );
+    assert.equal(changes, 3);
+    broken = false;
+    await cells.show([0, 0, 10, 10]);
+    assert.equal(cells.cache.has(0), true);
+  });
+
+  it("gives the size that every part of the set is drawn by", async () => {
+    const cells = await PagedCells.open(fixtureSource());
+    assert.equal(cells.detail().count, 6);
+    assert.ok(cells.detail().size > 0);
+    assert.equal(cells.detail(), cells.detail());
+  });
+
   it("looks up one cell by number and answers null for a number it does not have", async () => {
     const cells = await PagedCells.open(fixtureSource(), { pagedAbove: 0 });
     const found = await cells.cell(3);

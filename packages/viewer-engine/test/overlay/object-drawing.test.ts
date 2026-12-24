@@ -7,6 +7,7 @@ import {
   drawSettingsFromChoices,
   type OverlayLayer,
   type OverlayRegistration,
+  type VectorOverlay,
 } from "../../src/index.ts";
 
 const square = (x: number, size = 10) => [x, 0, x + size, 0, x + size, size, x, size];
@@ -116,4 +117,34 @@ test("a re-render with the same objects and equal choices leaves the drawn layer
   for (const [id, layer] of drawn) assert.equal(layers.get(id), layer);
   drawing.setChoices({ draw: "outline", width: "3" });
   assert.ok(updates > before);
+});
+
+test("opacity, width and the picked object keep the geometry already built", () => {
+  const { host, layers } = fakeHost();
+  const drawing = createObjectDrawing({ id: "live", host });
+  drawing.setObjects(objects);
+  drawing.setChoices({ cutoff: 0.5, opacity: 90 });
+  const shapesOf = (part: string) => (layers.get(`live:${part}`) as VectorOverlay).shapes;
+  const main = shapesOf("main");
+  const below = shapesOf("below");
+  drawing.setChoices({ cutoff: 0.5, opacity: 40 });
+  drawing.setChoices({ cutoff: 0.5, opacity: 40, width: "3" });
+  drawing.setCurrent("A");
+  assert.equal(shapesOf("main"), main);
+  assert.equal(shapesOf("below"), below);
+  drawing.setChoices({ cutoff: 0.5, opacity: 40, colorBy: "score" });
+  assert.notEqual(shapesOf("main"), main);
+});
+
+test("the picked object leaves the dots for its ring and comes back", () => {
+  const { host, layers } = fakeHost();
+  const drawing = createObjectDrawing({ id: "live", host });
+  drawing.setObjects(objects);
+  drawing.setChoices({ cutoff: 0, draw: "dots" });
+  const dots = () => (layers.get("live:main") as VectorOverlay).shapes.points?.count ?? 0;
+  assert.equal(dots(), 2);
+  drawing.setCurrent("A");
+  assert.equal(dots(), 1);
+  drawing.setCurrent(null);
+  assert.equal(dots(), 2);
 });
