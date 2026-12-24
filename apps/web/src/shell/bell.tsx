@@ -12,6 +12,7 @@ import { Icon } from "@parfocal/ui/components/icon";
 import type { NotificationItem } from "@parfocal/ui/components/notifications-panel";
 import { NotificationsSkeleton } from "@parfocal/ui/components/notifications-skeleton";
 import { Popover, PopoverContent, PopoverTrigger } from "@parfocal/ui/components/popover";
+import { CountBadge } from "@parfocal/ui/components/tag";
 import { useQueryClient } from "@tanstack/react-query";
 import { lazy, Suspense, useEffect } from "react";
 import { plainReferenceText } from "../annotations/reference-token-parse.ts";
@@ -168,12 +169,13 @@ export function Bell() {
       >
         <Icon name="bell" />
         {unread > 0 ? (
-          <span
+          <CountBadge
+            attention
             aria-hidden="true"
-            className="pointer-events-none absolute top-0.5 right-px h-4 min-w-4 rounded-lg bg-accent-fill px-1 text-center text-label leading-4 font-bold text-on-accent"
+            className="pointer-events-none absolute top-0.5 right-px"
           >
             {unread}
-          </span>
+          </CountBadge>
         ) : null}
       </PopoverTrigger>
       <PopoverContent

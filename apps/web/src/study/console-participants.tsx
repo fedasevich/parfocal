@@ -9,6 +9,7 @@ import {
 } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
 import { SmallModal } from "@parfocal/ui/components/small-modal";
+import { StatusTag, type StatusTagProps } from "@parfocal/ui/components/tag";
 import { useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
 import { okData, QueryState } from "../screens/placeholder.tsx";
@@ -28,13 +29,13 @@ const polling = {
     query.state.status === "error" ? false : pollMs,
 };
 
-const stateTone: Record<ParticipantState, string> = {
-  "link-waiting": "border-line text-fg-dim",
-  "link-expired": "border-line text-fg-faint line-through",
-  joined: "border-accent text-accent",
-  "in-progress": "border-transparent bg-accent-soft text-fg",
-  done: "border-transparent bg-ok-fill text-on-ok",
-  "dry-run": "border-dashed border-line-strong text-fg-dim",
+const stateLook: Record<ParticipantState, Pick<StatusTagProps, "tone" | "look" | "className">> = {
+  "link-waiting": { look: "outline" },
+  "link-expired": { look: "outline", className: "line-through" },
+  joined: { tone: "accent", look: "outline" },
+  "in-progress": { tone: "accent" },
+  done: { tone: "ok" },
+  "dry-run": { look: "dashed" },
 };
 
 function StateLabel({ state }: { state: ParticipantState }) {
@@ -47,12 +48,9 @@ function StateLabel({ state }: { state: ParticipantState }) {
     "dry-run": <Trans>Dry run</Trans>,
   };
   return (
-    <span
-      className={`inline-flex h-6 items-center rounded-full border px-2.5 text-caption font-medium whitespace-nowrap ${stateTone[state]}`}
-      data-testid="study-participant-state"
-    >
+    <StatusTag {...stateLook[state]} data-testid="study-participant-state">
       {text[state]}
-    </span>
+    </StatusTag>
   );
 }
 

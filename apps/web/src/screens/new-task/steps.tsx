@@ -12,7 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@parfocal/ui/components/select";
-import { StatusTag } from "@parfocal/ui/components/tag";
+import { ResultSetTag, StatusTag } from "@parfocal/ui/components/tag";
 import { TextLink } from "@parfocal/ui/components/text-link";
 import { Textarea } from "@parfocal/ui/components/textarea";
 import { Zone } from "@parfocal/ui/components/zone";
@@ -367,14 +367,9 @@ export function SetTags({ data, ids }: { data: TaskData; ids: string[] }) {
       {ids.map((id) => {
         const set = data.resultSets.find((candidate) => candidate.id === id);
         return set ? (
-          <span
-            key={id}
-            title={set.label}
-            className="inline-flex items-center gap-1 text-caption whitespace-nowrap text-fg-dim"
-          >
-            <Icon name="layers" size="xs" />
+          <ResultSetTag key={id} title={set.label}>
             {set.short}
-          </span>
+          </ResultSetTag>
         ) : null;
       })}
     </span>

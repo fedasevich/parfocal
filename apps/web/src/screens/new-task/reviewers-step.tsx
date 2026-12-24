@@ -4,10 +4,10 @@ import { Button } from "@parfocal/ui/components/button";
 import { Icon } from "@parfocal/ui/components/icon";
 import { Input } from "@parfocal/ui/components/input";
 import { Person } from "@parfocal/ui/components/person";
+import { StatusTag } from "@parfocal/ui/components/tag";
 import { TextLink } from "@parfocal/ui/components/text-link";
 import { TokenField, type TokenItem } from "@parfocal/ui/components/token-field";
 import { Zone } from "@parfocal/ui/components/zone";
-import { cn } from "@parfocal/ui/lib/utils";
 import type { ReactNode } from "react";
 import {
   andJoin,
@@ -225,15 +225,14 @@ function PerSlideGrid({ draft, data, update }: Pick<StepProps, "draft" | "data" 
             }
             const none = !who.some((id) => perSlideOn(draft, slide.id, index, id));
             rows.push(
-              <tr key={slide.id} className={cn("border-t border-line", none && "text-warn")}>
+              <tr key={slide.id} className={"border-t border-line"}>
                 <td className="px-2 py-1.5">
                   <span className="inline-flex items-center gap-1.5">
-                    {none ? <Icon name="warn" /> : null}
                     {slide.name}
                     {none ? (
-                      <span className="ml-2 text-warn">
+                      <StatusTag tone="warn">
                         <Trans>no reviewer</Trans>
-                      </span>
+                      </StatusTag>
                     ) : null}
                   </span>
                 </td>

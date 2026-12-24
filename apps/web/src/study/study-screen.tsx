@@ -3,6 +3,7 @@ import { Banner, InlineError } from "@parfocal/ui/components/banner";
 import { Button, buttonVariants } from "@parfocal/ui/components/button";
 import { Input } from "@parfocal/ui/components/input";
 import { PageTitle } from "@parfocal/ui/components/page-header";
+import { StatusTag } from "@parfocal/ui/components/tag";
 import { Textarea } from "@parfocal/ui/components/textarea";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useRef, useState } from "react";
@@ -309,8 +310,8 @@ export function StudyScreen() {
                 )}
               </p>
             </div>
-            <span
-              className="inline-flex h-6 items-center rounded-full border border-line px-2.5 text-caption text-fg-dim"
+            <StatusTag
+              tone={upload === "sending" ? "accent" : upload === "waiting" ? "warn" : "ok"}
               data-testid="study-upload-state"
             >
               {upload === "sending" ? (
@@ -320,7 +321,7 @@ export function StudyScreen() {
               ) : (
                 <Trans>Results sent</Trans>
               )}
-            </span>
+            </StatusTag>
           </div>
           {roundFive ? null : (
             <Banner

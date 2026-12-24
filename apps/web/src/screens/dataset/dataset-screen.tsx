@@ -28,7 +28,7 @@ import type { IconName } from "@parfocal/ui/components/icon-set";
 import { Input } from "@parfocal/ui/components/input";
 import { Loader } from "@parfocal/ui/components/loader";
 import { PageLead, PageTitle } from "@parfocal/ui/components/page-header";
-import { StatusTag } from "@parfocal/ui/components/tag";
+import { CategoryTag, StatusTag } from "@parfocal/ui/components/tag";
 import { cn } from "@parfocal/ui/lib/utils";
 import { keepPreviousData, useQueryClient } from "@tanstack/react-query";
 import { lazy, type ReactNode, Suspense, useState } from "react";
@@ -540,10 +540,9 @@ function VersionRow({
       className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-4 gap-y-1 border-line border-t px-4 py-3 first:border-t-0"
       data-testid={`dataset-version-${version.number}`}
     >
-      <span className="mt-0.5 inline-flex items-center gap-1.5 rounded-md bg-chrome-3 px-2 py-0.5 text-body-sm font-semibold text-fg tabular-nums">
-        <Icon name="lock" size="sm" className="text-fg-dim" />
+      <CategoryTag icon="lock" className="mt-0.5 tabular-nums">
         <Trans>Version {version.number}</Trans>
-      </span>
+      </CategoryTag>
       <div className="grid min-w-0 gap-0.5">
         <p className="m-0 text-body-sm font-medium text-fg">
           {version.note ? version.note : objectsLine(total, version.counts.slides.length)}

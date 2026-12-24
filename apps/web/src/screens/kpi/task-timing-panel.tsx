@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useGetTaskTiming } from "@parfocal/api-client";
 import { Icon, type IconName } from "@parfocal/ui/components/icon";
-import { StatusTag } from "@parfocal/ui/components/tag";
+import { CategoryTag, StatusTag } from "@parfocal/ui/components/tag";
 import { cn } from "@parfocal/ui/lib/utils";
 import { okData, QueryState } from "../placeholder.tsx";
 import { CorrectionsCard } from "./corrections-card.tsx";
@@ -146,21 +146,20 @@ export function TaskTimingPanel() {
                   </span>
                   <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
                     {waiting.map((kpi) => (
-                      <li
-                        key={kpi.key}
-                        data-testid={`kpi-${kpi.key}`}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-line px-2.5 py-1 text-caption text-fg-dim"
-                        title={
-                          kpi.target
-                            ? t`Target ${formatKpiValue(kpi.target.limit, kpi.unit)} or less`
-                            : undefined
-                        }
-                      >
-                        <Icon name={kpiIcons[kpi.key]} size="xs" className="text-fg-faint" />
-                        {kpi.label}
-                        <span className="sr-only" data-testid={`kpi-${kpi.key}-samples`}>
-                          0
-                        </span>
+                      <li key={kpi.key} data-testid={`kpi-${kpi.key}`}>
+                        <CategoryTag
+                          icon={kpiIcons[kpi.key]}
+                          title={
+                            kpi.target
+                              ? t`Target ${formatKpiValue(kpi.target.limit, kpi.unit)} or less`
+                              : undefined
+                          }
+                        >
+                          {kpi.label}
+                          <span className="sr-only" data-testid={`kpi-${kpi.key}-samples`}>
+                            0
+                          </span>
+                        </CategoryTag>
                       </li>
                     ))}
                   </ul>
