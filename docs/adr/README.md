@@ -406,3 +406,5 @@ Status is one of `Proposed`, `Accepted`, `Rejected` or `Superseded by NNNN`.
 | [0451](0451-tissue-type-and-scan-quality-models-in-run-a-model.md) | Run a model adds GrandQC for scan quality and the Kather ResNet18 head for colorectal tissue type, and leaves the BCSS breast head out | Accepted | 2026-12-13 |
 | [0452](0452-sign-out-and-the-sign-in-step-before-a-signature-stay-in-the-app.md) | Sign-out and the sign-in step before a signature stay in the app | Accepted | 2026-12-18 |
 | [0453](0453-one-tour-with-a-short-version-per-role.md) | One tour, with a short version that follows the person's role | Accepted | 2026-12-23 |
+| [0454](0454-rrweb-records-and-replays-study-sessions.md) | rrweb records and replays study sessions | Accepted | 2026-12-24 |
+| [0455](0455-study-recordings-live-in-the-object-store.md) | Study recordings live in the object store, with their rows as an index | Accepted | 2026-12-24 |

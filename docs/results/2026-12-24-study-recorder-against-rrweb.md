@@ -112,7 +112,7 @@ What rrweb does not record in this set-up:
 
 ## Follow-ups
 
-- The ADR that replaces ADR 0376 is [rrweb records and replays study sessions](../adr/XXXX-rrweb-records-and-replays-study-sessions.md).
+- The ADR that replaces ADR 0376 is [rrweb records and replays study sessions](../adr/0454-rrweb-records-and-replays-study-sessions.md).
 - TODO: a real ad blocker in a real browser. Only the filter lists were read.
 - TODO: size and cost of a whole study session on a real tissue slide, and on a slower laptop.
 - TODO: Safari and Firefox.

@@ -1,4 +1,4 @@
-# XXXX. Study recordings live in the object store, with their rows as an index
+# 0455. Study recordings live in the object store, with their rows as an index
 
 - Date: 2026-12-24
 - Status: Accepted

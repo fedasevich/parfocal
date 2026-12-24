@@ -1,4 +1,4 @@
-# XXXX. rrweb records and replays study sessions
+# 0454. rrweb records and replays study sessions
 
 - Date: 2026-12-24
 - Status: Accepted
