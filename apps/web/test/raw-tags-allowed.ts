@@ -31,7 +31,6 @@ export const drawnByHand: Record<string, readonly [TagCounts, string]> = {
 };
 
 export const stillToReplace: Record<string, TagCounts> = {
-  "annotations/layers-tree.tsx": { input: 1 },
   "devices/device-legend.tsx": { button: 3 },
   "fake-api/annotate-task/annotate-task-view.tsx": { button: 1 },
   "feedback/feedback-dialog.tsx": { input: 1 },

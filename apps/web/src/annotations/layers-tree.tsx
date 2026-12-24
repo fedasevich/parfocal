@@ -9,6 +9,7 @@ import {
 } from "@parfocal/ui/components/dropdown-menu";
 import { Icon } from "@parfocal/ui/components/icon";
 import { IconButton } from "@parfocal/ui/components/icon-button";
+import { Input } from "@parfocal/ui/components/input";
 import { ClassSwatch } from "@parfocal/ui/components/marks";
 import { ObjectIdTag } from "@parfocal/ui/components/tag";
 import { cn } from "@parfocal/ui/lib/utils";
@@ -262,8 +263,7 @@ const Row = memo(function Row({
         )}
       </span>
       {renaming ? (
-        <input
-          type="text"
+        <Input
           aria-label={t`Name of ${name}`}
           value={draft}
           maxLength={itemNameLimit}
@@ -276,7 +276,7 @@ const Row = memo(function Row({
             if (event.key === "Enter") actions.finishRename(row, draft);
             if (event.key === "Escape") actions.finishRename(row, null);
           }}
-          className="min-w-0 rounded-sm border border-line bg-chrome px-1 text-body-sm text-fg"
+          className="h-6 px-1 text-fg md:text-body-sm"
         />
       ) : (
         <div className={cn("grid min-w-0", wideName && "col-span-2")}>

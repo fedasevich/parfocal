@@ -11,7 +11,6 @@ import {
   useListSlideResultSets,
 } from "@parfocal/api-client";
 import { InspectorCard } from "@parfocal/ui/components/inspector";
-import { Slider } from "@parfocal/ui/components/slider";
 import { Switch } from "@parfocal/ui/components/switch";
 import { Zone } from "@parfocal/ui/components/zone";
 import {
@@ -42,6 +41,7 @@ import { type ClassPaint, classPaints } from "./class-paint.ts";
 import { cellNumberOf } from "./focus-object.ts";
 import { DockCard, useDocked } from "./inspector-slots.tsx";
 import type { ViewerModule } from "./magnification-control.tsx";
+import { PercentSlider } from "./percent-slider.tsx";
 import { type CellRetype, RetypeAiCell } from "./picked-cell-retype.tsx";
 import {
   cellAt,
@@ -742,20 +742,13 @@ function SetOpacity({ set }: { set: ResultSet }) {
       <span className="shrink-0">
         <Trans>Opacity</Trans>
       </span>
-      <Slider
-        className="min-w-0 flex-1"
+      <PercentSlider
+        label={t`Opacity of ${set.name}`}
         value={opacity}
-        min={setOpacityRange.min}
-        max={setOpacityRange.max}
-        step={setOpacityRange.step}
-        getAriaLabel={() => t`Opacity of ${set.name}`}
-        onValueChange={(next: number | readonly number[]) =>
-          chooseSetOpacity(set.id, typeof next === "number" ? next : (next[0] ?? opacity))
-        }
+        range={setOpacityRange}
+        testId="result-set-opacity"
+        onChange={(next) => chooseSetOpacity(set.id, next)}
       />
-      <span className="w-10 shrink-0 text-right font-mono" data-testid="result-set-opacity">
-        {opacity}%
-      </span>
     </div>
   );
 }

@@ -44,7 +44,7 @@ function ReferencePicker({
       role="listbox"
       aria-label={t`Objects, layers and slides`}
       data-testid="reference-picker"
-      className="grid gap-0.5 rounded-ctl border border-line bg-chrome p-1 shadow-pop"
+      className="grid gap-0.5 rounded-zone border border-line-strong bg-chrome p-1 shadow-pop"
     >
       {references.map((reference, index) => (
         <div
@@ -57,8 +57,8 @@ function ReferencePicker({
             onPick(reference);
           }}
           className={cn(
-            "flex cursor-pointer items-center justify-between gap-2 rounded-md px-2 py-1 text-body-sm",
-            index === active && "bg-accent-soft",
+            "flex cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-2 text-body-sm",
+            index === active && "bg-chrome-2",
           )}
         >
           <span className="truncate font-mono">{reference.text}</span>
