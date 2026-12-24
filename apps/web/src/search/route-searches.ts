@@ -5,6 +5,13 @@ import { annotateStepKeys, presetKeys } from "../screens/annotate-task/step-keys
 import { developerSectionKeys, rendererKeys } from "../screens/developer/developer-keys.ts";
 import { statusChoices, storageChoices } from "../screens/my-work/slide-filters.ts";
 import { adminModals, adminSections, onboardingScenes } from "../screens/onboarding/scenes.ts";
+import {
+  taskChangedChoices,
+  taskDueChoices,
+  taskKinds,
+  taskSorts,
+  taskStatusKeys,
+} from "../screens/project/task-list-view.ts";
 import { stayTools } from "../screens/review/review-rail.ts";
 import { mockScenes } from "../screens/scenes.ts";
 import { viewerTabs } from "../screens/viewer/viewer-scenes.ts";
@@ -125,6 +132,14 @@ export const projectSearch = lenientSearch({
   folder: z.string().optional(),
   modal: z.enum(["addcls"]).optional(),
   add: z.string().optional(),
+  taskq: z.string().optional(),
+  state: z.enum(taskStatusKeys).optional(),
+  kind: z.enum(taskKinds).optional(),
+  reviewer: z.string().optional(),
+  due: z.enum(taskDueChoices).optional(),
+  changed: z.enum(taskChangedChoices).optional(),
+  waiting: z.boolean().optional(),
+  sort: z.enum(taskSorts).optional(),
   scene: sceneField(mockScenes.project),
 });
 
