@@ -1,5 +1,13 @@
 import { readFile } from "node:fs/promises";
+import type { Page } from "@playwright/test";
 import { expect, test } from "./a11y.ts";
+
+const openRuns = async (page: Page, search = "") => {
+  await page.goto(`/ai-runs${search}`);
+  await expect(page.getByRole("heading", { name: "AI runs" })).toBeVisible({ timeout: 20_000 });
+};
+
+const runModel = (page: Page) => page.getByRole("dialog", { name: "Run a model" });
 
 test("AI runs filter by project and GPU, open a launch in place and in the drawer, and export", async ({
   page,
@@ -51,7 +59,7 @@ test("AI runs filter by project and GPU, open a launch in place and in the drawe
   await expect(drawer).toBeHidden();
 
   const saved = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Export CSV" }).click();
+  await page.getByRole("button", { name: "Download run list" }).click();
   const download = await saved;
   expect(download.suggestedFilename()).toBe("ai-runs.csv");
   const text = await readFile((await download.path()) ?? "", "utf8");
@@ -71,4 +79,91 @@ test("AI runs show an empty state when nothing matches and clear the filters", a
   await page.getByTestId("ai-runs-no-match").getByRole("button", { name: "Clear filters" }).click();
   await expect(rows).toHaveCount(7);
   await expect(page.getByRole("searchbox", { name: "Find a run or slide" })).toHaveValue("");
+});
+
+test("a person with several projects picks one and lands on Run a model", async ({ page }) => {
+  await openRuns(page, "?as=DH");
+  await page.getByRole("button", { name: "Run a model" }).click();
+  const choices = page.getByRole("menuitem");
+  await expect(choices).toHaveCount(2);
+  await page.getByRole("menuitem", { name: "Sentinel node AI evaluation" }).click();
+  await expect(page).toHaveURL(/\/projects\/[0-9a-f-]+\/run-model$/);
+  await expect(runModel(page)).toBeVisible();
+});
+
+test("with one project in the filter Run a model opens at once", async ({ page }) => {
+  await openRuns(page, "?as=DH");
+  await page.getByRole("button", { name: /^Project/ }).click();
+  await page.getByRole("option", { name: "Sentinel node AI evaluation" }).click();
+  await page.getByRole("button", { name: "Run a model" }).click();
+  await expect(page).toHaveURL(/\/projects\/[0-9a-f-]+\/run-model$/);
+  await expect(runModel(page)).toBeVisible();
+});
+
+test("a person who may not run models finds no button for it", async ({ page }) => {
+  await openRuns(page, "?as=JR");
+  await expect(page.getByTestId("ai-runs-totals")).toContainText("runs");
+  await expect(page.getByRole("button", { name: "Download run list" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Run a model" })).toHaveCount(0);
+});
+
+test("the run list download says what it holds, follows the filters and reports failure", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const real = window.fetch.bind(window);
+    let refused = false;
+    window.fetch = (input, init) => {
+      const url = input instanceof Request ? input.url : String(input);
+      if (!url.includes("/api/ai-runs/export") || refused) return real(input, init);
+      refused = true;
+      return Promise.resolve(new Response(null, { status: 500 }));
+    };
+  });
+  await openRuns(page);
+  await expect(page.getByTestId("ai-run-row")).toHaveCount(7);
+  const button = page.getByRole("button", { name: "Download run list" });
+
+  await page.getByRole("button", { name: /^Project/ }).click();
+  await page.getByRole("option", { name: "Lymph nodes 2026" }).click();
+  await expect(page.getByTestId("ai-run-row")).toHaveCount(3);
+  await button.hover();
+  await expect(page.getByText("The 3 runs shown here, one line per slide")).toBeVisible();
+
+  await button.click();
+  const failure = page.getByRole("alert").filter({ hasText: "could not be downloaded" });
+  await expect(failure).toBeVisible();
+
+  const saved = page.waitForEvent("download");
+  await failure.getByRole("button", { name: "Try again" }).click();
+  const text = await readFile((await (await saved).path()) ?? "", "utf8");
+  expect(text).toContain("Lymph nodes 2026");
+  expect(text).not.toContain("InstanSeg");
+  await expect(failure).toBeHidden();
+
+  await page.getByRole("searchbox", { name: "Find a run or slide" }).fill("no such run anywhere");
+  await expect(page.getByTestId("ai-runs-no-match")).toBeVisible();
+  await expect(button).toBeDisabled();
+});
+
+test("an empty page offers Run a model", async ({ page }) => {
+  await page.addInitScript(() => {
+    const real = window.fetch.bind(window);
+    window.fetch = async (input, init) => {
+      const response = await real(input, init);
+      const url = new URL(input instanceof Request ? input.url : String(input), location.href);
+      if (!url.pathname.endsWith("/api/ai-runs")) return response;
+      const body = (await response.json()) as { totals: Record<string, unknown> };
+      return Response.json({
+        ...body,
+        launches: [],
+        totals: { ...body.totals, launches: 0, slides: 0 },
+        next_offset: null,
+      });
+    };
+  });
+  await openRuns(page, "?as=DH");
+  const empty = page.getByTestId("ai-runs-empty");
+  await expect(empty.getByRole("button", { name: "Run a model" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Download run list" })).toBeDisabled();
 });
