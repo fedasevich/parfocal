@@ -2,6 +2,41 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.131.0 (2026-12-24)
+
+### Features
+
+- PILOT-099: Remove an outline point with a button and give fingers a wider reach
+- PILOT-105: Give every link that is not a button one text link in the kit
+- PILOT-105: Show errors, empty lists and loading with the kit's own components
+- PILOT-105: Give every page one header and put hand written cards on the shared zone
+
+### Fixes
+
+- PILOT-108: Save a class added in a project's settings and say when it fails
+- PILOT-102: Make the fake run's numbers agree and name a stopped slide by its case
+- PILOT-107: Ring what blocks signing and drop tour fallbacks that do not fit their text
+- PILOT-110: Show a lone task reviewer by name with their progress
+- PILOT-105: Replace colour names that draw nothing and refuse undefined class names
+- PILOT-105: Keep the agree share readable on the zone and name the pending lead
+- PILOT-099: Offer the outline while its reason is saved and say what Cancel keeps
+- PILOT-106: Follow the task's rule on scores for people who only look
+- PILOT-105: Keep AI run results on one line and give Home one card look
+
+### Docs
+
+- PILOT-113: Add the wrong reviewer total in blind review as a task
+- TEST-064: Log the new UI baselines
+- PILOT-112: Tick recordings in R2 after the live check
+- PILOT-114: Add clear errors for failed loads as a task
+- PILOT-105: Log the first half of the UI clean-up and the next steps
+
+### Tests
+
+- TEST-064: Take new UI baselines for the type badge, hover card and cells panel
+- PILOT-099: Wait for the next page before the accessibility scan on a cold server
+- PILOT-105: Refuse new raw buttons, inputs and tables outside the kit
+
 ## v0.130.0 (2026-12-24)
 
 ### Features
