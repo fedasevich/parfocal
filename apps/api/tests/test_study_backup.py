@@ -219,6 +219,10 @@ def test_the_sweep_deletes_only_recording_objects_without_a_row(
 ) -> None:
     record_session(api, seat, ANSWERS)
     listed = stored_keys(workspace_recordings(seat.tenant_id))
+    with_engine_and_store(
+        database, bucket, lambda engine, recordings, _: sweep_orphans(engine, recordings)
+    )
+    assert stored_keys(workspace_recordings(seat.tenant_id)) == listed
     orphans = [
         recording_key(seat.tenant_id, SESSION, 3),
         recording_key(seat.tenant_id, "never-sent", 1),

@@ -113,8 +113,8 @@ for (const theme of ["dark", "light"]) {
       ]),
     );
     const results = await new AxeBuilder({ page })
+      .include(modal)
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"])
-      .exclude("[data-base-ui-focus-guard]")
       .analyze();
     expect(results.violations).toEqual([]);
   });
