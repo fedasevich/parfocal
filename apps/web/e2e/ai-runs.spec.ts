@@ -37,24 +37,25 @@ test("AI runs filter by project and GPU, open a launch in place and in the drawe
   await page.getByRole("button", { name: /^GPU/ }).click();
   await page.getByRole("option", { name: "L40S" }).click();
   await expect(rows).toHaveCount(1);
-  await expect(rows.first()).toContainText("Colon cell typer · 6 slides");
-  await expect(rows.first()).toContainText("1 slide failed");
+  await expect(rows.first()).toContainText("Colon cell typer");
+  await expect(rows.first()).toContainText("1 of 6 failed");
 
   await page.getByRole("button", { name: "Show 6 slides" }).click();
   const slides = page.getByTestId("ai-run-slide");
   await expect(slides).toHaveCount(5);
   await expect(slides.nth(3)).toContainText("Slide 4 of 6");
   await expect(slides.first()).toContainText("Out of GPU memory");
-  await page.getByRole("button", { name: "Show 1 more slides" }).click();
+  await page.getByRole("button", { name: "Show 1 more slide" }).click();
   await expect(slides).toHaveCount(6);
 
-  await page.getByRole("button", { name: "Colon cell typer · 6 slides" }).click();
+  await page.getByRole("button", { name: "Colon cell typer", exact: true }).click();
   const drawer = page.getByTestId("ai-run-drawer");
   await expect(drawer).toBeVisible();
-  await expect(drawer).toContainText("5 done, 1 failed");
+  await expect(drawer).toContainText("5 of 6 done");
+  await expect(drawer).toContainText("1 slide failed");
   await expect(drawer.getByTestId("ai-run-drawer-slide")).toHaveCount(6);
   await expect(drawer.getByRole("button", { name: "Retry the failed slide" })).toBeVisible();
-  await expect(drawer).toContainText("Used by");
+  await expect(drawer).toContainText("Used in");
   await drawer.getByRole("button", { name: "Close" }).click();
   await expect(drawer).toBeHidden();
 
@@ -167,3 +168,76 @@ test("an empty page offers Run a model", async ({ page }) => {
   await expect(empty.getByRole("button", { name: "Run a model" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Download run list" })).toBeDisabled();
 });
+
+const longModel = "Nuclei segmentation and classification for H&E lymph node metastasis";
+const longProject = "Multicentre validation of sentinel lymph node metastasis detection 2026";
+
+const withLongNames = (page: Page) =>
+  page.addInitScript(
+    ([model, project]) => {
+      const real = window.fetch.bind(window);
+      window.fetch = async (input, init) => {
+        const response = await real(input, init);
+        const url = new URL(input instanceof Request ? input.url : String(input), location.href);
+        if (!url.pathname.endsWith("/api/ai-runs")) return response;
+        const body = (await response.json()) as { launches: Record<string, unknown>[] };
+        return Response.json({
+          ...body,
+          launches: body.launches.map((launch) => ({
+            ...launch,
+            model_title: model,
+            project_name: project,
+          })),
+        });
+      };
+    },
+    [longModel, longProject] as const,
+  );
+
+test("an opened run draws a last row only when it has something to say", async ({ page }) => {
+  await openRuns(page);
+  const rows = page.getByTestId("ai-run-row");
+  await expect(rows).toHaveCount(7);
+  const end = page.getByTestId("ai-run-end");
+  const slides = page.getByTestId("ai-run-slide");
+
+  const index = rows.filter({ hasText: "Similar slides index" });
+  await index.getByRole("button", { name: /^Show \d+ slides$/ }).click();
+  await expect(slides).toHaveCount(2);
+  await expect(end).toHaveCount(0);
+  await expect(index.getByRole("link", { name: /cells|regions|Open results/ })).toHaveCount(0);
+  await index.getByRole("button", { name: /^Hide \d+ slides$/ }).click();
+
+  const typer = rows.filter({ hasText: "Colon cell typer" });
+  await expect(typer.getByRole("link", { name: /cells$/ })).toHaveAttribute("href", /slides/);
+  await typer.getByRole("button", { name: "Show 6 slides" }).click();
+  await expect(end).toContainText("Show 1 more slide");
+  await expect(end).toContainText("Used in Colon atlas review, round 2");
+  await expect(end.getByRole("button", { name: "Run again" })).toHaveCount(0);
+});
+
+test("a run of one slide shows its slide in its own row and needs no opening", async ({ page }) => {
+  await openRuns(page);
+  const imported = page.getByTestId("ai-run-row").filter({ hasText: "Imported file" });
+  await expect(imported.getByRole("button", { name: /slides$/ })).toHaveCount(0);
+  await expect(imported.getByRole("link", { name: "Open results" })).toHaveCount(0);
+  await expect(imported.getByRole("link", { name: /cells$/ })).toBeVisible();
+});
+
+for (const [width, scheme] of [
+  [1440, "light"],
+  [1440, "dark"],
+  [1024, "light"],
+  [820, "dark"],
+] as const) {
+  test(`long names fit the list at ${width} px in ${scheme}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ colorScheme: scheme });
+    await withLongNames(page);
+    await openRuns(page);
+    await expect(page.getByTestId("ai-run-row").first()).toContainText(longModel);
+    const table = page.locator('[data-slot="table-container"]');
+    const spare = await table.evaluate((node) => node.scrollWidth - node.clientWidth);
+    expect(spare).toBeLessThanOrEqual(1);
+  });
+}

@@ -16,6 +16,8 @@ type DrawerPanelProps = {
   scrim?: boolean;
   children: ReactNode;
   testId?: string;
+  lead?: ReactNode;
+  heading?: ReactNode;
 };
 
 function DrawerPanel({
@@ -29,6 +31,8 @@ function DrawerPanel({
   scrim = true,
   children,
   testId,
+  lead,
+  heading,
 }: DrawerPanelProps) {
   const { t } = useLingui();
 
@@ -36,11 +40,14 @@ function DrawerPanel({
     <>
       <div
         className={cn(
-          "flex flex-none items-center gap-2.5 border-b border-line",
-          scrim ? "px-6 py-4" : "px-4.5 py-3.5",
+          "flex flex-none items-center gap-2.5",
+          heading ? "px-6 pt-3.5 pb-1.5" : "border-b border-line",
+          !heading && (scrim ? "px-6 py-4" : "px-4.5 py-3.5"),
         )}
       >
-        <b className={cn("min-w-0 truncate", scrim ? "text-title-sm" : "text-body")}>{title}</b>
+        {lead ?? (
+          <b className={cn("min-w-0 truncate", scrim ? "text-title-sm" : "text-body")}>{title}</b>
+        )}
         {hint ? <span className="min-w-0 truncate text-body-sm text-fg-dim">{hint}</span> : null}
         <span className="flex-1" />
         {actions ? (
@@ -53,6 +60,7 @@ function DrawerPanel({
           <Icon name="close" />
         </Button>
       </div>
+      {heading ? <div className="flex-none border-b border-line px-6 pb-4">{heading}</div> : null}
       <div
         data-slot="drawer-body"
         className={cn(

@@ -41,7 +41,7 @@ import { useFormat } from "../../format.ts";
 import { SlideViewers, useProjectViewers } from "../../presence/viewing-now.tsx";
 import { ResultSetDownloadMenu } from "../../results/result-set-download.tsx";
 import { type SlideLinkTarget, slideLink } from "../../shell/slide-link.ts";
-import { useCanStartTask } from "../../viewer/start-task-with-slide.tsx";
+import { useCanRunModels, useCanStartTask } from "../../viewer/start-task-with-slide.tsx";
 import { dotJoin } from "../format.ts";
 import { failureText as runFailureText } from "../jobs/model.ts";
 import { okData } from "../placeholder.tsx";
@@ -362,6 +362,7 @@ export function SlidesTab({
   }
   const [selected, setSelected] = useKeptSelection(project.id);
   const mayStart = useCanStartTask(project.id, false);
+  const mayRun = useCanRunModels(project.id);
   const known = new Set(slides.map((slide) => slide.id));
   const chosen = selected.filter((id) => known.has(id));
   const shownIds = groups.flatMap((group) => group.slides.map((slide) => slide.id));
@@ -478,20 +479,22 @@ export function SlidesTab({
                   <Icon name="users" />
                   <Trans>Start a review task</Trans>
                 </Button>
-                <Button
-                  size="sm"
-                  nativeButton={false}
-                  render={
-                    <Link
-                      to="/projects/$projectId/run-model"
-                      params={{ projectId: project.id }}
-                      search={{ slides: chosen }}
-                    />
-                  }
-                >
-                  <Icon name="smart" />
-                  <Trans>Run a model</Trans>
-                </Button>
+                {mayRun ? (
+                  <Button
+                    size="sm"
+                    nativeButton={false}
+                    render={
+                      <Link
+                        to="/projects/$projectId/run-model"
+                        params={{ projectId: project.id }}
+                        search={{ slides: chosen }}
+                      />
+                    }
+                  >
+                    <Icon name="smart" />
+                    <Trans>Run a model</Trans>
+                  </Button>
+                ) : null}
               </>
             ) : null}
           </section>
@@ -821,7 +824,7 @@ function SlideRow({
   moving: boolean;
 }) {
   const { t } = useLingui();
-  const mayStart = useCanStartTask(project.id, false);
+  const mayRun = useCanRunModels(project.id);
 
   const navigate = useNavigate();
   const people = usePeople();
@@ -935,7 +938,7 @@ function SlideRow({
               <span>
                 <Trans>No results yet</Trans>
               </span>
-              {mayStart ? (
+              {mayRun ? (
                 <Link
                   to="/projects/$projectId/run-model"
                   params={{ projectId: project.id }}
@@ -1038,7 +1041,7 @@ function ResultSetCounts({ set }: { set: ResultSet }) {
 
 function ResultSetDetail({ project, slide }: { project: Project; slide: ProjectSlide }) {
   const { t } = useLingui();
-  const mayStart = useCanStartTask(project.id, false);
+  const mayRun = useCanRunModels(project.id);
 
   const sets = okData(useListSlideResultSets(slide.id).data) ?? [];
   const people = usePeople();
@@ -1132,7 +1135,7 @@ function ResultSetDetail({ project, slide }: { project: Project; slide: ProjectS
               <Icon name="upload" />
               <Trans>Upload a file</Trans>
             </Button>
-            {mayStart ? (
+            {mayRun ? (
               <Button
                 size="sm"
                 nativeButton={false}

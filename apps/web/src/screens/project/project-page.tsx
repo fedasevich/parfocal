@@ -32,7 +32,11 @@ import { useFormat } from "../../format.ts";
 import { usePageTitleDetail } from "../../shell/page-title.ts";
 import { readDropped } from "../../upload/drop.ts";
 import { dropStore } from "../../upload/drop-store.ts";
-import { useCanStartTask, useReadsWholeProject } from "../../viewer/start-task-with-slide.tsx";
+import {
+  useCanRunModels,
+  useCanStartTask,
+  useReadsWholeProject,
+} from "../../viewer/start-task-with-slide.tsx";
 import { markTried } from "../home/getting-started.ts";
 import { okData } from "../placeholder.tsx";
 import { NewFolderDialog } from "./drawers.tsx";
@@ -93,6 +97,7 @@ export function ProjectPage({
   useListProjectResultSets(projectId, slidesFirst);
   const people = usePeople();
   const mayStart = useCanStartTask(projectId, false);
+  const mayRun = useCanRunModels(projectId);
   const navigate = useNavigate();
   const toast = useScreenToast();
   const movedFrom = view.movedFrom;
@@ -295,7 +300,7 @@ export function ProjectPage({
                 }
               />
               <DropdownMenuContent align="end" className="w-65">
-                {mayStart ? (
+                {mayRun ? (
                   <DropdownMenuItem
                     onClick={() =>
                       void navigate({
