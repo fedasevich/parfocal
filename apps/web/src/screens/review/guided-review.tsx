@@ -1054,6 +1054,7 @@ function GuidedBody({
                       cells={cells}
                       current={currentId}
                       answer={answer}
+                      classes={session.classes}
                       answerKeys={answersOf(style, session.classes, current).map(
                         (item) => item.key,
                       )}

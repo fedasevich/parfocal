@@ -330,6 +330,7 @@ function CellsBody({
                   cells={cells}
                   current={current}
                   answer={answer}
+                  classes={session.classes}
                   answerKeys={keys}
                   claimHidden={!showsClaim(style)}
                   folded={folded}

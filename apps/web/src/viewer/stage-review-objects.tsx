@@ -896,6 +896,7 @@ export function StageReviewObjects({
           saves={saves}
           slideId={slideId}
           current={current}
+          fixed={fixes.fixed}
           readOnly={readOnly}
           onPick={pickInStrip}
           onStep={stepTo}

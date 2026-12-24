@@ -10,6 +10,7 @@ import { useHotkeys } from "../keys/use-hotkeys.ts";
 import { inLayer } from "../screens/review/answer-keys.ts";
 import { type Direction, stripStep } from "../screens/review/cell-jump.ts";
 import { CellsGrid, stripColumns } from "../screens/review/cells-grid.tsx";
+import { currentType, type TypeFix } from "../screens/review/current-type.ts";
 import { rawFor } from "../screens/review/decision-mapping.ts";
 import { answersOf, showsClaim } from "../screens/review/decision-style.ts";
 import type { ReviewSession } from "../screens/review/review-data.ts";
@@ -30,6 +31,7 @@ export function StageCellsGrid({
   saves,
   slideId,
   current,
+  fixed,
   readOnly = false,
   onPick,
   onStep,
@@ -40,6 +42,7 @@ export function StageCellsGrid({
   saves: Saves;
   slideId: string;
   current: string | null;
+  fixed: ReadonlyMap<string, TypeFix>;
   readOnly?: boolean;
   onPick: (object: string) => void;
   onStep: (object: string) => void;
@@ -142,6 +145,15 @@ export function StageCellsGrid({
         cells={cells}
         current={current ?? undefined}
         answer={answer}
+        classes={session.classes}
+        typeOf={(cell) =>
+          currentType(
+            cell,
+            session.classes,
+            session.decisions.get(cell.object),
+            fixed.get(cell.object),
+          )
+        }
         answerKeys={
           readOnly
             ? []

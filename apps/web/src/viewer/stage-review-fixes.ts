@@ -21,6 +21,7 @@ export type ReviewFix = {
   readonly classId: string | null;
   readonly geometry: EditDraft["geometry"];
   readonly deleted: boolean;
+  readonly at: string;
 };
 
 export type ReviewPart = { readonly object: string; readonly outline: number[] };
@@ -64,6 +65,7 @@ const fixOfEdit = (edit: ReviewEdit): ReviewFix => ({
   classId: edit.class_id,
   geometry: edit.geometry as EditDraft["geometry"],
   deleted: edit.deleted,
+  at: edit.updated_at,
 });
 
 export function ringOfFix(fix: ReviewFix | undefined): number[] | null {
@@ -150,6 +152,7 @@ export function useReviewFixes(
       geometry: before?.geometry ?? null,
       deleted: before?.deleted ?? false,
       ...next,
+      at: new Date().toISOString(),
     });
     return before;
   };
