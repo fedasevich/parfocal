@@ -103,9 +103,22 @@ test("task progress is counted per reviewer from the slide states", () => {
   };
   const progress = reviewerProgress(states);
   assert.deepEqual(progress, [
-    { userId: "lm", done: 1, total: 2 },
-    { userId: "sm", done: 0, total: 1 },
+    { userId: "lm", done: 1, total: 2, counted: true },
+    { userId: "sm", done: 0, total: 1, counted: true },
   ]);
   assert.equal(taskStatus(states, progress).label, "In review");
   assert.equal(taskStatus({ ...states, signed_off_at: "x" }, progress).label, "Signed off");
+  const partial = { ...states, whole: false };
+  assert.deepEqual(
+    reviewerProgress(partial, "lm").map((row) => [row.userId, row.counted]),
+    [
+      ["lm", true],
+      ["sm", false],
+    ],
+  );
+  const mineDone = {
+    ...partial,
+    slides: [{ ...states.slides[0], reviewers: [states.slides[0]?.reviewers[0]] }],
+  } as typeof partial;
+  assert.equal(taskStatus(mineDone, reviewerProgress(mineDone, "lm")).label, "In review");
 });

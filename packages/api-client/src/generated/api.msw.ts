@@ -9797,6 +9797,7 @@ export const getGetReviewTaskStatesResponseMock = (
     }),
   ),
   left_open: faker.number.int(),
+  whole: faker.datatype.boolean(),
   ...overrideResponse,
 });
 
@@ -9825,6 +9826,7 @@ export const getSubmitSlideReviewResponseMock = (
     }),
   ),
   left_open: faker.number.int(),
+  whole: faker.datatype.boolean(),
   ...overrideResponse,
 });
 
@@ -9853,6 +9855,7 @@ export const getReopenSlideReviewResponseMock = (
     }),
   ),
   left_open: faker.number.int(),
+  whole: faker.datatype.boolean(),
   ...overrideResponse,
 });
 
@@ -9881,6 +9884,7 @@ export const getSignOffReviewTaskResponseMock = (
     }),
   ),
   left_open: faker.number.int(),
+  whole: faker.datatype.boolean(),
   ...overrideResponse,
 });
 
@@ -9909,6 +9913,7 @@ export const getReopenReviewTaskResponseMock = (
     }),
   ),
   left_open: faker.number.int(),
+  whole: faker.datatype.boolean(),
   ...overrideResponse,
 });
 

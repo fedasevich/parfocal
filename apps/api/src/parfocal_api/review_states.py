@@ -275,6 +275,7 @@ class TaskStates(BaseModel):
     signed_off_at: datetime | None
     slides: list[SlideState]
     left_open: int = 0
+    whole: bool = True
 
 
 router = APIRouter(prefix="/api/review-tasks/{task_id}", tags=["review-tasks"])
@@ -591,7 +592,9 @@ async def get_review_task_states(
         hidden = len(seen) < len(slide.reviewers)
         state = own.state if hidden and own.submitted_at is None else slide.state
         mine.append(SlideState(slide_id=slide.slide_id, state=state, reviewers=seen))
-    return TaskStates(task_id=states.task_id, signed_off_at=states.signed_off_at, slides=mine)
+    return TaskStates(
+        task_id=states.task_id, signed_off_at=states.signed_off_at, slides=mine, whole=False
+    )
 
 
 @router.post(

@@ -4,6 +4,7 @@ import {
   type ActivityEvent,
   getReviewTaskActivity,
   type ReviewTask,
+  useGetMe,
   useGetReviewTask,
   useGetReviewTaskActivity,
   useGetReviewTaskStates,
@@ -57,7 +58,8 @@ export function TaskDetailsDrawer({
   const activity = okData(useGetReviewTaskActivity(task.id).data);
   const [older, setOlder] = useState<{ events: ActivityEvent[]; next: string | null } | null>(null);
   const [fetching, setFetching] = useState(false);
-  const progress = reviewerProgress(states);
+  const me = okData(useGetMe().data)?.user_id;
+  const progress = reviewerProgress(states, me);
   const status = taskStatus(states, progress);
   const review = (detail?.kind ?? task.kind) !== "annotate";
   const firstSlide = detail?.slides[0]?.slide_id;
@@ -136,7 +138,9 @@ export function TaskDetailsDrawer({
     allDone: status.label === "Ready to sign off",
     dueOn: task.due_on ?? null,
     today: now(),
-    behind: progress.map((row) => ({ name: first(row.userId), ...row })),
+    behind: progress
+      .filter((row) => row.counted)
+      .map((row) => ({ name: first(row.userId), ...row })),
   });
   const slidesTotal = slidesDone(states);
 
@@ -251,7 +255,7 @@ export function TaskDetailsDrawer({
           <ul className="m-0 grid list-none gap-3 p-0">
             {progress.map((row) => {
               const last = lastDecision.get(row.userId);
-              const unfinished = row.done < row.total;
+              const unfinished = row.counted && row.done < row.total;
               return (
                 <li
                   key={row.userId}
@@ -266,14 +270,18 @@ export function TaskDetailsDrawer({
                       </small>
                     ) : null}
                   </span>
-                  <ProgressBar
-                    value={(100 * row.done) / Math.max(row.total, 1)}
-                    tone={unfinished ? "accent" : "ok"}
-                    aria-label={t`${first(row.userId)}, ${row.done} of ${row.total}`}
-                  />
-                  <span className="text-right whitespace-nowrap tabular-nums text-fg">
-                    {row.done}/{row.total}
-                  </span>
+                  {row.counted ? (
+                    <>
+                      <ProgressBar
+                        value={(100 * row.done) / Math.max(row.total, 1)}
+                        tone={unfinished ? "accent" : "ok"}
+                        aria-label={t`${first(row.userId)}, ${row.done} of ${row.total}`}
+                      />
+                      <span className="text-right whitespace-nowrap tabular-nums text-fg">
+                        {row.done}/{row.total}
+                      </span>
+                    </>
+                  ) : null}
                 </li>
               );
             })}

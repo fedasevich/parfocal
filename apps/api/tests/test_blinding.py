@@ -523,6 +523,7 @@ def roster_seen(api: ApiAs, s: Study, who: str) -> dict[str, Any]:
     return {
         "state_reviewers": sorted(r["user_id"] for r in states["slides"][0]["reviewers"]),
         "slide_state": states["slides"][0]["state"],
+        "whole": states["whole"],
         "detail_reviewers": sorted(slide["reviewer_ids"]),
         "decision_count": slide["decision_count"],
         "listed_count": listed[0]["reviewer_count"],
@@ -545,11 +546,13 @@ def test_a_blinded_reviewer_sees_only_their_own_row_until_they_submit(
     ok(finished_submit(api(s.people["first"]), f"{s.base}"))
     after = roster_seen(api, s, "first")
     assert after["state_reviewers"] == both
+    assert (before["whole"], after["whole"]) == (False, False)
     assert after["detail_reviewers"] == both
     assert after["decision_count"] >= 1
     assert after["listed_count"] == after["detail_count"] == 2
     whole = roster_seen(api, s, "owner")
     assert whole["state_reviewers"] == both
+    assert whole["whole"] is True
     assert whole["listed_count"] == 2
 
 

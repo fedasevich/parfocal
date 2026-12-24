@@ -8201,6 +8201,7 @@ export interface TaskStates {
   signed_off_at: string | null;
   slides: SlideState[];
   left_open?: number;
+  whole?: boolean;
 }
 
 export interface TaskTiming {

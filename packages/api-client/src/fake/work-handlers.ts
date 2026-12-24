@@ -436,6 +436,7 @@ export const toTaskStates = (seeded: ScenarioReviewTask): TaskStates => {
     task_id: task.id,
     signed_off_at: signed ? `${task.signedOn ?? task.dueOn}T16:00:00+02:00` : null,
     left_open: 0,
+    whole: !Array.from({ length: task.slides }).some((_, index) => peersHiddenFrom(task, index)),
     slides: Array.from({ length: task.slides }, (_, index) => {
       const hidesPeers = peersHiddenFrom(task, index);
       const reviewers = reviewersOf(index).flatMap((key) => {

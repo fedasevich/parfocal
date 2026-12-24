@@ -92299,6 +92299,11 @@
             "type": "integer",
             "title": "Left Open",
             "default": 0
+          },
+          "whole": {
+            "type": "boolean",
+            "title": "Whole",
+            "default": true
           }
         },
         "type": "object",

@@ -110,7 +110,8 @@ export function TasksTab({
   const looks: TaskLookup = new Map(
     tasks.map((task, index) => {
       const data = okData(states[index]?.data);
-      const progress = reviewerProgress(data);
+      const progress = reviewerProgress(data, me?.user_id);
+      const counted = progress.filter((row) => row.counted);
       const status = taskStatus(data, progress).label;
       const mine = progress.find((row) => row.userId === me?.user_id);
       return [
@@ -121,8 +122,8 @@ export function TasksTab({
             id: row.userId,
             name: people.byId(row.userId).name,
           })),
-          done: progress.reduce((sum, row) => sum + row.done, 0),
-          total: progress.reduce((sum, row) => sum + row.total, 0),
+          done: counted.reduce((sum, row) => sum + row.done, 0),
+          total: counted.reduce((sum, row) => sum + row.total, 0),
           waiting:
             !task.withdrawn_at &&
             status !== taskStatusByKey.signed &&
@@ -455,7 +456,8 @@ function TaskRow({
     notify(t`${task.code} restored`);
   };
   const people = usePeople();
-  const progress = reviewerProgress(states);
+  const me = okData(useGetMe().data)?.user_id;
+  const progress = reviewerProgress(states, me);
   const status = taskStatus(states, progress);
   const firstSlide = detail?.slides[0]?.slide_id;
   const set = sets.find((candidate) => candidate.id === detail?.slides[0]?.result_set_id);
@@ -469,7 +471,7 @@ function TaskRow({
   const fallbackBehind =
     teamTask === undefined
       ? [...progress]
-          .filter((row) => row.total > row.done)
+          .filter((row) => row.counted && row.total > row.done)
           .sort((a, b) => b.total - b.done - (a.total - a.done))[0]
       : undefined;
   const targets =
@@ -553,15 +555,19 @@ function TaskRow({
                 className="grid grid-cols-[minmax(0,150px)_minmax(48px,120px)_auto] items-center gap-3 text-caption"
               >
                 <Person person={people.byId(row.userId)} size={22} />
-                <ProgressBar
-                  value={(100 * row.done) / Math.max(row.total, 1)}
-                  aria-label={t`${people.byId(row.userId).name}, ${row.done} of ${plurals(row.total, { one: "# slide", other: "# slides" })}`}
-                />
-                <span className="font-mono whitespace-nowrap tabular-nums">
-                  <Trans>
-                    {row.done} of {row.total}
-                  </Trans>
-                </span>
+                {row.counted ? (
+                  <>
+                    <ProgressBar
+                      value={(100 * row.done) / Math.max(row.total, 1)}
+                      aria-label={t`${people.byId(row.userId).name}, ${row.done} of ${plurals(row.total, { one: "# slide", other: "# slides" })}`}
+                    />
+                    <span className="font-mono whitespace-nowrap tabular-nums">
+                      <Trans>
+                        {row.done} of {row.total}
+                      </Trans>
+                    </span>
+                  </>
+                ) : null}
               </div>
             ))
           ) : (
