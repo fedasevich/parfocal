@@ -10430,10 +10430,9 @@ msgstr ""
 msgid "Last active"
 msgstr ""
 
-#. placeholder {0}: imports.last_arrival.at
-#. placeholder {1}: imports.last_arrival.what
+#. placeholder {0}: imports.last_arrival.what
 #: src/screens/project/settings-tab.tsx
-msgid "Last arrival today {0}, {1}"
+msgid "Last arrival {arrival}, {0}"
 msgstr ""
 
 #: src/screens/upload/overlays.tsx
@@ -20017,6 +20016,7 @@ msgid "The server's details could not be loaded."
 msgstr ""
 
 #: src/screens/project/settings-zones.tsx
+#: src/screens/settings/settings-screen.tsx
 msgid "The setting was not saved. Try again."
 msgstr ""
 

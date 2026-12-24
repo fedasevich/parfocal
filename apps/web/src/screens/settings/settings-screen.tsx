@@ -213,6 +213,7 @@ function LoadedSettings({
     mutation: {
       onSuccess: () =>
         void queryClient.invalidateQueries({ queryKey: getGetMySettingLayersQueryKey() }),
+      onError: (_error, { data }) => putBack(Object.keys(data.values)),
     },
   });
   const { mutate: saveShortcutValues } = saveLayers;
@@ -232,7 +233,13 @@ function LoadedSettings({
   const [device, setDevice] = useState<Device>(() => {
     const chosen = readDeviceSettings().device;
     const main = typeof chosen === "string" ? chosen : deviceDefaults.device;
-    return { ...deviceDefaults, device: main, ...readCalibration(main) };
+    const rotation = readDeviceSettings().spaceMouseRotation === true;
+    return {
+      ...deviceDefaults,
+      device: main,
+      spaceMouseRotation: rotation,
+      ...readCalibration(main),
+    };
   });
   const [navigation, setNavigation] = useState(() => readNavigation());
   const changeNavigation = (change: Partial<Navigation>) => {
@@ -250,6 +257,10 @@ function LoadedSettings({
     mutation: {
       onSuccess: () =>
         void queryClient.invalidateQueries({ queryKey: getListNotificationPreferencesQueryKey() }),
+      onError: () => {
+        setChannels({});
+        notify(t`The setting was not saved. Try again.`);
+      },
     },
   });
   const [channels, setChannels] = useState<Partial<Record<RowKey, Channel>>>({});
@@ -290,6 +301,28 @@ function LoadedSettings({
     [notify, shortcuts, saveShortcutValues],
   );
   useKeyCapture(shortcuts, apply);
+  function putBack(keys: string[]) {
+    setPicked((previous) =>
+      Object.fromEntries(Object.entries(previous).filter(([key]) => !keys.includes(key))),
+    );
+    const saved = resolveSettings({ ...layers, device: readDeviceSettings() });
+    applyDensity(saved.density);
+    setLengthUnits(saved.length_unit);
+    setOutlineMode(saved.outline_mode);
+    if (keys.some((key) => key.startsWith("shortcut_"))) {
+      const kept = shortcutsOfSettings(saved);
+      setShortcuts(
+        freshShortcuts({
+          preset: kept.preset,
+          custom: kept.custom,
+          singleLetter: kept.single_letter,
+          byPosition: kept.by_position,
+          wholeSlide: kept.whole_slide_key,
+        }),
+      );
+    }
+    notify(t`The setting was not saved. Try again.`);
+  }
   useEffect(() => {
     if (message === null) return;
     const timer = setTimeout(() => setMessage(null), 4000);
@@ -313,8 +346,6 @@ function LoadedSettings({
   const presetNames = ["task", ...values.presets.slice(0, 3)];
   const presetName = (name: string) => (name === "task" ? t`Task default` : name);
   const others = sessions.filter((session) => !session.current);
-  const setD = <Key extends keyof Device>(key: Key, value: Device[Key]) =>
-    setDevice((previous) => ({ ...previous, [key]: value }));
   const changeCalibration = (change: Partial<Calibration>) => {
     setDevice((previous) => ({ ...previous, ...writeCalibration(previous.device, change) }));
     writeNavigation({});
@@ -752,9 +783,10 @@ function LoadedSettings({
         changeNavigation({ invertZoom: value }),
       ),
     spaceMouseRotation: () =>
-      toggle("SpaceMouse rotation", device.spaceMouseRotation, (value) =>
-        setD("spaceMouseRotation", value),
-      ),
+      toggle("SpaceMouse rotation", device.spaceMouseRotation, (value) => {
+        writeDeviceSetting("spaceMouseRotation", value);
+        setDevice((previous) => ({ ...previous, spaceMouseRotation: value }));
+      }),
     feel: () => (
       <Segments
         label={t`Camera feel`}

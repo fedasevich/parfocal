@@ -420,7 +420,7 @@ export const projectImports = {
     on: true,
   },
   token: { end: "3f9a" },
-  lastArrival: { at: "09:42", what: "tumor_090 with its results" },
+  lastArrival: { at: "2026-10-12T09:42:00Z", what: "tumor_090 with its results" },
   arrivals: [
     {
       at: "10:42:07",
