@@ -438,6 +438,7 @@ function OpenedSlide({
     ask(0);
     return () => {
       cancelled = true;
+      window.clearTimeout(timer);
     };
   }, [projectId, snapshot]);
   const classes = useMemo(() => taskClassesOf(snapshot, fetched ?? []), [snapshot, fetched]);
@@ -1056,9 +1057,12 @@ function OpenedSlide({
                           document={annotations}
                           micronsPerPixel={session.engine.getSlide()?.micronsPerPixel ?? null}
                           classes={classes}
-                          onRemove={measurements.remove}
+                          onRemove={
+                            annotateTask?.readOnly === true ? undefined : measurements.remove
+                          }
                           onApply={saved.apply}
                           rulersOnly={workspace === "annotate"}
+                          readOnly={readOnly}
                         />
                       )}
                     </>
