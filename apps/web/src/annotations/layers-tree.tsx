@@ -25,6 +25,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { useEscRegistry } from "../keys/esc-owner.tsx";
 import { useLengthUnits } from "../measure/length-units.ts";
 import { formatArea, formatPerimeter, measureShape } from "../measure/shape-measure.ts";
 import { useStageMicronsPerPixel } from "../viewer/stage-measurements.tsx";
@@ -82,6 +83,7 @@ type LayersTreeProps = {
   storageKey: string;
   target: GroupId | null;
   onTarget: (id: GroupId | null) => void;
+  readOnly?: boolean;
 };
 
 type Pending = {
@@ -146,6 +148,50 @@ const kindWords: Record<Shape["kind"], string> = {
   text: "Text",
 };
 
+const fromInside = (event: { currentTarget: Element; target: EventTarget }) =>
+  event.target instanceof Node && event.currentTarget.contains(event.target);
+
+function LayerColour({
+  name,
+  colour,
+  hex,
+  onPick,
+}: {
+  name: string;
+  colour: string;
+  hex: string;
+  onPick: (hex: string) => void;
+}) {
+  const { t } = useLingui();
+  const [shown, setShown] = useState<string | null>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const pick = useRef(onPick);
+  pick.current = onPick;
+  useEffect(() => {
+    const node = input.current;
+    if (node === null) return;
+    const done = () => {
+      pick.current(node.value);
+      setShown(null);
+    };
+    node.addEventListener("change", done);
+    return () => node.removeEventListener("change", done);
+  }, []);
+  return (
+    <label className="relative grid size-2.5 cursor-pointer place-items-center">
+      <ClassSwatch color={shown ?? colour} />
+      <input
+        ref={input}
+        type="color"
+        aria-label={t`Colour of ${name}`}
+        value={shown ?? hex}
+        onChange={(event) => setShown(event.target.value)}
+        className="absolute inset-0 size-full cursor-pointer opacity-0"
+      />
+    </label>
+  );
+}
+
 const Row = memo(function Row({
   row,
   top,
@@ -159,6 +205,7 @@ const Row = memo(function Row({
   comments,
   outline,
   actions,
+  readOnly,
 }: {
   row: TreeRow;
   outline: string | null;
@@ -172,11 +219,12 @@ const Row = memo(function Row({
   renaming: boolean;
   drop: DropPlace | null;
   actions: Actions;
+  readOnly: boolean;
 }) {
   const { t } = useLingui();
   const name = shownName(row);
   const group = row.kind === "group";
-  const saved = group && row.groupId !== null;
+  const saved = group && row.groupId !== null && !readOnly;
   const off = row.hidden;
   const wideName = !group && comments === 0;
   const [draft, setDraft] = useState(name);
@@ -188,6 +236,17 @@ const Row = memo(function Row({
   useEffect(() => {
     if (renaming) setDraft(name);
   }, [renaming, name]);
+  const nameButton = useRef<HTMLButtonElement>(null);
+  const endedByKey = useRef(false);
+  useEffect(() => {
+    if (renaming || !endedByKey.current) return;
+    endedByKey.current = false;
+    nameButton.current?.focus();
+  }, [renaming]);
+  const endRename = (next: string | null) => {
+    endedByKey.current = true;
+    actions.finishRename(row, next);
+  };
   return (
     <li
       data-testid="layers-row"
@@ -202,14 +261,17 @@ const Row = memo(function Row({
       data-expanded={group ? row.expanded : undefined}
       data-drop={drop ?? undefined}
       data-comments={comments || undefined}
-      onPointerDown={(event) => actions.press(row, event)}
+      onPointerDown={(event) => {
+        if (!readOnly && fromInside(event)) actions.press(row, event);
+      }}
       onContextMenu={(event) => {
         if (!group) return;
         event.preventDefault();
         setMenuOpen(true);
       }}
       onKeyDown={(event) => {
-        if (event.key === "F2" && !renaming) {
+        if (!fromInside(event)) return;
+        if (event.key === "F2" && !renaming && !readOnly) {
           event.preventDefault();
           actions.startRename(row);
         }
@@ -247,16 +309,12 @@ const Row = memo(function Row({
       )}
       <span data-testid="layers-row-mark" className="grid size-5 shrink-0 place-items-center">
         {saved ? (
-          <label className="relative grid size-2.5 cursor-pointer place-items-center">
-            <ClassSwatch color={row.colour} />
-            <input
-              type="color"
-              aria-label={t`Colour of ${name}`}
-              value={row.kind === "group" ? row.hex : "#888888"}
-              onChange={(event) => actions.colour(row, event.target.value)}
-              className="absolute inset-0 size-full cursor-pointer opacity-0"
-            />
-          </label>
+          <LayerColour
+            name={name}
+            colour={row.colour}
+            hex={row.hex}
+            onPick={(hex) => actions.colour(row, hex)}
+          />
         ) : outline !== null ? (
           <OutlineShape path={outline} colour={row.colour} testId="layers-row-outline" />
         ) : (
@@ -274,8 +332,8 @@ const Row = memo(function Row({
           onPointerDown={(event) => event.stopPropagation()}
           onKeyDown={(event) => {
             event.stopPropagation();
-            if (event.key === "Enter") actions.finishRename(row, draft);
-            if (event.key === "Escape") actions.finishRename(row, null);
+            if (event.key === "Enter") endRename(draft);
+            if (event.key === "Escape") endRename(null);
           }}
           className="h-6 px-1 text-fg md:text-body-sm"
         />
@@ -283,11 +341,12 @@ const Row = memo(function Row({
         <div className={cn("grid min-w-0", wideName && "col-span-2")}>
           <button
             type="button"
+            ref={nameButton}
             data-testid="layers-row-name"
             aria-pressed={selected || picked}
             title={group ? t`Select the group and show it` : t`Select and show it`}
             onClick={(event) => actions.click(row, event)}
-            onDoubleClick={() => actions.startRename(row)}
+            onDoubleClick={() => (readOnly ? undefined : actions.startRename(row))}
             className="flex min-h-6 min-w-0 cursor-pointer items-center gap-1.5 border-0 bg-transparent p-0 text-left text-inherit"
           >
             {row.kind === "shape" ? <ObjectIdTag>{row.label}</ObjectIdTag> : null}
@@ -334,6 +393,7 @@ const Row = memo(function Row({
         label={off ? t`Show ${name}` : t`Hide ${name}`}
         size="xs"
         aria-pressed={!off}
+        disabled={readOnly}
         onPointerDown={(event) => event.stopPropagation()}
         onClick={() => actions.hide(row)}
       />
@@ -342,6 +402,7 @@ const Row = memo(function Row({
         label={row.locked ? t`Unlock ${name}` : t`Lock ${name}`}
         size="xs"
         aria-pressed={row.locked}
+        disabled={readOnly}
         onPointerDown={(event) => event.stopPropagation()}
         onClick={() => actions.lock(row)}
       />
@@ -400,6 +461,7 @@ export function LayersTree({
   storageKey,
   target,
   onTarget,
+  readOnly = false,
 }: LayersTreeProps) {
   const { t } = useLingui();
   const codes = useSavedCodes();
@@ -620,6 +682,19 @@ export function LayersTree({
     };
   }, [dropAt]);
 
+  const escRegistry = useEscRegistry();
+  useEffect(
+    () =>
+      escRegistry?.add("drag", {
+        open: () => pending.current?.active === true,
+        peel: () => {
+          pending.current = null;
+          setDrop(null);
+        },
+      }),
+    [escRegistry],
+  );
+
   const actions = useMemo<Actions>(
     () => ({
       click: (row, event) => {
@@ -782,6 +857,7 @@ export function LayersTree({
                 outline={outlineOf(row)}
                 comments={commentCounts.get(row.key) ?? 0}
                 actions={actions}
+                readOnly={readOnly}
               />
             );
           })}

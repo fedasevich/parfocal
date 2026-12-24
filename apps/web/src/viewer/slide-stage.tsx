@@ -994,6 +994,7 @@ function OpenedSlide({
                           <LayersPanel
                             document={annotations}
                             onApply={readOnly ? keepDocument : saved.apply}
+                            readOnly={readOnly}
                             classes={classes}
                             areas={areas}
                             saved={saved}
