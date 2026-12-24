@@ -1,4 +1,4 @@
-# XXXX. One tour, with a short version that follows the person's role
+# 0453. One tour, with a short version that follows the person's role
 
 - Date: 2026-12-23
 - Status: Accepted
