@@ -5579,7 +5579,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Show the owner Storybook pictures of the first two ideas at 100, 98, 61 and 30%, in words and in both themes, before building the chosen one.
   Done when the owner has picked a design from those pictures, a browser spec shows that 98 and 100% are told apart from hidden certainty and that a blind task shows none of it, contrast passes in both themes, and the three places use the same component.
   Depends on nothing. Size: M.
-- [ ] PILOT-117 · Shortcuts are written with the keys of the person's own system
+- [x] PILOT-117 · Shortcuts are written with the keys of the person's own system
   Owner 2026-12-24, with a screenshot of ⌘K in the top bar: on Windows I see Mac key bindings, this is bizarre and must be fixed.
   Ctrl already works in place of ⌘ (`apps/web/src/screens/settings/shortcuts.ts`), so only the written keys are wrong. Nothing in the app asks which system it runs on. The symbols are written in `Keycap`, `useKeyLabel`, `account-menu.tsx`, `keymap.ts` and the texts of the Shortcuts settings.
   Keep one stored form of each key and turn it into text in one place in `packages/ui`: ⌘K, ⇧⌘G, ⌥1 and ⌫ on a Mac, and Ctrl+K, Ctrl+Shift+G, Alt+1 and Backspace on Windows and Linux. Use it for keycaps, tooltips, the command palette, the shortcut sheet, help, the tour, the key editor and its messages.
