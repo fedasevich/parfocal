@@ -394,7 +394,7 @@ function ThisWeek({ week }: { week: Home["week"] }) {
           </small>
         </div>
         <div>
-          <b className="block font-mono text-page-title leading-[1.1] font-semibold text-decision-agree">
+          <b className="block font-mono text-page-title leading-[1.1] font-semibold text-ok">
             {Math.round((week.agree_share ?? 0) * 100)}%
           </b>
           <small className="mt-1 block text-caption leading-[1.3] text-fg-dim">

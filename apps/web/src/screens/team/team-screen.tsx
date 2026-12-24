@@ -178,7 +178,7 @@ export function TeamScreen({
   if (!team) {
     return (
       <main className="flex min-h-0 flex-1 flex-col gap-(--density-flow-gap) px-8 pt-5.5 pb-4.5 pl-7">
-        <PageHeader title={<Trans>Team</Trans>} leadLoading />
+        <PageHeader title={<Trans>Team</Trans>} leadPending />
         <Tabs value="people">
           <TabsList variant="page">
             <TabsTrigger value="people" disabled>

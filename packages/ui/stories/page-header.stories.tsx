@@ -14,7 +14,7 @@ type Story = StoryObj<typeof meta>;
 
 export const WithActions: Story = { args: { actions: <Button>Download run list</Button> } };
 
-export const LeadLoading: Story = { args: { leadLoading: true } };
+export const LeadPending: Story = { args: { leadPending: true } };
 
 export const Skeleton: Story = { render: () => <PageHeaderSkeleton /> };
 

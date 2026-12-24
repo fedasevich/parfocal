@@ -31,7 +31,7 @@ type PageHeaderProps = Omit<React.ComponentProps<"header">, "title"> & {
   title: React.ReactNode;
   lead?: React.ReactNode;
   leadTestId?: string;
-  leadLoading?: boolean;
+  leadPending?: boolean;
   start?: React.ReactNode;
   actions?: React.ReactNode;
 };
@@ -40,7 +40,7 @@ function PageHeader({
   title,
   lead,
   leadTestId,
-  leadLoading = false,
+  leadPending = false,
   start,
   actions,
   className,
@@ -55,7 +55,7 @@ function PageHeader({
       <div className="grid min-w-0 gap-0.75">
         {start}
         <PageTitle>{title}</PageTitle>
-        {leadLoading ? (
+        {leadPending ? (
           <SkeletonLine width="18rem" className="text-body-sm leading-[1.45]" />
         ) : lead ? (
           <PageLead data-testid={leadTestId}>{lead}</PageLead>
