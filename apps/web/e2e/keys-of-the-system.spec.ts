@@ -79,3 +79,15 @@ test("a Mac keeps its own symbols", async ({ page }) => {
   await page.getByRole("button", { name: /Account menu/ }).click();
   await expect(page.getByRole("menu")).toContainText("⌃⌘Q");
 });
+
+test("the way out of focus on Windows is named with its key", async ({ page }) => {
+  await onSystem(page, "Win32");
+  await page.goto(`${slide}?layout=focus`);
+  await expect(page.getByTestId("slide-stage")).toHaveAttribute("data-state", "ready", {
+    timeout: 20_000,
+  });
+  await expect(
+    page.getByRole("button", { name: "Show the interface, Ctrl+\\", exact: true }),
+  ).toBeVisible();
+  expect(await macSymbols(page)).toEqual([]);
+});
