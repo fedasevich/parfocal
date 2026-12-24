@@ -50,6 +50,10 @@
 | 36 | medium | `sam/ort-runtime.ts` | A failed load of the WebAssembly file is kept, so the fallback fails with it and the model does not start. | One request, then the same error for good | One more try after 1 s, and a failure is not remembered | Fixed. `test/sam/wasm-binary.test.ts` fails without it. |
 | 37 | small | `sam/model-cache.ts` | No model loads when the browser refuses to open, read or clean its cache, although it could be downloaded. | The load fails | The model is downloaded | Fixed, with two tests in `test/sam/model-cache.test.ts`. |
 | 38 | small | `sam/worker-client.ts`, `ready` | `ready` never settles when the client is closed during its start. Nothing in the app waits for it today. | Never settles | Rejected with `SamClientClosedError` | Fixed, with a test in `test/sam/worker-client.test.ts`. |
+| 39 | medium | `annotate-task-panel.tsx` in `apps/web`, `undoAiEdit` | Undo pressed while a split is still saving brings the whole cell back and leaves the new part on the slide as well. Hold the answer of the split and press undo. | The undo names 0 parts to remove | It names the 1 new part | Fixed. The parts are looked up when the undo is sent. `e2e/annotate-quick-edits.spec.ts` fails without it. |
+| 40 | medium | `annotate-task-panel.tsx`, `run` and `confirmSelected` | A cell confirmed while the answer for the cell before it is on its way is not confirmed, and nothing says so. Hold the first answer, pick the next cell and press D. | 1 of 2 confirmed | 2 of 2 | Fixed. Confirmations wait in the same queue as the other changes, and one cell is sent once. The test is in the same file. |
+| 41 | medium | `annotate-task-panel.tsx`, `send` | An older reading of the layer that arrives after a saved change draws the old state again, until something else reads the layer. Confirm one cell, hold the reading that follows, retype another cell and let the reading go. | The cell goes back to its old class | It keeps the new class | Fixed. A saved change drops a reading that is on its way and asks for a new one 400 ms later. The test is in the same file. |
+| 42 | medium | `annotate-task-panel.tsx` and `annotations/ai-edit.ts` | A change that the server refused stays in the undo history, so the next undo does nothing that can be seen. Retype a cell, retype it again with an answer of 503 and press undo. | The undo is lost on the refused change | It takes back the first retype | Fixed. A refused change leaves the history, and a refused undo or redo can be pressed again. The app test is in the same file and `test/ai-edit.test.ts` covers the history. |
 
 The times in rows 5 and 6 come from Node on the same Mac, not from the browser. They are means of 40 runs and the median of 3 runs. Row 13 is also from Node, against a local server. Row 30 is from Node too, the median of 25 runs at a load of 5.5 to 7.3, so it is not a browser number. Row 15 is from headless Chrome, the median of 9 posts to 6 workers with indexes of 0.97, 5.56 and 8.46 MB of JSON. Reading the message in a worker took 1.7, 8.7 and 13.7 ms before, and parsing the text takes 1.0, 6.1 and 9.1 ms, measured on the page.
 
@@ -62,7 +66,7 @@ The times in rows 5 and 6 come from Node on the same Mac, not from the browser. 
 | 3 | Pixel sources and decoding | done, eight of nine suspicions shown and fixed (findings 7, 8, 9, 10, 12, 13, 14 and 15), one looked at and not a fault |
 | 4 | Overlays, nuclei, patches and seen area | done, ten findings (16 to 25) |
 | 5 | Models in the browser: instanseg, learner, sam, access, and `index.ts` | done, thirteen findings fixed (26 to 38) |
-| 6 | `apps/web/src/viewer`, first part | not started |
+| 6 | `apps/web/src/viewer`, first part | partly done: 14 of 55 files read (3,160 of 7,596 lines), four findings fixed (39 to 42), 41 files not read |
 | 7 | `apps/web/src/viewer`, second part | not started |
 | 8 | `apps/web/src/viewer`, third part | not started |
 | 9 | `apps/web/src/annotations`, first part | not started |
@@ -409,3 +413,90 @@ All under `packages/viewer-engine/src`.
 | `sam/worker-client.ts` | 208 |
 | `sam/worker-runtime.ts` | 102 |
 | `index.ts` | 933 |
+
+## Part 6: the viewer screen, first part
+
+Started on 2026-12-24 and not finished. 14 of the 55 files were read whole. The agent ran out of room, so the other 41 are listed below and nothing is known about them. The findings are 39 to 42 at the top. All four are about right or wrong, so they have no times. Each test failed on the source before the fix and passes after it.
+
+### Looks right from the code
+
+- `SlideStage` is keyed by the slide, so the selection, the undo history, the guided check and the notices of the annotate task panel start empty on the next slide.
+- The hover card lets go of its listeners, its frame and its camera and store subscriptions, and it closes on a camera move, a press, a wheel and a touch.
+- The compare home pane stops its size observer and its pointer listener when it closes.
+- `ChunkDrawings` builds a chunk again only when its key changes and clears the chunks that left.
+
+### Suspected, not shown
+
+- The automatic line up in `compare-panes.tsx` does not check that the right slide is still the same when it ends, so a slide picked in between may get the alignment of the pair before it, and that is then saved. Holding a thumbnail, picking another right slide and reading the saved alignments would show it.
+- The annotate task panel makes its list of AI cells again at each render, so the reading order and every outline are made again too. It also draws one row for each object, and `checkOf` searches the whole list for each outline. A trace of a click with 5,000 AI objects in a production build would show the cost.
+- The compare view keeps the pointer, the camera and the cursor in the state of `useCompare`, which `engine-viewer.tsx` calls, so each pointer move and camera frame may render the whole viewer. Counting renders of `EngineViewer` during a pointer move over a pane would show it.
+- The shared cursor in the compare view is taken back only when the pointer leaves the floating bar, not when it leaves a pane, so colleagues may see it stand still. Two pages in one room would show it.
+- With "Shared cursor" off in the compare options the cursors of colleagues are hidden too. Whether that is on purpose was not checked.
+- `cell-comment-objects.ts` keeps the cells it loaded when the wanted list becomes empty or the result set changes. Switching sets with a comment on a cell open would show it.
+
+### Files read in part 6
+
+| File | Lines |
+| --- | ---: |
+| `annotate-task-panel.tsx` | 1103 |
+| `area-keys.tsx` | 102 |
+| `calm-camera.ts` | 55 |
+| `cell-comment-objects.ts` | 79 |
+| `cell-hover-data.ts` | 175 |
+| `cell-hover-layer.tsx` | 226 |
+| `cell-hover-place.ts` | 71 |
+| `cell-hover-store.ts` | 64 |
+| `chunk-drawings.ts` | 77 |
+| `class-paint.ts` | 134 |
+| `comment-reach.tsx` | 99 |
+| `compare-home.tsx` | 107 |
+| `compare-panes.tsx` | 708 |
+| `compare-still-pane.tsx` | 160 |
+
+### Files of part 6 not read
+
+41 files, 4,436 lines. The next agent starts at `engine-viewer.tsx`.
+
+| File | Lines |
+| --- | ---: |
+| `engine-viewer.tsx` | 718 |
+| `first-read-guard.tsx` | 30 |
+| `focus-object.ts` | 58 |
+| `guided-check.tsx` | 123 |
+| `inspector-slots.tsx` | 37 |
+| `jump-to-zoom.ts` | 16 |
+| `lab-layer.tsx` | 196 |
+| `lab-plan.ts` | 67 |
+| `lab-route.ts` | 25 |
+| `live-progress.tsx` | 133 |
+| `live-review.ts` | 40 |
+| `live-slides-popover.tsx` | 137 |
+| `live-slides.ts` | 215 |
+| `live-top-bar.tsx` | 469 |
+| `load-engine.ts` | 8 |
+| `magnification-control.tsx` | 172 |
+| `mode-correction.ts` | 30 |
+| `narrow-screen-gate.tsx` | 41 |
+| `no-classes-card.tsx` | 53 |
+| `object-draw-layer.tsx` | 67 |
+| `object-stage.tsx` | 204 |
+| `old-slide-address.ts` | 15 |
+| `open-failure-alert.tsx` | 42 |
+| `open-failure.ts` | 80 |
+| `outline-draft.ts` | 102 |
+| `outline-layer.tsx` | 56 |
+| `outline-mode.ts` | 53 |
+| `pane-set-chooser.tsx` | 119 |
+| `pane-sets.ts` | 44 |
+| `pane-turn.tsx` | 124 |
+| `patch-export-dialog.tsx` | 188 |
+| `peek-picture.ts` | 111 |
+| `percent-slider.tsx` | 34 |
+| `performance-hud.tsx` | 78 |
+| `picked-cell-retype.tsx` | 123 |
+| `proposal-enter.ts` | 68 |
+| `remote-copy.ts` | 21 |
+| `remote-slide-notice.tsx` | 77 |
+| `result-cell-pick.ts` | 127 |
+| `result-set-state.ts` | 56 |
+| `return-page.ts` | 79 |
