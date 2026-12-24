@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 
 from parfocal_api.audit import Actor, AuditAction, AuditTarget, record
 from parfocal_api.identifiers import ensure_keys, shred_keys
+from parfocal_api.study_recordings import clear_workspace
 from parfocal_api.study_templates import seed_built_ins
 from parfocal_api.tables import (
     ActorKind,
@@ -149,6 +150,8 @@ async def deprovision(
     keys = await store.list_keys(storage_prefix(tenant_id))
     for key in keys:
         await store.delete_object(key)
+    recordings = await clear_workspace(engine, store, tenant_id)
+    objects_removed = len(keys) + recordings.objects
     async with scoped_transaction(engine, PLATFORM) as connection:
         shredded = await shred_keys(connection, tenant_id)
         await record(
@@ -158,6 +161,6 @@ async def deprovision(
             AuditTarget.TENANT,
             tenant_id,
             tenant_id=tenant_id,
-            details={"objects_removed": len(keys), "keys_shredded": shredded},
+            details={"objects_removed": objects_removed, "keys_shredded": shredded},
         )
-    return Deprovisioned(tenant_id, len(keys), shredded, idp_organisation_id is not None)
+    return Deprovisioned(tenant_id, objects_removed, shredded, idp_organisation_id is not None)

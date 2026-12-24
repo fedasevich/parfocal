@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { expect, type Page, test } from "./a11y.ts";
-import { withoutImageBytes } from "./recorded-text.ts";
+import { inspectRecording } from "./recorded-text.ts";
 
 test.use({ viewport: { width: 1280, height: 900 } });
 
@@ -60,7 +60,7 @@ async function finishFinalBlock(page: Page) {
   await expect(page.getByRole("heading", { name: "Thank you!" })).toBeVisible();
 }
 
-const uploadedTraceText = (page: Page) =>
+const uploadedParts = (page: Page) =>
   page.evaluate(async (key) => {
     const store = JSON.parse(localStorage.getItem(key) ?? "{}") as {
       parts?: Record<string, { events_gz: string }[]>;
@@ -74,7 +74,7 @@ const uploadedTraceText = (page: Page) =>
           return new Response(stream).text();
         }),
     );
-    return texts.join("\n");
+    return texts;
   }, fakeStoreKey);
 
 async function downloadedCsv(page: Page): Promise<string[]> {
@@ -138,10 +138,15 @@ test("a session recorded in one browser uploads and replays with camera moves in
     timeout: 30_000,
   });
 
-  const traceText = await uploadedTraceText(page);
-  expect(traceText).toContain('"k":"camera"');
-  expect(withoutImageBytes(traceText)).not.toContain("Jane");
-  expect(withoutImageBytes(traceText)).not.toContain("1970-01");
+  const parts = await uploadedParts(page);
+  expect(parts.join("\n")).toContain('"k":"camera"');
+  const report = inspectRecording(
+    parts.flatMap((part) => JSON.parse(part) as unknown[]),
+    ["Jane", "Doe", "1970-01"],
+  );
+  expect(report.leaks).toEqual([]);
+  expect(report.strayImages).toEqual([]);
+  expect(report.images.length).toBeGreaterThan(1);
   const uploaded = await page.evaluate((key) => localStorage.getItem(key), fakeStoreKey);
   expect(uploaded).toBeTruthy();
 

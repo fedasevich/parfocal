@@ -90,6 +90,16 @@ export const maskGlyph = "•";
 
 export const maskText = (text: string): string => text.replace(/\S/g, maskGlyph);
 
+const typedParameters = /([?&](?:q|taskq|token)=)[^&#]*/g;
+
+export const typedInAddress = (search: string): string[] => {
+  const params = new URLSearchParams(search);
+  return ["q", "taskq"].flatMap((name) => params.getAll(name));
+};
+
+export const maskAddress = (address: string): string =>
+  address.replace(typedParameters, `$1${maskGlyph}`);
+
 export function loggedKey(key: string, inTextField: boolean): string {
   if (key.length > 1) return key;
   if (inTextField) return maskGlyph;

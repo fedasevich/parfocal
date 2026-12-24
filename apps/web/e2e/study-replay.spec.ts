@@ -1,11 +1,12 @@
 import { decodePng } from "@parfocal/golden-images";
 import { pilotTasks } from "../src/study/study-model.ts";
 import { expect, type Page, test } from "./a11y.ts";
-import { withoutImageBytes } from "./recorded-text.ts";
+import { inspectRecording } from "./recorded-text.ts";
 
 test.use({ viewport: { width: 1280, height: 900 } });
 
 const secret = "Jane Doe 1970-01-01";
+const secretWords = ["Jane", "Doe", "1970-01"];
 
 const startTask = (page: Page) => page.getByRole("button", { name: "Start task" }).click();
 
@@ -122,11 +123,13 @@ test("a recorded session replays the slide and the screen of the moment under th
   await startTask(page);
   await task.waitForTimeout(1500);
 
-  const stored = withoutImageBytes(await storedTrace(page));
+  const stored = await storedTrace(page);
   expect(stored).toContain("Plain text");
-  expect(stored).not.toContain("Jane");
-  expect(stored).not.toContain("Doe");
-  expect(stored).not.toContain("1970-01");
+  const report = inspectRecording(await storedEvents(page), secretWords);
+  expect(report.leaks).toEqual([]);
+  expect(report.strayImages).toEqual([]);
+  expect(report.images.length).toBeGreaterThan(1);
+  expect(new Set(report.images.map((image) => image.host))).toEqual(new Set(["slide-host"]));
   const events = await storedEvents(page);
   const origin = events[0]?.t ?? 0;
   const at = (kind: string, last = false) => {
@@ -166,6 +169,70 @@ test("a recorded session replays the slide and the screen of the moment under th
   await page.getByTestId("replay-chip-t1").click();
   await expect(page.getByTestId("replay-segment")).toHaveText("Task 1 of 10");
   await expect(map).toHaveCount(0);
+});
+
+test("a name typed anywhere and pictures from other places never reach a stored part", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await startStudy(page);
+  await startSessionFor(page, "P1");
+  const popup = page.waitForEvent("popup");
+  await startTask(page);
+  const task = await popup;
+  await expect(task.getByTestId("slide-row").first()).toBeVisible({ timeout: 30_000 });
+  await task.evaluate((value) => {
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      `<div style="position:fixed;left:0;bottom:0;z-index:99"><div data-private><canvas id="e2e-private" width="200" height="40"></canvas></div><canvas id="e2e-plain" width="200" height="40"></canvas><video id="e2e-video" muted width="60" height="40"></video><img id="e2e-image" width="60" height="40" alt="" /><textarea id="e2e-note"></textarea><div id="e2e-rich" contenteditable="true">x</div><p id="e2e-echo"></p></div>`,
+    );
+    const plain = document.querySelector<HTMLCanvasElement>("#e2e-plain");
+    for (const canvas of document.querySelectorAll<HTMLCanvasElement>("#e2e-private, #e2e-plain")) {
+      let step = 0;
+      window.setInterval(() => {
+        const context = canvas.getContext("2d");
+        if (context === null) return;
+        step += 1;
+        context.fillStyle = `hsl(${step * 20} 80% 60%)`;
+        context.fillRect(0, 0, 200, 40);
+        context.fillStyle = "black";
+        context.fillText(value, 4, 20);
+      }, 200);
+    }
+    const image = document.querySelector<HTMLImageElement>("#e2e-image");
+    const video = document.querySelector<HTMLVideoElement>("#e2e-video");
+    if (plain !== null && image !== null && video !== null) {
+      image.src = plain.toDataURL();
+      image.style.backgroundImage = `url("${plain.toDataURL("image/webp")}")`;
+      video.srcObject = plain.captureStream(5);
+      void video.play();
+    }
+    for (const field of document.querySelectorAll("#e2e-note, #e2e-rich"))
+      field.addEventListener("input", () => {
+        const echo = document.querySelector("#e2e-echo");
+        const typed = field instanceof HTMLTextAreaElement ? field.value : field.textContent;
+        if (echo !== null) echo.textContent = `Nothing matches ${typed ?? ""}`;
+      });
+  }, secret);
+  await task.locator("#e2e-note").pressSequentially(secret);
+  await task.locator("#e2e-rich").pressSequentially(secret);
+  await task.waitForTimeout(500);
+  const search = await task.evaluate(() => `${location.origin}/search`);
+  await task.goto(search);
+  const field = task.getByLabel("Search everything");
+  await field.fill("Jane Doe");
+  await expect(task).toHaveURL(/q=Jane/);
+  await expect(task.getByText('Nothing matches "Jane Doe"')).toBeVisible();
+  await task.waitForTimeout(2500);
+  await task.reload();
+  await task.waitForTimeout(2500);
+
+  await expect
+    .poll(() => storedTrace(page), { timeout: 90_000, intervals: [2000] })
+    .toMatch(/"path":"\/search\?[^"]*q=/);
+  const report = inspectRecording(await storedEvents(page), secretWords);
+  expect(report.leaks).toEqual([]);
+  expect(report.strayImages).toEqual([]);
 });
 
 const origin = 1_800_000_000_000;

@@ -1,7 +1,7 @@
 import { dragDistancePx, isClickable } from "../task-metrics.ts";
 import { type ScreenEvent, textFieldSelector } from "./screen-mask.ts";
 import type { CameraSample, TraceEvent } from "./trace-model.ts";
-import { loggedKey, sameCamera } from "./trace-model.ts";
+import { loggedKey, maskAddress, sameCamera } from "./trace-model.ts";
 import type { Batcher } from "./trace-store.ts";
 
 export type Recorder = {
@@ -54,7 +54,7 @@ export function createRecorder(options: {
 
   const emit = (event: TraceEvent) => batcher.push(event);
 
-  const pathOf = (win: Window) => `${win.location.pathname}${win.location.search}`;
+  const pathOf = (win: Window) => maskAddress(`${win.location.pathname}${win.location.search}`);
 
   const onNewDocument = (win: Window) => {
     observer?.disconnect();

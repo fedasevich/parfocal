@@ -1,7 +1,7 @@
 # XXXX. rrweb records and replays study sessions
 
 - Date: 2026-12-24
-- Status: Proposed
+- Status: Accepted
 - Deciders: Yurii Fedas
 - Backlog: PILOT-098 (a clearer study replay). Replaces [ADR 0376](0376-study-replay-is-a-first-party-recorder-without-a-library.md) (study replay is a first-party recorder without a library). [ADR 0438](0438-study-sessions-and-traces-upload-to-the-api.md) (study sessions and traces upload to the API) stays.
 
@@ -22,12 +22,13 @@ The owner finds the study replay unclear and expects a prebuilt library to do be
 - rrweb records study sessions and its `Replayer` plays them inside our own panel, without rrweb-player. The version is pinned exactly, starting at 2.4.1.
 - The canvas is sampled at 1 frame a second as WebP at quality 0.6.
 - Our own log of keys, camera, task marks, clicks and loads continues beside the rrweb events, on the same clock.
-- All inputs are masked, and so is the text of private, textbox and editable elements. rrweb does not mask their attributes, so a pass of ours lets only a short list of harmless ones through and masks the rest before an event is stored. The test that plants a secret in every kind of field guards this.
+- All inputs are masked, and so is the text of private, textbox and editable elements. rrweb does not mask their attributes, so a pass of ours lets only a short list of harmless ones through and masks the rest before an event is stored. Typed text is also masked where the page repeats it and in the recorded address. The test that plants a secret in every kind of field and decodes the stored parts guards this.
+- Pictures are stored only from the slide canvas. Other canvases, videos and images leave no picture data, so the replay loads slide thumbnails from the app.
 - The recorder runs inside the window that holds the task and hands its events to the study page when that is another window.
 - The recorder and player are lazy chunks with neutral names on our own origin. A blocked chunk still shows the warning, and the log alone still replays.
 - The player runs with `pauseAnimation: false`. rrweb replays the page, and our code shows the slide frame of the current moment as the background of the slide's canvas. rrweb's own canvas replay needs scripts allowed in the replay frame and decodes every slide frame up front, about 3.6 MB each at the viewer's size, so it is not used.
 - The viewer keeps its drawing buffer in a recorded window only, so a slide that opened before the recorder loaded is still captured.
-- Slide frames stop after 40 million characters in one page load, because the recordings share the database's 1 GB cap. The page, the pointer and the camera go on.
+- Slide frames stop after 40 million characters in one page load, to bound the size of one session. The page, the pointer and the camera go on.
 - Upload parts are cut by size as well as by time, to stay under the 2 MiB cap of ADR 0438.
 - Recordings in the old format keep opening through the old frame reader, which stays for reading only.
 

@@ -281,5 +281,6 @@ One file per measured run, named `YYYY-MM-DD-short-topic.md`. Copy [_template.md
 | 2026-12-23 | [A hidden tab with a real context loss in headed Chrome](2026-12-23-hidden-tab-in-headed-chrome.md) | VIEW-052 | measurement |
 | 2026-12-23 | [Walk of v0.126.2 over the review column](2026-12-23-walk-v0.126.2.md) | INGEST-033, PILOT-044, PILOT-045, PILOT-046, PILOT-047, PILOT-048, PILOT-049, PILOT-083, ONB-013, PROTO-184, PROTO-197, PROTO-198, PROTO-199, EXP-023 | deployed check |
 | 2026-12-24 | [Our study recorder against rrweb](2026-12-24-study-recorder-against-rrweb.md) | PILOT-098 | spike |
+| 2026-12-24 | [Typed text and pictures in study recordings](2026-12-24-typed-text-in-study-recordings.md) | PILOT-112 | baseline |
 | 2026-12-24 | [One-off UI against the shared kit](2026-12-24-one-off-ui-audit.md) | PILOT-105 | baseline |
 | 2026-12-24 | [Every setting on the deployed app](2026-12-24-every-setting-on-the-deployed-app.md) | PILOT-106 | walkthrough |

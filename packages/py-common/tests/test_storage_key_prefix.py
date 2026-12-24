@@ -27,6 +27,8 @@ def test_a_preview_writes_tenant_keys_under_its_prefix_and_reads_fixtures_where_
         "http://127.0.0.1:9000/bucket/previews/pr-7/ops/alerting/state.json?"
     )
     assert tenant.startswith("http://127.0.0.1:9000/bucket/previews/pr-7/t/a/quarantine/u/x.svs?")
+    recording = presign(PREVIEW, "PUT", "study-recordings/a/1.json.gz", {}, 900, when)
+    assert "/bucket/previews/pr-7/study-recordings/a/1.json.gz?" in recording
     assert fixture.startswith("http://127.0.0.1:9000/bucket/fixtures/CMU-1.svs?")
 
 

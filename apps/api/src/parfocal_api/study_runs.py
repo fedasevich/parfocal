@@ -1,21 +1,31 @@
 import base64
 import binascii
 import json
+import uuid
 import zlib
 from datetime import datetime
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Path
+import httpx2
+from fastapi import APIRouter, Path, Request
 from pydantic import BaseModel, Field, StringConstraints
 from sqlalchemy import delete, func, select, update
 from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record
-from parfocal_api.context import CurrentPrincipal, TenantConnection
+from parfocal_api.context import CurrentPrincipal, Store, TenantConnection, engine_of
 from parfocal_api.permissions import Permission, is_study_participant, member_of, require
 from parfocal_api.principals import Principal, database_scope
 from parfocal_api.problems import BadRequestError, ForbiddenError, NotFoundError
+from parfocal_api.study_recordings import (
+    StudyStorageUnavailableError,
+    clear_session,
+    read_parts,
+    save_part,
+)
 from parfocal_api.tables import study_sessions, study_trace_parts
+from parfocal_common.object_store import ObjectStore, StorageError
 
 PART_LIMIT = 2 * 1024 * 1024
 ANSWERS_LIMIT = 1024 * 1024
@@ -88,6 +98,32 @@ def refuse_study_seats(principal: Principal) -> None:
         raise StudySeatRefusedError
 
 
+def tenant_of(principal: Principal) -> uuid.UUID:
+    tenant_id = database_scope(principal).tenant_id
+    if tenant_id is None:
+        raise ForbiddenError
+    return tenant_id
+
+
+async def cleared_parts(
+    request: Request,
+    connection: AsyncConnection,
+    store: ObjectStore,
+    tenant_id: uuid.UUID,
+    session_key: str,
+) -> int:
+    known = await connection.scalar(
+        select(study_sessions.c.session_key).where(study_sessions.c.session_key == session_key)
+    )
+    if known is None:
+        raise StudySessionNotFoundError
+    try:
+        cleared = await clear_session(engine_of(request), store, tenant_id, session_key)
+    except (StorageError, httpx2.HTTPError) as error:
+        raise StudyStorageUnavailableError from error
+    return max(cleared.rows, cleared.objects)
+
+
 def gunzipped(encoded: str, limit: int) -> tuple[bytes, bytes]:
     try:
         packed = base64.b64decode(encoded, validate=True)
@@ -151,22 +187,13 @@ async def save_study_trace_part(
     upload: StudyTraceUpload,
     principal: CurrentPrincipal,
     connection: TenantConnection,
+    store: Store,
 ) -> StudyUploadSaved:
     member = member_of(principal)
     packed, raw = gunzipped(upload.events_gz, TRACE_LIMIT)
     if not isinstance(parsed_json(raw), list):
         raise NotGzipError
-    await connection.execute(
-        insert(study_trace_parts)
-        .values(
-            tenant_id=member.tenant_id,
-            session_key=session_key,
-            seq=seq,
-            body=packed,
-            size=len(packed),
-        )
-        .on_conflict_do_nothing(constraint="uq_study_trace_parts_tenant_id_session_key_seq")
-    )
+    await save_part(connection, store, member.tenant_id, session_key, seq, packed)
     return StudyUploadSaved(session_key=session_key)
 
 
@@ -205,18 +232,17 @@ async def list_study_sessions(
     "/{session_key}/trace", operation_id="getStudyTrace", **require(Permission.EDIT_PROJECTS)
 )
 async def get_study_trace(
-    session_key: SessionKey, principal: CurrentPrincipal, connection: TenantConnection
+    session_key: SessionKey,
+    principal: CurrentPrincipal,
+    connection: TenantConnection,
+    store: Store,
 ) -> StudyTrace:
     refuse_study_seats(principal)
-    rows = await connection.execute(
-        select(study_trace_parts.c.seq, study_trace_parts.c.body)
-        .where(study_trace_parts.c.session_key == session_key)
-        .order_by(study_trace_parts.c.seq)
-    )
+    parts = await read_parts(connection, store, tenant_of(principal), session_key)
     return StudyTrace(
         parts=[
-            StudyTracePart(seq=row.seq, events_gz=base64.b64encode(row.body).decode())
-            for row in rows
+            StudyTracePart(seq=seq, events_gz=base64.b64encode(body).decode())
+            for seq, body in parts
         ]
     )
 
@@ -254,21 +280,15 @@ class StudyRecordingDeleted(BaseModel):
     **require(Permission.EDIT_PROJECTS, write=True),
 )
 async def delete_study_recording(
-    session_key: SessionKey, principal: CurrentPrincipal, connection: TenantConnection
+    session_key: SessionKey,
+    request: Request,
+    principal: CurrentPrincipal,
+    connection: TenantConnection,
+    store: Store,
 ) -> StudyRecordingDeleted:
     refuse_study_seats(principal)
-    known = await connection.scalar(
-        select(study_sessions.c.session_key).where(study_sessions.c.session_key == session_key)
-    )
-    if known is None:
-        raise StudySessionNotFoundError
-    removed = await connection.execute(
-        delete(study_trace_parts)
-        .where(study_trace_parts.c.session_key == session_key)
-        .returning(study_trace_parts.c.seq)
-    )
-    deleted = len(removed.all())
-    tenant_id = database_scope(principal).tenant_id
+    tenant_id = tenant_of(principal)
+    deleted = await cleared_parts(request, connection, store, tenant_id, session_key)
     await record(
         connection,
         actor_of(principal),
@@ -291,24 +311,18 @@ class StudySessionDeleted(BaseModel):
     **require(Permission.EDIT_PROJECTS, write=True),
 )
 async def delete_study_session(
-    session_key: SessionKey, principal: CurrentPrincipal, connection: TenantConnection
+    session_key: SessionKey,
+    request: Request,
+    principal: CurrentPrincipal,
+    connection: TenantConnection,
+    store: Store,
 ) -> StudySessionDeleted:
     refuse_study_seats(principal)
-    known = await connection.scalar(
-        select(study_sessions.c.session_key).where(study_sessions.c.session_key == session_key)
-    )
-    if known is None:
-        raise StudySessionNotFoundError
-    removed = await connection.execute(
-        delete(study_trace_parts)
-        .where(study_trace_parts.c.session_key == session_key)
-        .returning(study_trace_parts.c.seq)
-    )
-    deleted = len(removed.all())
+    tenant_id = tenant_of(principal)
+    deleted = await cleared_parts(request, connection, store, tenant_id, session_key)
     await connection.execute(
         delete(study_sessions).where(study_sessions.c.session_key == session_key)
     )
-    tenant_id = database_scope(principal).tenant_id
     await record(
         connection,
         actor_of(principal),
