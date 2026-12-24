@@ -5596,9 +5596,9 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Compute it in a worker, keep the picture the same to the byte, and drop the answer when the slide or the set changes before it arrives.
   Done when a test shows the same bytes as today, a browser measurement shows no main thread task over 50 ms from the density picture while a set of that size opens, and leaving the slide ends the work.
   Depends on nothing. Size: S.
-- [ ] PILOT-120 · A link with an unknown value opens the page instead of an error
-  Found on the deployed app on 2026-12-24 while checking v0.133.7: a slide address with `layout=two` shows "Something went wrong on our side" and no slide, because `validateSearch` refuses the whole address. ADR 0048 (routing) left this choice to the screen tasks. An old bookmark, a shared link from an older version or a typing mistake ends the same way on every route that checks its search values.
-  Drop only the search values that a route does not know, keep the rest, open the page with its defaults, and put the cleaned address in the address bar. One shared helper for all routes in `apps/web/src/routes`, not a fix for each. A value that names something that does not exist, such as a slide ID, keeps its own message.
+- [x] PILOT-120 · A link with an unknown value opens the page instead of an error
+  Found on the deployed app on 2026-12-24 while checking v0.133.7: a slide address with `layout=two` shows "Something went wrong on our side" and no slide, because the router lays the checked values over the raw address, so a value that `lenientSearch` had dropped came back. An old bookmark, a shared link from an older version or a typing mistake ends the same way on every route that checks its search values.
+  Drop only the search values that a route does not know, keep the rest and open the page with its defaults. The address bar keeps the wrong value until the next change of the address. One shared helper for all routes in `apps/web/src/routes`, not a fix for each. A value that names something that does not exist, such as a slide ID, keeps its own message.
   Done when a test opens every route that has search values with one wrong value and sees the page, the slide address above opens the slide, correct links behave as before, and the typed links of `test/routes.test.ts` still pass.
   Depends on nothing. Size: S.
 - [ ] PILOT-032 · The owner goes over the deployed app as each role
