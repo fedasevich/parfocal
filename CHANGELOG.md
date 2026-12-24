@@ -2,6 +2,38 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.133.6 (2026-12-24)
+
+### Fixes
+
+- PILOT-115: Keep a streamed run going after a failed request or cancel
+- PILOT-115: Let the triangulation worker go when a batch cannot be sent
+- PILOT-115: Draw all parts of a cell set at one detail and reuse their geometry
+- PILOT-115: Renew a tile token once when many tiles are refused or a renewal fails
+- PILOT-115: Forget the type learner's weights with its corrections
+- PILOT-115: Mirror InstanSeg strips narrower than their padding
+- PILOT-115: Skip the tile fade where the screen cannot draw it smoothly
+
+### Performance
+
+- PILOT-115: Count the seen share a byte at a time while the camera moves
+- PILOT-115: Prepare the encoder input row by row
+
+### Docs
+
+- TEST-064: Log v0.133.5 and the two chance failures
+- PILOT-115: Record part 4, overlays, nuclei, patches and the seen area
+- PILOT-115: Record the golden and browser runs of part 4
+- PILOT-115: Log part 4 and add the density picture task
+- PILOT-115: Record part 5, models in the browser
+- PILOT-115: Add the golden run of part 5
+- PILOT-115: Log the first half of part 5
+- PILOT-115: Record the cost of the fade without a graphics card
+
+### Tests
+
+- TEST-064: Make the orphan sweep and the modal contrast tests exact
+
 ## v0.133.5 (2026-12-24)
 
 ### Fixes
