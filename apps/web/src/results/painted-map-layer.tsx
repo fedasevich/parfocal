@@ -1,5 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@parfocal/ui/components/button";
+import { FormField, TextFieldInput } from "@parfocal/ui/components/form-field";
 import {
   Select,
   SelectContent,
@@ -274,18 +275,14 @@ function PaintedMapPanel({ engine, stage, session }: PanelProps) {
               <p className="m-0 text-fg-dim">
                 <Trans>Drag to paint. Hold Shift or Alt to erase. Press [ or ] to resize.</Trans>
               </p>
-              <label className="flex items-center gap-2">
-                <span>
-                  <Trans>Name</Trans>
-                </span>
-                <input
+              <FormField label={t`Name`}>
+                <TextFieldInput
                   data-testid="painted-map-name"
                   value={name}
                   maxLength={80}
                   onChange={(event) => setName(event.target.value)}
-                  className="min-w-0 flex-1 rounded-sm border border-line bg-canvas px-2 py-1"
                 />
-              </label>
+              </FormField>
               <div className="flex flex-wrap gap-2">
                 <Button
                   size="sm"

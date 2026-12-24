@@ -10,6 +10,7 @@ export const drawnByHand: Record<string, readonly [TagCounts, string]> = {
   "annotations/pin-layer.tsx": [{ button: 1 }, "comment pin on the slide"],
   "annotations/text-layer.tsx": [{ input: 1 }, "text typed on the slide"],
   "routes/flow-map.walkthrough.index.tsx": [{ table: 1 }, "prototype walkthrough"],
+  "fake-api/annotate-task/annotate-task-view.tsx": [{ button: 1 }, "object row that selects"],
   "screens/evaluation/report-pages.tsx": [{ table: 3 }, "print sheet at paper point sizes"],
   "screens/home/cards.tsx": [{ button: 1 }, "card body as a button"],
   "screens/home/home-screen.tsx": [{ button: 2 }, "checklist row and figure that are buttons"],
@@ -20,7 +21,10 @@ export const drawnByHand: Record<string, readonly [TagCounts, string]> = {
     { input: 1 },
     "hidden one time code field over the display boxes",
   ],
-  "screens/project/slides-tab.tsx": [{ button: 1 }, "wrapper around the result set chips"],
+  "screens/project/slides-tab.tsx": [
+    { button: 2 },
+    "folder heading that folds its rows and the wrapper around the result set chips",
+  ],
   "screens/review/inspector-dock.tsx": [{ button: 1 }, "pull tab on the canvas edge"],
   "screens/review/object-card.tsx": [{ button: 1 }, "cell counter pill"],
   "screens/review/redraw-layer.tsx": [{ button: 1 }, "close point drawn on the outline"],
@@ -32,13 +36,8 @@ export const drawnByHand: Record<string, readonly [TagCounts, string]> = {
   ],
   "screens/upload/file-input.tsx": [{ input: 1 }, "hidden file picker behind a kit button"],
   "screens/worklist-spike/worklist-spike.tsx": [{ table: 1 }, "virtual table benchmark"],
+  "study/trace/replay-panel.tsx": [{ button: 1 }, "task row that jumps in the replay"],
   "viewer/pane-turn.tsx": [{ input: 1 }, "degree field inside the pill over the slide"],
 };
 
-export const stillToReplace: Record<string, TagCounts> = {
-  "devices/device-legend.tsx": { button: 3 },
-  "fake-api/annotate-task/annotate-task-view.tsx": { button: 1 },
-  "results/painted-map-layer.tsx": { input: 1 },
-  "screens/project/slides-tab.tsx": { button: 1 },
-  "study/trace/replay-panel.tsx": { button: 1 },
-};
+export const stillToReplace: Record<string, TagCounts> = {};
