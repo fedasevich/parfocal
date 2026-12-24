@@ -5,6 +5,8 @@ import { clockText, namedGaps, type Segment, type Stretch, timeTicks } from "./t
 const smallStepMs = 1000;
 const largeStepMs = 10_000;
 
+const labelShift = (share: number) => (share < 0.03 ? 0 : share > 0.97 ? 100 : 50);
+
 export function ReplayTimeline(props: {
   total: number;
   time: number;
@@ -170,7 +172,7 @@ export function ReplayTimeline(props: {
             <span className="absolute top-0 h-1.5 w-px bg-fg-dim" style={{ left: percent(at) }} />
             <span
               className="absolute top-1.5 tabular-nums"
-              style={{ left: percent(at), transform: `translateX(-${percent(at)})` }}
+              style={{ left: percent(at), transform: `translateX(-${labelShift(at / total)}%)` }}
               data-testid="replay-tick"
             >
               {clockText(at)}

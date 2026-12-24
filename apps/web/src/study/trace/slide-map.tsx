@@ -9,6 +9,10 @@ export function SlideMap({ camera }: { camera: CameraSample }) {
   const box = viewBoxOf(camera);
   const width = Math.max(1, camera.w);
   const height = Math.max(1, camera.h);
+  const left = Math.min(width, Math.max(0, box.left));
+  const top = Math.min(height, Math.max(0, box.top));
+  const right = Math.min(width, Math.max(left, box.left + box.width));
+  const bottom = Math.min(height, Math.max(top, box.top + box.height));
   const percent = (value: number, whole: number) => `${(value / whole) * 100}%`;
   const magnification =
     camera.mpp === undefined ? undefined : magnificationAtZoom(camera.mpp, camera.zoom);
@@ -52,10 +56,10 @@ export function SlideMap({ camera }: { camera: CameraSample }) {
         <span
           className="absolute min-h-1 min-w-1 border-2 border-accent bg-accent/10"
           style={{
-            left: percent(box.left, width),
-            top: percent(box.top, height),
-            width: percent(box.width, width),
-            height: percent(box.height, height),
+            left: percent(left, width),
+            top: percent(top, height),
+            width: percent(right - left, width),
+            height: percent(bottom - top, height),
           }}
           data-testid="replay-camera-box"
         />
