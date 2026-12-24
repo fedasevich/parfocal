@@ -2,6 +2,32 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.127.0 (2026-12-24)
+
+### Features
+
+- PILOT-095: Let a selected cell be unselected
+- PILOT-103: Start a run from the AI runs page and say what the export holds
+- PILOT-100: Add task sorts and filters that stay in the address
+
+### Fixes
+
+- PILOT-094: Draw the sample strip circles in the cell's current type colour
+- PILOT-093: Lock the project while a slide label is picked
+- PILOT-107: Make Take the tour one short tour that follows the person's role
+- PILOT-106: Keep settings changed together and fix four settings faults
+
+### Docs
+
+- PILOT-105: Write down the owner's requests of 2026-12-23 and the answers to them
+- PILOT-105: List every one-off piece of UI with a second reading
+- PILOT-107: Number the ADR from the merge
+- PILOT-103: Log and tick the merged batch
+
+### Build and CI
+
+- TEST-064: Pin the secret scanner to betterleaks 1.9.0
+
 ## v0.126.4 (2026-12-23)
 
 ### Fixes
