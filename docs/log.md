@@ -2,6 +2,10 @@
 
 Newest entries on top. One line per piece of work, naming the backlog ID where there is one and linking the result. This file is append-only.
 
+## 2026-12-25
+
+- PILOT-115 (reread the viewer's code) part 7 of 11 done: 49 files and 7,463 lines read, findings 51 to 61 fixed, 9 medium and 2 small. A pan over unseen tissue draws the stage 2 times instead of 281 in a unit test, Space and a drag pan over an open outline, and Clear all is hidden from people who may only look. The server already refused that deletion with 403 not-assigned.
+
 ## 2026-12-24
 
 - Released v0.133.7 (parts 5 and 6 of PILOT-115, the reread of the viewer's code, and the cells panel that hides while a shape is drawn). Production touch: one deploy by the release workflow, cost 0. Live check: smart select gave an outline 2.2 s after a click with the real model, comparing two slides opens both, no failed request and no page error. PILOT-120 (a link with an unknown value opens the page instead of an error) was added from the check.
