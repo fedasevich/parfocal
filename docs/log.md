@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-24
 
+- Released v0.133.3 (the rest of the UI clean-up, shortcut labels of the person's own system, the top bar on a phone), run 51632620950. Checked live as a Windows browser: no Mac symbol in the top bar, the Shortcuts settings or the slide viewer, Ctrl+K opens the palette, and eight pages load without a failed request.
 - PILOT-105 (one kit instead of one-off UI): the last parts are merged. Pages outside the viewer use the kit's tags, buttons, inputs, tables and cards. In the viewer 29 raw buttons and 1 raw input are gone, KeycapButton, ZoomStepper and StageCard are added, and everything that floats over the slide is dark in both themes. Two fresh reviews of before and after pictures found no must fix. Seven raw tags in five files are left to replace.
 - PILOT-117 (shortcuts written with the keys of the person's own system): keyText in packages/ui turns the stored Mac symbols into Ctrl, Alt, Shift and Backspace on Windows and Linux, in keycaps, tooltips, menus, the palette, tool hints and the Shortcuts settings. Locking the screen shows its key on a Mac only, because the app never listened for it. New specs open the app as Windows, Linux and Mac. The top bar shows only icons below 768 pixels, because it made every page 557 pixels wide on a phone.
 - Owner 2026-12-24 sent a slide fully covered in pink on Windows. It was the synthetic nuclei of developer mode, which the owner had turned on. Not a fault, no change.
