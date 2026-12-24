@@ -26,6 +26,7 @@ import {
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { useBindings } from "../keys/personal-keys.ts";
 import { useHotkeys } from "../keys/use-hotkeys.ts";
+import { VIEW_HEARTBEAT_MS } from "../presence/follow-view.ts";
 import { LiveCursor } from "../presence/live-cursor.tsx";
 import { cursorSender } from "../presence/shared-cursor.ts";
 import { useBlindedOn } from "../presence/use-blinded.ts";
@@ -245,7 +246,9 @@ export function useCompare(input: CompareInput | null): StageCompare | null {
   const sender = useMemo(() => cursorSender(sendCursor), [sendCursor]);
   useEffect(() => {
     if (!sendingCursor) return;
+    const heartbeat = setInterval(sender.again, VIEW_HEARTBEAT_MS);
     return () => {
+      clearInterval(heartbeat);
       sender.leave();
       sender.cancel();
     };

@@ -115,8 +115,10 @@ export function useFollowView(
       if (at === null) sender.leave();
       else sender.move(at);
     });
+    const heartbeat = setInterval(sender.again, VIEW_HEARTBEAT_MS);
     return () => {
       unsubscribe();
+      clearInterval(heartbeat);
       sender.cancel();
     };
   }, [engine, sharing, slideId, blinded]);

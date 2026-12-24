@@ -59,6 +59,7 @@ export function shownOnStage(
 
 export type CursorSender = {
   readonly move: (at: SlideShare) => void;
+  readonly again: () => void;
   readonly leave: () => void;
   readonly cancel: () => void;
 };
@@ -75,9 +76,8 @@ export function cursorSender(
     () => {
       if (latest === null) return;
       if (sent !== null && sent.x === latest.x && sent.y === latest.y) return;
-      sent = latest;
       shown = true;
-      send(cursorFrame(latest));
+      if (send(cursorFrame(latest)) !== false) sent = latest;
     },
     ms,
     now,
@@ -85,6 +85,10 @@ export function cursorSender(
   return {
     move: (at) => {
       latest = at;
+      paced.call();
+    },
+    again: () => {
+      sent = null;
       paced.call();
     },
     leave: () => {

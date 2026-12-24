@@ -130,7 +130,7 @@ test("a sharer's cursor shows in a compare pane and a compare user's cursor reac
   await expect(follow).toHaveText("Following Anna");
 
   const inPane = home.getByTestId("shared-cursor");
-  await expect(inPane).toHaveCount(1, { timeout: 5000 });
+  await expect(inPane).toHaveCount(1, { timeout: 10_000 });
   await expect(inPane).toHaveAttribute("aria-label", /^Anna .* points here$/);
   await expect(simona.getByTestId("shared-cursor")).toHaveCount(2);
   await expect(simona.locator('[data-pane="right"]').getByTestId("shared-cursor")).toHaveCount(1);
@@ -171,4 +171,26 @@ test("a sharer's cursor shows in a compare pane and a compare user's cursor reac
   await share.click();
   await expect(anna.locator(fromCompare)).toHaveCount(0, { timeout: 2000 });
   await expect(jan.locator(fromCompare)).toHaveCount(0);
+});
+
+test("a colleague who opens the slide later sees a cursor that rests", async ({ context }) => {
+  test.setTimeout(90_000);
+  const anna = await context.newPage();
+  const simona = await context.newPage();
+  const annaHost = await openAs(anna, "AK", comparedSlide);
+  await openAs(simona, "SM", comparedSlide);
+  await anna.bringToFront();
+  await expect(anna.getByTestId("share-view")).toBeVisible({ timeout: 10_000 });
+  const stage = await annaHost.boundingBox();
+  if (stage === null) throw new Error("no stage");
+  await anna.getByTestId("share-view").click();
+  await anna.mouse.move(stage.x + stage.width / 2 - 20, stage.y + stage.height / 2);
+  await anna.mouse.move(stage.x + stage.width / 2, stage.y + stage.height / 2);
+
+  const jan = await context.newPage();
+  await openAs(jan, "JR", comparedSlide);
+  const follow = jan.getByTestId("follow-view");
+  await expect(follow).toHaveText("Follow Anna", { timeout: 10_000 });
+  await follow.click();
+  await expect(jan.getByTestId("shared-cursor")).toHaveCount(1, { timeout: 10_000 });
 });

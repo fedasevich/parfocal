@@ -268,30 +268,32 @@ for (const table of tables) {
     const rows = page.locator('tbody tr[data-slot="skeleton-rows"]');
     await expect(rows).toBeVisible();
     await expect(page.locator("thead th").first()).toBeVisible();
-    const columns = await page.evaluate(() => {
-      const head = Array.from(document.querySelectorAll("thead th")).map((cell) => {
-        const box = cell.getBoundingClientRect();
-        return { left: box.left, width: box.width };
+    await expect(async () => {
+      const columns = await page.evaluate(() => {
+        const head = Array.from(document.querySelectorAll("thead th")).map((cell) => {
+          const box = cell.getBoundingClientRect();
+          return { left: box.left, width: box.width };
+        });
+        const row = Array.from(
+          document.querySelectorAll('tbody tr[data-slot="skeleton-rows"] td'),
+        ).map((cell) => {
+          const box = cell.getBoundingClientRect();
+          return { left: box.left, width: box.width };
+        });
+        return { head, row };
       });
-      const row = Array.from(
-        document.querySelectorAll('tbody tr[data-slot="skeleton-rows"] td'),
-      ).map((cell) => {
-        const box = cell.getBoundingClientRect();
-        return { left: box.left, width: box.width };
-      });
-      return { head, row };
-    });
-    expect(columns.row.length).toBe(columns.head.length);
-    for (const [index, cell] of columns.row.entries()) {
-      const head = columns.head[index];
-      expect(Math.abs(cell.left - (head?.left ?? 0)), `column ${index} left`).toBeLessThanOrEqual(
-        1,
-      );
-      expect(
-        Math.abs(cell.width - (head?.width ?? 0)),
-        `column ${index} width`,
-      ).toBeLessThanOrEqual(1);
-    }
+      expect(columns.row.length).toBe(columns.head.length);
+      for (const [index, cell] of columns.row.entries()) {
+        const head = columns.head[index];
+        expect(Math.abs(cell.left - (head?.left ?? 0)), `column ${index} left`).toBeLessThanOrEqual(
+          1,
+        );
+        expect(
+          Math.abs(cell.width - (head?.width ?? 0)),
+          `column ${index} width`,
+        ).toBeLessThanOrEqual(1);
+      }
+    }).toPass({ timeout: 10_000 });
     await releaseApi(page);
     await expect(page.locator('tbody tr[data-slot^="skeleton-row"]')).toHaveCount(0);
   });

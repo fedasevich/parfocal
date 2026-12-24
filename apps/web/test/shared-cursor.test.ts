@@ -195,3 +195,41 @@ test("the stage shows several cursors for a slide and none after they are cleare
   assert.deepEqual(shownCursors("slide-a"), []);
   assert.equal(shownCursors("slide-a"), shownCursors("slide-b"));
 });
+
+test("a cursor at rest is repeated for people who join later, until it leaves", () => {
+  const { sent, sender, pass } = paced();
+  sender.again();
+  assert.deepEqual(sent, []);
+  sender.move(at);
+  pass(100);
+  sender.again();
+  pass(100);
+  assert.deepEqual(sent, [cursorFrame(at), cursorFrame(at)]);
+  sender.leave();
+  sender.again();
+  pass(100);
+  assert.deepEqual(sent, [cursorFrame(at), cursorFrame(at), goneFrame]);
+  mock.timers.reset();
+});
+
+test("a cursor that could not be sent goes out with the next move to the same place", () => {
+  mock.timers.enable({ apis: ["setTimeout"] });
+  const clock = { time: 1000 };
+  const sent: RoomSignal[] = [];
+  let open = false;
+  const sender = cursorSender(
+    (signal) => {
+      if (open) sent.push(signal);
+      return open;
+    },
+    50,
+    () => clock.time,
+  );
+  sender.move(at);
+  open = true;
+  clock.time += 100;
+  mock.timers.tick(100);
+  sender.move(at);
+  assert.deepEqual(sent, [cursorFrame(at)]);
+  mock.timers.reset();
+});
