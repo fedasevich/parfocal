@@ -18,7 +18,7 @@ test("the AI section shows a live example, the locked cutoff, the tier and the i
   await ai.getByRole("radio", { name: "Numbers" }).click();
   await expect(example).toContainText("72%");
   await ai.getByRole("radio", { name: "Hidden" }).click();
-  await expect(example).toContainText("Nothing");
+  await expect(example).toHaveText("Example: The AI says T1 is tumor.");
 });
 
 test("the outline display choice is kept after a reload", async ({ page }) => {

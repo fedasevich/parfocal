@@ -1,24 +1,23 @@
-import {
-  aiWording,
-  type TyperEvidence,
-  type WordingSetting,
-} from "@parfocal/ui/lib/confidence-words";
+import type { ReviewObject } from "@parfocal/api-client";
+import type { WordingSetting } from "@parfocal/ui/lib/confidence-words";
+import { confidenceChip, confidenceOfWording, sureText } from "../review/ai-wording.ts";
 
-const sampleCalls = [
-  { label: "Tumor", probability: 0.72 },
-  { label: "Stroma", probability: 0.2 },
-];
-
-export const sampleTyper: TyperEvidence = {
-  name: "Example",
-  calibrated: true,
-  checkedOnHeldOut: true,
-  bandAccuracy: { confident: 0.9, likely: 0.8, unsure: 0.6, doubtful: 0.4 },
-};
+export const sampleObject = {
+  object: "T1",
+  kind: "region",
+  class_name: "Tumor",
+  score: 0.72,
+} as ReviewObject;
 
 export function wordingExample(setting: WordingSetting): string {
-  const wording = aiWording(sampleCalls, setting, sampleTyper);
-  if (wording.text === null) return "Nothing is said about how sure the AI is.";
-  if (wording.mode === null) return `${wording.text}, shown in the ${wording.band} colour.`;
-  return wording.text;
+  const confidence = confidenceOfWording[setting];
+  const said = `The AI says T1 is tumor${sureText(sampleObject, confidence)}.`;
+  if (setting === "colour") {
+    const chip = confidenceChip(sampleObject, confidence);
+    return `${said} A coloured mark shows it is ${chip?.text}.`;
+  }
+  if (setting === "words" || setting === "frequency") {
+    return `${said} No model is calibrated yet, so this reads as a number.`;
+  }
+  return said;
 }
