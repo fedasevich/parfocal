@@ -5157,10 +5157,6 @@ msgstr ""
 msgid "by the filters"
 msgstr ""
 
-#: src/screens/project/settings-tab.tsx
-msgid "C cells · added by you"
-msgstr ""
-
 #: src/screens/developer/developer-screen.tsx
 msgid "Cached"
 msgstr ""
@@ -19362,6 +19358,14 @@ msgstr ""
 msgid "The changes were not saved."
 msgstr ""
 
+#: src/screens/project/settings-tab.tsx
+msgid "The class was not removed. Try again."
+msgstr ""
+
+#: src/screens/project/settings-tab.tsx
+msgid "The class was not saved. Try again."
+msgstr ""
+
 #: src/screens/review/object-comments.tsx
 msgid "The comment did not save. Try again."
 msgstr ""
@@ -20478,6 +20482,10 @@ msgstr ""
 #. placeholder {0}: round5Tasks.length
 #: src/study/study-screen.tsx
 msgid "This browser holds an older task set, not the {0} round 5 tasks. A participant who starts in this browser gets these tasks."
+msgstr ""
+
+#: src/screens/project/settings-tab.tsx
+msgid "This color is hard to tell apart from another class or a mark. Pick another color."
 msgstr ""
 
 #: ../../packages/ui/src/components/settings-dialog.tsx
