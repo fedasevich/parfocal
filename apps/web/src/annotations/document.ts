@@ -139,11 +139,13 @@ function requireText(kind: ShapeKind, text: string | null): void {
   }
 }
 
-function withShape(doc: AnnotationDocument, shape: Shape): AnnotationDocument {
+function withShapes(doc: AnnotationDocument, changed: readonly Shape[]): AnnotationDocument {
   const shapes = new Map(doc.shapes);
-  shapes.set(shape.id, shape);
+  for (const shape of changed) shapes.set(shape.id, shape);
   return { ...doc, shapes };
 }
+
+const withShape = (doc: AnnotationDocument, shape: Shape) => withShapes(doc, [shape]);
 
 function buildShape(
   id: ShapeId,
@@ -182,6 +184,20 @@ export function addShape(doc: AnnotationDocument, input: NewShape): ShapeChange 
   };
 }
 
+export function addShapes(
+  doc: AnnotationDocument,
+  inputs: readonly NewShape[],
+): { readonly document: AnnotationDocument; readonly shapes: readonly Shape[] } {
+  const shapes = inputs.map((input, index) => {
+    requireGroup(doc, input.groupId ?? null);
+    return buildShape(doc.nextShapeId + index, input, { kind: "human" });
+  });
+  return {
+    document: { ...withShapes(doc, shapes), nextShapeId: doc.nextShapeId + shapes.length },
+    shapes,
+  };
+}
+
 export function addRestoredShape(
   doc: AnnotationDocument,
   input: NewShape,
@@ -207,7 +223,7 @@ export function placePin(
   return { ...doc, pins };
 }
 
-export function updateShape(doc: AnnotationDocument, id: ShapeId, patch: ShapePatch): ShapeChange {
+function patchedShape(doc: AnnotationDocument, id: ShapeId, patch: ShapePatch): Shape {
   const current = requireShape(doc, id);
   if (patch.groupId !== undefined) requireGroup(doc, patch.groupId);
 
@@ -221,7 +237,7 @@ export function updateShape(doc: AnnotationDocument, id: ShapeId, patch: ShapePa
       ? { ...current.provenance, edited: true }
       : current.provenance;
 
-  const shape: Shape = {
+  return {
     ...current,
     points: geometry.points,
     ringStarts: geometry.ringStarts,
@@ -232,7 +248,22 @@ export function updateShape(doc: AnnotationDocument, id: ShapeId, patch: ShapePa
     reviewState: patch.reviewState ?? current.reviewState,
     provenance,
   };
+}
+
+export function updateShape(doc: AnnotationDocument, id: ShapeId, patch: ShapePatch): ShapeChange {
+  const shape = patchedShape(doc, id, patch);
   return { document: withShape(doc, shape), shape };
+}
+
+export function updateShapes(
+  doc: AnnotationDocument,
+  patches: ReadonlyMap<ShapeId, ShapePatch>,
+): AnnotationDocument {
+  if (patches.size === 0) return doc;
+  return withShapes(
+    doc,
+    [...patches].map(([id, patch]) => patchedShape(doc, id, patch)),
+  );
 }
 
 export function typeShape(
@@ -256,16 +287,23 @@ export function moveShape(
   return updateShape(doc, id, { geometry: translateGeometry(requireShape(doc, id), dx, dy) });
 }
 
-export function removeShape(doc: AnnotationDocument, id: ShapeId): AnnotationDocument {
-  const shape = requireShape(doc, id);
+export function removeShapes(doc: AnnotationDocument, ids: Iterable<ShapeId>): AnnotationDocument {
+  const removed = [...new Set(ids)].map((id) => requireShape(doc, id));
+  if (removed.length === 0) return doc;
   const shapes = new Map(doc.shapes);
-  shapes.delete(id);
-  const kept = withoutItem(doc, id);
-  if (shape.provenance.kind !== "model") return { ...kept, shapes };
+  for (const shape of removed) shapes.delete(shape.id);
+  const kept = withoutItems(doc, removed);
+  const pieces = removed.flatMap(({ provenance }) =>
+    provenance.kind === "model" ? [pieceKey(provenance.runId, provenance.piece)] : [],
+  );
+  if (pieces.length === 0) return { ...kept, shapes };
   const promoted = new Map(doc.promoted);
-  promoted.delete(pieceKey(shape.provenance.runId, shape.provenance.piece));
+  for (const piece of pieces) promoted.delete(piece);
   return { ...kept, shapes, promoted };
 }
+
+export const removeShape = (doc: AnnotationDocument, id: ShapeId): AnnotationDocument =>
+  removeShapes(doc, [id]);
 
 export function linkThread(doc: AnnotationDocument, id: ShapeId, threadId: string): ShapeChange {
   const current = requireShape(doc, id);
@@ -368,10 +406,10 @@ export function groupPath(doc: AnnotationDocument, id: GroupId | null): string {
     .join(" / ");
 }
 
-function withoutItem(doc: AnnotationDocument, id: ShapeId): AnnotationDocument {
-  if (doc.items === undefined || !doc.items.has(id)) return doc;
+function withoutItems(doc: AnnotationDocument, removed: readonly Shape[]): AnnotationDocument {
+  if (doc.items === undefined || !removed.some(({ id }) => doc.items?.has(id))) return doc;
   const items = new Map(doc.items);
-  items.delete(id);
+  for (const { id } of removed) items.delete(id);
   return { ...doc, items };
 }
 

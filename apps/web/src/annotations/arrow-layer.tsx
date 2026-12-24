@@ -20,6 +20,7 @@ type ArrowLayerProps = {
   stage: HTMLElement;
   active: boolean;
   document: AnnotationDocument;
+  latestDocument: () => AnnotationDocument;
   onApply: (next: AnnotationDocument, label: string) => void;
 };
 
@@ -49,13 +50,20 @@ function ArrowMark({ drawing }: { drawing: ArrowDrawing }) {
   );
 }
 
-export function ArrowLayer({ engine, stage, active, document: doc, onApply }: ArrowLayerProps) {
+export function ArrowLayer({
+  engine,
+  stage,
+  active,
+  document: doc,
+  latestDocument,
+  onApply,
+}: ArrowLayerProps) {
   const camera = useSyncExternalStore(engine.subscribeCamera, engine.getCamera);
   const rect = useStageRect(stage);
   const [draft, setDraft] = useState<Segment | null>(null);
   const escRegistry = useEscRegistry();
-  const latest = useRef({ doc, onApply, engine });
-  latest.current = { doc, onApply, engine };
+  const latest = useRef({ latestDocument, onApply, engine });
+  latest.current = { latestDocument, onApply, engine };
 
   useEffect(() => {
     if (!active) {
@@ -122,7 +130,7 @@ export function ArrowLayer({ engine, stage, active, document: doc, onApply }: Ar
       event.stopImmediatePropagation();
       const moved = Math.hypot(event.clientX - screenStart.x, event.clientY - screenStart.y);
       if (moved >= minimumDragScreenPixels) {
-        const next = addArrow(latest.current.doc, {
+        const next = addArrow(latest.current.latestDocument(), {
           from: anchor,
           to: endPoint(event, anchor),
         });

@@ -80,7 +80,7 @@ export function distanceToOutline(shape: Shape, p: Point): number {
 
 export function isInsideFill(shape: Shape, p: Point): boolean {
   if (!isClosedKind(shape.kind)) return false;
-  return ringsOf(shape).some((ring) => pointInRing(p, ring));
+  return ringsOf(shape).filter((ring) => pointInRing(p, ring)).length % 2 === 1;
 }
 
 export function isSelectable(doc: AnnotationDocument, shape: Shape): boolean {

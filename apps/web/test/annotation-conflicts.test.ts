@@ -329,6 +329,48 @@ describe("reading the colleague's version", () => {
     assert.equal(shape?.classKey, "c-2");
   });
 
+  test("keep theirs takes the class a colleague gave an outline", () => {
+    const first = addShape(createDocument(), {
+      kind: "polygon",
+      points: Float32Array.from([0, 0, 5, 0, 5, 5]),
+      classKey: "c-1",
+    });
+    const theirs = colleague({ kind: "region", classId: "c-2" });
+    const adopted = adoptTheirs(first.document, first.shape.id, theirs);
+    assert.equal(adopted.document.shapes.get(first.shape.id)?.classKey, "c-2");
+  });
+
+  test("keep theirs keeps the hole in a painted area", () => {
+    const first = addShape(createDocument(), {
+      kind: "brush",
+      points: Float32Array.from([0, 0, 50, 0, 50, 50, 0, 50]),
+      classKey: "c-1",
+    });
+    const outer = [
+      [0, 0],
+      [90, 0],
+      [90, 90],
+      [0, 90],
+      [0, 0],
+    ];
+    const hole = [
+      [30, 30],
+      [30, 60],
+      [60, 60],
+      [60, 30],
+      [30, 30],
+    ];
+    const theirs = colleague({
+      kind: "region",
+      classId: "c-1",
+      geometry: { type: "MultiPolygon", coordinates: [[outer, hole]] },
+    });
+    const adopted = adoptTheirs(first.document, first.shape.id, theirs);
+    const shape = adopted.document.shapes.get(adopted.shapeId ?? -1);
+    assert.equal(shape?.kind, "brush");
+    assert.deepEqual([...(shape?.ringStarts ?? [])], [0, 4, 8]);
+  });
+
   test("the sketch frames both outlines", () => {
     const sketch = sketchOf(
       polygon([0, 0], [10, 0], [10, 10]),

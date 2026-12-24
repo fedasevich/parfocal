@@ -23,7 +23,7 @@ import { showUndoToast } from "../shell/undo-toasts.tsx";
 import { readSharedLayer } from "./annotate-task-api.ts";
 import { adoptTheirs } from "./conflicts.ts";
 import { deleteMarker, dropMarker } from "./count-markers.ts";
-import { type AnnotationDocument, addShape, createDocument } from "./document.ts";
+import { type AnnotationDocument, addShape, addShapes, createDocument } from "./document.ts";
 import type { SavedCodes } from "./drawn-object-ids.ts";
 import {
   canRedo,
@@ -372,21 +372,26 @@ export function useSavedAnnotations(
         if (cancelled || records === null) return;
         const mergeRecords = () => {
           const drawnWhileLoading = new Set([...remotes.current.values()].map(({ id }) => id));
-          let next = current.current;
-          for (const annotation of records) {
+          const saved = records.flatMap((annotation) => {
             if (drawnWhileLoading.has(annotation.id) || deletedHere.current.has(annotation.id))
-              continue;
+              return [];
             const input = shapeOf(annotation);
-            if (input === null) continue;
-            const added = addShape(next, input);
-            next = added.document;
-            remotes.current.set(added.shape.id, {
+            return input === null ? [] : [{ annotation, input }];
+          });
+          const added = addShapes(
+            current.current,
+            saved.map(({ input }) => input),
+          );
+          saved.forEach(({ annotation }, index) => {
+            const shape = added.shapes[index];
+            if (shape === undefined) return;
+            remotes.current.set(shape.id, {
               id: annotation.id,
               version: annotation.version,
               code: annotation.code ?? null,
             });
-          }
-          return next;
+          });
+          return added.document;
         };
         const finish = (grouped: AnnotationDocument, remembered: string | null) => {
           savedGroups.current = remembered;
