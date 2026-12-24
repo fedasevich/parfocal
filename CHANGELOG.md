@@ -2,6 +2,47 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.133.5 (2026-12-24)
+
+### Fixes
+
+- PILOT-115: Fade new tiles in over several frames and show them at once under reduced motion
+- PILOT-115: Update the zoom range when the screen's pixel ratio changes
+- PILOT-115: Open the slide when the stored tissue box never answers
+- PILOT-115: Reject a JPEG 2000 tile whose decoder could not be loaded
+- PILOT-115: Ask for tile offsets again after a failed read
+- PILOT-115: Probe the native JPEG decoder again after a network fault
+- PILOT-115: Open the slide again in a decode worker whose first open failed
+- TEST-064: Keep every click of a fast outline drawing
+- TEST-064: Open the sidebar over the page in a narrow window
+- PILOT-115: Give the page its own overscroll back after two panes close
+- PILOT-115: Hold less decoded NDPI pixels in each decode worker
+- PILOT-115: Read the chunks of an OME-Zarr window together when one is absent
+- PILOT-115: Stop reading when a server ignores the asked range
+- PILOT-115: Send the slide index to the decode workers as one text
+
+### Performance
+
+- PILOT-115: Copy tiles that need no downsampling without averaging
+
+### Docs
+
+- PILOT-115: Start the reread of the viewer's code in 11 parts
+- TEST-064: Log the release of v0.133.4
+- PILOT-115: Record part 1 of the viewer code reread
+- PILOT-115: Log part 1 and add the slide alignment task
+- PILOT-115: Record the reading of input, pixel sources and decoding
+- PILOT-115: Log the reading of parts 2 and 3
+- PILOT-115: Record four shown faults of one network failure
+- PILOT-115: Log the first four proven faults of tile loading
+- TEST-064: Log the two real faults behind the last failures
+- PILOT-115: Record the last six suspicions of input, pixel sources and decoding
+- PILOT-115: Log parts 2 and 3
+
+### Tests
+
+- PILOT-115: Measure what the tile fade costs while panning and zooming
+
 ## v0.133.4 (2026-12-24)
 
 ### Fixes
