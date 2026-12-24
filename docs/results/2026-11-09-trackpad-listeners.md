@@ -42,4 +42,4 @@ The listeners and their intents work for dispatched events. Whether a real Mac t
 ## Follow-ups
 
 - The Mac trackpad was recorded in Safari and Chrome on 2026-12-24 ([result](2026-12-24-mac-trackpad-recordings.md)). A two-finger click fires `pointerdown` with button 2 and no Ctrl in both browsers.
-- TODO: record the Windows precision touchpad, or drop it if the owner has no Windows laptop.
+- The Windows precision touchpad was recorded in Chrome on 2026-12-24 ([result](2026-12-24-windows-mouse-and-touchpad-recordings.md)). Its two-finger click also fires button 2 with no Ctrl.

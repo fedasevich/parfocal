@@ -1585,7 +1585,7 @@ The viewer lives in `packages/viewer-engine`, a framework-free package that owns
   Done when unit tests cover the camera physics and limits, and a test flies between two areas and checks the endpoint.
   Refs [`poc/src/camera/*`](https://github.com/fedasevich/pathlogy-poc/tree/master/src/camera), kit motion spec.
 
-- [ ] VIEW-021 · Wheel, trackpad and pinch handling
+- [x] VIEW-021 · Wheel, trackpad and pinch handling
   Wheel zooms by default. Pinch is told apart from ctrl+wheel by delta shape. Each event is capped at half an octave. Middle-drag and Space+drag pan in any tool. Settings choose wheel mode, and the default `auto` mode tells a trackpad from a mouse wheel. Shift+wheel pans sideways in pan mode. Double-click zooms in 2× about the cursor and Alt+double-click zooms out 2×, unless the click lands on a shape the active tool edits.
   Done when unit tests replay recorded event traces from a mouse, a Mac trackpad and a Windows precision touchpad.
   Refs doc 16, doc 34 §1.
@@ -4359,7 +4359,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Done when replayed traces from macOS and Windows trackpads produce the right intents.
   Size: M.
 
-- [ ] DEV-013 · Wire two-finger click and Safari pinch to the viewer
+- [x] DEV-013 · Wire two-finger click and Safari pinch to the viewer
   DEV-002 (trackpad detection and gestures) added the negativePoint and Safari pinch intents but no DOM listener produces them. Hook `pointerdown` and `contextmenu` for the two-finger click and `gesturestart`, `gesturechange` and `gestureend` for Safari, and record real Mac and Windows trackpad traces to replace the synthetic ones.
   Done when a browser test drives the listeners into each intent, and the trace fixtures are recorded on real hardware with a result file.
   Depends on DEV-002.

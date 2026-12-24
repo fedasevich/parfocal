@@ -28,7 +28,7 @@ Where drags end:
 How `auto` guesses the device:
 
 1. The POC rule alone. It reads a Chrome-on-macOS mouse, whose deltas are multiples of 4.000244140625 according to the wheel handler of mapbox-gl-js, as a trackpad.
-2. The POC rule with two additions from mapbox-gl-js's `scroll_zoom.ts`: a multiple of 4.000244140625 is a mouse at once and a delta under 4 is a trackpad at once. Line and page mode are a mouse at once. Two-axis or fractional deltas are a trackpad. A whole single-axis delta of 50 or more counts as mouse evidence, and three in a row whose sizes match or are whole multiples of each other switch back to the mouse. Until 2026-12-24 any two in a row did, and real Mac recordings showed that a fast glide is full of such steps ([result](../results/2026-12-24-mac-trackpad-recordings.md)). Everything else leaves the guess alone.
+2. The POC rule with two additions from mapbox-gl-js's `scroll_zoom.ts`: a multiple of 4.000244140625 is a mouse at once and a whole delta under 50 is a trackpad at once. The limit was 4 until 2026-12-24, when a real Windows touchpad started its scrolls with whole steps of 4 to 48 and zoomed ([result](../results/2026-12-24-windows-mouse-and-touchpad-recordings.md)). Line and page mode are a mouse at once. Two-axis or fractional deltas are a trackpad. A whole single-axis delta of 50 or more counts as mouse evidence, and three in a row whose sizes match or are whole multiples of each other switch back to the mouse. Until 2026-12-24 any two in a row did, and real Mac recordings showed that a fast glide is full of such steps ([result](../results/2026-12-24-mac-trackpad-recordings.md)). Everything else leaves the guess alone.
 3. Mapbox's timing rule, which waits 40 ms on the first event of a stream. It delays the first notch, which reads as lag.
 
 ## Decision
@@ -52,7 +52,8 @@ The trace tests ask that every event of a trackpad scroll pans. A mouse picked u
 
 ## Consequences
 
-- The Mac trackpad traces in `packages/viewer-engine/test/input/traces` were recorded in Safari and Chrome on 2026-12-24. The mouse and Windows touchpad ones are synthetic, modelled on documented behaviour, and say so in their file names and a `todo` field. TODO: record a mouse and a Windows precision touchpad with `pnpm --filter @parfocal/viewer-engine traces:record` and commit the files. The replay tests run on every file in the folder.
+- The Mac trackpad traces in `packages/viewer-engine/test/input/traces` were recorded in Safari and Chrome on 2026-12-24. A mouse and a precision touchpad were recorded in Chrome on Windows the same day. No synthetic trace is left, and the replay tests run on every file in the folder.
+- A mouse wheel that sends whole steps under 50 px pans in `auto` mode. That can happen with a high-resolution wheel or a browser zoomed far in, and neither was recorded. The wheel mode `zoom` in Settings is the way out.
 - TODO: a Chrome-on-macOS mouse notch of 4.000244140625 zooms only 0.013 octaves at the POC's rate. If a recorded trace confirms that delta for one notch, the mouse rate or the step size needs a fix.
 - The wheel and pinch rates and the per-event cap live in the camera profile of VIEW-045 (camera feel profiles, [ADR 0106](0106-camera-bounds-and-feel-profiles.md)), and `bindViewerInput` reads them live from the engine. The double-click step is still a constant in `src/input/gestures.ts`.
 - VIEW-022 (keyboard navigation) and CMD-001 (key registry) replace the Space hook's source, not the hook. The annotation tools fill `primaryDragPans` and `hitsEditableShape`.

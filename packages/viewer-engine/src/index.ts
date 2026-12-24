@@ -348,7 +348,6 @@ export {
   mouseEvidenceNeeded,
   mouseNotchMinimum,
   pinchDeltaMaximum,
-  trackpadDeltaMaximum,
   type WheelClassifier,
   type WheelDelta,
   type WheelDevice,

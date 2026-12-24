@@ -26,7 +26,6 @@ export const wheelLinePixels = 16;
 export const wheelPagePixels = 400;
 export const macMouseWheelStep = 4.000244140625;
 export const mouseNotchMinimum = 50;
-export const trackpadDeltaMaximum = 4;
 export const mouseEvidenceNeeded = 3;
 export const pinchDeltaMaximum = 40;
 
@@ -63,8 +62,7 @@ function looksLikeTrackpad(input: WheelDelta): boolean {
   const delta = mainDelta(input);
   if (input.deltaMode !== pixelMode || isMacMouseStep(delta)) return false;
   if (input.deltaX !== 0 && input.deltaY !== 0) return true;
-  if (!Number.isInteger(delta)) return true;
-  return delta !== 0 && Math.abs(delta) < trackpadDeltaMaximum;
+  return delta !== 0 && (!Number.isInteger(delta) || Math.abs(delta) < mouseNotchMinimum);
 }
 
 function looksLikeMouse(input: WheelDelta): boolean {

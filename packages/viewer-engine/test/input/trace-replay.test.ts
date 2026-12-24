@@ -92,6 +92,27 @@ function expectSafariPinch(events: readonly TraceGestureEvent[], sign: 1 | -1) {
   }
 }
 
+function movesNothing(step: ReplayStep): boolean {
+  const input = step.input as WheelInput;
+  return input.deltaX === 0 && input.deltaY === 0;
+}
+
+function pinned(gesture: TraceGesture): TraceGesture {
+  const at = wheelPoint(gesture);
+  return { ...gesture, events: gesture.events.map((event) => ({ ...event, ...at })) };
+}
+
+function finishedDrags(gesture: TraceGesture): TraceGesture[] {
+  const drags: TraceGesture[] = [];
+  let events: TraceGesture["events"][number][] = [];
+  for (const event of gesture.events) {
+    if (event.type === "pointerdown") events = [];
+    events.push(event);
+    if (event.type === "pointerup") drags.push({ ...gesture, events });
+  }
+  return drags;
+}
+
 function wheelPoint(gesture: TraceGesture): InputPoint {
   const first = gesture.events[0];
   if (!first) throw new Error(`The ${gesture.gesture} gesture has no events`);
@@ -100,7 +121,7 @@ function wheelPoint(gesture: TraceGesture): InputPoint {
 
 function expectScroll(trace: InputTrace, gesture: TraceGesture, sign: 1 | -1) {
   const replay = replayGesture(trace, gesture);
-  const wheels = wheelSteps(replay.steps);
+  const wheels = wheelSteps(replay.steps).filter((step) => !movesNothing(step));
   if (trace.device === "mouse") {
     for (const step of wheels) {
       const zoom = zoomOf(step);
@@ -109,7 +130,7 @@ function expectScroll(trace: InputTrace, gesture: TraceGesture, sign: 1 | -1) {
       assert.equal(Math.sign(zoom.octaves), -sign);
     }
     assert.equal(Math.sign(replay.end.zoom - replay.start.zoom), -sign);
-    assertAnchored(replay, wheelPoint(gesture));
+    assertAnchored(replayGesture(trace, pinned(gesture)), wheelPoint(gesture));
     assert.equal(replay.rig.interpreter.wheelDevice(), "mouse");
     return;
   }
@@ -123,6 +144,7 @@ function expectPinch(trace: InputTrace, gesture: TraceGesture, sign: 1 | -1) {
   if (gesture.gestureEvents?.length) return expectSafariPinch(gesture.gestureEvents, sign);
   const replay = replayGesture(trace, gesture);
   for (const step of wheelSteps(replay.steps)) {
+    if (movesNothing(step)) continue;
     assert.ok(isPinchWheel(step.input as WheelInput), "every pinch event reads as a pinch");
     const zoom = zoomOf(step);
     assert.ok(zoom && zoom.kind === "zoom");
@@ -146,6 +168,12 @@ function expectDrag(trace: InputTrace, gesture: TraceGesture, primaryDragPans: b
   );
   assert.equal(replay.rig.interpreter.gesture(), "none");
   assert.equal(replay.rig.interpreter.activePointers(), 0);
+}
+
+function expectDrags(trace: InputTrace, gesture: TraceGesture, primaryDragPans: boolean) {
+  const drags = finishedDrags(gesture);
+  assert.ok(drags.length > 0);
+  for (const drag of drags) expectDrag(trace, drag, primaryDragPans);
 }
 
 function expectGesture(trace: InputTrace, gesture: TraceGesture) {
@@ -180,7 +208,7 @@ function expectGesture(trace: InputTrace, gesture: TraceGesture) {
           assert.equal(zoom.animate, true);
         }
       }
-      assertAnchored(replay, wheelPoint(gesture));
+      assertAnchored(replayGesture(trace, pinned(gesture)), wheelPoint(gesture));
       return;
     }
     case "shift-wheel": {
@@ -194,9 +222,9 @@ function expectGesture(trace: InputTrace, gesture: TraceGesture) {
       return;
     }
     case "drag":
-      return expectDrag(trace, gesture, true);
+      return expectDrags(trace, gesture, true);
     case "middle-drag":
-      return expectDrag(trace, gesture, false);
+      return expectDrags(trace, gesture, false);
     case "double-click":
     case "alt-double-click": {
       const replay = replayGesture(trace, gesture);
@@ -271,6 +299,7 @@ for (const { file, trace } of traces) {
         const panned = replayGesture(trace, gesture, "pan");
         for (const step of wheelSteps(panned.steps)) {
           const input = step.input as WheelInput;
+          if (movesNothing(step)) continue;
           if (input.ctrlKey || input.metaKey) assert.ok(zoomOf(step));
           else assert.ok(panOf(step), `${gesture.gesture} did not pan in pan mode`);
         }
