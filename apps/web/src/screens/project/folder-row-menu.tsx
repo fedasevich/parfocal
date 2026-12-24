@@ -1,5 +1,4 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Button } from "@parfocal/ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -9,6 +8,7 @@ import {
   DropdownMenuTrigger,
 } from "@parfocal/ui/components/dropdown-menu";
 import { Icon } from "@parfocal/ui/components/icon";
+import { IconButton } from "@parfocal/ui/components/icon-button";
 
 export function FolderRowMenu({
   folderName,
@@ -40,16 +40,14 @@ export function FolderRowMenu({
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <Button
-            size="icon-xs"
-            variant="ghost"
-            aria-label={t`More actions for folder ${folderName}`}
+          <IconButton
+            icon="more"
+            label={t`More actions for folder ${folderName}`}
+            size="xs"
             title={t`More`}
             data-testid="folder-row-menu"
             onClick={(event) => event.stopPropagation()}
-          >
-            <Icon name="more" />
-          </Button>
+          />
         }
       />
       <DropdownMenuContent align="end" className="w-48">

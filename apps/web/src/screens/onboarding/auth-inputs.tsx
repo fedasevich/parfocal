@@ -1,8 +1,8 @@
 import { useLingui } from "@lingui/react/macro";
 import { ApiError } from "@parfocal/api-client";
 import { CodeBoxes } from "@parfocal/ui/components/auth";
-import { Icon } from "@parfocal/ui/components/icon";
-import { Input } from "@parfocal/ui/components/input";
+import { IconButton } from "@parfocal/ui/components/icon-button";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@parfocal/ui/components/input-group";
 import { type KeyboardEvent, useEffect, useState } from "react";
 import { codeCharacters, codeLength } from "./sign-in-rules.ts";
 
@@ -38,8 +38,8 @@ export function PasswordInput({
 
   const [shown, setShown] = useState(false);
   return (
-    <span className="relative flex items-center">
-      <Input
+    <InputGroup className="h-9 rounded-ctl bg-surf-field">
+      <InputGroupInput
         id={id}
         aria-label={label}
         aria-required={required}
@@ -48,17 +48,17 @@ export function PasswordInput({
         autoComplete={`${fresh ? "new" : "current"}-password`}
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={onSubmit ? onEnter(onSubmit) : undefined}
-        className="h-9 pr-9 font-mono"
+        className="font-mono"
       />
-      <button
-        type="button"
-        aria-label={shown ? t`Hide what you typed` : t`Show what you typed`}
-        onClick={() => setShown(!shown)}
-        className="absolute right-1 grid size-6 cursor-pointer place-items-center border-0 bg-transparent p-0 text-fg-faint"
-      >
-        <Icon name={shown ? "eye-off" : "eye"} />
-      </button>
-    </span>
+      <InputGroupAddon align="inline-end">
+        <IconButton
+          icon={shown ? "eye-off" : "eye"}
+          size="xs"
+          label={shown ? t`Hide what you typed` : t`Show what you typed`}
+          onClick={() => setShown(!shown)}
+        />
+      </InputGroupAddon>
+    </InputGroup>
   );
 }
 

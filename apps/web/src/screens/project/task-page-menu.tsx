@@ -1,6 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useGetReviewTask } from "@parfocal/api-client";
-import { Button } from "@parfocal/ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -9,6 +8,7 @@ import {
   DropdownMenuTrigger,
 } from "@parfocal/ui/components/dropdown-menu";
 import { Icon } from "@parfocal/ui/components/icon";
+import { IconButton } from "@parfocal/ui/components/icon-button";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useCanStartTask } from "../../viewer/start-task-with-slide.tsx";
@@ -27,14 +27,14 @@ export function TaskPageMenu({ taskId }: { taskId: string }) {
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
-            <Button
-              size="icon-sm"
-              aria-label={t`Task actions for ${task.code}`}
+            <IconButton
+              icon="more"
+              label={t`Task actions for ${task.code}`}
+              size="sm"
+              variant="secondary"
               title={t`More`}
               data-testid="task-page-menu"
-            >
-              <Icon name="more" />
-            </Button>
+            />
           }
         />
         <DropdownMenuContent align="end" className="w-48">

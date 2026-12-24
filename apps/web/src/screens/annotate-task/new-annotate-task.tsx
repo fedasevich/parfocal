@@ -19,6 +19,7 @@ import {
 } from "@parfocal/ui/components/annotate-task";
 import { InlineError } from "@parfocal/ui/components/banner";
 import { Button } from "@parfocal/ui/components/button";
+import { Checkbox } from "@parfocal/ui/components/checkbox";
 import { DatePicker } from "@parfocal/ui/components/date-picker";
 import { FlowBar, FlowPage, type FlowStep, SummaryRows } from "@parfocal/ui/components/flow-page";
 import { FormField } from "@parfocal/ui/components/form-field";
@@ -322,10 +323,9 @@ export function NewAnnotateTask({ projectId, step, preset, slides, onStep }: New
               return (
                 <li key={row.id}>
                   <label className="flex cursor-pointer items-center gap-3 rounded-zone border border-line bg-surf-panel px-3.5 py-2.5 text-body-sm">
-                    <input
-                      type="checkbox"
+                    <Checkbox
                       checked={on}
-                      onChange={() =>
+                      onCheckedChange={() =>
                         setSlideChoice(
                           on ? picked.filter((id) => id !== row.id) : [...picked, row.id],
                         )
@@ -365,10 +365,9 @@ export function NewAnnotateTask({ projectId, step, preset, slides, onStep }: New
               return (
                 <li key={member.user_id}>
                   <label className="flex cursor-pointer items-center gap-3 rounded-zone border border-line bg-surf-panel px-3.5 py-2.5 text-body-sm">
-                    <input
-                      type="checkbox"
+                    <Checkbox
                       checked={on}
-                      onChange={() =>
+                      onCheckedChange={() =>
                         setExpertChoice(
                           on
                             ? experts.filter((id) => id !== member.user_id)

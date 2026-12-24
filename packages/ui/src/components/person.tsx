@@ -91,10 +91,19 @@ function PresenceDot({ presence, className, ...props }: PresenceDotProps) {
   );
 }
 
+type PersonSubTone = "faint" | "accent" | "ok";
+
+const personSubTones: Record<PersonSubTone, string> = {
+  faint: "text-fg-faint",
+  accent: "text-accent",
+  ok: "text-ok",
+};
+
 type PersonProps = React.ComponentProps<"span"> & {
   person?: PersonInfo;
   size?: number;
   sub?: string | boolean;
+  subTone?: PersonSubTone;
   you?: boolean;
   short?: boolean;
   presence?: Presence;
@@ -109,6 +118,7 @@ function Person({
   person,
   size = 24,
   sub,
+  subTone = "faint",
   you = false,
   short = false,
   presence,
@@ -135,7 +145,9 @@ function Person({
           {name}
           {you ? t` (you)` : ""}
         </span>
-        {subLine ? <small className="truncate text-caption text-fg-faint">{subLine}</small> : null}
+        {subLine ? (
+          <small className={cn("truncate text-caption", personSubTones[subTone])}>{subLine}</small>
+        ) : null}
       </span>
     </span>
   );
@@ -195,6 +207,7 @@ export {
   type PersonAvatarProps,
   type PersonInfo,
   type PersonProps,
+  type PersonSubTone,
   type Presence,
   PresenceDot,
   type PresenceDotProps,

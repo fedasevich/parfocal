@@ -1,6 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import { Button } from "@parfocal/ui/components/button";
-import { Icon } from "@parfocal/ui/components/icon";
+import { IconButton } from "@parfocal/ui/components/icon-button";
 import { SegmentedControl, type SegmentOption } from "@parfocal/ui/components/segmented-control";
 import { PreviewOption, type SettingPreviewKind } from "@parfocal/ui/components/setting-preview";
 import { Slider } from "@parfocal/ui/components/slider";
@@ -55,9 +54,13 @@ export function Stepper({
   const step = (delta: number) => onChange(Math.max(range.min, Math.min(range.max, value + delta)));
   return (
     <div className="flex items-center gap-2.5">
-      <Button size="icon-sm" aria-label={t`Lower ${label}`} onClick={() => step(-range.step)}>
-        <Icon name="minus" size="xs" />
-      </Button>
+      <IconButton
+        icon="minus"
+        label={t`Lower ${label}`}
+        size="sm"
+        variant="secondary"
+        onClick={() => step(-range.step)}
+      />
       <Slider
         className="data-[orientation=horizontal]:w-[180px]"
         min={range.min}
@@ -69,9 +72,13 @@ export function Stepper({
           onChange(typeof next === "number" ? next : (next[0] ?? value))
         }
       />
-      <Button size="icon-sm" aria-label={t`Raise ${label}`} onClick={() => step(range.step)}>
-        <Icon name="plus" size="xs" />
-      </Button>
+      <IconButton
+        icon="plus"
+        label={t`Raise ${label}`}
+        size="sm"
+        variant="secondary"
+        onClick={() => step(range.step)}
+      />
       <span className="min-w-10 font-mono text-body-sm text-fg">
         {value}
         {unit}

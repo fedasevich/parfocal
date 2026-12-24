@@ -5,8 +5,7 @@ import {
   reorderFolderSlides,
   useGetFolder,
 } from "@parfocal/api-client";
-import { Button } from "@parfocal/ui/components/button";
-import { Icon } from "@parfocal/ui/components/icon";
+import { IconButton } from "@parfocal/ui/components/icon-button";
 import { Input } from "@parfocal/ui/components/input";
 import { SmallModal } from "@parfocal/ui/components/small-modal";
 import { useQueryClient } from "@tanstack/react-query";
@@ -111,24 +110,21 @@ function EditorBody({
             className="grid grid-cols-[auto_minmax(0,1.3fr)_minmax(0,1fr)_auto] items-center gap-2"
           >
             <span className="flex gap-0.5">
-              <Button
-                size="icon-xs"
-                variant="ghost"
-                aria-label={t`Move ${draft.label} up`}
+              <IconButton
+                icon="down"
+                label={t`Move ${draft.label} up`}
+                size="xs"
+                className="[&_svg]:rotate-180"
                 disabled={index === 0}
                 onClick={() => setDrafts(moveSlide(drafts, draft.id, -1))}
-              >
-                <Icon name="down" className="rotate-180" />
-              </Button>
-              <Button
-                size="icon-xs"
-                variant="ghost"
-                aria-label={t`Move ${draft.label} down`}
+              />
+              <IconButton
+                icon="down"
+                label={t`Move ${draft.label} down`}
+                size="xs"
                 disabled={index === drafts.length - 1}
                 onClick={() => setDrafts(moveSlide(drafts, draft.id, 1))}
-              >
-                <Icon name="down" />
-              </Button>
+              />
             </span>
             <Input
               aria-label={t`Label of slide ${index + 1}`}
@@ -144,17 +140,15 @@ function EditorBody({
               className="h-7 text-body-sm"
               onChange={(event) => edit(draft.id, { stain: event.target.value })}
             />
-            <Button
-              size="icon-xs"
-              variant="ghost"
-              aria-label={t`Delete slide ${draft.label}`}
+            <IconButton
+              icon="close"
+              label={t`Delete slide ${draft.label}`}
+              size="xs"
               onClick={() => {
                 onClose();
                 onDeleteSlide(draft.id);
               }}
-            >
-              <Icon name="close" />
-            </Button>
+            />
           </li>
         ))}
       </ol>

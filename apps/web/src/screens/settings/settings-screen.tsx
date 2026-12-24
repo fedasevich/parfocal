@@ -26,7 +26,7 @@ import {
 } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
 import { Icon } from "@parfocal/ui/components/icon";
-import { Keycap } from "@parfocal/ui/components/keycap";
+import { Input } from "@parfocal/ui/components/input";
 import { PersonAvatar } from "@parfocal/ui/components/person";
 import { SegmentedControl } from "@parfocal/ui/components/segmented-control";
 import {
@@ -921,10 +921,10 @@ function LoadedSettings({
     name: () => (
       <span className="inline-flex items-center gap-2">
         <PersonAvatar person={personOf(me)} size={20} />
-        <input
+        <Input
           aria-label={t`Name`}
           maxLength={200}
-          className="h-7 w-64 rounded-sm border border-line bg-surf-field px-2 text-body text-fg"
+          className="w-64"
           value={nameDraft ?? shownName}
           onChange={(event) => setNameDraft(event.target.value)}
           onBlur={commitName}

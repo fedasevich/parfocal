@@ -20,7 +20,7 @@ import { Button } from "@parfocal/ui/components/button";
 import { Checkbox } from "@parfocal/ui/components/checkbox";
 import { FilterChip as FilterPicker } from "@parfocal/ui/components/filter-chip";
 import { Icon } from "@parfocal/ui/components/icon";
-import { Person } from "@parfocal/ui/components/person";
+import { Person, type PersonSubTone } from "@parfocal/ui/components/person";
 import { SearchField } from "@parfocal/ui/components/search-field";
 import { SkeletonTableRows } from "@parfocal/ui/components/skeleton-layouts";
 import {
@@ -32,7 +32,7 @@ import {
   TableRow,
 } from "@parfocal/ui/components/table";
 import { TableCard } from "@parfocal/ui/components/table-card";
-import { FilterChip } from "@parfocal/ui/components/tag";
+import { CategoryTag, FilterChip, ResultSetTag } from "@parfocal/ui/components/tag";
 import { TextLink } from "@parfocal/ui/components/text-link";
 import { cn } from "@parfocal/ui/lib/utils";
 import { useQueryClient } from "@tanstack/react-query";
@@ -99,10 +99,10 @@ type Group = {
   slides: ProjectSlide[];
 };
 
-const reviewLook: Record<string, { text: string; tone: string }> = {
-  submitted: { text: "submitted", tone: "text-ok" },
-  "in-review": { text: "in review", tone: "text-accent" },
-  assigned: { text: "assigned", tone: "text-fg-faint" },
+const reviewLook: Record<string, { text: string; tone: PersonSubTone }> = {
+  submitted: { text: "submitted", tone: "ok" },
+  "in-review": { text: "in review", tone: "accent" },
+  assigned: { text: "assigned", tone: "faint" },
 };
 
 const withVersion = (name: string, version: string | null) =>
@@ -900,13 +900,13 @@ function SlideRow({
             </Link>
             <SlideViewers viewers={viewers} />
             {slide.remote ? (
-              <span
+              <CategoryTag
+                tone="info"
+                icon="link"
                 title={t`Read in place from ${slide.remote}. Nothing copied.`}
-                className="inline-flex h-4.5 items-center gap-1 rounded-sm bg-[rgb(56_189_248/0.14)] px-1.5 text-label font-semibold text-[#0369a1] dark:text-[#38bdf8]"
               >
-                <Icon name="link" size="xs" />
                 <Trans>remote</Trans>
-              </span>
+              </CategoryTag>
             ) : null}
           </span>
         </TableCell>
@@ -923,15 +923,15 @@ function SlideRow({
               className="-m-1 inline-flex max-w-full cursor-pointer flex-wrap items-center gap-1.5 rounded-ctl text-left border-0 bg-transparent p-1 text-fg-dim hover:bg-[color-mix(in_srgb,var(--fg)_6%,transparent)]"
             >
               {own.map((set) => (
-                <span
+                <ResultSetTag
                   key={set.id}
+                  wrap
+                  source={set.source === "import" ? "imported" : "run"}
                   title={`${withVersion(set.name, set.model_version)} · ${set.source === "import" ? t`imported from ${set.source_file ?? "a file"}` : "run here"}`}
                   data-testid="result-set-chip"
-                  className="inline-flex min-h-5.5 max-w-full min-w-0 items-center gap-1.25 rounded-md border border-line bg-surf-section px-2 py-0.5 text-caption font-medium [overflow-wrap:anywhere] text-fg"
                 >
-                  <Icon name="layers" size="xs" />
                   {setName(set)}
-                </span>
+                </ResultSetTag>
               ))}
               <Icon name={expanded ? "down" : "next"} />
             </button>
@@ -962,18 +962,15 @@ function SlideRow({
           {slide.reviews.length > 0 ? (
             <span className="flex flex-wrap gap-x-5.5 gap-y-1.5">
               {reviewersOf(slide.reviews).map((review) => (
-                <span
-                  key={review.user_id}
-                  className={reviewLook[review.state]?.tone ?? "text-fg-faint"}
-                >
+                <span key={review.user_id}>
                   <Person
                     person={people.byId(review.user_id)}
                     size={22}
+                    subTone={reviewLook[review.state]?.tone ?? "faint"}
                     sub={dotJoin([
                       reviewLook[review.state]?.text ?? review.state,
                       review.tasks > 1 ? `${review.tasks} tasks` : null,
                     ])}
-                    className="[&_small]:text-current"
                   />
                 </span>
               ))}

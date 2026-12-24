@@ -46,10 +46,12 @@ type ZoneProps = Omit<React.ComponentProps<"section">, "title"> & {
   highlight?: boolean | "warn";
   plain?: boolean;
   dense?: boolean;
-  as?: "section" | "aside";
+  as?: "section" | "aside" | "li";
 };
 
 const zoneSurface = "rounded-zone border border-surf-edge bg-surf-section";
+
+const zoneHighlight = "border-[color-mix(in_srgb,var(--accent)_45%,transparent)] bg-surf-hl";
 
 function ZoneHeading({ title, sub, end }: Pick<ZoneProps, "title" | "sub" | "end">) {
   if (!title && !end) return null;
@@ -73,11 +75,12 @@ function Zone({
   highlight,
   plain,
   dense,
-  as: Tag = "section",
+  as = "section",
   className,
   children,
   ...props
 }: ZoneProps) {
+  const Tag = as as "section";
   return (
     <Tag
       data-slot="zone"
@@ -86,8 +89,7 @@ function Zone({
         "grid min-w-0 content-start gap-(--space-in)",
         plain ? "" : cn(zoneSurface, "p-(--pad-zone)"),
         dense && "gap-2 p-3 text-caption",
-        highlight === true &&
-          "border-[color-mix(in_srgb,var(--accent)_45%,transparent)] bg-surf-hl",
+        highlight === true && zoneHighlight,
         highlight === "warn" &&
           "border-[color-mix(in_srgb,var(--warn)_45%,transparent)] bg-[color-mix(in_srgb,var(--warn)_12%,var(--chrome))]",
         className,
@@ -152,16 +154,28 @@ type ZoneHeroProps = Omit<React.ComponentProps<"div">, "title"> & {
   title: React.ReactNode;
   start?: React.ReactNode;
   actions: React.ReactNode;
+  highlight?: boolean;
 };
 
-function ZoneHero({ media, title, start, actions, className, children, ...props }: ZoneHeroProps) {
+function ZoneHero({
+  media,
+  title,
+  start,
+  actions,
+  highlight = false,
+  className,
+  children,
+  ...props
+}: ZoneHeroProps) {
   return (
     <div
       data-slot="zone-hero"
+      data-highlight={highlight || undefined}
       className={cn(
         zoneSurface,
         "grid overflow-hidden text-body-sm text-fg-dim",
         media ? "grid-cols-[220px_minmax(0,1fr)]" : "",
+        highlight && zoneHighlight,
         className,
       )}
       {...props}

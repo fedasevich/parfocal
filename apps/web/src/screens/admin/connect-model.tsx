@@ -24,6 +24,7 @@ import {
 import { FlowBar, FlowPage } from "@parfocal/ui/components/flow-page";
 import { FormField, TextFieldInput } from "@parfocal/ui/components/form-field";
 import { Icon } from "@parfocal/ui/components/icon";
+import { IconButton } from "@parfocal/ui/components/icon-button";
 import { Loader } from "@parfocal/ui/components/loader";
 import { ModelChips } from "@parfocal/ui/components/model-picker";
 import { SegmentedControl } from "@parfocal/ui/components/segmented-control";
@@ -182,17 +183,14 @@ function SecretField({
           onChange={(event) => onChange(event.currentTarget.value)}
           className="pr-9 font-mono"
         />
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label={toggle}
-          title={toggle}
+        <IconButton
+          icon="eye"
+          label={toggle}
+          size="sm"
           aria-pressed={shown}
           onClick={() => setShown(!shown)}
           className="absolute top-0.5 right-0.5"
-        >
-          <Icon name="eye" />
-        </Button>
+        />
       </div>
     </FormField>
   );

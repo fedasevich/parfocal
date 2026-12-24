@@ -81,6 +81,7 @@ function ResumeHero({ resume }: { resume: ResumeTarget }) {
   const continueHref = continueTo(resume);
   return (
     <ZoneHero
+      highlight
       media={
         <SlideThumb
           slideId={resume.slide_id}
@@ -494,7 +495,7 @@ function HomeSkeletonBody({ label }: { label: string }) {
       <span className="sr-only">{label}</span>
       <div aria-hidden="true" className="grid gap-3">
         <SkeletonLine width="10rem" className="text-caption" />
-        <div className="grid grid-cols-[220px_minmax(0,1fr)] overflow-hidden rounded-zone border border-surf-edge bg-surf-section">
+        <div className="grid grid-cols-[220px_minmax(0,1fr)] overflow-hidden rounded-zone border border-[color-mix(in_srgb,var(--accent)_45%,transparent)] bg-surf-hl">
           <Skeleton className="min-h-[150px] rounded-none" />
           <div className="grid content-center gap-2 px-5 py-4.5">
             <SkeletonLine width="50%" className="text-body" />

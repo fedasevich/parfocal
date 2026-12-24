@@ -1,6 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import { Button } from "@parfocal/ui/components/button";
-import { Icon } from "@parfocal/ui/components/icon";
+import { IconButton } from "@parfocal/ui/components/icon-button";
 import { createContext, useContext } from "react";
 
 export type ShellSidebar = { folded: boolean; open: boolean; toggle: () => void };
@@ -20,15 +19,12 @@ export function SidebarToggle() {
   if (!sidebar.folded) return null;
   const label = sidebar.open ? t`Hide the sidebar` : t`Show the sidebar`;
   return (
-    <Button
-      variant="ghost"
-      size="icon-sm"
-      aria-label={label}
-      title={label}
+    <IconButton
+      icon="panel"
+      label={label}
+      size="sm"
       aria-pressed={sidebar.open}
       onClick={sidebar.toggle}
-    >
-      <Icon name="panel" />
-    </Button>
+    />
   );
 }

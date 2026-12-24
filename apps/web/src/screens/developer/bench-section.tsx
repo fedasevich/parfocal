@@ -3,6 +3,14 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@parfocal/ui/components/button";
 import { DevFigures, DevStatus, DevZone } from "@parfocal/ui/components/developer-drawer";
 import { Icon } from "@parfocal/ui/components/icon";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@parfocal/ui/components/table";
 import { useState, useSyncExternalStore } from "react";
 import type { DebugHandleHost } from "../../debug-handle.ts";
 import {
@@ -119,32 +127,32 @@ export function BenchSection({
           </Button>
         }
       >
-        <table className="w-full border-collapse text-body-sm">
-          <thead>
-            <tr className="border-b border-line text-left text-caption text-fg-faint">
-              <th className="py-1.5 font-semibold">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>
                 <Trans>Renderer</Trans>
-              </th>
+              </TableHead>
               {[t`Nuclei`, t`Zoom`, "p50", "p95", "fps"].map((name) => (
-                <th key={name} className="py-1.5 text-right font-semibold">
+                <TableHead key={name} className="text-right">
                   {name}
-                </th>
+                </TableHead>
               ))}
-            </tr>
-          </thead>
-          <tbody className="font-mono">
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {shown.map(({ run, cells: [name, nuclei, zoom, p50, p95, fps] }) => (
-              <tr key={run} className="border-b border-line last:border-b-0">
-                <td className="py-1.5 font-semibold text-fg">{name}</td>
-                <td className="py-1.5 text-right">{nuclei}</td>
-                <td className="py-1.5 text-right">{zoom}</td>
-                <td className="py-1.5 text-right">{p50}</td>
-                <td className="py-1.5 text-right">{p95}</td>
-                <td className="py-1.5 text-right">{fps}</td>
-              </tr>
+              <TableRow key={run}>
+                <TableCell className="font-semibold text-fg">{name}</TableCell>
+                <TableCell kind="number">{nuclei}</TableCell>
+                <TableCell kind="number">{zoom}</TableCell>
+                <TableCell kind="number">{p50}</TableCell>
+                <TableCell kind="number">{p95}</TableCell>
+                <TableCell kind="number">{fps}</TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </DevZone>
       <DevZone title={t`CSV columns`}>
         <div className="flex flex-wrap gap-1.5">

@@ -15,8 +15,10 @@ import {
   useReorderTaskSlides,
 } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
+import { DatePicker } from "@parfocal/ui/components/date-picker";
 import { FlowBar, FlowPage } from "@parfocal/ui/components/flow-page";
 import { Icon } from "@parfocal/ui/components/icon";
+import { IconButton } from "@parfocal/ui/components/icon-button";
 import { Input } from "@parfocal/ui/components/input";
 import { SkeletonZone } from "@parfocal/ui/components/skeleton-layouts";
 import { SmallModal } from "@parfocal/ui/components/small-modal";
@@ -367,13 +369,13 @@ function TaskEditFlow({
             />
             <FieldNote count={t`${name.length} of 80`} />
           </Zone>
-          <Zone title={t`Due date`}>
-            <Input
-              type="date"
-              aria-label={t`Due date`}
+          <Zone title={<span id="task-edit-due">{t`Due date`}</span>}>
+            <DatePicker
+              aria-labelledby="task-edit-due"
               className="w-48"
+              clearLabel={t`No due date`}
               value={due}
-              onChange={(event) => setDue(event.target.value)}
+              onValueChange={setDue}
             />
           </Zone>
           <Zone title={t`Description`}>
@@ -423,19 +425,17 @@ function TaskEditFlow({
                   ) : (
                     <span />
                   )}
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label={t`Remove ${slideName(id)}`}
+                  <IconButton
+                    icon="close"
+                    label={t`Remove ${slideName(id)}`}
+                    size="sm"
                     disabled={decisions > 0}
                     onClick={() =>
                       isNew
                         ? setAdded((now) => now.filter((item) => item !== id))
                         : setRemoved((now) => [...now, id])
                     }
-                  >
-                    <Icon name="close" />
-                  </Button>
+                  />
                 </>
               );
             }}

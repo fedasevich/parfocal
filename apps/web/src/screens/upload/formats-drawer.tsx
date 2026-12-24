@@ -8,7 +8,7 @@ import {
 import { Button, buttonVariants } from "@parfocal/ui/components/button";
 import { DrawerPanel } from "@parfocal/ui/components/drawer-panel";
 import { Icon } from "@parfocal/ui/components/icon";
-import { Hint, Zone } from "@parfocal/ui/components/zone";
+import { Hint, Zone, ZoneButton } from "@parfocal/ui/components/zone";
 import { lazyText } from "@parfocal/ui/lib/lazy-text";
 import type { ReactNode } from "react";
 import { CheckRow, FileIcon, FileList, FileRow } from "./parts.tsx";
@@ -64,11 +64,9 @@ export default function FormatsDrawer({
       </Zone>
       <Zone
         title={
-          <>
-            <Trans>
-              AI results <span className="ml-1.5 font-normal text-fg-dim">optional</span>
-            </Trans>
-          </>
+          <Trans>
+            AI results <span className="ml-1.5 font-normal text-fg-dim">optional</span>
+          </Trans>
         }
         sub={t`A result file goes with the slide that has the same name, or whose ID is inside the file.`}
       >
@@ -147,10 +145,9 @@ export default function FormatsDrawer({
             </div>
           </>
         ) : (
-          <button
-            type="button"
+          <ZoneButton
             onClick={onCheck}
-            className="grid cursor-pointer justify-items-center gap-2 rounded-[10px] border-[1.5px] border-dashed border-line-strong bg-surf-panel p-5 text-center text-body-sm text-fg-dim hover:border-accent"
+            className="grid justify-items-center gap-2 border-dashed border-line-strong bg-surf-panel p-5 text-center text-body-sm text-fg-dim"
           >
             <Icon name="upload" size="md" />
             <b className="text-body font-semibold text-fg">
@@ -159,7 +156,7 @@ export default function FormatsDrawer({
             <span>
               <Trans>See what Parfocal makes of it. Nothing is imported.</Trans>
             </span>
-          </button>
+          </ZoneButton>
         )}
       </Zone>
     </DrawerPanel>

@@ -24,7 +24,6 @@ import { type DragEvent, lazy, type ReactNode, Suspense, useRef, useState } from
 import {
   type DroppedItem,
   type DropRecord,
-  fromFileList,
   isMirax,
   kindOf,
   type PairMode,
@@ -40,10 +39,19 @@ import { useSlideStates } from "../../upload/use-slide-states.ts";
 import { useUploads } from "../../upload/use-uploads.ts";
 import { useRunnableProjects } from "../use-runnable-projects.ts";
 import { DoneRow, ProblemZone } from "./check-step.tsx";
+import { FileInput } from "./file-input.tsx";
 import { FolderShape, GroupHead, RemoveButton, ResultRow, SlideBlock } from "./files-step.tsx";
 import { LinkImport } from "./link-import.tsx";
 import { createLiveModel, freshLiveState, type LiveModel, type LiveState } from "./live-model.ts";
-import { FileIcon, FileList, FileRow, Thumb, useCrumbLink } from "./parts.tsx";
+import {
+  FileIcon,
+  FileList,
+  FileRow,
+  FormatsLink,
+  StepsToggle,
+  Thumb,
+  useCrumbLink,
+} from "./parts.tsx";
 import { StepList } from "./progress-step.tsx";
 import { ResultProblems } from "./result-problems.tsx";
 import type { ResultUpload } from "./result-problems-model.ts";
@@ -442,30 +450,19 @@ function Pickers({ take, label }: { take: (items: DroppedItem[]) => void; label:
           <Trans>Choose a folder</Trans>
         </Button>
       </span>
-      <input
+      <FileInput
         ref={files}
-        type="file"
         multiple
-        data-testid="file-input"
-        aria-label={t`Choose slides or result files`}
-        className="sr-only"
-        onChange={(event) => {
-          take(fromFileList(event.currentTarget.files));
-          event.currentTarget.value = "";
-        }}
+        testId="file-input"
+        label={t`Choose slides or result files`}
+        onFiles={take}
       />
-      <input
+      <FileInput
         ref={folder}
-        type="file"
-        multiple
-        data-testid="folder-input"
-        aria-label={t`Choose a folder`}
-        className="sr-only"
-        {...{ webkitdirectory: "" }}
-        onChange={(event) => {
-          take(fromFileList(event.currentTarget.files));
-          event.currentTarget.value = "";
-        }}
+        folder
+        testId="folder-input"
+        label={t`Choose a folder`}
+        onFiles={take}
       />
     </>
   );
@@ -499,8 +496,7 @@ function FilesStep({
   const [addingTo, setAddingTo] = useState<DropRecord | null>(null);
   const [source, setSource] = useState<"computer" | "link">(startSource ?? "computer");
   const formats = (
-    <button
-      type="button"
+    <FormatsLink
       data-tour="upload-formats"
       onClick={() =>
         void navigate({
@@ -509,11 +505,7 @@ function FilesStep({
           search: { scene: "files", formats: "help" },
         })
       }
-      className="inline-flex min-h-6 cursor-pointer items-center gap-1.5 border-0 bg-transparent p-0 text-body-sm font-medium text-fg-dim hover:text-fg"
-    >
-      <Icon name="help" />
-      <Trans>What files work?</Trans>
-    </button>
+    />
   );
   const sourceSwitch = (
     <div className="flex items-center gap-3" data-tour="upload-source">
@@ -735,15 +727,11 @@ function FilesStep({
             list
           )}
         </FileList>
-        <input
+        <FileInput
           ref={adding}
-          type="file"
-          className="sr-only"
-          data-testid="add-result-input"
-          aria-label={t`Choose a result file`}
-          onChange={(event) => {
-            const chosen = fromFileList(event.currentTarget.files);
-            event.currentTarget.value = "";
+          testId="add-result-input"
+          label={t`Choose a result file`}
+          onFiles={(chosen) => {
             const slide = addingTo;
             const first = chosen[0];
             if (slide === null || first === undefined) return;
@@ -975,17 +963,12 @@ function CheckStep({
           }}
         />
       ))}
-      <input
+      <FileInput
         ref={dataFolder}
-        type="file"
-        multiple
-        data-testid="data-folder-input"
-        aria-label={t`Choose the data folder`}
-        className="sr-only"
-        {...{ webkitdirectory: "" }}
-        onChange={(event) => {
-          const chosen = fromFileList(event.currentTarget.files);
-          event.currentTarget.value = "";
+        folder
+        testId="data-folder-input"
+        label={t`Choose the data folder`}
+        onFiles={(chosen) => {
           const slide = model.slides.find((candidate) => candidate.path === addingFolderTo);
           if (slide === undefined) return;
           take(
@@ -1196,21 +1179,13 @@ function UploadStep({
                     }
                   />
                   {steps !== null && !steps.skipped ? (
-                    <button
-                      type="button"
-                      aria-expanded={open}
-                      aria-label={t`${steps.done} of ${steps.rows.length} processing steps of ${entry.name}`}
-                      title={t`${open ? "Hide" : "Show"} the processing steps`}
-                      onClick={() => setOpenRows({ ...openRows, [entry.id]: !open })}
-                      className="inline-flex h-6.5 cursor-pointer items-center gap-1.5 rounded-md border border-line bg-transparent px-2 text-caption text-fg-dim hover:border-line-strong hover:text-fg"
-                    >
-                      <span className="font-mono">
-                        <Trans>
-                          {steps.done} of {steps.rows.length}
-                        </Trans>
-                      </span>
-                      <Icon name="down" className={cn(open && "rotate-180")} />
-                    </button>
+                    <StepsToggle
+                      done={steps.done}
+                      total={steps.rows.length}
+                      open={open}
+                      label={t`${steps.done} of ${steps.rows.length} processing steps of ${entry.name}`}
+                      onToggle={() => setOpenRows({ ...openRows, [entry.id]: !open })}
+                    />
                   ) : null}
                 </div>
                 {steps?.skipped ? (

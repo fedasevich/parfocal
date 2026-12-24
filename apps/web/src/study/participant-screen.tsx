@@ -3,6 +3,7 @@ import { InlineError } from "@parfocal/ui/components/banner";
 import { Button } from "@parfocal/ui/components/button";
 import { Label } from "@parfocal/ui/components/label";
 import { Textarea } from "@parfocal/ui/components/textarea";
+import { Zone } from "@parfocal/ui/components/zone";
 import { useRouter } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useId, useState } from "react";
 import { freshRun, type ParticipantRun, useParticipantRun, writeRun } from "./participant-run.ts";
@@ -48,11 +49,9 @@ function Page({ children, wide = false }: { children: ReactNode; wide?: boolean 
       data-testid="study-participant"
       data-upload={upload}
     >
-      <section
-        className={`grid w-full gap-5 rounded-[14px] border border-line bg-surf-panel p-8 shadow-pop ${wide ? "max-w-3xl" : "max-w-xl"}`}
-      >
+      <Zone className={`w-full gap-5 p-8 shadow-pop ${wide ? "max-w-3xl" : "max-w-xl"}`}>
         {children}
-      </section>
+      </Zone>
     </main>
   );
 }

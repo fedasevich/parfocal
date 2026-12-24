@@ -2,8 +2,7 @@ import { t } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { AiCall } from "@parfocal/ui/components/ai-call";
 import { DecisionButtons } from "@parfocal/ui/components/decision-buttons";
-import { Icon } from "@parfocal/ui/components/icon";
-import { Input } from "@parfocal/ui/components/input";
+import { SearchField } from "@parfocal/ui/components/search-field";
 import { SmallModal, SmallModalZone } from "@parfocal/ui/components/small-modal";
 import { FilterChip, ObjectIdTag } from "@parfocal/ui/components/tag";
 import { aiCallText } from "@parfocal/ui/lib/ai-call";
@@ -53,16 +52,13 @@ export function AddSlidesModal({
       blockers={count ? [] : [{ id: "pick", text: t`Pick at least one slide`, goTo: "" }]}
       onPrimary={() => onAdd(picked)}
     >
-      <div className="relative">
-        <Icon name="search" className="absolute top-2 left-2.5 text-fg-dim" />
-        <Input
-          aria-label={t`Find a slide or folder`}
-          placeholder={t`Find a slide or folder`}
-          className="pl-8"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-        />
-      </div>
+      <SearchField
+        type="text"
+        label={t`Find a slide or folder`}
+        className="w-full"
+        value={query}
+        onValueChange={setQuery}
+      />
       <div className="grid gap-0.5">
         {shown.map((slide) => {
           const ok = isAnnotate(draft) || slide.sets.includes(draft.resultSetId);

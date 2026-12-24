@@ -8,7 +8,17 @@ import {
   useMarkStudyDryRun,
 } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
+import { Checkbox } from "@parfocal/ui/components/checkbox";
 import { SmallModal } from "@parfocal/ui/components/small-modal";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@parfocal/ui/components/table";
+import { StatusTag, type StatusTagProps } from "@parfocal/ui/components/tag";
 import { useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
 import { okData, QueryState } from "../screens/placeholder.tsx";
@@ -28,13 +38,13 @@ const polling = {
     query.state.status === "error" ? false : pollMs,
 };
 
-const stateTone: Record<ParticipantState, string> = {
-  "link-waiting": "border-line text-fg-dim",
-  "link-expired": "border-line text-fg-faint line-through",
-  joined: "border-accent text-accent",
-  "in-progress": "border-transparent bg-accent-soft text-fg",
-  done: "border-transparent bg-ok-fill text-on-ok",
-  "dry-run": "border-dashed border-line-strong text-fg-dim",
+const stateLook: Record<ParticipantState, Pick<StatusTagProps, "tone" | "look" | "className">> = {
+  "link-waiting": { look: "outline" },
+  "link-expired": { look: "outline", className: "line-through" },
+  joined: { tone: "accent", look: "outline" },
+  "in-progress": { tone: "accent" },
+  done: { tone: "ok" },
+  "dry-run": { look: "dashed" },
 };
 
 function StateLabel({ state }: { state: ParticipantState }) {
@@ -47,12 +57,9 @@ function StateLabel({ state }: { state: ParticipantState }) {
     "dry-run": <Trans>Dry run</Trans>,
   };
   return (
-    <span
-      className={`inline-flex h-6 items-center rounded-full border px-2.5 text-caption font-medium whitespace-nowrap ${stateTone[state]}`}
-      data-testid="study-participant-state"
-    >
+    <StatusTag {...stateLook[state]} data-testid="study-participant-state">
       {text[state]}
-    </span>
+    </StatusTag>
   );
 }
 
@@ -185,59 +192,57 @@ export function ConsoleParticipants() {
             </Trans>
           </p>
         ) : (
-          <table className="w-full text-body-sm" data-testid="study-participants">
-            <thead>
-              <tr className="border-b border-line text-left text-caption text-fg-dim">
-                <th className="py-2 pr-3 pl-5 font-medium">
+          <Table data-testid="study-participants">
+            <TableHeader>
+              <TableRow>
+                <TableHead className="pl-5">
                   <Trans>Code</Trans>
-                </th>
-                <th className="py-2 pr-3 font-medium">
+                </TableHead>
+                <TableHead>
                   <Trans>State</Trans>
-                </th>
-                <th className="py-2 pr-3 font-medium">
+                </TableHead>
+                <TableHead>
                   <Trans>Progress</Trans>
-                </th>
-                <th className="py-2 pr-5 text-right font-medium">
+                </TableHead>
+                <TableHead className="pr-5 text-right">
                   <span className="sr-only">
                     <Trans>Actions</Trans>
                   </span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {rows.map((row) => (
-                <tr
+                <TableRow
                   key={row.sessionKey ?? `link-${row.code}`}
-                  className={`border-b border-line last:border-b-0 ${replay?.key === row.sessionKey && row.sessionKey !== undefined ? "bg-surf-hl" : ""}`}
+                  selected={replay?.key === row.sessionKey && row.sessionKey !== undefined}
                   data-testid="study-participant-row"
                   data-code={row.code}
                   data-state={row.state}
                   data-session={row.sessionKey}
                   data-done={row.done}
                 >
-                  <td className="py-3 pr-3 pl-5 font-mono font-semibold text-body text-fg">
+                  <TableCell kind="id" className="pl-5 text-body font-semibold text-fg">
                     {row.code}
-                  </td>
-                  <td className="py-3 pr-3">
+                  </TableCell>
+                  <TableCell>
                     <StateLabel state={row.state} />
-                  </td>
-                  <td className="py-3 pr-3">
+                  </TableCell>
+                  <TableCell>
                     <Progress row={row} />
-                  </td>
-                  <td className="py-3 pr-5">
+                  </TableCell>
+                  <TableCell className="[&:has([role=checkbox])]:pr-5 pr-5">
                     {row.sessionKey === undefined ? null : (
                       <div className="flex items-center justify-end gap-3">
                         <label className="flex items-center gap-1.5 text-caption text-fg-dim">
-                          <input
-                            type="checkbox"
-                            className="accent-[var(--accent)]"
+                          <Checkbox
                             checked={row.dryRun}
                             disabled={marking.isPending}
-                            onChange={(event) => {
+                            onCheckedChange={(dryRun) => {
                               if (row.sessionKey === undefined) return;
                               marking.mutate({
                                 sessionKey: row.sessionKey,
-                                data: { dry_run: event.target.checked },
+                                data: { dry_run: dryRun },
                               });
                             }}
                           />
@@ -290,11 +295,11 @@ export function ConsoleParticipants() {
                         </Button>
                       </div>
                     )}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         )}
       </QueryState>
       <SmallModal

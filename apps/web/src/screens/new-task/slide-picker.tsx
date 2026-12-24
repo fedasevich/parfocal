@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@parfocal/ui/components/button";
-import { Icon } from "@parfocal/ui/components/icon";
-import { Input } from "@parfocal/ui/components/input";
+import { IconButton } from "@parfocal/ui/components/icon-button";
+import { SearchField } from "@parfocal/ui/components/search-field";
 import { cn } from "@parfocal/ui/lib/utils";
 import { useState } from "react";
 import {
@@ -68,16 +68,14 @@ export function SlidePicker({ draft, data, update, short }: PickerProps) {
   return (
     <div className="grid gap-2">
       <div className="flex items-center gap-2">
-        <div className="relative flex-1">
-          <Icon name="search" className="absolute top-2 left-2.5 text-fg-dim" />
-          <Input
-            aria-label={t`Find a slide in the task`}
-            placeholder={t`Find a slide or folder`}
-            className="pl-8"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-          />
-        </div>
+        <SearchField
+          type="text"
+          label={t`Find a slide in the task`}
+          placeholder={t`Find a slide or folder`}
+          className="flex-1"
+          value={query}
+          onValueChange={setQuery}
+        />
         <Button
           size="sm"
           disabled={empty}
@@ -127,11 +125,12 @@ export function SlidePicker({ draft, data, update, short }: PickerProps) {
                   <SlideThumb slideId={group.slideIds[0]} file={group.title} />
                   <RowText title={group.title} sub={group.sub} />
                 </CheckRow>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
+                <IconButton
+                  icon="caret"
+                  label={t`Show the slides of ${group.title}`}
+                  size="sm"
+                  className={cn(expanded && "[&_svg]:rotate-180")}
                   aria-expanded={expanded}
-                  aria-label={t`Show the slides of ${group.title}`}
                   onClick={() =>
                     setOpen((current) =>
                       current.includes(group.key)
@@ -139,9 +138,7 @@ export function SlidePicker({ draft, data, update, short }: PickerProps) {
                         : [...current, group.key],
                     )
                   }
-                >
-                  <Icon name="caret" className={cn(expanded ? "rotate-180" : "")} />
-                </Button>
+                />
               </div>
               {expanded ? (
                 <div data-testid={`slides-of-${group.key}`} className="grid gap-0.5 pl-7">
@@ -178,18 +175,16 @@ export function SlidePicker({ draft, data, update, short }: PickerProps) {
               <RowText title={slide.name} sub={t`${whereOf(slide)} · added`} />
             </span>
             {noteSet(slide)}
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={t`Remove ${slide.name}`}
+            <IconButton
+              icon="close"
+              label={t`Remove ${slide.name}`}
+              size="sm"
               onClick={() =>
                 update((current) =>
                   touchGroups(current, withSlides(current.slideIds, [slide.id], false)),
                 )
               }
-            >
-              <Icon name="close" />
-            </Button>
+            />
           </div>
         ))}
         {empty && needle !== "" ? (

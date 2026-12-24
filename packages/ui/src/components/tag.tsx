@@ -26,14 +26,25 @@ const statusTagVariants = cva(`${tagBase} rounded-full px-2 font-semibold`, {
   defaultVariants: { tone: "neutral" },
 });
 
-type StatusTagProps = React.ComponentProps<"span"> & { tone?: StatusTone };
+type StatusTagLook = "filled" | "outline" | "dashed";
 
-function StatusTag({ tone, className, children, ...props }: StatusTagProps) {
+const statusTagLooks: Record<StatusTagLook, string> = {
+  filled: "",
+  outline: "border border-current bg-transparent",
+  dashed: "border border-dashed border-current bg-transparent",
+};
+
+type StatusTagProps = React.ComponentProps<"span"> & {
+  tone?: StatusTone;
+  look?: StatusTagLook;
+};
+
+function StatusTag({ tone, look = "filled", className, children, ...props }: StatusTagProps) {
   return (
     <span
       data-slot="status-tag"
       data-tone={tone ?? "neutral"}
-      className={cn(statusTagVariants({ tone }), className)}
+      className={cn(statusTagVariants({ tone }), statusTagLooks[look], className)}
       {...props}
     >
       <i aria-hidden="true" className="size-1.5 rounded-full bg-current" />
@@ -148,7 +159,10 @@ function ObjectIdTag({ size = "md", copyText, className, onClick, ...props }: Ob
   );
 }
 
-type ResultSetTagProps = React.ComponentProps<"span"> & { source?: ResultSetSource };
+type ResultSetTagProps = React.ComponentProps<"span"> & {
+  source?: ResultSetSource;
+  wrap?: boolean;
+};
 
 const resultSetTones: Record<ResultSetSource, string> = {
   imported: "bg-accent-soft text-accent",
@@ -156,12 +170,25 @@ const resultSetTones: Record<ResultSetSource, string> = {
   reviewed: "bg-chrome-3 text-fg-dim",
 };
 
-function ResultSetTag({ source = "reviewed", className, children, ...props }: ResultSetTagProps) {
+function ResultSetTag({
+  source = "reviewed",
+  wrap = false,
+  className,
+  children,
+  ...props
+}: ResultSetTagProps) {
   return (
     <span
       data-slot="result-set-tag"
       data-source={source}
-      className={cn(tagBase, "rounded-sm px-1.75 font-medium", resultSetTones[source], className)}
+      className={cn(
+        tagBase,
+        "rounded-sm px-1.75 font-medium",
+        wrap &&
+          "h-auto min-h-5 max-w-full min-w-0 shrink py-0.5 leading-tight whitespace-normal [overflow-wrap:anywhere]",
+        resultSetTones[source],
+        className,
+      )}
       {...props}
     >
       <Icon name="layers" size="xs" />

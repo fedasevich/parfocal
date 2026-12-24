@@ -1,13 +1,21 @@
 import { t } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Button } from "@parfocal/ui/components/button";
-import { Icon } from "@parfocal/ui/components/icon";
+import { Checkbox } from "@parfocal/ui/components/checkbox";
+import { IconButton } from "@parfocal/ui/components/icon-button";
 import { Input } from "@parfocal/ui/components/input";
 import { Person } from "@parfocal/ui/components/person";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@parfocal/ui/components/table";
+import { StatusTag } from "@parfocal/ui/components/tag";
 import { TextLink } from "@parfocal/ui/components/text-link";
 import { TokenField, type TokenItem } from "@parfocal/ui/components/token-field";
 import { Zone } from "@parfocal/ui/components/zone";
-import { cn } from "@parfocal/ui/lib/utils";
 import type { ReactNode } from "react";
 import {
   andJoin,
@@ -177,97 +185,92 @@ function PerSlideGrid({ draft, data, update }: Pick<StepProps, "draft" | "data" 
   const nameOf = (id: string) => data.people.find((person) => person.id === id);
   let lastGroup = "";
   return (
-    <div className="mt-1.5 mb-1 ml-6.5 max-h-85 overflow-auto rounded-lg">
-      <table className="w-full border-collapse text-body-sm">
-        <thead>
-          <tr className="text-left text-caption text-fg-dim">
-            <th className="px-2 py-1.5 font-semibold">
-              <Trans>Slide</Trans>
-            </th>
-            {who.map((id) => {
-              const person = nameOf(id);
-              return (
-                <th key={id} className="px-2 py-1.5 font-semibold">
-                  {person ? (
-                    <Person
-                      size={20}
-                      short
-                      person={{
-                        initials: person.initials,
-                        name: person.name,
-                        color: person.colour,
-                      }}
-                    />
-                  ) : (
-                    id.split("@")[0]
-                  )}
-                </th>
-              );
-            })}
-          </tr>
-        </thead>
-        <tbody>
-          {slides.flatMap((slide, index) => {
-            const rows: ReactNode[] = [];
-            if (slide.group !== lastGroup) {
-              lastGroup = slide.group;
-              const n = slides.filter((other) => other.group === slide.group).length;
-              rows.push(
-                <tr key={`g-${slide.group}`}>
-                  <td
-                    colSpan={who.length + 1}
-                    className="px-2 pt-2.5 pb-1 text-caption font-semibold text-fg-dim"
-                  >
-                    {slide.group} · {plural(n, "slide")}
-                  </td>
-                </tr>,
-              );
-            }
-            const none = !who.some((id) => perSlideOn(draft, slide.id, index, id));
-            rows.push(
-              <tr key={slide.id} className={cn("border-t border-line", none && "text-warn")}>
-                <td className="px-2 py-1.5">
-                  <span className="inline-flex items-center gap-1.5">
-                    {none ? <Icon name="warn" /> : null}
-                    {slide.name}
-                    {none ? (
-                      <span className="ml-2 text-warn">
-                        <Trans>no reviewer</Trans>
-                      </span>
-                    ) : null}
-                  </span>
-                </td>
-                {who.map((id) => {
-                  const key = pairKey(slide.id, id);
-                  const on = perSlideOn(draft, slide.id, index, id);
-                  return (
-                    <td key={id} className="px-2 py-1.5">
-                      <input
-                        type="checkbox"
-                        className="size-4 accent-(--accent-fill)"
-                        checked={on}
-                        aria-label={t`${nameOf(id)?.name ?? id} reviews ${slide.name}`}
-                        onChange={() =>
-                          update((current) => ({
-                            ...current,
-                            per: {
-                              ...current.per,
-                              [key]: !perSlideOn(current, slide.id, index, id),
-                            },
-                            touched: { ...current.touched, split: true },
-                          }))
-                        }
-                      />
-                    </td>
-                  );
-                })}
-              </tr>,
+    <Table containerClassName="mt-1.5 mb-1 ml-6.5 max-h-85 w-auto overflow-auto rounded-lg">
+      <TableHeader>
+        <TableRow>
+          <TableHead>
+            <Trans>Slide</Trans>
+          </TableHead>
+          {who.map((id) => {
+            const person = nameOf(id);
+            return (
+              <TableHead key={id}>
+                {person ? (
+                  <Person
+                    size={20}
+                    short
+                    person={{
+                      initials: person.initials,
+                      name: person.name,
+                      color: person.colour,
+                    }}
+                  />
+                ) : (
+                  id.split("@")[0]
+                )}
+              </TableHead>
             );
-            return rows;
           })}
-        </tbody>
-      </table>
-    </div>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {slides.flatMap((slide, index) => {
+          const rows: ReactNode[] = [];
+          if (slide.group !== lastGroup) {
+            lastGroup = slide.group;
+            const n = slides.filter((other) => other.group === slide.group).length;
+            rows.push(
+              <TableRow key={`g-${slide.group}`}>
+                <TableCell
+                  colSpan={who.length + 1}
+                  className="pt-2.5 pb-1 text-caption font-semibold"
+                >
+                  {slide.group} · {plural(n, "slide")}
+                </TableCell>
+              </TableRow>,
+            );
+          }
+          const none = !who.some((id) => perSlideOn(draft, slide.id, index, id));
+          rows.push(
+            <TableRow key={slide.id}>
+              <TableCell>
+                <span className="inline-flex items-center gap-1.5">
+                  {slide.name}
+                  {none ? (
+                    <StatusTag tone="warn">
+                      <Trans>no reviewer</Trans>
+                    </StatusTag>
+                  ) : null}
+                </span>
+              </TableCell>
+              {who.map((id) => {
+                const key = pairKey(slide.id, id);
+                const on = perSlideOn(draft, slide.id, index, id);
+                return (
+                  <TableCell key={id}>
+                    <Checkbox
+                      checked={on}
+                      aria-label={t`${nameOf(id)?.name ?? id} reviews ${slide.name}`}
+                      onCheckedChange={() =>
+                        update((current) => ({
+                          ...current,
+                          per: {
+                            ...current.per,
+                            [key]: !perSlideOn(current, slide.id, index, id),
+                          },
+                          touched: { ...current.touched, split: true },
+                        }))
+                      }
+                    />
+                  </TableCell>
+                );
+              })}
+            </TableRow>,
+          );
+          return rows;
+        })}
+      </TableBody>
+    </Table>
   );
 }
 
@@ -304,9 +307,13 @@ function NumberField({
   return (
     <div className="grid gap-1.5">
       <div className="flex items-center gap-1.5">
-        <Button variant="secondary" size="icon-sm" aria-label={t`Less`} onClick={() => nudge(-1)}>
-          <Icon name="minus" />
-        </Button>
+        <IconButton
+          icon="minus"
+          label={t`Less`}
+          size="sm"
+          variant="secondary"
+          onClick={() => nudge(-1)}
+        />
         <Input
           id={fieldId(field)}
           className="w-17.5 text-center"
@@ -320,9 +327,13 @@ function NumberField({
             onChange(text !== "" && Number.isFinite(number) ? number : event.target.value);
           }}
         />
-        <Button variant="secondary" size="icon-sm" aria-label={t`More`} onClick={() => nudge(1)}>
-          <Icon name="plus" />
-        </Button>
+        <IconButton
+          icon="plus"
+          label={t`More`}
+          size="sm"
+          variant="secondary"
+          onClick={() => nudge(1)}
+        />
         <span className="text-body-sm text-fg-dim">{unit}</span>
       </div>
       <FieldNote error={error} />

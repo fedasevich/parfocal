@@ -42,6 +42,7 @@ import {
 } from "@parfocal/ui/components/table";
 import { TableCard } from "@parfocal/ui/components/table-card";
 import { FilterChip, StatusTag } from "@parfocal/ui/components/tag";
+import { TextLink } from "@parfocal/ui/components/text-link";
 import { useQueries, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
@@ -302,17 +303,15 @@ export function TasksTab({
         }
         footer={
           tasks.length > 0 ? (
-            <>
-              <span>
-                {filtered ? (
-                  <Trans>
-                    {view.tasks.length} of {tasks.length} tasks
-                  </Trans>
-                ) : (
-                  plurals(tasks.length, { one: "# task", other: "# tasks" })
-                )}
-              </span>
-            </>
+            <span>
+              {filtered ? (
+                <Trans>
+                  {view.tasks.length} of {tasks.length} tasks
+                </Trans>
+              ) : (
+                plurals(tasks.length, { one: "# task", other: "# tasks" })
+              )}
+            </span>
           ) : undefined
         }
       >
@@ -533,14 +532,14 @@ function TaskRow({
     >
       <TableCell>
         <span className="grid min-w-0 gap-0.5">
-          <button
-            type="button"
+          <TextLink
+            tone="title"
             data-testid="task-title"
             onClick={onDetails}
-            className="m-0 cursor-pointer rounded-sm border-0 bg-transparent p-0 text-left font-semibold text-fg hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="block min-h-0"
           >
             <span className="font-mono">{task.code}</span> · {task.name}
-          </button>
+          </TextLink>
           <small className="max-w-85 truncate text-caption text-fg-faint">
             {facts.join(" · ")}
           </small>

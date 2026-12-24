@@ -19,6 +19,7 @@ import {
   DropdownMenuTrigger,
 } from "@parfocal/ui/components/dropdown-menu";
 import { Icon } from "@parfocal/ui/components/icon";
+import { IconButton } from "@parfocal/ui/components/icon-button";
 import { PageTitle } from "@parfocal/ui/components/page-header";
 import { AvatarStack } from "@parfocal/ui/components/person";
 import { Skeleton, SkeletonLine } from "@parfocal/ui/components/skeleton";
@@ -226,15 +227,12 @@ export function ProjectPage({
               >
                 <Trans>See the fix</Trans>
               </Button>
-              <Button
-                size="icon-sm"
-                variant="ghost"
-                aria-label={t`Dismiss. The message stays in the bell`}
-                title={t`Dismiss. The message stays in the bell`}
+              <IconButton
+                icon="close"
+                label={t`Dismiss. The message stays in the bell`}
+                size="sm"
                 onClick={() => setBannerShut(true)}
-              >
-                <Icon name="close" />
-              </Button>
+              />
             </>
           }
         >
@@ -305,9 +303,12 @@ export function ProjectPage({
             <DropdownMenu>
               <DropdownMenuTrigger
                 render={
-                  <Button size="icon" aria-label={t`More project actions`} title={t`More`}>
-                    <Icon name="more" />
-                  </Button>
+                  <IconButton
+                    icon="more"
+                    label={t`More project actions`}
+                    variant="secondary"
+                    title={t`More`}
+                  />
                 }
               />
               <DropdownMenuContent align="end" className="w-65">

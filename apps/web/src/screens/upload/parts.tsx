@@ -1,10 +1,13 @@
+import { Trans, useLingui } from "@lingui/react/macro";
 import type { LinkRenderer } from "@parfocal/ui/components/app-shell";
+import { Button } from "@parfocal/ui/components/button";
 import { Icon } from "@parfocal/ui/components/icon";
 import { TextLink } from "@parfocal/ui/components/text-link";
 import { cn } from "@parfocal/ui/lib/utils";
 import { useRouter } from "@tanstack/react-router";
 import { type ReactNode, type RefObject, useRef, useState } from "react";
-import { type DroppedItem, fromFileList, readDropped } from "../../upload/drop.ts";
+import { type DroppedItem, readDropped } from "../../upload/drop.ts";
+import { FileInput } from "./file-input.tsx";
 
 export function useCrumbLink(): LinkRenderer {
   const router = useRouter();
@@ -146,21 +149,58 @@ export function FileDropZone({
         <TextLink onClick={() => picker.current?.click()}>{pick}</TextLink>
         {detail}
       </span>
-      <input
+      <FileInput
         ref={picker}
-        type="file"
         multiple={multiple}
         accept={accept}
-        data-testid={inputTestId}
-        aria-label={inputLabel}
-        className="sr-only"
-        onChange={(event) => {
-          const items = fromFileList(event.currentTarget.files);
-          event.currentTarget.value = "";
+        testId={inputTestId}
+        label={inputLabel}
+        onFiles={(items) => {
           if (items.length > 0) onFiles(items);
         }}
       />
     </section>
+  );
+}
+
+export function FormatsLink(props: { onClick: () => void; "data-tour"?: string }) {
+  return (
+    <TextLink tone="quiet" {...props}>
+      <Icon name="help" />
+      <Trans>What files work?</Trans>
+    </TextLink>
+  );
+}
+
+export function StepsToggle({
+  done,
+  total,
+  open,
+  label,
+  onToggle,
+}: {
+  done: number;
+  total: number;
+  open: boolean;
+  label?: string;
+  onToggle: () => void;
+}) {
+  const { t } = useLingui();
+  return (
+    <Button
+      size="xs"
+      aria-expanded={open}
+      aria-label={label}
+      title={t`${open ? "Hide" : "Show"} the processing steps`}
+      onClick={onToggle}
+    >
+      <span className="font-mono">
+        <Trans>
+          {done} of {total}
+        </Trans>
+      </span>
+      <Icon name="down" className={cn(open && "rotate-180")} />
+    </Button>
   );
 }
 

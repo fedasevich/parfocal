@@ -6,6 +6,14 @@ import { Banner } from "@parfocal/ui/components/banner";
 import { CountBars, MetricTiles } from "@parfocal/ui/components/evaluation-report";
 import { PageTitle } from "@parfocal/ui/components/page-header";
 import { SkeletonPanel } from "@parfocal/ui/components/skeleton";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@parfocal/ui/components/table";
 import { StatusTag } from "@parfocal/ui/components/tag";
 import { Zone } from "@parfocal/ui/components/zone";
 import { lazyText } from "@parfocal/ui/lib/lazy-text";
@@ -62,37 +70,28 @@ function NumberTable({
   rows: { key: string; cells: (string | number)[] }[];
 }) {
   return (
-    <div className="overflow-x-auto">
-      <table aria-label={label} className="w-full border-collapse text-body-sm">
-        <thead>
-          <tr>
-            {head.map((name, index) => (
-              <th
-                key={name}
-                scope="col"
-                className={`border-b border-line px-2 py-1.5 font-semibold text-fg-dim ${index === 0 ? "text-left" : "text-right"}`}
-              >
-                {name}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.key}>
-              {head.map((name, index) => (
-                <td
-                  key={name}
-                  className={`border-b border-line px-2 py-1.5 ${index === 0 ? "text-left text-fg" : "text-right font-mono text-fg"}`}
-                >
-                  {row.cells[index]}
-                </td>
-              ))}
-            </tr>
+    <Table scrollLabel={label} aria-label={label}>
+      <TableHeader>
+        <TableRow>
+          {head.map((name, index) => (
+            <TableHead key={name} scope="col" className={index === 0 ? undefined : "text-right"}>
+              {name}
+            </TableHead>
           ))}
-        </tbody>
-      </table>
-    </div>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {rows.map((row) => (
+          <TableRow key={row.key}>
+            {head.map((name, index) => (
+              <TableCell key={name} kind={index === 0 ? "text" : "number"} className="text-fg">
+                {row.cells[index]}
+              </TableCell>
+            ))}
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
   );
 }
 

@@ -1,4 +1,5 @@
-import { expect, type Locator, type Page, test } from "./a11y.ts";
+import { expect, type Page, test } from "./a11y.ts";
+import { pickDate } from "./pick-date.ts";
 
 const p07 = "00000000-0000-4000-8003-000000000007";
 const tasks = `/projects/${p07}?tab=tasks&as=DH`;
@@ -127,7 +128,7 @@ test("a stricter outline overlap from the Rules tab adds a redraw against the AI
 
 test("the due date from the Details tab is saved with Save changes", async ({ page }) => {
   await page.goto(`/tasks/${rt14}/edit`);
-  await edit(page).getByLabel("Due date").fill("2026-12-30");
+  await pickDate(page, edit(page).getByLabel("Due date"), /30 December/);
   await save(page);
   await expect(page).toHaveURL(/tab=tasks/);
   await expect(page.getByTestId("task-row").filter({ hasText: "RT-14" })).toContainText("30 Dec");

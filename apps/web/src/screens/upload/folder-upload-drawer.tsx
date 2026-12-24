@@ -4,6 +4,7 @@ import type { Project } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
 import { DrawerPanel } from "@parfocal/ui/components/drawer-panel";
 import { Icon } from "@parfocal/ui/components/icon";
+import { IconButton } from "@parfocal/ui/components/icon-button";
 import { Progress } from "@parfocal/ui/components/progress";
 import { Hint } from "@parfocal/ui/components/zone";
 import { useRef } from "react";
@@ -72,14 +73,11 @@ function UploadRow({ entry, onChoose }: { entry: UploadEntry; onChoose: () => vo
               </Button>
             ) : null}
             {entry.status === "done" || entry.status === "interrupted" ? (
-              <Button
-                size="icon"
-                variant="ghost"
-                aria-label={t`Remove ${entry.name}`}
+              <IconButton
+                icon="close"
+                label={t`Remove ${entry.name}`}
                 onClick={() => engine.dismiss(entry.id)}
-              >
-                <Icon name="close" />
-              </Button>
+              />
             ) : (
               <Button size="sm" variant="ghost" onClick={() => void engine.cancel(entry.id)}>
                 <Trans>Cancel</Trans>

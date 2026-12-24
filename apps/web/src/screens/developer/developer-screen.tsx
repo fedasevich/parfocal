@@ -15,6 +15,7 @@ import { Icon } from "@parfocal/ui/components/icon";
 import { Input } from "@parfocal/ui/components/input";
 import { PageTitle } from "@parfocal/ui/components/page-header";
 import { ProgressBar } from "@parfocal/ui/components/progress-meter";
+import { RadioGroup, RadioGroupItem } from "@parfocal/ui/components/radio-group";
 import { SegmentedControl } from "@parfocal/ui/components/segmented-control";
 import {
   Select,
@@ -24,6 +25,7 @@ import {
   SelectValue,
 } from "@parfocal/ui/components/select";
 import { Slider } from "@parfocal/ui/components/slider";
+import { Table, TableBody, TableCell, TableRow } from "@parfocal/ui/components/table";
 import { StatusTag } from "@parfocal/ui/components/tag";
 import { TextLink } from "@parfocal/ui/components/text-link";
 import { cn } from "@parfocal/ui/lib/utils";
@@ -182,25 +184,25 @@ function Level({ label, value, text }: { label: string; value: number; text: str
 
 function ReferenceTable({ rows }: { rows: string[][] }) {
   return (
-    <table className="w-full border-collapse font-mono text-caption">
-      <tbody>
+    <Table>
+      <TableBody>
         {rows.map((cells) => (
-          <tr key={cells[0]} className="border-b border-line last:border-b-0">
+          <TableRow key={cells[0]}>
             {cells.map((cell, index) => (
-              <td
+              <TableCell
                 key={cell}
                 className={cn(
-                  "py-1.5 pr-3 align-top",
-                  index === 0 ? "text-fg" : "font-sans text-body-sm text-fg-dim",
+                  "align-top whitespace-normal",
+                  index === 0 ? "font-mono text-caption text-fg" : "",
                 )}
               >
                 {cell}
-              </td>
+              </TableCell>
             ))}
-          </tr>
+          </TableRow>
         ))}
-      </tbody>
-    </table>
+      </TableBody>
+    </Table>
   );
 }
 
@@ -401,19 +403,7 @@ export function DeveloperPanel({
             sample === name && "bg-surf-hl hover:bg-surf-hl",
           )}
         >
-          <input
-            type="radio"
-            name="sample-slide"
-            className="sr-only"
-            checked={sample === name}
-            onChange={() => set("sample", name)}
-          />
-          <span
-            className={cn(
-              "size-3.5 rounded-full border border-line-strong",
-              sample === name && "border-[4.5px] border-accent",
-            )}
-          />
+          <RadioGroupItem value={name} />
           <span className="min-w-0">
             <b className="block truncate font-medium text-fg">{name}</b>
             <small className="block truncate text-caption text-fg-faint">{detail}</small>
@@ -490,8 +480,9 @@ export function DeveloperPanel({
               </span>
             }
           >
-            <div
-              role="radiogroup"
+            <RadioGroup
+              value={sample}
+              onValueChange={(name: string) => set("sample", name)}
               aria-label={t`Sample slides`}
               className="grid grid-cols-2 gap-x-3 gap-y-1"
             >
@@ -503,7 +494,7 @@ export function DeveloperPanel({
                 <Trans>Big slides</Trans>
               </div>
               {bigSlides.map(item)}
-            </div>
+            </RadioGroup>
           </DevZone>
           <DevZone title={t`Files`} off note={notYet}>
             <div className="flex flex-wrap gap-2">

@@ -1,8 +1,10 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { type SearchHit, useListProjects, useSearch } from "@parfocal/api-client";
 import { EmptyLine } from "@parfocal/ui/components/banner";
+import { Button } from "@parfocal/ui/components/button";
 import { Icon } from "@parfocal/ui/components/icon";
 import { PageHeader } from "@parfocal/ui/components/page-header";
+import { SearchField } from "@parfocal/ui/components/search-field";
 import { SegmentedControl } from "@parfocal/ui/components/segmented-control";
 import { SkeletonRows } from "@parfocal/ui/components/skeleton";
 import { type ReactNode, useEffect, useState } from "react";
@@ -38,7 +40,7 @@ function useActionSource(): PaletteEntries | undefined {
 type SearchState = { q: string; scope: SearchPageScope };
 
 const rowClass =
-  "grid w-full grid-cols-[22px_1fr_auto] items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-body text-fg enabled:cursor-pointer enabled:hover:bg-accent-soft";
+  "grid h-auto min-h-9 grid-cols-[22px_1fr_auto] gap-2.5 px-2.5 py-2 text-left text-body font-normal text-fg";
 
 function hitDetail(hit: SearchHit): string {
   if (hit.kind === "project" || hit.kind === "person") return "";
@@ -117,19 +119,17 @@ export function SearchScreen({
         title={<Trans>Search</Trans>}
         lead={<Trans>Projects, folders, slides, object IDs like T2·C145, people and actions</Trans>}
       />
-      <search
-        data-tour="search-input"
-        className="flex max-w-[640px] items-center gap-2.5 rounded-lg border border-line-strong bg-chrome px-3.5 py-2.5 text-lead focus-within:border-accent"
-      >
-        <Icon name="search" className="text-fg-dim" />
-        <input
-          aria-label={t`Search everything`}
-          className="min-w-0 flex-1 border-0 bg-transparent text-fg outline-none placeholder:text-fg-faint"
+      <search data-tour="search-input" className="max-w-[640px]">
+        <SearchField
+          size="lg"
+          type="text"
+          className="w-full"
+          label={t`Search everything`}
           placeholder={t`Search slides, folders, IDs like T2·C145 and people`}
           value={draft}
-          onChange={(event) => {
-            setDraft(event.target.value);
-            change({ q: event.target.value });
+          onValueChange={(q) => {
+            setDraft(q);
+            change({ q });
           }}
         />
       </search>
@@ -160,9 +160,10 @@ export function SearchScreen({
             {group.hits.map((hit) => {
               const href = hitHref(hit);
               return (
-                <button
+                <Button
                   key={`${hit.kind}-${hit.id}`}
-                  type="button"
+                  variant="ghost"
+                  block
                   disabled={href === null}
                   className={rowClass}
                   onClick={() => (href === null ? undefined : void goTo(href))}
@@ -170,7 +171,7 @@ export function SearchScreen({
                   <Icon name={hitIcons[hit.kind]} />
                   <span>{hit.label}</span>
                   <span className="text-body-sm text-fg-dim">{hitDetail(hit)}</span>
-                </button>
+                </Button>
               );
             })}
           </Group>
@@ -178,11 +179,11 @@ export function SearchScreen({
         {sortedActions.length > 0 ? (
           <Group title={t`Actions`} count={sortedActions.length}>
             {sortedActions.map((entry) => (
-              <button key={entry.id} type="button" className={rowClass} onClick={entry.run}>
+              <Button key={entry.id} variant="ghost" block className={rowClass} onClick={entry.run}>
                 <Icon name={entry.icon} />
                 <span>{entry.label}</span>
                 <span className="text-body-sm text-fg-dim">{entry.keys ?? ""}</span>
-              </button>
+              </Button>
             ))}
           </Group>
         ) : null}
