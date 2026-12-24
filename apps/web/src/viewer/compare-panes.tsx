@@ -253,7 +253,11 @@ export function useCompare(input: CompareInput | null): StageCompare | null {
     setLink((state) => (next ? relinkViews(state, homeSide) : unlinkViews(state)));
 
   const [alignment, setAlignment] = useState<"idle" | "working" | "done" | "none">("idle");
+  const pairKey = pairKeyOf(slideId, ids.right);
+  const pairNow = useRef(pairKey);
+  pairNow.current = pairKey;
   const lineUp = async () => {
+    const moved = () => pairNow.current !== pairKey;
     setAlignment("working");
     try {
       if (ids.right === undefined) {
@@ -264,6 +268,7 @@ export function useCompare(input: CompareInput | null): StageCompare | null {
         grayPixelsOf(slideThumbUrl(slideId)),
         grayPixelsOf(slideThumbUrl(ids.right)),
       ]);
+      if (moved()) return;
       const found = registerThumbnails(from, to);
       if (found === null) {
         setAlignment("none");
@@ -278,7 +283,7 @@ export function useCompare(input: CompareInput | null): StageCompare | null {
       setLink((state) => alignWithOffset(state, homeSide, "right", offset));
       setAlignment("done");
     } catch {
-      setAlignment("none");
+      if (!moved()) setAlignment("none");
     }
   };
   const clearAlignment = () => {
@@ -286,7 +291,6 @@ export function useCompare(input: CompareInput | null): StageCompare | null {
     setAlignment("idle");
   };
 
-  const pairKey = pairKeyOf(slideId, ids.right);
   const {
     ready: alignmentsReady,
     saved: savedAlignments,
