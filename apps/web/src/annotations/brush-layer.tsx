@@ -1,6 +1,9 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useLingui } from "@lingui/react/macro";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { fingerPans, isPenErase } from "../devices/pen-touch.ts";
 import { useEscRegistry } from "../keys/esc-owner.tsx";
+import { isTyping } from "../keys/registry.ts";
+import { showUndoToast } from "../shell/undo-toasts.tsx";
 import type { ViewerEngine } from "../viewer/viewer-engine.ts";
 import { screenScale, slideToScreen } from "../viewer/viewer-engine.ts";
 import {
@@ -52,21 +55,23 @@ export function BrushLayer({
   cut = false,
   onApply,
 }: BrushLayerProps) {
+  const { t } = useLingui();
+  const notLoaded = t`The brush could not be loaded. Draw the stroke again.`;
   const camera = useSyncExternalStore(engine.subscribeCamera, engine.getCamera);
   const rect = useStageRect(stage);
   const [stroke, setStroke] = useState<{ mode: BrushMode; points: readonly Point[] } | null>(null);
   const [chosenSize, setSize] = useState(brushDefaultSize);
   const size = cut ? cutWidthPx : chosenSize;
   const escRegistry = useEscRegistry();
-  const latest = useRef({ engine, document, classKey, onApply, size, cut });
-  latest.current = { engine, document, classKey, onApply, size, cut };
+  const latest = useRef({ engine, document, classKey, onApply, size, cut, notLoaded });
+  latest.current = { engine, document, classKey, onApply, size, cut, notLoaded };
 
   useEffect(() => {
     if (!active) {
       setStroke(null);
       return;
     }
-    void loadClipper();
+    loadClipper().catch(() => undefined);
     const unclaim = claimStage(stage);
     let drawing: Drawing | null = null;
     const pan = bindSpacePan(stage, {
@@ -114,15 +119,18 @@ export function BrushLayer({
       releasePointer(stage, event.pointerId);
       setStroke(null);
       const diameter = latest.current.size / screenScale(latest.current.engine.getCamera());
-      void loadClipper().then(() => {
-        const { document: doc, classKey: key, onApply: apply } = latest.current;
-        const next = paintStroke(doc, {
+      const key = latest.current.classKey;
+      const paint = () => {
+        const next = paintStroke(latest.current.document, {
           points: done.points,
           diameter,
           mode: done.mode,
           classKey: key,
         });
-        apply(next, done.mode === "erase" ? "Erase map" : "Paint map");
+        latest.current.onApply(next, done.mode === "erase" ? "Erase map" : "Paint map");
+      };
+      loadClipper().then(paint, () => {
+        showUndoToast({ message: latest.current.notLoaded });
       });
     };
     const cancel = (event: PointerEvent) => {
@@ -138,7 +146,7 @@ export function BrushLayer({
       setStroke(null);
     };
     const resize = (event: KeyboardEvent) => {
-      if (event.metaKey || event.ctrlKey) return;
+      if (event.metaKey || event.ctrlKey || isTyping(event.target)) return;
       if (event.key === "[") setSize((value) => stepBrushSize(value, -1));
       if (event.key === "]") setSize((value) => stepBrushSize(value, 1));
     };
@@ -163,19 +171,20 @@ export function BrushLayer({
     };
   }, [active, cut, stage, escRegistry]);
 
-  const map = mapOf(document, classKey);
-  const mapPath =
-    map === null || isShapeHidden(document, map)
-      ? ""
-      : Array.from({ length: ringCount(map) }, (_, ring) => {
-          const points = ringOf(map, ring);
-          let path = "";
-          for (let i = 0; i + 1 < points.length; i += 2) {
-            const p = slideToScreen(camera, rect, { x: at(points, i), y: at(points, i + 1) });
-            path += `${i === 0 ? "M" : "L"}${p.x} ${p.y}`;
-          }
-          return `${path}Z`;
-        }).join("");
+  const mapPath = useMemo(() => {
+    const map = mapOf(document, classKey);
+    if (map === null || isShapeHidden(document, map)) return "";
+    return Array.from({ length: ringCount(map) }, (_, ring) => {
+      const points = ringOf(map, ring);
+      let path = "";
+      for (let i = 0; i + 1 < points.length; i += 2) {
+        path += `${i === 0 ? "M" : "L"}${at(points, i)} ${at(points, i + 1)}`;
+      }
+      return `${path}Z`;
+    }).join("");
+  }, [document, classKey]);
+  const scale = screenScale(camera);
+  const origin = slideToScreen(camera, rect, { x: 0, y: 0 });
   const strokePath =
     stroke === null
       ? ""
@@ -199,6 +208,7 @@ export function BrushLayer({
         <path
           data-testid="brush-map"
           d={mapPath}
+          transform={`matrix(${scale} 0 0 ${scale} ${origin.x} ${origin.y})`}
           fillRule="evenodd"
           fill={colour}
           fillOpacity={0.4}

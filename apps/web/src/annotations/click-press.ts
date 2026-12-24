@@ -78,7 +78,8 @@ export function bindClickPress(stage: PressStage, options: ClickPressOptions): (
   };
 
   const up = (event: PointerEvent) => {
-    if (press === null || event.pointerId !== press.id || event.button !== 0) return;
+    if (press === null || event.pointerId !== press.id) return;
+    if (event.type === "pointerup" && event.button !== 0) return;
     event.stopImmediatePropagation();
     const finished = press;
     press = null;
