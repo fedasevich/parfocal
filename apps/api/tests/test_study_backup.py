@@ -272,7 +272,7 @@ def test_the_delete_step_on_a_past_date_leaves_only_the_anonymous_tables(
     assert set(own(bucket, seat.tenant_id)) == {session_object_key(seat.tenant_id, SESSION)}
     trace = api(moderator).get(f"/api/tenant/study-sessions/{SESSION}/trace")
     assert trace.status_code == 200, trace.text
-    assert trace.json() == {"parts": []}
+    assert trace.json() == {"parts": [], "next": None}
     [row] = api(moderator).get("/api/tenant/study-sessions").json()["sessions"]
     assert row["answers"] == ANSWERS
     assert row["trace_parts"] == 0

@@ -7,7 +7,7 @@ from datetime import datetime
 from typing import Annotated, Any
 
 import httpx2
-from fastapi import APIRouter, Path, Request
+from fastapi import APIRouter, Path, Query, Request
 from pydantic import BaseModel, Field, StringConstraints
 from sqlalchemy import delete, func, select, update
 from sqlalchemy.dialects.postgresql import insert
@@ -19,6 +19,7 @@ from parfocal_api.permissions import Permission, is_study_participant, member_of
 from parfocal_api.principals import Principal, database_scope
 from parfocal_api.problems import BadRequestError, ForbiddenError, NotFoundError
 from parfocal_api.study_recordings import (
+    PAGE_PARTS,
     StudyStorageUnavailableError,
     clear_session,
     read_parts,
@@ -45,6 +46,7 @@ class StudySessionUpload(BaseModel):
 
 class StudyTraceUpload(BaseModel):
     events_gz: Gzipped
+    pictures: bool = False
 
 
 class StudyUploadSaved(BaseModel):
@@ -72,6 +74,7 @@ class StudyTracePart(BaseModel):
 
 class StudyTrace(BaseModel):
     parts: list[StudyTracePart]
+    next: int | None
 
 
 class StudyDryRun(BaseModel):
@@ -193,7 +196,15 @@ async def save_study_trace_part(
     packed, raw = gunzipped(upload.events_gz, TRACE_LIMIT)
     if not isinstance(parsed_json(raw), list):
         raise NotGzipError
-    await save_part(connection, store, member.tenant_id, session_key, seq, packed)
+    await save_part(
+        connection,
+        store,
+        member.tenant_id,
+        session_key,
+        seq,
+        packed,
+        pictures=upload.pictures,
+    )
     return StudyUploadSaved(session_key=session_key)
 
 
@@ -236,14 +247,26 @@ async def get_study_trace(
     principal: CurrentPrincipal,
     connection: TenantConnection,
     store: Store,
+    first: Annotated[int, Query(alias="from", ge=0, le=2**62)] = 0,
+    limit: Annotated[int, Query(ge=1, le=PAGE_PARTS)] = PAGE_PARTS,
+    pictures: bool | None = None,
 ) -> StudyTrace:
     refuse_study_seats(principal)
-    parts = await read_parts(connection, store, tenant_of(principal), session_key)
+    page = await read_parts(
+        connection,
+        store,
+        tenant_of(principal),
+        session_key,
+        first=first,
+        most=limit,
+        pictures=pictures,
+    )
     return StudyTrace(
         parts=[
             StudyTracePart(seq=seq, events_gz=base64.b64encode(body).decode())
-            for seq, body in parts
-        ]
+            for seq, body in page.parts
+        ],
+        next=page.following,
     )
 
 

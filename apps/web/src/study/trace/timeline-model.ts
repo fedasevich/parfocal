@@ -37,6 +37,24 @@ export function segmentAt(segments: readonly Segment[], time: number): Segment |
   return segments.find((segment) => time >= segment.from && time < segment.to) ?? segments.at(-1);
 }
 
+const tickSteps = [5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600];
+const mostTicks = 10;
+
+export function timeTicks(total: number): number[] {
+  const step = (tickSteps.find((entry) => total / (entry * 1000) <= mostTicks) ?? 7200) * 1000;
+  return Array.from({ length: Math.floor(total / step) + 1 }, (_, index) => index * step);
+}
+
+export type NamedGap = { letter: string; segment: Segment };
+
+export const namedGaps = (segments: readonly Segment[]): NamedGap[] =>
+  segments
+    .filter((segment) => segment.task === undefined)
+    .map((segment, index) => ({ letter: gapLetter(index), segment }));
+
+const gapLetter = (index: number): string =>
+  `${index < 26 ? "" : gapLetter(Math.floor(index / 26) - 1)}${String.fromCharCode(65 + (index % 26))}`;
+
 export type Stretch = { from: number; to: number };
 
 export const idleMs = 5000;
@@ -53,7 +71,7 @@ const active = new Set<TraceEvent["k"]>([
 ]);
 
 export function idleStretches(events: readonly TraceEvent[], total: number): Stretch[] {
-  const origin = startOf([...events]);
+  const origin = startOf(events);
   const stretches: Stretch[] = [];
   let last = 0;
   const close = (at: number) => {
@@ -71,7 +89,7 @@ export const skipIdle = (stretches: readonly Stretch[], time: number): number =>
 export type PressedKey = { at: number; key: string };
 
 export function keysAt(events: readonly TraceEvent[], time: number, windowMs = 900): PressedKey[] {
-  const origin = startOf([...events]);
+  const origin = startOf(events);
   return events.flatMap((event) => {
     const at = event.t - origin;
     return event.k === "key" && at <= time && time - at < windowMs ? [{ at, key: event.key }] : [];

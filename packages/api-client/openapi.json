@@ -51940,6 +51940,46 @@
               "pattern": "^[A-Za-z0-9._\\-]+$",
               "title": "Session Key"
             }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 4611686018427387904,
+              "minimum": 0,
+              "default": 0,
+              "title": "From"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 64,
+              "minimum": 1,
+              "default": 64,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "pictures",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Pictures"
+            }
           }
         ],
         "responses": {
@@ -90957,11 +90997,23 @@
             },
             "type": "array",
             "title": "Parts"
+          },
+          "next": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next"
           }
         },
         "type": "object",
         "required": [
-          "parts"
+          "parts",
+          "next"
         ],
         "title": "StudyTrace"
       },
@@ -90990,6 +91042,11 @@
             "maxLength": 2796206,
             "minLength": 4,
             "title": "Events Gz"
+          },
+          "pictures": {
+            "type": "boolean",
+            "title": "Pictures",
+            "default": false
           }
         },
         "type": "object",

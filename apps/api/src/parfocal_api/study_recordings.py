@@ -18,6 +18,9 @@ RECORDINGS_ROOT = "study-recordings/"
 SESSION_FOLDER = "session-"
 GZIP_TYPE = "application/gzip"
 READS_AT_ONCE = 8
+PAGE_PARTS = 64
+PAGE_BYTES = 8 * 1024 * 1024
+PICTURES_SUFFIX = ".pictures.json.gz"
 
 
 class StudyStorageUnavailableError(ProblemError):
@@ -43,8 +46,11 @@ def session_recordings(tenant_id: uuid.UUID, session_key: str) -> str:
     return f"{workspace_recordings(tenant_id)}{SESSION_FOLDER}{session_key}/"
 
 
-def recording_key(tenant_id: uuid.UUID, session_key: str, seq: int) -> str:
-    return f"{session_recordings(tenant_id, session_key)}{seq:020d}.json.gz"
+def recording_key(
+    tenant_id: uuid.UUID, session_key: str, seq: int, *, pictures: bool = False
+) -> str:
+    suffix = PICTURES_SUFFIX if pictures else ".json.gz"
+    return f"{session_recordings(tenant_id, session_key)}{seq:020d}{suffix}"
 
 
 def session_of(tenant_id: uuid.UUID, object_key: str) -> str:
@@ -75,6 +81,8 @@ async def save_part(
     session_key: str,
     seq: int,
     body: bytes,
+    *,
+    pictures: bool = False,
 ) -> None:
     await lock_session(connection, tenant_id, session_key)
     known = await connection.scalar(
@@ -84,7 +92,7 @@ async def save_part(
     )
     if known is not None:
         return
-    object_key = recording_key(tenant_id, session_key, seq)
+    object_key = recording_key(tenant_id, session_key, seq, pictures=pictures)
     try:
         await store.put_object(object_key, body, GZIP_TYPE)
     except (StorageError, httpx2.HTTPError) as error:
@@ -108,13 +116,53 @@ async def part_body(store: ObjectStore, row: Any) -> bytes:
     return await store.get_stored_bytes(row.object_key)
 
 
+@dataclass(frozen=True)
+class PartsPage:
+    parts: list[tuple[int, bytes]]
+    following: int | None
+
+
+async def page_of_parts(
+    connection: AsyncConnection,
+    session_key: str,
+    first: int,
+    most: int,
+    pictures: bool | None,
+) -> tuple[list[int], int | None]:
+    named = func.coalesce(study_trace_parts.c.object_key, "").like(f"%{PICTURES_SUFFIX}")
+    query = (
+        select(study_trace_parts.c.seq, study_trace_parts.c.size)
+        .where(study_trace_parts.c.session_key == session_key, study_trace_parts.c.seq >= first)
+        .order_by(study_trace_parts.c.seq)
+        .limit(most + 1)
+    )
+    if pictures is not None:
+        query = query.where(named if pictures else ~named)
+    chosen: list[int] = []
+    size = 0
+    for row in await connection.execute(query):
+        size += row.size
+        if len(chosen) == most or (chosen and size > PAGE_BYTES):
+            return chosen, row.seq
+        chosen.append(row.seq)
+    return chosen, None
+
+
 async def read_parts(
-    connection: AsyncConnection, store: ObjectStore, tenant_id: uuid.UUID, session_key: str
-) -> list[tuple[int, bytes]]:
+    connection: AsyncConnection,
+    store: ObjectStore,
+    tenant_id: uuid.UUID,
+    session_key: str,
+    *,
+    first: int = 0,
+    most: int = PAGE_PARTS,
+    pictures: bool | None = None,
+) -> PartsPage:
     await lock_session_for_reading(connection, tenant_id, session_key)
+    chosen, following = await page_of_parts(connection, session_key, first, most, pictures)
     rows = await connection.execute(
         select(study_trace_parts.c.seq, study_trace_parts.c.body, study_trace_parts.c.object_key)
-        .where(study_trace_parts.c.session_key == session_key)
+        .where(study_trace_parts.c.session_key == session_key, study_trace_parts.c.seq.in_(chosen))
         .order_by(study_trace_parts.c.seq)
     )
     gate = asyncio.Semaphore(READS_AT_ONCE)
@@ -124,9 +172,10 @@ async def read_parts(
             return row.seq, await part_body(store, row)
 
     try:
-        return list(await asyncio.gather(*(read(row) for row in rows)))
+        parts = list(await asyncio.gather(*(read(row) for row in rows)))
     except (StorageError, httpx2.HTTPError) as error:
         raise StudyStorageUnavailableError from error
+    return PartsPage(parts, following)
 
 
 async def drop_unlisted(

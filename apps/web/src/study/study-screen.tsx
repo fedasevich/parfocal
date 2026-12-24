@@ -32,9 +32,11 @@ import { clearBlockLog, readBlockLog, readStudy, writeGuard, writeStudy } from "
 import { startStudyUpload, useUploadState } from "./study-upload.ts";
 import { taskWindowName } from "./study-window.ts";
 import { StudyWorkspaceNotice, useStudyWorkspace } from "./study-workspace.tsx";
+import { openRecording, type Recording } from "./trace/open-recording.ts";
+import { storedRecording } from "./trace/recording-source.ts";
 import { ReplayPanel } from "./trace/replay-panel.tsx";
 import { receiveTaskWindow } from "./trace/screen-relay.ts";
-import { type CameraSample, mergeBatches, type TraceEvent } from "./trace/trace-model.ts";
+import type { CameraSample } from "./trace/trace-model.ts";
 import { createRecorder, type Recorder } from "./trace/trace-recorder.ts";
 import { createBatcher, indexedDbSink } from "./trace/trace-store.ts";
 
@@ -88,7 +90,7 @@ export function StudyScreen() {
   const recorder = useRef<Recorder | null>(null);
   const sink = useRef(indexedDbSink());
   const [recorderState, setRecorderState] = useState<"loading" | "ready" | "blocked">("loading");
-  const [replay, setReplay] = useState<{ sessionId: string; events: TraceEvent[] } | null>(null);
+  const [replay, setReplay] = useState<{ sessionId: string; recording: Recording } | null>(null);
   const upload = useUploadState();
 
   useEffect(() => startStudyUpload(), []);
@@ -249,8 +251,7 @@ export function StudyScreen() {
   });
 
   const showReplay = async (sessionId: string) => {
-    const batches = await sink.current.read(sessionId);
-    setReplay({ sessionId, events: mergeBatches(batches) });
+    setReplay({ sessionId, recording: await openRecording(storedRecording(sessionId)) });
   };
 
   const summary = summariseRound(state, round.number);
@@ -569,7 +570,7 @@ export function StudyScreen() {
             {replay === null ? null : (
               <ReplayPanel
                 key={replay.sessionId}
-                events={replay.events}
+                {...replay.recording}
                 tasks={round.tasks}
                 session={state.sessions.find((session) => session.id === replay.sessionId)}
               />

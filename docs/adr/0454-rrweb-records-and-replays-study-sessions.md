@@ -28,7 +28,8 @@ The owner finds the study replay unclear and expects a prebuilt library to do be
 - The recorder and player are lazy chunks with neutral names on our own origin. A blocked chunk still shows the warning, and the log alone still replays.
 - The player runs with `pauseAnimation: false`. rrweb replays the page, and our code shows the slide frame of the current moment as the background of the slide's canvas. rrweb's own canvas replay needs scripts allowed in the replay frame and decodes every slide frame up front, about 3.6 MB each at the viewer's size, so it is not used.
 - The viewer keeps its drawing buffer in a recorded window only, so a slide that opened before the recorder loaded is still captured.
-- Slide frames stop after 40 million characters in one page load, to bound the size of one session. The page, the pointer and the camera go on.
+- Slide frames stop after 400 million characters in one page load, as a safety net. That is about 128 minutes of constant panning at the measured 2.31 MB a minute (calculated). The page, the pointer and the camera go on, and the recording carries a mark, so the replay says at that place that the pictures stopped.
+- Slide frames are uploaded in their own parts, whose object names end in `.pictures.json.gz`, and the log names the part and place of each frame. The replay opens the log in pages, then loads only the picture parts around the play position and keeps at most 48 MB of them. While a picture loads the slide area is empty and says so. Recordings with frames inside the log open the same way, because the browser drops the frames and remembers where they were. [The measurement](../results/2026-12-24-ninety-minute-replay.md) covers both.
 - Upload parts are cut by size as well as by time, to stay under the 2 MiB cap of ADR 0438.
 - Recordings in the old format keep opening through the old frame reader, which stays for reading only.
 

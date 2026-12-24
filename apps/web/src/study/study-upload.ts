@@ -14,7 +14,11 @@ export type UploadTransport = {
     key: string,
     body: { participant: string; round: number; answers_gz: string },
   ) => Promise<unknown>;
-  part: (key: string, seq: number, body: { events_gz: string }) => Promise<unknown>;
+  part: (
+    key: string,
+    seq: number,
+    body: { events_gz: string; pictures: boolean },
+  ) => Promise<unknown>;
 };
 
 export type UploadDeps = {
@@ -107,7 +111,10 @@ export function createUploader(deps: UploadDeps): Uploader {
   const sendPart = async (sessionId: string, index: number) => {
     const batch = await deps.readBatch(sessionId, index);
     if (batch === undefined) return;
-    await deps.transport.part(sessionId, index, { events_gz: await gzipBase64(batch.events) });
+    await deps.transport.part(sessionId, index, {
+      events_gz: await gzipBase64(batch.events),
+      pictures: batch.pictures === true,
+    });
   };
 
   const drain = async () => {

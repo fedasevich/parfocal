@@ -30,7 +30,9 @@ export const fakeStudyRunsKey = "parfocal.fake.study-runs";
 
 type StoredSession = Omit<StudySessionRow, "trace_parts" | "answers"> & { answers_gz: string };
 
-type StudyRunStore = { sessions: StoredSession[]; parts: Record<string, StudyTracePart[]> };
+type StoredPart = StudyTracePart & { pictures?: boolean };
+
+type StudyRunStore = { sessions: StoredSession[]; parts: Record<string, StoredPart[]> };
 
 let memory: StudyRunStore = { sessions: [], parts: {} };
 
@@ -113,9 +115,10 @@ export function studyRunHandlers(): RequestHandler[] {
           ...store,
           parts: {
             ...store.parts,
-            [sessionKey]: [...parts, { seq, events_gz: upload.events_gz }].sort(
-              (a, b) => a.seq - b.seq,
-            ),
+            [sessionKey]: [
+              ...parts,
+              { seq, events_gz: upload.events_gz, pictures: upload.pictures === true },
+            ].sort((a, b) => a.seq - b.seq),
           },
         });
       }
@@ -132,9 +135,18 @@ export function studyRunHandlers(): RequestHandler[] {
       );
       return { sessions };
     }),
-    getGetStudyTraceMockHandler(({ params }) => ({
-      parts: readStore().parts[keyOf(params)] ?? [],
-    })),
+    getGetStudyTraceMockHandler(({ params, request }) => {
+      const query = new URL(request.url).searchParams;
+      const pictures = query.get("pictures");
+      const found = (readStore().parts[keyOf(params)] ?? [])
+        .filter((part) => part.seq >= Number(query.get("from") ?? 0))
+        .filter((part) => pictures === null || (part.pictures === true) === (pictures === "true"));
+      const limit = Number(query.get("limit") ?? 64);
+      return {
+        parts: found.slice(0, limit).map(({ seq, events_gz }) => ({ seq, events_gz })),
+        next: found[limit]?.seq ?? null,
+      };
+    }),
     getDeleteStudyRecordingMockHandler(({ params }) => {
       const sessionKey = keyOf(params);
       const store = readStore();

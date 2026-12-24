@@ -18659,6 +18659,7 @@ export const getGetStudyTraceResponseMock = (
     seq: faker.number.int(),
     events_gz: faker.string.alpha({ length: { min: 10, max: 20 } }),
   })),
+  next: faker.helpers.arrayElement([faker.number.int(), null]),
   ...overrideResponse,
 });
 

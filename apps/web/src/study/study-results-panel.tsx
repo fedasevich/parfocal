@@ -1,3 +1,4 @@
+import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useListStudySessions } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
@@ -284,10 +285,11 @@ export function StudyResultsPanel() {
     <section className="grid gap-4" aria-label={t`Uploaded results`} data-testid="study-results">
       <header className="flex flex-wrap items-center gap-3">
         <span className="text-body-sm text-fg-dim" data-testid="study-results-count">
-          <Trans>
-            {included.length} sessions counted, {sessions.length - included.length} dry runs left
-            out
-          </Trans>
+          {plural(included.length, { one: "# session counted", other: "# sessions counted" })},{" "}
+          {plural(sessions.length - included.length, {
+            one: "# dry run left out",
+            other: "# dry runs left out",
+          })}
         </span>
         <span className="grow" />
         <Button
