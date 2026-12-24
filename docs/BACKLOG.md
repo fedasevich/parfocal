@@ -5540,7 +5540,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Found 2026-12-24 in the walk of every setting (PILOT-106, every setting looks right and does what it says): people who are not owners of a project see controls the API then refuses. The same may hold for "Run a model" on the project page, seen under PILOT-103 (the AI runs page starts a new run) and not confirmed.
   Done when a browser spec per role shows that a person without the right sees the values as text with one line on who can change them, and no control on the project page or its settings ends in a refusal.
   Depends on nothing. Size: S.
-- [ ] PILOT-111 · The workspace settings under Admin are walked with an admin test account
+- [x] PILOT-111 · The workspace settings under Admin are walked with an admin test account
   Left out of the walk of every setting (PILOT-106, every setting looks right and does what it says), because its accounts could not open Admin. Use an agents' own admin test account on the deployed app, note each value first and put it back. Settings that would lock accounts out or send mail to real people are checked in local dev.
   Done when the result file has one line per workspace setting with what was changed, what was seen and pass or fail, and every fault is fixed or has its own task.
   Depends on PILOT-106. Size: S.
