@@ -2350,6 +2350,10 @@ msgid "{pageCount} pages"
 msgstr ""
 
 #: src/viewer/stage-review-objects.tsx
+msgid "{parent} could not be split. Nothing was changed."
+msgstr ""
+
+#: src/viewer/stage-review-objects.tsx
 msgid "{parent} is split into {count} parts. The AI result is not changed."
 msgstr ""
 
@@ -19486,6 +19490,11 @@ msgstr ""
 msgid "The cell under review"
 msgstr ""
 
+#. placeholder {0}: set.name
+#: src/viewer/stage-result-cells.tsx
+msgid "The cells of {0} could not be loaded. Trying again."
+msgstr ""
+
 #: ../../packages/ui/src/components/annotate-task.tsx
 #: src/screens/annotate-task/new-annotate-task.tsx
 msgid "The cells the AI was least sure of"
@@ -19493,6 +19502,10 @@ msgstr ""
 
 #: src/viewer/annotate-task-panel.tsx
 msgid "The change is listed with the evaluation."
+msgstr ""
+
+#: src/viewer/stage-review-objects.tsx
+msgid "The change to {objectId} could not be taken back."
 msgstr ""
 
 #: src/screens/new-task/task-edit-screen.tsx
@@ -19992,6 +20005,10 @@ msgstr ""
 
 #: src/study/trace/replay-panel.tsx
 msgid "The recording did not open. Reload the page to try again."
+msgstr ""
+
+#: src/viewer/stage-review-objects.tsx
+msgid "The regions could not be merged. Nothing was changed."
 msgstr ""
 
 #: src/screens/project/folder-rename-dialog.tsx

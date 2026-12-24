@@ -2352,6 +2352,10 @@ msgid "{pageCount} pages"
 msgstr "{pageCount} pages"
 
 #: src/viewer/stage-review-objects.tsx
+msgid "{parent} could not be split. Nothing was changed."
+msgstr "{parent} could not be split. Nothing was changed."
+
+#: src/viewer/stage-review-objects.tsx
 msgid "{parent} is split into {count} parts. The AI result is not changed."
 msgstr "{parent} is split into {count} parts. The AI result is not changed."
 
@@ -19495,6 +19499,11 @@ msgstr "The category is settled."
 msgid "The cell under review"
 msgstr "The cell under review"
 
+#. placeholder {0}: set.name
+#: src/viewer/stage-result-cells.tsx
+msgid "The cells of {0} could not be loaded. Trying again."
+msgstr "The cells of {0} could not be loaded. Trying again."
+
 #: ../../packages/ui/src/components/annotate-task.tsx
 #: src/screens/annotate-task/new-annotate-task.tsx
 msgid "The cells the AI was least sure of"
@@ -19503,6 +19512,10 @@ msgstr "The cells the AI was least sure of"
 #: src/viewer/annotate-task-panel.tsx
 msgid "The change is listed with the evaluation."
 msgstr "The change is listed with the evaluation."
+
+#: src/viewer/stage-review-objects.tsx
+msgid "The change to {objectId} could not be taken back."
+msgstr "The change to {objectId} could not be taken back."
 
 #: src/screens/new-task/task-edit-screen.tsx
 msgid "The changes were not saved."
@@ -20002,6 +20015,10 @@ msgstr "The reasons for {objectId} were not saved. They are back as they were."
 #: src/study/trace/replay-panel.tsx
 msgid "The recording did not open. Reload the page to try again."
 msgstr "The recording did not open. Reload the page to try again."
+
+#: src/viewer/stage-review-objects.tsx
+msgid "The regions could not be merged. Nothing was changed."
+msgstr "The regions could not be merged. Nothing was changed."
 
 #: src/screens/project/folder-rename-dialog.tsx
 msgid "The rename is kept in the audit log."

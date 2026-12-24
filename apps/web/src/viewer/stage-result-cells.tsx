@@ -33,6 +33,7 @@ import { shownSetsOf, taskDisplayView } from "../screens/review/display-model.ts
 import { useDisplayChoice } from "../screens/review/use-display-choice.ts";
 import { useMyDisplay } from "../screens/review/use-my-display.ts";
 import { useDisplayDefaults } from "../shell/display-defaults.ts";
+import { showUndoToast } from "../shell/undo-toasts.tsx";
 import { smallestJudgedPx } from "./calm-camera.ts";
 import { type CellComments, useCellCommentObjects } from "./cell-comment-objects.ts";
 import type { SetHoverLook } from "./cell-hover-data.ts";
@@ -77,6 +78,11 @@ import {
   type ViewerEngine,
 } from "./viewer-engine.ts";
 
+const cellRetryMs = 2000;
+const cellRetryLimit = 5;
+
+const noObjects: ReturnType<typeof chunkCells> = [];
+
 const sameOrigin: typeof fetch = (input, init) =>
   fetch(input, { ...init, credentials: "same-origin" });
 
@@ -95,9 +101,11 @@ function useStageSize() {
   return { frame, size };
 }
 
-function usePagedCells(setId: string) {
+function usePagedCells(setId: string, onFailed: () => void) {
   const [paged, setPaged] = useState<PagedCells | null>(null);
   const [version, setVersion] = useState(0);
+  const failed = useRef(onFailed);
+  failed.current = onFailed;
   useEffect(() => {
     let frame = 0;
     const redraw = () => {
@@ -109,27 +117,33 @@ function usePagedCells(setId: string) {
     };
     const aborter = new AbortController();
     let opened: PagedCells | null = null;
-    PagedCells.open(
-      httpCellSource(
-        getGetCellSummaryUrl(setId),
-        (index) => getGetCellChunkUrl(setId, index),
-        sameOrigin,
-      ),
-      { signal: aborter.signal, onChange: redraw },
-    ).then(
-      (cells) => {
-        if (aborter.signal.aborted) return cells.close();
-        opened = cells;
-        setPaged(cells);
-      },
-      (error: unknown) => {
-        if (aborter.signal.aborted) return;
-        console.error("result set cells failed", error);
-        setPaged(null);
-      },
-    );
+    let timer = 0;
+    const open = (failures: number): Promise<void> =>
+      PagedCells.open(
+        httpCellSource(
+          getGetCellSummaryUrl(setId),
+          (index) => getGetCellChunkUrl(setId, index),
+          sameOrigin,
+        ),
+        { signal: aborter.signal, onChange: redraw },
+      ).then(
+        (cells) => {
+          if (aborter.signal.aborted) return cells.close();
+          opened = cells;
+          setPaged(cells);
+        },
+        (error: unknown) => {
+          if (aborter.signal.aborted) return;
+          console.error("result set cells failed", error);
+          if (failures === 0) failed.current();
+          if (failures >= cellRetryLimit) return;
+          timer = window.setTimeout(() => void open(failures + 1), cellRetryMs * 2 ** failures);
+        },
+      );
+    void open(0);
     return () => {
       aborter.abort();
+      window.clearTimeout(timer);
       cancelAnimationFrame(frame);
       opened?.close();
     };
@@ -217,7 +231,10 @@ function SetCells({
   where: PickPlace;
   hover: SetHoverLook;
 }) {
-  const { paged, version } = usePagedCells(set.id);
+  const { t } = useLingui();
+  const { paged, version } = usePagedCells(set.id, () =>
+    showUndoToast({ message: t`The cells of ${set.name} could not be loaded. Trying again.` }),
+  );
   const opacity = useDrawnSetOpacity(set.id);
   const bigEnough = useCellsBigEnough(engine, paged, zoomGated);
   const pagedVisible = useCellsBigEnough(engine, paged, paged?.paged ?? false, lodDensityBelowPx);
@@ -292,6 +309,13 @@ function SetCells({
     drawing.setChoices(choices);
     chunkDrawings.setChoices(choices);
   }, [drawing, chunkDrawings, opacity]);
+  const loaded = useMemo(
+    () =>
+      paged === null || paged.paged || !outlines || version < 0
+        ? noObjects
+        : chunkCells(set.id, paged, paints),
+    [paged, outlines, version, set.id, paints],
+  );
   const paintsKey = useMemo(() => JSON.stringify(paints), [paints]);
   useEffect(() => {
     if (paged === null || version < 0) return;
@@ -320,7 +344,7 @@ function SetCells({
             opacity: opacity / 100,
           }),
         );
-      drawing.setObjects([]);
+      drawing.setObjects(noObjects);
       setDrawn(
         raster === null
           ? { cells: chunkedCells, as: "outlines" }
@@ -328,7 +352,6 @@ function SetCells({
       );
       return;
     }
-    const loaded = outlines ? chunkCells(set.id, paged, paints) : [];
     const outlined = loaded.length > 0;
     const raster = outlined ? null : paged.density();
     if (raster === null) density.clear();
@@ -355,6 +378,7 @@ function SetCells({
     paged,
     version,
     outlines,
+    loaded,
     set.id,
     paints,
     paintsKey,
