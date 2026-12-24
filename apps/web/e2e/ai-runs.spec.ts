@@ -51,10 +51,11 @@ test("AI runs filter by project and GPU, open a launch in place and in the drawe
   await page.getByRole("button", { name: "Colon cell typer", exact: true }).click();
   const drawer = page.getByTestId("ai-run-drawer");
   await expect(drawer).toBeVisible();
-  await expect(drawer).toContainText("5 done, 1 failed");
+  await expect(drawer).toContainText("5 of 6 done");
+  await expect(drawer).toContainText("1 slide failed");
   await expect(drawer.getByTestId("ai-run-drawer-slide")).toHaveCount(6);
   await expect(drawer.getByRole("button", { name: "Retry the failed slide" })).toBeVisible();
-  await expect(drawer).toContainText("Used by");
+  await expect(drawer).toContainText("Used in");
   await drawer.getByRole("button", { name: "Close" }).click();
   await expect(drawer).toBeHidden();
 

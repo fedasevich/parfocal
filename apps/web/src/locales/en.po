@@ -752,12 +752,6 @@ msgstr "{0} deleted"
 msgid "{0} does nothing yet. Click any action below, then press {1} to give it that key."
 msgstr "{0} does nothing yet. Click any action below, then press {1} to give it that key."
 
-#. placeholder {0}: launch.done
-#. placeholder {1}: launch.failed
-#: src/screens/ai-runs/ai-run-drawer.tsx
-msgid "{0} done, {1} failed"
-msgstr "{0} done, {1} failed"
-
 #. placeholder {0}: preview.drawn_objects
 #: src/screens/project/slide-project-move-dialog.tsx
 msgid "{0} drawn objects"
@@ -1428,11 +1422,6 @@ msgstr "{0} rows, {mode}. J and K move, Home and End jump."
 #: src/screens/admin/sections.tsx
 msgid "{0} run cancelled. Slides already done keep their results."
 msgstr "{0} run cancelled. Slides already done keep their results."
-
-#. placeholder {0}: launch.model_title
-#: src/screens/ai-runs/ai-run-drawer.tsx
-msgid "{0} run details"
-msgstr "{0} run details"
 
 #. placeholder {0}: overview.runs_now
 #: src/screens/admin/overview.tsx
@@ -2132,6 +2121,10 @@ msgstr "{duplicate} replaces the slide in {projectCode}. Its reviews stay."
 msgid "{failed} changes were not saved and are back as they were."
 msgstr "{failed} changes were not saved and are back as they were."
 
+#: src/screens/ai-runs/ai-run-drawer.tsx
+msgid "{failedCount} slides failed"
+msgstr "{failedCount} slides failed"
+
 #: src/screens/project/slide-delete-dialog.tsx
 msgid "{first} leaves the project. You can restore it for 30 days."
 msgstr "{first} leaves the project. You can restore it for 30 days."
@@ -2597,6 +2590,10 @@ msgstr "{title} is now in folder {name}"
 msgid "{title} is now outside any folder"
 msgstr "{title} is now outside any folder"
 
+#: src/screens/ai-runs/ai-run-drawer.tsx
+msgid "{title} run details"
+msgstr "{title} run details"
+
 #: src/screens/admin/workspace-settings.tsx
 msgid "{title} uses your choice now."
 msgstr "{title} uses your choice now."
@@ -2691,6 +2688,10 @@ msgstr "{what}: time and cost are not known yet"
 #: src/screens/viewer/viewer-notices.tsx
 msgid "{withdrawnBy} withdrew {withdrawnTask} on 16 Oct. Your 7 decided slides are kept and show in the report."
 msgstr "{withdrawnBy} withdrew {withdrawnTask} on 16 Oct. Your 7 decided slides are kept and show in the report."
+
+#: src/screens/ai-runs/ai-run-drawer.tsx
+msgid "{word} so far"
+msgstr "{word} so far"
 
 #: src/screens/admin/admin-screen.tsx
 msgid "{workspaceName} at a glance"
@@ -2905,6 +2906,10 @@ msgstr "1 px"
 #: ../../packages/ui/src/components/display-panel.tsx
 msgid "1 setting"
 msgstr "1 setting"
+
+#: src/screens/ai-runs/ai-run-drawer.tsx
+msgid "1 slide failed"
+msgstr "1 slide failed"
 
 #: src/screens/project/folder-delete-dialog.tsx
 msgid "1 slide moves directly into the project. No slides are deleted."
@@ -4947,9 +4952,6 @@ msgid "Blind. You see other reviewers after you submit."
 msgstr "Blind. You see other reviewers after you submit."
 
 #: src/screens/ai-runs/ai-run-drawer.tsx
-msgid "Blinded"
-msgstr "Blinded"
-
 #: src/screens/ai-runs/launch-rows.tsx
 msgid "Blinded, no name or image"
 msgstr "Blinded, no name or image"
@@ -5321,6 +5323,7 @@ msgstr "Cell typing"
 #: ../../packages/ui/src/components/cells-panel.tsx
 #: ../../packages/ui/src/components/findings-panel.tsx
 #: ../../packages/ui/src/components/report-editor-pages.tsx
+#: src/screens/ai-runs/ai-run-drawer.tsx
 #: src/screens/developer/developer-screen.tsx
 #: src/screens/project/settings-tab.tsx
 #: src/screens/review/object-card.tsx
@@ -7150,6 +7153,7 @@ msgstr "description"
 msgid "Description"
 msgstr "Description"
 
+#: src/screens/ai-runs/ai-run-drawer.tsx
 #: src/screens/new-task/task-edit-screen.tsx
 #: src/screens/project/task-row-menu.tsx
 msgid "Details"
@@ -8380,10 +8384,6 @@ msgstr "Exported {0}, signed with {1}."
 msgid "Exported marked as not checked"
 msgstr "Exported marked as not checked"
 
-#: src/screens/ai-runs/ai-run-drawer.tsx
-msgid "External"
-msgstr "External"
-
 #: src/screens/evaluation/rescore-panel.tsx
 msgid "F1"
 msgstr "F1"
@@ -8581,10 +8581,6 @@ msgstr "Finish outline"
 #: src/flow-map/prototype-bar.tsx
 msgid "Finish the walkthrough"
 msgstr "Finish the walkthrough"
-
-#: src/screens/ai-runs/ai-run-drawer.tsx
-msgid "finished"
-msgstr "finished"
 
 #: ../../packages/ui/src/components/jobs.tsx
 #: src/screens/my-work/finished-section.tsx
@@ -10367,10 +10363,6 @@ msgstr "Kind of study"
 msgid "Lab"
 msgstr "Lab"
 
-#: src/screens/ai-runs/ai-run-drawer.tsx
-msgid "Lab hardware"
-msgstr "Lab hardware"
-
 #: src/screens/ai-runs/ai-runs-screen.tsx
 msgid "Lab model"
 msgstr "Lab model"
@@ -11479,6 +11471,10 @@ msgstr "Model to score"
 #: src/shell/palette-labels.tsx
 msgid "Model warnings"
 msgstr "Model warnings"
+
+#: src/screens/ai-runs/ai-run-drawer.tsx
+msgid "Model, source and run ID"
+msgstr "Model, source and run ID"
 
 #: ../../packages/ui/src/components/model-picker.tsx
 msgid "Models"
@@ -12700,10 +12696,14 @@ msgstr "Not reached yet. Use Next: classes and access."
 msgid "Not reached yet. Use Next."
 msgstr "Not reached yet. Use Next."
 
-#: src/screens/ai-runs/ai-run-drawer.tsx
+#: src/screens/ai-runs/launch-rows.tsx
 #: src/screens/evaluation/report-pages.tsx
 msgid "Not recorded"
 msgstr "Not recorded"
+
+#: src/screens/ai-runs/launch-rows.tsx
+msgid "Not run here"
+msgstr "Not run here"
 
 #: src/screens/review/object-card.tsx
 msgid "Not saved yet. It saves when the connection is back."
@@ -13272,10 +13272,6 @@ msgstr "On this slide"
 msgid "On track"
 msgstr "On track"
 
-#: src/screens/ai-runs/ai-run-drawer.tsx
-msgid "on upload"
-msgstr "on upload"
-
 #: src/screens/ai-runs/launch-rows.tsx
 msgid "On upload"
 msgstr "On upload"
@@ -13476,10 +13472,6 @@ msgstr "Open {0} in the full viewer"
 #: src/screens/disagreements/adjudicator-view.tsx
 msgid "Open {0} on the whole slide in Review"
 msgstr "Open {0} on the whole slide in Review"
-
-#: src/screens/ai-runs/ai-run-drawer.tsx
-msgid "Open {name} in the viewer"
-msgstr "Open {name} in the viewer"
 
 #: src/screens/evaluation/report-pages.tsx
 msgid "Open {object} in the full viewer"
@@ -13822,6 +13814,10 @@ msgstr "Other layers"
 #: src/screens/project/compare-setup-dialog.tsx
 msgid "Other result sets on {slideTitle}"
 msgstr "Other result sets on {slideTitle}"
+
+#: src/screens/ai-runs/ai-run-drawer.tsx
+msgid "Other slides"
+msgstr "Other slides"
 
 #: src/screens/project/compare-setup-dialog.tsx
 msgid "Other slides in this folder"
@@ -15223,6 +15219,7 @@ msgid "Region overlap"
 msgstr "Region overlap"
 
 #: ../../packages/ui/src/components/report-editor-pages.tsx
+#: src/screens/ai-runs/ai-run-drawer.tsx
 #: src/screens/project/settings-tab.tsx
 #: src/screens/shared-report/shared-report-screen.tsx
 msgid "Regions"
@@ -15665,7 +15662,6 @@ msgstr "Result file"
 msgid "Result files"
 msgstr "Result files"
 
-#: src/screens/ai-runs/ai-run-drawer.tsx
 #: src/screens/my-work/all-slides-tab.tsx
 #: src/screens/project/slides-tab.tsx
 #: src/viewer/stage-result-cells.tsx
@@ -15776,7 +15772,7 @@ msgstr "Retired"
 msgid "Retry"
 msgstr "Retry"
 
-#. placeholder {0}: failed.length
+#. placeholder {0}: retry.length
 #: src/screens/ai-runs/ai-run-drawer.tsx
 msgid "Retry {0} failed slides"
 msgstr "Retry {0} failed slides"
@@ -16281,7 +16277,6 @@ msgstr "Rules"
 msgid "Rules for sources"
 msgstr "Rules for sources"
 
-#: src/screens/ai-runs/ai-run-drawer.tsx
 #: src/screens/ai-runs/launch-rows.tsx
 #: src/screens/jobs/run-model-window.tsx
 msgid "Run"
@@ -17290,6 +17285,7 @@ msgstr "Show"
 msgid "Show {0}"
 msgstr "Show {0}"
 
+#: src/screens/ai-runs/ai-run-drawer.tsx
 #: src/screens/ai-runs/launch-rows.tsx
 msgid "Show {moreText} more slides"
 msgstr "Show {moreText} more slides"
@@ -17302,6 +17298,7 @@ msgstr "Show {name}"
 msgid "Show {total} slides"
 msgstr "Show {total} slides"
 
+#: src/screens/ai-runs/ai-run-drawer.tsx
 #: src/screens/ai-runs/launch-rows.tsx
 msgid "Show 1 more slide"
 msgstr "Show 1 more slide"
@@ -17825,11 +17822,8 @@ msgstr "Skipped, already here"
 msgid "Skipped, already in this project."
 msgstr "Skipped, already in this project."
 
-#: src/screens/ai-runs/ai-run-drawer.tsx
-msgid "slide"
-msgstr "slide"
-
 #: ../../packages/ui/src/components/report-editor-pages.tsx
+#: src/screens/ai-runs/ai-run-drawer.tsx
 #: src/screens/developer/developer-screen.tsx
 #: src/screens/evaluation/report-pages.tsx
 #: src/screens/my-work/all-slides-tab.tsx
@@ -17942,7 +17936,6 @@ msgstr "Slide notes, shared with the project. These files are not a signed off d
 msgid "Slide opinion"
 msgstr "Slide opinion"
 
-#: src/screens/ai-runs/ai-run-drawer.tsx
 #: src/screens/home/home-screen.tsx
 #: src/screens/new-task/task-edit-screen.tsx
 msgid "slides"
@@ -18242,6 +18235,10 @@ msgstr "Source"
 msgid "Source and GPU"
 msgstr "Source and GPU"
 
+#: src/screens/ai-runs/ai-run-drawer.tsx
+msgid "Source and run ID"
+msgstr "Source and run ID"
+
 #: src/screens/viewer/viewer-notices.tsx
 #: src/viewer/tile-loading.tsx
 msgid "Source status"
@@ -18451,7 +18448,6 @@ msgstr "Start with area {0}"
 msgid "Start with Upload. The same button sits in the top bar on every page. Press it."
 msgstr "Start with Upload. The same button sits in the top bar on every page. Press it."
 
-#: src/screens/ai-runs/ai-run-drawer.tsx
 #: src/screens/ai-runs/launch-rows.tsx
 msgid "Started"
 msgstr "Started"
@@ -18460,10 +18456,9 @@ msgstr "Started"
 msgid "Started by"
 msgstr "Started by"
 
-#. placeholder {0}: launch.started_by_name ?? ""
 #: src/screens/ai-runs/ai-run-drawer.tsx
-msgid "started by {0}"
-msgstr "started by {0}"
+msgid "started on upload"
+msgstr "started on upload"
 
 #: src/app-tour/tour-chapters.ts
 msgid "Starting a run uses the GPU. It can wait for a free EU GPU, and the wait is shown, not an error. Skip this step if you only look."
@@ -20853,7 +20848,6 @@ msgstr "Tilt the cap"
 
 #: ../../packages/ui/src/components/icon.tsx
 #: src/screens/admin/audit.tsx
-#: src/screens/ai-runs/ai-run-drawer.tsx
 msgid "Time"
 msgstr "Time"
 
@@ -21752,10 +21746,6 @@ msgstr "Use your passkey for parfocal.eu"
 #: ../../packages/ui/src/components/admin.tsx
 msgid "used"
 msgstr "used"
-
-#: src/screens/ai-runs/ai-run-drawer.tsx
-msgid "Used by"
-msgstr "Used by"
 
 #: src/screens/ai-runs/run-parts.tsx
 msgid "Used in"

@@ -1,12 +1,6 @@
 import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
-import {
-  type AiLaunch,
-  getExportAiRunsUrl,
-  useGetMe,
-  useListAiRuns,
-  useListProjects,
-} from "@parfocal/api-client";
+import { getExportAiRunsUrl, useGetMe, useListAiRuns, useListProjects } from "@parfocal/api-client";
 import { Banner } from "@parfocal/ui/components/banner";
 import { Button } from "@parfocal/ui/components/button";
 import {
@@ -43,25 +37,11 @@ import {
   paramsOf,
   readColumns,
   saveColumns,
+  ungroup,
 } from "./ai-runs-model.ts";
 import { useColumnsThatFit } from "./columns-that-fit.ts";
 import { columnCount, LaunchRows, RunsHead } from "./launch-rows.tsx";
 import { RunModelButton } from "./run-model-button.tsx";
-
-const ungroup = (launches: AiLaunch[]): AiLaunch[] =>
-  launches.flatMap((launch) =>
-    launch.slides.length <= 1
-      ? [launch]
-      : launch.slides.map((slide) => ({
-          ...launch,
-          slides: [{ ...slide, position: 1 }],
-          done: slide.status === "done" ? 1 : 0,
-          failed: slide.status === "failed" ? 1 : 0,
-          gpu_seconds: slide.gpu_seconds,
-          cost_dollars: slide.cost_dollars,
-          result_set_ids: slide.result_set_id ? [slide.result_set_id] : [],
-        })),
-  );
 
 const periods = [
   { value: "7", label: "Last 7 days" },
@@ -430,6 +410,7 @@ export function AiRunsScreen({
       </TableCard>
       {drawerLaunch ? (
         <AiRunDrawer
+          key={drawerLaunch.id}
           launch={drawerLaunch}
           costShown={shownColumns.cost}
           onClose={() => onOpenRun(undefined)}

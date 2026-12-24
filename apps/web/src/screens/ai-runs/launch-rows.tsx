@@ -26,7 +26,9 @@ import {
   formatCount,
   formatDollars,
   foundText,
+  hasResults,
   isGoing,
+  launchFound,
   retryable,
   slidesText,
   startedText,
@@ -142,7 +144,7 @@ function RunActions({ launch, onDetails }: { launch: AiLaunch; onDetails: () => 
               <Trans>Run again with these settings</Trans>
             </DropdownMenuItem>
           ) : null}
-          {launch.result_set_ids.length > 0 ? (
+          {hasResults(launch) ? (
             <DropdownMenuItem onClick={() => void actions.download(launch)}>
               <Icon name="download" />
               <Trans>Download results</Trans>
@@ -180,14 +182,15 @@ function RetryRun({ launch }: { launch: AiLaunch }) {
 function ResultsLink({ launch }: { launch: AiLaunch }) {
   const { t } = useLingui();
   const actions = useAiRunActions();
-  if (launch.result_set_ids.length === 0 || launch.kind === "view-embedding") return null;
+  const found = launchFound(launch);
+  if (!hasResults(launch)) return found ? <span className="tabular-nums">{found}</span> : null;
   return (
     <a
       href={actions.viewerHref(launch)}
       title={t`Open the results in the viewer`}
       className="text-accent tabular-nums no-underline hover:underline"
     >
-      {foundText(launch.cells || null, launch.regions || null) || t`Open results`}
+      {found || t`Open results`}
     </a>
   );
 }
@@ -400,7 +403,7 @@ export function LaunchRows({
             <span className="grid gap-0.5">
               <span>{startedText(launch.started_at, now())}</span>
               <span className="text-caption text-fg-dim">
-                {launch.on_upload ? t`On upload` : launch.started_by_name}
+                {launch.on_upload ? t`On upload` : (launch.started_by_name ?? t`Not recorded`)}
               </span>
             </span>
           </TableCell>
@@ -431,7 +434,9 @@ export function LaunchRows({
           </TableCell>
         ) : null}
         {columns.cost ? (
-          <TableCell className="text-right font-mono tabular-nums">{costText(launch)}</TableCell>
+          <TableCell className="text-right font-mono tabular-nums">
+            {costText(launch) || (launch.source === "imported" ? t`Not run here` : t`Not recorded`)}
+          </TableCell>
         ) : null}
         <TableCell>
           <RunActions launch={launch} onDetails={onDetails} />

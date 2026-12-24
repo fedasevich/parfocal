@@ -8,13 +8,16 @@ import {
   defaultColumns,
   exportQuery,
   formatCompute,
+  foundText,
   hasFilters,
+  launchFound,
   launchStatusLook,
   paramsOf,
   readColumns,
   saveColumns,
   slideName,
   titleOf,
+  ungroup,
 } from "../src/screens/ai-runs/ai-runs-model.ts";
 
 const slide = (changes: Partial<AiRunSlide> = {}): AiRunSlide => ({
@@ -141,4 +144,31 @@ test("a run is headed by its model, an import by its file and the slide index by
   assert.equal(aboutText(launch(), true), "v1.0 · Parfocal GPU · L40S");
   assert.equal(aboutText(launch(), false), "v1.0");
   assert.equal(aboutText(launch({ source: "imported" }), true), "Imported file");
+});
+
+test("a count of zero reads as zero and a count that is not there stays blank", () => {
+  assert.equal(foundText(0, null), "0 cells");
+  assert.equal(foundText(null, null), "");
+  assert.equal(launchFound(launch({ slides: [slide({ cells: null })] })), "");
+  assert.equal(launchFound(launch({ slides: [slide({ cells: 0 })] })), "0 cells");
+  assert.equal(computeText(launch({ gpu_seconds: 0 })), "Not recorded");
+  assert.equal(computeText(launch({ gpu_seconds: 0, status: "queued" })), "Not yet");
+});
+
+test("ungrouped slides carry their own status, counts and no other slide's classes", () => {
+  const rows = ungroup([
+    launch({
+      status: "failed",
+      cells: 30,
+      classes: [{ name: "Tumor", count: 30 }],
+      slides: [slide({ status: "failed", cells: 5 }), slide({ position: 2, cells: 25 })],
+    }),
+  ]);
+  assert.deepEqual(
+    rows.map((row) => [row.status, row.cells, row.classes.length]),
+    [
+      ["failed", 5, 0],
+      ["done", 25, 0],
+    ],
+  );
 });

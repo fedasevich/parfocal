@@ -1,3 +1,4 @@
+import { Icon } from "@parfocal/ui/components/icon";
 import { useState } from "react";
 import { formatNameOf } from "./format-name.ts";
 import { slideThumbUrl } from "./slide-thumb-url.ts";
@@ -43,12 +44,13 @@ export function SlideThumb({
         data-testid="slide-thumb-fallback"
         className={`grid place-content-center bg-surf-section font-mono text-caption text-fg-faint ${className ?? ""}`}
       >
-        {formatNameOf(file)}
+        {formatNameOf(file) || <Icon name="slides" />}
       </span>
     );
   }
   return (
     <img
+      key={slideId}
       alt=""
       aria-hidden="true"
       data-testid="slide-thumb"
