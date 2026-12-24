@@ -9,6 +9,7 @@ import { SkeletonZones } from "@parfocal/ui/components/skeleton-layouts";
 import { textLinkClass } from "@parfocal/ui/components/text-link";
 import { useState } from "react";
 import { destinations } from "../../shell/destinations.ts";
+import { IssuePage } from "../../shell/issue-pages.tsx";
 import { useGoTo, useRouterLink } from "../../shell/router-link.tsx";
 import { useNotice } from "../onboarding/notice.tsx";
 import {
@@ -216,21 +217,16 @@ export function AdminRefusal({ access }: { access: Exclude<AdminAccess, "granted
   const renderLink = useRouterLink();
   const refusal = refusalOf(access);
   return (
-    <main
-      aria-labelledby="admin-refusal-title"
-      className="mx-auto flex max-w-xl flex-col gap-3 px-(--pad-modal) py-16"
-    >
-      <PageTitle id="admin-refusal-title">{refusal.title}</PageTitle>
-      <p role="alert" className="m-0 text-body text-fg-dim">
-        {refusal.body}
-      </p>
-      <div>
-        {renderLink({
-          href: destinations.home(),
-          className: textLinkClass(),
-          children: t`Back to Parfocal`,
-        })}
-      </div>
-    </main>
+    <IssuePage
+      testId="admin-refusal"
+      icon="lock"
+      title={refusal.title}
+      happened={<span role="alert">{refusal.body}</span>}
+      actions={renderLink({
+        href: destinations.home(),
+        className: textLinkClass(),
+        children: t`Back to Parfocal`,
+      })}
+    />
   );
 }

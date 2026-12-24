@@ -15,8 +15,9 @@ import { DrawerPanel } from "@parfocal/ui/components/drawer-panel";
 import { Person } from "@parfocal/ui/components/person";
 import { ProgressBar } from "@parfocal/ui/components/progress-meter";
 import { StatusTag } from "@parfocal/ui/components/tag";
+import { ZonePart } from "@parfocal/ui/components/zone";
 import { Link } from "@tanstack/react-router";
-import { type ReactNode, useState } from "react";
+import { useState } from "react";
 import { now } from "../../clock.ts";
 import { slideLink } from "../../shell/slide-link.ts";
 import { andJoin, formatClock, formatDayMonth, formatDue, relativeTime } from "../format.ts";
@@ -32,15 +33,6 @@ import {
 } from "./task-activity-model.ts";
 
 const ago = (iso: string) => relativeTime(new Date(iso), now());
-
-function Part({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <section className="grid gap-2.5">
-      <h3 className="m-0 text-body-sm font-medium text-fg-dim">{label}</h3>
-      {children}
-    </section>
-  );
-}
 
 export function TaskDetailsDrawer({
   task,
@@ -240,7 +232,8 @@ export function TaskDetailsDrawer({
           {t`Past the due date, ${andJoin(attention.names)} not finished`}
         </Banner>
       ) : null}
-      <Part
+      <ZonePart
+        heading
         label={
           slidesTotal.total > 0
             ? t`Progress, ${slidesTotal.done} of ${slidesTotal.total} slides`
@@ -287,8 +280,8 @@ export function TaskDetailsDrawer({
             })}
           </ul>
         )}
-      </Part>
-      <Part label={t`Activity`}>
+      </ZonePart>
+      <ZonePart heading label={t`Activity`}>
         <div className="grid gap-4" data-testid="details-activity">
           {days.map((day) => (
             <section key={day.key} className="grid gap-1.5" data-testid="details-day">
@@ -317,7 +310,7 @@ export function TaskDetailsDrawer({
             </div>
           ) : null}
         </div>
-      </Part>
+      </ZonePart>
     </DrawerPanel>
   );
 }

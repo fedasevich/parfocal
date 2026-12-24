@@ -1,15 +1,17 @@
-import { Trans } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { ApiError, useRedeemStudyLink } from "@parfocal/api-client";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { okData } from "../screens/placeholder.tsx";
+import { IssuePage } from "../shell/issue-pages.tsx";
 import { freshRun, readRun, writeRun } from "./participant-run.ts";
 import { joinToken } from "./study-links.ts";
 
 type JoinState = "joining" | "gone" | "failed";
 
 export function StudyJoin() {
+  const { t } = useLingui();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const redeem = useRedeemStudyLink();
@@ -56,15 +58,12 @@ export function StudyJoin() {
   }, [navigate, queryClient, redeem]);
 
   return (
-    <main
-      className="grid min-h-dvh place-items-center bg-surf-page p-6 text-fg"
-      data-testid="study-join"
-    >
-      <section className="grid w-full max-w-xl gap-3 rounded-[14px] border border-line bg-surf-panel p-8 shadow-pop">
-        <h1 className="text-title font-semibold">
-          <Trans>Usability study</Trans>
-        </h1>
-        <p role="status" data-testid="study-join-status">
+    <IssuePage
+      testId="study-join"
+      icon={state === "joining" ? "clock" : "warn"}
+      title={t`Usability study`}
+      happened={
+        <span data-testid="study-join-status">
           {state === "joining" ? (
             <Trans>Opening your study session.</Trans>
           ) : state === "gone" ? (
@@ -74,8 +73,8 @@ export function StudyJoin() {
           ) : (
             <Trans>The study could not open. Open the link again or ask the moderator.</Trans>
           )}
-        </p>
-      </section>
-    </main>
+        </span>
+      }
+    />
   );
 }

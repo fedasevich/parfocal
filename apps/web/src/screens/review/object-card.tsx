@@ -10,10 +10,11 @@ import { Icon, type IconName } from "@parfocal/ui/components/icon";
 import { Keycap } from "@parfocal/ui/components/keycap";
 import { Person, type PersonInfo } from "@parfocal/ui/components/person";
 import { FilterChip, ObjectIdTag } from "@parfocal/ui/components/tag";
-import { Zone } from "@parfocal/ui/components/zone";
+import { Zone, ZonePart } from "@parfocal/ui/components/zone";
 import type { AreaCall } from "@parfocal/ui/lib/area-call";
 import { cn } from "@parfocal/ui/lib/utils";
 import {
+  type ComponentProps,
   type KeyboardEvent,
   memo,
   type ReactNode,
@@ -636,25 +637,9 @@ export function ObjectCard({
 
 export function CardPart({
   part,
-  label,
-  className,
-  children,
-}: {
-  part: string;
-  label?: string | undefined;
-  className?: string;
-  children: ReactNode;
-}) {
-  return (
-    <section
-      data-part={part}
-      aria-label={label}
-      className={cn("grid gap-3 border-t border-line pt-4 first:border-t-0 first:pt-0", className)}
-    >
-      {label ? <span className="text-caption font-semibold text-fg-dim">{label}</span> : null}
-      {children}
-    </section>
-  );
+  ...props
+}: Omit<ComponentProps<typeof ZonePart>, "divided"> & { part: string }) {
+  return <ZonePart divided data-part={part} {...props} />;
 }
 
 function DecisionRow({

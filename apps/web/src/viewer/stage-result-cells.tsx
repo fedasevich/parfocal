@@ -10,8 +10,10 @@ import {
   useListResultSetRegions,
   useListSlideResultSets,
 } from "@parfocal/api-client";
+import { InspectorCard } from "@parfocal/ui/components/inspector";
 import { Slider } from "@parfocal/ui/components/slider";
 import { Switch } from "@parfocal/ui/components/switch";
+import { Zone } from "@parfocal/ui/components/zone";
 import {
   type RefObject,
   useCallback,
@@ -38,7 +40,7 @@ import type { SetHoverLook } from "./cell-hover-data.ts";
 import { ChunkDrawings } from "./chunk-drawings.ts";
 import { type ClassPaint, classPaints } from "./class-paint.ts";
 import { cellNumberOf } from "./focus-object.ts";
-import { DockCard, dockedCard, useDocked } from "./inspector-slots.tsx";
+import { DockCard, useDocked } from "./inspector-slots.tsx";
 import type { ViewerModule } from "./magnification-control.tsx";
 import { type CellRetype, RetypeAiCell } from "./picked-cell-retype.tsx";
 import {
@@ -427,7 +429,7 @@ function PickedRegionCard({
   const { t } = useLingui();
   const scoreHidden = useScoreHidden();
   const card = (
-    <section className={dockedCard} data-testid="picked-region" data-region={region.id}>
+    <Zone dense data-testid="picked-region" data-region={region.id}>
       <h3 className="flex items-center gap-2 font-medium text-fg">
         <PickedShape ring={region.ring} testId="picked-region-outline" />
         <span className="truncate">
@@ -463,7 +465,7 @@ function PickedRegionCard({
         <dd className="truncate text-fg">{set.name}</dd>
       </dl>
       <InTaskNote set={set} where={where} />
-    </section>
+    </Zone>
   );
   return (
     <>
@@ -495,7 +497,7 @@ function PickedCellCard({
   const [typed, setTyped] = useState<string | null>(null);
   const shown = typed === null ? cell : { ...cell, typeName: typed };
   const card = (
-    <section className={dockedCard} data-testid="picked-cell" data-cell={cell.id}>
+    <Zone dense data-testid="picked-cell" data-cell={cell.id}>
       <h3 className="flex items-center gap-2 font-medium text-fg">
         <PickedShape ring={cell.ring} testId="picked-cell-outline" />
         <span className="truncate">
@@ -539,7 +541,7 @@ function PickedCellCard({
       ) : (
         <InTaskNote set={set} where={where} />
       )}
-    </section>
+    </Zone>
   );
   return (
     <>
@@ -839,8 +841,9 @@ function SetCard({
 }) {
   const { t } = useLingui();
   return (
-    <section
-      className="grid gap-2 rounded-md bg-surf-panel px-3 py-2"
+    <InspectorCard
+      role="group"
+      className="grid gap-2"
       aria-label={set.name}
       data-testid="result-set-card"
       data-set={set.id}
@@ -850,7 +853,7 @@ function SetCard({
           data-testid="result-set-toggle"
           data-shown={on || undefined}
           title={locked ?? set.name}
-          className="flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-2 bg-surf-panel py-1 pr-3.5 text-caption font-medium text-fg has-disabled:cursor-not-allowed has-disabled:text-fg-dim"
+          className="flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-2 bg-chrome-2 py-1 pr-3.5 text-caption font-medium text-fg has-disabled:cursor-not-allowed has-disabled:text-fg-dim"
         >
           <span className="min-w-0 truncate">{set.name}</span>
           <Switch
@@ -865,7 +868,7 @@ function SetCard({
       </div>
       {on ? <SetOpacity set={set} /> : null}
       {on && legend ? <ClassLegend set={set} /> : null}
-    </section>
+    </InspectorCard>
   );
 }
 
