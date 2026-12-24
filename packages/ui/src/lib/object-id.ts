@@ -13,8 +13,9 @@ export function asciiObjectId(shown: string): string {
   return shown.replaceAll("·", ".").replaceAll("⁺", "+");
 }
 
-export const sameObjectId = (a: string, b: string) =>
-  asciiObjectId(a).toUpperCase() === asciiObjectId(b).toUpperCase();
+export const foldedObjectId = (id: string) => asciiObjectId(id).toUpperCase();
+
+export const sameObjectId = (a: string, b: string) => foldedObjectId(a) === foldedObjectId(b);
 
 export function shownObjectId(ascii: string): string {
   return ascii.replaceAll(".", "·").replaceAll("+", "⁺");
