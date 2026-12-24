@@ -346,7 +346,7 @@ export function QueueScreen({ taskId }: { taskId: string }) {
         className={
           bigView
             ? "fixed inset-0 z-40 grid min-h-0 grid-cols-[minmax(0,1fr)_320px] items-stretch gap-5 overflow-hidden bg-surf-page p-5"
-            : "grid min-h-0 grid-cols-[320px_minmax(0,1fr)_minmax(300px,300px)] items-start gap-5"
+            : "grid min-h-0 grid-cols-[320px_minmax(0,1fr)_minmax(300px,300px)] items-start gap-5 max-[1179px]:grid-cols-[240px_minmax(0,1fr)] max-[1179px]:[&>*:first-child]:row-span-2 max-[1179px]:[&>*:last-child]:col-start-2"
         }
       >
         <section aria-label={t`Queued objects`} className={bigView ? "hidden" : "grid gap-1"}>
@@ -653,11 +653,6 @@ export function QueueScreen({ taskId }: { taskId: string }) {
                   toast.show(t`${rowLabel(row)} is left open. Sign-off counts it on purpose.`);
                 }}
                 onSend={(keys, excluded) => setSend({ keys, excluded })}
-                onEdit={
-                  outlineSettles && drawing.drawingKey !== row.key
-                    ? () => drawing.start(row.key, "copy")
-                    : null
-                }
                 onLookAgain={() => {
                   update(row.slide_id, row.object, { action: "look-again" });
                   toast.show(
@@ -771,7 +766,6 @@ type DecidePanelProps = {
   drawing: boolean;
   onLeaveOpen: () => void;
   onSend: (keys: string[], excluded: string[]) => void;
-  onEdit: (() => void) | null;
   onLookAgain: () => void;
   onKeep: () => void;
 };
@@ -803,7 +797,6 @@ function DecidePanel({
   drawing,
   onLeaveOpen,
   onSend,
-  onEdit,
   onLookAgain,
   onKeep,
 }: DecidePanelProps) {
@@ -1018,12 +1011,6 @@ function DecidePanel({
         </div>
       ) : null}
       <div className="grid justify-items-start gap-2">
-        {onEdit === null ? null : (
-          <button type="button" className={linkClass} onClick={onEdit}>
-            <Icon name="pen" />
-            <Trans>Redraw {row.object} myself</Trans>
-          </button>
-        )}
         {row.state === "decided" || row.state === "left-open" ? null : (
           <button type="button" className={linkClass} onClick={onLeaveOpen}>
             <Icon name="clock" />

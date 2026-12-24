@@ -176,16 +176,21 @@ function GalleryTile({
           className="absolute -top-2.25 -right-2.25 z-10 grid size-6 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:-outline-offset-3 focus-visible:outline-accent focus-visible:outline-solid"
           onClick={onFlagAction}
         >
-          <span className="grid size-3.5 place-items-center rounded-full bg-decision-disagree text-white shadow-[0_0_0_2px_var(--chrome)]">
-            <Icon name="close" className="size-2" />
+          <span
+            data-slot="gallery-tile-flag-mark"
+            className="grid size-3.5 place-items-center rounded-full bg-chrome text-warn"
+          >
+            <Icon name="warn" className="size-3" />
           </span>
         </button>
       ) : (
         <span
           aria-hidden="true"
           data-slot="gallery-tile-flag-mark"
-          className="absolute -top-1 -right-1 size-3.5 rounded-full bg-decision-disagree shadow-[0_0_0_2px_var(--chrome)]"
-        />
+          className="absolute -top-1 -right-1 grid size-3.5 place-items-center rounded-full bg-chrome text-warn"
+        >
+          <Icon name="warn" className="size-3" />
+        </span>
       )}
     </span>
   );

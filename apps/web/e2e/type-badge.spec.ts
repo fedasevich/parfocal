@@ -4,7 +4,9 @@ import { askBlind } from "./blind-task.ts";
 const p07 = "00000000-0000-4000-8003-000000000007";
 const rt14 = "00000000-0000-4000-8007-000000000014";
 const cellsSlide = "00000000-0000-4000-8005-000000000008";
-const guidedCell = `/tasks/${rt14}/guided?slide=00000000-0000-4000-8005-000000000001&scene=grid`;
+const newTask = "/projects/00000000-0000-4000-8003-000000000007/tasks/new";
+const a1 = "00000000-0000-4000-8005-000000000001";
+const guidedCell = `/tasks/${rt14}/guided?slide=${a1}&scene=grid`;
 
 const stroma = "#6ee7b7";
 const immune = "#c084fc";
@@ -60,3 +62,62 @@ test("the disagreements queue shows the AI's type on the same badge", async ({ p
   await page.locator('[data-slot="type-badge"]').first().waitFor({ timeout: 20_000 });
   await expect(badges(page).first()).toHaveAttribute("data-colour", /^#[0-9a-f]{6}$/);
 });
+
+async function expectOneUnit(page: Page, where: string) {
+  const calls = page.locator('[data-slot="ai-call"]');
+  await expect(calls.first(), where).toBeVisible({ timeout: 30_000 });
+  const found = await calls.evaluateAll((all) =>
+    all
+      .filter((item) => item.getClientRects().length > 0)
+      .map((item) => {
+        const middle = (box: DOMRect) => (box.top + box.bottom) / 2;
+        const end = item.querySelector('[data-slot="certainty-end"]');
+        const bar = item.querySelector('[data-slot="certainty-bar"]');
+        const text = document.createRange();
+        if (end?.firstChild) text.selectNodeContents(end.firstChild);
+        const line = Number.parseFloat(getComputedStyle(item).lineHeight) || 20;
+        const right = item.parentElement?.getBoundingClientRect().right ?? 0;
+        return {
+          sameLine:
+            end === null ||
+            bar === null ||
+            Math.abs(middle(text.getBoundingClientRect()) - middle(bar.getBoundingClientRect())) <
+              line / 2,
+          lines: Math.round(item.getBoundingClientRect().height / line),
+          inside: item.getBoundingClientRect().right <= right + 1,
+        };
+      }),
+  );
+  expect(found.length, where).toBeGreaterThan(0);
+  for (const call of found) {
+    expect(call.sameLine, where).toBe(true);
+    expect(call.inside, where).toBe(true);
+    expect(call.lines, where).toBeLessThanOrEqual(3);
+  }
+  return found;
+}
+
+for (const width of [1024, 1280, 1440]) {
+  test(`the sentence stays one unit with its number beside the bar at ${width} px`, async ({
+    page,
+  }) => {
+    test.setTimeout(150_000);
+    await page.setViewportSize({ width, height: 720 });
+    await page.goto(`/tasks/${rt14}/disagreements?stage=open`);
+    for (const call of await expectOneUnit(page, "queue")) expect(call.lines).toBe(1);
+    await page.goto(`/tasks/${rt14}/adjudicate?stage=sent`);
+    await expectOneUnit(page, "adjudicator");
+    await openCell(page, "C3", "guided");
+    await expectOneUnit(page, "guided card");
+    await openCell(page, "C2");
+    await expectOneUnit(page, "objects tab");
+    await page.goto(guidedCell);
+    await expectOneUnit(page, "guided review");
+    await page.goto(`/tasks/${rt14}/cells?slide=${a1}&scene=grid`);
+    await expectOneUnit(page, "cells on the slide");
+    await page.goto(`${newTask}?scene=check`);
+    await page.getByRole("radio", { name: /^Agree with the AI/ }).click();
+    await page.getByRole("button", { name: "Preview", exact: true }).click();
+    await expectOneUnit(page, "question preview");
+  });
+}

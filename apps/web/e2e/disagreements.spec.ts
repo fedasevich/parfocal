@@ -248,13 +248,18 @@ test("an object redrawn after the decisions asks to look again", async ({ page }
   await expect(page.getByText("after both reviewers decided")).toBeVisible();
 });
 
-test("Redraw myself draws the settled outline in the queue and stays there", async ({ page }) => {
+test("Adjust the outline draws the settled outline in the queue and stays there", async ({
+  page,
+}) => {
   await page.goto(`${base}/disagreements?stage=open`);
   await page.getByRole("button", { name: /^T4 / }).click();
   await slideDrawn(page, "T4");
   const decide = page.getByRole("complementary", { name: "Decide" });
   await expect(decide.getByRole("button", { name: /myself in the viewer/ })).toHaveCount(0);
-  await decide.getByRole("button", { name: "Redraw T4 myself" }).click();
+  await page
+    .getByTestId("outline-settle")
+    .getByRole("button", { name: "Adjust the outline" })
+    .click();
   await expect(page.getByTestId("outline-editor")).toHaveAttribute("data-editing", "T4");
   await page
     .getByTestId("outline-settle")
@@ -262,7 +267,7 @@ test("Redraw myself draws the settled outline in the queue and stays there", asy
     .click();
   const frame = objectStage(page).getByTestId("object-frame");
   await expect(frame).toHaveAttribute("data-drawing", "true");
-  await expect(decide.getByRole("button", { name: "Redraw T4 myself" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Adjust the outline" })).toHaveCount(0);
   await expect(
     decide.getByRole("group", { name: "Your decision on T4" }).getByRole("button").first(),
   ).toBeDisabled();
@@ -605,7 +610,8 @@ test("the owner draws a new outline for an object and undoes it", async ({ page 
   await page.getByRole("button", { name: /^T5 / }).click();
   await slideDrawn(page, "T5");
   const settle = page.getByTestId("outline-settle");
-  await settle.getByRole("button", { name: "Draw a new outline" }).click();
+  await settle.getByRole("button", { name: "Adjust the outline" }).click();
+  await settle.getByRole("button", { name: "Draw from scratch" }).click();
   const frame = objectStage(page).getByTestId("object-frame");
   await expect(frame).toHaveAttribute("data-drawing", "true");
   const drawn = outlineRequest(page, "PUT", "disagreement-queue");
@@ -640,7 +646,8 @@ test("the adjudicator picks a reviewer's outline by letter, draws a new one and 
   await settle.getByRole("button", { name: "Use this outline" }).last().click();
   expect((await picked).postDataJSON()).toEqual({ reviewer: "B" });
   await expect(settle).toHaveAttribute("data-settled", "picked");
-  await settle.getByRole("button", { name: "Draw a new outline" }).click();
+  await settle.getByRole("button", { name: "Adjust the outline" }).click();
+  await settle.getByRole("button", { name: "Draw from scratch" }).click();
   const drawn = outlineRequest(page, "PUT", "adjudication");
   await drawOnStage(page);
   expect(Object.keys((await drawn).postDataJSON() as object)).toEqual(["geometry"]);
@@ -660,7 +667,7 @@ test("decision keys wait while the adjudicator draws and Finish outline closes t
   await slideDrawn(page);
   await expect(objectStage(page)).toHaveAttribute("data-object", "T5");
   const settle = page.getByTestId("outline-settle");
-  await settle.getByRole("button", { name: "Draw a new outline" }).click();
+  await settle.getByRole("button", { name: "Adjust the outline" }).click();
   const finish = settle.getByRole("button", { name: "Finish outline" });
   await expect(finish).toBeDisabled();
   await objectStage(page).scrollIntoViewIfNeeded();

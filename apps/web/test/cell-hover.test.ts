@@ -110,3 +110,16 @@ test("the card moves to a free side at each edge and off a blocked side", () => 
     assert.ok(top >= 8 && top + card.height <= area.height - 8);
   }
 });
+
+test("a strip tile's card sits above the strip, or above what stands on it", () => {
+  const card = { width: 200, height: 100 };
+  const area = { width: 800, height: 600 };
+  const tile = { left: 300, top: 520, right: 340, bottom: 560 };
+  const strip = { left: 200, top: 480, right: 780, bottom: 590 };
+  const plain = placeHoverCard(tile, card, area, [strip], strip);
+  assert.equal(plain.side, "above");
+  assert.equal(plain.top + card.height, strip.top - 10);
+  const bar = { left: 250, top: 430, right: 450, bottom: 470 };
+  const lifted = placeHoverCard(tile, card, area, [strip, bar], strip);
+  assert.equal(lifted.top + card.height, bar.top - 10);
+});

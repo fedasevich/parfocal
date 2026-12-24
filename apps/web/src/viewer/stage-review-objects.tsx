@@ -770,6 +770,7 @@ export function StageReviewObjects({
   const fixFor = (item: ReviewObject): GuidedFix => ({
     open: fixStep !== null,
     offered: canFix && session.style.kind !== "blind",
+    editing: shapeTool !== null,
     shapeable: canShape,
     onEditShape:
       shapeEntry && current === item.object
@@ -793,7 +794,11 @@ export function StageReviewObjects({
         />
       ) : null,
     onReason: (reason) => toggleReason(item, reason),
-    onBack: () => settleOutline(() => setFixing(null)),
+    onBack: () =>
+      settleOutline(() => {
+        setShaping(null);
+        setFixing(null);
+      }),
     onFix: (what) => {
       if (what === "type") {
         settleOutline(() => setFixing({ object: item.object, step: "type" }));

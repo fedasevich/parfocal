@@ -190,6 +190,7 @@ export function CellHoverLayer({ engine, stage }: { engine: ViewerEngine; stage:
     const area = stage.closest<HTMLElement>('[data-testid="slide-stage"]');
     if (shown === null || node === null || area === null) return;
     const frame = area.getBoundingClientRect();
+    const strip = shown.tile?.closest('[data-testid="stage-cells-grid"]');
     const blocks = [...area.querySelectorAll(blockers)].map((item) =>
       within(item.getBoundingClientRect(), frame),
     );
@@ -199,6 +200,7 @@ export function CellHoverLayer({ engine, stage }: { engine: ViewerEngine; stage:
         { width: node.offsetWidth, height: node.offsetHeight },
         { width: area.clientWidth, height: area.clientHeight },
         blocks,
+        strip == null ? null : within(strip.getBoundingClientRect(), frame),
       ),
     );
   }, [shown, stage]);

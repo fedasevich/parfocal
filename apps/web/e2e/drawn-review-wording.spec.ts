@@ -73,9 +73,9 @@ test("the queue's Decide panel names who drew the outline and with which tool", 
   await expect(panel).not.toContainText(aiWording);
   await expect(panel.getByTestId("queue-mapping")).toContainText(/^Agree keeps the outline \S+/);
   await expect(page.getByTestId("outline-settle")).toContainText(
-    "Draw a new outline if the drawn one is wrong.",
+    "Adjust the drawn outline if it is wrong.",
   );
-  await expect(page.getByText("Draw a new outline if the AI's is wrong.")).toHaveCount(0);
+  await expect(page.getByText("Adjust the AI's outline if it is wrong.")).toHaveCount(0);
 });
 
 test("the sign-off of a drawn review shows no model scores", async ({ page }) => {
@@ -137,7 +137,7 @@ test("an AI review keeps its AI wording in the wizard form, outline settle and s
   await expect(flow(page)).toContainText("Is the AI result acceptable for this slide?");
   await page.goto(`${rt14}/disagreements?stage=open`);
   await expect(page.getByTestId("outline-settle")).toContainText(
-    "Draw a new outline if the AI's is wrong.",
+    "Adjust the AI's outline if it is wrong.",
   );
   await page.goto("/tasks/00000000-0000-4000-8007-000000000013/edit");
   await expect(page.getByTestId("task-edit")).toContainText(

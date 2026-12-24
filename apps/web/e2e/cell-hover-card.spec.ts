@@ -205,6 +205,30 @@ test("the strip's tiles open the same card by pointer and by keyboard focus", as
   await expectStored(page, stored.get("C3"));
 });
 
+test("the strip's card leaves the strip free and stays on the slide", async ({ page }) => {
+  for (const size of [
+    { width: 1440, height: 900 },
+    { width: 1024, height: 768 },
+  ]) {
+    await page.setViewportSize(size);
+    await openCells(page);
+    for (const cell of ["C1", "C3"]) {
+      await tile(page, cell).hover();
+      await expect(card(page)).toHaveAttribute("data-cell", cell);
+      const box = await card(page).boundingBox();
+      const strip = await page.getByTestId("stage-cells-grid").boundingBox();
+      if (box === null || strip === null) throw new Error("the card or the strip has no box");
+      const apart =
+        box.x + box.width <= strip.x ||
+        box.x >= strip.x + strip.width ||
+        box.y + box.height <= strip.y ||
+        box.y >= strip.y + strip.height;
+      expect(apart).toBe(true);
+      expect(box.y).toBeGreaterThanOrEqual(0);
+    }
+  }
+});
+
 test("a changed type shows on the card beside the AI's own, also after a reload", async ({
   page,
 }) => {

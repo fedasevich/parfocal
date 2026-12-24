@@ -415,3 +415,45 @@ for (const { who, path, route } of settling) {
     expect(sent).toEqual(["PUT"]);
   });
 }
+
+for (const size of [
+  { width: 1280, height: 720 },
+  { width: 1024, height: 768 },
+  { width: 768, height: 1024 },
+]) {
+  test(`the outline tools are whole and on top at ${size.width}x${size.height}, with one main button`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(size);
+    const panel = await openGuided(page);
+    await boundaryIsOff(page, panel);
+    await expect(page.getByTestId("outline-edge-dot")).toHaveCount(4);
+    const covered = () =>
+      tools(page)
+        .getByRole("button")
+        .evaluateAll((all) =>
+          all.flatMap((item) => {
+            const box = item.getBoundingClientRect();
+            const corners = [
+              [box.left + 3, box.top + 3],
+              [box.right - 3, box.bottom - 3],
+            ] as const;
+            const seen = corners.every(([x, y]) => {
+              const top = document.elementFromPoint(x, y);
+              return top !== null && item.contains(top);
+            });
+            return seen ? [] : [item.textContent];
+          }),
+        );
+    const main = panel.locator('[data-slot="button"][data-variant="primary"]');
+    await expect.poll(covered).toEqual([]);
+    await expect(main).toHaveText(["Done"]);
+    await expect(panel.getByRole("button", { name: /Previous|Next|Skip for now/ })).toHaveCount(0);
+    await button(page, "Draw from scratch").click();
+    await expect.poll(covered).toEqual([]);
+    await expect(main).toHaveText(["Finish outline"]);
+    await button(page, "Cancel drawing").click();
+    await button(page, "Cancel").click();
+    await expect(panel.getByRole("button", { name: /Next|Skip for now/ })).toBeVisible();
+  });
+}

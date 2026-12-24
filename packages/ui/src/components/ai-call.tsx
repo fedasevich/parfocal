@@ -1,5 +1,10 @@
 import { Icon } from "@parfocal/ui/components/icon";
-import { type AiCallParts, isLowCertainty, typeTintShare } from "@parfocal/ui/lib/ai-call";
+import {
+  type AiCallParts,
+  isLowCertainty,
+  splitSure,
+  typeTintShare,
+} from "@parfocal/ui/lib/ai-call";
 import type { ConfidenceBand } from "@parfocal/ui/lib/confidence-words";
 import { cn } from "@parfocal/ui/lib/utils";
 import type { ReactNode } from "react";
@@ -88,12 +93,16 @@ export function AiCall({
   share?: number | undefined;
 }) {
   const { before, type, after, sure, end } = parts;
+  const [head, tail] = splitSure(sure);
+  const mark = /^[.,?!]*/.exec(end)?.[0] ?? "";
   return (
-    <>
+    <span data-slot="ai-call">
       {before}
       <TypeBadge colour={colour}>{type}</TypeBadge>
       {after}
-      {sure === "" ? null : (
+      {sure === "" ? (
+        end
+      ) : (
         <>
           {", "}
           <span
@@ -101,12 +110,16 @@ export function AiCall({
             data-band={band}
             className={isLowCertainty(band) ? "text-warn" : undefined}
           >
-            {sure}
+            {head}
+            <span data-slot="certainty-end" className="whitespace-nowrap">
+              {tail}
+              {mark}
+              <CertaintyBar band={band} share={share} className="ml-2" />
+            </span>
           </span>
+          {end.slice(mark.length)}
         </>
       )}
-      {end}
-      {sure === "" ? null : <CertaintyBar band={band} share={share} className="ml-2" />}
-    </>
+    </span>
   );
 }

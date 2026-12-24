@@ -135,16 +135,18 @@ function EvidenceRow({ icon, title, className, children, ...props }: EvidenceRow
     <div
       data-slot="evidence-row"
       className={cn(
-        "grid grid-cols-[minmax(0,180px)_minmax(0,1fr)] items-start gap-x-3 rounded-ctl border border-line bg-surf-panel px-3 py-(--density-item-y) text-body-sm dark:border-transparent dark:bg-chrome-2",
+        "flex flex-wrap items-start gap-x-3 gap-y-1 rounded-ctl border border-line bg-surf-panel px-3 py-(--density-item-y) text-body-sm dark:border-transparent dark:bg-chrome-2",
         className,
       )}
       {...props}
     >
-      <b className="flex min-w-0 items-center gap-2 font-semibold text-fg">
+      <b className="flex w-45 max-w-full min-w-0 items-center gap-2 font-semibold text-fg">
         {icon ? <Icon name={icon} className="shrink-0 text-fg-dim" /> : null}
         <span className="min-w-0 truncate">{title}</span>
       </b>
-      <div className="grid min-w-0 justify-items-start gap-1.5 text-fg">{children}</div>
+      <div className="grid min-w-0 flex-1 basis-50 justify-items-start gap-1.5 text-fg">
+        {children}
+      </div>
     </div>
   );
 }

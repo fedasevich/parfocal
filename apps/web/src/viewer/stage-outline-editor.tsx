@@ -24,6 +24,7 @@ import { screenScale, slideToScreen, type ViewerEngine } from "./viewer-engine.t
 
 const pointHitPx = 10;
 const edgeHitPx = 8;
+const dotEdgePx = 30;
 
 const nudges: Record<string, [number, number]> = {
   ArrowLeft: [-1, 0],
@@ -333,6 +334,24 @@ export function StageOutlineEditor({
             y2={b.y}
             stroke="var(--bad)"
             strokeWidth={3}
+          />
+        );
+      })}
+      {ringMidpoints(shown).map(({ from, at: middle }) => {
+        const a = project(shown[from] ?? [0, 0]);
+        const b = project(shown[(from + 1) % shown.length] ?? [0, 0]);
+        if (Math.hypot(a.x - b.x, a.y - b.y) < dotEdgePx) return null;
+        const dot = project([middle.x, middle.y]);
+        return (
+          <circle
+            key={from}
+            data-testid="outline-edge-dot"
+            cx={dot.x}
+            cy={dot.y}
+            r={3}
+            fill="var(--accent)"
+            stroke="var(--chrome)"
+            strokeWidth={1}
           />
         );
       })}
