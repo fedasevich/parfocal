@@ -29,7 +29,7 @@ Running Oxlint in type-aware mode showed a gap in ADR 0008's layout. Each packag
 
 ## Consequences
 
-- Every developer machine needs betterleaks (`brew install betterleaks`). The hook fails without it.
+- Every developer machine needs betterleaks 1.9.0. `scripts/betterleaks.sh` finds it and the hook fails with any other version, since Homebrew moved to version 2 on 2026-12-23.
 - betterleaks v2 is in release candidates with CLI changes. Upgrade deliberately and update both `lefthook.yml` and the CI step.
 - The solution-style config only routes editors and Oxlint to the right sub-config. Cross-package code sharing stays as ADR 0008 describes, without project references between packages.
 - Tested on 2026-10-06: a staged fake Stripe key was blocked by the secrets job, a staged undefined name was blocked by Ruff (`F821`), a planted floating promise was reported by Oxlint, and a clean staged tree passed all four jobs.
