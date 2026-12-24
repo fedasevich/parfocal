@@ -180,7 +180,10 @@ export function StageReviewObjects({
       return kept.length === before.size ? before : new Map(kept);
     });
   }, [savedKey]);
-  const fixes = useReviewFixes(taskId, slideId, session.ready, (objectId, error) => {
+  const tellNotTakenBack = (objectId: string) =>
+    showUndoToast({ message: t`The change to ${objectId} could not be taken back.` });
+  const fixes = useReviewFixes(taskId, slideId, session.ready, (objectId, error, what) => {
+    if (what === "restore") return tellNotTakenBack(objectId);
     const detail =
       error instanceof ApiError ? (error.problem?.detail ?? error.problem?.title) : null;
     showUndoToast({
@@ -189,6 +192,10 @@ export function StageReviewObjects({
         : t`The outline of ${objectId} was not saved.`,
     });
   });
+  const unsplit = (objectId: string) =>
+    void fixes.unsplit(objectId).then((saved) => {
+      if (!saved) tellNotTakenBack(objectId);
+    });
   const [fixing, setFixing] = useState<{
     readonly object: string;
     readonly step: "reasons" | "type";
@@ -421,10 +428,13 @@ export function StageReviewObjects({
     const count = parts.length;
     setShaping(null);
     void fixes.split(parent, parts).then((saved) => {
-      if (!saved) return;
+      if (!saved) {
+        showUndoToast({ message: t`${parent} could not be split. Nothing was changed.` });
+        return;
+      }
       showUndoToast({
         message: t`${parent} is split into ${count} parts. The AI result is not changed.`,
-        undo: () => void fixes.unsplit(parent),
+        undo: () => unsplit(parent),
       });
     });
   };
@@ -440,7 +450,13 @@ export function StageReviewObjects({
       const ring = candidates.find((item) => item.object === id)?.ring;
       return ring === undefined ? [] : [ring];
     });
-    await loadClipper();
+    const notMerged = () =>
+      showUndoToast({ message: t`The regions could not be merged. Nothing was changed.` });
+    const clipped = await loadClipper().then(
+      () => true,
+      () => false,
+    );
+    if (!clipped) return notMerged();
     const outline = rings.length === chosen.length ? mergeRings(rings) : null;
     const keeper = keeperOf(chosen);
     if (outline === null || keeper === null) {
@@ -450,11 +466,11 @@ export function StageReviewObjects({
     setShaping(null);
     setMerging([]);
     const saved = await fixes.merge(chosen, outline);
-    if (!saved) return;
+    if (!saved) return notMerged();
     const count = chosen.length;
     showUndoToast({
       message: t`${count} regions merged into ${keeper}. The AI result is not changed.`,
-      undo: () => void fixes.unsplit(keeper),
+      undo: () => unsplit(keeper),
     });
   };
   const shapeTool =
@@ -1029,9 +1045,7 @@ export function StageReviewObjects({
               object={current}
               line={fateLine(current, currentFate)}
               undoLabel={currentFate.kind === "split" ? t`Undo the split` : t`Undo the merge`}
-              onUndo={() =>
-                void fixes.unsplit(currentFate.kind === "split" ? current : currentFate.into)
-              }
+              onUndo={() => unsplit(currentFate.kind === "split" ? current : currentFate.into)}
             />
           ) : null}
           {orderWait ? (
