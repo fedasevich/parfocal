@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-25
 
+- Released and deployed v0.133.8 with part 7 of PILOT-115 (reread the viewer's code) and PILOT-120 (a link with an unknown value opens the page). The full check and 102 browser tests passed. Checked on app.parfocal.eu: home, 5 pages and a slide with wrong address values open without an error or a failed request, the slide is ready in about 1.4 s, and the wrong value leaves the address bar. Only reads, cost 0.
 - TEST-065 (the tests fail only when the app is wrong): the list of tests that needed a second try in the last ci runs is in docs/results/2026-12-25-tests-that-fail-by-chance.md.
 - PILOT-115 (reread the viewer's code): part 8 has 9 of 63 files read with findings 62 to 67 fixed, part 9 has 22 of 52 files read with findings 100 to 107 fixed. Both are merged, and two agents read the rest.
 - Owner request 2026-12-25, now TEST-065 (the tests fail only when the app is wrong): check the tests, fix flaky ones, remove those that test nothing and add really good ones. It comes right after the running parts of PILOT-115 (reread the viewer's code), because unreliable tests slow down every other task.
