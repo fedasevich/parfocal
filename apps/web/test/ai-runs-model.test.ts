@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { AiLaunch, AiRunSlide } from "@parfocal/api-client";
 import {
+  aboutText,
   computeText,
   costText,
   defaultColumns,
@@ -11,9 +12,9 @@ import {
   launchStatusLook,
   paramsOf,
   readColumns,
-  runName,
   saveColumns,
   slideName,
+  titleOf,
 } from "../src/screens/ai-runs/ai-runs-model.ts";
 
 const slide = (changes: Partial<AiRunSlide> = {}): AiRunSlide => ({
@@ -92,13 +93,12 @@ test("cost is blank for an import, external for a lab model and dollars for Parf
 test("a blinded slide is named by its place and never by its name", () => {
   assert.equal(slideName(slide({ blinded: true, name: null, position: 4 }), 12), "Slide 4 of 12");
   assert.equal(slideName(slide(), 12), "CA-0412");
-  assert.equal(runName(launch()), "Colon cell typer · 2 slides");
 });
 
 test("a failed launch counts its failed slides and a running one its progress", () => {
   assert.deepEqual(launchStatusLook(launch({ status: "failed", failed: 1 })), {
-    text: "1 slide failed",
-    tone: "failed",
+    text: "1 of 2 failed",
+    tone: "warn",
   });
   assert.equal(launchStatusLook(launch({ status: "running", done: 1 })).text, "Running, 1 of 2");
 });
@@ -129,4 +129,16 @@ test("only filters other than the period count as filtering", () => {
   assert.equal(hasFilters({ days: 0, q: "" }), false);
   assert.equal(hasFilters({ days: 30, gpu: "L4" }), true);
   assert.equal(hasFilters({ q: "colon" }), true);
+});
+
+test("a run is headed by its model, an import by its file and the slide index by its purpose", () => {
+  assert.equal(titleOf(launch()), "Colon cell typer");
+  assert.equal(
+    titleOf(launch({ source: "imported", file_name: "cells.geojson" })),
+    "cells.geojson",
+  );
+  assert.equal(titleOf(launch({ kind: "view-embedding" })), "Similar slides index");
+  assert.equal(aboutText(launch(), true), "v1.0 · Parfocal GPU · L40S");
+  assert.equal(aboutText(launch(), false), "v1.0");
+  assert.equal(aboutText(launch({ source: "imported" }), true), "Imported file");
 });

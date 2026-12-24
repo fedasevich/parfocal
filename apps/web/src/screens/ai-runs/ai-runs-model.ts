@@ -1,4 +1,5 @@
 import type { AiLaunch, AiRunSlide, ListAiRunsParams } from "@parfocal/api-client";
+import { formatClock, formatDayMonth } from "../format.ts";
 
 export type AiRunFilters = {
   q?: string | undefined;
@@ -99,25 +100,19 @@ export function sourceText(launch: AiLaunch): string {
   return "Parfocal GPU";
 }
 
-export function runLine(launch: AiLaunch): string {
-  const head =
-    launch.kind === "view-embedding"
-      ? "for search and similar slides"
-      : launch.kind === "tumor-map"
-        ? "CAMELYON tumor model"
-        : launch.model_version;
-  if (launch.source === "imported") return "Imported file";
-  return [head, sourceText(launch), ...launch.gpus].filter(Boolean).join(" · ");
-}
+export const titleOf = (launch: AiLaunch): string => {
+  if (launch.kind === "view-embedding") return "Similar slides index";
+  return (launch.source === "imported" ? launch.file_name : null) ?? launch.model_title;
+};
 
-export function runName(launch: AiLaunch): string {
-  if (launch.source === "imported") return launch.file_name ?? launch.model_title;
-  const count = launch.slides.length;
-  if (count === 1 && launch.kind === "model-run") {
-    const only = launch.slides[0];
-    return `${launch.model_title} · ${only ? slideName(only, 1) : ""}`;
-  }
-  return `${launch.model_title} · ${count} ${count === 1 ? "slide" : "slides"}`;
+export const slidesText = (count: number) => `${count} ${count === 1 ? "slide" : "slides"}`;
+
+export function aboutText(launch: AiLaunch, withOrigin: boolean): string {
+  if (launch.source === "imported") return "Imported file";
+  const what =
+    launch.kind === "view-embedding" ? "For search and similar slides" : launch.model_version;
+  const origin = withOrigin ? [sourceText(launch), ...launch.gpus] : [];
+  return [what, ...origin].filter(Boolean).join(" · ");
 }
 
 export function slideName(slide: AiRunSlide, total: number): string {
@@ -126,26 +121,34 @@ export function slideName(slide: AiRunSlide, total: number): string {
 
 export type StatusLook = { text: string; tone: "running" | "done" | "failed" | "muted" };
 
-export function launchStatusLook(launch: AiLaunch): StatusLook {
+export type RunStatusLook = { text: string; tone: "accent" | "ok" | "warn" | "neutral" };
+
+export const isGoing = (launch: AiLaunch) =>
+  launch.status === "running" || launch.status === "queued";
+
+export function launchStatusLook(launch: AiLaunch): RunStatusLook {
   const total = launch.slides.length;
   switch (launch.status) {
     case "running":
     case "queued":
-      return { text: `Running, ${launch.done} of ${total}`, tone: "running" };
+      return { text: `Running, ${launch.done} of ${total}`, tone: "accent" };
     case "paused":
-      return { text: "Paused", tone: "muted" };
+      return { text: "Paused", tone: "neutral" };
     case "failed":
-      return {
-        text: `${launch.failed} ${launch.failed === 1 ? "slide" : "slides"} failed`,
-        tone: "failed",
-      };
+      return { text: total === 1 ? "Failed" : `${launch.failed} of ${total} failed`, tone: "warn" };
     case "cancelled":
-      return { text: "Canceled", tone: "muted" };
+      return { text: "Canceled", tone: "neutral" };
     case "imported":
-      return { text: "Imported", tone: "muted" };
+      return { text: "Imported", tone: "neutral" };
     case "done":
-      return { text: "Done", tone: "done" };
+      return { text: "Done", tone: "ok" };
   }
+}
+
+export function startedText(iso: string, at: Date): string {
+  const when = new Date(iso);
+  const sameDay = when.toDateString() === at.toDateString();
+  return sameDay ? `Today ${formatClock(when)}` : `${formatDayMonth(when)} ${formatClock(when)}`;
 }
 
 export function foundText(cells: number | null, regions: number | null): string {
