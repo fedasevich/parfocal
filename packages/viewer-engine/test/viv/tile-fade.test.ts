@@ -89,6 +89,37 @@ describe("tile fade", () => {
     assert.equal(fade.opacityOf({}), 0);
   });
 
+  it("gives up when every frame takes longer than the whole fade", () => {
+    const { fade, advance } = clocked(200);
+    for (let batch = 0; batch < 4; batch++) {
+      fade.drawn();
+      fade.opacityOf({});
+      advance(250);
+    }
+    assert.equal(fade.opacityOf({}), 1);
+    assert.equal(fade.active(), false);
+  });
+
+  it("asks for one draw a frame and none in a frame that was already drawn", () => {
+    const { fade, advance } = clocked(200);
+    fade.drawn();
+    fade.opacityOf({});
+    advance(20);
+    assert.equal(fade.stepDue(8), false);
+    const steps = [];
+    for (let frame = 0; frame < 3; frame++) {
+      advance(16);
+      const due = fade.stepDue(8);
+      if (due) fade.drawn();
+      steps.push(due);
+    }
+    assert.deepEqual(steps, [true, true, true]);
+    advance(4);
+    assert.equal(fade.stepDue(8), false);
+    advance(8);
+    assert.equal(fade.stepDue(8), true);
+  });
+
   it("tells when the last fade ends so a draw from before it can be repeated", () => {
     const { fade, advance } = clocked(200);
     assert.equal(fade.endsAt(), 0);

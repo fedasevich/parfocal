@@ -22,6 +22,7 @@ function linkedWorker(runtime: FakeRuntime, adapter = true) {
   const toWorker: Listener[] = [];
   const toClient: Listener[] = [];
   const posted: SamRequest[] = [];
+  const ended = { count: 0 };
   const scope = {
     addEventListener: (_type: "message", listener: Listener) => toWorker.push(listener),
     postMessage: (message: SamReply) => {
@@ -40,7 +41,9 @@ function linkedWorker(runtime: FakeRuntime, adapter = true) {
         for (const listener of toWorker) listener({ data: message as never });
       });
     },
-    terminate: () => undefined,
+    terminate: () => {
+      ended.count += 1;
+    },
   };
   startSamWorker(scope as never, {
     createEngine: (modelsUrl, onStage, onGpuLost) => {
@@ -54,20 +57,24 @@ function linkedWorker(runtime: FakeRuntime, adapter = true) {
       });
     },
   });
-  return { worker: worker as unknown as SamWorker, posted };
+  return { worker: worker as unknown as SamWorker, posted, ended };
 }
 
 function silentWorker() {
   const failures: ((event: Event) => void)[] = [];
+  const ended = { count: 0 };
   const worker = {
     addEventListener: (type: string, listener: (event: Event) => void) => {
       if (type !== "message") failures.push(listener);
     },
     postMessage: () => undefined,
-    terminate: () => undefined,
+    terminate: () => {
+      ended.count += 1;
+    },
   };
   return {
     worker: worker as unknown as SamWorker,
+    ended,
     fail: (type: "error" | "messageerror") => {
       for (const listener of failures) listener(new Event(type));
     },
@@ -230,6 +237,20 @@ describe("inference worker client", () => {
     const { worker } = linkedWorker(new FakeRuntime({ failProviders: ["webgpu", "wasm"] }));
     const client = createSamClient({ modelsUrl: "/models", spawn: () => worker });
     await assert.rejects(client.ready, SamWorkerError);
+  });
+
+  it("ends the worker when its start fails or it breaks, so its memory is free", async () => {
+    const start = linkedWorker(new FakeRuntime({ failProviders: ["webgpu", "wasm"] }));
+    await assert.rejects(
+      createSamClient({ modelsUrl: "/models", spawn: () => start.worker }).ready,
+      SamStartError,
+    );
+    assert.equal(start.ended.count, 1);
+    const broken = silentWorker();
+    const client = createSamClient({ modelsUrl: "/models", spawn: () => broken.worker });
+    broken.fail("error");
+    await assert.rejects(client.ready);
+    assert.equal(broken.ended.count, 1);
   });
 
   it("answers requests after a failed start with the start failure, not a not-started error", async () => {

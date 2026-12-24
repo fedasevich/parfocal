@@ -497,7 +497,7 @@ export function createVivRoute(
     if (failure !== null) return true;
     if (!gpuUsable() || movingDetail) return false;
     if (tileFade.active()) {
-      if (fadeClock() - drawStartedAt >= fadeStepMs) deck.redraw("parfocal tile fade");
+      if (tileFade.stepDue(fadeStepMs)) deck.redraw("parfocal tile fade");
       return false;
     }
     if (tileFade.endsAt() > drawStartedAt) {

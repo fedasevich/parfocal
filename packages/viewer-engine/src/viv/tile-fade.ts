@@ -17,6 +17,7 @@ export interface TileFade {
   readonly active: () => boolean;
   readonly endsAt: () => number;
   readonly drawn: () => void;
+  readonly stepDue: (stepMs: number) => boolean;
   readonly giveUp: () => void;
 }
 
@@ -27,7 +28,10 @@ export function createTileFade(
   const starts = new WeakMap<object, number>();
   let lastEnd = 0;
   let lastDraw: number | null = null;
+  let fadingAtDraw = false;
   let slowness = 0;
+  let drawnByOthers = false;
+  let stepping = false;
   let givenUp = durationMs <= 0;
 
   const giveUp = () => {
@@ -35,17 +39,30 @@ export function createTileFade(
     lastEnd = Math.min(lastEnd, now());
   };
 
+  const stepDue = (stepMs: number): boolean => {
+    const rested = lastDraw === null || now() - lastDraw >= stepMs;
+    stepping = !drawnByOthers && rested;
+    drawnByOthers = false;
+    return stepping;
+  };
+
   const drawn = () => {
+    if (!stepping) drawnByOthers = true;
+    stepping = false;
     if (givenUp) return;
     const current = now();
-    if (lastDraw !== null) {
-      slowness = Math.max(0, slowness + (current - lastDraw > slowFadeFrameMs ? 1 : -1));
+    if (lastDraw !== null && lastEnd > lastDraw) {
+      const gap = current - lastDraw;
+      if (fadingAtDraw || gap >= durationMs) {
+        slowness = Math.max(0, slowness + (gap > slowFadeFrameMs ? 1 : -1));
+      }
       if (slowness >= slowFadeFrames) {
         giveUp();
         return;
       }
     }
-    lastDraw = current < lastEnd ? current : null;
+    fadingAtDraw = current < lastEnd;
+    lastDraw = current;
   };
 
   const opacityOf = (content: object): number => {
@@ -73,6 +90,7 @@ export function createTileFade(
     active: () => now() < lastEnd,
     endsAt: () => lastEnd,
     drawn,
+    stepDue,
     giveUp,
   };
 }

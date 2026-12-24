@@ -98,6 +98,7 @@ export function createSamClient(options: SamClientOptions): SamClient {
         return;
       }
       failure = new SamStoppedError(reason);
+      worker.terminate();
       reject(failure);
       for (const waiter of waiting.values()) {
         waiter.reject(failure);
@@ -121,6 +122,7 @@ export function createSamClient(options: SamClientOptions): SamClient {
       }
       if (reply.type === "failed" && reply.requestId === null) {
         startFailure = new SamStartError(reply.message);
+        worker.terminate();
         reject(startFailure);
         return;
       }

@@ -229,6 +229,39 @@ describe("the shared range cache", () => {
     await assert.rejects(cache.get(url, "bytes=0-10"), /status 200/);
     assert.equal(sent, 0);
     assert.ok(stopped);
+    stopped = false;
+    const exact = createRangeCache({ blockSize, fetch: whole, restricted: { [url]: [[0, 20]] } });
+    await assert.rejects(exact.get(url, "bytes=0-10"), /status 200/);
+    assert.equal(sent, 0);
+    assert.ok(stopped);
+  });
+
+  it("closes the answer when a server refuses or sends another range", async () => {
+    for (const [status, start] of [
+      [403, 0],
+      [416, 0],
+      [206, 32],
+    ] as const) {
+      let stopped = false;
+      const answer = (() =>
+        Promise.resolve(
+          new Response(
+            new ReadableStream<Uint8Array>(
+              {
+                cancel() {
+                  stopped = true;
+                },
+              },
+              { highWaterMark: 0 },
+            ),
+            { status, headers: { "content-range": `bytes ${start}-${start + 15}/160` } },
+          ),
+        )) as typeof globalThis.fetch;
+      const cache = createRangeCache({ blockSize, fetch: answer });
+      void cache.get(url, "bytes=0-10").catch(() => undefined);
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      assert.ok(stopped, `status ${status}`);
+    }
   });
 
   it("asks for the exact range when a block would reach into bytes the edge refuses", async () => {

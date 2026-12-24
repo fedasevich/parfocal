@@ -151,6 +151,7 @@ export function createRangeCache(options: RangeCacheOptions = {}): RangeCache {
       throw new RefusedBlocksError();
     }
     if (response.status !== 206 || startOf(contentRange) !== from) {
+      void response.body?.cancel().catch(() => undefined);
       throw new Error(`The server answered a range request with status ${response.status}`);
     }
     const bytes = await bodyOf(response);
@@ -239,6 +240,10 @@ export function createRangeCache(options: RangeCacheOptions = {}): RangeCache {
     if (known) return known;
     const reply = (async () => {
       const response = await ask(url, range === null ? {} : { Range: range });
+      if (range !== null && response.status === 200) {
+        void response.body?.cancel().catch(() => undefined);
+        throw new Error("The server answered a range request with status 200");
+      }
       return {
         status: response.status,
         bytes: await bodyOf(response),
