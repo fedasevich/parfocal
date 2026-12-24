@@ -1,5 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { type ProjectSlide, useGetMe, useListProjectSlides } from "@parfocal/api-client";
+import { Button } from "@parfocal/ui/components/button";
 import { Keycap } from "@parfocal/ui/components/keycap";
 import { SegmentedControl } from "@parfocal/ui/components/segmented-control";
 import { Switch } from "@parfocal/ui/components/switch";
@@ -478,13 +479,9 @@ export function useCompare(input: CompareInput | null): StageCompare | null {
             <span>
               <Trans>Turned {homeRotation}°. Drawing and editing work at 0°.</Trans>
             </span>
-            <button
-              type="button"
-              className="min-h-6 rounded-full bg-white/10 px-2 py-0.5 hover:bg-white/15"
-              onClick={() => turn(homeSide, homeShown(), { to: 0 })}
-            >
+            <Button size="xs" onClick={() => turn(homeSide, homeShown(), { to: 0 })}>
               <Trans>Back to 0°</Trans>
-            </button>
+            </Button>
           </div>
         }
         picking={false}
@@ -575,24 +572,19 @@ export function useCompare(input: CompareInput | null): StageCompare | null {
         </div>
         <div className="grid gap-1.5 rounded-zone bg-chrome-2 p-3">
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              className="rounded-full bg-white/10 px-3 py-1 text-body-sm hover:bg-white/15 disabled:opacity-50"
+            <Button
+              size="sm"
               disabled={
                 alignment === "working" || layout === "one" || slideOn("right") === undefined
               }
               onClick={() => void lineUp()}
             >
               <Trans>Line up automatically</Trans>
-            </button>
+            </Button>
             {alignment === "done" || aligned ? (
-              <button
-                type="button"
-                className="rounded-full px-3 py-1 text-body-sm text-fg-dim hover:bg-white/10"
-                onClick={clearAlignment}
-              >
+              <Button size="sm" variant="ghost" onClick={clearAlignment}>
                 <Trans>Clear</Trans>
-              </button>
+              </Button>
             ) : null}
           </div>
           <p role="status" data-testid="alignment-status" className="m-0 text-caption text-fg-dim">
@@ -690,21 +682,17 @@ export function useCompare(input: CompareInput | null): StageCompare | null {
             />
           </>
         )}
-        <button
-          type="button"
+        <Button
           aria-expanded={options}
-          className="min-h-6 rounded-full px-2 py-0.5 hover:bg-white/10"
+          size="xs"
+          variant="ghost"
           onClick={() => setOptions((open) => !open)}
         >
           <Trans>Compare options</Trans>
-        </button>
-        <button
-          type="button"
-          className="min-h-6 rounded-full px-2 py-0.5 hover:bg-white/10"
-          onClick={input.onClose}
-        >
+        </Button>
+        <Button size="xs" variant="ghost" onClick={input.onClose}>
           <Trans>Close compare</Trans>
-        </button>
+        </Button>
       </div>
     </>
   );

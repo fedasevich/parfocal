@@ -895,15 +895,17 @@ export function AnnotateTaskPanel({
           >
             {shownAi.map((object) => (
               <li key={object.object}>
-                <button
-                  type="button"
+                <Button
+                  variant="ghost"
+                  size="text"
+                  block
                   aria-pressed={object.object === selected}
                   data-testid="task-object"
                   data-origin={object.origin}
                   onClick={() =>
                     setSelected((now) => selectionAfterRowClick(guided, now, object.object))
                   }
-                  className="flex w-full cursor-pointer items-center gap-2 rounded-md border-0 bg-transparent px-1.5 py-1 text-left text-body-sm text-fg hover:bg-chrome-3 aria-pressed:bg-accent-soft"
+                  className="justify-start gap-2 px-1.5 py-1 text-body-sm font-normal text-fg aria-pressed:bg-accent-soft"
                 >
                   <span className="w-9 shrink-0 font-mono">{object.object}</span>
                   <OriginMark
@@ -915,7 +917,7 @@ export function AnnotateTaskPanel({
                     }
                   />
                   <CheckStateTag state={object.check} className="ml-auto" />
-                </button>
+                </Button>
               </li>
             ))}
             {drawn.map((object) => (
@@ -969,19 +971,18 @@ export function AnnotateTaskPanel({
             >
               <div className="flex flex-wrap items-center gap-1.5">
                 {chips.map((chip) => (
-                  <button
+                  <Button
                     key={chip.classId ?? "none"}
-                    type="button"
+                    size="xs"
                     data-testid="type-chip"
                     title={t`Click keeps only this type. Shift and click drops it.`}
                     onClick={(event) =>
                       setSelection(narrow(cells, selection, chip.classId, !event.shiftKey, classes))
                     }
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-ctl border border-line bg-chrome px-2 py-0.5 font-mono text-caption text-fg hover:bg-chrome-3"
                   >
                     <ClassSwatch color={colourOf(chip.classId)} />
                     {chip.name} {chip.count}
-                  </button>
+                  </Button>
                 ))}
               </div>
               <p className="m-0 text-fg-dim" data-testid="ai-selection-hint">

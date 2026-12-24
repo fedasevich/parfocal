@@ -4,7 +4,7 @@ import { useSavedAutoTyping } from "../shell/smart-typing-setting.ts";
 import type { ViewerEngine } from "../viewer/viewer-engine.ts";
 import { screenScale, slideToScreen } from "../viewer/viewer-engine.ts";
 import { type ClassColour, cellTypeText } from "./cell-type.ts";
-import { ContextExtra, contextChip } from "./context-extras.tsx";
+import { ContextChip, ContextExtra, ContextToggle } from "./context-extras.tsx";
 import type { AnnotationDocument } from "./document.ts";
 import { pickShape } from "./hit-test.ts";
 import { hitTolerancePx } from "./select-tool.ts";
@@ -110,31 +110,24 @@ export function SmartTypingBar({
   const { t } = useLingui();
   return (
     <ContextExtra>
-      <button
-        type="button"
+      <ContextToggle
         data-testid="smart-auto-type"
-        aria-pressed={autoType}
+        pressed={autoType}
         title={t`Type each cell as soon as it is accepted`}
         onClick={() => onAutoTypeChange(!autoType)}
-        className={`${contextChip} cursor-pointer aria-pressed:border-accent`}
       >
         {autoType ? t`Typing on` : t`Typing off`}
-      </button>
-      {autoType ? (
-        <span data-testid="smart-typer" className={contextChip}>
-          {t`Cell typer`}
-        </span>
-      ) : null}
+      </ContextToggle>
+      {autoType ? <ContextChip data-testid="smart-typer">{t`Cell typer`}</ContextChip> : null}
       {typing.state === "idle" ? null : (
-        <span
+        <ContextChip
           data-testid="smart-typing"
           data-bar-state=""
           data-state={typing.state}
           role="status"
-          className={contextChip}
         >
           {t`Typing ${typing.count} cells`}
-        </span>
+        </ContextChip>
       )}
     </ContextExtra>
   );

@@ -24,7 +24,7 @@ import { useEscRegistry } from "../keys/esc-owner.tsx";
 import type { ViewerEngine } from "../viewer/viewer-engine.ts";
 import { screenToSlide, slideToScreen } from "../viewer/viewer-engine.ts";
 import { withAutoRun } from "./auto-run.ts";
-import { ContextExtra, contextChip } from "./context-extras.tsx";
+import { ContextChip, ContextExtra } from "./context-extras.tsx";
 import type { AnnotationDocument } from "./document.ts";
 import { ModelTierChoice } from "./model-tier-choice.tsx";
 import { stateWordOf } from "./smart-status.ts";
@@ -434,19 +434,18 @@ export function AutoLayer({
       {active && onTierChange ? <ModelTierChoice tier={tier} onTierChange={onTierChange} /> : null}
       {active && (progress !== null || status.word !== null) ? (
         <ContextExtra>
-          <span
+          <ContextChip
             data-testid="auto-status"
             data-bar-state=""
             role="status"
             data-done={progress?.done}
             data-total={progress?.total}
             data-found={progress?.found}
-            className={contextChip}
           >
             {progress !== null
               ? t`Tile ${Math.min(progress.done + 1, progress.total)} of ${progress.total}`
               : status.word}
-          </span>
+          </ContextChip>
         </ContextExtra>
       ) : null}
     </>

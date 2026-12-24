@@ -23139,12 +23139,11 @@ msgid "Zones where the AI is unsure"
 msgstr ""
 
 #: ../../packages/ui/src/components/report-templates.tsx
+#: ../../packages/ui/src/components/zoom-stepper.tsx
 #: src/screens/developer/bench-section.tsx
 #: src/screens/developer/developer-screen.tsx
 #: src/screens/onboarding/setup-screen.tsx
-#: src/screens/review/guided-parts.tsx
 #: src/screens/settings/settings-screen.tsx
-#: src/viewer/stage-guided-view.tsx
 msgid "Zoom"
 msgstr ""
 
@@ -23163,13 +23162,11 @@ msgid "Zoom around the object"
 msgstr ""
 
 #: ../../packages/ui/src/components/report-templates.tsx
-#: src/screens/review/guided-parts.tsx
-#: src/viewer/stage-guided-view.tsx
+#: ../../packages/ui/src/components/zoom-stepper.tsx
 msgid "Zoom in"
 msgstr ""
 
-#: src/screens/review/guided-parts.tsx
-#: src/viewer/stage-guided-view.tsx
+#: ../../packages/ui/src/components/zoom-stepper.tsx
 msgid "Zoom in (+)"
 msgstr ""
 
@@ -23182,13 +23179,11 @@ msgid "Zoom in to map this view"
 msgstr ""
 
 #: ../../packages/ui/src/components/report-templates.tsx
-#: src/screens/review/guided-parts.tsx
-#: src/viewer/stage-guided-view.tsx
+#: ../../packages/ui/src/components/zoom-stepper.tsx
 msgid "Zoom out"
 msgstr ""
 
-#: src/screens/review/guided-parts.tsx
-#: src/viewer/stage-guided-view.tsx
+#: ../../packages/ui/src/components/zoom-stepper.tsx
 msgid "Zoom out (−)"
 msgstr ""
 

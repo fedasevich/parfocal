@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Keycap } from "@parfocal/ui/components/keycap";
+import { Keycap, KeycapButton } from "@parfocal/ui/components/keycap";
 import { MagnificationBar } from "@parfocal/ui/components/magnification-bar";
 import { MapViewport, SmartMinimap } from "@parfocal/ui/components/smart-minimap";
 import { FloatingPill } from "@parfocal/ui/components/viewer-tools";
@@ -141,14 +141,7 @@ export function CellFocus({
                 <span className="text-fg-faint">
                   {slideLabel} · {object} · 40×
                 </span>
-                <button
-                  type="button"
-                  onClick={onLeave}
-                  aria-label={t`Esc, leave focus mode`}
-                  className="cursor-pointer border-0 bg-transparent p-0"
-                >
-                  <Keycap keys="Esc" size="sm" />
-                </button>
+                <KeycapButton keys="Esc" label={t`Esc, leave focus mode`} onClick={onLeave} />
               </FloatingPill>
               {current ? (
                 <TypeBar

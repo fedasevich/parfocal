@@ -1,6 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
 import { Button } from "@parfocal/ui/components/button";
 import { Icon } from "@parfocal/ui/components/icon";
+import { ZoomStepper } from "@parfocal/ui/components/zoom-stepper";
 import { useCallback, useState, useSyncExternalStore } from "react";
 import type { ViewerModule } from "./magnification-control.tsx";
 import { guidedZoomLimit, type StageArea } from "./stage-geometry.ts";
@@ -101,41 +102,18 @@ export function StageGuidedView({
             {t`Back to ${object}`}
           </Button>
         )}
-        <fieldset
-          aria-label={t`Zoom`}
-          className="m-0 flex h-10 items-center gap-1 rounded-ctl border border-line-strong bg-chrome px-1"
-        >
-          <Button
-            size="icon-sm"
-            variant="ghost"
-            aria-label={t`Zoom out`}
-            title={t`Zoom out (−)`}
-            onClick={() => engine.zoomBy(-zoomStepOctaves)}
-          >
-            <Icon name="minus" />
-          </Button>
-          <span
-            data-testid="stage-guided-readout"
-            data-calibrated={calibrated}
-            title={
-              calibrated
-                ? t`Magnification on screen`
-                : t`This slide has no pixel size, so this is screen pixels per slide pixel`
-            }
-            className="min-w-10 text-center text-body-sm font-medium tabular-nums"
-          >
-            {readout}
-          </span>
-          <Button
-            size="icon-sm"
-            variant="ghost"
-            aria-label={t`Zoom in`}
-            title={t`Zoom in (+)`}
-            onClick={() => engine.zoomBy(zoomStepOctaves)}
-          >
-            <Icon name="plus" />
-          </Button>
-        </fieldset>
+        <ZoomStepper
+          readout={readout}
+          readoutProps={{
+            "data-testid": "stage-guided-readout",
+            "data-calibrated": calibrated,
+            title: calibrated
+              ? t`Magnification on screen`
+              : t`This slide has no pixel size, so this is screen pixels per slide pixel`,
+          }}
+          onZoomOut={() => engine.zoomBy(-zoomStepOctaves)}
+          onZoomIn={() => engine.zoomBy(zoomStepOctaves)}
+        />
         <WholeSlideButton
           pressed={whole}
           title={whole ? t`Back to ${object}` : t`See the whole slide`}

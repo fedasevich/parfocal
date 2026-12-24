@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import type { ReviewObject } from "@parfocal/api-client";
-import { Keycap } from "@parfocal/ui/components/keycap";
+import { Keycap, KeycapButton } from "@parfocal/ui/components/keycap";
 import { StatusTag } from "@parfocal/ui/components/tag";
 import { FloatingPill, FocusCard } from "@parfocal/ui/components/viewer-tools";
 import { useCallback, useRef } from "react";
@@ -40,14 +40,7 @@ export function StageFocusPill({
     <FloatingPill>
       <b>{label}</b>
       {detail === "" ? null : <span className="text-fg-faint">{detail}</span>}
-      <button
-        type="button"
-        onClick={onShowUi}
-        aria-label={t`Show the interface`}
-        className="cursor-pointer border-0 bg-transparent p-0"
-      >
-        <Keycap action="hideui" keys="⌘\" size="sm" />
-      </button>
+      <KeycapButton action="hideui" keys="⌘\" label={t`Show the interface`} onClick={onShowUi} />
     </FloatingPill>
   );
 }
