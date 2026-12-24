@@ -45,12 +45,19 @@ export interface ModelCache {
 export class ModelDownloadError extends Error {
   readonly url: string;
   readonly reason: "http" | "not-onnx" | "truncated";
+  readonly status: number | null;
 
-  constructor(url: string, reason: "http" | "not-onnx" | "truncated", detail: string) {
+  constructor(
+    url: string,
+    reason: "http" | "not-onnx" | "truncated",
+    detail: string,
+    status: number | null = null,
+  ) {
     super(`Model download failed for ${url}: ${detail}`);
     this.name = "ModelDownloadError";
     this.url = url;
     this.reason = reason;
+    this.status = status;
   }
 }
 
@@ -183,13 +190,16 @@ export function createModelCache(options: ModelCacheOptions): ModelCache {
     }
   }
 
-  async function download(url: string, store: ModelCacheEntryStore): Promise<Uint8Array> {
+  async function download(url: string, store: ModelCacheEntryStore | null): Promise<Uint8Array> {
     const response = await options.fetch(url);
     if (!response.ok) {
-      throw new ModelDownloadError(url, "http", `status ${response.status}`);
+      throw new ModelDownloadError(url, "http", `status ${response.status}`, response.status);
     }
     const bytes = await readBody(response, options.onProgress);
     checkBytes(url, bytes, declaredLength(response));
+    if (store === null) {
+      return bytes;
+    }
     await requestPersistence();
     try {
       await store.put(url, storedResponse(bytes, response));
@@ -199,8 +209,16 @@ export function createModelCache(options: ModelCacheOptions): ModelCache {
     return bytes;
   }
 
+  async function openStore(): Promise<ModelCacheEntryStore | null> {
+    try {
+      return await options.caches.open(cacheName);
+    } catch {
+      return null;
+    }
+  }
+
   async function readCached(url: string, store: ModelCacheEntryStore): Promise<CachedRead> {
-    const cached = await store.match(url);
+    const cached = await store.match(url).catch(() => undefined);
     if (cached === undefined) {
       return { kind: "miss" };
     }
@@ -209,7 +227,7 @@ export function createModelCache(options: ModelCacheOptions): ModelCache {
       checkBytes(url, bytes, declaredLength(cached));
       return { kind: "hit", bytes, etag: cached.headers.get("etag") };
     } catch {
-      await store.delete(url);
+      await store.delete(url).catch(() => false);
       return { kind: "corrupt" };
     }
   }
@@ -244,9 +262,9 @@ export function createModelCache(options: ModelCacheOptions): ModelCache {
 
   return {
     async load(url) {
-      const store = await options.caches.open(cacheName);
-      const cached = await readCached(url, store);
-      if (cached.kind === "hit") {
+      const store = await openStore();
+      const cached: CachedRead = store === null ? { kind: "miss" } : await readCached(url, store);
+      if (store !== null && cached.kind === "hit") {
         return {
           bytes: cached.bytes,
           source: "cache",
