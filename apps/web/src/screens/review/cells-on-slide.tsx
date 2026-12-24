@@ -12,6 +12,7 @@ import { useResolvedSettings } from "../../shell/resolved-settings.ts";
 import { viewTransitions } from "../../shell/view-transitions.ts";
 import { taskTimer } from "../../telemetry/app-events.ts";
 import { useCellTiming } from "../../telemetry/use-task-timing.ts";
+import { useReviewConfidence } from "../../viewer/use-score-hidden.ts";
 import { usePeople } from "../people.ts";
 import { okData } from "../placeholder.tsx";
 import type { SceneOf } from "../scenes.ts";
@@ -84,6 +85,7 @@ function CellsBody({
   scene: GalleryScene | undefined;
 }) {
   const { t } = useLingui();
+  const confidence = useReviewConfidence();
   const style = scene === "blind" ? { ...session.style, kind: "blind" as const } : session.style;
   const objects = session.objects;
   const cells = objects.filter((item) => item.kind === "cell");
@@ -117,7 +119,7 @@ function CellsBody({
   useCellTiming(current, object !== undefined);
   const openCells = cells.filter((cell) => !answer(cell.object));
   const keys = answersOf(style, session.classes, object).map((item) => item.key);
-  const text = object ? cardText(style, object, "number") : null;
+  const text = object ? cardText(style, object, confidence) : null;
   const decide = (raw: string) => {
     if (object === undefined) return;
     taskTimer.cellDecided(session.slideId);

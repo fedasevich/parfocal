@@ -13,6 +13,7 @@ import { Zone } from "@parfocal/ui/components/zone";
 import type { ReactNode } from "react";
 import { useFormat } from "../../format.ts";
 import { formatMillimetres, useLengthUnits } from "../../measure/length-units.ts";
+import { useScoreHidden } from "../../viewer/use-score-hidden.ts";
 import { CardLine } from "../review/ai-claim.tsx";
 import { ConfidenceByColour } from "../review/confidence-chip.tsx";
 import type { CardText, ReviewStyle } from "../review/decision-style.ts";
@@ -56,6 +57,7 @@ export function RunningObjects({
   objects: ReviewObject[];
 }) {
   const { t } = useLingui();
+  const scoreHidden = useScoreHidden();
   useLengthUnits();
   const found = objects.filter((item) => progress.found.includes(item.object));
   return (
@@ -89,7 +91,9 @@ export function RunningObjects({
                 <Trans>just found</Trans>
               </small>
             </span>
-            <span className="font-mono text-fg-dim">{item.score.toFixed(2)}</span>
+            <span className="font-mono text-fg-dim">
+              {scoreHidden ? "" : item.score.toFixed(2)}
+            </span>
             <span className="font-mono text-fg-dim">
               {item.size_mm == null ? "" : formatMillimetres(item.size_mm)}
             </span>

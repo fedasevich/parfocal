@@ -38,6 +38,7 @@ import { destinations } from "../../shell/destinations.ts";
 import { personOf } from "../../shell/global-shell.tsx";
 import { useRouterLink } from "../../shell/router-link.tsx";
 import { slideLink } from "../../shell/slide-link.ts";
+import { useReviewConfidence } from "../../viewer/use-score-hidden.ts";
 import { usePeople } from "../people.ts";
 import { okData } from "../placeholder.tsx";
 import { useScreenToast } from "../project/screen-toast.tsx";
@@ -103,7 +104,7 @@ export function AdjudicatorView({ taskId }: { taskId: string }) {
     personal: myLayers?.personal ?? {},
     device: {},
   }).value;
-  const confidence = reviewConfidence(display, null, [], wording);
+  const confidence = useReviewConfidence();
   const person = usePeople();
   const renderLink = useRouterLink();
   const navigate = useNavigate();

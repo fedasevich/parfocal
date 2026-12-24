@@ -156,7 +156,7 @@ export function StageReviewObjects({
   const missed = useMissedMode(drawing, session.added.length);
   const labCutoff = useLabDecisionCutoff();
   const defaults = useDisplayDefaults();
-  const scoreHidden = useScoreHidden(session);
+  const scoreHidden = useScoreHidden();
   const settings = useMemo(
     () => myDisplaySettings(session.myDisplay, labCutoff, personalPanelValues(defaults)),
     [session.myDisplay, labCutoff, defaults],

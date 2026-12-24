@@ -65,7 +65,7 @@ import {
   viewportRect,
 } from "./stage-geometry.ts";
 import { StartTaskWithSlide } from "./start-task-with-slide.tsx";
-import { useHoverConfidence } from "./use-review-cell-hover.ts";
+import { useReviewConfidence, useScoreHidden } from "./use-score-hidden.ts";
 import { useSetCellHover } from "./use-set-cell-hover.ts";
 import {
   type CellChunk,
@@ -425,6 +425,7 @@ function PickedRegionCard({
   where: PickPlace;
 }) {
   const { t } = useLingui();
+  const scoreHidden = useScoreHidden();
   const card = (
     <section className={dockedCard} data-testid="picked-region" data-region={region.id}>
       <h3 className="flex items-center gap-2 font-medium text-fg">
@@ -446,7 +447,7 @@ function PickedRegionCard({
         <dd className="text-fg" data-testid="picked-region-type">
           {region.typeName ?? t`No type`}
         </dd>
-        {region.score === null ? null : (
+        {region.score === null || scoreHidden ? null : (
           <>
             <dt>
               <Trans>Score</Trans>
@@ -490,6 +491,7 @@ function PickedCellCard({
   where: PickPlace;
 }) {
   const { t } = useLingui();
+  const scoreHidden = useScoreHidden();
   const [typed, setTyped] = useState<string | null>(null);
   const shown = typed === null ? cell : { ...cell, typeName: typed };
   const card = (
@@ -513,12 +515,16 @@ function PickedCellCard({
         <dd className="text-fg" data-testid="picked-cell-type">
           {shown.typeName ?? t`No type`}
         </dd>
-        <dt>
-          <Trans>Score</Trans>
-        </dt>
-        <dd className="text-fg" data-testid="picked-cell-score">
-          {cell.score.toFixed(2)}
-        </dd>
+        {scoreHidden ? null : (
+          <>
+            <dt>
+              <Trans>Score</Trans>
+            </dt>
+            <dd className="text-fg" data-testid="picked-cell-score">
+              {cell.score.toFixed(2)}
+            </dd>
+          </>
+        )}
         <dt>
           <Trans>Result set</Trans>
         </dt>
@@ -927,7 +933,7 @@ function SlideResultSets({
   onShownSets,
 }: SetsProps) {
   const claimed = useRef<string | null>(null);
-  const hover = { hidden: false, confidence: useHoverConfidence(undefined) };
+  const hover = { hidden: false, confidence: useReviewConfidence() };
   const number = cellNumberOf(focusObject);
   const focus = useMemo(
     (): CellFocus | null =>
@@ -1000,7 +1006,7 @@ function ReviewResultSets({
     [myDisplay, task?.code],
   );
   const choice = useDisplayChoice({ taskId, display, myDisplay });
-  const confidence = useHoverConfidence(display);
+  const confidence = useReviewConfidence();
   const hover = { hidden: !showsClaim(toReviewStyle(task?.decision)), confidence };
   const taskSetId = task?.slides.find((item) => item.slide_id === slideId)?.result_set_id;
   const others = drawableSets(okData(useListSlideResultSets(slideId).data) ?? [], false).filter(

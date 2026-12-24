@@ -13,6 +13,7 @@ import { nextObjectAction, previousObjectAction } from "../screens/review/object
 import type { ReviewSession } from "../screens/review/review-data.ts";
 import { answerFromDecision } from "../screens/review/review-state.ts";
 import { useResolvedSettings } from "../shell/resolved-settings.ts";
+import { useReviewConfidence } from "./use-score-hidden.ts";
 
 export type GuidedFix = {
   readonly open: boolean;
@@ -72,8 +73,7 @@ export function StageGuidedCard({
   fix?: GuidedFix;
 }) {
   const { t } = useLingui();
-  const wording = useResolvedSettings()?.confidence_wording ?? "numbers";
-  const confidence = reviewConfidence(session.display, null, [], wording);
+  const confidence = useReviewConfidence();
   const objects = session.objects;
   const objectById = useMemo(() => new Map(objects.map((item) => [item.object, item])), [objects]);
   const answer = (id: string) => {

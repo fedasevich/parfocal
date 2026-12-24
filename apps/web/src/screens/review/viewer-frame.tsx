@@ -1,6 +1,7 @@
 import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { ReviewObject } from "@parfocal/api-client";
+import { CertaintyBar } from "@parfocal/ui/components/ai-call";
 import { Button } from "@parfocal/ui/components/button";
 import { Icon, type IconName } from "@parfocal/ui/components/icon";
 import { FactList } from "@parfocal/ui/components/inspector";
@@ -10,6 +11,7 @@ import { SidePanel, type SidePanelTab } from "@parfocal/ui/components/side-panel
 import { FilterChip, ObjectIdTag } from "@parfocal/ui/components/tag";
 import { ToolRail, ToolRailButton, ToolRailGroup } from "@parfocal/ui/components/tool-rail-button";
 import { Zone } from "@parfocal/ui/components/zone";
+import { isLowCertainty } from "@parfocal/ui/lib/ai-call";
 import { cn } from "@parfocal/ui/lib/utils";
 import { type ReactNode, useEffect, useState } from "react";
 import { OutlineShape } from "../../annotations/outline-shape.tsx";
@@ -19,6 +21,7 @@ import { useHotkeys } from "../../keys/use-hotkeys.ts";
 import { formatMillimetres, useLengthUnits } from "../../measure/length-units.ts";
 import { useToolsLayout } from "../../shell/tools-layout.ts";
 import { usePeople } from "../people.ts";
+import { confidenceChip, type ReviewConfidence } from "./ai-wording.ts";
 import { type Count, countWord, drawnByText, scoreShown } from "./decision-style.ts";
 import { InspectorDock } from "./inspector-dock.tsx";
 import { useInspectorLayout } from "./inspector-layout.ts";
@@ -404,6 +407,7 @@ type ObjectListProps = {
   filter?: ListFilter;
   onFilterChange?: (filter: ListFilter) => void;
   showScore?: boolean;
+  confidence?: ReviewConfidence | undefined;
   added?: AddedRow[];
   onOpenCells?: () => void;
   notes?: (object: string) => boolean;
@@ -416,6 +420,21 @@ function RegionShape({ outline }: { outline: readonly number[] | null | undefine
   return <OutlineShape path={shape} className="size-4 text-fg-dim" testId="object-row-outline" />;
 }
 
+function ListScore({ item, confidence }: { item: ReviewObject; confidence: ReviewConfidence }) {
+  if (confidence === "number") return item.score.toFixed(2);
+  const chip = confidenceChip(item, confidence);
+  if (chip === null) return null;
+  if (chip.form !== "color") {
+    return <span className={isLowCertainty(chip.band) ? "text-warn" : undefined}>{chip.text}</span>;
+  }
+  return (
+    <span title={chip.text}>
+      <span className="sr-only">{chip.text}</span>
+      <CertaintyBar band={chip.band} />
+    </span>
+  );
+}
+
 export function ObjectList({
   objects,
   counts,
@@ -425,6 +444,7 @@ export function ObjectList({
   filter,
   onFilterChange,
   showScore = true,
+  confidence = "number",
   added = [],
   onOpenCells,
   notes,
@@ -512,7 +532,9 @@ export function ObjectList({
                   </small>
                 </span>
                 <span className="font-mono text-fg-dim">
-                  {scoreShown(item, showScore) ? item.score.toFixed(2) : ""}
+                  {scoreShown(item, showScore) ? (
+                    <ListScore item={item} confidence={confidence} />
+                  ) : null}
                 </span>
                 <span className="font-mono text-fg-dim">
                   {item.size_mm == null ? "" : formatMillimetres(item.size_mm)}

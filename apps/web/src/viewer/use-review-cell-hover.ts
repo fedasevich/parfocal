@@ -9,11 +9,7 @@ import { hoverCellOf, placedCellAt, placedCells } from "./cell-hover-data.ts";
 import { type CellFinder, type HoverHit, useCellFinder } from "./cell-hover-store.ts";
 import { clickPickReachScreenPixels } from "./stage-click-pick.ts";
 import type { ReviewFate, ReviewFix } from "./stage-review-fixes.ts";
-
-export function useHoverConfidence(display: ReviewSession["display"]): ReviewConfidence {
-  const wording = useResolvedSettings()?.confidence_wording ?? "numbers";
-  return reviewConfidence(display, null, [], wording);
-}
+import { useReviewConfidence } from "./use-score-hidden.ts";
 
 export function useReviewCellHover(
   session: ReviewSession,
@@ -22,7 +18,7 @@ export function useReviewCellHover(
   enabled: boolean,
 ) {
   const { classPalette: palette } = useDisplayDefaults();
-  const confidence = useHoverConfidence(session.display);
+  const confidence = useReviewConfidence();
   const { objects, decisions, classes } = session;
   const hidden = !showsClaim(session.style);
   const placed = useMemo(() => placedCells(objects, fixed, fates), [objects, fixed, fates]);

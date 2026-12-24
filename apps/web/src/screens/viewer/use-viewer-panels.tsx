@@ -290,6 +290,7 @@ export function useViewerPanels(
           filter={filter}
           onFilterChange={setFilter}
           showScore={showScore}
+          confidence={confidence}
           added={added.map((item) => ({
             object: item.object,
             size: addedSize(item.note),

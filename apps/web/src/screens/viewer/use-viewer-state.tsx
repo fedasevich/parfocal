@@ -29,6 +29,7 @@ import { useConnection } from "../../shell/connection.ts";
 import { useDisplayDefaults } from "../../shell/display-defaults.ts";
 import { useLabDecisionCutoff, useResolvedSettings } from "../../shell/resolved-settings.ts";
 import { useCellTiming, useChromeSampling, useTaskRun } from "../../telemetry/use-task-timing.ts";
+import { useScoreHidden } from "../../viewer/use-score-hidden.ts";
 import { usePeople } from "../people.ts";
 import { okData } from "../placeholder.tsx";
 import { useAnswerKeys } from "../review/answer-keys.ts";
@@ -255,7 +256,8 @@ export function useViewerState(props: BodyProps) {
   );
   const settings = pickedSettings;
   useShiftPresetKeys(display, choice);
-  const confidence = settings.confidence as Confidence;
+  const scoreHidden = useScoreHidden();
+  const confidence: Confidence = scoreHidden ? "hidden" : (settings.confidence as Confidence);
   const readOnly = setup.readOnly;
   const buttonsOff = readOnly
     ? t`Signed off. Ask the researcher to amend.`

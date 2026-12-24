@@ -23216,3 +23216,86 @@ msgstr "µm and mm"
 #: src/screens/settings/settings-screen.tsx
 msgid "µm per pixel"
 msgstr "µm per pixel"
+
+#: ../../packages/ui/src/components/gallery-tile.tsx
+msgid ", no image"
+msgstr ", no image"
+
+#. placeholder {0}: object.object
+#. placeholder {1}: queue.length
+#: src/viewer/guided-check.tsx
+msgid "{0} · {1} left"
+msgstr "{0} · {1} left"
+
+#: src/screens/disagreements/outline-settle.tsx
+msgid "Adjust the outline"
+msgstr "Adjust the outline"
+
+#: src/screens/viewer/objects-panel.tsx
+msgid "AI says:"
+msgstr "AI says:"
+
+#: src/viewer/stage-shape-edit.tsx
+msgid "Click around {object}. Click the first point, double click or press Enter to close it, then adjust it. Nothing is saved before Done."
+msgstr "Click around {object}. Click the first point, double click or press Enter to close it, then adjust it. Nothing is saved before Done."
+
+#: src/screens/disagreements/outline-settle.tsx
+msgid "Click to place points. Double click, Enter or Finish outline closes the outline, then you can adjust it. Decision keys wait until you finish."
+msgstr "Click to place points. Double click, Enter or Finish outline closes the outline, then you can adjust it. Decision keys wait until you finish."
+
+#: src/viewer/stage-focus.tsx
+msgid "Decided. Press a key again to change it."
+msgstr "Decided. Press a key again to change it."
+
+#: src/screens/disagreements/outline-settle.tsx
+msgid "Drag a point, or the dot on an edge to add one. Select a point and press Backspace to remove it. Done settles the outline, and decision keys wait until then."
+msgstr "Drag a point, or the dot on an edge to add one. Select a point and press Backspace to remove it. Done settles the outline, and decision keys wait until then."
+
+#: src/viewer/stage-outline-tools.tsx
+msgid "Draw from scratch"
+msgstr "Draw from scratch"
+
+#: src/viewer/stage-outline-tools.tsx
+msgid "Drawing tools"
+msgstr "Drawing tools"
+
+#: src/viewer/stage-shape-edit.tsx
+msgid "Go on drawing"
+msgstr "Go on drawing"
+
+#: src/viewer/stage-outline-tools.tsx
+msgid "Outline tools"
+msgstr "Outline tools"
+
+#: src/viewer/stage-outline-tools.tsx
+msgid "Redo"
+msgstr "Redo"
+
+#: src/viewer/stage-outline-tools.tsx
+msgid "Reset to the AI outline"
+msgstr "Reset to the AI outline"
+
+#: src/viewer/stage-outline-tools.tsx
+msgid "Reset to the drawn outline"
+msgstr "Reset to the drawn outline"
+
+#: src/viewer/stage-focus.tsx
+msgid "Still open."
+msgstr "Still open."
+
+#: ../../packages/ui/src/components/cell-hover-card.tsx
+msgid "The AI called it"
+msgstr "The AI called it"
+
+#: src/viewer/stage-review-objects.tsx
+msgid "The first outline of {object} is back."
+msgstr "The first outline of {object} is back."
+
+#. placeholder {0}: cell.object
+#: src/viewer/stage-objects-panel.tsx
+msgid "The image of cell {0} is loading"
+msgstr "The image of cell {0} is loading"
+
+#: src/viewer/stage-shape-edit.tsx
+msgid "The new outline of {object} is not closed, so it cannot be saved. Finish it, or discard it and go on."
+msgstr "The new outline of {object} is not closed, so it cannot be saved. Finish it, or discard it and go on."
