@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-24
 
+- Released v0.133.4 (last one-off elements, readable workspace logos, the focus button named with its key, the zoom bar in a narrow pane, 69 new reference pictures). Production touch: one deploy by the release workflow, cost 0.
 - PILOT-115 (reread the viewer's code for performance and UX faults): the owner said to start it on 2026-12-24. About 67,000 lines, split into 11 parts that run one at a time. Part 1 is the drawing core (viv, engine, camera, memory, workers), read by one Opus agent.
 - PILOT-105 (one kit instead of one-off UI): the last four one-off elements use the kit and three whole rows that are buttons joined the allowed list. Raw tags went from 101 buttons, 25 inputs and 17 tables to 26, 8 and 5, all allowed with a reason. TEST-064 (main CI passes again): ci on v0.133.3 failed on the name of a keycap button on Linux, white letters on light workspace logos, a test that drew too early and 68 outdated pictures. The first three are fixed, new pictures are being made.
 - Released v0.133.3 (the rest of the UI clean-up, shortcut labels of the person's own system, the top bar on a phone), run 51632620950. Checked live as a Windows browser: no Mac symbol in the top bar, the Shortcuts settings or the slide viewer, Ctrl+K opens the palette, and eight pages load without a failed request.
