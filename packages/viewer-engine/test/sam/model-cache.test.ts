@@ -184,6 +184,33 @@ describe("model cache first load", () => {
   });
 });
 
+describe("model cache without a usable Cache Storage", () => {
+  const refuse = () => Promise.reject(new DOMException("denied", "SecurityError"));
+
+  it("downloads the model when the cache cannot be opened", async () => {
+    const server = fakeServer(fakeModel(64));
+    const cache = createModelCache({ caches: { open: refuse }, fetch: server.fetch });
+    const load = await cache.load(modelUrl);
+    assert.deepEqual(load.bytes, server.body);
+    assert.equal(load.source, "network");
+  });
+
+  it("downloads the model when an entry cannot be read or removed", async () => {
+    const server = fakeServer(fakeModel(64));
+    const unreadable = new FakeEntryStore();
+    unreadable.match = refuse;
+    const stuck = new FakeEntryStore();
+    stuck.entries.set(modelUrl, new Response("<html>"));
+    stuck.delete = refuse;
+    for (const store of [unreadable, stuck]) {
+      const cache = createModelCache({ caches: fakeCaches(store), fetch: server.fetch });
+      const load = await cache.load(modelUrl);
+      assert.deepEqual(load.bytes, server.body);
+      assert.equal(load.source, "network");
+    }
+  });
+});
+
 describe("model cache cached load", () => {
   it("serves from the cache and confirms the ETag in the background", async () => {
     const store = new FakeEntryStore();

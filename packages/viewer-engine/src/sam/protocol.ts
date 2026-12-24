@@ -40,6 +40,7 @@ export type SamRequest =
 
 export type SamReply =
   | { readonly type: "stage"; readonly graph: SamGraph }
+  | { readonly type: "gpu-lost"; readonly message: string }
   | { readonly type: "ready"; readonly ready: SamReady }
   | { readonly type: "encoded"; readonly requestId: number; readonly encoded: SamEncoded }
   | { readonly type: "prompted"; readonly requestId: number; readonly outcome: SamPromptOutcome }
@@ -49,4 +50,9 @@ export type SamReply =
       readonly requestId: number;
       readonly features: readonly Float32Array<ArrayBuffer>[];
     }
-  | { readonly type: "failed"; readonly requestId: number | null; readonly message: string };
+  | {
+      readonly type: "failed";
+      readonly requestId: number | null;
+      readonly message: string;
+      readonly missingEmbedding?: boolean;
+    };

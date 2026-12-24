@@ -6,6 +6,7 @@ import {
   touchesInnerEdge,
 } from "./embedding-window.ts";
 import type { ModelCache, ModelLoad } from "./model-cache.ts";
+import { retryDownload } from "./retry-download.ts";
 import type { SamRuntime, SamSession, SamTensor } from "./runtime.ts";
 import {
   largeDecoderGraphs,
@@ -85,7 +86,9 @@ export interface InferenceEngineOptions {
   readonly embeddingCapacity?: number;
   readonly warm?: boolean;
   readonly windowDecoder?: boolean;
+  readonly downloadRetryMs?: number;
   readonly onStage?: (graph: SamGraph) => void;
+  readonly onGpuLost?: (message: string) => void;
 }
 
 export interface InferenceEngine {
@@ -241,6 +244,10 @@ export function createInferenceEngine(options: InferenceEngineOptions): Inferenc
     return next;
   }
 
+  function loadGraph(graph: SamGraph): Promise<ModelLoad> {
+    return retryDownload(() => cache.load(`${modelsBase}${graph}`), options.downloadRetryMs);
+  }
+
   function createSession(
     graph: SamGraph,
     onProvider: SamProvider,
@@ -249,7 +256,7 @@ export function createInferenceEngine(options: InferenceEngineOptions): Inferenc
   ): Promise<SamSession> {
     return inSession(async () => {
       options.onStage?.(graph);
-      const load = await (fetched ?? cache.load(`${modelsBase}${graph}`));
+      const load = await (fetched ?? loadGraph(graph));
       loads.push({ graph, message: load.message });
       return runtime.createSession(load.bytes, onProvider);
     });
@@ -340,7 +347,7 @@ export function createInferenceEngine(options: InferenceEngineOptions): Inferenc
   }
 
   function prefetch(graph: SamGraph): Promise<ModelLoad> {
-    const pending = cache.load(`${modelsBase}${graph}`);
+    const pending = loadGraph(graph);
     pending.catch(() => undefined);
     return pending;
   }
@@ -392,6 +399,15 @@ export function createInferenceEngine(options: InferenceEngineOptions): Inferenc
     }
   }
 
+  function watchGpu(): void {
+    runtime.gpuLost?.().then(
+      (message) => {
+        if (!closed) options.onGpuLost?.(message);
+      },
+      () => undefined,
+    );
+  }
+
   async function startUp(): Promise<SamReady> {
     const loads: SamGraphLoad[] = [];
     let chosen = samProvider(await options.hasGpuAdapter());
@@ -408,6 +424,7 @@ export function createInferenceEngine(options: InferenceEngineOptions): Inferenc
       loads.length = 0;
       sessions = await loadVariant(chosen, loads);
     }
+    if (chosen === "webgpu") watchGpu();
     provider = chosen;
     encoder = sessions.encoder;
     decoder = sessions.decoder;

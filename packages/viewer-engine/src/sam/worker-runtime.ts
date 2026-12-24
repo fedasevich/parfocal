@@ -1,12 +1,20 @@
 import { errorMessage, type MessageTarget } from "../decode/protocol.ts";
-import type { InferenceEngine, SamOutputs } from "./inference-engine.ts";
+import {
+  type InferenceEngine,
+  type SamOutputs,
+  UnknownEmbeddingError,
+} from "./inference-engine.ts";
 import type { SamReply, SamRequest } from "./protocol.ts";
 import type { SamGraph } from "./variants.ts";
 
 export type SamWorkerScope = MessageTarget<SamReply, SamRequest>;
 
 export interface SamWorkerDependencies {
-  createEngine(modelsUrl: string, onStage: (graph: SamGraph) => void): InferenceEngine;
+  createEngine(
+    modelsUrl: string,
+    onStage: (graph: SamGraph) => void,
+    onGpuLost: (message: string) => void,
+  ): InferenceEngine;
 }
 
 function transferList(outputs: SamOutputs): ArrayBuffer[] {
@@ -21,7 +29,15 @@ export function startSamWorker(scope: SamWorkerScope, dependencies: SamWorkerDep
   let engine: InferenceEngine | null = null;
 
   const fail = (requestId: number | null, error: unknown) => {
-    scope.postMessage({ type: "failed", requestId, message: errorMessage(error) }, []);
+    scope.postMessage(
+      {
+        type: "failed",
+        requestId,
+        message: errorMessage(error),
+        missingEmbedding: error instanceof UnknownEmbeddingError,
+      },
+      [],
+    );
   };
 
   const withEngine = (requestId: number, job: (engine: InferenceEngine) => Promise<void>) => {
@@ -38,8 +54,10 @@ export function startSamWorker(scope: SamWorkerScope, dependencies: SamWorkerDep
       if (engine !== null) {
         return;
       }
-      engine = dependencies.createEngine(message.modelsUrl, (graph) =>
-        scope.postMessage({ type: "stage", graph }, []),
+      engine = dependencies.createEngine(
+        message.modelsUrl,
+        (graph) => scope.postMessage({ type: "stage", graph }, []),
+        (reason) => scope.postMessage({ type: "gpu-lost", message: reason }, []),
       );
       engine.init().then(
         (ready) => scope.postMessage({ type: "ready", ready }, []),

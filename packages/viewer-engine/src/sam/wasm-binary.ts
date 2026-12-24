@@ -1,3 +1,5 @@
+import { retryDownload } from "./retry-download.ts";
+
 const gzipMagic = [0x1f, 0x8b] as const;
 
 function isGzip(bytes: Uint8Array): boolean {
@@ -9,6 +11,23 @@ async function gunzip(bytes: Uint8Array): Promise<ArrayBuffer> {
     .stream()
     .pipeThrough(new DecompressionStream("gzip"));
   return new Response(stream).arrayBuffer();
+}
+
+export function createWasmBinary(
+  url: string,
+  fetchBytes: (url: string) => Promise<Response> = fetch,
+  retryMs?: number,
+): () => Promise<ArrayBuffer> {
+  let loading: Promise<ArrayBuffer> | undefined;
+  return () => {
+    loading ??= retryDownload(() => loadWasmBinary(url, fetchBytes), retryMs).catch(
+      (error: unknown) => {
+        loading = undefined;
+        throw error;
+      },
+    );
+    return loading;
+  };
 }
 
 export async function loadWasmBinary(

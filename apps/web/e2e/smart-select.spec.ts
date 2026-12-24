@@ -300,3 +300,16 @@ test("one Cmd+Z after an Enter accept leaves no proposal drawn and Enter saves n
   await expect(page.getByTestId("polygon-shape")).toHaveCount(0);
   await expect(stage).toHaveAttribute("data-save-state", "saved");
 });
+
+test("starting the model again after a failed start outlines the next click", async ({ page }) => {
+  await page.addInitScript(() => Object.assign(window, { __parfocalFakeFailedStarts: 1 }));
+  const { centre } = await openSmart(page);
+  await page.mouse.click(centre.x, centre.y);
+  const status = page.getByTestId("smart-status");
+  await expect(status).toContainText("Not loaded");
+  await page.getByTestId("smart-start-model").click();
+  await expect(status).toHaveCount(0);
+  await page.mouse.click(centre.x, centre.y);
+  await settled(page);
+  await expect(layer(page)).toHaveAttribute("data-live", "1");
+});

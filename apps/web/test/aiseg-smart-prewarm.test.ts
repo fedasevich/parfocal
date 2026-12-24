@@ -74,9 +74,23 @@ function slowSam() {
 
 const opened: Array<{ close(): void }> = [];
 
-function open() {
+function oneAtATime(sam: SmartSam): SmartSam {
+  let last: Promise<unknown> = Promise.resolve();
+  const inTurn = <T>(job: () => Promise<T>): Promise<T> => {
+    const next = last.then(job, job);
+    last = next;
+    return next;
+  };
+  return {
+    encode: (id, pixels) => inTurn(() => sam.encode(id, pixels)),
+    prompt: (id, prompt) => inTurn(() => sam.prompt(id, prompt)),
+  };
+}
+
+function open(turns: (sam: SmartSam) => SmartSam = (sam) => sam) {
   const reader = anchoredReader();
-  const { sam, encodes } = slowSam();
+  const { sam: slow, encodes } = slowSam();
+  const sam = turns(slow);
   const session = createSmartSession({ slideId: "s", reader, sam, onChange: () => undefined });
   opened.push(session);
   return { reader, session, encodes };
@@ -252,6 +266,68 @@ describe("prewarmed first click", () => {
     assert.equal(encodes.length, engineLru + 1);
     await timeUntil(session.prewarm(views[0] ?? centre));
     assert.equal(encodes.length, engineLru + 2);
+  });
+
+  it("lets a click wait for the running encode only, not for the views passed on the way", async () => {
+    const { session, encodes } = open(oneAtATime);
+    for (const x of [600, 2600, 4600]) {
+      session.pausePrewarm();
+      void session.prewarm({ x, y: 600 });
+      await advance(100);
+    }
+    session.pausePrewarm();
+    const elapsed = await timeUntil(session.press(click({ x: 6600, y: 600 })));
+    assert.ok(elapsed <= 2 * encodeMs + 2 * promptMs, `the click took ${elapsed} ms`);
+    assert.equal(encodes.length, 2);
+  });
+
+  it("encodes the view the camera rests on once the model is free", async () => {
+    const { session, encodes } = open(oneAtATime);
+    void session.prewarm({ x: 600, y: 600 });
+    await advance(100);
+    session.pausePrewarm();
+    const resting = session.prewarm({ x: 4600, y: 600 });
+    await advance(100);
+    assert.equal(encodes.length, 1);
+    await timeUntil(resting);
+    assert.equal(encodes.length, 2);
+    const elapsed = await timeUntil(session.press(click({ x: 4600, y: 600 })));
+    assert.ok(elapsed < firstClickBudgetMs, `the click took ${elapsed} ms`);
+  });
+
+  it("lets a click go before a prewarm that has not started", async () => {
+    const { session, encodes } = open(oneAtATime);
+    void session.prewarm({ x: 600, y: 600 });
+    await advance(100);
+    const later = session.prewarm({ x: 2600, y: 600 });
+    await advance(100);
+    const elapsed = await timeUntil(session.press(click({ x: 6600, y: 600 })));
+    assert.ok(elapsed <= 2 * encodeMs + 2 * promptMs, `the click took ${elapsed} ms`);
+    await timeUntil(later);
+    assert.equal(encodes.length, 3);
+  });
+
+  it("never repeats a click's own request when that request gave nothing to keep", async () => {
+    for (const early of [true, false]) {
+      const { session, encodes } = open((sam) => ({
+        ...oneAtATime(sam),
+        encode: async (id, pixels) => {
+          const done = await sam.encode(id, pixels);
+          return { ...done, evicted: [id] };
+        },
+      }));
+      void session.prewarm({ x: 600, y: 600 });
+      await advance(100);
+      const there = { x: 4600, y: 600 };
+      if (early) void session.prewarm(there);
+      await advance(5);
+      const pressed = session.press(click(there));
+      await advance(5);
+      if (!early) void session.prewarm(there);
+      await timeUntil(pressed);
+      await advance(encodeMs * 2);
+      assert.equal(encodes.length, 2);
+    }
   });
 
   it("ignores a prewarm after the session closed", async () => {

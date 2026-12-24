@@ -59,6 +59,7 @@ export default async function globalSetup(): Promise<() => Promise<void>> {
     root: pageRoot,
     base: "./",
     logLevel: "warn",
+    worker: { format: "es" },
     build: {
       outDir,
       emptyOutDir: true,
@@ -68,6 +69,7 @@ export default async function globalSetup(): Promise<() => Promise<void>> {
         input: {
           "sam-variants": join(pageRoot, "sam-variants.html"),
           "smart-select-accuracy": join(pageRoot, "smart-select-accuracy.html"),
+          "device-loss": join(pageRoot, "device-loss.html"),
           "sam-parity": join(pageRoot, "sam-parity.html"),
           instanseg: join(pageRoot, "instanseg.html"),
           "instanseg-path": join(pageRoot, "instanseg-path.html"),

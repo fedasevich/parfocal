@@ -30,6 +30,7 @@ export interface SamClient {
   segmentAll(id: string): Promise<SamOutputs>;
   pool(id: string, outlines: readonly Float32Array[]): Promise<Float32Array[]>;
   drop(id: string): void;
+  failure(): SamWorkerError | null;
   close(): void;
 }
 
@@ -44,6 +45,20 @@ export class SamStartError extends SamWorkerError {
   constructor(message: string) {
     super(message);
     this.name = "SamStartError";
+  }
+}
+
+export class SamMissingEmbeddingError extends SamWorkerError {
+  constructor(message: string) {
+    super(message);
+    this.name = "SamMissingEmbeddingError";
+  }
+}
+
+export class SamStoppedError extends SamWorkerError {
+  constructor(message: string) {
+    super(message);
+    this.name = "SamStoppedError";
   }
 }
 
@@ -74,22 +89,30 @@ export function createSamClient(options: SamClientOptions): SamClient {
   let failure: SamWorkerError | null = null;
   let startFailure: SamStartError | null = null;
 
+  let refuseReady: (error: Error) => void = () => undefined;
+
   const ready = new Promise<SamReady>((resolve, reject) => {
-    onWorkerFailure(worker, "inference", (reason) => {
+    refuseReady = reject;
+    const stop = (reason: string) => {
       if (failure !== null || closed) {
         return;
       }
-      failure = new SamWorkerError(reason);
+      failure = new SamStoppedError(reason);
       reject(failure);
       for (const waiter of waiting.values()) {
         waiter.reject(failure);
       }
       waiting.clear();
-    });
+    };
+    onWorkerFailure(worker, "inference", stop);
     worker.addEventListener("message", (event) => {
       const reply = event.data;
       if (reply.type === "stage") {
         options.onStage?.(reply.graph);
+        return;
+      }
+      if (reply.type === "gpu-lost") {
+        stop(`The GPU was lost: ${reply.message}`);
         return;
       }
       if (reply.type === "ready") {
@@ -111,7 +134,11 @@ export function createSamClient(options: SamClientOptions): SamClient {
       }
       waiting.delete(requestId);
       if (reply.type === "failed") {
-        waiter.reject(new SamWorkerError(reply.message));
+        waiter.reject(
+          reply.missingEmbedding === true
+            ? new SamMissingEmbeddingError(reply.message)
+            : new SamWorkerError(reply.message),
+        );
       } else {
         waiter.resolve(reply);
       }
@@ -192,6 +219,7 @@ export function createSamClient(options: SamClientOptions): SamClient {
         worker.postMessage({ type: "drop", id }, []);
       }
     },
+    failure: () => failure ?? startFailure,
     close() {
       if (closed) {
         return;
@@ -199,6 +227,7 @@ export function createSamClient(options: SamClientOptions): SamClient {
       closed = true;
       worker.terminate();
       const error = new SamClientClosedError();
+      refuseReady(error);
       for (const waiter of waiting.values()) {
         waiter.reject(error);
       }

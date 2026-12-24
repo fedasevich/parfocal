@@ -4,7 +4,10 @@ import {
   patchContains,
   type SamClient,
   type SamFrame,
+  SamMissingEmbeddingError,
   type SamPlanePoint,
+  type SamPrompt,
+  type SamPromptOutcome,
   samFrame,
   samPixels,
   slideToModel,
@@ -141,12 +144,14 @@ export function createSmartSession(options: SmartSessionOptions): SmartSession {
   const embeddings = new Map<string, Promise<void>>();
   const warm = new Map<string, WarmPatch>();
   const coming = new Map<string, WarmPatch>();
+  const encoding = new Set<Promise<void>>();
   const answers = new Map<string, Answer>();
   let hoverTurn = 0;
   let hoverRunning: Promise<void> | null = null;
   let hoverLatest: HoverRequest | null = null;
   let hoverKey: string | null = null;
   let prewarmTurn = 0;
+  let prewarmWaits: string | null = null;
   let kept: Draft[] = [];
   let draft: Draft | null = null;
   let phase: SmartPhase = "idle";
@@ -231,8 +236,9 @@ export function createSmartSession(options: SmartSessionOptions): SmartSession {
     const id = `${options.slideId}:${patch.key}`;
     const known = embeddings.get(id);
     if (known !== undefined) return known;
+    if (prewarmWaits === id) prewarmWaits = null;
     coming.set(id, { id, patch, frame });
-    const pending = options.sam
+    const pending: Promise<void> = options.sam
       .encode(id, samPixels(rgb, frame))
       .then(
         (done) => {
@@ -244,9 +250,35 @@ export function createSmartSession(options: SmartSessionOptions): SmartSession {
           throw error;
         },
       )
-      .finally(() => coming.delete(id));
+      .finally(() => {
+        coming.delete(id);
+        encoding.delete(pending);
+      });
+    encoding.add(pending);
     embeddings.set(id, pending);
     return pending;
+  }
+
+  async function promptHeld(
+    { id, patch, frame }: WarmPatch,
+    prompt: SamPrompt,
+    wanted: () => boolean,
+  ): Promise<SamPromptOutcome> {
+    try {
+      return await options.sam.prompt(id, prompt);
+    } catch (error) {
+      if (!(error instanceof SamMissingEmbeddingError) || patch.rgb === null) throw error;
+      forget(id);
+      if (!wanted()) return { status: "stale" };
+      await embed(patch, patch.rgb, frame);
+      return wanted() ? options.sam.prompt(id, prompt) : { status: "stale" };
+    }
+  }
+
+  async function modelFree(wanted: () => boolean): Promise<void> {
+    while (wanted() && (encoding.size > 0 || running > 0)) {
+      await Promise.allSettled([queue, ...encoding]);
+    }
   }
 
   function stopPrewarm() {
@@ -318,9 +350,10 @@ export function createSmartSession(options: SmartSessionOptions): SmartSession {
       await embed(patch, patch.rgb, frame);
       if (mine !== version) return;
       requests += 1;
-      const outcome = await options.sam.prompt(
-        id,
+      const outcome = await promptHeld(
+        { id, patch, frame },
         modelPrompt(frame, target.prompts, target.logits),
+        () => mine === version,
       );
       if (mine !== version || outcome.status === "stale") return;
       const best = bestMask(outcome.outputs);
@@ -351,9 +384,10 @@ export function createSmartSession(options: SmartSessionOptions): SmartSession {
     let answer = answers.get(key);
     if (answer === undefined) {
       const previous = extending && draft !== null ? draft.logits : null;
-      const outcome = await options.sam.prompt(
-        entry.id,
+      const outcome = await promptHeld(
+        entry,
         modelPrompt(entry.frame, prompts, previous),
+        () => turn === hoverTurn && !closed,
       );
       if (turn !== hoverTurn || closed || outcome.status === "stale") return;
       const best = bestMask(outcome.outputs);
@@ -569,6 +603,12 @@ export function createSmartSession(options: SmartSessionOptions): SmartSession {
         const { patch } = await options.reader.read({ preset, x: at.x, y: at.y });
         if (turn !== prewarmTurn || closed) return;
         if (patch.absent || patch.rgb === null || patch.width !== patch.height) return;
+        const id = `${options.slideId}:${patch.key}`;
+        if (embeddings.has(id)) return;
+        prewarmWaits = id;
+        const wanted = () => turn === prewarmTurn && prewarmWaits === id && !closed;
+        await modelFree(wanted);
+        if (!wanted()) return;
         await embed(patch, patch.rgb, samFrame(patch));
       } catch {
         return;

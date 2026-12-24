@@ -125,6 +125,7 @@ export const defaultDecoderInputs = [
 export class FakeRuntime implements SamRuntime {
   readonly created: { graph: string; provider: SamProvider; session: FakeSession }[] = [];
   readonly tensors: FakeTensor[] = [];
+  readonly gpu = deferred<string>();
   inFlight = 0;
   maxInFlight = 0;
 
@@ -171,6 +172,10 @@ export class FakeRuntime implements SamRuntime {
     }
   }
 
+  gpuLost(): Promise<string> {
+    return this.gpu.promise;
+  }
+
   tensor(data: Float32Array, dims: readonly number[]): SamTensor {
     const tensor = new FakeTensor(dims, data);
     this.tensors.push(tensor);
@@ -188,9 +193,13 @@ export class FakeRuntime implements SamRuntime {
 
 export class FakeModelCache implements ModelCache {
   readonly urls: string[] = [];
+  readonly failures: { readonly graph: string; readonly error: Error }[] = [];
 
   load(url: string) {
     this.urls.push(url);
+    const failing = this.failures.findIndex((failure) => url.endsWith(failure.graph));
+    const [failure] = failing < 0 ? [] : this.failures.splice(failing, 1);
+    if (failure !== undefined) return Promise.reject(failure.error);
     const graph = url.slice(url.lastIndexOf("/") + 1);
     return Promise.resolve({
       bytes: new TextEncoder().encode(graph),

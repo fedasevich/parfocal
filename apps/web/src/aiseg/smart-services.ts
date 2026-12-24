@@ -27,6 +27,7 @@ export interface SmartServices {
   readonly sam: SmartSam & RegionSam & Partial<Pick<SamClient, "pool">>;
   readonly plan: (preset: ScalePresetId) => Promise<PresetPatchPlan>;
   readonly encoderSource?: Pick<EncoderSourceSignal, "get" | "subscribe">;
+  readonly failed?: () => boolean;
   readonly close: () => void;
 }
 
@@ -62,7 +63,7 @@ async function loadFakeServices(
     Promise.resolve(planPresetPatch([{ downsample: 1 }], null, preset));
   const { slideId } = context;
   if (!fakeBest || !serverFirst(context) || slideId === undefined) {
-    return { reader, sam, plan, close: () => undefined };
+    return { reader, sam, plan, failed: sam.failed, close: () => undefined };
   }
   const encoderSource = createEncoderSource();
   const views = createViewEmbeddings();
@@ -84,7 +85,14 @@ async function loadFakeServices(
       return { ...read, patch: { ...patch, key } };
     },
   };
-  return { reader: windowed, sam: best, plan, encoderSource, close: () => views.close() };
+  return {
+    reader: windowed,
+    sam: best,
+    plan,
+    encoderSource,
+    failed: sam.failed,
+    close: () => views.close(),
+  };
 }
 
 async function loadRealServices(context: SmartServicesContext): Promise<SmartServices> {
@@ -100,6 +108,7 @@ async function loadRealServices(context: SmartServicesContext): Promise<SmartSer
     cache: engine.rangeCacheFor(opened),
   });
   const local = engine.createSamClient({ modelsUrl: modelsUrl() });
+  const failed = () => local.failure() !== null;
   const presets = createPresetPatchReader(inner);
   const close = () => {
     local.close();
@@ -107,7 +116,7 @@ async function loadRealServices(context: SmartServicesContext): Promise<SmartSer
   };
   const { slideId } = context;
   if (!serverFirst(context) || slideId === undefined) {
-    return { reader: presets, sam: local, plan: (preset) => presets.plan(preset), close };
+    return { reader: presets, sam: local, plan: (preset) => presets.plan(preset), failed, close };
   }
   const server = createServerEmbeddings(httpEmbeddingTransport());
   const levels = new Map<number, number>();
@@ -125,7 +134,14 @@ async function loadRealServices(context: SmartServicesContext): Promise<SmartSer
     views.close();
     close();
   };
-  return { reader, sam, plan: (preset) => reader.plan(preset), encoderSource, close: closeAll };
+  return {
+    reader,
+    sam,
+    plan: (preset) => reader.plan(preset),
+    encoderSource,
+    failed,
+    close: closeAll,
+  };
 }
 
 export function withEmbedderWarm(
@@ -148,18 +164,27 @@ export const loadSmartServices: SmartServicesLoader = (context) => {
   return loadWarmedRealServices(context);
 };
 
-type SharedEntry = { readonly loaded: Promise<SmartServices>; holders: number };
+type SharedEntry = {
+  readonly loaded: Promise<SmartServices>;
+  holders: number;
+  failed: () => boolean;
+};
 
 export function shareServices(loader: SmartServicesLoader): SmartServicesLoader {
   const shared = new Map<string, SharedEntry>();
   return (context) => {
     const key = serverFirst(context) ? "server-first" : "browser";
     let entry = shared.get(key);
-    if (entry === undefined) {
-      const created: SharedEntry = { loaded: loader(context), holders: 0 };
-      created.loaded.catch(() => {
-        if (shared.get(key) === created) shared.delete(key);
-      });
+    if (entry === undefined || entry.failed()) {
+      const created: SharedEntry = { loaded: loader(context), holders: 0, failed: () => false };
+      created.loaded.then(
+        (services) => {
+          created.failed = () => services.failed?.() ?? false;
+        },
+        () => {
+          if (shared.get(key) === created) shared.delete(key);
+        },
+      );
       shared.set(key, created);
       entry = created;
     }

@@ -21,6 +21,7 @@ export function smartStatusOf(snapshot: SmartSnapshot): SmartStatus {
 const messageWords: ReadonlyMap<string, string> = new Map([
   ["The model is not running yet", "Not running"],
   ["The model could not load its files", "Not loaded"],
+  ["The model stopped working", "Stopped"],
   ["This area has no pixels yet", "No pixels"],
   ["This area is too small for smart select", "Too small"],
   ["Smart select could not outline that", "No outline"],

@@ -42,6 +42,14 @@
 | 28 | small | `learner/type-learner.ts`, `train` | Corrections that were taken back still decide the predictions, until enough new ones come. Teach 10, forget all 10 and predict. | An answer from the forgotten corrections | No answer, as after a reopened slide | Fixed. `test/learner/type-learner.test.ts` fails without it. |
 | 29 | small | `instanseg/input.ts`, `networkInput` | A strip narrower than its padding (under 9 px) is filled from the next row or channel. The app does not use this code today. | Channel 1 holds values of channel 0 | Mirrored | Fixed, with a test in `test/instanseg/input.test.ts`. Larger inputs are unchanged. |
 | 30 | medium | `sam/smart-prompt.ts`, `samPixels`, called by `smart-session.ts` | The encoder input is prepared on the main thread, each time the view rests on a new area with smart select on. | 34.8, 35.0 and 34.9 ms for patches of 256, 512 and 1024 px | 5.1, 6.6 and 9.7 ms | Fixed. All values are the same in nine patch sizes from 1 to 2300 px. `test/sam/sam-pixels.test.ts` fails without it. |
+| 31 | serious | `aiseg/smart-services.ts` in `apps/web`, `shareServices` | The button that starts the model again gets the same failed model back, so smart select stays dead until the page is reloaded. A worker that crashed showed no button at all. Fail the first start and press "Start the model". | Every later click fails | A new model starts and the click is outlined. The type learner leaves the failed model too, and a stopped worker says so with the same button | Fixed. `test/shared-smart-services.test.ts` and `e2e/smart-select.spec.ts` fail without it. |
+| 32 | medium | `aiseg/smart-session.ts` in `apps/web` | When the auto tool or the type learner pushes an area of smart select out of the six embeddings, the click there fails and every repeat fails too. Two users of an engine that holds one embedding. | "Smart select could not outline that" on each click | The area is encoded again and the click is answered | Fixed. `test/shared-model-eviction.test.ts` fails without it. |
+| 33 | medium | `aiseg/smart-session.ts` in `apps/web`, `prewarm` | A click waits behind every view that was queued on the way. Rest on three views, then click on a fourth, with a fake encoder of 900 ms on a simulated clock. | 3,340 ms | 1,540 ms, the running encode and its own | Fixed. A prewarm waits until the model is free and is dropped when the view moves on, as ADR 0256 (embedding prewarm) accepts one running encode only. The test is in `test/aiseg-smart-prewarm.test.ts`. |
+| 34 | serious | `sam/ort-runtime.ts` and `sam/worker-client.ts` | A lost GPU is never noticed. Crash the GPU process of Chrome after an encode with the real 4-bit encoder and encode twice more. | The first encode fails and the second gave no answer in 30 s | The client stops at once, running and later requests are rejected, and a new client encodes on WebGPU again | Fixed. With finding 31 the bar offers to start the model again. `sam-bench/device-loss.spec.ts` fails without it and runs only where the models are exported. Two tests in `test/sam/worker-client.test.ts` run everywhere. |
+| 35 | medium | `sam/inference-engine.ts`, `startUp` | One failed download of the WebGPU encoder sends the session to WebAssembly, where an encode takes 5.3 to 5.9 s. | WebAssembly for the whole session | One more try after 1 s, then WebGPU | Fixed, with a test in `test/sam/inference-engine.test.ts`. A graph that is not published still falls back at once, as ADR 0253 (SAM inference worker) says. |
+| 36 | medium | `sam/ort-runtime.ts` | A failed load of the WebAssembly file is kept, so the fallback fails with it and the model does not start. | One request, then the same error for good | One more try after 1 s, and a failure is not remembered | Fixed. `test/sam/wasm-binary.test.ts` fails without it. |
+| 37 | small | `sam/model-cache.ts` | No model loads when the browser refuses to open, read or clean its cache, although it could be downloaded. | The load fails | The model is downloaded | Fixed, with two tests in `test/sam/model-cache.test.ts`. |
+| 38 | small | `sam/worker-client.ts`, `ready` | `ready` never settles when the client is closed during its start. Nothing in the app waits for it today. | Never settles | Rejected with `SamClientClosedError` | Fixed, with a test in `test/sam/worker-client.test.ts`. |
 
 The times in rows 5 and 6 come from Node on the same Mac, not from the browser. They are means of 40 runs and the median of 3 runs. Row 13 is also from Node, against a local server. Row 30 is from Node too, the median of 25 runs at a load of 5.5 to 7.3, so it is not a browser number. Row 15 is from headless Chrome, the median of 9 posts to 6 workers with indexes of 0.97, 5.56 and 8.46 MB of JSON. Reading the message in a worker took 1.7, 8.7 and 13.7 ms before, and parsing the text takes 1.0, 6.1 and 9.1 ms, measured on the page.
 
@@ -53,7 +61,7 @@ The times in rows 5 and 6 come from Node on the same Mac, not from the browser. 
 | 2 | Input | done, suspicion 5 shown and fixed (finding 11) |
 | 3 | Pixel sources and decoding | done, eight of nine suspicions shown and fixed (findings 7, 8, 9, 10, 12, 13, 14 and 15), one looked at and not a fault |
 | 4 | Overlays, nuclei, patches and seen area | done, ten findings (16 to 25) |
-| 5 | Models in the browser: instanseg, learner, sam, access, and `index.ts` | read whole, five findings fixed (26 to 30), eight suspicions still to test |
+| 5 | Models in the browser: instanseg, learner, sam, access, and `index.ts` | done, thirteen findings fixed (26 to 38) |
 | 6 | `apps/web/src/viewer`, first part | not started |
 | 7 | `apps/web/src/viewer`, second part | not started |
 | 8 | `apps/web/src/viewer`, third part | not started |
@@ -353,18 +361,12 @@ Row 16 is from a production build in headless Chrome, 1440 by 900, on `CMU-1.svs
 
 Read whole on 2026-12-24: 26 files and 4,801 lines. No file of this part is left to read. `index.ts` was the only file directly in `src`. It holds exports and nothing else.
 
-### Suspected, not shown
+### The eight suspicions
 
-These come from reading the code. None has been run yet, and the first four look medium or worse.
+All eight were shown by a test and fixed. They are findings 31 to 38 at the top. None was left as "looked at and not a fault". Two effects of the fixes are on purpose.
 
-1. The button that starts the model again may never help. `startModel` in `smart-layer.tsx` asks `shareServices` for a new model before the failed one is let go, so it should get the same failed client back. The type learner can hold that client too. A test that fails the first start and presses the button would show it. A fix needs `shareServices` to drop a client whose start failed or whose worker stopped.
-2. Smart select may lose an area for good. The worker keeps six embeddings for all its users, but `evicted` is told only to the caller of that encode. When the auto tool or the type learner pushes out an area of smart select, `smart-session.ts` still counts it as held, and each click there should fail with "No embedding is held". Two users of one engine with a capacity of one would show it.
-3. A click may wait behind several encodes. Each rest of the view queues a prewarm, and a queued one is not dropped when the view moves on. ADR 0256 (embedding prewarm) accepts waiting for one running encode, not for a queue. Three prewarms and a click on a slow fake encoder would show it.
-4. A lost GPU device in the inference worker is never noticed, so each later encode should fail until the slide is closed, with no offer to start again. Destroying the device in the real worker (`sam-bench`) and encoding again would show it.
-5. One failed download of the WebGPU encoder sends the whole session to WebAssembly, where an encode takes 5.3 to 5.9 s. `startUp` in `inference-engine.ts` does not tell a network fault from a GPU fault. A cache that fails once would show it.
-6. `ort-runtime.ts` keeps a failed load of the WebAssembly file, so the fallback fails with it. A fetch that fails once would show it.
-7. `model-cache.ts` does not load a model at all when `caches.open` or `match` is refused, although it could download it. A cache store that rejects would show it.
-8. `ready` of `createSamClient` never settles when the client is closed during its start. Nothing in the app waits for it today.
+- On the Best model a prewarm of a new view now waits for the answer to the view before it, because an encode there includes the call to the server. A click never waits for that call to be sent.
+- A start without any network shows its message one to two seconds later than before, because each download is tried twice.
 
 ### Checked and found sound
 
