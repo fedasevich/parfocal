@@ -2,6 +2,16 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.133.1 (2026-12-24)
+
+### Fixes
+
+- IAM-027: Stack the sign-up fields and let setup finish without a workspace
+
+### Docs
+
+- PILOT-116: Add the redesign of the AI's answer in the decision card
+
 ## v0.133.0 (2026-12-24)
 
 ### Features
@@ -22,10 +32,10 @@ Every release of Parfocal, generated from Conventional Commits by git-cliff. Run
 
 ### Docs
 
-- PILOT-111: Walk the workspace settings under Admin on the deployed app
-- PILOT-111: Log and tick the Admin settings walk
 - EXP-022: Log the list of old study sessions in the backup
 - PILOT-010: Tick the study after the owner's second walk
+- PILOT-111: Walk the workspace settings under Admin on the deployed app
+- PILOT-111: Log and tick the Admin settings walk
 - PILOT-104: Log and tick the AI run names
 
 ### Tests
