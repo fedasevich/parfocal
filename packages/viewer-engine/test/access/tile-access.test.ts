@@ -133,4 +133,53 @@ describe("tile access", () => {
     assert.deepEqual(lab.refusals, ["bad-signature"]);
     assert.equal(lab.mints, 2);
   });
+
+  test("tiles refused one after another for the same old token share one renewal", async () => {
+    let mints = 0;
+    const access = new TileAccess(() => {
+      mints += 1;
+      return Promise.resolve({ token: `token-${mints}`, lifetimeSeconds: LIFETIME_SECONDS });
+    });
+    await access.token();
+    const answers: (() => void)[] = [];
+    const edge: Fetcher = (_input, init) => {
+      const old = new Headers(init.headers).get("Authorization") === "Bearer token-1";
+      if (!old) return Promise.resolve(new Response("tile", { status: 206 }));
+      return new Promise((resolve) => {
+        answers.push(() => resolve(new Response(null, { status: 401 })));
+      });
+    };
+    const reads = Array.from({ length: 20 }, () => access.fetch(URL, {}, edge));
+    await new Promise((resolve) => setImmediate(resolve));
+    for (const answer of answers) {
+      answer();
+      await new Promise((resolve) => setImmediate(resolve));
+    }
+    const statuses = (await Promise.all(reads)).map((response) => response.status);
+    assert.ok(statuses.every((status) => status === 206));
+    assert.equal(mints, 2);
+  });
+
+  test("a failed early renewal is not asked again for every tile", async () => {
+    const lab = new Lab();
+    let failing = false;
+    let asked = 0;
+    const access = new TileAccess((previous) => {
+      asked += 1;
+      return failing ? Promise.reject(new Error("offline")) : lab.mint(previous);
+    }, lab.clock);
+    await access.token();
+    failing = true;
+    asked = 0;
+    for (let step = 0; step < 600; step += 1) {
+      lab.nowMs = START_MS + 301_000 + step * 100;
+      assert.equal((await access.fetch(URL, {}, lab.edge)).status, 206);
+      await new Promise((resolve) => setImmediate(resolve));
+    }
+    assert.ok(asked <= 13, `asked ${asked} times in 60 s`);
+    failing = false;
+    lab.nowMs = START_MS + 580_000;
+    assert.equal((await access.fetch(URL, {}, lab.edge)).status, 206);
+    assert.deepEqual(lab.refusals, []);
+  });
 });

@@ -15,10 +15,12 @@ type Held = {
 
 export const REFRESH_SHARE = 0.5;
 export const SAFETY_MS = 30_000;
+export const RETRY_MS = 5_000;
 
 export class TileAccess {
   private held: Held | null = null;
   private pending: Promise<Held> | null = null;
+  private retryAt = 0;
   private readonly mint: Mint;
   private readonly now: Clock;
 
@@ -33,18 +35,22 @@ export class TileAccess {
     if (held === null || now >= held.staleAt) {
       return (await this.refresh()).token;
     }
-    if (now >= held.refreshAt) {
-      this.refresh().catch(() => undefined);
+    if (now >= held.refreshAt && now >= this.retryAt) {
+      this.refresh().catch(() => {
+        this.retryAt = this.now() + RETRY_MS;
+      });
     }
     return held.token;
   }
 
   async fetch(input: string, init: RequestInit = {}, fetcher: Fetcher = fetch): Promise<Response> {
-    const first = await fetcher(input, withToken(init, await this.token()));
+    const token = await this.token();
+    const first = await fetcher(input, withToken(init, token));
     if (first.status !== 401) {
       return first;
     }
-    const fresh = await this.refresh();
+    const held = this.held;
+    const fresh = held !== null && held.token !== token ? held : await this.refresh();
     return fetcher(input, withToken(init, fresh.token));
   }
 
