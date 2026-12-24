@@ -1,5 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { type SearchHit, useListProjects, useSearch } from "@parfocal/api-client";
+import { EmptyLine } from "@parfocal/ui/components/banner";
 import { Icon } from "@parfocal/ui/components/icon";
 import { SegmentedControl } from "@parfocal/ui/components/segmented-control";
 import { SkeletonRows } from "@parfocal/ui/components/skeleton";
@@ -142,15 +143,15 @@ export function SearchScreen({
       />
       <div aria-live="polite" className="grid max-w-[760px] gap-2" data-phi="">
         {!ready ? (
-          <p className="m-0 text-body-sm text-fg-dim">
+          <EmptyLine>
             <Trans>Type at least two letters to search.</Trans>
-          </p>
+          </EmptyLine>
         ) : found.isPending && !onlyActions ? (
           <SkeletonRows label={t`Searching`} rows={4} columns={2} />
         ) : total === 0 ? (
-          <p className="m-0 text-body-sm text-fg-dim">
+          <EmptyLine>
             <Trans>Nothing matches "{trimmed}".</Trans>
-          </p>
+          </EmptyLine>
         ) : (
           <p className="m-0 text-body-sm text-fg-dim">{plural(total, "result")}</p>
         )}

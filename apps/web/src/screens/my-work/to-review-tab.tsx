@@ -9,6 +9,7 @@ import {
   useListNotifications,
   useListProjects,
 } from "@parfocal/api-client";
+import { Banner, EmptyLine } from "@parfocal/ui/components/banner";
 import { Button } from "@parfocal/ui/components/button";
 import { Keycap } from "@parfocal/ui/components/keycap";
 import { PersonAvatar } from "@parfocal/ui/components/person";
@@ -25,14 +26,7 @@ import { okData } from "../placeholder.tsx";
 import { useSlideProgress } from "../slide-progress.ts";
 import { SlideThumb } from "../slide-thumb.tsx";
 import { FinishedSection } from "./finished-section.tsx";
-import {
-  Callout,
-  PreviewPanel,
-  SectionLabel,
-  scopeWords,
-  ThreadsValue,
-  useOpenThreads,
-} from "./parts.tsx";
+import { PreviewPanel, SectionLabel, scopeWords, ThreadsValue, useOpenThreads } from "./parts.tsx";
 import { minutesLeft, slidePosition } from "./review-progress.ts";
 import { TaskCard } from "./task-card.tsx";
 import {
@@ -159,11 +153,11 @@ function SideColumn({ hasAdjudications }: { hasAdjudications: boolean }) {
           <Trans>Nothing new for you.</Trans>
         </span>
       )}
-      <Callout>
+      <Banner tone="info" inline>
         {hasAdjudications
           ? t`Reviewers stay anonymous to you in the adjudicator view, so each decision is about the tissue.`
           : t`Each slide saves as you go. Nothing is lost if you close the tab or get called away.`}
-      </Callout>
+      </Banner>
     </div>
   );
 }
@@ -287,9 +281,9 @@ export function ToReviewTab({
           <Trans>Your tasks</Trans>
         </SectionLabel>
         {active.length === 0 && adjudications.length === 0 ? (
-          <span className="text-body-sm text-fg-dim">
+          <EmptyLine>
             <Trans>Nothing to review. New tasks show here.</Trans>
-          </span>
+          </EmptyLine>
         ) : (
           <ul aria-label={t`Your tasks`} className="m-0 flex list-none flex-col gap-3 p-0">
             {adjudications.map((item) => {

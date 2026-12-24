@@ -45,20 +45,15 @@ export function AddPersonDialog({
       }}
       title={t`Add ${person.name} to ${project.code}?`}
       subtitle={t`They asked for access. They join as a reviewer and see this project from then on.`}
+      error={failure}
       primaryLabel={t`Add as reviewer`}
       primaryBusy={busy}
       onPrimary={() => void add()}
       onCancel={onClose}
     >
-      {failure ? (
-        <p role="alert" className="text-body-sm text-bad">
-          {failure}
-        </p>
-      ) : (
-        <p className="text-body-sm text-fg-dim">
-          <Trans>You can change their role later in the project settings.</Trans>
-        </p>
-      )}
+      <p className="text-body-sm text-fg-dim">
+        <Trans>You can change their role later in the project settings.</Trans>
+      </p>
     </SmallModal>
   );
 }

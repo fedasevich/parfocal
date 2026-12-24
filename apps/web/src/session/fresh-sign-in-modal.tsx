@@ -1,6 +1,7 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { ApiError, confirmFreshSignIn } from "@parfocal/api-client";
+import { InlineError } from "@parfocal/ui/components/banner";
 import { Input } from "@parfocal/ui/components/input";
 import { SmallModal, SmallModalZone } from "@parfocal/ui/components/small-modal";
 import { TextLink } from "@parfocal/ui/components/text-link";
@@ -93,13 +94,13 @@ export function FreshSignInModal({
               setProblem(null);
             }}
           />
-          <p
-            id="fresh-sign-in-note"
-            role={error ? "alert" : undefined}
-            className={error ? "m-0 text-body-sm text-bad" : "m-0 text-body-sm text-fg-dim"}
-          >
-            {error ?? <Trans>Nothing is signed until it is checked.</Trans>}
-          </p>
+          {error ? (
+            <InlineError id="fresh-sign-in-note">{error}</InlineError>
+          ) : (
+            <p id="fresh-sign-in-note" className="m-0 text-body-sm text-fg-dim">
+              <Trans>Nothing is signed until it is checked.</Trans>
+            </p>
+          )}
           <TextLink onClick={signInThroughOrganisation}>
             <Trans>Sign in with your organisation instead</Trans>
           </TextLink>

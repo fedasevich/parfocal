@@ -82,7 +82,7 @@ export const stillToReplace: Record<string, TagCounts> = {
   "viewer/compare-panes.tsx": { button: 5 },
   "viewer/pane-turn.tsx": { button: 3 },
   "viewer/performance-hud.tsx": { button: 1 },
-  "viewer/picked-cell-retype.tsx": { button: 2 },
+  "viewer/picked-cell-retype.tsx": { button: 1 },
   "viewer/stage-focus.tsx": { button: 1 },
   "viewer/stage-guided-card.tsx": { button: 1 },
 };

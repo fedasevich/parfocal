@@ -18,15 +18,6 @@ export const SectionLabel = ({ children }: { children: ReactNode }) => (
   <span className="text-caption font-semibold text-fg-dim">{children}</span>
 );
 
-export function Callout({ children }: { children: ReactNode }) {
-  return (
-    <div className="flex items-start gap-2.25 rounded-lg border border-line bg-chrome-2 px-3 py-2.5 text-body-sm text-fg-dim">
-      <Icon name="info" className="mt-0.5 shrink-0" />
-      <span>{children}</span>
-    </div>
-  );
-}
-
 export function RowThumb({
   slideId,
   file,
@@ -117,12 +108,7 @@ export function useOpenThreads(slideId: string | undefined) {
 export function ThreadsValue({ anchors }: { anchors: string[] }) {
   const { t } = useLingui();
 
-  if (anchors.length === 0)
-    return (
-      <>
-        <Trans>None</Trans>
-      </>
-    );
+  if (anchors.length === 0) return <Trans>None</Trans>;
   return (
     <>
       {anchors.length} {anchors.length === 1 ? t`thread` : t`threads`}

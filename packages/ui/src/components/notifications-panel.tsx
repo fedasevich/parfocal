@@ -102,6 +102,15 @@ function NotificationRow({
   );
 }
 
+function NotificationsEmpty({ children }: { children: React.ReactNode }) {
+  return (
+    <li className="flex items-center gap-2 px-4 py-6 text-body-sm text-fg-dim">
+      <Icon name="check" />
+      {children}
+    </li>
+  );
+}
+
 function NotificationsPanel({
   items,
   onOpen,
@@ -165,10 +174,9 @@ function NotificationsPanel({
         {shown.length > 0 ? (
           shown.map((item) => <NotificationRow key={item.id} item={item} onOpen={onOpen} />)
         ) : (
-          <li className="flex items-center gap-2 px-4 py-6 text-body-sm text-fg-dim">
-            <Icon name="check" />
+          <NotificationsEmpty>
             {unreadOnly ? t`Nothing unread here` : t`Nothing here yet`}
-          </li>
+          </NotificationsEmpty>
         )}
       </ul>
       <div className="flex items-center justify-between px-4 py-3">
@@ -194,6 +202,7 @@ export {
   type NotificationGroup,
   type NotificationItem,
   NotificationRow,
+  NotificationsEmpty,
   NotificationsPanel,
   type NotificationsPanelProps,
 };

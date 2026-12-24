@@ -65,15 +65,8 @@ export function ProjectDeleteDialog({
       }}
       title={deleteTitle(project.code)}
       subtitle={t`${project.name} leaves every list and link for every member.`}
-      hint={
-        failure ? (
-          <span role="alert" className="text-bad">
-            {failure}
-          </span>
-        ) : (
-          t`The delete is kept in the audit log.`
-        )
-      }
+      error={failure}
+      hint={t`The delete is kept in the audit log.`}
       primaryLabel={t`Delete project`}
       primaryBusy={busy}
       blockers={tried ? blockers : []}

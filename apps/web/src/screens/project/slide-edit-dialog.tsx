@@ -91,15 +91,8 @@ export function SlideEditDialog({
           ? t`Outside any folder. Label and stain.`
           : t`Folder ${folderName}. Label and stain.`
       }
-      hint={
-        failure ? (
-          <span role="alert" className="text-bad">
-            {failure}
-          </span>
-        ) : (
-          t`Every change is kept in the audit log.`
-        )
-      }
+      error={failure}
+      hint={t`Every change is kept in the audit log.`}
       primaryLabel={t`Save slide`}
       primaryBusy={busy}
       blockers={tried ? blockers : []}

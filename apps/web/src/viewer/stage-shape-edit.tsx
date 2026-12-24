@@ -1,5 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import type { EditDraft } from "@parfocal/api-client";
+import { InlineError } from "@parfocal/ui/components/banner";
 import { Button } from "@parfocal/ui/components/button";
 import { useEffect, useMemo, useRef } from "react";
 import {
@@ -250,9 +251,9 @@ export function StageShapeEditBar({
           : hints[tool]}
       </p>
       {tool === "handles" && crossing ? (
-        <p data-testid="outline-crossing" role="status" className="m-0 text-body-sm text-bad">
+        <InlineError data-testid="outline-crossing" role="status">
           {t`Outline crosses itself`}
-        </p>
+        </InlineError>
       ) : null}
       {tool === "handles" && asking ? (
         <div data-testid="outline-leave" className="flex flex-col gap-2">

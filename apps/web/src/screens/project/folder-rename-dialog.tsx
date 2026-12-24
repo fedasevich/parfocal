@@ -67,15 +67,8 @@ export function FolderRenameDialog({
       }}
       title={t`Rename folder`}
       subtitle={t`Folder ${folder.name}`}
-      hint={
-        failure ? (
-          <span role="alert" className="text-bad">
-            {failure}
-          </span>
-        ) : (
-          t`The rename is kept in the audit log.`
-        )
-      }
+      error={failure}
+      hint={t`The rename is kept in the audit log.`}
       primaryLabel={t`Rename folder`}
       primaryDisabled={unchanged}
       primaryBusy={busy}

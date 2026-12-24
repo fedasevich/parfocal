@@ -2,6 +2,7 @@ import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { ReviewObject } from "@parfocal/api-client";
 import { AreaCallButtons } from "@parfocal/ui/components/area-call";
+import { InlineError } from "@parfocal/ui/components/banner";
 import { Button } from "@parfocal/ui/components/button";
 import { MentionField, MentionText, type PickerKey } from "@parfocal/ui/components/comment-thread";
 import { DecisionButtons, type ProjectClass } from "@parfocal/ui/components/decision-buttons";
@@ -598,15 +599,13 @@ export function ObjectCard({
           </div>
         )}
         {pending ? (
-          <span className="inline-flex items-center gap-2 text-body-sm text-warn">
-            <Icon name="clock" />
+          <InlineError tone="warn" icon="clock" role="status">
             <Trans>Not saved yet. It saves when the connection is back.</Trans>
-          </span>
+          </InlineError>
         ) : lockLine ? (
-          <span className="inline-flex items-center gap-2 text-body-sm text-warn">
-            <Icon name={lockLine.icon} />
+          <InlineError tone="warn" icon={lockLine.icon} role="status">
             {lockLine.text}
-          </span>
+          </InlineError>
         ) : null}
         {coach}
       </CardPart>

@@ -111,15 +111,8 @@ export function SlideProjectMoveDialog({
         count === 1 ? t`Move slide ${first} to a project` : t`Move ${count} slides to a project`
       }
       subtitle={t`The slides leave their folders and land outside any folder in the project you pick.`}
-      hint={
-        problem ? (
-          <span role="alert" className="text-bad">
-            {problem}
-          </span>
-        ) : (
-          t`The move is kept in the audit log of both projects.`
-        )
-      }
+      error={problem}
+      hint={t`The move is kept in the audit log of both projects.`}
       primaryLabel={t`Move slides`}
       primaryBusy={busy}
       primaryDisabled={target === undefined || preview === undefined || refusal !== undefined}

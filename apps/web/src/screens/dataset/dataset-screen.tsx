@@ -19,6 +19,7 @@ import {
   useListDatasetVersions,
   useListPatchExports,
 } from "@parfocal/api-client";
+import { Banner, InlineState } from "@parfocal/ui/components/banner";
 import { Button } from "@parfocal/ui/components/button";
 import { Checkbox } from "@parfocal/ui/components/checkbox";
 import { Breadcrumbs } from "@parfocal/ui/components/flow-page";
@@ -828,14 +829,9 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
         {refusal === null ? <StepStrip steps={strip} /> : null}
       </header>
       {refusal !== null ? (
-        <p
-          role="alert"
-          className="m-0 flex items-start gap-2 rounded-lg border border-line bg-surf-panel p-4 text-body text-bad"
-          data-testid="dataset-refusal"
-        >
-          <Icon name="info" className="mt-0.5 shrink-0" />
-          <span>{refusal}</span>
-        </p>
+        <Banner tone="bad" icon="info" inline data-testid="dataset-refusal">
+          {refusal}
+        </Banner>
       ) : null}
       {review && !unsignedReview ? (
         <FinalLayer status={base?.final_layer} building={rebuild.isPending} onBuild={buildNow} />
@@ -917,14 +913,9 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
                 <Trans>Frozen versions</Trans>
               </h3>
               {versions.length === 0 ? (
-                <p
-                  className="m-0 rounded-lg border border-dashed border-line p-4 text-body-sm text-fg-dim"
-                  data-testid="dataset-no-versions"
-                >
-                  <Trans>
-                    No version is frozen yet. Freeze one above to download it or cut patches.
-                  </Trans>
-                </p>
+                <InlineState title={t`No version is frozen yet`} data-testid="dataset-no-versions">
+                  <Trans>Freeze one above to download it or cut patches.</Trans>
+                </InlineState>
               ) : (
                 <ul
                   className="m-0 list-none rounded-lg border border-line bg-surf-panel p-0"

@@ -20,6 +20,7 @@ import {
   useNudgeReviewer,
 } from "@parfocal/api-client";
 import type { LinkRenderer } from "@parfocal/ui/components/app-shell";
+import { Banner, InlineState } from "@parfocal/ui/components/banner";
 import { Button } from "@parfocal/ui/components/button";
 import { KeyValueList } from "@parfocal/ui/components/connect-model";
 import type { ProjectClass } from "@parfocal/ui/components/decision-buttons";
@@ -425,19 +426,17 @@ export function QueueScreen({ taskId }: { taskId: string }) {
         </section>
         {locked ? (
           <section className="col-span-2 grid min-h-60 place-items-center rounded-zone bg-surf-panel p-8 text-center">
-            <div className="grid justify-items-center gap-2 text-body-sm text-fg-dim">
-              <Icon name="lock" size="md" />
-              <b className="text-fg">
-                <Trans>Nothing to decide yet</Trans>
-              </b>
-              <span>
-                {alone ? (
-                  <Trans>Decisions open here once the review is in.</Trans>
-                ) : (
-                  <Trans>Decisions open here once both reviews are in.</Trans>
-                )}
-              </span>
-            </div>
+            <InlineState
+              icon="lock"
+              className="text-left"
+              title={<Trans>Nothing to decide yet</Trans>}
+            >
+              {alone ? (
+                <Trans>Decisions open here once the review is in.</Trans>
+              ) : (
+                <Trans>Decisions open here once both reviews are in.</Trans>
+              )}
+            </InlineState>
           </section>
         ) : row ? (
           <>
@@ -901,9 +900,8 @@ function DecidePanel({
     <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
       {head}
       {row.edited ? (
-        <div className="grid gap-2.5 rounded-zone bg-[color-mix(in_srgb,var(--warn)_14%,transparent)] p-3 text-body-sm text-fg">
-          <Icon name="warn" className="text-warn" />
-          <span>
+        <Banner tone="warn" inline role="status" className="items-start [&>svg]:mt-0.5">
+          <span className="block">
             <Trans>
               {row.object} was redrawn by {nameOf(row.edited.by_user_id)} on{" "}
             </Trans>
@@ -919,7 +917,7 @@ function DecidePanel({
               </Trans>
             )}
           </span>
-          <div className="flex flex-wrap gap-2">
+          <span className="mt-2.5 flex flex-wrap gap-2">
             <Button onClick={onLookAgain}>
               {look.reviewers === 1 ? (
                 <Trans>Ask the reviewer to look again</Trans>
@@ -930,8 +928,8 @@ function DecidePanel({
             <Button variant="ghost" onClick={onKeep}>
               <Trans>Keep the decisions</Trans>
             </Button>
-          </div>
-        </div>
+          </span>
+        </Banner>
       ) : null}
       <DecisionButtons
         decisionStyle={look.style.kind}

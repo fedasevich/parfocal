@@ -1,8 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useListNotifications, useMarkNotificationsRead } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
-import { Icon } from "@parfocal/ui/components/icon";
-import { NotificationRow } from "@parfocal/ui/components/notifications-panel";
+import { NotificationRow, NotificationsEmpty } from "@parfocal/ui/components/notifications-panel";
 import { NotificationSkeletonRow } from "@parfocal/ui/components/notifications-skeleton";
 import { useBusy } from "@parfocal/ui/hooks/use-busy";
 import { useState } from "react";
@@ -109,10 +108,9 @@ export function NotificationsScreen({ size }: { size: number }) {
           onOpen={(id, link, read) => void open(id, link, read)}
         />
         {empty ? (
-          <li className="flex items-center gap-2 px-4 py-6 text-body-sm text-fg-dim">
-            <Icon name="check" />
+          <NotificationsEmpty>
             <Trans>Nothing here yet</Trans>
-          </li>
+          </NotificationsEmpty>
         ) : null}
       </ul>
     </main>

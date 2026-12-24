@@ -17,6 +17,7 @@ import {
   useListProjects,
   useSetMySettingLayers,
 } from "@parfocal/api-client";
+import { InlineState } from "@parfocal/ui/components/banner";
 import { Button } from "@parfocal/ui/components/button";
 import { Icon, type IconName } from "@parfocal/ui/components/icon";
 import { Keycap } from "@parfocal/ui/components/keycap";
@@ -557,39 +558,38 @@ function HomeWithoutData({
       {error === null ? (
         <HomeSkeletonBody label={t`Loading your home`} />
       ) : kind === "forbidden" ? (
-        <section
+        <InlineState
           aria-label={t`No workspace yet`}
-          className="grid max-w-xl gap-3 rounded-xl border border-line bg-chrome p-4"
+          role="region"
+          icon="info"
+          className="max-w-2xl"
+          title={<Trans>You are not in a workspace yet</Trans>}
+          action={
+            <Button onClick={() => void goTo("/setup")}>
+              <Trans>Set up a workspace</Trans>
+            </Button>
+          }
         >
-          <b className="text-body font-semibold text-fg">
-            <Trans>You are not in a workspace yet</Trans>
-          </b>
-          <span className="text-body-sm text-fg-dim">
-            <Trans>
-              Your projects, tasks and slides show here once you join one. Open the invitation from
-              your email, or set up a workspace of your own.
-            </Trans>
-          </span>
-          <Button className="justify-self-start" onClick={() => void goTo("/setup")}>
-            <Trans>Set up a workspace</Trans>
-          </Button>
-        </section>
+          <Trans>
+            Your projects, tasks and slides show here once you join one. Open the invitation from
+            your email, or set up a workspace of your own.
+          </Trans>
+        </InlineState>
       ) : (
-        <section
+        <InlineState
           aria-label={t`Home did not load`}
           role="alert"
-          className="grid max-w-xl gap-3 rounded-xl border border-line bg-chrome p-4"
+          icon="warn"
+          className="max-w-2xl"
+          title={<Trans>Your home could not load</Trans>}
+          action={
+            <Button onClick={retry}>
+              <Trans>Try again</Trans>
+            </Button>
+          }
         >
-          <b className="text-body font-semibold text-fg">
-            <Trans>Your home could not load</Trans>
-          </b>
-          <span className="text-body-sm text-fg-dim">
-            <Trans>Nothing is lost. Try again, or open My work from the sidebar.</Trans>
-          </span>
-          <Button className="justify-self-start" onClick={retry}>
-            <Trans>Try again</Trans>
-          </Button>
-        </section>
+          <Trans>Nothing is lost. Try again, or open My work from the sidebar.</Trans>
+        </InlineState>
       )}
     </main>
   );

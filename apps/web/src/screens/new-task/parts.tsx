@@ -1,5 +1,6 @@
+import { InlineError } from "@parfocal/ui/components/banner";
 import { Checkbox } from "@parfocal/ui/components/checkbox";
-import { Icon, type IconName } from "@parfocal/ui/components/icon";
+import type { IconName } from "@parfocal/ui/components/icon";
 import { RadioGroup, RadioGroupItem } from "@parfocal/ui/components/radio-group";
 import { Switch } from "@parfocal/ui/components/switch";
 import { cn } from "@parfocal/ui/lib/utils";
@@ -21,13 +22,7 @@ export function FieldNote({
   return (
     <div className="flex items-baseline gap-3">
       {error ? (
-        <p
-          role="alert"
-          className="m-0 flex flex-1 items-start gap-1.5 text-body-sm leading-[1.45] text-bad"
-        >
-          <Icon name="warn" className="mt-0.5" />
-          <span>{error}</span>
-        </p>
+        <InlineError className="flex-1">{error}</InlineError>
       ) : (
         <p className="m-0 flex-1 text-body-sm leading-[1.45] text-fg-dim">{help}</p>
       )}
@@ -38,10 +33,14 @@ export function FieldNote({
 
 export function Warn({ icon = "warn", children }: { icon?: IconName; children: ReactNode }) {
   return (
-    <div className="flex items-start gap-1.5 text-body-sm leading-[1.45] text-warn">
-      <Icon name={icon} className="mt-0.5 shrink-0" />
-      <span className="[&_a]:underline [&_a]:underline-offset-2">{children}</span>
-    </div>
+    <InlineError
+      tone="warn"
+      icon={icon}
+      live={false}
+      className="[&_a]:underline [&_a]:underline-offset-2"
+    >
+      {children}
+    </InlineError>
   );
 }
 

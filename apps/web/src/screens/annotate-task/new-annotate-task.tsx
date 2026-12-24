@@ -17,6 +17,7 @@ import {
   type PresetKey,
   PresetPicker,
 } from "@parfocal/ui/components/annotate-task";
+import { InlineError } from "@parfocal/ui/components/banner";
 import { Button } from "@parfocal/ui/components/button";
 import { DatePicker } from "@parfocal/ui/components/date-picker";
 import { FlowBar, FlowPage, type FlowStep, SummaryRows } from "@parfocal/ui/components/flow-page";
@@ -451,9 +452,9 @@ export function NewAnnotateTask({ projectId, step, preset, slides, onStep }: New
       {step === "send" && !created ? (
         <Zone title={t`Send`} sub={t`One last look before the experts get the task.`}>
           {failed ? (
-            <p className="m-0 text-body-sm text-bad" role="alert">
+            <InlineError>
               <Trans>The task could not be created. Try again.</Trans>
-            </p>
+            </InlineError>
           ) : null}
           <SummaryRows
             rows={[

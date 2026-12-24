@@ -1,4 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { InlineError } from "@parfocal/ui/components/banner";
 import { SkeletonPanel } from "@parfocal/ui/components/skeleton";
 import type { ReactNode } from "react";
 
@@ -39,9 +40,9 @@ export function QueryState({ label, isPending, error, children }: QueryStateProp
   if (isPending) return <SkeletonPanel label={t`Loading ${label}`} sections={4} />;
   if (error) {
     return (
-      <p role="alert" className="text-bad text-body">
+      <InlineError>
         <Trans>Could not load {label}.</Trans>
-      </p>
+      </InlineError>
     );
   }
   return <section aria-label={label}>{children}</section>;

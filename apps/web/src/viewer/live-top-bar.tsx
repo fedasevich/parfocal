@@ -7,6 +7,7 @@ import {
   useListProjectSlides,
 } from "@parfocal/api-client";
 import { reducedMotionQuery } from "@parfocal/tokens";
+import { InlineError } from "@parfocal/ui/components/banner";
 import { Button } from "@parfocal/ui/components/button";
 import { Icon } from "@parfocal/ui/components/icon";
 import { Popover, PopoverContent, PopoverTrigger } from "@parfocal/ui/components/popover";
@@ -421,13 +422,9 @@ function TopBar({
           iconWhenNarrow
         />
         {onSubmit && reviewTask && directFailed ? (
-          <span
-            role="alert"
-            data-testid="top-submit-failed"
-            className="shrink-0 text-body text-bad"
-          >
+          <InlineError data-testid="top-submit-failed" className="shrink-0">
             <Trans>The slide was not submitted. Nothing was lost.</Trans>
-          </span>
+          </InlineError>
         ) : null}
         {onSubmit && reviewTask ? (
           <Button

@@ -1,6 +1,7 @@
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { t } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
+import { InlineError } from "@parfocal/ui/components/banner";
 import {
   BeforeYouList,
   type Blocker,
@@ -26,6 +27,7 @@ type SmallModalProps = Omit<DialogPrimitive.Root.Props, "children"> & {
   width?: SmallModalWidth;
   trigger?: React.ReactElement;
   hint?: React.ReactNode;
+  error?: React.ReactNode;
   primaryLabel: React.ReactNode;
   onPrimary?: () => void;
   primaryDisabled?: boolean;
@@ -47,6 +49,7 @@ function SmallModal({
   width = 480,
   trigger,
   hint,
+  error,
   primaryLabel,
   onPrimary,
   primaryDisabled = false,
@@ -172,7 +175,13 @@ function SmallModal({
               <div className="flex flex-wrap items-center gap-2 px-5 py-3.5">
                 <div className="grid min-w-0 flex-1 gap-2 text-body-sm leading-[1.45] text-fg-dim">
                   {footerStart}
-                  {reason ? <span id={reasonId}>{reason}</span> : hint}
+                  {reason ? (
+                    <span id={reasonId}>{reason}</span>
+                  ) : error ? (
+                    <InlineError>{error}</InlineError>
+                  ) : (
+                    hint
+                  )}
                 </div>
                 {showCancel && onCancel ? (
                   <Button variant="ghost" onClick={onCancel}>

@@ -8,6 +8,7 @@ import {
   useGetThread,
   useReplyToThread,
 } from "@parfocal/api-client";
+import { InlineError } from "@parfocal/ui/components/banner";
 import {
   CommentComposer,
   type CommentMessage,
@@ -168,9 +169,9 @@ export function ObjectThread({
         mentionNames={picking.mentionNames}
       />
       {failed ? (
-        <p role="alert" className="m-0 text-body-sm text-bad">
+        <InlineError>
           <Trans>The comment did not save. Try again.</Trans>
-        </p>
+        </InlineError>
       ) : null}
     </div>
   );

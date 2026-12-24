@@ -12,6 +12,7 @@ import {
   useSignOffReviewTask,
   useStartEvaluationVersion,
 } from "@parfocal/api-client";
+import { InlineError } from "@parfocal/ui/components/banner";
 import { Button } from "@parfocal/ui/components/button";
 import { Checkbox } from "@parfocal/ui/components/checkbox";
 import { KeyValueList } from "@parfocal/ui/components/connect-model";
@@ -265,12 +266,12 @@ function SignOffModal({
         onPrimary={openReport}
       >
         <SmallModalZone>
-          <p role="alert" data-testid="sign-off-unavailable" className="m-0 text-body-sm">
+          <InlineError data-testid="sign-off-unavailable">
             <Trans>
               The sign-off of this task could not be opened. The evaluation report shows whether it
               is signed.
             </Trans>
-          </p>
+          </InlineError>
         </SmallModalZone>
       </SmallModal>
     );

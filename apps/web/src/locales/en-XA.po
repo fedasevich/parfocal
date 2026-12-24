@@ -8971,6 +8971,10 @@ msgstr ""
 msgid "Freeze a version"
 msgstr ""
 
+#: src/screens/dataset/dataset-screen.tsx
+msgid "Freeze one above to download it or cut patches."
+msgstr ""
+
 #: src/screens/developer/developer-screen.tsx
 msgid "Frequency"
 msgstr ""
@@ -12554,7 +12558,7 @@ msgid "No type"
 msgstr ""
 
 #: src/screens/dataset/dataset-screen.tsx
-msgid "No version is frozen yet. Freeze one above to download it or cut patches."
+msgid "No version is frozen yet"
 msgstr ""
 
 #: src/screens/onboarding/setup-screen.tsx

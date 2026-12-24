@@ -1,4 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { InlineError } from "@parfocal/ui/components/banner";
 import { Button } from "@parfocal/ui/components/button";
 import { Label } from "@parfocal/ui/components/label";
 import { Textarea } from "@parfocal/ui/components/textarea";
@@ -157,12 +158,12 @@ function Consent({ run, taskCount }: { run: ParticipantRun; taskCount: number })
         <Trans>Help us test Parfocal</Trans>
       </h1>
       {recorder === "blocked" ? (
-        <p role="alert" className="text-bad" data-testid="study-recorder-warning">
+        <InlineError data-testid="study-recorder-warning">
           <Trans>
             Your browser blocked part of the study. An ad blocker or privacy extension stopped the
             screen recorder from loading. Turn it off for this site, then reload the page.
           </Trans>
-        </p>
+        </InlineError>
       ) : null}
       <p className="text-body text-fg">
         <Trans>
@@ -470,9 +471,9 @@ function FinalBlock({ run, session }: { run: ParticipantRun; session: StudySessi
             ))}
           </ol>
           {unanswered.length === 0 ? null : (
-            <p role="alert" className="text-body-sm text-bad">
+            <InlineError>
               <Trans>Please answer statement {unanswered.join(", ")}.</Trans>
-            </p>
+            </InlineError>
           )}
         </>
       ) : (

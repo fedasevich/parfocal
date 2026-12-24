@@ -1,6 +1,7 @@
 import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { ProjectClass } from "@parfocal/api-client";
+import { InlineError } from "@parfocal/ui/components/banner";
 import { Button } from "@parfocal/ui/components/button";
 import {
   DropdownMenu,
@@ -184,11 +185,11 @@ export function LayersPanel({
         </span>
       </div>
       {skipped ? (
-        <p role="status" data-testid="layers-skipped" className="m-0 text-body-sm text-warn">
+        <InlineError tone="warn" role="status" data-testid="layers-skipped">
           {skipped.reason === "locked"
             ? t`${skipped.name} is locked, so the new shape went to its class group.`
             : t`${skipped.name} is hidden, so the new shape went to its class group.`}
-        </p>
+        </InlineError>
       ) : null}
       {slideNotes ? (
         <p

@@ -17,6 +17,7 @@ import {
   OriginMark,
   SignOffCard,
 } from "@parfocal/ui/components/annotate-task";
+import { InlineError } from "@parfocal/ui/components/banner";
 import { Button } from "@parfocal/ui/components/button";
 import { Keycap } from "@parfocal/ui/components/keycap";
 import { Loader } from "@parfocal/ui/components/loader";
@@ -1092,15 +1093,11 @@ export function AnnotateTaskPanel({
             />
           ) : null}
           {aiQuery.isError ? (
-            <p role="alert" className="m-0 text-body-sm text-bad">
+            <InlineError>
               <Trans>The AI result did not load. Reload the slide to try again.</Trans>
-            </p>
+            </InlineError>
           ) : null}
-          {refusal ? (
-            <p role="alert" className="m-0 text-body-sm text-bad">
-              {refusal}
-            </p>
-          ) : null}
+          {refusal ? <InlineError>{refusal}</InlineError> : null}
           {finishSlot === null ? markChecked : null}
         </section>
       </DockCard>

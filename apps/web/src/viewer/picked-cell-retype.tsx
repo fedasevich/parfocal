@@ -1,5 +1,7 @@
 import { Trans } from "@lingui/react/macro";
 import { changeAiObject, type ProjectClass, useListProjectClasses } from "@parfocal/api-client";
+import { InlineError } from "@parfocal/ui/components/banner";
+import { TextLink } from "@parfocal/ui/components/text-link";
 import { useMemo, useRef, useState } from "react";
 import { type AnnotateTask, taskClassesOf } from "../annotations/annotate-task.ts";
 import { okData } from "../screens/placeholder.tsx";
@@ -110,17 +112,15 @@ export function RetypeAiCell({
         ))}
       </fieldset>
       {state === "failed" && lost !== null ? (
-        <p className="flex items-center gap-2 text-bad" role="alert">
+        <InlineError
+          actions={
+            <TextLink data-testid="picked-cell-retry" onClick={() => save(lost)}>
+              <Trans>Try again</Trans>
+            </TextLink>
+          }
+        >
           <Trans>The type was not saved and is back as it was.</Trans>
-          <button
-            type="button"
-            data-testid="picked-cell-retry"
-            className="rounded border border-line px-2 py-0.5 text-fg hover:bg-chrome-2"
-            onClick={() => save(lost)}
-          >
-            <Trans>Try again</Trans>
-          </button>
-        </p>
+        </InlineError>
       ) : null}
     </div>
   );
