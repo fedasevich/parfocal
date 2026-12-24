@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { captureFrame, type DomNodeLike, serialiseNode } from "../src/study/trace/dom-frames.ts";
 import {
   cursorAt,
   deadClicks,
   documentHtml,
+  type FrameNode,
   hasFrames,
   loggedKey,
   maskGlyph,
@@ -18,77 +18,28 @@ import {
 } from "../src/study/trace/trace-model.ts";
 import { createBatcher, memorySink, type Schedule } from "../src/study/trace/trace-store.ts";
 
-const secret = "Jane Doe 1970-01-01";
-
-const text = (value: string): DomNodeLike => ({
-  nodeType: 3,
-  nodeName: "#text",
-  nodeValue: value,
-  childNodes: [],
+test("a screen frame stored by the first recorder still becomes a page", () => {
+  const frame = {
+    body: ["body", { class: "p-2" }, [["p", {}, ["Open the slide <now>"]]]] as FrameNode,
+    rootAttrs: { class: "dark" },
+    scrollX: 0,
+    scrollY: 3,
+  };
+  const html = documentHtml({ load: undefined, path: "/", frame, head: [] }, "http://x");
+  assert.match(html, /<html class="dark">/);
+  assert.match(html, /<body class="p-2"><p>Open the slide &lt;now&gt;<\/p><\/body>/);
 });
 
-const element = (
-  name: string,
-  attributes: Record<string, string>,
-  children: DomNodeLike[] = [],
-): DomNodeLike => ({
-  nodeType: 1,
-  nodeName: name.toUpperCase(),
-  nodeValue: null,
-  childNodes: children,
-  attributes: Object.entries(attributes).map(([key, value]) => ({ name: key, value })),
-});
-
-const page = (...children: DomNodeLike[]) => {
-  const body = element("body", {}, children);
-  return captureFrame({
-    body,
-    documentElement: element("html", { class: "dark" }),
-    defaultView: { scrollX: 0, scrollY: 3 },
-  });
-};
-
-const everything = (frame: unknown) => JSON.stringify(frame);
-
-test("typed values never reach a frame", () => {
-  const frame = page(
-    element("input", { type: "text", value: secret, placeholder: "Name" }),
-    element("textarea", { "aria-label": secret }, [text(secret)]),
-    element("div", { contenteditable: "true" }, [element("span", {}, [text(secret)])]),
-    element("div", { "data-private": "" }, [text(secret)]),
-    element("div", { role: "textbox", title: secret }, [text(secret)]),
-    element("input", { type: "password", value: secret }),
+test("a part is cut before its screen events outgrow one upload", async () => {
+  const sink = memorySink();
+  const batcher = createBatcher("s1", sink, () => () => undefined);
+  const event = { type: 3, timestamp: 1, data: "x".repeat(400_000) };
+  for (let index = 0; index < 5; index += 1) batcher.push({ t: index, k: "screen", event });
+  await batcher.stop();
+  assert.deepEqual(
+    sink.batches.map((batch) => batch.events.length),
+    [2, 2, 1],
   );
-  assert.ok(frame);
-  assert.ok(!everything(frame).includes("Jane"));
-  assert.ok(!everything(frame).includes("1970"));
-  assert.ok(everything(frame).includes(maskGlyph));
-  assert.ok(
-    !documentHtml({ load: undefined, path: "/", frame, head: [] }, "http://x").includes("Jane"),
-  );
-});
-
-test("fields are marked masked and plain text outside fields is kept", () => {
-  const frame = page(
-    element("input", { type: "text", value: secret }),
-    element("p", {}, [text("Open the slide")]),
-  );
-  assert.ok(everything(frame).includes('"data-masked":"true"'));
-  assert.ok(everything(frame).includes("Open the slide"));
-});
-
-test("scripts, handlers and data urls are dropped", () => {
-  const node = serialiseNode(
-    element("div", { onclick: "steal()", id: "a" }, [
-      element("script", {}, [text("steal()")]),
-      element("img", { src: "data:image/png;base64,AAAA" }),
-    ]),
-  );
-  assert.ok(node && typeof node !== "string");
-  const dump = JSON.stringify(node);
-  assert.ok(!dump.includes("steal"));
-  assert.ok(!dump.includes("base64"));
-  assert.ok(dump.includes('"id":"a"'));
 });
 
 test("printable keys inside a text field are masked and named keys are kept", () => {

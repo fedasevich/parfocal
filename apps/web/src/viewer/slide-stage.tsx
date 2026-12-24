@@ -68,6 +68,7 @@ import { useSavedOutlineMode } from "../shell/outline-mode-setting.ts";
 import { useSavedOutlineTier } from "../shell/outline-tier-setting.ts";
 import { useResolvedSettings } from "../shell/resolved-settings.ts";
 import { useToolsLayout } from "../shell/tools-layout.ts";
+import { isRecordedWindow } from "../study/recorded-window.ts";
 import { appFrameReporter } from "../telemetry/frame-monitor.ts";
 import { useFrameMonitor } from "../telemetry/use-frame-monitor.ts";
 import { AnnotateTaskPanel } from "./annotate-task-panel.tsx";
@@ -545,7 +546,12 @@ function OpenedSlide({
       const viewport = engine.mountSlideViewport({
         container,
         slideId,
-        route: { onError: fail, onTileError: () => {}, ...labRouteOptions() },
+        route: {
+          onError: fail,
+          onTileError: () => {},
+          preserveDrawingBuffer: isRecordedWindow(),
+          ...labRouteOptions(),
+        },
         deckWebGpu: { onError: alternateError, onTileError: () => {} },
         input: {
           wheelMode: engineWheelMode(readNavigation().wheel),

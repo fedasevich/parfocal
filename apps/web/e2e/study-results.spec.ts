@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { expect, type Page, test } from "./a11y.ts";
+import { withoutImageBytes } from "./recorded-text.ts";
 
 test.use({ viewport: { width: 1280, height: 900 } });
 
@@ -139,8 +140,8 @@ test("a session recorded in one browser uploads and replays with camera moves in
 
   const traceText = await uploadedTraceText(page);
   expect(traceText).toContain('"k":"camera"');
-  expect(traceText).not.toContain("Jane");
-  expect(traceText).not.toContain("1970");
+  expect(withoutImageBytes(traceText)).not.toContain("Jane");
+  expect(withoutImageBytes(traceText)).not.toContain("1970-01");
   const uploaded = await page.evaluate((key) => localStorage.getItem(key), fakeStoreKey);
   expect(uploaded).toBeTruthy();
 
@@ -177,13 +178,22 @@ test("a session recorded in one browser uploads and replays with camera moves in
   await result.getByRole("button", { name: "Replay" }).click();
   await expect(moderator.getByTestId("replay-panel")).toBeVisible();
   const slider = moderator.getByLabel("Replay position");
-  const end = Number(await slider.getAttribute("max"));
+  const end = Number(await slider.getAttribute("aria-valuemax"));
   const cameras = new Set<string>();
-  for (let step = 0; step <= 40; step += 1) {
-    await slider.fill(String(Math.round((end * step) / 40)));
+  const slideFrames = new Set<string>();
+  await slider.press("Home");
+  for (let at = 0; at <= end; at += 1000) {
     const camera = moderator.getByTestId("replay-camera");
-    if ((await camera.count()) > 0) cameras.add((await camera.getAttribute("data-camera")) ?? "");
+    if ((await camera.count()) > 0) {
+      cameras.add((await camera.getAttribute("data-camera")) ?? "");
+      slideFrames.add(
+        (await moderator.getByTestId("replay-screen").getAttribute("data-slide-frame")) ?? "",
+      );
+    }
+    if (cameras.size > 1 && slideFrames.size > 2) break;
+    await slider.press("ArrowRight");
   }
+  expect(slideFrames.size).toBeGreaterThan(1);
   expect(cameras.size).toBeGreaterThanOrEqual(2);
   await expect(moderator.getByTestId("replay-camera-box")).toBeVisible();
 

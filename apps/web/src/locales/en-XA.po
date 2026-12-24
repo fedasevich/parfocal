@@ -1842,6 +1842,13 @@ msgstr ""
 msgid "{0}, size unknown"
 msgstr ""
 
+#. placeholder {0}: resultOf(step.span.outcome)
+#. placeholder {1}: clockText(step.span.from)
+#. placeholder {2}: clockText(step.span.to - step.span.from)
+#: src/study/trace/replay-panel.tsx
+msgid "{0}, starts {1}, takes {2}"
+msgstr ""
+
 #. placeholder {0}: chapter.title
 #. placeholder {0}: session.profile.title
 #. placeholder {1}: at.step + 1
@@ -1930,10 +1937,6 @@ msgstr ""
 
 #: src/screens/disagreements/adjudicator-view.tsx
 msgid "{asker} asked you to decide"
-msgstr ""
-
-#: src/study/trace/replay-panel.tsx
-msgid "{atSeconds}s / {totalSeconds}s"
 msgstr ""
 
 #. placeholder {0}: templates.length - builtIn
@@ -3263,6 +3266,14 @@ msgstr ""
 msgid "A short tour walks through the ten steps from upload to the signed report."
 msgstr ""
 
+#: src/session/fresh-sign-in-modal.tsx
+msgid "A signature needs a sign-in from the last 5 minutes"
+msgstr ""
+
+#: src/screens/small-modals.tsx
+msgid "A signature needs a sign-in from the last 5 minutes. Nothing is signed until it is checked."
+msgstr ""
+
 #: src/app-tour/tour-chapters.ts
 msgid "A signed off task is locked. Its layer shows as it was frozen, and an owner can reopen the task with a reason."
 msgstr ""
@@ -3831,6 +3842,10 @@ msgstr ""
 msgid "After sign-off"
 msgstr ""
 
+#: src/study/trace/replay-panel.tsx
+msgid "After the last task"
+msgstr ""
+
 #: src/screens/admin/workspace-settings.tsx
 msgid "After this long people sign in again."
 msgstr ""
@@ -4023,7 +4038,12 @@ msgid "Alignment"
 msgstr ""
 
 #: src/screens/project/tasks-tab.tsx
-msgid "All"
+msgid "all"
+msgstr ""
+
+#. placeholder {0}: overview?.people ?? members.length
+#: src/screens/admin/people.tsx
+msgid "all {0}"
 msgstr ""
 
 #. placeholder {0}: overview.models
@@ -4315,7 +4335,7 @@ msgid "Answered in"
 msgstr ""
 
 #: src/screens/project/slides-tab.tsx
-msgid "Any result set"
+msgid "any"
 msgstr ""
 
 #: src/screens/admin/audit.tsx
@@ -4864,6 +4884,12 @@ msgstr ""
 msgid "Best's GPU is not answering, Good outlined this view. Click again to ask Best again"
 msgstr ""
 
+#. placeholder {0}: before.number
+#. placeholder {1}: after.number
+#: src/study/trace/replay-panel.tsx
+msgid "Between task {0} and task {1}"
+msgstr ""
+
 #: src/screens/developer/developer-screen.tsx
 msgid "Big slides"
 msgstr ""
@@ -5158,6 +5184,7 @@ msgstr ""
 #: src/screens/disagreements/queue-screen.tsx
 #: src/screens/input-traces/input-traces.tsx
 #: src/screens/new-task/new-task-screen.tsx
+#: src/screens/new-task/task-edit-screen.tsx
 #: src/screens/review/first-read.tsx
 #: src/screens/review/object-card.tsx
 #: src/screens/review/pinned-thread.tsx
@@ -5811,6 +5838,7 @@ msgstr ""
 
 #: ../../packages/ui/src/components/team.tsx
 #: src/screens/admin/audit.tsx
+#: src/screens/ai-runs/ai-runs-screen.tsx
 #: src/screens/my-work/all-slides-tab.tsx
 #: src/screens/project/slides-empty.tsx
 #: src/screens/project/tasks-tab.tsx
@@ -5825,6 +5853,10 @@ msgstr ""
 #: ../../packages/ui/src/components/settings-dialog.tsx
 #: src/screens/admin/people.tsx
 msgid "Clear the search"
+msgstr ""
+
+#: src/study/trace/replay-timeline.tsx
+msgid "Click"
 msgstr ""
 
 #: ../../packages/ui/src/components/report-editor.tsx
@@ -6257,12 +6289,21 @@ msgstr ""
 msgid "Confirm and set up"
 msgstr ""
 
+#: src/session/fresh-sign-in-modal.tsx
+msgid "Confirm and sign"
+msgstr ""
+
 #: ../../packages/ui/src/components/analysis-cards.tsx
 msgid "confirm area {number}"
 msgstr ""
 
 #: src/screens/onboarding/sign-up-screen.tsx
 msgid "Confirm email"
+msgstr ""
+
+#: src/screens/small-modals.tsx
+#: src/session/fresh-sign-in-modal.tsx
+msgid "Confirm it is you"
 msgstr ""
 
 #: src/screens/upload/result-problems.tsx
@@ -6675,6 +6716,10 @@ msgstr ""
 msgid "Current page"
 msgstr ""
 
+#: src/study/trace/replay-timeline.tsx
+msgid "Current task"
+msgstr ""
+
 #: src/screens/settings/settings-screen.tsx
 msgid "Cursor"
 msgstr ""
@@ -6754,6 +6799,10 @@ msgstr ""
 
 #: ../../packages/ui/src/components/icon.tsx
 msgid "Date"
+msgstr ""
+
+#: src/study/trace/replay-timeline.tsx
+msgid "Dead click"
 msgstr ""
 
 #: src/study/study-results-panel.tsx
@@ -7270,6 +7319,7 @@ msgstr ""
 #: src/screens/upload/upload-page.tsx
 #: src/study/console-participants.tsx
 #: src/study/study-screen.tsx
+#: src/study/trace/replay-panel.tsx
 #: src/viewer/patch-export-dialog.tsx
 #: src/viewer/stage-shape-edit.tsx
 msgid "Done"
@@ -7870,6 +7920,8 @@ msgid "Enter the {codeLength}-character code we sent to <0>{email}</0>, then a n
 msgstr ""
 
 #: src/screens/small-modals.tsx
+#: src/session/fresh-sign-in-modal.tsx
+#: src/session/lock-screen.tsx
 msgid "Enter your password."
 msgstr ""
 
@@ -8950,6 +9002,8 @@ msgid "Gamepad"
 msgstr ""
 
 #: src/study/study-screen.tsx
+#: src/study/trace/replay-panel.tsx
+#: src/study/trace/replay-timeline.tsx
 msgid "Gave up"
 msgstr ""
 
@@ -9644,6 +9698,10 @@ msgstr ""
 msgid "ID matching"
 msgstr ""
 
+#: src/study/trace/replay-timeline.tsx
+msgid "Idle"
+msgstr ""
+
 #: src/screens/upload/formats-drawer.tsx
 msgid "If a Parfocal JSON file is rejected"
 msgstr ""
@@ -10293,18 +10351,6 @@ msgstr ""
 msgid "Kind of study"
 msgstr ""
 
-#: src/screens/project/tasks-tab.tsx
-msgid "Kind: all"
-msgstr ""
-
-#: src/screens/project/tasks-tab.tsx
-msgid "Kind: annotate"
-msgstr ""
-
-#: src/screens/project/tasks-tab.tsx
-msgid "Kind: review"
-msgstr ""
-
 #: ../../packages/ui/src/components/command-palette.tsx
 msgid "Lab"
 msgstr ""
@@ -10707,12 +10753,24 @@ msgstr ""
 msgid "Loading {productName}"
 msgstr ""
 
+#: src/screens/ai-runs/ai-runs-screen.tsx
+msgid "Loading AI runs"
+msgstr ""
+
+#: src/screens/admin/deleted-projects.tsx
+msgid "Loading deleted projects"
+msgstr ""
+
+#: src/screens/admin/audit.tsx
+msgid "Loading events"
+msgstr ""
+
 #: src/screens/admin/join-settings.tsx
 msgid "Loading join settings"
 msgstr ""
 
-#: src/screens/admin/sections.tsx
-msgid "Loading models"
+#: src/screens/admin/workspace-settings.tsx
+msgid "Loading lock times"
 msgstr ""
 
 #: ../../packages/ui/src/components/notifications-skeleton.tsx
@@ -10720,16 +10778,40 @@ msgstr ""
 msgid "Loading notifications"
 msgstr ""
 
+#: src/screens/admin/sections.tsx
+msgid "Loading Parfocal models"
+msgstr ""
+
+#: src/screens/admin/people.tsx
+msgid "Loading people"
+msgstr ""
+
+#: src/screens/admin/sections.tsx
+msgid "Loading projects"
+msgstr ""
+
 #: src/screens/admin/retention.tsx
 msgid "Loading retention"
+msgstr ""
+
+#: src/screens/admin/storage.tsx
+msgid "Loading rules for sources"
 msgstr ""
 
 #: src/screens/viewer/viewer-notices.tsx
 msgid "Loading sharper tiles · 12 left"
 msgstr ""
 
+#: src/screens/admin/sections.tsx
+msgid "Loading sign-in settings"
+msgstr ""
+
 #: src/screens/project/slides-tab.tsx
 msgid "Loading slides"
+msgstr ""
+
+#: src/screens/admin/storage.tsx
+msgid "Loading sources"
 msgstr ""
 
 #: src/screens/admin/storage.tsx
@@ -10744,8 +10826,20 @@ msgstr ""
 msgid "Loading Team"
 msgstr ""
 
+#: src/screens/admin/templates.tsx
+msgid "Loading templates"
+msgstr ""
+
 #: src/viewer/annotate-task-panel.tsx
 msgid "Loading the check order"
+msgstr ""
+
+#: src/screens/admin/workspace-settings.tsx
+msgid "Loading the decision cutoff"
+msgstr ""
+
+#: src/screens/admin/workspace-settings.tsx
+msgid "Loading the defaults for new work"
 msgstr ""
 
 #: ../../packages/ui/src/components/comment-thread-skeleton.tsx
@@ -10788,13 +10882,33 @@ msgstr ""
 msgid "Loading the slide"
 msgstr ""
 
+#: src/screens/admin/workspace-settings.tsx
+msgid "Loading the tumor share result"
+msgstr ""
+
 #: src/screens/upload/live-page.tsx
 #: src/screens/upload/upload-page.tsx
 msgid "Loading the upload"
 msgstr ""
 
+#: src/screens/admin/api-section.tsx
+msgid "Loading tokens"
+msgstr ""
+
+#: src/screens/admin/workspace-settings.tsx
+msgid "Loading usage statistics"
+msgstr ""
+
+#: src/screens/admin/api-section.tsx
+msgid "Loading webhooks"
+msgstr ""
+
 #: src/screens/home/home-screen.tsx
 msgid "Loading your home"
+msgstr ""
+
+#: src/screens/admin/sections.tsx
+msgid "Loading your lab's models"
 msgstr ""
 
 #: src/screens/my-work/my-work-screen.tsx
@@ -11895,6 +12009,11 @@ msgstr ""
 msgid "next, after this"
 msgstr ""
 
+#. placeholder {0}: segment.after.title
+#: src/study/trace/replay-panel.tsx
+msgid "Next: {0}"
+msgstr ""
+
 #: src/screens/admin/connect-model.tsx
 msgid "Next: classes and access"
 msgstr ""
@@ -11952,7 +12071,15 @@ msgid "No AI results yet. Fine, you can run a model later."
 msgstr ""
 
 #: src/screens/ai-runs/ai-runs-screen.tsx
+msgid "No AI runs in this period"
+msgstr ""
+
+#: src/screens/ai-runs/ai-runs-screen.tsx
 msgid "No AI runs match these filters"
+msgstr ""
+
+#: src/screens/ai-runs/ai-runs-screen.tsx
+msgid "No AI runs yet"
 msgstr ""
 
 #: src/screens/admin/workspace-settings.tsx
@@ -12169,6 +12296,10 @@ msgstr ""
 
 #: src/screens/admin/people.tsx
 msgid "No researchers"
+msgstr ""
+
+#: src/study/trace/replay-panel.tsx
+msgid "No result"
 msgstr ""
 
 #: src/screens/annotate-task/new-annotate-task.tsx
@@ -12697,6 +12828,10 @@ msgstr ""
 
 #: src/screens/new-task/modals.tsx
 msgid "Nothing is saved. Reviewers get this card for every object."
+msgstr ""
+
+#: src/session/fresh-sign-in-modal.tsx
+msgid "Nothing is signed until it is checked."
 msgstr ""
 
 #. placeholder {0}: filterWord[shown as Exclude<ListFilter, "all">]
@@ -13525,6 +13660,10 @@ msgstr ""
 msgid "Opening the objects of this slide"
 msgstr ""
 
+#: src/study/trace/replay-panel.tsx
+msgid "Opening the recording"
+msgstr ""
+
 #: src/viewer/slide-address-check.tsx
 msgid "Opening the slide"
 msgstr ""
@@ -14021,6 +14160,10 @@ msgstr ""
 msgid "Passkeys"
 msgstr ""
 
+#: src/session/lock-screen.tsx
+msgid "Passkeys do not work in this browser. Enter your password."
+msgstr ""
+
 #: ../../packages/ui/src/components/auth.tsx
 #: src/screens/onboarding/invite-screen.tsx
 #: src/screens/onboarding/sign-in-forms.tsx
@@ -14029,6 +14172,7 @@ msgid "Password"
 msgstr ""
 
 #: src/screens/small-modals.tsx
+#: src/session/fresh-sign-in-modal.tsx
 msgid "Password for {email}"
 msgstr ""
 
@@ -14379,6 +14523,10 @@ msgstr ""
 
 #: src/flow-map/walk-bar.tsx
 msgid "Play all, from upload to the signed report"
+msgstr ""
+
+#: src/study/trace/replay-panel.tsx
+msgid "Playback speed"
 msgstr ""
 
 #. placeholder {0}: unanswered.join(", ")
@@ -15084,6 +15232,7 @@ msgid "release <0/>"
 msgstr ""
 
 #: ../../packages/ui/src/components/error-toast.tsx
+#: src/study/trace/replay-timeline.tsx
 msgid "Reload"
 msgstr ""
 
@@ -15234,7 +15383,7 @@ msgstr ""
 msgid "Replay of {0}"
 msgstr ""
 
-#: src/study/trace/replay-panel.tsx
+#: src/study/trace/replay-timeline.tsx
 msgid "Replay position"
 msgstr ""
 
@@ -16218,6 +16367,10 @@ msgstr ""
 msgid "Runs again and adds a second set"
 msgstr ""
 
+#: src/screens/ai-runs/ai-runs-screen.tsx
+msgid "Runs appear here when you run a model on slides or import AI results into a project you can see."
+msgstr ""
+
 #: src/screens/admin/connect-model.tsx
 msgid "Runs it"
 msgstr ""
@@ -16605,10 +16758,6 @@ msgstr ""
 
 #: src/popout/popout-screen.tsx
 msgid "Second monitor"
-msgstr ""
-
-#: src/screens/new-task/task-edit-screen.tsx
-msgid "Sections"
 msgstr ""
 
 #: ../../packages/ui/src/components/shortcut-editor.tsx
@@ -17074,7 +17223,6 @@ msgstr ""
 #: ../../packages/ui/src/components/notifications-panel.tsx
 #: ../../packages/ui/src/components/viewer-tools.tsx
 #: src/routes/issue-states.tsx
-#: src/screens/admin/people.tsx
 #: src/screens/ai-runs/ai-run-drawer.tsx
 #: src/screens/disagreements/queue-screen.tsx
 #: src/screens/project/slides-tab.tsx
@@ -17124,6 +17272,10 @@ msgstr ""
 #: src/screens/settings/settings-screen.tsx
 #: src/shell/palette-labels.tsx
 msgid "Show all hints again"
+msgstr ""
+
+#: src/screens/ai-runs/ai-runs-screen.tsx
+msgid "Show all time"
 msgstr ""
 
 #: src/screens/upload/overlays.tsx
@@ -17389,6 +17541,11 @@ msgstr ""
 msgid "Sign in with your organisation"
 msgstr ""
 
+#: src/screens/small-modals.tsx
+#: src/session/fresh-sign-in-modal.tsx
+msgid "Sign in with your organisation instead"
+msgstr ""
+
 #: src/screens/onboarding/sign-in-forms.tsx
 msgid "Sign in without a password next time"
 msgstr ""
@@ -17542,6 +17699,10 @@ msgstr ""
 msgid "Signing secret"
 msgstr ""
 
+#: src/screens/small-modals.tsx
+msgid "Signing…"
+msgstr ""
+
 #. placeholder {0}: me?.title ? `, ${me.title}` : ""
 #: src/screens/settings/settings-screen.tsx
 msgid "Signs reports as {shownName}{0}."
@@ -17587,6 +17748,10 @@ msgstr ""
 msgid "Skip for now"
 msgstr ""
 
+#: src/study/trace/replay-panel.tsx
+msgid "Skip idle time"
+msgstr ""
+
 #: src/screens/upload/server-check.tsx
 msgid "Skip it"
 msgstr ""
@@ -17622,6 +17787,7 @@ msgstr ""
 #: src/screens/new-task/reviewers-step.tsx
 #: src/screens/project/slides-tab.tsx
 #: src/shell/page-title-names.ts
+#: src/study/trace/slide-map.tsx
 #: src/viewer/live-progress.tsx
 #: src/viewer/live-slides-popover.tsx
 #: src/viewer/live-top-bar.tsx
@@ -17648,14 +17814,6 @@ msgstr ""
 #. placeholder {2}: here.folder_name
 #: src/screens/my-work/to-review-tab.tsx
 msgid "Slide {0} of {1}, folder {2}"
-msgstr ""
-
-#. placeholder {0}: camera.slide
-#. placeholder {1}: camera.x
-#. placeholder {2}: camera.y
-#. placeholder {3}: camera.zoom
-#: src/study/trace/replay-panel.tsx
-msgid "Slide {0}, centre {1}, {2}, zoom {3}"
 msgstr ""
 
 #. placeholder {0}: list.total
@@ -18698,6 +18856,7 @@ msgstr ""
 #: src/screens/project/tasks-tab.tsx
 #: src/study/study-results-panel.tsx
 #: src/study/study-screen.tsx
+#: src/study/trace/replay-timeline.tsx
 msgid "Task"
 msgstr ""
 
@@ -18715,6 +18874,12 @@ msgstr ""
 #. placeholder {0}: run.index + 1
 #: src/study/participant-screen.tsx
 msgid "Task {0} of {total}"
+msgstr ""
+
+#. placeholder {0}: task.number
+#. placeholder {1}: task.title
+#: src/study/trace/replay-panel.tsx
+msgid "Task {0}: {1}"
 msgstr ""
 
 #: ../../packages/ui/src/components/review-popovers.tsx
@@ -18957,7 +19122,12 @@ msgstr ""
 msgid "That object is no longer in this result, so nothing was changed. Reload the slide and try again."
 msgstr ""
 
+#: src/session/lock-screen.tsx
+msgid "That password did not work."
+msgstr ""
+
 #: src/screens/small-modals.tsx
+#: src/session/fresh-sign-in-modal.tsx
 msgid "That password did not work. Nothing was signed."
 msgstr ""
 
@@ -19535,6 +19705,10 @@ msgstr ""
 msgid "The participant study"
 msgstr ""
 
+#: src/session/lock-screen.tsx
+msgid "The passkey did not work. Enter your password."
+msgstr ""
+
 #: src/viewer/patch-export-dialog.tsx
 msgid "The patches are ready"
 msgstr ""
@@ -19600,6 +19774,10 @@ msgstr ""
 
 #: src/screens/review/use-decision-saves.ts
 msgid "The reasons for {objectId} were not saved. They are back as they were."
+msgstr ""
+
+#: src/study/trace/replay-panel.tsx
+msgid "The recording did not open. Reload the page to try again."
 msgstr ""
 
 #: src/screens/project/folder-rename-dialog.tsx
@@ -21617,10 +21795,6 @@ msgstr ""
 msgid "Viewer"
 msgstr ""
 
-#: src/study/trace/replay-panel.tsx
-msgid "Viewer camera on the slide"
-msgstr ""
-
 #: src/screens/onboarding/setup-screen.tsx
 msgid "Viewer you are used to"
 msgstr ""
@@ -21691,7 +21865,6 @@ msgid "waiting for its admin"
 msgstr ""
 
 #: src/screens/sign-off/sign-off-screen.tsx
-#: src/screens/small-modals.tsx
 msgid "Waiting for single sign-on…"
 msgstr ""
 
@@ -22071,6 +22244,10 @@ msgstr ""
 
 #: src/screens/upload/live-wizard.tsx
 msgid "Where the files go"
+msgstr ""
+
+#: src/study/trace/slide-map.tsx
+msgid "Where the participant was on the slide"
 msgstr ""
 
 #: src/screens/jobs/run-model-window.tsx

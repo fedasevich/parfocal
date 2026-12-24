@@ -1,3 +1,5 @@
+import type { ScreenEvent } from "./screen-mask.ts";
+
 export type FrameNode =
   | string
   | [tag: string, attrs: Record<string, string>, children: FrameNode[]];
@@ -27,6 +29,7 @@ export type TraceEvent =
   | { t: number; k: "mutation" }
   | { t: number; k: "frame"; frame: Frame }
   | { t: number; k: "head"; head: string[] }
+  | { t: number; k: "screen"; event: ScreenEvent }
   | { t: number; k: "task"; taskId: string; edge: "start" | "end"; outcome?: string }
   | ({ t: number; k: "camera" } & CameraSample);
 
@@ -39,6 +42,8 @@ export type CameraSample = {
   h: number;
   vw: number;
   vh: number;
+  name?: string;
+  mpp?: number;
 };
 
 export const sameCamera = (a: CameraSample | undefined, b: CameraSample): boolean =>
@@ -57,11 +62,17 @@ export function cameraAt(events: TraceEvent[], time: number): CameraSample | und
     if (event.t > limit) break;
     if (event.k === "load") found = undefined;
     if (event.k === "camera") {
-      const { slide, x, y, zoom, w, h, vw, vh } = event;
-      found = { slide, x, y, zoom, w, h, vw, vh };
+      const { t: _t, k: _k, ...sample } = event;
+      found = sample;
     }
   }
   return found;
+}
+
+export function slideInView(events: TraceEvent[], time: number): CameraSample | undefined {
+  const camera = cameraAt(events, time);
+  if (camera === undefined) return undefined;
+  return screenAt(events, time).path.includes(camera.slide) ? camera : undefined;
 }
 
 export type ViewBox = { left: number; top: number; width: number; height: number };
@@ -87,7 +98,7 @@ export function loggedKey(key: string, inTextField: boolean): string {
 
 export const idleGapCapMs = 120_000;
 
-const passiveKinds = new Set<TraceEvent["k"]>(["mutation", "frame", "head", "camera"]);
+const passiveKinds = new Set<TraceEvent["k"]>(["mutation", "frame", "head", "camera", "screen"]);
 
 export function mergeBatches(batches: TraceBatch[]): TraceEvent[] {
   const sorted = [...batches]
@@ -178,6 +189,11 @@ export function silentControlClicks(events: TraceEvent[], windowMs = deadClickWi
   });
 }
 
+export function clickTimes(events: TraceEvent[]): number[] {
+  const origin = startOf(events);
+  return events.flatMap((event) => (event.k === "click" ? [event.t - origin] : []));
+}
+
 export function reloads(events: TraceEvent[]): number[] {
   const origin = startOf(events);
   return events.flatMap((event) => (event.k === "load" && event.reload ? [event.t - origin] : []));
@@ -261,6 +277,9 @@ export function wireframeAt(events: TraceEvent[], time: number): Wireframe {
   }
   return wireframe;
 }
+
+export const hasScreen = (events: readonly TraceEvent[]): boolean =>
+  events.some((event) => event.k === "screen");
 
 export const hasFrames = (events: TraceEvent[]): boolean =>
   events.some((event) => event.k === "frame");
