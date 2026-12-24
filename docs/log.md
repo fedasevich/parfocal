@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-25
 
+- Owner request 2026-12-25, just after midnight, for PILOT-115 (reread the viewer's code) and what follows: keep working through as many limits as possible until 08:30, do new tasks right away, and when the tasks run out go on reading and improving code and performance and fixing what is confusing or makes no sense. The owner gave a yes in advance, so nothing waits for them. Order: parts 8 to 11 of PILOT-115, then PILOT-118 (aligning two slides no longer blocks the app), PILOT-119 (the density picture is computed in a worker), PILOT-120 (a link with an unknown value opens the page), then the open rows of PILOT-106 (every setting does what it says), PILOT-109 (settings that do nothing) and PILOT-114 (clear errors for failed loads).
 - PILOT-115 (reread the viewer's code) part 7 of 11 done: 49 files and 7,463 lines read, findings 51 to 61 fixed, 9 medium and 2 small. A pan over unseen tissue draws the stage 2 times instead of 281 in a unit test, Space and a drag pan over an open outline, and Clear all is hidden from people who may only look. The server already refused that deletion with 403 not-assigned.
 
 ## 2026-12-24
