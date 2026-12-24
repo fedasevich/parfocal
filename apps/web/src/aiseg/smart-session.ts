@@ -144,6 +144,7 @@ export function createSmartSession(options: SmartSessionOptions): SmartSession {
   const embeddings = new Map<string, Promise<void>>();
   const warm = new Map<string, WarmPatch>();
   const coming = new Map<string, WarmPatch>();
+  const encoding = new Set<Promise<void>>();
   const answers = new Map<string, Answer>();
   let hoverTurn = 0;
   let hoverRunning: Promise<void> | null = null;
@@ -235,7 +236,7 @@ export function createSmartSession(options: SmartSessionOptions): SmartSession {
     const known = embeddings.get(id);
     if (known !== undefined) return known;
     coming.set(id, { id, patch, frame });
-    const pending = options.sam
+    const pending: Promise<void> = options.sam
       .encode(id, samPixels(rgb, frame))
       .then(
         (done) => {
@@ -247,7 +248,11 @@ export function createSmartSession(options: SmartSessionOptions): SmartSession {
           throw error;
         },
       )
-      .finally(() => coming.delete(id));
+      .finally(() => {
+        coming.delete(id);
+        encoding.delete(pending);
+      });
+    encoding.add(pending);
     embeddings.set(id, pending);
     return pending;
   }
@@ -265,6 +270,12 @@ export function createSmartSession(options: SmartSessionOptions): SmartSession {
       if (!wanted()) return { status: "stale" };
       await embed(patch, patch.rgb, frame);
       return wanted() ? options.sam.prompt(id, prompt) : { status: "stale" };
+    }
+  }
+
+  async function modelFree(wanted: () => boolean): Promise<void> {
+    while (wanted() && (encoding.size > 0 || running > 0)) {
+      await Promise.allSettled([queue, ...encoding]);
     }
   }
 
@@ -590,6 +601,9 @@ export function createSmartSession(options: SmartSessionOptions): SmartSession {
         const { patch } = await options.reader.read({ preset, x: at.x, y: at.y });
         if (turn !== prewarmTurn || closed) return;
         if (patch.absent || patch.rgb === null || patch.width !== patch.height) return;
+        const wanted = () => turn === prewarmTurn && !closed;
+        await modelFree(wanted);
+        if (!wanted()) return;
         await embed(patch, patch.rgb, samFrame(patch));
       } catch {
         return;
