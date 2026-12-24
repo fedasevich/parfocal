@@ -3,7 +3,7 @@ import {
   groupChain,
   listShapes,
   removeGroup,
-  removeShape,
+  removeShapes,
 } from "./document.ts";
 import type { GroupId, ShapeId } from "./shapes.ts";
 
@@ -17,8 +17,7 @@ export interface Deletion {
 
 export function deleteShapes(doc: AnnotationDocument, ids: readonly ShapeId[]): Deletion {
   const doomed = new Set(ids.filter((id) => doc.shapes.has(id)));
-  let document = doc;
-  for (const id of doomed) document = removeShape(document, id);
+  const document = removeShapes(doc, doomed);
   const orphanedThreads = [...doc.pins]
     .filter(([, placement]) => placement.shapeId !== null && doomed.has(placement.shapeId))
     .map(([threadId]) => threadId);
