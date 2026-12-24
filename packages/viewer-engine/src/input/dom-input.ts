@@ -123,6 +123,26 @@ export function createMagnificationToggle(
   };
 }
 
+interface HeldPage {
+  holders: number;
+  readonly overscroll: string;
+}
+
+const heldPages = new WeakMap<HTMLElement, HeldPage>();
+
+function holdOverscroll(root: HTMLElement): Cancel {
+  const held = heldPages.get(root) ?? { holders: 0, overscroll: root.style.overscrollBehavior };
+  held.holders++;
+  heldPages.set(root, held);
+  root.style.overscrollBehavior = "none";
+  return () => {
+    held.holders--;
+    if (held.holders > 0) return;
+    heldPages.delete(root);
+    root.style.overscrollBehavior = held.overscroll;
+  };
+}
+
 export function bindViewerInput(
   element: HTMLElement,
   target: InputTarget,
@@ -134,7 +154,6 @@ export function bindViewerInput(
     options.wheelMode ?? "auto",
   );
   const view = element.ownerDocument.defaultView ?? globalThis;
-  const root = element.ownerDocument.documentElement;
   let cursors = options.cursors ?? defaultCursors;
   let cursor: CursorState = "idle";
   const interaction = options.interaction ?? target.interaction;
@@ -147,13 +166,12 @@ export function bindViewerInput(
     touchAction: element.style.touchAction,
     userSelect: element.style.userSelect,
     cursor: element.style.cursor,
-    overscroll: root.style.overscrollBehavior,
   };
   element.style.touchAction = "none";
   element.style.userSelect = "none";
   element.style.setProperty("-webkit-user-select", "none");
   element.style.cursor = cursors.idle;
-  root.style.overscrollBehavior = "none";
+  const releaseOverscroll = holdOverscroll(element.ownerDocument.documentElement);
 
   const apply = (action: InputAction, event: Event | null) => {
     switch (action.kind) {
@@ -313,7 +331,7 @@ export function bindViewerInput(
     element.style.userSelect = savedStyle.userSelect;
     element.style.removeProperty("-webkit-user-select");
     element.style.cursor = savedStyle.cursor;
-    root.style.overscrollBehavior = savedStyle.overscroll;
+    releaseOverscroll();
   };
 
   return {

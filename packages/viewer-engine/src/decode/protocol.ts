@@ -9,8 +9,15 @@ export interface WorkerOpenRequest {
   readonly levels?: number;
 }
 
+export type PostedOpenRequest = Omit<WorkerOpenRequest, "index"> & { readonly index?: string };
+
+export function postedOpenRequest(request: WorkerOpenRequest): PostedOpenRequest {
+  const { index, ...rest } = request;
+  return index === undefined ? rest : { ...rest, index: JSON.stringify(index) };
+}
+
 export type DecodeRequest =
-  | { readonly type: "open"; readonly request: WorkerOpenRequest; readonly bytes: MessagePort }
+  | { readonly type: "open"; readonly request: PostedOpenRequest; readonly bytes: MessagePort }
   | { readonly type: "read"; readonly id: number; readonly region: VivRegion };
 
 export type DecodeReply =

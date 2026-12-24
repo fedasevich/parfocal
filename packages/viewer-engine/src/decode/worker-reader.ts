@@ -14,6 +14,7 @@ import {
   type DecodeReply,
   type DecodeRequest,
   onWorkerFailure,
+  postedOpenRequest,
   type WorkerHandle,
   type WorkerOpenRequest,
 } from "./protocol.ts";
@@ -130,6 +131,7 @@ export function createWorkerRegionReader(options: WorkerReaderOptions): WorkerRe
       }),
   });
 
+  const request = postedOpenRequest(options.request);
   const reports: (DecodeReport | null)[] = [];
   const readies: Promise<void>[] = [];
   for (let index = 0; index < pool.size; index++) {
@@ -163,9 +165,7 @@ export function createWorkerRegionReader(options: WorkerReaderOptions): WorkerRe
         });
       }),
     );
-    worker.postMessage({ type: "open", request: options.request, bytes: bytes.remote }, [
-      bytes.remote,
-    ]);
+    worker.postMessage({ type: "open", request, bytes: bytes.remote }, [bytes.remote]);
     workers.push(worker);
   }
   const ready = Promise.all(readies).then(() => undefined);

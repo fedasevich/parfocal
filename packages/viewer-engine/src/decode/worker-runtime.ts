@@ -2,7 +2,7 @@ import {
   createDefaultPixelSourceRegistry,
   type PixelSourceRegistry,
 } from "../pixel-source/registry.ts";
-import type { PixelSource } from "../pixel-source/types.ts";
+import type { PixelSource, SlideIndex } from "../pixel-source/types.ts";
 import { readVivChannelRegion } from "../viv/viv-channel-levels.ts";
 import { readVivRegion } from "../viv/viv-levels.ts";
 import { relayFetch } from "./byte-relay.ts";
@@ -38,10 +38,14 @@ export function startDecodeWorker(
   scope.addEventListener("message", (event) => {
     const message = event.data;
     if (message.type === "open") {
-      const { levels, ...request } = message.request;
+      const { levels, index, ...request } = message.request;
       const fetch = relayFetch(message.bytes);
       open = async () => {
-        const source = await registry.open({ ...request, fetch });
+        const source = await registry.open({
+          ...request,
+          ...(index === undefined ? {} : { index: JSON.parse(index) as SlideIndex }),
+          fetch,
+        });
         if (levels === undefined || source.levels.length >= levels) return source;
         source.close();
         throw new Error(

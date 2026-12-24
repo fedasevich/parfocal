@@ -116,12 +116,15 @@ export function createRangeCache(options: RangeCacheOptions = {}): RangeCache {
     }
   };
 
-  const download = async (url: string, headers: HeadersInit) => {
+  const ask = (url: string, headers: HeadersInit): Promise<Response> => {
     counts.fetches++;
-    const response = await network(url, { headers });
+    return network(url, { headers });
+  };
+
+  const bodyOf = async (response: Response): Promise<Uint8Array<ArrayBuffer>> => {
     const bytes = new Uint8Array(await response.arrayBuffer());
     counts.bytes += bytes.byteLength;
-    return { response, bytes };
+    return bytes;
   };
 
   const restrictedOf = new Map(
@@ -137,7 +140,8 @@ export function createRangeCache(options: RangeCacheOptions = {}): RangeCache {
     from: number,
     to: number,
   ): Promise<Uint8Array<ArrayBuffer> | null> => {
-    const { response, bytes } = await download(url, { Range: `bytes=${from}-${to - 1}` });
+    const response = await ask(url, { Range: `bytes=${from}-${to - 1}` });
+    if (response.status !== 206) void response.body?.cancel().catch(() => undefined);
     const contentRange = response.headers.get("content-range");
     const total = totalOf(contentRange);
     if (total !== null) totals.set(url, total);
@@ -149,6 +153,7 @@ export function createRangeCache(options: RangeCacheOptions = {}): RangeCache {
     if (response.status !== 206 || startOf(contentRange) !== from) {
       throw new Error(`The server answered a range request with status ${response.status}`);
     }
+    const bytes = await bodyOf(response);
     const expected = total === null ? to - from : Math.min(to - from, total - from);
     if (total !== null && bytes.byteLength < expected) {
       throw new Error(`The server answered ${bytes.byteLength} of the ${expected} bytes asked for`);
@@ -233,10 +238,10 @@ export function createRangeCache(options: RangeCacheOptions = {}): RangeCache {
     const known = plain.get(key);
     if (known) return known;
     const reply = (async () => {
-      const { response, bytes } = await download(url, range === null ? {} : { Range: range });
+      const response = await ask(url, range === null ? {} : { Range: range });
       return {
         status: response.status,
-        bytes,
+        bytes: await bodyOf(response),
         contentRange: response.headers.get("content-range"),
       };
     })();
