@@ -2,6 +2,39 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.133.8 (2026-12-24)
+
+### Fixes
+
+- PILOT-115: Ask for the class list again after it failed
+- PILOT-115: Hide Clear all from people who may only look
+- PILOT-115: Say so when an export loses the connection
+- PILOT-115: Notify on screen when the AI finished a slide
+- PILOT-115: Let Space and a drag pan over an open outline
+- PILOT-115: Keep Enter on a drawing button from closing the outline
+- PILOT-115: Show loading and failed comments instead of none
+- PILOT-115: Move the class list retry into its own hook
+- PILOT-120: Keep a refused address value from coming back into the page
+
+### Performance
+
+- PILOT-115: Draw the stage again only when the seen percent changes
+- PILOT-115: Keep a brightness step out of the whole stage
+- PILOT-115: Look up each answered object once
+
+### Docs
+
+- PILOT-120: Add the task for links with unknown values and log v0.133.7
+- PILOT-115: Record part 7, the second part of the viewer screen
+- PILOT-115: Log part 7
+- PILOT-115: Log the owner's request to work until the morning
+- PILOT-120: Log and tick the links with unknown values
+
+### Tests
+
+- PILOT-115: Let the server refuse only after the change was seen
+- PILOT-115: Do not hold an answer that arrives after the release
+
 ## v0.133.7 (2026-12-24)
 
 ### Fixes
