@@ -4,6 +4,12 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-24
 
+- PILOT-116 (the AI's answer in the decision card is redesigned) added from the owner's 2026-12-24 screenshot. The frontend-design skill and Gemini 4 Carbon both say to drop the bar, because scores between 95 and 100% fill it completely and it repeats the number. The owner picks from Storybook pictures before it is built.
+- Owner 2026-12-24 in chat about the decision card on the slide: the new 'AI says Tumor, 98% sure' line with its bar looks terrible, and close to 100% the bar breaks and reads as empty. Write a task to redesign it, and ask the frontend-design skill and Gemini 4 Carbon for better ideas.
+- IAM-027 (real sign-up and sign-in): owner 2026-12-24, the sample project should have folders for some of its slides, with some slides left outside any folder.
+- IAM-027 (real sign-up and sign-in): owner 2026-12-24, mark the must-have fields of the sign-up with asterisks, and setup errors out at the end when no workspace was created, so do not let that happen or handle it smartly. The owner's real sign-up on app.parfocal.eu reached a workspace and the sample project.
+- IAM-027 (real sign-up and sign-in): the owner took the title back on 2026-12-24, because the setup after sign-up already asks for it. Only full name and work email are stacked vertically.
+- IAM-027 (real sign-up and sign-in): owner 2026-12-24, the field placement on the sign-up is weird, stack the fields vertically, and add a title because the users are doctors, professors and PhDs.
 - Production touch: release v0.132.2 with the trackpad scroll fix of VIEW-021 (wheel, trackpad and pinch handling) deployed by run 51619425502, cost 0.
 - PILOT-010 (the owner's changes to the study after going over it): the owner went over the study again on app.parfocal.eu and wrote 'study ok' on 2026-12-24, with no new changes. Ticked.
 - Owner 2026-12-24: delete the old study sessions, they are the owner's useless tests. The live app has none of them after the reset. The backup in parfocal-prod under study/ holds 35 sessions in 582 objects (9.1 MB) from 2026-11-24 to 2026-12-23, listed read-only, all tests by the owner or agents and none named in the thesis. The guard against destructive agent actions covers that bucket, so the owner runs the prepared command. Two short Modal runs, cost TODO.
