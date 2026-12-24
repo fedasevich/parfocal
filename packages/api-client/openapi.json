@@ -94493,7 +94493,7 @@
       "Values": {
         "additionalProperties": true,
         "type": "object",
-        "maxProperties": 55
+        "maxProperties": 51
       },
       "VersionCheck": {
         "properties": {
@@ -95090,7 +95090,7 @@
               "type": "string"
             },
             "type": "array",
-            "maxItems": 55,
+            "maxItems": 51,
             "title": "Locked",
             "default": []
           }
