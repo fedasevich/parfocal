@@ -8234,8 +8234,8 @@ msgid "Every result set records its file, model and version."
 msgstr "Every result set records its file, model and version."
 
 #: src/screens/jobs/run-model-window.tsx
-msgid "Every run you start here gets this name in AI runs. Result sets keep the model's name."
-msgstr "Every run you start here gets this name in AI runs. Result sets keep the model's name."
+msgid "Every run you start here gets this name in AI runs. Left empty, each shows its model's name."
+msgstr "Every run you start here gets this name in AI runs. Left empty, each shows its model's name."
 
 #: src/routes/prototype.tsx
 msgid "Every screen of the app, opened with the scenario's data. Only the dev build has this page."
@@ -17659,8 +17659,8 @@ msgid "Shown"
 msgstr "Shown"
 
 #: src/screens/jobs/run-model-window.tsx
-msgid "Shown in AI runs, where you can change it later. Result sets keep the model's name."
-msgstr "Shown in AI runs, where you can change it later. Result sets keep the model's name."
+msgid "Shown in AI runs, where you can change it later. Left empty, the run shows the model's name."
+msgstr "Shown in AI runs, where you can change it later. Left empty, the run shows the model's name."
 
 #: ../../packages/ui/src/components/viewer-notices.tsx
 msgid "Shown next: {list}."

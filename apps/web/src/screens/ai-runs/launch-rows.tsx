@@ -19,7 +19,6 @@ import { useRunnableProjects } from "../use-runnable-projects.ts";
 import { useAiRunActions } from "./ai-run-actions.ts";
 import {
   type AiRunColumns,
-  aboutText,
   canRunAgain,
   computeText,
   costText,
@@ -31,7 +30,8 @@ import {
   hasResults,
   isGoing,
   launchFound,
-  modelText,
+  leadText,
+  originText,
   retryable,
   slidesText,
   startedText,
@@ -316,7 +316,8 @@ function RunCell({
   onDetails: () => void;
 }) {
   const only = launch.slides.length === 1 ? launch.slides[0] : undefined;
-  const about = aboutText(launch, columns.sourceAndGpu);
+  const lead = leadText(launch);
+  const about = originText(launch, columns.sourceAndGpu);
   return (
     <span className="grid gap-0.5">
       <TextLink
@@ -328,10 +329,10 @@ function RunCell({
         {titleOf(launch)}
       </TextLink>
       <span className="text-caption text-fg-dim">
-        {launch.name === null ? null : (
+        {lead === null ? null : (
           <>
             <span data-phi className="wrap-anywhere">
-              {modelText(launch)}
+              {lead}
             </span>
             {" · "}
           </>

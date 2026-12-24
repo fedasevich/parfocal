@@ -349,8 +349,8 @@ function RunModelForm({
         optional
         help={
           planned.length > 1
-            ? t`Every run you start here gets this name in AI runs. Result sets keep the model's name.`
-            : t`Shown in AI runs, where you can change it later. Result sets keep the model's name.`
+            ? t`Every run you start here gets this name in AI runs. Left empty, each shows its model's name.`
+            : t`Shown in AI runs, where you can change it later. Left empty, the run shows the model's name.`
         }
       >
         <TextFieldInput

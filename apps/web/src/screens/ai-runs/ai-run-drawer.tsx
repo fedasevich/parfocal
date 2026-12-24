@@ -76,7 +76,7 @@ function Heading({ launch }: { launch: AiLaunch }) {
             {" · "}
           </>
         )}
-        {aboutText(launch, true)}
+        {aboutText(launch)}
       </p>
       <p className="m-0 text-body-sm text-fg-dim wrap-anywhere">
         <TextLink

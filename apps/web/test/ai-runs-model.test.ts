@@ -13,8 +13,10 @@ import {
   hasFilters,
   launchFound,
   launchStatusLook,
+  leadText,
   modelLabel,
   modelText,
+  originText,
   paramsOf,
   readColumns,
   saveColumns,
@@ -146,16 +148,20 @@ test("a run is headed by its model, an import by its file and the slide index by
     "cells.geojson",
   );
   assert.equal(titleOf(launch({ kind: "view-embedding" })), "Similar slides index");
-  assert.equal(aboutText(launch(), true), "v1.0 · Parfocal GPU · L40S");
-  assert.equal(aboutText(launch(), false), "v1.0");
-  assert.equal(aboutText(launch({ source: "imported" }), true), "Imported file");
+  assert.equal(aboutText(launch()), "v1.0 · Parfocal GPU · L40S");
+  assert.equal(leadText(launch()), "v1.0");
+  assert.equal(originText(launch(), true), "Parfocal GPU · L40S");
+  assert.equal(originText(launch(), false), "");
+  assert.equal(leadText(launch({ source: "imported" })), null);
+  assert.equal(aboutText(launch({ source: "imported" })), "Imported file");
 });
 
 test("a named run is headed by its name and still tells its model and version", () => {
   const named = launch({ name: "Pilot round 1" });
   assert.equal(titleOf(named), "Pilot round 1");
   assert.equal(modelText(named), "Colon cell typer v1.0");
-  assert.equal(aboutText(named, true), "Parfocal GPU · L40S");
+  assert.equal(aboutText(named), "Parfocal GPU · L40S");
+  assert.equal(leadText(named), "Colon cell typer v1.0");
   const imported = launch({ name: "Outside", source: "imported", file_name: "cells.geojson" });
   assert.equal(titleOf(imported), "Outside");
   assert.equal(modelText(imported), "cells.geojson");

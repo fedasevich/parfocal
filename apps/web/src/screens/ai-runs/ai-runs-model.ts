@@ -122,16 +122,22 @@ export const modelText = (launch: AiLaunch): string =>
 
 export const slidesText = (count: number) => `${count} ${count === 1 ? "slide" : "slides"}`;
 
-export function aboutText(launch: AiLaunch, withOrigin: boolean): string {
+export function leadText(launch: AiLaunch): string | null {
+  if (launch.name !== null) return modelText(launch);
+  if (launch.source === "imported" || launch.kind === "view-embedding") return null;
+  return launch.model_version;
+}
+
+export function originText(launch: AiLaunch, withOrigin: boolean): string {
   if (launch.source === "imported") return "Imported file";
-  const what =
-    launch.kind === "view-embedding"
-      ? "For search and similar slides"
-      : launch.name === null
-        ? launch.model_version
-        : null;
+  const what = launch.kind === "view-embedding" ? "For search and similar slides" : null;
   const origin = withOrigin ? [sourceText(launch), ...launch.gpus] : [];
   return [what, ...origin].filter(Boolean).join(" · ");
+}
+
+export function aboutText(launch: AiLaunch): string {
+  const version = launch.name === null ? leadText(launch) : null;
+  return [version, originText(launch, true)].filter(Boolean).join(" · ");
 }
 
 export function slideName(slide: AiRunSlide, total: number): string {
