@@ -40,22 +40,20 @@ test("AI runs filter by project and GPU, open a launch in place and in the drawe
   await page.getByRole("option", { name: "L40S" }).click();
   await expect(rows).toHaveCount(1);
   await expect(rows.first()).toContainText("Colon cell typer");
-  await expect(rows.first()).toContainText("1 of 6 failed");
+  await expect(rows.first()).toContainText("1 of 5 failed");
 
-  await page.getByRole("button", { name: "Show 6 slides" }).click();
+  await page.getByRole("button", { name: "Show 5 slides" }).click();
   const slides = page.getByTestId("ai-run-slide");
   await expect(slides).toHaveCount(5);
-  await expect(slides.nth(3)).toContainText("Slide 4 of 6");
+  await expect(slides.nth(3)).toContainText("Slide 4 of 5");
   await expect(slides.first()).toContainText("Out of GPU memory");
-  await page.getByRole("button", { name: "Show 1 more slide" }).click();
-  await expect(slides).toHaveCount(6);
 
   await page.getByRole("button", { name: "Colon cell typer", exact: true }).click();
   const drawer = page.getByTestId("ai-run-drawer");
   await expect(drawer).toBeVisible();
-  await expect(drawer).toContainText("5 of 6 done");
+  await expect(drawer).toContainText("4 of 5 done");
   await expect(drawer).toContainText("1 slide failed");
-  await expect(drawer.getByTestId("ai-run-drawer-slide")).toHaveCount(6);
+  await expect(drawer.getByTestId("ai-run-drawer-slide")).toHaveCount(5);
   await expect(drawer.getByRole("button", { name: "Retry the failed slide" })).toBeVisible();
   await expect(drawer).toContainText("Used in");
   await drawer.getByRole("button", { name: "Close" }).click();
@@ -212,10 +210,14 @@ test("an opened run draws a last row only when it has something to say", async (
 
   const typer = rows.filter({ hasText: "Colon cell typer" });
   await expect(typer.getByRole("link", { name: /cells$/ })).toHaveAttribute("href", /slides/);
-  await typer.getByRole("button", { name: "Show 6 slides" }).click();
-  await expect(end).toContainText("Show 1 more slide");
+  await typer.getByRole("button", { name: "Show 5 slides" }).click();
   await expect(end).toContainText("Used in Colon atlas review, round 2");
   await expect(end.getByRole("button", { name: "Run again" })).toHaveCount(0);
+  await typer.getByRole("button", { name: "Hide 5 slides" }).click();
+
+  const outlines = rows.filter({ hasText: "InstanSeg cell outlines" });
+  await outlines.getByRole("button", { name: "Show 6 slides" }).click();
+  await expect(end).toContainText("Show 1 more slide");
 });
 
 test("a run of one slide shows its slide in its own row and needs no opening", async ({ page }) => {

@@ -67,6 +67,8 @@ const seeds: LaunchSeed[] = [
       done(7, 21077),
       { status: "running", minutes: 4 },
       { status: "queued", minutes: 0 },
+      { status: "queued", minutes: 0 },
+      { status: "queued", minutes: 0 },
     ],
     tiles: 9600,
   },
@@ -84,18 +86,17 @@ const seeds: LaunchSeed[] = [
     by: "DH",
     slides: [
       { status: "failed", minutes: 2, cells: 6130, error: "gpu-out-of-memory" },
-      done(6, 18204),
-      done(7, 21077),
-      { ...done(5, 15940), blinded: true },
-      done(6, 17000),
-      done(6, 16500),
+      done(6, 22204),
+      done(7, 25077),
+      { ...done(5, 19940), blinded: true },
+      done(6, 21500),
     ],
     tiles: 38400,
     classes: [
-      ["Tumor", 82140],
-      ["Stroma", 61300],
-      ["Lymphocyte", 39870],
-      ["Other", 18250],
+      ["Tumor", 40212],
+      ["Stroma", 29106],
+      ["Lymphocyte", 17894],
+      ["Other", 7639],
     ],
     tasks: [{ id: "00000000-0000-4000-8000-0000000b0001", name: "Colon atlas review, round 2" }],
   },
@@ -199,7 +200,11 @@ function launchStatus(states: string[]): LaunchStatus {
 
 function launchOf(seed: LaunchSeed): AiLaunch {
   const project = projects.find((item) => item.code === seed.project) ?? projects[0];
-  const pool = slides.filter((slide) => slide.project === seed.project && slide.state === "ready");
+  const own = slides.filter((slide) => slide.project === seed.project);
+  const pool = [
+    ...own.filter((slide) => slide.state === "ready"),
+    ...own.filter((slide) => slide.state !== "ready"),
+  ];
   const started = Date.parse(seed.startedAt);
   const priced = seed.source === "parfocal" && seed.rate !== null;
   const rows: AiRunSlide[] = seed.slides.map((state, index) => {
