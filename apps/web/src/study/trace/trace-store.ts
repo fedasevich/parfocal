@@ -1,3 +1,4 @@
+import { canvasOf, isSlideEvent } from "./slide-frames.ts";
 import type { TraceBatch, TraceEvent } from "./trace-model.ts";
 
 export type TraceSink = {
@@ -61,6 +62,20 @@ export async function readStoredBatch(
   return batch;
 }
 
+export async function storedIndexes(sessionId: string): Promise<number[]> {
+  const database = await openDatabase();
+  const request = database
+    .transaction(storeName, "readonly")
+    .objectStore(storeName)
+    .getAllKeys(IDBKeyRange.bound([sessionId, 0], [sessionId, Number.MAX_SAFE_INTEGER]));
+  const keys = await new Promise<IDBValidKey[]>((resolve, reject) => {
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error ?? new Error("The trace store failed"));
+  });
+  database.close();
+  return keys.map((key) => Number((key as [string, number])[1]));
+}
+
 export const indexedDbSink = (): TraceSink => ({
   put: async (batch) => {
     const database = await openDatabase();
@@ -108,21 +123,52 @@ export function createBatcher(
   let characters = 0;
   let index = startIndex;
   let queue: Promise<void> = Promise.resolve();
+  let pictures: { index: number; events: TraceEvent[]; characters: number } | null = null;
+
+  const send = (batch: TraceBatch) => {
+    queue = queue.then(() => sink.put(batch)).catch(() => undefined);
+    return queue;
+  };
+
+  const flushPictures = () => {
+    if (pictures === null) return;
+    void send({ sessionId, index: pictures.index, events: pictures.events, pictures: true });
+    pictures = null;
+  };
 
   const flush = () => {
+    flushPictures();
     if (pending.length === 0) return queue;
     const batch: TraceBatch = { sessionId, index, events: pending };
     index += 1;
     pending = [];
     characters = 0;
-    queue = queue.then(() => sink.put(batch)).catch(() => undefined);
-    return queue;
+    return send(batch);
+  };
+
+  const pushPicture = (event: TraceEvent): TraceEvent => {
+    const added = charactersOf(event);
+    if (pictures !== null && pictures.characters + added > partCharacters) flushPictures();
+    if (pictures === null) {
+      pictures = { index, events: [], characters: 0 };
+      index += 1;
+    }
+    pictures.events.push(event);
+    pictures.characters += added;
+    return {
+      t: event.t,
+      k: "picture",
+      canvas: canvasOf(event),
+      part: pictures.index,
+      n: pictures.events.length - 1,
+    };
   };
 
   const cancel = schedule(() => void flush(), intervalMs);
 
   return {
-    push: (event) => {
+    push: (pushed) => {
+      const event = isSlideEvent(pushed) ? pushPicture(pushed) : pushed;
       const added = charactersOf(event);
       if (characters + added > partCharacters) void flush();
       pending.push(event);

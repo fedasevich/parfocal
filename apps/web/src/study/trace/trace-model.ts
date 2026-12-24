@@ -30,6 +30,7 @@ export type TraceEvent =
   | { t: number; k: "frame"; frame: Frame }
   | { t: number; k: "head"; head: string[] }
   | { t: number; k: "screen"; event: ScreenEvent }
+  | { t: number; k: "picture"; canvas: number; part: number; n: number }
   | { t: number; k: "task"; taskId: string; edge: "start" | "end"; outcome?: string }
   | ({ t: number; k: "camera" } & CameraSample);
 
@@ -84,7 +85,12 @@ export function viewBoxOf(camera: CameraSample): ViewBox {
   return { left: camera.x - width / 2, top: camera.y - height / 2, width, height };
 }
 
-export type TraceBatch = { sessionId: string; index: number; events: TraceEvent[] };
+export type TraceBatch = {
+  sessionId: string;
+  index: number;
+  events: TraceEvent[];
+  pictures?: true;
+};
 
 export const maskGlyph = "•";
 
@@ -108,7 +114,14 @@ export function loggedKey(key: string, inTextField: boolean): string {
 
 export const idleGapCapMs = 120_000;
 
-const passiveKinds = new Set<TraceEvent["k"]>(["mutation", "frame", "head", "camera", "screen"]);
+const passiveKinds = new Set<TraceEvent["k"]>([
+  "mutation",
+  "frame",
+  "head",
+  "camera",
+  "screen",
+  "picture",
+]);
 
 export function mergeBatches(batches: TraceBatch[]): TraceEvent[] {
   const sorted = [...batches]
@@ -127,7 +140,7 @@ export function mergeBatches(batches: TraceBatch[]): TraceEvent[] {
   });
 }
 
-export const startOf = (events: TraceEvent[]): number => events[0]?.t ?? 0;
+export const startOf = (events: readonly TraceEvent[]): number => events[0]?.t ?? 0;
 
 export const durationOf = (events: TraceEvent[]): number => {
   const last = events[events.length - 1];

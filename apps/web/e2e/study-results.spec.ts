@@ -141,7 +141,7 @@ test("a session recorded in one browser uploads and replays with camera moves in
   const parts = await uploadedParts(page);
   expect(parts.join("\n")).toContain('"k":"camera"');
   const report = inspectRecording(
-    parts.flatMap((part) => JSON.parse(part) as unknown[]),
+    parts.flatMap((part) => JSON.parse(part) as { t: number }[]).sort((a, b) => a.t - b.t),
     ["Jane", "Doe", "1970-01"],
   );
   expect(report.leaks).toEqual([]);
@@ -166,7 +166,7 @@ test("a session recorded in one browser uploads and replays with camera moves in
   const result = moderator.locator(`[data-testid="study-participant-row"][data-code="${code}"]`);
   await expect(result).toBeVisible({ timeout: 30_000 });
   await expect(moderator.getByTestId("study-results-count")).toContainText(
-    "1 sessions counted, 0 dry runs left out",
+    "1 session counted, 0 dry runs left out",
   );
   await expect(moderator.getByTestId("study-results-tasks-row")).toHaveCount(2);
   await expect(moderator.getByTestId("study-results-participants-row")).toContainText(code);
@@ -190,6 +190,7 @@ test("a session recorded in one browser uploads and replays with camera moves in
   for (let at = 0; at <= end; at += 1000) {
     const camera = moderator.getByTestId("replay-camera");
     if ((await camera.count()) > 0) {
+      await expect(moderator.getByTestId("replay-stage")).toHaveAttribute("data-pictures", "shown");
       cameras.add((await camera.getAttribute("data-camera")) ?? "");
       slideFrames.add(
         (await moderator.getByTestId("replay-screen").getAttribute("data-slide-frame")) ?? "",
@@ -211,8 +212,9 @@ test("a session recorded in one browser uploads and replays with camera moves in
 
   await result.getByRole("checkbox", { name: "Dry run" }).click();
   await expect(moderator.getByTestId("study-results-count")).toContainText(
-    "0 sessions counted, 1 dry runs left out",
+    "0 sessions counted, 1 dry run left out",
   );
+  await expect(moderator.getByTestId("replay-dry-run")).toContainText("Not counted in Analysis");
   await expect(result).toHaveAttribute("data-state", "dry-run");
   await expect(moderator.getByTestId("study-results-tasks-row")).toHaveCount(0);
   expect(await downloadedCsv(moderator)).toHaveLength(1);

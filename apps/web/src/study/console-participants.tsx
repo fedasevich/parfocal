@@ -1,7 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
   getListStudySessionsQueryKey,
-  getStudyTrace,
   useDeleteStudyRecording,
   useDeleteStudySession,
   useListStudyLinks,
@@ -17,9 +16,9 @@ import { type ConsoleRow, consoleRows, type ParticipantState } from "./console-m
 import { expiryWhen, timeOf } from "./remote-progress-time.ts";
 import { round5Tasks, type StudySession } from "./study-model.ts";
 import { fromServer } from "./study-results.ts";
-import { gunzipBase64 } from "./study-upload.ts";
+import { openRecording, type Recording } from "./trace/open-recording.ts";
+import { uploadedRecording } from "./trace/recording-source.ts";
 import { ReplayPanel } from "./trace/replay-panel.tsx";
-import { mergeBatches, type TraceEvent } from "./trace/trace-model.ts";
 
 const pollMs = 5_000;
 
@@ -117,7 +116,7 @@ function Progress({ row }: { row: ConsoleRow }) {
 type Replay = {
   key: string;
   code: string;
-  events: TraceEvent[];
+  recording: Recording;
   session: StudySession | undefined;
 };
 
@@ -164,18 +163,10 @@ export function ConsoleParticipants() {
     const key = row.sessionKey;
     setFetching(key);
     try {
-      const trace = okData(await getStudyTrace(key));
-      const batches = await Promise.all(
-        (trace?.parts ?? []).map(async (part) => ({
-          sessionId: key,
-          index: part.seq,
-          events: (await gunzipBase64(part.events_gz)) as TraceEvent[],
-        })),
-      );
       setReplay({
         key,
         code: row.code,
-        events: mergeBatches(batches),
+        recording: await openRecording(uploadedRecording(key)),
         session: sessions.find((entry) => entry.key === key)?.session,
       });
     } finally {
@@ -353,16 +344,27 @@ export function ConsoleParticipants() {
           data-code={replay.code}
         >
           <div className="flex items-center justify-between gap-3">
-            <h3 className="font-semibold text-body text-fg">
-              <Trans>Replay of {replay.code}</Trans>
-            </h3>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <h3 className="font-semibold text-body text-fg">
+                <Trans>Replay of {replay.code}</Trans>
+              </h3>
+              {rows.find((row) => row.sessionKey === replay.key)?.dryRun === true ? (
+                <span
+                  className="flex items-center gap-2 text-body-sm text-fg-dim"
+                  data-testid="replay-dry-run"
+                >
+                  <StateLabel state="dry-run" />
+                  <Trans>Not counted in Analysis</Trans>
+                </span>
+              ) : null}
+            </div>
             <Button size="sm" variant="ghost" onClick={() => setReplay(null)}>
               <Trans>Close the replay</Trans>
             </Button>
           </div>
           <ReplayPanel
             key={replay.key}
-            events={replay.events}
+            {...replay.recording}
             session={replay.session}
             tasks={tasks}
           />

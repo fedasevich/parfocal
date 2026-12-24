@@ -16,6 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 from storage_support import TEST_STORAGE, stored_keys, with_store
 from workspace_support import make_workspace, owner
 
+from parfocal_api import study_recordings
 from parfocal_api.principals import MemberPrincipal
 from parfocal_api.study_recordings import (
     clear_session,
@@ -73,6 +74,22 @@ def upload(
         f"/api/me/study-sessions/{session}/trace/{seq}",
         json={"events_gz": base64.b64encode(body).decode()},
     )
+
+
+def upload_pictures(api: ApiAs, person: MemberPrincipal, seq: int, body: bytes) -> None:
+    saved = api(person).put(
+        f"/api/me/study-sessions/{SESSION}/trace/{seq}",
+        json={"events_gz": base64.b64encode(body).decode(), "pictures": True},
+    )
+    assert saved.status_code == 200, saved.text
+
+
+def page_of(
+    api: ApiAs, person: MemberPrincipal, **query: str | int
+) -> tuple[list[int], int | None]:
+    trace = api(person).get(f"/api/tenant/study-sessions/{SESSION}/trace", params=query)
+    assert trace.status_code == 200, trace.text
+    return [part["seq"] for part in trace.json()["parts"]], trace.json()["next"]
 
 
 def played(api: ApiAs, person: MemberPrincipal, session: str = SESSION) -> dict[int, bytes]:
@@ -138,6 +155,44 @@ def test_a_part_goes_to_the_bucket_and_its_row_is_only_an_index(
     assert stored_keys(workspace_recordings(seat.tenant_id)) == [key]
     assert with_store(lambda store: store.get_stored_bytes(key)) == body
     assert played(api, people["moderator"]) == {7: body}
+
+
+def test_the_log_opens_in_pages_without_the_picture_parts(
+    api: ApiAs, database: str, people: dict[str, MemberPrincipal]
+) -> None:
+    seat, moderator = people["seat"], people["moderator"]
+    save_session(api, seat)
+    store_in_database(database, seat.tenant_id, 1, gzipped(EVENTS))
+    assert upload(api, seat, 2, gzipped(EVENTS)).status_code == 200
+    upload_pictures(api, seat, 3, gzipped(EVENTS))
+    assert upload(api, seat, 4, gzipped(EVENTS)).status_code == 200
+    upload_pictures(api, seat, 5, gzipped(EVENTS))
+
+    assert page_of(api, moderator) == ([1, 2, 3, 4, 5], None)
+    assert page_of(api, moderator, pictures="false") == ([1, 2, 4], None)
+    assert page_of(api, moderator, pictures="false", limit=2) == ([1, 2], 4)
+    assert page_of(api, moderator, **{"from": 4}, pictures="false", limit=2) == ([4], None)
+    assert page_of(api, moderator, pictures="true") == ([3, 5], None)
+    assert page_of(api, moderator, **{"from": 3}, limit=1) == ([3], 4)
+    path = f"/api/tenant/study-sessions/{SESSION}/trace"
+    assert api(moderator).get(path, params={"limit": 65}).status_code == 422
+    assert api(moderator).get(path, params={"from": -1}).status_code == 422
+    assert api(people["reader"]).get(path, params={"from": 3, "limit": 1}).status_code == 403
+
+
+def test_a_page_stops_at_its_byte_limit_and_still_moves_on(
+    api: ApiAs, people: dict[str, MemberPrincipal], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    seat = people["seat"]
+    body = gzipped(EVENTS)
+    monkeypatch.setattr(study_recordings, "PAGE_BYTES", len(body) * 2)
+    save_session(api, seat)
+    for seq in range(1, 6):
+        assert upload(api, seat, seq, body).status_code == 200
+    assert page_of(api, people["moderator"]) == ([1, 2], 3)
+    assert page_of(api, people["moderator"], **{"from": 5}) == ([5], None)
+    monkeypatch.setattr(study_recordings, "PAGE_BYTES", 1)
+    assert page_of(api, people["moderator"], **{"from": 2}) == ([2], 3)
 
 
 def test_an_old_recording_in_the_database_plays_together_with_new_parts(

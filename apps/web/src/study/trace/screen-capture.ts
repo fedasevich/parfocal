@@ -5,12 +5,11 @@ import {
   type ScreenEvent,
   textFieldSelector,
 } from "./screen-mask.ts";
+import { slideFrameBudget } from "./slide-budget.ts";
 import { maskText } from "./trace-model.ts";
 import { createTypedText } from "./typed-text.ts";
 
 export const slideFramesPerSecond = 1;
-
-export const slideCharactersPerRecording = 40_000_000;
 
 const fullSnapshotMs = 300_000;
 const slideCanvasHost = '[data-testid="slide-host"]';
@@ -49,20 +48,6 @@ function watchTypedText() {
   return { hide, stop: () => window.removeEventListener("input", listen, true) };
 }
 
-const isSlideFrame = (event: ScreenEvent): boolean =>
-  event.type === 3 && (event.data as { source?: number } | undefined)?.source === 9;
-
-export function slideFrameBudget(
-  limit = slideCharactersPerRecording,
-): (event: ScreenEvent) => boolean {
-  let used = 0;
-  return (event) => {
-    if (!isSlideFrame(event)) return true;
-    used += JSON.stringify(event).length;
-    return used <= limit;
-  };
-}
-
 export function startScreenCapture(emit: (event: ScreenEvent) => void): () => void {
   const typed = watchTypedText();
   const rules = { isPrivate: privateNodes(), isSlideCanvas, hideTyped: typed.hide };
@@ -70,7 +55,8 @@ export function startScreenCapture(emit: (event: ScreenEvent) => void): () => vo
   const stop = record({
     emit: (event) => {
       const masked = maskScreenEvent(event, rules);
-      if (masked !== undefined && fits(masked)) emit(masked);
+      const kept = masked === undefined ? undefined : fits(masked);
+      if (kept !== undefined) emit(kept);
     },
     checkoutEveryNms: fullSnapshotMs,
     recordCanvas: true,

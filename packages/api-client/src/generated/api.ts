@@ -7987,6 +7987,7 @@ export interface StudyTracePart {
 
 export interface StudyTrace {
   parts: StudyTracePart[];
+  next: number | null;
 }
 
 export interface StudyTraceUpload {
@@ -7995,6 +7996,7 @@ export interface StudyTraceUpload {
    * @maxLength 2796206
    */
   events_gz: string;
+  pictures?: boolean;
 }
 
 export interface StudyUploadSaved {
@@ -9214,6 +9216,20 @@ export type GetAiUsageParams = {
 export type ExportEvaluationVersionParams = {
   locale?: Locale;
   zone?: string | null;
+};
+
+export type GetStudyTraceParams = {
+  /**
+   * @minimum 0
+   * @maximum 4611686018427388000
+   */
+  from?: number;
+  /**
+   * @minimum 1
+   * @maximum 64
+   */
+  limit?: number;
+  pictures?: boolean | null;
 };
 
 export type ListMySlidesParams = {
@@ -79270,8 +79286,20 @@ export type getStudyTraceResponseError = (
 
 export type getStudyTraceResponse = getStudyTraceResponseSuccess | getStudyTraceResponseError;
 
-export const getGetStudyTraceUrl = (sessionKey: string) => {
-  return `/api/tenant/study-sessions/${sessionKey}/trace`;
+export const getGetStudyTraceUrl = (sessionKey: string, params?: GetStudyTraceParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/tenant/study-sessions/${sessionKey}/trace?${stringifiedParams}`
+    : `/api/tenant/study-sessions/${sessionKey}/trace`;
 };
 
 /**
@@ -79279,16 +79307,17 @@ export const getGetStudyTraceUrl = (sessionKey: string) => {
  */
 export const getStudyTrace = async (
   sessionKey: string,
+  params?: GetStudyTraceParams,
   options?: Parameters<typeof apiFetch>[1],
 ): Promise<getStudyTraceResponse> => {
-  return apiFetch<getStudyTraceResponse>(getGetStudyTraceUrl(sessionKey), {
+  return apiFetch<getStudyTraceResponse>(getGetStudyTraceUrl(sessionKey, params), {
     ...options,
     method: "GET",
   });
 };
 
-export const getGetStudyTraceQueryKey = (sessionKey: string) => {
-  return [`/api/tenant/study-sessions/${sessionKey}/trace`] as const;
+export const getGetStudyTraceQueryKey = (sessionKey: string, params?: GetStudyTraceParams) => {
+  return [`/api/tenant/study-sessions/${sessionKey}/trace`, ...(params ? [params] : [])] as const;
 };
 
 export const getGetStudyTraceQueryOptions = <
@@ -79296,6 +79325,7 @@ export const getGetStudyTraceQueryOptions = <
   TError = Problem,
 >(
   sessionKey: string,
+  params?: GetStudyTraceParams,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getStudyTrace>>, TError, TData>>;
     request?: SecondParameter<typeof apiFetch>;
@@ -79303,10 +79333,10 @@ export const getGetStudyTraceQueryOptions = <
 ) => {
   const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getGetStudyTraceQueryKey(sessionKey);
+  const queryKey = queryOptions?.queryKey ?? getGetStudyTraceQueryKey(sessionKey, params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof getStudyTrace>>> = ({ signal }) =>
-    getStudyTrace(sessionKey, { signal, ...requestOptions });
+    getStudyTrace(sessionKey, params, { signal, ...requestOptions });
 
   return {
     queryKey,
@@ -79326,6 +79356,7 @@ export function useGetStudyTrace<
   TError = Problem,
 >(
   sessionKey: string,
+  params: undefined | GetStudyTraceParams,
   options: {
     query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getStudyTrace>>, TError, TData>> &
       Pick<
@@ -79345,6 +79376,7 @@ export function useGetStudyTrace<
   TError = Problem,
 >(
   sessionKey: string,
+  params?: GetStudyTraceParams,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getStudyTrace>>, TError, TData>> &
       Pick<
@@ -79364,6 +79396,7 @@ export function useGetStudyTrace<
   TError = Problem,
 >(
   sessionKey: string,
+  params?: GetStudyTraceParams,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getStudyTrace>>, TError, TData>>;
     request?: SecondParameter<typeof apiFetch>;
@@ -79379,13 +79412,14 @@ export function useGetStudyTrace<
   TError = Problem,
 >(
   sessionKey: string,
+  params?: GetStudyTraceParams,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getStudyTrace>>, TError, TData>>;
     request?: SecondParameter<typeof apiFetch>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getGetStudyTraceQueryOptions(sessionKey, options);
+  const queryOptions = getGetStudyTraceQueryOptions(sessionKey, params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>;

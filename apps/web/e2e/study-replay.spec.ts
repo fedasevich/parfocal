@@ -110,7 +110,9 @@ test("a recorded session replays the slide and the screen of the moment under th
       if (clock !== null) clock.textContent = String(Date.now());
     }, 100);
   });
+  const quietFrom = Date.now() + 1000;
   await task.waitForTimeout(3000);
+  const quietTo = Date.now();
   await task.reload();
   await stageReady(task);
   await task.mouse.move(500, 400);
@@ -131,6 +133,9 @@ test("a recorded session replays the slide and the screen of the moment under th
   expect(report.images.length).toBeGreaterThan(1);
   expect(new Set(report.images.map((image) => image.host))).toEqual(new Set(["slide-host"]));
   const events = await storedEvents(page);
+  const pictureTimes = events.filter((event) => event.k === "picture").map((event) => event.t);
+  expect(pictureTimes.length).toBeGreaterThan(1);
+  expect(pictureTimes.filter((t) => t > quietFrom && t < quietTo)).toEqual([]);
   const origin = events[0]?.t ?? 0;
   const at = (kind: string, last = false) => {
     const found = events.filter((event) => event.k === kind);
@@ -170,6 +175,9 @@ test("a recorded session replays the slide and the screen of the moment under th
   await clickStrip(page, (taskEdge("t2", "end") + taskEdge("t3", "start")) / 2 / total);
   await expect(page.getByTestId("replay-segment")).toHaveText("Between task 2 and task 3");
   await expect(page.getByTestId("replay-task")).toHaveAttribute("data-segment", "gap");
+  await expect(page.getByTestId("replay-gap-names")).toContainText("Between task 2 and task 3");
+  await expect(page.getByTestId("replay-task-count")).toContainText("3 of the 10 tasks");
+  expect(await page.getByTestId("replay-tick").count()).toBeGreaterThan(3);
 
   await page.getByTestId("replay-chip-t1").click();
   await expect(page.getByTestId("replay-segment")).toHaveText("Task 1 of 10");

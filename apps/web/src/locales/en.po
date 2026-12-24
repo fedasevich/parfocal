@@ -293,6 +293,11 @@ msgstr "{0, plural, one {# disagreement} other {# disagreements}} open"
 msgid "{0, plural, one {# disagreement} other {# disagreements}} open between {1}"
 msgstr "{0, plural, one {# disagreement} other {# disagreements}} open between {1}"
 
+#. placeholder {0}: sessions.length - included.length
+#: src/study/study-results-panel.tsx
+msgid "{0, plural, one {# dry run left out} other {# dry runs left out}}"
+msgstr "{0, plural, one {# dry run left out} other {# dry runs left out}}"
+
 #. placeholder {0}: learnerView.examples
 #: src/screens/viewer/use-viewer-panels.tsx
 msgid "{0, plural, one {# example} other {# examples}}"
@@ -340,6 +345,11 @@ msgstr "{0, plural, one {# required question is not answered.} other {# required
 #: src/screens/project/task-details-drawer.tsx
 msgid "{0, plural, one {# reviewer} other {# reviewers}}"
 msgstr "{0, plural, one {# reviewer} other {# reviewers}}"
+
+#. placeholder {0}: included.length
+#: src/study/study-results-panel.tsx
+msgid "{0, plural, one {# session counted} other {# sessions counted}}"
+msgstr "{0, plural, one {# session counted} other {# sessions counted}}"
 
 #. placeholder {0}: line.count
 #. placeholder {0}: split.training
@@ -1443,12 +1453,6 @@ msgstr "{0} saved as {name}. The AI result is not changed."
 #: src/screens/sign-off/sign-off-screen.tsx
 msgid "{0} saved to Downloads"
 msgstr "{0} saved to Downloads"
-
-#. placeholder {0}: included.length
-#. placeholder {1}: sessions.length - included.length
-#: src/study/study-results-panel.tsx
-msgid "{0} sessions counted, {1} dry runs left out"
-msgstr "{0} sessions counted, {1} dry runs left out"
 
 #. placeholder {0}: model.name
 #: src/screens/admin/sections.tsx
@@ -10933,6 +10937,10 @@ msgstr "Loading the server details"
 msgid "Loading the slide"
 msgstr "Loading the slide"
 
+#: src/study/trace/replay-panel.tsx
+msgid "Loading the slide picture"
+msgstr "Loading the slide picture"
+
 #: src/screens/admin/workspace-settings.tsx
 msgid "Loading the tumor share result"
 msgstr "Loading the tumor share result"
@@ -12656,6 +12664,10 @@ msgstr "Not connected yet. Change the mouse wheel in Settings."
 #: src/screens/developer/developer-screen.tsx
 msgid "Not connected yet. These controls show sample values."
 msgstr "Not connected yet. These controls show sample values."
+
+#: src/study/console-participants.tsx
+msgid "Not counted in Analysis"
+msgstr "Not counted in Analysis"
 
 #: ../../packages/ui/src/components/disagreements.tsx
 msgid "not decided yet"
@@ -14602,6 +14614,10 @@ msgstr "Play all, from upload to the signed report"
 #: src/study/trace/replay-panel.tsx
 msgid "Playback speed"
 msgstr "Playback speed"
+
+#: src/study/trace/replay-timeline.tsx
+msgid "Played and not played yet"
+msgstr "Played and not played yet"
 
 #. placeholder {0}: unanswered.join(", ")
 #: src/study/participant-screen.tsx
@@ -17983,6 +17999,10 @@ msgstr "Slide notes, shared with the project. These files are not a signed off d
 msgid "Slide opinion"
 msgstr "Slide opinion"
 
+#: src/study/trace/replay-panel.tsx
+msgid "Slide pictures stopped here, the recording reached its limit. The page and the pointer go on."
+msgstr "Slide pictures stopped here, the recording reached its limit. The page and the pointer go on."
+
 #: src/screens/home/home-screen.tsx
 #: src/screens/new-task/task-edit-screen.tsx
 msgid "slides"
@@ -20629,6 +20649,10 @@ msgstr "This project has no classes"
 msgid "This project has no slides yet. Upload some first."
 msgstr "This project has no slides yet. Upload some first."
 
+#: src/study/trace/replay-panel.tsx
+msgid "This recording holds {recordedTasks} of the {taskCount} tasks, so only those are listed."
+msgstr "This recording holds {recordedTasks} of the {taskCount} tasks, so only those are listed."
+
 #. placeholder {0}: removal.reviewers
 #. placeholder {1}: removal.slides
 #: src/screens/project/delete-task-modal.tsx
@@ -20727,6 +20751,10 @@ msgstr "This slide is signed off and its layer is locked."
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "This slide locks for everyone once you sign it off."
 msgstr "This slide locks for everyone once you sign it off."
+
+#: src/study/trace/replay-panel.tsx
+msgid "This slide picture did not load"
+msgstr "This slide picture did not load"
 
 #: ../../packages/ui/src/components/review-popovers.tsx
 msgid "This slide, {slideName}"
@@ -20916,6 +20944,10 @@ msgstr "Time and cost are not known yet."
 #: ../../packages/ui/src/components/review-popovers.tsx
 msgid "Time left"
 msgstr "Time left"
+
+#: src/study/trace/replay-timeline.tsx
+msgid "Time outside the tasks"
+msgstr "Time outside the tasks"
 
 #: src/screens/kpi/task-timing-panel.tsx
 msgid "Time per area visit"

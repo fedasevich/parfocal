@@ -7,8 +7,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type ReplayTask, replayTasks } from "../console-model.ts";
 import type { StudySession, StudyTask } from "../study-model.ts";
 import { captureHead, ownStyles } from "./head-capture.ts";
+import type { PartLoader } from "./picture-cache.ts";
 import { ReplayTimeline } from "./replay-timeline.tsx";
-import type { ScreenPlayer } from "./screen-player.ts";
+import type { PicturesState, ScreenPlayer } from "./screen-player.ts";
 import { SlideMap } from "./slide-map.tsx";
 import {
   clockText,
@@ -150,12 +151,14 @@ function useWidth(fallback: number) {
 
 function usePlayer(
   events: TraceEvent[],
+  loadPart: PartLoader,
   enabled: boolean,
   resized: (w: number, h: number) => void,
 ) {
   const host = useRef<HTMLDivElement | null>(null);
   const [player, setPlayer] = useState<ScreenPlayer | null>(null);
   const [failed, setFailed] = useState(false);
+  const [pictures, setPictures] = useState<PicturesState>("shown");
   useEffect(() => {
     const root = host.current;
     if (!enabled || root === null) return;
@@ -164,7 +167,10 @@ function usePlayer(
     import("./screen-player.ts").then(
       (module) => {
         if (cancelled) return;
-        made = module.createScreenPlayer(root, events, resized);
+        made = module.createScreenPlayer(root, events, loadPart, {
+          resized,
+          pictures: setPictures,
+        });
         setPlayer(made);
       },
       () => {
@@ -177,14 +183,15 @@ function usePlayer(
       root.replaceChildren();
       setPlayer(null);
     };
-  }, [events, enabled, resized]);
-  return { host, player, failed };
+  }, [events, loadPart, enabled, resized]);
+  return { host, player, failed, pictures };
 }
 
 const speeds = [1, 2, 4, 8];
 
 export function ReplayPanel(props: {
   events: TraceEvent[];
+  loadPart: PartLoader;
   tasks: readonly StudyTask[];
   session?: StudySession | undefined;
   heading?: string | undefined;
@@ -202,7 +209,7 @@ export function ReplayPanel(props: {
   const [skipping, setSkipping] = useState(true);
   const [size, setSize] = useState<{ width: number; height: number } | null>(null);
   const resized = useCallback((width: number, height: number) => setSize({ width, height }), []);
-  const { host, player, failed } = usePlayer(events, recorded, resized);
+  const { host, player, failed, pictures } = usePlayer(events, props.loadPart, recorded, resized);
   const [stageRef, stageWidth] = useWidth(800);
   const ownHead = useMemo(() => captureHead(document), []);
   const [styles, ownCss] = useStyles(log);
@@ -291,6 +298,7 @@ export function ReplayPanel(props: {
     [log, wholeTask, current, time],
   );
   const taskCount = tasks.length;
+  const recordedTasks = new Set(steps.map((step) => step.taskId)).size;
 
   const nameOf = (entry: Segment): string => {
     const { task, before, after } = entry;
@@ -361,6 +369,7 @@ export function ReplayPanel(props: {
               data-source={recorded ? "recording" : framesPresent ? "frames" : "log"}
               data-ready={!recorded || player !== null}
               data-styled={styled}
+              data-pictures={pictures}
               data-path={screen.path}
               data-frame={recorded || screen.frame !== undefined ? "shown" : "none"}
             >
@@ -390,6 +399,24 @@ export function ReplayPanel(props: {
                   )}
                 </p>
               ) : null}
+              {pictures === "shown" || pointerOnly || player === null ? null : (
+                <p
+                  className="absolute top-3 left-1/2 -translate-x-1/2 rounded-ctl bg-surf-panel px-3 py-1.5 text-body-sm text-fg shadow-pop"
+                  role="status"
+                  data-testid="replay-pictures"
+                >
+                  {pictures === "loading" ? (
+                    <Trans>Loading the slide picture</Trans>
+                  ) : pictures === "missing" ? (
+                    <Trans>This slide picture did not load</Trans>
+                  ) : (
+                    <Trans>
+                      Slide pictures stopped here, the recording reached its limit. The page and the
+                      pointer go on.
+                    </Trans>
+                  )}
+                </p>
+              )}
               {pointerOnly ? (
                 <div
                   className="absolute inset-0 grid content-start gap-1 p-3"
@@ -523,6 +550,14 @@ export function ReplayPanel(props: {
 
         <div className="grid gap-4">
           {camera === undefined ? null : <SlideMap camera={camera} />}
+          {recordedTasks >= taskCount ? null : (
+            <p className="text-caption text-fg-dim" data-testid="replay-task-count">
+              <Trans>
+                This recording holds {recordedTasks} of the {taskCount} tasks, so only those are
+                listed.
+              </Trans>
+            </p>
+          )}
           <ol className="grid gap-1" data-testid="replay-chips" aria-label={t`Tasks`}>
             {steps.map((step) => (
               <li key={`${step.taskId}-${step.span.from}`}>

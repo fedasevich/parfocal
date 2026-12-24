@@ -291,6 +291,11 @@ msgstr ""
 msgid "{0, plural, one {# disagreement} other {# disagreements}} open between {1}"
 msgstr ""
 
+#. placeholder {0}: sessions.length - included.length
+#: src/study/study-results-panel.tsx
+msgid "{0, plural, one {# dry run left out} other {# dry runs left out}}"
+msgstr ""
+
 #. placeholder {0}: learnerView.examples
 #: src/screens/viewer/use-viewer-panels.tsx
 msgid "{0, plural, one {# example} other {# examples}}"
@@ -337,6 +342,11 @@ msgstr ""
 #: src/screens/new-task/new-task-screen.tsx
 #: src/screens/project/task-details-drawer.tsx
 msgid "{0, plural, one {# reviewer} other {# reviewers}}"
+msgstr ""
+
+#. placeholder {0}: included.length
+#: src/study/study-results-panel.tsx
+msgid "{0, plural, one {# session counted} other {# sessions counted}}"
 msgstr ""
 
 #. placeholder {0}: line.count
@@ -1440,12 +1450,6 @@ msgstr ""
 #. placeholder {0}: plural(saved.length, "file")
 #: src/screens/sign-off/sign-off-screen.tsx
 msgid "{0} saved to Downloads"
-msgstr ""
-
-#. placeholder {0}: included.length
-#. placeholder {1}: sessions.length - included.length
-#: src/study/study-results-panel.tsx
-msgid "{0} sessions counted, {1} dry runs left out"
 msgstr ""
 
 #. placeholder {0}: model.name
@@ -10928,6 +10932,10 @@ msgstr ""
 msgid "Loading the slide"
 msgstr ""
 
+#: src/study/trace/replay-panel.tsx
+msgid "Loading the slide picture"
+msgstr ""
+
 #: src/screens/admin/workspace-settings.tsx
 msgid "Loading the tumor share result"
 msgstr ""
@@ -12650,6 +12658,10 @@ msgstr ""
 
 #: src/screens/developer/developer-screen.tsx
 msgid "Not connected yet. These controls show sample values."
+msgstr ""
+
+#: src/study/console-participants.tsx
+msgid "Not counted in Analysis"
 msgstr ""
 
 #: ../../packages/ui/src/components/disagreements.tsx
@@ -14596,6 +14608,10 @@ msgstr ""
 
 #: src/study/trace/replay-panel.tsx
 msgid "Playback speed"
+msgstr ""
+
+#: src/study/trace/replay-timeline.tsx
+msgid "Played and not played yet"
 msgstr ""
 
 #. placeholder {0}: unanswered.join(", ")
@@ -17974,6 +17990,10 @@ msgstr ""
 msgid "Slide opinion"
 msgstr ""
 
+#: src/study/trace/replay-panel.tsx
+msgid "Slide pictures stopped here, the recording reached its limit. The page and the pointer go on."
+msgstr ""
+
 #: src/screens/home/home-screen.tsx
 #: src/screens/new-task/task-edit-screen.tsx
 msgid "slides"
@@ -20620,6 +20640,10 @@ msgstr ""
 msgid "This project has no slides yet. Upload some first."
 msgstr ""
 
+#: src/study/trace/replay-panel.tsx
+msgid "This recording holds {recordedTasks} of the {taskCount} tasks, so only those are listed."
+msgstr ""
+
 #. placeholder {0}: removal.reviewers
 #. placeholder {1}: removal.slides
 #: src/screens/project/delete-task-modal.tsx
@@ -20717,6 +20741,10 @@ msgstr ""
 
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "This slide locks for everyone once you sign it off."
+msgstr ""
+
+#: src/study/trace/replay-panel.tsx
+msgid "This slide picture did not load"
 msgstr ""
 
 #: ../../packages/ui/src/components/review-popovers.tsx
@@ -20906,6 +20934,10 @@ msgstr ""
 
 #: ../../packages/ui/src/components/review-popovers.tsx
 msgid "Time left"
+msgstr ""
+
+#: src/study/trace/replay-timeline.tsx
+msgid "Time outside the tasks"
 msgstr ""
 
 #: src/screens/kpi/task-timing-panel.tsx
