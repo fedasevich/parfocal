@@ -90,7 +90,7 @@ export function createSamClient(options: SamClientOptions): SamClient {
   let startFailure: SamStartError | null = null;
 
   const ready = new Promise<SamReady>((resolve, reject) => {
-    onWorkerFailure(worker, "inference", (reason) => {
+    const stop = (reason: string) => {
       if (failure !== null || closed) {
         return;
       }
@@ -100,11 +100,16 @@ export function createSamClient(options: SamClientOptions): SamClient {
         waiter.reject(failure);
       }
       waiting.clear();
-    });
+    };
+    onWorkerFailure(worker, "inference", stop);
     worker.addEventListener("message", (event) => {
       const reply = event.data;
       if (reply.type === "stage") {
         options.onStage?.(reply.graph);
+        return;
+      }
+      if (reply.type === "gpu-lost") {
+        stop(`The GPU was lost: ${reply.message}`);
         return;
       }
       if (reply.type === "ready") {

@@ -125,6 +125,7 @@ export const defaultDecoderInputs = [
 export class FakeRuntime implements SamRuntime {
   readonly created: { graph: string; provider: SamProvider; session: FakeSession }[] = [];
   readonly tensors: FakeTensor[] = [];
+  readonly gpu = deferred<string>();
   inFlight = 0;
   maxInFlight = 0;
 
@@ -169,6 +170,10 @@ export class FakeRuntime implements SamRuntime {
     } finally {
       this.inFlight -= 1;
     }
+  }
+
+  gpuLost(): Promise<string> {
+    return this.gpu.promise;
   }
 
   tensor(data: Float32Array, dims: readonly number[]): SamTensor {

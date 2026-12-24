@@ -86,6 +86,7 @@ export interface InferenceEngineOptions {
   readonly warm?: boolean;
   readonly windowDecoder?: boolean;
   readonly onStage?: (graph: SamGraph) => void;
+  readonly onGpuLost?: (message: string) => void;
 }
 
 export interface InferenceEngine {
@@ -392,6 +393,15 @@ export function createInferenceEngine(options: InferenceEngineOptions): Inferenc
     }
   }
 
+  function watchGpu(): void {
+    runtime.gpuLost?.().then(
+      (message) => {
+        if (!closed) options.onGpuLost?.(message);
+      },
+      () => undefined,
+    );
+  }
+
   async function startUp(): Promise<SamReady> {
     const loads: SamGraphLoad[] = [];
     let chosen = samProvider(await options.hasGpuAdapter());
@@ -408,6 +418,7 @@ export function createInferenceEngine(options: InferenceEngineOptions): Inferenc
       loads.length = 0;
       sessions = await loadVariant(chosen, loads);
     }
+    if (chosen === "webgpu") watchGpu();
     provider = chosen;
     encoder = sessions.encoder;
     decoder = sessions.decoder;

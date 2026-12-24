@@ -14,7 +14,7 @@ function persistentStorage(navigator: GpuNavigator): ModelStorageManager | null 
 }
 
 startSamWorker(self, {
-  createEngine(modelsUrl, onStage) {
+  createEngine(modelsUrl, onStage, onGpuLost) {
     const cache = createModelCache({
       caches: self.caches,
       fetch: (url, init) => self.fetch(url, init),
@@ -25,6 +25,7 @@ startSamWorker(self, {
       cache,
       modelsUrl,
       onStage,
+      onGpuLost,
       windowDecoder: true,
       hasGpuAdapter: async () => {
         const gpu = (self.navigator as GpuNavigator).gpu;

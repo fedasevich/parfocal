@@ -16,4 +16,5 @@ export interface SamSession {
 export interface SamRuntime {
   createSession(bytes: Uint8Array, provider: SamProvider): Promise<SamSession>;
   tensor(data: Float32Array, dims: readonly number[]): SamTensor;
+  gpuLost?(): Promise<string>;
 }

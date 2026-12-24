@@ -40,6 +40,7 @@ export type SamRequest =
 
 export type SamReply =
   | { readonly type: "stage"; readonly graph: SamGraph }
+  | { readonly type: "gpu-lost"; readonly message: string }
   | { readonly type: "ready"; readonly ready: SamReady }
   | { readonly type: "encoded"; readonly requestId: number; readonly encoded: SamEncoded }
   | { readonly type: "prompted"; readonly requestId: number; readonly outcome: SamPromptOutcome }

@@ -8,6 +8,7 @@ import {
   type SamReply,
   type SamRequest,
   SamStartError,
+  SamStoppedError,
   type SamWorker,
   SamWorkerError,
   samGraphs,
@@ -17,7 +18,7 @@ import { FakeModelCache, FakeRuntime, FakeTensor, tick } from "./sam-fakes.ts";
 
 type Listener = (event: { data: never }) => void;
 
-function linkedWorker(runtime: FakeRuntime) {
+function linkedWorker(runtime: FakeRuntime, adapter = true) {
   const toWorker: Listener[] = [];
   const toClient: Listener[] = [];
   const posted: SamRequest[] = [];
@@ -42,13 +43,14 @@ function linkedWorker(runtime: FakeRuntime) {
     terminate: () => undefined,
   };
   startSamWorker(scope as never, {
-    createEngine: (modelsUrl, onStage) => {
+    createEngine: (modelsUrl, onStage, onGpuLost) => {
       return createInferenceEngine({
         runtime,
         cache: new FakeModelCache(),
         modelsUrl,
         onStage,
-        hasGpuAdapter: () => Promise.resolve(true),
+        onGpuLost,
+        hasGpuAdapter: () => Promise.resolve(adapter),
       });
     },
   });
@@ -97,6 +99,33 @@ describe("an inference worker that fails", () => {
     } finally {
       client.close();
     }
+  });
+});
+
+describe("an inference worker that loses its GPU", () => {
+  it("rejects the encode that was running and every later request", async () => {
+    const runtime = new FakeRuntime();
+    const { worker } = linkedWorker(runtime);
+    const client = createSamClient({ modelsUrl: "/models", spawn: () => worker });
+    await client.ready;
+    assert.equal(client.failure(), null);
+    runtime.session(samGraphs.encoderQ4).hold = true;
+    const running = client.encode("view-a", new Float32Array(3 * 1024 * 1024));
+    await tick();
+    runtime.gpu.resolve("reset");
+    await assert.rejects(running, SamStoppedError);
+    await assert.rejects(client.prompt("view-a", { points: [] }), SamStoppedError);
+    assert.ok(client.failure() instanceof SamStoppedError);
+  });
+
+  it("keeps running on WebAssembly", async () => {
+    const runtime = new FakeRuntime();
+    const { worker } = linkedWorker(runtime, false);
+    const client = createSamClient({ modelsUrl: "/models", spawn: () => worker });
+    await client.ready;
+    runtime.gpu.resolve("reset");
+    await client.encode("view-a", new Float32Array(3 * 1024 * 1024));
+    assert.equal(client.failure(), null);
   });
 });
 

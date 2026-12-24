@@ -4,6 +4,10 @@ import type { SamRuntime, SamSession, SamTensor } from "./runtime.ts";
 import type { SamProvider } from "./variants.ts";
 import { loadWasmBinary } from "./wasm-binary.ts";
 
+interface LosableDevice {
+  readonly lost: Promise<{ readonly message: string }>;
+}
+
 function wrapTensor(tensor: ort.Tensor): SamTensor {
   return {
     dims: tensor.dims,
@@ -48,6 +52,11 @@ export function createOrtRuntime(hardwareConcurrency: number): SamRuntime {
         logSeverityLevel: 3,
       });
       return wrapSession(session);
+    },
+    async gpuLost() {
+      const device = (await ort.env.webgpu.device) as unknown as LosableDevice;
+      const { message } = await device.lost;
+      return message;
     },
     tensor: (data, dims) => wrapTensor(new ort.Tensor("float32", data, [...dims])),
   };
