@@ -2,6 +2,27 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.129.0 (2026-12-24)
+
+### Features
+
+- PILOT-098: Record the study with rrweb and replay it on one timeline
+- PILOT-112: Keep study recordings in the object store and mask repeated typed text
+
+### Fixes
+
+- PILOT-095: Keep a cell the app selected when it is clicked for the first time
+- PILOT-107: Save the last tour step when the page is left at once
+
+### Docs
+
+- PILOT-112: Number the ADRs from the merge
+- PILOT-112: Log the replay and storage batch
+
+### Other
+
+- PILOT-098: Raise the total code budget for rrweb and supersede the old recorder decision
+
 ## v0.128.0 (2026-12-24)
 
 ### Features
