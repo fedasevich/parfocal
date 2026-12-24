@@ -78,7 +78,7 @@ import { compareGridProps, type StageCompare } from "./compare-panes.tsx";
 import { DockCard, type InspectorSection, type InspectorSlots } from "./inspector-slots.tsx";
 import { followLabPrefetch, labRouteOptions, labRouteSource } from "./lab-route.ts";
 import { loadViewerEngine } from "./load-engine.ts";
-import { StageMagnification, type ViewerModule } from "./magnification-control.tsx";
+import type { ViewerModule } from "./magnification-control.tsx";
 import { NoClassesCard } from "./no-classes-card.tsx";
 import { ObjectDrawLayer } from "./object-draw-layer.tsx";
 import { describeOpenFailure, type OpenFailure } from "./open-failure.ts";
@@ -88,8 +88,9 @@ import { useProposalEnter } from "./proposal-enter.ts";
 import { type EngineRouteId, pickRoutes, type RoutePicker } from "./route-picker.ts";
 import { RunStreamLayer } from "./run-stream-layer.tsx";
 import type { SlideAreaEntry } from "./slide-areas.ts";
-import { useSlideBrightness } from "./slide-brightness.ts";
+import { readSlideBrightness, subscribeToSlideBrightness } from "./slide-brightness.ts";
 import { useSlideCoverage } from "./slide-coverage.ts";
+import { StageBrightMagnification } from "./stage-bright-magnification.tsx";
 import type { CompareToggle } from "./stage-compare.tsx";
 import { OutlineModeCard, StageDisplay, useStageDisplay } from "./stage-display.tsx";
 import { StageInspector, type StageInspectorLink, type StageSession } from "./stage-inspector.tsx";
@@ -350,7 +351,6 @@ function OpenedSlide({
     readonly route: VivRoute | null;
   } | null>(null);
   const developerMode = useDeveloperMode();
-  const [brightness, setBrightness] = useSlideBrightness();
   const magnificationLabel = useMagnificationLabel();
   const toolsLayout = useToolsLayout();
   const [inspectorLayout, setInspectorLayout] = useInspectorLayout();
@@ -688,8 +688,11 @@ function OpenedSlide({
   useStageWheel(hostNode);
 
   useEffect(() => {
-    session?.engine.setSlideBrightness(brightness);
-  }, [session, brightness]);
+    if (session === null) return;
+    const follow = () => session.engine.setSlideBrightness(readSlideBrightness());
+    follow();
+    return subscribeToSlideBrightness(follow);
+  }, [session]);
 
   useFrameMonitor(hostNode, session?.shownRoute, appFrameReporter);
   const railProps = {
@@ -1125,11 +1128,9 @@ function OpenedSlide({
                     <ScanKeys session={session} host={hostNode} tissue={coverage?.tissue ?? null} />
                   ) : null}
                   {session && !inspector.guided ? (
-                    <StageMagnification
+                    <StageBrightMagnification
                       engine={session.engine}
                       units={session.module}
-                      brightness={brightness}
-                      onBrightnessChange={setBrightness}
                       labelAs={magnificationLabel}
                     />
                   ) : null}
