@@ -1,6 +1,6 @@
-import { Trans } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { useGetMe } from "@parfocal/api-client";
-import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
+import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { canUseDeveloperMode } from "../lab/developer-access.ts";
 import { setLabSetting, useLabSettings } from "../lab/lab-settings.ts";
 import {
@@ -10,6 +10,7 @@ import {
 import { DeveloperScreen } from "../screens/developer/developer-screen.tsx";
 import { okData } from "../screens/placeholder.tsx";
 import { developerSearch } from "../search/route-searches.ts";
+import { GoHome, IssuePage } from "../shell/issue-pages.tsx";
 
 export const Route = createFileRoute("/developer")({
   validateSearch: developerSearch,
@@ -24,20 +25,19 @@ function Developer() {
 }
 
 function DeveloperRefused() {
+  const { t } = useLingui();
   return (
-    <main className="mx-auto flex max-w-3xl flex-col gap-2 p-8" data-testid="developer-refused">
-      <h1 className="font-semibold text-page-title text-fg">
-        <Trans>Developer mode is not available</Trans>
-      </h1>
-      <p className="text-body text-fg-dim">
+    <IssuePage
+      testId="developer-refused"
+      icon="lock"
+      title={t`Developer mode is not available`}
+      happened={
         <Trans>
           The developer drawer is for researchers. Reviewers and doctors review slides without it.
         </Trans>
-      </p>
-      <Link to="/" className="text-accent underline">
-        <Trans>Go home</Trans>
-      </Link>
-    </main>
+      }
+      actions={<GoHome primary />}
+    />
   );
 }
 

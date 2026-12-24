@@ -1,9 +1,10 @@
 import { Trans } from "@lingui/react/macro";
 import { useGetProject } from "@parfocal/api-client";
 import { TextLink } from "@parfocal/ui/components/text-link";
+import { Zone } from "@parfocal/ui/components/zone";
 import { Link } from "@tanstack/react-router";
 import { okData } from "../screens/placeholder.tsx";
-import { DockCard, dockedCard } from "./inspector-slots.tsx";
+import { DockCard } from "./inspector-slots.tsx";
 import { ownsOpenProject } from "./viewer-access.ts";
 
 export function NoClassesCard({
@@ -19,7 +20,7 @@ export function NoClassesCard({
   if (projectId === undefined) return null;
   return (
     <DockCard section={section} order={-1}>
-      <section className={dockedCard} data-testid="no-classes">
+      <Zone dense data-testid="no-classes">
         <h3 className="font-medium text-fg">
           <Trans>This project has no classes</Trans>
         </h3>
@@ -46,7 +47,7 @@ export function NoClassesCard({
             <Trans>A project owner can add classes in the project settings.</Trans>
           </p>
         )}
-      </section>
+      </Zone>
     </DockCard>
   );
 }

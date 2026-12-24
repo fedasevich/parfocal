@@ -37,11 +37,26 @@ test("the security section changes the lock time instead of a switch", async ({ 
 test("the projects section sets the class list of new projects", async ({ page }) => {
   await page.goto("/admin?section=projects");
   const classes = page.getByRole("combobox", { name: "Class list of new projects" });
-  await expect(classes).toContainText("No classes");
+  await expect(classes).toContainText("From the project type");
   await classes.click();
   await page.getByRole("option", { name: "PanNuke" }).click();
   await expect(page.getByText("New projects start with that class list.")).toBeVisible();
   await expect(classes).toContainText("PanNuke");
+  await page.evaluate(() => {
+    window.history.pushState({}, "", "/projects/new");
+    window.dispatchEvent(new PopStateEvent("popstate"));
+  });
+  const drawer = page.getByRole("dialog", { name: "New project" });
+  await expect(drawer.getByRole("radio", { name: /^PanNuke/ })).toBeChecked();
+});
+
+test("the workspace switcher shows the saved logo at once", async ({ page }) => {
+  await page.goto("/admin?section=settings");
+  const letters = page.getByRole("textbox", { name: /logo/i }).first();
+  await letters.fill("QZ");
+  await page.getByRole("button", { name: "Apply" }).first().click();
+  await expect(page.locator('[data-slot="workspace-switch"]')).toContainText("QZ");
+  await expect(page.getByText("Tumor share result")).toHaveCount(0);
 });
 
 test("the security section shows no switch that saves nothing", async ({ page }) => {
