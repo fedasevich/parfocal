@@ -5550,7 +5550,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Also check strictly that nothing typed in a private field reaches a stored part, image data included, because one test run once found a typed name and its cause was never shown.
   Done when tests write, read, refuse and delete a recording in R2, an old one from the database still plays, the delete step leaves nothing in either place, the private field check reads the stored parts, and one recording on the deployed app plays.
   Depends on nothing. Size: M.
-- [ ] PILOT-113 · In a blind review nobody sees a wrong total for another reviewer
+- [x] PILOT-113 · In a blind review nobody sees a wrong total for another reviewer
   Found 2026-12-24 while checking the Review tasks tab: with blind review a reviewer's browser receives the other reviewers only on some slides, and the app counts what it received. So the tab shows a colleague as "4 of 4" while the owner sees the full total. It comes from the real API (`review_states.py`) and the app's own tally, not from demo data.
   Either the API sends one honest total per reviewer, which reveals no decision and no slide a blind reviewer may not know about, or the tab shows no count for others until the blind part ends. Decide by what blinding allows today (`apps/api/src/parfocal_api/blinding.py`), and prefer no count over a count that reveals something.
   Done when an API test and a browser spec show that a blind reviewer sees either the true total or none, that the owner's total is unchanged, and that Home, the tab and sign-off agree for the same person.
