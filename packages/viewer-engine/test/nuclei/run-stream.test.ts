@@ -152,6 +152,40 @@ describe("RunStream", () => {
     assert.equal(statuses.at(-1)?.drawn, scratch.count);
   });
 
+  it("goes on after a request that failed for a moment", async () => {
+    const tiles = [3, 4, 5].map((count, unit) => tile(unit, count));
+    const run = new FakeRun(tiles, new FakeClock());
+    run.advance();
+    const { page, objects } = { page: run.page.bind(run), objects: run.objects.bind(run) };
+    let pages = 0;
+    let reads = 0;
+    run.page = (after) =>
+      ++pages === 2 ? Promise.reject(new Error("offline")) : Promise.resolve(page(after));
+    run.objects = (area) =>
+      ++reads === 2 ? Promise.reject(new Error("offline")) : Promise.resolve(objects(area));
+    const { stream } = streamOf(run, new StreamedScene());
+    const progress = await stream.start();
+    assert.deepEqual([progress.status, progress.done, progress.objects], ["done", 3, 12]);
+  });
+
+  it("gives up on a request that keeps failing", async () => {
+    const run = new FakeRun([tile(0, 3)], new FakeClock());
+    run.page = () => Promise.reject(new Error("offline"));
+    await assert.rejects(streamOf(run, new StreamedScene()).stream.start(), /offline/);
+  });
+
+  it("can be cancelled again when the first cancel did not get through", async () => {
+    const run = new FakeRun([tile(0, 3)], new FakeClock());
+    const cancel = run.cancel.bind(run);
+    run.cancel = () => Promise.reject(new Error("offline"));
+    const { stream } = streamOf(run, new StreamedScene());
+    await assert.rejects(stream.cancel(), /offline/);
+    assert.equal(stream.progress().cancelRequested, false);
+    run.cancel = cancel;
+    await stream.cancel();
+    assert.equal(run.cancels, 1);
+  });
+
   it("rebuilds at most every 3 s while the run goes on", async () => {
     const clock = new FakeClock();
     const tiles = Array.from({ length: 12 }, (_, unit) => tile(unit, 3));
