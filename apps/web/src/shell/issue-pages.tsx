@@ -2,6 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Banner } from "@parfocal/ui/components/banner";
 import { Button } from "@parfocal/ui/components/button";
 import { Icon, type IconName } from "@parfocal/ui/components/icon";
+import { PageTitle } from "@parfocal/ui/components/page-header";
 import { useNavigate } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
@@ -18,7 +19,7 @@ export function IssuePage({ icon, title, happened, stillWorks, actions, testId }
   return (
     <main data-testid={testId} className="mx-auto flex max-w-xl flex-col gap-4 px-6 py-16 text-fg">
       <Icon name={icon} size="lg" className="text-fg-dim" />
-      <h1 className="m-0 font-semibold text-page-title">{title}</h1>
+      <PageTitle>{title}</PageTitle>
       <Banner inline tone="info" icon={icon}>
         {happened}
       </Banner>

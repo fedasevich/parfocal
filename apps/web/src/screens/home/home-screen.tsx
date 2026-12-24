@@ -21,11 +21,17 @@ import { InlineState } from "@parfocal/ui/components/banner";
 import { Button } from "@parfocal/ui/components/button";
 import { Icon, type IconName } from "@parfocal/ui/components/icon";
 import { Keycap } from "@parfocal/ui/components/keycap";
+import {
+  PageHeader,
+  PageHeaderSkeleton,
+  SectionHeading,
+} from "@parfocal/ui/components/page-header";
 import { AvatarStack } from "@parfocal/ui/components/person";
 import { ProgressBar } from "@parfocal/ui/components/progress-meter";
 import { Skeleton, SkeletonLine } from "@parfocal/ui/components/skeleton";
 import { StatusTag } from "@parfocal/ui/components/tag";
 import { TextLink } from "@parfocal/ui/components/text-link";
+import { Zone } from "@parfocal/ui/components/zone";
 import { useQueryClient } from "@tanstack/react-query";
 import { Fragment, type ReactNode } from "react";
 import { now } from "../../clock.ts";
@@ -64,10 +70,6 @@ import {
   type SideBlock,
   sideBlocks,
 } from "./home-layout.ts";
-
-const Section = ({ children }: { children: ReactNode }) => (
-  <span className="text-caption font-semibold text-fg-dim">{children}</span>
-);
 
 const shortName = (task: { task_name?: string; name?: string }) =>
   (task.task_name ?? task.name ?? "").split(" · ")[0] ?? "";
@@ -314,20 +316,19 @@ function ChecklistCard({
   const goTo = useGoTo();
   const done = steps.filter((step) => step.done).length;
   return (
-    <section
+    <Zone
+      highlight
       aria-label={t`Getting started`}
-      className="grid gap-2 rounded-xl border border-accent bg-accent-soft p-3.5"
-    >
-      <div className="flex items-center justify-between">
-        <b className="text-body font-semibold text-fg">
-          <Trans>Getting started</Trans>
-        </b>
+      className="gap-2"
+      title={<Trans>Getting started</Trans>}
+      end={
         <span className="font-mono text-caption text-fg-dim">
           <Trans>
             {done} of {steps.length}
           </Trans>
         </span>
-      </div>
+      }
+    >
       <ProgressBar value={percent(done, steps.length)} aria-label={t`Getting started`} />
       {steps.map((step) =>
         step.done ? (
@@ -360,7 +361,7 @@ function ChecklistCard({
       <TextLink className="justify-self-start" busy={hiding} onClick={onHide}>
         <Trans>Hide the checklist</Trans>
       </TextLink>
-    </section>
+    </Zone>
   );
 }
 
@@ -549,12 +550,14 @@ function HomeWithoutData({
   const kind = error instanceof ApiError ? error.kind : undefined;
   return (
     <main className="grid content-start gap-(--density-page-gap) px-8 pt-5.5 pb-4.5 pl-7">
-      <header>
-        <h1 className="m-0 text-page-title font-semibold text-fg">
-          {greeting(now())}, {firstName}
-        </h1>
-        <p className="mt-1 mb-0 text-body-sm leading-[1.45] text-fg-dim">{formatLongDay(now())}</p>
-      </header>
+      <PageHeader
+        title={
+          <>
+            {greeting(now())}, {firstName}
+          </>
+        }
+        lead={formatLongDay(now())}
+      />
       {error === null ? (
         <HomeSkeletonBody label={t`Loading your home`} />
       ) : kind === "forbidden" ? (
@@ -619,10 +622,7 @@ export function HomeScreen() {
   if (me === undefined || layersQuery.isPending) {
     return (
       <main className="grid content-start gap-(--density-page-gap) px-8 pt-5.5 pb-4.5 pl-7">
-        <div className="grid gap-2">
-          <SkeletonLine width="18rem" className="text-page-title" />
-          <SkeletonLine width="12rem" className="text-body-sm" />
-        </div>
+        <PageHeaderSkeleton />
         <HomeSkeletonBody label={t`Loading your home`} />
       </main>
     );
@@ -677,7 +677,9 @@ export function HomeScreen() {
   const main: Record<HomeBlock, ReactNode> = {
     continue: (
       <>
-        <Section>{firstWeek ? t`Start here` : t`Continue where you left off`}</Section>
+        <SectionHeading>
+          {firstWeek ? t`Start here` : t`Continue where you left off`}
+        </SectionHeading>
         {home.resume ? (
           <ResumeHero resume={home.resume} />
         ) : firstWeek && checklist?.sample_project ? (
@@ -695,9 +697,9 @@ export function HomeScreen() {
     ),
     start: (
       <>
-        <Section>
+        <SectionHeading>
           <Trans>Start something</Trans>
-        </Section>
+        </SectionHeading>
         <QuickActions
           slidesWithoutResults={home.slides_without_results}
           projectId={firstProjectId}
@@ -707,9 +709,9 @@ export function HomeScreen() {
     projects: (
       <>
         <div className="flex items-center justify-between">
-          <Section>
+          <SectionHeading>
             <Trans>Projects</Trans>
-          </Section>
+          </SectionHeading>
           {canCreateProjects(me) ? (
             <TextLink onClick={() => void goTo(destinations.newProject())}>
               <Trans>New project</Trans>
@@ -730,14 +732,16 @@ export function HomeScreen() {
   };
   return (
     <main className="grid content-start gap-(--density-page-gap) px-8 pt-5.5 pb-4.5 pl-7">
-      <header>
-        <h1 className="m-0 text-page-title font-semibold text-fg">
-          {firstWeek ? t`Welcome to Parfocal, ${firstName}` : `${greeting(today)}, ${firstName}`}
-        </h1>
-        <p className="mt-1 mb-0 text-body-sm leading-[1.45] text-fg-dim">
-          {formatLongDay(today)} · {summary}
-        </p>
-      </header>
+      <PageHeader
+        title={
+          firstWeek ? t`Welcome to Parfocal, ${firstName}` : `${greeting(today)}, ${firstName}`
+        }
+        lead={
+          <>
+            {formatLongDay(today)} · {summary}
+          </>
+        }
+      />
       <div ref={setTourOfferSlot} className="empty:hidden" />
       <div className="grid grid-cols-[minmax(0,1fr)_320px] items-start gap-6">
         <div className="grid gap-3">

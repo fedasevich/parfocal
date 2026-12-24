@@ -27,6 +27,7 @@ import { Icon } from "@parfocal/ui/components/icon";
 import type { IconName } from "@parfocal/ui/components/icon-set";
 import { Input } from "@parfocal/ui/components/input";
 import { Loader } from "@parfocal/ui/components/loader";
+import { PageLead, PageTitle } from "@parfocal/ui/components/page-header";
 import { StatusTag } from "@parfocal/ui/components/tag";
 import { cn } from "@parfocal/ui/lib/utils";
 import { keepPreviousData, useQueryClient } from "@tanstack/react-query";
@@ -807,11 +808,11 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
           ]}
         />
         <div className="grid gap-1">
-          <h1 className="m-0 flex items-center gap-2.5 text-page-title font-semibold tracking-[-0.01em] text-fg">
+          <PageTitle className="flex items-center gap-2.5">
             <Icon name="database" size="md" className="text-fg-dim" />
             <Trans>Dataset of {code}</Trans>
-          </h1>
-          <p className="m-0 max-w-[72ch] text-body text-fg-dim">
+          </PageTitle>
+          <PageLead className="max-w-[72ch]">
             {review ? (
               <Trans>
                 Turns the checked answers of this task into training data. Choose which objects go
@@ -824,7 +825,7 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
                 into image patches.
               </Trans>
             )}
-          </p>
+          </PageLead>
         </div>
         {refusal === null ? <StepStrip steps={strip} /> : null}
       </header>

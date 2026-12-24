@@ -12,6 +12,7 @@ import {
 import { Banner, EmptyLine } from "@parfocal/ui/components/banner";
 import { Button } from "@parfocal/ui/components/button";
 import { Keycap } from "@parfocal/ui/components/keycap";
+import { SectionHeading } from "@parfocal/ui/components/page-header";
 import { PersonAvatar } from "@parfocal/ui/components/person";
 import { ProgressBar } from "@parfocal/ui/components/progress-meter";
 import { ObjectIdTag, StatusTag } from "@parfocal/ui/components/tag";
@@ -26,7 +27,7 @@ import { okData } from "../placeholder.tsx";
 import { useSlideProgress } from "../slide-progress.ts";
 import { SlideThumb } from "../slide-thumb.tsx";
 import { FinishedSection } from "./finished-section.tsx";
-import { PreviewPanel, SectionLabel, scopeWords, ThreadsValue, useOpenThreads } from "./parts.tsx";
+import { PreviewPanel, scopeWords, ThreadsValue, useOpenThreads } from "./parts.tsx";
 import { minutesLeft, slidePosition } from "./review-progress.ts";
 import { TaskCard } from "./task-card.tsx";
 import {
@@ -65,9 +66,9 @@ function ContinueHero({ task, resume }: { task: MyTask; resume: ResumeTarget }) 
         className="block h-27.5 w-full rounded-[10px] bg-surf-section"
       />
       <div className="grid gap-1.5">
-        <SectionLabel>
+        <SectionHeading>
           <Trans>Continue where you left off</Trans>
-        </SectionLabel>
+        </SectionHeading>
         <h3 className="m-0 text-title font-semibold text-fg">{task.name}</h3>
         <p className="m-0 text-body-sm text-fg-dim">
           <Trans>
@@ -143,9 +144,9 @@ function SideColumn({ hasAdjudications }: { hasAdjudications: boolean }) {
     okData(useListNotifications({ kind: ["mention", "reply"] }).data)?.notifications ?? [];
   return (
     <div className="flex flex-col gap-3">
-      <SectionLabel>
+      <SectionHeading>
         <Trans>Mentions and replies</Trans>
-      </SectionLabel>
+      </SectionHeading>
       {mentions.length > 0 ? (
         mentions.map((item) => <MentionRow key={item.id} item={item} />)
       ) : (
@@ -277,9 +278,9 @@ export function ToReviewTab({
     <div className={`grid gap-6 ${preview ? "grid-cols-[1fr_360px]" : "grid-cols-[1fr_340px]"}`}>
       <div className="flex flex-col gap-3">
         {heroTask && resume ? <ContinueHero task={heroTask} resume={resume} /> : null}
-        <SectionLabel>
+        <SectionHeading>
           <Trans>Your tasks</Trans>
-        </SectionLabel>
+        </SectionHeading>
         {active.length === 0 && adjudications.length === 0 ? (
           <EmptyLine>
             <Trans>Nothing to review. New tasks show here.</Trans>

@@ -2,6 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Banner, InlineError } from "@parfocal/ui/components/banner";
 import { Button, buttonVariants } from "@parfocal/ui/components/button";
 import { Input } from "@parfocal/ui/components/input";
+import { PageTitle } from "@parfocal/ui/components/page-header";
 import { Textarea } from "@parfocal/ui/components/textarea";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useRef, useState } from "react";
@@ -287,9 +288,9 @@ export function StudyScreen() {
         <header className="grid gap-4">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div className="grid gap-1">
-              <h1 className="font-semibold text-page-title text-fg">
+              <PageTitle>
                 <Trans>Study console</Trans>
-              </h1>
+              </PageTitle>
               <p className="text-body text-fg-dim" data-testid="study-round" data-frozen={frozen}>
                 {roundFive ? (
                   <Trans>Round 5 task set, {round.tasks.length} tasks.</Trans>

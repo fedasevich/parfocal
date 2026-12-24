@@ -1,3 +1,4 @@
+import { Zone } from "@parfocal/ui/components/zone";
 import type { ReactNode } from "react";
 
 export function SideCard({
@@ -10,13 +11,9 @@ export function SideCard({
   children: ReactNode;
 }) {
   return (
-    <section aria-label={title} className="grid gap-3 rounded-xl border border-line bg-chrome p-4">
-      <div className="flex items-center justify-between">
-        <b className="text-body font-semibold text-fg">{title}</b>
-        {end}
-      </div>
+    <Zone aria-label={title} title={title} end={end}>
       {children}
-    </section>
+    </Zone>
   );
 }
 

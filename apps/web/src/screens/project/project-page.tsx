@@ -19,6 +19,7 @@ import {
   DropdownMenuTrigger,
 } from "@parfocal/ui/components/dropdown-menu";
 import { Icon } from "@parfocal/ui/components/icon";
+import { PageTitle } from "@parfocal/ui/components/page-header";
 import { AvatarStack } from "@parfocal/ui/components/person";
 import { Skeleton, SkeletonLine } from "@parfocal/ui/components/skeleton";
 import { SkeletonTableRows } from "@parfocal/ui/components/skeleton-layouts";
@@ -246,9 +247,9 @@ export function ProjectPage({
         <header className="flex flex-none flex-wrap items-start justify-between gap-x-6 gap-y-3 pt-0.5 pb-5.5">
           <div className="grid min-w-64 flex-1 basis-80 gap-2">
             <div className="flex min-w-0 items-center gap-3.5">
-              <h2 className="m-0 truncate text-page-title font-semibold tracking-[-0.015em]">
+              <PageTitle level={2} className="truncate">
                 {project.name}
-              </h2>
+              </PageTitle>
               <AvatarStack people={members} max={4} size={26} />
             </div>
             <p className="m-0 flex flex-wrap text-body-sm text-fg-dim [&>span+span]:before:mx-2 [&>span+span]:before:text-fg-faint [&>span+span]:before:content-['·']">

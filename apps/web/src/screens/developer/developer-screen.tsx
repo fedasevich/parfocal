@@ -13,6 +13,7 @@ import {
 } from "@parfocal/ui/components/developer-drawer";
 import { Icon } from "@parfocal/ui/components/icon";
 import { Input } from "@parfocal/ui/components/input";
+import { PageTitle } from "@parfocal/ui/components/page-header";
 import { ProgressBar } from "@parfocal/ui/components/progress-meter";
 import { SegmentedControl } from "@parfocal/ui/components/segmented-control";
 import {
@@ -1011,9 +1012,9 @@ export function DeveloperScreen(props: DeveloperScreenProps) {
         data-testid="developer-intro"
         className="absolute top-11 bottom-0 left-0 grid content-start gap-4 overflow-y-auto p-8 md:right-[720px]"
       >
-        <h1 className="font-semibold text-page-title text-fg">
+        <PageTitle>
           <Trans>Developer mode</Trans>
-        </h1>
+        </PageTitle>
         <p className="max-w-prose text-body text-fg-dim">
           <Trans>
             These settings are saved in this browser and apply to every slide you open. To watch

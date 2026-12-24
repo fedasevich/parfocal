@@ -267,7 +267,7 @@ export function SentPanel({
     return person ? [person] : [];
   });
   return (
-    <section className="grid justify-items-center gap-2.5 rounded-zone border border-surf-edge bg-surf-section px-10 py-15 text-center">
+    <Zone className="justify-items-center gap-2.5 px-10 py-15 text-center">
       <Icon name="check" size="xl" className="text-ok" />
       <h2 className="m-0 text-page-title font-semibold">
         <Trans>{code} is out</Trans>
@@ -301,6 +301,6 @@ export function SentPanel({
           </span>
         </p>
       ) : null}
-    </section>
+    </Zone>
   );
 }

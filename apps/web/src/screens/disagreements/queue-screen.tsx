@@ -34,12 +34,14 @@ import {
 } from "@parfocal/ui/components/disagreements";
 import { Breadcrumbs } from "@parfocal/ui/components/flow-page";
 import { Icon } from "@parfocal/ui/components/icon";
+import { PageTitle } from "@parfocal/ui/components/page-header";
 import { Person } from "@parfocal/ui/components/person";
 import { SegmentedControl } from "@parfocal/ui/components/segmented-control";
 import { ObjectIdTag, StatusTag } from "@parfocal/ui/components/tag";
 import { NudgeModal } from "@parfocal/ui/components/team";
 import { TextLink, textLinkClass } from "@parfocal/ui/components/text-link";
 import { Textarea } from "@parfocal/ui/components/textarea";
+import { Zone } from "@parfocal/ui/components/zone";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { polygonToGeoJson } from "../../annotations/geojson.ts";
@@ -304,9 +306,9 @@ export function QueueScreen({ taskId }: { taskId: string }) {
               { label: t`Disagreements` },
             ]}
           />
-          <h1 className="m-0 text-page-title font-semibold tracking-[-0.01em] text-fg">
+          <PageTitle>
             <Trans>Disagreements in {taskCode}</Trans>
-          </h1>
+          </PageTitle>
           <p className="m-0 flex items-center gap-1.5 text-body-sm text-fg-dim">
             {locked ? <Icon name="lock" /> : null}
             {sub}
@@ -476,10 +478,10 @@ export function QueueScreen({ taskId }: { taskId: string }) {
                 />
               </div>
               {row.outline_differs ? (
-                <section
+                <Zone
                   aria-label={t`Outlines of ${rowLabel(row)}`}
                   data-testid="outline-legend"
-                  className="grid gap-1.5 rounded-zone bg-surf-panel px-3 py-2 text-body-sm"
+                  className="gap-1.5 px-3 py-2 text-body-sm"
                 >
                   <b className="flex items-center gap-2 font-semibold">
                     <StatusTag tone="warn">
@@ -508,7 +510,7 @@ export function QueueScreen({ taskId }: { taskId: string }) {
                       <Trans>Each reviewer's outline is drawn over the AI one.</Trans>
                     )}
                   </small>
-                </section>
+                </Zone>
               ) : null}
               {outlineSettles ? (
                 <OutlineSettle

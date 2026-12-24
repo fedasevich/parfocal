@@ -10,6 +10,7 @@ import { Icon, type IconName } from "@parfocal/ui/components/icon";
 import { Keycap } from "@parfocal/ui/components/keycap";
 import { Person, type PersonInfo } from "@parfocal/ui/components/person";
 import { FilterChip, ObjectIdTag } from "@parfocal/ui/components/tag";
+import { Zone } from "@parfocal/ui/components/zone";
 import type { AreaCall } from "@parfocal/ui/lib/area-call";
 import { cn } from "@parfocal/ui/lib/utils";
 import {
@@ -224,10 +225,7 @@ export function NoteEditor({
     else if (saveable) onSave();
   };
   return (
-    <div
-      data-slot="note-editor"
-      className="grid gap-2.5 rounded-zone border border-line bg-surf-section p-2.5"
-    >
+    <Zone data-slot="note-editor" className="gap-2.5 p-2.5">
       {reasons.length ? (
         <fieldset
           aria-label={t`Quick reasons, optional`}
@@ -269,7 +267,7 @@ export function NoteEditor({
           <Trans>Save</Trans> <Keycap keys="↵" size="sm" />
         </Button>
       </div>
-    </div>
+    </Zone>
   );
 }
 

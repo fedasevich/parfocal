@@ -18,6 +18,7 @@ import {
 import { Button } from "@parfocal/ui/components/button";
 import { FilterChip as FilterPicker } from "@parfocal/ui/components/filter-chip";
 import { Icon } from "@parfocal/ui/components/icon";
+import { PageHeader } from "@parfocal/ui/components/page-header";
 import type { PersonInfo } from "@parfocal/ui/components/person";
 import { SearchField } from "@parfocal/ui/components/search-field";
 import {
@@ -27,7 +28,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@parfocal/ui/components/select";
-import { Skeleton, SkeletonLine } from "@parfocal/ui/components/skeleton";
+import { Skeleton } from "@parfocal/ui/components/skeleton";
 import { SkeletonGroup } from "@parfocal/ui/components/skeleton-layouts";
 import { TabCount, Tabs, TabsList, TabsTrigger } from "@parfocal/ui/components/tabs";
 import { FilterChip } from "@parfocal/ui/components/tag";
@@ -177,12 +178,7 @@ export function TeamScreen({
   if (!team) {
     return (
       <main className="flex min-h-0 flex-1 flex-col gap-(--density-flow-gap) px-8 pt-5.5 pb-4.5 pl-7">
-        <header>
-          <h1 className="m-0 text-page-title font-semibold tracking-[-0.01em] text-fg">
-            <Trans>Team</Trans>
-          </h1>
-          <SkeletonLine width="18rem" className="mt-0.75 text-body-sm leading-[1.45]" />
-        </header>
+        <PageHeader title={<Trans>Team</Trans>} leadLoading />
         <Tabs value="people">
           <TabsList variant="page">
             <TabsTrigger value="people" disabled>
@@ -343,17 +339,11 @@ export function TeamScreen({
 
   return (
     <main className="flex min-h-0 flex-1 flex-col gap-(--density-flow-gap) px-8 pt-5.5 pb-4.5 pl-7">
-      <header className="flex items-end justify-between gap-4">
-        <div>
-          <h1 className="m-0 text-page-title font-semibold tracking-[-0.01em] text-fg">
-            <Trans>Team</Trans>
-          </h1>
-          <p className="mt-0.75 mb-0 text-body-sm leading-[1.45] text-fg-dim">
-            <Trans>Who is reviewing what · {headerLine(team)}</Trans>
-          </p>
-        </div>
-        <div className="flex items-center gap-2.5">
-          {state.tab === "people" ? (
+      <PageHeader
+        title={<Trans>Team</Trans>}
+        lead={<Trans>Who is reviewing what · {headerLine(team)}</Trans>}
+        actions={
+          state.tab === "people" ? (
             <ConfirmInButton
               label={t`Nudge all behind`}
               question={nudgeAllQuestion(behindNames, behind.length)}
@@ -370,9 +360,9 @@ export function TeamScreen({
                     : t`Nobody is behind right now`
               }
             />
-          ) : null}
-        </div>
-      </header>
+          ) : null
+        }
+      />
       <Tabs
         value={state.tab}
         onValueChange={(value) => {

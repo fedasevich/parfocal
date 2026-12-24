@@ -20,6 +20,7 @@ import { Banner, InlineError } from "@parfocal/ui/components/banner";
 import { Button } from "@parfocal/ui/components/button";
 import { Breadcrumbs } from "@parfocal/ui/components/flow-page";
 import { Icon } from "@parfocal/ui/components/icon";
+import { PageTitle } from "@parfocal/ui/components/page-header";
 import {
   Select,
   SelectContent,
@@ -289,9 +290,9 @@ function EvaluationBody({
         <Breadcrumbs start={<SidebarToggle />} renderLink={renderLink} items={crumbs} />
         <div className="flex items-end justify-between gap-4">
           <div className="grid gap-1">
-            <h1 className="m-0 text-title font-semibold text-fg">
+            <PageTitle>
               {report.round_name} · {report.model}
-            </h1>
+            </PageTitle>
             <p className="m-0 text-body-sm text-fg-dim">
               {report.project.name} (
               <Trans>

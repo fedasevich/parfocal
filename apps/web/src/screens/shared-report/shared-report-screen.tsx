@@ -4,8 +4,10 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { ApiError, type SharedReport, useGetSharedReport } from "@parfocal/api-client";
 import { Banner } from "@parfocal/ui/components/banner";
 import { CountBars, MetricTiles } from "@parfocal/ui/components/evaluation-report";
+import { PageTitle } from "@parfocal/ui/components/page-header";
 import { SkeletonPanel } from "@parfocal/ui/components/skeleton";
 import { StatusTag } from "@parfocal/ui/components/tag";
+import { Zone } from "@parfocal/ui/components/zone";
 import { lazyText } from "@parfocal/ui/lib/lazy-text";
 import type { ReactNode } from "react";
 import {
@@ -47,15 +49,6 @@ function Shell({ children }: { children: ReactNode }) {
     <main className="mx-auto grid w-full max-w-4xl content-start gap-6 px-4 py-8 sm:px-8">
       {children}
     </main>
-  );
-}
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="grid content-start gap-3 rounded-zone bg-surf-panel p-4">
-      <h2 className="m-0 text-body font-semibold text-fg">{title}</h2>
-      {children}
-    </section>
   );
 }
 
@@ -142,7 +135,7 @@ function Report({ shared }: { shared: SharedReport }) {
             </StatusTag>
           ) : null}
         </div>
-        <h1 className="m-0 text-title font-semibold text-fg">{shared.task_name}</h1>
+        <PageTitle>{shared.task_name}</PageTitle>
         <p className="m-0 text-body-sm text-fg-dim">
           <Trans>
             {shared.project_name} · evaluation report · this link works until{" "}
@@ -160,12 +153,12 @@ function Report({ shared }: { shared: SharedReport }) {
         ) : null}
       </header>
       <MetricTiles variant="panel" tiles={headlineTiles(evaluation)} />
-      <Section title={t`Decisions`}>
+      <Zone title={t`Decisions`}>
         <p className="m-0 text-body-sm text-fg-dim">
           {answerSpread(evaluation) || t`No decisions yet.`}
         </p>
-      </Section>
-      <Section title={t`Precision and sensitivity`}>
+      </Zone>
+      <Zone title={t`Precision and sensitivity`}>
         <NumberTable
           label={t`Precision and sensitivity`}
           head={[
@@ -192,8 +185,8 @@ function Report({ shared }: { shared: SharedReport }) {
             ],
           }))}
         />
-      </Section>
-      <Section title={t`Agreement between reviewers`}>
+      </Zone>
+      <Zone title={t`Agreement between reviewers`}>
         <NumberTable
           label={t`Agreement between reviewers`}
           head={[t`Pair`, "Cohen's κ", t`Objects`]}
@@ -217,9 +210,9 @@ function Report({ shared }: { shared: SharedReport }) {
             )}
           </Trans>
         </p>
-      </Section>
+      </Zone>
       {Object.keys(evaluation.dice).length ? (
-        <Section title={t`Dice`}>
+        <Zone title={t`Dice`}>
           <NumberTable
             label={t`Dice`}
             head={[t`Class`, t`Dice`]}
@@ -228,17 +221,17 @@ function Report({ shared }: { shared: SharedReport }) {
               cells: [name, withInterval(rate.value, rate.interval)],
             }))}
           />
-        </Section>
+        </Zone>
       ) : null}
       {reasons.length ? (
-        <Section title={t`Why reviewers disagreed`}>
+        <Zone title={t`Why reviewers disagreed`}>
           <CountBars rows={reasons} />
-        </Section>
+        </Zone>
       ) : null}
       {opinions.length ? (
-        <Section title={t`Opinion scores`}>
+        <Zone title={t`Opinion scores`}>
           <CountBars rows={opinions} />
-        </Section>
+        </Zone>
       ) : null}
       <p className="m-0 text-caption text-fg-dim">
         <Trans>

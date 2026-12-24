@@ -12,6 +12,7 @@ import {
 import { Icon } from "@parfocal/ui/components/icon";
 import { Keycap } from "@parfocal/ui/components/keycap";
 import { SegmentedControl } from "@parfocal/ui/components/segmented-control";
+import { Zone } from "@parfocal/ui/components/zone";
 import { type ReactNode, useCallback, useMemo, useState } from "react";
 import { useBindings } from "../keys/personal-keys.ts";
 import { useHotkeys } from "../keys/use-hotkeys.ts";
@@ -114,12 +115,12 @@ export function LayersPanel({
   );
 
   return (
-    <section
+    <Zone
       aria-label={t`Layers`}
       data-testid="layers-panel"
       data-overlays={off ? "hidden" : "shown"}
       data-target={effective ?? ""}
-      className="grid gap-2 rounded-ctl border border-line bg-chrome p-2"
+      className="gap-2 p-3"
     >
       {resultSets ? (
         <div data-testid="layers-result-sets" className="grid gap-1.5">
@@ -262,6 +263,6 @@ export function LayersPanel({
           ) : null}
         </div>
       </div>
-    </section>
+    </Zone>
   );
 }
