@@ -39,7 +39,7 @@ import {
 } from "./jpeg.ts";
 
 export const ndpiTileSize = 512;
-export const ndpiUnitCacheBytes = 96 * 1024 * 1024;
+export const ndpiUnitCacheBytes = 16 * 1024 * 1024;
 
 const jpegCompression = 7;
 const headerProbes = [4096, 65536] as const;
