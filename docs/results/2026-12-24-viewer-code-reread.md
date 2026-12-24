@@ -25,8 +25,8 @@ The times in rows 5 and 6 come from Node on the same Mac, not from the browser. 
 | Part | Scope | State |
 | --- | --- | --- |
 | 1 | Drawing core: `viv`, `engine`, `camera`, `memory`, `workers` | read, this file |
-| 2 | Input | not started |
-| 3 | Pixel sources and decoding | not started |
+| 2 | Input | read, no suspicion tested yet, nothing fixed |
+| 3 | Pixel sources and decoding | read, no suspicion tested yet, nothing fixed |
 | 4 | Overlays, nuclei, patches and seen area | not started |
 | 5 | Models in the browser: instanseg, learner, sam, access | not started |
 | 6 | `apps/web/src/viewer`, first part | not started |
@@ -157,3 +157,82 @@ Whether they also fail on Linux CI is `TODO`.
 | `workers/render.worker.ts` | 14 |
 | `workers/sam.worker.ts` | 35 |
 | `workers/triangulate.worker.ts` | 3 |
+
+## Parts 2 and 3: input, pixel sources and decoding
+
+Both parts were read whole on 2026-12-24. The reading used up the agent's context before any test was written. So this section holds no finding, only suspicions from the code, and no source file was changed. Nothing here was run or measured.
+
+### Suspected, not shown
+
+The order is the order in which to test them. The first four could leave a wrong, missing or slow picture after one short network fault.
+
+1. A failed load of the OpenJPEG module may show healthy tissue as a flat grey tile. `Jpeg2000Decoder.decodeBlock` calls `decodeCodestream` inside a `try` whose `catch` returns the damaged tile, and `decodeCodestream` also loads the module. The read then counts as a success, so nothing offers a retry. ADR 0111 (JPEG 2000 in the decode workers) chose grey for damaged tiles, not for a failed download. A test that makes the first module load fail and expects a rejected read would show it. The likely fix is to await `loadOpenJpeg()` before the `try`.
+2. A tile may never load again after one failed read of its offset. The `DeferredArray` of geotiff keeps the rejected promise in `fetchIndexPromises` and `fullFetchPromise`, and `loadOffsets` in `tiff-source.ts` keeps its own swallowed failure. It concerns TIFF slides opened without tile offsets in the index. A fetch that fails twice inside the offset table and then recovers, followed by a second read of the same tile, would show it.
+3. One network fault during the JPEG probe may keep a worker on the slower script decoder until the slide is closed. `probeFile` in `tiff-source.ts` turns every error into "unavailable", and `decide` keeps the answer. ADR 0110 (native JPEG decode and tissue fit) asks for that on a decoder error and does not mention a network error. A fetch that fails once during the probe, followed by `decodeReport()`, would show it.
+4. One decode worker that fails to open may fail its share of all later tiles. `worker-runtime.ts` keeps the rejected `opened` promise, `worker-reader.ts` rejects `ready` but leaves the worker in the pool, and a worker that fails at once is free again first. The Viv route does report the error. A pool of two in-process workers where one open fails, then ten reads, would show it.
+5. Leaving the compare view may leave `overscroll-behavior: none` on the page. Two bindings in `dom-input.ts` each save and restore the style of the root element, so disposing them in the order they were made restores the value the first one set. Two bindings on one document, disposed in that order, would show it.
+6. The NDPI reader may hold up to 576 MiB of decoded pixels, because each of the six workers has its own cache of 96 MiB. That is the sum of the limits, not a measurement. The heap of each worker after a long pan on a large NDPI slide would show it.
+7. `compose` in `ome-zarr-source.ts` reads the chunks of a window one after another when one of them is absent. A window of four chunks through a store with a fixed delay would show whether it takes three or four round trips instead of one.
+8. `download` in `range-cache.ts` reads the whole body before it looks at the status, so a server that ignores `Range` and answers 200 would send the whole slide. A fetch that answers 200 with a counted stream would show it.
+9. A block refused once with status 403 stays in `refused` until the slide is closed, and later reads in it are not cached. It matters only if the gateway can answer 403 for a reason that passes.
+10. `worker.postMessage` clones the whole tile index once for each worker on the main thread. A trace of opening a slide with a large index would show the cost.
+
+### Looks right from the code
+
+- The wheel and pinch listeners are not passive and the wheel rules were left alone, as ADR 0107 (viewer input binding) and the recordings of 2026-12-24 ask.
+- Blur, a hidden tab, `pointercancel` and lost capture all end the gesture. A third finger is ignored and the pinch goes on.
+- Held arrow keys stop on blur, and their release is handled before the check for a text field in `keys/registry.ts`.
+- Downloads are never aborted, on purpose, as ADR 0105 (decode workers behind one byte cache) says.
+- The range cache is limited to 100 MiB, late results to 32, and tile buffers are transferred from the workers.
+- A worker that crashes rejects its open reads, and `test/decode/worker-failure.test.ts` covers that.
+- The shard index of zarrita is dropped after a failed read, so it is asked for again.
+
+### Files read in parts 2 and 3
+
+43 files, 7134 lines, all under `packages/viewer-engine/src`.
+
+| File | Lines |
+| --- | ---: |
+| `input/detents.ts` | 78 |
+| `input/dom-input.ts` | 330 |
+| `input/gestures.ts` | 363 |
+| `input/keyboard-pan.ts` | 132 |
+| `input/touch.ts` | 108 |
+| `input/trackpad.ts` | 25 |
+| `input/wheel.ts` | 126 |
+| `decode/byte-relay.ts` | 81 |
+| `decode/decode-pool.ts` | 352 |
+| `decode/protocol.ts` | 78 |
+| `decode/range-cache.ts` | 375 |
+| `decode/worker-reader.ts` | 198 |
+| `decode/worker-runtime.ts` | 63 |
+| `pixel-source/geometry.ts` | 112 |
+| `pixel-source/index.ts` | 68 |
+| `pixel-source/ndpi/directory.ts` | 268 |
+| `pixel-source/ndpi/jpeg.ts` | 144 |
+| `pixel-source/ndpi/ndpi-source.ts` | 646 |
+| `pixel-source/overview-levels.ts` | 89 |
+| `pixel-source/reader-check.ts` | 442 |
+| `pixel-source/registry.ts` | 86 |
+| `pixel-source/tiff/argos.ts` | 27 |
+| `pixel-source/tiff/directory.ts` | 219 |
+| `pixel-source/tiff/frame-stitching.ts` | 134 |
+| `pixel-source/tiff/jpeg2000/jpeg2000-decoder.ts` | 70 |
+| `pixel-source/tiff/jpeg2000/openjpeg-glue.d.ts` | 29 |
+| `pixel-source/tiff/jpeg2000/openjpeg-glue.js` | 3 |
+| `pixel-source/tiff/jpeg2000/openjpeg-runtime.ts` | 59 |
+| `pixel-source/tiff/jpeg2000/openjpeg-wasm-url.d.ts` | 3 |
+| `pixel-source/tiff/jpeg2000/openjpeg-wasm-url.js` | 3 |
+| `pixel-source/tiff/jpeg2000/register.ts` | 36 |
+| `pixel-source/tiff/leica-scn.ts` | 62 |
+| `pixel-source/tiff/native-jpeg.ts` | 239 |
+| `pixel-source/tiff/ome-channels.ts` | 58 |
+| `pixel-source/tiff/primed-tiff.ts` | 166 |
+| `pixel-source/tiff/scale.ts` | 117 |
+| `pixel-source/tiff/tiff-source.ts` | 595 |
+| `pixel-source/tile-index.ts` | 134 |
+| `pixel-source/types.ts` | 246 |
+| `pixel-source/url.ts` | 9 |
+| `pixel-source/zarr/jpeg-chunk.ts` | 268 |
+| `pixel-source/zarr/ome-zarr-source.ts` | 453 |
+| `pixel-source/zarr/store.ts` | 40 |
