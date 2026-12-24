@@ -15,6 +15,7 @@ import {
   useReorderTaskSlides,
 } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
+import { DatePicker } from "@parfocal/ui/components/date-picker";
 import { FlowBar, FlowPage } from "@parfocal/ui/components/flow-page";
 import { Icon } from "@parfocal/ui/components/icon";
 import { IconButton } from "@parfocal/ui/components/icon-button";
@@ -368,13 +369,13 @@ function TaskEditFlow({
             />
             <FieldNote count={t`${name.length} of 80`} />
           </Zone>
-          <Zone title={t`Due date`}>
-            <Input
-              type="date"
-              aria-label={t`Due date`}
+          <Zone title={<span id="task-edit-due">{t`Due date`}</span>}>
+            <DatePicker
+              aria-labelledby="task-edit-due"
               className="w-48"
+              clearLabel={t`No due date`}
               value={due}
-              onChange={(event) => setDue(event.target.value)}
+              onValueChange={setDue}
             />
           </Zone>
           <Zone title={t`Description`}>

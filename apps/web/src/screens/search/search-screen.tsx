@@ -4,6 +4,7 @@ import { EmptyLine } from "@parfocal/ui/components/banner";
 import { Button } from "@parfocal/ui/components/button";
 import { Icon } from "@parfocal/ui/components/icon";
 import { PageHeader } from "@parfocal/ui/components/page-header";
+import { SearchField } from "@parfocal/ui/components/search-field";
 import { SegmentedControl } from "@parfocal/ui/components/segmented-control";
 import { SkeletonRows } from "@parfocal/ui/components/skeleton";
 import { type ReactNode, useEffect, useState } from "react";
@@ -118,19 +119,17 @@ export function SearchScreen({
         title={<Trans>Search</Trans>}
         lead={<Trans>Projects, folders, slides, object IDs like T2·C145, people and actions</Trans>}
       />
-      <search
-        data-tour="search-input"
-        className="flex max-w-[640px] items-center gap-2.5 rounded-lg border border-line-strong bg-chrome px-3.5 py-2.5 text-lead focus-within:border-accent"
-      >
-        <Icon name="search" className="text-fg-dim" />
-        <input
-          aria-label={t`Search everything`}
-          className="min-w-0 flex-1 border-0 bg-transparent text-fg outline-none placeholder:text-fg-faint"
+      <search data-tour="search-input" className="max-w-[640px]">
+        <SearchField
+          size="lg"
+          type="text"
+          className="w-full"
+          label={t`Search everything`}
           placeholder={t`Search slides, folders, IDs like T2·C145 and people`}
           value={draft}
-          onChange={(event) => {
-            setDraft(event.target.value);
-            change({ q: event.target.value });
+          onValueChange={(q) => {
+            setDraft(q);
+            change({ q });
           }}
         />
       </search>

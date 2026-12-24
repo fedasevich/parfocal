@@ -1,5 +1,6 @@
 import { t } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
+import { Checkbox } from "@parfocal/ui/components/checkbox";
 import { IconButton } from "@parfocal/ui/components/icon-button";
 import { Input } from "@parfocal/ui/components/input";
 import { Person } from "@parfocal/ui/components/person";
@@ -240,12 +241,10 @@ function PerSlideGrid({ draft, data, update }: Pick<StepProps, "draft" | "data" 
                   const on = perSlideOn(draft, slide.id, index, id);
                   return (
                     <td key={id} className="px-2 py-1.5">
-                      <input
-                        type="checkbox"
-                        className="size-4 accent-(--accent-fill)"
+                      <Checkbox
                         checked={on}
                         aria-label={t`${nameOf(id)?.name ?? id} reviews ${slide.name}`}
-                        onChange={() =>
+                        onCheckedChange={() =>
                           update((current) => ({
                             ...current,
                             per: {

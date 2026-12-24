@@ -24,7 +24,6 @@ import { type DragEvent, lazy, type ReactNode, Suspense, useRef, useState } from
 import {
   type DroppedItem,
   type DropRecord,
-  fromFileList,
   isMirax,
   kindOf,
   type PairMode,
@@ -40,6 +39,7 @@ import { useSlideStates } from "../../upload/use-slide-states.ts";
 import { useUploads } from "../../upload/use-uploads.ts";
 import { useRunnableProjects } from "../use-runnable-projects.ts";
 import { DoneRow, ProblemZone } from "./check-step.tsx";
+import { FileInput } from "./file-input.tsx";
 import { FolderShape, GroupHead, RemoveButton, ResultRow, SlideBlock } from "./files-step.tsx";
 import { LinkImport } from "./link-import.tsx";
 import { createLiveModel, freshLiveState, type LiveModel, type LiveState } from "./live-model.ts";
@@ -450,30 +450,19 @@ function Pickers({ take, label }: { take: (items: DroppedItem[]) => void; label:
           <Trans>Choose a folder</Trans>
         </Button>
       </span>
-      <input
+      <FileInput
         ref={files}
-        type="file"
         multiple
-        data-testid="file-input"
-        aria-label={t`Choose slides or result files`}
-        className="sr-only"
-        onChange={(event) => {
-          take(fromFileList(event.currentTarget.files));
-          event.currentTarget.value = "";
-        }}
+        testId="file-input"
+        label={t`Choose slides or result files`}
+        onFiles={take}
       />
-      <input
+      <FileInput
         ref={folder}
-        type="file"
-        multiple
-        data-testid="folder-input"
-        aria-label={t`Choose a folder`}
-        className="sr-only"
-        {...{ webkitdirectory: "" }}
-        onChange={(event) => {
-          take(fromFileList(event.currentTarget.files));
-          event.currentTarget.value = "";
-        }}
+        folder
+        testId="folder-input"
+        label={t`Choose a folder`}
+        onFiles={take}
       />
     </>
   );
@@ -738,15 +727,11 @@ function FilesStep({
             list
           )}
         </FileList>
-        <input
+        <FileInput
           ref={adding}
-          type="file"
-          className="sr-only"
-          data-testid="add-result-input"
-          aria-label={t`Choose a result file`}
-          onChange={(event) => {
-            const chosen = fromFileList(event.currentTarget.files);
-            event.currentTarget.value = "";
+          testId="add-result-input"
+          label={t`Choose a result file`}
+          onFiles={(chosen) => {
             const slide = addingTo;
             const first = chosen[0];
             if (slide === null || first === undefined) return;
@@ -978,17 +963,12 @@ function CheckStep({
           }}
         />
       ))}
-      <input
+      <FileInput
         ref={dataFolder}
-        type="file"
-        multiple
-        data-testid="data-folder-input"
-        aria-label={t`Choose the data folder`}
-        className="sr-only"
-        {...{ webkitdirectory: "" }}
-        onChange={(event) => {
-          const chosen = fromFileList(event.currentTarget.files);
-          event.currentTarget.value = "";
+        folder
+        testId="data-folder-input"
+        label={t`Choose the data folder`}
+        onFiles={(chosen) => {
           const slide = model.slides.find((candidate) => candidate.path === addingFolderTo);
           if (slide === undefined) return;
           take(

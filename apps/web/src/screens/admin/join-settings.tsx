@@ -11,6 +11,7 @@ import {
 import { WorkspaceLogo } from "@parfocal/ui/components/auth";
 import { Button } from "@parfocal/ui/components/button";
 import { Input } from "@parfocal/ui/components/input";
+import { RadioGroup, RadioGroupItem } from "@parfocal/ui/components/radio-group";
 import { SegmentedControl } from "@parfocal/ui/components/segmented-control";
 import { SkeletonFormZone } from "@parfocal/ui/components/skeleton-layouts";
 import { Zone } from "@parfocal/ui/components/zone";
@@ -105,22 +106,24 @@ function JoinForm({
           onChange={(event) => set({ logo: logoOf(event.target.value) })}
           className="w-20 font-mono uppercase"
         />
-        <fieldset className="m-0 flex gap-1.5 border-0 p-0" aria-label={t`Logo colour`}>
+        <RadioGroup
+          aria-label={t`Logo colour`}
+          className="flex w-auto gap-1.5"
+          value={draft.colour}
+          onValueChange={(colour: string) => set({ colour })}
+        >
           {logoColours.map((colour) => (
-            <button
+            <RadioGroupItem
               key={colour}
-              type="button"
+              value={colour}
               aria-label={t`Logo colour ${colour}`}
-              aria-pressed={draft.colour === colour}
-              onClick={() => set({ colour })}
-              className={cn(
-                "size-6 rounded-full border-2",
-                draft.colour === colour ? "border-fg" : "border-transparent",
-              )}
+              className="size-6 border-2 border-transparent after:-inset-0.75 data-checked:border-fg"
               style={{ backgroundColor: colour }}
-            />
+            >
+              <span />
+            </RadioGroupItem>
           ))}
-        </fieldset>
+        </RadioGroup>
       </div>
       <span className="pt-1.5 text-fg-dim">
         <Trans>Email domain</Trans>

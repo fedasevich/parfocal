@@ -1,5 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useSendFeedback } from "@parfocal/api-client";
+import { Checkbox } from "@parfocal/ui/components/checkbox";
 import { FormField, TextAreaInput } from "@parfocal/ui/components/form-field";
 import { SmallModal } from "@parfocal/ui/components/small-modal";
 import { useState } from "react";
@@ -106,11 +107,7 @@ export default function FeedbackDialog({
           {feedback.screenshot ? (
             <>
               <label className="flex cursor-pointer items-center gap-2.5 text-body-sm text-fg">
-                <input
-                  type="checkbox"
-                  checked={attach}
-                  onChange={(event) => setAttach(event.target.checked)}
-                />
+                <Checkbox checked={attach} onCheckedChange={setAttach} />
                 <Trans>Attach the blurred screenshot</Trans>
               </label>
               {attach ? (

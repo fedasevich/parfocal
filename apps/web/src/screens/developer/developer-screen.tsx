@@ -15,6 +15,7 @@ import { Icon } from "@parfocal/ui/components/icon";
 import { Input } from "@parfocal/ui/components/input";
 import { PageTitle } from "@parfocal/ui/components/page-header";
 import { ProgressBar } from "@parfocal/ui/components/progress-meter";
+import { RadioGroup, RadioGroupItem } from "@parfocal/ui/components/radio-group";
 import { SegmentedControl } from "@parfocal/ui/components/segmented-control";
 import {
   Select,
@@ -401,19 +402,8 @@ export function DeveloperPanel({
             sample === name && "bg-surf-hl hover:bg-surf-hl",
           )}
         >
-          <input
-            type="radio"
-            name="sample-slide"
-            className="sr-only"
-            checked={sample === name}
-            onChange={() => set("sample", name)}
-          />
-          <span
-            className={cn(
-              "size-3.5 rounded-full border border-line-strong",
-              sample === name && "border-[4.5px] border-accent",
-            )}
-          />
+          <RadioGroupItem value={name} />
+
           <span className="min-w-0">
             <b className="block truncate font-medium text-fg">{name}</b>
             <small className="block truncate text-caption text-fg-faint">{detail}</small>
@@ -490,8 +480,9 @@ export function DeveloperPanel({
               </span>
             }
           >
-            <div
-              role="radiogroup"
+            <RadioGroup
+              value={sample}
+              onValueChange={(name: string) => set("sample", name)}
               aria-label={t`Sample slides`}
               className="grid grid-cols-2 gap-x-3 gap-y-1"
             >
@@ -503,7 +494,7 @@ export function DeveloperPanel({
                 <Trans>Big slides</Trans>
               </div>
               {bigSlides.map(item)}
-            </div>
+            </RadioGroup>
           </DevZone>
           <DevZone title={t`Files`} off note={notYet}>
             <div className="flex flex-wrap gap-2">

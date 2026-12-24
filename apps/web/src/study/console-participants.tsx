@@ -8,6 +8,7 @@ import {
   useMarkStudyDryRun,
 } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
+import { Checkbox } from "@parfocal/ui/components/checkbox";
 import { SmallModal } from "@parfocal/ui/components/small-modal";
 import { StatusTag, type StatusTagProps } from "@parfocal/ui/components/tag";
 import { useQueryClient } from "@tanstack/react-query";
@@ -226,16 +227,14 @@ export function ConsoleParticipants() {
                     {row.sessionKey === undefined ? null : (
                       <div className="flex items-center justify-end gap-3">
                         <label className="flex items-center gap-1.5 text-caption text-fg-dim">
-                          <input
-                            type="checkbox"
-                            className="accent-[var(--accent)]"
+                          <Checkbox
                             checked={row.dryRun}
                             disabled={marking.isPending}
-                            onChange={(event) => {
+                            onCheckedChange={(dryRun) => {
                               if (row.sessionKey === undefined) return;
                               marking.mutate({
                                 sessionKey: row.sessionKey,
-                                data: { dry_run: event.target.checked },
+                                data: { dry_run: dryRun },
                               });
                             }}
                           />

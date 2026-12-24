@@ -6,7 +6,8 @@ import { TextLink } from "@parfocal/ui/components/text-link";
 import { cn } from "@parfocal/ui/lib/utils";
 import { useRouter } from "@tanstack/react-router";
 import { type ReactNode, type RefObject, useRef, useState } from "react";
-import { type DroppedItem, fromFileList, readDropped } from "../../upload/drop.ts";
+import { type DroppedItem, readDropped } from "../../upload/drop.ts";
+import { FileInput } from "./file-input.tsx";
 
 export function useCrumbLink(): LinkRenderer {
   const router = useRouter();
@@ -148,17 +149,13 @@ export function FileDropZone({
         <TextLink onClick={() => picker.current?.click()}>{pick}</TextLink>
         {detail}
       </span>
-      <input
+      <FileInput
         ref={picker}
-        type="file"
         multiple={multiple}
         accept={accept}
-        data-testid={inputTestId}
-        aria-label={inputLabel}
-        className="sr-only"
-        onChange={(event) => {
-          const items = fromFileList(event.currentTarget.files);
-          event.currentTarget.value = "";
+        testId={inputTestId}
+        label={inputLabel}
+        onFiles={(items) => {
           if (items.length > 0) onFiles(items);
         }}
       />

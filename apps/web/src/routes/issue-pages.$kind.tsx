@@ -1,6 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Banner, InlineError } from "@parfocal/ui/components/banner";
 import { Button } from "@parfocal/ui/components/button";
+import { Input } from "@parfocal/ui/components/input";
 import { TextLink } from "@parfocal/ui/components/text-link";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useState } from "react";
@@ -64,9 +65,14 @@ function IssuePagePreview() {
         <Banner inline tone="bad">
           <Trans>The export failed.</Trans>
         </Banner>
-        <label className="grid gap-1 text-body-sm">
+        <label htmlFor="issue-due" className="grid gap-1 text-body-sm">
           <Trans>Due date</Trans>
-          <input aria-describedby="due-error" aria-invalid defaultValue="2020-01-01" />
+          <Input
+            id="issue-due"
+            aria-describedby="due-error"
+            aria-invalid
+            defaultValue="2020-01-01"
+          />
         </label>
         <InlineError
           id="due-error"

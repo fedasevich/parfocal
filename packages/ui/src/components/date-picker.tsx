@@ -1,3 +1,4 @@
+import { Button } from "@parfocal/ui/components/button";
 import { Calendar } from "@parfocal/ui/components/calendar";
 import { Icon } from "@parfocal/ui/components/icon";
 import { Popover, PopoverContent, PopoverTrigger } from "@parfocal/ui/components/popover";
@@ -10,6 +11,7 @@ type DatePickerProps = {
   min?: string;
   max?: string;
   placeholder?: string;
+  clearLabel?: string;
   disabled?: boolean;
   invalid?: boolean;
   today?: string;
@@ -45,6 +47,7 @@ function DatePicker({
   min,
   max,
   placeholder = "Pick a date",
+  clearLabel,
   disabled = false,
   invalid = false,
   today,
@@ -99,6 +102,19 @@ function DatePicker({
             setOpen(false);
           }}
         />
+        {clearLabel && selected ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            block
+            onClick={() => {
+              onValueChange?.("");
+              setOpen(false);
+            }}
+          >
+            {clearLabel}
+          </Button>
+        ) : null}
       </PopoverContent>
     </Popover>
   );

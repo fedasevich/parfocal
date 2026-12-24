@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./a11y.ts";
+import { pickDate } from "./pick-date.ts";
 
 const p07 = "00000000-0000-4000-8003-000000000007";
 
@@ -11,7 +12,7 @@ test("a task's title and due date are edited from its menu", async ({ page }) =>
   await expect(page).toHaveURL(/\/tasks\/[^/]+\/edit$/);
   const flow = page.getByTestId("task-edit");
   await flow.getByRole("textbox", { name: "Task name" }).fill("Renamed in the edit flow");
-  await flow.getByLabel("Due date").fill("2026-12-30");
+  await pickDate(page, flow.getByLabel("Due date"), /30 December/);
   await page.getByTestId("task-edit-save").click();
   await expect(page).toHaveURL(/tab=tasks/);
   const edited = page.getByTestId("task-row").filter({ hasText: "RT-14" });

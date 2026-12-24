@@ -1,8 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@parfocal/ui/components/button";
-import { Icon } from "@parfocal/ui/components/icon";
 import { IconButton } from "@parfocal/ui/components/icon-button";
-import { Input } from "@parfocal/ui/components/input";
+import { SearchField } from "@parfocal/ui/components/search-field";
 import { cn } from "@parfocal/ui/lib/utils";
 import { useState } from "react";
 import {
@@ -69,16 +68,14 @@ export function SlidePicker({ draft, data, update, short }: PickerProps) {
   return (
     <div className="grid gap-2">
       <div className="flex items-center gap-2">
-        <div className="relative flex-1">
-          <Icon name="search" className="absolute top-2 left-2.5 text-fg-dim" />
-          <Input
-            aria-label={t`Find a slide in the task`}
-            placeholder={t`Find a slide or folder`}
-            className="pl-8"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-          />
-        </div>
+        <SearchField
+          type="text"
+          label={t`Find a slide in the task`}
+          placeholder={t`Find a slide or folder`}
+          className="flex-1"
+          value={query}
+          onValueChange={setQuery}
+        />
         <Button
           size="sm"
           disabled={empty}

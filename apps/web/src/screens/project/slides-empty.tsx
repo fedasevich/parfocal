@@ -5,8 +5,8 @@ import { Icon } from "@parfocal/ui/components/icon";
 import { TableEmpty } from "@parfocal/ui/components/table";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useRef } from "react";
-import { fromFileList } from "../../upload/drop.ts";
 import { dropStore } from "../../upload/drop-store.ts";
+import { FileInput } from "../upload/file-input.tsx";
 import type { NoMatch } from "./slide-filter-model.ts";
 
 const columns = 4;
@@ -49,16 +49,12 @@ export function ProjectSlidesEmpty({ project }: { project: Project }) {
               <Trans>Link a remote source</Trans>
             </Button>
           </span>
-          <input
+          <FileInput
             ref={picker}
-            type="file"
             multiple
-            data-testid="slides-file-input"
-            aria-label={t`Choose slides or result files`}
-            className="sr-only"
-            onChange={(event) => {
-              const items = fromFileList(event.currentTarget.files);
-              event.currentTarget.value = "";
+            testId="slides-file-input"
+            label={t`Choose slides or result files`}
+            onFiles={(items) => {
               if (items.length === 0) return;
               dropStore.add(project.id, items);
               void navigate({
