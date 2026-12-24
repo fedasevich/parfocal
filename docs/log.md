@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-24
 
+- Owner 2026-12-24 sent a slide fully covered in pink on Windows. It was the synthetic nuclei of developer mode, which the owner had turned on. Not a fault, no change.
 - PILOT-117 (shortcuts written with the keys of the person's own system) Owner 2026-12-24: on Windows I see Mac key bindings, remember a task to do this, it is bizarre and must be fixed. Task written. Ctrl already works in place of the Mac command key, only the labels are wrong, and locking the screen needs another key on Windows.
 - TEST-064 (main CI passes again): two study specs failed by chance. They search the recording for the words Jane and Doe, and a build file was called disagreements-CiNJanei.js. They now use two long names. The replay spec also asked for more than three time marks, which only a slow start gave, and accepts three. All 8 tests of both specs pass.
 - Released v0.133.0 (AI run names, Admin fixes, first clean-up steps), run 51622603892. Checked live: a run gets a name, is found by it and still shows its model, the class list set in Admin is chosen on the new project form, the switcher shows the right logo letters, and Machine Learning Lab was changed from VM to ML. A container of v0.132.2 kept answering half the requests for 15 minutes until the owner stopped it. All test values were put back.
