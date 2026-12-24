@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { chromium, expect, type Page, test } from "@playwright/test";
 import { fixtureAvailability } from "../../golden-images/render/viv-harness.ts";
 import { cmu1TissueCentre } from "../../golden-images/render/viv-scenes.ts";
 import { harnessUrl } from "./cdp.ts";
@@ -43,8 +43,12 @@ test.beforeEach(() => {
   );
 });
 
-test("the last tiles fade in over several drawn frames", async ({ page }) => {
+test("the last tiles fade in over several drawn frames on a graphics card", async () => {
+  test.skip(process.platform !== "darwin", "the test machines have no graphics card");
+  const browser = await chromium.launch({ channel: "chrome", args: ["--use-angle=metal"] });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   const frames = await openCountingDraws(page);
+  await browser.close();
   const end = frames.at(-1) ?? 0;
   const during = frames.filter((time) => end - time > 0 && end - time < 200);
   console.log(`frames drawn in the last 200 ms of the fade: ${during.length}`);

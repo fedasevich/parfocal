@@ -33,7 +33,7 @@ export interface GpuDeviceInfo {
   readonly renderer?: string;
 }
 
-const softwareRenderers = /swiftshader|llvmpipe|softpipe|software/i;
+const softwareRenderers = /swiftshader|llvmpipe|softpipe|software|basic render/i;
 
 export function deviceInfoOf(deck: unknown): GpuDeviceInfo | null {
   const device = (deck as { device?: { info?: GpuDeviceInfo } | null }).device;

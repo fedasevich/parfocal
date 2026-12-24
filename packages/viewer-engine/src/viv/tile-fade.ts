@@ -2,6 +2,10 @@ export const tileFadeProp = "tileFade";
 
 export const defaultTileFadeMs = 200;
 
+export const slowFadeFrameMs = 34;
+
+export const slowFadeFrames = 3;
+
 export function tileFadeDuration(chosen: number | undefined, reducedMotion: boolean): number {
   return chosen ?? (reducedMotion ? 0 : defaultTileFadeMs);
 }
@@ -12,6 +16,8 @@ export interface TileFade {
   readonly opaque: (content: object) => boolean;
   readonly active: () => boolean;
   readonly endsAt: () => number;
+  readonly drawn: () => void;
+  readonly giveUp: () => void;
 }
 
 export function createTileFade(
@@ -20,21 +26,42 @@ export function createTileFade(
 ): TileFade {
   const starts = new WeakMap<object, number>();
   let lastEnd = 0;
+  let lastDraw: number | null = null;
+  let slowness = 0;
+  let givenUp = durationMs <= 0;
+
+  const giveUp = () => {
+    givenUp = true;
+    lastEnd = Math.min(lastEnd, now());
+  };
+
+  const drawn = () => {
+    if (givenUp) return;
+    const current = now();
+    if (lastDraw !== null) {
+      slowness = Math.max(0, slowness + (current - lastDraw > slowFadeFrameMs ? 1 : -1));
+      if (slowness >= slowFadeFrames) {
+        giveUp();
+        return;
+      }
+    }
+    lastDraw = current < lastEnd ? current : null;
+  };
 
   const opacityOf = (content: object): number => {
+    if (givenUp) return 1;
     const current = now();
     let start = starts.get(content);
     if (start === undefined) {
       start = current;
       starts.set(content, start);
-      if (durationMs > 0) lastEnd = Math.max(lastEnd, current + durationMs);
+      lastEnd = Math.max(lastEnd, current + durationMs);
     }
-    if (durationMs <= 0) return 1;
     return Math.min(1, Math.max(0, (current - start) / durationMs));
   };
 
   const opaque = (content: object): boolean => {
-    if (durationMs <= 0) return true;
+    if (givenUp) return true;
     const start = starts.get(content);
     return start !== undefined && now() - start >= durationMs;
   };
@@ -45,6 +72,8 @@ export function createTileFade(
     opaque,
     active: () => now() < lastEnd,
     endsAt: () => lastEnd,
+    drawn,
+    giveUp,
   };
 }
 

@@ -50,6 +50,45 @@ describe("tile fade", () => {
     assert.equal(clocked(0).fade.opaque({}), true);
   });
 
+  it("shows tiles at once when the screen cannot draw the fade smoothly", () => {
+    const { fade, advance } = clocked(200);
+    const tile = {};
+    for (let frame = 0; frame < 4; frame++) {
+      fade.drawn();
+      fade.opacityOf(tile);
+      if (frame < 3) assert.equal(fade.active(), true);
+      advance(45);
+    }
+    fade.drawn();
+    assert.equal(fade.active(), false);
+    assert.equal(fade.opacityOf(tile), 1);
+    assert.equal(fade.opaque({}), true);
+    assert.equal(fade.opacityOf({}), 1);
+  });
+
+  it("ends a running fade when it is told there is no graphics card", () => {
+    const { fade, advance } = clocked(200);
+    const tile = {};
+    fade.opacityOf(tile);
+    advance(20);
+    fade.giveUp();
+    assert.equal(fade.active(), false);
+    assert.equal(fade.endsAt(), 5020);
+    assert.equal(fade.opacityOf(tile), 1);
+  });
+
+  it("keeps fading through single slow frames and pauses between tiles", () => {
+    const { fade, advance } = clocked(200);
+    for (const gap of [16, 90, 16, 16, 90, 16, 16, 900, 16, 90, 16, 16, 90]) {
+      fade.drawn();
+      fade.opacityOf({});
+      advance(gap);
+    }
+    fade.drawn();
+    assert.equal(fade.active(), true);
+    assert.equal(fade.opacityOf({}), 0);
+  });
+
   it("tells when the last fade ends so a draw from before it can be repeated", () => {
     const { fade, advance } = clocked(200);
     assert.equal(fade.endsAt(), 0);

@@ -258,8 +258,14 @@ export function createVivRoute(
         if (!gpuUsable() || deviceIsLost(created)) return;
         reportError(error);
       },
+      onDeviceInitialized: (device) => {
+        if (options.tileFade?.durationMs === undefined && !warmupPaysOff(device.info)) {
+          tileFade.giveUp();
+        }
+      },
       onBeforeRender: () => {
         drawStartedAt = fadeClock();
+        tileFade.drawn();
       },
       onAfterRender: () => {
         renderedChanges = changes;
