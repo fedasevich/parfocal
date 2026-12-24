@@ -241,6 +241,9 @@ export function SlideStage({
 
 const noCounts: StageTabCounts = {};
 
+const classRetryMs = 2000;
+const classRetryLimit = 5;
+
 const keepDocument = () => {};
 
 function OpenedSlide({
@@ -420,13 +423,19 @@ function OpenedSlide({
   useEffect(() => {
     if (snapshot !== null || projectId === undefined) return;
     let cancelled = false;
-    void listProjectClasses(projectId).then(
-      (response) => {
-        if (cancelled || response.status !== 200) return;
-        setProjectClasses(response.data);
-      },
-      () => undefined,
-    );
+    let timer = 0;
+    const ask = (failures: number) => {
+      const again = () => {
+        if (cancelled || failures >= classRetryLimit) return;
+        timer = window.setTimeout(() => ask(failures + 1), classRetryMs * 2 ** failures);
+      };
+      void listProjectClasses(projectId).then((response) => {
+        if (cancelled) return;
+        if (response.status === 200) setProjectClasses(response.data);
+        else again();
+      }, again);
+    };
+    ask(0);
     return () => {
       cancelled = true;
     };
