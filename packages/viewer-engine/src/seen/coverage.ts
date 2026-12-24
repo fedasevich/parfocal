@@ -113,10 +113,20 @@ export function mergeCoverage(raster: CoverageRaster, other: CoverageRaster): nu
   return added;
 }
 
-function countBits(bits: Uint8Array, within: Uint8Array | null, total: number): number {
+const bitsInByte = Uint8Array.from({ length: 256 }, (_, byte) => {
   let count = 0;
-  for (let index = 0; index < total; index += 1) {
-    if (hasBit(bits, index) && (within === null || hasBit(within, index))) count += 1;
+  for (let rest = byte; rest !== 0; rest >>= 1) count += rest & 1;
+  return count;
+});
+
+function countBits(bits: Uint8Array, within: Uint8Array | null, total: number): number {
+  const whole = total >> 3;
+  const rest = (1 << (total & 7)) - 1;
+  let count = 0;
+  for (let byte = 0; byte <= whole; byte += 1) {
+    const inGrid = byte < whole ? 255 : rest;
+    const wanted = within === null ? 255 : (within[byte] ?? 0);
+    count += bitsInByte[(bits[byte] ?? 0) & wanted & inGrid] ?? 0;
   }
   return count;
 }
