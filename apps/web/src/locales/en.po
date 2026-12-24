@@ -19742,6 +19742,10 @@ msgstr "The invite to {email} could not be sent. Try again."
 msgid "The jobs button counts what runs in the background, such as uploads and model runs. Press it for each job and its progress."
 msgstr ""
 
+#: src/viewer/start-run-panel.tsx
+msgid "The last run could not be loaded. Try again."
+msgstr "The last run could not be loaded. Try again."
+
 #: src/screens/evaluation/share-links.tsx
 msgid "The link could not be changed. Try again."
 msgstr "The link could not be changed. Try again."
@@ -20127,6 +20131,10 @@ msgstr "The reviewers of {taskCode} cannot be picked. The adjudicator sees them 
 #: src/viewer/annotate-task-panel.tsx
 msgid "The run {0} joins this slide"
 msgstr "The run {0} joins this slide"
+
+#: src/viewer/run-stream-layer.tsx
+msgid "The run could not be cancelled. Try again."
+msgstr "The run could not be cancelled. Try again."
 
 #: src/viewer/start-run-panel.tsx
 msgid "The run could not start"

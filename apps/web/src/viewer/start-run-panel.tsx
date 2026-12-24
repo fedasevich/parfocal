@@ -41,7 +41,7 @@ type StartRunPanelProps = {
   readonly onLoadLast: () => Promise<boolean>;
 };
 
-type Notice = "none" | "failed" | "no-run" | "no-view";
+type Notice = "none" | "failed" | "no-run" | "not-loaded" | "no-view";
 
 function boxParams(selection: ViewRect | null) {
   if (selection === null) return null;
@@ -55,6 +55,7 @@ function boxParams(selection: ViewRect | null) {
 function Notices({ notice }: { notice: Notice }) {
   if (notice === "failed") return <Trans>The run could not start</Trans>;
   if (notice === "no-run") return <Trans>No earlier run on this slide</Trans>;
+  if (notice === "not-loaded") return <Trans>The last run could not be loaded. Try again.</Trans>;
   if (notice === "no-view") return <Trans>Zoom to a part of the slide first</Trans>;
   return null;
 }
@@ -65,7 +66,7 @@ export function StartRunPanel(props: StartRunPanelProps) {
   const [options, setOptions] = useState<RunOptions>(defaultRunOptions);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
-  const attempt = useRef<string | null>(null);
+  const attempt = useRef<{ readonly draft: string; readonly key: string } | null>(null);
   const [loading, runLoad] = useBusy();
   const [notice, setNotice] = useState<Notice>("none");
   const model = okData(useListProjectModels(props.projectId).data)?.find(
@@ -117,9 +118,12 @@ export function StartRunPanel(props: StartRunPanelProps) {
     setBusy(true);
     setNotice("none");
     try {
-      attempt.current ??= crypto.randomUUID();
+      const asked = JSON.stringify(draft);
+      if (attempt.current?.draft !== asked) {
+        attempt.current = { draft: asked, key: crypto.randomUUID() };
+      }
       const response = await startModelRuns(props.projectId, draft, {
-        headers: { "Idempotency-Key": attempt.current },
+        headers: { "Idempotency-Key": attempt.current.key },
       });
       if (response.status === 201) {
         attempt.current = null;
@@ -133,7 +137,8 @@ export function StartRunPanel(props: StartRunPanelProps) {
   };
 
   const loadLast = async () => {
-    setNotice((await props.onLoadLast()) ? "none" : "no-run");
+    const loaded = await props.onLoadLast().catch(() => null);
+    setNotice(loaded === null ? "not-loaded" : loaded ? "none" : "no-run");
   };
 
   const scopeItems = [
