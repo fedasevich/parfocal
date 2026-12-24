@@ -2,6 +2,22 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.132.1 (2026-12-24)
+
+### Fixes
+
+- PILOT-106: Start outlines on the saved tier and make Good the default
+- PILOT-113: Show no count for a colleague a reviewer sees only in part
+
+### Docs
+
+- PILOT-111: Log the reset, the reseed and the admin test account
+- PILOT-113: Log and tick the reviewer count
+
+### Tests
+
+- TEST-064: Fit the notifications skeleton and wait for a skeleton's box
+
 ## v0.132.0 (2026-12-24)
 
 ### Features
