@@ -36,8 +36,13 @@
 | 23 | small | `stage-result-cells.tsx`, `useCellsBigEnough` | Opening a large set sorts all cell sizes with a slow sort on the main thread. | 115 ms for 1,224,058 cells | 12 ms, and the result is kept | Fixed. The size comes from `PagedCells.detail`. |
 | 24 | small | `overlay/lod.ts`, `densityRaster`, and `nuclei/summary-density.ts` | The density picture of a set is computed on the main thread. | 244 to 275 ms for 1,224,058 cells | 179 to 208 ms, the same bytes | Partly fixed. For chunks it is now built only when drawn. Proposed task: compute the density picture of a large set in a worker. |
 | 25 | small | `overlay/triangulation-worker.ts` | A batch that cannot be sent leaves its worker running. The app does not use this function today. | Not terminated | Terminated | Fixed, with a test in `test/overlay/triangulation-worker.test.ts`. |
+| 26 | medium | `access/tile-access.ts`, `fetch` | When the edge refuses a token, every tile that was already on its way renews it again, although a new token is held. Send 20 tiles with one old token and answer 401 to each in turn. | 21 tokens asked | 2 | Fixed. `test/access/tile-access.test.ts` fails without it. ADR 0137 (capability tokens for slide bytes) asks for one renewal. |
+| 27 | medium | `access/tile-access.ts`, `token` | After half the lifetime, a renewal that fails is asked again for every tile while the old token still works. Fail the API and read 600 tiles in 60 s. | 600 requests | at most 13 | Fixed. It waits 5 s after a failure. The test is in the same file. |
+| 28 | small | `learner/type-learner.ts`, `train` | Corrections that were taken back still decide the predictions, until enough new ones come. Teach 10, forget all 10 and predict. | An answer from the forgotten corrections | No answer, as after a reopened slide | Fixed. `test/learner/type-learner.test.ts` fails without it. |
+| 29 | small | `instanseg/input.ts`, `networkInput` | A strip narrower than its padding (under 9 px) is filled from the next row or channel. The app does not use this code today. | Channel 1 holds values of channel 0 | Mirrored | Fixed, with a test in `test/instanseg/input.test.ts`. Larger inputs are unchanged. |
+| 30 | medium | `sam/smart-prompt.ts`, `samPixels`, called by `smart-session.ts` | The encoder input is prepared on the main thread, each time the view rests on a new area with smart select on. | 34.8, 35.0 and 34.9 ms for patches of 256, 512 and 1024 px | 5.1, 6.6 and 9.7 ms | Fixed. All values are the same in nine patch sizes from 1 to 2300 px. `test/sam/sam-pixels.test.ts` fails without it. |
 
-The times in rows 5 and 6 come from Node on the same Mac, not from the browser. They are means of 40 runs and the median of 3 runs. Row 13 is also from Node, against a local server. Row 15 is from headless Chrome, the median of 9 posts to 6 workers with indexes of 0.97, 5.56 and 8.46 MB of JSON. Reading the message in a worker took 1.7, 8.7 and 13.7 ms before, and parsing the text takes 1.0, 6.1 and 9.1 ms, measured on the page.
+The times in rows 5 and 6 come from Node on the same Mac, not from the browser. They are means of 40 runs and the median of 3 runs. Row 13 is also from Node, against a local server. Row 30 is from Node too, the median of 25 runs at a load of 5.5 to 7.3, so it is not a browser number. Row 15 is from headless Chrome, the median of 9 posts to 6 workers with indexes of 0.97, 5.56 and 8.46 MB of JSON. Reading the message in a worker took 1.7, 8.7 and 13.7 ms before, and parsing the text takes 1.0, 6.1 and 9.1 ms, measured on the page.
 
 ## Parts
 
@@ -47,7 +52,7 @@ The times in rows 5 and 6 come from Node on the same Mac, not from the browser. 
 | 2 | Input | done, suspicion 5 shown and fixed (finding 11) |
 | 3 | Pixel sources and decoding | done, eight of nine suspicions shown and fixed (findings 7, 8, 9, 10, 12, 13, 14 and 15), one looked at and not a fault |
 | 4 | Overlays, nuclei, patches and seen area | done, ten findings (16 to 25) |
-| 5 | Models in the browser: instanseg, learner, sam, access | not started |
+| 5 | Models in the browser: instanseg, learner, sam, access, and `index.ts` | read whole, five findings fixed (26 to 30), eight suspicions still to test |
 | 6 | `apps/web/src/viewer`, first part | not started |
 | 7 | `apps/web/src/viewer`, second part | not started |
 | 8 | `apps/web/src/viewer`, third part | not started |
@@ -340,3 +345,62 @@ Row 16 is from a production build in headless Chrome, 1440 by 900, on `CMU-1.svs
 | `patch/worker-runtime.ts` | 55 |
 | `seen/coverage.ts` | 208 |
 | `seen/tracker.ts` | 162 |
+
+## Part 5: models in the browser
+
+Read whole on 2026-12-24: 26 files and 4,801 lines. No file of this part is left to read. `index.ts` was the only file directly in `src`. It holds exports and nothing else.
+
+### Suspected, not shown
+
+These come from reading the code. None has been run yet, and the first four look medium or worse.
+
+1. The button that starts the model again may never help. `startModel` in `smart-layer.tsx` asks `shareServices` for a new model before the failed one is let go, so it should get the same failed client back. The type learner can hold that client too. A test that fails the first start and presses the button would show it. A fix needs `shareServices` to drop a client whose start failed or whose worker stopped.
+2. Smart select may lose an area for good. The worker keeps six embeddings for all its users, but `evicted` is told only to the caller of that encode. When the auto tool or the type learner pushes out an area of smart select, `smart-session.ts` still counts it as held, and each click there should fail with "No embedding is held". Two users of one engine with a capacity of one would show it.
+3. A click may wait behind several encodes. Each rest of the view queues a prewarm, and a queued one is not dropped when the view moves on. ADR 0256 (embedding prewarm) accepts waiting for one running encode, not for a queue. Three prewarms and a click on a slow fake encoder would show it.
+4. A lost GPU device in the inference worker is never noticed, so each later encode should fail until the slide is closed, with no offer to start again. Destroying the device in the real worker (`sam-bench`) and encoding again would show it.
+5. One failed download of the WebGPU encoder sends the whole session to WebAssembly, where an encode takes 5.3 to 5.9 s. `startUp` in `inference-engine.ts` does not tell a network fault from a GPU fault. A cache that fails once would show it.
+6. `ort-runtime.ts` keeps a failed load of the WebAssembly file, so the fallback fails with it. A fetch that fails once would show it.
+7. `model-cache.ts` does not load a model at all when `caches.open` or `match` is refused, although it could download it. A cache store that rejects would show it.
+8. `ready` of `createSamClient` never settles when the client is closed during its start. Nothing in the app waits for it today.
+
+### Checked and found sound
+
+- Sessions are created one at a time and runs never overlap, tensors of feeds and outputs are disposed on success and on failure, and embeddings are limited to six.
+- A prompt that was overtaken answers `stale` and draws nothing. Prompts that touch the inner edge of the decoder window are decoded again on the whole area.
+- Closing either client ends its worker and rejects what was waiting.
+- A model file is checked before it is stored or used, and the edge answers 304 to a model that did not change.
+- Token renewal is shared by tiles that ask at the same time, and a two hour session has no refused tile.
+- In Node at a load of 6 to 8, pasting the window masks took 2.8 ms and pooling 100 cells 13.3 ms, both in the worker. Turning the mask into an outline took 15.0 ms on the main thread, which is under one frame.
+
+### Files of part 5
+
+All under `packages/viewer-engine/src`.
+
+| File | Lines |
+| --- | ---: |
+| `access/signed-slide.ts` | 422 |
+| `access/tile-access.ts` | 78 |
+| `instanseg/index.ts` | 63 |
+| `instanseg/input.ts` | 186 |
+| `instanseg/labels.ts` | 426 |
+| `learner/features.ts` | 156 |
+| `learner/learner-state.ts` | 152 |
+| `learner/protocol.ts` | 52 |
+| `learner/same-image-protocol.ts` | 148 |
+| `learner/type-learner.ts` | 226 |
+| `learner/worker-client.ts` | 132 |
+| `learner/worker-runtime.ts` | 119 |
+| `sam/embedding-window.ts` | 169 |
+| `sam/inference-engine.ts` | 605 |
+| `sam/model-cache.ts` | 270 |
+| `sam/ort-runtime.ts` | 54 |
+| `sam/ort-wasm-urls.d.ts` | 2 |
+| `sam/ort-wasm-urls.js` | 2 |
+| `sam/protocol.ts` | 52 |
+| `sam/runtime.ts` | 19 |
+| `sam/smart-prompt.ts` | 139 |
+| `sam/variants.ts` | 64 |
+| `sam/wasm-binary.ts` | 22 |
+| `sam/worker-client.ts` | 208 |
+| `sam/worker-runtime.ts` | 102 |
+| `index.ts` | 933 |
