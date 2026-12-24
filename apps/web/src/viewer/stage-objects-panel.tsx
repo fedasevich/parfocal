@@ -23,6 +23,7 @@ import { DockCard } from "./inspector-slots.tsx";
 import type { SampledPlaces } from "./sampled-places.ts";
 import type { StageRuler } from "./stage-measurements.tsx";
 import { answerOfDecision } from "./stage-object-notes.tsx";
+import { useScoreHidden } from "./use-score-hidden.ts";
 
 const closedNote = { open: false, reasons: [], text: "" };
 
@@ -116,7 +117,8 @@ export function StageObjectsPanel({
   const objects = session.objects;
   const answer = sessionAnswer(session);
   const counts = countAnswers(objects, answer);
-  const confidence = reviewConfidenceOf(session);
+  const scoreHidden = useScoreHidden(session);
+  const confidence = scoreHidden ? "hidden" : reviewConfidenceOf(session);
   const slideLabel = session.slideName.split(" · ")[0] ?? "";
   const currentItem = objects.find((item) => item.object === current);
   const firstOpen = objects.find((item) => answer(item.object) === undefined)?.object;

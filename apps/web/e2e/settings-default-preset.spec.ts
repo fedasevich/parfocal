@@ -35,3 +35,22 @@ test("the default display preset is one of your own and a review opens with it",
   const panel = page.getByRole("tabpanel", { name: "Display" });
   await expect(panel.getByRole("button", { name: "Faint cells" })).toBeVisible();
 });
+
+for (const [name, choose] of [
+  ["Confidence shown as", "display"],
+  ["Confidence wording", "ai"],
+] as const) {
+  test(`${name} set to Hidden keeps scores out of a task's review`, async ({ page }) => {
+    const review = `/projects/${p07}/slides/${a1}?task=${rt14}&mode=review`;
+    await page.goto(review);
+    const marks = page.getByTestId("slide-stage").getByText(/^T1( \d+%)?$/);
+    await expect(marks.first()).toHaveText(/\d+%/);
+    await goWithoutReload(page, `/settings/${choose}`);
+    await dialog(page)
+      .getByRole("radiogroup", { name })
+      .getByRole("radio", { name: "Hidden" })
+      .click();
+    await goWithoutReload(page, review);
+    await expect(marks.first()).toHaveText("T1");
+  });
+}
