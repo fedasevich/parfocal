@@ -1,4 +1,6 @@
+import { Trans, useLingui } from "@lingui/react/macro";
 import type { LinkRenderer } from "@parfocal/ui/components/app-shell";
+import { Button } from "@parfocal/ui/components/button";
 import { Icon } from "@parfocal/ui/components/icon";
 import { TextLink } from "@parfocal/ui/components/text-link";
 import { cn } from "@parfocal/ui/lib/utils";
@@ -161,6 +163,47 @@ export function FileDropZone({
         }}
       />
     </section>
+  );
+}
+
+export function FormatsLink(props: { onClick: () => void; "data-tour"?: string }) {
+  return (
+    <TextLink tone="quiet" {...props}>
+      <Icon name="help" />
+      <Trans>What files work?</Trans>
+    </TextLink>
+  );
+}
+
+export function StepsToggle({
+  done,
+  total,
+  open,
+  label,
+  onToggle,
+}: {
+  done: number;
+  total: number;
+  open: boolean;
+  label?: string;
+  onToggle: () => void;
+}) {
+  const { t } = useLingui();
+  return (
+    <Button
+      size="xs"
+      aria-expanded={open}
+      aria-label={label}
+      title={t`${open ? "Hide" : "Show"} the processing steps`}
+      onClick={onToggle}
+    >
+      <span className="font-mono">
+        <Trans>
+          {done} of {total}
+        </Trans>
+      </span>
+      <Icon name="down" className={cn(open && "rotate-180")} />
+    </Button>
   );
 }
 

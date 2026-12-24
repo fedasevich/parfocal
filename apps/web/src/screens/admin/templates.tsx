@@ -20,6 +20,7 @@ import {
 } from "@parfocal/ui/components/dropdown-menu";
 import { FormField, TextFieldInput } from "@parfocal/ui/components/form-field";
 import { Icon } from "@parfocal/ui/components/icon";
+import { IconButton } from "@parfocal/ui/components/icon-button";
 import { RadioGroup, RadioGroupItem } from "@parfocal/ui/components/radio-group";
 import { SegmentedControl } from "@parfocal/ui/components/segmented-control";
 import {
@@ -258,15 +259,13 @@ export function TemplatesSection({
                       <DropdownMenu>
                         <DropdownMenuTrigger
                           render={
-                            <Button
-                              variant="ghost"
-                              size="icon-sm"
-                              aria-label={t`More for ${template.name}`}
+                            <IconButton
+                              icon="more"
+                              size="sm"
+                              label={t`More for ${template.name}`}
                             />
                           }
-                        >
-                          <Icon name="more" />
-                        </DropdownMenuTrigger>
+                        />
                         <DropdownMenuContent align="end" className="w-56">
                           <DropdownMenuItem
                             disabled={off || defaultId === template.id}

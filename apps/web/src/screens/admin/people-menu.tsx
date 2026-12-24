@@ -7,7 +7,6 @@ import {
   useDeactivateMember,
   useGetMemberOpenWork,
 } from "@parfocal/api-client";
-import { Button } from "@parfocal/ui/components/button";
 import { DatePicker } from "@parfocal/ui/components/date-picker";
 import {
   DropdownMenu,
@@ -17,7 +16,7 @@ import {
   DropdownMenuTrigger,
 } from "@parfocal/ui/components/dropdown-menu";
 import { FormField } from "@parfocal/ui/components/form-field";
-import { Icon } from "@parfocal/ui/components/icon";
+import { IconButton } from "@parfocal/ui/components/icon-button";
 import { SmallModal } from "@parfocal/ui/components/small-modal";
 import { useState } from "react";
 import { now } from "../../clock.ts";
@@ -35,13 +34,7 @@ const isoDay = (at: Date) =>
   `${at.getFullYear()}-${String(at.getMonth() + 1).padStart(2, "0")}-${String(at.getDate()).padStart(2, "0")}`;
 
 function MenuButton({ label }: { label: string }) {
-  return (
-    <DropdownMenuTrigger
-      render={<Button variant="ghost" size="icon-sm" aria-label={label} title={label} />}
-    >
-      <Icon name="more" />
-    </DropdownMenuTrigger>
-  );
+  return <DropdownMenuTrigger render={<IconButton icon="more" size="sm" label={label} />} />;
 }
 
 export function MemberMenu({

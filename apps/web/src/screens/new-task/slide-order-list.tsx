@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import { Icon } from "@parfocal/ui/components/icon";
+import { IconButton } from "@parfocal/ui/components/icon-button";
 import { cn } from "@parfocal/ui/lib/utils";
 import { type KeyboardEvent, type ReactNode, useState } from "react";
 
@@ -89,15 +89,14 @@ export function SlideOrderList({
               dragging === index && "opacity-60",
             )}
           >
-            <button
-              type="button"
+            <IconButton
+              icon="list"
+              size="sm"
               data-testid="slide-order-handle"
-              className="grid size-7 cursor-grab place-items-center rounded-sm border-0 bg-transparent text-fg-dim hover:text-fg focus-visible:outline-2 focus-visible:outline-accent"
-              aria-label={t`Move ${name(id)}. Position ${index + 1} of ${ids.length}. Arrow up and down change it.`}
+              className="cursor-grab"
+              label={t`Move ${name(id)}. Position ${index + 1} of ${ids.length}. Arrow up and down change it.`}
               onKeyDown={(event) => onKey(event, index)}
-            >
-              <Icon name="list" />
-            </button>
+            />
             <span className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3">
               {renderRow(id)}
             </span>

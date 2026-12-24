@@ -70,17 +70,18 @@ export function FinishedSection() {
   const hasMore = !all && cursor !== null;
   return (
     <section className="mt-4 flex flex-col gap-2">
-      <button
-        type="button"
+      <TextLink
+        tone="quiet"
+        size="caption"
         aria-expanded={open}
         aria-controls={open ? "finished-tasks" : undefined}
         onClick={() => setOpen(!open)}
-        className="flex min-h-6 w-fit cursor-pointer items-center gap-1.5 rounded-md border-0 bg-transparent p-0 font-[inherit] text-caption font-semibold text-fg-dim focus-visible:outline-2 focus-visible:outline-accent"
+        className="font-semibold"
       >
         <Icon name="caret" className={`size-3 ${open ? "rotate-90" : ""}`} />
         <Trans>Finished</Trans>
         <span className="font-normal text-fg-faint">{first.total}</span>
-      </button>
+      </TextLink>
       {open ? (
         <div id="finished-tasks">
           <ul aria-label={t`Finished tasks`} className="m-0 flex list-none flex-col gap-3 p-0">

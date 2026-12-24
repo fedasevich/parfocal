@@ -1,6 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@parfocal/ui/components/button";
 import { Icon } from "@parfocal/ui/components/icon";
+import { IconButton } from "@parfocal/ui/components/icon-button";
 import { Input } from "@parfocal/ui/components/input";
 import { cn } from "@parfocal/ui/lib/utils";
 import { useState } from "react";
@@ -127,11 +128,12 @@ export function SlidePicker({ draft, data, update, short }: PickerProps) {
                   <SlideThumb slideId={group.slideIds[0]} file={group.title} />
                   <RowText title={group.title} sub={group.sub} />
                 </CheckRow>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
+                <IconButton
+                  icon="caret"
+                  label={t`Show the slides of ${group.title}`}
+                  size="sm"
+                  className={cn(expanded && "[&_svg]:rotate-180")}
                   aria-expanded={expanded}
-                  aria-label={t`Show the slides of ${group.title}`}
                   onClick={() =>
                     setOpen((current) =>
                       current.includes(group.key)
@@ -139,9 +141,7 @@ export function SlidePicker({ draft, data, update, short }: PickerProps) {
                         : [...current, group.key],
                     )
                   }
-                >
-                  <Icon name="caret" className={cn(expanded ? "rotate-180" : "")} />
-                </Button>
+                />
               </div>
               {expanded ? (
                 <div data-testid={`slides-of-${group.key}`} className="grid gap-0.5 pl-7">
@@ -178,18 +178,16 @@ export function SlidePicker({ draft, data, update, short }: PickerProps) {
               <RowText title={slide.name} sub={t`${whereOf(slide)} · added`} />
             </span>
             {noteSet(slide)}
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={t`Remove ${slide.name}`}
+            <IconButton
+              icon="close"
+              label={t`Remove ${slide.name}`}
+              size="sm"
               onClick={() =>
                 update((current) =>
                   touchGroups(current, withSlides(current.slideIds, [slide.id], false)),
                 )
               }
-            >
-              <Icon name="close" />
-            </Button>
+            />
           </div>
         ))}
         {empty && needle !== "" ? (

@@ -3,7 +3,7 @@ import { cn } from "@parfocal/ui/lib/utils";
 import type * as React from "react";
 import { cloneElement, isValidElement } from "react";
 
-type TextLinkTone = "accent" | "quiet";
+type TextLinkTone = "accent" | "quiet" | "title";
 
 type TextLinkSize = "body-sm" | "caption";
 
@@ -13,6 +13,7 @@ const base =
 const tones: Record<TextLinkTone, string> = {
   accent: "text-accent",
   quiet: "text-fg-dim hover:text-fg",
+  title: "font-semibold text-fg",
 };
 
 const sizes: Record<TextLinkSize, string> = {

@@ -12,7 +12,7 @@ import { Link } from "@tanstack/react-router";
 import { slideLink } from "../../shell/slide-link.ts";
 import { supportHref } from "../../upload/ingest-failure.ts";
 import { useRunnableProjects } from "../use-runnable-projects.ts";
-import { Thumb } from "./parts.tsx";
+import { StepsToggle, Thumb } from "./parts.tsx";
 import {
   joinAnd,
   plural,
@@ -229,20 +229,12 @@ export function ProgressStep({
                     }
                     valueText={progress.text}
                   />
-                  <button
-                    type="button"
-                    aria-expanded={open}
-                    title={t`${open ? "Hide" : "Show"} the processing steps`}
-                    onClick={() => set({ openSteps: { ...state.openSteps, [index]: !open } })}
-                    className="inline-flex h-6.5 cursor-pointer items-center gap-1.5 rounded-md border border-line bg-transparent px-2 text-caption text-fg-dim hover:border-line-strong hover:text-fg"
-                  >
-                    <span className="font-mono">
-                      <Trans>
-                        {Math.min(slide.steps_done, slide.steps.length)} of {slide.steps.length}
-                      </Trans>
-                    </span>
-                    <Icon name="down" className={cn(open && "rotate-180")} />
-                  </button>
+                  <StepsToggle
+                    done={Math.min(slide.steps_done, slide.steps.length)}
+                    total={slide.steps.length}
+                    open={open}
+                    onToggle={() => set({ openSteps: { ...state.openSteps, [index]: !open } })}
+                  />
                 </div>
                 {slide.failure ? (
                   <IngestFailure

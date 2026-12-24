@@ -1,5 +1,4 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Button } from "@parfocal/ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,6 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@parfocal/ui/components/dropdown-menu";
 import { Icon } from "@parfocal/ui/components/icon";
+import { IconButton } from "@parfocal/ui/components/icon-button";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 import { slideLink } from "../../shell/slide-link.ts";
@@ -69,14 +69,14 @@ export function TaskRowMenu({
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <Button
-            size="icon-sm"
-            aria-label={t`More actions for ${code}`}
+          <IconButton
+            icon="more"
+            label={t`More actions for ${code}`}
+            size="sm"
+            variant="secondary"
             title={t`More`}
             data-testid={testId}
-          >
-            <Icon name="more" />
-          </Button>
+          />
         }
       />
       <DropdownMenuContent align="end" className="w-60">

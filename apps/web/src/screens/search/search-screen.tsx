@@ -1,6 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { type SearchHit, useListProjects, useSearch } from "@parfocal/api-client";
 import { EmptyLine } from "@parfocal/ui/components/banner";
+import { Button } from "@parfocal/ui/components/button";
 import { Icon } from "@parfocal/ui/components/icon";
 import { PageHeader } from "@parfocal/ui/components/page-header";
 import { SegmentedControl } from "@parfocal/ui/components/segmented-control";
@@ -38,7 +39,7 @@ function useActionSource(): PaletteEntries | undefined {
 type SearchState = { q: string; scope: SearchPageScope };
 
 const rowClass =
-  "grid w-full grid-cols-[22px_1fr_auto] items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-body text-fg enabled:cursor-pointer enabled:hover:bg-accent-soft";
+  "grid h-auto min-h-9 grid-cols-[22px_1fr_auto] gap-2.5 px-2.5 py-2 text-left text-body font-normal text-fg";
 
 function hitDetail(hit: SearchHit): string {
   if (hit.kind === "project" || hit.kind === "person") return "";
@@ -160,9 +161,10 @@ export function SearchScreen({
             {group.hits.map((hit) => {
               const href = hitHref(hit);
               return (
-                <button
+                <Button
                   key={`${hit.kind}-${hit.id}`}
-                  type="button"
+                  variant="ghost"
+                  block
                   disabled={href === null}
                   className={rowClass}
                   onClick={() => (href === null ? undefined : void goTo(href))}
@@ -170,7 +172,7 @@ export function SearchScreen({
                   <Icon name={hitIcons[hit.kind]} />
                   <span>{hit.label}</span>
                   <span className="text-body-sm text-fg-dim">{hitDetail(hit)}</span>
-                </button>
+                </Button>
               );
             })}
           </Group>
@@ -178,11 +180,11 @@ export function SearchScreen({
         {sortedActions.length > 0 ? (
           <Group title={t`Actions`} count={sortedActions.length}>
             {sortedActions.map((entry) => (
-              <button key={entry.id} type="button" className={rowClass} onClick={entry.run}>
+              <Button key={entry.id} variant="ghost" block className={rowClass} onClick={entry.run}>
                 <Icon name={entry.icon} />
                 <span>{entry.label}</span>
                 <span className="text-body-sm text-fg-dim">{entry.keys ?? ""}</span>
-              </button>
+              </Button>
             ))}
           </Group>
         ) : null}

@@ -3,7 +3,7 @@ import { type ProjectImports, useGetProjectImports } from "@parfocal/api-client"
 import { Button } from "@parfocal/ui/components/button";
 import { Checkbox } from "@parfocal/ui/components/checkbox";
 import { Dialog, DialogContent, DialogTitle } from "@parfocal/ui/components/dialog";
-import { Icon } from "@parfocal/ui/components/icon";
+import { IconButton } from "@parfocal/ui/components/icon-button";
 import { SegmentedControl } from "@parfocal/ui/components/segmented-control";
 import { Switch } from "@parfocal/ui/components/switch";
 import { TableEmpty } from "@parfocal/ui/components/table";
@@ -207,9 +207,7 @@ export function ImportsModal({
               </Trans>
             </small>
           </div>
-          <Button size="icon" variant="ghost" aria-label={t`Close`} onClick={onClose}>
-            <Icon name="close" />
-          </Button>
+          <IconButton icon="close" label={t`Close`} onClick={onClose} />
         </div>
         <div
           {...scrollRegionProps(t`Automatic imports settings`)}

@@ -1,5 +1,4 @@
 import { useLingui } from "@lingui/react/macro";
-import { Button } from "@parfocal/ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -7,6 +6,7 @@ import {
   DropdownMenuTrigger,
 } from "@parfocal/ui/components/dropdown-menu";
 import { Icon } from "@parfocal/ui/components/icon";
+import { IconButton } from "@parfocal/ui/components/icon-button";
 import { moveTitle } from "./slide-move-model.ts";
 
 export function SlideRowMenu({
@@ -36,17 +36,15 @@ export function SlideRowMenu({
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <Button
-            size="icon-sm"
-            variant="ghost"
-            className="shrink-0"
-            aria-label={t`More actions for slide ${slideTitle}`}
+          <IconButton
+            icon="more"
+            label={t`More actions for slide ${slideTitle}`}
+            size="sm"
             title={t`More`}
+            className="shrink-0"
             data-testid="slide-row-menu"
             onClick={(event) => event.stopPropagation()}
-          >
-            <Icon name="more" />
-          </Button>
+          />
         }
       />
       <DropdownMenuContent align="end" className="w-52">

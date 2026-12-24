@@ -3,7 +3,6 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { BlindFirstSwitch } from "@parfocal/ui/components/annotate-task";
 import { DatePicker } from "@parfocal/ui/components/date-picker";
 import { FormField } from "@parfocal/ui/components/form-field";
-import { Icon } from "@parfocal/ui/components/icon";
 import { LockableRow } from "@parfocal/ui/components/lockable-row";
 import { SegmentedControl } from "@parfocal/ui/components/segmented-control";
 import {
@@ -14,7 +13,7 @@ import {
   SelectValue,
 } from "@parfocal/ui/components/select";
 import { Slider } from "@parfocal/ui/components/slider";
-import { Zone } from "@parfocal/ui/components/zone";
+import { FoldingZone, Zone } from "@parfocal/ui/components/zone";
 import { lazyText } from "@parfocal/ui/lib/lazy-text";
 import type { ReactNode } from "react";
 import {
@@ -204,103 +203,90 @@ function DisplayZone({ draft, data, update, errors }: StepProps) {
     { key: "rev", title: t`Your review`, sub: t`The reviewed layer, as the reviewer edits it` },
   ];
   return (
-    <section className="grid gap-4 rounded-zone border border-surf-edge bg-surf-section p-(--pad-zone)">
-      <button
-        type="button"
-        id={fieldId("disp")}
-        aria-expanded={draft.dispOpen}
-        onClick={() => update((current) => ({ ...current, dispOpen: !current.dispOpen }))}
-        className="flex cursor-pointer items-start gap-2.5 rounded-md border-0 bg-transparent p-0 text-left text-fg"
-      >
-        <Icon name={draft.dispOpen ? "down" : "next"} className="mt-0.5 text-fg-dim" />
-        <span className="grid gap-0.5">
-          <b className="text-body font-semibold">
-            <Trans>Display defaults for reviewers</Trans>
-          </b>
-          <small className="text-caption text-fg-dim">{displaySummary(draft)}</small>
-        </span>
-      </button>
-      {draft.dispOpen ? (
-        <>
-          <p className="m-0 -mt-1 ml-6.5 text-body-sm leading-[1.45] text-fg-dim">
-            <Trans>
-              Lock a setting to keep it the same for every reviewer. Confidence, the heatmap, the
-              score cutoff, other layers and the order can be locked.
-            </Trans>
-          </p>
-          <div className="grid gap-3 border-t border-line pt-4">
-            <GroupTitle>
-              <Trans>How objects draw</Trans>
-            </GroupTitle>
-            {seg("draw")}
-            {seg("width")}
-            {range("opacity", t`Opacity`, 0, 100, 10)}
-            {seg("colorBy")}
-            {row(
-              "ids",
-              "ID labels",
-              <ToggleRow
-                inline
-                title={t`Show the ID tags on the slide`}
-                checked={display.ids}
-                onChange={(ids) => setDisplay({ ids })}
-              />,
-            )}
-          </div>
-          <div className="grid gap-3 border-t border-line pt-4">
-            <GroupTitle>
-              {drawn ? <Trans>What the layers show</Trans> : <Trans>What the AI shows</Trans>}
-            </GroupTitle>
-            {drawn ? null : seg("conf")}
-            {drawn ? null : range("heat", t`Heatmap`, 0, 100, 10)}
-            {drawn ? null : range("cutoff", t`Score cutoff`, 0, 1, 0.05)}
-            {row(
-              "sets",
-              t`Other layers`,
-              <div className="grid w-full max-w-110 gap-2.5">
-                {sets.map((set) => (
-                  <div key={set.key} className="flex items-start gap-2.5">
-                    <i
-                      aria-hidden="true"
-                      className="mt-0.75 size-3 shrink-0 rounded-[3px]"
-                      style={{ background: setColours[set.key] }}
-                    />
-                    <span className="flex-1">
-                      <ToggleRow
-                        title={set.title}
-                        sub={set.sub}
-                        checked={display.sets[set.key]}
-                        onChange={(checked) =>
-                          setDisplay({ sets: { ...display.sets, [set.key]: checked } })
-                        }
-                      />
-                    </span>
-                  </div>
-                ))}
-              </div>,
-            )}
-          </div>
-          <div className="grid gap-3 border-t border-line pt-4">
-            <GroupTitle>
-              <Trans>How the review moves</Trans>
-            </GroupTitle>
-            {seg("order")}
-            {seg("zoom")}
-            {row(
-              "auto",
-              t`Move on by itself`,
-              <ToggleRow
-                inline
-                title={t`The next object comes after an answer`}
-                checked={display.auto}
-                onChange={(auto) => setDisplay({ auto })}
-              />,
-            )}
-            {seg("buttons")}
-          </div>
-        </>
-      ) : null}
-    </section>
+    <FoldingZone
+      id={fieldId("disp")}
+      open={draft.dispOpen}
+      onOpenChange={(dispOpen) => update((current) => ({ ...current, dispOpen }))}
+      title={t`Display defaults for reviewers`}
+      summary={displaySummary(draft)}
+    >
+      <p className="m-0 text-body-sm leading-[1.45] text-fg-dim">
+        <Trans>
+          Lock a setting to keep it the same for every reviewer. Confidence, the heatmap, the score
+          cutoff, other layers and the order can be locked.
+        </Trans>
+      </p>
+      <div className="grid gap-3 border-t border-line pt-4">
+        <GroupTitle>
+          <Trans>How objects draw</Trans>
+        </GroupTitle>
+        {seg("draw")}
+        {seg("width")}
+        {range("opacity", t`Opacity`, 0, 100, 10)}
+        {seg("colorBy")}
+        {row(
+          "ids",
+          "ID labels",
+          <ToggleRow
+            inline
+            title={t`Show the ID tags on the slide`}
+            checked={display.ids}
+            onChange={(ids) => setDisplay({ ids })}
+          />,
+        )}
+      </div>
+      <div className="grid gap-3 border-t border-line pt-4">
+        <GroupTitle>
+          {drawn ? <Trans>What the layers show</Trans> : <Trans>What the AI shows</Trans>}
+        </GroupTitle>
+        {drawn ? null : seg("conf")}
+        {drawn ? null : range("heat", t`Heatmap`, 0, 100, 10)}
+        {drawn ? null : range("cutoff", t`Score cutoff`, 0, 1, 0.05)}
+        {row(
+          "sets",
+          t`Other layers`,
+          <div className="grid w-full max-w-110 gap-2.5">
+            {sets.map((set) => (
+              <div key={set.key} className="flex items-start gap-2.5">
+                <i
+                  aria-hidden="true"
+                  className="mt-0.75 size-3 shrink-0 rounded-[3px]"
+                  style={{ background: setColours[set.key] }}
+                />
+                <span className="flex-1">
+                  <ToggleRow
+                    title={set.title}
+                    sub={set.sub}
+                    checked={display.sets[set.key]}
+                    onChange={(checked) =>
+                      setDisplay({ sets: { ...display.sets, [set.key]: checked } })
+                    }
+                  />
+                </span>
+              </div>
+            ))}
+          </div>,
+        )}
+      </div>
+      <div className="grid gap-3 border-t border-line pt-4">
+        <GroupTitle>
+          <Trans>How the review moves</Trans>
+        </GroupTitle>
+        {seg("order")}
+        {seg("zoom")}
+        {row(
+          "auto",
+          t`Move on by itself`,
+          <ToggleRow
+            inline
+            title={t`The next object comes after an answer`}
+            checked={display.auto}
+            onChange={(auto) => setDisplay({ auto })}
+          />,
+        )}
+        {seg("buttons")}
+      </div>
+    </FoldingZone>
   );
 }
 

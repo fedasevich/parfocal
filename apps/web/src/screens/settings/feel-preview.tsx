@@ -1,4 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { TextLink } from "@parfocal/ui/components/text-link";
 import type { PointerSample } from "@parfocal/viewer-engine";
 import { type PointerEvent, useEffect, useRef, useState } from "react";
 import { type Calibration, speedFactor } from "../../devices/calibration.ts";
@@ -248,9 +249,9 @@ export function FeelPreview({
           </span>
         </div>
       </div>
-      <button type="button" className="text-body-sm text-accent" onClick={jump}>
+      <TextLink onClick={jump}>
         <Trans>Jump to another spot</Trans>
-      </button>
+      </TextLink>
     </div>
   );
 }

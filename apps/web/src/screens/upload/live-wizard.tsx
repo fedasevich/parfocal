@@ -43,7 +43,15 @@ import { DoneRow, ProblemZone } from "./check-step.tsx";
 import { FolderShape, GroupHead, RemoveButton, ResultRow, SlideBlock } from "./files-step.tsx";
 import { LinkImport } from "./link-import.tsx";
 import { createLiveModel, freshLiveState, type LiveModel, type LiveState } from "./live-model.ts";
-import { FileIcon, FileList, FileRow, Thumb, useCrumbLink } from "./parts.tsx";
+import {
+  FileIcon,
+  FileList,
+  FileRow,
+  FormatsLink,
+  StepsToggle,
+  Thumb,
+  useCrumbLink,
+} from "./parts.tsx";
 import { StepList } from "./progress-step.tsx";
 import { ResultProblems } from "./result-problems.tsx";
 import type { ResultUpload } from "./result-problems-model.ts";
@@ -499,8 +507,7 @@ function FilesStep({
   const [addingTo, setAddingTo] = useState<DropRecord | null>(null);
   const [source, setSource] = useState<"computer" | "link">(startSource ?? "computer");
   const formats = (
-    <button
-      type="button"
+    <FormatsLink
       data-tour="upload-formats"
       onClick={() =>
         void navigate({
@@ -509,11 +516,7 @@ function FilesStep({
           search: { scene: "files", formats: "help" },
         })
       }
-      className="inline-flex min-h-6 cursor-pointer items-center gap-1.5 border-0 bg-transparent p-0 text-body-sm font-medium text-fg-dim hover:text-fg"
-    >
-      <Icon name="help" />
-      <Trans>What files work?</Trans>
-    </button>
+    />
   );
   const sourceSwitch = (
     <div className="flex items-center gap-3" data-tour="upload-source">
@@ -1196,21 +1199,13 @@ function UploadStep({
                     }
                   />
                   {steps !== null && !steps.skipped ? (
-                    <button
-                      type="button"
-                      aria-expanded={open}
-                      aria-label={t`${steps.done} of ${steps.rows.length} processing steps of ${entry.name}`}
-                      title={t`${open ? "Hide" : "Show"} the processing steps`}
-                      onClick={() => setOpenRows({ ...openRows, [entry.id]: !open })}
-                      className="inline-flex h-6.5 cursor-pointer items-center gap-1.5 rounded-md border border-line bg-transparent px-2 text-caption text-fg-dim hover:border-line-strong hover:text-fg"
-                    >
-                      <span className="font-mono">
-                        <Trans>
-                          {steps.done} of {steps.rows.length}
-                        </Trans>
-                      </span>
-                      <Icon name="down" className={cn(open && "rotate-180")} />
-                    </button>
+                    <StepsToggle
+                      done={steps.done}
+                      total={steps.rows.length}
+                      open={open}
+                      label={t`${steps.done} of ${steps.rows.length} processing steps of ${entry.name}`}
+                      onToggle={() => setOpenRows({ ...openRows, [entry.id]: !open })}
+                    />
                   ) : null}
                 </div>
                 {steps?.skipped ? (

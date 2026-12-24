@@ -4,6 +4,7 @@ import { type UploadBatch, useListSourceFiles } from "@parfocal/api-client";
 import { Button, buttonVariants } from "@parfocal/ui/components/button";
 import { Checkbox } from "@parfocal/ui/components/checkbox";
 import { Icon } from "@parfocal/ui/components/icon";
+import { IconButton } from "@parfocal/ui/components/icon-button";
 import { Input } from "@parfocal/ui/components/input";
 import { RadioGroup, RadioGroupItem } from "@parfocal/ui/components/radio-group";
 import { SegmentedControl } from "@parfocal/ui/components/segmented-control";
@@ -16,11 +17,11 @@ import {
 } from "@parfocal/ui/components/select";
 import { StatusTag } from "@parfocal/ui/components/tag";
 import { TextLink } from "@parfocal/ui/components/text-link";
-import { Hint, Zone } from "@parfocal/ui/components/zone";
+import { Hint, Zone, ZoneButton } from "@parfocal/ui/components/zone";
 import { lazyText } from "@parfocal/ui/lib/lazy-text";
 import type { ReactNode } from "react";
 import { okData } from "../placeholder.tsx";
-import { FileIcon, FileList, FileName, FileRow, Thumb } from "./parts.tsx";
+import { FileIcon, FileList, FileName, FileRow, FormatsLink, Thumb } from "./parts.tsx";
 import {
   gb,
   type PairRule,
@@ -59,15 +60,13 @@ export function RemoveButton({ name, onClick }: { name: string; onClick: () => v
   const { t } = useLingui();
 
   return (
-    <Button
-      size="icon-xs"
-      variant="ghost"
+    <IconButton
+      icon="close"
+      label={t`Remove ${name}`}
+      size="xs"
       title={t`Remove from this upload`}
-      aria-label={t`Remove ${name}`}
       onClick={onClick}
-    >
-      <Icon name="close" />
-    </Button>
+    />
   );
 }
 
@@ -227,14 +226,7 @@ function SourceSwitch({ scene, go, openFormats }: Pick<StepProps, "scene" | "go"
         ]}
       />
       <span className="flex-1" />
-      <button
-        type="button"
-        onClick={openFormats}
-        className="inline-flex min-h-6 cursor-pointer items-center gap-1.5 border-0 bg-transparent p-0 text-body-sm font-medium text-fg-dim hover:text-fg"
-      >
-        <Icon name="help" />
-        <Trans>What files work?</Trans>
-      </button>
+      <FormatsLink onClick={openFormats} />
     </div>
   );
 }
@@ -256,11 +248,10 @@ export function FilesStep(props: StepProps) {
       <>
         <SourceSwitch scene={scene} go={go} openFormats={openFormats} />
         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,340px),1fr))] items-stretch gap-(--space-zone)">
-          <button
-            type="button"
+          <ZoneButton
             data-testid="drop-area"
             onClick={() => go("files")}
-            className="grid min-h-95 cursor-pointer content-center justify-items-center gap-2.5 rounded-[10px] border-[1.5px] border-dashed border-line-strong bg-surf-panel px-5 py-6 text-center text-body-sm leading-[1.45] text-fg-dim hover:border-accent"
+            className="grid min-h-95 content-center justify-items-center gap-2.5 border-dashed border-line-strong px-5 py-6 text-center text-body-sm leading-[1.45] text-fg-dim"
           >
             <Icon name="upload" size="md" />
             <b className="text-body font-semibold text-fg">
@@ -275,7 +266,7 @@ export function FilesStep(props: StepProps) {
               <Icon name="folder" />
               <Trans>Choose files or a folder</Trans>
             </span>
-          </button>
+          </ZoneButton>
           <FolderShape
             tree={batch.folder_tree}
             open

@@ -1,7 +1,6 @@
 import { t } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Button } from "@parfocal/ui/components/button";
-import { Icon } from "@parfocal/ui/components/icon";
+import { IconButton } from "@parfocal/ui/components/icon-button";
 import { Input } from "@parfocal/ui/components/input";
 import { Person } from "@parfocal/ui/components/person";
 import { StatusTag } from "@parfocal/ui/components/tag";
@@ -303,9 +302,13 @@ function NumberField({
   return (
     <div className="grid gap-1.5">
       <div className="flex items-center gap-1.5">
-        <Button variant="secondary" size="icon-sm" aria-label={t`Less`} onClick={() => nudge(-1)}>
-          <Icon name="minus" />
-        </Button>
+        <IconButton
+          icon="minus"
+          label={t`Less`}
+          size="sm"
+          variant="secondary"
+          onClick={() => nudge(-1)}
+        />
         <Input
           id={fieldId(field)}
           className="w-17.5 text-center"
@@ -319,9 +322,13 @@ function NumberField({
             onChange(text !== "" && Number.isFinite(number) ? number : event.target.value);
           }}
         />
-        <Button variant="secondary" size="icon-sm" aria-label={t`More`} onClick={() => nudge(1)}>
-          <Icon name="plus" />
-        </Button>
+        <IconButton
+          icon="plus"
+          label={t`More`}
+          size="sm"
+          variant="secondary"
+          onClick={() => nudge(1)}
+        />
         <span className="text-body-sm text-fg-dim">{unit}</span>
       </div>
       <FieldNote error={error} />

@@ -2,6 +2,7 @@ import { t } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@parfocal/ui/components/button";
 import { Icon } from "@parfocal/ui/components/icon";
+import { IconButton } from "@parfocal/ui/components/icon-button";
 import { lazyText } from "@parfocal/ui/lib/lazy-text";
 import { type ReactNode, useState } from "react";
 import {
@@ -76,17 +77,14 @@ export function DataFileList({
               <span className="font-mono text-caption text-fg-faint">{item.file}</span>
               <span className="text-caption text-fg-dim">{item.detail}</span>
             </span>
-            <Button
-              size="icon-sm"
-              variant="ghost"
+            <IconButton
+              icon="download"
+              label={t`Download ${item.file}`}
+              size="sm"
               disabled={blocked || (busy && pressed !== item.format)}
               busy={busy && pressed === item.format}
-              aria-label={t`Download ${item.file}`}
-              title={t`Download ${item.file}`}
               onClick={() => download(item.format, [item.format])}
-            >
-              <Icon name="download" />
-            </Button>
+            />
           </li>
         ))}
       </ul>
