@@ -182,7 +182,7 @@ function ResultsLink({ launch }: { launch: AiLaunch }) {
   if (!hasResults(launch)) return found ? <span className="tabular-nums">{found}</span> : null;
   return (
     <TextLink
-      className="tabular-nums"
+      className="whitespace-nowrap tabular-nums"
       render={<a href={actions.viewerHref(launch)} title={t`Open the results in the viewer`} />}
     >
       {found || t`Open results`}

@@ -80,7 +80,7 @@ function ResumeHero({ resume }: { resume: ResumeTarget }) {
   const progress = useSlideProgress(resume.task_id, resume.slide_id);
   const continueHref = continueTo(resume);
   return (
-    <div className="grid grid-cols-[220px_minmax(0,1fr)] overflow-hidden rounded-[14px] border border-line bg-chrome">
+    <div className="grid grid-cols-[220px_minmax(0,1fr)] overflow-hidden rounded-zone border border-surf-edge bg-surf-section">
       <SlideThumb
         slideId={resume.slide_id}
         file={resume.slide_label}
@@ -137,7 +137,7 @@ function ResumeHero({ resume }: { resume: ResumeTarget }) {
 function SampleHero({ sample }: { sample: NonNullable<Checklist["sample_project"]> }) {
   const goTo = useGoTo();
   return (
-    <div className="grid overflow-hidden rounded-[14px] border border-line bg-chrome">
+    <div className="grid overflow-hidden rounded-zone border border-surf-edge bg-surf-section">
       <div className="grid content-center gap-2 px-5 py-4.5">
         <div className="flex items-center gap-2.5">
           <StatusTag tone="accent">
@@ -231,7 +231,7 @@ function QuickActions({
           key={action.title}
           type="button"
           onClick={action.run}
-          className="grid cursor-pointer content-start gap-1 rounded-xl border border-line bg-chrome p-3.5 text-left hover:border-accent"
+          className="grid cursor-pointer content-start gap-1 rounded-zone border border-surf-edge bg-surf-section p-3.5 text-left hover:border-accent"
         >
           <Icon name={action.icon} size="md" className="mb-2 text-fg" />
           <b className="text-body font-semibold text-fg">{action.title}</b>
@@ -258,7 +258,7 @@ function ProjectCard({ project, members }: { project: HomeProject; members: Proj
     <button
       type="button"
       onClick={() => void goTo(destinations.project(project.id))}
-      className="cursor-pointer overflow-hidden rounded-xl border border-line bg-chrome p-0 text-left hover:border-accent"
+      className="cursor-pointer overflow-hidden rounded-zone border border-surf-edge bg-surf-section p-0 text-left hover:border-accent"
     >
       <div aria-hidden="true" className="grid grid-cols-5 gap-1.5 px-2.5 pt-2.5">
         {shown.map((slide) => (
@@ -478,7 +478,7 @@ function ComingUp({ tasks, projects }: { tasks: MyTask[]; projects: HomeProject[
 
 function SkeletonSideCard({ widths }: { widths: string[] }) {
   return (
-    <div className="grid gap-3 rounded-xl border border-line bg-chrome p-4">
+    <div className="grid gap-3 rounded-zone border border-surf-edge bg-surf-section p-4">
       <SkeletonLine width="45%" className="text-body" />
       {widths.map((width) => (
         <SkeletonLine key={width} width={width} className="text-body-sm" />
@@ -497,7 +497,7 @@ function HomeSkeletonBody({ label }: { label: string }) {
       <span className="sr-only">{label}</span>
       <div aria-hidden="true" className="grid gap-3">
         <SkeletonLine width="10rem" className="text-caption" />
-        <div className="grid grid-cols-[220px_minmax(0,1fr)] overflow-hidden rounded-[14px] border border-line bg-chrome">
+        <div className="grid grid-cols-[220px_minmax(0,1fr)] overflow-hidden rounded-zone border border-surf-edge bg-surf-section">
           <Skeleton className="min-h-[150px] rounded-none" />
           <div className="grid content-center gap-2 px-5 py-4.5">
             <SkeletonLine width="50%" className="text-body" />
@@ -508,7 +508,10 @@ function HomeSkeletonBody({ label }: { label: string }) {
         <SkeletonLine width="7rem" className="mt-3 text-caption" />
         <div className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-2.5">
           {[0, 1, 2, 3, 4].map((tile) => (
-            <div key={tile} className="grid gap-1 rounded-xl border border-line bg-chrome p-3.5">
+            <div
+              key={tile}
+              className="grid gap-1 rounded-zone border border-surf-edge bg-surf-section p-3.5"
+            >
               <Skeleton className="size-4" />
               <SkeletonLine width="60%" className="text-body-sm" />
               <SkeletonLine width="85%" className="text-caption" />
@@ -518,7 +521,10 @@ function HomeSkeletonBody({ label }: { label: string }) {
         <SkeletonLine width="5rem" className="mt-3 text-caption" />
         <div className="grid grid-cols-2 gap-3">
           {[0, 1].map((card) => (
-            <div key={card} className="overflow-hidden rounded-xl border border-line bg-chrome">
+            <div
+              key={card}
+              className="overflow-hidden rounded-zone border border-surf-edge bg-surf-section"
+            >
               <div className="grid grid-cols-5 gap-1.5 px-2.5 pt-2.5">
                 {[0, 1, 2, 3, 4].map((thumb) => (
                   <Skeleton key={thumb} className="aspect-square rounded-lg" />
