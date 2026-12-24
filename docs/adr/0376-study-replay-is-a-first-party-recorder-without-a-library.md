@@ -1,7 +1,7 @@
 # 0376. Study session replay is a first-party recorder with no recording library
 
 - Date: 2026-11-17
-- Status: Accepted
+- Status: Superseded by 0454
 - Deciders: Yurii Fedas
 - Backlog: EXP-009 (study session replay). Builds on EXP-008 (moderated test support).
 
