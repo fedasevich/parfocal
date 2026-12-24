@@ -1,6 +1,7 @@
 import type { SlideArea } from "../camera/camera.ts";
 import { cachedFetch } from "../decode/byte-relay.ts";
 import { defaultOpeningReadSize, type RangeCache, rangeCacheFor } from "../decode/range-cache.ts";
+import { systemTimers } from "../engine/scheduling.ts";
 import type { EngineSlide, SlideOpener, SlideRef } from "../engine/types.ts";
 import {
   createDefaultPixelSourceRegistry,
@@ -49,6 +50,15 @@ export function pixelSlide(
   };
 }
 
+export const tissueWaitMs = 1000;
+
+function within<Value>(value: Promise<Value>, ms: number): Promise<Value | null> {
+  return new Promise((resolve, reject) => {
+    const cancel = systemTimers.after(() => resolve(null), ms);
+    value.then(resolve, reject).finally(cancel);
+  });
+}
+
 export function createPixelSlideOpener(
   resolve: OpenRequestResolver,
   registry: PixelSourceRegistry = createDefaultPixelSourceRegistry(),
@@ -65,10 +75,8 @@ export function createPixelSlideOpener(
             ...(request.baseUrl === undefined ? {} : { baseUrl: request.baseUrl }),
             ...(request.fetch === undefined ? {} : { fetch: request.fetch }),
           });
-    const [source, box] = await Promise.all([
-      registry.open({ ...request, fetch: cachedFetch(bytes), signal }),
-      stored,
-    ]);
+    const source = await registry.open({ ...request, fetch: cachedFetch(bytes), signal });
+    const box = await within(stored, tissueWaitMs);
     bytes.opened();
     if (signal.aborted) {
       source.close();

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { PixelSource } from "../../src/index.ts";
 import { createTileFade, createVivLevels } from "../../src/viv/index.ts";
+import { tileFadeDuration } from "../../src/viv/tile-fade.ts";
 
 function clocked(durationMs?: number) {
   let time = 5000;
@@ -71,6 +72,12 @@ describe("tile fade", () => {
     assert.equal(fade.active(), true);
     advance(2);
     assert.equal(fade.active(), false);
+  });
+
+  it("shows tiles at once under reduced motion unless a duration is chosen", () => {
+    assert.equal(tileFadeDuration(undefined, true), 0);
+    assert.equal(tileFadeDuration(undefined, false), 200);
+    assert.equal(tileFadeDuration(50, true), 50);
   });
 
   it("shows a tile at once when the duration is zero", () => {

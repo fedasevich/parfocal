@@ -16,6 +16,7 @@ import {
 import { createCameraController, type FlightEnd, type ScreenOffset } from "../camera/controller.ts";
 import { zoomForMagnification } from "../camera/magnification.ts";
 import { scanObjective } from "../camera/units.ts";
+import { observePixelRatio } from "../viv/canvas-observers.ts";
 import {
   clampSlideBrightness,
   defaultSlideBrightness,
@@ -110,6 +111,7 @@ export function createViewerEngine<Slide extends EngineSlide>(
   const now = options.now ?? systemClock;
   const reducedMotion = options.reducedMotion ?? prefersReducedMotion;
   const devicePixelRatio = options.devicePixelRatio ?? screenPixelRatio;
+  const observeRatio = options.observePixelRatio ?? observePixelRatio;
   const visibility = options.scheduling?.visibility ?? documentVisibility;
   const guarded = createGuardedFrames({
     frames,
@@ -393,6 +395,7 @@ export function createViewerEngine<Slide extends EngineSlide>(
         if (fitPending) fitIfPossible();
         else reclamp();
       }),
+      observeRatio(reclamp),
     );
     mounted = { container, route, detach };
     bounds = null;

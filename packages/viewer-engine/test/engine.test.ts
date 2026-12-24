@@ -335,3 +335,33 @@ test("a mount, unmount and remount cycle leaves no listeners, observers, frames 
   assert.equal(frames.pending.size, 0);
   assert.equal(renderer.alive().length, 0);
 });
+
+test("moving the window to a screen with another pixel ratio updates the zoom range", async () => {
+  const { source, frames, resize, renderer, container } = setup();
+  let ratio = 1;
+  let moved = () => {};
+  let stopped = false;
+  const engine = createViewerEngine({
+    createRenderer: renderer.create,
+    openSlide: source.open,
+    frames,
+    observeResize: resize.observe,
+    devicePixelRatio: () => ratio,
+    observePixelRatio: (onChange) => {
+      moved = onChange;
+      return () => {
+        stopped = true;
+      };
+    },
+  });
+  engine.mount(container);
+  await engine.openSlide({ id: "a" });
+  engine.setCamera({ x: 100, y: 100, zoom: 4 });
+  assert.equal(engine.getCamera().zoom, 4);
+  ratio = 2;
+  moved();
+  assert.equal(engine.getCameraBounds().maxZoom, 3);
+  assert.equal(engine.getCamera().zoom, 3);
+  engine.unmount();
+  assert.equal(stopped, true);
+});
