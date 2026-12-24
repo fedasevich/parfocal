@@ -110,8 +110,10 @@ test("a passkey signs in and unlocks a locked slide to the same camera position"
     expect(start.postDataJSON()).toEqual({ email: username });
     expect(start.url()).not.toContain(encodeURIComponent(username));
     await expect.poll(() => new URL(page.url()).pathname, { timeout: 30_000 }).toBe(slidePath);
-    expect((await readSession(page)).email).toBe(username);
     await profile;
+    await expect(async () => {
+      expect((await readSession(page)).email).toBe(username);
+    }).toPass({ timeout: 10_000 });
 
     const lock = page.getByRole("region", { name: "Locked" });
     await expect(async () => {
