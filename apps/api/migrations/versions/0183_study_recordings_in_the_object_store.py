@@ -21,6 +21,7 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
+    op.execute(f"DELETE FROM {TABLE} WHERE body IS NULL")
     op.execute(
         f"ALTER TABLE {TABLE}"
         f" DROP CONSTRAINT {ONE_PLACE},"
