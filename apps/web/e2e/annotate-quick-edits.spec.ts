@@ -48,7 +48,7 @@ async function openTaskSlide(page: Page) {
         rule.method === method &&
         new URL(url, location.href).pathname.endsWith(rule.end);
       const answer = await original(input, init);
-      if (matched) {
+      if (matched && rule !== null) {
         slow.held += 1;
         await new Promise<void>((resolve) => {
           free.push(resolve);
