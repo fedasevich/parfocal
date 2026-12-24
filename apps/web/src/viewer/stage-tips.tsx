@@ -80,7 +80,15 @@ export function StageTips({ stage }: { stage: HTMLElement | null }) {
   }, [stage]);
 
   return (
-    <Tooltip open={tip !== null}>
+    <Tooltip
+      open={tip !== null}
+      onOpenChange={(open, details) => {
+        if (open || details.reason !== "escape-key") return;
+        details.cancel();
+        details.allowPropagation();
+        setTip(null);
+      }}
+    >
       {tip ? (
         <TooltipContent anchor={tip.anchor} data-testid="stage-tip">
           {tip.text}

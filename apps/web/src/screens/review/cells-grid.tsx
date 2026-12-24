@@ -58,6 +58,7 @@ type CellsGridProps = {
   typeOf?: ((cell: ReviewObject) => string) | undefined;
   answerKeys: string[];
   claimHidden: boolean;
+  escUnselects?: boolean;
   readOnly?: boolean;
   folded: boolean;
   confirming: boolean;
@@ -80,6 +81,7 @@ export function CellsGrid({
   typeOf = (cell) => answeredType(cell, classes, answer(cell.object)),
   answerKeys,
   claimHidden,
+  escUnselects = false,
   readOnly = false,
   folded,
   confirming,
@@ -101,6 +103,7 @@ export function CellsGrid({
       decided={cells.length - open.length}
       total={cells.length}
       answerKeys={answerKeys}
+      escUnselects={escUnselects}
       folded={folded}
       confirmRest={confirming ? open.length : undefined}
       canAgreeRest={!claimHidden && !readOnly}

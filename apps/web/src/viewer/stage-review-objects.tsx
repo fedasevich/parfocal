@@ -102,6 +102,7 @@ import { StageSlideMarks, sampleOf, useSampleCollapsed } from "./stage-slide-mar
 import { StageTypePicker } from "./stage-type-picker.tsx";
 import { ShowTypeBarButton, useTypeBarHidden } from "./type-bar-hidden.tsx";
 import { type MissedDrawing, useMissedMode } from "./use-missed-mode.ts";
+import { type StageClick, useUnselect } from "./use-unselect.ts";
 import type { ViewerEngine } from "./viewer-engine.ts";
 
 const onControl = (target: EventTarget | null) =>
@@ -553,11 +554,15 @@ export function StageReviewObjects({
     };
   }, [shapeEntry, stage, current, currentRing, engine]);
   const clickPicks = ready && !busy && !done && focus === null && stage !== null;
-  const pickAtClick = useEffectEvent((id: string) => {
-    if (id === current) return;
-    if (objects.find((item) => item.object === id)?.kind === "cell") stepTo(id);
-    else pick(id);
+  const isCell = (id: string) => objects.find((item) => item.object === id)?.kind === "cell";
+  const { click, lastCell } = useUnselect({
+    enabled: clickPicks && !guided,
+    current,
+    isCell,
+    onPick: (id) => (isCell(id) ? stepTo(id) : pick(id)),
+    onClear: () => setCurrent(null),
   });
+  const clickAt = useEffectEvent((clicked: StageClick) => click(clicked));
   useEffect(() => {
     const area = stage?.closest<HTMLElement>('[data-testid="slide-stage"]') ?? null;
     if (!clickPicks || stage === null || area === null) return;
@@ -581,7 +586,7 @@ export function StageReviewObjects({
         clickPickReachScreenPixels / 2 ** engine.getCamera().zoom,
         (id) => fixes.fates.has(id) || fixes.fixed.get(id)?.deleted === true,
       );
-      if (hit !== null) pickAtClick(hit);
+      clickAt({ hit, onTissue: stage.contains(event.target), at: event.timeStamp });
     };
     area.addEventListener("pointerdown", onDown, true);
     area.addEventListener("pointerup", onUp, true);
@@ -896,6 +901,7 @@ export function StageReviewObjects({
           saves={saves}
           slideId={slideId}
           current={current}
+          lastCell={lastCell}
           fixed={fixes.fixed}
           readOnly={readOnly}
           onPick={pickInStrip}

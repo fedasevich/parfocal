@@ -2,6 +2,7 @@ import { useLingui } from "@lingui/react/macro";
 import type { ReviewObject } from "@parfocal/api-client";
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { actionOf } from "../keys/actions.ts";
+import { useEscInside } from "../keys/esc-inside.ts";
 import { escLayer } from "../keys/esc-ladder.ts";
 import { useEscRegistry } from "../keys/esc-owner.tsx";
 import { useBindings } from "../keys/personal-keys.ts";
@@ -31,6 +32,7 @@ export function StageCellsGrid({
   saves,
   slideId,
   current,
+  lastCell,
   fixed,
   readOnly = false,
   onPick,
@@ -42,6 +44,7 @@ export function StageCellsGrid({
   saves: Saves;
   slideId: string;
   current: string | null;
+  lastCell: string | null;
   fixed: ReadonlyMap<string, TypeFix>;
   readOnly?: boolean;
   onPick: (object: string) => void;
@@ -50,6 +53,7 @@ export function StageCellsGrid({
 }) {
   const { t } = useLingui();
   const escRegistry = useEscRegistry();
+  const escInside = useEscInside();
   const [folded, setFolded] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const cells = useMemo(() => cellsInTissueOrder<ReviewObject>(session.objects), [session.objects]);
@@ -62,7 +66,7 @@ export function StageCellsGrid({
     session.classes,
   );
   const answer = (object: string) => answers.get(object);
-  const currentCell = cells.find((cell) => cell.object === current) ?? cells[0];
+  const currentCell = cells.find((cell) => cell.object === current);
   const agreeRest = () => {
     if (readOnly) return;
     setConfirming(false);
@@ -100,19 +104,27 @@ export function StageCellsGrid({
       return;
     }
     if (!stepping || !directions.has(suffix)) return;
+    const from = picked ?? (lastCell !== null && order.includes(lastCell) ? lastCell : undefined);
     const next =
-      picked === undefined
+      from === undefined
         ? (firstOpen ?? order[0])
-        : stripStep(order, picked, suffix as Direction, stripColumns);
+        : stripStep(order, from, suffix as Direction, stripColumns);
     if (next !== undefined && next !== picked) onStep(next);
   });
+  useEffect(() => {
+    if (!confirming) return;
+    return escRegistry?.add("draft", {
+      open: () => !escInside.current,
+      peel: () => setConfirming(false),
+    });
+  }, [escRegistry, escInside, confirming]);
   const onKey = useEffectEvent((event: KeyboardEvent) => {
     if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
     if (isTyping(event.target) || inLayer()) return;
     if (event.key === "Escape") {
+      if (escInside.current) return;
       if (escRegistry !== null && escLayer(escRegistry.state()) !== null) return;
-      if (confirming) setConfirming(false);
-      else onClose();
+      onClose();
     } else if (event.key === "Enter" && confirming) {
       event.preventDefault();
       agreeRest();
@@ -155,12 +167,13 @@ export function StageCellsGrid({
           )
         }
         answerKeys={
-          readOnly
+          readOnly || currentCell === undefined
             ? []
             : answersOf(session.style, session.classes, currentCell).map((item) => item.key)
         }
         claimHidden={!showsClaim(session.style)}
         readOnly={readOnly}
+        escUnselects={current !== null}
         folded={folded}
         confirming={confirming}
         onPick={onPick}

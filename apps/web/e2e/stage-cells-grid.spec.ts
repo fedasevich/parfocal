@@ -230,10 +230,12 @@ test("the arrows pan with Shift, and again on their own once the strip is closed
   await page.keyboard.press("Escape");
   await expect(grid.getByRole("button", { name: /Agree with the rest/ })).toBeVisible();
   await page.keyboard.press("Escape");
+  await expect(card).toHaveAttribute("data-current", "");
+  await page.keyboard.press("Escape");
   await expect(grid).toHaveCount(0);
   const before = (await settledCamera(page)).join(",");
   await page.keyboard.down("ArrowRight");
   await expect.poll(async () => (await settledCamera(page)).join(",")).not.toBe(before);
   await page.keyboard.up("ArrowRight");
-  await expect(card).toHaveAttribute("data-current", "C1");
+  await expect(card).toHaveAttribute("data-current", "");
 });
