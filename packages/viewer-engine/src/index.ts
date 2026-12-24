@@ -880,6 +880,7 @@ export {
   type SamClient,
   SamClientClosedError,
   type SamClientOptions,
+  SamMissingEmbeddingError,
   SamStartError,
   SamStoppedError,
   type SamWorker,

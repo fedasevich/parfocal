@@ -49,4 +49,9 @@ export type SamReply =
       readonly requestId: number;
       readonly features: readonly Float32Array<ArrayBuffer>[];
     }
-  | { readonly type: "failed"; readonly requestId: number | null; readonly message: string };
+  | {
+      readonly type: "failed";
+      readonly requestId: number | null;
+      readonly message: string;
+      readonly missingEmbedding?: boolean;
+    };

@@ -4,7 +4,10 @@ import {
   patchContains,
   type SamClient,
   type SamFrame,
+  SamMissingEmbeddingError,
   type SamPlanePoint,
+  type SamPrompt,
+  type SamPromptOutcome,
   samFrame,
   samPixels,
   slideToModel,
@@ -249,6 +252,22 @@ export function createSmartSession(options: SmartSessionOptions): SmartSession {
     return pending;
   }
 
+  async function promptHeld(
+    { id, patch, frame }: WarmPatch,
+    prompt: SamPrompt,
+    wanted: () => boolean,
+  ): Promise<SamPromptOutcome> {
+    try {
+      return await options.sam.prompt(id, prompt);
+    } catch (error) {
+      if (!(error instanceof SamMissingEmbeddingError) || patch.rgb === null) throw error;
+      forget(id);
+      if (!wanted()) return { status: "stale" };
+      await embed(patch, patch.rgb, frame);
+      return wanted() ? options.sam.prompt(id, prompt) : { status: "stale" };
+    }
+  }
+
   function stopPrewarm() {
     prewarmTurn += 1;
   }
@@ -318,9 +337,10 @@ export function createSmartSession(options: SmartSessionOptions): SmartSession {
       await embed(patch, patch.rgb, frame);
       if (mine !== version) return;
       requests += 1;
-      const outcome = await options.sam.prompt(
-        id,
+      const outcome = await promptHeld(
+        { id, patch, frame },
         modelPrompt(frame, target.prompts, target.logits),
+        () => mine === version,
       );
       if (mine !== version || outcome.status === "stale") return;
       const best = bestMask(outcome.outputs);
@@ -351,9 +371,10 @@ export function createSmartSession(options: SmartSessionOptions): SmartSession {
     let answer = answers.get(key);
     if (answer === undefined) {
       const previous = extending && draft !== null ? draft.logits : null;
-      const outcome = await options.sam.prompt(
-        entry.id,
+      const outcome = await promptHeld(
+        entry,
         modelPrompt(entry.frame, prompts, previous),
+        () => turn === hoverTurn && !closed,
       );
       if (turn !== hoverTurn || closed || outcome.status === "stale") return;
       const best = bestMask(outcome.outputs);

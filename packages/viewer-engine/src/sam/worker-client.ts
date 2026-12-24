@@ -48,6 +48,13 @@ export class SamStartError extends SamWorkerError {
   }
 }
 
+export class SamMissingEmbeddingError extends SamWorkerError {
+  constructor(message: string) {
+    super(message);
+    this.name = "SamMissingEmbeddingError";
+  }
+}
+
 export class SamStoppedError extends SamWorkerError {
   constructor(message: string) {
     super(message);
@@ -119,7 +126,11 @@ export function createSamClient(options: SamClientOptions): SamClient {
       }
       waiting.delete(requestId);
       if (reply.type === "failed") {
-        waiter.reject(new SamWorkerError(reply.message));
+        waiter.reject(
+          reply.missingEmbedding === true
+            ? new SamMissingEmbeddingError(reply.message)
+            : new SamWorkerError(reply.message),
+        );
       } else {
         waiter.resolve(reply);
       }

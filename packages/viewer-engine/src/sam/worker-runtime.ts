@@ -1,5 +1,9 @@
 import { errorMessage, type MessageTarget } from "../decode/protocol.ts";
-import type { InferenceEngine, SamOutputs } from "./inference-engine.ts";
+import {
+  type InferenceEngine,
+  type SamOutputs,
+  UnknownEmbeddingError,
+} from "./inference-engine.ts";
 import type { SamReply, SamRequest } from "./protocol.ts";
 import type { SamGraph } from "./variants.ts";
 
@@ -21,7 +25,15 @@ export function startSamWorker(scope: SamWorkerScope, dependencies: SamWorkerDep
   let engine: InferenceEngine | null = null;
 
   const fail = (requestId: number | null, error: unknown) => {
-    scope.postMessage({ type: "failed", requestId, message: errorMessage(error) }, []);
+    scope.postMessage(
+      {
+        type: "failed",
+        requestId,
+        message: errorMessage(error),
+        missingEmbedding: error instanceof UnknownEmbeddingError,
+      },
+      [],
+    );
   };
 
   const withEngine = (requestId: number, job: (engine: InferenceEngine) => Promise<void>) => {

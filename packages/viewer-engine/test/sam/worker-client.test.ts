@@ -4,6 +4,7 @@ import {
   createInferenceEngine,
   createSamClient,
   type SamGraph,
+  SamMissingEmbeddingError,
   type SamReply,
   type SamRequest,
   SamStartError,
@@ -192,7 +193,7 @@ describe("inference worker client", () => {
     await client.ready;
     await assert.rejects(
       client.prompt("missing", { points: [] }),
-      (error: Error) => error instanceof SamWorkerError && /missing/.test(error.message),
+      (error: Error) => error instanceof SamMissingEmbeddingError && /missing/.test(error.message),
     );
   });
 
