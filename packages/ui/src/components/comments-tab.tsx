@@ -1,8 +1,10 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { InlineError } from "@parfocal/ui/components/banner";
 import { Button } from "@parfocal/ui/components/button";
 import { Icon } from "@parfocal/ui/components/icon";
 import { Keycap } from "@parfocal/ui/components/keycap";
 import { LinkedText } from "@parfocal/ui/components/linked-text";
+import { Loader } from "@parfocal/ui/components/loader";
 import { Person, type PersonInfo } from "@parfocal/ui/components/person";
 import { SegmentedControl } from "@parfocal/ui/components/segmented-control";
 import { ObjectIdTag } from "@parfocal/ui/components/tag";
@@ -37,6 +39,8 @@ type DecisionNoteCard = {
 };
 
 type CommentsTabProps = Omit<React.ComponentProps<"div">, "onSelect"> & {
+  state?: "ready" | "loading" | "failed";
+  onRetry?: (() => void) | undefined;
   threads: CommentThreadCard[];
   selectedId?: string | undefined;
   filter?: ThreadFilter;
@@ -164,6 +168,8 @@ function DecisionNoteRow({
 
 function CommentsTab({
   threads,
+  state = "ready",
+  onRetry,
   selectedId,
   filter: controlled,
   defaultFilter = "open",
@@ -209,8 +215,11 @@ function CommentsTab({
           value={filter}
           onValueChange={(next) => change(next === "resolved" ? "resolved" : "open")}
           options={[
-            { value: "open", label: `Open ${counts.open}` },
-            { value: "resolved", label: `Resolved ${counts.resolved}` },
+            { value: "open", label: state === "ready" ? `Open ${counts.open}` : "Open" },
+            {
+              value: "resolved",
+              label: state === "ready" ? `Resolved ${counts.resolved}` : "Resolved",
+            },
           ]}
         />
       </div>
@@ -226,11 +235,26 @@ function CommentsTab({
             />
           ))}
         </ul>
-      ) : (
+      ) : state === "loading" ? (
+        <Loader label={t`Loading the comments`} size="inline" className="justify-self-start" />
+      ) : state === "failed" ? null : (
         <p data-slot="threads-empty" className="m-0 text-body-sm text-fg-dim">
           {emptyThreadsLine(filter, counts[filter === "open" ? "resolved" : "open"])}
         </p>
       )}
+      {state === "failed" ? (
+        <InlineError
+          actions={
+            onRetry === undefined ? undefined : (
+              <Button size="sm" onClick={onRetry}>
+                <Trans>Try again</Trans>
+              </Button>
+            )
+          }
+        >
+          <Trans>The comments could not be loaded.</Trans>
+        </InlineError>
+      ) : null}
       <Button block onClick={onNewComment}>
         <Icon name="comment" />
         <Trans>
