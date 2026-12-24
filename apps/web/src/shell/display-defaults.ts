@@ -109,6 +109,14 @@ export function useDisplayDefaults(): DisplayDefaults {
   return useSyncExternalStore(subscribe, snapshot, () => defaultDisplayDefaults);
 }
 
+export function useDisplayDefault<K extends keyof DisplayDefaults>(key: K): DisplayDefaults[K] {
+  return useSyncExternalStore(
+    subscribe,
+    () => snapshot()[key],
+    () => defaultDisplayDefaults[key],
+  );
+}
+
 export function installDisplayDefaults(): void {
   applyTextSize(snapshot().textSize);
 }
