@@ -1,6 +1,7 @@
 import {
   getGetMySettingLayersQueryKey,
   type getMySettingLayersResponse,
+  setMySettingLayers,
   useGetMySettingLayers,
   useSetMySettingLayers,
 } from "@parfocal/api-client";
@@ -9,6 +10,12 @@ import { okData } from "../screens/placeholder.tsx";
 import { progressOf } from "./tour-progress.ts";
 
 const mutationKey = ["save-tour-place"];
+let unsaved: number | null = null;
+
+window.addEventListener("pagehide", () => {
+  if (unsaved === null) return;
+  void setMySettingLayers({ values: { tour_progress: unsaved } }, { keepalive: true });
+});
 
 export function useSavedTour() {
   const queryClient = useQueryClient();
@@ -19,8 +26,9 @@ export function useSavedTour() {
       mutationKey,
       scope: { id: "tour-place" },
       onSettled: () => {
-        if (queryClient.isMutating({ mutationKey }) === 1)
-          void queryClient.invalidateQueries({ queryKey });
+        if (queryClient.isMutating({ mutationKey }) > 1) return;
+        unsaved = null;
+        void queryClient.invalidateQueries({ queryKey });
       },
     },
   });
@@ -42,6 +50,7 @@ export function useSavedTour() {
             }
           : previous,
       );
+      unsaved = next;
       save.mutate({ data: { values: { tour_progress: next } } });
     },
   };
