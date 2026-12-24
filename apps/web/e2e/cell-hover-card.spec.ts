@@ -129,6 +129,10 @@ test("the card never covers its cell and stays whole at the edge of the screen",
       spot.y >= box.y &&
       spot.y <= box.y + box.height;
     expect(covers).toBe(false);
+    const apart = Math.max(box.x - spot.x, spot.x - box.x - box.width);
+    const middle = Math.abs(box.y + box.height / 2 - spot.y);
+    expect(apart).toBeLessThan(45);
+    if (cell === "C2") expect(middle).toBeLessThan(12);
   }
   await page.keyboard.press("h");
   await expect(page.getByTestId("slide-stage")).toHaveAttribute("data-tool", "hand");
@@ -155,6 +159,8 @@ test("the card never covers its cell and stays whole at the edge of the screen",
   await expect(card(page)).toHaveAttribute("data-cell", "C2");
   const box = await card(page).boundingBox();
   if (box === null) throw new Error("the card has no box");
+  expect(near.x).toBeGreaterThan(box.x + box.width);
+  expect(near.x - box.x - box.width).toBeLessThan(45);
   expect(box.x).toBeGreaterThanOrEqual(area.x);
   expect(box.x + box.width).toBeLessThanOrEqual(area.x + area.width);
   expect(box.y).toBeGreaterThanOrEqual(area.y);

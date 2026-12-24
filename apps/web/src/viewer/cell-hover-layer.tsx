@@ -80,8 +80,8 @@ export function CellHoverLayer({ engine, stage }: { engine: ViewerEngine; stage:
         top = Math.min(top, at.y);
         bottom = Math.max(bottom, at.y);
       }
-      const dx = rect.left - around.left;
-      const dy = rect.top - around.top;
+      const dx = -around.left;
+      const dy = -around.top;
       return { left: left + dx, top: top + dy, right: right + dx, bottom: bottom + dy };
     };
     const offer = (hit: HoverHit, tile: Element | null, now: boolean) => {
