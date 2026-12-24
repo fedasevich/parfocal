@@ -75,6 +75,14 @@
 | 61 | small | `stage-objects-panel.tsx`, `sessionAnswer` | Each answer looks through all objects. Three passes over a list where every object is answered, in Node at a load of about 8. | 0.48, 16.6 and 53.8 ms for 200, 1,000 and 2,000 objects | not measured | Fixed with one map. |
 
 The times in rows 5 and 6 come from Node on the same Mac, not from the browser. They are means of 40 runs and the median of 3 runs. Row 13 is also from Node, against a local server. Row 30 is from Node too, the median of 25 runs at a load of 5.5 to 7.3, so it is not a browser number. Row 15 is from headless Chrome, the median of 9 posts to 6 workers with indexes of 0.97, 5.56 and 8.46 MB of JSON. Reading the message in a worker took 1.7, 8.7 and 13.7 ms before, and parsing the text takes 1.0, 6.1 and 9.1 ms, measured on the page. Rows 44 and 50 are from the production build of the app in headless Chrome on SwiftShader, at a load of 3.0 to 4.3. Row 44 is the script time that Chrome reports, one run before and two after. Row 50 is the median of 9 picks, two runs before and two after.
+| 100 | medium | `annotations/ai-layer.tsx` | Escape in the middle of dragging an AI cell does not stop the drag. Drag C1, press Escape and let go. | The cell is moved | It stays where it was and stays picked | Fixed. `e2e/drawing-quick-input.spec.ts` fails without it. |
+| 101 | medium | `annotations/ai-layer.tsx` | A finger that starts on the picked AI cell moves the cell, although a finger pans in the other tools. | The cell is moved and saved | It is not, and a still tap still picks | Fixed, with a test in the same file. The tap itself has no test. |
+| 102 | medium | `annotations/ai-layer.tsx` | The release of another pointer ends the drag of an AI cell and saves it half way. | Saved at the release of the other pointer | Saved once, at its own release | Fixed, with a test in the same file. |
+| 103 | medium | `annotations/ai-layer.tsx` | Space and a drag over an AI cell move the cell and not the view, as finding 58 (the open outline) did. | The cell is moved | The view moves | Fixed, with a test in the same file. |
+| 104 | medium | `annotations/ai-layer.tsx` | With one cell picked, Enter on a focused button opens the cell for editing and the button is not pressed. Focus "Split" and press Enter. | Nothing is split | The split starts | Fixed, with a test in the same file. Enter on a row of the object list still opens the cell. |
+| 105 | medium | `annotations/brush-layer.tsx` | A stroke vanishes without a word when the brush library cannot be loaded. The app first reloads the page once, on purpose, so this is the failure after that. | No message | A toast asks to draw it again | Fixed, with a test in the same file. |
+| 106 | small | `annotations/click-press.ts` | A pan of the click tools whose release was missed does not end at the next move, so the next click is lost. | The pan stays open | It ends | Fixed. `test/click-press.test.ts` fails without it. |
+| 107 | small | `annotations/brush-layer.tsx` | The outline of the painted map is made again on each camera frame. | 20,000 points take 2.3 ms a frame in Node, only the string | Made once for each change of the map | Fixed with a transform. Not measured in the browser. The brush keys also stop working while typing, without a test. |
 
 ## Parts
 
@@ -88,7 +96,7 @@ The times in rows 5 and 6 come from Node on the same Mac, not from the browser. 
 | 6 | `apps/web/src/viewer`, first part | done, 55 files and 7,596 lines read, twelve findings fixed (39 to 50) |
 | 7 | `apps/web/src/viewer`, second part | done, 49 files and 7,463 lines read, eleven findings fixed (51 to 61) |
 | 8 | `apps/web/src/viewer`, third part | not started |
-| 9 | `apps/web/src/annotations`, first part | not started |
+| 9 | `apps/web/src/annotations`, first part | partly done, 22 of 52 files read, eight findings fixed (100 to 107) |
 | 10 | `apps/web/src/annotations`, second part | not started |
 | 11 | Alternate renderers: custom-webgpu and deck-webgpu | not started |
 
@@ -591,3 +599,84 @@ Read on 2026-12-24, all 49 files whole. Line counts are those before the fixes. 
 | `stage-rail-button.tsx` | 37 |
 | `stage-rail.tsx` | 77 |
 | `stage-redraw-layer.tsx` | 184 |
+
+## Part 9: the drawing tools, first part
+
+Read on 2026-12-25, 22 of 52 files and 3,820 lines. The other 30 files are not read, because the room of the agent ran out. The app tests of findings 100 to 105 failed on the code before the fixes.
+
+### Checked and found sound
+
+- Two brush strokes painted before the brush library has loaded are both kept. The app test for it passes on the old code too, so the fault of the outline tool that lost points was not shown here.
+- Freehand, the rectangle, the ellipse and the brush keep their points outside React, follow one pointer and take a lost capture back.
+- Markers and closed shapes are added to the newest document and not to the one last drawn.
+
+### Suspected, not shown
+
+- Escape while the model of Auto region is still loading may show nothing and keep the tool busy until the load ends. Holding the load and pressing Escape would show it.
+- An Auto region that ends its load after the layer is gone may start an outline worker that nobody closes. Counting workers after leaving would show it.
+- Arrows and Auto region build on the document as last drawn. A change by a colleague, or a tile that is still being drawn, at the same moment could be lost. Two changes in one task would show it.
+- The arrow and marker layers go through all shapes on each camera frame. A profile with thousands of shapes would show the cost.
+- Dragging one AI cell makes the whole list of outlines again on each move. When few are on screen the hidden list is now left alone, which was not measured.
+- A long freehand or brush stroke makes its whole path again on each move. A stroke of 10,000 points would show the cost.
+
+### Files read in part 9
+
+| File | Lines |
+| --- | ---: |
+| `ai-edit.ts` | 395 |
+| `ai-layer.tsx` | 556 |
+| `anchor-place.ts` | 60 |
+| `anchor-words.ts` | 35 |
+| `annotate-run.ts` | 15 |
+| `annotate-task-api.ts` | 152 |
+| `annotate-task.ts` | 196 |
+| `arrow-layer.tsx` | 191 |
+| `auto-layer.tsx` | 453 |
+| `auto-run.ts` | 28 |
+| `brush-layer.tsx` | 220 |
+| `brush.ts` | 181 |
+| `click-press.ts` | 121 |
+| `count-layer.tsx` | 86 |
+| `count-markers.ts` | 55 |
+| `count-panel.tsx` | 63 |
+| `document.ts` | 475 |
+| `drag-layer.tsx` | 167 |
+| `drag-shape.ts` | 69 |
+| `freehand-layer.tsx` | 140 |
+| `freehand.ts` | 63 |
+| `history.ts` | 99 |
+
+### Files not read in part 9
+
+| File | Lines |
+| --- | ---: |
+| `cell-type.ts` | 48 |
+| `check-state.ts` | 49 |
+| `class-keys.ts` | 28 |
+| `classes.ts` | 95 |
+| `clear.ts` | 63 |
+| `comment-anchors.tsx` | 166 |
+| `comment-bus.ts` | 92 |
+| `comment-link-parts.ts` | 72 |
+| `comment-links.tsx` | 15 |
+| `comment-picking.tsx` | 25 |
+| `comment-references.ts` | 57 |
+| `comment-target.ts` | 166 |
+| `conflict-preview.tsx` | 62 |
+| `conflicts.ts` | 133 |
+| `context-bar.ts` | 59 |
+| `context-bar.tsx` | 244 |
+| `context-extras.tsx` | 63 |
+| `drawn-object-ids.ts` | 73 |
+| `edit-reason.ts` | 14 |
+| `elapsed-seconds.ts` | 22 |
+| `geojson.ts` | 175 |
+| `grouping-rules.ts` | 199 |
+| `guided-check.ts` | 124 |
+| `hints-once.ts` | 47 |
+| `hit-test.ts` | 113 |
+| `interchange.ts` | 632 |
+| `layers-panel.tsx` | 268 |
+| `layers-tree.ts` | 585 |
+| `layers-tree.tsx` | 800 |
+| `layers.ts` | 471 |
