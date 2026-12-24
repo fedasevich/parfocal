@@ -1,6 +1,8 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@parfocal/ui/components/button";
 import { type ReactNode, useState } from "react";
+import { OutlineToolButtons } from "../../viewer/stage-outline-tools.tsx";
+import type { OutlineDrawing } from "./outline-drawing.ts";
 
 export type OutlineChoice = {
   readonly key: string;
@@ -14,23 +16,23 @@ export function OutlineSettle({
   choices,
   settledFrom,
   drawing,
-  canFinish,
+  canCopy,
+  active,
   busy,
   onPick,
   onDraw,
-  onFinishDraw,
-  onCancelDraw,
+  onDone,
   drawn = false,
 }: {
   choices: readonly OutlineChoice[];
   settledFrom: SettledFrom;
-  drawing: boolean;
-  canFinish: boolean;
+  drawing: OutlineDrawing;
+  canCopy: boolean;
+  active: boolean;
   busy: boolean;
   onPick: (key: string) => void;
-  onDraw: () => void;
-  onFinishDraw: () => void;
-  onCancelDraw: () => void;
+  onDraw: (how: "copy" | "scratch") => void;
+  onDone: () => void;
   drawn?: boolean;
 }) {
   const { t } = useLingui();
@@ -60,7 +62,7 @@ export function OutlineSettle({
             size="xs"
             variant={settledFrom === choice.key ? "primary" : "secondary"}
             aria-pressed={settledFrom === choice.key}
-            disabled={(busy && pressed !== choice.key) || drawing}
+            disabled={(busy && pressed !== choice.key) || active}
             busy={busy && pressed === choice.key}
             onClick={() => {
               setPressed(choice.key);
@@ -71,31 +73,35 @@ export function OutlineSettle({
           </Button>
         </span>
       ))}
-      {drawing ? (
+      {active ? (
         <span className="grid gap-1.5">
           <small className="text-caption text-fg-dim">
-            <Trans>
-              Click to place points. Double click, Enter or Finish outline closes the outline.
-              Decision keys wait until you finish.
-            </Trans>
+            {drawing.work?.sketch ? (
+              <Trans>
+                Click to place points. Double click, Enter or Finish outline closes the outline,
+                then you can adjust it. Decision keys wait until you finish.
+              </Trans>
+            ) : (
+              <Trans>
+                Drag a point, or the dot on an edge to add one. Select a point and press Backspace
+                to remove it. Done settles the outline, and decision keys wait until then.
+              </Trans>
+            )}
           </small>
-          <span className="flex items-center gap-2">
-            <Button
-              size="xs"
-              variant="primary"
-              disabled={!canFinish}
-              busy={busy}
-              onClick={() => {
-                setPressed(null);
-                onFinishDraw();
-              }}
-            >
-              <Trans>Finish outline</Trans>
-            </Button>
-            <Button size="xs" variant="ghost" onClick={onCancelDraw}>
-              <Trans>Cancel drawing</Trans>
-            </Button>
-          </span>
+          {drawing.crossing ? (
+            <small role="status" className="text-caption text-bad">
+              <Trans>Outline crosses itself</Trans>
+            </small>
+          ) : null}
+          <OutlineToolButtons
+            size="xs"
+            work={drawing.work}
+            crossing={drawing.crossing}
+            drawn={drawn}
+            onWork={drawing.onWork}
+            onCommit={onDone}
+            onDiscard={drawing.stop}
+          />
         </span>
       ) : (
         <span className="flex items-center justify-between gap-2">
@@ -110,9 +116,16 @@ export function OutlineSettle({
               <Trans>Pick one outline or draw a new one.</Trans>
             )}
           </small>
-          <Button size="xs" variant="secondary" disabled={busy} onClick={onDraw}>
-            <Trans>Draw a new outline</Trans>
-          </Button>
+          <span className="flex flex-wrap justify-end gap-2">
+            {canCopy ? (
+              <Button size="xs" variant="secondary" disabled={busy} onClick={() => onDraw("copy")}>
+                <Trans>Adjust the outline</Trans>
+              </Button>
+            ) : null}
+            <Button size="xs" variant="secondary" disabled={busy} onClick={() => onDraw("scratch")}>
+              <Trans>Draw a new outline</Trans>
+            </Button>
+          </span>
         </span>
       )}
     </section>

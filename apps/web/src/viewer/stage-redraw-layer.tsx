@@ -8,6 +8,7 @@ import {
 import {
   bindSpacePan,
   capturePointer,
+  dropFocus,
   interruptMotion,
   releasePointer,
   slideAt,
@@ -36,6 +37,8 @@ export function StageRedrawLayer({
   stage,
   draft,
   onDraft,
+  onUndo,
+  onRedo,
   onClose,
   onCancel,
 }: {
@@ -43,14 +46,16 @@ export function StageRedrawLayer({
   stage: HTMLElement;
   draft: PolygonDraft;
   onDraft: (draft: PolygonDraft) => void;
+  onUndo: () => void;
+  onRedo: () => void;
   onClose: (points: Float32Array) => void;
   onCancel: () => void;
 }) {
   const camera = useSyncExternalStore(engine.subscribeCamera, engine.getCamera);
   const rect = useStageRect(stage);
   const escRegistry = useEscRegistry();
-  const latest = useRef({ draft, onDraft, onClose, onCancel, engine });
-  latest.current = { draft, onDraft, onClose, onCancel, engine };
+  const latest = useRef({ draft, onDraft, onUndo, onRedo, onClose, onCancel, engine });
+  latest.current = { draft, onDraft, onUndo, onRedo, onClose, onCancel, engine };
 
   useEffect(() => {
     const surface = stage.parentElement ?? stage;
@@ -70,6 +75,7 @@ export function StageRedrawLayer({
       if (onControl(event.target)) return;
       event.stopPropagation();
       event.preventDefault();
+      dropFocus(stage.ownerDocument);
       interruptMotion(latest.current.engine);
       capturePointer(stage, event.pointerId);
       pressed = { id: event.pointerId, x: event.clientX, y: event.clientY };
@@ -108,11 +114,20 @@ export function StageRedrawLayer({
         latest.current.onDraft(latest.current.draft.slice(0, -1));
       }
     };
+    const history = (event: KeyboardEvent) => {
+      if (isTyping(event.target) || event.altKey || event.key.toLowerCase() !== "z") return;
+      if (!event.metaKey && !event.ctrlKey) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (event.shiftKey) latest.current.onRedo();
+      else latest.current.onUndo();
+    };
     surface.addEventListener("pointerdown", down, true);
     surface.addEventListener("pointermove", move, true);
     surface.addEventListener("pointerup", up, true);
     surface.addEventListener("dblclick", doubleClick, true);
     window.addEventListener("keydown", key);
+    window.addEventListener("keydown", history, true);
     const leaveRung = escRegistry?.add("draft", {
       open: () => true,
       peel: () => latest.current.onCancel(),
@@ -123,6 +138,7 @@ export function StageRedrawLayer({
       surface.removeEventListener("pointerup", up, true);
       surface.removeEventListener("dblclick", doubleClick, true);
       window.removeEventListener("keydown", key);
+      window.removeEventListener("keydown", history, true);
       pan.dispose();
       leaveRung?.();
     };

@@ -5,8 +5,6 @@ import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { geometryOf, inRing, type Ring } from "../annotations/ai-edit.ts";
 import { loadClipper } from "../annotations/brush.ts";
 import { clickSlopScreenPixels } from "../annotations/click-press.ts";
-import { polygonToGeoJson } from "../annotations/geojson.ts";
-import { closeDraft, type PolygonDraft } from "../annotations/polygon-draft.ts";
 import { crossingEdges } from "../annotations/reshape.ts";
 import { keeperOf, mergeRings } from "../annotations/split-merge.ts";
 import { slideAt } from "../annotations/stage-pointer.ts";
@@ -51,13 +49,15 @@ import { reviewObjectOf } from "./focus-object.ts";
 import { DockCard } from "./inspector-slots.tsx";
 import type { ViewerModule } from "./magnification-control.tsx";
 import {
+  copyOutline,
   type OutlineDraft,
   outlineChanged,
+  outlineIsOriginal,
   outlineRing,
-  pushOutline,
-  redoOutline,
+  type Sketch,
+  sketchPoints,
   startOutline,
-  undoOutline,
+  startSketch,
 } from "./outline-draft.ts";
 import { ringOfFix } from "./ring-of-fix.ts";
 import { studyMarks, useSampledPlaces } from "./sampled-places.ts";
@@ -82,8 +82,7 @@ import { useStageRulers } from "./stage-measurements.tsx";
 import { StageObjectsPanel } from "./stage-objects-panel.tsx";
 import { RecordedOpinion, StageGuidedReadyCard } from "./stage-opinion.tsx";
 import { StageOpinionBack } from "./stage-opinion-back.tsx";
-import { StageOutlineEditor } from "./stage-outline-editor.tsx";
-import { StageRedrawLayer } from "./stage-redraw-layer.tsx";
+import { type OutlineWork, StageOutlineTools } from "./stage-outline-tools.tsx";
 import { type ReviewFate, type ReviewFix, useReviewFixes } from "./stage-review-fixes.ts";
 import { ObjectOutlines } from "./stage-review-outlines.tsx";
 import {
@@ -190,15 +189,15 @@ export function StageReviewObjects({
   });
   const [fixing, setFixing] = useState<{
     readonly object: string;
-    readonly step: "reasons" | "redraw" | "type";
+    readonly step: "reasons" | "type";
   } | null>(null);
-  const [draft, setDraft] = useState<PolygonDraft>([]);
   const [shaping, setShaping] = useState<{
     readonly object: string;
     readonly tool: ShapeTool;
   } | null>(null);
   const [merging, setMerging] = useState<readonly string[]>([]);
   const [outline, setOutline] = useState<OutlineDraft | null>(null);
+  const [sketch, setSketch] = useState<Sketch | null>(null);
   const [leaving, setLeaving] = useState<{ readonly go: () => void } | null>(null);
   const objects = session.objects;
   const order = objects.map((item) => item.object);
@@ -395,14 +394,14 @@ export function StageReviewObjects({
   }, [currentFix, originalRing]);
   const currentFate = current === null ? undefined : fixes.fates.get(current);
   const canSplit = currentItem?.kind === "region";
-  const canShape =
+  const canDraw =
     canFix &&
     session.style.kind !== "blind" &&
     !done &&
     stage !== null &&
     current !== null &&
-    currentFate === undefined &&
-    currentRing.length >= 3;
+    currentFate === undefined;
+  const canShape = canDraw && currentRing.length >= 3;
   const candidates = useMemo(
     (): MergeCandidate[] =>
       objects.flatMap((item) => {
@@ -457,14 +456,23 @@ export function StageReviewObjects({
     });
   };
   const shapeTool =
-    canShape && fixStep === null && shaping?.object === current ? shaping.tool : null;
+    fixStep !== "type" &&
+    shaping?.object === current &&
+    (canShape || (canDraw && shaping?.tool === "handles"))
+      ? (shaping?.tool ?? null)
+      : null;
   const busy = fixStep !== null || shapeTool !== null;
   const outlineNow =
     shapeTool === "handles" && current !== null
       ? outline?.object === current
         ? outline
-        : startOutline(current, currentRing)
+        : startOutline(current, currentRing, originalRing)
       : null;
+  const sketchNow =
+    outlineNow === null
+      ? null
+      : (sketch ?? (outlineRing(outlineNow).length < 3 ? startSketch(true) : null));
+  const sketched = sketchNow !== null && sketchPoints(sketchNow).length > 0;
   const outlineShown = outlineNow === null ? null : outlineRing(outlineNow);
   const outlineCrossing = useMemo(
     () => (outlineShown === null ? [] : crossingEdges(outlineShown)),
@@ -472,29 +480,48 @@ export function StageReviewObjects({
   );
   const outlineDirty = outlineNow !== null && outlineChanged(outlineNow);
   const askingToLeave = leaving !== null && shapeTool === "handles";
-  const changeOutline = (next: (draft: OutlineDraft) => OutlineDraft) => {
-    if (outlineNow === null) return;
+  const outlineWork = outlineNow === null ? null : { outline: outlineNow, sketch: sketchNow };
+  const changeWork = (next: OutlineWork) => {
     setLeaving(null);
-    setOutline(next(outlineNow));
+    setOutline(next.outline);
+    setSketch(next.sketch);
+  };
+  const dropOutline = () => {
+    setOutline(null);
+    setSketch(null);
+    setLeaving(null);
+  };
+  const openOutline = (draw: boolean) => {
+    if (current === null || !(draw ? canDraw : canShape)) return;
+    setMerging([]);
+    setLeaving(null);
+    setOutline(copyOutline(current, currentRing, originalRing));
+    setSketch(draw ? startSketch(true) : null);
+    setShaping({ object: current, tool: "handles" });
   };
   const keepOutline = (asFix: boolean) => {
     if (outlineNow === null || current === null) return;
     const object = current;
-    const geometry = geometryOf(outlineRing(outlineNow));
-    const message = t`New outline saved for ${object}. The AI result is not changed.`;
-    setOutline(null);
-    setLeaving(null);
-    if (asFix && currentItem !== undefined) {
-      saveFix(currentItem, { geometry }, message);
-      return;
-    }
-    const before = fixes.change(object, { geometry });
-    showUndoToast({ message, undo: () => fixes.restore(object, before) });
+    const back = outlineIsOriginal(outlineNow);
+    const before = currentFix;
+    if (back && !before?.classId) fixes.restore(object, undefined);
+    else fixes.change(object, { geometry: back ? null : geometryOf(outlineRing(outlineNow)) });
+    dropOutline();
+    if (asFix) setFixing({ object, step: "reasons" });
+    showUndoToast({
+      message: back
+        ? t`The first outline of ${object} is back.`
+        : t`New outline saved for ${object}. The AI result is not changed.`,
+      undo: () => fixes.restore(object, before),
+    });
   };
   const settleOutline = (go: () => void) => {
+    if (sketched) {
+      setLeaving({ go });
+      return;
+    }
     if (!outlineDirty) {
-      setOutline(null);
-      setLeaving(null);
+      dropOutline();
       go();
       return;
     }
@@ -506,19 +533,19 @@ export function StageReviewObjects({
     go();
   };
   const finishOutline = () => {
-    if (outlineCrossing.length > 0) return;
+    if (outlineCrossing.length > 0 || sketchNow !== null) return;
     if (outlineDirty) keepOutline(true);
-    else setOutline(null);
+    else dropOutline();
     setShaping(null);
   };
   const discardOutline = () => {
-    setOutline(null);
-    setLeaving(null);
+    dropOutline();
     setShaping(null);
   };
   useEffect(() => {
     if (outline === null || (shapeTool === "handles" && outline.object === current)) return;
     setOutline(null);
+    setSketch(null);
     setLeaving(null);
     if (outlineChanged(outline) && crossingEdges(outlineRing(outline)).length === 0) {
       fixes.change(outline.object, { geometry: geometryOf(outlineRing(outline)) });
@@ -666,7 +693,6 @@ export function StageReviewObjects({
   const stepping = stepKeysLive && !done && !busy;
   const leaveFor = (target: string | null | undefined) => {
     if (target === null || target === undefined) return;
-    setDraft([]);
     setMerging([]);
     setShaping(null);
     setFixing(null);
@@ -678,7 +704,6 @@ export function StageReviewObjects({
     if (done) return backToObjects();
     const target = order[index + 1] ?? nextOpenObject(order, decided, current);
     if (target === null && everyObjectDecided && answersOff === undefined) {
-      setDraft([]);
       setMerging([]);
       setShaping(null);
       setFixing(null);
@@ -726,6 +751,11 @@ export function StageReviewObjects({
       reasonDraft(reasons, options),
       kept.note,
     );
+    const boundary = options.find((option) => option.code === "boundary_off")?.label;
+    if (reason !== boundary) return;
+    if (reasons.includes(reason)) {
+      if (shapeTool === null) openOutline(false);
+    } else if (shapeTool === "handles" && !outlineDirty && !sketched) discardOutline();
   };
   const saveFix = (item: ReviewObject, change: Partial<ReviewFix>, message: string) => {
     const before = fixes.change(item.object, change);
@@ -735,28 +765,14 @@ export function StageReviewObjects({
       undo: () => fixes.restore(item.object, before),
     });
   };
-  const finishRedraw = (item: ReviewObject, points: Float32Array | null) => {
-    const closed = points === null ? closeDraft(draft) : { kind: "closed" as const, points };
-    if (closed.kind !== "closed") return;
-    setDraft([]);
-    saveFix(
-      item,
-      { geometry: polygonToGeoJson(closed.points) },
-      t`New outline saved for ${item.object}. The AI result is not changed.`,
-    );
-  };
-  const cancelRedraw = (item: ReviewObject) => {
-    setDraft([]);
-    setFixing({ object: item.object, step: "reasons" });
-  };
   const fixFor = (item: ReviewObject): GuidedFix => ({
     open: fixStep !== null,
     offered: canFix && session.style.kind !== "blind",
+    shapeable: canShape,
     onEditShape:
       shapeEntry && current === item.object
         ? () => setShaping({ object: item.object, tool: "handles" })
         : null,
-    redrawPoints: fixStep === "redraw" ? draft.length : null,
     typePicker:
       fixStep === "type" ? (
         <StageTypePicker
@@ -775,13 +791,15 @@ export function StageReviewObjects({
         />
       ) : null,
     onReason: (reason) => toggleReason(item, reason),
-    onBack: () => setFixing(null),
+    onBack: () => settleOutline(() => setFixing(null)),
     onFix: (what) => {
-      setDraft([]);
-      setFixing({ object: item.object, step: what === "outline" ? "redraw" : "type" });
+      if (what === "type") {
+        settleOutline(() => setFixing({ object: item.object, step: "type" }));
+        return;
+      }
+      setFixing({ object: item.object, step: "reasons" });
+      settleOutline(() => openOutline(what === "outline"));
     },
-    onFinishRedraw: () => finishRedraw(item, null),
-    onCancelRedraw: () => cancelRedraw(item),
   });
   const coachPart = coachOn ? (
     <StageCoachAnswerTip
@@ -806,28 +824,12 @@ export function StageReviewObjects({
         fixed={fixes.fixed}
         fates={fixes.fates}
       />
-      {fixStep === "redraw" && stage !== null && currentItem !== undefined ? (
-        <StageRedrawLayer
+      {shapeTool === "handles" && stage !== null && outlineWork !== null ? (
+        <StageOutlineTools
           engine={engine}
           stage={stage}
-          draft={draft}
-          onDraft={setDraft}
-          onClose={(points) => finishRedraw(currentItem, points)}
-          onCancel={() => cancelRedraw(currentItem)}
-        />
-      ) : null}
-      {shapeTool === "handles" && stage !== null && current !== null && outlineShown !== null ? (
-        <StageOutlineEditor
-          key={`${current}:outline`}
-          engine={engine}
-          stage={stage}
-          object={current}
-          ring={outlineShown}
-          original={originalRing}
-          edited={currentFix !== undefined || outlineDirty}
-          onChange={(ring) => changeOutline((draft) => pushOutline(draft, ring))}
-          onUndo={() => changeOutline(undoOutline)}
-          onRedo={() => changeOutline(redoOutline)}
+          work={outlineWork}
+          onWork={changeWork}
           onCommit={finishOutline}
           onDiscard={discardOutline}
           onStep={(delta) => (delta === 1 ? stepNextKept() : stepPreviousKept())}
@@ -984,6 +986,8 @@ export function StageReviewObjects({
               object={current}
               tool={shapeTool}
               edited={currentFix !== undefined}
+              work={outlineWork}
+              drawn={currentItem?.drawn ?? false}
               canSplit={canSplit}
               merging={(merging.includes(current) ? merging : [current, ...merging]).length}
               crossing={outlineCrossing.length > 0}
@@ -995,17 +999,17 @@ export function StageReviewObjects({
                 })
               }
               onRestore={() => {
-                setOutline(null);
-                setLeaving(null);
+                dropOutline();
                 fixes.restore(current, undefined);
               }}
+              onWork={changeWork}
+              onCancel={discardOutline}
               onMerge={() => void mergeCurrent()}
               onDone={shapeTool === "handles" ? finishOutline : () => setShaping(null)}
               onKeepEditing={() => setLeaving(null)}
               onDiscard={() => {
                 const go = leaving?.go;
-                setOutline(null);
-                setLeaving(null);
+                dropOutline();
                 go?.();
               }}
             />

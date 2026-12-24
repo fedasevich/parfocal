@@ -303,8 +303,9 @@ export function AdjudicatorView({ taskId }: { taskId: string }) {
           settledFrom={
             current.settled_outline ? (current.settled_outline.from_reviewer ?? null) : undefined
           }
-          drawing={drawing.drawingKey === current.key}
-          canFinish={drawing.canFinish}
+          drawing={drawing}
+          active={drawing.drawingKey === current.key}
+          canCopy={showsClaim(look.style) || Boolean(current.settled_outline)}
           busy={false}
           onPick={(letter) =>
             settle(
@@ -313,9 +314,8 @@ export function AdjudicatorView({ taskId }: { taskId: string }) {
               t`Outline of reviewer ${letter} settled for ${current.object}`,
             )
           }
-          onDraw={() => drawing.start(current.key)}
-          onFinishDraw={() => drawing.finish(settleDrawn(current))}
-          onCancelDraw={drawing.stop}
+          onDraw={(how) => drawing.start(current.key, how)}
+          onDone={() => drawing.commit(settleDrawn(current))}
         />
       ) : null}
       <DecisionButtons
@@ -452,7 +452,11 @@ export function AdjudicatorView({ taskId }: { taskId: string }) {
               outlines={shown === current ? stageOutlines : noStageOutlines}
               draw={
                 current && shown === current
-                  ? drawing.stageDraw(current.key, settleDrawn(current))
+                  ? drawing.stageDraw(
+                      current.key,
+                      current.settled_outline?.outline,
+                      settleDrawn(current),
+                    )
                   : null
               }
             />

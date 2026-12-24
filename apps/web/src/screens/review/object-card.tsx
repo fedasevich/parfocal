@@ -330,7 +330,7 @@ type ObjectCardProps = {
   onReason: (reason: string) => void;
   onBackToAnswers: () => void;
   onFix: (what: string) => void;
-  fixes?: readonly ("outline" | "type")[];
+  fixes?: readonly ("shape" | "outline" | "type")[];
   typePicker?: ReactNode;
   fixRow?: ReactNode;
   redrawPoints: number | null;
@@ -488,6 +488,12 @@ export function ObjectCard({
           <CardPart part="fix" label={t`Fix it yourself, optional`}>
             {typePicker ?? (
               <div className="flex flex-wrap items-center gap-2">
+                {fixes.includes("shape") ? (
+                  <Button onClick={() => onFix("shape")}>
+                    <Icon name="poly" />
+                    <Trans>Edit shape</Trans>
+                  </Button>
+                ) : null}
                 <Button onClick={() => onFix("outline")}>
                   <Icon name="pen" />
                   <Trans>Redraw the outline</Trans>

@@ -170,3 +170,7 @@ export function bindSpacePan(
     },
   };
 }
+
+export function dropFocus(page: Document) {
+  if (page.activeElement instanceof HTMLElement) page.activeElement.blur();
+}

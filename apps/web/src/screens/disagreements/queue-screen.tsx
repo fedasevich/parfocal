@@ -467,7 +467,11 @@ export function QueueScreen({ taskId }: { taskId: string }) {
                   slideId={row.slide_id}
                   object={row.object}
                   outlines={stageOutlines}
-                  draw={outlineSettles ? drawing.stageDraw(row.key, settleDrawn(row)) : null}
+                  draw={
+                    outlineSettles
+                      ? drawing.stageDraw(row.key, row.settled_outline?.outline, settleDrawn(row))
+                      : null
+                  }
                   className="h-full"
                 />
               </div>
@@ -517,8 +521,9 @@ export function QueueScreen({ taskId }: { taskId: string }) {
                   settledFrom={
                     row.settled_outline ? (row.settled_outline.from_user_id ?? null) : undefined
                   }
-                  drawing={drawing.drawingKey === row.key}
-                  canFinish={drawing.canFinish}
+                  drawing={drawing}
+                  active={drawing.drawingKey === row.key}
+                  canCopy
                   busy={false}
                   onPick={(userId) =>
                     settle(
@@ -527,9 +532,8 @@ export function QueueScreen({ taskId }: { taskId: string }) {
                       t`Outline of ${nameOf(userId) ?? ""} settled for ${rowLabel(row)}`,
                     )
                   }
-                  onDraw={() => drawing.start(row.key)}
-                  onFinishDraw={() => drawing.finish(settleDrawn(row))}
-                  onCancelDraw={drawing.stop}
+                  onDraw={(how) => drawing.start(row.key, how)}
+                  onDone={() => drawing.commit(settleDrawn(row))}
                 />
               ) : null}
               <EvidenceList>
@@ -651,7 +655,7 @@ export function QueueScreen({ taskId }: { taskId: string }) {
                 onSend={(keys, excluded) => setSend({ keys, excluded })}
                 onEdit={
                   outlineSettles && drawing.drawingKey !== row.key
-                    ? () => drawing.start(row.key)
+                    ? () => drawing.start(row.key, "copy")
                     : null
                 }
                 onLookAgain={() => {

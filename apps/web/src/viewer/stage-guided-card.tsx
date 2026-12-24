@@ -17,27 +17,23 @@ import { useResolvedSettings } from "../shell/resolved-settings.ts";
 export type GuidedFix = {
   readonly open: boolean;
   readonly offered: boolean;
+  readonly shapeable: boolean;
   readonly onEditShape: (() => void) | null;
-  readonly redrawPoints: number | null;
   readonly typePicker: ReactNode;
   readonly onReason: (reason: string) => void;
   readonly onBack: () => void;
   readonly onFix: (what: string) => void;
-  readonly onFinishRedraw: () => void;
-  readonly onCancelRedraw: () => void;
 };
 
 const noFix: GuidedFix = {
   open: false,
   offered: false,
+  shapeable: false,
   onEditShape: null,
-  redrawPoints: null,
   typePicker: null,
   onReason: () => undefined,
   onBack: () => undefined,
   onFix: () => undefined,
-  onFinishRedraw: () => undefined,
-  onCancelRedraw: () => undefined,
 };
 
 export function StageGuidedCard({
@@ -167,9 +163,10 @@ export function StageGuidedCard({
         onFix={fix.onFix}
         typePicker={fix.typePicker}
         fixRow={fixRow}
-        redrawPoints={readOnly ? null : fix.redrawPoints}
-        onFinishRedraw={fix.onFinishRedraw}
-        onCancelRedraw={fix.onCancelRedraw}
+        redrawPoints={null}
+        onFinishRedraw={() => undefined}
+        onCancelRedraw={() => undefined}
+        fixes={fix.shapeable ? ["shape", "outline", "type"] : ["outline", "type"]}
         onAddMissed={onAddMissed}
         addingMissed={addingMissed}
       />

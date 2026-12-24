@@ -169,7 +169,7 @@ const toQueueRow = (seed: QueueSeedRow): QueueRow => {
   };
 };
 
-const fallbackRing = [4000, 3000, 4600, 3000, 4600, 3500, 4000, 3500];
+const fallbackRing = [700, 500, 1000, 500, 1000, 750, 700, 750];
 
 const outlinesOf = (
   seed: QueueSeedRow,

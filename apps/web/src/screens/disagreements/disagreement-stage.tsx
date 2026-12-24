@@ -23,11 +23,13 @@ export function DisagreementStage({
   draw = null,
   className = "",
 }: DisagreementStageProps) {
-  const found = okData(useListReviewObjects(taskId, slideId).data);
+  const listed = useListReviewObjects(taskId, slideId);
+  const found = okData(listed.data);
   return (
     <ObjectStage
       slideId={slideId}
       objectId={object}
+      objectPending={listed.isPending}
       object={found?.objects.find((item) => item.object === object)}
       claimHidden={claimHidden}
       outlines={outlines}
