@@ -135,3 +135,8 @@ test("an owner finds a deleted project in Deleted projects and restores it", asy
   await page.getByRole("link", { name: "Back to Parfocal" }).click();
   await expect(page.getByText("Sentinel node AI evaluation").first()).toBeVisible();
 });
+
+test("the last arrival reads as a day and a time", async ({ page }) => {
+  await page.goto(`/projects/${p07}?tab=settings`);
+  await expect(page.getByTestId("project-settings")).toContainText(/Last arrival 12 Oct \d\d:42,/);
+});

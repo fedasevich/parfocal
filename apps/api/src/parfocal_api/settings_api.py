@@ -4,7 +4,7 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
-from sqlalchemy import literal_column, select
+from sqlalchemy import func, literal_column, select
 from sqlalchemy.dialects.postgresql import insert as upsert
 from sqlalchemy.ext.asyncio import AsyncConnection
 
@@ -93,6 +93,12 @@ async def lab_of(connection: AsyncConnection) -> LabSettings:
     )
 
 
+async def locked_for_writing(connection: AsyncConnection, owner: str) -> None:
+    await connection.execute(
+        select(func.pg_advisory_xact_lock(func.hashtextextended(f"settings:{owner}", 0)))
+    )
+
+
 async def personal_of(connection: AsyncConnection, user_id: Any) -> dict[str, Any]:
     stored = await connection.scalar(
         select(personal_settings.c["values"]).where(
@@ -127,6 +133,7 @@ async def set_my_settings(
     for key, value in change.values.items():
         if value is not None and key in lab.locked:
             raise SettingLockedError(f"{key} is set by the workspace")
+    await locked_for_writing(connection, f"{member.tenant_id}:{member.user_id}")
     values = await pruned(
         connection, merged(await personal_of(connection, member.user_id), change.values)
     )
@@ -153,13 +160,14 @@ async def set_workspace_settings(
     template = change.values.get("default_study_template")
     if template is not None:
         await pinned_template(connection, uuid.UUID(template), None)
+    tenant_id = database_scope(principal).tenant_id
+    await locked_for_writing(connection, str(tenant_id))
     current = await lab_of(connection)
     values = merged(current.values, change.values)
     locked = sorted(set(change.locked))
     for key in locked:
         if key not in values:
             raise UnknownSettingError(f"{key} needs a workspace value before it can be locked")
-    tenant_id = database_scope(principal).tenant_id
     await connection.execute(
         upsert(workspace_settings)
         .values(tenant_id=tenant_id, values=values, locked=locked)

@@ -10371,11 +10371,10 @@ msgstr "Largest first"
 msgid "Last active"
 msgstr "Last active"
 
-#. placeholder {0}: imports.last_arrival.at
-#. placeholder {1}: imports.last_arrival.what
+#. placeholder {0}: imports.last_arrival.what
 #: src/screens/project/settings-tab.tsx
-msgid "Last arrival today {0}, {1}"
-msgstr "Last arrival today {0}, {1}"
+msgid "Last arrival {arrival}, {0}"
+msgstr "Last arrival {arrival}, {0}"
 
 #: src/screens/upload/overlays.tsx
 msgid "Last arrivals"

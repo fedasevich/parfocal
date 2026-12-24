@@ -1,5 +1,6 @@
 import json
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -395,3 +396,27 @@ def test_an_alignment_is_saved_read_and_cleared_when_either_slide_is_replaced(
     reset = api(people["reviewer"]).put(ME, json={"values": {"compare_alignments": None}})
     assert reset.json()["personal"] == {}
     assert api(people["reviewer"]).get(ME).json()["personal"] == {}
+
+
+@pytest.mark.db
+def test_changes_sent_at_the_same_moment_are_all_kept(api: ApiAs, database: str) -> None:
+    reviewer = make_workspace(database, PEOPLE, admins={"admin"}).people["reviewer"]
+    changes: list[dict[str, Any]] = [
+        {"density": "compact"},
+        {"length_unit": "um"},
+        {"tools": "dock"},
+        {"minimap": "never"},
+        {"double_click": "toggle"},
+        {"hints_seen": ["settings.density"]},
+    ]
+    clients = [api(reviewer) for _ in changes]
+    every = {key: value for change in changes for key, value in change.items()}
+
+    def send(index: int) -> None:
+        clients[index].put(ME, json={"values": changes[index]})
+
+    with ThreadPoolExecutor(len(changes)) as pool:
+        for _ in range(5):
+            clients[0].put(ME, json={"values": dict.fromkeys(every)})
+            list(pool.map(send, range(len(changes))))
+            assert clients[0].get(ME).json()["personal"] == every

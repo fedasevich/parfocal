@@ -10366,10 +10366,9 @@ msgstr ""
 msgid "Last active"
 msgstr ""
 
-#. placeholder {0}: imports.last_arrival.at
-#. placeholder {1}: imports.last_arrival.what
+#. placeholder {0}: imports.last_arrival.what
 #: src/screens/project/settings-tab.tsx
-msgid "Last arrival today {0}, {1}"
+msgid "Last arrival {arrival}, {0}"
 msgstr ""
 
 #: src/screens/upload/overlays.tsx
