@@ -123,6 +123,8 @@ The run was repeated with all nine fixes of parts 2 and 3 in place. It gave the 
 
 With the fixes of part 4 in place the run again gave 127 passed, 2 skipped and 3 failed, with the same three names. The 61 overlay and cell browser tests pass too. No picture shows a set of 500 cells or more, so no golden covers findings 17 and 18.
 
+With the fixes of part 5 in place the run gave the same 127 passed, 2 skipped and 3 failed, with the same three names and pixel counts.
+
 Whether they also fail on Linux CI is `TODO`.
 
 ## Checked and found sound
