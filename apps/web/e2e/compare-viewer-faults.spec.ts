@@ -170,3 +170,30 @@ test("an automatic line up that ends after another slide was picked is dropped",
   await openCompareOptions(page);
   await expect(page.getByTestId("alignment-status")).toContainText("Proposes a starting");
 });
+
+test("a cursor shared from compare is taken back when the pointer leaves the panes", async ({
+  context,
+}) => {
+  test.setTimeout(120_000);
+  const p07 = "00000000-0000-4000-8003-000000000007";
+  const slide = "00000000-0000-4000-8005-000000000001";
+  const anna = await context.newPage();
+  await anna.goto(`/projects/${p07}/slides/${slide}?as=AK`);
+  await expect(anna.getByTestId("slide-stage")).toHaveAttribute("data-state", "ready", {
+    timeout: 30_000,
+  });
+  const jan = await context.newPage();
+  await jan.goto(`/projects/${p07}/slides/${slide}?layout=compare&as=JR`);
+  await expect(jan.getByTestId("slide-stage")).toHaveAttribute("data-state", "ready", {
+    timeout: 30_000,
+  });
+  await expect(jan.getByTestId("presence")).toHaveCount(1, { timeout: 5000 });
+  await jan.getByTestId("share-cursor").click();
+  const right = await jan.locator('[data-pane="right"]').boundingBox();
+  if (right === null) throw new Error("no right pane");
+  await jan.mouse.move(right.x + 200, right.y + 300, { steps: 4 });
+  const mark = anna.getByTestId("shared-cursor");
+  await expect(mark).toHaveCount(1, { timeout: 5000 });
+  await jan.mouse.move(right.x + 200, 10);
+  await expect(mark).toHaveCount(0, { timeout: 3000 });
+});

@@ -75,6 +75,7 @@ export function useStageCompare(slideId: string): {
             leftSet,
             home: <ComparePart store={store} slideId={slideId} part="home" />,
             panes: <ComparePart store={store} slideId={slideId} part="panes" />,
+            onLeave: () => store.get()?.compare?.onLeave(),
           },
     [store, slideId, layout, drawn, leftSet],
   );

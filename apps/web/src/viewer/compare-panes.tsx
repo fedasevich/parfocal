@@ -89,6 +89,7 @@ export type StageCompare = {
   readonly panes: ReactNode;
   readonly drawn: boolean;
   readonly leftSet: string | undefined;
+  readonly onLeave: () => void;
 };
 
 export type CompareInput = {
@@ -115,6 +116,7 @@ export function compareGridProps(compare: StageCompare | null) {
   return {
     "data-layout": compare.layout,
     "data-compare": compare.drawn ? "drawn" : "opening",
+    onPointerLeave: compare.onLeave,
     className: `relative grid min-h-0 min-w-0 flex-1 gap-0.5 bg-line-strong ${compare.grid}`,
   };
 }
@@ -708,5 +710,6 @@ export function useCompare(input: CompareInput | null): StageCompare | null {
     panes,
     drawn,
     leftSet: input.setId,
+    onLeave: sender.leave,
   };
 }
