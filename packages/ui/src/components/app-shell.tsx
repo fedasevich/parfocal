@@ -87,6 +87,7 @@ type TopBarProps = React.ComponentProps<"header"> & {
   onNewProject?: (() => void) | undefined;
   newProject?: boolean | undefined;
   onUpload?: (() => void) | undefined;
+  menuSlot?: React.ReactNode;
   jobsSlot?: React.ReactNode;
   bellSlot?: React.ReactNode;
   accountSlot?: React.ReactNode;
@@ -106,6 +107,7 @@ function TopBar({
   onNewProject,
   newProject,
   onUpload,
+  menuSlot,
   jobsSlot,
   bellSlot,
   accountSlot,
@@ -123,6 +125,7 @@ function TopBar({
       )}
       {...props}
     >
+      {menuSlot}
       <Brand
         workspace={workspace}
         homeHref={homeHref}
@@ -294,11 +297,21 @@ function SidebarLink({
 type AppShellProps = React.ComponentProps<"div"> & {
   top: React.ReactNode;
   side?: React.ReactNode;
+  onLeaveSide?: (() => void) | undefined;
   pending?: boolean;
 };
 
-function AppShell({ top, side, pending = false, className, children, ...props }: AppShellProps) {
+function AppShell({
+  top,
+  side,
+  onLeaveSide,
+  pending = false,
+  className,
+  children,
+  ...props
+}: AppShellProps) {
   const { t } = useLingui();
+  const floating = onLeaveSide !== undefined;
 
   return (
     <div
@@ -310,8 +323,30 @@ function AppShell({ top, side, pending = false, className, children, ...props }:
       {...props}
     >
       {top}
-      <div className={cn("grid min-h-0", side ? "grid-cols-[240px_minmax(0,1fr)]" : "")}>
-        {side}
+      <div
+        className={cn(
+          "relative grid min-h-0 grid-cols-[minmax(0,1fr)]",
+          side && !floating ? "grid-cols-[240px_minmax(0,1fr)]" : "",
+        )}
+      >
+        {side && floating ? (
+          <>
+            <div
+              aria-hidden="true"
+              data-slot="side-backdrop"
+              className="absolute inset-0 z-30 bg-black/40"
+              onClick={onLeaveSide}
+            />
+            <div
+              data-slot="side-over"
+              className="absolute inset-y-0 left-0 z-30 overflow-y-auto border-r border-line bg-surf-page shadow-lg"
+            >
+              {side}
+            </div>
+          </>
+        ) : (
+          side
+        )}
         <div
           {...scrollRegionProps(t`Page content`)}
           aria-busy={pending || undefined}

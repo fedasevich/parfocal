@@ -5,7 +5,11 @@ const p07 = "00000000-0000-4000-8003-000000000007";
 async function openSlide(page: Page, size = { width: 480, height: 640 }) {
   await page.setViewportSize(size);
   await page.goto(`/projects/${p07}?tab=slides`);
-  await page.getByTestId("slide-row").filter({ hasText: "tumor_044" }).click();
+  await page
+    .getByTestId("slide-row")
+    .filter({ hasText: "tumor_044" })
+    .getByTestId("slide-link")
+    .click();
   await expect(page.getByTestId("slide-stage")).toHaveAttribute("data-state", "ready", {
     timeout: 15_000,
   });

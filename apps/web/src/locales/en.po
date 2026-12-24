@@ -9488,6 +9488,7 @@ msgstr "Hide the panel"
 msgid "Hide the side panel"
 msgstr "Hide the side panel"
 
+#: src/shell/global-shell.tsx
 #: src/shell/sidebar-toggle.tsx
 msgid "Hide the sidebar"
 msgstr "Hide the sidebar"
@@ -17597,6 +17598,7 @@ msgstr "Show the side panel"
 msgid "Show the side panel,"
 msgstr "Show the side panel,"
 
+#: src/shell/global-shell.tsx
 #: src/shell/sidebar-toggle.tsx
 msgid "Show the sidebar"
 msgstr "Show the sidebar"

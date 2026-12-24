@@ -8,10 +8,11 @@ import {
   useListProjects,
 } from "@parfocal/api-client";
 import { AppShell, Sidebar, type SidebarSection, TopBar } from "@parfocal/ui/components/app-shell";
+import { IconButton } from "@parfocal/ui/components/icon-button";
 import type { PersonInfo } from "@parfocal/ui/components/person";
 import { personFromProfile } from "@parfocal/ui/lib/avatar-colours";
-import { useMatches, useParams } from "@tanstack/react-router";
-import { lazy, type ReactNode, Suspense } from "react";
+import { useLocation, useMatches, useParams } from "@tanstack/react-router";
+import { lazy, type ReactNode, Suspense, useEffect } from "react";
 import { canOpenAdmin } from "../screens/admin/admin-access.ts";
 import { openAdjudications } from "../screens/my-work/to-review-rows.ts";
 import { projectColour } from "../screens/palette.ts";
@@ -29,6 +30,7 @@ import { useGoTo, useRouterLink } from "./router-link.tsx";
 import { foldedShellRouteIds } from "./shell-routes.ts";
 import { shellStore, useShell } from "./shell-store.ts";
 import { ShellSidebarContext } from "./sidebar-toggle.tsx";
+import { narrowWindow, useMedia } from "./use-media.ts";
 import { ShellWorkspaceSwitcher, workspaceBrand } from "./workspace-switcher.tsx";
 
 const NewProjectDrawer = lazy(async () => ({
@@ -82,7 +84,22 @@ export function GlobalShell({ children }: { children: ReactNode }) {
   const newProjectOpen = useShell((state) => state.newProjectOpen);
   const closeNewProject = () => shellStore.setState({ newProjectOpen: false });
   const routePending = useRoutePending();
-  const showSide = !folded || navOpen;
+  const narrow = useMedia(narrowWindow);
+  const pathname = useLocation({ select: (location) => location.pathname });
+  const showSide = narrow || folded ? navOpen : true;
+  const toggleSide = () => shellStore.setState({ navOpen: !navOpen });
+  const closeSide = () => shellStore.setState({ navOpen: false });
+  useEffect(() => {
+    if (narrow && pathname !== "") shellStore.setState({ navOpen: false });
+  }, [narrow, pathname]);
+  useEffect(() => {
+    if (!narrow || !navOpen) return;
+    const leave = (event: KeyboardEvent) => {
+      if (event.key === "Escape") shellStore.setState({ navOpen: false });
+    };
+    window.addEventListener("keydown", leave);
+    return () => window.removeEventListener("keydown", leave);
+  }, [narrow, navOpen]);
   const firstProject = projects[0]?.id ?? "";
   const slidesIn = (id: string) => homeProjects.find((project) => project.id === id)?.slides;
   const sections: SidebarSection[] = [
@@ -143,6 +160,17 @@ export function GlobalShell({ children }: { children: ReactNode }) {
         top={
           <div>
             <TopBar
+              menuSlot={
+                narrow ? (
+                  <IconButton
+                    icon="panel"
+                    label={navOpen ? t`Hide the sidebar` : t`Show the sidebar`}
+                    size="sm"
+                    aria-expanded={navOpen}
+                    onClick={toggleSide}
+                  />
+                ) : null
+              }
               user={person}
               workspace={workspaceBrand(me)}
               workspaceSlot={<ShellWorkspaceSwitcher me={me} />}
@@ -166,15 +194,16 @@ export function GlobalShell({ children }: { children: ReactNode }) {
             <MaintenanceBanner />
           </div>
         }
+        onLeaveSide={narrow ? closeSide : undefined}
         side={
           showSide ? <Sidebar sections={sections} active={active} renderLink={renderLink} /> : null
         }
       >
         <ShellSidebarContext
           value={{
-            folded,
+            folded: folded && !narrow,
             open: showSide,
-            toggle: () => shellStore.setState({ navOpen: !navOpen }),
+            toggle: toggleSide,
           }}
         >
           {children}
