@@ -363,6 +363,14 @@ function GuardedViewer({
   const [jumpRequest, setJumpRequest] = useState<{ id: string; count: number } | null>(null);
   const toolLink = useRef<ArmTool | null>(null);
   const [currentObject, setCurrentObject] = useState<string | null>(object ?? null);
+  const [objectsOf, setObjectsOf] = useState(slideId);
+  if (objectsOf !== slideId) {
+    setObjectsOf(slideId);
+    setNoteObject(object ?? null);
+    setNoteRequest(null);
+    setJumpRequest(null);
+    setCurrentObject(object ?? null);
+  }
   useRememberResume(
     reviewTask === null || reviewers !== null
       ? null
