@@ -3,6 +3,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@parfocal/ui/components/button";
 import { Icon, type IconName } from "@parfocal/ui/components/icon";
 import { Keycap } from "@parfocal/ui/components/keycap";
+import { DecisionDot } from "@parfocal/ui/components/marks";
 import {
   type DecisionSplit,
   ProgressBar,
@@ -35,14 +36,10 @@ type ProgressPopoverProps = {
 };
 
 const legendRows = [
-  { key: "agree", label: msg`Agree`, dot: "bg-decision-agree" },
-  { key: "disagree", label: msg`Disagree`, dot: "bg-decision-disagree" },
-  { key: "unsure", label: msg`Not sure`, dot: "bg-decision-unsure" },
-  {
-    key: "open",
-    label: msg`Still open`,
-    dot: "bg-transparent shadow-[inset_0_0_0_1.5px_var(--line-strong)]",
-  },
+  { key: "agree", label: msg`Agree` },
+  { key: "disagree", label: msg`Disagree` },
+  { key: "unsure", label: msg`Not sure` },
+  { key: "open", label: msg`Still open` },
 ] as const;
 
 function DecisionLegend({
@@ -61,7 +58,7 @@ function DecisionLegend({
           key={row.key}
           className="grid grid-cols-[10px_minmax(0,1fr)_auto] items-center gap-2 text-body-sm text-fg-dim"
         >
-          <i aria-hidden="true" className={cn("size-2.5 rounded-full", row.dot)} />
+          <DecisionDot decision={row.key} />
           <dt>{t(row.label)}</dt>
           <dd className="m-0 font-semibold text-fg tabular-nums">{split[row.key]}</dd>
         </div>
@@ -71,7 +68,7 @@ function DecisionLegend({
           data-slot="legend-added"
           className="grid grid-cols-[10px_minmax(0,1fr)_auto] items-center gap-2 text-body-sm text-fg-dim"
         >
-          <i aria-hidden="true" className="size-2.5 rounded-full bg-accent-fill" />
+          <DecisionDot decision="added" />
           <dt className="truncate">{t`Added, ${added.join(", ")}`}</dt>
           <dd className="m-0 font-semibold text-fg tabular-nums">{added.length}</dd>
         </div>

@@ -1,5 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { ProjectClass } from "@parfocal/api-client";
+import { ClassSwatch } from "@parfocal/ui/components/marks";
 import { Zone } from "@parfocal/ui/components/zone";
 import { countByClass, unclassedKey } from "./count-markers.ts";
 import type { AnnotationDocument } from "./document.ts";
@@ -43,11 +44,7 @@ export function CountPanel({ document: doc, classes, activeClass, onPick }: Coun
                 onClick={() => onPick(key)}
                 className="flex items-center gap-2 rounded-ctl px-1.5 py-1 text-left text-body-sm aria-pressed:bg-accent/15"
               >
-                <span
-                  aria-hidden="true"
-                  className="size-2.5 rounded-full"
-                  style={{ background: info?.colour ?? "var(--color-accent)" }}
-                />
+                <ClassSwatch color={info?.colour ?? "var(--color-accent)"} />
                 <span className="flex-1">{info?.name ?? t`Marker`}</span>
                 {index < 9 && info ? (
                   <kbd className="font-mono text-fg-dim">{index + 1}</kbd>
