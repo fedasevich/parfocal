@@ -57,3 +57,15 @@ for (const [name, choose] of [
     await expect(list).not.toContainText(/0\.\d\d/);
   });
 }
+
+test("the pinned slide strip shows in a task's review", async ({ page }) => {
+  const review = `/projects/${p07}/slides/${a1}?task=${rt14}&mode=review`;
+  await page.goto(review);
+  await expect(page.getByTestId("live-top-bar")).toBeVisible();
+  const strip = page.getByRole("navigation", { name: "Slides of this folder" });
+  await expect(strip).toHaveCount(0);
+  await goWithoutReload(page, "/settings/layout");
+  await dialog(page).getByRole("switch", { name: "Pinned slide strip" }).click();
+  await goWithoutReload(page, review);
+  await expect(strip.getByRole("button").nth(1)).toBeVisible();
+});
