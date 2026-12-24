@@ -89,6 +89,11 @@ The times in rows 5 and 6 come from Node on the same Mac, not from the browser. 
 | 105 | medium | `annotations/brush-layer.tsx` | A stroke vanishes without a word when the brush library cannot be loaded. The app first reloads the page once, on purpose, so this is the failure after that. | No message | A toast asks to draw it again | Fixed, with a test in the same file. |
 | 106 | small | `annotations/click-press.ts` | A pan of the click tools whose release was missed does not end at the next move, so the next click is lost. | The pan stays open | It ends | Fixed. `test/click-press.test.ts` fails without it. |
 | 107 | small | `annotations/brush-layer.tsx` | The outline of the painted map is made again on each camera frame. | 20,000 points take 2.3 ms a frame in Node, only the string | Made once for each change of the map | Fixed with a transform. Not measured in the browser. The brush keys also stop working while typing, without a test. |
+| 180 | medium | `viv/viv-route.ts`, `settled`, left open by finding 1a | A fade frame whose drawing takes 8 ms or more is drawn twice, because the check for the next fade step runs right after the draw. Found by Gemini 4 Carbon, confirmed in the code. | Two draws in a slow frame | One draw a frame | Fixed with `stepDue`, tested in `test/viv/tile-fade.test.ts`. |
+| 181 | medium | `viv/tile-fade.ts`, `drawn` | The fade never gives up when every frame takes 200 ms or more, because the fade is over before the next frame is counted. Found by Carbon. | Every batch of tiles shows one frame late | Gives up after three such frames | Fixed, tested in the same file. |
+| 182 | medium | `decode/range-cache.ts`, `passThrough` and `fetchSegment` | A server that ignores the range sends the whole slide, and an exact read takes all of it. Found by Carbon. | The whole file is read | The answer is closed before its first byte is read | Fixed, `test/decode/range-cache.test.ts` fails without it. |
+| 183 | medium | `sam/worker-client.ts` | A model worker that failed to start or broke is never ended, so its memory stays in use until each holder closes it. Found by Carbon. | The worker lives on | Ended at the failure | Fixed, `test/sam/worker-client.test.ts` fails without it. |
+| 184 | small | `presence/shared-cursor.ts` | A shared cursor at rest is not seen by a colleague who opens the slide later. Found through a test that failed by chance. | No cursor until the next move | Shown within 5 seconds | Fixed with a repeat, as the shared view has. |
 
 ## Parts
 
@@ -783,3 +788,15 @@ Read on 2026-12-25, 22 of 52 files and 3,820 lines. The other 30 files are not r
 | `layers-tree.ts` | 585 |
 | `layers-tree.tsx` | 800 |
 | `layers.ts` | 471 |
+
+## Second opinion on the fixes
+
+Gemini 4 Carbon read the engine part of the changes from v0.133.4 to `01171e4d` on 2026-12-25, and each claim was checked in the code. Findings 180 to 183 come from it. The web part was not read, because the quota ran out.
+
+Still open, not measured:
+
+- `access/tile-access.ts`: once a token is stale, each tile request asks for a new one after every failure. Requests at the same moment share one, so the effect is small.
+- `overlay/draw-style.ts` and `overlay/lod.ts`: cells below the cutoff that are smaller than 2 pixels are drawn at full strength in the density picture instead of half.
+- `sam/inference-engine.ts`: the graphics card is only watched for a loss after both models have loaded, and a request in the short time before a failed start is known gets the wrong message.
+- `learner/type-learner.ts`: after `forget`, `predict` answers from the old model until the next `train`. Not checked whether the app does this.
+- `pixel-source/tiff/directory.ts` and `tiff-source.ts`: only the tile offsets are reset after a failed load, not the byte counts, and a probe may read a level before its offsets are there. Both plausible, not confirmed.
