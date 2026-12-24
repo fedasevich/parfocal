@@ -1,4 +1,5 @@
 import type { ReviewObject, TaskDisplay } from "@parfocal/api-client";
+import { isLowCertainty } from "@parfocal/ui/lib/ai-call";
 import {
   aiWording,
   type ConfidenceBand,
@@ -62,14 +63,8 @@ const bandSure: Record<ConfidenceBand, string> = {
   doubtful: "unsure",
 };
 
-export const bandTints: Record<ConfidenceBand, readonly [number, number, number]> = {
-  confident: [74, 222, 128],
-  likely: [163, 230, 53],
-  unsure: [251, 191, 36],
-  doubtful: [248, 113, 113],
-};
-
-export const bandColour = (band: ConfidenceBand) => `rgb(${bandTints[band].join(" ")})`;
+export const bandColour = (band: ConfidenceBand) =>
+  isLowCertainty(band) ? "var(--warn)" : "var(--fg-dim)";
 
 export type ConfidenceChip = {
   form: "number" | "word" | "color";

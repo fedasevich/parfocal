@@ -46,7 +46,7 @@ import { engineWheelMode, navigationEvent, readNavigation } from "../devices/nav
 import { createPenDoubleTap, createToolHistory } from "../devices/pen-touch.ts";
 import { applyMainCalibration } from "../devices/stage-calibration.ts";
 import { GpuWaitNotice } from "../gpu/gpu-wait-notice.tsx";
-import { EscProvider, useEscOwner, useNewEscRegistry } from "../keys/esc-owner.tsx";
+import { useEscOwner, useNewEscRegistry } from "../keys/esc-owner.tsx";
 import { useBindings } from "../keys/personal-keys.ts";
 import { useHotkeys } from "../keys/use-hotkeys.ts";
 import { DeveloperDrawerSlot } from "../lab/developer-drawer-slot.tsx";
@@ -73,6 +73,7 @@ import { appFrameReporter } from "../telemetry/frame-monitor.ts";
 import { useFrameMonitor } from "../telemetry/use-frame-monitor.ts";
 import { AnnotateTaskPanel } from "./annotate-task-panel.tsx";
 import { AreaKeys } from "./area-keys.tsx";
+import { CellHoverLayer } from "./cell-hover-layer.tsx";
 import { compareGridProps, type StageCompare } from "./compare-panes.tsx";
 import { DockCard, type InspectorSection, type InspectorSlots } from "./inspector-slots.tsx";
 import { followLabPrefetch, labRouteOptions, labRouteSource } from "./lab-route.ts";
@@ -96,6 +97,7 @@ import { StageMeasurementCard } from "./stage-measurement-card.tsx";
 import { StageDockProvider, useStageMeasurementsValue } from "./stage-measurements.tsx";
 import { StageNotices } from "./stage-notices.tsx";
 import { StageOpening } from "./stage-opening.tsx";
+import { StageProviders } from "./stage-providers.tsx";
 import { StageDockTools, StageSideRail } from "./stage-rail.tsx";
 import type { StageTabCounts } from "./stage-tab-counts.ts";
 import { StageTips } from "./stage-tips.tsx";
@@ -706,7 +708,7 @@ function OpenedSlide({
   }, [setInspectorLayout]);
 
   return (
-    <EscProvider value={escRegistry}>
+    <StageProviders esc={escRegistry}>
       <StageDockProvider slots={slots} measurements={measurements}>
         <ContextExtrasHost>
           <TopStackProvider node={topStackNode}>
@@ -802,6 +804,7 @@ function OpenedSlide({
                   ) : null}
                   {session && hostNode ? (
                     <>
+                      <CellHoverLayer engine={session.engine} stage={hostNode} />
                       <SharedCursorLayer
                         slideId={slideId}
                         engine={session.engine}
@@ -1191,6 +1194,6 @@ function OpenedSlide({
           </TopStackProvider>
         </ContextExtrasHost>
       </StageDockProvider>
-    </EscProvider>
+    </StageProviders>
   );
 }

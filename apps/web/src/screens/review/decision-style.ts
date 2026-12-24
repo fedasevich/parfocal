@@ -1,4 +1,6 @@
 import type { ReviewObject } from "@parfocal/api-client";
+import { type AiCallParts, aiCallText } from "@parfocal/ui/lib/ai-call";
+import { bandOf, type ConfidenceBand } from "@parfocal/ui/lib/confidence-words";
 import {
   answersFor,
   type DecisionAnswer,
@@ -60,7 +62,29 @@ export type CardText = {
   question: string;
   context: string | null;
   chip: ConfidenceChip | null;
+  claim?: AiClaim | undefined;
 };
+
+export type AiClaim = AiCallParts & {
+  line: "above" | "question";
+  className: string;
+  band: ConfidenceBand;
+  share: number | undefined;
+};
+
+export function aiClaimOf(
+  object: Pick<ReviewObject, "class_name" | "score">,
+  line: AiClaim["line"],
+  parts: AiCallParts,
+): AiClaim {
+  return {
+    ...parts,
+    line,
+    className: object.class_name,
+    band: bandOf(object.score),
+    share: /\d%/.test(parts.sure) ? object.score : undefined,
+  };
+}
 
 const toolWords: Record<NonNullable<ReviewObject["tool"]>, string> = {
   hand: "by hand",
@@ -137,7 +161,7 @@ export function cardText(
   if (object.drawn) return drawnCardText(style, object);
   const cls = object.class_name.toLowerCase();
   const cell = object.kind === "cell";
-  const sure = sureText(object, confidence);
+  const sure = sureText(object, confidence).replace(/^, /, "");
   const size = object.size_mm === null ? null : `${formatMillimetres(object.size_mm)} across`;
   const other =
     cell && object.other_class && confidence !== "hidden"
@@ -149,12 +173,17 @@ export function cardText(
       ? confidenceChip(object, confidence)
       : null;
   if (style.kind === "certainty") {
-    const claim = cell
-      ? `${object.class_name} cell${sure}.${other ? ` ${other}` : ""}`
-      : `${object.class_name}${sure} · ${size ?? ""}`;
+    const claim = aiClaimOf(object, "above", {
+      before: "",
+      type: object.class_name,
+      after: cell ? " cell" : "",
+      sure,
+      end: cell ? `.${other ? ` ${other}` : ""}` : ` · ${size ?? ""}`,
+    });
     return {
       hiddenNote: null,
-      above: claim,
+      above: aiCallText(claim),
+      claim,
       question: cell
         ? `How sure are you that this is ${anA(cls)} ${cls} cell?`
         : `How sure are you that ${object.object} is ${cls}?`,
@@ -163,12 +192,18 @@ export function cardText(
     };
   }
   if (style.kind === "agree") {
+    const claim = aiClaimOf(object, "question", {
+      before: cell ? `The AI says this is ${anA(cls)} ` : `The AI says ${object.object} is `,
+      type: cls,
+      after: cell ? " cell" : "",
+      sure,
+      end: ".",
+    });
     return {
       hiddenNote: null,
       above: null,
-      question: cell
-        ? `The AI says this is ${anA(cls)} ${cls} cell${sure}.`
-        : `The AI says ${object.object} is ${cls}${sure}.`,
+      question: aiCallText(claim),
+      claim,
       context: confidence === "color" ? `Confidence as a color · ${context ?? ""}` : context,
       chip,
     };

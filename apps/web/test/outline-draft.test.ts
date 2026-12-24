@@ -9,12 +9,21 @@ import {
   ringMidpoints,
 } from "../src/annotations/reshape.ts";
 import {
+  copyOutline,
   outlineChanged,
+  outlineIsOriginal,
   outlineRing,
   pushOutline,
+  pushSketch,
   redoOutline,
+  redoSketch,
+  resetOutline,
+  ringOfPoints,
+  sketchPoints,
   startOutline,
+  startSketch,
   undoOutline,
+  undoSketch,
 } from "../src/viewer/outline-draft.ts";
 
 const square: Ring = [
@@ -79,4 +88,39 @@ test("handles of a long outline keep their places in the full ring", () => {
   const moved = moveRingPoint(circle, kept[3] ?? 0, { x: 0, y: 0 });
   const unchanged = moved.filter((point, index) => point === circle[index]);
   assert.equal(unchanged.length, 79);
+});
+
+test("a thinned copy is not a change, and a reset goes back to the first outline", () => {
+  const long: Ring = Array.from({ length: 80 }, (_, index) => {
+    const angle = (index / 80) * Math.PI * 2;
+    return [Math.cos(angle) * 100, Math.sin(angle) * 100] as const;
+  });
+  const copy = copyOutline("R1", long);
+  assert.equal(outlineRing(copy).length, 32);
+  assert.equal(outlineChanged(copy), false);
+  const edited = copyOutline("R1", square, long);
+  assert.equal(outlineIsOriginal(edited), false);
+  const back = resetOutline(edited);
+  assert.equal(outlineIsOriginal(back), true);
+  assert.equal(outlineChanged(back), true);
+  assert.deepEqual(outlineRing(undoOutline(back)), square);
+});
+
+test("a sketch steps back and forth, and a new point drops what was undone", () => {
+  let sketch = startSketch(true);
+  const points = [
+    { x: 0, y: 0 },
+    { x: 5, y: 0 },
+    { x: 5, y: 5 },
+  ];
+  for (let count = 1; count <= 3; count += 1) sketch = pushSketch(sketch, points.slice(0, count));
+  sketch = undoSketch(undoSketch(sketch));
+  assert.equal(sketchPoints(sketch).length, 1);
+  assert.equal(sketchPoints(redoSketch(sketch)).length, 2);
+  sketch = pushSketch(sketch, [...sketchPoints(sketch), { x: 9, y: 9 }]);
+  assert.equal(redoSketch(sketch), sketch);
+  assert.deepEqual(ringOfPoints([1, 2, 3, 4]), [
+    [1, 2],
+    [3, 4],
+  ]);
 });

@@ -2,16 +2,18 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import type { ReviewObject } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
 import { UnsureZoneList } from "@parfocal/ui/components/findings-panel";
+import { Skeleton } from "@parfocal/ui/components/skeleton";
 import { useState } from "react";
 import { OutlineShape } from "../annotations/outline-shape.tsx";
 import { thumbPathOfRing } from "../annotations/outline-thumb.ts";
-import { cellCropUrl, cropMissing, markCropMissing } from "../screens/cell-crop-url.ts";
+import { cellCropUrl } from "../screens/cell-crop-url.ts";
 import { usePeople } from "../screens/people.ts";
 import type { ReviewConfidence } from "../screens/review/ai-wording.ts";
 import { useSetName } from "../screens/review/cells-on-slide.tsx";
 import { cardText } from "../screens/review/decision-style.ts";
 import type { ReviewSession } from "../screens/review/review-data.ts";
 import { type Answer, countAnswers, reasonLabelsOf } from "../screens/review/review-state.ts";
+import { useCropPicture } from "../screens/review/use-crop-picture.ts";
 import {
   AiSays,
   type ListFilter,
@@ -51,8 +53,19 @@ export function sessionAnswer(session: ReviewSession) {
 function CellCrop({ slideId, cell }: { slideId: string; cell: ReviewObject }) {
   const { t } = useLingui();
   const url = cellCropUrl(slideId, cell.number);
-  const [missed, setMissed] = useState<string | null>(null);
-  if (missed === url || cropMissing(url)) {
+  const picture = useCropPicture(url);
+  if (picture === "loading") {
+    return (
+      <span
+        data-testid="object-foot-crop-loading"
+        role="img"
+        aria-label={t`The image of cell ${cell.object} is loading`}
+      >
+        <Skeleton className="size-20 rounded-ctl" />
+      </span>
+    );
+  }
+  if (picture === "missing") {
     const shape = thumbPathOfRing(cell.outline);
     return (
       <span
@@ -71,14 +84,11 @@ function CellCrop({ slideId, cell }: { slideId: string; cell: ReviewObject }) {
   }
   return (
     <img
+      key={url}
       data-testid="object-foot-crop"
       src={url}
       alt={t`Cell ${cell.object}`}
       className="size-20 rounded-ctl border border-line object-cover"
-      onError={() => {
-        markCropMissing(url);
-        setMissed(url);
-      }}
     />
   );
 }

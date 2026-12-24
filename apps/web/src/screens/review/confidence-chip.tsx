@@ -1,5 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { bandColour, type ConfidenceChip } from "./ai-wording.ts";
+import { CertaintyBar } from "@parfocal/ui/components/ai-call";
+import type { ConfidenceChip } from "./ai-wording.ts";
 
 export function ConfidenceByColour({ chip }: { chip: ConfidenceChip | null | undefined }) {
   const { t } = useLingui();
@@ -14,11 +15,7 @@ export function ConfidenceByColour({ chip }: { chip: ConfidenceChip | null | und
       title={t`Confidence by colour: ${chip.text}`}
       className="inline-flex w-fit items-center gap-2 text-caption text-fg-dim"
     >
-      <i
-        aria-hidden="true"
-        className="size-3 rounded-full border border-line"
-        style={{ background: bandColour(chip.band) }}
-      />
+      <CertaintyBar band={chip.band} />
       <Trans>Confidence</Trans>
     </span>
   );

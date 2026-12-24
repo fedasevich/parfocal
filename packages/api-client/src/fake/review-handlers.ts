@@ -181,6 +181,7 @@ export const toReviewObjects = (taskId: string, slideId: string, drawn = false):
     score: drawn && item.kind === "region" ? 0 : item.score,
     size_mm: item.sizeMm,
     other_class: item.otherClass,
+    probabilities: item.probabilities ?? null,
     detector_score: item.detectorScore,
     foreground: item.foreground,
     outline: item.outline ?? null,

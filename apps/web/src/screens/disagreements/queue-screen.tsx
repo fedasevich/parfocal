@@ -46,6 +46,7 @@ import { useRouterLink } from "../../shell/router-link.tsx";
 import { personProp, usePeople } from "../people.ts";
 import { okData } from "../placeholder.tsx";
 import { useScreenToast } from "../project/screen-toast.tsx";
+import { AiClaimText } from "../review/ai-claim.tsx";
 import { type ReviewStyle, toReviewStyle } from "../review/decision-mapping.ts";
 import { answersOf } from "../review/decision-style.ts";
 import { fromMentionTokens } from "../review/mention-picking.ts";
@@ -61,7 +62,7 @@ import {
   allClosed,
   answerTone,
   canSend,
-  claimText,
+  claimOf,
   countOf,
   drawerOf,
   drawnText,
@@ -466,7 +467,11 @@ export function QueueScreen({ taskId }: { taskId: string }) {
                   slideId={row.slide_id}
                   object={row.object}
                   outlines={stageOutlines}
-                  draw={outlineSettles ? drawing.stageDraw(row.key, settleDrawn(row)) : null}
+                  draw={
+                    outlineSettles
+                      ? drawing.stageDraw(row.key, row.settled_outline?.outline, settleDrawn(row))
+                      : null
+                  }
                   className="h-full"
                 />
               </div>
@@ -516,8 +521,9 @@ export function QueueScreen({ taskId }: { taskId: string }) {
                   settledFrom={
                     row.settled_outline ? (row.settled_outline.from_user_id ?? null) : undefined
                   }
-                  drawing={drawing.drawingKey === row.key}
-                  canFinish={drawing.canFinish}
+                  drawing={drawing}
+                  active={drawing.drawingKey === row.key}
+                  canCopy
                   busy={false}
                   onPick={(userId) =>
                     settle(
@@ -526,22 +532,24 @@ export function QueueScreen({ taskId }: { taskId: string }) {
                       t`Outline of ${nameOf(userId) ?? ""} settled for ${rowLabel(row)}`,
                     )
                   }
-                  onDraw={() => drawing.start(row.key)}
-                  onFinishDraw={() => drawing.finish(settleDrawn(row))}
-                  onCancelDraw={drawing.stop}
+                  onDraw={(how) => drawing.start(row.key, how)}
+                  onDone={() => drawing.commit(settleDrawn(row))}
                 />
               ) : null}
               <EvidenceList>
                 {row.drawn ? (
                   <EvidenceRow icon="pen" title={drawnText(row, nameOf)}>
-                    {row.ai.class_name}
+                    <AiClaimText
+                      claim={claimOf({ class_name: row.ai.class_name })}
+                      classes={classes}
+                    />
                   </EvidenceRow>
                 ) : (
                   <EvidenceRow
                     icon="smart"
                     title={summary?.result_set.name ? t`AI · ${summary.result_set.name}` : t`AI`}
                   >
-                    {claimText(row.ai)}
+                    <AiClaimText claim={claimOf(row.ai)} classes={classes} />
                   </EvidenceRow>
                 )}
                 {row.answers.map((answer) => (
@@ -647,7 +655,7 @@ export function QueueScreen({ taskId }: { taskId: string }) {
                 onSend={(keys, excluded) => setSend({ keys, excluded })}
                 onEdit={
                   outlineSettles && drawing.drawingKey !== row.key
-                    ? () => drawing.start(row.key)
+                    ? () => drawing.start(row.key, "copy")
                     : null
                 }
                 onLookAgain={() => {

@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { ReviewObject } from "@parfocal/api-client";
 import type { TyperEvidence } from "@parfocal/ui/lib/confidence-words";
-import { confidenceTints, scoreColour } from "@parfocal/viewer-engine";
-import { bandTints, confidenceChip } from "../src/screens/review/ai-wording.ts";
+import { scoreColour } from "@parfocal/viewer-engine";
+import { confidenceChip } from "../src/screens/review/ai-wording.ts";
 import {
   belowCutoffDash,
   confidenceTintOf,
@@ -74,11 +74,13 @@ test("a hidden class draws nothing", () => {
 test("the web colours match the engine colours", () => {
   const rgb = (tint: readonly number[]) => `rgb(${tint.slice(0, 3).join(" ")})`;
   assert.equal(scoreCss(0.3), rgb(scoreColour(0.3)));
-  for (const band of ["confident", "likely", "unsure", "doubtful"] as const) {
-    assert.deepEqual([...bandTints[band]], [...confidenceTints[band].slice(0, 3)]);
-  }
-  assert.equal(confidenceTintOf(0.9), rgb(confidenceTints.confident));
-  assert.equal(confidenceTintOf(0.3), rgb(confidenceTints.doubtful));
+});
+
+test("certainty is neutral until it is low, then amber, and never green or red", () => {
+  assert.equal(confidenceTintOf(0.9), "var(--fg-dim)");
+  assert.equal(confidenceTintOf(0.6), "var(--fg-dim)");
+  assert.equal(confidenceTintOf(0.5), "var(--warn)");
+  assert.equal(confidenceTintOf(0.3), "var(--warn)");
 });
 
 test("each confidence form gives the AI says line its own content", () => {

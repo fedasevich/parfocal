@@ -1,11 +1,13 @@
 import type { ReviewObject } from "@parfocal/api-client";
-import { useEffect, useMemo } from "react";
-import type { PolygonDraft } from "../annotations/polygon-draft.ts";
+import { useEffect, useMemo, useRef } from "react";
+import { minimumVertices } from "../annotations/polygon-draft.ts";
 import type { ViewerModule } from "./magnification-control.tsx";
+import { copyOutline, startSketch } from "./outline-draft.ts";
 import { SlideStage } from "./slide-stage.tsx";
 import { outlineArea, placedObjects } from "./stage-geometry.ts";
 import type { StageInspectorLink } from "./stage-inspector.tsx";
-import { StageRedrawLayer } from "./stage-redraw-layer.tsx";
+import { type OutlineWork, StageOutlineTools } from "./stage-outline-tools.tsx";
+import { ringOfOutline } from "./stage-shape-edit.tsx";
 import type { ViewerEngine } from "./viewer-engine.ts";
 import { layoutChromeOf } from "./viewer-layout.ts";
 
@@ -20,9 +22,11 @@ export type StageOutline = {
 };
 
 export type StageDraw = {
-  readonly draft: PolygonDraft;
-  readonly onDraft: (draft: PolygonDraft) => void;
-  readonly onClose: (points: Float32Array) => void;
+  readonly work: OutlineWork | null;
+  readonly fromScratch: boolean;
+  readonly source: readonly number[] | null;
+  readonly onWork: (work: OutlineWork) => void;
+  readonly onCommit: () => void;
   readonly onCancel: () => void;
 };
 
@@ -31,20 +35,36 @@ const noOutlines: readonly StageOutline[] = [];
 function ObjectDraw({
   engine,
   stage,
+  object,
+  original,
   draw,
 }: {
   engine: ViewerEngine;
   stage: HTMLElement;
+  object: string;
+  original: readonly number[] | null | undefined;
   draw: StageDraw;
 }) {
+  const { work, fromScratch, source } = draw;
+  const onWork = useRef(draw.onWork);
+  onWork.current = draw.onWork;
+  useEffect(() => {
+    if (work !== null) return;
+    const first = ringOfOutline(original);
+    const outline = copyOutline(object, source === null ? first : ringOfOutline(source), first);
+    const empty = outline.base.length < minimumVertices;
+    onWork.current({ outline, sketch: fromScratch || empty ? startSketch(true) : null });
+  }, [work, object, original, source, fromScratch]);
+  if (work === null) return null;
   return (
-    <StageRedrawLayer
+    <StageOutlineTools
       engine={engine}
       stage={stage}
-      draft={draw.draft}
-      onDraft={draw.onDraft}
-      onClose={draw.onClose}
-      onCancel={draw.onCancel}
+      work={work}
+      onWork={draw.onWork}
+      onCommit={draw.onCommit}
+      onDiscard={draw.onCancel}
+      onStep={() => undefined}
     />
   );
 }
@@ -53,6 +73,8 @@ function ObjectFrame({
   engine,
   module,
   object,
+  objectId,
+  objectPending,
   claimHidden,
   outlines,
   stage,
@@ -61,6 +83,8 @@ function ObjectFrame({
   engine: ViewerEngine;
   module: ViewerModule;
   object: ReviewObject | undefined;
+  objectId: string;
+  objectPending: boolean;
   claimHidden: boolean;
   outlines: readonly StageOutline[];
   stage: HTMLElement | null;
@@ -108,8 +132,14 @@ function ObjectFrame({
         data-outlines={outlines.length}
         data-drawing={draw === null ? "false" : "true"}
       />
-      {draw !== null && stage !== null ? (
-        <ObjectDraw engine={engine} stage={stage} draw={draw} />
+      {draw !== null && stage !== null && !objectPending ? (
+        <ObjectDraw
+          engine={engine}
+          stage={stage}
+          object={objectId}
+          original={claimHidden ? null : outline}
+          draw={draw}
+        />
       ) : null}
     </>
   );
@@ -119,6 +149,7 @@ export function ObjectStage({
   slideId,
   object,
   objectId,
+  objectPending = false,
   claimHidden = false,
   outlines = noOutlines,
   draw = null,
@@ -127,6 +158,7 @@ export function ObjectStage({
   slideId: string;
   object: ReviewObject | undefined;
   objectId: string;
+  objectPending?: boolean;
   claimHidden?: boolean;
   outlines?: readonly StageOutline[];
   draw?: StageDraw | null;
@@ -142,6 +174,8 @@ export function ObjectStage({
         engine={session.engine}
         module={session.module}
         object={object}
+        objectId={objectId}
+        objectPending={objectPending}
         claimHidden={claimHidden}
         outlines={outlines}
         stage={session.stage}

@@ -39,7 +39,12 @@ from parfocal_api.tables import (
 )
 from parfocal_common.object_ids import Letter, ObjectId
 from parfocal_common.result_store import ResultStore
-from parfocal_common.review_order import UNCALIBRATED, certainty_of, unpack
+from parfocal_common.review_order import (
+    UNCALIBRATED,
+    calibrated_shares,
+    certainty_of,
+    unpack,
+)
 
 type ObjectKey = tuple[Letter, int]
 type SettingValue = str | float | bool
@@ -53,6 +58,11 @@ class SlideFacts(BaseModel):
     height: int | None
 
 
+class ClassShare(BaseModel):
+    class_name: str
+    probability: float = Field(ge=0, le=1)
+
+
 class ReviewObject(BaseModel):
     object: str
     kind: Literal["region", "cell"]
@@ -61,6 +71,7 @@ class ReviewObject(BaseModel):
     score: float = Field(ge=0, le=1)
     size_mm: float | None
     other_class: str | None
+    probabilities: list[ClassShare] | None = None
     detector_score: float | None = None
     foreground: float | None = None
     outline: list[float] | None = None
@@ -119,6 +130,7 @@ class AiClaim:
     size_mm: float | None = None
     other_class: str | None = None
     outline: list[float] | None = None
+    probabilities: list[ClassShare] | None = None
 
 
 UNKNOWN = AiClaim(class_name="", score=0.0)
@@ -129,6 +141,20 @@ router = APIRouter(prefix="/api/review-tasks/{task_id}", tags=["review-tasks"])
 
 def share(value: int | None) -> float:
     return 0.0 if value is None else min(max(value / TOP_SCORE, 0.0), 1.0)
+
+
+def class_shares(
+    probabilities: Sequence[int] | None, names: Mapping[int, str], temperature: float
+) -> list[ClassShare] | None:
+    if not probabilities or len(probabilities) < 2:
+        return None
+    shares = calibrated_shares(probabilities, temperature)
+    listed = [
+        ClassShare(class_name=names[position], probability=share(round(TOP_SCORE * value)))
+        for position, value in enumerate(shares)
+        if position in names
+    ]
+    return sorted(listed, key=lambda item: -item.probability)
 
 
 def runner_up(probabilities: Sequence[int] | None, top: int | None) -> int | None:
@@ -196,6 +222,7 @@ async def region_claims(
             size_mm=None if mm is None else round(float(row.across) * mm, 3),
             other_class=None if other is None else names.get(other),
             outline=outline_of(row.shape),
+            probabilities=class_shares(row.probabilities, names, temperature),
         )
     return claims
 
@@ -229,6 +256,7 @@ async def cell_claims(
                 score=share(certainty_of(cell.class_index, cell.score, cell.probs, temperature)),
                 other_class=None if other is None else names.get(other),
                 outline=list(cell.ring) if len(cell.ring) >= 6 else None,
+                probabilities=class_shares(cell.probs, names, temperature),
             )
         if len(claims) == len(wanted):
             break
@@ -391,6 +419,7 @@ async def list_review_objects(
                 score=claim.score,
                 size_mm=claim.size_mm,
                 other_class=claim.other_class,
+                probabilities=claim.probabilities,
                 outline=claim.outline,
                 drawn=drawer is not None,
                 drawn_by_user_id=None if drawer is None else drawer.user_id,
