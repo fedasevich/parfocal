@@ -54,6 +54,7 @@ result_sets = Table(
     Column("project_id", Uuid[uuid.UUID](), nullable=False, index=True, info=OPERATIONAL),
     Column("slide_id", Uuid[uuid.UUID](), nullable=False, index=True, info=OPERATIONAL),
     Column("name", String(120), nullable=False, info=OPERATIONAL),
+    Column("original_name", String(120), nullable=True, info=OPERATIONAL),
     Column("note", Text, nullable=True, info=OPERATIONAL),
     Column("model_version", String(60), nullable=True, info=OPERATIONAL),
     Column("source", String(10), nullable=False, info=OPERATIONAL),

@@ -1,14 +1,18 @@
 import { HttpResponse, http, type RequestHandler } from "msw";
 import type {
   AiLaunch,
+  AiRunNaming,
   AiRunSlide,
   AiRunsPage,
   JobControl,
   LaunchKind,
   LaunchStatus,
+  ModelRunDraft,
   RunSource,
 } from "../generated/api.ts";
 import { people, projects, slides } from "./scenario.ts";
+import { models } from "./scenario-jobs.ts";
+import { fakeView } from "./view.ts";
 
 type SlideState = {
   status: string;
@@ -168,7 +172,7 @@ const seeds: LaunchSeed[] = [
     source: "parfocal",
     project: "P03",
     model: "view-embeddings",
-    title: "View embeddings",
+    title: "Similar slides index",
     version: null,
     gpu: "L4",
     rate: 0.8,
@@ -178,6 +182,54 @@ const seeds: LaunchSeed[] = [
     tiles: null,
   },
 ];
+
+const storageKey = "parfocal.fake.ai-run-names";
+
+type Started = { id: string; projectId: string; name: string; draft: ModelRunDraft };
+type Kept = { names: [string, string][]; started: Started[] };
+
+function remembered(): Kept {
+  try {
+    const raw = globalThis.sessionStorage?.getItem(storageKey);
+    if (raw) return JSON.parse(raw) as Kept;
+  } catch {
+    return { names: [], started: [] };
+  }
+  return { names: [], started: [] };
+}
+
+const kept = remembered();
+const names = new Map(kept.names);
+const started = kept.started;
+
+function remember() {
+  try {
+    globalThis.sessionStorage?.setItem(storageKey, JSON.stringify({ names: [...names], started }));
+  } catch {
+    return;
+  }
+}
+
+function seedOf(run: Started): LaunchSeed {
+  const model = models.find((item) => item.name === run.draft.parameters.detector?.name);
+  return {
+    id: run.id,
+    kind: "model-run",
+    source: model?.host === "lab" ? "lab" : "parfocal",
+    project: projects.find((item) => item.id === run.projectId)?.code ?? "P07",
+    model: model?.name ?? "model",
+    title: model?.title ?? "Model",
+    version: model?.version ?? null,
+    gpu: null,
+    rate: null,
+    startedAt: "2026-12-14T21:30:00Z",
+    by: "DH",
+    slides: run.draft.slide_ids.map(() => ({ status: "queued", minutes: 0 })),
+    tiles: null,
+  };
+}
+
+const everyLaunch = () => [...started.map(seedOf), ...seeds].map(launchOf);
 
 const minute = 60_000;
 
@@ -250,6 +302,8 @@ function launchOf(seed: LaunchSeed): AiLaunch {
   const person = seed.by === null ? null : people[seed.by];
   return {
     id: seed.id,
+    name: names.get(seed.id) ?? null,
+    may_rename: fakeView().viewer === "DH",
     kind: seed.kind,
     source: seed.source,
     project_id: project?.id ?? "",
@@ -288,7 +342,7 @@ const sum = (values: (number | null)[]) => {
 };
 
 function filtered(url: URL): AiLaunch[] {
-  const all = seeds.map(launchOf);
+  const all = everyLaunch();
   const list = (key: string) => url.searchParams.getAll(key);
   const keep = (key: string, value: string | string[]) => {
     const wanted = list(key);
@@ -309,7 +363,12 @@ function filtered(url: URL): AiLaunch[] {
       (!folder || launch.slides.some((row) => row.folder === folder)) &&
       (!slide || launch.slides.some((row) => row.slide_id === slide)) &&
       (!needle ||
-        [launch.model_title, launch.project_name, ...launch.slides.map((row) => row.name ?? "")]
+        [
+          launch.name ?? "",
+          launch.model_title,
+          launch.project_name,
+          ...launch.slides.map((row) => row.name ?? ""),
+        ]
           .join(" ")
           .toLowerCase()
           .includes(needle)),
@@ -317,7 +376,7 @@ function filtered(url: URL): AiLaunch[] {
 }
 
 function pageOf(url: URL): AiRunsPage {
-  const all = seeds.map(launchOf);
+  const all = everyLaunch();
   const launches = filtered(url);
   const offset = Number(url.searchParams.get("offset") ?? 0);
   const limit = Number(url.searchParams.get("limit") ?? 25);
@@ -351,12 +410,13 @@ function pageOf(url: URL): AiRunsPage {
 }
 
 function csvOf(launches: AiLaunch[]): string {
-  const header = "launch_id,project,model,version,source,slide,gpu,gpu_seconds,cost_usd";
+  const header = "launch_id,name,project,model,version,source,slide,gpu,gpu_seconds,cost_usd";
   const quote = (value: string) => `"${value.replaceAll('"', '""')}"`;
   const lines = launches.flatMap((launch) =>
     launch.slides.map((row) =>
       [
         launch.id,
+        quote(launch.name ?? ""),
         quote(launch.project_name),
         quote(launch.model_title),
         launch.model_version ?? "",
@@ -373,6 +433,33 @@ function csvOf(launches: AiLaunch[]): string {
 
 export function aiRunsHandlers(): RequestHandler[] {
   return [
+    http.post<{ projectId: string }>(
+      "*/api/projects/:projectId/model-runs",
+      async ({ params, request }) => {
+        const draft = (await request.clone().json()) as ModelRunDraft;
+        const name = draft.name?.trim();
+        if (!name) return undefined;
+        const id = launchId(900 + started.length);
+        started.unshift({ id, projectId: params.projectId, name, draft });
+        names.set(id, name);
+        remember();
+        return undefined;
+      },
+    ),
+    http.put<{ launchId: string }>("*/api/ai-runs/:launchId/name", async ({ params, request }) => {
+      const body = (await request.json()) as AiRunNaming;
+      const name = body.name?.trim();
+      if (name) names.set(params.launchId, name);
+      else names.delete(params.launchId);
+      remember();
+      const launch = everyLaunch().find((item) => item.id === params.launchId);
+      return launch
+        ? HttpResponse.json(launch)
+        : HttpResponse.json(
+            { type: "about:blank", title: "AI run not found", status: 404, code: "not-found" },
+            { status: 404 },
+          );
+    }),
     http.get("*/api/ai-runs/export", ({ request }) =>
       HttpResponse.text(csvOf(filtered(new URL(request.url))), {
         headers: {

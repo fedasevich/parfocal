@@ -16,6 +16,7 @@ import type {
   AdminOverview,
   AiChanges,
   AiCorrections,
+  AiLaunch,
   AiModels,
   AiRunsPage,
   AiUsage,
@@ -14899,6 +14900,11 @@ export const getListAiRunsResponseMock = (
   launches: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
     () => ({
       id: faker.string.uuid(),
+      name: faker.helpers.arrayElement([
+        faker.string.alpha({ length: { min: 10, max: 20 } }),
+        null,
+      ]),
+      may_rename: faker.datatype.boolean(),
       kind: faker.helpers.arrayElement(Object.values(LaunchKind)),
       source: faker.helpers.arrayElement(Object.values(RunSource)),
       project_id: faker.string.uuid(),
@@ -15030,6 +15036,107 @@ export const getListAiRunsResponseMock = (
   },
   next_offset: faker.helpers.arrayElement([faker.number.int(), null]),
   visible_projects_only: faker.datatype.boolean(),
+  ...overrideResponse,
+});
+
+export const getRenameAiRunResponseMock = (
+  overrideResponse: Partial<Extract<AiLaunch, object>> = {},
+): AiLaunch => ({
+  id: faker.string.uuid(),
+  name: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+  may_rename: faker.datatype.boolean(),
+  kind: faker.helpers.arrayElement(Object.values(LaunchKind)),
+  source: faker.helpers.arrayElement(Object.values(RunSource)),
+  project_id: faker.string.uuid(),
+  project_name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  model: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  model_title: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  model_version: faker.helpers.arrayElement([
+    faker.string.alpha({ length: { min: 10, max: 20 } }),
+    null,
+  ]),
+  gpus: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+    faker.string.alpha({ length: { min: 10, max: 20 } }),
+  ),
+  status: faker.helpers.arrayElement(Object.values(LaunchStatus)),
+  done: faker.number.int(),
+  failed: faker.number.int(),
+  running: faker.number.int(),
+  started_at: faker.date.past().toISOString().slice(0, 19) + "Z",
+  started_by_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+  started_by_name: faker.helpers.arrayElement([
+    faker.string.alpha({ length: { min: 10, max: 20 } }),
+    null,
+  ]),
+  on_upload: faker.datatype.boolean(),
+  finished_at: faker.helpers.arrayElement([
+    faker.date.past().toISOString().slice(0, 19) + "Z",
+    null,
+  ]),
+  gpu_seconds: faker.number.float({ fractionDigits: 2 }),
+  tiles: faker.helpers.arrayElement([faker.number.int(), null]),
+  cost_dollars: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+  external_estimate_dollars: faker.helpers.arrayElement([
+    faker.number.float({ fractionDigits: 2 }),
+    null,
+  ]),
+  cells: faker.number.int(),
+  regions: faker.number.int(),
+  file_name: faker.helpers.arrayElement([
+    faker.string.alpha({ length: { min: 10, max: 20 } }),
+    null,
+  ]),
+  result_set_ids: Array.from(
+    { length: faker.number.int({ min: 1, max: 10 }) },
+    (_, i) => i + 1,
+  ).map(() => faker.string.uuid()),
+  classes: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      count: faker.number.int(),
+    }),
+  ),
+  tasks: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+    id: faker.string.uuid(),
+    name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  })),
+  slides: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      run_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+      slide_id: faker.string.uuid(),
+      name: faker.helpers.arrayElement([
+        faker.string.alpha({ length: { min: 10, max: 20 } }),
+        null,
+      ]),
+      folder: faker.helpers.arrayElement([
+        faker.string.alpha({ length: { min: 10, max: 20 } }),
+        null,
+      ]),
+      blinded: faker.datatype.boolean(),
+      position: faker.number.int(),
+      status: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      error_code: faker.helpers.arrayElement([
+        faker.string.alpha({ length: { min: 10, max: 20 } }),
+        null,
+      ]),
+      pause_reason: faker.helpers.arrayElement([
+        faker.string.alpha({ length: { min: 10, max: 20 } }),
+        null,
+      ]),
+      cells: faker.helpers.arrayElement([faker.number.int(), null]),
+      regions: faker.helpers.arrayElement([faker.number.int(), null]),
+      finished_at: faker.helpers.arrayElement([
+        faker.date.past().toISOString().slice(0, 19) + "Z",
+        null,
+      ]),
+      gpu: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+      gpu_seconds: faker.number.float({ fractionDigits: 2 }),
+      tiles: faker.helpers.arrayElement([faker.number.int(), null]),
+      cost_dollars: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+      result_set_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+      actions: faker.helpers.arrayElements(Object.values(JobControl)),
+    }),
+  ),
   ...overrideResponse,
 });
 
@@ -29532,6 +29639,28 @@ export const getListAiRunsMockHandler = (
   );
 };
 
+export const getRenameAiRunMockHandler = (
+  overrideResponse?:
+    | AiLaunch
+    | ((info: Parameters<Parameters<typeof http.put>[1]>[0]) => Promise<AiLaunch> | AiLaunch),
+  options?: RequestHandlerOptions,
+) => {
+  return http.put(
+    "*/api/ai-runs/:launchId/name",
+    async (info: Parameters<Parameters<typeof http.put>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getRenameAiRunResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
 export const getExportAiRunsMockHandler = (
   overrideResponse?:
     | string
@@ -32479,6 +32608,7 @@ export const getParfocalAPIMock = () => [
   getRecordTimingEventsMockHandler(),
   getGetTaskTimingMockHandler(),
   getListAiRunsMockHandler(),
+  getRenameAiRunMockHandler(),
   getExportAiRunsMockHandler(),
   getGetAiUsageMockHandler(),
   getStartEvaluationVersionMockHandler(),

@@ -13,6 +13,8 @@ import {
   hasFilters,
   launchFound,
   launchStatusLook,
+  modelLabel,
+  modelText,
   paramsOf,
   readColumns,
   saveColumns,
@@ -45,6 +47,8 @@ const slide = (changes: Partial<AiRunSlide> = {}): AiRunSlide => ({
 
 const launch = (changes: Partial<AiLaunch> = {}): AiLaunch => ({
   id: "l1",
+  name: null,
+  may_rename: true,
   kind: "model-run",
   source: "parfocal",
   project_id: "p1",
@@ -145,6 +149,20 @@ test("a run is headed by its model, an import by its file and the slide index by
   assert.equal(aboutText(launch(), true), "v1.0 · Parfocal GPU · L40S");
   assert.equal(aboutText(launch(), false), "v1.0");
   assert.equal(aboutText(launch({ source: "imported" }), true), "Imported file");
+});
+
+test("a named run is headed by its name and still tells its model and version", () => {
+  const named = launch({ name: "Pilot round 1" });
+  assert.equal(titleOf(named), "Pilot round 1");
+  assert.equal(modelText(named), "Colon cell typer v1.0");
+  assert.equal(aboutText(named, true), "Parfocal GPU · L40S");
+  const imported = launch({ name: "Outside", source: "imported", file_name: "cells.geojson" });
+  assert.equal(titleOf(imported), "Outside");
+  assert.equal(modelText(imported), "cells.geojson");
+  const index = launch({ name: "May", kind: "view-embedding", model_version: null });
+  assert.equal(modelText(index), "Similar slides index");
+  assert.equal(modelLabel("view-embeddings"), "Similar slides index");
+  assert.equal(modelLabel("instanseg"), "instanseg");
 });
 
 test("a count of zero reads as zero and a count that is not there stays blank", () => {

@@ -41,6 +41,7 @@ from parfocal_api.tables import (
     Role,
     adjudication_objects,
     adjudications,
+    ai_run_names,
     annotation_versions,
     annotations,
     announcements,
@@ -1336,13 +1337,14 @@ async def seed_deleted_slide(connection: AsyncConnection, seeded: Seeded) -> Non
 
 async def seed_model_runs(connection: AsyncConnection, seeded: Seeded) -> None:
     detector = f"detector-{uuid.uuid4().hex[:10]}"
+    seeded.ids["launch"] = uuid.uuid4()
     job_id = await enqueue_model_run(
         connection,
         seeded.tenant_id,
         seeded.ids["project"],
         seeded.ids["slide"],
         RunSettings(RunScopeKind.SLIDE, None, detector, "1"),
-        batch_id=uuid.uuid4(),
+        batch_id=seeded.ids["launch"],
         started_by=seeded.ids["user"],
     )
     seeded.ids["model_run"] = job_id
@@ -1410,6 +1412,20 @@ async def seed_model_tiers(connection: AsyncConnection, seeded: Seeded) -> None:
         )
     )
     seeded.markers.add(version)
+
+
+async def seed_ai_run_names(connection: AsyncConnection, seeded: Seeded) -> None:
+    marker = f"run-name-{uuid.uuid4().hex[:10]}"
+    await connection.execute(
+        insert(ai_run_names).values(
+            tenant_id=seeded.tenant_id,
+            project_id=seeded.ids["project"],
+            launch_id=seeded.ids["launch"],
+            name=marker,
+            named_by_user_id=seeded.ids["user"],
+        )
+    )
+    seeded.markers.add(marker)
 
 
 async def seed_hidden_models(connection: AsyncConnection, seeded: Seeded) -> None:
@@ -1870,6 +1886,7 @@ SEEDERS: dict[str, Seeder] = {
     "model_runs": seed_model_runs,
     "site_validations": seed_site_validations,
     "model_tiers": seed_model_tiers,
+    "ai_run_names": seed_ai_run_names,
     "hidden_models": seed_hidden_models,
     "lab_models": seed_lab_models,
     "lab_model_projects": seed_lab_model_projects,
