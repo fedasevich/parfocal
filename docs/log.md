@@ -4,6 +4,8 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-24
 
+- Production touch: release v0.132.2 with the trackpad scroll fix of VIEW-021 (wheel, trackpad and pinch handling) deployed by run 51619425502, cost 0.
+- PILOT-010 (the owner's changes to the study after going over it): the owner went over the study again on app.parfocal.eu and wrote 'study ok' on 2026-12-24, with no new changes. Ticked.
 - Owner 2026-12-24: delete the old study sessions, they are the owner's useless tests. The live app has none of them after the reset. The backup in parfocal-prod under study/ holds 35 sessions in 582 objects (9.1 MB) from 2026-11-24 to 2026-12-23, listed read-only, all tests by the owner or agents and none named in the thesis. The guard against destructive agent actions covers that bucket, so the owner runs the prepared command. Two short Modal runs, cost TODO.
 - VIEW-021 (wheel, trackpad and pinch handling): the owner said on 2026-12-24 that the mouse recordings come later. The Windows touchpad is not answered yet.
 - VIEW-021 (wheel, trackpad and pinch handling) and DEV-013 (two-finger click and Safari pinch): the owner recorded the Mac trackpad in Safari and Chrome. The recordings showed a real bug: a fast two-finger scroll was read as a mouse wheel and zoomed instead of panning, in 152 of 203 events of the Safari flick. classifyWheel now needs three matching whole steps in a row before it goes back to a mouse, and every recorded scroll event pans (docs/results/2026-12-24-mac-trackpad-recordings.md, ADR 0107 updated). The recordings replace the three synthetic Mac fixtures. A mouse and a Windows touchpad are still to record, so both tasks stay in review.
