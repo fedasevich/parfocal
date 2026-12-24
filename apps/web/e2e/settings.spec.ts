@@ -1,4 +1,7 @@
 import { expect, test } from "./a11y.ts";
+import { onSystem } from "./on-system.ts";
+
+test.beforeEach(({ page }) => onSystem(page, "MacIntel"));
 
 const settingsScenes: { scene: string; section: string; title: string; shows: string }[] = [
   { scene: "display", section: "display", title: "Display", shows: "Slide brightness" },

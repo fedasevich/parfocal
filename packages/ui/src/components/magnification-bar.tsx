@@ -1,5 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import { BrightnessPopover } from "@parfocal/ui/components/brightness-popover";
+import { keyText } from "@parfocal/ui/lib/key-text";
 import {
   type BarSignals,
   calmBar,
@@ -155,8 +156,10 @@ function MagnificationBar({
         }
         aria-label={
           relative
-            ? t`Zoom ${current}, no pixel size. Hover or ⌥1 to ⌥6 for the steps`
-            : t`Magnification ${current}, scale ${scaleLabel}. Hover or ⌥1 to ⌥6 for the presets`
+            ? keyText(t`Zoom ${current}, no pixel size. Hover or ⌥1 to ⌥6 for the steps`)
+            : keyText(
+                t`Magnification ${current}, scale ${scaleLabel}. Hover or ⌥1 to ⌥6 for the presets`,
+              )
         }
         className={cn(
           "pointer-events-auto inline-flex min-h-9 max-w-full items-center rounded-[10px] border border-line bg-chrome py-1 pr-2.5 whitespace-nowrap text-fg shadow-pop outline-none focus-visible:ring-2 focus-visible:ring-accent motion-safe:transition-[padding] motion-safe:duration-(--motion-slow)",
@@ -195,7 +198,7 @@ function MagnificationBar({
               <button
                 key={preset}
                 type="button"
-                title={t`⌥${index + 1}`}
+                title={keyText(`⌥${index + 1}`)}
                 aria-pressed={preset === near}
                 onClick={() => onPreset?.(preset as MagnificationPreset)}
                 className={cn(

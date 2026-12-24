@@ -15,6 +15,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@parfocal/ui/components
 import { type DecisionSplit, ProgressRing } from "@parfocal/ui/components/progress-meter";
 import type { MoreItem } from "@parfocal/ui/components/review-popovers";
 import { SegmentedControl } from "@parfocal/ui/components/segmented-control";
+import { keyText } from "@parfocal/ui/lib/key-text";
 import { cn } from "@parfocal/ui/lib/utils";
 import type * as React from "react";
 import { Fragment, useState } from "react";
@@ -273,7 +274,9 @@ function ReviewTopBar({
                   ) : (
                     <span>{item.label}</span>
                   )}
-                  {item.keys ? <DropdownMenuShortcut>{item.keys}</DropdownMenuShortcut> : null}
+                  {item.keys ? (
+                    <DropdownMenuShortcut>{keyText(item.keys)}</DropdownMenuShortcut>
+                  ) : null}
                 </DropdownMenuItem>
               </Fragment>
             ))}

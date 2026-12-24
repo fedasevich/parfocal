@@ -1,4 +1,7 @@
 import { expect, type Page, test } from "./a11y.ts";
+import { onSystem } from "./on-system.ts";
+
+test.beforeEach(({ page }) => onSystem(page, "MacIntel"));
 
 async function openPalette(page: Page) {
   const palette = page.getByRole("dialog", { name: "Command palette" });

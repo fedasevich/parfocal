@@ -42,6 +42,7 @@ import {
 } from "@parfocal/ui/components/select";
 import { FilterChip, StatusTag } from "@parfocal/ui/components/tag";
 import { useBusy } from "@parfocal/ui/hooks/use-busy";
+import { keyText } from "@parfocal/ui/lib/key-text";
 import { lazyText } from "@parfocal/ui/lib/lazy-text";
 import { cn } from "@parfocal/ui/lib/utils";
 import { useQueryClient } from "@tanstack/react-query";
@@ -549,7 +550,7 @@ export function SetupScreen({ step, change }: Props) {
         {device?.keys.map(([what, how]) => (
           <span key={what} className="grid gap-0.5 rounded-ctl bg-chrome-2 px-2.5 py-2">
             <small className="text-caption text-fg-faint">{what}</small>
-            <b className="text-body-sm">{how}</b>
+            <b className="text-body-sm">{keyText(how)}</b>
           </span>
         ))}
       </div>

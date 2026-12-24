@@ -7,6 +7,7 @@ import { PageHeader } from "@parfocal/ui/components/page-header";
 import { SearchField } from "@parfocal/ui/components/search-field";
 import { SegmentedControl } from "@parfocal/ui/components/segmented-control";
 import { SkeletonRows } from "@parfocal/ui/components/skeleton";
+import { keyText } from "@parfocal/ui/lib/key-text";
 import { type ReactNode, useEffect, useState } from "react";
 import { useHintsSeen } from "../../hints/hints-seen.ts";
 import { setDeveloperMode, useDeveloperMode } from "../../shell/developer-mode.ts";
@@ -182,7 +183,7 @@ export function SearchScreen({
               <Button key={entry.id} variant="ghost" block className={rowClass} onClick={entry.run}>
                 <Icon name={entry.icon} />
                 <span>{entry.label}</span>
-                <span className="text-body-sm text-fg-dim">{entry.keys ?? ""}</span>
+                <span className="text-body-sm text-fg-dim">{keyText(entry.keys ?? "")}</span>
               </Button>
             ))}
           </Group>

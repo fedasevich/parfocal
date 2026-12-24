@@ -36,7 +36,8 @@ test("every result set name in a pane's menu shows whole inside the menu", async
 
 async function chooseSet(page: Page, side: string, name: RegExp) {
   await page.getByTestId(`pane-set-${side}`).click();
-  await page.getByRole("option", { name }).click();
+  await page.getByRole("option", { name }).filter({ visible: true }).click();
+  await expect(page.getByRole("listbox").filter({ visible: true })).toHaveCount(0);
 }
 
 test("each pane of one slide shows its own result set, and a reload keeps both", async ({

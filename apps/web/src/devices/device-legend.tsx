@@ -1,5 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Icon } from "@parfocal/ui/components/icon";
+import { keyText } from "@parfocal/ui/lib/key-text";
 import { useDocked } from "../viewer/inspector-slots.tsx";
 import { deviceNames, type LegendContext, type LegendDevice, legendRows } from "./device-legend.ts";
 import { useLegendFold } from "./legend-fold.ts";
@@ -81,7 +82,7 @@ export function DeviceLegend({
         : legendRows[device][context].map(([action, control]) => (
             <div key={action} className="grid grid-cols-[82px_1fr] gap-2 text-fg-dim">
               <span>{action}</span>
-              <b className="font-medium text-fg">{control}</b>
+              <b className="font-medium text-fg">{keyText(control)}</b>
             </div>
           ))}
     </section>

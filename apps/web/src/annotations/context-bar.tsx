@@ -5,6 +5,7 @@ import { Keycap } from "@parfocal/ui/components/keycap";
 import { ClassSwatch } from "@parfocal/ui/components/marks";
 import { useTopStacked } from "@parfocal/ui/components/top-stack";
 import { ContextBar, ContextDivider, ContextPill } from "@parfocal/ui/components/viewer-tools";
+import { keyText } from "@parfocal/ui/lib/key-text";
 import type { ScaleSource } from "@parfocal/viewer-engine";
 import { maxClassKeys } from "./classes.ts";
 import { acceptLabel, type ContextBarModel } from "./context-bar.ts";
@@ -185,7 +186,7 @@ export function ContextBarView({
   }
   const pills = model.hints.map((hint) => (
     <ContextPill key={hint} className="whitespace-nowrap">
-      {hint}
+      {keyText(hint)}
     </ContextPill>
   ));
   const closeHints =

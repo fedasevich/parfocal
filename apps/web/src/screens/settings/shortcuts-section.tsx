@@ -15,6 +15,7 @@ import {
   UnboundKey,
 } from "@parfocal/ui/components/shortcut-editor";
 import { Switch } from "@parfocal/ui/components/switch";
+import { keyText } from "@parfocal/ui/lib/key-text";
 import { lazyText } from "@parfocal/ui/lib/lazy-text";
 import { type ReactNode, useEffect, useRef } from "react";
 import { actionHintText } from "../../viewer/tool-hint-text.ts";
@@ -138,13 +139,18 @@ function PendingCard({
         }
       >
         {action.range
-          ? t`Press only the modifier, for example ⌥ or ⌘. The numbers ${rangeDigits(action)} stay the same.`
+          ? keyText(
+              t`Press only the modifier, for example ⌥ or ⌘. The numbers ${rangeDigits(action)} stay the same.`,
+            )
           : action.sequence
             ? t`Press the first key. A number from 1 to 9 always follows it.`
-            : t`A key, or a key with ⌘, ⌃, ⌥ or ⇧. Keys are matched by their position, so this works on a Czech keyboard too.`}
+            : keyText(
+                t`A key, or a key with ⌘, ⌃, ⌥ or ⇧. Keys are matched by their position, so this works on a Czech keyboard too.`,
+              )}
       </KeyCard>
     );
   }
+  const pendingKeys = "combo" in pending ? keyText(pending.combo) : "";
   if (pending.kind === "conflict") {
     const other = keyAction(pending.other);
     const old = currentKeys(state, action)[slot];
@@ -152,7 +158,7 @@ function PendingCard({
     return (
       <KeyCard
         tone="warn"
-        title={t`${pending.combo} is already ${otherName} in ${other.group.toLowerCase()}`}
+        title={t`${pendingKeys} is already ${otherName} in ${other.group.toLowerCase()}`}
         actions={
           <>
             {old ? (
@@ -164,7 +170,7 @@ function PendingCard({
             ) : null}
             <Button onClick={() => apply(take(state))}>
               <Trans>
-                Use {pending.combo} here, leave {otherName} without a key
+                Use {pendingKeys} here, leave {otherName} without a key
               </Trans>
             </Button>
             {cancel}
@@ -178,11 +184,12 @@ function PendingCard({
     );
   }
   if (pending.kind === "setclash") {
+    const theirKeys = keyText(pending.slot);
     const other = keyAction(pending.other);
     return (
       <KeyCard
         tone="warn"
-        title={t`${pending.combo} overlaps ${other.name.toLowerCase()} (${pending.slot})`}
+        title={t`${pendingKeys} overlaps ${other.name.toLowerCase()} (${theirKeys})`}
         actions={
           <>
             <Button onClick={() => apply({ state: startRecording(state, action.id, slot) })}>
@@ -193,8 +200,8 @@ function PendingCard({
         }
       >
         <Trans>
-          {other.name} uses {pending.slot} as a set or a chord, so one of its keys would stop
-          working. Change {other.name.toLowerCase()} first, or pick another key.
+          {other.name} uses {theirKeys} as a set or a chord, so one of its keys would stop working.
+          Change {other.name.toLowerCase()} first, or pick another key.
         </Trans>
       </KeyCard>
     );
@@ -203,7 +210,7 @@ function PendingCard({
     return (
       <KeyCard
         tone="bad"
-        title={t`The browser keeps ${pending.combo}`}
+        title={t`The browser keeps ${pendingKeys}`}
         actions={
           <>
             <Button onClick={() => apply({ state: startRecording(state, action.id, slot) })}>
@@ -220,14 +227,15 @@ function PendingCard({
     );
   }
   if (pending.kind === "safe") {
+    const safeKeys = keyText(safeCombo(pending.combo));
     return (
       <KeyCard
         tone="warn"
-        title={t`${action.name} needs ⌘ or ⌃`}
+        title={keyText(t`${action.name} needs ⌘ or ⌃`)}
         actions={
           <>
             <Button onClick={() => apply({ state: applySafeCombo(state) })}>
-              <Trans>Use {safeCombo(pending.combo)} instead</Trans>
+              <Trans>Use {safeKeys} instead</Trans>
             </Button>
             {cancel}
           </>
@@ -286,7 +294,7 @@ function Row({
                   : "default"
         }
         disabled={action.fixed ?? false}
-        aria-label={`${action.name}: ${recording ? t`Press a key` : key}`}
+        aria-label={`${action.name}: ${recording ? t`Press a key` : keyText(key)}`}
         title={
           action.fixed
             ? t`Kept fixed so there is always a way back`
@@ -296,14 +304,15 @@ function Row({
         }
         onClick={() => apply({ state: startRecording(state, action.id, slot) })}
       >
-        {recording ? t`Press a key` : action.id === "zoomin" && key === "+" ? "=" : key}
+        {recording ? t`Press a key` : action.id === "zoomin" && key === "+" ? "=" : keyText(key)}
       </KeyBinding>
     );
   };
+  const defaultKeys = action.keys.map((key) => keyText(key)).join(", ");
   const toolHint = actionHintText(action.id);
   const notes: ReactNode[] = [
     ...(action.note ? [action.note] : []),
-    ...(toolHint ? [toolHint] : []),
+    ...(toolHint ? [keyText(toolHint)] : []),
     ...(action.hold ? [holdNotes[state.wholeSlide]] : []),
     ...(action.fixed ? ["fixed"] : []),
   ];
@@ -329,7 +338,7 @@ function Row({
         changed ? (
           <>
             <span>
-              <Trans>default {action.keys.join(", ")}</Trans>
+              <Trans>default {defaultKeys}</Trans>
             </span>
             <Button
               variant="link"
@@ -393,7 +402,7 @@ export function ShortcutsSection({ state, query, apply, notify }: ShortcutsSecti
     if (file === undefined) return;
     const result = importShortcuts(await file.text(), shortcutSettingsOf(state));
     if (!result.ok) {
-      notify(result.reason);
+      notify(keyText(result.reason));
       return;
     }
     const { settings, dropped } = result;
@@ -516,7 +525,9 @@ export function ShortcutsSection({ state, query, apply, notify }: ShortcutsSecti
       <div className="grid gap-3 border-t border-line pt-3.5">
         <OptionRow
           label={t`Single-letter shortcuts`}
-          help={t`Turn off if keys fire by accident, for example with speech input. Keys with ⌘, ⌃ or ⌥ keep working.`}
+          help={keyText(
+            t`Turn off if keys fire by accident, for example with speech input. Keys with ⌘, ⌃ or ⌥ keep working.`,
+          )}
         >
           <Switch
             aria-label={t`Single-letter shortcuts`}
@@ -526,7 +537,9 @@ export function ShortcutsSection({ state, query, apply, notify }: ShortcutsSecti
         </OptionRow>
         <OptionRow
           label={t`Match keys by position, not by letter`}
-          help={t`Keeps ⌥1 to ⌥6 and the type keys in place on Czech QWERTZ, where the number row types ě, š, č.`}
+          help={keyText(
+            t`Keeps ⌥1 to ⌥6 and the type keys in place on Czech QWERTZ, where the number row types ě, š, č.`,
+          )}
         >
           <Switch
             aria-label={t`Match keys by position`}

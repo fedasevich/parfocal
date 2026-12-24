@@ -1,5 +1,6 @@
 import type { IconName } from "@parfocal/ui/components/icon";
 import type { SettingScopeKind } from "@parfocal/ui/components/settings-dialog";
+import { keyText } from "@parfocal/ui/lib/key-text";
 import type { SceneOf } from "../scenes.ts";
 import { type SettingsSection, settingsSectionKeys } from "./section-keys.ts";
 import { anyKeyMatches, type ShortcutScene } from "./shortcuts.ts";
@@ -96,7 +97,9 @@ export const sectionRows: Record<Exclude<SettingsSection, "shortcuts">, SettingR
       "brightness",
       "Slide brightness",
       "device",
-      "Changes the slide only, never the interface or the monitor. ⌥↑ and ⌥↓ do the same on the slide.",
+      keyText(
+        "Changes the slide only, never the interface or the monitor. ⌥↑ and ⌥↓ do the same on the slide.",
+      ),
     ),
     row("density", "Density", "personal", "Compact fits more rows on a laptop screen."),
     row(
@@ -161,7 +164,9 @@ export const sectionRows: Record<Exclude<SettingsSection, "shortcuts">, SettingR
       "presets",
       "Your presets",
       "personal",
-      "Save presets where you see the slide change. ⇧2 to ⇧4 switch to them while you review.",
+      keyText(
+        "Save presets where you see the slide change. ⇧2 to ⇧4 switch to them while you review.",
+      ),
     ),
   ],
   layout: [

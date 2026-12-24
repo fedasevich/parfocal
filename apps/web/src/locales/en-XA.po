@@ -912,12 +912,6 @@ msgstr ""
 msgid "{0} is a reviewer in {1}"
 msgstr ""
 
-#. placeholder {0}: pending.combo
-#. placeholder {1}: other.group.toLowerCase()
-#: src/screens/settings/shortcuts-section.tsx
-msgid "{0} is already {otherName} in {1}"
-msgstr ""
-
 #. placeholder {0}: slide.name
 #: src/screens/upload/files-step.tsx
 msgid "{0} is already in this project, uploaded "
@@ -1346,13 +1340,6 @@ msgstr ""
 msgid "{0} outside every zone"
 msgstr ""
 
-#. placeholder {0}: pending.combo
-#. placeholder {1}: other.name.toLowerCase()
-#. placeholder {2}: pending.slot
-#: src/screens/settings/shortcuts-section.tsx
-msgid "{0} overlaps {1} ({2})"
-msgstr ""
-
 #. placeholder {0}: allLoads.length
 #. placeholder {0}: overview.people
 #: src/screens/admin/overview.tsx
@@ -1590,10 +1577,9 @@ msgid "{0} used. {split}"
 msgstr ""
 
 #. placeholder {0}: other.name
-#. placeholder {1}: pending.slot
-#. placeholder {2}: other.name.toLowerCase()
+#. placeholder {1}: other.name.toLowerCase()
 #: src/screens/settings/shortcuts-section.tsx
-msgid "{0} uses {1} as a set or a chord, so one of its keys would stop working. Change {2} first, or pick another key."
+msgid "{0} uses {theirKeys} as a set or a chord, so one of its keys would stop working. Change {1} first, or pick another key."
 msgstr ""
 
 #. placeholder {0}: chosenTemplate.name
@@ -2371,6 +2357,16 @@ msgstr ""
 msgid "{pending, plural, one {# review not submitted} other {# reviews not submitted}}"
 msgstr ""
 
+#. placeholder {0}: other.group.toLowerCase()
+#: src/screens/settings/shortcuts-section.tsx
+msgid "{pendingKeys} is already {otherName} in {0}"
+msgstr ""
+
+#. placeholder {0}: other.name.toLowerCase()
+#: src/screens/settings/shortcuts-section.tsx
+msgid "{pendingKeys} overlaps {0} ({theirKeys})"
+msgstr ""
+
 #. placeholder {0}: formatBytes(sent)
 #. placeholder {1}: formatBytes(total)
 #: src/screens/upload/live-wizard.tsx
@@ -2875,11 +2871,6 @@ msgstr ""
 
 #: src/routes/prototype.tsx
 msgid "⌘K with a search typed"
-msgstr ""
-
-#. placeholder {0}: index + 1
-#: ../../packages/ui/src/components/magnification-bar.tsx
-msgid "⌥{0}"
 msgstr ""
 
 #: src/screens/onboarding/setup-screen.tsx
@@ -7008,9 +6999,8 @@ msgstr ""
 msgid "Default"
 msgstr ""
 
-#. placeholder {0}: action.keys.join(", ")
 #: src/screens/settings/shortcuts-section.tsx
-msgid "default {0}"
+msgid "default {defaultKeys}"
 msgstr ""
 
 #: src/shell/palette-labels.tsx
@@ -12896,7 +12886,7 @@ msgid "Nothing connected"
 msgstr ""
 
 #: src/annotations/layers-tree.tsx
-msgid "Nothing drawn yet. Select shapes and press ⌘G to group them."
+msgid "Nothing drawn yet. Select shapes and press {groupKeys} to group them."
 msgstr ""
 
 #: src/screens/home/home-screen.tsx
@@ -19474,9 +19464,8 @@ msgstr ""
 msgid "The bell open over My work"
 msgstr ""
 
-#. placeholder {0}: pending.combo
 #: src/screens/settings/shortcuts-section.tsx
-msgid "The browser keeps {0}"
+msgid "The browser keeps {pendingKeys}"
 msgstr ""
 
 #: ../../packages/ui/src/components/auth.tsx
@@ -21859,14 +21848,12 @@ msgstr ""
 msgid "Usage statistics: {0}."
 msgstr ""
 
-#. placeholder {0}: pending.combo
 #: src/screens/settings/shortcuts-section.tsx
-msgid "Use {0} here, leave {otherName} without a key"
+msgid "Use {pendingKeys} here, leave {otherName} without a key"
 msgstr ""
 
-#. placeholder {0}: safeCombo(pending.combo)
 #: src/screens/settings/shortcuts-section.tsx
-msgid "Use {0} instead"
+msgid "Use {safeKeys} instead"
 msgstr ""
 
 #: ../../packages/ui/src/components/auth.tsx

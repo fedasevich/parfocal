@@ -1,4 +1,5 @@
 import { ToolRailButton } from "@parfocal/ui/components/tool-rail-button";
+import { keyText } from "@parfocal/ui/lib/key-text";
 import { toolHintId, useHintsSeen } from "../hints/hints-seen.ts";
 import type { RailTool } from "../screens/review/viewer-frame.tsx";
 import { stageToolOf } from "./stage-tools.ts";
@@ -17,7 +18,8 @@ export function StageRailButton({
 }) {
   const hintsSeen = useHintsSeen();
   const stageTool = stageToolOf(item.tool);
-  const hint = hintsSeen.seen.has(toolHintId(item.tool)) ? toolHintText(item.tool) : undefined;
+  const seen = hintsSeen.seen.has(toolHintId(item.tool));
+  const hint = seen ? keyText(toolHintText(item.tool) ?? "") || undefined : undefined;
   return (
     <ToolRailButton
       {...(hint === undefined ? {} : { hint })}

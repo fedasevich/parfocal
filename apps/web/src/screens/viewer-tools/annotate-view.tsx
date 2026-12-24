@@ -17,6 +17,7 @@ import {
   TierPill,
 } from "@parfocal/ui/components/viewer-tools";
 import { Zone } from "@parfocal/ui/components/zone";
+import { keyText } from "@parfocal/ui/lib/key-text";
 import { useEffect, useState } from "react";
 import { destinations } from "../../shell/destinations.ts";
 import { useResolvedSettings } from "../../shell/resolved-settings.ts";
@@ -321,7 +322,7 @@ export function AnnotateView({ tools, scene, initialTool, onScene, onLeave }: An
                   label={annotateRail.flat().find((item) => item.tool === tool)?.label ?? tool}
                 >
                   {(toolHints[tool] ?? []).map((hint) => (
-                    <ContextPill key={hint}>{hint}</ContextPill>
+                    <ContextPill key={hint}>{keyText(hint)}</ContextPill>
                   ))}
                 </ContextBar>
               )}

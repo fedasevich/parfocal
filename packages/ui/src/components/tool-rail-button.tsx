@@ -55,10 +55,10 @@ function ToolRailButton({
         {keyHint ? (
           <span
             aria-hidden="true"
-            data-shifted={keyHint.startsWith("⇧") || undefined}
+            data-shifted={/^(⇧|Shift\+)/.test(keyHint) || undefined}
             className="absolute right-0.5 bottom-px font-mono text-[8px] leading-none font-medium text-fg-faint group-data-pressed:text-on-accent group-data-pressed:opacity-80 data-shifted:before:content-['⇧']"
           >
-            {keyHint.replace(/^⇧/, "")}
+            {keyHint.replace(/^(⇧|Shift\+)/, "")}
           </span>
         ) : null}
       </TooltipTrigger>

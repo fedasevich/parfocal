@@ -42,6 +42,7 @@ import {
 import { Switch } from "@parfocal/ui/components/switch";
 import { Toast } from "@parfocal/ui/components/undo-toast";
 import type { WordingSetting } from "@parfocal/ui/lib/confidence-words";
+import { keyText } from "@parfocal/ui/lib/key-text";
 import { useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { now } from "../../clock.ts";
@@ -297,7 +298,7 @@ function LoadedSettings({
         saveShortcutValues({ data: { values: change } });
       }
       setShortcuts(outcome.state);
-      if (outcome.message) notify(outcome.message);
+      if (outcome.message) notify(keyText(outcome.message));
     },
     [notify, shortcuts, saveShortcutValues],
   );

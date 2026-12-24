@@ -12,6 +12,7 @@ import { IconButton } from "@parfocal/ui/components/icon-button";
 import { Input } from "@parfocal/ui/components/input";
 import { ClassSwatch } from "@parfocal/ui/components/marks";
 import { ObjectIdTag } from "@parfocal/ui/components/tag";
+import { keyText } from "@parfocal/ui/lib/key-text";
 import { cn } from "@parfocal/ui/lib/utils";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import {
@@ -737,9 +738,10 @@ export function LayersTree({
   );
 
   if (rows.length === 0) {
+    const groupKeys = keyText("⌘G");
     return (
       <p className="m-0 text-body-sm text-fg-dim">
-        <Trans>Nothing drawn yet. Select shapes and press ⌘G to group them.</Trans>
+        <Trans>Nothing drawn yet. Select shapes and press {groupKeys} to group them.</Trans>
       </p>
     );
   }

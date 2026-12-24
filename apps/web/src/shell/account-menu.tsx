@@ -10,6 +10,7 @@ import { AccountMenu as AccountMenuView } from "@parfocal/ui/components/account-
 import { DropdownMenuItem, DropdownMenuSeparator } from "@parfocal/ui/components/dropdown-menu";
 import { Icon, type IconName } from "@parfocal/ui/components/icon";
 import { PersonAvatar, type PersonInfo } from "@parfocal/ui/components/person";
+import { onMac } from "@parfocal/ui/lib/key-text";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
@@ -53,7 +54,7 @@ function useEntries(home: boolean) {
     {
       icon: "lock",
       label: t`Lock the screen`,
-      keys: "⌃⌘Q",
+      ...(onMac() ? { keys: "⌃⌘Q" } : {}),
       action: "lock",
     },
     { icon: "comment", label: t`Send feedback`, action: "feedback" },

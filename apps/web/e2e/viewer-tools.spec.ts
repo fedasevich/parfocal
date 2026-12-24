@@ -196,11 +196,11 @@ test("the ruler adds M1, and Remove takes it away with Undo", async ({ page }) =
 test("the tier pill opens the model picker, and Accept adds the proposals", async ({ page }) => {
   const links = await toolLinks(page);
   await page.goto(hrefOf(links, "Annotate workspace · Auto region"));
-  await page.getByRole("button", { name: /Best/ }).click();
+  await page.getByRole("button", { name: /Good/ }).click();
   await expect(page).toHaveURL(/scene=models/);
-  await page.getByRole("radio", { name: /Good/ }).click();
+  await page.getByRole("radio", { name: /Best/ }).click();
   await expect(page).toHaveURL(/scene=auto/);
-  await expect(page.getByRole("button", { name: /Good/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Best/ })).toBeVisible();
   await page.getByRole("button", { name: /Accept as tumor/ }).click();
   await expect(page.getByText("46 nuclei added to Area 2 tumor nuclei")).toBeVisible();
   await expect(page.getByText("458")).toBeVisible();

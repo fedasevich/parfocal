@@ -1,4 +1,5 @@
 import { Button, type ButtonProps } from "@parfocal/ui/components/button";
+import { keyText } from "@parfocal/ui/lib/key-text";
 import { cn } from "@parfocal/ui/lib/utils";
 import { cva, type VariantProps } from "class-variance-authority";
 import * as React from "react";
@@ -27,10 +28,10 @@ function KeycapBindings({ label, children }: { label: KeyLabel; children: React.
 
 function useKeyLabel(action: string | undefined, fallback?: string): string | null {
   const label = React.use(KeycapContext);
-  if (action === undefined) return fallback ?? null;
-  const bound = label?.(action);
-  if (bound === undefined) return fallback ?? null;
-  return bound === null || bound === "" ? null : bound;
+  const bound = action === undefined ? undefined : label?.(action);
+  const keys = bound === undefined ? fallback : bound;
+  if (keys === undefined || keys === null) return null;
+  return bound === "" ? null : keyText(keys);
 }
 
 type KeycapProps = Omit<React.ComponentProps<"kbd">, "children"> &
