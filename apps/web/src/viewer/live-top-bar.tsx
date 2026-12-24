@@ -10,6 +10,7 @@ import { reducedMotionQuery } from "@parfocal/tokens";
 import { Button } from "@parfocal/ui/components/button";
 import { Icon } from "@parfocal/ui/components/icon";
 import { Popover, PopoverContent, PopoverTrigger } from "@parfocal/ui/components/popover";
+import { PinnedSlideStrip } from "@parfocal/ui/components/review-popovers";
 import { SegmentedControl } from "@parfocal/ui/components/segmented-control";
 import { useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useRef, useState } from "react";
@@ -20,6 +21,7 @@ import { useReviewSession } from "../screens/review/review-data.ts";
 import { slideThumbUrl } from "../screens/slide-thumb-url.ts";
 import { AccountMenu } from "../shell/account-menu.tsx";
 import { personOf } from "../shell/global-shell.tsx";
+import { usePinnedStrip } from "../shell/pinned-strip.ts";
 import { LiveProgress, useSlideStepKeys } from "./live-progress.tsx";
 import { type LiveReview, liveReview } from "./live-review.ts";
 import {
@@ -295,158 +297,176 @@ function TopBar({
   const directSending = submitState?.sending === true && submitState.dialogOpen !== true;
   const directFailed =
     submitState?.failed === true && submitState.dialogOpen !== true && !directSending;
-  return (
-    <header
-      data-testid="live-top-bar"
-      data-guided={guided || undefined}
-      className={`flex shrink-0 items-center gap-3 border-line border-b bg-chrome px-3 text-body-sm ${guided ? "h-16" : "h-11"}`}
-    >
-      <a
-        href={back.href}
-        data-testid="viewer-back"
-        data-return={back.kind}
-        onClick={(event) => {
-          if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
-          event.preventDefault();
-          void navigate({ href: back.href });
-        }}
-        title={t`Back to ${backLabel}. Every answer is saved`}
-        className={`inline-flex shrink-0 items-center gap-1.5 rounded-ctl px-2 font-medium ${guided ? "h-10" : "h-8"} text-fg-dim no-underline hover:text-fg`}
-      >
-        <Icon name="back" />
-        <span>{backLabel}</span>
-      </a>
-      <span aria-hidden="true" className="h-6 w-px shrink-0 bg-line" />
-      <div data-testid="slide-header" data-phi="" className="flex min-w-0 items-center gap-3">
-        <div className="grid min-w-0 leading-tight">
-          <b
-            className="truncate font-semibold"
-            title={load?.task ? `${load.task.code} · ${load.task.name}` : undefined}
-          >
-            {title}
-          </b>
-          <small className="truncate text-caption text-fg-dim">
-            {load
-              ? facts(load, task, load.folder ? t`Folder ${load.folder.name}` : null).join(" · ")
-              : ""}
-          </small>
-        </div>
-        {guided ? (
-          <GuidedSlideChip
-            slideId={slideId}
-            label={slideLabel}
-            position={neighbours?.position}
-            total={neighbours?.total}
-          />
-        ) : (
-          <SlidePicker list={list} slideId={slideId} label={slideLabel}>
-            <LiveSlidesPopover
-              projectId={projectId}
-              slideId={slideId}
-              slideLabel={load?.slide?.label ?? slideLabel}
-              list={list}
-              slides={projectSlides}
-              load={load}
-              task={task}
-              onPick={onOpenSlide}
-              onResultSets={onResultSets}
-              onCompare={onCompare}
-            />
-          </SlidePicker>
-        )}
-      </div>
-      <span
-        data-testid="slide-progress"
-        className="inline-flex shrink-0 items-center gap-2.5"
-        title={t`Progress on this slide and in the list`}
-      >
-        <LiveProgress
-          list={list}
-          slideId={slideId}
-          slideLabel={slideLabel}
-          load={load}
-          task={task}
-          review={review}
-          percent={percent}
-          note={progressNote}
-          objectTotal={objectTotal}
-          onPeek={onPeek}
-          onOpenSlide={onOpenSlide}
-        />
-      </span>
-      {storage}
-      <span className="flex-1" />
-      <span ref={statusRef} data-slot="live-save-status" className="min-w-0" />
-      {showsExport ? (
-        <SlideExportMenu slideId={slideId} taskId={task?.id} slideOnly={reviewTask} />
-      ) : null}
-      {choices.length < 2 ? null : (
-        <SegmentedControl
-          aria-label={t`Mode`}
-          data-testid="mode-switch"
-          data-tour="mode-switch"
-          className="shrink-0"
-          {...(guided ? { size: "lg" as const } : {})}
-          value={choice}
-          onValueChange={(next: string) => {
-            const picked = choices.find((value) => value === next);
-            if (picked !== undefined) onMode(picked);
-          }}
-          options={choices.map((value) => ({ value, label: choiceLabels[value] }))}
-        />
-      )}
-      <StartTaskWithSlide
-        projectId={projectId}
-        slideId={slideId}
-        resultSetId={resultSetOnScreen(load?.resultSets ?? [], resultSetId, shownSetIds)}
-        inTask={task !== undefined}
-        iconWhenNarrow
+  const [stripPinned] = usePinnedStrip();
+  const strip =
+    stripPinned && !guided && list.slides.length > 1 ? (
+      <PinnedSlideStrip
+        slides={list.slides.map((slide) => ({
+          id: slide.id,
+          name: slide.label,
+          thumb: slideThumbUrl(slide.id),
+          resultSets: 0,
+          status: { label: slide.label, tone: "neutral" },
+          current: slide.id === slideId,
+        }))}
+        onPick={onOpenSlide}
       />
-      {onSubmit && reviewTask && directFailed ? (
-        <span
-          role="alert"
-          data-testid="top-submit-failed"
-          className="shrink-0 text-body text-danger"
+    ) : null;
+  return (
+    <>
+      <header
+        data-testid="live-top-bar"
+        data-guided={guided || undefined}
+        className={`flex shrink-0 items-center gap-3 border-line border-b bg-chrome px-3 text-body-sm ${guided ? "h-16" : "h-11"}`}
+      >
+        <a
+          href={back.href}
+          data-testid="viewer-back"
+          data-return={back.kind}
+          onClick={(event) => {
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+            event.preventDefault();
+            void navigate({ href: back.href });
+          }}
+          title={t`Back to ${backLabel}. Every answer is saved`}
+          className={`inline-flex shrink-0 items-center gap-1.5 rounded-ctl px-2 font-medium ${guided ? "h-10" : "h-8"} text-fg-dim no-underline hover:text-fg`}
         >
-          <Trans>The slide was not submitted. Nothing was lost.</Trans>
-        </span>
-      ) : null}
-      {onSubmit && reviewTask ? (
-        <Button
-          variant="primary"
-          data-testid="top-submit"
-          data-submitted={submitState?.submitted === true}
-          className={halo ? "pf-submit-halo" : undefined}
-          onAnimationEnd={() => setHalo(false)}
-          {...(guided ? { size: "lg" as const } : {})}
-          disabled={
-            review === undefined ||
-            !opinionReady ||
-            review.submitReason !== undefined ||
-            submitState?.submitted
-          }
-          busy={directSending}
-          title={
-            review === undefined || !opinionReady
-              ? t`Opening the objects of this slide`
-              : (review.submitReason ?? t`Send your decisions and answers on this slide`)
-          }
-          onClick={onSubmit}
-        >
-          {directSending ? (
-            <Trans>Submitting</Trans>
-          ) : directFailed && !submitState?.submitted ? (
-            <Trans>Try again</Trans>
+          <Icon name="back" />
+          <span>{backLabel}</span>
+        </a>
+        <span aria-hidden="true" className="h-6 w-px shrink-0 bg-line" />
+        <div data-testid="slide-header" data-phi="" className="flex min-w-0 items-center gap-3">
+          <div className="grid min-w-0 leading-tight">
+            <b
+              className="truncate font-semibold"
+              title={load?.task ? `${load.task.code} · ${load.task.name}` : undefined}
+            >
+              {title}
+            </b>
+            <small className="truncate text-caption text-fg-dim">
+              {load
+                ? facts(load, task, load.folder ? t`Folder ${load.folder.name}` : null).join(" · ")
+                : ""}
+            </small>
+          </div>
+          {guided ? (
+            <GuidedSlideChip
+              slideId={slideId}
+              label={slideLabel}
+              position={neighbours?.position}
+              total={neighbours?.total}
+            />
           ) : (
-            <Trans>Submit</Trans>
+            <SlidePicker list={list} slideId={slideId} label={slideLabel}>
+              <LiveSlidesPopover
+                projectId={projectId}
+                slideId={slideId}
+                slideLabel={load?.slide?.label ?? slideLabel}
+                list={list}
+                slides={projectSlides}
+                load={load}
+                task={task}
+                onPick={onOpenSlide}
+                onResultSets={onResultSets}
+                onCompare={onCompare}
+              />
+            </SlidePicker>
           )}
-        </Button>
-      ) : null}
-      {task !== undefined && !reviewTask && finishRef !== undefined ? (
-        <span ref={finishRef} data-slot="top-finish" className="flex shrink-0 empty:hidden" />
-      ) : null}
-      <ViewingNow slideId={slideId} taskId={task?.id} />
-      <AccountMenu me={me} person={personOf(me)} home />
-    </header>
+        </div>
+        <span
+          data-testid="slide-progress"
+          className="inline-flex shrink-0 items-center gap-2.5"
+          title={t`Progress on this slide and in the list`}
+        >
+          <LiveProgress
+            list={list}
+            slideId={slideId}
+            slideLabel={slideLabel}
+            load={load}
+            task={task}
+            review={review}
+            percent={percent}
+            note={progressNote}
+            objectTotal={objectTotal}
+            onPeek={onPeek}
+            onOpenSlide={onOpenSlide}
+          />
+        </span>
+        {storage}
+        <span className="flex-1" />
+        <span ref={statusRef} data-slot="live-save-status" className="min-w-0" />
+        {showsExport ? (
+          <SlideExportMenu slideId={slideId} taskId={task?.id} slideOnly={reviewTask} />
+        ) : null}
+        {choices.length < 2 ? null : (
+          <SegmentedControl
+            aria-label={t`Mode`}
+            data-testid="mode-switch"
+            data-tour="mode-switch"
+            className="shrink-0"
+            {...(guided ? { size: "lg" as const } : {})}
+            value={choice}
+            onValueChange={(next: string) => {
+              const picked = choices.find((value) => value === next);
+              if (picked !== undefined) onMode(picked);
+            }}
+            options={choices.map((value) => ({ value, label: choiceLabels[value] }))}
+          />
+        )}
+        <StartTaskWithSlide
+          projectId={projectId}
+          slideId={slideId}
+          resultSetId={resultSetOnScreen(load?.resultSets ?? [], resultSetId, shownSetIds)}
+          inTask={task !== undefined}
+          iconWhenNarrow
+        />
+        {onSubmit && reviewTask && directFailed ? (
+          <span
+            role="alert"
+            data-testid="top-submit-failed"
+            className="shrink-0 text-body text-danger"
+          >
+            <Trans>The slide was not submitted. Nothing was lost.</Trans>
+          </span>
+        ) : null}
+        {onSubmit && reviewTask ? (
+          <Button
+            variant="primary"
+            data-testid="top-submit"
+            data-submitted={submitState?.submitted === true}
+            className={halo ? "pf-submit-halo" : undefined}
+            onAnimationEnd={() => setHalo(false)}
+            {...(guided ? { size: "lg" as const } : {})}
+            disabled={
+              review === undefined ||
+              !opinionReady ||
+              review.submitReason !== undefined ||
+              submitState?.submitted
+            }
+            busy={directSending}
+            title={
+              review === undefined || !opinionReady
+                ? t`Opening the objects of this slide`
+                : (review.submitReason ?? t`Send your decisions and answers on this slide`)
+            }
+            onClick={onSubmit}
+          >
+            {directSending ? (
+              <Trans>Submitting</Trans>
+            ) : directFailed && !submitState?.submitted ? (
+              <Trans>Try again</Trans>
+            ) : (
+              <Trans>Submit</Trans>
+            )}
+          </Button>
+        ) : null}
+        {task !== undefined && !reviewTask && finishRef !== undefined ? (
+          <span ref={finishRef} data-slot="top-finish" className="flex shrink-0 empty:hidden" />
+        ) : null}
+        <ViewingNow slideId={slideId} taskId={task?.id} />
+        <AccountMenu me={me} person={personOf(me)} home />
+      </header>
+      {strip}
+    </>
   );
 }

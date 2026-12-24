@@ -15,6 +15,7 @@ import {
   useGetMe,
   useGetMySettingLayers,
   useGetSessionPolicy,
+  useListDisplayPresets,
   useListNotificationPreferences,
   useListPasskeys,
   useListSessions,
@@ -343,7 +344,8 @@ function LoadedSettings({
   };
   const shown = shownSection(section, query);
   const visible = visibleSections(query);
-  const presetNames = ["task", ...values.presets.slice(0, 3)];
+  const myPresets = okData(useListDisplayPresets().data) ?? [];
+  const presetNames = ["task", ...myPresets.slice(0, 3).map((item) => item.name)];
   const presetName = (name: string) => (name === "task" ? t`Task default` : name);
   const others = sessions.filter((session) => !session.current);
   const changeCalibration = (change: Partial<Calibration>) => {
@@ -352,20 +354,15 @@ function LoadedSettings({
   };
   const channel = (key: RowKey): Channel =>
     channels[key] ??
-    (key === "noticeSubmit"
-      ? values.slide_submitted_notice
-      : key === "noticeStat"
-        ? stat.channel
-        : channelOf(preferences.find((item) => item.kind === noticeKinds[key])));
+    (key === "noticeStat"
+      ? stat.channel
+      : channelOf(preferences.find((item) => item.kind === noticeKinds[key])));
   const chooseChannel = (key: RowKey, choice: Channel) => {
     setChannels((previous) => ({ ...previous, [key]: choice }));
-    if (key === "noticeSubmit") {
-      save({ slide_submitted_notice: choice });
-      return;
-    }
     if (key === "noticeStat") {
-      writeStatChannel(choice);
-      setStat((previous) => ({ ...previous, channel: choice }));
+      const kept = choice === "quiet" ? "quiet" : "bell";
+      writeStatChannel(kept);
+      setStat((previous) => ({ ...previous, channel: kept }));
       return;
     }
     const kind = noticeKinds[key];
@@ -574,13 +571,6 @@ function LoadedSettings({
         }
       />
     ),
-    presetKeys: () =>
-      presetNames.map((name, index) => (
-        <span key={name} className="inline-flex items-center gap-1.5 text-body-sm">
-          <Keycap action={`preset:${index + 1}`} keys={`⇧${index + 1}`} />
-          {presetName(name)}
-        </span>
-      )),
     presets: () => (
       <Button
         onClick={onEditPresets}
@@ -591,10 +581,6 @@ function LoadedSettings({
         <Trans>Edit in the Display panel</Trans>
       </Button>
     ),
-    signature: () =>
-      toggle(t`Signature block`, values.signature_block, (value) =>
-        save({ signature_block: value }),
-      ),
     tools: () => (
       <Segments
         label={t`Tools`}
@@ -827,19 +813,14 @@ function LoadedSettings({
     noticeTask: () => notice("noticeTask", t`A task is given to me`),
     noticeMention: () => notice("noticeMention", t`Someone mentions me`),
     noticeReply: () => notice("noticeReply", t`Someone replies to me`),
-    noticeStat: () => notice("noticeStat", t`A STAT task is given to me`),
+    noticeStat: () => notice("noticeStat", t`A STAT task is given to me`, ["bell", "quiet"]),
     statSound: () =>
       toggle(t`Sound for STAT tasks`, stat.sound, (value) => {
         writeStatSound(value);
         setStat((previous) => ({ ...previous, sound: value }));
       }),
-    noticeSubmit: () => notice("noticeSubmit", t`A reviewer submits a slide of my task`),
     noticeRun: () => notice("noticeRun", t`A model run finishes`),
     noticeDue: () => notice("noticeDue", t`A reminder before a due date`),
-    initials: () =>
-      toggle(t`Initials while sharing`, values.initials_while_sharing, (value) =>
-        save({ initials_while_sharing: value }),
-      ),
     analytics: () =>
       values.analytics_policy === "person"
         ? toggle(t`Share usage statistics`, !values.analytics_opt_out, (value) =>
@@ -998,16 +979,18 @@ function LoadedSettings({
     );
   }
 
-  function notice(key: RowKey, label: string) {
+  function notice(key: RowKey, label: string, offered = ["email", "bell", "quiet"]) {
     return (
       <Segments
         label={label}
         value={channel(key)}
-        pairs={[
-          ["email", t`Email`],
-          ["bell", t`Bell`],
-          ["quiet", t`Quiet`],
-        ]}
+        pairs={(
+          [
+            ["email", t`Email`],
+            ["bell", t`Bell`],
+            ["quiet", t`Quiet`],
+          ] as [string, string][]
+        ).filter(([value]) => offered.includes(value))}
         onChange={(value) => chooseChannel(key, value as Channel)}
       />
     );
@@ -1031,7 +1014,7 @@ function LoadedSettings({
     });
   };
 
-  const facts: RowKey[] = ["presetKeys", "lockAfter"];
+  const facts: RowKey[] = ["lockAfter"];
   const factIcons = { name: "user", email: "mail", role: "flag", workspace: "folder" } as const;
 
   const sectionKey = shown?.key;
@@ -1090,15 +1073,6 @@ function LoadedSettings({
               {controls[item.key]()}
             </SettingsFact>
           ))}
-          <SettingsRows>
-            <SettingsRow
-              label={t`Signature block`}
-              help={t`Signs reports as ${shownName}${me?.title ? `, ${me.title}` : ""}.`}
-              scope="personal"
-            >
-              {controls.signature()}
-            </SettingsRow>
-          </SettingsRows>
         </div>
       );
     }

@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from db_support import ApiAs
+from db_support import OWNER_URL, ApiAs, query, with_database
 from workspace_support import make_folder, make_project, make_slide, make_workspace, owner
 
 from parfocal_api.settings_catalogue import BY_KEY, TS_PATH, Layer, render
@@ -77,9 +77,7 @@ def test_confidence_wording_offers_frequency_and_keeps_words_by_default() -> Non
 
 SCREEN_ROWS: dict[str, tuple[object, object, object]] = {
     "language": ("en", "cs", "de"),
-    "presets": ([], ["Tumor first", "Dots, no IDs"], ["one", "two", "three", "four"]),
     "default_preset": (0, 3, 4),
-    "signature_block": (True, False, "yes"),
     "side_panel_width": (340, 420, 100),
     "hide_side_panel": (False, True, 1),
     "panel_while_moving": ("pinned", "auto", "hidden"),
@@ -90,7 +88,6 @@ SCREEN_ROWS: dict[str, tuple[object, object, object]] = {
     "inspector_track_record": (True, False, "yes"),
     "inspector_calibration": (True, False, 0),
     "confidence_wording": ("words", "frequency", "percent"),
-    "slide_submitted_notice": ("bell", "email", "loud"),
     "length_unit": ("auto", "um", "mm"),
     "tools": ("rail", "dock", "left"),
     "shortcut_preset": ("default", "qupath", "photoshop"),
@@ -117,10 +114,10 @@ def test_every_settings_screen_row_is_personal_with_its_default_and_values(key: 
 
 
 def test_names_and_keys_refuse_empty_long_and_too_many_entries() -> None:
-    presets = BY_KEY["presets"]
-    assert presets.problem([""]) is not None
-    assert presets.problem(["x" * 61]) is not None
-    assert presets.problem([3]) is not None
+    hints = BY_KEY["hints_seen"]
+    assert hints.problem([""]) is not None
+    assert hints.problem(["x" * 61]) is not None
+    assert hints.problem([3]) is not None
     custom = BY_KEY["shortcut_custom"]
     assert custom.problem({"": ["R"]}) is not None
     assert custom.problem({"ruler": ["R", "S", "T", "U", "V"]}) is not None
@@ -420,3 +417,17 @@ def test_changes_sent_at_the_same_moment_are_all_kept(api: ApiAs, database: str)
             clients[0].put(ME, json={"values": dict.fromkeys(every)})
             list(pool.map(send, range(len(changes))))
             assert clients[0].get(ME).json()["personal"] == every
+
+
+@pytest.mark.db
+def test_a_saved_value_of_a_removed_setting_is_ignored(api: ApiAs, database: str) -> None:
+    reviewer = api(make_workspace(database, PEOPLE, admins={"admin"}).people["reviewer"])
+    assert reviewer.put(ME, json={"values": {"density": "compact"}}).status_code == 200
+    query(
+        with_database(OWNER_URL, database),
+        "UPDATE personal_settings SET values = values || "
+        """'{"signature_block": false, "slide_submitted_notice": "email", "presets": ["A"]}'""",
+    )
+    assert reviewer.get(ME).json()["personal"] == {"density": "compact"}
+    assert reviewer.put(ME, json={"values": {"tools": "dock"}}).status_code == 200
+    assert reviewer.get(ME).json()["personal"] == {"density": "compact", "tools": "dock"}

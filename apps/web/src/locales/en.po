@@ -176,6 +176,10 @@ msgstr ", may not be a nucleus"
 msgid ", met"
 msgstr ", met"
 
+#: ../../packages/ui/src/components/gallery-tile.tsx
+msgid ", no image"
+msgstr ", no image"
+
 #: ../../packages/ui/src/components/auth.tsx
 msgid ", not met"
 msgstr ", not met"
@@ -3251,11 +3255,6 @@ msgstr "A reviewer is refused too, with a message that names the missing right."
 msgid "A reviewer of {taskCode}"
 msgstr "A reviewer of {taskCode}"
 
-#: src/screens/settings/settings-screen.tsx
-#: src/shell/palette-labels.tsx
-msgid "A reviewer submits a slide of my task"
-msgstr "A reviewer submits a slide of my task"
-
 #: src/app-tour/tour-host.tsx
 msgid "A ring shows each control on the real app. Press it or Next to go on."
 msgstr "A ring shows each control on the real app. Press it or Next to go on."
@@ -3809,6 +3808,10 @@ msgstr "Adjudications"
 msgid "adjudicator"
 msgstr "adjudicator"
 
+#: src/screens/disagreements/outline-settle.tsx
+msgid "Adjust the outline"
+msgstr "Adjust the outline"
+
 #: ../../packages/ui/src/components/icon.tsx
 msgid "Adjustments"
 msgstr "Adjustments"
@@ -4021,10 +4024,9 @@ msgstr "AI runs"
 msgid "AI says"
 msgstr "AI says"
 
-#. placeholder {0}: text.above
 #: src/screens/viewer/objects-panel.tsx
-msgid "AI says: {0}"
-msgstr "AI says: {0}"
+msgid "AI says:"
+msgstr "AI says:"
 
 #: src/screens/new-task/modals.tsx
 msgid "AI says: <0>Tumor, 91% sure</0>"
@@ -5225,6 +5227,7 @@ msgstr "cancel"
 #: src/screens/upload/upload-page.tsx
 #: src/screens/upload/viewer-flow.tsx
 #: src/viewer/stage-opinion.tsx
+#: src/viewer/stage-outline-tools.tsx
 #: src/viewer/stage-type-picker.tsx
 msgid "Cancel"
 msgstr "Cancel"
@@ -5242,7 +5245,7 @@ msgstr "Cancel {name}"
 msgid "Cancel <0/>"
 msgstr "Cancel <0/>"
 
-#: src/screens/disagreements/outline-settle.tsx
+#: src/viewer/stage-outline-tools.tsx
 msgid "Cancel drawing"
 msgstr "Cancel drawing"
 
@@ -5904,6 +5907,10 @@ msgstr "Click a block on the page to set its title, width and fields."
 msgid "Click a place to go there ·"
 msgstr "Click a place to go there ·"
 
+#: src/viewer/stage-shape-edit.tsx
+msgid "Click around {object}. Click the first point, double click or press Enter to close it, then adjust it. Nothing is saved before Done."
+msgstr "Click around {object}. Click the first point, double click or press Enter to close it, then adjust it. Nothing is saved before Done."
+
 #: src/screens/review/object-card.tsx
 msgid "Click around it. Click the first point or press Finish to close it. It is saved as your own object, marked with a plus."
 msgstr "Click around it. Click the first point or press Finish to close it. It is saved as your own object, marked with a plus."
@@ -5933,8 +5940,8 @@ msgid "Click to open the whole slide (or hold Z)"
 msgstr "Click to open the whole slide (or hold Z)"
 
 #: src/screens/disagreements/outline-settle.tsx
-msgid "Click to place points. Double click, Enter or Finish outline closes the outline. Decision keys wait until you finish."
-msgstr "Click to place points. Double click, Enter or Finish outline closes the outline. Decision keys wait until you finish."
+msgid "Click to place points. Double click, Enter or Finish outline closes the outline, then you can adjust it. Decision keys wait until you finish."
+msgstr "Click to place points. Double click, Enter or Finish outline closes the outline, then you can adjust it. Decision keys wait until you finish."
 
 #: src/viewer/compare-panes.tsx
 msgid "Click to show here"
@@ -6281,6 +6288,7 @@ msgstr "Comparison"
 msgid "Compute"
 msgstr "Compute"
 
+#: ../../packages/ui/src/components/cell-hover-card.tsx
 #: ../../packages/ui/src/components/display-panel.tsx
 #: src/screens/developer/developer-screen.tsx
 #: src/screens/new-task/how-step.tsx
@@ -7363,6 +7371,7 @@ msgstr "Does not line up"
 #: src/study/study-screen.tsx
 #: src/study/trace/replay-panel.tsx
 #: src/viewer/patch-export-dialog.tsx
+#: src/viewer/stage-outline-tools.tsx
 #: src/viewer/stage-shape-edit.tsx
 msgid "Done"
 msgstr "Done"
@@ -7500,6 +7509,10 @@ msgstr "DRAFT watermark until signed off"
 msgid "Drag a point or the outline of {object}. Drag the dot on an edge to add a point, Alt+click a point or select it and press Backspace to remove it. Done saves the outline once, Esc discards it."
 msgstr "Drag a point or the outline of {object}. Drag the dot on an edge to add a point, Alt+click a point or select it and press Backspace to remove it. Done saves the outline once, Esc discards it."
 
+#: src/screens/disagreements/outline-settle.tsx
+msgid "Drag a point, or the dot on an edge to add one. Select a point and press Backspace to remove it. Done settles the outline, and decision keys wait until then."
+msgstr "Drag a point, or the dot on an edge to add one. Select a point and press Backspace to remove it. Done settles the outline, and decision keys wait until then."
+
 #: ../../packages/ui/src/components/report-editor.tsx
 msgid "Drag one onto the page, or click it to add it after the selected block."
 msgstr "Drag one onto the page, or click it to add it after the selected block."
@@ -7565,6 +7578,10 @@ msgstr "Draw an outline or place a cell on the slide, pick its class, and edit a
 msgid "Draw as"
 msgstr "Draw as"
 
+#: src/viewer/stage-outline-tools.tsx
+msgid "Draw from scratch"
+msgstr "Draw from scratch"
+
 #: src/screens/review/object-card.tsx
 msgid "Draw the cell the AI missed"
 msgstr "Draw the cell the AI missed"
@@ -7590,6 +7607,10 @@ msgstr "Draw the region the outlines missed"
 #: src/screens/new-task/how-step.tsx
 msgid "Drawing order"
 msgstr "Drawing order"
+
+#: src/viewer/stage-outline-tools.tsx
+msgid "Drawing tools"
+msgstr "Drawing tools"
 
 #: src/screens/new-task/modals.tsx
 msgid "Drawn as: <0>Tumor</0>"
@@ -7832,6 +7853,7 @@ msgstr "Edit history"
 msgid "Edit in the Display panel"
 msgstr "Edit in the Display panel"
 
+#: src/screens/review/object-card.tsx
 #: src/viewer/stage-guided-card.tsx
 msgid "Edit shape"
 msgstr "Edit shape"
@@ -8598,9 +8620,9 @@ msgstr "Find nuclei"
 msgid "Finish"
 msgstr "Finish"
 
-#: src/screens/disagreements/outline-settle.tsx
 #: src/screens/review/first-read.tsx
 #: src/screens/review/object-card.tsx
+#: src/viewer/stage-outline-tools.tsx
 msgid "Finish outline"
 msgstr "Finish outline"
 
@@ -9115,6 +9137,10 @@ msgstr "Go home"
 #: src/app-tour/tour-host.tsx
 msgid "Go on as myself"
 msgstr "Go on as myself"
+
+#: src/viewer/stage-shape-edit.tsx
+msgid "Go on drawing"
+msgstr "Go on drawing"
 
 #: ../../packages/ui/src/components/command-palette.tsx
 #: ../../packages/ui/src/components/team.tsx
@@ -9921,11 +9947,6 @@ msgstr "Information"
 #: ../../packages/ui/src/components/account-menu.tsx
 msgid "Initials only, for screen sharing"
 msgstr "Initials only, for screen sharing"
-
-#: src/screens/settings/settings-screen.tsx
-#: src/shell/palette-labels.tsx
-msgid "Initials while sharing"
-msgstr "Initials while sharing"
 
 #: src/screens/onboarding/setup-screen.tsx
 msgid "Input device"
@@ -11900,11 +11921,6 @@ msgstr "New map"
 #: src/screens/review/object-edit-history.tsx
 msgid "new outline"
 msgstr "new outline"
-
-#. placeholder {0}: item.object
-#: src/viewer/stage-review-objects.tsx
-msgid "New outline saved for {0}. The AI result is not changed."
-msgstr "New outline saved for {0}. The AI result is not changed."
 
 #: src/viewer/stage-review-objects.tsx
 msgid "New outline saved for {object}. The AI result is not changed."
@@ -13889,6 +13905,7 @@ msgstr "Out of focus"
 msgid "Outline"
 msgstr "Outline"
 
+#: src/screens/disagreements/outline-settle.tsx
 #: src/viewer/stage-shape-edit.tsx
 msgid "Outline crosses itself"
 msgstr "Outline crosses itself"
@@ -13940,6 +13957,10 @@ msgstr "outline overlap"
 #: src/screens/new-task/task-edit-rules.tsx
 msgid "Outline overlap"
 msgstr "Outline overlap"
+
+#: src/viewer/stage-outline-tools.tsx
+msgid "Outline tools"
+msgstr "Outline tools"
 
 #: ../../packages/ui/src/components/disagreements.tsx
 msgid "outline-2 outline-solid outline-offset-2 outline-accent"
@@ -14722,10 +14743,6 @@ msgstr "Preset {0}. Your own changes stay on top of it."
 msgid "Preset {name} saved."
 msgstr "Preset {name} saved."
 
-#: src/shell/palette-labels.tsx
-msgid "Preset keys"
-msgstr "Preset keys"
-
 #: ../../packages/ui/src/components/smart-minimap.tsx
 msgid "press <0/> or <1/>"
 msgstr "press <0/> or <1/>"
@@ -15226,6 +15243,10 @@ msgstr "Recording: {0} s left, {count} events"
 msgid "Rectangle"
 msgstr "Rectangle"
 
+#: src/viewer/stage-outline-tools.tsx
+msgid "Redo"
+msgstr "Redo"
+
 #. placeholder {0}: row.object
 #: src/screens/disagreements/queue-screen.tsx
 msgid "Redraw {0} myself"
@@ -15628,6 +15649,14 @@ msgstr "Reset code"
 #: ../../packages/ui/src/components/brightness-popover.tsx
 msgid "Reset to 100%"
 msgstr "Reset to 100%"
+
+#: src/viewer/stage-outline-tools.tsx
+msgid "Reset to the AI outline"
+msgstr "Reset to the AI outline"
+
+#: src/viewer/stage-outline-tools.tsx
+msgid "Reset to the drawn outline"
+msgstr "Reset to the drawn outline"
 
 #: ../../packages/ui/src/components/display-panel.tsx
 msgid "Reset to the task default"
@@ -17746,13 +17775,8 @@ msgid "Signature"
 msgstr "Signature"
 
 #: ../../packages/ui/src/components/report-editor.tsx
-#: src/screens/settings/settings-screen.tsx
 msgid "Signature block"
 msgstr "Signature block"
-
-#: src/shell/palette-labels.tsx
-msgid "Signature block on reports"
-msgstr "Signature block on reports"
 
 #: src/screens/sign-off/sign-off-screen.tsx
 msgid "Signed by"
@@ -17802,11 +17826,6 @@ msgstr "Signing secret"
 #: src/screens/small-modals.tsx
 msgid "Signing…"
 msgstr "Signing…"
-
-#. placeholder {0}: me?.title ? `, ${me.title}` : ""
-#: src/screens/settings/settings-screen.tsx
-msgid "Signs reports as {shownName}{0}."
-msgstr "Signs reports as {shownName}{0}."
 
 #: ../../packages/ui/src/components/viewer-tools.tsx
 msgid "simulated"
@@ -19257,6 +19276,10 @@ msgstr "The adjudicator finds the rows sent to them in My work, apart from the t
 msgid "The adjudicator sees only the rows asked for and decides each. The result flows back into the queue."
 msgstr "The adjudicator sees only the rows asked for and decides each. The result flows back into the queue."
 
+#: ../../packages/ui/src/components/cell-hover-card.tsx
+msgid "The AI called it"
+msgstr "The AI called it"
+
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "the AI cells inside the areas you draw"
 msgstr "the AI cells inside the areas you draw"
@@ -19311,16 +19334,6 @@ msgstr "The AI result is hidden until you record your first read. Answer the que
 #: ../../packages/ui/src/components/evaluation-report.tsx
 msgid "The AI said"
 msgstr "The AI said"
-
-#: src/screens/new-task/modals.tsx
-msgid "The AI says T2 is tumor, 91% sure."
-msgstr "The AI says T2 is tumor, 91% sure."
-
-#. placeholder {0}: object.class_name.toLowerCase()
-#. placeholder {1}: Math.round(object.score * 100)
-#: src/screens/review/cells-on-slide.tsx
-msgid "The AI says this is a {0} cell, {1}% sure."
-msgstr "The AI says this is a {0} cell, {1}% sure."
 
 #. placeholder {0}: formatAreaMm(area.size)
 #. placeholder {1}: formatAreaMm(area.low)
@@ -19553,6 +19566,10 @@ msgstr "The final layer of this review task is missing or older than its sign of
 msgid "the first object"
 msgstr "the first object"
 
+#: src/viewer/stage-review-objects.tsx
+msgid "The first outline of {object} is back."
+msgstr "The first outline of {object} is back."
+
 #: src/screens/project/slides-tab.tsx
 msgid "The folder setting was not saved. Try again."
 msgstr "The folder setting was not saved. Try again."
@@ -19576,6 +19593,11 @@ msgstr "The heatmap as a grey image, with its scale in slide pixels written insi
 #: ../../packages/ui/src/components/display-panel.tsx
 msgid "The ID tags on the slide"
 msgstr "The ID tags on the slide"
+
+#. placeholder {0}: cell.object
+#: src/viewer/stage-objects-panel.tsx
+msgid "The image of cell {0} is loading"
+msgstr "The image of cell {0} is loading"
 
 #: src/screens/upload/link-import.tsx
 msgid "The import could not start."
@@ -19662,6 +19684,10 @@ msgstr "The name prints as the model on the report. A report that is already sig
 #: src/annotations/use-proposals.ts
 msgid "The network dropped while typing."
 msgstr "The network dropped while typing."
+
+#: src/viewer/stage-shape-edit.tsx
+msgid "The new outline of {object} is not closed, so it cannot be saved. Finish it, or discard it and go on."
+msgstr "The new outline of {object} is not closed, so it cannot be saved. Finish it, or discard it and go on."
 
 #: src/screens/new-task/new-task-screen.tsx
 msgid "the new review task"
@@ -21470,6 +21496,7 @@ msgstr "Under the slide"
 #: src/screens/upload/live-wizard.tsx
 #: src/screens/upload/progress-step.tsx
 #: src/viewer/annotate-task-panel.tsx
+#: src/viewer/stage-outline-tools.tsx
 msgid "Undo"
 msgstr "Undo"
 

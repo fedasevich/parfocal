@@ -98,6 +98,7 @@ import { StageTypePicker } from "./stage-type-picker.tsx";
 import { ShowTypeBarButton, useTypeBarHidden } from "./type-bar-hidden.tsx";
 import { type MissedDrawing, useMissedMode } from "./use-missed-mode.ts";
 import { useReviewCellHover } from "./use-review-cell-hover.ts";
+import { useScoreHidden } from "./use-score-hidden.ts";
 import { type StageClick, useUnselect } from "./use-unselect.ts";
 import type { ViewerEngine } from "./viewer-engine.ts";
 
@@ -155,6 +156,7 @@ export function StageReviewObjects({
   const missed = useMissedMode(drawing, session.added.length);
   const labCutoff = useLabDecisionCutoff();
   const defaults = useDisplayDefaults();
+  const scoreHidden = useScoreHidden(session);
   const settings = useMemo(
     () => myDisplaySettings(session.myDisplay, labCutoff, personalPanelValues(defaults)),
     [session.myDisplay, labCutoff, defaults],
@@ -873,7 +875,9 @@ export function StageReviewObjects({
           engine={engine}
           objects={objects}
           decisionOf={(id) => session.decisions.get(id)?.value}
-          showScore={session.style.kind !== "yesno" && session.style.kind !== "blind"}
+          showScore={
+            !scoreHidden && session.style.kind !== "yesno" && session.style.kind !== "blind"
+          }
           sample={sample}
           collapsed={collapsed}
           ids={settings.ids}

@@ -35,7 +35,6 @@ export type SettingValues = {
   camera_feel: "smooth" | "precise" | "instant";
   notify_ai_finished: boolean;
   notify_replies: boolean;
-  initials_while_sharing: boolean;
   analytics_policy: "person" | "on" | "off";
   analytics_opt_out: boolean;
   two_factor_required: boolean;
@@ -51,12 +50,9 @@ export type SettingValues = {
   home_layout: "role" | "review" | "research" | "both";
   getting_started_hidden: boolean;
   tour_progress: number;
-  presets: string[];
   default_preset: number;
-  signature_block: boolean;
   double_click: "zoom" | "toggle";
   model_warnings: boolean;
-  slide_submitted_notice: "email" | "bell" | "quiet";
   shortcut_preset: "default" | "qupath" | "figma";
   shortcut_custom: Record<string, string[]>;
   shortcut_single_letter: boolean;
@@ -340,13 +336,6 @@ export const catalogue: Record<SettingKey, SettingEntry> = {
       "personal"
     ]
   },
-  "initials_while_sharing": {
-    "kind": "switch",
-    "default": true,
-    "layers": [
-      "personal"
-    ]
-  },
   "analytics_policy": {
     "kind": "choice",
     "default": "person",
@@ -480,14 +469,6 @@ export const catalogue: Record<SettingKey, SettingEntry> = {
     "minimum": 0,
     "maximum": 10
   },
-  "presets": {
-    "kind": "names",
-    "default": [],
-    "layers": [
-      "personal"
-    ],
-    "maximum": 3
-  },
   "default_preset": {
     "kind": "whole",
     "default": 0,
@@ -496,13 +477,6 @@ export const catalogue: Record<SettingKey, SettingEntry> = {
     ],
     "minimum": 0,
     "maximum": 3
-  },
-  "signature_block": {
-    "kind": "switch",
-    "default": true,
-    "layers": [
-      "personal"
-    ]
   },
   "double_click": {
     "kind": "choice",
@@ -520,18 +494,6 @@ export const catalogue: Record<SettingKey, SettingEntry> = {
     "default": true,
     "layers": [
       "personal"
-    ]
-  },
-  "slide_submitted_notice": {
-    "kind": "choice",
-    "default": "bell",
-    "layers": [
-      "personal"
-    ],
-    "options": [
-      "email",
-      "bell",
-      "quiet"
     ]
   },
   "shortcut_preset": {

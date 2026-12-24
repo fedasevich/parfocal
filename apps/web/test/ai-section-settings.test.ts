@@ -5,8 +5,9 @@ import {
   decisionCutoffChange,
   decisionCutoffOf,
 } from "../src/screens/admin/workspace-settings-model.ts";
+import { confidenceOfWording, sureText } from "../src/screens/review/ai-wording.ts";
 import { sectionRows } from "../src/screens/settings/sections.ts";
-import { wordingExample } from "../src/screens/settings/wording-example.ts";
+import { sampleObject, wordingExample } from "../src/screens/settings/wording-example.ts";
 import { calibrationLines, trackRecordLines } from "../src/screens/viewer/ai-record-lines.ts";
 import { outlineModeChoices } from "../src/viewer/outline-mode.ts";
 
@@ -32,17 +33,15 @@ test("the catalogue offers the viewer's outline modes and keeps the cutoff lab-o
   assert.equal(settingsCatalogue.inspector_calibration.default, true);
 });
 
-test("the live example follows the chosen wording", () => {
-  assert.match(wordingExample("words"), /tumor/i);
-  assert.match(wordingExample("numbers"), /72%/);
-  assert.match(wordingExample("colour"), /colour/);
-  assert.match(wordingExample("hidden"), /Nothing/);
-  assert.equal(wordingExample("words"), "probably Tumor");
-  assert.equal(wordingExample("numbers"), "Tumor 72%");
-  assert.equal(wordingExample("frequency"), "Tumor, right about 8 in 10 times");
-  assert.equal(wordingExample("colour"), "Tumor, shown in the likely colour.");
-  const all = (["words", "numbers", "frequency", "colour", "hidden"] as const).map(wordingExample);
-  assert.equal(new Set(all).size, 5);
+test("the live example says what a review says for that wording", () => {
+  for (const setting of ["words", "numbers", "frequency", "colour", "hidden"] as const) {
+    const review = sureText(sampleObject, confidenceOfWording[setting]);
+    assert.ok(wordingExample(setting).startsWith(`The AI says T1 is tumor${review}.`), setting);
+  }
+  assert.equal(wordingExample("numbers"), "The AI says T1 is tumor, 72% sure.");
+  assert.equal(wordingExample("hidden"), "The AI says T1 is tumor.");
+  assert.match(wordingExample("words"), /72% sure\. No model is calibrated/);
+  assert.match(wordingExample("colour"), /mark shows it is fairly sure/);
 });
 
 test("the workspace cutoff change keeps the locks and reads back as a number", () => {
