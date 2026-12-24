@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-25
 
+- Owner request 2026-12-25, now TEST-065 (the tests fail only when the app is wrong): check the tests, fix flaky ones, remove those that test nothing and add really good ones. It comes right after the running parts of PILOT-115 (reread the viewer's code), because unreliable tests slow down every other task.
 - Owner request 2026-12-25: go easy on the Mac's memory and processor, remove what is unused and stop stuck commands that agents start. Clean and merged agent worktrees were removed, nothing was stuck, and the lead sweeps orphaned test processes after each agent.
 - PILOT-120 (a link with an unknown value opens the page instead of an error) done. The router lays the checked search values over the raw address, so a dropped value came back and layout=two broke the slide. lenientSearch now returns refused keys as undefined. A unit test covers every key of every route schema, and e2e/wrong-address-values.spec.ts opens the slide with 4 wrong addresses and 14 other pages.
 - Owner request 2026-12-25: use the plan limits as fully as possible without running out, give Gemini through agy the work that makes sense for it, and make sure the app is much better in the morning, without mistakes. Carbon now reviews the changes from v0.133.4 on.
