@@ -1,6 +1,7 @@
 import type { AiLaunch, AiRunSlide, AiRunsPage } from "@parfocal/api-client";
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./a11y.ts";
+import { withResearcherRole } from "./persona.ts";
 
 type Change = "own-slides" | "missing-values";
 
@@ -290,6 +291,7 @@ for (const [width, scheme] of [
   test(`no drawer cuts its title or keeps an empty strip at ${width} px in ${scheme}`, async ({
     page,
   }) => {
+    await withResearcherRole(page);
     await page.setViewportSize({ width, height: 1100 });
     await page.emulateMedia({ colorScheme: scheme });
     await page.addInitScript(() => {
@@ -328,7 +330,10 @@ for (const [width, scheme] of [
         .locator('[data-slot="zone"], [data-slot="drawer-panel"] > div')
         .evaluateAll((nodes) => nodes.filter((node) => !node.textContent?.trim()).length);
       expect(empty).toBe(0);
-      const hasFooter = launch.kind === "model-run" && launch.source !== "imported";
+      const hasFooter =
+        launch.kind === "model-run" &&
+        launch.source !== "imported" &&
+        launch.project_id === "00000000-0000-4000-8003-000000000003";
       await expect(drawer.getByRole("button", { name: "Run again" })).toHaveCount(
         hasFooter ? 1 : 0,
       );

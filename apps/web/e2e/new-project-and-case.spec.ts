@@ -1,4 +1,5 @@
 import type { Page } from "./a11y.ts";
+import { signInAs } from "./persona.ts";
 import { expect, test } from "./telemetry-capture.ts";
 
 const p07 = "00000000-0000-4000-8003-000000000007";
@@ -64,6 +65,7 @@ test("a project and a folder are created through the fake API", async ({ page })
 });
 
 test("a folder in an existing project is created", async ({ page }) => {
+  await signInAs(page, "DH");
   const errors = watchErrors(page);
   const bodies: Record<string, unknown>[] = [];
   page.on("request", (request) => {

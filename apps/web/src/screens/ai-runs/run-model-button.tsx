@@ -11,8 +11,7 @@ import {
 } from "@parfocal/ui/components/dropdown-menu";
 import { Icon } from "@parfocal/ui/components/icon";
 import { useNavigate } from "@tanstack/react-router";
-import { canRunModels } from "../../viewer/run-options.ts";
-import { workspaceRoleOf } from "../../viewer/viewer-access.ts";
+import { mayRunModels } from "../../viewer/viewer-access.ts";
 import { okData } from "../placeholder.tsx";
 
 export function RunModelButton({
@@ -26,11 +25,7 @@ export function RunModelButton({
 }) {
   const me = okData(useGetMe().data);
   const navigate = useNavigate();
-  const tenantRole = workspaceRoleOf(me);
-  const runnable = projects.filter(
-    (project) =>
-      project.archived_at === null && canRunModels({ tenantRole, projectRole: project.my_role }),
-  );
+  const runnable = projects.filter((project) => mayRunModels(me, project));
   const open = (projectId: string) =>
     void navigate({ to: "/projects/$projectId/run-model", params: { projectId } });
   const only = runnable.length === 1 ? runnable[0] : undefined;

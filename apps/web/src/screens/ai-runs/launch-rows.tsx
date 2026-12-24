@@ -14,6 +14,7 @@ import { cn } from "@parfocal/ui/lib/utils";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { now } from "../../clock.ts";
+import { useRunnableProjects } from "../use-runnable-projects.ts";
 import { useAiRunActions } from "./ai-run-actions.ts";
 import {
   type AiRunColumns,
@@ -106,6 +107,7 @@ export function RunsHead({ columns }: { columns: RunColumns }) {
 function RunActions({ launch, onDetails }: { launch: AiLaunch; onDetails: () => void }) {
   const { t } = useLingui();
   const actions = useAiRunActions();
+  const runnable = useRunnableProjects();
   const title = titleOf(launch);
   return (
     <span className="flex justify-end gap-0.5">
@@ -138,7 +140,7 @@ function RunActions({ launch, onDetails }: { launch: AiLaunch; onDetails: () => 
             <Icon name="info" />
             <Trans>Open details</Trans>
           </DropdownMenuItem>
-          {canRunAgain(launch) ? (
+          {canRunAgain(launch) && runnable.has(launch.project_id) ? (
             <DropdownMenuItem onClick={() => actions.runAgain(launch)}>
               <Icon name="retry" />
               <Trans>Run again with these settings</Trans>
@@ -164,8 +166,9 @@ function RunActions({ launch, onDetails }: { launch: AiLaunch; onDetails: () => 
 function RetryRun({ launch }: { launch: AiLaunch }) {
   const { t } = useLingui();
   const actions = useAiRunActions();
+  const runnable = useRunnableProjects();
   const failed = retryable(launch);
-  if (failed.length === 0) return null;
+  if (failed.length === 0 || !runnable.has(launch.project_id)) return null;
   const title = titleOf(launch);
   return (
     <Button

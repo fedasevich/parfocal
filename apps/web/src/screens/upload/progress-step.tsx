@@ -11,6 +11,7 @@ import { cn } from "@parfocal/ui/lib/utils";
 import { Link } from "@tanstack/react-router";
 import { slideLink } from "../../shell/slide-link.ts";
 import { supportHref } from "../../upload/ingest-failure.ts";
+import { useRunnableProjects } from "../use-runnable-projects.ts";
 import { Thumb } from "./parts.tsx";
 import {
   joinAnd,
@@ -284,6 +285,7 @@ export function DoneStep({
   projectId: string;
   projectCode: string;
 }) {
+  const mayRun = useRunnableProjects().has(projectId);
   const { t } = useLingui();
 
   const folderSlides = model.inFolder.map((index) => shortName(batch.slides[index]?.name ?? ""));
@@ -339,7 +341,11 @@ export function DoneStep({
         <Zone
           highlight
           title={t`${plural(count, "slide has", "slides have")} no results`}
-          sub={t`${joinAnd(bare)} came without AI results. Run a model on ${them} now, or leave ${them} and add results later.`}
+          sub={
+            mayRun
+              ? t`${joinAnd(bare)} came without AI results. Run a model on ${them} now, or leave ${them} and add results later.`
+              : t`${joinAnd(bare)} came without AI results. You can add results later.`
+          }
           end={
             <StatusTag tone="accent">
               <Trans>Optional</Trans>
@@ -348,13 +354,15 @@ export function DoneStep({
           data-testid="no-results-zone"
         >
           <div className="mt-1 flex flex-wrap items-center gap-2">
-            <Button
-              nativeButton={false}
-              render={<Link to="/projects/$projectId/run-model" params={{ projectId }} />}
-            >
-              <Icon name="smart" />
-              <Trans>Run a model</Trans>
-            </Button>
+            {mayRun ? (
+              <Button
+                nativeButton={false}
+                render={<Link to="/projects/$projectId/run-model" params={{ projectId }} />}
+              >
+                <Icon name="smart" />
+                <Trans>Run a model</Trans>
+              </Button>
+            ) : null}
             <Button variant="ghost" onClick={() => set({ leaveBare: true })}>
               <Trans>Leave {them}</Trans>
             </Button>

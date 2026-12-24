@@ -37,6 +37,7 @@ import { type Duplicate, shortfallOf } from "../../upload/place.ts";
 import { minutesLeft, slideSteps, timeLeftText } from "../../upload/slide-steps.ts";
 import { useSlideStates } from "../../upload/use-slide-states.ts";
 import { useUploads } from "../../upload/use-uploads.ts";
+import { useRunnableProjects } from "../use-runnable-projects.ts";
 import { DoneRow, ProblemZone } from "./check-step.tsx";
 import { FolderShape, GroupHead, RemoveButton, ResultRow, SlideBlock } from "./files-step.tsx";
 import { LinkImport } from "./link-import.tsx";
@@ -1097,6 +1098,7 @@ function UploadStep({
   const percent = total === 0 ? 0 : Math.min(100, Math.floor((sent / total) * 100));
   const done = entries.filter((entry) => entry.status === "done").length;
   const left = timeLeftText(minutesLeft(sent, total, Date.now() - startedAt));
+  const mayRun = useRunnableProjects().has(projectId);
   const bare = slideEntries.filter(
     (entry) =>
       (entry.uploadId === undefined ? undefined : states[entry.uploadId])?.status === "ready" &&
@@ -1260,23 +1262,29 @@ function UploadStep({
         <Zone
           highlight
           title={t`${plural(bare.length, "slide has", "slides have")} no results`}
-          sub={t`Run a model on them now, or leave them and add results later.`}
+          sub={
+            mayRun
+              ? t`Run a model on them now, or leave them and add results later.`
+              : t`You can add results later.`
+          }
           data-testid="no-results-zone"
         >
           <div className="mt-1 flex flex-wrap items-center gap-2">
-            <Button
-              nativeButton={false}
-              render={
-                <Link
-                  to="/projects/$projectId/run-model"
-                  params={{ projectId }}
-                  search={{ slides: bareSlideIds }}
-                />
-              }
-            >
-              <Icon name="smart" />
-              <Trans>Run a model</Trans>
-            </Button>
+            {mayRun ? (
+              <Button
+                nativeButton={false}
+                render={
+                  <Link
+                    to="/projects/$projectId/run-model"
+                    params={{ projectId }}
+                    search={{ slides: bareSlideIds }}
+                  />
+                }
+              >
+                <Icon name="smart" />
+                <Trans>Run a model</Trans>
+              </Button>
+            ) : null}
             {annotateLink}
             <Button variant="ghost" onClick={() => setLeaveBare(true)}>
               <Trans>Leave them</Trans>

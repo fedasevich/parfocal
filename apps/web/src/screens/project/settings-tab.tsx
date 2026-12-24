@@ -1,8 +1,12 @@
 import { t } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
+  ApiError,
+  type ClassDraft,
+  getListProjectClassesQueryKey,
   type Project,
   type ProjectClass,
+  useGetMe,
   useGetOpinionForm,
   useGetProjectImports,
   useGetProjectOverview,
@@ -10,7 +14,9 @@ import {
   useListProjectClasses,
   useListReviewTasks,
   useListStudyTemplates,
+  useSetProjectClasses,
 } from "@parfocal/api-client";
+import { Banner } from "@parfocal/ui/components/banner";
 import { Button } from "@parfocal/ui/components/button";
 import { Icon } from "@parfocal/ui/components/icon";
 import { Keycap } from "@parfocal/ui/components/keycap";
@@ -19,8 +25,10 @@ import { RadioGroup, RadioGroupItem } from "@parfocal/ui/components/radio-group"
 import { Switch } from "@parfocal/ui/components/switch";
 import { Hint, Zone, Zones } from "@parfocal/ui/components/zone";
 import { lazyText } from "@parfocal/ui/lib/lazy-text";
+import { useQueryClient } from "@tanstack/react-query";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useState } from "react";
+import { ownsOpenProject, workspaceRoleOf } from "../../viewer/viewer-access.ts";
 import { formatClock, formatDayMonth } from "../format.ts";
 import { okData } from "../placeholder.tsx";
 import { AddClassModal } from "./add-class-modal.tsx";
@@ -48,13 +56,27 @@ function ToggleRow({
   title,
   detail,
   on,
+  editable,
   onChange,
 }: {
   title: string;
   detail: string;
   on: boolean;
+  editable: boolean;
   onChange: (on: boolean) => void;
 }) {
+  const { t } = useLingui();
+  if (!editable) {
+    return (
+      <div className="flex items-center justify-between gap-4 py-1.5">
+        <span className="grid gap-0.5">
+          <b className="text-body-sm font-semibold text-fg">{title}</b>
+          <small className="text-body-sm text-fg-dim">{detail}</small>
+        </span>
+        <span className="text-body-sm font-medium text-fg">{on ? t`On` : t`Off`}</span>
+      </div>
+    );
+  }
   return (
     <label className="flex cursor-pointer items-center justify-between gap-4 py-1.5">
       <span className="grid gap-0.5">
@@ -109,6 +131,13 @@ export function SettingsTab({
   const form = okData(useGetOpinionForm(project.id).data);
   const imports = okData(useGetProjectImports(project.id).data);
   const { value, change } = useProjectChange(project, toast);
+  const me = okData(useGetMe().data);
+  const admin =
+    me?.workspaces.find((workspace) => workspace.tenant_id === me.active_tenant_id)
+      ?.admin_rights === true;
+  const archived = project.archived_at !== null;
+  const editable = ownsOpenProject(project);
+  const deletable = project.my_role === "owner" && workspaceRoleOf(me) !== "study-participant";
   const arrivedAt = imports?.last_arrival ? new Date(imports.last_arrival.at) : null;
   const arrival = arrivedAt ? `${formatDayMonth(arrivedAt)} ${formatClock(arrivedAt)}` : "";
   const hash = useLocation({ select: (location) => location.hash });
@@ -117,7 +146,38 @@ export function SettingsTab({
       document.getElementById(automaticImportsId)?.scrollIntoView({ block: "start" });
     }
   }, [hash]);
-  const [extra, setExtra] = useState<NewClass[]>([]);
+  const queryClient = useQueryClient();
+  const setClasses = useSetProjectClasses();
+  const [classError, setClassError] = useState<string | null>(null);
+  const saveClasses = async (next: ClassDraft[]) => {
+    const response = await setClasses.mutateAsync({
+      projectId: project.id,
+      data: { classes: next },
+    });
+    if (response.status !== 200) throw new Error("The classes were not saved");
+    queryClient.setQueryData(getListProjectClassesQueryKey(project.id), response);
+    return response.data;
+  };
+  const addNewClass = async (item: NewClass) => {
+    setClassError(null);
+    const before = classes;
+    try {
+      const saved = await saveClasses([...before, item]);
+      closeModal();
+      toast(t`${item.name} is a class in ${project.code}, on key ${item.key}`, () => {
+        const kept = saved.filter((other) => before.some((old) => old.id === other.id));
+        void saveClasses(kept).catch(() => toast(t`The class was not removed. Try again.`));
+      });
+      return true;
+    } catch (error) {
+      setClassError(
+        error instanceof ApiError && error.problem?.code === "colours-too-close"
+          ? t`This color is hard to tell apart from another class or a mark. Pick another color.`
+          : t`The class was not saved. Try again.`,
+      );
+      return false;
+    }
+  };
   const [deleting, setDeleting] = useState(false);
   const askedToAdd =
     addPerson !== undefined && !project.members.some((member) => member.user_id === addPerson);
@@ -138,23 +198,41 @@ export function SettingsTab({
     })
     .filter(Boolean)
     .join(", ");
+  const owners = project.members
+    .filter((member) => member.role === "owner")
+    .map((member) => people.byId(member.user_id)?.name)
+    .filter(Boolean)
+    .join(", ");
+  const chosenTemplate = templates.find((item) => item.id === chosen);
   return (
     <div
       className="grid grid-cols-2 items-start gap-(--space-zone) pb-1.5"
       data-testid="project-settings"
     >
+      {editable ? null : (
+        <Banner tone="info" inline className="col-span-2" data-testid="settings-read-only">
+          {archived ? (
+            <Trans>This project is archived. Restore it to change its settings.</Trans>
+          ) : owners ? (
+            <Trans>Only the project owners can change these settings: {owners}.</Trans>
+          ) : (
+            <Trans>Only a project owner can change these settings.</Trans>
+          )}
+        </Banner>
+      )}
       <Zones>
         <NameZone
           key={value.name}
           colour={value.colour}
           name={value.name}
+          editable={editable}
           onRename={(name) => change({ name })}
           onColourChange={(colour) => change({ colour })}
         />
         <ProtocolZone
           key={project.protocol}
           protocol={value.protocol}
-          editable={project.my_role === "owner"}
+          editable={editable}
           onSave={(protocol) => change({ protocol })}
         />
         <Zone
@@ -170,12 +248,14 @@ export function SettingsTab({
               title={t`Blind review`}
               detail={t`Reviewers see each other only after they submit.`}
               on={value.blinded}
+              editable={editable}
               onChange={(blinded) => change({ blinded })}
             />
             <ToggleRow
               title={t`Hide the AI for a first read`}
               detail={t`Reviewers mark the slide first, then the AI result is shown.`}
               on={value.ai_hidden_first_read}
+              editable={editable}
               onChange={(hidden) => change({ ai_hidden_first_read: hidden })}
             />
           </div>
@@ -184,7 +264,19 @@ export function SettingsTab({
           title={t`Study template`}
           sub={t`Fills in a new review task and lays out its report.`}
         >
+          {editable ? null : (
+            <p className="m-0 text-body-sm text-fg">
+              {chosenTemplate ? (
+                <Trans>
+                  {chosenTemplate.name} v{chosenTemplate.version}
+                </Trans>
+              ) : (
+                <Trans>None</Trans>
+              )}
+            </p>
+          )}
           <RadioGroup
+            className={editable ? undefined : "hidden"}
             aria-label={t`Study template`}
             value={chosen}
             onValueChange={(next) => change({ study_template_id: String(next) })}
@@ -226,24 +318,31 @@ export function SettingsTab({
                 </small>
               ) : null}
             </span>
-            <Button
-              size="sm"
-              nativeButton={false}
-              render={
-                <Link
-                  to="/projects/$projectId/upload"
-                  params={{ projectId: project.id }}
-                  search={{ scene: "api" }}
-                />
-              }
-            >
-              <Trans>Manage</Trans>
-            </Button>
+            {admin ? (
+              <Button
+                size="sm"
+                nativeButton={false}
+                render={
+                  <Link
+                    to="/projects/$projectId/upload"
+                    params={{ projectId: project.id }}
+                    search={{ scene: "api" }}
+                  />
+                }
+              >
+                <Trans>Manage</Trans>
+              </Button>
+            ) : (
+              <span className="text-body-sm text-fg-dim">
+                <Trans>Workspace admins connect sources.</Trans>
+              </span>
+            )}
           </div>
         </Zone>
         <IdMatchingZone
           iou={value.match_iou}
           distance={value.match_distance_um}
+          editable={editable}
           onChange={change}
         />
       </Zones>
@@ -257,14 +356,16 @@ export function SettingsTab({
             </>
           }
           end={
-            <Link
-              to="/projects/$projectId"
-              params={{ projectId: project.id }}
-              search={{ tab: "settings", modal: "addcls" }}
-              className="text-body-sm font-medium text-accent hover:underline"
-            >
-              <Trans>Add a class</Trans>
-            </Link>
+            editable ? (
+              <Link
+                to="/projects/$projectId"
+                params={{ projectId: project.id }}
+                search={{ tab: "settings", modal: "addcls" }}
+                className="text-body-sm font-medium text-accent hover:underline"
+              >
+                <Trans>Add a class</Trans>
+              </Link>
+            ) : null
           }
         >
           <div className="grid" data-testid="project-classes">
@@ -274,9 +375,6 @@ export function SettingsTab({
                 item={item}
                 note={item.name === "Tumor" ? t`T regions, C cells` : "C cells"}
               />
-            ))}
-            {extra.map((item) => (
-              <ClassRow key={item.name} item={item} note={t`C cells · added by you`} />
             ))}
           </div>
           {remembered ? (
@@ -289,9 +387,11 @@ export function SettingsTab({
           title={t`Opinion form`}
           sub={t`Asked once per slide, after the objects.`}
           end={
-            <Link to="/admin" className="text-body-sm font-medium text-accent hover:underline">
-              <Trans>Edit the form</Trans>
-            </Link>
+            admin ? (
+              <Link to="/admin" className="text-body-sm font-medium text-accent hover:underline">
+                <Trans>Edit the form</Trans>
+              </Link>
+            ) : null
           }
         >
           <ol className="m-0 grid list-none gap-2 p-0">
@@ -310,9 +410,11 @@ export function SettingsTab({
         <Zone
           title={t`Members`}
           end={
-            <Link to="/admin" className="text-body-sm font-medium text-accent hover:underline">
-              <Trans>Invite people</Trans>
-            </Link>
+            admin ? (
+              <Link to="/admin" className="text-body-sm font-medium text-accent hover:underline">
+                <Trans>Invite people</Trans>
+              </Link>
+            ) : null
           }
         >
           <div className="grid grid-cols-2 gap-x-4 gap-y-3">
@@ -326,7 +428,7 @@ export function SettingsTab({
             ))}
           </div>
         </Zone>
-        {project.my_role === "owner" ? (
+        {deletable ? (
           <Zone
             title={t`Danger zone`}
             sub={t`Deleting hides the project from every list and link. Nothing is erased, and an owner can restore it.`}
@@ -355,22 +457,20 @@ export function SettingsTab({
           onClose={() => setDeleting(false)}
         />
       ) : null}
-      {askedToAdd ? (
+      {askedToAdd && editable ? (
         <AddPersonDialog project={project} userId={addPerson} toast={toast} onClose={closeModal} />
       ) : null}
       <AddClassModal
-        open={addClass}
+        open={addClass && editable}
         projectCode={project.code}
-        taken={[...classes, ...extra]}
-        onClose={closeModal}
-        onAdd={(item) => {
-          const before = extra;
-          setExtra([...extra, item]);
+        taken={classes}
+        saving={setClasses.isPending}
+        error={classError}
+        onClose={() => {
+          setClassError(null);
           closeModal();
-          toast(t`${item.name} is a class in ${project.code}, on key ${item.key}`, () =>
-            setExtra(before),
-          );
         }}
+        onAdd={addNewClass}
       />
     </div>
   );

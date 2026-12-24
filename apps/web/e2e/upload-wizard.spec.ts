@@ -2,6 +2,7 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, type Page, test } from "./a11y.ts";
+import { signInAs } from "./persona.ts";
 
 const p07 = "00000000-0000-4000-8003-000000000007";
 const storage = "http://127.0.0.1:9161/e2e";
@@ -273,6 +274,7 @@ test("a result added for a slide goes under it and Undo sends it back", async ({
 test("a folder dropped on a project is sorted, an unmatched result is placed, and the upload runs on in the jobs tray", async ({
   page,
 }) => {
+  await signInAs(page, "DH");
   const gate = await fakeStorage(page, true);
   await page.goto(`/projects/${p07}`);
   await expect(page.getByTestId("project-page")).toBeVisible();
@@ -328,6 +330,7 @@ test("a folder dropped on a project is sorted, an unmatched result is placed, an
 });
 
 test("a slide opens from the upload while its results are still being placed", async ({ page }) => {
+  await signInAs(page, "DH");
   await fakeStorage(page, false);
   await page.goto(`/projects/${p07}`);
   await expect(page.getByTestId("project-page")).toBeVisible();
@@ -353,6 +356,7 @@ test("a slide opens from the upload while its results are still being placed", a
 test("the done step offers Annotate these slides and opens the task stepper with them chosen", async ({
   page,
 }) => {
+  await signInAs(page, "DH");
   await fakeStorage(page, false);
   await page.goto(`/projects/${p07}`);
   await expect(page.getByTestId("project-page")).toBeVisible();

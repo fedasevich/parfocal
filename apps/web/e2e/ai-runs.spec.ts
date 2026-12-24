@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import type { Page } from "@playwright/test";
 import { expect, test } from "./a11y.ts";
+import { withResearcherRole } from "./persona.ts";
 
 const openRuns = async (page: Page, search = "") => {
   await page.goto(`/ai-runs${search}`);
@@ -12,6 +13,7 @@ const runModel = (page: Page) => page.getByRole("dialog", { name: "Run a model" 
 test("AI runs filter by project and GPU, open a launch in place and in the drawer, and export", async ({
   page,
 }) => {
+  await withResearcherRole(page);
   await page.goto("/ai-runs");
   await expect(page.getByRole("heading", { name: "AI runs" })).toBeVisible({ timeout: 20_000 });
   await expect(page.getByRole("link", { name: "AI runs" })).toBeVisible();

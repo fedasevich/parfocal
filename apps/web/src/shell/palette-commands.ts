@@ -28,6 +28,7 @@ export type PaletteEntry = {
 
 export type PaletteContext = {
   projectId: string;
+  runProjectId: string | undefined;
   onSlide: boolean;
   developerMode: boolean;
   developerAllowed: boolean;
@@ -120,7 +121,7 @@ function settingEntries(ctx: PaletteContext): PaletteEntry[] {
 }
 
 function actionEntries(ctx: PaletteContext): PaletteEntry[] {
-  const { projectId } = ctx;
+  const { projectId, runProjectId } = ctx;
   const entries: PaletteEntry[] = [];
   if (ctx.onSlide) {
     entries.push({
@@ -142,14 +143,18 @@ function actionEntries(ctx: PaletteContext): PaletteEntry[] {
       keywords: ["import", "add slides"],
       run: () => ctx.go(destinations.upload(projectId)),
     },
-    {
-      id: "run-model",
-      group: "Actions",
-      icon: "smart",
-      label: "Run a model",
-      keywords: ["ai", "analyse", "analyze"],
-      run: () => ctx.go(destinations.runModel(projectId)),
-    },
+    ...(runProjectId === undefined
+      ? []
+      : [
+          {
+            id: "run-model",
+            group: "Actions" as const,
+            icon: "smart" as const,
+            label: "Run a model",
+            keywords: ["ai", "analyse", "analyze"],
+            run: () => ctx.go(destinations.runModel(runProjectId)),
+          },
+        ]),
     {
       id: "new-task",
       group: "Actions",

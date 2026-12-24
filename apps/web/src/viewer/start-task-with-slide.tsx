@@ -4,8 +4,12 @@ import { Button } from "@parfocal/ui/components/button";
 import { Icon } from "@parfocal/ui/components/icon";
 import { useNavigate } from "@tanstack/react-router";
 import { okData } from "../screens/placeholder.tsx";
-import { canRunModels } from "./run-options.ts";
-import { mayManageTasks, readsWholeProject, workspaceRoleOf } from "./viewer-access.ts";
+import {
+  mayManageTasks,
+  mayRunModels,
+  readsWholeProject,
+  workspaceRoleOf,
+} from "./viewer-access.ts";
 
 export function useCanStartTask(projectId: string, inTask: boolean): boolean {
   const me = okData(useGetMe().data);
@@ -17,7 +21,7 @@ export function useCanStartTask(projectId: string, inTask: boolean): boolean {
 export function useCanRunModels(projectId: string): boolean {
   const me = okData(useGetMe().data);
   const project = okData(useGetProject(projectId).data);
-  return canRunModels({ tenantRole: workspaceRoleOf(me), projectRole: project?.my_role });
+  return mayRunModels(me, project);
 }
 
 export function useReadsWholeProject(projectId: string): boolean {

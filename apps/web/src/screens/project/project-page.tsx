@@ -37,6 +37,7 @@ import {
   useCanStartTask,
   useReadsWholeProject,
 } from "../../viewer/start-task-with-slide.tsx";
+import { ownsOpenProject } from "../../viewer/viewer-access.ts";
 import { markTried } from "../home/getting-started.ts";
 import { okData } from "../placeholder.tsx";
 import { NewFolderDialog } from "./drawers.tsx";
@@ -177,12 +178,13 @@ export function ProjectPage({
 
   const members =
     people.members.length > 0 ? project.members.map((member) => people.byId(member.user_id)) : [];
+  const mayChange = ownsOpenProject(project);
   return (
     <main
       data-testid="project-page"
       className="relative flex min-h-0 min-w-0 flex-1 flex-col bg-(--page) text-fg"
       onDragOver={(event) => {
-        if (!Array.from(event.dataTransfer.types).includes("Files")) return;
+        if (!mayChange || !Array.from(event.dataTransfer.types).includes("Files")) return;
         event.preventDefault();
         setDragOver(true);
       }}
@@ -190,7 +192,7 @@ export function ProjectPage({
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragOver(false);
       }}
       onDrop={(event) => {
-        if (!Array.from(event.dataTransfer.types).includes("Files")) return;
+        if (!mayChange || !Array.from(event.dataTransfer.types).includes("Files")) return;
         event.preventDefault();
         setDragOver(false);
         void readDropped(event.dataTransfer).then((items) => {
@@ -269,18 +271,26 @@ export function ProjectPage({
             </p>
           </div>
           <div className="flex flex-none flex-wrap items-center gap-2">
-            <Button
-              nativeButton={false}
-              data-tour="project-upload"
-              render={<Link to="/projects/$projectId/upload" params={{ projectId }} />}
-            >
-              <Icon name="upload" />
-              <Trans>Upload</Trans>
-            </Button>
-            <Button variant="primary" data-testid="new-folder" onClick={() => setNewFolder(true)}>
-              <Icon name="folder" />
-              <Trans>New folder</Trans>
-            </Button>
+            {mayChange ? (
+              <>
+                <Button
+                  nativeButton={false}
+                  data-tour="project-upload"
+                  render={<Link to="/projects/$projectId/upload" params={{ projectId }} />}
+                >
+                  <Icon name="upload" />
+                  <Trans>Upload</Trans>
+                </Button>
+                <Button
+                  variant="primary"
+                  data-testid="new-folder"
+                  onClick={() => setNewFolder(true)}
+                >
+                  <Icon name="folder" />
+                  <Trans>New folder</Trans>
+                </Button>
+              </>
+            ) : null}
             {mayStart ? (
               <Button
                 nativeButton={false}

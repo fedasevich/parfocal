@@ -50,6 +50,7 @@ import { usePeople } from "../people.ts";
 import { okData } from "../placeholder.tsx";
 import { useSlideProgress } from "../slide-progress.ts";
 import { SlideThumb } from "../slide-thumb.tsx";
+import { useRunnableProjects } from "../use-runnable-projects.ts";
 import { ActivityCard } from "./activity-card.tsx";
 import { Announcements } from "./announcements.tsx";
 import { DotRow, SideCard } from "./cards.tsx";
@@ -178,6 +179,7 @@ function QuickActions({
 
   const goTo = useGoTo();
   const overlay = useOverlay();
+  const runProjectId = useRunnableProjects().pick(undefined);
   const mayCreateProjects = useCanCreateProjects();
   const actions: QuickAction[] = [
     {
@@ -186,15 +188,19 @@ function QuickActions({
       text: t`Slides and their AI results`,
       run: () => void goTo(destinations.upload(projectId)),
     },
-    {
-      icon: "smart",
-      title: t`Run a model`,
-      text:
-        slidesWithoutResults > 0
-          ? t`${plural(slidesWithoutResults, "slide")} ${slidesWithoutResults === 1 ? "has" : "have"} no results yet`
-          : t`Every slide has results`,
-      run: () => void goTo(destinations.runModel(projectId)),
-    },
+    ...(runProjectId === undefined
+      ? []
+      : [
+          {
+            icon: "smart" as const,
+            title: t`Run a model`,
+            text:
+              slidesWithoutResults > 0
+                ? t`${plural(slidesWithoutResults, "slide")} ${slidesWithoutResults === 1 ? "has" : "have"} no results yet`
+                : t`Every slide has results`,
+            run: () => void goTo(destinations.runModel(runProjectId)),
+          },
+        ]),
     {
       icon: "users",
       title: t`New review task`,

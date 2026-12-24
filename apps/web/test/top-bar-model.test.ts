@@ -16,7 +16,7 @@ test("the slide picker summary reads folder, n of N and the result set count", (
 });
 
 test("the more menu lists share, add a result set, run a model, compare, focus, shortcuts and settings", () => {
-  const items = topBarMoreItems({ ...base, mode: "full", go: () => undefined });
+  const items = topBarMoreItems({ ...base, mode: "full", mayRun: true, go: () => undefined });
   assert.deepEqual(
     items.map((item) => item.label),
     [
@@ -33,7 +33,12 @@ test("the more menu lists share, add a result set, run a model, compare, focus, 
 
 test("each more item opens its destination and the annotate menu adds a second opinion", () => {
   const visited: string[] = [];
-  const items = topBarMoreItems({ ...base, mode: "annotate", go: (href) => visited.push(href) });
+  const items = topBarMoreItems({
+    ...base,
+    mode: "annotate",
+    mayRun: true,
+    go: (href) => visited.push(href),
+  });
   for (const item of items) item.onSelect?.();
   assert.equal(visited.length, items.length - 1);
   assert.ok(visited.includes("/projects/p1/run-model"));
@@ -48,6 +53,7 @@ test("project destinations do nothing before the project is known", () => {
     ...base,
     projectId: "",
     mode: "full",
+    mayRun: true,
     go: (href) => visited.push(href),
   });
   for (const item of items) item.onSelect?.();

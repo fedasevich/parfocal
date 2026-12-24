@@ -645,6 +645,11 @@ msgstr "{0} by you"
 msgid "{0} came without AI results. Run a model on {them} now, or leave {them} and add results later."
 msgstr "{0} came without AI results. Run a model on {them} now, or leave {them} and add results later."
 
+#. placeholder {0}: joinAnd(bare)
+#: src/screens/upload/progress-step.tsx
+msgid "{0} came without AI results. You can add results later."
+msgstr "{0} came without AI results. You can add results later."
+
 #. placeholder {0}: openCells.length
 #. placeholder {1}: openCells.length === 1 ? "" : "s"
 #. placeholder {2}: openCells.length === 1 ? "is" : "are"
@@ -1590,7 +1595,9 @@ msgstr "{0} used. {split}"
 msgid "{0} uses {1} as a set or a chord, so one of its keys would stop working. Change {2} first, or pick another key."
 msgstr "{0} uses {1} as a set or a chord, so one of its keys would stop working. Change {2} first, or pick another key."
 
+#. placeholder {0}: chosenTemplate.name
 #. placeholder {0}: item.name
+#. placeholder {1}: chosenTemplate.version
 #. placeholder {1}: item.version
 #: src/screens/project/settings-tab.tsx
 msgid "{0} v{1}"
@@ -3177,6 +3184,10 @@ msgstr "A project holds slides, AI results and review tasks. Folders are optiona
 msgid "A project keeps its slides, its review tasks and its settings in these three tabs."
 msgstr "A project keeps its slides, its review tasks and its settings in these three tabs."
 
+#: src/viewer/no-classes-card.tsx
+msgid "A project owner can add classes in the project settings."
+msgstr "A project owner can add classes in the project settings."
+
 #: src/app-tour/tour-chapters.ts
 msgid "A project page has three tabs, Slides, Review tasks and Settings. The numbers on the tabs count what is inside."
 msgstr "A project page has three tabs, Slides, Review tasks and Settings. The numbers on the tabs count what is inside."
@@ -3807,6 +3818,14 @@ msgstr "Adjudications"
 #: src/app-tour/tour-host.tsx
 msgid "adjudicator"
 msgstr "adjudicator"
+
+#: src/screens/disagreements/outline-settle.tsx
+msgid "Adjust the AI's outline if it is wrong."
+msgstr "Adjust the AI's outline if it is wrong."
+
+#: src/screens/disagreements/outline-settle.tsx
+msgid "Adjust the drawn outline if it is wrong."
+msgstr "Adjust the drawn outline if it is wrong."
 
 #: src/screens/disagreements/outline-settle.tsx
 msgid "Adjust the outline"
@@ -5162,10 +5181,6 @@ msgstr "By project"
 #: src/screens/dataset/dataset-screen.tsx
 msgid "by the filters"
 msgstr "by the filters"
-
-#: src/screens/project/settings-tab.tsx
-msgid "C cells · added by you"
-msgstr "C cells · added by you"
 
 #: src/screens/developer/developer-screen.tsx
 msgid "Cached"
@@ -7506,12 +7521,12 @@ msgid "DRAFT watermark until signed off"
 msgstr "DRAFT watermark until signed off"
 
 #: src/viewer/stage-shape-edit.tsx
-msgid "Drag a point or the outline of {object}. Drag the dot on an edge to add a point, Alt+click a point or select it and press Backspace to remove it. Done saves the outline once, Esc discards it."
-msgstr "Drag a point or the outline of {object}. Drag the dot on an edge to add a point, Alt+click a point or select it and press Backspace to remove it. Done saves the outline once, Esc discards it."
+msgid "Drag a point or the outline of {object}. Drag a small dot between two points to add one. Alt+click a point, or select it and press Backspace, to remove it. Done saves the outline."
+msgstr "Drag a point or the outline of {object}. Drag a small dot between two points to add one. Alt+click a point, or select it and press Backspace, to remove it. Done saves the outline."
 
 #: src/screens/disagreements/outline-settle.tsx
-msgid "Drag a point, or the dot on an edge to add one. Select a point and press Backspace to remove it. Done settles the outline, and decision keys wait until then."
-msgstr "Drag a point, or the dot on an edge to add one. Select a point and press Backspace to remove it. Done settles the outline, and decision keys wait until then."
+msgid "Drag a point, or a small dot between two points to add one. Select a point and press Backspace to remove it. Done settles the outline, and decision keys wait until then."
+msgstr "Drag a point, or a small dot between two points to add one. Select a point and press Backspace to remove it. Done settles the outline, and decision keys wait until then."
 
 #: ../../packages/ui/src/components/report-editor.tsx
 msgid "Drag one onto the page, or click it to add it after the selected block."
@@ -7560,14 +7575,6 @@ msgstr "Draw a line across {splitting} to split it into parts."
 #: src/screens/disagreements/outline-settle.tsx
 msgid "Draw a new outline"
 msgstr "Draw a new outline"
-
-#: src/screens/disagreements/outline-settle.tsx
-msgid "Draw a new outline if the AI's is wrong."
-msgstr "Draw a new outline if the AI's is wrong."
-
-#: src/screens/disagreements/outline-settle.tsx
-msgid "Draw a new outline if the drawn one is wrong."
-msgstr "Draw a new outline if the drawn one is wrong."
 
 #: src/app-tour/tour-chapters.ts
 msgid "Draw an outline or place a cell on the slide, pick its class, and edit any imported or AI object. Every change saves at once."
@@ -12593,6 +12600,7 @@ msgstr "none"
 #: src/screens/developer/developer-screen.tsx
 #: src/screens/my-work/parts.tsx
 #: src/screens/new-task/send-step.tsx
+#: src/screens/project/settings-tab.tsx
 #: src/screens/review/viewer-frame.tsx
 msgid "None"
 msgstr "None"
@@ -13232,6 +13240,7 @@ msgstr "Of {version}, started by {who} on {started}, finished on {0}"
 
 #: src/screens/annotate-task/new-annotate-task.tsx
 #: src/screens/new-task/send-step.tsx
+#: src/screens/project/settings-tab.tsx
 msgid "Off"
 msgstr "Off"
 
@@ -13296,6 +13305,7 @@ msgstr "on"
 
 #: src/screens/annotate-task/new-annotate-task.tsx
 #: src/screens/new-task/send-step.tsx
+#: src/screens/project/settings-tab.tsx
 msgid "On"
 msgstr "On"
 
@@ -13413,6 +13423,10 @@ msgstr "One tile at a time, up to 4 at once. The origin is in level 0 pixels."
 msgid "One unsure"
 msgstr "One unsure"
 
+#: src/screens/project/settings-tab.tsx
+msgid "Only a project owner can change these settings."
+msgstr "Only a project owner can change these settings."
+
 #: src/study/prepare-participant.tsx
 msgid "Only a workspace admin can prepare or remove a participant."
 msgstr "Only a workspace admin can prepare or remove a participant."
@@ -13460,6 +13474,10 @@ msgstr "Only the header and footer. You add the blocks."
 #: src/screens/refusals.ts
 msgid "Only the people assigned to this task can do that. You can look at it read only."
 msgstr "Only the people assigned to this task can do that. You can look at it read only."
+
+#: src/screens/project/settings-tab.tsx
+msgid "Only the project owners can change these settings: {owners}."
+msgstr "Only the project owners can change these settings: {owners}."
 
 #: src/screens/settings/settings-screen.tsx
 msgid "Only this device"
@@ -14518,6 +14536,10 @@ msgstr "Pick it from the presets menu."
 msgid "Pick one outline or draw a new one."
 msgstr "Pick one outline or draw a new one."
 
+#: src/screens/disagreements/outline-settle.tsx
+msgid "Pick one outline, or adjust it yourself."
+msgstr "Pick one outline, or adjust it yourself."
+
 #: src/screens/new-task/reviewers-step.tsx
 msgid "Pick someone else"
 msgstr "Pick someone else"
@@ -15246,11 +15268,6 @@ msgstr "Rectangle"
 #: src/viewer/stage-outline-tools.tsx
 msgid "Redo"
 msgstr "Redo"
-
-#. placeholder {0}: row.object
-#: src/screens/disagreements/queue-screen.tsx
-msgid "Redraw {0} myself"
-msgstr "Redraw {0} myself"
 
 #: src/screens/review/object-card.tsx
 #: src/viewer/stage-guided-card.tsx
@@ -16715,6 +16732,7 @@ msgstr "Saves exactly these objects once, with a number and a checksum, so you c
 
 #: ../../packages/ui/src/components/viewer-notices.tsx
 #: src/screens/input-traces/input-traces.tsx
+#: src/screens/project/add-class-modal.tsx
 msgid "Saving"
 msgstr "Saving"
 
@@ -19416,6 +19434,14 @@ msgstr "The change is listed with the evaluation."
 msgid "The changes were not saved."
 msgstr "The changes were not saved."
 
+#: src/screens/project/settings-tab.tsx
+msgid "The class was not removed. Try again."
+msgstr "The class was not removed. Try again."
+
+#: src/screens/project/settings-tab.tsx
+msgid "The class was not saved. Try again."
+msgstr "The class was not saved. Try again."
+
 #: src/screens/review/object-comments.tsx
 msgid "The comment did not save. Try again."
 msgstr "The comment did not save. Try again."
@@ -20551,6 +20577,10 @@ msgstr "This browser could not take a screenshot, so only your text is sent."
 msgid "This browser holds an older task set, not the {0} round 5 tasks. A participant who starts in this browser gets these tasks."
 msgstr "This browser holds an older task set, not the {0} round 5 tasks. A participant who starts in this browser gets these tasks."
 
+#: src/screens/project/settings-tab.tsx
+msgid "This color is hard to tell apart from another class or a mark. Pick another color."
+msgstr "This color is hard to tell apart from another class or a mark. Pick another color."
+
 #: ../../packages/ui/src/components/settings-dialog.tsx
 msgid "This computer"
 msgstr "This computer"
@@ -20654,6 +20684,10 @@ msgstr "This project has no classes"
 #: src/screens/annotate-task/new-annotate-task.tsx
 msgid "This project has no slides yet. Upload some first."
 msgstr "This project has no slides yet. Upload some first."
+
+#: src/screens/project/settings-tab.tsx
+msgid "This project is archived. Restore it to change its settings."
+msgstr "This project is archived. Restore it to change its settings."
 
 #. placeholder {0}: removal.reviewers
 #. placeholder {1}: removal.slides
@@ -22605,6 +22639,10 @@ msgstr "Worklist rows"
 msgid "Workspace"
 msgstr "Workspace"
 
+#: src/screens/project/settings-tab.tsx
+msgid "Workspace admins connect sources."
+msgstr "Workspace admins connect sources."
+
 #: ../../packages/ui/src/components/report-editor.tsx
 msgid "Workspace logo"
 msgstr "Workspace logo"
@@ -22735,6 +22773,10 @@ msgstr "You are offline, so nothing was saved. Try again when the connection is 
 #: src/help/help-dialog.tsx
 msgid "You are running {appVersion}"
 msgstr "You are running {appVersion}"
+
+#: src/screens/upload/live-wizard.tsx
+msgid "You can add results later."
+msgstr "You can add results later."
 
 #: src/screens/project/add-person-dialog.tsx
 msgid "You can change their role later in the project settings."
