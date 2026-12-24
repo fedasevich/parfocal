@@ -288,3 +288,4 @@ One file per measured run, named `YYYY-MM-DD-short-topic.md`. Copy [_template.md
 | 2026-12-24 | [The workspace settings under Admin](2026-12-24-admin-settings-walk.md) | PILOT-111 | walkthrough |
 | 2026-12-24 | [A fast scroll on a real Mac trackpad was read as a mouse and zoomed, and every recorded scroll pans now](2026-12-24-mac-trackpad-recordings.md) | VIEW-021 | baseline |
 | 2026-12-24 | [A Windows touchpad scroll that starts with small whole steps was read as a mouse and zoomed, and every recorded scroll pans now](2026-12-24-windows-mouse-and-touchpad-recordings.md) | VIEW-021 | baseline |
+| 2026-12-24 | [The viewer's own code reread line by line, part 1 of 11](2026-12-24-viewer-code-reread.md) | PILOT-115 | code review |
