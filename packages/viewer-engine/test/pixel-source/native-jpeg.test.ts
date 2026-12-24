@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { after, describe, it } from "node:test";
+import { setTimeout as sleep } from "node:timers/promises";
 import { syntheticDir } from "@parfocal/test-fixtures";
 import { getDecoder } from "geotiff";
 import {
@@ -130,6 +131,48 @@ describe("native JPEG decode with per-file validation", () => {
     const decoded = await report(source);
     assert.equal(decoded.jpeg, "script");
     assert.equal(decoded.reason, "unavailable");
+  });
+
+  it("probes again on the next read when the probe tile could not be read", async () => {
+    let offline = false;
+    const source = await openTiffSource({
+      formatId: "generic-tiff",
+      url: served.url("/synthetic/synthetic-jpeg.tiff"),
+      nativeJpeg: faithfulDecoder,
+      fetch: (input, init) =>
+        offline ? Promise.reject(new TypeError("Failed to fetch")) : fetch(input, init),
+    });
+    offline = true;
+    assert.equal((await report(source)).jpeg, "script");
+    offline = false;
+    present(await source.getTile({ level: 0, x: 1, y: 1 }));
+    const decoded = await report(source);
+    assert.equal(decoded.jpeg, "native");
+    assert.equal(decoded.reason, "agreed");
+    assert.equal(decoded.nativeReads, 1);
+  });
+
+  it("stops probing after three probe tiles that could not be read", async () => {
+    let offline = false;
+    let refused = 0;
+    const source = await openTiffSource({
+      formatId: "generic-tiff",
+      url: served.url("/synthetic/synthetic-jpeg.tiff"),
+      nativeJpeg: faithfulDecoder,
+      fetch: (input, init) => {
+        if (!offline) return fetch(input, init);
+        refused++;
+        return Promise.reject(new TypeError("Failed to fetch"));
+      },
+    });
+    offline = true;
+    for (let probe = 0; probe < 3; probe++) await report(source);
+    await sleep(20);
+    const afterThree = refused;
+    assert.equal((await report(source)).reason, "unavailable");
+    await sleep(20);
+    assert.ok(afterThree >= 3);
+    assert.equal(refused, afterThree);
   });
 
   it("falls back for one read when the native decode of a tile fails later", async () => {

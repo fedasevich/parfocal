@@ -48,6 +48,7 @@ import {
   type JpegTileLayout,
   meanAbsoluteError,
   type NativeLevel,
+  NativeTileMismatchError,
   nativeAgreementThreshold,
   readWindowNatively,
 } from "./native-jpeg.ts";
@@ -71,6 +72,8 @@ const convertedToRgb = new Set<number>([
   photometricCodes.ycbcr,
   photometricCodes.cieLab,
 ]);
+
+const probeAttempts = 3;
 
 type Decode = "rgb-transform" | "samples";
 
@@ -462,6 +465,9 @@ export async function openTiffSource(request: OpenRequest): Promise<PixelSource>
     return readWindowNatively(view, decode, window, layout.background, signal);
   };
 
+  let decision: Promise<JpegDecision> | null = null;
+  let unreadProbes = 0;
+
   const probeFile = async (): Promise<JpegDecision> => {
     if (!nativeLevels.some(Boolean))
       return { jpeg: "none", reason: "not-jpeg", meanAbsoluteError: null };
@@ -476,6 +482,15 @@ export async function openTiffSource(request: OpenRequest): Promise<PixelSource>
     }
     const probed = new Set<string>();
     let worst = 0;
+    let decoderFailed = false;
+    const probeDecoder: NativeTileDecoder = async (jpeg) => {
+      try {
+        return await nativeDecoder(jpeg);
+      } catch (error) {
+        decoderFailed = true;
+        throw error;
+      }
+    };
     for (const [at, level] of levels.entries()) {
       const key = level.jpeg?.tablesKey;
       if (!nativeLevels[at] || key === undefined || probed.has(key)) continue;
@@ -492,11 +507,15 @@ export async function openTiffSource(request: OpenRequest): Promise<PixelSource>
       probed.add(key);
       try {
         const [native, reference] = await Promise.all([
-          nativePlanes(nativeDecoder, level, tile.window),
+          nativePlanes(probeDecoder, level, tile.window),
           scriptPlanes(level, tile.window),
         ]);
         worst = Math.max(worst, meanAbsoluteError(native, reference));
-      } catch {
+      } catch (error) {
+        if (!decoderFailed && !(error instanceof NativeTileMismatchError)) {
+          unreadProbes++;
+          if (unreadProbes < probeAttempts) decision = null;
+        }
         return { jpeg: "script", reason: "unavailable", meanAbsoluteError: null };
       }
     }
@@ -511,7 +530,6 @@ export async function openTiffSource(request: OpenRequest): Promise<PixelSource>
       : { jpeg: "script", reason: "disagreed", meanAbsoluteError: worst };
   };
 
-  let decision: Promise<JpegDecision> | null = null;
   const decide = (): Promise<JpegDecision> => {
     decision ??= probeFile();
     return decision;
