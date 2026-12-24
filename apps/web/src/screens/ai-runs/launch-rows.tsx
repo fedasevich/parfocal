@@ -189,7 +189,17 @@ function ResultsLink({ launch }: { launch: AiLaunch }) {
   const { t } = useLingui();
   const actions = useAiRunActions();
   const found = launchFound(launch);
-  if (!hasResults(launch)) return found ? <span className="tabular-nums">{found}</span> : null;
+  if (!hasResults(launch))
+    return found ? (
+      <span className="tabular-nums">{found}</span>
+    ) : (
+      <span className="text-fg-dim">
+        <span aria-hidden="true">-</span>
+        <span className="sr-only">
+          {isGoing(launch) ? t`No results yet` : t`No results to show`}
+        </span>
+      </span>
+    );
   return (
     <TextLink
       className="whitespace-nowrap tabular-nums"

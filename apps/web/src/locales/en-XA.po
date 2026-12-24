@@ -12440,6 +12440,11 @@ msgstr ""
 msgid "No results"
 msgstr ""
 
+#: src/screens/ai-runs/launch-rows.tsx
+msgid "No results to show"
+msgstr ""
+
+#: src/screens/ai-runs/launch-rows.tsx
 #: src/screens/project/slides-tab.tsx
 msgid "No results yet"
 msgstr ""

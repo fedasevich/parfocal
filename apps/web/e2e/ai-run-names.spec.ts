@@ -105,3 +105,10 @@ test("a person who may not rename a run is offered no way to", async ({ page }) 
   await expect(drawer).toBeVisible();
   await expect(drawer.getByRole("button", { name: /^Rename/ })).toHaveCount(0);
 });
+
+test("a run with no result to show says so with a dash", async ({ page }) => {
+  await openRuns(page);
+  const index = rows(page).filter({ hasText: "Similar slides index" });
+  const cell = index.getByRole("cell").filter({ hasText: "No results to show" });
+  await expect(cell).toHaveText("-No results to show");
+});
