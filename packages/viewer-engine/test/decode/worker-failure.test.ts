@@ -9,6 +9,10 @@ import type { PatchReply } from "../../src/patch/protocol.ts";
 import { createWorkerPatchReader, PatchWorkerError } from "../../src/patch/worker-client.ts";
 import type { PixelSource } from "../../src/pixel-source/index.ts";
 import {
+  createDefaultPixelSourceRegistry,
+  type PixelSourceRegistry,
+} from "../../src/pixel-source/registry.ts";
+import {
   createVivLevels,
   createWorkerRegionReader,
   type DecodeWorker,
@@ -204,25 +208,62 @@ describe("a patch worker that fails", () => {
   });
 });
 
+function inProcessWorker(registry?: PixelSourceRegistry): DecodeWorker {
+  const { port1, port2 } = new MessageChannel();
+  startDecodeWorker(port2, registry);
+  port1.start();
+  port2.start();
+  return {
+    postMessage: (message: DecodeRequest, transfer: Transferable[]) =>
+      port1.postMessage(message, transfer),
+    addEventListener: (type: string, listener: (event: never) => void) =>
+      port1.addEventListener(type, listener as (event: Event) => void),
+    terminate: () => port1.close(),
+  };
+}
+
+describe("a decode worker whose slide failed to open once", () => {
+  it("opens it again for the next read instead of failing its share of the tiles", async () => {
+    const served = await serve({ "/synthetic": syntheticDir });
+    const failing = createDefaultPixelSourceRegistry();
+    let opens = 0;
+    const flaky: PixelSourceRegistry = {
+      ...failing,
+      open: (asked) =>
+        ++opens === 1 ? Promise.reject(new TypeError("Failed to fetch")) : failing.open(asked),
+    };
+    const reader = createWorkerRegionReader({
+      request: {
+        formatId: "generic-tiff",
+        url: served.url("/synthetic/synthetic-jpeg.tiff"),
+      },
+      size: 2,
+      spawn: (index) => inProcessWorker(index === 0 ? flaky : undefined),
+    });
+    try {
+      await assert.rejects(reader.ready, DecodeWorkerError);
+      const outcomes = await Promise.allSettled(
+        Array.from({ length: 10 }, (_, at) =>
+          reader.read({ ...region, window: [at * 64, 0, (at + 1) * 64, 32] }, centre),
+        ),
+      );
+      assert.deepEqual(
+        outcomes.map(({ status }) => status),
+        outcomes.map(() => "fulfilled"),
+      );
+      assert.equal(opens, 2);
+    } finally {
+      reader.dispose();
+      await served.close();
+    }
+  });
+});
+
 describe("a decode worker with fewer levels than the page", () => {
   const goldenIndex = new URL(
     "../../../../workers/ingest/tests/golden/tile-index/synthetic-jpeg.tiff.json",
     import.meta.url,
   );
-
-  function inProcessWorker(): DecodeWorker {
-    const { port1, port2 } = new MessageChannel();
-    startDecodeWorker(port2);
-    port1.start();
-    port2.start();
-    return {
-      postMessage: (message: DecodeRequest, transfer: Transferable[]) =>
-        port1.postMessage(message, transfer),
-      addEventListener: (type: string, listener: (event: never) => void) =>
-        port1.addEventListener(type, listener as (event: Event) => void),
-      terminate: () => port1.close(),
-    };
-  }
 
   it("fails its open when the overview levels the page has could not be opened", async () => {
     const served = await serve({ "/synthetic": syntheticDir });
@@ -239,7 +280,7 @@ describe("a decode worker with fewer levels than the page", () => {
           levels,
         },
         size: 1,
-        spawn: inProcessWorker,
+        spawn: () => inProcessWorker(),
       });
     const alone = readerWith(3);
     const short = readerWith(4);

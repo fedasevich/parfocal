@@ -20,23 +20,36 @@ export function startDecodeWorker(
   registry: PixelSourceRegistry = createDefaultPixelSourceRegistry(),
 ): void {
   let opened: Promise<PixelSource> | null = null;
+  let open: (() => Promise<PixelSource>) | null = null;
 
   const fail = (id: number | null, error: unknown) => {
     scope.postMessage({ type: "failed", id, message: errorMessage(error) }, []);
+  };
+
+  const start = (openSlide: () => Promise<PixelSource>): Promise<PixelSource> => {
+    const opening = openSlide();
+    opened = opening;
+    opening.catch(() => {
+      if (opened === opening) opened = null;
+    });
+    return opening;
   };
 
   scope.addEventListener("message", (event) => {
     const message = event.data;
     if (message.type === "open") {
       const { levels, ...request } = message.request;
-      opened = registry.open({ ...request, fetch: relayFetch(message.bytes) }).then((source) => {
+      const fetch = relayFetch(message.bytes);
+      open = async () => {
+        const source = await registry.open({ ...request, fetch });
         if (levels === undefined || source.levels.length >= levels) return source;
         source.close();
         throw new Error(
           `The decode worker opened ${source.levels.length} levels where the page has ${levels}`,
         );
-      });
-      opened
+      };
+      const opening = start(open);
+      opening
         .then((source) => (source.decodeReport ? source.decodeReport() : null))
         .then(
           (report) => scope.postMessage({ type: "opened", report }, []),
@@ -45,11 +58,11 @@ export function startDecodeWorker(
       return;
     }
     const { id, region } = message;
-    if (opened === null) {
+    if (open === null) {
       fail(id, new Error("The decode worker has not opened a slide"));
       return;
     }
-    opened
+    (opened ?? start(open))
       .then((source) =>
         region.channel === undefined
           ? readVivRegion(source, region)
