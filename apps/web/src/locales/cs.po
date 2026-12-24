@@ -336,6 +336,7 @@ msgstr ""
 #. placeholder {0}: task.reviewer_count
 #: src/screens/new-task/new-task-screen.tsx
 #: src/screens/project/task-details-drawer.tsx
+#: src/screens/project/tasks-tab.tsx
 msgid "{0, plural, one {# reviewer} other {# reviewers}}"
 msgstr ""
 
@@ -1398,11 +1399,6 @@ msgstr ""
 #. placeholder {1}: row.resultSets === 1 ? "" : "s"
 #: ../../packages/ui/src/components/review-popovers.tsx
 msgid "{0} result set{1}"
-msgstr ""
-
-#. placeholder {0}: task.reviewer_count
-#: src/screens/project/tasks-tab.tsx
-msgid "{0} reviewer"
 msgstr ""
 
 #. placeholder {0}: nameOf(id)?.name ?? id
@@ -16442,7 +16438,6 @@ msgstr ""
 
 #: ../../packages/ui/src/components/cells-panel.tsx
 #: src/screens/evaluation/evaluation-screen.tsx
-#: src/screens/project/tasks-tab.tsx
 msgid "s"
 msgstr ""
 

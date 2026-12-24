@@ -387,6 +387,25 @@ export const toReviewTaskDetail = (task: ScenarioReviewTask): ReviewTaskDetail =
 const taskSlideId = (task: ScenarioReviewTask, index: number, own: string[]) =>
   own[index] ?? `${task.id.slice(0, 24)}${String(900000000000 + index).slice(-12)}`;
 
+const annotateStubStates = (): TaskStates => ({
+  task_id: annotateStubTaskId,
+  signed_off_at: null,
+  left_open: 0,
+  slides: toReviewTaskDetail(rt13)
+    .slides.slice(0, 2)
+    .map((slide, index) => ({
+      slide_id: slide.slide_id,
+      state: index === 0 ? "submitted" : "assigned",
+      reviewers: [
+        {
+          user_id: people.SM.id,
+          state: index === 0 ? "submitted" : "assigned",
+          submitted_at: index === 0 ? `${rt13.sentOn}T12:00:00+02:00` : null,
+        },
+      ],
+    })),
+});
+
 export const reviewTaskDetailOf = (taskId: string): ReviewTaskDetail => {
   if (taskId === annotateStubTaskId) {
     return {
@@ -745,6 +764,7 @@ export function workHandlers(): RequestHandler[] {
       drawn: drawnPage(request),
     })),
     getGetReviewTaskStatesMockHandler(({ params }) => {
+      if (params.taskId === annotateStubTaskId) return annotateStubStates();
       const task = [...reviewTasks, rt18].find((candidate) => candidate.id === params.taskId);
       return task
         ? toTaskStates(task)

@@ -565,10 +565,7 @@ function TaskRow({
               </div>
             ))
           ) : (
-            <span>
-              <Trans>{task.reviewer_count} reviewer</Trans>
-              {task.reviewer_count === 1 ? "" : t`s`}
-            </span>
+            <span>{plurals(task.reviewer_count, { one: "# reviewer", other: "# reviewers" })}</span>
           )}
         </div>
       </TableCell>
