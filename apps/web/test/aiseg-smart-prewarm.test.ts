@@ -307,6 +307,29 @@ describe("prewarmed first click", () => {
     assert.equal(encodes.length, 3);
   });
 
+  it("never repeats a click's own request when that request gave nothing to keep", async () => {
+    for (const early of [true, false]) {
+      const { session, encodes } = open((sam) => ({
+        ...oneAtATime(sam),
+        encode: async (id, pixels) => {
+          const done = await sam.encode(id, pixels);
+          return { ...done, evicted: [id] };
+        },
+      }));
+      void session.prewarm({ x: 600, y: 600 });
+      await advance(100);
+      const there = { x: 4600, y: 600 };
+      if (early) void session.prewarm(there);
+      await advance(5);
+      const pressed = session.press(click(there));
+      await advance(5);
+      if (!early) void session.prewarm(there);
+      await timeUntil(pressed);
+      await advance(encodeMs * 2);
+      assert.equal(encodes.length, 2);
+    }
+  });
+
   it("ignores a prewarm after the session closed", async () => {
     const { session, encodes, reader } = open();
     session.close();

@@ -151,6 +151,7 @@ export function createSmartSession(options: SmartSessionOptions): SmartSession {
   let hoverLatest: HoverRequest | null = null;
   let hoverKey: string | null = null;
   let prewarmTurn = 0;
+  let prewarmWaits: string | null = null;
   let kept: Draft[] = [];
   let draft: Draft | null = null;
   let phase: SmartPhase = "idle";
@@ -235,6 +236,7 @@ export function createSmartSession(options: SmartSessionOptions): SmartSession {
     const id = `${options.slideId}:${patch.key}`;
     const known = embeddings.get(id);
     if (known !== undefined) return known;
+    if (prewarmWaits === id) prewarmWaits = null;
     coming.set(id, { id, patch, frame });
     const pending: Promise<void> = options.sam
       .encode(id, samPixels(rgb, frame))
@@ -601,7 +603,10 @@ export function createSmartSession(options: SmartSessionOptions): SmartSession {
         const { patch } = await options.reader.read({ preset, x: at.x, y: at.y });
         if (turn !== prewarmTurn || closed) return;
         if (patch.absent || patch.rgb === null || patch.width !== patch.height) return;
-        const wanted = () => turn === prewarmTurn && !closed;
+        const id = `${options.slideId}:${patch.key}`;
+        if (embeddings.has(id)) return;
+        prewarmWaits = id;
+        const wanted = () => turn === prewarmTurn && prewarmWaits === id && !closed;
         await modelFree(wanted);
         if (!wanted()) return;
         await embed(patch, patch.rgb, samFrame(patch));
