@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { build, type PreviewServer, preview } from "vite";
-import { expect, test } from "./a11y.ts";
+import { expect, type Page, test } from "./a11y.ts";
 
 const firstPort = Number(process.env["PARFOCAL_E2E_PORT"] ?? 5183) + 2;
 let origin = "";
@@ -105,6 +105,94 @@ test("the deployed build reaches none of the mock routes", async ({ page }) => {
     await page.goto(`${origin}${path}`);
     await expect(page.getByTestId("issue-not-found"), path).toBeVisible();
   }
+});
+
+const setupBackend = async (page: Page, options: { workspaces: number; sample: number }) => {
+  const calls: string[] = [];
+  let workspaces = options.workspaces;
+  const workspace = {
+    tenant_id: "t-1",
+    role: "reviewer",
+    admin_rights: false,
+    slug: "lab",
+    name: "Lab",
+    kind: "research",
+    status: "active",
+    organisation_name: "Lab",
+    logo: "L",
+    logo_colour: "#2f6fdf",
+  };
+  await page.route(`${origin}/api/**`, (route) => {
+    const path = new URL(route.request().url()).pathname;
+    const method = route.request().method();
+    if (method !== "GET" && path.startsWith("/api/") && !path.includes("telemetry")) {
+      calls.push(`${method} ${path}`);
+    }
+    if (path === "/api/me") {
+      return route.fulfill({
+        json: { ...signedIn, workspaces: Array.from({ length: workspaces }, () => workspace) },
+      });
+    }
+    if (path === "/api/me/workspaces" && method === "POST") {
+      workspaces = 1;
+      return route.fulfill({
+        status: 201,
+        json: { ...workspace, ...(route.request().postDataJSON() as { name: string }) },
+      });
+    }
+    if (path === "/api/me/setting-layers" && method === "PUT") {
+      return workspaces === 0
+        ? route.fulfill({ status: 403, json: { title: "No workspace", status: 403 } })
+        : route.fulfill({ json: { lab: { values: {}, locked: [] }, personal: {} } });
+    }
+    if (path === "/api/projects/sample") {
+      return route.fulfill({ status: options.sample, json: { id: "p-sample" } });
+    }
+    return route.fulfill({ status: 404, json: { detail: "Not here" } });
+  });
+  return calls;
+};
+
+test("setup without a workspace creates one before it opens the sample", async ({ page }) => {
+  const calls = await setupBackend(page, { workspaces: 0, sample: 201 });
+  await page.goto(`${origin}/setup?step=project`);
+  await expect(page.getByText("setup creates “Test Person's workspace” for you")).toBeVisible();
+  await page.goto(`${origin}/setup?step=done`);
+  await expect(page.getByText("Create Test Person's workspace")).toBeVisible();
+  await page.getByRole("button", { name: "Open the sample project", exact: true }).click();
+  await expect(page).toHaveURL(/\/projects\/p-sample/);
+  expect(calls.indexOf("POST /api/me/workspaces")).toBeGreaterThanOrEqual(0);
+  expect(calls.indexOf("POST /api/me/workspaces")).toBeLessThan(
+    calls.indexOf("POST /api/projects/sample"),
+  );
+});
+
+test("setup without a workspace goes home when you wait for an invite", async ({ page }) => {
+  const calls = await setupBackend(page, { workspaces: 0, sample: 201 });
+  await page.goto(`${origin}/setup?step=project`);
+  await page.getByRole("radio", { name: /Wait for an invite/ }).click();
+  await expect(page.getByText("You are not in a workspace yet")).toHaveCount(0);
+  await page.getByRole("button", { name: "Next: Viewer" }).click();
+  await page.getByRole("button", { name: "Next: Done" }).click();
+  await page.getByRole("button", { name: "Go to my home" }).click();
+  await expect(page).toHaveURL(`${origin}/`);
+  expect(calls).not.toContain("POST /api/me/workspaces");
+});
+
+test("setup opens a sample the workspace already has", async ({ page }) => {
+  await setupBackend(page, { workspaces: 1, sample: 200 });
+  await page.goto(`${origin}/setup?step=done`);
+  await page.getByRole("button", { name: "Open the sample project", exact: true }).click();
+  await expect(page).toHaveURL(/\/projects\/p-sample/);
+});
+
+test("setup sends a reviewer who may not open the sample to the home", async ({ page }) => {
+  await setupBackend(page, { workspaces: 1, sample: 403 });
+  await page.goto(`${origin}/setup?step=done`);
+  await page.getByRole("button", { name: "Open the sample project", exact: true }).click();
+  await expect(page.getByText("Only researchers can open the sample project")).toBeVisible();
+  await page.getByRole("button", { name: "Go to my home" }).click();
+  await expect(page).toHaveURL(`${origin}/`);
 });
 
 test("the fake API build still runs the same scene", async ({ page }) => {

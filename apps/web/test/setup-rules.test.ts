@@ -3,6 +3,8 @@ import { test } from "node:test";
 import {
   firstDestination,
   logoMarkOf,
+  needsOwnWorkspace,
+  ownWorkspaceNameOf,
   personalValuesOf,
   recommendedFirst,
   shortcutPresetOf,
@@ -77,4 +79,18 @@ test("a new workspace logo is the first letters of its first two words", () => {
   assert.equal(logoMarkOf("brno nodes lab"), "BN");
   assert.equal(logoMarkOf("Sentinel"), "S");
   assert.equal(logoMarkOf("  "), "");
+});
+
+test("setup creates a workspace only for a person with none who starts a project", () => {
+  assert.equal(needsOwnWorkspace({ workspaces: 0, first: "sample" }), true);
+  assert.equal(needsOwnWorkspace({ workspaces: 0, first: "create" }), true);
+  assert.equal(needsOwnWorkspace({ workspaces: 0, first: "wait" }), false);
+  assert.equal(needsOwnWorkspace({ workspaces: 1, first: "sample" }), false);
+  assert.equal(needsOwnWorkspace({ workspaces: undefined, first: "sample" }), false);
+});
+
+test("the workspace setup creates carries the person's name and fits the limit", () => {
+  assert.equal(ownWorkspaceNameOf(" Jana Nováková "), "Jana Nováková's workspace");
+  assert.equal(ownWorkspaceNameOf("  "), "My workspace");
+  assert.equal(ownWorkspaceNameOf("a".repeat(200)).length, 120);
 });

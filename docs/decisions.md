@@ -30,7 +30,6 @@ Last checked 2026-12-23, against `python3 scripts/board.py brief` and a walk of 
 Waits for you:
 
 - VIEW-021 (wheel, trackpad and pinch) and DEV-013 (two-finger click and Safari pinch). Your Mac trackpad recordings are in the tests since 2026-12-24. What is left is a mouse with a wheel, about two minutes at `/spikes/input-traces` in the local dev app, and a Windows touchpad. If you have no Windows laptop at hand, say so and that part is dropped.
-- IAM-027 (real sign-up and sign-in). Create one account at `app.parfocal.eu/sign-up` with an address you can read, because agents may not create accounts there. About two minutes.
 
 Waits for an agent, nothing from you:
 

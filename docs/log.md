@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-24
 
+- IAM-027 (real sign-up and sign-in): ticked. The owner signed up on app.parfocal.eu on 2026-12-24 and reached setup, a workspace and the sample project. From the owner's remarks: name and email are stacked, required fields carry an asterisk, setup creates a workspace named after the person when they have none and pick the sample or a project, a sample that already exists opens instead of failing, a reviewer who may not create one is told so, and new samples sort 7 of 12 slides into two folders.
 - PILOT-116 (the AI's answer in the decision card is redesigned) added from the owner's 2026-12-24 screenshot. The frontend-design skill and Gemini 4 Carbon both say to drop the bar, because scores between 95 and 100% fill it completely and it repeats the number. The owner picks from Storybook pictures before it is built.
 - Owner 2026-12-24 in chat about the decision card on the slide: the new 'AI says Tumor, 98% sure' line with its bar looks terrible, and close to 100% the bar breaks and reads as empty. Write a task to redesign it, and ask the frontend-design skill and Gemini 4 Carbon for better ideas.
 - IAM-027 (real sign-up and sign-in): owner 2026-12-24, the sample project should have folders for some of its slides, with some slides left outside any folder.

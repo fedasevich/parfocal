@@ -5398,7 +5398,14 @@
             }
           },
           "200": {
-            "description": "The workspace already has a sample project"
+            "description": "The workspace already has a sample project",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Project"
+                }
+              }
+            }
           }
         },
         "x-permission": "edit-projects",

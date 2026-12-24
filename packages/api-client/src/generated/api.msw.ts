@@ -1234,38 +1234,73 @@ export const getGetUploadBatchResponseMock = (
 
 export const getCreateSampleProjectResponseMock = (
   overrideResponse: Partial<Extract<Project, object>> = {},
-): Project => ({
-  id: faker.string.uuid(),
-  code: faker.string.alpha({ length: { min: 10, max: 20 } }),
-  number: faker.number.int(),
-  name: faker.string.alpha({ length: { min: 10, max: 20 } }),
-  colour: faker.number.int(),
-  template: faker.helpers.arrayElement(Object.values(AnalysisTemplate)),
-  viewer_parts: faker.helpers.arrayElements(Object.values(ViewerPart)),
-  blinded: faker.datatype.boolean(),
-  ai_hidden_first_read: faker.datatype.boolean(),
-  study_template_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
-  match_iou: faker.number.float({ fractionDigits: 2 }),
-  match_distance_um: faker.number.float({ fractionDigits: 2 }),
-  protocol: faker.string.alpha({ length: { min: 10, max: 20 } }),
-  archived_at: faker.helpers.arrayElement([
-    faker.date.past().toISOString().slice(0, 19) + "Z",
-    null,
-  ]),
-  created_at: faker.date.past().toISOString().slice(0, 19) + "Z",
-  sample: faker.datatype.boolean(),
-  my_role: faker.helpers.arrayElement([
-    faker.helpers.arrayElement(Object.values(ProjectRole)),
-    null,
-  ]),
-  members: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
-    () => ({
-      user_id: faker.string.uuid(),
-      role: faker.helpers.arrayElement(Object.values(ProjectRole)),
-    }),
-  ),
-  ...overrideResponse,
-});
+): Project =>
+  faker.helpers.arrayElement([
+    {
+      id: faker.string.uuid(),
+      code: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      number: faker.number.int(),
+      name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      colour: faker.number.int(),
+      template: faker.helpers.arrayElement(Object.values(AnalysisTemplate)),
+      viewer_parts: faker.helpers.arrayElements(Object.values(ViewerPart)),
+      blinded: faker.datatype.boolean(),
+      ai_hidden_first_read: faker.datatype.boolean(),
+      study_template_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+      match_iou: faker.number.float({ fractionDigits: 2 }),
+      match_distance_um: faker.number.float({ fractionDigits: 2 }),
+      protocol: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      archived_at: faker.helpers.arrayElement([
+        faker.date.past().toISOString().slice(0, 19) + "Z",
+        null,
+      ]),
+      created_at: faker.date.past().toISOString().slice(0, 19) + "Z",
+      sample: faker.datatype.boolean(),
+      my_role: faker.helpers.arrayElement([
+        faker.helpers.arrayElement(Object.values(ProjectRole)),
+        null,
+      ]),
+      members: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+        () => ({
+          user_id: faker.string.uuid(),
+          role: faker.helpers.arrayElement(Object.values(ProjectRole)),
+        }),
+      ),
+      ...overrideResponse,
+    },
+    {
+      id: faker.string.uuid(),
+      code: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      number: faker.number.int(),
+      name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      colour: faker.number.int(),
+      template: faker.helpers.arrayElement(Object.values(AnalysisTemplate)),
+      viewer_parts: faker.helpers.arrayElements(Object.values(ViewerPart)),
+      blinded: faker.datatype.boolean(),
+      ai_hidden_first_read: faker.datatype.boolean(),
+      study_template_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+      match_iou: faker.number.float({ fractionDigits: 2 }),
+      match_distance_um: faker.number.float({ fractionDigits: 2 }),
+      protocol: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      archived_at: faker.helpers.arrayElement([
+        faker.date.past().toISOString().slice(0, 19) + "Z",
+        null,
+      ]),
+      created_at: faker.date.past().toISOString().slice(0, 19) + "Z",
+      sample: faker.datatype.boolean(),
+      my_role: faker.helpers.arrayElement([
+        faker.helpers.arrayElement(Object.values(ProjectRole)),
+        null,
+      ]),
+      members: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+        () => ({
+          user_id: faker.string.uuid(),
+          role: faker.helpers.arrayElement(Object.values(ProjectRole)),
+        }),
+      ),
+      ...overrideResponse,
+    },
+  ]);
 
 export const getGetSampleOutlineResponseMock = (
   overrideResponse: Partial<Extract<SampleOutline, object>> = {},
@@ -22163,25 +22198,21 @@ export const getGetUploadBatchMockHandler = (
 
 export const getCreateSampleProjectMockHandler = (
   overrideResponse?:
-    | void
     | Project
-    | ((
-        info: Parameters<Parameters<typeof http.post>[1]>[0],
-      ) => Promise<void | Project> | void | Project),
+    | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<Project> | Project),
   options?: RequestHandlerOptions,
 ) => {
   return http.post(
     "*/api/projects/sample",
     async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
-      const resolvedBody =
+      return HttpResponse.json(
         overrideResponse !== undefined
           ? typeof overrideResponse === "function"
             ? await overrideResponse(info)
             : overrideResponse
-          : getCreateSampleProjectResponseMock();
-      return resolvedBody === undefined
-        ? new HttpResponse(null, { status: 200 })
-        : HttpResponse.json(resolvedBody, { status: 200 });
+          : getCreateSampleProjectResponseMock(),
+        { status: 200 },
+      );
     },
     options,
   );

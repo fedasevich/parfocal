@@ -43,6 +43,7 @@ from parfocal_api.tables import (
     ResultSource,
     TaskScope,
     TaskSplit,
+    folders,
     projects,
     slides,
 )
@@ -54,6 +55,10 @@ from parfocal_common.result_store import ResultStore
 SAMPLE_NAME = "Sample · sentinel nodes"
 SAMPLE_TASK = "Try a review"
 SAMPLE_SLIDES = ("tumor_001", "tumor_002", "tumor_003", "normal_001")
+SAMPLE_FOLDERS = {
+    "CMU-1 file formats": ("CMU-1.ndpi", "CMU-1.tiff", "CMU-1-JP2K-33005-v2.zip"),
+    "Other scanners": ("Leica-1.scn", "Philips-4.tiff", "Huron-1-40x.tif", "Argos-1.avs"),
+}
 SAMPLE_MODEL = "CAMELYON tumor model"
 SAMPLE_CELL_SET = "Cell typer"
 SAMPLE_CELLS_CHECKED = 20
@@ -162,9 +167,34 @@ async def live_sample(connection: AsyncConnection) -> uuid.UUID | None:
     )
 
 
+async def seed_folders(
+    connection: AsyncConnection, principal: MemberPrincipal, project_id: uuid.UUID
+) -> dict[str, uuid.UUID]:
+    ids = {name: uuid.uuid4() for name in SAMPLE_FOLDERS}
+    await connection.execute(
+        folders.insert(),
+        [
+            {
+                "id": folder_id,
+                "tenant_id": principal.tenant_id,
+                "project_id": project_id,
+                "name": name,
+                "position": position,
+                "created_by_user_id": principal.user_id,
+            }
+            for position, (name, folder_id) in enumerate(ids.items(), start=1)
+        ],
+    )
+    return {label: ids[name] for name, labels in SAMPLE_FOLDERS.items() for label in labels}
+
+
 async def seed_slides(
-    connection: AsyncConnection, store: ObjectStore, tenant_id: uuid.UUID, project_id: uuid.UUID
+    connection: AsyncConnection,
+    store: ObjectStore,
+    principal: MemberPrincipal,
+    project_id: uuid.UUID,
 ) -> dict[uuid.UUID, SampleSlide]:
+    folder_of_label = await seed_folders(connection, principal, project_id)
     created: dict[uuid.UUID, SampleSlide] = {}
     for slide in sample_results().slides:
         stored = slide.facts or await stored_facts(store, fixture_folder(slide.label))
@@ -172,7 +202,12 @@ async def seed_slides(
         slide_id = await connection.scalar(
             slides.insert()
             .values(
-                tenant_id=tenant_id, project_id=project_id, label=slide.label, stain="H&E", **file
+                tenant_id=principal.tenant_id,
+                project_id=project_id,
+                folder_id=folder_of_label.get(slide.label),
+                label=slide.label,
+                stain="H&E",
+                **file,
             )
             .returning(slides.c.id)
         )
@@ -273,7 +308,7 @@ async def seed(
     await connection.execute(
         update(projects).where(projects.c.id == project.id).values(sample=True)
     )
-    seeded = await seed_slides(connection, store, principal.tenant_id, project.id)
+    seeded = await seed_slides(connection, store, principal, project.id)
     sets = await seed_results(connection, principal, results, seeded)
     toured = [slide_id for slide_id, slide in seeded.items() if slide.reviewed]
     task = await create_review_task(
@@ -327,7 +362,9 @@ async def get_sample_outline() -> SampleOutline:
     "/sample",
     operation_id="createSampleProject",
     status_code=201,
-    responses={200: {"description": "The workspace already has a sample project"}},
+    responses={
+        200: {"description": "The workspace already has a sample project", "model": Project}
+    },
     **require(Permission.EDIT_PROJECTS, write=True, study_participants=False),
 )
 async def create_sample_project(

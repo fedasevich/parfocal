@@ -16715,7 +16715,7 @@ export function useGetUploadBatch<
 }
 
 export type createSampleProjectResponse200 = {
-  data: void;
+  data: Project;
   status: 200;
 };
 

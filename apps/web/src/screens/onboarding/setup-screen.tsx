@@ -1,6 +1,7 @@
 import { t } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
+  ApiError,
   getGetMySettingLayersQueryKey,
   type SampleOutline,
   useAskToJoinWorkspace,
@@ -58,7 +59,9 @@ import {
   type SetupFirst as First,
   firstDestination,
   logoMarkOf,
+  needsOwnWorkspace,
   newWorkspaceColour,
+  ownWorkspaceNameOf,
   personalValuesOf,
   recommendedFirst,
   specialtiesOf,
@@ -297,6 +300,9 @@ export function SetupScreen({ step, change }: Props) {
       name: u.newName,
     });
   const outcome = workspaceOutcomeOf(workspaceMove(), moved);
+  const workspaceCount = me?.workspaces.length;
+  const ownName = ownWorkspaceNameOf(name);
+  const makesOwn = needsOwnWorkspace({ workspaces: workspaceCount, first: u.first });
   const summary = [
     `${roles[u.role].title}${u.spec.length ? ` · ${u.spec.slice(0, 2).join(", ")}` : ""}`,
     outcome === "new"
@@ -468,9 +474,10 @@ export function SetupScreen({ step, change }: Props) {
             )}
           </div>
           <div className="grid flex-1 gap-2.5">
-            <AuthField label={t`Name`}>
+            <AuthField label={t`Name`} required>
               <Input
                 aria-label={t`Name`}
+                aria-required
                 placeholder={t`Lab or group name`}
                 value={u.newName}
                 onChange={(event) => set({ newName: event.target.value })}
@@ -514,6 +521,13 @@ export function SetupScreen({ step, change }: Props) {
       <Banner inline tone="info">
         {firsts[u.first].note}
       </Banner>
+      {makesOwn ? (
+        <Banner inline tone="info">
+          <Trans>
+            You are not in a workspace yet, so setup creates “{ownName}” for you when it ends.
+          </Trans>
+        </Banner>
+      ) : null}
     </>,
     <>
       <AuthHeading title={t`How do you move around a slide?`}>
@@ -580,6 +594,7 @@ export function SetupScreen({ step, change }: Props) {
       first={u.first}
       ws={outcome}
       wsName={wsName ?? ""}
+      ownName={makesOwn ? ownName : null}
       outline={outline}
     />,
   ];
@@ -635,16 +650,36 @@ export function SetupScreen({ step, change }: Props) {
     setFinishing(true);
     setFailed("");
     try {
-      await saveLayers.mutateAsync({
-        data: { values: personalValuesOf({ role: u.role, viewer: u.keys }) },
-      });
+      if (makesOwn) {
+        await createWorkspace.mutateAsync({
+          data: {
+            name: ownName,
+            logo: logoMarkOf(ownName) || null,
+            logo_colour: newWorkspaceColour,
+          },
+        });
+        await queryClient.invalidateQueries();
+      }
+      if (makesOwn || workspaceCount !== 0) {
+        await saveLayers.mutateAsync({
+          data: { values: personalValuesOf({ role: u.role, viewer: u.keys }) },
+        });
+      }
       writeDeviceSetting("wheel_mode", wheelModeOf(u.device));
       const sample = u.first === "sample" ? await createSample.mutateAsync() : undefined;
-      if (sample !== undefined && sample.status !== 201) throw new Error("No sample project");
-      void router.navigate({ href: firstDestination(u.first, sample?.data.id) });
-    } catch {
+      const sampleId =
+        sample?.status === 200 || sample?.status === 201 ? sample.data.id : undefined;
+      void router.navigate({ href: firstDestination(u.first, sampleId) });
+    } catch (error) {
       finishStarted.current = false;
       setFinishing(false);
+      if (u.first === "sample" && error instanceof ApiError && error.status === 403) {
+        set({ first: "wait" });
+        setFailed(
+          t`Only researchers can open the sample project in this workspace. Go to your home, and they will add you to their projects.`,
+        );
+        return;
+      }
       setFailed(t`Setup could not be finished. Try again.`);
     }
   };
@@ -739,6 +774,7 @@ function DoneStep({
   first,
   ws,
   wsName,
+  ownName,
   outline,
 }: {
   firstName: string;
@@ -746,6 +782,7 @@ function DoneStep({
   first: First;
   ws: WorkspaceOutcome;
   wsName: string;
+  ownName: string | null;
   outline: SampleOutline | undefined;
 }) {
   const { t } = useLingui();
@@ -758,6 +795,8 @@ function DoneStep({
         : ws === "new"
           ? [["check", `Created ${wsName}`, true]]
           : [];
+  const ownRow: [IconName, string, boolean, string?][] =
+    ownName === null ? [] : [["plus", t`Create ${ownName}`, false, t`with the button below`]];
   const slides = outline?.slides ?? 0;
   const reviewed = outline?.review_slides ?? 0;
   const runSlide = outline?.run_slide ?? null;
@@ -798,6 +837,7 @@ function DoneStep({
   const rows: [IconName, string, boolean, string?][] = [
     ["check", t`Account and email confirmed`, true],
     ...workspaceRows,
+    ...ownRow,
     projectRow,
     ...runRow,
     ...todo.map(([icon, text]): [IconName, string, boolean, string] => [

@@ -14,6 +14,7 @@ from parfocal_api.sample_files import SampleFile
 from parfocal_api.sample_project import (
     SAMPLE_CELL_SET,
     SAMPLE_CELLS_CHECKED,
+    SAMPLE_FOLDERS,
     SAMPLE_MODEL,
     SAMPLE_RESULTS,
     sample_outline,
@@ -100,6 +101,30 @@ def test_a_workspace_gets_one_sample_with_a_real_set_on_each_slide_and_a_task(
     again = create_sample(api, person, status=200)
     assert again["id"] == project
     assert api(r.people["first"]).post("/api/projects/sample").status_code == 403
+
+
+def test_the_sample_sorts_some_slides_into_folders_and_leaves_the_tour_outside(
+    api: ApiAs, database: str
+) -> None:
+    r = review(api, database)
+    person = r.people["owner"]
+    sample = create_sample(api, person)
+    project = sample["id"]
+    listed = owner(
+        database, f"SELECT name FROM folders WHERE project_id = '{project}' ORDER BY position"
+    )
+    assert [row[0] for row in listed] == list(SAMPLE_FOLDERS)
+    expected = {label: name for name, labels in SAMPLE_FOLDERS.items() for label in labels}
+    assert set(expected) < set(SAMPLE_LABELS)
+    assert not {*TOUR, SAMPLE_RUN_SLIDE} & set(expected)
+    placed = owner(
+        database,
+        "SELECT s.label, f.name FROM slides s LEFT JOIN folders f ON f.id = s.folder_id"
+        f" WHERE s.project_id = '{project}'",
+    )
+    assert {row[0]: row[1] for row in placed} == {
+        label: expected.get(label) for label in SAMPLE_LABELS
+    }
 
 
 def test_the_sample_deletes_like_any_project_and_a_fresh_one_follows(

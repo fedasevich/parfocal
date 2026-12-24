@@ -344,19 +344,32 @@ function SsoButton({
   );
 }
 
+function RequiredMark() {
+  return (
+    <span aria-hidden="true" data-slot="required-mark" className="ml-0.5 text-bad">
+      *
+    </span>
+  );
+}
+
 function AuthField({
   label,
   aside,
+  required = false,
   children,
 }: {
   label: React.ReactNode;
   aside?: React.ReactNode;
+  required?: boolean;
   children: React.ReactNode;
 }) {
   return (
     <div className="grid gap-1.5 text-left">
       <span className="flex items-baseline justify-between gap-2 text-caption font-semibold text-fg-dim">
-        <span>{label}</span>
+        <span>
+          {label}
+          {required ? <RequiredMark /> : null}
+        </span>
         {aside ? <span className="text-body-sm font-medium">{aside}</span> : null}
       </span>
       {children}
@@ -819,6 +832,7 @@ export {
   OrDivider,
   PasskeySheet,
   PasswordMeter,
+  RequiredMark,
   RequirementList,
   SsoButton,
   WorkspaceLogo,

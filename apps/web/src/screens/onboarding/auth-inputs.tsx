@@ -24,8 +24,10 @@ export function PasswordInput({
   onChange,
   onSubmit,
   fresh = false,
+  required = false,
 }: {
   fresh?: boolean;
+  required?: boolean;
   label: string;
   id: string;
   value: string;
@@ -40,6 +42,7 @@ export function PasswordInput({
       <Input
         id={id}
         aria-label={label}
+        aria-required={required}
         type={shown ? "text" : "password"}
         value={value}
         autoComplete={`${fresh ? "new" : "current"}-password`}

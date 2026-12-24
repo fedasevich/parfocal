@@ -63,6 +63,20 @@ export const workspaceMoveOf = (choice: {
   return { kind: "none" };
 };
 
+const longestWorkspaceName = 120;
+
+export const ownWorkspaceNameOf = (name: string): string => {
+  const person = name.trim();
+  if (person === "") return "My workspace";
+  const ending = "'s workspace";
+  return `${person.slice(0, longestWorkspaceName - ending.length).trim()}${ending}`;
+};
+
+export const needsOwnWorkspace = (choice: {
+  workspaces: number | undefined;
+  first: SetupFirst;
+}): boolean => choice.workspaces === 0 && choice.first !== "wait";
+
 export const firstDestination = (first: SetupFirst, sampleProjectId?: string): string => {
   if (first === "sample" && sampleProjectId !== undefined) {
     return destinations.project(sampleProjectId);

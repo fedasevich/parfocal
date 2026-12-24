@@ -16,6 +16,7 @@ import {
   ChoiceTile,
   DotSeparator,
   PasswordMeter,
+  RequiredMark,
 } from "@parfocal/ui/components/auth";
 import { Banner } from "@parfocal/ui/components/banner";
 import { Button } from "@parfocal/ui/components/button";
@@ -177,32 +178,33 @@ function FormScreen({ steps, details, set, onCreated, signIn }: FormProps) {
       <AuthHeading title={t`Create your Parfocal account`}>
         <Trans>Free for academic research. Your workspace can invite you later.</Trans>
       </AuthHeading>
-      <div className="grid grid-cols-2 gap-3">
-        <AuthField label={t`Full name`}>
-          <Input
-            aria-label={t`Full name`}
-            autoComplete="name"
-            value={details.name}
-            onChange={(event) => set.setName(event.target.value)}
-            className="h-9"
-          />
-        </AuthField>
-        <AuthField label={t`Work email`}>
-          <Input
-            aria-label={t`Work email`}
-            type="email"
-            autoComplete="username"
-            value={details.email}
-            onChange={(event) => set.setEmail(event.target.value)}
-            className="h-9"
-          />
-        </AuthField>
-      </div>
-      <AuthField label={t`Password`}>
+      <AuthField label={t`Full name`} required>
+        <Input
+          aria-label={t`Full name`}
+          aria-required
+          autoComplete="name"
+          value={details.name}
+          onChange={(event) => set.setName(event.target.value)}
+          className="h-9"
+        />
+      </AuthField>
+      <AuthField label={t`Work email`} required>
+        <Input
+          aria-label={t`Work email`}
+          aria-required
+          type="email"
+          autoComplete="username"
+          value={details.email}
+          onChange={(event) => set.setEmail(event.target.value)}
+          className="h-9"
+        />
+      </AuthField>
+      <AuthField label={t`Password`} required>
         <PasswordInput
           id="sign-up-password"
           label={t`Password`}
           fresh
+          required
           value={details.password}
           onChange={set.setPassword}
           onSubmit={submit}
@@ -233,11 +235,13 @@ function FormScreen({ steps, details, set, onCreated, signIn }: FormProps) {
       <span className="flex items-center gap-2.25 text-body-sm text-fg-dim">
         <Checkbox
           id="sign-up-terms"
+          aria-required
           checked={details.acceptedTerms}
           onCheckedChange={(checked) => set.setAcceptedTerms(checked === true)}
         />
         <label htmlFor="sign-up-terms">
           <Trans>I agree to the terms and the data processing agreement</Trans>
+          <RequiredMark />
         </label>
       </span>
       <Failure>{failure}</Failure>
