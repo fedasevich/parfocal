@@ -1,5 +1,4 @@
 import { useLingui } from "@lingui/react/macro";
-import { listProjectClasses, type ProjectClass } from "@parfocal/api-client";
 import { TopStack, TopStackProvider } from "@parfocal/ui/components/top-stack";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSharedSmartServices } from "../aiseg/shared-smart-services.ts";
@@ -110,6 +109,7 @@ import { FailedTilePlaceholders, SlideChecker, TileHintChip } from "./tile-loadi
 import type { ScanTissue } from "./tissue-scan.ts";
 import { useObjectFocus } from "./use-object-focus.ts";
 import { usePanelKey, usePanHide } from "./use-pan-hide.ts";
+import { useProjectClassList } from "./use-project-class-list.ts";
 import { useSelectionClass } from "./use-selection-class.ts";
 import { useStageDevices } from "./use-stage-devices.ts";
 import { useStageWheel } from "./use-stage-wheel.ts";
@@ -240,9 +240,6 @@ export function SlideStage({
 }
 
 const noCounts: StageTabCounts = {};
-
-const classRetryMs = 2000;
-const classRetryLimit = 5;
 
 const keepDocument = () => {};
 
@@ -418,29 +415,8 @@ function OpenedSlide({
     undoEdit,
     redoEdit,
   });
-  const [fetched, setProjectClasses] = useState<readonly ProjectClass[] | null>(null);
+  const fetched = useProjectClassList(snapshot === null ? projectId : undefined);
   const [activeClass, setActiveClass] = useState<string | null>(null);
-  useEffect(() => {
-    if (snapshot !== null || projectId === undefined) return;
-    let cancelled = false;
-    let timer = 0;
-    const ask = (failures: number) => {
-      const again = () => {
-        if (cancelled || failures >= classRetryLimit) return;
-        timer = window.setTimeout(() => ask(failures + 1), classRetryMs * 2 ** failures);
-      };
-      void listProjectClasses(projectId).then((response) => {
-        if (cancelled) return;
-        if (response.status === 200) setProjectClasses(response.data);
-        else again();
-      }, again);
-    };
-    ask(0);
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-    };
-  }, [projectId, snapshot]);
   const classes = useMemo(() => taskClassesOf(snapshot, fetched ?? []), [snapshot, fetched]);
   useEffect(() => {
     setActiveClass((current) => current ?? classes[0]?.id ?? null);

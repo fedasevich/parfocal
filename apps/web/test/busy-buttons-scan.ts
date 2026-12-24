@@ -62,6 +62,11 @@ const skippedHandlers: [string, RegExp, string][] = [
   ["apps/web/src/screens/review/first-read.tsx", /finishOutline/, atOnce],
   ["apps/web/src/screens/review/object-card.tsx", /./, atOnce],
   ["apps/web/src/viewer/stage-guided-card.tsx", /./, atOnce],
+  [
+    "apps/web/src/viewer/slide-stage.tsx",
+    /AnnotateTaskPanel\.classes$/,
+    "the press only uses the class list, which loads with the slide",
+  ],
   ["apps/web/src/viewer/stage-opinion.tsx", /^onClose\b/, "Cancel closes the dialog"],
   ["apps/web/src/viewer/stage-shape-edit.tsx", /./, atOnce],
   ["apps/web/src/viewer/stage-outline-tools.tsx", /./, atOnce],
