@@ -285,3 +285,4 @@ One file per measured run, named `YYYY-MM-DD-short-topic.md`. Copy [_template.md
 | 2026-12-24 | [Typed text and pictures in study recordings](2026-12-24-typed-text-in-study-recordings.md) | PILOT-112 | baseline |
 | 2026-12-24 | [One-off UI against the shared kit](2026-12-24-one-off-ui-audit.md) | PILOT-105 | baseline |
 | 2026-12-24 | [Every setting on the deployed app](2026-12-24-every-setting-on-the-deployed-app.md) | PILOT-106 | walkthrough |
+| 2026-12-24 | [The workspace settings under Admin](2026-12-24-admin-settings-walk.md) | PILOT-111 | walkthrough |
