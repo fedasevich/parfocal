@@ -55,6 +55,7 @@ import { showUndoToast } from "../../shell/undo-toasts.tsx";
 import { useCanStartTask } from "../../viewer/start-task-with-slide.tsx";
 import { andJoin, formatDayMonth, parseDay } from "../format.ts";
 import { TaskTimingPanel } from "../kpi/task-timing-panel.tsx";
+import { failedToLoad, LoadFailed } from "../load-failed.tsx";
 import { usePeople } from "../people.ts";
 import { okData } from "../placeholder.tsx";
 import { type DeletableTask, DeleteTaskModal } from "../project/delete-task-modal.tsx";
@@ -175,6 +176,14 @@ export function TeamScreen({
 
   if (search.scene === "done") return <Navigate to="/my-work" replace />;
 
+  if (failedToLoad(teamQuery)) {
+    return (
+      <main className="flex min-h-0 flex-1 flex-col gap-(--density-flow-gap) px-8 pt-5.5 pb-4.5 pl-7">
+        <PageHeader title={<Trans>Team</Trans>} />
+        <LoadFailed title={<Trans>Team could not load</Trans>} queries={[teamQuery]} />
+      </main>
+    );
+  }
   if (!team) {
     return (
       <main className="flex min-h-0 flex-1 flex-col gap-(--density-flow-gap) px-8 pt-5.5 pb-4.5 pl-7">

@@ -4044,6 +4044,10 @@ msgstr ""
 msgid "AI runs"
 msgstr ""
 
+#: src/screens/ai-runs/ai-runs-screen.tsx
+msgid "AI runs could not load"
+msgstr ""
+
 #: src/screens/review/object-card.tsx
 #: src/screens/review/viewer-frame.tsx
 msgid "AI says"
@@ -12925,6 +12929,10 @@ msgstr ""
 msgid "Nothing is fetched until you start the upload."
 msgstr ""
 
+#: src/screens/load-failed.tsx
+msgid "Nothing is lost. Try again, or come back in a moment."
+msgstr ""
+
 #: src/screens/home/home-screen.tsx
 msgid "Nothing is lost. Try again, or open My work from the sidebar."
 msgstr ""
@@ -13079,6 +13087,10 @@ msgstr ""
 
 #: src/app-tour/tour-chapters.ts
 msgid "Notifications and comments"
+msgstr ""
+
+#: src/screens/notifications/notifications-screen.tsx
+msgid "Notifications could not load"
 msgstr ""
 
 #: ../../packages/ui/src/components/app-shell.tsx
@@ -19153,6 +19165,10 @@ msgstr ""
 msgid "Team and settings"
 msgstr ""
 
+#: src/screens/team/team-screen.tsx
+msgid "Team could not load"
+msgstr ""
+
 #: src/app-tour/tour-chapters.ts
 msgid "Team lists each person with the open slides they hold across tasks. Open a person's tasks to nudge or reassign one."
 msgstr ""
@@ -19586,6 +19602,10 @@ msgstr ""
 
 #: src/routes/prototype.tsx
 msgid "The eight chapters from upload to the signed evaluation report"
+msgstr ""
+
+#: src/screens/evaluation/evaluation-screen.tsx
+msgid "The evaluation could not load"
 msgstr ""
 
 #: src/screens/evaluation/evaluation-screen.tsx
@@ -21242,6 +21262,7 @@ msgstr ""
 #: src/screens/evaluation/evaluation-screen.tsx
 #: src/screens/home/announcements.tsx
 #: src/screens/home/home-screen.tsx
+#: src/screens/load-failed.tsx
 #: src/screens/review/guided-gate.tsx
 #: src/screens/review/review-order-state.tsx
 #: src/screens/small-modals.tsx
@@ -23142,6 +23163,10 @@ msgstr ""
 
 #: src/screens/viewer/ai-record-blocks.tsx
 msgid "Your track record"
+msgstr ""
+
+#: src/screens/my-work/my-work-screen.tsx
+msgid "Your work could not load"
 msgstr ""
 
 #: src/screens/onboarding/setup-screen.tsx
