@@ -1,6 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@parfocal/ui/components/button";
 import { Icon } from "@parfocal/ui/components/icon";
+import { useRef } from "react";
 import { closeDraft, minimumVertices } from "../annotations/polygon-draft.ts";
 import {
   canRedoOutline,
@@ -58,15 +59,23 @@ export function StageOutlineTools({
   onStep: (delta: 1 | -1) => void;
 }) {
   const { outline, sketch } = work;
+  const newest = useRef(work);
+  newest.current = work;
+  const draw = (change: (sketch: Sketch) => Sketch) => {
+    const before = newest.current;
+    if (before.sketch === null) return;
+    newest.current = { ...before, sketch: change(before.sketch) };
+    onWork(newest.current);
+  };
   if (sketch !== null) {
     return (
       <StageRedrawLayer
         engine={engine}
         stage={stage}
         draft={sketchPoints(sketch)}
-        onDraft={(draft) => onWork({ outline, sketch: pushSketch(sketch, draft) })}
-        onUndo={() => onWork({ outline, sketch: undoSketch(sketch) })}
-        onRedo={() => onWork({ outline, sketch: redoSketch(sketch) })}
+        onDraft={(draft) => draw((before) => pushSketch(before, draft))}
+        onUndo={() => draw(undoSketch)}
+        onRedo={() => draw(redoSketch)}
         onClose={(points) => onWork(landed(work, points))}
         onCancel={() => (sketch.alone ? onDiscard() : onWork({ outline, sketch: null }))}
       />

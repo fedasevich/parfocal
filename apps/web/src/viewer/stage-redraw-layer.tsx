@@ -66,9 +66,13 @@ export function StageRedrawLayer({
     });
     const toScreen = (point: Point): Point =>
       slideToScreen(latest.current.engine.getCamera(), stage.getBoundingClientRect(), point);
+    const keep = (next: PolygonDraft) => {
+      latest.current.draft = next;
+      latest.current.onDraft(next);
+    };
     const apply = (step: ReturnType<typeof clickDraft>) => {
       if (step.kind === "closed") latest.current.onClose(step.points);
-      else latest.current.onDraft(step.draft);
+      else keep(step.draft);
     };
     const down = (event: PointerEvent) => {
       if (fingerPans(event) || event.button !== 0 || pan.held()) return;
@@ -111,7 +115,7 @@ export function StageRedrawLayer({
       if (event.key === "Enter") apply(closeDraft(latest.current.draft));
       if (event.key === "Backspace" && latest.current.draft.length > 0) {
         event.preventDefault();
-        latest.current.onDraft(latest.current.draft.slice(0, -1));
+        keep(latest.current.draft.slice(0, -1));
       }
     };
     const history = (event: KeyboardEvent) => {

@@ -154,6 +154,43 @@ test("a reviewer changes the type of a cell from the live card and keeps its out
   await expect(page.getByTestId("review-object-outlines")).toHaveAttribute("data-reviewed", object);
 });
 
+test("clicks that come faster than the screen draws all become points, and undo takes them back one by one", async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  const panel = await openGuided(page);
+  await disagreeOnCurrent(page, panel);
+  await panel.getByRole("button", { name: "Edit shape" }).click();
+  await panel.getByRole("button", { name: "Draw from scratch" }).click();
+  await expect(page.getByTestId("redraw-layer")).toHaveAttribute("data-points", "0");
+  await page.getByTestId("slide-host").evaluate((host) => {
+    const box = host.getBoundingClientRect();
+    for (const [x, y] of [
+      [0.4, 0.4],
+      [0.6, 0.4],
+      [0.6, 0.6],
+      [0.4, 0.6],
+    ] as const) {
+      const at = {
+        bubbles: true,
+        cancelable: true,
+        pointerId: 1,
+        pointerType: "mouse",
+        button: 0,
+        clientX: box.x + box.width * x,
+        clientY: box.y + box.height * y,
+      };
+      host.dispatchEvent(new PointerEvent("pointerdown", { ...at, buttons: 1 }));
+      host.dispatchEvent(new PointerEvent("pointerup", at));
+    }
+  });
+  await expect(page.getByTestId("redraw-vertex")).toHaveCount(4);
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(page.getByTestId("redraw-vertex")).toHaveCount(3);
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(page.getByTestId("redraw-vertex")).toHaveCount(2);
+});
+
 test("a task at the default certainty style opens the reasons and the fix buttons", async ({
   page,
 }) => {
