@@ -614,6 +614,8 @@ export interface AiRunSlide {
 
 export interface AiLaunch {
   id: string;
+  name: string | null;
+  may_rename: boolean;
   kind: LaunchKind;
   source: RunSource;
   project_id: string;
@@ -747,6 +749,15 @@ export interface AiObjectEdit {
 }
 
 export type AiOutline = PolygonGeometry | MultiPolygonGeometry;
+
+/**
+ * @maxLength 120
+ */
+export type RunName = string;
+
+export interface AiRunNaming {
+  name: RunName | null;
+}
 
 export interface AiRunPerson {
   id: string;
@@ -1152,6 +1163,7 @@ export const AuditTarget = {
   "result-set": "result-set",
   upload: "upload",
   "model-run": "model-run",
+  "ai-run": "ai-run",
   "review-task": "review-task",
   "study-template": "study-template",
   "template-offer": "template-offer",
@@ -4968,6 +4980,7 @@ export interface ModelRunDraft {
    */
   slide_ids: string[];
   task_id?: string | null;
+  name?: RunName | null;
   scope: RunScope;
   parameters: RunChoices;
 }
@@ -74782,6 +74795,171 @@ export function useListAiRuns<TData = Awaited<ReturnType<typeof listAiRuns>>, TE
 
   return withQueryKey(query, queryOptions.queryKey);
 }
+
+export type renameAiRunResponse200 = {
+  data: AiLaunch;
+  status: 200;
+};
+
+export type renameAiRunResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type renameAiRunResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type renameAiRunResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type renameAiRunResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type renameAiRunResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type renameAiRunResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type renameAiRunResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type renameAiRunResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type renameAiRunResponseSuccess = renameAiRunResponse200 & {
+  headers: Headers;
+};
+export type renameAiRunResponseError = (
+  | renameAiRunResponse400
+  | renameAiRunResponse401
+  | renameAiRunResponse403
+  | renameAiRunResponse404
+  | renameAiRunResponse409
+  | renameAiRunResponse422
+  | renameAiRunResponse429
+  | renameAiRunResponse500
+) & {
+  headers: Headers;
+};
+
+export type renameAiRunResponse = renameAiRunResponseSuccess | renameAiRunResponseError;
+
+export const getRenameAiRunUrl = (launchId: string) => {
+  return `/api/ai-runs/${launchId}/name`;
+};
+
+/**
+ * @summary Rename Ai Run
+ */
+export const renameAiRun = async (
+  launchId: string,
+  aiRunNaming: AiRunNaming,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<renameAiRunResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return apiFetch<renameAiRunResponse>(getRenameAiRunUrl(launchId), {
+    ...options,
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    body: JSON.stringify(aiRunNaming),
+  });
+};
+
+export const getRenameAiRunMutationKey = () => ["renameAiRun"] as const;
+
+export const getRenameAiRunMutationOptions = <TError = Problem, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof renameAiRun>>,
+    TError,
+    RenameAiRunMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof renameAiRun>>,
+  TError,
+  RenameAiRunMutationVariables,
+  TContext
+> => {
+  const mutationKey = getRenameAiRunMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof renameAiRun>>,
+    RenameAiRunMutationVariables
+  > = (props) => {
+    const { launchId, data } = props ?? {};
+
+    return renameAiRun(launchId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RenameAiRunMutationResult = NonNullable<Awaited<ReturnType<typeof renameAiRun>>>;
+export type RenameAiRunMutationBody = AiRunNaming;
+export type RenameAiRunMutationError = Problem;
+export type RenameAiRunMutationVariables = { launchId: string; data: AiRunNaming };
+
+/**
+ * @summary Rename Ai Run
+ */
+export const useRenameAiRun = <TError = Problem, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof renameAiRun>>,
+      TError,
+      RenameAiRunMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof renameAiRun>>,
+  TError,
+  RenameAiRunMutationVariables,
+  TContext
+> => {
+  return useMutation(getRenameAiRunMutationOptions(options), queryClient);
+};
 
 export type exportAiRunsResponse200 = {
   data: string;

@@ -8,9 +8,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { destinations } from "./destinations.ts";
 import { useGoTo } from "./router-link.tsx";
-import { initialsOf } from "./workspace-initials.ts";
-
-const workspaceColours = ["#0f766e", "#7c3aed", "#2563eb", "#b45309"];
 
 const subtitles: Record<Workspace["kind"], string> = {
   diagnostic: "Diagnostic workspace",
@@ -18,27 +15,26 @@ const subtitles: Record<Workspace["kind"], string> = {
   "second-opinion": "Second-opinion network",
 };
 
-function optionOf(workspace: Workspace, index: number): WorkspaceOption {
+function optionOf(workspace: Workspace): WorkspaceOption {
   return {
     id: workspace.tenant_id,
     name: workspace.name,
     subtitle: subtitles[workspace.kind],
     organisation: workspace.organisation_name ?? undefined,
-    logo: initialsOf(workspace.name),
-    color: workspaceColours[index % workspaceColours.length] ?? "#0f766e",
+    logo: workspace.logo,
+    color: workspace.logo_colour,
   };
 }
 
 export function workspaceOptions(me: Me | undefined): WorkspaceOption[] {
   return (me?.workspaces ?? [])
-    .map(optionOf)
-    .filter((_, index) => me?.workspaces[index]?.status !== "suspended");
+    .filter((workspace) => workspace.status !== "suspended")
+    .map(optionOf);
 }
 
 export function workspaceBrand(me: Me | undefined): WorkspaceBrand | undefined {
-  const index = me?.workspaces.findIndex((item) => item.tenant_id === me.active_tenant_id) ?? -1;
-  const workspace = me?.workspaces[index];
-  return workspace === undefined ? undefined : optionOf(workspace, index);
+  const workspace = me?.workspaces.find((item) => item.tenant_id === me.active_tenant_id);
+  return workspace === undefined ? undefined : optionOf(workspace);
 }
 
 export function ShellWorkspaceSwitcher({ me }: { me: Me | undefined }) {

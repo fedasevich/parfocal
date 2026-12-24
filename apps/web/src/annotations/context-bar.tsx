@@ -2,6 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import type { ProjectClass } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
 import { Keycap } from "@parfocal/ui/components/keycap";
+import { ClassSwatch } from "@parfocal/ui/components/marks";
 import { useTopStacked } from "@parfocal/ui/components/top-stack";
 import { ContextBar, ContextDivider, ContextPill } from "@parfocal/ui/components/viewer-tools";
 import type { ScaleSource } from "@parfocal/viewer-engine";
@@ -52,11 +53,7 @@ export function ClassStrip({
           onClick={() => onPick(item.id)}
           className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-line px-1.5 py-0.75 aria-pressed:border-accent aria-pressed:bg-accent/15"
         >
-          <span
-            aria-hidden="true"
-            className="size-2.5 rounded-full"
-            style={{ background: item.colour }}
-          />
+          <ClassSwatch color={item.colour} />
           {compact && activeClass !== item.id ? null : (
             <Keycap size="sm" keys={String(index + 1)} />
           )}
@@ -161,10 +158,7 @@ export function ContextBarView({
           source={proposals.scaleSource ?? "stated"}
         />
         <span className="inline-flex shrink-0 items-center gap-1.5 font-mono">
-          <i
-            aria-hidden="true"
-            className="size-2 rounded-full bg-(--c-prop) shadow-[0_0_0_1.5px_#fff]"
-          />
+          <ClassSwatch color="var(--c-prop)" className="size-2 shadow-[0_0_0_1.5px_#fff]" />
           <Trans>{proposals.count} found</Trans>
         </span>
         <Button

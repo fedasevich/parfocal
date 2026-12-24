@@ -29,9 +29,9 @@ import {
 import { AvatarStack } from "@parfocal/ui/components/person";
 import { ProgressBar } from "@parfocal/ui/components/progress-meter";
 import { Skeleton, SkeletonLine } from "@parfocal/ui/components/skeleton";
-import { StatusTag } from "@parfocal/ui/components/tag";
+import { ObjectIdTag, StatusTag } from "@parfocal/ui/components/tag";
 import { TextLink } from "@parfocal/ui/components/text-link";
-import { Zone } from "@parfocal/ui/components/zone";
+import { Zone, ZoneButton, ZoneHero } from "@parfocal/ui/components/zone";
 import { useQueryClient } from "@tanstack/react-query";
 import { Fragment, type ReactNode } from "react";
 import { now } from "../../clock.ts";
@@ -80,46 +80,18 @@ function ResumeHero({ resume }: { resume: ResumeTarget }) {
   const progress = useSlideProgress(resume.task_id, resume.slide_id);
   const continueHref = continueTo(resume);
   return (
-    <div className="grid grid-cols-[220px_minmax(0,1fr)] overflow-hidden rounded-zone border border-surf-edge bg-surf-section">
-      <SlideThumb
-        slideId={resume.slide_id}
-        file={resume.slide_label}
-        className="min-h-[150px] size-full"
-      />
-      <div className="grid content-center gap-2 px-5 py-4.5">
-        <div className="flex items-center gap-2.5">
-          <span className="rounded-[5px] border border-line-strong px-1.75 py-0.5 font-mono text-caption text-fg-dim">
-            {resume.task_code}
-          </span>
-          <b className="text-title-sm font-semibold text-fg">{resume.task_name}</b>
-        </div>
-        <span className="text-body text-fg" data-phi="">
-          {dotJoin([resume.slide_label, resume.folder_name, resume.project.name])}
-        </span>
-        <span className="flex flex-wrap items-center gap-2 text-body-sm text-fg-dim">
-          <Trans>
-            Slide {slidePosition(resume.position, resume.slides_assigned)} of{" "}
-            {resume.slides_assigned}
-          </Trans>
-          {progress ? (
-            <Trans>
-              <span className="text-fg-faint">·</span>
-              {progress.decided} of {progress.total} objects decided
-            </Trans>
-          ) : null}
-          {resume.due_on ? (
-            <Trans>
-              <span className="text-fg-faint">·</span>
-              due {formatDue(resume.due_on)}
-            </Trans>
-          ) : null}
-          {resume.blinded ? (
-            <StatusTag tone="accent">
-              <Trans>Blind</Trans>
-            </StatusTag>
-          ) : null}
-        </span>
-        <div className="mt-1.5 flex gap-2">
+    <ZoneHero
+      media={
+        <SlideThumb
+          slideId={resume.slide_id}
+          file={resume.slide_label}
+          className="min-h-[150px] size-full"
+        />
+      }
+      start={<ObjectIdTag>{resume.task_code}</ObjectIdTag>}
+      title={resume.task_name}
+      actions={
+        <>
           <Button variant="primary" onClick={() => void goTo(continueHref)}>
             <Trans>
               Continue <Keycap keys="↵" />
@@ -128,30 +100,50 @@ function ResumeHero({ resume }: { resume: ResumeTarget }) {
           <Button onClick={() => void goTo(openInFullViewer(resume))}>
             <Trans>Open in the full viewer</Trans>
           </Button>
-        </div>
-      </div>
-    </div>
+        </>
+      }
+    >
+      <span className="text-body text-fg" data-phi="">
+        {dotJoin([resume.slide_label, resume.folder_name, resume.project.name])}
+      </span>
+      <span className="flex flex-wrap items-center gap-2">
+        <Trans>
+          Slide {slidePosition(resume.position, resume.slides_assigned)} of {resume.slides_assigned}
+        </Trans>
+        {progress ? (
+          <Trans>
+            <span className="text-fg-faint">·</span>
+            {progress.decided} of {progress.total} objects decided
+          </Trans>
+        ) : null}
+        {resume.due_on ? (
+          <Trans>
+            <span className="text-fg-faint">·</span>
+            due {formatDue(resume.due_on)}
+          </Trans>
+        ) : null}
+        {resume.blinded ? (
+          <StatusTag tone="accent">
+            <Trans>Blind</Trans>
+          </StatusTag>
+        ) : null}
+      </span>
+    </ZoneHero>
   );
 }
 
 function SampleHero({ sample }: { sample: NonNullable<Checklist["sample_project"]> }) {
   const goTo = useGoTo();
   return (
-    <div className="grid overflow-hidden rounded-zone border border-surf-edge bg-surf-section">
-      <div className="grid content-center gap-2 px-5 py-4.5">
-        <div className="flex items-center gap-2.5">
-          <StatusTag tone="accent">
-            <Trans>Sample</Trans>
-          </StatusTag>
-          <b className="text-title-sm font-semibold text-fg">{sample.name}</b>
-        </div>
-        <span className="text-body text-fg">
-          <Trans>{sample.slides} slides with AI results, made for trying things out</Trans>
-        </span>
-        <span className="text-body-sm text-fg-dim">
-          <Trans>Nothing here counts in a real evaluation</Trans>
-        </span>
-        <div className="mt-1.5 flex gap-2">
+    <ZoneHero
+      start={
+        <StatusTag tone="accent">
+          <Trans>Sample</Trans>
+        </StatusTag>
+      }
+      title={sample.name}
+      actions={
+        <>
           <Button variant="primary" onClick={() => void goTo(destinations.guided("sample"))}>
             <Trans>
               Review the first slide <Keycap keys="↵" />
@@ -160,9 +152,16 @@ function SampleHero({ sample }: { sample: NonNullable<Checklist["sample_project"
           <Button onClick={() => void goTo(destinations.project(sample.id))}>
             <Trans>Open the project</Trans>
           </Button>
-        </div>
-      </div>
-    </div>
+        </>
+      }
+    >
+      <span className="text-body text-fg">
+        <Trans>{sample.slides} slides with AI results, made for trying things out</Trans>
+      </span>
+      <span>
+        <Trans>Nothing here counts in a real evaluation</Trans>
+      </span>
+    </ZoneHero>
   );
 }
 
@@ -227,16 +226,15 @@ function QuickActions({
   return (
     <div className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-2.5">
       {actions.map((action) => (
-        <button
+        <ZoneButton
           key={action.title}
-          type="button"
           onClick={action.run}
-          className="grid cursor-pointer content-start gap-1 rounded-zone border border-surf-edge bg-surf-section p-3.5 text-left hover:border-accent"
+          className="grid content-start gap-1 p-3.5"
         >
           <Icon name={action.icon} size="md" className="mb-2 text-fg" />
           <b className="text-body font-semibold text-fg">{action.title}</b>
           <small className="text-body-sm leading-[1.45] text-fg-dim">{action.text}</small>
-        </button>
+        </ZoneButton>
       ))}
     </div>
   );
@@ -255,10 +253,9 @@ function ProjectCard({ project, members }: { project: HomeProject; members: Proj
     return person ? [person] : [];
   });
   return (
-    <button
-      type="button"
+    <ZoneButton
       onClick={() => void goTo(destinations.project(project.id))}
-      className="cursor-pointer overflow-hidden rounded-zone border border-surf-edge bg-surf-section p-0 text-left hover:border-accent"
+      className="overflow-hidden p-0"
     >
       <div aria-hidden="true" className="grid grid-cols-5 gap-1.5 px-2.5 pt-2.5">
         {shown.map((slide) => (
@@ -304,7 +301,7 @@ function ProjectCard({ project, members }: { project: HomeProject; members: Proj
         </div>
         <ProgressBar value={reviewed} label={t`Reviewed`} valueText={`${reviewed}%`} />
       </div>
-    </button>
+    </ZoneButton>
   );
 }
 

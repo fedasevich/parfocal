@@ -44,6 +44,8 @@ const seededSettings = (): JoinSettings => {
 let asks: PendingAccessRequest[] = workspaceAsks.map((ask) => ({ ...ask }));
 let settings: JoinSettings = seededSettings();
 
+export const savedLogo = () => ({ logo: settings.logo, colour: settings.logo_colour });
+
 export const resetWorkspaceJoin = () => {
   asks = workspaceAsks.map((ask) => ({ ...ask }));
   settings = seededSettings();

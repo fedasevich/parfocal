@@ -43,6 +43,7 @@ import {
   formatDollars,
   hasFilters,
   metaLine,
+  modelLabel,
   paramsOf,
   readColumns,
   saveColumns,
@@ -189,7 +190,10 @@ export function AiRunsScreen({
             <FilterChip
               label={t`Model`}
               anyLabel="all"
-              options={(options?.models ?? []).map((model) => ({ value: model, label: model }))}
+              options={(options?.models ?? []).map((model) => ({
+                value: model,
+                label: modelLabel(model),
+              }))}
               value={filters.model}
               onValueChange={(model) => change({ model })}
             />

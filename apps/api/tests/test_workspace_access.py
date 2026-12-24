@@ -6,6 +6,7 @@ from idp_support import Browser, signed_in_browser
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from parfocal_api import workspace_access
+from parfocal_api.users import logo_mark_of
 from parfocal_api.workspace_access import email_domain_of
 from parfocal_common.db import DatabaseScope, scoped_transaction
 
@@ -170,6 +171,20 @@ def test_setup_saves_the_logo_on_the_workspace(
     assert [(item["id"], item["logo"], item["logo_colour"]) for item in listed] == [
         (tenant_id, "SL", "#1f9d8b")
     ]
+
+
+@pytest.mark.parametrize(
+    ("name", "logo"),
+    [
+        ("ČVUT · Medical Imaging Group", "MI"),
+        ("ČVUT · Machine Learning Lab", "ML"),
+        ("Šumava Pathology", "SP"),
+        ("Brno Pathology", "BP"),
+        ("· ·", "W"),
+    ],
+)
+def test_the_default_logo_comes_from_the_workspaces_own_name(name: str, logo: str) -> None:
+    assert logo_mark_of(name) == logo
 
 
 def test_a_workspace_without_a_chosen_logo_gets_its_initials(browser: Browser) -> None:

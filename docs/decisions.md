@@ -10,6 +10,8 @@ To answer a question, write your letter after "Your choice:", or leave it empty 
 
 Nothing blocks the work today. The short steps that wait for you are in "Waits for you" at the end of this file.
 
+- **Bring the tumor share result back, or drop it** (REVIEW-017, a tumor share result for cellularity cases). The check of the Admin settings on 2026-12-24 found that no screen in the current app shows this result, so its settings did nothing and are now hidden. The code for the result and its saved values are kept. Recommended: leave it hidden until molecular testing cases are wanted (REPORT-016, tumor cell content for molecular testing). The other way is to show the result chip in the number line of cell review again, a task of size M.
+
 ## Later
 
 - **Production for the first real user.** Say when, and the lead books the deploy session.

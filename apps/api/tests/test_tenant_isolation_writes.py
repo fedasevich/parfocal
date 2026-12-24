@@ -32,6 +32,7 @@ type Value = Callable[[Seeded], str]
 type Body = Callable[[Seeded], object]
 
 PATH_IDS: dict[str, str] = {
+    "launch_id": "launch",
     "slide_id": "slide",
     "folder_id": "case",
     "annotation_id": "annotation",
@@ -677,6 +678,7 @@ WRITE_ROUTES: dict[str, Write] = {
     "changeImportSource": Write(body=import_source, admin_rights=True, linked=True),
     "deleteImportSource": Write(admin_rights=True),
     "requestProjectAccess": Write(owner=CONFLICT),
+    "renameAiRun": Write(body=constant({"name": "Second name"})),
     "moveModelRun": Write(body=constant({"server": "Parfocal GPU"}), owner=CONFLICT),
     "updateQueuedObject": Write(
         path=OBJECT, body=constant({"action": "leave-open"}), owner=CONFLICT

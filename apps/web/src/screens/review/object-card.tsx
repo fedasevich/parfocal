@@ -8,12 +8,14 @@ import { MentionField, MentionText, type PickerKey } from "@parfocal/ui/componen
 import { DecisionButtons, type ProjectClass } from "@parfocal/ui/components/decision-buttons";
 import { Icon, type IconName } from "@parfocal/ui/components/icon";
 import { Keycap } from "@parfocal/ui/components/keycap";
+import { DecisionBadge, DecisionBadgeButton } from "@parfocal/ui/components/marks";
 import { Person, type PersonInfo } from "@parfocal/ui/components/person";
 import { FilterChip, ObjectIdTag } from "@parfocal/ui/components/tag";
-import { Zone } from "@parfocal/ui/components/zone";
+import { Zone, ZonePart } from "@parfocal/ui/components/zone";
 import type { AreaCall } from "@parfocal/ui/lib/area-call";
 import { cn } from "@parfocal/ui/lib/utils";
 import {
+  type ComponentProps,
   type KeyboardEvent,
   memo,
   type ReactNode,
@@ -34,18 +36,12 @@ import {
   unsureReasons,
 } from "./decision-style.ts";
 import { disagreeOptions } from "./disagree-reasons.ts";
-import { dotGlyphOf, dotStateWord } from "./guided-progress.ts";
+import { dotStateWord } from "./guided-progress.ts";
 import { useMentionPicking } from "./mention-picker.tsx";
 import { toMentionTokens } from "./mention-picking.ts";
 import { noteKeyAction, noteLimit, tooLong } from "./note-model.ts";
 import type { Answer } from "./review-state.ts";
 import { useMentionable } from "./use-mentionable.ts";
-
-const dotTone: Record<Count, string> = {
-  agree: "bg-decision-agree text-black",
-  disagree: "bg-decision-disagree text-black",
-  unsure: "bg-decision-unsure text-black",
-};
 
 type DotsProps = {
   regions: ReviewObject[];
@@ -73,10 +69,10 @@ const RegionDot = memo(function RegionDot({
   onJump: (object: string) => void;
 }) {
   const { t } = useLingui();
-  const glyph = dotGlyphOf(value);
   return (
-    <button
-      type="button"
+    <DecisionBadgeButton
+      decision={value}
+      skipped={skip}
       onClick={() => onJump(region.object)}
       title={
         isLead
@@ -86,22 +82,7 @@ const RegionDot = memo(function RegionDot({
       data-lead={isLead || undefined}
       aria-label={shownCode(region)}
       aria-current={isCurrent ? "true" : undefined}
-      className={cn(
-        "grid size-5.5 cursor-pointer place-items-center rounded-full border-0 p-0 text-label font-bold",
-        value ? dotTone[value] : "bg-transparent shadow-[inset_0_0_0_1.5px_var(--fg-dim)]",
-        skip && "shadow-[inset_0_0_0_1.5px_var(--warn)]",
-        isCurrent &&
-          "shadow-[0_0_0_2px_var(--chrome),0_0_0_4px_color-mix(in_srgb,var(--accent)_75%,white)]",
-      )}
-    >
-      {glyph === "check" ? (
-        <Icon name="check" size="xs" />
-      ) : glyph === "cross" ? (
-        <Icon name="close" size="xs" />
-      ) : glyph === "question" ? (
-        "?"
-      ) : null}
-    </button>
+    />
   );
 });
 
@@ -636,25 +617,9 @@ export function ObjectCard({
 
 export function CardPart({
   part,
-  label,
-  className,
-  children,
-}: {
-  part: string;
-  label?: string | undefined;
-  className?: string;
-  children: ReactNode;
-}) {
-  return (
-    <section
-      data-part={part}
-      aria-label={label}
-      className={cn("grid gap-3 border-t border-line pt-4 first:border-t-0 first:pt-0", className)}
-    >
-      {label ? <span className="text-caption font-semibold text-fg-dim">{label}</span> : null}
-      {children}
-    </section>
-  );
+  ...props
+}: Omit<ComponentProps<typeof ZonePart>, "divided"> & { part: string }) {
+  return <ZonePart divided data-part={part} {...props} />;
 }
 
 function DecisionRow({
@@ -668,28 +633,13 @@ function DecisionRow({
   detail?: ReactNode;
   onChange?: (() => void) | undefined;
 }) {
-  const glyph = dotGlyphOf(value);
   return (
     <div
       data-testid="decision-row"
       data-decision={value}
       className="flex items-center gap-3 rounded-ctl border border-line bg-surf-section py-2 pr-2 pl-3"
     >
-      <span
-        aria-hidden="true"
-        className={cn(
-          "grid size-6 shrink-0 place-items-center rounded-full text-label font-bold",
-          dotTone[value],
-        )}
-      >
-        {glyph === "check" ? (
-          <Icon name="check" size="xs" />
-        ) : glyph === "cross" ? (
-          <Icon name="close" size="xs" />
-        ) : (
-          "?"
-        )}
-      </span>
+      <DecisionBadge decision={value} />
       <span className="grid min-w-0 flex-1 gap-0.5">
         <b className="text-body font-semibold text-fg">{label}</b>
         {detail ? <span className="text-body-sm text-fg-dim">{detail}</span> : null}

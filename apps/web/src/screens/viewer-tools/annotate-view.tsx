@@ -3,6 +3,7 @@ import { useListAnnotationLayers, useListModelTiers } from "@parfocal/api-client
 import { Button } from "@parfocal/ui/components/button";
 import { Keycap } from "@parfocal/ui/components/keycap";
 import { MagnificationBar } from "@parfocal/ui/components/magnification-bar";
+import { ClassSwatch } from "@parfocal/ui/components/marks";
 import { SegmentedControl } from "@parfocal/ui/components/segmented-control";
 import { MapOutline, MapViewport, SmartMinimap } from "@parfocal/ui/components/smart-minimap";
 import { UndoToast } from "@parfocal/ui/components/undo-toast";
@@ -179,7 +180,7 @@ export function AnnotateView({ tools, scene, initialTool, onScene, onLeave }: An
       <Zone title={t`New shapes go to`}>
         <div className="flex items-center justify-between gap-2 text-body-sm">
           <span className="inline-flex items-center gap-2">
-            <i aria-hidden="true" className="size-2.5 rounded-full bg-c-tumor" />
+            <ClassSwatch color="var(--c-tumor)" />
             <Trans>tumor</Trans> <Keycap keys="1" size="sm" />
           </span>
           <span className="text-fg-dim">
@@ -302,9 +303,9 @@ export function AnnotateView({ tools, scene, initialTool, onScene, onLeave }: An
                   </ContextPill>
                   <ContextDivider />
                   <span className="inline-flex items-center gap-1.5 font-mono">
-                    <i
-                      aria-hidden="true"
-                      className="size-2 rounded-full bg-(--c-prop) shadow-[0_0_0_1.5px_#fff]"
+                    <ClassSwatch
+                      color="var(--c-prop)"
+                      className="size-2 shadow-[0_0_0_1.5px_#fff]"
                     />
                     <Trans>{proposals} found</Trans>
                   </span>

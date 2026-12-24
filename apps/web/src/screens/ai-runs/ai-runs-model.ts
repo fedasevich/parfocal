@@ -101,19 +101,43 @@ export function sourceText(launch: AiLaunch): string {
   return "Parfocal GPU";
 }
 
-export const titleOf = (launch: AiLaunch): string => {
-  if (launch.kind === "view-embedding") return "Similar slides index";
+export const RUN_NAME_MAX = 120;
+
+const INDEX_TITLE = "Similar slides index";
+
+export const modelLabel = (model: string): string =>
+  model === "view-embeddings" ? INDEX_TITLE : model;
+
+export const modelTitleOf = (launch: AiLaunch): string => {
+  if (launch.kind === "view-embedding") return INDEX_TITLE;
   return (launch.source === "imported" ? launch.file_name : null) ?? launch.model_title;
 };
 
+export const titleOf = (launch: AiLaunch): string => launch.name ?? modelTitleOf(launch);
+
+export const modelText = (launch: AiLaunch): string =>
+  [modelTitleOf(launch), launch.source === "imported" ? null : launch.model_version]
+    .filter(Boolean)
+    .join(" ");
+
 export const slidesText = (count: number) => `${count} ${count === 1 ? "slide" : "slides"}`;
 
-export function aboutText(launch: AiLaunch, withOrigin: boolean): string {
+export function leadText(launch: AiLaunch): string | null {
+  if (launch.name !== null) return modelText(launch);
+  if (launch.source === "imported" || launch.kind === "view-embedding") return null;
+  return launch.model_version;
+}
+
+export function originText(launch: AiLaunch, withOrigin: boolean): string {
   if (launch.source === "imported") return "Imported file";
-  const what =
-    launch.kind === "view-embedding" ? "For search and similar slides" : launch.model_version;
+  const what = launch.kind === "view-embedding" ? "For search and similar slides" : null;
   const origin = withOrigin ? [sourceText(launch), ...launch.gpus] : [];
   return [what, ...origin].filter(Boolean).join(" · ");
+}
+
+export function aboutText(launch: AiLaunch): string {
+  const version = launch.name === null ? leadText(launch) : null;
+  return [version, originText(launch, true)].filter(Boolean).join(" · ");
 }
 
 export function slideName(slide: AiRunSlide, total: number): string {

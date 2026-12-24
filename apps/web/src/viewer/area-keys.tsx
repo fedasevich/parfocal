@@ -1,8 +1,9 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { AreaList } from "@parfocal/ui/components/analysis-cards";
+import { Zone } from "@parfocal/ui/components/zone";
 import { useEffect, useMemo } from "react";
 import { areaRoleText, areaRows } from "../screens/viewer/area-nav.ts";
-import { DockCard, dockedCard, useDocked } from "./inspector-slots.tsx";
+import { DockCard, useDocked } from "./inspector-slots.tsx";
 import type { ViewerModule } from "./magnification-control.tsx";
 import { areasUnsized, rankSize, type SlideAreaEntry } from "./slide-areas.ts";
 import { showTravel } from "./travel-signal.ts";
@@ -60,16 +61,13 @@ export function AreaKeys({
     <>
       {listed ? (
         <DockCard section="objects" order={2}>
-          <section
+          <Zone
+            dense
             aria-label={t`Areas`}
             data-testid="area-nav"
             data-current={nav.current ?? ""}
             data-visited={[...nav.visited].sort().join(" ")}
-            className={
-              docked
-                ? dockedCard
-                : "absolute top-4 right-4 grid w-[min(320px,calc(100%-6rem))] gap-2 rounded-ctl border border-line bg-chrome p-3"
-            }
+            className={docked ? undefined : "absolute top-4 right-4 w-[min(320px,calc(100%-6rem))]"}
           >
             <h2 className="m-0 font-semibold text-body-sm">
               <Trans>Areas, largest first</Trans>
@@ -90,7 +88,7 @@ export function AreaKeys({
               onGoTo={nav.goTo}
               className={docked ? "max-h-none overflow-visible" : undefined}
             />
-          </section>
+          </Zone>
         </DockCard>
       ) : null}
       <span

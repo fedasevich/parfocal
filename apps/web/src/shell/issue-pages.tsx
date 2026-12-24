@@ -10,8 +10,8 @@ type IssuePageProps = {
   icon: IconName;
   title: string;
   happened: ReactNode;
-  stillWorks: ReactNode;
-  actions: ReactNode;
+  stillWorks?: ReactNode;
+  actions?: ReactNode;
   testId: string;
 };
 
@@ -23,8 +23,8 @@ export function IssuePage({ icon, title, happened, stillWorks, actions, testId }
       <Banner inline tone="info" icon={icon}>
         {happened}
       </Banner>
-      <p className="m-0 text-body text-fg-dim">{stillWorks}</p>
-      <div className="flex flex-wrap items-center gap-3">{actions}</div>
+      {stillWorks ? <p className="m-0 text-body text-fg-dim">{stillWorks}</p> : null}
+      {actions ? <div className="flex flex-wrap items-center gap-3">{actions}</div> : null}
     </main>
   );
 }

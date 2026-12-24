@@ -13,6 +13,7 @@ import {
   useListProjectSlides,
   useStartModelRuns,
 } from "@parfocal/api-client";
+import { FormField, TextFieldInput } from "@parfocal/ui/components/form-field";
 import { Icon } from "@parfocal/ui/components/icon";
 import { OutcomeRow } from "@parfocal/ui/components/model-picker";
 import { RadioGroup, RadioRow } from "@parfocal/ui/components/radio-group";
@@ -21,6 +22,7 @@ import { TokenField } from "@parfocal/ui/components/token-field";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { now } from "../../clock.ts";
+import { RUN_NAME_MAX } from "../ai-runs/ai-runs-model.ts";
 import { formatDayMonth } from "../format.ts";
 import { okData } from "../placeholder.tsx";
 import { runEstimate } from "./model.ts";
@@ -215,6 +217,7 @@ function RunModelForm({
   const [tissueId, setTissueId] = useState(() => startingFor(tissueModels(models), initial));
   const [qualityId, setQualityId] = useState(() => startingFor(qualityModels(models), initial));
   const [colon, setColon] = useState(false);
+  const [name, setName] = useState("");
   const [chosenArea, setArea] = useState<CellArea>("tumor-areas");
   const queryClient = useQueryClient();
   const start = useStartModelRuns();
@@ -256,10 +259,11 @@ function RunModelForm({
         : run.model === maps.tissue
           ? tissueEstimate.estimate
           : qualityEstimate.estimate;
+  const named = name.trim() ? { name: name.trim() } : {};
   const run = async () => {
     if (blockers.length > 0 || planned.length === 0) return;
     for (const item of planned) {
-      await start.mutateAsync({ projectId, data: item.draft });
+      await start.mutateAsync({ projectId, data: { ...item.draft, ...named } });
     }
     await queryClient.invalidateQueries({ queryKey: getListMyJobsQueryKey() });
     await queryClient.invalidateQueries({ queryKey: getListModelRunsQueryKey(projectId) });
@@ -340,6 +344,22 @@ function RunModelForm({
           />
         </SmallModalZone>
       ) : null}
+      <FormField
+        label={t`Name`}
+        optional
+        help={
+          planned.length > 1
+            ? t`Every run you start here gets this name in AI runs. Left empty, each shows its model's name.`
+            : t`Shown in AI runs, where you can change it later. Left empty, the run shows the model's name.`
+        }
+      >
+        <TextFieldInput
+          data-phi
+          value={name}
+          maxLength={RUN_NAME_MAX}
+          onChange={(event) => setName(event.target.value)}
+        />
+      </FormField>
       <SmallModalZone title={t`What happens`}>
         <div className="grid gap-3">
           {planned.length ? (

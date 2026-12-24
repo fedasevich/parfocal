@@ -7,6 +7,7 @@ import {
   DropdownMenuTrigger,
 } from "@parfocal/ui/components/dropdown-menu";
 import { Icon } from "@parfocal/ui/components/icon";
+import { ClassSwatch } from "@parfocal/ui/components/marks";
 import { ObjectIdTag } from "@parfocal/ui/components/tag";
 import { cn } from "@parfocal/ui/lib/utils";
 import { useVirtualizer } from "@tanstack/react-virtual";
@@ -246,11 +247,7 @@ const Row = memo(function Row({
       <span data-testid="layers-row-mark" className="grid size-5 shrink-0 place-items-center">
         {saved ? (
           <label className="relative grid size-2.5 cursor-pointer place-items-center">
-            <i
-              aria-hidden="true"
-              className="size-2.5 rounded-[3px]"
-              style={{ background: row.colour }}
-            />
+            <ClassSwatch color={row.colour} />
             <input
               type="color"
               aria-label={t`Colour of ${name}`}
@@ -262,11 +259,7 @@ const Row = memo(function Row({
         ) : outline !== null ? (
           <OutlineShape path={outline} colour={row.colour} testId="layers-row-outline" />
         ) : (
-          <i
-            aria-hidden="true"
-            className={cn("size-2.5", group ? "rounded-[3px]" : "rounded-full")}
-            style={{ background: row.colour }}
-          />
+          <ClassSwatch color={row.colour} />
         )}
       </span>
       {renaming ? (

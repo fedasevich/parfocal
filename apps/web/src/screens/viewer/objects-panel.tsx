@@ -4,6 +4,7 @@ import { Button } from "@parfocal/ui/components/button";
 import { DecisionButtons, type ProjectClass } from "@parfocal/ui/components/decision-buttons";
 import { Icon } from "@parfocal/ui/components/icon";
 import { Keycap } from "@parfocal/ui/components/keycap";
+import { DecisionDot } from "@parfocal/ui/components/marks";
 import type { PersonInfo } from "@parfocal/ui/components/person";
 import { Skeleton, SkeletonLine } from "@parfocal/ui/components/skeleton";
 import { Switch } from "@parfocal/ui/components/switch";
@@ -87,7 +88,7 @@ export function RunningObjects({
                 <Trans>Tumor region</Trans>
               </span>
               <small className="inline-flex items-center gap-1.5 text-caption text-fg-dim">
-                <i aria-hidden="true" className="size-2 rounded-full border border-fg-dim" />
+                <DecisionDot size="sm" decision="open" />
                 <Trans>just found</Trans>
               </small>
             </span>

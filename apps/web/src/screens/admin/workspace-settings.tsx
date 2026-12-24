@@ -64,7 +64,6 @@ import {
   analyticsPolicyOptions,
   announcementEnds,
   announcementKinds,
-  cutoffChoices,
   type DefaultKey,
   decisionCutoffChange,
   decisionCutoffChoices,
@@ -79,14 +78,11 @@ import {
   NOT_CHOSEN,
   securityContactOf,
   sessionHourChoices,
-  type TumorShareKey,
   taskText,
   tierCell,
   tierLevels,
   tierTasks,
   tierText,
-  tumorShareChange,
-  tumorShareOf,
 } from "./workspace-settings-model.ts";
 
 const rows = "grid grid-cols-[200px_minmax(0,1fr)] items-start gap-x-4 gap-y-4 text-body-sm";
@@ -316,83 +312,6 @@ function Defaults({ lab, notify }: { lab: LabSettings; notify: Notify }) {
             </SelectContent>
           </Select>
         </Labelled>
-      </div>
-    </Zone>
-  );
-}
-
-function TumorShare({ lab, notify }: { lab: LabSettings; notify: Notify }) {
-  const { t } = useLingui();
-
-  const queryClient = useQueryClient();
-  const save = useSetWorkspaceSettings();
-  const current = tumorShareOf(lab);
-  const apply = (key: TumorShareKey, value: number | boolean, said: string, undo?: () => void) =>
-    save.mutate(
-      { data: tumorShareChange(lab, key, value) },
-      {
-        onSuccess: () => {
-          void queryClient.invalidateQueries({ queryKey: getGetMySettingLayersQueryKey() });
-          notify(said, undo);
-        },
-        onError: (error) => notify(failure(error)),
-      },
-    );
-  const switchRow = (
-    label: string,
-    key: "tumor_share_result_sentinel_node" | "tumor_share_result_pannuke",
-    help: string,
-  ) => (
-    <Labelled label={label} help={help}>
-      <SegmentedControl
-        aria-label={label}
-        value={current[key] ? "shown" : "hidden"}
-        onValueChange={(value) => {
-          const next = value === "shown";
-          if (next === current[key]) return;
-          apply(
-            key,
-            next,
-            next ? t`The tumor share result is shown.` : t`The tumor share result is hidden.`,
-            () => apply(key, !next, t`Setting restored.`),
-          );
-        }}
-        options={[
-          { value: "shown", label: t`Shown` },
-          { value: "hidden", label: t`Hidden` },
-        ]}
-      />
-    </Labelled>
-  );
-  return (
-    <Zone
-      title={t`Tumor share result`}
-      sub={t`For slides where the lab asks for tumor cellularity, the number line says whether the tumor share is above or below a cutoff whatever the unsure cells are.`}
-    >
-      <div className={rows}>
-        <Labelled label={t`Cutoff`} help={t`Tumor cells as a share of the cells typed.`}>
-          <NumberChoice
-            label={t`Tumor share cutoff`}
-            value={current.tumor_share_cutoff}
-            choices={cutoffChoices}
-            format={(value) => `${value}%`}
-            onChange={(value) =>
-              apply("tumor_share_cutoff", value, t`The cutoff is ${value}%.`, () =>
-                apply("tumor_share_cutoff", current.tumor_share_cutoff, t`Cutoff restored.`),
-              )
-            }
-          />
-        </Labelled>
-        {switchRow(
-          t`Cell slides`,
-          "tumor_share_result_pannuke",
-          t`For example a block chosen for molecular testing.`,
-        )}
-        {switchRow(
-          t`Sentinel nodes`,
-          "tumor_share_result_sentinel_node",
-          t`A sentinel node is staged by the size of its largest deposit, so this stays hidden unless you ask for it.`,
-        )}
       </div>
     </Zone>
   );
@@ -727,11 +646,6 @@ export function WorkspaceSettingsSection({
             rows={1}
           />
           <SkeletonFormZone
-            label={t`Loading the tumor share result`}
-            title={t`Tumor share result`}
-            rows={2}
-          />
-          <SkeletonFormZone
             label={t`Loading usage statistics`}
             title={t`Usage statistics`}
             rows={1}
@@ -741,7 +655,6 @@ export function WorkspaceSettingsSection({
         <>
           <Defaults lab={lab} notify={notify} />
           <DecisionCutoffZone lab={lab} notify={notify} />
-          <TumorShare lab={lab} notify={notify} />
           <AnalyticsZone lab={lab} notify={notify} />
         </>
       )}

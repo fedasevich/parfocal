@@ -2,6 +2,36 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.133.0 (2026-12-24)
+
+### Features
+
+- PILOT-104: Name an AI run at its start and rename it later
+
+### Fixes
+
+- PILOT-111: Use the workspace logo and class list and hide the unread tumor share block
+- PILOT-105: Show a dash when an AI run has no result to show
+- PILOT-104: Show the model version first on every AI run row
+
+### Refactoring
+
+- PILOT-105: Give resume cards, previews, set cards and refusals one source
+- PILOT-105: Draw decisions as dots and classes as squares from one kit file
+- PILOT-105: Name the added dot colour in a way the kit adoption check keeps
+
+### Docs
+
+- PILOT-111: Walk the workspace settings under Admin on the deployed app
+- PILOT-111: Log and tick the Admin settings walk
+- EXP-022: Log the list of old study sessions in the backup
+- PILOT-010: Tick the study after the owner's second walk
+- PILOT-104: Log and tick the AI run names
+
+### Tests
+
+- TEST-064: Hold the animation while the area flight is checked
+
 ## v0.132.2 (2026-12-24)
 
 ### Fixes

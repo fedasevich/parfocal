@@ -1,6 +1,7 @@
 import { Trans } from "@lingui/react/macro";
 import { changeAiObject, type ProjectClass, useListProjectClasses } from "@parfocal/api-client";
 import { InlineError } from "@parfocal/ui/components/banner";
+import { ClassSwatch } from "@parfocal/ui/components/marks";
 import { TextLink } from "@parfocal/ui/components/text-link";
 import { useMemo, useRef, useState } from "react";
 import { type AnnotateTask, taskClassesOf } from "../annotations/annotate-task.ts";
@@ -102,11 +103,7 @@ export function RetypeAiCell({
             className="inline-flex items-center gap-1.5 rounded border border-line px-2 py-0.5 text-fg hover:bg-chrome-2 aria-pressed:border-accent disabled:opacity-60"
             onClick={() => save(item)}
           >
-            <span
-              aria-hidden
-              className="size-2.5 rounded-full"
-              style={{ backgroundColor: item.colour }}
-            />
+            <ClassSwatch color={item.colour} />
             {item.name}
           </button>
         ))}

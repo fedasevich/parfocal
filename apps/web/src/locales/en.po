@@ -3280,10 +3280,6 @@ msgstr "A ring shows each control on the real app. Press it or Next to go on."
 msgid "A run finished on this slide. Load last run shows it."
 msgstr "A run finished on this slide. Load last run shows it."
 
-#: src/screens/admin/workspace-settings.tsx
-msgid "A sentinel node is staged by the size of its largest deposit, so this stays hidden unless you ask for it."
-msgstr "A sentinel node is staged by the size of its largest deposit, so this stays hidden unless you ask for it."
-
 #: src/screens/admin/connect-model.tsx
 msgid "A server your lab runs, next to Parfocal's models"
 msgstr "A server your lab runs, next to Parfocal's models"
@@ -5350,10 +5346,6 @@ msgstr "Cell in your sample"
 #: src/screens/jobs/run-outputs-zone.tsx
 msgid "Cell outlines"
 msgstr "Cell outlines"
-
-#: src/screens/admin/workspace-settings.tsx
-msgid "Cell slides"
-msgstr "Cell slides"
 
 #: src/annotations/smart-typing.tsx
 msgid "Cell typer"
@@ -7787,6 +7779,7 @@ msgstr "Duplicate task"
 msgid "Each cell is confirmed, fixed or deleted."
 msgstr "Each cell is confirmed, fixed or deleted."
 
+#: src/screens/ai-runs/run-name-dialog.tsx
 #: src/screens/project/result-set-edit-dialog.tsx
 msgid "Each change is kept in the audit log."
 msgstr "Each change is kept in the audit log."
@@ -8239,6 +8232,10 @@ msgstr "Every result set"
 #: src/screens/upload/upload-page.tsx
 msgid "Every result set records its file, model and version."
 msgstr "Every result set records its file, model and version."
+
+#: src/screens/jobs/run-model-window.tsx
+msgid "Every run you start here gets this name in AI runs. Left empty, each shows its model's name."
+msgstr "Every run you start here gets this name in AI runs. Left empty, each shows its model's name."
 
 #: src/routes/prototype.tsx
 msgid "Every screen of the app, opened with the scenario's data. Only the dev build has this page."
@@ -8876,10 +8873,6 @@ msgstr "For both of them"
 msgid "For each statement, pick how much you agree. Go with your first reaction."
 msgstr "For each statement, pick how much you agree. Go with your first reaction."
 
-#: src/screens/admin/workspace-settings.tsx
-msgid "For example a block chosen for molecular testing."
-msgstr "For example a block chosen for molecular testing."
-
 #: src/screens/new-task/reviewers-step.tsx
 msgid "For example an expert for the hard ones."
 msgstr "For example an expert for the hard ones."
@@ -8936,10 +8929,6 @@ msgstr "For polygons with holes"
 #: src/screens/upload/overlays.tsx
 msgid "For scripts. Add slides and result sets to {projectCode} with one call."
 msgstr "For scripts. Add slides and result sets to {projectCode} with one call."
-
-#: src/screens/admin/workspace-settings.tsx
-msgid "For slides where the lab asks for tumor cellularity, the number line says whether the tumor share is above or below a cutoff whatever the unsure cells are."
-msgstr "For slides where the lab asks for tumor cellularity, the number line says whether the tumor share is above or below a cutoff whatever the unsure cells are."
 
 #: src/screens/upload/files-step.tsx
 msgid "For the file formats, see"
@@ -9160,7 +9149,6 @@ msgstr "Give the stain."
 msgid "Give the task a name"
 msgstr "Give the task a name"
 
-#: src/routes/developer.tsx
 #: src/shell/issue-pages.tsx
 msgid "Go home"
 msgstr "Go home"
@@ -9436,7 +9424,6 @@ msgstr "Hi {0}, {taskCode} is waiting on your last {1} slides before its disagre
 
 #: ../../packages/ui/src/components/display-panel.tsx
 #: ../../packages/ui/src/components/visualize.tsx
-#: src/screens/admin/workspace-settings.tsx
 #: src/screens/new-task/how-step.tsx
 #: src/screens/settings/settings-screen.tsx
 msgid "Hidden"
@@ -10605,6 +10592,10 @@ msgstr "Leave a comment on an object ID"
 msgid "Leave a row open, or ask the reviewers to look again. Ask an adjudicator hands this row to one person, and Send several picks more rows to send together."
 msgstr "Leave a row open, or ask the reviewers to look again. Ask an adjudicator hands this row to one person, and Send several picks more rows to send together."
 
+#: src/screens/ai-runs/run-name-dialog.tsx
+msgid "Leave it empty to show {title} instead."
+msgstr "Leave it empty to show {title} instead."
+
 #: src/screens/upload/check-step.tsx
 #: src/screens/upload/live-wizard.tsx
 #: src/screens/upload/result-problems.tsx
@@ -10988,10 +10979,6 @@ msgstr "Loading the slide"
 #: src/study/trace/replay-panel.tsx
 msgid "Loading the slide picture"
 msgstr "Loading the slide picture"
-
-#: src/screens/admin/workspace-settings.tsx
-msgid "Loading the tumor share result"
-msgstr "Loading the tumor share result"
 
 #: src/screens/upload/live-page.tsx
 #: src/screens/upload/upload-page.tsx
@@ -11821,6 +11808,8 @@ msgstr "name"
 #: src/screens/admin/connect-model.tsx
 #: src/screens/admin/template-editor.tsx
 #: src/screens/admin/templates.tsx
+#: src/screens/ai-runs/run-name-dialog.tsx
+#: src/screens/jobs/run-model-window.tsx
 #: src/screens/onboarding/setup-screen.tsx
 #: src/screens/project/add-class-modal.tsx
 #: src/screens/project/folder-rename-dialog.tsx
@@ -12434,6 +12423,11 @@ msgstr "no result sets"
 msgid "No results"
 msgstr "No results"
 
+#: src/screens/ai-runs/launch-rows.tsx
+msgid "No results to show"
+msgstr "No results to show"
+
+#: src/screens/ai-runs/launch-rows.tsx
 #: src/screens/project/slides-tab.tsx
 msgid "No results yet"
 msgstr "No results yet"
@@ -15505,9 +15499,19 @@ msgstr "Removing the project of {typed}."
 
 #: ../../packages/ui/src/components/viewer-tools.tsx
 #: src/annotations/layers-tree.tsx
+#: src/screens/ai-runs/ai-run-drawer.tsx
+#: src/screens/ai-runs/launch-rows.tsx
 #: src/screens/project/folder-row-menu.tsx
 msgid "Rename"
 msgstr "Rename"
+
+#: src/screens/ai-runs/ai-run-drawer.tsx
+msgid "Rename {title}"
+msgstr "Rename {title}"
+
+#: src/screens/ai-runs/run-name-dialog.tsx
+msgid "Rename AI run"
+msgstr "Rename AI run"
 
 #. placeholder {0}: set.name
 #: src/screens/project/result-set-edit-dialog.tsx
@@ -15517,6 +15521,10 @@ msgstr "Rename every result set in this project called {0}"
 #: src/screens/project/folder-rename-dialog.tsx
 msgid "Rename folder"
 msgstr "Rename folder"
+
+#: src/screens/ai-runs/run-name-dialog.tsx
+msgid "Rename the result set"
+msgstr "Rename the result set"
 
 #: src/screens/project/folder-rename-dialog.tsx
 msgid "Renamed folder to {trimmed}."
@@ -16696,6 +16704,10 @@ msgstr "Save for this task"
 msgid "Save JSON"
 msgstr "Save JSON"
 
+#: src/screens/ai-runs/run-name-dialog.tsx
+msgid "Save name"
+msgstr "Save name"
+
 #: src/screens/admin/storage.tsx
 msgid "Save one when you import slides from a link or a bucket."
 msgstr "Save one when you import slides from a link or a bucket."
@@ -17190,10 +17202,6 @@ msgstr "Sent to {reviewerCount} on {sentOn}"
 msgid "Sentinel node"
 msgstr "Sentinel node"
 
-#: src/screens/admin/workspace-settings.tsx
-msgid "Sentinel nodes"
-msgstr "Sentinel nodes"
-
 #: ../../packages/ui/src/components/new-forms.tsx
 msgid "Sentinel nodes, model B validation"
 msgstr "Sentinel nodes, model B validation"
@@ -17647,9 +17655,12 @@ msgstr "showing the regions, your added region and the cells with a note or a di
 
 #: ../../packages/ui/src/components/visualize.tsx
 #: src/screens/admin/sections.tsx
-#: src/screens/admin/workspace-settings.tsx
 msgid "Shown"
 msgstr "Shown"
+
+#: src/screens/jobs/run-model-window.tsx
+msgid "Shown in AI runs, where you can change it later. Left empty, the run shows the model's name."
+msgstr "Shown in AI runs, where you can change it later. Left empty, the run shows the model's name."
 
 #: ../../packages/ui/src/components/viewer-notices.tsx
 msgid "Shown next: {list}."
@@ -19525,10 +19536,6 @@ msgstr "The CSV files still download."
 msgid "the current data"
 msgstr "the current data"
 
-#: src/screens/admin/workspace-settings.tsx
-msgid "The cutoff is {value}%."
-msgstr "The cutoff is {value}%."
-
 #: ../../packages/ui/src/components/viewer-notices.tsx
 msgid "The dashed orange outline is theirs. Yours is deleted."
 msgstr "The dashed orange outline is theirs. Yours is deleted."
@@ -20415,14 +20422,6 @@ msgstr "The tour is short, follows your role and keeps your place when you stop.
 msgid "The training data holds only cells a person checked or drew."
 msgstr "The training data holds only cells a person checked or drew."
 
-#: src/screens/admin/workspace-settings.tsx
-msgid "The tumor share result is hidden."
-msgstr "The tumor share result is hidden."
-
-#: src/screens/admin/workspace-settings.tsx
-msgid "The tumor share result is shown."
-msgstr "The tumor share result is shown."
-
 #: src/screens/admin/sections.tsx
 msgid "The two factor setting did not save. Try again."
 msgstr "The two factor setting did not save. Try again."
@@ -20726,6 +20725,10 @@ msgstr "This model could not be scored. Check that every slide has a ready resul
 #: src/screens/upload/live-wizard.tsx
 msgid "This MRXS slide has no data folder"
 msgstr "This MRXS slide has no data folder"
+
+#: src/screens/ai-runs/run-name-dialog.tsx
+msgid "This names only the run. Its result sets keep their own name, which prints as the model on the report."
+msgstr "This names only the run. Its result sets keep their own name, which prints as the model on the report."
 
 #: src/routes/go.$notificationId.tsx
 msgid "This notification cannot be opened"
@@ -21324,10 +21327,6 @@ msgstr "Tumor"
 msgid "Tumor areas"
 msgstr "Tumor areas"
 
-#: src/screens/admin/workspace-settings.tsx
-msgid "Tumor cells as a share of the cells typed."
-msgstr "Tumor cells as a share of the cells typed."
-
 #: ../../packages/ui/src/components/inspector.tsx
 msgid "Tumor cells not counted yet"
 msgstr "Tumor cells not counted yet"
@@ -21378,14 +21377,6 @@ msgstr "Tumor regions and cells are two jobs and two result sets. A run always u
 #: src/screens/jobs/run-outputs-zone.tsx
 msgid "Tumor regions and heatmap"
 msgstr "Tumor regions and heatmap"
-
-#: src/screens/admin/workspace-settings.tsx
-msgid "Tumor share cutoff"
-msgstr "Tumor share cutoff"
-
-#: src/screens/admin/workspace-settings.tsx
-msgid "Tumor share result"
-msgstr "Tumor share result"
 
 #: src/screens/developer/developer-screen.tsx
 #: src/screens/settings/settings-screen.tsx

@@ -16,6 +16,7 @@ import { SectionHeading } from "@parfocal/ui/components/page-header";
 import { PersonAvatar } from "@parfocal/ui/components/person";
 import { ProgressBar } from "@parfocal/ui/components/progress-meter";
 import { ObjectIdTag, StatusTag } from "@parfocal/ui/components/tag";
+import { ZoneButton, ZoneHero } from "@parfocal/ui/components/zone";
 import { now } from "../../clock.ts";
 import { payloadText } from "../../shell/bell.tsx";
 import { destinations } from "../../shell/destinations.ts";
@@ -56,38 +57,36 @@ function ContinueHero({ task, resume }: { task: MyTask; resume: ResumeTarget }) 
   const open = () => void goTo(continuePath(task, resume));
   const minutes = minutesLeft(task.slides_submitted, task.slides_assigned);
   return (
-    <div
+    <ZoneHero
       data-vt-source=""
-      className="grid grid-cols-[180px_1fr_auto] items-center gap-4.5 rounded-[14px] border border-accent bg-accent-soft p-4"
-    >
-      <SlideThumb
-        slideId={resume.slide_id}
-        file={resume.slide_label}
-        className="block h-27.5 w-full rounded-[10px] bg-surf-section"
-      />
-      <div className="grid gap-1.5">
-        <SectionHeading>
-          <Trans>Continue where you left off</Trans>
-        </SectionHeading>
-        <h3 className="m-0 text-title font-semibold text-fg">{task.name}</h3>
-        <p className="m-0 text-body-sm text-fg-dim">
-          <Trans>
-            Slide {slidePosition(resume.position, task.slides_assigned)} of {task.slides_assigned}
-          </Trans>
-          {minutes === null || minutes === 0 ? "" : ` · ${timeLeft(minutes)}`}
-          {task.due_on ? t` · due ${formatDue(task.due_on)}` : ""}
-        </p>
-        <ProgressBar
-          value={percent(task.slides_submitted, task.slides_assigned)}
-          aria-label={t`${task.slides_submitted} of ${plural(task.slides_assigned, { one: "# slide", other: "# slides" })}`}
+      media={
+        <SlideThumb
+          slideId={resume.slide_id}
+          file={resume.slide_label}
+          className="min-h-[150px] size-full"
         />
-      </div>
-      <Button variant="primary" size="lg" onClick={open}>
+      }
+      title={task.name}
+      actions={
+        <Button variant="primary" onClick={open}>
+          <Trans>
+            Continue reviewing <Keycap keys="↵" />
+          </Trans>
+        </Button>
+      }
+    >
+      <p className="m-0">
         <Trans>
-          Continue reviewing <Keycap keys="↵" />
+          Slide {slidePosition(resume.position, task.slides_assigned)} of {task.slides_assigned}
         </Trans>
-      </Button>
-    </div>
+        {minutes === null || minutes === 0 ? "" : ` · ${timeLeft(minutes)}`}
+        {task.due_on ? t` · due ${formatDue(task.due_on)}` : ""}
+      </p>
+      <ProgressBar
+        value={percent(task.slides_submitted, task.slides_assigned)}
+        aria-label={t`${task.slides_submitted} of ${plural(task.slides_assigned, { one: "# slide", other: "# slides" })}`}
+      />
+    </ZoneHero>
   );
 }
 
@@ -101,10 +100,9 @@ function MentionRow({ item }: { item: InboxItem }) {
   const said = quote ? `${quote[0]?.toLowerCase() ?? ""}${quote.slice(1)}` : "";
   const slideLabel = payloadText(item, "slide_label") ?? "";
   return (
-    <button
-      type="button"
+    <ZoneButton
       onClick={() => void goTo(item.link)}
-      className="grid cursor-pointer grid-cols-[26px_1fr] gap-2.5 rounded-[10px] border border-line bg-chrome px-3 py-(--density-item-y) text-left text-body-sm text-fg-dim"
+      className="grid grid-cols-[26px_1fr] gap-2.5 px-3 py-(--density-item-y) text-body-sm text-fg-dim"
     >
       <PersonAvatar person={actor} size={26} />
       <div>
@@ -133,7 +131,7 @@ function MentionRow({ item }: { item: InboxItem }) {
           {relativeTime(new Date(item.created_at), now())}
         </small>
       </div>
-    </button>
+    </ZoneButton>
   );
 }
 
@@ -277,7 +275,14 @@ export function ToReviewTab({
   return (
     <div className={`grid gap-6 ${preview ? "grid-cols-[1fr_360px]" : "grid-cols-[1fr_340px]"}`}>
       <div className="flex flex-col gap-3">
-        {heroTask && resume ? <ContinueHero task={heroTask} resume={resume} /> : null}
+        {heroTask && resume ? (
+          <>
+            <SectionHeading>
+              <Trans>Continue where you left off</Trans>
+            </SectionHeading>
+            <ContinueHero task={heroTask} resume={resume} />
+          </>
+        ) : null}
         <SectionHeading>
           <Trans>Your tasks</Trans>
         </SectionHeading>

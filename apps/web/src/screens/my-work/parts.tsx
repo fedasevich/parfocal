@@ -2,12 +2,12 @@ import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { type SetRef, useListProjectResultSets, useListSlideThreads } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
-import { Icon } from "@parfocal/ui/components/icon";
-import { FactList } from "@parfocal/ui/components/inspector";
+import { IconButton } from "@parfocal/ui/components/icon-button";
+import { FactList, InspectorCard } from "@parfocal/ui/components/inspector";
 import { Keycap } from "@parfocal/ui/components/keycap";
-import { SectionHeading } from "@parfocal/ui/components/page-header";
 import { ProgressRing } from "@parfocal/ui/components/progress-meter";
 import { ObjectIdTag, ResultSetTag } from "@parfocal/ui/components/tag";
+import { Zone, ZonePart } from "@parfocal/ui/components/zone";
 import type { ComponentProps } from "react";
 import { okData } from "../placeholder.tsx";
 import type { SlideProgress } from "../slide-progress.ts";
@@ -72,7 +72,7 @@ export function ProgressSummary({ progress }: { progress: SlideProgress }) {
   const { t } = useLingui();
 
   return (
-    <div className="grid grid-cols-[auto_1fr] items-center gap-3 rounded-lg bg-chrome-2 px-3 py-2.5">
+    <InspectorCard className="grid grid-cols-[auto_1fr] items-center gap-3">
       <ProgressRing split={progress} size={44} />
       <div>
         <b className="block text-body font-semibold text-fg">
@@ -89,7 +89,7 @@ export function ProgressSummary({ progress }: { progress: SlideProgress }) {
             : t`Your progress on this slide`}
         </small>
       </div>
-    </div>
+    </InspectorCard>
   );
 }
 
@@ -144,25 +144,15 @@ export function PreviewPanel({
   const { t } = useLingui();
 
   return (
-    <aside
+    <Zone
+      as="aside"
       aria-label={t`Preview of ${title}`}
       data-phi=""
-      className="flex flex-col gap-3.5 rounded-[14px] border border-line bg-chrome px-4 pt-3.5 pb-4"
+      title={<Trans>Preview</Trans>}
+      end={<IconButton size="sm" icon="close" label={t`Close the preview`} onClick={onClose} />}
     >
-      <div className="-mb-1.5 flex items-center justify-between">
-        <SectionHeading>
-          <Trans>Preview</Trans>
-        </SectionHeading>
-        <Button variant="ghost" size="icon-sm" aria-label={t`Close the preview`} onClick={onClose}>
-          <Icon name="close" />
-        </Button>
-      </div>
       {slideId ? (
-        <SlideThumb
-          slideId={slideId}
-          file={title}
-          className="h-35 w-full rounded-[10px] bg-surf-section"
-        />
+        <SlideThumb slideId={slideId} file={title} className="h-35 w-full rounded-lg" />
       ) : null}
       <div>
         <h3 className="m-0 text-title-sm font-semibold text-fg">{title}</h3>
@@ -173,12 +163,9 @@ export function PreviewPanel({
       {progress ? <ProgressSummary progress={progress} /> : null}
       <FactList tight rows={facts} className="grid-cols-[124px_minmax(0,1fr)] gap-x-3 gap-y-2" />
       {about ? (
-        <div className="grid gap-1.5">
-          <SectionHeading>
-            <Trans>Description</Trans>
-          </SectionHeading>
+        <ZonePart label={t`Description`} className="gap-1.5">
           <p className="m-0 text-body-sm leading-[1.45] whitespace-pre-line text-fg-dim">{about}</p>
-        </div>
+        </ZonePart>
       ) : null}
       <div className="grid gap-2">
         <Button variant="primary" block data-tour="preview-main" onClick={main.run}>
@@ -196,6 +183,6 @@ export function PreviewPanel({
           <Keycap keys="↓" /> next row <Keycap action="esc" keys="Esc" className="ml-2" /> close
         </Trans>
       </span>
-    </aside>
+    </Zone>
   );
 }
