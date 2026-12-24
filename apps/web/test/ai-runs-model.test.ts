@@ -3,6 +3,7 @@ import { test } from "node:test";
 import type { AiLaunch, AiRunSlide } from "@parfocal/api-client";
 import {
   aboutText,
+  activityOf,
   computeText,
   costText,
   defaultColumns,
@@ -171,4 +172,21 @@ test("ungrouped slides carry their own status, counts and no other slide's class
       ["done", 25, 0],
     ],
   );
+});
+
+test("a stopped slide is told apart by its case and keeps GPU in capitals", () => {
+  const lines = activityOf(
+    launch({
+      slides: [
+        slide({
+          status: "failed",
+          error_code: "gpu-out-of-memory",
+          finished_at: "2026-12-12T15:00:00Z",
+          folder: "S26-04820",
+          name: "A1",
+        }),
+      ],
+    }),
+  );
+  assert.equal(lines.at(-1)?.text, "S26-04820 A1 stopped, out of GPU memory");
 });

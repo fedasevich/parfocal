@@ -62,7 +62,7 @@ export const moreChapters: TourChapter[] = [
         route: `/projects/${sentinel}?tab=settings`,
         anchor: "#project-settings|main",
         role: "viewer",
-        text: msg`A viewer sees the same page without the controls. Changing a project needs an owner, so the buttons are read only here.`,
+        text: msg`A viewer sees the same page without the controls. Changing a project needs an owner, so the settings show as text here.`,
         advance: next,
       },
     ],
@@ -134,7 +134,7 @@ export const moreChapters: TourChapter[] = [
     steps: [
       {
         route: annotateSlide,
-        anchor: "#annotate-task-panel|#live-top-bar",
+        anchor: "#annotate-task-panel|main",
         text: msg`An annotate task gives an expert a slide to draw on. The task panel shows what is asked and how many objects are checked.`,
         advance: next,
       },
@@ -146,20 +146,20 @@ export const moreChapters: TourChapter[] = [
       },
       {
         route: annotateSlide,
-        anchor: "#start-run|#annotate-task-panel|#live-top-bar",
+        anchor: '#start-run|[data-slot="tool-rail"]',
         gpu: true,
         text: msg`Smart select, Auto region and Find nuclei call the GPU. They can wait for an EU GPU to free up. Skip this step if you do not want to wait.`,
         advance: next,
       },
       {
         route: annotateSlide,
-        anchor: "#export-menu|#live-top-bar",
+        anchor: "#export-menu",
         text: msg`Export saves the objects of this slide, or the training dataset of the task, as patches with masks or a COCO file.`,
         advance: next,
       },
       {
         route: annotateSlide,
-        anchor: "#mark-slide-checked|#annotate-task-panel|#live-top-bar",
+        anchor: "#mark-slide-checked|#annotate-task-panel|main",
         text: msg`Mark slide checked tells the task you looked at everything. Groups and select all help with many objects at once.`,
         advance: next,
       },
@@ -329,7 +329,7 @@ export const moreChapters: TourChapter[] = [
     steps: [
       {
         route: `/tasks/{task:${queueName}}/sign-off`,
-        anchor: "#sign-off-undecided|#sign-off-metrics|main",
+        anchor: "#sign-off-blockers",
         text: msg`Sign off is blocked while a row is undecided. The page lists what blocks it and links to each row.`,
         advance: next,
       },
@@ -378,7 +378,7 @@ export const moreChapters: TourChapter[] = [
   },
   {
     title: msg`Folders`,
-    role: "owner",
+    role: "researcher",
     steps: [
       {
         route: `${grouped}?tab=slides`,
@@ -406,7 +406,7 @@ export const moreChapters: TourChapter[] = [
     steps: [
       {
         route: "/",
-        anchor: '[data-slot="jobs-button"]|top-search',
+        anchor: '[data-slot="jobs-button"]|main',
         text: msg`The jobs button counts what runs in the background, such as uploads and model runs. Press it for each job and its progress.`,
         advance: next,
       },

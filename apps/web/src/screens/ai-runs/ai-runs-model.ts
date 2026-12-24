@@ -257,6 +257,8 @@ export function saveColumns(store: ColumnStore | undefined, userId: string, colu
   }
 }
 
+const midSentence = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
+
 export function activityOf(launch: AiLaunch): { at: string; text: string }[] {
   const total = launch.slides.length;
   const who = launch.on_upload ? "On upload, Parfocal" : (launch.started_by_name ?? "Someone");
@@ -266,7 +268,7 @@ export function activityOf(launch: AiLaunch): { at: string; text: string }[] {
     if (slide.status === "failed" && slide.finished_at)
       lines.push({
         at: slide.finished_at,
-        text: `${slideName(slide, total)} stopped, ${failureText(slide).toLowerCase()}`,
+        text: `${[slide.folder, slideName(slide, total)].filter(Boolean).join(" ")} stopped, ${midSentence(failureText(slide))}`,
       });
   }
   if (launch.finished_at && launch.done > 0)

@@ -162,7 +162,7 @@ test("each drawer shows its own run and keeps nothing from the one opened before
       await expect(figures).toContainText(minutes(launch.gpu_seconds));
       if (launch.cost_dollars !== null) {
         await expect(figures).not.toContainText("$");
-        await figures.getByRole("button", { name: "Show" }).click();
+        await figures.getByRole("button", { name: "Show", exact: true }).click();
         await expect(figures).toContainText(`$${launch.cost_dollars.toFixed(2)}`);
       }
     }
@@ -245,7 +245,7 @@ test("moving straight from one run to another carries no data or open part acros
   const [first, second] = launches.filter((launch) => launch.source === "parfocal");
   if (!first || !second) throw new Error("no two runs to compare");
   const drawer = await openDrawer(page, first);
-  await drawer.getByRole("button", { name: "Show" }).click();
+  await drawer.getByRole("button", { name: "Show", exact: true }).click();
   await drawer.getByRole("button", { name: /^Details/ }).click();
   await expect(drawer.getByText(first.id)).toBeVisible();
   await page.evaluate((run) => {
@@ -345,3 +345,19 @@ for (const [width, scheme] of [
     }
   });
 }
+
+test("the classes add up to the cells and no slide is listed twice", async ({ page }) => {
+  await page.goto("/ai-runs");
+  await page.getByTestId("ai-run-row").first().waitFor({ timeout: 20_000 });
+  await page.getByRole("button", { name: "Colon cell typer", exact: true }).click();
+  const drawer = page.getByTestId("ai-run-drawer");
+  await expect(drawer.getByTestId("ai-run-figures")).toContainText("94,851");
+  for (const line of ["Tumor40,212", "Stroma29,106", "Lymphocyte17,894", "Other7,639"])
+    await expect(drawer).toContainText(line);
+  const sources = await drawer
+    .getByTestId("ai-run-drawer-slide")
+    .locator("a")
+    .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+  expect(new Set(sources).size).toBe(sources.length);
+  await expect(drawer).toContainText("out of GPU memory");
+});

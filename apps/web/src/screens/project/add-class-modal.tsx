@@ -64,7 +64,7 @@ export function AddClassModal({
       subtitle={t`To ${projectCode}. New imports and tasks can use it.`}
       width={480}
       hint={t`Classes from imports can map to it later.`}
-      primaryLabel={saving ? t`Saving` : t`Add class`}
+      primaryLabel={t`Add class`}
       primaryBusy={saving}
       blockers={tried ? blockers : []}
       blockersTitle={t`Before you can add the class`}

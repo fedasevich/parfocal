@@ -347,6 +347,7 @@ msgstr "{0, plural, one {# required question is not answered.} other {# required
 #. placeholder {0}: task.reviewer_count
 #: src/screens/new-task/new-task-screen.tsx
 #: src/screens/project/task-details-drawer.tsx
+#: src/screens/project/tasks-tab.tsx
 msgid "{0, plural, one {# reviewer} other {# reviewers}}"
 msgstr "{0, plural, one {# reviewer} other {# reviewers}}"
 
@@ -431,6 +432,12 @@ msgstr "{0} · {1} blocks"
 #: src/screens/upload/files-step.tsx
 msgid "{0} · {1} GB · 40x"
 msgstr "{0} · {1} GB · 40x"
+
+#. placeholder {0}: object.object
+#. placeholder {1}: queue.length
+#: src/viewer/guided-check.tsx
+msgid "{0} · {1} left"
+msgstr "{0} · {1} left"
 
 #. placeholder {0}: batch.storage.trimmed_slides
 #. placeholder {1}: gb(batch.storage.trimmed_gb)
@@ -1415,11 +1422,6 @@ msgstr "{0} restored"
 #: ../../packages/ui/src/components/review-popovers.tsx
 msgid "{0} result set{1}"
 msgstr "{0} result set{1}"
-
-#. placeholder {0}: task.reviewer_count
-#: src/screens/project/tasks-tab.tsx
-msgid "{0} reviewer"
-msgstr "{0} reviewer"
 
 #. placeholder {0}: nameOf(id)?.name ?? id
 #. placeholder {1}: slide.name
@@ -3402,8 +3404,8 @@ msgid "A viewer searches only what they may see, so the lists are shorter."
 msgstr "A viewer searches only what they may see, so the lists are shorter."
 
 #: src/app-tour/tour-chapters.ts
-msgid "A viewer sees the same page without the controls. Changing a project needs an owner, so the buttons are read only here."
-msgstr "A viewer sees the same page without the controls. Changing a project needs an owner, so the buttons are read only here."
+msgid "A viewer sees the same page without the controls. Changing a project needs an owner, so the settings show as text here."
+msgstr "A viewer sees the same page without the controls. Changing a project needs an owner, so the settings show as text here."
 
 #: src/app-tour/tour-chapters.ts
 msgid "A viewer who is not on the task can read the review but not change it. The notice says so."
@@ -6907,6 +6909,10 @@ msgstr "Decide the row by agreeing with one reviewer, choosing a class or drawin
 #: src/screens/disagreements/queue-screen.tsx
 msgid "Decided by"
 msgstr "Decided by"
+
+#: src/viewer/stage-focus.tsx
+msgid "Decided. Press a key again to change it."
+msgstr "Decided. Press a key again to change it."
 
 #: ../../packages/ui/src/components/new-forms.tsx
 msgid "Decides what the review panel adds."
@@ -16545,7 +16551,6 @@ msgstr "Runs to add"
 
 #: ../../packages/ui/src/components/cells-panel.tsx
 #: src/screens/evaluation/evaluation-screen.tsx
-#: src/screens/project/tasks-tab.tsx
 msgid "s"
 msgstr "s"
 
@@ -16748,7 +16753,6 @@ msgstr "Saves exactly these objects once, with a number and a checksum, so you c
 
 #: ../../packages/ui/src/components/viewer-notices.tsx
 #: src/screens/input-traces/input-traces.tsx
-#: src/screens/project/add-class-modal.tsx
 msgid "Saving"
 msgstr "Saving"
 
@@ -18667,6 +18671,10 @@ msgstr "Still offline"
 #: ../../packages/ui/src/components/review-popovers.tsx
 msgid "Still open"
 msgstr "Still open"
+
+#: src/viewer/stage-focus.tsx
+msgid "Still open."
+msgstr "Still open."
 
 #. placeholder {0}: found.length
 #: src/screens/viewer/objects-panel.tsx
@@ -23216,86 +23224,3 @@ msgstr "µm and mm"
 #: src/screens/settings/settings-screen.tsx
 msgid "µm per pixel"
 msgstr "µm per pixel"
-
-#: ../../packages/ui/src/components/gallery-tile.tsx
-msgid ", no image"
-msgstr ", no image"
-
-#. placeholder {0}: object.object
-#. placeholder {1}: queue.length
-#: src/viewer/guided-check.tsx
-msgid "{0} · {1} left"
-msgstr "{0} · {1} left"
-
-#: src/screens/disagreements/outline-settle.tsx
-msgid "Adjust the outline"
-msgstr "Adjust the outline"
-
-#: src/screens/viewer/objects-panel.tsx
-msgid "AI says:"
-msgstr "AI says:"
-
-#: src/viewer/stage-shape-edit.tsx
-msgid "Click around {object}. Click the first point, double click or press Enter to close it, then adjust it. Nothing is saved before Done."
-msgstr "Click around {object}. Click the first point, double click or press Enter to close it, then adjust it. Nothing is saved before Done."
-
-#: src/screens/disagreements/outline-settle.tsx
-msgid "Click to place points. Double click, Enter or Finish outline closes the outline, then you can adjust it. Decision keys wait until you finish."
-msgstr "Click to place points. Double click, Enter or Finish outline closes the outline, then you can adjust it. Decision keys wait until you finish."
-
-#: src/viewer/stage-focus.tsx
-msgid "Decided. Press a key again to change it."
-msgstr "Decided. Press a key again to change it."
-
-#: src/screens/disagreements/outline-settle.tsx
-msgid "Drag a point, or the dot on an edge to add one. Select a point and press Backspace to remove it. Done settles the outline, and decision keys wait until then."
-msgstr "Drag a point, or the dot on an edge to add one. Select a point and press Backspace to remove it. Done settles the outline, and decision keys wait until then."
-
-#: src/viewer/stage-outline-tools.tsx
-msgid "Draw from scratch"
-msgstr "Draw from scratch"
-
-#: src/viewer/stage-outline-tools.tsx
-msgid "Drawing tools"
-msgstr "Drawing tools"
-
-#: src/viewer/stage-shape-edit.tsx
-msgid "Go on drawing"
-msgstr "Go on drawing"
-
-#: src/viewer/stage-outline-tools.tsx
-msgid "Outline tools"
-msgstr "Outline tools"
-
-#: src/viewer/stage-outline-tools.tsx
-msgid "Redo"
-msgstr "Redo"
-
-#: src/viewer/stage-outline-tools.tsx
-msgid "Reset to the AI outline"
-msgstr "Reset to the AI outline"
-
-#: src/viewer/stage-outline-tools.tsx
-msgid "Reset to the drawn outline"
-msgstr "Reset to the drawn outline"
-
-#: src/viewer/stage-focus.tsx
-msgid "Still open."
-msgstr "Still open."
-
-#: ../../packages/ui/src/components/cell-hover-card.tsx
-msgid "The AI called it"
-msgstr "The AI called it"
-
-#: src/viewer/stage-review-objects.tsx
-msgid "The first outline of {object} is back."
-msgstr "The first outline of {object} is back."
-
-#. placeholder {0}: cell.object
-#: src/viewer/stage-objects-panel.tsx
-msgid "The image of cell {0} is loading"
-msgstr "The image of cell {0} is loading"
-
-#: src/viewer/stage-shape-edit.tsx
-msgid "The new outline of {object} is not closed, so it cannot be saved. Finish it, or discard it and go on."
-msgstr "The new outline of {object} is not closed, so it cannot be saved. Finish it, or discard it and go on."

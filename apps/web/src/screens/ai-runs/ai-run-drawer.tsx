@@ -80,6 +80,7 @@ function Figures({ launch, costShown }: { launch: AiLaunch; costShown: boolean }
   const total = launch.slides.length;
   const found = launchFound(launch);
   const [count, unit] = found.split(" ");
+  const regionsToo = launch.cells > 0 && launch.regions > 0;
   const cost = costText(launch);
   const items: [string, ReactNode][] = [
     [
@@ -106,6 +107,7 @@ function Figures({ launch, costShown }: { launch: AiLaunch; costShown: boolean }
       ),
     ]);
   }
+  if (regionsToo) items.push([t`Regions`, formatCount(launch.regions)]);
   const computed =
     launch.source === "parfocal" ? launch.gpu_seconds > 0 : launch.source === "lab" && launch.tiles;
   if (computed) items.push([t`Compute`, computeText(launch)]);
@@ -220,7 +222,10 @@ function SlideList({ launch, slides }: { launch: AiLaunch; slides: AiRunSlide[] 
                     slide.folder
                   )
                 ) : (
-                  <SlideStatus slide={slide} />
+                  <>
+                    {slide.folder ? `${slide.folder} · ` : null}
+                    <SlideStatus slide={slide} />
+                  </>
                 )}
               </span>
             </span>

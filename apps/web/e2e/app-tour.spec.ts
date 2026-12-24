@@ -20,17 +20,16 @@ const chapterTitles = [
 ];
 
 const fakeDataFallbacks = [
-  "#annotate-task-panel|#live-top-bar",
+  "#annotate-task-panel|",
   "#start-run|",
   "#mark-slide-checked|",
   "decision-buttons|main",
   "queue-send|",
   "main|[data-slot=",
   "#dataset-",
-  "#sign-off-undecided|",
   "#study-",
-  "#slides-table",
   '[data-slot="jobs-button"]|',
+  "#slides-table",
 ];
 
 type Rect = { x: number; y: number; width: number; height: number };
@@ -176,4 +175,33 @@ test("a missing control says so and offers Next instead of hanging", async ({ pa
   await expect(bubble.getByTestId("tour-anchor-missing")).toBeVisible({ timeout: 15_000 });
   await bubble.getByRole("button", { name: "Next" }).click();
   await expect(bubble).toHaveAttribute("data-step", "6");
+});
+
+test("at sign-off the tour rings what blocks signing and covers neither it nor the button", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Account menu" }).click();
+  await page.getByRole("menuitem", { name: "Tour of the app" }).click();
+  await page
+    .getByRole("dialog", { name: "Tour of the app" })
+    .getByRole("button", { name: "Play Sign off, evaluation and dataset", exact: true })
+    .click();
+  const bubble = page.getByTestId("tour-bubble");
+  await bubble.getByTestId("tour-switch").click({ timeout: 30_000 });
+  await expect(bubble).toHaveAttribute("data-match", "0", { timeout: 30_000 });
+  const zone = page.getByTestId("sign-off-blockers");
+  const button = page.getByRole("dialog", { name: /^Sign off/ }).getByRole("button", {
+    name: /^Sign/,
+  });
+  await expect(page.getByTestId("tour-ring")).toBeVisible();
+  await expect
+    .poll(async () => {
+      const card = await bubble.boundingBox();
+      const boxes = [await zone.boundingBox(), await button.boundingBox()];
+      return boxes.every((box) => card !== null && box !== null && !overlaps(box, card));
+    })
+    .toBe(true);
+  if (process.env.TOUR_SHOT) await page.screenshot({ path: process.env.TOUR_SHOT });
 });

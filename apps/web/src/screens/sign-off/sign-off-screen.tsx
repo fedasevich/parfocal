@@ -485,7 +485,10 @@ function SignOffModal({
         primaryBusy={busy}
         onPrimary={signature.run}
       >
-        <SmallModalZone title={blockers.length ? t`Before you can sign` : t`Ready to sign`}>
+        <SmallModalZone
+          data-testid="sign-off-blockers"
+          title={blockers.length ? t`Before you can sign` : t`Ready to sign`}
+        >
           <ReadinessList>
             {blockers.length ? (
               blockers.map((blocker) => (
