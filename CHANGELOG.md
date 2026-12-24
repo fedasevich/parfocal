@@ -2,6 +2,27 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.128.0 (2026-12-24)
+
+### Features
+
+- PILOT-101: End an opened AI run cleanly and line its slides up with the columns
+- PILOT-102: Give the run details drawer clear sections and prove it shows its own run
+
+### Fixes
+
+- PILOT-107: Save the tour's place in order so a finished tour stays finished
+- PILOT-110: Offer Run a model on a project only to people who may run one
+
+### Docs
+
+- PILOT-107: Mark the old tour decision as superseded
+- PILOT-102: Log the second batch
+
+### Tests
+
+- TEST-064: Read the session after the passkey sign-in has settled
+
 ## v0.127.0 (2026-12-24)
 
 ### Features
