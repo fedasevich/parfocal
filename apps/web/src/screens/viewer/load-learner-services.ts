@@ -19,6 +19,7 @@ export async function loadLearnerServices(
       reader: services.reader,
       sam: { encode: (...args) => sam.encode(...args), pool, drop: (id) => sam.drop(id) },
     },
+    failed: () => services.failed?.() ?? false,
     close: services.close,
   };
 }

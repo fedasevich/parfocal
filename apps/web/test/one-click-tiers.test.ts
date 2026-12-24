@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { EngineNotReadyError, SamStartError } from "@parfocal/viewer-engine";
+import { EngineNotReadyError, SamStartError, SamStoppedError } from "@parfocal/viewer-engine";
 import { createFakeReader, createFakeSam } from "../src/aiseg/fake-sam.ts";
 import {
   browserDownloadBytes,
@@ -15,6 +15,7 @@ import {
   canStartModel,
   modelNotLoadedText,
   modelNotStartedText,
+  modelStoppedText,
   plainFailure,
 } from "../src/aiseg/plain-message.ts";
 import { planPresetPatch } from "../src/aiseg/scale-presets.ts";
@@ -65,7 +66,9 @@ describe("model start messages", () => {
     assert.equal(plainFailure(new SamStartError("Model download failed"), "x"), modelNotLoadedText);
     assert.equal(plainFailure(new EngineNotReadyError(), "x"), modelNotStartedText);
     assert.equal(plainFailure(new Error("other"), "x"), "x");
+    assert.equal(plainFailure(new SamStoppedError("gone"), "x"), modelStoppedText);
     assert.equal(canStartModel(modelNotLoadedText), true);
+    assert.equal(canStartModel(modelStoppedText), true);
     assert.equal(canStartModel("x"), false);
   });
 });

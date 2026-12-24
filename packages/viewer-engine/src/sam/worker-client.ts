@@ -30,6 +30,7 @@ export interface SamClient {
   segmentAll(id: string): Promise<SamOutputs>;
   pool(id: string, outlines: readonly Float32Array[]): Promise<Float32Array[]>;
   drop(id: string): void;
+  failure(): SamWorkerError | null;
   close(): void;
 }
 
@@ -44,6 +45,13 @@ export class SamStartError extends SamWorkerError {
   constructor(message: string) {
     super(message);
     this.name = "SamStartError";
+  }
+}
+
+export class SamStoppedError extends SamWorkerError {
+  constructor(message: string) {
+    super(message);
+    this.name = "SamStoppedError";
   }
 }
 
@@ -79,7 +87,7 @@ export function createSamClient(options: SamClientOptions): SamClient {
       if (failure !== null || closed) {
         return;
       }
-      failure = new SamWorkerError(reason);
+      failure = new SamStoppedError(reason);
       reject(failure);
       for (const waiter of waiting.values()) {
         waiter.reject(failure);
@@ -192,6 +200,7 @@ export function createSamClient(options: SamClientOptions): SamClient {
         worker.postMessage({ type: "drop", id }, []);
       }
     },
+    failure: () => failure ?? startFailure,
     close() {
       if (closed) {
         return;

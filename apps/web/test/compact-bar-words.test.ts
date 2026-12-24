@@ -4,6 +4,7 @@ import { tierChoices } from "../src/aiseg/one-click-tiers.ts";
 import {
   modelNotLoadedText,
   modelNotStartedText,
+  modelStoppedText,
   plainFailure,
 } from "../src/aiseg/plain-message.ts";
 import { fallbackWords, stateWordOf } from "../src/annotations/smart-status.ts";
@@ -13,6 +14,7 @@ describe("the words a compact bar shows in place of a sentence", () => {
     for (const message of [
       modelNotStartedText,
       modelNotLoadedText,
+      modelStoppedText,
       "This area has no pixels yet",
       "This area is too small for smart select",
       "Smart select could not outline that",

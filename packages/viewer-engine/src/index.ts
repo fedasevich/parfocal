@@ -881,6 +881,7 @@ export {
   SamClientClosedError,
   type SamClientOptions,
   SamStartError,
+  SamStoppedError,
   type SamWorker,
   SamWorkerError,
   spawnSamWorker,

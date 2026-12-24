@@ -3,6 +3,7 @@ import {
   type SamClient,
   type SamOutputs,
   type SamPrompt,
+  SamStartError,
   samImageSize,
   samMaskInputSize,
 } from "@parfocal/viewer-engine";
@@ -28,6 +29,15 @@ export interface FakeSam
   readonly prompts: FakePromptRecord[];
   readonly encodes: string[];
   readonly dropped: string[];
+  readonly failed: () => boolean;
+}
+
+function takeFailedStart(): SamStartError | null {
+  const page = globalThis as { __parfocalFakeFailedStarts?: number };
+  const left = page.__parfocalFakeFailedStarts ?? 0;
+  if (left === 0) return null;
+  page.__parfocalFakeFailedStarts = left - 1;
+  return new SamStartError("The fake model could not start");
 }
 
 function near(x: number, y: number, centre: { x: number; y: number }, radius: number): boolean {
@@ -103,11 +113,13 @@ export function createFakeSam(): FakeSam {
   const prompts: FakePromptRecord[] = [];
   const encodes: string[] = [];
   const dropped: string[] = [];
+  const startFailure = takeFailedStart();
   Object.assign(globalThis, { __parfocalFakePrompts: prompts });
   return {
     prompts,
     encodes,
     dropped,
+    failed: () => startFailure !== null,
     segmentAll() {
       const maps = fakeAisMaps(fakeMapSize, fakeMapSize, fakeNucleusGrid());
       return Promise.resolve({ maps: { dims: [1, 3, fakeMapSize, fakeMapSize], data: maps } });
@@ -120,6 +132,7 @@ export function createFakeSam(): FakeSam {
     },
     encode(id) {
       encodes.push(id);
+      if (startFailure !== null) return Promise.reject(startFailure);
       return Promise.resolve({ id, ms: 1, evicted: [] });
     },
     prompt(_id, prompt) {

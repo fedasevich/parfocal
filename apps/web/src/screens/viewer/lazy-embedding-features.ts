@@ -4,6 +4,7 @@ import type { PooledFeaturesOf } from "./slide-learner.ts";
 
 export type LoadedEmbeddingServices = {
   services: EmbeddingServices;
+  failed?: () => boolean;
   close: () => void;
 };
 
@@ -19,13 +20,16 @@ export type LazyEmbeddingFeatures = {
   close: () => void;
 };
 
+type LoadedSource = { source: PooledFeaturesOf; failed: () => boolean; close: () => void };
+
 export function createLazyEmbeddingFeatures(options: LazyEmbeddingOptions): LazyEmbeddingFeatures {
-  let loading: Promise<{ source: PooledFeaturesOf; close: () => void }> | null = null;
+  let loading: Promise<LoadedSource> | null = null;
   let closed = false;
 
   const start = () => {
     loading ??= options.load().then((loaded) => ({
       close: loaded.close,
+      failed: loaded.failed ?? (() => false),
       source: createEmbeddingFeatures({
         services: loaded.services,
         preset: options.preset,
@@ -36,10 +40,21 @@ export function createLazyEmbeddingFeatures(options: LazyEmbeddingOptions): Lazy
     return loading;
   };
 
+  const startWorking = async () => {
+    const pending = start();
+    const loaded = await pending;
+    if (closed || !loaded.failed()) return loaded;
+    if (loading === pending) {
+      loading = null;
+      loaded.close();
+    }
+    return start();
+  };
+
   return {
     features: async (cells) => {
       if (closed) return new Map();
-      const { source } = await start();
+      const { source } = await startWorking();
       return closed ? new Map() : source(cells);
     },
     close: () => {
