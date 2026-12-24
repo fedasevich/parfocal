@@ -24,7 +24,7 @@ import { drawsContextBar, useHintsOnce } from "../annotations/hints-once.ts";
 import { LayersPanel } from "../annotations/layers-panel.tsx";
 import { PinLayer } from "../annotations/pin-layer.tsx";
 import { createPinRegistry } from "../annotations/pin-registry.ts";
-import { type DraftControl, PolygonLayer } from "../annotations/polygon-layer.tsx";
+import type { DraftControl } from "../annotations/polygon-layer.tsx";
 import { ProposalLayer } from "../annotations/proposal-layer.tsx";
 import { SelectLayer } from "../annotations/select-layer.tsx";
 import type { ShapeId } from "../annotations/shapes.ts";
@@ -91,12 +91,13 @@ import { readSlideBrightness, subscribeToSlideBrightness } from "./slide-brightn
 import { useSlideCoverage } from "./slide-coverage.ts";
 import { StageBrightMagnification } from "./stage-bright-magnification.tsx";
 import type { CompareToggle } from "./stage-compare.tsx";
-import { OutlineModeCard, StageDisplay, useStageDisplay } from "./stage-display.tsx";
+import { OutlineModeCard, StageDisplay } from "./stage-display.tsx";
 import { StageInspector, type StageInspectorLink, type StageSession } from "./stage-inspector.tsx";
 import { StageMeasurementCard } from "./stage-measurement-card.tsx";
 import { StageDockProvider, useStageMeasurementsValue } from "./stage-measurements.tsx";
 import { StageNotices } from "./stage-notices.tsx";
 import { StageOpening } from "./stage-opening.tsx";
+import { StagePolygonLayer } from "./stage-polygon-layer.tsx";
 import { StageProviders } from "./stage-providers.tsx";
 import { StageDockTools, StageSideRail } from "./stage-rail.tsx";
 import type { StageTabCounts } from "./stage-tab-counts.ts";
@@ -367,7 +368,6 @@ function OpenedSlide({
   const chosenDevice = useMemo(() => readDeviceSettings().device, []);
   const [outlineMode, setOutlineMode] = useSavedOutlineMode();
   const sharedTaskId = annotateTask?.taskId ?? null;
-  const shapeOpacity = useStageDisplay(taskId ?? sharedTaskId ?? undefined).opacity / 100;
   const snapshot = annotateTask?.classes ?? null;
   const liveGuard = useRef<LiveGuard>(idleGuard);
   const [selectedIds, setSelectedIds] = useState<readonly ShapeId[]>([]);
@@ -802,7 +802,8 @@ function OpenedSlide({
                         document={annotations}
                         onApply={saved.apply}
                       />
-                      <PolygonLayer
+                      <StagePolygonLayer
+                        taskId={taskId ?? sharedTaskId ?? undefined}
                         engine={session.engine}
                         stage={hostNode}
                         active={tool === "polygon"}
@@ -810,7 +811,6 @@ function OpenedSlide({
                         onClose={closeShape}
                         draftControl={draftControl}
                         classColour={cellTyping.classColour}
-                        opacity={shapeOpacity}
                       />
                       <FreehandLayer
                         engine={session.engine}
