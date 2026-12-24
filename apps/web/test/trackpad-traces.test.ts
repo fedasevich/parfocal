@@ -114,7 +114,9 @@ for (const { file, fixture } of fixtures) {
 test("a two-finger scroll pans in both axes and does not zoom", () => {
   const trace = fixtures.find(({ file }) => file.startsWith("macos-chrome"))?.fixture;
   assert.ok(trace);
-  const pans = trace.steps.filter((step) => step.type === "wheel" && !step.ctrlKey);
+  const pans = trace.steps.filter(
+    (step) => step.type === "wheel" && !step.ctrlKey && !step.metaKey,
+  );
   assert.ok(pans.some((step) => step.type === "wheel" && step.deltaX !== 0));
   assert.ok(pans.every((step) => step.type === "wheel" && step.expect === "pan"));
 });

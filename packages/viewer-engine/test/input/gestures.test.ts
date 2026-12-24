@@ -66,11 +66,18 @@ function classify(...deltas: WheelDelta[]): WheelClassifier {
   return deltas.reduce(classifyWheel, freshWheelClassifier);
 }
 
-test("a mouse notch needs two whole single-axis steps to win back from a trackpad", () => {
+test("a mouse needs three matching whole single-axis steps to win back from a trackpad", () => {
   const trackpad = classify(delta(2.5));
   assert.equal(trackpad.device, "trackpad");
   assert.equal(classifyWheel(trackpad, delta(100)).device, "trackpad");
-  assert.equal(classify(delta(2.5), delta(100), delta(100)).device, "mouse");
+  assert.equal(classify(delta(2.5), delta(100), delta(100)).device, "trackpad");
+  assert.equal(classify(delta(2.5), delta(100), delta(100), delta(100)).device, "mouse");
+  assert.equal(classify(delta(2.5), delta(120), delta(240), delta(-120)).device, "mouse");
+});
+
+test("a fast trackpad glide of whole steps that keep changing stays a trackpad", () => {
+  const glide = [212, 205, 192, 192, 180, 170, 160, 145, 136, 99, 66, 53, 49, 30, 12];
+  assert.equal(classify(delta(1), ...glide.map((step) => delta(step))).device, "trackpad");
 });
 
 test("line mode and the Mac mouse step are mouse wheels at once", () => {

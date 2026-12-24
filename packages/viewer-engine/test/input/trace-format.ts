@@ -13,7 +13,8 @@ export type TraceGestureName =
   | "drag"
   | "middle-drag"
   | "double-click"
-  | "alt-double-click";
+  | "alt-double-click"
+  | "two-finger-click";
 
 export const traceGestureNames: readonly TraceGestureName[] = [
   "scroll-down",
@@ -27,6 +28,7 @@ export const traceGestureNames: readonly TraceGestureName[] = [
   "middle-drag",
   "double-click",
   "alt-double-click",
+  "two-finger-click",
 ];
 
 interface TraceModifiers {
@@ -67,9 +69,17 @@ export interface TraceDoubleClickEvent extends TraceModifiers {
 
 export type TraceEvent = TraceWheelEvent | TracePointerEvent | TraceDoubleClickEvent;
 
+export interface TraceGestureEvent {
+  readonly type: "gesturestart" | "gesturechange" | "gestureend";
+  readonly t: number;
+  readonly scale: number;
+}
+
 export interface TraceGesture {
   readonly gesture: TraceGestureName;
+  readonly variant?: string;
   readonly events: readonly TraceEvent[];
+  readonly gestureEvents?: readonly TraceGestureEvent[];
 }
 
 export interface InputTrace {

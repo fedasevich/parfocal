@@ -6,15 +6,15 @@ import {
   type InputAction,
   type InputPoint,
   isPinchWheel,
+  safariPinchOctaves,
   type WheelInput,
   type WheelMode,
 } from "../../src/index.ts";
 import { createReplayRig, loadTraces, type ReplayStep, traceInput } from "./replay.ts";
-import type { InputTrace, TraceGesture } from "./trace-format.ts";
+import type { InputTrace, TraceGesture, TraceGestureEvent } from "./trace-format.ts";
 
 const traces = loadTraces();
 const anchorTolerancePx = 0.5;
-const trackpadPanShare = 0.8;
 
 type Replay = ReturnType<typeof replayGesture>;
 
@@ -64,6 +64,34 @@ function assertAnchored(replay: Replay, at: InputPoint) {
   }
 }
 
+function assertAnchoredSteps(replay: Replay) {
+  for (const step of wheelSteps(replay.steps)) {
+    const { clientX, clientY } = step.input as WheelInput;
+    const point = replay.rig.slideAt(step.before, { clientX, clientY });
+    const screen = replay.rig.screenOf(step.after, point);
+    const drift = Math.hypot(screen.clientX - clientX, screen.clientY - clientY);
+    assert.ok(drift < anchorTolerancePx, `the point under the cursor drifted ${drift} px`);
+  }
+}
+
+function expectSafariPinch(events: readonly TraceGestureEvent[], sign: 1 | -1) {
+  let previous = 1;
+  let octaves = 0;
+  for (const event of events) {
+    if (event.type === "gesturestart") {
+      previous = 1;
+      octaves = 0;
+    }
+    if (event.type === "gesturechange") {
+      const step = safariPinchOctaves(previous, event.scale);
+      assert.ok(Math.abs(step) <= defaultCameraProfile.maxOctavesPerEvent);
+      octaves += step;
+      previous = event.scale;
+    }
+    if (event.type === "gestureend") assert.equal(Math.sign(octaves), sign);
+  }
+}
+
 function wheelPoint(gesture: TraceGesture): InputPoint {
   const first = gesture.events[0];
   if (!first) throw new Error(`The ${gesture.gesture} gesture has no events`);
@@ -86,15 +114,13 @@ function expectScroll(trace: InputTrace, gesture: TraceGesture, sign: 1 | -1) {
     return;
   }
   const panned = wheels.filter((step) => panOf(step) !== undefined).length;
-  assert.ok(
-    panned >= wheels.length * trackpadPanShare,
-    `only ${panned} of ${wheels.length} trackpad scroll events panned`,
-  );
+  assert.equal(panned, wheels.length, "every trackpad scroll event pans");
   assert.equal(replay.rig.interpreter.wheelDevice(), "trackpad");
   assert.equal(Math.sign(replay.end.y - replay.start.y), sign);
 }
 
 function expectPinch(trace: InputTrace, gesture: TraceGesture, sign: 1 | -1) {
+  if (gesture.gestureEvents?.length) return expectSafariPinch(gesture.gestureEvents, sign);
   const replay = replayGesture(trace, gesture);
   for (const step of wheelSteps(replay.steps)) {
     assert.ok(isPinchWheel(step.input as WheelInput), "every pinch event reads as a pinch");
@@ -103,7 +129,7 @@ function expectPinch(trace: InputTrace, gesture: TraceGesture, sign: 1 | -1) {
     assert.equal(zoom.animate, false, "a pinch follows the fingers without easing");
   }
   assert.equal(Math.sign(replay.end.zoom - replay.start.zoom), sign);
-  assertAnchored(replay, wheelPoint(gesture));
+  assertAnchoredSteps(replay);
 }
 
 function expectDrag(trace: InputTrace, gesture: TraceGesture, primaryDragPans: boolean) {
@@ -174,9 +200,27 @@ function expectGesture(trace: InputTrace, gesture: TraceGesture) {
     case "double-click":
     case "alt-double-click": {
       const replay = replayGesture(trace, gesture);
-      const expected = gesture.gesture === "double-click" ? 1 : -1;
+      const clicks = gesture.events.filter((event) => event.type === "dblclick").length;
+      const expected = gesture.gesture === "double-click" ? clicks : -clicks;
+      assert.ok(clicks > 0);
+      const asked = actionsOf(replay.steps, "zoom").reduce(
+        (sum, action) => sum + (action.kind === "zoom" ? action.octaves : 0),
+        0,
+      );
+      assert.equal(asked, expected);
+      if (clicks > 1) return;
       assert.ok(Math.abs(replay.end.zoom - replay.start.zoom - expected) < 1e-9);
       assertAnchored(replay, wheelPoint(gesture));
+      return;
+    }
+    case "two-finger-click": {
+      const replay = replayGesture(trace, gesture);
+      const presses = replay.steps.filter(
+        ({ input }) => input.kind === "down" && input.button === 2 && !input.ctrlKey,
+      );
+      assert.ok(presses.length > 0);
+      assert.deepEqual(actionsOf(presses, "startDrag"), []);
+      assert.deepEqual(actionsOf(presses, "zoom"), []);
       return;
     }
   }
@@ -210,7 +254,8 @@ for (const { file, trace } of traces) {
             assert.ok(Math.abs(action.octaves) <= defaultCameraProfile.maxOctavesPerEvent + 1e-12);
           }
           for (const camera of [...replay.rig.frames(), replay.end]) assertFinite(camera);
-          assert.equal(replay.rig.controller.motion(), "idle");
+          const held = replay.rig.interpreter.activePointers() > 0;
+          assert.equal(replay.rig.controller.motion(), held ? "dragging" : "idle");
         }
       }
     });

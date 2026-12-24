@@ -2,6 +2,17 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.132.2 (2026-12-24)
+
+### Fixes
+
+- VIEW-021: Keep a fast trackpad scroll panning instead of zooming
+
+### Docs
+
+- EXP-022: Tick the running study backup and close two owner steps
+- PILOT-115: Add the reread of the viewer's code as a task
+
 ## v0.132.1 (2026-12-24)
 
 ### Fixes

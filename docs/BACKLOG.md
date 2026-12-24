@@ -5169,7 +5169,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Study tasks submit, sign off and change data, so every participant must start from the same state. Seed, per participant code, a small project in a dedicated study workspace on the dev app from the showcase seed's parts (slides, AI results, a review task, a queue, an annotate slide), CPU only and in seconds on the Modal seed function, and remove it after the session's data is exported. Keep GPU steps out of timed tasks. Write an ADR on per-participant seeding against a shared reset.
   Done when a seed test makes two participant projects with the same start state, a study task's start path resolves inside the participant's project, and a deployed run seeds one participant project in under 30 seconds.
   Depends on TEST-057. Size: M.
-- [ ] PILOT-010 · The owner's changes to the study after going over it
+- [x] PILOT-010 · The owner's changes to the study after going over it
   On 2026-11-19 the owner asked for a task to go over the study mode at `/study` on app.parfocal.eu (study templates, the pilot tasks, the task guard and session replay) and said there will be changes. Before building anything, the agent who picks this up asks the owner in chat, or through `docs/decisions.md`, to walk the study with them and list the changes, then turns each change into a step of this task or a task of its own.
   Done when the owner's list of changes is written in this task's log, each change is built with a spec or moved to its own task, and the owner has gone over the study again on the deployed app.
   Depends on EXP-010. Size: M.
