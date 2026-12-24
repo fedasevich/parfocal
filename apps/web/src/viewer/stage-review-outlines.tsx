@@ -7,8 +7,9 @@ import { drawChoicesOf } from "../screens/review/display-tab.tsx";
 import type { ReviewSession } from "../screens/review/review-data.ts";
 import { useDisplayDefaults } from "../shell/display-defaults.ts";
 import type { ViewerModule } from "./magnification-control.tsx";
+import { ringOfFix } from "./ring-of-fix.ts";
 import { placedObjects } from "./stage-geometry.ts";
-import { type ReviewFate, type ReviewFix, ringOfFix } from "./stage-review-fixes.ts";
+import type { ReviewFate, ReviewFix } from "./stage-review-fixes.ts";
 import { sampleOf, useCellsBigEnough } from "./stage-slide-marks.tsx";
 import type { ViewerEngine } from "./viewer-engine.ts";
 

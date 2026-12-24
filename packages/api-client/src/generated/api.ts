@@ -1633,6 +1633,15 @@ export interface ClassProbability {
   probability: number;
 }
 
+export interface ClassShare {
+  class_name: string;
+  /**
+   * @minimum 0
+   * @maximum 1
+   */
+  probability: number;
+}
+
 export type Code = (typeof Code)[keyof typeof Code];
 
 export const Code = {
@@ -6716,6 +6725,7 @@ export interface ReviewObject {
   score: number;
   size_mm: number | null;
   other_class: string | null;
+  probabilities?: ClassShare[] | null;
   detector_score?: number | null;
   foreground?: number | null;
   outline?: number[] | null;

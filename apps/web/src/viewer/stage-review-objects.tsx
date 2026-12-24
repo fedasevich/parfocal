@@ -59,6 +59,7 @@ import {
   startOutline,
   undoOutline,
 } from "./outline-draft.ts";
+import { ringOfFix } from "./ring-of-fix.ts";
 import { studyMarks, useSampledPlaces } from "./sampled-places.ts";
 import { StageAiReading } from "./stage-ai-reading.tsx";
 import { StageCellTypeBar } from "./stage-cell-type-bar.tsx";
@@ -83,12 +84,7 @@ import { RecordedOpinion, StageGuidedReadyCard } from "./stage-opinion.tsx";
 import { StageOpinionBack } from "./stage-opinion-back.tsx";
 import { StageOutlineEditor } from "./stage-outline-editor.tsx";
 import { StageRedrawLayer } from "./stage-redraw-layer.tsx";
-import {
-  type ReviewFate,
-  type ReviewFix,
-  ringOfFix,
-  useReviewFixes,
-} from "./stage-review-fixes.ts";
+import { type ReviewFate, type ReviewFix, useReviewFixes } from "./stage-review-fixes.ts";
 import { ObjectOutlines } from "./stage-review-outlines.tsx";
 import {
   type MergeCandidate,
@@ -102,6 +98,7 @@ import { StageSlideMarks, sampleOf, useSampleCollapsed } from "./stage-slide-mar
 import { StageTypePicker } from "./stage-type-picker.tsx";
 import { ShowTypeBarButton, useTypeBarHidden } from "./type-bar-hidden.tsx";
 import { type MissedDrawing, useMissedMode } from "./use-missed-mode.ts";
+import { useReviewCellHover } from "./use-review-cell-hover.ts";
 import { type StageClick, useUnselect } from "./use-unselect.ts";
 import type { ViewerEngine } from "./viewer-engine.ts";
 
@@ -554,6 +551,7 @@ export function StageReviewObjects({
     };
   }, [shapeEntry, stage, current, currentRing, engine]);
   const clickPicks = ready && !busy && !done && focus === null && stage !== null;
+  useReviewCellHover(session, fixes.fixed, fixes.fates, ready && !busy);
   const isCell = (id: string) => objects.find((item) => item.object === id)?.kind === "cell";
   const { click, lastCell } = useUnselect({
     enabled: clickPicks && !guided,

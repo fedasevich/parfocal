@@ -67334,6 +67334,26 @@
         ],
         "title": "ClassProbability"
       },
+      "ClassShare": {
+        "properties": {
+          "class_name": {
+            "type": "string",
+            "title": "Class Name"
+          },
+          "probability": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Probability"
+          }
+        },
+        "type": "object",
+        "required": [
+          "class_name",
+          "probability"
+        ],
+        "title": "ClassShare"
+      },
       "Code": {
         "type": "string",
         "enum": [
@@ -83839,6 +83859,20 @@
               }
             ],
             "title": "Other Class"
+          },
+          "probabilities": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ClassShare"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Probabilities"
           },
           "detector_score": {
             "anyOf": [

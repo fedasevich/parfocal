@@ -27,12 +27,14 @@ import { thumbPathOfRing } from "../annotations/outline-thumb.ts";
 import { slideAt } from "../annotations/stage-pointer.ts";
 import { ResultSetDownloadMenu } from "../results/result-set-download.tsx";
 import { okData } from "../screens/placeholder.tsx";
+import { showsClaim, toReviewStyle } from "../screens/review/decision-style.ts";
 import { shownSetsOf, taskDisplayView } from "../screens/review/display-model.ts";
 import { useDisplayChoice } from "../screens/review/use-display-choice.ts";
 import { useMyDisplay } from "../screens/review/use-my-display.ts";
 import { useDisplayDefaults } from "../shell/display-defaults.ts";
 import { smallestJudgedPx } from "./calm-camera.ts";
 import { type CellComments, useCellCommentObjects } from "./cell-comment-objects.ts";
+import type { SetHoverLook } from "./cell-hover-data.ts";
 import { ChunkDrawings } from "./chunk-drawings.ts";
 import { type ClassPaint, classPaints } from "./class-paint.ts";
 import { cellNumberOf } from "./focus-object.ts";
@@ -63,6 +65,8 @@ import {
   viewportRect,
 } from "./stage-geometry.ts";
 import { StartTaskWithSlide } from "./start-task-with-slide.tsx";
+import { useHoverConfidence } from "./use-review-cell-hover.ts";
+import { useSetCellHover } from "./use-set-cell-hover.ts";
 import {
   type CellChunk,
   httpCellSource,
@@ -198,6 +202,7 @@ function SetCells({
   focus,
   comments,
   where,
+  hover,
 }: {
   engine: ViewerEngine;
   module: ViewerModule;
@@ -209,6 +214,7 @@ function SetCells({
   focus: CellFocus | null;
   comments: CellComments | undefined;
   where: PickPlace;
+  hover: SetHoverLook;
 }) {
   const { paged, version } = usePagedCells(set.id);
   const opacity = useDrawnSetOpacity(set.id);
@@ -352,6 +358,7 @@ function SetCells({
     const chunk = picked === null ? null : paged.chunkOfCell(picked.number);
     chunkDrawings.setCurrent(picked === null || chunk === null ? null : { chunk, id: picked.id });
   }, [drawing, chunkDrawings, paged, picked]);
+  useSetCellHover(set.id, outlines ? paged : null, paints, hover);
   useStageClick(frame, engine, paged !== null && outlines, (at) => {
     if (paged === null) return;
     const reach = pickSlopScreenPixels / 2 ** engine.getCamera().zoom;
@@ -755,6 +762,7 @@ function ResultSetLayer({
   focus = null,
   commentSlide,
   where,
+  hover,
 }: {
   engine: ViewerEngine;
   module: ViewerModule;
@@ -765,6 +773,7 @@ function ResultSetLayer({
   focus?: CellFocus | null;
   commentSlide?: string | undefined;
   where: PickPlace;
+  hover: SetHoverLook;
 }) {
   const paints = useSetPaints(set.id);
   if (!shown) return null;
@@ -783,6 +792,7 @@ function ResultSetLayer({
           focus={focus}
           comments={commentSlide === undefined ? undefined : { slideId: commentSlide }}
           where={where}
+          hover={hover}
         />
       ) : null}
       {!inTask && (set.region_count ?? 0) > 0 ? (
@@ -917,6 +927,7 @@ function SlideResultSets({
   onShownSets,
 }: SetsProps) {
   const claimed = useRef<string | null>(null);
+  const hover = { hidden: false, confidence: useHoverConfidence(undefined) };
   const number = cellNumberOf(focusObject);
   const focus = useMemo(
     (): CellFocus | null =>
@@ -961,6 +972,7 @@ function SlideResultSets({
           focus={focus}
           commentSlide={slideId}
           where={{ projectId, slideId, inTask }}
+          hover={hover}
         />
       ))}
       <SetToggles
@@ -988,6 +1000,8 @@ function ReviewResultSets({
     [myDisplay, task?.code],
   );
   const choice = useDisplayChoice({ taskId, display, myDisplay });
+  const confidence = useHoverConfidence(display);
+  const hover = { hidden: !showsClaim(toReviewStyle(task?.decision)), confidence };
   const taskSetId = task?.slides.find((item) => item.slide_id === slideId)?.result_set_id;
   const others = drawableSets(okData(useListSlideResultSets(slideId).data) ?? [], false).filter(
     (set) => set.id !== taskSetId,
@@ -1010,6 +1024,7 @@ function ReviewResultSets({
           inTask={false}
           shown={shown(set.id)}
           where={{ projectId, slideId, inTask: true }}
+          hover={hover}
         />
       ))}
       <SetToggles

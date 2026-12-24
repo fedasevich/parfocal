@@ -8248,6 +8248,13 @@ export const getListReviewObjectsResponseMock = (
         faker.string.alpha({ length: { min: 10, max: 20 } }),
         null,
       ]),
+      probabilities: faker.helpers.arrayElement([
+        Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+          class_name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+          probability: faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+        })),
+        null,
+      ]),
       detector_score: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
       foreground: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
       outline: faker.helpers.arrayElement([

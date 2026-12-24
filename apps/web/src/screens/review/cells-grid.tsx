@@ -4,12 +4,16 @@ import { CellsPanel } from "@parfocal/ui/components/cells-panel";
 import { GalleryTile } from "@parfocal/ui/components/gallery-tile";
 import type { ProjectClass } from "@parfocal/ui/lib/decision-answers";
 import { mayNotBeNucleus } from "@parfocal/ui/lib/not-a-nucleus";
+import type { ComponentProps } from "react";
+import { OutlineShape } from "../../annotations/outline-shape.tsx";
+import { thumbPathOfRing } from "../../annotations/outline-thumb.ts";
 import { useDisplayDefaults } from "../../shell/display-defaults.ts";
-import { cellCropUrl, cropMissing } from "../cell-crop-url.ts";
+import { cellCropUrl } from "../cell-crop-url.ts";
 import { reviewTyper } from "./ai-wording.ts";
 import { answeredType, typeColour } from "./current-type.ts";
 import type { Answer } from "./review-state.ts";
 import { cellShapes, hpfSize } from "./slide-geometry.ts";
+import { useCropPicture } from "./use-crop-picture.ts";
 
 const tile = 40;
 
@@ -46,6 +50,36 @@ export function CropRing({ colour }: { colour: string }) {
     <svg aria-hidden="true" className="absolute inset-0 size-full" viewBox="0 0 40 40">
       <circle cx="20" cy="20" r="9" fill="none" stroke={colour} strokeWidth={1.5} />
     </svg>
+  );
+}
+
+function StripTile({
+  crop,
+  cell,
+  colour,
+  ...props
+}: { crop: string; cell: ReviewObject; colour: string } & ComponentProps<typeof GalleryTile>) {
+  const picture = useCropPicture(crop);
+  const shape = picture === "missing" ? thumbPathOfRing(cell.outline) : null;
+  return (
+    <GalleryTile
+      {...props}
+      picture={picture}
+      image={picture === "ready" ? crop : undefined}
+      imagePosition="center"
+      imageSize="cover"
+      data-crop={cell.number}
+      data-hover-cell={cell.object}
+      outline={
+        shape === null ? (
+          <CropRing colour={colour} />
+        ) : (
+          <span className="absolute inset-0 grid place-items-center" style={{ color: colour }}>
+            <OutlineShape path={shape} className="size-7" testId="tile-outline" />
+          </span>
+        )
+      }
+    />
   );
 }
 
@@ -123,10 +157,12 @@ export function CellsGrid({
           !value &&
           mayNotBeNucleus({ detectorScore: cell.detector_score, foreground: cell.foreground });
         return (
-          <GalleryTile
+          <StripTile
+            crop={crop}
+            cell={cell}
+            colour={claimHidden ? "#ffffff" : typeColour(type, classes, classPalette)}
             key={cell.object}
             size={40}
-            image={cropMissing(crop) ? undefined : crop}
             objectId={cell.object}
             label={claimHidden ? t`cell` : t`${typeName} cell`}
             state={cell.object === current ? "current" : value ? "done" : "to-check"}
@@ -144,16 +180,8 @@ export function CellsGrid({
             }
             flagged={flagged}
             onFlagAction={flagged && onNotNucleus ? () => onNotNucleus(cell.object) : undefined}
-            outline={
-              <CropRing
-                colour={claimHidden ? "#ffffff" : typeColour(type, classes, classPalette)}
-              />
-            }
             data-vt-source=""
-            data-crop={cell.number}
             onClick={() => onPick(cell.object)}
-            imagePosition="center"
-            imageSize="cover"
           />
         );
       })}
