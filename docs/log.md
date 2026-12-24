@@ -4,6 +4,8 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-25
 
+- TEST-065 (the tests fail only when the app is wrong): the list of tests that needed a second try in the last ci runs is in docs/results/2026-12-25-tests-that-fail-by-chance.md.
+- PILOT-115 (reread the viewer's code): part 8 has 9 of 63 files read with findings 62 to 67 fixed, part 9 has 22 of 52 files read with findings 100 to 107 fixed. Both are merged, and two agents read the rest.
 - Owner request 2026-12-25, now TEST-065 (the tests fail only when the app is wrong): check the tests, fix flaky ones, remove those that test nothing and add really good ones. It comes right after the running parts of PILOT-115 (reread the viewer's code), because unreliable tests slow down every other task.
 - Owner request 2026-12-25: go easy on the Mac's memory and processor, remove what is unused and stop stuck commands that agents start. Clean and merged agent worktrees were removed, nothing was stuck, and the lead sweeps orphaned test processes after each agent.
 - PILOT-120 (a link with an unknown value opens the page instead of an error) done. The router lays the checked search values over the raw address, so a dropped value came back and layout=two broke the slide. lenientSearch now returns refused keys as undefined. A unit test covers every key of every route schema, and e2e/wrong-address-values.spec.ts opens the slide with 4 wrong addresses and 14 other pages.

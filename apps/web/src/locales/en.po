@@ -19491,6 +19491,10 @@ msgstr "The browser keeps {pendingKeys}"
 msgid "The browser's own window · mocked"
 msgstr "The browser's own window · mocked"
 
+#: src/annotations/brush-layer.tsx
+msgid "The brush could not be loaded. Draw the stroke again."
+msgstr "The brush could not be loaded. Draw the stroke again."
+
 #: ../../packages/ui/src/components/analysis-cards.tsx
 msgid "The category is settled."
 msgstr "The category is settled."

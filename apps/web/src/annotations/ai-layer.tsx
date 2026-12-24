@@ -1,4 +1,5 @@
 import { memo, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { fingerPans } from "../devices/pen-touch.ts";
 import { useEscRegistry } from "../keys/esc-owner.tsx";
 import { isTyping } from "../keys/registry.ts";
 import type { Camera, ViewerEngine } from "../viewer/viewer-engine.ts";
@@ -17,7 +18,7 @@ import type { CheckState } from "./check-state.ts";
 import type { Point } from "./polygon-draft.ts";
 import { fastNudgeStepPx, hitTolerancePx, nudgeStepPx } from "./select-tool.ts";
 import type { Extent } from "./shapes.ts";
-import { capturePointer, releasePointer, slideAt } from "./stage-pointer.ts";
+import { buttonReleased, capturePointer, releasePointer, slideAt } from "./stage-pointer.ts";
 import { type StageRect, useStageRect } from "./stage-size.ts";
 
 type AiLayerProps = {
@@ -40,7 +41,7 @@ type AiLayerProps = {
 };
 
 type Gesture =
-  | { kind: "empty"; x: number; y: number; shift: boolean }
+  | { kind: "empty"; x: number; y: number; shift: boolean; object?: string }
   | { kind: "press"; object: string; x: number; y: number; from: Point; shift: boolean }
   | { kind: "move"; object: string; base: Ring; from: Point }
   | { kind: "vertex"; object: string; base: Ring; index: number }
@@ -85,6 +86,11 @@ const nudges: Record<string, [number, number]> = {
 const onChrome = (target: EventTarget | null) =>
   target instanceof Element &&
   target.closest("button, a, input, textarea, select, section, aside, [role='dialog']") !== null;
+
+const onOtherControl = (target: EventTarget | null) =>
+  target instanceof Element &&
+  target.closest("button, a, [role='menuitem'], [role='tab']") !== null &&
+  target.closest("[data-testid='task-object']") === null;
 
 type CellOutlinesProps = {
   shown: readonly AiCell[];
@@ -240,6 +246,8 @@ export function AiLayer({
     }
     const page = stage.ownerDocument;
     let gesture: Gesture | null = null;
+    let pointerId: number | null = null;
+    let spaceHeld = false;
     let live: Draft | null = null;
     const show = (next: Draft | null) => {
       live = next;
@@ -253,12 +261,34 @@ export function AiLayer({
     const cellNamed = (object: string) =>
       latest.current.cells.find((cell) => cell.object === object);
 
+    const abandon = () => {
+      gesture = null;
+      show(null);
+      setLasso(null);
+    };
+
     const down = (event: PointerEvent) => {
-      if (event.button !== 0 || gesture !== null) return;
+      if (gesture !== null && event.pointerType === "touch" && fingerPans(event)) {
+        if (gesture.kind === "empty") gesture = null;
+        return;
+      }
+      if (event.button !== 0 || gesture !== null || spaceHeld) return;
       if (!(event.target instanceof Node) || !stage.contains(event.target)) return;
       if (onChrome(event.target)) return;
       const now = latest.current;
       const at = slideAt(engine, stage, event);
+      pointerId = event.pointerId;
+      if (fingerPans(event)) {
+        const touched = hitCell(now.cells, at, hitTolerancePx / scale());
+        gesture = {
+          kind: "empty",
+          x: event.clientX,
+          y: event.clientY,
+          shift: false,
+          ...(touched === null ? {} : { object: touched.object }),
+        };
+        return;
+      }
       const grab = () => {
         consume(event);
         capturePointer(stage, event.pointerId);
@@ -305,8 +335,12 @@ export function AiLayer({
     };
 
     const move = (event: PointerEvent) => {
-      if (gesture === null || gesture.kind === "empty") return;
+      if (gesture === null || gesture.kind === "empty" || event.pointerId !== pointerId) return;
       consume(event);
+      if (buttonReleased(event)) {
+        up(event);
+        return;
+      }
       const now = latest.current;
       const at = slideAt(engine, stage, event);
       if (gesture.kind === "press") {
@@ -330,18 +364,20 @@ export function AiLayer({
     };
 
     const up = (event: PointerEvent) => {
+      if (gesture === null || event.pointerId !== pointerId) return;
       const done = gesture;
       gesture = null;
-      if (done === null) return;
       const now = latest.current;
       if (done.kind === "empty") {
         const still = Math.hypot(event.clientX - done.x, event.clientY - done.y) <= dragStartPx;
-        if (still && !done.shift && event.type === "pointerup") now.onPick([], "replace");
+        if (still && !done.shift && event.type === "pointerup") {
+          now.onPick(done.object === undefined ? [] : [done.object], "replace");
+        }
         return;
       }
       consume(event);
       releasePointer(stage, event.pointerId);
-      if (event.type !== "pointerup") {
+      if (event.type === "pointercancel") {
         show(null);
         setLasso(null);
         return;
@@ -352,7 +388,10 @@ export function AiLayer({
         setLasso(null);
         now.onPick(cellsInLasso(now.cells, done.path), done.add ? "add" : "replace");
       } else if (live !== null) {
-        now.onReshape(live.object, live.ring);
+        const target = cellNamed(live.object);
+        if (target !== undefined && !target.deleted && !now.locked) {
+          now.onReshape(live.object, live.ring);
+        }
         show(null);
       }
     };
@@ -382,6 +421,7 @@ export function AiLayer({
         return;
       }
       if (now.selection.length === 0) return;
+      if (event.key === "Enter" && onOtherControl(event.target)) return;
       if (event.key === "Enter" && now.selection.length === 1 && !now.locked) {
         take();
         setEditing((current) => (current === null ? (now.selection[0] ?? null) : null));
@@ -400,12 +440,26 @@ export function AiLayer({
       now.onReshape(cell.object, movedRing(cell.ring, step[0] * size, step[1] * size));
     };
 
+    const holdSpace = (event: KeyboardEvent) => {
+      if (event.key === " ") spaceHeld = event.type === "keydown" && !isTyping(event.target);
+    };
+    const letSpaceGo = () => {
+      spaceHeld = false;
+    };
+
     page.addEventListener("pointerdown", down, true);
     page.addEventListener("pointermove", move, true);
     page.addEventListener("pointerup", up, true);
     page.addEventListener("pointercancel", up, true);
     page.addEventListener("dblclick", doubleClick, true);
     window.addEventListener("keydown", key, true);
+    window.addEventListener("keydown", holdSpace, true);
+    window.addEventListener("keyup", holdSpace, true);
+    window.addEventListener("blur", letSpaceGo);
+    const leaveDrag = escRegistry?.add("drag", {
+      open: () => gesture !== null && gesture.kind !== "empty",
+      peel: abandon,
+    });
     const leaveHandles = escRegistry?.add("vertex", {
       open: () => latest.current.editing !== null,
       peel: () => setEditing(null),
@@ -421,6 +475,10 @@ export function AiLayer({
       page.removeEventListener("pointercancel", up, true);
       page.removeEventListener("dblclick", doubleClick, true);
       window.removeEventListener("keydown", key, true);
+      window.removeEventListener("keydown", holdSpace, true);
+      window.removeEventListener("keyup", holdSpace, true);
+      window.removeEventListener("blur", letSpaceGo);
+      leaveDrag?.();
       leaveHandles?.();
       leaveSelection?.();
     };
@@ -488,7 +546,7 @@ export function AiLayer({
               chosen={chosen}
               checkOf={checkOf}
               colourOf={colourOf}
-              draft={draft}
+              draft={deep ? null : draft}
               opacity={opacity}
             />
           </g>

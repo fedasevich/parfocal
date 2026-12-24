@@ -19482,6 +19482,10 @@ msgstr ""
 msgid "The browser's own window · mocked"
 msgstr ""
 
+#: src/annotations/brush-layer.tsx
+msgid "The brush could not be loaded. Draw the stroke again."
+msgstr ""
+
 #: ../../packages/ui/src/components/analysis-cards.tsx
 msgid "The category is settled."
 msgstr ""
