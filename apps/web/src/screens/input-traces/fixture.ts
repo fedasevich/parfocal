@@ -35,7 +35,7 @@ export interface TrackpadFixture {
   readonly origin: "recorded";
   readonly todo: string;
   readonly label: string;
-  readonly wheelDevice: "trackpad";
+  readonly wheelDevice: InputTrace["device"];
   readonly basis: string;
   readonly steps: readonly (WheelStep | PointerStep | PinchStep)[];
 }
@@ -131,7 +131,7 @@ export function fixtureFromTrace(trace: InputTrace): TrackpadFixture {
     origin: "recorded",
     todo: "TODO: expectations are what the current code produces for this recording. Read them once, then keep the file as the regression trace.",
     label: trace.label,
-    wheelDevice: "trackpad",
+    wheelDevice: trace.device,
     basis: `Recorded on ${trace.os} in ${trace.browser} with ${trace.userAgent}`,
     steps,
   };

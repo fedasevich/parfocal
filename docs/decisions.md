@@ -8,7 +8,7 @@ To answer a question, write your letter after "Your choice:", or leave it empty 
 
 ## Your steps today
 
-Nothing blocks the work today. The short steps that wait for you are in "Waits for you" at the end of this file.
+Nothing waits for you today.
 
 - **Bring the tumor share result back, or drop it** (REVIEW-017, a tumor share result for cellularity cases). The check of the Admin settings on 2026-12-24 found that no screen in the current app shows this result, so its settings did nothing and are now hidden. The code for the result and its saved values are kept. Recommended: leave it hidden until molecular testing cases are wanted (REPORT-016, tumor cell content for molecular testing). The other way is to show the result chip in the number line of cell review again, a task of size M.
 
@@ -31,7 +31,7 @@ Last checked 2026-12-23, against `python3 scripts/board.py brief` and a walk of 
 
 Waits for you:
 
-- VIEW-021 (wheel, trackpad and pinch) and DEV-013 (two-finger click and Safari pinch). Your Mac trackpad recordings are in the tests since 2026-12-24. What is left is a mouse with a wheel, about two minutes at `/spikes/input-traces` in the local dev app, and a Windows touchpad. If you have no Windows laptop at hand, say so and that part is dropped.
+- Nothing.
 
 Waits for an agent, nothing from you:
 

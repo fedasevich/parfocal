@@ -36,4 +36,4 @@ The old rule took any two whole steps of 50 px or more as a mouse, and a fast gl
 ## Follow-ups
 
 - The recordings hold some extra input: a scroll with Cmd held after the Chrome two-finger clicks, plain clicks after the first Safari one, and a press still held at the end. They are kept as recorded.
-- TODO: record a mouse with a wheel and a Windows precision touchpad.
+- A mouse and a Windows precision touchpad were recorded later the same day ([result](2026-12-24-windows-mouse-and-touchpad-recordings.md)).

@@ -85,11 +85,14 @@ test("line mode and the Mac mouse step are mouse wheels at once", () => {
   assert.equal(classify(delta(2.5), delta(macMouseWheelStep * 3)).device, "mouse");
 });
 
-test("fractional, tiny or two-axis deltas are a trackpad", () => {
+test("fractional, small or two-axis deltas are a trackpad", () => {
   assert.equal(classify(delta(7.25)).device, "trackpad");
   assert.equal(classify(delta(2)).device, "trackpad");
   assert.equal(classify(delta(12, { deltaX: 3 })).device, "trackpad");
-  assert.equal(classify(delta(12)).device, "mouse");
+  assert.equal(classify(delta(12)).device, "trackpad");
+  assert.equal(classify(delta(-31)).device, "trackpad");
+  assert.equal(classify(delta(100)).device, "mouse");
+  assert.equal(classify(delta(0)).device, "mouse");
 });
 
 test("a modifier wheel event leaves the device guess alone", () => {
