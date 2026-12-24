@@ -2187,6 +2187,10 @@ msgstr "{left} result file{0} left out. Add {1} to the project later."
 msgid "{line} Choose Try again in the banner under the top bar."
 msgstr "{line} Choose Try again in the banner under the top bar."
 
+#: src/screens/ai-runs/ai-runs-screen.tsx
+msgid "{listed, plural, one {The # run shown here, one line per slide, as a CSV file. Results are not included.} other {The # runs shown here, one line per slide, as a CSV file. Results are not included.}}"
+msgstr "{listed, plural, one {The # run shown here, one line per slide, as a CSV file. Results are not included.} other {The # runs shown here, one line per slide, as a CSV file. Results are not included.}}"
+
 #: ../../packages/ui/src/components/display-panel.tsx
 msgid "{lockedCount} settings"
 msgstr "{lockedCount} settings"
@@ -3265,6 +3269,14 @@ msgstr "A short note everyone in the workspace sees on Home until it ends."
 msgid "A short tour walks through the ten steps from upload to the signed report."
 msgstr "A short tour walks through the ten steps from upload to the signed report."
 
+#: src/session/fresh-sign-in-modal.tsx
+msgid "A signature needs a sign-in from the last 5 minutes"
+msgstr "A signature needs a sign-in from the last 5 minutes"
+
+#: src/screens/small-modals.tsx
+msgid "A signature needs a sign-in from the last 5 minutes. Nothing is signed until it is checked."
+msgstr "A signature needs a sign-in from the last 5 minutes. Nothing is signed until it is checked."
+
 #: src/app-tour/tour-chapters.ts
 msgid "A signed off task is locked. Its layer shows as it was frozen, and an owner can reopen the task with a reason."
 msgstr "A signed off task is locked. Its layer shows as it was frozen, and an owner can reopen the task with a reason."
@@ -4025,8 +4037,13 @@ msgid "Alignment"
 msgstr "Alignment"
 
 #: src/screens/project/tasks-tab.tsx
-msgid "All"
-msgstr "All"
+msgid "all"
+msgstr "all"
+
+#. placeholder {0}: overview?.people ?? members.length
+#: src/screens/admin/people.tsx
+msgid "all {0}"
+msgstr "all {0}"
 
 #. placeholder {0}: overview.models
 #: src/screens/admin/overview.tsx
@@ -4317,8 +4334,8 @@ msgid "Answered in"
 msgstr "Answered in"
 
 #: src/screens/project/slides-tab.tsx
-msgid "Any result set"
-msgstr "Any result set"
+msgid "any"
+msgstr "any"
 
 #: src/screens/admin/audit.tsx
 msgid "Any time"
@@ -5160,6 +5177,7 @@ msgstr "cancel"
 #: src/screens/disagreements/queue-screen.tsx
 #: src/screens/input-traces/input-traces.tsx
 #: src/screens/new-task/new-task-screen.tsx
+#: src/screens/new-task/task-edit-screen.tsx
 #: src/screens/review/first-read.tsx
 #: src/screens/review/object-card.tsx
 #: src/screens/review/pinned-thread.tsx
@@ -5813,6 +5831,7 @@ msgstr "Clear all"
 
 #: ../../packages/ui/src/components/team.tsx
 #: src/screens/admin/audit.tsx
+#: src/screens/ai-runs/ai-runs-screen.tsx
 #: src/screens/my-work/all-slides-tab.tsx
 #: src/screens/project/slides-empty.tsx
 #: src/screens/project/tasks-tab.tsx
@@ -6259,6 +6278,10 @@ msgstr "Confirm {0}"
 msgid "Confirm and set up"
 msgstr "Confirm and set up"
 
+#: src/session/fresh-sign-in-modal.tsx
+msgid "Confirm and sign"
+msgstr "Confirm and sign"
+
 #: ../../packages/ui/src/components/analysis-cards.tsx
 msgid "confirm area {number}"
 msgstr "confirm area {number}"
@@ -6266,6 +6289,11 @@ msgstr "confirm area {number}"
 #: src/screens/onboarding/sign-up-screen.tsx
 msgid "Confirm email"
 msgstr "Confirm email"
+
+#: src/screens/small-modals.tsx
+#: src/session/fresh-sign-in-modal.tsx
+msgid "Confirm it is you"
+msgstr "Confirm it is you"
 
 #: src/screens/upload/result-problems.tsx
 msgid "Confirm what to do and the file imports with your choice."
@@ -7370,6 +7398,10 @@ msgstr "Download results"
 msgid "Download results of {0}"
 msgstr "Download results of {0}"
 
+#: src/screens/ai-runs/ai-runs-screen.tsx
+msgid "Download run list"
+msgstr "Download run list"
+
 #: src/screens/evaluation/evaluation-screen.tsx
 msgid "Download the PDF"
 msgstr "Download the PDF"
@@ -7875,6 +7907,8 @@ msgid "Enter the {codeLength}-character code we sent to <0>{email}</0>, then a n
 msgstr "Enter the {codeLength}-character code we sent to <0>{email}</0>, then a new password."
 
 #: src/screens/small-modals.tsx
+#: src/session/fresh-sign-in-modal.tsx
+#: src/session/lock-screen.tsx
 msgid "Enter your password."
 msgstr "Enter your password."
 
@@ -8288,7 +8322,6 @@ msgstr "Export"
 msgid "Export {0}"
 msgstr "Export {0}"
 
-#: src/screens/ai-runs/ai-runs-screen.tsx
 #: src/study/study-results-panel.tsx
 msgid "Export CSV"
 msgstr "Export CSV"
@@ -10298,18 +10331,6 @@ msgstr "Kind of import"
 msgid "Kind of study"
 msgstr "Kind of study"
 
-#: src/screens/project/tasks-tab.tsx
-msgid "Kind: all"
-msgstr "Kind: all"
-
-#: src/screens/project/tasks-tab.tsx
-msgid "Kind: annotate"
-msgstr "Kind: annotate"
-
-#: src/screens/project/tasks-tab.tsx
-msgid "Kind: review"
-msgstr "Kind: review"
-
 #: ../../packages/ui/src/components/command-palette.tsx
 msgid "Lab"
 msgstr "Lab"
@@ -10712,30 +10733,66 @@ msgstr "Loading {label}"
 msgid "Loading {productName}"
 msgstr "Loading {productName}"
 
+#: src/screens/ai-runs/ai-runs-screen.tsx
+msgid "Loading AI runs"
+msgstr "Loading AI runs"
+
+#: src/screens/admin/deleted-projects.tsx
+msgid "Loading deleted projects"
+msgstr "Loading deleted projects"
+
+#: src/screens/admin/audit.tsx
+msgid "Loading events"
+msgstr "Loading events"
+
 #: src/screens/admin/join-settings.tsx
 msgid "Loading join settings"
 msgstr "Loading join settings"
 
-#: src/screens/admin/sections.tsx
-msgid "Loading models"
-msgstr "Loading models"
+#: src/screens/admin/workspace-settings.tsx
+msgid "Loading lock times"
+msgstr "Loading lock times"
 
 #: ../../packages/ui/src/components/notifications-skeleton.tsx
 #: src/screens/notifications/notifications-screen.tsx
 msgid "Loading notifications"
 msgstr "Loading notifications"
 
+#: src/screens/admin/sections.tsx
+msgid "Loading Parfocal models"
+msgstr "Loading Parfocal models"
+
+#: src/screens/admin/people.tsx
+msgid "Loading people"
+msgstr "Loading people"
+
+#: src/screens/admin/sections.tsx
+msgid "Loading projects"
+msgstr "Loading projects"
+
 #: src/screens/admin/retention.tsx
 msgid "Loading retention"
 msgstr "Loading retention"
+
+#: src/screens/admin/storage.tsx
+msgid "Loading rules for sources"
+msgstr "Loading rules for sources"
 
 #: src/screens/viewer/viewer-notices.tsx
 msgid "Loading sharper tiles · 12 left"
 msgstr "Loading sharper tiles · 12 left"
 
+#: src/screens/admin/sections.tsx
+msgid "Loading sign-in settings"
+msgstr "Loading sign-in settings"
+
 #: src/screens/project/slides-tab.tsx
 msgid "Loading slides"
 msgstr "Loading slides"
+
+#: src/screens/admin/storage.tsx
+msgid "Loading sources"
+msgstr "Loading sources"
 
 #: src/screens/admin/storage.tsx
 msgid "Loading storage"
@@ -10749,9 +10806,21 @@ msgstr "Loading tasks"
 msgid "Loading Team"
 msgstr "Loading Team"
 
+#: src/screens/admin/templates.tsx
+msgid "Loading templates"
+msgstr "Loading templates"
+
 #: src/viewer/annotate-task-panel.tsx
 msgid "Loading the check order"
 msgstr "Loading the check order"
+
+#: src/screens/admin/workspace-settings.tsx
+msgid "Loading the decision cutoff"
+msgstr "Loading the decision cutoff"
+
+#: src/screens/admin/workspace-settings.tsx
+msgid "Loading the defaults for new work"
+msgstr "Loading the defaults for new work"
 
 #: ../../packages/ui/src/components/comment-thread-skeleton.tsx
 msgid "Loading the messages"
@@ -10793,14 +10862,34 @@ msgstr "Loading the server details"
 msgid "Loading the slide"
 msgstr "Loading the slide"
 
+#: src/screens/admin/workspace-settings.tsx
+msgid "Loading the tumor share result"
+msgstr "Loading the tumor share result"
+
 #: src/screens/upload/live-page.tsx
 #: src/screens/upload/upload-page.tsx
 msgid "Loading the upload"
 msgstr "Loading the upload"
 
+#: src/screens/admin/api-section.tsx
+msgid "Loading tokens"
+msgstr "Loading tokens"
+
+#: src/screens/admin/workspace-settings.tsx
+msgid "Loading usage statistics"
+msgstr "Loading usage statistics"
+
+#: src/screens/admin/api-section.tsx
+msgid "Loading webhooks"
+msgstr "Loading webhooks"
+
 #: src/screens/home/home-screen.tsx
 msgid "Loading your home"
 msgstr "Loading your home"
+
+#: src/screens/admin/sections.tsx
+msgid "Loading your lab's models"
+msgstr "Loading your lab's models"
 
 #: src/screens/my-work/my-work-screen.tsx
 msgid "Loading your work"
@@ -11957,8 +12046,16 @@ msgid "No AI results yet. Fine, you can run a model later."
 msgstr "No AI results yet. Fine, you can run a model later."
 
 #: src/screens/ai-runs/ai-runs-screen.tsx
+msgid "No AI runs in this period"
+msgstr "No AI runs in this period"
+
+#: src/screens/ai-runs/ai-runs-screen.tsx
 msgid "No AI runs match these filters"
 msgstr "No AI runs match these filters"
+
+#: src/screens/ai-runs/ai-runs-screen.tsx
+msgid "No AI runs yet"
+msgstr "No AI runs yet"
 
 #: src/screens/admin/workspace-settings.tsx
 msgid "No announcements are showing."
@@ -12703,6 +12800,10 @@ msgstr "Nothing is running."
 #: src/screens/new-task/modals.tsx
 msgid "Nothing is saved. Reviewers get this card for every object."
 msgstr "Nothing is saved. Reviewers get this card for every object."
+
+#: src/session/fresh-sign-in-modal.tsx
+msgid "Nothing is signed until it is checked."
+msgstr "Nothing is signed until it is checked."
 
 #. placeholder {0}: filterWord[shown as Exclude<ListFilter, "all">]
 #: src/screens/review/viewer-frame.tsx
@@ -14026,6 +14127,10 @@ msgstr "Passkey saved. Next time sign in with it instead of your password"
 msgid "Passkeys"
 msgstr "Passkeys"
 
+#: src/session/lock-screen.tsx
+msgid "Passkeys do not work in this browser. Enter your password."
+msgstr "Passkeys do not work in this browser. Enter your password."
+
 #: ../../packages/ui/src/components/auth.tsx
 #: src/screens/onboarding/invite-screen.tsx
 #: src/screens/onboarding/sign-in-forms.tsx
@@ -14034,6 +14139,7 @@ msgid "Password"
 msgstr "Password"
 
 #: src/screens/small-modals.tsx
+#: src/session/fresh-sign-in-modal.tsx
 msgid "Password for {email}"
 msgstr "Password for {email}"
 
@@ -16107,6 +16213,7 @@ msgid "Run"
 msgstr "Run"
 
 #: src/routes/issue-states.tsx
+#: src/screens/ai-runs/run-model-button.tsx
 #: src/screens/home/home-screen.tsx
 #: src/screens/jobs/run-model-window.tsx
 #: src/screens/project/project-page.tsx
@@ -16190,6 +16297,10 @@ msgstr "Run ID"
 msgid "Run on {0} slide{1}"
 msgstr "Run on {0} slide{1}"
 
+#: src/screens/ai-runs/run-model-button.tsx
+msgid "Run on slides in"
+msgstr "Run on slides in"
+
 #: src/screens/developer/bench-section.tsx
 msgid "Run pan sweep"
 msgstr "Run pan sweep"
@@ -16226,6 +16337,10 @@ msgstr "Runs"
 #: src/screens/jobs/run-model-window.tsx
 msgid "Runs again and adds a second set"
 msgstr "Runs again and adds a second set"
+
+#: src/screens/ai-runs/ai-runs-screen.tsx
+msgid "Runs appear here when you run a model on slides or import AI results into a project you can see."
+msgstr "Runs appear here when you run a model on slides or import AI results into a project you can see."
 
 #: src/screens/admin/connect-model.tsx
 msgid "Runs it"
@@ -16615,10 +16730,6 @@ msgstr "Second factor needed"
 #: src/popout/popout-screen.tsx
 msgid "Second monitor"
 msgstr "Second monitor"
-
-#: src/screens/new-task/task-edit-screen.tsx
-msgid "Sections"
-msgstr "Sections"
 
 #: ../../packages/ui/src/components/shortcut-editor.tsx
 #: src/screens/onboarding/setup-screen.tsx
@@ -17083,7 +17194,6 @@ msgstr "Shoulder buttons"
 #: ../../packages/ui/src/components/notifications-panel.tsx
 #: ../../packages/ui/src/components/viewer-tools.tsx
 #: src/routes/issue-states.tsx
-#: src/screens/admin/people.tsx
 #: src/screens/ai-runs/ai-run-drawer.tsx
 #: src/screens/disagreements/queue-screen.tsx
 #: src/screens/project/slides-tab.tsx
@@ -17134,6 +17244,10 @@ msgstr "Show all"
 #: src/shell/palette-labels.tsx
 msgid "Show all hints again"
 msgstr "Show all hints again"
+
+#: src/screens/ai-runs/ai-runs-screen.tsx
+msgid "Show all time"
+msgstr "Show all time"
 
 #: src/screens/upload/overlays.tsx
 msgid "Show an example call"
@@ -17398,6 +17512,11 @@ msgstr "Sign in with a passkey"
 msgid "Sign in with your organisation"
 msgstr "Sign in with your organisation"
 
+#: src/screens/small-modals.tsx
+#: src/session/fresh-sign-in-modal.tsx
+msgid "Sign in with your organisation instead"
+msgstr "Sign in with your organisation instead"
+
 #: src/screens/onboarding/sign-in-forms.tsx
 msgid "Sign in without a password next time"
 msgstr "Sign in without a password next time"
@@ -17550,6 +17669,10 @@ msgstr "Signing off turns every reviewer decision into one layer of answers. The
 #: src/screens/upload/overlays.tsx
 msgid "Signing secret"
 msgstr "Signing secret"
+
+#: src/screens/small-modals.tsx
+msgid "Signing…"
+msgstr "Signing…"
 
 #. placeholder {0}: me?.title ? `, ${me.title}` : ""
 #: src/screens/settings/settings-screen.tsx
@@ -18966,7 +19089,12 @@ msgstr "that layer is hidden or locked"
 msgid "That object is no longer in this result, so nothing was changed. Reload the slide and try again."
 msgstr "That object is no longer in this result, so nothing was changed. Reload the slide and try again."
 
+#: src/session/lock-screen.tsx
+msgid "That password did not work."
+msgstr "That password did not work."
+
 #: src/screens/small-modals.tsx
+#: src/session/fresh-sign-in-modal.tsx
 msgid "That password did not work. Nothing was signed."
 msgstr "That password did not work. Nothing was signed."
 
@@ -19544,6 +19672,10 @@ msgstr "The participant page only finds it in {0}."
 msgid "The participant study"
 msgstr "The participant study"
 
+#: src/session/lock-screen.tsx
+msgid "The passkey did not work. Enter your password."
+msgstr "The passkey did not work. Enter your password."
+
 #: src/viewer/patch-export-dialog.tsx
 msgid "The patches are ready"
 msgstr "The patches are ready"
@@ -19738,6 +19870,10 @@ msgstr "The run is streaming onto the slide"
 #: src/viewer/run-stream-layer.tsx
 msgid "The run joined the task's check scope"
 msgstr "The run joined the task's check scope"
+
+#: src/screens/ai-runs/ai-runs-screen.tsx
+msgid "The run list could not be downloaded. Nothing was saved."
+msgstr "The run list could not be downloaded. Nothing was saved."
 
 #: src/annotations/slide-export.ts
 msgid "The same shapes in a compact binary file that opens fast with very many objects"
@@ -20857,6 +20993,7 @@ msgstr "True positives"
 #: ../../packages/ui/src/components/slide-done-card.tsx
 #: ../../packages/ui/src/components/viewer-notices.tsx
 #: src/feedback/feedback-dialog.tsx
+#: src/screens/ai-runs/ai-runs-screen.tsx
 #: src/screens/disagreements/optimistic-saves.tsx
 #: src/screens/evaluation/evaluation-screen.tsx
 #: src/screens/home/announcements.tsx
@@ -21700,7 +21837,6 @@ msgid "waiting for its admin"
 msgstr "waiting for its admin"
 
 #: src/screens/sign-off/sign-off-screen.tsx
-#: src/screens/small-modals.tsx
 msgid "Waiting for single sign-on…"
 msgstr "Waiting for single sign-on…"
 
