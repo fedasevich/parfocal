@@ -830,7 +830,7 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
       {refusal !== null ? (
         <p
           role="alert"
-          className="m-0 flex items-start gap-2 rounded-lg border border-line bg-surface p-4 text-body text-bad"
+          className="m-0 flex items-start gap-2 rounded-lg border border-line bg-surf-panel p-4 text-body text-bad"
           data-testid="dataset-refusal"
         >
           <Icon name="info" className="mt-0.5 shrink-0" />
@@ -856,7 +856,7 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
               </Trans>
             }
           >
-            <div className="overflow-hidden rounded-lg border border-line bg-surface">
+            <div className="overflow-hidden rounded-lg border border-line bg-surf-panel">
               <Filters filters={filters} setFilters={setFilters} classes={classes} base={base} />
               <div className="border-t border-line bg-surf-panel">
                 <Preview summary={summary} classes={classes} />
@@ -875,7 +875,7 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
               </Trans>
             }
           >
-            <div className="flex flex-wrap items-center gap-3 rounded-lg border border-line bg-surface p-3">
+            <div className="flex flex-wrap items-center gap-3 rounded-lg border border-line bg-surf-panel p-3">
               <Input
                 id="dataset-note"
                 data-testid="dataset-note"
@@ -927,7 +927,7 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
                 </p>
               ) : (
                 <ul
-                  className="m-0 list-none rounded-lg border border-line bg-surface p-0"
+                  className="m-0 list-none rounded-lg border border-line bg-surf-panel p-0"
                   data-testid="dataset-versions"
                 >
                   {versions.map((version) => (
@@ -955,7 +955,7 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
                 </p>
               ) : (
                 <ul
-                  className="m-0 list-none rounded-lg border border-line bg-surface p-0"
+                  className="m-0 list-none rounded-lg border border-line bg-surf-panel p-0"
                   data-testid="dataset-patch-exports"
                 >
                   {patchExports.map((entry) => (

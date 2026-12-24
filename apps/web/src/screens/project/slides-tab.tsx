@@ -1031,7 +1031,7 @@ function ResultSetCounts({ set }: { set: ResultSet }) {
   })();
   return (
     <span
-      className={cn("text-body-sm", summary.kind === "failed" ? "text-danger" : "text-fg-dim")}
+      className={cn("text-body-sm", summary.kind === "failed" ? "text-bad" : "text-fg-dim")}
       data-testid="result-set-counts"
     >
       {text}

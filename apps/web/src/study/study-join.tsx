@@ -57,7 +57,7 @@ export function StudyJoin() {
 
   return (
     <main
-      className="grid min-h-dvh place-items-center bg-surf-app p-6 text-fg"
+      className="grid min-h-dvh place-items-center bg-surf-page p-6 text-fg"
       data-testid="study-join"
     >
       <section className="grid w-full max-w-xl gap-3 rounded-[14px] border border-line bg-surf-panel p-8 shadow-pop">

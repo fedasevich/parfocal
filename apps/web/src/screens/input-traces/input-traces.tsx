@@ -44,7 +44,7 @@ const downloadFixture = (trace: InputTrace) =>
 
 function StepList({ profile }: { profile: DeviceProfile }) {
   return (
-    <ol className="grid list-decimal gap-1 pl-6 text-fg-2">
+    <ol className="grid list-decimal gap-1 pl-6 text-fg-dim">
       {profile.steps.map((step) => (
         <li key={step.id}>
           <span className="text-fg">{step.title}.</span> {step.instruction}
@@ -203,7 +203,7 @@ export function InputTraces() {
         <h1 className="text-title-sm font-semibold">
           <Trans>Input trace recorder</Trans>
         </h1>
-        <p className="text-fg-2">
+        <p className="text-fg-dim">
           <Trans>
             Each device has a short list of gestures. For every gesture the page names it, counts
             down {timing.countdownMs / 1000} seconds, records {timing.recordMs / 1000} seconds of
@@ -236,7 +236,7 @@ export function InputTraces() {
               {profile.title}
               {profile.optional ? t` (optional)` : ""}
             </h2>
-            <p className="text-fg-2">
+            <p className="text-fg-dim">
               <Trans>
                 {profile.summary} {profile.steps.length} steps, about{" "}
                 {Math.ceil(
@@ -327,7 +327,7 @@ export function InputTraces() {
         </Trans>
       </h1>
       <h2 className="font-semibold">{step?.title}</h2>
-      <p className="text-fg-2">{step?.instruction}</p>
+      <p className="text-fg-dim">{step?.instruction}</p>
       <output
         aria-label={t`Recorder status`}
         data-phase={moment.kind}

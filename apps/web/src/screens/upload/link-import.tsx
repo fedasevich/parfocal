@@ -154,7 +154,7 @@ export function LinkImport({ projectId, projectCode }: { projectId: string; proj
           </Trans>
         </Hint>
         {refusal ? (
-          <div role="alert" className="text-body-sm text-danger">
+          <div role="alert" className="text-body-sm text-bad">
             {refusal}
           </div>
         ) : null}
@@ -218,7 +218,7 @@ export function LinkImport({ projectId, projectCode }: { projectId: string; proj
               </span>
             ) : null}
             {startError ? (
-              <span role="alert" className="text-body-sm text-danger">
+              <span role="alert" className="text-body-sm text-bad">
                 {startError}
               </span>
             ) : null}

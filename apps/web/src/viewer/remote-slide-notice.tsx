@@ -68,7 +68,7 @@ export function CopyIntoParfocal({
         <Trans>Copy into Parfocal</Trans>
       </Button>
       {shown ? (
-        <span role="status" data-testid="copy-outcome" className="text-body-sm text-fg-muted">
+        <span role="status" data-testid="copy-outcome" className="text-body-sm text-fg-dim">
           {messages[shown]}
         </span>
       ) : null}

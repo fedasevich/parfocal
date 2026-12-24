@@ -43,7 +43,7 @@ function Page({ children, wide = false }: { children: ReactNode; wide?: boolean 
   const upload = useUploadState();
   return (
     <main
-      className="grid min-h-dvh place-items-center bg-surf-app p-6 text-fg"
+      className="grid min-h-dvh place-items-center bg-surf-page p-6 text-fg"
       data-testid="study-participant"
       data-upload={upload}
     >
@@ -157,7 +157,7 @@ function Consent({ run, taskCount }: { run: ParticipantRun; taskCount: number })
         <Trans>Help us test Parfocal</Trans>
       </h1>
       {recorder === "blocked" ? (
-        <p role="alert" className="text-danger" data-testid="study-recorder-warning">
+        <p role="alert" className="text-bad" data-testid="study-recorder-warning">
           <Trans>
             Your browser blocked part of the study. An ad blocker or privacy extension stopped the
             screen recorder from loading. Turn it off for this site, then reload the page.
@@ -259,7 +259,7 @@ function TaskIntro({ run, task, total }: { run: ParticipantRun; task: StudyTask;
         <Trans>The goal stays at the bottom of the screen while you work.</Trans>
       </p>
       {startPath === undefined && lookup.state === "missing" ? (
-        <p role="status" className="text-body-sm text-danger" data-testid="study-start-blocked">
+        <p role="status" className="text-body-sm text-bad" data-testid="study-start-blocked">
           <Trans>
             Start task is off because no project is prepared for the code{" "}
             <span className="font-mono">{run.code}</span>. Ask the moderator to prepare the
@@ -315,7 +315,7 @@ function TaskReview({
 
   return (
     <Page>
-      <p className="font-semibold text-good" data-testid="study-review-head">
+      <p className="font-semibold text-ok" data-testid="study-review-head">
         {success ? <Trans>Task complete</Trans> : <Trans>Thank you for telling us</Trans>}
       </p>
       <h1 id={questionId} className="text-title font-semibold">
@@ -470,7 +470,7 @@ function FinalBlock({ run, session }: { run: ParticipantRun; session: StudySessi
             ))}
           </ol>
           {unanswered.length === 0 ? null : (
-            <p role="alert" className="text-body-sm text-danger">
+            <p role="alert" className="text-body-sm text-bad">
               <Trans>Please answer statement {unanswered.join(", ")}.</Trans>
             </p>
           )}

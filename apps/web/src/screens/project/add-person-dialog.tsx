@@ -51,7 +51,7 @@ export function AddPersonDialog({
       onCancel={onClose}
     >
       {failure ? (
-        <p role="alert" className="text-body-sm text-danger">
+        <p role="alert" className="text-body-sm text-bad">
           {failure}
         </p>
       ) : (

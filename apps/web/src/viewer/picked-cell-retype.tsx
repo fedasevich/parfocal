@@ -110,7 +110,7 @@ export function RetypeAiCell({
         ))}
       </fieldset>
       {state === "failed" && lost !== null ? (
-        <p className="flex items-center gap-2 text-danger" role="alert">
+        <p className="flex items-center gap-2 text-bad" role="alert">
           <Trans>The type was not saved and is back as it was.</Trans>
           <button
             type="button"

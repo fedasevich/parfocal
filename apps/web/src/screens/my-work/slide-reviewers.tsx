@@ -52,7 +52,7 @@ export function SlideReviewers({ reviews }: { reviews: SlideReview[] }) {
         data-testid="slide-reviews"
         onClick={(event) => event.stopPropagation()}
         onDoubleClick={(event) => event.stopPropagation()}
-        className="flex max-w-full cursor-pointer flex-col items-start gap-1 rounded-control border-0 bg-transparent p-0.5 text-left font-[inherit] text-body-sm text-fg-dim hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2"
+        className="flex max-w-full cursor-pointer flex-col items-start gap-1 rounded-ctl border-0 bg-transparent p-0.5 text-left font-[inherit] text-body-sm text-fg-dim hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2"
       >
         {faces.length > 0 ? <AvatarStack people={faces} max={4} size={22} /> : null}
         <span className="flex flex-wrap gap-x-1">

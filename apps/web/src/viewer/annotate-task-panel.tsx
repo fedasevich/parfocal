@@ -1092,12 +1092,12 @@ export function AnnotateTaskPanel({
             />
           ) : null}
           {aiQuery.isError ? (
-            <p role="alert" className="m-0 text-body-sm text-danger">
+            <p role="alert" className="m-0 text-body-sm text-bad">
               <Trans>The AI result did not load. Reload the slide to try again.</Trans>
             </p>
           ) : null}
           {refusal ? (
-            <p role="alert" className="m-0 text-body-sm text-danger">
+            <p role="alert" className="m-0 text-body-sm text-bad">
               {refusal}
             </p>
           ) : null}

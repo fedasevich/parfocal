@@ -424,7 +424,7 @@ function TopBar({
           <span
             role="alert"
             data-testid="top-submit-failed"
-            className="shrink-0 text-body text-danger"
+            className="shrink-0 text-body text-bad"
           >
             <Trans>The slide was not submitted. Nothing was lost.</Trans>
           </span>

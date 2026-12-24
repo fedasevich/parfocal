@@ -317,7 +317,7 @@ export function AddResultSet({
           </FileList>
           {failed ? (
             <div className="grid gap-2" data-testid="add-result-failed">
-              <p role="alert" className="m-0 text-body-sm text-danger">
+              <p role="alert" className="m-0 text-body-sm text-bad">
                 {state.message ?? <Trans>The file could not be added.</Trans>}
               </p>
               <Button size="sm" onClick={again}>
@@ -361,11 +361,7 @@ export function AddResultSet({
             onFiles={(items) => void take(items)}
           />
           {refusal === null ? null : (
-            <p
-              role="alert"
-              className="m-0 text-body-sm text-danger"
-              data-testid="add-result-refused"
-            >
+            <p role="alert" className="m-0 text-body-sm text-bad" data-testid="add-result-refused">
               {refusal === "several" ? (
                 <Trans>Add one result file at a time here.</Trans>
               ) : refusal === "slide" ? (
