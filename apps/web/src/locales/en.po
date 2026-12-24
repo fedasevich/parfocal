@@ -3396,8 +3396,8 @@ msgid "A viewer searches only what they may see, so the lists are shorter."
 msgstr "A viewer searches only what they may see, so the lists are shorter."
 
 #: src/app-tour/tour-chapters.ts
-msgid "A viewer sees the same page without the controls. Changing a project needs an owner, so the buttons are read only here."
-msgstr "A viewer sees the same page without the controls. Changing a project needs an owner, so the buttons are read only here."
+msgid "A viewer sees the same page without the controls. Changing a project needs an owner, so the settings show as text here."
+msgstr "A viewer sees the same page without the controls. Changing a project needs an owner, so the settings show as text here."
 
 #: src/app-tour/tour-chapters.ts
 msgid "A viewer who is not on the task can read the review but not change it. The notice says so."

@@ -27,6 +27,7 @@ export function bubblePlace(
   box: Box | null,
   view: Viewport,
   bubbleHeight: number,
+  around: Box | null = null,
 ): { left: number; top: number } {
   if (box === null) {
     return {
@@ -37,7 +38,14 @@ export function bubblePlace(
   const ring = ringBox(box);
   const centred = ring.left + ring.width / 2 - bubbleWidth / 2;
   const middle = ring.top + ring.height / 2 - bubbleHeight / 2;
+  const beside =
+    around === null
+      ? []
+      : [around.left + around.width + gap, around.left - bubbleWidth - gap]
+          .filter((left) => left >= edge && left + bubbleWidth <= view.width - edge)
+          .map((left) => ({ left, top: middle }));
   const candidates = [
+    ...beside,
     { left: centred, top: ring.top + ring.height + gap },
     { left: centred, top: ring.top - bubbleHeight - gap },
     { left: ring.left + ring.width + gap, top: middle },

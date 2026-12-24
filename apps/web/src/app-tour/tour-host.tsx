@@ -32,6 +32,17 @@ const missingAfter = 4000;
 
 type Shown = { element: Element; alternative: number };
 
+const sameBox = (previous: Box | null, rect: DOMRect | undefined): Box | null => {
+  if (rect === undefined) return null;
+  const { left, top, width, height } = rect;
+  return previous?.left === left &&
+    previous.top === top &&
+    previous.width === width &&
+    previous.height === height
+    ? previous
+    : { left, top, width, height };
+};
+
 function shownAnchor(anchor: string): Shown | null {
   for (const [alternative, selector] of anchorSelectors(anchor).entries()) {
     for (const element of document.querySelectorAll(selector)) {
@@ -42,12 +53,19 @@ function shownAnchor(anchor: string): Shown | null {
   return null;
 }
 
-function useAnchorBox(anchor: string): { box: Box | null; missing: boolean; alternative: number } {
+function useAnchorBox(anchor: string): {
+  box: Box | null;
+  dialog: Box | null;
+  missing: boolean;
+  alternative: number;
+} {
   const [box, setBox] = useState<Box | null>(null);
+  const [dialog, setDialog] = useState<Box | null>(null);
   const [alternative, setAlternative] = useState(-1);
   const [missing, setMissing] = useState(false);
   useEffect(() => {
     setBox(null);
+    setDialog(null);
     setMissing(false);
     let frame = 0;
     const resize = new ResizeObserver(() => schedule());
@@ -64,6 +82,8 @@ function useAnchorBox(anchor: string): { box: Box | null; missing: boolean; alte
       }
       if (element === null) return setBox(null);
       const rect = element.getBoundingClientRect();
+      const around = element.closest('[role="dialog"]')?.getBoundingClientRect();
+      setDialog((previous) => sameBox(previous, around));
       setMissing(false);
       setBox((previous) =>
         previous?.left === rect.left &&
@@ -94,7 +114,7 @@ function useAnchorBox(anchor: string): { box: Box | null; missing: boolean; alte
       window.removeEventListener("resize", schedule);
     };
   }, [anchor]);
-  return { box, missing, alternative };
+  return { box, dialog, missing, alternative };
 }
 
 async function leaveRole(acting: TourRole) {
@@ -244,7 +264,7 @@ function TourBubble({ step, state }: { step: PlacedStep; state: TourState }) {
   const ready = state.acting === step.role;
   const resolved = useStepRoute(step, ready);
   useAdvance(step, state, ready);
-  const { box, missing, alternative } = useAnchorBox(step.anchor);
+  const { box, dialog, missing, alternative } = useAnchorBox(step.anchor);
   const shownBox = ready ? box : null;
   const [size, setSize] = useState({ width: window.innerWidth, height: window.innerHeight });
   useEffect(() => {
@@ -261,7 +281,7 @@ function TourBubble({ step, state }: { step: PlacedStep; state: TourState }) {
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
-  const place = bubblePlace(shownBox, size, height);
+  const place = bubblePlace(shownBox, size, height, shownBox === null ? null : dialog);
   const saved = useSavedTour();
   const { short } = state;
   const steps = stepsOf(state);
