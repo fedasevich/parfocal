@@ -5560,6 +5560,15 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Use the same error with Try again on these five pages, and look for the same fault on the other pages (a query that returns null, an empty list or a skeleton when it failed).
   Done when a browser spec fails every data request on each main page and finds an error with Try again, never an empty state or a skeleton, and Try again loads the page once the requests work.
   Depends on nothing. Size: S.
+- [ ] PILOT-115 · The viewer's own code is reread line by line for performance and UX faults
+  Owner 2026-12-24: add a task to verify and reread the code of the viewer itself, looking for any potential performance and UX issues, because it must be perfect and is the core of the thesis.
+  Read all of `packages/viewer-engine/src`, `apps/web/src/viewer` and `apps/web/src/annotations`, not samples. The primary Viv route comes first, then input and camera, tiles and decoding, overlays and cells, the drawing tools, and last the alternate renderers.
+  Performance: work on every frame or pointer move, React renders during a pan, repeated or late tile requests, requests not cancelled, decoding or parsing on the main thread, memory and GPU textures that are never freed, listeners and workers left behind, and slowdown with many cells or a long session.
+  UX: pan and zoom feel with mouse, trackpad and touch, blank or blurred tiles, flicker and jumps, slide edges, lost keyboard focus and shortcut clashes, waiting and error states, small screens, light and dark, and undo.
+  Measure on real slides in a production build before and after each performance fix, and compare with earlier results such as `docs/results/2026-12-14-large-cell-set-pan-frames.md`. A suspicion from reading is not a finding until a measurement or a repeatable case shows it. Behaviour the owner or an ADR chose on purpose is not a fault.
+  Start after the viewer steps of PILOT-105 (one kit instead of one-off UI) are merged, because they change the same files. Work in one part at a time, each with its own commit.
+  Done when a result file lists every file read, every finding with its place, how to repeat it, its severity and its numbers before and after, every serious or medium finding is fixed with a test that fails without the fix, each small one is fixed or has its own task, the golden image tests pass, and the main paths are checked on the deployed app with a large real slide.
+  Depends on PILOT-105. Size: L.
 - [ ] PILOT-032 · The owner goes over the deployed app as each role
   Owner 2026-12-08: a task for the owner to go over app.parfocal.eu from the different roles: researcher, reviewer, adjudicator, annotator, viewer, workspace admin and study participant. Use the role accounts of TEST-059 (every role has a seeded sign-in test account) and the numbered walkthrough of PILOT-011 (a walkthrough page of the whole deployed app, per role) as the route. Collect findings first and fix later, each finding becoming its own PILOT task as the owner asked on 2026-12-07.
   Done when the owner has walked every role and each finding is written down as a task.
@@ -8407,7 +8416,7 @@ The approved prototype moves from the two HTML artifacts into `apps/web` and `pa
   Done when an API test prepares a participant as a moderator new to the study workspace, finds the seat an admin, and removes the project from that workspace, and the deployed dry run removes it from the console.
   Depends on EXP-018. Size: S.
 
-- [ ] EXP-022 · Study recordings are backed up to R2 and deleted after the defence
+- [x] EXP-022 · Study recordings are backed up to R2 and deleted after the defence
   Decision 180 (how long study recordings are kept), option A with a backup, answered on 2026-11-25 as "a, back up them somewhere, r2 maybe". EXP-015 (study sessions and traces reach the server) keeps each participant's raw traces and answers in the database. Back them up as an export to a `study/` prefix of the R2 bucket `parfocal-prod` after each session and nightly, with no PHI and no names, and add a delete step that, on a date set in config, removes the raw traces from the database and from R2 and keeps only the anonymous tables and notes that went into the thesis. The defence date is TODO until the owner sets it. Log the bucket writes as production touches with their cost.
   Done when a test writes a backup of a fake session and reads it back, a test of the delete step on a past date leaves only the anonymous tables, and the first real backup to R2 is listed in the log with its size and cost.
   Depends on EXP-015. Size: S.
