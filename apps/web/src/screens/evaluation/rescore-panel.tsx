@@ -16,6 +16,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@parfocal/ui/components/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@parfocal/ui/components/table";
 import { useState } from "react";
 import { okData } from "../placeholder.tsx";
 
@@ -31,62 +39,59 @@ function SideBySide({ rescore }: { rescore: Rescore }) {
   );
   const rows: RescoreClass[] = rescore.scores;
   return (
-    <table
-      className="w-full border-collapse text-body-sm"
-      aria-label={t`Re-score ${rescore.number}`}
-    >
-      <thead>
-        <tr className="text-left text-fg-dim">
-          <th scope="col" className="py-1 pr-2" rowSpan={2}>
+    <Table scrollLabel={t`Re-score ${rescore.number}`} aria-label={t`Re-score ${rescore.number}`}>
+      <TableHeader>
+        <TableRow>
+          <TableHead scope="col" rowSpan={2}>
             <Trans>Class</Trans>
-          </th>
-          <th scope="colgroup" colSpan={3} className="pr-2">
+          </TableHead>
+          <TableHead scope="colgroup" colSpan={3} className="text-right whitespace-normal">
             {rescore.original_name}
-          </th>
-          <th scope="colgroup" colSpan={3}>
+          </TableHead>
+          <TableHead scope="colgroup" colSpan={3} className="text-right whitespace-normal">
             {rescore.result_set_name}
-          </th>
-        </tr>
-        <tr className="text-left text-fg-dim">
-          <th scope="col">
+          </TableHead>
+        </TableRow>
+        <TableRow>
+          <TableHead scope="col" className="text-right">
             <Trans>Precision</Trans>
-          </th>
-          <th scope="col">
+          </TableHead>
+          <TableHead scope="col" className="text-right">
             <Trans>Recall</Trans>
-          </th>
-          <th scope="col" className="pr-2">
+          </TableHead>
+          <TableHead scope="col" className="text-right">
             <Trans>F1</Trans>
-          </th>
-          <th scope="col">
+          </TableHead>
+          <TableHead scope="col" className="text-right">
             <Trans>Precision</Trans>
-          </th>
-          <th scope="col">
+          </TableHead>
+          <TableHead scope="col" className="text-right">
             <Trans>Recall</Trans>
-          </th>
-          <th scope="col">
+          </TableHead>
+          <TableHead scope="col" className="text-right">
             <Trans>F1</Trans>
-          </th>
-        </tr>
-      </thead>
-      <tbody>
+          </TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
         {rows.map((row) => {
           const before = originals.get(keyOf(row));
           return (
-            <tr key={keyOf(row)} data-testid="rescore-row">
-              <th scope="row" className="py-1 pr-2 text-left font-medium">
+            <TableRow key={keyOf(row)} data-testid="rescore-row">
+              <TableHead scope="row" className="text-body-sm font-medium text-fg">
                 {row.class_name} ({row.kind})
-              </th>
-              <td>{percent(before?.precision.value)}</td>
-              <td>{percent(before?.sensitivity.value)}</td>
-              <td className="pr-2">{percent(before?.f1)}</td>
-              <td>{percent(row.precision.value)}</td>
-              <td>{percent(row.recall.value)}</td>
-              <td>{percent(row.f1)}</td>
-            </tr>
+              </TableHead>
+              <TableCell kind="number">{percent(before?.precision.value)}</TableCell>
+              <TableCell kind="number">{percent(before?.sensitivity.value)}</TableCell>
+              <TableCell kind="number">{percent(before?.f1)}</TableCell>
+              <TableCell kind="number">{percent(row.precision.value)}</TableCell>
+              <TableCell kind="number">{percent(row.recall.value)}</TableCell>
+              <TableCell kind="number">{percent(row.f1)}</TableCell>
+            </TableRow>
           );
         })}
-      </tbody>
-    </table>
+      </TableBody>
+    </Table>
   );
 }
 

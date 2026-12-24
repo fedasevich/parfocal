@@ -1,5 +1,6 @@
 import { Checkbox } from "@parfocal/ui/components/checkbox";
 import { Icon } from "@parfocal/ui/components/icon";
+import { scrollRegionProps } from "@parfocal/ui/lib/scroll-region";
 import type { PickState, SortDirection } from "@parfocal/ui/lib/table-state";
 import { cn } from "@parfocal/ui/lib/utils";
 import type * as React from "react";
@@ -7,11 +8,16 @@ import type * as React from "react";
 function Table({
   className,
   containerClassName,
+  scrollLabel,
   ...props
-}: React.ComponentProps<"table"> & { containerClassName?: string | undefined }) {
+}: React.ComponentProps<"table"> & {
+  containerClassName?: string | undefined;
+  scrollLabel?: string | undefined;
+}) {
   return (
     <div
       data-slot="table-container"
+      {...(scrollLabel === undefined ? {} : scrollRegionProps(scrollLabel))}
       className={cn("relative w-full overflow-x-auto", containerClassName)}
     >
       <table

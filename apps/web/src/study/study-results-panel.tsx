@@ -2,6 +2,14 @@ import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useListStudySessions } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@parfocal/ui/components/table";
 import type { ReactNode } from "react";
 import { okData, QueryState } from "../screens/placeholder.tsx";
 import { roundFourReported } from "./round-four.ts";
@@ -37,80 +45,75 @@ const save = (name: string, type: string, text: string) => {
   URL.revokeObjectURL(link.href);
 };
 
-const cell = "py-1.5 pr-3";
-
 function MetricTable(props: {
   rows: (MetricRow & { sus?: number | null })[];
   testId: string;
   first: ReactNode;
   sus?: boolean;
 }) {
+  const { t } = useLingui();
   const { rows, testId, first } = props;
   return (
-    <table className="w-full text-body-sm" data-testid={testId}>
-      <thead>
-        <tr className="text-left text-fg-dim">
-          <th className={cell}>{first}</th>
-          <th className={cell}>
+    <Table scrollLabel={t`Uploaded results`} data-testid={testId}>
+      <TableHeader>
+        <TableRow>
+          <TableHead>{first}</TableHead>
+          <TableHead className="text-right">
             <Trans>Success</Trans>
-          </th>
-          <th className={cell}>
+          </TableHead>
+          <TableHead className="text-right">
             <Trans>Median time</Trans>
-          </th>
-          <th className={cell}>
+          </TableHead>
+          <TableHead className="text-right">
             <Trans>Mean clicks</Trans>
-          </th>
-          <th className={cell}>
+          </TableHead>
+          <TableHead className="text-right">
             <Trans>Dead clicks</Trans>
-          </th>
-          <th className={cell}>
+          </TableHead>
+          <TableHead className="text-right">
             <Trans>Mean SEQ</Trans>
-          </th>
-          <th className={cell}>
+          </TableHead>
+          <TableHead className="text-right">
             <Trans>First click correct</Trans>
-          </th>
-          <th className={cell}>
+          </TableHead>
+          <TableHead className="text-right">
             <Trans>Time to first action</Trans>
-          </th>
-          <th className={cell}>
+          </TableHead>
+          <TableHead className="text-right">
             <Trans>Path straightness</Trans>
-          </th>
+          </TableHead>
           {props.sus ? (
-            <th className={cell}>
+            <TableHead className="text-right">
               <Trans>SUS</Trans>
-            </th>
+            </TableHead>
           ) : null}
-        </tr>
-      </thead>
-      <tbody>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
         {rows.map((row) => (
-          <tr
-            key={row.key}
-            className="border-t border-line font-mono"
-            data-testid={`${testId}-row`}
-          >
-            <td className={`${cell} font-sans text-fg`}>{row.label}</td>
-            <td className={cell} data-testid="success">
+          <TableRow key={row.key} data-testid={`${testId}-row`}>
+            <TableCell className="text-fg">{row.label}</TableCell>
+            <TableCell kind="number" data-testid="success">
               {row.successes}/{row.attempts}
-            </td>
-            <td className={cell}>{seconds(row.medianDurationMs)}</td>
-            <td className={cell}>{decimal(row.meanClicks)}</td>
-            <td className={cell}>
+            </TableCell>
+            <TableCell kind="number">{seconds(row.medianDurationMs)}</TableCell>
+            <TableCell kind="number">{decimal(row.meanClicks)}</TableCell>
+            <TableCell kind="number">
               {row.deadClicks} ({percent(row.deadClicks, row.clicks)})
-            </td>
-            <td className={cell}>{decimal(row.meanSeq)}</td>
-            <td className={cell}>
+            </TableCell>
+            <TableCell kind="number">{decimal(row.meanSeq)}</TableCell>
+            <TableCell kind="number">
               {row.firstClickJudged === 0
                 ? dash
                 : `${row.firstClickCorrect}/${row.firstClickJudged}`}
-            </td>
-            <td className={cell}>{seconds(row.medianTimeToFirstActionMs)}</td>
-            <td className={cell}>{decimal(row.meanPathStraightness, 2)}</td>
-            {props.sus ? <td className={cell}>{decimal(row.sus ?? null)}</td> : null}
-          </tr>
+            </TableCell>
+            <TableCell kind="number">{seconds(row.medianTimeToFirstActionMs)}</TableCell>
+            <TableCell kind="number">{decimal(row.meanPathStraightness, 2)}</TableCell>
+            {props.sus ? <TableCell kind="number">{decimal(row.sus ?? null)}</TableCell> : null}
+          </TableRow>
         ))}
-      </tbody>
-    </table>
+      </TableBody>
+    </Table>
   );
 }
 
@@ -233,41 +236,41 @@ function RoundCompare({ sessions }: { sessions: ServerSession[] }) {
           mean SUS of {four.roundOneSus}. This round counts every session that is not a dry run.
         </Trans>
       </p>
-      <table className="w-full text-body-sm">
-        <thead>
-          <tr className="text-left text-fg-dim">
-            <th className={cell}>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>
               <Trans>Measure</Trans>
-            </th>
-            <th className={cell}>
+            </TableHead>
+            <TableHead>
               <Trans>Round 4, reported</Trans>
-            </th>
-            <th className={cell}>
+            </TableHead>
+            <TableHead>
               <Trans>This round</Trans>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {rows.map((row) => (
-            <tr key={row.key} className="border-t border-line" data-testid={`compare-${row.key}`}>
-              <td className={`${cell} text-fg`}>
+            <TableRow key={row.key} data-testid={`compare-${row.key}`}>
+              <TableCell className="whitespace-normal text-fg">
                 {row.label}
                 {row.differs === undefined ? null : (
                   <span className="block text-caption text-fg-dim" data-testid="compare-differs">
                     {row.differs}
                   </span>
                 )}
-              </td>
-              <td className={`${cell} font-mono`} data-testid="round-four">
+              </TableCell>
+              <TableCell kind="id" data-testid="round-four">
                 {row.four}
-              </td>
-              <td className={`${cell} font-mono`} data-testid="this-round">
+              </TableCell>
+              <TableCell kind="id" data-testid="this-round">
                 {row.now}
-              </td>
-            </tr>
+              </TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </section>
   );
 }

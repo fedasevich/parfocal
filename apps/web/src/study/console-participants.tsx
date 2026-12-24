@@ -10,6 +10,14 @@ import {
 import { Button } from "@parfocal/ui/components/button";
 import { Checkbox } from "@parfocal/ui/components/checkbox";
 import { SmallModal } from "@parfocal/ui/components/small-modal";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@parfocal/ui/components/table";
 import { StatusTag, type StatusTagProps } from "@parfocal/ui/components/tag";
 import { useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
@@ -184,46 +192,46 @@ export function ConsoleParticipants() {
             </Trans>
           </p>
         ) : (
-          <table className="w-full text-body-sm" data-testid="study-participants">
-            <thead>
-              <tr className="border-b border-line text-left text-caption text-fg-dim">
-                <th className="py-2 pr-3 pl-5 font-medium">
+          <Table data-testid="study-participants">
+            <TableHeader>
+              <TableRow>
+                <TableHead className="pl-5">
                   <Trans>Code</Trans>
-                </th>
-                <th className="py-2 pr-3 font-medium">
+                </TableHead>
+                <TableHead>
                   <Trans>State</Trans>
-                </th>
-                <th className="py-2 pr-3 font-medium">
+                </TableHead>
+                <TableHead>
                   <Trans>Progress</Trans>
-                </th>
-                <th className="py-2 pr-5 text-right font-medium">
+                </TableHead>
+                <TableHead className="pr-5 text-right">
                   <span className="sr-only">
                     <Trans>Actions</Trans>
                   </span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {rows.map((row) => (
-                <tr
+                <TableRow
                   key={row.sessionKey ?? `link-${row.code}`}
-                  className={`border-b border-line last:border-b-0 ${replay?.key === row.sessionKey && row.sessionKey !== undefined ? "bg-surf-hl" : ""}`}
+                  selected={replay?.key === row.sessionKey && row.sessionKey !== undefined}
                   data-testid="study-participant-row"
                   data-code={row.code}
                   data-state={row.state}
                   data-session={row.sessionKey}
                   data-done={row.done}
                 >
-                  <td className="py-3 pr-3 pl-5 font-mono font-semibold text-body text-fg">
+                  <TableCell kind="id" className="pl-5 text-body font-semibold text-fg">
                     {row.code}
-                  </td>
-                  <td className="py-3 pr-3">
+                  </TableCell>
+                  <TableCell>
                     <StateLabel state={row.state} />
-                  </td>
-                  <td className="py-3 pr-3">
+                  </TableCell>
+                  <TableCell>
                     <Progress row={row} />
-                  </td>
-                  <td className="py-3 pr-5">
+                  </TableCell>
+                  <TableCell className="[&:has([role=checkbox])]:pr-5 pr-5">
                     {row.sessionKey === undefined ? null : (
                       <div className="flex items-center justify-end gap-3">
                         <label className="flex items-center gap-1.5 text-caption text-fg-dim">
@@ -287,11 +295,11 @@ export function ConsoleParticipants() {
                         </Button>
                       </div>
                     )}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         )}
       </QueryState>
       <SmallModal

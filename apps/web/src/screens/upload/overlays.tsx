@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogTitle } from "@parfocal/ui/components/dial
 import { IconButton } from "@parfocal/ui/components/icon-button";
 import { SegmentedControl } from "@parfocal/ui/components/segmented-control";
 import { Switch } from "@parfocal/ui/components/switch";
-import { TableEmpty } from "@parfocal/ui/components/table";
+import { Table, TableBody, TableCell, TableEmpty, TableRow } from "@parfocal/ui/components/table";
 import { StatusTag } from "@parfocal/ui/components/tag";
 import { TextLink } from "@parfocal/ui/components/text-link";
 import { Hint, Zone } from "@parfocal/ui/components/zone";
@@ -236,8 +236,8 @@ export function ImportsModal({
                 </Hint>
               }
             >
-              <table className="w-full border-collapse text-body-sm">
-                <tbody>
+              <Table>
+                <TableBody>
                   {imports.arrivals.length === 0 ? (
                     <TableEmpty
                       colSpan={5}
@@ -250,23 +250,20 @@ export function ImportsModal({
                     </TableEmpty>
                   ) : null}
                   {imports.arrivals.map((arrival) => (
-                    <tr
-                      key={arrival.at}
-                      className="[&>td]:border-b [&>td]:border-line [&>td]:p-2 [&>td]:whitespace-nowrap [&>td]:text-fg-dim last:[&>td]:border-b-0"
-                    >
-                      <td className="font-mono">{arrival.at}</td>
-                      <td className="font-mono">{arrival.event}</td>
-                      <td>
-                        <b className="font-mono font-medium text-fg">{arrival.file}</b>
-                      </td>
-                      <td>
+                    <TableRow key={arrival.at}>
+                      <TableCell kind="id">{arrival.at}</TableCell>
+                      <TableCell kind="id">{arrival.event}</TableCell>
+                      <TableCell>
+                        <b className="font-mono">{arrival.file}</b>
+                      </TableCell>
+                      <TableCell>
                         <StatusTag tone={codeTone(arrival.code)}>{arrival.code}</StatusTag>
-                      </td>
-                      <td>{arrival.result}</td>
-                    </tr>
+                      </TableCell>
+                      <TableCell>{arrival.result}</TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </Zone>
           ) : null}
         </div>

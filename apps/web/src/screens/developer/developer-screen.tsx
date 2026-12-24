@@ -25,6 +25,7 @@ import {
   SelectValue,
 } from "@parfocal/ui/components/select";
 import { Slider } from "@parfocal/ui/components/slider";
+import { Table, TableBody, TableCell, TableRow } from "@parfocal/ui/components/table";
 import { StatusTag } from "@parfocal/ui/components/tag";
 import { TextLink } from "@parfocal/ui/components/text-link";
 import { cn } from "@parfocal/ui/lib/utils";
@@ -183,25 +184,25 @@ function Level({ label, value, text }: { label: string; value: number; text: str
 
 function ReferenceTable({ rows }: { rows: string[][] }) {
   return (
-    <table className="w-full border-collapse font-mono text-caption">
-      <tbody>
+    <Table>
+      <TableBody>
         {rows.map((cells) => (
-          <tr key={cells[0]} className="border-b border-line last:border-b-0">
+          <TableRow key={cells[0]}>
             {cells.map((cell, index) => (
-              <td
+              <TableCell
                 key={cell}
                 className={cn(
-                  "py-1.5 pr-3 align-top",
-                  index === 0 ? "text-fg" : "font-sans text-body-sm text-fg-dim",
+                  "align-top whitespace-normal",
+                  index === 0 ? "font-mono text-caption text-fg" : "",
                 )}
               >
                 {cell}
-              </td>
+              </TableCell>
             ))}
-          </tr>
+          </TableRow>
         ))}
-      </tbody>
-    </table>
+      </TableBody>
+    </Table>
   );
 }
 
@@ -403,7 +404,6 @@ export function DeveloperPanel({
           )}
         >
           <RadioGroupItem value={name} />
-
           <span className="min-w-0">
             <b className="block truncate font-medium text-fg">{name}</b>
             <small className="block truncate text-caption text-fg-faint">{detail}</small>

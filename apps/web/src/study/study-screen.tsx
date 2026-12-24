@@ -3,6 +3,14 @@ import { Banner, InlineError } from "@parfocal/ui/components/banner";
 import { Button, buttonVariants } from "@parfocal/ui/components/button";
 import { Input } from "@parfocal/ui/components/input";
 import { PageTitle } from "@parfocal/ui/components/page-header";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@parfocal/ui/components/table";
 import { StatusTag } from "@parfocal/ui/components/tag";
 import { Textarea } from "@parfocal/ui/components/textarea";
 import { Link } from "@tanstack/react-router";
@@ -504,42 +512,38 @@ export function StudyScreen() {
               </div>
             )}
 
-            <table className="w-full text-body-sm" data-testid="study-summary">
-              <thead>
-                <tr className="text-left text-caption text-fg-dim">
-                  <th className="py-2 font-medium">
+            <Table data-testid="study-summary">
+              <TableHeader>
+                <TableRow>
+                  <TableHead>
                     <Trans>Task</Trans>
-                  </th>
-                  <th className="font-medium">
+                  </TableHead>
+                  <TableHead className="text-right">
                     <Trans>Answered</Trans>
-                  </th>
-                  <th className="font-medium">
+                  </TableHead>
+                  <TableHead className="text-right">
                     <Trans>Done</Trans>
-                  </th>
-                  <th className="font-medium">
+                  </TableHead>
+                  <TableHead className="text-right">
                     <Trans>Median seconds</Trans>
-                  </th>
-                  <th className="font-medium">
+                  </TableHead>
+                  <TableHead className="text-right">
                     <Trans>Blocked</Trans>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {round.tasks.map((task, index) => (
-                  <tr
-                    key={task.id}
-                    className="border-t border-line"
-                    data-testid={`study-row-${task.id}`}
-                  >
-                    <td className="py-2 text-fg">{task.title}</td>
-                    <td className="font-mono">{summary[index]?.sessions ?? 0}</td>
-                    <td className="font-mono">{summary[index]?.completed ?? 0}</td>
-                    <td className="font-mono">{summary[index]?.medianSeconds ?? "-"}</td>
-                    <td className="font-mono">{summary[index]?.blocked ?? 0}</td>
-                  </tr>
+                  <TableRow key={task.id} data-testid={`study-row-${task.id}`}>
+                    <TableCell className="whitespace-normal text-fg">{task.title}</TableCell>
+                    <TableCell kind="number">{summary[index]?.sessions ?? 0}</TableCell>
+                    <TableCell kind="number">{summary[index]?.completed ?? 0}</TableCell>
+                    <TableCell kind="number">{summary[index]?.medianSeconds ?? "-"}</TableCell>
+                    <TableCell kind="number">{summary[index]?.blocked ?? 0}</TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
             {localSessions.length === 0 ? null : (
               <ul className="grid gap-1.5 text-body-sm text-fg-dim">
                 {localSessions.map((session) => (

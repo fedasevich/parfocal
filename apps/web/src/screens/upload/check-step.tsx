@@ -13,6 +13,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@parfocal/ui/components/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@parfocal/ui/components/table";
 import { StatusTag } from "@parfocal/ui/components/tag";
 import { TextLink } from "@parfocal/ui/components/text-link";
 import { Hint, Zone } from "@parfocal/ui/components/zone";
@@ -265,22 +273,23 @@ export function CheckStep({
     const fix = () => set({ fixed: { ...state.fixed, [index]: true } });
     const evidence =
       problem.kind === "read-error" ? (
-        <div className="grid">
-          {problem.lines.map((line) => (
-            <div
-              key={line.line}
-              className="grid grid-cols-[92px_92px_1fr] gap-2.5 border-line py-2.25 font-mono text-caption text-fg-dim [&+&]:border-t"
-            >
-              <span>
-                <Trans>line {line.line}</Trans>
-              </span>
-              <span>
-                <Trans>object {line.object}</Trans>
-              </span>
-              <b className="font-medium text-bad">{line.error}</b>
-            </div>
-          ))}
-        </div>
+        <Table>
+          <TableBody>
+            {problem.lines.map((line) => (
+              <TableRow key={line.line}>
+                <TableCell kind="id">
+                  <Trans>line {line.line}</Trans>
+                </TableCell>
+                <TableCell kind="id">
+                  <Trans>object {line.object}</Trans>
+                </TableCell>
+                <TableCell kind="id" className="w-full whitespace-normal text-bad">
+                  {line.error}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
       ) : problem.kind === "scale" ? (
         <div className="flex gap-4 py-3.5">
           <figure className="m-0 grid justify-items-start gap-2 text-caption text-fg-dim">
@@ -299,45 +308,55 @@ export function CheckStep({
           </figure>
         </div>
       ) : (
-        <div className="grid">
-          <div className="grid min-h-8 grid-cols-[minmax(0,1fr)_56px_16px_minmax(0,1.1fr)] items-center gap-2.5 border-b border-line-strong text-caption font-semibold text-fg-dim">
-            <span>
-              <Trans>In the file</Trans>
-            </span>
-            <span>
-              <Trans>Cells</Trans>
-            </span>
-            <span />
-            <span>
-              <Trans>Class in {projectCode}</Trans>
-            </span>
-          </div>
-          {batch.new_classes.map((item) => (
-            <div
-              key={item.name}
-              className="grid min-h-11.5 grid-cols-[minmax(0,1fr)_56px_16px_minmax(0,1.1fr)] items-center gap-2.5 border-line text-body-sm [&+&]:border-t"
-            >
-              <b className="font-mono font-medium">{item.name}</b>
-              <span className="font-mono text-fg-dim">{item.cells.toLocaleString("en-US")}</span>
-              <Icon name="next" className="text-fg-faint" />
-              <Select defaultValue={item.to ?? undefined}>
-                <SelectTrigger size="sm" aria-label={t`Class for ${item.name}`} className="w-full">
-                  <SelectValue placeholder={t`Choose a class`} />
-                </SelectTrigger>
-                <SelectContent>
-                  {Object.entries(classColours).map(([name, colour]) => (
-                    <SelectItem key={name} value={name}>
-                      <span className="inline-flex items-center gap-2">
-                        <span className="size-2.5 rounded-[3px]" style={{ background: colour }} />
-                        {name}
-                      </span>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          ))}
-        </div>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>
+                <Trans>In the file</Trans>
+              </TableHead>
+              <TableHead className="text-right">
+                <Trans>Cells</Trans>
+              </TableHead>
+              <TableHead className="w-1/2">
+                <Trans>Class in {projectCode}</Trans>
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {batch.new_classes.map((item) => (
+              <TableRow key={item.name}>
+                <TableCell kind="id">
+                  <b>{item.name}</b>
+                </TableCell>
+                <TableCell kind="number">{item.cells.toLocaleString("en-US")}</TableCell>
+                <TableCell>
+                  <Select defaultValue={item.to ?? undefined}>
+                    <SelectTrigger
+                      size="sm"
+                      aria-label={t`Class for ${item.name}`}
+                      className="w-full"
+                    >
+                      <SelectValue placeholder={t`Choose a class`} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {Object.entries(classColours).map(([name, colour]) => (
+                        <SelectItem key={name} value={name}>
+                          <span className="inline-flex items-center gap-2">
+                            <span
+                              className="size-2.5 rounded-[3px]"
+                              style={{ background: colour }}
+                            />
+                            {name}
+                          </span>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
       );
     return (
       <ProblemZone
