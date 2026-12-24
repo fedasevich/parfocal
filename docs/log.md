@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-24
 
+- PILOT-115 (reread the viewer's code) parts 2 and 3 of 11, input, pixel sources and decoding: 43 files and 7,134 lines read, 10 suspicions written down, none tested yet.
 - PILOT-115 (reread the viewer's code) part 1 of 11, the drawing core: 45 files and 6,396 lines read, nothing serious. Fixed: new tiles fade in instead of appearing 200 ms late, the fade follows reduced motion, the zoom range follows the pixel ratio, a stalled tissue box no longer blocks opening, and a tile is copied in 0.88 instead of 4.27 ms. Panning and zooming cost the same with the fade, p95 16.7 ms in three alternating runs on test_001.tif with and without 41,952 cells. PILOT-118 (aligning two slides no longer blocks the app) was added from it.
 - Released v0.133.4 (last one-off elements, readable workspace logos, the focus button named with its key, the zoom bar in a narrow pane, 69 new reference pictures). Production touch: one deploy by the release workflow, cost 0.
 - PILOT-115 (reread the viewer's code for performance and UX faults): the owner said to start it on 2026-12-24. About 67,000 lines, split into 11 parts that run one at a time. Part 1 is the drawing core (viv, engine, camera, memory, workers), read by one Opus agent.
