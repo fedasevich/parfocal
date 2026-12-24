@@ -2,6 +2,27 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.133.4 (2026-12-24)
+
+### Fixes
+
+- TEST-064: Name keycap buttons with their key and pick readable logo letters
+- TEST-064: Keep the zoom bar inside a narrow pane when the brightness is changed
+- TEST-064: Put the key after a comma in the name of a keycap button
+
+### Refactoring
+
+- PILOT-105: Replace the last one-off buttons and field and name the allowed rows
+
+### Docs
+
+- PILOT-117: Log the live check of v0.133.3
+- PILOT-105: Record the raw tag counts after the fixes
+
+### Tests
+
+- TEST-064: Approve the pictures of the clean-up and the key names
+
 ## v0.133.3 (2026-12-24)
 
 ### Fixes
