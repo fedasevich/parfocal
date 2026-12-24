@@ -1,4 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
+import { InlineError } from "@parfocal/ui/components/banner";
 import { FormField, TextFieldInput } from "@parfocal/ui/components/form-field";
 import { SegmentedControl } from "@parfocal/ui/components/segmented-control";
 import { SmallModal } from "@parfocal/ui/components/small-modal";
@@ -6,29 +7,35 @@ import { useState } from "react";
 import { classErrors, type NewClass } from "./model.ts";
 
 const swatches = [
+  { colour: "#ab13ec", name: "Violet" },
+  { colour: "#997a00", name: "Gold" },
   { colour: "#f59e0b", name: "Amber" },
   { colour: "#10b981", name: "Green" },
-  { colour: "#8b5cf6", name: "Violet" },
-  { colour: "#64748b", name: "Slate" },
 ];
 
 export function AddClassModal({
   open,
   projectCode,
   taken,
+  saving,
+  error,
   onClose,
   onAdd,
 }: {
   open: boolean;
   projectCode: string;
-  taken: Pick<NewClass, "name" | "key">[];
+  taken: NewClass[];
+  saving: boolean;
+  error: string | null;
   onClose: () => void;
-  onAdd: (item: NewClass) => void;
+  onAdd: (item: NewClass) => Promise<boolean>;
 }) {
   const { t } = useLingui();
 
   const [name, setName] = useState("");
-  const [colour, setColour] = useState(swatches[0]?.colour ?? "#f59e0b");
+  const [picked, setColour] = useState<string | null>(null);
+  const free = swatches.find((swatch) => taken.every((item) => item.colour !== swatch.colour));
+  const colour = picked ?? free?.colour ?? "#ab13ec";
   const [key, setKey] = useState("");
   const [tried, setTried] = useState(false);
   const errors = classErrors(name, key, taken);
@@ -40,6 +47,7 @@ export function AddClassModal({
   const reset = () => {
     setName("");
     setKey("");
+    setColour(null);
     setTried(false);
   };
   return (
@@ -56,14 +64,15 @@ export function AddClassModal({
       subtitle={t`To ${projectCode}. New imports and tasks can use it.`}
       width={480}
       hint={t`Classes from imports can map to it later.`}
-      primaryLabel={t`Add class`}
+      primaryLabel={saving ? t`Saving` : t`Add class`}
       blockers={tried ? blockers : []}
       blockersTitle={t`Before you can add the class`}
       onPrimary={() => {
         setTried(true);
-        if (blockers.length > 0) return;
-        onAdd({ name: name.trim(), colour, key: Number(key.trim()) });
-        reset();
+        if (blockers.length > 0 || saving) return;
+        void onAdd({ name: name.trim(), colour, key: Number(key.trim()) }).then((saved) => {
+          if (saved) reset();
+        });
       }}
     >
       <FormField label={t`Name`} error={tried ? errors.name : undefined}>
@@ -103,6 +112,7 @@ export function AddClassModal({
           onChange={(event) => setKey(event.currentTarget.value)}
         />
       </FormField>
+      {error === null ? null : <InlineError>{error}</InlineError>}
     </SmallModal>
   );
 }

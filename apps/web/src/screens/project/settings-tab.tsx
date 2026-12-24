@@ -1,6 +1,9 @@
 import { t } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
+  ApiError,
+  type ClassDraft,
+  getListProjectClassesQueryKey,
   type Project,
   type ProjectClass,
   useGetMe,
@@ -11,6 +14,7 @@ import {
   useListProjectClasses,
   useListReviewTasks,
   useListStudyTemplates,
+  useSetProjectClasses,
 } from "@parfocal/api-client";
 import { Banner } from "@parfocal/ui/components/banner";
 import { Button } from "@parfocal/ui/components/button";
@@ -21,6 +25,7 @@ import { RadioGroup, RadioGroupItem } from "@parfocal/ui/components/radio-group"
 import { Switch } from "@parfocal/ui/components/switch";
 import { Hint, Zone, Zones } from "@parfocal/ui/components/zone";
 import { lazyText } from "@parfocal/ui/lib/lazy-text";
+import { useQueryClient } from "@tanstack/react-query";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useState } from "react";
 import { ownsOpenProject, workspaceRoleOf } from "../../viewer/viewer-access.ts";
@@ -141,7 +146,38 @@ export function SettingsTab({
       document.getElementById(automaticImportsId)?.scrollIntoView({ block: "start" });
     }
   }, [hash]);
-  const [extra, setExtra] = useState<NewClass[]>([]);
+  const queryClient = useQueryClient();
+  const setClasses = useSetProjectClasses();
+  const [classError, setClassError] = useState<string | null>(null);
+  const saveClasses = async (next: ClassDraft[]) => {
+    const response = await setClasses.mutateAsync({
+      projectId: project.id,
+      data: { classes: next },
+    });
+    if (response.status !== 200) throw new Error("The classes were not saved");
+    queryClient.setQueryData(getListProjectClassesQueryKey(project.id), response);
+    return response.data;
+  };
+  const addNewClass = async (item: NewClass) => {
+    setClassError(null);
+    const before = classes;
+    try {
+      const saved = await saveClasses([...before, item]);
+      closeModal();
+      toast(t`${item.name} is a class in ${project.code}, on key ${item.key}`, () => {
+        const kept = saved.filter((other) => before.some((old) => old.id === other.id));
+        void saveClasses(kept).catch(() => toast(t`The class was not removed. Try again.`));
+      });
+      return true;
+    } catch (error) {
+      setClassError(
+        error instanceof ApiError && error.problem?.code === "colours-too-close"
+          ? t`This color is hard to tell apart from another class or a mark. Pick another color.`
+          : t`The class was not saved. Try again.`,
+      );
+      return false;
+    }
+  };
   const [deleting, setDeleting] = useState(false);
   const askedToAdd =
     addPerson !== undefined && !project.members.some((member) => member.user_id === addPerson);
@@ -340,9 +376,6 @@ export function SettingsTab({
                 note={item.name === "Tumor" ? t`T regions, C cells` : "C cells"}
               />
             ))}
-            {extra.map((item) => (
-              <ClassRow key={item.name} item={item} note={t`C cells · added by you`} />
-            ))}
           </div>
           {remembered ? (
             <Hint>
@@ -430,16 +463,14 @@ export function SettingsTab({
       <AddClassModal
         open={addClass && editable}
         projectCode={project.code}
-        taken={[...classes, ...extra]}
-        onClose={closeModal}
-        onAdd={(item) => {
-          const before = extra;
-          setExtra([...extra, item]);
+        taken={classes}
+        saving={setClasses.isPending}
+        error={classError}
+        onClose={() => {
+          setClassError(null);
           closeModal();
-          toast(t`${item.name} is a class in ${project.code}, on key ${item.key}`, () =>
-            setExtra(before),
-          );
         }}
+        onAdd={addNewClass}
       />
     </div>
   );

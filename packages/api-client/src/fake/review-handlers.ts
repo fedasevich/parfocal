@@ -75,6 +75,7 @@ import { addedOn, addObject } from "./added-objects.ts";
 import { annotateBlindFirst } from "./annotate-task-listing.ts";
 import { countedAs, decisionSettingsFor } from "./decision-settings.ts";
 import { displayChoiceHandlers, presetInForce } from "./display-choices.ts";
+import { keptClasses } from "./kept-classes.ts";
 import { drawnPage, pageHas } from "./page-flags.ts";
 import { pagedCellSource } from "./paged-cell-source.ts";
 import { toResultSetDetail } from "./project-handlers.ts";
@@ -608,6 +609,7 @@ export const toOpinion = (
 });
 
 export const toProjectClasses = (projectId: string): ProjectClass[] =>
+  keptClasses(projectId) ??
   (projects.find((item) => item.id === projectId)?.taxonomy === "No classes"
     ? []
     : sentinelClasses
