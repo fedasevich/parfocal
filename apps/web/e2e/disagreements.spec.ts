@@ -148,11 +148,15 @@ test("the signed window downloads the three ticked files", async ({ page }) => {
 test("the sign-off page of an annotate task says slides are signed off in the viewer", async ({
   page,
 }) => {
+  test.setTimeout(90_000);
   const annotateTask = "00000000-0000-4000-8007-000000000021";
   await page.goto(`/tasks/${annotateTask}/sign-off`);
   await expect(page.getByTestId("sign-off-annotate")).toBeVisible();
   await page.getByRole("button", { name: "Open the task" }).click();
   await expect(page).toHaveURL(/\/slides\/[^/?]+\?.*mode=annotate.*tab=objects/);
+  await expect(page.getByTestId("slide-stage")).toHaveAttribute("data-state", "ready", {
+    timeout: 45_000,
+  });
 });
 
 test("the report's Methods block says how the decisions were counted", async ({ page }) => {
