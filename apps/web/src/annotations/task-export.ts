@@ -135,7 +135,12 @@ export async function downloadPatchExportFile(
 export type PatchPoll =
   | { readonly state: "cutting" }
   | { readonly state: "saved"; readonly name: string }
-  | { readonly state: "failed" };
+  | { readonly state: "failed" }
+  | { readonly state: "unreachable" };
+
+const pollFailure = (status: unknown): PatchPoll => ({
+  state: typeof status === "number" && status >= 400 && status < 500 ? "failed" : "unreachable",
+});
 
 export async function pollPatches(taskId: string, jobId: string): Promise<PatchPoll> {
   try {
@@ -145,9 +150,9 @@ export async function pollPatches(taskId: string, jobId: string): Promise<PatchP
     const response = await fetch(getDownloadPatchExportUrl(taskId, jobId), {
       credentials: "same-origin",
     });
-    if (!response.ok) return { state: "failed" };
+    if (!response.ok) return pollFailure(response.status);
     return { state: "saved", name: await saveResponse(response, "parfocal-patches.zip") };
-  } catch {
-    return { state: "failed" };
+  } catch (error) {
+    return pollFailure((error as { status?: unknown }).status);
   }
 }

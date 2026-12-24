@@ -20204,6 +20204,10 @@ msgstr "The server refused them, so a reload shows the last saved version."
 msgid "The server sorts this file differently"
 msgstr "The server sorts this file differently"
 
+#: src/viewer/patch-export-dialog.tsx
+msgid "The server stopped answering, so the patches could not be downloaded"
+msgstr "The server stopped answering, so the patches could not be downloaded"
+
 #: ../../packages/ui/src/components/viewer-tools.tsx
 msgid "The server that runs this model is not answering. Pick another tier or try again later."
 msgstr "The server that runs this model is not answering. Pick another tier or try again later."

@@ -22,6 +22,7 @@ type Phase =
   | { readonly state: "stopped"; readonly message: string };
 
 const pollEveryMs = 1500;
+const missedPollsAllowed = 10;
 
 export function PatchExportDialog({
   taskId,
@@ -47,15 +48,24 @@ export function PatchExportDialog({
   useEffect(() => {
     if (cuttingJob === null) return;
     let live = true;
+    let missed = 0;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const next = () => {
       timer = setTimeout(() => {
         void pollPatches(taskId, cuttingJob).then((poll) => {
           if (!live) return;
-          if (poll.state === "cutting") next();
+          missed = poll.state === "unreachable" ? missed + 1 : 0;
+          if (poll.state === "cutting" || (missed > 0 && missed <= missedPollsAllowed)) next();
           else if (poll.state === "saved")
             setPhase({ state: "saved", jobId: cuttingJob, name: poll.name });
-          else setPhase({ state: "stopped", message: t`The patches could not be cut` });
+          else
+            setPhase({
+              state: "stopped",
+              message:
+                poll.state === "unreachable"
+                  ? t`The server stopped answering, so the patches could not be downloaded`
+                  : t`The patches could not be cut`,
+            });
         });
       }, pollEveryMs);
     };
