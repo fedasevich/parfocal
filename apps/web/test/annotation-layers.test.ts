@@ -177,6 +177,17 @@ describe("hidden and locked groups in hit testing", () => {
     assert.deepEqual(shapesInExtent(hidden, [0, 0, 500, 500]), []);
   });
 
+  test("a click in the hole of a painted area picks nothing", () => {
+    const { document: doc, shape } = addShape(createDocument(), {
+      kind: "brush",
+      points: Float32Array.of(0, 0, 100, 0, 100, 100, 0, 100, 40, 40, 40, 80, 80, 80, 80, 40),
+      ringStarts: Uint32Array.of(0, 4, 8),
+    });
+    assert.equal(pickShape(doc, { x: 20, y: 20 }, 4)?.id, shape.id);
+    assert.equal(pickShape(doc, { x: 60, y: 60 }, 4), null);
+    assert.equal(pickShape(doc, { x: 41, y: 60 }, 4)?.id, shape.id);
+  });
+
   test("a locked group cannot be clicked or boxed", () => {
     const { doc, group } = scene();
     const locked = toggleLocked(doc, group);
