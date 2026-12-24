@@ -249,6 +249,20 @@ describe("inference worker client", () => {
     assert.doesNotMatch(later.message, /has not been started/);
   });
 
+  it("settles ready when the client is closed during its start", async () => {
+    const { worker } = silentWorker();
+    const client = createSamClient({ modelsUrl: "/models", spawn: () => worker });
+    client.close();
+    const outcome = await Promise.race([
+      client.ready.then(
+        () => "ready",
+        (error: unknown) => (error instanceof Error ? error.name : "unknown"),
+      ),
+      tick().then(() => "waiting"),
+    ]);
+    assert.equal(outcome, "SamClientClosedError");
+  });
+
   it("rejects pending requests and later ones after close", async () => {
     const { worker } = linkedWorker(new FakeRuntime());
     const client = createSamClient({ modelsUrl: "/models", spawn: () => worker });

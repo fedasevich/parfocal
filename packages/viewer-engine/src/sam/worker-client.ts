@@ -89,7 +89,10 @@ export function createSamClient(options: SamClientOptions): SamClient {
   let failure: SamWorkerError | null = null;
   let startFailure: SamStartError | null = null;
 
+  let refuseReady: (error: Error) => void = () => undefined;
+
   const ready = new Promise<SamReady>((resolve, reject) => {
+    refuseReady = reject;
     const stop = (reason: string) => {
       if (failure !== null || closed) {
         return;
@@ -224,6 +227,7 @@ export function createSamClient(options: SamClientOptions): SamClient {
       closed = true;
       worker.terminate();
       const error = new SamClientClosedError();
+      refuseReady(error);
       for (const waiter of waiting.values()) {
         waiter.reject(error);
       }
