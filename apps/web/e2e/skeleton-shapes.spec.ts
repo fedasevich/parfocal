@@ -195,9 +195,13 @@ for (const shape of shapes) {
     await page.goto(shape.path);
     await expect(page.locator(shape.waiting).first()).toBeVisible();
     const before: Box[] = [];
-    for (const part of shape.parts) {
+    for (const [index, part] of shape.parts.entries()) {
       await expect(page.locator(part.skeleton).first(), `${part.name} skeleton`).toBeVisible();
-      before.push((await boxOf(page, part.skeleton)) as Box);
+      await expect(async () => {
+        const box = await boxOf(page, part.skeleton);
+        expect(box).not.toBeNull();
+        before[index] = box as Box;
+      }).toPass({ timeout: 5_000 });
     }
     await releaseApi(page);
     await expect(page.locator(shape.settled).first()).toBeVisible();

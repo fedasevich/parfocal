@@ -100,7 +100,7 @@ test("a decided disagree keeps its fixes and its reason when Disagree is pressed
     .getByRole("button", { name: "Change", exact: true })
     .click();
   const fixRow = panel.getByTestId("object-fix-row");
-  await expect(fixRow.getByRole("button", { name: /Edit shape/ })).toBeVisible();
+  await expect(fixRow.getByRole("button", { name: /Adjust the outline/ })).toBeVisible();
   await expect(fixRow.getByRole("button", { name: "Change the type" })).toBeVisible();
   let saves = 0;
   page.on("request", (request) => {
