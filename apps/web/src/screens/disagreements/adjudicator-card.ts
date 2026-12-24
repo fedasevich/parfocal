@@ -2,7 +2,7 @@ import type { AdjudicationObject, ReviewObject } from "@parfocal/api-client";
 import type { ProjectClass } from "@parfocal/ui/lib/decision-answers";
 import type { ReviewConfidence } from "../review/ai-wording.ts";
 import type { ReviewStyle } from "../review/decision-mapping.ts";
-import { cardText } from "../review/decision-style.ts";
+import { type AiClaim, cardText } from "../review/decision-style.ts";
 import { adjudicatorWhy, answerTone, countOf, styledText, styledWord, type Tone } from "./text.ts";
 
 export type Look = { style: ReviewStyle; classes: ProjectClass[] };
@@ -19,6 +19,7 @@ export type AdjudicatorCard = {
   hiddenNote: string | null;
   above: string | null;
   headline: string;
+  claim: AiClaim | undefined;
   sub: string | null;
   reviewers: ReviewerLine[];
 };
@@ -69,6 +70,7 @@ export function adjudicatorCard(
     hiddenNote: text.hiddenNote,
     above: text.above,
     headline: text.question,
+    claim: text.claim,
     sub: text.context ?? (object.kind === "cell" ? "Cell in the sample" : null),
     reviewers: given.map((item) => item.line),
   };

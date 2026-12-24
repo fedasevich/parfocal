@@ -15,6 +15,7 @@ import { BrushLayer } from "../annotations/brush-layer.tsx";
 import { type AnnotationDocument, addShape, createDocument } from "../annotations/document.ts";
 import { partsOf, ringsOfGeometry } from "../annotations/split-merge.ts";
 import { useEscRegistry } from "../keys/esc-owner.tsx";
+import { OutlineToolButtons, type OutlineWork } from "./stage-outline-tools.tsx";
 import type { ViewerEngine } from "./viewer-engine.ts";
 
 export type ShapeTool = "handles" | "brush" | "cut" | "merge";
@@ -199,10 +200,14 @@ export function StageShapeEditBar({
   merging = 0,
   crossing = false,
   asking = false,
+  work = null,
+  drawn = false,
   onTool,
   onRestore,
   onMerge,
   onDone,
+  onWork,
+  onCancel,
   onKeepEditing,
   onDiscard,
 }: {
@@ -213,14 +218,23 @@ export function StageShapeEditBar({
   merging?: number;
   crossing?: boolean;
   asking?: boolean;
+  work?: OutlineWork | null;
+  drawn?: boolean;
   onTool: (tool: ShapeTool) => void;
   onRestore: () => void;
   onMerge?: () => void;
   onDone: () => void;
+  onWork: (work: OutlineWork) => void;
+  onCancel: () => void;
   onKeepEditing?: () => void;
   onDiscard?: () => void;
 }) {
   const { t } = useLingui();
+  const bar = useRef<HTMLFieldSetElement>(null);
+  const drawing = tool === "handles" && work?.sketch != null;
+  useEffect(() => {
+    bar.current?.scrollIntoView({ block: "nearest" });
+  }, []);
   const hints: Record<ShapeTool, string> = {
     handles: t`Drag a point or the outline of ${object}. Drag the dot on an edge to add a point, Alt+click a point or select it and press Backspace to remove it. Done saves the outline once, Esc discards it.`,
     brush: t`Paint to add to ${object}, hold Shift to erase. The [ and ] keys change the size.`,
@@ -229,12 +243,17 @@ export function StageShapeEditBar({
   };
   return (
     <fieldset
+      ref={bar}
       data-testid="shape-edit-bar"
       data-tool={tool}
       aria-label={t`Edit the outline of ${object}`}
       className="m-0 flex min-w-0 flex-col gap-2 rounded-ctl border border-line p-3"
     >
-      <p className="m-0 text-body-sm text-fg">{hints[tool]}</p>
+      <p className="m-0 text-body-sm text-fg">
+        {drawing
+          ? t`Click around ${object}. Click the first point, double click or press Enter to close it, then adjust it. Nothing is saved before Done.`
+          : hints[tool]}
+      </p>
       {tool === "handles" && crossing ? (
         <p data-testid="outline-crossing" role="status" className="m-0 text-body-sm text-bad">
           {t`Outline crosses itself`}
@@ -243,11 +262,13 @@ export function StageShapeEditBar({
       {tool === "handles" && asking ? (
         <div data-testid="outline-leave" className="flex flex-col gap-2">
           <p className="m-0 text-body-sm text-fg">
-            {t`The outline of ${object} crosses itself, so it cannot be saved. Fix it, or discard the change and go on.`}
+            {drawing
+              ? t`The new outline of ${object} is not closed, so it cannot be saved. Finish it, or discard it and go on.`
+              : t`The outline of ${object} crosses itself, so it cannot be saved. Fix it, or discard the change and go on.`}
           </p>
           <div className="flex flex-wrap gap-2">
             <Button size="sm" variant="secondary" onClick={onKeepEditing}>
-              {t`Fix the outline`}
+              {drawing ? t`Go on drawing` : t`Fix the outline`}
             </Button>
             <Button size="sm" variant="ghost" onClick={onDiscard}>
               {t`Discard the change`}
@@ -255,7 +276,17 @@ export function StageShapeEditBar({
           </div>
         </div>
       ) : null}
-      <div className="flex flex-wrap gap-2">
+      {tool === "handles" ? (
+        <OutlineToolButtons
+          work={work}
+          crossing={crossing}
+          drawn={drawn}
+          onWork={onWork}
+          onCommit={onDone}
+          onDiscard={onCancel}
+        />
+      ) : null}
+      <div className={drawing ? "hidden" : "flex flex-wrap gap-2"}>
         <Button
           size="sm"
           variant={tool === "handles" ? "secondary" : "ghost"}
@@ -297,19 +328,16 @@ export function StageShapeEditBar({
             {t`Merge ${merging} regions`}
           </Button>
         ) : null}
-        {edited ? (
+        {edited && tool !== "handles" ? (
           <Button size="sm" variant="ghost" onClick={onRestore}>
             {t`Restore the AI original`}
           </Button>
         ) : null}
-        <Button
-          size="sm"
-          variant="ghost"
-          disabled={tool === "handles" && crossing}
-          onClick={onDone}
-        >
-          {t`Done`}
-        </Button>
+        {tool === "handles" ? null : (
+          <Button size="sm" variant="ghost" onClick={onDone}>
+            {t`Done`}
+          </Button>
+        )}
       </div>
     </fieldset>
   );

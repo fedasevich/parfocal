@@ -11,7 +11,12 @@ import {
   ringMidpoints,
 } from "../annotations/reshape.ts";
 import { fastNudgeStepPx, nudgeStepPx } from "../annotations/select-tool.ts";
-import { capturePointer, releasePointer, slideAt } from "../annotations/stage-pointer.ts";
+import {
+  capturePointer,
+  dropFocus,
+  releasePointer,
+  slideAt,
+} from "../annotations/stage-pointer.ts";
 import { useStageRect } from "../annotations/stage-size.ts";
 import { useEscRegistry } from "../keys/esc-owner.tsx";
 import { isTyping } from "../keys/registry.ts";
@@ -31,9 +36,17 @@ type Gesture =
   | { readonly kind: "point"; readonly base: Ring; readonly index: number; readonly added: boolean }
   | { readonly kind: "move"; readonly base: Ring; readonly from: Point };
 
-const onChrome = (target: EventTarget | null) =>
-  target instanceof Element &&
-  target.closest("button, a, input, textarea, select, section, aside, [role='dialog']") !== null;
+const chromeOf = (target: EventTarget | null) =>
+  target instanceof Element
+    ? target.closest("button, a, input, textarea, select, section, aside, [role='dialog']")
+    : null;
+
+const onChrome = (target: EventTarget | null) => chromeOf(target) !== null;
+
+const onStageChrome = (target: EventTarget | null, stage: HTMLElement) => {
+  const chrome = chromeOf(target);
+  return chrome !== null && stage.contains(chrome);
+};
 
 const distanceToSegment = (
   at: Point,
@@ -82,7 +95,6 @@ export function StageOutlineEditor({
   object,
   ring,
   original,
-  edited,
   onChange,
   onUndo,
   onRedo,
@@ -95,7 +107,6 @@ export function StageOutlineEditor({
   object: string;
   ring: Ring;
   original: Ring;
-  edited: boolean;
   onChange: (ring: Ring) => void;
   onUndo: () => void;
   onRedo: () => void;
@@ -140,7 +151,8 @@ export function StageOutlineEditor({
     const down = (event: PointerEvent) => {
       if (event.button !== 0 || gesture !== null) return;
       if (!(event.target instanceof Node) || !stage.contains(event.target)) return;
-      if (onChrome(event.target)) return;
+      if (onStageChrome(event.target, stage)) return;
+      dropFocus(page);
       const ring = latest.current.ring;
       const at = slideAt(engine, stage, event);
       const grab = () => {
@@ -289,7 +301,7 @@ export function StageOutlineEditor({
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 size-full overflow-visible"
     >
-      {edited ? (
+      {original.length >= minRingPoints ? (
         <polygon
           data-testid="outline-original"
           points={pointsOf(original)}

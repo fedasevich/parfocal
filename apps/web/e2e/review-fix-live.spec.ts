@@ -71,14 +71,17 @@ test("a reviewer redraws a region from the live card, sees it over the AI one an
   const reason = panel.getByRole("button", { name: "Boundary is off" });
   await reason.click();
   await expect(reason).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByTestId("outline-editor")).toHaveAttribute("data-editing", object);
   await panel.getByRole("button", { name: "Redraw the outline" }).click();
-  const redraw = panel.getByTestId("redraw-panel");
-  await expect(redraw).toContainText(`Draw the new outline of ${object}`);
+  const redraw = panel.getByTestId("shape-edit-bar");
+  await expect(redraw).toContainText(`Click around ${object}`);
   await expect(redraw.getByRole("button", { name: "Finish outline" })).toBeDisabled();
   const saved = editRequest(page, "PUT", object);
   await drawSquare(page);
   await expect(page.getByTestId("redraw-vertex")).toHaveCount(4);
   await redraw.getByRole("button", { name: "Finish outline" }).click();
+  await expect(page.getByTestId("outline-editor")).toHaveAttribute("data-points", "4");
+  await redraw.getByRole("button", { name: "Done" }).click();
   const body = (await saved).postDataJSON() as {
     class_id: string | null;
     geometry: { type: string; coordinates: number[][][] };
@@ -89,7 +92,7 @@ test("a reviewer redraws a region from the live card, sees it over the AI one an
   const outlines = page.getByTestId("review-object-outlines");
   await expect(outlines).toHaveAttribute("data-reviewed", object);
   await expect(outlines).toHaveAttribute("data-dimmed", object);
-  await expect(panel.getByTestId("redraw-panel")).toHaveCount(0);
+  await expect(panel.getByTestId("shape-edit-bar")).toHaveCount(0);
   await panel
     .getByTestId("decision-row")
     .getByRole("button", { name: "Change", exact: true })
@@ -127,6 +130,8 @@ test("a reviewer changes the type of a cell from the live card and keeps its out
   await panel.getByRole("button", { name: "Redraw the outline" }).click();
   const again = editRequest(page, "PUT", object);
   await drawSquare(page);
+  await page.keyboard.press("Enter");
+  await expect(page.getByTestId("outline-editor")).toHaveAttribute("data-points", "4");
   await page.keyboard.press("Enter");
   const merged = (await again).postDataJSON() as { class_id: string | null; geometry: unknown };
   expect(merged.class_id).toBe(body.class_id);
@@ -179,6 +184,7 @@ test(
     await panel.getByRole("button", { name: "Redraw the outline" }).click();
     await drawSquare(page);
     await panel.getByRole("button", { name: "Finish outline" }).click();
+    await panel.getByTestId("shape-edit-bar").getByRole("button", { name: "Done" }).click();
     const layer = `/api/review-tasks/${task}/slides/${slide}/layer`;
     const reshaped = async () =>
       (await ok<{ edits: { object: string; geometry: unknown }[] }>(page, "GET", layer)).edits.some(

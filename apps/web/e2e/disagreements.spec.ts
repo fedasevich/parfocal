@@ -255,6 +255,11 @@ test("Redraw myself draws the settled outline in the queue and stays there", asy
   const decide = page.getByRole("complementary", { name: "Decide" });
   await expect(decide.getByRole("button", { name: /myself in the viewer/ })).toHaveCount(0);
   await decide.getByRole("button", { name: "Redraw T4 myself" }).click();
+  await expect(page.getByTestId("outline-editor")).toHaveAttribute("data-editing", "T4");
+  await page
+    .getByTestId("outline-settle")
+    .getByRole("button", { name: "Draw from scratch" })
+    .click();
   const frame = objectStage(page).getByTestId("object-frame");
   await expect(frame).toHaveAttribute("data-drawing", "true");
   await expect(decide.getByRole("button", { name: "Redraw T4 myself" })).toHaveCount(0);
@@ -562,6 +567,8 @@ async function drawOnStage(page: Page) {
   }
   await expect(page.getByTestId("redraw-vertex")).toHaveCount(4);
   await page.keyboard.press("Enter");
+  await expect(page.getByTestId("outline-editor")).toHaveAttribute("data-points", "4");
+  await page.keyboard.press("Enter");
 }
 
 const outlineRequest = (page: Page, method: string, prefix: string) =>
@@ -662,8 +669,8 @@ test("decision keys wait while the adjudicator draws and Finish outline closes t
     [0.4, 0.4],
     [0.6, 0.4],
     [0.6, 0.6],
-    [0.4, 0.6],
     [0.5, 0.7],
+    [0.4, 0.6],
   ] as const) {
     await page.mouse.click(box.x + box.width * x, box.y + box.height * y);
   }
@@ -675,6 +682,7 @@ test("decision keys wait while the adjudicator draws and Finish outline closes t
   await expect(page.getByRole("banner").getByText("1 of 3 decided")).toBeVisible();
   const drawn = outlineRequest(page, "PUT", "adjudication");
   await finish.click();
+  await settle.getByRole("button", { name: "Done" }).click();
   expect(Object.keys((await drawn).postDataJSON() as object)).toEqual(["geometry"]);
   await expect(settle).toHaveAttribute("data-settled", "drawn");
   await expect(page.getByTestId("redraw-layer")).toHaveCount(0);

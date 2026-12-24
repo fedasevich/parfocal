@@ -4,15 +4,17 @@ import gzip
 import json
 import uuid
 from collections.abc import Awaitable, Callable
-from dataclasses import replace
+from dataclasses import asdict, replace
 from datetime import date
+from functools import partial
 from typing import Any
 
 import httpx2
 import pytest
 from db_support import APP_URL, ApiAs, with_database
-from storage_support import TEST_STORAGE
-from workspace_support import make_workspace
+from storage_support import TEST_STORAGE, stored_keys
+from storage_support import with_store as run_with_store
+from workspace_support import make_workspace, owner
 
 from parfocal_api.principals import MemberPrincipal
 from parfocal_api.study_backup import (
@@ -26,8 +28,10 @@ from parfocal_api.study_backup import (
     delete_after_defence,
     run,
     session_object_key,
+    sweep_orphans,
     trace_object_key,
 )
+from parfocal_api.study_recordings import recording_key, workspace_recordings
 from parfocal_api.tables import Role
 from parfocal_common.db import create_engine
 from parfocal_common.object_store import ObjectStore, StorageLocation
@@ -76,13 +80,15 @@ def with_store[T](location: StorageLocation, work: Callable[[ObjectStore], Await
 def with_engine_and_store[T](
     database: str,
     location: StorageLocation,
-    work: Callable[[Any, ObjectStore], Awaitable[T]],
+    work: Callable[[Any, ObjectStore, ObjectStore], Awaitable[T]],
 ) -> T:
     async def go() -> T:
         engine = create_engine(with_database(APP_URL, database))
         try:
             async with httpx2.AsyncClient(timeout=30) as http:
-                return await work(engine, ObjectStore(location, http))
+                return await work(
+                    engine, ObjectStore(TEST_STORAGE, http), ObjectStore(location, http)
+                )
         finally:
             await engine.dispose()
 
@@ -93,7 +99,9 @@ def backup(database: str, location: StorageLocation, today: date) -> BackupRepor
     return with_engine_and_store(
         database,
         location,
-        lambda engine, store: backup_every_workspace(engine, store, DEFENCE, today),
+        lambda engine, recordings, store: backup_every_workspace(
+            engine, recordings, store, DEFENCE, today
+        ),
     )
 
 
@@ -103,7 +111,9 @@ def remove(
     return with_engine_and_store(
         database,
         location,
-        lambda engine, store: delete_after_defence(engine, store, defence, today),
+        lambda engine, recordings, store: delete_after_defence(
+            engine, recordings, store, defence, today
+        ),
     )
 
 
@@ -119,6 +129,16 @@ def own(location: StorageLocation, tenant_id: uuid.UUID) -> dict[str, bytes]:
     return {
         key: body for key, body in stored(location).items() if key.startswith(f"study/{tenant_id}/")
     }
+
+
+def old_part(database: str, tenant_id: uuid.UUID, seq: int) -> bytes:
+    body = gzip.compress(json.dumps([{"t": 0, "k": "mutation"}]).encode(), mtime=0)
+    owner(
+        database,
+        "INSERT INTO study_trace_parts (tenant_id, session_key, seq, body, size) VALUES "
+        f"('{tenant_id}', '{SESSION}', {seq}, decode('{body.hex()}', 'hex'), {len(body)})",
+    )
+    return body
 
 
 def record_session(api: ApiAs, seat: MemberPrincipal, answers: dict[str, Any]) -> None:
@@ -175,6 +195,46 @@ def test_a_backup_of_a_fake_session_reads_back_with_no_names(
 
 
 @pytest.mark.db
+def test_a_backup_copies_parts_from_the_database_and_from_the_bucket(
+    api: ApiAs, database: str, seat: MemberPrincipal, bucket: StorageLocation
+) -> None:
+    record_session(api, seat, ANSWERS)
+    old = old_part(database, seat.tenant_id, 5)
+    lost = recording_key(seat.tenant_id, SESSION, 1764000000002)
+    run_with_store(lambda store: store.delete_object(lost))
+
+    report = backup(database, bucket, BEFORE_DEFENCE)
+
+    copies = own(bucket, seat.tenant_id)
+    assert report.missing == 1
+    assert copies[trace_object_key(seat.tenant_id, SESSION, 5)] == old
+    kept = copies[trace_object_key(seat.tenant_id, SESSION, 1764000000001)]
+    assert json.loads(gzip.decompress(kept)) == PARTS[1764000000001]
+    assert trace_object_key(seat.tenant_id, SESSION, 1764000000002) not in copies
+
+
+@pytest.mark.db
+def test_the_sweep_deletes_only_recording_objects_without_a_row(
+    api: ApiAs, database: str, seat: MemberPrincipal, bucket: StorageLocation
+) -> None:
+    record_session(api, seat, ANSWERS)
+    listed = stored_keys(workspace_recordings(seat.tenant_id))
+    orphans = [
+        recording_key(seat.tenant_id, SESSION, 3),
+        recording_key(seat.tenant_id, "never-sent", 1),
+    ]
+    for key in orphans:
+        run_with_store(partial(ObjectStore.put_object, key=key, body=b"x", content_type="x/y"))
+
+    swept = with_engine_and_store(
+        database, bucket, lambda engine, recordings, _: sweep_orphans(engine, recordings)
+    )
+
+    assert swept == 2
+    assert stored_keys(workspace_recordings(seat.tenant_id)) == listed
+
+
+@pytest.mark.db
 def test_the_delete_step_refuses_without_a_passed_defence_date(
     api: ApiAs, database: str, seat: MemberPrincipal, bucket: StorageLocation
 ) -> None:
@@ -200,11 +260,14 @@ def test_the_delete_step_on_a_past_date_leaves_only_the_anonymous_tables(
     ).people
     seat, moderator = people["seat"], people["moderator"]
     record_session(api, seat, ANSWERS)
+    old_part(database, seat.tenant_id, 5)
     backup(database, bucket, BEFORE_DEFENCE)
 
     report = remove(database, bucket, DEFENCE, AFTER_DEFENCE)
 
-    assert report.trace_rows == report.trace_objects >= 2
+    assert report.trace_rows >= report.trace_objects >= 3
+    assert report.recording_objects >= 2
+    assert stored_keys(workspace_recordings(seat.tenant_id)) == []
     assert not [key for key in stored(bucket) if "/trace/" in key]
     assert set(own(bucket, seat.tenant_id)) == {session_object_key(seat.tenant_id, SESSION)}
     trace = api(moderator).get(f"/api/tenant/study-sessions/{SESSION}/trace")
@@ -224,7 +287,7 @@ def test_without_a_bucket_the_backup_is_a_no_op_and_the_delete_refuses() -> None
         {"app_env": "dev", "database_url": "postgresql://parfocal_app@localhost:1/parfocal"}
     )
     today = date(2026, 11, 25)
-    assert asyncio.run(run(settings, "backup", today)) == {"written": 0, "objects": 0, "size": 0}
+    assert asyncio.run(run(settings, "backup", today)) == asdict(BackupReport(0, 0, 0))
     with pytest.raises(StudyBackupNotConfiguredError):
         asyncio.run(run(settings, "delete", today))
 
@@ -249,5 +312,7 @@ def test_the_backup_goes_nowhere_until_its_bucket_is_set() -> None:
                 "database_url": "postgresql://parfocal_app@neon.example/parfocal?ssl=require",
                 "study_backup_bucket": "parfocal-prod",
                 "study_backup_endpoint": "https://account.r2.cloudflarestorage.com",
+                "storage_endpoint": "https://account.r2.cloudflarestorage.com",
+                "storage_secret_access_key": "not-the-local-one",
             }
         )

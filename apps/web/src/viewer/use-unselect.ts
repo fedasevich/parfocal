@@ -30,7 +30,11 @@ export function useUnselect({
   const lastCell = useRef<string | null>(null);
   if (current !== null && isCell(current)) lastCell.current = current;
   const pickedAt = useRef(Number.NEGATIVE_INFINITY);
+  const chosen = useRef<string | null>(null);
   const selected = enabled && current !== null;
+  useEffect(() => {
+    if (current !== chosen.current) chosen.current = null;
+  }, [current]);
   useEffect(() => {
     if (!selected) return;
     return registry?.add("selection", {
@@ -39,9 +43,10 @@ export function useUnselect({
     });
   }, [registry, inside, selected]);
   const click = ({ hit, onTissue, at }: StageClick) => {
-    if (hit !== null && hit !== current) {
+    if (hit !== null && (hit !== current || hit !== chosen.current)) {
       pickedAt.current = at;
-      onPick(hit);
+      chosen.current = hit;
+      if (hit !== current) onPick(hit);
       return;
     }
     if (!selected || at - pickedAt.current < doubleClickMs) return;

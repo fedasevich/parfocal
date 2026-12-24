@@ -124,6 +124,7 @@ from parfocal_api import (
     study_links,
     study_participants,
     study_runs,
+    study_slide_pictures,
     study_templates,
     task_activity,
     task_changes,
@@ -398,6 +399,7 @@ def create_app(
     app.include_router(study_templates.router)
     app.include_router(study_runs.me_router)
     app.include_router(study_runs.tenant_router)
+    app.include_router(study_slide_pictures.router)
     app.include_router(study_participants.router)
     app.include_router(study_links.tenant_router)
     app.include_router(study_links.public_router)

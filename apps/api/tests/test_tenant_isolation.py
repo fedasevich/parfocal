@@ -2102,6 +2102,9 @@ GET_ROUTES = {
     ),
     "getTileAccess": Route(Exposure.TENANT, lambda a: f"/api/slides/{a.ids['slide']}/tile-access"),
     "getSlideTissue": Route(Exposure.TENANT, lambda a: f"/api/slides/{a.ids['slide']}/tissue"),
+    "getStudySlideThumbnail": Route(
+        Exposure.TENANT, lambda a: f"/api/tenant/study-slides/{a.ids['slide']}/thumbnail"
+    ),
     "getSlideThumbnail": Route(
         Exposure.TENANT, lambda a: f"/api/slides/{a.ids['slide']}/thumbnail"
     ),

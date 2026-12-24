@@ -13,6 +13,7 @@ import { Zone } from "@parfocal/ui/components/zone";
 import type { ReactNode } from "react";
 import { useFormat } from "../../format.ts";
 import { formatMillimetres, useLengthUnits } from "../../measure/length-units.ts";
+import { CardLine } from "../review/ai-claim.tsx";
 import { ConfidenceByColour } from "../review/confidence-chip.tsx";
 import type { CardText, ReviewStyle } from "../review/decision-style.ts";
 import { disagreeOptions } from "../review/disagree-reasons.ts";
@@ -283,11 +284,13 @@ export function ObjectFoot({
       ) : null}
       {text.above ? (
         <small className="text-caption text-fg-dim">
-          <Trans>AI says: {text.above}</Trans>
+          <Trans>AI says:</Trans> <CardLine text={text} line="above" classes={classes} />
         </small>
       ) : null}
       <ConfidenceByColour chip={text.chip} />
-      <b className="text-body font-semibold">{text.question}</b>
+      <b className="text-body font-semibold">
+        <CardLine text={text} line="question" classes={classes} />
+      </b>
       {readOnly || (object.kind === "cell" && !cellButtons) ? null : (
         <DecisionButtons
           decisionStyle={style.kind}

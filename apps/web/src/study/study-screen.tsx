@@ -33,8 +33,9 @@ import { startStudyUpload, useUploadState } from "./study-upload.ts";
 import { taskWindowName } from "./study-window.ts";
 import { StudyWorkspaceNotice, useStudyWorkspace } from "./study-workspace.tsx";
 import { ReplayPanel } from "./trace/replay-panel.tsx";
-import { mergeBatches, type TraceEvent } from "./trace/trace-model.ts";
-import { createRecorder, type FrameTools, type Recorder } from "./trace/trace-recorder.ts";
+import { receiveTaskWindow } from "./trace/screen-relay.ts";
+import { type CameraSample, mergeBatches, type TraceEvent } from "./trace/trace-model.ts";
+import { createRecorder, type Recorder } from "./trace/trace-recorder.ts";
 import { createBatcher, indexedDbSink } from "./trace/trace-store.ts";
 
 const blockLine = (blocks: { taskId: string; to: string }[]): string =>
@@ -85,7 +86,6 @@ export function StudyScreen() {
   const taskWindow = useRef<Window | null>(null);
   const staleDocument = useRef<Document | undefined>(undefined);
   const recorder = useRef<Recorder | null>(null);
-  const frameTools = useRef<FrameTools | undefined>(undefined);
   const sink = useRef(indexedDbSink());
   const [recorderState, setRecorderState] = useState<"loading" | "ready" | "blocked">("loading");
   const [replay, setReplay] = useState<{ sessionId: string; events: TraceEvent[] } | null>(null);
@@ -95,15 +95,9 @@ export function StudyScreen() {
 
   useEffect(() => {
     let cancelled = false;
-    import("./trace/dom-frames.ts").then(
-      (module) => {
-        if (cancelled) return;
-        frameTools.current = {
-          captureFrame: (doc) => module.captureFrame(doc),
-          captureHead: (doc) => module.captureHead(doc),
-          headKey: (doc) => module.headKey(doc),
-        };
-        setRecorderState("ready");
+    import("./trace/screen-capture.ts").then(
+      () => {
+        if (!cancelled) setRecorderState("ready");
       },
       () => {
         if (!cancelled) setRecorderState("blocked");
@@ -113,6 +107,18 @@ export function StudyScreen() {
       cancelled = true;
     };
   }, []);
+
+  const taskCameras = useRef<CameraSample[]>([]);
+  useEffect(
+    () =>
+      receiveTaskWindow({
+        screen: (event) => recorder.current?.screen(event),
+        cameras: (cameras) => {
+          taskCameras.current = cameras;
+        },
+      }),
+    [],
+  );
 
   useEffect(
     () => () => {
@@ -177,7 +183,7 @@ export function StudyScreen() {
     recorder.current = createRecorder({
       batcher: createBatcher(id, sink.current),
       now: traceClock,
-      frames: () => frameTools.current,
+      cameras: () => taskCameras.current,
     });
     commit(startSession(state, name, id, stamp()));
     setActiveId(id);

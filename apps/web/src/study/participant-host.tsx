@@ -37,8 +37,9 @@ import {
 import { startStudyUpload, uploadingSink } from "./study-upload.ts";
 import { showStudyMap } from "./study-window.ts";
 import { startTaskMeter, studyUiAttribute, type TaskMeter } from "./task-metrics.ts";
+import { captureScreen } from "./trace/screen-relay.ts";
 import { readStageCameras } from "./trace/stage-cameras.ts";
-import { createRecorder, type FrameTools, type Recorder } from "./trace/trace-recorder.ts";
+import { createRecorder, type Recorder } from "./trace/trace-recorder.ts";
 import { createBatcher, indexedDbSink } from "./trace/trace-store.ts";
 import { useStudy } from "./use-study.ts";
 
@@ -96,19 +97,6 @@ export default function ParticipantHost() {
 
   useEffect(() => {
     if (sessionId === undefined) return;
-    let frames: FrameTools | undefined;
-    let cancelled = false;
-    import("./trace/dom-frames.ts").then(
-      (module) => {
-        if (cancelled) return;
-        frames = {
-          captureFrame: module.captureFrame,
-          captureHead: module.captureHead,
-          headKey: module.headKey,
-        };
-      },
-      () => undefined,
-    );
     const active = createRecorder({
       batcher: createBatcher(
         sessionId,
@@ -118,13 +106,13 @@ export default function ParticipantHost() {
         Date.now(),
       ),
       now: traceClock,
-      frames: () => frames,
       cameras: () => readStageCameras(),
     });
     active.attach(window);
+    const stopScreen = captureScreen(active.screen);
     recorder.current = active;
     return () => {
-      cancelled = true;
+      stopScreen();
       recorder.current = null;
       void active.stop();
     };

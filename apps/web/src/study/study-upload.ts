@@ -5,7 +5,7 @@ import type { DeviceStorage } from "../shell/device-settings.ts";
 import type { StudySession } from "./study-model.ts";
 import { readStudy, subscribeStudy } from "./study-storage.ts";
 import type { TraceBatch } from "./trace/trace-model.ts";
-import { indexedDbSink, type TraceSink, uploadIntervalMs } from "./trace/trace-store.ts";
+import { readStoredBatch, type TraceSink, uploadIntervalMs } from "./trace/trace-store.ts";
 
 export type UploadState = "idle" | "sending" | "synced" | "waiting";
 
@@ -201,16 +201,13 @@ const browserStorage = (): DeviceStorage | undefined => {
   }
 };
 
-const traceStore = indexedDbSink();
-
 export const studyUploader: Uploader = createUploader({
   transport: {
     session: (key, body) => saveStudySession(key, body),
     part: (key, seq, body) => saveStudyTracePart(key, seq, body),
   },
   readSession: (id) => readStudy().sessions.find((session) => session.id === id),
-  readBatch: async (sessionId, index) =>
-    (await traceStore.read(sessionId)).find((batch) => batch.index === index),
+  readBatch: readStoredBatch,
   storage: browserStorage(),
 });
 

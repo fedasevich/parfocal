@@ -103,6 +103,7 @@ test("a nudge and a reassign from Team are stored", realTags(area.team), async (
   const myId = (await ok<{ user_id: string }>(page, "GET", "/api/me")).user_id;
   const open = (await team(page)).open;
   const pick = open
+    .filter((task) => task.name === LIVE_TASK)
     .flatMap((task) => task.reviewers.map((row) => ({ task, row })))
     .find(
       ({ row }) =>

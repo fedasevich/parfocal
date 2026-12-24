@@ -48,6 +48,7 @@ type GalleryTileProps = Omit<React.ComponentProps<"button">, "children"> & {
   ai?: GalleryTileAi | undefined;
   flagged?: boolean;
   onFlagAction?: (() => void) | undefined;
+  picture?: "loading" | "ready" | "missing";
 };
 
 function GalleryTile({
@@ -65,6 +66,7 @@ function GalleryTile({
   ai,
   flagged = false,
   onFlagAction,
+  picture = "ready",
   className,
   ...props
 }: GalleryTileProps) {
@@ -86,8 +88,9 @@ function GalleryTile({
       aria-pressed={state === "current"}
       data-wording={wording?.mode ?? wording?.setting}
       data-band={wording?.band}
+      data-picture={picture}
       data-flag={flagged ? "may-not-be-nucleus" : undefined}
-      aria-label={`${objectId} ${shown}, ${status}${flagged ? t`, may not be a nucleus` : ""}`}
+      aria-label={`${objectId} ${shown}, ${status}${flagged ? t`, may not be a nucleus` : ""}${picture === "missing" ? t`, no image` : ""}`}
       className={cn(
         "group/tile relative block shrink-0 cursor-pointer rounded-md border-0 bg-transparent p-0 text-left text-fg focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-4 focus-visible:outline-solid",
         crop && "rounded-[5px]",
@@ -111,6 +114,8 @@ function GalleryTile({
           className={cn(
             "relative block bg-[#111] bg-cover bg-center",
             done && !crop && "opacity-40",
+            picture === "loading" && "bg-chrome-3 motion-safe:animate-pulse",
+            picture === "missing" && "bg-chrome-2",
           )}
           style={{
             width: size,

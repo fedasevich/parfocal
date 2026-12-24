@@ -250,3 +250,31 @@ test("a slow save of an earlier step does not undo a finished tour", async ({ pa
   await page.reload();
   await expect((await openHelp(page)).getByRole("button", { name: "Take the tour" })).toBeVisible();
 });
+
+test("leaving the page sends a place that still waits to be saved", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => {
+    const send = window.fetch;
+    const kept: number[] = [];
+    Object.assign(window, { keptPlaces: kept });
+    window.fetch = async (input, init) => {
+      const request = new Request(input, init);
+      if (request.method !== "PUT" || !request.url.includes("/api/me/setting-layers"))
+        return send(input, init);
+      const body = (await request.clone().json()) as { values: { tour_progress: number } };
+      if (init?.keepalive === true) kept.push(body.values.tour_progress);
+      else await new Promise((resolve) => setTimeout(resolve, 8000));
+      return send(request);
+    };
+  });
+  await offerOf(page).getByRole("button", { name: "Take the tour" }).click();
+  for (const index of [0, 1]) {
+    await checkStep(page, ownSteps, index);
+    await tourOf(page).getByRole("button", { name: "Next" }).click();
+  }
+  await checkStep(page, ownSteps, 2);
+  await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { keptPlaces: number[] }).keptPlaces))
+    .toEqual([2]);
+});

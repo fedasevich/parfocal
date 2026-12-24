@@ -8248,6 +8248,13 @@ export const getListReviewObjectsResponseMock = (
         faker.string.alpha({ length: { min: 10, max: 20 } }),
         null,
       ]),
+      probabilities: faker.helpers.arrayElement([
+        Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+          class_name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+          probability: faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+        })),
+        null,
+      ]),
       detector_score: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
       foreground: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
       outline: faker.helpers.arrayElement([
@@ -18666,6 +18673,9 @@ export const getMarkStudyDryRunResponseMock = (
 export const getDeleteStudySessionResponseMock = (
   overrideResponse: Partial<Extract<StudySessionDeleted, object>> = {},
 ): StudySessionDeleted => ({ deleted_parts: faker.number.int(), ...overrideResponse });
+
+export const getGetStudySlideThumbnailResponseMock = (): Blob =>
+  new Blob([new Uint8Array(faker.number.int({ min: 1, max: 64 }))]);
 
 export const getPrepareStudyParticipantResponseMock = (
   overrideResponse: Partial<Extract<PreparedStudyParticipant, object>> = {},
@@ -30174,6 +30184,30 @@ export const getDeleteStudySessionMockHandler = (
   );
 };
 
+export const getGetStudySlideThumbnailMockHandler = (
+  overrideResponse?:
+    | Blob
+    | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<Blob> | Blob),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    "*/api/tenant/study-slides/:slideId/thumbnail",
+    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+      const binaryBody =
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getGetStudySlideThumbnailResponseMock();
+      return new HttpResponse(binaryBody, {
+        status: 200,
+        headers: { "Content-Type": "image/jpeg" },
+      });
+    },
+    options,
+  );
+};
+
 export const getPrepareStudyParticipantMockHandler = (
   overrideResponse?:
     | PreparedStudyParticipant
@@ -32472,6 +32506,7 @@ export const getParfocalAPIMock = () => [
   getDeleteStudyRecordingMockHandler(),
   getMarkStudyDryRunMockHandler(),
   getDeleteStudySessionMockHandler(),
+  getGetStudySlideThumbnailMockHandler(),
   getPrepareStudyParticipantMockHandler(),
   getRemoveStudyParticipantMockHandler(),
   getPrepareStudyLinkMockHandler(),

@@ -15,7 +15,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useMemo, useRef, useState } from "react";
 import { geometryOf, type Ring } from "../annotations/ai-edit.ts";
 import { okData } from "../screens/placeholder.tsx";
-import { ringOfGeometry } from "../screens/review/outline-coords.ts";
+import { ringOfFix } from "./ring-of-fix.ts";
 
 export type ReviewFix = {
   readonly classId: string | null;
@@ -67,11 +67,6 @@ const fixOfEdit = (edit: ReviewEdit): ReviewFix => ({
   deleted: edit.deleted,
   at: edit.updated_at,
 });
-
-export function ringOfFix(fix: ReviewFix | undefined): number[] | null {
-  const ring = fix === undefined || fix.deleted ? null : ringOfGeometry(fix.geometry);
-  return ring === null || ring.length < 3 ? null : ring.flatMap((point) => [point.x, point.y]);
-}
 
 export function useReviewFixes(
   taskId: string,

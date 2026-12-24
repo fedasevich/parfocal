@@ -1,29 +1,19 @@
 import { dragDistancePx, isClickable } from "../task-metrics.ts";
-import type { CameraSample, Frame, TraceEvent } from "./trace-model.ts";
-import { loggedKey, sameCamera } from "./trace-model.ts";
+import { type ScreenEvent, textFieldSelector } from "./screen-mask.ts";
+import type { CameraSample, TraceEvent } from "./trace-model.ts";
+import { loggedKey, maskAddress, sameCamera } from "./trace-model.ts";
 import type { Batcher } from "./trace-store.ts";
-
-export type FrameTools = {
-  captureFrame: (doc: Document) => Frame | undefined;
-  captureHead: (doc: Document) => string[];
-  headKey?: (doc: Document) => string;
-};
 
 export type Recorder = {
   attach: (target: Window | null) => void;
+  screen: (event: ScreenEvent) => void;
   mark: (taskId: string, edge: "start" | "end", outcome?: string) => void;
   stop: () => Promise<void>;
 };
 
 const moveGapMs = 60;
 const mutationGapMs = 150;
-const frameGapMs = 2000;
-const settleMs = 500;
 const pollMs = 250;
-const frameLimit = 400;
-
-const textFieldSelector =
-  'input:not([type="button"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="submit"]), textarea, [contenteditable]:not([contenteditable="false"]), [role="textbox"]';
 
 function describe(element: Element | null): string {
   if (element === null) return "unknown";
@@ -50,7 +40,6 @@ const readableWindow = (target: Window | null): target is Window => {
 export function createRecorder(options: {
   batcher: Batcher;
   now: () => number;
-  frames: () => FrameTools | undefined;
   cameras?: () => CameraSample[];
 }): Recorder {
   const { batcher, now } = options;
@@ -60,36 +49,12 @@ export function createRecorder(options: {
   let press: { t: number; x: number; y: number } | null = null;
   let lastMove = 0;
   let lastMutation = 0;
-  let lastFrame = 0;
-  let dirty = false;
-  let frameCount = 0;
-  let sentHeadKey: string | undefined;
   let observer: MutationObserver | undefined;
-  let settleTimer: number | undefined;
   const lastCameras = new Map<string, CameraSample>();
 
   const emit = (event: TraceEvent) => batcher.push(event);
 
-  const pathOf = (win: Window) => `${win.location.pathname}${win.location.search}`;
-
-  const takeFrame = () => {
-    const frames = options.frames();
-    if (frames === undefined || current === undefined || frameCount >= frameLimit) return;
-    const frame = frames.captureFrame(current);
-    if (frame === undefined) return;
-    frameCount += 1;
-    lastFrame = now();
-    const key = frames.headKey?.(current) ?? "";
-    if (sentHeadKey !== key) {
-      const head = frames.captureHead(current);
-      if (head.length > 0) {
-        sentHeadKey = key;
-        emit({ t: lastFrame, k: "head", head });
-      }
-    }
-    dirty = false;
-    emit({ t: lastFrame, k: "frame", frame });
-  };
+  const pathOf = (win: Window) => maskAddress(`${win.location.pathname}${win.location.search}`);
 
   const onNewDocument = (win: Window) => {
     observer?.disconnect();
@@ -98,9 +63,6 @@ export function createRecorder(options: {
     const navigation = win.performance.getEntriesByType("navigation")[0] as
       | PerformanceNavigationTiming
       | undefined;
-    const tools = options.frames();
-    const head = tools?.captureHead(win.document) ?? [];
-    sentHeadKey = head.length > 0 ? (tools?.headKey?.(win.document) ?? "") : undefined;
     emit({
       t: now(),
       k: "load",
@@ -108,7 +70,7 @@ export function createRecorder(options: {
       reload: navigation?.type === "reload",
       w: win.innerWidth,
       h: win.innerHeight,
-      head,
+      head: [],
     });
     const doc = win.document;
     doc.addEventListener(
@@ -146,7 +108,6 @@ export function createRecorder(options: {
             Math.hypot(event.clientX - press.x, event.clientY - press.y) >= dragDistancePx,
         });
         press = null;
-        dirty = true;
       },
       { capture: true, passive: true },
     );
@@ -161,7 +122,6 @@ export function createRecorder(options: {
     const ObserverClass = (win as Window & typeof globalThis).MutationObserver;
     observer = new ObserverClass(() => {
       const stamp = now();
-      dirty = true;
       if (stamp - lastMutation < mutationGapMs) return;
       lastMutation = stamp;
       emit({ t: stamp, k: "mutation" });
@@ -172,8 +132,6 @@ export function createRecorder(options: {
       attributes: true,
       characterData: true,
     });
-    window.clearTimeout(settleTimer);
-    settleTimer = window.setTimeout(takeFrame, settleMs);
   };
 
   const sampleCameras = () => {
@@ -195,9 +153,7 @@ export function createRecorder(options: {
     if (path !== lastPath) {
       lastPath = path;
       emit({ t: now(), k: "route", path });
-      dirty = true;
     }
-    if (dirty && now() - lastFrame >= frameGapMs) takeFrame();
   };
 
   const timer = window.setInterval(poll, pollMs);
@@ -207,14 +163,13 @@ export function createRecorder(options: {
       target = next;
       poll();
     },
+    screen: (event) => emit({ t: event.timestamp, k: "screen", event }),
     mark: (taskId, edge, outcome) => {
-      if (edge === "end") takeFrame();
       emit({ t: now(), k: "task", taskId, edge, ...(outcome === undefined ? {} : { outcome }) });
       void batcher.flush();
     },
     stop: () => {
       window.clearInterval(timer);
-      window.clearTimeout(settleTimer);
       observer?.disconnect();
       return batcher.stop();
     },

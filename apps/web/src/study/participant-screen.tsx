@@ -138,7 +138,7 @@ function Point({ title, children }: { title: ReactNode; children: ReactNode }) {
 function Consent({ run, taskCount }: { run: ParticipantRun; taskCount: number }) {
   const [recorder, setRecorder] = useState<"ready" | "blocked">("ready");
   useEffect(() => {
-    import("./trace/dom-frames.ts").catch(() => setRecorder("blocked"));
+    import("./trace/screen-capture.ts").catch(() => setRecorder("blocked"));
   }, []);
 
   const agree = () => {

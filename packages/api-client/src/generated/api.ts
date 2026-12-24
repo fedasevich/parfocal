@@ -1633,6 +1633,15 @@ export interface ClassProbability {
   probability: number;
 }
 
+export interface ClassShare {
+  class_name: string;
+  /**
+   * @minimum 0
+   * @maximum 1
+   */
+  probability: number;
+}
+
 export type Code = (typeof Code)[keyof typeof Code];
 
 export const Code = {
@@ -6716,6 +6725,7 @@ export interface ReviewObject {
   score: number;
   size_mm: number | null;
   other_class: string | null;
+  probabilities?: ClassShare[] | null;
   detector_score?: number | null;
   foreground?: number | null;
   outline?: number[] | null;
@@ -79860,6 +79870,208 @@ export const useDeleteStudySession = <TError = Problem, TContext = unknown>(
 > => {
   return useMutation(getDeleteStudySessionMutationOptions(options), queryClient);
 };
+
+export type getStudySlideThumbnailResponse200 = {
+  data: Blob;
+  status: 200;
+};
+
+export type getStudySlideThumbnailResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type getStudySlideThumbnailResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type getStudySlideThumbnailResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type getStudySlideThumbnailResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type getStudySlideThumbnailResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type getStudySlideThumbnailResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type getStudySlideThumbnailResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type getStudySlideThumbnailResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type getStudySlideThumbnailResponseSuccess = getStudySlideThumbnailResponse200 & {
+  headers: Headers;
+};
+export type getStudySlideThumbnailResponseError = (
+  | getStudySlideThumbnailResponse400
+  | getStudySlideThumbnailResponse401
+  | getStudySlideThumbnailResponse403
+  | getStudySlideThumbnailResponse404
+  | getStudySlideThumbnailResponse409
+  | getStudySlideThumbnailResponse422
+  | getStudySlideThumbnailResponse429
+  | getStudySlideThumbnailResponse500
+) & {
+  headers: Headers;
+};
+
+export type getStudySlideThumbnailResponse =
+  | getStudySlideThumbnailResponseSuccess
+  | getStudySlideThumbnailResponseError;
+
+export const getGetStudySlideThumbnailUrl = (slideId: string) => {
+  return `/api/tenant/study-slides/${slideId}/thumbnail`;
+};
+
+/**
+ * The picture of a slide in a recorded study, for whoever may replay the recording. It stays after the participant's project is removed. A slide with no stored thumbnail answers 204 with no body.
+ * @summary Get Study Slide Thumbnail
+ */
+export const getStudySlideThumbnail = async (
+  slideId: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<getStudySlideThumbnailResponse> => {
+  return apiFetch<getStudySlideThumbnailResponse>(getGetStudySlideThumbnailUrl(slideId), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetStudySlideThumbnailQueryKey = (slideId: string) => {
+  return [`/api/tenant/study-slides/${slideId}/thumbnail`] as const;
+};
+
+export const getGetStudySlideThumbnailQueryOptions = <
+  TData = Awaited<ReturnType<typeof getStudySlideThumbnail>>,
+  TError = Problem,
+>(
+  slideId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getStudySlideThumbnail>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetStudySlideThumbnailQueryKey(slideId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getStudySlideThumbnail>>> = ({ signal }) =>
+    getStudySlideThumbnail(slideId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: slideId !== null && slideId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getStudySlideThumbnail>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type GetStudySlideThumbnailQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getStudySlideThumbnail>>
+>;
+export type GetStudySlideThumbnailQueryError = Problem;
+
+export function useGetStudySlideThumbnail<
+  TData = Awaited<ReturnType<typeof getStudySlideThumbnail>>,
+  TError = Problem,
+>(
+  slideId: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getStudySlideThumbnail>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getStudySlideThumbnail>>,
+          TError,
+          Awaited<ReturnType<typeof getStudySlideThumbnail>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetStudySlideThumbnail<
+  TData = Awaited<ReturnType<typeof getStudySlideThumbnail>>,
+  TError = Problem,
+>(
+  slideId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getStudySlideThumbnail>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getStudySlideThumbnail>>,
+          TError,
+          Awaited<ReturnType<typeof getStudySlideThumbnail>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetStudySlideThumbnail<
+  TData = Awaited<ReturnType<typeof getStudySlideThumbnail>>,
+  TError = Problem,
+>(
+  slideId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getStudySlideThumbnail>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Get Study Slide Thumbnail
+ */
+
+export function useGetStudySlideThumbnail<
+  TData = Awaited<ReturnType<typeof getStudySlideThumbnail>>,
+  TError = Problem,
+>(
+  slideId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getStudySlideThumbnail>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetStudySlideThumbnailQueryOptions(slideId, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
 
 export type prepareStudyParticipantResponse200 = {
   data: PreparedStudyParticipant;

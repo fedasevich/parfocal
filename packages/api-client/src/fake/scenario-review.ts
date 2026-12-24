@@ -108,6 +108,7 @@ export type ScenarioReviewObject = {
   detectorScore: number | null;
   foreground: number | null;
   outline?: number[];
+  probabilities?: { class_name: string; probability: number }[];
 };
 
 const regionScores: [string, number, number][] = [
@@ -419,8 +420,24 @@ const outlinedCell = (
 });
 
 export const outlinedCells: ScenarioReviewObject[] = [
-  outlinedCell("C1", "Tumor", 0.91, 300, 240),
-  outlinedCell("C2", "Immune", 0.74, 520, 300),
+  {
+    ...outlinedCell("C1", "Tumor", 0.91, 300, 240),
+    probabilities: [
+      { class_name: "Tumor", probability: 0.91 },
+      { class_name: "Immune", probability: 0.05 },
+      { class_name: "Stroma", probability: 0.03 },
+      { class_name: "Other", probability: 0.01 },
+    ],
+  },
+  {
+    ...outlinedCell("C2", "Immune", 0.74, 520, 300),
+    probabilities: [
+      { class_name: "Immune", probability: 0.74 },
+      { class_name: "Tumor", probability: 0.16 },
+      { class_name: "Stroma", probability: 0.07 },
+      { class_name: "Other", probability: 0.03 },
+    ],
+  },
   outlinedCell("C3", "Stroma", 0.58, 420, 520),
 ];
 

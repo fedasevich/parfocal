@@ -41,6 +41,7 @@ import { slideLink } from "../../shell/slide-link.ts";
 import { usePeople } from "../people.ts";
 import { okData } from "../placeholder.tsx";
 import { useScreenToast } from "../project/screen-toast.tsx";
+import { CardLine } from "../review/ai-claim.tsx";
 import { reviewConfidence } from "../review/ai-wording.ts";
 import { toReviewStyle } from "../review/decision-mapping.ts";
 import { answersOf, showsClaim } from "../review/decision-style.ts";
@@ -212,6 +213,11 @@ export function AdjudicatorView({ taskId }: { taskId: string }) {
   const shown = allDone ? objects[objects.length - 1] : current;
   const percent = objects.length ? Math.round((100 * decided.length) / objects.length) : 0;
   const card = current ? adjudicatorCard(current, look, confidence) : null;
+  const cardLines = {
+    above: card?.above ?? null,
+    question: card?.headline ?? "",
+    claim: card?.claim,
+  };
   const sentLine = sentNoteLine(asker, adjudication?.note ?? null);
   const review = allDone ? (
     <div className="grid content-start gap-4 p-1">
@@ -264,8 +270,14 @@ export function AdjudicatorView({ taskId }: { taskId: string }) {
       <div className="grid gap-1">
         <small className="text-body-sm font-semibold text-fg">{card.why}</small>
         {card.hiddenNote ? <p className="m-0 text-body-sm text-fg-dim">{card.hiddenNote}</p> : null}
-        {card.above ? <p className="m-0 text-body-sm text-fg-dim">{card.above}</p> : null}
-        <h2 className="m-0 text-title font-semibold text-fg">{card.headline}</h2>
+        {card.above ? (
+          <p className="m-0 text-body-sm text-fg-dim">
+            <CardLine text={cardLines} line="above" classes={look.classes} />
+          </p>
+        ) : null}
+        <h2 className="m-0 text-title font-semibold text-fg">
+          <CardLine text={cardLines} line="question" classes={look.classes} />
+        </h2>
         {card.sub ? <p className="m-0 text-body-sm text-fg-dim">{card.sub}</p> : null}
       </div>
       <EvidenceList>
@@ -291,8 +303,9 @@ export function AdjudicatorView({ taskId }: { taskId: string }) {
           settledFrom={
             current.settled_outline ? (current.settled_outline.from_reviewer ?? null) : undefined
           }
-          drawing={drawing.drawingKey === current.key}
-          canFinish={drawing.canFinish}
+          drawing={drawing}
+          active={drawing.drawingKey === current.key}
+          canCopy={showsClaim(look.style) || Boolean(current.settled_outline)}
           busy={false}
           onPick={(letter) =>
             settle(
@@ -301,9 +314,8 @@ export function AdjudicatorView({ taskId }: { taskId: string }) {
               t`Outline of reviewer ${letter} settled for ${current.object}`,
             )
           }
-          onDraw={() => drawing.start(current.key)}
-          onFinishDraw={() => drawing.finish(settleDrawn(current))}
-          onCancelDraw={drawing.stop}
+          onDraw={(how) => drawing.start(current.key, how)}
+          onDone={() => drawing.commit(settleDrawn(current))}
         />
       ) : null}
       <DecisionButtons
@@ -440,7 +452,11 @@ export function AdjudicatorView({ taskId }: { taskId: string }) {
               outlines={shown === current ? stageOutlines : noStageOutlines}
               draw={
                 current && shown === current
-                  ? drawing.stageDraw(current.key, settleDrawn(current))
+                  ? drawing.stageDraw(
+                      current.key,
+                      current.settled_outline?.outline,
+                      settleDrawn(current),
+                    )
                   : null
               }
             />

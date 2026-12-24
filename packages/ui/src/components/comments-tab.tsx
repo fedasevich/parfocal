@@ -153,7 +153,7 @@ function DecisionNoteRow({
         </span>
         <span className="flex items-start gap-2 text-body-sm text-fg">
           {note.author ? <Person person={note.author} size={20} /> : null}
-          <span className="min-w-0 flex-1" data-phi="">
+          <span className="min-w-0 flex-1" data-phi="" data-private="">
             {note.text}
           </span>
         </span>

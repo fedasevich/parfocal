@@ -3,6 +3,7 @@ import uuid
 from sqlalchemy import (
     BigInteger,
     Boolean,
+    CheckConstraint,
     Column,
     DateTime,
     ForeignKey,
@@ -42,10 +43,12 @@ study_trace_parts = Table(
     *owned_ids(),
     Column("session_key", String(80), nullable=False, info=OPERATIONAL),
     Column("seq", BigInteger, nullable=False, info=OPERATIONAL),
-    Column("body", LargeBinary, nullable=False, info=PERSONAL),
+    Column("body", LargeBinary, nullable=True, info=PERSONAL),
+    Column("object_key", String(255), nullable=True, info=OPERATIONAL),
     Column("size", Integer, nullable=False, info=OPERATIONAL),
     *timestamps()[:1],
     UniqueConstraint("tenant_id", "session_key", "seq"),
+    CheckConstraint("(body IS NULL) <> (object_key IS NULL)", name="one_place"),
 )
 
 study_links = Table(

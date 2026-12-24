@@ -20,6 +20,7 @@ import { MeasuredBlock } from "../viewer-tools/measured-block.tsx";
 import type { ScreenRect } from "../viewer-tools/minimap-placement.ts";
 import { SlidePeek, usePeekKey } from "../viewer-tools/slide-peek.tsx";
 import { ViewerMinimap } from "../viewer-tools/viewer-minimap.tsx";
+import { CardLine } from "./ai-claim.tsx";
 import { CellsGrid } from "./cells-grid.tsx";
 import { answersOf, cardText, countsAs, rawFor, showsClaim } from "./decision-style.ts";
 import { DisplayTab } from "./display-tab.tsx";
@@ -169,9 +170,7 @@ function CellsBody({
         </small>
       ) : null}
       <b className="text-body font-semibold">
-        {style.kind === "agree"
-          ? t`The AI says this is a ${object.class_name.toLowerCase()} cell, ${Math.round(object.score * 100)}% sure.`
-          : text?.question}
+        {text ? <CardLine text={text} line="question" classes={session.classes} /> : null}
       </b>
       <DecisionButtons
         decisionStyle={style.kind}

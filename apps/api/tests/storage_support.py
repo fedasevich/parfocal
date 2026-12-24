@@ -44,7 +44,9 @@ async def discard_prefixes(store: ObjectStore, prefixes: list[str]) -> int:
 def discard_tenant_objects(tenant_ids: list[str]) -> int:
     if not tenant_ids:
         return 0
-    prefixes = [f"t/{tenant_id}/" for tenant_id in tenant_ids]
+    prefixes = [
+        f"{root}{tenant_id}/" for tenant_id in tenant_ids for root in ("t/", "study-recordings/")
+    ]
     try:
         return with_store(lambda store: discard_prefixes(store, prefixes))
     except httpx2.ConnectError:
