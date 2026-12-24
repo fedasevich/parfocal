@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-let active: number | null = null;
+let touring = false;
 let helpOpen = false;
 let offerShown = false;
 const listeners = new Set<() => void>();
@@ -14,14 +14,9 @@ const subscribe = (listener: () => void) => {
   return () => void listeners.delete(listener);
 };
 
-export const startTour = (index: number) => {
-  active = index;
-  helpOpen = false;
-  emit();
-};
-
-export const stopTour = () => {
-  active = null;
+export const setTouring = (next: boolean) => {
+  if (touring === next) return;
+  touring = next;
   emit();
 };
 
@@ -59,16 +54,19 @@ export const setTourOfferShown = (shown: boolean) => {
 export const useTourCornerBusy = () =>
   useSyncExternalStore(
     subscribe,
-    () => offerShown || active !== null,
+    () => offerShown || touring,
     () => false,
   );
 
-export const useActiveTourStep = () =>
+export const useTouring = () =>
   useSyncExternalStore(
     subscribe,
-    () => active,
-    () => null,
+    () => touring,
+    () => false,
   );
+
+export const useBesideTour = () =>
+  useTouring() ? { modal: false, disablePointerDismissal: true } : {};
 
 export const useHelpOpen = () =>
   useSyncExternalStore(

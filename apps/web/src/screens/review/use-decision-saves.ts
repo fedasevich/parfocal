@@ -59,12 +59,15 @@ export function useDecisionSaves(
     );
     const previous =
       listed?.status === 200 ? listed.data.find((entry) => entry.object === objectId) : undefined;
-    return queue.push({
+    const retyped = (previous?.reason_class_id ?? null) !== (draft.reason_class_id ?? null);
+    const saving = queue.push({
       kind: "save",
       object: objectId,
       draft,
       shown: shownDecision(objectId, item, previous, style, raw, value, draft),
     });
+    if (retyped) void saving.then((saved) => (saved ? refreshLayer() : undefined));
+    return saving;
   };
   const save = (
     objectId: string,

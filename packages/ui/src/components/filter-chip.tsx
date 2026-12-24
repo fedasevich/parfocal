@@ -13,6 +13,7 @@ type FilterOption = {
 type FilterChipProps = {
   label: string;
   anyLabel?: string;
+  anyOption?: string;
   options: FilterOption[];
   value: string | undefined;
   onValueChange: (value: string | undefined) => void;
@@ -30,6 +31,7 @@ const fold = (text: string) =>
 function FilterChip({
   label,
   anyLabel = "any",
+  anyOption,
   options,
   value,
   onValueChange,
@@ -145,7 +147,7 @@ function FilterChip({
           onKeyDown={onListKey}
           className="flex max-h-64 flex-col overflow-y-auto"
         >
-          {needle ? null : row(undefined, `Any ${label.toLowerCase()}`)}
+          {needle ? null : row(undefined, anyOption ?? `Any ${label.toLowerCase()}`)}
           {matches.map((option) => row(option.value, option.label, option.hint))}
         </div>
         {matches.length === 0 ? (

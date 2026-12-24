@@ -405,3 +405,4 @@ Status is one of `Proposed`, `Accepted`, `Rejected` or `Superseded by NNNN`.
 | [0450](0450-cases-become-plain-folders-and-everything-clinical-is-removed.md) | Cases become plain folders, and everything clinical is removed, the Clinical privacy mode included | Accepted | 2026-12-03 |
 | [0451](0451-tissue-type-and-scan-quality-models-in-run-a-model.md) | Run a model adds GrandQC for scan quality and the Kather ResNet18 head for colorectal tissue type, and leaves the BCSS breast head out | Accepted | 2026-12-13 |
 | [0452](0452-sign-out-and-the-sign-in-step-before-a-signature-stay-in-the-app.md) | Sign-out and the sign-in step before a signature stay in the app | Accepted | 2026-12-18 |
+| [0453](0453-one-tour-with-a-short-version-per-role.md) | One tour, with a short version that follows the person's role | Accepted | 2026-12-23 |

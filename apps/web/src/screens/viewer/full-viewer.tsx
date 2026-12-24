@@ -389,6 +389,7 @@ function ViewerBody(props: BodyProps) {
                             cells={cells}
                             current={current.object}
                             answer={answer}
+                            classes={session.classes}
                             answerKeys={answersOf(style, session.classes, current).map(
                               (item) => item.key,
                             )}

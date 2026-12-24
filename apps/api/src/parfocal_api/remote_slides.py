@@ -51,7 +51,7 @@ from parfocal_api.remote_reads import (
     source_reach,
 )
 from parfocal_api.remote_results import start_side_results
-from parfocal_api.slide_ingest import LABEL_ATTEMPTS, NEUTRAL_LABEL, free_label, taken_labels
+from parfocal_api.slide_ingest import LABEL_ATTEMPTS, NEUTRAL_LABEL, next_label
 from parfocal_api.source_outages import notice_if_down
 from parfocal_api.tables import SlideStorage, slides
 from parfocal_api.tile_access import claims_under_any
@@ -288,7 +288,7 @@ async def insert_remote_slide(
 ) -> bool:
     stem = NEUTRAL_LABEL
     for _ in range(LABEL_ATTEMPTS):
-        label = free_label(stem, await taken_labels(connection, project_id, folder_id, stem))
+        label = await next_label(connection, project_id, folder_id, stem)
         try:
             async with connection.begin_nested():
                 await connection.execute(insert(slides).values(label=label, **values))

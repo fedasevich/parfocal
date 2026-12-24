@@ -2,9 +2,12 @@ import { useLingui } from "@lingui/react/macro";
 import type { ReviewObject } from "@parfocal/api-client";
 import { CellsPanel } from "@parfocal/ui/components/cells-panel";
 import { GalleryTile } from "@parfocal/ui/components/gallery-tile";
+import type { ProjectClass } from "@parfocal/ui/lib/decision-answers";
 import { mayNotBeNucleus } from "@parfocal/ui/lib/not-a-nucleus";
+import { useDisplayDefaults } from "../../shell/display-defaults.ts";
 import { cellCropUrl, cropMissing } from "../cell-crop-url.ts";
 import { reviewTyper } from "./ai-wording.ts";
+import { answeredType, typeColour } from "./current-type.ts";
 import type { Answer } from "./review-state.ts";
 import { cellShapes, hpfSize } from "./slide-geometry.ts";
 
@@ -23,7 +26,7 @@ export function cropStyle(object: string, size = tile) {
   };
 }
 
-export function CellOutline({ object, white = false }: { object: string; white?: boolean }) {
+export function CellOutline({ object, colour }: { object: string; colour: string }) {
   const cell = cellShapes[object];
   if (cell === undefined) return null;
   const half = tile / 2 / zoom;
@@ -33,27 +36,15 @@ export function CellOutline({ object, white = false }: { object: string; white?:
       className="absolute inset-0 size-full"
       viewBox={`${cell.x - half} ${cell.y - half} ${half * 2} ${half * 2}`}
     >
-      <path
-        d={cell.path}
-        fill="none"
-        stroke={white ? "#ffffff" : "var(--c-tumor)"}
-        strokeWidth={1.5 / zoom}
-      />
+      <path d={cell.path} fill="none" stroke={colour} strokeWidth={1.5 / zoom} />
     </svg>
   );
 }
 
-export function CropRing({ white = false }: { white?: boolean }) {
+export function CropRing({ colour }: { colour: string }) {
   return (
     <svg aria-hidden="true" className="absolute inset-0 size-full" viewBox="0 0 40 40">
-      <circle
-        cx="20"
-        cy="20"
-        r="9"
-        fill="none"
-        stroke={white ? "#ffffff" : "var(--c-tumor)"}
-        strokeWidth={1.5}
-      />
+      <circle cx="20" cy="20" r="9" fill="none" stroke={colour} strokeWidth={1.5} />
     </svg>
   );
 }
@@ -63,8 +54,11 @@ type CellsGridProps = {
   cells: ReviewObject[];
   current: string | undefined;
   answer: (object: string) => Answer | undefined;
+  classes: readonly ProjectClass[];
+  typeOf?: ((cell: ReviewObject) => string) | undefined;
   answerKeys: string[];
   claimHidden: boolean;
+  escUnselects?: boolean;
   readOnly?: boolean;
   folded: boolean;
   confirming: boolean;
@@ -83,8 +77,11 @@ export function CellsGrid({
   cells,
   current,
   answer,
+  classes,
+  typeOf = (cell) => answeredType(cell, classes, answer(cell.object)),
   answerKeys,
   claimHidden,
+  escUnselects = false,
   readOnly = false,
   folded,
   confirming,
@@ -98,6 +95,7 @@ export function CellsGrid({
   className,
 }: CellsGridProps) {
   const { t } = useLingui();
+  const { classPalette } = useDisplayDefaults();
   const open = cells.filter((cell) => !answer(cell.object));
   return (
     <CellsPanel
@@ -105,6 +103,7 @@ export function CellsGrid({
       decided={cells.length - open.length}
       total={cells.length}
       answerKeys={answerKeys}
+      escUnselects={escUnselects}
       folded={folded}
       confirmRest={confirming ? open.length : undefined}
       canAgreeRest={!claimHidden && !readOnly}
@@ -117,6 +116,8 @@ export function CellsGrid({
     >
       {cells.map((cell) => {
         const value = answer(cell.object)?.value;
+        const type = claimHidden ? cell.class_name : typeOf(cell);
+        const typeName = type.toLowerCase();
         const crop = cellCropUrl(slideId, cell.number);
         const flagged =
           !value &&
@@ -127,19 +128,27 @@ export function CellsGrid({
             size={40}
             image={cropMissing(crop) ? undefined : crop}
             objectId={cell.object}
-            label={t`${cell.class_name.toLowerCase()} cell`}
+            label={claimHidden ? t`cell` : t`${typeName} cell`}
             state={cell.object === current ? "current" : value ? "done" : "to-check"}
             decision={value ?? "open"}
             ringed={confirming && !value}
             dimmed={confirming && Boolean(value)}
-            ai={{
-              calls: [{ label: cell.class_name.toLowerCase(), probability: cell.score }],
-              typer: reviewTyper,
-              wording: claimHidden ? "hidden" : "words",
-            }}
+            ai={
+              type === cell.class_name
+                ? {
+                    calls: [{ label: typeName, probability: cell.score }],
+                    typer: reviewTyper,
+                    wording: claimHidden ? "hidden" : "words",
+                  }
+                : undefined
+            }
             flagged={flagged}
             onFlagAction={flagged && onNotNucleus ? () => onNotNucleus(cell.object) : undefined}
-            outline={<CropRing white={claimHidden} />}
+            outline={
+              <CropRing
+                colour={claimHidden ? "#ffffff" : typeColour(type, classes, classPalette)}
+              />
+            }
             data-vt-source=""
             data-crop={cell.number}
             onClick={() => onPick(cell.object)}

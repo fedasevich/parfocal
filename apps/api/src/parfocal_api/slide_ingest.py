@@ -92,6 +92,14 @@ def free_label(stem: str, taken: set[str]) -> str:
     return f"{stem} ({number})"[:LABEL_LENGTH]
 
 
+async def next_label(
+    connection: AsyncConnection, project_id: uuid.UUID, folder_id: uuid.UUID | None, stem: str
+) -> str:
+    key = f"slide-label:{project_id}"
+    await connection.execute(select(func.pg_advisory_xact_lock(func.hashtextextended(key, 0))))
+    return free_label(stem, await taken_labels(connection, project_id, folder_id, stem))
+
+
 async def published_slide(connection: AsyncConnection, upload_id: uuid.UUID) -> uuid.UUID | None:
     return await connection.scalar(select(slides.c.id).where(slides.c.upload_id == upload_id))
 
@@ -102,7 +110,7 @@ async def insert_slide(connection: AsyncConnection, upload: Any, facts: SlideFac
         select(uploads.c.folder_id).where(uploads.c.id == upload.id)
     )
     for _ in range(LABEL_ATTEMPTS):
-        label = free_label(stem, await taken_labels(connection, upload.project_id, folder_id, stem))
+        label = await next_label(connection, upload.project_id, folder_id, stem)
         try:
             async with connection.begin_nested():
                 await connection.execute(

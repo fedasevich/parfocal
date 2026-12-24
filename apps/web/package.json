@@ -22,7 +22,8 @@
     "test:memory": "playwright test -c playwright.memory.config.ts",
     "gpu-timing": "pnpm --filter @parfocal/viewer-engine gpu-timing",
     "shot": "node e2e/shot.ts",
-    "deployed-tour": "node e2e/deployed-tour.ts"
+    "deployed-tour": "node e2e/deployed-tour.ts",
+    "deployed-quick-tour": "node e2e/deployed-quick-tour.ts"
   },
   "imports": {
     "#*": "./src/*"

@@ -25,7 +25,7 @@ import { insideTaskWindow } from "../study/study-window.ts";
 import { useAnalyticsConsentSync } from "../telemetry/consent-sync.ts";
 import { useRememberReturnPage } from "../viewer/use-return-page.ts";
 
-const TourHost = lazy(() => import("../help/tour-host.tsx"));
+const HelpHost = lazy(() => import("../help/help-host.tsx"));
 const AppTourHost = lazy(() => import("../app-tour/tour-host.tsx"));
 const PageTitle = lazy(() => import("../shell/page-title.ts"));
 const StudyGuardHost = lazy(() => import("../study/study-guard-host.tsx"));
@@ -100,7 +100,7 @@ function RootContent() {
       <SurveyHost />
       {signedIn ? (
         <Suspense fallback={null}>
-          <TourHost />
+          <HelpHost />
           <AppTourHost />
         </Suspense>
       ) : null}

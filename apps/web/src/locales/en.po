@@ -641,11 +641,6 @@ msgstr "{0} by you"
 msgid "{0} came without AI results. Run a model on {them} now, or leave {them} and add results later."
 msgstr "{0} came without AI results. Run a model on {them} now, or leave {them} and add results later."
 
-#. placeholder {0}: cell.class_name.toLowerCase()
-#: src/screens/review/cells-grid.tsx
-msgid "{0} cell"
-msgstr "{0} cell"
-
 #. placeholder {0}: openCells.length
 #. placeholder {1}: openCells.length === 1 ? "" : "s"
 #. placeholder {2}: openCells.length === 1 ? "is" : "are"
@@ -726,6 +721,11 @@ msgstr "{0} corrections in {1} nuclei"
 #: ../../packages/ui/src/components/visualize.tsx
 msgid "{0} cutoff"
 msgstr "{0} cutoff"
+
+#. placeholder {0}: keyList(answerKeys, t`or`)
+#: ../../packages/ui/src/components/cells-panel.tsx
+msgid "{0} decide · <0/> note"
+msgstr "{0} decide · <0/> note"
 
 #. placeholder {0}: total - split.open
 #. placeholder {1}: split.open
@@ -2190,6 +2190,10 @@ msgstr "{left} result file{0} left out. Add {1} to the project later."
 msgid "{line} Choose Try again in the banner under the top bar."
 msgstr "{line} Choose Try again in the banner under the top bar."
 
+#: src/screens/ai-runs/ai-runs-screen.tsx
+msgid "{listed, plural, one {The # run shown here, one line per slide, as a CSV file. Results are not included.} other {The # runs shown here, one line per slide, as a CSV file. Results are not included.}}"
+msgstr "{listed, plural, one {The # run shown here, one line per slide, as a CSV file. Results are not included.} other {The # runs shown here, one line per slide, as a CSV file. Results are not included.}}"
+
 #: ../../packages/ui/src/components/display-panel.tsx
 msgid "{lockedCount} settings"
 msgstr "{lockedCount} settings"
@@ -2649,6 +2653,10 @@ msgstr "{total}. Choose this file again to continue where it stopped"
 msgid "{trimmed} is already a member here."
 msgstr "{trimmed} is already a member here."
 
+#: src/screens/review/cells-grid.tsx
+msgid "{typeName} cell"
+msgstr "{typeName} cell"
+
 #: ../../packages/ui/src/components/viewer-notices.tsx
 msgid "{unsaved, plural, one {Not connected, # edit waiting to save} other {Not connected, # edits waiting to save}}"
 msgstr "{unsaved, plural, one {Not connected, # edit waiting to save} other {Not connected, # edits waiting to save}}"
@@ -2723,10 +2731,9 @@ msgstr "<0/><1/> choose"
 msgid "<0/><1/> next row <2/> close"
 msgstr "<0/><1/> next row <2/> close"
 
-#. placeholder {0}: keyList(answerKeys, t`or`)
 #: ../../packages/ui/src/components/cells-panel.tsx
-msgid "<0/><1/><2/><3/> pick a cell · {0} decide · <4/> note"
-msgstr "<0/><1/><2/><3/> pick a cell · {0} decide · <4/> note"
+msgid "<0/><1/><2/><3/> pick a cell"
+msgstr "<0/><1/><2/><3/> pick a cell"
 
 #. placeholder {0}: progress.decided
 #. placeholder {1}: progress.total
@@ -3157,6 +3164,10 @@ msgstr "A project can group slides into folders. New folder takes a name."
 msgid "A project holds slides, AI results and review tasks. Folders are optional."
 msgstr "A project holds slides, AI results and review tasks. Folders are optional."
 
+#: src/app-tour/short-tour-steps.ts
+msgid "A project keeps its slides, its review tasks and its settings in these three tabs."
+msgstr "A project keeps its slides, its review tasks and its settings in these three tabs."
+
 #: src/app-tour/tour-chapters.ts
 msgid "A project page has three tabs, Slides, Review tasks and Settings. The numbers on the tabs count what is inside."
 msgstr "A project page has three tabs, Slides, Review tasks and Settings. The numbers on the tabs count what is inside."
@@ -3264,9 +3275,9 @@ msgstr "a service"
 msgid "A short note everyone in the workspace sees on Home until it ends."
 msgstr "A short note everyone in the workspace sees on Home until it ends."
 
-#: src/help/tour-host.tsx
-msgid "A short tour walks through the ten steps from upload to the signed report."
-msgstr "A short tour walks through the ten steps from upload to the signed report."
+#: src/help/help-host.tsx
+msgid "A short tour opens the pages you use and rings the control to press on each."
+msgstr "A short tour opens the pages you use and rings the control to press on each."
 
 #: src/session/fresh-sign-in-modal.tsx
 msgid "A signature needs a sign-in from the last 5 minutes"
@@ -3840,6 +3851,10 @@ msgstr "Admin sections"
 msgid "After adding"
 msgstr "After adding"
 
+#: src/app-tour/short-tour-steps.ts
+msgid "After sign off the evaluation compares the AI with the final answers. Share it by link or export a PDF."
+msgstr "After sign off the evaluation compares the AI with the final answers. Share it by link or export a PDF."
+
 #: src/screens/admin/audit.tsx
 msgid "After sign-off"
 msgstr "After sign-off"
@@ -4340,9 +4355,22 @@ msgstr "Answered in"
 msgid "any"
 msgstr "any"
 
+#: src/screens/project/tasks-tab.tsx
+msgid "Any due date"
+msgstr "Any due date"
+
+#: src/screens/project/tasks-tab.tsx
+msgid "any time"
+msgstr "any time"
+
 #: src/screens/admin/audit.tsx
+#: src/screens/project/tasks-tab.tsx
 msgid "Any time"
 msgstr "Any time"
+
+#: src/screens/project/tasks-tab.tsx
+msgid "anyone"
+msgstr "anyone"
 
 #: src/app-tour/tour-chapters.ts
 msgid "Anyone else who opens the page finds nothing to adjudicate, and the page says so."
@@ -4652,7 +4680,6 @@ msgstr "B · {0}"
 #: ../../packages/ui/src/components/auth.tsx
 #: ../../packages/ui/src/components/icon.tsx
 #: src/app-tour/tour-host.tsx
-#: src/help/tour-host.tsx
 #: src/screens/admin/connect-model.tsx
 #: src/screens/annotate-task/new-annotate-task.tsx
 #: src/screens/new-task/new-task-screen.tsx
@@ -5250,6 +5277,10 @@ msgstr "Cancelling, keeping the finished tiles"
 msgid "Cannot change the category"
 msgstr "Cannot change the category"
 
+#: src/screens/review/cells-grid.tsx
+msgid "cell"
+msgstr "cell"
+
 #. placeholder {0}: cell.number
 #. placeholder {0}: cell.object
 #. placeholder {0}: selection.id
@@ -5437,6 +5468,7 @@ msgstr "Change type"
 
 #: ../../packages/ui/src/components/report-editor-pages.tsx
 #: src/screens/evaluation/report-pages.tsx
+#: src/screens/project/tasks-tab.tsx
 #: src/screens/review/object-edit-history.tsx
 msgid "Changed"
 msgstr "Changed"
@@ -7313,7 +7345,6 @@ msgstr "Does not line up"
 #: ../../packages/ui/src/components/team.tsx
 #: src/app-tour/tour-host.tsx
 #: src/feedback/feedback-dialog.tsx
-#: src/help/tour-host.tsx
 #: src/screens/admin/api-section.tsx
 #: src/screens/ai-runs/ai-runs-screen.tsx
 #: src/screens/new-task/modals.tsx
@@ -7419,6 +7450,10 @@ msgstr "Download results"
 #: src/screens/ai-runs/ai-runs-screen.tsx
 msgid "Download results of {0}"
 msgstr "Download results of {0}"
+
+#: src/screens/ai-runs/ai-runs-screen.tsx
+msgid "Download run list"
+msgstr "Download run list"
 
 #: src/screens/evaluation/evaluation-screen.tsx
 msgid "Download the PDF"
@@ -7634,6 +7669,10 @@ msgstr "Drop slides here"
 #: src/app-tour/tour-steps.ts
 msgid "Drop slides, AI results or a whole folder here, or press Choose files. The app pairs each result with its slide before anything is uploaded."
 msgstr "Drop slides, AI results or a whole folder here, or press Choose files. The app pairs each result with its slide before anything is uploaded."
+
+#: src/app-tour/short-tour-steps.ts
+msgid "Drop slides, AI results or a whole folder here. The app pairs each result with its slide before anything is uploaded."
+msgstr "Drop slides, AI results or a whole folder here. The app pairs each result with its slide before anything is uploaded."
 
 #: src/screens/upload/files-step.tsx
 #: src/screens/upload/live-wizard.tsx
@@ -8340,7 +8379,6 @@ msgstr "Export"
 msgid "Export {0}"
 msgstr "Export {0}"
 
-#: src/screens/ai-runs/ai-runs-screen.tsx
 #: src/study/study-results-panel.tsx
 msgid "Export CSV"
 msgstr "Export CSV"
@@ -9258,9 +9296,9 @@ msgstr "Guided review"
 msgid "Guided review shows one object at a time. Agree, Disagree or Not sure saves at once and moves to the next object. The keys are K, X and U."
 msgstr "Guided review shows one object at a time. Agree, Disagree or Not sure saves at once and moves to the next object. The keys are K, X and U."
 
-#: src/help/tour-host.tsx
-msgid "Guided tour"
-msgstr "Guided tour"
+#: src/app-tour/short-tour-steps.ts
+msgid "Guided review shows one object of your task at a time. Agree, Disagree or Not sure saves at once and moves to the next object."
+msgstr "Guided review shows one object of your task at a time. Agree, Disagree or Not sure saves at once and moves to the next object."
 
 #: ../../packages/ui/src/components/report-editor.tsx
 #: ../../packages/ui/src/components/report-templates.tsx
@@ -9781,6 +9819,10 @@ msgstr "In {0} · {1}"
 #: src/screens/settings/shortcuts-section.tsx
 msgid "in a review. The answer keys follow the task's decision style"
 msgstr "in a review. The answer keys follow the task's decision style"
+
+#: src/app-tour/short-tour-steps.ts
+msgid "In an annotate task you draw and correct objects on the slide. This panel says what is asked and how far you are."
+msgstr "In an annotate task you draw and correct objects on the slide. This panel says what is asked and how far you are."
 
 #: src/screens/upload/viewer-flow.tsx
 msgid "In cyan, not saved yet"
@@ -10413,15 +10455,22 @@ msgstr "Larger than the AI's likely range of {low} to {high}. Check the line run
 msgid "Largest first"
 msgstr "Largest first"
 
+#: src/screens/project/tasks-tab.tsx
+msgid "Last 30 days"
+msgstr "Last 30 days"
+
+#: src/screens/project/tasks-tab.tsx
+msgid "Last 7 days"
+msgstr "Last 7 days"
+
 #: src/screens/admin/people.tsx
 msgid "Last active"
 msgstr "Last active"
 
-#. placeholder {0}: imports.last_arrival.at
-#. placeholder {1}: imports.last_arrival.what
+#. placeholder {0}: imports.last_arrival.what
 #: src/screens/project/settings-tab.tsx
-msgid "Last arrival today {0}, {1}"
-msgstr "Last arrival today {0}, {1}"
+msgid "Last arrival {arrival}, {0}"
+msgstr "Last arrival {arrival}, {0}"
 
 #: src/screens/upload/overlays.tsx
 msgid "Last arrivals"
@@ -10431,6 +10480,10 @@ msgstr "Last arrivals"
 #: src/screens/upload/overlays.tsx
 msgid "Last call {0}"
 msgstr "Last call {0}"
+
+#: src/screens/project/tasks-tab.tsx
+msgid "Last changed"
+msgstr "Last changed"
 
 #: src/study/participant-screen.tsx
 msgid "Last questions"
@@ -10485,6 +10538,10 @@ msgstr "Learned"
 #: src/screens/viewer/use-viewer-panels.tsx
 msgid "Learned on this slide"
 msgstr "Learned on this slide"
+
+#: src/screens/project/tasks-tab.tsx
+msgid "Least finished"
+msgstr "Least finished"
 
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "least sure first"
@@ -11833,7 +11890,7 @@ msgstr "New folder"
 msgid "New from {0}"
 msgstr "New from {0}"
 
-#: src/help/tour-host.tsx
+#: src/help/help-host.tsx
 msgid "New here?"
 msgstr "New here?"
 
@@ -11903,6 +11960,10 @@ msgstr "New projects"
 msgid "New review task"
 msgstr "New review task"
 
+#: src/app-tour/short-tour-steps.ts
+msgid "New review task hands slides to reviewers. Pick the slides, the people and what to check, then send it."
+msgstr "New review task hands slides to reviewers. Pick the slides, the people and what to check, then send it."
+
 #: ../../packages/ui/src/components/viewer-tools.tsx
 #: src/annotations/layers-tree.tsx
 msgid "New shapes go here"
@@ -11958,7 +12019,6 @@ msgstr "Newest first"
 
 #: ../../packages/ui/src/components/icon.tsx
 #: src/app-tour/tour-host.tsx
-#: src/help/tour-host.tsx
 #: src/screens/annotate-task/new-annotate-task.tsx
 #: src/screens/disagreements/adjudicator-view.tsx
 #: src/screens/new-task/new-task-screen.tsx
@@ -11970,6 +12030,10 @@ msgstr "Newest first"
 #: src/viewer/stage-guided-card.tsx
 msgid "Next"
 msgstr "Next"
+
+#: src/screens/project/tasks-tab.tsx
+msgid "Next 7 days"
+msgstr "Next 7 days"
 
 #: src/screens/onboarding/setup-screen.tsx
 msgid "Next area"
@@ -12619,7 +12683,7 @@ msgstr "Not matched yet"
 msgid "Not measured yet"
 msgstr "Not measured yet"
 
-#: src/help/tour-host.tsx
+#: src/help/help-host.tsx
 #: src/screens/onboarding/sign-in-forms.tsx
 #: src/shell/survey-prompt.tsx
 msgid "Not now"
@@ -13918,6 +13982,10 @@ msgstr "Over target"
 msgid "Overall, how difficult or easy was this task to complete?"
 msgstr "Overall, how difficult or easy was this task to complete?"
 
+#: src/screens/project/tasks-tab.tsx
+msgid "Overdue"
+msgstr "Overdue"
+
 #: src/screens/admin/admin-shell.tsx
 msgid "Overview"
 msgstr "Overview"
@@ -14941,6 +15009,10 @@ msgstr "Quick reasons, optional"
 msgid "Quick survey"
 msgstr "Quick survey"
 
+#: src/app-tour/tour-host.tsx
+msgid "Quick tour"
+msgstr "Quick tour"
+
 #: src/screens/settings/settings-screen.tsx
 msgid "Quiet"
 msgstr "Quiet"
@@ -15893,6 +15965,7 @@ msgstr "Reviewed layer"
 #: src/screens/my-work/all-slides-tab.tsx
 #: src/screens/onboarding/setup-screen.tsx
 #: src/screens/project/settings-tab.tsx
+#: src/screens/project/tasks-tab.tsx
 msgid "Reviewer"
 msgstr "Reviewer"
 
@@ -15990,6 +16063,10 @@ msgstr "Reviewers decide whether each AI result is right, and can redraw an outl
 #: src/screens/disagreements/queue-screen.tsx
 msgid "Reviewers differ {0}"
 msgstr "Reviewers differ {0}"
+
+#: src/app-tour/short-tour-steps.ts
+msgid "Reviewers disagreed on these objects and you were asked to settle them. Your decision goes back to the person who asked."
+msgstr "Reviewers disagreed on these objects and you were asked to settle them. Your decision goes back to the person who asked."
 
 #: src/screens/project/settings-tab.tsx
 msgid "Reviewers first"
@@ -16256,6 +16333,7 @@ msgid "Run"
 msgstr "Run"
 
 #: src/routes/issue-states.tsx
+#: src/screens/ai-runs/run-model-button.tsx
 #: src/screens/home/home-screen.tsx
 #: src/screens/jobs/run-model-window.tsx
 #: src/screens/project/project-page.tsx
@@ -16338,6 +16416,10 @@ msgstr "Run ID"
 #: src/screens/jobs/run-model-window.tsx
 msgid "Run on {0} slide{1}"
 msgstr "Run on {0} slide{1}"
+
+#: src/screens/ai-runs/run-model-button.tsx
+msgid "Run on slides in"
+msgstr "Run on slides in"
 
 #: src/screens/developer/bench-section.tsx
 msgid "Run pan sweep"
@@ -16724,6 +16806,10 @@ msgstr "Search actions, slides, IDs like T2·C145 and settings"
 #: src/screens/search/search-screen.tsx
 msgid "Search everything"
 msgstr "Search everything"
+
+#: src/app-tour/short-tour-steps.ts
+msgid "Search finds slides, folders, tasks and people from any page."
+msgstr "Search finds slides, folders, tasks and people from any page."
 
 #: src/screens/team/team-screen.tsx
 msgid "Search people, tasks or projects"
@@ -18470,15 +18556,9 @@ msgid "Stays put"
 msgstr "Stays put"
 
 #. placeholder {0}: step.number
-#. placeholder {1}: tourSteps.length
 #: src/app-tour/tour-host.tsx
-msgid "Step {0} of {1}"
-msgstr "Step {0} of {1}"
-
-#. placeholder {0}: index + 1
-#: src/help/tour-host.tsx
-msgid "Step {0} of {tourLength}"
-msgstr "Step {0} of {tourLength}"
+msgid "Step {0} of {total}"
+msgstr "Step {0} of {total}"
 
 #: ../../packages/ui/src/components/flow-page.tsx
 msgid "Step content"
@@ -18548,10 +18628,6 @@ msgstr "Stop painting"
 #: src/annotations/layers-tree.tsx
 msgid "Stop sending new shapes here"
 msgstr "Stop sending new shapes here"
-
-#: src/help/tour-host.tsx
-msgid "Stop tour"
-msgstr "Stop tour"
 
 #. placeholder {0}: formatBytes(entry.bytesUploaded)
 #: src/screens/upload/folder-upload-drawer.tsx
@@ -18821,7 +18897,7 @@ msgid "Take a filter off to see more slides."
 msgstr "Take a filter off to see more slides."
 
 #: src/help/help-dialog.tsx
-#: src/help/tour-host.tsx
+#: src/help/help-host.tsx
 msgid "Take the tour"
 msgstr "Take the tour"
 
@@ -19917,6 +19993,10 @@ msgstr "The run is streaming onto the slide"
 msgid "The run joined the task's check scope"
 msgstr "The run joined the task's check scope"
 
+#: src/screens/ai-runs/ai-runs-screen.tsx
+msgid "The run list could not be downloaded. Nothing was saved."
+msgstr "The run list could not be downloaded. Nothing was saved."
+
 #: src/annotations/slide-export.ts
 msgid "The same shapes in a compact binary file that opens fast with very many objects"
 msgstr "The same shapes in a compact binary file that opens fast with very many objects"
@@ -20003,6 +20083,7 @@ msgid "The server's details could not be loaded."
 msgstr "The server's details could not be loaded."
 
 #: src/screens/project/settings-zones.tsx
+#: src/screens/settings/settings-screen.tsx
 msgid "The setting was not saved. Try again."
 msgstr "The setting was not saved. Try again."
 
@@ -20205,8 +20286,8 @@ msgid "The top bar names the slide and carries the mode switch, the slide picker
 msgstr "The top bar names the slide and carries the mode switch, the slide picker, Export and the share and help buttons. Back returns to the project."
 
 #: src/help/help-dialog.tsx
-msgid "The tour has {tourLength} steps and you can stop at any time."
-msgstr "The tour has {tourLength} steps and you can stop at any time."
+msgid "The tour is short, follows your role and keeps your place when you stop. Tour of the app in the account menu shows every screen, chapter by chapter."
+msgstr "The tour is short, follows your role and keeps your place when you stop. Tour of the app in the account menu shows every screen, chapter by chapter."
 
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "The training data holds only cells a person checked or drew."
@@ -20460,9 +20541,17 @@ msgstr "This heatmap has no slide yet"
 msgid "This invite link does not work"
 msgstr "This invite link does not work"
 
+#: src/app-tour/short-tour-steps.ts
+msgid "This is a slide. Drag to move, scroll to zoom, or pick a magnification here."
+msgstr "This is a slide. Drag to move, scroll to zoom, or pick a magnification here."
+
 #: src/screens/sign-off/sign-off-screen.tsx
 msgid "This is an annotate task. Each slide is signed off on its own in the viewer, under Objects, once its experts have checked it."
 msgstr "This is an annotate task. Each slide is signed off on its own in the viewer, under Objects, once its experts have checked it."
+
+#: src/app-tour/short-tour-steps.ts
+msgid "This is Home, and this list opens every other page. The ring shows the control each step is about. Press Next to go on."
+msgstr "This is Home, and this list opens every other page. The ring shows the control each step is about. Press Next to go on."
 
 #: src/app-tour/tour-chapters.ts
 msgid "This is the compare layout. Both slides move together, and the minimap shows where you are on the whole slide."
@@ -20917,6 +21006,7 @@ msgstr "To this slide"
 
 #: src/screens/admin/api-section.tsx
 #: src/screens/project/task-details-drawer.tsx
+#: src/screens/project/tasks-tab.tsx
 msgid "Today"
 msgstr "Today"
 
@@ -20995,7 +21085,7 @@ msgstr "Touch ID, or your computer's PIN, unlocks the passkey saved on this comp
 msgid "Tour of the app"
 msgstr "Tour of the app"
 
-#: src/help/tour-host.tsx
+#: src/help/help-host.tsx
 msgid "Tour offer"
 msgstr "Tour offer"
 
@@ -21035,6 +21125,7 @@ msgstr "True positives"
 #: ../../packages/ui/src/components/slide-done-card.tsx
 #: ../../packages/ui/src/components/viewer-notices.tsx
 #: src/feedback/feedback-dialog.tsx
+#: src/screens/ai-runs/ai-runs-screen.tsx
 #: src/screens/disagreements/optimistic-saves.tsx
 #: src/screens/evaluation/evaluation-screen.tsx
 #: src/screens/home/announcements.tsx
@@ -21439,6 +21530,10 @@ msgstr "Unread only"
 #: src/results/painted-map-layer.tsx
 msgid "Unsaved changes"
 msgstr "Unsaved changes"
+
+#: ../../packages/ui/src/components/cells-panel.tsx
+msgid "unselect"
+msgstr "unselect"
 
 #: ../../packages/ui/src/components/evaluation-report.tsx
 #: src/screens/dataset/dataset-screen.tsx
@@ -21873,6 +21968,10 @@ msgstr "Waiting for a GPU, {seconds} s"
 msgid "waiting for its admin"
 msgstr "waiting for its admin"
 
+#: src/screens/project/tasks-tab.tsx
+msgid "Waiting for me"
+msgstr "Waiting for me"
+
 #: src/screens/sign-off/sign-off-screen.tsx
 msgid "Waiting for single sign-on…"
 msgstr "Waiting for single sign-on…"
@@ -22201,6 +22300,10 @@ msgstr "When a screen locks and how long a sign-in lasts."
 msgid "When nothing matches, the page says so and offers to clear the search."
 msgstr "When nothing matches, the page says so and offers to clear the search."
 
+#: src/app-tour/short-tour-steps.ts
+msgid "When reviewers differ, each object they disagree on gets a row here. Decide it yourself or ask an adjudicator."
+msgstr "When reviewers differ, each object they disagree on gets a row here. Decide it yourself or ask an adjudicator."
+
 #: src/screens/onboarding/setup-screen.tsx
 msgid "When setup ends, New project opens with the name and the class list to fill in."
 msgstr "When setup ends, New project opens with the name and the class list to fill in."
@@ -22446,6 +22549,10 @@ msgstr "Words"
 msgid "Work email"
 msgstr "Work email"
 
+#: src/app-tour/short-tour-steps.ts
+msgid "Work that others hand to you waits in My work. To review lists your open tasks and All slides every slide you can see."
+msgstr "Work that others hand to you waits in My work. To review lists your open tasks and All slides every slide you can see."
+
 #: src/screens/admin/api-section.tsx
 #: src/screens/upload/live-wizard.tsx
 msgid "Working"
@@ -22563,6 +22670,10 @@ msgstr "You are {0}, {1}"
 #: ../../packages/ui/src/components/smart-minimap.tsx
 msgid "You are here"
 msgstr "You are here"
+
+#: src/app-tour/short-tour-steps.ts
+msgid "You are in no project yet. New project makes one for your own slides, or a colleague adds you to theirs and it shows in the list on the left."
+msgstr "You are in no project yet. New project makes one for your own slides, or a colleague adds you to theirs and it shows in the list on the left."
 
 #: src/screens/evaluation/version-picker.tsx
 msgid "You are looking at version {shown}, as it was signed. The numbers, signature and changes are the ones stored then. Version {latest} is the latest."
@@ -22712,6 +22823,10 @@ msgstr "your {changedCount} changed key{0}"
 #: src/screens/onboarding/invite-screen.tsx
 msgid "Your account"
 msgstr "Your account"
+
+#: src/app-tour/short-tour-steps.ts
+msgid "Your account menu holds Settings and Help, where you can take this tour again. Tour of the app shows every screen, chapter by chapter."
+msgstr "Your account menu holds Settings and Help, where you can take this tour again. Tour of the app shows every screen, chapter by chapter."
 
 #: src/viewer/compare-panes.tsx
 msgid "Your alignment is kept for this pair of slides. Clear puts the panes back."

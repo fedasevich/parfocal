@@ -1,22 +1,22 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useGetMySettingLayers } from "@parfocal/api-client";
 import { SmallModal } from "@parfocal/ui/components/small-modal";
-import { okData } from "../screens/placeholder.tsx";
+import { useShortTour } from "../app-tour/use-short-tour.ts";
 import { destinations } from "../shell/destinations.ts";
 import { useGoTo } from "../shell/router-link.tsx";
 import { helpTopics } from "./help-topics.ts";
 import { allReleases, appVersion } from "./release-notes-source.ts";
 import { ToolHintsSection } from "./tool-hints-section.tsx";
-import { closeHelp, startTour, useHelpOpen } from "./tour-state.ts";
-import { progressOf, resumeIndex, tourLength } from "./tour-steps.ts";
+import { resumeIndex } from "./tour-progress.ts";
+import { closeHelp, useHelpOpen } from "./tour-state.ts";
+import { useSavedTour } from "./use-saved-tour.ts";
 
 export function HelpDialog() {
   const { t } = useLingui();
 
   const open = useHelpOpen();
   const goTo = useGoTo();
-  const progress = progressOf(okData(useGetMySettingLayers().data)?.personal.tour_progress);
-  const resuming = resumeIndex(progress) > 0;
+  const place = resumeIndex(useSavedTour().progress);
+  const { start, starting } = useShortTour();
   return (
     <SmallModal
       open={open}
@@ -26,8 +26,9 @@ export function HelpDialog() {
       title={t`Help`}
       width={720}
       subtitle={t`Short answers, the shortcut sheet, the tour and what changed.`}
-      primaryLabel={resuming ? t`Resume the tour` : t`Take the tour`}
-      onPrimary={() => startTour(resumeIndex(progress))}
+      primaryLabel={place > 0 ? t`Resume the tour` : t`Take the tour`}
+      primaryBusy={starting}
+      onPrimary={() => void start(place)}
       cancelLabel={t`Close`}
       onCancel={closeHelp}
       secondaryAction={
@@ -53,7 +54,10 @@ export function HelpDialog() {
           ))}
         </dl>
         <p className="text-body-sm text-fg-dim">
-          <Trans>The tour has {tourLength} steps and you can stop at any time.</Trans>
+          <Trans>
+            The tour is short, follows your role and keeps your place when you stop. Tour of the app
+            in the account menu shows every screen, chapter by chapter.
+          </Trans>
         </p>
         <ToolHintsSection />
         <section aria-labelledby="whats-new-heading" className="grid gap-2 text-body-sm">

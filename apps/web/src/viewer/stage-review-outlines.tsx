@@ -2,6 +2,7 @@ import type { ReviewObject } from "@parfocal/api-client";
 import type { DisplaySettings } from "@parfocal/ui/components/display-panel";
 import type { ShownAlpha } from "@parfocal/viewer-engine";
 import { useEffect, useMemo, useState } from "react";
+import { currentType, type Retype, retypesKey, retypesOf } from "../screens/review/current-type.ts";
 import { drawChoicesOf } from "../screens/review/display-tab.tsx";
 import type { ReviewSession } from "../screens/review/review-data.ts";
 import { useDisplayDefaults } from "../shell/display-defaults.ts";
@@ -60,6 +61,7 @@ function reviewedObjects(
   fixed: ReadonlyMap<string, ReviewFix>,
   fates: ReadonlyMap<string, ReviewFate>,
   classes: readonly { id: string; name: string }[],
+  retypes: ReadonlyMap<string, Retype>,
 ): ReviewObject[] {
   return objects.flatMap((item) => {
     const fate = fates.get(item.object);
@@ -69,12 +71,11 @@ function reviewedObjects(
     }
     const fix = fixed.get(item.object);
     if (fix === undefined || fix.deleted) return [];
-    const name = classes.find((entry) => entry.id === fix.classId)?.name;
     return [
       {
         ...item,
         outline: ringOfFix(fix) ?? item.outline ?? null,
-        class_name: name ?? item.class_name,
+        class_name: currentType(item, classes, retypes.get(item.object), fix),
       },
     ];
   });
@@ -122,25 +123,34 @@ export function ObjectOutlines({
     () => (collapsed ? objects.filter((item) => item.kind !== "cell") : objects),
     [collapsed, objects],
   );
+  const retypes = retypesKey(decisions);
+  const typedObjects = useMemo(() => {
+    const retyped = retypesOf(retypes);
+    return shownObjects.map((item) =>
+      fixed.has(item.object) || !retyped.has(item.object)
+        ? item
+        : { ...item, class_name: currentType(item, projectClasses, retyped.get(item.object)) },
+    );
+  }, [shownObjects, fixed, projectClasses, retypes]);
   const placed = useMemo(
     () =>
       withDecisions(
-        placedObjects(shownObjects, projectClasses, defaults.classPalette),
+        placedObjects(typedObjects, projectClasses, defaults.classPalette),
         decisionKey,
       ),
-    [shownObjects, projectClasses, decisionKey, defaults.classPalette],
+    [typedObjects, projectClasses, decisionKey, defaults.classPalette],
   );
   const reviewed = useMemo(
     () =>
       withDecisions(
         placedObjects(
-          reviewedObjects(shownObjects, fixed, fates, projectClasses),
+          reviewedObjects(shownObjects, fixed, fates, projectClasses, retypesOf(retypes)),
           projectClasses,
           defaults.classPalette,
         ),
         decisionKey,
       ),
-    [shownObjects, fixed, fates, projectClasses, decisionKey, defaults.classPalette],
+    [shownObjects, fixed, fates, projectClasses, retypes, decisionKey, defaults.classPalette],
   );
   const kept = useMemo(
     () => placed.filter((item) => !fixed.has(item.id) && !fates.has(item.id)),
@@ -187,6 +197,13 @@ export function ObjectOutlines({
       data-objects={placed.length}
       data-dimmed={dimmed.map((item) => item.id).join(" ")}
       data-reviewed={reviewed.map((item) => item.id).join(" ")}
+      data-colours={JSON.stringify(
+        Object.fromEntries(
+          [...kept, ...reviewed].flatMap((item) =>
+            item.kind === "cell" && "classColour" in item ? [[item.id, item.classColour]] : [],
+          ),
+        ),
+      )}
       data-draw={choices.draw}
       data-setting-draw={settings.draw}
       data-width={choices.width}

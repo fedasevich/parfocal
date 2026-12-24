@@ -1,3 +1,4 @@
+import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
   type AiLaunch,
@@ -6,6 +7,7 @@ import {
   useListAiRuns,
   useListProjects,
 } from "@parfocal/api-client";
+import { Banner } from "@parfocal/ui/components/banner";
 import { Button } from "@parfocal/ui/components/button";
 import {
   DropdownMenu,
@@ -31,6 +33,7 @@ import {
   TableRow,
 } from "@parfocal/ui/components/table";
 import { TableCard } from "@parfocal/ui/components/table-card";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@parfocal/ui/components/tooltip";
 import { cn } from "@parfocal/ui/lib/utils";
 import { keepPreviousData } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -65,6 +68,7 @@ import {
   slideName,
   slideStatusLook,
 } from "./ai-runs-model.ts";
+import { RunModelButton } from "./run-model-button.tsx";
 
 const SHOWN_SLIDES = 5;
 
@@ -497,6 +501,7 @@ export function AiRunsScreen({
   const [filters, setFilters] = useState<AiRunFilters>({ days: DEFAULT_DAYS });
   const [moreOpen, setMoreOpen] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [exportFailed, setExportFailed] = useState(false);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [limit, setLimit] = useState(25);
   const params = useMemo(() => paramsOf(filters, now()), [filters]);
@@ -515,12 +520,20 @@ export function AiRunsScreen({
   const options = page?.options;
   const exportCsv = async () => {
     setExporting(true);
-    const response = await fetch(`${getExportAiRunsUrl()}${exportQuery(params)}`, {
-      credentials: "same-origin",
-    });
-    if (response.ok) await saveResponse(response, "ai-runs.csv");
-    setExporting(false);
+    setExportFailed(false);
+    try {
+      const response = await fetch(`${getExportAiRunsUrl()}${exportQuery(params)}`, {
+        credentials: "same-origin",
+      });
+      if (response.ok) await saveResponse(response, "ai-runs.csv");
+      else setExportFailed(true);
+    } catch {
+      setExportFailed(true);
+    } finally {
+      setExporting(false);
+    }
   };
+  const listed = page?.totals.launches ?? 0;
   const toggle = (id: string) =>
     setExpanded((before) => {
       const next = new Set(before);
@@ -542,10 +555,46 @@ export function AiRunsScreen({
             {page ? metaLine(page.totals, days) : " "}
           </p>
         </div>
-        <Button busy={exporting} onClick={() => void exportCsv()}>
-          <Trans>Export CSV</Trans>
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  busy={exporting}
+                  disabled={listed === 0}
+                  onClick={() => void exportCsv()}
+                />
+              }
+            >
+              <Icon name="download" />
+              <Trans>Download run list</Trans>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" align="end">
+              {plural(listed, {
+                one: "The # run shown here, one line per slide, as a CSV file. Results are not included.",
+                other:
+                  "The # runs shown here, one line per slide, as a CSV file. Results are not included.",
+              })}
+            </TooltipContent>
+          </Tooltip>
+          <RunModelButton projects={projects} picked={filters.project} />
+        </div>
       </header>
+      {exportFailed ? (
+        <Banner
+          tone="bad"
+          inline
+          className="flex-none"
+          actions={
+            <Button size="sm" busy={exporting} onClick={() => void exportCsv()}>
+              <Trans>Try again</Trans>
+            </Button>
+          }
+        >
+          <Trans>The run list could not be downloaded. Nothing was saved.</Trans>
+        </Banner>
+      ) : null}
       <TableCard
         fill
         toolbar={
@@ -797,11 +846,18 @@ export function AiRunsScreen({
                 data-testid="ai-runs-empty"
                 title={days === 0 ? t`No AI runs yet` : t`No AI runs in this period`}
                 action={
-                  days === 0 ? undefined : (
-                    <Button size="sm" onClick={() => change({ days: 0 })}>
-                      <Trans>Show all time</Trans>
-                    </Button>
-                  )
+                  <span className="flex flex-wrap items-center justify-center gap-2">
+                    {days === 0 ? null : (
+                      <Button size="sm" onClick={() => change({ days: 0 })}>
+                        <Trans>Show all time</Trans>
+                      </Button>
+                    )}
+                    <RunModelButton
+                      projects={projects}
+                      picked={filters.project}
+                      variant="default"
+                    />
+                  </span>
                 }
               >
                 <Trans>

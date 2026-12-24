@@ -1,7 +1,7 @@
 # 0277. The guided tour is ten steps from the mock's chapters and its progress is one personal setting
 
 - Date: 2026-11-09
-- Status: Accepted
+- Status: Superseded by [ADR 0453](0453-one-tour-with-a-short-version-per-role.md) (one tour, with a short version that follows the role)
 - Deciders: Parfocal agents, owner to review
 - Backlog: PILOT-001 (user help and onboarding)
 

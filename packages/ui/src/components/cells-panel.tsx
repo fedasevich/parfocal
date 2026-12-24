@@ -10,6 +10,7 @@ type CellsPanelProps = Omit<React.ComponentProps<"section">, "title"> & {
   decided: number;
   total: number;
   answerKeys: string[];
+  escUnselects?: boolean;
   folded?: boolean;
   confirmRest?: number | undefined;
   canAgreeRest?: boolean;
@@ -34,6 +35,7 @@ function CellsPanel({
   decided,
   total,
   answerKeys,
+  escUnselects = false,
   folded = false,
   confirmRest,
   canAgreeRest = true,
@@ -145,9 +147,18 @@ function CellsPanel({
               <Keycap keys="←" size="sm" />
               <Keycap keys="→" size="sm" />
               <Keycap keys="↑" size="sm" />
-              <Keycap keys="↓" size="sm" /> pick a cell · {keyList(answerKeys, t`or`)} decide ·{" "}
-              <Keycap keys="N" size="sm" /> note
+              <Keycap keys="↓" size="sm" /> pick a cell
             </Trans>
+            {answerKeys.length > 0 ? (
+              <>
+                {" "}
+                ·{" "}
+                <Trans>
+                  {keyList(answerKeys, t`or`)} decide ·{" "}
+                  <Keycap action="dnote" keys="⇧N" size="sm" /> note
+                </Trans>
+              </>
+            ) : null}
             {rest ? (
               <>
                 {" "}
@@ -157,7 +168,8 @@ function CellsPanel({
                 </Trans>
               </>
             ) : null}{" "}
-            · <Keycap keys="Esc" size="sm" /> {confirming ? t`cancel` : t`close`}
+            · <Keycap keys="Esc" size="sm" />{" "}
+            {confirming ? t`cancel` : escUnselects ? t`unselect` : t`close`}
           </span>
         </>
       )}

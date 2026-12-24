@@ -3,12 +3,15 @@ import type { ReviewObject } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
 import type { FindingsCell } from "@parfocal/ui/components/findings-panel";
 import { Keycap } from "@parfocal/ui/components/keycap";
+import type { ProjectClass } from "@parfocal/ui/lib/decision-answers";
 import { useBindings } from "../../keys/personal-keys.ts";
 import type { Fired } from "../../keys/registry.ts";
 import { useHotkeys } from "../../keys/use-hotkeys.ts";
+import type { ClassPalette } from "../../shell/display-defaults.ts";
 import { reviewTyper } from "../review/ai-wording.ts";
 import { inLayer } from "../review/answer-keys.ts";
 import { CellOutline, cropStyle } from "../review/cells-grid.tsx";
+import { answeredType, typeColour } from "../review/current-type.ts";
 import type { Answer } from "../review/review-state.ts";
 
 const restActions = ["drest"];
@@ -21,18 +24,29 @@ export function useRestKey(onRest: () => void, enabled: boolean) {
   });
 }
 
-export function zoneTile(cell: ReviewObject, answer: Answer | undefined): FindingsCell {
+export function zoneTile(
+  cell: ReviewObject,
+  answer: Answer | undefined,
+  classes: readonly ProjectClass[],
+  palette: ClassPalette,
+): FindingsCell {
+  const type = answeredType(cell, classes, answer);
+  const typeName = type.toLowerCase();
   const crop = cropStyle(cell.object, cellViewSize);
   return {
     id: cell.object,
-    label: `${cell.class_name.toLowerCase()} cell`,
+    label: `${typeName} cell`,
     ...(answer ? { decision: answer.value } : {}),
-    ai: {
-      calls: [{ label: cell.class_name.toLowerCase(), probability: cell.score }],
-      typer: reviewTyper,
-      wording: "words",
-    },
-    outline: <CellOutline object={cell.object} />,
+    ...(type === cell.class_name
+      ? {
+          ai: {
+            calls: [{ label: typeName, probability: cell.score }],
+            typer: reviewTyper,
+            wording: "words" as const,
+          },
+        }
+      : {}),
+    outline: <CellOutline object={cell.object} colour={typeColour(type, classes, palette)} />,
     crop: { position: crop.imagePosition, size: crop.imageSize },
     ...cropStyle(cell.object),
   };

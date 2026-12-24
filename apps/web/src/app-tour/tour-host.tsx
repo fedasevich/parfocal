@@ -6,12 +6,14 @@ import { PersonAvatar } from "@parfocal/ui/components/person";
 import { SmallModal } from "@parfocal/ui/components/small-modal";
 import { useLocation, useRouter } from "@tanstack/react-router";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { progressAt } from "../help/tour-progress.ts";
+import { useSavedTour } from "../help/use-saved-tour.ts";
 import { toPersonInfo } from "../screens/people.ts";
 import { okData } from "../screens/placeholder.tsx";
 import { type Box, bubblePlace, ringBox } from "./tour-geometry.ts";
 import { type ResolvedRoute, resolveRoute } from "./tour-routes.ts";
 import { anchorSelectors } from "./tour-selector.ts";
-import { type PlacedStep, type TourRole, tourChapters, tourSteps } from "./tour-steps.ts";
+import { type PlacedStep, type TourRole, tourChapters } from "./tour-steps.ts";
 import {
   closeTourMenu,
   endTour,
@@ -19,6 +21,7 @@ import {
   playChapter,
   setActing,
   skipChapter,
+  stepsOf,
   type TourMove,
   type TourState,
   useTourMenuOpen,
@@ -220,7 +223,12 @@ function RoleSwitch({ step, state }: { step: PlacedStep; state: TourState }) {
         >
           {t`Switch to the ${who}`}
         </Button>
-        <Button size="xs" variant="ghost" onClick={() => setActing(step.role)}>
+        <Button
+          size="xs"
+          variant="ghost"
+          className="text-on-accent"
+          onClick={() => setActing(step.role)}
+        >
           <Trans>Go on as myself</Trans>
         </Button>
       </div>
@@ -254,10 +262,33 @@ function TourBubble({ step, state }: { step: PlacedStep; state: TourState }) {
     return () => observer.disconnect();
   }, []);
   const place = bubblePlace(shownBox, size, height);
+  const saved = useSavedTour();
+  const { short } = state;
+  const steps = stepsOf(state);
   const chapter = tourChapters[step.chapter];
-  const firstOfChapter = tourSteps[state.index - 1]?.chapter !== step.chapter;
+  const firstOfChapter = steps[state.index - 1]?.chapter !== step.chapter;
   const ring = shownBox === null ? null : ringBox(shownBox);
+  const total = steps.length;
+  const keepPlace = (index: number) => {
+    if (short) saved.saveProgress(progressAt(index, total, saved.progress));
+  };
+  const goTo = (index: number) => {
+    keepPlace(index);
+    after(goToStep(index), state.acting);
+  };
+  const stranger =
+    short !== undefined &&
+    me !== undefined &&
+    (me.user_id !== short.person || me.active_tenant_id !== short.workspace);
+  useEffect(() => {
+    if (stranger) endTour();
+  }, [stranger]);
+  const guided = short !== undefined;
+  useEffect(() => {
+    if (guided) bubbleRef.current?.focus({ preventScroll: true });
+  }, [guided]);
   const stop = () => {
+    keepPlace(state.index);
     endTour();
     void finish(state.acting);
   };
@@ -274,7 +305,8 @@ function TourBubble({ step, state }: { step: PlacedStep; state: TourState }) {
       <section
         ref={bubbleRef}
         role="dialog"
-        aria-label={t`Tour of the app`}
+        tabIndex={-1}
+        aria-label={short ? t`Quick tour` : t`Tour of the app`}
         data-testid="tour-bubble"
         data-step={step.number}
         data-anchor={step.anchor}
@@ -291,16 +323,17 @@ function TourBubble({ step, state }: { step: PlacedStep; state: TourState }) {
         data-match={shownBox === null ? "none" : alternative}
         data-gpu={step.gpu === true ? "yes" : undefined}
         data-advance={step.advance.kind}
-        className="fixed z-[71] grid w-75 gap-2 rounded-lg bg-accent p-3 text-body-sm text-on-accent shadow-pop"
+        className="fixed z-[71] grid w-75 gap-2 rounded-lg bg-accent p-3 text-body-sm text-on-accent shadow-pop outline-none"
         style={{ left: place.left, top: place.top }}
       >
         <p className="text-caption font-semibold tracking-wide uppercase">
-          {step.chapter + 1} · {chapter ? i18n._(chapter.title) : ""} ·{" "}
+          {short ? t`Quick tour` : `${step.chapter + 1} · ${chapter ? i18n._(chapter.title) : ""}`}{" "}
+          ·{" "}
           <Trans>
-            Step {step.number} of {tourSteps.length}
+            Step {step.number} of {total}
           </Trans>
         </p>
-        {me ? (
+        {me && !short ? (
           <p className="flex w-max max-w-full items-center gap-2 rounded-full bg-white/20 py-1 pr-2 pl-1 text-caption font-semibold">
             <PersonAvatar person={toPersonInfo(me)} size={18} />
             <span>
@@ -332,17 +365,19 @@ function TourBubble({ step, state }: { step: PlacedStep; state: TourState }) {
           <Button size="xs" variant="ghost" className="text-on-accent" onClick={stop}>
             <Trans>Stop</Trans>
           </Button>
-          <Button
-            size="xs"
-            variant="ghost"
-            className="text-on-accent"
-            onClick={() => after(skipChapter(), state.acting)}
-          >
-            <Trans>Skip chapter</Trans>
-          </Button>
+          {short ? null : (
+            <Button
+              size="xs"
+              variant="ghost"
+              className="text-on-accent"
+              onClick={() => after(skipChapter(), state.acting)}
+            >
+              <Trans>Skip chapter</Trans>
+            </Button>
+          )}
           <span className="flex-1" />
           {state.index > 0 && !(firstOfChapter && !state.playAll) ? (
-            <Button size="xs" variant="secondary" onClick={() => goToStep(state.index - 1)}>
+            <Button size="xs" variant="secondary" onClick={() => goTo(state.index - 1)}>
               <Trans>Back</Trans>
             </Button>
           ) : null}
@@ -350,9 +385,9 @@ function TourBubble({ step, state }: { step: PlacedStep; state: TourState }) {
             size="xs"
             variant="secondary"
             data-testid="tour-next"
-            onClick={() => after(goToStep(state.index + 1), state.acting)}
+            onClick={() => goTo(state.index + 1)}
           >
-            {tourSteps[state.index + 1] === undefined ? t`Done` : t`Next`}
+            {steps[state.index + 1] === undefined ? t`Done` : t`Next`}
           </Button>
         </div>
       </section>
@@ -401,12 +436,16 @@ function TourMenu() {
 
 export default function AppTourHost() {
   const state = useTourState();
-  const step = state === null ? undefined : tourSteps[state.index];
+  const step = state === null ? undefined : stepsOf(state)[state.index];
   return (
     <>
       <TourMenu />
       {state !== null && step !== undefined ? (
-        <TourBubble key={`${state.index}-${state.acting}`} step={step} state={state} />
+        <TourBubble
+          key={`${state.short ? "short" : "full"}-${state.index}-${state.acting}`}
+          step={step}
+          state={state}
+        />
       ) : null}
     </>
   );

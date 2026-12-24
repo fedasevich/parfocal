@@ -1,5 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
+  ApiError,
   getGetProjectQueryKey,
   getListProjectsQueryKey,
   type Project,
@@ -62,9 +63,13 @@ export function useProjectChange(project: Project, toast: Toast) {
             toast(t`Project renamed.`);
           }
         },
-        onError: () => {
+        onError: (error) => {
           setShown(before);
-          toast(t`The setting was not saved. Try again.`);
+          toast(
+            error instanceof ApiError && error.status === 403
+              ? t`Only an owner of this project changes its settings.`
+              : t`The setting was not saved. Try again.`,
+          );
         },
       },
     );

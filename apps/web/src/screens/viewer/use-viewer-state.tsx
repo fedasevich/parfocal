@@ -26,6 +26,7 @@ import type { Intent } from "../../devices/intents.ts";
 import { useFormat } from "../../format.ts";
 import { escLayer } from "../../keys/esc-ladder.ts";
 import { useConnection } from "../../shell/connection.ts";
+import { useDisplayDefaults } from "../../shell/display-defaults.ts";
 import { useLabDecisionCutoff, useResolvedSettings } from "../../shell/resolved-settings.ts";
 import { useCellTiming, useChromeSampling, useTaskRun } from "../../telemetry/use-task-timing.ts";
 import { usePeople } from "../people.ts";
@@ -599,7 +600,9 @@ export function useViewerState(props: BodyProps) {
   const decidedObject = (object: string) => answer(object) !== undefined;
   const classColor = (name: string) =>
     session.classes.find((item) => item.name === name)?.color ?? "var(--fg-faint)";
-  const tileOf = (cell: ReviewObject) => zoneTile(cell, answer(cell.object));
+  const { classPalette } = useDisplayDefaults();
+  const tileOf = (cell: ReviewObject) =>
+    zoneTile(cell, answer(cell.object), session.classes, classPalette);
   const scattered = paged ? [] : scatteredCells(cells, zones);
   const unsureIds = new Set(
     [...zones.flatMap((zone) => zone.cells), ...scattered].map((cell) => cell.object),

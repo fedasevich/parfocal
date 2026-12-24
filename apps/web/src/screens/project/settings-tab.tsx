@@ -21,6 +21,7 @@ import { Hint, Zone, Zones } from "@parfocal/ui/components/zone";
 import { lazyText } from "@parfocal/ui/lib/lazy-text";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useState } from "react";
+import { formatClock, formatDayMonth } from "../format.ts";
 import { okData } from "../placeholder.tsx";
 import { AddClassModal } from "./add-class-modal.tsx";
 import { AddPersonDialog } from "./add-person-dialog.tsx";
@@ -108,6 +109,8 @@ export function SettingsTab({
   const form = okData(useGetOpinionForm(project.id).data);
   const imports = okData(useGetProjectImports(project.id).data);
   const { value, change } = useProjectChange(project, toast);
+  const arrivedAt = imports?.last_arrival ? new Date(imports.last_arrival.at) : null;
+  const arrival = arrivedAt ? `${formatDayMonth(arrivedAt)} ${formatClock(arrivedAt)}` : "";
   const hash = useLocation({ select: (location) => location.hash });
   useEffect(() => {
     if (hash === automaticImportsId) {
@@ -218,7 +221,7 @@ export function SettingsTab({
               {imports?.last_arrival ? (
                 <small className="block text-body-sm leading-[1.45] text-fg-dim">
                   <Trans>
-                    Last arrival today {imports.last_arrival.at}, {imports.last_arrival.what}
+                    Last arrival {arrival}, {imports.last_arrival.what}
                   </Trans>
                 </small>
               ) : null}
