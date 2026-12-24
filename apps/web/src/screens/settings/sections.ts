@@ -35,9 +35,7 @@ export type RowKey =
   | "magnificationLabel"
   | "language"
   | "hints"
-  | "presetKeys"
   | "presets"
-  | "signature"
   | "homeLayout"
   | "tools"
   | "panelWidth"
@@ -71,10 +69,8 @@ export type RowKey =
   | "noticeReply"
   | "noticeStat"
   | "statSound"
-  | "noticeSubmit"
   | "noticeRun"
   | "noticeDue"
-  | "initials"
   | "analytics"
   | "lockAfter"
   | "passkeys"
@@ -161,18 +157,11 @@ export const sectionRows: Record<Exclude<SettingsSection, "shortcuts">, SettingR
     row("hints", "Hints", "personal"),
   ],
   review: [
-    row("presetKeys", "Preset keys", "personal", "Switch presets while you review."),
     row(
       "presets",
       "Your presets",
       "personal",
-      "Save, rename and reorder presets where you see the slide change.",
-    ),
-    row(
-      "signature",
-      "Signature block on reports",
-      "personal",
-      "Adds your name and role under the reports you sign.",
+      "Save presets where you see the slide change. ⇧2 to ⇧4 switch to them while you review.",
     ),
   ],
   layout: [
@@ -331,12 +320,6 @@ export const sectionRows: Record<Exclude<SettingsSection, "shortcuts">, SettingR
       "Plays a short chime on this device when a STAT task arrives.",
     ),
     row(
-      "noticeSubmit",
-      "A reviewer submits a slide of my task",
-      "personal",
-      "For the researcher who set up the task.",
-    ),
-    row(
       "noticeRun",
       "A model run finishes",
       "personal",
@@ -345,12 +328,6 @@ export const sectionRows: Record<Exclude<SettingsSection, "shortcuts">, SettingR
     row("noticeDue", "A reminder before a due date", "personal", "Two days before, then each day."),
   ],
   privacy: [
-    row(
-      "initials",
-      "Initials while sharing",
-      "personal",
-      "Shows initials while your screen is shared or a guest is viewing.",
-    ),
     row(
       "analytics",
       "Share usage statistics",

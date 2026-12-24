@@ -106,7 +106,6 @@ test("an edited name is saved and still shown after a reload", async ({ page }) 
   await expect(page.getByText("Name saved")).toBeVisible();
   await page.reload();
   await expect(dialog(page).getByRole("textbox", { name: "Name" })).toHaveValue("Lenka Malá-Nová");
-  await expect(dialog(page).getByText(/Signs reports as Lenka Malá-Nová/)).toBeVisible();
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Account menu" }).click();
   await expect(page.getByTestId("account-name")).toHaveText("Lenka Malá-Nová");
@@ -165,12 +164,8 @@ test("search filters the sections and Esc clears it", async ({ page }) => {
   await expect(dialog(page).getByRole("heading", { name: "Display" })).toBeVisible();
 });
 
-test("the Privacy section shows initials, and lock after", async ({ page }) => {
+test("the Privacy section shows lock after", async ({ page }) => {
   await page.goto("/settings/privacy");
-  const initials = dialog(page).getByRole("switch", { name: "Initials while sharing" });
-  const before = await initials.getAttribute("aria-checked");
-  await initials.click();
-  await expect(initials).not.toHaveAttribute("aria-checked", before ?? "");
   await expect(dialog(page).getByText(/^\d+ min$/)).toBeVisible();
 });
 

@@ -105,7 +105,8 @@ async def personal_of(connection: AsyncConnection, user_id: Any) -> dict[str, An
             IN_THIS_TENANT_PERSONAL, personal_settings.c.user_id == user_id
         )
     )
-    return dict(stored or {})
+    saved: dict[str, Any] = dict(stored or {})
+    return {key: value for key, value in saved.items() if key in BY_KEY}
 
 
 def merged(current: Mapping[str, Any], change: Mapping[str, Any]) -> dict[str, Any]:

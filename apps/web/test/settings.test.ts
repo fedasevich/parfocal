@@ -166,11 +166,10 @@ test("searching for zoom keeps the zoom rows and the shortcuts", () => {
   assert.equal(sectionOfScene("conflict"), "shortcuts");
 });
 
-test("the Privacy section lists initials, lock after, passkeys and other devices", () => {
+test("the Privacy section lists statistics, lock after, passkeys and other devices", () => {
   assert.deepEqual(
     matchingRows("privacy", "").map((item) => [item.key, item.scope]),
     [
-      ["initials", "personal"],
       ["analytics", "personal"],
       ["lockAfter", "lab"],
       ["passkeys", "personal"],

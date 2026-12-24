@@ -5,6 +5,7 @@ import {
   useChangeDisplayPreset,
   useChooseMyDisplay,
   useDeleteDisplayPreset,
+  useListDisplayPresets,
   useSaveDisplayPreset,
 } from "@parfocal/api-client";
 import { useQueryClient } from "@tanstack/react-query";
@@ -13,7 +14,9 @@ import { useBindings } from "../../keys/personal-keys.ts";
 import type { Fired } from "../../keys/registry.ts";
 import { useHotkeys } from "../../keys/use-hotkeys.ts";
 import { chooseDisplayDefault } from "../../shell/display-defaults.ts";
+import { useResolvedSettings } from "../../shell/resolved-settings.ts";
 import { showUndoToast } from "../../shell/undo-toasts.tsx";
+import { okData } from "../placeholder.tsx";
 import { inLayer } from "./answer-keys.ts";
 import {
   composeValues,
@@ -193,12 +196,19 @@ export function useDisplayChoice(
   };
 
   const seeded = useRef(false);
+  const defaultIndex = useResolvedSettings()?.default_preset ?? 0;
+  const mine = okData(
+    useListDisplayPresets(undefined, { query: { enabled: defaultIndex > 0 } }).data,
+  );
+  const fallback = defaultIndex > 0 ? (mine?.[defaultIndex - 1]?.name ?? null) : null;
+  const wanted = seedPreset ?? (changed || idOf(fallback) === null ? null : fallback);
   const ready = myDisplay !== undefined;
   const standing = preset === null;
   useEffect(() => {
-    if (seeded.current || !ready || seedPreset === null || !standing) return;
+    const waiting = seedPreset === null && defaultIndex > 0 && mine === undefined;
+    if (seeded.current || !ready || waiting) return;
     seeded.current = true;
-    pick(seedPreset);
+    if (wanted !== null && standing) pick(wanted);
   });
 
   return {

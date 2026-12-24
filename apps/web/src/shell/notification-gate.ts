@@ -1,13 +1,13 @@
 import type { InboxItem, Preference } from "@parfocal/api-client";
 import { readDeviceSettings, writeDeviceSetting } from "./device-settings.ts";
 
-export type NoticeChannel = "email" | "bell" | "quiet";
+export type NoticeChannel = "bell" | "quiet";
 
 export type StatNotice = { channel: NoticeChannel; sound: boolean };
 
-export const statDefaults: StatNotice = { channel: "email", sound: true };
+export const statDefaults: StatNotice = { channel: "bell", sound: true };
 
-const channels: readonly string[] = ["email", "bell", "quiet"];
+const channels: readonly string[] = ["bell", "quiet"];
 
 export function readStatNotice(): StatNotice {
   const stored = readDeviceSettings();

@@ -1,0 +1,37 @@
+import { expect, type Page, test } from "./a11y.ts";
+
+const p07 = "00000000-0000-4000-8003-000000000007";
+const a1 = "00000000-0000-4000-8005-000000000001";
+const rt14 = "00000000-0000-4000-8007-000000000014";
+
+const dialog = (page: Page) => page.getByRole("dialog", { name: "Settings" });
+
+const goWithoutReload = (page: Page, to: string) =>
+  page.evaluate((url) => {
+    window.history.pushState({}, "", url);
+    window.dispatchEvent(new PopStateEvent("popstate"));
+  }, to);
+
+test("the default display preset is one of your own and a review opens with it", async ({
+  page,
+}) => {
+  const slide = `/projects/${p07}/slides/${a1}`;
+  await page.goto(slide);
+  await expect(page.getByTestId("slide-stage")).toBeVisible();
+  const status = await page.evaluate(async () => {
+    const response = await fetch("/api/display-presets", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: "Faint cells", task_id: null, settings: { opacity: 30 } }),
+    });
+    return response.status;
+  });
+  expect(status).toBe(201);
+  await goWithoutReload(page, "/settings/ai");
+  const group = dialog(page).getByRole("radiogroup", { name: "Default preset" });
+  await group.getByRole("radio", { name: "Faint cells" }).click();
+  await goWithoutReload(page, `${slide}?task=${rt14}`);
+  await page.getByRole("tab", { name: "Display" }).click();
+  const panel = page.getByRole("tabpanel", { name: "Display" });
+  await expect(panel.getByRole("button", { name: "Faint cells" })).toBeVisible();
+});
