@@ -3,25 +3,30 @@ import { z } from "zod";
 export function lenientSearch<Shape extends z.ZodRawShape>(shape: Shape) {
   const schema = z.object(shape);
   const keys = Object.keys(shape);
-  const usable = (input: unknown): unknown => {
-    if (typeof input !== "object" || input === null) return {};
-    const given = input as Record<string, unknown>;
-    const kept: Record<string, unknown> = { ...given };
-    for (const key of keys) {
+  const sorted = (input: unknown): { kept: Record<string, unknown>; refused: string[] } => {
+    if (typeof input !== "object" || input === null) return { kept: {}, refused: [] };
+    const kept: Record<string, unknown> = { ...input };
+    const refused = keys.filter((key) => {
       const field = shape[key] as z.ZodType | undefined;
-      if (field !== undefined && key in given && !field.safeParse(given[key]).success) {
-        delete kept[key];
-      }
-    }
-    return kept;
+      return field !== undefined && key in kept && !field.safeParse(kept[key]).success;
+    });
+    for (const key of refused) delete kept[key];
+    return { kept, refused };
+  };
+  const hideRefused = (input: unknown): z.output<typeof schema> => {
+    const { kept, refused } = sorted(input);
+    const value = schema.parse(kept);
+    const hidden: Record<string, undefined> = {};
+    for (const key of refused) if (!(key in value)) hidden[key] = undefined;
+    return { ...hidden, ...value };
   };
   const standard = schema["~standard"];
   return {
     shape,
-    read: (input: unknown): z.output<typeof schema> => schema.parse(usable(input)),
+    read: (input: unknown): z.output<typeof schema> => schema.parse(sorted(input).kept),
     "~standard": {
       ...standard,
-      validate: (input: unknown) => standard.validate(usable(input)),
+      validate: (input: unknown) => ({ value: hideRefused(input) }),
     } as typeof standard,
   };
 }
