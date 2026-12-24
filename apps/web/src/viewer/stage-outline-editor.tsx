@@ -11,6 +11,7 @@ import {
 } from "../annotations/reshape.ts";
 import { fastNudgeStepPx, nudgeStepPx } from "../annotations/select-tool.ts";
 import {
+  bindSpacePan,
   capturePointer,
   dropFocus,
   releasePointer,
@@ -156,6 +157,10 @@ export function StageOutlineEditor({
     let gesture: Gesture | null = null;
     let shown: Ring | null = null;
     let hovered: RingMidpoint | null = null;
+    const pan = bindSpacePan(stage, {
+      engine: () => engine,
+      gesturing: () => gesture !== null,
+    });
     const show = (next: Ring | null) => {
       shown = next;
       setLive(next);
@@ -174,7 +179,7 @@ export function StageOutlineEditor({
       (event.pointerType === "touch" ? touchReach : 1) / scale();
 
     const down = (event: PointerEvent) => {
-      if (event.button !== 0 || gesture !== null) return;
+      if (event.button !== 0 || gesture !== null || pan.held()) return;
       if (!(event.target instanceof Node) || !stage.contains(event.target)) return;
       if (onStageChrome(event.target, stage)) return;
       dropFocus(page);
@@ -215,12 +220,14 @@ export function StageOutlineEditor({
     const move = (event: PointerEvent) => {
       const at = slideAt(engine, stage, event);
       if (gesture === null) {
+        pan.track(event);
         const ring = latest.current.ring;
         const onPoint = nearestPoint(ring, at, pointHitPx * reachOf(event)) >= 0;
         hoverOn(onPoint ? null : hoveredEdge(ring, at, edgeHitPx * reachOf(event)));
         return;
       }
       consume(event);
+      if (pan.steer(event)) return;
       show(
         gesture.kind === "point"
           ? moveRingPoint(gesture.base, gesture.index, at)
@@ -233,6 +240,7 @@ export function StageOutlineEditor({
       gesture = null;
       if (done === null) return;
       consume(event);
+      pan.release();
       releasePointer(stage, event.pointerId);
       const next = shown;
       show(null);
@@ -300,6 +308,7 @@ export function StageOutlineEditor({
       page.removeEventListener("pointerup", up, true);
       page.removeEventListener("pointercancel", up, true);
       window.removeEventListener("keydown", key, true);
+      pan.dispose();
       leave?.();
     };
   }, [stage, engine, escRegistry]);

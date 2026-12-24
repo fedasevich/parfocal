@@ -6,12 +6,11 @@ import {
   type SlideCoverage,
   type SlideTissue,
 } from "@parfocal/api-client";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { ViewerModule } from "./magnification-control.tsx";
 import type {
   CoverageGrid,
   CoverageRaster,
-  CoverageShare,
   CoverageTracker,
   TissueRaster,
   ViewerEngine,
@@ -19,15 +18,36 @@ import type {
 
 export type SlideCoverageState = {
   readonly tracker: CoverageTracker;
-  readonly raster: CoverageRaster;
-  readonly share: CoverageShare;
   readonly percent: number;
-  readonly pending: number;
   readonly loaded: boolean;
   readonly tissue: TissueRaster | null;
 };
 
-type Host = { getBoundingClientRect(): { width: number; height: number } };
+export function keptCoverage(
+  shown: SlideCoverageState | null,
+  next: SlideCoverageState,
+): SlideCoverageState {
+  return shown !== null &&
+    shown.tracker === next.tracker &&
+    shown.percent === next.percent &&
+    shown.loaded === next.loaded &&
+    shown.tissue === next.tissue
+    ? shown
+    : next;
+}
+
+export function useCoverageVersion(tracker: CoverageTracker): number {
+  const version = useRef(0);
+  const subscribe = useCallback(
+    (notify: () => void) =>
+      tracker.subscribe(() => {
+        version.current += 1;
+        notify();
+      }),
+    [tracker],
+  );
+  return useSyncExternalStore(subscribe, () => version.current);
+}
 
 export const coverageRefusedPauseMs = 10 * 60_000;
 
@@ -82,7 +102,7 @@ export function useSlideCoverage(
   engine: ViewerEngine | null,
   module: ViewerModule | null,
   slideId: string,
-  host: Host | null,
+  host: HTMLElement | null,
 ): SlideCoverageState | null {
   const [state, setState] = useState<SlideCoverageState | null>(null);
 
@@ -91,6 +111,7 @@ export function useSlideCoverage(
     if (engine === null || module === null || host === null || slide === null) return;
     const grid = module.coverageGrid(slide);
     let loaded = false;
+    let cancelled = false;
     let tissue: TissueRaster | null = null;
     const tracker = module.createCoverageTracker({
       grid,
@@ -109,15 +130,15 @@ export function useSlideCoverage(
     });
     const publish = () => {
       const share = tracker.share();
-      setState({
-        tracker,
-        raster: tracker.raster(),
-        share,
-        percent: module.coveragePercent(share),
-        pending: tracker.pending(),
-        loaded,
-        tissue,
-      });
+      const percent = module.coveragePercent(share);
+      const stage = host.parentElement;
+      if (stage !== null && !cancelled) {
+        stage.dataset["coveragePercent"] = String(percent);
+        stage.dataset["coverageSeen"] = String(share.seen);
+        stage.dataset["coveragePending"] = String(tracker.pending());
+        stage.dataset["coverageBasis"] = share.basis;
+      }
+      setState((shown) => keptCoverage(shown, { tracker, percent, loaded, tissue }));
     };
     const observe = () => {
       const { width, height } = host.getBoundingClientRect();
@@ -129,7 +150,6 @@ export function useSlideCoverage(
       if (document.visibilityState === "hidden") void tracker.flush().then(publish);
     };
     document.addEventListener("visibilitychange", flushWhenHidden);
-    let cancelled = false;
     storedTissue(slideId)
       .then((answer) => {
         const stored = answer === null ? null : tissueOf(module, grid, answer);

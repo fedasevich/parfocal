@@ -36,7 +36,7 @@ export function SlideExportMenu({
   const choices = slideExportChoices();
   const [patchesOpen, setPatchesOpen] = useState(false);
   const save = async (choice: (typeof choices)[number]) => {
-    const name = await downloadSlideExport(slideId, choice.format, taskId);
+    const name = await downloadSlideExport(slideId, choice.format, taskId).catch(() => null);
     showUndoToast({
       message: name === null ? t`The export could not be made` : t`Saved ${name}`,
     });
@@ -46,7 +46,9 @@ export function SlideExportMenu({
       setPatchesOpen(true);
       return;
     }
-    const result = await downloadTrainingDataset(taskId);
+    const result = await downloadTrainingDataset(taskId).catch(
+      () => ({ state: "refused", code: null }) as const,
+    );
     showUndoToast({
       message: result.state === "saved" ? t`Saved ${result.name}` : refusalText(result.code),
     });

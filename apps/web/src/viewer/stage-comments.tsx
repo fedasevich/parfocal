@@ -84,7 +84,14 @@ export function StageComments({
   const threads: Thread[] = [
     ...(taskId === undefined ? [] : (okData(onTask.data) ?? [])),
     ...(projectId === undefined ? [] : (okData(onSlide.data) ?? [])),
-  ].sort((a, b) => a.created_at.localeCompare(b.created_at));
+  ];
+  const lists = [
+    ...(taskId === undefined ? [] : [onTask]),
+    ...(projectId === undefined ? [] : [onSlide]),
+  ];
+  const missing = lists.filter((list) => list.data === undefined);
+  const failed = missing.some((list) => list.isError);
+  threads.sort((a, b) => a.created_at.localeCompare(b.created_at));
   const cards: CommentThreadCard[] = threads.map((thread) => ({
     id: thread.id,
     anchor: anchorLabel(thread, layerName),
@@ -101,6 +108,10 @@ export function StageComments({
       data-testid="stage-comments"
       slideLabel={slideLabel}
       threads={cards}
+      state={failed ? "failed" : missing.length > 0 ? "loading" : "ready"}
+      onRetry={() => {
+        for (const list of missing) void list.refetch();
+      }}
       notes={notes}
       onSelectNote={onSelectNote}
       onNewComment={onNewComment}

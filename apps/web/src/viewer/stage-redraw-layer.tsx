@@ -105,6 +105,12 @@ export function StageRedrawLayer({
         clickDraft(latest.current.draft, slideAt(latest.current.engine, stage, event), toScreen),
       );
     };
+    const cancel = (event: PointerEvent) => {
+      if (pressed === null || event.pointerId !== pressed.id) return;
+      pressed = null;
+      pan.release();
+      releasePointer(stage, event.pointerId);
+    };
     const doubleClick = (event: MouseEvent) => {
       event.stopPropagation();
       event.preventDefault();
@@ -112,7 +118,8 @@ export function StageRedrawLayer({
     };
     const key = (event: KeyboardEvent) => {
       if (isTyping(event.target)) return;
-      if (event.key === "Enter") apply(closeDraft(latest.current.draft));
+      if (event.key === "Enter" && !onControl(event.target))
+        apply(closeDraft(latest.current.draft));
       if (event.key === "Backspace" && latest.current.draft.length > 0) {
         event.preventDefault();
         keep(latest.current.draft.slice(0, -1));
@@ -129,6 +136,7 @@ export function StageRedrawLayer({
     surface.addEventListener("pointerdown", down, true);
     surface.addEventListener("pointermove", move, true);
     surface.addEventListener("pointerup", up, true);
+    surface.addEventListener("pointercancel", cancel, true);
     surface.addEventListener("dblclick", doubleClick, true);
     window.addEventListener("keydown", key);
     window.addEventListener("keydown", history, true);
@@ -140,6 +148,7 @@ export function StageRedrawLayer({
       surface.removeEventListener("pointerdown", down, true);
       surface.removeEventListener("pointermove", move, true);
       surface.removeEventListener("pointerup", up, true);
+      surface.removeEventListener("pointercancel", cancel, true);
       surface.removeEventListener("dblclick", doubleClick, true);
       window.removeEventListener("keydown", key);
       window.removeEventListener("keydown", history, true);

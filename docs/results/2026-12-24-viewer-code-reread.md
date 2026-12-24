@@ -62,6 +62,17 @@
 | 48 | medium | `live-progress.tsx` | The progress popover counts the slides before this one as submitted. Open slide A2 in task RT-14, which is slide 9 of 12. | It gives the position less one, which is 8 | The submitted slides of the reader | Fixed. `e2e/task-progress-count.spec.ts` compares it with the reviews of the reader. |
 | 49 | medium | `live-slides.ts`, `liveSlideGroups` | The slide list takes the first review of a slide, whoever wrote it. A slide with a submitted review of a colleague and an open one of mine. | "Submitted" | "To review" | Fixed. `test/live-slides-review-state.test.ts` fails without it. |
 | 50 | medium | `annotate-task-panel.tsx` | Each click makes the list of AI objects, the reading order, every outline and every row again. Pick a row among 5,000 AI objects. | 77 and 78 ms a pick | 20 and 20 ms, about one frame | Fixed. The derived lists are kept and a row is drawn only when it changes (`ai-object-row.tsx`). `e2e/annotate-many-objects.spec.ts` fails without it. |
+| 51 | medium | `slide-coverage.ts` and `slide-stage.tsx` in `apps/web` | Every camera change that uncovers new area draws the whole stage again. Pan over unseen tissue. | 14 renders for 14 changes in the app on a small slide, 281 for 281 on a grid of 46,000 by 32,914 px | 2 for the same 281 changes | Fixed. The stage keeps only the percent, and the counts go straight to its attributes. `test/slide-coverage-state.test.ts` covers the rule. |
+| 52 | medium | `viewed-peek.tsx` | The whole slide peek keeps the seen cells it opened with, because the tracker changes one raster in place. Open it with Z on an unseen slide and move the view. | 0 cells drawn while 21 are seen | 21 | Fixed. `e2e/stage-coverage-renders.spec.ts` fails without it. |
+| 53 | small | `slide-stage.tsx` | Each brightness step draws the whole stage. Press the dimmer key 5 times. | 5 renders | at most 1 | Fixed in `stage-bright-magnification.tsx`, with a test in the same file. |
+| 54 | medium | `slide-stage.tsx`, now `use-project-class-list.ts` | A class list that failed once is never asked for again, so shapes get no class and nothing says so. Reject the first request. | No classes until a reload | They come with the next try, up to 5 more in about a minute | Fixed. `e2e/stage-panel-faults.spec.ts` fails without it. |
+| 55 | serious | `stage-measurement-card.tsx` | A person who may only look at an annotate task is offered "Clear all" for the shapes of the task. Open one as someone not assigned. Whether the server refuses the deletion was not tested. | The button is there | It is not, and a ruler of the task has no "Remove" | Fixed, with a test in the same file. |
+| 56 | medium | `slide-export-menu.tsx` | An export that loses the connection says nothing. Reject the request. | No message | "The export could not be made" | Fixed, with a test in the same file for the slide export. The dataset export got the same change without a test. |
+| 57 | medium | `stage-ai-reading.tsx` | "Tell me when it is ready" promises a notification but tells only a screen reader. | Nothing on screen | A toast | Fixed, with a test in the same file. |
+| 58 | medium | `stage-outline-editor.tsx` | Space and a drag over an open outline move the outline, although the viewer says that Space and a drag move the view. | The outline is changed | The view moves | Fixed, with a test in the same file. |
+| 59 | medium | `stage-redraw-layer.tsx` | Enter on the focused "Undo" button closes the outline being drawn. Draw 4 points, focus "Undo" and press Enter. | The drawing closes | 3 points are left | Fixed, with a test in the same file. A cancelled touch or pen press is also let go now, which no test covers. |
+| 60 | medium | `stage-comments.tsx` and `comments-tab.tsx` in `packages/ui` | The comments tab says there are no threads while they load, and also when the request failed. | "No threads" text | A loader, or an error with "Try again" | Fixed. The test in the same file covers loading, not the error. |
+| 61 | small | `stage-objects-panel.tsx`, `sessionAnswer` | Each answer looks through all objects. Three passes over a list where every object is answered, in Node at a load of about 8. | 0.48, 16.6 and 53.8 ms for 200, 1,000 and 2,000 objects | not measured | Fixed with one map. |
 
 The times in rows 5 and 6 come from Node on the same Mac, not from the browser. They are means of 40 runs and the median of 3 runs. Row 13 is also from Node, against a local server. Row 30 is from Node too, the median of 25 runs at a load of 5.5 to 7.3, so it is not a browser number. Row 15 is from headless Chrome, the median of 9 posts to 6 workers with indexes of 0.97, 5.56 and 8.46 MB of JSON. Reading the message in a worker took 1.7, 8.7 and 13.7 ms before, and parsing the text takes 1.0, 6.1 and 9.1 ms, measured on the page. Rows 44 and 50 are from the production build of the app in headless Chrome on SwiftShader, at a load of 3.0 to 4.3. Row 44 is the script time that Chrome reports, one run before and two after. Row 50 is the median of 9 picks, two runs before and two after.
 
@@ -75,7 +86,7 @@ The times in rows 5 and 6 come from Node on the same Mac, not from the browser. 
 | 4 | Overlays, nuclei, patches and seen area | done, ten findings (16 to 25) |
 | 5 | Models in the browser: instanseg, learner, sam, access, and `index.ts` | done, thirteen findings fixed (26 to 38) |
 | 6 | `apps/web/src/viewer`, first part | done, 55 files and 7,596 lines read, twelve findings fixed (39 to 50) |
-| 7 | `apps/web/src/viewer`, second part | not started |
+| 7 | `apps/web/src/viewer`, second part | done, 49 files and 7,463 lines read, eleven findings fixed (51 to 61) |
 | 8 | `apps/web/src/viewer`, third part | not started |
 | 9 | `apps/web/src/annotations`, first part | not started |
 | 10 | `apps/web/src/annotations`, second part | not started |
@@ -503,3 +514,80 @@ Read on 2026-12-24 in two sittings, all 55 files whole. The first read 14 files 
 | `result-cell-pick.ts` | 127 |
 | `result-set-state.ts` | 56 |
 | `return-page.ts` | 79 |
+
+## Part 7: the viewer screen, second part
+
+Read on 2026-12-24, all 49 files whole. Line counts are those before the fixes. All ten app tests were run on the code before the fixes and failed there. The pan count of finding 51 came from one of them, which was then replaced by the unit test, because on a small slide the percent changes with every seen cell.
+
+### Looks right from the code
+
+- `route-picker.ts` runs route changes in a queue and does nothing after it is closed.
+- `run-stream-layer.tsx`, `stage-issue-cards.tsx`, `stage-minimap.tsx` and `stage-cell-type-bar.tsx` let go of their timers and observers.
+- A failed read of the stored seen area shows a lower percent only until the next batch is sent, because the answer brings the whole raster.
+- `useSlideSubmit` drops the dialog, the error and the submitted state of the last slide, and a second press while it sends does nothing.
+- `StageObjectNotes` and `StageGuidedView` are keyed by the object, so a draft or a pressed button does not move to the next one.
+- The count of refused saves only grows, so a dismissed notice does not hide a later one.
+
+### Suspected, not shown
+
+- The object opacity slider still draws the whole stage at each step, through `useStageDisplay` in `slide-stage.tsx`. Counting renders during a drag would show it.
+- `useStageBlocks` in `stage-minimap.tsx` measures its blocks after each style change in the stage, which may be once a frame in a pan. A processor profile of a pan would show the cost.
+- `WaitingForGpu` in `run-stream-layer.tsx` changes a status line each second, so a screen reader may read it each second. Listening with VoiceOver would show it.
+- The ruler is offered to a person who may only look at an annotate task, and its save may be refused. A run against the real API would show it.
+- The note editor may open by itself when the notes of the same object are opened again from a thread, because `editRequest` in `stage-object-notes.tsx` starts from zero.
+- A submit without questions keeps "Submitting" on the next slide when the reader moves on before the answer. Holding the answer would show it.
+- `crossingEdges` compares all edges at each step of an outline drag. It took 3.4 ms for 1,000 points and 24.6 ms for 2,000 in Node. Whether outlines get that long was not checked.
+
+### Files read in part 7
+
+| File | Lines |
+| --- | ---: |
+| `ring-of-fix.ts` | 9 |
+| `route-picker.ts` | 92 |
+| `run-options.ts` | 99 |
+| `run-stream-layer.tsx` | 211 |
+| `run-tiles-map.tsx` | 39 |
+| `sample-outlines.ts` | 57 |
+| `sampled-places.ts` | 72 |
+| `seen-runs.ts` | 26 |
+| `set-opacity.ts` | 70 |
+| `slide-address-check.tsx` | 51 |
+| `slide-areas.ts` | 28 |
+| `slide-brightness.ts` | 59 |
+| `slide-coverage.ts` | 167 |
+| `slide-export-menu.tsx` | 146 |
+| `slide-load.ts` | 77 |
+| `slide-notice-list.tsx` | 189 |
+| `slide-notices.ts` | 41 |
+| `slide-stage.tsx` | 1199 |
+| `stage-ai-reading.tsx` | 47 |
+| `stage-cell-type-bar.tsx` | 74 |
+| `stage-cells-grid.tsx` | 188 |
+| `stage-click-pick.ts` | 57 |
+| `stage-coach.tsx` | 48 |
+| `stage-comments.tsx` | 117 |
+| `stage-compare.tsx` | 23 |
+| `stage-display.tsx` | 279 |
+| `stage-focus.tsx` | 97 |
+| `stage-geometry.ts` | 245 |
+| `stage-guided-card.tsx` | 206 |
+| `stage-guided-view.tsx` | 127 |
+| `stage-inspector.tsx` | 143 |
+| `stage-issue-cards.tsx` | 298 |
+| `stage-issues.ts` | 84 |
+| `stage-measurement-card.tsx` | 61 |
+| `stage-measurements.tsx` | 111 |
+| `stage-minimap.tsx` | 532 |
+| `stage-notices.tsx` | 143 |
+| `stage-object-notes.tsx` | 156 |
+| `stage-objects-panel.tsx` | 229 |
+| `stage-open-state.tsx` | 16 |
+| `stage-opening.tsx` | 19 |
+| `stage-opinion-back.tsx` | 55 |
+| `stage-opinion.tsx` | 513 |
+| `stage-outline-editor.tsx` | 419 |
+| `stage-outline-tools.tsx` | 228 |
+| `stage-providers.tsx` | 18 |
+| `stage-rail-button.tsx` | 37 |
+| `stage-rail.tsx` | 77 |
+| `stage-redraw-layer.tsx` | 184 |

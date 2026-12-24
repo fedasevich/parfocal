@@ -10924,6 +10924,10 @@ msgstr "Loading templates"
 msgid "Loading the check order"
 msgstr "Loading the check order"
 
+#: ../../packages/ui/src/components/comments-tab.tsx
+msgid "Loading the comments"
+msgstr "Loading the comments"
+
 #: src/screens/admin/workspace-settings.tsx
 msgid "Loading the decision cutoff"
 msgstr "Loading the decision cutoff"
@@ -19516,6 +19520,10 @@ msgstr "The class was not saved. Try again."
 msgid "The comment did not save. Try again."
 msgstr "The comment did not save. Try again."
 
+#: ../../packages/ui/src/components/comments-tab.tsx
+msgid "The comments could not be loaded."
+msgstr "The comments could not be loaded."
+
 #: src/app-tour/tour-chapters.ts
 msgid "The Comments tab holds the threads pinned to places on the slide. Reply, mention a colleague with @ and resolve a thread when it is answered."
 msgstr "The Comments tab holds the threads pinned to places on the slide. Reply, mention a colleague with @ and resolve a thread when it is answered."
@@ -21269,6 +21277,7 @@ msgstr "Triggers"
 msgid "True positives"
 msgstr "True positives"
 
+#: ../../packages/ui/src/components/comments-tab.tsx
 #: ../../packages/ui/src/components/error-toast.tsx
 #: ../../packages/ui/src/components/ingest-failure.tsx
 #: ../../packages/ui/src/components/slide-done-card.tsx

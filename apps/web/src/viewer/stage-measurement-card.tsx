@@ -15,8 +15,10 @@ export function StageMeasurementCard({
   onRemove,
   onApply,
   rulersOnly = false,
+  readOnly = false,
 }: {
   rulersOnly?: boolean;
+  readOnly?: boolean;
   document: AnnotationDocument;
   micronsPerPixel: number | null;
   classes: readonly ProjectClass[];
@@ -36,12 +38,12 @@ export function StageMeasurementCard({
         rulersOnly={rulersOnly}
         {...(onRemove === undefined ? {} : { onRemove })}
       />
-      {count > 0 ? (
+      {count > 0 && !readOnly ? (
         <Button size="sm" data-testid="clear-annotations" onClick={() => setAsking(true)}>
           <Trans>Clear all</Trans>
         </Button>
       ) : null}
-      {asking && count > 0 ? (
+      {asking && count > 0 && !readOnly ? (
         <SmallModal
           open
           onOpenChange={(next) => {

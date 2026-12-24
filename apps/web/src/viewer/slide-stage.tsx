@@ -1,5 +1,4 @@
 import { useLingui } from "@lingui/react/macro";
-import { listProjectClasses, type ProjectClass } from "@parfocal/api-client";
 import { TopStack, TopStackProvider } from "@parfocal/ui/components/top-stack";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSharedSmartServices } from "../aiseg/shared-smart-services.ts";
@@ -78,7 +77,7 @@ import { compareGridProps, type StageCompare } from "./compare-panes.tsx";
 import { DockCard, type InspectorSection, type InspectorSlots } from "./inspector-slots.tsx";
 import { followLabPrefetch, labRouteOptions, labRouteSource } from "./lab-route.ts";
 import { loadViewerEngine } from "./load-engine.ts";
-import { StageMagnification, type ViewerModule } from "./magnification-control.tsx";
+import type { ViewerModule } from "./magnification-control.tsx";
 import { NoClassesCard } from "./no-classes-card.tsx";
 import { ObjectDrawLayer } from "./object-draw-layer.tsx";
 import { describeOpenFailure, type OpenFailure } from "./open-failure.ts";
@@ -88,8 +87,9 @@ import { useProposalEnter } from "./proposal-enter.ts";
 import { type EngineRouteId, pickRoutes, type RoutePicker } from "./route-picker.ts";
 import { RunStreamLayer } from "./run-stream-layer.tsx";
 import type { SlideAreaEntry } from "./slide-areas.ts";
-import { useSlideBrightness } from "./slide-brightness.ts";
+import { readSlideBrightness, subscribeToSlideBrightness } from "./slide-brightness.ts";
 import { useSlideCoverage } from "./slide-coverage.ts";
+import { StageBrightMagnification } from "./stage-bright-magnification.tsx";
 import type { CompareToggle } from "./stage-compare.tsx";
 import { OutlineModeCard, StageDisplay, useStageDisplay } from "./stage-display.tsx";
 import { StageInspector, type StageInspectorLink, type StageSession } from "./stage-inspector.tsx";
@@ -109,6 +109,7 @@ import { FailedTilePlaceholders, SlideChecker, TileHintChip } from "./tile-loadi
 import type { ScanTissue } from "./tissue-scan.ts";
 import { useObjectFocus } from "./use-object-focus.ts";
 import { usePanelKey, usePanHide } from "./use-pan-hide.ts";
+import { useProjectClassList } from "./use-project-class-list.ts";
 import { useSelectionClass } from "./use-selection-class.ts";
 import { useStageDevices } from "./use-stage-devices.ts";
 import { useStageWheel } from "./use-stage-wheel.ts";
@@ -350,7 +351,6 @@ function OpenedSlide({
     readonly route: VivRoute | null;
   } | null>(null);
   const developerMode = useDeveloperMode();
-  const [brightness, setBrightness] = useSlideBrightness();
   const magnificationLabel = useMagnificationLabel();
   const toolsLayout = useToolsLayout();
   const [inspectorLayout, setInspectorLayout] = useInspectorLayout();
@@ -415,22 +415,8 @@ function OpenedSlide({
     undoEdit,
     redoEdit,
   });
-  const [fetched, setProjectClasses] = useState<readonly ProjectClass[] | null>(null);
+  const fetched = useProjectClassList(snapshot === null ? projectId : undefined);
   const [activeClass, setActiveClass] = useState<string | null>(null);
-  useEffect(() => {
-    if (snapshot !== null || projectId === undefined) return;
-    let cancelled = false;
-    void listProjectClasses(projectId).then(
-      (response) => {
-        if (cancelled || response.status !== 200) return;
-        setProjectClasses(response.data);
-      },
-      () => undefined,
-    );
-    return () => {
-      cancelled = true;
-    };
-  }, [projectId, snapshot]);
   const classes = useMemo(() => taskClassesOf(snapshot, fetched ?? []), [snapshot, fetched]);
   useEffect(() => {
     setActiveClass((current) => current ?? classes[0]?.id ?? null);
@@ -688,8 +674,11 @@ function OpenedSlide({
   useStageWheel(hostNode);
 
   useEffect(() => {
-    session?.engine.setSlideBrightness(brightness);
-  }, [session, brightness]);
+    if (session === null) return;
+    const follow = () => session.engine.setSlideBrightness(readSlideBrightness());
+    follow();
+    return subscribeToSlideBrightness(follow);
+  }, [session]);
 
   useFrameMonitor(hostNode, session?.shownRoute, appFrameReporter);
   const railProps = {
@@ -740,10 +729,6 @@ function OpenedSlide({
                   data-save-state={saved.saveState}
                   data-unsaved={saved.unsaved}
                   data-coverage={coverage?.loaded ? "loaded" : "loading"}
-                  data-coverage-percent={coverage?.percent}
-                  data-coverage-seen={coverage?.share.seen}
-                  data-coverage-pending={coverage?.pending}
-                  data-coverage-basis={coverage?.share.basis}
                   className="relative min-h-0 min-w-0 flex-1 overflow-clip bg-canvas data-[tool=polygon]:**:cursor-crosshair! data-[tool=freehand]:**:cursor-crosshair! data-[tool=brush]:**:cursor-crosshair! data-[tool=rectangle]:**:cursor-crosshair! data-[tool=ellipse]:**:cursor-crosshair! data-[tool=marker]:**:cursor-crosshair! data-[tool=arrow]:**:cursor-crosshair! data-[tool=text]:**:cursor-text! data-[tool=ruler]:**:cursor-crosshair! data-[tool=comment]:**:cursor-crosshair! data-[tool=smart]:**:cursor-crosshair! data-[tool=auto]:**:cursor-crosshair!"
                 >
                   {opened && hostNode ? (
@@ -1048,9 +1033,12 @@ function OpenedSlide({
                           document={annotations}
                           micronsPerPixel={session.engine.getSlide()?.micronsPerPixel ?? null}
                           classes={classes}
-                          onRemove={measurements.remove}
+                          onRemove={
+                            annotateTask?.readOnly === true ? undefined : measurements.remove
+                          }
                           onApply={saved.apply}
                           rulersOnly={workspace === "annotate"}
+                          readOnly={readOnly}
                         />
                       )}
                     </>
@@ -1063,7 +1051,7 @@ function OpenedSlide({
                       overview={session.overview}
                       stage={hostNode}
                       host={viewed.host ?? null}
-                      raster={coverage.raster}
+                      tracker={coverage.tracker}
                       tissue={coverage.tissue}
                       percent={coverage.percent}
                       onClose={viewed.onPeekClose}
@@ -1129,11 +1117,9 @@ function OpenedSlide({
                     <ScanKeys session={session} host={hostNode} tissue={coverage?.tissue ?? null} />
                   ) : null}
                   {session && !inspector.guided ? (
-                    <StageMagnification
+                    <StageBrightMagnification
                       engine={session.engine}
                       units={session.module}
-                      brightness={brightness}
-                      onBrightnessChange={setBrightness}
                       labelAs={magnificationLabel}
                     />
                   ) : null}

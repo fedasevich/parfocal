@@ -37,16 +37,13 @@ export function reviewConfidenceOf(session: ReviewSession): ReviewConfidence {
 }
 
 export function sessionAnswer(session: ReviewSession) {
+  const byId = new Map(session.objects.map((item) => [item.object, item]));
   return (object: string): Answer | undefined => {
     const decision = session.decisions.get(object);
     if (!decision) return undefined;
     return {
       ...answerOfDecision(decision),
-      reasons: reasonLabelsOf(
-        decision,
-        session.objects.find((item) => item.object === object),
-        session.classes,
-      ),
+      reasons: reasonLabelsOf(decision, byId.get(object), session.classes),
     };
   };
 }
