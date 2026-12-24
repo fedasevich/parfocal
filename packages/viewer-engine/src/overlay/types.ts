@@ -6,7 +6,13 @@ export type { PathBatch, PointBatch, PolygonBatch, Rgba } from "./batch-types.ts
 
 import type { PathBatch, PointBatch, PolygonBatch, Rgba } from "./batch-types.ts";
 
+export interface DetailSize {
+  readonly count: number;
+  readonly size: number;
+}
+
 export interface ShapeData {
+  readonly detail?: DetailSize;
   readonly polygons?: PolygonBatch;
   readonly paths?: PathBatch;
   readonly points?: PointBatch;

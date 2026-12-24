@@ -2,8 +2,11 @@ import { cancelModelRun } from "@parfocal/api-client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   createVectorOverlay,
+  type DetailSize,
   finishedTileMarks,
   httpRunStreamSource,
+  lodMinShapes,
+  lodStats,
   type OverlayRegistration,
   type PolygonBatch,
   type Rgba,
@@ -46,6 +49,11 @@ export type RunStreamControls = RunStreamState & {
 
 const idle: RunStreamState = { phase: "idle", runId: null, progress: null, drawn: 0, tiles: [] };
 
+function detailOf(blocks: readonly SceneBlock[]): DetailSize | null {
+  const full = blocks.find((block) => block.batch.count >= lodMinShapes);
+  return full ? { count: full.batch.count, size: lodStats(full.batch).nucleusSize } : null;
+}
+
 type Shown = { registration: OverlayRegistration; batch: PolygonBatch };
 
 const colorOf = (classIndex: number): Rgba =>
@@ -61,10 +69,12 @@ export function useRunStream(options: {
   const stream = useRef<RunStream | null>(null);
   const shown = useRef(new Map<string, Shown>());
   const attached = useRef(new Set<string>());
+  const detail = useRef<DetailSize | null>(null);
 
   const show = useCallback(
-    (id: string, batch: PolygonBatch) => {
-      const overlay = createVectorOverlay({ id, kind: "nuclei", shapes: { polygons: batch } });
+    (id: string, batch: PolygonBatch, size: DetailSize | null = null) => {
+      const shapes = { polygons: batch, ...(size ? { detail: size } : {}) };
+      const overlay = createVectorOverlay({ id, kind: "nuclei", shapes });
       const before = shown.current.get(id);
       if (before === undefined) {
         shown.current.set(id, { registration: engine.registerOverlay(overlay), batch });
@@ -80,6 +90,7 @@ export function useRunStream(options: {
   const clear = useCallback(() => {
     for (const entry of shown.current.values()) entry.registration.unregister();
     shown.current.clear();
+    detail.current = null;
   }, []);
 
   useEffect(
@@ -101,7 +112,10 @@ export function useRunStream(options: {
           shown.current.delete(id);
         }
       }
-      for (const block of blocks) show(`${runStreamOverlayPrefix}${block.id}`, block.batch);
+      detail.current ??= detailOf(blocks);
+      for (const block of blocks) {
+        show(`${runStreamOverlayPrefix}${block.id}`, block.batch, detail.current);
+      }
       const tiles = stream.current?.progress().tiles ?? [];
       show(tilesOverlayId, finishedTileMarks(tiles, tileMarkColor));
       const drawn = blocks.reduce((sum, block) => sum + block.batch.count, 0);
@@ -192,7 +206,7 @@ export function useRunStream(options: {
   }, [find, attach]);
 
   const cancel = useCallback(() => {
-    void stream.current?.cancel();
+    stream.current?.cancel().catch(() => undefined);
   }, []);
 
   const release = useCallback(() => {

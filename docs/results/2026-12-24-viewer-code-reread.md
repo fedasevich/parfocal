@@ -26,6 +26,16 @@
 | 13 | medium | `pixel-source/zarr/ome-zarr-source.ts`, `compose` | A window over several chunks reads them one after another when one of them is absent. Read a window of 16 chunks with one absent and 40 ms added to each answer. | 15 round trips one after another, 651 and 658 ms. 16 when the index does not list the absent chunk, 754 and 772 ms | All together, 62 to 86 ms. 94 to 104 ms without the index | Fixed. `test/pixel-source/zarr-window-waves.test.ts` fails without it. |
 | 14 | small | `decode/range-cache.ts`, `fetchSegment` | A server or proxy that ignores `Range` and answers 200 sends the whole slide before the read fails. Our own edge always answers 206. | The whole body is read, 16,000 of 16,000 bytes in the test | 0 bytes read and the body is cancelled | Fixed, with a test in `test/decode/range-cache.test.ts`. |
 | 15 | small | `decode/worker-reader.ts`, `postMessage` | Opening a slide copies the whole tile index once for each of the six workers on the main thread. | 7.4, 45.0 and 69.9 ms for `CMU-1.ndpi`, `OS-1.ndpi` and `Hamamatsu-1.ndpi` | 1.4, 9.2 and 12.9 ms | Fixed. The index goes over as one JSON text. `test/decode/worker-index.test.ts` fails without it. |
+| 16 | medium | `overlay/draw-style.ts` and `overlay/object-drawing.ts` | Each step of the opacity slider rebuilds and triangulates every outline on screen. Draw 41,952 cells in 38 chunks and move the opacity by one point a frame. | 54 ms a step, median frame 50 ms, worst 67 to 100 ms, 3.3 s of long tasks in 60 steps | 7.6 to 7.8 ms a step, median and worst frame 16.7 ms, no long task | Fixed. Opacity, width and picking keep the geometry. `test/overlay/object-drawing.test.ts` fails without it. |
+| 17 | medium | `overlay/lod.ts`, used once for each chunk and once for its unsure cells | Parts of one set change detail at different zooms. A part with fewer than 500 cells never changes. Between 2 and 7 px the sure cells are dots while the unsure ones, and chunks with few cells, stay full outlines, so the least sure cells stand out most. | 1,000 cells as dots beside 100 as outlines at 5 px | Both as dots at 5 px and both as outlines at 8 px | Fixed. The app hands over the size and count of the whole set. `test/overlay/deck-layers.test.ts` fails without it. |
+| 18 | small | `overlay/lod.ts`, `smallShapeCentres` | Cells below the score cutoff are drawn at half strength as outlines and at full strength as dots. | Alpha 128 becomes 255 | 128 stays 128 | Fixed, with a test in `test/overlay/lod.test.ts`. It replaces a test from VIEW-028 (overlay level of detail) that asked for opaque dots. No decision record asks for them. |
+| 19 | medium | `nuclei/paged-cells.ts`, `show` | One cell chunk that fails to load stops all later chunks until the view moves. Fail chunk 0 of 3. | 0 of the 2 healthy chunks load | Both load, and the next view asks for the failed one again | Fixed. `test/nuclei/paged-cells.test.ts` fails without it. |
+| 20 | medium | `nuclei/run-stream.ts` | One failed request ends the live drawing of a run, and the page does not attach to that run again by itself. Fail one page or one tile. | The stream fails | The run is drawn to its end. It gives up after 5 more tries | Fixed. `test/nuclei/run-stream.test.ts` fails without it. |
+| 21 | small | `nuclei/run-stream.ts`, `cancel` | When the cancel request fails, the run says it is being cancelled and a second press does nothing. | No second request | The second press sends one | Fixed, with a test in the same file. |
+| 22 | medium | `seen/coverage.ts`, `coverageShare` | The seen share is counted again bit by bit on each camera change that uncovers new area at 10x and above. Pan over unseen tissue. | 4.1 ms a count on a grid of 1016 by 782 cells | 0.35 ms, the same answer | Fixed. The byte test in `test/coverage.test.ts` fails without it. |
+| 23 | small | `stage-result-cells.tsx`, `useCellsBigEnough` | Opening a large set sorts all cell sizes with a slow sort on the main thread. | 115 ms for 1,224,058 cells | 12 ms, and the result is kept | Fixed. The size comes from `PagedCells.detail`. |
+| 24 | small | `overlay/lod.ts`, `densityRaster`, and `nuclei/summary-density.ts` | The density picture of a set is computed on the main thread. | 244 to 275 ms for 1,224,058 cells | 179 to 208 ms, the same bytes | Partly fixed. For chunks it is now built only when drawn. Proposed task: compute the density picture of a large set in a worker. |
+| 25 | small | `overlay/triangulation-worker.ts` | A batch that cannot be sent leaves its worker running. The app does not use this function today. | Not terminated | Terminated | Fixed, with a test in `test/overlay/triangulation-worker.test.ts`. |
 
 The times in rows 5 and 6 come from Node on the same Mac, not from the browser. They are means of 40 runs and the median of 3 runs. Row 13 is also from Node, against a local server. Row 15 is from headless Chrome, the median of 9 posts to 6 workers with indexes of 0.97, 5.56 and 8.46 MB of JSON. Reading the message in a worker took 1.7, 8.7 and 13.7 ms before, and parsing the text takes 1.0, 6.1 and 9.1 ms, measured on the page.
 
@@ -36,7 +46,7 @@ The times in rows 5 and 6 come from Node on the same Mac, not from the browser. 
 | 1 | Drawing core: `viv`, `engine`, `camera`, `memory`, `workers` | read, this file |
 | 2 | Input | done, suspicion 5 shown and fixed (finding 11) |
 | 3 | Pixel sources and decoding | done, eight of nine suspicions shown and fixed (findings 7, 8, 9, 10, 12, 13, 14 and 15), one looked at and not a fault |
-| 4 | Overlays, nuclei, patches and seen area | not started |
+| 4 | Overlays, nuclei, patches and seen area | done, ten findings (16 to 25) |
 | 5 | Models in the browser: instanseg, learner, sam, access | not started |
 | 6 | `apps/web/src/viewer`, first part | not started |
 | 7 | `apps/web/src/viewer`, second part | not started |
@@ -105,6 +115,8 @@ The full golden run gave 127 passed, 2 skipped and 3 failed. The same three fail
 | `viv-huron-1-uncompressed-tif-fit` | 1,200 (0.250%) |
 
 The run was repeated with all nine fixes of parts 2 and 3 in place. It gave the same 127 passed, 2 skipped and 3 failed, with the same three names and pixel counts.
+
+With the fixes of part 4 in place the run again gave 127 passed, 2 skipped and 3 failed, with the same three names. The 61 overlay and cell browser tests pass too. No picture shows a set of 500 cells or more, so no golden covers findings 17 and 18.
 
 Whether they also fail on Linux CI is `TODO`.
 
@@ -250,3 +262,81 @@ Both parts were read whole on 2026-12-24. Of the ten suspicions, nine were shown
 | `pixel-source/zarr/jpeg-chunk.ts` | 268 |
 | `pixel-source/zarr/ome-zarr-source.ts` | 453 |
 | `pixel-source/zarr/store.ts` | 40 |
+
+## Part 4: overlays, nuclei, patches and seen area
+
+Read whole on 2026-12-24, in the order overlay, nuclei, patch, seen. The findings are 16 to 25 at the top.
+
+Row 16 is from a production build in headless Chrome, 1440 by 900, on `CMU-1.svs` with generated cells of 14 corners, three rounds with the order of the builds swapped. The load was 4.4 at the start, slightly above the 4 that was asked for. To repeat it, run `node frame-bench/tile-fade-build.ts before` on the old source and the same with `after` on the new one in `packages/viewer-engine`, then `FRAME_BENCH_HEADLESS=1 pnpm exec playwright test -c playwright.frame.config.ts object-opacity`. Rows 22, 23 and 24 are medians or ranges from Node on made-up data, with a load of 4 to 10, so they show the size of the gain and not a frame time in the browser.
+
+### Checked and found sound
+
+- Overlays hold no pickable layers, so a hover never reads the GPU. A pan inside the cull window keeps every data object, and the window has two cells of padding with hysteresis.
+- Culling keeps a margin of three cell sizes, so a cell that reaches into the view is drawn. Larger shapes are never culled.
+- The layer cache drops an overlay's data when it leaves the list.
+- The detail limits of 2 px, 7 px and 500 cells come from VIEW-028 (overlay level of detail) and were kept.
+- Dots while a software renderer moves are the choice of ADR 0399 (cells draw as dots while a software renderer moves).
+- A chunk wanted by two views is requested once, an older view stops when a newer one arrives, and eviction never takes a chunk in view.
+- A streamed run rebuilds at most every 3 s and only the blocks that changed.
+- A patch read shared by two callers is aborted only when both have left.
+- The seen area counts a cell when its centre is on screen at 10x or more, a failed send keeps its cells and tries again later.
+
+### Suspected, not shown
+
+- Removed or retyped cells stay in the density picture, because it is made once from the summary. Removing cells and zooming out would show it.
+- An aborted patch read is not cancelled inside the patch worker, so a fast pointer may queue reads nobody wants. Counting worker reads during a fast hover would show it.
+- A slow old patch read that ends after a newer one becomes the anchor again and may cost one more read. A test with two delayed reads would show it.
+- `TextLayer` gets no character set, so an ID with letters outside ASCII may lose them. The app does not draw ID labels with it today.
+- Painting a very long stroke tests each cell against each point on the main thread. Timing a stroke over many tiles would show it.
+- At the deepest zoom a view can be smaller than one seen-area cell and miss its centre, so nothing is counted there. A 4x zoom on a slide wider than 131,072 px would show it.
+
+### Files read in part 4
+
+44 files, 6484 lines, all under `packages/viewer-engine/src`, with the line counts before the fixes.
+
+| File | Lines |
+| --- | ---: |
+| `nuclei/cell-chunk.ts` | 58 |
+| `nuclei/cell-confidence.ts` | 52 |
+| `nuclei/cell-edits.ts` | 57 |
+| `nuclei/cell-summary.ts` | 118 |
+| `nuclei/chunk-cache.ts` | 77 |
+| `nuclei/paged-cells.ts` | 375 |
+| `nuclei/pfc.ts` | 138 |
+| `nuclei/rebuild-gate.ts` | 59 |
+| `nuclei/run-stream.ts` | 355 |
+| `nuclei/streamed-scene.ts` | 259 |
+| `nuclei/summary-density.ts` | 21 |
+| `overlay/agreement.ts` | 145 |
+| `overlay/batch-types.ts` | 23 |
+| `overlay/batches.ts` | 218 |
+| `overlay/colormap-data.ts` | 56 |
+| `overlay/colormaps.ts` | 47 |
+| `overlay/controller.ts` | 77 |
+| `overlay/cull-grid.ts` | 262 |
+| `overlay/deck/binary-data.ts` | 188 |
+| `overlay/deck/overlay-layers.ts` | 701 |
+| `overlay/deck/shader-warmup.ts` | 61 |
+| `overlay/draw-constants.ts` | 13 |
+| `overlay/draw-style.ts` | 244 |
+| `overlay/field-maps.ts` | 104 |
+| `overlay/heatmap.ts` | 117 |
+| `overlay/labels.ts` | 201 |
+| `overlay/lod.ts` | 276 |
+| `overlay/object-drawing.ts` | 125 |
+| `overlay/outline-modes.ts` | 129 |
+| `overlay/outline-style.ts` | 16 |
+| `overlay/overlay.ts` | 195 |
+| `overlay/painted-map.ts` | 224 |
+| `overlay/pin-icons.ts` | 119 |
+| `overlay/same-content.ts` | 39 |
+| `overlay/triangulation-worker.ts` | 79 |
+| `overlay/types.ts` | 120 |
+| `overlay/view-map.ts` | 221 |
+| `overlay/z-order.ts` | 22 |
+| `patch/patch-reader.ts` | 294 |
+| `patch/protocol.ts` | 22 |
+| `patch/worker-client.ts` | 152 |
+| `patch/worker-runtime.ts` | 55 |
+| `seen/coverage.ts` | 208 |
+| `seen/tracker.ts` | 162 |

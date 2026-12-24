@@ -9,7 +9,14 @@ import {
 import { type ConfidenceBand, confidenceBand } from "./outline-modes.ts";
 import { type ClassName, classColors, nearBlack, white } from "./outline-style.ts";
 import { createVectorOverlay, withOverlayState } from "./overlay.ts";
-import type { Rgba, VectorKind, VectorOverlay, VectorStyle } from "./types.ts";
+import type {
+  DetailSize,
+  Rgba,
+  ShapeData,
+  VectorKind,
+  VectorOverlay,
+  VectorStyle,
+} from "./types.ts";
 
 export const drawModes = ["outline", "fill", "dots"] as const;
 
@@ -79,6 +86,7 @@ export interface DrawOptions {
   readonly settings: DrawSettings;
   readonly current?: CurrentObject | null;
   readonly kind?: VectorKind;
+  readonly detail?: DetailSize;
 }
 
 export interface ShownAlpha {
@@ -160,6 +168,78 @@ function centreOf(ring: ArrayLike<number>): { x: number; y: number } {
   return { x: x / count, y: y / count };
 }
 
+export interface DrawnGroups {
+  readonly visible: readonly DrawnObject[];
+  readonly main: ShapeData | null;
+  readonly below: ShapeData | null;
+  readonly scope: readonly string[];
+  readonly belowCutoff: readonly string[];
+  readonly hiddenByClass: readonly string[];
+}
+
+const noHiddenClasses: ReadonlySet<ClassName> = new Set();
+
+const hiddenOf = (settings: DrawSettings) => settings.hiddenClasses ?? noHiddenClasses;
+
+const currentDotOf = ({ settings, current }: DrawOptions) =>
+  settings.draw === "dots" ? (current?.id ?? null) : null;
+
+function groupObjects(options: DrawOptions): DrawnGroups {
+  const { objects, settings, detail } = options;
+  const hidden = hiddenOf(settings);
+  const currentDot = currentDotOf(options);
+  const visible = objects.filter((object) => !hidden.has(object.className));
+  const dotted = (object: DrawnObject) => settings.draw === "dots" && object.kind === "cell";
+  const shapesOf = (group: readonly DrawnObject[], alpha: number): ShapeData | null => {
+    if (group.length === 0) return null;
+    const colored = (object: DrawnObject) =>
+      withAlpha(objectColour(object, settings.colourBy), alpha);
+    const polygons = group
+      .filter((object) => !dotted(object))
+      .map((object) => ({ ring: object.ring, color: colored(object) }));
+    const dots = group
+      .filter((object) => dotted(object) && object.id !== currentDot)
+      .map((object) => ({ ...centreOf(object.ring), color: colored(object) }));
+    return {
+      ...(detail ? { detail } : {}),
+      ...(polygons.length > 0 ? { polygons: polygonBatchFromRings(polygons) } : {}),
+      ...(dots.length > 0 ? { points: pointBatchFromPoints(dots) } : {}),
+    };
+  };
+  const below = visible.filter((object) => object.score < settings.cutoff);
+  const above = visible.filter((object) => object.score >= settings.cutoff);
+  return {
+    visible,
+    main: shapesOf(above, 1),
+    below: shapesOf(below, belowCutoffAlpha),
+    scope: objects.map((object) => object.id),
+    belowCutoff: below.map((object) => object.id),
+    hiddenByClass: objects
+      .filter((object) => hidden.has(object.className))
+      .map((object) => object.id),
+  };
+}
+
+export function createObjectGrouping(): (options: DrawOptions) => DrawnGroups {
+  let known: { readonly from: readonly unknown[]; readonly groups: DrawnGroups } | null = null;
+  return (options) => {
+    const { objects, settings } = options;
+    const from = [
+      objects,
+      hiddenOf(settings),
+      settings.cutoff,
+      settings.colourBy,
+      settings.draw === "dots",
+      currentDotOf(options),
+      options.detail,
+    ];
+    if (known === null || known.from.some((value, index) => value !== from[index])) {
+      known = { from, groups: groupObjects(options) };
+    }
+    return known.groups;
+  };
+}
+
 function styleOf(settings: DrawSettings, dashed: boolean): Partial<VectorStyle> {
   return {
     fillOpacity: settings.draw === "fill" ? filledAlpha : 0,
@@ -170,52 +250,41 @@ function styleOf(settings: DrawSettings, dashed: boolean): Partial<VectorStyle> 
   };
 }
 
-export function drawObjectOverlays(options: DrawOptions): DrawnOverlays {
+export function drawObjectOverlays(
+  options: DrawOptions,
+  groupsOf: (options: DrawOptions) => DrawnGroups = groupObjects,
+): DrawnOverlays {
   const { settings } = options;
   const kind = options.kind ?? "nuclei";
-  const hidden = settings.hiddenClasses ?? new Set<ClassName>();
-  const visible = options.objects.filter((object) => !hidden.has(object.className));
-  const below = visible.filter((object) => object.score < settings.cutoff);
-  const above = visible.filter((object) => object.score >= settings.cutoff);
+  const groups = groupsOf(options);
   const share = clampOpacity(settings.opacity) / 100;
   const opacity = layerOpacityOf(share);
   const shown: ShownAlpha[] = [];
-  const dotted = (object: DrawnObject) => settings.draw === "dots" && object.kind === "cell";
-  const ringOnly = (object: DrawnObject) => dotted(object) && object.id === options.current?.id;
-  const asDot = (object: DrawnObject) => dotted(object) && !ringOnly(object);
 
-  const overlayFor = (group: readonly DrawnObject[], part: string, dashed: boolean) => {
-    if (group.length === 0) return [];
+  const overlayFor = (shapes: ShapeData | null, part: string, dashed: boolean) => {
+    if (shapes === null) return [];
     const alpha = dashed ? belowCutoffAlpha : 1;
-    const colored = (object: DrawnObject) =>
-      withAlpha(objectColour(object, settings.colourBy), alpha);
-    const polygons = group
-      .filter((object) => !asDot(object) && !ringOnly(object))
-      .map((object) => ({ ring: object.ring, color: colored(object) }));
-    const dots = group
-      .filter(asDot)
-      .map((object) => ({ ...centreOf(object.ring), color: colored(object) }));
     const overlay = createVectorOverlay({
       id: `${options.id}:${part}`,
       kind,
-      shapes: {
-        ...(polygons.length > 0 ? { polygons: polygonBatchFromRings(polygons) } : {}),
-        ...(dots.length > 0 ? { points: pointBatchFromPoints(dots) } : {}),
-      },
+      shapes,
       style: styleOf(settings, dashed),
     });
     shown.push({
       part,
       outline: share * alpha,
       fill: settings.draw === "fill" ? share * alpha * shownAlphaOf(filledAlpha) : 0,
-      dot: dots.length > 0 ? share * alpha : null,
+      dot: shapes.points ? share * alpha : null,
     });
     return [withOverlayState(overlay, { opacity })];
   };
 
-  const overlays = [...overlayFor(above, "main", false), ...overlayFor(below, "below", true)];
+  const overlays = [
+    ...overlayFor(groups.main, "main", false),
+    ...overlayFor(groups.below, "below", true),
+  ];
   const picked = options.current;
-  const current = picked ? visible.find((object) => object.id === picked.id) : undefined;
+  const current = picked ? groups.visible.find((object) => object.id === picked.id) : undefined;
   if (picked && current) {
     const ring = createVectorOverlay({
       id: `${options.id}:current`,
@@ -235,10 +304,8 @@ export function drawObjectOverlays(options: DrawOptions): DrawnOverlays {
   return {
     overlays,
     shown,
-    scope: options.objects.map((object) => object.id),
-    belowCutoff: below.map((object) => object.id),
-    hiddenByClass: options.objects
-      .filter((object) => hidden.has(object.className))
-      .map((object) => object.id),
+    scope: groups.scope,
+    belowCutoff: groups.belowCutoff,
+    hiddenByClass: groups.hiddenByClass,
   };
 }

@@ -129,12 +129,28 @@ test("the key changes with the tier and the dot radius and with nothing else", (
   assert.notEqual(lodKey(chooseLod(stats, scaleFor(1))), lodKey(chooseLod(stats, scaleFor(3))));
 });
 
-test("dots sit at the centre of each small shape in its opaque colour", () => {
+test("dots sit at the centre of each small shape in its colour", () => {
   const batch = squares(600, [400]);
   const centres = smallShapeCentres(batch, lodStats(batch));
   assert.equal(centres.count, 600);
   assert.deepEqual([...centres.positions.subarray(0, 2)], [3, 3]);
-  assert.deepEqual([...centres.colors.subarray(0, 4)], [200, 40, 40, 255]);
+  assert.deepEqual([...centres.colors.subarray(0, 4)], [...batch.colors.subarray(0, 4)]);
+});
+
+test("a dimmed cell stays dimmed as a dot", () => {
+  const batch = squares(600);
+  batch.colors[3] = 128;
+  batch.colors[7] = 255;
+  const { colors } = smallShapeCentres(batch, lodStats(batch));
+  assert.deepEqual([colors[3], colors[7]], [128, 255]);
+});
+
+test("a given detail size decides the tier of a small part of a large set", () => {
+  const detail = { count: 1000, size: 10 };
+  assert.equal(lodStats(squares(20)).engaged, false);
+  assert.equal(lodStats(squares(20), detail).engaged, true);
+  assert.equal(lodStats(squares(20), detail).nucleusSize, 10);
+  assert.equal(lodStats(squares(20), { count: 499, size: 10 }).engaged, false);
 });
 
 test("the density texture covers the shapes, is capped in size and carries their colour", () => {

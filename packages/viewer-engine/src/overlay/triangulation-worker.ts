@@ -74,6 +74,11 @@ export function createPolygonBatchInWorker(
       batch.colors.buffer,
     ];
     if (batch.holeStarts) transfer.push(batch.holeStarts.buffer);
-    worker.postMessage(batch, transfer);
+    try {
+      worker.postMessage(batch, transfer);
+    } catch (error) {
+      worker.terminate();
+      reject(error instanceof Error ? error : new Error("The batch could not be sent"));
+    }
   });
 }

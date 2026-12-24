@@ -70,3 +70,17 @@ test("a bad batch rejects with the validation message", async () => {
     /Batch starts must begin at 0 and end at the vertex count/,
   );
 });
+
+test("a batch that cannot be sent rejects and lets the worker go", async () => {
+  const { worker, terminated } = loopbackWorker();
+  const refusing: TriangulationWorker = {
+    ...worker,
+    postMessage() {
+      throw new DOMException("The buffer is already gone", "DataCloneError");
+    },
+  };
+  await assert.rejects(createPolygonBatchInWorker(squares(2), { spawn: () => refusing }), {
+    name: "DataCloneError",
+  });
+  assert.equal(terminated(), true);
+});

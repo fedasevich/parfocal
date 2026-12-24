@@ -50,9 +50,9 @@ export interface CulledDraw {
 }
 
 export function cullShapes(shapes: ShapeData): CulledShapes | null {
-  const { polygons } = shapes;
+  const { polygons, detail } = shapes;
   if (!polygons || polygons.count === 0) return null;
-  const stats = lodStats(polygons);
+  const stats = lodStats(polygons, detail);
   if (!stats.engaged) return null;
   const smallIds = smallShapeIds(polygons.count, stats);
   const unordered = smallShapeCentres(polygons, stats);

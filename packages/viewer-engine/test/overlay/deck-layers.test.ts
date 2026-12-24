@@ -499,3 +499,21 @@ test("under 500 nuclei a view changes nothing", () => {
     builder.lodKey([layer], nucleusPx(9), [200, 200, 250, 250]),
   );
 });
+
+test("the parts of one cell set change detail together, however few cells a part holds", () => {
+  const builder = createOverlayLayerBuilder();
+  const detail = { count: 1100, size: Math.hypot(6, 6) };
+  const part = (id: string, count: number) => {
+    const overlay = nuclei(count);
+    return { ...overlay, id, shapes: { ...overlay.shapes, detail } };
+  };
+  const parts = [part("many", 1000), part("few", 100)];
+  assert.deepEqual(visibleIds(builder.build(parts, nucleusPx(5))), [
+    "overlay:many:dots",
+    "overlay:few:dots",
+  ]);
+  assert.deepEqual(
+    visibleIds(builder.build(parts, nucleusPx(8))).filter((id) => id.endsWith(":outlines")),
+    ["overlay:many:outlines", "overlay:few:outlines"],
+  );
+});

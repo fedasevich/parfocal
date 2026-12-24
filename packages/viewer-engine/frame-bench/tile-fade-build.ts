@@ -14,6 +14,8 @@ await build({
     outDir: fileURLToPath(new URL(`../node_modules/.cache/tile-fade/${name}`, import.meta.url)),
     emptyOutDir: true,
     chunkSizeWarningLimit: 4096,
-    rolldownOptions: { input: { bench: `${page}/tile-fade-bench.html` } },
+    rolldownOptions: {
+      input: { bench: `${page}/tile-fade-bench.html`, opacity: `${page}/object-opacity.html` },
+    },
   },
 });

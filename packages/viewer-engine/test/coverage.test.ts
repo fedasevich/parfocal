@@ -224,3 +224,24 @@ test("bits round trip through base64", () => {
     assert.deepEqual(decodeBits(text, length), bits);
   }
 });
+
+test("the seen share reads each byte once and leaves out the bits past the grid", () => {
+  const grid = { cell: 64, columns: 7, rows: 3 };
+  let reads = 0;
+  const counted = (bytes: readonly number[]) =>
+    new Proxy(Uint8Array.from(bytes), {
+      get: (bits, name) => {
+        reads += 1;
+        return Reflect.get(bits, name) as unknown;
+      },
+    });
+  const seen = { grid, seen: counted([0b10110001, 0b11111111, 0b11110001]) };
+  const tissue = { grid, tissue: counted([0b11110000, 0b00000011, 0b11111111]) };
+  assert.deepEqual(coverageShare(seen, tissue), {
+    seen: 3 + 2 + 2,
+    of: 4 + 2 + 5,
+    share: 7 / 11,
+    basis: "tissue",
+  });
+  assert.equal(reads, 9);
+});

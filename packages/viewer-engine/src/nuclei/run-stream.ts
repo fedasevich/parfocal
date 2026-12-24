@@ -8,6 +8,7 @@ import { RebuildGate } from "./rebuild-gate.ts";
 import type { Lineage, SceneBlock, StreamedScene } from "./streamed-scene.ts";
 
 export const POLL_MS = 1000;
+export const RETRIES = 5;
 export const APPEND_SLICE = 1000;
 
 export const runStatuses = [
@@ -177,7 +178,13 @@ export class RunStream {
     if (this.cancelRequested || endedStatuses.has(this.status)) return;
     this.cancelRequested = true;
     this.report();
-    await this.options.source.cancel();
+    try {
+      await this.options.source.cancel();
+    } catch (error) {
+      this.cancelRequested = false;
+      this.report();
+      throw error;
+    }
     this.wake.abort();
   }
 
@@ -210,10 +217,7 @@ export class RunStream {
     const { source } = this.options;
     const signal = this.aborter.signal;
     while (!signal.aborted) {
-      const page = await source.page(this.cursor, signal).catch((error: unknown) => {
-        if (signal.aborted) return null;
-        throw error;
-      });
+      const page = await this.retried(() => source.page(this.cursor, signal), signal);
       if (page === null || signal.aborted) break;
       this.status = page.status;
       if (page.total !== null) this.total = page.total;
@@ -235,19 +239,28 @@ export class RunStream {
     return this.progress();
   }
 
+  private async retried<T>(ask: () => Promise<T>, signal: AbortSignal): Promise<T | null> {
+    const wait = this.options.wait ?? waitFor;
+    for (let attempt = 1; ; attempt++) {
+      try {
+        return await ask();
+      } catch (error) {
+        if (signal.aborted) return null;
+        if (attempt > RETRIES) throw error;
+        await wait((this.options.pollMs ?? POLL_MS) * attempt, signal);
+        if (signal.aborted) return null;
+      }
+    }
+  }
+
   private async take(area: StreamArea, signal: AbortSignal): Promise<void> {
     const { lineage, scene, source } = this.options;
     const yieldTask = this.options.yieldTask ?? nextTask;
     const held = scene.seqOf(lineage, area.unit);
     if (held === undefined || held < area.seq) {
       const polygons =
-        area.objects > 0
-          ? await source.objects(area, signal).catch((error: unknown) => {
-              if (signal.aborted) return [];
-              throw error;
-            })
-          : [];
-      if (signal.aborted) return;
+        area.objects > 0 ? await this.retried(() => source.objects(area, signal), signal) : [];
+      if (polygons === null || signal.aborted) return;
       const slice = this.options.slice ?? APPEND_SLICE;
       const parts = Math.max(1, Math.ceil(polygons.length / slice));
       for (let part = 0; part < parts; part++) {
