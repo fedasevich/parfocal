@@ -3815,6 +3815,8 @@ msgid "Adjust the drawn outline if it is wrong."
 msgstr ""
 
 #: src/screens/disagreements/outline-settle.tsx
+#: src/screens/review/object-card.tsx
+#: src/viewer/stage-guided-card.tsx
 msgid "Adjust the outline"
 msgstr ""
 
@@ -5253,6 +5255,10 @@ msgstr ""
 
 #: src/viewer/stage-outline-tools.tsx
 msgid "Cancel drawing"
+msgstr ""
+
+#: src/viewer/stage-shape-edit.tsx
+msgid "Cancel drops only this outline change. Your decision and its reasons stay saved."
 msgstr ""
 
 #: ../../packages/ui/src/components/annotate-task.tsx

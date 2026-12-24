@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from "./a11y.ts";
+import { keepDecisions } from "./keep-decisions.ts";
 import { slidePoint } from "./slide-point.ts";
 
 const p07 = "00000000-0000-4000-8003-000000000007";
@@ -261,6 +262,37 @@ test("Esc leaves the drawing for the copy, then the copy, with nothing stored", 
   await page.keyboard.press("Escape");
   await expect(editor(page)).toHaveCount(0);
   expect(edits).toEqual([]);
+});
+
+test("a saved Boundary is off reason still offers the outline after a reload, and Cancel keeps it", async ({
+  page,
+}) => {
+  await keepDecisions(page);
+  for (const wanted of ["T5", "T4"]) {
+    const panel = await openGuided(page, wanted);
+    await boundaryIsOff(page, panel);
+    await expect(page.getByTestId("outline-cancel-note")).toContainText("reasons stay saved");
+    await button(page, "Cancel").click();
+    await expect(editor(page)).toHaveCount(0);
+    const chip = panel.getByRole("button", { name: "Boundary is off" });
+    await expect(chip).toHaveAttribute("aria-pressed", "true");
+    await panel.getByRole("button", { name: "Adjust the outline" }).click();
+    await expect(editor(page)).toHaveAttribute("data-editing", wanted);
+    await expect(chip).toHaveAttribute("aria-pressed", "true");
+    await button(page, "Cancel").click();
+
+    await page.reload();
+    await openGuided(page, wanted);
+    await expect(panel.getByTestId("stage-review-object")).toHaveAttribute(
+      "data-decision",
+      "disagree",
+    );
+    await panel.getByRole("button", { name: "Adjust the outline" }).click();
+    await expect(editor(page)).toHaveAttribute("data-editing", wanted);
+    await button(page, "Cancel").click();
+    await expect(editor(page)).toHaveCount(0);
+    await expect(panel.getByRole("button", { name: "Adjust the outline" })).toBeVisible();
+  }
 });
 
 test("a long outline opens thinned, and the thinning alone is not a change", async ({ page }) => {

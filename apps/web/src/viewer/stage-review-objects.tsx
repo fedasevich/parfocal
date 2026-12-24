@@ -997,6 +997,7 @@ export function StageReviewObjects({
               edited={currentFix !== undefined}
               work={outlineWork}
               drawn={currentItem?.drawn ?? false}
+              answered={session.decisions.has(current)}
               canSplit={canSplit}
               merging={(merging.includes(current) ? merging : [current, ...merging]).length}
               crossing={outlineCrossing.length > 0}

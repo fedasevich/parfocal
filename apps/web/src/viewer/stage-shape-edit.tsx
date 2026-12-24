@@ -203,6 +203,7 @@ export function StageShapeEditBar({
   asking = false,
   work = null,
   drawn = false,
+  answered = false,
   onTool,
   onRestore,
   onMerge,
@@ -221,6 +222,7 @@ export function StageShapeEditBar({
   asking?: boolean;
   work?: OutlineWork | null;
   drawn?: boolean;
+  answered?: boolean;
   onTool: (tool: ShapeTool) => void;
   onRestore: () => void;
   onMerge?: () => void;
@@ -281,6 +283,11 @@ export function StageShapeEditBar({
           onCommit={onDone}
           onDiscard={onCancel}
         />
+      ) : null}
+      {tool === "handles" && answered ? (
+        <p data-testid="outline-cancel-note" className="m-0 text-caption text-fg-dim">
+          {t`Cancel drops only this outline change. Your decision and its reasons stay saved.`}
+        </p>
       ) : null}
       <div className={drawing ? "hidden" : "flex flex-wrap gap-2"}>
         <Button

@@ -3,9 +3,11 @@ import type { ReviewObject } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
 import { Icon } from "@parfocal/ui/components/icon";
 import { Keycap } from "@parfocal/ui/components/keycap";
+import { TextLink } from "@parfocal/ui/components/text-link";
 import { type ReactNode, useMemo } from "react";
 import { reviewConfidence } from "../screens/review/ai-wording.ts";
 import { cardText } from "../screens/review/decision-style.ts";
+import { disagreeOptions } from "../screens/review/disagree-reasons.ts";
 import { noteAction } from "../screens/review/note-key.ts";
 import { CardPart, ObjectCard, ObjectDots } from "../screens/review/object-card.tsx";
 import { ObjectEditHistory, useObjectEditHistory } from "../screens/review/object-edit-history.tsx";
@@ -85,26 +87,26 @@ export function StageGuidedCard({
   const kept = answer(object.object);
   const history = useObjectEditHistory(session.taskId, session.slideId, object.object);
   const note = kept ? (
-    <button
-      type="button"
-      onClick={onNote}
-      className="inline-flex w-fit cursor-pointer items-center gap-1.5 border-0 bg-transparent p-0 text-body-sm font-medium text-fg-dim hover:text-fg"
-    >
+    <TextLink tone="quiet" onClick={onNote}>
       <Icon name="comment" />
       {kept.note || kept.reasons.length ? <Trans>Decision notes</Trans> : <Trans>Add a note</Trans>}
       <Keycap action={noteAction} size="sm" />
-    </button>
+    </TextLink>
   ) : null;
   const fixesShown = !readOnly && answersOff === undefined;
   const redoOffered = fixesShown && !fix.editing && fix.offered && kept?.value === "disagree";
   const editShape = fixesShown ? fix.onEditShape : null;
+  const boundary = disagreeOptions(object.kind, object.class_name, session.classes).find(
+    (option) => option.code === "boundary_off",
+  )?.label;
+  const boundaryOff = boundary !== undefined && (kept?.reasons.includes(boundary) ?? false);
   const fixRow =
     redoOffered || editShape !== null ? (
       <div data-testid="object-fix-row" className="flex flex-wrap items-center gap-2">
         {editShape === null ? null : (
           <Button onClick={editShape}>
             <Icon name="poly" />
-            <Trans>Edit shape</Trans>
+            {boundaryOff ? <Trans>Adjust the outline</Trans> : <Trans>Edit shape</Trans>}
             <Keycap keys="↵" size="sm" />
           </Button>
         )}
@@ -113,7 +115,11 @@ export function StageGuidedCard({
             {editShape === null ? (
               <Button onClick={() => fix.onFix("outline")}>
                 <Icon name="pen" />
-                <Trans>Redraw the outline</Trans>
+                {boundaryOff ? (
+                  <Trans>Adjust the outline</Trans>
+                ) : (
+                  <Trans>Redraw the outline</Trans>
+                )}
               </Button>
             ) : null}
             <Button onClick={() => fix.onFix("type")}>

@@ -439,6 +439,11 @@ export function ObjectCard({
   );
   const claimLine = text.above !== null ? "above" : style.kind === "agree" ? "question" : null;
   if (disagreeOpen) {
+    const options = disagreeOptions(object.kind, object.class_name, classes);
+    const boundary = options.find((option) => option.code === "boundary_off")?.label;
+    const boundaryOff = boundary !== undefined && (answer?.reasons.includes(boundary) ?? false);
+    const adjustable = boundaryOff && !readOnly && !editing;
+    const outlineFix = fixes.includes("shape") ? "shape" : "outline";
     return (
       <div className="grid gap-4">
         {where}
@@ -472,7 +477,7 @@ export function ObjectCard({
             aria-label={t`What is wrong`}
             className="m-0 flex min-w-0 flex-wrap gap-2 border-0 p-0"
           >
-            {disagreeOptions(object.kind, object.class_name, classes).map(({ label: reason }) => (
+            {options.map(({ label: reason }) => (
               <FilterChip
                 key={reason}
                 pressed={answer?.reasons.includes(reason) ?? false}
@@ -483,13 +488,19 @@ export function ObjectCard({
               </FilterChip>
             ))}
           </fieldset>
+          {adjustable ? (
+            <Button className="w-fit" onClick={() => onFix(outlineFix)}>
+              <Icon name="poly" />
+              <Trans>Adjust the outline</Trans>
+            </Button>
+          ) : null}
           {note}
         </CardPart>
         {readOnly || editing ? null : (
           <CardPart part="fix" label={t`Fix it yourself, optional`}>
             {typePicker ?? (
               <div className="flex flex-wrap items-center gap-2">
-                {fixes.includes("shape") ? (
+                {adjustable ? null : fixes.includes("shape") ? (
                   <Button onClick={() => onFix("shape")}>
                     <Icon name="poly" />
                     <Trans>Edit shape</Trans>
