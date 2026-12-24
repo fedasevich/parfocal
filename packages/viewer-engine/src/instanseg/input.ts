@@ -147,7 +147,12 @@ export function networkInput(planes: Float32Array, height: number, width: number
   const paddedHeight = paddedSize(height);
   const paddedWidth = paddedSize(width);
   const pixels = new Float32Array(3 * paddedHeight * paddedWidth);
-  const reflect = (index: number, size: number) => (index < size ? index : 2 * (size - 1) - index);
+  const reflect = (index: number, size: number) => {
+    if (index < size) return index;
+    if (size === 1) return 0;
+    const turn = index % (2 * (size - 1));
+    return turn < size ? turn : 2 * (size - 1) - turn;
+  };
   for (let channel = 0; channel < 3; channel += 1) {
     for (let row = 0; row < paddedHeight; row += 1) {
       const sourceRow = reflect(row, height);

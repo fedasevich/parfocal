@@ -90,4 +90,14 @@ describe("InstanSeg input", () => {
     const same = instansegInput({ data: rgba, width: 64, height: 48, channels: 4 }, 0.5);
     assert.deepEqual([same.height, same.width], [48, 64]);
   });
+
+  it("mirrors a strip narrower than its padding instead of reading the next row or channel", () => {
+    const planes = Float32Array.from({ length: 3 * 3 * 3 }, (_, index) => Math.floor(index / 9));
+    const { pixels, paddedHeight, paddedWidth } = networkInput(planes, 3, 3);
+    const plane = paddedHeight * paddedWidth;
+    for (let channel = 0; channel < 3; channel++) {
+      const seen = new Set(pixels.subarray(channel * plane, (channel + 1) * plane));
+      assert.deepEqual([...seen], [channel]);
+    }
+  });
 });
