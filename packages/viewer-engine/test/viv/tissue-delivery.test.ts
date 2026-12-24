@@ -145,6 +145,22 @@ describe("the real opener delivers the tissue box to the viewer", () => {
     }
   });
 
+  it("opens fitted to the whole scan when the stored box never answers", async () => {
+    const whole = fitCamera(extent, new FakeContainer().rect, limits, null);
+    const { engine } = openWith({
+      ...sidecar("with-box.json"),
+      fetch: (input, init) =>
+        new Request(input).url.includes("/sidecar/") ? new Promise(() => {}) : fetch(input, init),
+    });
+    const late = new Promise<string>((resolve) => {
+      setTimeout(() => resolve("still waiting"), 3000).unref();
+    });
+    const opened = engine.openSlide({ id: "stalled" }).then(() => "opened");
+    assert.equal(await Promise.race([opened, late]), "opened");
+    assertCamera(engine.getCamera(), whole);
+    engine.dispose();
+  });
+
   it("prefers a box the caller already holds over the stored file", async () => {
     const held = { x: 0, y: 0, width: extent.width / 2, height: extent.height / 2 };
     const { engine, container } = openWith({ tissue: held, ...sidecar("with-box.json") });
