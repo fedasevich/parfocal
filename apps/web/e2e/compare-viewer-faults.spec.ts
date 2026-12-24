@@ -5,6 +5,50 @@ test.use({ viewport: { width: 1440, height: 900 } });
 
 type SlowImages = { on: boolean; held: number; release: () => void };
 
+type Counted = { counts: Record<string, number>; stop: () => void };
+
+async function countRenders(page: Page) {
+  await page.evaluate(() => {
+    const parts: Record<string, string> = {
+      viewer: "main",
+      stage: '[data-testid="slide-stage"]',
+      crosshair: '[data-pane="right"] [data-slot="crosshair"]',
+    };
+    const counts: Record<string, number> = { viewer: 0, stage: 0, crosshair: 0 };
+    const seen: Record<string, unknown> = {};
+    let on = true;
+    const look = () => {
+      for (const [name, selector] of Object.entries(parts)) {
+        const node = document.querySelector(selector) as Record<string, unknown> | null;
+        const key =
+          node === null ? undefined : Object.keys(node).find((k) => k.startsWith("__reactProps$"));
+        const props = node === null || key === undefined ? undefined : node[key];
+        if (seen[name] !== undefined && props !== seen[name])
+          counts[name] = (counts[name] ?? 0) + 1;
+        seen[name] = props;
+      }
+      if (on) requestAnimationFrame(look);
+    };
+    look();
+    Object.assign(window, { counted: { counts, stop: () => (on = false) } });
+  });
+  return async () =>
+    page.evaluate(() => {
+      const { counts, stop } = (window as unknown as { counted: Counted }).counted;
+      stop();
+      return counts;
+    });
+}
+
+async function scriptClock(page: Page) {
+  const client = await page.context().newCDPSession(page);
+  await client.send("Performance.enable");
+  return async () => {
+    const { metrics } = await client.send("Performance.getMetrics");
+    return (metrics.find((item) => item.name === "ScriptDuration")?.value ?? 0) * 1000;
+  };
+}
+
 async function readyPair(page: Page) {
   await openCompare(page);
   await expect(stillEngineOn(page, "right")).toHaveAttribute("data-state", "ready", {
@@ -14,6 +58,54 @@ async function readyPair(page: Page) {
   if (left === null) throw new Error("no left pane");
   return left;
 }
+
+test("a pointer move over a compared slide draws the crosshair and not the whole viewer", async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  const left = await readyPair(page);
+  await page.mouse.move(left.x + 100, left.y + 300);
+  await page.waitForTimeout(500);
+  const read = await countRenders(page);
+  const clock = await scriptClock(page);
+  const before = await clock();
+  await page.mouse.move(left.x + 400, left.y + 500, { steps: 100 });
+  await page.waitForTimeout(100);
+  const spent = await clock();
+  const counts = await read();
+  test.info().annotations.push({
+    type: "script ms per move",
+    description: ((spent - before) / 100).toFixed(2),
+  });
+  expect(counts["crosshair"]).toBeGreaterThan(10);
+  expect(counts["stage"]).toBeLessThanOrEqual(2);
+  expect(counts["viewer"]).toBeLessThanOrEqual(2);
+});
+
+test("a wheel zoom in compare moves the other pane and does not draw the whole viewer", async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  const left = await readyPair(page);
+  await page.mouse.move(left.x + 300, left.y + 400);
+  await page.waitForTimeout(500);
+  const read = await countRenders(page);
+  const clock = await scriptClock(page);
+  const before = await clock();
+  for (let step = 0; step < 20; step += 1) {
+    await page.mouse.wheel(0, step < 10 ? -60 : 60);
+    await page.waitForTimeout(30);
+  }
+  await page.waitForTimeout(400);
+  const spent = await clock();
+  const counts = await read();
+  test.info().annotations.push({
+    type: "script ms for the zoom",
+    description: (spent - before).toFixed(0),
+  });
+  expect(counts["crosshair"]).toBeGreaterThan(5);
+  expect(counts["viewer"]).toBeLessThanOrEqual(2);
+});
 
 test("an automatic line up that ends after another slide was picked is dropped", async ({
   page,

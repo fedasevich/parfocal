@@ -27,7 +27,8 @@ import type { ViewerTab } from "../screens/viewer/viewer-scenes.ts";
 import { usePeekKey } from "../screens/viewer-tools/slide-peek.tsx";
 import { usePageTitleDetail } from "../shell/page-title.ts";
 import { ReviewCommentObjects, SlideReferences } from "./comment-reach.tsx";
-import { useCompare } from "./compare-panes.tsx";
+import { CompareHost, useStageCompare } from "./compare-host.tsx";
+import type { CompareInput } from "./compare-panes.tsx";
 import { FirstReadGuard } from "./first-read-guard.tsx";
 import { LiveTopBar } from "./live-top-bar.tsx";
 import { useModeCorrection } from "./mode-correction.ts";
@@ -590,7 +591,8 @@ function GuardedViewer({
   };
   const openCompare = () => onLayout?.({ layout: "compare", withSlideId });
   const closeCompare = () => onLayout?.({ layout: undefined, withSlideId: undefined });
-  const compare = useCompare(
+  const { store: compareStore, compare } = useStageCompare(slideId);
+  const compareInput: CompareInput | null =
     layout === "compare" && onLayout !== undefined
       ? {
           projectId,
@@ -610,13 +612,13 @@ function GuardedViewer({
             }),
           onClose: closeCompare,
         }
-      : null,
-  );
+      : null;
   return (
     <main
       className="flex h-screen flex-col bg-chrome text-fg"
       data-testid={focus ? "focus-mode" : undefined}
     >
+      <CompareHost slideId={slideId} input={compareInput} store={compareStore} />
       {focus ? null : (
         <LiveTopBar
           projectId={projectId}
