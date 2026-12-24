@@ -17,6 +17,10 @@
 | 4 | small | `viv/pixel-slide.ts` | A `tissue.json` request that never answers keeps the slide from opening at all. The web app passes no `tissueUrl` today, so nobody can meet this yet. | Not open after 3 s | Opens fitted to the whole scan after at most 1 s of extra waiting | Fixed, with a test in `test/viv/tissue-delivery.test.ts`. |
 | 5 | small | `viv/viv-levels.ts`, `boxDownsampleToInterleaved` | A tile that needs no downsampling still runs the averaging loops. This runs in the decode workers. | 1.07, 4.27 and 17.00 ms for 256, 512 and 1024 px tiles | 0.18, 0.88 and 2.91 ms | Fixed. The output is the same, and the existing pixel tests cover it. |
 | 6 | small | `camera/registration.ts`, called by `compare-panes.tsx` | Lining up two slides runs on the main thread after one click. | 54, 127, 222 and 284 ms for 512x256, 512x512, 256x512 and 200x600 px images | not changed | Proposed task: move the search to a worker. Inlining the sampling was tried, was slower (63 to 325 ms) and was taken out. |
+| 7 | serious | `pixel-source/tiff/jpeg2000/jpeg2000-decoder.ts`, `decodeBlock` | When the OpenJPEG module cannot be loaded, healthy tissue is drawn as a flat grey tile and the read counts as a success, so nothing asks again. Make the first load fail and read a tile of `synthetic-jp2k-33005.tiff`. | A grey tile | The read is rejected and the next read draws the tissue | Fixed. `test/pixel-source/jpeg2000-load.test.ts` fails without it. Damaged tiles stay grey, as ADR 0111 (JPEG 2000 in the decode workers) says. |
+| 8 | medium | `pixel-source/tiff/tiff-source.ts`, `loadOffsets`, and the `DeferredArray` of geotiff | On a TIFF without tile offsets in the index, a tile whose offset could not be read never loads again. Fail the offset table and the single offset, then recover and read the tile again. | Every later read of the tile fails | The next read asks again and succeeds | Fixed in `loadTileOffsets`, with a test in `test/decode/tile-requests.test.ts`. |
+| 9 | small | `pixel-source/tiff/tiff-source.ts`, `probeFile` | A network fault during the JPEG probe keeps the slower script decoder until the slide is closed. The picture is right, only slower. | Script decoder for good | The next read probes again, at most three probes in all | Fixed, with two tests in `test/pixel-source/native-jpeg.test.ts`. A decoder error still keeps the script decoder, as ADR 0110 (native JPEG decode and tissue fit) says. |
+| 10 | medium | `decode/worker-runtime.ts` | A decode worker whose open failed once fails every later tile it is given, and it is free again first. Two workers, one failed open, ten reads. | 9 of 10 reads fail | 0 of 10 fail | Fixed. The worker opens the slide again for its next read. The test is in `test/decode/worker-failure.test.ts`. |
 
 The times in rows 5 and 6 come from Node on the same Mac, not from the browser. They are means of 40 runs and the median of 3 runs.
 
@@ -25,8 +29,8 @@ The times in rows 5 and 6 come from Node on the same Mac, not from the browser. 
 | Part | Scope | State |
 | --- | --- | --- |
 | 1 | Drawing core: `viv`, `engine`, `camera`, `memory`, `workers` | read, this file |
-| 2 | Input | read, no suspicion tested yet, nothing fixed |
-| 3 | Pixel sources and decoding | read, no suspicion tested yet, nothing fixed |
+| 2 | Input | read, suspicion 5 not tested yet |
+| 3 | Pixel sources and decoding | read, suspicions 1, 2, 3 and 4 shown and fixed (findings 7, 8, 9 and 10), 6, 7, 8, 9 and 10 not tested yet |
 | 4 | Overlays, nuclei, patches and seen area | not started |
 | 5 | Models in the browser: instanseg, learner, sam, access | not started |
 | 6 | `apps/web/src/viewer`, first part | not started |
@@ -160,16 +164,12 @@ Whether they also fail on Linux CI is `TODO`.
 
 ## Parts 2 and 3: input, pixel sources and decoding
 
-Both parts were read whole on 2026-12-24. The reading used up the agent's context before any test was written. So this section holds no finding, only suspicions from the code, and no source file was changed. Nothing here was run or measured.
+Both parts were read whole on 2026-12-24. The first four suspicions, about one short network fault, were then shown by tests and fixed. They are findings 7, 8, 9 and 10 at the top. The six below keep their numbers and are not tested yet, so they are not findings. The next one to test is number 5, the page style left behind by the compare view.
 
 ### Suspected, not shown
 
-The order is the order in which to test them. The first four could leave a wrong, missing or slow picture after one short network fault.
+The order is the order in which to test them.
 
-1. A failed load of the OpenJPEG module may show healthy tissue as a flat grey tile. `Jpeg2000Decoder.decodeBlock` calls `decodeCodestream` inside a `try` whose `catch` returns the damaged tile, and `decodeCodestream` also loads the module. The read then counts as a success, so nothing offers a retry. ADR 0111 (JPEG 2000 in the decode workers) chose grey for damaged tiles, not for a failed download. A test that makes the first module load fail and expects a rejected read would show it. The likely fix is to await `loadOpenJpeg()` before the `try`.
-2. A tile may never load again after one failed read of its offset. The `DeferredArray` of geotiff keeps the rejected promise in `fetchIndexPromises` and `fullFetchPromise`, and `loadOffsets` in `tiff-source.ts` keeps its own swallowed failure. It concerns TIFF slides opened without tile offsets in the index. A fetch that fails twice inside the offset table and then recovers, followed by a second read of the same tile, would show it.
-3. One network fault during the JPEG probe may keep a worker on the slower script decoder until the slide is closed. `probeFile` in `tiff-source.ts` turns every error into "unavailable", and `decide` keeps the answer. ADR 0110 (native JPEG decode and tissue fit) asks for that on a decoder error and does not mention a network error. A fetch that fails once during the probe, followed by `decodeReport()`, would show it.
-4. One decode worker that fails to open may fail its share of all later tiles. `worker-runtime.ts` keeps the rejected `opened` promise, `worker-reader.ts` rejects `ready` but leaves the worker in the pool, and a worker that fails at once is free again first. The Viv route does report the error. A pool of two in-process workers where one open fails, then ten reads, would show it.
 5. Leaving the compare view may leave `overscroll-behavior: none` on the page. Two bindings in `dom-input.ts` each save and restore the style of the root element, so disposing them in the order they were made restores the value the first one set. Two bindings on one document, disposed in that order, would show it.
 6. The NDPI reader may hold up to 576 MiB of decoded pixels, because each of the six workers has its own cache of 96 MiB. That is the sum of the limits, not a measurement. The heap of each worker after a long pan on a large NDPI slide would show it.
 7. `compose` in `ome-zarr-source.ts` reads the chunks of a window one after another when one of them is absent. A window of four chunks through a store with a fixed delay would show whether it takes three or four round trips instead of one.
