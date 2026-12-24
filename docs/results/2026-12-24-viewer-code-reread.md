@@ -54,8 +54,16 @@
 | 40 | medium | `annotate-task-panel.tsx`, `run` and `confirmSelected` | A cell confirmed while the answer for the cell before it is on its way is not confirmed, and nothing says so. Hold the first answer, pick the next cell and press D. | 1 of 2 confirmed | 2 of 2 | Fixed. Confirmations wait in the same queue as the other changes, and one cell is sent once. The test is in the same file. |
 | 41 | medium | `annotate-task-panel.tsx`, `send` | An older reading of the layer that arrives after a saved change draws the old state again, until something else reads the layer. Confirm one cell, hold the reading that follows, retype another cell and let the reading go. | The cell goes back to its old class | It keeps the new class | Fixed. A saved change drops a reading that is on its way and asks for a new one 400 ms later. The test is in the same file. |
 | 42 | medium | `annotate-task-panel.tsx` and `annotations/ai-edit.ts` | A change that the server refused stays in the undo history, so the next undo does nothing that can be seen. Retype a cell, retype it again with an answer of 503 and press undo. | The undo is lost on the refused change | It takes back the first retype | Fixed. A refused change leaves the history, and a refused undo or redo can be pressed again. The app test is in the same file and `test/ai-edit.test.ts` covers the history. |
+| 43 | medium | `compare-panes.tsx` in `apps/web`, `lineUp` | An automatic line up that ends after another right slide was picked is applied to the new pair. Hold the overviews, press "Line up automatically", pick another slide and let the overviews go. | "Proposed from the overviews" on the wrong pair | The result is dropped | Fixed. `e2e/compare-viewer-faults.spec.ts` fails without it. No save of the wrong alignment was seen in the test, but the same code saves an alignment that is not zero. |
+| 44 | medium | `engine-viewer.tsx` and `compare-panes.tsx` | In compare each pointer move and each camera frame renders the whole viewer. Move the pointer 100 steps over a pane, or zoom with 20 wheel steps. | 100 renders of the viewer and 5.26 ms of script a move, 111 and 114 renders and 761 ms of script for the zoom | At most 2 renders, 1.36 and 1.34 ms a move, 439 and 327 ms for the zoom | Fixed. The state of compare lives in `compare-host.tsx` and only the panes are drawn. Two tests in the same file count the renders. |
+| 45 | medium | `engine-viewer.tsx` | The open decision note and the current object of one slide stay on the next one. Write a note on T3 and press "Next slide". | The note panel of T3 is open on the next slide, and the place to resume is saved with T3 for it | Both start empty | Fixed. `e2e/next-slide-state.spec.ts` fails without it. |
+| 46 | medium | `compare-panes.tsx` | A cursor shared from compare stands still for colleagues after the pointer left the panes, although ADR 0304 (the shared cursor frame) asks for a "gone" frame. Two pages in one room. | Still shown after 3 s | Gone | Fixed, with a test in `e2e/compare-viewer-faults.spec.ts`. |
+| 47 | medium | `patch-export-dialog.tsx` and `annotations/task-export.ts` | One lost answer while the patches are cut ends the wait with "The patches could not be cut", although the job goes on. Reject the first poll. | The dialog stops and nothing downloads | It asks again, up to 10 times in a row, and then says that the server stopped answering | Fixed. `e2e/patch-export-poll.spec.ts` fails without it. |
+| 48 | medium | `live-progress.tsx` | The progress popover counts the slides before this one as submitted. Open slide A2 in task RT-14, which is slide 9 of 12. | It gives the position less one, which is 8 | The submitted slides of the reader | Fixed. `e2e/task-progress-count.spec.ts` compares it with the reviews of the reader. |
+| 49 | medium | `live-slides.ts`, `liveSlideGroups` | The slide list takes the first review of a slide, whoever wrote it. A slide with a submitted review of a colleague and an open one of mine. | "Submitted" | "To review" | Fixed. `test/live-slides-review-state.test.ts` fails without it. |
+| 50 | medium | `annotate-task-panel.tsx` | Each click makes the list of AI objects, the reading order, every outline and every row again. Pick a row among 5,000 AI objects. | 77 and 78 ms a pick | 20 and 20 ms, about one frame | Fixed. The derived lists are kept and a row is drawn only when it changes (`ai-object-row.tsx`). `e2e/annotate-many-objects.spec.ts` fails without it. |
 
-The times in rows 5 and 6 come from Node on the same Mac, not from the browser. They are means of 40 runs and the median of 3 runs. Row 13 is also from Node, against a local server. Row 30 is from Node too, the median of 25 runs at a load of 5.5 to 7.3, so it is not a browser number. Row 15 is from headless Chrome, the median of 9 posts to 6 workers with indexes of 0.97, 5.56 and 8.46 MB of JSON. Reading the message in a worker took 1.7, 8.7 and 13.7 ms before, and parsing the text takes 1.0, 6.1 and 9.1 ms, measured on the page.
+The times in rows 5 and 6 come from Node on the same Mac, not from the browser. They are means of 40 runs and the median of 3 runs. Row 13 is also from Node, against a local server. Row 30 is from Node too, the median of 25 runs at a load of 5.5 to 7.3, so it is not a browser number. Row 15 is from headless Chrome, the median of 9 posts to 6 workers with indexes of 0.97, 5.56 and 8.46 MB of JSON. Reading the message in a worker took 1.7, 8.7 and 13.7 ms before, and parsing the text takes 1.0, 6.1 and 9.1 ms, measured on the page. Rows 44 and 50 are from the production build of the app in headless Chrome on SwiftShader, at a load of 3.0 to 4.3. Row 44 is the script time that Chrome reports, one run before and two after. Row 50 is the median of 9 picks, two runs before and two after.
 
 ## Parts
 
@@ -66,7 +74,7 @@ The times in rows 5 and 6 come from Node on the same Mac, not from the browser. 
 | 3 | Pixel sources and decoding | done, eight of nine suspicions shown and fixed (findings 7, 8, 9, 10, 12, 13, 14 and 15), one looked at and not a fault |
 | 4 | Overlays, nuclei, patches and seen area | done, ten findings (16 to 25) |
 | 5 | Models in the browser: instanseg, learner, sam, access, and `index.ts` | done, thirteen findings fixed (26 to 38) |
-| 6 | `apps/web/src/viewer`, first part | partly done: 14 of 55 files read (3,160 of 7,596 lines), four findings fixed (39 to 42), 41 files not read |
+| 6 | `apps/web/src/viewer`, first part | done, 55 files and 7,596 lines read, twelve findings fixed (39 to 50) |
 | 7 | `apps/web/src/viewer`, second part | not started |
 | 8 | `apps/web/src/viewer`, third part | not started |
 | 9 | `apps/web/src/annotations`, first part | not started |
@@ -416,7 +424,7 @@ All under `packages/viewer-engine/src`.
 
 ## Part 6: the viewer screen, first part
 
-Started on 2026-12-24 and not finished. 14 of the 55 files were read whole. The agent ran out of room, so the other 41 are listed below and nothing is known about them. The findings are 39 to 42 at the top. All four are about right or wrong, so they have no times. Each test failed on the source before the fix and passes after it.
+Read on 2026-12-24 in two sittings, all 55 files whole. The first read 14 files and gave findings 39 to 42, the second read the other 41 and gave 43 to 50. Line counts are those before the fixes.
 
 ### Looks right from the code
 
@@ -424,15 +432,17 @@ Started on 2026-12-24 and not finished. 14 of the 55 files were read whole. The 
 - The hover card lets go of its listeners, its frame and its camera and store subscriptions, and it closes on a camera move, a press, a wheel and a touch.
 - The compare home pane stops its size observer and its pointer listener when it closes.
 - `ChunkDrawings` builds a chunk again only when its key changes and clears the chunks that left.
+- `guided-check.tsx`, `lab-layer.tsx`, `performance-hud.tsx` and `magnification-control.tsx` let go of their frames, timers, observers and listeners.
+- A click on a cell looks at every loaded cell. That took 0.5 ms for 5,000 cells, 9.8 ms for 100,000 and 49 ms for 500,000 in Node at a load of 5.7, and it runs once a click.
+- Retypes of a picked cell wait in a queue, and an older answer does not replace a newer one.
+- With "Shared cursor" off the cursors of colleagues are hidden on purpose, as ADR 0304 (the shared cursor frame) says.
 
 ### Suspected, not shown
 
-- The automatic line up in `compare-panes.tsx` does not check that the right slide is still the same when it ends, so a slide picked in between may get the alignment of the pair before it, and that is then saved. Holding a thumbnail, picking another right slide and reading the saved alignments would show it.
-- The annotate task panel makes its list of AI cells again at each render, so the reading order and every outline are made again too. It also draws one row for each object, and `checkOf` searches the whole list for each outline. A trace of a click with 5,000 AI objects in a production build would show the cost.
-- The compare view keeps the pointer, the camera and the cursor in the state of `useCompare`, which `engine-viewer.tsx` calls, so each pointer move and camera frame may render the whole viewer. Counting renders of `EngineViewer` during a pointer move over a pane would show it.
-- The shared cursor in the compare view is taken back only when the pointer leaves the floating bar, not when it leaves a pane, so colleagues may see it stand still. Two pages in one room would show it.
-- With "Shared cursor" off in the compare options the cursors of colleagues are hidden too. Whether that is on purpose was not checked.
-- `cell-comment-objects.ts` keeps the cells it loaded when the wanted list becomes empty or the result set changes. Switching sets with a comment on a cell open would show it.
+- `cell-comment-objects.ts` keeps its loaded cells when the wanted list becomes empty. No visible effect was found in the code, and it was not run. Closing the last comment on a cell and reading the published objects would show it.
+- The slide list asks for the AI progress of a slide once and does not ask again, so an open list may stay at its first percent. Leaving the list open during a run on another slide would show it.
+- Until the neighbours of a new slide are known, "next slide" follows the list by label, while the server orders by its own rule. Two quick presses in a project without folders may open another slide than two slow ones. Holding the neighbours answer would show it.
+- `narrow-screen-gate.tsx` takes the viewer away below 768 pixels, so a note that is being written may be lost when a tablet is turned. Resizing the window with an open note would show it.
 
 ### Files read in part 6
 
@@ -452,13 +462,6 @@ Started on 2026-12-24 and not finished. 14 of the 55 files were read whole. The 
 | `compare-home.tsx` | 107 |
 | `compare-panes.tsx` | 708 |
 | `compare-still-pane.tsx` | 160 |
-
-### Files of part 6 not read
-
-41 files, 4,436 lines. The next agent starts at `engine-viewer.tsx`.
-
-| File | Lines |
-| --- | ---: |
 | `engine-viewer.tsx` | 718 |
 | `first-read-guard.tsx` | 30 |
 | `focus-object.ts` | 58 |
