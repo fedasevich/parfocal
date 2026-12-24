@@ -60,7 +60,7 @@ import {
   writeNavigation,
 } from "../../devices/navigation.ts";
 import { type HidLike, hasWebHid, requestSpaceMouse } from "../../devices/spacemouse-source.ts";
-import { useActiveTourStep } from "../../help/tour-state.ts";
+import { useTouring } from "../../help/tour-state.ts";
 import { useHintsSeen } from "../../hints/hints-seen.ts";
 import { settingValuesOfShortcuts, shortcutsOfSettings } from "../../keys/shortcut-settings.ts";
 import { setLengthUnits } from "../../measure/length-units.ts";
@@ -199,7 +199,7 @@ function LoadedSettings({
 }: SettingsScreenProps & { layers: MySettingLayers }) {
   const { t } = useLingui();
 
-  const touring = useActiveTourStep() !== null;
+  const touring = useTouring();
   const me = okData(useGetMe().data);
   const sessions = okData(useListSessions().data) ?? [];
   const passkeys = okData(useListPasskeys().data) ?? [];

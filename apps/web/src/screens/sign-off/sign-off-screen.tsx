@@ -25,6 +25,7 @@ import { lazyText } from "@parfocal/ui/lib/lazy-text";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
+import { useBesideTour } from "../../help/tour-state.ts";
 import { slideLink } from "../../shell/slide-link.ts";
 import { useTaskRun } from "../../telemetry/use-task-timing.ts";
 import { AdjudicationRows, useTaskAdjudications } from "../disagreements/adjudication-rows.tsx";
@@ -103,12 +104,14 @@ function AnnotateSignOff({
   firstSlideId: string | undefined;
 }) {
   const { t } = useLingui();
+  const besideTour = useBesideTour();
   const navigate = useNavigate();
   const toProject = () =>
     void navigate({ to: "/projects/$projectId", params: { projectId }, search: { tab: "tasks" } });
   return (
     <SmallModal
       open
+      {...besideTour}
       onOpenChange={closeOn(toProject)}
       width={480}
       title={t`Sign off ${taskCode}`}
@@ -161,6 +164,7 @@ function SignOffModal({
 }) {
   const { t } = useLingui();
 
+  const besideTour = useBesideTour();
   const summaryQuery = useGetSignOffSummary(taskId);
   const summary = okData(summaryQuery.data);
   const evaluation = okData(useGetTaskEvaluation(taskId).data);
@@ -241,6 +245,7 @@ function SignOffModal({
     return (
       <SmallModal
         open
+        {...besideTour}
         onOpenChange={closeOn(toProject)}
         width={480}
         title={t`Sign off ${taskCode}`}
@@ -278,6 +283,7 @@ function SignOffModal({
       <>
         <SmallModal
           open={!amending}
+          {...besideTour}
           onOpenChange={closeOn(toProject)}
           width={560}
           title={t`Sign off ${taskCode}`}
@@ -456,6 +462,7 @@ function SignOffModal({
     <>
       <SmallModal
         open
+        {...besideTour}
         onOpenChange={closeOn(toProject)}
         width={560}
         title={
