@@ -9,6 +9,7 @@ import {
   changeOf,
   chipsOf,
   emptyAiHistory,
+  forgetAi,
   hitCell,
   maxBatchCells,
   narrow,
@@ -17,6 +18,8 @@ import {
   readingOrder,
   recordAi,
   redoAi,
+  refuseRedoAi,
+  refuseUndoAi,
   retypedLine,
   ringOf,
   sameState,
@@ -216,4 +219,20 @@ test("the tag names the type, the score and who edited, and the notice counts ce
   assert.equal(tagOf(edited, nameOf, "AK"), "Immune · AI, edited by AK · was Tumor 0.61");
   assert.equal(retypedLine(1, "Tumor"), "1 cell is now Tumor");
   assert.equal(retypedLine(252, "Tumor"), "252 cells are now Tumor");
+});
+
+test("a refused change leaves the history and a refused undo or redo can be pressed again", () => {
+  const saved = { label: "Retype", before: [], after: [] };
+  const refused = { label: "Delete", before: [], after: [] };
+  const later = { label: "Reshape", before: [], after: [] };
+  const all = [saved, refused, later].reduce(recordAi, emptyAiHistory);
+  const kept = forgetAi(all, refused);
+  assert.deepEqual(kept, { entries: [saved, later], cursor: 2 });
+  assert.equal(forgetAi(kept, refused), kept);
+  const undone = undoAi(kept)?.history ?? kept;
+  assert.deepEqual(forgetAi(undone, later), { entries: [saved], cursor: 1 });
+  assert.deepEqual(refuseUndoAi(undone, later), kept);
+  assert.equal(refuseUndoAi(kept, saved), kept);
+  assert.deepEqual(refuseRedoAi(kept, later), undone);
+  assert.equal(refuseRedoAi(kept, saved), kept);
 });

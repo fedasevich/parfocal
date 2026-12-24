@@ -355,6 +355,27 @@ export function redoAi(history: AiHistory): { history: AiHistory; entry: AiEntry
     : { history: { ...history, cursor: history.cursor + 1 }, entry };
 }
 
+export function forgetAi(history: AiHistory, entry: AiEntry): AiHistory {
+  const index = history.entries.indexOf(entry);
+  if (index < 0) return history;
+  return {
+    entries: history.entries.filter((item) => item !== entry),
+    cursor: index < history.cursor ? history.cursor - 1 : history.cursor,
+  };
+}
+
+export function refuseUndoAi(history: AiHistory, entry: AiEntry): AiHistory {
+  return history.entries[history.cursor] === entry
+    ? { ...history, cursor: history.cursor + 1 }
+    : history;
+}
+
+export function refuseRedoAi(history: AiHistory, entry: AiEntry): AiHistory {
+  return history.entries[history.cursor - 1] === entry
+    ? { ...history, cursor: history.cursor - 1 }
+    : history;
+}
+
 export function retypedLine(count: number, className: string): string {
   return count === 1 ? `1 cell is now ${className}` : `${count} cells are now ${className}`;
 }
