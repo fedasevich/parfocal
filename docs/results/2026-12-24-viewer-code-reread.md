@@ -79,6 +79,16 @@
 | 65 | medium | `stage-result-cells.tsx`, `usePagedCells` | Cells of a set whose first request failed never come, and nothing says so. Reject the summary request. | No cells and no message | A message, and up to 5 more tries in about a minute | Fixed, with a test in the same file. |
 | 66 | medium | `stage-review-fixes.ts` | An undo can overtake the save it takes back. Hold the save of a new outline for 2.5 s and press "Undo". | DELETE is sent before PUT is answered | DELETE is sent after the answer | Fixed. The edits of a slide are sent one after another. The test in the same file fails without it. |
 | 67 | medium | `stage-review-objects.tsx` and `stage-review-fixes.ts` | A split, a merge or an undo that fails says nothing. A failed undo also shows the first outline while the changed one is still saved. Reject the request. | No message | A message, and the saved outline is shown again | Fixed, with tests in the same file for the split and the undo. The merge got the same change without a test. |
+| 68 | medium | `annotations/result-objects.ts`, `findResult`, called by `pin-layer.tsx` | Each camera frame looks for the object of every open comment in the whole list of AI objects. Pan for 60 frames in a review task with 5,000 cells and two comments drawn on objects. | 151 ms of script in `PinLayer` | 18 ms | Fixed with an index that is made once for a list. `test/annotations/find-result.test.ts` counts the reads. |
+| 69 | medium | `stage-review-objects.tsx`, `mergeCurrent`, and `annotate-task-panel.tsx`, `mergeSelected` | A double press on "Merge 2 regions" or "Merge 2 objects" merges twice. From the server code, the second merge of a review task is refused because the region is merged already, so a message that nothing was changed would follow a merge that was saved. | 2 requests in both | 1 | Fixed. `e2e/review-split-merge.spec.ts` and `e2e/annotate-split-merge.spec.ts` fail without it. In an annotate task a clipper that cannot be loaded now gives a message, which no test covers. |
+| 70 | medium | `use-undo-keys.ts`, `use-ai-bridge.ts`, `history.ts` and `ai-edit.ts` in `annotations` | Undo skips an edit when drawn shapes and AI edits alternate. Draw a shape, delete an AI cell, draw another shape and press undo twice. | The second undo leaves the cell deleted | The second undo brings the cell back | Fixed. Each edit has its place in one order. `test/annotations/edit-order.test.ts` covers five edits, undo and redo, and `e2e/viewer-last-files.spec.ts` fails without it. |
+| 71 | medium | `use-slide-load.ts` | A refresh in the background that fails empties what the viewer knows about the slide. Let the project requests fail after ten minutes and come back to the window. | The page title loses the name of the slide. The list of result sets comes from the same answer | The name stays | Fixed, with a test in `e2e/viewer-last-files.spec.ts`. |
+| 72 | medium | `use-task-run-join.ts` | One lost answer about a model run ends the wait, and the finished run is never added to the task. Reject the first poll. | "failed" while the run goes on | The run joins the task, after up to 9 lost answers in a row | Fixed, with a test in the same file. |
+| 73 | medium | `use-run-stream.ts`, `start-run-panel.tsx` and `run-stream-layer.tsx` | A lost request for the last run says "No earlier run on this slide", and a cancel that fails says nothing. | The wrong message, and no message | "The last run could not be loaded. Try again." and "The run could not be cancelled. Try again." | Fixed, with two tests in the same file. A stream that was let go can also no longer come back as ended, which no test covers. |
+| 74 | medium | `start-run-panel.tsx` | A run that failed to start keeps its idempotency key when the options change. If only the answer was lost, `start_model_runs` in the API gives back the earlier run with the old options. Fail the first start, pick another scope and start again. | The same key for both | A new key | Fixed, with a test in the same file. The same options still send the same key. |
+| 75 | medium | `task-slide-redirect.tsx` | A task link opened while the server does not answer says that the page does not exist. | "Page not found" | "Something went wrong on our side" with "Try again" | Fixed, with a test in the same file. |
+| 76 | small | `stage-tips.tsx` | A click on a stage button shows its tip at once. From the code, a tip also stays after its button is gone, and the accessible name keeps the first text when the title changes. | A tip after the click | No tip after a click, and it follows the title and goes with the button | Fixed, with a test in the same file. On the old code that test stops at the click, so the other two were not run there. |
+| 77 | small | `tile-loading.tsx` | "Source status" on the slow source hint is offered to people who may not open the admin page. | The button is there | It is not | Fixed, with a test in `e2e/tile-loading.spec.ts`. That test was not run on the old code, but the older test there passed for the same person only while the button was shown. |
 
 The times in rows 5 and 6 come from Node on the same Mac, not from the browser. They are means of 40 runs and the median of 3 runs. Row 13 is also from Node, against a local server. Row 30 is from Node too, the median of 25 runs at a load of 5.5 to 7.3, so it is not a browser number. Row 15 is from headless Chrome, the median of 9 posts to 6 workers with indexes of 0.97, 5.56 and 8.46 MB of JSON. Reading the message in a worker took 1.7, 8.7 and 13.7 ms before, and parsing the text takes 1.0, 6.1 and 9.1 ms, measured on the page. Rows 44 and 50 are from the production build of the app in headless Chrome on SwiftShader, at a load of 3.0 to 4.3. Row 44 is the script time that Chrome reports, one run before and two after. Row 50 is the median of 9 picks, two runs before and two after.
 
@@ -93,7 +103,7 @@ The times in rows 5 and 6 come from Node on the same Mac, not from the browser. 
 | 5 | Models in the browser: instanseg, learner, sam, access, and `index.ts` | done, thirteen findings fixed (26 to 38) |
 | 6 | `apps/web/src/viewer`, first part | done, 55 files and 7,596 lines read, twelve findings fixed (39 to 50) |
 | 7 | `apps/web/src/viewer`, second part | done, 49 files and 7,463 lines read, eleven findings fixed (51 to 61) |
-| 8 | `apps/web/src/viewer`, third part | partly done, 9 of 63 files and 3,383 lines read, six findings fixed (62 to 67) |
+| 8 | `apps/web/src/viewer`, third part | done, 63 files and 7,549 lines read, sixteen findings fixed (62 to 77) |
 | 9 | `apps/web/src/annotations`, first part | not started |
 | 10 | `apps/web/src/annotations`, second part | not started |
 | 11 | Alternate renderers: custom-webgpu and deck-webgpu | not started |
@@ -600,9 +610,18 @@ Read on 2026-12-24, all 49 files whole. Line counts are those before the fixes. 
 
 ## Part 8: the viewer screen, third part
 
-Partly done on 2026-12-25. 9 of 63 files were read whole, 3,383 lines. Line counts are those before the fixes. The tests of findings 62 to 67 were run on the code before the fixes and failed there. All counts come from the production build of the app with the fake API, and counts do not depend on the load of the Mac, which was between 3 and 14.
+Done on 2026-12-25. All 63 files were read whole, 7,549 lines. Line counts are those before the fixes. The tests of findings 62 to 67 were run on the code before the fixes and failed there. All counts come from the production build of the app with the fake API, and counts do not depend on the load of the Mac, which was between 3 and 14.
 
 The two suspicions of part 7 about the opacity slider and the minimap are findings 62 and 63. In 60 frames of a pan all layout reads of the page together took 22 ms, so finding 63 is small. The loading and the error state of the comments tab were looked at in light and dark and are fine.
+
+The numbers of finding 68 come from one profile before and one after, in a build that was not minified, at a load of about 5. The app tests of findings 69 to 76 were run on the code before the fixes and failed there.
+
+### The suspicions of the first half
+
+- Picks with thousands of review objects are not slow. With 5,000 cells in the task, collapsed into the sample chip, a pick took 24 to 47 ms until the next frame was done. The profile showed finding 68 instead.
+- "Color by decision" is not a fault. With 5,000 cells drawn, `ObjectOutlines` took 70 ms for six decisions, against 61 ms with "Color by class", and an answer took 36 to 52 ms until the next frame was done.
+- The double press on "Merge" is finding 69.
+- An older undo cannot drop a newer edit, because only one undo message is on screen at a time and a newer one replaces it. This is from the code and the knowledge file on the undo toast.
 
 ### Looks right from the code
 
@@ -610,15 +629,19 @@ The two suspicions of part 7 about the opacity slider and the minimap are findin
 - `useSampleCollapsed` and `useCellsBigEnough` draw again only when their answer changes, not on each camera change.
 - `StageSlideMarks` moves its tags without a React render and lets go of its observer and its camera listener.
 - `usePagedCells` stops its requests and closes the cells on unmount.
+- Esc closes the whole slide peek and keeps the current object. This was run in the app.
+- `useStageWheel`, `useStageDevices`, `useViewerKeys` and `usePanHide` let go of their listeners and timers.
+- `runStillEngine` disposes its viewport once, also when the slide fails to open.
 
 ### Suspected, not shown
 
-- `ObjectOutlines` writes the colours of all cells into an attribute at each render, so picking may be slow in a review task with thousands of objects. Timing a pick among 5,000 review objects would show it.
-- With "Color by decision" each decision makes the drawn objects of the whole slide again (`withDecisions`). A profile with many objects would show the cost.
 - A cell chunk that keeps failing is asked for again at each camera change (`show` in `SetCells`). Counting requests during a pan with a failing chunk would show it.
-- Two quick presses on "Merge" may send two merges, because the bar closes only after the clipper has loaded. Holding the clipper would show it.
-- After two edits of one object, the undo of the first message may drop the second edit too. Pressing the older undo would show it, if both messages stay on screen.
 - The text for locked result sets in `ReviewResultSets` does not go through Lingui. The app is in English only, so nobody sees it today.
+- A split or a merge in a review task does not wait for an outline that is still being saved, because only single edits are sent one after another. Holding that save and pressing "Merge" would show it.
+- `TaskSlideCheck` shows an empty page while the task loads. Holding the task request would show for how long.
+- The panel of a slide without a `tab` in the address may open on "Display" and move to "Objects" when the result sets arrive. Holding that request would show it.
+- A comment on an object written as `T4.C1` may not fall back to the place of T4, because `thread-target.ts` splits only at the middle dot. A comment with such an ID on a cell that is not loaded would show it.
+- `useStillObjects` joins all outlines into one text at each render of the still viewer. A profile with many regions would show the cost.
 
 ### Files read in part 8
 
@@ -633,13 +656,6 @@ The two suspicions of part 7 about the opacity slider and the minimap are findin
 | `use-review-cell-hover.ts` | 57 |
 | `use-set-cell-hover.ts` | 97 |
 | `use-unselect.ts` | 56 |
-
-### Files not read yet
-
-54 files with 4,166 lines are left. The next finding number is 68.
-
-| File | Lines |
-| --- | ---: |
 | `stage-start.tsx` | 23 |
 | `stage-tab-counts.ts` | 34 |
 | `stage-tips.tsx` | 99 |
