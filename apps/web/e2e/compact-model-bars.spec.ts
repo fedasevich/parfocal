@@ -189,5 +189,5 @@ test("the model picked in the bar is saved for the person, and a saved Best stil
     timeout: 15_000,
   });
   await page.keyboard.press("s");
-  await expect(outlineModel(page)).toHaveAttribute("data-tier", "good");
+  await expect(outlineModel(page)).toHaveAttribute("data-tier", "best");
 });

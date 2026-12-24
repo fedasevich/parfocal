@@ -35,7 +35,7 @@ export function usesServerEmbeddings(tier: OutlineTier): boolean {
 }
 
 export function startingTier(saved: OutlineTier | undefined): OutlineTier {
-  return saved === undefined || usesServerEmbeddings(saved) ? "good" : saved;
+  return saved ?? "good";
 }
 
 export function shownTier(tier: OutlineTier): OutlineTier {

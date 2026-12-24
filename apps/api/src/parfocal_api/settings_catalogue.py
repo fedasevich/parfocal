@@ -196,7 +196,7 @@ CATALOGUE: tuple[Setting, ...] = (
         PERSONAL,
     ),
     choice("outline_mode", "fade", ("fade", "mark-unsure", "bands"), PERSONAL),
-    choice("tier_outline", "best", ("best", "good", "fast"), PERSONAL),
+    choice("tier_outline", "good", ("best", "good", "fast"), PERSONAL),
     switch("smart_auto_type", True, PERSONAL),
     switch("inspector_track_record", True, PERSONAL),
     switch("inspector_calibration", True, PERSONAL),

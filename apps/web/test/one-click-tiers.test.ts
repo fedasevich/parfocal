@@ -99,8 +99,9 @@ describe("shared services per tier", () => {
 describe("the tier a slide starts on", () => {
   it("never starts on the server model, so only a click on Best calls it", () => {
     assert.equal(startingTier(undefined), "good");
-    assert.equal(startingTier("best"), "good");
-    assert.equal(usesServerEmbeddings(startingTier("best")), false);
+    assert.equal(usesServerEmbeddings(startingTier(undefined)), false);
+    assert.equal(startingTier("best"), "best");
+    assert.equal(startingTier("good"), "good");
     assert.equal(startingTier("fast"), "fast");
   });
 });

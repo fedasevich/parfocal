@@ -72,7 +72,7 @@ export function AnnotateView({ tools, scene, initialTool, onScene, onLeave }: An
   const layers = okData(useListAnnotationLayers(session.slideId).data);
   const tierList = tiersFor(okData(useListModelTiers().data) ?? [], "outline");
   const [tool, setTool] = useState<string>(initialTool ?? "auto");
-  const savedTier = useResolvedSettings()?.tier_outline ?? "best";
+  const savedTier = useResolvedSettings()?.tier_outline ?? "good";
   const [pickedTier, setTierName] = useState<string | null>(null);
   const tierName = pickedTier ?? `${savedTier.charAt(0).toUpperCase()}${savedTier.slice(1)}`;
   const [proposals, setProposals] = useState(autoRegionProposals.length);

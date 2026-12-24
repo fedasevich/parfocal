@@ -252,7 +252,7 @@ export const catalogue: Record<SettingKey, SettingEntry> = {
   },
   "tier_outline": {
     "kind": "choice",
-    "default": "best",
+    "default": "good",
     "layers": [
       "personal"
     ],

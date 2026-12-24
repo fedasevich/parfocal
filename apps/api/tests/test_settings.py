@@ -84,7 +84,7 @@ SCREEN_ROWS: dict[str, tuple[object, object, object]] = {
     "double_click": ("zoom", "toggle", "rotate"),
     "model_warnings": (True, False, None),
     "outline_mode": ("fade", "bands", "fill"),
-    "tier_outline": ("best", "fast", "better"),
+    "tier_outline": ("good", "best", "better"),
     "inspector_track_record": (True, False, "yes"),
     "inspector_calibration": (True, False, 0),
     "confidence_wording": ("words", "frequency", "percent"),
