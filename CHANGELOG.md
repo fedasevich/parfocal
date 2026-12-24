@@ -2,6 +2,37 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.133.3 (2026-12-24)
+
+### Fixes
+
+- PILOT-117: Write shortcuts with the keys of the person's own system
+
+### Refactoring
+
+- PILOT-105: Use the kit tags, counts and status colours outside the viewer
+- PILOT-105: Use the kit buttons, icon buttons and links outside the viewer
+- PILOT-105: Use the kit inputs, checkboxes, search and pickers outside the viewer
+- PILOT-105: Use the kit table outside the viewer
+- PILOT-105: Give task, resume, study and issue cards the kit card look
+- PILOT-105: Use kit buttons, keycap buttons and one zoom stepper in the viewer
+- PILOT-105: Use kit inputs, search field and one percent slider in the viewer
+- PILOT-105: Keep controls and floating cards over the slide dark in both themes
+- PILOT-105: Drop imports the kit parts replaced
+
+### Docs
+
+- PILOT-104: Log the live check of v0.133.0
+- TEST-064: Log the chance failures of the study specs
+- PILOT-117: Add shortcuts written for the person's own system
+- LAB-018: Log that the pink slide was the synthetic nuclei layer
+- PILOT-117: Log and tick the shortcut labels
+
+### Tests
+
+- TEST-064: Use a made-up name that no build file can contain
+- TEST-064: Search recordings for two long names and accept three time marks
+
 ## v0.133.2 (2026-12-24)
 
 ### Fixes
