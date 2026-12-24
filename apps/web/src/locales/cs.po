@@ -23106,3 +23106,86 @@ msgstr ""
 #: src/screens/settings/settings-screen.tsx
 msgid "µm per pixel"
 msgstr ""
+
+#: ../../packages/ui/src/components/gallery-tile.tsx
+msgid ", no image"
+msgstr ""
+
+#. placeholder {0}: object.object
+#. placeholder {1}: queue.length
+#: src/viewer/guided-check.tsx
+msgid "{0} · {1} left"
+msgstr ""
+
+#: src/screens/disagreements/outline-settle.tsx
+msgid "Adjust the outline"
+msgstr ""
+
+#: src/screens/viewer/objects-panel.tsx
+msgid "AI says:"
+msgstr ""
+
+#: src/viewer/stage-shape-edit.tsx
+msgid "Click around {object}. Click the first point, double click or press Enter to close it, then adjust it. Nothing is saved before Done."
+msgstr ""
+
+#: src/screens/disagreements/outline-settle.tsx
+msgid "Click to place points. Double click, Enter or Finish outline closes the outline, then you can adjust it. Decision keys wait until you finish."
+msgstr ""
+
+#: src/viewer/stage-focus.tsx
+msgid "Decided. Press a key again to change it."
+msgstr ""
+
+#: src/screens/disagreements/outline-settle.tsx
+msgid "Drag a point, or the dot on an edge to add one. Select a point and press Backspace to remove it. Done settles the outline, and decision keys wait until then."
+msgstr ""
+
+#: src/viewer/stage-outline-tools.tsx
+msgid "Draw from scratch"
+msgstr ""
+
+#: src/viewer/stage-outline-tools.tsx
+msgid "Drawing tools"
+msgstr ""
+
+#: src/viewer/stage-shape-edit.tsx
+msgid "Go on drawing"
+msgstr ""
+
+#: src/viewer/stage-outline-tools.tsx
+msgid "Outline tools"
+msgstr ""
+
+#: src/viewer/stage-outline-tools.tsx
+msgid "Redo"
+msgstr ""
+
+#: src/viewer/stage-outline-tools.tsx
+msgid "Reset to the AI outline"
+msgstr ""
+
+#: src/viewer/stage-outline-tools.tsx
+msgid "Reset to the drawn outline"
+msgstr ""
+
+#: src/viewer/stage-focus.tsx
+msgid "Still open."
+msgstr ""
+
+#: ../../packages/ui/src/components/cell-hover-card.tsx
+msgid "The AI called it"
+msgstr ""
+
+#: src/viewer/stage-review-objects.tsx
+msgid "The first outline of {object} is back."
+msgstr ""
+
+#. placeholder {0}: cell.object
+#: src/viewer/stage-objects-panel.tsx
+msgid "The image of cell {0} is loading"
+msgstr ""
+
+#: src/viewer/stage-shape-edit.tsx
+msgid "The new outline of {object} is not closed, so it cannot be saved. Finish it, or discard it and go on."
+msgstr ""

@@ -43,6 +43,7 @@ import { useEffect, useMemo, useState } from "react";
 import { polygonToGeoJson } from "../../annotations/geojson.ts";
 import { destinations } from "../../shell/destinations.ts";
 import { useRouterLink } from "../../shell/router-link.tsx";
+import { useScoreHidden } from "../../viewer/use-score-hidden.ts";
 import { personProp, usePeople } from "../people.ts";
 import { okData } from "../placeholder.tsx";
 import { useScreenToast } from "../project/screen-toast.tsx";
@@ -86,6 +87,7 @@ const typing = (target: EventTarget | null) =>
 
 export function QueueScreen({ taskId }: { taskId: string }) {
   const { t } = useLingui();
+  const scoreHidden = useScoreHidden();
 
   const queue = okData(useGetDisagreementQueue(taskId).data);
   const summary = okData(useGetSignOffSummary(taskId).data);
@@ -549,7 +551,7 @@ export function QueueScreen({ taskId }: { taskId: string }) {
                     icon="smart"
                     title={summary?.result_set.name ? t`AI · ${summary.result_set.name}` : t`AI`}
                   >
-                    <AiClaimText claim={claimOf(row.ai)} classes={classes} />
+                    <AiClaimText claim={claimOf(row.ai, scoreHidden)} classes={classes} />
                   </EvidenceRow>
                 )}
                 {row.answers.map((answer) => (

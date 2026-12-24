@@ -59,12 +59,12 @@ export const rowCode = (row: Pick<QueueRow, "object" | "drawn">) =>
 export const rowLabel = (row: Pick<QueueRow, "object" | "slide_label" | "drawn">) =>
   row.slide_label === "A1" ? rowCode(row) : `${rowCode(row)} on ${row.slide_label}`;
 
-export const claimOf = (ai: { class_name: string; score?: number | null }) =>
+export const claimOf = (ai: { class_name: string; score?: number | null }, hidden = false) =>
   aiClaimOf({ class_name: ai.class_name, score: ai.score ?? 0 }, "question", {
     before: "",
     type: ai.class_name,
     after: "",
-    sure: ai.score == null ? "" : `${Math.round(ai.score * 100)}% sure`,
+    sure: hidden || ai.score == null ? "" : `${Math.round(ai.score * 100)}% sure`,
     end: "",
   });
 

@@ -127,7 +127,7 @@ export const sectionRows: Record<Exclude<SettingsSection, "shortcuts">, SettingR
       "confidenceForm",
       "Confidence shown as",
       "device",
-      "How a score reads first. The viewer's Display tab starts here, and a task can lock it.",
+      "How a score reads first. The viewer's Display tab starts here, and a task can lock it. No model here is calibrated yet, so Word reads as a number.",
     ),
     row(
       "heatmapOpacity",
@@ -209,7 +209,7 @@ export const sectionRows: Record<Exclude<SettingsSection, "shortcuts">, SettingR
       "confidenceWording",
       "Confidence wording",
       "personal",
-      "How the review card says how sure the AI is. A task that locks confidence keeps its own.",
+      "How the review card says how sure the AI is. No model here is calibrated yet, so Words and Frequency read as numbers. A task that locks confidence keeps its own.",
     ),
     row(
       "defaultPreset",

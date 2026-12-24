@@ -35,6 +35,7 @@ import { showUndoToast } from "../../shell/undo-toasts.tsx";
 import { useCellTiming, useTaskRun } from "../../telemetry/use-task-timing.ts";
 import { SlideSubmitDialog, StageGuidedReadyCard } from "../../viewer/stage-opinion.tsx";
 import { engineBehindStill, noResultsOn, useStillBackdrop } from "../../viewer/still-backdrop.tsx";
+import { useReviewConfidence } from "../../viewer/use-score-hidden.ts";
 import { useStillObjects } from "../../viewer/use-still-objects.ts";
 import { markTried } from "../home/getting-started.ts";
 import { useRememberResume } from "../home/remember-resume.ts";
@@ -300,24 +301,19 @@ function GuidedBody({
       : null,
   );
   const counts = countAnswers(objects, answer);
-  const myLayers = okData(useGetMySettingLayers().data);
-  const wording =
-    scene === undefined
-      ? resolveSetting("confidence_wording", {
-          lab: myLayers?.lab ?? { values: {}, locked: [] },
-          personal: myLayers?.personal ?? {},
-          device: {},
-        }).value
-      : null;
+  const chosen = useReviewConfidence();
   const confidenceLocked = [...(session.display?.locks ?? []), ...extraLocks].some(
     (lock) => lock.setting === "confidence",
   );
-  const chosenConfidence = confidenceLocked ? undefined : choice.overrides.confidence;
+  const ownConfidence = confidenceLocked ? undefined : choice.overrides.confidence;
   const confidence: ReviewConfidence =
-    wording === null
+    scene !== undefined
       ? (sceneSettings.confidence as Confidence)
-      : ((chosenConfidence as ReviewConfidence | undefined) ??
-        reviewConfidence(session.display, choice.preset, extraLocks, wording));
+      : extraLocks.some((lock) => lock.setting === "confidence")
+        ? reviewConfidence(session.display, choice.preset, extraLocks, "numbers")
+        : chosen === "hidden"
+          ? chosen
+          : ((ownConfidence as ReviewConfidence | undefined) ?? chosen);
   const shownConfidence = confidence === "frequency" ? "word" : confidence;
   const settings = { ...sceneSettings, confidence: shownConfidence };
   const readOnly = setup.readOnly || setup.issue === "withdrawn";

@@ -19,6 +19,7 @@ import { useBindings } from "../keys/personal-keys.ts";
 import type { Fired } from "../keys/registry.ts";
 import { useHotkeys } from "../keys/use-hotkeys.ts";
 import { guidedZoomLimit } from "./stage-geometry.ts";
+import { useScoreHidden } from "./use-score-hidden.ts";
 import type { ViewerEngine } from "./viewer-engine.ts";
 
 type GuidedCheckProps = {
@@ -47,6 +48,7 @@ export function GuidedCheck({
   onLeave,
 }: GuidedCheckProps) {
   const { t } = useLingui();
+  const scoreHidden = useScoreHidden();
   const [state, setState] = useState(startState);
   const queue = useMemo(
     () => checkQueueOf(objects, state.skipped, storedOrder),
@@ -91,9 +93,11 @@ export function GuidedCheck({
       <p className="m-0 text-body-sm" data-testid="guided-line">
         {object === undefined
           ? t`Every AI object is checked.`
-          : object.score === null
-            ? t`${object.object} · no score · ${queue.length} left`
-            : t`${object.object} · score ${object.score.toFixed(2)} · ${queue.length} left`}
+          : scoreHidden
+            ? t`${object.object} · ${queue.length} left`
+            : object.score === null
+              ? t`${object.object} · no score · ${queue.length} left`
+              : t`${object.object} · score ${object.score.toFixed(2)} · ${queue.length} left`}
       </p>
       {object === undefined ? null : (
         <div className="flex flex-wrap gap-2">

@@ -10,6 +10,7 @@ import { useHotkeys } from "../keys/use-hotkeys.ts";
 import { useAnswerKeys } from "../screens/review/answer-keys.ts";
 import { answersOf, countWord } from "../screens/review/decision-style.ts";
 import type { ReviewSession } from "../screens/review/review-data.ts";
+import { useScoreHidden } from "./use-score-hidden.ts";
 
 const tone = { agree: "ok", disagree: "bad", unsure: "warn" } as const;
 
@@ -67,6 +68,7 @@ export function StageFocusCard({
   readOnly?: boolean;
 }) {
   const { t } = useLingui();
+  const scoreHidden = useScoreHidden();
   const decision = session.decisions.get(object.object);
   const keys = readOnly ? [] : answersOf(session.style, session.classes, object);
   useAnswerKeys(keys, onAnswer, keysLive && !readOnly);
@@ -81,9 +83,13 @@ export function StageFocusCard({
         </StatusTag>
       }
       text={
-        decision
-          ? t`AI score ${score}%. Decided. Press a key again to change it.`
-          : t`AI score ${score}%. Still open.`
+        scoreHidden
+          ? decision
+            ? t`Decided. Press a key again to change it.`
+            : t`Still open.`
+          : decision
+            ? t`AI score ${score}%. Decided. Press a key again to change it.`
+            : t`AI score ${score}%. Still open.`
       }
       keys={[
         ...keys.map((item) => ({

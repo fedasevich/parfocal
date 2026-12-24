@@ -363,8 +363,9 @@ export function tagOf(
   cell: AiCell,
   nameOf: (classId: string | null) => string,
   editor: string | null,
+  hidden = false,
 ): string {
-  const score = cell.score === null ? "" : ` ${cell.score.toFixed(2)}`;
+  const score = hidden || cell.score === null ? "" : ` ${cell.score.toFixed(2)}`;
   if (!cell.edited) return `${nameOf(cell.classId)}${score} · AI`;
   const by = editor === null ? "AI, edited" : `AI, edited by ${editor}`;
   const was =

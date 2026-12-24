@@ -110,6 +110,7 @@ import { useStageDisplay } from "./stage-display.tsx";
 import { guidedZoomLimit, outlineArea, reviewMinSide } from "./stage-geometry.ts";
 import { useFinishSlot } from "./stage-notices.tsx";
 import { brushDocument } from "./stage-shape-edit.tsx";
+import { useScoreHidden } from "./use-score-hidden.ts";
 import type { ViewerEngine } from "./viewer-engine.ts";
 import { screenToSlide } from "./viewer-engine.ts";
 
@@ -152,6 +153,7 @@ export function AnnotateTaskPanel({
   onShowPanel,
 }: AnnotateTaskPanelProps) {
   const { t } = useLingui();
+  const scoreHidden = useScoreHidden();
   const { refusalOf, sentenceOf } = useRefusals();
   const showPanel = useRef(onShowPanel);
   showPanel.current = onShowPanel;
@@ -690,6 +692,7 @@ export function AnnotateTaskPanel({
           selectedAi?.copy === undefined
             ? null
             : (personOf(originMarkOf(selectedAi.copy).authorId)?.initials ?? null),
+          scoreHidden,
         );
   const checkOf = (object: string) => {
     const waiting = pending.get(object);
