@@ -21,6 +21,7 @@ import { InlineError } from "@parfocal/ui/components/banner";
 import { Button } from "@parfocal/ui/components/button";
 import { Keycap } from "@parfocal/ui/components/keycap";
 import { Loader } from "@parfocal/ui/components/loader";
+import { ClassSwatch } from "@parfocal/ui/components/marks";
 import { Zone } from "@parfocal/ui/components/zone";
 import { useBusy } from "@parfocal/ui/hooks/use-busy";
 import { useQueries, useQueryClient } from "@tanstack/react-query";
@@ -882,11 +883,7 @@ export function AnnotateTaskPanel({
           >
             {classCounts.map((item) => (
               <li key={item.id} className="flex items-center gap-2" data-testid="class-count">
-                <i
-                  aria-hidden="true"
-                  className="size-2.5 rounded-full"
-                  style={{ background: colourOf(item.id) }}
-                />
+                <ClassSwatch color={colourOf(item.id)} />
                 {item.name}
                 <span className="ml-auto font-mono text-fg-dim">{item.count}</span>
               </li>
@@ -982,11 +979,7 @@ export function AnnotateTaskPanel({
                     }
                     className="inline-flex cursor-pointer items-center gap-1.5 rounded-ctl border border-line bg-chrome px-2 py-0.5 font-mono text-caption text-fg hover:bg-chrome-3"
                   >
-                    <i
-                      aria-hidden="true"
-                      className="size-2 rounded-full"
-                      style={{ background: colourOf(chip.classId) }}
-                    />
+                    <ClassSwatch color={colourOf(chip.classId)} />
                     {chip.name} {chip.count}
                   </button>
                 ))}

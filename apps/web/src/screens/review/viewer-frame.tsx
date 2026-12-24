@@ -6,6 +6,7 @@ import { Button } from "@parfocal/ui/components/button";
 import { Icon, type IconName } from "@parfocal/ui/components/icon";
 import { FactList } from "@parfocal/ui/components/inspector";
 import { useKeyLabel } from "@parfocal/ui/components/keycap";
+import { DecisionDot } from "@parfocal/ui/components/marks";
 import { ProgressRing } from "@parfocal/ui/components/progress-meter";
 import { SidePanel, type SidePanelTab } from "@parfocal/ui/components/side-panel";
 import { FilterChip, ObjectIdTag } from "@parfocal/ui/components/tag";
@@ -267,12 +268,12 @@ export function ViewerFrame({
   );
 }
 
-const legend: { key: Count | "open" | "added"; label: string; dot: string }[] = [
-  { key: "agree", label: "Agree", dot: "bg-decision-agree" },
-  { key: "disagree", label: "Disagree", dot: "bg-decision-disagree" },
-  { key: "unsure", label: "Not sure", dot: "bg-decision-unsure" },
-  { key: "open", label: "Still open", dot: "bg-fg-faint" },
-  { key: "added", label: "Added", dot: "bg-[#93c5fd]" },
+const legend: { key: Count | "open" | "added"; label: string }[] = [
+  { key: "agree", label: "Agree" },
+  { key: "disagree", label: "Disagree" },
+  { key: "unsure", label: "Not sure" },
+  { key: "open", label: "Still open" },
+  { key: "added", label: "Added" },
 ];
 
 export function ObjectsSummary({
@@ -302,7 +303,7 @@ export function ObjectsSummary({
         <ul className="m-0 grid list-none gap-1.5 p-0">
           {legend.map((row) => (
             <li key={row.key} className="flex items-center gap-2 text-body-sm">
-              <i aria-hidden="true" className={cn("size-2.5 rounded-full", row.dot)} />
+              <DecisionDot decision={row.key} />
               <span className="flex-1 text-fg-dim">
                 {row.key === "added" && added.length > 0
                   ? `${row.label}, ${added.join(", ")}`
@@ -368,12 +369,6 @@ export function AiSays({
     </Zone>
   );
 }
-
-const decisionDot: Record<Count, string> = {
-  agree: "bg-decision-agree",
-  disagree: "bg-decision-disagree",
-  unsure: "bg-decision-unsure",
-};
 
 export type ListFilter = "all" | "open" | Count | "added";
 
@@ -515,13 +510,7 @@ export function ObjectList({
                     <Trans>Tumor region</Trans>
                   </span>
                   <small className="inline-flex items-center gap-1.5 text-caption text-fg-dim">
-                    <i
-                      aria-hidden="true"
-                      className={cn(
-                        "size-2 rounded-full",
-                        decided ? decisionDot[decided.value] : "bg-fg-faint",
-                      )}
-                    />
+                    <DecisionDot size="sm" decision={decided?.value ?? "open"} />
                     {decided ? countWord[decided.value].toLowerCase() : t`open`}
                     {decided?.reasons.length
                       ? ` · ${decided.reasons.join(", ").toLowerCase()}`
@@ -574,13 +563,13 @@ export function ObjectList({
               onClick={() => onPick(item.object)}
               className={row}
             >
-              <ObjectIdTag className="border-[#93c5fd]">{item.object}</ObjectIdTag>
+              <ObjectIdTag className="border-accent">{item.object}</ObjectIdTag>
               <span className="grid">
                 <span>
                   <Trans>Tumor region</Trans>
                 </span>
                 <small className="inline-flex items-center gap-1.5 text-caption text-fg-dim">
-                  <i aria-hidden="true" className="size-2 rounded-full bg-[#93c5fd]" />
+                  <DecisionDot size="sm" decision="added" />
                   <Trans>added by you</Trans>
                 </small>
               </span>

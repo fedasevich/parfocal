@@ -1,14 +1,5 @@
 import type { Count } from "./decision-style.ts";
 
-export type DotGlyph = "check" | "cross" | "question";
-
-export const dotGlyphOf = (value: Count | undefined): DotGlyph | null => {
-  if (value === "agree") return "check";
-  if (value === "disagree") return "cross";
-  if (value === "unsure") return "question";
-  return null;
-};
-
 export const dotStateWord = (value: Count | undefined, skipped: boolean): string => {
   if (value === "unsure") return "not sure";
   if (value) return value;

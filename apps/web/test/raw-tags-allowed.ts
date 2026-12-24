@@ -55,7 +55,6 @@ export const stillToReplace: Record<string, TagCounts> = {
   "screens/project/slides-tab.tsx": { button: 1 },
   "screens/project/tasks-tab.tsx": { button: 1 },
   "screens/review/about-task.tsx": { button: 1 },
-  "screens/review/object-card.tsx": { button: 1 },
   "screens/review/viewer-frame.tsx": { button: 3 },
   "screens/search/search-screen.tsx": { input: 1, button: 2 },
   "screens/settings/feel-preview.tsx": { button: 1 },
