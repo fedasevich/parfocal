@@ -88,6 +88,7 @@ describe("shared services per tier", () => {
     });
     const context = (tier: SmartServicesContext["tier"]): SmartServicesContext => ({
       slide,
+      slideId: "slide-1",
       ...(tier === undefined ? {} : { tier }),
       open: () => Promise.reject(new Error("unused")),
     });
@@ -96,6 +97,24 @@ describe("shared services per tier", () => {
     await loader(context("good"));
     await loader(context("fast"));
     assert.deepEqual(tiers, ["best", undefined]);
+  });
+
+  it("keeps a tool without a slide from taking the place of the server-first model", async () => {
+    const slides: (string | undefined)[] = [];
+    const loader = shareServices((context) => {
+      slides.push(context.slideId);
+      return Promise.resolve({
+        reader: createFakeReader(slide),
+        sam: createFakeSam(),
+        plan: () => Promise.resolve(planPresetPatch([{ downsample: 1 }], null, "nuclei")),
+        close: () => undefined,
+      });
+    });
+    const open = () => Promise.reject(new Error("unused"));
+    await loader({ slide, tier: "best", open });
+    await loader({ slide, tier: "best", slideId: "slide-1", open });
+    await loader({ slide, tier: "best", open });
+    assert.deepEqual(slides, [undefined, "slide-1"]);
   });
 });
 

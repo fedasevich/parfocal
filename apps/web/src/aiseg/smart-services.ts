@@ -173,7 +173,8 @@ type SharedEntry = {
 export function shareServices(loader: SmartServicesLoader): SmartServicesLoader {
   const shared = new Map<string, SharedEntry>();
   return (context) => {
-    const key = serverFirst(context) ? "server-first" : "browser";
+    const reachesServer = context.slideId !== undefined || shared.has("server-first");
+    const key = serverFirst(context) && reachesServer ? "server-first" : "browser";
     let entry = shared.get(key);
     if (entry === undefined || entry.failed()) {
       const created: SharedEntry = { loaded: loader(context), holders: 0, failed: () => false };
