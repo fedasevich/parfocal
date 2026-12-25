@@ -115,11 +115,7 @@ def worked_task(api: ApiAs, database: str) -> tuple[Ordered, str, dict[str, str]
     ok(second().post(f"{blank}/objects", json=tumour), 201)
     gone = ok(second().post(f"{blank}/objects", json=tumour), 201)
     ok(second().delete(f"{blank}/objects/{gone['id']}", params={"version": gone["version"]}), 204)
-    first_id, second_id = o.people["first"].user_id, o.people["second"].user_id
-    letters = (
-        {"first": "A", "second": "B"} if first_id < second_id else {"first": "B", "second": "A"}
-    )
-    return o, task, classes, letters
+    return o, task, classes, {"first": "A", "second": "B"}
 
 
 def counts(found: dict[str, Any]) -> tuple[int, ...]:
