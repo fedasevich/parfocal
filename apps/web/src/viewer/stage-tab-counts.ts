@@ -1,6 +1,6 @@
 import { useListReviewObjects, useListThreads, useListThreadsOnSlide } from "@parfocal/api-client";
 import { okData } from "../screens/placeholder.tsx";
-import type { ViewerTab } from "../screens/viewer/viewer-scenes.ts";
+import type { ViewerTab } from "../screens/viewer/viewer-tabs.ts";
 
 export type StageTabCounts = Partial<Record<ViewerTab, number>>;
 

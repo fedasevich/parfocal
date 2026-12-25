@@ -4,7 +4,6 @@ import { Loader } from "@parfocal/ui/components/loader";
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { okData } from "../placeholder.tsx";
-import { finishingAnswers } from "../review/guided-scenes.ts";
 import { type ReviewSession, useReviewSession } from "../review/review-data.ts";
 import {
   type Answer,
@@ -88,7 +87,7 @@ function useToolSession(projectId: string, slideId: string, taskId: string): Too
     session.decisions,
     session.style,
     "review",
-    finishingAnswers,
+    {},
     session.classes,
   );
   const answer = (object: string) => answerOf(base, overrides, object);

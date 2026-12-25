@@ -1,13 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { GuidedGate } from "../screens/review/guided-gate.tsx";
-import { FullViewer } from "../screens/viewer/full-viewer.tsx";
-import { viewerTabs } from "../screens/viewer/viewer-scenes.ts";
+import { viewerTabs } from "../screens/viewer/viewer-tabs.ts";
 import { type SlideSearch, slideSearch } from "../search/route-searches.ts";
 import { unknownValuesOf } from "../search/unknown-values.ts";
 import { slidePath } from "../shell/slide-link.ts";
 import { EngineViewer } from "../viewer/engine-viewer.tsx";
 import { openSlideEarly } from "../viewer/load-engine.ts";
 import { NarrowScreenGate } from "../viewer/narrow-screen-gate.tsx";
+import { isOldViewerScene, placeOfViewerScene } from "../viewer/old-scenes.ts";
 import { slideRedirect } from "../viewer/old-slide-address.ts";
 import { SlideAddressCheck } from "../viewer/slide-address-check.tsx";
 import type { StageStart } from "../viewer/stage-start.tsx";
@@ -26,6 +26,14 @@ export const Route = createFileRoute("/projects/$projectId/slides/$slideId")({
         Object.fromEntries(unknown.map((key) => [key, undefined])),
       );
     }
+    const oldScene = (location.search as Record<string, unknown>)["scene"];
+    if (isOldViewerScene(oldScene)) {
+      throw slideRedirect(params, location.search, {
+        ...placeOfViewerScene(oldScene),
+        ...givenOf(search),
+        scene: undefined,
+      });
+    }
     const oldLayout = layoutOfOldAddress(location.search);
     if (search.workspace === undefined && oldLayout === null) return;
     throw slideRedirect(params, location.search, {
@@ -41,22 +49,17 @@ export const Route = createFileRoute("/projects/$projectId/slides/$slideId")({
   component: SlideView,
 });
 
+const givenOf = ({ object, tab, layout, mode }: SlideSearch) =>
+  Object.fromEntries(
+    Object.entries({ object, tab, layout, mode }).filter(([, value]) => value !== undefined),
+  );
+
 function SlideView() {
   const { projectId, slideId } = Route.useParams();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const onSearch = (change: Partial<SlideSearch>) =>
     void navigate({ search: (previous) => ({ ...previous, ...change }), replace: true });
-  if (search.scene !== undefined) {
-    return (
-      <FullViewer
-        projectId={projectId}
-        slideId={slideId}
-        search={{ ...search, tool: search.tool === "smart" ? undefined : search.tool }}
-        onSearch={onSearch}
-      />
-    );
-  }
   const viewer = (
     <EngineViewer
       projectId={projectId}
@@ -78,7 +81,7 @@ function SlideView() {
               ? {}
               : { withSet: undefined }
             : { set: change.sets.setId, withSet: change.sets.withSetId };
-        const next = { layout: change.layout, with: change.withSlideId, peek: undefined };
+        const next = { layout: change.layout, with: change.withSlideId };
         if (change.slideId === undefined || change.slideId === slideId)
           onSearch({ ...next, ...sets });
         else

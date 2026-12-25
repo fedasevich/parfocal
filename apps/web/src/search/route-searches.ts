@@ -14,9 +14,9 @@ import {
 } from "../screens/project/task-list-view.ts";
 import { stayTools } from "../screens/review/review-rail.ts";
 import { mockScenes } from "../screens/scenes.ts";
-import { viewerTabs } from "../screens/viewer/viewer-scenes.ts";
+import { viewerTabs } from "../screens/viewer/viewer-tabs.ts";
 import { searchScopes } from "../shell/search-hits.ts";
-import { oldCompareScenes, viewerLayouts } from "../viewer/viewer-layout.ts";
+import { viewerLayouts } from "../viewer/viewer-layout.ts";
 import { viewerModes } from "../viewer/viewer-mode.ts";
 import { lenientSearch } from "./lenient-search.ts";
 import { sceneField } from "./scene-harness.ts";
@@ -30,8 +30,6 @@ const searchScopeValues = searchScopes.map((scope) => scope.value) as [
   (typeof searchScopes)[number]["value"],
   ...(typeof searchScopes)[number]["value"][],
 ];
-
-const viewerScenes = [...mockScenes.viewer, ...mockScenes.layers, ...mockScenes.navigator] as const;
 
 const forwardsAll = () => true;
 
@@ -87,7 +85,6 @@ export const popoutSearch = lenientSearch({
   project: z.string().optional(),
   slide: z.string().optional(),
   task: z.string().optional(),
-  scene: sceneField(viewerScenes),
   tab: z.enum(viewerTabs).optional(),
   object: z.string().optional(),
 });
@@ -112,19 +109,12 @@ export const slideSearch = lenientSearch(
     with: z.string().optional(),
     set: z.string().optional(),
     withSet: z.string().optional(),
-    scene: sceneField(viewerScenes),
     tool: z.enum(armTools).optional(),
-    across: z.string().optional(),
-    focus: z.boolean().optional(),
     layout: z.enum(viewerLayouts).optional(),
-    peek: z.boolean().optional(),
     tab: z.enum(viewerTabs).optional(),
-    modal: z.enum(["preset"]).optional(),
-    pagedCells: z.number().int().optional(),
     mode: z.enum(viewerModes).optional(),
     workspace: z.enum(oldWorkspaces).optional(),
   },
-  (key, value) => key === "scene" && oldCompareScenes.has(value),
 );
 
 export type SlideSearch = ReturnType<typeof slideSearch.read>;
@@ -216,7 +206,6 @@ export const searchPageSearch = lenientSearch({
 
 export const cellsSearch = lenientSearch({
   slide: z.string().optional(),
-  scene: sceneField(mockScenes.gallery),
 });
 
 export const commentsSearch = lenientSearch({

@@ -36,6 +36,7 @@ export function StageCellsGrid({
   fixed,
   readOnly = false,
   onMarked,
+  onNotNucleus,
   onPick,
   onStep,
   onClose,
@@ -49,6 +50,7 @@ export function StageCellsGrid({
   fixed: ReadonlyMap<string, TypeFix>;
   readOnly?: boolean;
   onMarked: (order: number | null, message: string) => void;
+  onNotNucleus?: ((object: string) => void) | undefined;
   onPick: (object: string) => void;
   onStep: (object: string) => void;
   onClose: () => void;
@@ -172,6 +174,7 @@ export function StageCellsGrid({
         escUnselects={current !== null}
         folded={folded}
         confirming={confirming}
+        onNotNucleus={onNotNucleus}
         onPick={onPick}
         onAgreeRest={() => setConfirming(true)}
         onApplyRest={agreeRest}

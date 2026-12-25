@@ -17,6 +17,7 @@ import {
   type Count,
   countWord,
   rawLabel,
+  showsClaim,
   shownCode,
 } from "../screens/review/decision-style.ts";
 import {
@@ -398,7 +399,7 @@ export function StageReviewObjects({
       openReasons(item);
       return;
     }
-    if (guided) advance(item.object);
+    if (guided && settings.auto) advance(item.object);
     else setCurrent(item.object);
   };
   const currentItem = objects.find((item) => item.object === current);
@@ -778,6 +779,20 @@ export function StageReviewObjects({
     const code = shownCode(item);
     offerUndo(order, t`${code}: ${word}`);
   };
+  const markNotNucleus = (object: string) => {
+    const item = objects.find((candidate) => candidate.object === object);
+    if (item === undefined || answersOff !== undefined || session.decisions.has(object)) return;
+    const options = disagreeOptions(item.kind, item.class_name, session.classes);
+    const notCell = options.filter((option) => option.code === "not_a_cell");
+    const chosen = reasonDraft(
+      notCell.map((option) => option.label),
+      options,
+    );
+    const raw = rawFor(session.style, "disagree", item);
+    const order = saves.save(object, raw, "disagree", chosen);
+    hold(object, "disagree");
+    tellDecided(order, item, t`not a nucleus, counts as disagree`);
+  };
   const everyObjectDecided = order.length > 0 && order.every((id) => decided.has(id));
   const stepNext = () => {
     if (done) return backToObjects();
@@ -991,6 +1006,9 @@ export function StageReviewObjects({
           fixed={fixes.fixed}
           readOnly={readOnly}
           onMarked={offerUndo}
+          onNotNucleus={
+            answersOff === undefined && showsClaim(session.style) ? markNotNucleus : undefined
+          }
           onPick={pickInStrip}
           onStep={stepTo}
           onClose={() => setGridOpen(false)}

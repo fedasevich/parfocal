@@ -1,5 +1,5 @@
 import type { StartMode, TaskKind } from "@parfocal/api-client";
-import type { ViewerTab } from "../screens/viewer/viewer-scenes.ts";
+import type { ViewerTab } from "../screens/viewer/viewer-tabs.ts";
 import { lookOnlyLayer, type ViewerAccess } from "./viewer-access.ts";
 import { layoutChromeOf, type StageLayout } from "./viewer-layout.ts";
 import { type SlideWorkspace, setupOf } from "./workspace.ts";

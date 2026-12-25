@@ -7,7 +7,7 @@ import {
   type InspectorLayoutChange,
   inspectorDefaultWidth,
 } from "../screens/review/inspector-layout.ts";
-import { type ViewerTab, viewerTabs } from "../screens/viewer/viewer-scenes.ts";
+import { type ViewerTab, viewerTabs } from "../screens/viewer/viewer-tabs.ts";
 import type { InspectorSection } from "./inspector-slots.tsx";
 import type { ViewerModule } from "./magnification-control.tsx";
 import type { StageTabCounts } from "./stage-tab-counts.ts";

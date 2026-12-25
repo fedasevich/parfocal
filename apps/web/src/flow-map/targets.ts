@@ -1,5 +1,6 @@
 import { linkOptions } from "@tanstack/react-router";
 import { type MockScreenWithScenes, mockScenes, type SceneOf } from "../screens/scenes.ts";
+import { type LivePlace, placeOfGuidedScene, placeOfViewerScene } from "../viewer/old-scenes.ts";
 import type { PersonaKey } from "./review-flow.ts";
 import type { WalkScreen } from "./walkthrough.ts";
 
@@ -12,7 +13,6 @@ export type ScenarioIds = {
 export type TargetOptions = {
   scene?: string | undefined;
   view?: "pdf" | undefined;
-  submitted?: boolean;
   as?: PersonaKey | undefined;
 };
 
@@ -26,6 +26,14 @@ export function sceneIn<Screen extends MockScreenWithScenes>(
 
 const myWorkTab = (scene: string | undefined) =>
   scene === "all" || scene === "allpreview" ? "all" : "review";
+
+export function slideLink(ids: ScenarioIds, place: LivePlace, as?: PersonaKey | undefined) {
+  return linkOptions({
+    to: "/projects/$projectId/slides/$slideId",
+    params: { projectId: ids.researchProject, slideId: ids.slide },
+    search: { task: ids.task, ...place, as },
+  });
+}
 
 export function targetFor(screen: WalkScreen, ids: ScenarioIds, options: TargetOptions = {}) {
   const { scene, view, as } = options;
@@ -79,33 +87,12 @@ export function targetFor(screen: WalkScreen, ids: ScenarioIds, options: TargetO
     case "worklist":
       return linkOptions({ to: "/my-work", search: { tab: myWorkTab(scene), as } });
     case "guided":
-      return linkOptions({
-        to: "/tasks/$taskId/guided",
-        params: task,
-        search: {
-          slide: ids.slide,
-          scene: sceneIn("guided", scene),
-          submitted: options.submitted || undefined,
-          as,
-        },
-      });
+      return slideLink(ids, placeOfGuidedScene(scene), as);
     case "viewer":
-      return linkOptions({
-        to: "/projects/$projectId/slides/$slideId",
-        params: { projectId: ids.researchProject, slideId: ids.slide },
-        search: { task: ids.task, scene: sceneIn("viewer", scene), as },
-      });
+      return slideLink(ids, placeOfViewerScene(scene), as);
     case "gallery":
-      return linkOptions({
-        to: "/tasks/$taskId/cells",
-        params: task,
-        search: { slide: ids.slide, scene: sceneIn("gallery", scene), as },
-      });
+      return slideLink(ids, { mode: "cells" }, as);
     case "next":
-      return linkOptions({
-        to: "/tasks/$taskId/submitted",
-        params: task,
-        search: { slide: ids.slide, as },
-      });
+      return slideLink(ids, { mode: "review" }, as);
   }
 }

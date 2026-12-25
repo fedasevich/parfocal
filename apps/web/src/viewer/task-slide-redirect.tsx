@@ -13,8 +13,9 @@ import { okData } from "../screens/placeholder.tsx";
 import type { SlideSearch } from "../search/route-searches.ts";
 import { NotFoundPage, ServerErrorPage } from "../shell/issue-pages.tsx";
 import { slidePath } from "../shell/slide-link.ts";
+import type { LivePlace } from "./old-scenes.ts";
 import { refusedByServer } from "./refused-by-server.ts";
-import { startingModeOf, type ViewerMode } from "./viewer-mode.ts";
+import { startingModeOf } from "./viewer-mode.ts";
 
 export function firstOpenSlide(
   task: ReviewTaskDetail | undefined,
@@ -29,11 +30,11 @@ export function firstOpenSlide(
 export function TaskSlideRedirect({
   taskId,
   slideId,
-  mode,
+  place,
 }: {
   taskId: string;
   slideId: string | undefined;
-  mode: ViewerMode;
+  place: LivePlace;
 }) {
   const { t } = useLingui();
   const given = useLocation({ select: (location) => location.search }) as Record<string, unknown>;
@@ -58,13 +59,15 @@ export function TaskSlideRedirect({
   if (task === undefined || choosing || slide === undefined) {
     return <Loader label={t`Loading the review`} size="page" />;
   }
-  const { slide: _slide, submitted: _submitted, ...kept } = given;
+  const { slide: _slide, submitted: _submitted, scene: _scene, ...kept } = given;
   const search = Object.fromEntries(
     Object.entries({
+      ...place,
       ...kept,
       task: taskId,
-      mode: mode === "guided" || task.kind === "annotate" ? startingModeOf(task) : mode,
-      tab: kept["tab"] === "review" ? "objects" : kept["tab"],
+      mode:
+        place.mode === "guided" || task.kind === "annotate" ? startingModeOf(task) : place.mode,
+      tab: kept["tab"] === "review" ? "objects" : (kept["tab"] ?? place.tab),
     }).filter(([, value]) => value !== undefined),
   ) as unknown as SlideSearch;
   return (

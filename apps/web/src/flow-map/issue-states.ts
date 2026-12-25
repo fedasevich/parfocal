@@ -1,10 +1,11 @@
 import { linkOptions } from "@tanstack/react-router";
 import { onboardingScenes } from "../screens/onboarding/scenes.ts";
 import { mockScenes } from "../screens/scenes.ts";
+import { placeOfViewerScene } from "../viewer/old-scenes.ts";
 import { sectionOfScene } from "../screens/settings/sections.ts";
 import type { PrototypeScreen } from "./built-screens.ts";
 import type { PersonaKey } from "./review-flow.ts";
-import { type ScenarioIds, targetFor } from "./targets.ts";
+import { type ScenarioIds, slideLink, targetFor } from "./targets.ts";
 
 export const issueStatesTitle = "Issue states";
 
@@ -137,37 +138,6 @@ export const issueGroups: IssueGroup[] = [
     ],
   },
   {
-    flow: "Loading and sources",
-    rows: [
-      {
-        screen: "viewer",
-        scene: "loading",
-        label: "Tiles loading",
-        detail: "The coarse level shows first and sharper tiles fade in",
-        plain: true,
-      },
-      {
-        screen: "viewer",
-        scene: "unloaded",
-        label: "Not loaded yet",
-        detail: "A quiet checker where nothing has loaded yet",
-        plain: true,
-      },
-      {
-        screen: "viewer",
-        scene: "slow",
-        label: "Slow source",
-        detail: "The scanner archive answers slowly, the hint names it",
-      },
-      {
-        screen: "viewer",
-        scene: "remoteoff",
-        label: "Remote source offline",
-        detail: "The source is offline, the slide opens from the tile cache",
-      },
-    ],
-  },
-  {
     flow: "Display panel",
     rows: [
       {
@@ -188,12 +158,6 @@ export const issueGroups: IssueGroup[] = [
         scene: "skipped",
         label: "Skipped objects",
         detail: "Objects and cells still open, each with a Go to link",
-      },
-      {
-        screen: "guided",
-        scene: "required",
-        label: "A required question",
-        detail: "Question 1 is not answered",
       },
       {
         screen: "guided",
@@ -359,15 +323,8 @@ function oneOf<Known extends string>(known: readonly Known[], scene: string): Kn
 
 export function issueTarget(screen: PrototypeScreen, scene: string, ids: ScenarioIds) {
   const as = issueWho(screen);
-  if (screen === "layers") {
-    const known = oneOf(mockScenes.layers, scene);
-    return known === undefined
-      ? null
-      : linkOptions({
-          to: "/projects/$projectId/slides/$slideId",
-          params: { projectId: ids.researchProject, slideId: ids.slide },
-          search: { task: ids.task, scene: known, as },
-        });
+  if (screen === "layers" || screen === "navigator") {
+    return slideLink(ids, placeOfViewerScene(scene), as);
   }
   if (screen === "settings") {
     const known = oneOf(mockScenes.settings, scene);
@@ -391,23 +348,7 @@ export function issueTarget(screen: PrototypeScreen, scene: string, ids: Scenari
       search: { scene: oneOf(onboardingScenes.admin, scene), as },
     });
   }
-  if (screen === "compare") {
-    return linkOptions({
-      to: "/projects/$projectId/slides/$slideId",
-      params: { projectId: ids.researchProject, slideId: ids.slide },
-      search: { task: ids.task, layout: "compare", as },
-    });
-  }
-  if (screen === "navigator") {
-    const known = oneOf(mockScenes.navigator, scene);
-    return known === undefined
-      ? null
-      : linkOptions({
-          to: "/projects/$projectId/slides/$slideId",
-          params: { projectId: ids.researchProject, slideId: ids.slide },
-          search: { task: ids.task, scene: known, as },
-        });
-  }
+  if (screen === "compare") return slideLink(ids, { layout: "compare" }, as);
   if (screen === "annotate") {
     return linkOptions({
       to: "/projects/$projectId/slides/$slideId/annotate",
@@ -415,18 +356,8 @@ export function issueTarget(screen: PrototypeScreen, scene: string, ids: Scenari
       search: { task: ids.task, scene: oneOf(mockScenes.annotate, scene) },
     });
   }
-  if (screen === "measure" || screen === "focus" || screen === "peek") {
-    return linkOptions({
-      to: "/projects/$projectId/slides/$slideId",
-      params: { projectId: ids.researchProject, slideId: ids.slide },
-      search: {
-        task: ids.task,
-        as,
-        ...(screen === "measure" ? { tool: "ruler" as const } : {}),
-        ...(screen === "focus" ? { layout: "focus" as const, object: "T5" } : {}),
-        ...(screen === "peek" ? { peek: true, object: "T5" } : {}),
-      },
-    });
-  }
+  if (screen === "measure") return slideLink(ids, { tool: "ruler" }, as);
+  if (screen === "focus") return slideLink(ids, { layout: "focus", object: "T5" }, as);
+  if (screen === "peek") return slideLink(ids, { object: "T5" }, as);
   return targetFor(screen, ids, { scene, as });
 }

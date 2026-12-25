@@ -166,12 +166,7 @@ function PrototypeIndex() {
                 </Trans>
               </Link>
             </Entry>
-            {viewerPrototypeLinks(
-              resume.project.id,
-              resume.task_id,
-              resume.slide_id,
-              slides.find((slide) => slide.label === "tumor_052")?.id,
-            ).map(({ key, label, note, link }) => (
+            {viewerPrototypeLinks(resume.project.id, resume.task_id, resume.slide_id).map(({ key, label, note, link }) => (
               <Entry key={key} note={note}>
                 <Link {...link}>{label}</Link>
               </Entry>
@@ -190,11 +185,7 @@ function PrototypeIndex() {
                 </Entry>
               ),
             )}
-            {reviewPrototypeLinks(
-              resume.task_id,
-              resume.slide_id,
-              slides.find((slide) => slide.label === "tumor_052")?.id,
-            ).map(({ key, label, note, link }) => (
+            {reviewPrototypeLinks(resume.project.id, resume.task_id, resume.slide_id).map(({ key, label, note, link }) => (
               <Entry key={key} note={note}>
                 <Link {...link}>{label}</Link>
               </Entry>

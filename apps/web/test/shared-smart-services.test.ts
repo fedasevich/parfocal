@@ -8,8 +8,6 @@ import {
   type SmartServicesContext,
   shareServices,
 } from "../src/aiseg/smart-services.ts";
-import { createLazyEmbeddingFeatures } from "../src/screens/viewer/lazy-embedding-features.ts";
-import { loadLearnerServices } from "../src/screens/viewer/load-learner-services.ts";
 
 const slide = { width: 20_000, height: 20_000 };
 const context: SmartServicesContext = { slide, open: () => Promise.reject(new Error("unused")) };
@@ -61,21 +59,5 @@ describe("shared model services after a failed start", () => {
     again.close();
     joined.close();
     assert.deepEqual(log.closed, [1, 2]);
-  });
-
-  it("lets the type learner leave the failed model on its next correction", async () => {
-    const { shared, log } = firstStartFails();
-    const lazy = createLazyEmbeddingFeatures({
-      preset: "nuclei",
-      ringOf: () => Float32Array.from([10, 10, 20, 10, 20, 20, 10, 20]),
-      load: () => loadLearnerServices(shared, context.open),
-    });
-    const cell = { object: "A1", class_name: "Tumor", other_class: "Immune", score: 0.5 };
-    await assert.rejects(lazy.features([cell]), SamStartError);
-    const found = await lazy.features([cell]);
-    assert.equal(found.size, 1);
-    assert.equal(log.workers, 2);
-    assert.deepEqual(log.closed, [1]);
-    lazy.close();
   });
 });
