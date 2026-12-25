@@ -3,7 +3,6 @@ import {
   type ReviewTaskDetail,
   useGetMe,
   useGetSlideNeighbours,
-  useListMySlides,
   useListProjectSlides,
 } from "@parfocal/api-client";
 import { reducedMotionQuery } from "@parfocal/tokens";
@@ -34,6 +33,7 @@ import {
   withNeighbours,
 } from "./live-slides.ts";
 import { LiveSlidesPopover } from "./live-slides-popover.tsx";
+import { useProjectSlideRows } from "./project-slide-rows.ts";
 import { resultSetOnScreen } from "./result-set-state.ts";
 import type { ReturnKind } from "./return-page.ts";
 import { SlideExportMenu } from "./slide-export-menu.tsx";
@@ -42,8 +42,6 @@ import { useSlidePlace } from "./slide-steps.ts";
 import { StartTaskWithSlide } from "./start-task-with-slide.tsx";
 import { useReturnPage } from "./use-return-page.ts";
 import type { ModeChoice } from "./viewer-mode.ts";
-
-const slidePage = 200;
 
 const plural = (count: number, noun: string) => `${count} ${noun}${count === 1 ? "" : "s"}`;
 
@@ -197,8 +195,8 @@ const awaited = (query: { isPending: boolean; fetchStatus: string }) =>
 
 export function LiveTopBar(props: LiveTopBarProps) {
   const { projectId, slideId, task, load, scopeKnown } = props;
-  const mySlidesQuery = useListMySlides({ project_id: projectId, limit: slidePage });
-  const mySlides = okData(mySlidesQuery.data)?.slides ?? [];
+  const mySlidesQuery = useProjectSlideRows(projectId);
+  const mySlides = mySlidesQuery.data ?? [];
   const placed = okData(useListProjectSlides(projectId).data) ?? [];
   const folderBySlide = new Map(placed.map((slide) => [slide.id, slide.folder]));
   const projectSlides: LiveSlideRow[] = mySlides.map((slide) => ({
