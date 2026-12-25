@@ -122,6 +122,10 @@ const StageAiRecord = lazy(() =>
   import("./stage-ai-record.tsx").then((module) => ({ default: module.StageAiRecord })),
 );
 
+const StageObjectTable = lazy(() =>
+  import("./stage-object-table.tsx").then((module) => ({ default: module.StageObjectTable })),
+);
+
 const onControl = (target: EventTarget | null) =>
   target instanceof Element &&
   target.closest("button, a, input, textarea, select, [role=dialog]") !== null;
@@ -251,6 +255,7 @@ export function StageReviewObjects({
   const [chosen, setCurrent] = useState<string | null>(wanted ?? null);
   const [gridOpen, setGridOpen] = useState(cellsGrid);
   const [done, setDone] = useState(false);
+  const [tableOpen, setTableOpen] = useState(false);
   const [seenRequest, setSeenRequest] = useState(doneRequest);
   if (doneRequest !== seenRequest) {
     setSeenRequest(doneRequest);
@@ -922,6 +927,7 @@ export function StageReviewObjects({
     ready && !session.task?.drawn && !scoreHidden && showsClaim(session.style)
       ? (resultSetId ?? null)
       : null;
+  const tableOffered = !guided && ready && focus === null && showsClaim(session.style);
   const answersBelow = guided && settings.buttons === "bottom" && focus === null && !readOnly;
   const coachPart = coachOn ? (
     <StageCoachAnswerTip
@@ -1059,6 +1065,17 @@ export function StageReviewObjects({
           onAnswer={(raw) => settleOutline(() => answer(currentItem, raw))}
         />
       ) : null}
+      {tableOffered && tableOpen ? (
+        <Suspense fallback={null}>
+          <StageObjectTable
+            session={session}
+            current={current}
+            cutoff={settings.cutoff}
+            showScore={!scoreHidden}
+            onPick={pick}
+          />
+        </Suspense>
+      ) : null}
       <DockCard section="objects" order={1}>
         <section
           aria-label={t`AI objects`}
@@ -1188,6 +1205,17 @@ export function StageReviewObjects({
               <StageModelWarnings resultSetId={recordOf} objects={objects} />
             </Suspense>
           )}
+          {tableOffered ? (
+            <Button
+              size="sm"
+              className="w-fit"
+              variant={tableOpen ? "selected" : "secondary"}
+              aria-pressed={tableOpen}
+              onClick={() => setTableOpen((open) => !open)}
+            >
+              {t`Object table`}
+            </Button>
+          ) : null}
           {!guided && ready ? (
             <StageObjectsPanel
               places={places.zones.length === 0 ? undefined : places}

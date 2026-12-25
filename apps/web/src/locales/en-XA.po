@@ -13266,6 +13266,10 @@ msgstr ""
 msgid "Object opacity"
 msgstr ""
 
+#: src/viewer/stage-review-objects.tsx
+msgid "Object table"
+msgstr ""
+
 #: src/screens/settings/settings-screen.tsx
 msgid "Objective"
 msgstr ""
