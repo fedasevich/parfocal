@@ -2,6 +2,45 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.136.1 (2026-12-25)
+
+### Fixes
+
+- PILOT-126: Print each report answer under its reviewer and a kept type as disagree
+- TEST-066: Honour the nucleus mark and Move on by itself in the live viewer
+- PILOT-125: Show the place of a slide once it is final and keep every press of E and Q
+- PILOT-115: Hide a comment mark that lies off the stage behind the tool rail
+- PILOT-115: Lift the Undo notice above the controls of the stage
+- PILOT-115: Say when a restarted model fails again and stop the workers of a failed one
+- PILOT-115: Read every page of a project's slides in the viewer
+- PILOT-115: Wrap the proposals bar so the side panel never covers Accept
+
+### Docs
+
+- PILOT-124: Log v0.136.0 and hand over the night
+- TEST-066: Add the task that removes the old review screens
+- PILOT-116: Keep the new row and close the design question
+- PILOT-126: Add the reread of the code behind the results
+- PILOT-126: Log the first part of the reread
+- TEST-066: List the 238 tests on old review screens and what the live viewer lacks
+- PILOT-127: Add the review choices the live viewer ignores
+- PILOT-115: Write down the last open points of the viewer reread
+- PILOT-125: Log the slide number and the last viewer findings
+
+### Tests
+
+- TEST-065: Make batch 4 to 6 suspects real and drop dead tier and failure helpers
+- TEST-065: Make batch 8 suspects real and drop the unused package entry of the web app
+- TEST-065: Make batch 9 suspects check what their names promise
+- TEST-065: Make batch 10 suspects run the behaviour they name
+- TEST-065: Remove a copied key check and mark every checked suspicion
+- TEST-064: Opt out after the first measurement has arrived
+- PILOT-125: Read the place of the slide and not the decision ring
+
+### Build and CI
+
+- TEST-064: Try the image downloads again when a registry fails once
+
 ## v0.136.0 (2026-12-25)
 
 ### Features
