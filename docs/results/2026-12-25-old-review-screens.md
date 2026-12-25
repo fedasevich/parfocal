@@ -44,7 +44,7 @@ Fixed:
 Not built:
 
 - Medium: the place on the slide is not kept while you move. The address and the saved resume state hold only the place the page was opened at, so a reload and "Continue" on Home go back to it. Promised by HOME-003 (resume state).
-- Medium: the density map, the confidence map, the coloured agreement views and the swipe line. Promised by VIZ-003 (heatmap, density and confidence maps), VIZ-004 (diff and agreement), VIZ-005 (swipe and side by side) and VIZ-009 (confidence map in the View group).
+- Built since by PILOT-130 (the live viewer draws the maps and the swipe line): the density map, the confidence map, the coloured agreement views and the swipe line. Promised by VIZ-003 (heatmap, density and confidence maps), VIZ-004 (diff and agreement), VIZ-005 (swipe and side by side) and VIZ-009 (confidence map in the View group).
 - Medium: hiding one class with a switch or its key, with its count. Promised by VIZ-002 (how objects draw).
 - Low: a switch that hides your own review. Promised by VIZ-001 (result sets in the Display panel).
 - Low: the minimap does not fade near the pointer. Promised by NAV-006 (smart minimap state machine).
@@ -179,7 +179,7 @@ One row is one test. `guided`, `cells` and `viewer` name the old screen it draws
 | `flow-map.spec.ts`: every box opens a route of the app, never the not found page, part 4 | guided | kept, it checks the links of the flow map |
 | `full-viewer.spec.ts`: a row click opens the object, an answer lands in the list and Whole slide goes back | viewer | proven by `decisions-both-modes.spec.ts` (K, X and U decide the selected object), old test deleted |
 | `full-viewer.spec.ts`: a submit the server refuses shows as failed, stays on the slide and Try again sends it | guided, viewer | proven by `agree-rest-and-submit.spec.ts` (a refused submit stays on the slide), old test deleted |
-| `full-viewer.spec.ts`: a task that hides confidence locks the Confidence map in the View group | viewer | open, the live viewer lacks it: the confidence map (medium) |
+| `full-viewer.spec.ts`: a task that hides confidence locks the Confidence map in the View group | viewer | moved to `live-maps.spec.ts` (the maps and the swipe line) |
 | `full-viewer.spec.ts`: every full viewer and Visualize scene opens from the prototype index, part 1 | viewer | proven by `old-review-addresses.spec.ts` (every old address opens the live viewer), old test deleted |
 | `full-viewer.spec.ts`: every full viewer and Visualize scene opens from the prototype index, part 2 | viewer | proven by `old-review-addresses.spec.ts` (every old address opens the live viewer), old test deleted |
 | `full-viewer.spec.ts`: every full viewer and Visualize scene opens from the prototype index, part 3 | viewer | proven by `old-review-addresses.spec.ts` (every old address opens the live viewer), old test deleted |
@@ -188,7 +188,7 @@ One row is one test. `guided`, `cells` and `viewer` name the old screen it draws
 | `full-viewer.spec.ts`: Guided and Full viewer switch between the two ways to review | guided, viewer | proven by `review-panel-buttons.spec.ts` (Review leaves guided review), old test deleted |
 | `full-viewer.spec.ts`: Save as opens Save a preset, which saves under a new name | viewer | proven by `display-panel.spec.ts` (Save as refuses a taken name and saves a new one), old test deleted |
 | `full-viewer.spec.ts`: Submit opens the opinion dialog and Try again clears the error | viewer | proven by `agree-rest-and-submit.spec.ts` (a refused submit stays on the slide), old test deleted |
-| `full-viewer.spec.ts`: the Confidence map turns on and off from the View group with the engine colours | viewer | open, the live viewer lacks it: the confidence map (medium) |
+| `full-viewer.spec.ts`: the Confidence map turns on and off from the View group with the engine colours | viewer | moved to `live-maps.spec.ts` (the maps and the swipe line) |
 | `full-viewer.spec.ts`: the filter chips narrow the list and Show the cells opens the cells panel | viewer | moved to `live-viewer-navigation.spec.ts` (the filter chips narrow the object list) |
 | `full-viewer.spec.ts`: the staging cards show only in a project with the sentinel node template | viewer | deleted, node staging is left out until a study needs it (docs/decisions.md) |
 | `full-viewer.spec.ts`: View in the Display tab switches between the ways to show results | viewer | proven by `live-object-table.spec.ts` (the object table opens under the slide), old test deleted. The other views are missing, see the findings |
@@ -320,7 +320,7 @@ One row is one test. `guided`, `cells` and `viewer` name the old screen it draws
 | `slide-top-bar.spec.ts`: the popovers also close on an outside click | viewer | moved to `live-viewer-frame.spec.ts` (every control in the top bar works from the keyboard) |
 | `stage-canvas-colour.spec.ts`: the compare panes paint the canvas colour in both themes | viewer | moved, the same test opens the live address |
 | `submit-keeps-viewer.spec.ts`: a direct link to the submitted address still shows the dialog | guided | gone, `old-review-addresses.spec.ts` proves that the address lands in the live viewer |
-| `swipe-side-by-side.spec.ts`: dragging the swipe line moves the split and zooming keeps both halves on the same view | viewer | open, the live viewer lacks it: the swipe line (medium) |
+| `swipe-side-by-side.spec.ts`: dragging the swipe line moves the split and zooming keeps both halves on the same view | viewer | moved to `live-maps.spec.ts` (the maps and the swipe line) |
 | `swipe-side-by-side.spec.ts`: Side by side shows each set in its own pane and the panes pan and zoom together | viewer | proven by `compare-pane-sets.spec.ts` (each pane of one slide shows its own result set), old test deleted, linked panes by `compare-engine.spec.ts` |
 | `tablet-layout.spec.ts`: the inspector is a bottom sheet that steps through peek, half and full | viewer | moved to `live-viewer-frame.spec.ts` (on a tablet), it found cut tool buttons, which are fixed |
 | `tablet-layout.spec.ts`: the review buttons are between 52 and 60 px tall | viewer | moved to `live-viewer-frame.spec.ts` (on a tablet), it found cut tool buttons, which are fixed |
@@ -334,7 +334,7 @@ One row is one test. `guided`, `cells` and `viewer` name the old screen it draws
 | `viewer-minimap.spec.ts`: clicking the faded map still opens the whole-slide peek | viewer | proven by `minimap-drag-pan.spec.ts` (a plain click still opens the whole slide), old test deleted |
 | `viewer-minimap.spec.ts`: clicking the map opens the whole-slide peek | viewer | proven by `minimap-drag-pan.spec.ts` (a plain click still opens the whole slide), old test deleted |
 | `viewer-minimap.spec.ts`: dragging the viewport rectangle moves the view and does not open the peek | viewer | proven by `minimap-drag-pan.spec.ts` (dragging the view box pans the main view), old test deleted |
-| `viewer-minimap.spec.ts`: the area map shows a dot for each cell of the area | viewer | open, the live viewer lacks it: not checked whether the live area map draws a dot for each cell |
+| `viewer-minimap.spec.ts`: the area map shows a dot for each cell of the area | viewer | dropped, the old dots stood at invented places and the live map gets no cells, see the amendment of ADR 0398 (every viewer screen draws the slide through one engine stage) |
 | `viewer-minimap.spec.ts`: the full viewer shows the reading map on a region and hides it on the whole slide | viewer | proven by `stage-minimap-texts.spec.ts` (hidden at the whole slide, shown once zoomed in), old test deleted |
 | `viewer-minimap.spec.ts`: the map fades once the pointer is within 40 px and clears again beyond | viewer | moved to `live-area-cues.spec.ts`: the map fades while the pointer is near it and clears again beyond |
 | `viewer-minimap.spec.ts`: the map moves to the compact area map when a cell is zoomed to 20x or more | viewer | moved to `live-viewer-navigation.spec.ts` (the small area map at high power) |

@@ -53,6 +53,34 @@ const maps: Array<{ name: string; scene: Scene }> = [
   { name: "confidence-threshold", scene: { map: "confidence", threshold: 0.4 } },
 ];
 
+const inkedColumns = (frame: Frame, from: number, to: number) => {
+  let count = 0;
+  for (let at = 3; at < frame.data.length; at += 4) {
+    const column = ((at - 3) / 4) % frame.width;
+    if (column >= from && column < to && (frame.data[at] ?? 0) > 0) count++;
+  }
+  return count;
+};
+
+test("each half of the swipe line draws only its own map", async ({ page }, testInfo) => {
+  await open(page);
+  const density = await capture(page, { map: "density" });
+  const confidence = await capture(page, { map: "confidence" });
+  const swiped = await capture(page, { map: "density", swipeAt: 0.4 });
+  const edge = Math.round(swiped.width * 0.4);
+  const differs = (other: Frame, from: number, to: number) => {
+    for (let at = 0; at < swiped.data.length; at++) {
+      const column = Math.floor(at / 4) % swiped.width;
+      if (column >= from && column < to && swiped.data[at] !== other.data[at]) return true;
+    }
+    return false;
+  };
+  expect(inkedColumns(swiped, 0, edge)).toBeGreaterThan(100);
+  expect(differs(density, 0, edge)).toBe(false);
+  expect(differs(confidence, edge, swiped.width)).toBe(false);
+  check(swiped, "swipe", testInfo.outputDir);
+});
+
 for (const { name, scene } of maps) {
   test(`${name} matches its golden image`, async ({ page }, testInfo) => {
     await open(page);

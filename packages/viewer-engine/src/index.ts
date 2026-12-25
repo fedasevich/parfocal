@@ -429,6 +429,8 @@ export {
   isUnsureCell,
 } from "./nuclei/cell-confidence.ts";
 export { CellEdits } from "./nuclei/cell-edits.ts";
+export type { CellField, FieldCells } from "./nuclei/cell-fields.ts";
+export { cellField } from "./nuclei/cell-fields.ts";
 export type { CellSummary, ChunkEntry, Rect as CellRect } from "./nuclei/cell-summary.ts";
 export {
   NO_ALTERNATIVE,
@@ -439,6 +441,7 @@ export {
   UNSURE_FLAG,
 } from "./nuclei/cell-summary.ts";
 export { ChunkCache, DEFAULT_VERTEX_BUDGET } from "./nuclei/chunk-cache.ts";
+export { cellFieldInWorker } from "./nuclei/field-worker.ts";
 export type {
   CellSource,
   ClassNameOf,
@@ -490,6 +493,7 @@ export {
   type SceneBlock,
   StreamedScene,
 } from "./nuclei/streamed-scene.ts";
+export { fieldCellsOf, hasScores } from "./nuclei/summary-field.ts";
 export {
   type AgreementCue,
   type AgreementKind,
@@ -501,6 +505,7 @@ export {
   agreementCues,
   agreementKinds,
   agreementOverlays,
+  agreementSafeColours,
   type ComparisonKind,
   comparisonKinds,
   comparisonLabels,
@@ -709,6 +714,8 @@ export {
   pinColors,
   pinIconSize,
 } from "./overlay/pin-icons.ts";
+export type { SwipeHalf, SwipeLine, SwipeSide } from "./overlay/swipe.ts";
+export { swipedHost } from "./overlay/swipe.ts";
 export {
   createPolygonBatchInWorker,
   type TriangulationWorker,

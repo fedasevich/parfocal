@@ -39,6 +39,7 @@ import {
 import { nearBlack, white } from "../outline-style.ts";
 import { isLabelOverlay, isOverlayDescription, isPinOverlay, isRasterOverlay } from "../overlay.ts";
 import { createPinAtlas, type PinIconName } from "../pin-icons.ts";
+import { swipeHalfOf } from "../swipe.ts";
 import type {
   LabelOverlay,
   OverlayDescription,
@@ -61,6 +62,7 @@ import {
   withCasingColor,
   withoutColors,
 } from "./binary-data.ts";
+import { onSwipeHalf } from "./swipe-extension.ts";
 
 export const pinSizePx = 28;
 
@@ -693,7 +695,7 @@ export function createOverlayLayerBuilder(): OverlayLayerBuilder {
     build: (overlays, pixelsPerUnit, view, moving = false) => {
       const described = overlays.filter(isOverlayDescription);
       const layers = described.flatMap((overlay) =>
-        layersFor(overlay, pixelsPerUnit, view, moving),
+        onSwipeHalf(layersFor(overlay, pixelsPerUnit, view, moving), swipeHalfOf(overlay)),
       );
       const alive = new Set(described.map((overlay) => overlay.id));
       for (const id of [...cache.keys()]) if (!alive.has(id)) cache.delete(id);

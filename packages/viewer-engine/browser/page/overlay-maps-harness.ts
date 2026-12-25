@@ -16,6 +16,7 @@ export interface MapScene {
   readonly colormap?: HeatmapColormap;
   readonly threshold?: number;
   readonly strength?: number;
+  readonly swipeAt?: number;
 }
 
 export interface MapsHarness {
@@ -77,6 +78,16 @@ function overlayOf(scene: MapScene) {
   return strength === null ? base : withOverlayState(base, strength);
 }
 
+function overlaysOf(scene: MapScene) {
+  const { swipeAt } = scene;
+  if (swipeAt === undefined) return [overlayOf(scene)];
+  const line = { at: swipeAt };
+  return [
+    { ...overlayOf(scene), swipe: { side: "left", line } },
+    { ...overlayOf({ map: "confidence" }), swipe: { side: "right", line } },
+  ];
+}
+
 let deck: Deck<OrthographicView> | null = null;
 
 async function render(scene: MapScene): Promise<void> {
@@ -91,7 +102,7 @@ async function render(scene: MapScene): Promise<void> {
   canvas.style.display = "block";
   document.body.append(canvas);
 
-  const layers = createOverlayLayerBuilder().build([overlayOf(scene)]);
+  const layers = createOverlayLayerBuilder().build(overlaysOf(scene));
 
   let ready: () => void = () => {};
   const painted = new Promise<void>((resolve) => {

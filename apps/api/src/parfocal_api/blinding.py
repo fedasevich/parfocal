@@ -121,6 +121,32 @@ async def blinded_on(
     return bool(await connection.scalar(select(unsubmitted.exists())))
 
 
+async def confidence_hidden_on(
+    connection: AsyncConnection,
+    principal: Principal,
+    project_id: uuid.UUID,
+    slide_id: uuid.UUID,
+) -> bool:
+    if not isinstance(principal, MemberPrincipal):
+        return False
+    if await sees_whole(connection, principal, project_id):
+        return False
+    locked = (
+        select(review_assignments.c.slide_id)
+        .join(review_tasks, review_tasks.c.id == review_assignments.c.task_id)
+        .where(
+            review_assignments.c.user_id == principal.user_id,
+            review_assignments.c.slide_id == slide_id,
+            review_assignments.c.released_at.is_(None),
+            review_assignments.c.submitted_at.is_(None),
+            review_tasks.c.archived_at.is_(None),
+            review_tasks.c.display["defaults"]["confidence"].astext == "hidden",
+            review_tasks.c.display["locks"].has_key("confidence"),
+        )
+    )
+    return bool(await connection.scalar(select(locked.exists())))
+
+
 async def require_ai_shown(
     connection: AsyncConnection,
     principal: Principal,

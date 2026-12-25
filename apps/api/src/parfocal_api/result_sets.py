@@ -1,3 +1,4 @@
+import asyncio
 import json
 import uuid
 from collections.abc import Mapping, Sequence
@@ -11,7 +12,12 @@ from sqlalchemy import func, insert, select, update
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.audit import Actor, AuditAction, AuditTarget, actor_of, record
-from parfocal_api.blinding import ai_hidden, ai_hidden_on, require_ai_shown
+from parfocal_api.blinding import (
+    ai_hidden,
+    ai_hidden_on,
+    confidence_hidden_on,
+    require_ai_shown,
+)
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.event_emit import emit
 from parfocal_api.numbering import cover
@@ -38,7 +44,8 @@ from parfocal_api.tables import (
     slides,
 )
 from parfocal_api.taxonomy import resolve_names
-from parfocal_common.chunk_store import ChunkEntry, chunk_key, summary_key
+from parfocal_common.cell_chunks import without_scores
+from parfocal_common.chunk_store import ChunkEntry, chunk_key, packed, summary_key
 from parfocal_common.object_ids import Letter
 from parfocal_common.result_imports import HEATMAP_FACTS, HEATMAP_GRID, result_set_prefix
 from parfocal_common.result_store import MissingObjectError
@@ -541,6 +548,17 @@ SUMMARY_RESPONSE: dict[int | str, dict[str, Any]] = {
 }
 
 
+async def cell_file(body: bytes, media_type: str, tag: str, *, scores_hidden: bool) -> Response:
+    headers = {"Content-Encoding": "gzip", "X-Content-Type-Options": "nosniff"}
+    if scores_hidden:
+        blank = await asyncio.to_thread(lambda: packed(without_scores(body)))
+        return Response(
+            blank, media_type=media_type, headers={**headers, "Cache-Control": "no-store"}
+        )
+    kept = {"Cache-Control": "private, max-age=31536000, immutable", "ETag": f'"{tag}"'}
+    return Response(body, media_type=media_type, headers={**headers, **kept})
+
+
 class NoCellSummaryError(NotFoundError):
     code = "no-cell-summary"
     title = "This result set has no cells to summarise"
@@ -568,15 +586,13 @@ async def get_cell_summary(
         body = await results.get_packed(summary_key(prefix))
     except MissingObjectError as error:
         raise NoCellSummaryError from error
-    return Response(
+    return await cell_file(
         body,
-        media_type=CELL_SUMMARY_TYPE,
-        headers={
-            "Content-Encoding": "gzip",
-            "Cache-Control": "private, max-age=31536000, immutable",
-            "ETag": f'"{result_set_id}"',
-            "X-Content-Type-Options": "nosniff",
-        },
+        CELL_SUMMARY_TYPE,
+        str(result_set_id),
+        scores_hidden=await confidence_hidden_on(
+            connection, principal, row.project_id, row.slide_id
+        ),
     )
 
 
@@ -624,15 +640,13 @@ async def get_cell_chunk(
         body = await results.get_packed(chunk_key(prefix, chunk))
     except MissingObjectError as error:
         raise NoCellChunkError from error
-    return Response(
+    return await cell_file(
         body,
-        media_type=CELL_CHUNK_TYPE,
-        headers={
-            "Content-Encoding": "gzip",
-            "Cache-Control": "private, max-age=31536000, immutable",
-            "ETag": f'"{result_set_id}-{chunk}"',
-            "X-Content-Type-Options": "nosniff",
-        },
+        CELL_CHUNK_TYPE,
+        f"{result_set_id}-{chunk}",
+        scores_hidden=await confidence_hidden_on(
+            connection, principal, row.project_id, row.slide_id
+        ),
     )
 
 
@@ -669,6 +683,7 @@ async def list_result_set_regions(
 ) -> SetRegions:
     row = await set_row(connection, principal, result_set_id)
     await require_ai_shown(connection, principal, row.project_id, row.slide_id)
+    unscored = await confidence_hidden_on(connection, principal, row.project_id, row.slide_id)
     query = select(
         result_objects.c.number,
         result_objects.c.kind,
@@ -690,7 +705,7 @@ async def list_result_set_regions(
             number=item.number,
             kind=item.kind,
             class_index=item.class_index,
-            score=None if item.score is None else item.score / 255,
+            score=None if unscored or item.score is None else item.score / 255,
             outline=outline,
         )
         for item in rows[:limit]

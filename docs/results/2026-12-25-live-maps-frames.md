@@ -1,0 +1,31 @@
+# The maps and the swipe line in the live viewer, frames while panning
+
+PILOT-130 (the live viewer draws the density, confidence and agreement maps and the swipe line). Measured on 2026-12-25 on the owner's Mac (Apple M4, Metal) in headless Chrome, a 1440 by 900 window, the Viv route, the development build of the app with the fake API.
+
+## Method
+
+The cell set has 1,224,058 cells, the size of the largest showcase set (slide test_001). The cells and their scores are generated, the slide is the small local test slide, and the summary holds 15.8 MB when gzipped. This measures the drawing of a map made from that many cells. It does not measure tiles of the real showcase slide. Each row is four drag pans of 60 mouse moves. Frame times come from a `requestAnimationFrame` loop in the page and long tasks from a `longtask` observer, as in [the pan test of the large cell set](2026-12-14-large-cell-set-pan-frames.md).
+
+## Numbers
+
+| Zoom | View | Frames | Median | Worst | Long tasks |
+|---|---|---|---|---|---|
+| Start view | Objects only | 285 | 16.7 ms | 16.7 ms | 0 |
+| Start view | Confidence map | 266 | 16.7 ms | 16.7 ms | 0 |
+| Start view | Cell density | 274 | 16.7 ms | 16.7 ms | 0 |
+| Start view | Swipe between two sets | 282 | 16.7 ms | 16.7 ms | 0 |
+| After a 900 px wheel zoom | Objects only | 285 | 16.7 ms | 16.7 ms | 0 |
+| After a 900 px wheel zoom | Confidence map | 266 | 16.7 ms | 16.7 ms | 0 |
+| After a 900 px wheel zoom | Cell density | 275 | 16.7 ms | 16.7 ms | 0 |
+| After a 900 px wheel zoom | Swipe between two sets | 275 | 16.7 ms | 16.7 ms | 0 |
+
+A map was ready 5.8 to 8.1 s after the click. That includes generating the 1.2 million cells again and passing them into the page as text, which a real request does not do, so it is an upper bound and not a load time.
+
+## What loads
+
+A map reads only the cell summary (place, class and score of each cell), which the viewer already reads to draw a set. The browser keeps it in its cache. No outline chunk is loaded for a map. The grid has at most about 512 cells a side and is made in a worker.
+
+## Limits
+
+- TODO: the same pans on slide test_001 on the deployed app after the release.
+- Headless frame times do not show GPU time the way a real window does.

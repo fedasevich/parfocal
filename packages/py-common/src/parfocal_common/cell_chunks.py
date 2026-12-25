@@ -143,6 +143,21 @@ def decode(data: bytes) -> tuple[dict[str, Any], dict[str, memoryview]]:
     return header, arrays
 
 
+def without_scores(data: bytes) -> bytes:
+    header, arrays = decode(data)
+    kinds = {item["name"]: item["type"] for item in header["fields"]}
+    kept: list[Field] = []
+    for name, values in arrays.items():
+        if name in {"probs", "alt_class"}:
+            continue
+        blank = name in {"score", "flags"}
+        kept.append(Field(name, kinds[name], bytes(values.nbytes) if blank else values.tobytes()))
+    told = {key: value for key, value in header.items() if key != "fields"}
+    if "chunks" in told:
+        told["chunks"] = [{**entry, "unsure": 0} for entry in told["chunks"]]
+    return encode({**told, "scores_hidden": True}, kept)
+
+
 def problems_with(
     header: Mapping[str, Any], arrays: Mapping[str, memoryview], *, from_run: bool
 ) -> list[str]:

@@ -19,6 +19,7 @@ import {
 import { DockCard } from "./inspector-slots.tsx";
 import type { ViewerModule } from "./magnification-control.tsx";
 import { ringOfFix } from "./ring-of-fix.ts";
+import { useSlideMap } from "./slide-maps.ts";
 import { placedObjects } from "./stage-geometry.ts";
 import type { ReviewFate, ReviewFix } from "./stage-review-fixes.ts";
 import { sampleOf, useCellsBigEnough } from "./stage-slide-marks.tsx";
@@ -185,21 +186,25 @@ export function ObjectOutlines({
     );
   }, [objects, fixed, projectClasses, retypes]);
   const typedObjects = useMemo(() => uncollapsed(typed), [uncollapsed, typed]);
+  const { map } = useSlideMap(engine);
+  const agreementOn = map === "ai-agreement" || map === "reviewer-agreement";
   const seen = useCallback(
-    (item: ReviewObject) => item.object === current || !isClassHidden(hidden, item.class_name),
-    [hidden, current],
+    (item: ReviewObject) =>
+      !(agreementOn && item.kind === "region") &&
+      (item.object === current || !isClassHidden(hidden, item.class_name)),
+    [hidden, current, agreementOn],
   );
   const placed = useMemo(
     () =>
       withDecisions(
         placedObjects(
-          hidden.size === 0 ? typedObjects : typedObjects.filter(seen),
+          hidden.size === 0 && !agreementOn ? typedObjects : typedObjects.filter(seen),
           projectClasses,
           defaults.classPalette,
         ),
         decisionKey,
       ),
-    [typedObjects, hidden, seen, projectClasses, decisionKey, defaults.classPalette],
+    [typedObjects, hidden, agreementOn, seen, projectClasses, decisionKey, defaults.classPalette],
   );
   const reviewed = useMemo(
     () =>
