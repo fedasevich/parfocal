@@ -421,7 +421,7 @@ function GuardedViewer({
   );
   const extras = (session: StageSession) => (
     <>
-      {start === undefined ? null : <StageStartCamera engine={session.engine} start={start} />}
+      <StageStartCamera engine={session.engine} slideId={slideId} start={start} />
       <HomeEngine engine={session.engine} onEngine={onHomeEngine} />
       <StageMinimap
         engine={session.engine}

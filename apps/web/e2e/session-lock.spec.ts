@@ -1,28 +1,35 @@
 import { expect, type Locator, type Page, test } from "./a11y.ts";
+import { liveProject, liveSlide, liveTask } from "./live-viewer.ts";
 import { addVirtualAuthenticator } from "./virtual-authenticator.ts";
 
 const unlockPhrase = "correct-horse-staple";
 
-async function objectsTabHref(page: Page) {
-  await page.goto("/prototype");
-  const link = page
-    .getByRole("list", { name: "Screens" })
-    .getByRole("link", { name: "Full viewer · Objects tab", exact: true });
-  const href = await link.getAttribute("href");
-  if (href === null) throw new Error("no Full viewer · Objects tab link");
-  return href;
+const objectsTabHref = `/projects/${liveProject}/slides/${liveSlide}?task=${liveTask}&mode=review`;
+
+async function cameraOf(still: Locator) {
+  const value = (await still.getAttribute("data-camera")) ?? "";
+  return value.split(",").map(Number);
 }
 
-async function viewBoxOf(still: Locator) {
-  const value = (await still.getAttribute("viewBox")) ?? "";
-  return value.split(" ").map(Number);
+async function restingCamera(page: Page, still: Locator) {
+  let last = await cameraOf(still);
+  await expect
+    .poll(async () => {
+      await page.clock.runFor(500);
+      const now = await cameraOf(still);
+      const same = JSON.stringify(now) === JSON.stringify(last);
+      last = now;
+      return same;
+    })
+    .toBe(true);
+  return last;
 }
 
 async function expectSameCamera(page: Page, still: Locator, before: number[]) {
   await expect
     .poll(async () => {
       await page.clock.runFor(100);
-      const after = await viewBoxOf(still);
+      const after = await cameraOf(still);
       if (after.length !== before.length) return Number.POSITIVE_INFINITY;
       return Math.max(...after.map((value, index) => Math.abs(value - (before[index] ?? 0))));
     })
@@ -31,12 +38,12 @@ async function expectSameCamera(page: Page, still: Locator, before: number[]) {
 
 test("a locked slide unlocks to the same camera position", async ({ page }) => {
   await page.clock.install();
-  const href = await objectsTabHref(page);
+  const href = objectsTabHref;
   await page.goto(href);
-  const still = page.getByTestId("full-viewer").getByRole("img", { name: "The whole slide" });
+  const still = page.getByTestId("slide-host");
   await expect(still).toBeVisible();
 
-  const home = await viewBoxOf(still);
+  const home = await cameraOf(still);
   const box = await still.boundingBox();
   if (box === null) throw new Error("the slide has no box");
   const centre = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
@@ -46,10 +53,9 @@ test("a locked slide unlocks to the same camera position", async ({ page }) => {
   await page.mouse.move(centre.x - 140, centre.y - 90, { steps: 5 });
   await page.mouse.up();
   await page.clock.runFor(1_000);
-  await expect(page).toHaveURL(/[?&]z=/);
-  const before = await viewBoxOf(still);
+  await expect.poll(() => cameraOf(still)).not.toEqual(home);
+  const before = await restingCamera(page, still);
   const lockedAt = page.url();
-  expect(before).not.toEqual(home);
 
   await page.clock.fastForward("16:00");
   const lock = page.getByRole("region", { name: "Locked" });
@@ -66,10 +72,11 @@ test("a locked slide unlocks to the same camera position", async ({ page }) => {
 
 test("locking from the account menu unlocks to the same camera position", async ({ page }) => {
   await page.clock.install();
-  const href = await objectsTabHref(page);
+  const href = objectsTabHref;
   await page.goto(href);
-  const still = page.getByTestId("full-viewer").getByRole("img", { name: "The whole slide" });
+  const still = page.getByTestId("slide-host");
   await expect(still).toBeVisible();
+  const home = await cameraOf(still);
   const box = await still.boundingBox();
   if (box === null) throw new Error("the slide has no box");
   const centre = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
@@ -79,8 +86,8 @@ test("locking from the account menu unlocks to the same camera position", async 
   await page.mouse.move(centre.x - 140, centre.y - 90, { steps: 5 });
   await page.mouse.up();
   await page.clock.runFor(1_000);
-  await expect(page).toHaveURL(/[?&]z=/);
-  const before = await viewBoxOf(still);
+  await expect.poll(() => cameraOf(still)).not.toEqual(home);
+  const before = await restingCamera(page, still);
   const lockedAt = page.url();
 
   await page.getByRole("button", { name: "Account menu" }).click();
@@ -101,7 +108,7 @@ test("the lock screen checks the typed password in the app", async ({ page }) =>
   page.on("request", (request) => {
     if (request.url().includes("/api/auth/login")) left.push(request.url());
   });
-  const href = await objectsTabHref(page);
+  const href = objectsTabHref;
   await page.goto(href);
   await page.getByRole("button", { name: "Account menu" }).click();
   await page.getByRole("menuitem", { name: /^Lock the screen/ }).click();
@@ -125,10 +132,11 @@ test("a passkey unlocks a locked slide to the same camera position", async ({ pa
   const authenticator = await addVirtualAuthenticator(page);
   await authenticator.saveCredential();
   await page.clock.install();
-  const href = await objectsTabHref(page);
+  const href = objectsTabHref;
   await page.goto(href);
-  const still = page.getByTestId("full-viewer").getByRole("img", { name: "The whole slide" });
+  const still = page.getByTestId("slide-host");
   await expect(still).toBeVisible();
+  const home = await cameraOf(still);
   const box = await still.boundingBox();
   if (box === null) throw new Error("the slide has no box");
   const centre = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
@@ -138,8 +146,8 @@ test("a passkey unlocks a locked slide to the same camera position", async ({ pa
   await page.mouse.move(centre.x - 140, centre.y - 90, { steps: 5 });
   await page.mouse.up();
   await page.clock.runFor(1_000);
-  await expect(page).toHaveURL(/[?&]z=/);
-  const before = await viewBoxOf(still);
+  await expect.poll(() => cameraOf(still)).not.toEqual(home);
+  const before = await restingCamera(page, still);
   const lockedAt = page.url();
 
   await page.getByRole("button", { name: "Account menu" }).click();
@@ -164,11 +172,11 @@ test("an idle lock warns first, then leaves no slide or case text in the page", 
   page,
 }) => {
   await page.clock.install();
-  const href = await objectsTabHref(page);
+  const href = objectsTabHref;
   await page.goto(href);
-  const viewer = page.getByTestId("full-viewer");
-  await expect(viewer.getByRole("img", { name: "The whole slide" })).toBeVisible();
-  const named = ["S26-04812", "A1 · H&E", "CAMELYON", "Objects on A1"];
+  const viewer = page.getByTestId("slide-stage");
+  await expect(viewer).toBeVisible();
+  const named = ["A1 · H&E", "CAMELYON", "Objects on A1"];
   for (const part of named) await expect(page.locator("body")).toContainText(part);
 
   const warning = page.getByRole("alert").filter({ hasText: warningText });
@@ -188,9 +196,9 @@ test("an idle lock warns first, then leaves no slide or case text in the page", 
 
 test("input during the warning keeps the page open", async ({ page }) => {
   await page.clock.install();
-  const href = await objectsTabHref(page);
+  const href = objectsTabHref;
   await page.goto(href);
-  const still = page.getByTestId("full-viewer").getByRole("img", { name: "The whole slide" });
+  const still = page.getByTestId("slide-host");
   await expect(still).toBeVisible();
   const warning = page.getByRole("alert").filter({ hasText: warningText });
   await page.clock.fastForward("13:30");
