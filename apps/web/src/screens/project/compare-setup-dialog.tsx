@@ -4,6 +4,7 @@ import { RadioGroup, RadioRow } from "@parfocal/ui/components/radio-group";
 import { SmallModal, SmallModalZone } from "@parfocal/ui/components/small-modal";
 import { useState } from "react";
 import { readySetsOf } from "../../viewer/pane-sets.ts";
+import { failedToLoad, LoadFailed } from "../load-failed.tsx";
 import { okData } from "../placeholder.tsx";
 import { resultSetName } from "../viewer/result-set-name.ts";
 import {
@@ -47,7 +48,11 @@ function SetRows({
 
 function FolderSlideRows({ slide }: { slide: SetupSlide }) {
   const { t } = useLingui();
-  const sets = readySetsOf(okData(useListSlideResultSets(slide.id).data) ?? []);
+  const setsQuery = useListSlideResultSets(slide.id);
+  const sets = readySetsOf(okData(setsQuery.data) ?? []);
+  if (failedToLoad(setsQuery)) {
+    return <LoadFailed title={<Trans>Result sets could not load</Trans>} queries={[setsQuery]} />;
+  }
   const title = slide.title;
   return (
     <>

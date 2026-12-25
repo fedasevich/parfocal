@@ -19,6 +19,7 @@ import { StatusTag } from "@parfocal/ui/components/tag";
 import { Zone } from "@parfocal/ui/components/zone";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { failedToLoad, LoadFailed } from "../load-failed.tsx";
 import { okData } from "../placeholder.tsx";
 import { Field, ReadOnly } from "./parts.tsx";
 
@@ -35,7 +36,8 @@ export function WatchedFolder({
 }) {
   const { t } = useLingui();
   const queryClient = useQueryClient();
-  const sources = okData(useListImportSources().data)?.sources ?? [];
+  const sourcesQuery = useListImportSources();
+  const sources = okData(sourcesQuery.data)?.sources ?? [];
   const [chosen, setChosen] = useState<string | null>(null);
   const [refusal, setRefusal] = useState<string | null>(null);
   const watching = useWatchSource();
@@ -91,6 +93,8 @@ export function WatchedFolder({
             <Trans>Looks for new files every {folder.every}.</Trans>
           </span>
         </>
+      ) : failedToLoad(sourcesQuery) ? (
+        <LoadFailed title={<Trans>Sources could not load</Trans>} queries={[sourcesQuery]} />
       ) : (
         <Field label={t`Source to watch`}>
           <Select

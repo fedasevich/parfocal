@@ -6,6 +6,7 @@ import { SmallModal } from "@parfocal/ui/components/small-modal";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useFormat } from "../../format.ts";
+import { failedToLoad, LoadFailed } from "../load-failed.tsx";
 import { okData } from "../placeholder.tsx";
 import { reasonOf } from "./slide-delete-model.ts";
 import type { SlideToast } from "./slide-move-action.ts";
@@ -22,7 +23,8 @@ export function DeletedSlidesDialog({
   const { t } = useLingui();
   const format = useFormat();
   const queryClient = useQueryClient();
-  const deleted = okData(useListDeletedSlides(projectId).data) ?? [];
+  const query = useListDeletedSlides(projectId);
+  const deleted = okData(query.data) ?? [];
   const [busy, setBusy] = useState<string | undefined>();
   const [failure, setFailure] = useState<string | undefined>();
 
@@ -54,7 +56,9 @@ export function DeletedSlidesDialog({
       showCancel={false}
       onPrimary={onClose}
     >
-      {deleted.length === 0 ? (
+      {failedToLoad(query) ? (
+        <LoadFailed title={<Trans>Deleted slides could not load</Trans>} queries={[query]} />
+      ) : deleted.length === 0 ? (
         <p className="m-0 text-body-sm text-fg-dim">
           <Trans>No deleted slides.</Trans>
         </p>
@@ -100,12 +104,14 @@ export function DeletedSlidesButton({
   projectId: string;
   onOpen: () => void;
 }) {
-  const deleted = okData(useListDeletedSlides(projectId).data) ?? [];
-  if (deleted.length === 0) return null;
+  const query = useListDeletedSlides(projectId);
+  const deleted = okData(query.data) ?? [];
+  if (deleted.length === 0 && !failedToLoad(query)) return null;
   return (
     <Button size="sm" variant="ghost" onClick={onOpen}>
       <Icon name="undo" />
-      <Trans>Deleted slides</Trans> <span className="font-mono">{deleted.length}</span>
+      <Trans>Deleted slides</Trans>{" "}
+      {failedToLoad(query) ? null : <span className="font-mono">{deleted.length}</span>}
     </Button>
   );
 }

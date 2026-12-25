@@ -8,6 +8,7 @@ import {
 import { SmallModal } from "@parfocal/ui/components/small-modal";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { failedToLoad, LoadFailed } from "../load-failed.tsx";
 import { okData } from "../placeholder.tsx";
 
 export type DeletableTask = { id: string; code: string; name: string; projectId: string };
@@ -23,7 +24,8 @@ export function DeleteTaskModal({
 }) {
   const { t } = useLingui();
   const queryClient = useQueryClient();
-  const removal = okData(useGetReviewTaskDeletion(task.id).data);
+  const removalQuery = useGetReviewTaskDeletion(task.id);
+  const removal = okData(removalQuery.data);
   const remove = useDeleteReviewTask();
   const [failure, setFailure] = useState<string | null>(null);
   const decisions = removal?.decisions ?? 0;
@@ -59,8 +61,14 @@ export function DeleteTaskModal({
       onPrimary={confirm}
       hint={failure ?? undefined}
     >
+      {failedToLoad(removalQuery) ? (
+        <LoadFailed
+          title={<Trans>The decisions of this task could not load</Trans>}
+          queries={[removalQuery]}
+        />
+      ) : null}
       <p className="m-0 text-body text-fg">
-        {removal === undefined ? (
+        {removal === undefined && failedToLoad(removalQuery) ? null : removal === undefined ? (
           <Trans>Counting the decisions of this task.</Trans>
         ) : decisions === 0 ? (
           <Trans>No decisions were given yet, so nothing but the task itself goes away.</Trans>

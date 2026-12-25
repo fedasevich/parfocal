@@ -15,6 +15,7 @@ import {
 import { SmallModal } from "@parfocal/ui/components/small-modal";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
+import { failedToLoad, LoadFailed } from "../load-failed.tsx";
 import { okData } from "../placeholder.tsx";
 import type { SlideToDelete } from "./slide-delete-dialog.tsx";
 import { reasonOf, taskNames } from "./slide-delete-model.ts";
@@ -35,7 +36,8 @@ export function SlideProjectMoveDialog({
 }) {
   const { t } = useLingui();
   const queryClient = useQueryClient();
-  const projects = okData(useListProjects().data) ?? [];
+  const projectsQuery = useListProjects();
+  const projects = okData(projectsQuery.data) ?? [];
   const choices = projects.filter(
     (item) => item.id !== projectId && item.my_role === "owner" && item.archived_at === null,
   );
@@ -118,6 +120,9 @@ export function SlideProjectMoveDialog({
       primaryDisabled={target === undefined || preview === undefined || refusal !== undefined}
       onPrimary={() => void send()}
     >
+      {failedToLoad(projectsQuery) ? (
+        <LoadFailed title={<Trans>Projects could not load</Trans>} queries={[projectsQuery]} />
+      ) : null}
       <div className="grid gap-3">
         <div className="grid gap-1 text-body-sm text-fg-dim">
           <span>
