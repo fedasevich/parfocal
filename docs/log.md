@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-25
 
+- PILOT-126 (the code behind the results is reread), part 1: the code of the numbers is read. Fixed and merged: the worst objects table could print an answer under another reviewer's name, and an object settled by keeping a reviewer's type printed Agree in the appendix. Seven more faults are proven with strict expected failures in test_results_reread.py and are being fixed now, among them a queue decision that still counts after a slide was reopened, and a decision accepted while a submit is saved. Until then precision, F1, Dice and review time can be wrong in those cases.
 - TEST-065 (the tests fail only when the app is wrong), step 3, unit suspicions of batches 4 to 10 checked: 28 real and fixed, 8 wrong, 10 left with reasons, 16 done earlier, 83 unused lines removed, no app fault.
 - TEST-064 (main ci green): the e2e job of the ci run of v0.135.3 failed because ghcr.io answered not found once for the pinned uv image, which exists with the same digest. Starting the local stack and pulling the test identity provider now get three tries (scripts/retry.sh). No test is repeated.
 - Owner 2026-12-25: "keep the new row, continue with everything". PILOT-116 (the AI's answer without the bar) keeps the built row, so the task is done. The scale of ticks stays a Storybook idea only.
