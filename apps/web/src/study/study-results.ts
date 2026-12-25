@@ -1,3 +1,4 @@
+import { csvCell } from "../csv-cell.ts";
 import { type StudySession, sessionSchema, type TaskRecord } from "./study-model.ts";
 
 export type ServerSession = {
@@ -256,12 +257,6 @@ export const csvColumns = [
   "dislike",
   "recommend",
 ] as const;
-
-const csvCell = (value: string | number | boolean | null | undefined): string => {
-  if (value === null || value === undefined) return "";
-  const text = String(value);
-  return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
-};
 
 export function attemptsCsv(sessions: readonly ServerSession[]): string {
   const rows = attemptsOf(sessions).map(({ participant, sessionKey, round, task }) =>
