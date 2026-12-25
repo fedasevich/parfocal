@@ -8,6 +8,7 @@ import { rawFor } from "../screens/review/decision-mapping.ts";
 import type { ReviewSession } from "../screens/review/review-data.ts";
 import type { useDecisionSaves } from "../screens/review/use-decision-saves.ts";
 import { showUndoToast } from "../shell/undo-toasts.tsx";
+import { type SampledPlaces, type ZoneRest, zoneRestOf } from "./sampled-places.ts";
 
 export type BatchSaves = Pick<ReturnType<typeof useDecisionSaves>, "saveAll" | "history">;
 
@@ -36,9 +37,23 @@ export function useAgreeRest(
   };
 }
 
-export function useRestKey(onRest: (() => void) | undefined) {
+function useRestKey(onRest: (() => void) | undefined) {
   const bindings = useBindings(["review"], restActions, onRest !== undefined);
   useHotkeys(bindings, (fired: Fired) => {
     if (fired.phase === "press" && !inLayer()) onRest?.();
   });
+}
+
+export function useZoneRest(
+  session: ReviewSession,
+  saves: BatchSaves,
+  onMarked: (order: number | null, message: string) => void,
+  places: SampledPlaces,
+  answersOn: boolean,
+  keyOn: boolean,
+): ZoneRest | undefined {
+  const agree = useAgreeRest(session, saves, onMarked);
+  const zoneRest = zoneRestOf(session, places, answersOn, agree);
+  useRestKey(keyOn ? zoneRest?.onRest : undefined);
+  return zoneRest;
 }

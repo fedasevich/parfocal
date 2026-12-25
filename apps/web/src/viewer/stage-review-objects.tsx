@@ -20,6 +20,7 @@ import {
 } from "../screens/review/decision-style.ts";
 import {
   disagreeOptions,
+  notACellDraft,
   reasonDraft,
   toggleReasonLabel,
 } from "../screens/review/disagree-reasons.ts";
@@ -68,7 +69,7 @@ import {
   startSketch,
 } from "./outline-draft.ts";
 import { ringOfFix } from "./ring-of-fix.ts";
-import { studyMarks, useSampledPlaces, zoneRestOf } from "./sampled-places.ts";
+import { studyMarks, useSampledPlaces } from "./sampled-places.ts";
 import { StageAiReading } from "./stage-ai-reading.tsx";
 import { StageCellTypeBar } from "./stage-cell-type-bar.tsx";
 import { StageCellsGrid } from "./stage-cells-grid.tsx";
@@ -111,7 +112,7 @@ import { useHandedInLock } from "./stage-submitted.tsx";
 import { StageTypePicker } from "./stage-type-picker.tsx";
 import { StageUnderSlide } from "./stage-under-slide.tsx";
 import { ShowTypeBarButton, useTypeBarHidden } from "./type-bar-hidden.tsx";
-import { useAgreeRest, useRestKey } from "./use-agree-rest.ts";
+import { useZoneRest } from "./use-agree-rest.ts";
 import { useDecisionUndo } from "./use-decision-undo.ts";
 import { type MissedDrawing, useMissedMode } from "./use-missed-mode.ts";
 import { onControl, useObjectClicks } from "./use-object-clicks.ts";
@@ -756,14 +757,8 @@ export function StageReviewObjects({
     settle: settleOutline,
     onUndone: showUndone,
   });
-  const agreeRest = useAgreeRest(session, saves, offerUndo);
-  const zoneRest = zoneRestOf(
-    session,
-    places,
-    !guided && focus === null && ready && answersOff === undefined && !readOnly,
-    agreeRest,
-  );
-  useRestKey(gridOpen ? undefined : zoneRest?.onRest);
+  const zoneAnswers = !guided && focus === null && ready && answersOff === undefined && !readOnly;
+  const zoneRest = useZoneRest(session, saves, offerUndo, places, zoneAnswers, !gridOpen);
   const tellDecided = (order: number | null, item: ReviewObject, word: string) => {
     const code = shownCode(item);
     offerUndo(order, t`${code}: ${word}`);
@@ -771,22 +766,15 @@ export function StageReviewObjects({
   const markNotNucleus = (object: string) => {
     const item = objects.find((candidate) => candidate.object === object);
     if (item === undefined || answersOff !== undefined || session.decisions.has(object)) return;
-    const options = disagreeOptions(item.kind, item.class_name, session.classes);
-    const notCell = options.filter((option) => option.code === "not_a_cell");
-    const chosen = reasonDraft(
-      notCell.map((option) => option.label),
-      options,
-    );
     const raw = rawFor(session.style, "disagree", item);
-    const order = saves.save(object, raw, "disagree", chosen);
+    const order = saves.save(object, raw, "disagree", notACellDraft(item, session.classes));
     hold(object, "disagree");
     tellDecided(order, item, t`not a nucleus, counts as disagree`);
   };
-  const everyObjectDecided = order.length > 0 && order.every((id) => decided.has(id));
   const stepNext = () => {
     if (done) return backToObjects();
     const target = order[index + 1] ?? nextOpenObject(order, decided, current);
-    if (target === null && everyObjectDecided && answersOff === undefined) {
+    if (target === null && allDecided && answersOff === undefined) {
       closeFix();
       setDone(true);
       return;

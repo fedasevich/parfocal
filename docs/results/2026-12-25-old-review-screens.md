@@ -71,7 +71,7 @@ Not built:
 - Medium: zones over a whole paged result set. The live viewer makes zones in the browser from the cells of a task that samples random cells. A paged result has up to a million cells, so the zones must be computed on the server and need a new API.
 - Low: "Side by side" on a row of the slides popover. Compare and its picker need one more click.
 
-23 breaks were tried here, and 20 turned a test red at once. Two more stayed green because the tests were too weak: the ID labels switch was checked on a slide without tags, and the overlap test did not move the region. Both tests are fixed and then turned red. One stayed green because the behaviour did not change: a link to an object flies to the object even if the remembered view comes first.
+23 breaks were tried here, and 19 turned a test red at once. Three stayed green because the tests were too weak: the ID labels switch was checked on a slide without tags, the overlap test did not move the region, and nothing pressed Next slide in the progress popover. All three are fixed and then turned red. One stayed green because the behaviour did not change: a link to an object flies to the object even if the remembered view comes first.
 
 ## Issue rows without a state in the live viewer
 
