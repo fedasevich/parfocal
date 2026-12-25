@@ -2,6 +2,50 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.137.0 (2026-12-25)
+
+### Features
+
+- PILOT-127: The order and answer buttons choices work in the live viewer
+- PILOT-127: Model warnings, track record and calibration show in the live viewer
+- PILOT-127: The object table and its CSV open under the live slide
+- PILOT-127: The learner offers to retype similar cells after ten corrections
+- PILOT-127: The side panel opens in a second window with the live viewer
+
+### Fixes
+
+- PILOT-126: Count a queue decision only while its object is in the queue
+- PILOT-126: Make decisions, submits and sign-offs wait for each other
+- PILOT-126: Count one set of readers, regions, outlines and times in every number
+- PILOT-115: Step through the objects with J in Review
+- PILOT-126: Keep Fleiss' kappa when a slide is handed to another reviewer
+- PILOT-126: Match added objects one to one and take each once for Dice
+- PILOT-126: Correct time, version and reviewers in the report header
+- PILOT-126: Compare a re-score with the first numbers of the same slides
+- TEST-064: Keep the proposals bar on one row beside the side panel
+
+### Performance
+
+- PILOT-126: Halve the evaluation time and read one slide for a queue decision
+
+### Refactoring
+
+- PILOT-126: Move the queue ruling rule into its own module
+- PILOT-127: Split the review extras, slide clicks and scan keys out of the big files
+- PILOT-126: Give the second count and the pair tables full types
+
+### Docs
+
+- PILOT-126: Number the record on counting rules
+- PILOT-115: Log the decision and undo on the deployed app
+- PILOT-127: Log the review choices and ask about staging
+- PILOT-126: Write down the second calculation and the speed of a large task
+- PILOT-126: Log the second calculation
+
+### Tests
+
+- PILOT-126: Compare the evaluation with a second count over random tasks
+
 ## v0.136.1 (2026-12-25)
 
 ### Fixes
