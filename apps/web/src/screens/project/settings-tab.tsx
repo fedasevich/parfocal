@@ -340,12 +340,7 @@ export function SettingsTab({
               <Button
                 size="sm"
                 nativeButton={false}
-                render={
-                  <Link
-                    to="/admin"
-                    search={{ section: "api" }}
-                  />
-                }
+                render={<Link to="/admin" search={{ section: "api" }} />}
               >
                 <Trans>Manage</Trans>
               </Button>
@@ -405,7 +400,11 @@ export function SettingsTab({
           sub={t`Asked once per slide, after the objects.`}
           end={
             admin ? (
-              <Link to="/admin" search={{ section: "templates" }} className="text-body-sm font-medium text-accent hover:underline">
+              <Link
+                to="/admin"
+                search={{ section: "templates" }}
+                className="text-body-sm font-medium text-accent hover:underline"
+              >
                 <Trans>Edit the form</Trans>
               </Link>
             ) : null
@@ -428,7 +427,11 @@ export function SettingsTab({
           title={t`Members`}
           end={
             admin ? (
-              <Link to="/admin" search={{ section: "people", modal: "invite" }} className="text-body-sm font-medium text-accent hover:underline">
+              <Link
+                to="/admin"
+                search={{ section: "people", modal: "invite" }}
+                className="text-body-sm font-medium text-accent hover:underline"
+              >
                 <Trans>Invite people</Trans>
               </Link>
             ) : null

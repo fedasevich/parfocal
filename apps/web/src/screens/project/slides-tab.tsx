@@ -1133,12 +1133,7 @@ function ResultSetDetail({ project, slide }: { project: Project; slide: ProjectS
             <Button
               size="sm"
               nativeButton={false}
-              render={
-                <Link
-                  to="/projects/$projectId/upload"
-                  params={{ projectId: project.id }}
-                />
-              }
+              render={<Link to="/projects/$projectId/upload" params={{ projectId: project.id }} />}
             >
               <Icon name="upload" />
               <Trans>Upload a file</Trans>

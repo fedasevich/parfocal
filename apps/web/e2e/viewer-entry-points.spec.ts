@@ -24,10 +24,10 @@ test("Automatic imports opens its block in the project settings", async ({ page 
 
 test("the links to Admin in the project settings open the place they name", async ({ page }) => {
   const settings = page.getByTestId("project-settings");
-  await page.goto(`/projects/${p07}?tab=settings`);
+  await page.goto(`/projects/${p07}?tab=settings&as=DH`);
   await settings.getByRole("button", { name: "Manage" }).click();
   await expect(page).toHaveURL(/\/admin\?section=api$/);
-  await expect(page.getByRole("heading", { name: "Webhooks", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "API and webhooks", exact: true })).toBeVisible();
   await page.goBack();
   await settings.getByRole("link", { name: "Edit the form" }).click();
   await expect(page).toHaveURL(/\/admin\?section=templates$/);
