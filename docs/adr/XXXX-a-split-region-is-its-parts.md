@@ -18,7 +18,7 @@
 ## Decision
 
 - A split is a redraw into several outlines. Wherever a reviewer's redraw is the outline of a region, a reviewer's parts are too. A settled answer of the queue comes first. Without one, the earliest redraw or split counts, by when that reviewer first changed the region. After a queue decision only reviewers who agreed with the AI are looked at.
-- `outlines_in_force.py` owns this rule. The final layer, the dataset, the patches, the consensus files and Dice read it there.
+- `outlines_in_force.py` owns this rule. The slide page, the final layer, the dataset, the patches, the consensus files and Dice read it there.
 - Migration 0186 adds `disagreement_decisions.outline_parts`, a copy of the winner's parts with their classes. `outline` holds their union.
 - Splits are the same when they have as many live parts, and the parts pair up one to one, best overlap first, with the same class and at least the task's outline overlap. The letters of the parts do not matter. A reviewer who did not split has one part, the whole region. Anything else is a question in the queue, even when all reviewers agree with the AI.
 - The queue and the adjudicator pick one reviewer's parts, the AI's whole region or a new outline.

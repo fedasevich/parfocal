@@ -465,28 +465,29 @@ async def agreed_outlines(
     agreed: set[tuple[uuid.UUID, int]],
     names: dict[uuid.UUID, str],
     rulings: Rulings,
+    slide_id: uuid.UUID | None = None,
 ) -> tuple[dict[tuple[uuid.UUID, str], list[int]], dict[tuple[uuid.UUID, str], list[str]]]:
     whole: dict[tuple[uuid.UUID, str], list[int]] = {}
     shapes: dict[tuple[uuid.UUID, str], list[str]] = {}
-    facts = await task_facts(connection, task_id, rulings, kind="region")
+    facts = await task_facts(connection, task_id, rulings, slide_id, "region")
     drawings: dict[uuid.UUID, dict[Key, Redraw]] = {}
-    for slide_id, number in agreed:
-        if drawing := facts[slide_id].agreed_drawing(("region", number)):
-            drawings.setdefault(slide_id, {})[("region", number)] = drawing
+    for on_slide, number in agreed:
+        if drawing := facts[on_slide].agreed_drawing(("region", number)):
+            drawings.setdefault(on_slide, {})[("region", number)] = drawing
     gone = {slide: swallowed(facts[slide].merges, drawn) for slide, drawn in drawings.items()}
-    for slide_id, number in sorted(agreed, key=str):
-        if (number, "") in gone.get(slide_id, set()):
+    for on_slide, number in sorted(agreed, key=str):
+        if (number, "") in gone.get(on_slide, set()):
             continue
-        ai_class = classes[(slide_id, number)]
-        drawing = drawings.get(slide_id, {}).get(("region", number))
+        ai_class = classes[(on_slide, number)]
+        drawing = drawings.get(on_slide, {}).get(("region", number))
         if drawing is None:
-            whole.setdefault((slide_id, ai_class), []).append(number)
+            whole.setdefault((on_slide, ai_class), []).append(number)
         elif drawing.parts:
-            for part in left_of(number, drawing, gone[slide_id]):
+            for part in left_of(number, drawing, gone[on_slide]):
                 name = names.get(part.class_id, ai_class) if part.class_id else ai_class
-                shapes.setdefault((slide_id, name), []).append(part.geometry)
+                shapes.setdefault((on_slide, name), []).append(part.geometry)
         elif drawing.geometry is not None:
-            shapes.setdefault((slide_id, ai_class), []).append(drawing.geometry)
+            shapes.setdefault((on_slide, ai_class), []).append(drawing.geometry)
     return whole, shapes
 
 
@@ -534,8 +535,6 @@ async def region_areas(
                 AREAS,
                 {
                     "set_id": sets[slide_id],
-                    "task_id": task_id,
-                    "slide_id": slide_id,
                     "ai_numbers": ai_numbers,
                     "whole_numbers": whole_numbers.get((slide_id, name), []),
                     "shapes": shapes.get((slide_id, name), []),
