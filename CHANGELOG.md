@@ -2,6 +2,34 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.135.3 (2026-12-25)
+
+### Fixes
+
+- TEST-065: Count a settled disagreement in the sign-off window at once
+- TEST-065: Record review times and offer the survey in the viewer people use
+
+### Docs
+
+- TEST-065: Write down the long paths, the removed tests and the old screens
+- TEST-065: Correct the size of the old screens
+- TEST-065: Count the tests the same way before and after
+- TEST-065: Keep the open suspicions about tests
+- TEST-065: Log the long paths and what is left
+
+### Tests
+
+- TEST-065: Follow a review and a shared annotation on the real server
+- TEST-065: Follow compare, export and a lost connection on the real server
+- TEST-065: Give the first page of the dev server time to load
+- TEST-065: Answer the passkey offer in the single sign-on test
+- TEST-065: Refuse a check for absence on a page that has not loaded
+- TEST-065: Remove two tests of a review screen that only a demo address opens
+- TEST-065: Remove code that only its own tests used and make seven checks real
+- TEST-065: Make copies and half checks of proposals, anchors and cursors real
+- TEST-065: Remove copies of unit tests and write down the slowed runs
+- TEST-065: Step through slides without a number that changes
+
 ## v0.135.2 (2026-12-25)
 
 ### Fixes
