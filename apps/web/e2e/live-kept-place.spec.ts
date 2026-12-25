@@ -84,7 +84,9 @@ test("keeping the place draws nothing in React and sends nothing per move", asyn
   const drawn = await drawsSoFar(page);
   expect(drawn).toBeGreaterThan(0);
   await expect.poll(() => placeIn(page)).not.toBe("0.3");
-  await page.waitForTimeout(300);
+  await page.evaluate(
+    () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+  );
   expect(await drawsSoFar(page)).toBe(drawn);
   expect(await savedPlace(page)).toBe(0.3);
 });

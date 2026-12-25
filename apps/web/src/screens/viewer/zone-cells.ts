@@ -67,16 +67,6 @@ export function zonesOfCells(
   }));
 }
 
-export function nextUnsureCell(
-  zone: CellZone,
-  current: string | undefined,
-  isOpen: (object: string) => boolean,
-): string | undefined {
-  const start = zone.cells.findIndex((cell) => cell.object === current);
-  const ordered = [...zone.cells.slice(start + 1), ...zone.cells.slice(0, Math.max(start, 0))];
-  return ordered.find((cell) => isOpen(cell.object))?.object;
-}
-
 const sampleSettings = (square: number): UnsureZoneSettings => ({
   unsure_zone_square_px: square,
   unsure_zone_min_nuclei: 2,

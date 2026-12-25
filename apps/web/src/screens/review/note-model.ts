@@ -13,13 +13,6 @@ export type NoteDraft = { reasons: string[]; text: string };
 
 export const noteLimit = 500;
 
-export const emptyNote: NoteDraft = { reasons: [], text: "" };
-
-export const draftFrom = (kept: Answer | undefined): NoteDraft => ({
-  reasons: kept?.reasons ?? [],
-  text: kept?.note ?? "",
-});
-
 export const toggleReason = (
   draft: NoteDraft,
   reason: string,
@@ -28,29 +21,6 @@ export const toggleReason = (
   ...draft,
   reasons: toggleReasonLabel(draft.reasons, reason, options),
 });
-
-export const reasonOptionsOf = (object: ReviewObject, classes: ProjectClass[]) =>
-  disagreeOptions(object.kind, object.class_name, classes);
-
-export function toggledAnswer(
-  kept: Answer,
-  reason: string,
-  object: ReviewObject,
-  classes: ProjectClass[],
-): { next: Answer; body: ReasonBody | null } {
-  const options = reasonOptionsOf(object, classes);
-  const next = { ...kept, reasons: toggleReasonLabel(kept.reasons, reason, options) };
-  return { next, body: kept.value === "disagree" ? reasonDraft(next.reasons, options) : null };
-}
-
-export const revertedReasons =
-  (object: string, attempted: string[], before: string[]) =>
-  (answers: Map<string, Answer | null>): Map<string, Answer | null> => {
-    const shown = answers.get(object);
-    return shown && shown.reasons.join("|") === attempted.join("|")
-      ? new Map(answers).set(object, { ...shown, reasons: before })
-      : answers;
-  };
 
 export const withNote = (kept: Answer, draft: NoteDraft): Answer => ({
   ...kept,

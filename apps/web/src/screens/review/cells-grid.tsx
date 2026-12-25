@@ -12,23 +12,13 @@ import { cellCropUrl } from "../cell-crop-url.ts";
 import { reviewTyper } from "./ai-wording.ts";
 import { answeredType, typeColour } from "./current-type.ts";
 import type { Answer } from "./review-state.ts";
-import { cellShapes, hpfSize } from "./slide-geometry.ts";
+import { cellShapes } from "./slide-geometry.ts";
 import { useCropPicture } from "./use-crop-picture.ts";
 
 const tile = 40;
 
 export const stripColumns = 13;
 const zoom = 1.4;
-
-export function cropStyle(object: string, size = tile) {
-  const cell = cellShapes[object];
-  const x = (cell?.x ?? 0) * zoom - size / 2;
-  const y = (cell?.y ?? 0) * zoom - size / 2;
-  return {
-    imagePosition: `${-x}px ${-y}px`,
-    imageSize: `${hpfSize.width * zoom}px ${hpfSize.height * zoom}px`,
-  };
-}
 
 export function CellOutline({ object, colour }: { object: string; colour: string }) {
   const cell = cellShapes[object];

@@ -1,20 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
 import { Icon } from "@parfocal/ui/components/icon";
 import { Keycap } from "@parfocal/ui/components/keycap";
-import { actionOf } from "../../keys/actions.ts";
-import { useBindings } from "../../keys/personal-keys.ts";
-import type { Fired } from "../../keys/registry.ts";
-import { useHotkeys } from "../../keys/use-hotkeys.ts";
-import { inLayer } from "./answer-keys.ts";
-import {
-  type BlockRect,
-  type CellSpot,
-  type Direction,
-  jumpTarget,
-  type Point,
-  placeBar,
-} from "./cell-jump.ts";
-import { cellShapes } from "./slide-geometry.ts";
+import { type BlockRect, type Point, placeBar } from "./cell-jump.ts";
 import { type TypeId, type TypeOption, typeOptions } from "./type-bar.ts";
 
 const ringRadius = 24;
@@ -102,49 +89,4 @@ export function TypeBar({
       ) : null}
     </div>
   );
-}
-
-export function cellCentre(
-  object: string,
-  camera: { x: number; y: number; scale: number },
-  size: { width: number; height: number },
-): Point {
-  const shape = cellShapes[object];
-  return shape
-    ? {
-        x: (shape.x - camera.x) * camera.scale + size.width / 2,
-        y: (shape.y - camera.y) * camera.scale + size.height / 2,
-      }
-    : { x: size.width / 2, y: size.height / 2 };
-}
-
-const directions = new Set<string>(["left", "right", "up", "down"]);
-const arrowActions = ["dnear", "dpan"];
-
-export function useCellArrows({
-  spots,
-  current,
-  enabled,
-  onJump,
-  onPan,
-}: {
-  spots: CellSpot[];
-  current: string | undefined;
-  enabled: boolean;
-  onJump: (object: string) => void;
-  onPan: (direction: Direction) => void;
-}) {
-  const bindings = useBindings(["review"], arrowActions, enabled && current !== undefined);
-  useHotkeys(bindings, (fired: Fired) => {
-    if (fired.phase !== "press" || current === undefined || inLayer()) return;
-    const { id, suffix } = actionOf(fired.action);
-    if (!directions.has(suffix)) return;
-    const direction = suffix as Direction;
-    if (id === "dpan") {
-      onPan(direction);
-      return;
-    }
-    const next = jumpTarget(spots, current, direction);
-    if (next !== undefined) onJump(next);
-  });
 }

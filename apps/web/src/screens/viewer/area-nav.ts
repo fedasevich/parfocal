@@ -83,9 +83,6 @@ export function markVisited(
 
 export type Spot = CameraSearch & { object: string | null };
 
-export const sameSpot = (a: Spot, b: Spot) =>
-  a.object === b.object && a.x === b.x && a.y === b.y && a.z === b.z;
-
 export type AreaKey = { kind: "area"; object: string } | { kind: "back" } | { kind: "forward" };
 
 export function areaKey(

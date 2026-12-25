@@ -1,11 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  imageOfKind,
-  ringOfGeometry,
-  slideToStill,
-  stillToSlide,
-} from "../src/screens/review/outline-coords.ts";
+import { imageOfKind, ringOfGeometry, stillToSlide } from "../src/screens/review/outline-coords.ts";
 import { cropCentre, levelZero } from "../src/screens/viewer-tools/tool-geometry.ts";
 
 test("an overview point maps to level 0 pixels by the overview scale", () => {
@@ -18,14 +13,6 @@ test("the centre of the high power image maps to the crop centre on the slide", 
   const slide = stillToSlide({ x: 800, y: 500 }, "hpf");
   assert.ok(Math.abs(slide.x - cropCentre.hpf[0] * levelZero.overview) < 0.1);
   assert.ok(Math.abs(slide.y - cropCentre.hpf[1] * levelZero.overview) < 0.1);
-});
-
-test("a point survives the trip to the slide and back", () => {
-  for (const image of ["overview", "hpf"] as const) {
-    const back = slideToStill(stillToSlide({ x: 640.5, y: 312.2 }, image), image);
-    assert.ok(Math.abs(back.x - 640.5) < 0.2);
-    assert.ok(Math.abs(back.y - 312.2) < 0.2);
-  }
 });
 
 test("regions use the overview and cells the high power image", () => {

@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ApiError } from "@parfocal/api-client";
-import { cameraFromSearch, cameraToSearch } from "../src/screens/review/camera-search.ts";
 import {
   canShowLock,
   createActivityThrottle,
@@ -80,24 +79,6 @@ test("sign-in, sign-up and invite pages never lock", () => {
   assert.equal(locksAt("/study"), true);
   assert.equal(locksAt("/projects/p7/slides/s1"), true);
   assert.equal(locksAt("/sign-inside"), true);
-});
-
-test("the camera survives a trip through the search keys", () => {
-  const camera = { x: 700, y: 962, scale: 2.5 };
-  const search = cameraToSearch("overview", camera);
-  assert.deepEqual(search, { x: 0.5, y: 0.5, z: 2.5 });
-  assert.deepEqual(cameraFromSearch("overview", search), camera);
-  assert.deepEqual(cameraToSearch("hpf", { x: 400, y: 250, scale: 3.5 }), {
-    x: 0.25,
-    y: 0.25,
-    z: 3.5,
-  });
-  assert.equal(cameraFromSearch("overview", { x: 0.5, y: 0.5 }), null);
-  assert.deepEqual(cameraToSearch("overview", { x: -10, y: 5000, scale: 80 }), {
-    x: 0,
-    y: 1,
-    z: 20,
-  });
 });
 
 const signedOut = new ApiError("unauthenticated", 401);

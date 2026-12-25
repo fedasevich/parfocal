@@ -1,5 +1,5 @@
 import type { ReviewObject, TaskDisplay } from "@parfocal/api-client";
-import { type AiCertainty, isLowCertainty } from "@parfocal/ui/lib/ai-call";
+import type { AiCertainty } from "@parfocal/ui/lib/ai-call";
 import {
   aiWording,
   type ConfidenceBand,
@@ -62,9 +62,6 @@ const bandSure: Record<ConfidenceBand, string> = {
   unsure: "not very sure",
   doubtful: "unsure",
 };
-
-export const bandColour = (band: ConfidenceBand) =>
-  isLowCertainty(band) ? "var(--warn)" : "var(--fg-dim)";
 
 type Scored = Pick<ReviewObject, "class_name" | "score">;
 

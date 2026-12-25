@@ -23,7 +23,6 @@ import { runFromProposals } from "../src/annotations/runs.ts";
 import { keyRegistry } from "../src/keys/catalogue.ts";
 import { conflicts, idleKeys, type KeyInput, step } from "../src/keys/registry.ts";
 import { decisionKeyActions } from "../src/screens/review/decision-mapping.ts";
-import { reviewToolActions } from "../src/screens/review/review-rail.ts";
 
 const classes: ClassSlot[] = [
   { key: "tumor", name: "Tumor" },
@@ -79,6 +78,8 @@ function sameOutcome(a: ClassPick | null, b: ClassPick | null) {
   assert.deepEqual([...a.state.document.shapes.values()], [...b.state.document.shapes.values()]);
 }
 
+const railActions = ["tselect", "thand", "truler", "tcomment", "tsmart"];
+
 describe("class keys", () => {
   test("digits 1 to 9 fire the class action with the slot number", () => {
     for (let digit = 1; digit <= 9; digit++)
@@ -105,14 +106,14 @@ describe("class keys", () => {
     for (const kind of ["agree", "yesno", "certainty", "blind"] as const) {
       const bindings = keyRegistry.bindings({
         scopes: ["viewer", "review", "annotate"],
-        only: [...decisionKeyActions(kind), ...Object.keys(reviewToolActions)],
+        only: [...decisionKeyActions(kind), ...railActions],
       });
       assert.ok(!bindings.some((binding) => binding.action.startsWith("aclass")), kind);
       assert.deepEqual(conflicts(bindings), [], kind);
     }
     const certainty = keyRegistry.bindings({
       scopes: ["viewer", "review", "annotate"],
-      only: [...decisionKeyActions("certainty"), ...Object.keys(reviewToolActions)],
+      only: [...decisionKeyActions("certainty"), ...railActions],
     });
     const three: KeyInput = { type: "down", key: "3", code: "Digit3", at: 0 };
     assert.deepEqual(step(certainty, idleKeys, three).fired, [

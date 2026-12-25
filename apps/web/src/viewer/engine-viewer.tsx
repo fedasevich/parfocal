@@ -25,6 +25,7 @@ import { AboutTask } from "../screens/review/about-task.tsx";
 import { useInspectorLayout } from "../screens/review/inspector-layout.ts";
 import { NextSlideCard } from "../screens/review/next-slide-card.tsx";
 import { useReviewSession } from "../screens/review/review-data.ts";
+import { rememberSlideCamera } from "../screens/review/slide-switch.ts";
 import type { ViewerTab } from "../screens/viewer/viewer-tabs.ts";
 import { usePeekKey } from "../screens/viewer-tools/slide-peek.tsx";
 import { ConnectionBanner } from "../shell/connection-banner.tsx";
@@ -119,13 +120,15 @@ function ReviewSubmitDialog({
   taskId,
   slideId,
   submit,
+  onGoTo,
 }: {
   taskId: string;
   slideId: string;
   submit: SlideSubmit;
+  onGoTo: (object: string) => void;
 }) {
   const session = useReviewSession(taskId, slideId);
-  return <LiveSubmitDialog session={session} submit={submit} />;
+  return <LiveSubmitDialog session={session} submit={submit} onGoTo={onGoTo} />;
 }
 
 const fakeOutlines = readBuildConfig().fakeApi !== "off";
@@ -434,7 +437,10 @@ function GuardedViewer({
           engine={session.engine}
           slideId={slideId}
           object={reviewTask === null ? undefined : currentObject}
-          onPlace={rememberPlace}
+          onPlace={(place) => {
+            rememberPlace(place);
+            rememberSlideCamera(me, slideId, place);
+          }}
         />
       )}
       <HomeEngine engine={session.engine} onEngine={onHomeEngine} />
@@ -759,7 +765,12 @@ function GuardedViewer({
         />
       </div>
       {reviewTask !== null && panel.submit ? (
-        <ReviewSubmitDialog taskId={reviewTask} slideId={slideId} submit={submitSlide} />
+        <ReviewSubmitDialog
+          taskId={reviewTask}
+          slideId={slideId}
+          submit={submitSlide}
+          onGoTo={(id) => setJumpRequest((before) => ({ id, count: (before?.count ?? 0) + 1 }))}
+        />
       ) : null}
       {reviewTask !== null && submitSlide.submitted ? (
         <NextSlideCard

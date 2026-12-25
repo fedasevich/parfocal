@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { ReviewObject } from "@parfocal/api-client";
 import { cellShapes } from "../src/screens/review/slide-geometry.ts";
-import { isUnsureCell, nextUnsureCell, zonesOfCells } from "../src/screens/viewer/zone-cells.ts";
+import { isUnsureCell, zonesOfCells } from "../src/screens/viewer/zone-cells.ts";
 
 const scores = [
   0.35, 0.37, 0.41, 0.43, 0.45, 0.46, 0.46, 0.47, 0.48, 0.48, 0.49, 0.53, 0.54, 0.56, 0.56, 0.56,
@@ -39,22 +39,4 @@ test("zones hold only unsure cells, most contested first", () => {
       [...gaps].sort((a, b) => a - b),
     );
   }
-});
-
-test("the next unsure cell skips decided cells and wraps round", () => {
-  const zone = {
-    id: "zone-1",
-    name: "Tumor or Immune",
-    cells: cells.slice(0, 4),
-    total: cells.slice(0, 4),
-  };
-  const [a, b, c, d] = zone.cells.map((cell) => cell.object);
-  const open = (object: string) => object !== b;
-  assert.equal(nextUnsureCell(zone, a, open), c);
-  assert.equal(nextUnsureCell(zone, d, open), a);
-  assert.equal(nextUnsureCell(zone, undefined, open), a);
-  assert.equal(
-    nextUnsureCell(zone, a, () => false),
-    undefined,
-  );
 });

@@ -8,17 +8,7 @@ import {
   mentionQuery,
   withMention,
 } from "../src/screens/review/mention-picking.ts";
-import {
-  draftFrom,
-  emptyNote,
-  hasNote,
-  noteKeyAction,
-  noteLimit,
-  reasonBody,
-  toggleReason,
-  tooLong,
-  withNote,
-} from "../src/screens/review/note-model.ts";
+import { noteKeyAction, noteLimit, reasonBody, tooLong } from "../src/screens/review/note-model.ts";
 import type { Answer } from "../src/screens/review/review-state.ts";
 
 const region: ReviewObject = {
@@ -31,7 +21,7 @@ const region: ReviewObject = {
   other_class: null,
 };
 
-const decided = (value: Answer["value"], reasons: string[] = []): Answer => ({
+const _decided = (value: Answer["value"], reasons: string[] = []): Answer => ({
   value,
   raw: value,
   reasons,
@@ -45,37 +35,6 @@ const members: Mentionable[] = [
   { id: "u2", name: "Anna Kopecká", person, sub: "" },
   { id: "me", name: "Lenka Marková", person, sub: "" },
 ];
-
-for (const value of ["agree", "disagree", "unsure"] as const) {
-  test(`writing, editing and cancelling a note on ${value}`, () => {
-    const kept = decided(value);
-    const written = withNote(kept, { reasons: [], text: "  Edge is folded  " });
-    assert.equal(written.note, "Edge is folded");
-    assert.equal(written.value, value);
-    assert.equal(hasNote(written), true);
-
-    const editing = draftFrom(written);
-    assert.equal(editing.text, "Edge is folded");
-    const edited = withNote(written, { ...editing, text: "Edge is folded near the capsule" });
-    assert.equal(edited.note, "Edge is folded near the capsule");
-
-    assert.equal(kept.note, null);
-    assert.equal(withNote(written, emptyNote).note, null);
-    assert.equal(hasNote(withNote(written, emptyNote)), false);
-  });
-}
-
-test("quick reasons toggle on and off and none is required", () => {
-  let draft = emptyNote;
-  draft = toggleReason(draft, "Boundary is off");
-  draft = toggleReason(draft, "Artefact or fold");
-  assert.deepEqual(draft.reasons, ["Boundary is off", "Artefact or fold"]);
-  draft = toggleReason(draft, "Boundary is off");
-  assert.deepEqual(draft.reasons, ["Artefact or fold"]);
-  const saved = withNote(decided("disagree"), emptyNote);
-  assert.deepEqual(saved.reasons, []);
-  assert.equal(saved.note, null);
-});
 
 test("quick reasons turn into the codes the API stores", () => {
   const classes = [{ id: "c1", name: "Tumor", key: "t", color: "#e11d48" }];

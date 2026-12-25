@@ -16,7 +16,3 @@ export function useSlidePicture(): string {
 export function overviewImageOf(slideId: string) {
   return { src: slideThumbUrl(slideId), ...overviewSize };
 }
-
-export function useOverviewImage() {
-  return { src: useSlidePicture(), ...overviewSize };
-}

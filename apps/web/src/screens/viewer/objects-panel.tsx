@@ -330,37 +330,6 @@ export function ObjectFoot({
   );
 }
 
-export function AddedFoot({
-  object,
-  size,
-  note,
-  onClose,
-}: {
-  object: string;
-  size: string;
-  note: string | null;
-  onClose: () => void;
-}) {
-  const { t } = useLingui();
-  const reason = note ? `${note.charAt(0).toLowerCase()}${note.slice(1)}` : t`missed by the AI`;
-  return (
-    <div className="grid gap-2.5" data-slot="object-foot">
-      <div className="flex items-center gap-2">
-        <ObjectIdTag>{object}</ObjectIdTag>
-        <span className="flex-1 text-body-sm text-fg-dim">
-          <Trans>Tumor region · {size}</Trans>
-        </span>
-        <Button variant="ghost" size="icon-sm" aria-label={t`Close`} onClick={onClose}>
-          <Icon name="close" />
-        </Button>
-      </div>
-      <p className="m-0 text-body-sm leading-[1.5] text-fg-dim">
-        <Trans>Added by you: {reason}. It sits outside the scope and is counted apart.</Trans>
-      </p>
-    </div>
-  );
-}
-
 export function MeasurementFoot({
   object,
   mm,

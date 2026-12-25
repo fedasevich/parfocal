@@ -18,15 +18,9 @@ import { type DecisionBefore, decisionHistoryOf, undoWrites } from "./decision-u
 import { toMentionTokens } from "./mention-picking.ts";
 import type { ReasonBody } from "./note-model.ts";
 import type { ReviewSession } from "./review-data.ts";
-import type { Answer, Answers } from "./review-state.ts";
+import type { Answer } from "./review-state.ts";
 import { useDecisionQueue } from "./use-decision-queue.ts";
 import { useMentionable } from "./use-mentionable.ts";
-
-export function withoutAnswers(answers: Answers, objectIds: string[]): Answers {
-  const next = new Map(answers);
-  for (const objectId of objectIds) next.delete(objectId);
-  return next;
-}
 
 export function useDecisionSaves(
   session: ReviewSession,

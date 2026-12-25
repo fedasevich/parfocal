@@ -27,7 +27,7 @@ import { Zone } from "@parfocal/ui/components/zone";
 import { useQueryClient } from "@tanstack/react-query";
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
 import type { Count } from "../screens/review/decision-style.ts";
-import { opinionQuestions } from "../screens/review/guided-blockers.ts";
+import { opinionQuestions, unsureBlockers } from "../screens/review/guided-blockers.ts";
 import type { ReviewSession } from "../screens/review/review-data.ts";
 import { useOpenThreadsWarning } from "../screens/review/threads-tab.tsx";
 import { decisionQueueFor } from "../screens/review/use-decision-queue.ts";
@@ -372,10 +372,15 @@ export function SlideSubmitDialog({
 export function LiveSubmitDialog({
   session,
   submit,
+  onGoTo,
 }: {
   session: ReviewSession;
   submit: SlideSubmit;
+  onGoTo: (object: string) => void;
 }) {
+  const unsure = session.objects
+    .map((item) => item.object)
+    .filter((id) => session.decisions.get(id)?.value === "unsure");
   const { answers, change } = useOpinionDraft(session);
   const questions = opinionQuestions(session, answers, []);
   const counts = slideDoneCounts(session);
@@ -389,6 +394,10 @@ export function LiveSubmitDialog({
       answers={answers}
       onAnswerChange={change}
       warning={warning}
+      unsure={unsureBlockers(unsure, (id) => {
+        submit.close();
+        onGoTo(id);
+      })}
       busy={submit.sending}
       failed={submit.failed}
       onSubmit={submit.confirm}

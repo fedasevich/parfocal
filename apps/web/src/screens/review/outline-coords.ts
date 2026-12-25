@@ -26,20 +26,6 @@ export function stillToSlide(point: Point, image: StillImage): Point {
   };
 }
 
-export function slideToStill(point: Point, image: StillImage): Point {
-  if (image === "overview") {
-    return { x: tenth(point.x / levelZero.overview), y: tenth(point.y / levelZero.overview) };
-  }
-  return {
-    x: tenth(
-      (point.x - cropCentre.hpf[0] * levelZero.overview) / levelZero.hpf + hpfSize.width / 2,
-    ),
-    y: tenth(
-      (point.y - cropCentre.hpf[1] * levelZero.overview) / levelZero.hpf + hpfSize.height / 2,
-    ),
-  };
-}
-
 export function ringOfGeometry(geometry: unknown): Point[] | null {
   if (typeof geometry !== "object" || geometry === null) return null;
   const shape = geometry as { type?: unknown; coordinates?: unknown };

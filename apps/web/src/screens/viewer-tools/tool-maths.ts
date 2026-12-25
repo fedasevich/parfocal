@@ -17,33 +17,12 @@ export function toOverview(look: StillLook, point: [number, number]): [number, n
   return [centre[0] + (point[0] - imageCentre[0]) * k, centre[1] + (point[1] - imageCentre[1]) * k];
 }
 
-export function fromOverview(look: StillLook, point: [number, number]): [number, number] {
-  if (look === "overview") return point;
-  const k = perImagePixel[look];
-  const centre = cropCentre[look];
-  return [imageCentre[0] + (point[0] - centre[0]) / k, imageCentre[1] + (point[1] - centre[1]) / k];
-}
-
 export function viewportOf(look: StillLook, camera: Camera, size: Size): MapRect {
   const width = size.width / camera.scale;
   const height = size.height / camera.scale;
   const [x, y] = toOverview(look, [camera.x - width / 2, camera.y - height / 2]);
   const k = look === "overview" ? 1 : perImagePixel[look];
   return [x, y, width * k, height * k];
-}
-
-const smallestShare = 0.04;
-
-export function insideMap(rect: MapRect, map: MapRect): MapRect {
-  const side = (start: number, length: number, from: number, span: number) => {
-    const least = Math.min(length, span * smallestShare);
-    const low = Math.min(Math.max(start, from), from + span - least);
-    const high = Math.max(Math.min(start + length, from + span), low + least);
-    return [low, high - low] as const;
-  };
-  const [x, width] = side(rect[0], rect[2], map[0], map[2]);
-  const [y, height] = side(rect[1], rect[3], map[1], map[3]);
-  return [x, y, width, height];
 }
 
 export const toScreen = (camera: Camera, size: Size, point: [number, number]) => ({

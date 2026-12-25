@@ -152,14 +152,3 @@ export function ReviewOrderTabNotice({
     </div>
   );
 }
-
-export function ReviewOrderOpinionNotice() {
-  return (
-    <p
-      className="m-0 p-4 text-body-sm leading-[1.5] text-fg-dim"
-      data-testid="review-order-opinion-closed"
-    >
-      <Trans>The opinion opens once the objects of this slide are prepared and answered.</Trans>
-    </p>
-  );
-}

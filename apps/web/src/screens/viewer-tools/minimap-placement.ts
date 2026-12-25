@@ -64,8 +64,6 @@ export function pinnedMinimap(
   };
 }
 
-export const blockedScore = blockedCost;
-
 export const narrowCanvas = 480;
 
 export type CornerChoice = "auto" | "br" | "bl" | "tr" | "tl";
@@ -124,18 +122,3 @@ export function fitsCanvas(
 ): boolean {
   return canvas.width >= narrowCanvas && scored.ranked.some((place) => place.score < blockedCost);
 }
-
-export function pathPoints(path: string): [number, number][] {
-  return path
-    .replace(/^M/, "")
-    .replace(/Z$/, "")
-    .split("L")
-    .map((pair) => pair.split(",").map(Number) as [number, number]);
-}
-
-export const cornerWord: Record<Corner, string> = {
-  "bottom-right": "bottom right",
-  "bottom-left": "bottom left",
-  "top-right": "top right",
-  "top-left": "top left",
-};
