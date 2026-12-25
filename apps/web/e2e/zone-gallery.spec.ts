@@ -81,3 +81,29 @@ for (const via of ["button", "key"] as const) {
     await expect(rest).toBeEnabled();
   });
 }
+
+test("a hidden confidence takes the average out of every zone and Number brings it back", async ({
+  page,
+}) => {
+  await sampleRandomCells(page);
+  await page.goto(`/projects/${p07}/slides/${a1}?task=${rt14}&mode=review`);
+  await expect(panel(page)).toHaveAttribute("data-ready", "true", { timeout: 25_000 });
+  const zones = panel(page).getByRole("list", { name: "Zones where the AI is unsure" });
+  const tab = (name: RegExp) => page.getByTestId("stage-inspector").getByRole("tab", { name });
+  const choose = async (name: string) => {
+    await tab(/^Display/).click();
+    const choice = page
+      .getByTestId("stage-display")
+      .getByRole("radiogroup", { name: "Confidence" })
+      .getByRole("radio", { name });
+    await choice.click();
+    await expect(choice).toBeChecked();
+    await tab(/^Objects/).click();
+  };
+  await expect(zones).toContainText(/\d+% sure on average/);
+  await choose("Hidden");
+  await expect(zones).toContainText(/\d+ cells?, \d+ open/);
+  await expect(zones).not.toContainText("%");
+  await choose("Number");
+  await expect(zones).toContainText(/\d+% sure on average/);
+});

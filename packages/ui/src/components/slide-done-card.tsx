@@ -1,4 +1,4 @@
-import { t } from "@lingui/core/macro";
+import { plural, t } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { InlineError } from "@parfocal/ui/components/banner";
 import {
@@ -38,7 +38,8 @@ function doneLine(counts: SlideDoneCounts) {
   const decided = counts.total - counts.open;
   const head = decided === counts.total ? `${counts.total}` : t`${decided} of ${counts.total}`;
   const added = counts.added ? ` ${counts.added} added.` : "";
-  return t`${head} objects checked: ${counts.agree} agree, ${counts.disagree} disagree, ${counts.unsure} not sure.${added}`;
+  const noun = plural(counts.total, { one: "object", other: "objects" });
+  return t`${head} ${noun} checked: ${counts.agree} agree, ${counts.disagree} disagree, ${counts.unsure} not sure.${added}`;
 }
 
 type AnswerChange = ((id: string, value: string) => void) | undefined;

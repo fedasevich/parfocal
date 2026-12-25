@@ -385,6 +385,11 @@ msgstr "{0, plural, one {# task} other {# tasks}}"
 msgid "{0, plural, one {Kept beside # reviewer decision} other {Kept beside # reviewer decisions}}"
 msgstr "{0, plural, one {Kept beside # reviewer decision} other {Kept beside # reviewer decisions}}"
 
+#. placeholder {0}: counts.total
+#: ../../packages/ui/src/components/slide-done-card.tsx
+msgid "{0, plural, one {object} other {objects}}"
+msgstr "{0, plural, one {object} other {objects}}"
+
 #. placeholder {0}: signedOutAt.count
 #: src/screens/settings/settings-screen.tsx
 msgid "{0, plural, one {Signed out of # other device at {at}. They ask for a sign-in next time.} other {Signed out of # other devices at {at}. They ask for a sign-in next time.}}"
@@ -2113,8 +2118,8 @@ msgstr "{from} About {left} min left."
 #. placeholder {1}: counts.disagree
 #. placeholder {2}: counts.unsure
 #: ../../packages/ui/src/components/slide-done-card.tsx
-msgid "{head} objects checked: {0} agree, {1} disagree, {2} not sure.{added}"
-msgstr "{head} objects checked: {0} agree, {1} disagree, {2} not sure.{added}"
+msgid "{head} {noun} checked: {0} agree, {1} disagree, {2} not sure.{added}"
+msgstr "{head} {noun} checked: {0} agree, {1} disagree, {2} not sure.{added}"
 
 #: src/screens/admin/overview.tsx
 msgid "{inPlace} more read in place"

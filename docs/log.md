@@ -2,6 +2,11 @@
 
 Newest entries on top. One line per piece of work, naming the backlog ID where there is one and linking the result. This file is append-only.
 
+## 2026-12-26
+
+- PILOT-115 (the viewer's own code is reread): on the deployed v0.138.0 an outline of 26 points was redrawn on a slide of about 78,000 pixels, answered, submitted, reopened and put back, 7 writes, no error. The submit window said 1 objects checked, fixed. One GET answered 500 because Modal preempted the container in the middle of it, the app retries such a read.
+- PILOT-127 (every review choice works in the live viewer): on the deployed v0.138.0 Model warnings and Calibration details go and come back, Order gives a sequence per choice (AI order already puts the least sure cell first, so Least sure first looks the same on Cell typing tour), Answer buttons move under the slide, Confidence saves each choice. Fault found and fixed: with the confidence hidden the zones list still gave the average certainty. No reviewed slide there has a track record. The first release run stopped on one test that expected the count of one result set where both show theirs now.
+
 ## 2026-12-25
 
 - TEST-065 (the tests fail only when the app is wrong): a region merged into another asks for no answer and comes back when the merge is undone. 209 changed app specs ran slowed 4 times (1,236 passed, 5 failed) and the 30 riskiest three times (774 passed, 3 failed), every cause was in a test and is fixed. 25 suspicion rows are closed with real breaks, the allowed list went from 68 files to 46. A compare path runs on the real server. Three compare faults are fixed: magnification after a reload, an empty right pane on a one-slide folder, missing counts in the result set menu. Open: 5 green ci runs in a row, and whether an answer given before a merge should still count for precision, which no ADR settles.

@@ -258,3 +258,30 @@ test("marking the last cell one by one enables Submit before its save finishes a
   await expect(submit).toHaveAttribute("data-submitted", "true");
   await expect(grid).toBeVisible();
 });
+
+test("one object on a slide reads as one object in the submit window", async ({ page }) => {
+  await page.addInitScript(() => {
+    const original = window.fetch.bind(window);
+    window.fetch = async (input, init) => {
+      const url = input instanceof Request ? input.url : String(input);
+      const response = await original(input, init);
+      if (!response.ok || !/\/slides\/[^/]+\/objects$/.test(new URL(url, location.href).pathname)) {
+        return response;
+      }
+      const body = (await response.clone().json()) as { objects?: object[] };
+      if (body.objects === undefined) return response;
+      return new Response(JSON.stringify({ ...body, objects: body.objects.slice(0, 1) }), {
+        status: response.status,
+        headers: response.headers,
+      });
+    };
+  });
+  await page.goto(
+    "/projects/00000000-0000-4000-8003-000000000007/slides/00000000-0000-4000-8005-000000000001?task=00000000-0000-4000-8007-000000000014&mode=review&answers=none",
+  );
+  await expect(page.getByTestId("stage-review-objects")).toHaveAttribute("data-ready", "true", {
+    timeout: 25_000,
+  });
+  await page.getByTestId("top-submit").click();
+  await expect(page.getByTestId("submit-dialog")).toContainText(/\b1 object checked: /);
+});

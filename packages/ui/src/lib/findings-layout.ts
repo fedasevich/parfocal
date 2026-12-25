@@ -17,7 +17,7 @@ export type FindingsZone = {
   cells: number;
   unsure: number;
   open: number;
-  certainty?: number | undefined;
+  certainty?: number | null | undefined;
 };
 
 export type FindingsSelection =
@@ -90,6 +90,7 @@ const cellWord = (count: number) => `${count} ${count === 1 ? "cell" : "cells"}`
 
 export function zoneNumbers(zone: FindingsZone): string {
   const share = Math.round(unsureShare(zone) * 100);
+  if (zone.certainty === null) return `${cellWord(zone.cells)}, ${zone.open} open`;
   if (zone.certainty !== undefined) {
     const sure = Math.round(zone.certainty * 100);
     return `${cellWord(zone.cells)}, the AI is ${sure}% sure on average, ${zone.open} open`;

@@ -181,3 +181,8 @@ test("a measurement inside the likely range is normal and outside it asks for a 
   assert.equal(sizeCheck(area({ measured: 4.7 })), "below");
   assert.equal(sizeCheck(area({ measured: 7.2 })), "above");
 });
+
+test("a hidden confidence leaves the cell counts and no percentage", () => {
+  assert.equal(zoneNumbers({ ...zone("a", 4, 4), certainty: null }), "4 cells, 4 open");
+  assert.equal(zoneNumbers({ ...zone("a", 1, 1, 0), certainty: null }), "1 cell, 0 open");
+});

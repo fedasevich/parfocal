@@ -210,7 +210,11 @@ export function StageObjectsPanel({
       />
       {places === undefined ? null : (
         <UnsureZoneList
-          zones={places.zones}
+          zones={
+            confidence === "hidden"
+              ? places.zones.map((zone) => ({ ...zone, certainty: null }))
+              : places.zones
+          }
           open={places.open}
           foot={zoneRest === undefined ? null : <ZoneRestButton {...zoneRest} />}
           onOpen={(id) => {
