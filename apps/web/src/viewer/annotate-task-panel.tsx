@@ -408,6 +408,7 @@ export function AnnotateTaskPanel({
       parts: {
         readonly added?: readonly AnnotationDraft[];
         readonly removed?: () => readonly RemovedObject[];
+        readonly onRefused?: () => void;
       } = {},
     ): Promise<readonly LayerObject[] | null> => {
       setRefusal(null);
@@ -451,6 +452,7 @@ export function AnnotateTaskPanel({
           setRefusal(refusalOf(error));
           setNotice(null);
           settle();
+          parts.onRefused?.();
           versions.current.clear();
           await refresh();
           return null;
@@ -482,8 +484,8 @@ export function AnnotateTaskPanel({
       const entry: AiEntry = { label, before, after: changed };
       setAiHistory((history) => recordAi(history, entry));
       setNotice(line === undefined ? null : line(changed.length));
-      void send(changed).then((made) => {
-        if (made === null) setAiHistory((history) => forgetAi(history, entry));
+      void send(changed, {
+        onRefused: () => setAiHistory((history) => forgetAi(history, entry)),
       });
     },
     [send, sentenceOf],
@@ -566,9 +568,11 @@ export function AnnotateTaskPanel({
       };
       setAiHistory((history) => recordAi(history, entry));
       setNotice(`${object} is split into ${parts.length} parts`);
-      void send(entry.after, { added }).then((made) => {
-        if (made === null) setAiHistory((history) => forgetAi(history, entry));
-        else madeParts.current.set(entry, made);
+      void send(entry.after, {
+        added,
+        onRefused: () => setAiHistory((history) => forgetAi(history, entry)),
+      }).then((made) => {
+        if (made !== null) madeParts.current.set(entry, made);
       });
     },
     [send, sentenceOf],
@@ -689,8 +693,7 @@ export function AnnotateTaskPanel({
     const { entry } = done;
     void replay(entry.before, `Undid ${entry.label.toLowerCase()}`, {
       removed: () => madeParts.current.get(entry) ?? [],
-    }).then((made) => {
-      if (made === null) setAiHistory((history) => refuseUndoAi(history, entry));
+      onRefused: () => setAiHistory((history) => refuseUndoAi(history, entry)),
     });
     return true;
   }, [replay]);
@@ -701,9 +704,9 @@ export function AnnotateTaskPanel({
     const { entry } = done;
     void replay(entry.after, `Redid ${entry.label.toLowerCase()}`, {
       added: entry.added ?? [],
+      onRefused: () => setAiHistory((history) => refuseRedoAi(history, entry)),
     }).then((made) => {
-      if (made === null) setAiHistory((history) => refuseRedoAi(history, entry));
-      else if (entry.added !== undefined) madeParts.current.set(entry, made);
+      if (made !== null && entry.added !== undefined) madeParts.current.set(entry, made);
     });
     return true;
   }, [replay]);

@@ -178,6 +178,7 @@ test("undo skips a change that the server refused and takes back the one before 
   await page.evaluate(() => {
     const original = window.fetch.bind(window);
     let left = 1;
+    let refused = false;
     const seen = new Promise<void>((resolve) => {
       Object.assign(window, { refuseNow: resolve });
     });
@@ -186,11 +187,14 @@ test("undo skips a change that the server refused and takes back the one before 
       if (left > 0 && url.includes("/ai-changes")) {
         left -= 1;
         await seen;
+        refused = true;
         return new Response(JSON.stringify({ title: "Not now", status: 503 }), {
           status: 503,
           headers: { "Content-Type": "application/problem+json" },
         });
       }
+      const method = init?.method ?? (input instanceof Request ? input.method : "GET");
+      if (refused && method === "GET") await new Promise((next) => setTimeout(next, 1500));
       return original(input, init);
     };
   });
