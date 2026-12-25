@@ -13431,6 +13431,7 @@ export const getGetEvaluationReportResponseMock = (
   reviewer_ids: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
     () => faker.string.uuid(),
   ),
+  blinded: faker.datatype.boolean(),
   adjudicators: faker.number.int(),
   version: faker.number.int(),
   signed_at: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + "Z", null]),

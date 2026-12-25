@@ -3165,6 +3165,7 @@ export interface EvaluationReport {
   slides: number;
   objects: number;
   reviewer_ids: string[];
+  blinded?: boolean;
   adjudicators: number;
   version: number;
   signed_at: string | null;

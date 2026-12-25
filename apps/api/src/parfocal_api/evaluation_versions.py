@@ -5,7 +5,7 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, BackgroundTasks, Request
 from pydantic import BaseModel, StringConstraints
-from sqlalchemy import func, insert, select, update
+from sqlalchemy import false, func, insert, select, update
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record
@@ -220,10 +220,13 @@ def open_draft(versions: list[Any]) -> Any | None:
     return versions[-1] if versions and versions[-1].signed_at is None else None
 
 
-async def reviewers_of(connection: AsyncConnection, task_id: uuid.UUID) -> list[uuid.UUID]:
+async def reviewers_of(
+    connection: AsyncConnection, task_id: uuid.UUID, *, reading: bool = False
+) -> list[uuid.UUID]:
+    left_out = review_assignments.c.released_at.is_not(None) if reading else false()
     rows = await connection.execute(
         select(review_assignments.c.user_id, func.min(review_assignments.c.assigned_at))
-        .where(review_assignments.c.task_id == task_id)
+        .where(review_assignments.c.task_id == task_id, ~left_out)
         .group_by(review_assignments.c.user_id)
         .order_by(func.min(review_assignments.c.assigned_at), review_assignments.c.user_id)
     )

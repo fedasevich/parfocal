@@ -505,6 +505,10 @@ def methods_lines(
     return tuple(lines)
 
 
+def reviewer_words(blinded: bool) -> tuple[str, str]:
+    return ("blind reviewer", "blind reviewers") if blinded else ("reviewer", "reviewers")
+
+
 def signed_change(left: float | None, right: float | None, decimals: int) -> str:
     if left is None or right is None:
         return "n/a"
@@ -1029,7 +1033,7 @@ class Builder:
                 ),
                 (
                     "Reviewers",
-                    f"{counted(len(report.reviewer_ids), 'blind reviewer', 'blind reviewers')}, "
+                    f"{counted(len(report.reviewer_ids), *reviewer_words(report.blinded))}, "
                     f"{counted(report.adjudicators, 'adjudicator', 'adjudicators')}",
                 ),
                 ("Template", f"{report.template.name} v{self.inputs.template_version}"),
