@@ -109,6 +109,7 @@ import { ThreadFocus } from "./thread-focus.tsx";
 import { firstGrant, type Grant, grantFor, type SlideStorageNote } from "./tile-grant.ts";
 import { FailedTilePlaceholders, SlideChecker, TileHintChip } from "./tile-loading.tsx";
 import type { ScanTissue } from "./tissue-scan.ts";
+import { idleDecisionUndo } from "./use-decision-undo.ts";
 import { useObjectFocus } from "./use-object-focus.ts";
 import { usePanelKey, usePanHide } from "./use-pan-hide.ts";
 import { useProjectClassList } from "./use-project-class-list.ts";
@@ -407,7 +408,9 @@ function OpenedSlide({
   const setAnnotations = saved.setDocument;
   const { undo: undoEdit, redo: redoEdit, undoOrder, redoOrder } = saved;
   const { bridge: aiBridge, onMarquee: onAiMarquee } = useAiBridge();
+  const decisionUndo = useRef(idleDecisionUndo);
   useUndoKeys({
+    decisions: decisionUndo,
     draft: draftControl,
     text: textControl,
     smartQueue,
@@ -700,7 +703,7 @@ function OpenedSlide({
   }, [setInspectorLayout]);
 
   return (
-    <StageProviders esc={escRegistry}>
+    <StageProviders esc={escRegistry} decisions={decisionUndo}>
       <StageDockProvider slots={slots} measurements={measurements}>
         <ContextExtrasHost>
           <TopStackProvider node={topStackNode}>

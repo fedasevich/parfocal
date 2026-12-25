@@ -1979,6 +1979,10 @@ msgstr ""
 msgid "{code}, a cell in the sample"
 msgstr ""
 
+#: src/viewer/stage-review-objects.tsx
+msgid "{code}: {word}"
+msgstr ""
+
 #: src/annotations/layers-tree.tsx
 msgid "{comments, plural, one {# comment on it} other {# comments on it}}"
 msgstr ""
@@ -2024,6 +2028,10 @@ msgstr ""
 
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "{count} changes"
+msgstr ""
+
+#: src/viewer/use-decision-undo.ts
+msgid "{count} decisions are undone"
 msgstr ""
 
 #: src/screens/evaluation/task-outputs.tsx
@@ -19713,6 +19721,10 @@ msgstr ""
 msgid "The decision cutoff is {value}%."
 msgstr ""
 
+#: src/viewer/use-decision-undo.ts
+msgid "The decision on {object} is undone"
+msgstr ""
+
 #: src/screens/project/delete-task-modal.tsx
 msgid "The decisions of this task could not load"
 msgstr ""
@@ -20713,7 +20725,6 @@ msgstr ""
 
 #: src/screens/review/guided-review.tsx
 #: src/screens/viewer/use-viewer-state.tsx
-#: src/viewer/stage-cells-grid.tsx
 msgid "The undo was not saved. Try again."
 msgstr ""
 

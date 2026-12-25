@@ -73,6 +73,7 @@ export function useReviewFixes(
   slideId: string,
   enabled: boolean,
   onRejected?: (objectId: string, error: unknown, what: "save" | "restore") => void,
+  onTouched?: () => void,
 ): ReviewFixes {
   const queryClient = useQueryClient();
   const layer = okData(
@@ -146,6 +147,7 @@ export function useReviewFixes(
     },
   });
   const put = (objectId: string, fix: ReviewFix) => {
+    onTouched?.();
     keep(objectId, fix);
     saver.mutate({
       taskId,
@@ -170,6 +172,7 @@ export function useReviewFixes(
       put(objectId, before);
       return;
     }
+    onTouched?.();
     keep(objectId, null);
     clearer.mutate({ taskId, slideId, objectId });
   };
@@ -179,6 +182,7 @@ export function useReviewFixes(
     onError: () => undefined,
   });
   const settled = async (objectIds: readonly string[], send: () => Promise<unknown>) => {
+    onTouched?.();
     try {
       await reshaper.mutateAsync(send);
       return true;

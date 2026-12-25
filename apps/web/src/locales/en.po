@@ -1981,6 +1981,10 @@ msgstr "{code}, {size} across"
 msgid "{code}, a cell in the sample"
 msgstr "{code}, a cell in the sample"
 
+#: src/viewer/stage-review-objects.tsx
+msgid "{code}: {word}"
+msgstr "{code}: {word}"
+
 #: src/annotations/layers-tree.tsx
 msgid "{comments, plural, one {# comment on it} other {# comments on it}}"
 msgstr "{comments, plural, one {# comment on it} other {# comments on it}}"
@@ -2027,6 +2031,10 @@ msgstr "{count} cells, the line is at {line}"
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "{count} changes"
 msgstr "{count} changes"
+
+#: src/viewer/use-decision-undo.ts
+msgid "{count} decisions are undone"
+msgstr "{count} decisions are undone"
 
 #: src/screens/evaluation/task-outputs.tsx
 msgid "{count} files saved to Downloads"
@@ -19722,6 +19730,10 @@ msgstr "The dataset page holds the final layer and the frozen versions. A versio
 msgid "The decision cutoff is {value}%."
 msgstr "The decision cutoff is {value}%."
 
+#: src/viewer/use-decision-undo.ts
+msgid "The decision on {object} is undone"
+msgstr "The decision on {object} is undone"
+
 #: src/screens/project/delete-task-modal.tsx
 msgid "The decisions of this task could not load"
 msgstr "The decisions of this task could not load"
@@ -20722,7 +20734,6 @@ msgstr "The typer took longer than {0} s to answer."
 
 #: src/screens/review/guided-review.tsx
 #: src/screens/viewer/use-viewer-state.tsx
-#: src/viewer/stage-cells-grid.tsx
 msgid "The undo was not saved. Try again."
 msgstr "The undo was not saved. Try again."
 

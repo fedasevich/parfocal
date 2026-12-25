@@ -20,10 +20,14 @@ function UndoToastHost({ toaster, className, ...props }: UndoToastHostProps) {
       {...props}
     >
       {shown === null ? null : (
-        <Toast key={shown.id} className="pointer-events-auto">
-          <span>{shown.message}</span>
-          {shown.canUndo ? <UndoButton onClick={() => toaster.undo(shown.id)} /> : null}
-        </Toast>
+        <>
+          <span className="flex-1" />
+          <Toast key={shown.id} className="pointer-events-auto">
+            <span>{shown.message}</span>
+            {shown.canUndo ? <UndoButton onClick={() => toaster.undo(shown.id)} /> : null}
+          </Toast>
+          <span className="flex-1" style={{ minWidth: shown.freeRight ?? 0 }} />
+        </>
       )}
     </div>
   );
