@@ -36,7 +36,11 @@ test("closing the browser mid-review resumes guided review at the same object", 
   await again.goto("/");
   await again.getByRole("button", { name: "Continue ↵" }).click();
   await expect(again).toHaveURL(
-    new RegExp(`/slides/[^/?]+\\?.*object=T3.*task=${rt14}&mode=guided`),
+    (url) =>
+      url.pathname.includes("/slides/") &&
+      url.searchParams.get("object") === "T3" &&
+      url.searchParams.get("task") === rt14 &&
+      url.searchParams.get("mode") === "guided",
   );
   await expect(again.getByTestId("stage-review-objects")).toHaveAttribute("data-current", "T3", {
     timeout: 20_000,

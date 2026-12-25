@@ -71,7 +71,7 @@ Not built:
 - Medium: zones over a whole paged result set. The live viewer makes zones in the browser from the cells of a task that samples random cells. A paged result has up to a million cells, so the zones must be computed on the server and need a new API.
 - Low: "Side by side" on a row of the slides popover. Compare and its picker need one more click.
 
-The 21 breaks tried here turned 18 tests red at once. Two stayed green because the tests were too weak: the ID labels switch was checked on a slide without tags, and the overlap test did not move the region. Both tests are fixed and then turned red. One stayed green because the behaviour did not change: a link to an object flies to the object even if the remembered view comes first.
+23 breaks were tried here, and 20 turned a test red at once. Two more stayed green because the tests were too weak: the ID labels switch was checked on a slide without tags, and the overlap test did not move the region. Both tests are fixed and then turned red. One stayed green because the behaviour did not change: a link to an object flies to the object even if the remembered view comes first.
 
 ## Issue rows without a state in the live viewer
 
@@ -266,10 +266,10 @@ One row is one test. `guided`, `cells` and `viewer` name the old screen it draws
 | `presence.spec.ts`: the project page shows who is viewing which slide and clears when they leave | viewer | open, no result in the first run |
 | `project-read-only.spec.ts`: home and the slide menu offer Run a model 0 times to SM | viewer | moved, `project-read-only.spec.ts`: home and an open slide offer Run a model 0 times to SM, red when everyone gets the start. The live viewer has no More menu, the start is in the Objects tab |
 | `project-read-only.spec.ts`: home and the slide menu offer Run a model 1 times to DH | viewer | moved, the same test for DH opens the live viewer |
-| `result-object-comments.spec.ts`: the compare view keeps the comments of the live pane on that pane | viewer | moved, the same test opens compare by its address and checks two panes |
+| `result-object-comments.spec.ts`: the compare view keeps the comments of the live pane on that pane | viewer | moved, the same test opens compare by its address and checks two panes, red without the comment layer |
 | `result-sets-display.spec.ts`: a result set shows dashed behind the task set and hides again | viewer | open, no result in the first run |
 | `result-sets-display.spec.ts`: hiding Your review removes the added regions from the slide | viewer | open, no result in the first run |
-| `review-popovers.spec.ts`: the progress ring in the guided top bar opens the review progress popover | guided | proven by `live-top-bar.spec.ts`: the top bar of RT-14, and `viewer-steps-live.spec.ts`: the progress popover shows the task |
+| `review-popovers.spec.ts`: the progress ring in the guided top bar opens the review progress popover | guided | proven by `live-top-bar.spec.ts`: the top bar of RT-14, and `viewer-steps-live.spec.ts`: the progress popover shows the task, red when Next slide does nothing |
 | `review-popovers.spec.ts`: the full viewer ring shows Next slide and the slide chip lists the folder | viewer | proven by `live-slides-popover.spec.ts`: the slides popover on RT-14, red when a row click does nothing, and `viewer-steps-live.spec.ts` |
 | `review-popovers.spec.ts`: the full viewer slide chip names a slide outside any folder | viewer | proven by `live-slides-popover.spec.ts`: the slides popover for a slide outside a folder, red without its title |
 | `review-popovers.spec.ts`: the slides popover shows block, status and the compare buttons, and picking a row switches slides | viewer | proven by `live-slides-popover.spec.ts`: the slides popover on RT-14, red when a row click does nothing |
