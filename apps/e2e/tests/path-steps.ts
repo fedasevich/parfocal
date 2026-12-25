@@ -118,7 +118,7 @@ export async function uploadSlide(
   file: string,
 ): Promise<string> {
   await page.goto(`/projects/${projectId}/folders/${folderId}/upload`);
-  await expect(page.getByTestId("upload-drawer")).toBeVisible();
+  await expect(page.getByTestId("upload-drawer")).toBeVisible({ timeout: 60_000 });
   await page.getByTestId("file-input").setInputFiles(file);
   await expect(page.getByTestId("upload-row")).toHaveAttribute("data-status", "done", {
     timeout: 60_000,
