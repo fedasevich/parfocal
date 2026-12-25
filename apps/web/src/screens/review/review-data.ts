@@ -20,6 +20,7 @@ import {
 import type { ProjectClass } from "@parfocal/ui/components/decision-buttons";
 import { useState } from "react";
 import { formatDue } from "../format.ts";
+import type { Loaded } from "../load-failed.tsx";
 import { usePeople } from "../people.ts";
 import { okData } from "../placeholder.tsx";
 import { type ReviewStyle, toReviewStyle } from "./decision-style.ts";
@@ -83,6 +84,7 @@ export type ReviewSession = {
   order: ReviewOrderState;
   readyInSeconds: number | null;
   retryOrder: () => void;
+  needed: Loaded[];
 };
 
 export function useReviewSession(
@@ -90,7 +92,8 @@ export function useReviewSession(
   slideId: string,
   viewedProjectId?: string,
 ): ReviewSession {
-  const task = okData(useGetReviewTask(taskId).data);
+  const taskQuery = useGetReviewTask(taskId);
+  const task = okData(taskQuery.data);
   const projectId = task?.project_id ?? "";
   const slideOutsideTask =
     task !== undefined && viewedProjectId !== undefined && task.project_id !== viewedProjectId;
@@ -117,9 +120,8 @@ export function useReviewSession(
   const myDisplay = useMyDisplay(taskId);
   const opinion = okData(useGetOpinion(taskId, slideId).data);
   const neighbours = okData(useGetSlideNeighbours(slideId, { from: "task", task_id: taskId }).data);
-  const classes = okData(
-    useListProjectClasses(projectId, { query: { enabled: projectId !== "" } }).data,
-  );
+  const classesQuery = useListProjectClasses(projectId, { query: { enabled: projectId !== "" } });
+  const classes = okData(classesQuery.data);
   const threads = toSlideThreads(okData(useListThreads(taskId, slideId).data) ?? []);
   const me = okData(useGetMe().data);
   const projectName =
@@ -163,5 +165,6 @@ export function useReviewSession(
     order,
     readyInSeconds: order === "preparing" ? (answered?.ready_in_seconds ?? null) : null,
     retryOrder: () => void objectsQuery.refetch(),
+    needed: [taskQuery, objectsQuery, decisionsQuery, classesQuery],
   };
 }

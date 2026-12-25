@@ -6251,6 +6251,10 @@ msgstr "Comment on this layer"
 msgid "Comments"
 msgstr "Comments"
 
+#: src/screens/review/threads-tab.tsx
+msgid "Comments could not load"
+msgstr "Comments could not load"
+
 #: src/screens/review/object-comments.tsx
 msgid "Comments on this object"
 msgstr "Comments on this object"
@@ -20265,6 +20269,10 @@ msgstr "The result sets {0} did not import, so their objects are not shown."
 #: ../../packages/ui/src/components/slide-done-card.tsx
 msgid "The review could not be submitted. Nothing was lost, every decision is saved."
 msgstr "The review could not be submitted. Nothing was lost, every decision is saved."
+
+#: src/screens/review/session-failed.tsx
+msgid "The review could not load"
+msgstr "The review could not load"
 
 #: src/screens/review/review-order-state.tsx
 msgid "The review order of this slide could not be worked out."

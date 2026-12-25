@@ -188,3 +188,34 @@ for (const fault of ["500", "offline"] as const) {
     await expect(page.getByRole("heading", { name: "My work" })).toBeVisible();
   });
 }
+
+const reviewPages: [string, string][] = [
+  ["Guided review", `/tasks/${task}/guided?slide=00000000-0000-4000-8005-000000000001&scene=grid`],
+  ["Cells view", `/tasks/${task}/cells?slide=00000000-0000-4000-8005-000000000001&scene=grid`],
+  ["Comments view", `/tasks/${task}/comments?slide=00000000-0000-4000-8005-000000000001`],
+];
+
+for (const [name, path] of reviewPages) {
+  test(`${name} says that it could not load and loads on Try again`, async ({ page }) => {
+    await failRequests(page, "500");
+    await page.goto(path);
+    await expect(errors(page)).toContainText("could not load", { timeout: 20_000 });
+    await expect(page.getByRole("status", { name: /^Loading/ })).toHaveCount(0);
+    await setFault(page, "none");
+    await retryAll(page);
+  });
+}
+
+test("comments that alone fail do not look like an empty list", async ({ page }) => {
+  await failRequests(page, "500", "/threads");
+  await page.goto(`/tasks/${task}/comments?slide=00000000-0000-4000-8005-000000000001`);
+  await expect(errors(page)).toContainText("Comments could not load", { timeout: 20_000 });
+  await setFault(page, "none");
+  await retryAll(page);
+});
+
+test("the slide viewer says that it could not load and loads on Try again", async ({ page }) => {
+  await failRequests(page, "500");
+  await page.goto(`/projects/${project}/slides/00000000-0000-4000-8005-000000000001`);
+  await expect(page.getByRole("button", { name: "Try again" })).toBeVisible({ timeout: 20_000 });
+});

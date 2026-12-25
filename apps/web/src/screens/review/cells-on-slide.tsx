@@ -13,6 +13,7 @@ import { viewTransitions } from "../../shell/view-transitions.ts";
 import { taskTimer } from "../../telemetry/app-events.ts";
 import { useCellTiming } from "../../telemetry/use-task-timing.ts";
 import { useReviewConfidence } from "../../viewer/use-score-hidden.ts";
+import { failedToLoad } from "../load-failed.tsx";
 import { usePeople } from "../people.ts";
 import { okData } from "../placeholder.tsx";
 import type { SceneOf } from "../scenes.ts";
@@ -31,6 +32,7 @@ import { answerLabel, SavedNote } from "./object-card.tsx";
 import { ObjectComments } from "./object-comments.tsx";
 import { type ReviewSession, useReviewSession } from "./review-data.ts";
 import { type Answers, answerOf, baseAnswers, countAnswers } from "./review-state.ts";
+import { SessionFailed } from "./session-failed.tsx";
 import { cellShapes } from "./slide-geometry.ts";
 import { type Camera, SlideStill } from "./slide-still.tsx";
 import { AiSays, ObjectList, ObjectsSummary, ViewerFrame } from "./viewer-frame.tsx";
@@ -60,6 +62,7 @@ type CellsOnSlideProps = {
 export function CellsOnSlide(props: CellsOnSlideProps) {
   const { t } = useLingui();
   const session = useReviewSession(props.taskId, props.slideId);
+  if (session.needed.some(failedToLoad)) return <SessionFailed queries={session.needed} />;
   if (!session.ready) {
     return <Loader label={t`Loading the slide`} size="page" />;
   }

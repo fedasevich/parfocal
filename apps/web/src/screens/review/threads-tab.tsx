@@ -17,6 +17,7 @@ import { createDocument } from "../../annotations/document.ts";
 import { anchorReferences } from "../../annotations/pin-references.ts";
 import { PinThread } from "../../annotations/pin-thread.tsx";
 import { threadScope } from "../../annotations/thread-home.ts";
+import { failedToLoad, LoadFailed } from "../load-failed.tsx";
 import { usePeople } from "../people.ts";
 import { okData } from "../placeholder.tsx";
 import { formatStamp } from "./object-comments.tsx";
@@ -40,18 +41,19 @@ export const useSlideThreads = (taskId: string, slideId: string) =>
 const useTaskAndSlideThreads = (taskId: string, slideId: string) => {
   const task = okData(useGetReviewTask(taskId).data);
   const projectId = task?.project_id ?? "";
-  const onTask = useSlideThreads(taskId, slideId);
-  const onSlide =
-    okData(
-      useListThreadsOnSlide(projectId, slideId, undefined, {
-        query: { enabled: projectId !== "" && slideId !== "" },
-      }).data,
-    ) ?? [];
+  const onTaskQuery = useListThreads(taskId, slideId, undefined, {
+    query: { enabled: slideId !== "" },
+  });
+  const onSlideQuery = useListThreadsOnSlide(projectId, slideId, undefined, {
+    query: { enabled: projectId !== "" && slideId !== "" },
+  });
+  const onTask = okData(onTaskQuery.data) ?? [];
+  const onSlide = okData(onSlideQuery.data) ?? [];
   const sets =
     okData(useListSlideResultSets(slideId, { query: { enabled: slideId !== "" } }).data) ?? [];
   const threads = [...onTask, ...onSlide].sort((a, b) => a.created_at.localeCompare(b.created_at));
   const setName = (id: string) => sets.find((set) => set.id === id)?.name;
-  return { threads, taskName: task?.name, setName };
+  return { threads, taskName: task?.name, setName, needed: [onTaskQuery, onSlideQuery] };
 };
 
 export const openThreadCount = (threads: Thread[]) =>
@@ -86,7 +88,7 @@ export function ThreadsTab({
   onGoTo,
   onNewComment,
 }: ThreadsTabProps) {
-  const { threads, taskName, setName } = useTaskAndSlideThreads(taskId, slideId);
+  const { threads, taskName, setName, needed } = useTaskAndSlideThreads(taskId, slideId);
   const person = usePeople();
   const [reading, setReading] = useState<string | null>(null);
   const shown = hidden ? [] : threads;
@@ -113,6 +115,9 @@ export function ThreadsTab({
     const thread = shown.find((item) => item.id === id);
     if (thread) reachMention({ kind: "anchor", anchor: thread.anchor }, slideId);
   };
+  if (!hidden && needed.some(failedToLoad)) {
+    return <LoadFailed title={<Trans>Comments could not load</Trans>} queries={needed} />;
+  }
   if (read) {
     return (
       <div data-testid="thread-reader" data-thread={read.id} className="grid gap-3">

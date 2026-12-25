@@ -9,6 +9,7 @@ import { ObjectIdTag } from "@parfocal/ui/components/tag";
 import { StageCard } from "@parfocal/ui/components/viewer-tools";
 import { Zone } from "@parfocal/ui/components/zone";
 import { useState } from "react";
+import { failedToLoad } from "../load-failed.tsx";
 import { usePeople } from "../people.ts";
 import { slideThumbUrl } from "../slide-thumb-url.ts";
 import { countWord } from "./decision-style.ts";
@@ -16,6 +17,7 @@ import { DisplayTab } from "./display-tab.tsx";
 import { ObjectThread } from "./object-comments.tsx";
 import { type ReviewSession, useReviewSession } from "./review-data.ts";
 import { answerFromDecision, countAnswers } from "./review-state.ts";
+import { SessionFailed } from "./session-failed.tsx";
 import { ThreadsTab } from "./threads-tab.tsx";
 import { AiSays, ObjectsSummary, ViewerFrame } from "./viewer-frame.tsx";
 
@@ -32,6 +34,7 @@ type CommentsOnIdsProps = {
 export function CommentsOnIds(props: CommentsOnIdsProps) {
   const { t } = useLingui();
   const session = useReviewSession(props.taskId, props.slideId);
+  if (session.needed.some(failedToLoad)) return <SessionFailed queries={session.needed} />;
   if (!session.ready) {
     return <Loader label={t`Loading the slide`} size="page" />;
   }

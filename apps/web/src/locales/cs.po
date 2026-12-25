@@ -6249,6 +6249,10 @@ msgstr ""
 msgid "Comments"
 msgstr ""
 
+#: src/screens/review/threads-tab.tsx
+msgid "Comments could not load"
+msgstr ""
+
 #: src/screens/review/object-comments.tsx
 msgid "Comments on this object"
 msgstr ""
@@ -20255,6 +20259,10 @@ msgstr ""
 
 #: ../../packages/ui/src/components/slide-done-card.tsx
 msgid "The review could not be submitted. Nothing was lost, every decision is saved."
+msgstr ""
+
+#: src/screens/review/session-failed.tsx
+msgid "The review could not load"
 msgstr ""
 
 #: src/screens/review/review-order-state.tsx
