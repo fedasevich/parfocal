@@ -10,12 +10,13 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 from sqlalchemy.types import Integer, Uuid
 
 from parfocal_api.context import CurrentPrincipal, TenantConnection
-from parfocal_api.disagreements import choice_value, rulings_in_force
+from parfocal_api.disagreements import Rulings, choice_value, rulings_in_force
 from parfocal_api.display_settings import TaskDisplaySettings, display_of
 from parfocal_api.drawn_sources import reviews_ai
 from parfocal_api.opinions import form_of
 from parfocal_api.permissions import Permission, require
 from parfocal_api.problems import ForbiddenError
+from parfocal_api.review_locks import answers_in_force, drawn_in_force
 from parfocal_api.review_order import Results, read_chunk
 from parfocal_api.review_tasks import readable_task
 from parfocal_api.reviewed_layer import KINDS
@@ -41,6 +42,10 @@ from parfocal_common.review_order import unpack
 
 UNCLASSIFIED = "unclassified"
 CELL_PIXELS = 16.0
+CELL_MICRONS = 4.0
+
+
+COUNTING_RULES = 2
 
 
 class IntervalOut(BaseModel):
@@ -104,11 +109,13 @@ class PresetUse(BaseModel):
 class Evaluation(BaseModel):
     task_id: uuid.UUID
     sample: bool
+    rules: int = 1
     ai_result: bool = True
     decisions: DecisionCounts
     classes: list[ClassMetrics]
     overall: list[ClassMetrics]
     dice: dict[str, RateOut]
+    overall_dice: RateOut | None = None
     kappa: list[KappaOut]
     mean_kappa: float | None
     mean_kappa_interval: IntervalOut | None = None
@@ -283,14 +290,21 @@ async def ai_objects(
     task_id: uuid.UUID,
     names: dict[uuid.UUID, str],
     store: ResultStore | None = None,
+    rulings: Rulings | None = None,
 ) -> list[engine.AiObject]:
     classes = await object_classes(connection, task_id, names)
-    decisions = {
-        key: choice_value(row) for key, row in (await rulings_in_force(connection, task_id)).items()
+    in_force = await rulings_in_force(connection, task_id) if rulings is None else rulings
+    decisions = {key: choice_value(row) for key, row in in_force.items()}
+    decided_classes = {
+        key: names.get(class_id)
+        for key, row in in_force.items()
+        if (class_id := row.kept_class_id or row.answer_class_id) is not None
     }
     grouped: dict[tuple[uuid.UUID, str, int], dict[str, engine.ReviewDecision]] = {}
     for row in await connection.execute(
-        select(review_decisions).where(review_decisions.c.task_id == task_id)
+        select(review_decisions).where(
+            review_decisions.c.task_id == task_id, answers_in_force(review_decisions)
+        )
     ):
         grouped.setdefault((row.slide_id, row.kind, row.number), {})[str(row.user_id)] = (
             engine.ReviewDecision(
@@ -315,6 +329,7 @@ async def ai_objects(
             class_name=classes.get((slide_id, kind, number), UNCLASSIFIED),
             decisions=given,
             decision=decisions.get((slide_id, kind, number)),
+            decided_class=decided_classes.get((slide_id, kind, number)),
         )
         for slide_id, kind, number in every
         for given in [grouped.get((slide_id, kind, number), {})]
@@ -326,12 +341,14 @@ SAME_ADDED = text(
     "ON a.slide_id = b.slide_id AND a.kind = b.kind AND a.id < b.id "
     "AND a.created_by_user_id IS DISTINCT FROM b.created_by_user_id "
     "AND a.class_id IS NOT DISTINCT FROM b.class_id "
+    "JOIN slides s ON s.id = a.slide_id "
     "WHERE a.task_id = :task_id AND b.task_id = :task_id "
     "AND a.deleted_at IS NULL AND b.deleted_at IS NULL "
     "AND ((a.kind = 'region' AND ST_Intersects(a.geometry, b.geometry) "
     "AND ST_Area(ST_Intersection(a.geometry, b.geometry)) "
     ">= 0.5 * ST_Area(ST_Union(a.geometry, b.geometry))) "
-    "OR (a.kind = 'cell' AND ST_DWithin(ST_Centroid(a.geometry), ST_Centroid(b.geometry), :cell)))"
+    "OR (a.kind = 'cell' AND ST_DWithin(ST_Centroid(a.geometry), ST_Centroid(b.geometry), "
+    "COALESCE(:microns / NULLIF(s.mpp_x, 0), :pixels))))"
 )
 
 
@@ -347,8 +364,10 @@ async def first_of_each_match(
         return identifier
 
     for first, second in await connection.execute(
-        SAME_ADDED, {"task_id": task_id, "cell": CELL_PIXELS}
+        SAME_ADDED, {"task_id": task_id, "microns": CELL_MICRONS, "pixels": CELL_PIXELS}
     ):
+        if first not in parent or second not in parent:
+            continue
         earlier, later = sorted((root(first), root(second)), key=rank.__getitem__)
         parent[later] = earlier
     return {identifier for identifier in in_order if root(identifier) == identifier}
@@ -366,6 +385,7 @@ async def added_objects(
                 annotations.c.task_id == task_id,
                 annotations.c.deleted_at.is_(None),
                 annotations.c.kind.in_(["region", "cell"]),
+                drawn_in_force(),
             )
             .order_by(annotations.c.created_at, annotations.c.id)
         )
@@ -390,11 +410,21 @@ async def added_objects(
 AREAS = text(
     "WITH ai AS (SELECT ST_Union(geometry) AS g FROM result_objects "
     "WHERE result_set_id = :set_id AND kind = 'region' AND number = ANY(:ai_numbers)), "
-    "agreed AS (SELECT COALESCE(edit.geometry, o.geometry) AS g FROM result_objects o "
+    "agreed AS (SELECT COALESCE(ruled.outline, edit.geometry, o.geometry) AS g "
+    "FROM result_objects o "
+    "LEFT JOIN disagreement_decisions ruled ON ruled.task_id = :task_id "
+    "AND ruled.slide_id = :slide_id AND ruled.kind = 'region' AND ruled.number = o.number "
+    "AND o.number = ANY(:ruled_numbers) "
     "LEFT JOIN LATERAL (SELECT e.geometry FROM review_edits e WHERE e.task_id = :task_id "
     "AND e.slide_id = :slide_id AND e.kind = 'region' AND e.number = o.number "
     "AND e.split = '' AND e.retired IS NULL "
-    "AND e.geometry IS NOT NULL AND NOT e.deleted ORDER BY e.created_at, e.user_id LIMIT 1) edit "
+    "AND e.geometry IS NOT NULL AND NOT e.deleted "
+    "AND NOT EXISTS (SELECT 1 FROM review_assignments r WHERE r.task_id = e.task_id "
+    "AND r.slide_id = e.slide_id AND r.user_id = e.user_id AND r.released_at IS NOT NULL) "
+    "AND (ruled.value IS NULL OR EXISTS (SELECT 1 FROM review_decisions v "
+    "WHERE v.task_id = e.task_id AND v.slide_id = e.slide_id AND v.user_id = e.user_id "
+    "AND v.kind = e.kind AND v.number = e.number AND v.value = 'agree')) "
+    "ORDER BY e.created_at, e.user_id LIMIT 1) edit "
     "ON true WHERE o.result_set_id = :set_id AND o.kind = 'region' "
     "AND o.number = ANY(:agreed_numbers)), "
     "added AS (SELECT geometry AS g FROM annotations WHERE id = ANY(:added_ids)), "
@@ -405,6 +435,7 @@ AREAS = text(
 ).bindparams(
     bindparam("ai_numbers", type_=ARRAY(Integer)),
     bindparam("agreed_numbers", type_=ARRAY(Integer)),
+    bindparam("ruled_numbers", type_=ARRAY(Integer)),
     bindparam("added_ids", type_=ARRAY(Uuid())),
 )
 
@@ -415,6 +446,7 @@ async def region_areas(
     objects: list[engine.AiObject],
     added_regions: dict[tuple[uuid.UUID, str], list[uuid.UUID]],
     names: dict[uuid.UUID, str],
+    rulings: Rulings,
 ) -> list[engine.Areas]:
     sets = {
         row.slide_id: row.result_set_id
@@ -424,7 +456,11 @@ async def region_areas(
             )
         )
     }
-    classes = await region_classes(connection, task_id, names)
+    every_region = await region_classes(connection, task_id, names)
+    asked = {(uuid.UUID(item.slide), item.number) for item in objects if item.kind == "region"}
+    if every_region and not asked:
+        return []
+    classes = {key: name for key, name in every_region.items() if key in asked}
     agreed = {
         (uuid.UUID(item.slide), item.number)
         for item in objects
@@ -443,6 +479,7 @@ async def region_areas(
                     "slide_id": slide_id,
                     "ai_numbers": ai_numbers,
                     "agreed_numbers": [n for n in ai_numbers if (slide_id, n) in agreed],
+                    "ruled_numbers": [n for n in ai_numbers if (slide_id, "region", n) in rulings],
                     "added_ids": added_regions.get((slide_id, name), []),
                 },
             )
@@ -458,7 +495,7 @@ async def opinion_summaries(
     rows = (
         await connection.execute(
             select(opinions.c.slide_id, opinions.c.answers)
-            .where(opinions.c.task_id == task_id)
+            .where(opinions.c.task_id == task_id, answers_in_force(opinions))
             .order_by(opinions.c.slide_id, opinions.c.user_id)
         )
     ).all()
@@ -502,7 +539,7 @@ async def decision_counts(
             review_decisions.c.answer_class_id,
             func.count(),
         )
-        .where(review_decisions.c.task_id == task.id)
+        .where(review_decisions.c.task_id == task.id, answers_in_force(review_decisions))
         .group_by(
             review_decisions.c.value, review_decisions.c.answer, review_decisions.c.answer_class_id
         )
@@ -522,7 +559,7 @@ async def decision_counts(
 async def preset_uses(connection: AsyncConnection, task_id: uuid.UUID) -> list[PresetUse]:
     rows = await connection.execute(
         select(review_decisions.c.user_id, review_decisions.c.preset, func.count())
-        .where(review_decisions.c.task_id == task_id)
+        .where(review_decisions.c.task_id == task_id, answers_in_force(review_decisions))
         .group_by(review_decisions.c.user_id, review_decisions.c.preset)
     )
     found = [PresetUse(user_id=user, preset=preset, objects=count) for user, preset, count in rows]
@@ -562,7 +599,9 @@ async def get_task_evaluation(
     review_only(task.kind)
     if not whole:
         raise EvaluationHiddenError
-    return await evaluate(connection, task, results)
+    from parfocal_api.evaluation_exports import evaluation_shown
+
+    return await evaluation_shown(connection, task, results)
 
 
 async def evaluate(connection: AsyncConnection, task: Any, store: ResultStore | None) -> Evaluation:
@@ -576,20 +615,22 @@ async def evaluate(connection: AsyncConnection, task: Any, store: ResultStore | 
         )
     ]
     names = await class_names(connection, task.project_id)
-    objects = await ai_objects(connection, task_id, names, store)
+    rulings = await rulings_in_force(connection, task_id)
+    objects = await ai_objects(connection, task_id, names, store, rulings)
     added, added_regions = await added_objects(connection, task_id, names)
     table = engine.confusion(objects, added)
     f1_by_class, f1_by_kind = engine.f1_intervals(objects, added, slides=slide_ids)
     pairs = engine.pairwise_kappa(objects, slides=slide_ids)
     weighted = engine.pairwise_weighted_kappa(objects, slides=slide_ids)
     with_ai, between = engine.cell_agreement(objects)
-    areas = await region_areas(connection, task_id, objects, added_regions, names)
+    areas = await region_areas(connection, task_id, objects, added_regions, names, rulings)
     sample = await connection.scalar(
         select(projects.c.sample).where(projects.c.id == task.project_id)
     )
     return Evaluation(
         task_id=task_id,
         sample=bool(sample),
+        rules=COUNTING_RULES,
         ai_result=await reviews_ai(connection, task_id),
         decisions=await decision_counts(connection, task, names),
         classes=[
@@ -601,6 +642,7 @@ async def evaluate(connection: AsyncConnection, task: Any, store: ResultStore | 
             for kind in ("region", "cell")
         ],
         dice={name: rate(found) for name, found in engine.mean_dice(areas).items()},
+        overall_dice=rate(engine.overall_dice(areas)),
         kappa=kappa_out(pairs),
         mean_kappa=mean_of(pairs),
         mean_kappa_interval=interval_out(engine.mean_kappa_interval(objects, slides=slide_ids)),

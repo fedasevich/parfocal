@@ -25,7 +25,7 @@ from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import MemberPrincipal, Principal
 from parfocal_api.problems import ConflictError, NotFoundError
 from parfocal_api.projects import ProjectArchivedError, owned
-from parfocal_api.review_locks import claim_task
+from parfocal_api.review_locks import answers_in_force, claim_task
 from parfocal_api.review_tasks import readable_task, task_row
 from parfocal_api.reviewer_progress import slides_left_by_reviewer
 from parfocal_api.tables import (
@@ -443,7 +443,7 @@ async def coverage_of(connection: AsyncConnection, task_id: uuid.UUID) -> Object
     decided = await connection.scalar(
         select(func.count()).select_from(
             select(review_decisions.c.slide_id, review_decisions.c.kind, review_decisions.c.number)
-            .where(review_decisions.c.task_id == task_id)
+            .where(review_decisions.c.task_id == task_id, answers_in_force(review_decisions))
             .distinct()
             .subquery()
         )

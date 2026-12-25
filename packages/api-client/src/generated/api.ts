@@ -2631,11 +2631,13 @@ export interface PresetUse {
 export interface Evaluation {
   task_id: string;
   sample: boolean;
+  rules?: number;
   ai_result?: boolean;
   decisions: ParfocalApiEvaluationDecisionCounts;
   classes: ClassMetrics[];
   overall: ClassMetrics[];
   dice: EvaluationDice;
+  overall_dice?: RateOut | null;
   kappa: KappaOut[];
   mean_kappa: number | null;
   mean_kappa_interval?: IntervalOut | null;

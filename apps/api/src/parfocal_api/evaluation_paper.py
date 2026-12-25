@@ -31,7 +31,7 @@ from parfocal_common.report_layout import ReportPage, report_pages
 
 if TYPE_CHECKING:
     from parfocal_api.disagreement_queue import QueueRow
-    from parfocal_api.evaluation import ClassMetrics, Evaluation, IntervalOut
+    from parfocal_api.evaluation import ClassMetrics, Evaluation, IntervalOut, RateOut
     from parfocal_api.evaluation_report import EvaluationReport, EvaluationReportWorst
     from parfocal_api.evaluation_versions import EvaluationChange
     from parfocal_api.first_read_changes import FirstReadChange
@@ -352,7 +352,7 @@ def headline_tiles(
     region = next((row for row in evaluation.overall if row.kind == "region"), None) or (
         evaluation.overall[0] if evaluation.overall else None
     )
-    dice = next(iter(evaluation.dice.values()), None)
+    dice = headline_dice(evaluation)
 
     def shown(text: str | None) -> str | None:
         return text if confidence_intervals else None
@@ -417,6 +417,12 @@ def headline_tiles(
 def reason_rows(evaluation: Evaluation) -> list[tuple[str, int]]:
     rows = [(REASON_LABELS.get(code, code), count) for code, count in evaluation.reasons]
     return sorted(rows, key=lambda row: (-row[1], row[0]))
+
+
+def headline_dice(evaluation: Evaluation) -> RateOut | None:
+    if evaluation.overall_dice is not None:
+        return evaluation.overall_dice
+    return next(iter(evaluation.dice.values()), None)
 
 
 def opinion_rows(evaluation: Evaluation) -> list[tuple[str, int]]:
@@ -493,7 +499,8 @@ def methods_lines(
     lines.append(
         "Proportions carry 95% Wilson intervals. "
         "Kappa, F1 and Dice carry 95% percentile bootstrap intervals over slides "
-        f"({evaluation.bootstrap_resamples} resamples, seed {evaluation.bootstrap_seed})."
+        f"({evaluation.bootstrap_resamples} resamples, seed {evaluation.bootstrap_seed}). "
+        f"The numbers follow counting rules {evaluation.rules}."
     )
     return tuple(lines)
 
@@ -524,7 +531,7 @@ def comparison_rows(left: Evaluation, right: Evaluation, decimals: int) -> list[
         return (found.sensitivity.value, found.precision.value, found.f1)
 
     def dice(evaluation: Evaluation) -> float | None:
-        found = next(iter(evaluation.dice.values()), None)
+        found = headline_dice(evaluation)
         return found.value if found else None
 
     numeric = [
@@ -818,7 +825,7 @@ class Builder:
         rows = slide_table_rows(self.report, self.inputs.queue, block.sort_by)
         if not rows:
             return (Empty("No slide in this task has objects to review."),)
-        names = {"objects": "Objects", "disagreements": "Disagreements", "time": "Review time"}
+        names = {"objects": "Objects", "disagreements": "Disagreements", "time": "Start to submit"}
 
         def cell(row: SlideTableRow, column: str) -> str:
             if column == "time":

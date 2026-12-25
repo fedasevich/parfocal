@@ -12906,6 +12906,7 @@ export const getGetTaskEvaluationResponseMock = (
 ): Evaluation => ({
   task_id: faker.string.uuid(),
   sample: faker.datatype.boolean(),
+  rules: faker.number.int(),
   ai_result: faker.datatype.boolean(),
   decisions: {
     style: faker.helpers.arrayElement(Object.values(DecisionStyle)),
@@ -13017,6 +13018,21 @@ export const getGetTaskEvaluationResponseMock = (
       ]),
     },
   },
+  overall_dice: faker.helpers.arrayElement([
+    {
+      value: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+      numerator: faker.number.int(),
+      denominator: faker.number.int(),
+      interval: faker.helpers.arrayElement([
+        {
+          low: faker.number.float({ fractionDigits: 2 }),
+          high: faker.number.float({ fractionDigits: 2 }),
+        },
+        null,
+      ]),
+    },
+    null,
+  ]),
   kappa: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
     first: faker.string.uuid(),
     second: faker.string.uuid(),
@@ -15363,6 +15379,7 @@ export const getGetEvaluationVersionResponseMock = (
 ): Evaluation => ({
   task_id: faker.string.uuid(),
   sample: faker.datatype.boolean(),
+  rules: faker.number.int(),
   ai_result: faker.datatype.boolean(),
   decisions: {
     style: faker.helpers.arrayElement(Object.values(DecisionStyle)),
@@ -15474,6 +15491,21 @@ export const getGetEvaluationVersionResponseMock = (
       ]),
     },
   },
+  overall_dice: faker.helpers.arrayElement([
+    {
+      value: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+      numerator: faker.number.int(),
+      denominator: faker.number.int(),
+      interval: faker.helpers.arrayElement([
+        {
+          low: faker.number.float({ fractionDigits: 2 }),
+          high: faker.number.float({ fractionDigits: 2 }),
+        },
+        null,
+      ]),
+    },
+    null,
+  ]),
   kappa: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
     first: faker.string.uuid(),
     second: faker.string.uuid(),

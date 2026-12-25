@@ -20,6 +20,7 @@ from parfocal_api.evaluation import ai_objects, class_names, first_of_each_match
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import MemberPrincipal, Principal
 from parfocal_api.problems import ConflictError
+from parfocal_api.review_locks import answers_in_force, drawn_in_force
 from parfocal_api.review_tasks import readable_task
 from parfocal_api.tables import (
     AnnotationOrigin,
@@ -159,7 +160,11 @@ async def facts_of(connection: AsyncConnection, task_id: uuid.UUID, slide_id: uu
     decisions: dict[Key, list[Any]] = {}
     for row in await connection.execute(
         select(review_decisions)
-        .where(review_decisions.c.task_id == task_id, review_decisions.c.slide_id == slide_id)
+        .where(
+            review_decisions.c.task_id == task_id,
+            review_decisions.c.slide_id == slide_id,
+            answers_in_force(review_decisions),
+        )
         .order_by(review_decisions.c.created_at, review_decisions.c.user_id)
     ):
         decisions.setdefault((row.kind, row.number), []).append(row)
@@ -185,6 +190,7 @@ async def facts_of(connection: AsyncConnection, task_id: uuid.UUID, slide_id: uu
             review_edits.c.slide_id == slide_id,
             review_edits.c.split == "",
             review_edits.c.deleted.is_(False),
+            answers_in_force(review_edits),
         )
         .order_by(review_edits.c.created_at, review_edits.c.user_id)
     ):
@@ -377,6 +383,7 @@ async def build_final_layer(connection: AsyncConnection, task: Any, principal: P
                 annotations.c.task_id == task.id,
                 annotations.c.deleted_at.is_(None),
                 annotations.c.kind.in_(["region", "cell"]),
+                drawn_in_force(),
             )
             .order_by(annotations.c.created_at, annotations.c.id)
         )

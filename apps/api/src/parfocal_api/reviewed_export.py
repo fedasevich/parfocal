@@ -29,6 +29,7 @@ from parfocal_api.permissions import Permission, require
 from parfocal_api.problems import BadRequestError
 from parfocal_api.project_access import project_grant, reads_whole
 from parfocal_api.projects import code_of
+from parfocal_api.review_locks import drawn_in_force
 from parfocal_api.review_objects import ai_claims
 from parfocal_api.review_order import Results
 from parfocal_api.reviewed_layer import review_slide
@@ -385,6 +386,7 @@ async def consensus_items(
                 annotations.c.task_id == row.task_id,
                 annotations.c.deleted_at.is_(None),
                 annotations.c.kind.in_(["region", "cell"]),
+                drawn_in_force(),
             )
             .order_by(annotations.c.created_at, annotations.c.id)
         )

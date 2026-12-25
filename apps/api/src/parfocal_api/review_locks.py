@@ -2,10 +2,36 @@ import uuid
 from collections.abc import Collection
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import ColumnElement, Table, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
-from parfocal_api.tables import review_assignments, review_tasks
+from parfocal_api.tables import annotations, review_assignments, review_tasks
+
+
+def still_reading(
+    task_id: ColumnElement[Any], slide_id: ColumnElement[Any], user_id: ColumnElement[Any]
+) -> ColumnElement[bool]:
+    handed_over = review_assignments.alias("handed_over")
+    return ~(
+        select(handed_over.c.user_id)
+        .where(
+            handed_over.c.task_id == task_id,
+            handed_over.c.slide_id == slide_id,
+            handed_over.c.user_id == user_id,
+            handed_over.c.released_at.is_not(None),
+        )
+        .exists()
+    )
+
+
+def answers_in_force(table: Table) -> ColumnElement[bool]:
+    return still_reading(table.c.task_id, table.c.slide_id, table.c.user_id)
+
+
+def drawn_in_force() -> ColumnElement[bool]:
+    return still_reading(
+        annotations.c.task_id, annotations.c.slide_id, annotations.c.created_by_user_id
+    )
 
 
 async def hold_task(connection: AsyncConnection, task_id: uuid.UUID) -> None:

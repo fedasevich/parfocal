@@ -370,7 +370,7 @@ export const blockFields: Record<BlockKind, BlockField[]> = {
       options: [
         { value: "objects", label: "Objects" },
         { value: "disagreements", label: "Disagreements" },
-        { value: "time", label: "Review time" },
+        { value: "time", label: "Start to submit" },
       ],
     },
     {

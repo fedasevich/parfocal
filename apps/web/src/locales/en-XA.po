@@ -16140,11 +16140,6 @@ msgstr ""
 msgid "Review the slides they are given"
 msgstr ""
 
-#: ../../packages/ui/src/components/report-editor-pages.tsx
-#: src/screens/evaluation/report-pages.tsx
-msgid "Review time"
-msgstr ""
-
 #: src/screens/onboarding/setup-screen.tsx
 msgid "Review your first slide in RT-S1"
 msgstr ""
@@ -18701,6 +18696,11 @@ msgstr ""
 
 #: src/study/participant-screen.tsx
 msgid "Start the next participant"
+msgstr ""
+
+#: ../../packages/ui/src/components/report-editor-pages.tsx
+#: src/screens/evaluation/report-pages.tsx
+msgid "Start to submit"
 msgstr ""
 
 #: src/screens/sign-off/sign-off-screen.tsx

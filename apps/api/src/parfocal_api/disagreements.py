@@ -420,6 +420,8 @@ def queued_why(rows: list[Any]) -> Why | None:
     return why_queued({row.user_id: row.value for row in rows}, second_look)
 
 
+type Rulings = dict[tuple[uuid.UUID, str, int], Any]
+
 RULED_ANSWERS = (
     select(review_decisions)
     .join(
@@ -433,9 +435,7 @@ RULED_ANSWERS = (
 )
 
 
-async def rulings_in_force(
-    connection: AsyncConnection, task_id: uuid.UUID
-) -> dict[tuple[uuid.UUID, str, int], Any]:
+async def rulings_in_force(connection: AsyncConnection, task_id: uuid.UUID) -> Rulings:
     rulings = {
         (row.slide_id, row.kind, row.number): row
         for row in await connection.execute(

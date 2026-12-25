@@ -24,6 +24,7 @@ from parfocal_common.evaluation import (
     mean_dice,
     mean_kappa_interval,
     overall,
+    overall_dice,
     pairwise_kappa,
     read_changes,
     reasons,
@@ -281,3 +282,28 @@ def test_read_changes_count_stayed_changed_and_direction() -> None:
 
 def test_read_changes_empty_without_pairs() -> None:
     assert read_changes([]) == []
+
+
+def test_the_headline_dice_is_the_mean_over_slides_of_every_class() -> None:
+    areas = [
+        Areas("a", "Tumor", 10, 10, 10),
+        Areas("a", "Stroma", 10, 10, 0),
+        Areas("b", "Tumor", 10, 10, 10),
+        Areas("b", "Stroma", 0, 0, 0),
+    ]
+    found = overall_dice(areas)
+    assert (found.value, found.denominator) == (0.75, 2)
+    assert overall_dice([]).value is None
+
+
+def test_a_scale_question_counts_its_answers() -> None:
+    found = summarise(Opinion("score", "scale", [5, 4, 5, None]))
+    assert (found.count, dict(found.counts)) == (3, {"4": 1, "5": 2})
+
+
+def test_the_class_of_the_queue_decision_is_the_missed_class() -> None:
+    given = {"a": ReviewDecision("agree"), "b": ReviewDecision("disagree")}
+    item = AiObject("s", "region", 1, "Tumor", given, "disagree", "Stroma")
+    table = confusion([item], [])
+    assert table[("region", "Stroma")].false_negatives == 1
+    assert table[("region", "Tumor")].false_positives == 1
