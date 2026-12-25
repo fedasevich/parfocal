@@ -1,5 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import type { Registration } from "../src/camera/registration.ts";
+import {
+  registerThumbnailsInWorker,
+  type ThumbnailPair,
+} from "../src/camera/registration-worker.ts";
 import {
   alignWithOffset,
   createLinkedViews,
@@ -7,6 +12,7 @@ import {
   moveView,
   registerThumbnails,
 } from "../src/index.ts";
+import { linkedOneShot } from "./linked-one-shot.ts";
 
 const blobs = [
   { x: 0.35, y: 0.4, rx: 0.2, ry: 0.1, tilt: 0.5 },
@@ -103,4 +109,25 @@ test("an aligned offset keeps the pair linked through later moves", () => {
   assert.deepEqual(aligned.views.right, { x: 860, y: 480, zoom: -1, rotation: -20 });
   const moved = moveView(aligned, "left", { x: 900, y: 500, zoom: -1, rotation: 10 });
   assert.deepEqual(moved.views.right, { x: 960, y: 480, zoom: -1, rotation: -10 });
+});
+
+test("the worker finds the same alignment as the page", async () => {
+  const first = render(section, whiteBackground);
+  const second = render(transformed(20, 0.04, -0.03), stainedBackground);
+  const { spawn, ended } = linkedOneShot(({ from, to }: ThumbnailPair) =>
+    registerThumbnails(from, to),
+  );
+  const found = await registerThumbnailsInWorker(first, second, { spawn });
+  assert.deepEqual(found, registerThumbnails(first, second));
+  assert.equal(ended.count, 1);
+});
+
+test("a cancelled alignment ends its worker and gives nothing", async () => {
+  const first = render(section, whiteBackground);
+  const { spawn, ended } = linkedOneShot<ThumbnailPair, Registration | null>(null);
+  const aborter = new AbortController();
+  const work = registerThumbnailsInWorker(first, first, { spawn, signal: aborter.signal });
+  aborter.abort();
+  await assert.rejects(work, { name: "AbortError" });
+  assert.equal(ended.count, 1);
 });

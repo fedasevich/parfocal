@@ -133,6 +133,7 @@ export {
 } from "./camera/profile.ts";
 export type { GrayImage, Registration } from "./camera/registration.ts";
 export { registerThumbnails } from "./camera/registration.ts";
+export { registerThumbnailsInWorker } from "./camera/registration-worker.ts";
 export type {
   MagnificationReadout,
   MicronsPerPixel,

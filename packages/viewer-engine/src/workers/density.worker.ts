@@ -1,3 +1,4 @@
-import { startDensityWorker } from "../nuclei/density-worker.ts";
+import { answerInWorker } from "../engine/one-shot-worker.ts";
+import { densityOfCells } from "../nuclei/density-of-cells.ts";
 
-startDensityWorker(self);
+answerInWorker(self, densityOfCells, (raster) => (raster === null ? [] : [raster.rgba.buffer]));

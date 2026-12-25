@@ -1,12 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { type DensityCells, densityOfCells } from "../../src/nuclei/density-of-cells.ts";
-import {
-  type DensityReply,
-  type DensityWorker,
-  densityInWorker,
-  startDensityWorker,
-} from "../../src/nuclei/density-worker.ts";
+import { densityInWorker } from "../../src/nuclei/density-worker.ts";
+import type { RasterData } from "../../src/overlay/raster-data.ts";
+import { linkedOneShot } from "../linked-one-shot.ts";
 
 const count = 5000;
 const cells: DensityCells = {
@@ -18,46 +15,10 @@ const cells: DensityCells = {
   colours: Uint8Array.from({ length: 1024 }, (_, at) => (at * 31) % 256),
 };
 
-type Listener = (event: { data: never }) => void;
-
-function linkedWorker(answers = true) {
-  const toWorker: Listener[] = [];
-  const toClient: Listener[] = [];
-  const failures: ((event: { message: string }) => void)[] = [];
-  const ended = { count: 0 };
-  startDensityWorker({
-    addEventListener: (_type: string, listener: Listener) => toWorker.push(listener),
-    postMessage: (message: DensityReply, transfer: Transferable[]) => {
-      const data = structuredClone(message, { transfer }) as never;
-      queueMicrotask(() => {
-        for (const listener of toClient) listener({ data });
-      });
-    },
-  } as never);
-  const worker = {
-    addEventListener: (type: string, listener: never) => {
-      if (type === "message") toClient.push(listener);
-      else failures.push(listener);
-    },
-    postMessage: (message: DensityCells) => {
-      if (!answers) return;
-      const data = structuredClone(message) as never;
-      queueMicrotask(() => {
-        for (const listener of toWorker) listener({ data });
-      });
-    },
-    terminate: () => {
-      ended.count += 1;
-    },
-  } as unknown as DensityWorker;
-  return {
-    spawn: () => worker,
-    ended,
-    fail: () => {
-      for (const listener of failures) listener({ message: "broken" });
-    },
-  };
-}
+const linkedWorker = (answers = true) =>
+  linkedOneShot<DensityCells, RasterData | null>(answers ? densityOfCells : null, (raster) =>
+    raster === null ? [] : [raster.rgba.buffer],
+  );
 
 describe("density picture in a worker", () => {
   it("gives the same bytes as on the page and ends the worker", async () => {

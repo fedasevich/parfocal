@@ -18,7 +18,7 @@ import {
   createLinkedViews,
   isNoOffset,
   type LinkedView,
-  registerThumbnails,
+  registerThumbnailsInWorker,
   relinkViews,
   toggleLinked,
   unlinkViews,
@@ -261,8 +261,12 @@ export function useCompare(input: CompareInput | null): StageCompare | null {
   const pairKey = pairKeyOf(slideId, ids.right);
   const pairNow = useRef(pairKey);
   pairNow.current = pairKey;
+  const lining = useRef<AbortController | null>(null);
   const lineUp = async () => {
     const moved = () => pairNow.current !== pairKey;
+    lining.current?.abort();
+    const aborter = new AbortController();
+    lining.current = aborter;
     setAlignment("working");
     try {
       if (ids.right === undefined) {
@@ -273,19 +277,21 @@ export function useCompare(input: CompareInput | null): StageCompare | null {
         grayPixelsOf(slideThumbUrl(slideId)),
         grayPixelsOf(slideThumbUrl(ids.right)),
       ]);
+      const found = await registerThumbnailsInWorker(from, to, { signal: aborter.signal });
       if (moved()) return;
-      const found = registerThumbnails(from, to);
       if (found === null) {
         setAlignment("none");
         return;
       }
-      const centre = link.views.left ?? overviewCentre;
       const extent = slideExtentOf(frameOn(homeSide));
-      const offset = offsetFromRegistration(found, extent.size, {
-        x: centre.x - extent.left,
-        y: centre.y - extent.top,
+      setLink((state) => {
+        const centre = state.views.left ?? overviewCentre;
+        const offset = offsetFromRegistration(found, extent.size, {
+          x: centre.x - extent.left,
+          y: centre.y - extent.top,
+        });
+        return alignWithOffset(state, homeSide, "right", offset);
       });
-      setLink((state) => alignWithOffset(state, homeSide, "right", offset));
       setAlignment("done");
     } catch {
       if (!moved()) setAlignment("none");
@@ -316,6 +322,7 @@ export function useCompare(input: CompareInput | null): StageCompare | null {
     );
     setAlignment("idle");
     setSettledPair(pairKey);
+    return () => lining.current?.abort();
   }, [alignmentsReady, pairKey]);
   const offsetRight = link.offsets.right;
   useEffect(() => {
