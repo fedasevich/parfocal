@@ -1064,6 +1064,8 @@ The second slide shows empty glass at the place of the zoom, so its frames say l
 
 A review was opened on a slide of 91,136 by 68,096 pixels. The object stays selected in Guided, Q goes to the slide before, and E on the last slide stays there. No console error and no failed request.
 
-Not walked on the deployed app: a decision with its undo, drawing an outline, and submit.
+In Review a decision with X was saved, undone with the undo key, and gone after a reload.
+
+Not walked on the deployed app: drawing an outline and submit.
 
 228. Low. J and Shift+J did nothing in Review, only in Guided. They now step through the objects of the list in both modes. Test: `review-step-keys.spec.ts`.
