@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { after, describe, it } from "node:test";
 import { syntheticDir } from "@parfocal/test-fixtures";
-import { fromUrl } from "geotiff";
 import {
   openTiffSource,
   type PixelResult,
@@ -45,13 +44,6 @@ function fourthChannel(x: number, y: number): number {
 }
 
 describe("16-bit big-endian BigTIFF with the pyramid in SubIFDs (MxIF layout)", () => {
-  it("raw geotiff misreads the deferred 64-bit tile offsets", async () => {
-    const raw = await (await fromUrl(served.url(`/synthetic/${mxif}`))).getImage(0);
-    assert.equal(raw.littleEndian, false);
-    assert.ok(raw.fileDirectory.deferredArrays.has(324), "TileOffsets is deferred");
-    await assert.rejects(raw.readRasters({ window: [0, 0, 64, 64] }), /MAX_SAFE_INTEGER/);
-  });
-
   for (const route of ["walking the directories", "the ingest sidecar"] as const) {
     it(`reads exact 16-bit samples of every channel and level through ${route}`, async () => {
       const index = route === "the ingest sidecar" ? await sidecar() : undefined;
@@ -92,8 +84,18 @@ describe("16-bit big-endian BigTIFF with the pyramid in SubIFDs (MxIF layout)", 
   }
 
   it("Viv draws the four channels at 16 bits", async () => {
-    const viv = createVivChannelLevels(await open(mxif, await sidecar()));
+    const source = await open(mxif, await sidecar());
+    const viv = createVivChannelLevels(source);
     assert.equal(viv.dtype, "Uint16");
     assert.deepEqual(viv.levels[0]?.shape, [4, height, width]);
+    const size = viv.levels[0]?.tileSize ?? 0;
+    const read = present(await source.getRaster({ level: 0, window: [0, 0, size, size] }));
+    assert.ok(read.planes[0]?.some((value) => value > 255));
+    for (const c of [0, 1, 2, 3]) {
+      const tile = await viv.levels[0]?.getTile({ x: 0, y: 0, selection: { c } });
+      assert.ok(tile?.data instanceof Uint16Array);
+      assert.deepEqual(tile.data, read.planes[c]);
+    }
+    source.close();
   });
 });

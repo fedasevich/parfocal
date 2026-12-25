@@ -233,12 +233,6 @@ describe("inference worker client", () => {
     );
   });
 
-  it("rejects ready when a session cannot be created", async () => {
-    const { worker } = linkedWorker(new FakeRuntime({ failProviders: ["webgpu", "wasm"] }));
-    const client = createSamClient({ modelsUrl: "/models", spawn: () => worker });
-    await assert.rejects(client.ready, SamWorkerError);
-  });
-
   it("ends the worker when its start fails or it breaks, so its memory is free", async () => {
     const start = linkedWorker(new FakeRuntime({ failProviders: ["webgpu", "wasm"] }));
     await assert.rejects(

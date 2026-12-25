@@ -95,14 +95,22 @@ describe("Viv levels over a multichannel PixelSource", () => {
 
   it("averages the backing level for a level between two stored ones", async () => {
     const source = await open("synthetic-channels-uint16.ome.tiff");
-    const viv = createVivChannelLevels(source);
-    const coarse = viv.levels[2];
-    assert.ok(coarse !== undefined);
-    const tile = await coarse.getTile({ x: 0, y: 0, selection: { c: 1 } });
-    const stored = present(await source.getRaster({ level: 2, window: [0, 0, 256, 192] }));
-    assert.equal(tile.width, 256);
-    assert.equal(tile.height, 192);
-    assert.deepEqual(Array.from(tile.data), Array.from(stored.planes[1] ?? []));
+    const viv = createVivChannelLevels({
+      ...source,
+      levels: source.levels.filter((level) => Math.round(level.downsample) !== 2),
+      getRaster: (request) => source.getRaster(request),
+    });
+    const tile = await viv.levels[1]?.getTile({ x: 0, y: 0, selection: { c: 1 } });
+    assert.ok(tile);
+    const finest = present(await source.getRaster({ level: 0, window: [0, 0, 512, 512] }));
+    const plane = finest.planes[1];
+    assert.ok(plane instanceof Uint16Array);
+    const averaged = boxDownsamplePlane(plane, "Uint16", 512, 512, 2, 256, 256);
+    assert.deepEqual([tile.width, tile.height], [256, 256]);
+    assert.equal(
+      averaged.findIndex((value, index) => value !== tile.data[index]),
+      -1,
+    );
     source.close();
   });
 

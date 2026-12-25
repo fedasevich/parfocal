@@ -175,7 +175,13 @@ describe("prefetching on a scripted pan", () => {
     ];
     const { target } = scripted(turn.slice(0, 60));
     assert.ok(target.queued.size > 0);
+    const ahead = scripted(straight).target.queued;
+    assert.ok(ahead.size > 0);
     const after = scripted(turn);
+    assert.deepEqual(
+      [...ahead].filter((key) => after.target.queued.has(key)),
+      [],
+    );
     const last = turn[turn.length - 1];
     assert.ok(last);
     for (const key of after.target.queued) {

@@ -217,6 +217,13 @@ describe("native JPEG decode with per-file validation", () => {
       assert.equal(a.absent, b.absent);
       if (!a.absent && !b.absent) assert.ok(meanAbsoluteError(a.planes, b.planes) < 3);
     }
+    assert.equal((await native.getTile({ level: 0, x: 1, y: 0 })).absent, true);
+    const missing = await native.getRaster({ level: 0, window: [260, 4, 500, 250] });
+    assert.equal(missing.absent, true);
+    const edge = present(await native.getRaster({ level: 0, window: [250, 0, 266, 16] }));
+    for (const plane of edge.planes)
+      for (let row = 0; row < 16; row++)
+        assert.ok(plane.subarray(row * 16 + 6, row * 16 + 16).every((value) => value === 255));
     const whole = present(await native.getRaster({ level: 0 }));
     const reference = present(await script.getRaster({ level: 0 }));
     assert.ok(meanAbsoluteError(whole.planes, reference.planes) < 3);

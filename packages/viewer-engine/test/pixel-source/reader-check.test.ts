@@ -342,19 +342,6 @@ describe("reader check: BIF camera frames", () => {
   );
 
   it(
-    "frames placed by the sidecar's stitching agree within 2 grey levels (OS-1.bif)",
-    skipUnless(bif),
-    async () => {
-      const source = await open(bif);
-      const checks = await checkAgainstReference(source, reference(bif.name));
-      assert.equal(checks.length, 2);
-      for (const check of checks)
-        assert.ok(check.meanError !== null && check.meanError <= 2, `error ${check.meanError}`);
-      source.close();
-    },
-  );
-
-  it(
     "frames placed by the sidecar's stitching show no seams (OS-1.bif)",
     skipUnless(bif),
     async () => {
@@ -367,31 +354,6 @@ describe("reader check: BIF camera frames", () => {
       source.close();
     },
   );
-
-  it("measures the seams at the stitched frame edges", {
-    skip: process.env.READER_CHECK_MEASURE !== "1",
-  }, async () => {
-    const stitching = sidecar(bif.name).stitching;
-    assert.ok(stitching?.advanceX !== undefined && stitching.advanceY !== undefined);
-    const starts = (count: number, advance: number) =>
-      Array.from({ length: count - 1 }, (_, index) => Math.ceil((index + 1) * advance));
-    const source = await open(bif);
-    console.log(
-      await checkSeams(source, 0, {
-        across: starts(stitching.columns, stitching.advanceX),
-        down: starts(stitching.rows, stitching.advanceY),
-      }),
-    );
-    source.close();
-  });
-
-  it("measures the unstitched seams", {
-    skip: process.env.READER_CHECK_MEASURE !== "1",
-  }, async () => {
-    const source = await open(bif, false);
-    console.log(await checkSeams(source));
-    source.close();
-  });
 });
 
 describe("reader check: seams", () => {

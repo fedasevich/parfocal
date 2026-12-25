@@ -280,12 +280,26 @@ describe("inference engine stale answers", () => {
     await started(engine);
     const decoder = runtime.session(decoderGraph);
     decoder.hold = true;
+    const answers: FakeTensor[][] = [];
+    decoder.respond = () => {
+      const outputs = {
+        masks: new FakeTensor([1, 1], Float32Array.of(1)),
+        iou_predictions: new FakeTensor([1, 1], Float32Array.of(1)),
+        low_res_masks: new FakeTensor([1, 1], Float32Array.of(1)),
+      };
+      answers.push(Object.values(outputs));
+      return outputs;
+    };
     const first = engine.prompt("view-a", click);
     await tick();
     const feeds = decoder.feedsSeen.at(-1) ?? {};
     const second = engine.prompt("view-a", click);
     decoder.gates[0]?.resolve();
     assert.equal((await first).status, "stale");
+    assert.deepEqual(
+      answers[0]?.map((tensor) => tensor.disposed),
+      [true, true, true],
+    );
     await tick();
     decoder.gates[1]?.resolve();
     assert.equal((await second).status, "answer");
@@ -407,13 +421,25 @@ describe("inference engine window decoder", () => {
 
 describe("inference engine embeddings", () => {
   it("keeps the newest embeddings up to the capacity and disposes the evicted one", async () => {
-    const { engine } = build({ capacity: 2 });
+    const { runtime, engine } = build({ capacity: 2 });
     await engine.init();
+    const kept: FakeTensor[] = [];
+    const encoder = runtime.created.find(({ graph }) => graph.includes("encoder"));
+    assert.ok(encoder);
+    encoder.session.respond = () => {
+      const embedding = new FakeTensor([1, 1], Float32Array.of(1));
+      kept.push(embedding);
+      return { image_embeddings: embedding };
+    };
     const pixels = () => new Float32Array(pixelCount);
     await engine.encode("a", pixels());
     await engine.encode("b", pixels());
     const third = await engine.encode("c", pixels());
     assert.deepEqual(third.evicted, ["a"]);
+    assert.deepEqual(
+      kept.map((embedding) => embedding.disposed),
+      [true, false, false],
+    );
     assert.equal(engine.hasEmbedding("a"), false);
     assert.equal(engine.hasEmbedding("b"), true);
     await assert.rejects(engine.prompt("a", click), UnknownEmbeddingError);
