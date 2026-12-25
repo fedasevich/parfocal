@@ -31,7 +31,7 @@ import {
   keepsAgreeAndDisagree,
   toDecisionSettings,
 } from "./decision-settings.ts";
-import { setAddMissed, taskDisplayFor } from "./display-settings.ts";
+import { setAddMissed, setSentDisplay, taskDisplayFor } from "./display-settings.ts";
 import {
   editedSlideLabel,
   editedSlideStain,
@@ -440,6 +440,7 @@ export function taskHandlers(): RequestHandler[] {
       const draft = (await request.json()) as TaskDraft;
       const created = toCreatedTask(String(params["projectId"]), draft);
       setAddMissed(created.code, created.display.add_missed !== false);
+      setSentDisplay(created.code, created.display);
       recordSentTask({ id: created.id, code: created.code, projectId: created.project_id }, draft);
       return created;
     }),

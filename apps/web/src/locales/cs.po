@@ -4379,6 +4379,7 @@ msgid "Answer"
 msgstr ""
 
 #: ../../packages/ui/src/components/display-panel.tsx
+#: src/screens/new-task/how-step.tsx
 msgid "Answer buttons"
 msgstr ""
 
@@ -5186,10 +5187,6 @@ msgstr ""
 
 #: ../../packages/ui/src/components/person.tsx
 msgid "Busy"
-msgstr ""
-
-#: src/screens/new-task/how-step.tsx
-msgid "Buttons"
 msgstr ""
 
 #: ../../packages/ui/src/components/annotate-task.tsx
@@ -23268,6 +23265,7 @@ msgstr ""
 #: src/screens/review/cells-on-slide.tsx
 #: src/screens/review/object-card.tsx
 #: src/screens/viewer/objects-panel.tsx
+#: src/viewer/stage-under-slide.tsx
 msgid "Your answer on {0}"
 msgstr ""
 

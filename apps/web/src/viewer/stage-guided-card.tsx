@@ -56,6 +56,7 @@ export function StageGuidedCard({
   addingMissed = false,
   answersOff,
   readOnly = false,
+  answersBelow = false,
   fix = noFix,
 }: {
   session: ReviewSession;
@@ -72,6 +73,7 @@ export function StageGuidedCard({
   addingMissed?: boolean;
   answersOff?: string | undefined;
   readOnly?: boolean;
+  answersBelow?: boolean;
   fix?: GuidedFix;
 }) {
   const { t } = useLingui();
@@ -161,7 +163,7 @@ export function StageGuidedCard({
           answersOff === undefined ? null : { icon: "lock", text: answersOff, tone: "lock" }
         }
         disabled={answersOff !== undefined}
-        answersElsewhere={readOnly}
+        answersElsewhere={readOnly || answersBelow}
         readOnly={readOnly}
         disagreeOpen={fix.open && !readOnly}
         editing={fix.editing}

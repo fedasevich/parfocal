@@ -27,6 +27,7 @@ import {
 } from "../screens/review/disagree-reasons.ts";
 import { myDisplaySettings } from "../screens/review/display-tab.tsx";
 import { coachShown, useGuidedCoach } from "../screens/review/guided-coach.ts";
+import { orderObjects } from "../screens/review/guided-drive.ts";
 import { useNoteKey } from "../screens/review/note-key.ts";
 import { useObjectKeys } from "../screens/review/object-keys.ts";
 import { useReviewSession } from "../screens/review/review-data.ts";
@@ -104,6 +105,7 @@ import {
 } from "./stage-shape-edit.tsx";
 import { StageSlideMarks, sampleOf, useSampleCollapsed } from "./stage-slide-marks.tsx";
 import { StageTypePicker } from "./stage-type-picker.tsx";
+import { StageUnderSlide } from "./stage-under-slide.tsx";
 import { ShowTypeBarButton, useTypeBarHidden } from "./type-bar-hidden.tsx";
 import { useDecisionUndo } from "./use-decision-undo.ts";
 import { type MissedDrawing, useMissedMode } from "./use-missed-mode.ts";
@@ -164,15 +166,23 @@ export function StageReviewObjects({
   sending?: boolean;
 }) {
   const { t } = useLingui();
-  const session = useReviewSession(taskId, slideId);
-  const missed = useMissedMode(drawing, session.added.length);
+  const stored = useReviewSession(taskId, slideId);
+  const missed = useMissedMode(drawing, stored.added.length);
   const labCutoff = useLabDecisionCutoff();
   const defaults = useDisplayDefaults();
   const scoreHidden = useScoreHidden();
   const settings = useMemo(
-    () => myDisplaySettings(session.myDisplay, labCutoff, personalPanelValues(defaults)),
-    [session.myDisplay, labCutoff, defaults],
+    () => myDisplaySettings(stored.myDisplay, labCutoff, personalPanelValues(defaults)),
+    [stored.myDisplay, labCutoff, defaults],
   );
+  const objects = useMemo(
+    () =>
+      guided
+        ? orderObjects(stored.objects, settings.order, `${taskId}:${slideId}`)
+        : stored.objects,
+    [guided, stored.objects, settings.order, taskId, slideId],
+  );
+  const session = { ...stored, objects };
   const [pending, setPending] = useState<ReadonlyMap<string, Count>>(new Map());
   const saves = useDecisionSaves(session, session.style, (object) =>
     setPending((before) => {
@@ -226,7 +236,6 @@ export function StageReviewObjects({
   const [outline, setOutline] = useState<OutlineDraft | null>(null);
   const [sketch, setSketch] = useState<Sketch | null>(null);
   const [leaving, setLeaving] = useState<{ readonly go: () => void } | null>(null);
-  const objects = session.objects;
   const order = objects.map((item) => item.object);
   const decided = new Set([...session.decisions.keys(), ...pending.keys()]);
   const allDecided = order.length > 0 && order.every((id) => decided.has(id));
@@ -900,6 +909,7 @@ export function StageReviewObjects({
       settleOutline(() => openOutline(what === "outline"));
     },
   });
+  const answersBelow = guided && settings.buttons === "bottom" && focus === null && !readOnly;
   const coachPart = coachOn ? (
     <StageCoachAnswerTip
       keys={answersOf(session.style, session.classes, currentItem).map((item) => item.key)}
@@ -1028,6 +1038,14 @@ export function StageReviewObjects({
           onHide={() => setTypeBarHidden(true)}
         />
       )}
+      {answersBelow && ready && !done && currentItem !== undefined ? (
+        <StageUnderSlide
+          session={session}
+          object={currentItem}
+          disabled={answersOff !== undefined}
+          onAnswer={(raw) => settleOutline(() => answer(currentItem, raw))}
+        />
+      ) : null}
       <DockCard section="objects" order={1}>
         <section
           aria-label={t`AI objects`}
@@ -1083,6 +1101,7 @@ export function StageReviewObjects({
               addingMissed={missed.on}
               answersOff={answersOff}
               readOnly={readOnly}
+              answersBelow={answersBelow}
               fix={fixFor(currentItem)}
             />
           ) : null}
