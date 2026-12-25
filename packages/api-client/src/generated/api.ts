@@ -230,6 +230,7 @@ export interface AddedDraft {
   class_id?: string | null;
   text?: Words | null;
   tool?: DrawingTool | null;
+  client_id?: string | null;
 }
 
 export interface AddedObject {
@@ -718,6 +719,7 @@ export interface AnnotationDraft {
   class_id?: string | null;
   text?: Words | null;
   tool?: DrawingTool | null;
+  client_id?: string | null;
 }
 
 export interface RemovedObject {

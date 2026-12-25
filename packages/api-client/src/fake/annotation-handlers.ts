@@ -8,6 +8,7 @@ import {
   hiddenAddedIds,
   removeAddedObject,
 } from "./added-objects.ts";
+import { resetFakeSentShapes, storedOnce } from "./sent-shapes.ts";
 
 const storageKey = "parfocal.fake.annotations";
 const groupsKey = "parfocal.fake.layer-groups";
@@ -56,6 +57,7 @@ function writeStore(store: Store): void {
 }
 
 export function resetFakeAnnotations(): void {
+  resetFakeSentShapes();
   memory = {};
   memoryGroups = {};
   session()?.removeItem(storageKey);
@@ -206,9 +208,11 @@ export const annotationHandlers = (): RequestHandler[] => [
       const draft = (await request.json()) as AnnotationDraft;
       const store = readStore();
       const existing = store[params.slideId] ?? [];
-      const created = toSavedAnnotation(params.slideId, draft, existing);
-      writeStore({ ...store, [params.slideId]: [...existing, created] });
-      return HttpResponse.json(created, { status: 201 });
+      const { item, isNew } = storedOnce(params.slideId, draft.client_id, existing, () =>
+        toSavedAnnotation(params.slideId, draft, existing),
+      );
+      if (isNew) writeStore({ ...store, [params.slideId]: [...existing, item] });
+      return HttpResponse.json(item, { status: 201 });
     },
   ),
   http.get<{ slideId: string; annotationId: string }>(

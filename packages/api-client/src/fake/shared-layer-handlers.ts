@@ -21,6 +21,7 @@ import { fakeRefusal } from "./refusal-scene.ts";
 import { type FakeRunCell, fakeRunCells } from "./run-stream-handlers.ts";
 import { people, resultSets } from "./scenario.ts";
 import { annotateStubTaskId } from "./scenario-review.ts";
+import { resetFakeSentShapes, storedOnce } from "./sent-shapes.ts";
 import { fakeView } from "./view.ts";
 
 const storageKey = "parfocal.fake.shared-layer";
@@ -210,6 +211,7 @@ function writeStore(store: Store): void {
 }
 
 export function resetFakeSharedLayer(): void {
+  resetFakeSentShapes();
   memory = empty();
   session()?.removeItem(storageKey);
 }
@@ -335,6 +337,8 @@ function newObject(
 type Params = { taskId: string; slideId: string };
 
 const base = "*/api/review-tasks/:taskId/slides/:slideId";
+
+const placeOf = (params: Params) => `${keyOf(params.taskId, params.slideId)}/${viewerId()}`;
 
 type LayerSignal = {
   task: string;
@@ -520,16 +524,19 @@ const layerHandlers = (): RequestHandler[] => [
     if (locked !== null) return locked;
     const draft = (await request.json()) as AnnotationDraft;
     const store = readStore();
-    const made = newObject(params.slideId, layerOf(store, keyOf(params.taskId, params.slideId)), {
-      kind: draft.kind,
-      geometry: draft.geometry,
-      class_id: draft.class_id ?? null,
-      text: draft.kind === "text" ? (draft.text?.trim() ?? null) : null,
-      origin: "human",
-      source: null,
-    });
-    writeLayer(params, (objects) => [...objects, made]);
-    return HttpResponse.json(made, { status: 201 });
+    const existing = layerOf(store, keyOf(params.taskId, params.slideId));
+    const { item, isNew } = storedOnce(placeOf(params), draft.client_id, existing, () =>
+      newObject(params.slideId, existing, {
+        kind: draft.kind,
+        geometry: draft.geometry,
+        class_id: draft.class_id ?? null,
+        text: draft.kind === "text" ? (draft.text?.trim() ?? null) : null,
+        origin: "human",
+        source: null,
+      }),
+    );
+    if (isNew) writeLayer(params, (objects) => [...objects, item]);
+    return HttpResponse.json(item, { status: 201 });
   }),
   http.patch<Params & { annotationId: string }>(
     `${base}/shared-layer/objects/:annotationId`,
@@ -552,7 +559,9 @@ const layerHandlers = (): RequestHandler[] => [
         changed_by_user_id: viewerId(),
         updated_at: stamp(),
       };
-      writeLayer(params, (objects) => objects.map((item) => (item === found ? changed : item)));
+      writeLayer(params, (objects) =>
+        objects.map((item) => (item.id === found.id ? changed : item)),
+      );
       return HttpResponse.json(changed);
     },
   ),
@@ -649,15 +658,18 @@ const layerHandlers = (): RequestHandler[] => [
     }
     const parts: LayerObject[] = [];
     for (const draft of added) {
-      const part = newObject(params.slideId, objects, {
-        kind: draft.kind,
-        geometry: draft.geometry,
-        class_id: draft.class_id ?? null,
-        origin: "human",
-        source: null,
-      });
-      objects = [...objects, part];
-      parts.push(part);
+      const drawn = objects;
+      const { item, isNew } = storedOnce(placeOf(params), draft.client_id, drawn, () =>
+        newObject(params.slideId, drawn, {
+          kind: draft.kind,
+          geometry: draft.geometry,
+          class_id: draft.class_id ?? null,
+          origin: "human",
+          source: null,
+        }),
+      );
+      if (isNew) objects = [...objects, item];
+      parts.push(item);
     }
     const next = objects;
     writeLayer(params, () => next);

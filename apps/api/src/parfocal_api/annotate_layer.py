@@ -20,7 +20,7 @@ from parfocal_api.annotations import (
     Geometry,
     MultiPolygonGeometry,
     PolygonGeometry,
-    add,
+    add_once,
     author_of,
     check_classes,
     checked,
@@ -419,10 +419,11 @@ async def create_shared_object(
 ) -> LayerObject:
     row = await editable_layer(connection, principal, task_id, slide_id, reason)
     slide = SimpleNamespace(id=slide_id, project_id=row.project_id)
-    (made,) = await add(connection, principal, slide, [draft], task_id=task_id)
-    await announce(connection, background, live, row, made.id)
-    result = await layer_object(connection, task_id, slide_id, made.id)
-    await logged(connection, principal, row, result.code, LayerChange.ADDED, reason)
+    made = await add_once(connection, principal, slide, [draft], task_id=task_id)
+    result = await layer_object(connection, task_id, slide_id, made.refs[0].id)
+    if made.new:
+        await announce(connection, background, live, row, result.id)
+        await logged(connection, principal, row, result.code, LayerChange.ADDED, reason)
     return result
 
 
@@ -703,12 +704,13 @@ async def add_parts(
     if not drafts:
         return []
     slide = SimpleNamespace(id=row.slide_id, project_id=row.project_id)
-    made = await add(connection, principal, slide, drafts, task_id=row.task_id)
+    made = await add_once(connection, principal, slide, drafts, task_id=row.task_id)
     added: list[LayerObject] = []
-    for ref in made:
-        await announce(connection, background, live, row, ref.id)
+    for ref in made.refs:
         part = await layer_object(connection, row.task_id, row.slide_id, ref.id)
-        await logged(connection, principal, row, part.code, LayerChange.ADDED, reason)
+        if ref.id in made.new:
+            await announce(connection, background, live, row, ref.id)
+            await logged(connection, principal, row, part.code, LayerChange.ADDED, reason)
         added.append(part)
     return added
 

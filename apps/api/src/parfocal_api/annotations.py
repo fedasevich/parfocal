@@ -1,6 +1,7 @@
 import json
 import uuid
 from collections.abc import Sequence
+from dataclasses import dataclass
 from datetime import datetime
 from typing import Annotated, Any, Literal
 
@@ -20,6 +21,7 @@ from parfocal_api.principals import MemberPrincipal, Principal, database_scope
 from parfocal_api.problems import BadRequestError, ConflictError, ForbiddenError, NotFoundError
 from parfocal_api.project_access import project_grant, require_slide_reading, reviews_slide
 from parfocal_api.projects import ProjectArchivedError
+from parfocal_api.shape_keys import hold_keys, shape_id_for
 from parfocal_api.tables import (
     AnnotationChange,
     AnnotationKind,
@@ -120,6 +122,7 @@ class AnnotationDraft(BaseModel):
     class_id: uuid.UUID | None = None
     text: Words | None = None
     tool: DrawingTool | None = None
+    client_id: uuid.UUID | None = None
 
     @model_validator(mode="after")
     def fits_kind(self) -> AnnotationDraft:
@@ -322,15 +325,15 @@ async def check_shapes(connection: AsyncConnection, shapes: Sequence[str]) -> No
 
 
 INSERT_ANNOTATIONS = text(
-    "INSERT INTO annotations (tenant_id, project_id, slide_id, kind, number, geometry, "
+    "INSERT INTO annotations (id, tenant_id, project_id, slide_id, kind, number, geometry, "
     "class_id, text, task_id, created_by_user_id, tool) "
-    "SELECT :tenant_id, :project_id, :slide_id, kind, number, "
+    "SELECT id, :tenant_id, :project_id, :slide_id, kind, number, "
     "ST_SetSRID(ST_GeomFromGeoJSON(shape), 0), class_id, words, :task_id, :user_id, tool "
-    "FROM unnest(:kinds, :numbers, :shapes, :class_ids, :texts, :tools) "
-    "AS given(kind, number, shape, class_id, words, tool) "
-    "RETURNING id, kind, number"
+    "FROM unnest(:ids, :kinds, :numbers, :shapes, :class_ids, :texts, :tools) "
+    "AS given(id, kind, number, shape, class_id, words, tool)"
 ).bindparams(
     bindparam("task_id", type_=Uuid()),
+    bindparam("ids", type_=ARRAY(Uuid())),
     bindparam("kinds", type_=ARRAY(String)),
     bindparam("numbers", type_=ARRAY(Integer)),
     bindparam("shapes", type_=ARRAY(String)),
@@ -401,6 +404,55 @@ async def changed_and_audited(
     return changed
 
 
+@dataclass(frozen=True)
+class Added:
+    refs: list[AnnotationRef]
+    new: tuple[uuid.UUID, ...]
+
+
+async def stored_refs(
+    connection: AsyncConnection, slide_id: uuid.UUID, ids: Sequence[uuid.UUID]
+) -> dict[uuid.UUID, AnnotationRef]:
+    rows = await connection.execute(
+        select(annotations.c.id, annotations.c.kind, annotations.c.number).where(
+            annotations.c.slide_id == slide_id,
+            annotations.c.id == func.any(bindparam("ids", list(ids), type_=ARRAY(Uuid()))),
+        )
+    )
+    return {row.id: ref_of(row.id, AnnotationKind(row.kind), row.number) for row in rows}
+
+
+def ref_of(annotation_id: uuid.UUID, kind: AnnotationKind, number: int) -> AnnotationRef:
+    return AnnotationRef(id=annotation_id, kind=kind, number=number, code=code_of(kind, number))
+
+
+async def add_once(
+    connection: AsyncConnection,
+    principal: Principal,
+    slide: Any,
+    drafts: Sequence[AnnotationDraft],
+    task_id: uuid.UUID | None = None,
+) -> Added:
+    ids = [
+        uuid.uuid4()
+        if draft.client_id is None
+        else shape_id_for(principal, slide.id, task_id, draft.client_id)
+        for draft in drafts
+    ]
+    keyed = [made for made, draft in zip(ids, drafts, strict=True) if draft.client_id is not None]
+    refs: dict[uuid.UUID, AnnotationRef] = {}
+    if keyed:
+        await hold_keys(connection, principal, slide.id)
+        refs = await stored_refs(connection, slide.id, keyed)
+    fresh: dict[uuid.UUID, AnnotationDraft] = {}
+    for made, draft in zip(ids, drafts, strict=True):
+        if made not in refs:
+            fresh.setdefault(made, draft)
+    if fresh:
+        refs |= await insert_new(connection, principal, slide, fresh, task_id)
+    return Added([refs[made] for made in ids], tuple(fresh))
+
+
 async def add(
     connection: AsyncConnection,
     principal: Principal,
@@ -408,6 +460,17 @@ async def add(
     drafts: Sequence[AnnotationDraft],
     task_id: uuid.UUID | None = None,
 ) -> list[AnnotationRef]:
+    return (await add_once(connection, principal, slide, drafts, task_id)).refs
+
+
+async def insert_new(
+    connection: AsyncConnection,
+    principal: Principal,
+    slide: Any,
+    fresh: dict[uuid.UUID, AnnotationDraft],
+    task_id: uuid.UUID | None,
+) -> dict[uuid.UUID, AnnotationRef]:
+    ids, drafts = list(fresh), list(fresh.values())
     await check_classes(
         connection, slide.project_id, {d.class_id for d in drafts if d.class_id is not None}
     )
@@ -423,35 +486,28 @@ async def add(
         first = await reserve(connection, tenant_id, slide.id, LETTERS[kind], len(positions))
         for offset, index in enumerate(positions):
             numbers[index] = first + offset
-    rows = (
-        await connection.execute(
-            INSERT_ANNOTATIONS,
-            {
-                "tenant_id": tenant_id,
-                "project_id": slide.project_id,
-                "slide_id": slide.id,
-                "task_id": task_id,
-                "user_id": author_of(principal),
-                "kinds": [draft.kind.value for draft in drafts],
-                "numbers": numbers,
-                "shapes": shapes,
-                "class_ids": [draft.class_id for draft in drafts],
-                "texts": [draft.text for draft in drafts],
-                "tools": [None if draft.tool is None else draft.tool.value for draft in drafts],
-            },
-        )
-    ).all()
-    await record_versions(connection, [row.id for row in rows], AnnotationChange.CREATED, principal)
-    by_number = {(row.kind, row.number): row.id for row in rows}
-    return [
-        AnnotationRef(
-            id=by_number[(draft.kind.value, number)],
-            kind=draft.kind,
-            number=number,
-            code=code_of(draft.kind, number),
-        )
-        for draft, number in zip(drafts, numbers, strict=True)
-    ]
+    await connection.execute(
+        INSERT_ANNOTATIONS,
+        {
+            "tenant_id": tenant_id,
+            "project_id": slide.project_id,
+            "slide_id": slide.id,
+            "task_id": task_id,
+            "user_id": author_of(principal),
+            "ids": ids,
+            "kinds": [draft.kind.value for draft in drafts],
+            "numbers": numbers,
+            "shapes": shapes,
+            "class_ids": [draft.class_id for draft in drafts],
+            "texts": [draft.text for draft in drafts],
+            "tools": [None if draft.tool is None else draft.tool.value for draft in drafts],
+        },
+    )
+    await record_versions(connection, ids, AnnotationChange.CREATED, principal)
+    return {
+        made: ref_of(made, draft.kind, number)
+        for made, draft, number in zip(ids, drafts, numbers, strict=True)
+    }
 
 
 async def require_open_review(connection: AsyncConnection, task_id: uuid.UUID) -> None:
@@ -546,9 +602,10 @@ async def create_annotation(
     connection: TenantConnection,
 ) -> Annotation:
     slide = await drawable_slide(connection, principal, slide_id)
-    (created,) = await add(connection, principal, slide, [draft])
-    await audited(connection, principal, slide, AuditAction.ANNOTATION_CREATED, [created.id])
-    return await one_annotation(connection, slide_id, created.id)
+    added = await add_once(connection, principal, slide, [draft])
+    if added.new:
+        await audited(connection, principal, slide, AuditAction.ANNOTATION_CREATED, list(added.new))
+    return await one_annotation(connection, slide_id, added.refs[0].id)
 
 
 @router.post(
@@ -564,11 +621,10 @@ async def create_annotations(
     connection: TenantConnection,
 ) -> list[AnnotationRef]:
     slide = await drawable_slide(connection, principal, slide_id)
-    made = await add(connection, principal, slide, drafts.annotations)
-    await audited(
-        connection, principal, slide, AuditAction.ANNOTATION_CREATED, [item.id for item in made]
-    )
-    return made
+    added = await add_once(connection, principal, slide, drafts.annotations)
+    if added.new:
+        await audited(connection, principal, slide, AuditAction.ANNOTATION_CREATED, list(added.new))
+    return added.refs
 
 
 @router.get(

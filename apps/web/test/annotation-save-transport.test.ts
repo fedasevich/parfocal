@@ -7,6 +7,8 @@ import {
   sharedLayerTransport,
 } from "../src/annotations/save-transport.ts";
 
+const clientId = "00000000-0000-4000-8000-0000000000c1";
+
 type Call = { url: string; method: string; body: unknown };
 
 const real = globalThis.fetch;
@@ -160,11 +162,16 @@ describe("review task saves", () => {
     const calls = answer(json(201, saved));
     const outcome = await reviewTaskTransport("t-1", "s-1", () => {
       told += 1;
-    }).create({ ...draft, class_id: "k-1" });
+    }).create({ ...draft, class_id: "k-1" }, clientId);
     assert.deepEqual(outcome, { kind: "done", value: { id: "a-1", version: 1, code: "T7+" } });
     assert.equal(calls[0]?.method, "POST");
     assert.ok(calls[0]?.url.endsWith("/api/review-tasks/t-1/slides/s-1/added"));
-    assert.deepEqual(calls[0]?.body, { kind: "region", geometry: draft.geometry, class_id: "k-1" });
+    assert.deepEqual(calls[0]?.body, {
+      kind: "region",
+      geometry: draft.geometry,
+      class_id: "k-1",
+      client_id: clientId,
+    });
     assert.equal(told, 1);
   });
 
@@ -174,9 +181,9 @@ describe("review task saves", () => {
       kind: "cell",
       geometry: { type: "Point", coordinates: [3, 4] },
     };
-    await reviewTaskTransport("t-1", "s-1").create(marker);
+    await reviewTaskTransport("t-1", "s-1").create(marker, clientId);
     assert.ok(calls[0]?.url.endsWith("/api/review-tasks/t-1/slides/s-1/added"));
-    assert.deepEqual(calls[0]?.body, marker);
+    assert.deepEqual(calls[0]?.body, { ...marker, client_id: clientId });
   });
 
   test("a note and an arrow are added to the task as well", async () => {
@@ -190,19 +197,22 @@ describe("review task saves", () => {
       text: "Look",
     };
     const transport = reviewTaskTransport("t-1", "s-1");
-    await transport.create(note);
-    await transport.create({
-      kind: "arrow",
-      geometry: {
-        type: "LineString",
-        coordinates: [
-          [0, 0],
-          [4, 4],
-        ],
+    await transport.create(note, clientId);
+    await transport.create(
+      {
+        kind: "arrow",
+        geometry: {
+          type: "LineString",
+          coordinates: [
+            [0, 0],
+            [4, 4],
+          ],
+        },
       },
-    });
+      clientId,
+    );
     assert.ok(calls[0]?.url.endsWith("/api/review-tasks/t-1/slides/s-1/added"));
-    assert.deepEqual(calls[0]?.body, note);
+    assert.deepEqual(calls[0]?.body, { ...note, client_id: clientId });
     assert.ok(calls[1]?.url.endsWith("/api/review-tasks/t-1/slides/s-1/added"));
   });
 
@@ -247,7 +257,7 @@ describe("review task saves", () => {
     answer(problem(403, "not-assigned"));
     const outcome = await reviewTaskTransport("t-1", "s-1", () => {
       told += 1;
-    }).create(draft);
+    }).create(draft, clientId);
     assert.equal(outcome.kind, "rejected");
     assert.equal(told, 0);
   });
