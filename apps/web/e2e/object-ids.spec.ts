@@ -39,17 +39,33 @@ async function putT2OnT1(page: Page) {
       const response = await original(input, init);
       const url = input instanceof Request ? input.url : String(input);
       if (!response.ok || !/\/objects$/.test(new URL(url, location.href).pathname)) return response;
-      const body: unknown = await response.clone().json();
-      if (!Array.isArray(body)) return response;
-      const objects = body as Drawn[];
-      const outline = objects.find((item) => item.object === "T1")?.outline;
-      return new Response(
-        JSON.stringify(objects.map((item) => (item.object === "T2" ? { ...item, outline } : item))),
-        { status: response.status, headers: response.headers },
+      const body = (await response.clone().json()) as { objects: Drawn[] };
+      const outline = body.objects.find((item) => item.object === "T1")?.outline;
+      const objects = body.objects.map((item) =>
+        item.object === "T2" ? { ...item, outline } : item,
       );
+      return new Response(JSON.stringify({ ...body, objects }), {
+        status: response.status,
+        headers: response.headers,
+      });
     };
   });
 }
+
+test("the ID labels switch in the Display tab takes the tags off the slide and puts them back", async ({
+  page,
+}) => {
+  await open(page, "review");
+  const tags = page.getByTestId("region-tag");
+  await expect(tags).toHaveCount(6);
+  await page.getByTestId("stage-inspector").getByRole("tab", { name: "Display" }).click();
+  const labels = page.getByRole("switch", { name: /ID labels/ });
+  await expect(labels).toBeChecked();
+  await labels.click();
+  await expect(tags).toHaveCount(0);
+  await labels.click();
+  await expect(tags).toHaveCount(6);
+});
 
 test("the tags of two regions in one place do not cover each other", async ({ page }) => {
   await putT2OnT1(page);
@@ -63,6 +79,8 @@ test("the tags of two regions in one place do not cover each other", async ({ pa
     "T5",
     "T6",
   ]);
+  const leftOf = (name: string) => tags.find((tag) => tag.name.startsWith(name))?.left;
+  expect(leftOf("T2")).toBe(leftOf("T1"));
   const covered = tags.flatMap((one, index) =>
     tags
       .slice(index + 1)
