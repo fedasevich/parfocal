@@ -353,6 +353,7 @@ function AppShell({
         )}
         <div
           {...scrollRegionProps(t`Page content`)}
+          inert={side !== undefined && side !== null && floating}
           aria-busy={pending || undefined}
           data-pending={pending || undefined}
           className="min-h-0 overflow-auto transition-opacity duration-(--motion-slow) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent focus-visible:outline-solid data-pending:opacity-60 data-pending:delay-(--motion-fast)"

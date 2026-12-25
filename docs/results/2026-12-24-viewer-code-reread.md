@@ -1008,17 +1008,21 @@ Gemini 4 Carbon read the web half of the changes up to `01171e4d` and made 15 cl
 | 216 | medium | `annotations/smart-layer.tsx`, claim 2 | Outline a cell and start another model, or press Start the model, before Accept. The outline is deleted. | 0 proposals | 1 proposal, and Accept saves it | Fixed. The found outlines no longer belong to the closed session. |
 | 217 | medium | `query-client.ts`, claim 8 | A submitted slide stays To review in the slide list and is not counted, because the list is not asked for again. | The list stays valid | The list is out of date after a submit | Fixed, with a test in `test/query-client.test.ts`. |
 | 218 | medium | `screens/viewer/lazy-embedding-features.ts`, claim 11 | One failed load stops the learner on that slide for good. | 1 load, every later call fails | The next call loads again | Fixed, with a test in `test/lazy-embedding-features.test.ts`. |
+| 219 | small | `shell/global-shell.tsx` and the kit's `app-shell.tsx`, claim 13 | In a narrow window the sidebar over the page stays open on a link to the page that is open, and Tab goes into the page under it. | The sidebar stays, the page takes the focus | The sidebar closes, the page is inert while it is open | Fixed, with two tests in `e2e/narrow-window.spec.ts`. |
 
 Findings 211 to 215 are covered by `e2e/annotate-save-order.spec.ts`, where all eight tests fail without the fix, and by `test/ai-saves.test.ts`. Finding 216 is covered by `e2e/smart-select.spec.ts`.
 
 Claims that were wrong:
 
+- The last part of claim 13 (Escape in a menu of the top bar also closes the sidebar): a browser test passed on the old code and is kept.
+- Claim 15 (state set after the coverage effect ended): read in the code, not tested. The stage is made new for each slide, so the late call reaches a component that is gone. A change missed between render and subscription is drawn with the next change of the seen area.
 - Claim 6 (a stale version after a failed save): no request of the API lowers the version of a copy, so a version that is too high cannot stay. The new queue reads the version from the cached layer and keeps none of its own.
 - Claim 12 (an outline jumps after Space during a drag): read in the code, not tested. The outline keeps its distance to the pointer, and the pan moves the slide with the pointer. A press on an edge adds a point with or without Space.
 - Claim 14 (Try again in the comments shows no loading): a browser test passed on the old code, because a query without data goes back to loading when it is asked again.
 
 Not looked at yet:
 
-- Claims 7, 9, 10, 13 and 15 (detail levels of a streamed run, renders in compare, an encode started by hover, the sidebar in a narrow window, and state set after the coverage effect ended).
+- Claim 7 (detail levels of a streamed run): `show` in `use-run-stream.ts` does skip a block whose cells did not change, so the claim looks right from the code. No test shows it yet.
+- Claims 9 and 10 (renders in compare, and an encode started by hover) need a measurement in a production build.
 - The second half of claim 2 (no message when the model fails to load again after Start the model), the projects with more than 200 slides in claim 8, and the stopped workers in claim 11.
 - In a window 1280 pixels wide, the side panel covered the Accept button of the proposals bar after the model was changed to Best. Seen once in a test, not looked into.
