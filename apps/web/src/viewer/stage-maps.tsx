@@ -218,7 +218,6 @@ function AgreementMap({
     return module.agreementOverlays({
       id: "agreement-map",
       kind: "human-annotations",
-      colours: agreementSafeColours,
       objects: rows.flatMap(({ object, kind }) => {
         const ring = rings.get(object) ?? [];
         return ring.length < 6 ? [] : [{ id: object, ring, agreement: kind }];

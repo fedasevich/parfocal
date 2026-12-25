@@ -7,11 +7,10 @@ export const agreementKinds = ["both", "only-a", "only-b"] as const;
 
 export type AgreementKind = (typeof agreementKinds)[number];
 
-export type ComparisonKind = "ai-vs-reviewed" | "model-vs-model" | "reviewer-vs-reviewer";
+export type ComparisonKind = "ai-vs-reviewed" | "reviewer-vs-reviewer";
 
 export const comparisonKinds: readonly ComparisonKind[] = [
   "ai-vs-reviewed",
-  "model-vs-model",
   "reviewer-vs-reviewer",
 ];
 
@@ -21,12 +20,6 @@ export const agreementCues: Readonly<Record<AgreementKind, AgreementCue>> = {
   both: "solid",
   "only-a": "dashed",
   "only-b": "double",
-};
-
-export const agreementColours: Readonly<Record<AgreementKind, Rgba>> = {
-  both: [74, 222, 128, 255],
-  "only-a": [245, 158, 11, 255],
-  "only-b": [56, 189, 248, 255],
 };
 
 export const agreementSafeColours: Readonly<Record<AgreementKind, Rgba>> = {
@@ -77,7 +70,7 @@ type Ring = { ring: ArrayLike<number>; color: Rgba };
 
 export function agreementOverlays(options: AgreementOptions): AgreementOverlays {
   const kind = options.kind ?? "nuclei";
-  const colours = options.colours ?? agreementColours;
+  const colours = options.colours ?? agreementSafeColours;
   const counts: Record<AgreementKind, number> = { both: 0, "only-a": 0, "only-b": 0 };
   const cues: Record<string, AgreementCue> = {};
   const groups: Record<AgreementKind, Ring[]> = { both: [], "only-a": [], "only-b": [] };

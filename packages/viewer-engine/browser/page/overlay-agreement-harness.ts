@@ -1,7 +1,6 @@
 import { Deck, OrthographicView } from "@deck.gl/core";
 import {
   type AgreementKind,
-  agreementColours,
   agreementKinds,
   agreementOverlays,
   type ComparisonKind,
@@ -46,12 +45,6 @@ const layouts: Record<ComparisonKind, ReadonlyArray<readonly [AgreementKind, num
     ["only-b", box(10, 66, 48, 44)],
     ["both", box(72, 70, 36, 36)],
   ],
-  "model-vs-model": [
-    ["only-a", box(10, 10, 48, 40)],
-    ["both", box(68, 10, 44, 40)],
-    ["both", box(10, 66, 48, 44)],
-    ["only-b", box(72, 70, 36, 36)],
-  ],
   "reviewer-vs-reviewer": [
     ["both", box(10, 10, 48, 40)],
     ["only-b", box(68, 10, 44, 40)],
@@ -83,8 +76,9 @@ async function render(scene: AgreementScene): Promise<void> {
   >;
   const drawn = agreementOverlays({
     id: scene.comparison,
+    kind: "human-annotations",
     objects,
-    colours: scene.mono ? mono : agreementColours,
+    ...(scene.mono ? { colours: mono } : {}),
   });
   const layers = createOverlayLayerBuilder().build(drawn.overlays);
 

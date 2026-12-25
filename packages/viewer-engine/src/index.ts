@@ -494,7 +494,6 @@ export {
   type AgreementObject,
   type AgreementOptions,
   type AgreementOverlays,
-  agreementColours,
   agreementCues,
   agreementKinds,
   agreementOverlays,
