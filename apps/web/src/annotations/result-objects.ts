@@ -46,6 +46,9 @@ function sourced<T>(empty: T, same: (a: T, b: T) => boolean, merge: (parts: T[])
 const noObjects: readonly ResultObject[] = [];
 const noIds: readonly string[] = [];
 
+const sameRing = (a: readonly number[], b: readonly number[]) =>
+  a === b || (a.length === b.length && a.every((value, index) => value === b[index]));
+
 const sameObjects = (a: readonly ResultObject[], b: readonly ResultObject[]) =>
   a.length === b.length &&
   a.every((item, index) => {
@@ -54,7 +57,7 @@ const sameObjects = (a: readonly ResultObject[], b: readonly ResultObject[]) =>
       other !== undefined &&
       item.id === other.id &&
       item.set === other.set &&
-      item.ring.length === other.ring.length
+      sameRing(item.ring, other.ring)
     );
   });
 
