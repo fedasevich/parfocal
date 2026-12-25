@@ -356,6 +356,12 @@ msgstr "{0, plural, one {# required question is not answered.} other {# required
 msgid "{0, plural, one {# reviewer} other {# reviewers}}"
 msgstr "{0, plural, one {# reviewer} other {# reviewers}}"
 
+#. placeholder {0}: report.reviewer_ids.length
+#. placeholder {1}: report.adjudicators
+#: src/screens/evaluation/report-pages.tsx
+msgid "{0, plural, one {# reviewer} other {# reviewers}}, {1, plural, one {# adjudicator} other {# adjudicators}}"
+msgstr "{0, plural, one {# reviewer} other {# reviewers}}, {1, plural, one {# adjudicator} other {# adjudicators}}"
+
 #. placeholder {0}: included.length
 #: src/study/study-results-panel.tsx
 msgid "{0, plural, one {# session counted} other {# sessions counted}}"

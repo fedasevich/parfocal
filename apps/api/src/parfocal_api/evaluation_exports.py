@@ -12,7 +12,7 @@ from zoneinfo import ZoneInfo
 from fastapi import APIRouter, Query
 from fastapi.responses import Response
 from pydantic import BaseModel
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.ai_changes import ai_changes, report_changes
@@ -254,7 +254,14 @@ async def version_of(connection: AsyncConnection, task: Any, evaluation: Evaluat
             signed_at=stored.signed_at,
             changes=await changes_since(connection, task.id, stored.number),
         )
-    return Version(number=1, checksum=checksum_of(evaluation), signed_at=task.signed_off_at)
+    draft = await connection.scalar(
+        select(func.max(evaluation_versions.c.number)).where(
+            evaluation_versions.c.task_id == task.id
+        )
+    )
+    return Version(
+        number=draft or 1, checksum=checksum_of(evaluation), signed_at=task.signed_off_at
+    )
 
 
 async def signed_layout(

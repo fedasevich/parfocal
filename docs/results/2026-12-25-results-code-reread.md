@@ -2,13 +2,13 @@
 
 - Date: 2026-12-25
 - Task: PILOT-126 (the code behind the results is reread line by line for wrong numbers)
-- State: part 1 is read and its shown faults are fixed, with four of the suspicions. The random comparison script and the speed measurement of a large task were not made.
+- State: part 1 is read, compared with a second calculation and measured. One suspicion is real and open, the third reviewer on the adjudication screen.
 
 ## Files read
 
 `packages/py-common/src/parfocal_common/evaluation.py` (816 lines), and in `apps/api/src/parfocal_api`: `evaluation.py` (634), `evaluation_versions.py` (602), `evaluation_rescores.py` (338), `evaluation_past_versions.py` (176), `evaluation_snapshot.py` (41), `evaluation_report.py` (420), `evaluation_paper.py` (1,155), `evaluation_paper_inputs.py` (87), `slide_result_stats.py` (356), `task_timing.py` (119).
 
-Read without their import blocks, and without the helpers at the top: `review_decisions.py` (640, from line 60), `review_decision_batches.py` (391, from line 50), `disagreements.py` (1,181, from line 215), `disagreement_queue.py` (970, from line 60), `adjudications.py` (644, from line 60).
+`review_decisions.py` (640), `review_decision_batches.py` (391), `disagreements.py` (1,181), `disagreement_queue.py` (970) and `adjudications.py` (644). In a later session their first lines were searched for constants, functions and classes, and `disagreements.py` was read from line 160. They hold imports, answer models and error classes, and no arithmetic was seen.
 
 Also read, because the numbers come from them: `agreement.py`, `disagreements.py` and `rescore.py` in `parfocal_common`.
 
@@ -73,28 +73,72 @@ There are three exceptions. A signed task the owner changed after sign-off is co
 
 A person sees the rules in the note on intervals, on the screen and in the printed report, as "The numbers follow counting rules 2." An old signed version says rules 1.
 
-## Suspicions not shown
+## The second calculation
 
-These come from reading only. No case was run.
+`apps/api/tests/second_count.py` counts every number again from plain rows. It was written from ADR 0084 (evaluation metrics), ADR 0072 (decisions), ADR 0080, 0133 and 0412 (the three rules of the queue), ADR 0071 (matching of objects) and the textbook formulas, before `evaluation.py` was opened, and it imports nothing from the app. It uses rectangles, so its areas are exact without PostGIS. `random_tasks.py` makes the tasks from fixed seeds and `test_second_count.py` compares them with the evaluation, the report, `decisions.csv` and `objects.csv` over HTTP. The test names 30 cases and fails when one of them does not occur.
 
-- The adjudication screen has places for reviewers A and B only, so a third reviewer's answer is dropped.
-- While a new version is open, the report header may still say the last version is signed, over live numbers.
-- A re-score covers the chosen slides, and the original numbers beside it cover all slides of the task.
-- The report always says "blind reviewers", also when the task is not blind.
-- A single queue decision builds the whole queue several times, `region_areas` runs one query per slide and class, and re-score compares every pair of cells. Not measured.
+552 tasks and 84,788 numbers were compared. After the fixes none differs. The long run takes 43 seconds with four workers (`PARFOCAL_SECOND_COUNT=long`), and the part for ci takes 13 seconds. The 95% intervals of Krippendorff's alpha and Dice were compared with an own resampling of 12 tasks with another seed. The other bootstrap intervals were not.
+
+### Where the app was wrong
+
+| Place | Fault | Number in the test case, before and after |
+|---|---|---|
+| `first_of_each_match` in `evaluation.py` | Two cells one reviewer drew close together became one when a second reviewer's cell lay near both. ADR 0071 matches one to one, best match first. | Missed objects 1 to 2. Sensitivity and F1 can only go down. |
+| `added_objects` in `evaluation.py` | A region two reviewers added went into Dice as the union of both outlines, while the exports hold the first one. | Dice 0.625 to 0.667. The change can go either way. |
+| `region_areas` in `evaluation.py` | A cells task on a slide without AI regions got Dice 0 when somebody added a region. | 0 to no value. Found by reading, no hand case. |
+| `full_rater_rows` in `parfocal_common/evaluation.py` | Fleiss' kappa needed the same people on every object, so one slide handed over removed it. Fleiss (1971) needs only the same number of ratings. | No value to -0.2 |
+| `slide_durations_of` in `evaluation_report.py` | "Start to submit" also averaged in reviewers who had not submitted, and the days from assignment to submit of one with no recorded work. | About 4.7 days to 1 minute |
+| `version_of` and the report header | After a signed task was reopened, the files said version 1 and the header said signed, over live numbers. | Version 1 to 2, and draft |
+| Reviewers in the header | It counted people who had handed over every slide, and always said "blind". | 3 blind reviewers to 2 reviewers |
+| `original` of a re-score | It covered every slide of the task beside a score of some slides. It now covers the same slides, counted by the current rules. | 2 to 1 true positives |
+
+The first three rows and Fleiss' kappa belong to counting rules 2, which are not released yet.
+
+### Where the second calculation was wrong
+
+- It counted an undecided cell in the share of cells that agree with the AI. ADR 0084 leaves undecided objects out.
+- It read a queued object left open on purpose as the reviewers' shared answer. ADR 0133 calls it open, so it is undecided.
+- It took a redraw only from a reviewer who agreed, also without a queue decision. ADR 0084 takes the first reviewer who reshaped the region.
+- It gave a Dice of 0 to a task with AI regions but none in its scope. The rule above gives none.
+
+### What the ADRs do not say
+
+| Question | What is counted |
+|---|---|
+| Do answers count before the slide is submitted? | Yes, the draft evaluation is live. |
+| Is an object nobody judged yet undecided? | Yes. |
+| Is the spread of a scale divided by n or n - 1? | By n, the spread of the answers given. The second calculation first used n - 1. No screen or report shows it. |
+| Does an undecided region stay in the AI area of Dice? | Yes, so Dice of a draft is low until the queue is empty. |
+| When does the time of a cleared decision start? | The row is gone, so the time starts at the next thing the reviewer did. |
+
+## Speed of a large task
+
+One task with 200 slides, 33,400 objects, three reviewers and 100,200 decisions, in a local database on the owner's Mac. The best of two to five calls, one call for submit. Two runs of the same code differed by up to 40%.
+
+| Call | Before | After |
+|---|---|---|
+| Evaluation page | 5.2 to 7.0 s | 2.6 to 3.5 s |
+| Report | 1.7 s | 1.3 s |
+| One decision | 0.02 s | 0.03 s |
+| One submit | 1.4 s | 1.1 s, not changed |
+| One queue decision | 1.97 s | 0.04 s |
+| Disagreement queue, 6,713 rows | 2.5 s | 3.0 s, not changed |
+
+- The bootstrap of Cohen's kappa added up a table per slide by dictionary, 2,000 times for each pair. It adds columns now and gives the same intervals.
+- A queue decision built the whole queue twice. It reads one slide now.
+- Cell classes took two queries per slide and take two for the task.
+- `region_areas` still runs one query per slide and class, 0.2 to 0.35 s here. Submit and the queue read every decision of the task, because they show the count of the whole queue.
+- The re-score, which compares every pair of cells, was not measured.
+
+## Suspicions checked
+
+- Real and open: the adjudicator sees at most two reviewers. With three, the third answer is dropped, and A and B are filled per object, so they can be different people on two objects. ADR 0133 (anonymous adjudicators) fixes the letters per task. The answer needs a list of reviewers in place of `reviewer_a` and `reviewer_b`, and the screen has to draw it.
+- Real and fixed: the header of a reopened task, the re-score of some slides, and "blind reviewers" in a task that is not blind.
 
 ## Numbers and their checks
 
-| Number | Check in this part |
-|---|---|
-| Precision, sensitivity, F1, Cohen's kappa, Krippendorff's alpha, Wilson intervals, Dice, cell agreement, reasons | Formulas read against the textbook form and found right. The existing hand-computed task in `test_evaluation_api.py` covers them and was not rerun here. |
-| Fleiss' kappa, weighted kappa, bootstrap intervals over slides | Formulas read and found right. No second computation. |
-| Kappa with one category used | Read: it gives no value, not 0 or 1. |
-| Counts after a reopened slide, a hand-over, added cells, region Dice, review time | Small cases by hand in `test_results_reread.py`, right after the fixes above. |
+Every number of the evaluation, the confusion table, the slide table and the two CSV files is compared by the second calculation. The PDF, Word and web page print the same answers and were not compared number by number.
 
 ## Not done
 
-- The independent script over a few hundred random tasks.
-- The measurement with 200 slides and 100,000 decisions.
-- Hand cases for unsure answers, skips, a blind first read, a second evaluation version and a cleared decision.
-- The first lines of the five files named above.
+- Part 2: training exports, dataset versions, the reviewed export, annotate sign-off and the KPI page.

@@ -121,6 +121,7 @@ class EvaluationReport(BaseModel):
     slides: int
     objects: int
     reviewer_ids: list[uuid.UUID]
+    blinded: bool = True
     adjudicators: int
     version: int
     signed_at: datetime | None
@@ -222,7 +223,6 @@ async def slide_durations_of(
             review_decisions.c.slide_id,
             review_decisions.c.user_id,
             review_decisions.c.created_at,
-            review_decisions.c.updated_at,
         )
         .where(review_decisions.c.task_id == task_id)
         .union_all(
@@ -230,19 +230,16 @@ async def slide_durations_of(
                 review_edits.c.slide_id,
                 review_edits.c.user_id,
                 review_edits.c.created_at,
-                review_edits.c.updated_at,
             ).where(review_edits.c.task_id == task_id),
             select(
                 review_skips.c.slide_id,
                 review_skips.c.user_id,
                 review_skips.c.created_at,
-                review_skips.c.updated_at,
             ).where(review_skips.c.task_id == task_id),
             select(
                 annotations.c.slide_id,
                 annotations.c.created_by_user_id.label("user_id"),
                 annotations.c.created_at,
-                annotations.c.updated_at,
             ).where(
                 annotations.c.task_id == task_id,
                 annotations.c.deleted_at.is_(None),
@@ -252,19 +249,17 @@ async def slide_durations_of(
                 opinions.c.slide_id,
                 opinions.c.user_id,
                 opinions.c.created_at,
-                opinions.c.updated_at,
             ).where(opinions.c.task_id == task_id),
         )
         .subquery()
     )
-    spans = {
-        (row.slide_id, row.user_id): (row.first_at, row.last_at)
+    first_work = {
+        (row.slide_id, row.user_id): row.first_at
         for row in await connection.execute(
             select(
                 work.c.slide_id,
                 work.c.user_id,
                 func.min(work.c.created_at).label("first_at"),
-                func.max(work.c.updated_at).label("last_at"),
             ).group_by(work.c.slide_id, work.c.user_id)
         )
     }
@@ -273,33 +268,22 @@ async def slide_durations_of(
         select(
             review_assignments.c.slide_id,
             review_assignments.c.user_id,
-            review_assignments.c.assigned_at,
             review_assignments.c.first_read_at,
             review_assignments.c.submitted_at,
         ).where(
             review_assignments.c.task_id == task_id,
             review_assignments.c.released_at.is_(None),
+            review_assignments.c.submitted_at.is_not(None),
         )
     ):
-        moments: list[datetime] = []
-        if (span := spans.get((row.slide_id, row.user_id))) is not None:
-            moments.append(span[0])
-            if row.submitted_at is None:
-                moments.append(span[1])
-        if row.first_read_at is not None:
-            moments.append(row.first_read_at)
-        if row.submitted_at is not None:
-            moments.append(row.submitted_at)
-        if len(moments) >= 2 and max(moments) > min(moments):
-            elapsed = round((max(moments) - min(moments)).total_seconds() * 1000)
-            by_slide.setdefault(row.slide_id, []).append(elapsed)
-        elif (
-            row.submitted_at is not None
-            and row.assigned_at is not None
-            and row.submitted_at > row.assigned_at
-        ):
-            elapsed = round((row.submitted_at - row.assigned_at).total_seconds() * 1000)
-            by_slide.setdefault(row.slide_id, []).append(elapsed)
+        begun = [
+            moment
+            for moment in (first_work.get((row.slide_id, row.user_id)), row.first_read_at)
+            if moment is not None
+        ]
+        if begun:
+            elapsed = round((row.submitted_at - min(begun)).total_seconds() * 1000)
+            by_slide.setdefault(row.slide_id, []).append(max(elapsed, 0))
     return {
         slide_id: round(statistics.fmean(values)) for slide_id, values in by_slide.items() if values
     }
@@ -373,6 +357,8 @@ async def get_evaluation_report(
         facts = facts.model_copy(
             update={"name": signed.snapshot.get("result_set_name", facts.name)}
         )
+    if draft is not None:
+        signed = None
     changes = await changes_of(connection, task_id, signed.number) if signed else []
     labels = await labels_of(connection, {row.slide_id for row in changes})
     objects = await ai_objects(
@@ -390,7 +376,8 @@ async def get_evaluation_report(
         )
         or 0,
         objects=facts.objects,
-        reviewer_ids=await reviewers_of(connection, task_id),
+        reviewer_ids=await reviewers_of(connection, task_id, reading=True),
+        blinded=task.blinded,
         adjudicators=await connection.scalar(
             select(func.count(func.distinct(adjudications.c.adjudicator_user_id))).where(
                 adjudications.c.task_id == task_id

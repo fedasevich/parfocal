@@ -17,7 +17,7 @@ from parfocal_common.agreement import (
     bootstrap_alpha,
     bootstrap_cohen,
     bootstrap_weighted_cohen,
-    cohen_from_counts,
+    pair_tables,
     weighted_cohen,
     weighted_cohen_from_counts,
     weighted_pair_counts,
@@ -376,18 +376,21 @@ def mean_kappa_interval(
         for slide in slide_ids
     ]
 
-    def sample_mean(drawn: Sequence[list[Counter[tuple[str, str]]]]) -> float | None:
-        values: list[float] = []
-        for index in range(len(reviewer_pairs)):
-            combined: Counter[tuple[str, str]] = Counter()
-            for row in drawn:
-                combined.update(row[index])
-            found = cohen_from_counts(combined)
-            if found is not None:
-                values.append(found)
+    tables = [
+        found
+        for index in range(len(reviewer_pairs))
+        if (found := pair_tables([row[index] for row in per_slide])).pairs
+    ]
+
+    def sample_mean(drawn: Sequence[int]) -> float | None:
+        values = [
+            value
+            for table in tables
+            if (value := table.cohen([table.slides[place] for place in drawn])) is not None
+        ]
         return statistics.fmean(values) if values else None
 
-    return bootstrap(per_slide, sample_mean, resamples=resamples, seed=seed)
+    return bootstrap(range(len(per_slide)), sample_mean, resamples=resamples, seed=seed)
 
 
 def pairwise_weighted_kappa(
@@ -625,12 +628,10 @@ def fleiss_interval(
     return bootstrap(summaries, sample_fleiss, resamples=resamples, seed=seed)
 
 
-def full_rater_rows(objects: Iterable[AiObject]) -> tuple[list[str], list[AiObject]]:
+def full_rater_rows(objects: Iterable[AiObject]) -> list[AiObject]:
     items = list(objects)
-    reviewers = {person for item in items for person in item.decisions}
-    if len(reviewers) < 3:
-        return [], []
-    return sorted(reviewers), [item for item in items if set(item.decisions) == reviewers]
+    raters = max((len(item.decisions) for item in items), default=0)
+    return [item for item in items if len(item.decisions) == raters] if raters > 2 else []
 
 
 def rater_counts(items: Iterable[AiObject]) -> list[dict[str, int]]:
@@ -644,7 +645,7 @@ def rater_counts(items: Iterable[AiObject]) -> list[dict[str, int]]:
 
 
 def decision_fleiss(objects: Iterable[AiObject]) -> float | None:
-    _, full = full_rater_rows(objects)
+    full = full_rater_rows(objects)
     return fleiss(rater_counts(full)) if full else None
 
 
@@ -655,7 +656,7 @@ def decision_fleiss_interval(
     seed: int = BOOTSTRAP_SEED,
 ) -> Interval | None:
     items = list(objects)
-    _, full = full_rater_rows(items)
+    full = full_rater_rows(items)
     if not full:
         return None
     slide_ids = ordered_slides(items, slides=slides)

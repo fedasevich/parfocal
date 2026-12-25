@@ -70058,6 +70058,11 @@
             "type": "array",
             "title": "Reviewer Ids"
           },
+          "blinded": {
+            "type": "boolean",
+            "title": "Blinded",
+            "default": true
+          },
           "adjudicators": {
             "type": "integer",
             "title": "Adjudicators"

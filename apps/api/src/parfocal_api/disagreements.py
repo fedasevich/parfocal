@@ -489,10 +489,14 @@ async def open_disagreements(
 
 
 async def queues_of(
-    connection: AsyncConnection, task_ids: list[uuid.UUID]
+    connection: AsyncConnection, task_ids: list[uuid.UUID], only_slide: uuid.UUID | None = None
 ) -> dict[uuid.UUID, list[QueuedObject]]:
     queues: dict[uuid.UUID, list[QueuedObject]] = {task_id: [] for task_id in task_ids}
-    complete = await complete_slides(connection, task_ids)
+    complete = {
+        place: read
+        for place, read in (await complete_slides(connection, task_ids)).items()
+        if only_slide is None or place[1] == only_slide
+    }
     if not complete:
         return queues
     grouped: dict[TaskKey, list[Any]] = {}
@@ -520,7 +524,11 @@ async def queues_of(
     }
     redrawn = await last_redrawn(connection, task_ids)
     sent = await sent_objects(connection, task_ids)
-    gaps = await outline_gaps(connection, task_ids)
+    gaps = {
+        key: overlap
+        for key, overlap in (await outline_gaps(connection, task_ids)).items()
+        if key[:2] in complete
+    }
     drawn = await outlines_of(connection, task_ids, grouped.keys() | gaps.keys())
     by_hand = await drawn_task_slides(connection, task_ids)
     for key in sorted(grouped.keys() | gaps.keys()):
@@ -641,8 +649,8 @@ async def queued_item(
     return next(
         (
             item
-            for item in await queue_of(connection, task_id)
-            if item.slide_id == slide_id and item.kind is kind and item.number == found.number
+            for item in (await queues_of(connection, [task_id], slide_id))[task_id]
+            if item.kind is kind and item.number == found.number
         ),
         None,
     )
