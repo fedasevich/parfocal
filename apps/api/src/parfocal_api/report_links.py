@@ -1,5 +1,4 @@
 import secrets
-import string
 import uuid
 from datetime import datetime, timedelta
 from typing import Any
@@ -9,6 +8,7 @@ from pydantic import BaseModel
 from sqlalchemy import func, insert, select, update
 from sqlalchemy.ext.asyncio import AsyncConnection
 
+from parfocal_api.adjudications import letters_of
 from parfocal_api.audit import Actor, AuditAction, AuditTarget, actor_of, record
 from parfocal_api.auth import AUTH_SCOPE, auth_state, digest
 from parfocal_api.context import CurrentPrincipal, TenantConnection, engine_of
@@ -17,6 +17,7 @@ from parfocal_api.evaluation import (
     DecisionCounts,
     Evaluation,
     IntervalOut,
+    KappaOut,
     RateOut,
 )
 from parfocal_api.evaluation_exports import evaluation_shown
@@ -271,20 +272,18 @@ async def revoke_report_link(
     return Response(status_code=204)
 
 
-def letters(evaluation: Evaluation) -> dict[uuid.UUID, str]:
-    people = sorted(
-        {pair.first for pair in evaluation.kappa} | {pair.second for pair in evaluation.kappa},
-        key=str,
+def shared_pair(pair: KappaOut, letters: dict[uuid.UUID, str]) -> SharedKappa:
+    first, second = sorted((letters[pair.first], letters[pair.second]), key=lambda x: (len(x), x))
+    return SharedKappa(
+        first=f"Reviewer {first}",
+        second=f"Reviewer {second}",
+        value=pair.value,
+        objects=pair.objects,
+        interval=pair.interval,
     )
-    names = string.ascii_uppercase
-    return {
-        person: f"Reviewer {names[index % 26]}{index // 26 or ''}"
-        for index, person in enumerate(people)
-    }
 
 
-def shared_of(evaluation: Evaluation) -> SharedEvaluation:
-    named = letters(evaluation)
+def shared_of(evaluation: Evaluation, letters: dict[uuid.UUID, str]) -> SharedEvaluation:
     return SharedEvaluation(
         sample=evaluation.sample,
         decisions=evaluation.decisions,
@@ -300,16 +299,7 @@ def shared_of(evaluation: Evaluation) -> SharedEvaluation:
         cell_agreement_with_ai=evaluation.cell_agreement_with_ai,
         cell_agreement_between_reviewers=evaluation.cell_agreement_between_reviewers,
         reasons=evaluation.reasons,
-        kappa=[
-            SharedKappa(
-                first=named[pair.first],
-                second=named[pair.second],
-                value=pair.value,
-                objects=pair.objects,
-                interval=pair.interval,
-            )
-            for pair in evaluation.kappa
-        ],
+        kappa=[shared_pair(pair, letters) for pair in evaluation.kappa],
         opinions=[
             SharedOpinion(
                 key=item.key,
@@ -412,5 +402,5 @@ async def shared_report(
         pinned=pinned is not None,
         version=None if pinned is None else pinned.number,
         signed_at=None if pinned is None else pinned.signed_at,
-        evaluation=shared_of(evaluation),
+        evaluation=shared_of(evaluation, await letters_of(connection, task.id)),
     )
