@@ -53,6 +53,7 @@ export function useLiveGuardFeed(guard: RefObject<LiveGuard>, feed: Feed): void 
 
   useEffect(() => {
     guard.current = {
+      pressing: () => pointer.current?.down ?? false,
       busy: () => (pointer.current?.down ?? false) || current.current.drafting(),
       shapeIds: () => {
         const held = new Set<ShapeId>(current.current.selected);
