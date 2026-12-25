@@ -19,7 +19,7 @@
 | 6 | small | `camera/registration.ts`, called by `compare-panes.tsx` | Lining up two slides runs on the main thread after one click. | 54, 127, 222 and 284 ms for 512x256, 512x512, 256x512 and 200x600 px images | not changed | Proposed task: move the search to a worker. Inlining the sampling was tried, was slower (63 to 325 ms) and was taken out. |
 | 7 | serious | `pixel-source/tiff/jpeg2000/jpeg2000-decoder.ts`, `decodeBlock` | When the OpenJPEG module cannot be loaded, healthy tissue is drawn as a flat grey tile and the read counts as a success, so nothing asks again. Make the first load fail and read a tile of `synthetic-jp2k-33005.tiff`. | A grey tile | The read is rejected and the next read draws the tissue | Fixed. `test/pixel-source/jpeg2000-load.test.ts` fails without it. Damaged tiles stay grey, as ADR 0111 (JPEG 2000 in the decode workers) says. |
 | 8 | medium | `pixel-source/tiff/tiff-source.ts`, `loadOffsets`, and the `DeferredArray` of geotiff | On a TIFF without tile offsets in the index, a tile whose offset could not be read never loads again. Fail the offset table and the single offset, then recover and read the tile again. | Every later read of the tile fails | The next read asks again and succeeds | Fixed in `loadTileOffsets`, with a test in `test/decode/tile-requests.test.ts`. |
-| 9 | small | `pixel-source/tiff/tiff-source.ts`, `probeFile` | A network fault during the JPEG probe keeps the slower script decoder until the slide is closed. The picture is right, only slower. | Script decoder for good | The next read probes again, at most three probes in all | Fixed, with two tests in `test/pixel-source/native-jpeg.test.ts`. A decoder error still keeps the script decoder, as ADR 0110 (native JPEG decode and tissue fit) says. |
+| 9 | `apps/web/src/annotations`, first part | done, 52 files read, twenty-one findings fixed (100 to 120) |
 | 10 | medium | `decode/worker-runtime.ts` | A decode worker whose open failed once fails every later tile it is given, and it is free again first. Two workers, one failed open, ten reads. | 9 of 10 reads fail | 0 of 10 fail | Fixed. The worker opens the slide again for its next read. The test is in `test/decode/worker-failure.test.ts`. |
 | 11 | medium | `input/dom-input.ts`, `bindViewerInput` | After the compare view closes, the page keeps `overscroll-behavior: none`, so the browser's swipe to go back and pull to refresh stay off in the rest of the app until a reload. Bind two panes and dispose them in the order they were made. | `none` left on the page | The page's own value is back | Fixed. The page style is held until the last pane is gone, as ADR 0107 (viewer input binding) says. `test/input/page-style.test.ts` fails without it. |
 | 12 | medium | `pixel-source/ndpi/ndpi-source.ts`, `ndpiUnitCacheBytes` | Each of the six decode workers keeps up to 96 MiB of decoded NDPI pixels. Pan about 45,000 px over `CMU-1.ndpi` at 20x and measure the workers. | 425 to 458 MiB in four runs, 470 to 476 MiB after some jumps | 133 to 137 MiB in three runs, 151 MiB after the same jumps | Fixed with a limit of 16 MiB a worker. `browser/ndpi-memory.spec.ts` fails without it. See the section on NDPI memory. |
@@ -75,6 +75,27 @@
 | 61 | small | `stage-objects-panel.tsx`, `sessionAnswer` | Each answer looks through all objects. Three passes over a list where every object is answered, in Node at a load of about 8. | 0.48, 16.6 and 53.8 ms for 200, 1,000 and 2,000 objects | not measured | Fixed with one map. |
 
 The times in rows 5 and 6 come from Node on the same Mac, not from the browser. They are means of 40 runs and the median of 3 runs. Row 13 is also from Node, against a local server. Row 30 is from Node too, the median of 25 runs at a load of 5.5 to 7.3, so it is not a browser number. Row 15 is from headless Chrome, the median of 9 posts to 6 workers with indexes of 0.97, 5.56 and 8.46 MB of JSON. Reading the message in a worker took 1.7, 8.7 and 13.7 ms before, and parsing the text takes 1.0, 6.1 and 9.1 ms, measured on the page. Rows 44 and 50 are from the production build of the app in headless Chrome on SwiftShader, at a load of 3.0 to 4.3. Row 44 is the script time that Chrome reports, one run before and two after. Row 50 is the median of 9 picks, two runs before and two after.
+| 100 | medium | `annotations/ai-layer.tsx` | Escape in the middle of dragging an AI cell does not stop the drag. Drag C1, press Escape and let go. | The cell is moved | It stays where it was and stays picked | Fixed. `e2e/drawing-quick-input.spec.ts` fails without it. |
+| 101 | medium | `annotations/ai-layer.tsx` | A finger that starts on the picked AI cell moves the cell, although a finger pans in the other tools. | The cell is moved and saved | It is not, and a still tap still picks | Fixed, with a test in the same file. The tap itself has no test. |
+| 102 | medium | `annotations/ai-layer.tsx` | The release of another pointer ends the drag of an AI cell and saves it half way. | Saved at the release of the other pointer | Saved once, at its own release | Fixed, with a test in the same file. |
+| 103 | medium | `annotations/ai-layer.tsx` | Space and a drag over an AI cell move the cell and not the view, as finding 58 (the open outline) did. | The cell is moved | The view moves | Fixed, with a test in the same file. |
+| 104 | medium | `annotations/ai-layer.tsx` | With one cell picked, Enter on a focused button opens the cell for editing and the button is not pressed. Focus "Split" and press Enter. | Nothing is split | The split starts | Fixed, with a test in the same file. Enter on a row of the object list still opens the cell. |
+| 105 | medium | `annotations/brush-layer.tsx` | A stroke vanishes without a word when the brush library cannot be loaded. The app first reloads the page once, on purpose, so this is the failure after that. | No message | A toast asks to draw it again | Fixed, with a test in the same file. |
+| 106 | small | `annotations/click-press.ts` | A pan of the click tools whose release was missed does not end at the next move, so the next click is lost. | The pan stays open | It ends | Fixed. `test/click-press.test.ts` fails without it. |
+| 107 | small | `annotations/brush-layer.tsx` | The outline of the painted map is made again on each camera frame. | 20,000 points take 2.3 ms a frame in Node, only the string | Made once for each change of the map | Fixed with a transform. Not measured in the browser. The brush keys also stop working while typing, without a test. |
+| 108 | medium | `annotations/auto-layer.tsx` | Escape while the model of Auto region still loads shows nothing, and the tool takes no new area until the load ends. Hold the model file, click and press Escape. | The frame stays, a second click is ignored | The frame goes at once and a second click starts | Fixed. `e2e/layers-faults.spec.ts` fails without it. A load that ends after the layer is gone also starts no outline worker any more, which no test covers. |
+| 109 | medium | `annotations/arrow-layer.tsx`, `auto-layer.tsx`, `measure/ruler-layer.tsx` | An arrow is built on the document as last drawn, so a change made since then is deleted. Draw two arrows in one task of the page. | 1 arrow is left | 2 arrows | Fixed by asking for the newest document, with a test in the same file. The ruler and Auto region had the same code and got the same fix, without a test of their own. |
+| 110 | medium | `aiseg/smart-services.ts`, `shareServices` | On Best, Auto region used first puts its browser-only model in the place of the server model. Smart select then gets it and never asks the server, and nothing says so. | 1 load, without a slide | 2 loads, the second for the slide | Fixed. `test/one-click-tiers.test.ts` fails without it. Auto region first and Smart select second now hold two models in memory. |
+| 111 | medium | `annotations/conflicts.ts`, `adoptTheirs` | "Keep theirs" leaves my class on an outline a colleague gave another class, and it joins the hole of a painted area to its edge. | My class, 1 ring | Their class, 2 rings | Fixed. Two tests in `test/annotation-conflicts.test.ts` fail without it. |
+| 112 | medium | `annotations/hit-test.ts`, `isInsideFill` | A click in the hole of a painted area picks the area. | Picked | Not picked, its edge still is | Fixed. `test/annotation-layers.test.ts` fails without it. |
+| 113 | medium | `annotations/layers-tree.tsx` | Dragging in the colour window of a layer makes one undo step for each colour passed. Send 4 colours and undo once. | The third colour | The colour before | Fixed. The colour is kept when the window reports its change, and the row shows it live. Test in `e2e/layers-faults.spec.ts`. |
+| 114 | medium | `annotations/layers-tree.tsx` | Enter or Escape in the rename field of a layer drops the keyboard focus. | Focus on nothing | Focus on the name of the row | Fixed, with a test for each key in the same file. Renaming a class group makes a new row, which still loses it. |
+| 115 | medium | `annotations/layers-tree.tsx` | A press in the menu of a layer that slips a few pixels drags the layer behind the menu. | The row is dragged | It is not | Fixed, with a test in the same file. |
+| 116 | small | `annotations/layers-tree.tsx` | Escape does not let go of a layer that is being dragged. | It is moved | It stays | Fixed, with a test in the same file. |
+| 117 | medium | `annotations/layers-panel.tsx`, `layers-tree.tsx` | Someone who may only look gets the buttons to add, move, hide, lock, rename and group layers, and none does anything. | Shown | Gone, and the eye and lock of a row only show the state | Fixed, with a test in the same file for the panel. |
+| 118 | medium | `annotations/comment-anchors.tsx` | The menu of a right click near the right or bottom edge is cut off, and Escape drops the selection with it. | It ends 211 px past the edge | It stays on the slide, Escape closes only the menu | Fixed, with a test in the same file. |
+| 119 | medium | `annotations/document.ts`, `clear.ts`, `classes.ts`, `use-saved-annotations.ts` | Deleting, giving a class to or loading many shapes copies the whole list for each shape. Node, median of 5, load 3 to 7. | 1,000 shapes: 14, 25 and 14 ms. 5,000 shapes: 399, 836 and 403 ms | 1,000: 0.2, 0.2 and 0.1 ms. 5,000: 0.7, 1.0 and 0.5 ms | Fixed with one copy for all. A test in `test/annotation-clear.test.ts` shows the same result as one by one. The load before also counts making the points. |
+| 120 | small | `annotations/pin-layer.tsx` | The layer names of the last slide stay until the layers panel of the next slide is open, so a comment on "Group 1" could show the name from the other slide. | Read from the code | Cleared with the slide | Fixed in one line, without a test. |
 
 ## Parts
 
@@ -88,7 +109,7 @@ The times in rows 5 and 6 come from Node on the same Mac, not from the browser. 
 | 6 | `apps/web/src/viewer`, first part | done, 55 files and 7,596 lines read, twelve findings fixed (39 to 50) |
 | 7 | `apps/web/src/viewer`, second part | done, 49 files and 7,463 lines read, eleven findings fixed (51 to 61) |
 | 8 | `apps/web/src/viewer`, third part | not started |
-| 9 | `apps/web/src/annotations`, first part | not started |
+| 9 | `apps/web/src/annotations`, first part | partly done, 22 of 52 files read, eight findings fixed (100 to 107) |
 | 10 | `apps/web/src/annotations`, second part | not started |
 | 11 | Alternate renderers: custom-webgpu and deck-webgpu | not started |
 
@@ -591,3 +612,82 @@ Read on 2026-12-24, all 49 files whole. Line counts are those before the fixes. 
 | `stage-rail-button.tsx` | 37 |
 | `stage-rail.tsx` | 77 |
 | `stage-redraw-layer.tsx` | 184 |
+
+## Part 9: the drawing tools, first part
+
+Read on 2026-12-25 by two agents, 52 files and 8,780 lines, the first 22 files by one and the other 30 by the next. The app tests of findings 100 to 105 failed on the code before the fixes.
+
+### Checked and found sound
+
+- Two brush strokes painted before the brush library has loaded are both kept. The app test for it passes on the old code too, so the fault of the outline tool that lost points was not shown here.
+- Freehand, the rectangle, the ellipse and the brush keep their points outside React, follow one pointer and take a lost capture back.
+- Markers and closed shapes are added to the newest document and not to the one last drawn.
+
+### Suspected, not shown
+
+- The arrow and marker layers go through all shapes on each camera frame. A profile with thousands of shapes would show the cost.
+- Dragging one AI cell makes the whole list of outlines again on each move. When few are on screen the hidden list is now left alone, which was not measured.
+- A long freehand or brush stroke makes its whole path again on each move. A stroke of 10,000 points would show the cost.
+- `moveShape` in a loop when many shapes are dragged or nudged, `typeShape` and `promoteRunPiece` when many proposals are accepted, and `applyLiveChanges` still copy the list for each shape, as finding 119 did. They belong to part 10. A drag of 1,000 shapes would show the cost.
+- The text tool and Smart select still build on the document as last drawn, as finding 109 did. They belong to part 10.
+- The ruler is offered to someone who may only look, and its layer saves through `saved.apply`. Drawing one in a withdrawn task would show whether the server refuses it.
+- "Delete group" also deletes locked shapes, and its label does not say that the shapes go with it. [ADR 0441](../adr/0441-the-layers-tree-is-view-organisation.md) (the layers tree is view organisation) says a lock guards against accidental edits on the slide, so this may be on purpose.
+- "Hide overlays (A)" always names A, also when the person has set another key.
+- `interchange.ts` import and export, `grouping-rules.ts` and `layerRows` are used by tests only. The export there writes a hole as a filled polygon, which nobody meets today.
+
+### Files read in part 9
+
+| File | Lines |
+| --- | ---: |
+| `ai-edit.ts` | 395 |
+| `ai-layer.tsx` | 556 |
+| `anchor-place.ts` | 60 |
+| `anchor-words.ts` | 35 |
+| `annotate-run.ts` | 15 |
+| `annotate-task-api.ts` | 152 |
+| `annotate-task.ts` | 196 |
+| `arrow-layer.tsx` | 191 |
+| `auto-layer.tsx` | 453 |
+| `auto-run.ts` | 28 |
+| `brush-layer.tsx` | 220 |
+| `brush.ts` | 181 |
+| `click-press.ts` | 121 |
+| `count-layer.tsx` | 86 |
+| `count-markers.ts` | 55 |
+| `count-panel.tsx` | 63 |
+| `document.ts` | 475 |
+| `drag-layer.tsx` | 167 |
+| `drag-shape.ts` | 69 |
+| `freehand-layer.tsx` | 140 |
+| `freehand.ts` | 63 |
+| `history.ts` | 99 |
+| `cell-type.ts` | 48 |
+| `check-state.ts` | 49 |
+| `class-keys.ts` | 28 |
+| `classes.ts` | 95 |
+| `clear.ts` | 63 |
+| `comment-anchors.tsx` | 166 |
+| `comment-bus.ts` | 92 |
+| `comment-link-parts.ts` | 72 |
+| `comment-links.tsx` | 15 |
+| `comment-picking.tsx` | 25 |
+| `comment-references.ts` | 57 |
+| `comment-target.ts` | 166 |
+| `conflict-preview.tsx` | 62 |
+| `conflicts.ts` | 133 |
+| `context-bar.ts` | 59 |
+| `context-bar.tsx` | 244 |
+| `context-extras.tsx` | 63 |
+| `drawn-object-ids.ts` | 73 |
+| `edit-reason.ts` | 14 |
+| `elapsed-seconds.ts` | 22 |
+| `geojson.ts` | 175 |
+| `grouping-rules.ts` | 199 |
+| `guided-check.ts` | 124 |
+| `hints-once.ts` | 47 |
+| `hit-test.ts` | 113 |
+| `interchange.ts` | 632 |
+| `layers-panel.tsx` | 268 |
+| `layers-tree.ts` | 585 |
+| `layers-tree.tsx` | 800 |
+| `layers.ts` | 471 |

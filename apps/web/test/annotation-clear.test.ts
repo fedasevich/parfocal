@@ -7,7 +7,16 @@ import {
   deleteShapes,
   needsClearConfirmation,
 } from "../src/annotations/clear.ts";
-import { addGroup, addShape, createDocument } from "../src/annotations/document.ts";
+import {
+  addGroup,
+  addShape,
+  addShapes,
+  createDocument,
+  removeShape,
+  removeShapes,
+  updateShape,
+  updateShapes,
+} from "../src/annotations/document.ts";
 import { createHistory, record, redo, undo } from "../src/annotations/history.ts";
 import { pinPoint, placePin } from "../src/annotations/pins.ts";
 
@@ -24,6 +33,31 @@ function threeShapes() {
   }
   return { doc, ids };
 }
+
+describe("many shapes at once", () => {
+  test("adding, changing and removing together ends where one by one does", () => {
+    const { doc, ids } = threeShapes();
+    const inputs = [0, 200, 400].map((x) => ({
+      kind: "polygon" as const,
+      points: square(x, 0, 100),
+    }));
+    const added = addShapes(createDocument(), inputs);
+    assert.deepEqual(added.document, doc);
+    assert.deepEqual(
+      added.shapes.map((shape) => shape.id),
+      ids,
+    );
+    const picked = ids.slice(1);
+    let changed = doc;
+    for (const id of picked) changed = updateShape(changed, id, { classKey: "c" }).document;
+    const patches = new Map(picked.map((id) => [id, { classKey: "c" }]));
+    assert.deepEqual(updateShapes(doc, patches), changed);
+    let removed = doc;
+    for (const id of picked) removed = removeShape(removed, id);
+    assert.deepEqual(removeShapes(doc, picked), removed);
+    assert.equal(removeShapes(doc, []), doc);
+  });
+});
 
 describe("clearing", () => {
   test("clear removes every shape in one step that undo and redo carry whole", () => {

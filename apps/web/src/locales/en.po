@@ -12896,6 +12896,10 @@ msgid "Nothing connected"
 msgstr "Nothing connected"
 
 #: src/annotations/layers-tree.tsx
+msgid "Nothing drawn yet."
+msgstr "Nothing drawn yet."
+
+#: src/annotations/layers-tree.tsx
 msgid "Nothing drawn yet. Select shapes and press {groupKeys} to group them."
 msgstr "Nothing drawn yet. Select shapes and press {groupKeys} to group them."
 
@@ -19486,6 +19490,10 @@ msgstr "The browser keeps {pendingKeys}"
 #: ../../packages/ui/src/components/auth.tsx
 msgid "The browser's own window · mocked"
 msgstr "The browser's own window · mocked"
+
+#: src/annotations/brush-layer.tsx
+msgid "The brush could not be loaded. Draw the stroke again."
+msgstr "The brush could not be loaded. Draw the stroke again."
 
 #: ../../packages/ui/src/components/analysis-cards.tsx
 msgid "The category is settled."

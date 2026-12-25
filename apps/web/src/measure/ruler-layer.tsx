@@ -29,16 +29,24 @@ type RulerLayerProps = {
   stage: HTMLElement;
   active: boolean;
   document: AnnotationDocument;
+  latestDocument: () => AnnotationDocument;
   onApply: (next: AnnotationDocument, label: string) => void;
 };
 
-export function RulerLayer({ engine, stage, active, document: doc, onApply }: RulerLayerProps) {
+export function RulerLayer({
+  engine,
+  stage,
+  active,
+  document: doc,
+  latestDocument,
+  onApply,
+}: RulerLayerProps) {
   const escRegistry = useEscRegistry();
   const camera = useSyncExternalStore(engine.subscribeCamera, engine.getCamera);
   const rect = useStageRect(stage);
   const [draft, setDraft] = useState<Segment | null>(null);
-  const latest = useRef({ doc, onApply, engine });
-  latest.current = { doc, onApply, engine };
+  const latest = useRef({ latestDocument, onApply, engine });
+  latest.current = { latestDocument, onApply, engine };
   const units = useLengthUnits();
   const spacing = engine.getSlide()?.micronsPerPixel ?? null;
 
@@ -71,7 +79,7 @@ export function RulerLayer({ engine, stage, active, document: doc, onApply }: Ru
       setDraft({ from: anchor, to: shiftHeld ? snapToAngle(anchor, raw) : raw });
     };
     const commit = (segment: Segment) => {
-      const { document: next } = addShape(latest.current.doc, {
+      const { document: next } = addShape(latest.current.latestDocument(), {
         kind: "ruler",
         points: rulerPoints(segment),
       });
@@ -118,7 +126,7 @@ export function RulerLayer({ engine, stage, active, document: doc, onApply }: Ru
     const doubleClick = (event: MouseEvent) => {
       event.stopImmediatePropagation();
       event.preventDefault();
-      const axis = snapToAreaAxis(latest.current.doc, slidePoint(event));
+      const axis = snapToAreaAxis(latest.current.latestDocument(), slidePoint(event));
       if (axis !== null) commit(axis);
     };
 

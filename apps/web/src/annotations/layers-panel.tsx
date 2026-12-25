@@ -44,6 +44,7 @@ type LayersPanelProps = {
   selected?: readonly ShapeId[];
   resultSets?: ReactNode;
   slideNotes?: boolean;
+  readOnly?: boolean;
   onPick?: (ids: readonly ShapeId[], bounds: Extent | null) => void;
 };
 
@@ -65,6 +66,7 @@ export function LayersPanel({
   selected = [],
   resultSets,
   slideNotes = false,
+  readOnly = false,
   onPick = ignorePick,
 }: LayersPanelProps) {
   const { t } = useLingui();
@@ -103,7 +105,7 @@ export function LayersPanel({
     () => onApply(setOverlaysHidden(doc, !overlaysHidden(doc)), "Toggle overlays"),
     [doc, onApply],
   );
-  const bindings = useBindings(["viewer"], ["overlays"]);
+  const bindings = useBindings(["viewer"], ["overlays"], !readOnly);
   useHotkeys(
     bindings,
     useCallback(
@@ -131,59 +133,61 @@ export function LayersPanel({
         <h2 className="m-0 text-body-sm font-semibold">
           <Trans>Layers</Trans>
         </h2>
-        <span className="flex items-center gap-1">
-          <Button
-            size="icon-sm"
-            variant="ghost"
-            aria-label={t`Add a layer`}
-            title={t`Add a layer`}
-            onClick={() => onApply(addLayer(doc, effective).document, "Add layer")}
-          >
-            <Icon name="plus" />
-          </Button>
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              render={
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  disabled={selected.length === 0}
-                  data-testid="layers-move"
-                  title={t`Move the selected shapes into a layer`}
-                >
-                  <Trans>Move to</Trans>
-                </Button>
-              }
-            />
-            <DropdownMenuContent align="end" className="w-48">
-              {destinations.map((group) => (
+        {readOnly ? null : (
+          <span className="flex items-center gap-1">
+            <Button
+              size="icon-sm"
+              variant="ghost"
+              aria-label={t`Add a layer`}
+              title={t`Add a layer`}
+              onClick={() => onApply(addLayer(doc, effective).document, "Add layer")}
+            >
+              <Icon name="plus" />
+            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                render={
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    disabled={selected.length === 0}
+                    data-testid="layers-move"
+                    title={t`Move the selected shapes into a layer`}
+                  >
+                    <Trans>Move to</Trans>
+                  </Button>
+                }
+              />
+              <DropdownMenuContent align="end" className="w-48">
+                {destinations.map((group) => (
+                  <DropdownMenuItem
+                    key={group.id}
+                    onClick={() => onApply(moveToGroup(doc, selected, group.id), "Move to layer")}
+                  >
+                    {group.name}
+                  </DropdownMenuItem>
+                ))}
                 <DropdownMenuItem
-                  key={group.id}
-                  onClick={() => onApply(moveToGroup(doc, selected, group.id), "Move to layer")}
+                  onClick={() => onApply(moveToGroup(doc, selected, null), "Move to layer")}
                 >
-                  {group.name}
+                  <Trans>Out of every group</Trans>
                 </DropdownMenuItem>
-              ))}
-              <DropdownMenuItem
-                onClick={() => onApply(moveToGroup(doc, selected, null), "Move to layer")}
-              >
-                <Trans>Out of every group</Trans>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-          <Button
-            size="icon-sm"
-            variant="ghost"
-            aria-label={off ? t`Show overlays` : t`Hide overlays`}
-            aria-pressed={off}
-            title={off ? t`Show overlays (A)` : t`Hide overlays (A)`}
-            data-testid="layers-overlays"
-            onClick={toggleOverlays}
-          >
-            <Icon name={off ? "eye-off" : "eye"} />
-          </Button>
-          <Keycap keys="⌘G" size="sm" />
-        </span>
+              </DropdownMenuContent>
+            </DropdownMenu>
+            <Button
+              size="icon-sm"
+              variant="ghost"
+              aria-label={off ? t`Show overlays` : t`Hide overlays`}
+              aria-pressed={off}
+              title={off ? t`Show overlays (A)` : t`Hide overlays (A)`}
+              data-testid="layers-overlays"
+              onClick={toggleOverlays}
+            >
+              <Icon name={off ? "eye-off" : "eye"} />
+            </Button>
+            <Keycap keys="⌘G" size="sm" />
+          </span>
+        )}
       </div>
       {skipped ? (
         <InlineError tone="warn" role="status" data-testid="layers-skipped">
@@ -210,59 +214,64 @@ export function LayersPanel({
         storageKey={layersKey}
         target={effective}
         onTarget={onTarget}
+        readOnly={readOnly}
       />
-      <div className="grid gap-1">
-        <span className="text-caption font-semibold text-fg-dim uppercase">
-          <Trans>Group by</Trans>
-        </span>
-        <SegmentedControl
-          aria-label={t`Group by`}
-          fill
-          value={lens ?? ""}
-          onValueChange={(value) => {
-            const next = layerLenses.find((item) => item === value);
-            if (next === undefined) return;
-            setLens(next);
-            onApply(groupBy(doc, next, context), `Group by ${lensWords[next]}`);
-          }}
-          options={layerLenses.map((item) => ({ value: item, label: lensWords[item] }))}
-        />
-        {lens !== null && loose > 0 ? (
-          <Button
-            size="sm"
-            data-testid="layers-regroup"
-            onClick={() => onApply(groupBy(doc, lens, context), `Group by ${lensWords[lens]}`)}
-          >
-            {plural(loose, {
-              one: `Group # loose shape by ${lensWords[lens]}`,
-              other: `Group # loose shapes by ${lensWords[lens]}`,
-            })}
-          </Button>
-        ) : null}
-      </div>
-      <div className="grid gap-1">
-        <span className="text-caption font-semibold text-fg-dim uppercase">
-          <Trans>New shapes go to</Trans>
-        </span>
-        <div
-          data-testid="layers-target"
-          className="flex items-center justify-between gap-2 text-body-sm"
-        >
-          <span className="inline-flex items-center gap-2">
-            <i
-              aria-hidden="true"
-              className="size-2.5 rounded-[3px]"
-              style={{
-                background: (goesTo ? colourToCss(goesTo.color) : null) ?? "var(--fg-faint)",
+      {readOnly ? null : (
+        <>
+          <div className="grid gap-1">
+            <span className="text-caption font-semibold text-fg-dim uppercase">
+              <Trans>Group by</Trans>
+            </span>
+            <SegmentedControl
+              aria-label={t`Group by`}
+              fill
+              value={lens ?? ""}
+              onValueChange={(value) => {
+                const next = layerLenses.find((item) => item === value);
+                if (next === undefined) return;
+                setLens(next);
+                onApply(groupBy(doc, next, context), `Group by ${lensWords[next]}`);
               }}
+              options={layerLenses.map((item) => ({ value: item, label: lensWords[item] }))}
             />
-            {goesTo?.name ?? t`Its class group`}
-          </span>
-          {target !== null && effective === null ? (
-            <span className="text-fg-dim">{t`that layer is hidden or locked`}</span>
-          ) : null}
-        </div>
-      </div>
+            {lens !== null && loose > 0 ? (
+              <Button
+                size="sm"
+                data-testid="layers-regroup"
+                onClick={() => onApply(groupBy(doc, lens, context), `Group by ${lensWords[lens]}`)}
+              >
+                {plural(loose, {
+                  one: `Group # loose shape by ${lensWords[lens]}`,
+                  other: `Group # loose shapes by ${lensWords[lens]}`,
+                })}
+              </Button>
+            ) : null}
+          </div>
+          <div className="grid gap-1">
+            <span className="text-caption font-semibold text-fg-dim uppercase">
+              <Trans>New shapes go to</Trans>
+            </span>
+            <div
+              data-testid="layers-target"
+              className="flex items-center justify-between gap-2 text-body-sm"
+            >
+              <span className="inline-flex items-center gap-2">
+                <i
+                  aria-hidden="true"
+                  className="size-2.5 rounded-[3px]"
+                  style={{
+                    background: (goesTo ? colourToCss(goesTo.color) : null) ?? "var(--fg-faint)",
+                  }}
+                />
+                {goesTo?.name ?? t`Its class group`}
+              </span>
+              {target !== null && effective === null ? (
+                <span className="text-fg-dim">{t`that layer is hidden or locked`}</span>
+              ) : null}
+            </div>
+          </div>
+        </>
+      )}
     </Zone>
   );
 }

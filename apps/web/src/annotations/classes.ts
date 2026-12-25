@@ -1,4 +1,10 @@
-import { type AnnotationDocument, getShape, isShapeLocked, updateShape } from "./document.ts";
+import {
+  type AnnotationDocument,
+  getShape,
+  isShapeLocked,
+  type ShapePatch,
+  updateShapes,
+} from "./document.ts";
 import type { ReviewState, RunId, Shape, ShapeId, ShapeKind } from "./shapes.ts";
 
 export interface ClassSlot {
@@ -58,20 +64,18 @@ export function pickClass(state: ClassState, classKey: string, context: ClassCon
   if (state.selection.length === 0)
     return { state: { ...state, activeClass: classKey }, changed: [], taught: [] };
 
-  let document = state.document;
-  const changed: ShapeId[] = [];
+  const patches = new Map<ShapeId, ShapePatch>();
   const taught: TeachExample[] = [];
   for (const id of state.selection) {
-    const shape = getShape(document, id);
-    if (shape === undefined || !takesClass(shape) || isShapeLocked(document, shape)) continue;
+    const shape = getShape(state.document, id);
+    if (shape === undefined || !takesClass(shape) || isShapeLocked(state.document, shape)) continue;
     const fromModel = shape.provenance.kind === "model" ? shape.provenance : null;
     const reviewing = context === "review" && fromModel !== null;
     if (shape.classKey === classKey && !reviewing) continue;
-    const patch = reviewing
-      ? { classKey, reviewState: reviewedState(shape, classKey) }
-      : { classKey };
-    document = updateShape(document, id, patch).document;
-    changed.push(id);
+    patches.set(
+      id,
+      reviewing ? { classKey, reviewState: reviewedState(shape, classKey) } : { classKey },
+    );
     if (reviewing && fromModel !== null && shape.classKey !== classKey)
       taught.push({
         shapeId: id,
@@ -81,7 +85,8 @@ export function pickClass(state: ClassState, classKey: string, context: ClassCon
         toClass: classKey,
       });
   }
-  return { state: { ...state, document }, changed, taught };
+  const document = updateShapes(state.document, patches);
+  return { state: { ...state, document }, changed: [...patches.keys()], taught };
 }
 
 export function pickClassSlot(

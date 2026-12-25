@@ -48,7 +48,7 @@ type AutoLayerProps = {
   engine: ViewerEngine;
   stage: HTMLElement;
   active: boolean;
-  document: AnnotationDocument;
+  latestDocument: () => AnnotationDocument;
   activeClass: string | null;
   loader: SmartServicesLoader;
   openRequest: SmartServicesContext["open"];
@@ -88,7 +88,7 @@ export function AutoLayer({
   engine,
   stage,
   active,
-  document: doc,
+  latestDocument,
   activeClass,
   loader,
   openRequest,
@@ -103,8 +103,17 @@ export function AutoLayer({
   const [status, setStatus] = useState<Status>(idle);
   const [working, setWorking] = useState<Working | null>(null);
   const escRegistry = useEscRegistry();
-  const latest = useRef({ engine, doc, activeClass, onDocumentChange, loader, openRequest, tier });
-  latest.current = { engine, doc, activeClass, onDocumentChange, loader, openRequest, tier };
+  const now = {
+    engine,
+    latestDocument,
+    activeClass,
+    onDocumentChange,
+    loader,
+    openRequest,
+    tier,
+  };
+  const latest = useRef(now);
+  latest.current = now;
   const services = useRef<Promise<SmartServices> | null>(null);
   const outliner = useRef<AisOutliner | null>(null);
   const controller = useRef<AbortController | null>(null);
@@ -115,9 +124,9 @@ export function AutoLayer({
     const id = runId.current;
     if (id === null) return;
     const current = latest.current;
-    const next = withAutoRun(current.doc, id, classKey, found.current);
-    if (next === current.doc) return;
-    current.doc = next;
+    const before = current.latestDocument();
+    const next = withAutoRun(before, id, classKey, found.current);
+    if (next === before) return;
     startTransition(() => current.onDocumentChange(next));
   };
   const writeRunNow = useRef(writeRun);
@@ -153,12 +162,22 @@ export function AutoLayer({
     [],
   );
 
+  const stop = useRef(() => {
+    if (controller.current === null) return;
+    controller.current.abort();
+    controller.current = null;
+    runId.current = null;
+    found.current = [];
+    setStatus(idle);
+    setWorking(null);
+  });
+
   const start = useRef(async (kind: "drag" | "click", from: Press["start"], to: Press["start"]) => {
     if (controller.current !== null) return;
     const abort = new AbortController();
     controller.current = abort;
     found.current = [];
-    runId.current = nextRunId(latest.current.doc);
+    runId.current = nextRunId(latest.current.latestDocument());
     setStatus(idle);
     const area: SlideRect =
       kind === "click"
@@ -182,6 +201,7 @@ export function AutoLayer({
       services.current ??= latest.current.loader(context);
       const loaded = await services.current;
       const plan = await loaded.plan("nuclei");
+      if (abort.signal.aborted) throw new RegionPassAbortedError();
       const tiles = kind === "click" ? [clickTile(from)] : planRegionTiles(area, plan);
       if (tiles.length > maxAutoTiles) {
         setStatus(noteOf("Too large", "That area is too large, drag a smaller one"));
@@ -203,12 +223,16 @@ export function AutoLayer({
         outline: outliner.current.outline,
         pixels: outliner.current.pixels,
         fallback: autoFallback(loaded.sam, latest.current.tier),
-        onProgress: (progress) => setStatus({ progress, word: null, text: null }),
+        onProgress: (progress) => {
+          if (!abort.signal.aborted) setStatus({ progress, word: null, text: null });
+        },
         onTile: (nuclei) => {
+          if (abort.signal.aborted) return;
           found.current = [...found.current, ...nuclei];
           writeRunNow.current(latest.current.activeClass);
         },
       });
+      if (abort.signal.aborted) throw new RegionPassAbortedError();
       setStatus(found.current.length === 0 ? noteOf("None found", "No nuclei found here") : idle);
       return "done";
     };
@@ -228,10 +252,7 @@ export function AutoLayer({
           break;
         } catch (error) {
           const stopped = abort.signal.aborted || error instanceof RegionPassAbortedError;
-          if (stopped) {
-            setStatus(idle);
-            break;
-          }
+          if (stopped) break;
           retire();
           if (reused && attempt === 0) {
             found.current = [];
@@ -245,10 +266,14 @@ export function AutoLayer({
         }
       }
     } finally {
-      setWorking((now) => (failed && now !== null ? { ...now, state: "failed" } : null));
-      controller.current = null;
-      runId.current = null;
-      found.current = [];
+      if (controller.current === abort) {
+        setWorking((shownNow) =>
+          failed && shownNow !== null ? { ...shownNow, state: "failed" } : null,
+        );
+        controller.current = null;
+        runId.current = null;
+        found.current = [];
+      }
     }
   });
 
@@ -337,7 +362,7 @@ export function AutoLayer({
       peel: () => {
         current = null;
         setPress(null);
-        controller.current?.abort();
+        stop.current();
       },
     });
     return () => {

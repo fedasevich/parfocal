@@ -13,13 +13,20 @@ class FakeEvent {
   readonly clientY: number;
   readonly button: number;
   readonly buttons: number;
-  constructor(type: string, pointerId: number, clientX: number, clientY: number, button = 0) {
+  constructor(
+    type: string,
+    pointerId: number,
+    clientX: number,
+    clientY: number,
+    button = 0,
+    buttons?: number,
+  ) {
     this.type = type;
     this.pointerId = pointerId;
     this.clientX = clientX;
     this.clientY = clientY;
     this.button = button;
-    this.buttons = type === "pointerdown" || type === "pointermove" ? 1 : 0;
+    this.buttons = buttons ?? (type === "pointerdown" || type === "pointermove" ? 1 : 0);
   }
   stopImmediatePropagation() {
     this.stopped = true;
@@ -51,8 +58,15 @@ function fakeStage() {
     hasPointerCapture: (id: number) => captured.includes(id),
     isConnected: true,
   };
-  const fire = (type: string, pointerId: number, x: number, y: number, button = 0) => {
-    const event = new FakeEvent(type, pointerId, x, y, button);
+  const fire = (
+    type: string,
+    pointerId: number,
+    x: number,
+    y: number,
+    button = 0,
+    buttons?: number,
+  ) => {
+    const event = new FakeEvent(type, pointerId, x, y, button, buttons);
     for (const listener of listeners.get(type) ?? []) listener(event);
     return event;
   };
@@ -153,6 +167,17 @@ describe("a click tool press keeps the engine out of the click", () => {
     assert.deepEqual(captured, [3]);
     fire("pointerup", 3, 10, 10);
     assert.equal(clicks.length, 1);
+  });
+
+  test("a pan whose release was missed ends with the next move", () => {
+    const { fire, calls, clicks } = bind();
+    fire("pointerdown", 1, 10, 10);
+    fire("pointermove", 1, 40, 10, -1);
+    fire("pointermove", 1, 60, 10, -1, 0);
+    assert.deepEqual(calls, ["start 10,10", "drag 40,10", "end"]);
+    fire("pointerdown", 1, 80, 10);
+    fire("pointerup", 1, 80, 10);
+    assert.deepEqual(clicks, [{ x: 80, y: 10 }]);
   });
 
   test("other pointers and other buttons are left alone", () => {

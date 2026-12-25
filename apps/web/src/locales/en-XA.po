@@ -12891,6 +12891,10 @@ msgid "Nothing connected"
 msgstr ""
 
 #: src/annotations/layers-tree.tsx
+msgid "Nothing drawn yet."
+msgstr ""
+
+#: src/annotations/layers-tree.tsx
 msgid "Nothing drawn yet. Select shapes and press {groupKeys} to group them."
 msgstr ""
 
@@ -19476,6 +19480,10 @@ msgstr ""
 
 #: ../../packages/ui/src/components/auth.tsx
 msgid "The browser's own window · mocked"
+msgstr ""
+
+#: src/annotations/brush-layer.tsx
+msgid "The brush could not be loaded. Draw the stroke again."
 msgstr ""
 
 #: ../../packages/ui/src/components/analysis-cards.tsx
