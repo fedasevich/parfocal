@@ -222,12 +222,23 @@ test("a step of the opacity of a set does not build its cells again", async ({ p
     .locator(`[data-testid="result-set-card"][data-set="${samSet}"]`)
     .getByRole("slider");
   await slider.focus();
-  await page.waitForTimeout(1500);
   const rings = () =>
     page.evaluate(() => (window as unknown as { seen: { rings: number } }).seen.rings);
-  const before = await rings();
+  const settled = async () => {
+    let last = -1;
+    await expect(async () => {
+      const now = await rings();
+      const still = now === last;
+      last = now;
+      expect(still).toBe(true);
+    }).toPass({ intervals: [500] });
+    return last;
+  };
   await page.keyboard.press("ArrowLeft");
   await expect(setCells(page)).toHaveAttribute("data-opacity", "90");
-  await page.waitForTimeout(300);
+  const before = await settled();
+  await page.keyboard.press("ArrowLeft");
+  await expect(setCells(page)).toHaveAttribute("data-opacity", "80");
+  await settled();
   expect((await rings()) - before).toBeLessThan(50);
 });
