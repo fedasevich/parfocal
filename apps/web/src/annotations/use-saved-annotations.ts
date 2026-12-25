@@ -273,9 +273,10 @@ export function useSavedAnnotations(
 
   const pullLayer = useCallback(() => {
     if (sharedTaskId === null || !loaded) return;
+    const answer = batch.ask();
     void savedRecords(slideId, sharedTaskId).then(
       (records) => {
-        if (records !== null) batch.offer(records);
+        if (records !== null) answer(records);
       },
       () => undefined,
     );

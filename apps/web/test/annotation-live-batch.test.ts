@@ -194,3 +194,30 @@ describe("holding a batch", () => {
     assert.equal(clock.live().length, 0);
   });
 });
+
+describe("shapes drawn here while a colleague's changes wait", () => {
+  test("a shape saved after the layer was read is not taken for a deleted one", () => {
+    const { batch, known, applied } = rig();
+    batch.offer([record("old", 1), record("theirs", 1)]);
+    known.set("drawn", 1);
+    batch.flushNow();
+    assert.deepEqual(
+      applied.flat().map((change) => [change.kind, change.annotationId]),
+      [["add", "theirs"]],
+    );
+    assert.equal(known.has("drawn"), true);
+  });
+
+  test("an older answer that arrives late does not replace a newer one", () => {
+    const { batch, applied } = rig();
+    const first = batch.ask();
+    const second = batch.ask();
+    second([record("old", 1), record("a", 1), record("b", 1)]);
+    first([record("old", 1), record("a", 1)]);
+    batch.flushNow();
+    assert.deepEqual(
+      applied.flat().map((change) => change.annotationId),
+      ["a", "b"],
+    );
+  });
+});

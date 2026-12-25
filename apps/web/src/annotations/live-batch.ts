@@ -27,9 +27,16 @@ export type PlanInput = {
   readonly records: readonly LayerRecord[];
   readonly me: string | null;
   readonly deletedHere: ReadonlySet<string>;
+  readonly knownWhenAsked?: ReadonlySet<string>;
 };
 
-export function planChanges({ known, records, me, deletedHere }: PlanInput): LiveChange[] {
+export function planChanges({
+  known,
+  records,
+  me,
+  deletedHere,
+  knownWhenAsked,
+}: PlanInput): LiveChange[] {
   const changes: LiveChange[] = [];
   const present = new Set<string>();
   for (const record of records) {
@@ -45,7 +52,8 @@ export function planChanges({ known, records, me, deletedHere }: PlanInput): Liv
     }
   }
   for (const id of known.keys()) {
-    if (!present.has(id)) changes.push({ kind: "remove", annotationId: id, by: null });
+    if (present.has(id) || knownWhenAsked?.has(id) === false) continue;
+    changes.push({ kind: "remove", annotationId: id, by: null });
   }
   return changes;
 }
@@ -78,6 +86,7 @@ export type LiveBatchHost = {
 };
 
 export type LiveBatch = {
+  readonly ask: () => (records: readonly LayerRecord[]) => void;
   readonly offer: (records: readonly LayerRecord[]) => void;
   readonly recheck: () => void;
   readonly touch: () => void;
@@ -109,6 +118,9 @@ export function createLiveBatch(host: LiveBatchHost): LiveBatch {
   const wait = host.quietMs ?? quietMs;
   const listeners = new Set<() => void>();
   let records: readonly LayerRecord[] = [];
+  let knownWhenAsked: ReadonlySet<string> = new Set();
+  let asked = 0;
+  let answered = 0;
   let handle: unknown = null;
   let cached: readonly LiveChange[] = [];
 
@@ -118,6 +130,7 @@ export function createLiveBatch(host: LiveBatchHost): LiveBatch {
       records,
       me: host.me(),
       deletedHere: host.deletedHere(),
+      knownWhenAsked,
     });
 
   const clear = () => {
@@ -150,12 +163,23 @@ export function createLiveBatch(host: LiveBatchHost): LiveBatch {
     }, wait);
   };
 
-  return {
-    offer: (next) => {
+  const ask = () => {
+    asked += 1;
+    const turn = asked;
+    const knownNow = new Set(host.known().keys());
+    return (next: readonly LayerRecord[]) => {
+      if (turn < answered) return;
+      answered = turn;
       records = next;
+      knownWhenAsked = knownNow;
       recheck();
       if (handle === null) schedule();
-    },
+    };
+  };
+
+  return {
+    ask,
+    offer: (next) => ask()(next),
     recheck,
     touch: () => {
       if (cached.length > 0) schedule();
