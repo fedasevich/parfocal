@@ -1,6 +1,7 @@
 import { plural as plurals, t } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
+  ApiError,
   getGetReviewTaskStatesQueryKey,
   getGetSignOffSummaryQueryKey,
   getListReviewTasksQueryKey,
@@ -34,6 +35,7 @@ import { downloadExport } from "../evaluation/download-export.ts";
 import { headlineTiles, personMetrics } from "../evaluation/numbers.ts";
 import { andJoin } from "../format.ts";
 import { ProjectBackground } from "../jobs/project-background.tsx";
+import { failedToLoad, LoadFailed } from "../load-failed.tsx";
 import { personProp, usePeople } from "../people.ts";
 import { okData } from "../placeholder.tsx";
 import { useScreenToast } from "../project/screen-toast.tsx";
@@ -62,7 +64,15 @@ const shortDate = (iso: string) => {
 const plural = (count: number, one: string) => `${count} ${one}${count === 1 ? "" : "s"}`;
 
 export function SignOffScreen({ taskId, scene }: { taskId: string; scene: SignOffScene }) {
-  const task = okData(useGetReviewTask(taskId).data);
+  const taskQuery = useGetReviewTask(taskId);
+  const task = okData(taskQuery.data);
+  if (failedToLoad(taskQuery)) {
+    return (
+      <main className="p-8">
+        <LoadFailed title={<Trans>The sign-off could not load</Trans>} queries={[taskQuery]} />
+      </main>
+    );
+  }
   if (!task) return null;
   if (task.kind === "annotate") {
     return (
@@ -242,7 +252,7 @@ function SignOffModal({
   const signingVersion = summary?.next_version?.version ?? summary?.version ?? 1;
   const openReport = () => void navigate({ to: "/tasks/$taskId/evaluation", params: { taskId } });
   if (!summary) {
-    if (summaryQuery.isPending || summaryQuery.isFetching) return null;
+    if (!failedToLoad(summaryQuery)) return null;
     return (
       <SmallModal
         open
@@ -266,12 +276,20 @@ function SignOffModal({
         onPrimary={openReport}
       >
         <SmallModalZone>
-          <InlineError data-testid="sign-off-unavailable">
-            <Trans>
-              The sign-off of this task could not be opened. The evaluation report shows whether it
-              is signed.
-            </Trans>
-          </InlineError>
+          {summaryQuery.error instanceof ApiError &&
+          (summaryQuery.error.status === 403 || summaryQuery.error.status === 404) ? (
+            <InlineError data-testid="sign-off-unavailable">
+              <Trans>
+                The sign-off of this task could not be opened. The evaluation report shows whether
+                it is signed.
+              </Trans>
+            </InlineError>
+          ) : (
+            <LoadFailed
+              title={<Trans>The sign-off could not load</Trans>}
+              queries={[summaryQuery]}
+            />
+          )}
         </SmallModalZone>
       </SmallModal>
     );

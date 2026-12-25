@@ -1,6 +1,7 @@
 import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
+  ApiError,
   type DatasetOrigin,
   type DatasetSummary,
   type DatasetVersion,
@@ -40,6 +41,7 @@ import {
 import { destinations } from "../../shell/destinations.ts";
 import { usePageTitleDetail } from "../../shell/page-title.ts";
 import { useRouterLink } from "../../shell/router-link.tsx";
+import { failedToLoad, LoadFailed } from "../load-failed.tsx";
 import { okData } from "../placeholder.tsx";
 import { useScreenToast } from "../project/screen-toast.tsx";
 import {
@@ -677,7 +679,8 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
   const [note, setNote] = useState("");
   const [patchesOf, setPatchesOf] = useState<number | null>(null);
   const [downloading, setDownloading] = useState<string | null>(null);
-  const task = okData(useGetReviewTask(taskId).data);
+  const taskQuery = useGetReviewTask(taskId);
+  const task = okData(taskQuery.data);
   const project = okData(
     useGetProject(task?.project_id ?? "", { query: { enabled: Boolean(task) } }).data,
   );
@@ -694,13 +697,14 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
     { query: { enabled: asking } },
   );
   const base = okData(baseQuery.data);
-  const summary = okData(
-    useGetTaskDataset(taskId, datasetParams(filters), {
-      query: { placeholderData: keepPreviousData, enabled: asking },
-    }).data,
-  );
-  const versions = okData(useListDatasetVersions(taskId).data) ?? [];
-  const patchExports = okData(useListPatchExports(taskId).data) ?? [];
+  const summaryQuery = useGetTaskDataset(taskId, datasetParams(filters), {
+    query: { placeholderData: keepPreviousData, enabled: asking },
+  });
+  const summary = okData(summaryQuery.data);
+  const versionsQuery = useListDatasetVersions(taskId);
+  const patchExportsQuery = useListPatchExports(taskId);
+  const versions = okData(versionsQuery.data) ?? [];
+  const patchExports = okData(patchExportsQuery.data) ?? [];
   const freeze = useFreezeDatasetVersion();
   const rebuild = useBuildFinalLayer();
   const review = task?.kind === "review";
@@ -785,6 +789,24 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
       ? refusalText(refusedCode)
       : null;
 
+  const refused =
+    baseQuery.error instanceof ApiError &&
+    baseQuery.error.status >= 400 &&
+    baseQuery.error.status < 500;
+  const needed = [
+    taskQuery,
+    statesQuery,
+    ...(refused || unsignedReview
+      ? []
+      : [baseQuery, summaryQuery, versionsQuery, patchExportsQuery]),
+  ];
+  if (needed.some(failedToLoad)) {
+    return (
+      <main className="p-8">
+        <LoadFailed title={<Trans>The dataset could not load</Trans>} queries={needed} />
+      </main>
+    );
+  }
   return (
     <main
       className="mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col gap-8 overflow-auto px-7 pt-5 pb-10"

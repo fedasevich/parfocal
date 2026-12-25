@@ -39,6 +39,7 @@ import { personOf } from "../../shell/global-shell.tsx";
 import { useRouterLink } from "../../shell/router-link.tsx";
 import { slideLink } from "../../shell/slide-link.ts";
 import { useReviewConfidence } from "../../viewer/use-score-hidden.ts";
+import { failedToLoad, LoadFailed } from "../load-failed.tsx";
 import { usePeople } from "../people.ts";
 import { okData } from "../placeholder.tsx";
 import { useScreenToast } from "../project/screen-toast.tsx";
@@ -82,8 +83,10 @@ const dueText = (iso: string | null | undefined) =>
 export function AdjudicatorView({ taskId }: { taskId: string }) {
   const { t } = useLingui();
 
-  const adjudication = okData(useGetMyAdjudication(taskId).data);
-  const task = okData(useGetReviewTask(taskId).data);
+  const adjudicationQuery = useGetMyAdjudication(taskId);
+  const taskQuery = useGetReviewTask(taskId);
+  const adjudication = okData(adjudicationQuery.data);
+  const task = okData(taskQuery.data);
   const myDisplay = useMyDisplay(taskId);
   const display = myDisplay ? taskDisplayView(myDisplay, task?.code ?? "") : undefined;
   const me = okData(useGetMe().data);
@@ -370,6 +373,16 @@ export function AdjudicatorView({ taskId }: { taskId: string }) {
       </div>
     );
   const slideLabels = [...new Set(objects.map((object) => object.slide_label))];
+  if ([adjudicationQuery, taskQuery].some(failedToLoad)) {
+    return (
+      <main className="p-8">
+        <LoadFailed
+          title={<Trans>The objects to decide could not load</Trans>}
+          queries={[adjudicationQuery, taskQuery]}
+        />
+      </main>
+    );
+  }
   return (
     <div className="grid h-dvh grid-rows-[auto_minmax(0,1fr)] bg-page">
       {toast.node}
