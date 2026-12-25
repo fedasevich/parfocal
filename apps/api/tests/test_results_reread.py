@@ -12,6 +12,7 @@ from test_evaluation_paper import FIXTURE, inputs_of
 from test_reviewed_layer import Review, review
 from workspace_support import owner
 
+from parfocal_api.evaluation import COUNTING_RULES
 from parfocal_api.evaluation_paper import Builder, ObjectsTable, Table
 from parfocal_common.report_blocks import WorstObjects
 
@@ -398,7 +399,7 @@ def test_a_signed_evaluation_keeps_its_numbers_when_the_rules_change(
     )
     assert again.status_code == 200, again.text
     live = evaluation(api, r)
-    assert (live["rules"], live["overall"][1]["false_negatives"]) == (2, 1)
+    assert (live["rules"], live["overall"][1]["false_negatives"]) == (COUNTING_RULES, 1)
     assert api(r.people["owner"]).post(f"{task}/sign-off").status_code == 200
     first, second = (
         api(r.people["owner"]).get(f"{task}/evaluation-versions/{n}").json() for n in (1, 2)
@@ -450,6 +451,20 @@ def test_dice_takes_a_region_added_twice_once(api: ApiAs, database: str) -> None
     assert body["overall"][0]["false_negatives"] == 1
     expected = 2 * 10_000 / (10_000 + 20_000)
     assert body["dice"]["unclassified"]["value"] == pytest.approx(expected)
+
+
+@db
+def test_dice_leaves_out_regions_nobody_has_settled(api: ApiAs, database: str) -> None:
+    r = review(api, database)
+    untouched = evaluation(api, r)
+    assert untouched["dice"] == {}
+    assert untouched["overall_dice"]["value"] is None
+    decide(api, r, "first", "T1", {"value": "agree"})
+    assert evaluation(api, r)["overall_dice"]["value"] == 1.0
+    decide(api, r, "first", "T2", {"value": "unsure"})
+    assert evaluation(api, r)["overall_dice"]["value"] == 1.0
+    decide(api, r, "first", "T2", {"value": "disagree", "reasons": ["not_class"]})
+    assert evaluation(api, r)["overall_dice"]["value"] < 1.0
 
 
 @db

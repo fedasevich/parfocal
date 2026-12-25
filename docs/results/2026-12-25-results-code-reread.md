@@ -181,3 +181,7 @@ None of these has a repeatable case yet, so none is a finding.
 ## Not done
 
 - `evaluation_documents.py`, `report_template.py`, `report_links.py` and the server code of the KPI page are not read.
+
+## Found on the deployed app after rules 2
+
+Medium. Dice counted every AI region that nobody had settled as wrong. On the deployed app the task "Half done review" showed 0.242, half of the 0.484 of "Submitted review", and tasks without any decision showed 0. The second calculation agreed with the app, because ADR 0084 (evaluation metrics) does not say what an unsettled region does to Dice. Since rules 3 an undecided or unsure region is left out, as in precision and sensitivity. Tests: `test_dice_leaves_out_regions_nobody_has_settled`, and the 552 random tasks agree again. A Dice of a task in which every region is settled as agree or disagree does not change.

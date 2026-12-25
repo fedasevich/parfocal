@@ -48,7 +48,7 @@ CELL_PIXELS = 16.0
 CELL_MICRONS = 4.0
 
 
-COUNTING_RULES = 2
+COUNTING_RULES = 3
 
 
 class IntervalOut(BaseModel):
@@ -477,12 +477,14 @@ async def region_areas(
     asked = {(uuid.UUID(item.slide), item.number) for item in objects if item.kind == "region"}
     if every_region and not asked:
         return []
-    classes = {key: name for key, name in every_region.items() if key in asked}
-    agreed = {
-        (uuid.UUID(item.slide), item.number)
+    outcomes = {
+        (uuid.UUID(item.slide), item.number): engine.consensus(item)
         for item in objects
-        if item.kind == "region" and engine.consensus(item) is engine.Consensus.AGREE
+        if item.kind == "region"
     }
+    settled = {engine.Consensus.AGREE, engine.Consensus.DISAGREE}
+    classes = {key: name for key, name in every_region.items() if outcomes.get(key) in settled}
+    agreed = {key for key, outcome in outcomes.items() if outcome is engine.Consensus.AGREE}
     keys = {(slide, name) for (slide, _), name in classes.items()} | set(added_regions)
     found: list[engine.Areas] = []
     for slide_id, name in sorted(keys, key=str):

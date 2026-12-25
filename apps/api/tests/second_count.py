@@ -531,10 +531,12 @@ def dice_of(
     for item in rows.found:
         if item.kind != "region" or not item.in_scope:
             continue
+        outcome = consensus.get(item.key)
+        if outcome is None or outcome.value not in ("agree", "disagree"):
+            continue
         place = item.slide, item.class_name
         claimed[place].append(item.shape)
-        outcome = consensus.get(item.key)
-        if outcome is None or outcome.value != "agree":
+        if outcome.value != "agree":
             continue
         ruling = rulings.get(item.key)
         upheld = {a.reviewer for a in by_object[item.key] if a.value == "agree"}
