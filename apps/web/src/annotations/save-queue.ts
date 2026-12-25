@@ -91,6 +91,7 @@ export type SaveQueue<Body> = {
   readonly resolve: (conflict: Conflict<Body>, choice: Choice) => void;
   readonly conflicts: () => readonly Conflict<Body>[];
   readonly flushNow: () => void;
+  readonly settled: () => Promise<boolean>;
   readonly status: () => QueueStatus;
   readonly subscribe: (listener: () => void) => () => void;
 };
@@ -317,6 +318,26 @@ export function createSaveQueue<Body>(
     void drain();
   };
 
+  const subscribe = (listener: () => void) => {
+    listeners.add(listener);
+    return () => {
+      listeners.delete(listener);
+    };
+  };
+
+  const settled = () => {
+    flushNow();
+    return new Promise<boolean>((resolve) => {
+      const look = () => {
+        if (snapshot.waiting > 0 && snapshot.phase !== "retrying") return;
+        stop();
+        resolve(snapshot.phase === "idle" || snapshot.phase === "saved");
+      };
+      const stop = subscribe(look);
+      look();
+    });
+  };
+
   return {
     enqueueCreate,
     enqueueUpdate,
@@ -324,12 +345,8 @@ export function createSaveQueue<Body>(
     resolve,
     conflicts: () => open,
     flushNow,
+    settled,
     status: () => snapshot,
-    subscribe: (listener) => {
-      listeners.add(listener);
-      return () => {
-        listeners.delete(listener);
-      };
-    },
+    subscribe,
   };
 }

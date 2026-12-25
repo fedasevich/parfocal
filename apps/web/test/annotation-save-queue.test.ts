@@ -229,4 +229,17 @@ describe("status classes", () => {
     assert.equal(classifyStatus(422), "rejected");
     assert.equal(classifyStatus(409), "rejected");
   });
+
+  test("settled waits for the last shape and tells when it was not saved", async () => {
+    const server = fakeServer();
+    const { timers } = manualTimers();
+    const queue = createSaveQueue(server.transport, { timers });
+    assert.equal(await queue.settled(), true);
+    queue.enqueueCreate({ id: null, version: 1 }, "a");
+    assert.equal(await queue.settled(), true);
+    assert.deepEqual(server.created, ["a"]);
+    server.setDown(true);
+    queue.enqueueCreate({ id: null, version: 1 }, "b");
+    assert.equal(await queue.settled(), false);
+  });
 });
