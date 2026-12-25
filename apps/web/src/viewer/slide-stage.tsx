@@ -560,6 +560,11 @@ function OpenedSlide({
       };
       const unprovide = provideDebug({
         getRoute: () => viewport.shownRoute(),
+        getCamera: () => {
+          const { x, y, zoom } = viewport.engine.getCamera();
+          return { x, y, scale: 2 ** zoom };
+        },
+        setCamera: ({ x, y, scale }) => viewport.engine.setCamera({ x, y, zoom: Math.log2(scale) }),
         jumpTo: async ({ x, y, magnification }) => {
           const micronsPerPixel = viewport.engine.getSlide()?.micronsPerPixel ?? null;
           if (micronsPerPixel === null) throw new Error("The slide has no pixel size");
