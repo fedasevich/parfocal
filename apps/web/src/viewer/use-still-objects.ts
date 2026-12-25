@@ -52,7 +52,7 @@ export function useStillObjects(
         ring: placed.ring,
         inSlide: placed.inSlide,
         className: item.class_name,
-        score: item.score,
+        score: item.score ?? 1,
         decision: decisionOf(item.object) ?? null,
       },
     ];

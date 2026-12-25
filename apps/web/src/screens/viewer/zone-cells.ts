@@ -7,6 +7,7 @@ import {
   type UnsureZoneSettings,
   unsureZonesFor,
 } from "@parfocal/ui/lib/unsure-zones";
+import { scoreOf } from "../review/score-of.ts";
 import { cellShapes, hpfSize } from "../review/slide-geometry.ts";
 
 export type CellZone = {
@@ -18,6 +19,7 @@ export type CellZone = {
 };
 
 export function isUnsureCell(cell: ReviewObject): boolean {
+  if (cell.score === null) return false;
   const top = Math.max(cell.score, 1 - cell.score);
   return isUnsureCall(top, 1 - top);
 }
@@ -62,7 +64,7 @@ export function zonesOfCells(
     name: zone.name,
     total: found(zone.cellIds),
     cells: found(zone.unsureCellIds).sort((a, b) =>
-      placement ? a.score - b.score : Math.abs(a.score - 0.5) - Math.abs(b.score - 0.5),
+      placement ? scoreOf(a) - scoreOf(b) : Math.abs(scoreOf(a) - 0.5) - Math.abs(scoreOf(b) - 0.5),
     ),
   }));
 }
@@ -75,7 +77,7 @@ const sampleSettings = (square: number): UnsureZoneSettings => ({
 });
 
 const meanScore = (cells: readonly ReviewObject[]) =>
-  cells.reduce((sum, cell) => sum + cell.score, 0) / Math.max(cells.length, 1);
+  cells.reduce((sum, cell) => sum + scoreOf(cell), 0) / Math.max(cells.length, 1);
 
 export function placesOfSample(
   cells: readonly ReviewObject[],

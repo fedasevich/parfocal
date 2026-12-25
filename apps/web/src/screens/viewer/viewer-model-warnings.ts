@@ -6,6 +6,7 @@ import {
   slideStatistics,
   type TyperMetadata,
 } from "@parfocal/ui/lib/model-warnings";
+import { scoreOf } from "../review/score-of.ts";
 
 export function typerMetadata(typer: ResultSetTyper): TyperMetadata {
   return {
@@ -29,7 +30,7 @@ export function viewerModelWarnings(
 ): ModelWarning[] {
   if (!enabled || typer === undefined) return [];
   const calls = objects
-    .filter((object) => object.kind === "cell")
-    .map((object) => [{ label: object.class_name, probability: object.score }]);
+    .filter((object) => object.kind === "cell" && object.score !== null)
+    .map((object) => [{ label: object.class_name, probability: scoreOf(object) }]);
   return modelWarnings(typerMetadata(typer), slideStatistics(calls, BAND_CUTOFFS));
 }

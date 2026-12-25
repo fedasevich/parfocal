@@ -23,5 +23,5 @@ test("a task opens on the first slide the reviewer has not submitted", async ({ 
   expect(status).toBeLessThan(300);
   await goInApp(page, `/tasks/${rt14}`);
   await expect.poll(() => slideOf(page), { timeout: 20_000 }).not.toBe(first);
-  await expect(page).toHaveURL(/\/slides\/[^/?]+\?task=/);
+  await expect(page).toHaveURL(({ searchParams }) => searchParams.get("task") === rt14);
 });

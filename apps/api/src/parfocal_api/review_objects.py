@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.annotate_layer import TOP_SCORE
 from parfocal_api.annotations import code_of as added_code
-from parfocal_api.blinding import ai_hidden_on, sees_reviewer, user_of
+from parfocal_api.blinding import ai_hidden_on, confidence_hidden_on, sees_reviewer, user_of
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.display import reviewed_task, usable_on
 from parfocal_api.display_settings import FIELD_OF, display_of
@@ -68,7 +68,7 @@ class ReviewObject(BaseModel):
     kind: Literal["region", "cell"]
     number: int
     class_name: str
-    score: float = Field(ge=0, le=1)
+    score: float | None = Field(ge=0, le=1)
     size_mm: float | None
     other_class: str | None
     probabilities: list[ClassShare] | None = None
@@ -405,6 +405,7 @@ async def list_review_objects(
         )
     keys = ordered.keys
     claims = await ai_claims(connection, results, row.result_set_id, slide_id, keys)
+    unscored = await confidence_hidden_on(connection, principal, row.project_id, slide_id)
     drawers = await drawers_of(connection, row.result_set_id)
     objects: list[ReviewObject] = []
     for letter, number in keys:
@@ -416,10 +417,10 @@ async def list_review_objects(
                 kind=kind_of(letter),
                 number=number,
                 class_name=claim.class_name,
-                score=claim.score,
+                score=None if unscored else claim.score,
                 size_mm=claim.size_mm,
                 other_class=claim.other_class,
-                probabilities=claim.probabilities,
+                probabilities=None if unscored else claim.probabilities,
                 outline=claim.outline,
                 drawn=drawer is not None,
                 drawn_by_user_id=None if drawer is None else drawer.user_id,

@@ -83,7 +83,7 @@ async function openPlace(page: Page, which: "first" | "open") {
   const rows = zoneRows(page);
   await expect(rows.first()).toBeVisible();
   const row = which === "first" ? rows.first() : rows.filter({ hasNotText: / 0 open$/ }).first();
-  await row.getByRole("button").click();
+  await row.getByRole("button").first().click();
   await expect(card(page)).toHaveAttribute("data-object", /\S/);
 }
 

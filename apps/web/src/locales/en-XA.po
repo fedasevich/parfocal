@@ -3665,6 +3665,10 @@ msgstr ""
 msgid "Added by a person"
 msgstr ""
 
+#: src/viewer/stage-maps.tsx
+msgid "Added by a reviewer"
+msgstr ""
+
 #: src/screens/admin/role-permissions.tsx
 msgid "Added by admin rights"
 msgstr ""
@@ -3848,7 +3852,12 @@ msgstr ""
 msgid "Agree with the rest"
 msgstr ""
 
+#: src/viewer/stage-maps.tsx
+msgid "Agreement"
+msgstr ""
+
 #: src/screens/shared-report/shared-report-screen.tsx
+#: src/viewer/stage-maps.tsx
 msgid "Agreement between reviewers"
 msgstr ""
 
@@ -3858,6 +3867,10 @@ msgstr ""
 
 #: ../../packages/ui/src/components/report-editor-pages.tsx
 msgid "Agreement on"
+msgstr ""
+
+#: src/viewer/stage-maps.tsx
+msgid "Agreement, AI and reviewed"
 msgstr ""
 
 #: src/viewer/stage-objects-panel.tsx
@@ -3879,6 +3892,14 @@ msgstr ""
 
 #: src/app-tour/tour-chapters.ts
 msgid "AI and confidence set what the AI shows and from which confidence on."
+msgstr ""
+
+#: src/viewer/stage-maps.tsx
+msgid "AI and reviewed"
+msgstr ""
+
+#: src/viewer/stage-maps.tsx
+msgid "AI and reviewer agree"
 msgstr ""
 
 #: src/screens/annotate-task/new-annotate-task.tsx
@@ -3912,6 +3933,10 @@ msgstr ""
 
 #: src/viewer/stage-review-objects.tsx
 msgid "AI objects"
+msgstr ""
+
+#: src/viewer/stage-maps.tsx
+msgid "AI only, reviewer disagreed"
 msgstr ""
 
 #: ../../packages/ui/src/components/display-panel.tsx
@@ -4834,6 +4859,10 @@ msgstr ""
 msgid "Best's GPU is not answering, Good outlined this view. Click again to ask Best again"
 msgstr ""
 
+#: src/viewer/stage-maps.tsx
+msgid "Between reviewers"
+msgstr ""
+
 #. placeholder {0}: before.number
 #. placeholder {1}: after.number
 #: src/study/trace/replay-panel.tsx
@@ -5202,6 +5231,10 @@ msgstr ""
 msgid "Cell and region outlines with class, colour and confidence, which QuPath opens"
 msgstr ""
 
+#: src/viewer/stage-maps.tsx
+msgid "Cell density"
+msgstr ""
+
 #: src/screens/project/settings-zones.tsx
 msgid "Cell distance"
 msgstr ""
@@ -5263,6 +5296,10 @@ msgstr ""
 
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "Cells outside the sample or areas are kept, labelled so you can filter them."
+msgstr ""
+
+#: src/viewer/stage-maps.tsx
+msgid "Cells per mm²"
 msgstr ""
 
 #: src/screens/new-task/reviewers-step.tsx
@@ -6152,6 +6189,7 @@ msgstr ""
 #: ../../packages/ui/src/components/display-panel.tsx
 #: src/screens/developer/developer-screen.tsx
 #: src/screens/new-task/how-step.tsx
+#: src/viewer/stage-maps.tsx
 msgid "Confidence"
 msgstr ""
 
@@ -6168,6 +6206,10 @@ msgstr ""
 
 #: src/screens/developer/developer-screen.tsx
 msgid "Confidence display"
+msgstr ""
+
+#: src/viewer/stage-maps.tsx
+msgid "Confidence map"
 msgstr ""
 
 #: src/screens/settings/settings-screen.tsx
@@ -7123,6 +7165,10 @@ msgstr ""
 msgid "did not finish"
 msgstr ""
 
+#: src/viewer/stage-maps.tsx
+msgid "Different decisions"
+msgstr ""
+
 #: src/viewer/no-classes-card.tsx
 msgid "Digits cannot set a type and cells read as no type until the project has classes."
 msgstr ""
@@ -7374,6 +7420,10 @@ msgstr ""
 
 #: ../../packages/ui/src/components/report-editor.tsx
 msgid "Drag one onto the page, or click it to add it after the selected block."
+msgstr ""
+
+#: src/viewer/stage-maps.tsx
+msgid "Drag the line, or focus it and use the arrow keys."
 msgstr ""
 
 #: ../../packages/ui/src/components/smart-minimap.tsx
@@ -8320,6 +8370,10 @@ msgstr ""
 
 #: src/annotations/smart-layer.tsx
 msgid "Fetching Best's outline model"
+msgstr ""
+
+#: src/viewer/stage-maps.tsx
+msgid "Few"
 msgstr ""
 
 #. placeholder {0}: scan.step
@@ -9461,6 +9515,10 @@ msgstr ""
 msgid "How sure are you that {code} is tumor?"
 msgstr ""
 
+#: src/viewer/stage-maps.tsx
+msgid "How sure the AI is"
+msgstr ""
+
 #: ../../packages/ui/src/components/display-panel.tsx
 #: src/screens/new-task/how-step.tsx
 msgid "How the review moves"
@@ -10503,6 +10561,10 @@ msgstr ""
 msgid "Left: {0}"
 msgstr ""
 
+#: src/viewer/stage-maps.tsx
+msgid "Left: {leftName}"
+msgstr ""
+
 #: src/screens/settings/settings-screen.tsx
 #: src/shell/palette-labels.tsx
 msgid "Lengths"
@@ -11057,6 +11119,10 @@ msgstr ""
 msgid "Makes"
 msgstr ""
 
+#: src/viewer/stage-maps.tsx
+msgid "Making the map from the saved cells."
+msgstr ""
+
 #: ../../packages/ui/src/components/report-templates.tsx
 msgid "Making the preview"
 msgstr ""
@@ -11064,6 +11130,10 @@ msgstr ""
 #: src/screens/admin/overview.tsx
 #: src/screens/project/settings-tab.tsx
 msgid "Manage"
+msgstr ""
+
+#: src/viewer/stage-maps.tsx
+msgid "Many"
 msgstr ""
 
 #: src/results/view-map-layer.tsx
@@ -13000,6 +13070,10 @@ msgstr ""
 msgid "Objects on {slideLabel}"
 msgstr ""
 
+#: src/viewer/stage-maps.tsx
+msgid "Objects only"
+msgstr ""
+
 #: src/screens/disagreements/adjudicator-view.tsx
 msgid "Objects queued for you"
 msgstr ""
@@ -13211,6 +13285,10 @@ msgstr ""
 
 #: src/screens/admin/decision-preset.tsx
 msgid "One question for every object. The AI's claim stays hidden."
+msgstr ""
+
+#: src/viewer/stage-maps.tsx
+msgid "One reviewer is unsure"
 msgstr ""
 
 #: src/screens/upload/result-format-rows.ts
@@ -16103,6 +16181,10 @@ msgstr ""
 msgid "Right"
 msgstr ""
 
+#: src/viewer/stage-maps.tsx
+msgid "Right: {rightName}"
+msgstr ""
+
 #: ../../packages/ui/src/components/cells-panel.tsx
 msgid "Ringed on the slide and in the grid. Nothing changes until you apply."
 msgstr ""
@@ -16363,6 +16445,10 @@ msgstr ""
 
 #: src/screens/developer/developer-screen.tsx
 msgid "SAM batch size"
+msgstr ""
+
+#: src/viewer/stage-maps.tsx
+msgid "Same decision"
 msgstr ""
 
 #: src/screens/upload/files-step.tsx
@@ -17463,8 +17549,16 @@ msgstr ""
 msgid "Shown to others as"
 msgstr ""
 
+#: src/viewer/stage-maps.tsx
+msgid "Shows after you and another reviewer submit."
+msgstr ""
+
 #: ../../packages/ui/src/components/cells-panel.tsx
 msgid "Shows on the slide which open cells it would mark agree, before anything changes (Shift+K)"
+msgstr ""
+
+#: src/viewer/stage-maps.tsx
+msgid "Shows once an object has a decision."
 msgstr ""
 
 #: src/screens/developer/developer-screen.tsx
@@ -18709,6 +18803,10 @@ msgstr ""
 msgid "Summary"
 msgstr ""
 
+#: src/viewer/stage-maps.tsx
+msgid "Sure"
+msgstr ""
+
 #: src/study/study-results-panel.tsx
 msgid "SUS"
 msgstr ""
@@ -18729,8 +18827,24 @@ msgstr ""
 msgid "Sweeping 180 steps"
 msgstr ""
 
+#: src/viewer/stage-maps.tsx
+msgid "Swipe"
+msgstr ""
+
+#: src/viewer/stage-maps.tsx
+msgid "Swipe between two sets"
+msgstr ""
+
+#: src/viewer/stage-maps.tsx
+msgid "Swipe line between the two sets"
+msgstr ""
+
 #: src/app-tour/tour-steps.ts
 msgid "Switch from Guided to Review to scan the whole slide. Both ways save to the same review."
+msgstr ""
+
+#: src/viewer/stage-maps.tsx
+msgid "Switch on two result sets first."
 msgstr ""
 
 #. placeholder {0}: prepared.workspace_name
@@ -19337,6 +19451,10 @@ msgstr ""
 msgid "The Comments tab holds the threads pinned to places on the slide. Reply, mention a colleague with @ and resolve a thread when it is answered."
 msgstr ""
 
+#: src/viewer/stage-maps.tsx
+msgid "The confidence is hidden for you."
+msgstr ""
+
 #: src/viewer/remote-slide-notice.tsx
 msgid "The copy could not be started. Try again."
 msgstr ""
@@ -19583,6 +19701,10 @@ msgstr ""
 
 #: src/app-tour/tour-chapters.ts
 msgid "The magnification bar zooms the slide. Whole slide fits it to the window and the numbers jump to a power such as 10x or 40x."
+msgstr ""
+
+#: src/viewer/stage-maps.tsx
+msgid "The map could not be made from this result."
 msgstr ""
 
 #: src/screens/admin/workspace-settings.tsx
@@ -20657,6 +20779,10 @@ msgstr ""
 msgid "This result file has no slide yet"
 msgstr ""
 
+#: src/viewer/stage-maps.tsx
+msgid "This result has no scores to map."
+msgstr ""
+
 #: src/screens/new-task/steps.tsx
 msgid "this result set"
 msgstr ""
@@ -21333,6 +21459,10 @@ msgstr ""
 msgid "Two roles apply in the whole workspace. Admin rights are a switch on a researcher, not a third role, and add no access to project data. Inside a project people are also owner, reviewer or viewer. The server enforces all of it, the screens only hide what someone cannot use."
 msgstr ""
 
+#: src/viewer/stage-maps.tsx
+msgid "Two sets, one view"
+msgstr ""
+
 #: src/screens/onboarding/setup-screen.tsx
 msgid "Two-finger double tap"
 msgstr ""
@@ -21547,6 +21677,7 @@ msgid "unsure"
 msgstr ""
 
 #: ../../packages/ui/src/components/report-editor-pages.tsx
+#: src/viewer/stage-maps.tsx
 msgid "Unsure"
 msgstr ""
 
@@ -23044,6 +23175,10 @@ msgstr ""
 
 #: src/shell/account-menu.tsx
 msgid "Your status could not load. Try again"
+msgstr ""
+
+#: src/viewer/stage-maps.tsx
+msgid "Your task hides the confidence."
 msgstr ""
 
 #: src/screens/my-work/to-review-tab.tsx

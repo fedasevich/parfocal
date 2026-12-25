@@ -8,7 +8,7 @@ import struct
 import uuid
 import zlib
 from collections.abc import AsyncIterator, Iterable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import StrEnum
 from typing import Any
 
@@ -19,7 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.annotation_exports import RunNotReadyError, chunk_rows
 from parfocal_api.audit import AuditAction
-from parfocal_api.blinding import require_ai_shown
+from parfocal_api.blinding import confidence_hidden_on, require_ai_shown
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.csv_safe import cell_safe
 from parfocal_api.permissions import Permission, require
@@ -92,6 +92,7 @@ class Download:
     regions: list[Region]
     chunk_keys: list[str]
     count: int
+    unscored: bool
 
 
 router = APIRouter(prefix="/api/result-sets", tags=["result-sets"])
@@ -182,6 +183,9 @@ async def download_of(
         "coordinates": COORDINATES,
     }
     regions = await region_rows(connection, set_id)
+    unscored = await confidence_hidden_on(connection, principal, row.project_id, row.slide_id)
+    if unscored:
+        regions = [replace(region, score=None) for region in regions]
     chunks = await chunk_rows(connection, set_id)
     return row, Download(
         about,
@@ -190,6 +194,7 @@ async def download_of(
         regions,
         [chunk.object_key for chunk in chunks],
         len(regions) + sum(chunk.cell_count for chunk in chunks),
+        unscored,
     )
 
 
@@ -223,7 +228,7 @@ def cell_centre(cell: Cell) -> tuple[float, float]:
     return sum(xs) / len(xs), sum(ys) / len(ys)
 
 
-def cell_feature(cell: Cell, classes: dict[int, SetClass]) -> dict[str, Any]:
+def cell_feature(cell: Cell, download: Download) -> dict[str, Any]:
     return {
         "type": "Feature",
         "geometry": cell_polygon(cell),
@@ -231,8 +236,8 @@ def cell_feature(cell: Cell, classes: dict[int, SetClass]) -> dict[str, Any]:
             "objectType": "detection",
             "name": cell_name(cell),
             "kind": "cell",
-            **classification(classes, cell.class_index),
-            **measurements(cell.score),
+            **classification(download.classes, cell.class_index),
+            **measurements(None if download.unscored else cell.score),
         },
     }
 
@@ -265,7 +270,7 @@ async def geojson_body(download: Download, store: ResultStore) -> AsyncIterator[
     yield joined((region_feature(region, download.classes) for region in download.regions), True)
     for key in download.chunk_keys:
         cells = await read_chunk(store, key)
-        yield joined((cell_feature(cell, download.classes) for cell in cells), not written)
+        yield joined((cell_feature(cell, download) for cell in cells), not written)
         written = written or bool(cells)
     yield b"]}"
 
@@ -323,7 +328,7 @@ async def csv_body(download: Download, store: ResultStore) -> AsyncIterator[byte
                     "cell",
                     *(number(value) for value in cell_centre(cell)),
                     class_name(download.classes, cell.class_index),
-                    confidence_text(cell.score),
+                    confidence_text(None if download.unscored else cell.score),
                 )
                 for cell in cells
             ]
@@ -385,6 +390,8 @@ def png_of(grid: bytes, facts: dict[str, Any], about: dict[str, Any]) -> bytes:
 
 
 async def heatmap_png(row: Any, download: Download, store: ResultStore) -> bytes:
+    if download.unscored:
+        raise NoHeatmapError
     prefix = result_set_prefix(row.tenant_id, row.slide_id, row.id)
     try:
         facts = json.loads(await store.get(f"{prefix}{HEATMAP_FACTS}"))

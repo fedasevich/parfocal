@@ -70,7 +70,7 @@ export function confidenceChip(
   confidence: ReviewConfidence,
   typer: TyperEvidence = reviewTyper,
 ): AiCertainty | null {
-  if (confidence === "hidden") return null;
+  if (confidence === "hidden" || object.score === null) return null;
   const calls = [{ label: object.class_name, probability: object.score }];
   const band = aiWording(calls, wordingOfDisplay[confidence], typer).band;
   if (confidence === "color") return { form: "color", text: bandSure[band], band };
@@ -83,6 +83,7 @@ export function sureText(
   confidence: ReviewConfidence,
   typer: TyperEvidence = reviewTyper,
 ) {
+  if (object.score === null) return "";
   const calls = [{ label: object.class_name, probability: object.score }];
   const shown = aiWording(calls, wordingOfDisplay[confidence], typer);
   if (shown.mode === "percent") {

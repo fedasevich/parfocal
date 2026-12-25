@@ -742,7 +742,9 @@ async def heatmap_row(
 ) -> Any:
     row = await set_row(connection, principal, result_set_id)
     await require_ai_shown(connection, principal, row.project_id, row.slide_id)
-    if row.status != ResultStatus.READY:
+    if row.status != ResultStatus.READY or await confidence_hidden_on(
+        connection, principal, row.project_id, row.slide_id
+    ):
         raise NoHeatmapError
     return row
 

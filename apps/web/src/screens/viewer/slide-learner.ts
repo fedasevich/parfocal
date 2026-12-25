@@ -13,7 +13,7 @@ export type LearnerCell = {
   object: string;
   class_name: string;
   other_class?: string | null | undefined;
-  score: number;
+  score: number | null;
 };
 
 export type LearnerChange = {
@@ -83,8 +83,9 @@ export type SlideLearner = {
 };
 
 export function typerProbabilities(cell: LearnerCell): Record<string, number> {
-  const probabilities: Record<string, number> = { [cell.class_name]: cell.score };
-  if (cell.other_class) probabilities[cell.other_class] = 1 - cell.score;
+  const score = cell.score ?? 1;
+  const probabilities: Record<string, number> = { [cell.class_name]: score };
+  if (cell.other_class) probabilities[cell.other_class] = 1 - score;
   return probabilities;
 }
 

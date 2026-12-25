@@ -166,7 +166,7 @@ type Placeable = {
   readonly object: string;
   readonly kind?: string;
   readonly class_name: string;
-  readonly score: number;
+  readonly score: number | null;
   readonly outline?: number[] | null;
 };
 
@@ -203,7 +203,7 @@ export function placedObjects(
             kind: item.kind === "cell" ? ("cell" as const) : ("region" as const),
             ring: item.outline,
             ...painted(paintFor(item.class_name, projectClasses, null, palette)),
-            score: item.score,
+            score: item.score ?? 1,
           },
         ]
       : [],

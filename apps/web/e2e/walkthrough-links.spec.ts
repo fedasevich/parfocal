@@ -40,7 +40,10 @@ test("the submitted page with no slide goes to the task instead of loading forev
   page,
 }) => {
   await page.goto(`/tasks/${rt14}/submitted`);
-  await expect(page).toHaveURL(new RegExp(`/projects/${p07}/slides/[0-9a-f-]+\\?task=${rt14}`));
+  await expect(page).toHaveURL(
+    ({ pathname, searchParams }) =>
+      pathname.startsWith(`/projects/${p07}/slides/`) && searchParams.get("task") === rt14,
+  );
   await expect(page.getByText("Loading the review")).toHaveCount(0);
 });
 
@@ -120,7 +123,10 @@ test("unknown mode and tab values leave the address and say nothing wrong", asyn
 
 test("natural addresses go to the page they mean", async ({ page }) => {
   await page.goto(`/tasks/${rt14}`);
-  await expect(page).toHaveURL(new RegExp(`/projects/${p07}/slides/[0-9a-f-]+\\?task=${rt14}`));
+  await expect(page).toHaveURL(
+    ({ pathname, searchParams }) =>
+      pathname.startsWith(`/projects/${p07}/slides/`) && searchParams.get("task") === rt14,
+  );
   await page.goto("/projects");
   await expect(page).toHaveURL(/\/$/);
 });

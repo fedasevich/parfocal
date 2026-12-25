@@ -160,7 +160,7 @@ export function CellsGrid({
             ringed={confirming && !value}
             dimmed={confirming && Boolean(value)}
             ai={
-              type === cell.class_name
+              type === cell.class_name && cell.score !== null
                 ? {
                     calls: [{ label: typeName, probability: cell.score }],
                     typer: reviewTyper,

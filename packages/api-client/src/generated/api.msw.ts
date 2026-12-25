@@ -8278,7 +8278,10 @@ export const getListReviewObjectsResponseMock = (
       kind: faker.helpers.arrayElement(["region", "cell"] as const),
       number: faker.number.int(),
       class_name: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      score: faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+      score: faker.helpers.arrayElement([
+        faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+        null,
+      ]),
       size_mm: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
       other_class: faker.helpers.arrayElement([
         faker.string.alpha({ length: { min: 10, max: 20 } }),

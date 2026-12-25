@@ -10,6 +10,7 @@ import { useHotkeys } from "../keys/use-hotkeys.ts";
 import { useAnswerKeys } from "../screens/review/answer-keys.ts";
 import { answersOf, countWord } from "../screens/review/decision-style.ts";
 import type { ReviewSession } from "../screens/review/review-data.ts";
+import { scoreOf } from "../screens/review/score-of.ts";
 import { useScoreHidden } from "./use-score-hidden.ts";
 
 const tone = { agree: "ok", disagree: "bad", unsure: "warn" } as const;
@@ -61,11 +62,11 @@ export function StageFocusCard({
   readOnly?: boolean;
 }) {
   const { t } = useLingui();
-  const scoreHidden = useScoreHidden();
+  const scoreHidden = useScoreHidden() || object.score === null;
   const decision = session.decisions.get(object.object);
   const keys = readOnly ? [] : answersOf(session.style, session.classes, object);
   useAnswerKeys(keys, onAnswer, keysLive && !readOnly);
-  const score = Math.round(object.score * 100);
+  const score = Math.round(scoreOf(object) * 100);
   return (
     <FocusCard
       className="right-3.5 bottom-3.5"

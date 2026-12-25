@@ -92,7 +92,7 @@ export function RunningObjects({
               </small>
             </span>
             <span className="font-mono text-fg-dim">
-              {scoreHidden ? "" : item.score.toFixed(2)}
+              {scoreHidden ? "" : item.score?.toFixed(2)}
             </span>
             <span className="font-mono text-fg-dim">
               {item.size_mm == null ? "" : formatMillimetres(item.size_mm)}

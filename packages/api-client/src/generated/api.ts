@@ -6766,11 +6766,7 @@ export interface ReviewObject {
   kind: ReviewObjectKind;
   number: number;
   class_name: string;
-  /**
-   * @minimum 0
-   * @maximum 1
-   */
-  score: number;
+  score: number | null;
   size_mm: number | null;
   other_class: string | null;
   probabilities?: ClassShare[] | null;

@@ -98,6 +98,7 @@ test("an Immune answer in the check-cells task does not end the change-type task
       .filter({ hasNotText: / 0 open$/ })
       .first()
       .getByRole("button")
+      .first()
       .click();
     await expect(card).toHaveAttribute("data-object", /\S/);
     await page.getByTestId("cell-type-bar").getByRole("button", { name: type }).click();

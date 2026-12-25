@@ -1,7 +1,7 @@
 import json
 import uuid
 from collections.abc import AsyncIterator, Iterable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import StrEnum
 from typing import Any
 
@@ -14,7 +14,7 @@ from parfocal_api.annotate_layer import readable_layer
 from parfocal_api.annotations import LETTERS as ANNOTATION_LETTERS
 from parfocal_api.annotations import PERSON_MADE_AI_KINDS
 from parfocal_api.blind_first import seen_by
-from parfocal_api.blinding import require_ai_shown, user_of
+from parfocal_api.blinding import confidence_hidden_on, require_ai_shown, user_of
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.evaluation import class_names
 from parfocal_api.permissions import Permission, require
@@ -87,6 +87,7 @@ class Plan:
     rows: list[Feature]
     chunk_keys: list[str]
     cell_classes: dict[int, str]
+    unscored: bool = False
 
 
 router = APIRouter(prefix="/api/slides/{slide_id}/export", tags=["annotations"])
@@ -147,15 +148,15 @@ def flatgeobuf_feature(feature: Feature, where: tuple[str, str | None, str]) -> 
     return flatgeobuf.feature(feature.geometry, COLUMNS, values)
 
 
-def cell_feature(cell: Cell, classes: dict[int, str]) -> Feature:
+def cell_feature(cell: Cell, plan: Plan) -> Feature:
     points = [[cell.ring[i], cell.ring[i + 1]] for i in range(0, len(cell.ring), 2)]
     return Feature(
         "cell",
         ObjectId(Letter.CELL, cell.number, region=cell.region or None),
         {"type": "Polygon", "coordinates": [[*points, points[0]]]},
-        classes.get(cell.class_index),
+        plan.cell_classes.get(cell.class_index),
         "ai",
-        cell.score,
+        None if plan.unscored else cell.score,
     )
 
 
@@ -194,9 +195,7 @@ async def body(plan: Plan, format: ExportFormat, store: ResultStore) -> AsyncIte
     yield encoded(plan.rows, plan, format, first=True)
     for key in plan.chunk_keys:
         cells = await read_chunk(store, key)
-        yield encoded(
-            (cell_feature(cell, plan.cell_classes) for cell in cells), plan, format, not written
-        )
+        yield encoded((cell_feature(cell, plan) for cell in cells), plan, format, not written)
         written = written or bool(cells)
     if format is not ExportFormat.FLATGEOBUF:
         yield b"]}"
@@ -339,6 +338,9 @@ async def plan_of(
     await require_ai_shown(connection, principal, found.project_id, slide_id)
     classes = await set_classes(connection, result_set_id, names)
     ai = await ai_rows(connection, result_set_id, classes)
+    unscored = await confidence_hidden_on(connection, principal, found.project_id, slide_id)
+    if unscored:
+        ai = [replace(item, score=None) for item in ai]
     chunks = await chunk_rows(connection, result_set_id)
     name = await connection.scalar(
         select(result_sets.c.name).where(result_sets.c.id == result_set_id)
@@ -350,6 +352,7 @@ async def plan_of(
         [*ai, *rows],
         [chunk.object_key for chunk in chunks],
         classes,
+        unscored,
     )
 
 

@@ -107,6 +107,7 @@ export function shownCall(
   if (object === undefined || object.kind !== "cell") return {};
   const classId = classes.find((item) => item.name === object.class_name)?.id;
   if (classId === undefined) return {};
+  if (object.score === null) return { ai_class_id: classId };
   return { ai_class_id: classId, ai_score: Math.round(object.score * scoreByte) };
 }
 

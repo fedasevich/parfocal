@@ -10,10 +10,10 @@ test("the issue states index opens from the prototype index with every flow", as
   await expect(page).toHaveURL(/\/issue-states$/);
   await expect(page.getByRole("heading", { name: "Issue states", level: 1 })).toBeVisible();
   const index = page.getByTestId("issue-states");
-  await expect(index.getByRole("region")).toHaveCount(15);
+  await expect(index.getByRole("region")).toHaveCount(14);
   await expect(index.locator("a[data-page-link]")).toHaveCount(5);
-  await expect(index.locator("[data-issue-state]")).toHaveCount(39);
-  await expect(index.locator("a[data-state-button]")).toHaveCount(46);
+  await expect(index.locator("[data-issue-state]")).toHaveCount(34);
+  await expect(index.locator("a[data-state-button]")).toHaveCount(41);
   await expect(index.locator("button[data-state-button][aria-disabled=true]")).toHaveCount(0);
 });
 
@@ -26,7 +26,7 @@ for (const part of parts) {
     page.on("pageerror", (error) => errors.push(error.message));
     await page.goto("/issue-states");
     const links = page.getByTestId("issue-states").locator("a[data-state-button]");
-    await expect(links).toHaveCount(46);
+    await expect(links).toHaveCount(41);
     const targets = await links.evaluateAll((anchors) =>
       anchors.map((anchor) => ({
         key: anchor.getAttribute("data-state-button") ?? "",
@@ -35,7 +35,7 @@ for (const part of parts) {
     );
     for (const { key, href } of inPart(targets, part)) {
       const [screen, scene = ""] = key.split(":");
-      const kept = screen === "disagree" ? null : scene;
+      const kept = ["disagree", "guided", "viewer"].includes(screen ?? "") ? null : scene;
       expect(new URL(href, "http://localhost").searchParams.get("scene"), key).toBe(kept);
       await page.goto(href);
       await expect(page.locator("main, [role=dialog], h1, h2").first(), key).toBeVisible();

@@ -192,22 +192,35 @@ for (const fault of ["500", "offline"] as const) {
   });
 }
 
-const reviewPages: [string, string][] = [
-  ["Guided review", `/tasks/${task}/guided?slide=00000000-0000-4000-8005-000000000001&scene=grid`],
-  ["Cells view", `/tasks/${task}/cells?slide=00000000-0000-4000-8005-000000000001&scene=grid`],
-  ["Comments view", `/tasks/${task}/comments?slide=00000000-0000-4000-8005-000000000001`],
-];
-
-for (const [name, path] of reviewPages) {
-  test(`${name} says that it could not load and loads on Try again`, async ({ page }) => {
+for (const view of ["guided", "cells"]) {
+  test(`${view} review says that it could not be shown and Try again opens the slide`, async ({
+    page,
+  }) => {
     await failRequests(page, "500");
-    await page.goto(path);
-    await expect(errors(page)).toContainText("could not load", { timeout: 20_000 });
+    await page.goto(`/tasks/${task}/${view}?slide=00000000-0000-4000-8005-000000000001`);
+    await expect(page.getByRole("alert")).toContainText("The page could not be shown", {
+      timeout: 20_000,
+    });
     await expect(page.getByRole("status", { name: /^Loading/ })).toHaveCount(0);
-    await setFault(page, "none");
-    await retryAll(page);
+    await page.addInitScript(() => {
+      (window as unknown as { fault: string }).fault = "none";
+    });
+    await page.getByRole("button", { name: "Try again" }).click();
+    await expect(page.getByTestId("slide-stage")).toHaveAttribute("data-state", "ready", {
+      timeout: 20_000,
+    });
+    expect(new URL(page.url()).searchParams.get("mode")).toBe(view);
   });
 }
+
+test("Comments view says that it could not load and loads on Try again", async ({ page }) => {
+  await failRequests(page, "500");
+  await page.goto(`/tasks/${task}/comments?slide=00000000-0000-4000-8005-000000000001`);
+  await expect(errors(page)).toContainText("could not load", { timeout: 20_000 });
+  await expect(page.getByRole("status", { name: /^Loading/ })).toHaveCount(0);
+  await setFault(page, "none");
+  await retryAll(page);
+});
 
 test("comments that alone fail do not look like an empty list", async ({ page }) => {
   await failRequests(page, "500", "/threads");

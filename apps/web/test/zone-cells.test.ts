@@ -33,7 +33,7 @@ test("zones hold only unsure cells, most contested first", () => {
   assert.ok(zones.length > 0);
   for (const zone of zones) {
     assert.ok(zone.cells.every(isUnsureCell));
-    const gaps = zone.cells.map((cell) => Math.abs(cell.score - 0.5));
+    const gaps = zone.cells.map((cell) => Math.abs((cell.score ?? 0) - 0.5));
     assert.deepEqual(
       gaps,
       [...gaps].sort((a, b) => a - b),

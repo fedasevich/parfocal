@@ -8,7 +8,7 @@ from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.annotations import code_of as added_code
-from parfocal_api.blinding import ai_hidden_on, sees_reviewer, user_of
+from parfocal_api.blinding import ai_hidden_on, confidence_hidden_on, sees_reviewer, user_of
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.disagreements import choice_value
 from parfocal_api.evaluation import AREAS, agreed_outlines
@@ -372,6 +372,8 @@ async def get_slide_result_stats(
             reviewers=reviewers,
         )
     total, classes, bins = await counts_of(connection, set_id)
+    if await confidence_hidden_on(connection, principal, row.project_id, slide_id):
+        bins = [0] * BINS
     return SlideResultStats(
         task_id=task_id,
         slide_id=slide_id,

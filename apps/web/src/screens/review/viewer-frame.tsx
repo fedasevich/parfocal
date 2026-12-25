@@ -416,7 +416,7 @@ function RegionShape({ outline }: { outline: readonly number[] | null | undefine
 }
 
 function ListScore({ item, confidence }: { item: ReviewObject; confidence: ReviewConfidence }) {
-  if (confidence === "number") return item.score.toFixed(2);
+  if (confidence === "number") return item.score?.toFixed(2) ?? null;
   const chip = confidenceChip(item, confidence);
   if (chip === null) return null;
   if (chip.form !== "color") {

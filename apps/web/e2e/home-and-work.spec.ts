@@ -226,13 +226,25 @@ test("To review continues into guided review at the next open object in one acti
   await expect(tasks).toContainText("Sentinel node AI evaluation · Tumor regions: all · due");
   await expect(tasks.getByText("Blind").first()).toBeVisible();
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/slides\/[0-9a-f-]+\?object=T5&task=[0-9a-f-]+&mode=guided$/);
+  await expect(page).toHaveURL(
+    ({ pathname, searchParams }) =>
+      pathname.includes("/slides/") &&
+      searchParams.get("object") === "T5" &&
+      searchParams.has("task") &&
+      searchParams.get("mode") === "guided",
+  );
   await expect(page.getByTestId("stage-review-objects")).toHaveAttribute("data-current", "T5", {
     timeout: 60_000,
   });
   await page.goBack();
   await page.getByRole("button", { name: /^Continue reviewing/ }).click();
-  await expect(page).toHaveURL(/\/slides\/[0-9a-f-]+\?object=T5&task=[0-9a-f-]+&mode=guided$/);
+  await expect(page).toHaveURL(
+    ({ pathname, searchParams }) =>
+      pathname.includes("/slides/") &&
+      searchParams.get("object") === "T5" &&
+      searchParams.has("task") &&
+      searchParams.get("mode") === "guided",
+  );
   const url = new URL(page.url());
   url.searchParams.set("object", "T3");
   await page.goto(url.toString());

@@ -30,7 +30,7 @@ from parfocal_api.annotations import (
 )
 from parfocal_api.audit import AuditAction, AuditTarget
 from parfocal_api.blind_first import held_by, seen_by
-from parfocal_api.blinding import require_ai_shown
+from parfocal_api.blinding import confidence_hidden_on, require_ai_shown
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.numbering import reserve
 from parfocal_api.permissions import Permission, require
@@ -1055,6 +1055,7 @@ async def list_shared_ai_objects(
     region_total, cell_total = await ai_counts(connection, set_id)
     classes = await class_ids(connection, set_id)
     states = await check_states(connection, task_id, slide_id)
+    unscored = await confidence_hidden_on(connection, principal, row.project_id, slide_id)
 
     def check(letter: Letter, number: int) -> CheckState:
         return states.get((slide_id, letter, number), CheckState.UNCHECKED)
@@ -1065,7 +1066,7 @@ async def list_shared_ai_objects(
             kind="region",
             number=item.number,
             class_id=None if item.class_index is None else classes.get(item.class_index),
-            score=fraction(item.score),
+            score=None if unscored else fraction(item.score),
             probabilities=None,
             geometry=json.loads(item.geojson),
             check=check(Letter.REGION, item.number),
@@ -1083,8 +1084,8 @@ async def list_shared_ai_objects(
                 kind="cell",
                 number=cell.number,
                 class_id=classes.get(cell.class_index),
-                score=fraction(cell.score),
-                probabilities=class_probabilities(cell, classes, temperature),
+                score=None if unscored else fraction(cell.score),
+                probabilities=None if unscored else class_probabilities(cell, classes, temperature),
                 geometry=cell_outline(cell.ring),
                 check=check(Letter.CELL, cell.number),
             )

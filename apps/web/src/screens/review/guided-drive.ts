@@ -1,4 +1,5 @@
 import type { ReviewObject } from "@parfocal/api-client";
+import { scoreOf } from "./score-of.ts";
 
 function hashOf(text: string) {
   let hash = 2166136261;
@@ -10,7 +11,7 @@ const byObject = (a: ReviewObject, b: ReviewObject) => a.object.localeCompare(b.
 
 const sorters: Record<string, (seed: string) => (a: ReviewObject, b: ReviewObject) => number> = {
   size: () => (a, b) => (b.size_mm ?? -1) - (a.size_mm ?? -1) || byObject(a, b),
-  leastsure: () => (a, b) => a.score - b.score || byObject(a, b),
+  leastsure: () => (a, b) => scoreOf(a) - scoreOf(b) || byObject(a, b),
   random: (seed) => (a, b) =>
     hashOf(`${seed}:${a.object}`) - hashOf(`${seed}:${b.object}`) || byObject(a, b),
 };

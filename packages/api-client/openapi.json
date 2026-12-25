@@ -84361,9 +84361,16 @@
             "title": "Class Name"
           },
           "score": {
-            "type": "number",
-            "maximum": 1.0,
-            "minimum": 0.0,
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Score"
           },
           "size_mm": {
