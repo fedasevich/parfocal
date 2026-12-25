@@ -128,6 +128,31 @@ test("the docked compare screen keeps the Linked pill above the dock", async ({ 
   const dock = await boxOf(page, '[data-slot="stage-tools"]');
   if (!pillBox) throw new Error("No pill box");
   expect(pillBox.y + pillBox.height).toBeLessThanOrEqual(dock.y);
+  for (const side of ["left", "right"]) {
+    const turn = await boxOf(page, `fieldset:has([data-testid="rotation-${side}"])`);
+    expect(turn.y + turn.height).toBeLessThanOrEqual(pillBox.y);
+  }
+});
+
+test("the Linked bar stays inside a narrow compare stage and clear of the turn controls", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1024, height: 800 });
+  await page.goto(`/projects/${p07}/slides/${a1}?layout=compare`);
+  const pill = page.getByText("Linked: pan and zoom move both").locator("..");
+  await expect(pill).toBeVisible({ timeout: 25_000 });
+  const stage = await pill.evaluate((element) => {
+    const box = (element as HTMLElement).offsetParent?.getBoundingClientRect();
+    return box && { left: box.left, right: box.right };
+  });
+  const pillBox = await pill.boundingBox();
+  if (!pillBox || !stage) throw new Error("No pill box");
+  expect(pillBox.x).toBeGreaterThanOrEqual(stage.left);
+  expect(pillBox.x + pillBox.width).toBeLessThanOrEqual(stage.right);
+  for (const side of ["left", "right"]) {
+    const turn = await boxOf(page, `fieldset:has([data-testid="rotation-${side}"])`);
+    expect(turn.y + turn.height).toBeLessThanOrEqual(pillBox.y);
+  }
 });
 
 test("the dock is 48 px tall with 36 px tools", async ({ page }) => {

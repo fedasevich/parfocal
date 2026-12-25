@@ -1,7 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
 import { Button } from "@parfocal/ui/components/button";
 import type { PaneSide } from "@parfocal/ui/components/viewer-tools";
-import { type KeyboardEvent, useRef, useState } from "react";
+import { type KeyboardEvent, type ReactNode, useRef, useState } from "react";
 import { paneName } from "../screens/viewer-tools/compare-layout.ts";
 import {
   formatDegrees,
@@ -10,6 +10,7 @@ import {
   type TurnChange,
   wrapDegrees,
 } from "../screens/viewer-tools/link-camera.ts";
+import { useToolsLayout } from "../shell/tools-layout.ts";
 
 const fineStep = 1;
 
@@ -89,7 +90,7 @@ export function PaneTurn({
           autoComplete="off"
           spellCheck={false}
           size={5}
-          className={`w-12 bg-transparent py-0.5 pl-1.5 text-right outline-none ${invalid ? "text-bad" : ""}`}
+          className={`h-6 w-12 bg-transparent py-0.5 pl-1.5 text-right outline-none ${invalid ? "text-bad" : ""}`}
           value={draft ?? shown}
           onFocus={(event) => {
             setDraft(shown);
@@ -120,5 +121,16 @@ export function PaneTurn({
         0°
       </Button>
     </fieldset>
+  );
+}
+
+export function PaneTurnPlace({ children }: { children: ReactNode }) {
+  const docked = useToolsLayout() === "dock";
+  return (
+    <div
+      className={`pointer-events-auto absolute right-3 z-4 ${docked ? "bottom-36" : "bottom-20"}`}
+    >
+      {children}
+    </div>
   );
 }

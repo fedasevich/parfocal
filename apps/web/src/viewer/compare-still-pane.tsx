@@ -10,7 +10,7 @@ import { turnedHost } from "../screens/viewer-tools/compare-frame.ts";
 import { paneName } from "../screens/viewer-tools/compare-layout.ts";
 import type { TurnChange } from "../screens/viewer-tools/link-camera.ts";
 import type { PaneBox } from "./compare-home.tsx";
-import { PaneTurn } from "./pane-turn.tsx";
+import { PaneTurn, PaneTurnPlace } from "./pane-turn.tsx";
 import { type StillDrawChoices, StillEngine, type StillObject } from "./still-engine.tsx";
 import type { StillFrame } from "./still-frame.ts";
 import type { RasterData } from "./viewer-engine.ts";
@@ -130,14 +130,14 @@ export function CompareStillPane({
             return (
               <>
                 {overlay(drawn, size)}
-                <div className="absolute right-3 bottom-16 z-4">
+                <PaneTurnPlace>
                   <PaneTurn
                     side={side}
                     rotation={rotation}
                     together={together}
                     onTurn={(change) => onRotate(drawn, change)}
                   />
-                </div>
+                </PaneTurnPlace>
               </>
             );
           }}

@@ -659,7 +659,7 @@ export function useCompare(input: CompareInput | null): StageCompare | null {
       {options ? controls : null}
       <StageCard
         data-slot="floating-pill"
-        className={`absolute ${docked ? "bottom-[4.75rem]" : "bottom-4"} left-1/2 z-20 flex min-h-8 -translate-x-1/2 items-center gap-3 px-3 py-1.25 text-caption whitespace-nowrap`}
+        className={`absolute ${docked ? "bottom-[4.75rem]" : "bottom-4"} left-1/2 z-20 flex min-h-8 w-max max-w-[calc(100%-1.5rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-x-3 gap-y-1 px-3 py-1.25 text-caption whitespace-nowrap`}
         onPointerLeave={() => sender.leave()}
       >
         <span>

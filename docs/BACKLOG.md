@@ -5625,7 +5625,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Found 2026-12-25 by reading (PILOT-115, reread the viewer's code), and not yet run: when the window gets narrower than 768 px, the viewer changes to its narrow page and a note that is being written may be lost.
   Done when a browser test writes a note, makes the window narrow and wide again, and finds the text, or shows that it was never lost.
   Depends on nothing. Size: S.
-- [ ] PILOT-123 · The list of AI objects takes one tab stop and not one per object
+- [x] PILOT-123 · The list of AI objects takes one tab stop and not one per object
   Found 2026-12-25 while the accessibility check of the 5,000 objects page was measured (TEST-065, the tests fail only when the app is wrong): every row of the list is a tab stop, so a person who uses the keyboard has to press Tab up to 5,000 times to get past it.
   The list takes one tab stop, the arrow keys, Home and End move inside it, and the row in focus is scrolled into view and announced with its place, as in the other lists of the app. The shortcuts that work on a selected object stay as they are.
   Done when a browser test reaches the control after the list with one Tab, moves through the list with the arrow keys, and finds the focus where it was after a new selection.

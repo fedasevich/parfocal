@@ -34,7 +34,7 @@ const zippedNames = async (page: Page, click: () => Promise<void>) => {
 test("a signed off task row menu offers the report and the data files beside Evaluation", async ({
   page,
 }) => {
-  await page.goto(`/projects/${p07}?tab=tasks`);
+  await page.goto(`/projects/${p07}?tab=tasks&as=DH`);
   const row = page.getByTestId("task-row").filter({ hasText: "RT-09" });
   await expect(row).toContainText("Signed off");
   const more = row.getByRole("button", { name: "More actions for RT-09" });
@@ -69,7 +69,7 @@ test("a signed off task row menu offers the report and the data files beside Eva
 test("a task that is still in review has no dataset, report or data files in its row menu", async ({
   page,
 }) => {
-  await page.goto(`/projects/${p07}?tab=tasks`);
+  await page.goto(`/projects/${p07}?tab=tasks&as=DH`);
   const open = page
     .getByTestId("task-row")
     .filter({ hasText: /RT-\d+/ })
@@ -104,7 +104,7 @@ test("Evaluation keeps the report apart from the data files and downloads each",
 });
 
 test("the Review tasks tab searches and filters by status", async ({ page }) => {
-  await page.goto(`/projects/${p07}?tab=tasks`);
+  await page.goto(`/projects/${p07}?tab=tasks&as=DH`);
   const rows = page.getByTestId("task-row");
   await expect(rows.filter({ hasText: "RT-14" })).toBeVisible();
   const all = await rows.count();
@@ -133,7 +133,7 @@ test("the row menu of an annotate task offers its dataset before the task detail
   page,
 }) => {
   await holdApi(page, `/api/review-tasks/${annotateTask}`);
-  await page.goto(`/projects/${p07}?tab=tasks`);
+  await page.goto(`/projects/${p07}?tab=tasks&as=DH`);
   const row = page.getByTestId("task-row").filter({ hasText: "AT-21" });
   await row.getByTestId("task-row-menu").click();
   await expect(page.getByRole("menuitem", { name: "Dataset" })).toBeVisible();
@@ -143,7 +143,7 @@ test("the row menu of an annotate task offers its dataset before the task detail
 
 test("a task row gives no status until the states of the task have arrived", async ({ page }) => {
   await holdApi(page, "/states");
-  await page.goto(`/projects/${p07}?tab=tasks`);
+  await page.goto(`/projects/${p07}?tab=tasks&as=DH`);
   const row = page.getByTestId("task-row").filter({ hasText: "RT-09" });
   await expect(row).toBeVisible();
   await expect(row).not.toContainText("Assigned");

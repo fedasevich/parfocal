@@ -2,6 +2,7 @@ import { useLingui } from "@lingui/react/macro";
 import { PaneHeader, PanePicker, type PaneSlide } from "@parfocal/ui/components/viewer-tools";
 import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { Camera } from "../screens/review/slide-still.tsx";
+import { PaneTurnPlace } from "./pane-turn.tsx";
 import { overviewFrame, type StillFrame, stillCameraOf } from "./still-frame.ts";
 import type { ViewerEngine } from "./viewer-engine.ts";
 
@@ -83,9 +84,7 @@ export function CompareHomePane({
       {link.turned !== null || camera === null || size.width === 0
         ? null
         : link.overlay(camera, size)}
-      {link.turned === null ? (
-        <div className="pointer-events-auto absolute right-3 bottom-16 z-4">{link.turn}</div>
-      ) : null}
+      {link.turned === null ? <PaneTurnPlace>{link.turn}</PaneTurnPlace> : null}
       {link.setChooser === null ? null : (
         <div className="pointer-events-auto absolute top-12 left-3 z-4">{link.setChooser}</div>
       )}
