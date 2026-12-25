@@ -5,6 +5,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@parfocal/ui/components
 import { ProgressRing } from "@parfocal/ui/components/progress-meter";
 import { ReviewProgressPopover } from "@parfocal/ui/components/review-popovers";
 import { ViewedRing } from "@parfocal/ui/components/viewed-ring";
+import { useState } from "react";
 import { formatDue } from "../screens/format.ts";
 import { okData } from "../screens/placeholder.tsx";
 import type { LiveReview } from "./live-review.ts";
@@ -46,6 +47,7 @@ export function LiveProgress({
   onPeek,
   onOpenSlide,
 }: LiveProgressProps) {
+  const [open, setOpen] = useState(false);
   const { t } = useLingui();
   const me = okData(useGetMe().data)?.user_id;
   const position = list.position;
@@ -91,7 +93,7 @@ export function LiveProgress({
   return (
     <>
       {ring}
-      <Popover>
+      <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger
           data-testid="progress-trigger"
           aria-haspopup="dialog"
@@ -113,7 +115,10 @@ export function LiveProgress({
             slide={review?.split ?? liveDecisionSplit(load.decisions, objectTotal)}
             added={review?.added}
             seenPercent={percent ?? undefined}
-            onWholeSlide={onPeek}
+            onWholeSlide={() => {
+              setOpen(false);
+              onPeek();
+            }}
             placeKnown={placeKnown}
             position={position}
             slideTotal={list.total}
