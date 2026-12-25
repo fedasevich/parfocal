@@ -625,12 +625,10 @@ def fleiss_interval(
     return bootstrap(summaries, sample_fleiss, resamples=resamples, seed=seed)
 
 
-def full_rater_rows(objects: Iterable[AiObject]) -> tuple[list[str], list[AiObject]]:
+def full_rater_rows(objects: Iterable[AiObject]) -> list[AiObject]:
     items = list(objects)
-    reviewers = {person for item in items for person in item.decisions}
-    if len(reviewers) < 3:
-        return [], []
-    return sorted(reviewers), [item for item in items if set(item.decisions) == reviewers]
+    raters = max((len(item.decisions) for item in items), default=0)
+    return [item for item in items if len(item.decisions) == raters] if raters > 2 else []
 
 
 def rater_counts(items: Iterable[AiObject]) -> list[dict[str, int]]:
@@ -644,7 +642,7 @@ def rater_counts(items: Iterable[AiObject]) -> list[dict[str, int]]:
 
 
 def decision_fleiss(objects: Iterable[AiObject]) -> float | None:
-    _, full = full_rater_rows(objects)
+    full = full_rater_rows(objects)
     return fleiss(rater_counts(full)) if full else None
 
 
@@ -655,7 +653,7 @@ def decision_fleiss_interval(
     seed: int = BOOTSTRAP_SEED,
 ) -> Interval | None:
     items = list(objects)
-    _, full = full_rater_rows(items)
+    full = full_rater_rows(items)
     if not full:
         return None
     slide_ids = ordered_slides(items, slides=slides)
