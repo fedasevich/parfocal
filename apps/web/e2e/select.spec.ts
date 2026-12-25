@@ -173,7 +173,9 @@ test("Escape in the middle of a move puts the ruler back", async ({ page }) => {
   await page.mouse.move(box.x + 380, box.y + 260, { steps: 6 });
   await page.keyboard.press("Escape");
   await page.mouse.up();
-  expect(Number(await lineOf(page).getAttribute("x1"))).toBeCloseTo(before, 1);
+  await expect
+    .poll(async () => Number(await lineOf(page).getAttribute("x1")))
+    .toBeCloseTo(before, 1);
   await expect(stage).toHaveAttribute("data-tool", "select");
 });
 

@@ -54,7 +54,7 @@ import {
   landingPower,
   stageCalmView,
 } from "./calm-camera.ts";
-import { reviewObjectOf } from "./focus-object.ts";
+import { onSlideAs, reviewObjectOf } from "./focus-object.ts";
 import { DockCard } from "./inspector-slots.tsx";
 import { flyAtOpening } from "./kept-place.ts";
 import type { ViewerModule } from "./magnification-control.tsx";
@@ -80,6 +80,7 @@ import {
   StageCoachOnSlide,
   StageCoachStepTip,
 } from "./stage-coach.tsx";
+import { StageFateBar } from "./stage-fate-bar.tsx";
 import { StageFocusCard } from "./stage-focus.tsx";
 import {
   cellsInTissueOrder,
@@ -98,7 +99,7 @@ import { RecordedOpinion, StageGuidedReadyCard } from "./stage-opinion.tsx";
 import { StageOpinionBack } from "./stage-opinion-back.tsx";
 import { type OutlineWork, StageOutlineTools } from "./stage-outline-tools.tsx";
 import { StageRecordPart, StageReviewExtras } from "./stage-review-extras.tsx";
-import { type ReviewFate, type ReviewFix, useReviewFixes } from "./stage-review-fixes.ts";
+import { type ReviewFix, useReviewFixes } from "./stage-review-fixes.ts";
 import { ObjectOutlines } from "./stage-review-outlines.tsx";
 import {
   type MergeCandidate,
@@ -106,7 +107,6 @@ import {
   type ShapeTool,
   StageShapeEdit,
   StageShapeEditBar,
-  StageShapeFateBar,
 } from "./stage-shape-edit.tsx";
 import { StageSlideMarks, sampleOf, useSampleCollapsed } from "./stage-slide-marks.tsx";
 import { useHandedInLock } from "./stage-submitted.tsx";
@@ -244,7 +244,12 @@ export function StageReviewObjects({
   const order = objects.map((item) => item.object);
   const decided = new Set([...session.decisions.keys(), ...pending.keys()]);
   const allDecided = order.length > 0 && order.every((id) => decided.has(id));
-  const wanted = reviewObjectOf(object, objects);
+  const everyObject = useMemo(
+    () => [...objects, ...stored.mergedAway],
+    [objects, stored.mergedAway],
+  );
+  const asked = reviewObjectOf(object, everyObject);
+  const wanted = asked === undefined ? undefined : onSlideAs(asked, stored.mergedAway);
   const [chosen, setCurrent] = useState<string | null>(wanted ?? null);
   const [gridOpen, setGridOpen] = useState(cellsGrid);
   const [done, setDone] = useState(false);
@@ -255,7 +260,7 @@ export function StageReviewObjects({
   }
   const hasCells = objects.some((item) => item.kind === "cell");
   const current =
-    chosen ??
+    (chosen === null ? null : onSlideAs(chosen, stored.mergedAway)) ??
     (guided || focus !== null ? (nextOpenObject(order, decided, null) ?? order[0] ?? null) : null);
   const places = useSampledPlaces(session, current);
   const canFix = guided && focus === null && !readOnly && answersOff === undefined;
@@ -475,11 +480,6 @@ export function StageReviewObjects({
         undo: () => unsplit(parent),
       });
     });
-  };
-  const fateLine = (object: string, fate: ReviewFate) => {
-    if (fate.kind === "merged") return t`${object} is merged into ${fate.into}.`;
-    const parts = fate.parts.map((part) => part.object).join(", ");
-    return t`${object} is split into ${parts}.`;
   };
   const mergeCurrent = async () => {
     if (current === null) return;
@@ -911,7 +911,7 @@ export function StageReviewObjects({
       <ObjectOutlines
         engine={engine}
         module={module}
-        objects={objects}
+        objects={everyObject}
         session={session}
         current={current}
         collapsed={collapsed}
@@ -1127,12 +1127,12 @@ export function StageReviewObjects({
               }}
             />
           ) : null}
-          {canFix && current !== null && currentFate !== undefined ? (
-            <StageShapeFateBar
+          {canFix && current !== null ? (
+            <StageFateBar
               object={current}
-              line={fateLine(current, currentFate)}
-              undoLabel={currentFate.kind === "split" ? t`Undo the split` : t`Undo the merge`}
-              onUndo={() => unsplit(currentFate.kind === "split" ? current : currentFate.into)}
+              fates={fixes.fates}
+              mergedAway={stored.mergedAway}
+              onUndo={unsplit}
             />
           ) : null}
           {orderWait ? (
@@ -1141,7 +1141,7 @@ export function StageReviewObjects({
           {typedCell !== null && !readOnly && !busy && typeBarHidden ? (
             <ShowTypeBarButton onShow={() => setTypeBarHidden(false)} />
           ) : null}
-          <StageAiReading slideId={slideId} resultSetId={resultSetId} objects={objects} />
+          <StageAiReading slideId={slideId} resultSetId={resultSetId} objects={everyObject} />
           {readOnly && answersOff !== undefined ? (
             <p
               data-testid="read-only-note"

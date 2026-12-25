@@ -270,6 +270,11 @@ msgstr "\"version\""
 msgid "{0, plural, one {# blind reviewer} other {# blind reviewers}}, {1, plural, one {# adjudicator} other {# adjudicators}}"
 msgstr "{0, plural, one {# blind reviewer} other {# blind reviewers}}, {1, plural, one {# adjudicator} other {# adjudicators}}"
 
+#. placeholder {0}: set.cell_count
+#: src/screens/viewer/result-set-size.tsx
+msgid "{0, plural, one {# cell} other {# cells}}"
+msgstr "{0, plural, one {# cell} other {# cells}}"
+
 #. placeholder {0}: summary.queue.total
 #: src/screens/sign-off/sign-off-screen.tsx
 msgid "{0, plural, one {# disagreement resolved} other {# disagreements resolved}}"
@@ -325,6 +330,11 @@ msgstr "{0, plural, one {# open cell looks like one you corrected.} other {# ope
 #: src/screens/settings/settings-screen.tsx
 msgid "{0, plural, one {# other device is signed in: {names}.} other {# other devices are signed in: {names}.}}"
 msgstr "{0, plural, one {# other device is signed in: {names}.} other {# other devices are signed in: {names}.}}"
+
+#. placeholder {0}: set.region_count
+#: src/screens/viewer/result-set-size.tsx
+msgid "{0, plural, one {# region} other {# regions}}"
+msgstr "{0, plural, one {# region} other {# regions}}"
 
 #. placeholder {0}: missing.length
 #: src/screens/review/first-read.tsx
@@ -2179,6 +2189,15 @@ msgstr "{name} has no cost estimate"
 msgid "{name} is estimated at ${0} a slide, kept out of Parfocal totals"
 msgstr "{name} is estimated at ${0} a slide, kept out of Parfocal totals"
 
+#. placeholder {0}: fate.into
+#: src/viewer/stage-fate-bar.tsx
+msgid "{name} is merged into {0}."
+msgstr "{name} is merged into {0}."
+
+#: src/viewer/stage-fate-bar.tsx
+msgid "{name} is split into {parts}."
+msgstr "{name} is split into {parts}."
+
 #: src/screens/project/task-details-drawer.tsx
 msgid "{names} changed {changes}"
 msgstr "{names} changed {changes}"
@@ -2237,15 +2256,6 @@ msgstr "{names} were assigned"
 #: src/screens/project/task-details-drawer.tsx
 msgid "{names} were nudged"
 msgstr "{names} were nudged"
-
-#. placeholder {0}: fate.into
-#: src/viewer/stage-review-objects.tsx
-msgid "{object} is merged into {0}."
-msgstr "{object} is merged into {0}."
-
-#: src/viewer/stage-review-objects.tsx
-msgid "{object} is split into {parts}."
-msgstr "{object} is split into {parts}."
 
 #: ../../packages/ui/src/components/gallery-tile.tsx
 msgid "{objectId} may not be a nucleus, disagree"
@@ -21637,11 +21647,11 @@ msgstr "Undo all"
 msgid "Undo removals"
 msgstr "Undo removals"
 
-#: src/viewer/stage-review-objects.tsx
+#: src/viewer/stage-fate-bar.tsx
 msgid "Undo the merge"
 msgstr "Undo the merge"
 
-#: src/viewer/stage-review-objects.tsx
+#: src/viewer/stage-fate-bar.tsx
 msgid "Undo the split"
 msgstr "Undo the split"
 

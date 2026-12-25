@@ -105,6 +105,23 @@ def leaves_of(fates: Mapping[Place, Fate], number: int) -> list[Place]:
     )
 
 
+def absorbed(fates: Mapping[Place, Fate]) -> dict[int, int]:
+    found: dict[int, int] = {}
+    for number, split in fates:
+        retired = None if split else fates[(number, split)].retired
+        if retired is None:
+            continue
+        left = (
+            [(number, "")]
+            if retired is Retired.MERGED
+            else [place for place in leaves_of(fates, number) if not fates[place].deleted]
+        )
+        keepers = [keeper_of(fates, place)[0] for place in left]
+        if keepers and number not in keepers:
+            found[number] = keepers[0]
+    return found
+
+
 def swallowed(merges: Merges, drawings: Mapping[Key, Redraw]) -> set[Place]:
     found: set[Place] = set()
     for user_id, place in sorted(merges, key=lambda merge: merge[1]):

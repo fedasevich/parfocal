@@ -120,7 +120,7 @@ test("a row selects its shape, Cmd+G groups, rows drag into the group and the tr
   await expect(page.getByTestId("polygon-shape")).toHaveCount(3);
 });
 
-test("a list of 5000 cells scrolls without a long frame", async ({ page }) => {
+test("a list of 5000 cells scrolls without a long frame", { tag: "@budget" }, async ({ page }) => {
   test.setTimeout(90_000);
   await page.addInitScript(
     ({ key, slide, count }) => {

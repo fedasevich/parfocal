@@ -13,6 +13,16 @@ export function cellNumberOf(object: string | undefined): number | null {
   return found?.[1] === undefined ? null : Number(found[1]);
 }
 
+export function onSlideAs(
+  object: string,
+  mergedAway: readonly {
+    readonly object: string;
+    readonly merged_into?: string | null | undefined;
+  }[],
+): string {
+  return mergedAway.find((item) => item.object === object)?.merged_into ?? object;
+}
+
 export function reviewObjectOf(
   object: string | undefined,
   objects: readonly { readonly object: string; readonly drawn?: boolean | undefined }[],

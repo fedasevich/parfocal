@@ -84471,6 +84471,17 @@
                 "type": "null"
               }
             ]
+          },
+          "merged_into": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Merged Into"
           }
         },
         "type": "object",

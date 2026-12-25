@@ -124,7 +124,7 @@ async function playChapter(page: Page, title: string, reloadAt: number | null) {
       })
       .toMatch(/^(exact|fallback)$/);
     if (!fakeDataFallbacks.some((prefix) => anchorName.startsWith(prefix))) {
-      expect(await bubble.getAttribute("data-match"), `${label} ringed a fallback`).toBe("0");
+      await expect(bubble, `${label} ringed a fallback`).toHaveAttribute("data-match", "0");
     }
     if ((await bubble.getAttribute("data-gpu")) === "yes") {
       await expect(bubble.getByTestId("tour-gpu-note")).toBeVisible();

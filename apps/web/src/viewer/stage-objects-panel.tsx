@@ -203,7 +203,11 @@ export function StageObjectsPanel({
         counts={counts}
         added={session.added.map((item) => item.object)}
       />
-      <AiSays setName={setName} objects={objects} drawnTask={session.task?.drawn} />
+      <AiSays
+        setName={setName}
+        objects={[...objects, ...session.mergedAway]}
+        drawnTask={session.task?.drawn}
+      />
       {places === undefined ? null : (
         <UnsureZoneList
           zones={places.zones}

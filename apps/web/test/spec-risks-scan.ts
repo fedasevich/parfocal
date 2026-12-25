@@ -179,7 +179,7 @@ const expectOf = (statement: Tree): Tree | null => {
 const readsOnce = (statement: Tree): boolean => {
   const [value] = listOf(expectOf(statement)?.["arguments"]);
   return (
-    some(value, (node) => node.type === "AwaitExpression") ||
+    some(value, (node) => node.type === "AwaitExpression" && nameOf(node["argument"]) === "") ||
     some(value, (node) => isCall(node) && methodOf(node) === "url")
   );
 };

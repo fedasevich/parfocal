@@ -123,9 +123,9 @@ test("the arrow keys step one cell each and the camera stays put while the cell 
 }) => {
   const opened = await openCells(page);
   await page.keyboard.press("ArrowRight");
-  expect(await picked(page, "C1")).toEqual(opened);
+  await expect.poll(() => picked(page, "C1")).toEqual(opened);
   await page.keyboard.press("ArrowRight");
-  expect(await picked(page, "C2")).toEqual(opened);
+  await expect.poll(() => picked(page, "C2")).toEqual(opened);
   await page.keyboard.press("ArrowDown");
   const [x = 0, , zoom = 0] = await picked(page, "C3");
   expect(Math.abs(x - 420)).toBeLessThan(1);
@@ -141,7 +141,7 @@ test("the arrow keys step one cell each and the camera stays put while the cell 
   expect(Math.abs((second[0] ?? 0) - 520)).toBeLessThan(1);
   expect(second[2]).toBe(opened[2]);
   await page.keyboard.press("ArrowLeft");
-  expect(await picked(page, "C1")).toEqual(second);
+  await expect.poll(() => picked(page, "C1")).toEqual(second);
 });
 
 async function landFromFarOut(page: Page) {
@@ -162,7 +162,7 @@ test("a cell too small to judge on a 20x slide is flown to at 20x", async ({ pag
     /^Magnification 20×/,
   );
   await page.keyboard.press("ArrowRight");
-  expect((await picked(page, "C2"))[2]).toBe(landed[2]);
+  await expect.poll(async () => (await picked(page, "C2"))[2]).toBe(landed[2]);
 });
 
 test("a cell too small to judge on a 40x slide is flown to at 40x and later steps keep it", async ({
@@ -177,9 +177,9 @@ test("a cell too small to judge on a 40x slide is flown to at 40x and later step
   const bar = page.getByTestId("magnification-bar");
   await expect(bar).toHaveAttribute("aria-label", /^Magnification 40×/);
   await page.keyboard.press("ArrowRight");
-  expect((await picked(page, "C2"))[2]).toBe(landed[2]);
+  await expect.poll(async () => (await picked(page, "C2"))[2]).toBe(landed[2]);
   await page.keyboard.press("ArrowDown");
-  expect((await picked(page, "C3"))[2]).toBe(landed[2]);
+  await expect.poll(async () => (await picked(page, "C3"))[2]).toBe(landed[2]);
   await expect(bar).toHaveAttribute("aria-label", /^Magnification 40×/);
 });
 
@@ -200,7 +200,7 @@ test("a key decision in the strip moves to the next undecided cell", async ({ pa
   await page.keyboard.press("ArrowRight");
   await picked(page, "C1");
   await page.keyboard.press("k");
-  expect(await picked(page, "C2")).toEqual(opened);
+  await expect.poll(() => picked(page, "C2")).toEqual(opened);
   await expect(grid.getByRole("button", { name: /^C1 / })).toHaveAttribute("data-state", "done");
   await page.keyboard.press("ArrowRight");
   await picked(page, "C3");

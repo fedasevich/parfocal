@@ -38,6 +38,7 @@ for (const part of parts) {
       const kept = ["disagree", "guided", "layers", "viewer"].includes(screen ?? "") ? null : scene;
       expect(new URL(href, "http://localhost").searchParams.get("scene"), key).toBe(kept);
       await page.goto(href);
+      await expect(page.getByTestId("fake-data-badge"), key).toBeVisible({ timeout: 20_000 });
       await expect(page.locator("main, [role=dialog], h1, h2").first(), key).toBeVisible();
       await expect(page.getByRole("heading", { name: "Page not found" }), key).toHaveCount(0);
       await expect(page.getByTestId("issue-server-error"), key).toHaveCount(0);

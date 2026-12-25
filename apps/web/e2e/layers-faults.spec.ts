@@ -96,7 +96,7 @@ test("a press that slips in the menu of a layer does not move the layer", async 
   await page.mouse.move(Math.max(at.x, list.x + 20), at.y + 8, { steps: 4 });
   await expect(page.getByTestId("layers-tree").locator("[data-drop]")).toHaveCount(0);
   await page.mouse.up();
-  expect(await groupNames(page)).toEqual(["Layer 1", "Layer 2", "Layer 3"]);
+  await expect.poll(() => groupNames(page)).toEqual(["Layer 1", "Layer 2", "Layer 3"]);
 });
 
 test("Escape lets go of a layer that is being dragged", async ({ page }) => {
@@ -111,7 +111,7 @@ test("Escape lets go of a layer that is being dragged", async ({ page }) => {
   await expect(page.getByTestId("layers-tree").locator("[data-drop]")).toHaveCount(0);
   await page.mouse.move(to.x, to.y + 16, { steps: 2 });
   await page.mouse.up();
-  expect(await groupNames(page)).toEqual(["Layer 1", "Layer 2"]);
+  await expect.poll(() => groupNames(page)).toEqual(["Layer 1", "Layer 2"]);
 });
 
 test("someone who may only look gets no layer controls that do nothing", async ({ page }) => {

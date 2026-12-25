@@ -68,6 +68,7 @@ test("a value read once right after an action is found, and a waiting check is n
     readOnce: 1,
   });
   assert.deepEqual(risksIn(inTest("await b.click(); await expect(b).toHaveCount(1);")), {});
+  assert.deepEqual(risksIn(inTest("await b.click(); expect((await sent).status()).toBe(1);")), {});
   assert.deepEqual(
     risksIn(inTest("await b.click(); await expect.poll(() => b.count()).toBe(1);")),
     {},

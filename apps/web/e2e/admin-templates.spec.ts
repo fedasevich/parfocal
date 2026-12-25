@@ -191,6 +191,6 @@ test("blocks are dragged from the catalogue, reordered, and a drag dropped off t
   await page.mouse.move(grab.x + 30, grab.y + grab.height - 4, { steps: 6 });
   await page.mouse.move(aside.x + aside.width / 2, aside.y + aside.height - 20, { steps: 8 });
   await page.mouse.up();
-  expect(await blockNames()).toEqual(settled);
+  await expect.poll(() => blockNames()).toEqual(settled);
   await expect(page.locator("[data-block].border-t-2, [data-block].border-b-2")).toHaveCount(0);
 });

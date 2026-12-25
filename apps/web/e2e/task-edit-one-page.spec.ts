@@ -71,11 +71,15 @@ test("the task type section changes the type in the same save bar after a warnin
   await type.getByRole("radio", { name: /Annotate/ }).click();
   await type.getByRole("radio", { name: /Check a sample/ }).click();
   await expect(edit.getByRole("status")).toHaveText("1 change: task type");
+  const patched = page.waitForRequest(
+    (request) => request.method() === "PATCH" && request.url().endsWith(rt15),
+  );
   await page.getByTestId("task-edit-save").click();
   await page
     .getByRole("dialog", { name: "Change the type of RT-15?" })
     .getByRole("button", { name: "Save changes" })
     .click();
+  expect((await patched).postDataJSON()).toMatchObject({ kind: "annotate" });
   await expect(page).toHaveURL(/tab=tasks/);
 });
 

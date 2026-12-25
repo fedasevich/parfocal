@@ -18,7 +18,7 @@ import {
   useListThreads,
 } from "@parfocal/api-client";
 import type { ProjectClass } from "@parfocal/ui/components/decision-buttons";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { formatDue } from "../format.ts";
 import type { Loaded } from "../load-failed.tsx";
 import { usePeople } from "../people.ts";
@@ -58,6 +58,11 @@ export const toSlideThreads = (threads: Thread[]): SlideThread[] =>
       : [],
   );
 
+export const onSlideOrMerged = (objects: readonly ReviewObject[] = []) => ({
+  objects: objects.filter((item) => !item.merged_into),
+  mergedAway: objects.filter((item) => item.merged_into),
+});
+
 export type ReviewSession = {
   taskId: string;
   slideId: string;
@@ -67,6 +72,7 @@ export type ReviewSession = {
   slideName: string;
   folderName: string | null;
   objects: ReviewObject[];
+  mergedAway: ReviewObject[];
   added: { object: string; note: string | null }[];
   decisions: Map<string, ReviewDecision>;
   style: ReviewStyle;
@@ -113,6 +119,8 @@ export function useReviewSession(
   );
   const reviewObjects = order === "preparing" ? undefined : answered;
   if (order !== heldOrder) holdOrder(order);
+  const listedObjects = reviewObjects?.objects;
+  const { objects, mergedAway } = useMemo(() => onSlideOrMerged(listedObjects), [listedObjects]);
   const decisionsQuery = useListDecisions(taskId, slideId);
   const decisions = okData(decisionsQuery.data) ?? [];
   const person = usePeople();
@@ -142,7 +150,8 @@ export function useReviewSession(
     taskSub: task?.due_on ? `${projectName} · due ${formatDue(task.due_on)}` : projectName,
     slideName: slide ? `${slide.label} · ${slide.stain}` : (listed?.label ?? ""),
     folderName: slide?.folder_name ?? listed?.folder_name ?? null,
-    objects: reviewObjects?.objects ?? [],
+    objects,
+    mergedAway,
     added: reviewObjects?.added ?? [],
     decisions: new Map(
       decisions.map((decision) => [

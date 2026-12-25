@@ -161,7 +161,9 @@ test("a session recorded in one browser uploads and replays with camera moves in
   );
   const moderator = await other.newPage();
   await moderator.goto("/study/console");
-  expect(await moderator.evaluate(() => localStorage.getItem("parfocal.study"))).toBeNull();
+  await expect
+    .poll(() => moderator.evaluate(() => localStorage.getItem("parfocal.study")))
+    .toBeNull();
 
   const result = moderator.locator(`[data-testid="study-participant-row"][data-code="${code}"]`);
   await expect(result).toBeVisible({ timeout: 30_000 });

@@ -116,6 +116,7 @@ export function KeepPlace({
   onPlace: (place: KeptPlace) => void;
 }) {
   const kept = useRef<KeptPlace | null>(null);
+  const frame = useRef<HTMLDivElement>(null);
   const latest = useRef({ object, onPlace });
   latest.current = { object, onPlace };
   const writeAddress = useRef(() => {
@@ -151,11 +152,23 @@ export function KeepPlace({
       if (resting !== undefined) keep();
     };
     window.addEventListener("pagehide", onLeave, true);
+    const resized = new ResizeObserver(() => {
+      onMove();
+      fitZoom = engine.getFitZoom();
+    });
+    if (frame.current !== null) resized.observe(frame.current);
     return () => {
+      resized.disconnect();
       unsubscribe();
       onLeave();
       window.removeEventListener("pagehide", onLeave, true);
     };
   }, [engine, slideId, touched]);
-  return null;
+  return (
+    <div
+      ref={frame}
+      aria-hidden="true"
+      className="pointer-events-none invisible absolute inset-0"
+    />
+  );
 }

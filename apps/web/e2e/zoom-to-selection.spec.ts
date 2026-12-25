@@ -95,3 +95,17 @@ test("Shift+F fits the focused AI area when no shape is selected", async ({ page
     .poll(() => page.getByTestId("slide-host").getAttribute("data-camera"))
     .not.toBe(camera);
 });
+
+test("plus zooms in 1.35 times and minus goes back", async ({ page }) => {
+  await openSlide(page);
+  const zoomNow = async () => {
+    await settled(page);
+    const camera = await page.getByTestId("slide-host").getAttribute("data-camera");
+    return 2 ** Number((camera ?? "").split(",")[2]);
+  };
+  const start = await zoomNow();
+  await page.keyboard.press("+");
+  await expect.poll(async () => (await zoomNow()) / start).toBeCloseTo(1.35, 2);
+  await page.keyboard.press("-");
+  await expect.poll(async () => (await zoomNow()) / start).toBeCloseTo(1, 2);
+});

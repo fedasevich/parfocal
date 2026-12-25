@@ -1,12 +1,6 @@
 import type { RiskCounts } from "./spec-risks-scan.ts";
 
 export const stillRisky: Record<string, RiskCounts> = {
-  "add-missed.spec.ts": {
-    readOnce: 2,
-  },
-  "admin-templates.spec.ts": {
-    readOnce: 1,
-  },
   "annotate-quick-edits.spec.ts": {
     heldAnswer: 1,
     waitThenCheck: 1,
@@ -18,11 +12,7 @@ export const stillRisky: Record<string, RiskCounts> = {
     waitThenCheck: 1,
   },
   "annotate-task-dataset.spec.ts": {
-    readOnce: 2,
     waitThenCheck: 1,
-  },
-  "annotate-task-export.spec.ts": {
-    readOnce: 2,
   },
   "annotate-task.spec.ts": {
     waitThenCheck: 1,
@@ -39,9 +29,6 @@ export const stillRisky: Record<string, RiskCounts> = {
   "cell-review-minimap.spec.ts": {
     waitThenCheck: 1,
   },
-  "comment-mention-reach.spec.ts": {
-    readOnce: 1,
-  },
   "compare-engine.spec.ts": {
     waitThenCheck: 1,
   },
@@ -49,35 +36,19 @@ export const stillRisky: Record<string, RiskCounts> = {
     waitThenCheck: 1,
   },
   "dataset-page.spec.ts": {
-    readOnce: 3,
-  },
-  "decision-notes.spec.ts": {
     readOnce: 1,
   },
-  "developer-drawer.spec.ts": {
-    readOnce: 4,
-  },
   "disagreement-big-view.spec.ts": {
-    readOnce: 2,
     waitThenCheck: 1,
-  },
-  "disagreements.spec.ts": {
-    readOnce: 4,
   },
   "display-tab-one-scroll.spec.ts": {
     readOnce: 1,
   },
   "drawing-quick-input.spec.ts": {
-    readOnce: 3,
-  },
-  "evaluation-versions.spec.ts": {
-    readOnce: 1,
+    readOnce: 2,
   },
   "follow-view.spec.ts": {
     waitThenCheck: 2,
-  },
-  "guided-cell-disagree-reasons.spec.ts": {
-    readOnce: 2,
   },
   "guided-start-object.spec.ts": {
     waitThenCheck: 1,
@@ -91,9 +62,6 @@ export const stillRisky: Record<string, RiskCounts> = {
   "jobs-tray-follows.spec.ts": {
     waitThenCheck: 1,
   },
-  "layers-faults.spec.ts": {
-    readOnce: 2,
-  },
   "marker-tools.spec.ts": {
     waitThenCheck: 1,
     readOnce: 1,
@@ -102,45 +70,22 @@ export const stillRisky: Record<string, RiskCounts> = {
     waitThenCheck: 1,
   },
   "minimap-held-corner.spec.ts": {
-    readOnce: 2,
-  },
-  "new-task.spec.ts": {
-    readOnce: 2,
+    readOnce: 1,
   },
   "next-slide-state.spec.ts": {
     waitThenCheck: 1,
   },
-  "outline-copy.spec.ts": {
-    readOnce: 5,
-  },
-  "pdf-preview.spec.ts": {
-    readOnce: 1,
-  },
   "quiet-calls.spec.ts": {
     waitThenCheck: 2,
   },
-  "review-edit-entry.spec.ts": {
-    readOnce: 2,
-  },
-  "review-object-keys.spec.ts": {
-    readOnce: 1,
-  },
   "review-outline-draft.spec.ts": {
     waitThenCheck: 1,
-    readOnce: 1,
-  },
-  "review-popovers.spec.ts": {
-    readOnce: 1,
   },
   "review-split-merge.spec.ts": {
     waitThenCheck: 1,
   },
   "run-stream.spec.ts": {
-    readOnce: 1,
     waitThenCheck: 2,
-  },
-  "select.spec.ts": {
-    readOnce: 1,
   },
   "settings.spec.ts": {
     readOnce: 2,
@@ -154,9 +99,6 @@ export const stillRisky: Record<string, RiskCounts> = {
   "smart-hover.spec.ts": {
     waitThenCheck: 1,
   },
-  "stage-cells-grid.spec.ts": {
-    readOnce: 7,
-  },
   "study-add-scans.spec.ts": {
     waitThenCheck: 1,
   },
@@ -165,9 +107,6 @@ export const stillRisky: Record<string, RiskCounts> = {
   },
   "study-mode.spec.ts": {
     waitThenCheck: 1,
-  },
-  "study-results.spec.ts": {
-    readOnce: 1,
   },
   "study-round5-walk.ts": {
     waitThenCheck: 1,
@@ -178,13 +117,7 @@ export const stillRisky: Record<string, RiskCounts> = {
   "survey-timing.spec.ts": {
     waitThenCheck: 3,
   },
-  "task-description.spec.ts": {
-    readOnce: 2,
-  },
   "task-outputs.spec.ts": {
-    readOnce: 2,
-  },
-  "team-live.spec.ts": {
     readOnce: 2,
   },
   "touch-targets.spec.ts": {
@@ -201,9 +134,6 @@ export const stillRisky: Record<string, RiskCounts> = {
   },
   "viewer-last-files.spec.ts": {
     waitThenCheck: 1,
-  },
-  "workspace-switcher.spec.ts": {
-    readOnce: 1,
   },
   "workspaces.spec.ts": {
     readOnce: 2,

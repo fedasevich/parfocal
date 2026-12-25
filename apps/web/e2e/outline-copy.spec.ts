@@ -28,6 +28,20 @@ async function openGuided(page: Page, object = "T5") {
   return panel;
 }
 
+async function cameraRests(page: Page) {
+  let last: string | null = null;
+  await expect
+    .poll(
+      async () => {
+        const before = last;
+        last = await page.getByTestId("slide-host").getAttribute("data-camera");
+        return last !== null && last === before;
+      },
+      { intervals: [250] },
+    )
+    .toBe(true);
+}
+
 async function boundaryIsOff(page: Page, panel: Locator) {
   const object = (await panel.getAttribute("data-current")) ?? "";
   const answers = page.getByRole("group", { name: `Your answer on ${object}` });
@@ -42,6 +56,7 @@ async function boundaryIsOff(page: Page, panel: Locator) {
     .click();
   await panel.getByRole("button", { name: "Boundary is off" }).click();
   await expect(editor(page)).toHaveAttribute("data-editing", object);
+  await cameraRests(page);
   return object;
 }
 
@@ -149,9 +164,9 @@ test("a point is moved, added and removed with undo and redo, and the saved outl
   const moved = await draft(page);
   expect(moved).not.toBe(start);
   await button(page, "Undo").click();
-  expect(await draft(page)).toBe(start);
+  await expect.poll(() => draft(page)).toBe(start);
   await button(page, "Redo").click();
-  expect(await draft(page)).toBe(moved);
+  await expect.poll(() => draft(page)).toBe(moved);
 
   const middle = { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
   await drag(page, middle, { x: middle.x + 24, y: middle.y + 4 });
@@ -428,9 +443,9 @@ for (const { who, path, route } of settling) {
     const moved = await draft(page);
     expect(moved).not.toBe(start);
     await button(page, "Undo").click();
-    expect(await draft(page)).toBe(start);
+    await expect.poll(() => draft(page)).toBe(start);
     await page.keyboard.press(redoKeys);
-    expect(await draft(page)).toBe(moved);
+    await expect.poll(() => draft(page)).toBe(moved);
     await button(page, "Cancel").click();
     await expect(editor(page)).toHaveCount(0);
     await adjust.click();

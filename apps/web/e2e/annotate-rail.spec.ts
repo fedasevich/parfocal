@@ -18,6 +18,14 @@ const tools: { tool: string; keys: string; stage: string }[] = [
   { tool: "brush", keys: "b", stage: "brush" },
 ];
 
+const families = [
+  ["select", "hand"],
+  ["smart", "auto"],
+  ["poly", "free", "rect", "ellipse", "marker"],
+  ["ruler", "arrow", "text", "comment"],
+  ["brush"],
+];
+
 async function openSlide(page: import("@playwright/test").Page) {
   await page.goto(`/projects/${p07}?tab=slides`);
   await page
@@ -39,6 +47,16 @@ test("the rail shows the five families and every tool answers its key and its bu
 }) => {
   const stage = await openSlide(page);
   await expect(page.locator("button[data-tool]")).toHaveCount(14);
+  const groups = await page
+    .locator('[data-slot="tool-rail-group"]:has(button[data-tool])')
+    .evaluateAll((all) =>
+      all.map((group) =>
+        [...group.querySelectorAll("button[data-tool]")].map((tool) =>
+          tool.getAttribute("data-tool"),
+        ),
+      ),
+    );
+  expect(groups).toEqual(families);
 
   for (const item of tools) {
     const button = page.locator(`button[data-tool="${item.tool}"]`);

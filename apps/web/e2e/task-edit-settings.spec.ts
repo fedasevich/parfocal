@@ -1,5 +1,4 @@
 import { expect, type Page, test } from "./a11y.ts";
-import { pickDate } from "./pick-date.ts";
 
 const p07 = "00000000-0000-4000-8003-000000000007";
 const tasks = `/projects/${p07}?tab=tasks&as=DH`;
@@ -70,6 +69,7 @@ test("Cancel in the confirm keeps the mapping", async ({ page }) => {
   await expect(confirm).toBeHidden();
   await reopen(page, rt13);
   await expect(edit(page).getByText("4 and 5 count as agree")).toBeVisible();
+  await expect(edit(page).getByText("17 agree · 5 not sure · 6 disagree")).toBeVisible();
 });
 
 test("a signed-off task keeps its rules visible and locked with the reason", async ({ page }) => {

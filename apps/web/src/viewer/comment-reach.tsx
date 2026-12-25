@@ -18,7 +18,11 @@ export function ReviewCommentObjects({
   current: string | null;
   onReachObject: (id: string) => void;
 }) {
-  const { objects } = useReviewSession(taskId, slideId);
+  const session = useReviewSession(taskId, slideId);
+  const objects = useMemo(
+    () => [...session.objects, ...session.mergedAway],
+    [session.objects, session.mergedAway],
+  );
   const results = useMemo(
     () =>
       objects.flatMap((item) =>

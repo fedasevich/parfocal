@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "./a11y.ts";
-import { openCompare, openCompareOptions } from "./compare-open.ts";
+import { comparePane, openCompare, openCompareOptions } from "./compare-open.ts";
 
 async function boxes(page: Page) {
   const found: Record<string, { x: number; y: number; width: number; height: number }> = {};
@@ -67,5 +67,31 @@ test("four panes move together while linked and each pane picks its own slide", 
 
   await page.getByRole("button", { name: "Compare options" }).click();
   await page.getByRole("button", { name: "Change the bottom left slide" }).click();
-  await expect(page.getByRole("listbox", { name: "Slide for the bottom left side" })).toBeVisible();
+  await page
+    .getByRole("listbox", { name: "Slide for the bottom left side" })
+    .getByRole("option", { name: /^A3/ })
+    .click();
+  await expect(comparePane(page, "bottomLeft")).toHaveAccessibleName(/^Bottom left: A3/);
+  await expect(comparePane(page, "bottomRight")).not.toHaveAccessibleName(/A3/);
+
+  const scales = () =>
+    Promise.all(
+      ["right", "bottomLeft", "bottomRight"].map(async (side) => {
+        const camera = await comparePane(page, side)
+          .locator('[data-slot="slide-still"]')
+          .getAttribute("data-camera");
+        return Number((camera ?? "").split(",")[2]);
+      }),
+    );
+  await expect.poll(async () => (await scales()).every((scale) => scale > 0)).toBe(true);
+  const before = await scales();
+  const box = await comparePane(page, "right").boundingBox();
+  if (box === null) throw new Error("no right pane");
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.wheel(0, -300);
+  const against = async () =>
+    (await scales()).map((scale, index) => scale / (before[index] ?? Number.NaN));
+  await expect.poll(async () => Math.min(...(await against()))).toBeGreaterThan(1.2);
+  await page.mouse.wheel(0, 300);
+  await expect.poll(async () => Math.max(...(await against()))).toBeLessThan(1.01);
 });

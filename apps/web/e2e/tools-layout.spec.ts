@@ -76,15 +76,15 @@ test("the real slide stage docks its tools and moves the magnification bar to th
   await expect(stage).toHaveAttribute("data-state", "ready", { timeout: 30_000 });
   await switchToAnnotate(page);
   await expect(stage).toHaveAttribute("data-tools", "dock");
-  const tools = await boxOf(page, '[data-slot="stage-tools"]');
-  const magnification = await boxOf(page, '[data-slot="stage-magnification"]');
-  const area = await stage.boundingBox();
-  expect(tools.width).toBeGreaterThan(tools.height * 4);
-  expect(Math.round(tools.y + tools.height)).toBe(
-    Math.round((area?.y ?? 0) + (area?.height ?? 0) - 14),
-  );
-  expect(Math.round(magnification.y - (area?.y ?? 0))).toBe(12);
-  expect(magnification.y + magnification.height).toBeLessThanOrEqual(tools.y);
+  await expect(async () => {
+    const tools = await boxOf(page, '[data-slot="stage-tools"]');
+    const magnification = await boxOf(page, '[data-slot="stage-magnification"]');
+    const area = await boxOf(page, '[data-testid="slide-stage"]');
+    expect(tools.width).toBeGreaterThan(tools.height * 4);
+    expect(Math.round(tools.y + tools.height)).toBe(Math.round(area.y + area.height - 14));
+    expect(Math.round(magnification.y - area.y)).toBe(12);
+    expect(magnification.y + magnification.height).toBeLessThanOrEqual(tools.y);
+  }).toPass({ timeout: 15_000 });
   await page.locator('button[data-tool="rect"]').click();
   await expect(stage).toHaveAttribute("data-tool", "rectangle");
 });

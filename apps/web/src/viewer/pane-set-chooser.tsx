@@ -13,6 +13,7 @@ import {
 import type { PaneSide } from "@parfocal/ui/components/viewer-tools";
 import { okData } from "../screens/placeholder.tsx";
 import { resultSetName } from "../screens/viewer/result-set-name.ts";
+import { ResultSetSize } from "../screens/viewer/result-set-size.tsx";
 import { paneName } from "../screens/viewer-tools/compare-layout.ts";
 import { type PaneSet, readySetsOf, setChoiceOf, setChoiceValue } from "./pane-sets.ts";
 
@@ -20,14 +21,6 @@ export type SetGroup = { readonly slideId: string; readonly slideName: string };
 
 function useReadySets(slideId: string): readonly ResultSet[] {
   return readySetsOf(okData(useListSlideResultSets(slideId).data) ?? []);
-}
-
-function countOf(set: ResultSet, t: ReturnType<typeof useLingui>["t"]): string {
-  const regions = set.region_count;
-  const cells = set.cell_count.toLocaleString("en-GB");
-  if (set.region_count > 0 && set.cell_count > 0) return t`${regions} regions, ${cells} cells`;
-  if (set.cell_count > 0) return t`${cells} cells`;
-  return t`${regions} regions`;
 }
 
 function GroupItems({ group, own }: { group: SetGroup; own: boolean }) {
@@ -50,7 +43,9 @@ function GroupItems({ group, own }: { group: SetGroup; own: boolean }) {
           >
             <span data-slot="pane-set-option" className="grid min-w-0 whitespace-normal">
               <span className="break-words">{resultSetName(set.name, set.model_version)}</span>
-              <span className="text-caption text-fg-dim">{countOf(set, t)}</span>
+              <span className="text-caption text-fg-dim">
+                <ResultSetSize set={set} />
+              </span>
             </span>
           </SelectItem>
         ))
