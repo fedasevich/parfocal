@@ -126,10 +126,11 @@ test("a decided row reads in the task style and the queue moves to the next open
   assert.equal(nextOpen(allLeft, allLeft[0] as QueueRow), undefined);
 });
 
-test("a row left open is closed, shows its tag and can still go to an adjudicator", () => {
+test("a row left open is closed, shows its tag and cannot go to an adjudicator", () => {
   const style = toReviewStyle(undefined);
   const left = row("T4", { state: "left-open" });
   assert.equal(isClosed(left), true);
+  assert.equal(canSend(left), false);
   assert.equal(rowTag(left, nameOf, { style, classes }).label, "left open");
 });
 

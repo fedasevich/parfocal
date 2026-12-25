@@ -42,7 +42,7 @@ describe("the measurement list", () => {
     assert.equal(row?.category, "No class");
   });
 
-  test("a class key without a name shows the key and a hidden group hides its rows", () => {
+  test("a class key without a name reads Unknown class and a hidden group hides its rows", () => {
     let doc = createDocument();
     const grouped = addGroup(doc, "Checks");
     doc = grouped.document;

@@ -168,23 +168,6 @@ export function annotateSpots(
   return { hot, blocked, size: "compact", extent: areaExtent("T2") };
 }
 
-export const focusHome = coverHome(midSize, [700, 520]);
-
-export function focusSpots(shown: Camera, size: Size, docked = false): MapSpots {
-  const hot: HotSpot[] = edgePoints.map((point) => {
-    const at = toScreen(shown, size, point);
-    return [at.x, at.y, hotWeight.tumorEdge];
-  });
-  const blocked: ScreenRect[] = [
-    ...(docked
-      ? barBlocks(size, { open: false, docked })
-      : [[size.width / 2 - 250, size.height - 58, 500, 50] as ScreenRect]),
-    [size.width - 330, size.height - 170, 316, 156],
-    [size.width / 2 - 170, 0, 340, 50],
-  ];
-  return { hot, blocked, size: "full", extent: overviewExtent };
-}
-
 export const mapBoxOf = (spots: MapSpots) => minimapBox(spots.size, spots.extent);
 
 export type ViewerSpotsInput = {

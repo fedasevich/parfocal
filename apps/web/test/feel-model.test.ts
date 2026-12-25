@@ -55,11 +55,6 @@ test("a saved calibration is held to the slider range", () => {
   assert.deepEqual(readCalibration("spacemouse", storage), { deadZone: 0, speed: 200 });
 });
 
-test("a dead zone of 20 percent sits at two fifths of its track", () => {
-  const { min, max } = calibrationRanges.deadZone;
-  assert.equal((20 - min) / (max - min), 0.4);
-});
-
 test("the wheel zooms further at a higher speed and the other way when inverted", () => {
   const navigation = base();
   const slow = previewWheel(

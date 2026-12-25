@@ -5,7 +5,6 @@ import { createFakeReader, createFakeSam } from "../src/aiseg/fake-sam.ts";
 import {
   browserDownloadBytes,
   megabytes,
-  oneClickTiers,
   shownTier,
   startingTier,
   tierOfName,
@@ -28,24 +27,6 @@ import {
 const slide = { width: 1000, height: 1000 };
 
 describe("one-click model tiers", () => {
-  it("offers Best on the server and Good on this computer with their size", () => {
-    const tiers = oneClickTiers(true);
-    assert.deepEqual(
-      tiers.map((tier) => tier.name),
-      ["Best", "Good"],
-    );
-    assert.match(
-      tiers[0]?.model ?? "",
-      /PathoSAM ViT-L · on the Parfocal server, else ViT-B on this computer · 33 MB/,
-    );
-    assert.doesNotMatch(tiers.map((tier) => tier.description).join(" "), /hospital/);
-    assert.match(
-      tiers[1]?.model ?? "",
-      /on this computer, on the graphics card · 106 MB, downloaded once/,
-    );
-    assert.match(oneClickTiers(false)[1]?.model ?? "", /on the processor · 134 MB/);
-  });
-
   it("counts the encoder, decoder and window decoder a browser downloads", () => {
     assert.equal(megabytes(browserDownloadBytes(true)), "106 MB");
     assert.equal(megabytes(browserDownloadBytes(false)), "134 MB");

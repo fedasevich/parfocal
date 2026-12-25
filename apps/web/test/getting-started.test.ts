@@ -53,8 +53,9 @@ test("the store tells listeners once per new step and stops after unsubscribe", 
 });
 
 test("a step the server already counts stays ticked and the input list is not changed", () => {
-  const ticked = stepsWithTried(steps, new Set(["confirm-email"]));
+  const ticked = stepsWithTried(steps, new Set(["guided-review"]));
   assert.equal(ticked[0]?.done, true);
+  assert.equal(ticked[2]?.done, true);
   assert.equal(steps[2]?.done, false);
 });
 

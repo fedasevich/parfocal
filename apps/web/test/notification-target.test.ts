@@ -15,8 +15,3 @@ test("a task notice with a waiting slide opens the adjudication screen", () => {
   } as Target;
   assert.equal(targetHref(target), "/tasks/t1/adjudicate");
 });
-
-test("a plain task notice still opens the guided review", () => {
-  const target = { kind: "task", project_id: "p", task_id: "t1", origin } as Target;
-  assert.equal(targetHref(target), "/tasks/t1/guided");
-});

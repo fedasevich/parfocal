@@ -21,6 +21,15 @@ test("the evaluation PDF, Word and HTML links name the reader's time zone so dat
 });
 
 test("the CSV and annotation exports carry no time zone", () => {
+  for (const kind of [
+    ExportKind.decisionscsv,
+    ExportKind.objectscsv,
+    ExportKind.annotationsgeojson,
+    ExportKind.annotationsjson,
+    ExportKind["first-readscsv"],
+  ]) {
+    assert.doesNotMatch(exportUrl("t1", kind), /zone=/, kind);
+  }
   assert.equal(
     exportUrl("t1", ExportKind.decisionscsv),
     "/api/review-tasks/t1/evaluation/exports/decisions.csv",
