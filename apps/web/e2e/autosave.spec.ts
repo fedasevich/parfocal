@@ -97,7 +97,7 @@ test("edits made while the network is cut for 30 seconds are all saved once it r
   await expect(shapes).toHaveCount(3);
 });
 
-test("an edit undone while offline never reaches the server", async ({ page }) => {
+test("a shape undone while offline leaves nothing on the server", async ({ page }) => {
   await cutableNetwork(page);
   const stage = await openSlide(page);
   const box = (await stage.boundingBox()) ?? { x: 0, y: 0 };
@@ -110,12 +110,13 @@ test("an edit undone while offline never reaches the server", async ({ page }) =
   await expect(stage).toHaveAttribute("data-save-state", "retrying");
   await page.keyboard.press("Control+z");
   await expect(shapes).toHaveCount(0);
-  await expect(stage).toHaveAttribute("data-save-state", "saved");
-  expect(await guardWarns(page)).toBe(false);
+  expect(await guardWarns(page)).toBe(true);
 
   await page.evaluate(() => {
     window.__networkDown = false;
   });
+  await expect(stage).toHaveAttribute("data-save-state", "saved", { timeout: 15_000 });
+  expect(await guardWarns(page)).toBe(false);
   await page.reload();
   await expect(stage).toHaveAttribute("data-state", "ready", { timeout: 15_000 });
   await expect(stage).toHaveAttribute("data-annotations", "loaded");

@@ -141,7 +141,7 @@ export type EngineViewerProps = {
   withSetId?: string | undefined;
   onLayout?: ((change: LayoutChange) => void) | undefined;
   onOpenSlide: (slideId: string) => void;
-  onMode: (mode: ModeChoice) => void;
+  onMode: (mode: ModeChoice, object: string | null) => void;
   onModeCorrect?: ((mode: ViewerMode) => void) | undefined;
   onTab?: ((tab: ViewerTab) => void) | undefined;
 };
@@ -628,7 +628,7 @@ function GuardedViewer({
           choice={modeRule.choice}
           choices={modeRule.choices}
           guided={guided}
-          onMode={onMode}
+          onMode={(next) => onMode(next, currentObject)}
           onOpenSlide={onOpenSlide}
           onSubmit={panel.submit ? submitSlide.request : undefined}
           submitState={submitSlide}

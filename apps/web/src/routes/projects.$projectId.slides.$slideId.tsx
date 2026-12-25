@@ -105,7 +105,7 @@ function SlideView() {
           },
         })
       }
-      onMode={(mode) => onSearch({ mode })}
+      onMode={(mode, object) => onSearch({ mode, object: object ?? search.object })}
       onModeCorrect={(mode) => onSearch({ mode })}
       onTab={(tab) => onSearch({ tab })}
     />
