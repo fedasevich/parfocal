@@ -1,6 +1,6 @@
 import { t } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useAcceptInvitation, useGetInvitePreview } from "@parfocal/api-client";
+import { ApiError, useAcceptInvitation, useGetInvitePreview } from "@parfocal/api-client";
 import {
   AuthField,
   AuthFoot,
@@ -20,6 +20,7 @@ import { now } from "../../clock.ts";
 import { destinations } from "../../shell/destinations.ts";
 import { useGoTo } from "../../shell/router-link.tsx";
 import { formatDue, plural } from "../format.ts";
+import { failedToLoad, LoadFailed } from "../load-failed.tsx";
 import { projectColour } from "../palette.ts";
 import { toPersonInfo } from "../people.ts";
 import { okData } from "../placeholder.tsx";
@@ -77,6 +78,16 @@ export function InviteScreen({ token, scene, change }: Props) {
       className="mb-1"
     />
   );
+  const gone =
+    previewQuery.error instanceof ApiError &&
+    previewQuery.error.status >= 400 &&
+    previewQuery.error.status < 500;
+  if (token !== undefined && !gone && failedToLoad(previewQuery))
+    return (
+      <PitchLayout>
+        <LoadFailed title={<Trans>The invitation could not load</Trans>} queries={[previewQuery]} />
+      </PitchLayout>
+    );
   if (token === undefined || previewQuery.isError)
     return (
       <PitchLayout>

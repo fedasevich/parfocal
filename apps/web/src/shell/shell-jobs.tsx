@@ -18,6 +18,7 @@ import {
   trayTone,
   trayValueText,
 } from "../screens/jobs/model.ts";
+import { failedToLoad, LoadFailed } from "../screens/load-failed.tsx";
 import { formatBytes, type UploadEntry } from "../upload/entries.ts";
 import { useUploads } from "../upload/use-uploads.ts";
 import { destinations } from "./destinations.ts";
@@ -81,7 +82,7 @@ export function ShellJobs() {
   const { t } = useLingui();
 
   const tray = useJobsTray();
-  const { jobs: listed, refresh } = useMyJobs();
+  const { jobs: listed, refresh, query } = useMyJobs();
   const jobs = listed ?? [];
   useEffect(() => {
     if (tray.open) void refresh();
@@ -163,27 +164,33 @@ export function ShellJobs() {
         }
       />
       <PopoverContent align="end" aria-label={t`Jobs`} className="w-95 gap-0 overflow-hidden p-0">
-        <JobsTray
-          running={[...uploadsRunning.map(uploadRow), ...running.map(row)]}
-          finished={[...uploadsDone.map(uploadRow), ...finished.map(row)]}
-          allRuns={
-            <TextLink
-              render={
-                <a
-                  href={destinations.aiRuns()}
-                  onClick={(event) => {
-                    if (event.metaKey || event.ctrlKey || event.shiftKey) return;
-                    event.preventDefault();
-                    tray.setOpen(false);
-                    void navigate({ to: "/ai-runs" });
-                  }}
-                />
-              }
-            >
-              {t`All AI runs`}
-            </TextLink>
-          }
-        />
+        {failedToLoad(query) ? (
+          <div className="p-3">
+            <LoadFailed title={<Trans>Jobs could not load</Trans>} queries={[query]} />
+          </div>
+        ) : (
+          <JobsTray
+            running={[...uploadsRunning.map(uploadRow), ...running.map(row)]}
+            finished={[...uploadsDone.map(uploadRow), ...finished.map(row)]}
+            allRuns={
+              <TextLink
+                render={
+                  <a
+                    href={destinations.aiRuns()}
+                    onClick={(event) => {
+                      if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+                      event.preventDefault();
+                      tray.setOpen(false);
+                      void navigate({ to: "/ai-runs" });
+                    }}
+                  />
+                }
+              >
+                {t`All AI runs`}
+              </TextLink>
+            }
+          />
+        )}
       </PopoverContent>
     </Popover>
   );

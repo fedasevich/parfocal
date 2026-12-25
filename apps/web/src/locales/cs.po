@@ -3533,6 +3533,10 @@ msgstr ""
 msgid "Activity"
 msgstr ""
 
+#: src/screens/home/activity-card.tsx
+msgid "Activity could not load"
+msgstr ""
+
 #: ../../packages/ui/src/components/icon.tsx
 msgid "Add"
 msgstr ""
@@ -3994,6 +3998,10 @@ msgstr ""
 msgid "AI models and their use. Register a model, see who may run it and how often it ran."
 msgstr ""
 
+#: src/screens/admin/section-gate.tsx
+msgid "AI models could not load"
+msgstr ""
+
 #: src/viewer/stage-review-objects.tsx
 msgid "AI objects"
 msgstr ""
@@ -4426,6 +4434,10 @@ msgstr ""
 
 #: src/screens/admin/admin-shell.tsx
 msgid "API and webhooks"
+msgstr ""
+
+#: src/screens/admin/section-gate.tsx
+msgid "API and webhooks could not load"
 msgstr ""
 
 #: src/app-tour/tour-chapters.ts
@@ -10206,6 +10218,10 @@ msgstr ""
 msgid "Jobs and model runs"
 msgstr ""
 
+#: src/shell/shell-jobs.tsx
+msgid "Jobs could not load"
+msgstr ""
+
 #: ../../packages/ui/src/components/jobs.tsx
 msgid "Jobs keep going when you close the tab. You get a notification when one finishes."
 msgstr ""
@@ -12932,7 +12948,7 @@ msgstr ""
 msgid "Nothing is fetched until you start the upload."
 msgstr ""
 
-#: src/screens/load-failed.tsx
+#: ../../packages/ui/src/components/load-failed.tsx
 msgid "Nothing is lost. Try again, or come back in a moment."
 msgstr ""
 
@@ -13093,6 +13109,7 @@ msgid "Notifications and comments"
 msgstr ""
 
 #: src/screens/notifications/notifications-screen.tsx
+#: src/shell/bell.tsx
 msgid "Notifications could not load"
 msgstr ""
 
@@ -14436,6 +14453,10 @@ msgstr ""
 msgid "People and roles. Invite people, change a role, and see what each role may do."
 msgstr ""
 
+#: src/screens/admin/section-gate.tsx
+msgid "People could not load"
+msgstr ""
+
 #: src/screens/admin/join-settings.tsx
 msgid "People from the domain"
 msgstr ""
@@ -14973,6 +14994,10 @@ msgstr ""
 msgid "Project settings"
 msgstr ""
 
+#: src/screens/project/settings-tab.tsx
+msgid "Project settings could not load"
+msgstr ""
+
 #: src/screens/admin/admin-shell.tsx
 #: src/screens/admin/connect-model.tsx
 #: src/screens/admin/people.tsx
@@ -14984,6 +15009,10 @@ msgstr ""
 
 #: src/app-tour/tour-chapters.ts
 msgid "Projects and their settings"
+msgstr ""
+
+#: src/screens/admin/section-gate.tsx
+msgid "Projects could not load"
 msgstr ""
 
 #: src/app-tour/tour-chapters.ts
@@ -15616,6 +15645,10 @@ msgstr ""
 msgid "Report templates are the layouts reports and evaluations are printed on."
 msgstr ""
 
+#: src/screens/admin/section-gate.tsx
+msgid "Report templates could not load"
+msgstr ""
+
 #: src/screens/onboarding/setup-screen.tsx
 msgid "Request"
 msgstr ""
@@ -16018,6 +16051,11 @@ msgstr ""
 #: src/screens/new-task/task-edit-screen.tsx
 #: src/screens/project/project-page.tsx
 msgid "Review tasks"
+msgstr ""
+
+#: src/screens/project/project-page.tsx
+#: src/screens/project/tasks-tab.tsx
+msgid "Review tasks could not load"
 msgstr ""
 
 #: src/app-tour/tour-chapters.ts
@@ -16913,6 +16951,10 @@ msgid "Search actions, slides, IDs like T2·C145 and settings"
 msgstr ""
 
 #: src/screens/search/search-screen.tsx
+msgid "Search could not load"
+msgstr ""
+
+#: src/screens/search/search-screen.tsx
 msgid "Search everything"
 msgstr ""
 
@@ -16992,6 +17034,10 @@ msgstr ""
 
 #: src/screens/admin/workspace-settings.tsx
 msgid "Security incidents are reported to {email}."
+msgstr ""
+
+#: src/screens/admin/section-gate.tsx
+msgid "Security settings could not load"
 msgstr ""
 
 #: src/screens/admin/workspace-settings.tsx
@@ -17309,6 +17355,10 @@ msgstr ""
 
 #: src/screens/new-task/new-task-screen.tsx
 msgid "Settings can change until the first review starts."
+msgstr ""
+
+#: src/screens/settings/settings-screen.tsx
+msgid "Settings could not load"
 msgstr ""
 
 #: src/app-tour/tour-chapters.ts
@@ -18134,6 +18184,10 @@ msgstr ""
 msgid "Slides and their results"
 msgstr ""
 
+#: src/screens/project/slides-tab.tsx
+msgid "Slides could not load"
+msgstr ""
+
 #: src/screens/ai-runs/run-parts.tsx
 msgid "Slides done"
 msgstr ""
@@ -18770,6 +18824,10 @@ msgstr ""
 
 #: src/app-tour/tour-chapters.ts
 msgid "Storage and sources show how much room slides take and which sources are connected."
+msgstr ""
+
+#: src/screens/admin/section-gate.tsx
+msgid "Storage could not load"
 msgstr ""
 
 #: src/screens/admin/role-permissions.tsx
@@ -19467,6 +19525,10 @@ msgstr ""
 msgid "The audit log could not be exported. Try again."
 msgstr ""
 
+#: src/screens/admin/section-gate.tsx
+msgid "The audit log could not load"
+msgstr ""
+
 #: src/app-tour/tour-chapters.ts
 msgid "The audit log records who did what, and it cannot be edited."
 msgstr ""
@@ -19571,6 +19633,10 @@ msgstr ""
 msgid "The data files are made from the current decisions. Go back to version {0} to download them."
 msgstr ""
 
+#: src/screens/dataset/dataset-screen.tsx
+msgid "The dataset could not load"
+msgstr ""
+
 #: src/app-tour/tour-chapters.ts
 msgid "The dataset page holds the final layer and the frozen versions. A version never changes after it is frozen."
 msgstr ""
@@ -19599,6 +19665,10 @@ msgstr ""
 
 #: src/app-tour/tour-chapters.ts
 msgid "The disagreement queue lists every object where reviewers differ, one row each. Tick rows to act on several at once."
+msgstr ""
+
+#: src/screens/disagreements/queue-screen.tsx
+msgid "The disagreements could not load"
 msgstr ""
 
 #: src/screens/viewer/save-preset-modal.tsx
@@ -19726,6 +19796,10 @@ msgid "The import could not start."
 msgstr ""
 
 #: src/screens/onboarding/invite-screen.tsx
+msgid "The invitation could not load"
+msgstr ""
+
+#: src/screens/onboarding/invite-screen.tsx
 msgid "The invite"
 msgstr ""
 
@@ -19741,6 +19815,10 @@ msgstr ""
 
 #: src/screens/new-task/new-task-screen.tsx
 msgid "The invite to {email} could not be sent. Try again."
+msgstr ""
+
+#: src/screens/jobs/job-window-screen.tsx
+msgid "The job could not load"
 msgstr ""
 
 #: src/app-tour/tour-chapters.ts
@@ -19776,6 +19854,10 @@ msgid "The model behind Best, Good and Fast when someone asks for an outline, tu
 msgstr ""
 
 #: src/screens/admin/connect-model.tsx
+msgid "The model connection could not load"
+msgstr ""
+
+#: src/screens/admin/connect-model.tsx
 msgid "The model contract"
 msgstr ""
 
@@ -19785,6 +19867,10 @@ msgstr ""
 
 #: src/screens/jobs/run-outputs-zone.tsx
 msgid "The model for cells gives no types"
+msgstr ""
+
+#: src/screens/jobs/run-model-window.tsx
+msgid "The model run could not load"
 msgstr ""
 
 #: src/app-tour/tour-chapters.ts
@@ -19809,6 +19895,10 @@ msgstr ""
 
 #: src/annotations/use-proposals.ts
 msgid "The network dropped while typing."
+msgstr ""
+
+#: src/screens/annotate-task/new-annotate-task.tsx
+msgid "The new annotate task could not load"
 msgstr ""
 
 #: src/viewer/stage-shape-edit.tsx
@@ -19872,6 +19962,10 @@ msgstr ""
 msgid "The Objects tab lists what the AI found on this slide. Press an object to fly to it. Filters narrow the list by class and confidence."
 msgstr ""
 
+#: src/screens/disagreements/adjudicator-view.tsx
+msgid "The objects to decide could not load"
+msgstr ""
+
 #: src/study/study-screen.tsx
 msgid "The older moderated runner. It opens each task in a second window and keeps its sessions in this browser only."
 msgstr ""
@@ -19898,6 +19992,10 @@ msgstr ""
 
 #: src/screens/admin/connect-model.tsx
 msgid "The outlines your server sends back show here, on the sample tile"
+msgstr ""
+
+#: src/screens/admin/section-gate.tsx
+msgid "The overview could not load"
 msgstr ""
 
 #: src/screens/project/project-no-access.tsx
@@ -19989,6 +20087,10 @@ msgstr ""
 
 #: src/screens/viewer/save-preset-modal.tsx
 msgid "The preset was not saved. Try again."
+msgstr ""
+
+#: src/screens/project/project-page.tsx
+msgid "The project could not load"
 msgstr ""
 
 #. placeholder {0}: outcome.code
@@ -20272,6 +20374,10 @@ msgid "The shapes with their groups, notes and cell calls, which Parfocal can im
 msgstr ""
 
 #: src/screens/sign-off/sign-off-screen.tsx
+msgid "The sign-off could not load"
+msgstr ""
+
+#: src/screens/sign-off/sign-off-screen.tsx
 msgid "The sign-off of this task could not be opened. The evaluation report shows whether it is signed."
 msgstr ""
 
@@ -20386,6 +20492,10 @@ msgstr ""
 #: src/screens/annotate-task/new-annotate-task.tsx
 #: src/screens/new-task/new-task-screen.tsx
 msgid "The task could not be created. Try again."
+msgstr ""
+
+#: src/shell/review-task-only.tsx
+msgid "The task could not load"
 msgstr ""
 
 #: src/viewer/task-slide-check.tsx
@@ -20513,6 +20623,11 @@ msgstr ""
 #: src/screens/viewer/use-viewer-state.tsx
 #: src/viewer/stage-cells-grid.tsx
 msgid "The undo was not saved. Try again."
+msgstr ""
+
+#: src/screens/upload/live-page.tsx
+#: src/screens/upload/upload-page.tsx
+msgid "The upload could not load"
 msgstr ""
 
 #: src/screens/upload/live-wizard.tsx
@@ -21318,6 +21433,7 @@ msgstr ""
 #: ../../packages/ui/src/components/comments-tab.tsx
 #: ../../packages/ui/src/components/error-toast.tsx
 #: ../../packages/ui/src/components/ingest-failure.tsx
+#: ../../packages/ui/src/components/load-failed.tsx
 #: ../../packages/ui/src/components/slide-done-card.tsx
 #: ../../packages/ui/src/components/viewer-notices.tsx
 #: src/feedback/feedback-dialog.tsx
@@ -21325,8 +21441,6 @@ msgstr ""
 #: src/screens/disagreements/optimistic-saves.tsx
 #: src/screens/evaluation/evaluation-screen.tsx
 #: src/screens/home/announcements.tsx
-#: src/screens/home/home-screen.tsx
-#: src/screens/load-failed.tsx
 #: src/screens/review/guided-gate.tsx
 #: src/screens/review/review-order-state.tsx
 #: src/screens/small-modals.tsx
@@ -22773,6 +22887,10 @@ msgstr ""
 
 #: src/screens/admin/role-permissions.tsx
 msgid "Workspace settings and session security"
+msgstr ""
+
+#: src/screens/admin/section-gate.tsx
+msgid "Workspace settings could not load"
 msgstr ""
 
 #: ../../packages/ui/src/components/comment-thread.tsx
