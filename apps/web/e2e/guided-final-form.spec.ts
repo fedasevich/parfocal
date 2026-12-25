@@ -102,7 +102,7 @@ const done = (page: Page) => page.getByTestId("guided-ready-card");
 
 async function openScene(page: Page, moveOn: boolean) {
   await page.goto(`/tasks/${rt14}/guided?slide=${a1}&scene=region`);
-  await expect(page.getByText("The AI says T5 is tumor, 52% sure.")).toBeVisible();
+  await expect(page.getByText("Do you agree that T5 is tumor?")).toBeVisible();
   if (moveOn) return;
   await page.getByRole("tab", { name: "Display" }).click();
   await review(page)

@@ -17,21 +17,18 @@ const cards: HoverCell[] = [
     id: "C1",
     type: tumor,
     aiType: null,
-    certainty: {
-      form: "number",
-      band: "confident",
-      calls: [
-        { ...tumor, probability: 0.91 },
-        { ...immune, probability: 0.06 },
-        { ...stroma, probability: 0.03 },
-      ],
-    },
+    certainty: { form: "number", text: "91% sure", band: "confident" },
+    calls: [
+      { ...tumor, probability: 0.91 },
+      { ...immune, probability: 0.06 },
+      { ...stroma, probability: 0.03 },
+    ],
   },
   {
     id: "C2",
     type: immune,
     aiType: tumor,
-    certainty: { form: "number", band: "unsure", calls: [{ ...tumor, probability: 0.48 }] },
+    certainty: { form: "number", text: "48% sure", band: "unsure" },
   },
   {
     id: "C3",
@@ -39,7 +36,12 @@ const cards: HoverCell[] = [
     aiType: null,
     certainty: { form: "word", band: "likely", text: "fairly sure" },
   },
-  { id: "C4", type: stroma, aiType: null, certainty: { form: "color", band: "doubtful" } },
+  {
+    id: "C4",
+    type: stroma,
+    aiType: null,
+    certainty: { form: "color", text: "unsure", band: "doubtful" },
+  },
   { id: "C5", type: null, aiType: null, certainty: null },
 ];
 

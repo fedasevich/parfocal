@@ -104,7 +104,7 @@ test("the queue of a drawn review filters by the drawer, not the AI", async ({ p
 test("the adjudicator of a drawn review reads about the drawn outline", async ({ page }) => {
   await page.goto(`${rt14}/adjudicate?stage=sent&source=drawn`);
   await expect(page.getByText(/the drawn outline/).first()).toBeVisible();
-  await expect(page.getByText(/with the AI|The AI says/)).toHaveCount(0);
+  await expect(page.getByText(/with the AI|AI says/)).toHaveCount(0);
   await expect(page.getByText(/% sure/)).toHaveCount(0);
 });
 

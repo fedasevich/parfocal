@@ -65,30 +65,32 @@ test("a second look asked by one reviewer names the other reviewer's answer", ()
   assert.equal(card.reviewers[0]?.text, "Not sure · second look");
 });
 
-test("the AI's line follows the confidence setting", () => {
-  assert.equal(
-    adjudicatorCard(object(), agree, "number").headline,
-    "The AI says T4 is tumor, 58% sure.",
-  );
-  assert.equal(
-    adjudicatorCard(object(), agree, "word").headline,
-    "The AI says T4 is tumor, 58% sure.",
-  );
-  assert.equal(adjudicatorCard(object(), agree, "hidden").headline, "The AI says T4 is tumor.");
-  assert.equal(
-    adjudicatorCard(object(), agree, "color").sub,
-    "Confidence as a color · 750 µm across",
-  );
+test("the AI's answer follows the confidence setting and the question does not", () => {
+  const said = (confidence: "number" | "word" | "color" | "hidden") =>
+    adjudicatorCard(object(), agree, confidence);
+  assert.equal(said("number").claim?.certainty?.text, "58% sure");
+  assert.equal(said("word").claim?.certainty?.text, "58% sure");
+  assert.equal(said("color").claim?.certainty?.form, "color");
+  assert.equal(said("hidden").claim?.certainty, null);
+  for (const confidence of ["number", "word", "color", "hidden"] as const) {
+    assert.equal(said(confidence).claim?.className, "Tumor");
+    assert.equal(said(confidence).headline, "Do you agree that T4 is tumor?");
+  }
 });
 
-test("a cell has no size and says it is in the sample", () => {
+test("a cell is asked about by its type, and a missing score shows no certainty", () => {
   const card = adjudicatorCard(
-    object({ object: "T1·C145", kind: "cell", size_mm: null }),
+    object({
+      object: "T1·C145",
+      kind: "cell",
+      size_mm: null,
+      ai: { class_name: "Tumor", score: null },
+    }),
     agree,
     "number",
   );
-  assert.equal(card.headline, "The AI says this is a tumor cell, only 58% sure.");
-  assert.equal(card.sub, "Cell in the sample");
+  assert.equal(card.headline, "Do you agree that this is a tumor cell?");
+  assert.equal(card.claim?.certainty, null);
 });
 
 test("a task that hides the AI's claim shows no class or score", () => {

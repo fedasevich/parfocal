@@ -14,7 +14,7 @@ export function wordingExample(setting: WordingSetting): string {
   const said = `The AI says T1 is tumor${sureText(sampleObject, confidence)}.`;
   if (setting === "colour") {
     const chip = confidenceChip(sampleObject, confidence);
-    return `${said} A coloured mark shows it is ${chip?.text}.`;
+    return `${said} A mark shows it is ${chip?.text}.`;
   }
   if (setting === "words" || setting === "frequency") {
     return `${said} No model is calibrated yet, so this reads as a number.`;

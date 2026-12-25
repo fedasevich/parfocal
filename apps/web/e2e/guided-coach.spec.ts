@@ -53,10 +53,10 @@ test("a deep link to an object on the stage does not open the tips", async ({ pa
 
 test("a scene or a deep link to an object does not open the tips", async ({ page }) => {
   await page.goto(`/tasks/${rt14}/guided?slide=${a1}&scene=region`);
-  await expect(page.getByText(/The AI says T\d+ is/)).toBeVisible();
+  await expect(page.getByText(/Do you agree that T\d+ is/)).toBeVisible();
   await expect(lastTip(page)).toHaveCount(0);
   await page.goto(`/tasks/${rt14}/guided?slide=${a1}&scene=region&object=T2`);
-  await expect(page.getByText(/The AI says T2 is/)).toBeVisible();
+  await expect(page.getByText(/Do you agree that T2 is/)).toBeVisible();
   await expect(lastTip(page)).toHaveCount(0);
 });
 

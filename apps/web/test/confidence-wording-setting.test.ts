@@ -78,7 +78,7 @@ test("a preset the reviewer picked or a lock on the task keeps its own confidenc
 
 test("the review card words the call by the chosen frequency", () => {
   assert.equal(sureText(cell, "frequency", measured), ", right about 7 in 10 times");
-  assert.equal(sureText(cell, "frequency"), ", only 72% sure");
+  assert.equal(sureText(cell, "frequency"), ", 72% sure");
   assert.equal(
     sureText(cell, "frequency", { ...measured, bandAccuracy: {} }),
     ", not measured at this confidence",

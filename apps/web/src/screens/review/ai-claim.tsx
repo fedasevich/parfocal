@@ -1,37 +1,49 @@
-import { AiCall } from "@parfocal/ui/components/ai-call";
+import { Trans } from "@lingui/react/macro";
+import type { ReviewObject } from "@parfocal/api-client";
+import { AiAnswer, TypeBadge } from "@parfocal/ui/components/ai-call";
 import type { ProjectClass } from "@parfocal/ui/lib/decision-answers";
 import { useDisplayDefaults } from "../../shell/display-defaults.ts";
 import { typeColour } from "./current-type.ts";
-import type { AiClaim, CardText } from "./decision-style.ts";
+import { type AiClaim, objectSize, shownCode } from "./decision-style.ts";
 
-export function AiClaimText({
+export function AiClaimAnswer({
   claim,
   classes,
+  className,
 }: {
   claim: AiClaim;
   classes: readonly ProjectClass[];
+  className?: string | undefined;
 }) {
   const { classPalette } = useDisplayDefaults();
   return (
-    <AiCall
-      parts={claim}
+    <AiAnswer
+      type={claim.className}
       colour={typeColour(claim.className, classes, classPalette)}
-      band={claim.band}
-      share={claim.share}
+      certainty={claim.certainty}
+      other={claim.other}
+      className={className}
     />
   );
 }
 
-export function CardLine({
-  text,
-  line,
-  classes,
+export function ClassBadge({ name, classes }: { name: string; classes: readonly ProjectClass[] }) {
+  const { classPalette } = useDisplayDefaults();
+  return <TypeBadge colour={typeColour(name, classes, classPalette)}>{name}</TypeBadge>;
+}
+
+export function ObjectFacts({
+  object,
 }: {
-  text: Pick<CardText, "above" | "question" | "claim">;
-  line: "above" | "question";
-  classes: readonly ProjectClass[];
+  object: Pick<ReviewObject, "object" | "drawn" | "kind" | "size_mm">;
 }) {
-  const { claim } = text;
-  if (claim?.line !== line) return text[line];
-  return <AiClaimText claim={claim} classes={classes} />;
+  const code = <b className="font-semibold text-fg">{shownCode(object)}</b>;
+  const size = objectSize(object);
+  if (object.kind === "cell") return <Trans>{code}, a cell in the sample</Trans>;
+  if (size === null) return null;
+  return (
+    <Trans>
+      {code}, {size} across
+    </Trans>
+  );
 }

@@ -47,14 +47,14 @@ import { useEffect, useMemo, useState } from "react";
 import { polygonToGeoJson } from "../../annotations/geojson.ts";
 import { destinations } from "../../shell/destinations.ts";
 import { useRouterLink } from "../../shell/router-link.tsx";
-import { useScoreHidden } from "../../viewer/use-score-hidden.ts";
+import { useReviewConfidence } from "../../viewer/use-score-hidden.ts";
 import { failedToLoad, LoadFailed } from "../load-failed.tsx";
 import { personProp, usePeople } from "../people.ts";
 import { okData } from "../placeholder.tsx";
 import { useScreenToast } from "../project/screen-toast.tsx";
-import { AiClaimText } from "../review/ai-claim.tsx";
+import { AiClaimAnswer, ClassBadge } from "../review/ai-claim.tsx";
 import { type ReviewStyle, toReviewStyle } from "../review/decision-mapping.ts";
-import { answersOf } from "../review/decision-style.ts";
+import { aiClaimOf, answersOf } from "../review/decision-style.ts";
 import { fromMentionTokens } from "../review/mention-picking.ts";
 import { ViewerLink } from "../viewer-links.tsx";
 import { DisagreementStage } from "./disagreement-stage.tsx";
@@ -68,7 +68,6 @@ import {
   allClosed,
   answerTone,
   canSend,
-  claimOf,
   countOf,
   drawerOf,
   drawnText,
@@ -92,7 +91,7 @@ const typing = (target: EventTarget | null) =>
 
 export function QueueScreen({ taskId }: { taskId: string }) {
   const { t } = useLingui();
-  const scoreHidden = useScoreHidden();
+  const confidence = useReviewConfidence();
 
   const queueQuery = useGetDisagreementQueue(taskId);
   const taskQuery = useGetReviewTask(taskId);
@@ -557,17 +556,14 @@ export function QueueScreen({ taskId }: { taskId: string }) {
               <EvidenceList>
                 {row.drawn ? (
                   <EvidenceRow icon="pen" title={drawnText(row, nameOf)}>
-                    <AiClaimText
-                      claim={claimOf({ class_name: row.ai.class_name })}
-                      classes={classes}
-                    />
+                    <ClassBadge name={row.ai.class_name} classes={classes} />
                   </EvidenceRow>
                 ) : (
                   <EvidenceRow
                     icon="smart"
                     title={summary?.result_set.name ? t`AI · ${summary.result_set.name}` : t`AI`}
                   >
-                    <AiClaimText claim={claimOf(row.ai, scoreHidden)} classes={classes} />
+                    <AiClaimAnswer claim={aiClaimOf(row.ai, confidence)} classes={classes} />
                   </EvidenceRow>
                 )}
                 {row.answers.map((answer) => (

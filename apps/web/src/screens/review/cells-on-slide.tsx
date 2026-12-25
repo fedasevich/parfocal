@@ -22,7 +22,7 @@ import { MeasuredBlock } from "../viewer-tools/measured-block.tsx";
 import type { ScreenRect } from "../viewer-tools/minimap-placement.ts";
 import { SlidePeek, usePeekKey } from "../viewer-tools/slide-peek.tsx";
 import { ViewerMinimap } from "../viewer-tools/viewer-minimap.tsx";
-import { CardLine } from "./ai-claim.tsx";
+import { AiClaimAnswer } from "./ai-claim.tsx";
 import { CellsGrid } from "./cells-grid.tsx";
 import { answersOf, cardText, countsAs, rawFor, showsClaim } from "./decision-style.ts";
 import { DisplayTab } from "./display-tab.tsx";
@@ -174,9 +174,15 @@ function CellsBody({
           {text.hiddenNote}
         </small>
       ) : null}
-      <b className="text-body font-semibold">
-        {text ? <CardLine text={text} line="question" classes={session.classes} /> : null}
-      </b>
+      {text?.claim ? (
+        <div className="grid gap-1">
+          <small className="text-caption font-semibold text-fg-dim">
+            <Trans>AI says</Trans>
+          </small>
+          <AiClaimAnswer claim={text.claim} classes={session.classes} className="text-body-sm" />
+        </div>
+      ) : null}
+      <b className="text-body font-semibold">{text?.question}</b>
       <DecisionButtons
         decisionStyle={style.kind}
         size="large"

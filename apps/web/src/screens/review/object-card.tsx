@@ -24,8 +24,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { CardLine } from "./ai-claim.tsx";
-import { ConfidenceByColour } from "./confidence-chip.tsx";
+import { AiClaimAnswer, ObjectFacts } from "./ai-claim.tsx";
 import {
   type CardText,
   type Count,
@@ -416,9 +415,20 @@ export function ObjectCard({
     <CardPart part="where">
       {head}
       {dots}
+      <p data-slot="object-facts" className="m-0 text-body text-fg-dim empty:hidden">
+        <ObjectFacts object={object} />
+      </p>
     </CardPart>
   );
-  const claimLine = text.above !== null ? "above" : style.kind === "agree" ? "question" : null;
+  const said = text.claim ? (
+    <CardPart part="ai" label={t`AI says`} className="gap-2">
+      <AiClaimAnswer claim={text.claim} classes={classes} className="text-body" />
+    </CardPart>
+  ) : text.drawnBy ? (
+    <CardPart part="ai" label={t`Drawn outline`} className="gap-2">
+      <p className="m-0 text-body text-fg">{text.drawnBy}</p>
+    </CardPart>
+  ) : null;
   if (disagreeOpen) {
     const options = disagreeOptions(object.kind, object.class_name, classes);
     const boundary = options.find((option) => option.code === "boundary_off")?.label;
@@ -428,14 +438,10 @@ export function ObjectCard({
     return (
       <div className="grid gap-4">
         {where}
+        {said}
         <CardPart part="decision" label={t`Your decision`}>
-          {claimLine ? (
-            <div className="grid gap-1.5" data-testid="disagree-claim">
-              <p className="m-0 text-lead text-fg">
-                <CardLine text={text} line={claimLine} classes={classes} />
-              </p>
-              <ConfidenceByColour chip={text.chip} />
-            </div>
+          {said === null && style.kind === "agree" ? (
+            <p className="m-0 text-lead text-fg">{text.question}</p>
           ) : null}
           <DecisionRow
             value="disagree"
@@ -525,6 +531,7 @@ export function ObjectCard({
   return (
     <div className="grid gap-4">
       {where}
+      {said}
       <CardPart part="decision" label={t`Your decision`}>
         <div className="grid gap-1.5">
           {text.hiddenNote ? (
@@ -533,21 +540,7 @@ export function ObjectCard({
               {text.hiddenNote}
             </small>
           ) : null}
-          {text.above ? (
-            <>
-              <small className="text-body-sm font-semibold text-fg-dim">
-                {object.drawn ? <Trans>Drawn outline</Trans> : <Trans>AI says</Trans>}
-              </small>
-              <p className="m-0 text-lead text-fg">
-                <CardLine text={text} line="above" classes={classes} />
-              </p>
-            </>
-          ) : null}
-          <ConfidenceByColour chip={text.chip} />
-          <h2 className="m-0 text-title font-semibold leading-snug text-fg">
-            <CardLine text={text} line="question" classes={classes} />
-          </h2>
-          {text.context ? <p className="m-0 text-body text-fg-dim">{text.context}</p> : null}
+          <h2 className="m-0 text-title font-semibold leading-snug text-fg">{text.question}</h2>
         </div>
         {areaCall ? (
           <div className="grid gap-2">

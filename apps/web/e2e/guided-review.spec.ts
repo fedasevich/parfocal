@@ -9,12 +9,12 @@ const review = (page: Page) => page.getByRole("tabpanel");
 
 const guided: { scene: string; shows: string | RegExp; slide?: string }[] = [
   { scene: "first", shows: "The AI found this. It is outlined in white." },
-  { scene: "region", shows: "The AI says T5 is tumor, 52% sure." },
+  { scene: "region", shows: "Do you agree that T5 is tumor?" },
   { scene: "disagree", shows: "You disagree with the AI on T5" },
   { scene: "note", shows: "Note on decision: Disagree" },
   { scene: "comments", shows: "Does the boundary run past the capsule fold here?" },
   { scene: "mention", shows: "Researcher · AI evaluation" },
-  { scene: "grid", shows: "The AI says this is a tumor cell, only 54% sure." },
+  { scene: "grid", shows: "Do you agree that this is a tumor cell?" },
   { scene: "cellrest", shows: "Agree with 6 open cells?" },
   { scene: "cellwhole", shows: "50 sampled cells" },
   { scene: "certainty", shows: "How sure are you that T5 is tumor?" },
@@ -52,7 +52,7 @@ test("the top bar says Cells mode while cells are being reviewed", async ({ page
   await page.goto(`/tasks/${rt14}/guided?slide=${a1}&scene=grid`);
   await expect(page.getByTestId("mode-note")).toHaveText("Cells mode");
   await page.goto(`/tasks/${rt14}/guided?slide=${a1}&scene=region`);
-  await expect(page.getByText("The AI says T5 is tumor, 52% sure.").first()).toBeVisible();
+  await expect(page.getByText("Do you agree that T5 is tumor?").first()).toBeVisible();
   await expect(page.getByTestId("mode-note")).toHaveCount(0);
 });
 
@@ -69,7 +69,7 @@ test("the mention scene offers only people who may see the comment", async ({ pa
 test("answering moves on, and the Submit dialog gates the submit", async ({ page }) => {
   await page.goto(`/tasks/${rt14}/guided?slide=${a1}&scene=region`);
   await review(page).getByRole("button", { name: /Agree/ }).first().click();
-  await expect(page.getByText("The AI says this is a tumor cell, only 54% sure.")).toBeVisible();
+  await expect(page.getByText("Do you agree that this is a tumor cell?")).toBeVisible();
   await page.goto(`/tasks/${rt14}/guided?slide=${a1}&scene=required`);
   const dialog = page.getByTestId("submit-dialog");
   await expect(dialog).toBeVisible();
@@ -151,9 +151,9 @@ test("Undo takes a decision back inside 4 seconds and leaves the slide centre fr
 }) => {
   await page.clock.install();
   await page.goto(`/tasks/${rt14}/guided?slide=${a1}&scene=region`);
-  await expect(page.getByText("The AI says T5 is tumor, 52% sure.")).toBeVisible();
+  await expect(page.getByText("Do you agree that T5 is tumor?")).toBeVisible();
   await review(page).getByRole("button", { name: /Agree/ }).first().click();
-  await expect(page.getByText("The AI says this is a tumor cell, only 54% sure.")).toBeVisible();
+  await expect(page.getByText("Do you agree that this is a tumor cell?")).toBeVisible();
   const toast = undoHost(page).locator('[data-slot="toast"]');
   await expect(toast).toContainText("T5");
   const box = await toast.boundingBox();
@@ -165,7 +165,7 @@ test("Undo takes a decision back inside 4 seconds and leaves the slide centre fr
   }
   await page.clock.fastForward(2500);
   await toast.getByRole("button", { name: "Undo" }).click();
-  await expect(page.getByText("The AI says T5 is tumor, 52% sure.")).toBeVisible();
+  await expect(page.getByText("Do you agree that T5 is tumor?")).toBeVisible();
   await expect(toast).toHaveCount(0);
 });
 
@@ -205,7 +205,7 @@ test("the decision toast is gone after 4 seconds and the decision stays", async 
   await page.clock.fastForward(4100);
   await expect(toast).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Undo" })).toHaveCount(0);
-  await expect(page.getByText("The AI says this is a tumor cell, only 54% sure.")).toBeVisible();
+  await expect(page.getByText("Do you agree that this is a tumor cell?")).toBeVisible();
 });
 
 test("the next slide card opens on fake data", async ({ page }) => {
@@ -272,7 +272,7 @@ const dot = (page: Page, object: string) =>
 
 const openGuided = async (page: Page) => {
   await page.goto(`/tasks/${rt14}/guided?slide=${a1}&scene=region`);
-  await expect(page.getByText("The AI says T5 is tumor, 52% sure.")).toBeVisible();
+  await expect(page.getByText("Do you agree that T5 is tumor?")).toBeVisible();
 };
 
 test("the dots carry a check, a cross and a question mark, and an open one carries none", async ({
@@ -295,7 +295,7 @@ test("a slide is reviewed with the mouse alone, and each answer moves on by itse
     .getByRole("button", { name: /Not sure/ })
     .first()
     .click();
-  await expect(page.getByText("The AI says this is a tumor cell, only 54% sure.")).toBeVisible();
+  await expect(page.getByText("Do you agree that this is a tumor cell?")).toBeVisible();
   await expect(dot(page, "T5")).toHaveText("?");
   await expect(page.getByRole("button", { name: /^Back to / })).toBeVisible();
   await page.getByRole("button", { name: "Whole slide" }).click();
@@ -305,7 +305,7 @@ test("a slide is reviewed with the mouse alone, and each answer moves on by itse
   );
   await page.getByRole("button", { name: "Whole slide" }).click();
   await dot(page, "T5").click();
-  await expect(page.getByText("The AI says T5 is tumor, 52% sure.")).toBeVisible();
+  await expect(page.getByText("Do you agree that T5 is tumor?")).toBeVisible();
   await review(page)
     .getByTestId("decision-row")
     .getByRole("button", { name: "Change", exact: true })
@@ -325,7 +325,7 @@ test("a slide is reviewed with the mouse alone, and each answer moves on by itse
 test("a slide is reviewed with the keyboard alone", async ({ page }) => {
   await openGuided(page);
   await page.keyboard.press("k");
-  await expect(page.getByText("The AI says this is a tumor cell, only 54% sure.")).toBeVisible();
+  await expect(page.getByText("Do you agree that this is a tumor cell?")).toBeVisible();
   await expect(dot(page, "T5").locator('[data-icon-name="check"]')).toHaveCount(1);
   const position = page.getByText(/^Object \d+ of 55 on this slide$/);
   const before = await position.innerText();

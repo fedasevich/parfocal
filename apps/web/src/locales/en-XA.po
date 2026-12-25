@@ -1971,6 +1971,14 @@ msgstr ""
 msgid "{code} when created"
 msgstr ""
 
+#: src/screens/review/ai-claim.tsx
+msgid "{code}, {size} across"
+msgstr ""
+
+#: src/screens/review/ai-claim.tsx
+msgid "{code}, a cell in the sample"
+msgstr ""
+
 #: src/annotations/layers-tree.tsx
 msgid "{comments, plural, one {# comment on it} other {# comments on it}}"
 msgstr ""
@@ -4056,17 +4064,13 @@ msgstr ""
 msgid "AI runs could not load"
 msgstr ""
 
+#: src/screens/disagreements/adjudicator-view.tsx
+#: src/screens/new-task/modals.tsx
+#: src/screens/review/cells-on-slide.tsx
 #: src/screens/review/object-card.tsx
 #: src/screens/review/viewer-frame.tsx
-msgid "AI says"
-msgstr ""
-
 #: src/screens/viewer/objects-panel.tsx
-msgid "AI says:"
-msgstr ""
-
-#: src/screens/new-task/modals.tsx
-msgid "AI says: <0>Tumor, 91% sure</0>"
+msgid "AI says"
 msgstr ""
 
 #: src/viewer/stage-focus.tsx
@@ -6330,11 +6334,10 @@ msgstr ""
 msgid "Compute"
 msgstr ""
 
-#: ../../packages/ui/src/components/cell-hover-card.tsx
+#: ../../packages/ui/src/components/ai-call.tsx
 #: ../../packages/ui/src/components/display-panel.tsx
 #: src/screens/developer/developer-screen.tsx
 #: src/screens/new-task/how-step.tsx
-#: src/screens/review/confidence-chip.tsx
 msgid "Confidence"
 msgstr ""
 
@@ -6345,9 +6348,8 @@ msgstr ""
 msgid "Confidence as a {0} · {1} · cutoff {2}"
 msgstr ""
 
-#. placeholder {0}: chip.text
-#: src/screens/review/confidence-chip.tsx
-msgid "Confidence by colour: {0}"
+#: ../../packages/ui/src/components/ai-call.tsx
+msgid "Confidence by colour: {text}"
 msgstr ""
 
 #: src/screens/developer/developer-screen.tsx
@@ -7395,6 +7397,10 @@ msgstr ""
 
 #: src/screens/new-task/how-step.tsx
 msgid "Display defaults for reviewers"
+msgstr ""
+
+#: src/screens/new-task/modals.tsx
+msgid "Do you agree that {code} is tumor?"
 msgstr ""
 
 #: src/screens/developer/developer-screen.tsx
@@ -10134,6 +10140,10 @@ msgstr ""
 
 #: src/screens/settings/shortcuts-section.tsx
 msgid "It changes the report, so a single key could be pressed by accident while reading. Your lab requires a modifier for it."
+msgstr ""
+
+#: ../../packages/ui/src/components/ai-call.tsx
+msgid "It could also be {other}"
 msgstr ""
 
 #: src/screens/new-task/steps.tsx
@@ -15397,6 +15407,10 @@ msgstr ""
 
 #: src/screens/developer/developer-screen.tsx
 msgid "Region"
+msgstr ""
+
+#: src/screens/viewer/objects-panel.tsx
+msgid "Region · {regionSize}"
 msgstr ""
 
 #. placeholder {0}: region.number

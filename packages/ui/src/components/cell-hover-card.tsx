@@ -1,7 +1,7 @@
 import { Trans } from "@lingui/react/macro";
-import { CertaintyBar, TypeBadge } from "@parfocal/ui/components/ai-call";
+import { AiAnswer, TypeBadge } from "@parfocal/ui/components/ai-call";
 import { ObjectIdTag } from "@parfocal/ui/components/tag";
-import type { ConfidenceBand } from "@parfocal/ui/lib/confidence-words";
+import type { AiCertainty } from "@parfocal/ui/lib/ai-call";
 import { cn } from "@parfocal/ui/lib/utils";
 import type * as React from "react";
 
@@ -9,19 +9,15 @@ type NamedType = { readonly name: string; readonly colour: string };
 
 export type HoverCall = NamedType & { readonly probability: number };
 
-export type HoverCertainty =
-  | { readonly form: "number"; readonly calls: readonly HoverCall[]; readonly band: ConfidenceBand }
-  | { readonly form: "word"; readonly text: string; readonly band: ConfidenceBand }
-  | { readonly form: "color"; readonly band: ConfidenceBand };
-
 export type HoverCell = {
   readonly id: string;
   readonly type: NamedType | null;
   readonly aiType: NamedType | null;
-  readonly certainty: HoverCertainty | null;
+  readonly certainty: AiCertainty | null;
+  readonly calls?: readonly HoverCall[] | undefined;
 };
 
-const shownCalls = 6;
+const shownCalls = 5;
 
 const percent = (probability: number) => `${Math.round(probability * 100)}%`;
 
@@ -30,7 +26,9 @@ export function CellHoverCard({
   className,
   ...props
 }: { cell: HoverCell } & React.ComponentProps<"div">) {
-  const { certainty } = cell;
+  const { certainty, calls = [] } = cell;
+  const answer = cell.aiType ?? cell.type;
+  const others = calls.filter((call) => call.name !== answer?.name).slice(0, shownCalls);
   return (
     <div
       role="tooltip"
@@ -46,46 +44,39 @@ export function CellHoverCard({
     >
       <div className="flex min-w-0 flex-wrap items-center gap-2">
         <ObjectIdTag>{cell.id}</ObjectIdTag>
-        {cell.type === null ? null : (
+        {cell.aiType === null || cell.type === null ? null : (
           <TypeBadge colour={cell.type.colour}>{cell.type.name}</TypeBadge>
         )}
       </div>
-      {cell.aiType === null ? null : (
-        <span data-slot="hover-ai-type" className="text-caption text-fg-dim">
-          <Trans>The AI called it</Trans>{" "}
-          <TypeBadge colour={cell.aiType.colour}>{cell.aiType.name}</TypeBadge>
-        </span>
+      {answer === null ? null : (
+        <div data-slot={cell.aiType === null ? undefined : "hover-ai-type"} className="grid gap-1">
+          {cell.aiType === null ? null : (
+            <span className="text-caption text-fg-dim">
+              <Trans>The AI called it</Trans>
+            </span>
+          )}
+          <AiAnswer type={answer.name} colour={answer.colour} certainty={certainty} />
+        </div>
       )}
-      {certainty === null ? null : certainty.form === "number" ? (
-        <ul className="m-0 grid list-none gap-1 p-0 text-caption">
-          {certainty.calls.slice(0, shownCalls).map((call, index) => (
+      {others.length === 0 ? null : (
+        <ul className="m-0 grid list-none gap-1 p-0 text-caption text-fg-dim">
+          {others.map((call) => (
             <li
               key={call.name}
               data-slot="hover-call"
               data-class={call.name}
-              className="grid grid-cols-[1fr_auto_2.5rem] items-center gap-2"
+              className="flex items-center gap-1.5"
             >
-              <span className="flex min-w-0 items-center gap-1.5">
-                <i
-                  aria-hidden="true"
-                  className="size-2 shrink-0 rounded-[2px] shadow-[0_0_0_1px_var(--line-strong)]"
-                  style={{ background: call.colour }}
-                />
-                <span className="truncate">{call.name}</span>
-              </span>
-              <CertaintyBar
-                band={index === 0 ? certainty.band : "confident"}
-                share={call.probability}
+              <i
+                aria-hidden="true"
+                className="size-2 shrink-0 rounded-[2px] shadow-[0_0_0_1px_var(--line-strong)]"
+                style={{ background: call.colour }}
               />
-              <span className="text-right font-mono">{percent(call.probability)}</span>
+              <span className="min-w-0 flex-1 truncate">{call.name}</span>
+              <span className="tabular-nums">{percent(call.probability)}</span>
             </li>
           ))}
         </ul>
-      ) : (
-        <span className="flex items-center gap-2 text-caption text-fg-dim">
-          {certainty.form === "word" ? certainty.text : <Trans>Confidence</Trans>}
-          <CertaintyBar band={certainty.band} />
-        </span>
       )}
     </div>
   );

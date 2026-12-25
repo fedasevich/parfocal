@@ -35,13 +35,10 @@ const look = {
   fix: undefined,
 } as unknown as Parameters<typeof hoverCellOf>[1];
 
-test("with only the top score stored the card lists that one and invents nothing", () => {
-  const { certainty } = hoverCellOf(cell("C1", "Tumor"), look);
-  assert.equal(certainty?.form, "number");
-  assert.deepEqual(
-    certainty.calls.map(({ name, probability }) => [name, probability]),
-    [["Tumor", 0.6]],
-  );
+test("with only the top score stored the card says that one and invents nothing", () => {
+  const { certainty, calls } = hoverCellOf(cell("C1", "Tumor"), look);
+  assert.deepEqual(certainty, { form: "number", text: "60% sure", band: "likely" });
+  assert.deepEqual(calls, []);
 });
 
 test("the confidence setting decides what the card tells", () => {
@@ -83,7 +80,7 @@ test("a set's cell lists its stored shares, highest first, with the AI's type af
   assert.equal(shown.aiType?.name, "Stroma");
   assert.equal(shown.certainty?.form, "number");
   assert.deepEqual(
-    shown.certainty.calls.map((call) => call.name),
+    shown.calls?.map((call) => call.name),
     ["Stroma", "Tumor"],
   );
 });

@@ -26,7 +26,7 @@ test("the AI is absent before the first read, appears after it, and the first re
   await expect(page.getByTestId("first-read-panel")).toContainText("Read the slide without the AI");
   await expect(page.getByRole("button", { name: "Whole slide" })).toHaveCount(0);
   await expect(page.getByRole("group", { name: "Objects" })).toHaveCount(0);
-  await expect(page.getByText(/The AI says/)).toHaveCount(0);
+  await expect(page.getByText(/AI says/)).toHaveCount(0);
   expect((await firstReadOf(page)).status).toBe(404);
 
   const record = page.getByRole("button", { name: "Record my first read" });

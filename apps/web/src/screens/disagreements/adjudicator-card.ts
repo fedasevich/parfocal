@@ -17,10 +17,9 @@ export type ReviewerLine = {
 export type AdjudicatorCard = {
   why: string;
   hiddenNote: string | null;
-  above: string | null;
+  drawnBy: string | null;
   headline: string;
-  claim: AiClaim | undefined;
-  sub: string | null;
+  claim: AiClaim | null;
   reviewers: ReviewerLine[];
 };
 
@@ -60,7 +59,11 @@ export function adjudicatorCard(
     };
   });
   const [a, b] = given;
-  const text = cardText(look.style, reviewObjectOf(object), confidence);
+  const text = cardText(
+    look.style,
+    reviewObjectOf(object),
+    object.ai.score == null ? "hidden" : confidence,
+  );
   return {
     why: adjudicatorWhy(
       { raw: a?.counted ?? "unsure", reason: a?.reason ?? null },
@@ -68,10 +71,9 @@ export function adjudicatorCard(
       object.drawn ? "drawn" : "ai",
     ),
     hiddenNote: text.hiddenNote,
-    above: text.above,
+    drawnBy: text.drawnBy,
     headline: text.question,
     claim: text.claim,
-    sub: text.context ?? (object.kind === "cell" ? "Cell in the sample" : null),
     reviewers: given.map((item) => item.line),
   };
 }
