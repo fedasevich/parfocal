@@ -49,6 +49,7 @@ from parfocal_api.project_access import (
 from parfocal_api.projects import ProjectArchivedError, owned, visible
 from parfocal_api.realtime import RealtimeClient
 from parfocal_api.review_decisions import recount
+from parfocal_api.review_locks import claim_task
 from parfocal_api.review_order import Results, clear_order, store_order, stored_seeds
 from parfocal_api.review_task_errors import (
     BadPairsError,
@@ -1015,6 +1016,7 @@ async def change_review_task(
     background: BackgroundTasks,
     live: RealtimeClient,
 ) -> ReviewTaskDetail:
+    await claim_task(connection, task_id)
     row = await task_row(connection, task_id)
     project = await owned(connection, principal, row.project_id)
     if project.archived_at is not None:

@@ -16,6 +16,7 @@ from parfocal_api.principals import MemberPrincipal, Principal
 from parfocal_api.problems import BadRequestError, ConflictError, NotFoundError
 from parfocal_api.projects import ProjectArchivedError, owned
 from parfocal_api.realtime import RealtimeClient
+from parfocal_api.review_locks import claim_task
 from parfocal_api.review_tasks import (
     ReviewTaskDetail,
     audit,
@@ -130,6 +131,7 @@ router = APIRouter(prefix="/api/review-tasks", tags=["review-tasks"])
 async def changeable_task(
     connection: AsyncConnection, principal: Principal, task_id: uuid.UUID
 ) -> Any:
+    await claim_task(connection, task_id)
     row = await task_row(connection, task_id)
     project = await owned(connection, principal, row.project_id)
     if project.archived_at is not None:

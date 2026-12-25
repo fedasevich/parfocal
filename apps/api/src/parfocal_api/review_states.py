@@ -38,6 +38,7 @@ from parfocal_api.problems import ConflictError, ForbiddenError, NotFoundError, 
 from parfocal_api.project_access import role_in
 from parfocal_api.projects import ProjectArchivedError, visible
 from parfocal_api.realtime import Realtime, RealtimeClient
+from parfocal_api.review_locks import assignment_held, claim_task, hold_task
 from parfocal_api.review_order import Results, unchecked_objects
 from parfocal_api.review_tasks import readable_task
 from parfocal_api.reviewed_layer import task_slide
@@ -494,20 +495,15 @@ async def review_move(
     move: Move,
     announced: tuple[BackgroundTasks, Realtime],
 ) -> TaskStates:
+    await hold_task(connection, task_id)
     task = await task_of(connection, task_id)
     await readable_task(connection, principal, task_id)
-    submitted_at = await connection.scalar(
-        select(review_assignments.c.submitted_at).where(
-            review_assignments.c.task_id == task_id,
-            review_assignments.c.slide_id == slide_id,
-            review_assignments.c.user_id == user_of(principal),
-        )
-    )
+    mine = await assignment_held(connection, task_id, slide_id, user_of(principal), changing=True)
     facts = MoveFacts(
         actor=await actor_for(connection, principal, task, slide_id),
         signed_off=task.signed_off_at is not None,
         withdrawn=task.withdrawn_at is not None,
-        submitted=submitted_at is not None,
+        submitted=mine is not None and mine.submitted_at is not None,
         first_read_open=await first_read_open(connection, principal, task_id, slide_id),
     )
     action = (
@@ -636,6 +632,7 @@ async def reopen_slide_review(
 async def task_move(
     connection: AsyncConnection, principal: Principal, task_id: uuid.UUID, move: Move
 ) -> Any:
+    await claim_task(connection, task_id)
     task = await task_of(connection, task_id)
     await visible(connection, principal, task.project_id)
     states = await states_of(connection, task)

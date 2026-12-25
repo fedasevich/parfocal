@@ -2,7 +2,7 @@
 
 - Date: 2026-12-25
 - Task: PILOT-126 (the code behind the results is reread line by line for wrong numbers)
-- State: part 1 is read, but not finished. Two serious faults are fixed. Seven shown faults are still open, and the random comparison script and the speed measurement were not made.
+- State: part 1 is read, but not finished. Four serious faults are fixed. Five shown faults are still open, and the random comparison script and the speed measurement were not made.
 
 ## Files read
 
@@ -23,14 +23,37 @@ Both are printed report faults, and no stored number changes. The tests are in `
 
 The Python side has the tests. The screen side has the same change, checked by the type check only.
 
+## Fixed in the second session
+
+### A queue decision counts only while the queue shows its object
+
+`rulings_in_force` in `disagreements.py` is the one rule. The evaluation, the final layer and the consensus export use it, and the queue follows it by its own list. A queue decision and its settled outline count while every reviewer has submitted the slide and the object still belongs in the queue. When the reviewers come to agree, the decision is kept but does not count. When they disagree again it counts again, and the queue shows it as decided, where the owner can change or clear it. This follows ADR 0413 (the settled outline is a copy on the queue decision), where a decision is about the object and survives later changes by reviewers.
+
+In the test case true positives go from 1 to 2 and false positives from 1 to 0. The change can go in either direction, towards what the reviewers agreed on. While a slide is reopened, an object the reviewers differ on counts as undecided until the slide is submitted again.
+
+### A decision, a submit and a sign-off wait for each other
+
+`review_locks.py` locks the task row first and the reviewer's assignment row second. A reviewer's answers, corrections, skips and opinion share both rows. Submit and reopen share the task and take the assignment alone. Queue decisions share the task. Sign-off, reopening a task, a new version, hand-over, deactivation, withdrawal and changing the task settings take the task alone. The state is read after the lock.
+
+No formula changes. An answer that arrives during a submit or a sign-off is now refused with 409 instead of being saved after it.
+
+The time of one decision was measured with the locks on and off in turns in the same test, 600 decisions each, on the owner's Mac with other work running.
+
+| Run | Middle before | Middle after | 95th value before | 95th value after |
+|---|---|---|---|---|
+| 1 | 9.46 ms | 9.71 ms | 12.74 ms | 13.61 ms |
+| 2 | 7.99 ms | 8.25 ms | 12.83 ms | 12.79 ms |
+
+### Signed versions
+
+TODO: the test that signs before a change of rule and reads the same numbers afterwards is not written, and it is not checked how a person sees that a newer version is counted by newer rules.
+
 ## Shown and not fixed
 
 Each has a test marked as a strict expected failure in `apps/api/tests/test_results_reread.py`, so the mark must go when the fix lands. Run them with `--runxfail` to see the wrong number.
 
 | Severity | Place | Fault | Wrong and right number in the test |
 |---|---|---|---|
-| Serious | `ai_objects` in `evaluation.py` | A queue decision still wins after the slide is reopened and the reviewers agree. The object is no longer in the queue, so nobody can see or clear it. | 1 true positive and 1 false positive, should be 2 and 0 |
-| Serious | `assigned_slide` in `reviewed_layer.py`, `review_move` and `task_move` in `review_states.py` | Nothing locks the assignment or the task. A decision sent while a submit is being saved is accepted after it. The sign-off half of the test was not reached. | Answer 200, should be 409 |
 | Medium | `ai_objects`, `decision_counts`, `opinion_summaries` in `evaluation.py` | A reviewer who handed the slide over still counts in the evaluation but not in the queue, so an object can be undecided with nothing to settle. | 1 true positive and 1 undecided, should be 2 and 0 |
 | Medium | `region_areas` in `evaluation.py` | AI regions outside the task's scope count against Dice, so a task about cells reports a region Dice of 0. | A Dice row, should be none |
 | Medium | `AREAS` in `evaluation.py` | Dice takes the earliest redraw and ignores the settled outline, which the consensus export uses ([ADR 0413](../adr/0413-the-settled-outline-is-a-copy-on-the-queue-decision.md), the settled outline is a copy on the queue decision). | 0.40, should be 0.22 |

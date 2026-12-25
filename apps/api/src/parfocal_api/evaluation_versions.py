@@ -25,6 +25,7 @@ from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import MemberPrincipal, Principal
 from parfocal_api.problems import ConflictError, NotFoundError
 from parfocal_api.projects import ProjectArchivedError, owned
+from parfocal_api.review_locks import claim_task
 from parfocal_api.review_tasks import readable_task, task_row
 from parfocal_api.reviewer_progress import slides_left_by_reviewer
 from parfocal_api.tables import (
@@ -290,6 +291,7 @@ async def record_signature(
 async def start_next_version(
     connection: AsyncConnection, principal: Principal, task_id: uuid.UUID, reason: str
 ) -> Any:
+    await claim_task(connection, task_id)
     task = await task_row(connection, task_id)
     review_only(task.kind)
     project = await owned(connection, principal, task.project_id)

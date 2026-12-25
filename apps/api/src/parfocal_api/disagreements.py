@@ -21,6 +21,7 @@ from parfocal_api.principals import MemberPrincipal, Principal
 from parfocal_api.problems import BadRequestError, ConflictError, ForbiddenError, NotFoundError
 from parfocal_api.project_access import role_in
 from parfocal_api.review_decisions import ai_class_of
+from parfocal_api.review_locks import hold_task
 from parfocal_api.review_order import Results
 from parfocal_api.review_tasks import readable_task
 from parfocal_api.reviewed_layer import KINDS, ai_object, outline
@@ -656,6 +657,7 @@ async def decidable(
     object_id: str,
     late: Late | None = None,
 ) -> tuple[Any, ObjectId, QueuedObject]:
+    await hold_task(connection, task_id)
     task, _ = await readable_task(connection, principal, task_id)
     review_only(task.kind)
     if await role_in(connection, principal, task.project_id) is not ProjectRole.OWNER:

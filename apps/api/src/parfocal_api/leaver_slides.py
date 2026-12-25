@@ -4,6 +4,7 @@ from collections.abc import Sequence
 from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncConnection
 
+from parfocal_api.review_locks import claim_tasks
 from parfocal_api.tables import review_assignments, review_task_slides, review_tasks
 
 
@@ -36,11 +37,21 @@ async def release_open_assignments(
         review_tasks.c.signed_off_at.is_(None),
         review_tasks.c.withdrawn_at.is_(None),
     )
+    assigned = review_assignments.c.task_id.in_(open_tasks)
+    mine = review_assignments.c.user_id == user_id
+    await claim_tasks(
+        connection,
+        list(
+            await connection.scalars(
+                select(review_assignments.c.task_id).where(assigned, mine).distinct()
+            )
+        ),
+    )
     released = await connection.execute(
         update(review_assignments)
         .where(
-            review_assignments.c.task_id.in_(open_tasks),
-            review_assignments.c.user_id == user_id,
+            assigned,
+            mine,
             review_assignments.c.released_at.is_(None),
             review_assignments.c.submitted_at.is_(None),
         )

@@ -263,10 +263,6 @@ def held(database: str, statement: str, request: Any) -> Any:
 
 
 @db
-@pytest.mark.xfail(
-    strict=True,
-    reason="PILOT-126 part 1, not fixed yet: no lock between a decision and a submit or sign-off",
-)
 def test_a_decision_waits_for_a_submit_or_sign_off_in_progress(api: ApiAs, database: str) -> None:
     r = review(api, database)
     client = api(r.people["first"])
@@ -301,3 +297,91 @@ def test_a_recount_does_not_lengthen_the_review_time(api: ApiAs, database: str) 
         owner(database, f"UPDATE {table} SET {change} WHERE task_id = '{r.task}'")
     report = api(r.people["owner"]).get(f"/api/review-tasks/{r.task}/evaluation-report").json()
     assert report["slide_rows"][0]["review_ms"] == pytest.approx(60_000, abs=2_000)
+
+
+@db
+@pytest.mark.parametrize("path", ["decisions/T2", "decisions/batch", "skips/T2", "opinion"])
+def test_every_answer_waits_for_a_sign_off_in_progress(
+    api: ApiAs, database: str, path: str
+) -> None:
+    r = review(api, database)
+    client = api(r.people["first"])
+    sent: dict[str, tuple[str, dict[str, Any]]] = {
+        "decisions/T2": ("PUT", {"value": "agree"}),
+        "decisions/batch": ("POST", {"decisions": [{"object": "T2", "value": "agree"}]}),
+        "skips/T2": ("PUT", {}),
+        "opinion": ("PUT", {"answers": {"acceptable": 1}}),
+    }
+    method, body = sent[path]
+    signing = f"UPDATE review_tasks SET signed_off_at = now() WHERE id = '{r.task}'"
+    late = held(database, signing, lambda: client.request(method, f"{r.base}/{path}", json=body))
+    assert late.status_code == 409, late.text
+
+
+@db
+def test_a_submit_and_a_hand_over_wait_for_a_decision_in_progress(
+    api: ApiAs, database: str
+) -> None:
+    r = review(api, database)
+    decide(api, r, "first", "T1", {"value": "agree"})
+    whose = f"task_id = '{r.task}' AND user_id = '{r.people['first'].user_id}'"
+    deciding = (
+        f"SELECT pg_sleep(2) FROM (SELECT 1 FROM review_assignments WHERE {whose} FOR SHARE) mine"
+    )
+    for press in (
+        lambda: submitted(api(r.people["first"]), r.base),
+        lambda: api(r.people["first"]).post(f"{r.base}/reopen"),
+        lambda: api(r.people["owner"]).post(
+            f"/api/review-tasks/{r.task}/reassignments",
+            json={
+                "from_user_id": str(r.people["first"].user_id),
+                "to_user_id": str(r.people["third"].user_id),
+                "what": "all",
+            },
+        ),
+    ):
+        other = threading.Thread(target=owner, args=(database, deciding))
+        other.start()
+        time.sleep(0.7)
+        began = time.monotonic()
+        done = press()
+        waited = time.monotonic() - began
+        other.join(timeout=20)
+        assert done.status_code in {200, 201}, done.text
+        assert waited > 0.7
+
+
+@db
+def test_decisions_submits_and_sign_offs_at_once_never_deadlock(api: ApiAs, database: str) -> None:
+    r = review(api, database, reviewers=("owner",))
+    client = api(r.people["owner"])
+    task = f"/api/review-tasks/{r.task}"
+    again = {"reason": "Another round of the same race"}
+    one = {"decisions": [{"object": "T2", "value": "agree"}]}
+    turns: list[list[tuple[str, str, dict[str, Any] | None]]] = [
+        [("PUT", f"{r.base}/decisions/T1", {"value": "agree"})],
+        [
+            ("POST", f"{r.base}/decisions/batch", one),
+            ("POST", f"{r.base}/decisions/batch-clear", {"objects": ["T2"]}),
+            ("DELETE", f"{r.base}/decisions/T1", None),
+        ],
+        [("POST", f"{r.base}/submit", None), ("POST", f"{r.base}/reopen", None)],
+        [("POST", f"{task}/sign-off", None), ("POST", f"{task}/reopen", again)],
+    ]
+    seen: list[int] = []
+
+    def work(calls: list[tuple[str, str, dict[str, Any] | None]]) -> None:
+        for turn in range(20):
+            method, path, body = calls[turn % len(calls)]
+            seen.append(client.request(method, path, json=body).status_code)
+
+    threads = [threading.Thread(target=work, args=(calls,)) for calls in turns]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(timeout=120)
+    assert len(seen) == 80
+    assert {200, 204, 409} <= set(seen)
+    assert max(seen) < 500, sorted(set(seen))
+    stats = "SELECT deadlocks FROM pg_stat_database WHERE datname = current_database()"
+    assert owner(database, stats)[0][0] == 0
