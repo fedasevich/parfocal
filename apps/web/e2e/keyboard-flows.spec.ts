@@ -1,24 +1,15 @@
-import { expect, type Page, test } from "./a11y.ts";
+import { expect, test } from "./a11y.ts";
+import { liveUrl } from "./live-viewer.ts";
 
 const rt14 = "00000000-0000-4000-8007-000000000014";
 const a1 = "00000000-0000-4000-8005-000000000001";
 
 test.use({ viewport: { width: 1280, height: 1100 } });
 
-async function plainFullViewerUrl(page: Page) {
-  await page.goto("/prototype");
-  const link = page
-    .getByRole("list", { name: "Screens" })
-    .getByRole("link", { name: "Full viewer · Objects tab", exact: true });
-  const href = (await link.getAttribute("href")) ?? "";
-  const url = new URL(href, "http://localhost");
-  return `${url.pathname}?task=${rt14}&scene=objects`;
-}
-
 test("review: a reviewer picks an object and decides it with the keyboard only", async ({
   page,
 }) => {
-  await page.goto(await plainFullViewerUrl(page));
+  await page.goto(liveUrl("review"));
   const panel = page.getByRole("complementary", { name: "Side panel" });
   const rowOf = (object: string) =>
     panel.getByRole("button", { name: new RegExp(`^${object} Tumor region(?!.* area \\d+$)`) });

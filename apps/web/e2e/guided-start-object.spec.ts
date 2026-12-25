@@ -1,8 +1,8 @@
 import { expect, test } from "./a11y.ts";
 import { holdApi, releaseApi } from "./hold-api.ts";
+import { liveUrl } from "./live-viewer.ts";
 
-const guided =
-  "/tasks/00000000-0000-4000-8007-000000000014/guided?slide=00000000-0000-4000-8005-000000000001&scene=grid";
+const guided = liveUrl("guided", "&object=T2·C204");
 
 for (const { late, part } of [
   { late: "saved decisions", part: "/decisions" },
