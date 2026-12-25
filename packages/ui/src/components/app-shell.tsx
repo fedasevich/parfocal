@@ -87,6 +87,7 @@ type TopBarProps = React.ComponentProps<"header"> & {
   onNewProject?: (() => void) | undefined;
   newProject?: boolean | undefined;
   onUpload?: (() => void) | undefined;
+  upload?: boolean | undefined;
   menuSlot?: React.ReactNode;
   jobsSlot?: React.ReactNode;
   bellSlot?: React.ReactNode;
@@ -107,6 +108,7 @@ function TopBar({
   onNewProject,
   newProject,
   onUpload,
+  upload,
   menuSlot,
   jobsSlot,
   bellSlot,
@@ -155,12 +157,14 @@ function TopBar({
           </span>
         </Button>
       )}
-      <Button variant="ghost" data-tour="top-upload" onClick={onUpload}>
-        <Icon name="upload" />
-        <span className="max-md:sr-only">
-          <Trans>Upload</Trans>
-        </span>
-      </Button>
+      {upload === false ? null : (
+        <Button variant="ghost" data-tour="top-upload" onClick={onUpload}>
+          <Icon name="upload" />
+          <span className="max-md:sr-only">
+            <Trans>Upload</Trans>
+          </span>
+        </Button>
+      )}
       {jobsSlot !== undefined ? (
         jobsSlot
       ) : jobs > 0 ? (

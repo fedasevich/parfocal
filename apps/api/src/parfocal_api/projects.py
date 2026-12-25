@@ -611,7 +611,7 @@ async def current_role(
 @router.put(
     "/{project_id}/members/{user_id}",
     operation_id="setProjectMember",
-    **require(Permission.EDIT_PROJECTS, write=True),
+    **require(Permission.EDIT_PROJECTS, write=True, study_participants=False),
 )
 async def set_project_member(
     project_id: uuid.UUID,
@@ -660,7 +660,7 @@ async def set_project_member(
     operation_id="removeProjectMember",
     status_code=204,
     response_class=Response,
-    **require(Permission.EDIT_PROJECTS, write=True),
+    **require(Permission.EDIT_PROJECTS, write=True, study_participants=False),
 )
 async def remove_project_member(
     project_id: uuid.UUID,

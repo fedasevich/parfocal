@@ -204,6 +204,10 @@ def test_a_seat_seated_by_a_link_holds_the_study_participant_role_and_no_more(
     assert made.status_code == 403, made.text
     assert made.json()["code"] == "study-participant-refused"
     assert browser.delete(f"/api/projects/{mine['project_id']}").status_code == 403
+    member = f"/api/projects/{mine['project_id']}/members/{moderator.user_id}"
+    for refused in (browser.put(member, json={"role": "reviewer"}), browser.delete(member)):
+        assert refused.status_code == 403, refused.text
+        assert refused.json()["code"] == "study-participant-refused"
 
     listed = browser.get("/api/projects")
     assert [row["id"] for row in listed.json()] == [mine["project_id"]]

@@ -23,6 +23,7 @@ export function TaskRowMenu({
   code,
   review,
   signedOff,
+  manages,
   projectId,
   firstSlide,
   nudgeTitle,
@@ -45,6 +46,7 @@ export function TaskRowMenu({
   code: string;
   review: boolean;
   signedOff: boolean;
+  manages: boolean;
   notify?: ((message: ReactNode) => void) | undefined;
   onDetails: () => void;
   onEdit?: (() => void) | undefined;
@@ -104,14 +106,16 @@ export function TaskRowMenu({
                 <Icon name="board" />
                 <Trans>Evaluation</Trans>
               </DropdownMenuItem>
-              <DropdownMenuItem
-                onClick={() =>
-                  void navigate({ to: "/tasks/$taskId/disagreements", params: { taskId } })
-                }
-              >
-                <Icon name="flag" />
-                <Trans>Disagreements</Trans>
-              </DropdownMenuItem>
+              {manages ? (
+                <DropdownMenuItem
+                  onClick={() =>
+                    void navigate({ to: "/tasks/$taskId/disagreements", params: { taskId } })
+                  }
+                >
+                  <Icon name="flag" />
+                  <Trans>Disagreements</Trans>
+                </DropdownMenuItem>
+              ) : null}
             </>
           ) : null}
           {hasDataset ? (

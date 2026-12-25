@@ -678,6 +678,7 @@ function TeamTaskLineMenu({
       code={task.code}
       review={review}
       signedOff={false}
+      manages={mayManage}
       firstSlide={firstSlide}
       testId="team-task-menu"
       onDetails={onDetails}

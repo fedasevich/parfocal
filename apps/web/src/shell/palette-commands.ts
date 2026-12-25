@@ -27,7 +27,7 @@ export type PaletteEntry = {
 };
 
 export type PaletteContext = {
-  projectId: string;
+  projectId: string | undefined;
   runProjectId: string | undefined;
   onSlide: boolean;
   developerMode: boolean;
@@ -135,14 +135,18 @@ function actionEntries(ctx: PaletteContext): PaletteEntry[] {
     });
   }
   entries.push(
-    {
-      id: "upload",
-      group: "Actions",
-      icon: "upload",
-      label: "Upload slides and results",
-      keywords: ["import", "add slides"],
-      run: () => ctx.go(destinations.upload(projectId)),
-    },
+    ...(projectId === undefined
+      ? []
+      : [
+          {
+            id: "upload",
+            group: "Actions" as const,
+            icon: "upload" as const,
+            label: "Upload slides and results",
+            keywords: ["import", "add slides"],
+            run: () => ctx.go(destinations.upload(projectId)),
+          },
+        ]),
     ...(runProjectId === undefined
       ? []
       : [
@@ -155,14 +159,18 @@ function actionEntries(ctx: PaletteContext): PaletteEntry[] {
             run: () => ctx.go(destinations.runModel(runProjectId)),
           },
         ]),
-    {
-      id: "new-task",
-      group: "Actions",
-      icon: "users",
-      label: "New review task",
-      keywords: ["assign", "reviewers", "hand out"],
-      run: () => ctx.go(destinations.newReviewTask(projectId)),
-    },
+    ...(projectId === undefined
+      ? []
+      : [
+          {
+            id: "new-task",
+            group: "Actions" as const,
+            icon: "users" as const,
+            label: "New review task",
+            keywords: ["assign", "reviewers", "hand out"],
+            run: () => ctx.go(destinations.newReviewTask(projectId)),
+          },
+        ]),
     ...(ctx.canCreateProjects
       ? [
           {

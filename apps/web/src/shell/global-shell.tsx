@@ -17,10 +17,11 @@ import { canOpenAdmin } from "../screens/admin/admin-access.ts";
 import { openAdjudications } from "../screens/my-work/to-review-rows.ts";
 import { projectColour } from "../screens/palette.ts";
 import { okData } from "../screens/placeholder.tsx";
+import { useChangeableProjects } from "../screens/use-changeable-projects.ts";
 import { AccountMenu } from "./account-menu.tsx";
 import { Bell } from "./bell.tsx";
 import { ConnectionBanner } from "./connection-banner.tsx";
-import { destinations, uploadProjectId } from "./destinations.ts";
+import { destinations } from "./destinations.ts";
 import { JobsTrayProvider } from "./jobs-tray.tsx";
 import { MaintenanceBanner } from "./maintenance-banner.tsx";
 import { useOverlay } from "./overlays.ts";
@@ -100,7 +101,7 @@ export function GlobalShell({ children }: { children: ReactNode }) {
     window.addEventListener("keydown", leave);
     return () => window.removeEventListener("keydown", leave);
   }, [narrow, navOpen]);
-  const firstProject = projects[0]?.id ?? "";
+  const uploadTo = useChangeableProjects().pick(openProjectId);
   const slidesIn = (id: string) => homeProjects.find((project) => project.id === id)?.slides;
   const sections: SidebarSection[] = [
     {
@@ -185,8 +186,13 @@ export function GlobalShell({ children }: { children: ReactNode }) {
               onNewProject={() => void goTo(destinations.newProject())}
               newProject={canCreateProjects(me)}
               onUpload={() =>
-                void goTo(destinations.upload(uploadProjectId(openProjectId, firstProject)))
+                void goTo(
+                  uploadTo === undefined
+                    ? destinations.newProject()
+                    : destinations.upload(uploadTo),
+                )
               }
+              upload={uploadTo !== undefined || canCreateProjects(me)}
               bellSlot={<Bell />}
               accountSlot={<AccountMenu me={me} person={person} />}
             />

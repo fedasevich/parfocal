@@ -4183,7 +4183,8 @@
           }
         },
         "x-permission": "edit-projects",
-        "x-permission-write": true
+        "x-permission-write": true,
+        "x-not-for-study-participants": true
       },
       "delete": {
         "tags": [
@@ -4307,7 +4308,8 @@
           }
         },
         "x-permission": "edit-projects",
-        "x-permission-write": true
+        "x-permission-write": true,
+        "x-not-for-study-participants": true
       }
     },
     "/api/projects/{project_id}/overview": {

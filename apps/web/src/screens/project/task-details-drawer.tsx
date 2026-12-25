@@ -200,14 +200,16 @@ export function TaskDetailsDrawer({
           tone="warn"
           data-testid="details-attention"
           actions={
-            <Button
-              size="sm"
-              variant="primary"
-              nativeButton={false}
-              render={<Link to="/tasks/$taskId/disagreements" params={{ taskId: task.id }} />}
-            >
-              <Trans>Resolve</Trans>
-            </Button>
+            mayManage ? (
+              <Button
+                size="sm"
+                variant="primary"
+                nativeButton={false}
+                render={<Link to="/tasks/$taskId/disagreements" params={{ taskId: task.id }} />}
+              >
+                <Trans>Resolve</Trans>
+              </Button>
+            ) : undefined
           }
         >
           {names.length > 1
@@ -222,14 +224,16 @@ export function TaskDetailsDrawer({
           icon="check"
           data-testid="details-attention"
           actions={
-            <Button
-              size="sm"
-              variant="primary"
-              nativeButton={false}
-              render={<Link to="/tasks/$taskId/sign-off" params={{ taskId: task.id }} />}
-            >
-              <Trans>Sign off</Trans>
-            </Button>
+            mayManage ? (
+              <Button
+                size="sm"
+                variant="primary"
+                nativeButton={false}
+                render={<Link to="/tasks/$taskId/sign-off" params={{ taskId: task.id }} />}
+              >
+                <Trans>Sign off</Trans>
+              </Button>
+            ) : undefined
           }
         >
           <Trans>Every slide is reviewed and ready to sign off</Trans>

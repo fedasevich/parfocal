@@ -9,6 +9,7 @@ import { isSlidePath, openDeveloperDrawer } from "../lab/developer-drawer-state.
 import { useDeveloperAllowed } from "../lab/use-developer-allowed.ts";
 import { failedToLoad } from "../screens/load-failed.tsx";
 import { okData } from "../screens/placeholder.tsx";
+import { useChangeableProjects } from "../screens/use-changeable-projects.ts";
 import { useRunnableProjects } from "../screens/use-runnable-projects.ts";
 import { destinations } from "./destinations.ts";
 import { setDeveloperMode, useDeveloperMode } from "./developer-mode.ts";
@@ -170,9 +171,10 @@ function PaletteBody({ initial, close }: { initial: string; close: () => void })
         }
       : null;
   const { rows: places, searching } = usePlaces(trimmed, close, openSlide);
+  const changeable = useChangeableProjects();
   const runnable = useRunnableProjects();
   const entries = paletteEntries({
-    projectId: params.projectId ?? projects[0]?.id ?? "",
+    projectId: changeable.pick(params.projectId),
     runProjectId: runnable.pick(params.projectId),
     onSlide: /^\/projects\/[^/]+\/slides\/[^/]+$/.test(pathname),
     developerMode,

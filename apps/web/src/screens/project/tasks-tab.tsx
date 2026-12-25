@@ -589,7 +589,7 @@ function TaskRow({
       </TableCell>
       <TableCell className="w-px text-right whitespace-nowrap">
         <span className="inline-flex items-center gap-2">
-          {status.label === "Ready to sign off" ? (
+          {mayManage && status.label === "Ready to sign off" ? (
             <Button
               size="sm"
               variant="primary"
@@ -605,6 +605,7 @@ function TaskRow({
             code={task.code}
             review={detail?.kind !== "annotate"}
             signedOff={status.label === "Signed off"}
+            manages={mayManage}
             firstSlide={firstSlide}
             nudgeTitle={canNudge ? t`Nudge ${andJoin(nudgeNames)}` : undefined}
             onNudge={canNudge ? () => void sendNudge() : undefined}

@@ -108,3 +108,51 @@ test("a run offers no retry or run again to someone who may not run models", asy
   await expect(drawer).toBeVisible();
   await expect(drawer.getByRole("button", { name: /Retry|Run again/ })).toHaveCount(0);
 });
+
+for (const { who, role } of [
+  { who: "SM", role: "a reviewer" },
+  { who: "JR", role: "a viewer" },
+]) {
+  test(`${role} is offered no upload and no new task on Home, in the top bar and the palette`, async ({
+    page,
+  }) => {
+    await page.goto(`/?as=${who}`);
+    await expect(page.getByRole("button", { name: /^Find an object/ })).toBeVisible();
+    for (const name of [/^Upload/, /^New review task/, /^Run a model/])
+      await expect(page.getByRole("button", { name })).toHaveCount(0);
+    await page.keyboard.press("ControlOrMeta+k");
+    const search = page.getByRole("dialog").getByRole("combobox");
+    for (const [words, entry] of [
+      ["Upload slides", /^Upload slides and results/],
+      ["New review task", /^New review task/],
+    ] as const) {
+      await search.fill(words);
+      await expect(search).toHaveValue(words);
+      await expect(page.getByRole("option", { name: entry })).toHaveCount(0);
+    }
+  });
+}
+
+test("a researcher is offered upload and a new task on Home and in the top bar", async ({
+  page,
+}) => {
+  await page.goto("/?as=DH");
+  await expect(page.getByRole("button", { name: /^Upload/ })).toHaveCount(2);
+  await expect(page.getByRole("button", { name: /^New review task/ })).toBeVisible();
+});
+
+test("only a project owner is offered sign off and disagreements on a task", async ({ page }) => {
+  const tasksAs = async (who: string) => {
+    await page.goto(`/projects/${p07}?tab=tasks&as=${who}`);
+    const more = page.getByTestId("task-row-menu").first();
+    await expect(more).toBeVisible({ timeout: 20_000 });
+    await more.click();
+    await expect(page.getByRole("menuitem", { name: "Details" })).toBeVisible();
+    return page.getByRole("menuitem", { name: "Disagreements" });
+  };
+  await expect(await tasksAs("DH")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(await tasksAs("SM")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "Sign off", exact: true })).toHaveCount(0);
+});

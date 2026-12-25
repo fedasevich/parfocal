@@ -8,7 +8,7 @@ test("a reviewer sees no manager items in the task menu or drawer, only their ow
   const overview: string[] = [];
   const refused: string[] = [];
   page.on("request", (request) => {
-    if (request.url().includes("/overview")) overview.push(request.url());
+    if (/\/api\/.*\/overview/.test(request.url())) overview.push(request.url());
   });
   page.on("response", (response) => {
     if (response.status() === 403 || response.status() === 404) refused.push(response.url());

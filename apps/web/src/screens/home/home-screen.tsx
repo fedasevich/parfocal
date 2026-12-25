@@ -59,6 +59,7 @@ import { usePeople } from "../people.ts";
 import { okData } from "../placeholder.tsx";
 import { useSlideProgress } from "../slide-progress.ts";
 import { SlideThumb } from "../slide-thumb.tsx";
+import { useChangeableProjects } from "../use-changeable-projects.ts";
 import { useRunnableProjects } from "../use-runnable-projects.ts";
 import { ActivityCard } from "./activity-card.tsx";
 import { Announcements } from "./announcements.tsx";
@@ -169,26 +170,25 @@ function SampleHero({ sample }: { sample: NonNullable<Checklist["sample_project"
 
 type QuickAction = { icon: IconName; title: string; text: string; run: () => void };
 
-function QuickActions({
-  slidesWithoutResults,
-  projectId,
-}: {
-  slidesWithoutResults: number;
-  projectId: string;
-}) {
+function QuickActions({ slidesWithoutResults }: { slidesWithoutResults: number }) {
   const { t } = useLingui();
 
   const goTo = useGoTo();
   const overlay = useOverlay();
+  const projectId = useChangeableProjects().pick(undefined);
   const runProjectId = useRunnableProjects().pick(undefined);
   const mayCreateProjects = useCanCreateProjects();
   const actions: QuickAction[] = [
-    {
-      icon: "upload",
-      title: t`Upload`,
-      text: t`Slides and their AI results`,
-      run: () => void goTo(destinations.upload(projectId)),
-    },
+    ...(projectId === undefined
+      ? []
+      : [
+          {
+            icon: "upload" as const,
+            title: t`Upload`,
+            text: t`Slides and their AI results`,
+            run: () => void goTo(destinations.upload(projectId)),
+          },
+        ]),
     ...(runProjectId === undefined
       ? []
       : [
@@ -202,12 +202,16 @@ function QuickActions({
             run: () => void goTo(destinations.runModel(runProjectId)),
           },
         ]),
-    {
-      icon: "users",
-      title: t`New review task`,
-      text: t`Hand slides out to reviewers`,
-      run: () => void goTo(destinations.newReviewTask(projectId)),
-    },
+    ...(projectId === undefined
+      ? []
+      : [
+          {
+            icon: "users" as const,
+            title: t`New review task`,
+            text: t`Hand slides out to reviewers`,
+            run: () => void goTo(destinations.newReviewTask(projectId)),
+          },
+        ]),
     {
       icon: "search",
       title: t`Find an object`,
@@ -668,7 +672,6 @@ export function HomeScreen() {
         .filter(Boolean)
         .join(" · ");
   const membersOf = (id: string) => projects.find((project) => project.id === id)?.members ?? [];
-  const firstProjectId = projects[0]?.id ?? "";
   const main: Record<HomeBlock, ReactNode> = {
     continue: (
       <>
@@ -695,10 +698,7 @@ export function HomeScreen() {
         <SectionHeading>
           <Trans>Start something</Trans>
         </SectionHeading>
-        <QuickActions
-          slidesWithoutResults={home.slides_without_results}
-          projectId={firstProjectId}
-        />
+        <QuickActions slidesWithoutResults={home.slides_without_results} />
       </>
     ),
     projects: (
