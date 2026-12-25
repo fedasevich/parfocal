@@ -9,7 +9,10 @@ export type FakeViewerIssue =
   | "preparing"
   | "importing"
   | "importfail"
-  | "unassigned";
+  | "unassigned"
+  | "signedoff"
+  | "submitfail"
+  | "connlost";
 
 const viewerIssues: readonly FakeViewerIssue[] = [
   "unassigned",
@@ -21,6 +24,9 @@ const viewerIssues: readonly FakeViewerIssue[] = [
   "preparing",
   "importing",
   "importfail",
+  "signedoff",
+  "submitfail",
+  "connlost",
 ];
 
 let scene: FakeViewerScene = "ready";
@@ -43,9 +49,11 @@ export function fakeViewerIssue(): FakeViewerIssue | null {
   return issue;
 }
 
-export function setFakeViewerIssue(next: unknown): void {
+export function setFakeViewerIssue(next: unknown): boolean {
+  const before = issue;
   issue = viewerIssues.find((candidate) => candidate === next) ?? null;
   reads = 0;
+  return issue !== before;
 }
 
 export function setFakeAiStreaming(on: boolean): void {

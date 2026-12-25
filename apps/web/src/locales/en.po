@@ -55,10 +55,6 @@ msgstr " · signed {0}"
 msgid " · SUS {0}"
 msgstr " · SUS {0}"
 
-#: src/screens/viewer/viewer-result-sets.tsx
-msgid " · the result this task checks"
-msgstr " · the result this task checks"
-
 #: ../../packages/ui/src/components/viewer-tools.tsx
 msgid " (offline)"
 msgstr " (offline)"
@@ -120,7 +116,6 @@ msgstr " Keep with the reviewer's type keeps the settled outline, or else the AI
 msgid " Keep with the reviewer's type keeps the settled outline, or else the one {drawer} drew, with the reviewer's type, and counts {0} as edited."
 msgstr " Keep with the reviewer's type keeps the settled outline, or else the one {drawer} drew, with the reviewer's type, and counts {0} as edited."
 
-#: src/screens/review/guided-review.tsx
 #: src/viewer/stage-coach.tsx
 msgid " or $1"
 msgstr " or $1"
@@ -302,18 +297,12 @@ msgstr "{0, plural, one {# disagreement} other {# disagreements}} open between {
 msgid "{0, plural, one {# dry run left out} other {# dry runs left out}}"
 msgstr "{0, plural, one {# dry run left out} other {# dry runs left out}}"
 
-#. placeholder {0}: learnerView.examples
-#: src/screens/viewer/use-viewer-panels.tsx
-msgid "{0, plural, one {# example} other {# examples}}"
-msgstr "{0, plural, one {# example} other {# examples}}"
-
 #. placeholder {0}: tree.hiddenObjects
 #: src/annotations/layers-tree.tsx
 msgid "{0, plural, one {# object in hidden layers} other {# objects in hidden layers}}"
 msgstr "{0, plural, one {# object in hidden layers} other {# objects in hidden layers}}"
 
 #. placeholder {0}: counts.open
-#: src/screens/review/guided-review.tsx
 #: src/screens/review/viewer-frame.tsx
 msgid "{0, plural, one {# object is still open.} other {# objects are still open.}}"
 msgstr "{0, plural, one {# object is still open.} other {# objects are still open.}}"
@@ -535,11 +524,6 @@ msgstr "{0} · score {1} · {2} left"
 msgid "{0} · they do not block signing, the report lists them"
 msgstr "{0} · they do not block signing, the report lists them"
 
-#. placeholder {0}: current.object
-#: src/screens/viewer/use-viewer-panels.tsx
-msgid "{0} · Tumor region"
-msgstr "{0} · Tumor region"
-
 #. placeholder {0}: item.name
 #. placeholder {1}: item.version
 #: src/results/painted-map-layer.tsx
@@ -635,11 +619,6 @@ msgstr "{0} AI result sets"
 msgid "{0} and {1}"
 msgstr "{0} and {1}"
 
-#. placeholder {0}: input.setA
-#: src/screens/viewer/layer-views.tsx
-msgid "{0} and Reviewed"
-msgstr "{0} and Reviewed"
-
 #. placeholder {0}: resume.task_code
 #. placeholder {1}: resume.object_id ?? t`the first object`
 #: src/routes/prototype.tsx
@@ -672,13 +651,6 @@ msgstr "{0} came without AI results. Run a model on {them} now, or leave {them} 
 msgid "{0} came without AI results. You can add results later."
 msgstr "{0} came without AI results. You can add results later."
 
-#. placeholder {0}: openCells.length
-#. placeholder {1}: openCells.length === 1 ? "" : "s"
-#. placeholder {2}: openCells.length === 1 ? "is" : "are"
-#: src/screens/viewer/use-viewer-scene.tsx
-msgid "{0} cell{1} in the sample {2} still open"
-msgstr "{0} cell{1} in the sample {2} still open"
-
 #. placeholder {0}: format.integer(summary.cells)
 #: src/screens/project/slides-tab.tsx
 msgid "{0} cells"
@@ -698,11 +670,6 @@ msgstr "{0} cells dropped because their centre lies outside it"
 #: src/screens/jobs/job-window-screen.tsx
 msgid "{0} cells kept inside the area"
 msgstr "{0} cells kept inside the area"
-
-#. placeholder {0}: openCells.length
-#: src/screens/viewer/full-viewer.tsx
-msgid "{0} cells marked agree"
-msgstr "{0} cells marked agree"
 
 #. placeholder {0}: zone.cells
 #: src/screens/new-task/reviewers-step.tsx
@@ -981,11 +948,6 @@ msgstr "{0} is now the default for new projects"
 msgid "{0} is retired. New tasks can't pick it, tasks that use it keep it."
 msgstr "{0} is retired. New tasks can't pick it, tasks that use it keep it."
 
-#. placeholder {0}: region.object
-#: src/screens/viewer/use-viewer-scene.tsx
-msgid "{0} is still open"
-msgstr "{0} is still open"
-
 #. placeholder {0}: template.name
 #: src/screens/admin/templates.tsx
 msgid "{0} is the default for new projects. Pick another default first."
@@ -1046,9 +1008,7 @@ msgid "{0} matching slide{1}"
 msgstr "{0} matching slide{1}"
 
 #. placeholder {0}: cut.mm
-#. placeholder {0}: mm.toFixed(2)
 #: ../../packages/ui/src/components/inspector.tsx
-#: src/screens/viewer-tools/measure-canvas.tsx
 msgid "{0} mm"
 msgstr "{0} mm"
 
@@ -1099,12 +1059,6 @@ msgstr "{0} nuclei queued"
 #: src/screens/disagreements/queue-screen.tsx
 msgid "{0} object{1} sent to {2}"
 msgstr "{0} object{1} sent to {2}"
-
-#. placeholder {0}: counts.open
-#. placeholder {1}: counts.open === 1 ? " is" : "s are"
-#: src/screens/viewer/use-viewer-panels.tsx
-msgid "{0} object{1} still open."
-msgstr "{0} object{1} still open."
 
 #. placeholder {0}: format.integer(overview.objects)
 #: src/screens/project/project-page.tsx
@@ -1970,10 +1924,6 @@ msgstr "{code} {name} is back in every list."
 msgid "{code} is out"
 msgstr "{code} is out"
 
-#: src/screens/review/missed-draw.tsx
-msgid "{code} saved as your own object."
-msgstr "{code} saved as your own object."
-
 #: ../../packages/ui/src/components/new-forms.tsx
 msgid "{code} when created"
 msgstr "{code} when created"
@@ -1994,10 +1944,6 @@ msgstr "{code}: {word}"
 msgid "{comments, plural, one {# comment on it} other {# comments on it}}"
 msgstr "{comments, plural, one {# comment on it} other {# comments on it}}"
 
-#: src/screens/viewer/viewer-canvas-parts.tsx
-msgid "{comments} comments on {object}"
-msgstr "{comments} comments on {object}"
-
 #: ../../packages/ui/src/components/viewer-notices.tsx
 msgid "{count, plural, one {# decision was not saved and is back as it was.} other {# decisions were not saved and are back as they were.}}"
 msgstr "{count, plural, one {# decision was not saved and is back as it was.} other {# decisions were not saved and are back as they were.}}"
@@ -2014,17 +1960,10 @@ msgstr "{count, plural, one {Signed out of the # other device} other {Signed out
 msgid "{count} cells are left untyped. Select one and press 1 to 4 to type it."
 msgstr "{count} cells are left untyped. Select one and press 1 to 4 to type it."
 
-#: src/screens/viewer/use-viewer-state.tsx
-msgid "{count} cells in {zoneName} marked agree"
-msgstr "{count} cells in {zoneName} marked agree"
-
-#: src/screens/review/guided-review.tsx
 #: src/viewer/stage-cells-grid.tsx
 msgid "{count} cells marked agree"
 msgstr "{count} cells marked agree"
 
-#: src/screens/review/guided-review.tsx
-#: src/screens/viewer/use-viewer-state.tsx
 #: src/viewer/stage-cells-grid.tsx
 msgid "{count} cells were not saved. Nothing changed, try again."
 msgstr "{count} cells were not saved. Nothing changed, try again."
@@ -2082,11 +2021,6 @@ msgstr "{decided} of {0}"
 #: ../../packages/ui/src/components/cells-panel.tsx
 msgid "{decided} of {total}"
 msgstr "{decided} of {total}"
-
-#. placeholder {0}: spots.length
-#: src/screens/viewer-tools/cell-focus.tsx
-msgid "{decidedCount} of {0} cells decided"
-msgstr "{decidedCount} of {0} cells decided"
 
 #: ../../packages/ui/src/components/viewer-tools.tsx
 msgid "{distance} away"
@@ -2313,10 +2247,6 @@ msgstr "{object} is merged into {0}."
 msgid "{object} is split into {parts}."
 msgstr "{object} is split into {parts}."
 
-#: src/screens/viewer/use-viewer-state.tsx
-msgid "{object}: not a nucleus, counts as disagree"
-msgstr "{object}: not a nucleus, counts as disagree"
-
 #: ../../packages/ui/src/components/gallery-tile.tsx
 msgid "{objectId} may not be a nucleus, disagree"
 msgstr "{objectId} may not be a nucleus, disagree"
@@ -2485,10 +2415,6 @@ msgstr "{slideCount} slides move directly into the project. No slides are delete
 msgid "{slideLabel} can't be read at the highest magnifications yet. Retry, or ask the researcher."
 msgstr "{slideLabel} can't be read at the highest magnifications yet. Retry, or ask the researcher."
 
-#: src/screens/viewer/viewer-notices.tsx
-msgid "{slideLabel} could not be read at 20x and 40x."
-msgstr "{slideLabel} could not be read at 20x and 40x."
-
 #: src/viewer/stage-issue-cards.tsx
 msgid "{slideLabel} could not be read at the highest magnifications."
 msgstr "{slideLabel} could not be read at the highest magnifications."
@@ -2520,10 +2446,6 @@ msgstr "{slides} slides with AI results, a review of {reviewed} of them with reg
 #: src/screens/review/guided-parts.tsx
 msgid "{slideShort} could not be read at 20x and 40x."
 msgstr "{slideShort} could not be read at 20x and 40x."
-
-#: src/screens/review/guided-review.tsx
-msgid "{slideShort} has no {setName} result in {taskCodeOrThis}. Look at it without AI in the full viewer, or go on to the next slide."
-msgstr "{slideShort} has no {setName} result in {taskCodeOrThis}. Look at it without AI in the full viewer, or go on to the next slide."
 
 #: src/screens/project/slide-move-dialog.tsx
 msgid "{slideTitle} is not in a folder yet."
@@ -2573,18 +2495,6 @@ msgstr "{submittedCount} of {slideTotal} submitted"
 #: src/screens/sign-off/sign-off-screen.tsx
 msgid "{taskCode} · Evaluation v{0} signed {1}"
 msgstr "{taskCode} · Evaluation v{0} signed {1}"
-
-#: src/screens/review/guided-review.tsx
-msgid "{taskCodeOrThe} was withdrawn"
-msgstr "{taskCodeOrThe} was withdrawn"
-
-#: src/screens/viewer/use-viewer-panels.tsx
-msgid "{taskCodeOrThe} was withdrawn on 16 Oct. There is nothing left to decide."
-msgstr "{taskCodeOrThe} was withdrawn on 16 Oct. There is nothing left to decide."
-
-#: src/screens/viewer/viewer-notices.tsx
-msgid "{taskCodeOrThe} was withdrawn."
-msgstr "{taskCodeOrThe} was withdrawn."
 
 #: src/study/participant-screen.tsx
 msgid "{taskCount} short tasks"
@@ -2726,11 +2636,6 @@ msgstr "{what}: about {0} min, done around {1}"
 msgid "{what}: time and cost are not known yet"
 msgstr "{what}: time and cost are not known yet"
 
-#: src/screens/review/guided-review.tsx
-#: src/screens/viewer/viewer-notices.tsx
-msgid "{withdrawnBy} withdrew {withdrawnTask} on 16 Oct. Your 7 decided slides are kept and show in the report."
-msgstr "{withdrawnBy} withdrew {withdrawnTask} on 16 Oct. Your 7 decided slides are kept and show in the report."
-
 #: src/screens/ai-runs/ai-run-drawer.tsx
 msgid "{word} so far"
 msgstr "{word} so far"
@@ -2829,10 +2734,6 @@ msgstr "<0>Connection lost.</0> Saving is paused."
 msgid "<0>Evaluation v{0} · draft</0>, started from v{1}"
 msgstr "<0>Evaluation v{0} · draft</0>, started from v{1}"
 
-#: src/screens/viewer-tools/navigator-canvas.tsx
-msgid "<0>Going to area 3</0> · {nextMm} mm"
-msgstr "<0>Going to area 3</0> · {nextMm} mm"
-
 #: src/shell/maintenance-banner.tsx
 msgid "<0>Maintenance.</0> Changes are paused and you can still read everything."
 msgstr "<0>Maintenance.</0> Changes are paused and you can still read everything."
@@ -2860,33 +2761,19 @@ msgstr "<0>Read only.</0> This slide is assigned to {reviewers}, so you can look
 msgid "<0>Run a model</0> on the picked slides, or pick another result set."
 msgstr "<0>Run a model</0> on the picked slides, or pick another result set."
 
-#: src/screens/viewer/viewer-notices.tsx
-msgid "<0>Scanner archive is not answering since 10:40.</0> {slideLabel} is read in place from there, so it opens from the 7-day tile cache. Places never viewed show a quiet checker until the source is back."
-msgstr "<0>Scanner archive is not answering since 10:40.</0> {slideLabel} is read in place from there, so it opens from the 7-day tile cache. Places never viewed show a quiet checker until the source is back."
-
 #: src/viewer/stage-issue-cards.tsx
 msgid "<0>Signed off {day}.</0> Changes need an amendment."
 msgstr "<0>Signed off {day}.</0> Changes need an amendment."
 
 #: src/routes/issue-pages.$kind.tsx
 #: src/screens/review/guided-parts.tsx
-#: src/screens/viewer/viewer-notices.tsx
 #: src/viewer/stage-issue-cards.tsx
 msgid "<0>Signed off.</0> Changes need an amendment."
 msgstr "<0>Signed off.</0> Changes need an amendment."
 
-#: src/screens/viewer/viewer-notices.tsx
-msgid "<0>Slow source.</0> The scanner archive answers in 2.4 s. Keep reading, the view sharpens as tiles arrive. Lower magnifications come first."
-msgstr "<0>Slow source.</0> The scanner archive answers in 2.4 s. Keep reading, the view sharpens as tiles arrive. Lower magnifications come first."
-
 #: src/viewer/slide-notice-list.tsx
 msgid "<0>The source of this slide is not answering.</0> The slide opens from the 7-day tile cache. Places never viewed stay empty until the source is back."
 msgstr "<0>The source of this slide is not answering.</0> The slide opens from the 7-day tile cache. Places never viewed stay empty until the source is back."
-
-#. placeholder {0}: seenPercent.reading
-#: src/screens/viewer-tools/navigator-canvas.tsx
-msgid "<0>Whole slide</0> · {0}% seen"
-msgstr "<0>Whole slide</0> · {0}% seen"
 
 #: src/screens/review/comments-on-ids.tsx
 msgid "<0>Whole slide</0> · {openThreads} threads"
@@ -2977,10 +2864,6 @@ msgstr "1 webhook connected"
 msgid "1.5px solid #e5484d"
 msgstr "1.5px solid #e5484d"
 
-#: src/screens/viewer-tools/navigator-canvas.tsx
-msgid "1.62 mm"
-msgstr "1.62 mm"
-
 #. placeholder {0}: counts.decided
 #. placeholder {1}: counts.total
 #: src/screens/review/comments-on-ids.tsx
@@ -3034,11 +2917,6 @@ msgstr "46% · about 3 min left"
 #: src/screens/admin/decision-preset.tsx
 msgid "5-point certainty"
 msgstr "5-point certainty"
-
-#. placeholder {0}: input.setA
-#: src/screens/viewer/layer-views.tsx
-msgid "A · {0}"
-msgstr "A · {0}"
 
 #: src/screens/upload/overlays.tsx
 msgid "A call can"
@@ -3182,7 +3060,6 @@ msgstr "A participant starts with the consent and gets an anonymous code. No nam
 msgid "A person drew {code} as tumor."
 msgstr "A person drew {code} as tumor."
 
-#: src/screens/review/guided-review.tsx
 #: src/viewer/stage-coach.tsx
 msgid "A person drew this. It is outlined in white."
 msgstr "A person drew this. It is outlined in white."
@@ -3592,7 +3469,6 @@ msgstr "Add a class"
 msgid "Add a layer"
 msgstr "Add a layer"
 
-#: src/screens/review/guided-review.tsx
 #: src/screens/viewer/objects-panel.tsx
 #: src/viewer/stage-guided-card.tsx
 #: src/viewer/stage-object-notes.tsx
@@ -3673,10 +3549,6 @@ msgstr "Add another key"
 #: ../../packages/ui/src/components/shortcut-editor.tsx
 msgid "Add another key for this action"
 msgstr "Add another key for this action"
-
-#: src/screens/viewer/viewer-result-sets.tsx
-msgid "Add another result set"
-msgstr "Add another result set"
 
 #. placeholder {0}: slide.label
 #: src/screens/project/slides-tab.tsx
@@ -4000,10 +3872,6 @@ msgstr "AI and confidence"
 msgid "AI and confidence set what the AI shows and from which confidence on."
 msgstr "AI and confidence set what the AI shows and from which confidence on."
 
-#: src/screens/viewer/layer-views.tsx
-msgid "AI and reviewer agree"
-msgstr "AI and reviewer agree"
-
 #: src/screens/annotate-task/new-annotate-task.tsx
 msgid "AI cells inside the areas you draw"
 msgstr "AI cells inside the areas you draw"
@@ -4036,10 +3904,6 @@ msgstr "AI models could not load"
 #: src/viewer/stage-review-objects.tsx
 msgid "AI objects"
 msgstr "AI objects"
-
-#: src/screens/viewer/layer-views.tsx
-msgid "AI only, reviewer disagreed"
-msgstr "AI only, reviewer disagreed"
 
 #: ../../packages/ui/src/components/display-panel.tsx
 msgid "AI order"
@@ -4081,7 +3945,6 @@ msgstr "AI runs could not load"
 
 #: src/screens/disagreements/adjudicator-view.tsx
 #: src/screens/new-task/modals.tsx
-#: src/screens/review/cells-on-slide.tsx
 #: src/screens/review/object-card.tsx
 #: src/screens/review/viewer-frame.tsx
 #: src/screens/viewer/objects-panel.tsx
@@ -4163,10 +4026,6 @@ msgstr "All comments on this slide"
 #: src/screens/my-work/to-review-tab.tsx
 msgid "All decided"
 msgstr "All decided"
-
-#: src/screens/viewer/use-viewer-panels.tsx
-msgid "All decided. Submit this slide"
-msgstr "All decided. Submit this slide"
 
 #: ../../packages/ui/src/components/viewer-notices.tsx
 msgid "All edits saved"
@@ -4395,13 +4254,8 @@ msgid "Answer in the preview"
 msgstr "Answer in the preview"
 
 #: ../../packages/ui/src/components/slide-done-card.tsx
-#: src/screens/viewer/use-viewer-scene.tsx
 msgid "Answer it"
 msgstr "Answer it"
-
-#: src/screens/review/guided-review.tsx
-msgid "Answer with one of the buttons, or press {answerKeyList}."
-msgstr "Answer with one of the buttons, or press {answerKeyList}."
 
 #: src/viewer/stage-coach.tsx
 msgid "Answer with one of the buttons, or press {keyList}."
@@ -4593,10 +4447,6 @@ msgstr "Ask {researcher} to amend"
 msgid "Ask {researcherFirstName} to amend"
 msgstr "Ask {researcherFirstName} to amend"
 
-#: src/screens/viewer/viewer-notices.tsx
-msgid "Ask {researcherName} to amend"
-msgstr "Ask {researcherName} to amend"
-
 #: src/screens/disagreements/queue-screen.tsx
 msgid "Ask an adjudicator"
 msgstr "Ask an adjudicator"
@@ -4614,14 +4464,12 @@ msgid "Ask the person who shared it for a new link."
 msgstr "Ask the person who shared it for a new link."
 
 #: src/screens/review/guided-parts.tsx
-#: src/screens/viewer/viewer-notices.tsx
 #: src/viewer/slide-notice-list.tsx
 #: src/viewer/stage-issue-cards.tsx
 msgid "Ask the researcher"
 msgstr "Ask the researcher"
 
 #: src/screens/review/guided-parts.tsx
-#: src/screens/viewer/viewer-notices.tsx
 #: src/viewer/stage-issue-cards.tsx
 msgid "Ask the researcher to amend"
 msgstr "Ask the researcher to amend"
@@ -4740,11 +4588,6 @@ msgstr "Away"
 msgid "Away until {0}"
 msgstr "Away until {0}"
 
-#. placeholder {0}: input.setB
-#: src/screens/viewer/layer-views.tsx
-msgid "B · {0}"
-msgstr "B · {0}"
-
 #: ../../packages/ui/src/components/auth.tsx
 #: ../../packages/ui/src/components/icon.tsx
 #: src/app-tour/tour-host.tsx
@@ -4768,10 +4611,6 @@ msgstr "Back to {backLabel}"
 #: src/viewer/live-top-bar.tsx
 msgid "Back to {backLabel}. Every answer is saved"
 msgstr "Back to {backLabel}. Every answer is saved"
-
-#: src/screens/review/guided-form-back.tsx
-msgid "Back to {current}"
-msgstr "Back to {current}"
 
 #: src/screens/review/guided-parts.tsx
 msgid "Back to {currentId}"
@@ -4798,9 +4637,7 @@ msgid "Back to my work"
 msgstr "Back to my work"
 
 #: src/screens/disagreements/adjudicator-view.tsx
-#: src/screens/review/guided-review.tsx
 #: src/screens/review/next-slide-card.tsx
-#: src/screens/viewer/viewer-notices.tsx
 #: src/viewer/narrow-screen-gate.tsx
 #: src/viewer/stage-issue-cards.tsx
 msgid "Back to My work"
@@ -5273,7 +5110,6 @@ msgstr "cancel"
 #: src/screens/new-task/task-edit-screen.tsx
 #: src/screens/review/first-read.tsx
 #: src/screens/review/object-card.tsx
-#: src/screens/review/pinned-thread.tsx
 #: src/screens/settings/shortcuts-section.tsx
 #: src/screens/upload/folder-upload-drawer.tsx
 #: src/screens/upload/live-wizard.tsx
@@ -5352,10 +5188,6 @@ msgstr "cell"
 msgid "Cell {0}"
 msgstr "Cell {0}"
 
-#: src/screens/viewer-tools/navigator-canvas.tsx
-msgid "Cell 6 of 12 · AI says \"tumor or immune\""
-msgstr "Cell 6 of 12 · AI says \"tumor or immune\""
-
 #: src/screens/evaluation/report-pages.tsx
 msgid "Cell agreement between reviewers"
 msgstr "Cell agreement between reviewers"
@@ -5368,7 +5200,6 @@ msgstr "Cell and region outlines with class, colour and confidence, which QuPath
 msgid "Cell distance"
 msgstr "Cell distance"
 
-#: src/screens/review/cells-on-slide.tsx
 #: src/screens/viewer/objects-panel.tsx
 msgid "Cell in your sample"
 msgstr "Cell in your sample"
@@ -5424,21 +5255,9 @@ msgstr "Cells like the ones you corrected are ready to look at."
 msgid "Cells match when their centres are at most this many µm apart"
 msgstr "Cells match when their centres are at most this many µm apart"
 
-#: src/screens/review/guided-review.tsx
-msgid "Cells mode"
-msgstr "Cells mode"
-
-#: src/screens/viewer/use-viewer-panels.tsx
-msgid "Cells on {slideLabel}"
-msgstr "Cells on {slideLabel}"
-
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "Cells outside the sample or areas are kept, labelled so you can filter them."
 msgstr "Cells outside the sample or areas are kept, labelled so you can filter them."
-
-#: src/screens/viewer/layer-views.tsx
-msgid "Cells per 0.1 mm²"
-msgstr "Cells per 0.1 mm²"
 
 #: src/screens/new-task/reviewers-step.tsx
 msgid "Cells per slide"
@@ -6027,7 +5846,6 @@ msgstr "close"
 #: src/screens/jobs/job-window-screen.tsx
 #: src/screens/load-failed-modal.tsx
 #: src/screens/project/deleted-slides-dialog.tsx
-#: src/screens/review/cells-on-slide.tsx
 #: src/screens/upload/live-wizard.tsx
 #: src/screens/upload/overlays.tsx
 #: src/screens/upload/upload-page.tsx
@@ -6123,11 +5941,6 @@ msgstr "Code to prepare"
 msgid "Cohen kappa"
 msgstr "Cohen kappa"
 
-#. placeholder {0}: stats.reviewers.kappa.toFixed(2)
-#: src/screens/viewer/layer-views.tsx
-msgid "Cohen's kappa {0} on regions. Shown only after both submitted."
-msgstr "Cohen's kappa {0} on regions. Shown only after both submitted."
-
 #: src/annotations/layers-tree.tsx
 msgid "Collapse {name}"
 msgstr "Collapse {name}"
@@ -6218,16 +6031,7 @@ msgstr "Command palette"
 msgid "Comment"
 msgstr "Comment"
 
-#: src/screens/review/guided-review.tsx
-msgid "Comment added on {currentId}. It shows in the full viewer too, and the people you mention are told."
-msgstr "Comment added on {currentId}. It shows in the full viewer too, and the people you mention are told."
-
-#: src/screens/review/guided-review.tsx
-msgid "Comment added on {currentId}. It shows in the full viewer too."
-msgstr "Comment added on {currentId}. It shows in the full viewer too."
-
 #: src/annotations/target-composer.tsx
-#: src/screens/review/pinned-thread.tsx
 msgid "Comment at the pin"
 msgstr "Comment at the pin"
 
@@ -6320,17 +6124,9 @@ msgstr "Compare slides"
 msgid "Compare with {0}, {1}"
 msgstr "Compare with {0}, {1}"
 
-#: src/screens/viewer/viewer-result-sets.tsx
-msgid "Compare with another set"
-msgstr "Compare with another set"
-
 #: ../../packages/ui/src/components/report-editor.tsx
 msgid "Compare with task"
 msgstr "Compare with task"
-
-#: src/screens/viewer/viewer-result-sets.tsx
-msgid "Compare with the AI"
-msgstr "Compare with the AI"
 
 #: ../../packages/ui/src/components/visualize.tsx
 msgid "Compare, run again or add another"
@@ -7511,14 +7307,6 @@ msgstr "Download a version as GeoJSON with its manifest, or cut it into image pa
 msgid "Download all {count} files"
 msgstr "Download all {count} files"
 
-#: src/screens/viewer/viewer-result-sets.tsx
-msgid "Download as CSV"
-msgstr "Download as CSV"
-
-#: src/screens/viewer/viewer-result-sets.tsx
-msgid "Download as GeoJSON"
-msgstr "Download as GeoJSON"
-
 #: src/screens/evaluation/evaluation-screen.tsx
 msgid "Download CSV only"
 msgstr "Download CSV only"
@@ -7561,10 +7349,6 @@ msgstr "Download web page"
 msgid "Download Word"
 msgstr "Download Word"
 
-#: src/screens/viewer/full-viewer.tsx
-msgid "Downloaded the table as CSV with full IDs"
-msgstr "Downloaded the table as CSV with full IDs"
-
 #: src/screens/upload/formats-drawer.tsx
 msgid "Downloads cells.template.csv (mock)"
 msgstr "Downloads cells.template.csv (mock)"
@@ -7600,10 +7384,6 @@ msgstr "Drag to another corner, or use the arrow keys"
 #: ../../packages/ui/src/components/smart-minimap.tsx
 msgid "Drag to another corner. Double-click to place it automatically"
 msgstr "Drag to another corner. Double-click to place it automatically"
-
-#: src/screens/review/guided-review.tsx
-msgid "Drag to move around. Scroll or use + and − to zoom. Back to {currentId} brings you back."
-msgstr "Drag to move around. Scroll or use + and − to zoom. Back to {currentId} brings you back."
 
 #: ../../packages/ui/src/components/cells-panel.tsx
 msgid "Drag to move the panel"
@@ -8021,10 +7801,6 @@ msgstr "End"
 msgid "End announcement: {0}"
 msgstr "End announcement: {0}"
 
-#: src/screens/viewer-tools/measure-canvas.tsx
-msgid "End of the ruler"
-msgstr "End of the ruler"
-
 #. placeholder {0}: item.text
 #: src/screens/admin/workspace-settings.tsx
 msgid "End: {0}"
@@ -8077,10 +7853,6 @@ msgstr "Enter your work email, then choose Sign in with a passkey."
 #: src/screens/upload/result-problems.tsx
 msgid "Error report"
 msgstr "Error report"
-
-#: src/screens/viewer-tools/cell-focus.tsx
-msgid "Esc, leave focus mode"
-msgstr "Esc, leave focus mode"
 
 #: ../../packages/ui/src/components/comment-thread.tsx
 msgid "Escape"
@@ -8344,7 +8116,6 @@ msgid "Everyone in this workspace sees it on Home."
 msgstr "Everyone in this workspace sees it on Home."
 
 #: src/screens/review/object-comments.tsx
-#: src/screens/review/pinned-thread.tsx
 msgid "Everyone on the task sees it."
 msgstr "Everyone on the task sees it."
 
@@ -8830,7 +8601,6 @@ msgstr "folder {0}"
 #: src/screens/new-task/slide-picker.tsx
 #: src/screens/project/folder-rename-dialog.tsx
 #: src/screens/upload/live-wizard.tsx
-#: src/screens/viewer/use-viewer-panels.tsx
 #: src/viewer/live-slides-popover.tsx
 #: src/viewer/live-top-bar.tsx
 msgid "Folder {0}"
@@ -8994,10 +8764,6 @@ msgstr "For scripts. Add slides and result sets to {projectCode} with one call."
 #: src/screens/upload/files-step.tsx
 msgid "For the file formats, see"
 msgstr "For the file formats, see"
-
-#: src/screens/viewer/use-viewer-panels.tsx
-msgid "Forget"
-msgstr "Forget"
 
 #: src/screens/developer/developer-screen.tsx
 msgid "Forget learned"
@@ -9231,10 +8997,8 @@ msgstr "Go on drawing"
 msgid "Go to"
 msgstr "Go to"
 
-#. placeholder {0}: region.object
 #. placeholder {0}: thread.anchor
 #: ../../packages/ui/src/components/comments-tab.tsx
-#: src/screens/viewer/use-viewer-scene.tsx
 msgid "Go to {0}"
 msgstr "Go to {0}"
 
@@ -9244,7 +9008,6 @@ msgstr "Go to {0}"
 msgid "Go to {0}{1}"
 msgstr "Go to {0}{1}"
 
-#: src/screens/viewer/use-viewer-panels.tsx
 #: src/viewer/stage-objects-panel.tsx
 msgid "Go to {firstOpen}, the first open object"
 msgstr "Go to {firstOpen}, the first open object"
@@ -9282,10 +9045,6 @@ msgstr "Go to sign in"
 #: src/screens/disagreements/queue-screen.tsx
 msgid "Go to sign-off"
 msgstr "Go to sign-off"
-
-#: src/screens/viewer/use-viewer-scene.tsx
-msgid "Go to the cells"
-msgstr "Go to the cells"
 
 #: src/screens/admin/people.tsx
 msgid "Go to the email"
@@ -9337,7 +9096,6 @@ msgstr "Goes with {0}, placed at level 2, scaled ×4"
 msgid "Good"
 msgstr "Good"
 
-#: src/screens/review/guided-review.tsx
 #: src/viewer/stage-coach.tsx
 msgid "Got it, start"
 msgstr "Got it, start"
@@ -9700,10 +9458,6 @@ msgstr "How objects draw"
 msgid "How sure are you that {code} is tumor?"
 msgstr "How sure are you that {code} is tumor?"
 
-#: src/screens/viewer/layer-views.tsx
-msgid "How sure the AI is"
-msgstr "How sure the AI is"
-
 #: ../../packages/ui/src/components/display-panel.tsx
 #: src/screens/new-task/how-step.tsx
 msgid "How the review moves"
@@ -9881,7 +9635,6 @@ msgid "Import shortcuts file"
 msgstr "Import shortcuts file"
 
 #: src/screens/ai-runs/ai-runs-screen.tsx
-#: src/screens/viewer/viewer-result-sets.tsx
 msgid "Imported"
 msgstr "Imported"
 
@@ -9942,10 +9695,6 @@ msgstr "in review"
 #: src/screens/review/review-top-popovers.tsx
 msgid "In review"
 msgstr "In review"
-
-#: src/screens/viewer/viewer-canvas-parts.tsx
-msgid "In sets"
-msgstr "In sets"
 
 #: src/screens/jobs/run-model-window.tsx
 msgid "In the bell at the top, with a link to the slides."
@@ -10423,10 +10172,6 @@ msgstr "Keep with the reviewer's type"
 msgid "Keeps ⌥1 to ⌥6 and the type keys in place on Czech QWERTZ, where the number row types ě, š, č."
 msgstr "Keeps ⌥1 to ⌥6 and the type keys in place on Czech QWERTZ, where the number row types ě, š, č."
 
-#: src/screens/viewer/zone-gallery.tsx
-msgid "Keeps the AI call on every open unsure cell in this zone"
-msgstr "Keeps the AI call on every open unsure cell in this zone"
-
 #: ../../packages/ui/src/components/report-editor-pages.tsx
 msgid "Kept"
 msgstr "Kept"
@@ -10638,10 +10383,6 @@ msgstr "Learned"
 #: src/viewer/stage-learner.tsx
 msgid "Learned from the {0} cells you corrected on this slide."
 msgstr "Learned from the {0} cells you corrected on this slide."
-
-#: src/screens/viewer/use-viewer-panels.tsx
-msgid "Learned on this slide"
-msgstr "Learned on this slide"
 
 #: src/screens/project/tasks-tab.tsx
 msgid "Least finished"
@@ -10968,10 +10709,6 @@ msgstr "Loading retention"
 msgid "Loading rules for sources"
 msgstr "Loading rules for sources"
 
-#: src/screens/viewer/viewer-notices.tsx
-msgid "Loading sharper tiles · 12 left"
-msgstr "Loading sharper tiles · 12 left"
-
 #: src/screens/admin/sections.tsx
 msgid "Loading sign-in settings"
 msgstr "Loading sign-in settings"
@@ -11047,11 +10784,8 @@ msgid "Loading the server details"
 msgstr "Loading the server details"
 
 #: src/routes/tasks.$taskId.comments.tsx
-#: src/screens/review/cells-on-slide.tsx
 #: src/screens/review/comments-on-ids.tsx
 #: src/screens/viewer-tools/tool-session.tsx
-#: src/screens/viewer/full-viewer.tsx
-#: src/screens/viewer/viewer-notices.tsx
 #: src/viewer/stage-opening.tsx
 msgid "Loading the slide"
 msgstr "Loading the slide"
@@ -11157,13 +10891,6 @@ msgstr "Locked"
 msgid "Locked after {minutes} minutes without input"
 msgstr "Locked after {minutes} minutes without input"
 
-#. placeholder {0}: taskCode ?? "the task"
-#. placeholder {1}: setsLock.reason.charAt(0).toLowerCase()
-#. placeholder {2}: setsLock.reason.slice(1)
-#: src/screens/viewer/viewer-result-sets.tsx
-msgid "Locked by {0}: {1}{2}"
-msgstr "Locked by {0}: {1}{2}"
-
 #: ../../packages/ui/src/components/display-panel.tsx
 msgid "locked by the task"
 msgstr "locked by the task"
@@ -11203,10 +10930,6 @@ msgstr "Look"
 #: src/viewer/stage-learner.tsx
 msgid "Look at the first one"
 msgstr "Look at the first one"
-
-#: src/screens/viewer/viewer-notices.tsx
-msgid "Look at the slide without AI, or ask the researcher to run the model."
-msgstr "Look at the slide without AI, or ask the researcher to run the model."
 
 #: src/viewer/stage-issue-cards.tsx
 msgid "Look over the slide yourself, or go on to the next slide."
@@ -11403,17 +11126,6 @@ msgstr "Match keys by position, not by letter"
 #: src/screens/upload/live-wizard.tsx
 msgid "Matched"
 msgstr "Matched"
-
-#. placeholder {0}: onlyA.join(", ")
-#: src/screens/viewer/layer-views.tsx
-msgid "Matched by overlap. {firstBoth} to {lastBoth} are in both, {0} only in A."
-msgstr "Matched by overlap. {firstBoth} to {lastBoth} are in both, {0} only in A."
-
-#. placeholder {0}: onlyA.join(", ")
-#. placeholder {1}: stats.model_vs_model.dice.toFixed(2)
-#: src/screens/viewer/layer-views.tsx
-msgid "Matched by overlap. {firstBoth} to {lastBoth} are in both, {0} only in A. Dice {1}."
-msgstr "Matched by overlap. {firstBoth} to {lastBoth} are in both, {0} only in A. Dice {1}."
 
 #. placeholder {0}: typed.trim()
 #: src/screens/settings/settings-screen.tsx
@@ -12046,7 +11758,6 @@ msgid "New password"
 msgstr "New password"
 
 #: src/annotations/target-composer.tsx
-#: src/screens/review/pinned-thread.tsx
 msgid "New pinned thread"
 msgstr "New pinned thread"
 
@@ -12112,10 +11823,6 @@ msgstr "New study template"
 msgid "New template"
 msgstr "New template"
 
-#: src/screens/review/pinned-thread.tsx
-msgid "New thread at the pin"
-msgstr "New thread at the pin"
-
 #: src/annotations/target-composer.tsx
 msgid "New thread on {label}"
 msgstr "New thread on {label}"
@@ -12142,7 +11849,6 @@ msgstr "Newest first"
 #: src/screens/annotate-task/new-annotate-task.tsx
 #: src/screens/disagreements/adjudicator-view.tsx
 #: src/screens/new-task/new-task-screen.tsx
-#: src/screens/review/guided-review.tsx
 #: src/screens/upload/live-wizard.tsx
 #: src/screens/upload/upload-page.tsx
 #: src/screens/upload/viewer-flow.tsx
@@ -12173,7 +11879,6 @@ msgstr "Next one"
 
 #: ../../packages/ui/src/components/annotate-task.tsx
 #: ../../packages/ui/src/components/review-popovers.tsx
-#: src/screens/review/guided-review.tsx
 #: src/viewer/slide-notice-list.tsx
 #: src/viewer/stage-issue-cards.tsx
 msgid "Next slide"
@@ -12189,10 +11894,6 @@ msgstr "Next step"
 #: src/study/trace/replay-panel.tsx
 msgid "Next task"
 msgstr "Next task"
-
-#: src/screens/viewer/zone-gallery.tsx
-msgid "Next unsure cell"
-msgstr "Next unsure cell"
 
 #: src/screens/sign-off/sign-off-screen.tsx
 msgid "Next version"
@@ -12215,10 +11916,6 @@ msgstr "Next: classes and access"
 #: src/screens/admin/role-permissions.tsx
 msgid "No"
 msgstr "No"
-
-#: src/screens/viewer/viewer-notices.tsx
-msgid "No {setName} result on {slideLabel} yet."
-msgstr "No {setName} result on {slideLabel} yet."
 
 #: src/screens/review/guided-parts.tsx
 msgid "No {setName} result on {slideShort} yet."
@@ -12522,10 +12219,6 @@ msgstr "No results to show"
 msgid "No results yet"
 msgstr "No results yet"
 
-#: src/screens/viewer/use-viewer-panels.tsx
-msgid "No review task asks about {slideLabel}. Look at it here."
-msgstr "No review task asks about {slideLabel}. Look at it here."
-
 #: src/screens/project/tasks-tab.tsx
 msgid "No review tasks in this project yet"
 msgstr "No review tasks in this project yet"
@@ -12732,7 +12425,6 @@ msgstr "None saved"
 #: src/screens/admin/connect-model.tsx
 #: src/screens/admin/people.tsx
 #: src/screens/my-work/all-slides-tab.tsx
-#: src/screens/viewer/viewer-canvas-parts.tsx
 msgid "None yet"
 msgstr "None yet"
 
@@ -12748,10 +12440,6 @@ msgstr "not"
 #: ../../packages/ui/src/components/auth.tsx
 msgid "Not {first}"
 msgstr "Not {first}"
-
-#: src/screens/viewer/use-viewer-state.tsx
-msgid "Not a cell"
-msgstr "Not a cell"
 
 #: ../../packages/ui/src/components/report-editor-pages.tsx
 msgid "Not a nucleus"
@@ -12913,7 +12601,6 @@ msgstr "Not started"
 
 #: ../../packages/ui/src/components/review-popovers.tsx
 #: src/screens/shared-report/shared-report-screen.tsx
-#: src/screens/viewer/viewer-canvas-parts.tsx
 msgid "Not sure"
 msgstr "Not sure"
 
@@ -13120,18 +12807,9 @@ msgstr "Nothing to announce right now."
 msgid "Nothing to check, so the order and the finishing rule do not apply."
 msgstr "Nothing to check, so the order and the finishing rule do not apply."
 
-#: src/screens/review/guided-review.tsx
 #: src/viewer/stage-issue-cards.tsx
 msgid "Nothing to decide here yet."
 msgstr "Nothing to decide here yet."
-
-#: src/screens/viewer/use-viewer-panels.tsx
-msgid "Nothing to decide here yet. {slideLabel} has no {setName} result in {taskCodeOrThis}."
-msgstr "Nothing to decide here yet. {slideLabel} has no {setName} result in {taskCodeOrThis}."
-
-#: src/screens/viewer/use-viewer-panels.tsx
-msgid "Nothing to decide on this slide"
-msgstr "Nothing to decide on this slide"
 
 #: src/screens/disagreements/queue-screen.tsx
 msgid "Nothing to decide yet"
@@ -13319,7 +12997,6 @@ msgstr "Objects"
 
 #: src/screens/review/viewer-frame.tsx
 #: src/screens/viewer/object-table.tsx
-#: src/screens/viewer/use-viewer-panels.tsx
 msgid "Objects on {slideLabel}"
 msgstr "Objects on {slideLabel}"
 
@@ -13484,10 +13161,6 @@ msgstr "On upload"
 msgid "on your home"
 msgstr "on your home"
 
-#: src/screens/viewer/layer-views.tsx
-msgid "One agrees, one disagrees"
-msgstr "One agrees, one disagrees"
-
 #: src/viewer/annotate-task-panel.tsx
 msgid "One change takes at most 5,000 cells. Keys 1 to 9 retype them, X deletes them."
 msgstr "One change takes at most 5,000 cells. Keys 1 to 9 retype them, X deletes them."
@@ -13555,10 +13228,6 @@ msgstr "One step, then your first slide opens."
 #: src/screens/admin/connect-model.tsx
 msgid "One tile at a time, up to 4 at once. The origin is in level 0 pixels."
 msgstr "One tile at a time, up to 4 at once. The origin is in level 0 pixels."
-
-#: src/screens/viewer/layer-views.tsx
-msgid "One unsure"
-msgstr "One unsure"
 
 #: src/screens/project/settings-tab.tsx
 msgid "Only a project owner can change these settings."
@@ -13674,7 +13343,6 @@ msgstr "open"
 #: src/screens/my-work/to-review-tab.tsx
 #: src/screens/new-task/send-step.tsx
 #: src/screens/project/slides-tab.tsx
-#: src/screens/viewer/viewer-canvas-parts.tsx
 #: src/shell/shell-jobs.tsx
 msgid "Open"
 msgstr "Open"
@@ -13955,10 +13623,6 @@ msgstr "Opens in this browser only. Nothing is uploaded."
 #: src/screens/review/review-top-popovers.tsx
 msgid "Opens the compare view with the right side picker open"
 msgstr "Opens the compare view with the right side picker open"
-
-#: src/screens/viewer/full-viewer.tsx
-msgid "Opens the whole slide on the second monitor"
-msgstr "Opens the whole slide on the second monitor"
 
 #: ../../packages/ui/src/components/report-editor-pages.tsx
 #: src/screens/new-task/check-step.tsx
@@ -14752,10 +14416,6 @@ msgstr "Pinch"
 msgid "Pinned"
 msgstr "Pinned"
 
-#: src/screens/review/pinned-thread.tsx
-msgid "Pinned at {pinX}, {pinY} on the slide. Click the slide again to move the pin."
-msgstr "Pinned at {pinX}, {pinY} on the slide. Click the slide again to move the pin."
-
 #: src/screens/settings/settings-screen.tsx
 #: src/shell/palette-labels.tsx
 msgid "Pinned slide strip"
@@ -14911,7 +14571,6 @@ msgstr "Preparing this slide"
 #: src/screens/annotate-task/new-annotate-task.tsx
 #: src/screens/onboarding/setup-screen.tsx
 #: src/screens/settings/shortcuts-section.tsx
-#: src/screens/viewer/viewer-canvas-parts.tsx
 msgid "Preset"
 msgstr "Preset"
 
@@ -14919,10 +14578,6 @@ msgstr "Preset"
 #: src/screens/settings/shortcuts-section.tsx
 msgid "Preset {0}. Your own changes stay on top of it."
 msgstr "Preset {0}. Your own changes stay on top of it."
-
-#: src/screens/viewer/full-viewer.tsx
-msgid "Preset {name} saved."
-msgstr "Preset {name} saved."
 
 #: ../../packages/ui/src/components/smart-minimap.tsx
 msgid "press <0/> or <1/>"
@@ -14992,7 +14647,6 @@ msgid "Preview the report"
 msgstr "Preview the report"
 
 #: src/screens/disagreements/adjudicator-view.tsx
-#: src/screens/review/guided-review.tsx
 #: src/viewer/stage-guided-card.tsx
 msgid "Previous"
 msgstr "Previous"
@@ -15395,7 +15049,6 @@ msgstr "Recommended"
 msgid "Record again"
 msgstr "Record again"
 
-#: src/screens/review/first-read-notice.tsx
 #: src/screens/review/first-read.tsx
 msgid "Record my first read"
 msgstr "Record my first read"
@@ -15467,12 +15120,6 @@ msgstr "Region · {regionSize}"
 msgid "Region {0}"
 msgstr "Region {0}"
 
-#. placeholder {0}: stats.ai_vs_reviewed.dice.toFixed(2)
-#. placeholder {1}: stats.ai_vs_reviewed.cells_agree_percent
-#: src/screens/viewer/layer-views.tsx
-msgid "Region Dice {0} · cells agree {1}%"
-msgstr "Region Dice {0} · cells agree {1}%"
-
 #: src/screens/project/settings-zones.tsx
 msgid "Region overlap"
 msgstr "Region overlap"
@@ -15483,18 +15130,6 @@ msgstr "Region overlap"
 #: src/screens/shared-report/shared-report-screen.tsx
 msgid "Regions"
 msgstr "Regions"
-
-#. placeholder {0}: faded.join(" and ")
-#. placeholder {1}: heatCutoff.toFixed(2)
-#: src/screens/viewer/layer-views.tsx
-msgid "Regions {0} fade out above {1}."
-msgstr "Regions {0} fade out above {1}."
-
-#. placeholder {0}: faded.join(" and ")
-#. placeholder {1}: confidenceCutoff.toFixed(2)
-#: src/screens/viewer/layer-views.tsx
-msgid "Regions {0} fade out below {1}."
-msgstr "Regions {0} fade out below {1}."
 
 #: src/screens/project/settings-tab.tsx
 #: src/screens/viewer/object-table.tsx
@@ -15766,11 +15401,6 @@ msgstr "Request sent"
 msgid "Required"
 msgstr "Required"
 
-#. placeholder {0}: question.question
-#: src/screens/viewer/use-viewer-scene.tsx
-msgid "Required, not answered: {0}"
-msgstr "Required, not answered: {0}"
-
 #: src/screens/evaluation/evaluation-screen.tsx
 #: src/screens/shared-report/shared-report-screen.tsx
 msgid "Research output"
@@ -15905,10 +15535,6 @@ msgstr "Resolved. Reopen it to keep talking."
 #: src/screens/admin/people.tsx
 msgid "Responsible for"
 msgstr "Responsible for"
-
-#: src/screens/viewer/zone-gallery.tsx
-msgid "Rest look right"
-msgstr "Rest look right"
 
 #: src/screens/admin/deleted-projects.tsx
 #: src/screens/admin/templates.tsx
@@ -16060,7 +15686,6 @@ msgstr "Retired"
 #: src/screens/ai-runs/launch-rows.tsx
 #: src/screens/review/guided-parts.tsx
 #: src/screens/upload/folder-upload-drawer.tsx
-#: src/screens/viewer/viewer-notices.tsx
 #: src/viewer/stage-issue-cards.tsx
 #: src/viewer/tile-loading.tsx
 msgid "Retry"
@@ -16239,11 +15864,6 @@ msgstr "Reviewer B finds the task and every slide in My work, with its own progr
 #: src/app-tour/tour-chapters.ts
 msgid "Reviewer B reviews the same objects alone, without seeing reviewer A. Blind review is what makes a disagreement mean something."
 msgstr "Reviewer B reviews the same objects alone, without seeing reviewer A. Blind review is what makes a disagreement mean something."
-
-#. placeholder {0}: added.join(", ")
-#: src/screens/viewer/layer-views.tsx
-msgid "Reviewer only, added {0}"
-msgstr "Reviewer only, added {0}"
 
 #. placeholder {0}: counts.ai
 #: src/screens/disagreements/queue-screen.tsx
@@ -16606,10 +16226,6 @@ msgstr "Run a model on {runSlide}"
 msgid "Run a model on them now, or leave them and add results later."
 msgstr "Run a model on them now, or leave them and add results later."
 
-#: src/screens/viewer/viewer-result-sets.tsx
-msgid "Run a model on this slide"
-msgstr "Run a model on this slide"
-
 #: src/study/study-screen.tsx
 msgid "Run a session"
 msgstr "Run a session"
@@ -16619,7 +16235,6 @@ msgid "Run a session in this browser"
 msgstr "Run a session in this browser"
 
 #: src/screens/ai-runs/ai-run-drawer.tsx
-#: src/screens/viewer/viewer-result-sets.tsx
 msgid "Run again"
 msgstr "Run again"
 
@@ -16646,10 +16261,6 @@ msgstr "Run evaluations"
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "Run finished"
 msgstr "Run finished"
-
-#: src/screens/viewer/viewer-result-sets.tsx
-msgid "Run here"
-msgstr "Run here"
 
 #: src/screens/project/slides-tab.tsx
 msgid "Run here on the lab server"
@@ -16738,10 +16349,6 @@ msgstr "s"
 #: src/screens/developer/developer-screen.tsx
 msgid "SAM batch size"
 msgstr "SAM batch size"
-
-#: src/screens/viewer/layer-views.tsx
-msgid "Same decision"
-msgstr "Same decision"
 
 #: src/screens/upload/files-step.tsx
 msgid "Same folder, same name"
@@ -16888,7 +16495,6 @@ msgstr "Save template"
 #. placeholder {0}: result.name
 #: src/results/result-set-download.tsx
 #: src/screens/dataset/dataset-screen.tsx
-#: src/screens/viewer/viewer-result-sets.tsx
 #: src/viewer/patch-export-dialog.tsx
 #: src/viewer/slide-export-menu.tsx
 msgid "Saved {0}"
@@ -16988,7 +16594,6 @@ msgstr "Scope narrows the list to slides, folders, tasks or people."
 
 #: ../../packages/ui/src/components/display-panel.tsx
 #: src/screens/new-task/how-step.tsx
-#: src/screens/viewer/viewer-canvas-parts.tsx
 #: src/viewer/stage-result-cells.tsx
 msgid "Score"
 msgstr "Score"
@@ -17667,10 +17272,6 @@ msgstr "Show everyone"
 msgid "Show everyone to see the rest of the workspace."
 msgstr "Show everyone to see the rest of the workspace."
 
-#: src/screens/viewer/layer-views.tsx
-msgid "Show from"
-msgstr "Show from"
-
 #. placeholder {0}: set.name
 #: src/results/result-set-layers.tsx
 msgid "Show heatmap {0}"
@@ -17839,10 +17440,6 @@ msgstr "Shown on another side now, picking it swaps the sides"
 #: src/screens/upload/overlays.tsx
 msgid "Shown once, so copy it now. The old token ending {0} stops working in 24 hours."
 msgstr "Shown once, so copy it now. The old token ending {0} stops working in 24 hours."
-
-#: src/screens/viewer/layer-views.tsx
-msgid "Shown only after both submitted."
-msgstr "Shown only after both submitted."
 
 #: src/screens/onboarding/setup-screen.tsx
 msgid "Shown to others as"
@@ -18050,7 +17647,6 @@ msgstr "Signed off by: ____________  Date: ________"
 msgid "Signed off slides"
 msgstr "Signed off slides"
 
-#: src/screens/viewer/use-viewer-state.tsx
 #: src/viewer/stage-issue-cards.tsx
 msgid "Signed off. Ask the researcher to amend."
 msgstr "Signed off. Ask the researcher to amend."
@@ -18087,10 +17683,6 @@ msgstr "Single-letter shortcuts"
 msgid "Single-letter shortcuts are off"
 msgstr "Single-letter shortcuts are off"
 
-#: src/screens/viewer/viewer-canvas-parts.tsx
-msgid "Size"
-msgstr "Size"
-
 #: src/screens/onboarding/setup-screen.tsx
 msgid "Skin"
 msgstr "Skin"
@@ -18106,7 +17698,6 @@ msgid "Skip chapter"
 msgstr "Skip chapter"
 
 #: src/screens/disagreements/adjudicator-view.tsx
-#: src/screens/review/guided-review.tsx
 #: src/viewer/stage-guided-card.tsx
 msgid "Skip for now"
 msgstr "Skip for now"
@@ -18557,7 +18148,6 @@ msgstr "Source and GPU"
 msgid "Source and run ID"
 msgstr "Source and run ID"
 
-#: src/screens/viewer/viewer-notices.tsx
 #: src/viewer/tile-loading.tsx
 msgid "Source status"
 msgstr "Source status"
@@ -18704,10 +18294,6 @@ msgstr "Start in guided review opens the first object that needs you. Press it."
 #: src/study/study-screen.tsx
 msgid "Start next round"
 msgstr "Start next round"
-
-#: src/screens/viewer-tools/measure-canvas.tsx
-msgid "Start of the ruler"
-msgstr "Start of the ruler"
 
 #: ../../packages/ui/src/components/report-editor.tsx
 #: ../../packages/ui/src/components/report-templates.tsx
@@ -19117,10 +18703,6 @@ msgstr "Swap: {otherName} gets {old}"
 msgid "Sweeping 180 steps"
 msgstr "Sweeping 180 steps"
 
-#: src/screens/viewer/swipe-divider.tsx
-msgid "Swipe line between the two sets"
-msgstr "Swipe line between the two sets"
-
 #: src/app-tour/tour-steps.ts
 msgid "Switch from Guided to Review to scan the whole slide. Both ways save to the same review."
 msgstr "Switch from Guided to Review to scan the whole slide. Both ways save to the same review."
@@ -19282,7 +18864,6 @@ msgstr "Task complete"
 
 #: ../../packages/ui/src/components/display-panel.tsx
 #: src/screens/settings/settings-screen.tsx
-#: src/screens/viewer/viewer-canvas-parts.tsx
 msgid "Task default"
 msgstr "Task default"
 
@@ -19583,7 +19164,6 @@ msgstr "The AI found no tumor areas on this slide. Look at all the tissue at {sc
 msgid "The AI found nothing to decide on {slideLabel}."
 msgstr "The AI found nothing to decide on {slideLabel}."
 
-#: src/screens/review/guided-review.tsx
 #: src/viewer/stage-coach.tsx
 msgid "The AI found this. It is outlined in white."
 msgstr "The AI found this. It is outlined in white."
@@ -19591,10 +19171,6 @@ msgstr "The AI found this. It is outlined in white."
 #: src/viewer/live-slides-popover.tsx
 msgid "The AI is reading"
 msgstr "The AI is reading"
-
-#: src/screens/viewer/use-viewer-panels.tsx
-msgid "The AI is still reading"
-msgstr "The AI is still reading"
 
 #: ../../packages/ui/src/components/findings-panel.tsx
 msgid "The AI re-checked this slide after your corrections. Learning stays on this slide."
@@ -19624,10 +19200,6 @@ msgstr "The AI says {0}. After your corrections it looks like {1}."
 #: ../../packages/ui/src/components/findings-panel.tsx
 msgid "The AI sizes it at {0}, between {1} and {2}. Measure across the widest part."
 msgstr "The AI sizes it at {0}, between {1} and {2}. Measure across the widest part."
-
-#: src/screens/review/first-read-notice.tsx
-msgid "The AI stays hidden until your first read"
-msgstr "The AI stays hidden until your first read"
 
 #: src/screens/review/guided-gate.tsx
 msgid "The AI stays hidden until your first read is confirmed. Try again in a moment."
@@ -19739,11 +19311,6 @@ msgstr "The comments could not be loaded."
 msgid "The Comments tab holds the threads pinned to places on the slide. Reply, mention a colleague with @ and resolve a thread when it is answered."
 msgstr "The Comments tab holds the threads pinned to places on the slide. Reply, mention a colleague with @ and resolve a thread when it is answered."
 
-#: src/screens/review/guided-review.tsx
-#: src/screens/viewer/use-viewer-state.tsx
-msgid "The connection is lost. It saves when the connection is back."
-msgstr "The connection is lost. It saves when the connection is back."
-
 #: src/viewer/remote-slide-notice.tsx
 msgid "The copy could not be started. Try again."
 msgstr "The copy could not be started. Try again."
@@ -19828,7 +19395,6 @@ msgid "The doubtful cells are seen first, while experts are fresh."
 msgstr "The doubtful cells are seen first, while experts are fresh."
 
 #: src/results/result-set-download.tsx
-#: src/screens/viewer/viewer-result-sets.tsx
 msgid "The download could not be made"
 msgstr "The download could not be made"
 
@@ -19839,10 +19405,6 @@ msgstr "The draft is saved as you go."
 #: src/screens/review/first-read.tsx
 msgid "The drawn outlines are hidden until you record your first read. Answer the questions, add what you find, then record. Your first read stays as it is after that."
 msgstr "The drawn outlines are hidden until you record your first read. Answer the questions, add what you find, then record. Your first read stays as it is after that."
-
-#: src/screens/review/first-read-notice.tsx
-msgid "The drawn outlines stay hidden until your first read"
-msgstr "The drawn outlines stay hidden until your first read"
 
 #: src/screens/new-task/modals.tsx
 msgid "The drawn type is hidden in this style"
@@ -20070,10 +19632,6 @@ msgstr "the new task"
 msgid "The next object comes after an answer"
 msgstr "The next object comes after an answer"
 
-#: src/screens/review/guided-review.tsx
-msgid "The next object comes by itself. The dots take you back to any of them."
-msgstr "The next object comes by itself. The dots take you back to any of them."
-
 #: ../../packages/ui/src/components/display-panel.tsx
 msgid "The next object opens at the zoom you are using"
 msgstr "The next object opens at the zoom you are using"
@@ -20093,10 +19651,6 @@ msgstr "The notifications page lists them all, newest first. Press one to open i
 #: ../../packages/ui/src/components/viewer-tools.tsx
 msgid "The object in focus"
 msgstr "The object in focus"
-
-#: src/screens/review/missed-draw.tsx
-msgid "The object was not saved. Draw it again."
-msgstr "The object was not saved. Draw it again."
 
 #: src/screens/review/review-order-state.tsx
 msgid "The objects are being put in review order. This usually takes under a minute, and this page checks again every few seconds."
@@ -20125,10 +19679,6 @@ msgstr "The older moderated runner. It opens each task in a second window and ke
 #: src/screens/review/review-order-state.tsx
 msgid "The opinion opens once the objects of this slide are prepared and answered."
 msgstr "The opinion opens once the objects of this slide are prepared and answered."
-
-#: src/screens/viewer/use-viewer-state.tsx
-msgid "the other set"
-msgstr "the other set"
 
 #: src/viewer/stage-shape-edit.tsx
 msgid "The outline of {object} crosses itself, so it cannot be saved. Fix it, or discard the change and go on."
@@ -20315,8 +19865,6 @@ msgid "The report now uses {templateName} v{0}"
 msgstr "The report now uses {templateName} v{0}"
 
 #: src/screens/disagreements/adjudicator-view.tsx
-#: src/screens/review/guided-review.tsx
-#: src/screens/viewer/use-viewer-panels.tsx
 msgid "The researcher"
 msgstr "The researcher"
 
@@ -20363,10 +19911,6 @@ msgstr "The review task to compare with is not available."
 #: src/screens/new-task/how-step.tsx
 msgid "The reviewed layer, as the reviewer edits it"
 msgstr "The reviewed layer, as the reviewer edits it"
-
-#: src/screens/viewer/viewer-result-sets.tsx
-msgid "The reviewed layer, as you edit it"
-msgstr "The reviewed layer, as you edit it"
 
 #: src/screens/evaluation/task-outputs.tsx
 msgid "The reviewed objects and their outlines as GeoJSON, for other slide tools."
@@ -20638,13 +20182,9 @@ msgstr "The target project has no class named {0}, so those objects lose their c
 
 #: src/screens/new-task/task-edit-screen.tsx
 #: src/screens/project/task-details-drawer.tsx
-#: src/screens/review/guided-review.tsx
-#: src/screens/viewer/use-viewer-panels.tsx
 msgid "the task"
 msgstr "the task"
 
-#: src/screens/review/guided-review.tsx
-#: src/screens/viewer/use-viewer-scene.tsx
 #: src/viewer/task-slide-check.tsx
 msgid "The task"
 msgstr "The task"
@@ -20711,7 +20251,6 @@ msgid "The test fills this in."
 msgstr "The test fills this in."
 
 #: src/annotations/target-composer.tsx
-#: src/screens/review/pinned-thread.tsx
 msgid "The thread did not save. Try again."
 msgstr "The thread did not save. Try again."
 
@@ -20759,11 +20298,6 @@ msgstr "The type was not saved and is back as it was."
 msgid "The typer did not answer."
 msgstr "The typer did not answer."
 
-#. placeholder {0}: learnerView.corrections
-#: src/screens/viewer/use-viewer-state.tsx
-msgid "The typer learned from your {0} corrections and changed {changedNow} similar cells. They are in a new zone."
-msgstr "The typer learned from your {0} corrections and changed {changedNow} similar cells. They are in a new zone."
-
 #. placeholder {0}: failure.status
 #: src/annotations/use-proposals.ts
 msgid "The typer refused the cells ({0})."
@@ -20778,11 +20312,6 @@ msgstr "The typer refused the cells: {0}."
 #: src/annotations/use-proposals.ts
 msgid "The typer took longer than {0} s to answer."
 msgstr "The typer took longer than {0} s to answer."
-
-#: src/screens/review/guided-review.tsx
-#: src/screens/viewer/use-viewer-state.tsx
-msgid "The undo was not saved. Try again."
-msgstr "The undo was not saved. Try again."
 
 #: src/screens/upload/live-page.tsx
 #: src/screens/upload/upload-page.tsx
@@ -21012,7 +20541,6 @@ msgid "This is the compare layout. Both slides move together, and the minimap sh
 msgstr "This is the compare layout. Both slides move together, and the minimap shows where you are on the whole slide."
 
 #: src/screens/disagreements/adjudicator-view.tsx
-#: src/screens/review/guided-review.tsx
 #: src/viewer/stage-guided-card.tsx
 msgid "This is the first object"
 msgstr "This is the first object"
@@ -21066,10 +20594,6 @@ msgstr "This notification cannot be opened"
 #: src/shell/issue-pages.tsx
 msgid "This page does not exist, or it was moved or deleted."
 msgstr "This page does not exist, or it was moved or deleted."
-
-#: src/screens/viewer/use-viewer-state.tsx
-msgid "This part of the slide can't be read yet"
-msgstr "This part of the slide can't be read yet"
 
 #: src/viewer/no-classes-card.tsx
 msgid "This project has no classes"
@@ -21207,18 +20731,8 @@ msgid "This tab is recorded"
 msgstr "This tab is recorded"
 
 #: src/screens/review/display-tab.tsx
-#: src/screens/review/guided-review.tsx
-#: src/screens/viewer/use-viewer-scene.tsx
 msgid "this task"
 msgstr "this task"
-
-#: src/screens/review/first-read-notice.tsx
-msgid "This task asks for your own read of the slide before the AI result appears. Record it in guided review."
-msgstr "This task asks for your own read of the slide before the AI result appears. Record it in guided review."
-
-#: src/screens/review/first-read-notice.tsx
-msgid "This task asks for your own read of the slide before the drawn outlines appear. Record it in guided review."
-msgstr "This task asks for your own read of the slide before the drawn outlines appear. Record it in guided review."
 
 #: src/screens/new-task/task-edit-screen.tsx
 msgid "This task becomes a review task. The rules tied to the type reset: the check options and blind first are removed, and Counts as and the outline overlap go back to their defaults."
@@ -21300,10 +20814,6 @@ msgstr "thread"
 msgid "Thread on {anchor}"
 msgstr "Thread on {anchor}"
 
-#: src/screens/viewer/use-viewer-panels.tsx
-msgid "Thread pinned on the slide."
-msgstr "Thread pinned on the slide."
-
 #: ../../packages/ui/src/components/thread-popover.tsx
 msgid "Thread: {title}"
 msgstr "Thread: {title}"
@@ -21349,7 +20859,6 @@ msgid "Tiles"
 msgstr "Tiles"
 
 #: src/screens/review/guided-parts.tsx
-#: src/screens/viewer/viewer-notices.tsx
 #: src/viewer/stage-issue-cards.tsx
 msgid "Tiles are missing on the server. Lower magnifications still show, and your other slides work."
 msgstr "Tiles are missing on the server. Lower magnifications still show, and your other slides work."
@@ -21681,10 +21190,6 @@ msgstr "Tumor map for this view"
 msgid "Tumor map outline on the right"
 msgstr "Tumor map outline on the right"
 
-#: src/screens/viewer/layer-views.tsx
-msgid "Tumor probability"
-msgstr "Tumor probability"
-
 #: ../../packages/ui/src/components/analysis-cards.tsx
 #: src/screens/review/viewer-frame.tsx
 #: src/screens/viewer/objects-panel.tsx
@@ -21776,14 +21281,6 @@ msgstr "Two outlines of one object differ below this share of overlap. A redraw 
 #: src/screens/new-task/modals.tsx
 msgid "Two regions, not one"
 msgstr "Two regions, not one"
-
-#: src/screens/viewer/layer-views.tsx
-msgid "Two result sets"
-msgstr "Two result sets"
-
-#: src/screens/viewer/layer-views.tsx
-msgid "Two reviewers"
-msgstr "Two reviewers"
 
 #: src/screens/admin/people.tsx
 msgid "Two roles apply in the whole workspace. Admin rights are a switch on a researcher, not a third role, and add no access to project data. Inside a project people are also owner, reviewer or viewer. The server enforces all of it, the screens only hide what someone cannot use."
@@ -21930,7 +21427,6 @@ msgid "Undo"
 msgstr "Undo"
 
 #: ../../packages/ui/src/components/findings-panel.tsx
-#: src/screens/viewer/use-viewer-panels.tsx
 msgid "Undo all"
 msgstr "Undo all"
 
@@ -22335,7 +21831,6 @@ msgstr "Very easy"
 
 #: src/screens/ai-runs/ai-runs-screen.tsx
 #: src/screens/developer/developer-screen.tsx
-#: src/screens/viewer/use-viewer-panels.tsx
 msgid "View"
 msgstr "View"
 
@@ -22499,7 +21994,6 @@ msgid "Watershed"
 msgstr "Watershed"
 
 #: ../../packages/ui/src/components/visualize.tsx
-#: src/screens/viewer/use-viewer-panels.tsx
 msgid "Ways to show results"
 msgstr "Ways to show results"
 
@@ -22886,9 +22380,7 @@ msgstr "Who reviews"
 #: src/popout/popout-screen.tsx
 #: src/screens/jobs/run-model-window.tsx
 #: src/screens/onboarding/setup-screen.tsx
-#: src/screens/review/cells-on-slide.tsx
 #: src/screens/review/guided-parts.tsx
-#: src/screens/viewer/full-viewer.tsx
 #: src/viewer/stage-minimap.tsx
 #: src/viewer/start-run-panel.tsx
 #: src/viewer/whole-slide-button.tsx
@@ -23122,10 +22614,6 @@ msgstr "Yesterday"
 msgid "You"
 msgstr "You"
 
-#: src/screens/review/missed-draw.tsx
-msgid "You added {codes}"
-msgstr "You added {codes}"
-
 #. placeholder {0}: name.trim()
 #: src/screens/viewer/save-preset-modal.tsx
 msgid "You already have a preset called {0}."
@@ -23317,16 +22805,11 @@ msgid "Your alignment is kept for this pair of slides. Clear puts the panes back
 msgstr "Your alignment is kept for this pair of slides. Clear puts the panes back."
 
 #. placeholder {0}: object.object
-#: src/screens/review/cells-on-slide.tsx
 #: src/screens/review/object-card.tsx
 #: src/screens/viewer/objects-panel.tsx
 #: src/viewer/stage-under-slide.tsx
 msgid "Your answer on {0}"
 msgstr "Your answer on {0}"
-
-#: src/screens/review/guided-review.tsx
-msgid "Your answer on {currentId}"
-msgstr "Your answer on {currentId}"
 
 #: src/study/participant-screen.tsx
 msgid "Your answers are saved. You can close this tab now."
@@ -23356,7 +22839,6 @@ msgid "Your decided slides are kept and show in the report."
 msgstr "Your decided slides are kept and show in the report."
 
 #: src/screens/review/object-card.tsx
-#: src/screens/viewer/viewer-canvas-parts.tsx
 msgid "Your decision"
 msgstr "Your decision"
 

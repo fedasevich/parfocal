@@ -106,7 +106,7 @@ export function ReviewTop({
             void navigate({
               to: "/projects/$projectId/slides/$slideId",
               params: { projectId, slideId: session.slideId },
-              search: { task: session.taskId, scene: "objects", ...(object ? { object } : {}) },
+              search: { task: session.taskId, mode: "review", ...(object ? { object } : {}) },
             });
           }
           if (next === "annotate" && projectId) {
@@ -120,7 +120,7 @@ export function ReviewTop({
             void navigate({
               to: "/tasks/$taskId/guided",
               params: { taskId: session.taskId },
-              search: { slide: session.slideId, scene: "region", ...(object ? { object } : {}) },
+              search: { slide: session.slideId, ...(object ? { object } : {}) },
             });
           }
         }}

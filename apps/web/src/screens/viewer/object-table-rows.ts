@@ -129,3 +129,7 @@ export function tableCsv(
   ];
   return `${lines.map((line) => line.map(csvCell).join(",")).join("\n")}\n`;
 }
+
+export function addedSize(note: string | null) {
+  return note?.match(/(\d+(?:\.\d+)?) mm/)?.[0] ?? "";
+}

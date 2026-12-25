@@ -29,7 +29,6 @@ export const drawnByHand: Record<string, readonly [TagCounts, string]> = {
   "screens/review/object-card.tsx": [{ button: 1 }, "cell counter pill"],
   "screens/review/redraw-layer.tsx": [{ button: 1 }, "close point drawn on the outline"],
   "screens/review/type-bar.tsx": [{ button: 2 }, "floating bar sized to a cell on the slide"],
-  "screens/viewer-tools/measure-canvas.tsx": [{ button: 1 }, "ruler handle on the slide"],
   "screens/settings/shortcuts-section.tsx": [
     { input: 1 },
     "hidden file picker behind a kit button",

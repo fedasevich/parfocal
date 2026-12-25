@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { ProjectRole, TaskKind } from "@parfocal/api-client";
-import type { ViewerTab } from "../src/screens/viewer/viewer-scenes.ts";
+import type { ViewerTab } from "../src/screens/viewer/viewer-tabs.ts";
 import {
   editAccess,
   type ReadOnlyReason,

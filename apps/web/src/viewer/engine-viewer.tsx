@@ -25,7 +25,7 @@ import { AboutTask } from "../screens/review/about-task.tsx";
 import { useInspectorLayout } from "../screens/review/inspector-layout.ts";
 import { NextSlideCard } from "../screens/review/next-slide-card.tsx";
 import { useReviewSession } from "../screens/review/review-data.ts";
-import type { ViewerTab } from "../screens/viewer/viewer-scenes.ts";
+import type { ViewerTab } from "../screens/viewer/viewer-tabs.ts";
 import { usePeekKey } from "../screens/viewer-tools/slide-peek.tsx";
 import { usePageTitleDetail } from "../shell/page-title.ts";
 import { useChromeSampling, useTaskRun } from "../telemetry/use-task-timing.ts";

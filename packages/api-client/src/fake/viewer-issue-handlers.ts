@@ -1,9 +1,10 @@
 import { HttpResponse, http, type RequestHandler } from "msw";
 import { projectSlideRows, toSlideResultSets } from "./project-handlers.ts";
 import { toReviewObjects } from "./review-handlers.ts";
+import { reviewTasks } from "./scenario.ts";
 import { annotateStubTaskId } from "./scenario-review.ts";
 import { fakeViewerIssue } from "./viewer-scene.ts";
-import { reviewTaskDetailOf } from "./work-handlers.ts";
+import { reviewTaskDetailOf, toTaskStates } from "./work-handlers.ts";
 
 export const fakeWithdrawnAt = "2026-10-16T09:30:00Z";
 
@@ -17,6 +18,14 @@ const taskWithdrawn = () =>
     },
     { status: 409 },
   );
+
+const fakeSignedOffAt = "2026-10-15T16:00:00Z";
+
+const refusedDecision = () => {
+  const issue = fakeViewerIssue();
+  if (issue === "withdrawn") return taskWithdrawn();
+  return issue === "connlost" ? HttpResponse.error() : undefined;
+};
 
 const restoredTasks = new Set<string>();
 
@@ -53,11 +62,20 @@ export const viewerIssueHandlers = (): RequestHandler[] => [
     restoredTasks.add(params.taskId);
     return HttpResponse.json(reviewTaskDetailOf(params.taskId));
   }),
-  http.put("*/api/review-tasks/:taskId/slides/:slideId/decisions/:objectId", () =>
-    fakeViewerIssue() === "withdrawn" ? taskWithdrawn() : undefined,
-  ),
-  http.post("*/api/review-tasks/:taskId/slides/:slideId/decisions/batch", () =>
-    fakeViewerIssue() === "withdrawn" ? taskWithdrawn() : undefined,
+  http.put("*/api/review-tasks/:taskId/slides/:slideId/decisions/:objectId", refusedDecision),
+  http.post("*/api/review-tasks/:taskId/slides/:slideId/decisions/batch", refusedDecision),
+  http.get<{ taskId: string }>("*/api/review-tasks/:taskId/states", ({ params }) => {
+    const task = reviewTasks.find((candidate) => candidate.id === params.taskId);
+    if (fakeViewerIssue() !== "signedoff" || task === undefined) return undefined;
+    return HttpResponse.json({ ...toTaskStates(task), signed_off_at: fakeSignedOffAt });
+  }),
+  http.post("*/api/review-tasks/:taskId/slides/:slideId/submit", () =>
+    fakeViewerIssue() === "submitfail"
+      ? HttpResponse.json(
+          { type: "about:blank", title: "The review was not sent", status: 500, code: "server" },
+          { status: 500 },
+        )
+      : undefined,
   ),
   http.get<{ taskId: string; slideId: string }>(
     "*/api/review-tasks/:taskId/slides/:slideId/objects",

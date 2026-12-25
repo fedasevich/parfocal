@@ -9,11 +9,11 @@ import { thumbPathOfRing } from "../annotations/outline-thumb.ts";
 import { cellCropUrl } from "../screens/cell-crop-url.ts";
 import { usePeople } from "../screens/people.ts";
 import type { ReviewConfidence } from "../screens/review/ai-wording.ts";
-import { useSetName } from "../screens/review/cells-on-slide.tsx";
 import { cardText } from "../screens/review/decision-style.ts";
 import type { ReviewSession } from "../screens/review/review-data.ts";
 import { type Answer, countAnswers, reasonLabelsOf } from "../screens/review/review-state.ts";
 import { useCropPicture } from "../screens/review/use-crop-picture.ts";
+import { useSetName } from "../screens/review/use-set-name.ts";
 import {
   AiSays,
   type ListFilter,

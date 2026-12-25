@@ -14,14 +14,25 @@ const screensOf = () =>
     ]),
   );
 
-test("the index lists 39 states in 14 flows", () => {
-  assert.equal(issueGroups.length, 14);
-  assert.equal(issueStateCount, 39);
+test("the index lists 34 states in 13 flows", () => {
+  assert.equal(issueGroups.length, 13);
+  assert.equal(issueStateCount, 34);
   const keys = issueGroups.flatMap((group) =>
     group.rows.map((row) => `${row.screen}:${row.scene}`),
   );
   assert.equal(new Set(keys).size, keys.length);
 });
+
+const liveViewer = new Set<string>(["guided", "viewer", "layers"]);
+
+const issues = new Set([
+  "slidefail",
+  "noresults",
+  "connlost",
+  "withdrawn",
+  "signedoff",
+  "submitfail",
+]);
 
 test("every built state opens its route with its own scene", () => {
   for (const { screen, scene } of screensOf()) {
@@ -29,6 +40,12 @@ test("every built state opens its route with its own scene", () => {
     const target = issueTarget(screen, scene, ids);
     assert.ok(target, `${screen}:${scene} has a target`);
     const search = target.search as Record<string, unknown>;
+    if (liveViewer.has(screen)) {
+      assert.equal(search["scene"], undefined, `${screen}:${scene} opens the live viewer`);
+      assert.equal(target.to, "/projects/$projectId/slides/$slideId");
+      if (issues.has(scene)) assert.equal(search["issue"], scene, `${screen}:${scene}`);
+      continue;
+    }
     const kept = screen === "disagree" ? undefined : scene;
     assert.equal(search["scene"], kept, `${screen}:${scene} keeps its scene`);
   }
