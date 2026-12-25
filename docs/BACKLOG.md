@@ -5611,6 +5611,11 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   5. Stress: run the app specs once with a processor slowed 4 times and once with 3 repeats, and fix what fails.
   Done when a result file has the counts before and after (tests, lines, run time, failures by chance), the guard is in CI, every removal has its proof, the new paths run in ci, and 5 ci runs in a row on main have no failure by chance and no test that needed a second try.
   Depends on nothing. Size: L.
+- [ ] OPS-044 · The live app stays far below the daily request limit
+  Owner 2026-12-25: Cloudflare said that the account had reached 93% of its 100,000 Worker requests a day. Built files made about four fifths of the requests of a first visit, because the Worker ran for each of them.
+  Serve the built files without the Worker (ADR 0457, Cloudflare serves the built files without the Worker), then measure what is left: the API calls of a page and the tiles of a slide. Say in the cost report how many requests a day are used, and warn before 80%.
+  Done when a visit to the home page and a slide on the live app shows the built files without a Worker run and with every header, a missing built file answers 404, and the daily use can be read with one command.
+  Depends on nothing. Size: S.
 - [ ] PILOT-032 · The owner goes over the deployed app as each role
   Owner 2026-12-08: a task for the owner to go over app.parfocal.eu from the different roles: researcher, reviewer, adjudicator, annotator, viewer, workspace admin and study participant. Use the role accounts of TEST-059 (every role has a seeded sign-in test account) and the numbered walkthrough of PILOT-011 (a walkthrough page of the whole deployed app, per role) as the route. Collect findings first and fix later, each finding becoming its own PILOT task as the owner asked on 2026-12-07.
   Done when the owner has walked every role and each finding is written down as a task.
