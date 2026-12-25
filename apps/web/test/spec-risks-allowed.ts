@@ -37,7 +37,7 @@ export const stillRisky: Record<string, RiskCounts> = {
     waitThenCheck: 1,
   },
   "cell-review-minimap.spec.ts": {
-    waitThenCheck: 3,
+    waitThenCheck: 1,
   },
   "comment-mention-reach.spec.ts": {
     readOnce: 1,
@@ -78,9 +78,6 @@ export const stillRisky: Record<string, RiskCounts> = {
   },
   "guided-cell-disagree-reasons.spec.ts": {
     readOnce: 2,
-  },
-  "guided-drawn-review.spec.ts": {
-    readOnce: 1,
   },
   "guided-start-object.spec.ts": {
     waitThenCheck: 1,

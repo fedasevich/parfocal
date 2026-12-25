@@ -41,9 +41,11 @@ test("a zone where the AI is unsure opens at its first open cell, by mouse, and 
   await expect(bar).toHaveAttribute("aria-label", `Type for ${cell}`);
   const saved = page.waitForRequest(
     (request) =>
-      request.method() === "PUT" && decodeURIComponent(request.url()).endsWith(`/${cell}`),
+      request.method() === "PUT" &&
+      decodeURIComponent(request.url()).endsWith(`/${cell}`) &&
+      (request.postDataJSON() as { value: string }).value === "agree",
   );
   await bar.getByRole("button", { name: /Agree/ }).click();
-  expect((await saved).postDataJSON()).toMatchObject({ value: "agree" });
+  await saved;
   await expect(bar).toHaveAttribute("data-chosen", "keep");
 });

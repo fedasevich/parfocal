@@ -207,13 +207,16 @@ test("the live guided coach and card say a person drew the outline", async ({ pa
     card.getByRole("button", { name: "Add a region the outlines missed" }),
   ).toBeVisible();
   const saved = page.waitForRequest(
-    (request) => request.method() === "PUT" && request.url().includes("/decisions/T5"),
+    (request) =>
+      request.method() === "PUT" &&
+      request.url().includes("/decisions/T5") &&
+      (request.postDataJSON() as { value: string }).value === "disagree",
   );
   await card
     .getByRole("group", { name: "Your answer on T5" })
     .getByRole("button", { name: /Disagree/ })
     .click();
-  expect((await saved).postDataJSON()).toMatchObject({ value: "disagree" });
+  await saved;
   await expect(card.getByText("You disagree with the drawn outline T5⁺")).toBeVisible();
   await expect(card.getByText(/\bAI\b/)).toHaveCount(0);
 });
