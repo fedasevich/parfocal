@@ -18,6 +18,7 @@ import { ContextExtrasHost } from "../annotations/context-extras.tsx";
 import { CountLayer } from "../annotations/count-layer.tsx";
 import { markersOf } from "../annotations/count-markers.ts";
 import { CountPanel } from "../annotations/count-panel.tsx";
+import { withClassesUnseen } from "../annotations/document.ts";
 import { DragLayer } from "../annotations/drag-layer.tsx";
 import { FreehandLayer } from "../annotations/freehand-layer.tsx";
 import { drawsContextBar, useHintsOnce } from "../annotations/hints-once.ts";
@@ -75,6 +76,7 @@ import { AnnotateTaskPanel } from "./annotate-task-panel.tsx";
 import { AreaKeys } from "./area-keys.tsx";
 import { CellHoverLayer } from "./cell-hover-layer.tsx";
 import { compareGridProps, type StageCompare } from "./compare-panes.tsx";
+import { useHiddenClassIds } from "./hidden-classes.ts";
 import { DockCard, type InspectorSection, type InspectorSlots } from "./inspector-slots.tsx";
 import { followLabPrefetch, labRouteOptions, labRouteSource } from "./lab-route.ts";
 import { loadViewerEngine } from "./load-engine.ts";
@@ -90,6 +92,7 @@ import { RunStreamLayer } from "./run-stream-layer.tsx";
 import type { SlideAreaEntry } from "./slide-areas.ts";
 import { readSlideBrightness, subscribeToSlideBrightness } from "./slide-brightness.ts";
 import { useSlideCoverage } from "./slide-coverage.ts";
+import { clippingRoutes } from "./slide-maps.ts";
 import { StageBrightMagnification } from "./stage-bright-magnification.tsx";
 import type { CompareToggle } from "./stage-compare.tsx";
 import { OutlineModeCard, StageDisplay } from "./stage-display.tsx";
@@ -407,6 +410,14 @@ function OpenedSlide({
   useEffect(() => {
     setActiveClass((current) => current ?? classes[0]?.id ?? null);
   }, [classes]);
+  const hiddenClassIds = useHiddenClassIds(
+    annotateTask === null ? null : (session?.engine ?? null),
+    classes,
+  );
+  const seenAnnotations = useMemo(
+    () => withClassesUnseen(annotations, hiddenClassIds, selectedIds),
+    [annotations, hiddenClassIds, selectedIds],
+  );
   const cellTyping = useCellTyping(saved, slideId, classes, activeClass, (shapes) =>
     setSelectedIds(shapes.map((shape) => shape.id)),
   );
@@ -595,7 +606,7 @@ function OpenedSlide({
           if (disposed) return;
           picker = pickRoutes({
             viewport,
-            source: labRouteSource,
+            source: clippingRoutes(labRouteSource, viewport.engine),
             onShown: (_shown, refused) => {
               if (refused !== null) console.warn(refused);
               followRoute();
@@ -790,7 +801,7 @@ function OpenedSlide({
                           engine={session.engine}
                           stage={hostNode}
                           active={tool === "ruler"}
-                          document={annotations}
+                          document={seenAnnotations}
                           latestDocument={saved.latest}
                           onApply={saved.apply}
                         />
@@ -799,7 +810,7 @@ function OpenedSlide({
                           engine={session.engine}
                           stage={hostNode}
                           active={tool === "polygon"}
-                          document={annotations}
+                          document={seenAnnotations}
                           onClose={closeShape}
                           draftControl={draftControl}
                           classColour={cellTyping.classColour}
@@ -814,7 +825,7 @@ function OpenedSlide({
                           engine={session.engine}
                           stage={hostNode}
                           active={tool === "brush"}
-                          document={annotations}
+                          document={seenAnnotations}
                           classKey={activeClass}
                           colour={colourOf(activeClass)}
                           onApply={saved.apply}
@@ -837,7 +848,7 @@ function OpenedSlide({
                           engine={session.engine}
                           stage={hostNode}
                           active={tool === "marker"}
-                          document={annotations}
+                          document={seenAnnotations}
                           colourOf={colourOf}
                           onDrop={dropAt}
                           onRemove={saved.removeMarker}
@@ -846,7 +857,7 @@ function OpenedSlide({
                           engine={session.engine}
                           stage={hostNode}
                           active={tool === "arrow"}
-                          document={annotations}
+                          document={seenAnnotations}
                           latestDocument={saved.latest}
                           onApply={saved.apply}
                         />
@@ -854,7 +865,7 @@ function OpenedSlide({
                           engine={session.engine}
                           stage={hostNode}
                           active={tool === "text"}
-                          document={annotations}
+                          document={seenAnnotations}
                           latestDocument={saved.latest}
                           onApply={saved.apply}
                           control={textControl}
@@ -863,7 +874,7 @@ function OpenedSlide({
                           engine={session.engine}
                           stage={hostNode}
                           active={tool === "select"}
-                          document={annotations}
+                          document={seenAnnotations}
                           onDocumentChange={readOnly ? keepDocument : setAnnotations}
                           {...(readOnly ? {} : { onCommit: saved.commit })}
                           onEditText={(id) =>
@@ -882,7 +893,7 @@ function OpenedSlide({
                           registry={pinRegistry}
                           areas={areas}
                           selected={selectedIds}
-                          document={annotations}
+                          document={seenAnnotations}
                           projectId={projectId}
                           taskId={taskId}
                           slideId={slideId}
@@ -895,7 +906,7 @@ function OpenedSlide({
                           stage={hostNode}
                           slideId={slideId}
                           active={tool === "smart"}
-                          document={annotations}
+                          document={seenAnnotations}
                           latestDocument={saved.latest}
                           activeClass={activeClass}
                           loader={sharedServices}

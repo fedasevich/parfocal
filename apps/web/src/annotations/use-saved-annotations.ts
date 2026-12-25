@@ -24,7 +24,13 @@ import { showUndoToast } from "../shell/undo-toasts.tsx";
 import { readSharedLayer } from "./annotate-task-api.ts";
 import { adoptTheirs } from "./conflicts.ts";
 import { deleteMarker, dropMarker } from "./count-markers.ts";
-import { type AnnotationDocument, addShape, addShapes, createDocument } from "./document.ts";
+import {
+  type AnnotationDocument,
+  addShape,
+  addShapes,
+  createDocument,
+  withoutUnseen,
+} from "./document.ts";
 import type { SavedCodes } from "./drawn-object-ids.ts";
 import {
   canRedo,
@@ -323,8 +329,9 @@ export function useSavedAnnotations(
   }, [hasUnsaved]);
 
   const setDocument = useCallback((next: AnnotationDocument) => {
-    current.current = next;
-    setDocumentState(next);
+    const kept = withoutUnseen(next);
+    current.current = kept;
+    setDocumentState(kept);
   }, []);
 
   const setHistory = useCallback((next: History) => {

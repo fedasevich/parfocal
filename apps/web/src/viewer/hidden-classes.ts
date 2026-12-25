@@ -17,7 +17,8 @@ const listeners = new Set<() => void>();
 
 const nameKey = (name: string) => name.toLowerCase();
 
-const stateOf = (engine: ViewerEngine) => states.get(engine) ?? nothing;
+const stateOf = (engine: ViewerEngine | null) =>
+  (engine === null ? undefined : states.get(engine)) ?? nothing;
 
 function change(engine: ViewerEngine, next: Partial<State>) {
   states.set(engine, { ...stateOf(engine), ...next });
@@ -55,8 +56,19 @@ export function setClassShown(engine: ViewerEngine, name: string, shown: boolean
   change(engine, { hidden });
 }
 
-export function useHiddenClasses(engine: ViewerEngine): HiddenClasses {
+export function useHiddenClasses(engine: ViewerEngine | null): HiddenClasses {
   return useSyncExternalStore(subscribe, () => stateOf(engine).hidden);
+}
+
+export function useHiddenClassIds(
+  engine: ViewerEngine | null,
+  classes: readonly { readonly id: string; readonly name: string }[],
+): ReadonlySet<string> {
+  const hidden = useHiddenClasses(engine);
+  return useMemo(
+    () => new Set(classes.filter(({ name }) => isClassHidden(hidden, name)).map(({ id }) => id)),
+    [hidden, classes],
+  );
 }
 
 export function classOrder(named: ReadonlyMap<string, readonly string[]>): string[] {

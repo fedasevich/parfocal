@@ -45,6 +45,7 @@ export interface AnnotationDocument {
   readonly nextGroupId: GroupId;
   readonly learner?: SavedLearner;
   readonly items?: ReadonlyMap<ShapeId, LayerItem>;
+  readonly unseen?: ReadonlySet<ShapeId>;
 }
 
 export function withLearner(doc: AnnotationDocument, learner: SavedLearner): AnnotationDocument {
@@ -423,13 +424,34 @@ export function itemOf(doc: AnnotationDocument, id: ShapeId): LayerItem {
 }
 
 export function isShapeHidden(doc: AnnotationDocument, shape: Shape): boolean {
-  if (doc.items?.get(shape.id)?.hidden === true) return true;
+  if (doc.unseen?.has(shape.id) || doc.items?.get(shape.id)?.hidden === true) return true;
   return groupChain(doc, shape.groupId).some((group) => group.hidden);
 }
 
 export function isShapeLocked(doc: AnnotationDocument, shape: Shape): boolean {
   if (doc.items?.get(shape.id)?.locked === true) return true;
   return groupChain(doc, shape.groupId).some((group) => group.locked);
+}
+
+export function withoutUnseen(doc: AnnotationDocument): AnnotationDocument {
+  if (doc.unseen === undefined) return doc;
+  const { unseen: _unseen, ...rest } = doc;
+  return rest;
+}
+
+export function withClassesUnseen(
+  doc: AnnotationDocument,
+  classIds: ReadonlySet<string>,
+  kept: readonly ShapeId[],
+): AnnotationDocument {
+  const unseen = new Set(
+    listShapes(doc)
+      .filter(
+        ({ id, classKey }) => classKey !== null && classIds.has(classKey) && !kept.includes(id),
+      )
+      .map(({ id }) => id),
+  );
+  return unseen.size === 0 ? withoutUnseen(doc) : { ...doc, unseen };
 }
 
 export function visibleShapes(doc: AnnotationDocument): Shape[] {

@@ -22,9 +22,11 @@ import type { ViewerModule } from "./magnification-control.tsx";
 import {
   changeMap,
   clampSplit,
+  isSwipe,
   type SlideMap,
   splitAfterKey,
   swipeStart,
+  taskSide,
   useSlideMap,
 } from "./slide-maps.ts";
 import { useScoreHidden } from "./use-score-hidden.ts";
@@ -47,6 +49,7 @@ type StageMapsProps = {
   mapped: MapSet | undefined;
   shown: readonly MapSet[];
   heatmapLock?: string | undefined;
+  reviewsSet?: boolean;
   hidden: readonly number[];
 };
 
@@ -317,6 +320,7 @@ export function StageMaps({
   mapped,
   shown,
   heatmapLock,
+  reviewsSet = false,
   hidden,
 }: StageMapsProps) {
   const { t } = useLingui();
@@ -337,6 +341,7 @@ export function StageMaps({
     if (map === "confidence") {
       return heatmapLock ?? (scoreHidden ? t`The confidence is hidden for you.` : undefined);
     }
+    if (map === "swipe-task" && first === undefined) return t`Switch on another result set first.`;
     if (map === "swipe" && second === undefined) return t`Switch on two result sets first.`;
     if (map === "ai-agreement" && rowsOf(stats, map).length === 0) {
       return t`Shows once an object has a decision.`;
@@ -360,27 +365,33 @@ export function StageMaps({
           { value: "ai-agreement" as const, label: t`Agreement, AI and reviewed` },
           { value: "reviewer-agreement" as const, label: t`Agreement between reviewers` },
         ]),
+    ...(reviewsSet
+      ? [{ value: "swipe-task" as const, label: t`Swipe, set under review and others` }]
+      : []),
     { value: "swipe", label: t`Swipe between two sets` },
   ];
   const usable = options.some((item) => item.value === map) && reason(map) === undefined;
   const now: SlideMap = usable ? map : "objects";
-  const firstId = first?.id;
-  const secondId = second?.id;
+  const left = now === "swipe-task" ? { id: taskSide, name: t`The set under review` } : first;
+  const right = now === "swipe-task" ? shown : second === undefined ? [] : [second];
+  const sidesKey =
+    isSwipe(now) && left !== undefined
+      ? JSON.stringify([left.id, right.map((set) => set.id)])
+      : null;
   useEffect(() => {
     if (now !== map) changeMap(engine, { map: now, pair: null });
     else if (
-      now === "swipe" &&
-      firstId !== undefined &&
-      secondId !== undefined &&
-      (pair?.left !== firstId || pair.right !== secondId)
+      sidesKey !== null &&
+      (pair === null || JSON.stringify([pair.left, pair.right]) !== sidesKey)
     ) {
+      const [leftId, rightIds] = JSON.parse(sidesKey) as [string, string[]];
       const line = pair?.line ?? { at: swipeStart };
-      changeMap(engine, { map: now, pair: { left: firstId, right: secondId, line } });
+      changeMap(engine, { map: now, pair: { left: leftId, right: rightIds, line } });
     }
-  }, [engine, now, map, pair, firstId, secondId]);
+  }, [engine, now, map, pair, sidesKey]);
   const rows = useMemo(() => rowsOf(stats, now), [stats, now]);
-  const leftName = first?.name ?? "";
-  const rightName = second?.name ?? "";
+  const leftName = left?.name ?? "";
+  const rightName = right.map((set) => set.name).join(", ");
   const nothingToMap = mapped === undefined && taskId === undefined && second === undefined;
   return (
     <>
@@ -416,14 +427,14 @@ export function StageMaps({
                 rows={rows}
               />
             ) : null}
-            {now === "swipe" ? (
+            {isSwipe(now) ? (
               <VizLegend
                 className={legendLook}
                 data-testid="map-legend"
-                data-map="swipe"
+                data-map={now}
                 data-state="ready"
                 kind={t`Swipe`}
-                title={t`Two sets, one view`}
+                title={now === "swipe-task" ? t`Your task and other sets` : t`Two sets, one view`}
                 note={<Trans>Drag the line, or focus it and use the arrow keys.</Trans>}
               >
                 <span className="text-fg-dim">
@@ -437,7 +448,7 @@ export function StageMaps({
           </InspectorCard>
         </DockCard>
       )}
-      {now === "swipe" && pair !== null && host !== null
+      {isSwipe(now) && pair !== null && host !== null
         ? createPortal(<SwipeDivider engine={engine} line={pair.line} />, host)
         : null}
     </>

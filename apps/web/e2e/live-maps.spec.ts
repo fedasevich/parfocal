@@ -185,3 +185,22 @@ test("the swipe line moves by mouse and by keys and keeps one camera", async ({ 
   await page.keyboard.press("ArrowRight");
   await expect(divider).toHaveAttribute("aria-valuenow", "6");
 });
+
+test("a reviewer swipes between the set under review and another set", async ({ page }) => {
+  await openDisplay(page, `/projects/${p07}/slides/${a1}?task=${rt14}&as=LM`);
+  const swipe = view(page, "Swipe, set under review and others");
+  await expect(swipe).toHaveAttribute("aria-disabled", "true");
+  const toggle = page.getByTestId("result-set-toggle").getByRole("switch").first();
+  if ((await toggle.getAttribute("aria-checked")) !== "true") await toggle.click();
+  await expect(swipe).not.toHaveAttribute("aria-disabled", "true");
+  await swipe.click();
+  await expect(legend(page)).toHaveAttribute("data-map", "swipe-task");
+  await expect(legend(page)).toContainText("Left: The set under review");
+  await page.getByTestId("swipe-divider").focus();
+  await page.keyboard.press("Home");
+  await page.waitForTimeout(500);
+  const others = await colours(page);
+  await view(page, "Objects only").click();
+  await expect(legend(page)).toHaveCount(0);
+  await expect.poll(async () => differ(await colours(page), others)).toBeGreaterThan(0.5);
+});
