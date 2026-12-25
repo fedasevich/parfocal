@@ -404,16 +404,17 @@ function OpenedSlide({
   );
   const focus = useObjectFocus(focusObject, session?.engine ?? null, saved, areas, setTool);
   const setAnnotations = saved.setDocument;
-  const { undo: undoEdit, redo: redoEdit } = saved;
-  const { bridge: aiBridge, onMarquee: onAiMarquee, aiIsNewer } = useAiBridge(annotations);
+  const { undo: undoEdit, redo: redoEdit, undoOrder, redoOrder } = saved;
+  const { bridge: aiBridge, onMarquee: onAiMarquee } = useAiBridge();
   useUndoKeys({
     draft: draftControl,
     text: textControl,
     smartQueue,
     aiBridge,
-    aiIsNewer,
     undoEdit,
     redoEdit,
+    undoOrder,
+    redoOrder,
   });
   const fetched = useProjectClassList(snapshot === null ? projectId : undefined);
   const [activeClass, setActiveClass] = useState<string | null>(null);

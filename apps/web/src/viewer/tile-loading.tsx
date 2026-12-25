@@ -1,9 +1,12 @@
 import { Trans } from "@lingui/react/macro";
+import { useGetMe } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
 import { TileHint as TileHintCard } from "@parfocal/ui/components/visualize";
 import { useRouter } from "@tanstack/react-router";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useStageRect } from "../annotations/stage-size.ts";
+import { canOpenAdmin } from "../screens/admin/admin-access.ts";
+import { okData } from "../screens/placeholder.tsx";
 import { destinations } from "../shell/destinations.ts";
 import { clipToStage, hintCopy, type TileHint, tileHintOf } from "./tile-hint.ts";
 import {
@@ -61,6 +64,7 @@ export function TileHintChip({
 }) {
   const router = useRouter();
   const { hint, percent } = useTileHint(route);
+  const admin = canOpenAdmin(okData(useGetMe().data));
   if (hint === null || (opening && hint.kind === "opening")) return null;
   return (
     <TileHintCard
@@ -69,7 +73,7 @@ export function TileHintChip({
       percent={hint.kind === "slow" ? 70 : percent}
       className={`absolute bottom-[4.5rem] left-1/2 -translate-x-1/2${hint.kind === "slow" ? " w-112" : ""}`}
       action={
-        hint.kind === "slow" ? (
+        hint.kind === "slow" && admin ? (
           <Button
             size="sm"
             onClick={() =>

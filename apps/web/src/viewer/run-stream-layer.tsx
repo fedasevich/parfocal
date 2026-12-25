@@ -4,6 +4,7 @@ import { Button } from "@parfocal/ui/components/button";
 import { useCallback, useEffect, useState } from "react";
 import type { AnnotateTask } from "../annotations/annotate-task.ts";
 import { okData } from "../screens/placeholder.tsx";
+import { showUndoToast } from "../shell/undo-toasts.tsx";
 import { DockCard, useDocked } from "./inspector-slots.tsx";
 import { canRunModels, canTuneRun, type ViewRect, viewScopeOf } from "./run-options.ts";
 import { RunTilesMap } from "./run-tiles-map.tsx";
@@ -118,7 +119,12 @@ function RunStreamPanel({
           size="sm"
           data-testid="run-stream-cancel"
           busy={cancelling}
-          onClick={controls.cancel}
+          onClick={() =>
+            void controls.cancel().then((cancelled) => {
+              if (!cancelled)
+                showUndoToast({ message: t`The run could not be cancelled. Try again.` });
+            })
+          }
         >
           <Trans>Cancel run</Trans>
         </Button>

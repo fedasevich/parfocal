@@ -19741,6 +19741,10 @@ msgstr ""
 msgid "The jobs button counts what runs in the background, such as uploads and model runs. Press it for each job and its progress."
 msgstr ""
 
+#: src/viewer/start-run-panel.tsx
+msgid "The last run could not be loaded. Try again."
+msgstr ""
+
 #: src/screens/evaluation/share-links.tsx
 msgid "The link could not be changed. Try again."
 msgstr ""
@@ -20125,6 +20129,10 @@ msgstr ""
 #. placeholder {0}: addingSet.name
 #: src/viewer/annotate-task-panel.tsx
 msgid "The run {0} joins this slide"
+msgstr ""
+
+#: src/viewer/run-stream-layer.tsx
+msgid "The run could not be cancelled. Try again."
 msgstr ""
 
 #: src/viewer/start-run-panel.tsx

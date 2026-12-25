@@ -36,10 +36,10 @@ export function useSlideLoad(
   const decisionsQuery = useListDecisions(taskId ?? "", slideId, undefined, {
     query: { enabled: wantsTask && okData(taskQuery.data)?.kind === "review" },
   });
-  if (projectQuery.isError || slidesQuery.isError || projectSlidesQuery.isError)
-    return { state: "failed" };
-  if (project === undefined || slides === undefined || projectSlides === undefined)
-    return { state: "loading" };
+  if (project === undefined || slides === undefined || projectSlides === undefined) {
+    const failed = projectQuery.isError || slidesQuery.isError || projectSlidesQuery.isError;
+    return { state: failed ? "failed" : "loading" };
+  }
   return {
     state: "ready",
     load: shapeSlideLoad({
