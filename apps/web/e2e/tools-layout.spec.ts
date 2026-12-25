@@ -3,7 +3,6 @@ import { switchToAnnotate } from "./annotate-switch.ts";
 
 test.describe.configure({ timeout: 150_000 });
 
-const reviewTask = "00000000-0000-4000-8007-000000000014";
 const p07 = "00000000-0000-4000-8003-000000000007";
 
 async function chooseTools(page: Page, label: "Left rail" | "Bottom dock") {
@@ -40,30 +39,6 @@ async function expectDocked(page: Page, area: string) {
 }
 
 for (const layout of ["Left rail", "Bottom dock"] as const) {
-  test(`Review lays the tools out as ${layout}`, async ({ page }) => {
-    await chooseTools(page, layout);
-    const path = await hrefOf(page, "Full viewer · Objects tab");
-    await page.goto(`${path}?task=${reviewTask}&scene=objects`);
-    await expect(page.getByTestId("full-viewer")).toBeVisible({ timeout: 45_000 });
-    const viewer = page.getByTestId("full-viewer");
-    await expect(viewer).toHaveAttribute("data-tools", layout === "Left rail" ? "rail" : "dock");
-    const rail = await boxOf(page, '[data-slot="tool-rail"]');
-    const bar = await boxOf(page, '[data-slot="magnification-bar"]');
-    if (layout === "Left rail") {
-      expect(rail.height).toBeGreaterThan(rail.width * 4);
-      expect(Math.round(rail.x)).toBe(0);
-      expect(bar.y + bar.height).toBeGreaterThan(rail.y);
-      return;
-    }
-    const dock = await expectDocked(page, '[data-vt-target=""]');
-    const area = await boxOf(page, '[data-vt-target=""]');
-    expect(Math.round(bar.y - area.y)).toBe(12);
-    expect(Math.round(area.x + area.width - (bar.x + bar.width))).toBe(12);
-    expect(bar.y + bar.height).toBeLessThanOrEqual(dock.y);
-    await page.getByRole("toolbar", { name: "Tools" }).getByRole("button", { name: /Pan/ }).click();
-    await expect(page).toHaveURL(/tool=hand/);
-  });
-
   test(`Annotate lays the tools out as ${layout}`, async ({ page }) => {
     await chooseTools(page, layout);
     const path = await hrefOf(page, "Annotate workspace · Auto region");

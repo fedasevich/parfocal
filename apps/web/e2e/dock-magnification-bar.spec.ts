@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "./a11y.ts";
+import { openCompare } from "./compare-open.ts";
 
 test.describe.configure({ timeout: 150_000 });
 test.use({ viewport: { width: 1440, height: 900 } });
@@ -110,18 +111,7 @@ for (const layout of ["Left rail", "Bottom dock"] as const) {
 
 test("the docked compare screen keeps the Linked pill above the dock", async ({ page }) => {
   await chooseTools(page, "Bottom dock");
-  await page.goto("/prototype");
-  const link = page
-    .getByRole("list", { name: "Screens" })
-    .getByRole("link", { name: "Full viewer · Objects tab", exact: true });
-  await page.goto((await link.getAttribute("href")) ?? "");
-  await page.getByRole("button", { name: /^A1/ }).first().click();
-  await page
-    .getByRole("dialog", { name: "Slides in this folder and task" })
-    .getByRole("button", { name: /Side by side with/ })
-    .first()
-    .click();
-  await expect(page).toHaveURL(/layout=compare/);
+  await openCompare(page);
   const pill = page.getByText("Linked: pan and zoom move both").locator("..");
   await expect(pill).toBeVisible();
   const pillBox = await pill.boundingBox();

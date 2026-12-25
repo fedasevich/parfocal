@@ -64,15 +64,15 @@
     inset: -15px;
   }
 
-  [data-slot="review-top-bar"] {
-    height: 3.5rem;
+  :is([data-slot="review-top-bar"], [data-testid="live-top-bar"]) {
+    min-height: 3.5rem;
   }
 
-  [data-slot="review-top-bar"] :is(button, a[href]) {
+  :is([data-slot="review-top-bar"], [data-testid="live-top-bar"]) :is(button, a[href]) {
     min-height: 48px;
   }
 
-  [data-testid="full-viewer"] [data-slot="tool-rail"] {
+  :is([data-testid="full-viewer"], [data-slot="viewer-body"]) [data-slot="tool-rail"] {
     position: absolute;
     top: 12px;
     left: 12px;
@@ -143,7 +143,8 @@
 }
 
 @media (pointer: coarse) {
-  [data-testid="full-viewer"] [data-slot="tool-rail"][data-layout="dock"] {
+  :is([data-testid="full-viewer"], [data-slot="viewer-body"])
+    [data-slot="tool-rail"][data-layout="dock"] {
     top: auto;
     bottom: 14px;
     left: 50%;

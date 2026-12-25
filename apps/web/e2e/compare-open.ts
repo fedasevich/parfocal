@@ -1,23 +1,18 @@
 import { expect, type Page } from "@playwright/test";
 
+const project = "00000000-0000-4000-8003-000000000007";
+const leftSlide = "00000000-0000-4000-8005-000000000001";
+const rightSlide = "00000000-0000-4000-8005-000000000005";
+const task = "00000000-0000-4000-8007-000000000014";
+
 export async function openCompare(page: Page) {
-  await page.goto("/prototype");
-  const link = page
-    .getByRole("list", { name: "Screens" })
-    .getByRole("link", { name: "Full viewer · Objects tab", exact: true });
-  await page.goto((await link.getAttribute("href")) ?? "");
-  await page.getByRole("button", { name: /^A1/ }).first().click();
-  const slides = page.getByRole("dialog", { name: "Slides in this folder and task" });
-  await slides
-    .getByRole("button", { name: /Side by side with/ })
-    .first()
-    .click();
-  await expect(page).toHaveURL(/layout=compare/);
-  await expect(page).toHaveURL(/with=/);
-  await expect(page).not.toHaveURL(/scene=/);
+  await page.goto(
+    `/projects/${project}/slides/${leftSlide}?task=${task}&mode=review&layout=compare&with=${rightSlide}`,
+  );
   await expect(page.getByTestId("slide-stage")).toHaveAttribute("data-state", "ready", {
     timeout: 30_000,
   });
+  await expect(comparePane(page, "right")).toBeVisible();
 }
 
 export const comparePane = (page: Page, side: string) => page.locator(`[data-pane="${side}"]`);

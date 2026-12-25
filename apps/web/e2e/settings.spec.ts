@@ -1,4 +1,5 @@
 import { expect, test } from "./a11y.ts";
+import { liveUrl } from "./live-viewer.ts";
 import { onSystem } from "./on-system.ts";
 
 test.beforeEach(({ page }) => onSystem(page, "MacIntel"));
@@ -212,9 +213,7 @@ test("one other device is counted in the singular", async ({ page }) => {
 });
 
 test("rebinding J in Settings changes the key shown on Skip for now", async ({ page }) => {
-  await page.goto(
-    "/tasks/00000000-0000-4000-8007-000000000014/guided?slide=00000000-0000-4000-8005-000000000001&scene=region",
-  );
+  await page.goto(liveUrl("guided", "&object=T5"));
   const skip = page.getByRole("button", { name: /Skip for now/ });
   await expect(skip.locator("kbd")).toHaveText("J");
   await page.getByRole("button", { name: "Account menu" }).click();

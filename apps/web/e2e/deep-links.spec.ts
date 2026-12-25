@@ -68,7 +68,7 @@ test("guided review, the evaluation report, setup, settings and admin open from 
 }) => {
   const links: { path: string; shows: string | RegExp }[] = [
     {
-      path: `/tasks/${rt14}/guided?slide=${a1}&scene=first`,
+      path: `/projects/${p07}/slides/${a1}?task=${rt14}&mode=guided`,
       shows: "The AI found this. It is outlined in white.",
     },
     { path: `/tasks/${rt14}/evaluation?scene=report`, shows: "Research output" },

@@ -1,14 +1,13 @@
 import { expect, test } from "./a11y.ts";
+import { liveUrl } from "./live-viewer.ts";
 
-const rt14 = "00000000-0000-4000-8007-000000000014";
-const a1 = "00000000-0000-4000-8005-000000000001";
 const tumorClassSuffix = "-class-1";
 const shownScore = Math.round(0.54 * 255);
 
 test("a cell decision sends the class and score the screen showed and the API keeps them", async ({
   page,
 }) => {
-  await page.goto(`/tasks/${rt14}/guided?slide=${a1}&scene=grid`);
+  await page.goto(liveUrl("guided", "&object=T2·C204"));
   await expect(page.getByText("Do you agree that this is a tumor cell?")).toBeVisible();
   const saved = page.waitForRequest(
     (request) =>

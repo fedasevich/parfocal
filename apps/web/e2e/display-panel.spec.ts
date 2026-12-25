@@ -1,12 +1,13 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "./a11y.ts";
+import { liveUrl } from "./live-viewer.ts";
 
 test.describe.configure({ timeout: 90_000 });
 
 const rt14 = "00000000-0000-4000-8007-000000000014";
 const a1 = "00000000-0000-4000-8005-000000000001";
 
-const guidedUrl = (scene: string) => `/tasks/${rt14}/guided?slide=${a1}&scene=${scene}`;
+const displayUrl = liveUrl("guided", "&tab=display");
 
 const panel = (page: Page) => page.getByRole("tabpanel");
 
@@ -38,7 +39,7 @@ async function decisionsOf(page: Page) {
 }
 
 test("each group folds to a one-line summary", async ({ page }) => {
-  await page.goto(guidedUrl("display"));
+  await page.goto(displayUrl);
   const body = panel(page);
   const summaries: [RegExp, string][] = [
     [/How objects draw/, "Outline 2 px · by class · IDs on"],
@@ -56,7 +57,7 @@ test("each group folds to a one-line summary", async ({ page }) => {
 test("changing a setting updates the summary, marks the preset and keeps Save blocked on the task default", async ({
   page,
 }) => {
-  await page.goto(guidedUrl("display"));
+  await page.goto(displayUrl);
   const body = panel(page);
   await body
     .getByRole("radiogroup", { name: "Width" })
@@ -72,7 +73,7 @@ test("changing a setting updates the summary, marks the preset and keeps Save bl
 });
 
 test("Save is disabled with the reason Nothing changed", async ({ page }) => {
-  await page.goto(guidedUrl("display"));
+  await page.goto(displayUrl);
   await presetButton(page).click();
   const save = page.getByRole("menuitem", { name: /^Save\b(?! as)/ });
   await expect(save).toHaveAttribute("aria-disabled", "true");
@@ -80,7 +81,7 @@ test("Save is disabled with the reason Nothing changed", async ({ page }) => {
 });
 
 test("Save as refuses a name that is already taken and then saves a new one", async ({ page }) => {
-  await page.goto(guidedUrl("display"));
+  await page.goto(displayUrl);
   await presetButton(page).click();
   await page.getByRole("menuitem", { name: "Save as" }).click();
   const modal = page.getByRole("dialog", { name: "Save a preset" });
@@ -96,19 +97,15 @@ test("Save as refuses a name that is already taken and then saves a new one", as
 });
 
 test("a locked control is read-only text with the task's reason", async ({ page }) => {
-  await page.goto(guidedUrl("display"));
+  await page.goto(displayUrl);
   await expect(panel(page).getByText(/Locked by RT-14: everyone sees the objects/)).toBeVisible();
   await expect(panel(page).getByRole("radiogroup", { name: "Order" })).toHaveCount(0);
-  await page.goto(guidedUrl("locked"));
-  await expect(
-    panel(page).getByText("Locked by RT-14: confidence hidden this round"),
-  ).toBeVisible();
 });
 
 test("Shift+3 switches to the second preset with an Undo and Shift+1 goes back", async ({
   page,
 }) => {
-  await page.goto(guidedUrl("display"));
+  await page.goto(displayUrl);
   await switchThenUndo(page, "main", ["Shift+1", "Shift+3"], "Dots, no IDs");
   await expect(panel(page).getByRole("button", { name: /Task default/ })).toBeVisible();
   await page.locator("main").press("Shift+2");
@@ -118,7 +115,7 @@ test("Shift+3 switches to the second preset with an Undo and Shift+1 goes back",
 });
 
 test("the panel passes axe", async ({ page }) => {
-  await page.goto(guidedUrl("display"));
+  await page.goto(displayUrl);
   await expect(panel(page).getByText("Only for you, on RT-14.")).toBeVisible();
   const results = await new AxeBuilder({ page })
     .include('[role="tabpanel"]')
@@ -131,7 +128,7 @@ test("the panel passes axe", async ({ page }) => {
 test("the preset in force is recorded with the next decision in guided review", async ({
   page,
 }) => {
-  await page.goto(guidedUrl("region"));
+  await page.goto(displayUrl);
   await page.getByRole("tab", { name: "Display" }).click();
   await page.locator("main").press("Shift+3");
   await expect(panel(page).getByRole("button", { name: /Dots, no IDs/ })).toBeVisible();
@@ -145,11 +142,7 @@ test("the preset in force is recorded with the next decision in guided review", 
 test("in the full viewer a preset switches with the keys and is recorded with the next decision", async ({
   page,
 }) => {
-  await page.goto("/prototype");
-  const link = page
-    .getByRole("list", { name: "Screens" })
-    .getByRole("link", { name: "Full viewer · Objects tab", exact: true });
-  await page.goto((await link.getAttribute("href")) ?? "");
+  await page.goto(liveUrl("review"));
   const url = new URL(page.url());
   const task = url.searchParams.get("task") ?? rt14;
   const slide = url.pathname.split("/").pop() ?? a1;

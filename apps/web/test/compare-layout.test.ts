@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { gridOf, layoutOptions, panesOf } from "../src/screens/viewer-tools/compare-layout.ts";
 import { pickSlide, slidesToCompare } from "../src/screens/viewer-tools/pane-slides.ts";
 
-test("compare offers the slide's folder, or every project slide when it sits outside one", () => {
+test("compare offers the slide's folder, every project slide outside one, and always the slide the address asks for", () => {
   const slides = [
     { id: "a1", folder: { id: "a" } },
     { id: "a2", folder: { id: "a" } },
@@ -17,6 +17,10 @@ test("compare offers the slide's folder, or every project slide when it sits out
   assert.deepEqual(
     slidesToCompare(slides, "outside").map((slide) => slide.id),
     ["a1", "a2", "b1", "outside"],
+  );
+  assert.deepEqual(
+    slidesToCompare(slides, "a1", "outside").map((slide) => slide.id),
+    ["a1", "a2", "outside"],
   );
 });
 

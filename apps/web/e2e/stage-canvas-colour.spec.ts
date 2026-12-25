@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "./a11y.ts";
+import { openCompare } from "./compare-open.ts";
 
 const p07 = "00000000-0000-4000-8003-000000000007";
 const tumor044 = "00000000-0000-4000-8005-000000000005";
@@ -56,18 +57,7 @@ test("the guided review stage paints the canvas colour in both themes", async ({
 });
 
 test("the compare panes paint the canvas colour in both themes", async ({ page }) => {
-  await page.goto("/prototype");
-  const link = page
-    .getByRole("list", { name: "Screens" })
-    .getByRole("link", { name: "Full viewer · Objects tab", exact: true });
-  await page.goto((await link.getAttribute("href")) ?? "");
-  await page.getByRole("button", { name: /^A1/ }).first().click();
-  await page
-    .getByRole("dialog", { name: "Slides in this folder and task" })
-    .getByRole("button", { name: /Side by side with/ })
-    .first()
-    .click();
-  await expect(page.locator('[data-pane="right"]')).toBeVisible();
+  await openCompare(page);
   await expectCanvas(page, '[data-pane="right"] > div > div');
 });
 
