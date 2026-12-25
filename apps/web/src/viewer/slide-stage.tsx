@@ -982,6 +982,7 @@ function OpenedSlide({
                           task={annotateTask}
                           classes={classes}
                           saveState={saved.saveState}
+                          drawnSaved={saved.settled}
                           colourOf={colourOf}
                           selecting={tool === "select"}
                           bridge={aiBridge}

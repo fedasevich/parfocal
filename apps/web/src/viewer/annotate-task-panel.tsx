@@ -1,10 +1,10 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
   type AnnotationDraft,
+  ApiError,
   getGetReviewTaskQueryKey,
   type LayerObject,
   type ProjectClass,
-  type RemovedObject,
   type SharedLayer,
   useGetMe,
   useListSlideResultSets,
@@ -25,7 +25,15 @@ import { Zone } from "@parfocal/ui/components/zone";
 import { useBusy } from "@parfocal/ui/hooks/use-busy";
 import { useListStop } from "@parfocal/ui/hooks/use-list-stop";
 import { useQueries, useQueryClient } from "@tanstack/react-query";
-import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  type RefObject,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { createPortal } from "react-dom";
 import {
   type AiEditBridge,
@@ -35,8 +43,6 @@ import {
   cellsOf,
   changeOf,
   chipsOf,
-  emptyAiHistory,
-  forgetAi,
   geometryOf,
   idleAiBridge,
   maxBatchCells,
@@ -46,20 +52,16 @@ import {
   pick,
   type Ring,
   readingOrder,
-  recordAi,
-  redoAi,
   redoOrderAi,
-  refuseRedoAi,
-  refuseUndoAi,
   retypedLine,
   sameState,
   stateOf,
   stepFrom,
   tagOf,
-  undoAi,
   undoOrderAi,
 } from "../annotations/ai-edit.ts";
 import { AiLayer } from "../annotations/ai-layer.tsx";
+import { type AiServer, createAiSaves } from "../annotations/ai-saves.ts";
 import {
   type AnnotateTask,
   aiCheckCounts,
@@ -73,6 +75,7 @@ import {
   showsSignOff,
   slideStepOf,
   taskProgressOf,
+  withPendingChecks,
 } from "../annotations/annotate-task.ts";
 import {
   addRun,
@@ -134,6 +137,7 @@ type AnnotateTaskPanelProps = {
   task: AnnotateTask;
   classes: readonly ProjectClass[];
   saveState: SaveState;
+  drawnSaved: () => Promise<boolean>;
   colourOf: (classKey: string | null) => string;
   selecting?: boolean;
   bridge?: RefObject<AiEditBridge>;
@@ -148,7 +152,6 @@ const noLayer: readonly LayerObject[] = [];
 const noAi: readonly CheckedAiObject[] = [];
 
 const kindOfObject = (object: string) => (object.startsWith("T") ? "region" : "cell");
-const noPending: ReadonlyMap<string, AiState> = new Map();
 
 export function AnnotateTaskPanel({
   engine,
@@ -156,6 +159,7 @@ export function AnnotateTaskPanel({
   task,
   classes,
   saveState,
+  drawnSaved,
   colourOf,
   selecting = false,
   bridge,
@@ -199,8 +203,6 @@ export function AnnotateTaskPanel({
       }),
     [],
   );
-  const [pending, setPending] = useState(noPending);
-  const [aiHistory, setAiHistory] = useState(emptyAiHistory);
   const [notice, setNotice] = useState<string | null>(null);
   const [refusal, setRefusal] = useState<string | null>(null);
   const [guided, setGuided] = useState(false);
@@ -210,9 +212,6 @@ export function AnnotateTaskPanel({
   const correcting = correctedOn === slideKey;
   const [askingReason, setAskingReason] = useState(false);
   const [splitting, setSplitting] = useState<string | null>(null);
-  const madeParts = useRef(new WeakMap<AiEntry, readonly RemovedObject[]>());
-  const serverSide = useRef({ onAdopt, onDrop });
-  serverSide.current = { onAdopt, onDrop };
 
   const refetchLayer = layerQuery.refetch;
   const lastSave = useRef(saveState);
@@ -234,11 +233,13 @@ export function AnnotateTaskPanel({
   }, [queryClient, taskId, slideId, task.slideIds]);
 
   const keepSaved = useCallback(
-    (saved: readonly LayerObject[]) =>
+    (saved: readonly LayerObject[], gone: ReadonlySet<string>) =>
       queryClient.setQueryData<{ data: SharedLayer }>(sharedLayerKey(taskId, slideId), (old) => {
         if (old === undefined) return old;
         const fresh = new Map(saved.map((item) => [item.id, item]));
-        const kept = old.data.objects.map((item) => fresh.get(item.id) ?? item);
+        const kept = old.data.objects
+          .filter((item) => !gone.has(item.id))
+          .map((item) => fresh.get(item.id) ?? item);
         const known = new Set(kept.map((item) => item.id));
         const added = saved.filter((item) => !known.has(item.id));
         return { ...old, data: { ...old.data, objects: [...kept, ...added] } };
@@ -253,37 +254,85 @@ export function AnnotateTaskPanel({
   }, [refresh]);
 
   const keepNewest = useCallback(
-    (saved: readonly LayerObject[]) => {
+    (saved: readonly LayerObject[], gone: ReadonlySet<string>) => {
       const queryKey = sharedLayerKey(taskId, slideId);
       if (queryClient.isFetching({ queryKey }) > 0) {
         void queryClient.cancelQueries({ queryKey });
         refreshSoon();
       }
-      keepSaved(saved);
+      keepSaved(saved, gone);
     },
     [queryClient, taskId, slideId, keepSaved, refreshSoon],
   );
 
-  const sending = useRef<Promise<unknown>>(Promise.resolve());
-  const working = useRef(false);
+  const savedObject = useCallback(
+    (matches: (item: LayerObject) => boolean) =>
+      queryClient
+        .getQueryData<{ data: SharedLayer }>(sharedLayerKey(taskId, slideId))
+        ?.data.objects.find(matches),
+    [queryClient, taskId, slideId],
+  );
+  const server: AiServer = {
+    change: async (states, added, removed) => {
+      const versions = new Map(
+        queryClient
+          .getQueryData<{ data: SharedLayer }>(sharedLayerKey(taskId, slideId))
+          ?.data.objects.map((item) => [item.source, item.version]),
+      );
+      const { data } = await changeAiBatch(
+        taskId,
+        slideId,
+        states.map((state) => changeOf(state, versions.get(state.object) ?? null)),
+        {
+          ...(added.length === 0 ? {} : { added: [...added] }),
+          ...(removed.length === 0
+            ? {}
+            : {
+                removed: removed.map(({ id, version }) => ({
+                  id,
+                  version: savedObject((item) => item.id === id)?.version ?? version,
+                })),
+              }),
+        },
+      );
+      return { objects: data.objects, added: data.added ?? [] };
+    },
+    confirm: async (object, geometry) =>
+      (await confirmAi(taskId, slideId, object, { geometry })).data,
+    keep: ({ objects, added }, removed) => {
+      keepNewest([...objects, ...added], new Set(removed.map((item) => item.id)));
+      if (added.length > 0) onAdopt?.(added);
+      if (removed.length > 0) onDrop?.(removed.map((item) => item.id));
+      if (objects.some((item) => item.origin === "ai-confirmed")) refreshSoon();
+    },
+    refresh,
+    drawnSaved,
+    isConflict: (error) => error instanceof ApiError && error.status === 409,
+    refused: (error) => {
+      setRefusal(refusalOf(error));
+      setNotice(null);
+    },
+  };
+  const latestServer = useRef(server);
+  latestServer.current = server;
+  const [saves] = useState(() => createAiSaves(() => latestServer.current));
+  const {
+    history: aiHistory,
+    pending,
+    confirming,
+  } = useSyncExternalStore(saves.subscribe, saves.state);
   const run = useCallback(
     async (action: () => Promise<unknown>) => {
-      if (working.current) return;
-      working.current = true;
       setRefusal(null);
       try {
-        await sending.current;
-        await action();
+        if ((await saves.finish(action)) !== "stopped") return;
+        const stopped = t`Your last change was not saved, so this step was not done.`;
+        setRefusal((now) => (now === null ? stopped : `${now} ${stopped}`));
       } catch (error) {
         setRefusal(refusalOf(error));
       }
-      try {
-        await refresh();
-      } finally {
-        working.current = false;
-      }
     },
-    [refresh, refusalOf],
+    [saves, refusalOf, t],
   );
 
   useEffect(() => {
@@ -328,7 +377,11 @@ export function AnnotateTaskPanel({
       : stored.objects.map((item) => item.object);
   const view = aiResultViewOf(task.resultSetId, aiList?.result_name ?? null, aiHidden);
   const aiObjects = aiList?.objects;
-  const ai = useMemo(() => aiWithChecks(aiObjects ?? [], layer), [aiObjects, layer]);
+  const savedAi = useMemo(() => aiWithChecks(aiObjects ?? [], layer), [aiObjects, layer]);
+  const ai = useMemo(
+    () => withPendingChecks(savedAi, pending, confirming),
+    [savedAi, pending, confirming],
+  );
   const aiChecks = useMemo(() => new Map(ai.map((item) => [item.object, item.check])), [ai]);
   const shownAi = view.shown ? ai : noAi;
   const drawn = layer.filter((item) => item.source === null && item.deleted_at === null);
@@ -341,34 +394,17 @@ export function AnnotateTaskPanel({
   const counts = aiCheckCounts(ai);
   const classCounts = classCountsOf(classes, [
     ...drawn,
-    ...shownAi
-      .filter((object) => object.check !== "deleted")
-      .map((object) => ({ class_id: object.copy?.class_id ?? object.class_id })),
+    ...cells.filter((cell) => !cell.deleted).map((cell) => ({ class_id: cell.classId })),
   ]);
   const progress = taskProgressOf(statuses, me);
   const nothingToMark = loaded && drawn.length === 0 && ai.length === 0;
 
-  const versions = useRef(new Map<string, number>());
-  const confirming = useRef(new Set<string>());
   const confirmSelected = useCallback(() => {
     if (selectedAi === undefined || selectedAi.check !== "unchecked" || locked) return;
-    const { object, geometry } = selectedAi;
-    if (working.current || confirming.current.has(object)) return;
     if (guided) interruptMotion(engine);
-    confirming.current.add(object);
     setRefusal(null);
-    sending.current = sending.current.then(async () => {
-      try {
-        const { data } = await confirmAi(taskId, slideId, object, { geometry });
-        versions.current.set(object, data.version);
-        keepNewest([data]);
-      } catch (error) {
-        setRefusal(refusalOf(error));
-      }
-      confirming.current.delete(object);
-      refreshSoon();
-    });
-  }, [selectedAi, locked, guided, engine, taskId, slideId, keepNewest, refreshSoon, refusalOf]);
+    saves.confirm(selectedAi.object, selectedAi.geometry);
+  }, [selectedAi, locked, guided, engine, saves]);
   const latestConfirm = useRef(confirmSelected);
   latestConfirm.current = confirmSelected;
   const confirmBindings = useBindings(["annotate"], confirmActions);
@@ -394,76 +430,8 @@ export function AnnotateTaskPanel({
   );
   useHotkeys(guideBindings, onGuideKey);
 
-  for (const cell of cells) {
-    const known = versions.current.get(cell.object) ?? 0;
-    if (cell.version !== null && cell.version > known) {
-      versions.current.set(cell.object, cell.version);
-    }
-  }
   const live = useRef({ cells, selection, aiHistory, locked, lookOnly });
   live.current = { cells, selection, aiHistory, locked, lookOnly };
-
-  const send = useCallback(
-    (
-      states: readonly AiState[],
-      parts: {
-        readonly added?: readonly AnnotationDraft[];
-        readonly removed?: () => readonly RemovedObject[];
-        readonly onRefused?: () => void;
-      } = {},
-    ): Promise<readonly LayerObject[] | null> => {
-      setRefusal(null);
-      setPending((now) => {
-        const next = new Map(now);
-        for (const state of states) next.set(state.object, state);
-        return next;
-      });
-      const settle = () =>
-        setPending((now) => {
-          const next = new Map(now);
-          for (const state of states) {
-            if (next.get(state.object) === state) next.delete(state.object);
-          }
-          return next;
-        });
-      const work = sending.current.then(async () => {
-        const removed = parts.removed?.();
-        try {
-          const answer = await changeAiBatch(
-            taskId,
-            slideId,
-            states.map((state) => changeOf(state, versions.current.get(state.object) ?? null)),
-            {
-              ...(parts.added === undefined ? {} : { added: [...parts.added] }),
-              ...(removed === undefined ? {} : { removed: [...removed] }),
-            },
-          );
-          const saved = answer.data.objects;
-          for (const item of saved) {
-            if (item.source !== null) versions.current.set(item.source, item.version);
-          }
-          const added = answer.data.added ?? [];
-          keepNewest([...saved, ...added]);
-          if (added.length > 0) serverSide.current.onAdopt?.(added);
-          if (removed !== undefined && removed.length > 0)
-            serverSide.current.onDrop?.(removed.map((item) => item.id));
-          settle();
-          return added;
-        } catch (error) {
-          setRefusal(refusalOf(error));
-          setNotice(null);
-          settle();
-          parts.onRefused?.();
-          versions.current.clear();
-          await refresh();
-          return null;
-        }
-      });
-      sending.current = work;
-      return work;
-    },
-    [taskId, slideId, keepNewest, refresh, refusalOf],
-  );
 
   const edit = useCallback(
     (after: readonly AiState[], label: string, line?: (count: number) => string) => {
@@ -483,13 +451,11 @@ export function AnnotateTaskPanel({
         return cell === undefined ? [] : [stateOf(cell)];
       });
       const entry: AiEntry = { label, before, after: changed };
-      setAiHistory((history) => recordAi(history, entry));
+      setRefusal(null);
       setNotice(line === undefined ? null : line(changed.length));
-      void send(changed, {
-        onRefused: () => setAiHistory((history) => forgetAi(history, entry)),
-      });
+      saves.edit(entry);
     },
-    [send, sentenceOf],
+    [saves, sentenceOf],
   );
 
   const selectedCells = useCallback(() => {
@@ -567,16 +533,11 @@ export function AnnotateTaskPanel({
         after: [{ ...stateOf(cell), ring: kept }],
         added,
       };
-      setAiHistory((history) => recordAi(history, entry));
+      setRefusal(null);
       setNotice(`${object} is split into ${parts.length} parts`);
-      void send(entry.after, {
-        added,
-        onRefused: () => setAiHistory((history) => forgetAi(history, entry)),
-      }).then((made) => {
-        if (made !== null) madeParts.current.set(entry, made);
-      });
+      saves.edit(entry);
     },
-    [send, sentenceOf],
+    [saves, sentenceOf],
   );
 
   const merging = useRef(false);
@@ -676,41 +637,22 @@ export function AnnotateTaskPanel({
     if (area !== null) void engine.flyToArea(area, guidedZoomLimit);
   }, [focusObject, cells, engine]);
 
-  const replay = useCallback(
-    (
-      states: readonly AiState[],
-      label: string,
-      parts: Parameters<typeof send>[1] = {},
-    ): Promise<readonly LayerObject[] | null> => {
-      setNotice(label);
-      return send(states, parts);
-    },
-    [send],
-  );
   const undoAiEdit = useCallback(() => {
-    const done = undoAi(live.current.aiHistory);
-    if (done === null || live.current.locked) return false;
-    setAiHistory(done.history);
-    const { entry } = done;
-    void replay(entry.before, `Undid ${entry.label.toLowerCase()}`, {
-      removed: () => madeParts.current.get(entry) ?? [],
-      onRefused: () => setAiHistory((history) => refuseUndoAi(history, entry)),
-    });
+    if (live.current.locked) return false;
+    const entry = saves.undo();
+    if (entry === null) return false;
+    setRefusal(null);
+    setNotice(`Undid ${entry.label.toLowerCase()}`);
     return true;
-  }, [replay]);
+  }, [saves]);
   const redoAiEdit = useCallback(() => {
-    const done = redoAi(live.current.aiHistory);
-    if (done === null || live.current.locked) return false;
-    setAiHistory(done.history);
-    const { entry } = done;
-    void replay(entry.after, `Redid ${entry.label.toLowerCase()}`, {
-      added: entry.added ?? [],
-      onRefused: () => setAiHistory((history) => refuseRedoAi(history, entry)),
-    }).then((made) => {
-      if (made !== null && entry.added !== undefined) madeParts.current.set(entry, made);
-    });
+    if (live.current.locked) return false;
+    const entry = saves.redo();
+    if (entry === null) return false;
+    setRefusal(null);
+    setNotice(`Redid ${entry.label.toLowerCase()}`);
     return true;
-  }, [replay]);
+  }, [saves]);
 
   const aiShown = view.shown;
   const objectStop = useListStop<HTMLUListElement>();
@@ -750,14 +692,7 @@ export function AnnotateTaskPanel({
     (object: string) => setSelected((now) => selectionAfterRowClick(guided, now, object)),
     [guided, setSelected],
   );
-  const checkOf = useCallback(
-    (object: string) => {
-      const waiting = pending.get(object);
-      if (waiting !== undefined) return waiting.deleted ? "deleted" : "edited";
-      return aiChecks.get(object) ?? "unchecked";
-    },
-    [pending, aiChecks],
-  );
+  const checkOf = useCallback((object: string) => aiChecks.get(object) ?? "unchecked", [aiChecks]);
 
   const reclassSelected = () => {
     if (soleCell === undefined) return;
@@ -769,10 +704,7 @@ export function AnnotateTaskPanel({
   };
 
   const deleteSelected = deleteSelection;
-  const guidedObjectWaits = () =>
-    !working.current &&
-    selectedAi?.check === "unchecked" &&
-    !confirming.current.has(selectedAi.object);
+  const guidedObjectWaits = () => selectedAi?.check === "unchecked";
 
   const addRunNow = (resultSetId: string, reason?: string) =>
     void run(() => addRun(taskId, slideId, resultSetId, reason ?? editReasonParams()?.reason));
@@ -788,9 +720,11 @@ export function AnnotateTaskPanel({
         data-testid="mark-slide-checked"
         disabled={!loaded}
         onClick={() =>
-          void run(() =>
-            checkSlide(taskId, slideId, nothingToMark ? { nothing_to_mark: true } : {}),
-          )
+          void run(async () => {
+            const empty =
+              nothingToMark && (okData((await refetchLayer()).data)?.objects.length ?? 1) === 0;
+            await checkSlide(taskId, slideId, empty ? { nothing_to_mark: true } : {});
+          })
         }
       >
         {nothingToMark ? t`Nothing to mark` : t`Mark slide checked`}

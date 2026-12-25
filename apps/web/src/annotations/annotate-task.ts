@@ -115,6 +115,20 @@ export function aiWithChecks(
   });
 }
 
+export function withPendingChecks(
+  objects: readonly CheckedAiObject[],
+  pending: ReadonlyMap<string, { readonly deleted: boolean }>,
+  confirming: ReadonlySet<string>,
+): readonly CheckedAiObject[] {
+  if (pending.size === 0 && confirming.size === 0) return objects;
+  return objects.map((object) => {
+    const waiting = pending.get(object.object);
+    if (waiting !== undefined)
+      return { ...object, check: waiting.deleted ? "deleted" : "edited" } as const;
+    return confirming.has(object.object) ? ({ ...object, check: "confirmed" } as const) : object;
+  });
+}
+
 export const aiCheckCounts = (objects: readonly CheckedAiObject[]) => ({
   total: objects.length,
   confirmed: objects.filter((object) => object.check === "confirmed").length,

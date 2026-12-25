@@ -105,6 +105,7 @@ export function GlobalShell({ children }: { children: ReactNode }) {
     window.addEventListener("keydown", leave);
     return () => window.removeEventListener("keydown", leave);
   }, [narrow, navOpen]);
+  const sideLink = useRouterLink(narrow ? closeSide : undefined);
   const uploadTo = useChangeableProjects().pick(openProjectId);
   const slidesIn = (id: string) => homeProjects.find((project) => project.id === id)?.slides;
   const sections: SidebarSection[] = [
@@ -210,7 +211,7 @@ export function GlobalShell({ children }: { children: ReactNode }) {
         }
         onLeaveSide={narrow ? closeSide : undefined}
         side={
-          showSide ? <Sidebar sections={sections} active={active} renderLink={renderLink} /> : null
+          showSide ? <Sidebar sections={sections} active={active} renderLink={sideLink} /> : null
         }
       >
         <ShellSidebarContext

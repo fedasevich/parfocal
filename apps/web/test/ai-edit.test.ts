@@ -9,7 +9,6 @@ import {
   changeOf,
   chipsOf,
   emptyAiHistory,
-  forgetAi,
   hitCell,
   maxBatchCells,
   narrow,
@@ -18,8 +17,6 @@ import {
   readingOrder,
   recordAi,
   redoAi,
-  refuseRedoAi,
-  refuseUndoAi,
   retypedLine,
   ringOf,
   sameState,
@@ -27,7 +24,9 @@ import {
   stateOf,
   stepFrom,
   tagOf,
+  unapplyAi,
   undoAi,
+  unrevertAi,
 } from "../src/annotations/ai-edit.ts";
 import { aiWithChecks } from "../src/annotations/annotate-task.ts";
 import type { SharedAiObject } from "../src/annotations/annotate-task-api.ts";
@@ -221,18 +220,22 @@ test("the tag names the type, the score and who edited, and the notice counts ce
   assert.equal(retypedLine(252, "Tumor"), "252 cells are now Tumor");
 });
 
-test("a refused change leaves the history and a refused undo or redo can be pressed again", () => {
-  const saved = { label: "Retype", before: [], after: [] };
-  const refused = { label: "Delete", before: [], after: [] };
-  const later = { label: "Reshape", before: [], after: [] };
+test("a refused change moves to redo and a refused undo or redo can be pressed again", () => {
+  const entry = (label: string, object: string) => {
+    const state = { object, classId: null, ring: [], deleted: false };
+    return { label, before: [state], after: [{ ...state, classId: label }] };
+  };
+  const saved = entry("Retype", "C1");
+  const refused = entry("Delete", "C2");
+  const later = entry("Reshape", "C3");
   const all = [saved, refused, later].reduce(recordAi, emptyAiHistory);
-  const kept = forgetAi(all, refused);
-  assert.deepEqual(kept, { entries: [saved, later], cursor: 2 });
-  assert.equal(forgetAi(kept, refused), kept);
-  const undone = undoAi(kept)?.history ?? kept;
-  assert.deepEqual(forgetAi(undone, later), { entries: [saved], cursor: 1 });
-  assert.deepEqual(refuseUndoAi(undone, later), kept);
-  assert.equal(refuseUndoAi(kept, saved), kept);
-  assert.deepEqual(refuseRedoAi(kept, later), undone);
-  assert.equal(refuseRedoAi(kept, saved), kept);
+  assert.deepEqual(unapplyAi(all, refused), { entries: [saved, later, refused], cursor: 2 });
+  assert.equal(unrevertAi(all, refused), all);
+  const undone = undoAi(all)?.history ?? all;
+  assert.equal(unapplyAi(undone, later), undone);
+  assert.deepEqual(unrevertAi(undone, later), all);
+  assert.deepEqual(unapplyAi(all, later), undone);
+  const again = entry("Merge", "C2");
+  const over = recordAi(all, again);
+  assert.deepEqual(unapplyAi(over, refused), { entries: [saved, later, again], cursor: 3 });
 });

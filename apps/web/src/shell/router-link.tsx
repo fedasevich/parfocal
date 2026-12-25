@@ -22,7 +22,7 @@ export function useGoTo() {
   };
 }
 
-export function useRouterLink(): LinkRenderer {
+export function useRouterLink(onFollow?: () => void): LinkRenderer {
   const goTo = useGoTo();
   return ({ href, children, ...props }) => (
     <a
@@ -31,6 +31,7 @@ export function useRouterLink(): LinkRenderer {
       onClick={(event) => {
         if (opensElsewhere(event)) return;
         event.preventDefault();
+        onFollow?.();
         void goTo(href);
       }}
     >

@@ -340,7 +340,7 @@ export const emptyAiHistory: AiHistory = { entries: [], cursor: 0 };
 
 const orders = new WeakMap<AiEntry, number>();
 
-const orderOf = (entry: AiEntry | undefined) =>
+export const orderOf = (entry: AiEntry | undefined) =>
   entry === undefined ? null : (orders.get(entry) ?? null);
 
 export const undoOrderAi = (history: AiHistory) => orderOf(history.entries[history.cursor - 1]);
@@ -368,7 +368,10 @@ export function redoAi(history: AiHistory): { history: AiHistory; entry: AiEntry
     : { history: { ...history, cursor: history.cursor + 1 }, entry };
 }
 
-export function forgetAi(history: AiHistory, entry: AiEntry): AiHistory {
+const sharesObject = (left: AiEntry, right: AiEntry) =>
+  left.after.some((state) => right.after.some((other) => other.object === state.object));
+
+export function dropAi(history: AiHistory, entry: AiEntry): AiHistory {
   const index = history.entries.indexOf(entry);
   if (index < 0) return history;
   return {
@@ -377,17 +380,42 @@ export function forgetAi(history: AiHistory, entry: AiEntry): AiHistory {
   };
 }
 
-export function refuseUndoAi(history: AiHistory, entry: AiEntry): AiHistory {
-  return history.entries[history.cursor] === entry
-    ? { ...history, cursor: history.cursor + 1 }
-    : history;
+export function unapplyAi(history: AiHistory, entry: AiEntry): AiHistory {
+  const { entries, cursor } = history;
+  const index = entries.indexOf(entry);
+  if (index < 0 || index >= cursor) return history;
+  const later = entries.slice(index + 1, cursor);
+  if (later.some((item) => sharesObject(item, entry))) return dropAi(history, entry);
+  return {
+    entries: [...entries.slice(0, index), ...later, entry, ...entries.slice(cursor)],
+    cursor: cursor - 1,
+  };
 }
 
-export function refuseRedoAi(history: AiHistory, entry: AiEntry): AiHistory {
-  return history.entries[history.cursor - 1] === entry
-    ? { ...history, cursor: history.cursor - 1 }
-    : history;
+export function unrevertAi(history: AiHistory, entry: AiEntry): AiHistory {
+  const { entries, cursor } = history;
+  const index = entries.indexOf(entry);
+  if (index < cursor) return history;
+  const between = entries.slice(cursor, index);
+  if (between.some((item) => sharesObject(item, entry))) return history;
+  return {
+    entries: [...entries.slice(0, cursor), entry, ...between, ...entries.slice(index + 1)],
+    cursor: cursor + 1,
+  };
 }
+
+export function replaceAi(history: AiHistory, entry: AiEntry, next: AiEntry): AiHistory {
+  const order = orders.get(entry);
+  if (order !== undefined) orders.set(next, order);
+  return { ...history, entries: history.entries.map((item) => (item === entry ? next : item)) };
+}
+
+export const shiftedState = (state: AiState, from: AiState, to: AiState): AiState => ({
+  object: state.object,
+  classId: state.classId === from.classId ? to.classId : state.classId,
+  deleted: state.deleted === from.deleted ? to.deleted : state.deleted,
+  ring: sameRing(state.ring, from.ring) ? to.ring : state.ring,
+});
 
 export function retypedLine(count: number, className: string): string {
   return count === 1 ? `1 cell is now ${className}` : `${count} cells are now ${className}`;

@@ -127,6 +127,7 @@ export type SavedAnnotations = {
   readonly saveAttempt: number;
   readonly refusedSaves: number;
   readonly retrySave: () => void;
+  readonly settled: () => Promise<boolean>;
   readonly conflicts: readonly SaveConflict[];
   readonly resolveConflict: (conflict: SaveConflict, choice: Choice) => void;
   readonly incoming: readonly ChangeSummary[];
@@ -685,6 +686,7 @@ export function useSavedAnnotations(
     saveAttempt: status.attempt,
     refusedSaves: status.refused,
     retrySave: queue.flushNow,
+    settled: queue.settled,
     conflicts,
     resolveConflict,
     incoming,

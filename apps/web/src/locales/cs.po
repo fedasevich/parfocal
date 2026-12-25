@@ -23349,6 +23349,10 @@ msgstr ""
 msgid "Your lab's server · {host}"
 msgstr ""
 
+#: src/viewer/annotate-task-panel.tsx
+msgid "Your last change was not saved, so this step was not done."
+msgstr ""
+
 #: src/screens/settings/settings-screen.tsx
 msgid "Your name can't be empty"
 msgstr ""

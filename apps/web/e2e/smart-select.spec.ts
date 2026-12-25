@@ -313,3 +313,16 @@ test("starting the model again after a failed start outlines the next click", as
   await settled(page);
   await expect(layer(page)).toHaveAttribute("data-live", "1");
 });
+
+test("starting another model keeps the outline that waits for Accept", async ({ page }) => {
+  await page.setViewportSize({ width: 1680, height: 900 });
+  const { centre } = await openSmart(page);
+  await page.mouse.click(centre.x, centre.y);
+  await settled(page);
+  await expect(proposals(page)).toHaveAttribute("data-proposals", "1");
+  await pickOutlineModel(page, "Best");
+  await expect(layer(page)).toHaveAttribute("data-points", "0");
+  await expect(proposals(page)).toHaveAttribute("data-proposals", "1");
+  await page.getByTestId("proposal-accept").click();
+  await expect(page.getByTestId("polygon-shape")).toHaveCount(1);
+});

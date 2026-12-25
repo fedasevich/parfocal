@@ -27,7 +27,8 @@ export function createLazyEmbeddingFeatures(options: LazyEmbeddingOptions): Lazy
   let closed = false;
 
   const start = () => {
-    loading ??= options.load().then((loaded) => ({
+    if (loading !== null) return loading;
+    const started = options.load().then((loaded) => ({
       close: loaded.close,
       failed: loaded.failed ?? (() => false),
       source: createEmbeddingFeatures({
@@ -37,7 +38,11 @@ export function createLazyEmbeddingFeatures(options: LazyEmbeddingOptions): Lazy
         ...(options.slideKey === undefined ? {} : { slideKey: options.slideKey }),
       }),
     }));
-    return loading;
+    loading = started;
+    started.catch(() => {
+      if (loading === started) loading = null;
+    });
+    return started;
   };
 
   const startWorking = async () => {
