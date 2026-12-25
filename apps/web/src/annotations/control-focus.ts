@@ -23,6 +23,9 @@ globalThis.document?.addEventListener(
 export function controlOwnsKey(target: EventTarget | null, key: string): boolean {
   if (key === "Enter") return inside(target, `${pressed}, ${dialogs}`);
   if (key === " ") return inside(target, pressed) && focusedByKeyboard === target;
+  if (key === "ArrowUp" || key === "ArrowDown") {
+    return inside(target, `${steered}, [data-arrow-list]`);
+  }
   if (key.startsWith("Arrow")) return inside(target, steered);
   return inside(target, dialogs);
 }

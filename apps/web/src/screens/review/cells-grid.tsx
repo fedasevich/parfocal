@@ -181,6 +181,8 @@ export function CellsGrid({
             flagged={flagged}
             onFlagAction={flagged && onNotNucleus ? () => onNotNucleus(cell.object) : undefined}
             data-vt-source=""
+            data-list-item=""
+            tabIndex={-1}
             onClick={() => onPick(cell.object)}
           />
         );

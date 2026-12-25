@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { inRing, movedRing, type Ring } from "../annotations/ai-edit.ts";
+import { controlOwnsKey } from "../annotations/control-focus.ts";
 import type { Point } from "../annotations/polygon-draft.ts";
 import {
   crossingEdges,
@@ -281,7 +282,7 @@ export function StageOutlineEditor({
         return;
       }
       const step = nudges[event.key];
-      if (step === undefined) return;
+      if (step === undefined || controlOwnsKey(event.target, event.key)) return;
       take();
       const size = (event.shiftKey ? fastNudgeStepPx : nudgeStepPx) / scale();
       const [dx, dy] = [step[0] * size, step[1] * size];

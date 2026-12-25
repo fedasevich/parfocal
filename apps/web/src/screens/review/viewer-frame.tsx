@@ -12,6 +12,7 @@ import { SidePanel, type SidePanelTab } from "@parfocal/ui/components/side-panel
 import { FilterChip, ObjectIdTag } from "@parfocal/ui/components/tag";
 import { ToolRail, ToolRailButton, ToolRailGroup } from "@parfocal/ui/components/tool-rail-button";
 import { Zone } from "@parfocal/ui/components/zone";
+import { useListStop } from "@parfocal/ui/hooks/use-list-stop";
 import { isLowCertainty } from "@parfocal/ui/lib/ai-call";
 import { type ReactNode, useEffect, useState } from "react";
 import { OutlineShape } from "../../annotations/outline-shape.tsx";
@@ -446,6 +447,7 @@ export function ObjectList({
 }: ObjectListProps) {
   const { t } = useLingui();
   useLengthUnits();
+  const rowStop = useListStop<HTMLUListElement>();
   const shown = filter ?? "all";
   const matches = (object: string) => {
     if (shown === "all") return true;
@@ -486,7 +488,7 @@ export function ObjectList({
             </FilterChip>
           ))}
       </fieldset>
-      <ul className="m-0 grid list-none gap-1 p-0">
+      <ul {...rowStop} className="m-0 grid list-none gap-1 p-0">
         {regions.map((item) => {
           const decided = answer(item.object);
           return (
@@ -500,6 +502,8 @@ export function ObjectList({
                 variant="ghost"
                 size="text"
                 aria-current={item.object === current ? "true" : undefined}
+                data-list-item=""
+                tabIndex={-1}
                 onClick={() => onPick(item.object)}
                 className={row}
               >
@@ -561,6 +565,8 @@ export function ObjectList({
               variant="ghost"
               size="text"
               aria-current={item.object === current ? "true" : undefined}
+              data-list-item=""
+              tabIndex={-1}
               onClick={() => onPick(item.object)}
               className={row}
             >
@@ -585,6 +591,8 @@ export function ObjectList({
               variant="ghost"
               size="text"
               aria-current={item.object === current ? "true" : undefined}
+              data-list-item=""
+              tabIndex={-1}
               onClick={() => onPick(item.object)}
               className={row}
             >

@@ -21,6 +21,8 @@ export const AiObjectRow = memo(function AiObjectRow({
         size="text"
         block
         aria-pressed={pressed}
+        data-list-item=""
+        tabIndex={-1}
         data-testid="task-object"
         data-origin={object.origin}
         onClick={() => onPick(object.object)}
