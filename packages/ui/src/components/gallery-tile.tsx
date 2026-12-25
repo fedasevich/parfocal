@@ -173,6 +173,7 @@ function GalleryTile({
           data-slot="gallery-tile-flag-action"
           title={t`May not be a nucleus. Disagree (X)`}
           aria-label={t`${objectId} may not be a nucleus, disagree`}
+          tabIndex={props.tabIndex}
           className="absolute -top-2.25 -right-2.25 z-10 grid size-6 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:-outline-offset-3 focus-visible:outline-accent focus-visible:outline-solid"
           onClick={onFlagAction}
         >

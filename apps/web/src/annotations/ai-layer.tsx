@@ -15,6 +15,7 @@ import {
   withVertex,
 } from "./ai-edit.ts";
 import type { CheckState } from "./check-state.ts";
+import { controlOwnsKey } from "./control-focus.ts";
 import type { Point } from "./polygon-draft.ts";
 import { fastNudgeStepPx, hitTolerancePx, nudgeStepPx } from "./select-tool.ts";
 import type { Extent } from "./shapes.ts";
@@ -435,6 +436,7 @@ export function AiLayer({
       const step = nudges[event.key];
       const cell = now.editing === null ? undefined : cellNamed(now.editing);
       if (step === undefined || cell === undefined || now.locked) return;
+      if (controlOwnsKey(event.target, event.key)) return;
       take();
       const size = (event.shiftKey ? fastNudgeStepPx : nudgeStepPx) / scale();
       now.onReshape(cell.object, movedRing(cell.ring, step[0] * size, step[1] * size));

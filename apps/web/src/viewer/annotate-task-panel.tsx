@@ -23,6 +23,7 @@ import { Loader } from "@parfocal/ui/components/loader";
 import { ClassSwatch } from "@parfocal/ui/components/marks";
 import { Zone } from "@parfocal/ui/components/zone";
 import { useBusy } from "@parfocal/ui/hooks/use-busy";
+import { useListStop } from "@parfocal/ui/hooks/use-list-stop";
 import { useQueries, useQueryClient } from "@tanstack/react-query";
 import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -712,6 +713,7 @@ export function AnnotateTaskPanel({
   }, [replay]);
 
   const aiShown = view.shown;
+  const objectStop = useListStop<HTMLUListElement>();
   useEffect(() => {
     if (bridge === undefined) return;
     bridge.current = {
@@ -947,6 +949,7 @@ export function AnnotateTaskPanel({
             ))}
           </ul>
           <ul
+            {...objectStop}
             aria-label={t`Objects`}
             className="m-0 grid max-h-64 list-none gap-0.5 overflow-auto p-0"
           >

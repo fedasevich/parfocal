@@ -3,6 +3,7 @@ import { Button } from "@parfocal/ui/components/button";
 import { Icon } from "@parfocal/ui/components/icon";
 import { Keycap } from "@parfocal/ui/components/keycap";
 import { type DecisionSplit, ProgressRing } from "@parfocal/ui/components/progress-meter";
+import { useListStop } from "@parfocal/ui/hooks/use-list-stop";
 import { cn } from "@parfocal/ui/lib/utils";
 import * as React from "react";
 
@@ -50,6 +51,7 @@ function CellsPanel({
   ...props
 }: CellsPanelProps) {
   const { t } = useLingui();
+  const cellStop = useListStop<HTMLDivElement>({ followsChosen: true });
 
   const confirming = confirmRest !== undefined;
   const fold = folded && !confirming;
@@ -135,6 +137,7 @@ function CellsPanel({
       {fold ? null : (
         <>
           <div
+            {...cellStop}
             role="group"
             aria-label={t`Sampled cells`}
             data-slot="cells-panel-grid"
