@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "./a11y.ts";
+import { askBlind } from "./blind-task.ts";
 
 test.describe.configure({ timeout: 90_000 });
 
@@ -203,4 +204,65 @@ test("a reviewer swipes between the set under review and another set", async ({ 
   await view(page, "Objects only").click();
   await expect(legend(page)).toHaveCount(0);
   await expect.poll(async () => differ(await colours(page), others)).toBeGreaterThan(0.5);
+});
+
+async function keepReviewersApart(page: Page) {
+  await page.addInitScript(() => {
+    const original = window.fetch.bind(window);
+    window.fetch = async (input, init) => {
+      const response = await original(input, init);
+      const url = input instanceof Request ? input.url : String(input);
+      if (!response.ok || !/\/result-stats$/.test(new URL(url, location.href).pathname)) {
+        return response;
+      }
+      const stats = (await response.clone().json()) as object;
+      const reviewers = { user_ids: [], kappa: null, objects: [] };
+      return new Response(JSON.stringify({ ...stats, reviewers }), { headers: response.headers });
+    };
+  });
+}
+
+test("a blinded review swipes without naming or drawing what the task hides", async ({ page }) => {
+  await askBlind(page);
+  await keepReviewersApart(page);
+  await openDisplay(page, `/projects/${p07}/slides/${a1}?task=${rt14}&as=LM`);
+  const hiddenName = await page.evaluate(
+    async ([task, slideId]) => {
+      const read = async (path: string): Promise<unknown> => (await fetch(path)).json();
+      const { slides } = (await read(`/api/review-tasks/${task}`)) as {
+        slides: { slide_id: string; result_set_id: string }[];
+      };
+      const own = slides.find((item) => item.slide_id === slideId)?.result_set_id;
+      const sets = (await read(`/api/slides/${slideId}/result-sets`)) as {
+        id: string;
+        name: string;
+      }[];
+      return sets.find((set) => set.id === own)?.name ?? "";
+    },
+    [rt14, a1],
+  );
+  expect(hiddenName).not.toBe("");
+  const outlines = page.getByTestId("review-object-outlines");
+  await expect(outlines).toHaveAttribute("data-objects", /^[1-9]/);
+  const drawn = await outlines.getAttribute("data-objects");
+  const taskOnly = await colours(page);
+  const toggle = page.getByTestId("result-set-toggle").getByRole("switch").first();
+  await toggle.click();
+  await expect.poll(async () => differ(await colours(page), taskOnly)).toBeGreaterThan(0.5);
+
+  const asked: string[] = [];
+  page.on("request", (request) => {
+    if (/\/(review-tasks|result-sets|users)\//.test(request.url())) asked.push(request.url());
+  });
+  await view(page, "Swipe, set under review and others").click();
+  await expect(legend(page)).toContainText("Left: The set under review");
+  const views = page.getByTestId("map-views");
+  await expect(views).not.toContainText(hiddenName);
+  await expect(views).not.toContainText("Simona");
+  await expect(view(page, "Agreement between reviewers")).toHaveAttribute("aria-disabled", "true");
+  await page.getByTestId("swipe-divider").focus();
+  await page.keyboard.press("End");
+  await expect.poll(async () => differ(await colours(page), taskOnly)).toBeLessThan(0.3);
+  await expect(outlines).toHaveAttribute("data-objects", drawn ?? "");
+  expect(asked).toEqual([]);
 });

@@ -96,3 +96,34 @@ test("an annotate task hides one class of its objects and brings it back", async
   await toggle.click();
   await expect(layer).toHaveAttribute("data-objects", String(all));
 });
+
+test("a class switch hides a shape drawn by hand in an annotate task", async ({ page }) => {
+  await page.goto(
+    `/projects/${liveProject}/slides/00000000-0000-4000-8005-000000000014?task=00000000-0000-4000-8007-000000000021&tab=objects&as=DH`,
+  );
+  const stage = page.getByTestId("slide-stage");
+  await expect(stage).toHaveAttribute("data-state", "ready", { timeout: 30_000 });
+  await expect(stage).toHaveAttribute("data-annotations", "loaded");
+  await expect(stage).toHaveAttribute("data-layer", "shared");
+  const box = (await stage.boundingBox()) ?? { x: 0, y: 0 };
+  await page.keyboard.press("r");
+  await page.mouse.move(box.x + 420, box.y + 250);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 620, box.y + 430, { steps: 4 });
+  await page.mouse.up();
+  const shape = page.getByTestId("polygon-shape");
+  await expect(shape).toHaveCount(1);
+  await expect(stage).toHaveAttribute("data-save-state", "saved");
+  await openDisplay(page);
+  const row = page.locator('[data-slot="class-visibility"] [data-class="Tumor cell"]');
+  await expect(row.locator("b")).toHaveText("1");
+  const toggle = row.getByRole("switch");
+  await toggle.click();
+  await expect(toggle).not.toBeChecked();
+  await page.keyboard.press("Escape");
+  await expect(shape).toHaveCount(0);
+  await expect(row.locator("b")).toHaveText("1");
+  await toggle.click();
+  await expect(shape).toHaveCount(1);
+  await expect(stage).toHaveAttribute("data-unsaved", "0");
+});
