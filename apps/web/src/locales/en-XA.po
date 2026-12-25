@@ -9435,7 +9435,7 @@ msgstr ""
 msgid "How each answer counts toward agree, not sure and disagree in the evaluation."
 msgstr ""
 
-#: src/viewer/stage-review-objects.tsx
+#: src/viewer/stage-coach.tsx
 msgid "How guided review works"
 msgstr ""
 

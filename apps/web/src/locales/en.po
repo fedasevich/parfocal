@@ -9440,7 +9440,7 @@ msgstr "How do you move around a slide?"
 msgid "How each answer counts toward agree, not sure and disagree in the evaluation."
 msgstr "How each answer counts toward agree, not sure and disagree in the evaluation."
 
-#: src/viewer/stage-review-objects.tsx
+#: src/viewer/stage-coach.tsx
 msgid "How guided review works"
 msgstr "How guided review works"
 

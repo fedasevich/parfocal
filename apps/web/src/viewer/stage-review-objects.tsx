@@ -1,6 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
 import { ApiError, type ReviewObject } from "@parfocal/api-client";
-import { Button } from "@parfocal/ui/components/button";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { geometryOf, inRing, type Ring } from "../annotations/ai-edit.ts";
 import { loadClipper } from "../annotations/brush.ts";
@@ -73,7 +72,12 @@ import { studyMarks, useSampledPlaces } from "./sampled-places.ts";
 import { StageAiReading } from "./stage-ai-reading.tsx";
 import { StageCellTypeBar } from "./stage-cell-type-bar.tsx";
 import { StageCellsGrid } from "./stage-cells-grid.tsx";
-import { StageCoachAnswerTip, StageCoachOnSlide, StageCoachStepTip } from "./stage-coach.tsx";
+import {
+  StageCoachAgain,
+  StageCoachAnswerTip,
+  StageCoachOnSlide,
+  StageCoachStepTip,
+} from "./stage-coach.tsx";
 import { StageFocusCard } from "./stage-focus.tsx";
 import {
   cellsInTissueOrder,
@@ -180,7 +184,6 @@ export function StageReviewObjects({
     [guided, stored.objects, settings.order, taskId, slideId],
   );
   const session = { ...stored, objects };
-  const cardRef = useRef<HTMLElement>(null);
   const handedInLine = useHandedInLine(stored);
   const answersOff = answersOffHere ?? handedInLine;
   const readOnly = lookOnly || handedInLine !== undefined;
@@ -901,18 +904,12 @@ export function StageReviewObjects({
     if (next !== null) pick(next);
   };
   const answersBelow = guided && settings.buttons === "bottom" && focus === null && !readOnly;
-  const startReview = () => {
-    coach.dismiss();
-    for (let box = cardRef.current?.parentElement; box; box = box.parentElement) box.scrollTop = 0;
-  };
   const coachPart = coachOn ? (
     <StageCoachAnswerTip
       keys={answersOf(session.style, session.classes, currentItem).map((item) => item.key)}
     />
   ) : answersOff === undefined ? (
-    <Button variant="ghost" size="sm" className="w-fit px-0" onClick={coach.reopen}>
-      {t`How guided review works`}
-    </Button>
+    <StageCoachAgain onOpen={coach.reopen} />
   ) : null;
   return (
     <>
@@ -1043,7 +1040,6 @@ export function StageReviewObjects({
       ) : null}
       <DockCard section="objects" order={1}>
         <section
-          ref={cardRef}
           aria-label={t`AI objects`}
           data-testid="stage-review-objects"
           data-ready={ready}
@@ -1078,7 +1074,7 @@ export function StageReviewObjects({
               object={currentItem}
               position={index + 1}
               coach={coachPart}
-              stepTip={coachOn ? <StageCoachStepTip onStart={startReview} /> : null}
+              stepTip={coachOn ? <StageCoachStepTip onStart={coach.dismiss} /> : null}
               onAnswer={(raw) => answer(currentItem, raw)}
               onJump={(id) => {
                 if (id === "cells") setGridOpen(true);

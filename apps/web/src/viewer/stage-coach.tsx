@@ -32,6 +32,18 @@ export function StageCoachAnswerTip({ keys }: { keys: string[] }) {
   );
 }
 
+export function StageCoachAgain({ onOpen }: { onOpen: () => void }) {
+  return (
+    <Button variant="ghost" size="sm" className="w-fit px-0" onClick={onOpen}>
+      <Trans>How guided review works</Trans>
+    </Button>
+  );
+}
+
+function scrollToTop(inside: HTMLElement) {
+  for (let box = inside.parentElement; box; box = box.parentElement) box.scrollTop = 0;
+}
+
 export function StageCoachStepTip({ onStart }: { onStart: () => void }) {
   return (
     <div className="grid gap-3">
@@ -40,7 +52,15 @@ export function StageCoachStepTip({ onStart }: { onStart: () => void }) {
           The next open object comes by itself. Previous and Next take you back to any of them.
         </Trans>
       </CoachTip>
-      <Button variant="primary" size="lg" className="w-fit" onClick={onStart}>
+      <Button
+        variant="primary"
+        size="lg"
+        className="w-fit"
+        onClick={(event) => {
+          scrollToTop(event.currentTarget);
+          onStart();
+        }}
+      >
         <Trans>Got it, start</Trans>
       </Button>
     </div>
