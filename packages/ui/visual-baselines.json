@@ -32,13 +32,33 @@
     },
     {
       "file": "components-ai-call--every-class-and-certainty-in-both-themes--dark--comfortable.png",
-      "sha256": "a7b6d0130591ca33af5bb71912fb4d968528f9fdc82da3fea9a631269926a95c",
-      "bytes": 251048
+      "sha256": "830571677be164ac2b1895e4cff7e803c4d5abb991b738c79ba9c89664f9b2e2",
+      "bytes": 88819
     },
     {
       "file": "components-ai-call--every-class-and-certainty-in-both-themes--light--comfortable.png",
-      "sha256": "4c0393a8f322bc577cc1e7480ba2a7bd886d399470933ca2eef7cd2d0b1a91a7",
-      "bytes": 251063
+      "sha256": "e1034d012703eca80ff949dbb832e11da4a657491a9bbae1e9a74012160d64d6",
+      "bytes": 88766
+    },
+    {
+      "file": "components-ai-call--scale-of-ticks--dark--comfortable.png",
+      "sha256": "ae19500c93721ff9a57ef546b4edbc6492c4f7d1f5bfc7df02c4fc733781422d",
+      "bytes": 31084
+    },
+    {
+      "file": "components-ai-call--scale-of-ticks--light--comfortable.png",
+      "sha256": "9928ea389616e1b17a5af3d0ca6b22b1e174f6864a33bacdebff19a7f8339939",
+      "bytes": 31085
+    },
+    {
+      "file": "components-ai-call--three-designs-side-by-side--dark--comfortable.png",
+      "sha256": "0260a871291e8d88b5bba77be1e1815b55a7e21f0456680cda43ef8cf1953414",
+      "bytes": 163719
+    },
+    {
+      "file": "components-ai-call--three-designs-side-by-side--light--comfortable.png",
+      "sha256": "a406cabadcefc2cb4334a955cb215038d68d2fe501c879c372ce34373500fa32",
+      "bytes": 163538
     },
     {
       "file": "components-ai-wording--each-setting--dark--comfortable.png",
@@ -302,13 +322,13 @@
     },
     {
       "file": "components-cell-hover-card--every-state-in-both-themes--dark--comfortable.png",
-      "sha256": "f3d7665e810f26b65c0e3f7d185e5471d74e485d373ebf60ed67385bb9af20b5",
-      "bytes": 77829
+      "sha256": "f5ffd8961ea9984ad8330cce88d42e704b462a13b7c32b6b221ddf2bb7533d13",
+      "bytes": 77804
     },
     {
       "file": "components-cell-hover-card--every-state-in-both-themes--light--comfortable.png",
-      "sha256": "caea33abbe14788f9c20303b74aa00296c0df794799600296379e428e544edd9",
-      "bytes": 80392
+      "sha256": "5acde6a56ea22f08ba6f6e863e28a1b34e702fc8f954bb259e9c763df1f5ba97",
+      "bytes": 80373
     },
     {
       "file": "components-comments-tab--long-slide-name--dark--comfortable.png",
