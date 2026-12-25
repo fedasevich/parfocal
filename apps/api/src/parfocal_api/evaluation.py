@@ -1,3 +1,4 @@
+import asyncio
 import statistics
 import uuid
 from typing import Any
@@ -48,7 +49,8 @@ CELL_PIXELS = 16.0
 CELL_MICRONS = 4.0
 
 
-COUNTING_RULES = 3
+COUNTING_RULES = 4
+PARALLEL_CHUNK_READS = 16
 
 
 class IntervalOut(BaseModel):
@@ -223,15 +225,18 @@ async def cell_classes(
     store: ResultStore,
     task_id: uuid.UUID,
     names: dict[uuid.UUID, str],
-    slide_ids: set[uuid.UUID],
+    cells: set[tuple[uuid.UUID, int]],
 ) -> dict[tuple[uuid.UUID, str, int], str]:
     found: dict[tuple[uuid.UUID, str, int], str] = {}
-    if not slide_ids:
+    if not cells:
         return found
+    wanted: dict[uuid.UUID, set[int]] = {}
+    for slide_id, number in cells:
+        wanted.setdefault(slide_id, set()).add(number)
     sets = await connection.execute(
         select(review_task_slides.c.slide_id, review_task_slides.c.result_set_id).where(
             review_task_slides.c.task_id == task_id,
-            review_task_slides.c.slide_id.in_(slide_ids),
+            review_task_slides.c.slide_id.in_(wanted),
         )
     )
     slide_of = {set_id: slide_id for slide_id, set_id in sets.all()}
@@ -252,11 +257,21 @@ async def cell_classes(
         .where(result_chunks.c.result_set_id.in_(slide_of))
         .order_by(result_chunks.c.result_set_id, result_chunks.c.chunk)
     )
-    for set_id, key in chunks.all():
-        chunk = await read_chunk(store, key)
+    gate = asyncio.Semaphore(PARALLEL_CHUNK_READS)
+
+    async def read_classes(set_id: uuid.UUID, key: str) -> None:
+        slide_id = slide_of[set_id]
+        async with gate:
+            if not wanted[slide_id]:
+                return
+            chunk = await read_chunk(store, key)
         named = by_position.get(set_id, {})
         for number, position in zip(chunk.numbers, chunk.classes, strict=True):
-            found[(slide_of[set_id], "cell", int(number))] = named.get(int(position), UNCLASSIFIED)
+            if number in wanted[slide_id]:
+                found[(slide_id, "cell", int(number))] = named.get(int(position), UNCLASSIFIED)
+                wanted[slide_id].discard(number)
+
+    await asyncio.gather(*(read_classes(set_id, key) for set_id, key in chunks.all()))
     return found
 
 
@@ -320,8 +335,10 @@ async def ai_objects(
         )
     in_task = await scoped_keys(connection, task_id)
     if store is not None:
-        cell_slides = {slide_id for slide_id, kind, _ in in_task | set(grouped) if kind == "cell"}
-        classes |= await cell_classes(connection, store, task_id, names, cell_slides)
+        cells = {
+            (slide, number) for slide, kind, number in in_task | set(grouped) if kind == "cell"
+        }
+        classes |= await cell_classes(connection, store, task_id, names, cells)
     every = sorted(in_task | set(grouped), key=str)
     return [
         engine.AiObject(

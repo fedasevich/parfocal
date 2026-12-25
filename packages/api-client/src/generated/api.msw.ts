@@ -8480,49 +8480,50 @@ export const getListAnnotationLayersResponseMock = (
   ...overrideResponse,
 });
 
-export const getGetResultSetTyperResponseMock = (
-  overrideResponse: Partial<Extract<ResultSetTyper, object>> = {},
-): ResultSetTyper => ({
-  result_set_id: faker.string.uuid(),
-  name: faker.string.alpha({ length: { min: 10, max: 20 } }),
-  calibrated: faker.datatype.boolean(),
-  checked_on_held_out: faker.datatype.boolean(),
-  band_accuracy: {
-    confident: faker.helpers.arrayElement([
-      faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
-      null,
-    ]),
-    likely: faker.helpers.arrayElement([
-      faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
-      null,
-    ]),
-    unsure: faker.helpers.arrayElement([
-      faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
-      null,
-    ]),
-    doubtful: faker.helpers.arrayElement([
-      faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
-      null,
-    ]),
-  },
-  test_set_accuracy: faker.helpers.arrayElement([
-    faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+export const getGetResultSetTyperResponseMock = (): ResultSetTyper | null =>
+  faker.helpers.arrayElement([
+    {
+      result_set_id: faker.string.uuid(),
+      name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      calibrated: faker.datatype.boolean(),
+      checked_on_held_out: faker.datatype.boolean(),
+      band_accuracy: {
+        confident: faker.helpers.arrayElement([
+          faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+          null,
+        ]),
+        likely: faker.helpers.arrayElement([
+          faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+          null,
+        ]),
+        unsure: faker.helpers.arrayElement([
+          faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+          null,
+        ]),
+        doubtful: faker.helpers.arrayElement([
+          faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+          null,
+        ]),
+      },
+      test_set_accuracy: faker.helpers.arrayElement([
+        faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+        null,
+      ]),
+      test_set_confident_share: faker.helpers.arrayElement([
+        faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+        null,
+      ]),
+      test_set_unsure_share: faker.helpers.arrayElement([
+        faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+        null,
+      ]),
+      validated_sites: Array.from(
+        { length: faker.number.int({ min: 1, max: 10 }) },
+        (_, i) => i + 1,
+      ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
+    },
     null,
-  ]),
-  test_set_confident_share: faker.helpers.arrayElement([
-    faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
-    null,
-  ]),
-  test_set_unsure_share: faker.helpers.arrayElement([
-    faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
-    null,
-  ]),
-  validated_sites: Array.from(
-    { length: faker.number.int({ min: 1, max: 10 }) },
-    (_, i) => i + 1,
-  ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
-  ...overrideResponse,
-});
+  ]);
 
 export const getGetDisagreementQueueResponseMock = (
   overrideResponse: Partial<Extract<DisagreementQueue, object>> = {},
@@ -8602,6 +8603,16 @@ export const getGetDisagreementQueueResponseMock = (
         outline: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
           () => faker.number.float({ fractionDigits: 2 }),
         ),
+      }),
+    ),
+    regrouped: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+      () => ({
+        user_id: faker.string.uuid(),
+        merged_with: Array.from(
+          { length: faker.number.int({ min: 1, max: 10 }) },
+          (_, i) => i + 1,
+        ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
+        parts: faker.number.int(),
       }),
     ),
     settled_outline: faker.helpers.arrayElement([
@@ -8699,6 +8710,16 @@ export const getUpdateQueuedObjectResponseMock = (
       ),
     }),
   ),
+  regrouped: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      user_id: faker.string.uuid(),
+      merged_with: Array.from(
+        { length: faker.number.int({ min: 1, max: 10 }) },
+        (_, i) => i + 1,
+      ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
+      parts: faker.number.int(),
+    }),
+  ),
   settled_outline: faker.helpers.arrayElement([
     {
       outline: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
@@ -8787,6 +8808,16 @@ export const getSettleQueuedOutlineResponseMock = (
       outline: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
         () => faker.number.float({ fractionDigits: 2 }),
       ),
+    }),
+  ),
+  regrouped: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      user_id: faker.string.uuid(),
+      merged_with: Array.from(
+        { length: faker.number.int({ min: 1, max: 10 }) },
+        (_, i) => i + 1,
+      ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
+      parts: faker.number.int(),
     }),
   ),
   settled_outline: faker.helpers.arrayElement([
@@ -8879,6 +8910,16 @@ export const getClearQueuedOutlineResponseMock = (
       ),
     }),
   ),
+  regrouped: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      user_id: faker.string.uuid(),
+      merged_with: Array.from(
+        { length: faker.number.int({ min: 1, max: 10 }) },
+        (_, i) => i + 1,
+      ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
+      parts: faker.number.int(),
+    }),
+  ),
   settled_outline: faker.helpers.arrayElement([
     {
       outline: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
@@ -8945,6 +8986,16 @@ export const getGetMyAdjudicationResponseMock = (
           ).map(() => faker.number.float({ fractionDigits: 2 })),
         }),
       ),
+      regrouped: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+        () => ({
+          reviewer: faker.helpers.fromRegExp("^[A-Z]{1,2}$"),
+          merged_with: Array.from(
+            { length: faker.number.int({ min: 1, max: 10 }) },
+            (_, i) => i + 1,
+          ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
+          parts: faker.number.int(),
+        }),
+      ),
       settled_outline: faker.helpers.arrayElement([
         {
           outline: Array.from(
@@ -9008,6 +9059,16 @@ export const getDecideAdjudicationResponseMock = (
       ),
     }),
   ),
+  regrouped: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      reviewer: faker.helpers.fromRegExp("^[A-Z]{1,2}$"),
+      merged_with: Array.from(
+        { length: faker.number.int({ min: 1, max: 10 }) },
+        (_, i) => i + 1,
+      ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
+      parts: faker.number.int(),
+    }),
+  ),
   settled_outline: faker.helpers.arrayElement([
     {
       outline: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
@@ -9065,6 +9126,16 @@ export const getSettleAdjudicationOutlineResponseMock = (
       ),
     }),
   ),
+  regrouped: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      reviewer: faker.helpers.fromRegExp("^[A-Z]{1,2}$"),
+      merged_with: Array.from(
+        { length: faker.number.int({ min: 1, max: 10 }) },
+        (_, i) => i + 1,
+      ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
+      parts: faker.number.int(),
+    }),
+  ),
   settled_outline: faker.helpers.arrayElement([
     {
       outline: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
@@ -9120,6 +9191,16 @@ export const getClearAdjudicationOutlineResponseMock = (
       outline: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
         () => faker.number.float({ fractionDigits: 2 }),
       ),
+    }),
+  ),
+  regrouped: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      reviewer: faker.helpers.fromRegExp("^[A-Z]{1,2}$"),
+      merged_with: Array.from(
+        { length: faker.number.int({ min: 1, max: 10 }) },
+        (_, i) => i + 1,
+      ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
+      parts: faker.number.int(),
     }),
   ),
   settled_outline: faker.helpers.arrayElement([
@@ -12146,6 +12227,16 @@ export const getListDisagreementsResponseMock = (): QueuedObject[] =>
         ),
       }),
     ),
+    regrouped: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+      () => ({
+        user_id: faker.string.uuid(),
+        merged_with: Array.from(
+          { length: faker.number.int({ min: 1, max: 10 }) },
+          (_, i) => i + 1,
+        ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
+        parts: faker.number.int(),
+      }),
+    ),
     settled: faker.helpers.arrayElement([
       {
         outline: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
@@ -12233,6 +12324,16 @@ export const getDecideDisagreementResponseMock = (
       outline: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
         () => faker.number.float({ fractionDigits: 2 }),
       ),
+    }),
+  ),
+  regrouped: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      user_id: faker.string.uuid(),
+      merged_with: Array.from(
+        { length: faker.number.int({ min: 1, max: 10 }) },
+        (_, i) => i + 1,
+      ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
+      parts: faker.number.int(),
     }),
   ),
   settled: faker.helpers.arrayElement([
@@ -12325,6 +12426,16 @@ export const getKeepReviewerTypeResponseMock = (
       ),
     }),
   ),
+  regrouped: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      user_id: faker.string.uuid(),
+      merged_with: Array.from(
+        { length: faker.number.int({ min: 1, max: 10 }) },
+        (_, i) => i + 1,
+      ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
+      parts: faker.number.int(),
+    }),
+  ),
   settled: faker.helpers.arrayElement([
     {
       outline: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
@@ -12413,6 +12524,16 @@ export const getLeaveDisagreementOpenResponseMock = (
       outline: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
         () => faker.number.float({ fractionDigits: 2 }),
       ),
+    }),
+  ),
+  regrouped: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      user_id: faker.string.uuid(),
+      merged_with: Array.from(
+        { length: faker.number.int({ min: 1, max: 10 }) },
+        (_, i) => i + 1,
+      ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
+      parts: faker.number.int(),
     }),
   ),
   settled: faker.helpers.arrayElement([
@@ -12505,6 +12626,16 @@ export const getAskReviewersToLookAgainResponseMock = (
       ),
     }),
   ),
+  regrouped: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      user_id: faker.string.uuid(),
+      merged_with: Array.from(
+        { length: faker.number.int({ min: 1, max: 10 }) },
+        (_, i) => i + 1,
+      ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
+      parts: faker.number.int(),
+    }),
+  ),
   settled: faker.helpers.arrayElement([
     {
       outline: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
@@ -12593,6 +12724,16 @@ export const getKeepReviewerDecisionsResponseMock = (
       outline: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
         () => faker.number.float({ fractionDigits: 2 }),
       ),
+    }),
+  ),
+  regrouped: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      user_id: faker.string.uuid(),
+      merged_with: Array.from(
+        { length: faker.number.int({ min: 1, max: 10 }) },
+        (_, i) => i + 1,
+      ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
+      parts: faker.number.int(),
     }),
   ),
   settled: faker.helpers.arrayElement([
@@ -12690,6 +12831,16 @@ export const getSendToAdjudicatorResponseMock = (): QueuedObject[] =>
         outline: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
           () => faker.number.float({ fractionDigits: 2 }),
         ),
+      }),
+    ),
+    regrouped: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+      () => ({
+        user_id: faker.string.uuid(),
+        merged_with: Array.from(
+          { length: faker.number.int({ min: 1, max: 10 }) },
+          (_, i) => i + 1,
+        ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
+        parts: faker.number.int(),
       }),
     ),
     settled: faker.helpers.arrayElement([
@@ -15252,6 +15403,7 @@ export const getListEvaluationVersionsResponseMock = (): EvaluationVersionEntry[
     ]),
     signed: faker.datatype.boolean(),
     latest: faker.datatype.boolean(),
+    newest_rules: faker.number.int(),
   }));
 
 export const getListEvaluationChangesResponseMock = (
@@ -26768,9 +26920,10 @@ export const getListAnnotationLayersMockHandler = (
 export const getGetResultSetTyperMockHandler = (
   overrideResponse?:
     | ResultSetTyper
+    | null
     | ((
         info: Parameters<Parameters<typeof http.get>[1]>[0],
-      ) => Promise<ResultSetTyper> | ResultSetTyper),
+      ) => Promise<ResultSetTyper | null> | ResultSetTyper | null),
   options?: RequestHandlerOptions,
 ) => {
   return http.get(

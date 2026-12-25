@@ -44,6 +44,7 @@ import { TaskPageMenu } from "../project/task-page-menu.tsx";
 import { toReviewStyle } from "../review/decision-mapping.ts";
 import { ArrangeEditor } from "./arrange-editor.tsx";
 import { downloadExport } from "./download-export.ts";
+import { OlderRulesNote } from "./older-rules-note.tsx";
 import { LazyTaskPdf } from "./pdf-overlay-lazy.tsx";
 import { type PageBlock, planOf, ReportPage } from "./report-pages.tsx";
 import { RescorePanel } from "./rescore-panel.tsx";
@@ -355,6 +356,15 @@ function EvaluationBody({
             shown={earlier.version}
             latest={latestVersion.version}
             onBack={() => setPicked(null)}
+          />
+        ) : null}
+        {!earlier && report.signed_at && evaluation && latestVersion ? (
+          <OlderRulesNote
+            taskId={taskId}
+            projectId={report.project.id}
+            version={latestVersion.version}
+            rules={evaluation.rules ?? 1}
+            newest={latestVersion.newest_rules ?? 1}
           />
         ) : null}
       </header>

@@ -5,6 +5,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.disagreements import complete_slides, outline_gaps, queued_why
+from parfocal_api.regroupings import regroupings
 from parfocal_api.tables import disagreement_decisions, review_decisions
 
 type Rulings = dict[tuple[uuid.UUID, str, int], Any]
@@ -43,4 +44,6 @@ async def rulings_in_force(connection: AsyncConnection, task_id: uuid.UUID) -> R
     queued = {key for key, rows in answers.items() if queued_why(rows) is not None}
     if rulings.keys() - queued:
         queued |= {key[1:] for key in await outline_gaps(connection, [task_id])}
+    if rulings.keys() - queued:
+        queued |= {key[1:] for key in await regroupings(connection, [task_id])}
     return {key: row for key, row in rulings.items() if key in queued}

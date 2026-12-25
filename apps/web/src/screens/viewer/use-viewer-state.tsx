@@ -126,9 +126,10 @@ export function useViewerState(props: BodyProps) {
   const slideSets = okData(useListSlideResultSets(slideId).data) ?? [];
   const setName = useSetName(session);
   const typerSetId = session.task?.slides[0]?.result_set_id;
-  const typer = okData(
-    useGetResultSetTyper(typerSetId ?? "", { query: { enabled: typerSetId !== undefined } }).data,
-  );
+  const typer =
+    okData(
+      useGetResultSetTyper(typerSetId ?? "", { query: { enabled: typerSetId !== undefined } }).data,
+    ) ?? undefined;
   const trackRecord = okData(useGetMyTrackRecord().data);
   const running = progress?.state === "running";
   const style = session.style;

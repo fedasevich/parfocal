@@ -198,7 +198,7 @@ def test_a_result_set_typer_reads_its_recorded_calibration(api: ApiAs, database:
     assert "Breast" in calibrated["validated_sites"]
     regions_only = other_set(database, r, "camelyon-tumor", "v1.0", square)
     missing = api(r.people["owner"]).get(f"/api/result-sets/{regions_only}/typer")
-    assert (missing.status_code, missing.json()["code"]) == (404, "no-typer")
+    assert (missing.status_code, missing.json()) == (200, None)
     assert api(r.people["third"]).get(f"/api/result-sets/{typed}/typer").status_code == 404
     assert api(r.people["owner"]).get(f"/api/result-sets/{uuid.uuid4()}/typer").status_code == 404
     owner(database, f"UPDATE review_tasks SET ai_hidden_first_read = true WHERE id = '{r.task}'")

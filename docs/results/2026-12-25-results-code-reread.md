@@ -231,5 +231,21 @@ No number of the evaluation changes through part 2. Files made before this chang
 
 Medium. Dice counted every AI region that nobody had settled as wrong. On the deployed app the task "Half done review" showed 0.242, half of the 0.484 of "Submitted review", and tasks without any decision showed 0. The second calculation agreed with the app, because ADR 0084 (evaluation metrics) does not say what an unsettled region does to Dice. Since rules 3 an undecided or unsure region is left out, as in precision and sensitivity. Tests: `test_dice_leaves_out_regions_nobody_has_settled`, and the 552 random tasks agree again. A Dice of a task in which every region is settled as agree or disagree does not change.
 
-- An outline made by a merge is not compared with the AI outline, so it does not reach the disagreement queue as a redrawn outline does. In the hand case T5 was accepted without a question. Whether it should is open.
-- The CSV that the viewer writes in the browser does not guard a class name that starts with "=".
+## The open points closed
+
+- A merge or a split that not every reviewer made is in the disagreement queue now, as the ADR about merges and splits as disagreements says. In the hand case T5 (merged) and T7 (split) are asked. A split still cannot be settled, and the queue says that the region stays whole.
+- Every CSV that the web app writes goes through `csvCell` in `apps/web/src/csv-cell.ts`, with the rule of `csv_safe.py`.
+- A result without cells answers 200 with an empty typer instead of 404.
+- An owner of a task signed by older counting rules reads that on the evaluation page, with the way to count again.
+- A dataset version shows whether it was split by slide or by folder. A final layer from before the merge fix counts as out of date when a reviewer merged or split a region, so the Dataset page asks for a new build.
+
+### The slow evaluation of the cell task
+
+13 slides with 60,000 cells each in 20 chunks, 30 random cells per slide, a local database on the owner's Mac, the best of three calls. No query is slow: 23 queries take 14 to 34 ms together and the slowest 2.6 ms. `EXPLAIN ANALYZE` of the list of chunks says 0.4 ms. The page read all 260 chunk files one after the other to find the class of 390 cells. It reads 16 at a time now and keeps only the cells it needs.
+
+| Storage | Before | After |
+|---|---|---|
+| Local storage | 0.90 s | 0.21 s |
+| 20 ms added to every read, to stand in for R2 | 7.43 s | 0.49 s |
+
+The deployed app was not measured again. TODO after the next release.

@@ -1,12 +1,14 @@
 from sqlalchemy import text
 
-FINAL_OUTLINE = (
-    "e.split = '' AND e.geometry IS NOT NULL AND ST_Dimension(e.geometry) = 2 "
-    "AND NOT e.deleted AND e.retired IS NULL "
-    "AND EXISTS (SELECT 1 FROM review_assignments r WHERE r.task_id = e.task_id "
+IN_FORCE = (
+    "EXISTS (SELECT 1 FROM review_assignments r WHERE r.task_id = e.task_id "
     "AND r.slide_id = e.slide_id AND r.user_id = e.user_id AND r.released_at IS NULL) "
     "AND NOT EXISTS (SELECT 1 FROM review_assignments p WHERE p.task_id = e.task_id "
     "AND p.slide_id = e.slide_id AND p.released_at IS NULL AND p.submitted_at IS NULL)"
+)
+FINAL_OUTLINE = (
+    "e.split = '' AND e.geometry IS NOT NULL AND ST_Dimension(e.geometry) = 2 "
+    f"AND NOT e.deleted AND e.retired IS NULL AND {IN_FORCE}"
 )
 
 

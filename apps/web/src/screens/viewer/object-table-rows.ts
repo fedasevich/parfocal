@@ -1,5 +1,6 @@
 import type { ReviewObject } from "@parfocal/api-client";
 import type { Format } from "@parfocal/ui/lib/format";
+import { csvCell } from "../../csv-cell.ts";
 import { defaultFormat } from "../../format.ts";
 import { countWord } from "../review/decision-style.ts";
 import type { Answer } from "../review/review-state.ts";
@@ -89,10 +90,6 @@ export function tableRows(
       preset: presetOf(answer(item.object)),
     })),
   ];
-}
-
-function csvCell(value: string): string {
-  return /[",\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value;
 }
 
 function cellOf(

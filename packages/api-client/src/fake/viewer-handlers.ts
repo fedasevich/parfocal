@@ -94,17 +94,7 @@ export const toResultSetTyper = (resultSetId: string): ResultSetTyper | undefine
 export const viewerHandlers = (): RequestHandler[] => [
   http.get<{ resultSetId: string }>("*/api/result-sets/:resultSetId/typer", ({ params }) => {
     const typer = toResultSetTyper(params.resultSetId);
-    return typer === undefined
-      ? HttpResponse.json(
-          {
-            type: "about:blank",
-            title: "This result set has no typer",
-            status: 404,
-            code: "no-typer",
-          },
-          { status: 404 },
-        )
-      : HttpResponse.json(typer);
+    return HttpResponse.json(typer ?? null);
   }),
   getGetSlideResultStatsMockHandler(({ params }) =>
     toSlideResultStats(String(params.taskId), String(params.slideId)),
