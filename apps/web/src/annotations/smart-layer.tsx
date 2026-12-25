@@ -262,6 +262,9 @@ export function SmartLayer({
       (value) => value.close(),
       () => undefined,
     );
+    runId.current = null;
+    built.current = false;
+    undone.current = [];
     show(idle);
     const centre = screenToSlide(camera, rect, rect.width / 2, rect.height / 2);
     void sessionPromise().then((value) => value.prewarm(centre), ignored);
