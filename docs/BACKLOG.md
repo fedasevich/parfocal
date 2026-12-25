@@ -5641,7 +5641,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   After a decision in Review, Guided and the cells grid, a short notice names it (T5: disagree) with Undo, and Ctrl or Cmd with Z does the same while no outline is open. Undo brings back what was there before, open or the earlier answer with its reasons and note, goes back to that object, and works while the decision is still being saved and after a failed save. On a submitted or signed off slide it is not offered. Several decisions undo one after another, newest first.
   Done when browser tests in Review and Guided undo a first decision, a changed one and one still on its way, the server holds the state from before after a reload, and the object is current again.
   Depends on nothing. Size: S.
-- [ ] PILOT-125 · The place of a slide in its list does not change after opening
+- [x] PILOT-125 · The place of a slide in its list does not change after opening
   Found 2026-12-25 by a test that failed once: the top bar of the viewer first counts the slide in the order the app knows (Slide 4 of 11 in the project) and then shows the place the server gives (Slide 9 of 12 in the task). E and Q pressed in between follow the first order, so they could open another slide than a moment later.
   The bar shows the place only once it is the final one, with the room for it kept, and E and Q wait for the same answer and are not lost. When the server's answer fails, the app's own order is used as today.
   Done when a browser test holds the server's answer back, sees no number that changes later, and E pressed meanwhile opens the right slide.
