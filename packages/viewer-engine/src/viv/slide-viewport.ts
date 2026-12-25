@@ -1,3 +1,4 @@
+import type { CustomWebGpuRouteOptions } from "../custom-webgpu/custom-webgpu-route.ts";
 import type { DeckWebGpuRouteOptions } from "../deck-webgpu/deck-webgpu-route.ts";
 import { createViewerEngine } from "../engine/engine.ts";
 import {
@@ -33,6 +34,7 @@ export interface SlideViewportOptions {
   readonly registry?: PixelSourceRegistry;
   readonly route?: VivRouteOptions;
   readonly deckWebGpu?: DeckWebGpuRouteOptions;
+  readonly customWebGpu?: CustomWebGpuRouteOptions;
   readonly routes?: RendererRouteLoaders<PixelSlide>;
   readonly input?: ViewerInputOptions;
 }
@@ -66,6 +68,7 @@ export function mountSlideViewport(options: SlideViewportOptions): SlideViewport
     pixelRendererRoutes({
       ...(options.route === undefined ? {} : { viv: options.route }),
       ...(options.deckWebGpu === undefined ? {} : { deckWebGpu: options.deckWebGpu }),
+      ...(options.customWebGpu === undefined ? {} : { customWebGpu: options.customWebGpu }),
     });
   const trackedLoaders: RendererRouteLoaders<PixelSlide> = {};
   for (const [id, load] of Object.entries(loaders) as [

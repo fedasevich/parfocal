@@ -13807,6 +13807,7 @@ msgid "Opening the recording"
 msgstr ""
 
 #: src/viewer/slide-address-check.tsx
+#: src/viewer/task-slide-check.tsx
 msgid "Opening the slide"
 msgstr ""
 
@@ -20302,6 +20303,10 @@ msgstr ""
 #: src/viewer/live-top-bar.tsx
 #: src/viewer/stage-opinion.tsx
 msgid "The slide was not submitted. Nothing was lost."
+msgstr ""
+
+#: src/viewer/stage-opinion.tsx
+msgid "The slide you left was not submitted. Nothing was lost. Open it and submit it again."
 msgstr ""
 
 #: src/viewer/compare-panes.tsx

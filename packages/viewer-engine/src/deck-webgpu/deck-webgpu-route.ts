@@ -175,7 +175,7 @@ export function createDeckWebGpuRoute(
   installTileFade(BitmapLayer);
   const tileFade = createTileFade(
     options.tileFade?.now ?? systemClock,
-    options.tileFade?.durationMs,
+    options.tileFade?.durationMs ?? 0,
   );
   const interpolationRule = options.interpolation ?? defaultInterpolationRule;
   const reportError =

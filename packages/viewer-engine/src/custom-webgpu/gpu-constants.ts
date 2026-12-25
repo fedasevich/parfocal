@@ -8,6 +8,7 @@ export const bufferUsage = {
 } as const;
 
 export const textureUsage = {
+  copySrc: 0x01,
   copyDst: 0x02,
   textureBinding: 0x04,
   renderAttachment: 0x10,

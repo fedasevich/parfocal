@@ -10,7 +10,7 @@ import {
   disposingOnThrow,
   type WorkerRegionReader,
 } from "../decode/worker-reader.ts";
-import { systemClock } from "../engine/environment.ts";
+import { prefersReducedMotion, systemClock } from "../engine/environment.ts";
 import type { EngineContainer, OverlayLayer, RendererRoute } from "../engine/types.ts";
 import { cameraViewRect } from "../overlay/cull-grid.ts";
 import { nearBlack, white } from "../overlay/outline-style.ts";
@@ -34,7 +34,7 @@ import { observeCanvasSize, observePixelRatio } from "../viv/canvas-observers.ts
 import { defaultLossWindowMs, defaultMaxLossesInWindow } from "../viv/gpu-recovery.ts";
 import { defaultInterpolationRule, type InterpolationRule } from "../viv/interpolation.ts";
 import type { PixelSlide } from "../viv/pixel-slide.ts";
-import { createTileFade } from "../viv/tile-fade.ts";
+import { createTileFade, tileFadeDuration } from "../viv/tile-fade.ts";
 import type { TileLoadState } from "../viv/tile-wait.ts";
 import { createVivLevels, type VivLevels, vivSignalAborted } from "../viv/viv-levels.ts";
 import { WebGpuError } from "../viv/webgpu-errors.ts";
@@ -230,7 +230,10 @@ export function createCustomWebGpuRoute(
 ): CustomWebGpuRoute {
   const host = hostElement(container);
   const now = options.tileFade?.now ?? systemClock;
-  const tileFade = createTileFade(now, options.tileFade?.durationMs);
+  const tileFade = createTileFade(
+    now,
+    tileFadeDuration(options.tileFade?.durationMs, prefersReducedMotion()),
+  );
   const interpolationRule = options.interpolation ?? defaultInterpolationRule;
   const reportError =
     options.onError ??
@@ -319,9 +322,12 @@ export function createCustomWebGpuRoute(
     const { tileSize } = current.levels;
     const layers = atlasLayersFor(view, tileSize, maxLayers);
     if (atlas !== null && atlas.tileSize === tileSize && atlas.layers >= layers) return atlas;
-    dropTiles(current);
-    atlas = { tileSize, layers, free: Array.from({ length: layers }, (_, layer) => layer) };
-    post({ type: "atlas", tileSize, layers });
+    const kept = atlas !== null && atlas.tileSize === tileSize ? atlas : null;
+    if (kept === null) dropTiles(current);
+    const held = kept?.layers ?? 0;
+    const added = Array.from({ length: layers - held }, (_, layer) => held + layer);
+    atlas = { tileSize, layers, free: [...(kept?.free ?? []), ...added] };
+    post({ type: "atlas", tileSize, layers, keep: kept !== null });
     return atlas;
   };
 
@@ -404,7 +410,7 @@ export function createCustomWebGpuRoute(
     const selected = visibleTiles(camera, view, ladder, tileSize);
     const wanted = new Set(selected.map(tileKey));
     for (const [key, entry] of current.tiles) {
-      if (entry.state !== "loading" || wanted.has(key)) continue;
+      if (entry.state === "ready" || wanted.has(key)) continue;
       entry.controller.abort();
       current.tiles.delete(key);
     }
@@ -418,16 +424,16 @@ export function createCustomWebGpuRoute(
         entry.used = frameCounter;
       }
       if (entry?.state === "ready") {
+        const alpha = tileFade.opacityOf(entry) ** fadeGamma;
         sharp.push({
           tile: address,
           layer: entry.layer,
           width: entry.width,
           height: entry.height,
-          alpha: tileFade.opacityOf(entry) ** fadeGamma,
+          alpha,
         });
-        continue;
+        if (alpha >= 1) continue;
       }
-      if (entry?.state === "failed") continue;
       for (
         let parent = parentTile(address, ladder.length);
         parent !== null;
