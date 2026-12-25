@@ -395,7 +395,16 @@ async def open_disagreements(
         review_tasks.c.archived_at.is_(None),
         review_tasks.c.signed_off_at.is_(None),
     )
-    rows = await connection.execute(
+    any_regrouped = (
+        exists()
+        .where(
+            review_edits.c.task_id.in_(open_tasks),
+            review_edits.c.kind == "region",
+            or_(review_edits.c.split != "", review_edits.c.retired.is_not(None)),
+        )
+        .correlate(None)
+    )
+    found_rows = await connection.execute(
         select(
             review_decisions.c.task_id,
             review_decisions.c.slide_id,
@@ -407,6 +416,7 @@ async def open_disagreements(
             review_decisions.c.reopened_at,
             disagreement_decisions.c.value.label("chosen_value"),
             disagreement_decisions.c.left_open,
+            any_regrouped.label("any_regrouped"),
         )
         .outerjoin(
             disagreement_decisions,
@@ -431,6 +441,7 @@ async def open_disagreements(
             ),
         )
     )
+    rows = found_rows.all()
     grouped: dict[TaskKey, list[Any]] = {}
     for row in rows:
         grouped.setdefault((row.task_id, row.slide_id, row.kind, row.number), []).append(row)
@@ -438,8 +449,9 @@ async def open_disagreements(
         (row.task_id, row.slide_id, row.kind, row.number): (row.decided, row.left_open)
         for row in await connection.execute(OPEN_OUTLINE_GAPS, {"project_ids": project_ids})
     }
-    regrouped = await open_regroupings(connection, project_ids)
-    gaps |= await settled_keys(connection, regrouped.keys() - gaps.keys())
+    if not rows or rows[0].any_regrouped:
+        regrouped = await open_regroupings(connection, project_ids)
+        gaps |= await settled_keys(connection, regrouped.keys() - gaps.keys())
     by_task: dict[uuid.UUID, int] = {}
     for key, found in grouped.items():
         if (queued_why(found) is not None or key in gaps) and counts_as_open(

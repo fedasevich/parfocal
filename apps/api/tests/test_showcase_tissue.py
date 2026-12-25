@@ -33,6 +33,7 @@ pytestmark = pytest.mark.db
 
 OWNER = "owner@example.test"
 REQUIRED = "CMU-1-Small-Region.svs"
+SAMPLES = (VIEWER_SAMPLE_FILE, "test_001.tif")
 MODEL = "pathosam-hovernext"
 
 
@@ -71,20 +72,17 @@ def local_originals() -> dict[str, Path]:
         for folder in (SYNTHETIC, cache_dir()):
             if (folder / slide.file).exists():
                 served[f"{FIXTURE_PREFIX}{slide.file}"] = folder / slide.file
-    sample = cache_dir() / VIEWER_SAMPLE_FILE
-    if sample.exists():
-        served[sample_original_key("test_065", VIEWER_SAMPLE_FILE)] = sample
+    for file in SAMPLES:
+        if (cache_dir() / file).exists():
+            served[sample_original_key(Path(file).stem, file)] = cache_dir() / file
     return served
 
 
 def all_gallery_local() -> bool:
-    return (
-        all(
-            (SYNTHETIC / slide.file).exists() or (cache_dir() / slide.file).exists()
-            for slide in FORMAT_GALLERY
-        )
-        and (cache_dir() / VIEWER_SAMPLE_FILE).exists()
-    )
+    return all(
+        (SYNTHETIC / slide.file).exists() or (cache_dir() / slide.file).exists()
+        for slide in FORMAT_GALLERY
+    ) and all((cache_dir() / file).exists() for file in SAMPLES)
 
 
 @dataclass(frozen=True)
