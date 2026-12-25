@@ -5659,6 +5659,13 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Use the live viewer's own data and components, and take ideas, not state, from the old code at commit 54b7f0c1.
   Done when a browser test in the live viewer turns each setting and choice and sees the change, each promised part has a test of its main path or an ADR line that says why it is gone, and the check of every setting on the deployed app has no row left that only the old screens pass.
   Depends on nothing. Size: L.
+
+- [ ] PILOT-128 · A region that a reviewer split stays split in every result
+  Found 2026-12-25 by PILOT-126 (the results code is reread), described in [ADR 0460](adr/0460-a-merge-or-split-not-everyone-made-is-a-disagreement.md) (a merge or split not everyone made is a disagreement). A split is saved and drawn, but the final layer, the dataset, the patches, the consensus files and Dice keep the region whole, so the reviewer's work is lost without a word.
+  When every reviewer split a region the same way, or the only reviewer did, the parts are the answer. When they differ, the disagreement queue and the adjudicator pick whose parts win, or the AI's whole region. Every reader of the settled outline then takes the parts, each with an ID of its own that never changes.
+  Counting rules go up by one if a number can change, and the second calculation learns the rule from the ADR, not from the code.
+  Done when database tests follow a split from the review through the queue, adjudication, sign-off, final layer, dataset, patches, consensus file and Dice for one reviewer, two who agree and two who differ, a browser test settles a split in the queue, and the random second calculation covers splits and agrees.
+  Depends on PILOT-126. Size: L.
 - [ ] PILOT-032 · The owner goes over the deployed app as each role
   Owner 2026-12-08: a task for the owner to go over app.parfocal.eu from the different roles: researcher, reviewer, adjudicator, annotator, viewer, workspace admin and study participant. Use the role accounts of TEST-059 (every role has a seeded sign-in test account) and the numbered walkthrough of PILOT-011 (a walkthrough page of the whole deployed app, per role) as the route. Collect findings first and fix later, each finding becoming its own PILOT task as the owner asked on 2026-12-07.
   Done when the owner has walked every role and each finding is written down as a task.
