@@ -171,8 +171,8 @@ export function AdjudicatorView({ taskId }: { taskId: string }) {
   };
   const outlines = useMemo(() => letterOutlines(current), [current]);
   const stageOutlines = useMemo(
-    () => settledStageOutline(outlines, current?.object ?? "", current?.settled_outline?.outline),
-    [outlines, current?.object, current?.settled_outline?.outline],
+    () => settledStageOutline(outlines, current?.object ?? "", current?.settled_outline),
+    [outlines, current?.object, current?.settled_outline],
   );
   const decide = (raw: string) => {
     if (!current) return;
@@ -315,8 +315,9 @@ export function AdjudicatorView({ taskId }: { taskId: string }) {
           canCopy={showsClaim(look.style) || Boolean(current.settled_outline)}
           busy={false}
           onOriginal={
-            current.regrouped?.some((made) => made.merged_with.length)
-              ? () => settle(current, { ai: true }, t`Regions of ${current.object} are kept apart`)
+            current.regrouped?.length
+              ? () =>
+                  settle(current, { ai: true }, t`Original outline settled for ${current.object}`)
               : undefined
           }
           onPick={(letter) =>

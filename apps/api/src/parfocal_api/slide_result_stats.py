@@ -11,7 +11,7 @@ from parfocal_api.annotations import code_of as added_code
 from parfocal_api.blinding import ai_hidden_on, sees_reviewer, user_of
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.disagreements import choice_value
-from parfocal_api.evaluation import AREAS
+from parfocal_api.evaluation import AREAS, agreed_outlines
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import Principal
 from parfocal_api.queue_rulings import rulings_in_force
@@ -226,11 +226,10 @@ async def ai_against_reviewed(
     connection: AsyncConnection, principal: Principal, row: Any, set_id: uuid.UUID
 ) -> AiAgainstReviewed:
     decisions, all_shown = await visible_decisions(connection, principal, row)
+    in_force = await rulings_in_force(connection, row.task_id) if all_shown else {}
     rulings = {
         (kind, number): ruling
-        for (slide_id, kind, number), ruling in (
-            await rulings_in_force(connection, row.task_id) if all_shown else {}
-        ).items()
+        for (slide_id, kind, number), ruling in in_force.items()
         if slide_id == row.slide_id
     }
     judged = judged_objects(decisions, rulings)
@@ -256,16 +255,24 @@ async def ai_against_reviewed(
     ]
     dice = None
     if objects:
+        place = (row.slide_id, "")
+        whole, shapes = await agreed_outlines(
+            connection,
+            row.task_id,
+            {(row.slide_id, number): "" for number in numbers},
+            {(row.slide_id, number) for number in agreed},
+            {},
+            in_force,
+            row.slide_id,
+        )
         areas = (
             await connection.execute(
                 AREAS,
                 {
                     "set_id": set_id,
-                    "task_id": row.task_id,
-                    "slide_id": row.slide_id,
                     "ai_numbers": numbers,
-                    "agreed_numbers": agreed,
-                    "ruled_numbers": [n for n in numbers if (REGION, n) in rulings],
+                    "whole_numbers": whole.get(place, []),
+                    "shapes": shapes.get(place, []),
                     "added_ids": [item.id for item in added],
                 },
             )

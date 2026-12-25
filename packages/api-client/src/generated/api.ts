@@ -387,6 +387,7 @@ export interface AnonymousAnswer {
 export interface AnonymousOutline {
   reviewer: ReviewerLetter;
   outline: number[];
+  parts?: number[][];
 }
 
 export interface AnonymousRegrouping {
@@ -397,6 +398,7 @@ export interface AnonymousRegrouping {
 
 export interface AnonymousSettledOutline {
   outline: number[];
+  parts?: number[][];
   from_reviewer: ReviewerLetter | null;
   at: string;
 }
@@ -1966,6 +1968,7 @@ export interface FinalCounts {
   rejected?: number;
   added?: number;
   merged?: number;
+  split?: number;
   unsure?: number;
   open?: number;
 }
@@ -2210,6 +2213,7 @@ export interface QueueEdit {
 export interface ReviewerOutline {
   user_id: string;
   outline: number[];
+  parts?: number[][];
 }
 
 export interface Regrouping {
@@ -2220,6 +2224,7 @@ export interface Regrouping {
 
 export interface SettledOutline {
   outline: number[];
+  parts?: number[][];
   from_user_id: string | null;
   by_user_id: string | null;
   at: string;

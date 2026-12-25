@@ -5,6 +5,7 @@ from collections import defaultdict
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
+from itertools import pairwise
 
 from chunk_support import chunk_bytes
 from second_count import (
@@ -15,12 +16,13 @@ from second_count import (
     Found,
     Key,
     Opinion,
+    Piece,
     Rect,
     Redraw,
     Ruling,
     Slide,
     TaskRows,
-    in_queue,
+    asked,
     same_object,
 )
 from workspace_support import (
@@ -239,6 +241,21 @@ class Maker:
                         now(),
                     )
                 )
+            elif item.kind == "region" and self.chance(
+                0.8 if any(r.pieces for r in rows.redraws if r.key == item.key) else 0.3
+            ):
+                pieces = self.pieces(item, [r for r in rows.redraws if r.key == item.key])
+                rows.redraws.append(
+                    Redraw(
+                        slide.position,
+                        person.reviewer,
+                        "region",
+                        item.number,
+                        item.shape,
+                        now(),
+                        pieces,
+                    )
+                )
         if not idle:
             self.draw(rows, slide, person.reviewer, now)
         if not idle and self.chance(0.8):
@@ -251,6 +268,23 @@ class Maker:
             kept = {key: value for key, value in given.items() if self.chance(0.85)}
             rows.opinions.append(Opinion(slide.position, person.reviewer, kept))
             rows.opinion_at[slide.position, person.reviewer] = now()
+
+    def pieces(self, item: Found, earlier: list[Redraw]) -> tuple[Piece, ...]:
+        copied = next((one.pieces for one in earlier if one.pieces), None)
+        if copied is not None and self.chance(0.6):
+            step = self.r.choice((0, 2, 30))
+            found = [replace(one, shape=moved(one.shape, step, 0)) for one in copied]
+        else:
+            left, top, right, bottom = item.shape
+            cuts = sorted(self.r.sample(range(left + 10, right, 10), self.r.choice((1, 1, 2))))
+            found = [
+                Piece((one, top, other, bottom), self.r.choice((None, None, *PROJECT_CLASSES)))
+                for one, other in pairwise((left, *cuts, right))
+            ]
+            if self.chance(0.2):
+                found.pop()
+        self.r.shuffle(found)
+        return tuple(found)
 
     def answer(self, item: Found, reviewer: str, at: datetime) -> Answer:
         value = self.only or self.r.choice(("agree", "agree", "agree", "disagree", "unsure"))
@@ -320,7 +354,7 @@ class Maker:
             redraws[redraw.key].append(redraw)
         found = {item.key: item for item in rows.found}
         for key, given in sorted(by_key.items()):
-            needed = in_queue(given, redraws[key], rows.overlap)
+            needed = asked(rows, found[key], given, redraws[key])
             if self.whole:
                 if needed:
                     rows.rulings.append(Ruling(*key, self.r.choice(("agree", "disagree"))))
@@ -333,6 +367,11 @@ class Maker:
         made = Ruling(*item.key, None)
         if item.kind == "region" and self.chance(0.4):
             made.outline = redraws[-1].shape if redraws else moved(item.shape, 5, 5)
+        split = [redraw for redraw in redraws if redraw.pieces]
+        if split and self.chance(0.6):
+            picked = self.r.choice(split)
+            made.outline, made.pieces = item.shape, picked.pieces
+            made.picked_from = picked.reviewer
         kind = self.r.random()
         if kind < 0.12:
             made.left_open = True
@@ -413,6 +452,23 @@ def make_bench(database: str) -> Bench:
 
 def box(shape: Rect | None) -> object:
     return None if shape is None else Box(shape)
+
+
+def stored_pieces(bench: Bench, pieces: Sequence[Piece]) -> list[dict[str, object]]:
+    return [
+        {
+            "split": "abc"[place],
+            "class_id": str(bench.classes[piece.class_name]) if piece.class_name else None,
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [[left, top], [right, top], [right, bottom], [left, bottom], [left, top]]
+                ],
+            },
+        }
+        for place, piece in enumerate(pieces)
+        for left, top, right, bottom in [piece.shape]
+    ]
 
 
 def store_tasks(
@@ -579,9 +635,27 @@ def store_tasks(
                 kind=redraw.kind,
                 number=redraw.number,
                 geometry=box(redraw.shape),
+                retired="split" if redraw.pieces else None,
+                split="",
+                class_id=None,
                 created_at=redraw.at,
                 updated_at=redraw.at,
             )
+            for place, piece in enumerate(redraw.pieces):
+                whole.add(
+                    "review_edits",
+                    **task,
+                    slide_id=slides[redraw.slide],
+                    user_id=user[redraw.reviewer],
+                    kind=redraw.kind,
+                    number=redraw.number,
+                    geometry=box(piece.shape),
+                    retired=None,
+                    split="abc"[place],
+                    class_id=bench.classes.get(piece.class_name or ""),
+                    created_at=redraw.at,
+                    updated_at=redraw.at,
+                )
         for ruling in rows.rulings:
             blind = rows.style == "blind" and ruling.named_class is not None
             whole.add(
@@ -598,6 +672,8 @@ def store_tasks(
                 left_open=ruling.left_open,
                 decided_by_user_id=user["owner"],
                 outline=box(ruling.outline),
+                outline_from_user_id=user.get(ruling.picked_from or ""),
+                outline_parts=stored_pieces(bench, ruling.pieces) or None,
                 outline_at=None if ruling.outline is None else START,
             )
         for item in rows.drawn:
@@ -669,19 +745,20 @@ def cases_in(one: Made) -> set[str]:
         if same_object(a, b, microns[a.slide])
     }
     scoped = [item for item in rows.found if item.kind == "region" and not item.in_scope]
+    found = {item.key: item for item in rows.found}
     in_force = [
         r
         for r in rows.rulings
         if r.slide not in open_slides
         and r.key in given
-        and in_queue(given[r.key], redraws[r.key], rows.overlap)
+        and asked(rows, found[r.key], given[r.key], redraws[r.key])
     ]
     moot = [
         r
         for r in rows.rulings
         if r.slide not in open_slides
         and r.key in given
-        and not in_queue(given[r.key], redraws[r.key], rows.overlap)
+        and not asked(rows, found[r.key], given[r.key], redraws[r.key])
     ]
     named = {a.named_class for a in rows.answers if a.value == "disagree"}
     told = {
@@ -697,6 +774,18 @@ def cases_in(one: Made) -> set[str]:
         "left open": any(r.left_open for r in in_force),
         "kept type": any(r.kept_class for r in in_force),
         "settled outline": any(r.outline for r in in_force if r.value == "agree"),
+        "settled split": any(r.pieces for r in in_force if r.value == "agree"),
+        "same split by everyone": any(
+            len(cut) > 1
+            and all(one.pieces for one in cut)
+            and not asked(rows, found[key], given[key], cut)
+            for key, cut in redraws.items()
+            if key in given and len(cut) == len({a.reviewer for a in active if a.slide == key[0]})
+        ),
+        "split by one reviewer alone": any(
+            len(cut) == 1 and cut[0].pieces and len([a for a in active if a.slide == key[0]]) == 1
+            for key, cut in redraws.items()
+        ),
         "outlines differ": any(
             len({a.value for a in given[r.key]}) == 1
             and given[r.key][0].value == "agree"
@@ -748,6 +837,9 @@ ALL_CASES = frozenset(
         "left open",
         "kept type",
         "settled outline",
+        "settled split",
+        "same split by everyone",
+        "split by one reviewer alone",
         "outlines differ",
         "handed over with answers",
         "added twice with a scale",

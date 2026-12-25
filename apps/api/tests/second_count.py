@@ -1,7 +1,7 @@
 import math
 import random
 from collections import Counter, defaultdict
-from collections.abc import Callable, Hashable, Iterable, Sequence
+from collections.abc import Callable, Collection, Hashable, Iterable, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
 from itertools import combinations, pairwise
@@ -61,6 +61,12 @@ class Answer:
 
 
 @dataclass(frozen=True)
+class Piece:
+    shape: Rect
+    class_name: str | None = None
+
+
+@dataclass(frozen=True)
 class Redraw:
     slide: int
     reviewer: str
@@ -68,6 +74,7 @@ class Redraw:
     number: int
     shape: Rect
     at: datetime
+    pieces: tuple[Piece, ...] = ()
 
     @property
     def key(self) -> Key:
@@ -85,6 +92,8 @@ class Ruling:
     kept_class: str | None = None
     left_open: bool = False
     outline: Rect | None = None
+    pieces: tuple[Piece, ...] = ()
+    picked_from: str | None = None
 
     @property
     def key(self) -> Key:
@@ -306,6 +315,39 @@ def ordinal(one: float, other: float, totals: Counter[float]) -> float:
     return (between - (totals[low] + totals[high]) / 2) ** 2
 
 
+def cut_alike(one: Sequence[Piece], other: Sequence[Piece], ai_class: str, overlap: int) -> bool:
+    if len(one) != len(other):
+        return False
+    left, right = list(one), list(other)
+    while left:
+        fitting = [
+            (overlap_of(a.shape, b.shape), a, b)
+            for a in left
+            for b in right
+            if (a.class_name or ai_class) == (b.class_name or ai_class)
+            and overlap_of(a.shape, b.shape) * 100 >= overlap
+        ]
+        if not fitting:
+            return False
+        _, a, b = max(fitting, key=lambda pair: pair[0])
+        left.remove(a)
+        right.remove(b)
+    return True
+
+
+def cut_apart(
+    item: Found, redraws: Sequence[Redraw], readers: Collection[str], overlap: int
+) -> bool:
+    if not any(redraw.pieces for redraw in redraws):
+        return False
+    held = {reader: (Piece(item.shape),) for reader in readers}
+    held |= {r.reviewer: r.pieces or (Piece(r.shape),) for r in redraws}
+    return any(
+        not cut_alike(held[a], held[b], item.class_name, overlap)
+        for a, b in combinations(sorted(held), 2)
+    )
+
+
 def in_queue(values: Sequence[Answer], redraws: Sequence[Redraw], overlap: int) -> bool:
     given = [answer.value for answer in values]
     if len(set(given)) > 1 or given.count("disagree") * 2 > len(given):
@@ -314,7 +356,14 @@ def in_queue(values: Sequence[Answer], redraws: Sequence[Redraw], overlap: int) 
         return True
     return any(
         overlap_of(one.shape, other.shape) * 100 < overlap
-        for one, other in combinations(redraws, 2)
+        for one, other in combinations([r for r in redraws if not r.pieces], 2)
+    )
+
+
+def asked(rows: TaskRows, item: Found, values: Sequence[Answer], redraws: Sequence[Redraw]) -> bool:
+    readers = {a.reviewer for a in rows.assignments if a.slide == item.slide and not a.released}
+    return in_queue(values, redraws, rows.overlap) or cut_apart(
+        item, [r for r in redraws if r.reviewer in readers], readers, rows.overlap
     )
 
 
@@ -368,14 +417,14 @@ def count(rows: TaskRows) -> Counted:
     drawn_over: dict[Key, list[Redraw]] = defaultdict(list)
     for redraw in sorted(redraws, key=lambda one: one.at):
         drawn_over[redraw.key].append(redraw)
+    found = {item.key: item for item in rows.found}
     rulings = {
         ruling.key: ruling
         for ruling in rows.rulings
         if done[ruling.slide]
         and ruling.key in by_object
-        and in_queue(by_object[ruling.key], drawn_over[ruling.key], rows.overlap)
+        and asked(rows, found[ruling.key], by_object[ruling.key], drawn_over[ruling.key])
     }
-    found = {item.key: item for item in rows.found}
     consensus = {
         key: settled(given, rulings.get(key), found[key].class_name)
         for key, given in by_object.items()
@@ -541,11 +590,16 @@ def dice_of(
         ruling = rulings.get(item.key)
         upheld = {a.reviewer for a in by_object[item.key] if a.value == "agree"}
         shapes = [
-            r.shape for r in drawn_over[item.key] if not outcome.ruled or r.reviewer in upheld
+            r.pieces or (Piece(r.shape),)
+            for r in drawn_over[item.key]
+            if not outcome.ruled or r.reviewer in upheld
         ]
-        if ruling is not None and ruling.outline is not None:
-            shapes = [ruling.outline]
-        held[place].append(shapes[0] if shapes else item.shape)
+        if ruling is not None and ruling.pieces:
+            shapes = [ruling.pieces]
+        elif ruling is not None and ruling.outline is not None:
+            shapes = [(Piece(ruling.outline),)]
+        for piece in shapes[0] if shapes else (Piece(item.shape),):
+            held[item.slide, piece.class_name or item.class_name].append(piece.shape)
     for added in missed:
         if added.kind == "region":
             held[added.slide, added.class_name].append(added.shape)

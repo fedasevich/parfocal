@@ -108,12 +108,13 @@ def test_a_split_never_leaves_its_old_outline_in_the_final_layer(api: ApiAs, dat
     answered(api, case, frozenset({"T1"}))
     task = f"/api/review-tasks/{r.task}"
     good(api(r.people["owner"]).post(f"{task}/sign-off"))
-    [(state,)] = owner(
+    states = owner(
         database,
-        "SELECT entry->>'state' FROM final_layers, jsonb_array_elements(objects::jsonb) entry "
+        "SELECT entry->>'split', entry->>'state' FROM final_layers, "
+        "jsonb_array_elements(objects::jsonb) entry "
         f"WHERE slide_id = '{r.slide}' AND entry->>'number' = '1'",
     )
-    assert state == "confirmed"
+    assert states == [("", "split"), ("a", "edited"), ("b", "edited")]
 
 
 async def lock_waits(database: str, first: str, second: Any) -> Any:

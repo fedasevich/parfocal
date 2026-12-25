@@ -90,22 +90,6 @@ def test_the_answer_decides_whether_merged_regions_stay_apart(
     )
 
 
-def test_a_split_by_one_reviewer_is_asked_and_stays_whole(api: ApiAs, database: str) -> None:
-    r = review(api, database)
-    split(api, r, "second")
-    answered(api, r)
-    [item] = queue(api, r)
-    second = str(r.people["second"].user_id)
-    assert (item["object"], item["outlines"]) == ("T1", [])
-    assert item["regrouped"] == [{"user_id": second, "merged_with": [], "parts": 2}]
-    good(
-        api(r.people["owner"]).put(
-            f"/api/review-tasks/{r.task}/disagreements/{r.slide}/T1", json={"answer": "agree"}
-        )
-    )
-    assert final_regions(api, database, r) == {1: ("confirmed", None), 2: ("confirmed", None)}
-
-
 @pytest.mark.parametrize("change", [merge, split])
 def test_the_same_change_by_everyone_is_no_question(api: ApiAs, database: str, change: Any) -> None:
     r = review(api, database)

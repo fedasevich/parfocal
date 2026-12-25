@@ -3373,10 +3373,6 @@ msgstr ""
 msgid "A slide, a folder or an ID like T2·C145"
 msgstr ""
 
-#: src/screens/disagreements/regrouped-lines.tsx
-msgid "A split is not settled here. The training data and the consensus files keep {object} whole."
-msgstr ""
-
 #: src/screens/settings/settings-screen.tsx
 #: src/shell/palette-labels.tsx
 msgid "A STAT task is given to me"
@@ -14047,6 +14043,13 @@ msgstr ""
 msgid "Origin"
 msgstr ""
 
+#. placeholder {0}: current.object
+#. placeholder {0}: rowLabel(row)
+#: src/screens/disagreements/adjudicator-view.tsx
+#: src/screens/disagreements/queue-screen.tsx
+msgid "Original outline settled for {0}"
+msgstr ""
+
 #: ../../packages/ui/src/components/report-editor-pages.tsx
 #: src/screens/project/settings-tab.tsx
 msgid "Other"
@@ -15523,13 +15526,6 @@ msgstr ""
 
 #: src/screens/project/settings-zones.tsx
 msgid "Regions match at an overlap (IoU) of at least"
-msgstr ""
-
-#. placeholder {0}: current.object
-#. placeholder {0}: rowLabel(row)
-#: src/screens/disagreements/adjudicator-view.tsx
-#: src/screens/disagreements/queue-screen.tsx
-msgid "Regions of {0} are kept apart"
 msgstr ""
 
 #: src/screens/new-task/reviewers-step.tsx
@@ -21502,6 +21498,14 @@ msgstr ""
 #: src/screens/upload/check-step.tsx
 #: src/screens/upload/live-wizard.tsx
 msgid "To fix"
+msgstr ""
+
+#: src/screens/disagreements/regrouped-lines.tsx
+msgid "To keep {object} whole, use the AI's outline."
+msgstr ""
+
+#: src/screens/disagreements/regrouped-lines.tsx
+msgid "To keep {object} whole, use the original outline."
 msgstr ""
 
 #: src/screens/disagreements/regrouped-lines.tsx

@@ -256,9 +256,14 @@ test("the settled outline draws in white after the reviewers' outlines", () => {
   });
   const drawn = reviewerOutlines(outlined);
   assert.equal(settledStageOutline(drawn, "T7", undefined).length, 2);
-  assert.equal(settledStageOutline(drawn, "T7", [0, 0]).length, 2);
-  const settled = settledStageOutline(drawn, "T7", square).at(-1);
+  assert.equal(settledStageOutline(drawn, "T7", { outline: [0, 0] }).length, 2);
+  const settled = settledStageOutline(drawn, "T7", { outline: square }).at(-1);
   assert.deepEqual([settled?.id, settled?.hex], ["T7:settled", settledHex]);
+  const parts = settledStageOutline([], "T7", { outline: square, parts: [square, square] });
+  assert.deepEqual(
+    parts.map((part) => part.id),
+    ["T7:settled:0", "T7:settled:1"],
+  );
 });
 
 test("the adjudicator's outlines carry letters only, in letter order", () => {

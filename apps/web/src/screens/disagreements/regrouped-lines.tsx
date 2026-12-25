@@ -44,10 +44,11 @@ export function RegroupedLines({
           )
         ) : null}{" "}
         {made.some((item) => item.parts) ? (
-          <Trans>
-            A split is not settled here. The training data and the consensus files keep {object}{" "}
-            whole.
-          </Trans>
+          drawn ? (
+            <Trans>To keep {object} whole, use the original outline.</Trans>
+          ) : (
+            <Trans>To keep {object} whole, use the AI's outline.</Trans>
+          )
         ) : null}
       </small>
     </div>

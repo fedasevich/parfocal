@@ -6,6 +6,7 @@ export type ReviewerOutline = {
   readonly id: string;
   readonly userId: string;
   readonly ring: readonly number[];
+  readonly parts?: Parts;
   readonly colour: Rgba;
   readonly hex: string;
 };
@@ -21,19 +22,29 @@ const white = { colour: [255, 255, 255, 255] as Rgba, hex: "#ffffff" };
 
 export const settledHex = white.hex;
 
-export function settledStageOutline<Outline extends { readonly ring: readonly number[] }>(
-  outlines: readonly Outline[],
+type Parts = readonly (readonly number[])[] | undefined;
+type Drawn = Pick<ReviewerOutline, "id" | "ring" | "colour" | "hex"> & { readonly parts?: Parts };
+
+const apart = (drawn: Drawn): Drawn[] =>
+  drawn.parts?.length
+    ? drawn.parts.map((ring, index) => ({ ...drawn, id: `${drawn.id}:${index}`, ring }))
+    : [drawn];
+
+export function settledStageOutline(
+  outlines: readonly Drawn[],
   object: string,
-  settled: readonly number[] | undefined,
-): (Outline | { id: string; ring: readonly number[]; colour: Rgba; hex: string })[] {
-  if (settled === undefined || settled.length < 6) return [...outlines];
-  return [...outlines, { id: `${object}:settled`, ring: settled, ...white }];
+  settled: { readonly outline: readonly number[]; readonly parts?: Parts } | null | undefined,
+): Drawn[] {
+  const { outline: ring = [], parts } = settled ?? {};
+  const final = { id: `${object}:settled`, ring, parts, ...white };
+  return [...outlines, ...(ring.length < 6 ? [] : [final])].flatMap(apart);
 }
 
 export type LetterOutline = {
   readonly id: string;
   readonly letter: string;
   readonly ring: readonly number[];
+  readonly parts?: Parts;
   readonly colour: Rgba;
   readonly hex: string;
 };
@@ -47,6 +58,7 @@ export function letterOutlines(object: AdjudicationObject | undefined): LetterOu
       id: `${object.object}:${entry.reviewer}`,
       letter: entry.reviewer,
       ring: entry.outline,
+      parts: entry.parts,
       ...(reviewerColours[index % reviewerColours.length] ?? white),
     }));
 }
@@ -68,6 +80,7 @@ export function reviewerOutlines(
         id: `${row.object}:${entry.user_id}`,
         userId: entry.user_id,
         ring: entry.outline,
+        parts: entry.parts,
         ...paint,
       };
     });

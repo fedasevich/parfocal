@@ -26,7 +26,7 @@ from parfocal_api.evaluation import (
     first_of_each_match,
     region_classes,
 )
-from parfocal_api.final_layers import Facts, Key, absorbed, facts_of, upheld_by
+from parfocal_api.outlines_in_force import Facts, Key, left_of, swallowed, task_facts
 from parfocal_api.permissions import Permission, require
 from parfocal_api.problems import BadRequestError
 from parfocal_api.project_access import project_grant, reads_whole
@@ -301,35 +301,6 @@ async def layer_items(
     return out
 
 
-type Shapes = dict[Key, tuple[str, uuid.UUID | None]]
-
-
-def settled_shapes(facts: Facts) -> Shapes:
-    return {
-        key: (ruling.outline_geojson, ruling.outline_from_user_id or ruling.outline_by_user_id)
-        for key, ruling in facts.adjudicated.items()
-        if ruling.outline_geojson is not None
-    }
-
-
-def agreed_redraws(facts: Facts, agreed: set[Key]) -> Shapes:
-    return {
-        key: (drawn.geometry, drawn.user_id)
-        for key in agreed
-        if (drawn := facts.redraw(key, upheld_by(key, facts))) is not None
-    }
-
-
-def final_shape(
-    key: tuple[str, int], settled: Shapes, reshaped: Shapes
-) -> tuple[str | None, list[str]]:
-    if key in settled:
-        return settled[key][0], ["reshaped", "settled"]
-    if key in reshaped:
-        return reshaped[key][0], ["reshaped"]
-    return None, []
-
-
 def kept_types(facts: Facts) -> dict[Key, uuid.UUID]:
     return {
         key: class_id
@@ -343,7 +314,7 @@ def agreed_types(facts: Facts, agreed: set[Key]) -> dict[Key, uuid.UUID]:
     found: dict[Key, uuid.UUID] = {}
     for key in agreed:
         ruling = facts.adjudicated.get(key)
-        retype = facts.retype(key, upheld_by(key, facts))
+        retype = facts.retype(key, facts.upheld(key))
         class_id = (
             (ruling.answer_class_id or ruling.kept_class_id) if ruling is not None else None
         ) or (retype.class_id if retype is not None else None)
@@ -427,33 +398,55 @@ async def consensus_items(
 ) -> list[dict[str, Any]]:
     where = await path_parts(connection, row.slide_id)
     agreed = whole.agreed.get(row.slide_id, set())
-    facts = await facts_of(connection, row.task_id, row.slide_id, whole.rulings)
+    facts = (await task_facts(connection, row.task_id, whole.rulings, row.slide_id))[row.slide_id]
     kept = kept_types(facts)
-    settled = settled_shapes(facts)
-    reshaped = agreed_redraws(facts, agreed)
-    drawn_by = {key: author for key, (_, author) in (reshaped | settled).items()}
-    wanted = (agreed | kept.keys()) - absorbed(
-        facts.merges, {key: drawn_by[key] for key in (agreed | kept.keys()) & drawn_by.keys()}
-    )
+    drawings = {
+        key: drawing
+        for key in agreed | kept.keys()
+        if (drawing := facts.agreed_drawing(key) if key in agreed else facts.settled(key))
+    }
+    gone = swallowed(facts.merges, drawings)
+    wanted = {
+        (kind, number)
+        for kind, number in agreed | kept.keys()
+        if kind != "region" or (number, "") not in gone
+    }
+
+    def drawn_as(key: Key) -> tuple[str | None, list[str]]:
+        drawing = drawings.get(key)
+        if drawing is None:
+            return None, []
+        change = "split" if drawing.parts else "reshaped"
+        return drawing.geometry, [change, *(["settled"] if facts.settled(key) else [])]
+
     types = agreed_types(facts, agreed) | kept
     out: list[dict[str, Any]] = []
     for region in await ai_regions(connection, row.result_set_id):
         key = ("region", region.number)
         if key not in wanted:
             continue
-        found, changed = final_shape(key, settled, reshaped)
+        drawing = drawings.get(key)
+        found, changed = drawn_as(key)
         ai_class = whole.classes.get((row.slide_id, region.number))
-        final_class = names.get(types[key], ai_class or UNCLASSIFIED) if key in types else ai_class
-        out.append(
-            item(
-                "region",
-                region.number,
-                shape(found or region.geojson),
-                final_class,
-                where,
-                consensus_details(key, changed, kept, ai_class, final_class),
-            )
+        pieces = (
+            [(part.split, part.geometry, part.class_id) for part in left_of(key[1], drawing, gone)]
+            if drawing is not None and drawing.parts
+            else [("", found or region.geojson, None)]
         )
+        for split, geometry, own_class in pieces:
+            class_id = own_class or types.get(key)
+            final_class = names.get(class_id, ai_class or UNCLASSIFIED) if class_id else ai_class
+            out.append(
+                item(
+                    "region",
+                    region.number,
+                    shape(geometry),
+                    final_class,
+                    where,
+                    consensus_details(key, changed, kept, ai_class, final_class),
+                    split=split,
+                )
+            )
     cells = sorted(number for kind, number in wanted if kind == "cell")
     claims = await ai_claims(
         connection,
@@ -465,7 +458,7 @@ async def consensus_items(
     for number in cells:
         key = ("cell", number)
         claim = claims.get((Letter.CELL, number))
-        found, changed = final_shape(key, settled, reshaped)
+        found, changed = drawn_as(key)
         geometry = shape(found) if found else ring_shape(claim.outline if claim else None)
         if geometry is None:
             continue

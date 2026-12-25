@@ -1,4 +1,5 @@
 import json
+from collections.abc import Iterable
 from typing import Any
 
 
@@ -15,3 +16,7 @@ def outline_of(shape: str | None) -> list[float] | None:
     if len(ring) < 3:
         return None
     return [float(value) for point in ring for value in point[:2]]
+
+
+def rings_of(shapes: Iterable[str]) -> list[list[float]]:
+    return [ring for shape in shapes if (ring := outline_of(shape)) is not None]

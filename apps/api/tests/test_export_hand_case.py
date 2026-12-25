@@ -29,7 +29,8 @@ FINAL: Expected = {
     "T2": ("=Stroma", (200, 0, 300, 100), 625),
     "T3": ("Tumor", (400, 0, 450, 100), 312.5),
     "T5": ("Tumor", (0, 200, 200, 300), 1250),
-    "T7": ("=Stroma", (300, 200, 500, 300), 1250),
+    "T7a": ("=Stroma", (300, 200, 400, 300), 625),
+    "T7b": ("=Stroma", (400, 200, 500, 300), 625),
     "T8": ("Tumor", (600, 200, 700, 300), 625),
     "T9+": ("=Stroma", (800, 200, 850, 300), 312.5),
 }
@@ -39,8 +40,8 @@ FIRST_LAYER: Expected = {
     "T2": FINAL["T2"],
     "T3": ("Tumor", (400, 0, 500, 100), 625),
     "T5": FINAL["T5"],
-    "T7a": ("=Stroma", (300, 200, 400, 300), 625),
-    "T7b": ("=Stroma", (400, 200, 500, 300), 625),
+    "T7a": FINAL["T7a"],
+    "T7b": FINAL["T7b"],
     "T8": FINAL["T8"],
     "T9+": FINAL["T9+"],
 }
@@ -164,11 +165,12 @@ def test_the_dataset_and_its_masks_hold_the_hand_values(
     version = good(head.post(f"{task}/dataset-versions", json={}), 201).json()
     layer = version["counts"]["final_layer"]["counts"]
     assert {name: count for name, count in layer.items() if count} == {
-        "confirmed": 4,
-        "edited": 3,
+        "confirmed": 3,
+        "edited": 5,
         "rejected": 1,
         "added": 1,
         "merged": 1,
+        "split": 1,
     }
     content = good(head.get(f"{task}/dataset-versions/1")).content
     with zipfile.ZipFile(io.BytesIO(content)) as archive:

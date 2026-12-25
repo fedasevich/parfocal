@@ -507,7 +507,7 @@ async def slide_objects(
             Shape(
                 row.id,
                 kind,
-                ObjectId(LETTERS[kind], row.number, person=row.person),
+                ObjectId(LETTERS[kind], row.number, row.split, person=row.person),
                 geometry,
                 row.class_id or (source.class_id if source else None),
                 None if row.class_id or source is None else source.class_name,
