@@ -154,7 +154,7 @@ def test_a_reviewed_layer_holds_the_split_the_merge_and_the_changed_type(
     slide_url = f"/api/slides/{case.here.slide}/export"
     run = good(first.get(slide_url, params={"result_set_id": str(case.here.result_set)})).json()
     names = {name: label for name, (label, _, _) in features(run, 0.25).items()}
-    assert (names["T1"], names["T7a"]) == ("Tumor", "=Stroma")
+    assert (names["T1"], names["T7"]) == ("Tumor", "=Stroma")
 
 
 def test_the_dataset_and_its_masks_hold_the_hand_values(
