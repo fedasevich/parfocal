@@ -2,6 +2,10 @@
 
 Every decision the owner has answered, newest first. Open ones are in [decisions.md](decisions.md).
 
+### The old review screens go (2026-12-25)
+
+TEST-065 (the tests fail only when the app is wrong) found that 193 tests open the first guided review, the cells page and the scripted full viewer, which nobody uses. The owner answered "Both yes", which takes the recommendation: move the tests that have no twin to the live viewer, then delete the old screens. The work is TEST-066 (the old review screens go).
+
 ### Eight choices from the tasks of 2026-12-23 (2026-12-24)
 
 The lead asked these in chat with a recommended answer each. The owner answered "i give you yes for all stuff finish all things", which takes every recommendation.
