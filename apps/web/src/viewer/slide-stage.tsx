@@ -904,6 +904,7 @@ function OpenedSlide({
                         slideId={slideId}
                         active={tool === "smart"}
                         document={annotations}
+                        latestDocument={saved.latest}
                         activeClass={activeClass}
                         loader={sharedServices}
                         openRequest={session.open}
