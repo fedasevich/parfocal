@@ -2,6 +2,20 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.136.0 (2026-12-25)
+
+### Features
+
+- PILOT-124: Undo a decision in the real viewer
+
+### Fixes
+
+- TEST-065: Let the smoke check answer the app's own time measurement
+
+### Docs
+
+- PILOT-124: Log the undo and the last releases
+
 ## v0.135.3 (2026-12-25)
 
 ### Fixes
