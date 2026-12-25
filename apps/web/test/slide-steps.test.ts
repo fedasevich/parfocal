@@ -1,100 +1,95 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { minutesLeft, slideSteps, timeLeftText } from "../src/upload/slide-steps.ts";
+import { createSlideSteps, type SlideStep } from "../src/viewer/slide-steps.ts";
 
-test("a slide still uploading is on its first step and cannot be opened", () => {
-  const steps = slideSteps({ uploaded: false, state: undefined, hasResults: true });
-  assert.equal(steps.done, 0);
-  assert.equal(steps.running, true);
-  assert.equal(steps.openable, false);
-  assert.equal(steps.rows.length, 5);
+const order = ["a", "b", "c", "d"];
+
+function setup(slideId: string) {
+  const opened: string[] = [];
+  let address = slideId;
+  let blocked = false;
+  const steps = createSlideSteps({
+    slideId,
+    open: (next) => {
+      opened.push(next);
+      if (!blocked) address = next;
+    },
+    leadsTo: (next) => address === next,
+  });
+  return {
+    steps,
+    opened,
+    block: (on: boolean) => {
+      blocked = on;
+    },
+    answer: (id: string) =>
+      steps.settle({
+        slideId: id,
+        neighbour: (step: SlideStep) => order[order.indexOf(id) + step],
+      }),
+  };
+}
+
+test("a press waits for the place of the slide and then opens the right one", () => {
+  const { steps, opened, answer } = setup("a");
+  steps.press(1);
+  assert.deepEqual(opened, []);
+  answer("a");
+  assert.deepEqual(opened, ["b"]);
 });
 
-test("a slide that waits for a worker has only the upload done and nothing running", () => {
-  const steps = slideSteps({
-    uploaded: true,
-    state: { status: "waiting", step: null },
-    hasResults: true,
-  });
-  assert.equal(steps.done, 1);
-  assert.equal(steps.running, false);
+test("three quick presses open three slides, each from its own answer", () => {
+  const { steps, opened, answer } = setup("a");
+  answer("a");
+  steps.press(1);
+  steps.press(1);
+  steps.press(1);
+  assert.deepEqual(opened, ["b"]);
+  steps.arrive("b");
+  assert.deepEqual(opened, ["b"], "the answer of slide a is not used for slide b");
+  answer("b");
+  steps.arrive("c");
+  answer("c");
+  steps.arrive("d");
+  answer("d");
+  assert.deepEqual(opened, ["b", "c", "d"]);
 });
 
-test("a running slide checks the finished steps and opens once tissue is found", () => {
-  const tiles = slideSteps({
-    uploaded: true,
-    state: { status: "processing", step: "tiles" },
-    hasResults: true,
-  });
-  assert.equal(tiles.done, 1);
-  assert.equal(tiles.running, true);
-  assert.equal(tiles.openable, false);
-  const reading = slideSteps({
-    uploaded: true,
-    state: { status: "processing", step: "results" },
-    hasResults: true,
-  });
-  assert.equal(reading.done, 3);
-  assert.equal(reading.openable, true);
-  const placing = slideSteps({
-    uploaded: true,
-    state: { status: "processing", step: "place" },
-    hasResults: true,
-  });
-  assert.equal(placing.done, 4);
-  assert.equal(placing.openable, true);
-  assert.equal(placing.finished, false);
+test("a press past the end is dropped and the one after it still counts", () => {
+  const { steps, opened, answer } = setup("d");
+  steps.press(1);
+  steps.press(1);
+  steps.press(-1);
+  answer("d");
+  assert.deepEqual(opened, ["c"]);
 });
 
-test("a finished slide has every step done", () => {
-  const steps = slideSteps({
-    uploaded: true,
-    state: { status: "ready", step: null },
-    hasResults: true,
-  });
-  assert.equal(steps.done, steps.rows.length);
-  assert.equal(steps.running, false);
-  assert.equal(steps.finished, true);
+test("opening another slide by hand drops the presses that wait", () => {
+  const { steps, opened, answer } = setup("a");
+  steps.press(1);
+  steps.arrive("d");
+  answer("d");
+  assert.deepEqual(opened, []);
 });
 
-test("a slide without results says so in place of reading them", () => {
-  const steps = slideSteps({
-    uploaded: true,
-    state: { status: "ready", step: null },
-    hasResults: false,
-  });
-  assert.equal(steps.rows[3]?.label, "No results");
+test("a step that was refused does not block the next press", () => {
+  const { steps, opened, answer, block } = setup("a");
+  answer("a");
+  block(true);
+  steps.press(1);
+  block(false);
+  steps.press(1);
+  assert.deepEqual(opened, ["b", "b"]);
 });
 
-test("a skipped slide has no steps and stays neutral", () => {
-  const steps = slideSteps({
-    uploaded: true,
-    state: { status: "skipped", step: null },
-    hasResults: true,
-  });
-  assert.equal(steps.skipped, true);
-  assert.equal(steps.failed, false);
-  assert.deepEqual(steps.rows, []);
-  assert.equal(steps.running, false);
-});
-
-test("a failed slide stops running and keeps the steps it finished", () => {
-  const steps = slideSteps({
-    uploaded: true,
-    state: { status: "failed", step: null },
-    hasResults: true,
-  });
-  assert.equal(steps.failed, true);
-  assert.equal(steps.running, false);
-  assert.equal(steps.done, 1);
-});
-
-test("the time left is rounded up and hidden until there is a rate", () => {
-  assert.equal(minutesLeft(0, 100, 10_000), null);
-  assert.equal(minutesLeft(10, 100, 1_000), null);
-  assert.equal(minutesLeft(100, 100, 10_000), null);
-  assert.equal(minutesLeft(50, 100, 60_000), 1);
-  assert.equal(minutesLeft(10, 100, 60_000), 9);
-  assert.equal(timeLeftText(null), "");
-  assert.equal(timeLeftText(3), " · about 3 min left");
+test("presses do not count while the steps are off", () => {
+  const { steps, opened, answer } = setup("a");
+  steps.press(1);
+  const turnOn = steps.turnOff();
+  steps.press(1);
+  turnOn();
+  answer("a");
+  assert.deepEqual(opened, []);
+  steps.press(1);
+  assert.deepEqual(opened, ["b"]);
 });

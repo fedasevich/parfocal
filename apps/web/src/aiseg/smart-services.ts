@@ -168,6 +168,7 @@ type SharedEntry = {
   readonly loaded: Promise<SmartServices>;
   holders: number;
   failed: () => boolean;
+  stop: () => void;
 };
 
 export function shareServices(loader: SmartServicesLoader): SmartServicesLoader {
@@ -177,10 +178,22 @@ export function shareServices(loader: SmartServicesLoader): SmartServicesLoader 
     const key = serverFirst(context) && reachesServer ? "server-first" : "browser";
     let entry = shared.get(key);
     if (entry === undefined || entry.failed()) {
-      const created: SharedEntry = { loaded: loader(context), holders: 0, failed: () => false };
+      const created: SharedEntry = {
+        loaded: loader(context),
+        holders: 0,
+        failed: () => false,
+        stop: () => undefined,
+      };
+      entry?.stop();
       created.loaded.then(
         (services) => {
           created.failed = () => services.failed?.() ?? false;
+          let stopped = false;
+          created.stop = () => {
+            if (stopped) return;
+            stopped = true;
+            services.close();
+          };
         },
         () => {
           if (shared.get(key) === created) shared.delete(key);
@@ -200,7 +213,7 @@ export function shareServices(loader: SmartServicesLoader): SmartServicesLoader 
         held.holders -= 1;
         if (held.holders > 0) return;
         if (shared.get(key) === held) shared.delete(key);
-        services.close();
+        held.stop();
       },
     }));
   };

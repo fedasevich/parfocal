@@ -11,6 +11,7 @@ import { useState } from "react";
 import { polygonToGeoJson } from "../../annotations/geojson.ts";
 import { closeDraft, type Point, type PolygonDraft } from "../../annotations/polygon-draft.ts";
 import { showUndoToast } from "../../shell/undo-toasts.tsx";
+import { useSlideStepsOff } from "../../viewer/slide-steps.ts";
 import { scaleField } from "./guided-blockers.ts";
 import { imageOfKind, stillToSlide } from "./outline-coords.ts";
 import { RedrawLayer } from "./redraw-layer.tsx";
@@ -23,6 +24,7 @@ const asksInFirstRead = (asked: string | undefined) => asked !== "aided";
 
 export function FirstReadStep({ session }: { session: ReviewSession }) {
   const { t } = useLingui();
+  useSlideStepsOff(true);
   const queryClient = useQueryClient();
   const { answers, change, saving } = useOpinionDraft(session);
   const task = useGetReviewTask(session.taskId).data;

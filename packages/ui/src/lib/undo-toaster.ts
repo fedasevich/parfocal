@@ -4,6 +4,7 @@ export type ToastOffer = {
   message: string;
   undo?: () => void;
   freeRight?: number;
+  freeBottom?: (across: { readonly left: number; readonly right: number }) => number;
 };
 
 export type ShownToast = {
@@ -11,6 +12,7 @@ export type ShownToast = {
   message: string;
   canUndo: boolean;
   freeRight?: number;
+  freeBottom?: (across: { readonly left: number; readonly right: number }) => number;
 };
 
 type Scheduler = {
@@ -67,6 +69,7 @@ export function createUndoToaster(options: UndoToasterOptions = {}): UndoToaster
         message: offer.message,
         canUndo: offer.undo !== undefined,
         ...(offer.freeRight === undefined ? {} : { freeRight: offer.freeRight }),
+        ...(offer.freeBottom === undefined ? {} : { freeBottom: offer.freeBottom }),
       },
       undo: offer.undo,
       timer,

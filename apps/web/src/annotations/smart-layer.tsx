@@ -267,7 +267,7 @@ export function SmartLayer({
     undone.current = [];
     show(idle);
     const centre = screenToSlide(camera, rect, rect.width / 2, rect.height / 2);
-    void sessionPromise().then((value) => value.prewarm(centre), ignored);
+    void sessionPromise().then((value) => value.start(centre), ignored);
   }, [camera, rect, sessionPromise, show, writeEarly]);
 
   useEffect(

@@ -2,6 +2,7 @@ import { useLingui } from "@lingui/react/macro";
 import { createContext, type RefObject, use, useCallback, useEffect, useRef } from "react";
 import type { useDecisionSaves } from "../screens/review/use-decision-saves.ts";
 import { dismissUndoToast, showUndoToast } from "../shell/undo-toasts.tsx";
+import { type Across, noticeLift, stageMargin } from "./notice-place.ts";
 
 export type DecisionUndoBridge = {
   readonly order: () => number | null;
@@ -15,12 +16,13 @@ export const idleDecisionUndo: DecisionUndoBridge = {
 
 export const DecisionUndoContext = createContext<RefObject<DecisionUndoBridge> | null>(null);
 
-const stageMargin = 16;
-
-const rightOf = (stage: HTMLElement | null) =>
+const placeOn = (stage: HTMLElement | null) =>
   stage === null
     ? {}
-    : { freeRight: window.innerWidth - stage.getBoundingClientRect().right + stageMargin };
+    : {
+        freeRight: window.innerWidth - stage.getBoundingClientRect().right + stageMargin,
+        freeBottom: (across: Across) => noticeLift(stage, across),
+      };
 
 export function useDecisionUndo({
   stage,
@@ -56,7 +58,7 @@ export function useDecisionUndo({
       const count = objects.length;
       const object = objects[0] ?? "";
       notice.current = showUndoToast({
-        ...rightOf(stage),
+        ...placeOn(stage),
         message:
           count === 1 ? t`The decision on ${object} is undone` : t`${count} decisions are undone`,
       });
@@ -91,7 +93,7 @@ export function useDecisionUndo({
   return (order: number | null, message: string) => {
     if (!allowed || order === null || !history.has(order)) return;
     notice.current = showUndoToast({
-      ...rightOf(stage),
+      ...placeOn(stage),
       message,
       undo: () => latest.current.undo(order),
     });

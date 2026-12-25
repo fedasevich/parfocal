@@ -10,6 +10,9 @@ const startable: ReadonlySet<string> = new Set([
   modelStoppedText,
 ]);
 
+export const modelIsDown = (error: unknown): boolean =>
+  error instanceof SamStartError || error instanceof SamStoppedError;
+
 export function canStartModel(message: string | null): boolean {
   return message !== null && startable.has(message);
 }

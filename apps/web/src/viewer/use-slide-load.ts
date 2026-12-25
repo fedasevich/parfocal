@@ -8,12 +8,13 @@ import {
   useListSlideResultSets,
 } from "@parfocal/api-client";
 import { okData } from "../screens/placeholder.tsx";
+import { useProjectSlideRows } from "./project-slide-rows.ts";
 import { type SlideLoad, shapeSlideLoad } from "./slide-load.ts";
 
 export type SlideLoadState =
   | { readonly state: "loading" }
   | { readonly state: "failed" }
-  | { readonly state: "ready"; readonly load: SlideLoad };
+  | { readonly state: "ready"; readonly load: SlideLoad; readonly folderKnown: boolean };
 
 export function useSlideLoad(
   projectId: string,
@@ -25,7 +26,10 @@ export function useSlideLoad(
   const projectSlidesQuery = useListProjectSlides(projectId);
   const resultSetsQuery = useListSlideResultSets(slideId);
   const project = okData(projectQuery.data);
-  const slides = okData(slidesQuery.data)?.slides;
+  const everySlide = useProjectSlideRows(projectId);
+  const firstSlides = okData(slidesQuery.data)?.slides;
+  const onFirstPage = firstSlides?.some((slide) => slide.id === slideId) ?? false;
+  const slides = onFirstPage ? firstSlides : (everySlide.data ?? firstSlides);
   const projectSlides = okData(projectSlidesQuery.data);
   const folderId = projectSlides?.find((slide) => slide.id === slideId)?.folder?.id ?? undefined;
   const folderQuery = useGetFolder(projectId, folderId ?? "", {
@@ -42,6 +46,7 @@ export function useSlideLoad(
   }
   return {
     state: "ready",
+    folderKnown: folderId === undefined || !folderQuery.isPending,
     load: shapeSlideLoad({
       project,
       slideId,

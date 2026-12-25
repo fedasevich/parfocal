@@ -13,7 +13,7 @@ import {
   slideToModel,
 } from "@parfocal/viewer-engine";
 import type { PresetPatch, PresetPatchQuery } from "./patch-reader.ts";
-import { plainFailure } from "./plain-message.ts";
+import { modelIsDown, plainFailure } from "./plain-message.ts";
 import type { ScalePresetId } from "./scale-presets.ts";
 import {
   anchorOf,
@@ -79,6 +79,7 @@ export interface SmartSession {
   removeLast(): Promise<void>;
   clearQueue(): void;
   prewarm(at: { readonly x: number; readonly y: number }): Promise<void>;
+  start(at: { readonly x: number; readonly y: number }): Promise<void>;
   pausePrewarm(): void;
   hover(at: { readonly x: number; readonly y: number }, extend?: boolean): Promise<void>;
   clearHover(): void;
@@ -151,6 +152,7 @@ export function createSmartSession(options: SmartSessionOptions): SmartSession {
   let hoverLatest: HoverRequest | null = null;
   let hoverKey: string | null = null;
   let prewarmTurn = 0;
+  let tellsFailedStart = false;
   let prewarmWaits: string | null = null;
   let kept: Draft[] = [];
   let draft: Draft | null = null;
@@ -610,9 +612,17 @@ export function createSmartSession(options: SmartSessionOptions): SmartSession {
         await modelFree(wanted);
         if (!wanted()) return;
         await embed(patch, patch.rgb, samFrame(patch));
-      } catch {
-        return;
+        tellsFailedStart = false;
+      } catch (error) {
+        if (!tellsFailedStart || closed || draft !== null || !modelIsDown(error)) return;
+        tellsFailedStart = false;
+        settle("failed", plainFailure(error, "Smart select could not start"));
       }
+    },
+
+    start(at) {
+      tellsFailedStart = true;
+      return this.prewarm(at);
     },
 
     pausePrewarm: stopPrewarm,

@@ -38,6 +38,7 @@ import { CopyIntoParfocal, RemoteSlideTag } from "./remote-slide-notice.tsx";
 import { setsOfTask } from "./result-set-state.ts";
 import { SlideNoticeList } from "./slide-notice-list.tsx";
 import { SlideStage } from "./slide-stage.tsx";
+import { useSlideStepsOff } from "./slide-steps.ts";
 import { ReviewStageComments, StageComments } from "./stage-comments.tsx";
 import { StageFocusPill, useFocusKey } from "./stage-focus.tsx";
 import type { StageSession } from "./stage-inspector.tsx";
@@ -175,6 +176,7 @@ function GuardedViewer({
   onTab: onRouteTab,
 }: EngineViewerProps) {
   const focus = layout === "focus";
+  useSlideStepsOff(focus);
   const showUi = () => {
     if (focus) onLayout?.({ layout: undefined });
   };
@@ -208,6 +210,7 @@ function GuardedViewer({
   const [peekHost, setPeekHost] = useState<HTMLElement | null>(null);
   const viewed = { peek, onPeekClose: closePeek, onPercent: setPercent, host: peekHost };
   const load = loaded.state === "ready" ? loaded.load : null;
+  const folderKnown = loaded.state === "ready" ? loaded.folderKnown : loaded.state === "failed";
   const flagged = load !== null && load.resultSets.length > 0;
   const slideAreas = useSlideAreas(slideId, flagged);
   const areas = slideAreas.areas;
@@ -629,6 +632,7 @@ function GuardedViewer({
           projectId={projectId}
           slideId={slideId}
           load={load}
+          scopeKnown={layerKnown && folderKnown}
           task={taskDetail}
           choice={modeRule.choice}
           choices={modeRule.choices}

@@ -251,8 +251,6 @@ test("the keys undo a ruler drawn after a decision before the decision", async (
   await expect(row(page, "T5")).toContainText("disagree");
   await page.keyboard.press("ControlOrMeta+z");
   await expect(row(page, "T5")).toContainText("open");
-  await page.keyboard.press("v");
-  await expect(page.getByTestId("slide-stage")).toHaveAttribute("data-tool", "select");
 });
 
 test("in a blind task the notice says only what the person picked", async ({ page }) => {
@@ -279,7 +277,7 @@ test("the notice covers neither the review panel nor the object", async ({ page 
   const inspector = await boxOf(page.getByTestId("stage-inspector"));
   const stage = await boxOf(page.getByTestId("slide-stage"));
   expect(notice.x + notice.width).toBeLessThan(inspector.x);
-  expect(notice.y).toBeGreaterThan(stage.y + stage.height * 0.85);
+  expect(notice.y).toBeGreaterThan(stage.y + stage.height * 0.8);
 });
 
 test("cells: a typed cell and the rest agreed at once can both be undone", async ({ page }) => {

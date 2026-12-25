@@ -24,6 +24,7 @@ type ProgressPopoverProps = {
   seenPercent?: number | undefined;
   onWholeSlide?: (() => void) | undefined;
   wholeSlideTitle?: string | undefined;
+  placeKnown?: boolean | undefined;
   position: number;
   slideTotal: number;
   submittedCount: number;
@@ -87,6 +88,7 @@ function ReviewProgressPopover({
   seenPercent,
   onWholeSlide,
   wholeSlideTitle,
+  placeKnown = true,
   position,
   slideTotal,
   submittedCount,
@@ -152,24 +154,26 @@ function ReviewProgressPopover({
       <Zone
         title={t`Whole task`}
         end={
-          <span className="text-caption text-fg-dim tabular-nums">
+          <span className={cn("text-caption text-fg-dim tabular-nums", !placeKnown && "invisible")}>
             <Trans>
               {submittedCount} of {slideTotal} submitted
             </Trans>
           </span>
         }
       >
-        <ProgressBar
-          value={taskPercent}
-          label={
-            <>
-              <Trans>
-                Slide <b>{position}</b> of {slideTotal}
-              </Trans>
-            </>
-          }
-          valueText={`${taskPercent}%`}
-        />
+        <div className={placeKnown ? undefined : "invisible"}>
+          <ProgressBar
+            value={taskPercent}
+            label={
+              <>
+                <Trans>
+                  Slide <b>{position}</b> of {slideTotal}
+                </Trans>
+              </>
+            }
+            valueText={`${taskPercent}%`}
+          />
+        </div>
         <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-body-sm">
           <dt className="flex items-center gap-1.5 text-fg-dim">
             <Icon name="calendar" className="text-fg-faint" />
@@ -180,7 +184,7 @@ function ReviewProgressPopover({
             <Icon name="clock" className="text-fg-faint" />
             <Trans>Time left</Trans>
           </dt>
-          <dd className="m-0 text-right">{timeLeft}</dd>
+          <dd className={cn("m-0 text-right", !placeKnown && "invisible")}>{timeLeft}</dd>
         </dl>
       </Zone>
       <div className="flex items-center justify-between gap-2.5">
