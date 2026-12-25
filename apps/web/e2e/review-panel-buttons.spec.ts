@@ -26,7 +26,7 @@ test("the Guided button starts guided review on the slide and decides an object"
   await expect(objects).toHaveAttribute("data-ready", "true", { timeout: 25_000 });
   await expect(objects).toHaveAttribute("data-guided", "true");
   await expect(switcher(page).getByRole("radio", { name: "Guided" })).toBeChecked();
-  const heading = objects.getByRole("heading");
+  const heading = objects.getByRole("heading", { level: 2 });
   const before = (await heading.textContent()) ?? "";
   await objects.getByRole("button", { name: /Agree/ }).first().click();
   await expect(heading).not.toHaveText(before);

@@ -30,6 +30,29 @@ export function ContextChip({ className, ...props }: ComponentProps<"span">) {
   );
 }
 
+const spareGrow = { first: "grow-[1000]", second: "grow-[30]", last: "grow" } as const;
+
+export function ContextSpare({
+  turn,
+  children,
+}: {
+  turn: keyof typeof spareGrow;
+  children: ReactNode;
+}) {
+  return (
+    <span
+      data-slot="context-spare"
+      className={cn(
+        "flex h-6 min-w-0 max-w-max basis-0 flex-wrap items-center overflow-hidden",
+        spareGrow[turn],
+      )}
+    >
+      <span className="h-6 w-0" />
+      {children}
+    </span>
+  );
+}
+
 export function ContextToggle({
   pressed,
   ...props
