@@ -1,4 +1,4 @@
-# XXXX. Counting rules have a number and a signed evaluation never moves
+# 0458. Counting rules have a number and a signed evaluation never moves
 
 - Date: 2026-12-25
 - Status: Accepted
