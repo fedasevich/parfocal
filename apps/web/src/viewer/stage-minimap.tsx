@@ -46,6 +46,7 @@ import type { ViewerModule } from "./magnification-control.tsx";
 import { viewportRect } from "./stage-geometry.ts";
 import type { StageSession } from "./stage-inspector.tsx";
 import { type ShownTravel, useShownTravel } from "./travel-signal.ts";
+import { usePointerNear } from "./use-pointer-near.ts";
 import { viewReadout } from "./view-readout.ts";
 import type { SlideOverview, ViewerEngine } from "./viewer-engine.ts";
 
@@ -447,6 +448,10 @@ const PlacedMinimap = memo(function PlacedMinimap({
   const shown =
     held !== null ||
     (measured && (route !== null || minimap.size !== null) && fitsCanvas(size, scored));
+  const near = usePointerNear(
+    frame,
+    shown ? { x: drawnPlace.x, y: drawnPlace.y, ...outerBox(drawnSize, slideRect, extra) } : null,
+  );
   useMainPopoutSync({
     viewport,
     magnification,
@@ -485,6 +490,7 @@ const PlacedMinimap = memo(function PlacedMinimap({
           data-target={route?.object}
           className="pointer-events-auto"
           size={drawnSize}
+          faded={near}
           image={{ src: image.src ?? "", width: slide.width, height: slide.height }}
           title={
             route ? (

@@ -91,5 +91,5 @@ export function useEngineAreaNav(
   );
   useHotkeys(bindings, onFire);
 
-  return { current, visited, goTo, travelling };
+  return { current, visited, goTo, travelling, order };
 }

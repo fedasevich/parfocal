@@ -6,6 +6,7 @@ import { areaRoleText, areaRows } from "../screens/viewer/area-nav.ts";
 import { DockCard, useDocked } from "./inspector-slots.tsx";
 import type { ViewerModule } from "./magnification-control.tsx";
 import { areasUnsized, rankSize, type SlideAreaEntry } from "./slide-areas.ts";
+import { StageEdgeCues } from "./stage-edge-cues.tsx";
 import { showTravel } from "./travel-signal.ts";
 import { useEngineAreaNav } from "./use-engine-area-nav.ts";
 import type { ViewerEngine } from "./viewer-engine.ts";
@@ -91,6 +92,13 @@ export function AreaKeys({
           </Zone>
         </DockCard>
       ) : null}
+      <StageEdgeCues
+        engine={session.engine}
+        areas={areas}
+        order={nav.order}
+        current={travelling === null ? nav.current : null}
+        onGoTo={nav.goTo}
+      />
       <span
         hidden
         data-testid="area-visits"
