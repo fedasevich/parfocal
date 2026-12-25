@@ -42,6 +42,7 @@ import { setsOfTask } from "./result-set-state.ts";
 import { SlideNoticeList } from "./slide-notice-list.tsx";
 import { SlideStage } from "./slide-stage.tsx";
 import { useSlideStepsOff } from "./slide-steps.ts";
+import { StageCameraMemory } from "./stage-camera-memory.tsx";
 import { ReviewStageComments, StageComments } from "./stage-comments.tsx";
 import { StageFocusPill, useFocusKey } from "./stage-focus.tsx";
 import type { StageSession } from "./stage-inspector.tsx";
@@ -427,6 +428,19 @@ function GuardedViewer({
   const extras = (session: StageSession) => (
     <>
       <StageStartCamera engine={session.engine} slideId={slideId} start={start} />
+      <StageCameraMemory
+        engine={session.engine}
+        stage={session.stage}
+        userId={me}
+        slideId={slideId}
+        recalls={
+          start === undefined &&
+          object === undefined &&
+          !guided &&
+          !cells &&
+          stageLayoutOf(layout) !== "compare"
+        }
+      />
       <HomeEngine engine={session.engine} onEngine={onHomeEngine} />
       <StageMinimap
         engine={session.engine}

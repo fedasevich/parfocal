@@ -90,3 +90,30 @@ test("a new task passes both choices on to its reviewers", async ({ page }) => {
       .getByRole("radio", { name: "Least sure first" }),
   ).toBeChecked();
 });
+
+test("a display setting the task locks is read-only text with the task's reason", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const original = window.fetch.bind(window);
+    window.fetch = async (input, init) => {
+      const response = await original(input, init);
+      const url = input instanceof Request ? input.url : String(input);
+      if (!response.ok || !/\/my-display$/.test(new URL(url, location.href).pathname)) {
+        return response;
+      }
+      const body = (await response.clone().json()) as { task: { locks?: object } };
+      const locks = { ...body.task.locks, order: "Everyone sees the same order" };
+      return new Response(JSON.stringify({ ...body, task: { ...body.task, locks } }), {
+        status: response.status,
+        headers: response.headers,
+      });
+    };
+  });
+  await openGuided(page);
+  await tab(page, "Display").click();
+  const display = page.getByTestId("stage-display");
+  await expect(display.getByText("Locked by RT-16: everyone sees the same order")).toBeVisible();
+  await expect(display.getByRole("radiogroup", { name: "Answer buttons" })).toHaveCount(1);
+  await expect(display.getByRole("radiogroup", { name: "Order" })).toHaveCount(0);
+});

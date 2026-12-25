@@ -51,6 +51,8 @@ test("the progress popover shows the task, the slide and the way to the neighbou
     return box ? content.right - box.right : Number.POSITIVE_INFINITY;
   });
   expect(spill).toBeLessThanOrEqual(0);
+  await popover.getByRole("button", { name: "Next slide" }).click();
+  await expect(page).not.toHaveURL(new RegExp(tumor044));
 });
 
 test("Go to on a comment thread moves the camera to its area", async ({ page }) => {

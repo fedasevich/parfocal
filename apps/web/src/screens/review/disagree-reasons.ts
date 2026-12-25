@@ -53,6 +53,17 @@ export function reasonDraft(
   return { reasons, reason_class_id: withClass?.classId ?? null };
 }
 
+export function notACellDraft(
+  item: { readonly kind: Kind; readonly class_name: string },
+  classes: ProjectClass[],
+) {
+  const options = disagreeOptions(item.kind, item.class_name, classes);
+  const labels = options
+    .filter((option) => option.code === "not_a_cell")
+    .map((option) => option.label);
+  return reasonDraft(labels, options);
+}
+
 const isType = (option: ReasonOption) => option.code === "wrong_class";
 
 const deniesType = (option: ReasonOption) =>

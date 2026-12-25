@@ -49,3 +49,35 @@ test("a zone where the AI is unsure opens at its first open cell, by mouse, and 
   await saved;
   await expect(bar).toHaveAttribute("data-chosen", "keep");
 });
+
+for (const via of ["button", "key"] as const) {
+  test(`Rest look right agrees with every open cell of the open zone by ${via}, and Undo opens them again`, async ({
+    page,
+  }) => {
+    await sampleRandomCells(page);
+    await page.goto(`/projects/${p07}/slides/${a1}?task=${rt14}&mode=review&answers=none`);
+    await expect(panel(page)).toHaveAttribute("data-ready", "true", { timeout: 25_000 });
+    const zones = panel(page).getByRole("list", { name: "Zones where the AI is unsure" });
+    const rest = zones.getByRole("button", { name: /^Rest look right/ });
+    await expect(rest).toHaveCount(0);
+    await zones.getByRole("button", { name: /^Zone 1(?!\d)/ }).click();
+    await expect(rest).toBeEnabled();
+    const answered = async () => Number(await panel(page).getAttribute("data-answered-cells"));
+    const before = await answered();
+    const sent = page.waitForRequest(
+      (request) => request.method() !== "GET" && /decisions/.test(request.url()),
+    );
+    if (via === "button") await rest.click();
+    else await page.keyboard.press("Shift+K");
+    const body = JSON.stringify((await sent).postDataJSON());
+    await expect(rest).toBeDisabled();
+    const added = (await answered()) - before;
+    expect(added).toBeGreaterThan(1);
+    expect(body.match(/"agree"/g)).toHaveLength(added);
+    const toast = page.locator('[data-slot="undo-toast-host"] [data-slot="toast"]');
+    await expect(toast).toContainText(`${added} cells marked agree`);
+    await toast.getByRole("button", { name: "Undo" }).click();
+    await expect.poll(answered).toBe(before);
+    await expect(rest).toBeEnabled();
+  });
+}
