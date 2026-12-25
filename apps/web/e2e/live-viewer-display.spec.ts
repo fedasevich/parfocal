@@ -16,7 +16,7 @@ async function parts(page: Page) {
   return shown.map((entry) => entry.part);
 }
 
-test("the score cutoff sets low objects apart on the slide and keeps every row in the list", async ({
+test("the width, the colour choice and the score cutoff reach the review objects, and the cutoff keeps every row in the list", async ({
   page,
 }) => {
   await openLiveObjects(page);
@@ -24,6 +24,10 @@ test("the score cutoff sets low objects apart on the slide and keeps every row i
   const listed = await rows.count();
   expect(listed).toBeGreaterThan(3);
   await tab(page, /^Display/);
+  await display(page).getByRole("radio", { name: "3 px" }).click();
+  await expect(outlines(page)).toHaveAttribute("data-width", "3");
+  await display(page).getByRole("radio", { name: "Score", exact: true }).click();
+  await expect(outlines(page)).toHaveAttribute("data-color-by", "score");
   const cutoff = display(page).getByRole("slider", { name: "Score cutoff" });
   await cutoff.focus();
   await page.keyboard.press("Home");
