@@ -403,7 +403,9 @@ test("outside a task the card agrees with the cell a click picks", async ({ page
   }
 });
 
-test("hovering a slide with many cells keeps every frame inside the budget", async ({ page }) => {
+test("hovering a slide with many cells keeps every frame inside the budget", {
+  tag: "@budget",
+}, async ({ page }) => {
   await page.addInitScript(() => Object.assign(window, { __parfocalFake: { cellSample: 200 } }));
   await page.goto(`/projects/${p07}/slides/${cellsSlide}?task=${rt14}&mode=cells`);
   await expect(page.getByTestId("slide-stage")).toHaveAttribute("data-state", "ready", {
