@@ -142,17 +142,19 @@ test("a researcher is offered upload and a new task on Home and in the top bar",
 });
 
 test("only a project owner is offered sign off and disagreements on a task", async ({ page }) => {
-  const tasksAs = async (who: string) => {
+  const disagreements = page.getByRole("menuitem", { name: "Disagreements" });
+  const openMenuAs = async (who: string) => {
     await page.goto(`/projects/${p07}?tab=tasks&as=${who}`);
     const more = page.getByTestId("task-row-menu").first();
     await expect(more).toBeVisible({ timeout: 20_000 });
     await more.click();
     await expect(page.getByRole("menuitem", { name: "Details" })).toBeVisible();
-    return page.getByRole("menuitem", { name: "Disagreements" });
   };
-  await expect(await tasksAs("DH")).toBeVisible();
+  await openMenuAs("DH");
+  await expect(disagreements).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(await tasksAs("SM")).toHaveCount(0);
+  await openMenuAs("SM");
+  await expect(disagreements).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(page.getByRole("button", { name: "Sign off", exact: true })).toHaveCount(0);
 });

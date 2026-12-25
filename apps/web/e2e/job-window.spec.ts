@@ -116,7 +116,6 @@ test("cancelling a run stops every unfinished slide and Undo brings the run back
     page.getByText("Run cancelled. Slides that finished keep their results."),
   ).toBeVisible();
   await expect(page.getByRole("dialog", { name: /running/ })).toHaveCount(0);
-  await showTray(page);
   await expect(tray(page)).toContainText("Upload into P07");
   await expect(tray(page)).not.toContainText("tumor_052 and tumor_060");
   await page.getByRole("button", { name: "Undo" }).click();

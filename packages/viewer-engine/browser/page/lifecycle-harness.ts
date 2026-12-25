@@ -1,5 +1,6 @@
 import "./frame-probe.ts";
 import { Deck } from "@deck.gl/core";
+import { BitmapLayer } from "@deck.gl/layers";
 import {
   type Camera,
   createViewerEngine,
@@ -24,6 +25,7 @@ export interface LifecycleSlide {
   readonly x: number;
   readonly y: number;
   readonly sleepWhenIdle: boolean;
+  readonly fadeFrameMs?: number;
 }
 
 export interface LifecycleState {
@@ -44,6 +46,7 @@ export interface FlightState {
 
 export interface LifecycleHarness {
   readonly prototypes: { readonly deck: object };
+  readonly fadeFrames: () => number[];
   open(slide: LifecycleSlide): Promise<void>;
   settle(timeoutMs: number): Promise<void>;
   state(): LifecycleState;
@@ -81,12 +84,43 @@ function mounted(): { engine: ViewerEngine; route: VivRoute } {
   return { engine, route };
 }
 
+function frameClock(frameMs: number): () => number {
+  let time = 0;
+  const tick = () => {
+    time += frameMs;
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  return () => time;
+}
+
+const fadeFrames = new Map<string, Set<number>>();
+
+function recordFade(clock: () => number): void {
+  type Shaded = {
+    readonly id: string;
+    setShaderModuleProps: (props: { layer?: { opacity?: number } }) => void;
+  };
+  const prototype = BitmapLayer.prototype as unknown as Shaded;
+  const original = prototype.setShaderModuleProps;
+  prototype.setShaderModuleProps = function (this: Shaded, props) {
+    const opacity = props.layer?.opacity ?? 1;
+    if (opacity < 1) {
+      fadeFrames.set(this.id, (fadeFrames.get(this.id) ?? new Set()).add(clock()));
+    }
+    original.call(this, props);
+  };
+}
+
 async function open(slide: LifecycleSlide): Promise<void> {
   close();
+  const fadeClock = slide.fadeFrameMs === undefined ? undefined : frameClock(slide.fadeFrameMs);
+  if (fadeClock !== undefined) recordFade(fadeClock);
   const factory = vivRendererFactory({
     decodeWorkers: slide.workers,
     useDevicePixels: 1,
     sleepWhenIdle: slide.sleepWhenIdle,
+    ...(fadeClock === undefined ? {} : { tileFade: { now: fadeClock } }),
     onError: (error) => {
       errors.push(error.message);
     },
@@ -135,6 +169,7 @@ function close(): void {
 
 window.lifecycleHarness = {
   prototypes: { deck: Deck.prototype },
+  fadeFrames: () => [...fadeFrames.values()].map((frames) => frames.size),
   open,
   settle: (timeoutMs) => mounted().route.whenIdle(AbortSignal.timeout(timeoutMs)),
   state: () => {

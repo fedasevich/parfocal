@@ -267,10 +267,10 @@ test("a GeoJSON chosen in the card is saved with its alignment and listed in Lay
   expect(saved.features[1]?.geometry.coordinates[0]?.[2]).toEqual([1695, 935]);
   await expect(panel.getByTestId("add-result-progress")).toBeVisible();
 
-  await makeReady(page, slideId, "tumor_044_model.geojson");
+  const toast = page.getByText("tumor_044_model.geojson added").waitFor({ timeout: 30_000 });
+  await Promise.all([toast, makeReady(page, slideId, "tumor_044_model.geojson")]);
   await expect(rows).toHaveCount(before + 1, { timeout: 15_000 });
   await expect(panel).toHaveCount(0);
-  await expect(page.getByText("tumor_044_model.geojson added")).toBeVisible();
   await expect(stage).toHaveAttribute("data-state", "ready");
 });
 
@@ -323,11 +323,11 @@ test("a CSV of cells dropped on the slide is previewed as points, checked, mappe
   const chosen = (await fakeOf(page)).chosen[0] as { class_mappings: unknown[] };
   expect(chosen.class_mappings).toEqual([{ source_name: "Epithelium", class_id: stromaId }]);
 
-  await makeReady(page, slideId, "tumor_044_cells.csv");
+  const toast = page.getByText("tumor_044_cells.csv added").waitFor({ timeout: 30_000 });
+  await Promise.all([toast, makeReady(page, slideId, "tumor_044_cells.csv")]);
   await expect(rows).toHaveCount(before + 1, { timeout: 15_000 });
   await expect(rows.filter({ hasText: "CSV import" })).toHaveCount(1);
   await expect(panel).toHaveCount(0);
-  await expect(page.getByText("tumor_044_cells.csv added")).toBeVisible();
 });
 
 test("a stored heatmap is drawn on the slide and listed in Layers with colour maps", async ({

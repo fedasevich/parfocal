@@ -44,7 +44,7 @@ export function TaskRowMenu({
   onReassign?: (() => void) | undefined;
   taskId: string;
   code: string;
-  review: boolean;
+  review: boolean | undefined;
   signedOff: boolean;
   manages: boolean;
   notify?: ((message: ReactNode) => void) | undefined;
@@ -64,7 +64,7 @@ export function TaskRowMenu({
     setBusy(false);
   };
   const outputs = review && signedOff;
-  const hasDataset = !review || signedOff;
+  const hasDataset = review === false || signedOff;
   const count = dataFiles.length;
   const hasTeamActions = onNudge !== undefined || onReassign !== undefined;
   return (

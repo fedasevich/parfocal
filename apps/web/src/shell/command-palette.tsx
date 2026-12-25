@@ -1,9 +1,10 @@
-import { lazy, Suspense, useCallback, useRef } from "react";
+import { Suspense, useCallback, useRef } from "react";
 import { useBindings } from "../keys/personal-keys.ts";
 import { useHotkeys } from "../keys/use-hotkeys.ts";
+import { lazyPart } from "./lazy-part.ts";
 import { useOverlay } from "./overlays.ts";
 
-const PaletteDialog = lazy(() => import("./command-palette-dialog.tsx"));
+const PaletteDialog = lazyPart(() => import("./command-palette-dialog.tsx"));
 
 export function CommandPalette() {
   const overlay = useOverlay();

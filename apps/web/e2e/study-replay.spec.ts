@@ -159,7 +159,11 @@ test("a recorded session replays the slide and the screen of the moment under th
   expect(Math.abs(shown - origin - (await timeOf(page)))).toBeLessThan(400);
 
   const map = page.getByTestId("replay-camera");
-  await clickStrip(page, (at("load", true) + 4500) / total);
+  const zoomedIn = events.filter(
+    (event) => event.k === "camera" && event.t - origin > at("load", true),
+  );
+  expect(zoomedIn.length).toBeGreaterThan(0);
+  await clickStrip(page, ((zoomedIn.at(-1)?.t ?? origin) - origin + 1000) / total);
   await expect(map.getByTestId("slide-thumb")).toBeVisible();
   const overview = map.getByTestId("slide-thumb");
   await expect(overview).toHaveAttribute("src", /\/api\/tenant\/study-slides\//);

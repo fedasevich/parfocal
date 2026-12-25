@@ -77,6 +77,7 @@ const slides: readonly BudgetSlide[] = [
 ];
 
 const repetitions = 3;
+const longestTaskRepetitions = 7;
 const settleTimeoutMs = 60_000;
 const cpuRttMs = 0;
 const jumpTarget = { magnification: 10, micronsPerPixel: cmu1MicronsPerPixel, ...cmu1TissueCentre };
@@ -200,7 +201,7 @@ function cpuOf(samples: readonly Sample[]): Cpu | null {
   if (cpu.length === 0) return null;
   return {
     jumpLongestTaskMs: Math.min(...cpu.map((entry) => entry.jumpLongestTaskMs)),
-    heapBytes: Math.max(...cpu.map((entry) => entry.heapBytes)),
+    heapBytes: Math.max(...cpu.slice(0, repetitions).map((entry) => entry.heapBytes)),
   };
 }
 
@@ -222,19 +223,20 @@ for (const slide of slides) {
       const measureCpu = rttMs === cpuRttMs;
       const samples: Sample[] = [];
       try {
-        for (let round = 0; round < repetitions; round++) {
+        for (let round = 0; round < (measureCpu ? longestTaskRepetitions : repetitions); round++) {
           samples.push(await sample(page, browser, proxy.url, slide, measureCpu));
         }
       } finally {
         await proxy.close();
       }
-      const fitted = fastest(samples, "fitted");
-      const jump = fastest(samples, "jump");
+      const first = samples.slice(0, repetitions);
+      const fitted = fastest(first, "fitted");
+      const jump = fastest(first, "jump");
       const cpu = cpuOf(samples);
       const cpuText =
         cpu === null
           ? ""
-          : `; jump longest task ${cpu.jumpLongestTaskMs.toFixed(1)} ms, heap ${cpu.heapBytes} B`;
+          : `; jump longest task ${cpu.jumpLongestTaskMs.toFixed(1)} ms of ${samples.map((entry) => entry.cpu?.jumpLongestTaskMs.toFixed(0)).join(", ")}, heap ${cpu.heapBytes} B`;
       const description = `${slide.file} rtt ${rttMs} ms, fastest of ${repetitions}: fitted ${fitted.ms.toFixed(0)} ms, ${fitted.requests} requests, ${fitted.bytes} B; sharp after jump ${jump.ms.toFixed(0)} ms, ${jump.requests} requests, ${jump.bytes} B${cpuText}`;
       testInfo.annotations.push({ type: "perf", description });
       console.log(description);

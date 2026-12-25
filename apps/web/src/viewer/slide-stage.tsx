@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import { TopStack, TopStackProvider } from "@parfocal/ui/components/top-stack";
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSharedSmartServices } from "../aiseg/shared-smart-services.ts";
 import {
   loadSmartServices,
@@ -62,6 +62,7 @@ import { useDecisionSaveStatus } from "../screens/review/use-decision-queue.ts";
 import { annotateRailActions, annotateToolOfAction } from "../screens/viewer-tools/rails.ts";
 import { useDeveloperMode } from "../shell/developer-mode.ts";
 import { readDeviceSettings } from "../shell/device-settings.ts";
+import { lazyPart } from "../shell/lazy-part.ts";
 import { useMagnificationLabel } from "../shell/magnification-label-setting.ts";
 import { useSavedOutlineMode } from "../shell/outline-mode-setting.ts";
 import { useSavedOutlineTier } from "../shell/outline-tier-setting.ts";
@@ -128,7 +129,7 @@ type Phase =
 
 type ViewerTool = string;
 
-const LabLayer = lazy(() => import("./lab-layer.tsx"));
+const LabLayer = lazyPart(() => import("./lab-layer.tsx"));
 
 type Session = {
   readonly engine: ViewerEngine;

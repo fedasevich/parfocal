@@ -1,5 +1,5 @@
 import { createRootRoute, Outlet, useMatches } from "@tanstack/react-router";
-import { lazy, Suspense } from "react";
+import { Suspense } from "react";
 import { FeedbackHost } from "../feedback/feedback-host.tsx";
 import { useAppliedLocale } from "../i18n/app-i18n.tsx";
 import { KeyBindingsProvider } from "../keys/keycap-bindings.tsx";
@@ -10,6 +10,7 @@ import { CommandPalette } from "../shell/command-palette.tsx";
 import { useAppliedDensity } from "../shell/density.ts";
 import { GlobalShell } from "../shell/global-shell.tsx";
 import { NotFoundPage, ServerErrorPage } from "../shell/issue-pages.tsx";
+import { lazyPart } from "../shell/lazy-part.ts";
 import { useAppliedLengthUnits } from "../shell/length-units-setting.ts";
 import { useAppliedOutlineMode } from "../shell/outline-mode-setting.ts";
 import { overlaySearch } from "../shell/overlays.ts";
@@ -25,11 +26,11 @@ import { insideTaskWindow } from "../study/study-window.ts";
 import { useAnalyticsConsentSync } from "../telemetry/consent-sync.ts";
 import { useRememberReturnPage } from "../viewer/use-return-page.ts";
 
-const HelpHost = lazy(() => import("../help/help-host.tsx"));
-const AppTourHost = lazy(() => import("../app-tour/tour-host.tsx"));
-const PageTitle = lazy(() => import("../shell/page-title.ts"));
-const StudyGuardHost = lazy(() => import("../study/study-guard-host.tsx"));
-const ParticipantHost = lazy(() => import("../study/participant-host.tsx"));
+const HelpHost = lazyPart(() => import("../help/help-host.tsx"));
+const AppTourHost = lazyPart(() => import("../app-tour/tour-host.tsx"));
+const PageTitle = lazyPart(() => import("../shell/page-title.ts"));
+const StudyGuardHost = lazyPart(() => import("../study/study-guard-host.tsx"));
+const ParticipantHost = lazyPart(() => import("../study/participant-host.tsx"));
 
 export const Route = createRootRoute({
   validateSearch: overlaySearch,

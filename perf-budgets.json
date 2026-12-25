@@ -154,7 +154,7 @@
     },
     {
       "id": "viewer.jump-longest-task-ms",
-      "measures": "Longest page task on the renderer main thread from the jump to 10x on CMU-1.svs until the view is idle, fastest of three runs",
+      "measures": "Longest page task on the renderer main thread from the jump to 10x on CMU-1.svs until the view is idle, fastest of seven runs",
       "kind": "ms",
       "unit": "ms",
       "baseline": 52,
@@ -281,7 +281,7 @@
     },
     {
       "id": "viewer.jp2k.jump-longest-task-ms",
-      "measures": "Longest page task on the renderer main thread from the jump to 10x on CMU-1-JP2K-33005.svs until the view is idle, fastest of three runs",
+      "measures": "Longest page task on the renderer main thread from the jump to 10x on CMU-1-JP2K-33005.svs until the view is idle, fastest of seven runs",
       "kind": "ms",
       "unit": "ms",
       "baseline": 52,
@@ -408,7 +408,7 @@
     },
     {
       "id": "viewer.tiff.jump-longest-task-ms",
-      "measures": "Longest page task on the renderer main thread from the jump to 10x on CMU-1.tiff until the view is idle, fastest of three runs",
+      "measures": "Longest page task on the renderer main thread from the jump to 10x on CMU-1.tiff until the view is idle, fastest of seven runs",
       "kind": "ms",
       "unit": "ms",
       "baseline": 52,

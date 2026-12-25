@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { appendFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
-import { test as base } from "@playwright/test";
+import { test as base, type Page } from "@playwright/test";
 import { isAllowed } from "./a11y-allowlist.ts";
 
 export * from "@playwright/test";
@@ -40,7 +40,18 @@ export function routeOf(address: string): string | null {
   return scene === null ? path : `${path}?scene=${scene}`;
 }
 
+const slowdown = Number(process.env["PARFOCAL_E2E_SLOWDOWN"] ?? 1);
+
+async function slowDown(page: Page): Promise<void> {
+  const session = await page.context().newCDPSession(page);
+  await session.send("Emulation.setCPUThrottlingRate", { rate: slowdown });
+}
+
 export const test = base.extend<{ accessible: undefined }>({
+  context: async ({ context }, use) => {
+    if (slowdown > 1) context.on("page", (page) => void slowDown(page).catch(() => undefined));
+    await use(context);
+  },
   accessible: [
     async ({ page }, use, testInfo) => {
       await use(undefined);
@@ -85,6 +96,8 @@ export const test = base.extend<{ accessible: undefined }>({
       scannedStates.add(scanKey);
       const scan = async () => {
         const results = await new AxeBuilder({ page })
+          .setLegacyMode()
+          .options({ resultTypes: ["violations"] })
           .withTags(wcagTags)
           .exclude("[data-base-ui-focus-guard]")
           .analyze();

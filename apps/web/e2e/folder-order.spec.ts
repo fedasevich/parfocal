@@ -28,10 +28,12 @@ test("folders can be dragged, moved from the menu, set to start collapsed, and k
 
   await folderRow(first).getByTestId("folder-row-menu").click();
   await page.getByRole("menuitem", { name: "Move down" }).click();
+  await expect(page.getByRole("menu")).toHaveCount(0);
   await expect.poll(() => groupNames(page)).toEqual([second, third, first, ...initial.slice(3)]);
 
   await folderRow(third).getByTestId("folder-row-menu").click();
   await page.getByRole("menuitemcheckbox", { name: "Start collapsed" }).click();
+  await expect(page.getByRole("menu")).toHaveCount(0);
   await expect(
     folderRow(third).getByRole("button", { name: `Folder ${third}`, exact: true, expanded: false }),
   ).toBeVisible();

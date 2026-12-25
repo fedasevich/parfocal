@@ -57,3 +57,9 @@ A per row trigger query can flip to a bad plan as the table grows. The audit cha
 A control that passes the target size rule only by the space around it fails when its neighbours move. The layers row name was 20 px tall and passed while the comment badge column kept other targets away. When PROTO-208 (the layers row measure uses the full width) let the name span that column, axe reported `target-size` in the 280 px panel test of `layers-tree.spec.ts` on both attempts. The name button is now 24 px tall. Give every pointer target 24 by 24 px of its own.
 
 A press to paint budget that moves the camera cannot hold the desktop number on a CI runner. The decision press (key k in guided mode) takes about 19 ms on a Mac with a GPU and a steady 180 ms on the GitHub runner, with no long task and with the cell retype press, which moves no camera, at 14 ms on the same runner. The likely cause is that the runner draws the WebGL slide in software, so the frame after the camera move is slow whatever the page code does (not confirmed on the runner) (TEST-063, the decision press spec keeps 100 ms off CI and 250 ms on CI).
+
+Slow the processor to see a chance failure every time. `PARFOCAL_E2E_SLOWDOWN=5` in front of `playwright test` in `apps/web` slows every page 5 times (TEST-065, the tests fail only when the app is wrong). Six of the 27 tests on the list of 2026-12-25 had found a real fault, so look for one first ([result](../results/2026-12-25-tests-that-fail-by-chance.md)).
+
+A message that goes away needs its wait to start before the action that causes it, as in `Promise.all([toast.waitFor(), action()])`. A wait that starts after three other checks finds it gone.
+
+A test that passes can be wrong in the same way. The guided review pan test pressed H, which guided review does not have, and passed only because the zoom before it still ran. After an action check what it changed and by how much, never only that something changed.

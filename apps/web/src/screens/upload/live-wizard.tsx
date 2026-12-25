@@ -20,7 +20,8 @@ import { Hint, Zone } from "@parfocal/ui/components/zone";
 import { lazyText } from "@parfocal/ui/lib/lazy-text";
 import { cn } from "@parfocal/ui/lib/utils";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { type DragEvent, lazy, type ReactNode, Suspense, useRef, useState } from "react";
+import { type DragEvent, type ReactNode, Suspense, useRef, useState } from "react";
+import { lazyPart } from "../../shell/lazy-part.ts";
 import {
   type DroppedItem,
   type DropRecord,
@@ -106,7 +107,7 @@ function goingUp(
   return { slides: slides.length, results: results.length };
 }
 
-const ServerCheck = lazy(() => import("./server-check.tsx"));
+const ServerCheck = lazyPart(() => import("./server-check.tsx"));
 
 export function LiveWizard({
   project,

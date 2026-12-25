@@ -12,7 +12,7 @@ import { IconButton } from "@parfocal/ui/components/icon-button";
 import type { PersonInfo } from "@parfocal/ui/components/person";
 import { personFromProfile } from "@parfocal/ui/lib/avatar-colours";
 import { useLocation, useMatches, useParams } from "@tanstack/react-router";
-import { lazy, type ReactNode, Suspense, useEffect } from "react";
+import { type ReactNode, Suspense, useEffect } from "react";
 import { canOpenAdmin } from "../screens/admin/admin-access.ts";
 import { openAdjudications } from "../screens/my-work/to-review-rows.ts";
 import { projectColour } from "../screens/palette.ts";
@@ -24,6 +24,7 @@ import { Bell } from "./bell.tsx";
 import { ConnectionBanner } from "./connection-banner.tsx";
 import { destinations } from "./destinations.ts";
 import { JobsTrayProvider } from "./jobs-tray.tsx";
+import { lazyPart } from "./lazy-part.ts";
 import { MaintenanceBanner } from "./maintenance-banner.tsx";
 import { useOverlay } from "./overlays.ts";
 import { canCreateProjects, seesAiRuns } from "./project-creation.ts";
@@ -35,11 +36,11 @@ import { ShellSidebarContext } from "./sidebar-toggle.tsx";
 import { narrowWindow, useMedia } from "./use-media.ts";
 import { ShellWorkspaceSwitcher, workspaceBrand } from "./workspace-switcher.tsx";
 
-const NewProjectDrawer = lazy(async () => ({
+const NewProjectDrawer = lazyPart(async () => ({
   default: (await import("../screens/project/drawers.tsx")).NewProjectDrawer,
 }));
 
-const ShellJobs = lazy(async () => ({
+const ShellJobs = lazyPart(async () => ({
   default: (await import("./shell-jobs.tsx")).ShellJobs,
 }));
 

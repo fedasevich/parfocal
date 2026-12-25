@@ -9,7 +9,7 @@ import {
 } from "@parfocal/ui/components/dropdown-menu";
 import { Icon } from "@parfocal/ui/components/icon";
 import { useNavigate } from "@tanstack/react-router";
-import { lazy, Suspense, useState } from "react";
+import { Suspense, useState } from "react";
 import { downloadSlideExport, slideExportChoices } from "../annotations/slide-export.ts";
 import {
   downloadTrainingDataset,
@@ -17,9 +17,10 @@ import {
   type TaskExportKind,
   taskExportChoices,
 } from "../annotations/task-export.ts";
+import { lazyPart } from "../shell/lazy-part.ts";
 import { showUndoToast } from "../shell/undo-toasts.tsx";
 
-const PatchExportDialog = lazy(async () => ({
+const PatchExportDialog = lazyPart(async () => ({
   default: (await import("./patch-export-dialog.tsx")).PatchExportDialog,
 }));
 

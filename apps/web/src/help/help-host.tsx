@@ -1,14 +1,15 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@parfocal/ui/components/button";
 import { useMatches } from "@tanstack/react-router";
-import { lazy, Suspense, useEffect } from "react";
+import { Suspense, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { useShortTour } from "../app-tour/use-short-tour.ts";
+import { lazyPart } from "../shell/lazy-part.ts";
 import { offerShows, tourFinished } from "./tour-progress.ts";
 import { setTourOfferShown, useHelpOpen, useTouring, useTourOfferSlot } from "./tour-state.ts";
 import { useSavedTour } from "./use-saved-tour.ts";
 
-const HelpDialog = lazy(async () => ({
+const HelpDialog = lazyPart(async () => ({
   default: (await import("./help-dialog.tsx")).HelpDialog,
 }));
 

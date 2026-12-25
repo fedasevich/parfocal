@@ -152,7 +152,7 @@ test("an adjudication press paints quickly @budget", async ({ page }) => {
   await page.goto(`${base}/adjudicate?stage=sent`);
   await expect(page.getByText("0 of 3 decided").first()).toBeVisible();
   const times: number[] = [];
-  for (let round = 0; round < 2; round += 1) {
+  for (let round = 0; round < 3; round += 1) {
     await armPressTiming(page, {
       selector: "body",
       attribute: "text",

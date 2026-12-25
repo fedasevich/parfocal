@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "./a11y.ts";
+import { cameraAtRest } from "./camera-rest.ts";
 import { hidePanelWhilePanning } from "./parts.ts";
 
 const p07 = "00000000-0000-4000-8003-000000000007";
@@ -33,10 +34,15 @@ async function noPrototypePictures(page: Page) {
   expect(stills).toHaveLength(0);
 }
 
-for (const [name, path] of [
-  ["full viewer in a task", fullViewer],
-  ["guided review", guided],
-  ["annotate task", annotateTaskViewer],
+const centreOf = async (page: Page) => {
+  const [x = Number.NaN, y = Number.NaN] = ((await cameraOf(page)) ?? "").split(",").map(Number);
+  return { x, y };
+};
+
+for (const [name, path, grab] of [
+  ["full viewer in a task", fullViewer, "h"],
+  ["guided review", guided, "hold Space"],
+  ["annotate task", annotateTaskViewer, "h"],
 ] as const) {
   test(`the ${name} draws the real slide and pans and zooms it`, async ({ page }) => {
     await page.goto(path);
@@ -52,13 +58,21 @@ for (const [name, path] of [
       await page.mouse.wheel(0, -400);
       await expect.poll(() => cameraOf(page)).not.toBe(current);
     }
-    const zoomed = await cameraOf(page);
-    await page.keyboard.press("h");
+    await cameraAtRest(page);
+    const zoomed = await centreOf(page);
+    if (grab === "h") {
+      await page.keyboard.press("h");
+      await expect(stage).toHaveAttribute("data-tool", "hand");
+    } else {
+      await page.keyboard.down("Space");
+    }
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.mouse.down();
     await page.mouse.move(box.x + box.width / 2 - 150, box.y + box.height / 2 - 80, { steps: 8 });
     await page.mouse.up();
-    await expect.poll(() => cameraOf(page)).not.toBe(zoomed);
+    if (grab === "hold Space") await page.keyboard.up("Space");
+    await expect.poll(async () => (await centreOf(page)).x).toBeGreaterThan(zoomed.x + 10);
+    expect((await centreOf(page)).y).toBeGreaterThan(zoomed.y + 5);
   });
 }
 

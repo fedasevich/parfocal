@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "./a11y.ts";
+import { cameraAtRest } from "./camera-rest.ts";
 
 const p07 = "00000000-0000-4000-8003-000000000007";
 const tumor044 = "00000000-0000-4000-8005-000000000005";
@@ -65,8 +66,10 @@ test("in Annotate a drawn region joins the layers tree and the measurement list 
   await page.goto(`/projects/${p07}/slides/${tumor044}?mode=annotate&tab=objects`);
   const stage = page.getByTestId("slide-stage");
   await expect(stage).toHaveAttribute("data-state", "ready", { timeout: 15_000 });
+  await cameraAtRest(page);
   const box = (await stage.boundingBox()) ?? { x: 0, y: 0 };
   await page.keyboard.press("p");
+  await expect(stage).toHaveAttribute("data-tool", "polygon");
   await page.keyboard.press("1");
   const corners = [
     [420, 250],

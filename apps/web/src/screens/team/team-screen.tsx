@@ -670,7 +670,7 @@ function TeamTaskLineMenu({
   const detail = okData(useGetReviewTask(task.id).data);
   const mayManage = useCanStartTask(task.project.id, false);
   const firstSlide = detail?.slides[0]?.slide_id;
-  const review = detail?.kind !== "annotate";
+  const review = detail === undefined ? undefined : detail.kind !== "annotate";
   return (
     <TaskRowMenu
       taskId={task.id}

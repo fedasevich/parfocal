@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "./a11y.ts";
+import { cameraAtRest } from "./camera-rest.ts";
 
 const p07 = "00000000-0000-4000-8003-000000000007";
 const rt14 = "00000000-0000-4000-8007-000000000014";
@@ -37,18 +38,10 @@ async function drawRegion(page: Page, from: [number, number], to: [number, numbe
 const camera = async (page: Page) =>
   ((await page.getByTestId("slide-host").getAttribute("data-camera")) ?? "").split(",").map(Number);
 
-async function settledCamera(page: Page) {
-  let before: number[] = [];
-  await expect
-    .poll(async () => {
-      const now = await camera(page);
-      const still = now.length > 0 && now.every((value, index) => value === before[index]);
-      before = now;
-      return still;
-    })
-    .toBe(true);
-  return before;
-}
+const farthest = (now: number[], wanted: number[]) =>
+  now.length === wanted.length
+    ? Math.max(...now.map((value, index) => Math.abs(value - (wanted[index] ?? Number.NaN))))
+    : Number.POSITIVE_INFINITY;
 
 async function openThread(page: Page, title: string) {
   await page.getByRole("tab", { name: /Comments/ }).click();
@@ -80,8 +73,12 @@ test("a #Region name reaches the same region for a reader who cannot see every r
   await page.keyboard.press("Enter");
   expect((await posted).postData() ?? "").toMatch(/#\[#Region 2\|area:\d+,\d+,\d+,\d+\]/);
   const link = thread.locator('[data-slot="comment-link"]', { hasText: "#Region 2" });
+  await cameraAtRest(page);
+  const start = await camera(page);
   await link.click();
-  const researcher = await settledCamera(page);
+  await expect.poll(async () => farthest(await camera(page), start)).toBeGreaterThan(1);
+  await cameraAtRest(page);
+  const researcher = await camera(page);
 
   await page.evaluate(() => {
     const key = "parfocal.fake.posted-threads";
@@ -100,11 +97,7 @@ test("a #Region name reaches the same region for a reader who cannot see every r
   await expect(page.getByRole("option", { name: /Region 3/ })).toHaveCount(0);
   await page.keyboard.press("Escape");
   await blind.locator('[data-slot="comment-link"]', { hasText: "#Region 2" }).click();
-  const reader = await settledCamera(page);
-  expect(reader.length).toBe(researcher.length);
-  reader.forEach((value, index) => {
-    expect(Math.abs(value - (researcher[index] ?? Number.NaN))).toBeLessThan(0.5);
-  });
+  await expect.poll(async () => farthest(await camera(page), researcher)).toBeLessThan(0.5);
 });
 
 test("a notification opens its object from the bell", async ({ page }) => {

@@ -14,7 +14,7 @@ import { NotificationsSkeleton } from "@parfocal/ui/components/notifications-ske
 import { Popover, PopoverContent, PopoverTrigger } from "@parfocal/ui/components/popover";
 import { CountBadge } from "@parfocal/ui/components/tag";
 import { useQueryClient } from "@tanstack/react-query";
-import { lazy, Suspense, useEffect } from "react";
+import { Suspense, useEffect } from "react";
 import { plainReferenceText } from "../annotations/reference-token-parse.ts";
 import { now } from "../clock.ts";
 import { relativeTime } from "../screens/format.ts";
@@ -23,13 +23,14 @@ import { okData } from "../screens/placeholder.tsx";
 import { defaultIdleLockMinutes } from "../session/lock-rules.ts";
 import { detailOf, inFilter, kindIcons, payloadText, titleOf } from "./activity.ts";
 import { destinations } from "./destinations.ts";
+import { lazyPart } from "./lazy-part.ts";
 import { chimeUnlessHeld, playChime, readStatNotice, shownInBell } from "./notification-gate.ts";
 import { notificationLinker } from "./notification-links.ts";
 import { useOverlay } from "./overlays.ts";
 import { readingHold } from "./reading-hold.ts";
 import { useGoTo } from "./router-link.tsx";
 
-const NotificationsPanel = lazy(async () => ({
+const NotificationsPanel = lazyPart(async () => ({
   default: (await import("@parfocal/ui/components/notifications-panel")).NotificationsPanel,
 }));
 

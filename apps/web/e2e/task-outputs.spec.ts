@@ -1,7 +1,9 @@
 import { readFile } from "node:fs/promises";
 import { expect, type Page, test } from "./a11y.ts";
+import { holdApi, releaseApi } from "./hold-api.ts";
 
 const p07 = "00000000-0000-4000-8003-000000000007";
+const annotateTask = "00000000-0000-4000-8007-000000000021";
 const rt09 = "00000000-0000-4000-8007-000000000009";
 
 const dataFileNames = [
@@ -70,6 +72,7 @@ test("a task that is still in review has no dataset, report or data files in its
   await page.goto(`/projects/${p07}?tab=tasks`);
   const open = page
     .getByTestId("task-row")
+    .filter({ hasText: /RT-\d+/ })
     .filter({ hasText: /In review|Assigned/ })
     .first();
   await expect(open).toBeVisible();
@@ -124,4 +127,27 @@ test("the Dataset page sits inside the app shell", async ({ page }) => {
   await page.goto(`/tasks/${rt09}/dataset`);
   await expect(page.getByTestId("dataset-screen")).toBeVisible();
   await expect(page.getByRole("navigation").first()).toBeVisible();
+});
+
+test("the row menu of an annotate task offers its dataset before the task details arrive", async ({
+  page,
+}) => {
+  await holdApi(page, `/api/review-tasks/${annotateTask}`);
+  await page.goto(`/projects/${p07}?tab=tasks`);
+  const row = page.getByTestId("task-row").filter({ hasText: "AT-21" });
+  await row.getByTestId("task-row-menu").click();
+  await expect(page.getByRole("menuitem", { name: "Dataset" })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: "Evaluation", exact: true })).toHaveCount(0);
+  await releaseApi(page);
+});
+
+test("a task row gives no status until the states of the task have arrived", async ({ page }) => {
+  await holdApi(page, "/states");
+  await page.goto(`/projects/${p07}?tab=tasks`);
+  const row = page.getByTestId("task-row").filter({ hasText: "RT-09" });
+  await expect(row).toBeVisible();
+  await expect(row).not.toContainText("Assigned");
+  await expect(page.getByTestId("tasks-toolbar")).not.toContainText(/Assigned\s*5/);
+  await releaseApi(page);
+  await expect(row).toContainText("Signed off");
 });
