@@ -1,4 +1,4 @@
-import type { TaskKind } from "@parfocal/api-client";
+import type { StartMode, TaskKind } from "@parfocal/api-client";
 import type { ViewerTab } from "../screens/viewer/viewer-scenes.ts";
 import { lookOnlyLayer, type ViewerAccess } from "./viewer-access.ts";
 import { layoutChromeOf, type StageLayout } from "./viewer-layout.ts";
@@ -25,6 +25,14 @@ export type ModeRule = {
   readonly choices: readonly ModeChoice[];
   readonly noCellSample: boolean;
 };
+
+export function startingModeOf(task: {
+  readonly kind: TaskKind;
+  readonly start_mode: StartMode;
+}): ModeChoice {
+  if (task.kind === "annotate") return "annotate";
+  return task.start_mode === "viewer" ? "review" : "guided";
+}
 
 export function workspaceOf(mode: ViewerMode): SlideWorkspace {
   return mode === "annotate" ? "annotate" : "look";

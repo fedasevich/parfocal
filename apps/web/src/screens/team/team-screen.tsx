@@ -53,6 +53,7 @@ import { Navigate, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useState } from "react";
 import { showUndoToast } from "../../shell/undo-toasts.tsx";
 import { useCanStartTask } from "../../viewer/start-task-with-slide.tsx";
+import { startingModeOf } from "../../viewer/viewer-mode.ts";
 import { andJoin, formatDayMonth, parseDay } from "../format.ts";
 import { TaskTimingPanel } from "../kpi/task-timing-panel.tsx";
 import { failedToLoad, LoadFailed } from "../load-failed.tsx";
@@ -680,6 +681,7 @@ function TeamTaskLineMenu({
       signedOff={false}
       manages={mayManage}
       firstSlide={firstSlide}
+      slidesMode={detail && startingModeOf(detail)}
       testId="team-task-menu"
       onDetails={onDetails}
       onNudge={mayManage ? onNudge : undefined}

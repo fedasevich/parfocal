@@ -20,6 +20,7 @@ import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { now } from "../../clock.ts";
 import { slideLink } from "../../shell/slide-link.ts";
+import { startingModeOf } from "../../viewer/viewer-mode.ts";
 import { andJoin, formatClock, formatDayMonth, formatDue, relativeTime } from "../format.ts";
 import { failedToLoad, LoadFailed } from "../load-failed.tsx";
 import { okData } from "../placeholder.tsx";
@@ -154,7 +155,12 @@ export function TaskDetailsDrawer({
           {firstSlide ? (
             <Link
               className={buttonVariants({ variant: "secondary" })}
-              {...slideLink({ projectId: task.project_id, slideId: firstSlide, taskId: task.id })}
+              {...slideLink({
+                projectId: task.project_id,
+                slideId: firstSlide,
+                taskId: task.id,
+                mode: startingModeOf(task),
+              })}
             >
               <Trans>Open slides</Trans>
             </Link>

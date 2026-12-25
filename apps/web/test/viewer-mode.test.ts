@@ -14,6 +14,7 @@ import {
   modeOfWorkspace,
   type PanelFacts,
   panelTabOf,
+  startingModeOf,
   type ViewerMode,
   viewerModeOf,
   viewerModes,
@@ -362,4 +363,10 @@ test("a slide that cannot open turns every tab, tool and answer off", () => {
     assert.equal(panel.openFailed, true);
   }
   assert.equal(viewerPanelOf("annotate", editAccess, annotateFacts).rail, true);
+});
+
+test("a task opens in the mode it was given", () => {
+  assert.equal(startingModeOf({ kind: "review", start_mode: "guided" }), "guided");
+  assert.equal(startingModeOf({ kind: "review", start_mode: "viewer" }), "review");
+  assert.equal(startingModeOf({ kind: "annotate", start_mode: "viewer" }), "annotate");
 });

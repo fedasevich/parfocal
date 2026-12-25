@@ -14,7 +14,7 @@ import type { SlideSearch } from "../search/route-searches.ts";
 import { NotFoundPage, ServerErrorPage } from "../shell/issue-pages.tsx";
 import { slidePath } from "../shell/slide-link.ts";
 import { refusedByServer } from "./refused-by-server.ts";
-import type { ViewerMode } from "./viewer-mode.ts";
+import { startingModeOf, type ViewerMode } from "./viewer-mode.ts";
 
 export function firstOpenSlide(
   task: ReviewTaskDetail | undefined,
@@ -63,7 +63,7 @@ export function TaskSlideRedirect({
     Object.entries({
       ...kept,
       task: taskId,
-      mode: task.kind === "annotate" ? "annotate" : mode,
+      mode: mode === "guided" || task.kind === "annotate" ? startingModeOf(task) : mode,
       tab: kept["tab"] === "review" ? "objects" : kept["tab"],
     }).filter(([, value]) => value !== undefined),
   ) as unknown as SlideSearch;

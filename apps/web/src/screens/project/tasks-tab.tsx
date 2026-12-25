@@ -50,6 +50,7 @@ import { type ReactNode, useState } from "react";
 import { now } from "../../clock.ts";
 import type { ProjectSearch } from "../../search/route-searches.ts";
 import { useCanStartTask } from "../../viewer/start-task-with-slide.tsx";
+import { startingModeOf } from "../../viewer/viewer-mode.ts";
 import { andJoin, formatDue, plural, relativeTime } from "../format.ts";
 import { failedToLoad, LoadFailed } from "../load-failed.tsx";
 import { okData } from "../placeholder.tsx";
@@ -613,6 +614,7 @@ function TaskRow({
             signedOff={status.label === "Signed off"}
             manages={mayManage}
             firstSlide={firstSlide}
+            slidesMode={startingModeOf(task)}
             nudgeTitle={canNudge ? t`Nudge ${andJoin(nudgeNames)}` : undefined}
             onNudge={canNudge ? () => void sendNudge() : undefined}
             notify={notify}

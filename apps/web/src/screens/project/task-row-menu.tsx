@@ -16,6 +16,7 @@ import { IconButton } from "@parfocal/ui/components/icon-button";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 import { slideLink } from "../../shell/slide-link.ts";
+import type { ViewerMode } from "../../viewer/viewer-mode.ts";
 import { dataFiles, dataFormats, saveExports } from "../evaluation/task-outputs.tsx";
 
 export function TaskRowMenu({
@@ -26,6 +27,7 @@ export function TaskRowMenu({
   manages,
   projectId,
   firstSlide,
+  slidesMode,
   nudgeTitle,
   onNudge,
   onReassign,
@@ -39,6 +41,7 @@ export function TaskRowMenu({
 }: {
   projectId: string;
   firstSlide: string | undefined;
+  slidesMode: ViewerMode | undefined;
   nudgeTitle?: string | undefined;
   onNudge?: (() => void) | undefined;
   onReassign?: (() => void) | undefined;
@@ -90,7 +93,11 @@ export function TaskRowMenu({
           {firstSlide ? (
             <DropdownMenuItem
               data-testid="task-slides"
-              render={<Link {...slideLink({ projectId, slideId: firstSlide, taskId })} />}
+              render={
+                <Link
+                  {...slideLink({ projectId, slideId: firstSlide, taskId, mode: slidesMode })}
+                />
+              }
             >
               <Icon name="eye" />
               <Trans>Slides</Trans>

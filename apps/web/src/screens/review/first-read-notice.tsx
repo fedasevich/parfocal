@@ -3,10 +3,12 @@ import { useGetReviewTask } from "@parfocal/api-client";
 import { Icon } from "@parfocal/ui/components/icon";
 import { TextLink } from "@parfocal/ui/components/text-link";
 import { Link } from "@tanstack/react-router";
+import { slideLink } from "../../shell/slide-link.ts";
 import { okData } from "../placeholder.tsx";
 
 export function FirstReadNotice({ taskId, slideId }: { taskId: string; slideId: string }) {
-  const drawn = okData(useGetReviewTask(taskId).data)?.drawn ?? false;
+  const task = okData(useGetReviewTask(taskId).data);
+  const drawn = task?.drawn ?? false;
   return (
     <div className="grid justify-items-start gap-2" data-testid="first-read-notice">
       <Icon name="eye-off" size="lg" className="text-fg-dim" />
@@ -30,18 +32,18 @@ export function FirstReadNotice({ taskId, slideId }: { taskId: string; slideId: 
           </Trans>
         )}
       </p>
-      <TextLink
-        render={
-          <Link
-            to="/tasks/$taskId/guided"
-            params={{ taskId }}
-            search={{ slide: slideId }}
-            data-testid="first-read-link"
-          />
-        }
-      >
-        <Trans>Record my first read</Trans>
-      </TextLink>
+      {task ? (
+        <TextLink
+          render={
+            <Link
+              {...slideLink({ projectId: task.project_id, slideId, taskId, mode: "guided" })}
+              data-testid="first-read-link"
+            />
+          }
+        >
+          <Trans>Record my first read</Trans>
+        </TextLink>
+      ) : null}
     </div>
   );
 }

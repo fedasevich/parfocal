@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-25
 
+- PROTO-201 (a review opened from its link): the Slides link of a task and Open slides in its details now carry the mode the task starts in, so the first cell is current and J steps on. Found on the way and fixed: the setting Starts in, Guided review or The full viewer, was saved and shown but read by nothing, so every task opened in the guided review. One rule, startingModeOf, now decides for every link that opens a task.
 - PILOT-115 (viewer code reread): in compare, the Linked bar was cut off on both sides in a narrow window and lay on top of the control that turns a pane when the tools are at the bottom. The bar wraps now, the turn control has its own place above it, and the angle field is 24 px high. A browser test measures both.
 - PILOT-123 (one Tab stop per object list): the AI objects of an annotate task, the Review list and the sampled cells each take one Tab stop through useListStop, arrow keys, Home and End move inside, and a list row in focus keeps Up and Down for itself. The layers tree of drawn shapes still has several Tab stops per row.
 - PILOT-116: published 8 UI baseline pictures (add only) to the production bucket parfocal-dev-eu under ui-visual/, for the AI call, the cell hover card and two new stories. 1,134 entries became 1,138, nothing deleted. The storage of 8 small pictures is inside the free 10 GB, so $0.
