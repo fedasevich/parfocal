@@ -28,12 +28,14 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   timeout: 60_000,
+  expect: { timeout: 20_000 },
   grepInvert: /@quarantine/,
   globalSetup: "./global-setup.ts",
   reporter: process.env.CI
     ? [["list"], ["json", { outputFile: "test-results/report.json" }]]
     : [["list"]],
   use: {
+    actionTimeout: 30_000,
     baseURL: origin,
     channel: "chrome",
     headless: true,

@@ -1,4 +1,4 @@
-import { test as base, expect, type Page } from "@playwright/test";
+import { type BrowserContext, test as base, expect, type Page } from "@playwright/test";
 import { call, field, readSession, signIn } from "./support.ts";
 import { purgeWorkspace, researcherWorkspace } from "./workspaces.ts";
 
@@ -8,7 +8,22 @@ export interface Researcher {
   tenantId: string;
 }
 
+const slowdown = Number(process.env["PARFOCAL_E2E_SLOWDOWN"] ?? 1);
+
+async function slowDown(page: Page): Promise<void> {
+  const session = await page.context().newCDPSession(page);
+  await session.send("Emulation.setCPUThrottlingRate", { rate: slowdown });
+}
+
+export function slowed(context: BrowserContext): BrowserContext {
+  if (slowdown > 1) context.on("page", (page) => void slowDown(page).catch(() => undefined));
+  return context;
+}
+
 export const test = base.extend<{ researcher: Researcher }>({
+  context: async ({ context }, use) => {
+    await use(slowed(context));
+  },
   researcher: [
     async ({ page }, use) => {
       await signIn(page, "/");
