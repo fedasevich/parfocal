@@ -993,3 +993,32 @@ Still open, not measured:
 - `sam/inference-engine.ts`: the graphics card is only watched for a loss after both models have loaded, and a request in the short time before a failed start is known gets the wrong message.
 - `learner/type-learner.ts`: after `forget`, `predict` answers from the old model until the next `train`. Not checked whether the app does this.
 - `pixel-source/tiff/directory.ts` and `tiff-source.ts`: only the tile offsets are reset after a failed load, not the byte counts, and a probe may read a level before its offsets are there. Both plausible, not confirmed.
+
+## Second opinion on the web half
+
+Gemini 4 Carbon read the web half of the changes up to `01171e4d` and made 15 claims. Each was tried on `8bbad2d0` first. Browser tests ran against the dev server with the fake API, one worker. Findings are numbered from 211.
+
+| No. | Severity | Place | What is wrong and how to repeat it | Before | After | What was done |
+| --- | --- | --- | --- | --- | --- | --- |
+| 211 | serious | `viewer/annotate-task-panel.tsx`, claim 1 | A slide is checked although the last confirmation was refused. Press D, press Mark slide checked, and let the confirmation fail with 503. An edit made while the check waits is sent beside or after it. | The check is sent after the refused save, and before the later edit | The check stops and says that the last change was not saved. A later edit is saved first | Fixed with one ordered queue in `annotations/ai-saves.ts`. |
+| 212 | serious | the same place, found while testing claim 1 | A shape drawn right before Mark slide checked is still in its own save queue when the check is sent. | `check` is sent and `objects` is not | `objects`, then `check` | Fixed. The queue also waits for the drawn shapes and stops when one was not saved. |
+| 213 | medium | the same place, claim 3 | Undo of a saved split leaves the new part in the object list and in the counts. | 7 rows | 6 rows | Fixed. A removed part leaves the cached layer. |
+| 214 | serious | `annotations/ai-edit.ts`, claim 4 | Retype C1 to Lymphocyte, which is refused, and to Mitosis before the answer. Undo then saves the refused Lymphocyte. With an undo waiting behind the refused change, an untouched cell gets an edited copy. | Undo gives Lymphocyte, and 2 requests | Undo gives Tumor, and 1 request | Fixed. Later edits move onto what the server has. A refused edit goes to Redo when no later edit touched the same cell, so a drawn outline is not lost. |
+| 215 | medium | `viewer/annotate-task-panel.tsx`, claim 5 | D twice quickly in the guided check confirms one cell. D right after a retype sends a confirmation for the retyped cell. | 1 of 2 cells, Confirm enabled | 2 of 2 cells, Confirm disabled | Fixed. A waiting save counts as the state of the cell. |
+| 216 | medium | `annotations/smart-layer.tsx`, claim 2 | Outline a cell and start another model, or press Start the model, before Accept. The outline is deleted. | 0 proposals | 1 proposal, and Accept saves it | Fixed. The found outlines no longer belong to the closed session. |
+| 217 | medium | `query-client.ts`, claim 8 | A submitted slide stays To review in the slide list and is not counted, because the list is not asked for again. | The list stays valid | The list is out of date after a submit | Fixed, with a test in `test/query-client.test.ts`. |
+| 218 | medium | `screens/viewer/lazy-embedding-features.ts`, claim 11 | One failed load stops the learner on that slide for good. | 1 load, every later call fails | The next call loads again | Fixed, with a test in `test/lazy-embedding-features.test.ts`. |
+
+Findings 211 to 215 are covered by `e2e/annotate-save-order.spec.ts`, where all eight tests fail without the fix, and by `test/ai-saves.test.ts`. Finding 216 is covered by `e2e/smart-select.spec.ts`.
+
+Claims that were wrong:
+
+- Claim 6 (a stale version after a failed save): no request of the API lowers the version of a copy, so a version that is too high cannot stay. The new queue reads the version from the cached layer and keeps none of its own.
+- Claim 12 (an outline jumps after Space during a drag): read in the code, not tested. The outline keeps its distance to the pointer, and the pan moves the slide with the pointer. A press on an edge adds a point with or without Space.
+- Claim 14 (Try again in the comments shows no loading): a browser test passed on the old code, because a query without data goes back to loading when it is asked again.
+
+Not looked at yet:
+
+- Claims 7, 9, 10, 13 and 15 (detail levels of a streamed run, renders in compare, an encode started by hover, the sidebar in a narrow window, and state set after the coverage effect ended).
+- The second half of claim 2 (no message when the model fails to load again after Start the model), the projects with more than 200 slides in claim 8, and the stopped workers in claim 11.
+- In a window 1280 pixels wide, the side panel covered the Accept button of the proposals bar after the model was changed to Best. Seen once in a test, not looked into.
