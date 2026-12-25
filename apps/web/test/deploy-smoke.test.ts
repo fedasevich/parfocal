@@ -5,6 +5,7 @@ import {
   blocksWrite,
   countsAsConsoleError,
   isApiCall,
+  isOwnMeasurement,
   report,
   sameOrigin,
 } from "../smoke/watch.ts";
@@ -28,6 +29,15 @@ test("every write to the API is blocked except signing in", () => {
   assert.equal(blocksWrite("DELETE", `${app}/api/annotations/a1`, app), true);
   assert.equal(blocksWrite("POST", `${app}/api/auth/sign-in`, app), false);
   assert.equal(blocksWrite("POST", "https://eu.posthog.com/e", app), false);
+});
+
+test("only the app's own time measurement is answered by the check itself", () => {
+  const times = `${app}/api/me/timing-events`;
+  assert.equal(isOwnMeasurement("POST", times, app), true);
+  assert.equal(blocksWrite("POST", times, app), true);
+  assert.equal(isOwnMeasurement("DELETE", times, app), false);
+  assert.equal(isOwnMeasurement("POST", `${times}/clear`, app), false);
+  assert.equal(isOwnMeasurement("POST", `${app}/api/projects`, app), false);
 });
 
 test("a 401 is expected only while signed out", () => {

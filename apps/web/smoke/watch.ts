@@ -34,6 +34,13 @@ export function blocksWrite(method: string, address: string, origin: string): bo
   return !new URL(address).pathname.startsWith(allowedWritePrefix);
 }
 
+const measurementPath = "/api/me/timing-events";
+
+export function isOwnMeasurement(method: string, address: string, origin: string): boolean {
+  if (!blocksWrite(method, address, origin)) return false;
+  return method.toUpperCase() === "POST" && new URL(address).pathname === measurementPath;
+}
+
 const THUMBNAIL_PATH = /^\/api\/slides\/[^/]+\/thumbnail$/;
 
 export function apiFailed(status: number, signedOut: boolean, path = ""): boolean {
@@ -76,6 +83,10 @@ export async function watch(context: BrowserContext, origin: string): Promise<Wa
   let signedOut = true;
   await context.route("**/*", async (route) => {
     const request = route.request();
+    if (isOwnMeasurement(request.method(), request.url(), origin)) {
+      await route.fulfill({ status: 200, json: {} });
+      return;
+    }
     if (blocksWrite(request.method(), request.url(), origin)) {
       problems.push({
         kind: "write",
