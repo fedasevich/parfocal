@@ -18375,6 +18375,14 @@ msgstr ""
 msgid "Slides lists every slide with its stain, its AI results and its review state. Press a slide to open it, or tick two to compare them."
 msgstr ""
 
+#: src/screens/dataset/dataset-screen.tsx
+msgid "Slides of one folder can be on both sides, and a merged region can be in it twice. Freeze a new version before you train a model."
+msgstr ""
+
+#: src/screens/dataset/dataset-screen.tsx
+msgid "Slides of one folder can be on both sides. Freeze a new version before you train a model."
+msgstr ""
+
 #: ../../packages/ui/src/components/review-popovers.tsx
 msgid "Slides of this folder"
 msgstr ""

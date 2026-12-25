@@ -578,6 +578,20 @@ async def edited_since(connection: AsyncConnection, task_id: uuid.UUID, moment: 
     )
 
 
+async def merged_by_someone(connection: AsyncConnection, task_id: uuid.UUID) -> bool:
+    return bool(
+        await connection.scalar(
+            select(
+                exists().where(
+                    review_edits.c.task_id == task_id,
+                    review_edits.c.retired.is_not(None),
+                    answers_in_force(review_edits),
+                )
+            )
+        )
+    )
+
+
 async def status_of(connection: AsyncConnection, task: Any) -> FinalLayerStatus | None:
     if task.kind != TaskKind.REVIEW:
         return None
@@ -593,6 +607,10 @@ async def status_of(connection: AsyncConnection, task: Any) -> FinalLayerStatus 
         task.signed_off_at is not None
         and first.task_version == await signed_version(connection, task.id)
         and not await edited_since(connection, task.id, built_at)
+        and (
+            all("merged" in layer.counts for layer in layers)
+            or not await merged_by_someone(connection, task.id)
+        )
     )
     return FinalLayerStatus(
         build=first.build,

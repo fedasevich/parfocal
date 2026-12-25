@@ -91,7 +91,7 @@ function objectsLine(objects: number, slides: number): string {
 
 function splitLine(split: SplitCounts): string {
   const training = plural(split.training, { one: "# slide", other: "# slides" });
-  const way = split.split_by === "folder" ? ", by folder" : "";
+  const way = split.split_by === "folder" ? ", by folder" : ", by slide";
   return `${training} for training, ${split.validation} for validation${way}`;
 }
 
@@ -527,11 +527,13 @@ function Filters({
 
 function VersionRow({
   version,
+  review,
   downloading,
   onDownload,
   onPatches,
 }: {
   version: DatasetVersion;
+  review: boolean;
   downloading: boolean;
   onDownload: () => void;
   onPatches: () => void;
@@ -562,6 +564,24 @@ function VersionRow({
             data-testid={`dataset-version-${version.number}-split`}
           >
             {splitLine(version.counts.split)}
+          </p>
+        ) : null}
+        {version.counts.split && version.counts.split.split_by !== "folder" ? (
+          <p
+            className="m-0 text-caption text-fg-dim"
+            data-testid={`dataset-version-${version.number}-by-slide`}
+          >
+            {review ? (
+              <Trans>
+                Slides of one folder can be on both sides, and a merged region can be in it twice.
+                Freeze a new version before you train a model.
+              </Trans>
+            ) : (
+              <Trans>
+                Slides of one folder can be on both sides. Freeze a new version before you train a
+                model.
+              </Trans>
+            )}
           </p>
         ) : null}
         <p className="m-0 text-caption text-fg-faint">
@@ -949,6 +969,7 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
                     <VersionRow
                       key={version.id}
                       version={version}
+                      review={review}
                       downloading={downloading === `version-${version.number}`}
                       onDownload={() => void download(version.number)}
                       onPatches={() => setPatchesOf(version.number)}
