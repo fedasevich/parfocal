@@ -103,6 +103,7 @@ import {
   StageShapeFateBar,
 } from "./stage-shape-edit.tsx";
 import { StageSlideMarks, sampleOf, useSampleCollapsed } from "./stage-slide-marks.tsx";
+import { useHandedInLine } from "./stage-submitted.tsx";
 import { StageTypePicker } from "./stage-type-picker.tsx";
 import { StageUnderSlide } from "./stage-under-slide.tsx";
 import { ShowTypeBarButton, useTypeBarHidden } from "./type-bar-hidden.tsx";
@@ -130,8 +131,8 @@ export function StageReviewObjects({
   onNote,
   onCurrent,
   drawing,
-  answersOff,
-  readOnly = false,
+  answersOff: answersOffHere,
+  readOnly: lookOnly = false,
   recordedOpinionReason,
   onOpenSubmit,
   submitBusy = false,
@@ -179,6 +180,9 @@ export function StageReviewObjects({
     [guided, stored.objects, settings.order, taskId, slideId],
   );
   const session = { ...stored, objects };
+  const handedInLine = useHandedInLine(stored);
+  const answersOff = answersOffHere ?? handedInLine;
+  const readOnly = lookOnly || handedInLine !== undefined;
   const [pending, setPending] = useState<ReadonlyMap<string, Count>>(new Map());
   const saves = useDecisionSaves(session, session.style, (object) =>
     setPending((before) => {
@@ -680,7 +684,7 @@ export function StageReviewObjects({
         return;
       }
     }
-    if (guided) advance(cell.object);
+    if (guided && settings.auto) advance(cell.object);
   };
   const stepToOpenCell = (answered: ReviewObject) => {
     if (guided || !gridOpen || answersOff !== undefined || answered.kind !== "cell") return;

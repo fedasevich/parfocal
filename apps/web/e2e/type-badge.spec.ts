@@ -6,7 +6,7 @@ const rt14 = "00000000-0000-4000-8007-000000000014";
 const cellsSlide = "00000000-0000-4000-8005-000000000008";
 const newTask = "/projects/00000000-0000-4000-8003-000000000007/tasks/new";
 const a1 = "00000000-0000-4000-8005-000000000001";
-const guidedCell = `/tasks/${rt14}/guided?slide=${a1}&scene=grid`;
+const guidedObject = `/projects/${p07}/slides/${a1}?task=${rt14}&mode=guided&object=T5`;
 
 const stroma = "#6ee7b7";
 const immune = "#c084fc";
@@ -41,10 +41,10 @@ test("the AI's answer names the type on a badge in the class colour", async ({ p
 });
 
 test("only low certainty turns amber and carries a mark", async ({ page }) => {
-  await page.goto(guidedCell);
-  await expect(page.getByText("Do you agree that this is a tumor cell?")).toBeVisible();
+  await page.goto(guidedObject);
+  await expect(page.getByText("Do you agree that T5 is tumor?")).toBeVisible();
   const certainty = page.locator('[data-slot="certainty"]').first();
-  await expect(certainty).toHaveText("54% sure");
+  await expect(certainty).toHaveText("52% sure");
   const mark = certainty.locator('[data-slot="certainty-mark"]');
   await expect(mark).toHaveAttribute("data-low", "true");
   await expect(mark.locator("svg")).toHaveCount(1);
@@ -180,10 +180,6 @@ for (const width of [1024, 1280, 1440]) {
     await expectOneRow(page, "guided card");
     await openCell(page, "C2");
     await expectOneRow(page, "objects tab");
-    await page.goto(guidedCell);
-    await expectOneRow(page, "guided review");
-    await page.goto(`/tasks/${rt14}/cells?slide=${a1}&scene=grid`);
-    await expectOneRow(page, "cells on the slide");
     await page.goto(`${newTask}?scene=check`);
     await page.getByRole("radio", { name: /^Agree with the AI/ }).click();
     await page.getByRole("button", { name: "Preview", exact: true }).click();

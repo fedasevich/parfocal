@@ -51,24 +51,6 @@ test("a deep link to an object on the stage does not open the tips", async ({ pa
   await expect(lastTip(page)).toHaveCount(0);
 });
 
-test("a scene or a deep link to an object does not open the tips", async ({ page }) => {
-  await page.goto(`/tasks/${rt14}/guided?slide=${a1}&scene=region`);
-  await expect(page.getByText(/Do you agree that T\d+ is/)).toBeVisible();
-  await expect(lastTip(page)).toHaveCount(0);
-  await page.goto(`/tasks/${rt14}/guided?slide=${a1}&scene=region&object=T2`);
-  await expect(page.getByText(/Do you agree that T2 is/)).toBeVisible();
-  await expect(lastTip(page)).toHaveCount(0);
-});
-
-test("the first scene keeps showing the tips and Got it, start opens the region scene", async ({
-  page,
-}) => {
-  await page.goto(`/tasks/${rt14}/guided?slide=${a1}&scene=first`);
-  await expect(firstTip(page)).toBeVisible();
-  await gotIt(page).click();
-  await expect(page).toHaveURL(/scene=region/);
-});
-
 test("read only guided review never coaches the person to answer", async ({ page }) => {
   await page.goto(`${onStage}&as=DH`);
   await expect(page.getByTestId("slide-stage")).toHaveAttribute("data-access", "read-only", {

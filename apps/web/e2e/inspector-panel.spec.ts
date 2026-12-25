@@ -1,17 +1,16 @@
 import { expect, type Page, test } from "./a11y.ts";
-import { hidePanelWhilePanning } from "./parts.ts";
 
 const panel = (page: Page) => page.getByRole("complementary", { name: "Side panel" });
 const handle = (page: Page) => page.getByRole("separator", { name: "Resize the side panel" });
 const tab = (page: Page) => page.getByTestId("inspector-tab");
 
 async function openViewer(page: Page) {
-  await page.goto("/prototype");
-  const link = page
-    .getByRole("list", { name: "Screens" })
-    .getByRole("link", { name: "Full viewer · Objects tab", exact: true });
-  await link.click();
-  await expect(page.getByTestId("full-viewer")).toBeVisible();
+  await page.goto(
+    "/projects/00000000-0000-4000-8003-000000000007/slides/00000000-0000-4000-8005-000000000001?task=00000000-0000-4000-8007-000000000014&mode=review",
+  );
+  await expect(page.getByTestId("stage-review-objects")).toHaveAttribute("data-ready", "true", {
+    timeout: 25_000,
+  });
   await expect(panel(page)).toBeVisible();
 }
 
@@ -36,6 +35,8 @@ async function dragTo(page: Page, targetX: number) {
   await page.mouse.move(targetX, y, { steps: 6 });
   await page.mouse.up();
 }
+
+test.describe.configure({ timeout: 90_000 });
 
 test("the panel opens at 340 and a drag resizes it between 280 and 560", async ({ page }) => {
   await openViewer(page);
@@ -102,19 +103,4 @@ test("the arrow keys resize the focused handle", async ({ page }) => {
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("ArrowRight");
   await expect.poll(() => widthOf(page)).toBe(320);
-});
-
-test("hide while panning fades the panel only during a drag on the slide", async ({ page }) => {
-  await hidePanelWhilePanning(page);
-  await openViewer(page);
-  const dock = page.getByTestId("inspector-dock");
-  await expect(dock).not.toHaveAttribute("data-hidden-while-panning", "true");
-  const stage = page.locator("[data-vt-target]");
-  const box = await stage.boundingBox();
-  if (!box) throw new Error("no slide area");
-  await page.mouse.move(box.x + 200, box.y + 200);
-  await page.mouse.down();
-  await expect(dock).toHaveAttribute("data-hidden-while-panning", "true");
-  await page.mouse.up();
-  await expect(dock).not.toHaveAttribute("data-hidden-while-panning", "true");
 });

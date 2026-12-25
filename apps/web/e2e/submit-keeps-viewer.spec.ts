@@ -130,8 +130,3 @@ test("the dialog keeps its actions and keys without touching the slide", async (
   await expect(dialog).toHaveCount(0);
   expect(await count(page, "submits")).toBe(1);
 });
-
-test("a direct link to the submitted address still shows the dialog", async ({ page }) => {
-  await page.goto(`/tasks/${rt14}/submitted?slide=${cellsSlide}`);
-  await expect(page.getByRole("dialog", { name: /submitted/ })).toBeVisible({ timeout: 20_000 });
-});

@@ -1,5 +1,9 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useSubmitSlideReview } from "@parfocal/api-client";
+import {
+  getGetOpinionQueryKey,
+  type getOpinionResponse,
+  useSubmitSlideReview,
+} from "@parfocal/api-client";
 import { InlineError } from "@parfocal/ui/components/banner";
 import { BeforeYouList, type Blocker } from "@parfocal/ui/components/before-you-list";
 import { Button } from "@parfocal/ui/components/button";
@@ -102,6 +106,11 @@ export function useSlideSubmit(
         return;
       }
       await submitReview.mutateAsync({ taskId, slideId });
+      queryClient.setQueryData<getOpinionResponse>(
+        getGetOpinionQueryKey(taskId, slideId),
+        (before) =>
+          before?.status === 200 ? { ...before, data: { ...before.data, draft: false } } : before,
+      );
       if (shownSlide.current !== slideId) return;
       onSubmitted();
       setSubmittedSlide(slideId);

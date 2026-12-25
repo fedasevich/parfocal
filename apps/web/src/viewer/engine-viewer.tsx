@@ -27,6 +27,7 @@ import { NextSlideCard } from "../screens/review/next-slide-card.tsx";
 import { useReviewSession } from "../screens/review/review-data.ts";
 import type { ViewerTab } from "../screens/viewer/viewer-tabs.ts";
 import { usePeekKey } from "../screens/viewer-tools/slide-peek.tsx";
+import { ConnectionBanner } from "../shell/connection-banner.tsx";
 import { usePageTitleDetail } from "../shell/page-title.ts";
 import { useChromeSampling, useTaskRun } from "../telemetry/use-task-timing.ts";
 import { ReviewCommentObjects, SlideReferences } from "./comment-reach.tsx";
@@ -68,6 +69,7 @@ import { LiveSubmitDialog, type SlideSubmit, useSlideSubmit } from "./stage-opin
 import { StageResultCells } from "./stage-result-cells.tsx";
 import { StageReviewObjects } from "./stage-review-objects.tsx";
 import { type StageStart, StageStartCamera } from "./stage-start.tsx";
+import { SubmittedNotice } from "./stage-submitted.tsx";
 import { useStageTabCounts } from "./stage-tab-counts.ts";
 import { type ArmTool, StageToolLink } from "./stage-tool-link.tsx";
 import type { ThreadFocusRequest } from "./thread-focus.tsx";
@@ -311,6 +313,7 @@ function GuardedViewer({
     query: { enabled: reviewTask !== null },
   });
   const opinionForm = okData(opinionQuery.data);
+  const handedIn = opinionForm?.draft === false;
   const aidedQuestions =
     opinionForm === undefined
       ? undefined
@@ -409,6 +412,8 @@ function GuardedViewer({
       <ReadOnlyNotice reviewers={reviewers} />
     ) : signedOff !== null ? (
       <SignedOffNotice at={signedOff.at} researcher={researcher} onAsk={askResearcher} />
+    ) : reviewTask !== null && handedIn && panel.submit ? (
+      <SubmittedNotice taskId={reviewTask} slideId={slideId} onReopened={submitSlide.dismiss} />
     ) : access.kind === "read-only" &&
       accessLine !== undefined &&
       !withdrawn &&
@@ -662,7 +667,7 @@ function GuardedViewer({
           onMode={(next) => onMode(next, currentObject)}
           onOpenSlide={onOpenSlide}
           onSubmit={panel.submit ? submitSlide.request : undefined}
-          submitState={submitSlide}
+          submitState={{ ...submitSlide, submitted: submitSlide.submitted || handedIn }}
           onResultSets={() => {
             setLayout({ hidden: false });
             onTab("display");
@@ -684,6 +689,7 @@ function GuardedViewer({
           }
         />
       )}
+      <ConnectionBanner />
       <div className="relative min-h-0 flex-1">
         {focus ? (
           <div

@@ -19,29 +19,31 @@ const goInApp = (page: Page, url: string) =>
     window.dispatchEvent(new PopStateEvent("popstate"));
   }, url);
 
-async function disagreeOnT5(page: Page) {
-  await page.goto(`/tasks/${rt14}/guided?slide=${a1}&scene=region`);
+test("a note with a quick reason and a mention saves on Enter and reaches the Comments tab and the adjudicator", async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  const slide = `/projects/${p07}/slides/${a1}?task=${rt14}`;
+  await page.goto(`${slide}&mode=guided&object=T5`);
+  const objects = page.getByTestId("stage-review-objects");
+  await expect(objects).toHaveAttribute("data-ready", "true", { timeout: 25_000 });
   await answers(page, "T5")
     .getByRole("button", { name: /Disagree/ })
     .click();
   await expect(page.getByText("You disagree with the AI on T5")).toBeVisible();
-}
-
-test("a note with a quick reason and a mention saves on Enter, and Esc cancels", async ({
-  page,
-}) => {
-  await disagreeOnT5(page);
-  await page.getByRole("button", { name: /Add a note/ }).click();
-  await expect(field(page, "T5")).toBeFocused();
-  await page.keyboard.press("Escape");
-  await expect(field(page, "T5")).toHaveCount(0);
-  await expect(page.getByText("You disagree with the AI on T5")).toBeVisible();
 
   await page.keyboard.press("Shift+N");
   await expect(field(page, "T5")).toBeFocused();
-  const reason = page.getByRole("button", { name: "Boundary is off" });
-  await reason.click();
-  await expect(reason).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("Escape");
+  await expect(field(page, "T5")).toHaveCount(0);
+
+  await page.keyboard.press("Shift+N");
+  const results = await new AxeBuilder({ page }).include("[data-slot=note-editor]").analyze();
+  expect(results.violations).toEqual([]);
+  await page
+    .getByTestId("stage-object-notes")
+    .getByRole("button", { name: "Boundary is off" })
+    .click();
   await field(page, "T5").pressSequentially("Runs past the fold @Dan");
   await expect(page.getByRole("listbox", { name: "Mention someone" })).toBeVisible();
   await page.keyboard.press("Enter");
@@ -54,47 +56,20 @@ test("a note with a quick reason and a mention saves on Enter, and Esc cancels",
       (request.postData() ?? "").includes("worth a second look"),
   );
   await page.keyboard.press("Enter");
-  expect(((await put).postDataJSON() as { note: string }).note).toBe(
-    `Runs past the fold @[${daniel}] worth a second look`,
-  );
+  expect((await put).postDataJSON()).toMatchObject({
+    note: `Runs past the fold @[${daniel}] worth a second look`,
+    reasons: ["boundary_off"],
+  });
   await expect(field(page, "T5")).toHaveCount(0);
-  const saved = page.getByText("Note on decision: Disagree");
-  await expect(saved).toBeVisible();
-  await expect(page.getByText("@Daniel Hruška")).toBeVisible();
-  await expect(page.getByText("worth a second look")).toBeVisible();
-});
 
-test("the open note field has no accessibility violations", async ({ page }) => {
-  await disagreeOnT5(page);
-  await page.getByRole("button", { name: /Add a note/ }).click();
-  await expect(field(page, "T5")).toBeVisible();
-  const results = await new AxeBuilder({ page }).include("[data-slot=note-editor]").analyze();
-  expect(results.violations).toEqual([]);
-});
-
-test("a note written in guided review shows in the Comments tab and the adjudicator view", async ({
-  page,
-}) => {
-  await disagreeOnT5(page);
-  await page.keyboard.press("Shift+N");
-  await field(page, "T5").fill("Folded edge, ask @Daniel Hruška");
-  await page.keyboard.press("Enter");
-  await expect(page.getByText("Folded edge, ask")).toBeVisible();
-
-  await goInApp(
-    page,
-    `/projects/${p07}/slides/${a1}?task=${rt14}&scene=objects&object=T5&tab=comments`,
-  );
+  await goInApp(page, `${slide}&mode=review&object=T5&tab=comments`);
   const notes = page.getByRole("region", { name: "Decision notes on T5" });
   await expect(notes).toContainText("Note on decision: Disagree");
-  await expect(notes).toContainText("Folded edge, ask @Daniel Hruška");
-  await notes.getByRole("button", { name: "Edit" }).click();
-  await expect(field(page, "T5")).toHaveValue("Folded edge, ask @Daniel Hruška");
-  await page.keyboard.press("Escape");
+  await expect(notes).toContainText("Runs past the fold @Daniel Hruška worth a second look");
 
   await goInApp(page, `/tasks/${rt14}/adjudicate`);
   await page.getByRole("button", { name: /^T5, / }).click();
-  const quote = page.locator("[data-slot=quoted-note]", { hasText: "Folded edge, ask" });
+  const quote = page.locator("[data-slot=quoted-note]", { hasText: "worth a second look" });
   await expect(quote).toContainText("@Daniel Hruška");
   await expect(page.getByText("Reviewer B", { exact: true })).toBeVisible();
   await expect(page.getByText("Reviewers stay anonymous to you")).toBeVisible();

@@ -10,6 +10,7 @@ import {
   getListMySlidesQueryKey,
   getListProjectsQueryKey,
   getListTenantMembersQueryKey,
+  getReopenSlideReviewMutationKey,
   getSubmitSlideReviewMutationKey,
   isDraftNotAvailable,
 } from "@parfocal/api-client";
@@ -66,7 +67,9 @@ export function createQueryClient(
     queryCache: new QueryCache({ onError: (error, query) => onAnyError?.(error, query.queryKey) }),
     mutationCache: new MutationCache({
       onSuccess: (_data, _variables, _context, mutation) => {
-        if (mutation.options.mutationKey?.[0] !== getSubmitSlideReviewMutationKey()[0]) return;
+        const done = mutation.options.mutationKey?.[0];
+        const moves = [getSubmitSlideReviewMutationKey()[0], getReopenSlideReviewMutationKey()[0]];
+        if (!moves.some((move) => move === done)) return;
         void client.invalidateQueries({ queryKey: getListMyReviewTasksQueryKey() });
         void client.invalidateQueries({ queryKey: getGetMyHomeQueryKey() });
         void client.invalidateQueries({ queryKey: getListMySlidesQueryKey() });
