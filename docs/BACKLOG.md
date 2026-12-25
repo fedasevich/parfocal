@@ -5666,6 +5666,18 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Counting rules go up by one if a number can change, and the second calculation learns the rule from the ADR, not from the code.
   Done when database tests follow a split from the review through the queue, adjudication, sign-off, final layer, dataset, patches, consensus file and Dice for one reviewer, two who agree and two who differ, a browser test settles a split in the queue, and the random second calculation covers splits and agrees.
   Depends on PILOT-126. Size: L.
+
+- [ ] PILOT-129 · The live viewer keeps your place and lets you hide one class
+  Found 2026-12-25 by TEST-066 (the old review screens go), listed in [its result](results/2026-12-25-old-review-screens.md). Small parts that done tasks promised and the live viewer lacks.
+  A reload and "Continue" on Home return to the place where you were, not where the page was opened (HOME-003, resume state). Each class has a switch with its count and a key that hides it (VIZ-002, how objects draw). Your own review can be hidden (VIZ-001, result sets in the Display panel). The minimap fades near the pointer (NAV-006, smart minimap state machine). The cues at the edge name the previous and next area with the distance. An address with both an object and a place opens at the place with the object selected. The slide name on a tablet is not cut to one letter.
+  Done when each part has a browser test in the live viewer that was seen red with the part broken, and moving the view causes no extra React draws.
+  Depends on nothing. Size: M.
+
+- [ ] PILOT-130 · The live viewer draws the density, confidence and agreement maps and the swipe line
+  Found 2026-12-25 by TEST-066 (the old review screens go), listed in [its result](results/2026-12-25-old-review-screens.md). The old viewer drew them and the live viewer never got them. Promised by VIZ-003 (heatmap, density and confidence maps), VIZ-004 (diff and agreement), VIZ-005 (swipe and side by side) and VIZ-009 (confidence map in the View group).
+  Check first which of them have real data behind them, because a part that ran only on invented cells is dropped with an ADR line instead. Blinding holds: a task that hides the AI or its confidence hides these too, and agreement shows only once a reviewer may see the others.
+  Done when each kept map has a browser test on real saved results, a golden image of its layer, and holds 60 frames a second while panning the largest showcase slide.
+  Depends on PILOT-129. Size: L.
 - [ ] PILOT-032 · The owner goes over the deployed app as each role
   Owner 2026-12-08: a task for the owner to go over app.parfocal.eu from the different roles: researcher, reviewer, adjudicator, annotator, viewer, workspace admin and study participant. Use the role accounts of TEST-059 (every role has a seeded sign-in test account) and the numbered walkthrough of PILOT-011 (a walkthrough page of the whole deployed app, per role) as the route. Collect findings first and fix later, each finding becoming its own PILOT task as the owner asked on 2026-12-07.
   Done when the owner has walked every role and each finding is written down as a task.
