@@ -2,7 +2,7 @@
 
 - Date: 2026-12-25
 - Task: PILOT-126 (the code behind the results is reread line by line for wrong numbers)
-- State: part 1 is read, but not finished. Two serious faults are fixed. Seven shown faults are still open, and the random comparison script and the speed measurement were not made.
+- State: part 1 is read and its shown faults are fixed, with four of the suspicions. The random comparison script and the speed measurement of a large task were not made.
 
 ## Files read
 
@@ -23,28 +23,60 @@ Both are printed report faults, and no stored number changes. The tests are in `
 
 The Python side has the tests. The screen side has the same change, checked by the type check only.
 
-## Shown and not fixed
+## Fixed in the second session
 
-Each has a test marked as a strict expected failure in `apps/api/tests/test_results_reread.py`, so the mark must go when the fix lands. Run them with `--runxfail` to see the wrong number.
+### A queue decision counts only while the queue shows its object
 
-| Severity | Place | Fault | Wrong and right number in the test |
-|---|---|---|---|
-| Serious | `ai_objects` in `evaluation.py` | A queue decision still wins after the slide is reopened and the reviewers agree. The object is no longer in the queue, so nobody can see or clear it. | 1 true positive and 1 false positive, should be 2 and 0 |
-| Serious | `assigned_slide` in `reviewed_layer.py`, `review_move` and `task_move` in `review_states.py` | Nothing locks the assignment or the task. A decision sent while a submit is being saved is accepted after it. The sign-off half of the test was not reached. | Answer 200, should be 409 |
-| Medium | `ai_objects`, `decision_counts`, `opinion_summaries` in `evaluation.py` | A reviewer who handed the slide over still counts in the evaluation but not in the queue, so an object can be undecided with nothing to settle. | 1 true positive and 1 undecided, should be 2 and 0 |
-| Medium | `region_areas` in `evaluation.py` | AI regions outside the task's scope count against Dice, so a task about cells reports a region Dice of 0. | A Dice row, should be none |
-| Medium | `AREAS` in `evaluation.py` | Dice takes the earliest redraw and ignores the settled outline, which the consensus export uses ([ADR 0413](../adr/0413-the-settled-outline-is-a-copy-on-the-queue-decision.md), the settled outline is a copy on the queue decision). | 0.40, should be 0.22 |
-| Medium | `CELL_PIXELS` in `evaluation.py` | Cells added by two reviewers match within 16 pixels on every slide. [ADR 0071](../adr/0071-object-id-grammar.md) (object ID grammar) asks for 4 µm, and 16 pixels only without a scale. | At 0.5 µm per pixel 1 missed cell, should be 2 |
-| Medium | `slide_durations_of` in `evaluation_report.py` | Review time runs to the last change of a decision, also after submit, such as a recount. It is also the time from first to last action, with pauses inside. | 60 minutes, should be 1 minute |
+`rulings_in_force` in `queue_rulings.py` is the one rule. The evaluation, the final layer and the consensus export use it, and the queue follows it by its own list. A queue decision and its settled outline count while every reviewer has submitted the slide and the object still belongs in the queue. When the reviewers come to agree, the decision is kept but does not count. When they disagree again it counts again, and the queue shows it as decided, where the owner can change or clear it. This follows ADR 0413 (the settled outline is a copy on the queue decision), where a decision is about the object and survives later changes by reviewers.
+
+In the test case true positives go from 1 to 2 and false positives from 1 to 0. The change can go in either direction, towards what the reviewers agreed on. While a slide is reopened, an object the reviewers differ on counts as undecided until the slide is submitted again.
+
+### A decision, a submit and a sign-off wait for each other
+
+`review_locks.py` locks the task row first and the reviewer's assignment row second. A reviewer's answers, corrections, skips and opinion share both rows. Submit and reopen share the task and take the assignment alone. Queue decisions share the task. Sign-off, reopening a task, a new version, hand-over, deactivation, withdrawal and changing the task settings take the task alone. The state is read after the lock.
+
+No formula changes. An answer that arrives during a submit or a sign-off is now refused with 409 instead of being saved after it.
+
+The time of one decision was measured with the locks on and off in turns in the same test, 600 decisions each, on the owner's Mac with other work running.
+
+| Run | Middle before | Middle after | 95th value before | 95th value after |
+|---|---|---|---|---|
+| 1 | 9.46 ms | 9.71 ms | 12.74 ms | 13.61 ms |
+| 2 | 7.99 ms | 8.25 ms | 12.83 ms | 12.79 ms |
+
+### The other five faults
+
+| Place | Fix | Number in the test case, before and after |
+|---|---|---|
+| `answers_in_force` and `drawn_in_force` in `review_locks.py` | A reviewer who handed a slide over is out of the evaluation, the report, the final layer, the exports and the slide numbers. Their decisions, opinion, redraws and added objects are kept but not counted. | True positives 1 to 2, undecided 1 to 0. The change can go either way. |
+| `region_areas` in `evaluation.py` | Only regions in the scope of the task count for Dice. A task with AI regions and none in its scope has no Dice. | Dice 0 to no value. It can only take away regions nobody was asked about, so Dice mostly goes up or disappears. |
+| `AREAS` in `evaluation.py` | Dice takes the settled outline first, then the earliest redraw of a reviewer the queue decision upheld, then the AI outline, as the consensus export does. | Dice 0.40 to 0.22. The change can go either way. |
+| `SAME_ADDED` in `evaluation.py` | Added cells are one object within 4 micrometres, and within 16 pixels only when the slide has no scale. | At 0.5 µm per pixel, 1 to 2 missed cells. Coarser slides than 0.25 µm per pixel get more missed cells, finer ones get fewer. |
+| `slide_durations_of` in `evaluation_report.py` | The time ends at the submit. Pauses inside still count, so the column is now called "Start to submit" on the screen, in the report and in the template editor. | 60 minutes to 1 minute. The time can only go down. |
+
+### Suspicions that were real
+
+| Suspicion | Fix | Number in the test case, before and after |
+|---|---|---|
+| The headline Dice showed the first class only | `overall_dice` is the mean over slides, and within a slide the mean over its classes. The tile and the comparison table use it. | 1.00 to 0.75 |
+| A scale question had no counts | `summarise` counts the answers of a scale, so the opinion block shows its bars. | No bars to one 4 and two 5 |
+| `retyped_to` did not know the class of the queue decision | The class the owner or adjudicator picked or kept is the missed class. Without one the reviewers' class counts as before. | Missed objects of the picked class 0 to 1 |
+| `slide_result_stats` ignored queue decisions | The viewer's slide numbers follow the queue decision when the reader may see every answer behind it. "Cells agree" is now a share of cells, as in the report. | 75% to 50% |
+
+### Signed versions
+
+`Evaluation.rules` names the counting rules. Everything counted before this change is rules 1, and `COUNTING_RULES` is now 2. The next change of a rule raises it.
+
+A signed version keeps its stored numbers. The test signs under the older rules, changes the rules and reads the same numbers from the version and from the evaluation of the task. Before this change the evaluation page of a signed task counted again on every read, so a new rule would have moved its numbers. It now shows the stored version, and so do the report, its downloads and shared links.
+
+There are three exceptions. A signed task the owner changed after sign-off is counted again, now by rules 2, and says that it was changed. A version signed before the app kept a full snapshot has its evaluation stored, but its confusion table, worst objects and slide times are counted again. The CSV and GeoJSON lists of objects, and the slide numbers in the viewer, are always read from the rows and not from the signed version.
+
+A person sees the rules in the note on intervals, on the screen and in the printed report, as "The numbers follow counting rules 2." An old signed version says rules 1.
 
 ## Suspicions not shown
 
 These come from reading only. No case was run.
 
-- The headline "Dice, regions" and the comparison table take the first class only, in slide ID order. ADR 0084 (evaluation metrics) asks for the mean over slides. With two region classes the number is one class.
-- `summarise` gives a scale question a mean but no counts, and the opinion block reads only the counts of the first question. The default first question is a scale, so the report may say "No reviewer answered the opinion form."
-- `retyped_to` uses only the reviewers' classes. A class picked by the adjudicator, or a kept type, may not reach the false negatives or the cell type table.
-- `slide_result_stats.py` ignores queue decisions, and its "cells agree" is a share of decisions, while the report's "Cells agreed" is a share of cells.
 - The adjudication screen has places for reviewers A and B only, so a third reviewer's answer is dropped.
 - While a new version is open, the report header may still say the last version is signed, over live numbers.
 - A re-score covers the chosen slides, and the original numbers beside it cover all slides of the task.
@@ -58,7 +90,7 @@ These come from reading only. No case was run.
 | Precision, sensitivity, F1, Cohen's kappa, Krippendorff's alpha, Wilson intervals, Dice, cell agreement, reasons | Formulas read against the textbook form and found right. The existing hand-computed task in `test_evaluation_api.py` covers them and was not rerun here. |
 | Fleiss' kappa, weighted kappa, bootstrap intervals over slides | Formulas read and found right. No second computation. |
 | Kappa with one category used | Read: it gives no value, not 0 or 1. |
-| Counts after a reopened slide, a hand-over, added cells, region Dice, review time | Small cases by hand in `test_results_reread.py`, wrong as listed above. |
+| Counts after a reopened slide, a hand-over, added cells, region Dice, review time | Small cases by hand in `test_results_reread.py`, right after the fixes above. |
 
 ## Not done
 

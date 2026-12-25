@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.drawn_wording import drawn_only, drawn_text
 from parfocal_api.evaluation import EvaluationHiddenError, ai_objects, class_names
-from parfocal_api.evaluation_exports import signed_layout
+from parfocal_api.evaluation_exports import as_signed, signed_layout
 from parfocal_api.evaluation_versions import (
     EvaluationChange,
     as_change,
@@ -283,7 +283,9 @@ async def slide_durations_of(
     ):
         moments: list[datetime] = []
         if (span := spans.get((row.slide_id, row.user_id))) is not None:
-            moments.extend([span[0], span[1]])
+            moments.append(span[0])
+            if row.submitted_at is None:
+                moments.append(span[1])
         if row.first_read_at is not None:
             moments.append(row.first_read_at)
         if row.submitted_at is not None:
@@ -376,7 +378,7 @@ async def get_evaluation_report(
     objects = await ai_objects(
         connection, task_id, await class_names(connection, task.project_id), store
     )
-    return EvaluationReport(
+    report = EvaluationReport(
         task_id=task_id,
         task_code=task_code_of(task.number),
         round_name=task.name,
@@ -417,4 +419,17 @@ async def get_evaluation_report(
         opinion_question=await opinion_question_of(connection, task),
         changes=[as_change(row, labels) for row in changes],
         first_read_changes=await first_read_changes(connection, task_id),
+    )
+    frozen = await as_signed(connection, task)
+    if frozen is None or not frozen.snapshot:
+        return report
+    then = EvaluationReport.model_validate(frozen.snapshot["report"])
+    return report.model_copy(
+        update={
+            "objects": then.objects,
+            "confusion": then.confusion,
+            "worst": then.worst,
+            "slide_rows": then.slide_rows,
+            "reviewer_ids": then.reviewer_ids,
+        }
     )

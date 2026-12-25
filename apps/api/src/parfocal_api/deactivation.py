@@ -18,6 +18,7 @@ from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import MemberPrincipal
 from parfocal_api.problems import BadRequestError, ConflictError, NotFoundError
 from parfocal_api.retention import SYSTEM
+from parfocal_api.review_locks import claim_tasks
 from parfocal_api.review_tasks import check_reviewers, task_row
 from parfocal_api.sessions_api import revoke_all
 from parfocal_api.settings import ApiSettings
@@ -479,7 +480,7 @@ async def deactivate_member(
                 memberships.c.deactivated_at.is_(None),
             )
             .order_by(memberships.c.id)
-            .with_for_update(of=memberships)
+            .with_for_update(of=memberships, key_share=True)
         )
     ).all()
     member = next((row for row in locked if row.user_id == user_id), None)
@@ -512,6 +513,7 @@ async def deactivate_member(
         raise error
     actor = actor_of(principal)
     handed_over = 0
+    await claim_tasks(connection, {handover.id for handover in given.values()})
     for handover in given.values():
         handed_over += await hand_over(connection, actor, leaver, handover, principal.user_id)
     scheduled = draft.ends_on is not None and draft.ends_on > today
@@ -609,12 +611,14 @@ async def finish_due_deactivations(
                         memberships.c.deactivated_at.is_(None),
                     )
                     .order_by(memberships.c.id)
-                    .with_for_update(of=memberships, skip_locked=True)
+                    .with_for_update(of=memberships, key_share=True, skip_locked=True)
                 )
             ).all()
+            work = {row.user_id: await open_work_of(connection, row.user_id) for row in due}
+            await claim_tasks(connection, {item.id for items in work.values() for item in items})
             for row in due:
                 leaver = Leaver(row.user_id, row.subject, tenant_id)
-                for item in await open_work_of(connection, row.user_id):
+                for item in work[row.user_id]:
                     returned = Handover(kind=item.kind, id=item.id, action=HandoverAction.RETURN)
                     await hand_over(connection, SYSTEM, leaver, returned, row.user_id)
                 await deactivate_now(connection, SYSTEM, leaver, scheduled=True)

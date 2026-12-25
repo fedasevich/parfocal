@@ -193,7 +193,11 @@ function SampleBody({ block, decimals }: { block: EditorBlock; decimals: number 
     case "slide-table": {
       const columns = list("columns");
       const label = (column: string) =>
-        column === "time" ? t`Review time` : column === "objects" ? t`Objects` : t`Disagreements`;
+        column === "time"
+          ? t`Start to submit`
+          : column === "objects"
+            ? t`Objects`
+            : t`Disagreements`;
       const value = (column: string, index: number) =>
         column === "time"
           ? `${14 + index} min`

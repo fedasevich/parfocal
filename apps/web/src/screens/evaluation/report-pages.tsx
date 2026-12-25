@@ -383,7 +383,7 @@ function BlockBody({
       const names: Record<string, string> = {
         objects: t`Objects`,
         disagreements: t`Disagreements`,
-        time: t`Review time`,
+        time: t`Start to submit`,
       };
       return (
         <PaperTable

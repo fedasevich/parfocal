@@ -16153,11 +16153,6 @@ msgstr "Review the slide without AI, or ask the researcher to run the model."
 msgid "Review the slides they are given"
 msgstr "Review the slides they are given"
 
-#: ../../packages/ui/src/components/report-editor-pages.tsx
-#: src/screens/evaluation/report-pages.tsx
-msgid "Review time"
-msgstr "Review time"
-
 #: src/screens/onboarding/setup-screen.tsx
 msgid "Review your first slide in RT-S1"
 msgstr "Review your first slide in RT-S1"
@@ -18715,6 +18710,11 @@ msgstr "Start the model"
 #: src/study/participant-screen.tsx
 msgid "Start the next participant"
 msgstr "Start the next participant"
+
+#: ../../packages/ui/src/components/report-editor-pages.tsx
+#: src/screens/evaluation/report-pages.tsx
+msgid "Start to submit"
+msgstr "Start to submit"
 
 #: src/screens/sign-off/sign-off-screen.tsx
 msgid "Start v2"

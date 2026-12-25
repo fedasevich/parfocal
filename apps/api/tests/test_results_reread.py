@@ -76,10 +76,6 @@ def test_a_kept_type_counts_and_prints_as_disagree() -> None:
 
 
 @db
-@pytest.mark.xfail(
-    strict=True,
-    reason="PILOT-126 part 1, not fixed yet: a stale queue decision still wins",
-)
 def test_a_settled_decision_ends_when_the_reviewers_come_to_agree(
     api: ApiAs, database: str
 ) -> None:
@@ -99,10 +95,48 @@ def test_a_settled_decision_ends_when_the_reviewers_come_to_agree(
 
 
 @db
-@pytest.mark.xfail(
-    strict=True,
-    reason="PILOT-126 part 1, not fixed yet: a released reviewer still counts in the evaluation",
-)
+def test_a_ruling_is_in_force_exactly_while_the_queue_shows_its_object(
+    api: ApiAs, database: str
+) -> None:
+    r = review(api, database)
+    head = api(r.people["owner"])
+    decide(api, r, "first", "T1", {"value": "agree"})
+    decide(api, r, "second", "T1", {"value": "disagree", "reasons": ["not_class"]})
+    submit(api, r, "first", "second")
+    settle(api, r, "T1", "agree")
+    outline = api(r.people["owner"]).put(
+        f"/api/review-tasks/{r.task}/disagreement-queue/{r.slide}/T1/outline",
+        json={"geometry": QUARTER},
+    )
+    assert outline.status_code == 200, outline.text
+
+    def region() -> tuple[int, int, int, list[str] | None]:
+        counts = evaluation(api, r)["overall"][0]
+        found = api(r.people["owner"]).get(f"{r.base}/export", params={"consensus": "true"})
+        assert found.status_code == 200, found.text
+        changed = {
+            feature["id"].rsplit(":", 1)[-1]: feature["properties"]["parfocal"]["changed"]
+            for feature in found.json()["features"]
+        }
+        shown = next((v for k, v in changed.items() if k.endswith("T1")), None)
+        return counts["true_positives"], counts["false_positives"], counts["undecided"], shown
+
+    def answer(value: dict[str, Any]) -> None:
+        assert api(r.people["second"]).post(f"{r.base}/reopen").status_code == 200
+        decide(api, r, "second", "T1", value)
+        submit(api, r, "second")
+
+    ruled = region()
+    assert ruled == (2, 0, 0, ["reshaped", "settled"])
+    answer({"value": "agree"})
+    assert region() == (2, 0, 0, [])
+    answer({"value": "disagree", "reasons": ["not_class"]})
+    queue = head.get(f"/api/review-tasks/{r.task}/disagreements")
+    assert api(r.people["owner"]).get(queue.request.url.path).json()[0]["decision"] is not None
+    assert region() == ruled
+
+
+@db
 def test_a_reviewer_who_handed_the_slide_over_is_out_of_every_number(
     api: ApiAs, database: str
 ) -> None:
@@ -128,9 +162,6 @@ def test_a_reviewer_who_handed_the_slide_over_is_out_of_every_number(
 
 
 @db
-@pytest.mark.xfail(
-    strict=True, reason="PILOT-126 part 1, not fixed yet: Dice ignores the settled outline"
-)
 def test_dice_uses_the_settled_outline(api: ApiAs, database: str) -> None:
     r = review(api, database)
     for who, shape in (("first", SMALL), ("second", QUARTER)):
@@ -152,10 +183,6 @@ def test_dice_uses_the_settled_outline(api: ApiAs, database: str) -> None:
 
 
 @db
-@pytest.mark.xfail(
-    strict=True,
-    reason="PILOT-126 part 1, not fixed yet: regions outside the task scope count against Dice",
-)
 def test_regions_nobody_was_asked_about_have_no_dice(api: ApiAs, database: str) -> None:
     r = review(api, database)
     task = api(r.people["owner"]).post(
@@ -184,13 +211,7 @@ def test_regions_nobody_was_asked_about_have_no_dice(api: ApiAs, database: str) 
 @pytest.mark.parametrize(
     ("scale", "missed"),
     [
-        pytest.param(
-            "0.5",
-            2,
-            marks=pytest.mark.xfail(
-                strict=True, reason="PILOT-126 part 1, not fixed yet: the match ignores the scale"
-            ),
-        ),
+        ("0.5", 2),
         ("0.25", 1),
         ("NULL", 1),
     ],
@@ -225,10 +246,6 @@ def held(database: str, statement: str, request: Any) -> Any:
 
 
 @db
-@pytest.mark.xfail(
-    strict=True,
-    reason="PILOT-126 part 1, not fixed yet: no lock between a decision and a submit or sign-off",
-)
 def test_a_decision_waits_for_a_submit_or_sign_off_in_progress(api: ApiAs, database: str) -> None:
     r = review(api, database)
     client = api(r.people["first"])
@@ -248,10 +265,6 @@ def test_a_decision_waits_for_a_submit_or_sign_off_in_progress(api: ApiAs, datab
 
 
 @db
-@pytest.mark.xfail(
-    strict=True,
-    reason="PILOT-126 part 1, not fixed yet: work after submit lengthens the review time",
-)
 def test_a_recount_does_not_lengthen_the_review_time(api: ApiAs, database: str) -> None:
     r = review(api, database)
     decide(api, r, "first", "T1", {"value": "agree"})
@@ -263,3 +276,149 @@ def test_a_recount_does_not_lengthen_the_review_time(api: ApiAs, database: str) 
         owner(database, f"UPDATE {table} SET {change} WHERE task_id = '{r.task}'")
     report = api(r.people["owner"]).get(f"/api/review-tasks/{r.task}/evaluation-report").json()
     assert report["slide_rows"][0]["review_ms"] == pytest.approx(60_000, abs=2_000)
+
+
+@db
+@pytest.mark.parametrize("path", ["decisions/T2", "decisions/batch", "skips/T2", "opinion"])
+def test_every_answer_waits_for_a_sign_off_in_progress(
+    api: ApiAs, database: str, path: str
+) -> None:
+    r = review(api, database)
+    client = api(r.people["first"])
+    sent: dict[str, tuple[str, dict[str, Any]]] = {
+        "decisions/T2": ("PUT", {"value": "agree"}),
+        "decisions/batch": ("POST", {"decisions": [{"object": "T2", "value": "agree"}]}),
+        "skips/T2": ("PUT", {}),
+        "opinion": ("PUT", {"answers": {"acceptable": 1}}),
+    }
+    method, body = sent[path]
+    signing = f"UPDATE review_tasks SET signed_off_at = now() WHERE id = '{r.task}'"
+    late = held(database, signing, lambda: client.request(method, f"{r.base}/{path}", json=body))
+    assert late.status_code == 409, late.text
+
+
+@db
+def test_a_submit_and_a_hand_over_wait_for_a_decision_in_progress(
+    api: ApiAs, database: str
+) -> None:
+    r = review(api, database)
+    decide(api, r, "first", "T1", {"value": "agree"})
+    whose = f"task_id = '{r.task}' AND user_id = '{r.people['first'].user_id}'"
+    deciding = (
+        f"SELECT pg_sleep(2) FROM (SELECT 1 FROM review_assignments WHERE {whose} FOR SHARE) mine"
+    )
+    for press in (
+        lambda: submitted(api(r.people["first"]), r.base),
+        lambda: api(r.people["first"]).post(f"{r.base}/reopen"),
+        lambda: api(r.people["owner"]).post(
+            f"/api/review-tasks/{r.task}/reassignments",
+            json={
+                "from_user_id": str(r.people["first"].user_id),
+                "to_user_id": str(r.people["third"].user_id),
+                "what": "all",
+            },
+        ),
+    ):
+        other = threading.Thread(target=owner, args=(database, deciding))
+        other.start()
+        time.sleep(0.7)
+        began = time.monotonic()
+        done = press()
+        waited = time.monotonic() - began
+        other.join(timeout=20)
+        assert done.status_code in {200, 201}, done.text
+        assert waited > 0.7
+
+
+@db
+def test_decisions_submits_and_sign_offs_at_once_never_deadlock(api: ApiAs, database: str) -> None:
+    r = review(api, database, reviewers=("owner",))
+    client = api(r.people["owner"])
+    task = f"/api/review-tasks/{r.task}"
+    again = {"reason": "Another round of the same race"}
+    one = {"decisions": [{"object": "T2", "value": "agree"}]}
+    turns: list[list[tuple[str, str, dict[str, Any] | None]]] = [
+        [("PUT", f"{r.base}/decisions/T1", {"value": "agree"})],
+        [
+            ("POST", f"{r.base}/decisions/batch", one),
+            ("POST", f"{r.base}/decisions/batch-clear", {"objects": ["T2"]}),
+            ("DELETE", f"{r.base}/decisions/T1", None),
+        ],
+        [("POST", f"{r.base}/submit", None), ("POST", f"{r.base}/reopen", None)],
+        [("POST", f"{task}/sign-off", None), ("POST", f"{task}/reopen", again)],
+    ]
+    seen: list[int] = []
+
+    def work(calls: list[tuple[str, str, dict[str, Any] | None]]) -> None:
+        for turn in range(20):
+            method, path, body = calls[turn % len(calls)]
+            seen.append(client.request(method, path, json=body).status_code)
+
+    threads = [threading.Thread(target=work, args=(calls,)) for calls in turns]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(timeout=120)
+    assert len(seen) == 80
+    assert {200, 204, 409} <= set(seen)
+    assert max(seen) < 500, sorted(set(seen))
+    stats = "SELECT deadlocks FROM pg_stat_database WHERE datname = current_database()"
+    assert owner(database, stats)[0][0] == 0
+
+
+@db
+def test_a_signed_evaluation_keeps_its_numbers_when_the_rules_change(
+    api: ApiAs, database: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    r = review(api, database)
+    for who, x in (("first", 500), ("second", 505)):
+        added = api(r.people[who]).post(
+            f"{r.base}/added",
+            json={
+                "kind": "cell",
+                "geometry": {"type": "Point", "coordinates": [x, 500]},
+                "class_id": str(r.tumor),
+            },
+        )
+        assert added.status_code == 201, added.text
+    submit(api, r, "first", "second")
+    task = f"/api/review-tasks/{r.task}"
+    with monkeypatch.context() as older:
+        older.setattr("parfocal_api.evaluation.COUNTING_RULES", 1)
+        older.setattr("parfocal_api.evaluation.CELL_PIXELS", 1.0)
+        older.setattr("parfocal_api.evaluation.CELL_MICRONS", 0.1)
+        signed = api(r.people["owner"]).post(f"{task}/sign-off")
+        assert signed.status_code == 200, signed.text
+        before = evaluation(api, r)
+    assert (before["rules"], before["overall"][1]["false_negatives"]) == (1, 2)
+    stored = api(r.people["owner"]).get(f"{task}/evaluation-versions/1").json()
+    assert evaluation(api, r) == stored == before
+    again = api(r.people["owner"]).post(
+        f"{task}/reopen", json={"reason": "Count by the newer rules"}
+    )
+    assert again.status_code == 200, again.text
+    live = evaluation(api, r)
+    assert (live["rules"], live["overall"][1]["false_negatives"]) == (2, 1)
+    assert api(r.people["owner"]).post(f"{task}/sign-off").status_code == 200
+    first, second = (
+        api(r.people["owner"]).get(f"{task}/evaluation-versions/{n}").json() for n in (1, 2)
+    )
+    assert first == before
+    assert second == live
+
+
+@db
+def test_the_slide_numbers_follow_the_queue_and_count_cells(api: ApiAs, database: str) -> None:
+    r = review(api, database)
+    wrong = {"value": "disagree", "reasons": ["not_a_cell"]}
+    decide(api, r, "first", "T1", {"value": "agree"})
+    decide(api, r, "second", "T1", {"value": "disagree", "reasons": ["not_class"]})
+    for who in ("first", "second"):
+        decide(api, r, who, "C1", {"value": "agree"})
+        decide(api, r, who, "C2", wrong if who == "second" else {"value": "agree"})
+    submit(api, r, "first", "second")
+    settle(api, r, "T1", "disagree")
+    settle(api, r, "C2", "disagree")
+    body = api(r.people["owner"]).get(f"{r.base}/result-stats").json()["ai_vs_reviewed"]
+    assert {"object": "T1", "agreement": "ai_only"} in body["objects"]
+    assert body["cells_agree_percent"] == 50.0

@@ -122,7 +122,7 @@ async def submit_first_read(
     principal: CurrentPrincipal,
     connection: TenantConnection,
 ) -> FirstRead:
-    row = await assigned_slide(connection, principal, task_id, slide_id)
+    row = await assigned_slide(connection, principal, task_id, slide_id, changing=True)
     me = user_of(principal)
     assert me is not None
     hides = await connection.scalar(
