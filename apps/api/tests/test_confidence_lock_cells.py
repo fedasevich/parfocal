@@ -3,7 +3,7 @@ import gzip
 import io
 import json
 import uuid
-from typing import Any
+from typing import Any, cast
 
 import pytest
 from db_support import ApiAs
@@ -149,14 +149,12 @@ def scored_set(api: ApiAs, database: str, lb: Lab) -> uuid.UUID:
 
 def scores_in(found: Any) -> list[Any]:
     if isinstance(found, dict):
-        here = [
-            value
-            for key, value in found.items()
-            if key in SCORES and value is not None and value != [0] * 10
-        ]
-        return here + [score for value in found.values() for score in scores_in(value)]
+        fields = cast("dict[str, Any]", found)
+        blank = (None, [0] * 10)
+        here = [fields[key] for key in SCORES & fields.keys() if fields[key] not in blank]
+        return here + [score for value in fields.values() for score in scores_in(value)]
     if isinstance(found, list):
-        return [score for value in found for score in scores_in(value)]
+        return [score for value in cast("list[Any]", found) for score in scores_in(value)]
     return []
 
 

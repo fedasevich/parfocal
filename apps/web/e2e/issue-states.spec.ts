@@ -35,7 +35,7 @@ for (const part of parts) {
     );
     for (const { key, href } of inPart(targets, part)) {
       const [screen, scene = ""] = key.split(":");
-      const kept = ["disagree", "guided", "viewer"].includes(screen ?? "") ? null : scene;
+      const kept = ["disagree", "guided", "layers", "viewer"].includes(screen ?? "") ? null : scene;
       expect(new URL(href, "http://localhost").searchParams.get("scene"), key).toBe(kept);
       await page.goto(href);
       await expect(page.locator("main, [role=dialog], h1, h2").first(), key).toBeVisible();
