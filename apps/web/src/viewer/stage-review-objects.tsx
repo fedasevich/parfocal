@@ -1,7 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
 import { ApiError, type ReviewObject } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
-import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { geometryOf, inRing, type Ring } from "../annotations/ai-edit.ts";
 import { loadClipper } from "../annotations/brush.ts";
 import { clickSlopScreenPixels } from "../annotations/click-press.ts";
@@ -113,6 +113,14 @@ import { useReviewCellHover } from "./use-review-cell-hover.ts";
 import { useScoreHidden } from "./use-score-hidden.ts";
 import { type StageClick, useUnselect } from "./use-unselect.ts";
 import type { ViewerEngine } from "./viewer-engine.ts";
+
+const StageModelWarnings = lazy(() =>
+  import("./stage-ai-record.tsx").then((module) => ({ default: module.StageModelWarnings })),
+);
+
+const StageAiRecord = lazy(() =>
+  import("./stage-ai-record.tsx").then((module) => ({ default: module.StageAiRecord })),
+);
 
 const onControl = (target: EventTarget | null) =>
   target instanceof Element &&
@@ -909,6 +917,11 @@ export function StageReviewObjects({
       settleOutline(() => openOutline(what === "outline"));
     },
   });
+  const resultSetId = session.task?.slides.find((item) => item.slide_id === slideId)?.result_set_id;
+  const recordOf =
+    ready && !session.task?.drawn && !scoreHidden && showsClaim(session.style)
+      ? (resultSetId ?? null)
+      : null;
   const answersBelow = guided && settings.buttons === "bottom" && focus === null && !readOnly;
   const coachPart = coachOn ? (
     <StageCoachAnswerTip
@@ -1153,13 +1166,7 @@ export function StageReviewObjects({
           {typedCell !== null && !readOnly && !busy && typeBarHidden ? (
             <ShowTypeBarButton onShow={() => setTypeBarHidden(false)} />
           ) : null}
-          <StageAiReading
-            slideId={slideId}
-            resultSetId={
-              session.task?.slides.find((item) => item.slide_id === slideId)?.result_set_id
-            }
-            objects={objects}
-          />
+          <StageAiReading slideId={slideId} resultSetId={resultSetId} objects={objects} />
           {readOnly && answersOff !== undefined ? (
             <p
               data-testid="read-only-note"
@@ -1176,6 +1183,11 @@ export function StageReviewObjects({
               {answersOff}
             </p>
           ) : null}
+          {recordOf === null ? null : (
+            <Suspense fallback={null}>
+              <StageModelWarnings resultSetId={recordOf} objects={objects} />
+            </Suspense>
+          )}
           {!guided && ready ? (
             <StageObjectsPanel
               places={places.zones.length === 0 ? undefined : places}
@@ -1192,6 +1204,11 @@ export function StageReviewObjects({
               onRemoveRuler={(ruler) => measurements?.remove(ruler.shapeId)}
             />
           ) : null}
+          {recordOf === null ? null : (
+            <Suspense fallback={null}>
+              <StageAiRecord resultSetId={recordOf} />
+            </Suspense>
+          )}
           {recordedOpinionReason === undefined ? null : (
             <RecordedOpinion session={session} readOnly={recordedOpinionReason} />
           )}
