@@ -6,7 +6,6 @@ import {
   type SetRegion,
   useGetResultSet,
   useGetReviewTask,
-  useListProjectClasses,
   useListResultSetRegions,
   useListSlideResultSets,
 } from "@parfocal/api-client";
@@ -34,21 +33,14 @@ import { showsClaim, toReviewStyle } from "../screens/review/decision-style.ts";
 import { reviewedSetKey, shownSetsOf, taskDisplayView } from "../screens/review/display-model.ts";
 import { useDisplayChoice } from "../screens/review/use-display-choice.ts";
 import { useMyDisplay } from "../screens/review/use-my-display.ts";
-import { useDisplayDefaults } from "../shell/display-defaults.ts";
 import { showUndoToast } from "../shell/undo-toasts.tsx";
 import { smallestJudgedPx } from "./calm-camera.ts";
 import { type CellComments, useCellCommentObjects } from "./cell-comment-objects.ts";
 import type { SetHoverLook } from "./cell-hover-data.ts";
 import { ChunkDrawings } from "./chunk-drawings.ts";
-import { type ClassPaint, classPaints } from "./class-paint.ts";
+import type { ClassPaint } from "./class-paint.ts";
 import { cellNumberOf } from "./focus-object.ts";
-import {
-  ClassKeys,
-  isClassHidden,
-  useClassSwitches,
-  useHiddenClasses,
-  useNamedClasses,
-} from "./hidden-classes.ts";
+import { ClassKeys, useClassSwitches, useNamedClasses } from "./hidden-classes.ts";
 import { DockCard, useDocked } from "./inspector-slots.tsx";
 import { opensAtPlace } from "./kept-place.ts";
 import type { ViewerModule } from "./magnification-control.tsx";
@@ -62,6 +54,7 @@ import {
   regionAt,
 } from "./result-cell-pick.ts";
 import { chosenAmong, shownByDefault } from "./result-set-state.ts";
+import { SetMaps, useHiddenIndexes, useSetPaints } from "./set-maps.tsx";
 import {
   chooseSetOpacity,
   setOpacityRange,
@@ -71,16 +64,13 @@ import {
 import { useMapHost, useSlideMap } from "./slide-maps.ts";
 import {
   chunkCells,
-  type HiddenIndexes,
   mergeRegions,
-  noneHidden,
   outlineArea,
   regionBox,
   regionPageLimit,
   setRegions,
   viewportRect,
 } from "./stage-geometry.ts";
-import { type MapSet, StageMaps } from "./stage-maps.tsx";
 import { StartTaskWithSlide } from "./start-task-with-slide.tsx";
 import { useReviewConfidence, useScoreHidden } from "./use-score-hidden.ts";
 import { useSetCellHover } from "./use-set-cell-hover.ts";
@@ -747,32 +737,6 @@ function SetRegionsMarker({
   );
 }
 
-function useSetPaints(setId: string) {
-  const { classPalette: palette } = useDisplayDefaults();
-  const detail = okData(useGetResultSet(setId, { query: { enabled: setId !== "" } }).data);
-  const projectId = detail?.project_id ?? "";
-  const projectClasses = okData(
-    useListProjectClasses(projectId, { query: { enabled: projectId !== "" } }).data,
-  );
-  return useMemo(
-    () => classPaints(detail?.classes ?? [], projectClasses ?? [], palette),
-    [detail, projectClasses, palette],
-  );
-}
-
-function useHiddenIndexes(
-  engine: ViewerEngine,
-  paints: readonly (ClassPaint | undefined)[],
-): HiddenIndexes {
-  const hidden = useHiddenClasses(engine);
-  return useMemo(() => {
-    const found = paints.flatMap((paint, index) =>
-      isClassHidden(hidden, paint?.name) ? [index] : [],
-    );
-    return found.length === 0 ? noneHidden : new Set(found);
-  }, [hidden, paints]);
-}
-
 function ClassLegend({ engine, set }: { engine: ViewerEngine; set: ResultSet }) {
   const { t } = useLingui();
   const paints = useSetPaints(set.id);
@@ -882,48 +846,6 @@ type SetsProps = {
   chosenSetId?: string | undefined;
   onShownSets?: ((ids: readonly string[]) => void) | undefined;
 };
-
-const mapSetOf = (set: ResultSet): MapSet => ({
-  id: set.id,
-  name: set.name,
-  cells: set.cell_count ?? 0,
-});
-
-function SetMaps({
-  engine,
-  module,
-  slideId,
-  taskId,
-  shown,
-  own,
-  heatmapLock,
-}: {
-  engine: ViewerEngine;
-  module: ViewerModule;
-  slideId: string;
-  taskId?: string;
-  shown: readonly ResultSet[];
-  own?: ResultSet | undefined;
-  heatmapLock?: string | undefined;
-}) {
-  const sets = shown.map(mapSetOf);
-  const mapped = [...(own === undefined ? [] : [mapSetOf(own)]), ...sets].find(
-    (set) => set.cells > 0,
-  );
-  const hidden = useHiddenIndexes(engine, useSetPaints(mapped?.id ?? ""));
-  return (
-    <StageMaps
-      engine={engine}
-      module={module}
-      slideId={slideId}
-      taskId={taskId}
-      mapped={mapped}
-      shown={sets}
-      heatmapLock={heatmapLock}
-      hidden={[...hidden]}
-    />
-  );
-}
 
 type CellFocus = {
   readonly object: string;
