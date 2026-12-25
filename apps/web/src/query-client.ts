@@ -7,6 +7,7 @@ import {
   getGetSessionPolicyQueryKey,
   getListMyAdjudicationsQueryKey,
   getListMyReviewTasksQueryKey,
+  getListMySlidesQueryKey,
   getListProjectsQueryKey,
   getListTenantMembersQueryKey,
   getSubmitSlideReviewMutationKey,
@@ -68,6 +69,7 @@ export function createQueryClient(
         if (mutation.options.mutationKey?.[0] !== getSubmitSlideReviewMutationKey()[0]) return;
         void client.invalidateQueries({ queryKey: getListMyReviewTasksQueryKey() });
         void client.invalidateQueries({ queryKey: getGetMyHomeQueryKey() });
+        void client.invalidateQueries({ queryKey: getListMySlidesQueryKey() });
       },
       onError: (error, _variables, _context, mutation) => {
         onAnyError?.(error);

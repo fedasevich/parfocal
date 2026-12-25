@@ -5,6 +5,7 @@ import {
   DraftNotAvailableError,
   getGetMyHomeQueryKey,
   getListMyReviewTasksQueryKey,
+  getListMySlidesQueryKey,
   getListProjectsQueryKey,
   getSubmitSlideReviewMutationKey,
 } from "@parfocal/api-client";
@@ -88,6 +89,10 @@ test("a submitted slide marks My work and the home resume out of date", async ()
   client.setQueryData(getListMyReviewTasksQueryKey(), { data: [], status: 200 });
   client.setQueryData(getGetMyHomeQueryKey(), { data: {}, status: 200 });
   client.setQueryData(getListProjectsQueryKey(), { data: [], status: 200 });
+  client.setQueryData(getListMySlidesQueryKey({ project_id: "p", limit: 200 }), {
+    data: {},
+    status: 200,
+  });
   await client
     .getMutationCache()
     .build(client, {
@@ -98,6 +103,7 @@ test("a submitted slide marks My work and the home resume out of date", async ()
   const stale = (key: readonly unknown[]) => client.getQueryState(key)?.isInvalidated;
   assert.equal(stale(getListMyReviewTasksQueryKey()), true);
   assert.equal(stale(getGetMyHomeQueryKey()), true);
+  assert.equal(stale(getListMySlidesQueryKey({ project_id: "p", limit: 200 })), true);
   assert.equal(stale(getListProjectsQueryKey()), false);
   client.clear();
 });
