@@ -127,7 +127,7 @@ Whether the old screens go is a question in [decisions](../decisions.md).
 
 ## The slowed runs
 
-86 spec files of the viewer, review, guided and annotation screens ran in six parts with the processor slowed 5 times, one worker, 61 minutes in all.
+85 spec files of the viewer, review, guided and annotation screens ran in six parts with the processor slowed 5 times, one worker, 61 minutes in all.
 
 | Part | Passed | Failed | Minutes |
 |---|---|---|---|
@@ -152,8 +152,9 @@ Two more things came up in the last full runs and are open:
 
 | | Before | After |
 |---|---|---|
-| Tests in `apps/e2e` | 20 | 26 |
-| Tests in `apps/web/e2e` | 1,604 | 1,718 |
+| Tests in `apps/e2e` | 23 | 29 |
+| Tests in `apps/web/e2e`, as written | 1,721 | 1,718 |
+| Tests in `apps/web/test`, as written | 2,664 | 2,608 |
 | Time of `pnpm test:e2e` on this Mac | 6.5 min | 6.9 min |
 | Lines in `apps/web/e2e` | 51,573 | 51,503 |
 | Lines in `apps/web/test` | 88,024 | 87,113 |
