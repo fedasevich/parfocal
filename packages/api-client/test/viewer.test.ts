@@ -159,17 +159,22 @@ test("the fake typers carry the calibration evidence the Word wording needs", as
     const set = scenario.resultSets.find((item) => item.key === key);
     assert.ok(set);
     const data = body(await getResultSetTyper(set.id));
+    assert.ok(data);
     assert.equal(data.calibrated, true);
     assert.equal(data.checked_on_held_out, true);
     assert.ok(data.band_accuracy.confident !== undefined);
   }
 });
 
+test("a result without a typer answers with an empty value", async () => {
+  assert.equal(body(await getResultSetTyper("00000000-0000-4000-8000-00000000dead")), null);
+});
+
 test("PathoSAM's typer scores under the accuracy floor and CAMELYON's does not", async () => {
   const accuracy = async (key: string) => {
     const set = scenario.resultSets.find((item) => item.key === key);
     assert.ok(set);
-    return body(await getResultSetTyper(set.id)).test_set_accuracy ?? 1;
+    return body(await getResultSetTyper(set.id))?.test_set_accuracy ?? 1;
   };
   assert.ok((await accuracy("sam")) < 0.7);
   assert.ok((await accuracy("cam")) >= 0.7);

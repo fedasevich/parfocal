@@ -6,7 +6,8 @@ import { calibrationLines, trackRecordLines } from "../screens/viewer/ai-record-
 import { viewerModelWarnings } from "../screens/viewer/viewer-model-warnings.ts";
 import { useResolvedSettings } from "../shell/resolved-settings.ts";
 
-const useTyper = (resultSetId: string) => okData(useGetResultSetTyper(resultSetId).data);
+const useTyper = (resultSetId: string) =>
+  okData(useGetResultSetTyper(resultSetId).data) ?? undefined;
 
 export function StageModelWarnings({
   resultSetId,

@@ -21,6 +21,13 @@ from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import MemberPrincipal, Principal
 from parfocal_api.problems import BadRequestError, ConflictError, ForbiddenError, NotFoundError
 from parfocal_api.project_access import role_in
+from parfocal_api.regroupings import (
+    Regrouping,
+    ai_region,
+    open_regroupings,
+    regroupings,
+    settled_keys,
+)
 from parfocal_api.review_decisions import ai_class_of
 from parfocal_api.review_locks import hold_task
 from parfocal_api.review_order import Results
@@ -103,11 +110,12 @@ class SettledOutline(BaseModel):
 class OutlineDraft(BaseModel):
     from_user_id: uuid.UUID | None = None
     geometry: Geometry | None = None
+    ai: bool = False
 
     @model_validator(mode="after")
     def picks_or_draws(self) -> OutlineDraft:
-        if (self.from_user_id is None) == (self.geometry is None):
-            raise ValueError("Pick one reviewer's outline or draw a new one")
+        if [self.from_user_id is not None, self.geometry is not None, self.ai].count(True) != 1:
+            raise ValueError("Pick one outline or draw a new one")
         if self.geometry is not None:
             checked(self.geometry)
         return self
@@ -122,6 +130,7 @@ class QueuedObject(BaseModel):
     decisions: list[ReviewerAnswer]
     outline_overlap: float | None = None
     outlines: list[ReviewerOutline] = []
+    regrouped: list[Regrouping] = []
     settled: SettledOutline | None = None
     decision: QueueDecision | None = None
     left_open: bool = False
@@ -237,16 +246,19 @@ async def complete_slides(connection: AsyncConnection, task_ids: list[uuid.UUID]
 
 async def last_redrawn(
     connection: AsyncConnection, task_ids: list[uuid.UUID]
-) -> dict[TaskKey, datetime]:
+) -> tuple[dict[TaskKey, datetime], bool]:
+    drawn = review_edits.c.geometry.is_not(None)
+    changed = or_(review_edits.c.split != "", review_edits.c.retired.is_not(None))
     rows = await connection.execute(
         select(
             review_edits.c.task_id,
             review_edits.c.slide_id,
             review_edits.c.kind,
             review_edits.c.number,
-            func.max(review_edits.c.updated_at),
+            func.max(review_edits.c.updated_at).filter(drawn),
+            func.bool_or(changed),
         )
-        .where(review_edits.c.task_id.in_(task_ids), review_edits.c.geometry.is_not(None))
+        .where(review_edits.c.task_id.in_(task_ids), or_(drawn, changed))
         .group_by(
             review_edits.c.task_id,
             review_edits.c.slide_id,
@@ -254,7 +266,13 @@ async def last_redrawn(
             review_edits.c.number,
         )
     )
-    return {(task_id, slide_id, kind, number): at for task_id, slide_id, kind, number, at in rows}
+    redrawn: dict[TaskKey, datetime] = {}
+    regrouped = False
+    for task_id, slide_id, kind, number, at, among in rows:
+        regrouped = regrouped or among
+        if at is not None:
+            redrawn[(task_id, slide_id, kind, number)] = at
+    return redrawn, regrouped
 
 
 def decision_of(row: Any) -> QueueDecision | None:
@@ -416,6 +434,8 @@ async def open_disagreements(
         (row.task_id, row.slide_id, row.kind, row.number): (row.decided, row.left_open)
         for row in await connection.execute(OPEN_OUTLINE_GAPS, {"project_ids": project_ids})
     }
+    regrouped = await open_regroupings(connection, project_ids)
+    gaps |= await settled_keys(connection, regrouped.keys() - gaps.keys())
     by_task: dict[uuid.UUID, int] = {}
     for key, found in grouped.items():
         if (queued_why(found) is not None or key in gaps) and counts_as_open(
@@ -459,6 +479,17 @@ async def queues_of(
         for key, overlap in (await outline_gaps(connection, task_ids)).items()
         if key[:2] in complete
     }
+    redrawn, any_regrouped = await last_redrawn(connection, task_ids)
+    regrouped = (
+        {
+            key: made
+            for key, made in (await regroupings(connection, task_ids)).items()
+            if key[:2] in complete
+        }
+        if any_regrouped
+        else {}
+    )
+    shaped = gaps.keys() | regrouped.keys()
     on_slides = tuple_(review_decisions.c.task_id, review_decisions.c.slide_id).in_(list(complete))
     maybe = select(*DECIDED_OBJECT).where(on_slides).group_by(*DECIDED_OBJECT).having(MAY_BE_QUEUED)
     grouped: dict[TaskKey, list[Any]] = {}
@@ -468,7 +499,7 @@ async def queues_of(
             on_slides,
             or_(
                 tuple_(*DECIDED_OBJECT).in_(maybe),
-                tuple_(*DECIDED_OBJECT).in_(list(gaps)) if gaps else false(),
+                tuple_(*DECIDED_OBJECT).in_(list(shaped)) if shaped else false(),
             ),
         )
         .order_by(
@@ -490,14 +521,13 @@ async def queues_of(
             ).where(disagreement_decisions.c.task_id.in_(task_ids))
         )
     }
-    redrawn = await last_redrawn(connection, task_ids)
     sent = await sent_objects(connection, task_ids)
-    drawn = await outlines_of(connection, task_ids, grouped.keys() | gaps.keys())
+    drawn = await outlines_of(connection, task_ids, grouped.keys() | shaped)
     by_hand = await drawn_task_slides(connection, task_ids)
-    for key in sorted(grouped.keys() | gaps.keys()):
+    for key in sorted(grouped.keys() | shaped):
         task_id, slide_id, kind, number = key
         rows = grouped.get(key, [])
-        why = queued_why(rows) or (Why.OUTLINES_DIFFER if key in gaps else None)
+        why = queued_why(rows) or (Why.OUTLINES_DIFFER if key in shaped else None)
         if why is None:
             continue
         object_kind = AnnotationKind(kind)
@@ -525,6 +555,7 @@ async def queues_of(
                 ],
                 outline_overlap=gaps.get(key),
                 outlines=drawn.get(key, []),
+                regrouped=regrouped.get(key, []),
                 settled=settled_of(choice),
                 decision=decision_of(choice),
                 left_open=bool(choice and choice.left_open),
@@ -1062,6 +1093,8 @@ async def picked_outline(
         if draft.geometry.type not in AREAS:
             raise InvalidShapeError("A settled outline is an area")
         return await outline(connection, KINDS[found.letter], draft.geometry)
+    if draft.ai:
+        return ai_region(task_id, item.slide_id, item.number)
     if draft.from_user_id not in {drawn.user_id for drawn in item.outlines}:
         raise NotReviewerOutlineError
     return (
@@ -1089,6 +1122,8 @@ async def settle_outline(
 ) -> None:
     if task.signed_off_at is not None:
         raise TaskSignedOffError
+    if draft.ai and not item.regrouped:
+        raise NotReviewerOutlineError
     values = {
         "outline": await picked_outline(connection, task.id, item, found, draft),
         "outline_from_user_id": draft.from_user_id,

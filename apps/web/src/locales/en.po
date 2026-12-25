@@ -1,11 +1,5 @@
 msgid ""
 msgstr ""
-"POT-Creation-Date: 2026-11-14 02:40+0100\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=utf-8\n"
-"Content-Transfer-Encoding: 8bit\n"
-"X-Generator: @lingui/cli\n"
-"Language: en\n"
 
 #. placeholder {0}: batch.storage.needed_gb
 #. placeholder {0}: batch.storage.trimmed_gb
@@ -2642,6 +2636,14 @@ msgstr "{what}: about {0} min, done around {1}"
 msgid "{what}: time and cost are not known yet"
 msgstr "{what}: time and cost are not known yet"
 
+#: src/screens/disagreements/regrouped-lines.tsx
+msgid "{who} merged {object} with {others}."
+msgstr "{who} merged {object} with {others}."
+
+#: src/screens/disagreements/regrouped-lines.tsx
+msgid "{who} split {object} into {parts} parts."
+msgstr "{who} split {object} into {parts} parts."
+
 #: src/screens/ai-runs/ai-run-drawer.tsx
 msgid "{word} so far"
 msgstr "{word} so far"
@@ -3160,6 +3162,10 @@ msgstr "A review task hands slides to the people who check the AI results."
 msgid "A review task made from this template starts with these. The researcher can change each one in the task, and the report keeps the template."
 msgstr "A review task made from this template starts with these. The researcher can change each one in the task, and the report keeps the template."
 
+#: src/screens/disagreements/queue-screen.tsx
+msgid "A reviewer"
+msgstr "A reviewer"
+
 #: src/screens/new-task/task-edit-type.tsx
 msgid "A reviewer already submitted a slide, so the type is fixed."
 msgstr "A reviewer already submitted a slide, so the type is fixed."
@@ -3243,6 +3249,10 @@ msgstr "A slide with the same name and size was uploaded before. Skip it, or kee
 #: src/screens/home/home-screen.tsx
 msgid "A slide, a folder or an ID like T2·C145"
 msgstr "A slide, a folder or an ID like T2·C145"
+
+#: src/screens/disagreements/regrouped-lines.tsx
+msgid "A split is not settled here. The training data and the consensus files keep {object} whole."
+msgstr "A split is not settled here. The training data and the consensus files keep {object} whole."
 
 #: src/screens/settings/settings-screen.tsx
 #: src/shell/palette-labels.tsx
@@ -15157,6 +15167,13 @@ msgstr "Regions and cells"
 msgid "Regions match at an overlap (IoU) of at least"
 msgstr "Regions match at an overlap (IoU) of at least"
 
+#. placeholder {0}: current.object
+#. placeholder {0}: rowLabel(row)
+#: src/screens/disagreements/adjudicator-view.tsx
+#: src/screens/disagreements/queue-screen.tsx
+msgid "Regions of {0} are kept apart"
+msgstr "Regions of {0} are kept apart"
+
 #: src/screens/new-task/reviewers-step.tsx
 msgid "Regions of interest"
 msgstr "Regions of interest"
@@ -15219,7 +15236,7 @@ msgstr "Remove {0}"
 #. placeholder {0}: member.display_name
 #: src/screens/admin/people-menu.tsx
 msgid "Remove {0} from the workspace"
-msgstr "Remove {object}"
+msgstr "Remove {0} from the workspace"
 
 #: src/screens/upload/files-step.tsx
 msgid "Remove {name}"
@@ -15227,11 +15244,11 @@ msgstr "Remove {name}"
 
 #: src/screens/viewer/objects-panel.tsx
 msgid "Remove {object}"
-msgstr ""
+msgstr "Remove {object}"
 
 #: src/screens/admin/people-menu.tsx
 msgid "Remove admin rights"
-msgstr "Remove deleted items after"
+msgstr "Remove admin rights"
 
 #: ../../packages/ui/src/components/icon.tsx
 msgid "Remove all"
@@ -15239,7 +15256,7 @@ msgstr "Remove all"
 
 #: src/screens/admin/retention.tsx
 msgid "Remove deleted items after"
-msgstr ""
+msgstr "Remove deleted items after"
 
 #: src/screens/admin/people-menu.tsx
 msgid "Remove from the workspace"
@@ -15863,6 +15880,7 @@ msgid "Reviewer"
 msgstr "Reviewer"
 
 #. placeholder {0}: line.letter
+#. placeholder {0}: made.reviewer
 #: src/screens/disagreements/adjudicator-view.tsx
 msgid "Reviewer {0}"
 msgstr "Reviewer {0}"
@@ -17956,6 +17974,14 @@ msgstr "Slides in this task"
 msgid "Slides lists every slide with its stain, its AI results and its review state. Press a slide to open it, or tick two to compare them."
 msgstr "Slides lists every slide with its stain, its AI results and its review state. Press a slide to open it, or tick two to compare them."
 
+#: src/screens/dataset/dataset-screen.tsx
+msgid "Slides of one folder can be on both sides, and a merged region can be in it twice. Freeze a new version before you train a model."
+msgstr "Slides of one folder can be on both sides, and a merged region can be in it twice. Freeze a new version before you train a model."
+
+#: src/screens/dataset/dataset-screen.tsx
+msgid "Slides of one folder can be on both sides. Freeze a new version before you train a model."
+msgstr "Slides of one folder can be on both sides. Freeze a new version before you train a model."
+
 #: ../../packages/ui/src/components/review-popovers.tsx
 msgid "Slides of this folder"
 msgstr "Slides of this folder"
@@ -19535,7 +19561,7 @@ msgstr "The invite expires on {0}"
 #. placeholder {0}: invitation.email
 #: src/screens/admin/people.tsx
 msgid "The invite to {0} was revoked."
-msgstr "The jobs button counts what runs in the background, such as uploads and model runs. Press it for each job and its progress."
+msgstr "The invite to {0} was revoked."
 
 #: src/screens/new-task/new-task-screen.tsx
 msgid "The invite to {email} could not be sent. Try again."
@@ -19547,7 +19573,7 @@ msgstr "The job could not load"
 
 #: src/app-tour/tour-chapters.ts
 msgid "The jobs button counts what runs in the background, such as uploads and model runs. Press it for each job and its progress."
-msgstr ""
+msgstr "The jobs button counts what runs in the background, such as uploads and model runs. Press it for each job and its progress."
 
 #: src/viewer/start-run-panel.tsx
 msgid "The last run could not be loaded. Try again."
@@ -19559,7 +19585,7 @@ msgstr "The link could not be changed. Try again."
 
 #: src/screens/admin/people-menu.tsx
 msgid "The link in their email stops working. You can invite them again later."
-msgstr "The logo shows next to Parfocal. The email domain decides who can find this workspace when they set up."
+msgstr "The link in their email stops working. You can invite them again later."
 
 #: src/screens/evaluation/share-links.tsx
 msgid "The links could not load"
@@ -19571,7 +19597,7 @@ msgstr "The live numbers show in the HUD over the open slide."
 
 #: src/screens/admin/join-settings.tsx
 msgid "The logo shows next to Parfocal. The email domain decides who can find this workspace when they set up."
-msgstr ""
+msgstr "The logo shows next to Parfocal. The email domain decides who can find this workspace when they set up."
 
 #: src/app-tour/tour-chapters.ts
 msgid "The magnification bar zooms the slide. Whole slide fits it to the window and the numbers jump to a power such as 10x or 40x."
@@ -20442,6 +20468,10 @@ msgstr "These questions show the drawn type. With the outlines hidden the first 
 msgid "These settings are saved in this browser and apply to every slide you open. To watch them change a slide, open one and pick Developer mode in the search palette, or press Ctrl+Shift+D. The drawer then stays over the panel until you close it."
 msgstr "These settings are saved in this browser and apply to every slide you open. To watch them change a slide, open one and pick Developer mode in the search palette, or press Ctrl+Shift+D. The drawer then stays over the panel until you close it."
 
+#: src/screens/evaluation/older-rules-note.tsx
+msgid "These signed numbers follow counting rules {rules}, and the rules are now {newest}. To count them again, <0>start Evaluation v{next}</0> and sign it. Version {version} stays as it is."
+msgstr "These signed numbers follow counting rules {rules}, and the rules are now {newest}. To count them again, <0>start Evaluation v{next}</0> and sign it. Version {version} stays as it is."
+
 #: src/screens/admin/join-settings.tsx
 msgid "They ask, and someone with admin rights answers in Join requests on People."
 msgstr "They ask, and someone with admin rights answers in Join requests on People."
@@ -20990,6 +21020,14 @@ msgstr "To Fakultní nemocnice Vltava"
 #: src/screens/upload/live-wizard.tsx
 msgid "To fix"
 msgstr "To fix"
+
+#: src/screens/disagreements/regrouped-lines.tsx
+msgid "To keep the regions apart, use the AI's outline."
+msgstr "To keep the regions apart, use the AI's outline."
+
+#: src/screens/disagreements/regrouped-lines.tsx
+msgid "To keep the regions apart, use the original outline."
+msgstr "To keep the regions apart, use the original outline."
 
 #: ../../packages/ui/src/components/smart-minimap.tsx
 msgid "to return"
@@ -21747,9 +21785,17 @@ msgstr "Use my password instead"
 msgid "Use report templates, edit the library"
 msgstr "Use report templates, edit the library"
 
+#: src/screens/disagreements/outline-settle.tsx
+msgid "Use the AI's outline"
+msgstr "Use the AI's outline"
+
 #: src/results/add-result-set.tsx
 msgid "Use the full upload"
 msgstr "Use the full upload"
+
+#: src/screens/disagreements/outline-settle.tsx
+msgid "Use the original outline"
+msgstr "Use the original outline"
 
 #: src/study/study-screen.tsx
 msgid "Use the round 5 tasks"

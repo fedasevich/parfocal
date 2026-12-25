@@ -105,7 +105,7 @@ def test_a_split_never_leaves_its_old_outline_in_the_final_layer(api: ApiAs, dat
         ),
         201,
     )
-    answered(api, case)
+    answered(api, case, frozenset({"T1"}))
     task = f"/api/review-tasks/{r.task}"
     good(api(r.people["owner"]).post(f"{task}/sign-off"))
     [(state,)] = owner(

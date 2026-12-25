@@ -60,6 +60,7 @@ import { NotSavedBanner, signOffReadsOf, useOptimisticQueue } from "./optimistic
 import { useOutlineDrawing } from "./outline-drawing.ts";
 import { OutlineSettle } from "./outline-settle.tsx";
 import { adjudicationCleared, adjudicationDecided, adjudicationSettled } from "./queue-patches.ts";
+import { RegroupedLines } from "./regrouped-lines.tsx";
 import { type LetterOutline, letterOutlines, settledStageOutline } from "./reviewer-outlines.ts";
 import { countOf } from "./text.ts";
 
@@ -290,6 +291,14 @@ export function AdjudicatorView({ taskId }: { taskId: string }) {
           </EvidenceRow>
         ))}
       </EvidenceList>
+      <RegroupedLines
+        object={current.object}
+        drawn={current.drawn ?? false}
+        made={(current.regrouped ?? []).map((made) => ({
+          ...made,
+          who: t`Reviewer ${made.reviewer}`,
+        }))}
+      />
       {outlines.length > 0 ? (
         <OutlineSettle
           drawn={current.drawn ?? false}
@@ -305,6 +314,11 @@ export function AdjudicatorView({ taskId }: { taskId: string }) {
           active={drawing.drawingKey === current.key}
           canCopy={showsClaim(look.style) || Boolean(current.settled_outline)}
           busy={false}
+          onOriginal={
+            current.regrouped?.some((made) => made.merged_with.length)
+              ? () => settle(current, { ai: true }, t`Regions of ${current.object} are kept apart`)
+              : undefined
+          }
           onPick={(letter) =>
             settle(
               current,

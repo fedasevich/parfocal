@@ -11,7 +11,6 @@ from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.model_catalogue import ConfidenceBand, calibration_of
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import Principal
-from parfocal_api.problems import NotFoundError
 from parfocal_api.result_sets import set_row
 from parfocal_api.slide_coverage import readable_slide
 from parfocal_api.tables import (
@@ -89,11 +88,6 @@ class ResultSetTyper(BaseModel):
     test_set_confident_share: float | None = Field(ge=0, le=1)
     test_set_unsure_share: float | None = Field(ge=0, le=1)
     validated_sites: list[str]
-
-
-class NoTyperError(NotFoundError):
-    code = "no-typer"
-    title = "This result set has no cells, so no typer named their types"
 
 
 slide_router = APIRouter(prefix="/api/slides/{slide_id}", tags=["slides"])
@@ -311,11 +305,11 @@ def band_accuracy_of(accuracy: dict[ConfidenceBand, float]) -> BandAccuracy:
 )
 async def get_result_set_typer(
     result_set_id: uuid.UUID, principal: CurrentPrincipal, connection: TenantConnection
-) -> ResultSetTyper:
+) -> ResultSetTyper | None:
     found = await set_row(connection, principal, result_set_id)
     await require_ai_shown(connection, principal, found.project_id, found.slide_id)
     if found.cell_count == 0:
-        raise NoTyperError
+        return None
     row = (
         await connection.execute(
             select(

@@ -11,7 +11,7 @@ from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.context import CurrentPrincipal, TenantConnection
-from parfocal_api.evaluation import Evaluation, EvaluationHiddenError
+from parfocal_api.evaluation import COUNTING_RULES, Evaluation, EvaluationHiddenError
 from parfocal_api.evaluation_documents import docx_of, html_of
 from parfocal_api.evaluation_exports import (
     ExportKind,
@@ -58,6 +58,7 @@ class EvaluationVersionEntry(BaseModel):
     checksum: str | None
     signed: bool
     latest: bool
+    newest_rules: int = COUNTING_RULES
 
 
 router = APIRouter(prefix="/api/review-tasks/{task_id}/evaluation-versions", tags=["review-tasks"])

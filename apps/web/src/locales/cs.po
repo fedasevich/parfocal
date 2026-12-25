@@ -1,11 +1,5 @@
 msgid ""
 msgstr ""
-"POT-Creation-Date: 2026-11-14 02:40+0100\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=utf-8\n"
-"Content-Transfer-Encoding: 8bit\n"
-"X-Generator: @lingui/cli\n"
-"Language: cs\n"
 
 #. placeholder {0}: batch.storage.needed_gb
 #. placeholder {0}: batch.storage.trimmed_gb
@@ -2640,6 +2634,14 @@ msgstr ""
 msgid "{what}: time and cost are not known yet"
 msgstr ""
 
+#: src/screens/disagreements/regrouped-lines.tsx
+msgid "{who} merged {object} with {others}."
+msgstr ""
+
+#: src/screens/disagreements/regrouped-lines.tsx
+msgid "{who} split {object} into {parts} parts."
+msgstr ""
+
 #: src/screens/ai-runs/ai-run-drawer.tsx
 msgid "{word} so far"
 msgstr ""
@@ -3158,6 +3160,10 @@ msgstr ""
 msgid "A review task made from this template starts with these. The researcher can change each one in the task, and the report keeps the template."
 msgstr ""
 
+#: src/screens/disagreements/queue-screen.tsx
+msgid "A reviewer"
+msgstr ""
+
 #: src/screens/new-task/task-edit-type.tsx
 msgid "A reviewer already submitted a slide, so the type is fixed."
 msgstr ""
@@ -3240,6 +3246,10 @@ msgstr ""
 
 #: src/screens/home/home-screen.tsx
 msgid "A slide, a folder or an ID like T2·C145"
+msgstr ""
+
+#: src/screens/disagreements/regrouped-lines.tsx
+msgid "A split is not settled here. The training data and the consensus files keep {object} whole."
 msgstr ""
 
 #: src/screens/settings/settings-screen.tsx
@@ -15148,6 +15158,13 @@ msgstr ""
 msgid "Regions match at an overlap (IoU) of at least"
 msgstr ""
 
+#. placeholder {0}: current.object
+#. placeholder {0}: rowLabel(row)
+#: src/screens/disagreements/adjudicator-view.tsx
+#: src/screens/disagreements/queue-screen.tsx
+msgid "Regions of {0} are kept apart"
+msgstr ""
+
 #: src/screens/new-task/reviewers-step.tsx
 msgid "Regions of interest"
 msgstr ""
@@ -15854,6 +15871,7 @@ msgid "Reviewer"
 msgstr ""
 
 #. placeholder {0}: line.letter
+#. placeholder {0}: made.reviewer
 #: src/screens/disagreements/adjudicator-view.tsx
 msgid "Reviewer {0}"
 msgstr ""
@@ -17945,6 +17963,14 @@ msgstr ""
 
 #: src/app-tour/tour-chapters.ts
 msgid "Slides lists every slide with its stain, its AI results and its review state. Press a slide to open it, or tick two to compare them."
+msgstr ""
+
+#: src/screens/dataset/dataset-screen.tsx
+msgid "Slides of one folder can be on both sides, and a merged region can be in it twice. Freeze a new version before you train a model."
+msgstr ""
+
+#: src/screens/dataset/dataset-screen.tsx
+msgid "Slides of one folder can be on both sides. Freeze a new version before you train a model."
 msgstr ""
 
 #: ../../packages/ui/src/components/review-popovers.tsx
@@ -20433,6 +20459,10 @@ msgstr ""
 msgid "These settings are saved in this browser and apply to every slide you open. To watch them change a slide, open one and pick Developer mode in the search palette, or press Ctrl+Shift+D. The drawer then stays over the panel until you close it."
 msgstr ""
 
+#: src/screens/evaluation/older-rules-note.tsx
+msgid "These signed numbers follow counting rules {rules}, and the rules are now {newest}. To count them again, <0>start Evaluation v{next}</0> and sign it. Version {version} stays as it is."
+msgstr ""
+
 #: src/screens/admin/join-settings.tsx
 msgid "They ask, and someone with admin rights answers in Join requests on People."
 msgstr ""
@@ -20980,6 +21010,14 @@ msgstr ""
 #: src/screens/upload/check-step.tsx
 #: src/screens/upload/live-wizard.tsx
 msgid "To fix"
+msgstr ""
+
+#: src/screens/disagreements/regrouped-lines.tsx
+msgid "To keep the regions apart, use the AI's outline."
+msgstr ""
+
+#: src/screens/disagreements/regrouped-lines.tsx
+msgid "To keep the regions apart, use the original outline."
 msgstr ""
 
 #: ../../packages/ui/src/components/smart-minimap.tsx
@@ -21738,8 +21776,16 @@ msgstr ""
 msgid "Use report templates, edit the library"
 msgstr ""
 
+#: src/screens/disagreements/outline-settle.tsx
+msgid "Use the AI's outline"
+msgstr ""
+
 #: src/results/add-result-set.tsx
 msgid "Use the full upload"
+msgstr ""
+
+#: src/screens/disagreements/outline-settle.tsx
+msgid "Use the original outline"
 msgstr ""
 
 #: src/study/study-screen.tsx
@@ -21936,7 +21982,7 @@ msgstr ""
 
 #: src/viewer/run-stream-layer.tsx
 msgid "Waiting for a GPU, {seconds} s"
-msgstr "Čeká se na GPU, {seconds} s"
+msgstr ""
 
 #: src/screens/onboarding/setup-screen.tsx
 msgid "waiting for its admin"

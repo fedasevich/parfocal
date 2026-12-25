@@ -140,7 +140,7 @@ def good(response: Any, status: int = 200) -> Any:
     return response
 
 
-def answered(api: ApiAs, case: HandCase) -> None:
+def answered(api: ApiAs, case: HandCase, also: frozenset[str] = frozenset()) -> None:
     r = case.here
     for who in REVIEWERS:
         for number in FIRST_SLIDE:
@@ -169,7 +169,7 @@ def answered(api: ApiAs, case: HandCase) -> None:
     head = api(r.people["owner"])
     task = f"/api/review-tasks/{r.task}"
     queued = {item["object"] for item in good(head.get(f"{task}/disagreements")).json()}
-    assert queued == {"T3", "T4", "T8"}
+    assert queued == {"T3", "T4", "T5", "T7", "T8"} | also
     for object_id in sorted(queued):
         answer = {"answer": "disagree" if object_id == "T4" else "agree"}
         good(head.put(f"{task}/disagreements/{r.slide}/{object_id}", json=answer))

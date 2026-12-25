@@ -224,11 +224,9 @@ test("a slide goes from upload through detection, review, adjudication and sign-
     const layer = JSON.parse(unzip(zip, "-p", layers[0] ?? "")) as { features: Feature[] };
     const { features } = layer;
     const edited = features.find((item) => item.properties.parfocal.source === target);
-    const letters = [researcher.me, reviewer.me].sort();
-    const letter = "AB"[letters.indexOf(reviewer.me)];
     expect(edited?.properties.parfocal, JSON.stringify(features)).toMatchObject({
       origin: "ai-edited",
-      author: letter,
+      author: "B",
       changed_by: "C",
       source: target,
     });

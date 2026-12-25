@@ -31155,7 +31155,15 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ResultSetTyper"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultSetTyper"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Getresultsettyper"
                 }
               }
             }
@@ -63799,6 +63807,14 @@
             "title": "Outlines",
             "default": []
           },
+          "regrouped": {
+            "items": {
+              "$ref": "#/components/schemas/AnonymousRegrouping"
+            },
+            "type": "array",
+            "title": "Regrouped",
+            "default": []
+          },
           "settled_outline": {
             "anyOf": [
               {
@@ -63900,6 +63916,11 @@
                 "type": "null"
               }
             ]
+          },
+          "ai": {
+            "type": "boolean",
+            "title": "Ai",
+            "default": false
           }
         },
         "type": "object",
@@ -66192,6 +66213,31 @@
           "outline"
         ],
         "title": "AnonymousOutline"
+      },
+      "AnonymousRegrouping": {
+        "properties": {
+          "reviewer": {
+            "$ref": "#/components/schemas/ReviewerLetter"
+          },
+          "merged_with": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Merged With"
+          },
+          "parts": {
+            "type": "integer",
+            "title": "Parts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reviewer",
+          "merged_with",
+          "parts"
+        ],
+        "title": "AnonymousRegrouping"
       },
       "AnonymousSettledOutline": {
         "properties": {
@@ -70436,6 +70482,11 @@
           "latest": {
             "type": "boolean",
             "title": "Latest"
+          },
+          "newest_rules": {
+            "type": "integer",
+            "title": "Newest Rules",
+            "default": 4
           }
         },
         "type": "object",
@@ -78245,6 +78296,11 @@
                 "type": "null"
               }
             ]
+          },
+          "ai": {
+            "type": "boolean",
+            "title": "Ai",
+            "default": false
           }
         },
         "type": "object",
@@ -81193,6 +81249,14 @@
             "title": "Outlines",
             "default": []
           },
+          "regrouped": {
+            "items": {
+              "$ref": "#/components/schemas/Regrouping"
+            },
+            "type": "array",
+            "title": "Regrouped",
+            "default": []
+          },
           "settled_outline": {
             "anyOf": [
               {
@@ -81412,6 +81476,14 @@
             },
             "type": "array",
             "title": "Outlines",
+            "default": []
+          },
+          "regrouped": {
+            "items": {
+              "$ref": "#/components/schemas/Regrouping"
+            },
+            "type": "array",
+            "title": "Regrouped",
             "default": []
           },
           "settled": {
@@ -82109,6 +82181,33 @@
           "part_of"
         ],
         "title": "RegistryEntry"
+      },
+      "Regrouping": {
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "merged_with": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Merged With"
+          },
+          "parts": {
+            "type": "integer",
+            "title": "Parts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id",
+          "merged_with",
+          "parts"
+        ],
+        "title": "Regrouping"
       },
       "Reminders": {
         "items": {

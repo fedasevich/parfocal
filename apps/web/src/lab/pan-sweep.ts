@@ -1,3 +1,4 @@
+import { csvCell } from "../csv-cell.ts";
 import type { DebugCamera, DebugHandleHost, ParfocalHandle } from "../debug-handle.ts";
 
 export const sweepSteps = 180;
@@ -107,12 +108,6 @@ export async function runPanSweep(
     frameP95: tenth(percentile(frames, 95)),
     fps: tenth(mean > 0 ? 1000 / mean : null),
   };
-}
-
-function csvCell(value: BenchmarkValue): string {
-  if (value === null) return "";
-  const text = String(value);
-  return /[",\n\r]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 }
 
 export function benchmarkCsv(rows: readonly BenchmarkRow[]): string {

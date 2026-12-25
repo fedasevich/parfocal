@@ -37,6 +37,7 @@ from parfocal_api.disagreements import (
 from parfocal_api.drawn_sources import Drawer, drawers_of, reviews_ai
 from parfocal_api.permissions import Permission, require
 from parfocal_api.problems import BadRequestError, NotFoundError
+from parfocal_api.regroupings import Regrouping
 from parfocal_api.review_locks import hold_task
 from parfocal_api.review_objects import UNKNOWN, AiClaim, ai_claims, kind_of
 from parfocal_api.review_order import Results
@@ -156,6 +157,7 @@ class QueueRow(BaseModel):
     outline_differs: bool = False
     outline_overlap: float | None = None
     outlines: list[ReviewerOutline] = []
+    regrouped: list[Regrouping] = []
     settled_outline: SettledOutline | None = None
     drawn: bool = False
     drawn_by_user_id: uuid.UUID | None = None
@@ -197,6 +199,12 @@ class AnonymousOutline(BaseModel):
     outline: list[float]
 
 
+class AnonymousRegrouping(BaseModel):
+    reviewer: ReviewerLetter
+    merged_with: list[str]
+    parts: int
+
+
 class AnonymousSettledOutline(BaseModel):
     outline: list[float]
     from_reviewer: ReviewerLetter | None
@@ -215,6 +223,7 @@ class AdjudicationObject(BaseModel):
     decision: str | None
     decision_note: str | None
     outlines: list[AnonymousOutline] = []
+    regrouped: list[AnonymousRegrouping] = []
     settled_outline: AnonymousSettledOutline | None = None
     drawn: bool = False
 
@@ -222,11 +231,12 @@ class AdjudicationObject(BaseModel):
 class AdjudicatorOutlineDraft(BaseModel):
     reviewer: ReviewerLetter | None = None
     geometry: Geometry | None = None
+    ai: bool = False
 
     @model_validator(mode="after")
     def picks_or_draws(self) -> AdjudicatorOutlineDraft:
-        if (self.reviewer is None) == (self.geometry is None):
-            raise ValueError("Pick one reviewer's outline or draw a new one")
+        if [self.reviewer is not None, self.geometry is not None, self.ai].count(True) != 1:
+            raise ValueError("Pick one outline or draw a new one")
         if self.geometry is not None:
             checked(self.geometry)
         return self
@@ -514,9 +524,10 @@ def row_of(item: QueuedObject, facts: QueueFacts) -> QueueRow:
         edited=None
         if editor is None
         else QueueEdit(by_user_id=editor.user_id, on=editor.updated_at.date()),
-        outline_differs=item.outline_overlap is not None,
+        outline_differs=item.outline_overlap is not None or bool(item.regrouped),
         outline_overlap=item.outline_overlap,
         outlines=item.outlines,
+        regrouped=item.regrouped,
         settled_outline=item.settled,
     )
 
@@ -738,6 +749,15 @@ def adjudication_object(
         else None,
         decision_note=item.note if mine else None,
         outlines=outlines,
+        regrouped=sorted(
+            (
+                AnonymousRegrouping(
+                    reviewer=letters[made.user_id], merged_with=made.merged_with, parts=made.parts
+                )
+                for made in item.regrouped
+            ),
+            key=lambda made: in_letter_order(made.reviewer),
+        ),
         settled_outline=settled,
     )
 
@@ -926,7 +946,7 @@ async def settle_adjudication_outline(
     if draft.reviewer is not None and picked is None:
         raise NotReviewerOutlineError
     settled = (
-        OutlineDraft(geometry=draft.geometry)
+        OutlineDraft(geometry=draft.geometry, ai=draft.ai)
         if picked is None
         else OutlineDraft(from_user_id=picked)
     )
