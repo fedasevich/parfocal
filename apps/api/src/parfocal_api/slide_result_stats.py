@@ -10,10 +10,11 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 from parfocal_api.annotations import code_of as added_code
 from parfocal_api.blinding import ai_hidden_on, sees_reviewer, user_of
 from parfocal_api.context import CurrentPrincipal, TenantConnection
-from parfocal_api.disagreements import choice_value, rulings_in_force
+from parfocal_api.disagreements import choice_value
 from parfocal_api.evaluation import AREAS
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import Principal
+from parfocal_api.queue_rulings import rulings_in_force
 from parfocal_api.review_locks import answers_in_force, drawn_in_force
 from parfocal_api.review_objects import submitted_reviewers, values_of
 from parfocal_api.reviewed_layer import task_slide

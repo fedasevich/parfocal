@@ -10,12 +10,13 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 from sqlalchemy.types import Integer, Uuid
 
 from parfocal_api.context import CurrentPrincipal, TenantConnection
-from parfocal_api.disagreements import Rulings, choice_value, rulings_in_force
+from parfocal_api.disagreements import choice_value
 from parfocal_api.display_settings import TaskDisplaySettings, display_of
 from parfocal_api.drawn_sources import reviews_ai
 from parfocal_api.opinions import form_of
 from parfocal_api.permissions import Permission, require
 from parfocal_api.problems import ForbiddenError
+from parfocal_api.queue_rulings import Rulings, rulings_in_force
 from parfocal_api.review_locks import answers_in_force, drawn_in_force
 from parfocal_api.review_order import Results, read_chunk
 from parfocal_api.review_tasks import readable_task

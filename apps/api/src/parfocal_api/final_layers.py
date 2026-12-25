@@ -14,12 +14,13 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record
 from parfocal_api.context import CurrentPrincipal, TenantConnection
-from parfocal_api.disagreements import rulings_in_force, signed_version
+from parfocal_api.disagreements import signed_version
 from parfocal_api.drawn_sources import Drawer, drawers_of
 from parfocal_api.evaluation import ai_objects, class_names, first_of_each_match
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import MemberPrincipal, Principal
 from parfocal_api.problems import ConflictError
+from parfocal_api.queue_rulings import rulings_in_force
 from parfocal_api.review_locks import answers_in_force, drawn_in_force
 from parfocal_api.review_tasks import readable_task
 from parfocal_api.tables import (
