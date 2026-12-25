@@ -30,6 +30,7 @@ import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useState } from "react";
 import { ownsOpenProject, workspaceRoleOf } from "../../viewer/viewer-access.ts";
 import { formatClock, formatDayMonth } from "../format.ts";
+import { failedToLoad, LoadFailed } from "../load-failed.tsx";
 import { okData } from "../placeholder.tsx";
 import { AddClassModal } from "./add-class-modal.tsx";
 import { AddPersonDialog } from "./add-person-dialog.tsx";
@@ -122,14 +123,20 @@ export function SettingsTab({
 
   const navigate = useNavigate();
   const people = usePeople();
-  const overview = okData(useGetProjectOverview(project.id).data);
-  const classes = okData(useListProjectClasses(project.id).data) ?? [];
-  const mappings = okData(useListClassMappings(project.id).data) ?? [];
-  const templates = (okData(useListStudyTemplates().data) ?? []).filter(
+  const overviewQuery = useGetProjectOverview(project.id);
+  const classesQuery = useListProjectClasses(project.id);
+  const mappingsQuery = useListClassMappings(project.id);
+  const templatesQuery = useListStudyTemplates();
+  const formQuery = useGetOpinionForm(project.id);
+  const importsQuery = useGetProjectImports(project.id);
+  const overview = okData(overviewQuery.data);
+  const classes = okData(classesQuery.data) ?? [];
+  const mappings = okData(mappingsQuery.data) ?? [];
+  const templates = (okData(templatesQuery.data) ?? []).filter(
     (template) => template.retired_at === null,
   );
-  const form = okData(useGetOpinionForm(project.id).data);
-  const imports = okData(useGetProjectImports(project.id).data);
+  const form = okData(formQuery.data);
+  const imports = okData(importsQuery.data);
   const { value, change } = useProjectChange(project, toast);
   const me = okData(useGetMe().data);
   const admin =
@@ -204,6 +211,17 @@ export function SettingsTab({
     .filter(Boolean)
     .join(", ");
   const chosenTemplate = templates.find((item) => item.id === chosen);
+  const needed = [
+    overviewQuery,
+    classesQuery,
+    mappingsQuery,
+    templatesQuery,
+    formQuery,
+    importsQuery,
+  ];
+  if (needed.some(failedToLoad)) {
+    return <LoadFailed title={<Trans>Project settings could not load</Trans>} queries={needed} />;
+  }
   return (
     <div
       className="grid grid-cols-2 items-start gap-(--space-zone) pb-1.5"

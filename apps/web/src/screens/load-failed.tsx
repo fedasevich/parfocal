@@ -1,36 +1,30 @@
-import { Trans } from "@lingui/react/macro";
-import { InlineState } from "@parfocal/ui/components/banner";
-import { Button } from "@parfocal/ui/components/button";
-import type { ReactNode } from "react";
+import {
+  LoadFailed as KitLoadFailed,
+  type LoadFailedProps,
+} from "@parfocal/ui/components/load-failed";
 
-type Loaded = {
+export type Loaded = {
   isPending: boolean;
   isFetching: boolean;
+  isPaused: boolean;
+  errorUpdateCount: number;
   data: { status: number } | undefined;
   refetch: () => Promise<unknown>;
 };
 
-export const failedToLoad = (query: Loaded) => !query.isPending && query.data?.status !== 200;
+export const failedToLoad = (query: Loaded) =>
+  query.data?.status !== 200 && (!query.isPending || query.errorUpdateCount > 0 || query.isPaused);
 
-export function LoadFailed({ title, queries }: { title: ReactNode; queries: readonly Loaded[] }) {
+export function LoadFailed({
+  queries,
+  ...props
+}: Omit<LoadFailedProps, "busy" | "onRetry"> & { queries: readonly Loaded[] }) {
   const failed = queries.filter(failedToLoad);
   return (
-    <InlineState
-      role="alert"
-      icon="warn"
-      className="max-w-2xl"
-      data-testid="load-failed"
-      title={title}
-      action={
-        <Button
-          busy={failed.some((query) => query.isFetching)}
-          onClick={() => void Promise.all(failed.map((query) => query.refetch()))}
-        >
-          <Trans>Try again</Trans>
-        </Button>
-      }
-    >
-      <Trans>Nothing is lost. Try again, or come back in a moment.</Trans>
-    </InlineState>
+    <KitLoadFailed
+      busy={failed.some((query) => query.isFetching)}
+      onRetry={() => void Promise.all(failed.map((query) => query.refetch()))}
+      {...props}
+    />
   );
 }

@@ -36,6 +36,7 @@ import { now } from "../../clock.ts";
 import { SidebarToggle } from "../../shell/sidebar-toggle.tsx";
 import { slideLink } from "../../shell/slide-link.ts";
 import { plural } from "../format.ts";
+import { failedToLoad, LoadFailed } from "../load-failed.tsx";
 import { checkChangeOf, checkPresetOf } from "../new-task/annotate-draft.ts";
 import { toPersonInfo } from "../people.ts";
 import { okData } from "../placeholder.tsx";
@@ -86,19 +87,21 @@ export function NewAnnotateTask({ projectId, step, preset, slides, onStep }: New
     sample: t`A random sample of AI cells`,
     regions: t`AI cells inside the areas you draw`,
   } as const;
-  const project = okData(useGetProject(projectId).data);
-  const slideRows = (okData(useListMySlides({ project_id: projectId }).data)?.slides ?? []).map(
-    (slide) => ({
-      id: slide.id,
-      name: slide.label,
-      results: slide.result_sets.map((ref) => ({
-        id: ref.id,
-        name: ref.name.split(" ")[0] ?? ref.name,
-      })),
-    }),
-  );
-  const resultSets = okData(useListProjectResultSets(projectId).data) ?? [];
-  const members = okData(useListTenantMembers().data) ?? [];
+  const projectQuery = useGetProject(projectId);
+  const slidesQuery = useListMySlides({ project_id: projectId });
+  const resultSetsQuery = useListProjectResultSets(projectId);
+  const membersQuery = useListTenantMembers();
+  const project = okData(projectQuery.data);
+  const slideRows = (okData(slidesQuery.data)?.slides ?? []).map((slide) => ({
+    id: slide.id,
+    name: slide.label,
+    results: slide.result_sets.map((ref) => ({
+      id: ref.id,
+      name: ref.name.split(" ")[0] ?? ref.name,
+    })),
+  }));
+  const resultSets = okData(resultSetsQuery.data) ?? [];
+  const members = okData(membersQuery.data) ?? [];
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const create = useCreateReviewTask();
@@ -229,6 +232,14 @@ export function NewAnnotateTask({ projectId, step, preset, slides, onStep }: New
     setOptions(presetOptions(key));
   };
 
+  const needed = [projectQuery, slidesQuery, resultSetsQuery, membersQuery];
+  if (needed.some(failedToLoad)) {
+    return (
+      <main className="p-8">
+        <LoadFailed title={<Trans>The new annotate task could not load</Trans>} queries={needed} />
+      </main>
+    );
+  }
   return (
     <FlowPage
       data-testid="new-annotate-task"

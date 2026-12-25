@@ -23,6 +23,7 @@ import {
 } from "../../shell/search-hits.ts";
 import { useCanCreateProjects } from "../../shell/use-can-create-projects.ts";
 import { plural } from "../format.ts";
+import { failedToLoad, LoadFailed } from "../load-failed.tsx";
 import { okData } from "../placeholder.tsx";
 import { useRunnableProjects } from "../use-runnable-projects.ts";
 
@@ -147,6 +148,8 @@ export function SearchScreen({
           <EmptyLine>
             <Trans>Type at least two letters to search.</Trans>
           </EmptyLine>
+        ) : failedToLoad(found) && !onlyActions ? (
+          <LoadFailed title={<Trans>Search could not load</Trans>} queries={[found]} />
         ) : found.isPending && !onlyActions ? (
           <SkeletonRows label={t`Searching`} rows={4} columns={2} />
         ) : total === 0 ? (

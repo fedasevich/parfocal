@@ -4,6 +4,7 @@ import { Button } from "@parfocal/ui/components/button";
 import { Loader } from "@parfocal/ui/components/loader";
 import { useNavigate } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import { failedToLoad, LoadFailed } from "../screens/load-failed.tsx";
 import { okData } from "../screens/placeholder.tsx";
 import { IssuePage } from "./issue-pages.tsx";
 
@@ -20,6 +21,13 @@ export function ReviewTaskOnly({
   const navigate = useNavigate();
   const query = useGetReviewTask(taskId);
   const task = okData(query.data);
+  if (failedToLoad(query)) {
+    return (
+      <main className="p-8">
+        <LoadFailed title={<Trans>The task could not load</Trans>} queries={[query]} />
+      </main>
+    );
+  }
   if (query.isPending) return <Loader label={t`Opening the task`} size="page" />;
   if (task?.kind !== "annotate") return children;
   return (

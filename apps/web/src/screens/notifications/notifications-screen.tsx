@@ -30,7 +30,11 @@ function NotificationsPage({
   if (failedToLoad(query)) {
     return (
       <li className="list-none">
-        <LoadFailed title={<Trans>Notifications could not load</Trans>} queries={[query]} />
+        <LoadFailed
+          className="m-3 max-w-none"
+          title={<Trans>Notifications could not load</Trans>}
+          queries={[query]}
+        />
       </li>
     );
   }

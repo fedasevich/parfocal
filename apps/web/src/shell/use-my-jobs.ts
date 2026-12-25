@@ -16,5 +16,5 @@ export function useMyJobs() {
       refetchInterval: (query) => myJobsPollMs(okData(query.state.data)),
     },
   });
-  return { jobs: okData(found.data), refresh: found.refetch };
+  return { jobs: okData(found.data), refresh: found.refetch, query: found };
 }

@@ -25,6 +25,7 @@ import {
   TableRow,
 } from "@parfocal/ui/components/table";
 import { useState } from "react";
+import { failedToLoad, LoadFailed } from "../load-failed.tsx";
 import { okData } from "../placeholder.tsx";
 
 const percent = (value: number | null | undefined) =>
@@ -154,6 +155,9 @@ export function RescorePanel({ taskId, projectId }: { taskId: string; projectId:
             This model could not be scored. Check that every slide has a ready result set.
           </Trans>
         </InlineError>
+      ) : null}
+      {failedToLoad(listed) ? (
+        <LoadFailed title={<Trans>Earlier scores could not load</Trans>} queries={[listed]} />
       ) : null}
       {rescores.map((rescore) => (
         <section key={rescore.number} className="flex flex-col gap-1">

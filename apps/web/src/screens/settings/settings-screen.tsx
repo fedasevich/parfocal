@@ -99,6 +99,8 @@ import {
 } from "../../viewer/slide-brightness.ts";
 import { andJoin } from "../format.ts";
 import { type HomeLayoutChoice, homeLayoutOptions } from "../home/home-layout.ts";
+import { failedToLoad } from "../load-failed.tsx";
+import { LoadFailedModal } from "../load-failed-modal.tsx";
 import { okData } from "../placeholder.tsx";
 import { deviceName } from "./device-name.ts";
 import { FeelPreview } from "./feel-preview.tsx";
@@ -184,7 +186,19 @@ type SettingsScreenProps = {
 };
 
 export function SettingsScreen(props: SettingsScreenProps) {
-  const layers = okData(useGetMySettingLayers().data);
+  const layersQuery = useGetMySettingLayers();
+  const layers = okData(layersQuery.data);
+  const { t } = useLingui();
+  if (failedToLoad(layersQuery)) {
+    return (
+      <LoadFailedModal
+        heading={t`Settings`}
+        title={t`Settings could not load`}
+        queries={[layersQuery]}
+        onClose={props.onClose}
+      />
+    );
+  }
   if (layers === undefined) return null;
   return <LoadedSettings {...props} layers={layers} />;
 }
@@ -203,12 +217,15 @@ function LoadedSettings({
 
   const touring = useTouring();
   const me = okData(useGetMe().data);
-  const sessions = okData(useListSessions().data) ?? [];
-  const passkeys = okData(useListPasskeys().data) ?? [];
+  const sessionsQuery = useListSessions();
+  const passkeysQuery = useListPasskeys();
+  const sessions = okData(sessionsQuery.data) ?? [];
+  const passkeys = okData(passkeysQuery.data) ?? [];
   const [addingPasskey, setAddingPasskey] = useState(false);
   const removePasskey = useRemovePasskey();
   const policy = okData(useGetSessionPolicy().data);
-  const preferences = okData(useListNotificationPreferences().data) ?? [];
+  const preferencesQuery = useListNotificationPreferences();
+  const preferences = okData(preferencesQuery.data) ?? [];
   const queryClient = useQueryClient();
   const endOthers = useEndOtherSessions();
   const saveLayers = useSetMySettingLayers({
@@ -1100,6 +1117,22 @@ function LoadedSettings({
     );
   })();
 
+  const needed =
+    section === "account"
+      ? [sessionsQuery, passkeysQuery]
+      : section === "notifications"
+        ? [preferencesQuery]
+        : [];
+  if (needed.some(failedToLoad)) {
+    return (
+      <LoadFailedModal
+        heading={t`Settings`}
+        title={t`Settings could not load`}
+        queries={needed}
+        onClose={onClose}
+      />
+    );
+  }
   return (
     <SettingsDialog
       modal={!touring}
