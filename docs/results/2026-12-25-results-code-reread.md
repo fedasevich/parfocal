@@ -1,8 +1,8 @@
-# The code behind the results, reread line by line, part 1
+# The code behind the results, reread line by line, parts 1 and 2
 
 - Date: 2026-12-25
 - Task: PILOT-126 (the code behind the results is reread line by line for wrong numbers)
-- State: part 1 is read, compared with a second calculation and measured. One suspicion is real and open, the third reviewer on the adjudication screen.
+- State: part 1 is read, compared with a second calculation and measured. Of part 2 the files listed below are read, two faults are fixed and the suspicions at the end are not checked yet.
 
 ## Files read
 
@@ -132,13 +132,52 @@ One task with 200 slides, 33,400 objects, three reviewers and 100,200 decisions,
 
 ## Suspicions checked
 
-- Real and open: the adjudicator sees at most two reviewers. With three, the third answer is dropped, and A and B are filled per object, so they can be different people on two objects. ADR 0133 (anonymous adjudicators) fixes the letters per task. The answer needs a list of reviewers in place of `reviewer_a` and `reviewer_b`, and the screen has to draw it.
+- Real and fixed in part 2: the adjudicator saw at most two reviewers, and A and B could be different people on two objects.
 - Real and fixed: the header of a reopened task, the re-score of some slides, and "blind reviewers" in a task that is not blind.
 
 ## Numbers and their checks
 
 Every number of the evaluation, the confusion table, the slide table and the two CSV files is compared by the second calculation. The PDF, Word and web page print the same answers and were not compared number by number.
 
+## Part 2
+
+### Files read
+
+`training_exports.py`, `dataset_versions.py`, `reviewed_export.py`, `annotate_sign_off.py`, `annotation_exports.py`, `patch_exports.py`, `evaluation_exports.py` and `final_layers.py` in `apps/api/src/parfocal_api`, without their import blocks. They were read once. No export was yet worked out by hand or read back with shapely.
+
+### Fixed
+
+| Severity | Place | Fault | Fix and test |
+|---|---|---|---|
+| Serious | `disagreement_queue.py` and the adjudication screen | With three reviewers the third answer was missing, and with one the screen spoke of a second reviewer who was not sure. A and B were filled per object. | The answer has a list `reviewers`, each with a letter. `reviewer_number` on the assignment gives the letter. The database sets it once per person and task, and it survives a hand-over, a return and the removal of somebody else. `test_adjudicator_letters.py` covers one, two and three answers, a hand-over and the outline of the third reviewer. `adjudicate-every-reviewer.spec.ts` covers the screen. |
+| Medium | `annotate_sign_off.py` and `annotate_layer.py` | An object drawn while the owner signed off an annotate slide was saved into the signed layer without a reason. | Sign-off locks the task and the shared layer shares the lock, as review tasks do. `test_a_shared_object_waits_for_a_sign_off_in_progress` fails without the lock. |
+
+The queue said "both" for three reviewers and named one of three who disagreed. It says "all" and names them now. No number of the evaluation changes, so the counting rules stay at 2.
+
+### Speed of submit and of the queue
+
+The queue still covers the whole task, because its counts do. The database now leaves out every object on which all answers are "agree", and the rule in Python decides on the rest. Measured on one slide with 33,391 copied objects, three reviewers and 100,173 decisions, in a local database, with the filter off and on in the same run. The rows of the queue were equal. This is not the task with 200 slides of part 1, so the times do not compare with that table.
+
+| Call | Filter off | Filter on |
+|---|---|---|
+| Task states, best of four | 2.33 s | 0.74 s |
+| Disagreement queue with 6,679 rows, best of four | 2.11 s | 1.07 s |
+| One submit, one call | 4.09 s | 1.55 s |
+
+### Suspicions not checked
+
+None of these has a repeatable case yet, so none is a finding.
+
+- `set_classes` in `annotation_exports.py` writes the class name of the model file, while the viewer shows the name of the mapped project class.
+- `facts_of` in `final_layers.py` does not leave out retired edits, so the old outline of a merged or split region could reach the final layer. `layer_items` in `reviewed_export.py` does not leave out retired cells, and drops a cell that was only retyped.
+- `consensus_items` ignores a reviewer's type on an agreed object, while the final layer takes it.
+- `build_final_layer` takes no lock, so a late queue decision could be missing from a layer that is called current. `freeze_dataset_version` reads the task before its lock.
+- `build_final_layer`, `annotations.json` and `annotations.geojson` read the queue decisions of the whole task once per slide, which grows with the square of the slides. The dataset zip is built in memory.
+- `annotations.geojson` puts all slides in one list, where the id T1 can occur once per slide.
+- `csv_text` and `as_class_csv` do not guard a class name that starts with "=", which a spreadsheet reads as a formula.
+- The training and validation split goes by slide, so two slides of one case can land on both sides.
+- The answer to a submit holds the state of every reviewer, while the states page hides them from a blind reviewer.
+
 ## Not done
 
-- Part 2: training exports, dataset versions, the reviewed export, annotate sign-off and the KPI page.
+- `evaluation_documents.py`, `report_template.py`, `report_links.py` and the server code of the KPI page are not read.

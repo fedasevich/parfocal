@@ -382,7 +382,6 @@ import {
   ResumeMode,
   Retired,
   ReviewEditChange,
-  ReviewerLetter,
   Role,
   Rule,
   RunSource,
@@ -8914,28 +8913,20 @@ export const getGetMyAdjudicationResponseMock = (
         score: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
       },
       size_mm: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
-      reviewer_a: {
-        raw: faker.string.alpha({ length: { min: 10, max: 20 } }),
-        reason: faker.helpers.arrayElement([
-          faker.string.alpha({ length: { min: 10, max: 20 } }),
-          null,
-        ]),
-        note: faker.helpers.arrayElement([
-          faker.string.alpha({ length: { min: 10, max: 20 } }),
-          null,
-        ]),
-      },
-      reviewer_b: {
-        raw: faker.string.alpha({ length: { min: 10, max: 20 } }),
-        reason: faker.helpers.arrayElement([
-          faker.string.alpha({ length: { min: 10, max: 20 } }),
-          null,
-        ]),
-        note: faker.helpers.arrayElement([
-          faker.string.alpha({ length: { min: 10, max: 20 } }),
-          null,
-        ]),
-      },
+      reviewers: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+        () => ({
+          reviewer: faker.helpers.fromRegExp("^[A-Z]{1,2}$"),
+          raw: faker.string.alpha({ length: { min: 10, max: 20 } }),
+          reason: faker.helpers.arrayElement([
+            faker.string.alpha({ length: { min: 10, max: 20 } }),
+            null,
+          ]),
+          note: faker.helpers.arrayElement([
+            faker.string.alpha({ length: { min: 10, max: 20 } }),
+            null,
+          ]),
+        }),
+      ),
       decision: faker.helpers.arrayElement([
         faker.string.alpha({ length: { min: 10, max: 20 } }),
         null,
@@ -8946,7 +8937,7 @@ export const getGetMyAdjudicationResponseMock = (
       ]),
       outlines: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
         () => ({
-          reviewer: faker.helpers.arrayElement(Object.values(ReviewerLetter)),
+          reviewer: faker.helpers.fromRegExp("^[A-Z]{1,2}$"),
           outline: Array.from(
             { length: faker.number.int({ min: 1, max: 10 }) },
             (_, i) => i + 1,
@@ -8960,7 +8951,7 @@ export const getGetMyAdjudicationResponseMock = (
             (_, i) => i + 1,
           ).map(() => faker.number.float({ fractionDigits: 2 })),
           from_reviewer: faker.helpers.arrayElement([
-            faker.helpers.arrayElement(Object.values(ReviewerLetter)),
+            faker.helpers.fromRegExp("^[A-Z]{1,2}$"),
             null,
           ]),
           at: faker.date.past().toISOString().slice(0, 19) + "Z",
@@ -8986,22 +8977,20 @@ export const getDecideAdjudicationResponseMock = (
     score: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
   },
   size_mm: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
-  reviewer_a: {
-    raw: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    reason: faker.helpers.arrayElement([
-      faker.string.alpha({ length: { min: 10, max: 20 } }),
-      null,
-    ]),
-    note: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
-  },
-  reviewer_b: {
-    raw: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    reason: faker.helpers.arrayElement([
-      faker.string.alpha({ length: { min: 10, max: 20 } }),
-      null,
-    ]),
-    note: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
-  },
+  reviewers: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      reviewer: faker.helpers.fromRegExp("^[A-Z]{1,2}$"),
+      raw: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      reason: faker.helpers.arrayElement([
+        faker.string.alpha({ length: { min: 10, max: 20 } }),
+        null,
+      ]),
+      note: faker.helpers.arrayElement([
+        faker.string.alpha({ length: { min: 10, max: 20 } }),
+        null,
+      ]),
+    }),
+  ),
   decision: faker.helpers.arrayElement([
     faker.string.alpha({ length: { min: 10, max: 20 } }),
     null,
@@ -9012,7 +9001,7 @@ export const getDecideAdjudicationResponseMock = (
   ]),
   outlines: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
     () => ({
-      reviewer: faker.helpers.arrayElement(Object.values(ReviewerLetter)),
+      reviewer: faker.helpers.fromRegExp("^[A-Z]{1,2}$"),
       outline: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
         () => faker.number.float({ fractionDigits: 2 }),
       ),
@@ -9023,10 +9012,7 @@ export const getDecideAdjudicationResponseMock = (
       outline: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
         () => faker.number.float({ fractionDigits: 2 }),
       ),
-      from_reviewer: faker.helpers.arrayElement([
-        faker.helpers.arrayElement(Object.values(ReviewerLetter)),
-        null,
-      ]),
+      from_reviewer: faker.helpers.arrayElement([faker.helpers.fromRegExp("^[A-Z]{1,2}$"), null]),
       at: faker.date.past().toISOString().slice(0, 19) + "Z",
     },
     null,
@@ -9048,22 +9034,20 @@ export const getSettleAdjudicationOutlineResponseMock = (
     score: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
   },
   size_mm: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
-  reviewer_a: {
-    raw: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    reason: faker.helpers.arrayElement([
-      faker.string.alpha({ length: { min: 10, max: 20 } }),
-      null,
-    ]),
-    note: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
-  },
-  reviewer_b: {
-    raw: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    reason: faker.helpers.arrayElement([
-      faker.string.alpha({ length: { min: 10, max: 20 } }),
-      null,
-    ]),
-    note: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
-  },
+  reviewers: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      reviewer: faker.helpers.fromRegExp("^[A-Z]{1,2}$"),
+      raw: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      reason: faker.helpers.arrayElement([
+        faker.string.alpha({ length: { min: 10, max: 20 } }),
+        null,
+      ]),
+      note: faker.helpers.arrayElement([
+        faker.string.alpha({ length: { min: 10, max: 20 } }),
+        null,
+      ]),
+    }),
+  ),
   decision: faker.helpers.arrayElement([
     faker.string.alpha({ length: { min: 10, max: 20 } }),
     null,
@@ -9074,7 +9058,7 @@ export const getSettleAdjudicationOutlineResponseMock = (
   ]),
   outlines: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
     () => ({
-      reviewer: faker.helpers.arrayElement(Object.values(ReviewerLetter)),
+      reviewer: faker.helpers.fromRegExp("^[A-Z]{1,2}$"),
       outline: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
         () => faker.number.float({ fractionDigits: 2 }),
       ),
@@ -9085,10 +9069,7 @@ export const getSettleAdjudicationOutlineResponseMock = (
       outline: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
         () => faker.number.float({ fractionDigits: 2 }),
       ),
-      from_reviewer: faker.helpers.arrayElement([
-        faker.helpers.arrayElement(Object.values(ReviewerLetter)),
-        null,
-      ]),
+      from_reviewer: faker.helpers.arrayElement([faker.helpers.fromRegExp("^[A-Z]{1,2}$"), null]),
       at: faker.date.past().toISOString().slice(0, 19) + "Z",
     },
     null,
@@ -9110,22 +9091,20 @@ export const getClearAdjudicationOutlineResponseMock = (
     score: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
   },
   size_mm: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
-  reviewer_a: {
-    raw: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    reason: faker.helpers.arrayElement([
-      faker.string.alpha({ length: { min: 10, max: 20 } }),
-      null,
-    ]),
-    note: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
-  },
-  reviewer_b: {
-    raw: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    reason: faker.helpers.arrayElement([
-      faker.string.alpha({ length: { min: 10, max: 20 } }),
-      null,
-    ]),
-    note: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
-  },
+  reviewers: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      reviewer: faker.helpers.fromRegExp("^[A-Z]{1,2}$"),
+      raw: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      reason: faker.helpers.arrayElement([
+        faker.string.alpha({ length: { min: 10, max: 20 } }),
+        null,
+      ]),
+      note: faker.helpers.arrayElement([
+        faker.string.alpha({ length: { min: 10, max: 20 } }),
+        null,
+      ]),
+    }),
+  ),
   decision: faker.helpers.arrayElement([
     faker.string.alpha({ length: { min: 10, max: 20 } }),
     null,
@@ -9136,7 +9115,7 @@ export const getClearAdjudicationOutlineResponseMock = (
   ]),
   outlines: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
     () => ({
-      reviewer: faker.helpers.arrayElement(Object.values(ReviewerLetter)),
+      reviewer: faker.helpers.fromRegExp("^[A-Z]{1,2}$"),
       outline: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
         () => faker.number.float({ fractionDigits: 2 }),
       ),
@@ -9147,10 +9126,7 @@ export const getClearAdjudicationOutlineResponseMock = (
       outline: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
         () => faker.number.float({ fractionDigits: 2 }),
       ),
-      from_reviewer: faker.helpers.arrayElement([
-        faker.helpers.arrayElement(Object.values(ReviewerLetter)),
-        null,
-      ]),
+      from_reviewer: faker.helpers.arrayElement([faker.helpers.fromRegExp("^[A-Z]{1,2}$"), null]),
       at: faker.date.past().toISOString().slice(0, 19) + "Z",
     },
     null,

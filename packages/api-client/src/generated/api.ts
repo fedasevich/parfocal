@@ -372,18 +372,17 @@ export interface AiCall {
   score: number | null;
 }
 
+/**
+ * @pattern ^[A-Z]{1,2}$
+ */
+export type ReviewerLetter = string;
+
 export interface AnonymousAnswer {
+  reviewer: ReviewerLetter;
   raw: string;
   reason: string | null;
   note: string | null;
 }
-
-export type ReviewerLetter = (typeof ReviewerLetter)[keyof typeof ReviewerLetter];
-
-export const ReviewerLetter = {
-  A: "A",
-  B: "B",
-} as const;
 
 export interface AnonymousOutline {
   reviewer: ReviewerLetter;
@@ -404,8 +403,7 @@ export interface AdjudicationObject {
   kind: ObjectKind;
   ai: AiCall;
   size_mm: number | null;
-  reviewer_a: AnonymousAnswer;
-  reviewer_b: AnonymousAnswer;
+  reviewers: AnonymousAnswer[];
   decision: string | null;
   decision_note: string | null;
   outlines?: AnonymousOutline[];

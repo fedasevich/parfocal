@@ -20,6 +20,7 @@ from parfocal_api.problems import BadRequestError, ConflictError, ForbiddenError
 from parfocal_api.project_access import role_in
 from parfocal_api.projects import ProjectArchivedError
 from parfocal_api.realtime import RealtimeClient
+from parfocal_api.review_locks import claim_task
 from parfocal_api.review_order import CheckState, check_counts, unchecked_objects
 from parfocal_api.reviewed_layer import task_slide
 from parfocal_api.tables import (
@@ -357,6 +358,7 @@ async def sign_off_annotate_slide(
     connection: TenantConnection,
     signed_in: SignedInAt,
 ) -> AnnotateSlideStatus:
+    await claim_task(connection, task_id)
     row = await annotate_slide(connection, principal, task_id, slide_id)
     if not await is_owner(connection, principal, row):
         raise OwnersOnlyError

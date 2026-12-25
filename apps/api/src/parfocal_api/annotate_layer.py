@@ -38,6 +38,7 @@ from parfocal_api.principals import Principal, database_scope
 from parfocal_api.problems import BadRequestError, ConflictError, NotFoundError
 from parfocal_api.realtime import Realtime, RealtimeClient, RoomEvent
 from parfocal_api.result_membership import require_in_set, stored_cells
+from parfocal_api.review_locks import hold_task
 from parfocal_api.review_order import (
     CheckState,
     Results,
@@ -322,6 +323,7 @@ async def editable_layer(
     slide_id: uuid.UUID,
     reason: str | None = None,
 ) -> Any:
+    await hold_task(connection, task_id)
     row = await readable_layer(connection, principal, task_id, slide_id)
     if await owner_change_allowed(connection, principal, row, reason):
         return row

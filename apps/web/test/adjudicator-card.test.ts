@@ -17,8 +17,10 @@ const object = (patch: Partial<AdjudicationObject> = {}): AdjudicationObject => 
   kind: "region",
   ai: { class_name: "Tumor", score: 0.58 },
   size_mm: 0.75,
-  reviewer_a: { raw: "agree", reason: null, note: null },
-  reviewer_b: { raw: "disagree", reason: "Not tumor", note: "Reactive sinus histiocytes." },
+  reviewers: [
+    { reviewer: "A", raw: "agree", reason: null, note: null },
+    { reviewer: "B", raw: "disagree", reason: "Not tumor", note: "Reactive sinus histiocytes." },
+  ],
   decision: null,
   decision_note: null,
   ...patch,
@@ -40,11 +42,31 @@ test("reviewers who differ are explained and shown only as letters", () => {
   assert.doesNotMatch(JSON.stringify(card), /user_id|avatar/);
 });
 
+test("one or three answers keep their letters and are counted, not described as two", () => {
+  const answer = (reviewer: string, raw: string) => ({ reviewer, raw, reason: null, note: null });
+  const three = adjudicatorCard(
+    object({ reviewers: [answer("A", "agree"), answer("C", "disagree"), answer("D", "agree")] }),
+    agree,
+    "number",
+  );
+  assert.equal(three.why, null);
+  assert.deepEqual(three.tally, { agree: 2, disagree: 1, unsure: 0 });
+  assert.deepEqual(
+    three.reviewers.map((line) => line.letter),
+    ["A", "C", "D"],
+  );
+  const one = adjudicatorCard(object({ reviewers: [answer("A", "disagree")] }), agree, "number");
+  assert.equal(one.why, null);
+  assert.deepEqual(one.tally, { agree: 0, disagree: 1, unsure: 0 });
+});
+
 test("two reviewers against the AI say so", () => {
   const card = adjudicatorCard(
     object({
-      reviewer_a: { raw: "disagree", reason: "It is an immune cell", note: null },
-      reviewer_b: { raw: "disagree", reason: "It is an immune cell", note: null },
+      reviewers: [
+        { reviewer: "A", raw: "disagree", reason: "It is an immune cell", note: null },
+        { reviewer: "B", raw: "disagree", reason: "It is an immune cell", note: null },
+      ],
     }),
     agree,
     "number",
@@ -55,8 +77,10 @@ test("two reviewers against the AI say so", () => {
 test("a second look asked by one reviewer names the other reviewer's answer", () => {
   const card = adjudicatorCard(
     object({
-      reviewer_a: { raw: "unsure", reason: "Need a second look", note: null },
-      reviewer_b: { raw: "disagree", reason: "Not tumor", note: null },
+      reviewers: [
+        { reviewer: "A", raw: "unsure", reason: "Need a second look", note: null },
+        { reviewer: "B", raw: "disagree", reason: "Not tumor", note: null },
+      ],
     }),
     agree,
     "number",
@@ -96,8 +120,10 @@ test("a cell is asked about by its type, and a missing score shows no certainty"
 test("a task that hides the AI's claim shows no class or score", () => {
   const card = adjudicatorCard(
     object({
-      reviewer_a: { raw: "yes", reason: null, note: null },
-      reviewer_b: { raw: "no", reason: null, note: null },
+      reviewers: [
+        { reviewer: "A", raw: "yes", reason: null, note: null },
+        { reviewer: "B", raw: "no", reason: null, note: null },
+      ],
     }),
     { style: yesNo, classes: [] },
     "number",

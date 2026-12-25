@@ -63762,11 +63762,12 @@
             ],
             "title": "Size Mm"
           },
-          "reviewer_a": {
-            "$ref": "#/components/schemas/AnonymousAnswer"
-          },
-          "reviewer_b": {
-            "$ref": "#/components/schemas/AnonymousAnswer"
+          "reviewers": {
+            "items": {
+              "$ref": "#/components/schemas/AnonymousAnswer"
+            },
+            "type": "array",
+            "title": "Reviewers"
           },
           "decision": {
             "anyOf": [
@@ -63823,8 +63824,7 @@
           "kind",
           "ai",
           "size_mm",
-          "reviewer_a",
-          "reviewer_b",
+          "reviewers",
           "decision",
           "decision_note"
         ],
@@ -66134,6 +66134,9 @@
       },
       "AnonymousAnswer": {
         "properties": {
+          "reviewer": {
+            "$ref": "#/components/schemas/ReviewerLetter"
+          },
           "raw": {
             "type": "string",
             "title": "Raw"
@@ -66163,6 +66166,7 @@
         },
         "type": "object",
         "required": [
+          "reviewer",
           "raw",
           "reason",
           "note"
@@ -85273,10 +85277,7 @@
       },
       "ReviewerLetter": {
         "type": "string",
-        "enum": [
-          "A",
-          "B"
-        ]
+        "pattern": "^[A-Z]{1,2}$"
       },
       "ReviewerObjectAgreement": {
         "properties": {

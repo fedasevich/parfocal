@@ -111,6 +111,7 @@ export function QueueScreen({ taskId }: { taskId: string }) {
     color: item.colour,
   }));
   const alone = task?.reviewer_count === 1;
+  const many = (task?.reviewer_count ?? 2) > 2;
   const look = { style, classes, reviewers: task?.reviewer_count };
   const person = usePeople();
   const nameOf = (userId: string | null | undefined) => person(userId)?.name;
@@ -383,10 +384,14 @@ export function QueueScreen({ taskId }: { taskId: string }) {
                 label: drawnOnly
                   ? alone
                     ? t`Reviewer vs drawer ${counts.ai}`
-                    : t`Both vs drawer ${counts.ai}`
+                    : many
+                      ? t`All vs drawer ${counts.ai}`
+                      : t`Both vs drawer ${counts.ai}`
                   : alone
                     ? t`Reviewer vs AI ${counts.ai}`
-                    : t`Both vs AI ${counts.ai}`,
+                    : many
+                      ? t`All vs AI ${counts.ai}`
+                      : t`Both vs AI ${counts.ai}`,
               },
             ]}
           />
@@ -451,7 +456,7 @@ export function QueueScreen({ taskId }: { taskId: string }) {
               {alone ? (
                 <Trans>Decisions open here once the review is in.</Trans>
               ) : (
-                <Trans>Decisions open here once both reviews are in.</Trans>
+                <Trans>Decisions open here once every review is in.</Trans>
               )}
             </InlineState>
           </section>
@@ -673,7 +678,7 @@ export function QueueScreen({ taskId }: { taskId: string }) {
                   toast.show(
                     alone
                       ? t`The reviewer has ${row.object} open again`
-                      : t`Both reviewers have ${row.object} open again`,
+                      : t`The reviewers have ${row.object} open again`,
                   );
                 }}
                 onKeep={() => update(row.slide_id, row.object, { action: "keep-decisions" })}
@@ -836,7 +841,7 @@ function DecidePanel({
             </Trans>
           ) : (
             <Trans>
-              Both reviewers have {row.object} open again with your note. It comes back here when
+              The reviewers have {row.object} open again with your note. It comes back here when
               they decide.
             </Trans>
           )}
@@ -901,7 +906,7 @@ function DecidePanel({
     .filter((answer) => answer.raw === "disagree")
     .map((answer) => nameOf(answer.user_id) ?? "");
   const disagreeNote = disagreeing.length
-    ? t` Disagree goes with ${disagreeing.length === 2 ? "both reviewers" : disagreeing[0]}, and ${row.object} leaves the training data.`
+    ? t` Disagree goes with ${disagreeing.length === 2 && look.reviewers === 2 ? "both reviewers" : disagreeing.join(", ")}, and ${row.object} leaves the training data.`
     : "";
   const drawer = drawerOf(row, nameOf);
   const mapping = row.drawn
@@ -928,7 +933,7 @@ function DecidePanel({
               <Trans>, after the reviewer decided. The decision is about the old outline.</Trans>
             ) : (
               <Trans>
-                , after both reviewers decided. Their decisions are about the old outline.
+                , after the reviewers decided. Their decisions are about the old outline.
               </Trans>
             )}
           </span>
@@ -937,7 +942,7 @@ function DecidePanel({
               {look.reviewers === 1 ? (
                 <Trans>Ask the reviewer to look again</Trans>
               ) : (
-                <Trans>Ask both to look again</Trans>
+                <Trans>Ask them to look again</Trans>
               )}
             </Button>
             <Button variant="ghost" onClick={onKeep}>

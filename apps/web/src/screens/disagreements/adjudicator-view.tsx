@@ -259,7 +259,10 @@ export function AdjudicatorView({ taskId }: { taskId: string }) {
         }))}
       />
       <div className="grid gap-1">
-        <small className="text-body-sm font-semibold text-fg">{card.why}</small>
+        <small className="text-body-sm font-semibold text-fg">
+          {card.why ??
+            t`Answers of the reviewers: ${card.tally.agree} agree, ${card.tally.disagree} disagree, ${card.tally.unsure} not sure`}
+        </small>
         <p data-slot="object-facts" className="m-0 text-body-sm text-fg-dim empty:hidden">
           <ObjectFacts object={current} />
         </p>
@@ -305,7 +308,7 @@ export function AdjudicatorView({ taskId }: { taskId: string }) {
           onPick={(letter) =>
             settle(
               current,
-              { reviewer: letter === "B" ? "B" : "A" },
+              { reviewer: letter },
               t`Outline of reviewer ${letter} settled for ${current.object}`,
             )
           }

@@ -15,8 +15,9 @@ from test_check_options import made
 from test_review_order import Ordered, ordered
 from workspace_support import owner
 
+from parfocal_api.adjudications import letter_at
 from parfocal_api.annotate_import import candidates, drafts_of
-from parfocal_api.training_exports import Manifest, letter_at, rgb_of
+from parfocal_api.training_exports import Manifest, rgb_of
 
 pytestmark = [pytest.mark.db, pytest.mark.usefixtures("storage")]
 
