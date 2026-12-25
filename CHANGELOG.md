@@ -2,6 +2,40 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.135.2 (2026-12-25)
+
+### Fixes
+
+- PILOT-115: Keep the object when the review mode changes
+
+### Docs
+
+- PROTO-201: Log v0.135.1 and tick the start mode
+- PILOT-124: Add the missing undo of a decision
+
+## v0.135.1 (2026-12-25)
+
+### Fixes
+
+- PROTO-201: Open a task in the mode it was given
+- PILOT-115: Save AI object edits through one ordered queue that a slide check waits for
+- PILOT-115: Keep found outlines when the outline model starts again
+- PILOT-115: Ask for the slide list again after a slide is submitted
+- PILOT-115: Load the learner again after a failed load
+- PILOT-115: Close the narrow sidebar on every link and keep the focus in it
+- PILOT-115: Give every block of a live model run the same detail level
+- PILOT-115: Keep the save queue going after any error
+- PILOT-115: Leave a cell alone that the guided check is confirming
+
+### Docs
+
+- PILOT-115: Write down the second opinion on the web half
+- PILOT-115: Say what is still open in the second opinion on the web half
+
+### Tests
+
+- TEST-065: Wait for the full people list before the refresh fails
+
 ## v0.135.0 (2026-12-25)
 
 ### Features
