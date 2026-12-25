@@ -55,9 +55,11 @@ export function useSetCells(setId: string | undefined): SetCells | null {
         if (aborter.signal.aborted) return paged.close();
         opened = paged;
         if (paged.paged) {
+          const density = await paged.densityReady();
+          if (aborter.signal.aborted) return;
           setLoaded({
             setId,
-            cells: { objects: [], density: paged.density() },
+            cells: { objects: [], density },
           });
           return;
         }

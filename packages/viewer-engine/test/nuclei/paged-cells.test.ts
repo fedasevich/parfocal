@@ -378,7 +378,7 @@ describe("a whole slide view of a set with the deployed 1,224,058 cell chunk lay
 
   it("draws the overview as one density raster with weight over every tile that has cells", async () => {
     const cells = await PagedCells.open(layoutSource(), { pagedAbove: 0 });
-    const raster = cells.density();
+    const raster = await cells.densityReady();
     assert.ok(raster !== null);
     assert.equal(cells.density(), raster);
     assert.ok(raster.width * raster.height <= 1026 * 1026);

@@ -1,5 +1,6 @@
 import type { SlideArea } from "../camera/camera.ts";
 import type { OverlayLayer } from "../engine/types.ts";
+import type { RasterData } from "./raster-data.ts";
 import type { OverlayKind } from "./z-order.ts";
 
 export type { PathBatch, PointBatch, PolygonBatch, Rgba } from "./batch-types.ts";
@@ -33,13 +34,7 @@ export interface VectorStyle {
   readonly dash: readonly [on: number, off: number] | null;
 }
 
-export interface RasterData {
-  readonly width: number;
-  readonly height: number;
-  readonly rgba: Uint8Array<ArrayBuffer> | Uint8ClampedArray<ArrayBuffer>;
-  readonly area: SlideArea;
-  readonly smooth: boolean;
-}
+export type { RasterData };
 
 export interface PinBatch {
   readonly count: number;

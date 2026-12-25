@@ -1,29 +1,23 @@
 import { scoreColour } from "../overlay/draw-style.ts";
-import { densityRaster } from "../overlay/lod.ts";
 import type { DetailSize, RasterData } from "../overlay/types.ts";
 import type { CellSummary } from "./cell-summary.ts";
+import { type DensityCells, densityOfCells, medianDiagonal } from "./density-of-cells.ts";
 
-function medianDiagonal(summary: CellSummary): number {
-  const sorted = Uint16Array.from(summary.diagonal).sort();
-  return sorted[sorted.length >> 1] ?? 0;
-}
+const scoreColours = (): Uint8Array<ArrayBuffer> => {
+  const table = new Uint8Array(256 * 4);
+  for (let score = 0; score < 256; score++) table.set(scoreColour(score / 255), score * 4);
+  return table;
+};
 
 export function summaryDetail(summary: CellSummary): DetailSize {
-  return { count: summary.count, size: medianDiagonal(summary) };
+  return { count: summary.count, size: medianDiagonal(summary.diagonal) };
+}
+
+export function densityCellsOf(summary: CellSummary): DensityCells {
+  const { count, x, y, score, diagonal } = summary;
+  return { count, x, y, score, diagonal, colours: scoreColours() };
 }
 
 export function summaryDensity(summary: CellSummary): RasterData | null {
-  const { count } = summary;
-  const positions = new Float32Array(count * 2);
-  const colors = new Uint8Array(count * 4);
-  const scoreColours = Array.from({ length: 256 }, (_, score) => scoreColour(score / 255));
-  for (let row = 0; row < count; row++) {
-    positions[row * 2] = summary.x[row] ?? 0;
-    positions[row * 2 + 1] = summary.y[row] ?? 0;
-    const colour = scoreColours[summary.score[row] ?? 0];
-    for (let channel = 0; channel < 4; channel++) {
-      colors[row * 4 + channel] = colour?.[channel] ?? 0;
-    }
-  }
-  return densityRaster({ count, positions, colors }, medianDiagonal(summary));
+  return densityOfCells(densityCellsOf(summary));
 }

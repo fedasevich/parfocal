@@ -18,8 +18,9 @@ import {
   rowOfNumber,
 } from "./cell-summary.ts";
 import { ChunkCache, DEFAULT_VERTEX_BUDGET } from "./chunk-cache.ts";
+import { type DensityWorker, densityInWorker } from "./density-worker.ts";
 import { decodePfc } from "./pfc.ts";
-import { summaryDensity, summaryDetail } from "./summary-density.ts";
+import { densityCellsOf, summaryDensity, summaryDetail } from "./summary-density.ts";
 
 export const PAGED_ABOVE = 200_000;
 export const VIEW_PAD = 0.25;
@@ -38,6 +39,7 @@ export interface PagedCellsOptions {
   readonly temperature?: number;
   readonly signal?: AbortSignal;
   readonly onChange?: () => void;
+  readonly spawnDensity?: () => DensityWorker;
 }
 
 export interface ShowReport {
@@ -127,6 +129,7 @@ export class PagedCells {
   private keep: ReadonlySet<number> = new Set();
   private generation = 0;
   private densityRaster: RasterData | null | undefined;
+  private densityWork: Promise<RasterData | null> | undefined;
   private detailSize: DetailSize | undefined;
 
   readonly summary: CellSummary;
@@ -162,8 +165,34 @@ export class PagedCells {
   }
 
   density(): RasterData | null {
-    if (this.densityRaster === undefined) this.densityRaster = summaryDensity(this.summary);
-    return this.densityRaster;
+    if (this.densityRaster === undefined) void this.densityReady().catch(() => undefined);
+    return this.densityRaster ?? null;
+  }
+
+  densityReady(): Promise<RasterData | null> {
+    this.densityWork ??= this.computeDensity();
+    return this.densityWork;
+  }
+
+  private async densityFromWorker(signal: AbortSignal): Promise<RasterData | null> {
+    try {
+      return await densityInWorker(densityCellsOf(this.summary), {
+        signal,
+        ...(this.options.spawnDensity && { spawn: this.options.spawnDensity }),
+      });
+    } catch (error) {
+      if (signal.aborted) throw error;
+      return summaryDensity(this.summary);
+    }
+  }
+
+  private async computeDensity(): Promise<RasterData | null> {
+    const { signal } = this.aborter;
+    const raster = await this.densityFromWorker(signal);
+    signal.throwIfAborted();
+    this.densityRaster = raster;
+    this.options.onChange?.();
+    return raster;
   }
 
   detail(): DetailSize {
