@@ -5560,7 +5560,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Use the same error with Try again on these five pages, and look for the same fault on the other pages (a query that returns null, an empty list or a skeleton when it failed).
   Done when a browser spec fails every data request on each main page and finds an error with Try again, never an empty state or a skeleton, and Try again loads the page once the requests work.
   Depends on nothing. Size: S.
-- [ ] PILOT-115 · The viewer's own code is reread line by line for performance and UX faults
+- [x] PILOT-115 · The viewer's own code is reread line by line for performance and UX faults
   Owner 2026-12-24: add a task to verify and reread the code of the viewer itself, looking for any potential performance and UX issues, because it must be perfect and is the core of the thesis.
   Read all of `packages/viewer-engine/src`, `apps/web/src/viewer` and `apps/web/src/annotations`, not samples. The primary Viv route comes first, then input and camera, tiles and decoding, overlays and cells, the drawing tools, and last the alternate renderers.
   Performance: work on every frame or pointer move, React renders during a pan, repeated or late tile requests, requests not cancelled, decoding or parsing on the main thread, memory and GPU textures that are never freed, listeners and workers left behind, and slowdown with many cells or a long session.
@@ -5652,7 +5652,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Look for a number that means something else than its label says, rows that are counted twice or dropped, a value that changes after sign-off, an export that differs from the screen, missing workspace limits, races at sign-off, and slow queries on a large project.
   Done when a result file names every file read, every number with its check, and every finding with how to repeat it, and each serious or medium finding is fixed with a test that fails without the fix. A fix that changes numbers already shown says which ones and by how much.
   Depends on nothing. Size: L.
-- [ ] PILOT-127 · Every review choice and promised block works in the live viewer
+- [x] PILOT-127 · Every review choice and promised block works in the live viewer
   Found 2026-12-25 by TEST-066 (the old review screens go), listed in [its result](results/2026-12-25-old-review-screens.md). The old screens drew these parts and the live viewer never got them, so a person can switch them and nothing happens.
   First: Model warnings, Track record block and Calibration details (Settings, AI) show and hide their blocks in the live viewer, and a model under its accuracy floor warns there. The display choices Order and Answer buttons do what they say, in the Display tab and in the new task wizard.
   Then the parts promised by done tasks: the learner that offers to retype similar cells after ten corrections (AILEARN-003, learner UI), the chip that says when the number of tumor cells is settled, the object table with its CSV (VIZ-006, object table and stats), and the side panel in a second window (SHELL-011, second-monitor pop-out windows). Whether area calls, staging and the area ruler were dropped on purpose is looked up in ADR 0450 (cases become plain folders and everything clinical is removed) and written down.
@@ -5673,7 +5673,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Done when each part has a browser test in the live viewer that was seen red with the part broken, and moving the view causes no extra React draws.
   Depends on nothing. Size: M.
 
-- [ ] PILOT-130 · The live viewer draws the density, confidence and agreement maps and the swipe line
+- [x] PILOT-130 · The live viewer draws the density, confidence and agreement maps and the swipe line
   Found 2026-12-25 by TEST-066 (the old review screens go), listed in [its result](results/2026-12-25-old-review-screens.md). The old viewer drew them and the live viewer never got them. Promised by VIZ-003 (heatmap, density and confidence maps), VIZ-004 (diff and agreement), VIZ-005 (swipe and side by side) and VIZ-009 (confidence map in the View group).
   Check first which of them have real data behind them, because a part that ran only on invented cells is dropped with an ADR line instead. Blinding holds: a task that hides the AI or its confidence hides these too, and agreement shows only once a reviewer may see the others.
   Done when each kept map has a browser test on real saved results, a golden image of its layer, and holds 60 frames a second while panning the largest showcase slide.

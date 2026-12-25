@@ -133,3 +133,17 @@ No agents' admin test account exists, so nothing was changed on the deployed app
 | Announcements | not checked |
 | Retention | not checked |
 | Two factors for everyone, Single sign-on | not checked |
+
+## Checked again on v0.138.0 and v0.139.0
+
+2026-12-25 and 2026-12-26, in the live viewer on the deployed app, for the rows that only the old screens or the fake API had passed (PILOT-127, every review choice works in the live viewer).
+
+| Setting | What was seen | Result |
+|---|---|---|
+| Model warnings | the warning leaves the review panel and comes back | pass |
+| Calibration details block | leaves and comes back | pass |
+| Track record block | no reviewed slide there has a track record, the browser test covers it | not checked live |
+| Order | Largest first, Random and AI order give three sequences. Least sure first equals AI order on Cell typing tour, because that order already starts with the least sure cell | pass |
+| Answer buttons | move under the slide and back into the card | pass |
+| Confidence shown as | each choice saves. Hidden takes the calibration block away, but the zones list kept the average certainty, fixed in v0.139.0 | fail, fixed |
+| Pinned slide strip | appears with the three slides of the task and goes away | pass |

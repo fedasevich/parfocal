@@ -40,5 +40,5 @@ A map reads only the cell summary (place, class and score of each cell), which t
 
 ## Limits
 
-- On the deployed app (v0.138.0, slide test_001, 1.2 million cells, Chrome on Metal at 1440 by 900), a 180 step drag held 16.7 ms median, 95th percentile and worst with objects only, the confidence map and the cell density. The maps were ready 1.3 and 1.8 s after the click. The agreement views and the swipe line were not measured there.
+- On the deployed app (v0.138.0, slide test_001, 1.2 million cells, Chrome on Metal at 1440 by 900), a 180 step drag held 16.7 ms median, 95th percentile and worst with objects only, the confidence map and the cell density. The maps were ready 1.3 and 1.8 s after the click. Slide test_001 has one result set, so the swipe was measured on v0.139.0 on Philips-4 (5,719 cells against a tumor region) and the review swipe, the agreement of AI and reviewer and the density on CMU-1-Small-Region (1,418 cells, 6 answers). Each held 16.7 ms median and worst at the start view and after four wheel notches. The agreement between reviewers was off there, because the task has one reviewer.
 - Headless frame times do not show GPU time the way a real window does.
