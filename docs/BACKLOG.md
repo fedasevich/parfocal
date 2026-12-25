@@ -5591,7 +5591,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Run it in a worker, keep the result the same to the pixel, cancel a run when a newer click replaces it, and show that it is working when it takes longer than 200 ms.
   Done when a test shows the same alignment as today for the existing cases, a browser measurement shows no main thread task over 50 ms during an alignment of two large slides, and a second click cancels the first run.
   Depends on nothing. Size: S.
-- [ ] PILOT-119 · The density picture of a large cell set is computed in a worker
+- [x] PILOT-119 · The density picture of a large cell set is computed in a worker
   Found by PILOT-115 (the viewer's code reread) on 2026-12-24: `densityRaster` in `packages/viewer-engine/src/overlay/lod.ts` and `packages/viewer-engine/src/nuclei/summary-density.ts` run on the main thread and take 179 to 208 ms for 1,224,058 cells, timed in Node after a first speed up. Finding 24 in `docs/results/2026-12-24-viewer-code-reread.md` has the way to repeat it.
   Compute it in a worker, keep the picture the same to the byte, and drop the answer when the slide or the set changes before it arrives.
   Done when a test shows the same bytes as today, a browser measurement shows no main thread task over 50 ms from the density picture while a set of that size opens, and leaving the slide ends the work.
