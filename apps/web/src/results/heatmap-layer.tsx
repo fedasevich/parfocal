@@ -9,7 +9,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { useStageRect } from "../annotations/stage-size.ts";
 import { okData } from "../screens/placeholder.tsx";
-import { useDisplayDefaults } from "../shell/display-defaults.ts";
+import { useDisplayDefault, useDisplayDefaults } from "../shell/display-defaults.ts";
 import { useStageDisplay } from "../viewer/stage-display.tsx";
 import {
   colorizeHeatmap,
@@ -27,7 +27,7 @@ export type HeatmapChoices = {
 };
 
 export function useHeatmapChoices(): HeatmapChoices {
-  const { colormap } = useDisplayDefaults();
+  const colormap = useDisplayDefault("colormap");
   const firstChoice: HeatmapChoice = { shown: true, colormap };
   const [choices, setChoices] = useState<Readonly<Record<string, HeatmapChoice>>>({});
   return {

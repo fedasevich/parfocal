@@ -11,8 +11,9 @@ import { useQuery } from "@tanstack/react-query";
 import { Navigate, useLocation } from "@tanstack/react-router";
 import { okData } from "../screens/placeholder.tsx";
 import type { SlideSearch } from "../search/route-searches.ts";
-import { NotFoundPage } from "../shell/issue-pages.tsx";
+import { NotFoundPage, ServerErrorPage } from "../shell/issue-pages.tsx";
 import { slidePath } from "../shell/slide-link.ts";
+import { refusedByServer } from "./refused-by-server.ts";
 import type { ViewerMode } from "./viewer-mode.ts";
 
 export function firstOpenSlide(
@@ -48,7 +49,9 @@ export function TaskSlideRedirect({
   });
   const choosing = slideId === undefined && mine.isPending;
   const slide = slideId ?? firstOpenSlide(task, okData(mine.data));
-  if (task === undefined && !query.isPending) return <NotFoundPage />;
+  if (task === undefined && !query.isPending) {
+    return refusedByServer(query.error) ? <NotFoundPage /> : <ServerErrorPage />;
+  }
   if (task !== undefined && !choosing && slide === undefined) {
     return <Navigate to="/projects/$projectId" params={{ projectId: task.project_id }} replace />;
   }

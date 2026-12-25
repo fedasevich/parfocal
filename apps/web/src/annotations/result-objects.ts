@@ -1,4 +1,4 @@
-import { sameObjectId } from "@parfocal/ui/lib/object-id";
+import { foldedObjectId, sameObjectId } from "@parfocal/ui/lib/object-id";
 import { useSyncExternalStore } from "react";
 import type { SlideAreaEntry } from "../viewer/slide-areas.ts";
 import type { Point } from "./polygon-draft.ts";
@@ -159,12 +159,31 @@ export function resultAt(
   return best;
 }
 
+const indexes = new WeakMap<
+  readonly ResultObject[],
+  ReadonlyMap<string, readonly ResultObject[]>
+>();
+
+function byIdOf(list: readonly ResultObject[]) {
+  const known = indexes.get(list);
+  if (known !== undefined) return known;
+  const byId = new Map<string, ResultObject[]>();
+  for (const item of list) {
+    const key = foldedObjectId(item.id);
+    const held = byId.get(key);
+    if (held === undefined) byId.set(key, [item]);
+    else held.push(item);
+  }
+  indexes.set(list, byId);
+  return byId;
+}
+
 export function findResult(
   list: readonly ResultObject[],
   id: string,
   set?: string | null,
 ): ResultObject | undefined {
-  const matches = list.filter((item) => sameObjectId(item.id, id));
+  const matches = byIdOf(list).get(foldedObjectId(id)) ?? noObjects;
   if (set === undefined || set === null) return matches[0];
   return matches.find((item) => item.set === undefined || item.set === set);
 }

@@ -192,7 +192,12 @@ export function useStageBlocks(
     const resized = new ResizeObserver(measure);
     resized.observe(host);
     measure();
-    const changed = new MutationObserver(measure);
+    const changed = new MutationObserver((records) => {
+      const blocks = [...watched];
+      const moved = ({ type, target }: MutationRecord) =>
+        type === "childList" || blocks.some((block) => target.contains(block));
+      if (records.some(moved)) measure();
+    });
     changed.observe(host, {
       childList: true,
       subtree: true,

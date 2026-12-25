@@ -72,7 +72,7 @@ export function useReviewFixes(
   taskId: string,
   slideId: string,
   enabled: boolean,
-  onRejected?: (objectId: string, error: unknown) => void,
+  onRejected?: (objectId: string, error: unknown, what: "save" | "restore") => void,
 ): ReviewFixes {
   const queryClient = useQueryClient();
   const layer = okData(
@@ -96,49 +96,63 @@ export function useReviewFixes(
     return all;
   }, [layer, local]);
   const fates = useMemo(() => fatesOf(layer?.edits ?? []), [layer]);
-  const refresh = (objectId: string) => {
-    void queryClient.invalidateQueries({ queryKey: getGetReviewedLayerQueryKey(taskId, slideId) });
+  const shownKey = useRef(slideKey);
+  shownKey.current = slideKey;
+  const refresh = (objectId: string, on = slideId) => {
+    void queryClient.invalidateQueries({ queryKey: getGetReviewedLayerQueryKey(taskId, on) });
     void queryClient.invalidateQueries({
-      queryKey: getListReviewObjectsQueryKey(taskId, slideId),
+      queryKey: getListReviewObjectsQueryKey(taskId, on),
     });
     void queryClient.invalidateQueries({
-      queryKey: getListReviewEditHistoryQueryKey(taskId, slideId, objectId),
+      queryKey: getListReviewEditHistoryQueryKey(taskId, on, objectId),
     });
   };
-  const keep = (objectId: string, fix: ReviewFix | null) =>
+  const keep = (objectId: string, fix: ReviewFix | null) => {
+    if (shownKey.current !== slideKey) return;
     setKept((now) => ({
       slide: slideKey,
       fixes: new Map(now.slide === slideKey ? now.fixes : []).set(objectId, fix),
     }));
-  const forget = (objectId: string) =>
+  };
+  const forget = (objectIds: readonly string[], on = slideId) =>
     setKept((now) => {
-      const fixes = new Map(now.slide === slideKey ? now.fixes : []);
-      fixes.delete(objectId);
-      return { slide: slideKey, fixes };
+      if (now.slide !== `${taskId}/${on}`) return now;
+      const fixes = new Map(now.fixes);
+      for (const objectId of objectIds) fixes.delete(objectId);
+      return { slide: now.slide, fixes };
     });
   const rejected = useRef(onRejected);
   rejected.current = onRejected;
   const saver = useSaveReviewEdit({
     mutation: {
-      onError: (error, { objectId }) => {
-        forget(objectId);
-        refresh(objectId);
-        rejected.current?.(objectId, error);
+      scope: { id: `review-edit-${slideKey}` },
+      onSuccess: (_answer, { objectId, slideId: on }) => refresh(objectId, on),
+      onError: (error, { objectId, slideId: on }) => {
+        forget([objectId], on);
+        refresh(objectId, on);
+        rejected.current?.(objectId, error, "save");
       },
     },
   });
-  const clearer = useClearReviewEdit();
+  const clearer = useClearReviewEdit({
+    mutation: {
+      scope: { id: `review-edit-${slideKey}` },
+      onSuccess: (_answer, { objectId, slideId: on }) => refresh(objectId, on),
+      onError: (error, { objectId, slideId: on }) => {
+        forget([objectId], on);
+        refresh(objectId, on);
+        rejected.current?.(objectId, error, "restore");
+      },
+    },
+  });
   const put = (objectId: string, fix: ReviewFix) => {
     keep(objectId, fix);
-    saver.mutate(
-      {
-        taskId,
-        slideId,
-        objectId,
-        data: { class_id: fix.classId, geometry: fix.geometry ?? null, deleted: fix.deleted },
-      },
-      { onSuccess: () => refresh(objectId) },
-    );
+    saver.mutate({
+      taskId,
+      slideId,
+      objectId,
+      data: { class_id: fix.classId, geometry: fix.geometry ?? null, deleted: fix.deleted },
+    });
   };
   const change = (objectId: string, next: Partial<ReviewFix>) => {
     const before = fixed.get(objectId);
@@ -157,7 +171,7 @@ export function useReviewFixes(
       return;
     }
     keep(objectId, null);
-    clearer.mutate({ taskId, slideId, objectId }, { onSuccess: () => refresh(objectId) });
+    clearer.mutate({ taskId, slideId, objectId });
   };
   const settled = async (objectIds: readonly string[], request: Promise<unknown>) => {
     try {
@@ -166,11 +180,7 @@ export function useReviewFixes(
     } catch {
       return false;
     } finally {
-      setKept((now) => {
-        const fixes = new Map(now.slide === slideKey ? now.fixes : []);
-        for (const objectId of objectIds) fixes.delete(objectId);
-        return { slide: slideKey, fixes };
-      });
+      forget(objectIds);
       for (const objectId of objectIds) refresh(objectId);
     }
   };

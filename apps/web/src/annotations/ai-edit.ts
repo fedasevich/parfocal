@@ -1,5 +1,6 @@
 import type { AiObjectChange, AnnotationDraft, ProjectClass } from "@parfocal/api-client";
 import type { CheckedAiObject } from "./annotate-task.ts";
+import { nextEditOrder } from "./edit-order.ts";
 import type { Point } from "./polygon-draft.ts";
 import type { Extent } from "./shapes.ts";
 
@@ -27,14 +28,16 @@ export type AiEditBridge = {
   marquee: (area: Extent, additive: boolean) => void;
   undo: () => boolean;
   redo: () => boolean;
-  stamp: () => number;
+  undoOrder: () => number | null;
+  redoOrder: () => number | null;
 };
 
 export const idleAiBridge: AiEditBridge = {
   marquee: () => undefined,
   undo: () => false,
   redo: () => false,
-  stamp: () => 0,
+  undoOrder: () => null,
+  redoOrder: () => null,
 };
 
 export const maxBatchCells = 5000;
@@ -335,7 +338,17 @@ export type AiHistory = { readonly entries: readonly AiEntry[]; readonly cursor:
 
 export const emptyAiHistory: AiHistory = { entries: [], cursor: 0 };
 
+const orders = new WeakMap<AiEntry, number>();
+
+const orderOf = (entry: AiEntry | undefined) =>
+  entry === undefined ? null : (orders.get(entry) ?? null);
+
+export const undoOrderAi = (history: AiHistory) => orderOf(history.entries[history.cursor - 1]);
+
+export const redoOrderAi = (history: AiHistory) => orderOf(history.entries[history.cursor]);
+
 export function recordAi(history: AiHistory, entry: AiEntry): AiHistory {
+  if (!orders.has(entry)) orders.set(entry, nextEditOrder());
   const entries = [...history.entries.slice(0, history.cursor), entry];
   const kept = entries.slice(Math.max(0, entries.length - aiHistoryLimit));
   return { entries: kept, cursor: kept.length };

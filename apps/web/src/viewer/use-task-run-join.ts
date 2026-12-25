@@ -15,8 +15,10 @@ import {
   slideStatusKey,
 } from "../annotations/annotate-task-api.ts";
 import { useRefusals } from "../screens/refusals.ts";
+import { refusedByServer } from "./refused-by-server.ts";
 
 const watchMs = 2000;
+const lostPollLimit = 10;
 
 export type TaskRunPhase =
   | "idle"
@@ -62,6 +64,7 @@ export function useTaskRunJoin(options: {
     if (runId === null) return;
     let stopped = false;
     let looking = false;
+    let lost = 0;
     const refresh = (current: AnnotateTask) =>
       Promise.all([
         queryClient.invalidateQueries({ queryKey: getGetReviewTaskQueryKey(current.taskId) }),
@@ -82,8 +85,13 @@ export function useTaskRunJoin(options: {
       if (stopped || looking) return;
       looking = true;
       try {
-        const answer = await getModelRun(projectId, runId);
-        if (stopped || answer.status !== 200) return;
+        const answer = await getModelRun(projectId, runId).catch((error: unknown) => {
+          lost += 1;
+          if (refusedByServer(error) || lost >= lostPollLimit) throw error;
+          return null;
+        });
+        if (stopped || answer === null || answer.status !== 200) return;
+        lost = 0;
         const run = answer.data;
         setStatus(run.status);
         if (!runEnded(run.status)) return;

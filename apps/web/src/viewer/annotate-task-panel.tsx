@@ -47,6 +47,7 @@ import {
   readingOrder,
   recordAi,
   redoAi,
+  redoOrderAi,
   refuseRedoAi,
   refuseUndoAi,
   retypedLine,
@@ -55,6 +56,7 @@ import {
   stepFrom,
   tagOf,
   undoAi,
+  undoOrderAi,
 } from "../annotations/ai-edit.ts";
 import { AiLayer } from "../annotations/ai-layer.tsx";
 import {
@@ -397,7 +399,6 @@ export function AnnotateTaskPanel({
       versions.current.set(cell.object, cell.version);
     }
   }
-  const aiStamp = useRef(0);
   const live = useRef({ cells, selection, aiHistory, locked, lookOnly });
   live.current = { cells, selection, aiHistory, locked, lookOnly };
 
@@ -480,7 +481,6 @@ export function AnnotateTaskPanel({
       });
       const entry: AiEntry = { label, before, after: changed };
       setAiHistory((history) => recordAi(history, entry));
-      aiStamp.current = Date.now();
       setNotice(line === undefined ? null : line(changed.length));
       void send(changed).then((made) => {
         if (made === null) setAiHistory((history) => forgetAi(history, entry));
@@ -565,7 +565,6 @@ export function AnnotateTaskPanel({
         added,
       };
       setAiHistory((history) => recordAi(history, entry));
-      aiStamp.current = Date.now();
       setNotice(`${object} is split into ${parts.length} parts`);
       void send(entry.after, { added }).then((made) => {
         if (made === null) setAiHistory((history) => forgetAi(history, entry));
@@ -575,10 +574,21 @@ export function AnnotateTaskPanel({
     [send, sentenceOf],
   );
 
+  const merging = useRef(false);
   const mergeSelected = useCallback(async () => {
+    if (merging.current) return;
+    merging.current = true;
     const picked = pickedRegions();
     const keeper = keeperOf(picked.map((cell) => cell.object));
-    await loadClipper();
+    const clipped = await loadClipper().then(
+      () => true,
+      () => false,
+    );
+    merging.current = false;
+    if (!clipped) {
+      setRefusal("The objects could not be merged. Nothing was changed.");
+      return;
+    }
     const ring = picked.length < 2 ? null : mergeRings(picked.map((cell) => cell.ring));
     if (ring === null || keeper === null) {
       setRefusal("Only objects of one kind that touch or overlap can be merged.");
@@ -667,7 +677,6 @@ export function AnnotateTaskPanel({
       label: string,
       parts: Parameters<typeof send>[1] = {},
     ): Promise<readonly LayerObject[] | null> => {
-      aiStamp.current = Date.now();
       setNotice(label);
       return send(states, parts);
     },
@@ -709,7 +718,8 @@ export function AnnotateTaskPanel({
       },
       undo: undoAiEdit,
       redo: redoAiEdit,
-      stamp: () => aiStamp.current,
+      undoOrder: () => undoOrderAi(live.current.aiHistory),
+      redoOrder: () => redoOrderAi(live.current.aiHistory),
     };
     return () => {
       bridge.current = { ...idleAiBridge };

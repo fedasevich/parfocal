@@ -15,7 +15,7 @@ test("a delayed tile server labels the stage as loading before the first tile an
       return original(input, init);
     };
   });
-  await page.goto(livePath);
+  await page.goto(`${livePath}?as=DH`);
   const stage = page.getByTestId("slide-stage");
   const hint = page.getByTestId("tile-hint");
   const label = page.getByTestId("stage-loading");
@@ -30,6 +30,23 @@ test("a delayed tile server labels the stage as loading before the first tile an
   await expect(stage).toHaveAttribute("data-state", "ready", { timeout: 15_000 });
   await expect(label).toBeHidden();
   await expect(hint).toBeHidden({ timeout: 5000 });
+});
+
+test("a person without admin rights sees the slow source without a button to the admin page", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const original = window.fetch.bind(window);
+    window.fetch = async (input, init) => {
+      const url = typeof input === "string" ? input : input instanceof Request ? input.url : "";
+      if (url.endsWith("/original.tif")) await new Promise((resolve) => setTimeout(resolve, 9000));
+      return original(input, init);
+    };
+  });
+  await page.goto(livePath);
+  const hint = page.getByTestId("tile-hint");
+  await expect(hint).toHaveAttribute("data-kind", "slow", { timeout: 25_000 });
+  await expect(hint.getByRole("button", { name: "Source status" })).toHaveCount(0);
 });
 
 test("the checker marks only the slide area and the canvas stays clear above it", async ({

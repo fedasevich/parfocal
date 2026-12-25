@@ -34,7 +34,9 @@ import {
   type History,
   record,
   redo,
+  redoOrder,
   undo,
+  undoOrder,
 } from "./history.ts";
 import { intoGroup, skippedTarget } from "./layers.ts";
 import { applyLiveChanges } from "./live-apply.ts";
@@ -101,6 +103,8 @@ export type SavedAnnotations = {
   readonly latest: () => AnnotationDocument;
   readonly undo: () => string | null;
   readonly redo: () => string | null;
+  readonly undoOrder: () => number | null;
+  readonly redoOrder: () => number | null;
   readonly headId: () => EntryId | null;
   readonly fold: (id: EntryId, change: (doc: AnnotationDocument) => AnnotationDocument) => void;
   readonly target: GroupId | null;
@@ -546,6 +550,8 @@ export function useSavedAnnotations(
 
   const undoLast = useCallback(() => travel(undo), [travel]);
   const redoLast = useCallback(() => travel(redo), [travel]);
+  const undoOrderNow = useCallback(() => undoOrder(log.current), []);
+  const redoOrderNow = useCallback(() => redoOrder(log.current), []);
 
   const foldInto = useCallback(
     (id: EntryId, change: (doc: AnnotationDocument) => AnnotationDocument) => {
@@ -612,6 +618,8 @@ export function useSavedAnnotations(
     apply,
     undo: undoLast,
     redo: redoLast,
+    undoOrder: undoOrderNow,
+    redoOrder: redoOrderNow,
     headId: () => log.current.entries[log.current.cursor - 1]?.id ?? null,
     fold: foldInto,
     target,

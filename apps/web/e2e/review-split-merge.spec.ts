@@ -94,10 +94,7 @@ test("a reviewer splits a region along a drawn line and undoing the split brings
   await expect(fate).toHaveCount(0);
 });
 
-test("a reviewer merges two touching regions and undoing the merge brings both back", async ({
-  page,
-}) => {
-  test.setTimeout(120_000);
+async function readyToMerge(page: Page) {
   const panel = await openOn(page, "T4");
   const points = await handles(page);
   const left = Math.min(...points.map((point) => point.x));
@@ -130,8 +127,16 @@ test("a reviewer merges two touching regions and undoing the merge brings both b
   const target = await other.boundingBox();
   if (target === null) throw new Error("T3 is not drawn");
   await page.mouse.click(target.x + target.width / 2, target.y + target.height / 2);
+  return { panel, merge: bar.getByRole("button", { name: "Merge 2 regions" }) };
+}
+
+test("a reviewer merges two touching regions and undoing the merge brings both back", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  const { panel, merge } = await readyToMerge(page);
   const merged = posted(page, "POST", "/merges");
-  await bar.getByRole("button", { name: "Merge 2 regions" }).click();
+  await merge.click();
   const body = (await merged).postDataJSON() as { objects: string[]; geometry: { type: string } };
   expect([...body.objects].sort()).toEqual(["T3", "T4"]);
   expect(body.geometry.type).toBe("Polygon");
@@ -146,4 +151,19 @@ test("a reviewer merges two touching regions and undoing the merge brings both b
   await cleared;
   await expect(outlines).toHaveAttribute("data-reviewed", "");
   await expect(fate).toHaveCount(0);
+});
+
+test("two quick presses on the merge button send one merge", async ({ page }) => {
+  test.setTimeout(120_000);
+  let sent = 0;
+  page.on("request", (request) => {
+    if (request.method() === "POST" && request.url().endsWith("/merges")) sent += 1;
+  });
+  const { panel, merge } = await readyToMerge(page);
+  await merge.dblclick();
+  await expect(panel.getByTestId("shape-fate-bar")).toContainText("T4 is merged into T3.");
+  await expect(page.getByText(/^2 regions merged into T3/)).toBeVisible();
+  await page.waitForTimeout(1000);
+  await expect(page.getByText(/could not be merged/)).toHaveCount(0);
+  expect(sent).toBe(1);
 });

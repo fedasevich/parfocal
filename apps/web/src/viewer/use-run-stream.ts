@@ -41,7 +41,7 @@ export type RunStreamState = {
 };
 
 export type RunStreamControls = RunStreamState & {
-  readonly cancel: () => void;
+  readonly cancel: () => Promise<boolean>;
   readonly watchNow: () => Promise<void>;
   readonly loadLast: () => Promise<boolean>;
   readonly release: () => void;
@@ -130,9 +130,15 @@ export function useRunStream(options: {
       attached.current.add(runId);
       const base = `/api/projects/${projectId}/model-runs/${runId}`;
       void (async () => {
+        let next: RunStream | null = null;
+        const settle = (change: Partial<RunStreamState>) => {
+          if (next !== null && stream.current !== next) return;
+          stream.current = null;
+          setState((before) => ({ ...before, ...change }));
+        };
         try {
           clear();
-          const next = new RunStream({
+          next = new RunStream({
             lineage: runId,
             scene: new StreamedScene(),
             source: httpRunStreamSource({
@@ -149,11 +155,9 @@ export function useRunStream(options: {
           stream.current = next;
           setState({ ...idle, phase: "streaming", runId });
           const ended = await next.start();
-          setState((before) => ({ ...before, phase: "ended", progress: ended }));
+          settle({ phase: "ended", progress: ended });
         } catch {
-          setState((before) => ({ ...before, phase: "failed" }));
-        } finally {
-          stream.current = null;
+          settle({ phase: "failed" });
         }
       })();
     },
@@ -166,9 +170,9 @@ export function useRunStream(options: {
       for (const status of statuses) query.append("status", status);
       const response = await fetch(`/api/projects/${projectId}/model-runs?${query}`, {
         credentials: "same-origin",
-      }).catch(() => null);
-      if (response === null || !response.ok) return null;
-      const runs = (await response.json().catch(() => [])) as unknown;
+      });
+      if (!response.ok) throw new Error(`The runs of the slide answered ${response.status}`);
+      const runs = (await response.json()) as unknown;
       if (!Array.isArray(runs)) return null;
       const found = (runs as readonly Partial<ListedRun>[]).find(
         (run) =>
@@ -183,7 +187,7 @@ export function useRunStream(options: {
 
   const watchNow = useCallback(async () => {
     if (stream.current !== null) return;
-    const id = await find(watchedStatuses);
+    const id = await find(watchedStatuses).catch(() => null);
     if (id !== null) attach(id);
   }, [find, attach]);
 
@@ -206,7 +210,12 @@ export function useRunStream(options: {
   }, [find, attach]);
 
   const cancel = useCallback(() => {
-    stream.current?.cancel().catch(() => undefined);
+    const running = stream.current;
+    if (running === null) return Promise.resolve(true);
+    return running.cancel().then(
+      () => true,
+      () => false,
+    );
   }, []);
 
   const release = useCallback(() => {
