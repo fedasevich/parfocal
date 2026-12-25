@@ -18,6 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 from parfocal_api.ai_changes import ai_changes, report_changes
 from parfocal_api.blind_first import seen_by, viewer_of
 from parfocal_api.context import CurrentPrincipal, TenantConnection
+from parfocal_api.csv_safe import safe_row
 from parfocal_api.drawn_sources import drawn_task_slides
 from parfocal_api.evaluation import (
     UNCLASSIFIED,
@@ -55,6 +56,7 @@ from parfocal_api.reviewed_export import (
     as_parfocal,
     consensus_items,
     path_parts,
+    task_consensus,
 )
 from parfocal_api.study_templates import BUILT_INS, template_at
 from parfocal_api.tables import (
@@ -292,7 +294,7 @@ def csv_text(columns: tuple[str, ...], rows: list[dict[str, Any]]) -> str:
     out = io.StringIO()
     writer = csv.DictWriter(out, fieldnames=columns, lineterminator="\n")
     writer.writeheader()
-    writer.writerows(rows)
+    writer.writerows(safe_row(row) for row in rows)
     return out.getvalue()
 
 
@@ -449,8 +451,9 @@ async def annotation_layers(
     connection: AsyncConnection, store: ResultStore, task: Any
 ) -> list[tuple[Any, list[dict[str, Any]]]]:
     names = await class_names(connection, task.project_id)
+    found = await task_consensus(connection, task.id, names)
     return [
-        (row, await consensus_items(connection, store, row, names))
+        (row, await consensus_items(connection, store, row, names, found))
         for row in await slide_rows(connection, task.id)
     ]
 
@@ -480,10 +483,15 @@ async def annotations_geojson(
     connection: AsyncConnection, store: ResultStore, task: Any, version: Version
 ) -> str:
     items = [
-        item for _, found in await annotation_layers(connection, store, task) for item in found
+        {**item, "parfocal": {**item["parfocal"], "slide_id": str(row.slide_id)}}
+        for row, found in await annotation_layers(connection, store, task)
+        for item in found
     ]
+    collection = as_geojson(items)
+    for feature in collection["features"]:
+        feature["id"] = feature["properties"]["parfocal"]["path"]
     return json.dumps(
-        {**as_geojson(items), "parfocal": {"evaluation": version.stamp()}}, ensure_ascii=False
+        {**collection, "parfocal": {"evaluation": version.stamp()}}, ensure_ascii=False
     )
 
 

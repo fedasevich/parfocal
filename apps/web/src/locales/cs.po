@@ -2481,6 +2481,10 @@ msgstr ""
 msgid "{shortcutFileName} saved to Downloads, with {0}"
 msgstr ""
 
+#: src/screens/dataset/dataset-screen.tsx
+msgid "{sides}, each folder on one side"
+msgstr ""
+
 #: src/screens/project/folder-delete-dialog.tsx
 msgid "{slideCount} slides move directly into the project. No slides are deleted."
 msgstr ""
@@ -9696,7 +9700,7 @@ msgid "How many AI cells each slide checks. The sample is the same for every exp
 msgstr ""
 
 #: src/screens/kpi/corrections-card.tsx
-msgid "How many AI nuclei reviewers retyped or deleted for every hundred they checked, by month."
+msgid "How many AI nuclei reviewers changed or deleted for every hundred they checked, by month."
 msgstr ""
 
 #: ../../packages/ui/src/components/display-panel.tsx

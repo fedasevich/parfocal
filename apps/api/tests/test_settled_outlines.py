@@ -187,7 +187,9 @@ def test_the_consensus_export_uses_the_settled_outline_and_covers_cells(
         f"/api/review-tasks/{r.task}/evaluation/exports/annotations.geojson"
     )
     assert task.status_code == 200, task.text
-    exported = {feature["id"]: feature for feature in task.json()["features"]}
+    exported = {
+        feature["properties"]["parfocal"]["id"]: feature for feature in task.json()["features"]
+    }
     assert same_shape(exported["C1"]["geometry"], CELL_FAR)
 
 

@@ -2,6 +2,7 @@ import csv
 import io
 import json
 import uuid
+from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any
 
@@ -17,6 +18,7 @@ from parfocal_api.blinding import (
     user_of,
 )
 from parfocal_api.context import CurrentPrincipal, TenantConnection
+from parfocal_api.csv_safe import safe_row
 from parfocal_api.evaluation import (
     UNCLASSIFIED,
     ai_objects,
@@ -24,11 +26,12 @@ from parfocal_api.evaluation import (
     first_of_each_match,
     region_classes,
 )
-from parfocal_api.final_layers import Facts, Key, facts_of, upheld_by
+from parfocal_api.final_layers import Facts, Key, absorbed, facts_of, upheld_by
 from parfocal_api.permissions import Permission, require
 from parfocal_api.problems import BadRequestError
 from parfocal_api.project_access import project_grant, reads_whole
 from parfocal_api.projects import code_of
+from parfocal_api.queue_rulings import Rulings, rulings_in_force
 from parfocal_api.review_locks import drawn_in_force
 from parfocal_api.review_objects import ai_claims
 from parfocal_api.review_order import Results
@@ -139,7 +142,11 @@ async def ai_regions(connection: AsyncConnection, set_id: uuid.UUID) -> list[Any
 
 
 async def layer_items(
-    connection: AsyncConnection, row: Any, reviewer: uuid.UUID, names: dict[uuid.UUID, str]
+    connection: AsyncConnection,
+    store: ResultStore,
+    row: Any,
+    reviewer: uuid.UUID,
+    names: dict[uuid.UUID, str],
 ) -> list[dict[str, Any]]:
     where = await path_parts(connection, row.slide_id)
     classes = await region_classes(connection, row.task_id, names)
@@ -220,24 +227,50 @@ async def layer_items(
                     "region",
                     part.number,
                     shape(part.geojson),
-                    names.get(part.class_id) if part.class_id else None,
+                    names.get(part.class_id)
+                    if part.class_id
+                    else classes.get((row.slide_id, part.number)),
                     where,
                     {"changed": ["split"], "aliases": aliases.get((part.number, part.split), [])},
                     split=part.split,
                 )
             )
-    for (kind, number), edit in sorted(edits.items()):
-        if kind == "cell" and edit.geojson and not edit.deleted:
-            out.append(
-                item(
-                    "cell",
-                    number,
-                    shape(edit.geojson),
-                    names.get(edit.class_id) if edit.class_id else None,
-                    where,
-                    {"changed": ["reshaped"] + (["retyped"] if edit.class_id else [])},
-                )
+    cells = {
+        number: edit
+        for (kind, number), edit in sorted(edits.items())
+        if kind == "cell" and not edit.deleted
+    }
+    claims = await ai_claims(
+        connection,
+        store,
+        row.result_set_id,
+        row.slide_id,
+        [(Letter.CELL, number) for number in cells],
+    )
+    for number, edit in cells.items():
+        claim = claims.get((Letter.CELL, number))
+        geometry = (
+            shape(edit.geojson) if edit.geojson else ring_shape(claim.outline if claim else None)
+        )
+        if geometry is None:
+            continue
+        ai_class = claim.class_name if claim else None
+        out.append(
+            item(
+                "cell",
+                number,
+                geometry,
+                names.get(edit.class_id) if edit.class_id else ai_class,
+                where,
+                {
+                    "ai_class": ai_class,
+                    "changed": [
+                        *(["reshaped"] if edit.geojson else []),
+                        *(["retyped"] if edit.class_id else []),
+                    ],
+                },
             )
+        )
     for added in await connection.execute(
         select(
             annotations.c.kind,
@@ -268,12 +301,12 @@ async def layer_items(
     return out
 
 
-type Shapes = dict[Key, str]
+type Shapes = dict[Key, tuple[str, uuid.UUID | None]]
 
 
 def settled_shapes(facts: Facts) -> Shapes:
     return {
-        key: ruling.outline_geojson
+        key: (ruling.outline_geojson, ruling.outline_from_user_id or ruling.outline_by_user_id)
         for key, ruling in facts.adjudicated.items()
         if ruling.outline_geojson is not None
     }
@@ -281,7 +314,7 @@ def settled_shapes(facts: Facts) -> Shapes:
 
 def agreed_redraws(facts: Facts, agreed: set[Key]) -> Shapes:
     return {
-        key: drawn.geometry
+        key: (drawn.geometry, drawn.user_id)
         for key in agreed
         if (drawn := facts.redraw(key, upheld_by(key, facts))) is not None
     }
@@ -291,9 +324,9 @@ def final_shape(
     key: tuple[str, int], settled: Shapes, reshaped: Shapes
 ) -> tuple[str | None, list[str]]:
     if key in settled:
-        return settled[key], ["reshaped", "settled"]
+        return settled[key][0], ["reshaped", "settled"]
     if key in reshaped:
-        return reshaped[key], ["reshaped"]
+        return reshaped[key][0], ["reshaped"]
     return None, []
 
 
@@ -306,44 +339,119 @@ def kept_types(facts: Facts) -> dict[Key, uuid.UUID]:
     }
 
 
+def agreed_types(facts: Facts, agreed: set[Key]) -> dict[Key, uuid.UUID]:
+    found: dict[Key, uuid.UUID] = {}
+    for key in agreed:
+        ruling = facts.adjudicated.get(key)
+        retype = facts.retype(key, upheld_by(key, facts))
+        class_id = (
+            (ruling.answer_class_id or ruling.kept_class_id) if ruling is not None else None
+        ) or (retype.class_id if retype is not None else None)
+        if class_id is not None:
+            found[key] = class_id
+    return found
+
+
 def consensus_details(
-    key: Key, changed: list[str], kept: dict[Key, uuid.UUID], ai_class: str | None
+    key: Key,
+    changed: list[str],
+    kept: dict[Key, uuid.UUID],
+    ai_class: str | None,
+    final_class: str | None,
 ) -> dict[str, Any]:
     if key not in kept:
-        return {"consensus": "agree", "changed": changed}
+        if final_class == ai_class:
+            return {"consensus": "agree", "changed": changed}
+        return {"consensus": "agree", "changed": ["retyped", *changed], "ai_class": ai_class}
     return {"consensus": "disagree", "changed": ["retyped", *changed], "ai_class": ai_class}
 
 
+@dataclass(frozen=True)
+class TaskConsensus:
+    classes: dict[tuple[uuid.UUID, int], str]
+    agreed: dict[uuid.UUID, set[Key]]
+    rulings: Rulings
+    added: dict[uuid.UUID, list[Any]]
+
+
+async def task_consensus(
+    connection: AsyncConnection, task_id: uuid.UUID, names: dict[uuid.UUID, str]
+) -> TaskConsensus:
+    rulings = await rulings_in_force(connection, task_id)
+    agreed: dict[uuid.UUID, set[Key]] = {}
+    for found in await ai_objects(connection, task_id, names, rulings=rulings):
+        if engine.consensus(found) is engine.Consensus.AGREE:
+            agreed.setdefault(uuid.UUID(found.slide), set()).add((found.kind, found.number))
+    return TaskConsensus(
+        await region_classes(connection, task_id, names),
+        agreed,
+        rulings,
+        await added_once(connection, task_id),
+    )
+
+
+async def added_once(connection: AsyncConnection, task_id: uuid.UUID) -> dict[uuid.UUID, list[Any]]:
+    rows = (
+        await connection.execute(
+            select(
+                annotations.c.id,
+                annotations.c.slide_id,
+                annotations.c.kind,
+                annotations.c.number,
+                annotations.c.class_id,
+                func.ST_AsGeoJSON(annotations.c.geometry).label("geojson"),
+            )
+            .where(
+                annotations.c.task_id == task_id,
+                annotations.c.deleted_at.is_(None),
+                annotations.c.kind.in_(["region", "cell"]),
+                drawn_in_force(),
+            )
+            .order_by(annotations.c.created_at, annotations.c.id)
+        )
+    ).all()
+    first = await first_of_each_match(connection, task_id, [added.id for added in rows])
+    found: dict[uuid.UUID, list[Any]] = {}
+    for added in rows:
+        if added.id in first:
+            found.setdefault(added.slide_id, []).append(added)
+    return found
+
+
 async def consensus_items(
-    connection: AsyncConnection, store: ResultStore, row: Any, names: dict[uuid.UUID, str]
+    connection: AsyncConnection,
+    store: ResultStore,
+    row: Any,
+    names: dict[uuid.UUID, str],
+    whole: TaskConsensus,
 ) -> list[dict[str, Any]]:
     where = await path_parts(connection, row.slide_id)
-    classes = await region_classes(connection, row.task_id, names)
-    agreed = {
-        (item_.kind, item_.number)
-        for item_ in await ai_objects(connection, row.task_id, names)
-        if item_.slide == str(row.slide_id) and engine.consensus(item_) is engine.Consensus.AGREE
-    }
-    facts = await facts_of(connection, row.task_id, row.slide_id)
+    agreed = whole.agreed.get(row.slide_id, set())
+    facts = await facts_of(connection, row.task_id, row.slide_id, whole.rulings)
     kept = kept_types(facts)
-    wanted = agreed | kept.keys()
     settled = settled_shapes(facts)
     reshaped = agreed_redraws(facts, agreed)
+    drawn_by = {key: author for key, (_, author) in (reshaped | settled).items()}
+    wanted = (agreed | kept.keys()) - absorbed(
+        facts.merges, {key: drawn_by[key] for key in (agreed | kept.keys()) & drawn_by.keys()}
+    )
+    types = agreed_types(facts, agreed) | kept
     out: list[dict[str, Any]] = []
     for region in await ai_regions(connection, row.result_set_id):
         key = ("region", region.number)
         if key not in wanted:
             continue
         found, changed = final_shape(key, settled, reshaped)
-        ai_class = classes.get((row.slide_id, region.number))
+        ai_class = whole.classes.get((row.slide_id, region.number))
+        final_class = names.get(types[key], ai_class or UNCLASSIFIED) if key in types else ai_class
         out.append(
             item(
                 "region",
                 region.number,
                 shape(found or region.geojson),
-                names.get(kept[key]) if key in kept else ai_class,
+                final_class,
                 where,
-                consensus_details(key, changed, kept, ai_class),
+                consensus_details(key, changed, kept, ai_class, final_class),
             )
         )
     cells = sorted(number for kind, number in wanted if kind == "cell")
@@ -362,36 +470,17 @@ async def consensus_items(
         if geometry is None:
             continue
         ai_class = (claim.class_name if claim else "") or UNCLASSIFIED
+        final_class = names.get(types[key], ai_class) if key in types else ai_class
         out.append(
             item(
                 "cell",
                 number,
                 geometry,
-                names.get(kept[key], ai_class) if key in kept else ai_class,
+                final_class,
                 where,
-                consensus_details(key, changed, kept, ai_class),
+                consensus_details(key, changed, kept, ai_class, final_class),
             )
         )
-    rows = (
-        await connection.execute(
-            select(
-                annotations.c.id,
-                annotations.c.slide_id,
-                annotations.c.kind,
-                annotations.c.number,
-                annotations.c.class_id,
-                func.ST_AsGeoJSON(annotations.c.geometry).label("geojson"),
-            )
-            .where(
-                annotations.c.task_id == row.task_id,
-                annotations.c.deleted_at.is_(None),
-                annotations.c.kind.in_(["region", "cell"]),
-                drawn_in_force(),
-            )
-            .order_by(annotations.c.created_at, annotations.c.id)
-        )
-    ).all()
-    kept = await first_of_each_match(connection, row.task_id, [added.id for added in rows])
     out.extend(
         item(
             added.kind,
@@ -402,8 +491,7 @@ async def consensus_items(
             {"consensus": "added", "changed": ["added"]},
             person=True,
         )
-        for added in rows
-        if added.slide_id == row.slide_id and added.id in kept
+        for added in whole.added.get(row.slide_id, [])
     )
     return out
 
@@ -463,14 +551,16 @@ def as_class_csv(items: list[dict[str, Any]]) -> str:
             "ai_class", entry["class"] if details.get("consensus") == "agree" else None
         )
         writer.writerow(
-            {
-                "object_id": entry["id"],
-                "path": details["path"],
-                "kind": entry["kind"],
-                "model_class": model_class or "",
-                "final_class": entry["class"] or "",
-                "changed": ";".join(details["changed"]),
-            }
+            safe_row(
+                {
+                    "object_id": entry["id"],
+                    "path": details["path"],
+                    "kind": entry["kind"],
+                    "model_class": model_class or "",
+                    "final_class": entry["class"] or "",
+                    "changed": ";".join(details["changed"]),
+                }
+            )
         )
     return out.getvalue()
 
@@ -502,7 +592,8 @@ async def export_reviewed_layer(
     if consensus:
         if not whole:
             raise ConsensusForOwnersError
-        items = await consensus_items(connection, results, row, names)
+        whole_task = await task_consensus(connection, task_id, names)
+        items = await consensus_items(connection, results, row, names, whole_task)
         model = f"{set_name} consensus"
     else:
         reviewer = reviewer_id or user_of(principal)
@@ -512,7 +603,7 @@ async def export_reviewed_layer(
             connection, principal, row.project_id, task_id, slide_id, reviewer
         )
         await require_ai_shown(connection, principal, row.project_id, slide_id)
-        items = await layer_items(connection, row, reviewer, names)
+        items = await layer_items(connection, results, row, reviewer, names)
         model = f"{set_name} reviewed"
     if format is ExportFormat.CSV:
         return Response(

@@ -42,6 +42,7 @@ from parfocal_api.final_layers import (
 from parfocal_api.permissions import Permission, require
 from parfocal_api.problems import ConflictError, NotFoundError
 from parfocal_api.projects import ProjectArchivedError, owned
+from parfocal_api.review_locks import claim_task
 from parfocal_api.review_order import Results
 from parfocal_api.review_tasks import readable_task
 from parfocal_api.tables import (
@@ -253,6 +254,7 @@ async def rescore_against_final_layer(
     connection: TenantConnection,
     results: Results,
 ) -> Rescore:
+    await claim_task(connection, task_id)
     task, whole = await readable_task(connection, principal, task_id)
     if not whole:
         raise EvaluationHiddenError

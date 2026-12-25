@@ -1,4 +1,4 @@
-import { plural } from "@lingui/core/macro";
+import { plural, t } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
   ApiError,
@@ -11,6 +11,7 @@ import {
   getListPatchExportsQueryKey,
   type PatchExportEntry,
   type ProjectClass,
+  type SplitCounts,
   useBuildFinalLayer,
   useFreezeDatasetVersion,
   useGetProject,
@@ -88,10 +89,11 @@ function objectsLine(objects: number, slides: number): string {
   });
 }
 
-function splitLine(split: { training: number; validation: number }): string {
+function splitLine(split: SplitCounts): string {
   const training = plural(split.training, { one: "# slide", other: "# slides" });
   const validation = plural(split.validation, { one: "# slide", other: "# slides" });
-  return `${training} for training, ${validation} for validation`;
+  const sides = `${training} for training, ${validation} for validation`;
+  return split.split_by === "folder" ? t`${sides}, each folder on one side` : sides;
 }
 
 function useOriginNames(): Record<DatasetOrigin, string> {

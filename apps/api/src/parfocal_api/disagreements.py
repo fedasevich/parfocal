@@ -725,6 +725,7 @@ async def changed_after_sign_off(
             object_id=found.text(ascii=True),
             change=change,
             reason=reason,
+            changed_at=func.clock_timestamp(),
             changed_by_user_id=decider(principal),
         )
     )
