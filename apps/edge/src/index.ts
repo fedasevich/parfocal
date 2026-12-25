@@ -92,18 +92,25 @@ function route(
   if (isDataPath(pathname)) {
     return problem(404, "not-found", "No such file");
   }
-  if (env.ASSETS) return builtAsset(pathname, env.ASSETS.fetch(request));
+  if (env.ASSETS) return builtFile(request, env.ASSETS);
   return new Response(null, { status: 404 });
 }
 
 export const HASHED_ASSET_PREFIX = "/assets/";
 export const HASHED_ASSET_CACHE = "public, max-age=31536000, immutable";
 
-async function builtAsset(pathname: string, pending: Promise<Response>): Promise<Response> {
-  const response = await pending;
-  if (!pathname.startsWith(HASHED_ASSET_PREFIX) || response.status !== 200 || isHtml(response)) {
-    return response;
+async function builtFile(request: Request, assets: Fetcher): Promise<Response> {
+  const url = new URL(request.url);
+  const response = await assets.fetch(request);
+  if (!url.pathname.startsWith(HASHED_ASSET_PREFIX)) {
+    return response.status === 404
+      ? assets.fetch(new Request(new URL("/", url), request))
+      : response;
   }
+  if (response.status === 404 || isHtml(response)) {
+    return problem(404, "not-found", "No such file");
+  }
+  if (response.status !== 200) return response;
   const cached = new Response(response.body, response);
   cached.headers.set("Cache-Control", HASHED_ASSET_CACHE);
   return cached;

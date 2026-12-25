@@ -1,7 +1,7 @@
 # 0156. The edge Worker sets every security header, runs before static assets and sends HSTS with subdomains
 
 - Date: 2026-11-02
-- Status: Accepted
+- Status: Accepted, changed by ADR 0457 (Cloudflare serves the built files without the Worker)
 - Deciders: Yurii Fedas (owner standing approval, ADR 0151)
 - Backlog: SEC-011 (security headers and CSP). Refines ADR 0050 (deploy pipeline and previews)
 

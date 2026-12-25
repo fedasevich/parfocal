@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { DATA_PATH_PREFIXES, HASHED_ASSET_CACHE, HASHED_ASSET_PREFIX } from "../src/index.ts";
 import { LIMIT_BINDINGS } from "../src/rate-limits.ts";
+import { HSTS, STATIC_HEADERS } from "../src/security-headers.ts";
 
 type Bindings = {
   name: string;
@@ -13,7 +15,7 @@ type Bindings = {
   ratelimits: { name: string; namespace_id: string; simple: { limit: number; period: number } }[];
 };
 type Config = Bindings & {
-  assets: { run_worker_first: boolean; binding: string };
+  assets: { run_worker_first: string[]; not_found_handling: string; binding: string };
   env: Record<string, Bindings>;
 };
 
@@ -32,9 +34,45 @@ const deployed = {
   },
 };
 
-test("every asset passes through the Worker so it gets the isolation headers", () => {
-  assert.equal(config.assets.run_worker_first, true);
+test("the Worker runs first for the page and its own paths, and gets every missing file", () => {
+  assert.deepEqual(config.assets.run_worker_first, [
+    "/",
+    "/index.html",
+    "/api/*",
+    "/tiles/*",
+    "/rt/*",
+    "/rt-internal/*",
+    "/models/*",
+    "/data/*",
+  ]);
+  for (const prefix of DATA_PATH_PREFIXES) {
+    assert.ok(config.assets.run_worker_first.includes(`${prefix}*`), prefix);
+  }
+  assert.equal(config.assets.not_found_handling, "none");
   assert.equal(config.assets.binding, "ASSETS");
+});
+
+test("built files carry the same headers from the _headers file as from the Worker", () => {
+  const file = fileURLToPath(import.meta.resolve("../../web/public/_headers"));
+  const rules: Record<string, Record<string, string>> = {};
+  let rule: Record<string, string> = {};
+  for (const line of readFileSync(file, "utf8").trimEnd().split("\n")) {
+    if (!line.startsWith(" ")) {
+      rule = {};
+      rules[line] = rule;
+      continue;
+    }
+    const [name = "", ...value] = line.trim().split(": ");
+    rule[name] = value.join(": ");
+  }
+  assert.deepEqual(rules, {
+    "/*": {
+      ...STATIC_HEADERS,
+      "Cross-Origin-Resource-Policy": "same-origin",
+      "Strict-Transport-Security": HSTS,
+    },
+    [`${HASHED_ASSET_PREFIX}*`]: { "Cache-Control": HASHED_ASSET_CACHE },
+  });
 });
 
 test("each deployed environment repeats every binding the dev Worker has", () => {

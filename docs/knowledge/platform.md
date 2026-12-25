@@ -48,7 +48,7 @@ A 2 tile run waited 18 minutes for an L4 on 2026-11-23, and another waited 29.6 
 
 ## The Workers free plan runs out on tile traffic
 
-The free plan allows 100,000 requests a day, and one pan can fetch hundreds of tiles through the gateway. Use Workers Paid ($5 a month, 10 million requests included) from day one. Source: ADR 0003.
+The free plan allows 100,000 requests a day, and one pan can fetch hundreds of tiles through the gateway. ADR 0003 asked for Workers Paid, but the account is on Workers Free. On 2026-12-24 it reached 93%, because the Worker also ran for each built file. Since [ADR 0457](../adr/0457-cloudflare-serves-the-built-files-without-the-worker.md) (Cloudflare serves the built files without the Worker) those files do not count. Past the limit the app answers 429 until 00:00 UTC, and nothing is billed. Every automatic visit starts with an empty cache, so keep checks of the live app few.
 
 ## Free plan limits that bite
 
@@ -123,9 +123,9 @@ Since OPS-031 (move the API and database to the EU) the API is the Modal functio
 
 A warm Modal call returning 1.9 MB took a median 0.35 to 0.39 s from a home connection in Europe, and one returning 2.2 MB took 1.33 s, with the empty call at 0.24 s. Keep interactive replies under 2 MB, or write large ones to R2 and return a key. A T4 GPU function cold-starts in 12 to 16 s, with one sample at 40 s, and `modal billing report --for today` reads spend from the CLI. Source: [the GPU serving spike](../results/2026-11-02-gpu-serving-spike.md).
 
-## The Worker serves every request so the CSP nonce and isolation headers reach assets
+## Built files skip the Worker and take their headers from `_headers`
 
-A per-request CSP nonce needs the Worker to rewrite `index.html`, and module worker scripts need COEP on their own response to run cross-origin isolated. So `apps/edge/wrangler.jsonc` sets `assets.run_worker_first` to `true` instead of the pattern list of ADR 0050 (deploy pipeline and previews), and `withSecurityHeaders` in `apps/edge/src/security-headers.ts` wraps every response. Vite writes the placeholder `PARFOCAL_CSP_NONCE` into the built HTML and the Worker swaps in a fresh nonce and sends the document with `Cache-Control: no-store`. Each environment must set the Worker var `UPLOAD_ORIGIN` to the R2 S3 endpoint origin (`https://<account>.r2.cloudflarestorage.com`, or `https://<account>.eu.r2.cloudflarestorage.com` for a bucket in the `eu` jurisdiction, which `deploy.py` picks from the environment's `storage_jurisdiction`), otherwise `connect-src` blocks presigned part uploads. Run `PARFOCAL_HEADERS_URL=<url> node --test apps/edge/test/deployed-headers.test.ts` after a deploy. Source: SEC-011 and [result](../results/2026-11-02-security-headers-local-check.md).
+A per-request CSP nonce needs the Worker to rewrite `index.html`, and module worker scripts need COEP on their own response to run cross-origin isolated. `apps/edge/wrangler.jsonc` lists the paths where the Worker runs first, and `withSecurityHeaders` in `apps/edge/src/security-headers.ts` wraps each of its responses. Built files come straight from Cloudflare with the headers of `apps/web/public/_headers`, and a test keeps both lists the same. Never exclude a path with a `!` pattern: an excluded path does not reach the Worker, so a missing file gets the headers of `_headers`, here a 404 kept for a year ([ADR 0457](../adr/0457-cloudflare-serves-the-built-files-without-the-worker.md), Cloudflare serves the built files without the Worker).
 
 ## The Worker limits login, upload writes and tiles per client address
 

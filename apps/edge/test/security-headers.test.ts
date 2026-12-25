@@ -23,6 +23,9 @@ const builtIndex = `<!doctype html><html><head>
 const assets = {
   fetch(request: Request) {
     const { pathname } = new URL(request.url);
+    if (pathname.includes("gone") || (pathname !== "/" && !pathname.includes("."))) {
+      return Promise.resolve(new Response(null, { status: 404 }));
+    }
     if (pathname.endsWith(".js")) {
       return Promise.resolve(
         new Response("export {}", { headers: { "Content-Type": "text/javascript", ETag: '"js"' } }),
@@ -79,7 +82,10 @@ test("hashed build files are cached for a year while documents and other files a
   assert.equal(chunk.headers.get("ETag"), '"js"');
   assert.deepEqual(headerProblems(chunk.headers, "resource"), []);
   const fallback = await get("/assets/index-gone.css");
-  assert.equal(fallback.headers.get("Cache-Control"), "no-store");
+  assert.equal(fallback.status, 404);
+  assert.equal((await fallback.json<{ code: string }>()).code, "not-found");
+  assert.equal(fallback.headers.get("Cache-Control")?.includes("immutable") ?? false, false);
+  assert.deepEqual(headerProblems(fallback.headers, "resource"), []);
   const unhashed = await get("/sw.js");
   assert.equal(unhashed.headers.get("Cache-Control"), null);
 });

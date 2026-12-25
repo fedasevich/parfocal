@@ -26,7 +26,7 @@ export const STATIC_HEADERS: Readonly<Record<string, string>> = {
   "Permissions-Policy": PERMISSIONS_POLICY,
 };
 
-const HSTS = "max-age=31536000; includeSubDomains";
+export const HSTS = "max-age=31536000; includeSubDomains";
 
 export type CspOptions = {
   readonly nonce: string;
