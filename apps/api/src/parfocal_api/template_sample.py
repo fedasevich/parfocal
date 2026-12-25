@@ -36,7 +36,7 @@ METRIC_LABELS = {
 }
 SLIDES = ("A1", "A2", "B1")
 PART_LABELS = {"form": "Opinion form", "cells": "Cells", "regions": "Regions"}
-SLIDE_COLUMNS = {"time": "Review time", "objects": "Objects", "disagreements": "Disagreements"}
+SLIDE_COLUMNS = {"time": "Start to submit", "objects": "Objects", "disagreements": "Disagreements"}
 REASONS = (("Wrong class", 41), ("Wrong outline", 33), ("Not a nucleus", 26))
 ANSWERS = (("Yes", 64), ("No", 22), ("Unsure", 14))
 EMPTY_PAGE = "An empty page. Drag a block here or click one on the left."

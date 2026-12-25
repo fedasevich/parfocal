@@ -59,6 +59,7 @@ class AiObject:
     class_name: str
     decisions: Mapping[str, ReviewDecision]
     decision: str | None = None
+    decided_class: str | None = None
 
 
 @dataclass(frozen=True)
@@ -173,6 +174,8 @@ def consensus(item: AiObject) -> Consensus:
 def retyped_to(item: AiObject) -> str | None:
     if consensus(item) is not Consensus.DISAGREE:
         return None
+    if item.decision == DISAGREE and item.decided_class is not None:
+        return item.decided_class
     disagreeing = [v for v in item.decisions.values() if v.value == DISAGREE]
     classes = {v.reason_class for v in disagreeing}
     if disagreeing and len(classes) == 1 and None not in classes:
@@ -289,6 +292,23 @@ def mean_dice(
         interval = bootstrap(values, statistics.fmean, resamples=resamples, seed=seed)
         out[name] = Ratio(statistics.fmean(values), len(values), len(values), interval)
     return out
+
+
+def overall_dice(
+    areas: Iterable[Areas],
+    resamples: int = BOOTSTRAP_RESAMPLES,
+    seed: int = BOOTSTRAP_SEED,
+) -> Ratio:
+    by_slide: dict[str, list[float]] = {}
+    for item in areas:
+        value = dice(item)
+        if value is not None:
+            by_slide.setdefault(item.slide, []).append(value)
+    values = [statistics.fmean(by_slide[slide]) for slide in sorted(by_slide)]
+    if not values:
+        return Ratio(None, 0, 0)
+    interval = bootstrap(values, statistics.fmean, resamples=resamples, seed=seed)
+    return Ratio(statistics.fmean(values), len(values), len(values), interval)
 
 
 def pairwise_kappa(
@@ -679,6 +699,7 @@ def summarise(opinion: Opinion) -> OpinionSummary:
                 len(numbers),
                 mean=statistics.fmean(numbers) if numbers else None,
                 spread=statistics.pstdev(numbers) if numbers else None,
+                counts=dict(Counter(f"{number:g}" for number in sorted(numbers))),
             )
         case "yesno":
             return OpinionSummary(

@@ -9,6 +9,7 @@ from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import MemberPrincipal
 from parfocal_api.projects import ProjectArchivedError, owned
 from parfocal_api.realtime import RealtimeClient
+from parfocal_api.review_locks import claim_task
 from parfocal_api.review_tasks import ReviewTaskDetail, audit, detail_of, task_row
 from parfocal_api.tables import review_tasks
 from parfocal_api.worklist_events import announce_worklist, task_people
@@ -28,6 +29,7 @@ async def withdraw_review_task(
     background: BackgroundTasks,
     live: RealtimeClient,
 ) -> ReviewTaskDetail:
+    await claim_task(connection, task_id)
     row = await task_row(connection, task_id)
     project = await owned(connection, principal, row.project_id)
     if project.archived_at is not None:
@@ -62,6 +64,7 @@ async def restore_review_task(
     background: BackgroundTasks,
     live: RealtimeClient,
 ) -> ReviewTaskDetail:
+    await claim_task(connection, task_id)
     row = await task_row(connection, task_id)
     project = await owned(connection, principal, row.project_id)
     if project.archived_at is not None:

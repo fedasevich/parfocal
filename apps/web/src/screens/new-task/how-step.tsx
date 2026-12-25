@@ -86,7 +86,7 @@ const displayRows = lazyText(
         ],
       },
       buttons: {
-        label: t`Buttons`,
+        label: t`Answer buttons`,
         options: [
           ["right", t`In the card`],
           ["bottom", t`Under the slide`],

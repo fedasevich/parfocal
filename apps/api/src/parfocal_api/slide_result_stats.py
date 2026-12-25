@@ -10,9 +10,12 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 from parfocal_api.annotations import code_of as added_code
 from parfocal_api.blinding import ai_hidden_on, sees_reviewer, user_of
 from parfocal_api.context import CurrentPrincipal, TenantConnection
+from parfocal_api.disagreements import choice_value
 from parfocal_api.evaluation import AREAS
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import Principal
+from parfocal_api.queue_rulings import rulings_in_force
+from parfocal_api.review_locks import answers_in_force, drawn_in_force
 from parfocal_api.review_objects import submitted_reviewers, values_of
 from parfocal_api.reviewed_layer import task_slide
 from parfocal_api.tables import (
@@ -152,7 +155,7 @@ async def visible_people(
 
 async def visible_decisions(
     connection: AsyncConnection, principal: Principal, row: Any
-) -> list[Any]:
+) -> tuple[list[Any], bool]:
     rows = list(
         await connection.execute(
             select(
@@ -163,11 +166,13 @@ async def visible_decisions(
             ).where(
                 review_decisions.c.task_id == row.task_id,
                 review_decisions.c.slide_id == row.slide_id,
+                answers_in_force(review_decisions),
             )
         )
     )
-    shown = await visible_people(connection, principal, row, {item.user_id for item in rows})
-    return [item for item in rows if item.user_id in shown]
+    people = {item.user_id for item in rows}
+    shown = await visible_people(connection, principal, row, people)
+    return [item for item in rows if item.user_id in shown], shown == people
 
 
 async def added_regions(connection: AsyncConnection, principal: Principal, row: Any) -> list[Any]:
@@ -180,6 +185,7 @@ async def added_regions(connection: AsyncConnection, principal: Principal, row: 
                 annotations.c.kind == AnnotationKind.REGION,
                 annotations.c.deleted_at.is_(None),
                 annotations.c.created_by_user_id.is_not(None),
+                drawn_in_force(),
             )
             .order_by(annotations.c.number)
         )
@@ -190,31 +196,45 @@ async def added_regions(connection: AsyncConnection, principal: Principal, row: 
     return [item for item in rows if item.created_by_user_id in shown]
 
 
-def region_consensus(decisions: list[Any]) -> dict[int, engine.Consensus]:
-    grouped: dict[int, dict[str, engine.ReviewDecision]] = {}
+def judged_objects(
+    decisions: list[Any], rulings: Mapping[tuple[str, int], Any]
+) -> list[engine.AiObject]:
+    grouped: dict[tuple[str, int], dict[str, engine.ReviewDecision]] = {}
     for item in decisions:
-        if item.kind == REGION:
-            grouped.setdefault(item.number, {})[str(item.user_id)] = engine.ReviewDecision(
-                item.value
-            )
-    return {
-        number: engine.consensus(engine.AiObject("", REGION, number, "", given))
-        for number, given in grouped.items()
-    }
+        grouped.setdefault((item.kind, item.number), {})[str(item.user_id)] = engine.ReviewDecision(
+            item.value
+        )
+    return [
+        engine.AiObject(
+            "",
+            kind,
+            number,
+            "",
+            given,
+            choice_value(rulings[(kind, number)]) if (kind, number) in rulings else None,
+        )
+        for (kind, number), given in grouped.items()
+    ]
 
 
-def cells_agree_percent(decisions: list[Any]) -> float | None:
-    cells = [item.value for item in decisions if item.kind == CELL]
-    if not cells:
-        return None
-    return round(100 * sum(value == DecisionValue.AGREE for value in cells) / len(cells), 1)
+def cells_agree_percent(judged: list[engine.AiObject]) -> float | None:
+    with_ai, _ = engine.cell_agreement(judged)
+    return None if with_ai.value is None else round(100 * with_ai.value, 1)
 
 
 async def ai_against_reviewed(
     connection: AsyncConnection, principal: Principal, row: Any, set_id: uuid.UUID
 ) -> AiAgainstReviewed:
-    decisions = await visible_decisions(connection, principal, row)
-    consensus = region_consensus(decisions)
+    decisions, all_shown = await visible_decisions(connection, principal, row)
+    rulings = {
+        (kind, number): ruling
+        for (slide_id, kind, number), ruling in (
+            await rulings_in_force(connection, row.task_id) if all_shown else {}
+        ).items()
+        if slide_id == row.slide_id
+    }
+    judged = judged_objects(decisions, rulings)
+    consensus = {item.number: engine.consensus(item) for item in judged if item.kind == REGION}
     added = await added_regions(connection, principal, row)
     numbers = list(
         await connection.scalars(
@@ -245,6 +265,7 @@ async def ai_against_reviewed(
                     "slide_id": row.slide_id,
                     "ai_numbers": numbers,
                     "agreed_numbers": agreed,
+                    "ruled_numbers": [n for n in numbers if (REGION, n) in rulings],
                     "added_ids": [item.id for item in added],
                 },
             )
@@ -252,7 +273,7 @@ async def ai_against_reviewed(
         found = engine.dice(engine.Areas("", "", areas.ai, areas.consensus, areas.overlap))
         dice = None if found is None else round(found, 4)
     return AiAgainstReviewed(
-        dice=dice, cells_agree_percent=cells_agree_percent(decisions), objects=objects
+        dice=dice, cells_agree_percent=cells_agree_percent(judged), objects=objects
     )
 
 

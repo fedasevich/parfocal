@@ -6,7 +6,8 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.disagreement_queue import get_disagreement_queue
-from parfocal_api.evaluation import Evaluation, evaluate
+from parfocal_api.evaluation import Evaluation
+from parfocal_api.evaluation_exports import evaluation_shown
 from parfocal_api.evaluation_paper import Compared, PaperInputs, style_of
 from parfocal_api.evaluation_report import get_evaluation_report
 from parfocal_api.problems import ProblemError
@@ -41,7 +42,9 @@ async def compared_of(
             report = await get_evaluation_report(block.task_id, principal, connection, results)
         except ProblemError:
             continue
-        compared[str(block.task_id)] = Compared(report, await evaluate(connection, other, results))
+        compared[str(block.task_id)] = Compared(
+            report, await evaluation_shown(connection, other, results)
+        )
     return compared
 
 

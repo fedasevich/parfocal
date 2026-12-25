@@ -83,6 +83,7 @@ export const homeSearch = lenientSearch({
 });
 
 export const popoutSearch = lenientSearch({
+  mode: z.enum(viewerModes).optional(),
   kind: z.enum(["minimap", "inspector"]).optional(),
   project: z.string().optional(),
   slide: z.string().optional(),

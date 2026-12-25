@@ -18,8 +18,8 @@ from parfocal_api.evaluation import (
     Evaluation,
     IntervalOut,
     RateOut,
-    evaluate,
 )
+from parfocal_api.evaluation_exports import evaluation_shown
 from parfocal_api.evaluation_versions import (
     last_signed,
     stored_evaluation,
@@ -396,7 +396,9 @@ async def shared_report(
     )
     pinned = None if link.version is None else await version_row(connection, task.id, link.version)
     evaluation = (
-        await evaluate(connection, task, store) if pinned is None else stored_evaluation(pinned)
+        await evaluation_shown(connection, task, store)
+        if pinned is None
+        else stored_evaluation(pinned)
     )
     await connection.execute(
         update(report_links)

@@ -15,6 +15,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { annotateTaskOf, layerKnownOf, withLookOnly } from "../annotations/annotate-task.ts";
 import { slideStatusQuery } from "../annotations/annotate-task-api.ts";
 import { readBuildConfig } from "../config.ts";
+import { PanelLink } from "../popout/panel-link.ts";
+import { openPopout } from "../popout/popout-channel.ts";
 import { useRememberResume } from "../screens/home/remember-resume.ts";
 import { usePeople } from "../screens/people.ts";
 import { okData } from "../screens/placeholder.tsx";
@@ -146,6 +148,7 @@ export type EngineViewerProps = {
   onMode: (mode: ModeChoice, object: string | null) => void;
   onModeCorrect?: ((mode: ViewerMode) => void) | undefined;
   onTab?: ((tab: ViewerTab) => void) | undefined;
+  panelOnly?: boolean;
 };
 
 export function EngineViewer(props: EngineViewerProps) {
@@ -174,6 +177,7 @@ function GuardedViewer({
   onMode,
   onModeCorrect,
   onTab: onRouteTab,
+  panelOnly = false,
 }: EngineViewerProps) {
   const focus = layout === "focus";
   useSlideStepsOff(focus);
@@ -559,6 +563,14 @@ function GuardedViewer({
   };
   const inspector = {
     guided,
+    panelOnly,
+    onPopOut:
+      reviewTask === null || panelOnly
+        ? undefined
+        : () =>
+            void openPopout("inspector").then((opened) => {
+              if (opened !== null) setLayout({ hidden: true });
+            }),
     tab: shownTab,
     tabs: panel.tabs,
     onTab,
@@ -626,8 +638,18 @@ function GuardedViewer({
       className="flex h-screen flex-col bg-chrome text-fg"
       data-testid={focus ? "focus-mode" : undefined}
     >
+      {reviewTask === null || compareInput !== null ? null : (
+        <PanelLink
+          taskId={reviewTask}
+          slideId={slideId}
+          object={currentObject}
+          panelOnly={panelOnly}
+          onObject={(id) => setJumpRequest((before) => ({ id, count: (before?.count ?? 0) + 1 }))}
+          onPanelClosed={() => setLayout({ hidden: false })}
+        />
+      )}
       <CompareHost slideId={slideId} input={compareInput} store={compareStore} />
-      {focus ? null : (
+      {focus || panelOnly ? null : (
         <LiveTopBar
           projectId={projectId}
           slideId={slideId}

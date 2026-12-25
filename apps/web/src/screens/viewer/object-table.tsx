@@ -139,27 +139,29 @@ export function ObjectTablePanel({
             </TableBody>
           </Table>
         </div>
-        <Zone
-          title={t`Scores`}
-          end={
-            <span className="text-caption text-fg-dim">
-              <Trans>Regions and cells</Trans>
-            </span>
-          }
-          className="w-80 shrink-0 overflow-auto"
-        >
-          <ScoreHistogram bins={stats?.score_bins ?? []} cutoff={cutoff} />
-          <b className="text-body-sm font-semibold">
-            <Trans>Per class</Trans>
-          </b>
-          <ClassCounts
-            rows={(stats?.class_counts ?? []).map((row) => ({
-              name: row.class_name,
-              color: classColour(row.class_name),
-              count: row.count,
-            }))}
-          />
-        </Zone>
+        {showScore ? (
+          <Zone
+            title={t`Scores`}
+            end={
+              <span className="text-caption text-fg-dim">
+                <Trans>Regions and cells</Trans>
+              </span>
+            }
+            className="w-80 shrink-0 overflow-auto @max-3xl:hidden"
+          >
+            <ScoreHistogram bins={stats?.score_bins ?? []} cutoff={cutoff} />
+            <b className="text-body-sm font-semibold">
+              <Trans>Per class</Trans>
+            </b>
+            <ClassCounts
+              rows={(stats?.class_counts ?? []).map((row) => ({
+                name: row.class_name,
+                color: classColour(row.class_name),
+                count: row.count,
+              }))}
+            />
+          </Zone>
+        ) : null}
       </div>
     </section>
   );

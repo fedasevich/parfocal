@@ -333,6 +333,11 @@ msgstr "{0, plural, one {# object, none decided yet} other {# objects, none deci
 msgid "{0, plural, one {# object} other {# objects}}"
 msgstr "{0, plural, one {# object} other {# objects}}"
 
+#. placeholder {0}: open.length
+#: src/viewer/stage-learner.tsx
+msgid "{0, plural, one {# open cell looks like one you corrected.} other {# open cells look like the ones you corrected.}}"
+msgstr "{0, plural, one {# open cell looks like one you corrected.} other {# open cells look like the ones you corrected.}}"
+
 #. placeholder {0}: others.length
 #: src/screens/settings/settings-screen.tsx
 msgid "{0, plural, one {# other device is signed in: {names}.} other {# other devices are signed in: {names}.}}"
@@ -4381,6 +4386,7 @@ msgid "Answer"
 msgstr "Answer"
 
 #: ../../packages/ui/src/components/display-panel.tsx
+#: src/screens/new-task/how-step.tsx
 msgid "Answer buttons"
 msgstr "Answer buttons"
 
@@ -5190,10 +5196,6 @@ msgstr "Built-in lists: {0}. Each project can change its own classes."
 msgid "Busy"
 msgstr "Busy"
 
-#: src/screens/new-task/how-step.tsx
-msgid "Buttons"
-msgstr "Buttons"
-
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "by {names}<0>Show</0>"
 msgstr "by {names}<0>Show</0>"
@@ -5413,6 +5415,10 @@ msgstr "Cells in the sample, {cellsDone} of {0} decided. Opens the first open ce
 #: ../../packages/ui/src/components/cells-panel.tsx
 msgid "Cells in your sample"
 msgstr "Cells in your sample"
+
+#: src/viewer/stage-learner.tsx
+msgid "Cells like the ones you corrected are ready to look at."
+msgstr "Cells like the ones you corrected are ready to look at."
 
 #: src/screens/project/settings-zones.tsx
 msgid "Cells match when their centres are at most this many µm apart"
@@ -7391,6 +7397,7 @@ msgstr "Disliked"
 #: ../../packages/ui/src/components/error-toast.tsx
 #: ../../packages/ui/src/components/viewer-notices.tsx
 #: src/screens/disagreements/optimistic-saves.tsx
+#: src/viewer/stage-learner.tsx
 msgid "Dismiss"
 msgstr "Dismiss"
 
@@ -10627,6 +10634,11 @@ msgstr "Layout"
 msgid "Learned"
 msgstr "Learned"
 
+#. placeholder {0}: taught.corrections
+#: src/viewer/stage-learner.tsx
+msgid "Learned from the {0} cells you corrected on this slide."
+msgstr "Learned from the {0} cells you corrected on this slide."
+
 #: src/screens/viewer/use-viewer-panels.tsx
 msgid "Learned on this slide"
 msgstr "Learned on this slide"
@@ -11187,6 +11199,10 @@ msgstr "Logo letters"
 #: src/viewer/slide-notice-list.tsx
 msgid "Look"
 msgstr "Look"
+
+#: src/viewer/stage-learner.tsx
+msgid "Look at the first one"
+msgstr "Look at the first one"
 
 #: src/screens/viewer/viewer-notices.tsx
 msgid "Look at the slide without AI, or ask the researcher to run the model."
@@ -12150,6 +12166,10 @@ msgstr "Next class"
 #: ../../packages/ui/src/components/systematic-scan.tsx
 msgid "Next field"
 msgstr "Next field"
+
+#: src/viewer/stage-learner.tsx
+msgid "Next one"
+msgstr "Next one"
 
 #: ../../packages/ui/src/components/annotate-task.tsx
 #: ../../packages/ui/src/components/review-popovers.tsx
@@ -13274,6 +13294,10 @@ msgstr "Object added to your first read."
 msgid "Object opacity"
 msgstr "Object opacity"
 
+#: src/viewer/stage-review-extras.tsx
+msgid "Object table"
+msgstr "Object table"
+
 #: src/screens/settings/settings-screen.tsx
 msgid "Objective"
 msgstr "Objective"
@@ -13776,6 +13800,10 @@ msgstr "Open the folder"
 #: src/viewer/start-task-with-slide.tsx
 msgid "Open the new task form with this slide and its result set filled in"
 msgstr "Open the new task form with this slide and its result set filled in"
+
+#: src/viewer/stage-inspector.tsx
+msgid "Open the panel in a second window"
+msgstr "Open the panel in a second window"
 
 #: src/study/study-screen.tsx
 msgid "Open the participant page"
@@ -16073,6 +16101,11 @@ msgstr "Retrying by itself."
 msgid "Returns"
 msgstr "Returns"
 
+#. placeholder {0}: shown.to
+#: src/viewer/stage-learner.tsx
+msgid "Retype to {0}"
+msgstr "Retype to {0}"
+
 #. placeholder {0}: answer.retyped_to
 #: src/screens/disagreements/queue-screen.tsx
 msgid "retyped to {0}"
@@ -16152,11 +16185,6 @@ msgstr "Review the slide without AI, or ask the researcher to run the model."
 #: src/screens/admin/overview.tsx
 msgid "Review the slides they are given"
 msgstr "Review the slides they are given"
-
-#: ../../packages/ui/src/components/report-editor-pages.tsx
-#: src/screens/evaluation/report-pages.tsx
-msgid "Review time"
-msgstr "Review time"
 
 #: src/screens/onboarding/setup-screen.tsx
 msgid "Review your first slide in RT-S1"
@@ -18039,6 +18067,10 @@ msgstr "Signing secret"
 msgid "Signing…"
 msgstr "Signing…"
 
+#: src/viewer/stage-learner.tsx
+msgid "Similar cells"
+msgstr "Similar cells"
+
 #: ../../packages/ui/src/components/viewer-tools.tsx
 msgid "simulated"
 msgstr "simulated"
@@ -18715,6 +18747,11 @@ msgstr "Start the model"
 #: src/study/participant-screen.tsx
 msgid "Start the next participant"
 msgstr "Start the next participant"
+
+#: ../../packages/ui/src/components/report-editor-pages.tsx
+#: src/screens/evaluation/report-pages.tsx
+msgid "Start to submit"
+msgstr "Start to submit"
 
 #: src/screens/sign-off/sign-off-screen.tsx
 msgid "Start v2"
@@ -19574,6 +19611,12 @@ msgstr "The AI result is hidden until you record your first read. Answer the que
 #: ../../packages/ui/src/components/evaluation-report.tsx
 msgid "The AI said"
 msgstr "The AI said"
+
+#. placeholder {0}: shown.from
+#. placeholder {1}: shown.to
+#: src/viewer/stage-learner.tsx
+msgid "The AI says {0}. After your corrections it looks like {1}."
+msgstr "The AI says {0}. After your corrections it looks like {1}."
 
 #. placeholder {0}: formatAreaMm(area.size)
 #. placeholder {1}: formatAreaMm(area.low)
@@ -23277,6 +23320,7 @@ msgstr "Your alignment is kept for this pair of slides. Clear puts the panes bac
 #: src/screens/review/cells-on-slide.tsx
 #: src/screens/review/object-card.tsx
 #: src/screens/viewer/objects-panel.tsx
+#: src/viewer/stage-under-slide.tsx
 msgid "Your answer on {0}"
 msgstr "Your answer on {0}"
 
