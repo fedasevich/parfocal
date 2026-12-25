@@ -58,10 +58,13 @@ test("the map fades once the pointer is within 40 px and clears again beyond", a
 test("clicking the faded map still opens the whole-slide peek", async ({ page }) => {
   await openScene(page, "Full viewer, one object · An open region, T5");
   const map = minimap(page);
-  const box = await map.boundingBox();
-  if (box === null) throw new Error("the minimap has no box");
-  await page.mouse.move(box.x - 20, box.y + 40);
-  await expect(map).toHaveAttribute("data-faded", "true");
+  await expect(async () => {
+    const box = await map.boundingBox();
+    if (box === null) throw new Error("the minimap has no box");
+    await page.mouse.move(box.x - 36, box.y + 40);
+    await page.mouse.move(box.x - 20, box.y + 40, { steps: 3 });
+    await expect(map).toHaveAttribute("data-faded", "true", { timeout: 1000 });
+  }).toPass({ timeout: 15_000 });
   await map.getByRole("button", { name: "Open the whole slide" }).click();
   await expect(page).toHaveURL(/peek=true/);
 });

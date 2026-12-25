@@ -56,6 +56,16 @@ const covers = (outer: Rect, inner: Rect) =>
 const overlaps = (a: Rect, b: Rect) =>
   a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 
+const ended = "ended";
+
+const placeInTour = (page: Page, before: string) =>
+  page
+    .evaluate((over) => {
+      const kept = window.localStorage.getItem("parfocal.app-tour");
+      return kept === null ? over : String((JSON.parse(kept) as { index: number }).index + 1);
+    }, ended)
+    .catch(() => before);
+
 async function playChapter(page: Page, title: string, reloadAt: number | null) {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
@@ -94,12 +104,18 @@ async function playChapter(page: Page, title: string, reloadAt: number | null) {
         { message: `${label} ring does not cover the anchor` },
       )
       .toBe(true);
-    const anchor = await shownBox(page, selector);
-    const bubbleBox = await bubble.boundingBox();
-    expect(anchor && anchor.width > 0 && anchor.height > 0, label).toBe(true);
-    if (anchor && bubbleBox && anchor.width * anchor.height < 1440 * 900 * 0.4) {
-      expect(overlaps(anchor, bubbleBox), `${label} bubble covers the anchor`).toBe(false);
-    }
+    await expect
+      .poll(
+        async () => {
+          const anchor = await shownBox(page, selector);
+          const bubbleBox = await bubble.boundingBox();
+          if (anchor === null || bubbleBox === null) return false;
+          const large = anchor.width * anchor.height >= 1440 * 900 * 0.4;
+          return large || !overlaps(anchor, bubbleBox);
+        },
+        { message: `${label} bubble covers the anchor` },
+      )
+      .toBe(true);
     await expect(bubble.getByTestId("tour-anchor-missing")).toHaveCount(0);
     await expect
       .poll(() => bubble.getAttribute("data-route"), {
@@ -123,11 +139,18 @@ async function playChapter(page: Page, title: string, reloadAt: number | null) {
     } else {
       await page.locator(selector.split("\n").join(",")).locator("visible=true").first().click();
     }
-    const gone = await bubble
-      .waitFor({ state: "hidden", timeout: 1500 })
-      .then(() => true)
-      .catch(() => false);
-    if (gone) return seen;
+    let place = String(number);
+    await expect
+      .poll(
+        async () => {
+          place = await placeInTour(page, String(number));
+          return place;
+        },
+        { message: `${label} moves on`, timeout: 20_000 },
+      )
+      .not.toBe(String(number));
+    if (place === ended) return seen;
+    await expect(bubble).toHaveAttribute("data-step", place, { timeout: 20_000 });
   }
   throw new Error(`the chapter ${title} did not end`);
 }

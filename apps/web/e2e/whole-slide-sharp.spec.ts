@@ -14,7 +14,7 @@ async function openPeek(page: Page) {
   const stage = page.getByTestId("slide-stage");
   await expect(stage).toHaveAttribute("data-state", "ready", { timeout: 20_000 });
   await expect(stage).toHaveAttribute("data-coverage", "loaded");
-  await page.keyboard.press("z");
+  await page.keyboard.down("z");
   const peek = page.getByTestId("viewed-peek");
   await expect(peek).toBeVisible();
   await expect(peek).toHaveAttribute("data-source", "sharp", { timeout: 20_000 });

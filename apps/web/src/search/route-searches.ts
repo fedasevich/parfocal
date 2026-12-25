@@ -253,7 +253,7 @@ export const notificationsSearch = lenientSearch({
 
 export const teamSearch = lenientSearch({
   scene: sceneField(mockScenes.team, ["reassign", "nudge", "signoff"]),
-  tab: z.enum(["people", "timing"]).optional(),
+  tab: z.enum(["people", "timing", "done"]).optional(),
   project: z.string().optional(),
   reviewer: z.string().optional(),
   status: z.enum(["behind", "not-started", "on-track", "away", "done"]).optional(),

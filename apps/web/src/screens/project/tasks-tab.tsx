@@ -30,6 +30,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@parfocal/ui/components/select";
+import { Skeleton } from "@parfocal/ui/components/skeleton";
 import { SkeletonTableRows } from "@parfocal/ui/components/skeleton-layouts";
 import {
   Table,
@@ -441,7 +442,8 @@ function TaskRow({
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  const states = okData(useGetReviewTaskStates(task.id).data);
+  const statesRead = useGetReviewTaskStates(task.id);
+  const states = okData(statesRead.data);
   const detail = okData(useGetReviewTask(task.id).data);
   const sets = okData(useListProjectResultSets(project.id).data) ?? [];
   const restoring = useRestoreReviewTask();
@@ -577,7 +579,11 @@ function TaskRow({
       <TableCell className="whitespace-nowrap!">{dueText(task.due_on)}</TableCell>
       <TableCell>
         <span className="grid justify-items-start gap-0.5">
-          <StatusTag tone={status.tone}>{status.label}</StatusTag>
+          {statesRead.isPending ? (
+            <Skeleton className="h-5 w-20" />
+          ) : (
+            <StatusTag tone={status.tone}>{status.label}</StatusTag>
+          )}
           <small className="text-caption text-fg-faint" data-testid="task-changed">
             <Trans>Changed {relativeTime(new Date(task.last_changed_at), now())}</Trans>
           </small>
@@ -599,7 +605,7 @@ function TaskRow({
             taskId={task.id}
             projectId={project.id}
             code={task.code}
-            review={detail?.kind !== "annotate"}
+            review={task.kind !== "annotate"}
             signedOff={status.label === "Signed off"}
             firstSlide={firstSlide}
             nudgeTitle={canNudge ? t`Nudge ${andJoin(nudgeNames)}` : undefined}
