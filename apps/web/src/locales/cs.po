@@ -3588,6 +3588,10 @@ msgstr ""
 msgid "Add a passkey"
 msgstr ""
 
+#: src/screens/project/add-person-dialog.tsx
+msgid "Add a person"
+msgstr ""
+
 #: src/screens/review/object-card.tsx
 msgid "Add a region the AI missed"
 msgstr ""
@@ -6001,7 +6005,7 @@ msgstr ""
 #: src/screens/admin/connect-model.tsx
 #: src/screens/evaluation/share-links.tsx
 #: src/screens/jobs/job-window-screen.tsx
-#: src/screens/load-failed.tsx
+#: src/screens/load-failed-modal.tsx
 #: src/screens/project/deleted-slides-dialog.tsx
 #: src/screens/review/cells-on-slide.tsx
 #: src/screens/upload/live-wizard.tsx
@@ -6243,6 +6247,10 @@ msgstr ""
 #: src/viewer/live-top-bar.tsx
 #: src/viewer/stage-inspector.tsx
 msgid "Comments"
+msgstr ""
+
+#: src/screens/review/threads-tab.tsx
+msgid "Comments could not load"
 msgstr ""
 
 #: src/screens/review/object-comments.tsx
@@ -7199,6 +7207,10 @@ msgstr ""
 
 #: src/screens/project/deleted-slides-dialog.tsx
 msgid "Deleted slides"
+msgstr ""
+
+#: src/screens/project/deleted-slides-dialog.tsx
+msgid "Deleted slides could not load"
 msgstr ""
 
 #: src/screens/admin/retention.tsx
@@ -8847,6 +8859,10 @@ msgstr ""
 #: src/screens/upload/files-step.tsx
 #: src/screens/upload/live-wizard.tsx
 msgid "Folders"
+msgstr ""
+
+#: src/screens/project/slide-move-dialog.tsx
+msgid "Folders could not load"
 msgstr ""
 
 #: src/screens/upload/files-step.tsx
@@ -12001,6 +12017,7 @@ msgstr ""
 #: src/screens/admin/sections.tsx
 #: src/screens/home/home-screen.tsx
 #: src/screens/my-work/all-slides-tab.tsx
+#: src/screens/project/drawers.tsx
 #: src/shell/page-title-names.ts
 #: src/shell/palette-labels.tsx
 msgid "New project"
@@ -14260,6 +14277,10 @@ msgstr ""
 msgid "Parfocal checks the server every {0} minutes. If it stops answering, runs wait and you get an email."
 msgstr ""
 
+#: src/session/session-lock.tsx
+msgid "Parfocal could not load"
+msgstr ""
+
 #: src/screens/upload/link-import.tsx
 msgid "Parfocal could not read this link."
 msgstr ""
@@ -14469,6 +14490,7 @@ msgid "People and roles. Invite people, change a role, and see what each role ma
 msgstr ""
 
 #: src/screens/admin/section-gate.tsx
+#: src/screens/project/add-person-dialog.tsx
 msgid "People could not load"
 msgstr ""
 
@@ -15027,6 +15049,7 @@ msgid "Projects and their settings"
 msgstr ""
 
 #: src/screens/admin/section-gate.tsx
+#: src/screens/project/slide-project-move-dialog.tsx
 msgid "Projects could not load"
 msgstr ""
 
@@ -15888,6 +15911,10 @@ msgstr ""
 #: src/viewer/stage-display.tsx
 #: src/viewer/stage-result-cells.tsx
 msgid "Result sets"
+msgstr ""
+
+#: src/screens/project/compare-setup-dialog.tsx
+msgid "Result sets could not load"
 msgstr ""
 
 #. placeholder {0}: session.slideName.split(" ")[0] ?? ""
@@ -16967,6 +16994,10 @@ msgstr ""
 
 #: src/screens/search/search-screen.tsx
 msgid "Search could not load"
+msgstr ""
+
+#: src/shell/command-palette-dialog.tsx
+msgid "Search could not load. Try again"
 msgstr ""
 
 #: src/screens/search/search-screen.tsx
@@ -18472,6 +18503,10 @@ msgstr ""
 msgid "Sources"
 msgstr ""
 
+#: src/screens/upload/watched-folder.tsx
+msgid "Sources could not load"
+msgstr ""
+
 #: src/screens/upload/files-step.tsx
 msgid "Sources your admin connected"
 msgstr ""
@@ -19664,6 +19699,10 @@ msgstr ""
 msgid "The decision cutoff is {value}%."
 msgstr ""
 
+#: src/screens/project/delete-task-modal.tsx
+msgid "The decisions of this task could not load"
+msgstr ""
+
 #: src/screens/settings/shortcuts-section.tsx
 msgid "the default keys"
 msgstr ""
@@ -19779,6 +19818,10 @@ msgstr ""
 
 #: src/viewer/stage-review-objects.tsx
 msgid "The first outline of {object} is back."
+msgstr ""
+
+#: src/screens/project/folder-slides-editor.tsx
+msgid "The folder could not load"
 msgstr ""
 
 #: src/screens/project/slides-tab.tsx
@@ -19926,6 +19969,10 @@ msgstr ""
 
 #: src/viewer/stage-shape-edit.tsx
 msgid "The new outline of {object} is not closed, so it cannot be saved. Finish it, or discard it and go on."
+msgstr ""
+
+#: src/screens/project/drawers.tsx
+msgid "The new project form could not load"
 msgstr ""
 
 #: src/screens/new-task/new-task-screen.tsx
@@ -20213,6 +20260,10 @@ msgstr ""
 
 #: ../../packages/ui/src/components/slide-done-card.tsx
 msgid "The review could not be submitted. Nothing was lost, every decision is saved."
+msgstr ""
+
+#: src/screens/review/session-failed.tsx
+msgid "The review could not load"
 msgstr ""
 
 #: src/screens/review/review-order-state.tsx
@@ -20708,6 +20759,10 @@ msgstr ""
 
 #: src/screens/admin/admin-screen.tsx
 msgid "The workspace"
+msgstr ""
+
+#: src/screens/admin/people-menu.tsx
+msgid "Their open work could not load"
 msgstr ""
 
 #: ../../packages/ui/src/components/account-menu.tsx
@@ -22920,6 +22975,10 @@ msgstr ""
 msgid "Workspace settings could not load"
 msgstr ""
 
+#: src/screens/onboarding/setup-screen.tsx
+msgid "Workspaces could not load"
+msgstr ""
+
 #: ../../packages/ui/src/components/comment-thread.tsx
 msgid "Write a comment first"
 msgstr ""
@@ -23354,6 +23413,10 @@ msgstr ""
 
 #: src/screens/settings/shortcuts-section.tsx
 msgid "Your shortcuts"
+msgstr ""
+
+#: src/shell/account-menu.tsx
+msgid "Your status could not load. Try again"
 msgstr ""
 
 #: src/screens/my-work/to-review-tab.tsx

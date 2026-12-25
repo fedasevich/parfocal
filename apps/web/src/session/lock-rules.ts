@@ -1,4 +1,5 @@
 import { ApiError } from "@parfocal/api-client";
+import { isMaintenanceError } from "../shell/maintenance-notice.ts";
 
 export const activityIntervalMs = 60_000;
 export const defaultIdleLockMinutes = 240;
@@ -51,19 +52,33 @@ export function reauthUrl(returnTo: string): string {
   return `/api/auth/login?${query.toString()}`;
 }
 
-type SessionGate = "open" | "wait" | "sign-in";
+type SessionGate = "open" | "wait" | "sign-in" | "failed";
 
 type GateInput = {
   guarded: boolean;
   known: boolean;
   settled: boolean;
   error: unknown;
+  failedBefore?: boolean;
 };
 
-export function sessionGate({ guarded, known, settled, error }: GateInput): SessionGate {
+const unreachable = (error: unknown) =>
+  error instanceof ApiError &&
+  (error.kind === "network" || error.kind === "server") &&
+  !isMaintenanceError(error);
+
+export function sessionGate({
+  guarded,
+  known,
+  settled,
+  error,
+  failedBefore = false,
+}: GateInput): SessionGate {
   if (!guarded || known) return "open";
   if (error instanceof ApiError && error.kind === "unauthenticated") return "sign-in";
-  return settled ? "open" : "wait";
+  if (unreachable(error)) return "failed";
+  if (settled) return "open";
+  return failedBefore ? "failed" : "wait";
 }
 
 export function canShowLock(person: { display_name: string } | undefined): boolean {

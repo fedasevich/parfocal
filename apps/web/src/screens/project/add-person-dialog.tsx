@@ -1,8 +1,10 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { type Project, setProjectMember } from "@parfocal/api-client";
+import { type Project, setProjectMember, useListTenantMembers } from "@parfocal/api-client";
 import { SmallModal } from "@parfocal/ui/components/small-modal";
 import { useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
+import { failedToLoad } from "../load-failed.tsx";
+import { LoadFailedModal } from "../load-failed-modal.tsx";
 import { failureText } from "./new-forms-model.ts";
 import { usePeople } from "./people.ts";
 
@@ -19,6 +21,7 @@ export function AddPersonDialog({
 }) {
   const { t } = useLingui();
   const people = usePeople();
+  const membersQuery = useListTenantMembers();
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | undefined>();
@@ -37,6 +40,16 @@ export function AddPersonDialog({
       setBusy(false);
     }
   };
+  if (failedToLoad(membersQuery)) {
+    return (
+      <LoadFailedModal
+        heading={t`Add a person`}
+        title={t`People could not load`}
+        queries={[membersQuery]}
+        onClose={onClose}
+      />
+    );
+  }
   return (
     <SmallModal
       open

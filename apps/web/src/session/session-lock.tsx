@@ -11,6 +11,7 @@ import { Banner } from "@parfocal/ui/components/banner";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "@tanstack/react-router";
 import { lazy, type ReactNode, Suspense, useEffect, useRef, useState } from "react";
+import { LoadFailed } from "../screens/load-failed.tsx";
 import { okData } from "../screens/placeholder.tsx";
 import { BootLoader, SignInPrompt } from "./boot-loader.tsx";
 import {
@@ -128,8 +129,16 @@ export function SessionLock({ children }: { children: ReactNode }) {
     known: known !== undefined,
     settled: me.status !== "pending",
     error: me.error,
+    failedBefore: me.errorUpdateCount > 0 || me.isPaused,
   });
   if (gate === "wait") return <BootLoader />;
+  if (gate === "failed") {
+    return (
+      <main className="grid min-h-screen place-items-center p-8">
+        <LoadFailed title={<Trans>Parfocal could not load</Trans>} queries={[me]} />
+      </main>
+    );
+  }
   if (gate === "sign-in") return <SignInNeeded error={me.error} />;
   return (
     <LockGuard guarded={guarded} person={known}>

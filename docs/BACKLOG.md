@@ -5515,7 +5515,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Step 5, keep it. Add a check that fails when new code uses a raw button, input, select or table outside a short list of allowed files, so the count only goes down.
   Done when the result file lists every checked finding, each accepted one is fixed or has its own task, the check runs in CI, and the raw tag counts before and after are in the result.
   Depends on TEST-064 (main CI passes again), because the visual baselines have to be right before many screens change. Size: L.
-- [ ] PILOT-106 · Every setting looks right and does what it says
+- [x] PILOT-106 · Every setting looks right and does what it says
   Owner 2026-12-23: verify that settings look correctly and work as intended. Read as all three places that hold settings: the personal settings (Display, Review, Layout, AI and confidence, Navigation and devices, Shortcuts, Notifications, Privacy and session, Account), a project's Settings tab, and the workspace settings and security under Admin. Many browser specs cover parts of this on the fake API, so the new thing here is a check of every row on the deployed app.
   First list every row from the code (`apps/web/src/screens/settings/sections.ts` and the project and admin screens), so none is skipped. For each one, change it and check that the thing it names really changes where it is used (the viewer, a review task, an email), that it survives a reload and a second browser when it belongs to the account, that its preview and wording are true, that a lock set by a task or the workspace wins and says why, and that reset brings the default back. Check the filter at the top of the settings, Esc and keyboard use, and what each role sees. A setting with no effect is a finding, also when it saves well.
   For looks, check each section in both themes, at desktop and tablet width, with long names, while loading and with a failed save: alignment, spacing, cut text, and controls that differ from the shared ones, which go to PILOT-105 (find one-off UI and replace it with shared components).
@@ -5532,7 +5532,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Found 2026-12-24 in the walk of every setting (PILOT-106, every setting looks right and does what it says) on v0.126.4: the toast says the class is one of the project's classes, but no request is sent and the class is gone after a reload.
   Done when a class added in a project's settings is still there after a reload and can be picked in a review, a failed save says so and shows no success toast, and a browser spec that failed before covers it.
   Depends on nothing. Size: S.
-- [ ] PILOT-109 · Every setting that does nothing is removed or made to work
+- [x] PILOT-109 · Every setting that does nothing is removed or made to work
   Found 2026-12-24 in the walk of every setting (PILOT-106, every setting looks right and does what it says): some settings save well and change nothing. The owner agreed on 2026-12-24 to remove "Signature block" and "Initials while sharing" until something uses them. The other rows without an effect are in the result file of that walk: make each one work when it is small, and remove it otherwise.
   Done when no row in the result file is marked as saved without an effect, saved values of removed settings are ignored without an error, and each setting made to work has a test of its effect.
   Depends on PILOT-106. Size: M.
@@ -5555,7 +5555,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Either the API sends one honest total per reviewer, which reveals no decision and no slide a blind reviewer may not know about, or the tab shows no count for others until the blind part ends. Decide by what blinding allows today (`apps/api/src/parfocal_api/blinding.py`), and prefer no count over a count that reveals something.
   Done when an API test and a browser spec show that a blind reviewer sees either the true total or none, that the owner's total is unchanged, and that Home, the tab and sign-off agree for the same person.
   Depends on nothing. Size: S.
-- [ ] PILOT-114 · A failed load says so on every page and offers Try again
+- [x] PILOT-114 · A failed load says so on every page and offers Try again
   Found 2026-12-24 in the visual review of PILOT-105 (one kit instead of one-off UI). When the data does not load, Evaluation stays blank, AI runs shows a table header with nothing below, My work says "Nothing to review", and Notifications and Team keep loading for ever. Home does it right with a clear error and Try again.
   Use the same error with Try again on these five pages, and look for the same fault on the other pages (a query that returns null, an empty list or a skeleton when it failed).
   Done when a browser spec fails every data request on each main page and finds an error with Try again, never an empty state or a skeleton, and Try again loads the page once the requests work.

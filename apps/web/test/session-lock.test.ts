@@ -113,7 +113,16 @@ test("a 401 before anyone is known goes to sign-in, locked or not", () => {
   const failed = { guarded: true, known: false, settled: true };
   assert.equal(sessionGate({ ...failed, error: signedOut }), "sign-in");
   assert.equal(sessionGate({ ...failed, error: locked }), "sign-in");
-  assert.equal(sessionGate({ ...failed, error: new ApiError("server", 503) }), "open");
+});
+
+test("an unreachable API before anyone is known says so and never goes to sign-in", () => {
+  const failed = { guarded: true, known: false, settled: true };
+  assert.equal(sessionGate({ ...failed, error: new ApiError("server", 500) }), "failed");
+  assert.equal(sessionGate({ ...failed, error: new ApiError("network", 0) }), "failed");
+  assert.equal(
+    sessionGate({ ...failed, settled: false, error: null, failedBefore: true }),
+    "failed",
+  );
 });
 
 test("a known person stays in the app when a later call is refused", () => {

@@ -17,6 +17,7 @@ import { useState } from "react";
 import { openTourMenu } from "../app-tour/tour-menu-event.ts";
 import { now } from "../clock.ts";
 import { openFeedback } from "../feedback/feedback-state.ts";
+import { failedToLoad } from "../screens/load-failed.tsx";
 import { toPersonInfo } from "../screens/people.ts";
 import { okData } from "../screens/placeholder.tsx";
 import { lockRequestEvent } from "../session/lock-rules.ts";
@@ -117,12 +118,14 @@ export function AccountMenu({
   person: PersonInfo;
   home?: boolean;
 }) {
+  const { t } = useLingui();
   const entries = useEntries(home);
   const [theme, setTheme] = useState<ThemeChoice>(() => readTheme());
   const initialsOnly = useShell((state) => state.initialsOnly);
   const goTo = useGoTo();
   const queryClient = useQueryClient();
-  const availability = okData(useGetMyAvailability().data);
+  const availabilityQuery = useGetMyAvailability();
+  const availability = okData(availabilityQuery.data);
   const setAvailability = useSetMyAvailability({
     mutation: {
       onSuccess: (response) => {
@@ -150,14 +153,25 @@ export function AccountMenu({
       onThemeChange={chooseTheme}
       initialsOnly={initialsOnly}
       onInitialsOnlyChange={(value) => shellStore.setState({ initialsOnly: value })}
-      entries={entries.map(({ href, action, ...entry }) => ({
-        ...entry,
-        ...(href ? { onSelect: () => void goTo(href) } : {}),
-        ...(action === "feedback" ? { onSelect: openFeedback } : {}),
-        ...(action === "help" ? { onSelect: openHelp } : {}),
-        ...(action === "tour" ? { onSelect: openTourMenu } : {}),
-        ...(action === "lock" ? { onSelect: lockTheScreen } : {}),
-      }))}
+      entries={[
+        ...(failedToLoad(availabilityQuery)
+          ? [
+              {
+                icon: "warn" as const,
+                label: t`Your status could not load. Try again`,
+                onSelect: () => void availabilityQuery.refetch(),
+              },
+            ]
+          : []),
+        ...entries.map(({ href, action, ...entry }) => ({
+          ...entry,
+          ...(href ? { onSelect: () => void goTo(href) } : {}),
+          ...(action === "feedback" ? { onSelect: openFeedback } : {}),
+          ...(action === "help" ? { onSelect: openHelp } : {}),
+          ...(action === "tour" ? { onSelect: openTourMenu } : {}),
+          ...(action === "lock" ? { onSelect: lockTheScreen } : {}),
+        })),
+      ]}
       extra={
         import.meta.env.PARFOCAL_PUBLIC_DEV_TOOLS === "on" ? (
           <ViewAs current={me?.initials} />

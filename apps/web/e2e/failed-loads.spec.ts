@@ -7,25 +7,29 @@ const openTask = "00000000-0000-4000-8007-000000000013";
 
 type Fault = "500" | "offline" | "none";
 
-async function failRequests(page: Page, fault: Fault) {
-  await page.addInitScript((first) => {
-    const real = window.fetch.bind(window);
-    const state = window as unknown as { fault: string; held?: Promise<void> };
-    state.fault = first;
-    window.fetch = async (input, init) => {
-      const url = input instanceof Request ? input.url : String(input);
-      if (!url.includes("/api/") || /\/(me|session)(\?|$)/.test(url)) return real(input, init);
-      await state.held;
-      if (state.fault === "offline") throw new TypeError("Failed to fetch");
-      if (state.fault === "500") {
-        return new Response("{}", {
-          status: 500,
-          headers: { "content-type": "application/json" },
-        });
-      }
-      return real(input, init);
-    };
-  }, fault);
+async function failRequests(page: Page, fault: Fault, only = "/api/") {
+  await page.addInitScript(
+    ({ first, only }) => {
+      const real = window.fetch.bind(window);
+      const state = window as unknown as { fault: string; held?: Promise<void> };
+      state.fault = first;
+      window.fetch = async (input, init) => {
+        const url = input instanceof Request ? input.url : String(input);
+        const signIn = only === "/api/" && /\/(me|session)(\?|$)/.test(url);
+        if (!url.includes(only) || signIn) return real(input, init);
+        await state.held;
+        if (state.fault === "offline") throw new TypeError("Failed to fetch");
+        if (state.fault === "500") {
+          return new Response("{}", {
+            status: 500,
+            headers: { "content-type": "application/json" },
+          });
+        }
+        return real(input, init);
+      };
+    },
+    { first: fault, only },
+  );
 }
 
 const setFault = (page: Page, fault: Fault) =>
@@ -145,6 +149,8 @@ test("a background refresh that fails keeps what is shown", async ({ page }) => 
   await page.goto("/admin?section=people");
   const rows = page.getByRole("main").getByRole("row");
   await expect(rows.nth(1)).toBeVisible();
+  await expect(page.getByRole("status", { name: /^Loading/ })).toHaveCount(0);
+  await expect(page.locator("[data-slot^=skeleton]")).toHaveCount(0);
   const shown = await rows.count();
   await setFault(page, "500");
   await page.clock.fastForward("10:00");
@@ -159,4 +165,59 @@ test("a project that is not yours keeps its own message", async ({ page }) => {
   await expect(page.getByRole("main").getByRole("heading").first()).toBeVisible();
   await expect(page.getByRole("status", { name: /^Loading/ })).toHaveCount(0);
   await expect(errors(page)).toHaveCount(0);
+});
+
+test("a disagreement queue that alone fails says so and loads on Try again", async ({ page }) => {
+  await failRequests(page, "500", `/${task}/disagreement-queue`);
+  await page.goto(`/tasks/${task}/disagreements`);
+  await expect(errors(page)).toContainText("The disagreements could not load", {
+    timeout: 20_000,
+  });
+  await setFault(page, "none");
+  await retryAll(page);
+});
+
+for (const fault of ["500", "offline"] as const) {
+  test(`a failing sign-in check on ${fault} says so and never leaves for sign-in`, async ({
+    page,
+  }) => {
+    await failRequests(page, fault, "/api/me");
+    await page.goto("/my-work");
+    await expect(errors(page)).toContainText("Parfocal could not load", { timeout: 20_000 });
+    await expect(page).toHaveURL(/\/my-work/);
+    await setFault(page, "none");
+    await retryAll(page);
+    await expect(page.getByRole("heading", { name: "My work" })).toBeVisible();
+  });
+}
+
+const reviewPages: [string, string][] = [
+  ["Guided review", `/tasks/${task}/guided?slide=00000000-0000-4000-8005-000000000001&scene=grid`],
+  ["Cells view", `/tasks/${task}/cells?slide=00000000-0000-4000-8005-000000000001&scene=grid`],
+  ["Comments view", `/tasks/${task}/comments?slide=00000000-0000-4000-8005-000000000001`],
+];
+
+for (const [name, path] of reviewPages) {
+  test(`${name} says that it could not load and loads on Try again`, async ({ page }) => {
+    await failRequests(page, "500");
+    await page.goto(path);
+    await expect(errors(page)).toContainText("could not load", { timeout: 20_000 });
+    await expect(page.getByRole("status", { name: /^Loading/ })).toHaveCount(0);
+    await setFault(page, "none");
+    await retryAll(page);
+  });
+}
+
+test("comments that alone fail do not look like an empty list", async ({ page }) => {
+  await failRequests(page, "500", "/threads");
+  await page.goto(`/tasks/${task}/comments?slide=00000000-0000-4000-8005-000000000001`);
+  await expect(errors(page)).toContainText("Comments could not load", { timeout: 20_000 });
+  await setFault(page, "none");
+  await retryAll(page);
+});
+
+test("the slide viewer says that it could not load and loads on Try again", async ({ page }) => {
+  await failRequests(page, "500");
+  await page.goto(`/projects/${project}/slides/00000000-0000-4000-8005-000000000001`);
+  await expect(page.getByRole("button", { name: "Try again" })).toBeVisible({ timeout: 20_000 });
 });

@@ -7,6 +7,7 @@ import { type KeyboardEvent, useState } from "react";
 import { useHintsSeen } from "../hints/hints-seen.ts";
 import { isSlidePath, openDeveloperDrawer } from "../lab/developer-drawer-state.ts";
 import { useDeveloperAllowed } from "../lab/use-developer-allowed.ts";
+import { failedToLoad } from "../screens/load-failed.tsx";
 import { okData } from "../screens/placeholder.tsx";
 import { useRunnableProjects } from "../screens/use-runnable-projects.ts";
 import { destinations } from "./destinations.ts";
@@ -71,6 +72,7 @@ function usePlaces(
   close: () => void,
   open: OpenSlide | null,
 ): { rows: Row[]; searching: boolean } {
+  const { t } = useLingui();
   const goTo = useGoTo();
   const router = useRouter();
   const projects = okData(useListProjects().data) ?? [];
@@ -126,7 +128,19 @@ function usePlaces(
     const row = hitRow(hit, query, opener(destinations.project(project.id)));
     return known.has(row.id) ? [] : [row];
   });
-  return { rows: [...fromServer, ...fromList], searching };
+  const failure: Row[] = failedToLoad(search)
+    ? [
+        {
+          id: "search-failed",
+          group: "Go to",
+          icon: "warn",
+          label: t`Search could not load. Try again`,
+          score: 0,
+          run: () => void search.refetch(),
+        },
+      ]
+    : [];
+  return { rows: [...fromServer, ...fromList, ...failure], searching };
 }
 
 function PaletteBody({ initial, close }: { initial: string; close: () => void }) {
