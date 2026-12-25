@@ -49,4 +49,48 @@ Found while working, not in the ci list:
 
 ## The guard
 
-`apps/web/test/spec-risks.test.ts` reads every file in `apps/web/e2e` and refuses five patterns: a test without any check, a value read once right after an action, a fixed wait right before a check, answers held in a list, and two titles that share one output folder. On 2026-12-25 the list of old cases has 75 single reads, 44 fixed waits and 1 held list in 72 files. No test is without a check and no titles collide. The list may only get shorter.
+`apps/web/test/spec-risks.test.ts` reads every file in `apps/web/e2e` and refuses six patterns: a test without any check, a value read once right after an action, a fixed wait right before a check, a check that something is absent right after a page load, answers held in a list, and two titles that share one output folder. On 2026-12-25 the list of old cases has 75 single reads, 44 fixed waits and 1 held list in 72 files. No test is without a check and no titles collide. The list may only get shorter.
+
+## Long paths on the real server
+
+Six tests in `apps/e2e/tests` follow what a person does and read the database afterwards. They run in `pnpm test:e2e`, so in the e2e job of ci. Every one passed at normal speed and with the processor slowed 5 times (`PARFOCAL_E2E_SLOWDOWN=5` works in `apps/e2e` now too).
+
+| File | Path | What is checked on the server |
+|---|---|---|
+| `review-to-sign-off.spec.ts` | Open a task from My work, decide four cells, answer the opinion, submit, settle the disagreement, sign off, download the decisions | Each stored decision, answer and reason, the opinion, the submit time, the checksum, and that the file holds exactly what was pressed. A late decision is refused |
+| `annotate-two-people.spec.ts` | Two experts draw on one layer, undo, redo and reload | The stored outlines equal the drawn ones for both people, and each shape has its author |
+| `compare-alignment.spec.ts` | Turn one of two slides, open the pair again, clear | The rotation is stored for this person and this pair, and is gone after Clear |
+| `export-drawn.spec.ts` | Draw three shapes, take one back, export, sign off, export the dataset | The GeoJSON and the dataset hold exactly the two shapes |
+| `connection-loss.spec.ts`, shapes | The server stores a shape, but its answer is lost, and another shape is drawn offline | Three shapes and three rows, none twice. With a new key on each send the test fails with a fourth row |
+| `connection-loss.spec.ts`, decisions | The same with three decisions | All three are stored once the connection is back |
+
+What they found, all fixed:
+
+- After a disagreement was settled, the sign-off window still said "1 disagreement not resolved" and its button stayed off, for as long as the window was open. The window kept a reading of up to 30 seconds before.
+- The task list of a project said "GeoJSON null" for a result set without a version.
+- The single sign-on test failed on every Mac, because Chrome offers a passkey there and the test never answered.
+
+## Tests that prove nothing
+
+A script looked for tests without a check, checks that cannot fail, copies, names that no longer exist in the app, and checks for absence on an empty page.
+
+Removed, each with its proof:
+
+| Test | Proof |
+|---|---|
+| `viewer-steps-live.spec.ts`, the top bar of a project has no report entry | The words "Open report" are nowhere in the app, so no change of the app can make it fail |
+| `loader.test.ts`, the old proposal keyframes are gone | The four names are only in this test |
+| `guided-review.spec.ts`, a slide is reviewed with the keyboard alone | With every decision in the viewer switched off it stayed green, and four tests of `guided-final-form.spec.ts` turned red |
+| `guided-review.spec.ts`, answering moves on, and the Submit dialog gates the submit | The same run |
+
+Three lines that looked for names that no longer exist (`inspector-popout` twice, `cell-type-hint`) went too.
+
+Made real: 16 checks said that something is absent right after a page load, when nothing is on the page yet. Two were proved by breaking the app. With a maintenance banner that never leaves, and with a measurement shown in every thread, the old tests stayed green and the new ones fail. The guard refuses this pattern now, and its list of old cases is empty.
+
+## A screen that only tests open
+
+The addresses `/tasks/.../guided`, `/cells` and `/submitted` with `scene=`, and the scripted full viewer, still draw the first version of the review screens. People get the live viewer instead. 193 tests in 63 files, 3,733 lines, open these old screens (counted by a script that reads the addresses, so a few can be missing). With every decision in the live viewer switched off, all 42 tests of `guided-review.spec.ts` stayed green.
+
+This hid a real fault. The task timer, the time per cell, the share of the screen that the controls cover, and the survey after a submit were wired only to the old screens. So no review time was recorded in the app that people use, and the KPI page had nothing to show from it. They work in the live viewer now, and `task-timer.spec.ts` and `survey-timing.spec.ts` test them there.
+
+Whether the old screens go is a question in [decisions](../decisions.md).
