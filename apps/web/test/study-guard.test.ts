@@ -5,6 +5,7 @@ import {
   pilotTasks,
   recordBlock,
   resolveGuard,
+  round5Tasks,
   type StudyContext,
   type StudyTask,
   startSession,
@@ -69,6 +70,6 @@ test("blocked attempts are logged once and counted per task", () => {
 });
 
 test("only the cell tasks carry a guard by default", () => {
-  const guardedIds = pilotTasks.filter((task) => task.guard !== undefined).map((task) => task.id);
-  assert.deepEqual(guardedIds, ["t4", "t5", "t6"]);
+  const guardedIds = round5Tasks.filter((task) => task.guard !== undefined).map((task) => task.id);
+  assert.deepEqual(guardedIds, ["unsure-place", "check-cells", "change-type", "whole-slide"]);
 });

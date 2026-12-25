@@ -51,6 +51,7 @@ test("an abandoned task reports its duration and a finish without a start report
     seen.map((event) => event.name),
     ["task_started", "task_abandoned"],
   );
+  assert.equal(seen[1]?.properties["duration_ms"], 5_000);
 });
 
 test("area, cell and chrome measurements are ids and counts only", () => {
