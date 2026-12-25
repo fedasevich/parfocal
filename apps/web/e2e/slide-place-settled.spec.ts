@@ -26,12 +26,14 @@ async function holdPlaces(page: Page, failing: boolean) {
       Object.assign(window, { releasePlaces: () => release(), placesSeen: seen });
       const note = () => {
         const bar = document.querySelector('[data-testid="slide-progress"]');
-        const number = [...(bar?.querySelectorAll("b") ?? [])].find((node) =>
-          node.checkVisibility({ visibilityProperty: true }),
+        const number = [...(bar?.querySelectorAll("b") ?? [])].find(
+          (node) =>
+            node.checkVisibility({ visibilityProperty: true }) &&
+            (node.textContent ?? "").startsWith("Slide "),
         );
         const text = number?.textContent ?? "";
         const entry = `${location.pathname.slice(-1)}: ${text}`;
-        if (/^Slide \d/.test(text) && !seen.includes(entry)) seen.push(entry);
+        if (/\d/.test(text) && !seen.includes(entry)) seen.push(entry);
         requestAnimationFrame(note);
       };
       requestAnimationFrame(note);
