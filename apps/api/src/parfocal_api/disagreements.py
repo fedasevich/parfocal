@@ -1,3 +1,4 @@
+import json
 import uuid
 from collections.abc import Collection
 from dataclasses import dataclass
@@ -10,20 +11,20 @@ from sqlalchemy import delete, exists, false, func, insert, or_, select, text, t
 from sqlalchemy.dialects.postgresql import insert as upsert
 from sqlalchemy.ext.asyncio import AsyncConnection
 
-from parfocal_api.annotations import Geometry, InvalidShapeError, check_classes, checked
+from parfocal_api.annotations import Geometry, check_classes, checked
 from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.decision_styles import answer_in_style, counted
 from parfocal_api.drawn_sources import drawn_task_slides
 from parfocal_api.outline_gaps import FINAL_OUTLINE, OPEN_OUTLINE_GAPS, OUTLINE_GAPS
-from parfocal_api.outlines import outline_of
+from parfocal_api.outlines import outline_of, rings_of
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import MemberPrincipal, Principal
 from parfocal_api.problems import BadRequestError, ConflictError, ForbiddenError, NotFoundError
 from parfocal_api.project_access import role_in
 from parfocal_api.regroupings import (
+    SPLIT_OUTLINES,
     Regrouping,
-    ai_region,
     open_regroupings,
     regroupings,
     settled_keys,
@@ -32,7 +33,7 @@ from parfocal_api.review_decisions import ai_class_of
 from parfocal_api.review_locks import hold_task
 from parfocal_api.review_order import Results
 from parfocal_api.review_tasks import readable_task
-from parfocal_api.reviewed_layer import KINDS, ai_object, outline
+from parfocal_api.reviewed_layer import KINDS, ai_object
 from parfocal_api.tables import (
     AnnotationKind,
     Decision,
@@ -98,10 +99,12 @@ class Adjudication(BaseModel):
 class ReviewerOutline(BaseModel):
     user_id: uuid.UUID
     outline: list[float]
+    parts: list[list[float]] = []
 
 
 class SettledOutline(BaseModel):
     outline: list[float]
+    parts: list[list[float]] = []
     from_user_id: uuid.UUID | None
     by_user_id: uuid.UUID | None
     at: datetime
@@ -297,6 +300,7 @@ def settled_of(row: Any) -> SettledOutline | None:
         return None
     return SettledOutline(
         outline=ring,
+        parts=rings_of(json.dumps(part["geometry"]) for part in row.outline_parts or ()),
         from_user_id=row.outline_from_user_id,
         by_user_id=row.outline_by_user_id,
         at=row.outline_at,
@@ -523,6 +527,15 @@ async def queues_of(
     }
     sent = await sent_objects(connection, task_ids)
     drawn = await outlines_of(connection, task_ids, grouped.keys() | shaped)
+    if any_regrouped:
+        for row in await connection.execute(SPLIT_OUTLINES, {"task_ids": task_ids}):
+            drawn.setdefault((row.task_id, row.slide_id, "region", row.number), []).append(
+                ReviewerOutline(
+                    user_id=row.user_id,
+                    outline=outline_of(row.whole) or [],
+                    parts=rings_of(row.parts),
+                )
+            )
     by_hand = await drawn_task_slides(connection, task_ids)
     for key in sorted(grouped.keys() | shaped):
         task_id, slide_id, kind, number = key
@@ -554,7 +567,7 @@ async def queues_of(
                     for row in rows
                 ],
                 outline_overlap=gaps.get(key),
-                outlines=drawn.get(key, []),
+                outlines=sorted(drawn.get(key, []), key=lambda one: one.user_id),
                 regrouped=regrouped.get(key, []),
                 settled=settled_of(choice),
                 decision=decision_of(choice),
@@ -1070,109 +1083,6 @@ def choice_value(row: Any) -> str | None:
     if row.value is not None:
         return str(row.value)
     return None
-
-
-AREAS = frozenset({"Polygon", "MultiPolygon"})
-
-UNSETTLED = {
-    "outline": None,
-    "outline_from_user_id": None,
-    "outline_by_user_id": None,
-    "outline_at": None,
-}
-
-
-async def picked_outline(
-    connection: AsyncConnection,
-    task_id: uuid.UUID,
-    item: QueuedObject,
-    found: ObjectId,
-    draft: OutlineDraft,
-) -> Any:
-    if draft.geometry is not None:
-        if draft.geometry.type not in AREAS:
-            raise InvalidShapeError("A settled outline is an area")
-        return await outline(connection, KINDS[found.letter], draft.geometry)
-    if draft.ai:
-        return ai_region(task_id, item.slide_id, item.number)
-    if draft.from_user_id not in {drawn.user_id for drawn in item.outlines}:
-        raise NotReviewerOutlineError
-    return (
-        select(review_edits.c.geometry)
-        .where(
-            review_edits.c.task_id == task_id,
-            review_edits.c.slide_id == item.slide_id,
-            review_edits.c.kind == item.kind,
-            review_edits.c.number == item.number,
-            review_edits.c.user_id == draft.from_user_id,
-            review_edits.c.split == "",
-        )
-        .scalar_subquery()
-    )
-
-
-async def settle_outline(
-    connection: AsyncConnection,
-    principal: Principal,
-    task: Any,
-    item: QueuedObject,
-    found: ObjectId,
-    draft: OutlineDraft,
-    details: dict[str, Any],
-) -> None:
-    if task.signed_off_at is not None:
-        raise TaskSignedOffError
-    if draft.ai and not item.regrouped:
-        raise NotReviewerOutlineError
-    values = {
-        "outline": await picked_outline(connection, task.id, item, found, draft),
-        "outline_from_user_id": draft.from_user_id,
-        "outline_by_user_id": decider(principal),
-        "outline_at": func.now(),
-    }
-    await store(connection, task, item.slide_id, found, UNDECIDED | values, values, touch=False)
-    await audit(
-        connection,
-        principal,
-        AuditAction.REVIEW_OUTLINE_SETTLED,
-        task,
-        item.slide_id,
-        found,
-        {"picked": draft.from_user_id is not None, **details},
-    )
-
-
-async def clear_outline(
-    connection: AsyncConnection,
-    principal: Principal,
-    task: Any,
-    item: QueuedObject,
-    found: ObjectId,
-    details: dict[str, Any],
-) -> None:
-    if task.signed_off_at is not None:
-        raise TaskSignedOffError
-    if item.settled is None:
-        return
-    where = same_object(task.id, item.slide_id, item.kind, item.number)
-    await connection.execute(
-        delete(disagreement_decisions).where(
-            *where,
-            disagreement_decisions.c.value.is_(None),
-            disagreement_decisions.c.left_open.is_(False),
-            disagreement_decisions.c.edits_settled_at.is_(None),
-        )
-    )
-    await connection.execute(update(disagreement_decisions).where(*where).values(**UNSETTLED))
-    await audit(
-        connection,
-        principal,
-        AuditAction.REVIEW_OUTLINE_CLEARED,
-        task,
-        item.slide_id,
-        found,
-        details,
-    )
 
 
 async def owner_outline_object(

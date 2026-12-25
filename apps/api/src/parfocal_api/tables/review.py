@@ -857,6 +857,7 @@ disagreement_decisions = Table(
         info=PERSONAL,
     ),
     Column[object]("outline", Geometry(spatial_index=False), nullable=True, info=OPERATIONAL),
+    Column("outline_parts", JSONB, nullable=True, info=OPERATIONAL),
     Column(
         "outline_from_user_id",
         Uuid[uuid.UUID](),
@@ -887,6 +888,9 @@ disagreement_decisions = Table(
         "(outline IS NULL) = (outline_at IS NULL) "
         "AND (outline IS NOT NULL OR outline_from_user_id IS NULL)",
         name="outline_settled",
+    ),
+    CheckConstraint(
+        "outline_parts IS NULL OR outline_from_user_id IS NOT NULL", name="outline_parts_picked"
     ),
     ForeignKeyConstraint(["project_id", "tenant_id"], ["projects.id", "projects.tenant_id"]),
     CheckConstraint("kind IN ('region', 'cell')", name="kind"),

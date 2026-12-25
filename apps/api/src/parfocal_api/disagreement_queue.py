@@ -25,16 +25,15 @@ from parfocal_api.disagreements import (
     ReviewerOutline,
     SettledOutline,
     ask_reviewers_to_look_again,
-    clear_outline,
     decide_disagreement,
     keep_reviewer_decisions,
     keep_reviewer_type,
     leave_disagreement_open,
     owner_outline_object,
     queue_of,
-    settle_outline,
 )
 from parfocal_api.drawn_sources import Drawer, drawers_of, reviews_ai
+from parfocal_api.outline_settling import clear_outline, settle_outline
 from parfocal_api.permissions import Permission, require
 from parfocal_api.problems import BadRequestError, NotFoundError
 from parfocal_api.regroupings import Regrouping
@@ -197,6 +196,7 @@ class AnonymousAnswer(BaseModel):
 class AnonymousOutline(BaseModel):
     reviewer: ReviewerLetter
     outline: list[float]
+    parts: list[list[float]] = []
 
 
 class AnonymousRegrouping(BaseModel):
@@ -207,6 +207,7 @@ class AnonymousRegrouping(BaseModel):
 
 class AnonymousSettledOutline(BaseModel):
     outline: list[float]
+    parts: list[list[float]] = []
     from_reviewer: ReviewerLetter | None
     at: datetime
 
@@ -694,7 +695,9 @@ def anonymous_outlines(
 ) -> tuple[list[AnonymousOutline], AnonymousSettledOutline | None]:
     outlines = sorted(
         (
-            AnonymousOutline(reviewer=letters[drawn.user_id], outline=drawn.outline)
+            AnonymousOutline(
+                reviewer=letters[drawn.user_id], outline=drawn.outline, parts=drawn.parts
+            )
             for drawn in item.outlines
         ),
         key=lambda drawn: in_letter_order(drawn.reviewer),
@@ -704,6 +707,7 @@ def anonymous_outlines(
         return outlines, None
     return outlines, AnonymousSettledOutline(
         outline=settled.outline,
+        parts=settled.parts,
         from_reviewer=letters.get(settled.from_user_id) if settled.from_user_id else None,
         at=settled.at,
     )

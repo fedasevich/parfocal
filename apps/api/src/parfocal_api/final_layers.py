@@ -1,8 +1,8 @@
 import json
 import uuid
 from collections import Counter
-from collections.abc import Collection, Mapping
-from dataclasses import dataclass
+from collections.abc import Mapping
+from dataclasses import dataclass, replace
 from datetime import datetime
 from enum import StrEnum
 from typing import Any
@@ -17,10 +17,22 @@ from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.disagreements import signed_version
 from parfocal_api.drawn_sources import Drawer, drawers_of
 from parfocal_api.evaluation import ai_objects, class_names, first_of_each_match
+from parfocal_api.outlines_in_force import (
+    Facts,
+    Key,
+    Merges,
+    Part,
+    Redraw,
+    Retype,
+    edit_versions_of,
+    left_of,
+    swallowed,
+    task_facts,
+)
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import MemberPrincipal, Principal
 from parfocal_api.problems import ConflictError
-from parfocal_api.queue_rulings import Rulings, rulings_in_force
+from parfocal_api.queue_rulings import rulings_in_force
 from parfocal_api.review_locks import answers_in_force, claim_task, drawn_in_force
 from parfocal_api.review_tasks import readable_task
 from parfocal_api.tables import (
@@ -30,8 +42,6 @@ from parfocal_api.tables import (
     annotations,
     evaluation_changes,
     final_layers,
-    review_decisions,
-    review_edit_versions,
     review_edits,
     review_task_slides,
 )
@@ -47,6 +57,7 @@ class FinalState(StrEnum):
     REJECTED = "rejected"
     ADDED = "added"
     MERGED = "merged"
+    SPLIT = "split"
     UNSURE = "unsure"
     OPEN = "open"
 
@@ -58,7 +69,7 @@ class SettledBy(StrEnum):
 
 
 LEFT_OUT_STATES = (FinalState.UNSURE, FinalState.OPEN)
-GONE_STATES = (FinalState.REJECTED, FinalState.MERGED)
+GONE_STATES = (FinalState.REJECTED, FinalState.MERGED, FinalState.SPLIT)
 
 
 class TaskNotSignedOffError(ConflictError):
@@ -82,6 +93,7 @@ class FinalCounts(BaseModel):
     rejected: int = 0
     added: int = 0
     merged: int = 0
+    split: int = 0
     unsure: int = 0
     open: int = 0
 
@@ -111,48 +123,17 @@ class LayerRow:
     drawn_by_user_id: uuid.UUID | None = None
     tool: str | None = None
     drawn: bool = False
+    split: str = ""
 
 
 @dataclass(frozen=True)
 class Outcome:
     state: FinalState
     class_id: uuid.UUID | None = None
-    geometry: str | None = None
+    shape: Redraw | None = None
     author: uuid.UUID | None = None
     changed_by: uuid.UUID | None = None
     settled_by: SettledBy = SettledBy.AGREEMENT
-
-
-type Key = tuple[str, int]
-type Merges = dict[tuple[uuid.UUID, int], int]
-
-
-@dataclass(frozen=True)
-class Redraw:
-    geometry: str
-    user_id: uuid.UUID | None
-
-
-@dataclass(frozen=True)
-class Retype:
-    class_id: uuid.UUID
-    user_id: uuid.UUID | None
-
-
-@dataclass(frozen=True)
-class Facts:
-    decisions: dict[Key, list[Any]]
-    adjudicated: dict[Key, Any]
-    redraws: dict[Key, list[Redraw]]
-    retypes: dict[Key, list[Retype]]
-    edit_versions: Counter[Key]
-    merges: Merges
-
-    def redraw(self, key: Key, by: Collection[uuid.UUID | None] | None = None) -> Redraw | None:
-        return next((d for d in self.redraws.get(key, []) if by is None or d.user_id in by), None)
-
-    def retype(self, key: Key, by: Collection[uuid.UUID | None] | None = None) -> Retype | None:
-        return next((r for r in self.retypes.get(key, []) if by is None or r.user_id in by), None)
 
 
 router = APIRouter(prefix="/api/review-tasks/{task_id}/final-layer", tags=["review-tasks"])
@@ -160,103 +141,6 @@ router = APIRouter(prefix="/api/review-tasks/{task_id}/final-layer", tags=["revi
 
 def user_of(principal: Principal) -> uuid.UUID | None:
     return principal.user_id if isinstance(principal, MemberPrincipal) else None
-
-
-async def merges_of(connection: AsyncConnection, task_id: uuid.UUID, slide_id: uuid.UUID) -> Merges:
-    rows = await connection.execute(
-        select(
-            review_edits.c.user_id, review_edits.c.number, review_edits.c.merged_into_number
-        ).where(
-            review_edits.c.task_id == task_id,
-            review_edits.c.slide_id == slide_id,
-            review_edits.c.split == "",
-            review_edits.c.merged_into_split == "",
-            answers_in_force(review_edits),
-        )
-    )
-    return {(row.user_id, row.number): row.merged_into_number for row in rows}
-
-
-def absorbed(merges: Merges, drawn_by: Mapping[Key, uuid.UUID | None]) -> set[Key]:
-    found: set[Key] = set()
-    for user_id, number in sorted(merges, key=lambda merge: merge[1]):
-        keeper = number
-        while (user_id, keeper) in merges:
-            keeper = merges[(user_id, keeper)]
-        if ("region", keeper) not in found and drawn_by.get(("region", keeper)) == user_id:
-            found.add(("region", number))
-    return found
-
-
-def without_merged(outcomes: dict[Key, Outcome], merges: Merges) -> dict[Key, Outcome]:
-    drawn_by = {
-        key: outcome.author for key, outcome in outcomes.items() if outcome.geometry is not None
-    }
-    inside = absorbed(merges, drawn_by)
-    return {
-        key: Outcome(FinalState.MERGED)
-        if key in inside and outcome.state not in (FinalState.REJECTED, FinalState.UNSURE)
-        else outcome
-        for key, outcome in outcomes.items()
-    }
-
-
-async def facts_of(
-    connection: AsyncConnection, task_id: uuid.UUID, slide_id: uuid.UUID, rulings: Rulings
-) -> Facts:
-    decisions: dict[Key, list[Any]] = {}
-    for row in await connection.execute(
-        select(review_decisions)
-        .where(
-            review_decisions.c.task_id == task_id,
-            review_decisions.c.slide_id == slide_id,
-            answers_in_force(review_decisions),
-        )
-        .order_by(review_decisions.c.created_at, review_decisions.c.user_id)
-    ):
-        decisions.setdefault((row.kind, row.number), []).append(row)
-    adjudicated = {
-        (kind, number): ruling
-        for (on_slide, kind, number), ruling in rulings.items()
-        if on_slide == slide_id
-    }
-    redraws: dict[Key, list[Redraw]] = {}
-    retypes: dict[Key, list[Retype]] = {}
-    for edit in await connection.execute(
-        select(
-            review_edits.c.kind,
-            review_edits.c.number,
-            review_edits.c.user_id,
-            review_edits.c.class_id,
-            func.ST_AsGeoJSON(review_edits.c.geometry).label("geojson"),
-        )
-        .where(
-            review_edits.c.task_id == task_id,
-            review_edits.c.slide_id == slide_id,
-            review_edits.c.split == "",
-            review_edits.c.deleted.is_(False),
-            review_edits.c.retired.is_(None),
-            answers_in_force(review_edits),
-        )
-        .order_by(review_edits.c.created_at, review_edits.c.user_id)
-    ):
-        key = (edit.kind, edit.number)
-        if edit.geojson is not None:
-            redraws.setdefault(key, []).append(Redraw(edit.geojson, edit.user_id))
-        if edit.class_id is not None:
-            retypes.setdefault(key, []).append(Retype(edit.class_id, edit.user_id))
-    edit_versions: Counter[Key] = Counter(
-        (row.kind, row.number)
-        for row in await connection.execute(
-            select(review_edit_versions.c.kind, review_edit_versions.c.number).where(
-                review_edit_versions.c.task_id == task_id,
-                review_edit_versions.c.slide_id == slide_id,
-                review_edit_versions.c.split == "",
-            )
-        )
-    )
-    merges = await merges_of(connection, task_id, slide_id)
-    return Facts(decisions, adjudicated, redraws, retypes, edit_versions, merges)
 
 
 def wrong_class_of(given: list[Any]) -> Retype | None:
@@ -273,13 +157,6 @@ def first_agreeing(given: list[Any]) -> uuid.UUID | None:
     return next((row.user_id for row in given if row.value == engine.AGREE), None)
 
 
-def upheld_by(key: Key, facts: Facts) -> set[uuid.UUID | None] | None:
-    judged = facts.adjudicated.get(key)
-    if judged is None or judged.value is None:
-        return None
-    return {row.user_id for row in facts.decisions.get(key, []) if row.value == engine.AGREE}
-
-
 def outcome_of(consensus: engine.Consensus, key: Key, facts: Facts) -> Outcome:
     given = facts.decisions.get(key, [])
     judged = facts.adjudicated.get(key)
@@ -290,12 +167,7 @@ def outcome_of(consensus: engine.Consensus, key: Key, facts: Facts) -> Outcome:
         return Outcome(FinalState.UNSURE)
     if consensus is engine.Consensus.UNDECIDED:
         return Outcome(FinalState.OPEN)
-    outline = judged.outline_geojson if judged is not None else None
-    shape: Redraw | None = (
-        Redraw(outline, judged.outline_from_user_id or judged.outline_by_user_id)
-        if outline is not None and judged is not None
-        else None
-    )
+    shape = facts.settled(key)
     shape_changer = judged.outline_by_user_id if shape is not None and judged is not None else None
     answer_class = judged.answer_class_id or judged.kept_class_id if judged is not None else None
     retype: Retype | None = (
@@ -312,9 +184,8 @@ def outcome_of(consensus: engine.Consensus, key: Key, facts: Facts) -> Outcome:
         if shape is None and retype is None:
             return Outcome(FinalState.REJECTED, author=judge, settled_by=settled_by)
     else:
-        upheld = upheld_by(key, facts)
-        shape = shape or facts.redraw(key, upheld)
-        retype = retype or facts.retype(key, upheld)
+        shape = facts.agreed_drawing(key)
+        retype = retype or facts.retype(key, facts.upheld(key))
     if shape is None and retype is None:
         return Outcome(
             FinalState.CONFIRMED,
@@ -325,7 +196,7 @@ def outcome_of(consensus: engine.Consensus, key: Key, facts: Facts) -> Outcome:
     return Outcome(
         FinalState.EDITED,
         class_id=retype.class_id if retype else None,
-        geometry=shape.geometry if shape else None,
+        shape=shape,
         author=author,
         changed_by=judge or shape_changer or author,
         settled_by=settled_by,
@@ -339,8 +210,12 @@ def ai_entry(
     outcome: Outcome,
     versions: int,
     drawer: Drawer | None = None,
+    part: Part | None = None,
 ) -> dict[str, Any]:
     kind, number = key
+    split = "" if part is None else part.split
+    geometry = part.geometry if part else outcome.shape.geometry if outcome.shape else None
+    class_id = (part.class_id if part else None) or outcome.class_id
     drawn = (
         {}
         if drawer is None
@@ -350,19 +225,65 @@ def ai_entry(
         }
     )
     return drawn | {
-        "feature_id": str(uuid.uuid5(FEATURE_NAMESPACE, f"{task_id}/{slide_id}/{kind}/{number}")),
+        "feature_id": str(
+            uuid.uuid5(FEATURE_NAMESPACE, f"{task_id}/{slide_id}/{kind}/{number}{split}")
+        ),
         "kind": kind,
         "number": number,
+        "split": split,
         "person": drawer is not None,
         "source_number": number,
         "state": outcome.state.value,
         "settled_by": outcome.settled_by.value,
-        "class_id": None if outcome.class_id is None else str(outcome.class_id),
-        "geometry": None if outcome.geometry is None else json.loads(outcome.geometry),
+        "class_id": None if class_id is None else str(class_id),
+        "geometry": None if geometry is None else json.loads(geometry),
         "author": None if outcome.author is None else str(outcome.author),
         "changed_by": None if outcome.changed_by is None else str(outcome.changed_by),
         "versions": 1 + versions,
     }
+
+
+def ai_entries(
+    task_id: uuid.UUID,
+    slide_id: uuid.UUID,
+    outcomes: dict[Key, Outcome],
+    merges: Merges,
+    versions: Counter[tuple[str, int, str]],
+    drawers: Mapping[int, Drawer],
+) -> list[dict[str, Any]]:
+    gone = swallowed(
+        merges, {key: outcome.shape for key, outcome in outcomes.items() if outcome.shape}
+    )
+    found: list[dict[str, Any]] = []
+    for key, outcome in outcomes.items():
+        kind, number = key
+        drawer = drawers.get(number) if kind == "region" else None
+        shape = outcome.shape
+        parts = left_of(number, shape, gone) if shape is not None else []
+        absorbed = kind == "region" and (
+            (number, "") in gone or (shape is not None and bool(shape.parts) and not parts)
+        )
+        if absorbed and outcome.state not in (FinalState.REJECTED, FinalState.UNSURE):
+            whole = Outcome(FinalState.MERGED)
+        elif parts:
+            whole = replace(outcome, state=FinalState.SPLIT, shape=None, class_id=None)
+        else:
+            whole = outcome
+        found.append(ai_entry(task_id, slide_id, key, whole, versions[(kind, number, "")], drawer))
+        if whole.state is FinalState.SPLIT:
+            found += [
+                ai_entry(
+                    task_id,
+                    slide_id,
+                    key,
+                    outcome,
+                    versions[(kind, number, part.split)],
+                    drawer,
+                    part,
+                )
+                for part in parts
+            ]
+    return found
 
 
 async def added_entries(
@@ -457,27 +378,20 @@ async def build_final_layer(connection: AsyncConnection, task: Any, principal: P
         item.model_dump(mode="json") for item in await classes_of(connection, task.project_id)
     ]
     totals: Counter[str] = Counter()
+    on_slides = await task_facts(connection, task.id, rulings)
     for slide_id, set_id in task_slides:
-        facts = await facts_of(connection, task.id, slide_id, rulings)
-        outcomes = without_merged(
+        facts = on_slides[slide_id]
+        objects = ai_entries(
+            task.id,
+            slide_id,
             {
                 key: outcome_of(found, key, facts)
                 for key, found in sorted(consensus.get(slide_id, {}).items())
             },
             facts.merges,
+            await edit_versions_of(connection, task.id, slide_id),
+            await drawers_of(connection, set_id),
         )
-        drawers = await drawers_of(connection, set_id)
-        objects = [
-            ai_entry(
-                task.id,
-                slide_id,
-                key,
-                outcome,
-                facts.edit_versions[key],
-                drawers.get(key[1]) if key[0] == "region" else None,
-            )
-            for key, outcome in outcomes.items()
-        ]
         objects.extend(await added_entries(connection, task.id, slide_id, kept))
         counts: Counter[str] = Counter(str(entry["state"]) for entry in objects)
         totals.update(counts)
@@ -545,6 +459,7 @@ def layer_rows(
                 ),
                 tool=entry.get("tool"),
                 drawn=bool(entry["person"]) and state is not FinalState.ADDED,
+                split=entry.get("split", ""),
             )
         )
     return rows, left_out
@@ -578,7 +493,7 @@ async def edited_since(connection: AsyncConnection, task_id: uuid.UUID, moment: 
     )
 
 
-async def merged_by_someone(connection: AsyncConnection, task_id: uuid.UUID) -> bool:
+async def regrouped_by_someone(connection: AsyncConnection, task_id: uuid.UUID) -> bool:
     return bool(
         await connection.scalar(
             select(
@@ -608,8 +523,8 @@ async def status_of(connection: AsyncConnection, task: Any) -> FinalLayerStatus 
         and first.task_version == await signed_version(connection, task.id)
         and not await edited_since(connection, task.id, built_at)
         and (
-            all("merged" in layer.counts for layer in layers)
-            or not await merged_by_someone(connection, task.id)
+            all("split" in layer.counts for layer in layers)
+            or not await regrouped_by_someone(connection, task.id)
         )
     )
     return FinalLayerStatus(

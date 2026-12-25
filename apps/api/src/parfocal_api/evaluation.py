@@ -8,13 +8,14 @@ from pydantic import BaseModel
 from sqlalchemy import bindparam, func, select, text
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.ext.asyncio import AsyncConnection
-from sqlalchemy.types import Integer, Uuid
+from sqlalchemy.types import Integer, Text, Uuid
 
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.disagreements import choice_value
 from parfocal_api.display_settings import TaskDisplaySettings, display_of
 from parfocal_api.drawn_sources import reviews_ai
 from parfocal_api.opinions import form_of
+from parfocal_api.outlines_in_force import Key, Redraw, left_of, swallowed, task_facts
 from parfocal_api.permissions import Permission, require
 from parfocal_api.problems import ForbiddenError
 from parfocal_api.queue_rulings import Rulings, rulings_in_force
@@ -49,7 +50,7 @@ CELL_PIXELS = 16.0
 CELL_MICRONS = 4.0
 
 
-COUNTING_RULES = 4
+COUNTING_RULES = 5
 PARALLEL_CHUNK_READS = 16
 
 
@@ -440,23 +441,10 @@ async def added_objects(
 AREAS = text(
     "WITH ai AS (SELECT ST_Union(geometry) AS g FROM result_objects "
     "WHERE result_set_id = :set_id AND kind = 'region' AND number = ANY(:ai_numbers)), "
-    "agreed AS (SELECT COALESCE(ruled.outline, edit.geometry, o.geometry) AS g "
-    "FROM result_objects o "
-    "LEFT JOIN disagreement_decisions ruled ON ruled.task_id = :task_id "
-    "AND ruled.slide_id = :slide_id AND ruled.kind = 'region' AND ruled.number = o.number "
-    "AND o.number = ANY(:ruled_numbers) "
-    "LEFT JOIN LATERAL (SELECT e.geometry FROM review_edits e WHERE e.task_id = :task_id "
-    "AND e.slide_id = :slide_id AND e.kind = 'region' AND e.number = o.number "
-    "AND e.split = '' AND e.retired IS NULL "
-    "AND e.geometry IS NOT NULL AND NOT e.deleted "
-    "AND NOT EXISTS (SELECT 1 FROM review_assignments r WHERE r.task_id = e.task_id "
-    "AND r.slide_id = e.slide_id AND r.user_id = e.user_id AND r.released_at IS NOT NULL) "
-    "AND (ruled.value IS NULL OR EXISTS (SELECT 1 FROM review_decisions v "
-    "WHERE v.task_id = e.task_id AND v.slide_id = e.slide_id AND v.user_id = e.user_id "
-    "AND v.kind = e.kind AND v.number = e.number AND v.value = 'agree')) "
-    "ORDER BY e.created_at, e.user_id LIMIT 1) edit "
-    "ON true WHERE o.result_set_id = :set_id AND o.kind = 'region' "
-    "AND o.number = ANY(:agreed_numbers)), "
+    "agreed AS (SELECT geometry AS g FROM result_objects "
+    "WHERE result_set_id = :set_id AND kind = 'region' AND number = ANY(:whole_numbers) "
+    "UNION ALL SELECT ST_SetSRID(ST_GeomFromGeoJSON(drawn.shape), 0) "
+    "FROM unnest(:shapes) AS drawn(shape)), "
     "added AS (SELECT geometry AS g FROM annotations WHERE id = ANY(:added_ids)), "
     "consensus AS (SELECT ST_Union(g) AS g FROM (SELECT g FROM agreed UNION ALL "
     "SELECT g FROM added) AS parts) "
@@ -464,10 +452,42 @@ AREAS = text(
     "COALESCE(ST_Area(ST_Intersection(ai.g, consensus.g)), 0) AS overlap FROM ai, consensus"
 ).bindparams(
     bindparam("ai_numbers", type_=ARRAY(Integer)),
-    bindparam("agreed_numbers", type_=ARRAY(Integer)),
-    bindparam("ruled_numbers", type_=ARRAY(Integer)),
+    bindparam("whole_numbers", type_=ARRAY(Integer)),
+    bindparam("shapes", type_=ARRAY(Text())),
     bindparam("added_ids", type_=ARRAY(Uuid())),
 )
+
+
+async def agreed_outlines(
+    connection: AsyncConnection,
+    task_id: uuid.UUID,
+    classes: dict[tuple[uuid.UUID, int], str],
+    agreed: set[tuple[uuid.UUID, int]],
+    names: dict[uuid.UUID, str],
+    rulings: Rulings,
+) -> tuple[dict[tuple[uuid.UUID, str], list[int]], dict[tuple[uuid.UUID, str], list[str]]]:
+    whole: dict[tuple[uuid.UUID, str], list[int]] = {}
+    shapes: dict[tuple[uuid.UUID, str], list[str]] = {}
+    facts = await task_facts(connection, task_id, rulings, kind="region")
+    drawings: dict[uuid.UUID, dict[Key, Redraw]] = {}
+    for slide_id, number in agreed:
+        if drawing := facts[slide_id].agreed_drawing(("region", number)):
+            drawings.setdefault(slide_id, {})[("region", number)] = drawing
+    gone = {slide: swallowed(facts[slide].merges, drawn) for slide, drawn in drawings.items()}
+    for slide_id, number in sorted(agreed, key=str):
+        if (number, "") in gone.get(slide_id, set()):
+            continue
+        ai_class = classes[(slide_id, number)]
+        drawing = drawings.get(slide_id, {}).get(("region", number))
+        if drawing is None:
+            whole.setdefault((slide_id, ai_class), []).append(number)
+        elif drawing.parts:
+            for part in left_of(number, drawing, gone[slide_id]):
+                name = names.get(part.class_id, ai_class) if part.class_id else ai_class
+                shapes.setdefault((slide_id, name), []).append(part.geometry)
+        elif drawing.geometry is not None:
+            shapes.setdefault((slide_id, ai_class), []).append(drawing.geometry)
+    return whole, shapes
 
 
 async def region_areas(
@@ -502,7 +522,10 @@ async def region_areas(
     settled = {engine.Consensus.AGREE, engine.Consensus.DISAGREE}
     classes = {key: name for key, name in every_region.items() if outcomes.get(key) in settled}
     agreed = {key for key, outcome in outcomes.items() if outcome is engine.Consensus.AGREE}
-    keys = {(slide, name) for (slide, _), name in classes.items()} | set(added_regions)
+    whole_numbers, shapes = await agreed_outlines(
+        connection, task_id, classes, agreed, names, rulings
+    )
+    keys = {(slide, name) for (slide, _), name in classes.items()} | {*added_regions, *shapes}
     found: list[engine.Areas] = []
     for slide_id, name in sorted(keys, key=str):
         ai_numbers = [n for (s, n), c in classes.items() if s == slide_id and c == name]
@@ -514,8 +537,8 @@ async def region_areas(
                     "task_id": task_id,
                     "slide_id": slide_id,
                     "ai_numbers": ai_numbers,
-                    "agreed_numbers": [n for n in ai_numbers if (slide_id, n) in agreed],
-                    "ruled_numbers": [n for n in ai_numbers if (slide_id, "region", n) in rulings],
+                    "whole_numbers": whole_numbers.get((slide_id, name), []),
+                    "shapes": shapes.get((slide_id, name), []),
                     "added_ids": added_regions.get((slide_id, name), []),
                 },
             )
