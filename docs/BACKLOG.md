@@ -5555,7 +5555,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Either the API sends one honest total per reviewer, which reveals no decision and no slide a blind reviewer may not know about, or the tab shows no count for others until the blind part ends. Decide by what blinding allows today (`apps/api/src/parfocal_api/blinding.py`), and prefer no count over a count that reveals something.
   Done when an API test and a browser spec show that a blind reviewer sees either the true total or none, that the owner's total is unchanged, and that Home, the tab and sign-off agree for the same person.
   Depends on nothing. Size: S.
-- [ ] PILOT-114 · A failed load says so on every page and offers Try again
+- [x] PILOT-114 · A failed load says so on every page and offers Try again
   Found 2026-12-24 in the visual review of PILOT-105 (one kit instead of one-off UI). When the data does not load, Evaluation stays blank, AI runs shows a table header with nothing below, My work says "Nothing to review", and Notifications and Team keep loading for ever. Home does it right with a clear error and Try again.
   Use the same error with Try again on these five pages, and look for the same fault on the other pages (a query that returns null, an empty list or a skeleton when it failed).
   Done when a browser spec fails every data request on each main page and finds an error with Try again, never an empty state or a skeleton, and Try again loads the page once the requests work.
