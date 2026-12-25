@@ -5,6 +5,12 @@ import { isSessionLocked, locksAt, reauthUrl } from "./lock-rules.ts";
 export const redirectPauseMs = 10_000;
 const lastRedirectKey = "parfocal.sign-in-redirect-at";
 
+let leftAt: number | null = null;
+
+export function noteLeaving(at: number | null = Date.now()): void {
+  leftAt = at;
+}
+
 export function isSignedOut(error: unknown): boolean {
   return error instanceof ApiError && error.kind === "unauthenticated" && !isSessionLocked(error);
 }
@@ -134,6 +140,7 @@ export function signInRedirect(browser: Browser, now = Date.now) {
     if (target === null) return false;
     const stored = browser.sessionStorage.getItem(lastRedirectKey);
     const at = now();
+    if (!redirectAllowed(leftAt, at)) return false;
     if (!redirectAllowed(stored === null ? null : Number(stored), at)) return false;
     browser.sessionStorage.setItem(lastRedirectKey, String(at));
     browser.location.assign(target);

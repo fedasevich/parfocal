@@ -12,7 +12,7 @@ import { AppI18n } from "./i18n/app-i18n.tsx";
 import { createQueryClient } from "./query-client.ts";
 import { createAppRouter } from "./router.ts";
 import { locksAt } from "./session/lock-rules.ts";
-import { signedOutRedirect } from "./session/sign-in-redirect.ts";
+import { noteLeaving, signedOutRedirect } from "./session/sign-in-redirect.ts";
 import { installDisplayDefaults } from "./shell/display-defaults.ts";
 import { ErrorToasts, showErrorToast } from "./shell/error-toasts.tsx";
 import { installNameMask } from "./shell/hide-names.ts";
@@ -24,6 +24,8 @@ import { viewTransitions } from "./shell/view-transitions.ts";
 import { connectAppAnalytics } from "./telemetry/app-events.ts";
 import { connectFrameReporter } from "./telemetry/frame-monitor.ts";
 import { watchSensitiveData } from "./telemetry/sensitive-data.ts";
+
+window.addEventListener("beforeunload", () => noteLeaving());
 
 const config = readBuildConfig();
 setDraftsAnswered(config.fakeApi !== "off");
