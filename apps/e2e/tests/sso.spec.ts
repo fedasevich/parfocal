@@ -5,6 +5,7 @@ import {
   deleteZitadelUser,
   inApiContainer,
   readSession,
+  signIn,
   sql,
   zitadelIssuer,
   zitadelUserIds,
@@ -246,11 +247,7 @@ test.describe("per-workspace SSO", () => {
     });
     expect(created.ok).toBe(true);
     test.setTimeout(180_000);
-    await openSignIn(page);
-    await page.getByLabel("Work email").fill(linkedEmail);
-    await page.getByLabel("Password", { exact: true }).fill(secret);
-    await page.getByRole("button", { name: "Sign in", exact: true }).click();
-    await expect.poll(() => new URL(page.url()).pathname, { timeout: 30_000 }).toBe("/");
+    await signIn(page, "/", linkedEmail, secret);
     const before = await readSession(page);
     await page.context().clearCookies();
 
